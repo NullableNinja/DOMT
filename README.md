@@ -6,7 +6,7 @@ Pip has been assigned to Lost & Found. His first assignment is to find the rest 
 
 ## Start playing
 
-[Open the latest v2.0 build](https://nullableninja.github.io/DOMT/?release=2.0.4) if your mobile browser still shows the previous interface.
+[Open the latest v2.0 build](https://nullableninja.github.io/DOMT/?release=2.0.5) if your mobile browser still shows the previous interface.
 
 Open the capitalized `/DOMT/` address in a regular mobile browser. Add it to your home screen for quick access. On browsers with service worker support, check **Settings → Transfer save & offline play** after loading online. Wait for **Ready on this device** before playing offline. If downloads stall, reopen online and use Retry download if offered. Restricted browsers may only support online play. Browser storage can be evicted, so download a save before clearing storage or switching devices. After an update, close every game tab and reopen online to let the new worker take over.
 
@@ -60,7 +60,7 @@ done
 
 The [balance report](docs/balance.md) includes the longer campaign benchmark. Run `node bonus-test.mjs --write` for the 6,000 bonus attempts. Use `node office-test.mjs --daily` to replay the validated daily seed range.
 
-Source lives on `main`. Before committing any game changes run `node make-worker.mjs` and commit both the versioned `dist/index.html` and the generated `dist/sw.js`. The root of `gh-pages` should be the exact contents of `main:dist` including `.nojekyll`. With a clean, tested main checkout, deploy with a fast-forward push.
+Source lives on `main`. Before committing any game changes run `node make-worker.mjs` and commit the generated `dist/index.html`, `dist/download.mjs` and `dist/sw.js`. The root of `gh-pages` should be the exact contents of `main:dist` including `.nojekyll`. With a clean, tested main checkout, deploy with a fast-forward push.
 
 ```sh
 git fetch origin gh-pages

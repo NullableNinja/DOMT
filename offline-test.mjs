@@ -48,7 +48,27 @@ for(const url of files.keys()){
 console.log('Offline install, activation, route isolation and local cold-load simulation passed for '+files.size+' resources.');
 
 assert.equal(transient,2);
+// A staged game should be usable even when the worker has no network.
 blocked=true;
+await new Promise((resolve,reject)=>handlers.install({waitUntil:p=>p.then(resolve,reject)}));
+files.delete(scope+'index.html');
 await assert.rejects(new Promise((resolve,reject)=>handlers.install({waitUntil:p=>p.then(resolve,reject)})),/no network/);
 assert.deepEqual(deleted,['domt-'+scope+'-old']);
 console.log('Recovered from a transient connection loss and rejected partial installs.');
+
+// Validate the foreground downloader separately, using in-memory browser interfaces.
+const script=readFileSync(new URL('./dist/download.mjs',import.meta.url),'utf8')
+ .replace('import.meta.url',JSON.stringify(scope+'download.mjs?v=5')).replace('export async function prepare','async function prepare');
+let result=[],writes=0;
+const stage=vm.runInNewContext(script+';prepare',{
+ URL,fetch:async u=>({ok:true,status:200,content:readFileSync(local(u))}),
+ caches:{open:async k=>{
+  assert.ok(k.startsWith('domt-'+scope+'-'));
+  return {match:async url=>files.get(url),put:async (url,res)=>{writes++;files.set(url,res.content)}}
+ }}
+});
+assert.equal(await stage((n,count)=>result=[n,count]),'');
+assert.deepEqual(result,[files.size,files.size]);
+assert.equal(writes,1);
+await new Promise((resolve,reject)=>handlers.install({waitUntil:p=>p.then(resolve,reject)}));
+console.log('Resumed the missing asset in the game and installed without worker network requests.');
