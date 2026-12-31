@@ -41,10 +41,10 @@ function enterLevel(){
 function sleep(ms){return new Promise(r=>setTimeout(r,save.settings.motion?ms:Math.min(ms,20)))}
 function toast(msg){$('toast').textContent=msg;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2100)}
 function creature(i,extra=''){
- if(i===24)return '<span class="creature staff-sprite redline '+extra+'" data-sprite="24" style="--cx:50%;--cy:50%;--rows:100%;--sheet:url(redline.webp)" role="img" aria-label="Redline"></span>';
+ if(i===24)return '<span class="creature staff-sprite redline '+extra+'" data-sprite="24" style="--cx:50%;--cy:50%;--rows:100%;--sheet:url('+(window.DOMTFiles?.('redline.webp')||'redline.webp')+')" role="img" aria-label="Redline"></span>';
  i=COMP[i]?i:0;
  const row=Math.floor(i%16/4);
- return '<span class="creature staff-sprite '+extra+'" data-sprite="'+i+'" style="--cx:'+(i%4)*100/3+'%;--cy:'+row*(i<16?100/3:100)+'%;--sheet:url('+(i<16?'staff':'staff-b')+'.webp);--rows:'+(i<16?400:200)+'%" role="img" aria-label="'+COMP[i].name+'"></span>'
+ return '<span class="creature staff-sprite '+extra+'" data-sprite="'+i+'" style="--cx:'+(i%4)*100/3+'%;--cy:'+row*(i<16?100/3:100)+'%;--sheet:url('+(window.DOMTFiles?.(i<16?'staff.webp':'staff-b.webp')||(i<16?'staff.webp':'staff-b.webp'))+');--rows:'+(i<16?400:200)+'%" role="img" aria-label="'+COMP[i].name+'"></span>'
 }
 function begin(l,mode='journey',variant=0,options=null){
  if(mode==='journey'&&save.stars[l])mode='replay';
@@ -653,7 +653,7 @@ function audioControls(name,key){
 }
 function settings(focus=null){
  const p=save.settings;
- modal('<h2>Settings</h2><section class="settings-panel">'+(p.muted?'<button class="secondary" data-action="unmute">Unmute all audio</button>':'')+audioControls('Music','music')+audioControls('Sound effects','sound')+'<div class="setting"><span>Dark mode</span>'+toggle('Dark mode','theme',p.theme==='dark')+'</div><div class="setting"><span>Animations</span>'+toggle('Animations','motion',p.motion)+'</div><div class="setting"><span>Move hints</span>'+toggle('Move hints','hints',p.hints!==false)+'</div><div class="setting"><span>First-time tips</span>'+toggle('First-time tips','training',p.training!==false)+'</div><div class="setting"><span>Haptics</span>'+toggle('Haptics','haptic',p.haptic!==false)+'</div></section><button class="primary" data-action="close">Done</button><button class="secondary" data-action="saves">Transfer save &amp; offline play</button><div class="brief-links"><button class="text-btn" data-action="help">How to play</button><button class="text-btn" data-action="jump">Practice</button></div><button class="text-btn reset-link" data-action="reset-confirm">Reset progress</button><small class="version">DOMT 2.0 · build 5 · '+(unsaved?'Saving unavailable':'Saved on this browser')+'</small>',true,'settings-dialog');
+ modal('<h2>Settings</h2><section class="settings-panel">'+(p.muted?'<button class="secondary" data-action="unmute">Unmute all audio</button>':'')+audioControls('Music','music')+audioControls('Sound effects','sound')+'<div class="setting"><span>Dark mode</span>'+toggle('Dark mode','theme',p.theme==='dark')+'</div><div class="setting"><span>Animations</span>'+toggle('Animations','motion',p.motion)+'</div><div class="setting"><span>Move hints</span>'+toggle('Move hints','hints',p.hints!==false)+'</div><div class="setting"><span>First-time tips</span>'+toggle('First-time tips','training',p.training!==false)+'</div><div class="setting"><span>Haptics</span>'+toggle('Haptics','haptic',p.haptic!==false)+'</div></section><button class="primary" data-action="close">Done</button><button class="secondary" data-action="saves">Transfer save &amp; offline play</button><div class="brief-links"><button class="text-btn" data-action="help">How to play</button><button class="text-btn" data-action="jump">Practice</button></div><button class="text-btn reset-link" data-action="reset-confirm">Reset progress</button><small class="version">DOMT 2.0 · build 6 · '+(unsaved?'Saving unavailable':'Saved on this browser')+'</small>',true,'settings-dialog');
  if(focus)$('modal').querySelector('[data-action="'+focus+'"]')?.focus({preventScroll:true});
 }
 document.addEventListener('input',e=>{
@@ -701,6 +701,7 @@ document.addEventListener('click',e=>{let b=e.target.closest('[data-action]');if
   case 'training':case 'haptic':save.settings[a]=save.settings[a]===false;persist();if(a==='haptic')buzz(30);settings(a);break;
   case 'saves':savePanel();break;
   case 'retry-offline':installOffline();break;
+  case 'portable':downloadCopy(b);break;
   case 'export':try{exportSave(save)}catch{toast('Save unavailable. Retry after finishing this case.')}break;
   case 'import':$('saveFile').click();break;
   case 'backup':reviewSave(new Blob([localStorage.getItem(KEY+'-backup')],{type:'application/json'}));break;
@@ -794,7 +795,7 @@ function lessonResult(s){
 function savePanel(){
  pendingSave=null;
  let backup=false;try{backup=!!localStorage.getItem(KEY+'-backup')}catch{}
- modal('<span class="eyebrow">Records desk · DOMT 2.0</span><h2>Save transfer</h2><p>Progress lives on this browser. Download your file, move it to another device, then import it here. Only load files you trust.</p><button class="primary" data-action="export">Download save</button><button class="secondary" data-action="import">Import save</button><input hidden id="saveFile" type="file" accept=".json,application/json">'+(backup?'<button class="text-btn" data-action="backup">Review previous backup</button>':'')+'<h3>Offline play</h3><p id="offlineStatus" role="status">Checking local copy…</p><button id="offlineRetry" hidden class="secondary" data-action="retry-offline">Retry download</button><button class="secondary" data-action="reset-tips">Show all tips again</button><button class="text-btn" data-action="settings">Settings</button>');
+ modal('<span class="eyebrow">Records desk · DOMT 2.0</span><h2>Save transfer</h2><p>Progress lives on this browser. Download your file, move it to another device, then import it here. Only load files you trust.</p><button class="primary" data-action="export">Download save</button><button class="secondary" data-action="import">Import save</button><input hidden id="saveFile" type="file" accept=".json,application/json">'+(backup?'<button class="text-btn" data-action="backup">Review previous backup</button>':'')+'<h3>Offline play</h3><p id="offlineStatus" role="status">Checking local copy…</p><button id="offlineRetry" style="display:none" hidden class="secondary" data-action="retry-offline">Retry download</button>'+(window.DOMTFiles?'':'<button class="secondary" data-action="portable">Download offline game · 10 MB</button><p>Open the HTML file in a browser. It has its own progress. Transfer your save separately.</p>')+'<button class="secondary" data-action="reset-tips">Show all tips again</button><button class="text-btn" data-action="settings">Settings</button>');
  $('saveFile').onchange=e=>reviewSave(e.target.files?.[0]);
  checkOffline();
 }
@@ -811,14 +812,31 @@ function acceptSave(){
  try{localStorage.setItem(KEY+'-backup',encodeSave(save));localStorage.setItem(KEY,JSON.stringify(pendingSave))}catch{toast('No room for the backup. Current save kept.');return}
  location.reload()
 }
+function installerURL(){
+ const url=new URL('./download.mjs',import.meta.url);
+ url.search=new URL(import.meta.url).search;
+ return url.href
+}
+async function downloadCopy(button){
+ button.disabled=true;
+ try{
+  const {paths}=await import(installerURL());
+  const {downloadGame}=await import('./portable.mjs');
+  await downloadGame(paths,n=>button.textContent='Packing game · '+n+' files');
+  button.textContent='Download again';
+ }catch{button.textContent='Download interrupted · Retry'}
+ finally{button.disabled=false}
+}
 let offlineError='',downloadProgress='',updateWaiting=false;
-const supportsOffline=window.isSecureContext&&!!navigator.serviceWorker;
+const supportsOffline=!window.DOMTFiles&&window.isSecureContext&&!!navigator.serviceWorker;
 function checkOffline(){
  const line=$('offlineStatus');if(!line)return;
+ if(window.DOMTFiles){line.textContent='You are playing a standalone copy. Save progress here or export it to another device.';$('offlineRetry').remove();return}
  const ready=!!navigator.serviceWorker?.controller;
  line.textContent=updateWaiting?'Update downloaded. Close all game tabs and reopen to play the new version.':
   ready?'Ready on this device. Reopen this address in the same browser.'+(offlineError?' The last update could not download.':''):
   offlineError||downloadProgress||'Keep this page open online while the game downloads its first local copy.';
+ $('offlineRetry').style.display=supportsOffline&&offlineError&&!updateWaiting?'':'none';
  $('offlineRetry').hidden=!(supportsOffline&&offlineError&&!updateWaiting);
 }
 async function installOffline(){
@@ -826,9 +844,7 @@ async function installOffline(){
  let failed='';
  if(!navigator.serviceWorker.controller&&navigator.onLine!==false&&'caches' in window){
   try{
-   const installer=new URL('./download.mjs',import.meta.url);
-   installer.search=new URL(import.meta.url).search;
-   const {prepare}=await import(installer.href);
+   const {prepare}=await import(installerURL());
    failed=await prepare((n,total)=>{
     downloadProgress='Saving offline files · '+n+' / '+total;
     checkOffline()
@@ -841,7 +857,7 @@ async function installOffline(){
   const watch=()=>{
    const worker=r.installing;if(!worker)return;
    const update=()=>{
-    if(worker.state==='redundant')offlineError=failed?'Offline download incomplete · '+failed+'. Check your connection and retry.':'The offline copy could not activate. Reopen online or retry.';
+    if(worker.state==='redundant')offlineError=failed.includes('QuotaExceededError')?'This browser has too little offline storage. You can download the game as an HTML file instead.':failed?'Offline download incomplete · '+failed+'. Check your connection and retry.':'The offline copy could not activate. Reopen online or retry.';
     if(worker.state==='installed'&&navigator.serviceWorker.controller)updateWaiting=true;
     if(worker.state==='activated')updateWaiting=false;
     checkOffline()
