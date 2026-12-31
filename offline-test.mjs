@@ -1,0 +1,37 @@
+// Check installation and a cold start with no network using the exact generated worker.
+import assert from 'node:assert/strict';
+import {readFileSync,existsSync} from 'node:fs';
+import vm from 'node:vm';
+const handlers={},files=new Map(),scope='https://example.test/DOMT/',cached={},deleted=[];
+const local=u=>new URL('./dist/'+u.slice(scope.length),import.meta.url);
+const ctx={
+ self:{registration:{scope},clients:{claim:async()=>{}},addEventListener:(k,f)=>handlers[k]=f},
+ URL,Set,Request,fetch:()=>{throw new Error('unexpected network')},
+ caches:{
+  keys:async()=>['domt-'+scope+'-old','other-app'],delete:async k=>deleted.push(k),
+  open:async()=>({
+   async addAll(batch){for(const req of batch){
+    assert.ok(req.url.startsWith(scope));
+    files.set(req.url,readFileSync(local(req.url)));
+   }},async match(url){return files.get(url)}
+  })
+ }
+};
+vm.runInNewContext(readFileSync(new URL('./dist/sw.js',import.meta.url),'utf8'),ctx);
+for(const key of ['install','activate'])await new Promise((resolve,reject)=>handlers[key]({waitUntil:p=>p.then(resolve,reject)}));
+assert.deepEqual(deleted,['domt-'+scope+'-old']);
+for(const path of ['', 'index.html?home=1','office.css','app.mjs','staff.webp','audio/overtime.mp3','sw.js','../other']){
+ const url=new URL(path,scope).href;
+ let res;handlers.fetch({request:new Request(url),respondWith:p=>res=p});
+ if(path==='sw.js'||path.includes('../'))assert.equal(res,undefined);
+ else assert.ok((await res)?.length,path);
+}
+for(const [url,content] of files){
+ if(!/\.(css|html|mjs)$/.test(url))continue;
+ for(const m of content.toString().matchAll(/(?:from\s+['"]|(?:href|src)=['"]|url\(['"]?)(\.\/?[\w./-]+|[\w-]+\.(?:webp|svg|mjs|css|png|webmanifest))/g)){
+  const target=new URL(m[1],url).href;
+  if(target===scope||target.endsWith('/audio/'))continue;
+  assert.ok(files.has(target),'Offline asset missing '+target+' from '+url)
+ }
+}
+console.log('Offline install, activation, route isolation and local cold-load simulation passed for '+files.size+' resources.');

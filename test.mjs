@@ -2,7 +2,7 @@ import {makeLevel,legalMoves,findMatches,move,suggest,isSolid,SHAPES,RECIPES,OBS
 import assert from 'node:assert/strict';
 for(let i=1;i<=500;i++){
  let s=makeLevel(i);assert.equal(findMatches(s).length,0);assert.ok(legalMoves(s).length);assert.deepEqual(s,makeLevel(i));assert.equal(s.boss!==null,i%10===0);
- let m=legalMoves(s)[0],r=move(s,m.a,m.b);assert.ok(r.valid);assert.equal(r.state.moves,s.moves-1);assert.ok(r.state.tiles.every((t,j)=>(!r.state.mask[j]||isSolid(r.state,j))?!t:!!t));assert.equal(findMatches(r.state).length,0);
+ let m=legalMoves(s)[0],r=move(s,m.a,m.b);assert.ok(r.valid);assert.equal(r.state.moves,s.moves-1+r.state.events.filter(e=>e.type==='extra-move').length);assert.ok(r.state.tiles.every((t,j)=>(!r.state.mask[j]||isSolid(r.state,j))?!t:!!t));assert.equal(findMatches(r.state).length,0);
 }
 console.log('500 deterministic boards passed generation, legal move, match resolution and refill checks.');
 let wins=0;
@@ -31,15 +31,15 @@ for(let r of RECIPES)for(let id of r.shapes){let s=makeLevel(27,2,{recipe:r.id,s
 for(let shape of SHAPES){let s=makeLevel(27,0,{recipe:'first',shape:shape.id});checkBoard(s);}
 console.log(SHAPES.length,'cutouts and',RECIPES.length,'scenario recipes passed:',Object.keys(OBSTACLES).length,'obstacle definitions.');
 const hit=(s,i,booster='cut')=>{let r=move(s,i,i,{booster});assert.ok(r.valid);return r.state};
-let gate=makeLevel(6);let gateIndex=gate.fold.gate;let original=gate.mask.filter(Boolean).length;
+let gate=makeLevel(15);let gateIndex=gate.fold.gate;let original=gate.mask.filter(Boolean).length;
 for(let k=0;k<2&&!gate.fold.opened;k++)gate=hit(gate,gateIndex);
 assert.ok(gate.fold.opened);assert.ok(gate.mask.filter(Boolean).length>original);checkBoard(gate);
-let seam=makeLevel(5);let a=seam.seams[0].a;seam=hit(seam,a);assert.equal(seam.seams[0].hp,0);
-let wind=makeLevel(9),dir=wind.gravity.dir;for(let i=0;i<3;i++){let m=legalMoves(wind)[0];wind=move(wind,m.a,m.b).state;}assert.notEqual(wind.gravity.dir,dir);
-let current=makeLevel(14),m=legalMoves(current)[0];current=move(current,m.a,m.b).state;assert.ok(current.events.some(e=>e.type==='current'));
-let portal=makeLevel(13);assert.ok(portal.portals.length);let b=portal.portals[0].to;let portResult=move(portal,b,b,{booster:'cut'});assert.ok(portResult.frames.some(f=>f.events?.some(e=>e.type==='portal')));
-let restored=makeLevel(12),ri=restored.patches.findIndex(Boolean),done=restored.goals.find(g=>g.kind==='restore').done;restored=hit(restored,ri,'cross');assert.ok(restored.goals.find(g=>g.kind==='restore').done>done);
-let delivery=makeLevel(7),exit=delivery.exits[0];for(let k=0;k<12&&delivery.status==='playing'&&!delivery.goals.find(g=>g.kind==='cargo').done;k++)delivery=hit(delivery,exit,'cross');assert.ok(delivery.goals.find(g=>g.kind==='cargo').done);
+let seam=makeLevel(13);let a=seam.seams[0].a;seam=hit(seam,a);assert.equal(seam.seams[0].hp,0);
+let wind=makeLevel(23),dir=wind.gravity.dir;for(let i=0;i<3;i++){let m=legalMoves(wind)[0];wind=move(wind,m.a,m.b).state;}assert.notEqual(wind.gravity.dir,dir);
+let current=makeLevel(22),m=legalMoves(current)[0];current=move(current,m.a,m.b).state;assert.ok(current.events.some(e=>e.type==='current'));
+let portal=makeLevel(19);assert.ok(portal.portals.length);let b=portal.portals[0].to;let portResult=move(portal,b,b,{booster:'cut'});assert.ok(portResult.frames.some(f=>f.events?.some(e=>e.type==='portal')));
+let restored=makeLevel(18),ri=restored.patches.findIndex(Boolean),done=restored.goals.find(g=>g.kind==='restore').done;restored=hit(restored,ri,'cross');assert.ok(restored.goals.find(g=>g.kind==='restore').done>done);
+let delivery=makeLevel(14),exit=delivery.exits[0];for(let k=0;k<12&&delivery.status==='playing'&&!delivery.goals.find(g=>g.kind==='cargo').done;k++)delivery=hit(delivery,exit,'cross');assert.ok(delivery.goals.find(g=>g.kind==='cargo').done);
 let powers=['row','col','plane','bomb','prism'];
 for(let [i,power] of powers.entries())for(let q of powers.slice(i)){let state=makeLevel(10,0,{recipe:'first',shape:'full-sheet',boss:true}),a=18,b=19;state.tiles[a].p=power;state.tiles[b].p=q;let r=move(state,a,b);assert.ok(r.valid);assert.ok(r.state.bossHP<state.bossHP);checkBoard(r.state)}
 console.log('Fold, seams, wind, moving strip, portals, restoration, delivery, and all 15 power pair variants passed.');

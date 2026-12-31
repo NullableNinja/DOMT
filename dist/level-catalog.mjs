@@ -32,6 +32,70 @@ export const SHAPES=[
  make('fold-margin','Folded margin',Array(8).fill('11111111'),'A hidden pocket can unfold into the board.'),
  make('long-bookmark','Bookmark',['001111100','001111100','001111100','001111100','001111100','001111100','001111100','001111100','001111100'],'A tall narrow 5 × 9 playable strip.')
 ];
+// Office die-cuts. A digit marks the width of a centred run, a letter cuts out
+// a window or offsets the run. All patterns fit one nine-by-nine board.
+const stencils={
+ a:'111101111',b:'111000111',c:'110000011',d:'011101110',e:'011000110',
+ f:'111011111',g:'111110111',h:'111001111',i:'111100111',
+ j:'111111000',k:'000111111',l:'111110000',m:'000011111',
+ n:'111111100',o:'001111111',p:'110111011',q:'111010111',
+ r:'111101110',s:'011101111',t:'111000000',u:'000000111',
+ v:'111111110',w:'011111111',x:'001111100',y:'011010110',z:'001000100'
+};
+function dieCut(name,pattern,description){
+ const rows=[...pattern].map(key=>stencils[key]||'1'.repeat(+key).padStart((9+Number(key))/2,'0').padEnd(9,'0'));
+ return make(name.toLowerCase().replaceAll(' ','-'),name,rows,description);
+}
+SHAPES.push(...[
+ ['Key tag','3577a9975','Around the punch hole, plan a diagonal approach.'],
+ ['Cuff link','a99955599','Two wide flats share a slender cuff.'],
+ ['Mittens','dd9999975','A pair of fingers shelter a wide palm.'],
+ ['Coat rack','555999bba','A coat rail feeds two lower stacks.'],
+ ['Spool','999555559','A five-cell core separates the flanges.'],
+ ['Left sock','jjjjjvv99','Most drops feed the left foot.'],
+ ['Return chute','nnnv9wooo','A generous diagonal slide.'],
+ ['Cloakroom','bbb999ddd','Six pockets ring a horizontal hall.'],
+ ['Coin slot','799aaa997','A narrow slot splits the center.'],
+ ['Credit slip','7v99w9997','Wide lanes with staggered corners.'],
+ ['Abacus','999ppp999','Two narrow rods interrupt horizontal chains.'],
+ ['Open safe','999b5b999','A narrow dial floats in the vault door.'],
+ ['Punch card','pp99999pp','Four holes shorten the side lanes.'],
+ ['Time card','999f9g999','Two dots interrupt a broad field.'],
+ ['Bank vault','bb99999bb','Two deep slots divide the edges.'],
+ ['Tax bracket','jnnj9kooo','Two brackets meet at the audit line.'],
+ ['Coffee mug','nnnvvggvn','The handle wraps around a small hole.'],
+ ['Notice board','999999bbb','Two legs hold up the widest field.'],
+ ['Paper clip','7d999adaa','Thread the two openings together.'],
+ ['Bow tie','bbda9adbb','Narrow tails close in at the knot.'],
+ ['Water cooler','557775999','A broad base catches falling pieces.'],
+ ['Staff lift','ddaddaddd','Two slim lift shafts carry separate matches.'],
+ ['Necktie','755357775','A narrow knot houses the longest vertical strips.'],
+ ['Bean bag','357999997','An off-center curve leaves room for long runs.'],
+ ['Tall stacks','ppa999app','Little towers flank the reading desk.'],
+ ['Card index','lno999onl','Filed cards create a tapered staircase.'],
+ ['Inbox','aaa999999','Two deep inlets join at a broad base.'],
+ ['Outbox','999999aaa','Preserve matches on both sides at the foot.'],
+ ['Book stand','dadd99977','Twin rows of books sit above joined shelves.'],
+ ['Dust jacket','www999vvv','Overhanging corners create staggered drop lanes.'],
+ ['Bookworm','jjv9wkook','The worm cuts a crooked track.'],
+ ['Binding press','9b99999b9','Two narrow openings block long vertical runs.'],
+ ['Modem','dd9999999','Two antennas rise over a solid case.'],
+ ['Mouse pad','577999775','A roomy center narrows toward both ends.'],
+ ['Server rack','999ddd999','Slots split the central power supply.'],
+ ['Paper bug','dd7p9p7dd','The wings leave narrow gaps between the legs.'],
+ ['Cable tray','nm79997lo','Lines from both sides route through the middle.'],
+ ['Cloud drive','5a9999775','Cloud banks grow wider along the center.'],
+ ['Power plug','eee999755','Two prongs emerge from the plug.'],
+ ['Cooling fan','ljwr9svom','Four offset blades meet at a broad hub.'],
+ ['Podium','999777555','Raise a point on the podium.'],
+ ['Blotter','a9v999w9a','Find clean corners on a ragged desk pad.'],
+ ['Letterhead','7999a7777','An upper crest sits over a narrow form.'],
+ ['Paper gavel','nnn555777','A heavy left edge meets a centered handle.'],
+ ['Board table','577999975','A curved table has one end wider than the other.'],
+ ['Red carpet','997755577','Two steps lead up to the wider landing.'],
+ ['Chair back','777779bbb','Two legs hold the seat in place.'],
+ ['Crown','pqa999777','Three points taper toward a solid band.']
+].map(row=>dieCut(...row)));
 export const SHAPE_BY_ID=Object.fromEntries(SHAPES.map(o=>[o.id,o]));
 const recipe=(id,name,description,shapes,types,feature,moves,amount)=>({id,name,description,shapes,types,feature,moves,amount});
 export const RECIPES=[
@@ -60,44 +124,92 @@ export const RECIPES=[
  recipe('storm','Shifting Scrap Storm','Alternating gravity plus press obstacles disrupts the field.',['butterfold','accordion','cliffs','diamond'],['press','slime','elementseal'],'wind',39,6),
  recipe('rescue','Ribbon Rescue','Deliver mail while tearing restrictive stitched boundaries.',['keyhole','full-sheet','long-bookmark','bridge'],['glue','staple','envelope'],'cargo-seams',39,5)
 ];
+// Office fixtures enter with one new rule at a time, then return in mixed jobs.
+const jobs=[
+ ['cashbox','Cash Advance','Break safes from the next tile to buy extra turns.','safe crate','obstacles'],
+ ['expense','Expense Report','Collect the marked colors to cancel receipts.','receipt safe','obstacles'],
+ ['payday','Pay Day','Clear payroll slips for extra points while balancing the till.','payroll receipt ink','obstacles'],
+ ['double','Double Entry','Strike carbon paper twice to duplicate the next color.','carbon payroll','obstacles'],
+ ['audit','Spot Check','Power through audits or work around the file.','audit receipt safe','obstacles'],
+ ['strongroom','Strongroom','Build power-ups to crack the vaults.','vault cache safe laminate','obstacles'],
+ ['meeting','Meeting Notes','Match on memos and use the extra time to open the room.','memo staple','obstacles'],
+ ['namebadges','Visitors Pass','Clear locked lanyards from the side or directly.','lanyard memo','seams'],
+ ['teatime','Tea Break','Burst bubbles to hit neighboring obstacles.','bubble laminate slime','obstacles'],
+ ['legal','Binding Clause','Clear on the contracts for a decisive hit.','contract lanyard memo','obstacles'],
+ ['timeclock','Clock In','Target the time clocks before they add a layer.','clock contract bubble','obstacles'],
+ ['spotlight','Employee Spotlight','Light up the spotlight to reveal a Paper Popper.','spotlight clock lanyard','current'],
+ ['retrieval','File Retrieval','Hit archive boxes from their left or right sides.','archivebox memo wax ink','obstacles'],
+ ['drawers','Locked Drawers','Use powers to deal extra damage to cabinets.','cabinet archivebox memo bubble','obstacles'],
+ ['papertrail','Paper Trail','Remove paperwork to wipe out ink across the row.','paperwork ink ink wax','obstacles'],
+ ['shredding','Document Disposal','Remove shredders before more scraps appear.','shredder paperwork bubble ink','obstacles'],
+ ['tapes','Repair Kit','Work beside the tape to release the piece underneath.','tape paperwork ribbon','obstacles'],
+ ['appeal','Appeal Hearing','Use a cascade to lift both layers of a docket.','docket clock paperwork','obstacles'],
+ ['repair','Power Outage','Fix the blackout before it can spread fresh stains.','blackout ink memo','obstacles'],
+ ['magnetic','Magnetic Media','Line up a match near the magnets.','magnet tape ink','wind'],
+ ['duplicate','Copy Queue','Break copiers to launch two paper planes.','copier tape blackout','obstacles'],
+ ['desks','Desk Duty','Strike desks from above or below. Powers hit any side.','desk memo bubble glue','obstacles'],
+ ['mailrun','Outgoing Mail','Open mailboxes to start rocket launches.','mailbox receipt lanyard','obstacles'],
+ ['late','After Hours','Finish overtime before it regains a layer.','overtime mailbox clock','obstacles'],
+ ['auditwind','Flying Receipts','Follow the receipts as the wind blows through the accounts.','receipt audit bubble memo','wind'],
+ ['airmail','Mail Sorting','Clear the mailbox before dispatching your parcels.','mailbox memo lanyard','cargo'],
+ ['allhands','All Hands','Use spotlights and bubbles to keep hands off the clock.','spotlight bubble clock tape','seams'],
+ ['interview','Hiring Freeze','Melt frozen contracts in a shifting queue.','frost contract memo lanyard','current'],
+ ['news','Breaking News','Turn the copy room back into working print.','copier ink paperwork shredder','restore'],
+ ['network','Local Network','Route fresh pieces through the link and remove outages.','blackout magnet memo','portals'],
+ ['security','Security Sweep','Unlock the vaults and clear the president’s desk.','vault desk spotlight safe','obstacles'],
+ ['finalaudit','Final Audit','Match the receipts and fold through the last audit.','receipt audit docket payroll','seams']
+];
+RECIPES.push(...jobs.map(([id,name,description,types,feature],i)=>
+ recipe(id,name,description,[SHAPES[30+i].id,SHAPES[46+i].id,'full-sheet','folio'],types.split(' '),feature,37,7)
+));
+// Orientation cases isolate a new rule before a later job combines it.
+RECIPES.push(
+ recipe('droplets','First Spill','Clear pieces directly over each slime patch twice.',['postcard'],['slime'],'obstacles',20,3),
+ recipe('blot','Ink Practice','Match once on each stain to clean the ink.',['postcard'],['ink'],'obstacles',20,4),
+ recipe('packing','Unpacking','Match alongside the crates to remove them.',['full-sheet'],['crate'],'obstacles',20,4),
+ recipe('thread','Loose Thread','Clear a match touching each stitch.',['full-sheet'],[],'seams',22,0),
+ recipe('post','First Post','Match below the parcel to deliver it.',['postcard'],[],'cargo',22,0),
+ recipe('unlock','Locked Pocket','Match beside the paper gate twice to open it.',['fold-margin'],[],'fold',22,0),
+ recipe('seal','Foil Practice','Use a rocket or another power on the foil.',['postcard'],['foil'],'obstacles',22,2)
+);
 export const RECIPE_BY_ID=Object.fromEntries(RECIPES.map(o=>[o.id,o]));
 // Journey sheets are authored as a sequence. Seed offsets let us certify one board
 // without changing the layout of any other level or any Board Laboratory seed.
 const page=(recipe,shape,moves,amount,colors=6,extra='',seed=0)=>({recipe,shape,moves,amount,colors,extra,seed});
 export const CAMPAIGN=[
- // Meadow. One new rule at a time.
- page('first','pocket',18,0,5,'',23),
- page('walls','postcard',18,4,5,'',5),
- page('slime','diamond',19,5,5,'',262),
- page('windows','window',19,6,5,'',6),
- page('seams','full-sheet',20,3,5),
- page('fold','fold-margin',22,4,5),
- page('delivery','ribbon',23,3,5,'',12),
- page('workshop','corner-cut',22,5,5,'',3),
- page('wind','compass',23,4,5,'',4),
- page('first','full-sheet',20,0,5,'',15),
- // Mushroom Mile. Introduce the mechanisms and their counters.
- page('press','arch',22,5,5,'',1),
- page('restore','heartfold',21,4,5,'',5),
- page('portals','shelves',24,5,5,'',4),
- page('current','window',23,5,5,'',9),
- page('chromatic','compass',22,5,5,'',6),
- page('shutters','envelope',22,5,5,'',2),
- page('frost','diamond',24,6,5),
- page('creases','hourglass',23,6,5,'',5),
- page('pods','folio',25,4,5,'',1),
- page('seams','diamond',23,4,5,'',28),
- // Cloudbound. Put the sixth element in play on larger sheets.
- page('scorch','cliffs',22,6,6,'',2),
- page('mixed','butterfold',23,7,5,'',1),
- page('archive','quadrants',25,6,6,'',3),
- page('foil','folio',23,7,6,'',3),
- page('storm','accordion',25,6,6,'',5),
- page('rescue','keyhole',26,5,5,'',5),
- page('portals','islets',24,6,6,'seams',2),
- page('delivery','long-bookmark',26,5,5,'',2),
- page('current','corner-cut',24,6,6,'wind',2),
- page('wind','bridge',24,5),
+ // Orientation. Keep unrelated features off each introductory board.
+ page('first','pocket',18,0,5),
+ page('first','postcard',18,0,5),
+ page('droplets','postcard',19,3,5),
+ page('blot','postcard',19,4,5),
+ page('first','full-sheet',20,0,5),
+ page('first','full-sheet',22,0,5),
+ page('first','full-sheet',23,0,5),
+ page('first','full-sheet',22,0,5),
+ page('packing','full-sheet',23,4,5),
+ page('first','full-sheet',20,0,5),
+ // New rules return beside familiar obstacles and in new silhouettes.
+ page('walls','corner-cut',22,5,5),
+ page('slime','diamond',21,5,5),
+ page('thread','full-sheet',24,0,5),
+ page('post','postcard',23,0,5),
+ page('unlock','fold-margin',22,0,5),
+ page('seal','full-sheet',22,2,5),
+ page('press','arch',24,5,5),
+ page('restore','heartfold',23,4,5),
+ page('portals','shelves',25,0,5),
+ page('thread','diamond',23,0,5),
+ // Air arrives alone. More challenging terrain follows it.
+ page('blot','full-sheet',22,6,6),
+ page('current','window',23,5,5),
+ page('wind','compass',25,5,6),
+ page('delivery','ribbon',23,4,6),
+ page('shutters','envelope',25,5,6),
+ page('frost','diamond',26,5,5),
+ page('chromatic','full-sheet',24,5,6),
+ page('pods','folio',26,4,5),
+ page('portals','islets',24,4,6),
+ page('first','bridge',24,0),
  // Inkdeep. Ink and the repair of increasingly divided pages.
  page('restore','ring',23,6,6,'',11),
  page('windows','stagger',23,8,5,'seams',4),
@@ -132,20 +244,115 @@ export const CAMPAIGN=[
  page('storm','cliffs',24,8,6,'current',1),
  page('wind','folio',25,6,6,'seams',28)
 ];
+// Every tray has nine case types chosen in sequence and one hearing. The first
+// office case introduces the rule alone. Later cases layer terrain onto it.
+const trays=[
+ // Accounting
+ 'expense delivery payday current double foil portals audit creases',
+ 'strongroom seams cashbox wind expense restore payday shutters auditwind',
+ 'double frost strongroom delivery chromatic mixed current cashbox audit',
+ 'payday scorch auditwind seams double foil storm strongroom pods',
+ // Human Resources
+ 'meeting portals namebadges wind teatime chromatic legal press timeclock',
+ 'spotlight seams double windows namebadges shutters legal pods allhands',
+ 'interview meeting foil wind expense archive spotlight restore legal',
+ 'allhands strongroom teatime storm legal rescue timeclock press meeting',
+ 'interview portals auditwind frost namebadges creases spotlight mixed timeclock',
+ // Records
+ 'retrieval delivery drawers windows papertrail current shredding fold tapes',
+ 'appeal wind retrieval seams shutters strongroom drawers news papertrail',
+ 'tapes chromatic shredding archive namebadges pods audit appeal press',
+ 'drawers legal news seams retrieval scorch tapes foil appeal',
+ 'papertrail allhands retrieval shutters news mixed shredding rescue drawers',
+ // IT Support
+ 'repair current magnetic creases duplicate seams desks foil mailrun',
+ 'late wind repair shutters mailrun chromatic duplicate airmail desks',
+ 'network archive magnetic retrieval duplicate restore appeal desks late',
+ 'mailrun interview network windows repair mixed desks tapes duplicate',
+ 'airmail press magnetic double late storm drawers network mailrun',
+ // Executive
+ 'security delivery spotlight scorch duplicate retrieval legal news auditwind',
+ 'finalaudit cashbox late frost security chromatic news desks allhands',
+ 'auditwind network rescue drawers duplicate mailrun timeclock strongroom finalaudit',
+ 'security seams magnetic foil interview tapes storm appeal airmail',
+ 'finalaudit press news allhands legal creases network rescue security'
+].map(row=>row.split(' '));
+const hearings=[
+ ['first','portals'],['seams','current'],['wind','portals'],['current','seams'],['press','wind']
+];
+const gifts=['kite','fan','stamp','crane'];
+for(const [level,power] of [[31,'kite'],[34,'fan'],[37,'stamp'],[41,'crane']])CAMPAIGN[level-1].giftPower=power;
+for(let i=0;i<10;i++)CAMPAIGN[50+i].shape=SHAPES[30+i%8].id;
+CAMPAIGN[50]=page('cashbox','key-tag',24,6,5);
+CAMPAIGN[59].bossHP=260;
+for(const [chapter,row] of trays.entries()){
+ const branch=Math.floor((chapter+6)/5);
+ for(let slot=0;slot<10;slot++){
+  const level=CAMPAIGN.length+1,kind=(chapter+6)%5,boss=slot===9;
+  const id=boss?hearings[kind][0]:row[slot],spec=RECIPE_BY_ID[id];
+  let shape=SHAPES[30+branch*8+(slot+chapter*3)%8].id;
+  if(spec.feature==='fold'||spec.feature.startsWith('cargo')||(!boss&&slot>1&&slot%3===2))shape=spec.shapes[(slot+chapter)%4]||spec.shapes[0];
+  const amount=!spec.types.length?0:Math.max(spec.types.length,5+Math.floor(slot/3)+Math.floor(branch/2));
+  const colors=(level+chapter)%4===0||slot===0||spec.feature.startsWith('cargo')?5:6;
+  const moves=24+branch+Math.floor(slot/2)+(colors===6?1:0);
+  const extras=spec.feature==='obstacles'?['wind','seams','current','portals','restore']:['seams'];
+  const extra=boss?hearings[kind][1]:slot>1&&slot%2===0&&spec.feature!=='seams'&&spec.feature!=='cargo-seams'?extras[(level+chapter)%extras.length]:'';
+  const config=page(id,shape,moves,amount,colors,extra);
+  if(boss)config.bossHP=240+6*chapter+(level===300?75:0);
+  if(slot===3||slot===7&&branch>=4)config.giftPower=gifts[(slot+chapter+branch)%4];
+  CAMPAIGN.push(config);
+ }
+}
+CAMPAIGN[51].shape="crescent";CAMPAIGN[58].shape="shore";
+// Each offset below was selected with the no-tool hint solver. Keep a legal
+// opening fold and enough headroom for recovery, including all 30 hearings.
+const certified=[
+ [23,18],[1863,18],[262,19],[6,19],[0,20],[3835,22],[2512,23],[3,22],[4,23],[21,20], // 1–10
+ [1,22],[5,21],[4,24],[9,23],[7,22],[2,22],[0,24],[5,23],[1,25],[28,23], // 11–20
+ [3,22],[1,23],[4,25],[4,23],[7,25],[5,26],[2,24],[2,26],[2,24],[0,24], // 21–30
+ [12,23],[7,23],[0,24],[6,25],[21,23],[10,25],[3,25],[0,26],[7,26],[1,24], // 31–40
+ [7,23],[2,27],[22,22],[4,26],[14,27],[1,26],[14,23],[15,29],[1,25],[12,27], // 41–50
+ [8,24],[16,23],[3,22],[3,26],[2,26],[12,27],[18,24],[13,26],[1,24],[28,25], // 51–60
+ [20,22],[0,23],[13,24],[3,23],[0,25],[13,25],[0,23],[10,20],[0,25],[5,25], // 61–70
+ [0,25],[3,24],[0,22],[0,24],[17,20],[2,28],[0,29],[0,29],[14,20],[1,30], // 71–80
+ [1,24],[1,24],[0,27],[3,23],[0,28],[7,23],[0,23],[0,28],[0,20],[5,25], // 81–90
+ [16,20],[0,25],[11,20],[0,26],[4,24],[6,26],[4,23],[0,26],[1,26],[0,29], // 91–100
+ [1,21],[0,27],[11,25],[0,24],[0,26],[4,25],[0,28],[1,25],[1,27],[2,29], // 101–110
+ [30,20],[4,23],[20,28],[0,27],[0,22],[0,23],[0,20],[6,25],[8,20],[4,31], // 111–120
+ [8,22],[0,24],[11,23],[1,28],[4,24],[1,23],[5,27],[1,30],[10,21],[2,26], // 121–130
+ [1,26],[8,24],[6,25],[0,25],[4,22],[4,28],[2,23],[0,25],[2,20],[2,27], // 131–140
+ [19,24],[2,27],[0,23],[2,27],[7,29],[0,26],[5,23],[21,23],[1,28],[1,31], // 141–150
+ [12,22],[1,27],[0,23],[6,27],[0,28],[4,28],[1,24],[0,26],[18,20],[0,26], // 151–160
+ [17,27],[0,23],[4,28],[0,25],[1,28],[8,21],[1,25],[12,24],[6,23],[8,20], // 161–170
+ [7,23],[5,28],[25,22],[1,25],[26,22],[0,29],[7,20],[0,26],[1,24],[2,27], // 171–180
+ [6,23],[14,22],[10,24],[2,23],[0,30],[0,29],[0,25],[20,20],[1,23],[4,30], // 181–190
+ [9,24],[0,25],[0,29],[25,22],[8,20],[0,30],[3,23],[0,27],[1,20],[0,32], // 191–200
+ [8,21],[2,24],[0,28],[3,24],[46,24],[23,24],[6,25],[51,22],[0,20],[1,26], // 201–210
+ [7,20],[7,23],[25,24],[5,23],[36,20],[2,29],[19,24],[1,25],[2,33],[0,27], // 211–220
+ [14,20],[12,25],[2,26],[1,29],[35,20],[9,24],[0,25],[13,21],[49,20],[6,29], // 221–230
+ [9,23],[6,29],[37,20],[0,30],[5,20],[0,28],[3,25],[15,25],[22,20],[7,25], // 231–240
+ [8,22],[16,25],[1,25],[4,30],[25,21],[13,25],[6,25],[29,20],[50,20],[10,26], // 241–250
+ [22,21],[5,30],[26,20],[10,28],[17,20],[0,26],[12,21],[59,20],[6,22],[0,34], // 251–260
+ [35,20],[2,20],[6,20],[17,23],[1,32],[11,30],[34,24],[0,24],[2,25],[5,27], // 261–270
+ [26,20],[2,20],[0,27],[9,21],[15,20],[1,20],[2,27],[1,25],[13,25],[5,26], // 271–280
+ [1,29],[10,25],[1,31],[12,20],[0,26],[4,20],[1,24],[0,24],[6,21],[15,22], // 281–290
+ [24,20],[15,24],[3,20],[4,21],[12,20],[2,32],[17,20],[1,27],[0,35],[2,35], // 291–300
+];
+certified.forEach(([seed,moves],i)=>Object.assign(CAMPAIGN[i],{seed,moves}));
 export const CAMPAIGN_LENGTH=CAMPAIGN.length;
 // Each column of ten post-story levels has a distinct rhythm. The pools are
 // disjoint, so a player never sees a repeated scenario before the next battle.
 // Deliveries always stay vertical and use just seams as a possible extra rule.
 const rotations=[
- ['walls','slime','windows'],
- ['fold','shutters'],
- ['wind','current','portals'],
- ['delivery','pods','rescue'],
- ['chromatic','workshop'],
- ['restore','creases','seams'],
- ['archive','press','frost'],
- ['scorch','foil'],
- ['mixed','storm']
+ ['walls','slime','windows','cashbox','payday','meeting','teatime'],
+ ['fold','shutters','expense','double','legal','tapes','repair'],
+ ['wind','current','portals','magnetic','spotlight','network','interview'],
+ ['delivery','pods','rescue','airmail'],
+ ['chromatic','workshop','audit','timeclock','retrieval','drawers'],
+ ['restore','creases','seams','news','namebadges','allhands'],
+ ['archive','press','frost','papertrail','shredding','appeal'],
+ ['scorch','foil','duplicate','mailrun','strongroom','desks'],
+ ['mixed','storm','security','finalaudit','auditwind','late']
 ];
 const bossStages=[
  ['first',['full-sheet','butterfold','cliffs','double-page'],['seams','current','portals']],
@@ -184,13 +391,15 @@ export function endlessPage(level,variant=0){
   if(base.feature==='fold')features=['wind','seams','restore'];
   if(base.feature==='current')features=['wind','seams','restore'];
   if(base.feature==='portals')features=['wind','seams','restore'];
+  if(base.feature==='restore')features=['wind','current','portals','seams'];
   if(base.feature==='seams')features=['wind','current','portals','restore'];
   if(['quadrants','shelves'].includes(shape))features=features.filter(f=>f!=='restore');
   extra=pick(features,7);
  }
  const amount=Math.min(12,Math.max(base.types.length,[5,5,6,4,7,7,7,8,9][slot]+(slot>=4?Math.min(2,tier):0)));
- const moves=[22,24,26,31,25,27,28,29,29][slot]+Number(narrow)*3+Number(colors===6)*2+(recipe==='archive'?3:0);
- return {...page(recipe,shape,moves,amount,colors,extra),collection:16+slot+tier,collectFoil:recipe==='foil'};
+ const moves=[24,25,27,31,28,29,29,30,30][slot]+Number(narrow)*3+Number(colors===6)*2+(recipe==='archive'?3:0)+(recipe==='desks'||base.feature==='restore'&&extra==='seams'?2:0);
+ const giftPower=recipe==='strongroom'||recipe==='mixed'?'crane':slot===4||slot===7||slot===8?pick(gifts,8):null;
+ return {...page(recipe,shape,moves,amount,colors,extra),collection:16+slot+tier,collectFoil:recipe==='foil',giftPower};
 }
 export function chooseRecipe(level,variant=0,forced=null){
  if(forced&&RECIPE_BY_ID[forced])return RECIPE_BY_ID[forced];

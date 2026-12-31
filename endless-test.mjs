@@ -25,13 +25,13 @@ function verify(s){
  }
  if(s.status==='playing')assert.ok(legalMoves(s,1).length);
 }
-const misses=[],scenarios=new Set(),mixes=new Set(),series=[],stages=[...Array.from({length:180},(_,k)=>61+k),...Array.from({length:90},(_,k)=>100100+k*11321)];
+const misses=[],scenarios=new Set(),mixes=new Set(),series=[],stages=[...Array.from({length:180},(_,k)=>301+k),...Array.from({length:90},(_,k)=>100100+k*11321)];
 for(let l of stages){
  let s=makeLevel(l);
  const page=endlessPage(l);
  assert.deepEqual(s,makeLevel(l));assert.equal(recipeForLevel(l).shape.id,s.shape);
  assert.equal(s.boss!==null,l%10===0);
- if(l<=240){
+ if(l<=480){
   if(l%10===1)series.length=0;
   if(l%10!==0){assert.ok(!series.includes(s.recipe));series.push(s.recipe);scenarios.add(s.recipe)}
   mixes.add([s.recipe,s.shape,page.extra].join('/'));
@@ -39,12 +39,12 @@ for(let l of stages){
  verify(s);
  while(s.status==='playing'){
   let m=suggest(s);assert.ok(m);let r=move(s,m.a,m.b,{record:false});
-  assert.ok(r.valid);assert.equal(r.state.moves,s.moves-1);s=r.state;verify(s);
+  assert.ok(r.valid);assert.equal(r.state.moves,s.moves-1+r.state.events.filter(e=>e.type==="extra-move").length);s=r.state;verify(s);
  }
  if(s.status!=='won')misses.push(l);
 }
 console.log('Endless no-tool solves',stages.length-misses.length,'of',stages.length,'across 18 consecutive cycles and 90 distant levels.');
 console.log('Distinct non-boss scenarios',scenarios.size,'unique layout and mechanic pairings',mixes.size,'in first 180 levels.');
 console.log('Solver misses',misses);
-assert.equal(scenarios.size,23);assert.ok(mixes.size>100);assert.ok(misses.length<stages.length*.08);
+assert.equal(scenarios.size,55);assert.ok(mixes.size>100);assert.ok(misses.length<stages.length*.08);
 for(const level of [9999999,99999999,100000000])verify(makeLevel(level));

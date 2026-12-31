@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import {CAMPAIGN_LENGTH,makeLevel,move,legalMoves,suggest} from './dist/engine.mjs';
 const runs=Number(process.argv[2]||4),bonus=Number(process.argv[3]||0);
 assert.ok(Number.isInteger(runs)&&runs>0&&runs<=50&&Number.isInteger(bonus)&&bonus>=0);
-const results=[],regionWins=[0,0,0,0,0,0];
+const results=[],regionWins=Array(Math.ceil(CAMPAIGN_LENGTH/10)).fill(0);
 let wins=0,noisy=0,turns=0;
 for(let level=1;level<=CAMPAIGN_LENGTH;level++){
  let levelWins=0,elapsed=[];

@@ -1,0 +1,125 @@
+// A deliberately fallible match-three player. The policy sees only the current
+// board. It never executes candidate moves or peeks at the random refill stream.
+import {legalMoves} from './dist/engine.mjs';
+function visibleMatch(s,i,color,omit,hits){
+ const {n,tiles:t}=s;
+ const eq=j=>j!==omit&&t[j]?.c===color&&t[j].p!=='prism';
+ const x=i%n;
+ const d=hits.size;
+ let l=i,r=i,u=i,v=i;
+ while(l%n&&eq(l-1))l--;while(r%n<n-1&&eq(r+1))r++;
+ while(eq(u-n))u-=n;while(eq(v+n))v+=n;
+ if(r-l>=2)for(let j=l;j<=r;j++)hits.add(j);
+ if(v-u>=2*n)for(let j=u;j<=v;j+=n)hits.add(j);
+ for(const h of [1,-1])if((h===1?x<n-1:x>0)&&eq(i+h))for(const y of [-n,n]){
+  if(eq(i+y)&&eq(i+h+y)){hits.add(i);hits.add(i+h);hits.add(i+y);hits.add(i+h+y)}
+ }
+ return hits.size-d;
+}
+const direct=new Set(['slime','laminate','ink','wax','crease','frost','staple','glue','receipt','carbon','memo','docket','spotlight','blackout','bubble','magnet','payroll']);
+function readBoard(s){
+ const {tiles,obstacles:obs,n,mask}=s;
+ const value=new Float32Array(mask.length),color=new Float32Array(6),close=new Float32Array(mask.length);
+ 
+ let gx=0;
+ for(const g of s.goals)if(g.kind==='color'&&g.done<g.total)color[g.c]+=1.65;
+ for(let j=0;j<mask.length;j++){
+  const tile=tiles[j],o=obs[j];
+  if(tile?.p){value[j]+=2}
+  if(tile?.cargo)for(let i=j+n;mask[i];i+=n)value[i]+=3.7;
+  if(!o)continue;
+  if(o.type==='colorlock'||o.type==='receipt')color[o.color]+=.85;
+  const v=o.type==='permit'?10:o.type==='flap'?8:o.goal?4.4:1;
+  value[j]+=v;
+  if(['foil','vault'].includes(o.type)){value[j]+=4;gx++;continue}
+  if(direct.has(o.type))continue;
+  if(j%n)close[j-1]+=.77*v;
+  if(j%n<n-1)close[j+1]+=.77*v;
+  if(j>=n)close[j-n]+=.77*v;
+  if(j+n<mask.length)close[j+n]+=.77*v;
+ }
+ for(const seam of s.seams||[])if(seam.hp){value[seam.a]+=3;value[seam.b]+=3}
+ return {value,color,close,gx};
+}
+function valueOf(s,m,b){
+ const {a,b:j}=m,{n,tiles:t}=s,p=t[a].p,q=t[j].p;
+ const {value:v,close,color,gx}=b;
+ if(p&&q&&a!==j)return p==='prism'||q==='prism'?55:32;
+ if(p||q){
+  const at=p?j:a,kind=p||q;
+  const bonus=i=>i>=0&&i<t.length&&s.mask[i]?(v[i]+close[i]*.36+(color[t[i]?.c]||0)+.58):0;
+  let score=2;
+  if(kind==='row'||kind==='col'){
+   const first=kind==='row'?at-at%n:at%n;
+   for(let k=0;k<n;k++)score+=bonus(first+k*(kind==='row'?1:n));
+  }else if(kind==='bomb'||kind==='stamp'){
+   const r=kind==='stamp'?2:1;
+   for(let y=-r;y<=r;y++)for(let x=-r;x<=r;x++)if(at%n+x>=0&&at%n+x<n&&Math.max(Math.abs(x),Math.abs(y))===r)score+=bonus(at+y*n+x);
+  }else if(kind==='prism'){
+   score+=10;
+   if(a!==j){const c=t[at].c;for(let k=0;k<t.length;k++)if(t[k]?.c===c)score+=bonus(k)}
+  }else if(kind==='plane'||kind==='crane')score+=(kind==='plane'?7:12)+(gx?7:0);
+  else score+=11;
+  return score+(a===j?1.5:0);
+ }
+ const hits=new Set();
+ const first=visibleMatch(s,a,t[j].c,j,hits),second=visibleMatch(s,j,t[a].c,a,hits);
+ let score=0,patch=false;
+ for(const k of hits){
+  const c=t[k===a?j:k===j?a:k].c;
+  const o=s.obstacles[k];
+  score+=1+color[c]+close[k]+(o?.type==='foil'||o?.type==='vault'?0:v[k]);
+  if(s.patches?.[k])patch=true;
+ }
+ if(patch)score+=7;
+ const size=Math.max(first,second);
+ if(size>=4)score+=(size===4?6:12)+(gx?4:0);
+ return score;
+}
+export function policy(seed){
+ let n=seed>>>0;
+ const rand=()=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return n/4294967296};
+ const skill=rand(),lapse=.04+.16*skill;
+ return {
+  choose(s){
+   if(s.opening)return {a:s.opening.a,b:s.opening.b};
+   if(s.followUp!=null&&s.tiles[s.followUp]?.p)return {a:s.followUp,b:s.followUp};
+   const legal=legalMoves(s);if(!legal.length)throw Error('No legal actions '+s.level+' turn '+s.turn);
+   if(legal.length===1||rand()<lapse)return legal[Math.floor(rand()*legal.length)];
+   const info=readBoard(s);
+   let best,high=-Infinity;
+   for(const m of legal){
+    const score=valueOf(s,m,info)*(.8+rand()*.4)+rand()*(1+skill*4);
+    if(score>high){high=score;best=m}
+   }
+   return best;
+  },
+  wait(s,m){
+   return (s.opening||s.followUp!=null?1.6:1.75+skill*.9)+(m.a===m.b ? .35 : .8)*rand()+rand()*.85;
+  }
+ };
+}
+// Modeled seconds at default motion. These are animation and decision estimates,
+// not wall-clock speeds or measurements from real people.
+export function actionTime(m,r){
+ let ms=0;
+ for(const f of r.frames){
+  if(f.kind==='swap')ms+=145;
+  if(f.kind==='book')ms+=600;
+  if(f.kind==='clear'){
+   ms+=200;
+   if(f.events?.some(e=>e.type==='unfold'))ms+=480;
+   let longest=0;
+   for(const [k,e] of (f.powerFX||[]).entries()){
+    longest=Math.max(longest,(e.delay??Math.min(k*55,230))+({row:482,col:482,plane:565,bomb:570,prism:510,crane:470,kite:440,stamp:420,fan:500,cut:300}[e.type]||490));
+   }
+   ms+=Math.min(1270,longest);
+  }
+  if(f.kind==='fall')ms+=f.events?.length?420:f.created?.length?350:175;
+  if(f.kind==='mechanic')ms+=f.events?.some(e=>e.type==='phase')?800:f.events?.some(e=>e.type==='current')?500:250;
+  if(f.kind==='attack')ms+=430;
+  if(f.kind==='shuffle')ms+=300;
+ }
+ if(r.state.status!=='playing')ms+=280+(r.state.status==='won'&&r.state.boss!==null?1580:0);
+ return ms/1000;
+}

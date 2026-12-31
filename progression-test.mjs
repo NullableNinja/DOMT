@@ -22,7 +22,7 @@ const stops=html=>html.match(/<button class="stop [^>]+>/g)||[];
 const cleared=frames=>frames.filter(f=>f.kind==='clear');
 const pieces=frames=>cleared(frames).reduce((n,f)=>n+f.indices.length,0);
 function start(s,level,index=DAY,options={}){
-  const b=makeLevel(level,0,options);
+  const b=makeLevel(level,s.mode==='challenge'&&today(s,index).board===level?s.day.variant:0,options);
   b.partner=s.equipped;b.charge=b.uses=0;
   if(s.mode==='challenge'){b.day=index;today(s,index).attempts++}
   else b.initialMoves=b.moves+=MOVES[b.partner];
@@ -114,7 +114,7 @@ test('daily wins, replays, streak cap and a skipped day leave the journey untouc
   for(const offset of [0,1,2,3,4,5,7]){
     const index=DAY+offset,d=today(s,index),run=offset===7?1:offset+1;
     const b=start(s,d.board,index);
-    assert.equal(b.initialMoves,makeLevel(d.board).moves);
+    assert.equal(b.initialMoves,makeLevel(d.board,d.variant).moves);
     solve(s,index);
     const won=finishOnce(s,index);
     assert.equal(won.charge,0);assert.ok(won.personalBest);assert.ok(d.won);
@@ -202,12 +202,12 @@ test('star thresholds, replay upgrades and separate high scores cannot farm firs
 });
 
 test('guided creations, activation and companion charge use actual clear frames',()=>{
-  for(const level of [1,2,3]){
+  for(const level of [1,2,6]){
     const s=fresh(),b=start(s,level),{a,b:target,power}=b.opening;
     const r=play(s,a,target);
     assert.equal(r.state.tiles[target]?.p,power);
     assert.equal(s.stats.made,1);assert.equal(s.day.made,1);
-    assert.equal(s.stats.prisms,Number(level===3));
+    assert.equal(s.stats.prisms,Number(level===6));
     assert.equal(s.stats.clears,pieces(r.frames));
     assert.equal(s.day.pieces,s.stats.clears);
     assert.equal(s.stats.bestChain,Math.max(...cleared(r.frames).map(f=>f.chain)));
@@ -268,10 +268,10 @@ test('chapter maps lock future stops, mark the active board and label rotating g
   start(s,1);assert.match(map(s,0),/Play · Level 1/);
   s.journey.introduced=true;
   assert.match(map(s,0),/Continue · Level 1/);
-  assert.match(map(s,1),/Bind the previous chapter/);
+  assert.match(map(s,1),/Close the previous case file/);
   assert.ok(stops(map(s,1)).every(x=>x.includes('disabled')));
   assert.equal(new Set(CHAPTERS.map((_,i)=>worldStyle(i))).size,6);
-  for(const page of [0,1,2,3,4,5,6,9,12]){
+  for(const page of [0,1,2,3,4,5,6,9,12,14,19,24,29,30,45]){
     const level=(page+1)*10;
     s.highest=level;s.stars=starsThrough(level-1);
     const html=map(s,page),buttons=stops(html);
@@ -281,7 +281,7 @@ test('chapter maps lock future stops, mark the active board and label rotating g
     assert.match(buttons[9],/now guardian-stop/);
     assert.ok(buttons[9].includes('data-level="'+level+'"'));
     assert.ok(html.includes('Face '+BOSSES[makeLevel(level).boss].name));
-    if(page>=6)assert.ok(html.includes('Endless · Volume '+(page-5)));
+    if(page>=30)assert.ok(html.includes('Endless · Volume '+(page-29)));
   }
 });
 
@@ -305,14 +305,14 @@ test('story panels, restoration scenes and supply milestones reveal at the right
   }
   assert.deepEqual(s.boosts,{cut:6,cross:4,prism:3});
   assert.deepEqual(s.milestones,{'0-3':true,'0-6':true,'0-10':true});
-  assert.match(journal(s,false),/10 of 60 pieces restored · 30 stars/);
+  assert.match(journal(s,false),/10 of 300 cases filed · 30 stars/);
   assert.doesNotMatch(picture(s,{level:10,first:false}),/inking|inked/);
 });
 
-test('beat the finale, play into endless and defeat guardians 70 and 100 with actual moves',()=>{
-  const s=fresh({highest:60,stars:starsThrough(59),streak:9,companions:{0:1,1:1,2:1,3:1,4:1,5:1}});
+test('beat the finale, play into endless and defeat guardians 310 and 340 with actual moves',()=>{
+  const s=fresh({highest:300,stars:starsThrough(299),streak:9,companions:{0:1,1:1,2:1,3:1,4:1,5:1}});
   medals(s);
-  for(const level of [60,61,70,100]){
+  for(const level of [300,301,310,340]){
     // Skip intervening generated boards. They already have their own engine coverage.
     if(level>s.highest){s.highest=level;s.stars={...starsThrough(level-1),...s.stars}}
     const opening=start(s,level);
@@ -321,27 +321,27 @@ test('beat the finale, play into endless and defeat guardians 70 and 100 with ac
     assert.equal(s.highest,level+1);assert.equal(s.stars[level],starsFor(b));
     assert.ok(b.first&&b.personalBest);assert.equal(s.bests[level],b.score);
     if(level%10===0){
-      assert.equal(b.bossHP,0);assert.equal(s.companions[b.boss+1],2);
+      assert.equal(b.bossHP,0);assert.equal(s.companions[BOSSES[b.boss].recruit],level===300?1:2);
     }
-    if(level===60){
+    if(level===300){
       assert.equal(b.gift,'prism');assert.equal(s.boosts.prism,3);
-      assert.ok(b.medals.includes('The last line'));
-      assert.ok(storyPage(s,5).includes(CHAPTERS[5].end));
+      assert.ok(b.medals.includes('Signed and filed'));
+      assert.ok(storyPage(s,29).includes(CHAPTERS[29].end));
       assert.match(picture(s,b),/world bound inked/);
-      assert.match(map(s,6),/Play · Level 61/);
+      assert.match(map(s,30),/Play · Level 301/);
     }else{
       assert.equal(picture(s,b),'');assert.equal(b.gift,undefined);
       assert.equal(s.boosts.prism,3);
     }
     const album=journal(s,false);
-    assert.equal((album.match(/world bound/g)||[]).length,6);
-    assert.ok(album.includes('60 of 60 pieces restored · '+totalStars(s)+' stars'));
-    if(level===100)assert.ok(b.medals.includes('A new volume'));
+    assert.equal((album.match(/world bound/g)||[]).length,30);
+    assert.ok(album.includes('300 of 300 cases filed · '+totalStars(s)+' stars'));
+    assert.ok(s.medals[11]);
   }
 });
 
 test('all earned medals pay once, appear in the journal and persist after a reload',()=>{
-  const s=fresh({stars:starsThrough(100),highest:101,companions:{0:1,1:1,2:1,3:1,4:1,5:1},
+  const s=fresh({stars:starsThrough(300),highest:301,companions:{0:1,1:1,2:1,3:1,4:1,5:1},
     stats:{clears:2500,made:25,fired:50,paired:5,bestChain:5,skills:10,prisms:5,dailies:3}});
   const startCoins=s.coins;
   assert.deepEqual(medals(s),BADGES.map(([name])=>name));

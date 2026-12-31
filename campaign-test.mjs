@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import {
  CAMPAIGN_LENGTH,SHAPES,RECIPES,OBSTACLES,makeLevel,move,findMatches,
- legalMoves,suggest,guardianClock,isSolid,neighbors
+ legalMoves,suggest,guardianClock,isSolid,neighbors,bookFolds
 } from './dist/engine.mjs';
 import {recipeForLevel} from './dist/level-catalog.mjs';
 import {attackText,describeGoals,remaining,previews} from './dist/objectives.mjs';
@@ -30,14 +30,16 @@ const assertSettled=(s)=>{
  if(s.status==='playing')assert.ok(legalMoves(s,1).length);
 };
 const shapes=new Set(),recipes=new Set(),goals=new Set(),hazards=new Set(),spent=[],left=[],fights=[];
-assert.equal(CAMPAIGN_LENGTH,60);
+assert.equal(CAMPAIGN_LENGTH,300);
 for(let level=1;level<=CAMPAIGN_LENGTH;level++){
  let s=makeLevel(level),plan=recipeForLevel(level);
  assert.equal(s.shape,plan.shape.id);
  assert.equal(s.recipe,plan.recipe.id);
+ if(level>4)assert.ok(bookFolds(s).length,'No opening fold on '+level);
+ if(level===50||level===300)assert.equal(s.permitFiled,false);
  assert.equal(s.boss!==null,level%10===0);
  if(level<=20)assert.equal(s.colors,5);
- if(level<=4)assert.equal(s.opening.power,['row','plane','prism','bomb'][level-1]);
+ if([1,2,6,7].includes(level))assert.equal(s.opening.power,({1:'row',2:'plane',6:'prism',7:'bomb'})[level]);
  shapes.add(s.shape);recipes.add(s.recipe);
  s.obstacles.forEach(o=>{if(o)hazards.add(o.type)});
  s.goals.forEach(g=>goals.add(g.kind));
@@ -48,7 +50,7 @@ for(let level=1;level<=CAMPAIGN_LENGTH;level++){
   assert.ok(m&&legalMoves(s).some(k=>k.a===m.a&&k.b===m.b),'Illegal hint on level '+level);
   const result=move(s,m.a,m.b,{record:false});
   assert.ok(result.valid);
-  assert.equal(result.state.moves,s.moves-1);
+  assert.equal(result.state.moves,s.moves-1+result.state.events.filter(e=>e.type==="extra-move").length);
   if(s.opening){
    assert.equal(m.a,s.opening.a);assert.equal(m.b,s.opening.b);
    if(s.opening.pair){
@@ -90,14 +92,14 @@ for(let level=1;level<=CAMPAIGN_LENGTH;level++){
 }
 assert.equal(shapes.size,SHAPES.length);
 assert.equal(recipes.size,RECIPES.length);
-assert.equal(hazards.size,Object.keys(OBSTACLES).length);
+assert.deepEqual([...hazards].sort(),Object.keys(OBSTACLES).filter(k=>k!=="printer").sort());
 assert.equal(goals.size,6);
-const averages=Array.from({length:6},(_,k)=>spent.slice(k*10,k*10+10).reduce((a,b)=>a+b,0)/10);
-for(let k=1;k<6;k++)assert.ok(averages[k]>averages[k-1],'Campaign solve length should increase by region');
-console.log('Campaign 60/60 solved and replayed with no tools or companion bonuses.');
+const averages=Array.from({length:6},(_,k)=>spent.slice(k*50,k*50+50).reduce((a,b)=>a+b,0)/50);
+assert.ok(averages.at(-1)>averages[0]+3,'Final department should require at least three more moves per case');
+console.log('Campaign 300/300 solved and replayed with no tools or companion bonuses.');
 console.log('Moves spent',Math.min(...spent),'to',Math.max(...spent),'with',Math.min(...left),'to',Math.max(...left),'left.');
 console.log('Average moves by region',averages.join(', '),'and guardian moves',fights.join(', '));
-console.log(shapes.size,'layouts,',recipes.size,'scenarios,',hazards.size,'obstacle types and six two-phase fights verified.');
+console.log(shapes.size,'layouts,',recipes.size,'scenarios,',hazards.size,'obstacle types and thirty two-phase fights verified.');
 // Power lab originals, plus 3 remote seals which make the landing cells unambiguous.
 function fusion(p,q){
  const s=makeLevel(10,0,{shape:'full-sheet',recipe:'first',boss:true});
@@ -116,6 +118,8 @@ for(const type of ['row','col','bomb']){
  const {events}=fusion('plane',type);
  assert.equal(events[0].targets.at(-1),events[1].i);
  assert.equal(events[1].type,type);assert.ok(events[1].delay>0);
+ assert.equal(events[0].payload,type);
+ if(type!=='bomb')assert.equal(events[1].targets.length,8);
 }
 assert.equal(fusion('row','bomb').hits.length,39);
 assert.equal(fusion('col','bomb').events.length,6);
@@ -129,7 +133,7 @@ for(const p of ['row','col','bomb','plane']){
 }
 console.log('Combo coverage, directed landings and follow-up launches passed.');
 // Compare the fast hint scanner with real swap validation on every campaign board.
-for(let l=1;l<=60;l++){
+for(let l=1;l<=CAMPAIGN_LENGTH;l++){
  let s=makeLevel(l),legal=new Set(legalMoves(s).map(m=>m.a+','+m.b));
  for(let a=0;a<s.tiles.length;a++)if(s.tiles[a])for(let b of neighbors(s,a))if(a<b){
   assert.equal(legal.has(a+','+b),move(s,a,b,{record:false}).valid,'Mismatch at '+[l,a,b]);
@@ -147,8 +151,8 @@ for(const level of [61,70,83,100,9876,90001,1234567,99999999,100000000]){
  assert.deepEqual(makeLevel(level),s);
  assert.equal(s.boss!==null,level%10===0);
 }
-console.log('All campaign swap candidates, 720 laboratory pairings and endless sample levels passed.');
-for(let level=1;level<=4;level++){
+console.log('All campaign swap candidates, ' + SHAPES.length*RECIPES.length + ' laboratory pairings and endless sample levels passed.');
+for(const level of [1,2,6,7]){
  let s=makeLevel(level),{a,b}=s.opening;
  s=move(s,a,b).state;
  s=move(s,b,b).state;

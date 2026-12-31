@@ -24,25 +24,55 @@ export const OBSTACLES={
  cache:{name:'Tool parcel',hp:2,icon:'✦',solid:true,sprite:7,rule:'Two adjacent hits reveal a paper power-up.'},
  crease:{name:'Stubborn crease',hp:2,icon:'⌁',rule:'Match directly twice. Recovers a layer if untouched for two moves.'},
  colorlock:{name:'Chromatic lock',hp:5,icon:'◆',solid:true,rule:'Collect five of the marked element anywhere. Powers can also damage the lock.'},
- pod:{name:'Seed pod',hp:2,icon:'●',solid:true,sprite:10,rule:'Two adjacent hits release a parcel to deliver to an exit.'}
-
+ pod:{name:'Seed pod',hp:2,icon:'●',solid:true,sprite:10,rule:'Two adjacent hits release a parcel to deliver to an exit.'},
+ safe:{name:'Petty cash safe',hp:2,icon:'$',solid:true,rule:'Match beside it twice to earn a move.'},
+ cabinet:{name:'File cabinet',hp:3,icon:'▥',solid:true,rule:'Adjacent matches remove one drawer. A power hit removes two.'},
+ copier:{name:'Copy machine',hp:2,icon:'▧',solid:true,rule:'Match beside it twice. It spits out two Paper Airplanes if space permits.'},
+ shredder:{name:'Shredder',hp:2,icon:'⋮',solid:true,rule:'Match beside it twice before it dumps scraps every third turn.'},
+ mailbox:{name:'Pneumatic mailbox',hp:1,icon:'➤',solid:true,rule:'Match beside it to send a rocket through its row.'},
+ archivebox:{name:'Side drawer',hp:3,icon:'↔',solid:true,rule:'Match to its left or right three times, or hit with powers.'},
+ desk:{name:'Rolltop desk',hp:3,icon:'↕',solid:true,rule:'Match above or below it three times, or hit with powers.'},
+ vault:{name:'Double vault',hp:2,icon:'⬟',solid:true,rule:'Only two power or tool hits open this vault.'},
+ tape:{name:'Packing tape',hp:1,icon:'◩',rule:'Piece locked. Match beside it or fire a power through it.'},
+ memo:{name:'Overdue memo',hp:1,icon:'＋',rule:'Match directly on it to gain one move.'},
+ payroll:{name:'Pay stub',hp:1,icon:'¢',rule:'Match on it to cash a bonus of 500 points.'},
+ spotlight:{name:'Desk lamp',hp:1,icon:'✸',rule:'Match directly on it to leave a Paper Popper in its place.'},
+ carbon:{name:'Carbon sheet',hp:2,icon:'❖',rule:'Match directly on it twice. It prints matching pieces on adjacent squares.'},
+ paperwork:{name:'Paperwork',hp:2,icon:'≡',rule:'Match on or beside twice. Clears all ink across its row.'},
+ blackout:{name:'Redaction',hp:1,icon:'▬',rule:'Match on it. Every second turn it stains the nearest clear cell in its row.'},
+ bubble:{name:'Bubble wrap',hp:1,icon:'◌',rule:'Match on it. The pop hits adjacent obstacles and can set off more bubbles.'},
+ lanyard:{name:'Security badge',hp:2,icon:'Ω',rule:'Piece locked. Match on or beside it twice.'},
+ clock:{name:'Time clock',hp:1,icon:'◷',rule:'Match on or beside it. Gains one layer every third turn, up to three.'},
+ magnet:{name:'Desk magnet',hp:2,icon:'∩',rule:'Match on it twice. Every third turn it pulls a piece of its own color next door.'},
+ contract:{name:'Binding contract',hp:3,icon:'§',rule:'One direct match voids it. An adjacent match removes two layers.'},
+ overtime:{name:'Unpaid overtime',hp:2,icon:'⌛',rule:'Match on or beside twice. It regains both layers after three untouched turns.'},
+ docket:{name:'Court docket',hp:2,icon:'¶',rule:'Match directly twice, or once in a cascade.'},
+ audit:{name:'Audit notice',hp:2,icon:'✓',rule:'Two adjacent matches or one power hit. Matching on it fails inspection.'},
+ receipt:{name:'Itemized receipt',hp:7,icon:'#',rule:'Collect seven of its marked element anywhere or hit it with one power.'},
+ permit:{name:'Permit to defeat',hp:2,icon:'✎',solid:true,rule:'Match beside this form twice to file it. The boss cannot lose until you do.'},
+ printer:{name:'Printer jam',hp:1,icon:'▨',solid:true,rule:'Match beside it to clear the jam before the next row feeds.'}
 };
-export const POWERS={row:'Paper Rocket',col:'Paper Rocket',plane:'Paper Airplane',bomb:'Paper Popper',prism:'Confetti Bomb',dragon:'Paper Popper'};
-export const BOSSES=[
- {name:'Emberfold',title:'The Scorched Dragon',sprite:1,ability:'Scorches tiles. At half health fire strikes every 2 moves.',hazard:'scorch'},
- {name:'Boximus',title:'Cardboard Colossus',sprite:2,ability:'Builds crates. At half health a new stitched seam divides the board.',hazard:'crate'},
- {name:'Professor Hoot',title:'Origami Sorcerer',sprite:3,ability:'Spills ink and recolors pieces. At half health the wind reverses.',hazard:'ink'},
- {name:'Nibble',title:'The Hungry Mimic',sprite:4,ability:'Glues pieces. At half health the current reverses and frost appears.',hazard:'glue'},
- {name:'Sporelord',title:'The Overgrown',sprite:5,ability:'Wraps pieces in ribbons. At half health glue joins the attack.',hazard:'ribbon'}
-];
-export const REGIONS=[
- {name:'The First Fold',landmark:'The Whispering Meadow',color:'#438e82',desc:'Wildflowers, wayward foxes, and the first page of the never-ending book.'},
- {name:'Mushroom Mile',landmark:'The Lantern Grove',color:'#b75c66',desc:'A forest stitched from velvet paper and improbable mushrooms.'},
- {name:'Cloudbound',landmark:'The Floating Isles',color:'#5999bb',desc:'Mountains hang from invisible thread in an endlessly blue sky.'},
- {name:'Inkdeep',landmark:'The Midnight Archive',color:'#71629c',desc:'Lost stories sleep between the folds.'},
- {name:'The Sunlit Scraps',landmark:'The Golden Dunes',color:'#d48d40',desc:'Torn-paper dunes conceal glittering secrets.'},
- {name:'Frosted Edges',landmark:'The Snowglass Peaks',color:'#7a9aaf',desc:'Crystalline paper and companions with very cold feet.'}
-];
+export const POWERS={row:'Paper Rocket',col:'Paper Rocket',plane:'Paper Airplane',bomb:'Paper Popper',prism:'Confetti Bomb',kite:'Cutting Kite',stamp:'Rubber Stamp',fan:'Paper Fan',crane:'Origami Crane',dragon:'Paper Popper'};
+export const POWER_RULES={
+ row:{make:'4 across',rule:'Rips through the entire row.'},
+ col:{make:'4 down',rule:'Rips through the entire column.'},
+ plane:{make:'2×2 square',rule:'Clears nearby pieces and flies to a goal. Pair with a rocket to launch it at the best line.'},
+ bomb:{make:'5 in a T, L or +',rule:'Bursts into a 3×3 patch.'},
+ prism:{make:'5 in a line',rule:'Swap with a color to scatter confetti across every piece of that color. Tap to clear the most common color.'},
+ kite:{make:'T, L or + with 6+ pieces',rule:'Slices both diagonals from corner to corner.'},
+ stamp:{make:'4 in a line joined to a square',rule:'Stamps the border of a 5×5 box and its center.'},
+ fan:{make:'A square joined to a line of 3',rule:'Sweeps a row and a shorter row above and below it.'},
+ crane:{make:'T with a 5-piece bar or 6+ in a line',rule:'Flies to three priority targets. Fires twice as many when paired with another crane.'}
+};
+export const FOLDS={
+ book:{name:'Book Fold',rule:'Swap two mirrored tiles to match or fire a power.'},
+ copy:{name:'Carbon Copy',rule:'Pick a power and its mirrored plain tile. Both keep the power.'},
+ accordion:{name:'Accordion Fold',rule:'Pick a row. Fold it inward to crush the middle pair and match the squeezed pieces.'},
+ tear:{name:'Tear Away',rule:'Pick a column to rip through. Any folded pocket opens too.'},
+ fusion:{name:'Origami Fusion',rule:'Pick two powers anywhere. Fire their combination across the board.'}
+};
+import {BOSSES,REGIONS} from './office.mjs';
+export {BOSSES,REGIONS};
 const clone=x=>JSON.parse(JSON.stringify(x));
 export const copy=clone;
 function rng(s){s.rng=(Math.imul(s.rng,1664525)+1013904223)>>>0;return s.rng/4294967296}
@@ -52,7 +82,7 @@ export const coords=(s,i)=>[Math.floor(i/s.n),i%s.n];
 const index=(s,r,c)=>r>=0&&c>=0&&r<s.n&&c<s.n?r*s.n+c:-1;
 export function neighbors(s,i){let [r,c]=coords(s,i);return [[r-1,c],[r+1,c],[r,c-1],[r,c+1]].map(([a,b])=>index(s,a,b)).filter(j=>j>=0&&s.mask[j])}
 export const isSolid=(s,i)=>!!(s.schema>=2&&OBSTACLES[s.obstacles?.[i]?.type]?.solid);
-const locked=(s,i)=>['glue','staple','frost'].includes(s.obstacles?.[i]?.type);
+const locked=(s,i)=>['glue','staple','frost','tape','lanyard'].includes(s.obstacles?.[i]?.type);
 const seamBetween=(s,a,b)=>s.seams?.some(e=>e.hp>0&&((e.a===a&&e.b===b)||(e.b===a&&e.a===b)));
 const blockedSwap=(s,a,b)=>locked(s,a)||locked(s,b)||seamBetween(s,a,b);
 const occupiable=(s,i)=>s.mask[i]&&!isSolid(s,i);
@@ -76,7 +106,11 @@ export function findMatches(s){
  }
  for(const g of groups){
   let lines=g.runs.filter(r=>r.kind!=='square'),long=lines.find(r=>r.cells.length>=5),h=lines.find(r=>r.kind==='h'),v=lines.find(r=>r.kind==='v'),four=lines.find(r=>r.cells.length===4);
-  g.power=long?'prism':h&&v?'bomb':four?(four.kind==='h'?'row':'col'):g.runs.some(r=>r.kind==='square')?'plane':null;
+  // A single creation per connected match. Larger formations outrank embedded ones.
+  const squares=g.runs.length-lines.length;
+  g.power=lines.some(r=>r.cells.length>=6)||long&&h&&v?'crane':long?'prism':squares>=2||four&&squares?'stamp':
+   squares&&lines.length?'fan':h&&v?(g.cells.length>=6?'kite':'bomb'):
+   four?(four.kind==='h'?'row':'col'):squares?'plane':null;
  }
  return groups;
 }
@@ -92,11 +126,16 @@ function matchesAt(s,i){
   (l&&(u&&eq(i-n-1)||d&&eq(i+n-1)))||(r&&(u&&eq(i-n+1)||d&&eq(i+n+1)));
 }
 export function legalMoves(s,limit=Infinity){
+ if(s.lesson&&s.status==='playing'){
+  if(s.opening)return [{a:s.opening.a,b:s.opening.b}];
+  if(s.followUp!=null)return [{a:s.followUp,b:s.followUp}];
+ }
  let moves=[];
  for(let i=0;i<s.tiles.length;i++)if(s.tiles[i]){
   if(s.tiles[i].p&&moves.push({a:i,b:i})>=limit)return moves;
   if(locked(s,i)||s.tiles[i].cargo)continue;
   for(const j of neighbors(s,i))if(j>i&&s.tiles[j]&&!s.tiles[j].cargo&&!blockedSwap(s,i,j)){
+   if(s.shift==='perfect'&&(!s.tiles[i].p||!s.tiles[j].p))continue;
    if(s.tiles[i].p||s.tiles[j].p){if(moves.push({a:i,b:j})>=limit)return moves;continue}
    if(s.tiles[i].c===s.tiles[j].c)continue;
    [s.tiles[i],s.tiles[j]]=[s.tiles[j],s.tiles[i]];
@@ -188,6 +227,10 @@ function placeObstacles(s,recipe,page){
   let candidates=all.filter(i=>!reserve(s,i)&&neighbors(s,i).length>=2);
   // Cluster blockers into authored patterns, not solely random scatter.
   if(type==='pod')candidates=candidates.filter(i=>findLanes(s).some(l=>l.includes(i)&&l.indexOf(i)<l.length-2&&!reserve(s,l.at(-1))));
+  if(type==='archivebox'||type==='desk'){
+   candidates=candidates.filter(i=>neighbors(s,i).some(j=>!reserve(s,j)&&
+    (type==='desk'?Math.abs(j-i)===s.n:Math.abs(j-i)===1)));
+  }
   if(!candidates.length)continue;
   let scored=candidates.map(i=>{let [r,c]=coords(s,i),[ar,ac]=coords(s,anchor),v=rng(s)*2;
    if(recipe.id==='walls'||recipe.id==='shutters'||recipe.id==='archive')v+=Math.abs(r-mid)*.5-Math.abs(c-mid)*.3;
@@ -197,20 +240,77 @@ function placeObstacles(s,recipe,page){
    return {i,v};
   }).sort((a,b)=>b.v-a.v);
   let i=scored[0].i,extra={};
-  if(type==='colorlock'||type==='elementseal')extra.color=Math.floor(rng(s)*s.colors);
+  if(type==='colorlock'||type==='elementseal'||type==='receipt')extra.color=Math.floor(rng(s)*s.colors);
   if(type==='shutter')extra.phase=j%2;
   if(type==='crease')extra.lastHit=0;
   if(type==='pod'){let lane=findLanes(s).find(l=>l.includes(i)&&l.indexOf(i)<l.length-2);extra.exit=lane.at(-1);if(!s.exits.includes(extra.exit))s.exits.push(extra.exit);s.reserved.push(extra.exit)}
+  if(type==='archivebox'||type==='desk'){
+   const open=neighbors(s,i).find(j=>!reserve(s,j)&&(type==='desk'?Math.abs(j-i)===s.n:Math.abs(j-i)===1));
+   if(open!=null)s.reserved.push(open);
+  }
   put(s,i,type,s.boss===null,extra);
  }
 }
+// Start of the measured campaign curve. Daily variants keep their own budgets.
+const MOVE_BUDGET=[
+ 17,17,22,17,17,17,17,17,17,17, // 1–10
+ 16,18,16,22,16,16,26,19,16,16, // 11–20
+ 22,20,23,13,24,20,13,32,33,23, // 21–30
+ 33,30,20,19,26,23,30,20,36,22, // 31–40
+ 20,36,16,26,25,35,21,13,28,34, // 41–50
+ 15,27,24,20,18,27,25,28,24,29, // 51–60
+ 23,23,16,23,24,17,29,12,30,19, // 61–70
+ 24,28,24,28,20,29,26,22,12,23, // 71–80
+ 25,29,24,29,19,21,21,25,20,14, // 81–90
+ 12,27,18,26,31,22,31,21,36,30, // 91–100
+ 15,18,18,17,34,24,21,26,31,25, // 101–110
+ 12,24,23,29,17,28,20,29,15,25, // 111–120
+ 23,29,21,19,17,30,22,26,14,23, // 121–130
+ 22,25,29,34,18,26,18,23,15,23, // 131–140
+ 17,24,20,32,24,36,18,23,25,28, // 141–150
+ 27,27,17,24,24,28,24,24,11,30, // 151–160
+ 26,19,25,20,28,21,27,18,20,16, // 161–170
+ 17,24,20,29,20,22,18,21,23,25, // 171–180
+ 19,16,18,31,20,17,19,14,24,22, // 181–190
+ 18,26,24,26,15,33,21,34,21,32, // 191–200
+ 16,24,21,22,21,22,21,21,11,32, // 201–210
+ 14,15,19,28,13,18,19,21,26,22, // 211–220
+ 10,24,23,27,17,20,19,16,23,26, // 221–230
+ 18,24,16,28,10,24,20,20,20,25, // 231–240
+ 18,20,25,26,17,20,25,17,14,23, // 241–250
+ 18,29,13,24,16,30,20,12,18,30, // 251–260
+ 15,16,12,21,34,26,23,20,21,25, // 261–270
+ 16,11,27,29,15,11,23,19,21,26, // 271–280
+ 25,22,22,15,23,15,19,20,17,17, // 281–290
+ 17,25,10,17,16,33,13,25,26,26, // 291–300
+];
+// [seed offset, colors] chosen to reduce long-tail retries on specific boards.
+const CASE_EDITS={
+ 28:[4,5],29:[3,6],31:[13,6],32:[13,5],38:[8,5],39:[10,5],
+ 42:[4,5],44:[5,5],45:[15,6],46:[8,5],49:[3,5],50:[13,5],
+ 54:[5,5],55:[4,5],56:[20,5],58:[15,5],64:[5,5],65:[1,6],
+ 78:[5,5],83:[2,5],85:[5,5],94:[2,5],98:[2,5],99:[5,5],
+ 100:[1,6],102:[2,5],106:[5,6],110:[4,5],114:[2,5],116:[2,5],
+ 118:[8,5],124:[3,5],127:[6,6],128:[2,6],136:[5,5],145:[8,6],
+ 146:[2,5],149:[4,5],154:[8,5],160:[1,6],164:[2,5],176:[1,5],
+ 178:[1,6],185:[2,5],186:[3,5],200:[1,6],202:[3,5],203:[2,5],
+ 204:[4,6],210:[2,5],212:[12,5],216:[3,6],219:[3,6],220:[1,6],
+ 227:[1,6],236:[1,6],260:[1,6],265:[2,6],270:[6,6],273:[4,5],
+ 278:[3,5],283:[4,5],285:[3,5],287:[4,5],296:[3,6],299:[1,6],
+ 300:[4,5],
+};
 export function makeLevel(level,variant=0,options={}){
  level=Math.max(1,Math.min(100000000,Math.floor(level)||1));
  let boss=options.boss===false||options.recipe?null:level%10===0?Math.floor(level/10-1)%BOSSES.length:null;
  if(options.boss===true)boss=Math.max(0,Math.floor(level/10-1))%BOSSES.length;
  const journey=!options.shape&&!options.recipe&&options.boss===undefined;
  const postgame=journey&&level>CAMPAIGN_LENGTH?endlessPage(level,variant):null;
- const page=journey?CAMPAIGN[level-1]||postgame:null;
+ let page=journey?CAMPAIGN[level-1]||postgame:null;
+ if(page&&!variant&&!postgame){
+  const edit=CASE_EDITS[level];
+  page={...page,moves:MOVE_BUDGET[level-1]};
+  if(edit)[page.seed,page.colors]=edit;
+ }
  let {recipe,shape}=recipeForLevel(level,variant);
  if(!journey){
   recipe=chooseRecipe(level,variant,options.recipe);
@@ -225,7 +325,13 @@ export function makeLevel(level,variant=0,options={}){
  placeObstacles(s,recipe,page);
  if(boss!==null){
   s.phase=1;s.phaseTurn=0;s.finale=!!(page&&level===CAMPAIGN_LENGTH);
-  s.maxHP=s.bossHP=postgame?postgame.bossHP:page?[135,165,195,220,245,325][level/10-1]:150+Math.min(155,Math.floor(level/10)*15);
+  s.maxHP=s.bossHP=page?.bossHP||[135,165,195,220,245,325][level/10-1]||150+Math.min(155,Math.floor(level/10)*15);
+  if(BOSSES[boss].permit){
+   const available=active(s).filter(i=>!s.obstacles[i]&&!s.cargoStarts.includes(i)&&!s.exits.includes(i));
+   const priority=i=>neighbors(s,i).filter(j=>!isSolid(s,j)).length-(reserve(s,i)?5:0);
+   available.sort((a,b)=>priority(b)-priority(a));
+   if(available.length&&put(s,available[0],'permit',false))s.permitFiled=false;
+  }
   s.moves=page?.moves||36;
  }
  else{
@@ -244,9 +350,52 @@ export function makeLevel(level,variant=0,options={}){
  s.initialMoves=s.moves;freshBoard(s);
  for(let i of s.cargoStarts)if(s.tiles[i])s.tiles[i]={c:-1,p:null,cargo:true};
  if(findMatches(s).length||legalMoves(s,1).length<1)freshBoard(s);
- if(page&&level<=4&&variant===0)s.opening=[{a:14,b:20,power:'row'},{a:36,b:37,power:'plane'},{a:27,b:35,power:'prism'},{a:16,b:17,power:'bomb'}][level-1];
+ if(page?.giftPower&&POWERS[page.giftPower]){
+  const center=(n-1)/2,dist=i=>Math.abs(i%n-center)+Math.abs(Math.floor(i/n)-center);
+  const spot=active(s).filter(i=>s.tiles[i]&&!s.tiles[i].cargo&&!s.obstacles[i]).sort((a,b)=>dist(a)-dist(b))[0];
+  if(spot!=null)s.tiles[spot].p=page.giftPower;
+ }
+ if(page&&variant===0&&[1,2,6,7].includes(level))s.opening={
+  1:{a:14,b:20,power:'row'},2:{a:36,b:37,power:'plane'},6:{a:27,b:35,power:'prism'},7:{a:16,b:17,power:'bomb'}
+ }[level];
  if(page&&level===8&&variant===0){
   s.tiles[17].p='row';s.tiles[18].p='bomb';s.opening={a:17,b:18,pair:true};
+ }
+ return s;
+}
+// Fixed two-move training cases. Each lesson starts on a settled board and uses
+// the real move resolver. The second action is derived from where the new power
+// actually lands after gravity, so the marker always follows the toy.
+const LESSONS={
+ row:[19,27,[25,26,27,28]],
+ col:[26,27,[11,19,27,35]],
+ plane:[19,27,[27,28,35,36]],
+ bomb:[19,27,[26,27,28,35,43]],
+ prism:[19,27,[25,26,27,28,29]],
+ kite:[19,27,[25,26,27,28,35,43]],
+ stamp:[19,27,[25,26,27,28,35,36]],
+ fan:[19,27,[26,27,28,35,36]],
+ crane:[19,27,[25,26,27,28,29,35,43]],
+ slime:[19,27,[26,27,28]],
+ foil:[19,27,[25,26,27,28]]
+};
+export function powerLesson(id){
+ if(!Object.hasOwn(LESSONS,id))throw RangeError('Unknown lesson');
+ const [a,b,pattern]=LESSONS[id];
+ const s=makeLevel(1,0,{shape:'full-sheet',recipe:'first',boss:false});
+ s.custom=true;s.lesson=id;s.goals=[];s.moves=s.initialMoves=2;
+ for(let i=0;i<s.tiles.length;i++){
+  s.tiles[i].c=1+(i%8+2*Math.floor(i/8))%5;
+ }
+ for(const i of pattern)s.tiles[i].c=0;
+ s.tiles[b].c=s.tiles[a].c;s.tiles[a].c=0;
+ s.opening={a,b};
+ if(id==='slime'||id==='foil'){
+  put(s,id==='slime'?27:31,id);goal(s,'obstacles',1);
+  if(id==='foil')s.opening.power='row';
+  if(id==='slime')for(const i of [11,18,20])s.tiles[i].c=1;
+ }else{
+  s.opening.power=id;goal(s,'fire',1,{power:id});
  }
  return s;
 }
@@ -264,15 +413,58 @@ function target(s,i,exclude=new Set()){
  let top=-1,best=[];
  for(const j of choices){
   const o=s.obstacles[j];
-  let weight=o?.type==='flap'?105:o?.goal?100:cargoLanes.has(j)?85:seams.has(j)?75:o?60:s.tiles[j]?.c===color?45:1;
-  if(o?.goal&&['foil','pod','press','cache','crease'].includes(o.type))weight+=9;
+  let weight=o?.type==='permit'?150:o?.type==='flap'?105:o?.goal?100:cargoLanes.has(j)?85:seams.has(j)?75:o?60:s.tiles[j]?.c===color?45:1;
+  if(o?.goal&&['foil','pod','press','cache','crease','vault','receipt','audit'].includes(o.type))weight+=9;
   if(o&&cargoLanes.has(j))weight+=10;
   if(weight>top){top=weight;best=[]}
   if(weight===top)best.push(j);
  }
  return pick(s,best);
 }
+// Select the landing that helps the most, measured across the entire payload.
+// A rocket stays aligned with its nose even if it flies across a board gap.
+function payloadTarget(s,source,exclude,type){
+ if(type!=='row'&&type!=='col')return target(s,source,exclude);
+ const goalColor=s.goals.find(g=>g.kind==='color'&&g.done<g.total)?.c;
+ const seams=new Set((s.seams||[]).filter(e=>e.hp>0).flatMap(e=>[e.a,e.b]));
+ const route=new Set();
+ for(const [i,t] of s.tiles.entries())if(t?.cargo)for(let j=i+s.n;s.mask[j];j+=s.n)route.add(j);
+ const value=j=>{
+  const o=s.obstacles[j];
+  return o?.type==='permit'||o?.type==='flap'?140:o?.goal?
+   (['vault','foil','receipt','audit'].includes(o.type)?110:85):
+   route.has(j)?70:seams.has(j)?60:s.tiles[j]?.c===goalColor&&goalColor!==undefined?40:
+   s.tiles[j]?.p&&!exclude.has(j)?30:o?15:s.tiles[j]?.cargo?0:1;
+ };
+ let choice=source,top=-1;
+ for(const i of active(s)){
+  if(exclude.has(i)||s.tiles[i]?.cargo)continue;
+  const score=line(s,i,type).reduce((sum,j)=>sum+value(j),0)*200+
+   value(i)+Math.abs(i%s.n-source%s.n)+Math.abs(Math.floor(i/s.n)-Math.floor(source/s.n));
+  if(score>top){choice=i;top=score}
+ }
+ return choice;
+}
+const advanced=['kite','stamp','fan','crane'];
+function flock(s,i,count,exclude=new Set([i])){
+ const hits=[];
+ for(let k=0;k<count;k++){
+  const j=target(s,i,exclude);if(exclude.has(j))break;
+  hits.push(j);exclude.add(j);
+ }
+ return hits;
+}
 function powerCells(s,i,p,c){
+ if(advanced.includes(p)){
+  if(p==='crane')return flock(s,i,3);
+  const [r,col]=coords(s,i);
+  return active(s).filter(j=>{
+   const x=Math.abs(col-j%s.n),y=Math.abs(r-Math.floor(j/s.n));
+   if(p==='kite')return x===y;
+   if(p==='stamp')return i===j||Math.max(x,y)===2;
+   return y===0||y===1&&x<=2;
+  });
+ }
  if(p==='row'||p==='col')return line(s,i,p);
  if(p==='bomb')return area(s,i,1);
  if(p==='dragon')return [...area(s,i,2),...line(s,i,'row'),...line(s,i,'col')];
@@ -314,9 +506,25 @@ function combine(s,a,b,p,q){
   splash(a);splash(b);
  }else if(p==='plane'||q==='plane'){
   const source=p==='plane'?a:b,other=p==='plane'?q:p;
-  const t=target(s,source,new Set([a,b])),combo=other==='bomb'?'airburst':'airmail';
-  emit(source,'plane',[t],combo);splash(a);splash(b);
-  emit(t,other,other==='bomb'?area(s,t,2):powerCells(s,t,other,c),combo,430);
+  const t=payloadTarget(s,source,new Set([a,b]),other),combo=other==='bomb'?'airburst':'airmail';
+  emit(source,'plane',[t],combo);fx.at(-1).payload=other;fx.at(-1).cargoOrigin=source===a?b:a;splash(a);splash(b);
+  emit(t,other,other==='bomb'?area(s,t,2):powerCells(s,t,other,c),combo,620);
+ }else if(advanced.includes(p)||advanced.includes(q)){
+  const combo=p===q?'overtime':'double-duty';
+  if(p==='crane'||q==='crane'){
+   const origin=p==='crane'?a:b,other=p==='crane'?q:p;
+   const points=flock(s,origin,other==='crane'?6:3,new Set([a,b]));
+   emit(origin,'crane',points,combo);
+   if(other!=='crane')for(const [k,j] of points.entries())emit(j,other,powerCells(s,j,other,c),combo,400+k*75);
+  }else{
+   emit(a,p,powerCells(s,a,p,c),combo);
+   emit(b,q,powerCells(s,b,q,c),combo,110);
+   // The fold reinforces both impact points. A doubled stamp fills the die.
+   if(p===q){
+    const targets=p==='stamp'?area(s,b,2):p==='fan'?[...line(s,b,'col'),...line(s,a,'col')]:[...line(s,b,'row'),...line(s,b,'col')];
+    emit(b,p,targets,combo,220);
+   }else {splash(a);splash(b)}
+  }
  }else if(p==='bomb'&&q==='bomb'){
   emit(a,'bomb',area(s,a,3),'big-pop');emit(b,'bomb',area(s,b,3),'big-pop',90);
  }else if(p==='bomb'||q==='bomb'){
@@ -341,14 +549,23 @@ function combine(s,a,b,p,q){
 }
 function addGoal(s,kind,n=1){let g=s.goals.find(x=>x.kind===kind);if(g)g.done=Math.min(g.total,g.done+n)}
 function recordEvent(s,type,indices,detail=''){s.events??=[];s.events.push({type,indices,detail})}
-function hit(s,i,set,powerSet,removed,spawns){
+const directOnly=new Set(['laminate','glue','staple','ink','wax','slime','frost','crease',
+ 'memo','payroll','spotlight','carbon','blackout','bubble','magnet']);
+function hit(s,i,set,powerSet,removed,spawns,chain){
  let o=s.obstacles[i];if(!o)return;
  let direct=set.has(i),near=neighbors(s,i),adj=near.some(j=>set.has(j)),powered=powerSet.has(i),damage=0;
- if(o.type==='colorlock'){damage=[...set].filter(j=>s.tiles[j]?.c===o.color).length+(powered?1:0)}
- else if(o.type==='elementseal'){damage=powered||[i,...near].some(j=>set.has(j)&&s.tiles[j]?.c===o.color)?1:0}
- else if(o.type==='foil')damage=powered?1:0;
+ if(o.type==='colorlock'||o.type==='receipt'){
+  damage=o.type==='receipt'&&powered?o.hp:[...set].filter(j=>s.tiles[j]?.c===o.color).length+(powered?1:0);
+ }
+ else if(o.type==='elementseal')damage=powered||[i,...near].some(j=>set.has(j)&&s.tiles[j]?.c===o.color)?1:0;
+ else if(o.type==='foil'||o.type==='vault')damage=powered?1:0;
  else if(o.type==='shutter')damage=powered||((Math.max(0,s.turn-1)%2)===(o.phase||0)&&adj)?1:0;
- else if(['laminate','glue','staple','ink','wax','slime','frost','crease'].includes(o.type))damage=direct?1:0;
+ else if(o.type==='archivebox'||o.type==='desk')damage=powered||near.some(j=>set.has(j)&&Math.abs(j-i)===(o.type==='desk'?s.n:1))?1:0;
+ else if(o.type==='tape')damage=powered||adj?1:0;
+ else if(o.type==='cabinet'||o.type==='audit')damage=powered?2:adj?1:0;
+ else if(o.type==='contract')damage=direct?3:adj?2:0;
+ else if(o.type==='docket')damage=direct?(chain>1?2:1):0;
+ else if(directOnly.has(o.type))damage=direct?1:0;
  else damage=direct||adj?1:0;
  if(!damage)return;
  o.hp-=damage;o.lastHit=s.turn;
@@ -356,6 +573,24 @@ function hit(s,i,set,powerSet,removed,spawns){
   if(o.goal)addGoal(s,'obstacles');
   if(o.type==='scorch'||o.type==='press')s.changedHazards?.push(o.type);
   s.obstacles[i]=null;removed.push(i);
+  if(o.type==='safe'||o.type==='memo'){s.moves++;recordEvent(s,'extra-move',[i],'One move approved.')}
+  if(o.type==='payroll'){s.score+=500;recordEvent(s,'payroll',[i],'Payday! +500 points.')}
+  if(o.type==='permit'){s.permitFiled=true;recordEvent(s,'filed',[i],'Permission to win granted!')}
+  if(o.type==='copier'||o.type==='spotlight'){
+   const p=o.type==='copier'?'plane':'bomb';
+   const spots=[i];
+   if(p==='plane'){
+    const second=near.find(j=>s.tiles[j]&&!s.tiles[j].p&&!s.tiles[j].cargo&&!locked(s,j)&&!spawns.some(([k])=>j===k));
+    if(second!=null)spots.push(second);
+   }
+   for(const j of spots)spawns.push([j,{c:s.tiles[j]?.c??Math.floor(rng(s)*s.colors),p}]);
+   recordEvent(s,'cache',spots,p==='plane'?'Copies ready for takeoff!':'A Popper takes the spotlight!');
+  }
+  if(o.type==='carbon'){
+   const spots=near.filter(j=>s.tiles[j]&&!s.tiles[j].p&&!s.tiles[j].cargo&&!locked(s,j)&&!set.has(j));
+   for(const j of spots)spawns.push([j,{c:s.tiles[i]?.c??0,p:null}]);
+   recordEvent(s,'carbon',[i,...spots],'Printed in triplicate.');
+  }
   if(o.type==='cache'){spawns.push([i,{c:Math.floor(rng(s)*s.colors),p:pick(s,['row','col','plane','bomb'])}]);recordEvent(s,'cache',[i],'A tool parcel unfolded!')}
   if(o.type==='pod'){spawns.push([i,{c:-1,p:null,cargo:true}]);recordEvent(s,'cargo',[i],'Parcel released!')}
   if(o.type==='flap'&&s.fold&&!s.fold.opened){
@@ -376,8 +611,14 @@ function compact(s){
   }
  }
 }
-function refill(s){
+function refill(s,compressedRow){
  const orig=new Map(s.tiles.map((t,i)=>[t,i]).filter(([t])=>t));
+ if(compressedRow!=null){
+  const slots=line(s,compressedRow,'row').filter(i=>!isSolid(s,i)&&!locked(s,i)&&!s.tiles[i]?.cargo);
+  const remaining=slots.map(i=>s.tiles[i]).filter(Boolean);
+  const start=Math.floor((slots.length-remaining.length)/2);
+  slots.forEach((i,k)=>{s.tiles[i]=remaining[k-start]||null});
+ }
  compact(s);
  let transfers=[];
  for(let p of s.portals||[]){if(occupiable(s,p.from)&&occupiable(s,p.to)&&!locked(s,p.from)&&!locked(s,p.to)&&s.tiles[p.from]&&!s.tiles[p.to]){s.tiles[p.to]=s.tiles[p.from];s.tiles[p.from]=null;transfers.push(p)}}
@@ -395,10 +636,45 @@ function refill(s){
  if(delivered.length)recordEvent(s,'delivery',delivered,delivered.length+' parcel'+(delivered.length===1?'':'s')+' delivered!');
  return falling;
 }
-function resolve(s,base,creations,frames,pow=false,skipPowers=new Set(),chain=1,initialFX=[]){
+function resolve(s,base,creations,frames,pow=false,skipPowers=new Set(),chain=1,initialFX=[],compressedRow=null){
  let set=new Set(base.filter(i=>i>=0&&s.mask[i])),queue=[...set],used=new Set(),powerCount=skipPowers.size,powerFX=[...initialFX],powerSet=new Set(pow?[...set]:[]),eventStart=s.events?.length||0;
- while(queue.length){let i=queue.shift(),t=s.tiles[i];if(t?.p&&!used.has(i)&&!skipPowers.has(i)){used.add(i);powerCount++;let targets=powerCells(s,i,t.p,t.p==='prism'?null:t.c);powerSet.add(i);if(frames)powerFX.push({i,type:t.p,c:t.c,targets});for(const j of targets){powerSet.add(j);if(!set.has(j)){set.add(j);queue.push(j)}}}}
- let removedObstacles=[],spawns=[];for(let i=0;i<s.obstacles.length;i++)hit(s,i,set,powerSet,removedObstacles,spawns);
+ const lessonSources=s.lesson?s.tiles.map((t,i)=>t?.p===s.lesson?i:-1).filter(i=>i>=0):null;
+ const triggered=new Set();
+ function extend(targets){
+  for(const j of targets){powerSet.add(j);if(!set.has(j)){set.add(j);queue.push(j)}}
+ }
+ while(queue.length){
+  const i=queue.shift(),t=s.tiles[i],o=s.obstacles[i];
+  // Resolve detonations through a queue. Targets fire only once per wave.
+  if(t?.p&&!used.has(i)&&!skipPowers.has(i)){
+   used.add(i);powerCount++;
+   const targets=powerCells(s,i,t.p,t.p==='prism'?null:t.c);
+   powerSet.add(i);
+   if(frames)powerFX.push({i,type:t.p,c:t.c,targets});
+   extend(targets);
+  }
+  if(o?.type==='bubble'){
+   const hits=neighbors(s,i).filter(j=>s.obstacles[j]);
+   recordEvent(s,'bubble',[i,...hits],'Bubble wrap pops!');
+   extend(hits);
+  }
+  // These two devices can also trigger when only a neighboring piece is hit.
+  for(const j of [i,...neighbors(s,i)]){
+   const type=s.obstacles[j]?.type;
+   if(type!=='mailbox'&&type!=='paperwork'||triggered.has(j))continue;
+   if(type==='paperwork'&&s.obstacles[j].hp>1)continue;
+   triggered.add(j);
+   const targets=line(s,j,'row');
+   if(type==='mailbox'){
+    if(frames)powerFX.push({i:j,type:'row',c:0,targets});
+    powerCount++;extend(targets);
+   }else{
+    const blots=targets.filter(k=>s.obstacles[k]?.type==='ink');
+    extend(blots);recordEvent(s,'filed',[j,...blots],'Row wiped clean.');
+   }
+  }
+ }
+ let removedObstacles=[],spawns=[];for(let i=0;i<s.obstacles.length;i++)hit(s,i,set,powerSet,removedObstacles,spawns,chain);
  // Stitch seams constrain swaps until either endpoint is cleared.
  for(let seam of s.seams||[])if(seam.hp>0&&(set.has(seam.a)||set.has(seam.b))){seam.hp--;if(!seam.hp){addGoal(s,'seams');recordEvent(s,'seam',[seam.a,seam.b],'Stitch torn open!')}}
  if(s.patches&&[...set].some(i=>s.patches[i])){
@@ -408,11 +684,14 @@ function resolve(s,base,creations,frames,pow=false,skipPowers=new Set(),chain=1,
  let cleared=[];for(const i of set){let t=s.tiles[i];if(!t||t.cargo)continue;cleared.push(i);let g=s.goals.find(g=>g.kind==='color'&&g.c===t.c);if(g)g.done=Math.min(g.total,g.done+1);s.tiles[i]=null}
  for(let [i,t] of [...creations,...spawns])if(!isSolid(s,i)&&!s.tiles[i]?.cargo)s.tiles[i]=t;
  s.score+=cleared.length*10*chain+removedObstacles.length*25+powerCount*50;
- if(s.boss!==null)s.bossHP=Math.max(0,s.bossHP-cleared.length-powerCount*5-(pow?5:0));
+ if(s.lesson&&[...used,...skipPowers].some(i=>lessonSources.includes(i)))addGoal(s,'fire');
+ if(s.boss!==null)s.bossHP=Math.max(s.permitFiled===false?1:0,s.bossHP-cleared.length-powerCount*5-(pow?5:0));
  s.combo=Math.max(s.combo,chain);
- if(frames)frames.push({kind:'clear',indices:cleared,created:[...creations,...spawns].map(x=>x[0]),removedObstacles,chain,powerFX,events:s.events?.slice(eventStart)||[],state:clone(s)});
- let fallStart=s.events?.length||0,falling=refill(s);
- if(frames)frames.push({kind:'fall',falling,created:[...creations,...spawns].map(x=>x[0]),events:s.events?.slice(fallStart)||[],state:clone(s)});
+ // A payload must arrive before any power caught in its blast fires.
+ if(initialFX[0]?.payload)for(const fx of powerFX)fx.delay??=710;
+ if(frames)frames.push({kind:'clear',indices:cleared,created:[...creations,...spawns].map(x=>x[0]),removedObstacles,chain,powerFX,events:s.events?.slice(eventStart)||[],state:frames.eventsOnly?undefined:clone(s)});
+ let fallStart=s.events?.length||0,falling=refill(s,compressedRow);
+ if(frames)frames.push({kind:'fall',falling,created:[...creations,...spawns].map(x=>x[0]),events:s.events?.slice(fallStart)||[],state:frames.eventsOnly?undefined:clone(s)});
 }
 function betweenTurns(s,frames){
  if(!(s.schema>=2))return;
@@ -425,6 +704,30 @@ function betweenTurns(s,frames){
  }
  for(let i=0;i<s.obstacles.length;i++){
   let o=s.obstacles[i];if(!o)continue;
+  if(o.type==='clock'&&s.turn%3===0&&o.hp<3){
+   o.hp++;recordEvent(s,'heal',[i],'The clock gains a layer.');
+  }
+  if(o.type==='overtime'&&o.hp<2&&s.turn-o.lastHit>=3){
+   o.hp=2;recordEvent(s,'heal',[i],'Overtime renewed.');
+  }
+  if(o.type==='magnet'&&s.turn%3===0&&s.tiles[i]?.c>=0){
+   const ordinary=j=>s.tiles[j]&&!s.tiles[j].p&&!s.tiles[j].cargo&&!locked(s,j);
+   const near=neighbors(s,i);
+   const target=near.find(j=>ordinary(j)&&s.tiles[j].c!==s.tiles[i].c);
+   const source=s.tiles.findIndex((t,j)=>j!==i&&!near.includes(j)&&ordinary(j)&&t.c===s.tiles[i].c);
+   if(target!=null&&source>=0){
+    [s.tiles[target],s.tiles[source]]=[s.tiles[source],s.tiles[target]];
+    recordEvent(s,'magnet',[source,target,i],'Magnetic pull!');
+   }
+  }
+  if(o.type==='blackout'&&s.turn%2===0||o.type==='shredder'&&s.turn%3===0){
+   const clear=j=>s.tiles[j]&&!s.tiles[j].p&&!s.tiles[j].cargo&&!s.obstacles[j]&&!s.reserved?.includes(j);
+   const site=(o.type==='blackout'?line(s,i,'row').sort((a,b)=>Math.abs(i-a)-Math.abs(i-b)):neighbors(s,i)).find(clear);
+   if(site!=null){
+    put(s,site,o.type==='blackout'?'ink':'ribbon',false,o.type==='shredder'?{hp:1}:{});
+    recordEvent(s,'spread',[i,site],o.type==='blackout'?'Another line redacted.':'Paper scraps pile up.');
+   }
+  }
   if(o.type==='crease'&&o.hp<OBSTACLES.crease.hp&&s.turn-(o.lastHit||0)>=2){o.hp++;o.lastHit=s.turn;recordEvent(s,'heal',[i],'A crease tightens.')}
   if(o.type==='shutter')shifted.push(i);
   if(o.type==='press'&&s.turn%3===0){let spots=neighbors(s,i).filter(j=>s.tiles[j]&&!s.tiles[j].p&&!s.tiles[j].cargo&&!s.obstacles[j]&&!s.reserved?.includes(j));if(spots.length){let j=pick(s,spots);s.obstacles[j]={type:'ink',hp:1,goal:false};recordEvent(s,'press',[i,j],'The ink press stamps a new blot.')}}
@@ -434,7 +737,7 @@ function betweenTurns(s,frames){
   if(scorch.length&&scorch.length<9){let spots=scorch.flatMap(i=>neighbors(s,i)).filter(j=>s.tiles[j]&&!s.tiles[j].p&&!s.tiles[j].cargo&&!s.obstacles[j]&&!s.reserved?.includes(j));if(spots.length){let j=pick(s,spots);s.obstacles[j]={type:'scorch',hp:1,goal:false};recordEvent(s,'spread',[j],'Scorched paper spreads!')}}
  }
  let events=s.events?.slice(eventStart)||[];
- if(frames&&(events.length||shifted.length))frames.push({kind:'mechanic',indices:[...new Set([...shifted,...events.flatMap(e=>e.indices)])],events,state:clone(s)});
+ if(frames&&(events.length||shifted.length))frames.push({kind:'mechanic',indices:[...new Set([...shifted,...events.flatMap(e=>e.indices)])],events,state:frames.eventsOnly?undefined:clone(s)});
 }
 function groupsToResolution(s,groups,prefer=[]){
  let creations=[],set=[];
@@ -448,56 +751,70 @@ export function guardianClock(s){
  return {period,remaining:period-elapsed%period};
 }
 export function phaseRule(s){
+ if(BOSSES[s.boss]?.rival)return 'Redline locks three tiles along the next diagonal.';
  return s.finale?'Frost joins the fire and the wind reverses.':[
   'A second wind turns the board sideways.',
   'A new line of stitches closes across the board.',
-  'The wind reverses and Hoot recolors two pieces per strike.',
-  'The paper strip reverses and Nibble adds frost.',
-  'Sporelord adds sticky glue to the ribbons.'
- ][s.boss];
+  'The wind reverses and two pieces change color each strike.',
+  s.current?.length?'The paper strip reverses and frost arrives.':'Frost joins the attack.',
+  'Sticky glue joins the attack.'
+ ][BOSSES[s.boss].kind];
 }
 function enterPhase(s,frames){
  if(s.boss===null||s.phase===2||s.bossHP<=0||s.bossHP>s.maxHP/2)return;
  s.phase=2;s.phaseTurn=s.turn;
  let affected=[];
- if(s.finale||s.boss===2){
+ if(BOSSES[s.boss].rival){s.redline=(s.redline||0)+1}
+ else if(s.finale||BOSSES[s.boss].kind===2){
   s.gravity??={dir:'down',rotates:true};
   s.gravity.dir=({down:'up',up:'down',left:'right',right:'left'})[s.gravity.dir];
   s.gravity.rotates=true;
- }else if(s.boss===0){
+ }else if(BOSSES[s.boss].kind===0){
   s.gravity={dir:'left',rotates:true};
- }else if(s.boss===1){
+ }else if(BOSSES[s.boss].kind===1){
   s.seams??=[];
   const row=Math.floor((s.n-1)/2);
   for(let c=0;c<s.n;c++){
    const a=row*s.n+c,b=a+s.n;
    if(s.mask[a]&&s.mask[b]&&!seamBetween(s,a,b)){s.seams.push({a,b,hp:1});affected.push(a,b)}
   }
- }else if(s.boss===3&&s.current?.length){
+ }else if(BOSSES[s.boss].kind===3&&s.current?.length){
   s.current.reverse();affected=[...s.current];
  }
  const detail=phaseRule(s);
  recordEvent(s,'phase',affected,detail);
- if(frames)frames.push({kind:'mechanic',indices:affected,events:[s.events.at(-1)],state:clone(s)});
+ if(frames)frames.push({kind:'mechanic',indices:affected,events:[s.events.at(-1)],state:frames.eventsOnly?undefined:clone(s)});
 }
 function bossAttack(s,frames){
  if(s.boss===null||s.bossHP<=0||s.turn===(s.phaseTurn||0))return;
  const {period,remaining}=guardianClock(s);
  if(remaining!==period)return;
  const boss=BOSSES[s.boss],fierce=s.phase===2,count=fierce?3:2,spawned=[];
- const extra=s.finale?'frost':s.boss===3?'frost':s.boss===4?'glue':boss.hazard;
+ if(boss.rival){
+  const line=s.redline||0,remaining=8-s.obstacles.filter(o=>o?.type==='tape').length;
+  const candidates=active(s).filter(i=>s.tiles[i]&&!s.tiles[i].p&&!s.tiles[i].cargo&&!s.obstacles[i]&&!s.reserved.includes(i));
+  const rank=i=>(i%s.n+Math.floor(i/s.n)+s.n-(line%s.n))%s.n;
+  candidates.sort((a,b)=>rank(a)-rank(b));
+  for(const i of candidates.slice(0,Math.max(0,Math.min(count,remaining)))){
+   if(put(s,i,'tape',false))spawned.push(i);
+  }
+  s.redline=line+1;
+  if(frames&&spawned.length)frames.push({kind:'attack',indices:spawned,state:frames.eventsOnly?undefined:clone(s)});
+  return;
+ }
+ const extra=s.finale?'frost':BOSSES[s.boss].kind===3?'frost':BOSSES[s.boss].kind===4?'glue':boss.hazard;
  for(let k=0;k<count;k++){
   let candidates=s.tiles.map((t,i)=>t&&!t.p&&!t.cargo&&!s.obstacles[i]&&!s.reserved?.includes(i)?i:-1).filter(i=>i>=0);
   if(!candidates.length)break;
   let type=fierce&&k===2?extra:boss.hazard;
   // Guard against an unwinnable forest of crates or locks on a long fight.
-  if(['crate','glue','frost'].includes(type)&&s.obstacles.filter(o=>o?.type===type).length>=8)continue;
+  if(['crate','glue','frost','staple'].includes(type)&&s.obstacles.filter(o=>o?.type===type).length>=8)continue;
   let i=pick(s,candidates);
   s.obstacles[i]={type,hp:OBSTACLES[type].hp,goal:false};
   if(isSolid(s,i))s.tiles[i]=null;
   spawned.push(i);
  }
- if(s.boss===2){
+ if(BOSSES[s.boss].kind===2){
   let choices=s.tiles.map((t,i)=>t&&!t.p&&!t.cargo?i:-1).filter(i=>i>=0);
   for(let k=0;k<(fierce?2:1)&&choices.length;k++){
    let i=pick(s,choices);choices.splice(choices.indexOf(i),1);
@@ -505,27 +822,46 @@ function bossAttack(s,frames){
    if(!spawned.includes(i))spawned.push(i);
   }
  }
- if(frames&&spawned.length)frames.push({kind:'attack',indices:spawned,state:clone(s)});
+ if(frames&&spawned.length)frames.push({kind:'attack',indices:spawned,state:frames.eventsOnly?undefined:clone(s)});
 }
 function cascades(s,frames,chain=2){
  for(let limit=0;limit<32;limit++){let groups=findMatches(s);if(!groups.length)return;let {set,creations}=groupsToResolution(s,groups);resolve(s,set,creations,frames,false,new Set(),chain++);}
- freshBoard(s);if(frames)frames.push({kind:'shuffle',state:clone(s)});
+ freshBoard(s);if(frames)frames.push({kind:'shuffle',state:frames.eventsOnly?undefined:clone(s)});
 }
 function finish(s,frames){
  if(s.boss!==null?s.bossHP<=0:s.goals.every(g=>g.done>=g.total))s.status='won';
- else if(s.moves<=0)s.status='lost';
+ else if(s.moves<=0||s.shift==='perfect'&&!s.tiles.some(t=>t?.p))s.status='lost';
  else checkSwapBudget(s,frames);
 }
 // The spine runs between columns, or through the middle column on odd boards.
 // A bonus fold swaps exactly one reflected pair. It never moves terrain or cargo.
 export function foldMate(s,i){return i+s.n-1-2*(i%s.n)}
-export function bookFolds(s){
- if(!s||s.status!=='playing'||s.foldUsed||s.day!=null||(!s.custom&&!s.lab&&s.level<5))return [];
+// Return the exact selectable pairs for the preview and for validation.
+// Fold actions consume the one fold allowance. They never advance the clock.
+export function bookFolds(s,kind='book'){
+ if(!s||s.status!=='playing'||s.foldUsed||s.lesson||(!s.custom&&!s.lab&&s.day==null&&s.level<5))return [];
  const pairs=[];
+ const free=i=>s.mask[i]&&s.tiles[i]&&!s.tiles[i].cargo&&!locked(s,i);
+ if(kind==='tear'||kind==='accordion'){
+  for(const i of active(s)){
+   if(kind==='tear'||line(s,i,'row').filter(free).length>=2)pairs.push([i,i]);
+  }
+  return pairs;
+ }
+ if(kind==='fusion'){
+  const powers=active(s).filter(i=>free(i)&&s.tiles[i].p);
+  for(const [k,i] of powers.entries())for(const j of powers.slice(k+1))pairs.push([i,j]);
+  return pairs;
+ }
+ if(kind!=='copy'&&kind!=='book')return [];
  for(let i=0;i<s.tiles.length;i++){
   const j=foldMate(s,i);
-  if(j<=i+1||!s.mask[i]||!s.mask[j]||!s.tiles[i]||!s.tiles[j]||
-     s.tiles[i].cargo||s.tiles[j].cargo||locked(s,i)||locked(s,j))continue;
+  if(j<=i||!free(i)||!free(j))continue;
+  if(kind==='copy'){
+   if(!!s.tiles[i].p!==!!s.tiles[j].p)pairs.push([i,j]);
+   continue;
+  }
+  if(j===i+1)continue;
   if(s.tiles[i].p||s.tiles[j].p){pairs.push([i,j]);continue}
   if(s.tiles[i].c===s.tiles[j].c)continue;
   [s.tiles[i],s.tiles[j]]=[s.tiles[j],s.tiles[i]];
@@ -535,11 +871,39 @@ export function bookFolds(s){
  }
  return pairs;
 }
+// Expose the same targets to the UI as the resolver uses.
+export function foldTargets(s,kind,i){
+ if(kind==='tear'){
+  const targets=line(s,i,'col');
+  if(s.fold&&!s.fold.opened&&!targets.includes(s.fold.gate))targets.push(s.fold.gate);
+  return targets;
+ }
+ if(kind==='accordion'){
+  const slots=line(s,i,'row').filter(j=>s.tiles[j]&&!locked(s,j)&&!s.tiles[j].cargo);
+  const mid=Math.floor(slots.length/2);return slots.slice(mid-1,mid+1);
+ }
+ return bookFolds(s,kind).filter(pair=>pair.includes(i)).map(([a,b])=>a===i?b:a);
+}
+// Printer pressure advances independently from ordinary drops and matches.
+// Protected cells never get overwritten. Clearing old jams earns room to play.
+export function applyJam(s){
+ if(!s||s.status!=='playing')return [];
+ const row=s.n-1-(s.jamRows||0);
+ if(row<=0){s.status='lost';return []}
+ s.jamRows=(s.jamRows||0)+1;
+ const indices=[];
+ for(let i=row*s.n;i<(row+1)*s.n;i++){
+  if(!s.tiles[i]||s.tiles[i].p||s.tiles[i].cargo||s.obstacles[i]||s.reserved?.includes(i))continue;
+  if(put(s,i,'printer',false)){s.tiles[i]=null;indices.push(i)}
+ }
+ recordEvent(s,'jam',indices,'Printer jam advances!');
+ checkSwapBudget(s,null);return indices;
+}
 function checkSwapBudget(s,frames){
  // A continue must always restore a playable board, even on a last-turn dead end.
  if(!legalMoves(s,1).length){
   freshBoard(s);
-  if(frames)frames.push({kind:'shuffle',state:clone(s)});
+  if(frames)frames.push({kind:'shuffle',state:frames.eventsOnly?undefined:clone(s)});
  }
 }
 export function extendBoard(input){
@@ -549,15 +913,53 @@ export function extendBoard(input){
  checkSwapBudget(s,null);return s;
 }
 
-export function move(input,a,b,{record=true,booster=null,book=false}={}){
- if(book&&(booster||!bookFolds(input).some(pair=>pair.includes(a)&&pair.includes(b)&&a!==b)))return {valid:false,state:input,frames:[]};
- let s=clone(input),frames=record?[]:null;if(s.status!=='playing'||!s.mask[a]||(!s.tiles[a]&&!booster)||(booster==='cut'&&s.tiles[a]?.cargo&&!s.obstacles[a])||(booster==='prism'&&(!s.tiles[a]||s.tiles[a].c<0)))return {valid:false,state:input,frames:[]};
+// For large headless playtests, measure retains animation events without cloning
+// the board into each frame. inPlace is for legal actions on disposable copies.
+export function move(input,a,b,{record=true,booster=null,book=false,measure=false,inPlace=false}={}){
+ const kind=book===true?'book':book;
+ const invalid=()=>({valid:false,state:input,frames:[]});
+ if(input.lesson){
+  const expected=legalMoves(input,1)[0];
+  if(book||booster||!expected||!(a===expected.a&&b===expected.b||a===expected.b&&b===expected.a))return invalid();
+  // Accept a swipe in either direction, retaining the intended target square.
+  a=expected.a;b=expected.b;
+ }
+ if(input.shift==='perfect'&&(booster||book||!input.tiles[a]?.p||!input.tiles[b]?.p))return invalid();
+ if(book&&(booster||!bookFolds(input,kind).some(([x,y])=>x===a&&y===b||x===b&&y===a)))return invalid();
+ let s=inPlace?input:clone(input),frames=record||measure?[]:null;
+ if(measure)frames.eventsOnly=true;
+ if(s.status!=='playing'||!s.mask[a]||(!s.tiles[a]&&!booster&&!book)||
+    (booster==='cut'&&s.tiles[a]?.cargo&&!s.obstacles[a])||(booster==='prism'&&(!s.tiles[a]||s.tiles[a].c<0)))return invalid();
  s.events=[];s.changedHazards=[];let set=[],creations=[],pow=false,skip=new Set(),initialFX=[];
+ if(book){
+  s.foldUsed=true;s.foldKind=kind;delete s.opening;
+  if(kind==='copy'){
+   const [source,target]=s.tiles[a].p?[a,b]:[b,a];
+   s.tiles[target].p=s.tiles[source].p;
+   recordEvent(s,kind,[source,target],'Carbon copy made!');
+   if(frames)frames.push({kind:'book',foldKind:kind,a,b,state:frames.eventsOnly?undefined:clone(s),created:[target],events:s.events});
+   return {valid:true,state:s,frames:frames||[]};
+  }
+  if(kind==='tear'||kind==='accordion'){
+   set=foldTargets(s,kind,a);pow=true;
+   if(kind==='tear'&&s.fold&&!s.fold.opened){
+    const gate=s.obstacles[s.fold.gate];if(gate?.type==='flap')gate.hp=1;
+   }
+   recordEvent(s,kind,set,FOLDS[kind].name+'!');
+   if(frames)frames.push({kind:'book',foldKind:kind,a,b,state:frames.eventsOnly?undefined:clone(s),events:[...s.events]});
+   initialFX.push({i:a,type:kind==='tear'?'col':'bomb',c:s.tiles[a]?.c??0,targets:set});
+  }else if(kind==='fusion'){
+   pow=true;skip=new Set([a,b]);
+   ({set,initialFX}=combine(s,a,b,s.tiles[a].p,s.tiles[b].p));
+   recordEvent(s,kind,[a,b],'Origami Fusion!');
+   if(frames)frames.push({kind:'book',foldKind:kind,a,b,state:frames.eventsOnly?undefined:clone(s),events:[...s.events]});
+  }
+ }
  if(booster==='cut'){set=[a];pow=true;initialFX.push({i:a,type:'cut',c:s.tiles[a]?.c??0,targets:set})}
  else if(booster==='cross'){set=[...line(s,a,'row'),...line(s,a,'col')];pow=true;initialFX.push({i:a,type:'row',c:s.tiles[a]?.c??0,targets:line(s,a,'row')},{i:a,type:'col',c:s.tiles[a]?.c??0,targets:line(s,a,'col')})}
  else if(booster==='prism'){set=powerCells(s,a,'prism',s.tiles[a].c);pow=true;initialFX.push({i:a,type:'prism',c:s.tiles[a]?.c??0,targets:set})}
- else if(a===b){if(!s.tiles[a].p)return {valid:false,state:input,frames:[]};set=[a];pow=true}
- else {
+ else if(!book&&a===b){if(!s.tiles[a].p)return invalid();set=[a];pow=true}
+ else if(!book||kind==='book'){
   if((!book&&!neighbors(s,a).includes(b))||!s.tiles[b]||s.tiles[a].cargo||s.tiles[b].cargo||blockedSwap(s,a,b))return {valid:false,state:input,frames:[]};
   [s.tiles[a],s.tiles[b]]=[s.tiles[b],s.tiles[a]];
   let p=s.tiles[a].p,q=s.tiles[b].p;
@@ -568,24 +970,43 @@ export function move(input,a,b,{record=true,booster=null,book=false}={}){
     ({set,initialFX}=combine(s,a,b,p,q));
    }else if(p==='prism'||q==='prism'){let i=p?a:b,c=p?s.tiles[b].c:s.tiles[a].c;let targets=powerCells(s,i,'prism',c);set.push(...targets);skip.add(i);initialFX.push({i,type:'prism',c,targets})}
   }else{let groups=findMatches(s);if(!groups.length)return {valid:false,state:input,frames:[]};({set,creations}=groupsToResolution(s,groups,[b,a]))}
-  if(book)s.foldUsed=true;
-  if(frames)frames.push({kind:book?'book':'swap',a,b,state:clone(s)});
+  if(frames)frames.push({kind:book?'book':'swap',foldKind:kind,a,b,state:frames.eventsOnly?undefined:clone(s)});
  }
- delete s.opening;
+ delete s.opening;delete s.followUp;
  if(!booster&&!book){s.moves--;s.turn++}
- resolve(s,set,creations,frames,pow,skip,1,initialFX);cascades(s,frames);
+ resolve(s,set,creations,frames,pow,skip,1,initialFX,kind==='accordion'?a:null);cascades(s,frames);
  if(!booster&&!book&&!(s.boss!==null&&s.bossHP<=0)){betweenTurns(s,frames);cascades(s,frames,2)}
  enterPhase(s,frames);
  if(!booster&&!book&&s.boss!==null){bossAttack(s,frames);cascades(s,frames,2);enterPhase(s,frames)}
+ if(s.lesson==='slime'&&input.turn===0&&s.status==='playing'){
+  s.opening={a,b};
+ }
+ if(s.lesson&&s.status==='playing'&&input.opening?.power){
+  const index=s.tiles.findIndex(t=>t?.p===input.opening.power);
+  if(index!==-1)s.followUp=index;
+ }
  finish(s,frames);
  return {valid:true,state:s,frames:frames||[]};
 }
+// Perfect Filing is deliberately tiny (at most three moves). A hint searches
+// for a full solution before suggesting a tempting but terminal single hit.
+function perfectHint(s,depth){
+ for(const action of legalMoves(s)){
+  const next=move(s,action.a,action.b,{record:false}).state;
+  if(next.status==='won'||depth>1&&next.status==='playing'&&perfectHint(next,depth-1))return action;
+ }
+ return null;
+}
 export function suggest(s){
- if(s.opening&&s.turn===0)return {a:s.opening.a,b:s.opening.b};
+ if(s.shift==='perfect'&&s.status==='playing'){
+  const answer=perfectHint(s,Math.min(3,s.moves));if(answer)return answer;
+ }
+ if(s.lesson&&s.followUp!=null&&s.tiles[s.followUp]?.p)return {a:s.followUp,b:s.followUp};
+ if(s.opening&&(s.turn===0||s.lesson))return {a:s.opening.a,b:s.opening.b};
  let moves=legalMoves(s),best=null,score=-Infinity;
  for(const m of moves){let r=move(s,m.a,m.b,{record:false});if(!r.valid)continue;let v=(r.state.score-s.score)*.1+(s.bossHP-r.state.bossHP)*6+(r.state.status==='won'?100000:0);
  for(let j=0;j<s.goals.length;j++)v+=(r.state.goals[j].done-s.goals[j].done)*(s.goals[j].kind==='obstacles'?45:20);
- let hp=x=>x.obstacles.reduce((n,o)=>n+(o?.goal?o.hp:0),0);v+=(hp(s)-hp(r.state))*12;
+ let hp=x=>x.obstacles.reduce((n,o)=>n+(o?.type==='permit'?o.hp*15:o?.goal?o.hp:0),0);v+=(hp(s)-hp(r.state))*12;
  const distance=x=>x.tiles.reduce((n,t,i)=>{if(!t?.cargo)return n;let exits=x.exits||[];if(!exits.length)return n;let [ar,ac]=coords(x,i);return n+Math.min(...exits.map(j=>{let [br,bc]=coords(x,j);return Math.abs(br-ar)+Math.abs(bc-ac)*2}))},0);
  v+=(distance(s)-distance(r.state))*16;
  v+=r.state.tiles.filter(t=>t?.p).length*4;

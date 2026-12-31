@@ -1,8 +1,12 @@
+import {DEPARTMENTS} from './office.mjs';
 import {REGIONS,BOSSES,makeLevel} from './engine.mjs';
 import {CHAPTERS,chaptersDone,totalStars,today,tasks,BADGES,dayIndex} from './progress.mjs';
 import {describeGoals,scenarioName,boardName} from './objectives.mjs';
 export const icon=i=>'<i aria-hidden="true" class="folio-icon i'+i+'"></i>';
-export const worldStyle=i=>'--world-x:'+(i%2*100)+'%;--world-y:'+([0,49.8,100][Math.floor((i%6)/2)])+'%';
+export const worldStyle=page=>{
+ const i=Math.floor(page/5)%6;
+ return '--world-x:'+(i%2?100:0)+'%;--world-y:'+([0,49,100][Math.floor(i/2)])+'%'
+};
 function pageImage(i,n,animate=false){
  // The unbound pieces form a single grey print. Each win inks a new interlocking cut.
  const tiles=[5,0,6,1,7,2,8,3,9,4];
@@ -14,35 +18,35 @@ function pageImage(i,n,animate=false){
 }
 export function picture(save,b){
  const i=Math.floor((b.level-1)/10);
- if(i>5)return '';
+ if(i>29)return '';
  const progress=chaptersDone(save,i);
  return '<div class="restoration">'+pageImage(i,progress,b.first)+'<b>'+REGIONS[i].landmark+' · '+progress+'/10</b></div>';
 }
-export const pageLine=(i,n)=>i>5?'The story continues. Each guardian guards a new set of pages.':CHAPTERS[i][n>=10?'end':n===9?'face':n>=6?'sixth':n>=3?'third':'intro'];
+export const pageLine=(i,n)=>i>29?'The story continues. Each guardian guards a new set of pages.':CHAPTERS[i][n>=10?'end':n===9?'face':n>=6?'sixth':n>=3?'third':'intro'];
 export function bookMap(save,page,creature){
- const i=page%6,r=REGIONS[i],start=page*10+1,guardian=page%5+1,n=chaptersDone(save,page),stars=Array.from({length:10},(_,k)=>save.stars[start+k]||0).reduce((a,b)=>a+b,0);
+ const i=page%30,r=REGIONS[i],start=page*10+1,guardian=i+1,n=chaptersDone(save,page),stars=Array.from({length:10},(_,k)=>save.stars[start+k]||0).reduce((a,b)=>a+b,0);
  const here=Math.floor((save.highest-1)/10),active=page===here,locked=page>here,
  target=active?save.highest:start+9,cont=save.journey?.status==='playing'&&save.journey?.level===target&&save.journey?.introduced;
  const coords=[[10,26],[29,39],[49,24],[69,37],[89,24],[90,73],[71,85],[51,71],[32,85],[10,72]];
  const trail=coords.map(([x,y],k)=>{
   const l=start+k,earned=save.stars[l]||0,sel=l===save.highest,boss=k===9;
-  return '<button class="stop '+(sel?'now':earned?'cleared':'unbound')+(boss?' guardian-stop':'')+'" style="left:'+x+'%;top:'+y+'%" data-action="map-level" data-level="'+l+'" aria-label="Level '+l+(boss?', '+BOSSES[guardian-1].name:'')+(sel?', ready':earned?', '+earned+' stars':', locked')+'" '+(l>save.highest?'disabled':'')+'>'+(boss?creature(guardian):'')+'<b>'+(l>=1000?(l-1)%10+1:l)+'</b>'+(earned?'<small>'+'★'.repeat(earned)+'</small>':sel?'<i></i>':'')+'</button>';
+  return '<button class="stop '+(sel?'now':earned?'cleared':'unbound')+(boss?' guardian-stop':'')+'" style="left:'+x+'%;top:'+y+'%" data-action="map-level" data-level="'+l+'" aria-label="Level '+l+(boss?', '+BOSSES[guardian-1].name:'')+(sel?', ready':earned?', '+earned+' stars':', locked')+'" '+(l>save.highest?'disabled':'')+'>'+(boss?creature(BOSSES[i].sprite):'')+'<b>'+(l>=1000?(l-1)%10+1:l)+'</b>'+(earned?'<small>'+'★'.repeat(earned)+'</small>':sel?'<i></i>':'')+'</button>';
  }).join('');
- return '<section class="journey-view"><div class="chapter-title"><button data-action="map-prev" aria-label="Previous chapter" '+(!page?'disabled':'')+'>‹</button><div><small>'+(page>=6?'Endless · Volume '+(page-5):'Chapter '+(page+1)+' of 6')+'</small><h1>'+r.name+'</h1></div><button data-action="map-next" aria-label="Next chapter" '+(page>=Math.max(5,here+1)?'disabled':'')+'>›</button></div>'+
- '<article class="theater"><section class="stage"><div class="world" style="'+worldStyle(i)+'" role="img" aria-label="'+r.landmark+'"></div><div class="fireflies" aria-hidden="true">'+Array.from({length:9},(_,k)=>'<i style="--k:'+k+';left:'+(8+k*10)+'%;top:'+(14+(k*19)%58)+'%">✦</i>').join('')+'</div><span class="place">'+r.landmark+'</span></section>'+
- '<div class="itinerary"><div class="trail-stats"><span>'+icon(0)+' '+(start>=991?'Levels '+start+'–'+(start+9):n+'/10 '+(page>=6?'won':'restored'))+'</span><span>'+icon(7)+' '+stars+'/30</span></div>'+
+ return '<section class="journey-view"><div class="chapter-title"><button data-action="map-prev" aria-label="Previous chapter" '+(!page?'disabled':'')+'>‹</button><div><small>'+(page>=30?'Endless · Volume '+(page-29):DEPARTMENTS[Math.floor(i/5)].name+' · '+(page+1)+' / 30')+'</small><h1>'+r.name+'</h1></div><button data-action="map-next" aria-label="Next chapter" '+(page>=Math.max(29,here+1)?'disabled':'')+'>›</button></div>'+
+ '<article class="theater"><section class="stage"><div class="world" style="'+worldStyle(i)+'" role="img" aria-label="'+r.landmark+'"></div><div class="fireflies" aria-hidden="true">'+Array.from({length:9},(_,k)=>'<i style="--k:'+k+';left:'+(8+k*10)+'%;top:'+(14+(k*19)%58)+'%">✦</i>').join('')+'</div><span class="place">'+DEPARTMENTS[Math.floor(i/5)].landmark+'</span><button class="hq-door" data-action="floor" data-id="'+Math.floor(i/5)+'">Explore HQ ↗</button></section>'+
+ '<div class="itinerary"><div class="trail-stats"><span>'+icon(0)+' '+(start>=991?'Levels '+start+'–'+(start+9):n+'/10 '+(page>=30?'won':'restored'))+'</span><span>'+icon(7)+' '+stars+'/30</span></div>'+
  '<div class="path"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M10 26 Q20 27 29 39 Q39 39 49 24 Q60 22 69 37 Q80 40 89 24 C99 25 99 66 90 73 Q82 75 71 85 Q62 86 51 71 Q42 72 32 85 Q20 84 10 72"/></svg>'+trail+'</div>'+
- '<div class="pip-talk">'+creature(0)+'<p>'+ (locked?'Bind the previous chapter to travel here. The first page opens at level '+start+'.':pageLine(page,n))+'</p></div>'+
+ '<div class="pip-talk">'+creature(save.equipped)+'<p>'+ (locked?'Close the previous case file to unlock level '+start+'.':pageLine(page,n))+'</p></div>'+
  '<button class="primary go" data-action="'+(active?'map-level':'current-page')+'" data-level="'+target+'">'+(active?(cont?'Continue':target%10===0?'Face '+BOSSES[guardian-1].name:'Play')+' · Level '+target:'Return to level '+save.highest)+'</button></div></article>'+
- '<div class="understage"><button class="text-btn" data-action="jump">Practice</button><span>✦</span><button class="text-btn" data-action="shop">Supply shop</button><span>✦</span><button class="text-btn" data-action="boardlab">Board studio</button></div></section>';
+ '<div class="understage"><button class="text-btn" data-action="jump">Practice</button><span>✦</span><button class="text-btn" data-action="train">Training</button><span>✦</span><button class="text-btn" data-action="shop">Supplies</button><span>✦</span><button class="text-btn" data-action="album">Stamps</button></div></section>';
 }
 export function journal(s,awards){
  const restored=CHAPTERS.reduce((n,_,i)=>n+chaptersDone(s,i),0);
- return '<section class="sectionwrap album"><div class="view-head"><div><span class="eyebrow">The missing ending</span><h1>Scrapbook</h1><p>'+restored+' of 60 pieces restored · '+totalStars(s)+' stars</p></div><button class="secondary small-btn" data-action="'+(awards?'journal':'medals')+'">'+(awards?'Pages':'Medals · '+Object.keys(s.medals).length+'/'+BADGES.length)+'</button></div>'+
+ return '<section class="sectionwrap album"><div class="view-head"><div><span class="eyebrow">Office archive</span><h1>Scrapbook</h1><p>'+restored+' of 300 cases filed · '+totalStars(s)+' stars</p></div><button class="secondary small-btn" data-action="'+(awards?'journal':'medals')+'">'+(awards?'Pages':'Medals · '+Object.keys(s.medals).length+'/'+BADGES.length)+'</button></div>'+
  (awards?'<div class="medal-sum paper">'+[['Pieces cleared',s.stats.clears],['Specials made',s.stats.made],['Pairs mixed',s.stats.paired],['Best cascade',s.stats.bestChain+'×']].map(([name,value])=>'<div><b>'+value.toLocaleString()+'</b><small>'+name+'</small></div>').join('')+'</div><p class="tool-note">Each new medal automatically awards 30 scraps.</p><div class="awards">'+BADGES.map(([name,desc,value,n],i)=>'<article class="paper award '+(s.medals[i]?'earned':'')+'">'+icon(7)+'<div><strong>'+name+'</strong><p>'+desc+'</p></div><b>'+(s.medals[i]?'✓':Math.min(value(s),n)+'/'+n)+'</b></article>').join('')+'</div>':
  '<div class="bookgrid">'+CHAPTERS.map((v,i)=>{
   const n=chaptersDone(s,i),open=s.highest>=i*10+1;
-  return '<button class="paper story-card '+(open?'':'shut')+'" data-action="story-page" '+(open?'':'disabled')+' data-page="'+i+'">'+pageImage(i,n)+'<div><span class="eyebrow">'+(open?n===10?'Bound':n+'/10 restored':'Level '+(i*10+1))+'</span><h3>'+REGIONS[i].landmark+'</h3><p>'+(open?pageLine(i,n):'A chapter waiting for its first fold.')+'</p></div></button>';
+  return '<button class="paper story-card '+(open?'':'shut')+'" data-action="story-page" '+(open?'':'disabled')+' data-page="'+i+'">'+pageImage(i,n)+'<div><span class="eyebrow">'+(open?n===10?'Bound':n+'/10 restored':'Level '+(i*10+1))+'</span><h3>'+REGIONS[i].landmark+'</h3><p>'+(open?pageLine(i,n):'Classified until further notice.')+'</p></div></button>';
  }).join('')+'</div>')+'</section>';
 }
 export function storyPage(s,i){
@@ -54,8 +58,8 @@ export function storyPage(s,i){
  '<button class="primary" data-action="to-chapter" data-page="'+i+'">View chapter</button>';
 }
 export function dailyView(s){
- const d=today(s),b=makeLevel(d.board),canContinue=s.challenge?.status==='playing'&&s.challenge.day===d.id;
- return '<section class="sectionwrap editions"><div class="view-head"><div><span class="eyebrow">'+new Date().toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'})+'</span><h1>Daily edition</h1></div><span class="eyebrow">'+(s.days.last>=dayIndex()-1?s.days.run:0)+' day streak</span></div>'+
- '<div class="edition-grid"><article class="paper challenge"><div class="world" style="'+worldStyle(Math.floor((d.board-1)/10))+'">'+icon(1)+'</div><div class="challenge-inner"><small>'+boardName(b)+' · '+b.moves+' moves</small><h2>'+scenarioName(b)+'</h2><p>'+describeGoals(b).map(o=>o.text).join(' · ')+'</p><p>One shared puzzle today. No tools, folds, extra moves or companion skills. Retry as often as you like.</p><strong>'+(d.won?'Best score · '+d.best.toLocaleString():'Win '+(70+Math.min(s.days.last===d.id-1?s.days.run+1:1,5)*10)+' scraps')+'</strong><button class="primary" data-action="start-daily">'+(canContinue?'Continue daily':d.won?'Beat your score':'Play daily puzzle')+'</button></div></article>'+
+ const d=today(s),b=makeLevel(d.board,d.variant),canContinue=s.challenge?.status==='playing'&&s.challenge.day===d.id;
+ return '<section class="sectionwrap editions"><div class="view-head"><div><span class="eyebrow">'+new Date().toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'})+'</span><h1>Case of the Day</h1></div><span class="eyebrow">'+(s.days.last>=dayIndex()-1?s.days.run:0)+' day streak</span></div>'+
+ '<div class="edition-grid"><article class="paper challenge"><div class="world" style="'+worldStyle(Math.floor((d.board-1)/10))+'">'+icon(1)+'</div><div class="challenge-inner"><small>'+boardName(b)+' · '+b.moves+' moves</small><h2>'+d.subject+'</h2><p>'+describeGoals(b).map(o=>o.text).join(' · ')+'</p><p>One free fold. No tools or staff. Retry as often as you like.</p><p>'+(d.stamped?'✓ Approved · ':'Bonus · ')+d.bonus+'</p><strong>'+(d.won?'Best score · '+d.best.toLocaleString():'Win '+(70+Math.min(s.days.last===d.id-1?s.days.run+1:1,5)*10)+' scraps')+'</strong><button class="primary" data-action="start-daily">'+(canContinue?'Continue daily':d.won?'Beat your score':'Play daily puzzle')+'</button></div></article>'+
  '<div class="paper tasks"><h2>Today’s errands</h2><p>Earn scraps in your journey, replays or daily puzzle. Refreshes at local midnight.</p>'+tasks(d).map(([key,name,max,reward])=>'<div class="task"><div><strong>'+name+'</strong><small>'+Math.min(d[key],max)+' / '+max+'</small><div class="gauge"><i style="width:'+Math.min(100,100*d[key]/max)+'%"></i></div></div><button class="'+(d[key]>=max?'primary':'secondary')+' small-btn" data-action="claim" data-key="'+key+'" '+(d.claimed.includes(key)||d[key]<max?'disabled':'')+'>'+(d.claimed.includes(key)?'Claimed':(d[key]>=max?'Claim ':'')+reward+' ✦')+'</button></div>').join('')+'<p>Best streak · '+s.days.best+' days<br>Daily puzzles won · '+s.stats.dailies+'</p></div></div></section>';
 }

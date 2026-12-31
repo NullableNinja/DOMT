@@ -1,0 +1,137 @@
+/* Contraptions sit above the board like little ready-to-press launch buttons.
+   The arrow and turquoise disc belong to the socket, never the flying sprite. */
+.die { display:block; width:100%; height:100%; overflow:visible; pointer-events:none }
+.gem.ready.special { isolation:isolate; background:none!important; filter:none }
+.gem.ready.special::before,.gem.ready.special::after { content:none!important }
+.gem.ready>.die { position:absolute; inset:0 }
+.gem.ready>.launch-ring { filter:drop-shadow(0 2px 0 #052733) }
+.gem.ready>.machine { z-index:1; filter:drop-shadow(0 1.6px 1px #251429b3) }
+.gem.ready>.tap-tab { z-index:3; width:31%; height:31%; inset:auto -2% -1% auto }
+.board-shell .board .cell.special-slot {
+  background:#202d31; border-radius:16%; border:1px solid #26202a;
+  box-shadow:inset 0 3px 4px #12142196,0 1px 0 #c3fff733;
+}
+.board .cell.special-slot::before { content:none!important }
+.board .cell.special-slot .piece { transform:none; inset:-3%; filter:none }
+.board .cell.special-slot .gem.special { animation:none;filter:none }
+.board-shell.shaped .board .cell.special-slot:not(.hole):not(.folded-cell) {box-shadow:inset 0 3px 4px #12142196,0 1px 0 #c3fff733}
+.board .cell.special-slot .special-badge { display:none }
+.board .special-slot .machine { animation:pf-soar 2.8s ease-in-out infinite }
+.board .special-slot:nth-child(odd) .machine { animation-delay:-1s }
+.board .special-slot:active .machine { animation:none;transform:scale(.84) }
+.board .special-slot .twinkle { animation:pf-star 1.8s alternate ease-in-out infinite }
+.gem.ready .burn { transform-origin:50% 74%;animation:pf-jet .58s ease-in-out infinite alternate }
+.gem.ready .wing { transform-origin:62% 37%;animation:pf-wing 2s ease-in-out infinite }
+.gem.ready .snap,.gem.ready .fizz,.blocker .snap { transform-origin:center;animation:pf-stretch 1.4s ease-in-out infinite }
+.gem.ready .spinball { transform-origin:center;animation:pf-twist 4s ease-in-out infinite }
+.gem.ready .tail { transform-origin:50% 72%;animation:pf-twist 1.9s ease-in-out infinite }
+.gem.ready .handle { transform-origin:50% 68%;animation:pf-press 2.4s ease-in-out infinite }
+.gem.ready .flap { transform-origin:67% 58%;animation:pf-wing 1.2s ease-in-out infinite }
+.gem.ready .pleats { transform-origin:50% 84%;animation:pf-fan 2.8s ease-in-out infinite }
+.pf-fly .ready>.launch-ring,.pf-fly .ready>.tap-tab { display:none }
+.pf-fly .gem.ready .machine { animation:none;filter:drop-shadow(0 3px 1px #34192085) }
+.pf-fly .gem.ready .flap,.pf-fly .gem.ready .wing { animation-duration:.33s }
+.pf-fly .gem.ready .pleats { animation-duration:.27s }
+@keyframes pf-soar { 0%,100% { transform:translateY(0) } 50% { transform:translateY(-5%) scale(1.035) } }
+@keyframes pf-star { 0%,23% { opacity:.24 } 53%,100% { opacity:1 } }
+@keyframes pf-jet { 0% { transform:scale(.79,.58) } 54% {transform:scale(1,.86)} 100% {transform:scale(.88,1.08)} }
+@keyframes pf-wing { 48% { transform:rotate(-7deg) scaleY(.73) } }
+@keyframes pf-stretch { 0%,70%,100% { transform:scale(1);opacity:1 } 45% { transform:scale(.8);opacity:.22 } }
+@keyframes pf-twist { 33% { transform:rotate(-9deg) } 66% { transform:rotate(9deg) } }
+@keyframes pf-press { 0%,60%,90%,100% { transform:none } 70% { transform:scaleY(.73) } }
+@keyframes pf-fan { 32% { transform:scaleX(.68) } 66% { transform:scaleX(1) } }
+
+/* Obstacles are anchored to square corners. Use cutout windows so the tile
+   underneath stays playable. Mirrored, hint and cursor outlines stay free. */
+.board .cell.solid-cell {
+  background:#332931!important; border:1px solid #1f191b!important;
+  box-shadow:inset 0 3px 4px #09090bcd,0 1px 0 #fff3cc45!important;
+}
+.obstacle.blocker { opacity:1; inset:0; border:0!important; border-radius:inherit; background:none; box-shadow:none }
+.obstacle.blocker.solid-obstacle.colorlock,.cell .obstacle.blocker.solid-obstacle { border:none!important; background:none!important; box-shadow:none!important }
+.blocker.solid-obstacle .tile-art,.blocker.solid-obstacle .fitted { filter:saturate(.76) brightness(.94) }
+.blocker .fitted,.sample .fitted { position:absolute; inset:0 }
+.blocker.mask {
+  border-radius:inherit;
+  border:clamp(1.5px,.52cqw,3px) solid var(--tone)!important;
+  background:color-mix(in srgb,var(--tone) 9%,transparent);
+  box-shadow:inset 0 0 0 1px #2c1b2eaa;
+}
+.blocker.mask.slime,.blocker.mask.bubble {
+  border:0!important; background:none; box-shadow:none
+}
+.blocker.mask .seal { position:absolute;inset:-5% auto auto -5%;width:37%;height:37%;z-index:1 }
+.blocker.mask .ob-color { left:-4%;top:-4%;width:38%;height:38%;padding:0;background:#272438;border:1px solid #ffd68a }
+.blocker.mask:has(.ob-color)>.seal {display:none}
+.obstacle.blocker.colorlock .large-color { inset:29% auto auto 13%;width:72%;height:56%;padding:1%;border:0;border-radius:7%;background:#342937 }
+.board .cell:has(>.blocker.mask):not(.special-slot) .piece { inset:10% }
+.board .cell.special-slot:has(>.blocker.mask) .piece { inset:10% }
+.board .cell.special-slot:has(>.blocker.mask) .tap-tab { inset:auto -10% -10% auto; width:39%;height:39% }
+/* A power can occupy a coated square. Keep the face and its play tab above
+   the material, with HP and the obstacle seal in the two upper corners. */
+.board .cell.special-slot .obstacle.blocker {opacity:1;z-index:auto}
+.board .cell.special-slot .blocker .seal {z-index:4}
+.board .cell.special-slot .blocker .hp { inset:-1px -1px auto auto;border-radius:0 15% 0 32% }
+.obstacle.blocker .hp,.obstacle.blocker.colorlock .hp {
+  position:absolute;inset:auto -1px -1px auto;
+  min-width:30%;height:31%;padding:0 .12em;
+  border-radius:28% 0 21% 0;
+  box-shadow:0 1px 1px #1f121b80;
+  color:#fff2d5; background:#352632;
+  border:1px solid var(--tone); text-shadow:0 1px #30161d;
+  font:900 clamp(9px,calc(33cqw / var(--board-n,8)),16px)/1 system-ui;
+  font-variant-numeric:tabular-nums; display:grid;place-items:center; z-index:5;
+}
+.obstacle.blocker.foil .hp { color:#ffdf78;border-color:#c4baca }
+.obstacle.blocker.slime .hp { color:#d5ff8b;background:#274926 }
+.blocker.worn.mask:not(.slime) {border-style:dashed!important}
+.sample.guide-art .tile-art {position:absolute;inset:3%;width:94%;height:94%}
+.blocker.worn.solid-obstacle::after {
+  content:""; position:absolute;inset:5%;
+  background:#291f2e80;
+  clip-path:polygon(34% 0%,46% 24%,39% 27%,53% 44%,46% 26%,53% 24%,39% 0%);
+}
+.blocker.worn.slime .ooze,.blocker.worn.slime .drip {opacity:.35}
+.blocker.shutter-open .tile-art {transform:scaleY(.69);transform-origin:50% 0;opacity:.72}
+.blocker.shutter-open .shutter-tag {bottom:0;left:0;padding:2px 1px;font-size:clamp(6px,1.7cqw,9px)}
+.blocker .seal { transform-origin:top left;animation:pf-corner 5.6s ease-in-out var(--delay) infinite }
+.blocker .ooze,.sample .ooze { transform-origin:top;animation:pf-ooze 2.7s ease-in-out var(--delay,0s) infinite }
+.blocker .drip,.sample .drip { transform-origin:34% 13%;animation:pf-drip 3.5s ease-in-out var(--delay,0s) infinite }
+:is(.blocker,.sample) .bead { transform-origin:center;transform-box:fill-box;animation:pf-bubble 2.7s ease-out infinite;animation-delay:var(--delay,0s) }
+:is(.blocker,.sample) .b1 {animation-delay:calc(var(--delay,0s) - 1.3s)}
+:is(.blocker,.sample) .b2 {animation-delay:calc(var(--delay,0s) - .64s)}
+:is(.blocker,.sample) .b3 {animation-delay:calc(var(--delay,0s) - 2.4s)}
+.blocker .glint { animation:pf-star 2.3s ease-in-out var(--delay) infinite alternate }
+.blocker .soap { transform-origin:center;animation:pf-soap 2.5s ease-in-out var(--delay) infinite }
+.blocker .fireline,.blocker .inkflow {transform-origin:bottom; animation:pf-flames 1.8s ease-in-out var(--delay) infinite}
+.blocker .inkflow {animation-duration:3.7s}
+.blocker .shreds,.blocker .printout { animation:pf-feed 1.9s ease-in-out var(--delay) infinite }
+.blocker .censor,.blocker .signoff { animation:pf-feed 3.4s ease-in-out var(--delay) infinite }
+.blocker .tile-art { animation:pf-fidget 6.4s ease-in-out var(--delay) infinite }
+.blocker.solid-obstacle:not(.worn)::before { position:absolute;content:"";inset:0;z-index:1;background:linear-gradient(122deg,transparent 41%,#fff3d366 42% 44%,transparent 45%);background-size:320% 100%;animation:pf-pass 6s linear var(--delay) infinite }
+.sample.guide-art { display:grid;place-items:center;border:1px solid var(--tone);background-color:#342735;isolation:isolate }
+.sample.guide-art .large-seal { position:absolute; inset:11.5%; width:77%;height:77% }
+@keyframes pf-corner { 0%,77%,91%,100% { transform:none } 83% {transform:rotate(-5deg) translateY(-4%)} }
+@keyframes pf-ooze { 0%,100% { transform:scaleY(.85) } 58% { transform:scaleY(1.1) } }
+@keyframes pf-drip { 0%,100% {transform:scaleY(.7)} 63% {transform:scale(.73,1.84)} 71% { transform:scale(.66,1.9)} 85% {transform:scaleY(.55)} }
+@keyframes pf-bubble { 0% { transform:translateY(94%) scale(.2);opacity:0 } 32% {opacity:1} 75% { transform:translateY(-75%) scale(.95); opacity:.9 } 87%,100% { transform:translateY(-158%) scale(1.28);opacity:0 } }
+@keyframes pf-flames { 0%,100% { transform:scaleY(.75) } 37% { transform:scaleY(1) } 70% {transform:scaleY(.86)} }
+@keyframes pf-feed { 0%,20%,100% { transform:none } 65% { transform:translateY(5%) } }
+@keyframes pf-fidget { 0%,70%,83%,100% { rotate:0deg } 75% {rotate:2deg} 81% {rotate:-2deg} }
+@keyframes pf-soap { 0%,100% {transform:scale(1,.98)} 60% {transform:scale(.95,1.02)} }
+@keyframes pf-pass { 0%,76% {background-position:100% 0} 100% {background-position:0 0} }
+@media(prefers-reduced-motion:reduce) {
+  .board *,.board *::after,.board *::before,.board-shell,.guide-art *,.gem.ready * {animation:none!important;transition:none!important}
+}
+.pf-stage .pf-fly.pf-approved { color:#beffe0;text-shadow:0 2px 0 #1e583e,-1px -1px 2px #1e583e,1px 0 2px #10261b;font-size:clamp(17px,5vw,32px) }
+/* Power sockets remember their element. The matching piece still reads at
+   36px cells without introducing another symbol or recoloring the machine. */
+.origin-chip { display:none }
+.board .cell.special-slot .piece>.gem.ready>.origin-chip {
+  display:block;position:absolute;z-index:3;inset:auto auto -1% -2%;
+  width:33%;height:33%;min-width:12px;min-height:12px;
+  border-radius:50%;background:#102232;box-shadow:0 0 0 1px #12323c;
+  line-height:0;pointer-events:none
+}
+.board .cell.special-slot:has(>.blocker.mask) .origin-chip {left:-10%!important;bottom:-10%!important}
+.board .special-slot .origin-chip>.gem {width:100%;height:100%;filter:none}

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {makeLevel,move,bookFolds,foldMate,findMatches,legalMoves,extendBoard} from './dist/engine.mjs';
 for (const n of [1,2,3,4])assert.deepEqual(bookFolds(makeLevel(n)),[]);
-const d=makeLevel(9);d.day=1000;assert.deepEqual(bookFolds(d),[]);
+const d=makeLevel(9);d.day=1000;assert.ok(bookFolds(d).length);assert.ok(move(d,...bookFolds(d)[0],{book:true}).valid);
 let total=0;
 for(let n=5;n<=180;n++){
  const s=makeLevel(n),copy=structuredClone(s);
@@ -11,7 +11,7 @@ for(let n=5;n<=180;n++){
   assert.ok(b-a>1);
   for(const [x,y] of [[a,b],[b,a]]){
    const r=move(s,x,y,{book:true});assert.ok(r.valid,n);
-   assert.equal(r.state.turn,s.turn);assert.equal(r.state.moves,s.moves);
+   assert.equal(r.state.turn,s.turn);assert.equal(r.state.moves,s.moves+r.state.events.filter(e=>e.type==='extra-move').length);
    assert.equal(r.frames[0].kind,'book');assert.ok(r.state.foldUsed);
    assert.equal(findMatches(r.state).length,0);
    assert.ok(!r.frames.some(f=>f.kind==='attack'));
