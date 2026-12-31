@@ -5,6 +5,20 @@ import {fileURLToPath} from "node:url";
 import {createHash} from 'node:crypto';
 const root=new URL('./dist/',import.meta.url);
 const paths=readdirSync(root,{recursive:true,withFileTypes:true}).filter(f=>f.isFile()&&!['.nojekyll','sw.js'].includes(f.name)).map(f=>relative(fileURLToPath(root),f.parentPath+"/"+f.name).replaceAll("\\","/")).sort();
+// Content-aware URLs keep imports consistent while older HTTP caches expire.
+// The worker uses the same immutable game resources without the URL labels.
+const template=readFileSync(new URL('index.html',root),'utf8')
+ .replace(/<script type="importmap">.*?<\/script>\n/,'')
+ .replace(/(\.(?:mjs|css))\?v=[a-f0-9]+"/g,'$1"');
+const staticFiles=paths.filter(x=>x!=='index.html');
+const digest=createHash('sha256').update(template);
+for(const file of staticFiles)digest.update(file).update(readFileSync(new URL(file,root)));
+const build=digest.digest('hex').slice(0,10);
+const imports=Object.fromEntries(staticFiles.filter(x=>x.endsWith('.mjs')&&x!=='app.mjs')
+ .map(x=>['./'+x,'./'+x+'?v='+build]));
+const html=template.replace(/(\.(?:css|mjs))"/g,'$1?v='+build+'"')
+ .replace('<script type="module"', '<script type="importmap">'+JSON.stringify({imports})+'</script>\n<script type="module"');
+writeFileSync(new URL('index.html',root),html);
 const version=createHash('sha256').update('bounded-v2');
 for(const file of paths)version.update(file).update(readFileSync(new URL(file,root)));
 const tag=version.digest('hex').slice(0,14);

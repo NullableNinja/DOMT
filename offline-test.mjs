@@ -24,7 +24,7 @@ const ctx={
 vm.runInNewContext(readFileSync(new URL('./dist/sw.js',import.meta.url),'utf8'),ctx);
 for(const key of ['install','activate'])await new Promise((resolve,reject)=>handlers[key]({waitUntil:p=>p.then(resolve,reject)}));
 assert.deepEqual(deleted,['domt-'+scope+'-old']);
-for(const path of ['', 'index.html?home=1','office.css','app.mjs','staff.webp','audio/overtime.mp3','sw.js','../other']){
+for(const path of ['', 'index.html?home=1','office.css','app.mjs','app.mjs?v=latest','staff.webp','audio/overtime.mp3','sw.js','../other']){
  const url=new URL(path,scope).href;
  let res;handlers.fetch({request:new Request(url),respondWith:p=>res=p});
  if(path==='sw.js'||path.includes('../'))assert.equal(res,undefined);
@@ -37,6 +37,13 @@ for(const [url,content] of files){
   if(target===scope||target.endsWith('/audio/'))continue;
   assert.ok(files.has(target),'Offline asset missing '+target+' from '+url)
  }
+}
+const page=files.get(scope+'index.html').toString();
+const {imports}=JSON.parse(page.match(/<script type="importmap">(.*)<\/script>/)[1]);
+const entry=page.match(/src="app.mjs\?v=([a-f0-9]+)"/)[1];
+for(const url of files.keys()){
+ if(!url.endsWith('.mjs')||url.endsWith('/app.mjs'))continue;
+ const key='./'+url.slice(scope.length);assert.equal(imports[key],key+'?v='+entry);
 }
 console.log('Offline install, activation, route isolation and local cold-load simulation passed for '+files.size+' resources.');
 

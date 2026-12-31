@@ -6,6 +6,8 @@ Pip has been assigned to Lost & Found. His first assignment is to find the rest 
 
 ## Start playing
 
+[Open the latest v2.0 build](https://nullableninja.github.io/DOMT/?release=2.0.4) if your mobile browser still shows the previous interface.
+
 Open the capitalized `/DOMT/` address in a regular mobile browser. Add it to your home screen for quick access. On browsers with service worker support, check **Settings → Transfer save & offline play** after loading online. Wait for **Ready on this device** before playing offline. If downloads stall, reopen online and use Retry download if offered. Restricted browsers may only support online play. Browser storage can be evicted, so download a save before clearing storage or switching devices. After an update, close every game tab and reopen online to let the new worker take over.
 
 Swipe two neighbors or tap two regular tiles to swap. **Hold a tile and release** for its rule and remaining layers. A slow swipe still works after the hold signal. Raised power-ups have a teal play tab. Tap one to fire, or swipe two together. A small element chip marks a power that can still participate in a match. Recessed obstacles have a layer count. A lightning mark on foil means a power or tool is required.
@@ -58,7 +60,7 @@ done
 
 The [balance report](docs/balance.md) includes the longer campaign benchmark. Run `node bonus-test.mjs --write` for the 6,000 bonus attempts. Use `node office-test.mjs --daily` to replay the validated daily seed range.
 
-Source lives on `main`. Before committing any game changes run `node make-worker.mjs` and commit the generated `dist/sw.js`. The root of `gh-pages` should be the exact contents of `main:dist` including `.nojekyll`. With a clean, tested main checkout, deploy with a fast-forward push.
+Source lives on `main`. Before committing any game changes run `node make-worker.mjs` and commit both the versioned `dist/index.html` and the generated `dist/sw.js`. The root of `gh-pages` should be the exact contents of `main:dist` including `.nojekyll`. With a clean, tested main checkout, deploy with a fast-forward push.
 
 ```sh
 git fetch origin gh-pages
