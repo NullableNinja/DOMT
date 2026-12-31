@@ -190,3 +190,8 @@ html[data-theme=dark]{
  .desk-pin .postage small,.desk-pin .postage strong{font-size:6px}
 }
 @media(max-width:385px){#app .understage>span{display:none}.stamps{grid-template-columns:repeat(2,1fr)}}
+
+.board .cell.inspecting { outline:3px solid #ffd76a; outline-offset:-3px }
+.lab-goal{display:flex;gap:9px;align-items:center;line-height:1.25;font-weight:800;font-size:13px}
+.lab-goal .gem{position:relative;display:block;inset:auto;width:38px;height:38px;transform:none}
+.lab-goal strong{font-size:21px;color:var(--accent)}

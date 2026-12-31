@@ -1,4 +1,4 @@
-import {COLORS,OBSTACLES,POWERS,FOLDS,POWER_RULES,BOSSES} from './engine.mjs';
+import {makeLevel,COLORS,OBSTACLES,POWERS,FOLDS,POWER_RULES,BOSSES} from './engine.mjs';
 import {gem,guideIcon} from './art.mjs';
 export const machines=['row','plane','prism','bomb','kite','fan','stamp','crane'];
 export const lessons=[...machines,'col','slime','foil'];
@@ -78,4 +78,30 @@ export function school(s,tab){
  tab==='folds'?'<p>Level 5 unlocks one free fold on each board. Select a fold to try it in the practice lab.</p><div class="school-grid">'+Object.keys(FOLDS).map(k=>'<button class="paper" data-action="test-fold" data-id="'+k+'">'+card('fold-'+k)+'<em>Try fold →</em></button>').join('')+'</div>':
  tab==='mix'?'<article class="paper mix-demo">'+gem(0,'plane')+' + '+gem(2,'row')+'<h2>Special delivery</h2><p>Swipe the plane into the rocket. Watch it find a line with targets, carry the rocket there and launch it.</p><button class="primary" data-action="try-pair" data-a="plane" data-b="row">Fly the rocket</button><button class="secondary" data-action="pairs">All combinations</button></article>':
  '<div class="school-grid">'+lessonList.map((p,i)=>'<button class="paper" data-action="lesson" data-id="'+p+'"><em>'+(s.certified[p]?'✓ Signed off · Replay':'Lesson '+(i+1)+' →')+'</em>'+card(p)+'</button>').join('')+'</div>')+'</section>'
+}
+
+
+// One turn in the real resolver. Give the plane a full line of foil to deliver to.
+export function combinationBoard(pair){
+ const s=makeLevel(10,0,{shape:'full-sheet',recipe:'first',boss:false});
+ s.lab=s.combinationDemo=true;s.pair=pair;s.moves=s.initialMoves=1;
+ s.tiles[18].p=pair[0];s.tiles[19].p=pair[1];
+ s.opening={a:18,b:19,pair:true};
+ s.goals=[{kind:'mix',total:1,done:0}];
+ for(const i of pair.includes('col')?[5,29,61]:[41,45,47])s.obstacles[i]={type:'foil',hp:1,goal:false};
+ return s;
+}
+export function combinationRule(pair){
+ const [p,q]=pair;
+ if(pair.includes('prism'))return p===q?'Two Confetti Bombs burst across the entire board.':'The Confetti Bomb turns a matching color into copies of its partner and fires them all.';
+ if(pair.includes('plane')){
+  if(p===q)return 'Three planes fly to separate targets.';
+  const other=p==='plane'?q:p;
+  if(other==='row'||other==='col')return 'The plane carries the rocket to the '+(other==='row'?'row':'column')+' with three foil seals. The rocket clears the whole line.';
+  return 'The plane delivers the '+POWERS[other]+' to a target and fires it there.';
+ }
+ if(pair.includes('crane'))return p===q?'The cranes fly to six targets.':'Three cranes each deliver a copy of the other power.';
+ if(pair.some(k=>['kite','fan','stamp'].includes(k)))return p===q?'The powers fire twice and cut an extra pattern around the landing.':'Both powers fire and clip the neighboring tiles.';
+ if(pair.includes('bomb'))return p===q?'Two poppers burst in overlapping seven-by-seven patches.':'The popper sends rockets through three rows and three columns.';
+ return 'The rockets clear a row and a column through the landing tile.';
 }

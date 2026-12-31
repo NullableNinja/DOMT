@@ -126,7 +126,7 @@ function matchesAt(s,i){
   (l&&(u&&eq(i-n-1)||d&&eq(i+n-1)))||(r&&(u&&eq(i-n+1)||d&&eq(i+n+1)));
 }
 export function legalMoves(s,limit=Infinity){
- if(s.lesson&&s.status==='playing'){
+ if((s.combinationDemo||s.lesson)&&s.status==='playing'){
   if(s.opening)return [{a:s.opening.a,b:s.opening.b}];
   if(s.followUp!=null)return [{a:s.followUp,b:s.followUp}];
  }
@@ -918,6 +918,7 @@ export function extendBoard(input){
 export function move(input,a,b,{record=true,booster=null,book=false,measure=false,inPlace=false}={}){
  const kind=book===true?'book':book;
  const invalid=()=>({valid:false,state:input,frames:[]});
+ if(input.combinationDemo&&(book||booster||!input.opening||!((a===18&&b===19)||(a===19&&b===18))))return invalid();
  if(input.lesson){
   const expected=legalMoves(input,1)[0];
   if(book||booster||!expected||!(a===expected.a&&b===expected.b||a===expected.b&&b===expected.a))return invalid();
@@ -974,6 +975,7 @@ export function move(input,a,b,{record=true,booster=null,book=false,measure=fals
  }
  delete s.opening;delete s.followUp;
  if(!booster&&!book){s.moves--;s.turn++}
+ if(s.combinationDemo&&initialFX.some(f=>f.combined))addGoal(s,'mix');
  resolve(s,set,creations,frames,pow,skip,1,initialFX,kind==='accordion'?a:null);cascades(s,frames);
  if(!booster&&!book&&!(s.boss!==null&&s.bossHP<=0)){betweenTurns(s,frames);cascades(s,frames,2)}
  enterPhase(s,frames);
