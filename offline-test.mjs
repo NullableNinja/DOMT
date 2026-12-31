@@ -4,7 +4,9 @@ import {readFileSync,existsSync} from 'node:fs';
 import vm from 'node:vm';
 const handlers={},files=new Map(),scope='https://example.test/DOMT/',cached={},deleted=[];
 const local=u=>new URL('./dist/'+u.slice(scope.length),import.meta.url);
+let transient=0,blocked=false;
 const ctx={
+ setTimeout:fn=>fn(),
  self:{registration:{scope},clients:{claim:async()=>{}},addEventListener:(k,f)=>handlers[k]=f},
  URL,Set,Request,fetch:()=>{throw new Error('unexpected network')},
  caches:{
@@ -12,6 +14,8 @@ const ctx={
   open:async()=>({
    async addAll(batch){for(const req of batch){
     assert.ok(req.url.startsWith(scope));
+    if(req.url.endsWith('/app.mjs')&&transient++===0)throw new Error('mobile network interruption');
+    if(blocked&&req.url.endsWith('/index.html'))throw new Error('no network');
     files.set(req.url,readFileSync(local(req.url)));
    }},async match(url){return files.get(url)}
   })
@@ -35,3 +39,9 @@ for(const [url,content] of files){
  }
 }
 console.log('Offline install, activation, route isolation and local cold-load simulation passed for '+files.size+' resources.');
+
+assert.equal(transient,2);
+blocked=true;
+await assert.rejects(new Promise((resolve,reject)=>handlers.install({waitUntil:p=>p.then(resolve,reject)})),/no network/);
+assert.deepEqual(deleted,['domt-'+scope+'-old']);
+console.log('Recovered from a transient connection loss and rejected partial installs.');

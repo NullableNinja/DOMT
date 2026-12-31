@@ -6,7 +6,7 @@ Pip has been assigned to Lost & Found. His first assignment is to find the rest 
 
 ## Start playing
 
-Open the capitalized `/DOMT/` address in a regular mobile browser. Add it to your home screen for quick access. After the initial online load, check **Settings → Transfer save & offline play** for the offline copy. Browser storage can be evicted, so download a save before clearing storage or switching devices. After an update, close every game tab and reopen online to let the new worker take over.
+Open the capitalized `/DOMT/` address in a regular mobile browser. Add it to your home screen for quick access. On browsers with service worker support, check **Settings → Transfer save & offline play** after loading online. Wait for **Ready on this device** before playing offline. If downloads stall, reopen online and use Retry download if offered. Restricted browsers may only support online play. Browser storage can be evicted, so download a save before clearing storage or switching devices. After an update, close every game tab and reopen online to let the new worker take over.
 
 Swipe two neighbors or tap two regular tiles to swap. **Hold a tile and release** for its rule and remaining layers. A slow swipe still works after the hold signal. Raised power-ups have a teal play tab. Tap one to fire, or swipe two together. A small element chip marks a power that can still participate in a match. Recessed obstacles have a layer count. A lightning mark on foil means a power or tool is required.
 
