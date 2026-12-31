@@ -8,10 +8,10 @@ Pip has been assigned to Lost & Found. His first assignment is to find the rest 
 
 Open the capitalized `/DOMT/` address in a regular mobile browser. Add it to your home screen for quick access. After the initial online load, check **Settings → Transfer save & offline play** for the offline copy. Browser storage can be evicted, so download a save before clearing storage or switching devices. After an update, close every game tab and reopen online to let the new worker take over.
 
-Swipe two neighbors or tap two regular tiles to swap. **Hold a tile** for its rule and remaining layers. Raised power-ups have a teal play tab. Tap one to fire, or swipe two together. A small element chip marks a power that can still participate in a match. Recessed obstacles have a layer count. A lightning mark on foil means a power or tool is required.
+Swipe two neighbors or tap two regular tiles to swap. **Hold a tile and release** for its rule and remaining layers. A slow swipe still works after the hold signal. Raised power-ups have a teal play tab. Tap one to fire, or swipe two together. A small element chip marks a power that can still participate in a match. Recessed obstacles have a layer count. A lightning mark on foil means a power or tool is required.
 
 - **Training → Lessons** has 11 guided two-action boards. Training also offers fold practice, a searchable-by-eye gallery of blockers and every pair of powers. First encounters explain the relevant rule, and Settings lets you reset or hide tips.
-- **Training → Combinations → Fly the rocket** lets you watch a plane carry a rocket to an objective, release it, and fire in its original orientation. The pairing tool offers 81 ordered choices including both rocket directions.
+- **Training → Combinations → Fly the rocket** lets you watch a plane carry a rocket to an objective, release it, and fire in its original orientation. The pairing tool offers 81 ordered choices including both rocket directions. In this exercise you can also tap the pair one at a time. The result counts the pieces and foil seals cleared.
 - **Stamps** lets you preview any chapter bonus or try a Redline review immediately. Practice never consumes inventory or grants rewards.
 - **Practice** opens any level up to 100,000,000 or the board studio. Try 30 for the first rival review, 50 for a permit fight, 300 for the CEO or 301 for endless play.
 - **Shifts** offers Overtime, Boss Rush, Paper Jam and eight hand-set Perfect Filing puzzles. Each mode keeps its own progress.

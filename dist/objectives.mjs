@@ -11,6 +11,7 @@ export function describeGoals(s){
  if(s.boss!==null)return [{kind:'boss',total:s.maxHP,done:s.maxHP-s.bossHP,label:BOSSES[s.boss].name,
   text:s.lab?'Practice on '+BOSSES[s.boss].name:'Defeat '+BOSSES[s.boss].name,detail:s.permitFiled===false?'Match beside the permit twice. Until it is filed, the boss keeps 1 HP.':'Each cleared piece deals 1 damage. Fire power-ups for bonus damage.'}];
  return s.goals.map(g=>{
+  if(g.kind==='mix')return {...g,label:'Combination',text:POWERS[s.pair[0]]+' + '+POWERS[s.pair[1]],detail:'Swipe the marked powers together or tap them one at a time.'};
   if(g.kind==='fire'){
    const title=POWERS[g.power],rule=POWER_RULES[g.power];
    return {...g,label:title,text:'Make and fire a '+title,detail:rule.make+'. '+rule.rule};

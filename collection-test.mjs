@@ -46,3 +46,32 @@ for(const id of Object.keys(OBSTACLES))check(card(id));
 check(journal(save,false));check(journal(save,true));check(dailyView(save));
 assert.equal(Object.keys(save.stamps).length,30);
 console.log('300 case views, all 30 stamp rewards and replays, 9 rival saves, 11 lesson cards, 6 departments and all collectible displays passed.');
+
+const {combinationBoard,combinationRule}=await import('./dist/training.mjs');
+const {POWER_RULES,legalMoves}=await import('./dist/engine.mjs');
+const {describeGoals}=await import('./dist/objectives.mjs');
+const {comboName}=await import('./dist/effects.mjs');
+let combinations=0;
+for(const p of Object.keys(POWER_RULES))for(const q of Object.keys(POWER_RULES)){
+ const s=combinationBoard([p,q]);
+ assert.equal(s.boss,null);
+ assert.deepEqual(legalMoves(s),[{a:18,b:19}]);
+ check(combinationRule([p,q]));check(describeGoals(s)[0].text);
+ assert.equal(move(s,18,18).valid,false);
+ assert.equal(move(s,18,19,{booster:'cut'}).valid,false);
+ for(const [a,b] of [[18,19],[19,18]]){
+  const {valid,state,frames}=move(s,a,b);
+  assert.ok(valid);assert.equal(state.status,'won');
+  const f=frames.filter(f=>f.kind==='clear');
+  assert.ok(f[0].powerFX.some(k=>k.combined));
+  assert.equal(describeGoals(state)[0].done,1);
+  check(comboName(f[0].powerFX));
+  const seals=f.flatMap(k=>k.removedObstacles).filter(i=>s.obstacles[i]?.type==='foil');
+  if(s.pair.includes('plane')&&s.pair.some(k=>['row','col'].includes(k))){
+   assert.equal(seals.length,3);assert.equal(comboName(f[0].powerFX),'Rocket mail!');
+  }
+  combinations++;
+ }
+}
+assert.equal(combinations,162);
+console.log('All 81 combination lessons passed in both directions. Rocket mail clears three seals.');
