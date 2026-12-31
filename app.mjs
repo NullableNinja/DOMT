@@ -653,7 +653,7 @@ function audioControls(name,key){
 }
 function settings(focus=null){
  const p=save.settings;
- modal('<h2>Settings</h2><section class="settings-panel">'+(p.muted?'<button class="secondary" data-action="unmute">Unmute all audio</button>':'')+audioControls('Music','music')+audioControls('Sound effects','sound')+'<div class="setting"><span>Dark mode</span>'+toggle('Dark mode','theme',p.theme==='dark')+'</div><div class="setting"><span>Animations</span>'+toggle('Animations','motion',p.motion)+'</div><div class="setting"><span>Move hints</span>'+toggle('Move hints','hints',p.hints!==false)+'</div><div class="setting"><span>First-time tips</span>'+toggle('First-time tips','training',p.training!==false)+'</div><div class="setting"><span>Haptics</span>'+toggle('Haptics','haptic',p.haptic!==false)+'</div></section><button class="primary" data-action="close">Done</button><button class="secondary" data-action="saves">Transfer save &amp; offline play</button><div class="brief-links"><button class="text-btn" data-action="help">How to play</button><button class="text-btn" data-action="jump">Practice</button></div><button class="text-btn reset-link" data-action="reset-confirm">Reset progress</button><small class="version">DOMT 2.0 · build 4 · '+(unsaved?'Saving unavailable':'Saved on this browser')+'</small>',true,'settings-dialog');
+ modal('<h2>Settings</h2><section class="settings-panel">'+(p.muted?'<button class="secondary" data-action="unmute">Unmute all audio</button>':'')+audioControls('Music','music')+audioControls('Sound effects','sound')+'<div class="setting"><span>Dark mode</span>'+toggle('Dark mode','theme',p.theme==='dark')+'</div><div class="setting"><span>Animations</span>'+toggle('Animations','motion',p.motion)+'</div><div class="setting"><span>Move hints</span>'+toggle('Move hints','hints',p.hints!==false)+'</div><div class="setting"><span>First-time tips</span>'+toggle('First-time tips','training',p.training!==false)+'</div><div class="setting"><span>Haptics</span>'+toggle('Haptics','haptic',p.haptic!==false)+'</div></section><button class="primary" data-action="close">Done</button><button class="secondary" data-action="saves">Transfer save &amp; offline play</button><div class="brief-links"><button class="text-btn" data-action="help">How to play</button><button class="text-btn" data-action="jump">Practice</button></div><button class="text-btn reset-link" data-action="reset-confirm">Reset progress</button><small class="version">DOMT 2.0 · build 5 · '+(unsaved?'Saving unavailable':'Saved on this browser')+'</small>',true,'settings-dialog');
  if(focus)$('modal').querySelector('[data-action="'+focus+'"]')?.focus({preventScroll:true});
 }
 document.addEventListener('input',e=>{
@@ -811,24 +811,37 @@ function acceptSave(){
  try{localStorage.setItem(KEY+'-backup',encodeSave(save));localStorage.setItem(KEY,JSON.stringify(pendingSave))}catch{toast('No room for the backup. Current save kept.');return}
  location.reload()
 }
-let offlineError='',updateWaiting=false;
+let offlineError='',downloadProgress='',updateWaiting=false;
 const supportsOffline=window.isSecureContext&&!!navigator.serviceWorker;
 function checkOffline(){
  const line=$('offlineStatus');if(!line)return;
  const ready=!!navigator.serviceWorker?.controller;
  line.textContent=updateWaiting?'Update downloaded. Close all game tabs and reopen to play the new version.':
   ready?'Ready on this device. Reopen this address in the same browser.'+(offlineError?' The last update could not download.':''):
-  offlineError||'Keep this page open online while the game downloads its first local copy.';
+  offlineError||downloadProgress||'Keep this page open online while the game downloads its first local copy.';
  $('offlineRetry').hidden=!(supportsOffline&&offlineError&&!updateWaiting);
 }
 async function installOffline(){
  offlineError='';checkOffline();
+ let failed='';
+ if(!navigator.serviceWorker.controller&&navigator.onLine!==false&&'caches' in window){
+  try{
+   const installer=new URL('./download.mjs',import.meta.url);
+   installer.search=new URL(import.meta.url).search;
+   const {prepare}=await import(installer.href);
+   failed=await prepare((n,total)=>{
+    downloadProgress='Saving offline files · '+n+' / '+total;
+    checkOffline()
+   });
+  }catch(error){failed=error.name}
+  downloadProgress='';
+ }
  try{
   const r=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});
   const watch=()=>{
    const worker=r.installing;if(!worker)return;
    const update=()=>{
-    if(worker.state==='redundant')offlineError='Could not save all game files. Check your connection or free up storage, then retry.';
+    if(worker.state==='redundant')offlineError=failed?'Offline download incomplete · '+failed+'. Check your connection and retry.':'The offline copy could not activate. Reopen online or retry.';
     if(worker.state==='installed'&&navigator.serviceWorker.controller)updateWaiting=true;
     if(worker.state==='activated')updateWaiting=false;
     checkOffline()
