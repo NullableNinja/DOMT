@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="Dept. of Matching Things">
+<rect width="512" height="512" rx="112" fill="#30292c"/>
+<path fill="#921f2b" d="M99 141l173-42 63 267-157 53-62-33z"/>
+<path fill="#d44039" d="M97 129l168-35 58 256-172 47z"/>
+<path fill="#e79833" d="M151 104l171-32 63 271-177 37z"/>
+<path fill="#ffc95f" d="M167 103l148-29 71 256-69-8z"/>
+<path fill="#bc8353" d="M244 112l173 43-53 261-73-72-105 23z"/>
+<path fill="#ffe4b3" d="M235 101l173 43-53 261-73-72-105 23z"/>
+<path fill="#fff5d4" d="M235 101l173 43-126 189z"/>
+<path fill="#b7282c" d="M303 168l10 44 33 24-43 3-29 37-4-45-36-25 45-2z"/>
+</svg>

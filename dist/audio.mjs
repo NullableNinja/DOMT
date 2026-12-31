@@ -1,0 +1,105 @@
+// The browser must resume Web Audio from a real user gesture, especially on phones.
+const fxFiles=['turn','tap','tear','snap','plink','pop','flutter','shuffle','stamp','celebrate'];
+const paths=Object.fromEntries([...fxFiles,'meadow','guardian','sky','ink','snow'].map(n=>[n,new URL('./audio/'+n+'.mp3',import.meta.url)]));
+export function createAudio(settings,report){
+ let ctx,fxBus,musicBus,compressor,active=null,theme='meadow',paused=false,ducked=false,failed=false;
+ const loads=new Map();
+ const level=v=>Math.pow(Math.max(0,Math.min(100,v))/100,1.35);
+ const current=()=>settings();
+ const musicOn=()=>current().music&&!current().muted&&current().musicVolume>0;
+ const fxOn=()=>current().sound&&!current().muted&&current().soundVolume>0;
+ function ramp(param,value,duration=.08){
+  const at=ctx.currentTime;param.cancelScheduledValues(at);param.setValueAtTime(param.value,at);param.linearRampToValueAtTime(value,at+duration);
+ }
+ function error(){if(!failed){failed=true;report('Audio unavailable. Tap the sound controls to retry.')}}
+ function load(n){
+  if(!loads.has(n))loads.set(n,fetch(paths[n]).then(r=>{if(!r.ok)throw new Error(n);return r.arrayBuffer()}).then(bytes=>ctx.decodeAudioData(bytes)).catch(()=>{loads.delete(n);error();return null}));
+  return loads.get(n);
+ }
+ function unlock(){
+  if(!ctx){
+   try{
+    ctx=new (window.AudioContext||window.webkitAudioContext)();
+    fxBus=ctx.createGain();musicBus=ctx.createGain();compressor=ctx.createDynamicsCompressor();
+    compressor.threshold.value=-8;compressor.knee.value=6;compressor.ratio.value=6;
+    fxBus.connect(compressor);musicBus.connect(compressor);compressor.connect(ctx.destination);
+    fxBus.gain.value=musicBus.gain.value=0;
+   }catch{error();return}
+  }
+  if(ctx.state!=='running'&&!document.hidden)ctx.resume().catch(error);
+  if(fxOn())for(const n of fxFiles)load(n);
+  update();
+ }
+ let requested='';
+ function update(){
+  if(!ctx)return;
+  const p=current();
+  ramp(fxBus.gain,fxOn()?level(p.soundVolume):0);
+  ramp(musicBus.gain,musicOn()&&!paused?level(p.musicVolume)*(ducked?.32:1):0,.15);
+  if(!musicOn()||paused){requested='';return}
+  if(active?.name===theme){requested='';return}
+  if(requested===theme)return;
+  let next=theme;requested=next;
+  load(next).then(buffer=>{
+   if(requested!==next)return;
+   requested='';
+   if(!buffer||next!==theme||active?.name===next||!musicOn()||paused)return;
+   const src=ctx.createBufferSource(),vol=ctx.createGain();
+   src.buffer=buffer;src.loop=true;src.connect(vol);vol.connect(musicBus);vol.gain.value=0;
+   if(active){ramp(active.vol.gain,0,.5);active.src.stop(ctx.currentTime+.55)}
+   src.start();ramp(vol.gain,1,.6);active={name:next,src,vol};
+  });
+ }
+ function play(name,volume=.6,rate=1,delay=0){
+  if(!ctx||!fxOn()||document.hidden)return;
+  const at=ctx.currentTime;
+  load(name).then(buffer=>{
+   if(!buffer||!fxOn()||document.hidden||ctx.currentTime-at>.7)return;
+   const src=ctx.createBufferSource(),vol=ctx.createGain();
+   src.buffer=buffer;src.playbackRate.value=rate;vol.gain.value=volume;
+   src.connect(vol);vol.connect(fxBus);src.start(Math.max(ctx.currentTime,at+delay));
+   src.onended=()=>{src.disconnect();vol.disconnect()};
+  });
+ }
+ function cue(kind,chain=1){
+  switch(kind){
+   case 'ui':play('tap',.28,1.05);break;
+   case 'turn':play('turn',.52,1.14);break;
+   case 'swap':play('snap',.37,1.35);break;
+   case 'invalid':play('shuffle',.54,.79);break;
+   case 'match':play('plink',.46,Math.min(1.8,.88+Math.min(7,chain)*.09));play('tap',.26,1.2);break;
+   case 'break':play('tear',.55,1.38);break;
+   case 'goal':play('stamp',.57,1.55);play('plink',.55,1.45,.16);break;
+   case 'wind':case 'portal':play('flutter',.7,.84);break;
+   case 'unfold':play('turn',.68,.82);break;
+   case 'warning':play('stamp',.83,.75);break;
+   case 'attack':play('stamp',.88,.65);play('tear',.86,.8,.1);break;
+   case 'win':play('celebrate',.77);play('pop',.6,1,.48);break;
+   case 'loss':play('shuffle',.77,.77);play('stamp',.68,.62,.25);break;
+   case 'shuffle':play('shuffle',.64);break;
+  }
+ }
+ function powers(events,motion){
+  let k=motion?1:0;
+  for(let p of [...new Set(events.map(e=>e.type))].slice(0,3)){
+   if(p==='row'||p==='col'){play('flutter',.85,.78,.06*k);play('tear',.62,1.35,.14*k)}
+   if(p==='plane'){play('flutter',.9,.69);play('snap',.59,1.25,.4*k)}
+   if(p==='bomb'||p==='dragon'){play('shuffle',.54,1.8);play('pop',.9,.88,.26*k)}
+   if(p==='prism'){play('flutter',.66,1.25);play('pop',.85,1.07,.18*k);play('shuffle',.63,1.43,.42*k)}
+   if(p==='cut')play('snap',.74,1.55);
+  }
+  if(events.some(e=>e.combined))play('stamp',.68,.78,.18*k);
+ }
+ function visibility(){
+  if(!ctx)return;
+  if(document.hidden)ctx.suspend().catch(()=>{});
+  else if(ctx.state!=='running')ctx.resume().catch(()=>{});
+ }
+ document.addEventListener('visibilitychange',visibility);
+ window.addEventListener('pagehide',()=>ctx?.suspend().catch(()=>{}));
+ window.addEventListener('pageshow',visibility);
+ for(let event of ['pointerdown','keydown','click'])document.addEventListener(event,e=>{
+  if(e.isTrusted&&(!ctx||ctx.state!=='running'))unlock();
+ },true);
+ return {unlock,update,cue,powers,scene(boss,quiet=false,chapter=0){theme=boss?'guardian':['meadow','ink','sky','ink','sky','snow'][chapter%6]||'meadow';ducked=quiet;update()},pause(on){paused=on;update()}};
+}

@@ -1,0 +1,20 @@
+/* Original Paper-Fu papercraft icons. Set font-size on the icon or its parent. */
+.folio-icon {
+  width: 1em;
+  height: 1em;
+  display: inline-block;
+  flex: none;
+  vertical-align: middle;
+  background-image: url("folio-icons.webp");
+  background-repeat: no-repeat;
+  background-size: 400% 200%;
+  pointer-events: none;
+}
+.folio-icon.i0 { background-position: 0% 0%; }           /* Journey */
+.folio-icon.i1 { background-position: 33.333333% 0%; }   /* Daily */
+.folio-icon.i2 { background-position: 66.666667% 0%; }   /* Scrapbook */
+.folio-icon.i3 { background-position: 100% 0%; }         /* Companions */
+.folio-icon.i4 { background-position: 0% 100%; }         /* Scissors */
+.folio-icon.i5 { background-position: 33.333333% 100%; } /* Crosscut */
+.folio-icon.i6 { background-position: 66.666667% 100%; } /* Confetti */
+.folio-icon.i7 { background-position: 100% 100%; }       /* Trophies */

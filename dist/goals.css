@@ -1,0 +1,132 @@
+:root{--panel:#f1ebd9;--quiet:#516959;--accent:#81502b;--track:#d6cfb8;--check:#377957;--frame:#c9b58e}
+[data-theme="dark"]{--panel:#292528;--quiet:#d8c8b9;--accent:#ffcf79;--track:#574b49;--check:#9fe5a5;--frame:#6e5d52}
+.sr-only{position:absolute;white-space:nowrap;overflow:hidden;height:1px;width:1px;clip-path:inset(50%)}
+body:has(.modal:not([hidden])){overflow:hidden}
+#board:focus{outline:0}
+.quick-audio{display:grid;place-items:center}
+.speaker{position:relative;display:block;width:23px;height:23px}
+.speaker::before{content:"";position:absolute;left:0;top:3px;width:12px;height:17px;background:currentColor;clip-path:polygon(0 30%,36% 30%,100% 0,100% 100%,36% 70%,0 70%)}
+.speaker::after,.speaker i{content:"";position:absolute;width:8px;height:15px;right:2px;top:4px;border:2px solid currentColor;border-top-color:transparent;border-bottom-color:transparent;border-left-color:transparent;border-radius:50%;transform:scaleX(1.35)}
+.speaker i{height:23px;width:11px;top:0;right:-2px}
+.speaker.quiet::after,.speaker.quiet i{border:none;right:2px;top:6px;width:2px;height:11px;border-radius:2px;background:currentColor;transform:rotate(45deg)}
+.speaker.quiet i{transform:rotate(-45deg)}
+.dialog.brief-dialog{padding:0;max-height:min(94svh,820px);width:min(464px,100%);border-radius:23px;scrollbar-width:thin}
+.brief-dialog .close{z-index:3;color:#fff3d5;background:#20171bce;border-radius:50%;height:34px;width:34px}
+.brief-hero{isolation:isolate;position:relative;overflow:hidden;text-align:left;display:flex;align-items:center;justify-content:space-between;min-height:146px;padding:22px 20px 18px;color:#fff7de;background:linear-gradient(100deg,#10272afa,#142827c4 45%,#30201826),url(meadow.webp) center 59%/cover;border-bottom:3px solid #d8a457}
+.brief-hero.guardian{background:linear-gradient(104deg,#311d26fa,#561e29c4 45%,#60261b36),url(meadow.webp) center 58%/cover}
+.brief-hero:after{content:"";position:absolute;inset:7px;pointer-events:none;border:1px dashed #f2d89494;border-radius:16px 16px 6px 6px;z-index:-1}
+.brief-title{position:relative;z-index:1;max-width:71%}
+.cut-ribbon{display:inline-block;background:linear-gradient(#d74338,#a22024);text-shadow:0 1px 1px #6b0d0b;color:#fff4d7;padding:5px 19px;clip-path:polygon(0 0,100% 0,94% 50%,100% 100%,0 100%,6% 50%);font-size:13px;letter-spacing:1.25px;font-weight:1000;text-transform:uppercase;margin-left:-5px}
+.brief-dialog .brief h2{font-size:clamp(23px,5.4vw,31px);letter-spacing:-.03em;line-height:1.12;margin:9px 0 6px;text-shadow:0 2px 4px #171313aa;text-wrap:balance}
+.brief-hero .move-budget{font-size:17px;color:#ffdc94;font-weight:850;text-shadow:0 2px 2px #1510128c}
+.brief-dialog .brief-friend{position:absolute;right:13px;bottom:7px;width:min(32%,135px);filter:drop-shadow(0 4px 2px #140c0999);transform:rotate(4deg)}
+.mission-content{padding:19px 21px 0;text-align:left}
+.mission-content h3{color:var(--accent);font-size:13px;letter-spacing:1.4px;font-weight:900;text-transform:uppercase;margin:0 0 9px}
+.missions{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.mission-row,.required{display:flex;gap:11px;align-items:center}
+.mission-row{border:1px solid var(--line);padding:12px;border-radius:14px;background:var(--panel);box-shadow:inset 0 2px 4px #180d080c}
+.mission-art{display:block;width:50px;height:50px;flex:none;text-align:center}
+.mission-art .creature,.mission-art .guide-art,.mission-art .gem,.goal .goalicon .guide-art,.goal .goalicon .tile-art{width:100%;height:100%;margin:0}
+.mission-body{flex:1;min-width:0}
+.mission-body strong{display:block;font-size:17px;line-height:1.18}
+.mission-row small,.required small,.dialog .guide-powers small{display:block;font-size:14px;line-height:1.34;color:var(--quiet);margin-top:4px}
+.completion{font-size:15px;color:var(--accent);align-self:flex-start;white-space:nowrap}
+.mission-row.met .completion,.goal-v2.met b{color:var(--check)}
+.brief .brief-tips p{line-height:1.4;margin:12px 0 0;color:var(--quiet);font-size:15px}
+.checklist{margin-top:16px}
+.required{padding:8px 1px;border-top:1px dashed var(--frame);font-size:15px}
+.required .guide-art{width:39px;height:39px}
+.seal-mini{display:inline-block;margin-left:3px;width:20px;height:20px;vertical-align:middle}
+.brief-actions{padding:6px 21px 12px;position:sticky;bottom:0;z-index:2;background:var(--paper);border-top:1px solid transparent}
+[data-theme="dark"] .brief-actions{background:linear-gradient(180deg,#383234,#342f31)}
+.brief-dialog .brief-actions .primary{font-size:19px;padding:13px;letter-spacing:.3px}
+.brief-links{display:flex;justify-content:space-around;gap:10px;margin-top:10px}
+.text-btn{font-weight:800;color:var(--quiet);padding:9px 5px;background:transparent;font-size:14px}
+.text-btn:hover{text-decoration:underline}
+.dialog .reset-link{color:#ab4036}
+[data-theme=dark] .dialog .reset-link{color:#ff9d8a}
+.unfinished{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;font-weight:800;color:var(--accent);font-size:14px;margin-bottom:13px}
+.meter{display:block;height:5px;border-radius:3px;background:var(--track);margin-top:7px;overflow:hidden}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,#ce8433,#ffd065);border-radius:inherit}
+.met .meter i{background:var(--check)}
+.board-meta .small-btn{font-size:14px;padding:7px 13px}
+.board-meta strong{font-size:15px}.board-meta small{font-size:12px}
+.hud .targets{border:none;background:none;text-align:left;gap:5px;display:flex}
+.targets .goal-title{font-size:12px;font-weight:900;letter-spacing:1.2px;color:var(--accent)}
+.goal-v2 .goalicon{flex:none;width:36px;height:36px;position:relative}
+.goal-v2 .goalicon .guide-art{border-radius:6px;border:0;box-shadow:none;background:transparent}
+.goal-v2 .goalicon .gem{height:100%;width:100%}
+.goal-v2>span:last-child{display:flex;align-items:stretch;gap:3px}
+.goal-v2 small{font-size:13px}
+.goal-v2 b{white-space:nowrap;font-size:20px}
+.goal-v2 .meter{margin:1px 0 0;height:4px;min-width:52px}
+.goal-total{font-weight:700;color:var(--quiet);font-size:15px}
+.hud .goals{justify-content:flex-start;gap:clamp(9px,2.5vw,32px)}
+.goal-v2{flex:1;max-width:160px;gap:8px}
+.count-3 .goal-v2{gap:4px}
+.goal-v2 .tile-art,.goal-v2 .guide-art,.goal-v2 .gem{display:block}
+.hud .boss-caption{font-size:13px;color:var(--quiet)}
+.hpbar{height:18px}.hpbar>span{font-size:12px}
+.hud .moves span{font-size:12px}
+.optional-hazard:after{content:"";position:absolute;right:1px;top:1px;background:#f5dfb7;width:7px;height:7px;border-radius:50%;box-shadow:0 0 0 1px #462b1c}
+.patch-icon,.stitch-icon{width:80%;height:80%;position:relative;display:inline-block;background:#639777;border:2px dashed #ecf1bd;border-radius:5px;box-shadow:0 2px 0 #2e5445;transform:rotate(-6deg)}
+.stitch-icon{width:46%;background:repeating-linear-gradient(#f6dea8 0px 4px,#896040 4px 7px);border-color:#b29061;border-style:solid;box-shadow:0 2px 0 #54361f}
+.guide-powers .gem{width:45px;height:45px;flex:none}.guide-powers .rule-row{text-align:left;padding:9px 0}
+.guide-powers .rule-row strong{font-size:15px}
+.dialog.settings-dialog{width:min(420px,100%)}
+.settings-panel{margin:16px 0;display:grid}
+.setting,.mixer{font-size:16px;font-weight:800}
+.mixer{border-bottom:1px solid var(--line);padding:10px 0 5px}
+.mix-top,.mix-track{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.dialog .toggle{min-width:65px;padding:8px 13px;font-size:14px;border-radius:99px;background:var(--panel);color:var(--quiet);border:1px solid var(--line);font-weight:900}
+.dialog .toggle[aria-checked=true]{background:#327255;color:#fff9e8;border-color:#649977}
+.dialog input[type=range]{width:100%;flex:1;min-width:0;margin:2px 0;padding:0;height:34px;accent-color:#bd6534;background:none;border:0;cursor:pointer}
+[data-theme=dark] .dialog input[type=range]{accent-color:#ffce71}
+.mix-track output{color:var(--quiet);font-size:14px;width:45px;text-align:right}
+.still .board *,.still .board-shell{animation:none!important;transition:none!important}
+@media(max-width:640px){
+ .topright{gap:6px}.topbar{padding:0 10px}.quick-audio .speaker{transform:scale(.82)}
+ .board-meta strong{font-size:13px}.board-meta small{font-size:11px}.board-meta .small-btn{font-size:13px;padding:6px 10px}
+ .board-meta>div{gap:4px}
+ .goal-v2 .goalicon{width:31px;height:31px}
+ .goal-v2 b{font-size:17px}.goal-v2 small{font-size:12px}
+ .goal-v2 .goal-total{font-size:13px}.hud .goals{gap:6px}
+ .targets .goal-title{font-size:11px;letter-spacing:1px}
+ .count-3 .goal-v2{flex-direction:column;gap:2px;text-align:center}
+ .count-3 .goalicon{width:22px;height:22px}
+ .count-3 .goal-v2 small{font-size:11px}
+ .count-3 .goal-v2 .meter{min-width:46px}
+ .goal-v2{gap:5px}
+ .boardfooter{font-size:11px}.boardfooter button{padding:6px 0}
+ .hud .boss-caption{font-size:12px}
+ .mission-content{padding:15px 14px 0}
+ .mission-row{padding:10px 9px;gap:8px}
+ .mission-body strong{font-size:16px}.mission-row small{font-size:14px}
+ .mission-art{width:37px;height:37px}
+ .completion{font-size:13px}.brief-actions{padding:3px 15px 6px}
+ .brief-actions .brief-links{margin-top:6px}
+ .brief-hero{min-height:128px;padding:20px 17px 16px}
+ .brief-dialog .brief h2{font-size:24px}.brief-hero .move-budget{font-size:16px}
+ .brief-dialog .brief-friend{right:8px;bottom:7px;width:29%}
+ .modal{padding:11px}
+}
+@media(max-width:370px){
+ .brandword{font-size:22px}.brandword>span{letter-spacing:1px}.brand{gap:6px}
+ .topbar .currency{padding:4px 6px;gap:4px;font-size:14px}
+ .topbar .currency .coin{width:22px;height:22px;font-size:14px}
+ .goal-v2 .goalicon{width:24px;height:24px}.goal-v2 .goal-total{font-size:12px}
+}
+@media(max-height:620px){.brief-hero{min-height:105px;padding:14px 16px}.brief-dialog .brief-friend{max-width:100px}.brief-actions{position:static}}
+/* Let short screens scroll to every tool without a floating bar in the way. */
+@media(max-width:640px) and (max-height:815px){
+ body:has(.playlayout) .navigation{position:relative;bottom:auto}
+ .playlayout .boardfooter{padding-top:7px}
+ .playlayout .booster-title{margin-top:3px}
+}
+@media(max-width:640px){
+ .main-wrap .play .board-meta{padding-top:1px}
+ .main-wrap .play .boardfooter{gap:5px}
+ .main-wrap .play .boardfooter #boardstatus{text-align:center}
+ .hud .goals.count-3{justify-content:space-between}
+ .mission-art .guide-art>span:not(.tile-art),.goal-v2 .goalicon .guide-art>span:not(.tile-art){font-size:23px}
+}

@@ -1,0 +1,12 @@
+{
+  "name":"Dept. of Matching Things",
+  "short_name":"DOMT",
+  "description":"A Paper-Fu match-three adventure in six chapters.",
+  "id":"./",
+  "start_url":"./",
+  "scope":"./",
+  "display":"standalone",
+  "background_color":"#231f21",
+  "theme_color":"#231f21",
+  "icons":[{"src":"./domt.svg","type":"image/svg+xml","sizes":"any","purpose":"any"}]
+}
