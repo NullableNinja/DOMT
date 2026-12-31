@@ -700,6 +700,7 @@ document.addEventListener('click',e=>{let b=e.target.closest('[data-action]');if
   case 'quiet':save.settings.training=false;persist();dismiss();break;
   case 'training':case 'haptic':save.settings[a]=save.settings[a]===false;persist();if(a==='haptic')buzz(30);settings(a);break;
   case 'saves':savePanel();break;
+  case 'retry-offline':installOffline();break;
   case 'export':try{exportSave(save)}catch{toast('Save unavailable. Retry after finishing this case.')}break;
   case 'import':$('saveFile').click();break;
   case 'backup':reviewSave(new Blob([localStorage.getItem(KEY+'-backup')],{type:'application/json'}));break;
@@ -793,7 +794,7 @@ function lessonResult(s){
 function savePanel(){
  pendingSave=null;
  let backup=false;try{backup=!!localStorage.getItem(KEY+'-backup')}catch{}
- modal('<span class="eyebrow">Records desk · DOMT 2.0</span><h2>Save transfer</h2><p>Progress lives on this browser. Download your file, move it to another device, then import it here. Only load files you trust.</p><button class="primary" data-action="export">Download save</button><button class="secondary" data-action="import">Import save</button><input hidden id="saveFile" type="file" accept=".json,application/json">'+(backup?'<button class="text-btn" data-action="backup">Review previous backup</button>':'')+'<h3>Offline play</h3><p id="offlineStatus">Checking local copy…</p><button class="secondary" data-action="reset-tips">Show all tips again</button><button class="text-btn" data-action="settings">Settings</button>');
+ modal('<span class="eyebrow">Records desk · DOMT 2.0</span><h2>Save transfer</h2><p>Progress lives on this browser. Download your file, move it to another device, then import it here. Only load files you trust.</p><button class="primary" data-action="export">Download save</button><button class="secondary" data-action="import">Import save</button><input hidden id="saveFile" type="file" accept=".json,application/json">'+(backup?'<button class="text-btn" data-action="backup">Review previous backup</button>':'')+'<h3>Offline play</h3><p id="offlineStatus" role="status">Checking local copy…</p><button id="offlineRetry" hidden class="secondary" data-action="retry-offline">Retry download</button><button class="secondary" data-action="reset-tips">Show all tips again</button><button class="text-btn" data-action="settings">Settings</button>');
  $('saveFile').onchange=e=>reviewSave(e.target.files?.[0]);
  checkOffline();
 }
@@ -810,18 +811,42 @@ function acceptSave(){
  try{localStorage.setItem(KEY+'-backup',encodeSave(save));localStorage.setItem(KEY,JSON.stringify(pendingSave))}catch{toast('No room for the backup. Current save kept.');return}
  location.reload()
 }
+let offlineError='',updateWaiting=false;
+const supportsOffline=window.isSecureContext&&!!navigator.serviceWorker;
 function checkOffline(){
- if(!$('offlineStatus'))return;
- $('offlineStatus').textContent=navigator.serviceWorker?.controller?'Ready on this device. Reopen this address in the same browser.':offlineError?'Offline copy unavailable. Reopen online to retry.':'Keep this page open online while the game downloads its first local copy.'
+ const line=$('offlineStatus');if(!line)return;
+ const ready=!!navigator.serviceWorker?.controller;
+ line.textContent=updateWaiting?'Update downloaded. Close all game tabs and reopen to play the new version.':
+  ready?'Ready on this device. Reopen this address in the same browser.'+(offlineError?' The last update could not download.':''):
+  offlineError||'Keep this page open online while the game downloads its first local copy.';
+ $('offlineRetry').hidden=!(supportsOffline&&offlineError&&!updateWaiting);
 }
-let offlineError=false;
-if('serviceWorker' in navigator&&window.isSecureContext){
- navigator.serviceWorker.addEventListener('controllerchange',checkOffline);
- navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(r=>{
-   const worker=r.installing;
-   if(worker)worker.addEventListener('statechange',()=>{if(worker.state==='redundant'){offlineError=true;checkOffline()}})
- }).catch(()=>{offlineError=true;checkOffline()});
-}else offlineError=true;
+async function installOffline(){
+ offlineError='';checkOffline();
+ try{
+  const r=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});
+  const watch=()=>{
+   const worker=r.installing;if(!worker)return;
+   const update=()=>{
+    if(worker.state==='redundant')offlineError='Could not save all game files. Check your connection or free up storage, then retry.';
+    if(worker.state==='installed'&&navigator.serviceWorker.controller)updateWaiting=true;
+    if(worker.state==='activated')updateWaiting=false;
+    checkOffline()
+   };
+   worker.addEventListener('statechange',update);update();
+  };
+  updateWaiting=!!r.waiting&&!!navigator.serviceWorker.controller;
+  r.addEventListener('updatefound',watch);watch();checkOffline()
+ }catch(error){
+  offlineError=error.name==='SecurityError'?'Offline play is blocked in this browser. Open the game directly in a regular browser window.':
+   'This browser could not start the offline download ('+error.name+'). Online play is available.';
+  checkOffline()
+ }
+}
+if(supportsOffline){
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{updateWaiting=false;checkOffline()});
+ installOffline();
+}else offlineError=window.isSecureContext?'This browser does not support offline play. Open the game directly in Chrome or Safari.':'Offline play requires a secure connection. Open the HTTPS game link.';
 
 function playBonus(n,trial,restart=false){
  if(!trial&&!save.stars[n*10])return;
