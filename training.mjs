@@ -1,0 +1,81 @@
+import {COLORS,OBSTACLES,POWERS,FOLDS,POWER_RULES,BOSSES} from './engine.mjs';
+import {gem,guideIcon} from './art.mjs';
+export const machines=['row','plane','prism','bomb','kite','fan','stamp','crane'];
+export const lessons=[...machines,'col','slime','foil'];
+const basics={
+ intro:['Swap neighbors','Drag one tile onto its neighbor or tap two neighbors. Match at least three of the same shape. The number at the top is your move budget.'],
+ socket:['Ready to fire','Teal circle and play tab? Tap it to fire. Numbered patches are obstacles. Hit them to peel off layers.'],
+ mix:['Special delivery','Swipe two powers together. The plane carries a rocket to a target, then fires along the direction of its nose.'],
+ cargo:['Out for delivery','Match under a parcel to lower it to an exit. It cannot be swapped.'],
+ current:['Conveyor','Arrows move this strip one step after every turn. Set up a match where the pieces will land.'],
+ wind:['Rotating gravity','Check the direction above the board. Every third turn changes where pieces fall.'],
+ seams:['Stitched edges','Match next to a stitch to cut it. You can swap across that edge once it opens.'],
+ portals:['Foldgates','The entrance sends pieces to the exit with the same number. Clear below the exit to make space.'],
+ fold:['Secret pocket','Match beside the gate twice or use Tear Away. A whole new section of the board unfolds.'],
+ restore:['Spread the repair','Include a green space in a match to patch the other spaces in it.'],
+ skill:['Call a coworker','Clear pieces to fill the staff gauge. When ready, tap the portrait and choose a target for a free tool.'],
+ boss:['Boss review','Every piece you clear deals damage. Powers hit harder. Watch the attack countdown. The boss changes tactics at half health.'],
+ air:['Air joins the tray','The cream wind swirl is a sixth element. Match it like the others.'],
+ folds:['One fold per board','Tap Folds. Preview a technique, then tap the marked pieces. It costs no moves and the boss clock stays still.']
+};
+const forms={row:'1111',col:'1/1/1/1',plane:'11/11',prism:'11111',bomb:'111/010/010',kite:'1111/0010/0010',stamp:'1111/0011',fan:'111/011',crane:'11111/00100/00100'};
+export function diagram(p){
+ const rows=forms[p].split('/');
+ return '<span class="diagram" aria-hidden="true">'+rows.map(r=>'<span>'+[...r].map(c=>'<i class="d'+c+'"></i>').join('')+'</span>').join('')+'</span>';
+}
+export function lesson(k){
+ if(Object.hasOwn(POWER_RULES,k)){
+  const r=POWER_RULES[k];return [POWERS[k],r.make+'. '+r.rule,gem(0,k)+diagram(k)];
+ }
+ if(Object.hasOwn(OBSTACLES,k)){
+  const r=OBSTACLES[k];return [r.name,r.rule,guideIcon(k,r)];
+ }
+ if(k.startsWith('fold-')){
+  const r=FOLDS[k.slice(5)];return [r.name,r.rule,'<b class="crease-mark">◩</b>'];
+ }
+ const g={intro:gem(0),socket:gem(1,'row'),mix:gem(1,'plane'),air:gem(5),folds:'<b class="crease-mark">◩</b>',skill:'✦',boss:'★'};
+ return [...(basics[k]||basics.intro),g[k]||'✧']
+}
+export function card(k,compact=false){
+ const [name,text,art]=lesson(k);
+ return '<div class="instruction '+(compact?'mini':'')+'"><span>'+art+'</span><div><b>'+name+'</b><small>'+text+'</small></div></div>'
+}
+export function encounterKeys(b){
+ const out=[];
+ if(b.level===1&&!b.lesson)out.push('intro');
+ if(b.opening?.power)out.push(b.opening.power);
+ if(b.opening?.pair||b.lab||b.shift==='jam')out.push('mix');
+ if(b.level===5&&!b.foldUsed)out.push('folds');
+ if(b.boss!==null&&!b.lab)out.push('boss');
+ for(const o of b.obstacles)if(o)out.push(o.type);
+ if(b.fold&&!b.fold.opened)out.push('fold');
+ if(b.gravity?.rotates)out.push('wind');
+ if(b.current?.length)out.push('current');
+ if(b.seams?.length)out.push('seams');
+ if(b.portals?.length)out.push('portals');
+ if(b.exits?.length)out.push('cargo');
+ if(b.patches)out.push('restore');
+ if(b.tiles.some(t=>t?.p))out.push('socket');
+ for(const t of b.tiles)if(t?.p&&t.p!=='dragon')out.push(t.p);
+ if(b.colors===6)out.push('air');
+ if(b.level===11)out.push('skill');
+ return [...new Set(out)]
+}
+export function lookAt(b,i){
+ const t=b.tiles[i],o=b.obstacles[i];
+ return '<span class="eyebrow">Inspect · No move spent</span><h2>On this space</h2>'+
+ (o?card(o.type)+'<p>'+o.hp+' hit'+(o.hp===1?'':'s')+' left'+(o.color!=null?' · '+COLORS[o.color]:'')+'</p>':'')+
+ (t?.cargo?card('cargo'):t?.p?card(t.p)+'<p>Tap to fire or swipe into another power. '+(t.p==='prism'?'Swap with an element to pick the color.':'The small '+COLORS[t.c]+' chip shows which element it can match.')+'</p>':t?'<div class="instruction"><span>'+gem(t.c)+'</span><div><b>'+COLORS[t.c]+'</b><small>Match 3 or more of this shape.</small></div></div>':'')+
+ (b.current?.includes(i)?card('current'):'')+(b.seams?.some(e=>e.hp&&[e.a,e.b].includes(i))?card('seams'):'')+(b.portals?.some(p=>[p.from,p.to].includes(i))?card('portals'):'')+
+ '<button class="primary" data-action="close">Got it</button>';
+}
+export function school(s,tab){
+ const done=Object.keys(s.certified).length;
+ const lessonList=lessons;
+ return '<section class="sectionwrap wing"><div class="view-head"><div><span class="eyebrow">Pip’s orientation · '+done+'/'+lessonList.length+' signed off</span><h1>Training</h1><p>Try a lesson or look up a tile. Your cases stay saved.</p></div></div>'+
+ '<div class="lab-tabs">'+[['lessons','Lessons'],['mix','Combinations'],['folds','Folds'],['library','Tile guide']].map(([k,v])=>'<button data-action="train" data-id="'+k+'" class="'+(tab===k?'active':'')+'">'+v+'</button>').join('')+'</div>'+
+ (tab==='library'?'<div class="school-grid">'+[...Object.keys(basics),...Object.keys(OBSTACLES)].map(k=>'<article class="paper">'+card(k)+'</article>').join('')+'</div>':
+ tab==='folds'?'<p>Level 5 unlocks one free fold on each board. Select a fold to try it in the practice lab.</p><div class="school-grid">'+Object.keys(FOLDS).map(k=>'<button class="paper" data-action="test-fold" data-id="'+k+'">'+card('fold-'+k)+'<em>Try fold →</em></button>').join('')+'</div>':
+ tab==='mix'?'<article class="paper mix-demo">'+gem(0,'plane')+' + '+gem(2,'row')+'<h2>Special delivery</h2><p>Swipe the plane into the rocket. Watch it find a line with targets, carry the rocket there and launch it.</p><button class="primary" data-action="try-pair" data-a="plane" data-b="row">Fly the rocket</button><button class="secondary" data-action="pairs">All combinations</button></article>':
+ '<div class="school-grid">'+lessonList.map((p,i)=>'<button class="paper" data-action="lesson" data-id="'+p+'"><em>'+(s.certified[p]?'✓ Signed off · Replay':'Lesson '+(i+1)+' →')+'</em>'+card(p)+'</button>').join('')+'</div>')+'</section>'
+}

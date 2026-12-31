@@ -1,23 +1,23 @@
 <!doctype html>
 <html lang="en" data-theme="dark">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#231f21"><meta name="description" content="An endlessly unfolding Paper-Fu match-three puzzle adventure."><title>Dept. of Matching Things · Paper-Fu</title><link rel="icon" href="./domt.svg" type="image/svg+xml">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#231f21"><meta name="description" content="The Paperwork Strikes Back. Fold your way through 300 cases, six offices and endless overtime."><title>Dept. of Matching Things · Paper-Fu</title><link rel="icon" href="./domt.svg" type="image/svg+xml">
 <link rel="manifest" href="./manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="DOMT">
-<link rel="stylesheet" href="style.css"><script>try{if(JSON.parse(localStorage.getItem('unfolded-save-v1'))?.settings?.theme==='light')document.documentElement.dataset.theme='light'}catch{}</script>
+<link rel="apple-touch-icon" href="./icon-192.png"><link rel="stylesheet" href="style.css"><script>try{if(JSON.parse(localStorage.getItem('unfolded-save-v1'))?.settings?.theme==='light')document.documentElement.dataset.theme='light'}catch{}</script>
 <link rel="stylesheet" href="reference-pieces.css">
 <link rel="stylesheet" href="dark.css">
 <link rel="stylesheet" href="goals.css">
 <link rel="stylesheet" href="folio-icons.css">
 <link rel="stylesheet" href="release.css">
 <link rel="stylesheet" href="choreography.css">
-<link rel="preload" href="worlds.webp" as="image">
+<link rel="stylesheet" href="office.css"><link rel="stylesheet" href="kinetic.css"><link rel="preload" href="offices.webp" as="image">
 <link rel="preload" href="reference-pieces.webp" as="image">
 </head>
 <body>
 <div id="app">
 <header class="topbar"><button class="brand" data-action="map" aria-label="Dept. of Matching Things home"><span class="bookmark"><i></i><i></i><i></i></span><span class="brandword">Dept. of<span>Matching Things</span></span></button><div class="topright"><div class="currency" aria-label="Scraps"><span class="coin">✦</span><b id="coins">180</b></div><button type="button" class="iconbtn quick-audio" data-action="mute" aria-label="Mute audio"></button><button class="iconbtn" data-action="settings" aria-label="Settings">⚙</button></div></header>
 <main id="main"></main>
-<nav class="navigation" aria-label="Game navigation"><button data-action="map" data-tab="map"><i class="folio-icon i0" aria-hidden="true"></i><span>Journey</span></button><button data-action="daily" data-tab="daily"><i class="folio-icon i1" aria-hidden="true"></i><span>Daily</span></button><button data-action="journal" data-tab="journal"><i class="folio-icon i2" aria-hidden="true"></i><span>Scrapbook</span></button><button data-action="companions" data-tab="companions"><i class="folio-icon i3" aria-hidden="true"></i><span>Companions</span></button></nav>
+<nav class="navigation" aria-label="Game navigation"><button data-action="map" data-tab="map"><i class="folio-icon i0" aria-hidden="true"></i><span>Cases</span></button><button data-action="daily" data-tab="daily"><i class="folio-icon i1" aria-hidden="true"></i><span>Daily</span></button><button data-action="hq" data-tab="hq"><i class="folio-icon i2" aria-hidden="true"></i><span>HQ</span></button><button data-action="companions" data-tab="companions"><i class="folio-icon i3" aria-hidden="true"></i><span>Staff</span></button><button data-action="shifts" data-tab="shifts"><i aria-hidden="true" class="folio-icon i6"></i><span>Shifts</span></button></nav>
 </div>
 <div id="announcer" class="sr-only" aria-live="polite"></div><div id="modal" class="modal" hidden></div><div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script type="module" src="app.mjs"></script>

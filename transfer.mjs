@@ -1,0 +1,190 @@
+// Portable saves contain game data only. Never restore markup, authored copy,
+// modal state, transient animation events or identifiers supplied by the file.
+import {init,BADGES,dailyConfig} from './progress.mjs';
+import {COMP,BOSSES,EQUIPMENT} from './office.mjs';
+import {SHIFTS,countFor} from './shifts.mjs';
+import {SHAPE_BY_ID,RECIPE_BY_ID,OBSTACLES,POWERS,FOLDS,legalMoves,findMatches,isSolid} from './engine.mjs';
+
+const MAX=4*1024*1024, LEVEL=100000000;
+const modes=['journey','replay','challenge','bonus',...Object.keys(SHIFTS)];
+const basics=['intro','socket','mix','cargo','current','wind','seams','portals','fold','restore','skill','boss','air','folds'];
+const lessons=[...Object.keys(POWERS),'slime','foil'];
+const learned=new Set([...basics,...lessons,...Object.keys(OBSTACLES),...Object.keys(FOLDS).map(k=>'fold-'+k)]);
+const allowedStats='clears made fired paired bestChain score skills prisms dailies';
+const boardKeys='redline bonus schema level variant n rng colors mask tiles obstacles moves initialMoves goals score turn boss bossHP maxHP combo status shape recipe feature gravity seams portals current patches fold exits cargoStarts reserved phase phaseTurn finale permitFiled opening followUp partner charge uses introduced foldKind foldUsed chargeBonus winBonus legacyRecruit day shift round bank seed jamRows rewarded reward personalBest first unlocked streakGift gift medals equipment stampBonus';
+const topKeys='stamps pin version settings mode highest stars streak coins boosts companions equipped stats bests medals milestones days day seen certified finds records '+modes.join(' ');
+const assert=ok=>{if(!ok)throw new Error('This file is not a valid DOMT 2.0 save.')};
+const isObject=x=>x!==null&&typeof x==='object'&&!Array.isArray(x)&&Object.getPrototypeOf(x)===Object.prototype;
+const int=(x,min=0,max=Number.MAX_SAFE_INTEGER)=>assert(Number.isSafeInteger(x)&&x>=min&&x<=max);
+const bool=x=>assert(typeof x==='boolean');
+const oneOf=(x,list)=>assert(list.includes(x));
+const known=(id,dict)=>assert(typeof id==='string'&&Object.hasOwn(dict,id));
+const array=(x,max=81)=>assert(Array.isArray(x)&&x.length<=max);
+function shape(x,fields){
+ assert(isObject(x));
+ const allowed=fields.split(' ');
+ for(const k of Object.keys(x))oneOf(k,allowed);
+}
+function integers(x,fields,min=0,max=Number.MAX_SAFE_INTEGER){
+ for(const k of fields.split(' '))if(Object.hasOwn(x,k))int(x[k],min,max);
+}
+function flags(x,fields){
+ for(const k of fields.split(' '))if(Object.hasOwn(x,k))bool(x[k]);
+}
+function dict(x,keyOk,valueOk){
+ assert(isObject(x));
+ for(const [k,v] of Object.entries(x)){
+  assert(keyOk(k));valueOk(v);
+ }
+}
+const id=(lo,hi)=>k=>/^(0|[1-9][0-9]{0,8})$/.test(k)&&+k>=lo&&+k<=hi;
+const member=i=>int(i,0,COMP.length-1);
+const power=p=>known(p,POWERS);
+const trueValue=v=>assert(v===true);
+const empty=()=>({});
+function board(b,mode){
+ if(b===null)return;
+ shape(b,boardKeys);
+ assert(b.schema===2);
+ int(b.level,1,LEVEL);int(b.variant,0,0xffffffff);int(b.rng,0,0xffffffff);
+ known(b.shape,SHAPE_BY_ID);known(b.recipe,RECIPE_BY_ID);
+ assert(b.n===SHAPE_BY_ID[b.shape].n&&b.feature===RECIPE_BY_ID[b.recipe].feature);
+ int(b.colors,4,6);oneOf(b.status,['playing','won','lost']);
+ int(b.moves,0,10000);int(b.initialMoves,1,10000);int(b.score);int(b.turn);int(b.combo);
+ member(b.partner);int(b.charge,0,COMP[b.partner].cost);int(b.uses);
+ integers(b,'chargeBonus winBonus reward stampBonus',0,10000);
+ flags(b,'introduced foldUsed rewarded personalBest first streakGift finale permitFiled');
+ if('legacyRecruit' in b)int(b.legacyRecruit,1,5);
+ if('unlocked' in b)member(b.unlocked);
+ if('foldKind' in b)known(b.foldKind,FOLDS);
+ if('gift' in b)oneOf(b.gift,['cut','cross','prism']);
+ if('medals' in b){array(b.medals,BADGES.length);b.medals.forEach(name=>oneOf(name,BADGES.map(a=>a[0])))}
+ if('equipment' in b)oneOf(b.equipment,EQUIPMENT.map(e=>e.name));
+ if(mode==='challenge')int(b.day,1,1000000);
+ else assert(!('day' in b));
+ if(Object.hasOwn(SHIFTS,mode)){
+  assert(b.shift===mode);int(b.round,1,Math.min(LEVEL,countFor(mode)));
+  int(b.bank,0,10000);int(b.seed);
+  integers(b,'jamRows',0,8);
+ }else assert(!['shift','round','bank','seed','jamRows'].some(k=>k in b));
+ if(b.boss!==null){
+  int(b.boss,0,BOSSES.length-1);int(b.maxHP,1,100000);
+  integers(b,'phase',1,2);integers(b,'phaseTurn',0,b.turn);
+ }else assert(b.maxHP===0);
+ int(b.bossHP,0,b.maxHP);
+ const size=b.n*b.n,cell=i=>int(i,0,size-1);
+ const grid=x=>{array(x);assert(x.length===size)};
+ grid(b.tiles);grid(b.obstacles);grid(b.mask);b.mask.forEach(bool);
+ if(b.patches!==null){grid(b.patches);b.patches.forEach(bool)}
+ for(let i=0;i<size;i++){
+  const o=b.obstacles[i],t=b.tiles[i];
+  if(o!==null){
+   shape(o,'type hp goal color phase lastHit exit');known(o.type,OBSTACLES);
+   int(o.hp,1,Math.max(o.type==='clock'?3:1,OBSTACLES[o.type].hp));bool(o.goal);assert(b.mask[i]);
+   integers(o,'color',0,b.colors-1);integers(o,'phase',0,1);integers(o,'lastHit',0,b.turn);
+   if('exit' in o)cell(o.exit);
+   if(['colorlock','elementseal','receipt'].includes(o.type))int(o.color,0,b.colors-1);
+  }
+  assert((t!==null)===(b.mask[i]&&!isSolid(b,i)));
+  if(t!==null){
+   shape(t,'c p cargo');flags(t,'cargo');
+   if(t.cargo)assert(t.c===-1&&t.p===null);
+   else {int(t.c,0,b.colors-1);if(t.p!==null)power(t.p)}
+  }
+ }
+ if(b.fold!==null){
+  shape(b.fold,'gate cells opened');cell(b.fold.gate);bool(b.fold.opened);
+  array(b.fold.cells);b.fold.cells.forEach(cell);
+ }
+ if('redline' in b)int(b.redline,0,10000);
+ if(mode==='bonus'){int(b.bonus,1,10000000);assert(b.level===b.bonus*10&&b.boss===null)}else assert(!('bonus' in b));
+ if('followUp' in b)cell(b.followUp);
+ if(b.opening!==undefined){
+  shape(b.opening,'a b pair power');cell(b.opening.a);cell(b.opening.b);
+  if('power' in b.opening)power(b.opening.power);
+  flags(b.opening,'pair');
+ }
+ shape(b.gravity,'dir rotates');oneOf(b.gravity.dir,['left','right','up','down']);bool(b.gravity.rotates);
+ for(const k of ['current','exits','reserved','cargoStarts']){
+  array(b[k],size*2);b[k].forEach(cell);
+ }
+ array(b.seams);array(b.portals);
+ for(const e of b.seams){shape(e,'a b hp');cell(e.a);cell(e.b);int(e.hp,0,1)}
+ for(const e of b.portals){shape(e,'from to');cell(e.from);cell(e.to)}
+ array(b.goals,6);assert(b.goals.length>0||b.boss!==null);
+ for(const g of b.goals){
+  shape(g,'kind total done c');oneOf(g.kind,['color','cargo','seams','restore','obstacles','unfold']);
+  int(g.total,1,10000);int(g.done,0,g.total);
+  if(g.kind==='color'||'c' in g)int(g.c,0,b.colors-1);
+  if(g.kind==='unfold')assert(b.fold!==null);
+  if(g.kind==='restore')assert(b.patches!==null);
+ }
+ assert(b.status==='playing'?!b.rewarded&&b.moves>0:b.rewarded===true);
+ assert((b.status==='won')===(b.boss!==null?b.bossHP===0:b.goals.every(g=>g.done===g.total)));
+ if(b.status==='playing')assert(!findMatches(b).length&&legalMoves(b,1).length>0);
+ b.events=[];b.changedHazards=[];
+}
+function validate(s){
+ shape(s,topKeys);assert(s.version===2);
+ int(s.highest,1,LEVEL+1);int(s.coins);int(s.streak);oneOf(s.mode,modes);
+ dict(s.stars,id(1,LEVEL),v=>int(v,1,3));dict(s.bests,id(1,LEVEL),v=>int(v));
+ dict(s.companions,id(0,COMP.length-1),v=>int(v,1));member(s.equipped);assert(s.companions[0]&&s.companions[s.equipped]);
+ dict(s.medals,id(0,BADGES.length-1),trueValue);
+ dict(s.milestones,k=>/^(?:[0-9]|[12][0-9])-(?:3|6|10)$/.test(k),trueValue);
+ dict(s.seen,k=>learned.has(k),trueValue);
+ dict(s.certified,k=>lessons.includes(k),trueValue);
+ dict(s.finds,k=>/^[0-5]-[0-2]$/.test(k),trueValue);
+ s.stamps??={};
+ dict(s.stamps,id(1,10000000),v=>int(v,1));
+ if(s.pin!==undefined){int(s.pin,0,10000000);if(s.pin)assert(s.stamps[s.pin])}
+ dict(s.records,k=>Object.hasOwn(SHIFTS,k),r=>{
+  shape(r,'wins best score');int(r.wins);int(r.best);int(r.score);
+ });
+ shape(s.stats,allowedStats);for(const v of Object.values(s.stats))int(v);
+ shape(s.boosts,'cut cross prism');for(const k of ['cut','cross','prism'])int(s.boosts[k]);
+ const p=s.settings;
+ shape(p,'theme music sound muted motion musicVolume soundVolume haptic training hints');
+ oneOf(p.theme,['light','dark']);int(p.musicVolume,0,100);int(p.soundVolume,0,100);
+ flags(p,'music sound muted motion haptic training hints');
+ shape(s.days,'last run best');int(s.days.last,-2,1000000);int(s.days.run);int(s.days.best);
+ if(s.day){
+  const d=s.day;
+  shape(d,'id board variant attempts best won claimed pieces made combo wins paired fired stamped');
+  int(d.id,1,1000000);int(d.board,1,300);int(d.variant,0,0xffffffff);
+  for(const key of ['attempts','best','pieces','made','combo','wins','paired','fired'])int(d[key]);
+  bool(d.won);bool(d.stamped);array(d.claimed,5);
+  d.claimed.forEach(k=>oneOf(k,['pieces','made','fired','wins','combo']));
+  const {subject,bonus}=dailyConfig(d.id);
+  Object.assign(d,{subject,bonus});
+ }
+ for(const mode of modes)if(mode in s)board(s[mode],mode);
+ if(s.journey)assert(s.journey.level<=s.highest);
+ return init(s);
+}
+export function encodeSave(save){
+ const file=JSON.parse(JSON.stringify(save));
+ // Practice is a disposable sandbox. Campaign, dailies and all shifts continue.
+ delete file.trial;
+ if(file.mode==='trial')file.mode='journey';
+ for(const k of ['seen','certified','finds','records'])file[k]??=empty();
+ if(file.day){delete file.day.subject;delete file.day.bonus}
+ for(const k of modes){
+  const b=file[k];if(!b)continue;
+  delete b.events;delete b.changedHazards;
+ }
+ const raw=JSON.stringify(file);
+ assert(raw.length<=MAX);validate(file);return raw;
+}
+export function exportSave(save){
+ const url=URL.createObjectURL(new Blob([encodeSave(save)],{type:'application/json'}));
+ const a=document.createElement('a');a.href=url;a.download='DOMT-level-'+save.highest+'-'+new Date().toISOString().slice(0,10)+'.json';
+ document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
+export async function readSave(file){
+ try{
+  assert(file&&file.size>0&&file.size<=MAX);
+  const raw=await file.text();
+  assert(raw.length<=MAX);
+  return validate(JSON.parse(raw));
+ }catch{throw new Error('Choose an intact DOMT 2.0 backup under 4 MB.')}
+}

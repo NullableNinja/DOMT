@@ -1,6 +1,6 @@
 // The browser must resume Web Audio from a real user gesture, especially on phones.
 const fxFiles=['turn','tap','tear','snap','plink','pop','flutter','shuffle','stamp','celebrate'];
-const paths=Object.fromEntries([...fxFiles,'meadow','guardian','sky','ink','snow'].map(n=>[n,new URL('./audio/'+n+'.mp3',import.meta.url)]));
+const paths=Object.fromEntries([...fxFiles,'overtime','meadow','guardian','sky','ink','snow'].map(n=>[n,new URL('./audio/'+n+'.mp3',import.meta.url)]));
 export function createAudio(settings,report){
  let ctx,fxBus,musicBus,compressor,active=null,theme='meadow',paused=false,ducked=false,failed=false;
  const loads=new Map();
@@ -82,13 +82,36 @@ export function createAudio(settings,report){
  function powers(events,motion){
   let k=motion?1:0;
   for(let p of [...new Set(events.map(e=>e.type))].slice(0,3)){
-   if(p==='row'||p==='col'){play('flutter',.85,.78,.06*k);play('tear',.62,1.35,.14*k)}
+   const delay=(events.find(e=>e.type===p)?.delay||0)*.001*k;
+   if(p==='row'||p==='col'){play('flutter',.85,.78,delay+.06*k);play('tear',.62,1.35,delay+.14*k)}
    if(p==='plane'){play('flutter',.9,.69);play('snap',.59,1.25,.4*k)}
    if(p==='bomb'||p==='dragon'){play('shuffle',.54,1.8);play('pop',.9,.88,.26*k)}
    if(p==='prism'){play('flutter',.66,1.25);play('pop',.85,1.07,.18*k);play('shuffle',.63,1.43,.42*k)}
+   if(p==='crane'||p==='kite') {play('flutter',.78,1.1);play('tear',.55,.8,.38*k)}
+   if(p==='fan'){for(let j=0;j<3;j++)play('turn',.4,1.18+.17*j,j*.115*k)}
+   if(p==='stamp')play('stamp',.94,.74,.24*k);
+
    if(p==='cut')play('snap',.74,1.55);
   }
   if(events.some(e=>e.combined))play('stamp',.68,.78,.18*k);
+ }
+ // A short, unpitched office-percussion stem swells under cascades.
+ let rush=null,stopRush;
+ function intensify(chain){
+  if(!ctx||paused||!musicOn()||document.hidden)return;
+  const at=ctx.currentTime;
+  load('overtime').then(buf=>{
+   if(!buf||paused||!musicOn()||ctx.currentTime-at>1||document.hidden)return;
+   if(!rush){
+    const src=ctx.createBufferSource(),vol=ctx.createGain();src.buffer=buf;src.loop=true;
+    vol.gain.value=0;src.connect(vol);vol.connect(musicBus);src.start();rush={vol,src};
+   }
+   ramp(rush.vol.gain,Math.min(.76,chain*.13),.12);
+   clearTimeout(stopRush);stopRush=setTimeout(()=>{
+    if(!rush)return;
+    ramp(rush.vol.gain,0,.68);rush.src.stop(ctx.currentTime+.72);rush=null;
+   },2200);
+  })
  }
  function visibility(){
   if(!ctx)return;
@@ -101,5 +124,5 @@ export function createAudio(settings,report){
  for(let event of ['pointerdown','keydown','click'])document.addEventListener(event,e=>{
   if(e.isTrusted&&(!ctx||ctx.state!=='running'))unlock();
  },true);
- return {unlock,update,cue,powers,scene(boss,quiet=false,chapter=0){theme=boss?'guardian':['meadow','ink','sky','ink','sky','snow'][chapter%6]||'meadow';ducked=quiet;update()},pause(on){paused=on;update()}};
+ return {unlock,update,cue,powers,intensify,scene(boss,quiet=false,chapter=0){theme=boss?'guardian':['meadow','ink','sky','ink','sky','snow'][chapter%6]||'meadow';ducked=quiet;update()},pause(on){paused=on;update()}};
 }

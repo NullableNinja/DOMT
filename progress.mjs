@@ -1,35 +1,156 @@
 // Save data and rewards stay independent of the view and the animation loop.
-export const CHAPTERS=[
- {intro:'Someone cut the ending out of our book. Pip found the first scrap in a field of paper poppies.',third:'Pip unfolds a note. “Please return the ending by yesterday.” The library is very strict.',sixth:'A hot breeze turns the poppies inside out. The next scrap is tucked under a sleeping wing.',face:'“I only singed the margins,” says Emberfold, standing in a suspiciously page-shaped patch of ash.',end:'Emberfold gives Pip a lantern. Inside, a tiny mushroom points the way to the missing pages.'},
- {intro:'No one has slept in Lantern Grove since the mushrooms started glowing. Someone left the story running.',third:'A sign on the bridge reads “Quiet, please.” The river politely switches to lowercase.',sixth:'The bridge ends at a wall of boxes. Something inside is filling out a change-of-address form.',face:'“No one passes without a shipping label.” Boximus stamps his own forehead for emphasis.',end:'Boximus unpacks a folded sky. The bridge lifts off, taking the entire queue with it.'},
- {intro:'The sky has come loose from its binding. Sew the islands together before the wind files them in the wrong order.',third:'Pip catches an envelope addressed to Tomorrow. It contains one very punctual feather.',sixth:'A bell rings and every cloud takes a seat. Professor Hoot’s lecture on gravity is about to begin.',face:'“Gravity is an elective,” declares Hoot. “Your final exam, however, is not.”',end:'Hoot awards Pip a degree in falling gracefully. The back of the diploma is a map to the Midnight Archive.'},
- {intro:'The archive shelves are full of beginnings. Follow the trail of bite marks to find out where the endings went.',third:'The librarian points to a shelf labeled Unfinished Business. It goes on for miles.',sixth:'A book with very small teeth is chewing on the word “happily.” Pip offers a bookmark instead.',face:'“I was only going to have one paragraph,” says Nibble. “Then there was a cliffhanger.”',end:'Nibble coughs up a paper sun. The ink dries, the shelves part, and a sea of golden dunes rolls in.'},
- {intro:'The sun has baked the pages into stiff little waves. Somewhere under the dunes, the last sentence is taking root.',third:'Pip waters a full stop. By morning it has sprouted three commas and a question mark.',sixth:'A ribbon leads into a garden of enormous mushrooms. The gardener has tied every loose end into a bow.',face:'“A story must have a tidy ending,” says Sporelord, winding another ribbon around the horizon.',end:'Inside the final bow lies a blank sheet of ice. Emberfold recognizes the cut. It matches the edge of his wing.'},
- {intro:'At Snowglass Peaks, Pip learns who cut the last page loose. Emberfold was afraid that finishing the book would make his friends disappear.',third:'Pip writes down the names of everyone he has met. There is just enough room for one more.',sixth:'The page is whole except for the last line. The dragon stands guard over a single folded corner.',face:'“What happens to us when you close the book?” Emberfold whispers. Pip holds out a pen.',end:'Pip writes “See you tomorrow.” Emberfold turns the page. Six friends, a new sunrise, and a thousand blank pages are waiting.'}
+import {BOSSES,COMP,officeStatus,EQUIPMENT} from './office.mjs';
+import {CAMPAIGN,CAMPAIGN_LENGTH} from './level-catalog.mjs';
+import {makeLevel,suggest,move,bookFolds} from './engine.mjs';
+const memos=[
+ ['Welcome to Lost & Found. Your first assignment is to find the rest of the office.','Pip dives into the returns bin and comes up wearing twelve identification badges.','Someone filed the fire exit under F. Something filed under F is smoking.'],
+ ['Pip crawls through the sign and finds a box on the other side.','The box has a smaller box and two weeks of unopened mail inside.','Knocking from inside the mail gets louder every time Pip stamps a letter.'],
+ ['The map is upside down. Professor Hoot insists the building is.','Pip rotates the map. A floor falls out of the margin.','A note reads “Attendance mandatory. Bring a spare pencil and a spare floor.”'],
+ ['The desk is licking its lips. There is a tiny trail of crumbs on the blotter.','Pip baits the trap with a sandwich labeled Confidential.','The trap disappears. The label comes back with a little tooth mark.'],
+ ['The address on the sock leads to a locked laundry basket.','The basket rattles. A second sock knocks back.','A form slides out. Defeating the occupant requires written permission.'],
+ ['The invoice has roots. Pip plants it in the tip jar.','A leaf shaped like a dollar sign unfolds over the desk.','Each leaf has earned interest. Someone is going to have to prune it.'],
+ ['Pip follows a trail of coins to a till behind the stairs.','The drawer is full of crumbs. One has an invoice for lunch.','A pearl clicks into the lock and the drawer meows.'],
+ ['A number one is wandering the hall with a tiny suitcase.','Pip finds the other digits sitting in numerical order.','Every time the count gets to nine, a mouse starts over.'],
+ ['The mileage claim has been stapled to the carpet.','The staple goes through three floors and a wedding invitation.','Pip gets a pair of pliers. The staple gets a lawyer.'],
+ ['Pip submits every bill. A raven eyes the grand total.','One cent is missing. Everyone holds very still.','A shiny copper penny drops out of the raven’s hat.'],
+ ['The receipt leads to a room full of balloons and filing cabinets.','A form asks Pip to rate the party on a scale from ten to ten.','The balloons deflate. A whistle demands more enthusiasm.'],
+ ['The rota has Pip down for Monday, every Monday, twice.','Tuesday is on vacation. Wednesday has called in sick.','Someone has scheduled an extra Monday during lunch.'],
+ ['A change of job title requires the right stamp.','Pip is promoted from pencil to mechanical pencil.','The stamp is the size of a sofa. The sofa is marked Approved.'],
+ ['The mail team would also like to be people again.','A pigeon from Legal drops off seven copies of the same feather.','Someone clicks Reply All. The windows go dark.'],
+ ['Pip brings the signed releases to the head of HR.','The waiting room chairs have all been placed on probation.','A sign says “My door is always open.” The handle is on the inside.'],
+ ['The archive is arranged by the sound a drawer makes.','Pip starts with the squeaks and works up to the bangs.','One drawer purrs. That seems promising.'],
+ ['The label marked Original has a bite out of the O.','Pip follows a fine powder of punctuation into the stacks.','The night light clicks on. Two huge wings blot it out.'],
+ ['The floor plan is printed on the back of a postage stamp.','A tiny door in a footnote opens onto a tiny lecture hall.','The professor peers through the glass from the other side.'],
+ ['The conveyor leads into a cold room stacked with boxes.','A very small iceberg floats past with a very large invoice.','The boxes have elected a larger box to speak for them.'],
+ ['The paper teeth start moving. Pip grabs the nearest loose thread.','Long ribbons of meeting minutes flutter out of a slot.','A shred of evidence reads “Do not feed after midnight.” It is midnight.'],
+ ['The help desk number is missing a digit. Something ate it.','Pip sets a trap with a sugar cube and a shift key.','A tongue darts out. The shift key disappears.'],
+ ['A long cable leads back to a ringing phone.','Pip answers. A string quartet starts warming up.','After half an hour a bat taps the glass, holding a tiny baton.'],
+ ['The password works. The pointer makes a beeline for the fridge.','Pip follows the crumbs across a giant mouse pad.','The arrow disappears down a hole under the server rack.'],
+ ['The ceiling fan is plugged into the entire city.','Pip finds the power button underneath a safety cover.','A sticker on the cover asks whether Pip has tried a restart.'],
+ ['The ancient ticket scrolls over the desk and down the hall.','At the bottom, Pip finds a status field reading Almost.','The ticket changes its own priority from Low to Enormous.'],
+ ['The executive elevator wants an authorization stamp.','The first stamp lands on the floor. The second lands on the ceiling.','Pip notices a tiny elevator button on the back of the stamp.'],
+ ['A van circles the roof like a very heavy pigeon.','Pip makes a landing strip out of canceled flight vouchers.','The van signals left. The pigeon signals straight down.'],
+ ['An expensive stapler is guarding the minutes of the last meeting.','The guest list consists of the stapler and seventeen empty chairs.','A metal jaw snaps shut on the only page with a signature.'],
+ ['A corner office has appeared where two corridors used to meet.','Pip knocks. A goose asks to see the deputy.','The deputy asks to see the goose. There is only one chair.'],
+ ['The warm photocopier is printing one final assignment.','It reads “Locate the person responsible.” A tail curls around the tray.','The CEO slides over a permission slip and rests one paw on the signature line.']
 ];
-export const GIFTS=[
- ['Quick snip','cut',18],['Fire line','cross',42],['Box cutter','cut',12],['Moonburst','prism',55],['Snack attack','prism',40],['Wild growth','cross',50]
+const reviews=[
+ 'A hare in a green visor has wrapped Professor Hoot in red tape. Meet Redline, the department’s correction officer.',
+ 'Sporelord sneezes beneath a strip of red tape. Redline has discovered a rounding error in a mushroom.',
+ 'Stapleton snaps at the tape. Redline has attached a nine-page objection to the pliers.',
+ 'Rota is stuck to the calendar. Redline has declared Monday a protected species.',
+ 'Every squeaking drawer is taped shut. Redline has impounded Tabby for unauthorized napping.',
+ 'Redline has frozen the shipment. Even Boximus Prime is tangled in red tape.',
+ 'Redline catches the wireless mouse. This time a piece of the tape is stuck to the hare’s own foot.',
+ 'The rubber stamp is missing. Redline has taped it to Stampede Jr. for safekeeping.',
+ 'Vice whispers that Redline has been keeping everyone away from the last office. The hare looks terrified.'
 ];
-export const MOVES=[2,3,3,3,0,4];
+export const CHAPTERS=memos.map(([intro,third,sixth],i)=>{
+ const boss=BOSSES[i];
+ if(boss.rival)sixth=reviews[BOSSES.slice(0,i).filter(b=>b.rival).length];
+ return {intro,third,sixth,face:'“'+boss.intro+'”',end:boss.defeat};
+});
+export const GIFTS=COMP.map(c=>[c.skill,c.tool,c.cost]);
+export const MOVES=COMP.map(c=>c.moves);
 export const chaptersDone=(s,id)=>Array.from({length:10},(_,n)=>s.stars[10*id+1+n]?1:0).reduce((a,b)=>a+b,0);
 export const totalStars=s=>Object.values(s.stars).reduce((a,b)=>a+b,0);
 export const dayIndex=(date=new Date())=>Date.UTC(date.getFullYear(),date.getMonth(),date.getDate())/86400000;
 export function init(s){
- s.version=1;
+ const migrated=s.version===1||s.version==null&&s.highest>1;
+ s.version=2;
  s.stats={clears:0,made:0,fired:0,paired:0,bestChain:0,score:0,skills:0,prisms:0,dailies:0,...s.stats};
  s.bests??={};s.medals??={};s.milestones??={};s.days??={last:-2,run:0,best:0};
+ s.companions??={0:1};s.companions[0]??=1;
+ if(migrated)for(const c of COMP)if(s.stars[c.unlock])s.companions[c.sprite]??=1;
  if(!s.companions[s.equipped])s.equipped=0;
  for(const key of ['journey','trial','challenge','replay']){
   const b=s[key];if(!b)continue;
   b.partner??=s.equipped;b.charge??=0;b.uses??=0;
+  // Preserve recruit credit on the original five boss patterns for pending v1 boards.
+  if(migrated&&b.boss!=null&&!b.rewarded&&b.boss<5)b.legacyRecruit=b.boss+1;
  }
  return s;
 }
+export function prepBoard(s,b){
+ const member=COMP[b.partner]||COMP[0];
+ const [key,roll,tea,cards,modem,desk]=EQUIPMENT.map((_,i)=>officeStatus(s,i).equipped);
+ b.moves+=member.moves+Number(tea)+(desk&&b.boss!==null?2:0);
+ b.initialMoves=b.moves;
+ b.charge=Math.min(member.cost,member.charge+(key?3:0)+(modem?5:0));
+ b.chargeBonus=cards?2:0;b.winBonus=member.scraps+(roll?10:0);
+ return b;
+}
+const requests=[
+ 'Please find the original copy of this duplicate.',
+ 'A stamp has approved itself. We need a second opinion.',
+ 'Return all borrowed Tuesdays before the weekend.',
+ 'Someone has been eating the evidence alphabetically.',
+ 'The outgoing mail is coming back in.',
+ 'Recover one lunch marked Missing, possibly delicious.',
+ 'The waiting list is asking for a chair.',
+ 'Please investigate an unauthorized use of glitter.',
+ 'Relocate the emergency exit to this building.',
+ 'The copier has submitted a complaint in triplicate.',
+ 'Match the lost gloves. A handshake depends on it.',
+ 'Locate the employee who keeps clocking in as Tomorrow.',
+ 'The ink department has run out of the letter I.'
+];
+const dailyPool=CAMPAIGN.flatMap((p,i)=>p.colors===5&&i>4&&i!==7&&(i+1)%10!==0?[i+1]:[]);
+// Prevalidated dates use tiny base-20 offsets to keep startup cheap on mobile.
+// Each day has a unique variant, a legal initial Book Fold and a no-tool win
+// with >=3 moves to spare. Outside this range use the local solver at launch.
+const offsets=
+ '0000000000010000000000000000000010000000000000100000000004000000000010002000010000000000010000000000'+
+ '0000010000000000000000100000200000000000000000000000000000000000000000000000000000000000000000001000'+
+ '0000000010000000000000000000020000020000000000000000000000000000000000000000000000000000000000100000'+
+ '0000000000000000001000000000000000000000000000000300000000000000000000000000000000000000000000000000'+
+ '0000000000000000000000000000001000000000000000000010000000000100000000000000000000000000001000000001'+
+ '0000000000000000000000000000000000000000000000000010000000001000000000000000000000000000000000000010'+
+ '0000000000002000100000000001000000000000000000000000010000000000000000000000010000000000000001000000'+
+ '0000000000010000000000000000000000000010001000000000000000000010000000000000000000000000000000000100'+
+ '0000000000000000000000000000000020300010000000000000000000000000000000000000000000000000000000000000'+
+ '0000010000000000000010000000000000100000000000000000000000000000000000000000000000000000000000000000'+
+ '0000000000100000300000000000000000000000000000000000002130000000000000000000000000000000000000000000'+
+ '0000000000000000000000000020000001000000000000000000000000000000000100000000000000100000000000000000'+
+ '0000200000000000000000000000100000001010000000000000100000000000000000000000000000200000000001000000'+
+ '0000000100000000000000000010000000000003000000000010000000000000000000000000001000000002000000000000'+
+ '0000200000020000001000000000000000000000000000000110010000000000000000100000010000000000000000000020'+
+ '0000000000000001000000000000000000000102000000000000000000000000000100100000000000000000000000000000'+
+ '1000000000000000000000000000000003000000000100000000000000000000000001001000000000000000000000000000'+
+ '0000000000040000000000000000000000000200000000000001000000000000100000000000000000000000000000000000'+
+ '0000000000000000000001000000000002000000000000000000001000000000000000000000000000000000000000001000'+
+ '1001000000000000000000000000000000000000000000000000000000100000100000010000000001010000000000000000'+
+ '0000000001010002000000000000000000000000000200000000000000000000000000100000000000010000000100010000'+
+ '0000000000000000200020000000000000000000000000000000000000000000000100000000000000000000000000000000'+
+ '0000010000000000000010000000000011001000000000020000000000000000000000000000030001000000000020000000'+
+ '0000000000000000000000000100000000000030000000001000001000000000000000100000000000000000300000000000'+
+ '0000000000100000000000000100000000001000000000000000000000100000000000000000000000000000100000000403'+
+ '000000000000000000000000000000000000000000000001000000000000';
+export function dailyConfig(index){
+ const board=dailyPool[((index*47)%dailyPool.length+dailyPool.length)%dailyPool.length];
+ const subject=requests[Math.abs(index)%requests.length],meta={subject,stamped:false,bonus:'Win using a fold · +25 scraps'};
+ const slot=index-20454;
+ if(slot>=0&&slot<offsets.length)return {board,variant:index*20+parseInt(offsets[slot],20),...meta};
+ let variant=(Math.imul(index,0x45d9f3b)>>>0)||1;
+ let s=makeLevel(board,variant);
+ if(bookFolds(s).length){
+  while(s.status==='playing'){
+   const m=suggest(s);
+   if(!m)break;
+   const r=move(s,m.a,m.b,{record:false});
+   if(!r.valid)break;
+   s=r.state;
+  }
+ }
+ if(s.status!=='won')variant=0;
+ return {board,variant,...meta};
+}
 export function today(s,index=dayIndex()){
- if(s.day?.id===index)return s.day;
- const pool=[4,6,7,9,10,11,13,15,16,17,18,19,21,22,24,25,26,28,30,31,33,35,36,38,39,42,43,44,48,50,52,53,55,58,59];
- // A shared, certified campaign seed, independent of a player's companions.
- return s.day={id:index,board:pool[((index*17+13)%pool.length+pool.length)%pool.length],attempts:0,best:0,won:false,claimed:[],pieces:0,made:0,combo:0,wins:0,paired:0,fired:0};
+ if(s.day?.id===index){
+  if(s.day.variant==null)Object.assign(s.day,{variant:0,subject:'A file from the old office arrived this morning.',bonus:'Win using a fold · +25 scraps',stamped:false});
+  return s.day;
+ }
+ return s.day={id:index,...dailyConfig(index),attempts:0,best:0,won:false,claimed:[],pieces:0,made:0,combo:0,wins:0,paired:0,fired:0};
 }
 export function tasks(day){
  return [
@@ -52,10 +173,14 @@ export const BADGES=[
  ['Fold together','Use 10 companion skills',s=>s.stats.skills,10],
  ['Morning editions','Win 3 daily puzzles',s=>s.stats.dailies,3],
  ['Paper parade','Clear 2,500 pieces',s=>s.stats.clears,2500],
- ['Friends in folds','Find all 6 companions',s=>Object.keys(s.companions).length,6],
+ ['Friends in folds','Find six companions',s=>Object.keys(s.companions).length,6],
  ['Master binder','Earn 150 stars',totalStars,150],
  ['The last line','Finish chapter six',s=>+!!s.stars[60],1],
- ['A new volume','Beat level 100',s=>+!!s.stars[100],1]
+ ['A new volume','Beat level 100',s=>+!!s.stars[100],1],
+ ['All hands','Recruit all 24 employees',s=>Object.keys(s.companions).length,24],
+ ['Signed and filed','Defeat the CEO',s=>+!!s.stars[300],1],
+ ['Office manager','Restore six departments',s=>EQUIPMENT.filter((_,i)=>officeStatus(s,i).equipped).length,6],
+ ['Gold standard','Earn 600 stars',totalStars,600]
 ];
 export function medals(s){
  const earned=[];
@@ -74,7 +199,7 @@ export function recordMove(s,board,frames,skill=false,tool=false,index=dayIndex(
  }
  if(tool)fired=Math.max(0,fired-(tool==='cross'?2:1));
  if(skill){board.charge=0;board.uses++;st.skills++}
- if(!tool&&s.mode!=='challenge')board.charge=Math.min(GIFTS[board.partner][2],board.charge+count);
+ if(!tool&&s.mode!=='challenge')board.charge=Math.min(GIFTS[board.partner][2],board.charge+count+(count?board.chargeBonus||0:0));
  st.clears+=count;st.prisms+=prisms;st.bestChain=Math.max(st.bestChain,board.combo);
  d.pieces+=count;d.combo=Math.max(d.combo,chain);
  for(const [k,n] of Object.entries({made,fired,paired})){st[k]+=n;d[k]+=n}
@@ -89,12 +214,14 @@ export function finishBoard(s,b,index=dayIndex()){
  if(s.mode==='challenge'){
   if(b.day===d.id){
    b.personalBest=b.score>d.best;d.best=Math.max(b.score,d.best);
+   if(!d.stamped&&b.foldUsed){b.stampBonus=25;d.stamped=true}
    if(!d.won){
     d.won=true;s.stats.dailies++;
     s.days.run=s.days.last===index-1?s.days.run+1:1;
     s.days.last=index;s.days.best=Math.max(s.days.best,s.days.run);
     b.reward=70+Math.min(5,s.days.run)*10;
    }
+   b.reward+=b.stampBonus||0;
   }
  }else{
   const n=b.level,old=s.stars[n]||0,stars=starsFor(b);
@@ -102,12 +229,17 @@ export function finishBoard(s,b,index=dayIndex()){
   b.personalBest=b.score>(s.bests[n]||0);
   s.bests[n]=Math.max(s.bests[n]||0,b.score);
   s.stars[n]=Math.max(old,stars);
-  b.reward=old?Math.max(0,stars-old)*10:25+stars*10+(b.boss!==null?45:0)+(b.partner===4?10:0);
+  b.reward=old?Math.max(0,stars-old)*10:25+stars*10+(b.boss!==null?45:0)+(b.winBonus??(b.partner===4?10:0));
   if(b.first){
    s.highest=Math.max(s.highest,n+1);s.streak++;
-   if(b.boss!==null){b.unlocked=b.boss+1;s.companions[b.unlocked]=(s.companions[b.unlocked]||0)+1}
+   if(b.boss!==null){
+    b.unlocked=b.legacyRecruit||BOSSES[b.boss].recruit;
+    s.companions[b.unlocked]=(s.companions[b.unlocked]||0)+1;
+    if(b.legacyRecruit&&n<=CAMPAIGN_LENGTH)s.companions[BOSSES[n/10-1].recruit]??=1;
+   }
    if(s.streak%5===0){s.boosts.cut++;b.streakGift=true}
-   if(n<=60){
+   if(n<=CAMPAIGN_LENGTH){
+    if(n%50===0&&officeStatus(s,n/50-1).equipped)b.equipment=EQUIPMENT[n/50-1].name;
     let chapter=Math.floor((n-1)/10),progress=chaptersDone(s,chapter),gift=({3:'cut',6:'cross',10:'prism'})[progress],key=chapter+'-'+progress;
     if(gift&&!s.milestones[key]){s.milestones[key]=true;s.boosts[gift]++;b.gift=gift}
    }

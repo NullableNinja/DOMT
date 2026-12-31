@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DOMT · Phone layout preview</title>
+<style>
+*{box-sizing:border-box}
+body{background:#171621;color:#fff7d9;font:14px system-ui,sans-serif;text-align:center;margin:0}
+header{display:flex;align-items:center;justify-content:center;gap:14px;margin:10px 0;flex-wrap:wrap}
+select,a{font:inherit;color:inherit;background:#34313e;border-radius:8px;padding:6px;border:1px solid #655868}
+iframe{display:block;margin:auto;border:0;outline:1px solid #635764;background:#24222d}
+</style>
+<header><strong>DOMT · Viewport</strong><select aria-label="Phone size"><option>393 × 852</option><option>360 × 740</option><option>320 × 568</option><option>412 × 915</option><option>768 × 1024</option></select><a href="./">Full game</a></header>
+<iframe width="393" height="852" title="Dept. of Matching Things" src="./"></iframe>
+<script>
+const viewport=document.querySelector('iframe');
+document.querySelector('select').addEventListener('change',e=>{[viewport.width,viewport.height]=e.target.value.split(' × ')});
+</script>
+</html>
