@@ -1,0 +1,29 @@
+import {paths} from './dist/download.mjs';
+import {portableHTML} from './dist/portable.mjs';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+const get=path=>readFileSync(new URL('dist/'+path,import.meta.url));
+const assets=Object.fromEntries(paths.filter(p=>!['index.html','manifest.webmanifest','phone-preview.html','portable.mjs'].includes(p)).map(p=>[p,get(p).toString('base64')]));
+const html=portableHTML(get('index.html').toString(),assets);
+assert.doesNotMatch(html,/<link |<script [^>]*src=/);
+const style=[...html.matchAll(/<style data-file="(.*?)">/g)].map(m=>({dataset:{file:m[1]}}));
+assert.equal(style.length,9);
+const blobs=[],w={},doc={querySelectorAll:()=>style,createElement:()=>({}),head:{append(){}}};
+let entry='';
+const script=html.slice(html.lastIndexOf('<script>')+8,html.lastIndexOf('</script>')).replace('return import(moduleURL(', 'return checkEntry(moduleURL(');
+await vm.runInNewContext(script,{document:doc,window:w,TextDecoder,Uint8Array,Blob,atob,URL:{createObjectURL:blob=>'blob:'+blobs.push(blob)},checkEntry:async i=>{entry=i}});
+assert.ok(entry.startsWith('blob:'));
+assert.ok(style.every(s=>s.textContent.length>10&&!/url\((?!blob:)/.test(s.textContent)));
+for(const file of Object.keys(assets).filter(p=>p.endsWith('webp')||p.endsWith('mp3'))){
+ const url=w.DOMTFiles(file);
+ assert.deepEqual(Buffer.from(await blobs[+url.slice(5)-1].arrayBuffer()),get(file));
+}
+const modules=blobs.filter(b=>b.type==='text/javascript');
+assert.equal(modules.length,17);
+for(const obj of modules){
+ const source=await obj.text();
+ assert.doesNotMatch(source,/from '\.\//);
+ for(const [,id] of source.matchAll(/from 'blob:(\d+)'/g))assert.equal(blobs[id-1].type,'text/javascript');
+}
+console.log('Standalone file rebuilt all '+modules.length+' modules and '+style.length+' stylesheets. Artwork and audio match the deployed assets.');

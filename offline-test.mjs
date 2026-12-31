@@ -58,11 +58,11 @@ console.log('Recovered from a transient connection loss and rejected partial ins
 
 // Validate the foreground downloader separately, using in-memory browser interfaces.
 const script=readFileSync(new URL('./dist/download.mjs',import.meta.url),'utf8')
- .replace('import.meta.url',JSON.stringify(scope+'download.mjs?v=5')).replace('export async function prepare','async function prepare');
+ .replace('import.meta.url',JSON.stringify(scope+'download.mjs?v=5')).replaceAll('export ','');
 let result=[],writes=0;
 const stage=vm.runInNewContext(script+';prepare',{
- URL,fetch:async u=>({ok:true,status:200,content:readFileSync(local(u))}),
- caches:{open:async k=>{
+ URL,navigator:{serviceWorker:{getRegistration:async()=>null}},fetch:async u=>({ok:true,status:200,content:readFileSync(local(u))}),
+ caches:{keys:async()=>['domt-'+scope+'-old','other-app'],delete:async k=>assert.equal(k,'domt-'+scope+'-old'),open:async k=>{
   assert.ok(k.startsWith('domt-'+scope+'-'));
   return {match:async url=>files.get(url),put:async (url,res)=>{writes++;files.set(url,res.content)}}
  }}

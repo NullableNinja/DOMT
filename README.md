@@ -6,9 +6,9 @@ Pip has been assigned to Lost & Found. His first assignment is to find the rest 
 
 ## Start playing
 
-[Open the latest v2.0 build](https://nullableninja.github.io/DOMT/?release=2.0.5) if your mobile browser still shows the previous interface.
+[Open the latest v2.0 build](https://nullableninja.github.io/DOMT/?release=2.0.6) if your mobile browser still shows the previous interface.
 
-Open the capitalized `/DOMT/` address in a regular mobile browser. Add it to your home screen for quick access. On browsers with service worker support, check **Settings → Transfer save & offline play** after loading online. Wait for **Ready on this device** before playing offline. If downloads stall, reopen online and use Retry download if offered. Restricted browsers may only support online play. Browser storage can be evicted, so download a save before clearing storage or switching devices. After an update, close every game tab and reopen online to let the new worker take over.
+Open the capitalized `/DOMT/` address in a regular mobile browser. Add it to your home screen for quick access. On browsers with service worker support, check **Settings → Transfer save & offline play** after loading online. Wait for **Ready on this device** before playing offline. If downloads stall, reopen online and use Retry download if offered. For browsers with limited storage, **Download offline game** in the same panel packages the full game as one HTML file. Open the file in a JavaScript-capable browser and use save transfer if needed. File viewers and some mobile browsers restrict scripts or local saves. Browser storage can be evicted, so download a save before clearing storage or switching devices. After an update, close every game tab and reopen online to let the new worker take over.
 
 Swipe two neighbors or tap two regular tiles to swap. **Hold a tile and release** for its rule and remaining layers. A slow swipe still works after the hold signal. Raised power-ups have a teal play tab. Tap one to fire, or swipe two together. A small element chip marks a power that can still participate in a match. Recessed obstacles have a layer count. A lightning mark on foil means a power or tool is required.
 
@@ -53,7 +53,7 @@ Run the regression suite from the repository root with Node.js 24.
 
 ```sh
 set -e
-for suite in test goals-test book-fold-test progression-test mechanics-test kinetic-test office-test collection-test campaign-test endless-test bonus-test offline-test; do
+for suite in test goals-test book-fold-test progression-test mechanics-test kinetic-test office-test collection-test campaign-test endless-test bonus-test offline-test portable-test; do
   TZ=America/Chicago node "$suite.mjs"
 done
 ```

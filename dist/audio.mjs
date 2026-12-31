@@ -1,6 +1,6 @@
 // The browser must resume Web Audio from a real user gesture, especially on phones.
 const fxFiles=['turn','tap','tear','snap','plink','pop','flutter','shuffle','stamp','celebrate'];
-const paths=Object.fromEntries([...fxFiles,'overtime','meadow','guardian','sky','ink','snow'].map(n=>[n,new URL('./audio/'+n+'.mp3',import.meta.url)]));
+const paths=Object.fromEntries([...fxFiles,'overtime','meadow','guardian','sky','ink','snow'].map(n=>[n,globalThis.DOMTFiles?.('audio/'+n+'.mp3')||new URL('./audio/'+n+'.mp3',import.meta.url)]));
 export function createAudio(settings,report){
  let ctx,fxBus,musicBus,compressor,active=null,theme='meadow',paused=false,ducked=false,failed=false;
  const loads=new Map();
