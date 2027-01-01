@@ -1,12 +1,12 @@
 # Dept. of Matching Things
 
-**Dept. of Matching Things 2.4 · Employee Benefits** · Paper-Fu integration branch
+**Dept. of Matching Things 2.5 · The Mail Room**
 
 Pip has been assigned to Lost & Found. His first assignment is to find the rest of the office.
 
 ## Current release
 
-DOMT v2.4 is live on GitHub Pages. `main` holds the source. `gh-pages` holds the contents of `dist/`. Read [the UI handoff](docs/employee-benefits-ui.md) before changing screens or merging branches.
+DOMT v2.5 is live on GitHub Pages. `main` holds the source. `gh-pages` holds the contents of `dist/`. Read [the UI handoff](docs/employee-benefits-ui.md) before changing screens or merging branches.
 
 [Play DOMT](https://nullableninja.github.io/DOMT/) · [Open the test room](https://nullableninja.github.io/DOMT/#test) · [Recover a save](https://nullableninja.github.io/DOMT/#recover)
 
