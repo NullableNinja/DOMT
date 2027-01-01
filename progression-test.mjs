@@ -272,9 +272,9 @@ test('chapter maps lock future stops, mark the active board and label rotating g
   assert.match(map(s,1),/Close the previous case file/);
   assert.ok(stops(map(s,1)).every(x=>x.includes('disabled')));
   assert.equal(new Set(CHAPTERS.map((_,i)=>worldStyle(i))).size,6);
-  assert.equal(CHAPTERS.length,200);assert.equal(REGIONS.length,200);
-  assert.equal(new Set(REGIONS.map(r=>r.name)).size,200);
-  assert.equal(new Set(VOLUMES).size,40);
+  assert.equal(CHAPTERS.length,300);assert.equal(REGIONS.length,300);
+  assert.equal(new Set(REGIONS.map(r=>r.name)).size,300);
+  assert.equal(new Set(VOLUMES).size,60);
   for(let page=0;page<=CHAPTERS.length;page++){
     const level=(page+1)*10;
     s.highest=level;s.stars=starsThrough(level-1);
@@ -317,7 +317,7 @@ test('story panels, restoration scenes and supply milestones reveal at the right
   }
   assert.deepEqual(s.boosts,{cut:6,cross:4,prism:4});
   assert.deepEqual(s.milestones,{'0-3':true,'0-6':true,'0-10':true});
-  assert.match(journal(s,false),/10 of 2,000 cases filed · 30 stars/);
+  assert.match(journal(s,false),/10 of 3,000 cases filed · 30 stars/);
   assert.doesNotMatch(picture(s,{level:10,first:false}),/inking|inked/);
 });
 
@@ -360,7 +360,7 @@ test('play across all three finales, all milestones in chapter 100 and the first
     assert.equal(s.boosts.prism,prisms+(b.gift==='prism'?1:0)+Number(s.streak===10));
     const album=journal(s,false),bound=Math.min(CAMPAIGN_LENGTH,level);
     assert.equal((album.match(/world bound/g)||[]).length,Math.floor(bound/10));
-    assert.ok(album.includes(bound.toLocaleString('en-US')+' of 2,000 cases filed · '+totalStars(s)+' stars'));
+    assert.ok(album.includes(bound.toLocaleString('en-US')+' of 3,000 cases filed · '+totalStars(s)+' stars'));
     assert.ok(s.medals[11]);
   }
 });

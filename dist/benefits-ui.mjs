@@ -72,7 +72,7 @@ function campaignPage(draw){
  '<h2>Try the new cases</h2><p>These are practice copies. Your current level stays put.</p>'+
  samples.map((n,i)=>{
  const rule=Object.values(fasteners)[i];
- return '<button class="eb-case" data-action="eb-test" data-view="campaign" data-level="'+n+'"><span>'+n.toLocaleString('en-US')+'</span><span><b>'+(rule?.name||'The final hearing')+'</b><small>'+(rule?.tip||'Face the last guardian before endless play.')+'</small></span><strong>›</strong></button>'
+ return '<button class="eb-case" data-action="eb-test" data-view="campaign" data-level="'+n+'"><span>'+n.toLocaleString('en-US')+'</span><span><b>'+(rule?.name||'The final hearing')+'</b><small>'+(rule?.tip||'Face the last guardian before the Mail Room.')+'</small></span><strong>›</strong></button>'
  }).join('')+'<button class="secondary" data-action="chapters">Open the storybook</button>';
 }
 export function benefitsPage(s,draw,view,demo,install){

@@ -46,11 +46,11 @@ export function storyScroll(s,demo,draw){
  const last=latestLeaf(s),complete=last===CHAPTERS.length-1&&s.highest>CHAPTERS.length*10;
  const chapters=[];
  for(let i=0;i<=last;i++){
-  if(i%5===0)chapters.push('<section class="binding" id="vol-'+i/5+'"><div><small>Volume '+(i/5+1)+' &nbsp; ✦ &nbsp; '+(i<30?'The Missing Office':i<100?'The Missing Thursday':'Employee Benefits')+'</small><h1>'+VOLUMES[i/5]+'</h1></div></section>');
+  if(i%5===0)chapters.push('<section class="binding" id="vol-'+i/5+'"><div><small>Volume '+(i/5+1)+' &nbsp; ✦ &nbsp; '+(i<30?'The Missing Office':i<100?'The Missing Thursday':i<200?'Employee Benefits':'The Mail Room')+'</small><h1>'+VOLUMES[i/5]+'</h1></div></section>');
   chapters.push(leaf(s,i,demo,draw));
  }
  return '<section class="story-scroll"><div class="binding-tools"><button data-action="'+(demo?'testroom':'map')+'" aria-label="'+(demo?'Back to tests':'Back to cases')+'">‹</button>'+(last>=5?'<button class="shelf-toggle" data-action="shelf"><b>Pip’s storybook ▾</b><small>Browse '+(1+Math.floor(last/5))+' volumes</small></button>':'<div><b>'+(demo?'Storybook sample':'Pip’s storybook')+'</b><small>'+(demo?'Sample progress only':last+1+' of '+CHAPTERS.length+' chapters open')+'</small></div>')+'<button class="silk-tab" data-action="bookmark" aria-label="Go to latest chapter">Ch. '+(last+1)+' ↓</button></div>'+
  '<div class="book-scroll">'+chapters.join('')+
- (complete?'<div class="book-end">The End<small>The doors are open. Your desk will be here tomorrow.</small></div>':'<div class="book-end"><small>'+(!demo?'The rest is under seal':'End of the sample')+'</small>'+(demo?'Read your own story':last===CHAPTERS.length-1?'The ending opens after level 2,000':'Chapter '+(last+2)+' opens after level '+(last+1)*10)+'</div>')+
+ (complete?'<div class="book-end">The End<small>The doors are open. Your desk will be here tomorrow.</small></div>':'<div class="book-end"><small>'+(!demo?'The rest is under seal':'End of the sample')+'</small>'+(demo?'Read your own story':last===CHAPTERS.length-1?'The ending opens after level '+(CHAPTERS.length*10).toLocaleString('en-US'):'Chapter '+(last+2)+' opens after level '+(last+1)*10)+'</div>')+
  '<div class="story-foot"><button data-action="'+(demo?'mail-demo':'mail')+'">Night Mail</button><button data-action="book-start">↑ First page</button><button data-action="'+(demo?'journal':'medals')+'">'+(demo?'My storybook':'My medals')+'</button></div></div></section>';
 }
