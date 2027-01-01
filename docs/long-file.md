@@ -71,4 +71,4 @@ node tune-levels.mjs verify 3001 10000 checks.json
 ALL=1 node long-file-test.mjs checks.json
 ```
 
-Progress is saved after every level. Run the same command again to continue.
+Progress is saved after every level. Run the same command again to continue. Expect roughly five hours with four workers on an idle four-core machine. The estimate comes from a timed 30-level run and the repair rate in 1,001–2,000.
