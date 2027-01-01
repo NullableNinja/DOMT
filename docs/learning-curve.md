@@ -91,26 +91,26 @@ These numbers come from 238,400 simulated plays, 200 on each level. The player s
 | 1–10 | 10 | 97% | 91% | 4.3 | 32% | 37% | 39 |
 | 11–40 | 30 | 91% | 87% | 4.4 | 27% | 38% | 52 |
 | 41–100 | 60 | 86% | 68% | 4.8 | 24% | 36% | 69 |
-| 101–300 | 200 | 83% | 58% | 4.5 | 23% | 41% | 73 |
+| 101–300 | 200 | 83% | 58% | 4.4 | 23% | 41% | 72 |
 | 301–500 | 200 | 83% | 56% | 4.7 | 22% | 39% | 76 |
 | 501–700 | 200 | 83% | 50% | 4.7 | 22% | 38% | 75 |
 | 701–900 | 200 | 82% | 57% | 4.8 | 22% | 37% | 78 |
-| 901–1000 | 100 | 81% | 53% | 4.7 | 21% | 38% | 79 |
+| 901–1000 | 100 | 81% | 53% | 4.6 | 21% | 38% | 79 |
 
 | Kind | Count | Wins | Lowest | Moves left | Share of budget | Wins with 3 or fewer left | Seconds |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Guided lessons | 5 | 97% | 96% | 4.2 | 29% | 38% | 42 |
-| First appearance | 52 | 92% | 86% | 4.9 | 28% | 34% | 55 |
-| Practice | 151 | 92% | 85% | 5.3 | 29% | 30% | 59 |
+| First appearance | 52 | 92% | 86% | 4.8 | 28% | 34% | 55 |
+| Practice | 151 | 92% | 85% | 5.2 | 28% | 31% | 59 |
 | Openers | 98 | 92% | 85% | 5.9 | 27% | 27% | 67 |
 | Breathers | 81 | 92% | 86% | 4.9 | 27% | 35% | 59 |
 | Normal | 381 | 81% | 73% | 4.6 | 21% | 39% | 79 |
-| Peaks (slot 9) | 96 | 68% | 60% | 3.6 | 16% | 49% | 89 |
+| Peaks (slot 9) | 96 | 68% | 60% | 3.6 | 16% | 50% | 89 |
 | Showpieces | 18 | 80% | 74% | 5.2 | 22% | 37% | 85 |
-| Hard files | 18 | 59% | 50% | 3.0 | 14% | 59% | 85 |
+| Hard files | 18 | 59% | 50% | 2.9 | 14% | 60% | 84 |
 | Bosses | 100 | 76% | 67% | 3.6 | 17% | 50% | 88 |
 
-44 levels are more than five points outside their planned win range, or leave clearly more spare moves than planned. Two hundred plays can miss by three points through luck alone. Look at these first: 63 (79%, 5 left), 69 (68%, 5 left), 128 (83%, 11 left), 129 (75%, 5 left), 135 (78%, 11 left), 170 (80%, 4 left), 173 (91%, 17 left), 179 (70%, 3 left), 223 (78%, 4 left), 226 (62%, 3 left), 262 (80%, 4 left), 276 (63%, 5 left), 283 (80%, 6 left), 309 (65%, 4 left), 332 (84%, 5 left), 345 (78%, 11 left), 368 (78%, 4 left), 378 (92%, 10 left), 389 (74%, 5 left), 405 (81%, 6 left), 469 (65%, 7 left), 483 (82%, 5 left), 520 (78%, 3 left), 529 (65%, 6 left), 539 (63%, 4 left), 549 (69%, 4 left), 559 (71%, 4 left), 566 (84%, 7 left), 598 (83%, 6 left), 606 (85%, 5 left), 629 (70%, 7 left), 632 (83%, 6 left), 639 (66%, 6 left), 648 (81%, 13 left), 674 (93%, 8 left), 689 (63%, 6 left), 690 (82%, 4 left), 708 (77%, 7 left), 709 (66%, 4 left), 776 (57%, 4 left), 799 (67%, 4 left), 856 (79%, 12 left), 926 (53%, 4 left), 998 (79%, 5 left).
+31 levels are more than five points outside their planned win range, or leave clearly more spare moves than planned. Two hundred plays can miss by three points through luck alone. Look at these first: 63 (77%, 6 left), 69 (68%, 5 left), 128 (78%, 9 left), 129 (69%, 4 left), 135 (83%, 8 left), 170 (80%, 4 left), 179 (70%, 3 left), 223 (78%, 4 left), 226 (62%, 3 left), 262 (80%, 4 left), 283 (80%, 6 left), 309 (65%, 4 left), 345 (78%, 11 left), 378 (92%, 10 left), 389 (74%, 5 left), 469 (65%, 7 left), 483 (87%, 6 left), 529 (69%, 6 left), 539 (71%, 6 left), 549 (69%, 4 left), 566 (84%, 7 left), 598 (83%, 6 left), 629 (66%, 6 left), 632 (80%, 5 left), 639 (65%, 5 left), 648 (81%, 13 left), 689 (63%, 6 left), 709 (66%, 4 left), 799 (67%, 4 left), 856 (79%, 12 left), 926 (53%, 4 left).
 
 ## Tuning it again
 
