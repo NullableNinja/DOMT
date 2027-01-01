@@ -4,6 +4,8 @@ Check a boss off when both master PNGs are published and pass the frame checks. 
 
 **19 of 19 pairs checked. All 38 sheets are ready for review.** See the [Claude handoff](boss-sprites-claude.md) for the frame order and integration checks.
 
+[View all 228 frames on one sheet](boss-roster.jpg). Each row follows the checklist below, with six combat poses on the left and six portrait expressions on the right.
+
 ## Production checklist
 
 - [x] **Redline** · ID 24 · `#test/boss-30` · Slash with a giant red pencil. [Combat](../art-source/boss-redline.png) · [Portraits](../art-source/boss-redline-portraits.png)

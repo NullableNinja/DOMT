@@ -1,6 +1,6 @@
 # Claude handoff for Dept. of Matching Things
 
-Please integrate the boss art from `NullableNinja/DOMT` branch `codex/boss-sprites` into your current UI branch for preview. Fetch the branch and read [the agenda](boss-art-agenda.md) and [the existing UI notes](employee-benefits-ui.md). Bring across the checked master pairs and their supporting docs and check script. Preserve your UI changes. Keep the art branch available for more pairs. Redline and Emberfold are the first two. Leave production and GitHub Pages unchanged.
+All 19 boss pairs are on `codex/boss-sprites` in `NullableNinja/DOMT`. Use the [agenda](boss-art-agenda.md) to find a character, or [review all 228 frames](boss-roster.jpg). The branch includes the PNG masters, runtime WebPs, sprite map and offline bundle. Preserve concurrent UI work and use the private preview for integration testing.
 
 ## Read each frame directly
 
@@ -30,10 +30,9 @@ For each checked entry, use `art-source/boss-<key>.png` for combat and `art-sour
 3. Try `#test/boss-10` for Emberfold and `#test/boss-30` for Redline. Verify a boss without new art too. Check normal campaign arrival and victory separately because practice skips parts of the presentation.
 4. Check narrow portrait layouts, motion disabled, offline relaunch and an existing save after upgrade. Send Tommy the preview branch, screenshots or a short recording, test results and any open issues. Wait for approval before publishing live.
 
-## Integrated so far
+## Integration status
 
-- `dist/boss-art.mjs` and `dist/boss-art.css` draw every boss by sprite ID. All 19 have an attack mark. Bosses without a sheet keep their staff art and still leap over the board.
-- To add a finished pair, check it off in the agenda, run `node tools/build-boss-art.mjs`, then `node make-worker.mjs` and `node boss-art-test.mjs`. Nothing else needs editing.
-- Each pair adds about 155 KB to the offline game. All 19 will add about 3 MB.
-- Redline's portraits change with his lines (`moodOf` in `dist/redline-story.mjs`).
-- Branch `claude/boss-preview` holds this work. It is not in production.
+- All 19 roster IDs resolve to combat and portrait sheets. Their 38 runtime WebPs total 3,503,532 bytes. The original Redline and Emberfold files are unchanged.
+- The existing renderer selects poses and expressions. Redline’s dialogue uses `moodOf` in `dist/redline-story.mjs`. Availability of all the sheets does not imply a new dialogue scene for each character.
+- When merging into a newer game build, regenerate the offline files with `node make-worker.mjs` after resolving the UI changes. Run `node tools/check-boss-art.mjs`, `node boss-art-test.mjs`, `node offline-test.mjs` and `node portable-test.mjs`.
+- The art branch is separate from production.
