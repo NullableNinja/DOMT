@@ -57,12 +57,14 @@ function prizes(v,steps){
 }
 const spoken=(story,i)=>{const l=lineOf(story,i);return l.name?'<b>'+l.name+'</b> “'+l.text+'”':l.text};
 // On an everyday win it takes the place of the plain sentence, so the sheet gets no longer.
-export function caseLine(s,b,inline=false){
+// A loss sheet has more to hold, so there it stays on one line. The story waits on the Events page.
+export function caseLine(s,b,how=''){
  const v=caseReceipt(s,b);if(!v)return '';
  const art='<span class="cw-art" aria-hidden="true">'+itemArt(v.story.id)+'</span>';
- const text=v.line>=0?spoken(v.story,v.line)+' <em>'+prizes(v,v.steps)+'</em>':
+ const short=how==='short';
+ const text=short?v.line>=0?'<b>+'+v.found+'</b> <em>'+prizes(v,v.steps)+'</em>':'<b>+'+many(v.story,v.found)+'</b>'+(v.next?' · '+v.n+' of '+v.next[0]:''):v.line>=0?spoken(v.story,v.line)+' <em>'+prizes(v,v.steps)+'</em>':
   '<b>+'+many(v.story,v.found)+(v.double?', counted double':'')+'.</b> '+(v.next?v.next[0]-v.n+' more for the next page.':'');
- return inline?'<span class="cw-note">'+art+text+'</span>':'<p class="cw-line'+(v.line>=0?' told':'')+'">'+art+'<span>'+text+'</span></p>';
+ return how===true?'<span class="cw-note">'+art+text+'</span>':'<p class="cw-line'+(short?' short':v.line>=0?' told':'')+'">'+art+'<span>'+text+'</span></p>';
 }
 
 /* ---- Events page ---- */

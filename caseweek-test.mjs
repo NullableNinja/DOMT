@@ -92,7 +92,7 @@ for(const [n,coins,cut,rose] of [[0,0,0,false],[1,15,1,true],[5,0,1,true],[13,0,
  const again=clone(s);prepBenefits(again);assert.deepEqual(wealth(again),wealth(s));caseNewsSeen(again);prepBenefits(again);assert.ok(!caseNews(again));
 }
 // A new player meets it as a normal introduction at level 29, without the Shredder's news.
-{const s=save(1);assert.ok(!caseNews(s));s.highest=29;s.schedule.open={shuffle:3,tools:9,staff:16,payday:23};s.journey=null;
+{const s=save(1);assert.ok(!caseNews(s));s.highest=29;s.schedule.open={shuffle:3,tools:9,staff:16,payday:23,card:13};s.journey=null;
  assert.equal(dueIntro({...s,highest:32})?.id,'shredder');s.highest=32;introduce(s,'shredder');assert.ok(!caseNews(s));assert.equal(markItems(s,makeLevel(32),DAY),ITEMS);
 }
 // Bad records are refused, and a cloud copy may never take anything away.

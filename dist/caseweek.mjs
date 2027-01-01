@@ -5,7 +5,7 @@
 // out the same with or without them. See caseweek-test.mjs.
 import {isOpen} from './schedule.mjs';
 import {weekOf} from './events.mjs';
-import {CAMPAIGN,longPage} from './level-catalog.mjs';
+import {toughKind} from './tough.mjs';
 import {STORIES} from './caseweek-story.mjs';
 
 const localDay=(d=new Date())=>Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000;
@@ -22,14 +22,8 @@ export const LAST=STEPS.at(-1)[0],ROSE_COINS=40;
 const TOOL={cut:'Scissors',cross:'Crosscut'};
 export const prizeName=p=>p.coins?p.coins+' coins':p.tool?'1 '+TOOL[p.tool]:'a rosette';
 
-// Levels planned to be hard count double. Same rule as toughKind() in tough.mjs (the Tough
-// file stamp, built on another branch). Use that one here once both are merged.
-export function isTough(level){
- if(!(level>40))return false;
- if(level>1000&&level<=CAMPAIGN.length)return level%10===9||level>2000&&level%50===35;
- const page=level<=1000?CAMPAIGN[level-1]:longPage(level);
- return ['peak','hard'].includes(level<=1000?page.kind:page?.tuned?page.part:'');
-}
+// Tough files count double.
+export const isTough=level=>!!toughKind(level);
 export const worth=b=>isTough(b.level)?2:1;
 
 // save.benefits.case = {weeks:{week:{n: items counted, p: steps paid, r: rosette paid}}, roses, news}

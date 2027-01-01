@@ -11,7 +11,7 @@ const has=(mask,bit)=>Math.floor(mask/bit)%2===1;
 const bits=mask=>{let n=0;for(;mask;mask=Math.floor(mask/2))n+=mask%2;return n};
 
 export const TOOLS={cut:'Scissors',cross:'Crosscut',prism:'Confetti'};
-export const CARD=[[3,{coins:20}],[7,{tool:'cut'}],[12,{coins:40}],[18,{tool:'cross'}],[24,{coins:60,seal:true}]];
+export const CARD=[[2,{coins:20}],[7,{tool:'cut'}],[12,{coins:40}],[18,{tool:'cross'}],[24,{coins:60,seal:true}]];
 export const GOAL_PRIZES=[{coins:20},{coins:20},{coins:20}],ALL_THREE={tool:'cross'};
 // Coins for the first mini game of the day, by how well it went.
 export const GAME_PRIZES=[10,15,25];
@@ -121,21 +121,23 @@ export function countGoals(s,add,day=localDay()){
 }
 // A practice board never counts. Real weekly races use the practice slot, so ask the board.
 export const counts=(s,b)=>s.mode!=='trial'||b.practiceWeek===false||b.practiceRival===false;
-let fresh=false;
+let fresh={};
 export function finishLevel(s,b,stars,day=localDay()){
  if(!s.events||b.status==='playing'||!counts(s,b))return '';
  let note='';
- if(isOpen(s,'card')){
+ const won=b.status==='won';
+ // The first win of the day clocks Pip in. Any real win counts, old levels too.
+ if(won&&isOpen(s,'card')){
   const card=openCard(s,day),bit=dateBit(day);
-  if(!has(card.d,bit)){card.d+=bit;fresh=true;note='Time card stamped · '+days(bits(card.d))}
+  if(!has(card.d,bit)){card.d+=bit;fresh={page:true,clock:true};note='Clocked in · '+days(bits(card.d))}
  }
- const won=b.status==='won',add=won?{wins:+!b.payday,bosses:+(b.boss!==null),stars:['journey','replay','challenge'].includes(s.mode)?stars:0,dailies:+(s.mode==='challenge'&&!s.day?.won)}:{};
+ const add=won?{wins:+!b.payday,bosses:+(b.boss!==null),stars:['journey','replay','challenge'].includes(s.mode)?stars:0,dailies:+(s.mode==='challenge'&&!s.day?.won)}:{};
  const done=countGoals(s,add,day);
  return done.length?'Weekly goal done · '+done[0]:note;
 }
 export const days=n=>n+(n===1?' day':' days');
-// True once after a new stamp, so the page can show it landing.
-export const freshStamp=()=>{const was=fresh;fresh=false;return was};
+// True once after a new stamp for each place that shows it landing.
+export const freshStamp=(where='page')=>{const was=!!fresh[where];fresh[where]=false;return was};
 
 export function cardView(s,day=localDay()){
  const card=cardAt(s,day),list=[];
@@ -150,7 +152,7 @@ export function goalView(s,day=localDay()){
 }
 // Months whose seal was earned, newest last.
 export const seals=s=>Object.entries(s.events?.cards||{}).filter(([,c])=>has(c.p,16)).map(([id])=>+id).sort((a,b)=>a-b);
-export const eventsReady=(s,day=localDay())=>!!s.events&&(isOpen(s,'card')&&cardView(s,day).ready||!!goalView(s,day)?.ready);
+export const eventsReady=(s,day=localDay())=>!!s.events&&(isOpen(s,'card')&&isOpen(s,'events')&&cardView(s,day).ready||!!goalView(s,day)?.ready);
 export function collect(s,what,day=localDay()){
  if(!s.events||!isOpen(s,what))return '';
  return total(what==='card'?payCard(s,openCard(s,day)):payWeek(s,openWeek(s,day)));

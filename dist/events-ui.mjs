@@ -35,7 +35,7 @@ function choose(list){
  const pick=list.find(x=>x.ready)||list.find(x=>x.open);
  return x=>x===pick?'red':x.ready||x.open?'':'plain';
 }
-function timeCard(s,draw,tone,date){
+export function timeCard(s,draw,tone,date){
  const day=dayIndex(date),month=date.getFullYear()*12+date.getMonth(),v=cardView(s,day),short=MONTHS[month%12].slice(0,3),n=v.list.length,fresh=freshStamp();
  const gift=Object.fromEntries(CARD);
  const slots=Array.from({length:24},(_,i)=>{
@@ -45,7 +45,7 @@ function timeCard(s,draw,tone,date){
    (stamp?'<span class="ev-stamp" style="--r:'+((stamp*37)%22-11)+'deg"><small>'+short+'</small><b>'+stamp+'</b></span>':'<em>'+at+'</em>')+
    '<span class="sr-only">'+(stamp?'Stamped '+short+' '+stamp+'. ':'')+(prize?'Prize at '+at+' days: '+prizeText(prize)+(paid?', collected':''):'')+'</span></li>';
  }).join('');
- const line=v.stamped?'Stamped for today. ':'Finish any level to stamp today. ';
+ const line=v.stamped?'Stamped for today. ':'Win any level to stamp today. ';
  return '<article class="ev-card"><header><h3>'+MONTHS[month%12]+' time card</h3><b>'+days(n)+'</b></header><ol>'+slots+'</ol>'+
   '<p>'+line+(v.ready?'A prize is ready!':v.next?days(v.next[0]-n)+' more for '+(v.next[1].seal?'the month seal':prizeText(v.next[1]))+'.':'Your card is full. Lovely work.')+'</p>'+
   (v.ready?go('Collect','data-action="event-collect" data-id="card"',tone):v.stamped?'':go('Play level '+s.highest,'data-action="resume"',tone))+
@@ -96,7 +96,7 @@ export function eventsPage(s,draw,date=new Date()){
  const later=[['daily','Case of the Day',icon(1)],['events','Weekly contests',draw(24)],['card','Time card',icon(1)],['games','Mini games',gem(1,'plane')],['goals','Weekly goals',icon(7)]].find(([id])=>!isOpen(s,id));
  return '<section class="tb ev" style="'+worldStyle(0)+'"><header class="tb-head"><h1 class="tb-sign">Events</h1></header>'+
   (isOpen(s,'shredder')?caseCard(s,draw,index,ready?'':'red'):'')+
-  (weekly||card?'<nav class="ev-jump" aria-label="Jump to">'+[...(day?[['today','Today',todayDone+' of '+todayAll+' done',list.errands.ready]]:[]),...(extras?[['week','Extras',goals?met+' of 3 goals':'2 contests',list.goals.ready]]:[]),...(card?[['month','Month',days(card.list.length),list.card.ready]]:[])]
+  ([day,extras,card].filter(Boolean).length>1?'<nav class="ev-jump" aria-label="Jump to">'+[...(day?[['today','Today',todayDone+' of '+todayAll+' done',list.errands.ready]]:[]),...(extras?[['week','Extras',goals?met+' of 3 goals':'2 contests',list.goals.ready]]:[]),...(card?[['month','Month',days(card.list.length),list.card.ready]]:[])]
    .map(([id,name,note,ready])=>'<button data-action="event-jump" data-id="'+id+'"'+(ready?' class="ready"':'')+'><b>'+name+'</b><small>'+(ready?'Prize ready!':note)+'</small></button>').join('')+'</nav>':'')+
   (todayRows.length?'<h2 class="tb-label" id="ev-today">Today<span>'+date.toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'})+'</span></h2>'+todayRows.join(''):'')+
   (weekRows.length?'<details class="cw-extras" id="ev-week"'+(list.goals.ready?' open':'')+'><summary><b>Weekly extras</b><small>'+extras+'</small></summary>'+weekRows.join('')+'</details>':'')+
