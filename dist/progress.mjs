@@ -1,7 +1,10 @@
 import {orderFor,trackOrder} from './orders.mjs';
+import {ownMoves} from './spend.mjs';
+import {countGoals} from './events.mjs';
 // Save data and rewards stay independent of the view and the animation loop.
 import {NEW_CHAPTERS,BOSSES,COMP,officeStatus,EQUIPMENT} from './office.mjs';
-import {CAMPAIGN,CAMPAIGN_LENGTH} from './level-catalog.mjs';
+import {CLASSIC,CAMPAIGN_LENGTH} from './level-catalog.mjs';
+import {keepFolds} from './curriculum.mjs';
 import {makeLevel,suggest,move,bookFolds} from './engine.mjs';
 const memos=[
  ['Welcome to Lost & Found. Your first assignment is to find the rest of the office.','Pip dives into the returns bin and comes up wearing twelve identification badges.','Someone filed the fire exit under F. Something filed under F is smoking.'],
@@ -59,7 +62,7 @@ export const dayIndex=(date=new Date())=>Date.UTC(date.getFullYear(),date.getMon
 export function init(s){
  s.paydays??={};s.streak??=0;
  const migrated=s.version===1||s.version==null&&s.highest>1;
- s.version=2;s.mastery??={};
+ s.version=2;s.mastery??={};keepFolds(s);
  s.stats={clears:0,made:0,fired:0,paired:0,bestChain:0,score:0,skills:0,prisms:0,dailies:0,...s.stats};
  s.bests??={};s.medals??={};s.milestones??={};s.days??={last:-2,run:0,best:0};
  s.companions??={0:1};s.companions[0]??=1;
@@ -98,7 +101,7 @@ const requests=[
  'Locate the employee who keeps clocking in as Tomorrow.',
  'The ink department has run out of the letter I.'
 ];
-const dailyPool=CAMPAIGN.slice(0,300).flatMap((p,i)=>p.colors===5&&i>4&&i!==7&&(i+1)%10!==0?[i+1]:[]);
+const dailyPool=CLASSIC.slice(0,300).flatMap((p,i)=>p.colors===5&&i>4&&i!==7&&(i+1)%10!==0?[i+1]:[]);
 // Prevalidated dates use tiny base-20 offsets to keep startup cheap on mobile.
 // Each day has a unique variant, a legal initial Book Fold and a no-tool win
 // with >=3 moves to spare. Outside this range use the local solver at launch.
@@ -207,8 +210,10 @@ export function recordMove(s,board,frames,skill=false,tool=false,index=dayIndex(
  st.clears+=count;st.prisms+=prisms;st.bestChain=Math.max(st.bestChain,board.combo);
  d.pieces+=count;d.combo=Math.max(d.combo,chain);
  for(const [k,n] of Object.entries({made,fired,paired})){st[k]+=n;d[k]+=n}
+ countGoals(s,{clears:count,made,fired,paired,skills:+skill},index);
 }
-export function starsFor(b){return b.moves>=Math.ceil(b.initialMoves*.25)?3:b.moves>=Math.ceil(b.initialMoves*.1)?2:1}
+// Bought moves never earn stars.
+export function starsFor(b){const left=ownMoves(b);return left>=Math.ceil(b.initialMoves*.25)?3:left>=Math.ceil(b.initialMoves*.1)?2:1}
 export function finishBoard(s,b,index=dayIndex()){
  if(b.rewarded||b.status==='playing')return false;
  b.rewarded=true;b.reward=0;

@@ -84,7 +84,7 @@ const mistakes=[
  [16,'Byte','Pest Control','Found the bug. Built it a terrarium.'],
  [23,'CEO','Unpaid Intern','Asked for a raise. Approved it personally.']
 ];
-function printInfo(id){
+export function printInfo(id){
  const i=+id.slice(1),t=id[0],r=t==='r',h=t==='h',m=mistakes[i-1];
  const title=r?rush[i-1]:h?tales[i-1][0]:m[1];
  const type=r?'Rival portrait':h?'Holographic stamp':'Incorrect ID';
@@ -101,7 +101,7 @@ export function mailArt(i){
  const k=i-1;
  return '<span role="img" aria-label="'+tales[k][0]+'" class="ah-art" style="--x:'+k%3*50+'%;--y:'+Math.floor(k/3)*(100/3)+'%"></span>'
 }
-function printArt(id,draw){
+export function printArt(id,draw){
  const {i,t,title,sub}=printInfo(id);
  return '<span class="ah-print ah-'+t+'">'+(t==='r'?redPortrait(i):t==='h'?mailArt(i)+stampArt(i):draw(mistakes[i-1][0]))+
   '<span class="ah-nr">'+(t==='r'?'R':t==='h'?'H':'ID')+' · '+pad(i)+'</span><strong>'+title+'</strong>'+(t==='e'?'<small>'+sub+'</small>':'')+'</span>'

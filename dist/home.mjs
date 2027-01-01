@@ -10,6 +10,7 @@ import {availableSecrets} from './overtime.mjs';
 import {staffSummary} from './staffbenefits.mjs';
 import {weekSummary} from './weekend.mjs';
 import {isOpen,opensText} from './schedule.mjs';
+import {ownedItems,rewardsReady} from './collect.mjs';
 
 // The first three levels are only the office, Pip and Play.
 export const firstDays=save=>save.highest<4;
@@ -65,7 +66,7 @@ export function drawerView(save,page,streak,stamp,install=''){
  const unread=availableSecrets(save).filter(i=>!save.extras.read[i]).length;
  const file=(action,art,name,note,attrs='',feature='')=>{const open=!feature||isOpen(save,feature);return '<button data-action="'+action+'" '+attrs+(open?'':' class="later"')+'>'+art+'<span><b>'+name+'</b><small>'+(open?note:opensText(save,feature))+'</small></span></button>'};
  return '<div class="hm-files"><h2>Drawer</h2>'+streak+'<div>'+
-  file('chapters',icon(0),'Storybook','Read the case so far')+file('album',icon(2),'Stamps',Object.keys(save.stamps).length+' collected','','stamps')+
+  file('chapters',icon(0),'Storybook','Read the case so far')+file('collection',icon(2),'Collection',isOpen(save,'gold')?rewardsReady(save)?'Reward to collect!':ownedItems(save).size+' found':'','','gold')+
   (stamp?file('stamp',icon(7),'Bonus case',stamp.name,'data-id="'+stamp.id+'"','stamps'):'')+
   file('paydays',icon(6),'Payday','Collect coins','','payday')+file('extras',icon(1),'After Hours',unread?unread+' unread letter'+(unread===1?'':'s'):'Letters, races and prints','','mail')+
   file('train',icon(5),'Training','Practice each rule')+file('jump',icon(4),'Practice','Play any level')+

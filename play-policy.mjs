@@ -1,6 +1,7 @@
 // A deliberately fallible match-three player. The policy sees only the current
 // board. It never executes candidate moves or peeks at the random refill stream.
 import {legalMoves} from './dist/engine.mjs';
+import {isMail,mailAims} from './dist/mailroom.mjs';
 function visibleMatch(s,i,color,omit,hits){
  const {n,tiles:t}=s;
  const eq=j=>j!==omit&&t[j]?.c===color&&t[j].p!=='prism';
@@ -39,7 +40,17 @@ function readBoard(s){
   if(j+n<mask.length)close[j+n]+=.77*v;
  }
  for(const seam of s.seams||[])if(seam.hp){value[seam.a]+=3;value[seam.b]+=3}
- if(s.concept){
+ // Mail marks. The player aims at the glowing spaces and keeps a lost letter
+ // out of ordinary matches. Nothing here looks past the visible board.
+ if(isMail(s)){
+  const c=s.concept;
+  for(const i of mailAims(s))value[i]+=c.id==='postage'?9:14;
+  if(c.id==='letters')c.spots.forEach((i,k)=>{
+   if(c.home[k])return;
+   value[i]-=12;
+   for(let j=i+2*n;mask[j];j+=n)value[j]+=5;
+  });
+ }else if(s.concept){
   const {id,spots,inks}=s.concept,done=s.goals[0].done;
   const targets=id==="pin"?spots.slice(done%2?3:1,done%2?5:3):id==="ticket"?[spots[done]]:spots;
   for(const spot of targets)value[spot]+=id==="blot"&&inks.includes(tiles[spot]?.c)?3:14;

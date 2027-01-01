@@ -3,7 +3,8 @@
 import {ICON} from './desk.mjs';
 import {icon} from './book.mjs';
 import {gem} from './art.mjs';
-import {coinArt,superArt} from './cashart.mjs';
+import {coinArt} from './cashart.mjs';
+import {ballArt,litTiles} from './ball.mjs';
 import {shredder} from './benefits-ui.mjs';
 import {COMP,officeStatus} from './office.mjs';
 import {availableSecrets,mailArt} from './overtime.mjs';
@@ -23,10 +24,10 @@ const CARDS={
  payday:{text:'Six moves, no goals, just coins: find Payday rooms in the Drawer.',art:()=>coinArt(),
   label:'Ready for you',kept:s=>count(1+bosses(s).filter(n=>s.paydays[n]==null).length,'room')},
  shredder:{text:'Every obstacle you destroy feeds the Shredder, and it pays out on its own.',art:()=>shredder(),label:'Already paid',kept:paid},
- streak:{text:'Win 10 new levels in a row and your first Confetti each turn bursts twice.',art:()=>superArt(),label:'Your streak',kept:s=>count(s.streak,'win')},
+ streak:{text:'Each new level you win lights one tile. Light all 10 in a row and your first Confetti each turn bursts twice.',art:s=>ballArt(litTiles(s)||4,0),label:'Already lit',kept:s=>count(litTiles(s),'tile')},
  hq:{text:'Your wins have been repairing the office, so stop by the HQ tab to look around and decorate.',art:()=>icon(2),
   label:'Repaired so far',kept:s=>count([0,1,2,3,4,5].reduce((n,i)=>n+officeStatus(s,i).stage,0),'corner')},
- gold:{text:'Spot a gold piece with a star? Match it like any other to keep it.',art:()=>'<span class="eb-foil">'+gem(0)+'<i></i></span>',
+ gold:{text:'Match a gold piece with a star to keep it. Everything you find goes in your Collection, in the Drawer.',art:()=>'<span class="eb-foil">'+gem(0)+'<i></i></span>',
   label:'Pip kept these for you',kept:s=>count(s.benefits.gold.reduce((a,b)=>a+b,0),'gold sheet')},
  stamps:{text:'Every boss you beat leaves a bonus puzzle in the Drawer, with a stamp to win.',art:()=>icon(7),label:'Ready for you',kept:s=>count(bosses(s).filter(n=>!s.stamps[n]).length,'puzzle')},
  seals:{text:'Levels marked with a gold seal have an extra goal, and it is always optional.',art:()=>'<b class="in-seal">✪</b>',label:'Already earned',kept:s=>count(Object.keys(s.mastery||{}).length,'seal')},
@@ -34,8 +35,11 @@ const CARDS={
  mail:{text:'Strange letters arrive after closing, and After Hours in the Drawer is where to read them.',art:()=>'<span class="in-mail">'+mailArt(1)+'</span>',label:'Waiting for you',kept:s=>count(availableSecrets(s).filter(i=>!s.extras.read[i]).length,'letter')},
  daily:{text:'The Daily tab has a new puzzle and a few paid errands every day.',art:()=>icon(1)},
  races:{text:'Redline thinks he can outscore you, so race him from After Hours in the Drawer.',art:(s,draw)=>draw(24),label:'Open now',kept:s=>count(Array.from({length:20},(_,i)=>i+1).filter(i=>rivalOpen(s,i)).length,'race')},
- events:{text:'Benefits now has a weekly contest, and Redline comes back every weekend.',art:(s,draw)=>draw(24)},
- shifts:{text:'Try the Shifts tab when you want a longer run with its own rules.',art:()=>icon(6)}
+ events:{text:'The Daily tab is now Events, with a weekly contest and a visit from Redline every weekend.',art:(s,draw)=>draw(24)},
+ shifts:{text:'Try the Shifts tab when you want a longer run with its own rules.',art:()=>icon(6)},
+ card:{text:'Finish any level and today gets a stamp on your time card, with prizes all month on the Events tab.',art:()=>icon(1)},
+ games:{text:'Three quick paper games are on the Events tab, and your best game each day pays coins.',art:()=>gem(1,'plane')},
+ goals:{text:'Three weekly goals are on the Events tab, and playing your usual levels fills them in.',art:()=>icon(7)}
 };
 const hired=s=>Object.keys(s.companions).map(Number).filter(i=>i);
 export const keptFor=(s,id)=>CARDS[id].kept?.(s)||'';
@@ -44,6 +48,11 @@ export function introCard(s,f,draw,room){
  return '<div class="dk-card in-card" data-intro="'+f.id+'" style="'+room+'"><span class="dk-tab">New at the office</span><div class="dk-sheet"><h2>'+f.name+'</h2>'+
   '<div class="dk-exhibit" aria-hidden="true">'+c.art(s,draw)+'</div><p class="dk-rule">'+c.text+'</p>'+
   (kept?'<p class="in-kept"><small>'+c.label+'</small><b>'+kept+'</b></p>':'')+'</div><button class="dk-go" data-action="intro-done">Got it</button></div>';
+}
+// For players who were past every level in the table when these arrived.
+export function newsCard(draw,room){
+ return '<div class="dk-card in-card" data-intro="news" style="'+room+'"><span class="dk-tab">New at the office</span><div class="dk-sheet"><h2>Events</h2>'+
+  '<div class="dk-exhibit" aria-hidden="true">'+icon(1)+gem(1,'plane')+icon(7)+'</div><p class="dk-rule">The Daily tab is now Events, with a time card, weekly goals and three mini games.</p></div><button class="dk-go" data-action="intro-done">Got it</button></div>';
 }
 export function laterCard(s,f,draw,room){
  return '<div class="dk-card in-card later" style="'+room+'"><span class="dk-tab">'+opensText(s,f.id)+'</span><div class="dk-sheet"><h2>'+f.name+'</h2>'+

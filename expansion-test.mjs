@@ -12,12 +12,13 @@ import {conceptMarks,conceptStatus} from './dist/futures.mjs';
 import {PACE} from './dist/pace.mjs';
 import {readSave,encodeSave} from './dist/transfer.mjs';
 import {theaterSample} from './dist/overtime.mjs';
+import {aimOf} from './tune-levels.mjs';
 import {benefitsScenes} from './dist/benefits-story.mjs';
-assert.equal(CAMPAIGN_LENGTH,2000);
-assert.equal(SHAPES.length,120);
+assert.equal(CAMPAIGN_LENGTH,3000);
+assert.equal(SHAPES.length,140);
 assert.equal(new Set(benefitsScenes.map(s=>s.line)).size,100);
 assert.equal(new Set(benefitsScenes.map(s=>s.remark)).size,100);
-assert.equal(CAMPAIGN.filter(b=>b.fastener).length,200);
+assert.equal(CAMPAIGN.slice(0,2000).filter(b=>b.fastener).length,200);
 assert.equal(PACE.length,CAMPAIGN_LENGTH);
 assert.equal(VOLUMES.length,60);
 assert.equal(CHAPTERS.length,300);
@@ -69,7 +70,7 @@ for(let level=1001;level<=2000;level++){
    assert.deepEqual(suggest(copy),suggest(b));tried=true;
   }
  }
- assert.equal(b.status,'won',String(level));assert.ok(b.moves>=7);
+ assert.equal(b.status,'won',String(level));assert.ok(b.moves>=3);
  assert.ok(finishBoard(profile,b));assert.ok(!finishBoard(profile,b));
  const restored=await roundtrip(profile);
  assert.equal(restored.journey.status,'won');assert.deepEqual(restored.journey.concept,b.concept);
@@ -77,11 +78,11 @@ for(let level=1001;level<=2000;level++){
 }
 // Before this expansion, 1001–2000 were generated. Do not replace a player's
 // live board just because today's level catalog now has a different recipe.
-for(const level of [1001,1010,1251,1501,1751,2000,2001,10000]){
+for(const level of [1001,1010,1251,1501,1751,2000,2001,3001,10000]){
  const original=makeLevel(level,5,{overtime:true}),spec=endlessPage(level,5);
  assert.equal(original.shape,spec.shape);
  assert.equal(original.recipe,spec.recipe);
- if(level>2000)assert.deepEqual(original,makeLevel(level,5));
+ if(level>CAMPAIGN_LENGTH)assert.deepEqual(original,makeLevel(level,5));
  const {a,b}=legalMoves(original)[0];
  profile.highest=level;
  profile.journey=prepBoard(profile,{...original,partner:0,uses:0});
@@ -98,6 +99,7 @@ if(process.argv[2]){
  const cases=JSON.parse(readFileSync(process.argv[2]));
  assert.equal(cases.length,1000);
  let wins=0;
+ const off={win:[],left:[],close:[]};
  for(const [i,item] of cases.entries()){
   const n=1001+i;
   assert.equal(item.level,n);assert.equal(item.moves,makeLevel(n).moves+2);
@@ -105,8 +107,17 @@ if(process.argv[2]){
   const scores=item.rows.map(r=>r[0]);
   const times=item.rows.map(r=>r[2]).sort((a,b)=>a-b);
   assert.equal(PACE[n-1],Math.round(times[99]));
-  assert.ok(scores.filter(Boolean).length>=130,'Review '+n);
+  // These players never took part in setting the budgets.
+  const aim=aimOf(n),left=item.rows.filter(r=>r[0]).map(r=>item.moves-r[3]).sort((a,b)=>a-b),rate=left.length/200;
+  assert.ok(rate>=.5,'Under half won '+n);
+  if(rate<aim.min-.05||rate>aim.max+.05)off.win.push(n);
+  if(left[(left.length-1)>>1]/item.moves>aim.left+.05)off.left.push(n);
+  if(aim.close&&left.filter(k=>k<=3).length/left.length<.3)off.close.push(n);
   wins+=scores.filter(Boolean).length;
  }
+ console.log('Levels outside their range:',JSON.stringify(off));
+ // Half of the boards with too many moves left are short rests, which swing more.
+ for(const [key,most] of Object.entries({win:100,left:160,close:100}))assert.ok(off[key].length<=most,'Too many levels miss on '+key);
+ assert.ok(wins/200000>.78&&wins/200000<.83,'Win rate drifted');
  console.log(wins+'/200000 visible-board wins. Timing and move limits match the shipped deals.');
 }

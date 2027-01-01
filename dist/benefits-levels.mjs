@@ -96,8 +96,10 @@ export function drawBenefits(campaign,shapes,recipes,page,debuts){
      if(sheet)break;
     }
     if(!sheet)throw Error('Missing layout at '+level);
-    const [seed,moves,colors]=benefitsBudgets[level-1001];
+    const [seed,moves,colors,goal,obstacles]=benefitsBudgets[level-1001];
     Object.assign(sheet,{seed,moves,colors});
+    if(goal)Object.assign(sheet,boss?{bossHP:goal}:{collection:goal,collectFoil:true});
+    if(obstacles)sheet.amount=obstacles;
     campaign.push(sheet);
    }
   }
