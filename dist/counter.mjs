@@ -10,7 +10,7 @@ const action=(key,title,kind='ct-go')=>'<button type="button" class="'+kind+'" d
 const header=(label,title,detail)=>`
  <header class="ct-head">
   <div><span class="ct-tag">${label}</span><h2>${title}</h2><div class="ct-detail">${detail}</div></div>
-  <div class="ct-register">${tillArt()}</div>
+  <div class="ct-register" aria-hidden="true">${tillArt()}</div>
  </header>`;
 const balance=save=>'<span class="ct-balance">'+pay(save.coins)+'<small>Balance</small></span>';
 const activeRoom=save=>save.payday?.status==='playing'&&save.paydays?.[save.payday.payday]==null?save.payday:null;
@@ -70,8 +70,8 @@ export function paydayReceipt(save,s){
     <div class="ct-paid">${pay(total,practice?'':'+')}</div>
     <div><span>${practice?'Practice only':'New balance'}</span><strong>${practice?'No payout':amount(save.coins)+' coins'}</strong></div>
    </div>
-   ${action('shop','Supply shop')}
-   <div class="ct-pair">${action('paydays','Payday rooms','ct-next')}${action('map','Back to cases','ct-next')}</div>
+   ${action('map','Back to cases')}
+   <div class="ct-pair">${action('paydays','Payday rooms','ct-next')}${action('shop','Supply shop','ct-next')}</div>
   </section>`;
 }
 
@@ -110,6 +110,6 @@ export function paydayDesk(save){
    ${active?'':'<div class="ct-tip">Next room unlocks after case '+amount(next*10)+'.</div>'}
    ${banked.length?`<details class="ct-history"${banked.length<=3?' open':''}><summary>Banked rooms · ${amount(banked.length)}</summary>
     <ul class="ct-items">${banked.join('')}</ul></details>`:''}
-   <div class="ct-pair">${action('try-payday','Practice for free','ct-next')}${action('shop','Supply shop')}</div>
+   <div class="ct-pair">${action('try-payday','Practice for free','ct-next')}${action('shop','Supply shop','ct-next')}</div>
   </section>`;
 }

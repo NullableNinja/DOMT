@@ -51,7 +51,7 @@ export const milestones=roadmap.flatMap(([name,...pitches],index)=>pitches.map((
  name,title,rule,level:1001+index*1000+i*250
 })));
 export function planView(concepts){
- return '<span class="eyebrow">Design plan · 10,000 cases</span><h2>The long file</h2>'+
+ return '<h2><small>10,000 cases</small>The long file</h2>'+
  '<p>Cases 1–2,000 are in the campaign. Try each paper fastener here. The remaining rules are planned for later chapters. Endless cases start at 2,001.</p>'+
  '<p>Every 250 cases, introduce one rule on a quiet board. Add a variation every 50. Keep a boss and a bonus every ten.</p>'+
  roadmap.map(([name],i)=>'<details class="plan" '+(!i?'open':'')+'><summary><small>'+((i+1)*1000+1).toLocaleString()+'–'+((i+2)*1000).toLocaleString()+'</small>'+name+'</summary>'+
@@ -60,5 +60,5 @@ export function planView(concepts){
   return '<div><b>'+level.toLocaleString()+' · '+(trial?.name||title)+'</b><p>'+rule+'</p>'+
   (trial?'<button class="secondary" data-action="trial" data-id="future-'+trial.id+'">Practice</button>':'')+'</div>'
  }).join('')+'</details>').join('')+
- '<p>Case 10,000 brings back your rival for a final review of familiar rules.</p><button class="primary" data-action="close">Back to tests</button>'
+ '<p>Case 10,000 brings back your rival for a final review of familiar rules.</p><button class="primary sh-stick" data-action="close">Back to tests</button>'
 }
