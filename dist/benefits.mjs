@@ -8,6 +8,7 @@ import {prepWeek,validWeek} from './weekend.mjs';
 import {isOpen} from './schedule.mjs';
 import {markCoins} from './coins.mjs';
 import {prepCase,validCase,keepsCase,hasRose,markItems} from './caseweek.mjs';
+import {dealLadder} from './ladder.mjs';
 
 export const dies=['Paid in confetti','The missing staple','Recycled memo','Red tape','Carbon copy','Office party'];
 // The Shredder ran in three-day turns until the Case of the Week took over. Its records stay.
@@ -96,7 +97,7 @@ function deal(s,b,assist){
   if(extra){freeRetry(b,extra);s.benefits.help.used++}
  }
  if(b.level>=4&&b.level%4===0)gild(b,b.rng);
- markCoins(b);
+ markCoins(b);dealLadder(s,b);
 }
 export function collectBenefits(s,next,frames){
  if((s.mode!=='journey'||s.stars[next.level])&&!next.benefitDemo)return '';

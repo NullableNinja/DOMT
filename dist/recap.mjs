@@ -1,6 +1,6 @@
 // What happened since the player last saw Home. Nothing here is saved.
 import {coinArt} from './cashart.mjs';
-import {ballArt} from './ball.mjs';
+import {ballArt,nextText} from './ball.mjs';
 import {BOSSES} from './engine.mjs';
 import {isOpen} from './schedule.mjs';
 const stars=(s,from,to)=>{let n=0;for(let l=from;l<to;l++)n+=s.stars[l]||0;return n};
@@ -16,7 +16,7 @@ export function recapSlip(r){
  const hot=r.streak>=10,title=r.chapter?'Chapter '+r.chapter+' closed!':r.won===1?'Level '+r.from+' cleared!':r.won+' levels cleared!';
  return '<div class="hm-recap" role="status"><button class="hm-recap-close" data-action="recap-close" aria-label="Close">×</button><h2>'+title+'</h2>'+
   '<p>'+(r.stars?'<span><i aria-hidden="true">★</i><b>+'+r.stars+'</b><span class="sr-only"> stars</span></span>':'')+(r.coins?'<span>'+coinArt()+'<b>+'+r.coins+'</b><span class="sr-only"> coins</span></span>':'')+'</p>'+
-  (r.streak?'<button class="hm-ball'+(hot?' hot':'')+'" data-action="streak">'+ballArt(r.streak,r.was)+'<span><b>'+(hot?'Super Confetti is on!':r.streak+' of 10')+'</b><small>'+(hot?'Keep winning to keep it':'wins for Super Confetti')+'</small></span></button>':'')+'</div>';
+  (r.streak?'<button class="hm-ball'+(hot?' hot':'')+'" data-action="streak">'+ballArt(r.streak,r.was)+'<span><b>'+(hot?'Super Confetti is on!':r.streak+' of 10')+'</b><small>'+(hot?'Keep winning to keep it':nextText(r.streak))+'</small></span></button>':'')+'</div>';
 }
 export function showRecap(root,r,{moving=true}={}){
  const tags=[...root.querySelectorAll('.hm-tag')].filter(t=>+t.dataset.level>=r.from&&+t.dataset.level<r.from+r.won);

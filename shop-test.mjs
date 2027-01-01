@@ -68,10 +68,15 @@ const LAST=MONTHS.at(-1).at,css=readFileSync('dist/shop.css','utf8')+readFileSyn
  assert.ok(!canStart(s,{...s.journey,day:3})&&!canStart(s,{...s.journey,turn:1}));for(const mode of ['challenge','trial','bonus','rush','jam','payday'])assert.ok(!canStart({...s,mode},s.journey),mode);}
 
 // Streak saver: after a loss, once on a level, from the desk or straight from the coins.
-{const s=fresh(147,{streak:12,coins:150}),b=s.journey;b.status='lost';b.moves=0;finishBoard(s,b);
- assert.equal(s.streak,0);assert.equal(b.lostStreak,12);assert.ok(canRescue(s,b));assert.match(lossHelp(s,b),/streak of 12/);assert.ok(validRewards(s));assert.equal((await roundtrip(s)).journey.lostStreak,12);
+{const s=fresh(147,{streak:12,coins:80}),b=s.journey;b.status='lost';b.moves=0;finishBoard(s,b);
+ assert.equal(s.streak,5);assert.equal(b.lostStreak,12);assert.ok(canRescue(s,b));
+ // Going on costs 40 and keeps the streak, so nobody is sold an 80 coin saver beside it. One in the desk is still offered.
+ assert.match(lossHelp(s,b),/Keep your ball lit/);assert.doesNotMatch(lossHelp(s,b),/save-streak/);
+ b.boughtMoves=10;assert.match(lossHelp(s,b),/save-streak[^]*streak of 12/);assert.doesNotMatch(lossHelp(s,b),/ball lit|caught/);delete b.boughtMoves;
+ s.rewards={helpers:{saver:[1,0]}};assert.match(lossHelp(s,b),/save-streak/);assert.doesNotMatch(lossHelp(s,b),/ball lit|caught/);s.rewards={caught:5};
+ s.coins=20;assert.match(lossHelp(s,b),/Pip caught it at 5/);s.coins=80;assert.ok(validRewards(s));assert.equal((await roundtrip(s)).journey.lostStreak,12);
  assert.ok(rescueStreak(s,b));assert.equal(s.streak,12);assert.equal(s.coins,0);assert.deepEqual(s.rewards.helpers.saver,[1,1]);assert.ok(!rescueStreak(s,b));
- b.lostStreak=12;s.streak=0;s.coins=900;assert.ok(!canRescue(s,b),'once on a level');
+ b.lostStreak=12;s.streak=5;s.coins=900;assert.ok(!canRescue(s,b),'once on a level');
  const low=fresh(147,{streak:2});low.journey.status='lost';finishBoard(low,low.journey);assert.ok(!canRescue(low,low.journey));}
 
 // Excused day: exactly one missed day, before today's Daily is opened.

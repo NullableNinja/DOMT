@@ -70,7 +70,7 @@ assert.equal(state.status,'won');
 finishBoard(profile,state);
 assert.equal(profile.streak,10);assert.equal(profile.boosts.prism,2);
 profile.mode='journey';eleven.status='lost';eleven.moves=0;finishBoard(profile,eleven);
-assert.equal(profile.streak,0);
+assert.equal(profile.streak,5,'A loss drops one step');
 assert.ok(!extendBoard(eleven).superConfetti);
 assert.ok(!loadLevel(11).superConfetti);
 const confetti=[{id:'prism',name:'Confetti',desc:'Color clear',cost:75}];

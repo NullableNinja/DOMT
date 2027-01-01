@@ -1,10 +1,11 @@
 // Single-use help, the shop's weekly free tool, and the small buttons that offer each of them
 // where it is needed. None of it exists in the Daily, races, events, bonus cases or practice.
 import {HELPERS,HELPER_MAX,KIT,SHELVES,GOODS} from './catalog.mjs';
-import {ordinary,hasUpgrade} from './spend.mjs';
+import {ordinary,hasUpgrade,movePrice} from './spend.mjs';
 import {isOpen} from './schedule.mjs';
 import {coinArt} from './cashart.mjs';
-import {ballRow,litTiles} from './ball.mjs';
+import {ballRow,keepRow,caughtRow,litTiles} from './ball.mjs';
+import {placePowers,restoreStreak} from './ladder.mjs';
 import {helperArt} from './treasures.mjs';
 
 const find=id=>HELPERS.find(h=>h.id===id);
@@ -32,30 +33,24 @@ export function buyKit(s){
 }
 
 /* ---- Head start ---- */
-// Before the first move of an everyday level, once per board.
+// Before the first move of an everyday level, once per board. With the one power a streak can
+// bring, a board never starts with more than three of them.
 export const canStart=(s,b)=>!!b&&ordinary(s,b)&&b.status==='playing'&&!b.turn&&!b.headStart&&inDesk(s,'start')>0;
 export function headStart(s,b){
  if(!canStart(s,b))return null;
- // Never on a guided swap, a marked tile, a parcel, gold paper or anything under an obstacle.
- const free=b.tiles.flatMap((t,i)=>t&&t.c>=0&&!t.p&&!t.cargo&&!t.gilded&&!b.obstacles[i]&&![b.opening?.a,b.opening?.b].includes(i)&&!b.reserved?.includes(i)&&!b.concept?.spots?.includes(i)?[i]:[]);
- const xy=i=>[i%b.n,Math.floor(i/b.n)],mid=(b.n-1)/2;
- const far=(i,x,y)=>{const [u,v]=xy(i);return Math.abs(u-x)+Math.abs(v-y)};
- const near=(x,y,list)=>list.sort((i,j)=>far(i,x,y)-far(j,x,y)||i-j)[0];
- // Kept apart, so a ready-made pair is never part of the deal.
- const first=near(mid-1.5,mid,[...free]),second=first===undefined?undefined:near(mid+1.5,mid,free.filter(i=>far(i,...xy(first))>1));
- if(second===undefined)return null;
+ const spots=placePowers(b,['row','bomb']);
+ if(!spots)return null;
  spend(s,'start');
- b.tiles[first].p='row';b.tiles[second].p='bomb';b.headStart=true;
- return [first,second];
+ b.headStart=true;
+ return spots;
 }
 
 /* ---- Streak saver ---- */
-// A loss leaves the old streak on the board. Short streaks are not worth the question.
-export const canRescue=(s,b)=>!!b&&s.mode==='journey'&&b.status==='lost'&&b.lostStreak>=3&&!s.streak&&s.rewards?.rescued!==b.level&&isOpen(s,'streak')&&reach(s,'saver');
+// A loss leaves the old streak on the board. Under three wins there is little to save.
+export const canRescue=(s,b)=>!!b&&s.mode==='journey'&&b.status==='lost'&&b.lostStreak>=3&&s.streak<b.lostStreak&&s.rewards?.rescued!==b.level&&isOpen(s,'streak')&&reach(s,'saver');
 export function rescueStreak(s,b){
  if(!canRescue(s,b)||!take(s,'saver'))return false;
- s.streak=b.lostStreak;s.rewards.rescued=b.level;
- delete b.lostStreak;if(s.streak>=10)b.superConfetti=true;
+ restoreStreak(s,b);s.rewards.rescued=b.level;
  return true;
 }
 
@@ -88,9 +83,16 @@ export function offerStart(root,s,b){
  if(!canStart(s,b)||root.querySelector('.hp-offer'))return;
  root.querySelector('.dk-card .dk-go')?.insertAdjacentHTML('beforebegin',offer(s,'start','head-start','Head start','Add a Rocket and a Popper'));
 }
-// On a loss sheet: the streak comes first, then the next try.
-export function lossHelp(s,b,empty=''){
- const row=s.mode==='journey'&&s.streak&&s.rewards?.rescued===b.level?ballRow(s,litTiles(s)):canRescue(s,b)?offer(s,'saver','save-streak','Keep your streak of '+b.lostStreak,'Use a Streak saver'):empty;
- return row+(ordinary(s,b)&&inDesk(s,'start')>0?offer(s,'start','head-retry','Retry with a Head start','Starts with a Rocket and a Popper'):'');
+// On a loss sheet: the streak comes first, then the next try. One streak message at a time.
+// Going on for coins keeps the streak too, so the saver is offered when it is already in the
+// desk, when it is the cheaper way, or when going on is out of reach.
+function streakHelp(s,b){
+ if(!b.lostStreak)return s.streak&&s.rewards?.rescued===b.level?ballRow(s,litTiles(s)):'';
+ const price=ordinary(s,b)?movePrice(b):null,stay=price!==null&&s.coins>=price;
+ if(canRescue(s,b)&&(inDesk(s,'saver')>0||!stay||price>find('saver').cost))
+  return offer(s,'saver','save-streak','Keep your streak of '+b.lostStreak,stay?'Then try again. Keep going saves it too.':'Or try again from '+(s.streak||'zero')+'.');
+ return stay?keepRow(s,b):caughtRow(s,b);
 }
+export const lossHelp=(s,b)=>(s.mode==='journey'?streakHelp(s,b):'')+
+ (ordinary(s,b)&&inDesk(s,'start')>0?offer(s,'start','head-retry','Retry with a Head start','Starts with a Rocket and a Popper'):'');
 export const slipOffer=s=>canExcuse(s)?'<div class="hp-slip">'+offer(s,'slip','excuse-day','Keep your '+s.days.run+' day streak','Use an Excused day for the one you missed')+'</div>':'';
