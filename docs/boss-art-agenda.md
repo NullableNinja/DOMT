@@ -2,14 +2,14 @@
 
 Check a boss off when both master PNGs are published and pass the frame checks. Art approval and in-game integration are separate. The order below is the drawing order. Use the sprite ID in `bossFor(s).sprite` to pick the art. The practice route opens the first encounter for each sprite.
 
-**Redline is approved. Emberfold is ready for review. Boximus is next.** This branch stores master artwork. See the [Claude handoff](boss-sprites-claude.md) for the frame order and integration checks.
+**4 of 19 pairs checked. The Sock Collector is next.** See the [Claude handoff](boss-sprites-claude.md) for the frame order and integration checks.
 
 ## Production checklist
 
 - [x] **Redline** · ID 24 · `#test/boss-30` · Slash with a giant red pencil. [Combat](../art-source/boss-redline.png) · [Portraits](../art-source/boss-redline-portraits.png)
 - [x] **Emberfold** · ID 1 · `#test/boss-10` · Fan wings and throw folded paper embers. [Combat](../art-source/boss-emberfold.png) · [Portraits](../art-source/boss-emberfold-portraits.png)
-- [ ] **Boximus** · ID 2 · `#test/boss-20` · Hurl a crate. Use `boss-boximus` as the filename stem.
-- [ ] **Nibble** · ID 4 · `#test/boss-40` · Lunge to bite with glue on the teeth. Use `boss-nibble` as the filename stem.
+- [x] **Boximus** · ID 2 · `#test/boss-20` · Hurl a crate. [Combat](../art-source/boss-boximus.png) · [Portraits](../art-source/boss-boximus-portraits.png)
+- [x] **Nibble** · ID 4 · `#test/boss-40` · Lunge to bite with glue on the teeth. [Combat](../art-source/boss-nibble.png) · [Portraits](../art-source/boss-nibble-portraits.png)
 - [ ] **The Sock Collector** · ID 6 · `#test/boss-50` · Whip ribbons and socks. Use `boss-sock` as the filename stem.
 - [ ] **Pearl** · ID 7 · `#test/boss-70` · Fling coins and crates with calculator in paw. Use `boss-pearl` as the filename stem.
 - [ ] **Abacus** · ID 8 · `#test/boss-80` · Splash ink from a giant numeral one. Use `boss-abacus` as the filename stem.
