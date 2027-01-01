@@ -3,6 +3,7 @@ import {DEPARTMENTS,VOLUMES} from './office.mjs';
 import {REGIONS,BOSSES,makeLevel} from './engine.mjs';
 import {CHAPTERS,chaptersDone,totalStars,today,tasks,BADGES,dayIndex} from './progress.mjs';
 import {describeGoals,scenarioName,boardName} from './objectives.mjs';
+import {pageHead} from './sheets.mjs';
 export const icon=i=>'<i aria-hidden="true" class="folio-icon i'+i+'"></i>';
 export const worldStyle=page=>{
  const i=Math.floor(page/5)%6;
@@ -43,8 +44,10 @@ export function bookMap(save,page,creature){
 }
 export function journal(s,awards){
  const restored=CHAPTERS.reduce((n,_,i)=>n+chaptersDone(s,i),0);
- return '<section class="sectionwrap album"><div class="view-head"><div><span class="eyebrow">Office archive</span><h1>Scrapbook</h1><p>'+restored.toLocaleString('en-US')+' of '+(CHAPTERS.length*10).toLocaleString('en-US')+' cases filed · '+totalStars(s)+' stars</p></div><button class="secondary small-btn" data-action="'+(awards?'journal':'medals')+'">'+(awards?'Storybook':'Medals · '+Object.keys(s.medals).length+'/'+BADGES.length)+'</button></div>'+
- (awards?'<div class="medal-sum paper">'+[['Pieces cleared',s.stats.clears],['Specials made',s.stats.made],['Pairs mixed',s.stats.paired],['Best cascade',s.stats.bestChain+'×']].map(([name,value])=>'<div><b>'+value.toLocaleString()+'</b><small>'+name+'</small></div>').join('')+'</div><p class="tool-note">Each new medal automatically awards 30 coins.</p><div class="awards">'+BADGES.map(([name,desc,value,n],i)=>'<article class="paper award '+(s.medals[i]?'earned':'')+'">'+icon(7)+'<div><strong>'+name+'</strong><p>'+desc+'</p></div><b>'+(s.medals[i]?'✓':Math.min(value(s),n)+'/'+n)+'</b></article>').join('')+'</div>':
+ if(awards)return '<section class="sh-page">'+pageHead('Medals',{small:Object.keys(s.medals).length+' of '+BADGES.length,back:'journal',label:'Back to storybook'})+
+  '<div class="sh-sums">'+[['Pieces cleared',s.stats.clears],['Powers made',s.stats.made],['Pairs mixed',s.stats.paired],['Best cascade',s.stats.bestChain+'×']].map(([name,value])=>'<div><b>'+value.toLocaleString()+'</b><small>'+name+'</small></div>').join('')+'</div><p class="sh-note">Each new medal pays 30 coins on its own.</p>'+
+  '<div class="sh-list">'+BADGES.map(([name,desc,value,n],i)=>'<article class="sh-card award '+(s.medals[i]?'earned':'')+'">'+icon(7)+'<span><b>'+name+'</b><small>'+desc+'</small></span><em>'+(s.medals[i]?'✓':Math.min(value(s),n)+'/'+n)+'</em></article>').join('')+'</div></section>';
+ return '<section class="sectionwrap album"><div class="view-head"><div><span class="eyebrow">Office archive</span><h1>Scrapbook</h1><p>'+restored.toLocaleString('en-US')+' of '+(CHAPTERS.length*10).toLocaleString('en-US')+' cases filed · '+totalStars(s)+' stars</p></div><button class="secondary small-btn" data-action="medals">Medals · '+Object.keys(s.medals).length+'/'+BADGES.length+'</button></div>'+
  VOLUMES.map((name,k)=>{
   const entries=CHAPTERS.slice(k*5,k*5+5);
   const count=entries.reduce((sum,_,j)=>sum+chaptersDone(s,k*5+j),0);
@@ -53,12 +56,12 @@ export function journal(s,awards){
   const i=k*5+j,n=chaptersDone(s,i),open=s.highest>=i*10+1;
   return '<button class="paper story-card '+(open?'':'shut')+'" data-action="story-page" '+(open?'':'disabled')+' data-page="'+i+'">'+pageImage(i,n)+'<div><span class="eyebrow">'+(open?n===10?'Bound':n+'/10 restored':'Level '+(i*10+1))+'</span><h3>'+REGIONS[i].landmark+'</h3><p>'+(open?pageLine(i,n):'Classified until further notice.')+'</p></div></button>';
  }).join('')+'</div></details>';
- }).join(''))+'</section>';
+ }).join('')+'</section>';
 }
 export function storyPage(s,i){
  if(!CHAPTERS[i]||s.highest<i*10+1)return '';
  const chapter=CHAPTERS[i],n=chaptersDone(s,i);
- return '<span class="eyebrow">Chapter '+(i+1)+' · '+n+'/10</span><h2>'+REGIONS[i].landmark+'</h2>'+pageImage(i,n)+
+ return '<h2><small>Chapter '+(i+1)+' · '+n+' of 10</small>'+REGIONS[i].landmark+'</h2>'+pageImage(i,n)+
  [[0,'intro'],[3,'third'],[6,'sixth'],[9,'face'],[10,'end']].filter(([at])=>at<=n).map(([,key])=>'<p>'+chapter[key]+'</p>').join('')+
  '<div class="gift-line">'+[3,6,10].map((at,k)=>'<span class="'+(n>=at?'obtained':'')+'">'+icon(4+k)+' '+(n>=at?'✓':at+' wins')+'</span>').join('')+'</div>'+
  '<button class="primary" data-action="to-chapter" data-page="'+i+'">View chapter</button>';

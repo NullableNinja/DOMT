@@ -12,8 +12,9 @@ for(let n=0;n<=3000;n++){
  const page=Math.min(299,Math.floor(n/10)),progress=n-page*10;
  const html=storyScroll(s,false,draw);
  assert.equal(latestLeaf(s),page);
- assert.equal((html.match(/class="story-leaf"/g)||[]).length,page+1);
- assert.equal((html.match(/class="binding"/g)||[]).length,1+Math.floor(page/5));
+ assert.equal((html.match(/class="story-leaf"/g)||[]).length,page%5+1); // One volume at a time, opening on the current one.
+ assert.equal((html.match(/class="binding"/g)||[]).length,1);
+ assert.equal((html.match(/<option /g)||[]).length,page<5?0:1+Math.floor(page/5));
  assert.equal((shelf(s).match(/data-action="open-volume"/g)||[]).length,1+Math.floor(page/5));
  assert.ok(!html.includes('Chapter 301'));
  assert.ok(!html.includes('undefined'));
@@ -23,8 +24,17 @@ for(let n=0;n<=3000;n++){
  }
  if(page<299)assert.ok(!html.includes(CHAPTERS[page+1].intro));
  if(n===3000){
-  assert.match(html,/The End/);assert.equal(html.match(/class="volume-cut"/g).length,18);
-  assert.equal(html.match(/class="story-cut"/g).length,6)
+  assert.match(html,/The End/);
+  const book=Array.from({length:60},(_,v)=>storyScroll(s,false,draw,v)),all=book.join('');
+  assert.deepEqual([...all.matchAll(/id="leaf-(\d+)"/g)].map(m=>+m[1]),CHAPTERS.slice(0,300).map((_,i)=>i));
+  assert.equal(all.match(/class="volume-cut"/g).length,18);assert.equal(all.match(/class="story-cut"/g).length,6);
+  assert.equal(all.match(/The End</g).length,1);
+  book.forEach((text,v)=>{
+   assert.equal(text.includes('aria-label="Next volume" disabled'),v===59);
+   assert.equal(text.includes('aria-label="Previous volume" disabled'),v===0);
+   for(const id of [v-1,v+1])if(id>=0&&id<60)assert.ok(text.includes('data-action="open-volume" data-id="'+id+'"'));
+  });
+  for(const v of [-4,999])assert.equal(storyScroll(s,false,draw,v),book[v<0?0:59]);
  }
 }
 const demo=bookSample(),snapshot=JSON.stringify(demo);
