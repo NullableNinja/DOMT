@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {init,prepBoard,starsFor,finishBoard} from './dist/progress.mjs';
 import {prepBenefits,dies} from './dist/benefits.mjs';
+import {prepEvents} from './dist/events.mjs';
 import {prepareExtras} from './dist/overtime.mjs';
 import {prepSchedule,isOpen,closedFeature} from './dist/schedule.mjs';
 import {makeLevel,extendBoard,finale,legalMoves,move} from './dist/engine.mjs';
@@ -17,7 +18,7 @@ import {wear,wears,validStaff} from './dist/staffbenefits.mjs';
 const draw=i=>'<i>'+i+'</i>',clean=html=>assert.doesNotMatch(html,/undefined|NaN|\[object/);
 const fresh=(highest=1,extra={})=>{
  const s={version:2,mode:'journey',coins:180,highest,stars:Object.fromEntries(Array.from({length:highest-1},(_,i)=>[i+1,2])),streak:0,companions:{0:1},equipped:0,boosts:{cut:3,cross:3,prism:2},settings:{theme:'dark',music:true,sound:true,muted:false,musicVolume:40,soundVolume:72,motion:true},seen:{},stamps:{},finds:{},...extra};
- init(s);prepareExtras(s);prepBenefits(s);prepSchedule(s);
+ init(s);prepareExtras(s);prepBenefits(s);prepSchedule(s);prepEvents(s);
  s.journey=makeLevel(highest);Object.assign(s.journey,{partner:0,charge:0,uses:0});prepBoard(s,s.journey);return s;
 };
 const roundtrip=async s=>readSave(new Blob([encodeSave(s)]));
@@ -75,7 +76,7 @@ for(const r of [[],{papers:{plum:true}},{papers:{x:true}},{papers:{kraft:1}},{pa
 // Album: every set has a page, every gap a hint, and only what the player owns counts.
 assert.equal(LOST.length,18);assert.equal(new Set(LOST.map((_,i)=>lostArt(i))).size,18);
 assert.equal(closedFeature(fresh(5,{schedule:{open:{}}}),{action:'collection'})?.id,'gold');
-{const s=fresh(330,{coins:0});s.benefits.gold=[1,1,1,1,1,0];s.finds={'0-0':true};s.stamps={1:400,2:400,3:400,4:400,5:400,31:9};s.extras.found={1:true};s.medals={0:true};
+{const s=fresh(330,{coins:0});s.benefits.gold=[1,1,1,1,1,0];s.finds={'0-0':true};s.stamps={1:400,2:400,3:400,4:400,5:400,31:9};s.extras.found={1:true};s.medals={0:true};s.events.cards={24324:{d:16777215,p:31,g:[0,0,0]}};
  const before=JSON.stringify(s),page=albumPage(s,draw);clean(page);
  for(const id of SET_IDS){const key=parseSet(s,id).key,html=setPage(s,key,draw),c=countSet(s,id,parseSet(s,id).v);clean(html);clean(setTop(s,key));
   assert.match(page,new RegExp('data-id="'+id));assert.match(html,new RegExp(c.found+' of '+c.total+' found'));

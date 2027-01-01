@@ -15,8 +15,11 @@ import {icon} from './book.mjs';
 import {LOST,lostArt} from './lostart.mjs';
 import {isOpen,opensText} from './schedule.mjs';
 import {pageHead} from './sheets.mjs';
+import {seals,cardView,CARD} from './events.mjs';
+import {monthSeal,MONTHS} from './events-ui.mjs';
 
 const range=(n,from=0)=>Array.from({length:n},(_,i)=>i+from);
+const thisMonth=()=>{const d=new Date();return d.getFullYear()*12+d.getMonth()};
 const SEALS=Object.keys(assignments).map(Number).sort((a,b)=>a-b);
 const TOOLS={cut:'Scissors',cross:'Crosscut',prism:'Confetti'};
 const medalGems=[[0],[0,'row'],[0,'plane'],[1,'prism'],[4,'bomb'],[2],[3],[1],[4],[0,'stamp'],[5],[3,'crane'],[2,'plane'],[0,'bomb'],[1,'col'],[3,'prism']];
@@ -40,6 +43,9 @@ const SETS=[
   name1:l=>orders[assignments[l]].name,hint:(l,s)=>'Level '+l,more:(s,l)=>orders[assignments[l]].text+' on level '+l,ready:(s,l)=>s.highest>=l,art:sealArt,known:true,pay:{cross:1},go:l=>['map-level','Play level '+l,'data-level="'+l+'"']},
  {id:'pips',name:'Where’s Pip?',feature:'mail',how:'Finish a chapter, then lift the flaps in its Storybook pop-up.',vol:5,total:REGIONS.length,ids:v=>range(5,v*5+1),has:(s,n)=>!!s.extras.found[n],
   name1:n=>REGIONS[n-1]?.name||'Chapter '+n,hint:(n,s)=>s.stars[n*10]?'Pop-up ready':'Finish chapter '+n,ready:(s,n)=>!!s.stars[n*10],art:pipArt,pay:{cut:1},go:n=>['read-new','Open the pop-up','data-page="'+(n-1)+'"']},
+ // Months never run out and none can be missed: any twelve seals finish the set.
+ {id:'months',name:'Month seals',feature:'card',how:'Play on '+CARD.at(-1)[0]+' days in one month. Any days count.',goal:12,ids:s=>[...new Set([...seals(s),thisMonth()])],has:(s,n)=>seals(s).includes(n),
+  name1:n=>MONTHS[n%12]+' '+Math.floor(n/12),hint:(n,s)=>cardView(s).list.length+' of '+CARD.at(-1)[0]+' days this month',ready:()=>true,art:n=>monthSeal(n),known:true,pay:{prism:3},go:['events','Open Events','']},
  {id:'letters',name:'Night Mail',feature:'mail',how:'Each letter has its own clue. Open it, then stamp it.',ids:()=>range(12,1),has:(s,i)=>!!s.extras.read[i],
   name1:i=>printInfo('h'+i).title,hint:(i,s)=>secretAt(s,i)?'Ready to stamp':'Sealed letter',ready:(s,i)=>secretAt(s,i),art:(i,d)=>printArt('h'+i,d),print:'h',pay:{coins:200},go:['mail','Open Night Mail','']},
  {id:'badges',name:'Wrong staff IDs',feature:'mail',how:'Renovate a floor at HQ and a misprinted badge turns up.',ids:()=>range(6,1),has:(s,i)=>ownsPrint(s,'e'+i),
@@ -57,16 +63,17 @@ const setKey=(x,v)=>x.vol?x.id+'-'+v:x.id;
 const itemKey=(x,i)=>x.id+'-'+i;
 const keys={stamps:s=>s.stamps,seals:s=>s.mastery,pips:s=>s.extras.found};
 // Long sets count what is stored. Short ones check each item.
-const ownedIn=(s,x)=>x.vol?Object.keys(keys[x.id](s)||{}).map(Number).filter(i=>x.id!=='seals'||assignments[i]):x.ids().filter(i=>x.has(s,i));
+const ownedIn=(s,x)=>x.vol?Object.keys(keys[x.id](s)||{}).map(Number).filter(i=>x.id!=='seals'||assignments[i]):(x.goal?x.ids(s):x.ids()).filter(i=>x.has(s,i));
 export const ownedItems=s=>new Set(SETS.flatMap(x=>ownedIn(s,x).map(i=>itemKey(x,i))));
 export function countSet(s,id,v){
  const x=BY_ID[id];
  if(x.vol&&v===undefined){const n=ownedIn(s,x).length;return {found:n,total:Math.max(x.total,n)}}
+ if(x.goal){const n=ownedIn(s,x).length;return {found:n,total:Math.max(x.goal,n)}}
  const ids=x.ids(v);return {found:ids.filter(i=>x.has(s,i)).length,total:ids.length};
 }
 
 // Rewards. A set pays once, when the player collects it.
-const complete=(s,x,v)=>{const ids=x.ids(v);return ids.length>0&&ids.every(i=>x.has(s,i))};
+const complete=(s,x,v)=>{if(x.goal)return ownedIn(s,x).length>=x.goal;const ids=x.ids(v);return ids.length>0&&ids.every(i=>x.has(s,i))};
 export function rewardState(s,key){
  const [x,v]=split(key);if(!x||!setOpen(s,x)||x.vol&&!Number.isSafeInteger(v))return 'open';
  return s.rewards?.sets?.[setKey(x,v)]?'paid':complete(s,x,x.vol?v:undefined)?'ready':'open';
@@ -112,12 +119,15 @@ export function foundCard(s,key,draw,note=''){
 const volumeName=v=>v<VOLUMES.length?'Volume '+(v+1):'Endless '+(v-VOLUMES.length+1);
 
 /* ---- Album ---- */
-const cover=(x,draw,s)=>{const i=x.ids(0)[0]??x.ids()[0];return artFor(x,x.vol?[...ownedIn(s,x)].pop()??i:x.ids().find(k=>x.has(s,k))??i,draw,s)};
+const cover=(x,draw,s)=>{
+ const all=x.goal?x.ids(s):x.ids(0),mine=ownedIn(s,x);
+ return artFor(x,(x.vol||x.goal?mine.at(-1):mine[0])??all[0]??x.ids()[0],draw,s);
+};
 export function albumPage(s,draw){
  const open=SETS.filter(x=>setOpen(s,x)),found=open.reduce((n,x)=>n+ownedIn(s,x).length,0);
  return '<section class="sh-page cl">'+pageHead('Collection',{small:found+' found'})+
   '<div class="cl-sets">'+[...open,...SETS.filter(x=>!setOpen(s,x))].map(x=>{
-   if(!setOpen(s,x))return '<div class="sh-card cl-set later"><span class="cl-art '+x.id+'" aria-hidden="true">'+x.art(x.ids(0)[0]??x.ids()[0],draw,s)+'</span><b>'+x.name+'</b><small>'+opensText(s,x.feature)+'</small></div>';
+   if(!setOpen(s,x))return '<div class="sh-card cl-set later"><span class="cl-art '+x.id+'" aria-hidden="true">'+x.art((x.goal?x.ids(s):x.ids(0))[0]??x.ids()[0],draw,s)+'</span><b>'+x.name+'</b><small>'+opensText(s,x.feature)+'</small></div>';
    const {found:n,total}=countSet(s,x.id),ready=readyIn(s,x);
    return '<button class="sh-card cl-set'+(n?'':' none')+(ready.length?' ready':'')+'" data-action="set" data-id="'+(x.vol?setKey(x,ready[0]??startVolume(s,x)):x.id)+'">'+cover(x,draw,s)+'<b>'+x.name+'</b><small>'+n+' of '+total+'</small>'+bar(n,total)+(ready.length?'<em>Reward!</em>':'')+'</button>';
   }).join('')+'</div></section>';
@@ -139,10 +149,10 @@ export function setTop(s,key){
  const {id,v}=parseSet(s,key),x=BY_ID[id],c=countSet(s,id,v),state=rewardState(s,setKey(x,v));
  return '<article class="sh-card cl-top"><p>'+x.how+'</p><div class="cl-count"><b>'+c.found+' of '+c.total+' found</b>'+bar(c.found,c.total)+'</div>'+
   (state==='ready'?'<button class="tb-go" data-action="claim-set" data-id="'+setKey(x,v)+'">Collect '+prize(x.pay)+'</button>':
-   '<p class="cl-prize">'+(x.pay.coins?coinArt():icon({cut:4,cross:5,prism:6}[Object.keys(x.pay)[0]]))+'<span>'+(state==='paid'?'✓ Set reward collected':'Find them all: <b>'+prize(x.pay)+'</b>')+'</span></p>')+'</article>';
+   '<p class="cl-prize">'+(x.pay.coins?coinArt():icon({cut:4,cross:5,prism:6}[Object.keys(x.pay)[0]]))+'<span>'+(state==='paid'?'✓ Set reward collected':(x.goal?'Find '+x.goal:'Find them all')+': <b>'+prize(x.pay)+'</b>')+'</span></p>')+'</article>';
 }
 export function setPage(s,key,draw){
- const {id,v}=parseSet(s,key),x=BY_ID[id],ids=x.ids(v),list=volumes(s,x),at=list.indexOf(v);
+ const {id,v}=parseSet(s,key),x=BY_ID[id],ids=x.goal?x.ids(s):x.ids(v),list=volumes(s,x),at=list.indexOf(v);
  const pager=x.vol?'<div class="sh-volume"><button data-action="set" aria-label="Previous volume" data-id="'+setKey(x,list[at-1]??v)+'" '+(at?'':'disabled')+'>‹</button><b class="cl-vol">'+volumeName(v)+'<small>'+(VOLUMES[v]||'')+'</small></b><button data-action="set" aria-label="Next volume" data-id="'+setKey(x,list[at+1]??v)+'" '+(at<list.length-1?'':'disabled')+'>›</button></div>':'';
  return '<section class="sh-page cl">'+pageHead(x.name,{small:'Collection',back:'collection',label:'Back to the collection'})+setTop(s,key)+pager+
   '<div class="cl-grid'+(x.print?' prints':'')+'">'+ids.map(i=>{
@@ -156,7 +166,7 @@ export function itemTarget(s,key){
  return !x?null:x.id==='stamps'?{stamp:i}:x.id==='letters'&&!x.has(s,i)?{item:key}:x.print?{print:x.print+i}:{item:key};
 }
 export function itemCard(s,key,draw){
- const [x,i]=split(key);if(!x||!Number.isInteger(i)||!x.ids(volumeOf(x,i)).includes(i))return '';
+ const [x,i]=split(key);if(!x||!Number.isInteger(i)||!(x.goal?x.ids(s):x.ids(volumeOf(x,i))).includes(i))return '';
  const has=x.has(s,i),p=x.progress?.(s,i),go=typeof x.go==='function'?x.go(i):x.go;
  return '<div class="cl-card"><span class="cl-big'+(has?'':' cl-hidden')+'">'+artFor(x,i,draw,s)+'</span><h2><small>'+x.name+'</small>'+(has||x.known?x.name1(i):'Not found yet')+'</h2><p>'+(has?x.more?.(s,i)||'✓ In your collection':x.id==='seals'?x.more(s,i):x.hint(i,s))+'</p>'+
   (!has&&p?'<div class="cl-count"><b>'+p[0].toLocaleString()+' of '+p[1].toLocaleString()+'</b>'+bar(p[0],p[1])+'</div>':'')+

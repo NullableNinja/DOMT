@@ -78,7 +78,7 @@
 .cl-item small{font:700 14px/1.15 var(--copy-font);color:var(--dye2)}
 .cl-item:not(.has){background:var(--sheet2)!important}
 .cl-item:not(.has)>.cl-art,.cl-hidden .cl-art{filter:brightness(0) opacity(.28)}
-:is(.cl-item:not(.has),.cl-hidden)>.cl-art:is(.medals,.seals){filter:grayscale(1) opacity(.55)}:is(.cl-item:not(.has),.cl-hidden)>.medals .gem{filter:brightness(0) opacity(.35)}
+:is(.cl-item:not(.has),.cl-hidden)>.cl-art:is(.medals,.seals,.months){filter:grayscale(1) opacity(.55)}:is(.cl-item:not(.has),.cl-hidden)>.medals .gem{filter:brightness(0) opacity(.35)}
 #app .cl-item.ready{box-shadow:0 0 0 3px #0a746b,0 5px 0 3px #04453f}.cl-item.ready small{color:#075c55}
 .cl-grid.prints .cl-art{width:100%;height:auto}.cl-grid.prints .cl-art :is(.ah-print,.ah-reverse){width:100%}
 .cl-grid.prints .cl-art .ah-print>strong{display:block;font-size:10cqi}

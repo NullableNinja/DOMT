@@ -1,6 +1,6 @@
 // What coins can buy besides tools: extra moves, board papers and outfits for Pip.
 // Everything here is optional and nothing is needed to win a level. A typical player earns
-// 80 to 95 coins a level, so the shelf lasts until about level 675 to 880.
+// 80 to 95 coins a level, so the shelf lasts until about level 660 to 850.
 // Saves keep ids only, never prices or artwork.
 export const MOVE_PACK=5;
 // The price climbs with each use on the same board, before or after running out.
@@ -64,8 +64,8 @@ export const ownMoves=b=>Math.max(0,b.moves-(b.boughtMoves||0));
 
 const plain=x=>!!x&&typeof x==='object'&&Object.getPrototypeOf(x)===Object.prototype;
 const owned=(x,list)=>x===undefined||plain(x)&&Object.entries(x).every(([id,v])=>v===true&&list.some(y=>y.id===id&&y.cost));
-const ITEM=/^(?:medals|lost|gold|rosettes|stamps|seals|races|letters|badges|pips)-\d{1,8}$/;
-const SET=/^(?:(?:medals|lost|gold|rosettes|races|letters|badges)|(?:stamps|seals|pips)-\d{1,7})$/;
+const ITEM=/^(?:medals|lost|gold|rosettes|stamps|seals|races|letters|badges|months|pips)-\d{1,8}$/;
+const SET=/^(?:(?:medals|lost|gold|rosettes|races|letters|badges|months)|(?:stamps|seals|pips)-\d{1,7})$/;
 export function validRewards(s){
  const r=s.rewards;
  if(r===undefined)return true;
