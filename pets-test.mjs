@@ -1,0 +1,121 @@
+// Folded gems and pets: what is earned, that nothing is paid twice or lost, and that colours land
+// where they should. Ends with simulated players against the amounts promised in docs/gems-and-pets.md.
+import assert from 'node:assert/strict';
+import {existsSync,readFileSync} from 'node:fs';
+import {WAYS,earned,spent,gems,counts,keepsGems,gemSheet} from './dist/gems.mjs';
+import {PETS,GOALS,TAGS,petOf,owns,lookOf,setLook,offer,adopt,putOn,takeOff,onDuty,countWin,charmsOpen,validPets,prepPets,keepsPets,deedOf,trainer} from './dist/pets.mjs';
+import {petsPage,petPage,petDoor,petMate,mapTrail} from './dist/pets-ui.mjs';
+import {CHARMS,PET_POSES,petFigure} from './dist/pet-art.mjs';
+import {SHEETS} from './dist/pet-sheets.mjs';
+import {LINES,JOKES,STORIES} from './dist/pet-story.mjs';
+import {PAPERS,PATTERNS,recolour} from './dist/recolour.mjs';
+import {init,today,prepBoard} from './dist/progress.mjs';
+import {prepareExtras} from './dist/overtime.mjs';
+import {prepBenefits} from './dist/benefits.mjs';
+import {prepSchedule,isOpen} from './dist/schedule.mjs';
+import {encodeSave,readSave} from './dist/transfer.mjs';
+import {makeLevel} from './dist/engine.mjs';
+import {createVault} from './dist/safekeep.mjs';
+const clone=x=>JSON.parse(JSON.stringify(x));
+const base=(highest=200,x={})=>{const s={coins:180,highest,stars:Object.fromEntries(Array.from({length:highest-1},(_,i)=>[i+1,3])),streak:0,companions:{0:1,1:2,7:1},equipped:1,boosts:{cut:3,cross:3,prism:2},
+ settings:{theme:'dark',music:true,sound:true,muted:false,musicVolume:40,soundVolume:72,motion:true,haptic:true,training:true},mode:'journey',journey:null,...x};
+ init(s);today(s);prepareExtras(s);prepBenefits(s);prepSchedule(s);for(const k of ['seen','certified','finds','records','stamps'])s[k]??={};s.schedule.open.pets=150;prepPets(s);return s};
+
+// Earning. Everything comes from records the save has always kept, so the past is paid.
+{const s=base(101);assert.equal(earned(s),10*3+10*8+2*20);
+ s.stats.dailies=4;s.events={weeks:{2900:{p:15},2901:{p:7}}};s.benefits.case={weeks:{2900:{n:30,p:6},2901:{n:18,p:4},2902:{n:17,p:3}}};
+ assert.deepEqual(counts(s),{fives:10,bosses:10,fifties:2,half:2,story:1,daily:4,goals:1});assert.equal(earned(s),150+10+5+8+6);
+ // Jumping ahead to a later level earns nothing for the levels in between, and a replay pays nothing.
+ const j=base(101);j.highest=900;assert.equal(earned(j),150);j.stars[100]=1;assert.equal(earned(j),150);
+ assert.equal(earned({}),0);assert.ok(keepsGems(j,s)&&!keepsGems(s,j));
+ // Retired ways are listed only for somebody they paid.
+ assert.doesNotMatch(gemSheet(base(101)),/Case of the Day/);assert.match(gemSheet(s),/Case of the Day wins/);}
+// Getting a pet. Once, at the shown price, whatever the finger does.
+{const s=base(200);const had=earned(s),c=PETS[0];assert.ok(had>=200);assert.equal(offer(s,c),'gems');
+ const look=clone(lookOf(s,'crumple'));assert.equal(adopt(s,'crumple'),'gems');assert.deepEqual(s.pets.own,{crumple:200});assert.equal(gems(s),had-200);
+ for(let i=0;i<5;i++)assert.equal(adopt(s,'crumple'),null);
+ assert.equal(spent(s),200);assert.deepEqual(lookOf(s,'crumple'),look,'the look shown before is the look that comes home');
+ const poor=base(20);assert.equal(offer(poor,c),'short');assert.equal(adopt(poor,'crumple'),null);assert.deepEqual(poor.pets.own,{});
+ // A finished deed is free even for somebody with plenty of gems.
+ poor.stats.clears=5000;s.benefits.case={weeks:Object.fromEntries([1,2,3,4].map(w=>[w+2900,{n:30,p:6}]))};
+ assert.equal(adopt(poor,'crumple'),'deed');assert.equal(spent(poor),0);assert.equal(adopt(s,'snippet'),'deed');assert.equal(spent(s),200);
+ for(const id of ['vellum','greg','nope','__proto__','constructor'])assert.equal(adopt(s,id),null);
+}
+// A pet never touches the numbers of the coworker it stands in for.
+{const s=base(200);adopt(s,'crumple');const before=clone({e:s.equipped,c:s.companions,b:s.boosts}),board=()=>{const b=makeLevel(200),t=clone(s);prepBoard(t,b);return JSON.stringify(b)},plain=board();assert.ok(putOn(s,'crumple'));
+ assert.deepEqual({e:s.equipped,c:s.companions,b:s.boosts},before);assert.equal(board(),plain,'the same board, moves and charge');assert.equal(onDuty(s).name,'Crumple');
+ delete s.companions[5];assert.ok(!putOn(s,'crumple',5),'only a hired coworker can train it');assert.ok(!putOn(s,'snippet'));assert.ok(putOn(s,'crumple',7));assert.equal(trainer(s).sprite,7);
+ assert.match(petMate(s,{status:'won'}),/data-pose="glad"/);assert.equal(mapTrail(s),'');assert.ok(takeOff(s)&&!takeOff(s));assert.equal(petMate(s,null),'');}
+// Looks: kept once picked. Charms open one at a time.
+{const s=base(200);adopt(s,'crumple');putOn(s,'crumple');const look=clone(lookOf(s,'crumple',()=>.99));for(let i=0;i<9;i++)assert.deepEqual(lookOf(s,'crumple'),look);
+ assert.ok(!setLook(s,'crumple',2,1));const found=[];for(let i=1;i<=130;i++){const c=countWin(s);if(c)found.push([i,c])}
+ assert.deepEqual(found,CHARMS.map((_,i)=>[i*10+10,i+1]));assert.equal(charmsOpen(s,'crumple'),CHARMS.length);assert.ok(setLook(s,'crumple',2,10));
+ for(const [p,v] of [[0,6],[1,8],[2,11],[3,12],[4,0],[-1,0],[0,-1],[0,1.5],[0,NaN]])assert.ok(!setLook(s,'crumple',p,v));assert.ok(validPets(s));
+ const seen=new Set();let n=0;const roll=()=>{n=(n*1103515245+12345)&0x7fffffff;return n/0x7fffffff};for(let i=0;i<4000;i++){const t={pets:{looks:{}}};const l=lookOf(t,'snippet',roll);seen.add(l.join());assert.equal(l[2],0)}
+ assert.ok(seen.size>500);}
+// Strict when a save comes in, gentle when the game starts.
+{const s=base(200);adopt(s,'crumple');putOn(s,'crumple');lookOf(s,'snippet');for(let i=0;i<12;i++)countWin(s);assert.ok(validPets(s)&&validPets({}));
+ const bad=[null,[],{},{own:{},looks:{}},{...s.pets,x:1},{...s.pets,own:{crumple:199}},{...s.pets,own:{crumple:-200}},{...s.pets,own:{greg:900}},{...s.pets,own:{}},{...s.pets,on:'snippet'},{...s.pets,on:null},
+  {...s.pets,wins:{crumple:1.5}},{...s.pets,wins:{snippet:3}},{...s.pets,looks:{crumple:[0,0,2,0]}},{...s.pets,looks:{crumple:[9,0,0,0]}},{...s.pets,looks:{crumple:[0,0,0]}},{...s.pets,looks:{crumple:'1,2,3,4'}},{...s.pets,own:JSON.parse('{"__proto__":0}')}];
+ for(const pets of bad){const t={...clone(s),pets};assert.ok(!validPets(t),JSON.stringify(pets));prepPets(t);assert.ok(validPets(t));assert.throws(()=>encodeSave({...clone(s),pets}),/not a valid/,JSON.stringify(pets))}
+ const t=clone(s);t.pets.looks.crumple=[99,0,0,0];t.pets.wins.crumple='many';prepPets(t);assert.deepEqual(t.pets.own,{crumple:200});assert.equal(t.pets.on,'crumple');assert.ok(t.pets.looks.snippet);
+ // A record that went missing never costs the pet or the save.
+ const r=clone(s);r.stars={};r.pets.own.crumple=200;assert.ok(validPets(r));prepPets(r);assert.ok(owns(r,'crumple'));assert.equal(gems(r),0);
+ const back=await readSave(new Blob([encodeSave(s)]));assert.deepEqual(back.pets,s.pets);
+ const old=clone(s);delete old.pets;delete old.schedule.open.pets;const o=await readSave(new Blob([encodeSave(old)]));assert.equal(o.pets,undefined);prepPets(o);assert.deepEqual(o.pets,{own:{},looks:{},wins:{}});
+}
+// Another device may add to the pets, never take away or pay twice.
+{const s=base(200);adopt(s,'crumple');lookOf(s,'crumple');putOn(s,'crumple');countWin(s);const more=clone(s);more.stars[200]=3;countWin(more);more.benefits.case={weeks:{1:{n:30},2:{n:30},3:{n:30},4:{n:30}}};adopt(more,'snippet');
+ assert.ok(keepsPets(s,more)&&!keepsPets(more,s));assert.ok(keepsPets({stars:{}},s));assert.ok(!keepsPets(s,{...clone(s),pets:undefined}));
+ const swaps=[x=>{x.pets.own.crumple=0},x=>{delete x.pets.own.crumple;delete x.pets.on},x=>{x.pets.wins.crumple=0},x=>{delete x.pets.looks.crumple},x=>{delete x.stars[150]},x=>{delete x.schedule.open.pets}];
+ for(const f of swaps){const t=clone(s);f(t);assert.ok(!keepsPets(s,t),f.toString())}
+ const look=clone(s);look.pets.looks.crumple[0]=(look.pets.looks.crumple[0]+1)%6;delete look.pets.on;assert.ok(keepsPets(s,look),'a new look or a day off is fine');
+}
+// Two tabs: the second cannot spend what the first one spent.
+{const disk={},storage={getItem:k=>disk[k]??null,setItem:(k,v)=>{disk[k]=String(v)},removeItem:k=>{delete disk[k]}};
+ const one=createVault('k','t',storage);one.load();const s=base(200);assert.ok(one.store(s));
+ const two=createVault('k','t',storage),b=two.load();prepPets(b);adopt(s,'crumple');assert.ok(one.store(s));
+ adopt(b,'snippet');assert.ok(!two.store(b),'a stale tab is refused, so the game puts its gems back');
+ assert.deepEqual(createVault('k','t',storage).load().pets.own,{crumple:200});}
+// The pages say nothing about money, never call a pet "yours", and the door waits for its card.
+{const s=base(200);const draw=i=>'['+i+']';let all=petsPage(s)+petPage(s,draw);adopt(s,'crumple');putOn(s,'crumple');all+=petsPage(s)+petPage(s,draw)+petDoor(s);
+ assert.doesNotMatch(all,/undefined|NaN|\bbuy\b|coming soon|\$|£|€|your Crumple|this is your/i);assert.equal((all.match(/Vellum/g)||[]).length,2);
+ delete s.schedule.open.pets;s.pets.own={};assert.equal(petDoor(s),'');s.pets.own={crumple:0};prepPets(s);assert.ok(isOpen(s,'pets'),'an owner can always reach the pet');
+ const t=base(200);delete t.pets;assert.ok(petDoor(t));}
+// Words and pictures are all there.
+for(const p of PETS){assert.equal(new Set(LINES[p.id]).size,12);assert.ok(LINES[p.id].every(l=>l.length<80));assert.ok(STORIES[p.id].pages.join(' ').split(' ').length<230);
+ assert.equal(SHEETS[p.id].pins.length,6);for(const f of [p.id,p.id+'-parts'])assert.ok(existsSync('dist/pet-'+f+'.webp'));for(const pose of PET_POSES)assert.match(petFigure(p.id,[0,0,1,0],{pose}),new RegExp('data-pose="'+pose+'"'))}
+assert.equal(new Set(JOKES).size,15);assert.equal(CHARMS.length,10);assert.equal(new Set(TAGS).size,12);
+const css=readFileSync('dist/pets.css','utf8');['50% 0','100% 0','0 100%','50% 100%','100% 100%'].forEach((c,k)=>assert.ok(css.includes('[data-pose='+PET_POSES[k+1]+']>i{background-position:'+c+'}')));
+
+// Recolouring: bare pixels in, each part gets its colour, the rest is left alone, in slices or at once.
+{const w=96,h=64,px=new Uint8ClampedArray(w*h*4),parts=new Uint8ClampedArray(w*h*4);
+ const K=i=>(i+(i/w|0))%4;for(let i=0;i<w*h;i++){const k=K(i);px.set(k===0?[200,150,80,255]:k===1?[60,90,140,255]:k===2?[250,30,40,255]:[9,9,9,0],i*4);parts.set(k===0?[255,0,0,255]:k===1?[0,255,0,255]:[0,0,0,255],i*4)}
+ const pin={patch:{x:50,y:50,turn:0,rx:.01,ry:.01}},sheet={main:157,second:87,pins:Array(6).fill(pin)},outs=[];
+ for(let p=0;p<PAPERS.length;p++){const out=recolour(px,parts,w,h,sheet,p,0);outs.push(out);
+  const tone=(k,hex)=>{const want=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));let sum=[0,0,0],n=0;for(let i=0;i<w*h;i++)if(K(i)===k){for(let c=0;c<3;c++)sum[c]+=out[i*4+c];n++}sum.forEach((v,c)=>assert.ok(Math.abs(v/n-want[c])<45,PAPERS[p].name+' '+sum.map(v=>v/n|0)+' '+want))};
+  tone(0,PAPERS[p].main);tone(1,PAPERS[p].second);
+  for(let i=0;i<w*h;i++)if(K(i)===2)assert.deepEqual([...out.slice(i*4,i*4+4)],[250,30,40,255]);for(let i=0;i<w*h;i++)if(K(i)===3)assert.equal(out[i*4+3],0);
+  const cut=new Uint8ClampedArray(px.length);for(let y=0;y<h;y+=10)recolour(px,parts,w,h,sheet,p,0,cut,y,Math.min(h,y+10));assert.deepEqual(cut,out)}
+ assert.equal(new Set(outs.map(o=>o.join())).size,PAPERS.length);assert.equal(PATTERNS.length,8);}
+
+// Simulated players, 400 of each kind for a year from level 150. The daily part is being replaced, so
+// it is counted by itself: base is levels and weekly stories, daily is 2 for each day played.
+const PROMISE={casual:[15,3,32,45],regular:[40,5,72,90],keen:[98,7,158,189]};
+let seed=7;const rnd=()=>{seed=Math.imul(seed^seed>>>15,seed|1);seed^=seed+Math.imul(seed^seed>>>7,seed|61);return((seed^seed>>>14)>>>0)/4294967296};
+for(const [name,[levels,days,low,high]] of Object.entries(PROMISE)){
+ let total=0,daily=0;const weeks=52,players=400,first=[];
+ for(let p=0;p<players;p++){
+  const s={highest:150,stars:{},benefits:{case:{weeks:{}}},stats:{dailies:0}};let got=0;
+  for(let w=0;w<weeks;w++){
+   const n=Math.round(levels*(.7+.6*rnd()));for(let i=0;i<n;i++)s.stars[s.highest++]=1+(rnd()*3|0);
+   s.benefits.case.weeks[w]={n:Math.min(30,Math.round(n*2.7))};for(let d=0;d<days;d++)if(rnd()<.9)s.stats.dailies++;
+   if(earned(s)>=200&&!got)got=w+1;
+  }
+  const d=counts(s).daily*WAYS.find(x=>x.id==='daily').gems;total+=earned(s);daily+=d;first.push(got);
+ }
+ const week=total/players/weeks,part=daily/players/weeks;
+ console.log(name+': '+week.toFixed(0)+' gems a week ('+(week-part).toFixed(0)+' without the daily part, promised '+low+' to '+high+'). First Rare after about '+first.sort((a,b)=>a-b)[players/2]+' weeks.');
+ assert.ok(week>=low&&week<=high,name+' '+week);
+}
+console.log('Gems, pets, looks, saves, cloud rules and recolouring passed.');

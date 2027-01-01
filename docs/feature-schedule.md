@@ -42,6 +42,7 @@ Ten or more features were open by level 6, and several cards carried two or thre
 | 109 | Extra shifts | Tab says when it opens |
 | 123 | Mini games | Row on Events says when it opens |
 | 129 | Weekly goals | Row on Events says when it opens |
+| 152 | Pets and folded gems. Every player gets this card once, however far along | No door on Staff. Gems are worked out from the save, so nothing is lost |
 
 Daily, races, events and shifts come last because their boards use rules from later levels. At level 24 a daily puzzle has 2.2 untaught rules on average, and 15% have none. At level 90 that is 0.75 and 62%. These figures use the campaign before its rules were spread out, so check them again after that change.
 
