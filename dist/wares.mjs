@@ -19,7 +19,7 @@ export function wareArt(s,kind,x,draw){
   kind==='effect'?effectSample(x.id):kind==='show'?showSample(x.id):'<span class="pp-thing'+(kind==='upgrade'?' tool':'')+'" aria-hidden="true">'+(kind==='upgrade'?helperArt(x.id):treasureArt(x.id,Math.max(1,floors(s))))+'</span>';
 }
 const inUse=(s,kind,x)=>kind==='outfit'?wears(s,x.look):kind==='upgrade'?owns(s,kind,x.id):using(s,kind)===x.id;
-const USING={paper:'On your desk',outfit:'Wearing',effect:'In use',show:'In use',treasure:'On your desk',upgrade:'Working'};
+const USING={paper:'On your desk',outfit:'Wearing',effect:'In use',show:'In use',treasure:'On the map',upgrade:'Working'};
 export function wareTile(s,kind,x,draw){
  const own=owns(s,kind,x.id),on=inUse(s,kind,x);
  return '<button class="sh-card pp-card k-'+kind+(on?' on':'')+'" data-action="ware" data-kind="'+kind+'" data-id="'+x.id+'" aria-label="'+x.name+', '+(on?USING[kind]:own?'yours':fmt(x.cost)+' coins')+'">'+wareArt(s,kind,x,draw)+'<b>'+x.name+'</b>'+(x.does?'<small class="pp-does">'+x.does+'</small>':'')+(on?'<small class="pp-on">'+USING[kind]+'</small>':own?'<small>'+(x.cost?'Yours':'Free')+'</small>':price(x.cost))+'</button>';
@@ -51,7 +51,7 @@ export function waresPage(s,draw,view='papers',now=monthNow()){
  return '<section class="sh-page pp">'+pageHead(shelf.name,{small:has+' of '+all+' yours',back:'shop',label:'Back to the shop'})+'<p class="sh-note">'+shelf.note+'</p>'+
   (shelf.id==='month'?monthShelf(s,draw,now):(shelf.id==='treasures'?towerTile(s):'')+'<div class="pp-grid'+(shelf.id==='upgrades'?' wide':'')+'">'+list.map(([k,x])=>wareTile(s,k,x,draw)).join('')+'</div>')+'</section>';
 }
-const VERB={paper:'Use this paper',outfit:'Wear it',effect:'Use this effect',show:'Use this party',treasure:'Put it on the desk'};
+const VERB={paper:'Use this paper',outfit:'Wear it',effect:'Use this effect',show:'Use this party',treasure:'Put it on the map'};
 export function wareCard(s,kind,id,draw,now=monthNow()){
  const x=findGood(kind,id);if(!x||!onSale(x,now)&&!owns(s,kind,id))return '';
  const own=owns(s,kind,id),on=inUse(s,kind,x),short=x.cost-s.coins,goal=goalOf(s)?.x===x;
@@ -59,7 +59,7 @@ export function wareCard(s,kind,id,draw,now=monthNow()){
  const main=!own?'<button class="primary" data-action="buy-ware" '+attrs+(short>0?' disabled':'')+'>'+(short>0?fmt(short)+' more to go':'Buy for '+fmt(x.cost)+' coins')+'</button>':
   kind==='upgrade'?'<button class="primary" disabled>Working</button>':
   on&&(kind!=='outfit')?'<button class="primary" disabled>'+USING[kind]+'</button>':
-  '<button class="primary" data-action="use-ware" data-kind="'+kind+'" data-id="'+(on?'':id)+'">'+(on?'Take it off':id==='none'?'Clear the desk':VERB[kind])+'</button>';
+  '<button class="primary" data-action="use-ware" data-kind="'+kind+'" data-id="'+(on?'':id)+'">'+(on?'Take it off':id==='none'?'Clear the spot':VERB[kind])+'</button>';
  return '<div class="pp-detail k-'+kind+'">'+wareArt(s,kind,x,draw)+'<h2>'+x.name+'</h2><p>'+(x.does?'<b>'+x.does+'</b> ':'')+x.note+'</p>'+
   (short>0&&!own?'<div class="pp-save"><span class="pp-bar"><i style="width:'+Math.min(100,s.coins/x.cost*100)+'%"></i></span><small>'+fmt(s.coins)+' of '+fmt(x.cost)+'</small></div>':'')+main+
   (kind==='show'&&id!==STARTING.show?'<button class="secondary" data-action="try-show" data-id="'+id+'">See it full size</button>':'')+
@@ -70,5 +70,5 @@ export function towerCard(s){
  const n=floors(s),cost=floorPrice(n),short=cost-s.coins,on=using(s,'treasure')==='tower';
  return '<div class="pp-detail k-treasure"><span class="pp-thing" aria-hidden="true">'+treasureArt('tower',Math.max(1,n))+'</span><h2>Paper tower</h2><p>'+(n?'<b>'+fmt(n)+(n===1?' floor.':' floors.')+'</b> ':'')+'It stands on the desk on your home screen. Each floor costs a little more, and there is no top floor.</p>'+
   '<button class="primary" data-action="add-floor"'+(short>0?' disabled':'')+'>'+(short>0?fmt(short)+' more to go':'Add floor '+fmt(n+1)+' for '+fmt(cost)+' coins')+'</button>'+
-  (n&&!on?'<button class="secondary" data-action="use-ware" data-kind="treasure" data-id="tower">Put it on the desk</button>':'')+'<button class="secondary" data-action="close">'+(n?'Done':'Not now')+'</button></div>';
+  (n&&!on?'<button class="secondary" data-action="use-ware" data-kind="treasure" data-id="tower">Put it on the map</button>':'')+'<button class="secondary" data-action="close">'+(n?'Done':'Not now')+'</button></div>';
 }

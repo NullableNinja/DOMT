@@ -20,20 +20,20 @@ const CARDS={
   label:'In your desk',kept:s=>list(count(s.boosts.cut,'Scissors','Scissors'),count(s.boosts.cross,'Crosscut'),count(s.boosts.prism,'Confetti','Confetti'))},
  staff:{text:'Clear pieces to charge the coworker beside your board, then tap them for a free hand.',art:(s,draw)=>draw(hired(s)[0]??0),
   label:'Now on the Staff tab',kept:s=>hired(s).map(i=>COMP[i].name).join(' · ')},
- payday:{text:'Six moves, no goals, just coins. A Payday now follows every boss, and the Drawer keeps the rest.',art:()=>coinArt(),
+ payday:{text:'Six moves, no goals, just coins. A Payday now follows every boss, and the Events tab keeps the rest.',art:()=>coinArt(),
   label:'Ready for you',kept:s=>count(1+bosses(s).filter(n=>s.paydays[n]==null).length,'room')},
  shredder:{text:'A small story runs every week. Clear the pieces that carry its item, on any level, and read it on the Events tab.',art:caseExhibit},
  streak:{text:'Win new levels in a row to light it.<span class="sl-intro"><b>5</b>Levels start with a Rocket<b>10</b>Plus, Confetti bursts twice</span>Lose at 10 and Pip catches it at 5.',art:s=>ballArt(litTiles(s)||4,0),label:'Already lit',kept:s=>count(litTiles(s),'tile')},
  hq:{text:'Your wins have been repairing the office, so stop by the HQ tab to look around and decorate.',art:()=>icon(2),
   label:'Repaired so far',kept:s=>count([0,1,2,3,4,5].reduce((n,i)=>n+officeStatus(s,i).stage,0),'corner')},
- gold:{text:'Match a gold piece with a star to keep it. Everything you find goes in your Collection, in the Drawer.',art:()=>'<span class="eb-foil">'+gem(0)+'<i></i></span>',
+ gold:{text:'Match a gold piece with a star to keep it. Everything you find goes in your Collection at HQ.',art:()=>'<span class="eb-foil">'+gem(0)+'<i></i></span>',
   label:'Pip kept these for you',kept:s=>count(s.benefits.gold.reduce((a,b)=>a+b,0),'gold sheet')},
- stamps:{text:'Every boss leaves a bonus puzzle with a stamp to win. It turns up after level 5 of the next world, or in the Drawer.',art:()=>icon(7),label:'Ready for you',kept:s=>count(bosses(s).filter(n=>!s.stamps[n]).length,'puzzle')},
+ stamps:{text:'Every boss leaves a bonus puzzle with a stamp to win. It waits on the map, halfway up the next world.',art:()=>icon(7),label:'Ready for you',kept:s=>count(bosses(s).filter(n=>!s.stamps[n]).length,'puzzle')},
  seals:{text:'Levels marked with a gold seal have an extra goal, and it is always optional.',art:()=>'<b class="in-seal">✪</b>',label:'Already earned',kept:s=>count(Object.keys(s.mastery||{}).length,'seal')},
- trips:{text:'Send a coworker on an errand from Benefits and they come back with a prize.',art:(s,draw)=>draw(hired(s).at(-1)??0)},
- mail:{text:'Strange letters arrive after closing, and After Hours in the Drawer is where to read them.',art:()=>'<span class="in-mail">'+mailArt(1)+'</span>',label:'Waiting for you',kept:s=>count(availableSecrets(s).filter(i=>!s.extras.read[i]).length,'letter')},
+ trips:{text:'Send a coworker on a trip from the Staff tab and they come back with a prize.',art:(s,draw)=>draw(hired(s).at(-1)??0)},
+ mail:{text:'Strange letters arrive after closing. Read them at HQ, under My things.',art:()=>'<span class="in-mail">'+mailArt(1)+'</span>',label:'Waiting for you',kept:s=>count(availableSecrets(s).filter(i=>!s.extras.read[i]).length,'letter')},
  daily:{text:'The Events tab has a new puzzle and a few paid errands every day.',art:()=>icon(1)},
- races:{text:'Redline thinks he can outscore you, so race him from After Hours in the Drawer.',art:(s,draw)=>draw(24),label:'Open now',kept:s=>count(Array.from({length:20},(_,i)=>i+1).filter(i=>rivalOpen(s,i)).length,'race')},
+ races:{text:'Redline thinks he can outscore you, so race him from the Events tab.',art:(s,draw)=>draw(24),label:'Open now',kept:s=>count(Array.from({length:20},(_,i)=>i+1).filter(i=>rivalOpen(s,i)).length,'race')},
  events:{text:'Two extras on the Events tab: a nine-move contest all week and a visit from Redline every weekend.',art:(s,draw)=>draw(24)},
  shifts:{text:'Try the Shifts tab when you want a longer run with its own rules.',art:()=>icon(6)},
  card:{text:'Your first win each day stamps your card, and the second stamp already pays. Missing a day costs nothing.',art:()=>clockArt()},
@@ -51,7 +51,7 @@ export function introCard(s,f,draw,room){
 // For players who were past every level in the table when these arrived.
 export function newsCard(draw,room){
  return '<div class="dk-card in-card" data-intro="news" style="'+room+'"><span class="dk-tab">New at the office</span><div class="dk-sheet"><h2>Events</h2>'+
-  '<div class="dk-exhibit" aria-hidden="true">'+icon(1)+gem(1,'plane')+icon(7)+'</div><p class="dk-rule">The Daily tab is now Events, with weekly goals and three mini games. Your time card is in the punch clock on Home.</p></div><button class="dk-go" data-action="intro-done">Got it</button></div>';
+  '<div class="dk-exhibit" aria-hidden="true">'+icon(1)+gem(1,'plane')+icon(7)+'</div><p class="dk-rule">The Daily tab is now Events, with weekly goals and three mini games. Your time card is in the punch clock on the map.</p></div><button class="dk-go" data-action="intro-done">Got it</button></div>';
 }
 export function laterCard(s,f,draw,room){
  return '<div class="dk-card in-card later" style="'+room+'"><span class="dk-tab">'+opensText(s,f.id)+'</span><div class="dk-sheet"><h2>'+f.name+'</h2>'+

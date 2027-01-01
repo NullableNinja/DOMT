@@ -9,8 +9,9 @@ import {encounterKeys} from './dist/training.mjs';
 import {init,finishBoard,today} from './dist/progress.mjs';
 import {prepBenefits,collectBenefits} from './dist/benefits.mjs';
 import {prepareExtras} from './dist/overtime.mjs';
-import {homeView,drawerView,nudges} from './dist/home.mjs';
-import {benefitsPage} from './dist/benefits-ui.mjs';
+import {homeView,nudges} from './dist/home.mjs';
+import {storeyHTML} from './dist/map.mjs';
+import {thingsPage,staffDoors} from './dist/places.mjs';
 import {encodeSave,readSave} from './dist/transfer.mjs';
 import {createVault} from './dist/safekeep.mjs';
 
@@ -51,8 +52,8 @@ function play(to,spaced=false){
   if(l===1)s.seen.intro=true;
   interruptions[l]=n;assert.ok(n<=1,'level '+l+' has '+n+' interruptions');
   // A closed feature never speaks up, and its tab says when it opens.
-  const ready=nudges(s).join(''),home=homeView(s,Math.floor((l-1)/10),draw);
-  const says={payday:/hm-ticket/,mail:/hm-letter/,races:/Race Redline/,events:/Redline’s Revenge/};
+  const ready=nudges(s).join(''),home=homeView(s,draw)+storeyHTML(s,Math.floor((l-1)/10),draw);
+  const says={payday:/data-due="payday"/,mail:/data-due="mail"/,races:/Race Redline/,events:/Redline’s Revenge/};
   for(const [id,re] of Object.entries(says))if(!isOpen(s,id))assert.doesNotMatch(ready,re,id+' at '+l);
   if(!isOpen(s,'seals'))assert.doesNotMatch(home,/✪/);
   s.journey=Object.assign(b,{partner:0,charge:0,uses:0,introduced:true,status:'won',bossHP:0,turn:5});
@@ -82,11 +83,11 @@ for(const spaced of [false,true]){
  assert.equal(opensAt(s,'daily')>=86,true);assert.match(opensText(s,'daily'),/^Opens at level \d+$/);
  assert.equal(closedFeature(s,{action:'hq'}).id,'hq');assert.equal(closedFeature(s,{action:'eb-open',view:'gold'}).id,'gold');
  assert.equal(closedFeature(s,{action:'settings'}),null);assert.equal(closedFeature(s,{action:'jump'}),null);
- assert.match(homeView(s,0,draw),/class="later" data-action="benefits"/);
- const drawer=drawerView(s,0,'',null);assert.equal(drawer.match(/class="later"/g).length,3);assert.match(drawer,/Payday<\/b><small>Opens at level \d+</);
+ const doors=thingsPage(s,draw)+staffDoors(s,draw);assert.equal(doors.match(/dr later/g).length,7);assert.match(doors,/Collection<\/b><small>Opens at level \d+</);
+ assert.ok(closedFeature(s,{action:'events'}));
  for(const f of SCHEDULE)assert.equal((laterCard(s,f,draw,'').match(/<button/g)||[]).length,1);
  s.schedule.open.shredder=29;s.highest=32;
- const hub=benefitsPage(s,draw,'',false,'');assert.equal(hub.match(/eb-card[^"]* later"/g).length,Object.values(VIEWS).filter(id=>id!=='shredder').length);
+ assert.equal(closedFeature(s,{action:'events'}),null);assert.equal(closedFeature(s,{action:'eb-open',view:'assist'}),null);
 }
 // Shuffle and Payday open at their level without a card, and nothing new goes into the save.
 {const s=load(base(2));s.schedule={open:{}};for(const [l,open] of [[2,[]],[3,['shuffle']],[20,['shuffle']],[21,QUIET_START]]){s.highest=l;assert.deepEqual(QUIET_START.filter(id=>isOpen(s,id)),open)}
@@ -112,7 +113,7 @@ for(const level of [4,12,39,120,1500]){
  const old=load(base(level));delete old.schedule;const before=JSON.stringify(old);
  prepSchedule(old);assert.ok(ids.every(id=>isOpen(old,id)),'level '+level);assert.equal(dueIntro(old),null);
  const {schedule,...rest}=old;assert.equal(JSON.stringify(rest),before);
- assert.ok(['shop','hq','daily','companions','shifts','extras','album','paydays','rivals','benefits','streak'].every(action=>!closedFeature(old,{action})));
+ assert.ok(['shop','hq','daily','companions','shifts','events','things','album','paydays','rivals','streak'].every(action=>!closedFeature(old,{action})));
  const wasPlayable=JSON.parse(before);assert.deepEqual(nudges(old),nudges(wasPlayable));
  for(let l=level;l<level+60;l++){old.highest=l;assert.equal(dueIntro(old),null)}
 }

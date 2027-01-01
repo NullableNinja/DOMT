@@ -1,6 +1,6 @@
 // Shared pieces for the pages and paper sheets styled in sheets.css.
 // Every page opens the same way: round back button, then the red sign.
-export function pageHead(title,{small='',back='map',label='Back to cases',id='',aside=''}={}){
+export function pageHead(title,{small='',back='map',label='Back to the map',id='',aside=''}={}){
  return '<header class="sh-head"><button class="sh-back" data-action="'+back+'" data-id="'+id+'" aria-label="'+label+'"><span aria-hidden="true">‹</span></button>'+
  '<h1 class="tb-sign">'+(small?'<small>'+small+'</small>':'')+title+'</h1>'+aside+'</header>'
 }

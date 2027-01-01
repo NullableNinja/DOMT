@@ -114,7 +114,7 @@ export function testRoom(group,status,notes,guide=true){
  '<div class="room-tools"><input type="search" placeholder="Find slime, rocket…" aria-label="Find a test" id="query"><select id="review" aria-label="Test ratings">'+[['all','Any rating'],['unrated','Unrated'],['review','Needs work']].map(([id,t])=>'<option value="'+id+'" '+(status===id?'selected':'')+'>'+t+'</option>').join('')+'</select></div>'+
  '<div class="groups">'+categories.map(k=>'<button data-action="group" data-id="'+k+'" aria-pressed="'+(k===group)+'">'+k+'</button>').join('')+'</div>'+
  '<div class="test-options"><h2 id="roomCount" aria-live="polite"></h2><button data-action="coaching" aria-pressed="'+guide+'">Show hints · '+(guide?'On':'Off')+'</button></div><div id="testlist"></div>'+
- pair(plain('jump','Play any level'),plain('boardlab','Board studio'),plain('roadmap','10K plan'),plain('report','Export notes'),plain('book-demo','Sample storybook'),plain('extras','After Hours'))+'</section>'
+ pair(plain('jump','Play any level'),plain('boardlab','Board studio'),plain('roadmap','10K plan'),plain('report','Export notes'),plain('book-demo','Sample storybook'),plain('things','My things'))+'</section>'
 }
 export function rows(list,draw,notes){
  return list.map(t=>{

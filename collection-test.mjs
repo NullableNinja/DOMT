@@ -5,7 +5,8 @@ import {readSave,encodeSave} from './dist/transfer.mjs';
 import {bonusBoard} from './dist/bonus.mjs';
 import {fileBonus,stampArt,stampDetail,collection} from './dist/album.mjs';
 import {card,encounterKeys,school,lookAt,lessons} from './dist/training.mjs';
-import {bookMap,journal,dailyView,storyPage} from './dist/book.mjs';
+import {storeyHTML} from './dist/map.mjs';
+import {journal,dailyView,storyPage} from './dist/book.mjs';
 import {headquarters} from './dist/hq.mjs';
 import {BOSSES,COMP,VOLUMES} from './dist/office.mjs';
 const save=init({version:1,coins:180,highest:CAMPAIGN_LENGTH+1,stars:{},streak:0,companions:{0:1},equipped:0,boosts:{cut:3,cross:3,prism:2},settings:{theme:'dark',music:true,sound:true,muted:false,musicVolume:40,soundVolume:72,motion:true,haptic:true,training:true},mode:'bonus',journey:null,trial:null,stamps:{},pin:0,seen:{},certified:{},finds:{},records:{}});
@@ -19,7 +20,7 @@ for(let l=1;l<=CAMPAIGN_LENGTH;l++){
  for(let i=0;i<s.tiles.length;i++)if(s.mask[i])check(lookAt(s,i));
  if(l%10===0){
   let c=l/10;
-  check(bookMap(save,c-1,sprite));check(storyPage(save,c-1));check(stampArt(c));check(stampDetail(save,c));
+  check(storeyHTML(save,c-1,sprite));check(storyPage(save,c-1));check(stampArt(c));check(stampDetail(save,c));
   if(BOSSES[s.boss].rival){
    rivals++;
    save.mode='journey';save.journey=Object.assign(s,{partner:0,charge:0,uses:0});

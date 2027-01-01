@@ -1,5 +1,7 @@
 # Employee Benefits · UI integration
 
+> The Benefits page, the Drawer and After Hours closed in the next update. See [where things live](where-things-live.md). The screens, actions and save rules below still apply.
+
 This handoff covers v2.4 of Dept. of Matching Things. Tommy and Claude can change the screens without moving the player's save or rewriting the puzzle resolver. The GitHub integration branch is `codex/employee-benefits-v2.4`, based on `899bc1a`. Keep the review diff on a separate branch until Tommy approves promotion.
 
 ## Where to work

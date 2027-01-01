@@ -42,9 +42,5 @@ const HELP={
 };
 export const helperArt=id=>HELP[id]?.()||'';
 export const coin=coinArt;
-// On the home desk. Nothing when the desk is clear.
-export function deskTreasure(home,id,n,note){
- const desk=home.querySelector('.hm-desk');
- if(!desk||id==='none')return;
- desk.insertAdjacentHTML('beforeend','<button class="hm-treasure t-'+id+'" data-action="window" data-id="treasures" aria-label="'+note+' on your desk. Change it in the shop">'+treasureArt(id,n)+'</button>');
-}
+// Stands in the newest storey of the map. Nothing when it is put away.
+export const deskTreasure=(id,n,note)=>id==='none'?'':'<button class="hm-treasure t-'+id+'" data-action="window" data-id="treasures" aria-label="'+note+', next to Pip. Change it in the shop">'+treasureArt(id,n)+'</button>';

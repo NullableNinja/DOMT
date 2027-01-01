@@ -247,7 +247,7 @@ function portraits(s,p,draw,badge=false){
  if(offset>0)crew.unshift(...crew.splice(offset,1));
  return '<div class="sb-strip">'+crew.map(({sprite:id,name})=>
   choice(id,badge?'badge':'crew',id===selected,true,people(p,draw,id),name,badge?'':ranks[rank(p,id)])).join('')+
-  (crew.length<COMP.length?'<div class="sb-hire">Win boss cases to hire more staff.</div>':'')+'</div>'
+  (crew.length<COMP.length?'<div class="sb-hire">Beat bosses to hire more staff.</div>':'')+'</div>'
 }
 
 function wardrobe(s,p,draw){
@@ -263,10 +263,10 @@ function wardrobe(s,p,draw){
  row(false)+row(true)+'<button class="sb-gold" data-action="window" data-id="outfits">Buy more outfits</button>'
 }
 
-function profile(s,p,draw){
+function profile(s,p,draw,demo,pin){
  const c=colors[p.color],stats=s.stats||{},medals=s.medals||{};
  const numbers=[
-  [Object.values(s.stars).filter(Boolean).length,'Cases won'],
+  [Object.values(s.stars).filter(Boolean).length,'Levels won'],
   [Object.values(s.stars).reduce((a,b)=>a+b,0),'Stars'],
   [s.streak,'Win streak'],[stats.made,'Specials'],[stats.bestChain,'Best chain'],[stats.clears,'Tiles cleared'],
   [Object.keys(s.companions).length,'Employees'],[total(p),'Expeditions'],[Object.keys(medals).length,'Medals']
@@ -279,7 +279,7 @@ function profile(s,p,draw){
  ];
  const done=feats.filter(f=>f[2]).length;
  return '<div class="sb-id" style="--sb-dark:'+c[1]+';--sb-light:'+c[2]+'"><div class="sb-idline">Dept. of Matching Things</div>'+
- '<div class="sb-idbody"><div class="sb-photo">'+people(p,draw,p.badge)+'</div><div><small>Employee badge</small><strong>'+titles[p.title][0]+'</strong>'+
+ '<div class="sb-idbody"><div class="sb-photo">'+people(p,draw,p.badge)+pin+'</div><div><small>Employee badge</small><strong>'+titles[p.title][0]+'</strong>'+
  '<b>Level '+s.highest+' · '+Object.keys(medals).length+' medals</b><div class="sb-code" aria-hidden="true"></div></div></div></div>'+
  '<div class="sb-paints" role="group" aria-label="Badge color">'+colors.map(([name,dark,light],i)=>
  '<button '+label(i,'color')+' aria-label="'+name+'" aria-pressed="'+(p.color===i)+'" style="--sb-dark:'+dark+';--sb-light:'+light+'">'+(p.color===i?'✓':'')+'</button>').join('')+'</div>'+
@@ -333,9 +333,9 @@ function expeditions(s,p,draw,demo){
  (last?'<aside class="sb-log"><small>Last report · '+COMP[last.crew].name+' · '+DEPARTMENTS[last.route].name+'</small>'+
  '<p>'+incident(p,last.crew,last.route,-1)+'</p></aside>':'')
 }
-export function staffPage(source,draw,view,demo){
+export function staffPage(source,draw,view,demo,pin=''){
  const s=demo?sample:source,p=prepStaff(s);
- const [heading,page]={expeditions:['Expeditions',expeditions],wardrobe:['Pip’s wardrobe',wardrobe],profile:['My profile',profile]}[view];
- return '<section class="sectionwrap sb-staff"><div class="sb-head"><button data-action="benefits" aria-label="Back to Employee Benefits">‹</button>'+
- '<div><small>Employee Benefits</small><h1>'+heading+'</h1></div></div>'+page(s,p,draw,demo)+'</section>'
+ const [heading,page]={expeditions:['Trips',expeditions],wardrobe:['Pip’s wardrobe',wardrobe],profile:['My badge',profile]}[view];
+ return '<section class="sectionwrap sb-staff"><div class="sb-head"><button data-action="benefits" aria-label="Back">‹</button>'+
+ '<div><h1>'+heading+'</h1></div></div>'+page(s,p,draw,demo,pin)+'</section>'
 }

@@ -18,7 +18,7 @@ const activeRoom=save=>save.payday?.status==='playing'&&save.paydays?.[save.payd
 export function shopContent(save,BOOST,icon,purchase){
  const message=purchase
   ? `<strong>+1 ${purchase.name}</strong> · ${amount(save.boosts[purchase.id])} in stock · ${amount(save.coins)} coins left`
-  : save.highest<5?'Stock up now. Use tools from case 5.':'Use a tool without spending a move.';
+  : save.highest<5?'Stock up now. Use tools from level 5.':'Use a tool without spending a move.';
  const rows=BOOST.map((b,k)=>{
   const short=b.cost-save.coins;
   return `<li class="ct-item${purchase?.id===b.id?' ct-new':''}">
@@ -72,7 +72,7 @@ export function paydayReceipt(save,s,onward=''){
     <div class="ct-paid">${pay(total,practice?'':'+')}</div>
     <div><span>${practice?'Practice only':'New balance'}</span><strong>${practice?'No payout':amount(save.coins)+' coins'}</strong></div>
    </div>
-   ${onward?action('path-next',onward):action('map','Back to cases')}
+   ${onward?action('path-next',onward):action('map','Back to the map')}
    <div class="ct-pair">${onward?action('map','Home','ct-next'):action('paydays','Payday rooms','ct-next')}${action('shop','Supply shop','ct-next')}</div>
   </section>`;
 }

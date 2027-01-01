@@ -28,7 +28,7 @@ Ten or more features were open by level 6, and several cards carried two or thre
 | 13 | Punch clock on Home, with the time card | No stamps |
 | 19 | Coworker gauge and Staff | Hires wait and are named on the card |
 | 21 | Payday, no card. It is the next stop after the second boss | Rooms wait |
-| 29 | Case of the Week, opens Events and Benefits | Nothing is collected. The save key is still `shredder` |
+| 29 | Case of the Week, at the top of Events | Nothing is collected. The save key is still `shredder` |
 | 36 | Super Confetti | Streak counts and the effect works, without labels |
 | 43 | HQ and Renovations | Repairs and coin finds wait |
 | 49 | Golden Paper | Kept quietly, count on the card |

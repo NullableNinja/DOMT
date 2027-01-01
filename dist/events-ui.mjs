@@ -10,6 +10,8 @@ import {cardView,goalView,seals,freshStamp,prizeText,CARD,ALL_THREE,GAME_PRIZES,
 import {GAMES} from './minigames.mjs';
 import {caseCard} from './caseweek-ui.mjs';
 import {caseView} from './caseweek.mjs';
+import {paydayInfo} from './payday.mjs';
+import {rivalInfo,rivalOpen,rivalWon} from './rival.mjs';
 
 export const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const toolIcon={cut:4,cross:5,prism:6};
@@ -58,6 +60,14 @@ function weekGoals(v,tone){
   '</ul><p class="ev-all">All three'+chip(ALL_THREE,v.all?'Paid ✓':'')+'</p>'+
   (v.ready?go('Collect','data-action="event-collect" data-id="goals"',tone):v.all?'':go('Keep playing','data-action="resume"',tone))+'</article>';
 }
+// Things with no closing date: Payday rooms still to play and Redline's races.
+function anyDay(s,draw,tone){
+ const out=[],ids=[-1,...Object.keys(s.stars).filter(l=>l%10===0&&s.stars[l]).map(l=>l/10)],left=ids.filter(i=>s.paydays?.[i]==null).length,half=s.payday?.status==='playing'&&s.payday.turn;
+ if(isOpen(s,'payday'))out.push(item({id:'payday',art:coinArt(),name:'Payday',line:half?paydayInfo(s.payday.payday).name+' is half played.':left?left+(left===1?' room':' rooms')+' to empty.':'Every room is empty. Beat a boss for the next one.',done:!left&&!half,button:go(half?'Continue':left?'Play':'Open','data-action="paydays"',tone)}));
+ if(isOpen(s,'races')){const open=Array.from({length:20},(_,i)=>i+1).filter(i=>rivalOpen(s,i)),won=open.filter(i=>rivalWon(s,i)).length,next=open.find(i=>!rivalWon(s,i));
+  out.push(item({id:'races',art:draw(24),name:'Redline’s races',line:(next?rivalInfo(next).name+' is open. ':'')+won+' of 20 portraits won.',done:won===20,button:go(next?'Race':'Open','data-action="rivals"',tone)}))}
+ return out.join('');
+}
 export function eventsPage(s,draw,date=new Date()){
  const index=dayIndex(date),weekday=(date.getDay()+6)%7,day=isOpen(s,'daily')?today(s,index):null;
  const errands=day?tasks(day).map(([k,,max,pay])=>({done:day.claimed.includes(k),met:day[k]>=max,pay})):[],owed=errands.filter(e=>e.met&&!e.done);
@@ -92,6 +102,7 @@ export function eventsPage(s,draw,date=new Date()){
  ].filter(Boolean);
  const kept=seals(s),parts=[...(day?[day.won,errands.every(e=>e.done)]:[]),...(games?[!pays]:[])],todayAll=parts.length,todayDone=parts.filter(Boolean).length;
  const met=goals?goals.goals.filter(g=>g.met).length:0,extras=[...(goals?[met+' of 3 goals']:[]),...(weekly?['2 contests']:[])].join(' · ');
+ const any=anyDay(s,draw,'plain');
  // Only the next thing to open is announced. A page of closed doors helps nobody.
  const later=[['daily','Case of the Day',icon(1)],['events','Weekly contests',draw(24)],['card','Time card',icon(1)],['games','Mini games',gem(1,'plane')],['goals','Weekly goals',icon(7)]].find(([id])=>!isOpen(s,id));
  return '<section class="tb ev" style="'+worldStyle(0)+'"><header class="tb-head"><h1 class="tb-sign">Events</h1></header>'+
@@ -101,6 +112,7 @@ export function eventsPage(s,draw,date=new Date()){
   (todayRows.length?'<h2 class="tb-label" id="ev-today">Today<span>'+date.toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'})+'</span></h2>'+todayRows.join(''):'')+
   (weekRows.length?'<details class="cw-extras" id="ev-week"'+(list.goals.ready?' open':'')+'><summary><b>Weekly extras</b><small>'+extras+'</small></summary>'+weekRows.join('')+'</details>':'')+
   (card?'<h2 class="tb-label" id="ev-month">This month</h2>'+timeCard(s,draw,tone(list.card),date):'')+
+  (any?'<h2 class="tb-label" id="ev-any">Any day</h2>'+any:'')+
   (later?closed(s,...later):'')+
   (kept.length&&isOpen(s,'gold')?'<button class="ev-seals" data-action="set" data-id="months"><b>Month seals · '+kept.length+'</b><span>'+monthSeal(kept.at(-1))+'<i aria-hidden="true">›</i></span></button>':'')+'</section>';
 }
