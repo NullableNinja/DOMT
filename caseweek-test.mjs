@@ -117,11 +117,11 @@ for(const [n,coins,cut,rose] of [[0,0,0,false],[1,15,1,true],[5,0,1,true],[13,0,
 // What a player sees: nothing until something is found, then one line.
 {const s=save(150),real=thisWeek(),b=makeLevel(147);s.stars={};openCase(s,b);
  assert.match(caseNote(s,b),/Case of the Week/);assert.match(caseCounter(s,b),/ hidden/);assert.equal(caseLine(s,b),'');
- b.clues=2;s.benefits.case.weeks[real]={n:2,p:0};assert.equal(caseNote(s,b),'');assert.doesNotMatch(caseCounter(s,b),/ hidden/);assert.match(caseLine(s,b),/\+2 .*1 more for the next page/);
+ b.clues=2;s.benefits.case.weeks[real]={n:2,p:0};assert.equal(caseNote(s,b),'');assert.doesNotMatch(caseCounter(s,b),/ hidden/);assert.match(caseLine(s,b),/\+2 .*1 more for the next prize/);
  s.benefits.case.weeks[real]={n:4,p:1};assert.match(caseLine(s,b),/told.*\+15 coins/);
  const draw=i=>'['+i+']';for(const [n,p] of [[0,0],[4,1],[26,5],[31,6]]){s.benefits.case.weeks[real]={n,p};const h=caseCard(s,draw,thisWeek()*7+2);assert.equal((h.match(/cw-say/g)||[]).length,p);assert.ok(!/undefined|NaN/.test(h));assert.equal(/Case closed/.test(h),p===6)}
  // One headline. The contests and goals fold away, and one closed feature at most is announced.
  const page=eventsPage(s,draw);assert.ok(page.indexOf('data-event="case"')<page.indexOf('id="ev-today"'));assert.match(page,/<details class="cw-extras" id="ev-week">/);assert.ok((page.match(/ev-item later/g)||[]).length<=1);assert.ok((page.match(/ev-go red/g)||[]).length<=1);
- s.schedule.open={shuffle:3,tools:9,staff:16,payday:23,shredder:29};s.highest=40;const small=eventsPage(s,draw);assert.doesNotMatch(small,/ev-jump|ev-week|ev-month|ev-today/);assert.match(small,/Case of the Day/);
+ s.schedule.open={shuffle:3,tools:9,staff:16,payday:23,shredder:29};s.highest=40;const small=eventsPage(s,draw);assert.doesNotMatch(small,/ev-jump|ev-week|ev-month/);assert.match(small,/Today’s File/);assert.match(small,/ev-item later/);
 }
 console.log('Six steps paid once, doubles on tough levels, Shredder progress paid out, 24 stories, hostile saves refused.');

@@ -39,7 +39,7 @@ details[open]>summary::after{transform:translateY(4px) rotate(225deg)}
 /* The story's six pages: out, waiting for their day, or still to find. */
 #app .cw-pages{display:flex;gap:10px;margin:0;padding:0;list-style:none}
 #app .cw-pages li{display:grid;justify-items:center;align-content:start;gap:4px;min-width:32px;padding:0;aspect-ratio:auto;border-radius:0;background:none;box-shadow:none;color:var(--dye)}
-.cw-pages i{display:grid;place-items:center;width:26px;height:32px;padding-top:3px;border-radius:3px 9px 3px 3px;box-shadow:inset 0 0 0 2px var(--edge);color:var(--dye2);font:800 17px/1 var(--title-font)}
+.cw-pages i{display:grid;place-items:center;width:26px;height:32px;padding-top:3px;border-radius:3px 9px 3px 3px;box-shadow:inset 0 0 0 2px #a98a5c;color:var(--dye2);font:800 17px/1 var(--title-font)}
 .cw-pages .out i{background:#0a746b;box-shadow:none;color:#fff8ea}.cw-pages .wait i{background:#fffaf0;box-shadow:inset 0 0 0 2px #0a746b;color:#0a746b}
 .cw-pages small{font:800 14px/1 var(--copy-font)}
 .cw-issue{border-radius:10px;background:var(--sheet);color:var(--dye);box-shadow:0 4px 0 var(--edge),0 10px 16px #0e071340}

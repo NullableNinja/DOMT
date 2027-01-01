@@ -123,7 +123,7 @@ function pageStrip(v,open){
 // The newest page, the older ones folded away, and where the rest is.
 export function storyPart(s,draw,day=thisDay()){
  const v=caseView(s,day),{story}=v,open=pagesOpen(v,day),last=open-1,found=foundIn(v),sunday=weekday(day)===6;
- const next='Tomorrow: '+storyAt(v.week+1).title+'.';
+ const title=storyAt(v.week+1).title,next='Tomorrow: '+title+(/\?$/.test(title)?'':'.');
  const note=found>open?'Page '+(open+1)+' opens '+pageDay(open)+'.':found===PAGES?'<b>Case closed.</b> '+(sunday?next:'A new one opens on Monday.'):sunday?next+(found?' The pages you found stay in Back issues.':''):'';
  return '<p class="cw-intro">'+story.intro+'</p>'+
   (last>=0?'<ul class="cw-tale">'+bubble(story,last,draw,true)+'</ul>':'')+

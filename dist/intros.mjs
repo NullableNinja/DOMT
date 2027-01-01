@@ -22,6 +22,8 @@ const CARDS={
   label:'In your desk',kept:s=>list(count(s.boosts.cut,'Scissors','Scissors'),count(s.boosts.cross,'Crosscut'),count(s.boosts.prism,'Confetti','Confetti'))},
  staff:{text:'Clear pieces to charge the coworker beside your board, then tap them for a free hand.',art:(s,draw)=>draw(hired(s)[0]??0),
   label:'Now on the Staff tab',kept:s=>hired(s).map(i=>COMP[i].name).join(' · ')},
+ // Opens quietly, so only its closed door ever shows this.
+ file:{text:'One small puzzle a day, the same one for everybody.',art:()=>icon(0)},
  payday:{text:'Six moves, no goals, just coins. A Payday now follows every boss, and the Events tab keeps the rest.',art:()=>coinArt(),
   label:'Ready for you',kept:s=>count(1+bosses(s).filter(n=>s.paydays[n]==null).length,'room')},
  shredder:{text:'A small story runs every week. Its clues fall out of what you already do, on any level. They win prizes, and the Events tab has the story.',art:caseExhibit},
@@ -34,7 +36,7 @@ const CARDS={
  seals:{text:'Levels marked with a gold seal have an extra goal, and it is always optional.',art:()=>'<b class="in-seal">✪</b>',label:'Already earned',kept:s=>count(Object.keys(s.mastery||{}).length,'seal')},
  trips:{text:'Send a coworker on a trip from the Staff tab and they come back with a prize.',art:(s,draw)=>draw(hired(s).at(-1)??0)},
  mail:{text:'Strange letters arrive after closing. Read them at HQ, under My things.',art:()=>'<span class="in-mail">'+mailArt(1)+'</span>',label:'Waiting for you',kept:s=>count(availableSecrets(s).filter(i=>!s.extras.read[i]).length,'letter')},
- daily:{text:'The Events tab has a new puzzle and a few paid errands every day.',art:()=>icon(1)},
+ daily:{text:'The Events tab has a few paid errands every day. Playing as usual does them.',art:()=>icon(1)},
  races:{text:'Redline thinks he can outscore you, so race him from the Events tab.',art:(s,draw)=>draw(24),label:'Open now',kept:s=>count(Array.from({length:20},(_,i)=>i+1).filter(i=>rivalOpen(s,i)).length,'race')},
  events:{text:'Two extras on the Events tab: a nine-move contest all week and a visit from Redline every weekend.',art:(s,draw)=>draw(24)},
  shifts:{text:'Try the Shifts tab when you want a longer run with its own rules.',art:()=>icon(6)},

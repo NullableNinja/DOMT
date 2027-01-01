@@ -5,6 +5,7 @@ import {cardView,freshStamp,prizeText,monthOf,days} from './events.mjs';
 import {timeCard} from './events-ui.mjs';
 import {isOpen} from './schedule.mjs';
 import {dayIndex} from './progress.mjs';
+import {fileRow} from './today-card.mjs';
 
 // Drawn here so it stays sharp at any size. The hands show the real time.
 export function clockArt(date=null){
@@ -34,7 +35,7 @@ export function punchClock(s,{date=new Date()}={}){
 export function punchSheet(s,draw,date=new Date()){
  const day=dayIndex(date);
  return '<div class="pc-sheet"><h2>Punch clock</h2><div class="pc-pip">'+draw(0)+'<p>'+pipSays(s,day)+'</p></div>'+timeCard(s,draw,'red',date)+
-  '</div>';
+  (isOpen(s,'file')?fileRow(s,day):'')+'</div>';
 }
 // Ka-chunk, once for each new stamp, when the clock is really on screen.
 export function playClock(root,s,{sound,buzz,motion}){

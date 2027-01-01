@@ -1,7 +1,7 @@
 // The rules for spending coins. catalog.mjs lists the goods, helpers.mjs the single-use help.
 // Everything here is optional and nothing is needed to win a level.
 // Saves keep ids and counts only, never prices or artwork.
-import {GOODS,findGood,STARTING,HELPERS,SHELVES,FIRST_MONTH,floorPrice,TOWER_MAX} from './catalog.mjs';
+import {GOODS,findGood,STARTING,HELPERS,OLD_HELPERS,SHELVES,FIRST_MONTH,floorPrice,TOWER_MAX} from './catalog.mjs';
 import {restoreStreak} from './ladder.mjs';
 export const MOVE_PACK=5;
 // The price climbs with each use on the same board, before or after running out.
@@ -92,7 +92,7 @@ export function validRewards(s){
   (r.sets===undefined||plain(r.sets)&&Object.entries(r.sets).every(([k,v])=>v===true&&SET.test(k)))&&
   (r.waiting===undefined||Array.isArray(r.waiting)&&r.waiting.length<=12&&r.waiting.every(x=>typeof x==='string'&&ITEM.test(x)))&&
   // Helpers keep two running totals, [bought, used], so what is left can be checked on any device.
-  (r.helpers===undefined||plain(r.helpers)&&Object.entries(r.helpers).every(([k,v])=>HELPERS.some(h=>h.id===k)&&Array.isArray(v)&&v.length===2&&count(v[0],1e9)&&count(v[1],v[0])))&&
+  (r.helpers===undefined||plain(r.helpers)&&Object.entries(r.helpers).every(([k,v])=>(HELPERS.some(h=>h.id===k)||Object.hasOwn(OLD_HELPERS,k))&&Array.isArray(v)&&v.length===2&&count(v[0],1e9)&&count(v[1],v[0])))&&
   (r.caught===undefined||count(r.caught,1e9)&&r.caught>0&&r.caught<=s.streak)&&
   (r.rescued===undefined||count(r.rescued,1e8)&&r.rescued>0)&&(r.vended===undefined||count(r.vended,1e6)&&hasUpgrade(s,'vending'))&&
   (r.tower===undefined||count(r.tower,TOWER_MAX)&&r.tower>0)&&

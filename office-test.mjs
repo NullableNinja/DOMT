@@ -83,7 +83,7 @@ const pair=bookFolds(s.challenge)[0];
 s.challenge=move(s.challenge,...pair,{book:true}).state;
 assert.equal((await roundTrip(s)).challenge.foldUsed,true);
 const won={...s.challenge,status:'won'};
-assert.ok(finishBoard(s,won,day));assert.equal(won.stampBonus,25);assert.ok(d.stamped);
+assert.ok(finishBoard(s,won,day));assert.equal(won.reward,80);assert.ok(d.won);
 const retry={...s.challenge,status:'won'};
 finishBoard(s,retry,day);assert.equal(retry.reward,0);
 const legacy=init({...fresh(),version:1,highest:50,journey:{...makeLevel(50),status:'won',boss:4,bossHP:0,partner:0}});
