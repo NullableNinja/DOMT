@@ -20,6 +20,9 @@ export const ITEMS=3;
 // Items needed for each step, and what the step pays. About a dozen levels for all six.
 export const STEPS=[[3,{coins:15}],[8,{tool:'cut'}],[13,{coins:20}],[18,{tool:'cross'}],[24,{coins:30}],[30,{rose:true}]];
 export const LAST=STEPS.at(-1)[0],ROSE_COINS=40;
+// How much a whole story takes. Pages follow this total and not the prize steps, so the steps can
+// change without moving a page. A week that is over keeps the total it ran with.
+export const totalOf=week=>LAST;
 const TOOL={cut:'Scissors',cross:'Crosscut'};
 export const prizeName=p=>p.coins?p.coins+' coins':p.tool?'1 '+TOOL[p.tool]:'a rosette';
 
@@ -88,7 +91,7 @@ export const caseNewsSeen=s=>{delete s.benefits.case.news};
 const weekIn=(s,day)=>s.benefits.case.weeks[thisWeek(day)]??={n:0,p:0};
 export const caseView=(s,day=localDay())=>{
  const week=thisWeek(day),w=s.benefits?.case?.weeks[week]||{n:0,p:0};
- return {week,story:storyAt(week),n:w.n,step:w.p,next:STEPS[w.p]||null,done:w.p>=STEPS.length,rose:w.r,rerun:isRerun(week)};
+ return {week,story:storyAt(week),n:w.n,total:totalOf(week),step:w.p,next:STEPS[w.p]||null,done:w.p>=STEPS.length,rose:w.r,rerun:isRerun(week)};
 };
 // Spread over the board, never on a piece that already carries a coin or gold foil.
 // Nothing is marked once the week's story is finished.
@@ -121,5 +124,5 @@ export function caseReceipt(s,b,day=localDay()){
  if(!b.clues||!['journey','replay'].includes(s.mode)||!isOpen(s,'shredder'))return null;
  const v=caseView(s,day),found=b.clues*worth(b),before=Math.max(0,v.n-found);
  const steps=STEPS.map((x,i)=>i).filter(i=>STEPS[i][0]>before&&i<v.step);
- return {...v,found,double:worth(b)===2,steps,line:steps.length?steps.at(-1):-1};
+ return {...v,before,found,double:worth(b)===2,steps,line:steps.length?steps.at(-1):-1};
 }
