@@ -1,0 +1,286 @@
+// node tune-levels.mjs <step> [first] [last]
+// Steps: tune, adjust, write, verify, repair, rows, report, or all (everything but rows).
+// node tune-levels.mjs tune 1 1000 && node tune-levels.mjs rows 1 1000 rows.json
+// A fourth argument sends rows, verify or report output to a file as JSON.
+// TARGETS can name a JSON file of {"12":{"win":0.95,"low":20,"high":50}} to
+// replace the default win rate and time range for single levels.
+// Defaults to the long file. Progress is kept in TUNE_DIR, one line per finished
+// level, so a stopped run picks up where it left off. WORKERS sets the thread count.
+//
+// tune    tries deals with unlimited moves and sets each budget from the results.
+// write   packs the chosen deals into dist/endless-budgets.mjs.
+// verify  plays the shipped boards with a second, separate group of players.
+// adjust  changes the page itself, such as its terrain, where no deal fits well.
+// repair  confirms outliers with 200 fresh players, then deals failures again.
+// rows    prints [seed, moves, colors] for authored campaign levels.
+import {Worker,isMainThread,parentPort,workerData} from 'node:worker_threads';
+import {appendFileSync,existsSync,mkdirSync,readFileSync,writeFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {makeLevel,move,copy,suggest,bookFolds} from './dist/engine.mjs';
+import {recipeForLevel,longPage,CAMPAIGN,RECIPE_BY_ID} from './dist/level-catalog.mjs';
+import {longEdits} from './dist/endless-budgets.mjs';
+import {LONG_START,LONG_END,rulesOn} from './dist/long-file.mjs';
+import {policy,actionTime} from './play-policy.mjs';
+
+const PIP=2,CAP=48,SPARE=5,LOW=8;
+// Streams of simulated players. Budgets never see the players that check them.
+const STREAM={tune:20001,verify:60001,confirm:90001,repair:130001};
+export const role=(level,rest)=>level%10===0?'boss':rest?'rest':level%10===1?'opener':level%10===9?'peak':'build';
+// Win rate to aim for and the range of typical attempt times, in seconds.
+const wanted=process.env.TARGETS?JSON.parse(readFileSync(process.env.TARGETS,'utf8')):{};
+export function target(level,part){
+ if(wanted[level])return wanted[level];
+ const along=Math.min(1,Math.max(0,(level-LONG_START)/(LONG_END-LONG_START))),slot=(level-1)%10;
+ const [start,end,low,high]={
+  opener:[.94,.92,24,60],rest:[.96,.945,10,48],build:[.925,.90,38,74],peak:[.91,.88,42,86],boss:[.895,.865,55,100]
+ }[part];
+ return {win:start+(end-start)*along-(part==='build'?(slot-4)*.003:0),low,high};
+}
+const median=a=>a.slice().sort((x,y)=>x-y)[Math.floor((a.length-1)/2)];
+const p90=a=>a.slice().sort((x,y)=>x-y)[Math.ceil(a.length*.9)-1];
+const seedOf=(level,k,stream)=>Math.imul(2654435761,k+stream)^Math.imul(374761393,level);
+// One playthrough. Moves only decide when a game stops, so a run with a high
+// limit tells us how it would have ended under every smaller budget.
+function play(opening,seed){
+ const s=copy(opening),bot=policy(seed),spent=[],clock=[];
+ let time=0;
+ while(s.status==='playing'){
+  const m=bot.choose(s);time+=bot.wait(s,m);
+  const r=move(s,m.a,m.b,{record:false,measure:true,inPlace:true});
+  if(!r.valid)throw Error('Invalid move on '+s.level);
+  time+=actionTime(m,r);
+  spent.push(s.initialMoves-s.moves);clock.push(time);
+ }
+ return {won:s.status==='won',spent,clock};
+}
+export function underBudget(run,moves){
+ const last=run.spent.length-1;
+ let k=run.spent.findIndex(n=>n>=moves);
+ if(k<0)k=last;
+ return {won:run.won&&k===last,time:run.clock[k],turns:k+1};
+}
+function summarize(runs,moves){
+ const rows=runs.map(r=>underBudget(r,moves));
+ return {win:rows.filter(r=>r.won).length/rows.length,time:median(rows.map(r=>r.time)),long:p90(rows.map(r=>r.time)),turns:rows.reduce((n,r)=>n+r.turns,0)/rows.length};
+}
+// Moves the built-in hint needs on its own, or Infinity if it gives up.
+function hintNeed(opening){
+ let s=copy(opening),need=0;
+ while(s.status==='playing'){
+  const m=suggest(s);if(!m)return Infinity;
+  s=move(s,m.a,m.b,{record:false}).state;
+  need=Math.max(need,s.initialMoves-s.moves+(s.status==='playing'?1:0));
+ }
+ return s.status==='won'?need:Infinity;
+}
+const pageOf=level=>CAMPAIGN[level-1]||longPage(level);
+const isRest=page=>!!page?.fastener||['droplets','thread','seal','post','first','blot','unlock','packing'].includes(page?.recipe);
+function open(level,deal,moves){
+ const s=makeLevel(level,0,deal?{deal}:{});
+ if(moves)s.moves=s.initialMoves=moves;
+ return s;
+}
+// Small changes to a page that no deal can fix, mildest first.
+function edits(page,hard){
+ const {amount,extra,bossHP:hp}=page,list=[];
+ const fewer=Math.max(3,amount-2),more=amount+3,cargo=/^(delivery|pods|rescue|airmail|post)$/.test(page.recipe);
+ if(hard){
+  if(amount>3)list.push({amount:fewer});
+  if(extra)list.push({extra:''},{extra:'',amount:fewer});
+  if(hp)list.push({bossHP:hp-60},{bossHP:hp-60,extra:'',amount:fewer});
+  if(amount>3)list.push({extra:'',amount:3});
+  if(amount&&cargo)list.push({extra:'',amount:1});
+  if(!hp)list.push({giftPower:'col'},{giftPower:'crane'});
+ }else{
+  if(hp)list.push({bossHP:hp+60});
+  if(amount)list.push({amount:more},{amount:amount+5});
+  if(page.giftPower)list.push({giftPower:null});
+  if(!cargo)for(const f of ['seams','wind','current'])if(f!==extra&&f!==page.recipe)list.push({extra:f,...amount?{amount:more}:{}});
+  else if(!extra)list.push({extra:'seams'});
+ }
+ return list.filter(edit=>rulesOn({...page,...edit},RECIPE_BY_ID)<=Math.max(4,rulesOn(page,RECIPE_BY_ID)));
+}
+function adjustLevel(level,runs,stream,before){
+ const page=pageOf(level),aim=target(level,role(level,isRest(page)));
+ let best=before.failed?null:before;
+ const hard=!best||best.win<aim.win-.03||best.time>aim.high;
+ for(const edit of edits(page,hard)){
+  const r=tuneLevel(level,runs,stream,{...before.edit,...edit},8);
+  if(!r.failed&&(!best||r.miss<best.miss))best=r;
+  if(best?.edit&&best.miss<2.5)break;
+ }
+ return {...(best||before),adjusted:true};
+}
+function tuneLevel(level,runs,stream,edit=null,limit=14){
+ const page=pageOf(level),part=role(level,isRest(page)),aim=target(level,part);
+ const other=page.colors===5?6:5;
+ const tries=[[0,page.colors],[1,page.colors],[0,other],[2,page.colors],[1,other],[3,page.colors],[2,other]];
+ for(let k=4;k<31;k++)tries.push([k,page.colors],[k-1,other]);
+ const quick=Math.ceil(runs/3);
+ let best=null;
+ for(const [n,[seed,colors]] of tries.entries()){
+  const deal={seed,colors,...edit},board=open(level,deal,CAP);
+  if(!bookFolds(board).length)continue;
+  const games=[];
+  const extend=count=>{while(games.length<count)games.push(play(board,seedOf(level,games.length,stream)))};
+  const choose=()=>{
+   let pick=null;
+   for(let moves=LOW+PIP;moves<=CAP-4;moves++){
+    const now=summarize(games,moves),gap=Math.abs(now.win-aim.win);
+    if(!pick||gap<pick.gap)pick={moves,gap,...now};
+    if(now.win>aim.win+.06)break;
+   }
+   pick.miss=pick.gap*100+Math.max(0,aim.low-pick.time,pick.time-aim.high)*.6;
+   return pick;
+  };
+  extend(quick);
+  let pick=choose();
+  if(pick.gap>.07||pick.time>aim.high+6||pick.time<aim.low-5){if(n<limit||best)continue}
+  extend(runs);pick=choose();
+  if(best&&pick.miss>=best.miss)continue;
+  const need=hintNeed(open(level,deal,CAP));
+  if(pick.moves-PIP-need<SPARE)continue;
+  best={level,part,deal:[seed,pick.moves-PIP,colors],win:pick.win,time:pick.time,miss:pick.miss,spare:pick.moves-PIP-need,tried:n+1,...edit?{edit}:{}};
+  if(pick.gap<=.025&&pick.miss===pick.gap*100)break;
+  if(n>=limit)break;
+ }
+ return best||{level,part,failed:true};
+}
+function verifyLevel(level,runs,stream){
+ const s=open(level),page=pageOf(level),moves=s.moves;
+ const hint=hintNeed(s);
+ s.moves+=PIP;s.initialMoves=s.moves;
+ const games=Array.from({length:runs},(_,k)=>play(s,seedOf(level,k,stream)));
+ const {recipe,shape}=recipeForLevel(level);
+ return {level,part:role(level,isRest(page)),deal:[page.seed||0,moves,page.colors],recipe:page.fastener||recipe.id,shape:shape.id,extra:page.extra||'',
+  ...longEdits[level]?{edit:longEdits[level]}:{},runs,wins:games.filter(g=>g.won).length,turns:games.reduce((n,g)=>n+g.spent.length,0)/runs,
+  time:median(games.map(g=>g.clock.at(-1))),long:p90(games.map(g=>g.clock.at(-1))),spare:moves-hint,goals:s.boss!==null?['boss']:s.goals.map(g=>g.kind)};
+}
+if(!isMainThread&&workerData?.tuner){
+ parentPort.on('message',({step,level,runs,stream,before})=>{
+  parentPort.postMessage(step==='tune'?tuneLevel(level,runs,stream,before?.edit):step==='adjust'?adjustLevel(level,runs,stream,before):verifyLevel(level,runs,stream));
+ });
+}else if(process.argv[1]===fileURLToPath(import.meta.url)){
+ const [step='all',first=LONG_START,last=LONG_END,out]=process.argv.slice(2);
+ const dir=process.env.TUNE_DIR||join(tmpdir(),'domt-tune');mkdirSync(dir,{recursive:true});
+ const files={tune:join(dir,'tune.jsonl'),verify:join(dir,'verify.jsonl'),confirm:join(dir,'confirm.jsonl')};
+ const load=name=>{
+  const map=new Map();
+  if(existsSync(files[name]))for(const line of readFileSync(files[name],'utf8').split('\n')){
+   // A stopped run can leave half a line behind. That level is simply repeated.
+   try{const r=JSON.parse(line);map.set(r.level,r)}catch{}
+  }
+  return map;
+ };
+ const range=Array.from({length:last-first+1},(_,k)=>+first+k);
+ const same=(a,b)=>!!a&&!!b&&a.deal.join()+JSON.stringify(a.edit||0)===b.deal.join()+JSON.stringify(b.edit||0);
+ async function batch(step,levels,runs,stream,name){
+  const before=step==='verify'?new Map():load('tune'),queue=levels.slice(),start=performance.now();let done=0;
+  if(existsSync(files[name])&&!readFileSync(files[name],'utf8').endsWith('\n'))appendFileSync(files[name],'\n');
+  await Promise.all(Array.from({length:Math.min(+process.env.WORKERS||2,queue.length)},()=>new Promise((ok,fail)=>{
+   const w=new Worker(new URL(import.meta.url),{workerData:{tuner:true}});
+   const next=()=>{const level=queue.shift();if(level==null){w.terminate();ok()}else w.postMessage({step,level,runs,stream,before:before.get(level)})};
+   w.on('error',fail);
+   w.on('message',r=>{
+    appendFileSync(files[name],JSON.stringify(r,(k,v)=>typeof v==='number'&&!Number.isInteger(v)?Math.round(v*1000)/1000:v)+'\n');
+    if(++done%200===0)console.log(name,done,'of',levels.length,'in',Math.round((performance.now()-start)/1000)+'s');
+    next();
+   });
+   next();
+  })));
+ }
+ async function tune(){
+  const done=load('tune');
+  await batch('tune',range.filter(n=>!done.has(n)),120,STREAM.tune,'tune');
+  const failed=[...load('tune').values()].filter(r=>r.failed&&range.includes(r.level)).map(r=>r.level);
+  if(failed.length)console.log('No fair deal found:',failed.join(', '));
+ }
+ // A few pages have no good deal at all. Change those a little and try again.
+ async function adjust(){
+  const done=load('tune'),odd=range.filter(n=>{const r=done.get(n);return r&&!r.adjusted&&(r.failed||r.miss>3)});
+  await batch('adjust',odd,120,STREAM.repair+40000,'tune');
+  const left=[...load('tune').values()].filter(r=>r.adjusted&&(r.failed||r.miss>3));
+  console.log(odd.length,'pages adjusted. Still far from the target:',left.map(r=>r.level).join(', ')||'none');
+ }
+ function write(){
+  const key='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz',done=load('tune'),lines=[];
+  for(let n=LONG_START;n<=LONG_END;n+=100){
+   let line='';
+   for(let level=n;level<n+100;level++){
+    const d=done.get(level)?.deal;
+    line+=d?key[d[1]-5]+key[d[0]*2+d[2]-5]:'--';
+   }
+   lines.push(" '"+line+"', // "+n);
+  }
+  const changed=[...done.keys()].sort((a,b)=>a-b).filter(n=>n>=LONG_START&&n<=LONG_END&&done.get(n).edit).map(n=>' '+n+':'+JSON.stringify(done.get(n).edit).replaceAll('"',"'").replace(/'(\w+)':/g,'$1:')+',');
+  writeFileSync(new URL('./dist/endless-budgets.mjs',import.meta.url),`// Generated by tune-levels.mjs. Two characters per level from 3,001, a hundred to a line.
+// The first is the move limit less five. The second is the seed doubled, plus one for six colors.
+const key='${key}';
+const files=[
+${lines.join('\n')}
+];
+// Pages that needed a lighter or busier layout as well.
+export const longEdits={
+${changed.join('\n')}
+};
+export function longBudgets(level){
+ const at=level-${LONG_START},line=files[Math.floor(at/100)],k=at%100*2;
+ if(!line||line[k]==='-')return null;
+ const moves=key.indexOf(line[k])+5,deal=key.indexOf(line[k+1]);
+ return {seed:deal>>1,moves,colors:5+deal%2,...longEdits[level]};
+}
+`);
+ }
+ async function verify(){
+  const chosen=load('tune'),done=load('verify');
+  await batch('verify',range.filter(n=>!done.has(n)||chosen.has(n)&&!same(done.get(n),chosen.get(n))),100,STREAM.verify,'verify');
+ }
+ const suspect=r=>{
+  const rate=r.wins/r.runs,aim=target(r.level,r.part);
+  return rate<aim.win-.07||rate>(r.part==='rest'?1:.975)||r.spare<SPARE||r.time>aim.high+8||r.time<aim.low-8;
+ };
+ async function repair(){
+  for(let pass=0;pass<3;pass++){
+   const checked=load('verify'),confirmed=load('confirm');
+   const odd=range.filter(n=>suspect(checked.get(n)));
+   await batch('verify',odd.filter(n=>!same(confirmed.get(n),checked.get(n))),200,STREAM.confirm,'confirm');
+   const fresh=load('confirm');
+   const bad=odd.filter(n=>{
+    const a=fresh.get(n),aim=target(n,a.part),rate=a.wins/a.runs;
+    return rate<aim.win-.055||rate<.8||rate>(a.part==='rest'?1:.97)||a.spare<SPARE||a.time>aim.high+6||a.time<aim.low-6;
+   });
+   console.log('Pass',pass+1+':',odd.length,'outliers,',bad.length,'to deal again.');
+   if(!bad.length)return;
+   await batch('tune',bad,300,STREAM.repair+pass*5000,'tune');
+   write();await verify();
+  }
+ }
+ function report(){
+  const first200=load('confirm'),rows=range.map(n=>{const a=load.cache.get(n),b=first200.get(n);return same(a,b)?{...a,runs:a.runs+b.runs,wins:a.wins+b.wins,turns:(a.turns*a.runs+b.turns*b.runs)/(a.runs+b.runs),time:b.time,long:b.long}:a});
+  const line=(name,list)=>'| '+[name,list.length,(100*list.reduce((n,r)=>n+r.wins/r.runs,0)/list.length).toFixed(1)+'%',(list.reduce((n,r)=>n+r.turns,0)/list.length).toFixed(1),median(list.map(r=>r.time)).toFixed(1),median(list.map(r=>r.long)).toFixed(1),(100*Math.min(...list.map(r=>r.wins/r.runs))).toFixed(1)+'%'].join(' | ')+' |';
+  const group=(title,of)=>{
+   const map=new Map();for(const r of rows){const k=of(r);if(!map.has(k))map.set(k,[]);map.get(k).push(r)}
+   console.log('\n| '+title+' | Levels | Wins | Mean turns | Median seconds | 90th percentile | Lowest level |\n| --- | ---: | ---: | ---: | ---: | ---: | ---: |\n'+[...map].map(([k,v])=>line(k,v)).join('\n'));
+  };
+  group('All',()=>first+'–'+last);
+  group('Levels',r=>{const n=Math.floor((r.level-1)/1000)*1000;return (n+1)+'–'+(n+1000)});
+  group('Part',r=>r.part);group('Slot',r=>(r.level-1)%10+1);
+  if(process.env.FULL){group('Recipe',r=>r.recipe);group('Shape',r=>r.shape);group('Volume',r=>Math.floor((r.level-1)/50)*50+1)}
+  const rate=r=>r.wins/r.runs;
+  console.log('\nUnder 75%:',rows.filter(r=>rate(r)<.75).length,' under 80%:',rows.filter(r=>rate(r)<.8).length,' over 97% outside rests:',rows.filter(r=>r.part!=='rest'&&rate(r)>.97).length,' games:',rows.reduce((n,r)=>n+r.runs,0),' fewest spare hint moves:',Math.min(...rows.map(r=>r.spare)));
+  console.log('\nLowest 20:\n'+rows.slice().sort((a,b)=>rate(a)-rate(b)).slice(0,20).map(r=>[r.level,(100*rate(r)).toFixed(1)+'% of '+r.runs,r.time.toFixed(0)+'s',r.recipe,r.shape,r.extra||'-'].join(' | ')).join('\n'));
+  console.log('\nLongest 10:\n'+rows.slice().sort((a,b)=>b.time-a.time).slice(0,10).map(r=>[r.level,r.time.toFixed(0)+'s',r.recipe,r.shape].join(' | ')).join('\n'));
+ }
+ const steps={tune,adjust,write,verify:async()=>{await verify();load.cache=load('verify')},repair,report:()=>{load.cache=load('verify');report()},
+  rows:()=>{
+   const done=load('tune'),rows=range.map(n=>({level:n,deal:done.get(n)?.deal||null,...done.get(n)?.edit?{edit:done.get(n).edit}:{}}));
+   if(!out)for(const {deal} of rows)console.log(JSON.stringify(deal)+',');
+   else writeFileSync(out,JSON.stringify(rows));
+  }};
+ if(step==='all')for(const k of ['tune','adjust','write','verify','repair','report'])await steps[k]();
+ else if(steps[step])await steps[step]();
+ else throw Error('Unknown step '+step);
+ if(out&&['verify','report'].includes(step))writeFileSync(out,JSON.stringify(range.map(n=>load.cache?.get(n)||null)));
+}

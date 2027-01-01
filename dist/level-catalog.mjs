@@ -1,4 +1,5 @@
 import {cutouts,drawBenefits} from './benefits-levels.mjs';
+import {silhouettes,longPlanner} from './long-file.mjs';
 // Layouts are original authored cut-paper silhouettes. Procedural recipes populate them.
 const make=(id,name,rows,description)=>({id,name,n:rows.length,rows,mask:rows.join('').split('').map(x=>x==='1'),description});
 export const SHAPES=[
@@ -123,7 +124,10 @@ SHAPES.push(...[
  ['Twin desks','999bb9bbb','Two legs share a single long counter.']
 ].map(row=>dieCut(...row)));
 SHAPES.push(...cutouts.map(row=>dieCut(...row)));
-export const SHAPE_BY_ID=Object.fromEntries(SHAPES.map(o=>[o.id,o]));
+// The long file's own cutouts stay out of the numbered catalog above.
+const LONG_BASE=SHAPES.slice(0,120);
+export const LONG_SHAPES=silhouettes.map(row=>dieCut(...row));
+export const SHAPE_BY_ID=Object.fromEntries([...SHAPES,...LONG_SHAPES].map(o=>[o.id,o]));
 const recipe=(id,name,description,shapes,types,feature,moves,amount)=>({id,name,description,shapes,types,feature,moves,amount});
 export const RECIPES=[
  recipe('first','First Fold','A simple collection puzzle. Learn the elemental pieces.',['pocket','postcard','full-sheet'],[],'collect',24,0),
@@ -503,6 +507,9 @@ function drawCampaign(){
 drawCampaign();
 drawBenefits(CAMPAIGN,SHAPES,RECIPE_BY_ID,page,NEW_LAYOUTS);
 export const CAMPAIGN_LENGTH=CAMPAIGN.length;
+// Tuned cases past the campaign. Variants and Overtime keep the older procedural stream.
+export const longPage=longPlanner([...LONG_BASE,...LONG_SHAPES],RECIPE_BY_ID,page);
+const sheetFor=(level,variant)=>CAMPAIGN[level-1]||!variant&&longPage(level)||endlessPage(level,variant);
 // Budgeted case data [seed, move limit, colors, optional obstacle cap, optional gift].
 // Each chapter is reproducible without loading a file or running a solver in play.
 const officeFiles=[
@@ -593,6 +600,6 @@ export function chooseShape(level,variant,recipe,forced=null){
  return arr[(level-1+variant*7)%arr.length]||SHAPE_BY_ID['full-sheet'];
 }
 export function recipeForLevel(level,variant=0){
- const stage=CAMPAIGN[level-1]||endlessPage(level,variant);
+ const stage=sheetFor(level,variant);
  return {recipe:RECIPE_BY_ID[stage.recipe],shape:SHAPE_BY_ID[stage.shape],boss:level%10===0};
 }
