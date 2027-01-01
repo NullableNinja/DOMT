@@ -209,7 +209,7 @@ body[data-page=play] #main{padding:0;margin:0;max-width:none;width:100%}
 .dk-step{display:flex;align-items:center;gap:8px;font:800 19px/1 var(--title-font)}
 .dk-step i{width:36px;height:36px;border-radius:50%;background:var(--sheet2);font-style:normal;line-height:40px;text-align:center;transition:background .15s,transform .3s var(--pop)}
 .dk-step.on i{background:var(--red);color:#fff;transform:scale(1.08) rotate(-6deg)}
-.dk-tally{display:flex;align-items:center;gap:16px;padding-top:14px;border-top:2px dashed var(--edge)}
+.dk-tally{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;padding-top:14px;border-top:2px dashed var(--edge)}
 .dk-tag{flex:none;min-width:74px;padding:10px 6px 7px;border-radius:8px;background:var(--sun);box-shadow:0 4px 0 var(--sund);text-align:center;transform:rotate(-4deg);font-size:14px;font-weight:900;line-height:1.1}
 .dk-tag b{display:block;font:900 32px/.95 var(--title-font)}
 .dk-goal{display:flex;align-items:center;gap:8px;min-width:0}.dk-goal .goalicon{position:relative;flex:none;display:block;width:38px;height:38px}.dk-goal .goalicon>*{width:100%;height:100%;margin:0}
@@ -403,3 +403,14 @@ body:is([data-page=map],[data-page=daily],[data-page=hq],[data-page=companions],
 .still .dk *,.still .hm *,.still .hm *::after,.still .dk-call,.still .dk-dialog *{animation:none!important;transition:none!important}
 
 #announcer{top:0;left:0}
+
+/* A refused swap points at whatever is in the way. */
+#app .dk .board .cell.refused{outline:3px solid #ff6b57;outline-offset:-1px;z-index:5;animation:dk-refuse .45s ease-in-out}
+#app .dk .board .cell.refused-pair{outline:2px dashed #ffb3a6;outline-offset:-2px}
+@keyframes dk-refuse{20%,60%{transform:translateX(-4px)}40%,80%{transform:translateX(4px)}}
+.still #app .dk .board .cell.refused{animation:none}
+@media(prefers-reduced-motion:reduce){#app .dk .board .cell.refused{animation:none}}
+#main{overflow-x:clip}
+.toast{width:max-content;max-width:min(88vw,350px);text-wrap:balance}
+/* A long card never outgrows the phone. */
+.dk-card{grid-template-columns:minmax(0,1fr)}
