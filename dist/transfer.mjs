@@ -11,7 +11,7 @@ import {mixes,ownsPrint,secretAt} from './overtime.mjs';
 import {init,BADGES,dailyConfig} from './progress.mjs';
 import {COMP,BOSSES,EQUIPMENT} from './office.mjs';
 import {SHIFTS,countFor} from './shifts.mjs';
-import {isMail,validMail} from './mailroom.mjs';
+import {isMarked,isPress,validMarks} from './rulebook.mjs';
 import {recoverPayday,COIN_CAP} from './payday.mjs';
 import {PACKS} from './soundpacks.mjs';
 import {TUNES} from './band.mjs';
@@ -146,7 +146,7 @@ function board(b,mode){
  if('concept' in b){
   const c=b.concept;
   assert(b.boss===null&&b.level>=1001&&b.level<=10000&&b.goals.length===1&&b.goals[0].kind==='concept');
-  if(isMail(b))assert(b.level>2000&&b.level<=3000&&validMail(b));
+  if(isMarked(b)){const first=isPress(b)?3000:2000;assert(b.level>first&&b.level<=first+1000&&validMarks(b))}
   else{
    shape(c,'id spots inks single');oneOf(c.id,['clips','ticket','blot','pin']);bool(c.single);
    array(c.spots,5);c.spots.forEach(i=>{cell(i);assert(b.mask[i])});

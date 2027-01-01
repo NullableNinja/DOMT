@@ -39,7 +39,7 @@ add('payday','Bonuses','Payday','Mix the Popper and Rocket in the middle. Collec
  return Object.assign(s,{demoMove:{a,b:a+1}});
 },'Coin room');
 for(const {id,name,tip,level} of concepts){
- add('future-'+id,level>2000?'Mail':'Fasteners',name,tip,mark({clips:'∞',ticket:'③',blot:'◒',pin:'↻',address:'➜',postage:'7',express:'⇄',letters:'⤓'}[id]),()=>futureBoard(id),'Level '+level)
+ add('future-'+id,level>3000?'Press':level>2000?'Mail':'Fasteners',name,tip,mark({clips:'∞',ticket:'③',blot:'◒',pin:'↻',address:'➜',postage:'7',express:'⇄',letters:'⤓',roller:'▬',headline:'Aa',lantern:'☀',plate:'▦'}[id]),()=>futureBoard(id),'Level '+level)
 }
 for(const [tool,name,text] of [['cut','Scissors','Cut one tile or damage a layer.'],['cross','Crosscut','Cut a row and column together.'],['prism','Confetti','Clear every piece of a color.']]){
  add('tool-'+tool,'Tools',name,'Tap '+name+', then tap a tile. '+text,mark({cut:'✂',cross:'✚',prism:'✦'}[tool]),board(15));
@@ -89,7 +89,7 @@ for(let n=1;n<=CAMPAIGN_BONUSES;n++){
  add('bonus-'+n,'Bonuses',bonus.name,bonus.desc,mark('✦'),()=>Object.assign(bonusBoard(n),{previewBonus:true}),'Chapter '+n);
 }
 export const tests=new Map(trials.map(t=>[t.id,t]));
-export const categories=['All','Mail','Fasteners','Obstacles','Powers','Mixes','Folds','Terrain','Tools','Staff','Seals','Layouts','Bosses','Bonuses','Shifts'];
+export const categories=['All','Press','Mail','Fasteners','Obstacles','Powers','Mixes','Folds','Terrain','Tools','Staff','Seals','Layouts','Bosses','Bonuses','Shifts'];
 export function newTrial(id){
  const row=tests.get(id),s=row.build();
  s.testId=id;s.charge??=0;s.uses??=0;s.partner??=0;
