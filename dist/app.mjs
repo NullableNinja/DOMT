@@ -33,6 +33,7 @@ import {combinationBoard,combinationRule,lessons,lesson,card,lookAt,encounterKey
 import {SHIFTS,countFor,shiftBoard,afterShiftMove,advanceShift,fileShift,shiftMenu,shiftTitle} from './shifts.mjs';
 import {headquarters,hotspot} from './hq.mjs';
 import {readSave,exportSave,encodeSave} from './transfer.mjs';
+import {standing,recap,showRecap,closeRecap} from './recap.mjs';
 import {refusal} from './refusal.mjs';
 import {prepBoard} from './progress.mjs';
 import {playFold} from './effects.mjs';
@@ -50,6 +51,8 @@ const defaults=()=>({coins:180,highest:1,stars:{},streak:0,companions:{0:1},equi
 let save=defaults();try{let s=vault.load();if(s&&s.highest>=1)save={...save,...s,settings:{...save.settings,...s.settings,...(s.settings?.sound===false&&s.settings?.music===undefined?{music:false}:{})},boosts:{...save.boosts,...s.boosts}}}catch{}
 let ebView='',ebDemo=false;
 let labRecipe='fold',labShape='fold-margin',labSeed=0,labView='scenarios';
+// Wins pile up between levels. Home adds them up when the player steps out.
+let lastSeen=standing(save),recapTimer;
 let tab='map',selected=null,booster=null,busy=false,down=null,hints=[],toastTimer,mapPage=Math.floor((save.highest-1)/10),returnBrief=false;
 const state=()=>save[save.mode];
 let unsaved=false,cloud=null,reviewChoice='',applyingCloud=false,bootComplete=false,cloudPanel=false;
@@ -513,6 +516,14 @@ function renderMap(){
  const wall=(save.extras.display?pinnedPrint(save,creature):'')+(save.pin?'<button class="desk-pin" data-action="album" aria-label="Pinned stamp">'+selectedStamp(save)+'</button>':'');
  document.body.classList.toggle('first-days',firstDays(save));
  $('main').innerHTML=homeView(save,mapPage,creature,{wall,mate:save.equipped===0?dressedPip(save,creature):''});
+ clearTimeout(recapTimer);
+ if(mapPage!==Math.floor((save.highest-1)/10))return;
+ const news=recap(save,lastSeen);lastSeen=standing(save);
+ if(!news||!$('modal').hidden)return;
+ const moving=save.settings.motion&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+ showRecap($('main'),news);
+ if(moving)for(let k=0;k<Math.min(news.won,10);k++)setTimeout(()=>{if(tab==='map'&&document.querySelector('.hm-recap'))sound('goal')},450+k*220);
+ recapTimer=setTimeout(closeRecap,9000);
 }
 function openDrawer(){
  const chapter=mapPage+1;
@@ -1444,6 +1455,7 @@ document.addEventListener('click',e=>{let b=e.target.closest('[data-action]');if
   }
   case 'resume':playLevel(save.highest);break;
   case 'map-level':playLevel(+b.dataset.level);break;
+  case 'recap-close':clearTimeout(recapTimer);closeRecap();break;
   case 'map-prev':mapPage=Math.max(0,mapPage-1);syncMusic();renderMap();break;
   case 'map-next':mapPage++;syncMusic();renderMap();break;
   case 'boost':{let k=b.dataset.boost;if(restricted()||state().status!=='playing')return;if(save.mode!=='trial'&&save.boosts[k]<=0){openShop();return}booster=booster===k?null:k;selected=null;hints=[];renderBoard(state());updateBoost();if(booster)toast('Tap a piece to use '+BOOST.find(x=>x.id===k).name+(save.mode==='trial'?' (unlimited in practice).':'.'));break}
