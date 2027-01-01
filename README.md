@@ -94,7 +94,8 @@ Swipe two neighbors or tap two regular tiles to swap. **Hold a tile and release*
 | 301–1,000 | A missing Thursday, 70 extra chapters, 22 new silhouettes, new gold seal goals and a two-stage hearing with the Auditor. |
 | 1,001–2,000 | Employee Zero, 100 chapters, 20 new shapes, four new rules, 100 bonus cases and a two-stage finale. |
 | 2,001–3,000 | The Mail Room, 100 chapters, 20 new shapes, four mail rules, 100 bonus cases and the CEO again. |
-| 3,001 onward | Generated files continue with a boss every ten cases and a bonus after each boss. |
+| 3,001–10,000 | The long file. Fixed deals in waves of ten with a boss every ten cases and a bonus after each boss. |
+| 10,001 onward | Generated files continue in the same rhythm. |
 
 The [learning curve](docs/learning-curve.md) lists every rule, where it first appears and how each level plays. To move a rule, edit `dist/curriculum.mjs`.
 
@@ -112,7 +113,7 @@ The [first 300](docs/balance.md) and [next 700](docs/late-balance.md) have 200 s
 
 ## Toward 10,000
 
-**Test room → 10K plan** lists 36 possible rules spaced 250 levels apart. Eight are in the campaign. Endless generation begins at 3,001. The 9,000 openings from 1,001 to 10,000 passed starting-state checks. `stretch-test.mjs` also plays hints through 180 sampled boards. There is no 200-run balance claim for those levels.
+**Test room → 10K plan** lists 36 possible rules spaced 250 levels apart. Eight are in the campaign. The [long file](docs/long-file.md) covers 3,001–10,000 with measured deals and familiar rules. Endless generation begins at 10,001. The 9,000 openings from 1,001 to 10,000 passed starting-state checks. `stretch-test.mjs` also plays hints through 180 sampled boards.
 
 ## Local development
 

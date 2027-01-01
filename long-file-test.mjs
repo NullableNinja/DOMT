@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {CAMPAIGN_LENGTH,SHAPES,LONG_SHAPES,SHAPE_BY_ID,RECIPE_BY_ID,longPage,recipeForLevel,endlessPage} from './dist/level-catalog.mjs';
-import {makeLevel,move,suggest,bookFolds} from './dist/engine.mjs';
+import {makeLevel,move,suggest,legalMoves,bookFolds} from './dist/engine.mjs';
 import {longBudgets} from './dist/endless-budgets.mjs';
 import {shiftBoard} from './dist/shifts.mjs';
 import {init,prepBoard} from './dist/progress.mjs';
@@ -75,12 +75,13 @@ console.log('Board setup: median',times[times.length>>1].toFixed(2)+'ms, 99th pe
 assert.ok(times[times.length>>1]<16);
 
 // Overtime, seeded variants and levels past 10,000 keep the stream they shipped
-// with. This digest was taken from the code before the long file existed.
+// with. This digest was taken from the code before the long file existed. A seed on
+// levels 3,001–4,000 is a campaign page once the Print Shop is open, so those are left out.
 const hash=createHash('sha256'),add=s=>hash.update(JSON.stringify(s));
-for(let level=3001;level<=10000;level+=13){add(makeLevel(level,1+level%97));if(level%10)add(makeLevel(level,level%3,{overtime:true}))}
+for(let level=3001;level<=10000;level+=13){if(level>4000)add(makeLevel(level,1+level%97));if(level%10)add(makeLevel(level,level%3,{overtime:true}))}
 for(let level=10001;level<1e8;level=Math.floor(level*1.07)+1)add(makeLevel(level));
 for(let round=1;round<=300;round+=3)add(shiftBoard('overtime',round,2,round%2?0:4242));
-assert.equal(hash.digest('hex'),'92a413c55666cac60f5e7095a2a3e5a2d1dcc17f4144fb27fef231f24d601096');
+assert.equal(hash.digest('hex'),'2200200a012ea7e98e0a38bb2e0d12aee90a47d8dc26089ac05fcac04c790904');
 
 // Saves from a fastener board deep in the file still travel.
 const save=init({highest:9000,stars:{},mode:'journey',coins:0,boosts:{cut:0,cross:0,prism:0},equipped:0,settings:{theme:'dark',musicVolume:40,soundVolume:72}});
@@ -90,6 +91,19 @@ for(const fastener of ['clips','ticket','blot','pin']){
  const back=await readSave(new Blob([encodeSave(save)]));
  assert.deepEqual(back.journey.concept,b.concept);assert.deepEqual(back.journey.tiles,b.tiles);
 }
+// A board from before the long file stays exactly as it was when a player comes back.
+// Overtime still draws those older boards, so it can stand in for an old save.
+let older=0;
+for(let level=3001;level<=10000;level+=97){
+ let b=prepBoard(save,{...makeLevel(level,0,{overtime:true}),partner:0,uses:0});
+ for(let k=level%4;k>0&&b.status==='playing';k--){const m=suggest(b)||legalMoves(b)[0];b=move(b,m.a,m.b,{record:false}).state}
+ if(b.status!=='playing')continue;
+ save.highest=level;save.journey=b;
+ const back=(await readSave(new Blob([encodeSave(save)]))).journey;
+ for(const k of ['shape','recipe','tiles','obstacles','goals','moves','initialMoves','bossHP','maxHP','rng','turn'])assert.deepEqual(back[k],b[k],k+' changed on '+level);
+ older++;
+}
+assert.ok(older>60);console.log(older,'older boards in play survived a save round trip.');
 let played=0,least=Infinity;
 if(ready)for(let level=first;level<=10000;level+=process.env.ALL?1:31){
  let s=makeLevel(level);
