@@ -67,3 +67,5 @@ Players with the whole old office, or past level 200 when these arrived, get all
 `save.schedule = {open: {id: level introduced}}` is optional. Without it, a save at level 4 or above has every feature open and sees no introductions. Level 3 has Shuffle. "Lost progress? Pick a chapter" clears the marker, which also opens everything. Older builds refuse to import a file that contains the marker, as with any newer save field.
 
 Run `node schedule-test.mjs` after changing the campaign. It prints where each introduction lands.
+
+Shop shelves open by level on their own, without an interruption: see shop.md.
