@@ -29,7 +29,8 @@ export function setDrawer(kit,open){
 /* ---- Keyboard and screen readers ---- */
 export const BOARD_HELP='Arrow keys move around. Shift and an arrow swaps two pieces. Enter picks a piece or fires a power. Press I to look closer.';
 // Where a space sits, counted from the first row and column on screen.
-export function place(s,i){const b=bounds(s);return 'row '+(Math.floor(i/s.n)-b.top+1)+' column '+(i%s.n-b.left+1)}
+export const place=(s,i)=>place.within(s)(i);
+place.within=s=>{const b=bounds(s);return i=>'row '+(Math.floor(i/s.n)-b.top+1)+' column '+(i%s.n-b.left+1)};
 place.size=s=>{const b=bounds(s);return (b.bottom-b.top+1)+' rows, '+(b.right-b.left+1)+' columns'};
 const ways={ArrowLeft:[0,-1],ArrowRight:[0,1],ArrowUp:[-1,0],ArrowDown:[1,0]};
 // The next space that way, jumping over gaps. -1 when there is none, null for any other key.
@@ -64,4 +65,39 @@ export function giveFocusBack(){
  const h=held;held=null;if(!h)return;
  const el=h.el.isConnected?h.el:h.cell!=null?document.querySelector('#board .cell[data-i="'+h.cell+'"]'):h.action?document.querySelector('#app [data-action="'+h.action+'"]'):null;
  el?.focus({preventScroll:true});
+}
+
+/* ---- Older phones ---- */
+// Most of a board stays put from one frame to the next, so only the cells that changed
+// are built again. A cell that an effect has touched no longer matches its own record and
+// is replaced, and so is any cell that must play an entrance (`fresh`).
+// What lies over or under the piece, as classes. Asking the same with :has() made every
+// small change on the board restyle all the pieces.
+export const layers=html=>(html.includes('mat-under')?' has-under':'')+(html.includes('mat-over')?' has-over':'')+(/ obstacle blocker[^"]* mask/.test(html)?' has-mask':'');
+const drawn=new WeakMap();
+export function paintCells(board,cells,fresh=()=>false){
+ const old=drawn.get(board),all=board.children,keep=old&&old.length===cells.length&&all.length===cells.length;
+ if(!keep){
+  board.innerHTML=cells.join('');
+  drawn.set(board,cells.map((src,i)=>({src,out:all[i].outerHTML,fresh:fresh(i)})));return cells.length;
+ }
+ for(const el of board.querySelectorAll('.cell[tabindex="0"]'))el.tabIndex=-1;
+ const due=cells.map((_,i)=>i).filter(i=>fresh(i)||old[i].fresh||old[i].src!==cells[i]||old[i].out!==all[i].outerHTML);
+ if(!due.length)return 0;
+ const box=document.createElement('template');box.innerHTML=due.map(i=>cells[i]).join('');
+ const made=[...box.content.children],was=due.map(i=>all[i]);
+ due.forEach((i,k)=>{old[i]={src:cells[i],out:made[k].outerHTML,fresh:fresh(i)};was[k].replaceWith(made[k])});
+ return due.length;
+}
+// Two turns in a row that stutter switch the board to its plain finish: no idle loops,
+// no soft shadows. It lasts until the game is opened again and is never saved.
+let rough=0;
+export const stutters=gaps=>gaps.length>=5&&gaps.filter(x=>x>42).length>gaps.length*.35;
+export function paceTurn(){
+ const root=document.documentElement;
+ if(root.classList.contains('easy')||typeof requestAnimationFrame!=='function')return ()=>{};
+ const gaps=[];let last=0,on=true;
+ const tick=t=>{if(!on)return;if(last&&!document.hidden)gaps.push(t-last);last=t;requestAnimationFrame(tick)};
+ requestAnimationFrame(tick);
+ return ()=>{on=false;rough=stutters(gaps)?rough+1:0;if(rough>=2)root.classList.add('easy')};
 }

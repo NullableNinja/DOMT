@@ -59,7 +59,7 @@ function stage(board,shell,gem){
   const boss=coords(hud?.querySelector('.boss-hud :is(.creature,.employee,.staff-art)')||hud?.querySelector('.boss-hud'));
   const canvas=document.createElement('canvas');
   const ctx=canvas.getContext('2d');
-  const scale=Math.min(window.devicePixelRatio||1,1.5);
+  const scale=Math.min(window.devicePixelRatio||1,document.documentElement?.classList?.contains('easy')?1:1.5);
   let end=0,count=0,bits=0;
   const jobs=[],animations=[];
   function draw(at,duration,fn){
@@ -69,6 +69,7 @@ function stage(board,shell,gem){
   }
   function tween(el,frames,duration,delay=0,easing='linear'){
     if(!el?.animate)return;
+    el.closest?.('.cell')?.setAttribute('data-fx','');
     const anim=el.animate(frames,{duration,delay,easing,fill:'both'});
     animations.push(anim);end=Math.max(end,duration+delay);
   }

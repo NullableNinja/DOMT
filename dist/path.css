@@ -35,7 +35,7 @@
 
 /* ---- Coin pieces ---- */
 .coin-piece{position:absolute;left:-3%;bottom:-3%;width:46%;height:46%;display:flex;z-index:4;pointer-events:none;filter:drop-shadow(0 1.5px 1px #341400)}
-.cell:has(.flow-arrow,.exit-mark,.portal-label) .coin-piece{bottom:auto;top:-3%}
+.cell.has-mark .coin-piece{bottom:auto;top:-3%}
 .dk-purse{display:inline-flex;align-items:center;gap:4px;margin-left:auto}.dk-purse+.dk-score{margin-left:0}
 .dk-purse .pay-coin{width:20px;height:20px}.dk-line .dk-purse b{min-width:2ch;font-size:18px;font-variant-numeric:tabular-nums}
 

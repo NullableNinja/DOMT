@@ -8,7 +8,7 @@
 #app .dk .board{grid-template:repeat(var(--rows,9),var(--tile))/repeat(var(--cols,9),var(--tile));gap:var(--gap);aspect-ratio:auto;container-type:normal}
 #app .dk .board .cell.cropped{display:none}
 /* Symbols fill more of their square. */
-#app .dk .board .cell:not(.special-slot):not(:has(>.mat-over,>.blocker.mask))>.piece{inset:-1%}
+#app .dk .board .cell:not(.special-slot):not(.has-over,.has-mask)>.piece{inset:-1%}
 .dk>:is(.dk-top,.dk-hud,.dk-meta,.dk-tray){max-width:calc(100vw - 16px)}
 
 /* The line under the board: a tip, or what the board is doing, then coins and score. */
@@ -60,7 +60,7 @@ html:not(.large) :is(.dk-open,.dk-shut){display:none}
 .large .dk{--side:0px;--gap:1px;--rim:2px;--w:min(100vw,620px);--most:620px;--foot:7px}
 .large .dk>:is(.dk-top,.dk-hud,.dk-meta,.dk-tray){max-width:calc(100vw - 12px)}
 .large #app .dk .board-shell{border-radius:10px}
-.large #app .dk .board .cell:not(.special-slot):not(:has(>.mat-over,>.blocker.mask))>.piece{inset:-5%}
+.large #app .dk .board .cell:not(.special-slot):not(.has-over,.has-mask)>.piece{inset:-5%}
 .large .dk-score{display:none}.large .dk-line:not(:has(.dk-purse,#boardNote>*,#boardstatus:not(:empty))){display:none}
 .large .dk-line,.large .dk-line .dk-purse b,.large #app .dk #boardNote .board-info{font-size:18px}.large #app .dk .dk-meta .board-info{font-size:17px}
 .large .dk-tab{font-size:23px}.large .dk-tab.long{font-size:19px}.large .dk-tab small{font-size:15px}
@@ -111,3 +111,11 @@ html:not(.large) :is(.dk-open,.dk-shut){display:none}
 /* The free tools were pale on pale in the light theme. */
 .dk-tool path[fill]:not([fill=none]){stroke:#8f6c3c;stroke-width:1}
 [data-theme=light] .dk-tool path[fill=none]{stroke:#0b7a6f}
+
+/* ---- Older phones ---- */
+/* One cell changing should not make the browser measure the other eighty. */
+#app .dk .board .cell{contain:layout style}
+.easy .board .cell *,.easy .board .cell *::before{animation-iteration-count:1!important}
+.easy .board .cell :is(.gem,.machine,.launch-ring,.piece,.tile-art,.fitted),.easy .boss-actor{filter:none!important}
+/* The dim behind a card hides the board well enough. Blurring it cost a full-screen pass. */
+.modal{backdrop-filter:none}

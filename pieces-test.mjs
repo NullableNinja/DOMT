@@ -2,9 +2,11 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {makeLevel} from './dist/engine.mjs';
-import {bounds,frameBoard,step,place,spoken} from './dist/pieces.mjs';
+import {bounds,frameBoard,step,place,spoken,layers,stutters} from './dist/pieces.mjs';
 import {readSave,encodeSave} from './dist/transfer.mjs';
 import {init,prepBoard,today} from './dist/progress.mjs';
+import {OBSTACLES} from './dist/engine.mjs';
+import {obstacleMarkup} from './dist/art.mjs';
 import {prepareExtras} from './dist/overtime.mjs';
 
 // Cropping only ever hides whole empty outer lines, and never touches the board itself.
@@ -46,6 +48,15 @@ for(const level of [5,62,99,105,166,279,400]){
 const clear=n=>({kind:'clear',indices:Array(n).fill(0)});
 assert.equal(spoken([clear(4),{kind:'fall'},clear(3)],['Ink 2 of 9'],{status:'playing',moves:1}),'Cleared 7 in 2 waves. Ink 2 of 9. 1 move left.');
 assert.equal(spoken([],[],{status:'playing',moves:12}),'12 moves left.');
+
+// Layer classes stand in for the slow :has() rules. Every obstacle must get the right ones.
+for(const [id,d] of Object.entries(OBSTACLES)){
+ const html=obstacleMarkup(makeLevel(62),0,{type:id,hp:d.hp,color:2,goal:true},!!d.solid),cls=layers(html);
+ assert.equal(cls.includes('has-under'),/mat-under/.test(html),id);assert.equal(cls.includes('has-over'),/mat-over/.test(html),id);
+ assert.equal(cls.includes('has-mask'),[...html.matchAll(/class="([^"]*)"/g)].some(m=>{const c=m[1].split(' ');return c.includes('blocker')&&c.includes('mask')}),id);
+}
+// Only a turn that really drags counts as rough.
+assert(!stutters([]));assert(!stutters(Array(60).fill(17)));assert(!stutters([...Array(50).fill(17),...Array(9).fill(120)]));assert(stutters(Array(12).fill(90)));
 
 // Both files ship and load last.
 const html=readFileSync('dist/index.html','utf8');
