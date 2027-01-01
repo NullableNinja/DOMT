@@ -9,13 +9,13 @@ import {fasteners} from './fasteners.mjs';
 import {VIEWS,isOpen,opensText} from './schedule.mjs';
 
 const palette=['#d14b46','#278b80','#7965ac','#de6627','#4478b3','#9c3769'];
-function rosette(i,locked=false){
+export function rosette(i,locked=false){
  return '<i aria-hidden="true" class="eb-rose'+(locked?' eb-locked':'')+'" style="--r:'+palette[i]+'"><b>'+['✦','♣','✿','♥','◆','★'][i]+'</b></i>';
 }
 export function shredder(){
  return '<i class="eb-machine" aria-hidden="true"><b></b><i></i><span></span></i>';
 }
-function foil(i){
+export function foil(i){
  return '<span class="eb-foil">'+gem(i)+'<i></i></span>';
 }
 const names={employee:'Employee of the Week',revenge:'Redline’s Revenge',shredder:'The Shredder',gold:'Golden Paper',expeditions:'Expeditions',wardrobe:'Pip’s wardrobe',profile:'My profile',assist:'A helping hand',campaign:'The second thousand'};

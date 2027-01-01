@@ -66,7 +66,7 @@ export const hasCard=(s,b,keys,newFold=false)=>b.boss!==null||newFold||!!b.conce
 
 // Which feature a button belongs to. Practice boards and test links stay free.
 const ACTIONS={
- tools:'shop buy',staff:'companions coworker equip',payday:'paydays payday try-payday',streak:'streak',
+ tools:'shop buy window ware',staff:'companions coworker equip',payday:'paydays payday try-payday',gold:'collection set item claim-set',streak:'streak',
  hq:'hq floor inspect-room find studio studio-demo',stamps:'album volume stamp pin bonus stamp-practice',
  mail:'extras mail mail-demo letter stamp-letter prints sample-prints print-view',daily:'daily start-daily claim',
  races:'rivals rival quick-race resume-rival',shifts:'shifts shift new-shift shift-reset',shredder:'benefits'

@@ -1113,8 +1113,10 @@ export function ideas(s,count=4){
 const partyPowers=['row','col','row','col','bomb','bomb','plane','prism'];
 export const MOVE_POINTS=250;
 export function finale(won,limit=12){
- if(won.status!=='won'||!(won.moves>0))return null;
- const s=clone(won),frames=[];
+ // Moves bought with coins are not spare moves.
+ const own=won.moves-(won.boughtMoves||0);
+ if(won.status!=='won'||!(own>0))return null;
+ const s=clone(won),frames=[];s.moves=own;
  let n=(won.rng^0x9e3779b9)>>>0;
  const rand=()=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return n/4294967296};
  delete s.superConfetti;delete s.opening;delete s.followUp;s.events=[];
@@ -1134,5 +1136,5 @@ export function finale(won,limit=12){
   while(armed.length&&lit.length<Math.max(2,Math.ceil(total/3)))lit.push(armed.splice(Math.floor(rand()*armed.length),1)[0]);
   resolve(s,lit,[],frames,true);cascades(s,frames,2);
  }
- return {score:s.score,bonus:s.score-won.score,moves:won.moves,state:s,frames};
+ return {score:s.score,bonus:s.score-won.score,moves:own,state:s,frames};
 }

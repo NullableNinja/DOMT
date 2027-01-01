@@ -1,4 +1,5 @@
 import {orderFor,trackOrder} from './orders.mjs';
+import {ownMoves} from './spend.mjs';
 // Save data and rewards stay independent of the view and the animation loop.
 import {NEW_CHAPTERS,BOSSES,COMP,officeStatus,EQUIPMENT} from './office.mjs';
 import {CAMPAIGN,CAMPAIGN_LENGTH} from './level-catalog.mjs';
@@ -208,7 +209,8 @@ export function recordMove(s,board,frames,skill=false,tool=false,index=dayIndex(
  d.pieces+=count;d.combo=Math.max(d.combo,chain);
  for(const [k,n] of Object.entries({made,fired,paired})){st[k]+=n;d[k]+=n}
 }
-export function starsFor(b){return b.moves>=Math.ceil(b.initialMoves*.25)?3:b.moves>=Math.ceil(b.initialMoves*.1)?2:1}
+// Bought moves never earn stars.
+export function starsFor(b){const left=ownMoves(b);return left>=Math.ceil(b.initialMoves*.25)?3:left>=Math.ceil(b.initialMoves*.1)?2:1}
 export function finishBoard(s,b,index=dayIndex()){
  if(b.rewarded||b.status==='playing')return false;
  b.rewarded=true;b.reward=0;

@@ -19,9 +19,9 @@ const P='M50 8l12.6 26.6 29 3.7-21.3 20 5.5 28.9L50 73 24.2 87.2l5.5-28.9-21.3-2
 const star=(on,i)=>'<span class="dk-star s'+i+'"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="'+P+'" fill="#dcc596" stroke="#dcc596" stroke-width="10" stroke-linejoin="round"/></svg>'+(on?'<svg class="dk-lit" viewBox="0 0 100 100" aria-hidden="true"><path d="'+P+'" transform="translate(0 6)" fill="#b8741a" stroke="#b8741a" stroke-width="12" stroke-linejoin="round"/><path d="'+P+'" fill="#ffc531" stroke="#ffc531" stroke-width="12" stroke-linejoin="round"/><path d="M50 12v42L30 84M50 54l38-14M50 54l21 28M50 54L12 40" fill="none" stroke="#e59f1c" stroke-width="2.5" stroke-linecap="round"/></svg>':'')+'</span>';
 export const starRow=n=>'<div class="dk-stars" role="img" aria-label="'+n+' of 3 stars">'+[1,2,3].map(i=>star(i<=n,i)).join('')+'</div>';
 
-export function playDesk({title,kicker='',room,playing,meta='',board,tools,extra=''}){
+export function playDesk({title,kicker='',room,playing,meta='',board,tools,extra='',ball=''}){
  return '<div class="dk" style="'+room+'"><div class="dk-room" aria-hidden="true"></div>'+
- '<header class="dk-top"><h1 class="dk-tab'+(title.length>16?' long':'')+'">'+(kicker?'<small>'+kicker+'</small>':'')+'<span>'+title+'</span></h1>'+
+ '<header class="dk-top"><h1 class="dk-tab'+(title.length>16?' long':'')+'">'+(kicker?'<small>'+kicker+'</small>':'')+'<span>'+title+'</span></h1>'+ball+
  '<button class="dk-round" data-action="'+(playing?'pause':'result')+'" aria-label="'+(playing?'Pause':'Results')+'">'+(playing?ICON.pause:ICON.end)+'</button></header>'+
  '<div id="hud" class="hud dk-hud"></div><div id="boardMeta" class="dk-meta">'+meta+'</div>'+board+
  '<div class="dk-tray">'+extra+'<div id="mobileboost" class="dk-kit">'+tools+'</div></div></div>';
@@ -126,9 +126,9 @@ export function winSheet({title,stars,coin,mate,line,loot,main,map,notes=''}){
   '<div class="dk-said">'+mate+'<p>'+line+'</p></div>'+chips(loot)+notes+
   '<div class="dk-actions"><button class="dk-plain" data-action="'+map.action+'">'+map.label+'</button><button class="dk-go" data-action="'+main.action+'"><span>'+main.label+'</span>'+ICON.next+'</button></div></div>';
 }
-export function lossSheet({title,left,mate,line,more,map,aid=''}){
+export function lossSheet({title,left,mate,line,more,map,aid='',notes=''}){
  return '<div class="dk-end loss"><div class="dk-end-head"><h2>'+title+'</h2></div><div class="dk-said">'+mate+'<p>'+line+'</p></div>'+
-  '<div class="dk-left">'+left.map(g=>'<span class="dk-goal"><span class="goalicon">'+g.art+'</span><span><b>'+g.n+'</b><small>'+g.label+' left</small></span></span>').join('')+'</div>'+aid+
+  '<div class="dk-left">'+left.map(g=>'<span class="dk-goal"><span class="goalicon">'+g.art+'</span><span><b>'+g.n+'</b><small>'+g.label+' left</small></span></span>').join('')+'</div>'+notes+aid+
   (more?'<button class="dk-plain wide" data-action="continue" '+(more.disabled?'disabled':'')+'>'+more.label+'</button>':'')+
   '<div class="dk-actions"><button class="dk-plain" data-action="'+map.action+'">'+map.label+'</button><button class="dk-go" data-action="retry"><span>Try again, free</span></button></div></div>';
 }

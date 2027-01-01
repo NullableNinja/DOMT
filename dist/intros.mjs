@@ -3,7 +3,8 @@
 import {ICON} from './desk.mjs';
 import {icon} from './book.mjs';
 import {gem} from './art.mjs';
-import {coinArt,superArt} from './cashart.mjs';
+import {coinArt} from './cashart.mjs';
+import {ballArt,litTiles} from './ball.mjs';
 import {shredder} from './benefits-ui.mjs';
 import {COMP,officeStatus} from './office.mjs';
 import {availableSecrets,mailArt} from './overtime.mjs';
@@ -23,10 +24,10 @@ const CARDS={
  payday:{text:'Six moves, no goals, just coins: find Payday rooms in the Drawer.',art:()=>coinArt(),
   label:'Ready for you',kept:s=>count(1+bosses(s).filter(n=>s.paydays[n]==null).length,'room')},
  shredder:{text:'Every obstacle you destroy feeds the Shredder, and it pays out on its own.',art:()=>shredder(),label:'Already paid',kept:paid},
- streak:{text:'Win 10 new levels in a row and your first Confetti each turn bursts twice.',art:()=>superArt(),label:'Your streak',kept:s=>count(s.streak,'win')},
+ streak:{text:'Each new level you win lights one tile. Light all 10 in a row and your first Confetti each turn bursts twice.',art:s=>ballArt(litTiles(s)||4,0),label:'Already lit',kept:s=>count(litTiles(s),'tile')},
  hq:{text:'Your wins have been repairing the office, so stop by the HQ tab to look around and decorate.',art:()=>icon(2),
   label:'Repaired so far',kept:s=>count([0,1,2,3,4,5].reduce((n,i)=>n+officeStatus(s,i).stage,0),'corner')},
- gold:{text:'Spot a gold piece with a star? Match it like any other to keep it.',art:()=>'<span class="eb-foil">'+gem(0)+'<i></i></span>',
+ gold:{text:'Match a gold piece with a star to keep it. Everything you find goes in your Collection, in the Drawer.',art:()=>'<span class="eb-foil">'+gem(0)+'<i></i></span>',
   label:'Pip kept these for you',kept:s=>count(s.benefits.gold.reduce((a,b)=>a+b,0),'gold sheet')},
  stamps:{text:'Every boss you beat leaves a bonus puzzle in the Drawer, with a stamp to win.',art:()=>icon(7),label:'Ready for you',kept:s=>count(bosses(s).filter(n=>!s.stamps[n]).length,'puzzle')},
  seals:{text:'Levels marked with a gold seal have an extra goal, and it is always optional.',art:()=>'<b class="in-seal">✪</b>',label:'Already earned',kept:s=>count(Object.keys(s.mastery||{}).length,'seal')},
