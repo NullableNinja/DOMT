@@ -44,6 +44,7 @@ import {playFold} from './effects.mjs';
 import {COLORS,OBSTACLES,POWERS,BOSSES,REGIONS,makeLevel,move,legalMoves,suggest,ideas,bookFolds,foldMate,extendBoard,neighbors,isSolid,SHAPES,RECIPES,SHAPE_BY_ID,RECIPE_BY_ID} from './engine.mjs';
 import {CHAPTERS,init,dayIndex,today,tasks,claim,starsFor,recordMove,finishBoard,GIFTS,MOVES,chaptersDone} from './progress.mjs';
 import {icon,worldStyle,pageLine,journal,dailyView,storyPage} from './book.mjs';
+import {bossArt,hudPose,wasHit,flinch,strike,rage,clearBoss,load as loadBoss} from './boss-art.mjs';
 import {praise,showPraise,popPoints,rollScore,scoreSlip} from './points.mjs';
 import {playPowers,playFrame,comboName} from './effects.mjs';
 import {createAudio} from './audio.mjs';
@@ -332,6 +333,9 @@ function enterLevel(){
 }
 function sleep(ms){return new Promise(r=>setTimeout(r,save.settings.motion?ms:Math.min(ms,20)))}
 function toast(msg){$('toast').textContent=msg;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),Math.max(2100,msg.length*48))}
+// The full boss figure where its art is ready, otherwise the staff portrait.
+const bossName=id=>id===24?'Redline':COMP[id]?.name||'';
+const bossFigure=(id,pose='idle',set='combat')=>bossArt(id,creature(id),{pose,set,name:bossName(id)});
 function creature(i,extra=''){
  if(i===24)return '<span class="creature staff-sprite redline '+extra+'" data-sprite="24" style="--cx:50%;--cy:50%;--rows:100%;--sheet:url('+(window.DOMTFiles?.('redline.webp')||'redline.webp')+')" role="img" aria-label="Redline"></span>';
  i=COMP[i]?i:0;
@@ -350,6 +354,7 @@ function begin(l,mode='journey',variant=0,options=null,assist=false){
  b.initialMoves=b.moves;save[mode]=b;openBoard();
 }
 function openBoard(){
+ clearBoss();if(state()?.boss!=null)loadBoss(BOSSES[state().boss].sprite);
  $('announcer').textContent='';
  selected=booster=down=null;hints=[];tab='play';persist();enterLevel();
 }
@@ -498,6 +503,7 @@ setInterval(()=>{if(tab==='benefits'&&ebView==='expeditions')tickStaff(save,ebDe
 
 function render(){
  if(!$('main'))return;
+ clearBoss();
  clearTimeout(idleTimer);setAppearance();syncMusic();
  document.body.dataset.page=tab;
  document.body.classList.toggle('sh',!['map','play','daily','hq','companions','shifts','benefits'].includes(tab));
@@ -735,7 +741,7 @@ function goalArt(s,g){
   case 'mix':return gem(s.tiles[18]?.c||0,s.pair[0]);
   case 'fire':return gem(0,g.power);
   case 'color':return gem(g.c);
-  case 'boss':return creature(BOSSES[s.boss].sprite);
+  case 'boss':return bossFigure(BOSSES[s.boss].sprite,s.status==='won'?'defeated':'idle');
   case 'cargo':return sprite(11);
   case 'unfold':return sprite(4);
   case 'seams':return '<span class="stitch-icon" aria-hidden="true"></span>';
@@ -756,7 +762,7 @@ function obstacleList(s){
 // Redline’s dialogue takes the place of the usual boss, race or weekend card.
 function openScene(scene,details){
  opening.scene=scene.id;
- modal(sceneCard({scene,art:{pip:dressedPip(save,creature),redline:creature(24)},recap:lastTime(save,scene),...details}),false,'brief-dialog dk-dialog');
+ modal(sceneCard({scene,art:{pip:dressedPip(save,creature),redline:bossFigure(24,'smug','portrait')},recap:lastTime(save,scene),...details}),false,'brief-dialog dk-dialog');
  playScene($('modal'));
 }
 function showGoals(initial=false){
@@ -828,7 +834,7 @@ function openLevel(s){
    rules:'<p class="dk-rule">Every piece you clear does damage. Match beside his red tape to free the tiles.</p>'+tips.map(t=>'<p class="dk-tip">'+t+'</p>').join(''),facts:tally(s,goals,goalArt)});
   else{
    if(boss.rival)tips.unshift('Match beside the red tape before Redline marks the next row.');
-   modal(bossCard({s,level:levelTitle(s)+' · Boss',boss,art:creature(boss.sprite),attack:previews(s).join(' '),goals,goalArt,tips,room}),false,'brief-dialog dk-dialog');
+   modal(bossCard({s,level:levelTitle(s)+' · Boss',boss,art:bossFigure(boss.sprite),attack:previews(s).join(' '),goals,goalArt,tips,room}),false,'brief-dialog dk-dialog');
   }
   return true;
  }
@@ -892,12 +898,13 @@ function teachNew(s){
  persist();
  modal('<h2>New on the board</h2>'+shown.map(k=>card(k)).join('')+'<p>Press and hold a tile to inspect it any time.</p><button class="primary" data-action="close">Got it</button><button class="text-btn" data-action="quiet">Hide future tips</button>');
 }
+const bossMotion=()=>save.settings.motion&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
 function bossScene(s,win){
  const boss=bossFor(s);
  buzz(win?[30,35,65]:[80,50,40]);sound(win?'goal':'attack');
  if(!save.settings.motion)return;
  const el=document.createElement('div');el.className='showdown '+(win?'filed':'');
- el.innerHTML='<div>'+creature(boss.sprite)+'<section><small>'+(win?'Case closed':boss.title)+'</small><b>'+boss.name+'</b><span>'+(win?boss.defeat:'“'+boss.intro+'”')+'</span></section></div>';
+ el.innerHTML='<div>'+bossFigure(boss.sprite,win?'defeated':'idle')+'<section><small>'+(win?'Case closed':boss.title)+'</small><b>'+boss.name+'</b><span>'+(win?boss.defeat:'“'+boss.intro+'”')+'</span></section></div>';
  $('boardShell')?.append(el);
  window.setTimeout(()=>el.remove(),1750);
 }
@@ -938,7 +945,7 @@ function renderHUD(s){
  }
  const status=g=>remaining(g)?progressOf(g)+'<span class="goal-total"> / '+g.total+'</span>':'✓';
  const summary=gs.map(g=>g.label+' '+remaining(g)+' left').join(', ');
- hud.innerHTML='<div class="moves '+(s.moves<=5?'danger':'')+'"><span>MOVES</span><b>'+s.moves+'</b></div><button class="targets" data-action="goals" aria-label="Review goals. '+summary+'"><div class="goal-title">'+(boss?'Defeat the boss':'Level goals')+'</div>'+(boss?'<div class="boss-hud">'+creature(BOSSES[s.boss].sprite)+'<div class="boss-text"><div class="boss-title">'+BOSSES[s.boss].name+'</div><div class="hpbar" role="progressbar" aria-label="Boss health" aria-valuenow="'+s.bossHP+'" aria-valuemax="'+s.maxHP+'"><div style="width:'+(100*s.bossHP/s.maxHP)+'%"></div><span>'+s.bossHP+' / '+s.maxHP+' HP</span></div><div class="boss-caption">'+attackText(s)+'</div></div></div>':'<div class="goals count-'+gs.length+'">'+gs.map(g=>'<div data-goal-kind="'+g.kind+'" class="goal goal-v2 '+(remaining(g)===0?'met':'')+'"><span class="goalicon">'+goalArt(s,g)+'</span><span><b class="'+(remaining(g)===0?'done':'')+'">'+status(g)+'</b><small>'+g.label+'</small><span class="meter"><i style="width:'+(100*progressOf(g)/g.total)+'%"></i></span></span></div>').join('')+'</div>')+'</button>';
+ hud.innerHTML='<div class="moves '+(s.moves<=5?'danger':'')+'"><span>MOVES</span><b>'+s.moves+'</b></div><button class="targets" data-action="goals" aria-label="Review goals. '+summary+'"><div class="goal-title">'+(boss?'Defeat the boss':'Level goals')+'</div>'+(boss?'<div class="boss-hud">'+bossFigure(BOSSES[s.boss].sprite,hudPose(s))+'<div class="boss-text"><div class="boss-title">'+BOSSES[s.boss].name+'</div><div class="hpbar" role="progressbar" aria-label="Boss health" aria-valuenow="'+s.bossHP+'" aria-valuemax="'+s.maxHP+'"><div style="width:'+(100*s.bossHP/s.maxHP)+'%"></div><span>'+s.bossHP+' / '+s.maxHP+' HP</span></div><div class="boss-caption">'+attackText(s)+'</div></div></div>':'<div class="goals count-'+gs.length+'">'+gs.map(g=>'<div data-goal-kind="'+g.kind+'" class="goal goal-v2 '+(remaining(g)===0?'met':'')+'"><span class="goalicon">'+goalArt(s,g)+'</span><span><b class="'+(remaining(g)===0?'done':'')+'">'+status(g)+'</b><small>'+g.label+'</small><span class="meter"><i style="width:'+(100*progressOf(g)/g.total)+'%"></i></span></span></div>').join('')+'</div>')+'</button>';
  rollScore($('score'),s.score,save.settings.motion);renderMeta(s);if(!s.testId&&s.shift==='jam')$('main').querySelector('.dk-tab>span').textContent=shiftTitle(s);
  if(was!==undefined&&was!==String(s.moves)&&save.settings.motion)hud.querySelector('.moves')?.classList.add('tick');
 }
@@ -1141,13 +1148,18 @@ async function attempt(a,b,tool=null){
     if(frame.removedObstacles?.length)sound('break');if(frame.chain>1&&!frame.encore){music.intensify(frame.chain);combo(frame.chain)}
     popPoints(frame,prior,$('boardShell'),save.settings.motion);
     await sleep(200);renderHUD(frame.state);renderBoard(frame.state,frame);showTerrainEvents(frame.events);
+    if(wasHit(prior,frame.state))flinch(frame.state,bossMotion());
     if(frame.events?.some(e=>e.type==='unfold'))await sleep(480);continue
    }
    if(frame.kind==='mechanic'&&frame.events?.some(e=>e.type==='current'))await animateCurrent(frame.events.find(e=>e.type==='current').indices);
    renderBoard(frame.state,frame);renderHUD(frame.state);show();showTerrainEvents(frame.events);
    if(frame.kind==='fall')await sleep(frame.events?.length?420:frame.created?.length?350:175);
-   if(frame.kind==='mechanic')await sleep(frame.events?.some(e=>e.type==='phase')?800:250);
-   if(frame.kind==='attack'){$('boardShell')?.classList.add('attackfx');sound('attack');toast(BOSSES[frame.state.boss].name+' strikes!');await sleep(430);$('boardShell')?.classList.remove('attackfx')}
+   if(frame.kind==='mechanic'){
+    const turned=frame.events?.some(e=>e.type==='phase');
+    if(turned&&frame.state.boss!=null){const id=BOSSES[frame.state.boss].sprite;rage(pose=>bossFigure(id,pose),$('boardShell'),bossMotion())}
+    await sleep(turned?800:250)
+   }
+   if(frame.kind==='attack'){const id=BOSSES[frame.state.boss].sprite;strike(frame.state,id,pose=>bossFigure(id,pose),$('boardShell'),$('main').querySelector('.dk'),bossMotion());$('boardShell')?.classList.add('attackfx');sound('attack');toast(BOSSES[frame.state.boss].name+' strikes!');await sleep(430);$('boardShell')?.classList.remove('attackfx')}
    if(frame.kind==='shuffle'){sound('shuffle');toast('No moves left. Reshuffling the paper!');await sleep(300)}
   }
  }finally{
@@ -1276,13 +1288,13 @@ function showResult(){
  const earned=trial?0:(s.reward||0)+30*(s.medals?.length||0),mate=creature(s.partner||0);
  const map=day?{action:'daily',label:'Daily'}:trial||replay?{action:'resume',label:'Journey'}:{action:'map',label:'Map'};
  if(!win){
-  modal(lossSheet({title:'Out of moves',left:describeGoals(s).filter(g=>remaining(g)>0).map(g=>({art:goalArt(s,g),n:remaining(g),label:g.kind==='boss'?'HP':g.label})),mate:sceneOf(s)?creature(24):mate,
+  modal(lossSheet({title:'Out of moves',left:describeGoals(s).filter(g=>remaining(g)>0).map(g=>({art:goalArt(s,g),n:remaining(g),label:g.kind==='boss'?'HP':g.label})),mate:sceneOf(s)?bossFigure(24,'smug','portrait'):mate,
    line:sceneOf(s)?.lose||'The paper isn’t going anywhere. Take another run at it.',aid:save.mode==='journey'?assistance(save,s):'',more:day?null:{label:'Keep going: +5 moves · '+(trial?'Free':'40 coins'),disabled:!trial&&save.coins<40},map}),false,'dk-dialog sheet');
   return;
  }
  if(campaign&&s.boss!==null){
   const boss=bossFor(s),chapter=page+1;
-  modal(bossWin({boss:{art:creature(boss.sprite)},stars,coin:earned,line:finale?'Delivered!':hire?hire.name+(save.companions[s.unlocked]>1?' reaches rank '+save.companions[s.unlocked]+'!':' is hired!'):'Chapter '+chapter+' is filed!',
+  modal(bossWin({boss:{art:bossFigure(boss.sprite,'defeated')},stars,coin:earned,line:finale?'Delivered!':hire?hire.name+(save.companions[s.unlocked]>1?' reaches rank '+save.companions[s.unlocked]+'!':' is hired!'):'Chapter '+chapter+' is filed!',
    story:summary,score:scoreSlip(s),loot:goodies.filter(x=>!hire||!x.startsWith(hire.name)),
    payday:finished&&on('payday')&&save.paydays[chapter]==null?{id:chapter,name:paydayInfo(chapter).name}:null,stamp:on('stamps')&&{id:s.level/10,name:bonusInfo(s.level/10).name,art:stampArt(s.level/10)},
    main:{action:'next',label:finale?'Begin endless':'Start chapter '+(chapter+1)},map:{action:'map',label:'Case map'},room:worldStyle(page),after:sceneOf(s)?epilogue(sceneOf(s)):''}),false,'dk-dialog full');
@@ -1488,7 +1500,7 @@ document.addEventListener('click',e=>{let b=e.target.closest('[data-action]');if
   case 'volume':volume=+b.dataset.id;navigate('album');break;
   case 'stamp':modal(stampDetail(save,+b.dataset.id));break;
   case 'pin':delete save.extras.display;save.pin=save.pin===+b.dataset.id?0:+b.dataset.id;persist();headHome();toast(save.pin?'Stamp pinned to your desk.':'Pin removed.');break;
-  case 'redline-file':modal(redlineFile(save,creature),true,'rs-file');break;
+  case 'redline-file':modal(redlineFile(save,()=>bossFigure(24,'smug','portrait')),true,'rs-file');break;
   case 'rival-practice':begin(+b.dataset.id,'trial');break;
   case 'bonus':playBonus(+b.dataset.id,false);break;
   case 'stamp-practice':playBonus(+b.dataset.id,true);break;
