@@ -1,6 +1,7 @@
 // Benefits events occupy the trial slot. The journal is append-only by local
 // Monday, so switching time zones, loading a backup or opening last week's
 // board can't discard records or turn a replay into a second payday.
+import {sceneOf,epilogue} from './redline-story.mjs';
 import {makeLevel,move,guardianClock} from './engine.mjs';
 import {COMP} from './office.mjs';
 
@@ -293,11 +294,11 @@ export function weekResult(s,b,draw){
  const prize=practice?b.weekExpired?'This event ended. You finished in practice.':'Practice only. No rewards or score changes.':
   b.reward?'+'+b.reward+' coins · '+(boss?'Stage cleared':(rank-b.priorRank)+' new promotion'+(rank-b.priorRank===1?'':'s')):win?'Reward already filed.':'Try again for free.';
  const title=boss?win?stage===2?'Revenge denied!':'Stage '+(stage+1)+' cleared':'Redline held on':rank?ranks[rank]:'Almost there!';
- const detail=boss?(win?'“'+['My signature is on the loose.','Quick, find me more thread!','Fine. Take the whole weekend off.'][stage]+'” — Redline':b.bossHP+' HP left. '+b.weekTip):rank===3?'You beat all three scores or tied them.':fmt(remaining)+' more points for '+ranks[rank+1]+'.';
+ const detail=boss?(win?'“'+['My signature is on the loose.','Quick, find me more thread!'][stage]+'” — Redline':'“'+sceneOf(b).lose+'” — Redline<br>'+b.bossHP+' HP left. '+b.weekTip):rank===3?'You beat all three scores or tied them.':fmt(remaining)+' more points for '+ranks[rank+1]+'.';
  const next=win&&boss&&stage<2&&!b.weekExpired&&calendar().w===b.weekId;
  return banner(draw,b.weekId,boss,title,practice?'Practice':b.personalBest?'New best':eventName(b.weekEvent),boss?b.weekName:fmt(b.score)+' points')+
   '<section class="rr-brief wk-brief">'+(boss?'':chart(b.weekId,draw,b.score,'result'))+
-  '<p>'+detail+'</p><div class="wk-award">'+(b.newPin?pin(j)+'<span>'+pins[j][0]+' pin<br>'+prize+'</span>':prize)+'</div>'+
+  (boss&&win&&stage===2?epilogue(sceneOf(b)):'<p>'+detail+'</p>')+'<div class="wk-award">'+(b.newPin?pin(j)+'<span>'+pins[j][0]+' pin<br>'+prize+'</span>':prize)+'</div>'+
   (next?link(b.weekEvent,practice,stage+1,'Next · '+acts[stage+1][0]):'')+
   '<div class="rr-options">'+(b.weekExpired?'':link(b.weekEvent,practice,stage,'Retry',''))+returnTo(b)+'</div></section>';
 }
