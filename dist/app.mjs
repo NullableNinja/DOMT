@@ -4,7 +4,7 @@ import {benefitsPage,assistance,demoReceipt,routes} from './benefits-ui.mjs';
 import {staffRoom,staffCard} from './staffroom.mjs';
 import {dressedPip,staffAction,resetStaffDemo,tickStaff} from './staffbenefits.mjs';
 import {weekAction,weekIntro,weekHUD,weekMeta,weekAnnouncement,weekResult,afterWeekMove,trackWeek,fileWeek} from './weekend.mjs';
-import {prepEvents,finishLevel,collect,eventsReady,gamePays,finishGame,newsDue} from './events.mjs';
+import {prepEvents,finishLevel,collect,eventsReady,gamePays,gameCoins,GAME_PRIZES,finishGame,newsDue} from './events.mjs';
 import {eventsPage} from './events-ui.mjs';
 import {mountGame,GAMES} from './minigames.mjs';
 import {createSync} from './cloud.mjs';
@@ -555,7 +555,7 @@ let gameId='rush';
 function renderGame(){
  const calm=!save.settings.motion||matchMedia('(prefers-reduced-motion: reduce)').matches;
  mountGame($('main'),gameId,{draw:creature,sound,buzz,calm,friends:Object.keys(save.companions).map(Number),confetti,
-  pays:()=>gamePays(save),best:id=>save.events.best[id]||0,finish:(id,score,tier)=>{const r=finishGame(save,id,score,tier);persist();return r}});
+  pays:()=>gamePays(save),tier:()=>GAME_PRIZES.indexOf(gameCoins(save)),best:id=>save.events.best[id]||0,finish:(id,score,tier)=>{const r=finishGame(save,id,score,tier);persist();return r}});
 }
 function renderMap(){
  const wall=(save.extras.display?pinnedPrint(save,creature):'')+(save.pin?'<button class="desk-pin" data-action="album" aria-label="Pinned stamp">'+selectedStamp(save)+'</button>':'');

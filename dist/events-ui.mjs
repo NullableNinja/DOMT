@@ -5,7 +5,7 @@ import {gem} from './art.mjs';
 import {coinArt} from './cashart.mjs';
 import {weekSummary} from './weekend.mjs';
 import {isOpen,opensText} from './schedule.mjs';
-import {cardView,goalView,seals,freshStamp,prizeText,CARD,ALL_THREE,GAME_PRIZES,days,gameOfDay,gamePays,GAME_IDS} from './events.mjs';
+import {cardView,goalView,seals,freshStamp,prizeText,CARD,ALL_THREE,GAME_PRIZES,days,gameOfDay,gamePays,gameCoins,GAME_IDS} from './events.mjs';
 import {GAMES} from './minigames.mjs';
 
 const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -58,12 +58,12 @@ function weekGoals(v,tone){
 export function eventsPage(s,draw,date=new Date()){
  const index=dayIndex(date),weekday=(date.getDay()+6)%7,day=isOpen(s,'daily')?today(s,index):null;
  const errands=day?tasks(day).map(([k,,max,pay])=>({done:day.claimed.includes(k),met:day[k]>=max,pay})):[],owed=errands.filter(e=>e.met&&!e.done);
- const games=isOpen(s,'games'),pays=games&&gamePays(s,index),game=GAMES[gameOfDay(index)];
+ const games=isOpen(s,'games'),pays=games&&gamePays(s,index),won=gameCoins(s,index),game=GAMES[gameOfDay(index)];
  const weekly=isOpen(s,'events'),summary=weekly?weekSummary(s):{},goals=isOpen(s,'goals')?goalView(s,index):null,card=isOpen(s,'card')?cardView(s,index):null;
  const staffDone=/^Top honors/.test(summary.employee),revengeOpen=/^Stage/.test(summary.revenge);
  const list={
   errands:{ready:owed.length>0},card:{ready:!!card?.ready,open:!!card&&!card.stamped},goals:{ready:!!goals?.ready,open:!!goals&&!goals.all},
-  daily:{open:!!day&&!day.won},game:{open:!!pays},employee:{open:weekly&&!staffDone},revenge:{open:weekly&&revengeOpen}};
+  daily:{open:!!day&&!day.won},game:{open:pays&&!won},employee:{open:weekly&&!staffDone},revenge:{open:weekly&&revengeOpen}};
  const tone=choose([list.errands,list.daily,list.game,list.card,list.revenge,list.employee,list.goals]);
  const resume=s.challenge?.status==='playing'&&s.challenge.day===index;
  const todayRows=[
@@ -73,8 +73,8 @@ export function eventsPage(s,draw,date=new Date()){
   day?item({id:'errands',art:icon(0),name:'Errands',line:owed.length?(owed.length===1?'A prize is':owed.length+' prizes are')+' ready.':errands.filter(e=>e.done).length+' of 3 done.',done:errands.every(e=>e.done),
    prize:chip({coins:errands.filter(e=>!e.done).reduce((n,e)=>n+e.pay,0)},errands.every(e=>e.done)?'Paid ✓':''),
    button:go(owed.length?'Collect':'Open','data-action="daily"',tone(list.errands))}):'',
-  games?item({id:'game',art:game.art,name:game.name,line:pays?'First mini game today pays.':'Prize collected. Play for fun.',done:!pays,
-   prize:pays?'<span class="ev-prize">'+coinArt()+'<b>'+GAME_PRIZES[0]+' to '+GAME_PRIZES.at(-1)+' coins</b></span>':chip({},'Paid ✓'),
+  games?item({id:'game',art:game.art,name:game.name,line:pays?won?'Beat today’s best for more.':'Your best game today pays.':'Prize collected. Play for fun.',done:!pays,
+   prize:pays?'<span class="ev-prize">'+coinArt()+'<b>'+(won?'Up to '+(GAME_PRIZES.at(-1)-won)+' more':GAME_PRIZES[0]+' to '+GAME_PRIZES.at(-1)+' coins')+'</b></span>':chip({},'Paid ✓'),
    button:go(pays?'Play':'Play again','data-action="game" data-id="'+gameOfDay(index)+'"',tone(list.game))})+
    '<div class="tb-pair ev-more">'+GAME_IDS.filter(id=>id!==gameOfDay(index)).map(id=>'<button class="tb-plain" data-action="game" data-id="'+id+'">'+GAMES[id].name+'</button>').join('')+'</div>':closed(s,'games','Mini games',gem(1,'plane'))
  ];

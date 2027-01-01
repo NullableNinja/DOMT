@@ -1,6 +1,6 @@
 // Time card, weekly goals and mini games: every prize is paid once, whatever the clock does.
 import assert from 'node:assert/strict';
-import {prepEvents,validEvents,keepsEvents,finishLevel,countGoals,collect,cardView,goalView,seals,eventsReady,gamePays,finishGame,gameOfDay,newsDue,weekOf,monthOf,freshStamp,CARD,GAME_IDS,GAME_PRIZES} from './dist/events.mjs';
+import {prepEvents,validEvents,keepsEvents,finishLevel,countGoals,collect,cardView,goalView,seals,eventsReady,gamePays,gameCoins,finishGame,gameOfDay,newsDue,weekOf,monthOf,freshStamp,CARD,GAME_IDS,GAME_PRIZES} from './dist/events.mjs';
 import {eventsPage} from './dist/events-ui.mjs';
 import {GAMES,tierOf} from './dist/minigames.mjs';
 import {plan,grade,laneMap} from './dist/game-plane.mjs';
@@ -90,10 +90,11 @@ const wealth=s=>[s.coins,s.boosts.cut,s.boosts.cross,s.boosts.prism];
  recordMove(s,r.state,r.frames);assert.ok(week.n[0]>0);assert.equal(week.n[0],s.stats.clears-clears);assert.equal(week.n[1],s.stats.made-made);
  const n=clone(week.n);s.mode='trial';recordMove(s,r.state,r.frames);assert.deepEqual(week.n,n);
 }
-// Mini games: the first finished game of the day pays by score, later ones only keep the best.
+// Mini games: the best game of the day sets the prize, and a better one pays the difference.
 {const day=at(2027,2,10),s=fresh(200,day);
- assert.ok(gamePays(s,day));assert.deepEqual(finishGame(s,'rush',0,0,day),{coins:GAME_PRIZES[0],best:false});assert.ok(!gamePays(s,day));
- assert.deepEqual(finishGame(s,'plane',1500,2,day),{coins:0,best:true});assert.deepEqual(finishGame(s,'plane',900,1,day),{coins:0,best:false});assert.equal(s.coins,10);
+ assert.ok(gamePays(s,day));assert.deepEqual(finishGame(s,'rush',0,0,day),{coins:GAME_PRIZES[0],best:false});assert.ok(gamePays(s,day));assert.equal(finishGame(clone(s),'rush',1,0,day).coins,0);
+ assert.deepEqual(finishGame(s,'plane',1500,2,day),{coins:15,best:true});assert.ok(!gamePays(s,day));assert.deepEqual(finishGame(s,'plane',900,1,day),{coins:0,best:false});assert.equal(s.coins,25);assert.equal(gameCoins(s,day),25);
+ const steps=fresh(200,day);assert.deepEqual([1,0,1,2,2].map(t=>finishGame(steps,'rush',5,t,day).coins),[15,0,0,10,0]);assert.ok(validEvents(steps));
  assert.equal(finishGame(clone(s),'peel',9,2,day+1).coins,25);
  const back=clone(s);assert.equal(finishGame(back,'peel',9,2,day-1).coins,25);assert.equal(finishGame(back,'peel',9,2,day).coins,0);assert.equal(finishGame(back,'peel',9,2,day-1).coins,0);
  assert.equal(cardView(s,day).list.length,0,'a mini game is not a level');

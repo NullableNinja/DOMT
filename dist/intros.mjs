@@ -37,7 +37,7 @@ const CARDS={
  events:{text:'The Daily tab is now Events, with a weekly contest and a visit from Redline every weekend.',art:(s,draw)=>draw(24)},
  shifts:{text:'Try the Shifts tab when you want a longer run with its own rules.',art:()=>icon(6)},
  card:{text:'Finish any level and today gets a stamp on your time card, with prizes all month on the Events tab.',art:()=>icon(1)},
- games:{text:'Three quick paper games are on the Events tab, and your first game each day pays coins.',art:()=>gem(1,'plane')},
+ games:{text:'Three quick paper games are on the Events tab, and your best game each day pays coins.',art:()=>gem(1,'plane')},
  goals:{text:'Three weekly goals are on the Events tab, and playing your usual levels fills them in.',art:()=>icon(7)}
 };
 const hired=s=>Object.keys(s.companions).map(Number).filter(i=>i);

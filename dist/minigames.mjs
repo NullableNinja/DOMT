@@ -24,7 +24,7 @@ export function tierOf(id,score,calm=false){
 const ladder=(id,calm,tier=-1)=>'<ol class="mg-ladder">'+GAME_PRIZES.map((coins,i)=>'<li class="'+(tier>=i?'on':'')+'">'+coinArt()+'<b>'+coins+'</b><small>'+(i?fmt(GAMES[id][calm?'calm':'tiers'][i-1])+'+':'Any score')+'</small></li>').join('')+'</ol>';
 const PRAISE=['Nice work!','Great work!','Top of the office!'];
 
-// ctx: {draw,sound,buzz,calm,friends,pays(),best(id),finish(id,score,tier),confetti}
+// ctx: {draw,sound,buzz,calm,friends,pays(),tier(),best(id),finish(id,score,tier),confetti}
 export function mountGame(root,id,ctx){
  const g=GAMES[id],calm=ctx.calm;
  root.innerHTML='<section class="mg mg-'+id+(calm?' calm':'')+'"><header class="mg-bar"><button class="dk-round" data-action="events" aria-label="Leave, back to Events"><span aria-hidden="true">‹</span></button><div class="mg-meter" aria-hidden="true"><i></i></div><p class="mg-score"><small>Points</small><b>0</b></p></header>'+
@@ -61,12 +61,12 @@ export function mountGame(root,id,ctx){
   const tier=tierOf(id,score,calm),r=ctx.finish(id,score,tier);
   ctx.sound(tier?'win':'goal');ctx.buzz(tier?[20,30,40]:20);if(tier===2)ctx.confetti();
   sheet('<h2>'+PRAISE[tier]+'</h2><p class="mg-total"><b>'+fmt(score)+'</b><small>'+(r.best?'New best!':'Best '+fmt(ctx.best(id)))+'</small></p>'+
-   (r.coins?ladder(id,calm,tier)+'<p class="mg-won">'+coinArt()+'<b>+'+r.coins+' coins</b></p>':'<p>Just for fun. The next prize is ready tomorrow.</p>')+
+   (r.coins?ladder(id,calm,ctx.tier())+'<p class="mg-won">'+coinArt()+'<b>+'+r.coins+' coins</b></p>':ctx.pays()?ladder(id,calm,ctx.tier())+'<p>A better score still pays more today.</p>':'<p>Just for fun. The next prize is ready tomorrow.</p>')+
    '<button class="tb-go" data-mg="play">Play again</button><button class="tb-plain" data-action="events">Back to Events</button>');
   say(fmt(score)+' points. '+(r.coins?r.coins+' coins earned.':''));
  }
  root.onclick=e=>{if(e.target.closest('[data-mg=play]')&&stage.isConnected){start()}};
  sheet('<div class="mg-hero" aria-hidden="true">'+g.art+'</div><h2>'+g.name+'</h2><p>'+(calm?g.calmHow:g.how)+'</p>'+
-  (ctx.pays()?'<p class="mg-first">Today’s first game pays</p>'+ladder(id,calm):'<p>'+(ctx.best(id)?'Your best is '+fmt(ctx.best(id))+'.':'This one is just for fun.')+'</p>')+
+  (ctx.pays()?'<p class="mg-first">'+(ctx.tier()<0?'Your best game today pays':'Beat today’s best for more')+'</p>'+ladder(id,calm,ctx.tier()):'<p>'+(ctx.best(id)?'Your best is '+fmt(ctx.best(id))+'.':'This one is just for fun.')+'</p>')+
   '<button class="tb-go" data-mg="play">Play</button><small class="mg-keys">'+g.keys+'</small>');
 }

@@ -44,7 +44,7 @@ function pickGoals(s,week){
 }
 const target=(week,i)=>KINDS[week.g[i]][week.l>300?1:0];
 
-// Save data: cards by month {d: days played, p: prizes paid, g: days a mini game paid},
+// Save data: cards by month {d: days played, p: prizes paid, g: days each mini game prize paid, one list per size},
 // weeks {l: level on the first day, g: goals, n: counts, p: prizes paid}, best scores, met: news card seen.
 const plain=x=>!!x&&typeof x==='object'&&Object.getPrototypeOf(x)===Object.prototype;
 const int=(x,max)=>Number.isSafeInteger(x)&&x>=0&&x<=max;
@@ -53,7 +53,7 @@ const book=(x,ok)=>plain(x)&&Object.entries(x).every(([k,v])=>/^(0|[1-9][0-9]{0,
 export function validEvents(s){
  const e=s.events;
  return e===undefined||plain(e)&&Object.keys(e).every(k=>['cards','weeks','best','met'].includes(k))&&
-  book(e.cards,c=>exact(c,['d','p','g'])&&int(c.d,2**31-1)&&int(c.g,2**31-1)&&int(c.p,31))&&
+  book(e.cards,c=>exact(c,['d','p','g'])&&int(c.d,2**31-1)&&Array.isArray(c.g)&&c.g.length===3&&c.g.every(n=>int(n,2**31-1))&&int(c.p,31))&&
   book(e.weeks,w=>exact(w,['l','g','n','p'])&&int(w.l,100000001)&&int(w.p,15)&&
    [w.g,w.n].every(a=>Array.isArray(a)&&a.length===3)&&new Set(w.g).size===3&&w.g.every(k=>Object.hasOwn(KINDS,k))&&w.n.every(n=>int(n,Number.MAX_SAFE_INTEGER)))&&
   plain(e.best)&&Object.entries(e.best).every(([k,n])=>GAME_IDS.includes(k)&&int(n,1000000))&&(e.met===undefined||e.met===true);
@@ -64,11 +64,11 @@ export function keepsEvents(old,newer){
  if(!a)return true;
  if(!b)return false;
  const covers=(x,y)=>{for(let bit=1;bit<=x;bit*=2)if(has(x,bit)&&!has(y||0,bit))return false;return true};
- return Object.entries(a.cards).every(([k,c])=>['d','p','g'].every(f=>covers(c[f],b.cards[k]?.[f])))&&
+ return Object.entries(a.cards).every(([k,c])=>['d','p'].every(f=>covers(c[f],b.cards[k]?.[f]))&&c.g.every((n,i)=>covers(n,b.cards[k]?.g[i])))&&
   Object.entries(a.weeks).every(([k,w])=>b.weeks[k]&&covers(w.p,b.weeks[k].p)&&w.n.every((n,i)=>b.weeks[k].n[i]>=n));
 }
 
-const blankCard=()=>({d:0,p:0,g:0});
+const blankCard=()=>({d:0,p:0,g:[0,0,0]});
 const cardAt=(s,day)=>s.events.cards[monthOf(day)]||blankCard();
 const openCard=(s,day)=>s.events.cards[monthOf(day)]??=blankCard();
 // The week's goals are chosen once, on the first visit of the week, and then only read.
@@ -157,15 +157,17 @@ export function collect(s,what,day=localDay()){
 }
 
 export const gameOfDay=(day=localDay())=>GAME_IDS[day%GAME_IDS.length];
-export const gamePays=(s,day=localDay())=>!!s.events&&isOpen(s,'games')&&!has(cardAt(s,day).g,dateBit(day));
-// The first finished game of the day pays. Later ones only keep the best score.
+// Coins the mini games have paid today, and whether a better game could still add to them.
+export const gameCoins=(s,day=localDay())=>s.events?GAME_PRIZES[cardAt(s,day).g.filter(n=>has(n,dateBit(day))).length-1]||0:0;
+export const gamePays=(s,day=localDay())=>!!s.events&&isOpen(s,'games')&&gameCoins(s,day)<GAME_PRIZES.at(-1);
+// The best game of the day sets the prize. A better one later pays the difference.
 export function finishGame(s,id,score,tier,day=localDay()){
  if(!s.events||!GAME_IDS.includes(id))return {coins:0,best:false};
  score=Math.max(0,Math.min(1000000,Math.round(score)||0));
- const best=score>(s.events.best[id]||0),pays=gamePays(s,day);
+ const best=score>(s.events.best[id]||0),had=gameCoins(s,day),top=Math.max(0,Math.min(GAME_PRIZES.length-1,tier));
  if(best)s.events.best[id]=score;
- if(pays)openCard(s,day).g+=dateBit(day);
- const coins=pays?GAME_PRIZES[Math.max(0,Math.min(GAME_PRIZES.length-1,tier))]:0;
+ const coins=gamePays(s,day)?Math.max(0,GAME_PRIZES[top]-had):0,bit=dateBit(day);
+ if(coins){const g=openCard(s,day).g;for(let i=0;i<=top;i++)if(!has(g[i],bit))g[i]+=bit}
  s.coins+=coins;
  return {coins,best};
 }
