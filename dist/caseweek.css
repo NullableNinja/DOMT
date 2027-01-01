@@ -44,8 +44,12 @@ details[open]>summary::after{transform:translateY(4px) rotate(225deg)}
 #app .cw-card .cw-status{font-size:16px;color:var(--dye)}.cw-card>.ev-go{margin-top:0}#app .cw-card>.ev-fine{margin-top:0}
 .cw-extras{display:grid;gap:12px}.cw-extras>*+*{margin-top:12px}
 #app .cw-extras summary{padding:10px 14px;border-radius:12px;background:var(--key);color:var(--on);box-shadow:0 3px 0 var(--keyd)}.cw-extras summary b{font:800 19px/1 var(--title-font)}.cw-extras summary small{font-size:14px;font-weight:700;color:var(--on2)}
-/* Found, but out on a later day: a small page with its number. */
-#app .cw-steps .wait{background:#fffaf0;box-shadow:inset 0 0 0 2px #0a746b}.cw-page{display:grid;place-items:center;width:22px;height:28px;padding-top:3px;border-radius:2px 7px 2px 2px;background:#0a746b;color:#fff8ea;font:800 17px/1 var(--title-font)}
+/* The story's six pages: out, waiting for their day, or still to find. */
+#app .cw-pages{display:flex;gap:10px;margin:0;padding:0;list-style:none}
+#app .cw-pages li{display:grid;justify-items:center;align-content:start;gap:4px;min-width:32px;padding:0;aspect-ratio:auto;border-radius:0;background:none;box-shadow:none;color:var(--dye)}
+.cw-pages i{display:grid;place-items:center;width:26px;height:32px;padding-top:3px;border-radius:3px 9px 3px 3px;box-shadow:inset 0 0 0 2px var(--edge);color:var(--dye2);font:800 17px/1 var(--title-font)}
+.cw-pages .out i{background:#0a746b;box-shadow:none;color:#fff8ea}.cw-pages .wait i{background:#fffaf0;box-shadow:inset 0 0 0 2px #0a746b;color:#0a746b}
+.cw-pages small{font:800 14px/1 var(--copy-font)}
 .cw-issue{border-radius:10px;background:var(--sheet);color:var(--dye);box-shadow:0 4px 0 var(--edge),0 10px 16px #0e071340}
 .cw-issue summary{display:flex;align-items:center;gap:12px;min-height:72px;padding:10px 16px 10px 12px;cursor:pointer;list-style:none}.cw-issue summary::-webkit-details-marker{display:none}
 .cw-issue summary::after{content:"";flex:none;width:9px;height:9px;margin:-4px 2px 0 auto;border:solid currentColor;border-width:0 3px 3px 0;transform:rotate(45deg)}

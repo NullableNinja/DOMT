@@ -3,13 +3,17 @@
 import assert from 'node:assert/strict';
 import {STEPS,LAST,storyAt,thisWeek,caseView,collectItems} from './dist/caseweek.mjs';
 import {STORIES,lineOf} from './dist/caseweek-story.mjs';
-import {usePages,openPages,pagesOpen,pagesRead,readPages,readPage,newPage,backIssues,pageDay,weekday} from './dist/pages.mjs';
+import {pagesFound,usePages,openPages,pagesOpen,pagesRead,readPages,readPage,newPage,backIssues,pageDay,weekday} from './dist/pages.mjs';
 import {caseCard,caseLine,caseShort,pageTold,backPage,backButton} from './dist/caseweek-ui.mjs';
 import {nudges} from './dist/home.mjs';
 const memory=(x={})=>{const m=new Map(Object.entries(x));return {getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,String(v)),m}};
 const MONDAY=Date.UTC(2027,0,11)/86400000,W=thisWeek(MONDAY),draw=i=>'['+i+']';
 const save=(p=0,n=p?STEPS[p-1][0]:0,week=W)=>({highest:132,coins:0,stars:{},streak:0,mode:'journey',boosts:{cut:0,cross:0,prism:0},extras:{read:{},found:{}},paydays:{[-1]:1},
  schedule:{open:{shuffle:3,tools:9,payday:23,shredder:29}},benefits:{gold:[0,0,0,0,0,0],shreds:{},pin:null,case:{weeks:p||n?{[week]:{n,p}}:{},roses:0}}});
+// Pages follow overall progress, not prize steps. At thirty items they land where the steps are, so
+// nothing moved for anybody, and a longer week spreads them out.
+assert.deepEqual(Array.from({length:31},(_,n)=>pagesFound(n,30)),Array.from({length:31},(_,n)=>STEPS.filter(x=>x[0]<=n).length));
+assert.deepEqual([0,11,12,120,500].map(n=>pagesFound(n,120)),[0,0,1,6,6]);
 assert.equal(weekday(MONDAY),0);assert.equal(pageDay(0),'Monday');assert.equal(pageDay(5),'Saturday');
 
 // Every weekday with every number of pages earned, by somebody who was here when the week began.

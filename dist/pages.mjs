@@ -1,12 +1,16 @@
 // The weekly story comes out one page a day. Items, totals and prizes never wait. Only the
 // reading does: page one is out on Monday, page six on Saturday, and anyone who starts late reads
 // everything they have earned at once. Older stories stay in Back issues.
-import {STEPS,caseView,storyAt,thisWeek} from './caseweek.mjs';
+import {caseView,storyAt,thisWeek,totalOf} from './caseweek.mjs';
 import {STORIES} from './caseweek-story.mjs';
 import {isOpen} from './schedule.mjs';
 
 const DAYS=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
-export const PAGES=STEPS.length;
+export const PAGES=6;
+// The share of the week's total that finds each page. These follow overall progress, never prize steps.
+const SHARES=[10,26,43,60,80,100];
+export const pagesFound=(n,total)=>SHARES.filter(x=>n>=Math.ceil(x*total/100)).length;
+export const foundIn=v=>pagesFound(v.n,v.total);
 export const weekday=day=>(day+3)%7;
 // The day page i (from 0) comes out.
 export const pageDay=i=>DAYS[i];
@@ -25,13 +29,13 @@ function load(){
 function keep(week,page){mark={week,page};try{store.setItem(KEY,JSON.stringify(mark))}catch{}}
 export const usePages=storage=>{store=storage;mark=undefined};
 // Once at startup, before anything new is earned.
-export function openPages(s,day){const v=caseView(s,day);if(!load())keep(v.week,v.step)}
-const readTo=v=>{const m=load();return m?m.week===v.week?m.page:0:v.step};
+export function openPages(s,day){const v=caseView(s,day);if(!load())keep(v.week,foundIn(v))}
+const readTo=v=>{const m=load();return m?m.week===v.week?m.page:0:foundIn(v)};
 
 // Pages out by now. One that was read never closes again, even if the clock goes back.
-export const pagesOpen=(v,day=dayOf())=>Math.min(v.step,Math.max(weekday(day)+1,readTo(v)));
+export const pagesOpen=(v,day=dayOf())=>Math.min(foundIn(v),Math.max(weekday(day)+1,readTo(v)));
 const dayOf=(d=new Date())=>Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000;
-export const pagesRead=v=>Math.min(v.step,readTo(v));
+export const pagesRead=v=>Math.min(foundIn(v),readTo(v));
 // Everything that is out has been on screen.
 export function readPages(s,day=dayOf()){
  if(!s.benefits?.case||!isOpen(s,'shredder'))return;
@@ -51,9 +55,9 @@ export function newPage(s,day=dayOf()){
 export function backIssues(s,day=dayOf()){
  const now=thisWeek(day),best=new Map();
  for(const [k,w] of Object.entries(s.benefits?.case?.weeks||{}).sort((a,b)=>b[0]-a[0])){
-  const week=+k;if(week>=now||!w.p)continue;
+  const week=+k,pages=pagesFound(w.n,totalOf(week));if(week>=now||!pages)continue;
   const story=storyAt(week),old=best.get(story.id);
-  if(old)old.pages=Math.max(old.pages,w.p);else best.set(story.id,{story,week,pages:w.p});
+  if(old)old.pages=Math.max(old.pages,pages);else best.set(story.id,{story,week,pages});
  }
  return [...best.values()].slice(0,STORIES.length);
 }
