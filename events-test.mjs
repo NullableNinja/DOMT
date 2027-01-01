@@ -136,6 +136,7 @@ for(const open of [3,13,15,17,18,19])for(const d of [new Date(2027,0,6),new Date
  const html=eventsPage(s,draw,d);
  assert.ok((html.match(/ev-go red/g)||[]).length<=1);if(open===19)assert.match(html,/ev-go red/);
  assert.doesNotMatch(html,/undefined|NaN|null|\bmissed\b|\blost\b|hurry|expires|only \d|time left/i);
- assert.equal((html.match(/ev-item later/g)||[]).length,[['daily'],['games'],['goals'],['events'],['card']].filter(([id])=>!isOpen(s,id)).length);
+ // Before the daily puzzle there is only a word about what comes next.
+ if(!isOpen(s,'daily'))assert.ok((html.match(/ev-item later/g)||[]).length<=1);else assert.equal((html.match(/ev-item later/g)||[]).length,[['daily'],['games'],['goals'],['events'],['card']].filter(([id])=>!isOpen(s,id)).length);
 }
 console.log('Cards, goals and mini games pay once through month ends, week ends, reloads and clock changes. Older saves load unchanged.');

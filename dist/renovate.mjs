@@ -347,7 +347,7 @@ export function studio(s,dept,demo,draw){
  const price=costs[slot],amount=demo?0:price-s.coins,winsLeft=milestones[slot]-status.wins;
  const isPreview=!before&&!same;
  const label=before?'Original':isPreview?'Preview':tier===3?'Complete':'Installed';
- const message=!status.open?'Open this floor at level '+(dept*50+1):!can?'Win '+winsLeft+' more case'+(winsLeft===1?'':'s')+' on this floor':
+ const message=!status.open?'Open this floor at level '+(dept*50+1):!can?'Win '+winsLeft+' more level'+(winsLeft===1?'':'s')+' on this floor':
   same?'Installed':demo?'Try this design':paid?'Switch design · Free':amount>0?'Need '+amount+' more coin'+(amount===1?'':'s'):'Install for '+coinArt()+price;
  const disabled=!can||before||same||!demo&&!paid&&amount>0;
  const next=installed.findIndex((v,k)=>!v&&canBuy(status,k));
@@ -381,6 +381,6 @@ export function studio(s,dept,demo,draw){
    (before?stampButton('compare',0,'fit','Return to design'):
     same&&next>=0?stampButton('slot',next,'fit','Next project · '+projects[next]+' ›'):
     stampButton('fit',[dept,slot,option].join('-'),'fit',same?'✓ '+message:message,!disabled&&!demo&&!paid?'Install '+name+' for '+price+' coins':'',disabled?'disabled':''))+
-   '<div class="rn-help">'+(demo?'Try every floor here. Your real coins and rooms stay safe.':!can?'Preview either design while you wait.':paid?'You own both designs. Switch them anytime for free.':'Buy once to keep both designs. Switch anytime for free.')+'</div>'+
+   '<div class="rn-help">'+(demo?'Try every floor here. Your real coins and rooms stay safe.':!can?'Preview either design while you wait.':paid?'You own both designs. Switch them anytime for free.':'Buy once to keep both designs. Switch anytime for free.')+'</div>'+(demo?'':'<button class="text-btn" data-action="studio-demo">Try a free sample</button>')+
   '</div></section>';
 }

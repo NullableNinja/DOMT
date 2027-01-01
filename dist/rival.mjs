@@ -158,7 +158,7 @@ export function rivalMenu(save,draw){
  const active=races.filter(r=>rivalOpen(save,r.id));
  const first=active.find(r=>!rivalWon(save,r.id))??active.at(-1)??races[0];
  const ready=rivalOpen(save,first.id);
- return '<section class="sh-page rr-court">'+pageHead('Redline’s races',{back:'extras',label:'Back to After Hours',aside:'<span class="sh-count" aria-label="'+earned+' of 20 Misprints">'+crest+earned+'/20</span>'})+
+ return '<section class="sh-page rr-court">'+pageHead('Redline’s races',{back:'events',label:'Back to Events',aside:'<span class="sh-count" aria-label="'+earned+' of 20 Misprints">'+crest+earned+'/20</span>'})+
    '<article class="rr-poster">'+faceOff(draw,true)+'<div class="rr-flyer"><small>'+(!ready?'Practice · ':earned===active.length?'Rematch · ':'Next match · ')+first.volume+'</small>'+
    '<h2>'+first.name+'</h2><div class="rr-pitch">'+first.moves+' moves &nbsp; ✦ &nbsp; Reach '+fmt(first.target)+' points</div>'+
    go(first.id,!ready,ready?'Race Redline':'Try a practice race')+'</div></article>'+

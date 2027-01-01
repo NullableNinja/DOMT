@@ -117,5 +117,5 @@ export function worldsCard(s,at){
    return '<button '+(open?'data-action="map-world" data-world="'+w+'"':'disabled')+(w===at?' aria-current="true"':'')+' aria-label="World '+count(w+1)+(open?', '+storeyName(w)+', '+n+' of 30 stars'+(w===here?', you are here':''):', still folded up')+'"><b>'+(w+1)+'</b><small>'+(open?'★'+n:'')+'</small></button>';
   }).join('')+'</div></section>');
  }
- return '<div class="mp-worlds"><h2>Jump to a world</h2><form data-map-level><label for="mapLevel">Level number</label><input id="mapLevel" type="number" inputmode="numeric" min="1" max="'+s.highest+'" placeholder="1 to '+s.highest+'"><button class="tb-plain" type="submit">Go</button></form><div class="mp-list">'+rows.join('')+'</div></div>';
+ return '<div class="mp-worlds"><h2>Jump to a world</h2><form data-map-level><label for="mapLevel">Level number</label><input id="mapLevel" type="number" inputmode="numeric" min="1" max="'+s.highest+'" placeholder="1 to '+s.highest+'"><button class="tb-plain" type="submit">Go</button></form><div class="mp-list">'+rows.join('')+'</div>'+(isOpen(s,'hq')?'':'<button class="tb-plain wide" data-action="chapters">Read the storybook</button>')+'</div>';
 }

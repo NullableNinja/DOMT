@@ -35,8 +35,8 @@ for(const prior of ['2.3','2.4']){
 }
 const s=await decode(raw);prepBenefits(s);
 assert.equal(routes.length,9);
-for(const demo of [true,false])for(const view of [...routes,'']){
- const html=benefitsPage(s,id=>'<i>'+id+'</i>',view,demo,'');
+for(const demo of [true,false])for(const view of routes){
+ const html=benefitsPage(s,id=>'<i>'+id+'</i>',view,demo);
  assert(!/NaN|undefined|\[object Object\]/.test(html),view);assert(html.includes('data-benefit='));
 }
 const before=encodeSave(s);

@@ -1,0 +1,21 @@
+/* Doors to everything in HQ and Staff. See places.mjs. */
+body[data-page=events]{background:var(--ground)}
+.dr-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#app .dr{position:relative;display:grid;grid-template-columns:52px minmax(0,1fr);align-items:center;gap:10px;min-height:84px;padding:10px;border:0;border-radius:10px;background:var(--sheet);color:var(--dye);box-shadow:0 4px 0 var(--edge),0 10px 16px #0e071340;text-align:left}
+#app .dr:active{transform:translateY(3px);box-shadow:0 1px 0 var(--edge)}
+.dr b{display:block;font:800 18px/1.1 var(--title-font);color:var(--dye)}.dr small{display:block;margin-top:4px;font:700 14px/1.2 var(--copy-font);color:var(--dye2)}
+.dr-art{position:relative;display:grid;place-items:center;width:52px;height:52px;font-size:46px}
+.dr-art :is(.creature,.staff-sprite){width:52px;height:52px;margin:0}.dr-art .gem{position:relative;inset:auto;width:48px;height:48px;transform:none}.dr-art .gem :is(.tap-tab,.origin-chip){display:none}
+.dr-art .folio-icon{width:48px;height:48px;margin:0}.dr-art .eb-foil,.dr-art .in-mail{width:50px;height:50px;margin:0}.dr-art .in-mail .ah-art{width:100%;height:100%;margin:0}
+.dr-art .eb-rose{position:absolute;right:-5px;bottom:-4px;width:24px;height:24px}
+.dr.ready::after{content:"";position:absolute;top:-5px;right:-4px;width:18px;height:18px;border-radius:50%;background:var(--red);box-shadow:0 0 0 3px #fff2d4}
+.dr.ready small{color:#a3262c;font-weight:800}
+#app .dr.later{background:var(--sheet2);box-shadow:0 3px 0 var(--edge)}.dr.later .dr-art{filter:grayscale(1);opacity:.55}
+.tb .sh-tabs{width:min(100%,360px)}
+.pc-help small button{display:inline;min-height:44px;padding:0 2px;border:0;background:none;color:inherit;font:inherit;text-decoration:underline}
+@media(max-width:350px){.dr-grid{gap:10px 8px}#app .dr{grid-template-columns:42px minmax(0,1fr);gap:7px;padding:9px 7px}.dr b{font-size:16px}.dr-art{width:42px;height:42px}.dr-art :is(.creature,.staff-sprite,.folio-icon,.gem,.eb-foil,.in-mail){width:42px;height:42px}}
+@media(min-width:700px){.dr-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.tb-staff .dr-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Finished pictures, one volume to a fold. */
+.dr-volume{margin-bottom:12px;padding:0 12px 12px;border-radius:10px;background:var(--sheet);color:var(--dye);box-shadow:0 4px 0 var(--edge)}.dr-volume:not([open]){padding-bottom:0}
+.dr-volume summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:52px;cursor:pointer;list-style:none}.dr-volume summary::-webkit-details-marker{display:none}
+.dr-volume summary b{font:800 18px/1.1 var(--title-font)}.dr-volume summary small{font:800 15px/1 var(--copy-font);color:var(--dye2)}

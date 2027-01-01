@@ -7,6 +7,10 @@ import {weekSummary} from './weekend.mjs';
 import {isOpen,opensText} from './schedule.mjs';
 import {cardView,goalView,seals,freshStamp,prizeText,CARD,ALL_THREE,GAME_PRIZES,days,gameOfDay,gamePays,gameCoins,GAME_IDS} from './events.mjs';
 import {GAMES} from './minigames.mjs';
+import {cycle,dies} from './benefits.mjs';
+import {shredder} from './benefits-ui.mjs';
+import {paydayInfo} from './payday.mjs';
+import {rivalInfo,rivalOpen,rivalWon} from './rival.mjs';
 
 export const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const toolIcon={cut:4,cross:5,prism:6};
@@ -55,6 +59,16 @@ function weekGoals(v,tone){
   '</ul><p class="ev-all">All three'+chip(ALL_THREE,v.all?'Paid ✓':'')+'</p>'+
   (v.ready?go('Collect','data-action="event-collect" data-id="goals"',tone):v.all?'':go('Keep playing','data-action="resume"',tone))+'</article>';
 }
+// Things with no closing date: Payday rooms still to play, the Shredder and Redline's races.
+function anyDay(s,draw,tone){
+ const out=[],ids=[-1,...Object.keys(s.stars).filter(l=>l%10===0&&s.stars[l]).map(l=>l/10)],left=ids.filter(i=>s.paydays?.[i]==null).length,half=s.payday?.status==='playing'&&s.payday.turn;
+ if(isOpen(s,'payday'))out.push(item({id:'payday',art:coinArt(),name:'Payday',line:half?paydayInfo(s.payday.payday).name+' is half played.':left?left+(left===1?' room':' rooms')+' to empty.':'Every room is empty. Beat a boss for the next one.',done:!left&&!half,button:go(half?'Continue':left?'Play':'Open','data-action="paydays"',tone)}));
+ if(isOpen(s,'shredder')){const n=Math.min(24,s.benefits.shreds[cycle()]||0),end=new Date((cycle()+1)*3*86400000).toLocaleDateString('en-US',{weekday:'long',timeZone:'UTC'});
+  out.push(item({id:'shredder',art:shredder(),name:'The Shredder',line:n>=24?'Full! '+dies[cycle()%dies.length]+' is yours.':n+' of 24 obstacles. Empties '+end+'.',done:n>=24,button:go('Open','data-action="eb-open" data-view="shredder" data-demo="0"',tone)}))}
+ if(isOpen(s,'races')){const open=Array.from({length:20},(_,i)=>i+1).filter(i=>rivalOpen(s,i)),won=open.filter(i=>rivalWon(s,i)).length,next=open.find(i=>!rivalWon(s,i));
+  out.push(item({id:'races',art:draw(24),name:'Redline’s races',line:(next?rivalInfo(next).name+' is open. ':'')+won+' of 20 portraits won.',done:won===20,button:go(next?'Race':'Open','data-action="rivals"',tone)}))}
+ return out.join('');
+}
 export function eventsPage(s,draw,date=new Date()){
  const index=dayIndex(date),weekday=(date.getDay()+6)%7,day=isOpen(s,'daily')?today(s,index):null;
  const errands=day?tasks(day).map(([k,,max,pay])=>({done:day.claimed.includes(k),met:day[k]>=max,pay})):[],owed=errands.filter(e=>e.met&&!e.done);
@@ -86,12 +100,16 @@ export function eventsPage(s,draw,date=new Date()){
    prize:chip({coins:50},weekday>=4&&!revengeOpen?'Paid ✓':''),button:go(revengeOpen?'Battle':weekday<4?'Practice':'Open','data-action="eb-open" data-view="revenge" data-demo="0"',tone(list.revenge))})]:
    [closed(s,'events','Weekly events',draw(24))])
  ];
+ // Before the daily puzzle arrives there is little here, so only what is open and the next thing due.
+ const early=!day,shown=rows=>early?rows.filter(r=>r&&!r.includes('ev-item later')):rows;
+ const today_=shown(todayRows),week_=shown(weekRows),any=anyDay(s,draw,'plain'),next=early?[['card','Time card',icon(1)],['daily','Case of the Day',icon(1)]].find(([id])=>!isOpen(s,id)):null;
+ const section=(id,name,note,rows)=>rows?'<h2 class="tb-label" id="ev-'+id+'">'+name+(note?'<span>'+note+'</span>':'')+'</h2>'+rows:'';
  const kept=seals(s),parts=[...(day?[day.won,errands.every(e=>e.done)]:[]),...(games?[!pays]:[])],todayAll=parts.length,todayDone=parts.filter(Boolean).length;
  return '<section class="tb ev" style="'+worldStyle(0)+'"><header class="tb-head"><h1 class="tb-sign">Events</h1></header>'+
-  '<nav class="ev-jump" aria-label="Jump to">'+[['today','Today',todayDone+' of '+todayAll+' done',list.errands.ready],['week','Week',goals?goals.goals.filter(g=>g.met).length+' of 3 goals':weekly?'2 events':'Soon',list.goals.ready],['month','Month',card?days(card.list.length):'Soon',list.card.ready]]
-   .map(([id,name,note,ready])=>'<button data-action="event-jump" data-id="'+id+'"'+(ready?' class="ready"':'')+'><b>'+name+'</b><small>'+(ready?'Prize ready!':note)+'</small></button>').join('')+'</nav>'+
-  '<h2 class="tb-label" id="ev-today">Today<span>'+date.toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'})+'</span></h2>'+todayRows.join('')+
-  '<h2 class="tb-label" id="ev-week">This week<span>New every Monday</span></h2>'+weekRows.join('')+
-  '<h2 class="tb-label" id="ev-month">This month</h2>'+(card?timeCard(s,draw,tone(list.card),date):closed(s,'card','Time card',icon(1)))+
-  (kept.length&&isOpen(s,'gold')?'<button class="ev-seals" data-action="set" data-id="months"><b>Month seals · '+kept.length+'</b><span>'+monthSeal(kept.at(-1))+'<i aria-hidden="true">›</i></span></button>':'')+'</section>';
+  (early?'':'<nav class="ev-jump" aria-label="Jump to">'+[['today','Today',todayDone+' of '+todayAll+' done',list.errands.ready],['week','Week',goals?goals.goals.filter(g=>g.met).length+' of 3 goals':weekly?'2 events':'Soon',list.goals.ready],['month','Month',card?days(card.list.length):'Soon',list.card.ready]]
+   .map(([id,name,note,ready])=>'<button data-action="event-jump" data-id="'+id+'"'+(ready?' class="ready"':'')+'><b>'+name+'</b><small>'+(ready?'Prize ready!':note)+'</small></button>').join('')+'</nav>')+
+  section('today','Today',date.toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'}),today_.join(''))+
+  section('week','This week','New every Monday',week_.join(''))+
+  section('month','This month','',card?timeCard(s,draw,tone(list.card),date):early?'':closed(s,'card','Time card',icon(1)))+
+  (kept.length&&isOpen(s,'gold')?'<button class="ev-seals" data-action="set" data-id="months"><b>Month seals · '+kept.length+'</b><span>'+monthSeal(kept.at(-1))+'<i aria-hidden="true">›</i></span></button>':'')+section('any','Any day','',any)+section('next','Coming up','',next?closed(s,...next):'')+'</section>';
 }

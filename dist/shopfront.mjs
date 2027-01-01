@@ -72,4 +72,4 @@ function helpersPage(s){
   '<p class="sh-note">You never need one to win. None of them work in races, events or the Daily puzzle itself.</p></section>';
 }
 // What was just bought, in a few words.
-export const thanks=(kind,x)=>({paper:'New paper on your desk.',outfit:'Looking sharp, Pip.',effect:x.name+' on your next match.',show:x.name+' after your next win.',treasure:x.name+' is on your home desk.',upgrade:x.name+' installed.'})[kind];
+export const thanks=(kind,x)=>({paper:'New paper on your desk.',outfit:'Looking sharp, Pip.',effect:x.name+' on your next match.',show:x.name+' after your next win.',treasure:x.name+' stands next to Pip now.',upgrade:x.name+' installed.'})[kind];

@@ -12,7 +12,7 @@ export const SCHEDULE=[
  ['stamps',57,'Bonus cases'],
  ['seals',64,'Gold seals'],
  ['trips',72,'Courier trips'],
- ['mail',78,'After Hours'],
+ ['mail',78,'Night Mail'],
  ['daily',86,'Case of the Day'],
  ['races',93,'Redline’s races'],
  ['events',102,'Weekly events'],
@@ -78,14 +78,17 @@ export const hasCard=(s,b,keys,newFold=false)=>b.boss!==null||newFold||!!b.conce
 // Which feature a button belongs to. Practice boards and test links stay free.
 const ACTIONS={
  tools:'shop buy window ware tower',staff:'companions coworker equip',payday:'paydays payday try-payday',gold:'collection set item claim-set',streak:'streak',
- hq:'hq floor inspect-room find studio studio-demo',stamps:'album volume stamp pin bonus stamp-practice',
- mail:'extras mail mail-demo letter stamp-letter prints sample-prints print-view',daily:'daily start-daily claim',
- races:'rivals rival quick-race resume-rival',shifts:'shifts shift new-shift shift-reset',shredder:'benefits',
- events:'events',card:'event-card',goals:'event-goals',games:'game'
+ hq:'hq things pictures floor inspect-room find studio studio-demo',stamps:'album volume stamp pin bonus stamp-practice',
+ mail:'mail mail-demo letter stamp-letter prints sample-prints print-view',daily:'daily start-daily claim',
+ races:'rivals rival quick-race resume-rival',shifts:'shifts shift new-shift shift-reset',
+ card:'event-card',goals:'event-goals',games:'game'
 };
 const OWNER=Object.fromEntries(Object.entries(ACTIONS).flatMap(([id,list])=>list.split(' ').map(a=>[a,id])));
-export const VIEWS={shredder:'shredder',gold:'gold',assist:'shredder',expeditions:'trips',wardrobe:'trips',profile:'trips',employee:'events',revenge:'events',campaign:'events'};
+export const VIEWS={shredder:'shredder',gold:'gold',expeditions:'trips',wardrobe:'trips',profile:'trips',employee:'events',revenge:'events',campaign:'events'};
+// The Events tab opens with the first thing inside it.
+export const DATED=['card','payday','shredder','daily','races','events','games','goals'];
 export function closedFeature(s,{action,view}){
- const id=action==='eb-open'?VIEWS[view]||'shredder':Object.hasOwn(OWNER,action)?OWNER[action]:null;
+ if(action==='events')return DATED.some(id=>isOpen(s,id))?null:SCHEDULE.find(f=>DATED.includes(f.id));
+ const id=action==='eb-open'?VIEWS[view]:Object.hasOwn(OWNER,action)?OWNER[action]:null;
  return id&&!isOpen(s,id)?BY_ID[id]:null;
 }

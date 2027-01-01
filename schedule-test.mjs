@@ -1,7 +1,7 @@
 // A new player meets one feature at a time. Older saves keep everything they had.
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {SCHEDULE,GAP,VIEWS,prepSchedule,validSchedule,dueIntro,introduce,isOpen,opensAt,opensText,hasCard,lessonDue,calmLevel,closedFeature} from './dist/schedule.mjs';
+import {SCHEDULE,GAP,prepSchedule,validSchedule,dueIntro,introduce,isOpen,opensAt,opensText,hasCard,lessonDue,calmLevel,closedFeature} from './dist/schedule.mjs';
 import {foldLevels as foldTable} from './dist/curriculum.mjs';
 import {introCard,laterCard,keptFor} from './dist/intros.mjs';
 import {makeLevel,OBSTACLES} from './dist/engine.mjs';
@@ -9,9 +9,9 @@ import {encounterKeys} from './dist/training.mjs';
 import {init,finishBoard,today} from './dist/progress.mjs';
 import {prepBenefits,collectBenefits,cycle} from './dist/benefits.mjs';
 import {prepareExtras} from './dist/overtime.mjs';
-import {homeView,drawerView,nudges} from './dist/home.mjs';
+import {homeView,nudges} from './dist/home.mjs';
 import {storeyHTML} from './dist/map.mjs';
-import {benefitsPage} from './dist/benefits-ui.mjs';
+import {thingsPage,staffDoors} from './dist/places.mjs';
 import {encodeSave,readSave} from './dist/transfer.mjs';
 import {createVault} from './dist/safekeep.mjs';
 
@@ -78,10 +78,11 @@ for(const spaced of [false,true]){
  assert.equal(opensAt(s,'daily')>=86,true);assert.match(opensText(s,'daily'),/^Opens at level \d+$/);
  assert.equal(closedFeature(s,{action:'hq'}).id,'hq');assert.equal(closedFeature(s,{action:'eb-open',view:'gold'}).id,'gold');
  assert.equal(closedFeature(s,{action:'settings'}),null);assert.equal(closedFeature(s,{action:'jump'}),null);
- const drawer=drawerView(s,0,'',null);assert.equal(drawer.match(/class="later"/g).length,3);assert.match(drawer,/Payday<\/b><small>Opens at level \d+</);
+ const doors=thingsPage(s,draw)+staffDoors(s,draw);assert.equal(doors.match(/dr later/g).length,7);assert.match(doors,/Collection<\/b><small>Opens at level \d+</);
+ assert.ok(closedFeature(s,{action:'events'}));
  for(const f of SCHEDULE)assert.equal((laterCard(s,f,draw,'').match(/<button/g)||[]).length,1);
  s.schedule.open.shredder=29;s.highest=32;
- const hub=benefitsPage(s,draw,'',false,'');assert.equal(hub.match(/eb-card[^"]* later"/g).length,Object.values(VIEWS).filter(id=>id!=='shredder').length);
+ assert.equal(closedFeature(s,{action:'events'}),null);assert.equal(closedFeature(s,{action:'eb-open',view:'assist'}),null);
 }
 // Quiet prizes are paid in full and listed later.
 {const noisy=load(base(29)),quiet=load(base(29));quiet.schedule={open:{}};
@@ -96,7 +97,7 @@ for(const level of [4,12,39,120,1500]){
  const old=load(base(level));delete old.schedule;const before=JSON.stringify(old);
  prepSchedule(old);assert.ok(ids.every(id=>isOpen(old,id)),'level '+level);assert.equal(dueIntro(old),null);
  const {schedule,...rest}=old;assert.equal(JSON.stringify(rest),before);
- assert.ok(['shop','hq','daily','companions','shifts','extras','album','paydays','rivals','benefits','streak'].every(action=>!closedFeature(old,{action})));
+ assert.ok(['shop','hq','daily','companions','shifts','events','things','album','paydays','rivals','streak'].every(action=>!closedFeature(old,{action})));
  const wasPlayable=JSON.parse(before);assert.deepEqual(nudges(old),nudges(wasPlayable));
  for(let l=level;l<level+60;l++){old.highest=l;assert.equal(dueIntro(old),null)}
 }

@@ -1,5 +1,4 @@
 /* Every other page and dialog on the paper desk. Loaded last. Colors come from the top of desk.css. */
-
 /* ---- Page frame: same coin pill, buttons and tab bar as Home ---- */
 body.sh{background:var(--ground)}
 body.sh #app{max-width:none;min-height:100svh;padding:0;display:flex;flex-direction:column}
@@ -21,7 +20,6 @@ html[data-theme=light] body.sh #app .navigation{background:#7b4534}
 #app .sh-page :where(button,select,input){font-family:inherit}
 #app .sh-page button{border:0;cursor:pointer}
 body.sh :focus-visible,#modal .sh-sheet :focus-visible{outline:3px solid var(--sun);outline-offset:3px}
-
 /* Round back button on the left, red sign beside it. */
 .sh-head{display:flex;align-items:flex-start;gap:12px}
 #app .sh-back{flex:none;display:grid;place-items:center;width:48px;height:48px;padding:3px 3px 0 0;border:0;border-radius:50%;background:var(--key);color:var(--on);box-shadow:0 3px 0 var(--keyd);font:800 32px/1 var(--title-font)}
@@ -30,7 +28,6 @@ body.sh :focus-visible,#modal .sh-sheet :focus-visible{outline:3px solid var(--s
 .sh-count{flex:none;display:flex;align-items:center;margin-left:auto;padding:9px 10px 6px;border-radius:8px;background:var(--sun);box-shadow:0 3px 0 var(--sund);color:var(--dye);font:800 17px/1 var(--title-font)}
 #app .sh-page .sh-note{font-size:16px;color:var(--on)}
 #app .sh-page .sh-label{font-size:22px;line-height:1.1;color:var(--on)}
-
 /* Buttons shared by pages and dialogs */
 :is(#app,#modal) .sh-plain{width:100%;min-width:0;min-height:50px;margin:0;padding:6px 8px;border:0;border-radius:12px;background:var(--sheet2);color:var(--dye);box-shadow:0 3px 0 var(--edge);font:800 16px/1.1 var(--copy-font);text-shadow:none}
 :is(#app,#modal) .sh-plain:active{transform:translateY(2px);box-shadow:0 1px 0 var(--edge)}
@@ -61,7 +58,6 @@ html[data-theme=light] #app :is(.sh-tabs,.ah-filter) button{color:#2e1d2f}
 .sh-page :is(input,select),.sh-volume select,#modal .sh-sheet :is(select,input:not([type=range]),textarea){width:100%;min-width:0;min-height:48px;margin:0;padding:8px 12px;border:2px solid var(--edge);border-radius:10px;background:#fffaf0!important;color:#2e1d2f!important;font:700 16px/1.2 var(--copy-font);color-scheme:light;box-shadow:none}
 .sh-page ::placeholder,#modal .sh-sheet ::placeholder{color:#6b4a57;opacity:1}
 body.sh .still *,.still body.sh .sh-page *{animation:none!important}
-
 /* ---- Board studio, training, medals ---- */
 #app .sh-studio{display:grid;grid-template-columns:112px minmax(0,1fr);gap:12px 14px;padding:16px}
 .sh-studio>:is(p,.tb-go){grid-column:1/-1}#app .sh-studio p{color:var(--dye)}
@@ -75,7 +71,6 @@ body.sh .still *,.still body.sh .sh-page *{animation:none!important}
 .sh-sums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:14px 6px 12px;border-radius:10px;background:#0a746b;box-shadow:0 4px 0 #04453f;color:#fff8ea;text-align:center}
 .sh-sums b{display:block;font:800 25px/1 var(--title-font)}.sh-sums small{display:block;font-size:14px;font-weight:800;line-height:1.1;color:#fff2d4}
 #app .sh-list .award{opacity:1}.award .folio-icon{flex:none;font-size:46px}.award:not(.earned) .folio-icon{opacity:.45}#app .award>em{margin-left:0}
-
 /* ---- Stamps ---- */
 .sh-volume{display:flex;align-items:center;gap:10px}
 #app .sh-volume button,#app .ah-skip .ah-back,#app .rn-studio .rn-arrow{flex:none;width:48px;height:48px;padding:4px 0 0;border:0;border-radius:50%;background:var(--key);color:var(--on);box-shadow:0 3px 0 var(--keyd);font:800 30px/1 var(--title-font)}
@@ -95,7 +90,6 @@ body.sh .still *,.still body.sh .sh-page *{animation:none!important}
 .sh-finds summary{min-height:44px;display:flex;align-items:center;font-weight:800;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .sh-count .rr-crest{display:none}.sh-page .instruction :is(.stitch-icon,.patch-icon),#modal .instruction :is(.stitch-icon,.patch-icon){width:40px;height:40px}.sh-page .instruction .stitch-icon,#modal .instruction .stitch-icon{width:24px}
 #app .sh-rival>.creature{position:absolute;right:6px;top:4px;width:84px;height:84px;margin:0}#app .sh-rival :is(h2,p){padding-right:78px}
-
 /* ---- Test room ---- */
 .sh-page .room-tools{display:grid;grid-template-columns:minmax(0,1fr) 128px;gap:10px;margin:0}
 #app .groups{display:flex;flex-wrap:wrap;gap:8px;padding:0}
@@ -107,22 +101,15 @@ body.sh .still *,.still body.sh .sh-page *{animation:none!important}
 .test-tile>span:nth-child(2){flex:1;min-width:0}#app .test-tile b{margin:1px 0 0;font:800 18px/1.1 var(--title-font)}#app .test-tile small{font:800 14px/1.2 var(--copy-font);color:var(--dye2)}
 #app .test-tile em{flex:none;padding:10px 12px 7px;border-radius:17px;background:var(--sheet2);color:var(--dye);font:800 16px/1 var(--title-font)}
 #app .specimen{background:#35273d;border-radius:8px}.specimen .mark{color:#ffe09a}
-
 /* ---- After Hours, Night Mail, Misprints, pop-up sample ---- */
 .ah,.ah-detail,.ah-open{--ah-cut:none;--ah-grain:none}
 .sh-page.ah{text-align:left;padding-bottom:28px}.sh-page.ah-sample{max-width:none!important}
-#app .ah :is(.ah-marquee,.ah-mail-cover){padding:0;border:6px solid #fff2d4;border-radius:10px;background:#fff2d4;box-shadow:0 4px 0 #cdb787,0 12px 20px #0e071359}
-#app .ah :is(.ah-marquee button,.ah-mail-cover .ah-art){border-radius:5px}
-.ah-mail-cover>div,.ah-marquee button>span:last-child{inset:0;border-radius:5px}
-.ah-marquee button>span:last-child{align-items:flex-start;justify-content:center;padding:0 3% 0 50%;gap:8px}
-#app .ah-marquee small,#app .ah-mail-cover small{font:800 14px/1.2 var(--copy-font);letter-spacing:0;text-transform:none;color:#ffe09a}
-#app .ah-marquee strong,#app .ah-mail-cover h2{margin:0;color:#fff8ea;font:800 clamp(24px,7vw,32px)/1 var(--title-font);letter-spacing:-.01em;text-align:left}
-#app .ah-marquee b{margin:0;padding:12px 16px 8px;border:0;border-radius:12px;background:var(--red);box-shadow:0 4px 0 var(--redd);color:#fff;font:800 18px/1 var(--title-font)}
-#app .ah-tile{gap:0;margin:0;padding:0 12px 0 0;border:0;border-radius:8px;background:var(--sheet);color:var(--dye);box-shadow:0 4px 0 var(--edge),0 8px 14px #0e071333}
-#app .ah-tile>button:first-child{min-height:84px;padding:10px 8px 10px 12px;gap:13px;background:none;color:inherit}
-#app .ah-tile strong{font:800 19px/1.1 var(--title-font);color:var(--dye)}#app .ah-tile small{margin-top:3px;font-size:15px;font-weight:700;line-height:1.2;color:var(--dye2)}.ah-tile em{display:none}
-.ah-icon .ah-red,.ah-chair .ah-art{border:3px solid #fff8ea;box-shadow:0 2px 0 var(--edge),0 4px 7px #0e071340}
-#app .ah-sample-chip{flex:none;min-height:44px;min-width:72px;padding:4px 10px;border:0;border-radius:12px;background:var(--sheet2);color:var(--dye);box-shadow:0 3px 0 var(--edge);font:800 15px/1.1 var(--copy-font)}
+#app .ah :is(.ah-mail-cover){padding:0;border:6px solid #fff2d4;border-radius:10px;background:#fff2d4;box-shadow:0 4px 0 #cdb787,0 12px 20px #0e071359}
+#app .ah :is(.ah-mail-cover .ah-art){border-radius:5px}
+.ah-mail-cover>div{inset:0;border-radius:5px}
+#app .ah-mail-cover small{font:800 14px/1.2 var(--copy-font);letter-spacing:0;text-transform:none;color:#ffe09a}
+#app .ah-mail-cover h2{margin:0;color:#fff8ea;font:800 clamp(24px,7vw,32px)/1 var(--title-font);letter-spacing:-.01em;text-align:left}
+.ah-chair .ah-art{border:3px solid #fff8ea;box-shadow:0 2px 0 var(--edge),0 4px 7px #0e071340}
 #app .ah .ah-guide{max-width:none;margin:0;font-size:16px;line-height:1.35;color:var(--on)}
 .ah-mails{display:grid;gap:12px}
 #app .ah-letter{gap:14px;min-height:80px;margin:0;padding:10px 14px 10px 10px;border:0;border-radius:8px;background:var(--key);color:var(--on);box-shadow:0 4px 0 var(--keyd)}
@@ -142,7 +129,6 @@ body.sh .still *,.still body.sh .sh-page *{animation:none!important}
 #app .ah-skip{gap:10px}#app .ah-skip select{flex:1}
 body.sh .pt-stage{margin-inline:0}
 #app .pt-note,#app .pt-stage.pt-found .pt-note{font:800 16px/1.2 var(--copy-font);letter-spacing:0}#app .pt-rail button small{font:800 13px/1.2 var(--copy-font)}
-
 /* ---- Redline's races ---- */
 body.sh #app .rr-court{max-width:none;padding-bottom:28px}.rr-court>.sh-head{align-items:flex-start;margin:0 auto;gap:12px}.rr-court>.sh-head .sh-back span{display:block;font:inherit;color:inherit}#app .rr-court .sh-count{font:800 17px/1 var(--title-font);color:var(--dye)}
 #app .rr-poster{border:0;border-radius:10px;background:#35273d;box-shadow:0 4px 0 #140c19,0 12px 20px #0e071359}
@@ -161,7 +147,6 @@ body.sh #app .rr-court{max-width:none;padding-bottom:28px}.rr-court>.sh-head{ali
 #app .rr-ticketrow small,.rr-qualify,.rr-finish{font:800 15px/1.25 var(--copy-font);letter-spacing:0;text-transform:none;color:var(--dye2)}.rr-finish b{color:var(--dye)}.rr-finish{border-color:var(--edge)}
 #app .rr-ticketrow h3{margin:0;font:800 21px/1.1 var(--title-font);color:var(--dye)}
 .rr-stub,.rr-stub b{font-family:var(--title-font);font-weight:800}.rr-stub{background:#6b4a57;outline:0;box-shadow:none;font-size:17px;padding-top:3px}.rr-ready .rr-stub{background:var(--red)}.rr-earned .rr-stub{background:#0a746b}.rr-stub b{font-size:13px;color:#fff8ea}
-
 /* ---- Renovations ---- */
 #app .rn-studio{max-width:none;margin:0;padding:calc(72px + env(safe-area-inset-top)) 14px 28px;text-align:left}
 #app .rn-canvas{padding:7px 7px 0;border:0;border-radius:10px;background:#fff2d4;box-shadow:0 4px 0 #cdb787,0 14px 22px #0e071366}
@@ -182,7 +167,6 @@ body.sh #app .rr-court{max-width:none;padding-bottom:28px}.rr-court>.sh-head{ali
 #app .rn-fit:active:not(:disabled){transform:translateY(4px);box-shadow:0 1px 0 var(--redd)}
 #app .rn-fit:disabled{min-height:60px;border:0;background:var(--sheet2);color:var(--dye2);box-shadow:none;font-size:18px}
 #app .rn-help{padding:3px 0 0;opacity:1;text-align:center;font:700 15px/1.3 var(--copy-font);color:var(--dye2)}
-
 /* ---- Storybook ---- */
 body.sh[data-page=storybook]{background:var(--ground)}
 .story-scroll{width:100%;max-width:560px;padding-top:calc(66px + env(safe-area-inset-top));box-shadow:none;color:var(--dye)}
@@ -207,10 +191,8 @@ body.sh[data-page=storybook]{background:var(--ground)}
 #app .story-scroll .read-on{min-height:60px;padding:6px 12px 0;border:0;border-radius:14px;background:var(--red);color:#fff;box-shadow:0 5px 0 var(--redd);font:800 21px/1.1 var(--title-font)}
 .book-end{padding:22px 20px;font:800 21px/1.15 var(--title-font);color:var(--dye)}.book-end small{margin:0 0 4px;color:var(--dye2)}.story-foot{gap:8px;padding:0 16px}
 .pay-stub{background:#fffaf0;color:var(--dye);font:800 18px/1.1 var(--title-font)}.pay-stub small,.pay-stub b{font-family:var(--copy-font);letter-spacing:0;text-transform:none;font-size:13px}.story-scroll .pt-stage{margin-bottom:20px}
-
 #app .story-scroll>.sh-volume{margin:6px 14px 12px}#app .sh-volume button{line-height:1}
 #app .book-end .read-on{width:100%}
-
 /* ---- Dialogs: one sheet of paper ---- */
 #modal:has(.sh-sheet){padding:12px;background:#1a1120c7}
 #modal .sh-sheet{--ink:var(--dye);--quiet:var(--dye2);--muted:var(--dye2);--head:var(--dye);--accent:var(--dye2);--teal:var(--dye2);--tealdeep:var(--dye);--paper:var(--sheet);--cream:var(--sheet2);--panel:var(--sheet2);--line:var(--edge);--frame:var(--edge);--mint:var(--sheet2);
@@ -308,21 +290,17 @@ body.sh[data-page=storybook]{background:var(--ground)}
 #modal .ah-open p{margin:16px 0;font:600 17px/1.5 var(--copy-font);color:var(--dye)}#modal .ah-open .ah-art{outline-color:#fffaf0;box-shadow:0 5px 0 3px var(--edge)}#modal .ah-detail :is(h3,p){text-align:center}#modal .ah-detail h3{margin:0 0 4px;font-style:normal}
 #modal .ah-gold{width:100%;min-height:58px;margin:14px 0 4px;padding:6px 14px 1px;border:0;border-radius:14px;background:var(--red);color:#fff;box-shadow:0 5px 0 var(--redd);font:800 21px/1.1 var(--title-font)}
 #modal .ah-plain{display:block;min-height:46px;margin:10px auto 0;padding:6px 14px;color:var(--dye);font:800 16px/1.1 var(--copy-font);text-decoration:underline;text-underline-offset:3px}#modal .ah-letter-nav{justify-content:center;gap:4px}#modal .ah-letter-nav .ah-plain{margin-inline:0;padding-inline:4px;flex:1;white-space:nowrap}
-
 /* ---- Small controls left on the play screen ---- */
 #app .dk :is(.testbar button,.small-btn){min-height:44px;padding:5px 8px;border:0;border-radius:12px;background:var(--key);color:var(--on);box-shadow:0 3px 0 var(--keyd);font:800 16px/1.1 var(--copy-font)}#app .dk .testbar button:last-child{background:var(--sun);color:var(--dye);box-shadow:0 3px 0 var(--sund)}
-
 /* ---- Toast and the save warning ---- */
 .toast{bottom:calc(96px + env(safe-area-inset-bottom));width:max-content;max-width:min(92vw,420px);padding:12px 18px 11px;border-radius:10px;font:800 16px/1.25 var(--copy-font)}
 html[data-theme] .toast{background:#fff2d4;color:#2e1d2f;box-shadow:0 4px 0 #cdb787,0 12px 22px #0e0713a6}
 #saveWarning{position:fixed;inset:auto 0 max(8px,env(safe-area-inset-bottom)) 0;z-index:55;width:min(94%,480px);min-height:56px;margin:auto;padding:10px 14px;border:3px solid #ffc531;border-radius:12px;background:#9f1f2f;color:#fff;box-shadow:0 4px 0 #4f0d18,0 10px 20px #0e0713a6;font:800 16px/1.25 var(--copy-font)}
-
 @media(max-width:350px){#app .rn-board{grid-template-columns:44px minmax(0,1fr) auto 44px;gap:6px}#app .rn-studio .rn-arrow{width:44px;height:44px}#app .rn-compare{padding-inline:7px;font-size:14px}.rn-title{font-size:16px}
 #app .sh-stamps .sh-card{padding-inline:2px}.sh-stamps b{font-size:13.5px;letter-spacing:-.02em}
 .binding-tools{gap:9px}.binding-tools .shelf-toggle,.binding-tools>div{padding-inline:12px}.binding-tools b{font-size:19px;white-space:nowrap}#app .binding-tools .silk-tab{min-width:0;padding-inline:8px;font-size:14px;white-space:nowrap}.binding-tools>div small{font-size:13px;white-space:nowrap}
-.ah-marquee button>span:last-child{padding-left:45%;gap:6px}#app .ah-marquee small{font-size:13px}#app .ah-marquee b{padding:10px 11px 6px;font-size:16px;white-space:nowrap}
 #modal .move-budget{font-size:13px;padding-inline:8px;white-space:nowrap}
-.sh-page{padding-inline:10px}#app .sh-studio{grid-template-columns:92px minmax(0,1fr)}.sh-sums small{font-size:13px}#app :is(.sh-tabs,.ah-filter) button{font-size:14px}.sh-finds button{font-size:13px!important}#modal .sh-sheet h2{font-size:23px}.sh-page .room-tools{grid-template-columns:minmax(0,1fr) 112px}#app .rn-project{font-size:14px;gap:3px;padding-inline:2px}.ah-tile .ah-icon{width:48px}#app .rn-studio{padding-inline:10px}}
+.sh-page{padding-inline:10px}#app .sh-studio{grid-template-columns:92px minmax(0,1fr)}.sh-sums small{font-size:13px}#app :is(.sh-tabs,.ah-filter) button{font-size:14px}.sh-finds button{font-size:13px!important}#modal .sh-sheet h2{font-size:23px}.sh-page .room-tools{grid-template-columns:minmax(0,1fr) 112px}#app .rn-project{font-size:14px;gap:3px;padding-inline:2px}#app .rn-studio{padding-inline:10px}}
 @media(max-height:670px){.ct-head{min-height:108px}#modal:has(.sh-sheet){padding:8px}}
 @media(min-width:700px){.sh-page>*{width:min(100%,640px)}.sh-shapes{grid-template-columns:repeat(5,minmax(0,1fr))}.sh-stamps{grid-template-columns:repeat(6,minmax(0,1fr))}#app .ah-prints{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(min-width:920px){#app .rn-studio{display:flex;max-width:none}}

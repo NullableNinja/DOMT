@@ -1,0 +1,54 @@
+# Where things live
+
+Benefits, the Drawer and After Hours are gone. Everything in them moved to one obvious home. `places-test.mjs` checks each row below.
+
+- **Map** is the storybook itself: levels, bonus cases, Paydays and Play.
+- **Events** is anything dated, and every contest.
+- **HQ** is everything you own. It has two sides, Rooms and My things.
+- **Staff** is people and trips.
+- **Shifts** is the long runs.
+- **Settings** is help, practice and the save.
+
+| Thing | Before | Now |
+| --- | --- | --- |
+| Employee of the Week | Benefits and Events | Events, This week |
+| Redline’s Revenge | Benefits and Events | Events, This week |
+| The Shredder | Benefits | Events, Any day |
+| Rosettes | Benefits, The Shredder | The Shredder. The one you pick is worn on My badge |
+| Payday rooms | Drawer | On the map after each boss. The full list is in Events, Any day |
+| Redline’s races and practice races | After Hours | Events, Any day |
+| Case of the Day and errands | Daily tab | Events, Today |
+| Golden Paper | Benefits | HQ, My things, Collection |
+| Collection | Drawer | HQ, My things |
+| Storybook | Drawer, After Hours and HQ | HQ, My things. Before HQ opens, the world list on the map has it |
+| Sample pop-ups and sample book | After Hours | Storybook, last page |
+| Finished pictures | Could not be opened | HQ, My things |
+| Medals | Storybook | HQ, My things |
+| Bonus cases | Drawer | On the map, halfway up each world. Older ones are under Stamps |
+| Stamps | Collection and links | HQ, My things |
+| Pip’s wardrobe | Benefits | HQ, My things |
+| Night Mail and its sample | After Hours | HQ, My things |
+| Misprints and the full preview | After Hours | HQ, My things |
+| Renovate | After Hours and HQ | HQ, Rooms |
+| Expeditions, now called Trips | Benefits | Staff |
+| My profile, now called My badge | Benefits | Staff |
+| A helping hand, now called Pip’s help | Benefits | Settings |
+| Training | Drawer | Settings |
+| Practice | Drawer, Settings and Shifts | Settings |
+| My save | Benefits and Settings | Settings |
+| Install | Benefits, Drawer and Settings | Settings |
+| Win streak | Drawer and the ball | The ball in the top bar |
+| Supply shop | After Hours and the coin button | The coin button |
+| Previous and next chapter | Arrows on Home | Scroll the map, or tap the world button |
+| The second thousand | Benefits | Removed. Its levels are on the map, and Practice plays any of them |
+| Test room | Benefits, Drawer and After Hours | Its direct link only, `#test` |
+| Free renovation sample | After Hours | Renovate, at the bottom |
+
+## Rules
+
+- One prompt at a time above Play. The punch clock has first claim on that space.
+- The Events tab opens with the first thing inside it. HQ, Staff and Shifts open on their own schedule.
+- Closed doors say which level opens them.
+- A level is a level. “Filed” stays on the win screen only. Bonus cases and the Case of the Day keep their names.
+- Old links still work. `#benefits` and `#extras` open My things, and `#benefits/shredder` and the like open that screen.
+- To add something, give it a door in `dist/places.mjs` or a row in `dist/events-ui.mjs`, then a line here and in `places-test.mjs`.
