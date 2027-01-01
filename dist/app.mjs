@@ -27,7 +27,7 @@ import {paydayBoard,paydayInfo,COIN_CAP,afterPaydayMove,filePayday} from './payd
 import {coinArt} from './cashart.mjs';
 import {createTally} from './tally.mjs';
 import {repairNote} from './repairs.mjs';
-import {dropStep,caughtAt,straightWins,popStart} from './ladder.mjs';
+import {dealLadder,dropStep,caughtAt,straightWins,popStart} from './ladder.mjs';
 import {ballButton,ballRow,aboutBall,litTiles} from './ball.mjs';
 import {albumPage,setPage,setTop,parseSet,itemTarget,itemCard,claimSet,ownedItems,queueFinds,nextFind,dropFind,foundCard} from './collect.mjs';
 import {MOVE_PACK,movePrice,offersMoves,buyMoves,buy,use,using,paperOf,ownMoves,floors,addFloor,saveFor} from './spend.mjs';
@@ -500,7 +500,7 @@ function offerIntro(then=null){
  const free=$('modal').hidden||then,f=free?dueIntro(save):null,news=free&&!f&&newsDue(save),room=worldStyle(regionNum(save.highest)-1);
  if(!f&&!news||levelCard(save.highest))return false;
  const card=news?newsCard(creature,room):introCard(save,f,creature,room);
- if(news)save.events.met=true;else{introduce(save,f.id);prepEvents(save)}
+ if(news)save.events.met=true;else{introduce(save,f.id);prepEvents(save);if(f.id==='streak')dealLadder(save,save.journey)}
  persist();render();afterIntro=then;
  modal(card,false,'dk-dialog');sound('turn');
  return true;
@@ -1626,7 +1626,7 @@ function audioControls(name,key){
 }
 function settings(focus=null){
  const p=save.settings;
- modal('<h2>Settings</h2><section class="settings-panel sh-box">'+(p.muted?'<button class="secondary" data-action="unmute">Unmute all audio</button>':'')+audioControls('Music','music')+audioControls('Sound effects','sound')+'<div class="setting"><span>Dark mode</span>'+toggle('Dark mode','theme',p.theme==='dark')+'</div><div class="setting"><span>Animations</span>'+toggle('Animations','motion',p.motion)+'</div><div class="setting"><span>Move hints</span>'+toggle('Move hints','hints',p.hints!==false)+'</div><div class="setting"><span>First-time tips</span>'+toggle('First-time tips','training',p.training!==false)+'</div><div class="setting"><span>Haptics</span>'+toggle('Haptics','haptic',p.haptic!==false)+'</div>'+(stats?'<div class="setting"><span>Share anonymous totals<small>Level results, which features you open, and about how long since you started. They only add to shared counts. No name, ID or save.</small></span>'+toggle('Share anonymous totals','stats',stats.on)+'</div>':'')+'</section><button class="secondary" data-action="saves">Save, recovery &amp; offline play</button>'+syncButton()+installLink()+pair(plain('help','How to play'),plain('jump','Practice'))+'<button class="text-btn reset-link" data-action="reset-confirm">Reset progress</button><p class="version"><b>Version '+VERSION+'</b>'+(unsaved?'Saving unavailable':'Saved on this browser')+'</p><button class="primary sh-stick" data-action="close">Done</button>',true,'settings-dialog');
+ modal('<h2>Settings</h2><section class="settings-panel sh-box">'+(p.muted?'<button class="secondary" data-action="unmute">Unmute all audio</button>':'')+audioControls('Music','music')+audioControls('Sound effects','sound')+'<div class="setting"><span>Dark mode</span>'+toggle('Dark mode','theme',p.theme==='dark')+'</div><div class="setting"><span>Animations</span>'+toggle('Animations','motion',p.motion)+'</div><div class="setting"><span>Move hints</span>'+toggle('Move hints','hints',p.hints!==false)+'</div><div class="setting"><span>First-time tips</span>'+toggle('First-time tips','training',p.training!==false)+'</div><div class="setting"><span>Haptics</span>'+toggle('Haptics','haptic',p.haptic!==false)+'</div>'+(stats?'<div class="setting"><span>Share anonymous totals<small>Adds level results, features you open and roughly when you started to shared counts. No name or ID.</small></span>'+toggle('Share anonymous totals','stats',stats.on)+'</div>':'')+'</section><button class="secondary" data-action="saves">Save, recovery &amp; offline play</button>'+syncButton()+installLink()+pair(plain('help','How to play'),plain('jump','Practice'))+'<button class="text-btn reset-link" data-action="reset-confirm">Reset progress</button><p class="version"><b>Version '+VERSION+'</b>'+(unsaved?'Saving unavailable':'Saved on this browser')+'</p><button class="primary sh-stick" data-action="close">Done</button>',true,'settings-dialog');
  if(focus)$('modal').querySelector('[data-action="'+focus+'"]')?.focus({preventScroll:true});
 }
 document.addEventListener('input',e=>{

@@ -37,7 +37,7 @@ export function nextText(n){
  const k=stepOf(n),step=STEPS[k];
  if(!step)return 'Super Confetti is on.';
  const left=step[0]-n,more=left===1?'One more win':left+' more wins';
- return STEPS.some(([at])=>at===n)?'You’ll start with '+WITH[k]+'.':more+' for '+['a Rocket at the start','an Airplane too','Super Confetti'][k]+'.';
+ return STEPS.some(([at])=>at===n)?'New levels start with '+WITH[k]+'.':more+' for '+['a Rocket at the start','an Airplane too','Super Confetti'][k]+'.';
 }
 const row=(n,was,cls,title,text)=>'<button class="sc-row'+cls+'" data-action="streak">'+ballArt(n,was)+'<span><b>'+title+'</b><small>'+text+'</small></span><i aria-hidden="true">?</i></button>';
 // On the win sheet the newest tile pops in.
@@ -50,7 +50,7 @@ export function ballRow(s,was){
 export function caughtRow(s,b){
  if(!b.lostStreak||!isOpen(s,'streak'))return '';
  const n=s.streak,k=stepOf(n);
- return row(n,n,' empty',k?'Pip caught it at '+n:'Back to the first tile',k?'Your next try starts with '+WITH[k]+'.':'Three wins in a row bring a Rocket.');
+ return row(n,n,' empty',k?'Pip caught it at '+n:'Back to the first tile',k?'New levels still start with '+WITH[k]+'.':'Three wins in a row bring a Rocket.');
 }
 // The same loss while the coins for more moves are there. Going on keeps every tile.
 export function keepRow(s,b){
@@ -60,9 +60,9 @@ export function keepRow(s,b){
 }
 export function aboutBall(s){
  const n=litTiles(s),at=stepOf(n),pieces=[gem(0,'row'),gem(0,'row')+gem(1,'plane'),gem(0,'prism')];
- const gives=['Start with a Rocket','Start with a Rocket and an Airplane','Your first Confetti each turn bursts twice'];
+ const gives=['New levels start with a Rocket','An Airplane joins it','Your first Confetti each turn bursts twice'];
  return '<div class="sc-about">'+ballArt(n)+'<h2>'+(n>=10?'Super Confetti is on!':'Super Confetti')+'</h2><p class="sc-count">'+(n>=10?s.streak+' wins in a row':n+' of 10 lit')+'</p>'+
   '<ol class="sl-steps">'+STEPS.map(([wins],k)=>'<li'+(at===k+1?' class="on" aria-current="step"':'')+'><b>'+wins+'<small>wins</small></b><span>'+gives[k]+'</span><i aria-hidden="true">'+pieces[k]+'</i></li>').join('')+'</ol>'+
-  '<p>'+(at?'If you lose or restart, Pip catches it at '+(caughtAt(n)||'zero')+'.':'From there a loss drops you one step, not to zero.')+' Leaving a level is safe. Replays, Daily and bonus rooms don’t count.</p>'+
+  '<p>'+(at?'If you lose or restart, Pip catches it at '+(caughtAt(n)||'zero')+'.':'From there a loss drops you one step, not to zero.')+' Retries start plain. Leaving a level is safe. Replays, Daily and bonus rooms don’t count.</p>'+
   '<button class="primary" data-action="close">Got it</button><button class="secondary" data-action="trial" data-id="super-confetti">See Super Confetti</button></div>';
 }

@@ -24,7 +24,7 @@ const CARDS={
  payday:{text:'Six moves, no goals, just coins. A Payday now follows every boss, and the Drawer keeps the rest.',art:()=>coinArt(),
   label:'Ready for you',kept:s=>count(1+bosses(s).filter(n=>s.paydays[n]==null).length,'room')},
  shredder:{text:'Every obstacle you destroy feeds the Shredder, and it pays out on its own.',art:()=>shredder(),label:'Already paid',kept:paid},
- streak:{text:'Win new levels in a row to light it. At 3 you start with a Rocket, at 6 an Airplane joins it, and at 10 your first Confetti each turn bursts twice. A loss only drops you one step.',art:s=>ballArt(litTiles(s)||4,0),label:'Already lit',kept:s=>count(litTiles(s),'tile')},
+ streak:{text:'Win new levels in a row to light it.<span class="sl-intro"><b>3</b>Levels start with a Rocket<b>6</b>An Airplane joins it<b>10</b>Confetti bursts twice</span>A loss only drops you one step.',art:s=>ballArt(litTiles(s)||4,0),label:'Already lit',kept:s=>count(litTiles(s),'tile')},
  hq:{text:'Your wins have been repairing the office, so stop by the HQ tab to look around and decorate.',art:()=>icon(2),
   label:'Repaired so far',kept:s=>count([0,1,2,3,4,5].reduce((n,i)=>n+officeStatus(s,i).stage,0),'corner')},
  gold:{text:'Match a gold piece with a star to keep it. Everything you find goes in your Collection, in the Drawer.',art:()=>'<span class="eb-foil">'+gem(0)+'<i></i></span>',

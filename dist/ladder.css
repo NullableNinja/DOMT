@@ -9,3 +9,6 @@
 #modal .sl-steps li.on>b{background:#7a1f43}
 #modal .sl-steps i .gem{position:relative;display:block;width:38px;height:38px}#modal .sl-steps i .gem+.gem{margin-left:-4px}
 #modal .sl-steps i .gem svg{position:absolute;inset:0;width:100%;height:100%}#modal .sl-steps i :is(.tap-tab,.origin-chip){display:none}
+.sl-intro{display:grid;grid-template-columns:34px 1fr;gap:4px 10px;align-items:center;margin:8px 0}
+.sl-intro b{padding:3px 0 1px;border-radius:7px;background:#35273d;color:#fff8ea;font:800 17px/1.2 var(--title-font);text-align:center}
+@media(max-height:620px){#modal .in-card[data-intro="streak"] .dk-exhibit{height:88px;min-height:0;padding:4px}#modal .in-card[data-intro="streak"] .dk-exhibit .sc-art{width:78px;height:78px}#modal .sc-about>.sc-art{width:84px;height:84px;margin:0 auto 6px}}

@@ -31,11 +31,13 @@ export function playLevel(level,runs,starts=Object.keys(STARTS)){
  }
  return out;
 }
-// A rule names the start for a streak and where a loss leaves it.
+// A rule names the start for a streak (and a retry) and where a loss leaves it.
 export const RULES={
  none:{start:()=>'plain',loss:()=>0},
  old:{start:n=>n>=10?'super':'plain',loss:()=>0},
- ladder:{start:n=>n>=10?'super':['plain','row','two'][perksAt(n).length],loss:caughtAt}
+ // What the ladder would be worth if retries brought powers too.
+ retries:{start:n=>n>=10?'super':['plain','row','two'][perksAt(n).length],loss:caughtAt},
+ ladder:{start:(n,attempt)=>n>=10?'super':attempt?'plain':['plain','row','two'][perksAt(n).length],loss:caughtAt}
 };
 const TOP=10;
 // `lift` raises every chance of winning on the log-odds scale, to stand in for people who use tools.
@@ -54,7 +56,7 @@ export function carry(data,rule,{lift=0}={}){
    for(let attempt=0;attempt<60;attempt++){
     const later=new Float64Array(TOP+1);let left=0;
     for(let n=0;n<=TOP;n++){const c=now[n];if(!c)continue;
-     const win=p[rule.start(n)];tries+=c;wins+=c*win;if(!attempt){first+=c*win;at[n>=10?3:n>=6?2:n>=3?1:0]+=c}
+     const win=p[rule.start(n,attempt)];tries+=c;wins+=c*win;if(!attempt){first+=c*win;at[n>=10?3:n>=6?2:n>=3?1:0]+=c}
      if(n>=10)hot+=c;
      next[Math.min(TOP,n+1)]+=c*win;later[rule.loss(n)]+=c*(1-win);left+=c*(1-win)}
     now=later;if(left<1e-9)break;

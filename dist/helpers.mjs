@@ -5,7 +5,7 @@ import {ordinary,hasUpgrade,movePrice} from './spend.mjs';
 import {isOpen} from './schedule.mjs';
 import {coinArt} from './cashart.mjs';
 import {ballRow,keepRow,caughtRow,litTiles} from './ball.mjs';
-import {placePowers,perksAt,restoreStreak} from './ladder.mjs';
+import {placePowers,restoreStreak} from './ladder.mjs';
 import {helperArt} from './treasures.mjs';
 
 const find=id=>HELPERS.find(h=>h.id===id);
@@ -94,5 +94,5 @@ function streakHelp(s,b){
  return stay?keepRow(s,b):caughtRow(s,b);
 }
 export const lossHelp=(s,b)=>(s.mode==='journey'?streakHelp(s,b):'')+
- (ordinary(s,b)&&inDesk(s,'start')>0&&!(s.mode==='journey'&&perksAt(s.streak).length>1&&isOpen(s,'streak'))?offer(s,'start','head-retry','Retry with a Head start','Starts with a Rocket and a Popper'):'');
+ (ordinary(s,b)&&inDesk(s,'start')>0?offer(s,'start','head-retry','Retry with a Head start','Starts with a Rocket and a Popper'):'');
 export const slipOffer=s=>canExcuse(s)?'<div class="hp-slip">'+offer(s,'slip','excuse-day','Keep your '+s.days.run+' day streak','Use an Excused day for the one you missed')+'</div>':'';

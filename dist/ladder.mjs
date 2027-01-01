@@ -1,7 +1,7 @@
 // The win streak ladder. Three steps, and a loss takes one of them instead of everything.
 // Pure rules only. ball.mjs draws it, progress.mjs counts it, benefits.mjs deals it.
 import {isOpen} from './schedule.mjs';
-// Wins in a row, and what the next new level starts with. At 10 the Super Confetti itself takes over.
+// Wins in a row, and what each new level then starts with. At 10 the Super Confetti itself takes over.
 export const STEPS=[[3,['row']],[6,['row','plane']],[10,[]]];
 export const stepOf=n=>STEPS.filter(([at])=>n>=at).length;
 export const perksAt=n=>STEPS[stepOf(n)-1]?.[1]||[];
@@ -44,9 +44,13 @@ export function placePowers(b,powers){
  spots.forEach((i,k)=>b.tiles[i].p=powers[k]);
  return spots;
 }
-// A new level that opens part way up the ladder. Called once, as the board is dealt.
+// A new level that opens part way up the ladder. Called once, as the board is dealt, while the
+// board before it is still in the save. Only the first try brings powers: with retries too, the
+// simulated player won 3.5 points more often than under the old rule, and 3 was the limit.
 export function dealLadder(s,b){
- if(s.mode!=='journey'||s.stars[b.level]||b.turn||b.streakStart||!isOpen(s,'streak'))return null;
+ if(b?.status!=='playing')return null;
+ const last=s.journey,retry=last&&last!==b&&last.level===b.level&&(last.turn>0||last.status!=='playing');
+ if(s.mode!=='journey'||s.stars[b.level]||b.turn||b.streakStart||retry||!isOpen(s,'streak'))return null;
  const powers=perksAt(s.streak||0);
  for(let n=powers.length;n;n--){
   const spots=placePowers(b,powers.slice(0,n));

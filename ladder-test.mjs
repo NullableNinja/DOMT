@@ -44,7 +44,9 @@ for(let level=41;level<=400;level++){
  assert.equal(deal(fresh(30,{streak:6,schedule:{open:{shuffle:3}}})).streakStart,undefined)}
 // One step for each level really lost. Retries start from the lower step.
 {const s=fresh(147,{streak:12});deal(s);end(s,'lost');assert.equal(s.streak,6);assert.equal(s.rewards.caught,6);
- assert.equal(deal(s).streakStart,2);end(s,'lost');assert.equal(s.streak,3);assert.equal(deal(s).streakStart,1);end(s,'lost');assert.equal(s.streak,0);assert.equal(s.rewards.caught,undefined);
+ // A retry is a plain board, with or without a visit Home in between. The next new level has the powers.
+ assert.equal(deal(s).streakStart,undefined);assert.equal(powers(s.journey),powers(makeLevel(147)));end(s,'lost');assert.equal(s.streak,3);deal(s);assert.equal(s.journey.streakStart,undefined);
+ end(s,'won');assert.equal(s.streak,4);assert.equal(deal(s,148).streakStart,1);s.journey.turn=3;assert.equal(deal(s,148).streakStart,undefined);assert.equal(deal(s,148).streakStart,1,'Starting over before the first move keeps them');end(s,'lost');assert.equal(s.streak,0);assert.equal(s.rewards.caught,undefined);
  assert.equal(finishBoard(s,s.journey),false);await trip(s)}
 // A restart after a move costs the same step and leaves nothing on the board to buy back.
 {const s=fresh(147,{streak:7});dropStep(s);assert.equal(s.streak,3);assert.equal(straightWins(s),0)}
@@ -68,8 +70,8 @@ for(const way of ['pay','saver']){
  s.journey=buyMoves(s,b,extendBoard);assert.equal(s.streak,14);assert.equal(s.journey.superConfetti,true)}
 // Head start never piles onto two streak powers, and adds to one at most.
 {const s=fresh(147,{streak:6,rewards:{helpers:{start:[2,0]}}});deal(s);assert.ok(!canStart(s,s.journey));
- s.streak=3;const b=deal(s);assert.ok(canStart(s,b));assert.ok(headStart(s,b));assert.equal(powers(b),[powers(makeLevel(147)),'bomb','row','row'].filter(Boolean).sort().join());await trip(s);
- s.streak=12;deal(s);end(s,'lost');assert.doesNotMatch(lossHelp(s,s.journey),/head-retry/);s.streak=0;assert.match(lossHelp(s,s.journey),/head-retry/)}
+ s.streak=3;s.journey=null;const b=deal(s);assert.ok(canStart(s,b));assert.ok(headStart(s,b));assert.equal(powers(b),[powers(makeLevel(147)),'bomb','row','row'].filter(Boolean).sort().join());await trip(s);
+ s.streak=12;s.journey=null;deal(s);end(s,'lost');assert.match(lossHelp(s,s.journey),/head-retry/)}
 // Files that could not have come from the game are refused.
 for(const bad of [s=>s.journey.streakStart=3,s=>s.journey.streakStart='1',s=>s.journey.lostCaught=2,s=>s.rewards={caught:9},s=>s.rewards={caught:-1}]){
  const s=fresh(147,{streak:4});deal(s);bad(s);await assert.rejects(trip(s))}
