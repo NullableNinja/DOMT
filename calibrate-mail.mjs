@@ -3,7 +3,7 @@
 // The player policy never looks at the move count, so one long run per attempt
 // shows how it would end under every budget. Finished levels are kept in the
 // output file, one per line. The shipped numbers live in dist/mail-budgets.mjs.
-// REPAIR=1 deals the misses again and adds a line when the new deal is closer.
+// REPAIR=20 deals the misses again from seed 20 and adds a line for a closer deal.
 // CHECK=1 plays the shipped cases with 200 players that the tuning never saw.
 import {Worker,isMainThread,parentPort,workerData} from 'node:worker_threads';
 import {appendFileSync,existsSync,readFileSync} from 'node:fs';
@@ -112,7 +112,8 @@ function fits({kind,rate,left,time}){
 function repair(old){
  const {level,kind}=old,page=CAMPAIGN[level-1],turns=bands[kind][4];
  let best=old;
- for(let seed=20;seed<25&&!fits(best);seed++){
+ const first=+process.env.REPAIR;
+ for(let seed=first;seed<first+5&&!fits(best);seed++){
   Object.assign(page,old.page,{seed,moves:CAP});
   let b=makeLevel(level);
   const typical=mid(Array.from({length:24},(_,k)=>play(b,level,k).spent.length));

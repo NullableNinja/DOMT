@@ -166,6 +166,7 @@ function restock(s){
   else if(c.id==='postage'){
    const free=field.filter(i=>!c.spots.includes(i));
    c.spots[k]=free[(s.goals[0].done+k)%free.length];c.paid[k]=false;
+   c.hit=c.hit.filter(j=>j!==k);
   }else{
    const taken=c.spots.filter((_,o)=>o!==k&&!c.home[o]);
    let i=c.from[k];

@@ -105,11 +105,11 @@ Five background themes, an adaptive office-percussion layer and ten effect sampl
 
 ## Balance results
 
-The [first 300](docs/balance.md) and [next 700](docs/late-balance.md) have 200 simulated attempts each. The combined result was 174,740 wins in 200,000 attempts. All 1,000 also have a replayed winning solution without tools or staff bonuses. The 100 bonus boards had 19,876 wins in 20,000 simulations. See the [original bonus data](docs/bonus.csv) and [additional bonus data](docs/bonus-31-100.csv). Timing models player decisions and effects. It does not measure real phone sessions.
+The [first 300](docs/balance.md) and [next 700](docs/late-balance.md) have 200 simulated attempts each. The combined result was 174,740 wins in 200,000 attempts. All 1,000 also have a replayed winning solution without tools or staff bonuses. The 100 bonus boards had 19,876 wins in 20,000 simulations. See the [original bonus data](docs/bonus.csv) and [additional bonus data](docs/bonus-31-100.csv). The [Mail Room](docs/third-thousand.md) was tuned for closer finishes: 161,584 wins in 200,000 attempts on 2,001–3,000, with a median of about a fifth of the moves left. Timing models player decisions and effects. It does not measure real phone sessions.
 
 ## Toward 10,000
 
-**Test room → 10K plan** lists 36 possible rules spaced 250 levels apart. Eight are in the campaign. Endless generation begins at 3,001. The 9,000 openings from 1,001 to 10,000 passed starting-state checks. In the 180-board sample, hints alone solved 171 and changing one early move yielded winning paths for the other nine. See `stretch-test.mjs` for the exact sample. There is no 200-run balance claim for those levels.
+**Test room → 10K plan** lists 36 possible rules spaced 250 levels apart. Eight are in the campaign. Endless generation begins at 3,001. The 9,000 openings from 1,001 to 10,000 passed starting-state checks. `stretch-test.mjs` also plays hints through 180 sampled boards. There is no 200-run balance claim for those levels.
 
 ## Local development
 
