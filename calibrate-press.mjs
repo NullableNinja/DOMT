@@ -15,6 +15,8 @@ import {makeLevel,move,copy,suggest,bookFolds,legalMoves} from './dist/engine.mj
 import {policy,actionTime} from './play-policy.mjs';
 import {bands,summary} from './level-targets.mjs';
 import {plateReady} from './dist/pressroom.mjs';
+// A slightly longer peak or hard file is easier to cut close than a short one.
+const aims={...bands,peak:bands.peak.with(0,.66).with(4,28),hard:bands.hard.with(0,.575).with(4,29)};
 const CAP=70,PIP=2,RUNS=200;
 export function kindOf(level){
  const k=level-3001,slot=k%10,rule=CAMPAIGN[level-1].fastener;
@@ -54,7 +56,7 @@ function hintRoute(opening){
 }
 // Best budget for a set of attempts, with a penalty for each missed target.
 function settle(runs,hint,kind){
- const [aim,low,high,leftMax]=bands[kind];
+ const [aim,low,high,leftMax]=aims[kind];
  let best=null;
  for(let moves=Math.max(8,hint+1);moves<=CAP-PIP;moves++){
   const at=summary(runs.map(r=>under(r,moves+PIP)),moves+PIP);
@@ -77,7 +79,7 @@ function resize(page,level,factor){
 // Fewest, most and where to start. Short words and single pages teach nothing.
 const sizes={roller:[3,16,6],headline:[5,20,10],lantern:[2,14,5],plate:[5,16,7],address:[3,20,6],postage:[3,20,8],express:[3,20,6],letters:[3,20,4]};
 function calibrate(level){
- const page=CAMPAIGN[level-1],kind=kindOf(level),turns=bands[kind][4],colors=page.colors;
+ const page=CAMPAIGN[level-1],kind=kindOf(level),turns=aims[kind][4],colors=page.colors;
  if(page.fastener)page.size=sizes[page.fastener][2];
  let best=null,tries=0;
  for(let seed=0;seed<16&&tries<7;seed++){
@@ -109,7 +111,7 @@ function fits({kind,rate,left,time}){
 }
 // Full-length attempts on a few more deals, keeping the closest one.
 function repair(old){
- const {level,kind}=old,page=CAMPAIGN[level-1],turns=bands[kind][4];
+ const {level,kind}=old,page=CAMPAIGN[level-1],turns=aims[kind][4];
  let best=old;
  const first=+process.env.REPAIR;
  for(let seed=first;seed<first+5&&!fits(best);seed++){
