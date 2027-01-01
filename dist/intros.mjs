@@ -53,7 +53,7 @@ export function introCard(s,f,draw,room){
 // For players who were past every level in the table when these arrived.
 export function newsCard(draw,room){
  return '<div class="dk-card in-card" data-intro="news" style="'+room+'"><span class="dk-tab">New at the office</span><div class="dk-sheet"><h2>Events</h2>'+
-  '<div class="dk-exhibit" aria-hidden="true">'+icon(1)+gem(1,'plane')+icon(7)+'</div><p class="dk-rule">The Daily tab is now Events, with weekly goals and three mini games. Your time card is in the punch clock on Home.</p></div><button class="dk-go" data-action="intro-done">Got it</button></div>';
+  '<div class="dk-exhibit" aria-hidden="true">'+icon(1)+gem(1,'plane')+icon(7)+'</div><p class="dk-rule">The Daily tab is now Events, with weekly goals and three mini games. Your time card is in the punch clock on the map.</p></div><button class="dk-go" data-action="intro-done">Got it</button></div>';
 }
 export function laterCard(s,f,draw,room){
  return '<div class="dk-card in-card later" style="'+room+'"><span class="dk-tab">'+opensText(s,f.id)+'</span><div class="dk-sheet"><h2>'+f.name+'</h2>'+
