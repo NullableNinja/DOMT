@@ -54,7 +54,7 @@ function canAdvance(a,b){
  }
  return true
 }
-export function createSync({key,snapshot,available,replace,safeToApply,notify,request=exchange,storage}){
+export function createSync({key,snapshot,available,replace,safeToApply,notify,request=exchange,storage,wait=1500,idle=()=>true}){
  const slot=key+'-sync-v1';
  let link=null,head=null,pick=null,stage='off',working=false,dirty=false,again=false,token=0,delay=null;
  const view=()=>({stage,working,linked:!!link,revision:link?.revision,time:link?.time,head,pick});
@@ -72,7 +72,7 @@ export function createSync({key,snapshot,available,replace,safeToApply,notify,re
   if(link&&JSON.stringify(disk)!==JSON.stringify(link)||!link&&disk?.account)throw issue('stale')
  }
  function unlink(){
-  const was=JSON.stringify(link);clearTimeout(delay);token++;link=head=pick=null;working=dirty=again=false;
+  const was=JSON.stringify(link);clearTimeout(delay);delay=null;token++;link=head=pick=null;working=dirty=again=false;
   try{if(storage.getItem(slot)===was)storage.removeItem(slot)}catch{return announce('local')}
   announce('off')
  }
@@ -86,13 +86,17 @@ export function createSync({key,snapshot,available,replace,safeToApply,notify,re
   dirty=true;
   if(working){again=true;return}
   if(['conflict','account','stale','local','large'].includes(stage))return;
-  clearTimeout(delay);announce('pending');delay=setTimeout(()=>run(),1500);
+  // A long wait counts from the first change, so steady play still gets saved.
+  if(wait>1500&&delay){if(stage!=='pending')announce('pending');return}
+  clearTimeout(delay);announce('pending');
+  const go=()=>{delay=null;if(idle())run();else delay=setTimeout(go,1000)};
+  delay=setTimeout(go,wait);
  }
  async function run(action='auto',revision=0){
   if(working){if(action==='auto')again=true;return}
   const manual=action!=='auto';
   if(!manual&&(!link||pick||['conflict','local','stale','account','invalid','large'].includes(stage)))return;
-  clearTimeout(delay);working=true;again=false;
+  clearTimeout(delay);delay=null;working=true;again=false;
   const id=++token;
   const previous=head,chosen=pick||head;
   announce('checking');

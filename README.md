@@ -134,3 +134,13 @@ done
 The [balance report](docs/balance.md) includes the longer campaign benchmark. Run `node bonus-test.mjs --write` for the 6,000 bonus attempts. Use `node office-test.mjs --daily` to replay the validated daily seed range.
 
 Run `node make-worker.mjs` after changing a served asset. This regenerates the import map, installer and offline worker. Use the separate private preview for testing. Publish to GitHub Pages only after Tommy approves a release.
+
+## Cloud saves and level stats
+
+The public site (`nullableninja.github.io`) offers opt-in cloud saves and sends anonymous level totals. `data-cloud` stays `disabled` there: that switch belongs to the private preview's signed-in API.
+
+- `dist/online.mjs` holds the client, `cloud/public-schema.sql` the whole server (Supabase project `domt`). The key in the client is public by design. It can only run the four functions in that file.
+- A save belongs to a random 20-character code the player keeps. The server stores a hash of it and the last three copies. There is no account, name or email. Lost codes cannot be recovered.
+- Level totals count tries, wins, moves left and stars per level, week and version. They carry no player or device id. Players can turn them off in Settings, and browsers that ask not to be tracked start with them off.
+- Read the totals in the Supabase SQL editor: `select * from private.level_report order by level;`
+- Raise `VERSION` in `dist/online.mjs` and the version in `createVault` together. `online-test.mjs` checks that they match.
