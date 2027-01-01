@@ -170,10 +170,11 @@ export function guideIcon(id,def=OBSTACLES[id]){
 }
 export function obstacleMarkup(s,i,o,solid){
  if(!o||!Object.hasOwn(OBSTACLES,o.type))return '';
- if(hasMaterial(o.type))return material(o.type,Math.max(1,Number(o.hp)||1));
  const id=o.type,def=OBSTACLES[id],optional=s.boss===null&&!o.goal&&['ink','scorch'].includes(id);
  const open=id==='shutter'&&s.turn%2===(o.phase||0);
  const hp=Math.max(1,Math.min(99,Number(o.hp)||1));
+ if(hasMaterial(id))return material(id,hp,{open,optional,title:def.rule,gem:o.color===undefined?'':gem(o.color),
+  cls:[optional?'optional-hazard':'',open?'shutter-open':''].filter(Boolean).join(' ')});
  const tint=o.color!==undefined?'<span class="ob-color '+(solid?'large-color':'')+'">'+gem(o.color)+'</span>':'';
  const keys=[id,'obstacle','blocker',optional?'optional-hazard':'',solid?'solid-obstacle':'mask',open?'shutter-open':'',hp<def.hp?'worn':''].join(' ');
  const chip='<span class="hp">'+hp+'</span>';
