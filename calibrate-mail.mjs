@@ -3,6 +3,8 @@
 // The player policy never looks at the move count, so one long run per attempt
 // shows how it would end under every budget. Finished levels are kept in the
 // output file, one per line. The shipped numbers live in dist/mail-budgets.mjs.
+// REPAIR=1 deals the misses again and adds a line when the new deal is closer.
+// CHECK=1 plays the shipped cases with 200 players that the tuning never saw.
 import {Worker,isMainThread,parentPort,workerData} from 'node:worker_threads';
 import {appendFileSync,existsSync,readFileSync} from 'node:fs';
 import {CAMPAIGN} from './dist/level-catalog.mjs';
@@ -11,9 +13,9 @@ import {policy,actionTime} from './play-policy.mjs';
 const CAP=70,PIP=2,RUNS=200;
 // Win rate to aim for, lowest and highest allowed, largest median share of moves
 // left in a win, and the number of turns a typical attempt should take.
-const bands={
- first:[.92,.90,.96,.30,9],gentle:[.915,.90,.95,.30,14],normal:[.81,.78,.88,.20,18],
- hard:[.58,.55,.65,.10,25],peak:[.68,.65,.75,.12,24],boss:[.75,.72,.82,.15,25]
+export const bands={
+ first:[.92,.90,.96,.30,9],gentle:[.915,.90,.95,.30,14],normal:[.80,.78,.88,.20,20],
+ hard:[.58,.55,.65,.10,26],peak:[.67,.65,.75,.12,26],boss:[.74,.72,.82,.15,27]
 };
 export function kindOf(level){
  const k=level-2001,slot=k%10,rule=CAMPAIGN[level-1].fastener;
@@ -61,7 +63,7 @@ function settle(runs,hint,kind){
   const at=summary(runs.map(r=>under(r,moves+PIP)),moves+PIP);
   if(at.rate<low-.12)continue;
   const over=Math.max(0,low+.01-at.rate)+Math.max(0,at.rate-high+.01);
-  const cost=over*120+Math.abs(at.rate-aim)*25+Math.max(0,at.left-leftMax+.01)*60+
+  const cost=over*120+Math.abs(at.rate-aim)*25+Math.max(0,at.left-leftMax+.01)*110+
    (aim<.9?Math.max(0,.38-at.close)*20:0)+Math.max(0,at.time-105)*.15+Math.max(0,45-at.time)*(kind==='first'||kind==='gentle'?.02:.12)+at.quick*(kind==='first'?2:8);
   if(!best||cost<best.cost)best={moves,...at,cost};
   if(at.rate>high+.05)break;
@@ -101,13 +103,43 @@ function calibrate(level){
  page.moves=at.moves;
  return {level,kind,hint:best.hint,...at,page,rows:runs.map(r=>under(r,at.moves+PIP))};
 }
-if(isMainThread&&process.argv[2]){
+// Close enough to ship. Half a move of slack keeps repairs to the clear misses.
+function fits({kind,rate,left,time}){
+ const [,low,high,leftMax]=bands[kind];
+ return rate>=low&&rate<=high&&left<=leftMax+.03&&time<=120;
+}
+// Full-length attempts on a few more deals, keeping the closest one.
+function repair(old){
+ const {level,kind}=old,page=CAMPAIGN[level-1],turns=bands[kind][4];
+ let best=old;
+ for(let seed=20;seed<25&&!fits(best);seed++){
+  Object.assign(page,old.page,{seed,moves:CAP});
+  let b=makeLevel(level);
+  const typical=mid(Array.from({length:24},(_,k)=>play(b,level,k).spent.length));
+  resize(page,level,Math.max(.5,Math.min(2,turns/typical)));
+  b=makeLevel(level);
+  const hint=hintRoute(copy(b));
+  if(hint===Infinity)continue;
+  const runs=Array.from({length:RUNS},(_,k)=>play(b,level,k)),at=settle(runs,hint,kind);
+  if(!at||at.cost>=best.cost&&!(fits({...at,kind})&&!fits(best)))continue;
+  best={level,kind,hint,...at,page:{...structuredClone(page),moves:at.moves},rows:runs.map(r=>under(r,at.moves+PIP))};
+ }
+ return best===old?null:best;
+}
+function check(level){
+ const b=makeLevel(level),moves=b.moves+PIP;
+ b.moves=b.initialMoves=moves;
+ const rows=Array.from({length:RUNS},(_,k)=>under(play(b,level,k+50000),moves));
+ return {level,kind:kindOf(level),moves:b.moves-PIP,...summary(rows,moves)};
+}
+if(isMainThread&&/calibrate-mail/.test(process.argv[1])){
  const [out,first=2001,last=3000]=process.argv.slice(2),workers=+process.env.WORKERS||1;
- const done=new Set(existsSync(out)?readFileSync(out,'utf8').trim().split('\n').filter(Boolean).map(t=>JSON.parse(t).level):[]);
- const todo=(process.env.LEVELS?.split(',').map(Number)||Array.from({length:last-first+1},(_,k)=>+first+k)).filter(n=>!done.has(n));
+ const done=new Map(existsSync(out)?readFileSync(out,'utf8').trim().split('\n').filter(Boolean).map(t=>JSON.parse(t)).map(r=>[r.level,r]):[]);
+ const wanted=process.env.LEVELS?.split(',').map(Number)||Array.from({length:last-first+1},(_,k)=>+first+k);
+ const todo=process.env.REPAIR?wanted.map(n=>done.get(n)).filter(r=>r&&!r.failed&&!fits(r)):wanted.filter(n=>!done.has(n));
  await Promise.all(Array.from({length:workers},(_,i)=>new Promise((ok,fail)=>{
   const w=new Worker(new URL(import.meta.url),{workerData:todo.filter((_,k)=>k%workers===i)});
   w.on('error',fail);w.on('exit',ok);
-  w.on('message',r=>appendFileSync(out,JSON.stringify(r)+'\n'));
+  w.on('message',r=>r&&appendFileSync(out,JSON.stringify(r)+'\n'));
  })));
-}else if(!isMainThread)for(const level of workerData)parentPort.postMessage(calibrate(level));
+}else if(!isMainThread&&workerData)for(const level of workerData)parentPort.postMessage(process.env.CHECK?check(level):process.env.REPAIR?repair(level):calibrate(level));

@@ -11,6 +11,7 @@ import {drawMail} from './dist/mail-levels.mjs';
 import {futureBoard,conceptHint,conceptMarks,conceptStatus,afterConceptMove} from './dist/futures.mjs';
 import {describeGoals,scenarioName} from './dist/objectives.mjs';
 import {init,prepBoard,finishBoard} from './dist/progress.mjs';
+import {bands,kindOf,summary} from './calibrate-mail.mjs';
 import {PACE} from './dist/pace.mjs';
 import {readSave,encodeSave} from './dist/transfer.mjs';
 const ids=Object.keys(mailRules),key=x=>JSON.stringify(x);
@@ -51,7 +52,7 @@ for(const [k,id] of ids.entries()){
   let b=makeLevel(level);
   while(b.status==='playing'){
    const m=suggest(b),n=move(b,m.a,m.b,{record:false}).state;
-   b.concept.spots.forEach((i,k)=>assert.ok(gap(n.concept.spots[k],b.concept.ends[k])<=gap(i,b.concept.ends[k])));
+   b.concept.spots.forEach((i,k)=>assert.ok(gap(n.concept.spots[k],b.concept.ends[k])<=gap(i,b.concept.ends[k])||n.concept.more<b.concept.more));
    b=n;
   }
  }
@@ -175,7 +176,7 @@ for(let level=2001;level<=3000;level++){
    assert.deepEqual(suggest(copy),suggest(b));tried=true;
   }
  }
- assert.equal(b.status,'won','Hints on '+level);assert.ok(b.moves>=7,'Narrow at '+level);
+ assert.equal(b.status,'won','Hints on '+level);assert.ok(b.moves>=3,'Narrow at '+level);
  assert.ok(finishBoard(profile,b));assert.ok(!finishBoard(profile,b));
  assert.equal((await roundtrip(profile)).journey.status,'won');wins++;
 }
@@ -192,7 +193,7 @@ const bad=async(level,change)=>{
  await roundtrip(profile);change(b.concept,b);
  await assert.rejects(roundtrip(profile),'Accepted a bad '+b.concept.id);
 };
-for(const change of [c=>c.spots[0]=81,c=>c.ends[0]=c.ends[1],c=>c.extra=1,(c,b)=>b.goals[0].done=1,c=>c.id='constructor',c=>c.spots[0]='30'])await bad(2001,change);
+for(const change of [c=>c.spots[0]=81,c=>c.ends[0]=c.ends[1],c=>c.extra=1,c=>c.more=2,c=>c.from=[0,0,0],(c,b)=>b.goals[0].done=1,c=>c.id='constructor',c=>c.spots[0]='30'])await bad(2001,change);
 for(const change of [c=>c.fees[0]=0,c=>c.paid[0]=true,c=>c.hit=[7],c=>c.count=-1,c=>delete c.fees])await bad(2251,change);
 for(const change of [c=>c.at=99,c=>c.step=0,c=>c.spots[1]=0,c=>c.ring='yes'])await bad(2501,change);
 for(const change of [c=>c.home[0]=true,c=>c.spots[1]=c.spots[0],c=>c.up=[0]])await bad(2751,change);
@@ -209,16 +210,28 @@ for(const level of [2001,2010,2251,2501,2751,2999,3000]){
 }
 const last=makeLevel(3000);
 assert.ok(last.finale&&makeLevel(2000).finale&&!makeLevel(2990).finale);
-console.log('1,000 distinct cases, '+mail+' mail boards, 208 rule boards won by hints with five to spare, saves and old endless boards passed.');
+console.log('1,000 distinct cases, '+mail+' mail boards, 208 rule boards won by hints with a move to spare, saves and old endless boards passed.');
 if(process.argv[2]){
  const cases=JSON.parse(readFileSync(process.argv[2]));
- let total=0;
+ let total=0,close=0;
+ const groups={};
  assert.equal(cases.length,1000);
  for(const [i,item] of cases.entries()){
   const level=2001+i,won=item.rows.filter(r=>r[0]).length;
   assert.equal(item.level,level);assert.equal(item.moves,makeLevel(level).moves+2);assert.equal(item.rows.length,200);
   assert.equal(PACE[level-1],Math.round(item.rows.map(r=>r[2]).sort((a,b)=>a-b)[99]),'Pace at '+level);
-  assert.ok(won>=150,'Review '+level);total+=won;
+  assert.ok(won>=100,'Review '+level);total+=won;
+  const kind=kindOf(level),at=summary(item.rows,item.moves);
+  assert.ok(at.rate>=bands[kind][1]-.05&&at.rate<=bands[kind][2]+.05,'Win rate at '+level);
+  assert.ok(at.left<=bands[kind][3]+.08,'Too many moves left at '+level);
+  (groups[kind]??=[]).push(at);close+=at.close*won;
  }
+ // Single cases vary a little. Each kind of case has to land on target overall.
+ for(const [kind,list] of Object.entries(groups)){
+  const mean=key=>list.reduce((n,x)=>n+x[key],0)/list.length,[,low,high,left]=bands[kind];
+  assert.ok(mean('rate')>=low&&mean('rate')<=high,kind+' win rate');
+  assert.ok(mean('left')<=left+.02,kind+' moves left');
+ }
+ assert.ok(close/total>=.35,'Close finishes');
  console.log(total+'/200000 simulated wins. Budgets and timing match the shipped deals.');
 }

@@ -669,7 +669,7 @@ function renderMeta(s){
  const order=orderFor(s);
  const seal=order?'<b class="seal-line">✪ '+(s.masteryCount>=order.target?'Seal ready':order.text+' · '+(s.masteryCount||0)+'/'+order.target)+'</b>':'';
  if(!order&&!s.testId&&!s.concept&&!s.superConfetti&&(['Repair the page','Stitched edges','Delivery exits'].includes(featureLabel(s))||featureLabel(s).startsWith(boardName(s)))){m.innerHTML='';return}
- const detail=s.concept&&!s.testId?describeGoals(s)[0].label:s.testId?coaching?s.demoTip||tests.get(s.testId).tip:'Tap to reveal the rule':s.superConfetti?'Super Confetti active · Two bursts':featureLabel(s);
+ const detail=s.concept&&!s.testId?scenarioName(s):s.testId?coaching?s.demoTip||tests.get(s.testId).tip:'Tap to reveal the rule':s.superConfetti?'Super Confetti active · Two bursts':featureLabel(s);
  m.innerHTML='<button class="board-info'+(s.testId?' test-tip':'')+'" data-action="goals">'+(seal||detail)+'<b class="info-icon" aria-hidden="true">i</b></button>';
 }
 // The marked middle of the real board, so the lesson looks like what comes next.
@@ -764,7 +764,7 @@ function openLevel(s){
  const fresh=[],journey=save.mode==='journey'&&!s.turn&&!s.introduced;
  // Things already on this board that the player should know before the first swipe.
  const notes=journey?[...(s.assisted?['<b>Pip’s help</b> +'+s.assisted+' free moves'+(s.assisted===5?' and a Paper Rocket.':'.')]:[]),...(s.tiles.some(t=>t?.gilded)?['<b>Golden Paper</b> Match the starred shape to keep it.']:[]),...(s.obstacles.some(Boolean)&&!Object.keys(save.benefits.shreds).length?['<b>The Shredder</b> Every obstacle you destroy earns prizes.']:[])]:[];
- if(journey&&s.concept&&s.level<=CAMPAIGN_LENGTH&&s.level%250===1){const f=describeGoals(s)[0];fresh.push({id:'fastener',name:f.label,text:f.detail,art:fastenerArt(s)})}
+ if(journey&&s.concept&&s.level<=CAMPAIGN_LENGTH&&s.level%250===1){const f=describeGoals(s)[0];fresh.push({id:'fastener',name:scenarioName(s),text:f.detail,art:fastenerArt(s)})}
  const technique=journey&&({5:'book',12:'copy',16:'accordion',19:'tear',24:'fusion'})[s.level];
  if(technique)fresh.push({id:'folds',name:'New fold: '+FOLDS[technique].name,text:FOLDS[technique].rule,art:ICON.fold});
  if(journey&&s.level===3&&!save.seen.shuffle)fresh.push({id:'free-shuffle',name:'Shuffle',text:'Stuck? Mix the loose pieces once per level. It costs no moves.',art:ICON.shuffle});
