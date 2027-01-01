@@ -77,7 +77,8 @@ html[data-theme=light] .pz-goal{background:#35273d;--on:#fff8ea;--on2:#e6d8e4;bo
 .pz-story{text-align:left}#modal .pz-story p{width:100%;text-align:left;font-size:17px;line-height:1.45}#modal .pz-story h2{text-align:center;margin-top:6px}
 
 /* ---- In play ---- */
-.pz-trail{position:absolute;right:72%;bottom:-4%;width:66%;height:66%;animation:none}#app .mp-pip .pz-trail .pet{width:100%;height:100%}
+.pz-trail{position:absolute;right:72%;bottom:-4%;width:66%;height:66%;animation:none}/* Snippet walks on Pip's open side, clear of the level number. */
+.west .pz-trail{right:auto;left:74%}#app .mp-pip .pz-trail .pet{width:100%;height:100%}
 #modal .pz-after{margin:-4px 0 0;padding:8px 14px 7px;border-radius:8px;background:var(--sheet2);color:var(--dye);font-size:16px;font-weight:700;line-height:1.3;text-align:center;text-wrap:balance}
 @media(max-height:740px){#modal .dk-end .pz-after{padding:5px 10px 4px;font-size:15px;line-height:1.2}}
 @media(max-height:600px){#modal .dk-end .pz-after{display:none}}
