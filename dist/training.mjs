@@ -5,7 +5,7 @@ export const machines=['row','plane','prism','bomb','kite','fan','stamp','crane'
 export const lessons=[...machines,'col','slime','foil'];
 const basics={
  intro:['Swap neighbors','Drag one tile onto its neighbor or tap two neighbors. Match at least three of the same shape. The number at the top is your move budget.'],
- socket:['Ready to fire','Teal circle and play tab? Tap it to fire. Numbered patches are obstacles. Hit them to peel off layers.'],
+ socket:['Ready to fire','Teal circle and play tab? Tap it to fire.'],
  mix:['Special delivery','Swipe two powers together. The plane carries a rocket to a target, then fires along the direction of its nose.'],
  cargo:['Out for delivery','Match under a parcel to lower it to an exit. It cannot be swapped.'],
  current:['Conveyor','Arrows move this strip one step after every turn. Set up a match where the pieces will land.'],

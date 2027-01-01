@@ -1,10 +1,12 @@
 // When each feature around the board arrives. Every badge, toast, tab and prompt asks isOpen().
 // Board rules and paper folds are taught by the levels and are not listed here.
+import {quietKey} from './labels.mjs';
 export const SCHEDULE=[
  ['shuffle',3,'Shuffle'],
- ['tools',9,'Desk tools'],
- ['staff',16,'Coworkers'],
- ['payday',23,'Payday'],
+ ['tools',7,'Desk tools'],
+ ['card',13,'Punch clock'],
+ ['staff',19,'Coworkers'],
+ ['payday',21,'Payday'],
  ['shredder',29,'The Shredder'],
  ['streak',36,'Super Confetti'],
  ['hq',43,'Headquarters'],
@@ -17,10 +19,12 @@ export const SCHEDULE=[
  ['races',93,'Redline’s races'],
  ['events',102,'Weekly events'],
  ['shifts',109,'Extra shifts'],
- ['card',116,'Time card'],
  ['games',123,'Mini games'],
  ['goals',129,'Weekly goals']
 ].map(([id,at,name])=>({id,at,name}));
+// These two explain themselves, so they open at their level without a card of their own.
+// Shuffle is a labelled button. The first Payday is the next stop on the path after the second boss.
+export const QUIET_START=['shuffle','payday'];
 const BY_ID=Object.fromEntries(SCHEDULE.map(f=>[f.id,f]));
 // Levels between two introductions, even when one had to wait.
 export const GAP=6;
@@ -46,8 +50,9 @@ export function validSchedule(s){
  return x===undefined||plain(x)&&Object.keys(x).join()==='open'&&plain(x.open)&&
   Object.entries(x.open).every(([id,n])=>Object.hasOwn(BY_ID,id)&&Number.isSafeInteger(n)&&n>=0&&n<=100000001);
 }
-export const isOpen=(s,id)=>!s.schedule||Object.hasOwn(s.schedule.open,id);
-const waiting=s=>s.schedule?SCHEDULE.filter(f=>!isOpen(s,f.id)):[];
+const alone=(s,id)=>QUIET_START.includes(id)&&s.highest>=BY_ID[id].at;
+export const isOpen=(s,id)=>!s.schedule||Object.hasOwn(s.schedule.open,id)||alone(s,id);
+const waiting=s=>s.schedule?SCHEDULE.filter(f=>!isOpen(s,f.id)&&!QUIET_START.includes(f.id)):[];
 const lastIntro=s=>Math.max(-GAP,...Object.values(s.schedule.open).filter(Boolean));
 // The feature whose turn has come, or null. At most one is ever due.
 export function dueIntro(s){
@@ -59,6 +64,7 @@ export function dueIntro(s){
 export function introduce(s,id){s.schedule.open[id]=s.highest}
 // Where a closed feature is expected to open. Null once it is due and only waiting for a quiet moment.
 export function opensAt(s,id){
+ if(QUIET_START.includes(id))return isOpen(s,id)?null:BY_ID[id].at;
  let n=s.schedule?Math.max(1,lastIntro(s)+GAP):1;
  for(const f of waiting(s)){
   n=Math.max(n,f.at,s.highest);
@@ -73,7 +79,7 @@ export const opensText=(s,id)=>{const n=opensAt(s,id);return n?'Opens at level '
 export const lessonDue=(s,k)=>!s.seen?.[k]&&k!=='intro'&&!(k==='skill'&&s.schedule&&s.schedule.open.staff!==0);
 
 // Whether a level opens with a card of its own. An introduction waits for one that does not.
-export const hasCard=(s,b,keys,newFold=false)=>b.boss!==null||newFold||!!b.concept&&b.level%250===1||s.settings?.training!==false&&keys.some(k=>lessonDue(s,k));
+export const hasCard=(s,b,keys,newFold=false)=>b.boss!==null||newFold||!!b.concept&&b.level%250===1||s.settings?.training!==false&&keys.some(k=>lessonDue(s,k)&&!quietKey(b.level,k));
 
 // Which feature a button belongs to. Practice boards and test links stay free.
 const ACTIONS={
@@ -81,7 +87,7 @@ const ACTIONS={
  hq:'hq floor inspect-room find studio studio-demo',stamps:'album volume stamp pin bonus stamp-practice',
  mail:'extras mail mail-demo letter stamp-letter prints sample-prints print-view',daily:'daily start-daily claim',
  races:'rivals rival quick-race resume-rival',shifts:'shifts shift new-shift shift-reset',shredder:'benefits',
- events:'events',card:'event-card',goals:'event-goals',games:'game'
+ events:'events',card:'event-card punch',goals:'event-goals',games:'game'
 };
 const OWNER=Object.fromEntries(Object.entries(ACTIONS).flatMap(([id,list])=>list.split(' ').map(a=>[a,id])));
 export const VIEWS={shredder:'shredder',gold:'gold',assist:'shredder',expeditions:'trips',wardrobe:'trips',profile:'trips',employee:'events',revenge:'events',campaign:'events'};

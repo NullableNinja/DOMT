@@ -1,7 +1,7 @@
 // A new player meets one feature at a time. Older saves keep everything they had.
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {SCHEDULE,GAP,VIEWS,prepSchedule,validSchedule,dueIntro,introduce,isOpen,opensAt,opensText,hasCard,lessonDue,calmLevel,closedFeature} from './dist/schedule.mjs';
+import {SCHEDULE,GAP,VIEWS,prepSchedule,validSchedule,dueIntro,introduce,QUIET_START,isOpen,opensAt,opensText,hasCard,lessonDue,calmLevel,closedFeature} from './dist/schedule.mjs';
 import {foldLevels as foldTable} from './dist/curriculum.mjs';
 import {introCard,laterCard,keptFor} from './dist/intros.mjs';
 import {makeLevel,OBSTACLES} from './dist/engine.mjs';
@@ -14,17 +14,19 @@ import {benefitsPage} from './dist/benefits-ui.mjs';
 import {encodeSave,readSave} from './dist/transfer.mjs';
 import {createVault} from './dist/safekeep.mjs';
 
-const draw=i=>'['+i+']',ids=SCHEDULE.map(f=>f.id);
+const draw=i=>'['+i+']',ids=SCHEDULE.map(f=>f.id),carded=SCHEDULE.filter(f=>!QUIET_START.includes(f.id));
 const base=(highest=1)=>({coins:180,highest,stars:Object.fromEntries(Array.from({length:highest-1},(_,i)=>[i+1,3])),streak:0,companions:{0:1},equipped:0,boosts:{cut:3,cross:3,prism:2},
  settings:{theme:'dark',music:true,sound:true,muted:false,musicVolume:40,soundVolume:72,motion:true,haptic:true,training:true},mode:'journey',journey:null});
 const load=s=>{init(s);today(s);prepareExtras(s);prepBenefits(s);prepSchedule(s);for(const k of ['seen','certified','finds','records','stamps'])s[k]??={};return s};
 
 // The table itself.
-for(const [i,f] of SCHEDULE.entries()){
+assert.deepEqual(SCHEDULE.map(f=>f.at),SCHEDULE.map(f=>f.at).sort((a,b)=>a-b));
+for(const [i,f] of carded.entries()){
  assert.ok(calmLevel(f.at),f.id+' is planned for a calm level');
- if(i)assert.ok(f.at-SCHEDULE[i-1].at>=GAP,f.id+' is too close');
+ if(i)assert.ok(f.at-carded[i-1].at>=GAP,f.id+' is too close');
 }
 assert.equal(new Set(ids).size,ids.length);
+
 
 // Folds may move. Treat every level either table uses as busy.
 const foldLevels=new Set([5,12,16,19,24,...Object.values(foldTable)]);
@@ -62,7 +64,10 @@ function play(to,spaced=false){
 }
 for(const spaced of [false,true]){
  const {s,intros}=play(170,spaced);
- assert.deepEqual(intros.map(x=>x[0]),ids,'every feature arrives once, in order');
+ assert.deepEqual(intros.map(x=>x[0]),carded.map(f=>f.id),'every feature with a card arrives once, in order');
+ assert.ok(ids.every(id=>isOpen(s,id)));
+ // The start stays roomy: three cards by level 28, where there used to be four.
+ assert.ok(intros.filter(x=>x[1]<=28).length<=3);assert.ok(intros.find(x=>x[0]==='card')[1]<=14);
  for(const [i,[id,l]] of intros.entries()){
   assert.ok(calmLevel(l)&&makeLevel(l).boss===null,id+' at '+l);
   if(i)assert.ok(l-intros[i-1][1]>=GAP,id+' came '+(l-intros[i-1][1])+' levels after '+intros[i-1][0]);
@@ -83,6 +88,18 @@ for(const spaced of [false,true]){
  s.schedule.open.shredder=29;s.highest=32;
  const hub=benefitsPage(s,draw,'',false,'');assert.equal(hub.match(/eb-card[^"]* later"/g).length,Object.values(VIEWS).filter(id=>id!=='shredder').length);
 }
+// Shuffle and Payday open at their level without a card, and nothing new goes into the save.
+{const s=load(base(2));s.schedule={open:{}};for(const [l,open] of [[2,[]],[3,['shuffle']],[20,['shuffle']],[21,QUIET_START]]){s.highest=l;assert.deepEqual(QUIET_START.filter(id=>isOpen(s,id)),open)}
+ assert.deepEqual(s.schedule,{open:{}});s.highest=12;assert.equal(opensText(s,'payday'),'Opens at level 21');assert.equal(opensAt(s,'shuffle'),null);}
+// Players part way through the earlier order get the clock as their next card and keep the rest.
+{const old=[['shuffle',3],['tools',9],['staff',16],['payday',23],['shredder',29],['streak',36],['hq',43],['gold',49],['stamps',57],['seals',64],['trips',72],['mail',78],['daily',86],['races',93],['events',102],['shifts',109],['card',116],['games',123],['goals',129]];
+ for(let n=1;n<old.length;n++){
+  const s=load(base(old[n-1][1]+1));s.schedule={open:Object.fromEntries(old.slice(0,n))};prepSchedule(s);assert.ok(validSchedule(s));
+  for(const [id] of old.slice(0,n))assert.ok(isOpen(s,id));
+  const first=carded.find(f=>!isOpen(s,f.id));if(!first)continue;
+  for(let l=s.highest,found=0;l<s.highest+40&&!found;l++){const t={...s,highest:l,journey:null},f=dueIntro(t);if(f){assert.equal(f.id,first.id);assert.ok(l-old[n-1][1]>=GAP);found=1}}
+  if(n>1&&n<17)assert.equal(first.id,'card');
+ }}
 // Quiet prizes are paid in full and listed later.
 {const noisy=load(base(29)),quiet=load(base(29));quiet.schedule={open:{}};
  const frames=[{kind:'clear',gilded:[2],removedObstacles:Array(13).fill(1)}],next=()=>({level:29,tiles:[],status:'won',turn:3,rng:1});
@@ -102,7 +119,7 @@ for(const level of [4,12,39,120,1500]){
 }
 for(const [level,open] of [[1,[]],[2,[]],[3,['shuffle']]]){const s=load(base(level));assert.deepEqual(Object.keys(s.schedule.open),open)}
 // The marker survives export, import, reload and recovery. Old files still load.
-{const s=load(base(20));s.schedule={open:{shuffle:3,tools:9,staff:16}};const want=JSON.stringify(s.schedule);
+{const s=load(base(20));s.schedule={open:{shuffle:3,tools:9,card:13,staff:19}};const want=JSON.stringify(s.schedule);
  assert.equal(JSON.stringify((await readSave(new Blob([encodeSave(s)]))).schedule),want);
  const disk={};const storage={getItem:k=>disk[k]??null,setItem:(k,v)=>{disk[k]=String(v)},removeItem:k=>{delete disk[k]}};
  const vault=createVault('k','2.4.2',storage);vault.load();assert.ok(vault.store(s));
