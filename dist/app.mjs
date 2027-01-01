@@ -1,3 +1,4 @@
+import {createVault} from './safekeep.mjs';
 import {storyScroll,latestLeaf,bookSample,shelf} from './folio.mjs';
 import {paydayBoard,paydayInfo,COIN_CAP,afterPaydayMove,filePayday} from './payday.mjs';
 import {coinArt,superArt} from './cashart.mjs';
@@ -28,12 +29,31 @@ import {createAudio} from './audio.mjs';
 import {levelTitle,scenarioName,boardName,progressOf,remaining,describeGoals,obstacleGroups,previews,attackText} from './objectives.mjs';
 const $=id=>document.getElementById(id);
 const KEY='unfolded-save-v1';
+const vault=createVault(KEY,'2.2.1');
 const defaults=()=>({coins:180,highest:1,stars:{},streak:0,companions:{0:1},equipped:0,boosts:{cut:3,cross:3,prism:2},settings:{theme:'dark',music:true,sound:true,muted:false,musicVolume:40,soundVolume:72,motion:!window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches,haptic:true,training:true},mode:'journey',journey:null,trial:null});
-let save=defaults();try{let s=JSON.parse(localStorage.getItem(KEY));if(s&&s.highest>=1)save={...save,...s,settings:{...save.settings,...s.settings,...(s.settings?.sound===false&&s.settings?.music===undefined?{music:false}:{})},boosts:{...save.boosts,...s.boosts}}}catch{}
+let save=defaults();try{let s=vault.load();if(s&&s.highest>=1)save={...save,...s,settings:{...save.settings,...s.settings,...(s.settings?.sound===false&&s.settings?.music===undefined?{music:false}:{})},boosts:{...save.boosts,...s.boosts}}}catch{}
 let labRecipe='fold',labShape='fold-margin',labSeed=0,labView='scenarios';
 let tab='map',selected=null,booster=null,busy=false,down=null,hints=[],toastTimer,mapPage=Math.floor((save.highest-1)/10),returnBrief=false;
 const state=()=>save[save.mode];
-let unsaved=false;function persist(){try{localStorage.setItem(KEY,JSON.stringify(save))}catch{if(!unsaved){unsaved=true;toast('Storage unavailable. This session will not save.')}};if($('coins')){
+let unsaved=false;
+function saveWarning(){
+ unsaved=!!vault.problem;
+ let banner=$('saveWarning');
+ if(!unsaved){banner?.remove();return}
+ if(!banner){
+  banner=document.createElement('button');banner.id='saveWarning';
+  banner.style.cssText='position:fixed;inset:auto 0 max(4px,env(safe-area-inset-bottom)) 0;margin:auto;width:min(94%,480px);border:2px solid #ffc579;background:#7c282c;color:white;font:700 14px/1.25 system-ui;padding:10px;border-radius:12px;z-index:55';
+  $('app').append(banner)
+ }
+ banner.dataset.action=vault.stale?'reload-save':'saves';
+ banner.textContent=vault.problem+(vault.stale?' Tap to reload.':' Tap for recovery.')
+}
+window.addEventListener('storage',e=>{
+ if((e.key===null||e.key===KEY||e.key===KEY+'-recovery')&&!vault.stale){
+  vault.stale=true;vault.problem='Save changed in another tab. This tab has stopped saving.';saveWarning()
+ }
+});
+function persist(){vault.store(save);saveWarning();if($('coins')){
  const account=$('coins');
  account.textContent=save.coins.toLocaleString();
  account.parentElement.setAttribute('aria-label','Supply shop · '+account.textContent+' coins')
@@ -143,7 +163,7 @@ function downloadNotes(){
  const results=trials.filter(t=>notes[t.id]).map(({id,name,group})=>({id,name,group,...notes[id]}));
  if(!results.length){toast('Play and rate a test first.');return}
  const a=document.createElement('a');
- a.href=URL.createObjectURL(new Blob([JSON.stringify({edition:'DOMT 2.2',results},null,2)],{type:'application/json'}));
+ a.href=URL.createObjectURL(new Blob([JSON.stringify({edition:'DOMT 2.2.1',results},null,2)],{type:'application/json'}));
  a.download='DOMT-playtest.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
 }
 let sampleBook=false;
@@ -917,7 +937,7 @@ function audioControls(name,key){
 }
 function settings(focus=null){
  const p=save.settings;
- modal('<h2>Settings</h2><section class="settings-panel">'+(p.muted?'<button class="secondary" data-action="unmute">Unmute all audio</button>':'')+audioControls('Music','music')+audioControls('Sound effects','sound')+'<div class="setting"><span>Dark mode</span>'+toggle('Dark mode','theme',p.theme==='dark')+'</div><div class="setting"><span>Animations</span>'+toggle('Animations','motion',p.motion)+'</div><div class="setting"><span>Move hints</span>'+toggle('Move hints','hints',p.hints!==false)+'</div><div class="setting"><span>First-time tips</span>'+toggle('First-time tips','training',p.training!==false)+'</div><div class="setting"><span>Haptics</span>'+toggle('Haptics','haptic',p.haptic!==false)+'</div></section><button class="primary" data-action="close">Done</button><button class="secondary" data-action="saves">Transfer save &amp; offline play</button><div class="brief-links"><button class="text-btn" data-action="help">How to play</button><button class="text-btn" data-action="jump">Practice</button></div><button class="text-btn reset-link" data-action="reset-confirm">Reset progress</button><small class="version">DOMT 2.2 · '+(unsaved?'Saving unavailable':'Saved on this browser')+'</small>',true,'settings-dialog');
+ modal('<h2>Settings</h2><section class="settings-panel">'+(p.muted?'<button class="secondary" data-action="unmute">Unmute all audio</button>':'')+audioControls('Music','music')+audioControls('Sound effects','sound')+'<div class="setting"><span>Dark mode</span>'+toggle('Dark mode','theme',p.theme==='dark')+'</div><div class="setting"><span>Animations</span>'+toggle('Animations','motion',p.motion)+'</div><div class="setting"><span>Move hints</span>'+toggle('Move hints','hints',p.hints!==false)+'</div><div class="setting"><span>First-time tips</span>'+toggle('First-time tips','training',p.training!==false)+'</div><div class="setting"><span>Haptics</span>'+toggle('Haptics','haptic',p.haptic!==false)+'</div></section><button class="primary" data-action="close">Done</button><button class="secondary" data-action="saves">Save, recovery &amp; offline play</button><div class="brief-links"><button class="text-btn" data-action="help">How to play</button><button class="text-btn" data-action="jump">Practice</button></div><button class="text-btn reset-link" data-action="reset-confirm">Reset progress</button><small class="version">DOMT 2.2.1 · '+(unsaved?'Saving unavailable':'Saved on this browser')+'</small>',true,'settings-dialog');
  if(focus)$('modal').querySelector('[data-action="'+focus+'"]')?.focus({preventScroll:true});
 }
 document.addEventListener('input',e=>{
@@ -999,7 +1019,10 @@ document.addEventListener('click',e=>{let b=e.target.closest('[data-action]');if
   case 'portable':downloadCopy(b);break;
   case 'export':try{exportSave(save)}catch{toast('Save unavailable. Retry after finishing this case.')}break;
   case 'import':$('saveFile').click();break;
-  case 'backup':reviewSave(new Blob([localStorage.getItem(KEY+'-backup')],{type:'application/json'}));break;
+  case 'backup':reviewCopy(+b.dataset.id);break;
+  case 'reload-save':location.reload();break;
+  case 'resume-chapter':chooseCheckpoint();break;
+  case 'review-level':reviewLevel();break;
   case 'accept-import':acceptSave();break;
   case 'reset-tips':save.seen={};save.settings.training=true;persist();settings();toast('First-time tips reset');break;
 
@@ -1060,12 +1083,13 @@ document.addEventListener('click',e=>{let b=e.target.closest('[data-action]');if
    if(state().testId)launchTest(state().testId);else if(state().bonus)playBonus(state().bonus,save.mode==='trial',true);else if(state().shift)launchShift(save.mode,'retry');else if(state().lesson)startLesson(state().lesson);else if(save.mode==='challenge')daily(true);else if(state().lab)beginLab(state().pair,state().practiceFold);else begin(state().level,save.mode,state().variant,state().labConfig||null);break;
   case 'next':if(save.mode==='journey'&&state().level%10===0&&state().level<1000)headHome();else if(state().custom)begin(state().level,save.mode,state().variant+1,state().labConfig);else begin(state().level+1,save.mode);break;
   case 'continue':{let s=state();if(save.mode==='challenge'||s.status!=='lost')break;if(save.mode==='trial'||save.coins>=40){if(save.mode!=='trial')save.coins-=40;save[save.mode]=extendBoard(s);persist();closeModal();render()}else toast('Not enough coins. Retry the level for free.');break}
-  case 'reset-confirm':modal('<h2>Start over?</h2><p>This erases your local journey, companions, and tools on this browser.</p><button class="dangerbtn" data-action="reset">Reset everything</button><button class="secondary" data-action="close">Cancel</button>');break;
-  case 'reset':save=defaults();initialize();headHome();toast('A fresh page.');break;
+  case 'reset-confirm':modal('<h2>Start over?</h2><p>Your current save will move to Recovery. Your new game will start at level 1.</p><button class="dangerbtn" data-action="reset">Reset everything</button><button class="secondary" data-action="close">Cancel</button>');break;
+  case 'reset':pendingSave=defaults();acceptSave();break;
  }
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('modal').hidden)dismiss()});
 function openTestLink(){
+ if(!busy&&location.hash==='#recover'){headHome();savePanel();return true}
  if(!busy&&['#book','#book-demo','#payday','#shop'].includes(location.hash)){
   if(location.hash==='#book-demo')browseChapters(0,true);
   else if(location.hash==='#book')browseChapters();
@@ -1081,9 +1105,6 @@ function openTestLink(){
  }else openRoom();
  return true
 }
-if(!openTestLink())render();
-window.addEventListener('hashchange',openTestLink);
-for(const key of ['journey','challenge','replay','trial','bonus','payday',...Object.keys(SHIFTS)]){const b=save[key];if(b&&b.status!=='playing'&&!b.rewarded){save.mode=key;tab='play';finalize();break}}
 setInterval(()=>{
  if(save.day?.id===dayIndex()||busy)return;
  today(save);persist();if(tab==='daily')render();
@@ -1115,8 +1136,15 @@ function lessonResult(s){
 }
 function savePanel(){
  pendingSave=null;
- let backup=false;try{backup=!!localStorage.getItem(KEY+'-backup')}catch{}
- modal('<span class="eyebrow">Records desk · DOMT</span><h2>Save transfer</h2><p>Progress lives on this browser. Download your file, move it to another device, then import it here. Only load files you trust.</p><button class="primary" data-action="export">Download save</button><button class="secondary" data-action="import">Import save</button><input hidden id="saveFile" type="file" accept=".json,application/json">'+(backup?'<button class="text-btn" data-action="backup">Review previous backup</button>':'')+'<h3>Offline play</h3><p id="offlineStatus" role="status">Checking local copy…</p><button id="offlineRetry" style="display:none" hidden class="secondary" data-action="retry-offline">Retry download</button>'+(window.DOMTFiles?'':'<button class="secondary" data-action="portable">Download offline game</button><p>Open the HTML file in a browser. It has its own progress. Transfer your save separately.</p>')+'<button class="secondary" data-action="reset-tips">Show all tips again</button><button class="text-btn" data-action="settings">Settings</button>');
+ const list=vault.copies();
+ modal('<span class="eyebrow">Records desk · DOMT 2.2.1</span><h2>Save &amp; recovery</h2>'+
+ '<p><b>Level '+save.highest+' · '+save.coins+' coins</b><br>'+(vault.problem||vault.message||'Saved in this browser. Download a copy before changing phones or clearing site data.')+'</p>'+
+ (vault.problem?'<button class="primary" data-action="reload-save">Reload game</button>':'')+
+ '<button class="primary" data-action="export">Download save</button><button class="secondary" data-action="import">Import save</button><input hidden id="saveFile" type="file" accept=".json,application/json">'+
+ '<h3>Recovery copies</h3><p>'+(list.length?'Review a copy before restoring it.':'No older copies found here. Check Downloads for a DOMT save file.')+'</p>'+
+ list.map(x=>'<button class="secondary" style="height:auto;display:block" data-action="backup" data-id="'+x.index+'">'+x.label+' · Level '+x.highest+'<br><small>'+x.coins+' coins'+(x.time?' · '+new Date(x.time).toLocaleString():'')+'</small></button>').join('')+
+ '<button class="secondary" data-action="resume-chapter">Lost progress? Pick a chapter</button>'+
+ '<h3>Offline play</h3><p id="offlineStatus" role="status">Checking local copy…</p><button id="offlineRetry" style="display:none" hidden class="secondary" data-action="retry-offline">Retry download</button>'+(window.DOMTFiles?'':'<button class="secondary" data-action="portable">Download offline game</button><p>Open the HTML file in a browser. It has its own progress. Transfer your save separately.</p>')+'<button class="secondary" data-action="reset-tips">Show all tips again</button><button class="text-btn" data-action="settings">Settings</button>');
  $('saveFile').onchange=e=>reviewSave(e.target.files?.[0]);
  checkOffline();
 }
@@ -1128,9 +1156,33 @@ async function reviewSave(file){
   modal('<h2>Load this save?</h2><p>Current level '+save.highest+' · Imported level '+candidate.highest+'</p><p>This replaces the current game on this browser. Your current file will be kept as the previous backup.</p><button class="primary" data-action="accept-import">Use imported save</button><button class="secondary" data-action="saves">Cancel</button>')
  }catch{toast('Could not read that save. No changes made.')}
 }
+function reviewCopy(index){
+ const candidate=vault.read(index);
+ if(!candidate)return toast('Copy unavailable. Reopen recovery.');
+ if(vault.copies()[index]?.portable)return reviewSave(new Blob([JSON.stringify(candidate)]));
+ // Local snapshots are the game's raw format, including active boards.
+ pendingSave=candidate;
+ modal('<span class="eyebrow">Recovery copy</span><h2>Restore level '+candidate.highest+'?</h2><p>Now · Level '+save.highest+' · '+save.coins+' coins<br>Copy · Level '+candidate.highest+' · '+(candidate.coins??0)+' coins</p><p>This replaces the whole game. We keep a copy of your current save before restoring.</p><button class="primary" data-action="accept-import">Restore this copy</button><button class="secondary" data-action="saves">Cancel</button>')
+}
+function chooseCheckpoint(){
+ pendingSave=null;
+ const start=Math.min(10000,save.highest+1);
+ modal('<span class="eyebrow">Missing a save?</span><h2>Find your place</h2><p>Use this only if no copy survived. Choose a familiar chapter or enter a level ahead of '+save.highest+'. You can play earlier levels to earn their rewards.</p>'+
+ '<label for="chapterChoice">Chapter</label><select style="display:block;max-width:100%;width:100%;margin:8px 0 16px;font-size:16px;padding:10px;border-radius:8px;color:#282222;background:#fff6dd" id="chapterChoice"><option value="">Choose by name…</option>'+
+ REGIONS.map((r,i)=>'<option value="'+(i*10+1)+'" '+(i*10+10<=save.highest?'disabled':'')+'>'+(i+1)+' · '+r.name+' · '+(i*10+1)+'–'+(i*10+10)+'</option>').join('')+'</select>'+
+ '<label for="resumeLevel">Level</label><input style="display:block;width:100%;font-size:18px;padding:10px;margin:8px 0;border-radius:8px" id="resumeLevel" type="number" inputmode="numeric" placeholder="1–10,000" min="'+start+'" max="10000"><button class="primary" data-action="review-level">Review level</button><button class="secondary" data-action="saves">Cancel</button>');
+ $('chapterChoice').onchange=e=>{$('resumeLevel').value=e.target.value?Math.max(start,+e.target.value):''}
+}
+function reviewLevel(){
+ const n=Number($('resumeLevel').value);
+ if(!Number.isSafeInteger(n)||n<=save.highest||n>10000)return toast('Pick a later level up to 10,000.');
+ pendingSave={...save,highest:n,journey:null,mode:'journey'};
+ modal('<h2>Continue at level '+n+'?</h2><p>This opens the map through level '+n+' and starts a fresh board. Your current coins and collection stay. Missing stars, items and scores cannot be recreated.</p><p>A copy of level '+save.highest+' will stay in Recovery.</p><button class="primary" data-action="accept-import">Continue at level '+n+'</button><button class="secondary" data-action="saves">Cancel</button>')
+}
 function acceptSave(){
  if(!pendingSave)return;
- try{localStorage.setItem(KEY+'-backup',encodeSave(save));localStorage.setItem(KEY,JSON.stringify(pendingSave))}catch{toast('No room for the backup. Current save kept.');return}
+ if(!vault.replace(pendingSave)){saveWarning();savePanel();return}
+ if(location.hash)history.replaceState(null,'',location.href.split('#')[0]);
  location.reload()
 }
 function installerURL(){
@@ -1214,3 +1266,8 @@ function bonusResult(s){
  (!win?'<button class="primary" data-action="retry">Try again</button>':'')+
  '<button class="secondary" data-action="album">Open stamp book</button><button class="primary" data-action="map">Return to cases</button>');
 }
+
+if(!openTestLink())render();
+window.addEventListener('hashchange',openTestLink);
+for(const key of ['journey','challenge','replay','trial','bonus','payday',...Object.keys(SHIFTS)]){const b=save[key];if(b&&b.status!=='playing'&&!b.rewarded){save.mode=key;tab='play';finalize();break}}
+if(vault.message)toast(vault.message);

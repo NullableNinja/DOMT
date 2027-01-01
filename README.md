@@ -1,6 +1,6 @@
 # Dept. of Matching Things
 
-**Dept. of Matching Things 2.2** · Paper-Fu match-three
+**Dept. of Matching Things 2.2.1** · Paper-Fu match-three
 
 Pip has been assigned to Lost & Found. His first assignment is to find the rest of the office.
 
@@ -9,6 +9,14 @@ Pip has been assigned to Lost & Found. His first assignment is to find the rest 
 [Play on GitHub Pages](https://nullableninja.github.io/DOMT/) · [Open the test room](https://nullableninja.github.io/DOMT/#test) · [Try Linked Clips](https://nullableninja.github.io/DOMT/#test/future-clips)
 
 Use the capitalized /DOMT/ address. Existing game progress is stored on the same device and browser. Use Settings to transfer a save between browsers.
+
+## Save recovery
+
+Open [Save & recovery](https://nullableninja.github.io/DOMT/#recover) in the original browser. If the phone still has a running game with your old progress, download that save first. Review each copy by level and coin balance before you restore. If no copy or exported file survives, **Lost progress? Pick a chapter** opens the campaign at a familiar level. This is a manual fallback. It cannot reconstruct the missing rewards.
+
+Keep the live key `unfolded-save-v1` across releases. Track the numeric build in `createVault`. The recovery ledger is separate from the worker cache. It holds the last write, a high point, the previous level, and snapshots before an upgrade or confirmed replacement. Old tabs fail closed. The game remains local to each browser. Export a file before clearing site storage or switching devices.
+
+Before publishing, run `node safekeep-test.mjs` and `node recovery-test.mjs`, followed by `node make-worker.mjs`, `node portable-test.mjs` and `node offline-test.mjs`. Verify the existing production save key, import an older game and check its board, coins and progress before shipping.
 
 ## Story and rewards
 
