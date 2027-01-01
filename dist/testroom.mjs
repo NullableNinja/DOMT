@@ -2,7 +2,7 @@ import {concepts,futureBoard} from './futures.mjs';
 import {makeLevel,OBSTACLES,POWER_RULES,POWERS,FOLDS,BOSSES,powerLesson,SHAPE_BY_ID} from './engine.mjs';
 import {combinationBoard,combinationRule,lesson} from './training.mjs';
 import {obstacleDrill,terrainDrill} from './drills.mjs';
-import {bonusInfo,bonusBoard} from './bonus.mjs';
+import {bonusInfo,bonusBoard,CAMPAIGN_BONUSES} from './bonus.mjs';
 import {paydayBoard} from './payday.mjs';
 import {shiftBoard,SHIFTS} from './shifts.mjs';
 import {gem,guideIcon} from './art.mjs';
@@ -81,7 +81,7 @@ for(const n of [...BOSSES.map((_,i)=>(i+1)*10),1000,2000]){
  const boss=BOSSES[(n/10-1)%BOSSES.length];
  add('boss-'+n,'Bosses',boss.name,n===2000?'The Shredder adds ribbons. At half health the wind reverses and frost joins the fight.':n===1000?'Wax seals arrive every three moves. At half health the wind reverses and frost joins the fight.':boss.ability,portrait(boss.sprite),board(n),'Level '+n);
 }
-for(let n=1;n<=200;n++){
+for(let n=1;n<=CAMPAIGN_BONUSES;n++){
  const bonus=bonusInfo(n);
  add('bonus-'+n,'Bonuses',bonus.name,bonus.desc,mark('✦'),()=>Object.assign(bonusBoard(n),{previewBonus:true}),'Chapter '+n);
 }

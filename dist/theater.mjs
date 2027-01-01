@@ -1,4 +1,6 @@
 import {benefitsScenes} from './benefits-story.mjs';
+import {mailScenes} from './mail-story.mjs';
+import {mailRooms,mailProps,mailNames,mailSets,clerk} from './mail-scenes.mjs';
 // Pip's pocket theater. Each scene is a set of mechanical cardboard flaps.
 // Just the cast and caption are retained on distant pages of the long scroll.
 import {BOSSES,COMP,REGIONS} from './office.mjs';
@@ -149,7 +151,7 @@ const sets=[
  [3,'#206d75','clock books lantern','coins'],
  [10,'#b5352e','boat clock flowers','petals']
 ];
-lines.push(...benefitsScenes.map(c=>'“'+c.remark+'”'));
+lines.push(...[...benefitsScenes,...mailScenes].map(c=>'“'+c.remark+'”'));
 // New scenes reuse the cut-paper cast with a separate curtain and ensemble.
 sets.push(
  [4,'#285e8c','files mail books','plane'],[5,'#824a75','parcel umbrella mail','stars'],
@@ -161,9 +163,10 @@ sets.push(
  [10,'#884569','umbrella lantern parcel','rain'],[11,'#307753','flowers soup books','petals'],
  [0,'#654c78','mail files clock','stars'],[1,'#927038','till clock umbrella','plane'],
  [2,'#bf3e3b','mail screen boat','plane'],[3,'#b33f65','soup parcel flowers','petals'],
- [4,'#225971','files books clock','coins'],[5,'#b33336','parcel mail flowers','stars']
+ [4,'#225971','files books clock','coins'],[5,'#b33336','parcel mail flowers','stars'],
+ ...mailSets
 );
-const names={parcel:'parcel',files:'stack of papers',books:'books',clock:'clock',till:'cash register',flowers:'bouquet',lantern:'lantern',screen:'computer',boat:'paper boat',mail:'envelope',soup:'soup bowl',umbrella:'umbrella'};
+const names={parcel:'parcel',files:'stack of papers',books:'books',clock:'clock',till:'cash register',flowers:'bouquet',lantern:'lantern',screen:'computer',boat:'paper boat',mail:'envelope',soup:'soup bowl',umbrella:'umbrella',...mailNames};
 const apart=['“Wrong desk!”','“Could you close that? I was asleep.”','“Try the one with a tail.”','“I’m on a very short break.”','“Did you check under the paperwork?”','“I saw two orange ears!”'];
 // Individual facets keep the motion readable at 65 pixels. All geometry
 // is local, without document-global SVG ids that might collide on replay.
@@ -176,6 +179,7 @@ const gold='#f2ae32',light='#ffdf72',ivory='#fff1c6',red='#c42027',brick='#8c132
 const seal=dot(50,49,12,brick)+dot(50,47,11,'#e9462b')+dot(50,47,8,'#b41e1e')+path(light,'50 40 52 45 57 47 52 49 50 54 48 49 43 47 48 45');
 const leaves=repeat(7,k=>group('rotate('+(k*21-63)+' 50 71)',path(k%2?'#1a7660':'#2c9975','50 72 Q33 55 50 28Q68 52 50 72')+path('#71c566','50 69V30Q65 54 50 69')));
 const props={
+ ...mailProps,
  umbrella:path('#774427','47 7Q50 -1 53 7V77Q53 88 61 88Q68 88 69 78L75 78Q74 94 61 94Q47 94 47 78')+path(gold,'49 6H52V82H49')+
    path(brick,'2 57Q6 15 50 10Q95 14 98 57Q77 37 66 57Q50 40 32 57Q17 39 2 57')+
    path('#ffbe45','4 51Q14 14 51 10Q23 18 20 45Q10 45 4 51')+path('#fe4451','49 10Q26 22 21 45L32 54Q35 23 49 10')+
@@ -228,10 +232,10 @@ export function stage(i,draw,found=false){
   return '<button class="pt-fold" type="button" data-action="theater" data-flap="'+k+'" aria-label="'+(open?'Pip found':handle(i,k))+'" aria-expanded="'+open+'" style="--step:'+k+'">'+
     puppet(who,draw)+'<span class="pt-cover"></span><span class="pt-tab" aria-hidden="true">'+lift+'</span></button>'
  });
- const world=room%6;
+ const painted=typeof room==='string',world=painted?0:room%6;
  return '<section data-chapter="'+(i+1)+'" class="pt-stage'+(found?' pt-found':'')+'" style="--pt-dye:'+dye+'" aria-label="Pop-up scene · '+REGIONS[i].name+'">'+
  '<div class="pt-frame"><div class="pt-set">'+
- '<div aria-hidden="true" class="pt-layers"><div class="pt-backdrop '+(room>=6?'pt-out':'')+'" style="--wx:'+world%2*100+'%;--wy:'+([0,49,100][Math.floor(world/2)])+'%"></div><div class="pt-fall pt-'+detail+'"></div><div class="pt-floor"></div></div>'+
+ '<div aria-hidden="true" class="pt-layers"><div class="pt-backdrop '+(painted?'pt-painted':room>=6?'pt-out':'')+'" style="--wx:'+world%2*100+'%;--wy:'+([0,49,100][Math.floor(world/2)])+'%"></div><div class="pt-fall pt-'+detail+'"></div><div class="pt-floor"></div></div>'+
  '<div class="pt-actors">'+controls+'</div><div class="pt-curtains" aria-hidden="true"></div></div></div>'+
  '<div class="pt-rail"><span class="pt-note" role="status">'+info(i,found)+'</span>'+
  '<button type="button" aria-label="Replay pop-up in chapter '+(i+1)+'" data-action="theater" data-rewind>'+spin+'<small>Replay</small></button></div></section>';
@@ -239,9 +243,10 @@ export function stage(i,draw,found=false){
 function mount(node){
  if(node.dataset.mounted)return;
  const i=chapterOf(node);
- const detail=sets[volumeOf(i)][3];
+ const [room,,,detail]=sets[volumeOf(i)];
+ if(mailRooms[room])node.querySelector('.pt-backdrop').innerHTML=svg(350,175,mailRooms[room]());
  node.querySelector('.pt-curtains').innerHTML=wing+wing+badge;
- node.querySelector('.pt-fall').innerHTML=glints+(detail==='plane'?plane:'');
+ node.querySelector('.pt-fall').innerHTML=glints+(detail==='plane'?plane:detail==='snail'?clerk:'');
  node.querySelectorAll('.pt-cover').forEach((cover,k)=>{
   const key=propAt(i,k);
   cover.innerHTML=svg(100,100,props[key],'pt-'+key);
@@ -250,7 +255,7 @@ function mount(node){
 }
 function unmount(node){
  if(!node.dataset.mounted)return;
- node.querySelectorAll('.pt-cover,.pt-fall,.pt-curtains').forEach(el=>el.replaceChildren());
+ node.querySelectorAll('.pt-cover,.pt-fall,.pt-curtains,.pt-painted').forEach(el=>el.replaceChildren());
  delete node.dataset.mounted;
 }
 let watcher;
