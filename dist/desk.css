@@ -209,7 +209,7 @@ body[data-page=play] #main{padding:0;margin:0;max-width:none;width:100%}
 .dk-step{display:flex;align-items:center;gap:8px;font:800 19px/1 var(--title-font)}
 .dk-step i{width:36px;height:36px;border-radius:50%;background:var(--sheet2);font-style:normal;line-height:40px;text-align:center;transition:background .15s,transform .3s var(--pop)}
 .dk-step.on i{background:var(--red);color:#fff;transform:scale(1.08) rotate(-6deg)}
-.dk-tally{display:flex;align-items:center;gap:16px;padding-top:14px;border-top:2px dashed var(--edge)}
+.dk-tally{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;padding-top:14px;border-top:2px dashed var(--edge)}
 .dk-tag{flex:none;min-width:74px;padding:10px 6px 7px;border-radius:8px;background:var(--sun);box-shadow:0 4px 0 var(--sund);text-align:center;transform:rotate(-4deg);font-size:14px;font-weight:900;line-height:1.1}
 .dk-tag b{display:block;font:900 32px/.95 var(--title-font)}
 .dk-goal{display:flex;align-items:center;gap:8px;min-width:0}.dk-goal .goalicon{position:relative;flex:none;display:block;width:38px;height:38px}.dk-goal .goalicon>*{width:100%;height:100%;margin:0}
@@ -241,7 +241,7 @@ body[data-page=play] #main{padding:0;margin:0;max-width:none;width:100%}
 .dk-scraps{position:absolute;left:50%;top:0;z-index:3;pointer-events:none}.dk-scraps i{position:absolute;width:10px;height:13px;opacity:0;background:var(--red)}
 .dk-scraps .k1{background:var(--sun)}.dk-scraps .k2{background:#12b3a4}.dk-scraps .k3{background:#f0648c}.dk-scraps .k4{background:#8e5bd6}.dk-scraps .k5{background:#fff2d4}
 #modal:has(.full){background:var(--night)}
-#modal .dialog.dk-dialog.full{width:min(100%,480px);min-height:100svh;overflow:hidden}
+#modal .dialog.dk-dialog.full{width:min(100%,480px);min-height:100svh;overflow:hidden;overflow:clip}
 .dk-closed{min-height:100svh;display:flex;flex-direction:column;position:relative;isolation:isolate}
 .dk-closed-room{--wash:#1a112080;inset:0 0 200px;z-index:-1}
 .dk-closed-stage{position:relative;flex:1 0 min(400px,42svh);display:grid;place-items:center}
@@ -251,9 +251,9 @@ body[data-page=play] #main{padding:0;margin:0;max-width:none;width:100%}
 .dk-closed .dk-stars{z-index:2;top:max(14px,env(safe-area-inset-top))}
 .dk-closed .dk-scraps{top:65%}
 .dk-cannon{position:absolute;z-index:1;left:-20px;bottom:10px;width:130px;height:130px;background:url(confetti-cannon.webp) center/contain no-repeat}.dk-cannon.r{left:auto;right:-20px;scale:-1 1}
-.dk-folder{position:relative;z-index:2;display:grid;justify-items:center;gap:8px;padding:0 20px calc(16px + env(safe-area-inset-bottom));background:#f0c987;box-shadow:0 -3px 0 #ffe0a8,0 -14px 26px #0e071380;text-align:center}
+.dk-folder{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:8px;padding:0 20px calc(16px + env(safe-area-inset-bottom));background:#f0c987;box-shadow:0 -3px 0 #ffe0a8,0 -14px 26px #0e071380;text-align:center}
 #modal .dk-stamp{width:min(330px,88%);margin:-84px 0 4px;padding:26px 10px 12px;transform:rotate(-5deg);border-radius:12px;background:var(--sheet);color:#c2222e;font:900 clamp(54px,18vw,74px)/.84 var(--title-font);box-shadow:inset 0 0 0 9px var(--sheet),inset 0 0 0 15px #c2222e,0 3px 0 var(--edge),0 14px 24px #2b123399}
-#modal .dk-hired{font:800 22px/1.15 var(--title-font)}
+#modal .dk-hired{font:800 22px/1.15 var(--title-font);text-wrap:balance}
 #modal .dk-story{font-size:16px;font-weight:700;text-wrap:balance}
 .dk-folder .dk-loot{justify-content:center}.dk-folder .dk-loot span{background:#ffe5b5}
 .dk-extras{display:flex;align-items:center;justify-content:center;gap:22px;margin:4px 0 6px}
@@ -261,11 +261,14 @@ body[data-page=play] #main{padding:0;margin:0;max-width:none;width:100%}
 .dk-ticket b{display:block;font:800 27px/1 var(--title-font)}.dk-ticket span+span{padding-left:12px;border-left:2.5px dashed #8f4f12;text-align:center}
 #modal .dk-post{position:relative;width:86px;margin:0;padding:0;border:0;background:none;color:var(--dye);transform:rotate(6deg);font-size:14px;font-weight:800;line-height:1.1}.dk-post .postage{display:block;width:76px;margin:0 auto 4px}
 #modal .dk-link{width:auto;min-height:44px;margin:0;padding:4px 20px;border:0;background:none;box-shadow:none;color:var(--dye);font-size:16px;font-weight:800;text-decoration:underline;text-underline-offset:3px}
-#modal .dk-folder .dk-go{flex:none;position:sticky;bottom:12px;z-index:3}
+/* A column, not a grid: a sticky button cannot leave its own grid row. */
+.dk-folder>:not(.dk-foot){max-width:100%}.dk-folder>*{flex:none}
+/* The main button and the map link stay on screen while the rest scrolls. */
+.dk-foot{position:sticky;bottom:0;z-index:3;display:grid;justify-items:center;gap:6px;align-self:stretch;margin:0 -20px calc(-16px - env(safe-area-inset-bottom));padding:8px 20px calc(8px + env(safe-area-inset-bottom));background:linear-gradient(#f0c98700,#f0c987 10px)}
 @media(max-height:760px){.dk-closed .dk-star{width:64px;height:64px}.dk-closed .dk-star.s2{width:80px;height:80px}.dk-cannon{width:90px;height:90px}#modal .dk-stamp{font-size:50px;padding:20px 10px 8px;margin-top:-66px}.dk-folder{gap:5px}#modal .dk-ticket{min-height:66px}.dk-post .postage{width:56px}}
 @media(max-height:520px) and (min-aspect-ratio:1/1){
  #modal .dialog.dk-dialog.full{width:100%}.dk-closed{flex-direction:row}.dk-closed-room{inset:0}.dk-closed-stage{flex:1 1 50%}.dk-closed-boss .creature{width:72svh;height:72svh}.dk-rosette{width:86svh}
- .dk-folder{flex:0 0 52%;align-content:center;padding-top:10px}#modal .dk-stamp{width:auto;margin:0;font-size:34px;padding:22px 26px 14px}#modal .dk-stamp br{display:none}
+ .dk-folder{flex:0 0 52%;justify-content:center;padding-top:10px}#modal .dk-stamp{width:auto;margin:0;font-size:34px;padding:22px 26px 14px}#modal .dk-stamp br{display:none}
  .dk-end{gap:8px;padding-block:14px 12px}.dk-end.win{margin-top:48px;padding-top:44px}.dk-stars{top:-40px}.dk-end .dk-star{width:62px;height:62px}.dk-end .dk-star.s2{width:78px;height:78px}.dk-said .creature{width:56px;height:56px}#modal .dk-actions :is(.dk-go,.dk-plain){min-height:54px}
  .dk-card:not(.boss){padding-top:12px}
 }
@@ -403,3 +406,16 @@ body:is([data-page=map],[data-page=daily],[data-page=hq],[data-page=companions],
 .still .dk *,.still .hm *,.still .hm *::after,.still .dk-call,.still .dk-dialog *{animation:none!important;transition:none!important}
 
 #announcer{top:0;left:0}
+
+/* A refused swap points at whatever is in the way. */
+#app .dk .board .cell.refused{outline:3px solid #ff6b57;outline-offset:-1px;z-index:5;animation:dk-refuse .45s ease-in-out}
+#app .dk .board .cell.refused-pair{outline:2px dashed #ffb3a6;outline-offset:-2px}
+@keyframes dk-refuse{20%,60%{transform:translateX(-4px)}40%,80%{transform:translateX(4px)}}
+.still #app .dk .board .cell.refused{animation:none}
+@media(prefers-reduced-motion:reduce){#app .dk .board .cell.refused{animation:none}}
+#main{overflow-x:clip}
+.toast{width:max-content;max-width:min(88vw,350px);text-wrap:balance}
+/* A long card never outgrows the phone. */
+.dk-card{grid-template-columns:minmax(0,1fr)}
+/* Idle hints glow as well as wiggle, so they read with animation off. */
+#app .dk .board .cell.quiet-hint{outline:3px solid #ffe08a;outline-offset:-1px;z-index:3}

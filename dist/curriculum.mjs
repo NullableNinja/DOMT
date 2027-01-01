@@ -220,8 +220,8 @@ export function setList(set){
 }
 
 // shapes: the 120 numbered cutouts. layouts: {level:shape} for first appearances.
-// filed: recipe/shape/extra combinations already used by later levels.
-export function drawCurriculum({shapes,recipes,layouts,filed}){
+// filed: recipe/shape/extra combinations already used by levels 1,001–2,000. mailed: the same for 2,001–3,000.
+export function drawCurriculum({shapes,recipes,layouts,filed,mailed=[]}){
  const pages=[],lastRule={},lastShape={},lastRecipe={},done=new Set([...filed,...Object.values(guides).map(([shape])=>'first/'+shape+'/')]);
  const sheets=shapes.slice(0,100),premiere=Object.fromEntries(Object.entries(layouts).filter(([n])=>n<=LAST).map(([n,id])=>[id,+n]));
  const space=s=>s.mask.filter(Boolean).length;
@@ -353,6 +353,15 @@ export function drawCurriculum({shapes,recipes,layouts,filed}){
   lastShape[sheet.shape]=level;lastRecipe[sheet.recipe]=level;
   done.add([sheet.recipe,sheet.shape,sheet.extra].join('/'));
   pages.push(sheet);
+ }
+ // The Mail Room already used some of these combinations. Cut those cases from another sheet.
+ const taken=new Set([...done,...mailed]);
+ for(const [i,p] of pages.entries()){
+  if(!mailed.includes([p.recipe,p.shape,p.extra].join('/')))continue;
+  const near=new Set(pages.slice(Math.max(0,i-12),i+13).map(q=>q.shape)),room=space(shapes.find(s=>s.id===p.shape));
+  const next=sheets.filter(s=>!near.has(s.id)&&!(premiere[s.id]>i+1)&&!taken.has([p.recipe,s.id,p.extra].join('/'))&&fits(s,ruleOf[recipes[p.recipe].feature]||[],i+1,p.kind)&&(!p.set||space(s)>=room))
+   .sort((a,b)=>Math.abs(space(a)-room)-Math.abs(space(b)-room))[0];
+  p.shape=next.id;taken.add([p.recipe,p.shape,p.extra].join('/'));
  }
  return pages;
 }

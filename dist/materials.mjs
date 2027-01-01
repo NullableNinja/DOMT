@@ -11,7 +11,7 @@ const strip=d=>'<path d="'+d+'" fill="#ffe6a8e0" stroke="#c79a4d" stroke-width="
 export const MATERIALS={
  contract:n=>[[2,1,0].filter(k=>k<n).map(k=>'<path d="M'+(2+k*9)+' '+(20-k*9)+'h78v78h-78z" fill="'+['#e6eefa','#7f96c4','#3f5488'][k]+'" stroke="#2c3a5e" stroke-width="2"/>').join('')+line('M9 86c8-14 12 8 20-3s8 8 18-2','#c9252f',5),
   line('M58 12v20a7 7 0 0 0 14 0v-16a5 5 0 0 0-10 0v14','#2c3a5e',5)],
- lanyard:n=>[n>1?'<rect x="1" y="1" width="98" height="98" rx="16" fill="#f0648c"/><rect x="8" y="8" width="84" height="84" rx="11" fill="#8f1f49"/><rect x="14" y="14" width="72" height="72" rx="8" fill="#47364f"/><path d="M5 20v60M95 20v60M20 5h60" stroke="#ffd3df" stroke-width="2.5" stroke-dasharray="6 5"/>':
+ lanyard:n=>[n>1?'<rect x="1" y="1" width="98" height="98" rx="16" fill="#f0648c"/><rect x="8" y="8" width="84" height="84" rx="11" fill="#8f1f49"/><rect x="14" y="14" width="72" height="72" rx="8" style="fill:var(--pp-cell,#47364f)"/><path d="M5 20v60M95 20v60M20 5h60" stroke="#ffd3df" stroke-width="2.5" stroke-dasharray="6 5"/>':
   '<path d="M7 46V84a9 9 0 0 0 9 9H84a9 9 0 0 0 9-9V46" fill="none" stroke="#f0648c" stroke-width="12"/><path d="M1 46l6-7 6 7zM87 46l6-7 6 7z" fill="#f0648c"/><path d="M7 50v32M93 50v32" stroke="#ffd3df" stroke-width="2.5" stroke-dasharray="6 5"/>',card],
  memo:()=>['<path d="M4 4h92v66L70 96H4z" fill="#ffd23c"/><path d="M70 96V70h26z" fill="#c98b13"/><path d="M4 4h92v13H4z" fill="#f2b51f"/>',
   '<text x="6" y="92" font-family="Grandstander,sans-serif" font-weight="800" font-size="34" fill="#54300a" stroke="#ffd23c" stroke-width="6" paint-order="stroke">+1</text>'],

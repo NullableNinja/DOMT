@@ -1,3 +1,4 @@
+import {pageHead,plain} from './sheets.mjs';
 import {makeLevel,COLORS,OBSTACLES,POWERS,FOLDS,POWER_RULES,BOSSES} from './engine.mjs';
 import {gem,guideIcon} from './art.mjs';
 export const machines=['row','plane','prism','bomb','kite','fan','stamp','crane'];
@@ -33,7 +34,7 @@ export function lesson(k){
  if(k.startsWith('fold-')){
   const r=FOLDS[k.slice(5)];return [r.name,r.rule,'<b class="crease-mark">◩</b>'];
  }
- const g={intro:gem(0),socket:gem(1,'row'),mix:gem(1,'plane'),air:gem(5),folds:'<b class="crease-mark">◩</b>',skill:'✦',boss:'★'};
+ const g={intro:gem(0),socket:gem(1,'row'),mix:gem(1,'plane'),air:gem(5),folds:'<b class="crease-mark">◩</b>',skill:'✦',boss:'★',cargo:'✉',wind:'↻',current:'⟳',portals:'↪',fold:'<b class="crease-mark">◩</b>',seams:'<i class="stitch-icon"></i>',restore:'<i class="patch-icon"></i>'};
  return [...(basics[k]||basics.intro),g[k]||'✧']
 }
 export function card(k,compact=false){
@@ -62,24 +63,24 @@ export function encounterKeys(b){
  if(b.level===11)out.push('skill');
  return [...new Set(out)]
 }
-export function lookAt(b,i){
+export function lookAt(b,i,gold=true){
  const t=b.tiles[i],o=b.obstacles[i];
- return '<span class="eyebrow">Inspect · No move spent</span><h2>On this space</h2>'+
- (t?.gilded?'<p><b>Golden Paper</b> · Match this '+COLORS[t.c]+' like any other. Clear it to collect the foil edition.</p>':'')+
+ return '<h2>On this space</h2>'+
+ (gold&&t?.gilded?'<p><b>Golden Paper</b> · Match this '+COLORS[t.c]+' like any other. Clear it to collect the foil edition.</p>':'')+
  (o?card(o.type)+'<p>'+o.hp+' hit'+(o.hp===1?'':'s')+' left'+(o.color!=null?' · '+COLORS[o.color]:'')+'</p>':'')+
  (t?.cargo?card('cargo'):t?.p?card(t.p)+'<p>Tap to fire or swipe into another power. '+(t.p==='prism'?'Swap with an element to pick the color.':'The small '+COLORS[t.c]+' chip shows which element it can match.')+'</p>':t?'<div class="instruction"><span>'+gem(t.c)+'</span><div><b>'+COLORS[t.c]+'</b><small>Match 3 or more of this shape.</small></div></div>':'')+
  (b.current?.includes(i)?card('current'):'')+(b.seams?.some(e=>e.hp&&[e.a,e.b].includes(i))?card('seams'):'')+(b.portals?.some(p=>[p.from,p.to].includes(i))?card('portals'):'')+
  '<button class="primary" data-action="close">Got it</button>';
 }
 export function school(s,tab){
- const done=Object.keys(s.certified).length;
- const lessonList=lessons;
- return '<section class="sectionwrap wing"><div class="view-head"><div><span class="eyebrow">Pip’s orientation · '+done+'/'+lessonList.length+' signed off</span><h1>Training</h1><p>Try a lesson or look up a tile. Your cases stay saved.</p></div></div>'+
- '<div class="lab-tabs">'+[['lessons','Lessons'],['mix','Combinations'],['folds','Folds'],['library','Tile guide']].map(([k,v])=>'<button data-action="train" data-id="'+k+'" class="'+(tab===k?'active':'')+'">'+v+'</button>').join('')+'</div>'+
- (tab==='library'?'<div class="school-grid">'+[...Object.keys(basics),...Object.keys(OBSTACLES)].map(k=>'<article class="paper">'+card(k)+'</article>').join('')+'</div>':
- tab==='folds'?'<p>Level 5 unlocks one free fold on each board. Select a fold to try it in the practice lab.</p><div class="school-grid">'+Object.keys(FOLDS).map(k=>'<button class="paper" data-action="test-fold" data-id="'+k+'">'+card('fold-'+k)+'<em>Try fold →</em></button>').join('')+'</div>':
- tab==='mix'?'<article class="paper mix-demo">'+gem(0,'plane')+' + '+gem(2,'row')+'<h2>Special delivery</h2><p>Swipe the plane into the rocket. Watch it find a line with targets, carry the rocket there and launch it.</p><button class="primary" data-action="try-pair" data-a="plane" data-b="row">Fly the rocket</button><button class="secondary" data-action="pairs">All combinations</button></article>':
- '<div class="school-grid">'+lessonList.map((p,i)=>'<button class="paper" data-action="lesson" data-id="'+p+'"><em>'+(s.certified[p]?'✓ Signed off · Replay':'Lesson '+(i+1)+' →')+'</em>'+card(p)+'</button>').join('')+'</div>')+'</section>'
+ const done=Object.keys(s.certified).length,next=lessons.find(p=>!s.certified[p])||lessons[0];
+ return '<section class="sh-page">'+pageHead('Training')+
+ '<div class="sh-tabs">'+[['lessons','Lessons'],['mix','Mixes'],['folds','Folds'],['library','Tiles']].map(([k,v])=>'<button data-action="train" data-id="'+k+'" aria-pressed="'+(tab===k)+'">'+v+'</button>').join('')+'</div>'+
+ (tab==='library'?'<div class="sh-list">'+[...Object.keys(basics),...Object.keys(OBSTACLES)].map(k=>'<article class="sh-card">'+card(k)+'</article>').join('')+'</div>':
+ tab==='folds'?'<p class="sh-note">One free fold per board, from level 5. Tap one to try it.</p><div class="sh-list">'+Object.keys(FOLDS).map(k=>'<button class="sh-card" data-action="test-fold" data-id="'+k+'">'+card('fold-'+k)+'<em>Try</em></button>').join('')+'</div>':
+ tab==='mix'?'<article class="sh-card sh-feature"><div>'+gem(0,'plane')+'<b aria-hidden="true">+</b>'+gem(2,'row')+'</div><h2>Special delivery</h2><p>Swipe the plane into the rocket. It carries the rocket to the best line and launches it there.</p><button class="tb-go" data-action="try-pair" data-a="plane" data-b="row">Fly the rocket</button>'+plain('pairs','All combinations')+'</article>':
+ '<p class="sh-note">'+(done?done+' of '+lessons.length+' signed off.':lessons.length+' tiny lessons. Your own case stays saved.')+'</p><button class="tb-go" data-action="lesson" data-id="'+next+'">'+(done>=lessons.length?'Start again':done?'Next lesson':'Start training')+'</button>'+
+ '<div class="sh-list">'+lessons.map((p,i)=>'<button class="sh-card'+(s.certified[p]?' done':'')+'" data-action="lesson" data-id="'+p+'" aria-label="Lesson '+(i+1)+', '+lesson(p)[0]+(s.certified[p]?', signed off':'')+'">'+card(p)+'<em>'+(s.certified[p]?'✓':i+1)+'</em></button>').join('')+'</div>')+'</section>'
 }
 
 

@@ -102,7 +102,7 @@ assert(!('tactic' in (await edited(packed,s=>{delete s.journey.tactic})).journey
 // The dailies keep the boards they were checked on.
 assert.equal(CLASSIC.length,1000);
 assert.equal(makeLevel(42,3).recipe,CLASSIC[41].recipe);
-const recipes=new Set(CAMPAIGN.slice(0,2000).map(p=>p.recipe));
+const recipes=new Set(CAMPAIGN.map(p=>p.recipe));
 assert.equal(RECIPES.filter(r=>r.id!=='benefits'&&!recipes.has(r.id)).length,0,'Every assignment has a case');
 
 // Results of 200 plays per level, written by curve-report.mjs. Chance alone moves a win rate by

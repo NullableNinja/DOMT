@@ -31,7 +31,7 @@ const assertSettled=(s)=>{
  if(s.status==='playing')assert.ok(legalMoves(s,1).length);
 };
 const shapes=new Set(),recipes=new Set(),goals=new Set(),hazards=new Set(),spent=[],left=[],fights=[];
-assert.equal(CAMPAIGN_LENGTH,2000);
+assert.equal(CAMPAIGN_LENGTH,3000);
 for(let level=1;level<=CAMPAIGN_LENGTH;level++){
  let s=makeLevel(level),plan=recipeForLevel(level);
  assert.equal(s.shape,plan.shape.id);
@@ -65,8 +65,8 @@ for(let level=1;level<=CAMPAIGN_LENGTH;level++){
   assertSettled(s);
  }
  assert.equal(s.status,'won','No-tool solver ran out of moves on level '+level);
- // The learning curve aims for close finishes. Later cases keep their older margin.
- assert.ok(s.moves>=(level<=1000?1:5),'Very narrow solution margin on level '+level);
+ // The learning curve and the Mail Room aim for close finishes. Cases between them keep their older margin.
+ assert.ok(s.moves>=(level<=1000||level>2000?1:5),'Very narrow solution margin on level '+level);
  spent.push(route.length);left.push(s.moves);
  let replay=makeLevel(level);
  for(const {a,b} of route){
@@ -97,7 +97,7 @@ assert.equal(recipes.size,RECIPES.length);
 assert.deepEqual([...hazards].sort(),Object.keys(OBSTACLES).filter(k=>k!=="printer").sort());
 assert.equal(goals.size,7);
 assert.equal(makeLevel(1000).finale,true);
-const averages=Array.from({length:40},(_,k)=>spent.slice(k*50,k*50+50).reduce((a,b)=>a+b,0)/50);
+const averages=Array.from({length:60},(_,k)=>spent.slice(k*50,k*50+50).reduce((a,b)=>a+b,0)/50);
 // Early goals got longer with the learning curve, so the step up to level 300 is smaller.
 assert.ok(averages[5]>averages[0]+1,'The CEO department should require more moves per case: '+averages[0]+' then '+averages[5]);
 assert.ok(makeLevel(300).finale);
@@ -108,10 +108,10 @@ const meanTime=entries=>entries.reduce((a,b)=>a+b,0)/entries.length;
 const startTime=meanTime(PACE.slice(0,50));
 assert.ok(meanTime(PACE.slice(950,1000))>=startTime+10,'The final volume should take at least ten seconds longer per case than training');
 assert.ok(meanTime(PACE.slice(600,1000))>meanTime(PACE.slice(300,600)),'Final eight volumes before Benefits should have a longer average than the second tour');
-console.log('Campaign 2000/2000 solved and replayed with no tools or companion bonuses.');
+console.log('Campaign 3000/3000 solved and replayed with no tools or companion bonuses.');
 console.log('Moves spent',Math.min(...spent),'to',Math.max(...spent),'with',Math.min(...left),'to',Math.max(...left),'left.');
 console.log('Average moves by region',averages.join(', '),'and guardian moves',fights.join(', '));
-console.log(shapes.size,'layouts,',recipes.size,'scenarios,',hazards.size,'obstacle types and two hundred two-phase fights verified.');
+console.log(shapes.size,'layouts,',recipes.size,'scenarios,',hazards.size,'obstacle types and three hundred two-phase fights verified.');
 // Power lab originals, plus 3 remote seals which make the landing cells unambiguous.
 function fusion(p,q){
  const s=makeLevel(10,0,{shape:'full-sheet',recipe:'first',boss:true});

@@ -1,0 +1,28 @@
+/* Feature introductions and "Opens at level N" states. */
+#modal .in-card .dk-sheet{gap:16px}
+#modal .in-card .dk-rule{margin-top:0}
+.in-card .dk-exhibit{overflow:hidden}
+.in-card .dk-exhibit .creature{width:140px;height:140px;margin:0}
+.in-card .dk-exhibit .folio-icon{font-size:min(74px,18vw)}
+.in-mail .ah-art{display:block;width:190px;border-radius:10px}
+.in-card .dk-exhibit :is(.eb-foil,.eb-machine){width:110px;height:110px}
+.in-card .dk-exhibit :is(.coin-art,svg){width:110px;height:110px}
+.in-card.later .dk-exhibit>*{filter:grayscale(1);opacity:.6}
+.in-seal{color:var(--sun);font-size:96px;line-height:1}
+#modal .in-kept{display:grid;gap:2px;padding:10px 14px;border-radius:8px;background:#0a746b;color:#fff8ea;box-shadow:0 3px 0 #04453f}
+.in-kept small{font-size:14px;font-weight:800}.in-kept b{font:800 18px/1.2 var(--title-font)}
+#app .navigation button.later .folio-icon{filter:grayscale(1);opacity:.5}
+#app .navigation button.later em{display:block;font:800 13px/1 var(--copy-font);color:var(--sun);white-space:nowrap}
+.hm-cabinet button.later{min-height:52px}
+.hm-cabinet button.later::after{display:none}
+.hm-cabinet button.later span{top:5px;height:22px;line-height:23px;background:var(--sheet2);color:var(--dye2);box-shadow:0 0 0 2px var(--edge)}
+.hm-cabinet button.later em{position:absolute;left:0;right:0;bottom:4px;font:800 14px/1 var(--copy-font);color:#fff}
+.hm-files,.hm-files>div{grid-template-columns:minmax(0,1fr)}
+.hm-files>div{grid-template-columns:repeat(2,minmax(0,1fr))}
+#app .ah-tile.later :is(strong,small,em){color:var(--dye2)}
+#app .ah-tile.later .ah-sample-chip{display:none}
+#modal .hm-files>div button.later,#app .eb-card.later.later.later,#app .ah-tile.later{opacity:1;background:var(--sheet2);color:var(--dye2);box-shadow:0 3px 0 var(--edge)}
+#app .eb-card.later.later.later :is(b,small){color:var(--dye2)}
+:is(.hm-files,.eb-grid) .later :is(.folio-icon,.eb-art){filter:grayscale(1);opacity:.55}
+@media(max-height:640px){#modal .in-card{gap:12px;padding-top:12px}#modal .in-card>.dk-tab{margin-bottom:6px}#modal .in-card .dk-sheet{gap:12px;padding:16px 18px 14px}.in-card .dk-exhibit{min-height:120px}.in-card .dk-exhibit .creature{width:112px;height:112px}}
+@media(max-width:365px){#modal .hm-files>div button{gap:6px;padding:8px 6px}.hm-files .folio-icon{font-size:28px}.hm-files>div b{font-size:16px}}

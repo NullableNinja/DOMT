@@ -1,0 +1,25 @@
+/* Home's recap after a run of levels. */
+.hm.recapping .hm-ready,.hm.recapping .hm-note{visibility:hidden}
+.hm-recap{position:absolute;right:10px;bottom:10px;z-index:6;width:min(62%,270px);padding:12px 14px 14px;background:var(--sheet,#fff2d4);color:#2e1d2f;border-radius:6px;box-shadow:0 5px 0 var(--edge,#cdb787),0 14px 22px #1207187a;text-align:left}
+.hm-recap h2{margin:0 26px 6px 0;font:800 20px/1.1 var(--title-font);color:#2e1d2f}
+.hm-recap p{display:flex;gap:14px;margin:0}
+.hm-recap p>span{display:flex;align-items:center;gap:4px;font:800 18px/1 var(--title-font)}
+.hm-recap p i{color:#d98a08;font-style:normal;font-size:20px}.hm-recap p svg{width:22px;height:22px}
+.hm-recap-close{position:absolute;top:0;right:0;width:44px;height:44px;padding:0;background:none;color:#6b5560!important;font:800 22px/1 var(--copy-font)}
+.hm-ball{display:flex;align-items:center;gap:8px;width:100%;min-height:52px;margin-top:10px;padding:6px 8px;border-radius:10px;background:#3b2545;color:#fff2d4!important;text-align:left}
+.hm-ball svg{flex:0 0 38px;width:38px;height:38px}.hm-ball>span{flex:1;display:grid;gap:4px}
+.hm-ball b{font:800 14px/1 var(--title-font)}.hm-ball small{font:700 13px/1.1 var(--copy-font);color:#e6d2e8}
+.hm-pips{display:flex;gap:2px}.hm-pips i{flex:1;height:8px;border-radius:3px;background:#6a4f76}.hm-pips i.lit{background:var(--sun,#ffc531)}
+@media(max-width:350px){.hm-recap{width:66%;padding:10px 10px 12px}.hm-recap h2{font-size:17px}}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.still) body:not(.still) .hm-tag.won .hm-paper{animation:rc-stamp .5s var(--pop) calc(.35s + var(--w)*.22s) backwards}
+ html:not(.still) body:not(.still) .hm-tag.won small i{animation:rc-star .35s var(--pop) calc(.65s + var(--w)*.22s) backwards}
+ html:not(.still) body:not(.still) .hm-recap{animation:rc-slip .45s var(--settle) .25s backwards}
+ html:not(.still) body:not(.still) .hm-pips .fresh{animation:rc-fill .4s var(--pop) calc(.9s + var(--k)*.18s) backwards}
+ html:not(.still) body:not(.still) .hm-ball.hot svg{animation:rc-spin 1.2s var(--settle) .9s}
+}
+@keyframes rc-stamp{0%{transform:rotateY(90deg) scale(1.25);filter:sepia(1) brightness(.8)}60%{transform:rotateY(0) scale(1.12)}}
+@keyframes rc-star{0%{transform:scale(2.6);opacity:0}}
+@keyframes rc-slip{0%{transform:translateY(40px) rotate(4deg);opacity:0}}
+@keyframes rc-fill{0%{transform:scaleY(0);background:#fff}}
+@keyframes rc-spin{to{transform:rotate(360deg) scale(1)}50%{transform:rotate(180deg) scale(1.25)}}

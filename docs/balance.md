@@ -6,10 +6,10 @@ Each of the first 300 cases was played 200 times using the shipped puzzle resolv
 
 | Department | Cases | Wins | Mean turns | Median seconds | 90th percentile seconds |
 | --- | --- | ---: | ---: | ---: | ---: |
-| Lost & Found | 1–50 | 91.5% | 12.6 | 50.5 | 80.2 |
-| Accounting | 51–100 | 85.4% | 16.2 | 66.0 | 99.3 |
+| Lost & Found | 1–50 | 91.5% | 12.5 | 50.0 | 79.9 |
+| Accounting | 51–100 | 85.5% | 16.3 | 66.2 | 99.3 |
 | Human Resources | 101–150 | 82.9% | 17.7 | 71.4 | 107.7 |
-| Records | 151–200 | 83.1% | 16.1 | 68.0 | 100.2 |
+| Records | 151–200 | 83.2% | 16.1 | 67.8 | 100.2 |
 | IT Support | 201–250 | 82.4% | 16.6 | 69.1 | 98.6 |
 | Executive | 251–300 | 83.5% | 16.9 | 69.3 | 110.2 |
 

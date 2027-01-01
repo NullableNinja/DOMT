@@ -6,15 +6,16 @@ import {coinArt} from './cashart.mjs';
 import {icon} from './book.mjs';
 import {COLORS} from './engine.mjs';
 import {fasteners} from './fasteners.mjs';
+import {VIEWS,isOpen,opensText} from './schedule.mjs';
 
 const palette=['#d14b46','#278b80','#7965ac','#de6627','#4478b3','#9c3769'];
-function rosette(i,locked=false){
+export function rosette(i,locked=false){
  return '<i aria-hidden="true" class="eb-rose'+(locked?' eb-locked':'')+'" style="--r:'+palette[i]+'"><b>'+['✦','♣','✿','♥','◆','★'][i]+'</b></i>';
 }
-function shredder(){
+export function shredder(){
  return '<i class="eb-machine" aria-hidden="true"><b></b><i></i><span></span></i>';
 }
-function foil(i){
+export function foil(i){
  return '<span class="eb-foil">'+gem(i)+'<i></i></span>';
 }
 const names={employee:'Employee of the Week',revenge:'Redline’s Revenge',shredder:'The Shredder',gold:'Golden Paper',expeditions:'Expeditions',wardrobe:'Pip’s wardrobe',profile:'My profile',assist:'A helping hand',campaign:'The second thousand'};
@@ -35,7 +36,7 @@ function hub(s,draw,demo,install){
  const arts={employee:draw(2)+rosette(3),revenge:draw(24),shredder:shredder(),gold:foil(3),expeditions:gem(1,'plane'),profile:draw(b.staff.badge),wardrobe:dressedPip(s,draw),assist:gem(1,'row'),campaign:icon(0)};
  return '<section class="eb-main" data-benefit="directory"><header class="eb-banner"><button data-action="map" aria-label="Back to cases">‹</button><div><small>DOMT · v2.4</small><h1>Employee<br>Benefits</h1></div></header>'+
  toggle(demo)+'<p class="eb-sub">'+(demo?'Try every feature here. Practice leaves your case, coins and rewards alone.':'Your office perks, collectibles and next assignments.')+'</p>'+
- '<div class="eb-grid">'+routes.map((id,i)=>'<button class="eb-card eb-'+id+'" data-action="eb-open" data-view="'+id+'" data-demo="'+Number(demo)+'"><span class="eb-art">'+arts[id]+'</span><span><b>'+names[id]+'</b><small>'+hints[id]+'</small></span></button>').join('')+'</div>'+
+ '<div class="eb-grid">'+routes.map(id=>{const open=isOpen(s,VIEWS[id]);return '<button class="eb-card eb-'+id+(open?'':' later')+'" data-action="eb-open" data-view="'+id+'" data-demo="'+Number(demo)+'"><span class="eb-art">'+arts[id]+'</span><span><b>'+names[id]+'</b><small>'+(open?hints[id]:opensText(s,VIEWS[id]))+'</small></span></button>'}).join('')+'</div>'+
  '<div class="eb-links">'+install+'<button data-action="testroom">Test room</button><button data-action="saves">My save</button></div></section>';
 }
 const demoButton=(id,label,level=0)=>'<button class="primary" data-action="eb-test" data-view="'+id+'" data-level="'+level+'">'+label+'</button>';
@@ -72,7 +73,7 @@ function campaignPage(draw){
  '<h2>Try the new cases</h2><p>These are practice copies. Your current level stays put.</p>'+
  samples.map((n,i)=>{
  const rule=Object.values(fasteners)[i];
- return '<button class="eb-case" data-action="eb-test" data-view="campaign" data-level="'+n+'"><span>'+n.toLocaleString('en-US')+'</span><span><b>'+(rule?.name||'The final hearing')+'</b><small>'+(rule?.tip||'Face the last guardian before endless play.')+'</small></span><strong>›</strong></button>'
+ return '<button class="eb-case" data-action="eb-test" data-view="campaign" data-level="'+n+'"><span>'+n.toLocaleString('en-US')+'</span><span><b>'+(rule?.name||'The final hearing')+'</b><small>'+(rule?.tip||'Face the last guardian before the Mail Room.')+'</small></span><strong>›</strong></button>'
  }).join('')+'<button class="secondary" data-action="chapters">Open the storybook</button>';
 }
 export function benefitsPage(s,draw,view,demo,install){
