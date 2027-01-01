@@ -1,6 +1,6 @@
 # DOMT storybook map
 
-**18 of 30 floors illustrated** for levels 1–180. Each floor covers ten levels. Start at the glowing box on Floor 1 and scroll up.
+**23 of 30 floors illustrated** for levels 1–230. Each floor covers ten levels. Start at the glowing box on Floor 1 and scroll up.
 
 [Art brief and references](https://github.com/NullableNinja/DOMT/blob/claude/story-map-art/docs/story-map-art.md) · [Original three-floor stack](../art-source/map/stack-001-003.png)
 
@@ -14,7 +14,7 @@ The source files are opaque 1024 × 1536 RGB PNGs. The road enters and leaves ea
 - [x] Floors 4–8 · Levels 31–80
 - [x] Floors 9–13 · Levels 81–130
 - [x] Floors 14–18 · Levels 131–180
-- [ ] Floors 19–23 · Levels 181–230
+- [x] Floors 19–23 · Levels 181–230
 - [ ] Floors 24–28 · Levels 231–280
 - [ ] Floors 29–30 · Levels 281–300
 
@@ -47,14 +47,14 @@ The source files are opaque 1024 × 1536 RGB PNGs. The road enters and leaves ea
 - [x] [Floor 16](../art-source/map/map-016.png) — Drawer staircase, rolling ladder and card wheel
 - [x] [Floor 17](../art-source/map/map-017.png) — Bitten book, trolley of labels and reading lamp
 - [x] [Floor 18](../art-source/map/map-018.png) — Magnifying glass, postage stamps and microscope
-- [ ] Floor 19 — Archive freezer, conveyor belt and frozen pipes
-- [ ] Floor 20 — Steel shredder, paper ribbons and gears
+- [x] [Floor 19](../art-source/map/map-019.png) — Archive freezer, conveyor belt and frozen pipes
+- [x] [Floor 20](../art-source/map/map-020.png) — Steel shredder, paper ribbons and gears
 
 ## IT Support · Levels 201–250
 
-- [ ] Floor 21 — Retro computer, open printer and lava lamp
-- [ ] Floor 22 — Telephone, headphones and gramophone
-- [ ] Floor 23 — Staff fridge, computer mouse and cheese under glass
+- [x] [Floor 21](../art-source/map/map-021.png) — Retro computer, open printer and lava lamp
+- [x] [Floor 22](../art-source/map/map-022.png) — Telephone, headphones and gramophone
+- [x] [Floor 23](../art-source/map/map-023.png) — Staff fridge, computer mouse and cheese under glass
 - [ ] Floor 24 — Power lever, fuse cabinet and fan
 - [ ] Floor 25 — Ticket roll, tower of tickets and hourglass
 
