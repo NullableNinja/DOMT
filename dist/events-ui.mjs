@@ -43,7 +43,7 @@ export function timeCard(s,draw,tone,date){
  }).join('');
  const big=v.big&&v.big[0]<=v.size?v.big:null,left=big&&big[0]-n;
  return '<article class="ev-card tc"><header><h3>'+MONTHS[month%12]+' time card</h3><b>'+days(n)+'</b></header><ol>'+slots+'</ol>'+
-  '<p>'+(v.stamped?'Stamped and paid for today.':v.next?'Win any level today for '+prizeText(v.next)+'.':'')+(big&&(left>1||v.stamped)?' '+(left===1?'The next stamp is ':left+' more stamps to ')+(big[1].seal?'the month seal':prizeText(big[1]))+'.':!v.next?' The card is full. Lovely work.':'')+'</p>'+
+  '<p>'+(v.stamped?'Stamped and paid for today.':v.next?'Win any level today for '+prizeText(v.next)+'.':'')+(big&&left>1?' '+left+' more stamps to '+(big[1].seal?'the month seal':prizeText(big[1]))+'.':!v.next?' The card is full. Lovely work.':'')+'</p>'+
   (v.stamped||!v.next?'':go('Play level '+s.highest,'data-action="resume"',tone))+
   '<p class="ev-fine">Every stamp pays. Any days count, and days off cost nothing.</p></article>';
 }

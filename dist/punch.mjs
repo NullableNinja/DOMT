@@ -25,8 +25,7 @@ export function punchClock(s,{date=new Date()}={}){
  if(!s.events||!isOpen(s,'card'))return '';
  const day=dayIndex(date),v=cardView(s,day),n=v.list.length;
  return '<button class="pc'+(v.stamped?' on':'')+'" data-action="punch" aria-label="Punch clock. '+(v.stamped?'Stamped today. ':'Not stamped yet today. ')+days(n)+' this month.'+goalWords(s,day)+'">'+
-  clockArt(date)+'<span class="pc-slip" aria-hidden="true">'+(v.stamped?'<b>'+days(n)+'</b>':'<b>Punch in</b>')+'<i class="pc-ink">✓</i></span>'+
-  goalTicks(s,day)+'</button>';
+  clockArt(date)+'<span class="pc-slip" aria-hidden="true">'+(v.stamped?'<b>'+days(n)+'</b>':'<b>Punch in</b>')+''+goalTicks(s,day)+'<i class="pc-ink">✓</i></span></button>';
 }
 export function punchSheet(s,draw,date=new Date()){
  const day=dayIndex(date);

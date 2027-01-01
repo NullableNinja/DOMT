@@ -5,7 +5,7 @@ import {coinArt} from './cashart.mjs';
 import {gem} from './art.mjs';
 
 const star='<svg class="dg-star" viewBox="0 0 32 32"><path d="M16 3l4 8.600 9.300 1.100-6.900 6.400 1.900 9.300L16 23.700l-8.300 4.700 1.900-9.300L2.700 12.700 12 11.600z" fill="#ffc531" stroke="#8a4b08" stroke-width="2.400" stroke-linejoin="round"/></svg>';
-const art=([kind,x],s,draw)=>kind==='piece'?gem(x):kind==='power'?gem(3,x):kind==='mate'?draw(s.equipped||0):kind==='moves'?'<b class="dg-moves">5</b>':star;
+const art=([kind,x],s,draw)=>kind==='piece'?gem(x):kind==='mix'?'<span class="dg-mix">'+gem(1)+gem(0)+gem(3)+'</span>':kind==='power'?gem(3,x):kind==='mate'?draw(s.equipped||0):kind==='moves'?'<b class="dg-moves">5</b>':star;
 const pay=(n,got)=>'<span class="dg-pay'+(got?' got':'')+'">'+(got?'<b>✓</b><span class="sr-only">Paid</span>':coinArt()+'<b>'+n+'</b><span class="sr-only"> coins</span>')+'</span>';
 export function goalsCard(s,draw,day){
  const v=goalView(s,day);if(!v)return '';

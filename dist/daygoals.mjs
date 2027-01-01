@@ -7,7 +7,7 @@ import {isOpen} from './schedule.mjs';
 
 // One prize for each goal, in order, and one for the set.
 export const PAY=[30,25,25],ALL=40;
-const PIECES=['flames','water drops','lightning bolts','leaves','spirits'];
+const PIECES=['flames','water drops','lightning bolts','leaves','moons'];
 const plenty=s=>s.highest>=50;
 // Each goal: how many early on, how many from level 50, its words, its picture, and who can do it.
 // A few ordinary levels finish any of them. Old levels count too, so nothing here can be out of reach.
@@ -19,9 +19,9 @@ const KINDS={
  planes:[2,3,n=>'Make '+n+' Airplanes',['power','plane']],
  poppers:[2,2,n=>'Make '+n+' Poppers',['power','bomb'],plenty],
  fired:[8,12,n=>'Set off '+n+' power-ups',['power','col']],
- pairs:[1,2,n=>'Combine '+n+' pairs of power-ups',['power','prism'],s=>s.highest>=60],
+ pairs:[1,2,n=>n>1?'Combine '+n+' pairs of power-ups':'Swap two power-ups together',['power','prism'],s=>s.highest>=60],
  ...Object.fromEntries(PIECES.map((name,c)=>['color'+c,[45,60,n=>'Clear '+n+' '+name,['piece',c]]])),
- pieces:[200,300,n=>'Clear '+n+' pieces',['piece',0]],
+ pieces:[200,300,n=>'Clear '+n+' pieces',['mix']],
  skills:[2,3,n=>'Use a coworker '+n+' times',['mate'],s=>isOpen(s,'staff')&&s.highest>=30],
  cascade:[1,1,()=>'Get a 4× cascade',['power','prism']]
 };
