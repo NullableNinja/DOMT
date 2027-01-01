@@ -179,7 +179,7 @@ test('practice grants no progress and only journey losses reset the win streak',
 
 test('star thresholds, replay upgrades and separate high scores cannot farm first-win gifts',()=>{
   const at=moves=>starsFor({moves,initialMoves:21});
-  assert.deepEqual([0,3,4,8,9].map(at),[1,1,2,2,3]);
+  assert.deepEqual([0,2,3,5,6].map(at),[1,1,2,2,3]);
   const s=fresh({highest:10,stars:starsThrough(9),streak:4,companions:{0:1,4:1},equipped:4});
   start(s,10);const win=solve(s);win.moves=0;
   finishOnce(s);

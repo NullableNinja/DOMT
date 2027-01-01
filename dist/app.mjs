@@ -23,7 +23,7 @@ import {planView} from './roadmap.mjs';
 import {trials,tests,newTrial,filterTrials,testRoom,rows,foldingBoard} from './testroom.mjs';
 import {orderFor,assignments,trackOrder} from './orders.mjs';
 import {bossFor,VOLUMES} from './office.mjs';
-import {canShuffle,shuffleBoard} from './engine.mjs';
+import {canShuffle,shuffleBoard,finale as spareMoves} from './engine.mjs';
 import {PACE} from './pace.mjs';
 import {bonusBoard,bonusInfo} from './bonus.mjs';
 import {fileBonus,collection,stampDetail,stampGoal,stampArt,selectedStamp} from './album.mjs';
@@ -41,6 +41,7 @@ import {playFold} from './effects.mjs';
 import {COLORS,OBSTACLES,POWERS,BOSSES,REGIONS,makeLevel,move,legalMoves,suggest,ideas,bookFolds,foldMate,extendBoard,neighbors,isSolid,SHAPES,RECIPES,SHAPE_BY_ID,RECIPE_BY_ID} from './engine.mjs';
 import {CHAPTERS,init,dayIndex,today,tasks,claim,starsFor,recordMove,finishBoard,GIFTS,MOVES,chaptersDone} from './progress.mjs';
 import {icon,worldStyle,pageLine,journal,dailyView,storyPage} from './book.mjs';
+import {popPoints,rollScore,scoreSlip} from './points.mjs';
 import {playPowers,playFrame,comboName} from './effects.mjs';
 import {createAudio} from './audio.mjs';
 import {soundPicker,pickSound} from './sound-picker.mjs';
@@ -864,40 +865,40 @@ function renderHUD(s){
  let hud=$('hud');if(!hud)return;
  if(s.weekEvent){
   hud.innerHTML=weekHUD(s);
-  if($('score'))$('score').textContent=s.score.toLocaleString();
+  rollScore($('score'),s.score,save.settings.motion);
   renderMeta(s);return
  }
  if(s.rival){
   hud.innerHTML=rivalHUD(s);
-  if($('score'))$('score').textContent=s.score.toLocaleString();
+  rollScore($('score'),s.score,save.settings.motion);
   renderMeta(s);return
  }
  if(s.payday){
-  hud.innerHTML=coinHUD(s);if($('score'))$('score').textContent=s.score.toLocaleString();renderMeta(s);return
+  hud.innerHTML=coinHUD(s);rollScore($('score'),s.score,save.settings.motion);renderMeta(s);return
  }
  let boss=s.boss!==null,gs=describeGoals(s);const was=hud.querySelector('.moves b')?.textContent;
  if(s.concept){
   hud.innerHTML='<div class="moves"><span>MOVES</span><b>'+s.moves+'</b></div><button class="targets" data-action="goals"><div class="goal-title">'+(s.testId?'Prototype goal':'Case goal')+'</div><b>'+conceptStatus(s)+'</b></button>';
-  if($('score'))$('score').textContent=s.score.toLocaleString();renderMeta(s);return;
+  rollScore($('score'),s.score,save.settings.motion);renderMeta(s);return;
  }
  if(s.testId&&(s.testId.startsWith('staff-')||s.testId.startsWith('tool-')||s.testId==='shuffle')){
   const name=s.testId==='shuffle'?'Shuffle the board':s.testId.startsWith('staff-')?'Use '+COMP[s.partner].skill:'Use '+tests.get(s.testId).name;
   hud.innerHTML='<div class="moves"><span>MOVES</span><b>'+s.moves+'</b></div><button class="targets" data-action="goals"><div class="goal-title">Try the action</div><b>'+name+(s.shuffleUsed||s.status==='won'?' ✓':'')+'</b></button>';
-  if($('score'))$('score').textContent=s.score.toLocaleString();renderMeta(s);return;
+  rollScore($('score'),s.score,save.settings.motion);renderMeta(s);return;
  }
  if(s.testId&&s.practiceFold){
   hud.innerHTML='<button class="targets" data-action="goals"><div class="goal-title">Fold practice</div><b>'+FOLDS[s.practiceFold].name+' · '+(s.foldUsed?'Complete':'Use the marked tiles')+'</b></button>';
-  if($('score'))$('score').textContent=s.score.toLocaleString();renderMeta(s);return;
+  rollScore($('score'),s.score,save.settings.motion);renderMeta(s);return;
  }
  if(s.combinationDemo){
   const [a,b]=s.pair;
   hud.innerHTML='<button class="targets" data-action="goals" aria-label="Review combination"><div class="goal-title">Combine these powers</div><div class="lab-goal">'+gem(1,a)+' <strong>+</strong> '+gem(2,b)+'<span>'+POWERS[a]+'<br>'+POWERS[b]+'</span></div></button>';
-  if($('score'))$('score').textContent=s.score.toLocaleString();renderMeta(s);return;
+  rollScore($('score'),s.score,save.settings.motion);renderMeta(s);return;
  }
  const status=g=>remaining(g)?progressOf(g)+'<span class="goal-total"> / '+g.total+'</span>':'✓';
  const summary=gs.map(g=>g.label+' '+remaining(g)+' left').join(', ');
  hud.innerHTML='<div class="moves '+(s.moves<=5?'danger':'')+'"><span>MOVES</span><b>'+s.moves+'</b></div><button class="targets" data-action="goals" aria-label="Review goals. '+summary+'"><div class="goal-title">'+(boss?'Defeat the boss':'Level goals')+'</div>'+(boss?'<div class="boss-hud">'+creature(BOSSES[s.boss].sprite)+'<div class="boss-text"><div class="boss-title">'+BOSSES[s.boss].name+'</div><div class="hpbar" role="progressbar" aria-label="Boss health" aria-valuenow="'+s.bossHP+'" aria-valuemax="'+s.maxHP+'"><div style="width:'+(100*s.bossHP/s.maxHP)+'%"></div><span>'+s.bossHP+' / '+s.maxHP+' HP</span></div><div class="boss-caption">'+attackText(s)+'</div></div></div>':'<div class="goals count-'+gs.length+'">'+gs.map(g=>'<div data-goal-kind="'+g.kind+'" class="goal goal-v2 '+(remaining(g)===0?'met':'')+'"><span class="goalicon">'+goalArt(s,g)+'</span><span><b class="'+(remaining(g)===0?'done':'')+'">'+status(g)+'</b><small>'+g.label+'</small><span class="meter"><i style="width:'+(100*progressOf(g)/g.total)+'%"></i></span></span></div>').join('')+'</div>')+'</button>';
- if($('score'))$('score').textContent=s.score.toLocaleString();renderMeta(s);if(!s.testId&&s.shift==='jam')$('main').querySelector('.dk-tab>span').textContent=shiftTitle(s);
+ rollScore($('score'),s.score,save.settings.motion);renderMeta(s);if(!s.testId&&s.shift==='jam')$('main').querySelector('.dk-tab>span').textContent=shiftTitle(s);
  if(was!==undefined&&was!==String(s.moves)&&save.settings.motion)hud.querySelector('.moves')?.classList.add('tick');
 }
 function announceGoals(before,after){
@@ -1071,6 +1072,10 @@ async function attempt(a,b,tool=null){
  if(!trial&&!s.shift&&!s.bonus&&!s.payday)recordMove(save,next,res.frames,skill,tool);
  else if(skill)next.charge=0;
  else if(!tool&&!s.payday&&!s.rival&&!s.weekEvent)next.charge=Math.min(gift[2],(next.charge||0)+res.frames.reduce((n,f)=>n+(f.indices?.length||0),0));
+ // Everyday wins turn spare moves into points. They are saved with the win,
+ // so closing the game during the show loses nothing.
+ const show=deskResult(next)&&!next.concept?spareMoves(next):null;
+ if(show){next.spare={moves:show.moves,bonus:show.bonus};next.score=show.score}
  save[save.mode]=next;
  // File a weekly result and consume its transcript in the same save. A tab
  // closed mid-animation must never lose both the run and the earned prize.
@@ -1092,6 +1097,7 @@ async function attempt(a,b,tool=null){
     if(frame.coinValue)flyCoins(frame);
     show();if(frame.indices.length)sound('match',frame.chain);
     if(frame.removedObstacles?.length)sound('break');if(frame.chain>1&&!frame.encore){music.intensify(frame.chain);combo(frame.chain)}
+    popPoints(frame,prior,$('boardShell'),save.settings.motion);
     await sleep(200);renderHUD(frame.state);renderBoard(frame.state,frame);showTerrainEvents(frame.events);
     if(frame.events?.some(e=>e.type==='unfold'))await sleep(480);continue
    }
@@ -1103,7 +1109,8 @@ async function attempt(a,b,tool=null){
    if(frame.kind==='shuffle'){sound('shuffle');toast('No moves left. Reshuffling the paper!');await sleep(300)}
   }
  }finally{
-  renderHUD(next);renderBoard(next);announceGoals(s,next);
+  if(show)try{await playSpare(show,before)}catch(e){console.error(e)}
+  renderHUD(next);renderBoard(show?show.state:next);announceGoals(s,next);
   if(benefitNote){toast(benefitNote);if(benefitNote.startsWith('Golden')){sound('goal');buzz([14,32,20])}}
   if(next.status!=='playing'){if(!next.weekEvent&&!next.benefitDemo&&next.status==='won'&&next.boss!==null&&!next.lab&&!next.testId&&save.mode!=='journey'){bossScene(next,true);await sleep(1580)}syncMusic();await sleep(280);busy=false;finalize(weekFiled)}
   else{
@@ -1129,6 +1136,35 @@ async function animateCurrent(path=[]){
  let board=$('board'),cells=[...board.querySelectorAll('.cell')];
  for(let k=0;k<path.length;k++){let a=cells[path[k]],b=cells[path[(k+1)%path.length]],p=a?.querySelector('.piece');if(!a||!b||!p)continue;let r=a.getBoundingClientRect(),q=b.getBoundingClientRect();p.style.transition='transform 220ms ease';p.style.transform='translate('+(q.x-r.x)+'px,'+(q.y-r.y)+'px)';a.style.zIndex=4}
  await sleep(230)
+}
+// The board is already won. Spare moves land as powers and go off on their own.
+async function playSpare(show,before){
+ const shell=$('boardShell'),board=$('board'),on=save.settings.motion;
+ $('announcer').textContent='All goals done. '+show.moves+(show.moves===1?' spare move adds ':' spare moves add ')+show.bonus.toLocaleString()+' points.';
+ if(!on||!shell)return;
+ let skip=false,wake;const skipped=new Promise(r=>{wake=r}),wait=ms=>skip?null:Promise.race([sleep(ms),skipped]);
+ const cover=document.createElement('button');cover.className='pts-skip';cover.innerHTML='<span>Tap to skip</span>';
+ cover.addEventListener('click',()=>{skip=true;wake()},{once:true});shell.append(cover);
+ try{
+  sound('goal');comboText('Spare moves!');await wait(650);
+  let prior=before,k=0;
+  for(const frame of show.frames){
+   if(skip||!shell.isConnected)break;
+   if(frame.kind==='gift'){
+    renderHUD(frame.state);renderBoard(frame.state);
+    board.querySelector('[data-i="'+frame.i+'"]')?.classList.add('gifted');
+    popPoints({indices:[frame.i],state:frame.state},prior,shell);sound('match',Math.min(8,1+k++));
+    await wait(Math.max(90,190-show.frames.length));
+   }else if(frame.kind==='clear'){
+    if(frame.powerFX?.length){buzz(30);music.powers(frame.powerFX,on);await Promise.race([playPowers(frame.powerFX,board,shell,gem,on),skipped])}
+    if(skip)break;
+    playFrame(frame,board,shell,gem,on,prior);popPoints(frame,prior,shell);sound('match',frame.chain);
+    await wait(170);renderHUD(frame.state);renderBoard(frame.state,frame);
+   }else{renderBoard(frame.state,frame);renderHUD(frame.state);await wait(frame.kind==='fall'?170:80)}
+   prior=frame.state;
+  }
+ }finally{cover.remove()}
+ await wait(350);
 }
 function finalize(weekFiled=false){
  const s=state();
@@ -1195,13 +1231,13 @@ function showResult(){
  if(campaign&&s.boss!==null){
   const boss=bossFor(s),chapter=page+1;
   modal(bossWin({boss:{art:creature(boss.sprite)},stars,coin:earned,line:finale?'Delivered!':s.unlocked!==undefined&&COMP[s.unlocked]?COMP[s.unlocked].name+(save.companions[s.unlocked]>1?' reaches rank '+save.companions[s.unlocked]+'!':' is hired!'):'Chapter '+chapter+' is filed!',
-   story:summary,loot:goodies.filter(x=>!s.unlocked||!x.startsWith(COMP[s.unlocked].name)),
+   story:summary,score:scoreSlip(s),loot:goodies.filter(x=>!s.unlocked||!x.startsWith(COMP[s.unlocked].name)),
    payday:finished&&save.paydays[chapter]==null?{id:chapter,name:paydayInfo(chapter).name}:null,stamp:{id:s.level/10,name:bonusInfo(s.level/10).name,art:stampArt(s.level/10)},
    main:{action:'next',label:finale?'Begin endless':'Start chapter '+(chapter+1)},map:{action:'map',label:'Case map'},room:worldStyle(page)}),false,'dk-dialog full');
   return;
  }
  const again=day||s.lab||replay;
- modal(winSheet({title:trial?'Practice, filed.':day?'Hot off the press!':replay&&s.personalBest?'New best!':'Level '+s.level+', filed.',stars,coin:earned,mate,line:summary,loot:goodies,
+ modal(winSheet({title:trial?'Practice, filed.':day?'Hot off the press!':replay&&s.personalBest?'New best!':'Level '+s.level+', filed.',stars,coin:earned,mate,line:summary,loot:goodies,notes:scoreSlip(s),
   main:{action:again?'retry':'next',label:again?'Play again':s.custom?'Another seed':'Level '+(s.level+1)},map}),false,'dk-dialog sheet');
  if(save.settings.motion&&earned)countUp($('modal').querySelector('[data-count]'));
 }
@@ -1249,7 +1285,7 @@ function matchGuide(){
  return '<p>Match three or more neighbors. Press and hold any tile to inspect it. Tap a power or swipe two together.</p>'+card('socket')+card('folds')+machines.map(k=>card(k)).join('')+pair(plain('pairs','Mix powers'),plain('train','Training'));
 }
 
-function help(){modal('<h2>How to play</h2><p><b>Finish every goal before you run out of moves.</b> Save 15% of your starting moves for two stars, or 40% for three.</p>'+matchGuide()+'<p>Tools cost no moves. Shuffle is free once per regular board, after any guided opening. Tap your goals to check progress. On a keyboard, hold Shift and press an arrow to swap the focused piece.</p><button class="primary sh-stick" data-action="close">Done</button>')}
+function help(){modal('<h2>How to play</h2><p><b>Finish every goal before you run out of moves.</b> Save 10% of your starting moves for two stars, or 25% for three. Spare moves also set off powers for bonus points.</p>'+matchGuide()+'<p>Tools cost no moves. Shuffle is free once per regular board, after any guided opening. Tap your goals to check progress. On a keyboard, hold Shift and press an arrow to swap the focused piece.</p><button class="primary sh-stick" data-action="close">Done</button>')}
 function soundButton(){
  const s=save.settings,muted=s.muted||(!(s.music&&s.musicVolume)&&!(s.sound&&s.soundVolume));
  const b=document.querySelector('.quick-audio');if(!b)return;

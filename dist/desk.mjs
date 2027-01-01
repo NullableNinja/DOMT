@@ -135,9 +135,9 @@ export function lossSheet({title,left,mate,line,more,map,aid=''}){
 const point=(r,a)=>(200+r*Math.sin(a*Math.PI/180)).toFixed(1)+' '+(200-r*Math.cos(a*Math.PI/180)).toFixed(1);
 const pleats=(R,n,a,b)=>'<circle cx="200" cy="200" r="'+(R-10)+'" fill="'+b+'"/>'+Array.from({length:n},(_,i)=>{const w=360/n,at=i*w;return '<path d="M200 200L'+point(R-9,at)+'L'+point(R,at+w/2)+'z" fill="'+a+'"/><path d="M200 200L'+point(R,at+w/2)+'L'+point(R-9,at+w)+'z" fill="'+b+'"/>'}).join('');
 const rosette='<svg class="dk-rosette" viewBox="0 0 400 400" aria-hidden="true">'+pleats(194,30,'#12b3a4','#08766f')+pleats(163,26,'#fff2d4','#ecd9b0')+'</svg>';
-export function bossWin({boss,stars,coin,line,story,loot,payday,stamp,main,map,room}){
+export function bossWin({boss,stars,coin,line,story,score='',loot,payday,stamp,main,map,room}){
  return '<div class="dk-closed" style="'+room+'"><div class="dk-closed-room" aria-hidden="true"></div><div class="dk-closed-stage">'+rosette+'<div class="dk-closed-boss">'+boss.art+'</div><span class="dk-cannon" aria-hidden="true"></span><span class="dk-cannon r" aria-hidden="true"></span>'+scraps(34)+starRow(stars)+'</div>'+
-  '<div class="dk-folder"><h2 class="dk-stamp">Case <br>closed</h2><p class="dk-hired">'+(coin?'+'+coin+' coins. ':'')+line+'</p><p class="dk-story">'+story+'</p>'+chips(loot)+
+  '<div class="dk-folder"><h2 class="dk-stamp">Case <br>closed</h2><p class="dk-hired">'+(coin?'+'+coin+' coins. ':'')+line+'</p><p class="dk-story">'+story+'</p>'+score+chips(loot)+
   '<div class="dk-extras">'+(payday?'<button class="dk-ticket" data-action="payday" data-id="'+payday.id+'"><span><b>Payday</b>'+payday.name+'</span><span><b>6</b>moves</span></button>':'')+
   (stamp?'<button class="dk-post" data-action="stamp" data-id="'+stamp.id+'" aria-label="Bonus case. '+stamp.name+'">'+stamp.art+'<b>Bonus case</b></button>':'')+'</div>'+
   '<button class="dk-go" data-action="'+main.action+'"><span>'+main.label+'</span></button><button class="dk-link" data-action="'+map.action+'">'+map.label+'</button></div></div>';

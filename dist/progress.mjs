@@ -208,7 +208,7 @@ export function recordMove(s,board,frames,skill=false,tool=false,index=dayIndex(
  d.pieces+=count;d.combo=Math.max(d.combo,chain);
  for(const [k,n] of Object.entries({made,fired,paired})){st[k]+=n;d[k]+=n}
 }
-export function starsFor(b){return b.moves>=Math.ceil(b.initialMoves*.4)?3:b.moves>=Math.ceil(b.initialMoves*.15)?2:1}
+export function starsFor(b){return b.moves>=Math.ceil(b.initialMoves*.25)?3:b.moves>=Math.ceil(b.initialMoves*.1)?2:1}
 export function finishBoard(s,b,index=dayIndex()){
  if(b.rewarded||b.status==='playing')return false;
  b.rewarded=true;b.reward=0;
