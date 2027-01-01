@@ -88,7 +88,7 @@ for(let k=0;k<1000;k++){
   const plan=CAMPAIGN[level-1];
   CAMPAIGN[level-1]={...readPlan(row,k),moves:30};
   const s=makeLevel(level);
-  if(load(s)>limit||s.shape!==shape||types.some(t=>!s.obstacles.some(o=>o?.type===t))||rule==='-'&&slot!==9&&s.goals.length>4){if(plan)CAMPAIGN[level-1]=plan;continue}
+  if(load(s)>limit||s.shape!==shape||types.some(t=>!s.obstacles.some(o=>o?.type===t))||rule==='-'&&slot!==9&&s.goals.length>3){if(plan)CAMPAIGN[level-1]=plan;continue}
   rows.push(row);used.add([recipe,shape,extra].join('/'));last.set(shape,k);done=true;
  }
  if(!done)throw Error('No sheet for '+level);

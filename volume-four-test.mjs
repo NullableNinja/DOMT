@@ -169,6 +169,7 @@ for(let level=3001;level<=4000;level++){
  assert.equal(!!plan.fastener,slot===0||slot===6||debut&&(slot===1||slot===3));
  if(debut&&plan.fastener){assert.equal(plan.fastener,ids[Math.floor((level-3001)/250)]);assert.equal(plan.extra,'');assert.ok(plan.tier<2)}
  assert.ok(load(s)<=(level%50===0?5:debut?3:4),'Too many rules at '+level);
+ assert.ok(s.goals.length<=3,'Too many goals at '+level);
  assert.equal(s.boss!==null,slot===9);
  const isNew=ids.includes(plan.fastener);
  if(isNew){
