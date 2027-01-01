@@ -1,12 +1,14 @@
+import {pageHead,plain,pair} from './sheets.mjs';
 import {concepts,futureBoard} from './futures.mjs';
-import {makeLevel,OBSTACLES,POWER_RULES,POWERS,FOLDS,BOSSES,powerLesson,SHAPE_BY_ID} from './engine.mjs';
+import {makeLevel,OBSTACLES,POWER_RULES,POWERS,FOLDS,BOSSES,powerLesson,phaseRule,SHAPE_BY_ID} from './engine.mjs';
 import {combinationBoard,combinationRule,lesson} from './training.mjs';
 import {obstacleDrill,terrainDrill} from './drills.mjs';
-import {bonusInfo,bonusBoard} from './bonus.mjs';
+import {bonusInfo,bonusBoard,CAMPAIGN_BONUSES} from './bonus.mjs';
 import {paydayBoard} from './payday.mjs';
 import {shiftBoard,SHIFTS} from './shifts.mjs';
 import {gem,guideIcon} from './art.mjs';
-import {NEW_LAYOUTS} from './level-catalog.mjs';
+import {NEW_LAYOUTS,CAMPAIGN} from './level-catalog.mjs';
+import {bossPlan} from './curriculum.mjs';
 import {COMP} from './office.mjs';
 import {orders,assignments} from './orders.mjs';
 
@@ -37,7 +39,7 @@ add('payday','Bonuses','Payday','Mix the Popper and Rocket in the middle. Collec
  return Object.assign(s,{demoMove:{a,b:a+1}});
 },'Coin room');
 for(const {id,name,tip,level} of concepts){
- add('future-'+id,'Fasteners',name,tip,mark({clips:'∞',ticket:'③',blot:'◒',pin:'↻'}[id]),()=>futureBoard(id),'Level '+level)
+ add('future-'+id,level>2000?'Mail':'Fasteners',name,tip,mark({clips:'∞',ticket:'③',blot:'◒',pin:'↻',address:'➜',postage:'7',express:'⇄',letters:'⤓'}[id]),()=>futureBoard(id),'Level '+level)
 }
 for(const [tool,name,text] of [['cut','Scissors','Cut one tile or damage a layer.'],['cross','Crosscut','Cut a row and column together.'],['prism','Confetti','Clear every piece of a color.']]){
  add('tool-'+tool,'Tools',name,'Tap '+name+', then tap a tile. '+text,mark({cut:'✂',cross:'✚',prism:'✦'}[tool]),board(15));
@@ -77,16 +79,17 @@ for(const [i,c] of COMP.entries()){
  const target={cut:'snip one tile',cross:'cut a row and column',prism:'clear an element'}[c.tool];
  add('staff-'+i,'Staff',c.name+' · '+c.skill,'Tap '+c.skill+' and choose a tile to '+target+'. Clear '+c.cost+' pieces to recharge.',portrait(i),()=>Object.assign(makeLevel(15),{partner:i,charge:c.cost}),c.title);
 }
-for(const n of [...BOSSES.map((_,i)=>(i+1)*10),1000,2000]){
- const boss=BOSSES[(n/10-1)%BOSSES.length];
- add('boss-'+n,'Bosses',boss.name,n===2000?'The Shredder adds ribbons. At half health the wind reverses and frost joins the fight.':n===1000?'Wax seals arrive every three moves. At half health the wind reverses and frost joins the fight.':boss.ability,portrait(boss.sprite),board(n),'Level '+n);
+for(const n of [...BOSSES.map((_,i)=>(i+1)*10),1000,2000,3000]){
+ const index=(n/10-1)%BOSSES.length,boss=BOSSES[index],{tactic}=CAMPAIGN[n-1];
+ const swapped=tactic&&'Strikes with '+OBSTACLES[bossPlan(index,n===300,tactic).hazard].name.toLowerCase()+' every three moves. At half health: '+phaseRule({boss:index,finale:n===300,tactic});
+ add('boss-'+n,'Bosses',boss.name,n===3000?'The CEO hears one last case. Clear the permit. At half health the wind reverses and frost joins the scorched paper.':n===2000?'The Shredder adds ribbons. At half health the wind reverses and frost joins the fight.':n===1000?'Wax seals arrive every three moves. At half health the wind reverses and frost joins the fight.':swapped||boss.ability,portrait(boss.sprite),board(n),'Level '+n);
 }
-for(let n=1;n<=200;n++){
+for(let n=1;n<=CAMPAIGN_BONUSES;n++){
  const bonus=bonusInfo(n);
  add('bonus-'+n,'Bonuses',bonus.name,bonus.desc,mark('✦'),()=>Object.assign(bonusBoard(n),{previewBonus:true}),'Chapter '+n);
 }
 export const tests=new Map(trials.map(t=>[t.id,t]));
-export const categories=['All','Fasteners','Obstacles','Powers','Mixes','Folds','Terrain','Tools','Staff','Seals','Layouts','Bosses','Bonuses','Shifts'];
+export const categories=['All','Mail','Fasteners','Obstacles','Powers','Mixes','Folds','Terrain','Tools','Staff','Seals','Layouts','Bosses','Bonuses','Shifts'];
 export function newTrial(id){
  const row=tests.get(id),s=row.build();
  s.testId=id;s.charge??=0;s.uses??=0;s.partner??=0;
@@ -106,11 +109,12 @@ export function filterTrials(group,query,status,notes){
 }
 export function testRoom(group,status,notes,guide=true){
  const count=trials.filter(({id})=>notes[id]?.fun!=null&&notes[id]?.clear!=null).length;
- return '<section class="testroom sectionwrap"><div class="roomhero"><div><small>PLAYTEST · '+count+' / '+trials.length+' RATED</small><h1>Test room</h1><p>Pick a rule. Try it. Rate the fun and clarity. Your case file stays safe.</p><button class="secondary small-btn" data-action="book-demo">Preview storybook</button> <button class="secondary small-btn" data-action="extras">After Hours</button></div><button class="round" data-action="map" aria-label="Return to cases">×</button></div>'+
- '<div class="room-tools"><input type="search" placeholder="Find slime, rocket, gravity…" aria-label="Find a test" id="query"><select id="review" aria-label="Test ratings">'+[['all','Any rating'],['unrated','Unrated'],['review','Needs work']].map(([id,t])=>'<option value="'+id+'" '+(status===id?'selected':'')+'>'+t+'</option>').join('')+'</select></div>'+
+ return '<section class="sh-page testroom">'+pageHead('Test room',{small:count+' of '+trials.length+' rated'})+
+ '<p class="sh-note">Pick a rule, try it, rate it. Your own case stays safe.</p>'+
+ '<div class="room-tools"><input type="search" placeholder="Find slime, rocket…" aria-label="Find a test" id="query"><select id="review" aria-label="Test ratings">'+[['all','Any rating'],['unrated','Unrated'],['review','Needs work']].map(([id,t])=>'<option value="'+id+'" '+(status===id?'selected':'')+'>'+t+'</option>').join('')+'</select></div>'+
  '<div class="groups">'+categories.map(k=>'<button data-action="group" data-id="'+k+'" aria-pressed="'+(k===group)+'">'+k+'</button>').join('')+'</div>'+
- '<div class="room-links"><button data-action="jump">Level jump</button><button data-action="boardlab">Board studio</button><button data-action="roadmap">10K plan</button><button data-action="report">Export notes</button></div>'+
- '<div class="test-options"><h2 id="roomCount" aria-live="polite"></h2><button data-action="coaching" aria-pressed="'+guide+'">Show hints · '+(guide?'On':'Off')+'</button></div><div id="testlist"></div></section>'
+ '<div class="test-options"><h2 id="roomCount" aria-live="polite"></h2><button data-action="coaching" aria-pressed="'+guide+'">Show hints · '+(guide?'On':'Off')+'</button></div><div id="testlist"></div>'+
+ pair(plain('jump','Play any level'),plain('boardlab','Board studio'),plain('roadmap','10K plan'),plain('report','Export notes'),plain('book-demo','Sample storybook'),plain('extras','After Hours'))+'</section>'
 }
 export function rows(list,draw,notes){
  return list.map(t=>{

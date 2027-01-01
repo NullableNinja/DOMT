@@ -1,13 +1,20 @@
 import {validBenefits} from './benefits.mjs';
+import {validSchedule} from './schedule.mjs';
+import {validRewards} from './spend.mjs';
+import {validEvents} from './events.mjs';
 // Portable saves contain game data only. Never restore markup, authored copy,
 // modal state, transient animation events or identifiers supplied by the file.
 import {validRooms} from './renovate.mjs';
 import {rivalOpen} from './rival.mjs';
+import {sceneKey} from './redline-story.mjs';
 import {mixes,ownsPrint,secretAt} from './overtime.mjs';
 import {init,BADGES,dailyConfig} from './progress.mjs';
 import {COMP,BOSSES,EQUIPMENT} from './office.mjs';
 import {SHIFTS,countFor} from './shifts.mjs';
+import {isMail,validMail} from './mailroom.mjs';
 import {recoverPayday,COIN_CAP} from './payday.mjs';
+import {PACKS} from './soundpacks.mjs';
+import {TUNES} from './band.mjs';
 import {SHAPE_BY_ID,RECIPE_BY_ID,OBSTACLES,POWERS,FOLDS,legalMoves,findMatches,isSolid} from './engine.mjs';
 
 const MAX=4*1024*1024, LEVEL=100000000;
@@ -16,8 +23,8 @@ const basics=['intro','socket','mix','cargo','current','wind','seams','portals',
 const lessons=[...Object.keys(POWERS),'slime','foil'];
 const learned=new Set([...basics,...lessons,...Object.keys(OBSTACLES),...Object.keys(FOLDS).map(k=>'fold-'+k)]);
 const allowedStats='clears made fired paired bestChain score skills prisms dailies';
-const boardKeys='assisted concept superConfetti redline bonus schema level variant n rng colors mask tiles obstacles moves initialMoves goals score turn boss bossHP maxHP combo status shape recipe feature gravity seams portals current patches fold exits cargoStarts reserved phase phaseTurn finale permitFiled opening followUp partner charge uses introduced foldKind foldUsed shuffleUsed masteryCount masteryAward chargeBonus winBonus legacyRecruit day shift round bank seed jamRows rewarded reward personalBest first unlocked streakGift gift medals equipment stampBonus';
-const topKeys='benefits extras payday paydays stamps pin mastery version settings mode highest stars streak coins boosts companions equipped stats bests medals milestones days day seen certified finds records '+modes.join(' ');
+const boardKeys='boughtMoves assisted concept superConfetti redline bonus schema level variant n rng colors mask tiles obstacles moves initialMoves goals score turn boss bossHP maxHP combo status shape recipe feature gravity seams portals current patches fold exits cargoStarts reserved phase phaseTurn finale permitFiled opening followUp partner charge uses introduced foldKind foldUsed shuffleUsed masteryCount masteryAward chargeBonus winBonus legacyRecruit day shift round bank seed jamRows rewarded reward personalBest first unlocked streakGift gift medals equipment stampBonus';
+const topKeys='rewards schedule events benefits extras payday paydays stamps pin mastery version settings mode highest stars streak coins boosts companions equipped stats bests medals milestones days day seen certified finds records '+modes.join(' ');
 const assert=ok=>{if(!ok)throw new Error('This file is not a valid DOMT save.')};
 const isObject=x=>x!==null&&typeof x==='object'&&!Array.isArray(x)&&Object.getPrototypeOf(x)===Object.prototype;
 const int=(x,min=0,max=Number.MAX_SAFE_INTEGER)=>assert(Number.isSafeInteger(x)&&x>=min&&x<=max);
@@ -49,8 +56,9 @@ const trueValue=v=>assert(v===true);
 const empty=()=>({});
 function board(b,mode){
  if(b===null)return;
- shape(b,boardKeys);
+ shape(b,boardKeys+' tactic');
  if('assisted' in b){assert(mode==='journey'||mode==='replay');oneOf(b.assisted,[3,5])}
+ if('boughtMoves' in b){assert(mode==='journey'||mode==='replay');oneOf(b.boughtMoves,[5,10,15])}
  if('superConfetti' in b){assert(mode==='journey');bool(b.superConfetti)}
  assert(b.schema===2);
  int(b.level,1,LEVEL);int(b.variant,0,0xffffffff);int(b.rng,0,0xffffffff);
@@ -79,6 +87,11 @@ function board(b,mode){
  if(b.boss!==null){
   int(b.boss,0,BOSSES.length-1);int(b.maxHP,1,100000);
   integers(b,'phase',1,2);integers(b,'phaseTurn',0,b.turn);
+  if('tactic' in b){
+   shape(b.tactic,'hazard late twist');
+   for(const k of ['hazard','late'])if(k in b.tactic)known(b.tactic[k],OBSTACLES);
+   if('twist' in b.tactic)oneOf(b.tactic.twist,['','sideways','seams','reverse','belt']);
+  }
  }else assert(b.maxHP===0);
  int(b.bossHP,0,b.maxHP);
  const size=b.n*b.n,cell=i=>int(i,0,size-1);
@@ -132,12 +145,15 @@ function board(b,mode){
  }
  if('concept' in b){
   const c=b.concept;
-  assert(b.boss===null&&b.level>=1001&&b.level<=2000&&b.goals.length===1&&b.goals[0].kind==='concept');
-  shape(c,'id spots inks single');oneOf(c.id,['clips','ticket','blot','pin']);bool(c.single);
-  array(c.spots,5);c.spots.forEach(i=>{cell(i);assert(b.mask[i])});
-  assert(new Set(c.spots).size===c.spots.length&&c.spots.length==={clips:2,ticket:3,blot:1,pin:5}[c.id]);
-  array(c.inks,3);c.inks.forEach(n=>int(n,0,b.colors-1));
-  assert(b.goals[0].total===(c.id==='clips'?1:3)&&new Set(c.inks).size===c.inks.length&&c.inks.length===(c.id==='blot'?b.goals[0].done:0));
+  assert(b.boss===null&&b.level>=1001&&b.level<=10000&&b.goals.length===1&&b.goals[0].kind==='concept');
+  if(isMail(b))assert(b.level>2000&&b.level<=3000&&validMail(b));
+  else{
+   shape(c,'id spots inks single');oneOf(c.id,['clips','ticket','blot','pin']);bool(c.single);
+   array(c.spots,5);c.spots.forEach(i=>{cell(i);assert(b.mask[i])});
+   assert(new Set(c.spots).size===c.spots.length&&c.spots.length==={clips:2,ticket:3,blot:1,pin:5}[c.id]);
+   array(c.inks,3);c.inks.forEach(n=>int(n,0,b.colors-1));
+   assert(b.goals[0].total===(c.id==='clips'?1:3)&&new Set(c.inks).size===c.inks.length&&c.inks.length===(c.id==='blot'?b.goals[0].done:0));
+  }
  }else assert(!b.goals.some(g=>g.kind==='concept'));
  assert(b.status==='playing'?!b.rewarded&&b.moves>0:b.rewarded===true);
  assert((b.status==='won')===(b.boss!==null?b.bossHP===0:b.goals.every(g=>g.done===g.total)));
@@ -145,12 +161,12 @@ function board(b,mode){
  b.events=[];b.changedHazards=[];
 }
 function validate(s){
- shape(s,topKeys);assert(s.version===2);assert(validBenefits(s));
+ shape(s,topKeys);assert(s.version===2);assert(validBenefits(s)&&validSchedule(s)&&validRewards(s)&&validEvents(s));
  int(s.highest,1,LEVEL+1);int(s.coins);int(s.streak);oneOf(s.mode,[...modes,'payday']);
  dict(s.stars,id(1,LEVEL),v=>int(v,1,3));dict(s.bests,id(1,LEVEL),v=>int(v));
  dict(s.companions,id(0,COMP.length-1),v=>int(v,1));member(s.equipped);assert(s.companions[0]&&s.companions[s.equipped]);
  dict(s.medals,id(0,BADGES.length-1),trueValue);
- dict(s.milestones,k=>/^(?:[0-9]|[1-9][0-9]|1[0-9]{2})-(?:3|6|10)$/.test(k),trueValue);
+ dict(s.milestones,k=>/^(?:[0-9]|[1-9][0-9]|[12][0-9]{2})-(?:3|6|10)$/.test(k),trueValue);
  if('mastery' in s)dict(s.mastery,id(1,10000),trueValue);
  dict(s.seen,k=>learned.has(k),trueValue);
  dict(s.certified,k=>lessons.includes(k),trueValue);
@@ -172,11 +188,12 @@ function validate(s){
  if(s.pin!==undefined){int(s.pin,0,10000000);if(s.pin)assert(s.stamps[s.pin])}
  if('extras' in s){
   const x=s.extras;
-  shape(x,'rooms found read mixes rivals display');
+  shape(x,'rooms found read mixes rivals display redline');
   assert(validRooms(x.rooms));
-  dict(x.found,k=>id(1,200)(k)&&!!s.stars[k*10],trueValue);
+  dict(x.found,k=>id(1,300)(k)&&!!s.stars[k*10],trueValue);
   dict(x.mixes,k=>mixes.includes(k),trueValue);
   dict(x.rivals,k=>id(1,20)(k)&&rivalOpen(s,+k),v=>int(v,0,1e9));
+  if('redline' in x)dict(x.redline,sceneKey,trueValue);
   dict(x.read,id(1,12),trueValue);
   for(const k of Object.keys(x.read))assert(secretAt(s,+k));
   if('display' in x)assert(!s.pin&&ownsPrint(s,x.display));
@@ -187,8 +204,9 @@ function validate(s){
  shape(s.stats,allowedStats);for(const v of Object.values(s.stats))int(v);
  shape(s.boosts,'cut cross prism');for(const k of ['cut','cross','prism'])int(s.boosts[k]);
  const p=s.settings;
- shape(p,'theme music sound muted motion musicVolume soundVolume haptic training hints');
+ shape(p,'theme music sound muted motion musicVolume soundVolume haptic training hints soundPack musicPack');
  oneOf(p.theme,['light','dark']);int(p.musicVolume,0,100);int(p.soundVolume,0,100);
+ if('soundPack' in p)known(p.soundPack,PACKS);if('musicPack' in p)known(p.musicPack,TUNES);
  flags(p,'music sound muted motion haptic training hints');
  shape(s.days,'last run best');int(s.days.last,-2,1000000);int(s.days.run);int(s.days.best);
  if(s.day){

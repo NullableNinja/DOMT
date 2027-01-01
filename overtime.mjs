@@ -1,10 +1,12 @@
 // All collectible rules are derived from existing achievements or stable ids.
 // No prices, prose, sprite URLs or generated markup are stored in a save.
+import {isOpen,opensText} from './schedule.mjs';
 import {stage} from './theater.mjs';
 import {VOLUMES,REGIONS,DEPARTMENTS} from './office.mjs';
 import {rivalInfo,rivalWon} from './rival.mjs';
 import {roomCount,roomTier} from './renovate.mjs';
 import {stampArt} from './album.mjs';
+import {pageHead,plain,pair} from './sheets.mjs';
 
 export function prepareExtras(s){
  const x=s.extras??={};
@@ -82,7 +84,7 @@ const mistakes=[
  [16,'Byte','Pest Control','Found the bug. Built it a terrarium.'],
  [23,'CEO','Unpaid Intern','Asked for a raise. Approved it personally.']
 ];
-function printInfo(id){
+export function printInfo(id){
  const i=+id.slice(1),t=id[0],r=t==='r',h=t==='h',m=mistakes[i-1];
  const title=r?rush[i-1]:h?tales[i-1][0]:m[1];
  const type=r?'Rival portrait':h?'Holographic stamp':'Incorrect ID';
@@ -99,7 +101,7 @@ export function mailArt(i){
  const k=i-1;
  return '<span role="img" aria-label="'+tales[k][0]+'" class="ah-art" style="--x:'+k%3*50+'%;--y:'+Math.floor(k/3)*(100/3)+'%"></span>'
 }
-function printArt(id,draw){
+export function printArt(id,draw){
  const {i,t,title,sub}=printInfo(id);
  return '<span class="ah-print ah-'+t+'">'+(t==='r'?redPortrait(i):t==='h'?mailArt(i)+stampArt(i):draw(mistakes[i-1][0]))+
   '<span class="ah-nr">'+(t==='r'?'R':t==='h'?'H':'ID')+' · '+pad(i)+'</span><strong>'+title+'</strong>'+(t==='e'?'<small>'+sub+'</small>':'')+'</span>'
@@ -113,10 +115,10 @@ export function pinPrint(s,id){
  else{s.pin=0;s.extras.display=id}
  return true
 }
-const head=(title,sub,back='extras')=>'<header class="ah-header">'+'<button class="ah-back" data-action="'+back+'" aria-label="'+(back==='map'?'Back to cases':'Back to After Hours')+'">‹</button>'+'<div><small>'+sub+'</small><h1>'+title+'</h1></div></header>';
+const head=(title,small,back='extras')=>pageHead(title,{small,back,label:back==='map'?'Back to cases':'Back to After Hours'});
 export function printsPage(s,draw,seriesId='r',demo=false){
  const received=printIds.filter(id=>ownsPrint(s,id)),list=printIds.filter(id=>id[0]===seriesId);
- return '<section class="sectionwrap ah">'+head('Misprints',demo?'Sample collection · No rewards':received.length+' / '+printIds.length+' collected')+
+ return '<section class="sh-page ah">'+head('Misprints',demo?'Sample · No rewards':received.length+' / '+printIds.length+' collected')+
  '<div class="ah-filter">'+['Portraits','Foil stamps','Staff IDs'].map((label,k)=>'<button aria-pressed="'+('rhe'[k]===seriesId)+'" data-action="print-filter" data-id="'+'rhe'[k]+'">'+label+'</button>').join('')+'</div>'+
  '<p class="ah-guide">'+(demo?'Tap a sample to inspect its artwork.':({r:'Win Redline’s races to collect limited portraits.',h:'Stamp letters in Night Mail to reveal the foil artwork.',e:'Renovate a department to uncover a faulty employee badge.'})[seriesId])+'</p>'+
  '<div class="ah-prints">'+list.map(id=>{
@@ -133,7 +135,7 @@ export function printDetails(s,id,draw,demo=false){
 }
 export function mailPage(s,demo=false){
  const available=availableSecrets(s),seen=count(s.extras.read);
- return '<section class="sectionwrap ah">'+head('Night Mail',demo?'Sample edition · All letters open':seen+' / 12 letters stamped')+
+ return '<section class="sh-page ah">'+head('Night Mail',demo?'Sample · All open':seen+' / 12 stamped')+
  '<div class="ah-mail-cover">'+mailArt(1)+'<div><small>The midnight case files</small><h2>The Chair That Quit</h2></div></div>'+
  '<p class="ah-guide">'+(demo?'Read freely. Stamps and rewards stay in the sample.':'Open a letter to read it and stamp it for your collection. Tap a seal for its clue.')+'</p>'+
  '<div class="ah-mails">'+tales.map(([title,clue],k)=>{
@@ -151,20 +153,20 @@ export function letterPage(s,id,demo=false){
  '<div class="ah-letter-nav">'+(id>1?link('letter','‹ Previous',id-1,'ah-plain'):'')+link('close','Letters','','ah-plain')+(id<12&&(demo||secretAt(s,id+1))?link('letter','Next ›',id+1,'ah-plain'):'')+'</div></div>'
 }
 export function theaterSample(i,draw){
- return '<section class="sectionwrap ah ah-sample">'+head(REGIONS[i].name,'Sample · Chapter '+(i+1)+' / '+REGIONS.length)+
+ return '<section class="sh-page ah ah-sample">'+head(REGIONS[i].name,'Sample · Chapter '+(i+1)+' / '+REGIONS.length)+
  stage(i,draw,false)+'<div class="ah-skip">'+'<button class="ah-back" data-action="turn-sample" data-id="'+(i+REGIONS.length-1)%REGIONS.length+'" aria-label="Previous scene">‹</button>'+
  '<select aria-label="Choose a volume" id="playbill">'+VOLUMES.map((v,k)=>'<option value="'+k+'" '+(Math.floor(i/5)===k?'selected':'')+'>'+pad(k+1)+' · '+v+'</option>').join('')+'</select>'+'<button class="ah-back" data-action="turn-sample" data-id="'+(i+1)%REGIONS.length+'" aria-label="Next scene">›</button>'+'</div>'+
- '<p class="ah-guide">Lift a flap to find Pip. Replay to shuffle the hiding spots. Sample discoveries stay here.</p>'+link('book-demo','See it in the book')+link('journal','My storybook','','ah-plain')+'</section>'
+ '<p class="ah-guide">Lift a flap to find Pip. Replay to shuffle the hiding spots. Sample discoveries stay here.</p>'+pair(plain('book-demo','See it in the book'),plain('journal','My storybook'))+'</section>'
 }
 export function lobby(s,draw){
  const ready=availableSecrets(s).filter(i=>!s.extras.read[i]).length,won=series(20,i=>rivalWon(s,i)).filter(Boolean).length;
- const card=(action,sample,name,desc,art,cta)=>'<article class="ah-tile"><button data-action="'+action+'"><span class="ah-icon" aria-hidden="true">'+art+'</span><span><strong>'+name+'</strong><small>'+desc+'</small></span><em>›</em></button>'+link(sample,cta||'Try sample','','ah-sample-chip')+'</article>';
- return '<section class="sectionwrap ah ah-lobby">'+head('After Hours','Dept. of Matching Things  •  v2.4','map')+
- '<article class="ah-marquee"><button data-action="showtime" aria-label="Try a pop-up">'+mailArt(1)+'<span><small>✦ &nbsp; The paper theater &nbsp; ✦</small><strong>Where’s Pip?</strong><b>Try a pop-up &nbsp; ›</b></span></button></article>'+
- '<div class="ah-book-bar">'+link('journal','My book · '+count(s.extras.found)+'/'+REGIONS.length+' found','','ah-plain')+link('book-demo','Sample book','','ah-plain')+'</div>'+
- card('rivals','quick-race','Redline’s races',won+' of 20 portraits won',draw(24),'Practice')+
+ const racing=isOpen(s,'races');
+ const card=(action,sample,name,desc,art,cta)=>'<article class="ah-tile'+(action==='rivals'&&!racing?' later':'')+'"><button data-action="'+action+'"><span class="ah-icon" aria-hidden="true">'+art+'</span><span><strong>'+name+'</strong><small>'+desc+'</small></span><em>›</em></button>'+link(sample,cta||'Try sample','','ah-sample-chip')+'</article>';
+ return '<section class="sh-page ah ah-lobby">'+head('After Hours','','map')+
+ '<article class="ah-marquee"><button data-action="showtime" aria-label="Try a pop-up">'+mailArt(1)+'<span><small>Pip found in '+count(s.extras.found)+' of '+REGIONS.length+'</small><strong>Where’s Pip?</strong><b>Try a pop-up</b></span></button></article>'+
+ card('rivals','quick-race','Redline’s races',racing?won+' of 20 portraits won':opensText(s,'races'),draw(24),'Practice')+
  card('mail','mail-demo','Night Mail',ready?ready+(ready===1?' letter':' letters')+' to stamp':count(s.extras.read)+' of 12 letters stamped',envelope(1),'Read sample')+
  card('studio','studio-demo','Renovate HQ',roomCount(s)+' of 18 installed','<span class="ah-chair">'+mailArt(12)+'</span>','Free trial')+
  card('prints','sample-prints','Misprints',printIds.filter(id=>ownsPrint(s,id)).length+' of 38 collected',redPortrait(13),'See all art')+
- '<div class="ah-book-bar">'+link('testroom','Test room','','ah-plain')+link('shop','Supply shop','','ah-plain')+'</div></section>'
+ pair(plain('journal','My storybook'),plain('book-demo','Sample book'),plain('testroom','Test room'),plain('shop','Supply shop'))+'</section>'
 }

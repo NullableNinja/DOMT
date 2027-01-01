@@ -3,6 +3,8 @@
 import {DEPARTMENTS,COMP} from './office.mjs';
 import {worldStyle} from './book.mjs';
 import {BADGES} from './progress.mjs';
+import {tinyBall} from './ball.mjs';
+import {OUTFITS,ownsLook} from './spend.mjs';
 
 const routes=[
  ['Find the spare key',5,12,null,0,1,
@@ -56,7 +58,10 @@ const uniforms=[
  ['Field coat','Explorer','Finish 1 trip',(_,p)=>total(p)>0],
  ['Silk robe','Gold crown','Clear level 10',s=>!!s.stars?.[10]],
  ...[['Petal pink','Blossom'],['Sailor','Sun visor'],['Harvest','Maple leaf'],['Snow coat','Woolly hat']]
-  .map(([suit,hat],i)=>[suit,hat,seasonNames[i]+' trip',(_,p)=>!!(p.seasons&(1<<i))])
+  .map(([suit,hat],i)=>[suit,hat,seasonNames[i]+' trip',(_,p)=>!!(p.seasons&(1<<i))]),
+ // Bought with coins in the shop window. The order matches `look` in spend.mjs.
+ ...[['Chef’s whites','Chef’s hat'],['Trench coat','Fedora'],['Captain’s coat','Tricorne'],['Star robe','Wizard hat'],['Space suit','Helmet'],['Mirror suit','Mirror ball']]
+  .map(([suit,hat],i)=>[suit,hat,'In the shop',s=>ownsLook(s,8+i)])
 ];
 function blank(){return {crew:0,route:0,trip:null,last:null,field:{},seasons:0,suit:0,hat:0,badge:0,title:0,color:0}}
 export function prepStaff(s){
@@ -85,6 +90,7 @@ export function resetStaffDemo(){
  sample={highest:301,stars:Object.fromEntries(Array.from({length:300},(_,i)=>[i+1,i%3+1])),
   companions:Object.fromEntries(COMP.map(c=>[c.sprite,1])),equipped:0,coins:0,boosts:{cut:0,cross:0,prism:0},
   stats:{paired:28,prisms:11,clears:19307,made:128,bestChain:8,skills:27,dailies:7},medals:{0:true,1:true,2:true,3:true,4:true,5:true,6:true,7:true},streak:4};
+ sample.rewards={outfits:Object.fromEntries(OUTFITS.map(o=>[o.id,true]))};
  Object.assign(prepStaff(sample),{seasons:15,field:{0:1,2:10},last:{crew:2,route:0},hat:2,suit:2,title:2});
 }
 resetStaffDemo();
@@ -139,6 +145,7 @@ const cut=(fill,d)=>'<path fill="'+fill+'" d="M'+d+'Z"/>';
 const fold=(...cuts)=>cuts.map(([fill,d])=>cut(fill,d)).join('');
 const stud=(x,y,r,c)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/>';
 const white='#fff2ca',gold='#ffd260',shade='#9a521e';
+const star=(x,y,r)=>'<path fill="'+gold+'" d="M'+Array.from({length:10},(_,i)=>{const a=i*Math.PI/5,q=i%2?r*.45:r;return (x+q*Math.sin(a)).toFixed(1)+' '+(y-q*Math.cos(a)).toFixed(1)}).join('L')+'Z"/>';
 const garment=[
  null,
  ['#26163c','#532e62','#ee3552','#ff8794'],
@@ -147,7 +154,13 @@ const garment=[
  ['#a42e6c','#e46892','#87f2cd','#edffdf'],
  ['#254288','#3272c9','#d83134','#fa6971'],
  ['#753422','#9d6032','#76a74a','#abc83e'],
- ['#2f4676','#4a9ccb','#d1303f','#ff5c55']
+ ['#2f4676','#4a9ccb','#d1303f','#ff5c55'],
+ ['#cbbd9c','#fffaf0','#d8343c','#ff7a70'],
+ ['#4b3322','#a57a4c','#2e5f6b','#4f98a5'],
+ ['#1d2547','#33408a','#d8343c','#ff6b5e'],
+ ['#2c1f6b','#5a46c4','#ffc531','#ffe79a'],
+ ['#93a6bd','#f2f6fb','#ff7a2e','#ffb45c'],
+ ['#7b1f6e','#e0489c','#25c2b0','#a4fff0']
 ];
 function jacket(id){
  if(!id)return '';
@@ -171,6 +184,12 @@ function jacket(id){
   case 5:return coat+fold([white,'40 86 66 85 66 88 40 89'],[accent,'42 69 56 72 68 67 61 75 54 77 47 74'],[tip,'55 74 59 84 55 82 50 86']);
   case 6:return coat+fold([dark,'41 85 66 83 66 89 40 90'],[gold,'50 83 57 82 58 88 50 88'],[dark,'52 84 56 84 56 86 52 86']);
   case 7:return coat+fold([white,'40 87 66 86 66 91 39 91'],[accent,'39 67 55 68 70 65 68 72 49 75 45 87 38 85 45 74'],[tip,'39 67 55 68 70 65 51 72 45 72'],[white,'40 81 46 83 46 85 39 83']);
+  case 8:return coat+stud(50,80,1.5,accent)+stud(49,86,1.5,accent)+stud(59,79,1.5,accent)+stud(59,85,1.5,accent)+fold([dark,'39 88 66 86 66 88 39 90']);
+  case 9:return coat+fold([dark,'40 82 67 80 67 84 40 86'],[gold,'51 81 57 80.5 57 84 51 84.5'],[light,'42 67 36 73 46 78 50 70'],[light,'66 66 72 72 63 77 58 70']);
+  case 10:return coat+fold([gold,'42 67 46 67 52 90 49 90'],[gold,'66 66 63 66 57 90 60 90'],[gold,'32 78 39 83 38 85 31 80'],[white,'47 68 60 67 57 74 54 71 51 75'])+stud(47,80,1.3,gold)+stud(61,79,1.3,gold)+stud(49,86,1.3,gold)+stud(60,85,1.3,gold);
+  case 11:return coat+star(45,81,3.4)+star(61,86,3)+star(62,76,2.2)+star(47,89,2.2)+fold([gold,'39 89 66 88 66 91 38 91']);
+  case 12:return coat+fold(['#c9d5e3','44 75 64 74 63 84 45 85'],['#2a3550','46 76.5 55 76 55 79.5 46 80'],[accent,'36 79 41 82 40 85 34 82'])+stud(58.5,78,1.6,'#d8343c')+stud(58.5,82,1.6,gold)+stud(48.5,82.5,1.3,'#25c2b0')+fold(['#dfe7f0','39 66 68 64 70 69 54 74 39 71'],['#aebccd','39 69 54 72 70 67 70 69 54 74 39 71']);
+  case 13:return coat+Array.from({length:21},(_,i)=>{const x=41+(i%7)*4,y=77+Math.floor(i/7)*4.6;return '<rect x="'+x+'" y="'+y+'" width="2.8" height="3" rx=".5" fill="'+['#ffdf7c','#a4fff0','#fff','#ff9fd0'][(i*3+Math.floor(i/7))%4]+'"/>'}).join('')+star(64,71,3.4);
   default:return coat
  }
 }
@@ -183,7 +202,13 @@ const hats=[
  leaf('#22865c','#67c677')+Array.from({length:5},(_,i)=>'<g transform="rotate('+i*72+' 51 17)">'+fold(['#cf346e','51 17 43 9 45 3 50 1 57 4 57 11'],['#ff9fb3','51 17 43 9 45 3 50 1'])+'</g>').join('')+stud(51,17,5,gold)+stud(50,16,2,white),
  fold(['#256f71','20 31 35 18 70 16 85 28 67 32 35 36'],['#68d8ca','25 28 39 13 69 12 82 25'],['#f7f2c4','36 22 71 18 74 22 34 26'],['#099384','24 29 80 23 92 27 67 33 42 32'],['#54e4cc','27 28 80 23 92 26 57 30'])+stud(57,16,5,gold),
  leaf('#863d22','#dd6c1c')+fold(['#ca3426','56 29 34 20 38 14 32 4 47 11 52 0 59 10 71 4 68 12 75 16'],['#f55827','52 0 58 26 34 20 38 14 32 4 47 11'],['#ffbc3c','52 0 56 27 60 11'],['#ff8130','38 14 56 27 34 20']),
- fold(['#b71e3c','27 30 32 16 43 8 65 6 77 15 81 25'],['#ec3842','27 30 32 16 43 8 49 7 52 24'],['#dd2c2e','44 7 62 5 70 0 74 5 66 13'],[white,'26 25 81 19 84 28 27 34'],['#ffd795','27 25 56 27 84 20 84 28 27 34'])+stud(72,4,6,white)
+ fold(['#b71e3c','27 30 32 16 43 8 65 6 77 15 81 25'],['#ec3842','27 30 32 16 43 8 49 7 52 24'],['#dd2c2e','44 7 62 5 70 0 74 5 66 13'],[white,'26 25 81 19 84 28 27 34'],['#ffd795','27 25 56 27 84 20 84 28 27 34'])+stud(72,4,6,white),
+ '<path d="M33 25C19 22 20 3 36 5C39 -9 60 -12 65 1C82 -4 90 15 76 23L74 31L35 34Z" fill="#d9cdb4"/><path d="M33 22C21 19 23 4 37 7C41 -7 59 -9 63 4C78 0 85 14 73 20L71 24L36 27Z" fill="#fffaf0"/>'+fold(['#e9dfc9','43 8 46 23 48 23 46 7'],['#e9dfc9','60 6 60 21 62 21 64 6'],['#c9bb9b','34 25 74 21 74 30 35 34'],['#fffaf0','34 25 74 21 74 24 34 28']),
+ fold(['#33241a','14 31 36 22 72 18 92 24 82 31 54 35 30 36'],['#8a6238','14 29 36 21 72 17 92 22 74 27 34 31'],['#5f4226','31 27 35 7 52 3 72 4 77 21 56 27'],['#a57a4c','31 27 35 7 53 9 57 26'],['#c99a63','35 7 52 3 72 4 53 9'],['#1c3f49','31 21 56 20 76 15 77 21 57 27 31 28'],['#4f98a5','31 21 56 20 57 26 31 28']),
+ fold(['#141a33','13 25 28 9 50 1 74 7 92 20 76 31 52 26 32 34'],['#33408a','13 25 28 9 50 1 52 22'],['#232c5e','50 1 74 7 92 20 52 22'],[gold,'13 25 52 22 92 20 76 31 74 29 87 21 52 25 19 26 32 32 32 34'])+stud(51,13,5.4,'#fff2ca')+stud(49,12,1.3,'#141a33')+stud(53,12,1.3,'#141a33')+fold(['#fff2ca','48 16 54 16 53 20 49 20'],['#d8343c','74 8 86 -6 94 -4 82 10'],['#ff6b5e','74 8 86 -6 83 3']),
+ fold(['#1e1550','16 31 40 23 72 19 90 25 76 32 42 37'],['#5a46c4','16 30 40 22 72 18 90 24 54 30'],['#3c2d96','33 26 47 5 58 -16 66 -12 62 -4 75 22 56 27'],['#6d58dd','33 26 47 5 58 -16 56 27'],[gold,'32 22 56 22 74 17 75 22 56 27 33 28'])+star(48,14,4)+star(63,8,3)+star(57,-2,2.4),
+ '<path d="M32 30C40 13 66 13 76 28L54 24Z" fill="#2a3550"/><path d="M23 50C14 4 42 -6 56 -5C78 -4 92 12 82 48L77 46C82 24 73 12 54 12C36 12 27 26 29 50Z" fill="#aebccd"/><path d="M23 47C16 6 40 -5 55 -4C70 -4 80 4 83 16C74 4 64 3 53 4C38 5 27 16 29 47Z" fill="#fff"/><path d="M31 21C38 6 66 4 76 18L73 25C64 15 42 16 34 28Z" fill="#e59f1c"/><path d="M32 20C39 7 60 5 70 12C55 10 42 13 34 25Z" fill="#ffe79a"/>'+stud(26,49,5,'#ff7a2e')+stud(80,46,5,'#ff7a2e')+stud(25,48,2.4,'#ffd08a')+stud(79,45,2.4,'#ffd08a'),
+ fold(['#7b1f6e','29 28 52 24 78 21 78 27 53 31 30 34'],['#ff7cc0','29 28 52 24 78 21 78 24 53 28 29 31'])+'<path d="M54 24V18" stroke="#ffc531" stroke-width="5"/><g transform="translate(32.5 -17) scale(.43)">'+tinyBall+'</g>'+star(70,-8,6)
 ];
 function art(content,box='0 0 100 100'){
  return '<svg aria-hidden="true" focusable="false" viewBox="'+box+'">'+content+'</svg>'
@@ -191,6 +216,10 @@ function art(content,box='0 0 100 100'){
 function avatar(draw,p){
  return '<span class="sb-pip">'+draw(0)+art(jacket(p.suit)+hats[p.hat])+'</span>'
 }
+// Pip in a shop outfit, whatever he is wearing today.
+export const pipIn=(look,draw)=>avatar(draw,{suit:look,hat:look});
+export const wears=(s,look)=>{const p=prepStaff(s);return p.suit===look&&p.hat===look};
+export function wear(s,look){const p=prepStaff(s);if(look&&!uniforms[look]?.[3](s,p))return false;p.suit=p.hat=look;return true}
 export function dressedPip(s,draw){
  const p=prepStaff(s);
  return (p.suit||p.hat)?avatar(draw,p):draw(0)
@@ -222,7 +251,7 @@ function wardrobe(s,p,draw){
  return '<div class="sb-tailor"><div class="sb-mirror">'+avatar(draw,p)+'</div><div><small>Pip’s look</small><h2>'+uniforms[p.suit][0]+'</h2>'+
  '<strong>'+uniforms[p.hat][1]+'</strong><p>'+(s.equipped?'Equip Pip in Staff to see this on the map.':'Pip wears this on the map.')+'</p></div></div>'+
  '<p class="sb-note"><b>'+seasonNames[which]+' set</b> · '+(p.seasons&1<<which?'Yours to wear all year.':'Complete an expedition this season to keep both pieces.')+'</p>'+
- row(false)+row(true)
+ row(false)+row(true)+'<button class="sb-gold" data-action="window" data-id="outfits">Buy more outfits</button>'
 }
 
 function profile(s,p,draw){
