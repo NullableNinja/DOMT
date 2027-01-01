@@ -63,9 +63,9 @@ for(let l=1;l<=CAMPAIGN_LENGTH;l++){
 }
 assert.equal(Object.keys(s.companions).length,24);
 assert.equal((await roundTrip(s)).highest,CAMPAIGN_LENGTH+1);
-const end=board(s,3010);
+const end=board(s,CAMPAIGN_LENGTH+10);
 assert.equal(end.winBonus,30);assert.equal(end.chargeBonus,2);assert.equal(end.charge,26);
-assert.equal(end.moves,makeLevel(3010).moves+7);
+assert.equal(end.moves,makeLevel(CAMPAIGN_LENGTH+10).moves+7);
 for(const key of Object.keys(SHIFTS)){
  s.mode=key;let b=s[key]=shiftBoard(key);
  assert.deepEqual((await roundTrip(s))[key],b);

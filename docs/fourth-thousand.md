@@ -1,6 +1,6 @@
 # The Print Shop · Cases 3,001–4,000
 
-A hundred chapters, twenty new silhouettes and four rules about printing tomorrow's news. The volume is written, laid out and playable, but closed: a measured sample of about 100 cases is in `dist/press-budgets.mjs` and the other 900 have no move budget yet. Players keep the [long file](long-file.md) at 3,001–4,000 until the last one is in.
+A hundred chapters, twenty new silhouettes and four rules about printing tomorrow's news. The volume is written, laid out and playable, but closed: a measured sample of 99 cases is in `dist/press-budgets.mjs` and the other 901 have no move budget yet. Players keep the [long file](long-file.md) at 3,001–4,000 until the last one is in.
 
 ## The rules
 
@@ -21,7 +21,7 @@ The ink roller kept its pitch. Ignoring it usually means running out of moves (8
 
 Nothing can lock a board. The roller always has a plate to aim at, any action can set the next letter when it is the right size, Smudge only ever gets closer, and the plate refills like the rest of the sheet. The plate also adds legal moves and never removes one.
 
-Each rule starts on a quiet board and has three practice boards in the same chapter. Later it opens every chapter in its era and shares the seventh case with the earlier rules. Boards in a debut chapter use at most three rules. All others use at most four, except the boss at the end of each volume, which may use five.
+Each rule starts on a quiet board and has three practice boards in the same chapter. Later it opens every chapter in its era and shares the seventh case with the earlier rules. Boards in a debut chapter use at most three rules. All others use at most four, except the boss at the end of each volume, which may use five. No chapter repeats a sheet or a job, and no case repeats a sheet, job and extra rule from any of the 3,000 before it.
 
 ## Sample results
 
@@ -30,16 +30,26 @@ Each rule starts on a quiet board and has three practice boards in the same chap
 | Kind | Cases | Target wins | Wins | Target left | Left | Wins with 3 or fewer left | Turns | Median seconds |
 | --- | ---: | --- | ---: | --- | ---: | ---: | ---: | ---: |
 | First boards | 4 | 90–95% | 91.5% | up to 30% | 26.9% | 39.6% | 12.6 | 49 |
-| Openers, practice, breathers | 28 | 90–95% | 92.0% | up to 30% | 27.7% | 27.2% | 16.9 | 71 |
+| Openers, practice, breathers | 28 | 90–95% | 92.1% | up to 30% | 27.6% | 27.1% | 16.9 | 71 |
 | Regular | 43 | 78–88% | 81.2% | 10–20% | 19.9% | 39.0% | 19.6 | 86 |
-| Peak, every ninth case | 11 | 65–75% | 68.3% | up to 12% | 13.8% | 45.4% | 24.4 | 103 |
+| Peak, every ninth case | 11 | 65–75% | 68.2% | up to 12% | 14.0% | 46.0% | 24.1 | 104 |
 | Hard file, one per volume | 1 | 55–65% | 61.0% | up to 10% | 12.0% | 52.5% | 22.6 | 99 |
-| Boss | 12 | 72–82% | 75.8% | up to 15% | 15.0% | 41.8% | 23.9 | 114 |
-| All | 99 | | 82.4% | | 21.0% | 36.3% | 19.6 | 87 |
+| Boss | 12 | 72–82% | 75.5% | up to 15% | 15.2% | 43.0% | 23.5 | 112 |
+| All | 99 | | 82.3% | | 21.1% | 36.5% | 19.6 | 88 |
 
 97 of 99 cases are in their win range. Like the Mail Room, peaks and hard files miss the moves-left target by about two points. Boards with the new rules win 90–93% of the time. Letterpress boards leave the most moves (31%), because gathering four depends more on what falls. Every sampled case is also won by the built-in hints alone.
 
-UNSEEN Numbers for each case are in [fourth-thousand.csv](fourth-thousand.csv).
+A second group of 200 players the tuning never saw won 81.8% on the same 99 cases, against 82.3% for the first group. Their lowest was 61.5%, at 3,219, a peak.
+
+Numbers for each case are in [fourth-thousand.csv](fourth-thousand.csv).
+
+## Still to measure
+
+The other 901 cases need a run of `calibrate-press.mjs` and its repair pass. Start from the sample so its boards stay as they are:
+
+```sh
+gunzip -c docs/fourth-thousand-sample.jsonl.gz > /tmp/press.jsonl
+```
 
 ## Opening the volume
 

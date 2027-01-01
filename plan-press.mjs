@@ -12,7 +12,7 @@ const {makeLevel}=await import('./dist/engine.mjs');
 const {pressPlans}=await import('./dist/press-budgets.mjs');
 const {pressCutouts,readPlan}=await import('./dist/press-levels.mjs');
 const press=['roller','headline','lantern','plate'],mail=['address','postage','express','letters'];
-const size={roller:6,headline:10,lantern:5,plate:4,address:6,postage:8,express:6,letters:4};
+const size={roller:6,headline:10,lantern:5,plate:7,address:6,postage:8,express:6,letters:4};
 const kept=new Map(process.env.FRESH?[]:pressPlans.flatMap((row,k)=>row.endsWith(' -')?[]:[[k,row]]));
 const own=SHAPES.slice(-pressCutouts.length).map(s=>s.id);
 const whole=s=>s.n===9&&[3,4,5].every(r=>[3,4,5].every(c=>s.mask[r*9+c]));
@@ -26,7 +26,16 @@ const extras=['','seams','wind','current','restore','portals'];
 const clash={cargo:['wind','current','restore','portals'],'cargo-seams':extras.slice(1),seams:['seams'],wind:['wind'],current:['current'],restore:['restore'],portals:['portals'],fold:['seams','current','restore','portals']};
 // Mail rules keep the company they kept in the Mail Room.
 const partners={address:extras,postage:extras,express:['','seams','wind','portals'],letters:['','seams'],roller:['','seams','portals','current'],headline:extras,lantern:['','seams','current','restore','portals'],plate:['','seams','portals','current']};
-const used=new Set(CAMPAIGN.slice(2000,3000).map(c=>[c.recipe,c.shape,c.extra].join('/')));
+// A chapter never repeats a sheet or a job, and no case repeats a sheet, job and extra from anywhere before it.
+const used=new Set(CAMPAIGN.slice(0,3000).map(c=>[c.recipe,c.shape,c.extra].join('/')));
+const identity=row=>row.split(' ').slice(0,3).map(x=>x==='-'?'':x).join('/');
+for(const k of [...kept.keys()]){
+ const [recipe,shape]=kept.get(k).split(' '),from=k-k%10;
+ const twin=[...kept.keys()].some(j=>j<k&&j>=from&&kept.get(j).split(' ').slice(0,2).some((x,i)=>x===[recipe,shape][i]));
+ // A volume opens on its new sheet, so that chapter cannot use it twice.
+ const debut=k%50>0&&k%50<10&&shape===own[Math.floor(k/50)];
+ if(twin||debut||used.has(identity(kept.get(k)))){console.log('Measure '+(3001+k)+' again');kept.delete(k)}else used.add(identity(kept.get(k)));
+}
 const last=new Map();
 let n=20311;
 const rand=()=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return n/4294967296};
@@ -50,18 +59,21 @@ for(let k=0;k<1000;k++){
  }
  let recipe,pool,types=[],done=false;
  const spaced=(list,gap)=>{const ok=list.filter(x=>k-(last.get(x)??-99)>gap);return ok.length?ok:list};
- if(kept.has(k)){const row=kept.get(k),[r,shape]=row.split(' ');rows.push(row);last.set(shape,k);used.add(row.split(' ').slice(0,3).map(x=>x==='-'?'':x).join('/'));if(rule==='-'&&slot!==9)turn++;continue}
+ if(kept.has(k)){const row=kept.get(k),[r,shape]=row.split(' ');rows.push(row);last.set(shape,k);if(rule==='-'&&slot!==9)turn++;continue}
  for(let tries=0;tries<400&&!done;tries++){
   if(k===999){recipe='press';pool=[own[19]]}
   else if(rule!=='-'){recipe=slot===0?'pressrun':slot===1?'proof':slot===3?'secondproof':'typeset';pool=steady}
   else if(slot===9){recipe=guardians[(chapter+Math.floor(tries/40))%guardians.length];pool=roomy}
   else{recipe=jobs[(turn+Math.floor(tries/40)*7)%jobs.length];pool=roomy}
-  const spec=RECIPE_BY_ID[recipe],home=k%50===0||tries<200&&(k%50+volume)%9===0&&own[volume];
+  const spec=RECIPE_BY_ID[recipe],home=k%50===0||tries<200&&(k%50+volume)%9===0&&k<990&&own[volume];
   const shape=home?own[volume]:shuffle(spaced(pool,14))[0];
   const ban=clash[spec.feature]||[];
   let extra=rule==='-'?shuffle(extras.filter(x=>!ban.includes(x)))[0]:debut?'':shuffle(partners[rule])[0];
   if(k%50===0&&debut)extra='';
   if(used.has([recipe,shape,extra].join('/')))continue;
+  // Cases already measured later in the chapter count too.
+  const beside=[...rows.slice(k-slot),...Array.from({length:9-slot},(_,j)=>kept.get(k+1+j)).filter(Boolean)].map(x=>x.split(' '));
+  if(beside.some(x=>x[0]===recipe||x[1]===shape))continue;
   const room=limit-(extra?1:0)-(['obstacles','collect'].includes(spec.feature)?0:1)-(rule==='-'?0:1);
   const want=rule!=='-'?0:Math.min(room,slot===9?3:slot<3?2:slot<6?3:4);
   if(want<(rule==='-'&&spec.types.length?1:0))continue;

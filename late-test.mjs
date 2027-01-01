@@ -7,7 +7,7 @@ import {describeGoals,remaining} from './dist/objectives.mjs';
 assert.ok([3000,4000].includes(CAMPAIGN_LENGTH));
 assert.equal(SHAPES.length,CAMPAIGN_LENGTH/50+80);
 assert.equal(new Set(SHAPES.map(s=>s.id)).size,CAMPAIGN_LENGTH/50+80);
-assert.equal(Object.keys(NEW_LAYOUTS).length,62);
+assert.equal(Object.keys(NEW_LAYOUTS).length,CAMPAIGN_LENGTH/50+2);
 for(const [level,id] of Object.entries(NEW_LAYOUTS)){
  assert.equal(CAMPAIGN.findIndex(c=>c.shape===id)+1,+level);
  const mask=SHAPES.find(s=>s.id===id);
@@ -27,7 +27,7 @@ for(let k=300;k<CAMPAIGN_LENGTH;k+=10){
   previous.add(profile(c));
  }
 }
-assert.equal(previous.size-first,2700);
+assert.equal(previous.size-first,CAMPAIGN_LENGTH-300);
 for(const level of [301,308,320,389,601,800,909,999]){
  for(const variant of [0,1,321]){
   const overtime=makeLevel(level,variant,{overtime:true}),layout=endlessPage(level,variant);

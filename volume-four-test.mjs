@@ -150,8 +150,9 @@ console.log('Four rules, their drills and tool interactions passed.');
 
 /* Every case in the plan, calibrated or not, can be dealt, saved and won. */
 assert.equal(CAMPAIGN_LENGTH,4000);assert.equal(pressPlans.length,1000);assert.equal(SHAPES.length,160);
-const mixes=CAMPAIGN.slice(2000).map(c=>[c.recipe,c.shape,c.extra].join('/'));
-assert.equal(new Set(mixes).size,2000,'No board repeats a layout from this volume or the last');
+const mix=c=>[c.recipe,c.shape,c.extra].join('/'),before=new Set(CAMPAIGN.slice(0,3000).map(mix));
+for(let k=3000;k<4000;k++){assert.ok(!before.has(mix(CAMPAIGN[k])),'A sheet, job and extra come back at '+(k+1));before.add(mix(CAMPAIGN[k]))}
+for(let k=3000;k<4000;k+=10)for(const f of ['shape','recipe'])assert.equal(new Set(CAMPAIGN.slice(k,k+10).map(c=>c[f])).size,10,'Repeated '+f+' at '+(k+1));
 function load(s){
  const kinds=new Set(s.obstacles.filter(Boolean).map(o=>o.type));
  return kinds.size+[s.gravity.rotates,s.portals.length,s.current.length,s.seams.length,s.patches,s.fold,s.concept,s.cargoStarts.length].filter(Boolean).length;
