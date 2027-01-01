@@ -14,13 +14,14 @@
 .pictured .restoration{grid-column:1/-1}
 #modal .pictured :is(.creature,.sb-pip){width:66px;height:66px}
 #modal .dk-end:has(.pictured) h2{font-size:clamp(23px,7.3vw,34px)}.dk-end:has(.pictured) .dk-earned{font-size:27px}
-#modal .dk-go.long{font-size:23px}
+#modal .dk-end .dk-go.long{font-size:23px}#modal .dk-end{grid-template-columns:minmax(0,1fr)}
+@media(max-width:350px){#modal .dk-end .dk-go.long{font-size:20px;gap:8px}}
 /* Short phones put the picture beside the line, so the main button stays in view. */
 @media(max-height:740px) and (max-aspect-ratio:1/1){
  .dk-said.pictured{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:10px}.pictured .restoration{grid-column:auto}
  #modal .pictured>:is(.creature,.sb-pip){display:none}#modal .dk-end .dk-said.pictured p{font-size:15px;line-height:1.25}
  #modal .restoration{padding:4px 4px 5px}#modal .restoration b{font-size:14px;padding:5px 9px 2px;bottom:9px}
- #modal .pictured~.dk-loot{flex-wrap:nowrap;gap:5px}.pictured~.dk-loot span{padding:4px 8px;font-size:13px;white-space:nowrap}
+ #modal .pictured~.dk-loot{flex-wrap:nowrap;gap:5px}.pictured~.dk-loot span{padding:4px 7px;font-size:12px;letter-spacing:-.1px;white-space:nowrap}.pictured~.dk-loot span:last-child{flex:none}
  .dk-end:has(.pictured) .dk-earned{font-size:23px;gap:4px}
 }
 @media(max-height:620px) and (max-aspect-ratio:1/1){#modal .dk-end.win:has(.pictured){gap:8px}#modal .pictured~.sc-row{min-height:42px;padding-block:3px}#modal .pictured~.sc-row .sc-art{width:30px;height:30px}.pictured~.sc-row small{display:none}}
@@ -31,6 +32,11 @@
  .dk-end:has(.pictured) .dk-actions{position:sticky;bottom:10px;z-index:2}.pictured~.dk-loot span{padding:3px 9px;font-size:13px}
  .dk-said.pictured{grid-template-columns:150px minmax(0,1fr)}#modal .restoration{padding:4px}#modal .restoration b{font-size:14px;padding:5px 9px 2px;bottom:8px}.pictured .restoration{grid-column:auto}#modal .pictured>:is(.creature,.sb-pip){display:none}
 }
+
+/* A bonus case met on the way: Play and Maybe later stay in view on short screens. */
+@media(max-height:620px){#modal .brief-actions:has([data-action=path-later]){position:sticky;bottom:0;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding-top:8px}.brief-actions:has([data-action=path-later])>button{margin:0!important}.brief-actions:has([data-action=path-later]) .brief-links{display:none}}
+@media(max-height:620px){#modal:has(.ct-later) :is(.ct-rules p,.ct-note){display:none}#modal .ct-body:has(.ct-later){gap:10px;padding-bottom:14px}}
+
 /* ---- Coin pieces ---- */
 .coin-piece{position:absolute;left:-3%;bottom:-3%;width:46%;height:46%;display:flex;z-index:4;pointer-events:none;filter:drop-shadow(0 1.5px 1px #341400)}
 .cell:has(.flow-arrow,.exit-mark,.portal-label) .coin-piece{bottom:auto;top:-3%}
@@ -38,7 +44,7 @@
 .dk-purse .pay-coin{width:20px;height:20px}.dk-line .dk-purse b{min-width:2ch;font-size:18px;font-variant-numeric:tabular-nums}
 /* ---- Side stops on Home ---- */
 /* ---- World complete ---- */
-.wc{--wall:#1d5f5a;--wall2:#144641;position:relative;isolation:isolate;min-height:100svh;display:flex;flex-direction:column;align-items:center;gap:10px;padding:calc(18px + env(safe-area-inset-top)) 18px 0;overflow:hidden;background:var(--wall);color:#fff8ea;text-align:center;cursor:pointer}
+.wc{--wall:#1d5f5a;--wall2:#144641;position:relative;isolation:isolate;min-height:100svh;display:flex;flex-direction:column;align-items:center;gap:10px;padding:calc(18px + env(safe-area-inset-top)) 18px 0;overflow:hidden;overflow:clip;background:var(--wall);color:#fff8ea;text-align:center;cursor:pointer}
 .wc.big{--wall:#8f2233;--wall2:#6d1727}
 .wc>*{width:min(100%,520px);flex:none;margin-inline:auto}
 .wc p{margin:0}
@@ -71,7 +77,7 @@
  .wc{gap:7px;padding-top:calc(12px + env(safe-area-inset-top))}.wc-stage{gap:9px}#modal .wc h2{font-size:31px}#modal .wc header small{font-size:15px;margin-bottom:3px}
  #modal .wc-frame .print{--h:.5;aspect-ratio:2}.wc-frame{padding:7px 7px 32px;width:88%}.wc-frame>b{font-size:19px;bottom:6px}
  .wc-stars svg{width:28px;height:28px}.wc-stars b{font-size:28px}#modal .wc-story{font-size:15px;line-height:1.25}.wc-gains>span{min-height:34px;font-size:14px}.wc-gains .creature{width:30px;height:30px}.wc-gains{gap:5px}
- .wc-way{font-size:14px}.wc-foot{gap:7px;padding-block:8px calc(10px + env(safe-area-inset-bottom))}#modal .wc .dk-go{min-height:54px}.wc-next .print{width:64px}.wc-next b{font-size:17px}
+ .big .wc-strip{max-width:236px;margin-top:0}.big .wc-frame{width:80%}.wc-way{font-size:14px}.wc-foot{gap:7px;padding-block:8px calc(10px + env(safe-area-inset-bottom))}#modal .wc .dk-go{min-height:54px}.wc-next .print{width:64px}.wc-next b{font-size:17px}
 }
 @media(min-aspect-ratio:1/1) and (max-height:620px){
  .wc{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-content:center;column-gap:22px;gap:8px 22px;padding:12px max(18px,env(safe-area-inset-right)) 12px max(18px,env(safe-area-inset-left))}

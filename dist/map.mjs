@@ -115,8 +115,7 @@ export function storeyHTML(s,w,draw,{tough,ink=inkOf(w,s.highest),extras=''}={})
 // What waits above the newest storey: the next world, still folded flat.
 export function roofHTML(w){
  const next=w+1,level=next*WORLD;
- return '<button class="mp-pleats" data-action="map-locked" data-why="Beat level '+count(level)+' to unfold this world." tabindex="-1" aria-label="Next: '+storeyName(next)+', still folded up. Beat level '+count(level)+' to unfold it" style="'+standIn(next)+'"><span class="mp-slats" aria-hidden="true"><i></i><i></i><i></i></span><span class="mp-plate">'+plate(next)+'</span></button>'+
-  '<p class="mp-sky">Still folded up. Beat level '+count(level)+' to open it.</p>';
+ return '<button class="mp-pleats" data-action="map-locked" data-why="Beat level '+count(level)+' to unfold this world." tabindex="-1" aria-label="Next: '+storeyName(next)+', still folded up. Beat level '+count(level)+' to unfold it" style="'+standIn(next)+'"><span class="mp-slats" aria-hidden="true"><i></i><i></i><i></i></span><span class="mp-plate">'+plate(next)+'<small class="mp-wait">Folded up. Beat level '+count(level)+'.</small></span></button>';
 }
 
 /* ---- Cards opened from the map ---- */

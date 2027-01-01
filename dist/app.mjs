@@ -513,17 +513,15 @@ function offerIntro(then=null){
 /* ---- The way from one stop to the next. The order lives in stops.mjs. ---- */
 // World complete. It is marked as seen when its button is pressed, so closing the
 // app in the middle shows it once more and nothing else is lost.
-let afterWorld=null;
+// It always leads to the map, where the next floor unfolds.
 function offerWorld(then=null){
  const i=worldDue(save);
  if(i<0||!$('modal').hidden&&!then)return false;
- const b=save.journey,won=b?.level===(i+1)*10&&b.status==='won'?b:null,x=nextStop(save);
+ const b=save.journey,won=b?.level===(i+1)*10&&b.status==='won'?b:null;
  const gift=BOOST.findIndex(t=>t.id===won?.gift),hire=won?.unlocked;
  const gains=[hire!==undefined&&isOpen(save,'staff')?{art:creature(hire),text:COMP[hire].name+(save.companions[hire]>1?' · Rank '+save.companions[hire]:' joined you')}:null,
   gift>=0&&isOpen(save,'tools')?{art:icon(4+gift),text:'+1 '+BOOST[gift].name}:null,won?.reward?{art:coin,text:'+'+won.reward+' coins'}:null].filter(Boolean);
- afterWorld=then;
- const go=!then?'Continue':x.kind==='payday'?'Payday time':(i+1)*10===CAMPAIGN_LENGTH?'Begin endless':i===199?'Open the Mail Room':'Start world '+(i+2);
- modal(worldScreen(save,i,{gains,go}),false,'dk-dialog full world-dialog');
+ modal(worldScreen(save,i,{gains}),false,'dk-dialog full world-dialog');
  const root=$('modal').querySelector('.wc'),calm=!bossMotion();
  // Tapping the picture finishes the show at once.
  root.addEventListener('click',e=>{if(!e.target.closest('button'))root.classList.add('rush')});
@@ -531,7 +529,11 @@ function offerWorld(then=null){
  at(750,()=>sound('goal'));at(1500,()=>{sound('win');buzz(finishesFloor(i)?[30,35,65,40,90]:[30,35,65])});
  return true;
 }
-function worldDone(){const then=afterWorld;afterWorld=null;worldSeen(save);persist();closeModal();if(then)then();else homeNews()}
+function worldDone(){
+ worldSeen(save);lastSeen=standing(save);persist();closeModal();headHome();
+ // News waits until the floor is open.
+ mapNow()?.settled(()=>{if(tab==='map'&&$('modal').hidden)offerNews()});
+}
 // Everything between a finished stop and the next one, one thing at a time.
 function goOn(found=false){
  const more=()=>goOn(found);
@@ -584,6 +586,9 @@ function homeNews(){
  if(worldDue(save)>=0)lastSeen=standing(save);
  headHome();
  stats?.flush();if(codes&&cloud?.view().stage==='pending')cloud.run();
+ offerNews()
+}
+function offerNews(){
  if(!offerWorld()&&!offerIntro()&&!document.querySelector('.hm-recap')&&!offerFind())offerSafe();
 }
 function navigate(next){
@@ -1530,12 +1535,12 @@ function showResult(){
  if(!win){
   const taunt=s.boss==null?null:lossTalk(s);
   modal(lossSheet({title:'Out of moves',left:describeGoals(s).filter(g=>remaining(g)>0).map(g=>({art:goalArt(s,g),n:remaining(g),label:g.kind==='boss'?'HP':g.label})),mate:sceneOf(s)?bossFigure(24,'smug','portrait'):taunt?bossFigure(bossFor(s).sprite,taunt.mood,'portrait'):mate,
-   line:sceneOf(s)?.lose||taunt?.line||'The paper isn’t going anywhere. Take another run at it.',notes:lossHelp(save,s,campaign?emptyRow(save,had):''),aid:save.mode==='journey'?assistance(save,s):'',more:day||!trial&&price===null?null:{label:'Keep going: +5 moves · '+(trial?'Free':price+' coins'),disabled:!trial&&save.coins<price},map}),false,'dk-dialog sheet');
+   line:sceneOf(s)?.lose||taunt?.line||'The paper isn’t going anywhere. Take another run at it.',notes:lossHelp(save,s,campaign?emptyRow(save,had,!!s.lostStreak&&price!==null&&save.coins>=price):''),aid:save.mode==='journey'?assistance(save,s):'',more:day||!trial&&price===null?null:{label:'Keep going: +5 moves · '+(trial?'Free':price+' coins'),disabled:!trial&&save.coins<price},map}),false,'dk-dialog sheet');
   return;
  }
  if(campaign&&s.boss!==null){
   const boss=bossFor(s),chapter=page+1;
-  modal(bossWin({boss:{art:bossFigure(boss.sprite,'defeated')},stars,coin:earned,line:finale?'Delivered!':s.level===2000&&s.first?'Leave approved!':hire?bossFigure(s.unlocked,'happy','portrait')+hire.name+(save.companions[s.unlocked]>1?' reaches rank '+save.companions[s.unlocked]+'!':' is hired!'):'Chapter '+chapter+' is filed!',
+  modal(bossWin({boss:{art:bossFigure(boss.sprite,'defeated')},stars,coin:earned,line:finale?'Delivered!':s.level===2000&&s.first?'Leave approved!':hire?bossFigure(s.unlocked,'happy','portrait')+hire.name+(save.companions[s.unlocked]>1?' reaches rank '+save.companions[s.unlocked]+'!':' is hired!'):'World '+chapter+' is complete!',
    story:s.first?'':summary,score:'<div class="sc-beside">'+scoreSlip(s)+(s.first?ballRow(save,had):'')+'</div>',loot:goodies.filter(x=>!hire||!x.startsWith(hire.name)),
    // The world's own page comes next, then Payday. Nothing here needs choosing.
    payday:null,stamp:null,
