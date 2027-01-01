@@ -5,7 +5,7 @@
 .cell .concept-mark.train.car{inset:-1px;z-index:3;border:0;border-radius:0;box-shadow:none}
 .cell .concept-mark.train.car:not(.hush){z-index:0}
 .cell .concept-mark.train.car.wall{border-left:3px solid #ffce4f}
-.cell .concept-mark.train.car.hush{background:#161a4cb0}
+.cell .concept-mark.train.car.hush{background:#1b205a80}
 .cell .concept-mark.train.berth{border-width:3px;border-color:#ffce4f}
 .cell .concept-mark.train.berth.shh{border-color:#a9b4ec;border-style:dashed}
 .cell .concept-mark.train.berth.shh .punch-tab{filter:saturate(.45) brightness(.8)}
@@ -33,7 +33,7 @@
 .train .bed-tag b{color:#2a1a3a;font:900 clamp(13px,3.7vw,17px)/1 var(--title-font,system-ui);white-space:nowrap}
 .train.here .bed-tag{background:#ffce4f}
 /* Tunnel: dark where it could still be, light where it cannot. */
-.cell .concept-mark.train.dark{inset:-1px;z-index:3;border:0;border-radius:0;box-shadow:none;background:#120d2ea6}
+.cell .concept-mark.train.dark{inset:-1px;z-index:3;border:0;border-radius:0;box-shadow:none;background:#120d2e7a}
 .cell .concept-mark.train.lit{inset:-1px;z-index:0;border:0;border-radius:0;box-shadow:none;background:#ffe98a4d}
 .cell .concept-mark.train.looked{inset:-1px;z-index:4;border:0;border-radius:0;box-shadow:none}
 .train.looked .punch-tab{top:1px;left:1px;border-radius:50%;color:#1d1230}

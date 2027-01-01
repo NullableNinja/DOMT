@@ -68,14 +68,14 @@ function nextStop(s){
 
 /* ---- Timetable ---- */
 function layPlatform(s,tier){
- const {n,mask}=s,mid=n>>1,[w,rows]=globalThis.PLAT||[5,[mid,mid+1]],half=w>>1;
- return rows.flatMap(r=>Array.from({length:half*2+1},(_,k)=>r*n+mid-half+k)).filter(i=>mask[i]);
+ const {n,mask}=s,mid=n>>1,from=mid-2;
+ return [mid,mid+1].flatMap(r=>Array.from({length:5},(_,k)=>r*n+from+k)).filter(i=>mask[i]);
 }
 
 /* ---- Tunnel ---- */
 const steps=(n,a,b)=>Math.abs(a%n-b%n)+Math.abs(row(n,a)-row(n,b));
 function layTunnel(s,tier){
- const {n,mask}=s,mid=n>>1,[w,h]=globalThis.TUN||[[2,2],[2,2],[3,2],[3,2],[3,3]][tier],ok=reachable(n,mask);
+ const {n,mask}=s,mid=n>>1,[w,h]=[[2,2],[3,2],[3,3],[4,3],[4,4]][tier],ok=reachable(n,mask);
  return mask.flatMap((_,i)=>ok[i]&&Math.abs(i%n-mid)<=w&&Math.abs(row(n,i)-mid)<=h?[i]:[]);
 }
 // Where it could still be, going only by the numbers on show.
@@ -195,10 +195,10 @@ export function trainStatus(s){
  if(done===total)return {quiet:'Good night, everybody!',points:'Every station called at!',timetable:'All aboard!',tunnel:'Everything found!'}[c.id];
  if(s.status==='lost')return 'Out of moves · '+of;
  // One short line. A second one would push the board down in the middle of a game.
- if(c.id==='quiet'){const shh=c.quiet.flatMap((q,k)=>q?[k]:[]);return of+(shh.length>1?' · '+shh.length+' cars quiet':shh.length?' · '+cars[shh[0]]+' car quiet':' tucked in')}
+ if(c.id==='quiet'){const shh=c.quiet.flatMap((q,k)=>q?[k]:[]);return of+(shh.length>1?' · '+shh.length+' quiet':shh.length?' · '+cars[shh[0]]+' quiet':' tucked in')}
  if(c.id==='points'){const k=ticks(c,nextStation(c));return of+' · Station '+(k===1?'next':'in '+k)}
- if(c.id==='timetable')return of+(c.wait?' · Train in '+c.wait:' · Train is in!');
- return of+' found'+(c.clue.some(Boolean)?' · '+plural(suspects(s).length,'dark space'):'');
+ if(c.id==='timetable')return of+(c.wait?' · Train in '+c.wait:' · Load now!');
+ return of+(c.clue.some(Boolean)?' · '+plural(suspects(s).length,'dark space'):' found');
 }
 const place=(s,i)=>'row '+(row(s.n,i)+1)+', column '+(i%s.n+1);
 // Spoken after every move. A moving mark needs its new position.
@@ -293,7 +293,7 @@ export function validTrain(b){
    int(c.at,0,L-1)&&(c.way===1||c.way===-1)&&int(c.rail,0,1)&&int(c.last,-1,1)&&int(c.more,0,40)&&
    list(c.stops,0,2,k=>int(k,0,2*L-1)&&k%L!==c.at)&&unique(c.stops.map(k=>k%L))&&g.done+c.more+c.stops.length===g.total;
  }
- if(!list(c.spots,3,49,cell)||!unique(c.spots))return false;
+ if(!list(c.spots,3,size,cell)||!unique(c.spots))return false;
  if(c.id==='timetable')return int(c.wait,0,2)&&int(c.load,0,1000);
  return list(c.clue,c.spots.length,c.spots.length,d=>int(d,0,2*n))&&c.spots.includes(c.hide)&&
   c.spots.every((i,k)=>!c.clue[k]||c.clue[k]===steps(n,i,c.hide));

@@ -12,7 +12,7 @@ const {makeLevel}=await import('./dist/engine.mjs');
 const {trainPlans}=await import('./dist/train-budgets.mjs');
 const {trainCutouts,readPlan}=await import('./dist/train-levels.mjs');
 const train=['quiet','points','timetable','tunnel'],earlier=['roller','headline','lantern','plate','address','postage','express','letters'];
-const size={quiet:8,points:6,timetable:14,tunnel:4,roller:6,headline:10,lantern:5,plate:7,address:6,postage:8,express:6,letters:4};
+const size={quiet:8,points:6,timetable:20,tunnel:4,roller:6,headline:10,lantern:5,plate:7,address:6,postage:8,express:6,letters:4};
 const kept=new Map(process.env.FRESH?[]:trainPlans.flatMap((row,k)=>row.endsWith(' -')?[]:[[k,row]]));
 const own=SHAPES.slice(-trainCutouts.length).map(s=>s.id);
 const whole=s=>s.n===9&&[3,4,5].every(r=>[3,4,5].every(c=>s.mask[r*9+c]));
@@ -84,7 +84,7 @@ for(let k=0;k<1000;k++){
   const amount=rule!=='-'?0:slot===9?5:recipe==='rescue'?0:slot<3?6:slot<7?7:8;
   const collect=rule!=='-'||slot===9?0:slot>2&&rand()<.6?1:2;
   const colors=rule!=='-'||slot===9?5:slot===2||slot===7?6:5+(k%3===0);
-  const row=[recipe,shape,extra||'-',rule,Math.min(tier,4),amount,types.join('+')||'-',rule!=='-'?size[rule]:slot===9?450:0,collect,slot===9||rule!=='-'?0:35,50,colors,0,'-'].join(' ');
+  const row=[recipe,shape,extra||'-',rule,Math.min(tier,4),amount,types.join('+')||'-',rule!=='-'?size[rule]-(tier?0:{timetable:8,tunnel:1}[rule]||0):slot===9?450:0,collect,slot===9||rule!=='-'?0:35,50,colors,0,'-'].join(' ');
   const plan=CAMPAIGN[level-1];
   CAMPAIGN[level-1]={...readPlan(row,k),moves:30};
   const s=makeLevel(level);
