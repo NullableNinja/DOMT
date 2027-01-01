@@ -1,6 +1,6 @@
 # DOMT storybook map
 
-**13 of 30 floors illustrated** for levels 1–130. Each floor covers ten levels. Start at the glowing box on Floor 1 and scroll up.
+**18 of 30 floors illustrated** for levels 1–180. Each floor covers ten levels. Start at the glowing box on Floor 1 and scroll up.
 
 [Art brief and references](https://github.com/NullableNinja/DOMT/blob/claude/story-map-art/docs/story-map-art.md) · [Original three-floor stack](../art-source/map/stack-001-003.png)
 
@@ -13,7 +13,7 @@ The source files are opaque 1024 × 1536 RGB PNGs. The road enters and leaves ea
 - [x] Floors 1–3 approved together
 - [x] Floors 4–8 · Levels 31–80
 - [x] Floors 9–13 · Levels 81–130
-- [ ] Floors 14–18 · Levels 131–180
+- [x] Floors 14–18 · Levels 131–180
 - [ ] Floors 19–23 · Levels 181–230
 - [ ] Floors 24–28 · Levels 231–280
 - [ ] Floors 29–30 · Levels 281–300
@@ -39,14 +39,14 @@ The source files are opaque 1024 × 1536 RGB PNGs. The road enters and leaves ea
 - [x] [Floor 11](../art-source/map/map-011.png) — Balloons in the filing cabinet, tiered cake and mirror ball
 - [x] [Floor 12](../art-source/map/map-012.png) — Alarm clock, back-to-back chairs and day-night window
 - [x] [Floor 13](../art-source/map/map-013.png) — Rubber stamp, brass revolving door and hat stand
-- [ ] Floor 14 — Mailbox, pneumatic tubes and empty dovecote
-- [ ] Floor 15 — Rose desk, scalloped throne and trophy case
+- [x] [Floor 14](../art-source/map/map-014.png) — Mailbox, pneumatic tubes and empty dovecote
+- [x] [Floor 15](../art-source/map/map-015.png) — Rose desk, scalloped throne and trophy case
 
 ## Records · Levels 151–200
 
-- [ ] Floor 16 — Drawer staircase, rolling ladder and card wheel
-- [ ] Floor 17 — Bitten book, trolley of labels and reading lamp
-- [ ] Floor 18 — Magnifying glass, postage stamps and microscope
+- [x] [Floor 16](../art-source/map/map-016.png) — Drawer staircase, rolling ladder and card wheel
+- [x] [Floor 17](../art-source/map/map-017.png) — Bitten book, trolley of labels and reading lamp
+- [x] [Floor 18](../art-source/map/map-018.png) — Magnifying glass, postage stamps and microscope
 - [ ] Floor 19 — Archive freezer, conveyor belt and frozen pipes
 - [ ] Floor 20 — Steel shredder, paper ribbons and gears
 
