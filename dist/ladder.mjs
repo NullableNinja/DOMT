@@ -59,3 +59,10 @@ export function dealLadder(s,b){
 export function popStart(board,b){
  if(b.streakStart&&!b.turn)b.tiles.forEach((t,i)=>{if(t?.p==='row')board?.querySelector('[data-i="'+i+'"]')?.classList.add('gifted')});
 }
+/* ---- Everything a level can start with ---- */
+// A streak, a cup of cocoa, Pip's help and what the player brought share three places, so no mix
+// of them makes a level trivial. boost-report.mjs measures the fullest boards.
+export const PLACES=3;
+// [power, where it came from], in the order they were put down.
+export const startPowers=b=>[...(b.assisted===5?[['row','help']]:[]),...(b.streakStart?[['row','streak']]:[]),...(b.cocoa?[['bomb','cocoa']]:[])];
+export const roomFor=b=>Math.max(0,PLACES-startPowers(b).length);

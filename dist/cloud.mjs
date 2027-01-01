@@ -1,6 +1,7 @@
 import {keepsBenefits} from './benefits.mjs';
 import {keepsRewards} from './spend.mjs';
 import {keepsEvents} from './events.mjs';
+import {keepsCocoa} from './cocoa.mjs';
 // Opt-in sync. The cloud contains portable saves only. The local journal stays on
 // the phone. A fingerprint, not a second copy of the save, tracks the last sync.
 import {encodeSave,readSave} from './transfer.mjs';
@@ -41,7 +42,7 @@ async function checked(record){
  return {...record,local,hash:await fingerprint(encodeSave(local))}
 }
 function canAdvance(a,b){
- if(b.highest<a.highest||!keepsBenefits(a,b)||!keepsRewards(a,b)||!keepsEvents(a,b))return false;
+ if(b.highest<a.highest||!keepsBenefits(a,b)||!keepsRewards(a,b)||!keepsEvents(a,b)||!keepsCocoa(a,b))return false;
  for(const key of ['stars','stamps','bests','companions','mastery','paydays','finds','medals']){
   if(Object.keys(a[key]||{}).some(k=>b[key]?.[k]==null||b[key][k]<a[key][k]))return false
  }

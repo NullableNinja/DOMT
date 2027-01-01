@@ -37,6 +37,8 @@ import {coinArt} from './cashart.mjs';
 import {createTally} from './tally.mjs';
 import {repairNote} from './repairs.mjs';
 import {dealLadder,dropStep,caughtAt,straightWins,popStart} from './ladder.mjs';
+import {prepCocoa,keepStart} from './cocoa.mjs';
+import {createCocoa,cupButton,cupMark,cupArt} from './cocoa-ui.mjs';
 import {ballButton,ballRow,aboutBall,litTiles} from './ball.mjs';
 import {albumPage,setPage,setTop,parseSet,itemTarget,itemCard,claimSet,ownedItems,queueFinds,nextFind,dropFind,foundCard} from './collect.mjs';
 import {MOVE_PACK,movePrice,offersMoves,buyMoves,buy,use,using,paperOf,ownMoves,floors,addFloor,saveFor} from './spend.mjs';
@@ -494,10 +496,11 @@ function begin(l,mode='journey',variant=0,options=null,assist=false){
  b.partner=save.equipped;b.charge=0;b.uses=0;
  if(mode==='challenge'){b.day=today(save).id;save.day.attempts++}
  else prepBoard(save,b);
- openCase(save,b,assist);
+ openCase(save,b,assist);if(mode==='journey')keepStart(save.journey,b);
  b.initialMoves=b.moves;save[mode]=b;openBoard();
 }
 function openBoard(){
+ cocoa.serve(state());
  clearBoss();if(state()?.boss!=null)loadBoss(BOSSES[state().boss].sprite);
  $('announcer').textContent='';
  selected=booster=down=null;hints=[];tab='play';persist();enterLevel();
@@ -541,7 +544,7 @@ function offerWorld(then=null){
  const b=save.journey,won=b?.level===(i+1)*10&&b.status==='won'?b:null;
  const gift=BOOST.findIndex(t=>t.id===won?.gift),hire=won?.unlocked;
  const gains=[hire!==undefined&&isOpen(save,'staff')?{art:creature(hire),text:COMP[hire].name+(save.companions[hire]>1?' · Rank '+save.companions[hire]:' joined you')}:null,
-  gift>=0&&isOpen(save,'tools')?{art:icon(4+gift),text:'+1 '+BOOST[gift].name}:null,won?.reward?{art:coin,text:'+'+won.reward+' coins'}:null].filter(Boolean);
+  gift>=0&&isOpen(save,'tools')?{art:icon(4+gift),text:'+1 '+BOOST[gift].name}:null,won?.cup?{art:cupArt(1,false),text:'Hot cocoa'}:null,won?.reward?{art:coin,text:'+'+won.reward+' coins'}:null].filter(Boolean);
  modal(worldScreen(save,i,{gains}),false,'dk-dialog full world-dialog');
  const root=$('modal').querySelector('.wc'),calm=!bossMotion();
  // Tapping the picture finishes the show at once.
@@ -551,6 +554,7 @@ function offerWorld(then=null){
  return true;
 }
 function worldDone(){
+ if(save.journey?.cup)cocoa.given();
  worldSeen(save);lastSeen=standing(save);persist();closeModal();headHome();
  // News waits until the floor is open.
  mapNow()?.settled(()=>{if(tab==='map'&&$('modal').hidden)offerNews()});
@@ -607,16 +611,16 @@ function homeNews(){
  if(worldDue(save)>=0)lastSeen=standing(save);
  headHome();
  stats?.flush();daybook?.flush();if(codes&&cloud?.view().stage==='pending')cloud.run();
- offerNews()
+ offerNews();cocoa.farewell()
 }
 function offerNews(){
- if(!offerWorld()&&!offerIntro()&&!document.querySelector('.hm-recap')&&!offerFind())offerSafe();
+ if(!offerWorld()&&!cocoa.offer()&&!offerIntro()&&!document.querySelector('.hm-recap')&&!offerFind())offerSafe();
 }
 function navigate(next){
  tab=next;selected=booster=down=null;hints=[];closeModal();render();window.scrollTo(0,0)
 }
 function initialize(){
- init(save);today(save);prepareExtras(save);prepBenefits(save);prepSchedule(save);prepPath(save);eventNote=[prepEvents(save),vend(save)].filter(Boolean).join(' · ');
+ init(save);today(save);prepareExtras(save);prepBenefits(save);prepSchedule(save);prepPath(save);prepCocoa(save);eventNote=[prepEvents(save),vend(save)].filter(Boolean).join(' · ');
  if(save.journey?.status==='playing'){
   if(save.streak>=10&&!save.stars[save.journey.level])save.journey.superConfetti=true;
   else delete save.journey.superConfetti;
@@ -636,6 +640,9 @@ function initialize(){
  if(!save[save.mode])save.mode='journey';persist();
 }
 initialize();
+// Hot cocoa: the cup beside Play. See cocoa.mjs.
+const cocoa=createCocoa({save:()=>save,state:()=>state(),persist:()=>persist(),modal:(...x)=>modal(...x),close:()=>closeModal(),refresh:()=>{if(tab==='map')render()},
+ sound:x=>sound(x),buzz:x=>buzz(x),toast:x=>toast(x),playing:()=>tab==='play'&&$('modal').hidden});
 let owned=ownedItems(save);
 // Rivalry uses the disposable trial slot. Only a verified best score can
 // escape it. Locked rounds always open in practice, even through deep links.
@@ -792,7 +799,7 @@ function renderMap(){
  const wall=(save.extras.display?pinnedPrint(save,creature):'')+(save.pin?'<button class="desk-pin" data-action="album" aria-label="Pinned stamp">'+selectedStamp(save)+'</button>':'');
  const prize=using(save,'treasure'),calm=!bossMotion();
  document.body.classList.toggle('first-days',firstDays(save));
- $('main').innerHTML=homeView(save,creature,{clock:punchClock(save)});
+ $('main').innerHTML=homeView(save,creature,{clock:punchClock(save),cup:cupButton(save)});
  const root=$('main').firstChild;if(!root)return;
  mountMap(root,save,{draw:creature,calm,mate:dressedPip(save,creature),onWorld:w=>{mapPage=w;syncMusic()},
   extras:(wall?'<div class="hm-wall">'+wall+'</div>':'')+deskTreasure(prize,floors(save),prize==='tower'?'Paper tower':findGood('treasure',prize)?.name)});
@@ -894,7 +901,7 @@ function renderPlay(){
  const kicker=s.weekEvent?(s.practiceWeek?'Practice':s.weekEvent==='employee'?'Employee of the Week':'Redline’s Revenge'):race?(s.practiceRival?'Practice race':'Redline’s race'):s.testId?'Test room':s.payday?'Payday':day?'Daily edition':s.pass?'From a friend':s.shift?'Overtime':s.bonus?'Bonus case':s.lesson?'Training':test?'Practice':replay?'Replay':s.boss!==null?'Boss':'';
  $('main').innerHTML=playDesk({title,kicker,room:worldStyle(chapter-1),playing:s.status==='playing',
   board:'<div class="board-shell" id="boardShell"><div id="board" class="board" role="group" tabindex="-1" aria-label="Puzzle board, '+place.size(s)+'" aria-describedby="boardHelp"></div><p id="boardHelp" class="sr-only">'+BOARD_HELP+'</p><div id="overlay" class="board-overlay"></div></div>',
-  extra:'<div class="dk-line"><span id="boardstatus"></span><span id="boardNote"></span>'+caseCounter(save,s)+purse(s)+'<span class="dk-score"><span>Score </span><b id="score">'+s.score.toLocaleString()+'</b></span></div>'+(s.testId?testBar(s):''),
+  extra:'<div class="dk-line"><span id="boardstatus"></span><span id="boardNote"></span>'+cupMark(save,s)+caseCounter(save,s)+purse(s)+'<span class="dk-score"><span>Score </span><b id="score">'+s.score.toLocaleString()+'</b></span></div>'+(s.testId?testBar(s):''),
   ball:save.mode==='journey'?ballButton(save):'',
   tools:deskTools()});
  renderHUD(s);renderBoard(s);bindBoard();coach(s)
@@ -1125,7 +1132,7 @@ function openLevel(s){
  opening.shown=s.level===1&&!s.pass?[...opening.keys]:[];
  const desk=$('main').querySelector('.dk');
  desk.insertAdjacentHTML('beforeend',openingCall(s,goals,goalArt,notes[0]||(s.concept?goals[0].detail:'')));
- const call=desk.querySelector('.dk-call');call.focus({preventScroll:true});
+ cocoa.banner(desk,s);const call=desk.querySelector('.dk-call');call.focus({preventScroll:true});
  setTimeout(()=>{if(call.isConnected&&$('modal').hidden&&state()===s)startBoard()},notes.length||s.concept?4200:2600);
  return true;
 }
@@ -1149,7 +1156,7 @@ function startBoard(){
   for(const g of obstacleGroups(s))save.seen[g.type]=true;
  }
  if(save.mode==='journey'&&s.tiles.some(t=>t?.coin))save.seen.coins=true;
- persist();closeModal();music.scene(s.boss!==null,false,regionNum(s.level)-1);if(fresh)popStart($('board'),s);
+ persist();closeModal();music.scene(s.boss!==null,false,regionNum(s.level)-1);if(fresh){popStart($('board'),s);cocoa.pop($('board'),s)}
  if(s.lab&&!s.turn&&!s.practiceFold&&(!s.testId||coaching)){hints=[18,19];renderBoard(s)}
  coach(s);$('board')?.focus({preventScroll:true});
  if(s.practiceFold&&!s.foldUsed)chooseFold(s.practiceFold);
@@ -1626,13 +1633,13 @@ function showResult(){
    story:s.first?'':summary,score:caseLine(save,s)+'<div class="sc-beside">'+scoreSlip(s)+(s.first?ballRow(save,had):'')+'</div>',loot:goodies.filter(x=>!hire||!x.startsWith(hire.name)),
    // The world's own page comes next, then Payday. Nothing here needs choosing.
    payday:null,stamp:null,
-   main:{action:'next',label:worldDue(save)>=0?'See the picture':stopName(nextStop(save))},map:{action:'map',label:'Map'},room:worldStyle(page),after:sceneOf(s)?epilogue(sceneOf(s)):''}),false,'dk-dialog full');
+   main:{action:'next',label:worldDue(save)>=0?'See the picture':stopName(nextStop(save))},map:{action:'map',label:'Map'},room:worldStyle(page),after:sceneOf(s)?epilogue(sceneOf(s)):''}),false,'dk-dialog full');cocoa.result($('modal'),s);
   return;
  }
  const again=day||s.lab||replay,plainLine=summary==='One more piece of the office restored.';
  modal(winSheet({title:trial?'Practice, filed.':day?'Hot off the press!':replay&&s.personalBest?'New best!':'Level '+s.level+', filed.',stars,coin:earned,mate,line:plainLine&&caseLine(save,s,true)||summary,loot:goodies,notes:(plainLine?'':caseLine(save,s))+scoreSlip(s)+(campaign&&s.first?ballRow(save,had):''),
   main:{action:again?'retry':'next',label:again?'Play again':s.custom?'Another seed':campaign?stopName(nextStop(save)):'Level '+(s.level+1)},map,picture:campaign&&s.first?picture(save,s):''}),false,'dk-dialog sheet');
- $('modal').querySelector('.win .dk-go')?.insertAdjacentHTML('beforebegin',passButton(passFor(save,s)));
+ $('modal').querySelector('.win .dk-go')?.insertAdjacentHTML('beforebegin',passButton(passFor(save,s)));if(campaign)cocoa.result($('modal'),s);
  if(bossMotion()&&earned)countUp($('modal').querySelector('[data-count]'));
 }
 // Everyday and boss results have their own paper confetti.
@@ -1768,6 +1775,7 @@ document.addEventListener('click',e=>{let b=e.target.closest('[data-action]');if
   if(result.changed&&!studioDemo){noteFinds();persist();findSoon('badges-'+(studioDept+1))}
   return
  }
+ if(cocoa.act(a))return;
  const closed=closedFeature(save,b.dataset);
  if(closed){modal(laterCard(save,closed,creature,worldStyle(regionNum(save.highest)-1)),false,'dk-dialog');return}
  daybook?.tap(b.dataset,save.highest>1);

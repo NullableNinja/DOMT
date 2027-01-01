@@ -4,6 +4,7 @@ import {pursePay} from './coins.mjs';
 import {toughPay} from './tough.mjs';
 import {dropStep,straightWins} from './ladder.mjs';
 import {countGoals} from './events.mjs';
+import {giveCup,countWin} from './cocoa.mjs';
 // Save data and rewards stay independent of the view and the animation loop.
 import {NEW_CHAPTERS,BOSSES,COMP,officeStatus,EQUIPMENT} from './office.mjs';
 import {CLASSIC,CAMPAIGN_LENGTH} from './level-catalog.mjs';
@@ -270,7 +271,7 @@ export function finishBoard(s,b,index=dayIndex()){
    s.mastery[n]=true;b.masteryAward=true;b.reward+=20;
   }
   if(b.first){
-   s.highest=Math.max(s.highest,n+1);s.streak++;
+   s.highest=Math.max(s.highest,n+1);s.streak++;giveCup(s,b,index);countWin(s,b);
    if(b.boss!==null){
     b.unlocked=b.legacyRecruit||BOSSES[b.boss].recruit;
     s.companions[b.unlocked]=(s.companions[b.unlocked]||0)+1;
