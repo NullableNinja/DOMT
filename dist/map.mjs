@@ -1,5 +1,6 @@
 // The storybook map: one tall paper building, one storey per world, level 1 at the bottom.
 // Where everything stands and what it looks like. map-view.mjs scrolls it.
+import {toughKind,toughTag} from './tough.mjs';
 import {REGIONS,BOSSES} from './engine.mjs';
 import {DEPARTMENTS,VOLUMES} from './office.mjs';
 import {describeGoals} from './objectives.mjs';
@@ -84,12 +85,12 @@ const stars=n=>[1,2,3].map(i=>'<i'+(i<=n?' class="on"':'')+'>★</i>').join('');
 
 // The sentence a locked place answers with.
 export const whyLocked=x=>x.kind==='level'?'Level '+count(x.id)+' opens when you beat level '+count(x.id-1)+'.':(x.kind==='payday'?'Payday':'The bonus case')+' opens when you beat level '+count(x.after)+'.';
-function levelStop(s,x,here,draw,tough){
- const boss=x.boss?BOSSES[worldOf(x.id)%BOSSES.length]:null,open=x.state!=='locked',gold=x.id in assignments&&isOpen(s,'seals'),seal=gold&&s.mastery?.[x.id],hard=!boss&&!!tough?.(x.id);
+function levelStop(s,x,here,draw){
+ const boss=x.boss?BOSSES[worldOf(x.id)%BOSSES.length]:null,open=x.state!=='locked',gold=x.id in assignments&&isOpen(s,'seals'),seal=gold&&s.mastery?.[x.id],hard=toughKind(x.id);
  const label='Level '+count(x.id)+(boss?', '+boss.name:'')+(hard?', tough file':'')+(x.stars?', '+x.stars+' star'+(x.stars===1?'':'s'):'')+(gold?seal?', gold seal earned':', optional gold seal':'')+(open?x.stars?'':', ready':', locked');
  return {cls:(boss?'boss ':'')+(hard?'tough ':'')+(here?'now':x.state==='done'?'done':open?'open':'lock')+' d'+Math.min(6,String(x.id).length),label,
   attrs:'data-level="'+x.id+'" data-action="'+(!open?'map-locked':x.state==='done'?'map-stop':'map-level')+'"',
-  html:(boss?draw(boss.sprite):'')+'<b>'+x.id+'</b>'+(x.stars?'<small>'+stars(x.stars)+'</small>':'')+(hard?'<u>Tough</u>':'')+(gold?'<em'+(seal?' class="earned"':'')+'>✪</em>':'')};
+  html:(boss?draw(boss.sprite):'')+'<b>'+x.id+'</b>'+(x.stars?'<small>'+stars(x.stars)+'</small>':'')+toughTag(x.id)+(gold?'<em'+(seal?' class="earned"':'')+'>✪</em>':'')};
 }
 function sideStop(x,here){
  const pay=x.kind==='payday',say={ready:', ready',done:', done',skipped:', not played yet',locked:', locked'}[x.state];
@@ -97,20 +98,20 @@ function sideStop(x,here){
   attrs:'data-id="'+x.id+'" data-action="'+(x.state==='locked'?'map-locked':x.state==='ready'?'path-next':pay?x.state==='done'?'paydays':'payday':'stamp')+'"',
   html:(pay?coinArt():icon(7))+(x.state==='done'?'<u class="tick">✓</u>':'')};
 }
-export function stopsHTML(s,w,draw,{tough}={}){
+export function stopsHTML(s,w,draw){
  const due=placeOf(nextStop(s));
  return stopsFor(s,w).map(x=>{
-  const place=placeOf(x),[left,top]=spotOf(place),here=place===due,v=x.kind==='level'?levelStop(s,x,here,draw,tough):sideStop(x,here);
+  const place=placeOf(x),[left,top]=spotOf(place),here=place===due,v=x.kind==='level'?levelStop(s,x,here,draw):sideStop(x,here);
   return '<button class="mp-stop '+v.cls+'" tabindex="'+(here?0:-1)+'" data-place="'+place+'" '+v.attrs+(x.state==='locked'?' data-why="'+whyLocked(x)+'"':'')+(here?' aria-current="step"':'')+' aria-label="'+v.label+'" style="left:'+left+'%;top:'+top+'%">'+v.html+'</button>';
  }).join('');
 }
 const road=ink=>'<svg class="mp-road'+(ink?' mp-ink':'')+'" viewBox="0 0 200 300" aria-hidden="true"><path class="r1" d="'+ROAD+'"/><path class="r2" d="'+ROAD+'"/><path class="r3" d="'+ROAD+'"/>'+(ink?'<path class="paws" d="'+PRINTS+'"/>':'')+'</svg>';
 // One storey. Finished ones are a single picture; only the newest carries the grey print too.
-export function storeyHTML(s,w,draw,{tough,ink=inkOf(w,s.highest),extras=''}={}){
+export function storeyHTML(s,w,draw,{ink=inkOf(w,s.highest),extras=''}={}){
  const full=ink<=-4;
  return '<section class="mp-storey'+(full?' full':'')+'" data-world="'+w+'" aria-label="World '+count(w+1)+', '+storeyName(w)+'" style="--k:'+w+';'+standIn(w)+';--ink:'+inkEdge(ink)+(lightOf(w)?';--light:'+lightOf(w):'')+'">'+
   '<div class="mp-art" aria-hidden="true">'+(full?'':'<i class="mp-pic grey"></i>')+'<i class="mp-pic mp-ink"></i><i class="mp-frame"></i>'+(full?'':road(false))+road(true)+'</div>'+extras+
-  stopsHTML(s,w,draw,{tough})+'<h2 class="mp-plate">'+plate(w)+'</h2></section>';
+  stopsHTML(s,w,draw)+'<h2 class="mp-plate">'+plate(w)+'</h2></section>';
 }
 // What waits above the newest storey: the next world, still folded flat.
 export function roofHTML(w){

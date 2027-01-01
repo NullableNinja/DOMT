@@ -20,18 +20,19 @@ const fresh=(highest,day)=>{const s=base(highest);load(s,day);return s};
 const end=(status='won',boss=null)=>({status,boss,level:5});
 const wealth=s=>[s.coins,s.boosts.cut,s.boosts.cross,s.boosts.prism];
 
-// One stamp a day, for a win or a loss. Practice never stamps.
+// One stamp a day, for the first win. A loss and practice never stamp.
 {const d=at(2027,3,5),s=fresh(200,d);
- assert.match(finishLevel(s,end('lost'),0,d),/stamped · 1 day$/);assert.ok(freshStamp());assert.ok(!freshStamp());
+ assert.equal(finishLevel(s,end('lost'),0,d),'');assert.ok(!freshStamp());
+ assert.equal(finishLevel(s,end(),2,d),'Clocked in · 1 day');assert.ok(freshStamp('clock'));assert.ok(!freshStamp('clock'));assert.ok(freshStamp());assert.ok(!freshStamp());
  assert.equal(finishLevel(s,end(),2,d),'');assert.equal(cardView(s,d).list.length,1);
  s.mode='trial';assert.equal(finishLevel(s,end(),3,d+1),'');assert.equal(finishLevel(s,{...end(),practiceWeek:true},0,d+1),'');
- assert.match(finishLevel(s,{...end(),practiceWeek:false},0,d+1),/2 days/);assert.match(finishLevel(s,{...end('lost'),practiceRival:false},0,d+2),/3 days/);
+ assert.match(finishLevel(s,{...end(),practiceWeek:false},0,d+1),/2 days/);assert.match(finishLevel(s,{...end(),practiceRival:false},0,d+2),/3 days/);
  s.mode='journey';assert.equal(finishLevel(s,{status:'playing'},0,d+3),'');
 }
 // Any days count, in any order. Each prize is paid once.
 {const s=fresh(200,at(2027,1,1)),days=[31,2,17,5,9,28,3,11,20,1,15,26,7,30,22,13,24,18,6,10,29,4,8,12,14,16];
  const paidAt=[];
- for(const d of days){const day=at(2027,1,d);finishLevel(s,end('lost'),0,day);if(cardView(s,day).ready){paidAt.push(cardView(s,day).list.length);assert.ok(eventsReady(s,day));assert.ok(collect(s,'card',day))}assert.equal(collect(s,'card',day),'')}
+ for(const d of days){const day=at(2027,1,d);finishLevel(s,end(),0,day);if(cardView(s,day).ready){paidAt.push(cardView(s,day).list.length);assert.ok(eventsReady(s,day));assert.ok(collect(s,'card',day))}assert.equal(collect(s,'card',day),'')}
  assert.deepEqual(paidAt,CARD.map(c=>c[0]));assert.deepEqual(wealth(s),[120,1,1,0]);assert.deepEqual(seals(s),[monthOf(at(2027,1,1))]);
  const before=clone(wealth(s));
  // Into February, back to January, forward again and a reload each time.
@@ -48,7 +49,7 @@ const wealth=s=>[s.coins,s.boosts.cut,s.boosts.cross,s.boosts.prism];
  for(const day of [at(2027,5,1),at(2027,4,30),at(2027,5,2),at(2028,1,1),at(2027,5,2)])assert.equal(prepEvents(s,day),'');
  assert.equal(collect(s,'card',at(2027,4,30)),'');assert.deepEqual(wealth(s),[20,1,0,0]);
  // Back in April the card is still there and carries on toward the next prize.
- for(const d of [2,3,5,6,7])finishLevel(s,end('lost'),0,at(2027,4,d));
+ for(const d of [2,3,5,6,7])finishLevel(s,end(),0,at(2027,4,d));
  assert.match(collect(s,'card',at(2027,4,7)),/\+40 coins/);
  assert.equal(prepEvents(reload,at(2027,5,1)),'Event prizes paid · +20 coins · +1 Scissors');
 }
@@ -125,14 +126,14 @@ assert.deepEqual([grade(0)[1],grade(30)[1],grade(50)[1],grade(90)],[100,50,25,nu
 }
 // Arrivals. Veterans get everything at once and one card. Everyone else meets them one at a time.
 {for(const s of [base(1500),base(30)]){load(s,at(2027,1,4));assert.ok(['card','games','goals'].every(id=>isOpen(s,id)));assert.equal(dueIntro(s),null);assert.ok(newsDue(s));s.events.met=true;assert.ok(!newsDue(s))}
- const order=SCHEDULE.map(f=>f.id),mid=Object.fromEntries(SCHEDULE.slice(0,16).map(f=>[f.id,f.at]));
+ const order=SCHEDULE.map(f=>f.id),mid=Object.fromEntries(SCHEDULE.filter(f=>!['card','games','goals'].includes(f.id)).map(f=>[f.id,f.at]));
  const far=base(400);far.schedule={open:clone(mid)};load(far,at(2027,1,4));assert.ok(newsDue(far));
  const near=base(117);near.schedule={open:clone(mid)};load(near,at(2027,1,4));assert.ok(!newsDue(near));assert.ok(!isOpen(near,'games'));assert.equal(dueIntro(near).id,'card');
- assert.deepEqual(order.slice(-3),['card','games','goals']);
+ assert.deepEqual(order.slice(-2),['games','goals']);assert.ok(order.indexOf('card')<order.indexOf('staff'));
 }
 // The page: one red button, nothing that reads as loss or pressure, at any stage of the schedule.
-for(const open of [3,13,15,17,18,19])for(const d of [new Date(2027,0,6),new Date(2027,0,9)]){
- const s=base(140);s.schedule={open:Object.fromEntries(SCHEDULE.slice(0,open).map(f=>[f.id,f.at]))};load(s,dayIndex(d));
+for(const open of [2,13,15,17,18,19])for(const d of [new Date(2027,0,6),new Date(2027,0,9)]){
+ const s=base(140);s.schedule={open:Object.fromEntries((open===2?SCHEDULE.filter(f=>['shuffle','tools'].includes(f.id)):SCHEDULE.slice(0,open)).map(f=>[f.id,f.at]))};load(s,dayIndex(d));
  const html=eventsPage(s,draw,d);
  assert.ok((html.match(/ev-go red/g)||[]).length<=1);if(open===19)assert.match(html,/ev-go red/);
  assert.doesNotMatch(html,/undefined|NaN|null|\bmissed\b|\blost\b|hurry|expires|only \d|time left/i);

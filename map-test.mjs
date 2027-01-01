@@ -46,7 +46,7 @@ for(const highest of [1,37,147,2999,3458]){
  assert.match(html,/class="mp-pic grey"/);assert.doesNotMatch(full,/grey|map-locked/);
  assert.equal((html.match(/tabindex="0"/g)||[]).length,1);assert.equal((full.match(/tabindex="0"/g)||[]).length,0);
  assert.match(html,/aria-label="Level 150, Karen, locked"/);assert.match(html,/class="mp-stop side bonus/);assert.match(html,/class="mp-stop side pay lock"/);
- assert.match(storeyHTML(s,14,draw,{tough:l=>l===148}),/class="mp-stop tough lock[^>]*aria-label="Level 148, tough file, locked"/);
+ assert.match(storeyHTML(s,14,draw),/class="mp-stop tough lock[^>]*aria-label="Level 149, tough file, locked"/);
  assert.match(roofHTML(14),/Beat level 150 to unfold/);assert.match(roofHTML(WORLDS-1),/Volume 1</);assert.equal(storeyName(WORLDS+46),'Volume 47');
  assert.equal(whyLocked({kind:'payday',after:150}),'Payday opens when you beat level 150.');
  const card=stopCard(s,140,draw);assert.match(card,/Play again/);assert.match(card,/Level 140/);assert.doesNotMatch(card,/undefined|NaN/);

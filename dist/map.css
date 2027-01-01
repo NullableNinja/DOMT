@@ -57,7 +57,7 @@ body[data-page=map] #main{min-height:0}
 .mp-stop.side.now{box-shadow:0 5px 0 #4a2c80,0 0 0 5px #fff8ea,0 12px 18px #0e071380}.mp-stop.pay.now{box-shadow:0 5px 0 #04453f,0 0 0 5px #fff8ea,0 12px 18px #0e071380}
 .mp-stop u{position:absolute;right:-6px;bottom:-6px;text-decoration:none}
 .mp-stop .tick{width:22px;height:22px;border-radius:50%;background:#fff2d4;color:#0a5a53;font:900 14px/22px var(--copy-font)}
-.mp-stop.tough{box-shadow:0 4px 0 #9f1f2f,0 0 0 3px #d8343c,0 8px 10px #0e071370}.mp-stop.tough u{right:50%;bottom:-11px;translate:50%;padding:3px 6px 1px;border-radius:5px;background:#d8343c;color:#fff;font:800 11px/1 var(--title-font)}
+.mp-stop .tf-tag{bottom:-10px;min-width:44px;padding:4px 5px 2px;font-size:12px}.mp-stop.now .tf-tag{font-size:14px;bottom:-12px}.mp-stop.lock .tf-tag{background:#8f4a4c;box-shadow:0 2px 0 #5e3236}
 .mp-stop em{position:absolute;right:-7px;top:-8px;width:21px;height:21px;border-radius:50%;background:#dccba6;color:#7a6142;font:900 15px/22px var(--copy-font)}.mp-stop em.earned{background:var(--sun);color:#7a4608}
 
 /* ---- Pip, the ground and what is still folded ---- */
@@ -80,7 +80,7 @@ body[data-page=map] #main{min-height:0}
 
 /* ---- What stays put ---- */
 .hm>.mp-where{position:absolute;z-index:6;left:max(14px,calc(50% - 266px));top:calc(66px + env(safe-area-inset-top));display:flex;align-items:center;gap:7px;min-height:44px;padding:4px 15px 2px 11px;border-radius:22px;background:#35273d;color:#fff8ea;box-shadow:0 3px 0 #140c19,inset 0 0 0 2px #ffffff24;font-size:16px}
-.mp-where b{font:800 17px/1 var(--title-font)}.mp-where svg{width:22px;height:22px;margin-top:-3px}
+.mp-where i{font-style:normal}.mp-where b{font:800 17px/1 var(--title-font)}.mp-where svg{width:22px;height:22px;margin-top:-3px}
 [data-theme=light] .hm>.mp-where{background:#fff6e2;color:#2e1d2f;box-shadow:0 3px 0 #c9ac7d}
 .hm-front{position:absolute;z-index:6;left:0;right:0;bottom:0;display:grid;gap:12px;padding:34px max(14px,calc(50% - 226px)) 18px;background:linear-gradient(#1d122400,#1d1224c4 42%,#1d1224);pointer-events:none}
 .hm-front>*{pointer-events:auto}
@@ -91,10 +91,16 @@ body[data-page=map] #main{min-height:0}
 .hm .hm-play:active{transform:translateY(4px);box-shadow:0 1px 0 var(--redd)}
 .hm-hint{margin:0;text-align:center;font-size:15px;color:#ffe9c9}
 /* The calm slot: the punch clock when it is due, otherwise one thing that is waiting. */
-.hm-slot{display:flex;justify-content:center}.hm-slot:not(:has(*)){display:none}
-.hm-slot>[data-slot=clock]{flex:1}.hm-slot>[data-slot=clock]:empty{display:none}
-.hm-slot:has([data-slot=clock]:not(:empty)) .hm-due{display:none}
-.hm .hm-due{display:flex;align-items:center;gap:11px;width:100%;min-height:54px;padding:6px 14px 6px 10px;border-radius:12px;background:var(--sheet);color:var(--dye);box-shadow:0 4px 0 var(--edge),0 10px 16px #0e071366;text-align:left}
+.hm-slot{display:flex;gap:10px;justify-content:center}.hm-slot:not(:has(button)){display:none}
+.hm-slot>[data-slot=clock]{position:relative;flex:none}.hm-slot>[data-slot=clock]:empty{display:none}
+/* The punch clock lies on its side here: the clock, then its time card. */
+#app .hm-slot .pc{display:flex;align-items:center;width:auto;min-height:54px;filter:drop-shadow(0 5px 5px #0e071359)}
+.hm-slot .pc-art{width:54px;height:54px}
+.hm-slot .pc-slip{width:auto;min-width:74px;height:42px;margin:0 0 0 -7px;padding:3px 11px 0 15px;border-radius:0 6px 6px 0;box-shadow:inset 5px 0 4px -3px #2e1d2f66,0 3px 0 #cdb787}
+.hm-slot .pc-slip b{font-size:15px}.hm-slot .pc-ink{right:-7px;bottom:-8px}
+.hm-slot .pc-fed{position:absolute;left:54px;right:8px;bottom:1px;width:auto;height:6px;margin:0;box-shadow:0 0 0 1.5px #fff6e2}
+.hm-slot .pc-say{left:0;bottom:calc(100% + 12px)}
+.hm .hm-due{display:flex;align-items:center;gap:11px;flex:1;min-width:0;width:100%;min-height:54px;padding:6px 14px 6px 10px;border-radius:12px;background:var(--sheet);color:var(--dye);box-shadow:0 4px 0 var(--edge),0 10px 16px #0e071366;text-align:left}
 .hm-due>.art{flex:none;display:grid;place-items:center;width:42px;height:42px;font-size:38px}.hm-due>.art>*{width:40px!important;height:40px!important;margin:0!important}
 .hm-due b{display:block;font:800 18px/1.1 var(--title-font)}.hm-due small{display:block;font-size:14px;line-height:1.15;font-weight:700;color:var(--dye2)}.hm-due>i{margin-left:auto;font:800 24px/1 var(--title-font);font-style:normal}
 .hm-note{margin:0;padding:11px 16px;border-radius:8px;background:var(--sheet);color:var(--dye);box-shadow:0 4px 0 var(--edge);font-weight:800;text-align:center}
@@ -115,6 +121,8 @@ body[data-page=map] #main{min-height:0}
 .mp-list b{font:800 19px/1 var(--title-font)}.mp-list small{font-size:13px;line-height:1;font-weight:800;color:#8a4b08}
 #modal .mp-list button:disabled{background:var(--sheet2);color:var(--dye2);box-shadow:none;opacity:.7}#modal .mp-list [aria-current]{background:var(--sun);box-shadow:0 3px 0 var(--sund)}#modal .mp-list [aria-current] small{color:#5f3504}
 
+/* Beside the clock a small phone keeps the words and drops the picture. */
+@media(max-width:350px){.mp-where i{display:none}#app .mp-plate{translate:calc(-50% + var(--w)*.085) 62%}.hm-slot:has(.pc) .hm-due{padding-left:13px}.hm-slot:has(.pc) .hm-due>.art,.hm-slot:has(.pc) .hm-due>i{display:none}}
 @media(max-height:600px) and (max-aspect-ratio:1/1){
  .hm>.mp-where{top:calc(60px + env(safe-area-inset-top))}
  .hm .hm-play{min-height:60px}.hm-front{gap:9px;padding-top:26px;padding-bottom:12px}.hm-due{min-height:48px}.hm-hint{font-size:14px}

@@ -30,7 +30,7 @@ function paint(el,w){
  img.src=src;
 }
 
-export function mountMap(root,s,{draw,mate='',extras='',calm=false,tough,onWorld}={}){
+export function mountMap(root,s,{draw,mate='',extras='',calm=false,onWorld}={}){
  live?.stop();
  const $=q=>root.querySelector(q),box=$('.mp'),hold=$('.mp-storeys'),roof=$('.mp-roof'),pip=$('.mp-pip'),ground=$('.mp-ground'),tower=$('.mp-tower'),back=$('.mp-back'),pill=$('.mp-where'),front=$('.hm-front');
  const place=placeOf(nextStop(s)),top=worldOf(s.highest),shown=new Map();
@@ -67,7 +67,7 @@ export function mountMap(root,s,{draw,mate='',extras='',calm=false,tough,onWorld
 
  function build(w){
   const ink=inkOf(w,pending?was:s.highest),t=document.createElement('template');
-  t.innerHTML=storeyHTML(s,w,draw,{tough,ink,extras:w===top?extras:''});
+  t.innerHTML=storeyHTML(s,w,draw,{ink,extras:w===top?extras:''});
   const el=t.content.firstChild;
   if(pending&&fresh&&w===top)el.classList.add('folded');
   let after=null;for(const [k,x] of shown)if(k>w&&(!after||k<+after.dataset.world))after=x;
@@ -80,7 +80,7 @@ export function mountMap(root,s,{draw,mate='',extras='',calm=false,tough,onWorld
   const spare=[hi+1,lo-1].find(w=>w>=base&&w<=top&&!shown.has(w));
   for(const [w,el] of shown)if((w<lo-1||w>hi+1)&&!el.contains(document.activeElement)){el.remove();shown.delete(w)}
   const mid=Math.max(base,Math.min(top,Math.floor(heightNow())));
-  if(api.world!==mid){api.world=mid;if(pill)pill.querySelector('b').textContent='World '+count(mid+1);clearTimeout(quiet);quiet=setTimeout(()=>{if(!off)onWorld?.(mid)},700)}
+  if(api.world!==mid){api.world=mid;if(pill)pill.querySelector('span').textContent=count(mid+1);clearTimeout(quiet);quiet=setTimeout(()=>{if(!off)onWorld?.(mid)},700)}
   const y=roofH+n*S-(heightOf(place)-base)*S-Y;
   back?.classList.toggle('off',y>P.top-20&&y<H-P.bottom+10);
   if(spare!=null)queue();

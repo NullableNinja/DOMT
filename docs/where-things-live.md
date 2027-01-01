@@ -17,6 +17,7 @@ Benefits, the Drawer and After Hours are gone. Everything in them moved to one o
 | Rosettes | Benefits, The Shredder | The Shredder. The one you pick is worn on My badge |
 | Payday rooms | Drawer | On the map after each boss. The full list is in Events, Any day |
 | Redline’s races and practice races | After Hours | Events, Any day |
+| Punch clock and time card | Events | On the map, above Play. Events, This month shows the same card |
 | Case of the Day and errands | Daily tab | Events, Today |
 | Golden Paper | Benefits | HQ, My things, Collection |
 | Collection | Drawer | HQ, My things |
@@ -47,7 +48,7 @@ Benefits, the Drawer and After Hours are gone. Everything in them moved to one o
 
 ## Rules
 
-- One prompt at a time above Play. The punch clock has first claim on that space.
+- One prompt at a time above Play, next to the punch clock.
 - The Events tab opens with the first thing inside it. HQ, Staff and Shifts open on their own schedule.
 - Closed doors say which level opens them.
 - A level is a level. “Filed” stays on the win screen only. Bonus cases and the Case of the Day keep their names.
