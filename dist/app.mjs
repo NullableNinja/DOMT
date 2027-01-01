@@ -779,7 +779,7 @@ function stampClock(){
  clearTimeout(clockTimer);if(tab!=='map')return;
  if(!$('modal').hidden){clockTimer=setTimeout(stampClock,500);return}
  // The clock says it better than the message does.
- if(playClock($('main'),save,{sound,buzz,motion:save.settings.motion&&!matchMedia('(prefers-reduced-motion: reduce)').matches}))if($('toast').textContent.startsWith('Clocked in'))$('toast').classList.remove('show');
+ if(playClock($('main'),save,{sound,buzz,motion:save.settings.motion&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches}))if($('toast').textContent.startsWith('Clocked in'))$('toast').classList.remove('show');
 }
 const openPunch=()=>modal(punchSheet(save,creature),true,'dk-dialog pc-dialog');
 function openDrawer(){
