@@ -1,3 +1,4 @@
+import {validBenefits} from './benefits.mjs';
 // Portable saves contain game data only. Never restore markup, authored copy,
 // modal state, transient animation events or identifiers supplied by the file.
 import {validRooms} from './renovate.mjs';
@@ -15,8 +16,8 @@ const basics=['intro','socket','mix','cargo','current','wind','seams','portals',
 const lessons=[...Object.keys(POWERS),'slime','foil'];
 const learned=new Set([...basics,...lessons,...Object.keys(OBSTACLES),...Object.keys(FOLDS).map(k=>'fold-'+k)]);
 const allowedStats='clears made fired paired bestChain score skills prisms dailies';
-const boardKeys='superConfetti redline bonus schema level variant n rng colors mask tiles obstacles moves initialMoves goals score turn boss bossHP maxHP combo status shape recipe feature gravity seams portals current patches fold exits cargoStarts reserved phase phaseTurn finale permitFiled opening followUp partner charge uses introduced foldKind foldUsed shuffleUsed masteryCount masteryAward chargeBonus winBonus legacyRecruit day shift round bank seed jamRows rewarded reward personalBest first unlocked streakGift gift medals equipment stampBonus';
-const topKeys='extras payday paydays stamps pin mastery version settings mode highest stars streak coins boosts companions equipped stats bests medals milestones days day seen certified finds records '+modes.join(' ');
+const boardKeys='assisted concept superConfetti redline bonus schema level variant n rng colors mask tiles obstacles moves initialMoves goals score turn boss bossHP maxHP combo status shape recipe feature gravity seams portals current patches fold exits cargoStarts reserved phase phaseTurn finale permitFiled opening followUp partner charge uses introduced foldKind foldUsed shuffleUsed masteryCount masteryAward chargeBonus winBonus legacyRecruit day shift round bank seed jamRows rewarded reward personalBest first unlocked streakGift gift medals equipment stampBonus';
+const topKeys='benefits extras payday paydays stamps pin mastery version settings mode highest stars streak coins boosts companions equipped stats bests medals milestones days day seen certified finds records '+modes.join(' ');
 const assert=ok=>{if(!ok)throw new Error('This file is not a valid DOMT save.')};
 const isObject=x=>x!==null&&typeof x==='object'&&!Array.isArray(x)&&Object.getPrototypeOf(x)===Object.prototype;
 const int=(x,min=0,max=Number.MAX_SAFE_INTEGER)=>assert(Number.isSafeInteger(x)&&x>=min&&x<=max);
@@ -49,6 +50,7 @@ const empty=()=>({});
 function board(b,mode){
  if(b===null)return;
  shape(b,boardKeys);
+ if('assisted' in b){assert(mode==='journey'||mode==='replay');oneOf(b.assisted,[3,5])}
  if('superConfetti' in b){assert(mode==='journey');bool(b.superConfetti)}
  assert(b.schema===2);
  int(b.level,1,LEVEL);int(b.variant,0,0xffffffff);int(b.rng,0,0xffffffff);
@@ -94,11 +96,13 @@ function board(b,mode){
   }
   assert((t!==null)===(b.mask[i]&&!isSolid(b,i)));
   if(t!==null){
-   shape(t,'c p cargo');flags(t,'cargo');
+   shape(t,'c p cargo gilded');flags(t,'cargo');
+   if('gilded' in t)assert((mode==='journey'||mode==='replay')&&t.gilded===true&&!t.cargo&&!t.p);
    if(t.cargo)assert(t.c===-1&&t.p===null);
    else {int(t.c,0,b.colors-1);if(t.p!==null)power(t.p)}
   }
  }
+ assert(b.tiles.filter(t=>t?.gilded).length<=1);
  if(b.fold!==null){
   shape(b.fold,'gate cells opened');cell(b.fold.gate);bool(b.fold.opened);
   array(b.fold.cells);b.fold.cells.forEach(cell);
@@ -120,24 +124,33 @@ function board(b,mode){
  for(const e of b.portals){shape(e,'from to');cell(e.from);cell(e.to)}
  array(b.goals,6);assert(b.goals.length>0||b.boss!==null);
  for(const g of b.goals){
-  shape(g,'kind total done c');oneOf(g.kind,['color','cargo','seams','restore','obstacles','unfold']);
+  shape(g,'kind total done c');oneOf(g.kind,['concept','color','cargo','seams','restore','obstacles','unfold']);
   int(g.total,1,10000);int(g.done,0,g.total);
   if(g.kind==='color'||'c' in g)int(g.c,0,b.colors-1);
   if(g.kind==='unfold')assert(b.fold!==null);
   if(g.kind==='restore')assert(b.patches!==null);
  }
+ if('concept' in b){
+  const c=b.concept;
+  assert(b.boss===null&&b.level>=1001&&b.level<=2000&&b.goals.length===1&&b.goals[0].kind==='concept');
+  shape(c,'id spots inks single');oneOf(c.id,['clips','ticket','blot','pin']);bool(c.single);
+  array(c.spots,5);c.spots.forEach(i=>{cell(i);assert(b.mask[i])});
+  assert(new Set(c.spots).size===c.spots.length&&c.spots.length==={clips:2,ticket:3,blot:1,pin:5}[c.id]);
+  array(c.inks,3);c.inks.forEach(n=>int(n,0,b.colors-1));
+  assert(b.goals[0].total===(c.id==='clips'?1:3)&&new Set(c.inks).size===c.inks.length&&c.inks.length===(c.id==='blot'?b.goals[0].done:0));
+ }else assert(!b.goals.some(g=>g.kind==='concept'));
  assert(b.status==='playing'?!b.rewarded&&b.moves>0:b.rewarded===true);
  assert((b.status==='won')===(b.boss!==null?b.bossHP===0:b.goals.every(g=>g.done===g.total)));
  if(b.status==='playing')assert(!findMatches(b).length&&legalMoves(b,1).length>0);
  b.events=[];b.changedHazards=[];
 }
 function validate(s){
- shape(s,topKeys);assert(s.version===2);
+ shape(s,topKeys);assert(s.version===2);assert(validBenefits(s));
  int(s.highest,1,LEVEL+1);int(s.coins);int(s.streak);oneOf(s.mode,[...modes,'payday']);
  dict(s.stars,id(1,LEVEL),v=>int(v,1,3));dict(s.bests,id(1,LEVEL),v=>int(v));
  dict(s.companions,id(0,COMP.length-1),v=>int(v,1));member(s.equipped);assert(s.companions[0]&&s.companions[s.equipped]);
  dict(s.medals,id(0,BADGES.length-1),trueValue);
- dict(s.milestones,k=>/^(?:[0-9]|[1-9][0-9])-(?:3|6|10)$/.test(k),trueValue);
+ dict(s.milestones,k=>/^(?:[0-9]|[1-9][0-9]|1[0-9]{2})-(?:3|6|10)$/.test(k),trueValue);
  if('mastery' in s)dict(s.mastery,id(1,10000),trueValue);
  dict(s.seen,k=>learned.has(k),trueValue);
  dict(s.certified,k=>lessons.includes(k),trueValue);
@@ -161,7 +174,7 @@ function validate(s){
   const x=s.extras;
   shape(x,'rooms found read mixes rivals display');
   assert(validRooms(x.rooms));
-  dict(x.found,k=>id(1,100)(k)&&!!s.stars[k*10],trueValue);
+  dict(x.found,k=>id(1,200)(k)&&!!s.stars[k*10],trueValue);
   dict(x.mixes,k=>mixes.includes(k),trueValue);
   dict(x.rivals,k=>id(1,20)(k)&&rivalOpen(s,+k),v=>int(v,0,1e9));
   dict(x.read,id(1,12),trueValue);

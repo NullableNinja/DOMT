@@ -1,3 +1,4 @@
+import {cutouts,drawBenefits} from './benefits-levels.mjs';
 // Layouts are original authored cut-paper silhouettes. Procedural recipes populate them.
 const make=(id,name,rows,description)=>({id,name,n:rows.length,rows,mask:rows.join('').split('').map(x=>x==='1'),description});
 export const SHAPES=[
@@ -121,6 +122,7 @@ SHAPES.push(...[
  ['Hour wheel','579b5b975','Two windows divide the clock face.'],
  ['Twin desks','999bb9bbb','Two legs share a single long counter.']
 ].map(row=>dieCut(...row)));
+SHAPES.push(...cutouts.map(row=>dieCut(...row)));
 export const SHAPE_BY_ID=Object.fromEntries(SHAPES.map(o=>[o.id,o]));
 const recipe=(id,name,description,shapes,types,feature,moves,amount)=>({id,name,description,shapes,types,feature,moves,amount});
 export const RECIPES=[
@@ -197,6 +199,7 @@ RECIPES.push(
  recipe('unlock','Locked Pocket','Match beside the paper gate twice to open it.',['fold-margin'],[],'fold',22,0),
  recipe('seal','Foil Practice','Use a rocket or another power on the foil.',['postcard'],['foil'],'obstacles',22,2)
 );
+RECIPES.push(recipe('benefits','Benefits card','Help Pip check the benefits ledger.',['union-badge'],[],'collect',24,0));
 export const RECIPE_BY_ID=Object.fromEntries(RECIPES.map(o=>[o.id,o]));
 // Journey sheets are authored as a sequence. Seed offsets let us certify one board
 // without changing the layout of any other level or any Board Laboratory seed.
@@ -447,7 +450,7 @@ const volumes=[
 ].map(r=>r.split(' '));
 const crossTraining=['wind','current','portals','seams','restore'];
 const arrivals=['row','plane','bomb','col','prism','stamp','kite','fan','crane'];
-export const NEW_LAYOUTS=Object.fromEntries(SHAPES.slice(78).map((s,i)=>[i<14?301+50*i:Math.min(326+100*(i-14),976),s.id]));
+export const NEW_LAYOUTS=Object.fromEntries(SHAPES.slice(78,100).map((s,i)=>[i<14?301+50*i:Math.min(326+100*(i-14),976),s.id]));
 function drawCampaign(){
  const premieres=new Map(Object.entries(NEW_LAYOUTS).map(([n,id])=>[id,+n]));
  const filed=new Set(CAMPAIGN.map(c=>[c.recipe,c.shape,c.extra].join('/')));
@@ -498,6 +501,7 @@ function drawCampaign(){
  }
 }
 drawCampaign();
+drawBenefits(CAMPAIGN,SHAPES,RECIPE_BY_ID,page,NEW_LAYOUTS);
 export const CAMPAIGN_LENGTH=CAMPAIGN.length;
 // Budgeted case data [seed, move limit, colors, optional obstacle cap, optional gift].
 // Each chapter is reproducible without loading a file or running a solver in play.

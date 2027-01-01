@@ -2,6 +2,8 @@
 // arrangement of props. Coordinates are row then column, both zero-based.
 // Every prop is part of the objective. All powers are free, already on the tray.
 import {makeLevel,OBSTACLES} from './engine.mjs';
+import {benefitsScenes} from './benefits-story.mjs';
+import {cutouts} from './benefits-levels.mjs';
 const cards=[
  // Lost & Found
  ['Express return','Rocket Post','Send the plane and rocket together to clear a whole line of seals.','plane','envelope','first',15,'plane33 row34','foil50 foil54 foil57','0:13'],
@@ -128,6 +130,22 @@ const specials=[
  ['Around the dial','Leap Day','Use the gates to reach the other side of the dial. The ticking clocks gain layers.',4,'hour-wheel','portals',21,'crane22 crane23 prism65','clock14 clock42 clock74','4:11'],
  ['Time off','The Thousandth','Mix both Confetti Bombs to deliver the two documents. Finish by matching flames and leaves.','prism','twin-desks','delivery',24,'prism24 prism25 col61 crane56','memo32 memo36 spotlight62 spotlight66','0:13 3:13'],
 ];
+// Five optional games on the new local die cut. All coordinates are in
+// the central 3×3 reserved by the artist. A different motif, target element
+// and set of starter powers distinguish each sheet in the book.
+const benefitsCards=[
+ ['Bell','Collect the marked color and clear the two memos for extra moves.','first','bomb43 row44 plane55','memo33 memo35'],
+ ['Ferry','Work through the foldgates. Match beside each mailbox to send a rocket.','portals','plane43 bomb44 col35','mailbox33 mailbox55'],
+ ['Kite','Catch the changing wind and use a power on both foil seals.','wind','kite44 prism45 crane34','foil33 foil55'],
+ ['Patch','Spread the green repair while collecting the marked pieces.','restore','stamp43 bomb44 fan35',''],
+ ['Ticker','Tear the stitches and stop the clocks before they gain layers.','seams','crane44 crane45 col33','clock34 clock54']
+];
+for(const [k,scene] of benefitsScenes.entries()){
+ const v=Math.floor(k/5),shape=cutouts[v][0].toLowerCase().replaceAll(' ','-');
+ const [motif,tip,recipe,powers,props]=benefitsCards[(k+v)%5];
+ const mark=['row','plane','kite','stamp','crane','bomb','prism','col','fan',0,1,2,3,4,5][(k*7+v)%15];
+ specials.push(['Picnic · '+scene.name,scene.name+' '+motif,tip,mark,shape,recipe,24,powers,props,(v+k)%6+':'+(10+(k+2*v)%6)]);
+}
 export const CAMPAIGN_BONUSES=cards.length+specials.length;
 
 function edition(chapter){

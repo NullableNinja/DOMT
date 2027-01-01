@@ -1,0 +1,31 @@
+/* The control belongs to Settings and Benefits. Only the open install sheet
+   uses .domt-install, so background events can safely update that one panel. */
+.domt-install-link,.domt-install header {display:flex;align-items:center;gap:11px}
+.domt-install-link {
+  width:100%;min-height:52px;margin-top:12px;padding:7px 13px 7px 8px;text-align:left;
+  background:repeating-linear-gradient(105deg,#fff8d505 0 1px,transparent 1px 4px),linear-gradient(120deg,#23443d,#1f534e);
+  color:#fff5dd;border:1px solid #6b9e87;border-radius:14px;font-size:16px;font-weight:850;
+  box-shadow:inset 0 1px 0 #fff1dc26,0 3px 0 #17342f
+}
+.domt-install-link>span:last-child {font:700 25px/1 Georgia,serif;color:#ffe4a0;margin-left:auto}
+.di-icon {display:block;flex:0 0 36px;aspect-ratio:1;border-radius:24%;background:url(icon-192.png) center/contain no-repeat;box-shadow:0 2px 3px #20101859}
+.dialog .domt-install {text-align:left;overflow-wrap:anywhere}
+.domt-install header {margin:0 26px 15px 0}
+.domt-install header .di-icon {flex-basis:54px}
+.domt-install header small {display:block;color:var(--teal);text-transform:uppercase;letter-spacing:1px;font-size:12px;font-weight:900}
+.dialog .domt-install h2 {margin:2px 0;font:700 28px/1.04 Georgia,serif}
+.domt-install article {background:var(--cream);border-radius:13px;border:1px solid var(--line);padding:12px;margin-bottom:13px}
+.domt-install article strong,.domt-install .di-status {color:var(--tealdeep)}
+.dialog .domt-install p {font-size:14px;line-height:1.4;color:var(--ink);margin:6px 0 10px}
+.dialog .domt-install h3 {margin:16px 0 5px;font-size:18px}
+.domt-install details {border-bottom:1px solid var(--line)}
+.domt-install summary {font-weight:800;font-size:16px;min-height:46px;padding:12px 2px;color:var(--ink);cursor:pointer}
+.domt-install summary::marker {color:var(--teal)}
+.domt-install ol,.domt-install ul {padding-left:22px;margin:0 0 12px}
+.domt-install li {font-size:15px;line-height:1.4;margin-bottom:6px}
+.domt-install li::marker {font-weight:900;color:var(--tealdeep)}
+.domt-install .di-others details {margin-left:10px}
+.domt-install .di-others summary {font-size:14px;color:var(--tealdeep)}
+.dialog .domt-install button {min-height:44px;height:auto;width:100%;margin-top:8px;white-space:normal}
+.dialog .domt-install article button {margin-top:0}
+.domt-install [hidden]{display:none!important}

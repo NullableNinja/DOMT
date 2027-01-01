@@ -1,7 +1,7 @@
 {
   "name": "Dept. of Matching Things",
   "short_name": "DOMT",
-  "description": "The Paperwork Strikes Back \u00b7 A Paper-Fu match-three game.",
+  "description": "A Paper-Fu match-three adventure. Solve cases, send couriers and dress Pip for the field.",
   "id": "./",
   "start_url": "./",
   "scope": "./",
@@ -19,5 +19,10 @@
       "sizes": "512x512",
       "type": "image/png"
     }
-  ]
+  ],
+  "categories": [
+    "games",
+    "entertainment"
+  ],
+  "lang": "en"
 }

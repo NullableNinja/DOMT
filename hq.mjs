@@ -11,19 +11,24 @@ const finds=[
 ];
 const stopNames=['Front desk','Workstation','Files'];
 export function headquarters(s,i,creature){
- let d=DEPARTMENTS[i],z=officeStatus(s,i),gear=EQUIPMENT[i];
- const team=COMP.filter(c=>c.unlock===0?i===0:c.unlock>i*50&&c.unlock<=i*50+50);
- return '<section class="sectionwrap hq"><div class="view-head"><div><span class="eyebrow">Headquarters · Floor '+(i+1)+' / 6</span><h1>'+d.name+'</h1></div><button class="secondary small-btn" data-action="journal">Storybook</button></div><div class="floor-tabs">'+DEPARTMENTS.map((x,k)=>'<button class="'+(i===k?'active':'')+'" data-action="floor" data-id="'+k+'">'+(k+1)+'<small>'+x.name+'</small></button>').join('')+'</div>'+
- '<div class="office-view" style="'+worldStyle(i*5)+';--restored:'+(z.stage*20)+'%"><div class="world"></div><div class="world lit-room"></div>'+roomDressing(s,i)+stopNames.map((n,k)=>'<button class="pin" style="left:'+[18,51,83][k]+'%;top:'+[58,36,65][k]+'%" data-action="inspect-room" aria-label="'+n+'" data-id="'+k+'">+</button>').join('')+
- '<button class="resident" data-action="companions" aria-label="Meet the staff">'+creature(team.find(c=>s.companions[c.sprite])?.sprite??team[0].sprite)+'</button></div>'+
- '<button class="secondary" data-action="studio" data-id="'+i+'">Renovate this floor · '+roomTier(s,i)+' / 3</button>'+
- '<div class="office-info"><article class="paper"><span class="eyebrow">'+z.wins+'/50 cases · '+z.stage+'/5 repairs</span><h2>'+d.landmark+'</h2><p>'+d.desc+'</p><div class="gauge"><i style="width:'+z.wins*2+'%"></i></div><p>'+(z.equipped?'Fully restored':z.open?'Next repair at '+((z.stage+1)*10)+' wins.':'Opens after level '+i*50+'.')+'</p><button class="primary" data-action="to-chapter" data-page="'+(i*5+Math.min(4,z.stage))+'">View cases</button></article>'+
- '<article class="paper"><span class="eyebrow">'+(z.equipped?'Equipment active':'Restore this floor to equip')+'</span><h2>'+gear.name+'</h2><p>'+gear.desc+'</p><button class="staff-line" data-action="companions">'+team.map(c=>creature(c.sprite,s.companions[c.sprite]?'':'awaiting')).join('')+'</button><button class="text-btn" data-action="companions">Manage staff →</button></article></div></section>'
+ const d=DEPARTMENTS[i],z=officeStatus(s,i),gear=EQUIPMENT[i],tier=roomTier(s,i);
+ const team=COMP.filter(c=>c.unlock===0?i===0:c.unlock>i*50&&c.unlock<=i*50+50),hired=team.filter(c=>s.companions[c.sprite]);
+ const fresh=k=>z.open&&z.stage>=k&&!s.finds[i+'-'+k];
+ return '<section class="tb tb-hq'+(z.open?'':' shut')+'"><header class="tb-head"><h1 class="tb-sign"><small>Floor '+(i+1)+'</small>'+d.name+'</h1></header>'+
+ '<nav class="tb-lift" aria-label="Floors">'+DEPARTMENTS.map((x,k)=>{const o=officeStatus(s,k);return '<button class="'+(i===k?'on':'')+(o.open?'':' shut')+'" data-action="floor" data-id="'+k+'" aria-label="Floor '+(k+1)+', '+x.name+(o.open?'':', closed')+'"'+(i===k?' aria-current="true"':'')+'>'+(k+1)+'</button>'}).join('')+'</nav>'+
+ '<div class="office-view" style="'+worldStyle(i*5)+';--restored:'+(z.stage*20)+'%"><div class="world"></div><div class="world lit-room"></div>'+roomDressing(s,i)+
+ stopNames.map((n,k)=>'<button class="pin'+(fresh(k)?' gift':'')+'" style="left:'+[18,51,83][k]+'%;top:'+[58,36,65][k]+'%" data-action="inspect-room" aria-label="'+n+(fresh(k)?', coins to collect':'')+'" data-id="'+k+'">'+(fresh(k)?'!':'+')+'</button>').join('')+
+ (hired.length?'<button class="resident" data-action="companions" aria-label="Meet the staff">'+creature(hired[0].sprite)+'</button>':'')+(z.open?'':'<p class="tb-closed">Opens after level '+i*50+'</p>')+'</div>'+
+ '<article class="tb-sheet"><h2>'+d.landmark+'</h2><p>'+d.desc+'</p><div class="tb-repairs" role="img" aria-label="'+z.stage+' of 5 repairs">'+[1,2,3,4,5].map(k=>'<i class="'+(k<=z.stage?'on':k===z.stage+1&&z.open?'next':'')+'">'+(k<=z.stage?'✓':k*10)+'</i>').join('')+'</div>'+
+ '<p class="tb-small">'+z.wins+' of 50 cases · '+(z.equipped?'Fully restored':z.open?'next repair at '+(z.stage+1)*10:'closed for now')+'</p>'+
+ '<button class="'+(z.open?'tb-go':'tb-plain')+'" data-action="studio" data-id="'+i+'">Renovate · '+tier+' of 3</button><div class="tb-pair"><button class="tb-plain" data-action="to-chapter" data-page="'+(i*5+Math.min(4,z.stage))+'">View cases</button><button class="tb-plain" data-action="journal">Storybook</button></div></article>'+
+ '<article class="tb-gear'+(z.equipped?' on':'')+'"><div><small>'+(z.equipped?'Equipment active':'Restore the floor to use it')+'</small><h2>'+gear.name+'</h2><p>'+gear.desc+'</p></div></article>'+
+ '<button class="tb-sheet tb-team" data-action="companions"><b>Floor staff · '+hired.length+' of '+team.length+'</b><span>'+team.map(c=>creature(c.sprite,s.companions[c.sprite]?'':'awaiting')).join('')+'</span></button></section>'
 }
 export function hotspot(s,i,k){
  const z=officeStatus(s,i),key=i+'-'+k;
  let available=z.open&&z.stage>=k&&!s.finds[key];
- return '<span class="eyebrow">'+DEPARTMENTS[i].name+'</span><h2>'+stopNames[k]+'</h2><p>'+finds[i][k]+'</p>'+
- (available?'<button class="primary" data-action="find" data-id="'+k+'">Collect 15 coins</button>':'<p>'+(s.finds[key]?'✓ 15 coins collected':!z.open?'Open the floor to investigate.':'Repair this department '+k+' times to collect.')+'</p>')+
- '<button class="secondary" data-action="close">Back to HQ</button>'
+ return '<div class="tb-find"><small>'+DEPARTMENTS[i].name+'</small><h2>'+stopNames[k]+'</h2><p>'+finds[i][k]+'</p>'+
+ (available?'<button class="tb-go" data-action="find" data-id="'+k+'">Collect 15 coins</button>':'<p>'+(s.finds[key]?'✓ 15 coins collected':!z.open?'Open the floor to investigate.':'Repair this department '+k+' times to collect.')+'</p>')+
+ '<button class="dk-plain wide" data-action="close">Back to HQ</button></div>'
 }

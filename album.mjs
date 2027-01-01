@@ -5,7 +5,9 @@ const tint=['#257764','#9d4d15','#a03256','#703f83','#355792','#5d4762'];
 const titles=['First class','Express','Special issue','Gold leaf','Director’s seal'];
 // Collector stamps retain the best finish on the existing save. The two
 // score targets are based on the 40th and 80th percentiles of bonus wins.
-const collectorGoals={40:[1550,1850],50:[2300,2650],60:[1950,2300],70:[1400,1650],80:[1200,1500],90:[1250,1950],100:[1500,2350]};
+const collectorGoals={40:[1550,1850],50:[2300,2650],60:[1950,2300],70:[1400,1650],80:[1200,1500],90:[1250,1950],100:[1500,2350],
+ 110:[1550,1850],120:[1200,1350],130:[1250,1700],140:[1300,1450],150:[1200,1400],
+ 160:[2150,2600],170:[1300,1750],180:[900,1300],190:[1350,2050],200:[1500,2050]};
 function rank(n,score){
  return !score||!collectorGoals[n]?0:1+collectorGoals[n].filter(value=>score>=value).length;
 }

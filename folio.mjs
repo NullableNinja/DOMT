@@ -26,7 +26,7 @@ function leaf(s,i,demo,draw){
  const next=beats.find(([count])=>n<count)?.[0],bound=n===10;
  const title=REGIONS[i].name;
  const scene=i<6?'<div class="story-cut" role="img" aria-label="'+captions[i]+'" style="--x:'+i%2*100+'%;--y:'+Math.floor(i/2)*50+'%"></div>':
-  i%5===0?volumeArt(i/5):'<div class="story-scene" style="'+worldStyle(i)+'"><div class="world"></div>'+draw(boss.sprite)+'</div>';
+  i<100&&i%5===0?volumeArt(i/5):'<div class="story-scene" style="'+worldStyle(i)+'"><div class="world"></div>'+draw(boss.sprite)+'</div>';
  const paragraphs=beats.filter(([count])=>n>=count).map(([count,key])=>{
   if(key==='face')return '<blockquote>'+draw(boss.sprite)+'<div><b>'+boss.name+'</b>'+passage.face+'</div></blockquote>';
   return '<p class="beat-'+key+'">'+passage[key]+'</p>';
@@ -46,11 +46,11 @@ export function storyScroll(s,demo,draw){
  const last=latestLeaf(s),complete=last===CHAPTERS.length-1&&s.highest>CHAPTERS.length*10;
  const chapters=[];
  for(let i=0;i<=last;i++){
-  if(i%5===0)chapters.push('<section class="binding" id="vol-'+i/5+'"><div><small>Volume '+(i/5+1)+' &nbsp; ✦ &nbsp; '+(i<30?'The Missing Office':'The Missing Thursday')+'</small><h1>'+VOLUMES[i/5]+'</h1></div></section>');
+  if(i%5===0)chapters.push('<section class="binding" id="vol-'+i/5+'"><div><small>Volume '+(i/5+1)+' &nbsp; ✦ &nbsp; '+(i<30?'The Missing Office':i<100?'The Missing Thursday':'Employee Benefits')+'</small><h1>'+VOLUMES[i/5]+'</h1></div></section>');
   chapters.push(leaf(s,i,demo,draw));
  }
  return '<section class="story-scroll"><div class="binding-tools"><button data-action="'+(demo?'testroom':'map')+'" aria-label="'+(demo?'Back to tests':'Back to cases')+'">‹</button>'+(last>=5?'<button class="shelf-toggle" data-action="shelf"><b>Pip’s storybook ▾</b><small>Browse '+(1+Math.floor(last/5))+' volumes</small></button>':'<div><b>'+(demo?'Storybook sample':'Pip’s storybook')+'</b><small>'+(demo?'Sample progress only':last+1+' of '+CHAPTERS.length+' chapters open')+'</small></div>')+'<button class="silk-tab" data-action="bookmark" aria-label="Go to latest chapter">Ch. '+(last+1)+' ↓</button></div>'+
  '<div class="book-scroll">'+chapters.join('')+
- (complete?'<div class="book-end">The End<small>The day is saved. The paperwork continues.</small></div>':'<div class="book-end"><small>'+(!demo?'The rest is under seal':'End of the sample')+'</small>'+(demo?'Read your own story':last===CHAPTERS.length-1?'The ending opens after level 1,000':'Chapter '+(last+2)+' opens after level '+(last+1)*10)+'</div>')+
+ (complete?'<div class="book-end">The End<small>The doors are open. Your desk will be here tomorrow.</small></div>':'<div class="book-end"><small>'+(!demo?'The rest is under seal':'End of the sample')+'</small>'+(demo?'Read your own story':last===CHAPTERS.length-1?'The ending opens after level 2,000':'Chapter '+(last+2)+' opens after level '+(last+1)*10)+'</div>')+
  '<div class="story-foot"><button data-action="'+(demo?'mail-demo':'mail')+'">Night Mail</button><button data-action="book-start">↑ First page</button><button data-action="'+(demo?'journal':'medals')+'">'+(demo?'My storybook':'My medals')+'</button></div></div></section>';
 }
