@@ -65,7 +65,7 @@ Keep the primary key and recovery ledger stable when promoting each build. The P
 4. Try **Level jump** for the first gold seal at 35, a newly shaped board at 301, the last optional challenge at 995 or the final boss at 3,000.
 5. Use **Needs work** to revisit tricky cases. **Export notes** downloads a JSON report. The game sends no ratings or notes to a server.
 
-The test room has 607 entries covering 48 obstacles, 7 terrain rules, 9 power creations, 81 ordered pairs, 5 folds, 4 tools including Shuffle, 24 charged staff skills, 20 seal rules, 62 new layouts, 33 boss examples, 300 stamp challenges, Super Confetti, Payday, 4 shifts 4 fastener drills and 4 mail drills. A direct link uses the fragment `#test/<id>`. The playable registry lives in `dist/testroom.mjs`.
+The test room has 732 entries covering 48 obstacles, 7 terrain rules, 9 power creations, 81 ordered pairs, 5 folds, 4 tools including Shuffle, 24 charged staff skills, 20 seal rules, 82 new layouts, 34 boss examples, 400 stamp challenges, Super Confetti, Payday, 4 shifts, 4 fastener drills, 4 mail drills and 4 press drills. A direct link uses the fragment `#test/<id>`. The playable registry lives in `dist/testroom.mjs`.
 
 ## Gameplay
 
