@@ -1,5 +1,5 @@
 // node tune-levels.mjs <step> [first] [last]
-// Steps: tune, adjust, write, verify, repair, rows, report, or all (everything but rows).
+// Steps: tune, adjust, write, verify, repair, settle, rows, report, or all (everything but rows).
 // node tune-levels.mjs tune 1 1000 && node tune-levels.mjs rows 1 1000 rows.json
 // A fourth argument sends rows, verify or report output to a file as JSON.
 // TARGETS can name a JSON file of {"12":{"win":0.95,"low":20,"high":50}} to
@@ -16,6 +16,7 @@
 // verify  plays the shipped boards with a second, separate group of players.
 // adjust  changes the page itself, such as its terrain, where no deal fits well.
 // repair  confirms outliers with 200 fresh players, then deals failures again.
+// settle  returns to the best checked deal where a later one turned out worse.
 // rows    prints [seed, moves, colors] for authored campaign levels.
 import {Worker,isMainThread,parentPort,workerData} from 'node:worker_threads';
 import {appendFileSync,existsSync,mkdirSync,readFileSync,writeFileSync} from 'node:fs';
@@ -180,7 +181,8 @@ function tuneLevel(level,runs,stream,edit=null,limit=16){
   let pick=choose();
   const first=pick;
   if(pick.miss<=(best||n<4?10:30)&&(!best||pick.miss<best.miss+5)){
-   extend(runs);pick=choose();
+   extend(runs>>1);pick=choose();
+   if(!best||pick.miss<Math.max(6,best.miss+2)){extend(runs);pick=choose()}
    if(!best||pick.miss<best.miss){
     const need=hintNeed(open(level,deal,CAP));
     if(pick.moves-PIP-need>=SPARE){
@@ -330,8 +332,30 @@ ${lines.join('\n')}
    console.log('Pass',pass+1+':',odd.length,'outliers,',bad.length,'to deal again.');
    if(!bad.length)return;
    await batch('tune',bad,200,STREAM.repair+pass*5000,'tune');
-   write();await verify();
+   settle();write();await verify();
   }
+  settle();write();await verify();
+ }
+ // A second deal is not always better. Go back to whichever checked deal came closest.
+ function settle(){
+  const lines=name=>existsSync(files[name])?readFileSync(files[name],'utf8').split('\n').flatMap(l=>{try{return [JSON.parse(l)]}catch{return []}}):[];
+  const checks=new Map(),deals=new Map();
+  for(const r of [...lines('verify'),...lines('confirm')]){
+   const key=r.level+'/'+r.mark,old=checks.get(key);
+   checks.set(key,old?{...r,runs:old.runs+r.runs,wins:old.wins+r.wins}:r);
+  }
+  for(const r of lines('tune'))if(r.deal)deals.set(r.level,[...(deals.get(r.level)||[]),r]);
+  const latest=load('tune');let moved=0;
+  for(const level of range){
+   const list=deals.get(level);if(!list)continue;
+   const now=latest.get(level);
+   // A deal nobody has checked yet still gets its turn.
+   if(now.deal&&!checks.has(level+'/'+now.mark))continue;
+   const miss=r=>{const c=checks.get(level+'/'+r.mark);return !c?1e6:(c.spare<SPARE||c.wins/c.runs<.5?1e5:0)+missOf({...c,win:c.wins/c.runs},c.budget,aimFor(level,r.part,pageOf(level)),level)};
+   const best=list.reduce((a,b)=>miss(b)<miss(a)?b:a);
+   if(best.mark!==now.mark){appendFileSync(files.tune,JSON.stringify(best)+'\n');moved++}
+  }
+  if(moved)console.log('Returned to an earlier deal on',moved,'levels.');
  }
  function report(){
   const first200=load('confirm'),rows=range.map(n=>{const a=load.cache.get(n),b=first200.get(n);return same(a,b)?{...a,runs:a.runs+b.runs,wins:a.wins+b.wins,turns:(a.turns*a.runs+b.turns*b.runs)/(a.runs+b.runs),time:b.time,long:b.long}:a});
@@ -349,7 +373,7 @@ ${lines.join('\n')}
   console.log('\nLowest 20:\n'+rows.slice().sort((a,b)=>rate(a)-rate(b)).slice(0,20).map(r=>[r.level,(100*rate(r)).toFixed(1)+'% of '+r.runs,r.time.toFixed(0)+'s',r.recipe,r.shape,r.extra||'-'].join(' | ')).join('\n'));
   console.log('\nLongest 10:\n'+rows.slice().sort((a,b)=>b.time-a.time).slice(0,10).map(r=>[r.level,r.time.toFixed(0)+'s',r.recipe,r.shape].join(' | ')).join('\n'));
  }
- const steps={tune,adjust,write,verify:async()=>{await verify();load.cache=load('verify')},repair,report:()=>{load.cache=load('verify');report()},
+ const steps={tune,adjust,write,settle,verify:async()=>{await verify();load.cache=load('verify')},repair,report:()=>{load.cache=load('verify');report()},
   rows:()=>{
    const done=load('tune'),rows=range.map(n=>({level:n,deal:done.get(n)?.deal||null,...done.get(n)?.edit?{edit:done.get(n).edit}:{}}));
    if(!out)for(const {deal} of rows)console.log(JSON.stringify(deal)+',');
