@@ -1,5 +1,6 @@
 // Obstacles drawn as office materials. `under` sits below the piece, `over` on top.
 // Each lost layer changes the silhouette, so it reads at 38px and without color.
+import {MATERIALS_A} from './materials-a.mjs';
 import {MATERIALS_B} from './materials-b.mjs';
 const art=b=>'<svg viewBox="0 0 100 100" focusable="false" aria-hidden="true">'+b+'</svg>';
 const line=(d,c,w)=>'<path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round"/>';
@@ -19,7 +20,7 @@ export const MATERIALS={
   (n>1?staple('M10 26V12H38V26'):'')+staple('M62 74v14h28V74')],
  wax:n=>['<path d="M4 8h92v84H4z" fill="#fff2d4"/><path d="M4 8l46 40L96 8" fill="none" stroke="#c9a871" stroke-width="3"/>',(n>1?seal(20,22):'')+seal(79,76)],
  crate:()=>['<rect x="3" y="3" width="94" height="94" rx="8" fill="#a56a35"/><path d="M3 34h94M3 66h94" stroke="#6f4220" stroke-width="4"/><path d="M38 3h24v94H38z" fill="#ffe0a0"/><path d="M38 20h24M38 80h24" stroke="#d4a557" stroke-width="3"/>',''],
- // Spread MATERIALS_A here.
+ ...MATERIALS_A,
  ...MATERIALS_B
 };
 export const hasMaterial=id=>Object.hasOwn(MATERIALS,id);

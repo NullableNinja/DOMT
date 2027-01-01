@@ -63,8 +63,8 @@ export const MATERIALS_A={
  clock:n=>[(n>2?line('M20 84L10 96M80 84l10 12','#ffc93c',11):'')+(n>1?bell(20,-38)+bell(80,38):'')+dot(50,52,43,'#fff4da','#d8472f',8)+dot(50,52,22,'#d9c6b8')+'<g transform="translate(0 2)">'+ticks+'</g>',
   n>2?line('M3 31q-5 19 0 38M97 31q5 19 0 38','#ffe07a',6)+line('M50 10V2M39 2h22','#ffc93c',7):''],
  // Horseshoe, tips down. The first hit snaps a leg.
- magnet:n=>[n>1?shape('M3 97V47a47 46 0 0 1 94 0v50H73V49a23 23 0 0 0-46 0v48z','#cf2738','#5f1018')+shape('M3 74h24v23H3zM73 74h24v23H73z','#f4f7fb','#5f1018'):
-  shape('M3 97V47A47 46 0 0 1 90 24l-9 5 3 9-13 2A23 23 0 0 0 27 49v48z','#cf2738','#5f1018')+shape('M3 74h24v23H3z','#f4f7fb','#5f1018'),''],
+ magnet:n=>[n>1?shape('M3 97V47a47 46 0 0 1 94 0v50H73V49a23 23 0 0 0-46 0v48z','#12857c','#c9f5ee')+shape('M3 74h24v23H3zM73 74h24v23H73z','#f4f7fb','#c9f5ee'):
+  shape('M3 97V47A47 46 0 0 1 90 24l-9 5 3 9-13 2A23 23 0 0 0 27 49v48z','#12857c','#c9f5ee')+shape('M3 74h24v23H3z','#f4f7fb','#c9f5ee'),''],
  // Hourglass: lose the top and the sand stops. Left alone, it is turned over again.
  overtime:n=>[(n>1?shape('M11 9h78q2 26-29 41 31 15 29 41H11Q9 65 40 50 9 35 11 9z','#bfe0e6','#2f4a5c')+shape('M17 22h66Q78 38 50 48 22 38 17 22z','#e8a93a'):shape('M11 91Q8 62 9 45l11 12 9-14 11 14 11-9 10 10 10-15 10 14 10-11Q92 66 89 91z','#bfe0e6','#2f4a5c'))+shape('M15 90Q18 70 50 66q32 4 35 24z','#e8a93a'),
   (n>1?shape('M3 1h94v13H3z','#8d4a2b','#3d1c14'):'')+shape('M3 86h94v13H3z','#8d4a2b','#3d1c14')],
