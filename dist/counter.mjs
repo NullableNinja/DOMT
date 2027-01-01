@@ -34,9 +34,6 @@ export function shopContent(save,BOOST,icon,purchase){
   `<section class="ct-body">
    <div role="status" class="ct-note">${message}</div>
    <ul class="ct-items">${rows}</ul>
-   ${action('window" data-id="papers','Board papers <span aria-hidden="true">›</span>','ct-next')}
-   ${action('window" data-id="outfits','Pip’s outfits <span aria-hidden="true">›</span>','ct-next')}
-   ${action('paydays','Payday rooms <span aria-hidden="true">›</span>','ct-next')}
   </section>`;
 }
 
