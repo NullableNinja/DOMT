@@ -1,5 +1,6 @@
 // Run with "node campaign-test.mjs". The player-facing hint heuristic chooses
 // each move. Replaying each route with animation frames catches RNG drift.
+// FIRST=3001 LAST=3250 plays only those, and leaves the whole-campaign checks out.
 import assert from 'node:assert/strict';
 import {
  CAMPAIGN_LENGTH,SHAPES,RECIPES,OBSTACLES,makeLevel,move,findMatches,
@@ -32,7 +33,8 @@ const assertSettled=(s)=>{
 };
 const shapes=new Set(),recipes=new Set(),goals=new Set(),hazards=new Set(),spent=[],left=[],fights=[];
 assert.ok([3000,4000].includes(CAMPAIGN_LENGTH));
-for(let level=1;level<=CAMPAIGN_LENGTH;level++){
+const from=+process.env.FIRST||1,to=+process.env.LAST||CAMPAIGN_LENGTH;
+for(let level=from;level<=to;level++){
  let s=makeLevel(level),plan=recipeForLevel(level);
  assert.equal(s.shape,plan.shape.id);
  assert.equal(s.recipe,plan.recipe.id);
@@ -91,6 +93,10 @@ for(let level=1;level<=CAMPAIGN_LENGTH;level++){
   assert.equal(phaseChanges,1);assert.ok(attacks>=1,'Guardian never showed second attack pattern on level '+level);
   fights.push(route.length);
  }
+}
+if(to-from+1<CAMPAIGN_LENGTH){
+ console.log('Cases '+from+'–'+to+' solved and replayed with '+Math.min(...left)+' to '+Math.max(...left)+' moves left.');
+ process.exit();
 }
 assert.equal(shapes.size,SHAPES.length);
 assert.equal(recipes.size,RECIPES.length);
