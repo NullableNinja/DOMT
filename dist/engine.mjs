@@ -1,5 +1,5 @@
 import {attachFastener,hitFastener} from './fasteners.mjs';
-import {isMarked,ruleBook,attachMarks,settleMarks,startMarks,swapMarks,hitMarks,riders,landMarks,advanceMarks,stampMarks,turnPage,markAims,markProgress} from './rulebook.mjs';
+import {isMarked,ruleBook,attachMarks,settleMarks,startMarks,swapMarks,hitMarks,riders,landMarks,advanceMarks,stampMarks,slidesIn,markAims,markProgress} from './rulebook.mjs';
 // Pure deterministic puzzle engine. Browser-independent.
 import {bossPlan,setList} from './curriculum.mjs';
 import {SHAPES,SHAPE_BY_ID,RECIPES,RECIPE_BY_ID,chooseRecipe,chooseShape,recipeForLevel,endlessPage,longPage,CAMPAIGN,CLASSIC,CAMPAIGN_LENGTH} from './level-catalog.mjs';
@@ -141,6 +141,7 @@ export function legalMoves(s,limit=Infinity){
    if(s.shift==='perfect'&&(!s.tiles[i].p||!s.tiles[j].p))continue;
    if(s.tiles[i].p||s.tiles[j].p){if(moves.push({a:i,b:j})>=limit)return moves;continue}
    if(s.tiles[i].c===s.tiles[j].c)continue;
+   if(s.concept&&slidesIn(s,i,j)){if(moves.push({a:i,b:j})>=limit)return moves;continue}
    [s.tiles[i],s.tiles[j]]=[s.tiles[j],s.tiles[i]];
    const g=matchesAt(s,i)||matchesAt(s,j);
    [s.tiles[i],s.tiles[j]]=[s.tiles[j],s.tiles[i]];
@@ -845,7 +846,7 @@ function printPages(s,frames,encore){
   const from=s.events.length,type=stampMarks(s);
   if(!type)return;
   if(frames)frames.push({kind:'mechanic',indices:type,events:s.events.slice(from),state:frames.eventsOnly?undefined:clone(s)});
-  resolve(s,type,[],frames,false,new Set(),2);cascades(s,frames,3,encore);turnPage(s);
+  resolve(s,type,[],frames,false,new Set(),2);cascades(s,frames,3,encore);
  }
 }
 function finish(s,frames){
@@ -1002,7 +1003,7 @@ export function move(input,a,b,{record=true,booster=null,book=false,measure=fals
  if(s.status!=='playing'||!s.mask[a]||(!s.tiles[a]&&!booster&&!book)||
     (booster==='cut'&&s.tiles[a]?.cargo&&!s.obstacles[a])||(booster==='prism'&&(!s.tiles[a]||s.tiles[a].c<0))||
     (booster==='cut'&&s.concept?.id==='letters'&&s.concept.spots.some((i,k)=>i===a&&!s.concept.home[k])))return invalid();
- s.events=[];s.changedHazards=[];let set=[],creations=[],pow=false,skip=new Set(),initialFX=[];
+ s.events=[];s.changedHazards=[];let set=[],creations=[],pow=false,slid=false,skip=new Set(),initialFX=[];
  if(isMarked(s))startMarks(s);
  else if(s.concept)s.concept.single=false;
  if(book){
@@ -1035,6 +1036,7 @@ export function move(input,a,b,{record=true,booster=null,book=false,measure=fals
  else if(!book&&a===b){if(!s.tiles[a].p)return invalid();set=[a];pow=true}
  else if(!book||kind==='book'){
   if((!book&&!neighbors(s,a).includes(b))||!s.tiles[b]||s.tiles[a].cargo||s.tiles[b].cargo||blockedSwap(s,a,b))return {valid:false,state:input,frames:[]};
+  slid=!!s.concept&&!book&&slidesIn(s,a,b);
   [s.tiles[a],s.tiles[b]]=[s.tiles[b],s.tiles[a]];
   if(isMarked(s))swapMarks(s,a,b);
   let p=s.tiles[a].p,q=s.tiles[b].p;
@@ -1044,15 +1046,15 @@ export function move(input,a,b,{record=true,booster=null,book=false,measure=fals
     skip=new Set([a,b]);
     ({set,initialFX}=combine(s,a,b,p,q));
    }else if(p==='prism'||q==='prism'){let i=p?a:b,c=p?s.tiles[b].c:s.tiles[a].c;let targets=powerCells(s,i,'prism',c);set.push(...targets);skip.add(i);initialFX.push({i,type:'prism',c,targets})}
-  }else{let groups=findMatches(s);if(!groups.length)return {valid:false,state:input,frames:[]};({set,creations}=groupsToResolution(s,groups,[b,a]))}
+  }else{let groups=findMatches(s);if(!groups.length&&!slid)return {valid:false,state:input,frames:[]};if(groups.length)({set,creations}=groupsToResolution(s,groups,[b,a]))}
   if(frames)frames.push({kind:book?'book':'swap',foldKind:kind,a,b,state:frames.eventsOnly?undefined:clone(s)});
  }
  delete s.opening;delete s.followUp;
  if(!booster&&!book){s.moves--;s.turn++}
  if(s.combinationDemo&&initialFX.some(f=>f.combined))addGoal(s,'mix');
  const encore=s.superConfetti===true?{source:initialFX.find(f=>f.type==='prism')}:null;
- resolve(s,set,creations,frames,pow,skip,1,initialFX,kind==='accordion'?a:null,encore);
- cascades(s,frames,2,encore);
+ // A piece slid onto the plate clears nothing by itself.
+ if(set.length||!slid){resolve(s,set,creations,frames,pow,skip,1,initialFX,kind==='accordion'?a:null,encore);cascades(s,frames,2,encore)}
  if(!booster&&!book&&!(s.boss!==null&&s.bossHP<=0)){betweenTurns(s,frames);cascades(s,frames,2,encore)}
  if(isMarked(s))printPages(s,frames,encore);
  enterPhase(s,frames);

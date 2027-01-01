@@ -5,7 +5,7 @@ export const pressRules={
  roller:{name:'Ink roller',text:'Roll ink onto every plate',tip:'After each move the roller rolls one space toward the side where you cleared more. Roll it onto the gold plates.'},
  headline:{name:'Headline',text:'Set the headline',tip:'Match three for a small letter and four or more for a capital. Fire a power for a gold one.'},
  lantern:{name:'Lantern',text:'Light every lamp',tip:'Make a match that touches the light and Smudge walks along it toward the lamp. Lead her all the way there.'},
- plate:{name:'Letterpress',text:'Print every page',tip:'Get enough of the shown element onto the plate at once. Leave those pieces alone and clear the others.'}
+ plate:{name:'Letterpress',text:'Print every page',tip:'Gather four of any one element on the plate and the press prints. Pieces slide on and off its edge without a match.'}
 };
 export const isPress=s=>!!s?.concept&&Object.hasOwn(pressRules,s.concept.id);
 const left=s=>s.goals[0].total-s.goals[0].done;
@@ -82,15 +82,17 @@ export const litSpaces=s=>s.mask.flatMap((ok,i)=>ok&&near(s.n,i,s.concept.spots[
 
 /* ---- Letterpress ---- */
 const onPlate=(s,color=s.concept.want)=>s.concept.spots.filter(i=>s.tiles[i]?.c===color&&loaded(s.tiles[i]));
-// The press asks for whatever the plate holds least of.
-function scarcest(s){
- const {want}=s.concept;
- let best;
- for(let k=1;k<s.colors;k++){
-  const color=(want+k)%s.colors,n=onPlate(s,color).length;
-  if(!best||n<best.n)best={color,n};
- }
- return best.color;
+// The element the plate holds most of. A tie stays with the one that was ahead.
+function leader(s){
+ const count=Array(s.colors).fill(0);
+ for(const i of s.concept.spots)if(loaded(s.tiles[i]))count[s.tiles[i].c]++;
+ const top=Math.max(...count);
+ return count[s.concept.want]===top?s.concept.want:count.indexOf(top);
+}
+// Two neighbors may always trade places across the edge of the plate.
+export function slidesIn(s,a,b){
+ const {spots}=s.concept;
+ return left(s)>0&&spots.includes(a)!==spots.includes(b)&&!!s.tiles[a]&&!!s.tiles[b]&&s.tiles[a].c!==s.tiles[b].c&&!s.tiles[a].p&&!s.tiles[b].p;
 }
 
 /* ---- Setting the marks ---- */
@@ -111,12 +113,12 @@ export function attachPress(s,id,tier=0,size=0){
  }else if(id==='lantern'){
   c.reach=[3,3,4,5,6][tier];c.lamp=nextLamp(s,mid,c.reach,0);c.last=1;
  }else{
-  c.spots=[-1,0,1].flatMap(r=>[-1,0,1].map(x=>mid+r*n+x));c.need=[3,3,3,4,4][tier];c.want=salt%s.colors;
+  c.spots=[-1,0,1].flatMap(r=>[-1,0,1].map(x=>mid+r*n+x));c.need=4;c.want=salt%s.colors;
  }
  s.concept=c;s.goals=[{kind:'concept',total,done:0}];
 }
-// Once the pieces are dealt, ask for something the plate does not already have.
-export function settlePress(s){if(s.concept.id==='plate')s.concept.want=scarcest(s)}
+// Once the pieces have landed, see which element is ahead on the plate.
+export function settlePress(s){if(s.concept.id==='plate')s.concept.want=leader(s)}
 
 /* ---- Playing a move ---- */
 export function startPress(s){
@@ -168,12 +170,12 @@ export function advancePress(s){
 export function stampPress(s){
  const c=s.concept,g=s.goals[0];
  if(c.id!=='plate'||!left(s))return null;
+ c.want=leader(s);
  const set=onPlate(s);
  if(set.length<c.need)return null;
  g.done++;note(s,set,g.done===g.total?'Last page printed!':'Page printed!');
  return set;
 }
-export function turnPage(s){if(left(s))s.concept.want=scarcest(s)}
 
 /* ---- Help ---- */
 // Spaces worth hitting next. Airplanes and cranes aim here too.
@@ -207,7 +209,7 @@ export const pressNoun=s=>({roller:'Plate',headline:'Letter',lantern:'Lamp',plat
 export function pressText(s){
  const c=s.concept,n=s.goals[0].total;
  return c.id==='roller'?'Roll ink onto '+plural(n,'plate'):c.id==='headline'?'Set the headline. '+n+' letters':
-  c.id==='lantern'?'Light '+plural(n,'lamp'):'Print '+plural(n,'page')+', '+c.need+' matching pieces each';
+  c.id==='lantern'?'Light '+plural(n,'lamp'):'Print '+plural(n,'page')+'. '+c.need+' of one element each';
 }
 export function pressStatus(s){
  const c=s.concept,{done,total}=s.goals[0];
@@ -227,7 +229,7 @@ export function pressSpoken(s){
  if(c.id==='roller')return ' The roller is at '+place(s,c.spots[c.at])+'. '+c.plates.map(k=>'A plate is '+plural(Math.abs(k-c.at),'space')+' '+(k<c.at?'left':'right')+'.').join(' ');
  if(c.id==='headline')return ' Next is '+c.words.replaceAll(' ','')[s.goals[0].done]+', a '+types[wantedType(s)]+'.';
  if(c.id==='lantern')return ' Smudge is at '+place(s,c.spots[0])+', '+plural(walk(s)[c.spots[0]],'step')+' from the lamp at '+place(s,c.lamp)+'.';
- return ' The press wants '+many[c.want]+'.';
+ return ' The plate holds '+onPlate(s).length+' '+many[c.want]+'.';
 }
 
 // Where to look instead, for a swap that lined nothing up.
@@ -236,7 +238,7 @@ export function pressNudge(s){
  if(!left(s))return '';
  if(c.id==='roller'){const k=c.plates.reduce((a,b)=>Math.abs(b-c.at)<Math.abs(a-c.at)?b:a);return 'Look for three in a row '+(k<c.at?'left':'right')+' of the roller.'}
  if(c.id==='headline')return ['Three in a row sets the next letter.','Four in a row sets the next letter.','Firing a power sets the next letter.'][wantedType(s)];
- return c.id==='lantern'?'Look for three in a row that touches the light.':'Look for three in a row that leaves the '+many[c.want]+' on the plate.';
+ return c.id==='lantern'?'Look for three in a row that touches the light.':'Only swaps across the edge of the plate work without a match.';
 }
 
 /* ---- Marks ---- */
@@ -295,7 +297,7 @@ export function pressIcon(s){
 // Nine spaces that show the whole rule on a lesson card.
 export function pressWindow(s){
  const c=s.concept,n=s.n,clamp=x=>Math.max(1,Math.min(n-2,x));
- const middle=c.id==='roller'?c.spots[Math.round((c.at+c.plates[0])/2)]:c.id==='lantern'?c.spots[0]:c.spots[4]??40;
+ const middle=c.id==='roller'?c.spots[Math.round((c.at+c.plates[0])/2)]:c.id==='lantern'?c.spots[0]:c.spots[4]??n*n>>1;
  const y=clamp(row(n,middle)),x=clamp(middle%n);
  return [-1,0,1].flatMap(r=>[-1,0,1].map(k=>(y+r)*n+x+k));
 }
@@ -315,5 +317,5 @@ export function validPress(b){
   Array.isArray(c.count)&&c.count.length===2&&c.count.every(x=>int(x,0,100000))&&typeof c.rolled==='boolean'&&
   list(c.plates,0,2,k=>int(k,0,c.spots.length-1)&&k!==c.at)&&int(c.more,0,20)&&g.done+c.plates.length+c.more===g.total;
  if(c.id==='lantern')return list(c.spots,1,1,cell)&&cell(c.lamp)&&int(c.reach,1,8)&&int(c.last,0,2)&&walk(b)[c.spots[0]]<Infinity&&(c.spots[0]!==c.lamp)===(g.done<g.total);
- return list(c.spots,9,9,cell)&&c.spots.every((i,k)=>i===c.spots[0]+Math.floor(k/3)*b.n+k%3)&&c.spots[0]%b.n<=b.n-3&&int(c.need,2,9)&&int(c.want,0,b.colors-1);
+ return list(c.spots,9,9,cell)&&c.spots.every((i,k)=>i===c.spots[0]+Math.floor(k/3)*b.n+k%3)&&c.spots[0]%b.n<=b.n-3&&c.need===4&&int(c.want,0,b.colors-1);
 }

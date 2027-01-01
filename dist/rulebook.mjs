@@ -17,7 +17,8 @@ export const hitMarks=(s,set,direct,chain)=>isPress(s)?(press.hitPress(s,set,dir
 export const landMarks=landMail;
 export const advanceMarks=s=>isPress(s)?press.advancePress(s):advanceMail(s);
 export const stampMarks=s=>isPress(s)?press.stampPress(s):null;
-export const turnPage=press.turnPage;
+// A swap that is allowed without a match.
+export const slidesIn=(s,a,b)=>s.concept.id==='plate'&&press.slidesIn(s,a,b);
 export const markStrip=press.pressStrip;
 export const markAims=s=>isPress(s)?press.pressAims(s):mailAims(s);
 export const markProgress=s=>isPress(s)?press.pressProgress(s):mailProgress(s);

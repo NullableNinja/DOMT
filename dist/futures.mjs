@@ -15,7 +15,7 @@ export const concepts=[
  {id:'roller',level:3001,name:'Ink roller',tip:'Clear more on the left and the roller rolls left. Roll it onto the gold plate, then onto the next one.'},
  {id:'headline',level:3251,name:'Headline',tip:'Match three for the small letter. Match four for the capital, then fire the power you made for the gold one.'},
  {id:'lantern',level:3501,name:'Lantern',tip:'Match inside the light. Smudge walks along your match toward the lamp.'},
- {id:'plate',level:3751,name:'Letterpress',tip:'Get three of the shown element onto the plate. They print once everything has landed.'}
+ {id:'plate',level:3751,name:'Letterpress',tip:'Gather four of one element on the plate. You can slide pieces across its edge without a match.'}
 ];
 
 const layouts={
@@ -33,7 +33,7 @@ const mail={
  roller:{rows:['200110','320532','351013','532115','101535','145100'],start:[14,15],total:2,concept:{id:'roller',spots:[19,20,21,22],at:2,count:[0,0],rolled:true,plates:[0],more:1}},
  headline:{rows:['004054','354534','210303','152432','500120','050331'],start:[2,3],total:3,concept:{id:'headline',spots:[],words:'PIP',need:'012',last:-1}},
  lantern:{rows:['005344','510351','130235','351320','415045','223345'],start:[15,16],total:2,concept:{id:'lantern',spots:[20],reach:3,lamp:33,last:1}},
- plate:{rows:['303020','503450','320552','450524','253412','142505'],start:[22,23],total:2,concept:{id:'plate',spots:[14,15,16,20,21,22,26,27,28],need:3,want:4}}
+ plate:{rows:['115240','023155','350405','312433','225112','141102'],start:[9,15],total:2,concept:{id:'plate',spots:[14,15,16,20,21,22,26,27,28],need:4,want:0}}
 };
 const swipe=a=>({a,b:a+6});
 export function futureBoard(id){

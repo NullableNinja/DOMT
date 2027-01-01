@@ -58,11 +58,11 @@ function readBoard(s){
  }
  return {value,color,close,gx};
 }
-// Pieces of one element left on the plate once these spaces empty and the columns
+// The most pieces of any one element left on the plate once these spaces empty and the columns
 // drop. New pieces are unknown, so they count for nothing.
 function plated(s,hits,colorAt){
- const c=s.concept,gone=new Set(hits),{n}=s,top=Math.floor(c.spots[0]/n),low=top+2;
- let count=0;
+ const c=s.concept,gone=new Set(hits),{n}=s,top=Math.floor(c.spots[0]/n),low=Math.floor(c.spots.at(-1)/n);
+ const count=Array(s.colors).fill(0);
  for(const x of [0,1,2].map(k=>c.spots[k]%n)){
   let y=n-1;while(y>low&&![...Array(y-low)].every((_,k)=>s.mask[(low+k+1)*n+x]&&!isSolid(s,(low+k+1)*n+x)))y--;
   let at=y;
@@ -70,11 +70,11 @@ function plated(s,hits,colorAt){
    const i=k*n+x;
    if(!s.mask[i]||isSolid(s,i)){at=k-1;continue}
    if(gone.has(i)||!s.tiles[i])continue;
-   if(at<=low&&colorAt(i)===c.want&&!s.tiles[i].cargo)count++;
+   if(at<=low&&!s.tiles[i].cargo)count[colorAt(i)]++;
    at--;
   }
  }
- return count;
+ return Math.max(...count);
 }
 // What a planned clear does for a Print Shop rule. `hits` are the spaces it takes,
 // `type` is the letter it would set. Only what a player can see on the board counts.
@@ -92,7 +92,6 @@ function pressValue(s,hits,type,colorAt){
   const steps=walk(s);
   return 9*Math.max(0,steps[c.spots[0]]-Math.min(...[...hits].map(i=>steps[i])));
  }
- if(!hits.length&&!hits.size)return 0;
  const now=c.spots.filter(i=>s.tiles[i]?.c===c.want).length;
  return 9*(plated(s,hits,colorAt)-now);
 }
@@ -100,7 +99,7 @@ function valueOf(s,m,b){
  const {a,b:j}=m,{n,tiles:t}=s,p=t[a].p,q=t[j].p;
  const {value:v,close,color,gx}=b;
  const press=isPress(s)?(hits,type,at)=>pressValue(s,hits,type,at):()=>0;
- if(p&&q&&a!==j)return (p==='prism'||q==='prism'?55:32)+press([],2);
+ if(p&&q&&a!==j)return (p==='prism'||q==='prism'?55:32)+(s.concept?.id==='plate'?0:press([],2));
  if(p||q){
   const at=p?j:a,kind=p||q;
   const bonus=i=>i>=0&&i<t.length&&s.mask[i]?(v[i]+close[i]*.36+(color[t[i]?.c]||0)+.58):0;
@@ -130,7 +129,7 @@ function valueOf(s,m,b){
   score+=1+color[c]+close[k]+(o?.type==='foil'||o?.type==='vault'?0:v[k]);
   if(s.patches?.[k])patch=true;
  }
- if(hits.size)score+=press(hits,hits.size>3?1:0,k=>t[k===a?j:k===j?a:k].c);
+ if(hits.size||s.concept?.id==='plate')score+=press(hits,hits.size>3?1:0,k=>t[k===a?j:k===j?a:k].c);
  if(patch)score+=7;
  const size=Math.max(first,second);
  if(size>=4)score+=(size===4?6:12)+(gx?4:0);

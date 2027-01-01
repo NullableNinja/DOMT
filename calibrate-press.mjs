@@ -1,0 +1,145 @@
+// node calibrate-press.mjs output.jsonl [first] [last]
+// Sizes the goals, deal and move budget of each Print Shop case for a close finish,
+// with the same players, targets and method as calibrate-mail.mjs. Finished levels are
+// kept in the output file, one per line, so a run can stop and carry on.
+// press-report.mjs puts the numbers into dist/press-budgets.mjs.
+// SAMPLE=1 measures 100 cases: six from each debut chapter, then every thirteenth.
+// LEVELS=3001,3007 measures only those.
+// REPAIR=20 deals the misses again from seed 20 and adds a line for a closer deal.
+// CHECK=1 plays the measured cases with 200 players that the tuning never saw.
+import './press-preview.mjs';
+import {Worker,isMainThread,parentPort,workerData} from 'node:worker_threads';
+import {appendFileSync,existsSync,readFileSync} from 'node:fs';
+import {CAMPAIGN} from './dist/level-catalog.mjs';
+import {makeLevel,move,copy,suggest,bookFolds,legalMoves} from './dist/engine.mjs';
+import {policy,actionTime} from './play-policy.mjs';
+import {bands,summary} from './level-targets.mjs';
+const CAP=70,PIP=2,RUNS=200;
+export function kindOf(level){
+ const k=level-3001,slot=k%10,rule=CAMPAIGN[level-1].fastener;
+ if(k%250===0)return 'first';
+ if(slot===0||slot===5||rule&&k%250<10)return 'gentle';
+ return slot===9?'boss':slot===8?'peak':k%50===34?'hard':'normal';
+}
+const mid=(list,q=.5)=>list.length?list.slice().sort((a,b)=>a-b)[Math.ceil(list.length*q)-1]:0;
+function play(opening,level,k){
+ const s=copy(opening),bot=policy(Math.imul(2654435761,k+10001)^Math.imul(374761393,level)),spent=[],clock=[];
+ let time=0;
+ while(s.status==='playing'){
+  const m=bot.choose(s);time+=bot.wait(s,m);
+  time+=actionTime(m,move(s,m.a,m.b,{record:false,measure:true,inPlace:true}));
+  spent.push(s.initialMoves-s.moves);clock.push(time);
+ }
+ return {won:s.status==='won',spent,clock};
+}
+// The same attempt with only `moves` to spend.
+function under(run,moves){
+ const last=run.spent.length-1;
+ let k=run.spent.findIndex(n=>n>=moves);
+ if(k<0)k=last;
+ return [run.won&&k===last?1:0,k+1,Math.round(run.clock[k]*100)/100,run.spent[k]];
+}
+function hintRoute(opening){
+ let s=opening,second=false;
+ if(!bookFolds(s).length||!legalMoves(s).some(m=>m.a!==m.b))return Infinity;
+ while(s.status==='playing'){
+  const m=suggest(s),r=move(s,m.a,m.b);
+  if(s.phase===2&&r.frames.some(f=>f.kind==='attack'))second=true;
+  s=r.state;
+ }
+ return s.status==='won'&&(s.boss===null||second)?s.initialMoves-s.moves:Infinity;
+}
+// Best budget for a set of attempts, with a penalty for each missed target.
+function settle(runs,hint,kind){
+ const [aim,low,high,leftMax]=bands[kind];
+ let best=null;
+ for(let moves=Math.max(8,hint+1);moves<=CAP-PIP;moves++){
+  const at=summary(runs.map(r=>under(r,moves+PIP)),moves+PIP);
+  if(at.rate<low-.12)continue;
+  const over=Math.max(0,low+.01-at.rate)+Math.max(0,at.rate-high+.01);
+  const cost=over*120+Math.abs(at.rate-aim)*25+Math.max(0,at.left-leftMax+.01)*110+
+   (aim<.9?Math.max(0,.38-at.close)*20:0)+Math.max(0,at.time-105)*.15+Math.max(0,45-at.time)*(kind==='first'||kind==='gentle'?.02:.12)+at.quick*(kind==='first'?2:8);
+  if(!best||cost<best.cost)best={moves,...at,cost};
+  if(at.rate>high+.05)break;
+ }
+ return best;
+}
+// Change how much there is to do. Color totals and boss health scale smoothly.
+function resize(page,level,factor){
+ if(page.fastener){const [least,most]=sizes[page.fastener];page.size=Math.max(least,Math.min(most,Math.round(page.size*factor)))}
+ else if(level%10===0)page.bossHP=Math.round(Math.max(200,Math.min(1100,page.bossHP*factor))/5)*5;
+ else if(page.collect)page.collection=Math.max(10,Math.min(70,Math.round(page.collection*factor)));
+ else page.amount=Math.max(3,Math.min(14,Math.round(page.amount*factor)));
+}
+// Fewest, most and where to start. Short words and single pages teach nothing.
+const sizes={roller:[3,16,6],headline:[5,20,10],lantern:[2,14,5],plate:[3,14,4],address:[3,20,6],postage:[3,20,8],express:[3,20,6],letters:[3,20,4]};
+function calibrate(level){
+ const page=CAMPAIGN[level-1],kind=kindOf(level),turns=bands[kind][4],colors=page.colors;
+ if(page.fastener)page.size=sizes[page.fastener][2];
+ let best=null,tries=0;
+ for(let seed=0;seed<16&&tries<7;seed++){
+  Object.assign(page,{seed,moves:CAP,colors:seed>9?5:colors});
+  for(let pass=0;pass<3;pass++){
+   const b=makeLevel(level),hint=hintRoute(copy(b));
+   if(hint===Infinity)break;
+   tries++;
+   const runs=Array.from({length:32},(_,k)=>play(b,level,k)),typical=mid(runs.map(r=>r.spent.length)),at=settle(runs,hint,kind);
+   if(at&&(!best||at.cost+seed*.1<best.cost))best={cost:at.cost+seed*.1,page:structuredClone(page),hint};
+   if(best?.cost<2||Math.abs(typical/turns-1)<.15)break;
+   const was=JSON.stringify(page);
+   resize(page,level,Math.max(.4,Math.min(2.5,turns/typical)));
+   if(JSON.stringify(page)===was)break;
+  }
+  if(best?.cost<2.5)break;
+ }
+ if(!best)return {level,failed:true};
+ Object.assign(page,best.page);
+ const b=makeLevel(level),runs=Array.from({length:RUNS},(_,k)=>play(b,level,k)),at=settle(runs,best.hint,kind);
+ if(!at)return {level,failed:true};
+ page.moves=at.moves;
+ return {level,kind,hint:best.hint,...at,page,rows:runs.map(r=>under(r,at.moves+PIP))};
+}
+// Close enough to ship. Half a move of slack keeps repairs to the clear misses.
+function fits({kind,rate,left,time}){
+ const [,low,high,leftMax]=bands[kind];
+ return rate>=low&&rate<=high&&left<=leftMax+.03&&time<=120;
+}
+// Full-length attempts on a few more deals, keeping the closest one.
+function repair(old){
+ const {level,kind}=old,page=CAMPAIGN[level-1],turns=bands[kind][4];
+ let best=old;
+ const first=+process.env.REPAIR;
+ for(let seed=first;seed<first+5&&!fits(best);seed++){
+  Object.assign(page,old.page,{seed,moves:CAP});
+  let b=makeLevel(level);
+  const typical=mid(Array.from({length:24},(_,k)=>play(b,level,k).spent.length));
+  resize(page,level,Math.max(.5,Math.min(2,turns/typical)));
+  b=makeLevel(level);
+  const hint=hintRoute(copy(b));
+  if(hint===Infinity)continue;
+  const runs=Array.from({length:RUNS},(_,k)=>play(b,level,k)),at=settle(runs,hint,kind);
+  if(!at||at.cost>=best.cost&&!(fits({...at,kind})&&!fits(best)))continue;
+  best={level,kind,hint,...at,page:{...structuredClone(page),moves:at.moves},rows:runs.map(r=>under(r,at.moves+PIP))};
+ }
+ return best===old?null:best;
+}
+function check(level){
+ const b=makeLevel(level),moves=b.moves+PIP;
+ b.moves=b.initialMoves=moves;
+ const rows=Array.from({length:RUNS},(_,k)=>under(play(b,level,k+50000),moves));
+ return {level,kind:kindOf(level),moves:b.moves-PIP,...summary(rows,moves)};
+}
+if(isMainThread&&/calibrate-press/.test(process.argv[1])){
+ const [out,first=3001,last=4000]=process.argv.slice(2),workers=+process.env.WORKERS||1;
+ const done=new Map(existsSync(out)?readFileSync(out,'utf8').trim().split('\n').filter(Boolean).map(t=>JSON.parse(t)).map(r=>[r.level,r]):[]);
+ // Six boards from each debut chapter, then every thirteenth case.
+ const sample=[...[0,250,500,750].flatMap(d=>[1,2,4,7,9,10].map(k=>3000+d+k)),
+ ...Array.from({length:76},(_,k)=>3011+k*13)];
+ const wanted=process.env.SAMPLE?[...new Set(sample)]:process.env.LEVELS?.split(',').map(Number)||Array.from({length:last-first+1},(_,k)=>+first+k);
+ const todo=process.env.REPAIR?wanted.map(n=>done.get(n)).filter(r=>r&&!r.failed&&!fits(r)):wanted.filter(n=>!done.has(n));
+ await Promise.all(Array.from({length:workers},(_,i)=>new Promise((ok,fail)=>{
+  const w=new Worker(new URL(import.meta.url),{workerData:todo.filter((_,k)=>k%workers===i)});
+  w.on('error',fail);w.on('exit',ok);
+  w.on('message',r=>r&&appendFileSync(out,JSON.stringify(r)+'\n'));
+ })));
+}else if(!isMainThread&&workerData)for(const level of workerData)parentPort.postMessage(process.env.CHECK?check(level):process.env.REPAIR?repair(level):calibrate(level));
