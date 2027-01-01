@@ -16,13 +16,13 @@ create table private.tally_names(
 );
 insert into private.tally_names(kind, name) values
  ('visit', 'first'), ('visit', 'day1'), ('visit', 'week'), ('visit', 'month'), ('visit', 'later'),
- ('use', 'daily'), ('use', 'events'), ('use', 'prize'), ('use', 'shredder'), ('use', 'trips'), ('use', 'race'),
+ ('use', 'daily'), ('use', 'events'), ('use', 'prize'), ('use', 'clock'), ('use', 'trips'), ('use', 'race'),
  ('use', 'week'), ('use', 'game'), ('use', 'shift'), ('use', 'payday'), ('use', 'bonus'), ('use', 'shop'),
  ('use', 'hq'), ('use', 'studio'), ('use', 'staff'), ('use', 'album'), ('use', 'story'), ('use', 'mail'),
  ('use', 'streak'), ('use', 'tools'), ('use', 'skill'), ('use', 'fold'), ('use', 'shuffle'), ('use', 'moves'),
  ('use', 'headstart'), ('use', 'saver'), ('use', 'practice'),
- -- Kept ready for the next updates.
- ('use', 'share'), ('use', 'annex');
+ -- Friend links, and one name kept ready for later.
+ ('use', 'share'), ('use', 'link'), ('use', 'annex');
 
 create table private.daily_tally(
  day date not null,
