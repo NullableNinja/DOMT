@@ -36,7 +36,7 @@ import {readSave,exportSave,encodeSave} from './transfer.mjs';
 import {refusal} from './refusal.mjs';
 import {prepBoard} from './progress.mjs';
 import {playFold} from './effects.mjs';
-import {COLORS,OBSTACLES,POWERS,BOSSES,REGIONS,makeLevel,move,legalMoves,suggest,bookFolds,foldMate,extendBoard,neighbors,isSolid,SHAPES,RECIPES,SHAPE_BY_ID,RECIPE_BY_ID} from './engine.mjs';
+import {COLORS,OBSTACLES,POWERS,BOSSES,REGIONS,makeLevel,move,legalMoves,suggest,ideas,bookFolds,foldMate,extendBoard,neighbors,isSolid,SHAPES,RECIPES,SHAPE_BY_ID,RECIPE_BY_ID} from './engine.mjs';
 import {CHAPTERS,init,dayIndex,today,tasks,claim,starsFor,recordMove,finishBoard,GIFTS,MOVES,chaptersDone} from './progress.mjs';
 import {icon,worldStyle,pageLine,journal,dailyView,storyPage} from './book.mjs';
 import {playPowers,playFrame,comboName} from './effects.mjs';
@@ -614,6 +614,12 @@ function deskTools(){
  if(!fair&&!early)BOOST.forEach((b,k)=>row.push(tool({action:'boost',attrs:'data-boost="'+b.id+'" title="'+b.desc+'"',art:icon(4+k),name:['Snip','Cross','Confetti'][k],count:practice?'∞':save.boosts[b.id]||'+',label:b.name+', '+(practice?'unlimited in practice':save.boosts[b.id]?save.boosts[b.id]+' remaining':'none left, open the supply shop'),active:booster===b.id,disabled:busy})));
  return '<div class="dk-crew">'+mate+'<button class="dk-hint" data-action="hint" '+(busy?'disabled':'')+'>Hint</button></div>'+(row.length?'<div class="dk-tools">'+row.join('')+'</div>':'');
 }
+// Hints walk through several useful moves before coming back to the first.
+let thinking={};
+function nextIdea(s){
+ if(thinking.s!==s)thinking={s,list:conceptHint(s)?[conceptHint(s)]:ideas(s),at:0};
+ return thinking.list[thinking.at++%thinking.list.length];
+}
 function coach(s){
  clearTimeout(idleTimer);
  for(const el of document.querySelectorAll('#board .teacher,#board .lesson-end,#board .quiet-hint'))el.classList.remove('teacher','lesson-end','quiet-hint');
@@ -637,11 +643,18 @@ function coach(s){
   $('board').children[s.followUp].classList.add('lesson-end');
   message='Tap the '+POWERS[s.tiles[s.followUp].p]+'!';
  }else if(help){
-  idleTimer=setTimeout(()=>{
-   if(busy||hints.length||s!==state()||tab!=='play'||!$('modal').hidden||document.hidden||down||selected!==null||booster||save.settings.hints===false||s.status!=='playing')return;
-   const h=conceptHint(s)||suggest(s);if(!h)return;
-   for(const i of [h.a,h.b])$('board').children[i]?.classList.add('quiet-hint')
-  },9000);
+  // Point out a good move after a pause, then keep offering different ones.
+  const nudge=()=>{
+   if(busy||hints.length||s!==state()||tab!=='play'||selected!==null||booster||save.settings.hints===false||s.status!=='playing')return;
+   if($('modal').hidden&&!document.hidden&&!down){
+    for(const el of document.querySelectorAll('#board .quiet-hint'))el.classList.remove('quiet-hint');
+    const h=nextIdea(s);if(!h)return;
+    const cells=[h.a,h.b].map(i=>$('board').children[i]);
+    void $('board').offsetWidth;for(const c of cells)c?.classList.add('quiet-hint');
+   }
+   idleTimer=setTimeout(nudge,4500);
+  };
+  idleTimer=setTimeout(nudge,5000);
  }
  if($('boardstatus'))$('boardstatus').textContent=message;
 }
@@ -1260,7 +1273,7 @@ document.addEventListener('input',e=>{
  $('out-'+k).value=v+'%';persist();music.unlock();soundButton();
 });
 document.addEventListener('change',e=>{if(e.target.dataset.volume==='sound')sound('match')});
-function takeHint(){if(busy||state().status!=='playing')return;booster=null;selected=null;let s=state();let hint=conceptHint(s)||suggest(s)||legalMoves(s)[0];if(hint){hints=[hint.a,hint.b];renderBoard(s);let cell=$('board').children[hint.a];if(hint.a!==hint.b){cell.classList.add('teacher');cell.dataset.arrow=hint.b-hint.a===1?'→':'↓'}updateBoost();toast(hint.a===hint.b?'Tap this special to fire it.':'Try swapping the outlined pieces.')}else toast('No legal move found.')}
+function takeHint(){if(busy||state().status!=='playing')return;booster=null;selected=null;let s=state();let hint=nextIdea(s)||legalMoves(s)[0];if(hint){hints=[hint.a,hint.b];renderBoard(s);let cell=$('board').children[hint.a];if(hint.a!==hint.b){cell.classList.add('teacher');cell.dataset.arrow=hint.b-hint.a===1?'→':'↓'}updateBoost();toast(hint.a===hint.b?'Tap this special to fire it.':'Try swapping the outlined pieces.')}else toast('No legal move found.')}
 function openPause(){music.pause(true);
  if(state().weekEvent||state().benefitDemo){
   const b=state();

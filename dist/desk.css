@@ -414,3 +414,5 @@ body:is([data-page=map],[data-page=daily],[data-page=hq],[data-page=companions],
 .toast{width:max-content;max-width:min(88vw,350px);text-wrap:balance}
 /* A long card never outgrows the phone. */
 .dk-card{grid-template-columns:minmax(0,1fr)}
+/* Idle hints glow as well as wiggle, so they read with animation off. */
+#app .dk .board .cell.quiet-hint{outline:3px solid #ffe08a;outline-offset:-1px;z-index:3}

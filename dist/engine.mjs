@@ -1084,19 +1084,27 @@ function perfectHint(s,depth){
  }
  return null;
 }
-export function suggest(s){
+export const suggest=s=>ideas(s,1)[0]||null;
+// The best moves first. Each idea after the first uses different spaces.
+export function ideas(s,count=4){
+ const chosen=[];
  if(s.shift==='perfect'&&s.status==='playing'){
-  const answer=perfectHint(s,Math.min(3,s.moves));if(answer)return answer;
+  const answer=perfectHint(s,Math.min(3,s.moves));if(answer)return [answer];
  }
- if(s.lesson&&s.followUp!=null&&s.tiles[s.followUp]?.p)return {a:s.followUp,b:s.followUp};
- if(s.opening&&(s.turn===0||s.lesson))return {a:s.opening.a,b:s.opening.b};
- let moves=legalMoves(s),best=null,score=-Infinity;
- for(const m of moves){let r=move(s,m.a,m.b,{record:false});if(!r.valid)continue;let v=(r.state.score-s.score)*.1+(s.bossHP-r.state.bossHP)*6+(r.state.status==='won'?100000:0);
+ if(s.lesson&&s.followUp!=null&&s.tiles[s.followUp]?.p)return [{a:s.followUp,b:s.followUp}];
+ if(s.opening&&(s.turn===0||s.lesson)){const first={a:s.opening.a,b:s.opening.b};if(count<2||s.lesson)return [first];chosen.push(first)}
+ const ranked=[];
+ for(const m of legalMoves(s)){let r=move(s,m.a,m.b,{record:false});if(!r.valid)continue;let v=(r.state.score-s.score)*.1+(s.bossHP-r.state.bossHP)*6+(r.state.status==='won'?100000:0);
  for(let j=0;j<s.goals.length;j++)v+=(r.state.goals[j].done-s.goals[j].done)*(s.goals[j].kind==='obstacles'?45:s.goals[j].kind==='concept'?5000:20);
  let hp=x=>x.obstacles.reduce((n,o)=>n+(o?.type==='permit'?o.hp*15:o?.goal?o.hp:0),0);v+=(hp(s)-hp(r.state))*12;
  const distance=x=>x.tiles.reduce((n,t,i)=>{if(!t?.cargo)return n;let exits=x.exits||[];if(!exits.length)return n;let [ar,ac]=coords(x,i);return n+Math.min(...exits.map(j=>{let [br,bc]=coords(x,j);return Math.abs(br-ar)+Math.abs(bc-ac)*2}))},0);
  v+=(distance(s)-distance(r.state))*16;
  v+=r.state.tiles.filter(t=>t?.p).length*4;
- if(v>score){score=v;best=m}}
- return best;
+ ranked.push({m,v})}
+ ranked.sort((x,y)=>y.v-x.v);
+ for(const {m} of ranked){
+  if(chosen.length>=count)break;
+  if(!chosen.some(c=>[c.a,c.b].includes(m.a)||[c.a,c.b].includes(m.b)))chosen.push(m);
+ }
+ return chosen;
 }
