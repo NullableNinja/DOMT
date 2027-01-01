@@ -70,7 +70,7 @@ const wealth=s=>[s.coins,s.boosts.cut,s.boosts.cross];
  const next=makeLevel(200);assert.equal(markItems(s,next,DAY),0);assert.equal(markItems(s,next,DAY+7),ITEMS);
 }
 // Tough levels count double. Practice counts nothing.
-{assert.ok(isTough(129)&&isTough(126)&&!isTough(127)&&!isTough(130)&&!isTough(39)&&isTough(1129)&&isTough(2035)&&!isTough(3029)&&!isTough(99999));
+{assert.ok(isTough(129)&&isTough(126)&&!isTough(127)&&!isTough(130)&&!isTough(39)&&isTough(1129)&&isTough(2035)&&isTough(3029)&&!isTough(10029)&&!isTough(99999));
  const s=save(200),b={level:129};hit(s,b,2);assert.equal(caseView(s,DAY).n,4);assert.equal(caseReceipt(s,b,DAY).found,4);assert.match(caseLine(s,{level:129}),/^$/);
  s.mode='trial';hit(s,{level:129},2);assert.equal(caseView(s,DAY).n,4);
 }
