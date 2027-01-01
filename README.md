@@ -84,17 +84,20 @@ Swipe two neighbors or tap two regular tiles to swap. **Hold a tile and release*
 
 | Cases | Assignment |
 | --- | --- |
-| 1–4 | Learn a rocket and plane, then peel slime and ink separately. |
+| 1–4 | Learn a rocket and plane, then hit the first crates. |
 | 5–10 | One free Book Fold, Confetti Bomb, Paper Popper, mixing, crates and a first boss. |
-| 11–24 | Gradually add delivery, terrain, air and new folds. Carbon Copy arrives at 12, Accordion at 16, Tear Away at 19, and Fusion at 24. |
+| 11–40 | Four new rules, one at a time: bubble wrap, mailboxes, tape and slime. Tear Away arrives at 15 and Accordion at 29. |
+| 41–100 | Seven more, starting with parcels at 42. Origami Fusion arrives at 55 and Carbon Copy at 78. |
 | 30 | Redline, the compliance hare, starts his first of 60 reviews. Match beside the diagonal tape before he marks another line. |
-| 31–41 | Guided discovery of the Cutting Kite, Paper Fan, Rubber Stamp and Origami Crane. These powers can appear earlier if you make the right shape. |
+| 21–63 | Meet the Cutting Kite, Paper Fan, Rubber Stamp and Origami Crane. These powers can appear earlier if you make the right shape. |
 | 50–300 | Restore six departments, recruit 24 staff, earn six equipment perks, and help the CEO decide who is responsible. |
 | 301–1,000 | A missing Thursday, 70 extra chapters, 22 new silhouettes, new gold seal goals and a two-stage hearing with the Auditor. |
 | 1,001–2,000 | Employee Zero, 100 chapters, 20 new shapes, four new rules, 100 bonus cases and a two-stage finale. |
 | 2,001 onward | Generated files continue with a boss every ten cases and a bonus after each boss. |
 
-There are 2,000 campaign cases, 200 boss encounters, 120 named layouts, 64 scenario recipes, and 48 obstacle definitions including the printer. Each chapter bonus has a collectible postage stamp. First wins grant 50 coins, and you can pin your favorite to your desk. Visit **HQ** to explore three desk finds per department and **Storybook** to read the story or check medals.
+The [learning curve](docs/learning-curve.md) lists every rule, where it first appears and how each level plays. To move a rule, edit `dist/curriculum.mjs`.
+
+There are 2,000 campaign cases, 200 boss encounters, 120 named layouts, 105 scenario recipes, and 48 obstacle definitions including the printer. Each chapter bonus has a collectible postage stamp. First wins grant 50 coins, and you can pin your favorite to your desk. Visit **HQ** to explore three desk finds per department and **Storybook** to read the story or check medals.
 
 The fifth case in each chapter from 35 to 995 offers an optional gold seal. Earn the stated goal and win to collect 20 coins once, including on replay. The 97 seals use 20 different rules. The last rule arrives on 995. On every tenth chapter from chapter 40, high scores can upgrade a bonus stamp.
 
@@ -104,7 +107,7 @@ Five background themes, an adaptive office-percussion layer and ten effect sampl
 
 ## Balance results
 
-The [first 300](docs/balance.md) and [next 700](docs/late-balance.md) have 200 simulated attempts each. The combined result was 174,740 wins in 200,000 attempts. All 1,000 also have a replayed winning solution without tools or staff bonuses. The 100 bonus boards had 19,876 wins in 20,000 simulations. See the [original bonus data](docs/bonus.csv) and [additional bonus data](docs/bonus-31-100.csv). Timing models player decisions and effects. It does not measure real phone sessions.
+The [first 300](docs/balance.md) and [next 700](docs/late-balance.md) have 200 simulated attempts each. All 1,000 also have a replayed winning solution without tools or staff bonuses. The 100 bonus boards had 19,876 wins in 20,000 simulations. See the [original bonus data](docs/bonus.csv) and [additional bonus data](docs/bonus-31-100.csv). Timing models player decisions and effects. It does not measure real phone sessions.
 
 ## Toward 10,000
 

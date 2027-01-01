@@ -1,0 +1,139 @@
+// node tune-curve.mjs [first] [last]     tune levels 1–1,000 and write dist/curriculum-budgets.mjs
+// node tune-curve.mjs retune 12 40 373   deal those levels again with fresh players
+// node tune-curve.mjs refit [levels]     keep each deal and fit only its moves, with fresh players
+// Progress lives in TUNE_DIR, one line per level, so a stopped run can continue.
+import {Worker,isMainThread,parentPort,workerData} from 'node:worker_threads';
+import {appendFileSync,existsSync,mkdirSync,readFileSync,writeFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {makeLevel,move,copy,suggest,bookFolds,legalMoves} from './dist/engine.mjs';
+import {CAMPAIGN} from './dist/level-catalog.mjs';
+import {resize,practice,introductions,LAST} from './dist/curriculum.mjs';
+import {budgets} from './dist/curriculum-budgets.mjs';
+import {orderFor,trackOrder} from './dist/orders.mjs';
+import {policy,actionTime} from './play-policy.mjs';
+
+const PIP=2,CAP=46,SPARE=1,debuts=Object.fromEntries(introductions);
+// What a level should feel like: win rate, most moves left in a typical win (as a
+// share of the budget), and the budget to build it around.
+export function target(level,kind){
+ const easy=['debut','practice','rest','opener'].includes(kind);
+ if(level<=10)return {low:.95,high:1,aim:.97,left:.40,moves:[11,17]};
+ if(level<=40)return {low:.88,high:.95,aim:kind==='boss'?.90:.925,left:.30,moves:[14,21]};
+ if(easy)return {low:.90,high:.95,aim:.925,left:.30,moves:[15,25]};
+ const [low,high,left]={peak:[.65,.75,.12],hard:[.55,.65,.10],boss:[.72,.82,.15]}[kind]||[.78,.88,.20];
+ return {low,high,aim:(low+high)/2,left,moves:level<=100?[17,26]:[18,30]};
+}
+const median=a=>a.slice().sort((x,y)=>x-y)[Math.floor((a.length-1)/2)];
+// Does some first move already touch the new rule?
+export function handy(s,rule){
+ if(!rule||['wind','current'].includes(rule))return true;
+ return legalMoves(s).some(({a,b})=>{
+  const r=move(s,a,b).state;
+  if(rule==='seams')return r.seams.some((e,i)=>e.hp<s.seams[i].hp);
+  if(rule==='restore')return r.patches.filter(Boolean).length>s.patches.filter(Boolean).length;
+  if(rule==='portals')return r.events.some(e=>e.type==='portal');
+  if(rule==='cargo')return s.cargoStarts.some(i=>!r.tiles[i]?.cargo);
+  return s.obstacles.some((o,i)=>o?.type===rule&&(r.obstacles[i]?.type!==rule||r.obstacles[i].hp<o.hp));
+ });
+}
+// Play with a high limit once, then read off the result for every smaller budget.
+function play(opening,seed){
+ const s=copy(opening),bot=policy(seed),spent=[],clock=[];let time=0;
+ while(s.status==='playing'){
+  const follow=s.opening?.power,m=bot.choose(s);time+=bot.wait(s,m);
+  const r=move(s,m.a,m.b,{record:false,measure:true,inPlace:true});
+  if(!r.valid)throw Error('Invalid move on '+s.level);
+  if(follow&&s.tiles[m.b]?.p===follow)s.followUp=m.b;
+  time+=actionTime(m,r);spent.push(s.initialMoves-s.moves);clock.push(time);
+ }
+ return {won:s.status==='won',spent,clock};
+}
+export function at(runs,moves){
+ const rows=runs.map(({won,spent,clock})=>{
+  const end=spent.length-1,k=spent.findIndex(n=>n>=moves);
+  return {won:won&&(k<0||k===end),left:moves-spent[end],time:clock[k<0?end:k]};
+ });
+ const wins=rows.filter(r=>r.won).map(r=>r.left);
+ return {win:wins.length/rows.length,left:wins.length?median(wins)/moves:0,used:wins.length?moves-median(wins):0,close:wins.filter(n=>n<=3).length/(wins.length||1),time:median(rows.map(r=>r.time))};
+}
+// The built-in hint must finish, show a boss's second phase and earn any gold seal.
+function hint(opening){
+ let s=copy(opening),need=0,struck=false;const order=orderFor(s);
+ while(s.status==='playing'){
+  const m=suggest(s);if(!m)return Infinity;
+  const r=move(s,m.a,m.b,order||s.boss!==null?{}:{record:false});
+  if(s.phase===2&&r.frames.some(f=>f.kind==='attack'))struck=true;
+  s=r.state;if(order)trackOrder(s,r.frames);
+  need=Math.max(need,s.initialMoves-s.moves+(s.status==='playing'?1:0));
+ }
+ return s.status!=='won'||s.boss!==null&&!struck||order&&s.masteryCount<order.target?Infinity:need;
+}
+function tune(level,runs,stream,tries,fixed){
+ const page=CAMPAIGN[level-1];
+ const aim=target(level,page.kind),rule=debuts[level]||practice[level],guided=page.kind==='guided';
+ const seedOf=k=>Math.imul(2654435761,k+stream)^Math.imul(374761393,level);
+ let best=null,size=fixed?.[3]||0,looks=0;
+ // The first lessons are fixed deals with a marked swipe. Only their length changes.
+ for(let seed=fixed?.[0]??(guided?page.seed:0);looks<tries&&(guided||fixed||seed<900);seed+=guided?0:1){
+  const deal={seed,colors:page.colors,...resize(page,size)},board=makeLevel(level,0,{deal});
+  board.moves=board.initialMoves=CAP;
+  if(level>4&&!bookFolds(board).length||!handy(board,rule)){if(guided)break;continue}
+  const need=hint(board);
+  if(need===Infinity){if(guided)break;continue}
+  looks++;
+  const games=[],extend=n=>{while(games.length<n)games.push(play(board,seedOf(games.length)))};
+  const choose=()=>{
+   let pick=null;
+   for(let moves=Math.max(8,need+SPARE+PIP);moves<=CAP-2;moves++){
+    const now=at(games,moves);
+    const miss=Math.max(0,aim.low+.01-now.win,now.win-aim.high+.01)*100+Math.abs(now.win-aim.aim)*10+Math.max(0,now.left-aim.left)*60
+     +(level>20?Math.max(0,8.5-now.used)*2.5:0)+Math.max(0,(level<=10?12:13)-moves)*.8+Math.max(0,now.time-115)*.3+(level>40?Math.max(0,.35-now.close)*8:0);
+    if(!pick||miss<pick.miss)pick={moves,miss,...now};
+    if(now.win>aim.high+.06)break;
+   }
+   return pick||{moves:CAP,miss:99,win:0,left:0,used:CAP,close:0,time:0};
+  };
+  extend(fixed?runs:runs/5);
+  let pick=choose();
+  if(pick.miss<(best?Math.min(best.miss+2,9):9)){extend(runs/2);pick=choose();if(pick.miss<(best?.miss??9)){extend(runs);pick=choose()}}
+  if(!best||pick.miss<best.miss)best={level,kind:page.kind,deal:[seed,pick.moves-PIP,page.colors,size],win:pick.win,left:pick.left,close:pick.close,used:pick.used,time:pick.time,miss:pick.miss,spare:pick.moves-PIP-need,n:games.length,looks};
+  if(fixed||best.miss<1.2+looks*.06)break;
+  // Longer cases first. More to do also makes a result depend less on luck.
+  const [short,long]=aim.moves,step=pick.miss===99||pick.moves>long||pick.time>112?-2:pick.moves<short?Math.min(6,Math.max(1,Math.round((short+2-pick.moves)*.8))):pick.left>aim.left&&pick.moves<long-1?1:0;
+  const next=Math.max(-6,Math.min(14,size+step));
+  if(guided&&next===size)break;
+  size=next;
+ }
+ if(best)best.looks=looks;
+ return best||{level,kind:page.kind,failed:true};
+}
+if(!isMainThread&&workerData?.curve)parentPort.on('message',args=>parentPort.postMessage(tune(...args)));
+else if(isMainThread&&process.argv[1]===fileURLToPath(import.meta.url)){
+ const args=process.argv.slice(2),refit=args[0]==='refit',again=refit||args[0]==='retune';if(again)args.shift();
+ if(refit&&!args.length)args.push(...Array.from({length:LAST},(_,k)=>k+1));
+ const [first=1,last=LAST]=args.map(Number);
+ const dir=process.env.TUNE_DIR||join(tmpdir(),'domt-curve');mkdirSync(dir,{recursive:true});
+ const file=join(dir,'curve.jsonl'),stream=+process.env.STREAM||(refit?620001:again?310001:20001);
+ const load=()=>{
+  const map=new Map();
+  if(existsSync(file))for(const line of readFileSync(file,'utf8').split('\n'))try{const r=JSON.parse(line);map.set(r.level,r)}catch{}
+  return map;
+ };
+ const done=load(),queue=again?args.map(Number):Array.from({length:last-first+1},(_,k)=>first+k).filter(n=>!done.has(n));
+ const total=queue.length,start=performance.now();let n=0;
+ if(process.env.WRITE_ONLY)queue.length=0;
+ await Promise.all(Array.from({length:Math.min(+process.env.WORKERS||2,queue.length)},()=>new Promise((ok,fail)=>{
+  const w=new Worker(new URL(import.meta.url),{workerData:{curve:true}});
+  const next=()=>{const level=queue.shift();if(level==null){w.terminate();ok()}else w.postMessage([level,+process.env.RUNS||100,stream,+process.env.TRIES||(again?30:16),refit?budgets[level-1]:null])};
+  w.on('error',fail);
+  w.on('message',r=>{appendFileSync(file,JSON.stringify(r,(k,v)=>typeof v==='number'?Math.round(v*1000)/1000:v)+'\n');if(++n%50===0)console.log(n,'of',total,Math.round((performance.now()-start)/1000)+'s');next()});
+  next();
+ })));
+ const rows=load(),lines=[];
+ for(let k=1;k<=LAST;k+=10)lines.push(' '+Array.from({length:10},(_,i)=>JSON.stringify(rows.get(k+i)?.deal||budgets[k+i-1]||null)+',').join('')+' // '+k);
+ writeFileSync(process.env.OUT||new URL('./dist/curriculum-budgets.mjs',import.meta.url),'// Written by tune-curve.mjs. One row per level: [seed, moves, colors, size].\nexport const budgets=[\n'+lines.join('\n')+'\n];\n');
+ const odd=[...rows.values()].filter(r=>r.failed||r.miss>4);
+ console.log('Far from target:',odd.map(r=>r.level+(r.failed?' none':' '+(r.win*100).toFixed(0)+'%/'+(r.left*100).toFixed(0)+'%')).join(', ')||'none');
+}

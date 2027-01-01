@@ -47,7 +47,8 @@ export function encounterKeys(b){
  if(b.opening?.pair||b.lab||b.shift==='jam')out.push('mix');
  if(b.level===5&&!b.foldUsed)out.push('folds');
  if(b.boss!==null&&!b.lab)out.push('boss');
- for(const o of b.obstacles)if(o)out.push(o.type);
+ // The secret pocket card already explains its gate.
+ for(const o of b.obstacles)if(o&&o.type!=='flap')out.push(o.type);
  if(b.fold&&!b.fold.opened)out.push('fold');
  if(b.gravity?.rotates)out.push('wind');
  if(b.current?.length)out.push('current');

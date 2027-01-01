@@ -1,5 +1,6 @@
 import {cutouts,drawBenefits} from './benefits-levels.mjs';
 import {silhouettes,longPlanner} from './long-file.mjs';
+import {soloRecipes,drawCurriculum} from './curriculum.mjs';
 // Layouts are original authored cut-paper silhouettes. Procedural recipes populate them.
 const make=(id,name,rows,description)=>({id,name,n:rows.length,rows,mask:rows.join('').split('').map(x=>x==='1'),description});
 export const SHAPES=[
@@ -204,6 +205,7 @@ RECIPES.push(
  recipe('seal','Foil Practice','Use a rocket or another power on the foil.',['postcard'],['foil'],'obstacles',22,2)
 );
 RECIPES.push(recipe('benefits','Benefits card','Help Pip check the benefits ledger.',['union-badge'],[],'collect',24,0));
+RECIPES.push(...soloRecipes.map(row=>recipe(...row)));
 export const RECIPE_BY_ID=Object.fromEntries(RECIPES.map(o=>[o.id,o]));
 // Journey sheets are authored as a sequence. Seed offsets let us certify one board
 // without changing the layout of any other level or any Board Laboratory seed.
@@ -509,7 +511,7 @@ drawBenefits(CAMPAIGN,SHAPES,RECIPE_BY_ID,page,NEW_LAYOUTS);
 export const CAMPAIGN_LENGTH=CAMPAIGN.length;
 // Tuned cases past the campaign. Variants and Overtime keep the older procedural stream.
 export const longPage=longPlanner([...LONG_BASE,...LONG_SHAPES],RECIPE_BY_ID,page);
-const sheetFor=(level,variant)=>CAMPAIGN[level-1]||!variant&&longPage(level)||endlessPage(level,variant);
+const sheetFor=(level,variant)=>(variant?CLASSIC[level-1]:null)||CAMPAIGN[level-1]||!variant&&longPage(level)||endlessPage(level,variant);
 // Budgeted case data [seed, move limit, colors, optional obstacle cap, optional gift].
 // Each chapter is reproducible without loading a file or running a solver in play.
 const officeFiles=[
@@ -590,9 +592,14 @@ officeFiles.forEach(([seed,moves,colors,amount,giftPower],index)=>{
  if(amount!=null)sheet.amount=amount;
  if(giftPower)sheet.giftPower=giftPower;
 });
+// The pages above still shape every later level, the dailies and the board lab.
+// Level 1–1,000 of the campaign itself follows the learning curve.
+export const CLASSIC=CAMPAIGN.slice(0,1000);
+CAMPAIGN.splice(0,1000,...drawCurriculum({shapes:SHAPES,recipes:RECIPE_BY_ID,layouts:NEW_LAYOUTS,
+ filed:CAMPAIGN.slice(1000,2000).map(c=>[c.recipe,c.shape,c.extra].join('/'))}));
 export function chooseRecipe(level,variant=0,forced=null){
  if(forced&&RECIPE_BY_ID[forced])return RECIPE_BY_ID[forced];
- return RECIPE_BY_ID[(CAMPAIGN[level-1]||endlessPage(level,variant)).recipe];
+ return RECIPE_BY_ID[(CLASSIC[level-1]||CAMPAIGN[level-1]||endlessPage(level,variant)).recipe];
 }
 export function chooseShape(level,variant,recipe,forced=null){
  if(forced&&SHAPE_BY_ID[forced])return SHAPE_BY_ID[forced];

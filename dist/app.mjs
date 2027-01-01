@@ -24,6 +24,7 @@ import {orderFor,assignments,trackOrder} from './orders.mjs';
 import {bossFor,VOLUMES} from './office.mjs';
 import {canShuffle,shuffleBoard} from './engine.mjs';
 import {PACE} from './pace.mjs';
+import {foldOpen,newFold} from './curriculum.mjs';
 import {bonusBoard,bonusInfo} from './bonus.mjs';
 import {fileBonus,collection,stampDetail,stampGoal,stampArt,selectedStamp} from './album.mjs';
 import {COMP,DEPARTMENTS,departmentIndex,officeStatus} from './office.mjs';
@@ -526,7 +527,7 @@ function foldButton(s){
 function allowTechnique(s,id){
  // A quiet start. Practice and special modes are free to experiment.
  if(s.testId&&s.practiceFold)return s.practiceFold===id;
- return s.lab||s.custom||s.shift||s.bonus||s.day!=null||s.level>=({book:5,copy:12,accordion:16,tear:19,fusion:24}[id]||5)
+ return s.lab||s.custom||s.shift||s.bonus||s.day!=null||foldOpen(id,s.level,save.seen)
 }
 function toggleFold(){
  const s=state();
@@ -731,7 +732,7 @@ function showGoals(initial=false){
  if(s.bonus&&!s.testId)preview.unshift(bonusInfo(s.bonus).desc);
  if(boss&&BOSSES[s.boss].rival)preview.unshift('Rival review! Match beside the diagonal red tape before Redline marks the next row.');
  if(!s.turn&&save.mode==='journey'){
-  const technique=({5:'book',12:'copy',16:'accordion',19:'tear',24:'fusion'})[s.level];
+  const technique=newFold(s.level,save.seen);
   if(technique)preview.unshift('New fold · '+FOLDS[technique].name+'. '+FOLDS[technique].rule);
  }
  const end=s.status!=='playing';
@@ -764,7 +765,7 @@ function openLevel(s){
  // Things already on this board that the player should know before the first swipe.
  const notes=journey?[...(s.assisted?['<b>Pip’s help</b> +'+s.assisted+' free moves'+(s.assisted===5?' and a Paper Rocket.':'.')]:[]),...(s.tiles.some(t=>t?.gilded)?['<b>Golden Paper</b> Match the starred shape to keep it.']:[]),...(s.obstacles.some(Boolean)&&!Object.keys(save.benefits.shreds).length?['<b>The Shredder</b> Every obstacle you destroy earns prizes.']:[])]:[];
  if(journey&&s.concept&&s.level<=REGIONS.length*10&&s.level%250===1){const f=describeGoals(s)[0];fresh.push({id:'fastener',name:f.label,text:f.detail,art:fastenerArt(s)})}
- const technique=journey&&({5:'book',12:'copy',16:'accordion',19:'tear',24:'fusion'})[s.level];
+ const technique=journey&&newFold(s.level,save.seen);
  if(technique)fresh.push({id:'folds',name:'New fold: '+FOLDS[technique].name,text:FOLDS[technique].rule,art:ICON.fold});
  if(journey&&s.level===3&&!save.seen.shuffle)fresh.push({id:'free-shuffle',name:'Shuffle',text:'Stuck? Mix the loose pieces once per level. It costs no moves.',art:ICON.shuffle});
  if(s.level>1&&!s.introduced&&save.settings.training!==false){
@@ -1375,7 +1376,7 @@ document.addEventListener('click',e=>{let b=e.target.closest('[data-action]');if
   case 'resume-chapter':chooseCheckpoint();break;
   case 'review-level':reviewLevel();break;
   case 'accept-import':acceptSave();break;
-  case 'reset-tips':save.seen={};save.settings.training=true;persist();settings();toast('First-time tips reset');break;
+  case 'reset-tips':save.seen=Object.fromEntries(Object.entries(save.seen).filter(([k])=>k.startsWith('fold-')));save.settings.training=true;persist();settings();toast('First-time tips reset');break;
 
   case 'drawer':openDrawer();break;
   case 'map':headHome();break;

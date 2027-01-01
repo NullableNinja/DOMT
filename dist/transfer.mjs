@@ -49,7 +49,7 @@ const trueValue=v=>assert(v===true);
 const empty=()=>({});
 function board(b,mode){
  if(b===null)return;
- shape(b,boardKeys);
+ shape(b,boardKeys+' tactic');
  if('assisted' in b){assert(mode==='journey'||mode==='replay');oneOf(b.assisted,[3,5])}
  if('superConfetti' in b){assert(mode==='journey');bool(b.superConfetti)}
  assert(b.schema===2);
@@ -79,6 +79,11 @@ function board(b,mode){
  if(b.boss!==null){
   int(b.boss,0,BOSSES.length-1);int(b.maxHP,1,100000);
   integers(b,'phase',1,2);integers(b,'phaseTurn',0,b.turn);
+  if('tactic' in b){
+   shape(b.tactic,'hazard late twist');
+   for(const k of ['hazard','late'])if(k in b.tactic)known(b.tactic[k],OBSTACLES);
+   if('twist' in b.tactic)oneOf(b.tactic.twist,['','sideways','seams','reverse','belt']);
+  }
  }else assert(b.maxHP===0);
  int(b.bossHP,0,b.maxHP);
  const size=b.n*b.n,cell=i=>int(i,0,size-1);
