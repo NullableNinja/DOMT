@@ -11,6 +11,7 @@ import {mixes,ownsPrint,secretAt} from './overtime.mjs';
 import {init,BADGES,dailyConfig} from './progress.mjs';
 import {COMP,BOSSES,EQUIPMENT} from './office.mjs';
 import {SHIFTS,countFor} from './shifts.mjs';
+import {isMail,validMail} from './mailroom.mjs';
 import {recoverPayday,COIN_CAP} from './payday.mjs';
 import {PACKS} from './soundpacks.mjs';
 import {TUNES} from './band.mjs';
@@ -139,12 +140,15 @@ function board(b,mode){
  }
  if('concept' in b){
   const c=b.concept;
-  assert(b.boss===null&&b.level>=1001&&b.level<=2000&&b.goals.length===1&&b.goals[0].kind==='concept');
-  shape(c,'id spots inks single');oneOf(c.id,['clips','ticket','blot','pin']);bool(c.single);
-  array(c.spots,5);c.spots.forEach(i=>{cell(i);assert(b.mask[i])});
-  assert(new Set(c.spots).size===c.spots.length&&c.spots.length==={clips:2,ticket:3,blot:1,pin:5}[c.id]);
-  array(c.inks,3);c.inks.forEach(n=>int(n,0,b.colors-1));
-  assert(b.goals[0].total===(c.id==='clips'?1:3)&&new Set(c.inks).size===c.inks.length&&c.inks.length===(c.id==='blot'?b.goals[0].done:0));
+  assert(b.boss===null&&b.level>=1001&&b.level<=3000&&b.goals.length===1&&b.goals[0].kind==='concept');
+  if(isMail(b))assert(b.level>2000&&validMail(b));
+  else{
+   shape(c,'id spots inks single');oneOf(c.id,['clips','ticket','blot','pin']);bool(c.single);
+   array(c.spots,5);c.spots.forEach(i=>{cell(i);assert(b.mask[i])});
+   assert(new Set(c.spots).size===c.spots.length&&c.spots.length==={clips:2,ticket:3,blot:1,pin:5}[c.id]);
+   array(c.inks,3);c.inks.forEach(n=>int(n,0,b.colors-1));
+   assert(b.goals[0].total===(c.id==='clips'?1:3)&&new Set(c.inks).size===c.inks.length&&c.inks.length===(c.id==='blot'?b.goals[0].done:0));
+  }
  }else assert(!b.goals.some(g=>g.kind==='concept'));
  assert(b.status==='playing'?!b.rewarded&&b.moves>0:b.rewarded===true);
  assert((b.status==='won')===(b.boss!==null?b.bossHP===0:b.goals.every(g=>g.done===g.total)));

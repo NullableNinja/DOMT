@@ -2,7 +2,7 @@
 // production move resolver, including cascades and power or tool effects.
 import assert from 'node:assert/strict';
 import {canShuffle,findMatches,legalMoves,makeLevel,move} from './dist/engine.mjs';
-import {concepts,futureBoard,conceptHint,conceptStatus,conceptMarks,afterConceptMove} from './dist/futures.mjs';
+import {concepts as all,futureBoard,conceptHint,conceptStatus,conceptMarks,afterConceptMove} from './dist/futures.mjs';
 
 function play(s,a,b,options){
  const snapshot=structuredClone(s),r=move(s,a,b,options);
@@ -17,7 +17,9 @@ function play(s,a,b,options){
  return r.state;
 }
 
-assert.deepEqual(concepts.map(c=>c.level),[1001,1251,1501,1751]);
+assert.deepEqual(all.map(c=>c.level),[1001,1251,1501,1751,2001,2251,2501,2751]);
+// The Mail Room drills have their own routes in mailroom-test.mjs.
+const concepts=all.slice(0,4);
 const routes={clips:[14],ticket:[2,12,27],blot:[14,14,14],pin:[14,8,14]};
 for(const {id,level,tip,name} of concepts){
  const initial=futureBoard(id);
