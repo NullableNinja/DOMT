@@ -30,7 +30,7 @@ export function shiftBoard(id,round=1,bank=0,seed=0){
   const index=(round-1)%89730000;
   const level=301+index+Math.floor(index/9);
   const opening=[0,0,1,1,6,6,4,0,0,3,0,0,0,0,1,0,3,0];
-  b=makeLevel(level,opening[round-1]??seed);
+  b=makeLevel(level,opening[round-1]??seed,{overtime:true});
   moves=Math.max(9,22-Math.floor((round-1)/3))+Math.min(bank,6);
  }else{
   b=makeLevel(7,seed,{recipe:'first',shape:'full-sheet',boss:false});

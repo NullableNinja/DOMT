@@ -3,17 +3,18 @@
 import {init,BADGES,dailyConfig} from './progress.mjs';
 import {COMP,BOSSES,EQUIPMENT} from './office.mjs';
 import {SHIFTS,countFor} from './shifts.mjs';
+import {recoverPayday,COIN_CAP} from './payday.mjs';
 import {SHAPE_BY_ID,RECIPE_BY_ID,OBSTACLES,POWERS,FOLDS,legalMoves,findMatches,isSolid} from './engine.mjs';
 
 const MAX=4*1024*1024, LEVEL=100000000;
 const modes=['journey','replay','challenge','bonus',...Object.keys(SHIFTS)];
-const basics=['intro','socket','mix','cargo','current','wind','seams','portals','fold','restore','skill','boss','air','folds'];
+const basics=['intro','socket','mix','cargo','current','wind','seams','portals','fold','restore','skill','boss','air','folds','shuffle'];
 const lessons=[...Object.keys(POWERS),'slime','foil'];
 const learned=new Set([...basics,...lessons,...Object.keys(OBSTACLES),...Object.keys(FOLDS).map(k=>'fold-'+k)]);
 const allowedStats='clears made fired paired bestChain score skills prisms dailies';
-const boardKeys='redline bonus schema level variant n rng colors mask tiles obstacles moves initialMoves goals score turn boss bossHP maxHP combo status shape recipe feature gravity seams portals current patches fold exits cargoStarts reserved phase phaseTurn finale permitFiled opening followUp partner charge uses introduced foldKind foldUsed chargeBonus winBonus legacyRecruit day shift round bank seed jamRows rewarded reward personalBest first unlocked streakGift gift medals equipment stampBonus';
-const topKeys='stamps pin version settings mode highest stars streak coins boosts companions equipped stats bests medals milestones days day seen certified finds records '+modes.join(' ');
-const assert=ok=>{if(!ok)throw new Error('This file is not a valid DOMT 2.0 save.')};
+const boardKeys='superConfetti redline bonus schema level variant n rng colors mask tiles obstacles moves initialMoves goals score turn boss bossHP maxHP combo status shape recipe feature gravity seams portals current patches fold exits cargoStarts reserved phase phaseTurn finale permitFiled opening followUp partner charge uses introduced foldKind foldUsed shuffleUsed masteryCount masteryAward chargeBonus winBonus legacyRecruit day shift round bank seed jamRows rewarded reward personalBest first unlocked streakGift gift medals equipment stampBonus';
+const topKeys='payday paydays stamps pin mastery version settings mode highest stars streak coins boosts companions equipped stats bests medals milestones days day seen certified finds records '+modes.join(' ');
+const assert=ok=>{if(!ok)throw new Error('This file is not a valid DOMT save.')};
 const isObject=x=>x!==null&&typeof x==='object'&&!Array.isArray(x)&&Object.getPrototypeOf(x)===Object.prototype;
 const int=(x,min=0,max=Number.MAX_SAFE_INTEGER)=>assert(Number.isSafeInteger(x)&&x>=min&&x<=max);
 const bool=x=>assert(typeof x==='boolean');
@@ -45,6 +46,7 @@ const empty=()=>({});
 function board(b,mode){
  if(b===null)return;
  shape(b,boardKeys);
+ if('superConfetti' in b){assert(mode==='journey');bool(b.superConfetti)}
  assert(b.schema===2);
  int(b.level,1,LEVEL);int(b.variant,0,0xffffffff);int(b.rng,0,0xffffffff);
  known(b.shape,SHAPE_BY_ID);known(b.recipe,RECIPE_BY_ID);
@@ -53,7 +55,9 @@ function board(b,mode){
  int(b.moves,0,10000);int(b.initialMoves,1,10000);int(b.score);int(b.turn);int(b.combo);
  member(b.partner);int(b.charge,0,COMP[b.partner].cost);int(b.uses);
  integers(b,'chargeBonus winBonus reward stampBonus',0,10000);
- flags(b,'introduced foldUsed rewarded personalBest first streakGift finale permitFiled');
+ flags(b,'introduced foldUsed shuffleUsed rewarded personalBest first streakGift finale permitFiled');
+ if(b.shuffleUsed||'masteryCount' in b||'masteryAward' in b)assert(mode==='journey'||mode==='replay');
+ integers(b,'masteryCount',0,1000000);flags(b,'masteryAward');
  if('legacyRecruit' in b)int(b.legacyRecruit,1,5);
  if('unlocked' in b)member(b.unlocked);
  if('foldKind' in b)known(b.foldKind,FOLDS);
@@ -126,14 +130,27 @@ function board(b,mode){
 }
 function validate(s){
  shape(s,topKeys);assert(s.version===2);
- int(s.highest,1,LEVEL+1);int(s.coins);int(s.streak);oneOf(s.mode,modes);
+ int(s.highest,1,LEVEL+1);int(s.coins);int(s.streak);oneOf(s.mode,[...modes,'payday']);
  dict(s.stars,id(1,LEVEL),v=>int(v,1,3));dict(s.bests,id(1,LEVEL),v=>int(v));
  dict(s.companions,id(0,COMP.length-1),v=>int(v,1));member(s.equipped);assert(s.companions[0]&&s.companions[s.equipped]);
  dict(s.medals,id(0,BADGES.length-1),trueValue);
- dict(s.milestones,k=>/^(?:[0-9]|[12][0-9])-(?:3|6|10)$/.test(k),trueValue);
+ dict(s.milestones,k=>/^(?:[0-9]|[1-9][0-9])-(?:3|6|10)$/.test(k),trueValue);
+ if('mastery' in s)dict(s.mastery,id(1,10000),trueValue);
  dict(s.seen,k=>learned.has(k),trueValue);
  dict(s.certified,k=>lessons.includes(k),trueValue);
  dict(s.finds,k=>/^[0-5]-[0-2]$/.test(k),trueValue);
+ // A room is open after the corresponding boss. The sample needs no stars.
+ const open=k=>k==='-1'||id(1,LEVEL/10)(k)&&!!s.stars[k*10];
+ if('paydays' in s)dict(s.paydays,open,v=>int(v,0,COIN_CAP));
+ if(s.payday!=null){
+  const p=s.payday;
+  shape(p,'payday history introduced');flags(p,'introduced');
+  assert(Number.isInteger(p.payday)&&open(String(p.payday))&&!Object.hasOwn(s.paydays||{},p.payday));
+  const active=recoverPayday(p);
+  assert(active.status==='playing');
+  s.payday=active;
+ }
+ if(s.mode==='payday')assert(s.payday);
  s.stamps??={};
  dict(s.stamps,id(1,10000000),v=>int(v,1));
  if(s.pin!==undefined){int(s.pin,0,10000000);if(s.pin)assert(s.stamps[s.pin])}
@@ -166,6 +183,15 @@ export function encodeSave(save){
  // Practice is a disposable sandbox. Campaign, dailies and all shifts continue.
  delete file.trial;
  if(file.mode==='trial')file.mode='journey';
+ // A paid room is represented solely by its entry in paydays. Active rooms
+ // travel as replayable moves, never as editable coin totals or board cells.
+ if(file.payday){
+  const {payday,history,introduced}=file.payday;
+  if(Object.hasOwn(file.paydays||{},payday)){
+   file.payday=null;
+   if(file.mode==='payday')file.mode='journey';
+  }else file.payday=introduced===undefined?{payday,history}:{payday,history,introduced};
+ }
  for(const k of ['seen','certified','finds','records'])file[k]??=empty();
  if(file.day){delete file.day.subject;delete file.day.bonus}
  for(const k of modes){
@@ -186,5 +212,5 @@ export async function readSave(file){
   const raw=await file.text();
   assert(raw.length<=MAX);
   return validate(JSON.parse(raw));
- }catch{throw new Error('Choose an intact DOMT 2.0 backup under 4 MB.')}
+ }catch{throw new Error('Choose an intact DOMT backup under 4 MB.')}
 }

@@ -1,25 +1,25 @@
 <!doctype html>
 <html lang="en" data-theme="dark">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#231f21"><meta name="description" content="The Paperwork Strikes Back. Fold your way through 300 cases, six offices and endless overtime."><title>Dept. of Matching Things · Paper-Fu</title><link rel="icon" href="./domt.svg" type="image/svg+xml">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#231f21"><meta name="description" content="The Paperwork Strikes Back. Fold your way through 1,000 cases, six offices and endless overtime."><title>Dept. of Matching Things · Paper-Fu</title><link rel="icon" href="./domt.svg" type="image/svg+xml">
 <link rel="manifest" href="./manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="DOMT">
-<link rel="apple-touch-icon" href="./icon-192.png"><link rel="stylesheet" href="style.css?v=7c46f4819c"><script>try{if(JSON.parse(localStorage.getItem('unfolded-save-v1'))?.settings?.theme==='light')document.documentElement.dataset.theme='light'}catch{}</script>
-<link rel="stylesheet" href="reference-pieces.css?v=7c46f4819c">
-<link rel="stylesheet" href="dark.css?v=7c46f4819c">
-<link rel="stylesheet" href="goals.css?v=7c46f4819c">
-<link rel="stylesheet" href="folio-icons.css?v=7c46f4819c">
-<link rel="stylesheet" href="release.css?v=7c46f4819c">
-<link rel="stylesheet" href="choreography.css?v=7c46f4819c">
-<link rel="stylesheet" href="office.css?v=7c46f4819c"><link rel="stylesheet" href="kinetic.css?v=7c46f4819c"><link rel="preload" href="offices.webp" as="image">
+<link rel="apple-touch-icon" href="./icon-192.png"><link rel="stylesheet" href="style.css?v=59877e2603"><script>try{if(JSON.parse(localStorage.getItem('unfolded-save-v1'))?.settings?.theme==='light')document.documentElement.dataset.theme='light'}catch{}</script>
+<link rel="stylesheet" href="reference-pieces.css?v=59877e2603">
+<link rel="stylesheet" href="dark.css?v=59877e2603">
+<link rel="stylesheet" href="goals.css?v=59877e2603">
+<link rel="stylesheet" href="folio-icons.css?v=59877e2603">
+<link rel="stylesheet" href="release.css?v=59877e2603">
+<link rel="stylesheet" href="choreography.css?v=59877e2603">
+<link rel="stylesheet" href="office.css?v=59877e2603"><link rel="stylesheet" href="kinetic.css?v=59877e2603"><link rel="stylesheet" href="story.css?v=59877e2603"><link rel="stylesheet" href="counter.css?v=59877e2603"><link rel="stylesheet" href="pay.css?v=59877e2603"><link rel="preload" href="offices.webp" as="image">
 <link rel="preload" href="reference-pieces.webp" as="image">
 </head>
 <body>
 <div id="app">
-<header class="topbar"><button class="brand" data-action="map" aria-label="Dept. of Matching Things home"><span class="bookmark"><i></i><i></i><i></i></span><span class="brandword">Dept. of<span>Matching Things</span></span></button><div class="topright"><div class="currency" aria-label="Scraps"><span class="coin">✦</span><b id="coins">180</b></div><button type="button" class="iconbtn quick-audio" data-action="mute" aria-label="Mute audio"></button><button class="iconbtn" data-action="settings" aria-label="Settings">⚙</button></div></header>
+<header class="topbar"><button class="brand" data-action="map" aria-label="Dept. of Matching Things home"><span class="bookmark"><i></i><i></i><i></i></span><span class="brandword">Dept. of<span>Matching Things</span></span></button><div class="topright"><button class="currency" data-action="shop" title="Supply shop"><span class="wallet-coin"></span><b id="coins">180</b><span class="shop-plus" aria-hidden="true">+</span></button><button type="button" class="iconbtn quick-audio" data-action="mute" aria-label="Mute audio"></button><button class="iconbtn" data-action="settings" aria-label="Settings">⚙</button></div></header>
 <main id="main"></main>
 <nav class="navigation" aria-label="Game navigation"><button data-action="map" data-tab="map"><i class="folio-icon i0" aria-hidden="true"></i><span>Cases</span></button><button data-action="daily" data-tab="daily"><i class="folio-icon i1" aria-hidden="true"></i><span>Daily</span></button><button data-action="hq" data-tab="hq"><i class="folio-icon i2" aria-hidden="true"></i><span>HQ</span></button><button data-action="companions" data-tab="companions"><i class="folio-icon i3" aria-hidden="true"></i><span>Staff</span></button><button data-action="shifts" data-tab="shifts"><i aria-hidden="true" class="folio-icon i6"></i><span>Shifts</span></button></nav>
 </div>
 <div id="announcer" class="sr-only" aria-live="polite"></div><div id="modal" class="modal" hidden></div><div id="toast" class="toast" role="status" aria-live="polite"></div>
-<script type="importmap">{"imports":{"./album.mjs":"./album.mjs?v=7c46f4819c","./art.mjs":"./art.mjs?v=7c46f4819c","./audio.mjs":"./audio.mjs?v=7c46f4819c","./bonus.mjs":"./bonus.mjs?v=7c46f4819c","./book.mjs":"./book.mjs?v=7c46f4819c","./effects.mjs":"./effects.mjs?v=7c46f4819c","./engine.mjs":"./engine.mjs?v=7c46f4819c","./hq.mjs":"./hq.mjs?v=7c46f4819c","./level-catalog.mjs":"./level-catalog.mjs?v=7c46f4819c","./objectives.mjs":"./objectives.mjs?v=7c46f4819c","./office.mjs":"./office.mjs?v=7c46f4819c","./pace.mjs":"./pace.mjs?v=7c46f4819c","./portable.mjs":"./portable.mjs?v=7c46f4819c","./progress.mjs":"./progress.mjs?v=7c46f4819c","./shifts.mjs":"./shifts.mjs?v=7c46f4819c","./training.mjs":"./training.mjs?v=7c46f4819c","./transfer.mjs":"./transfer.mjs?v=7c46f4819c"}}</script>
-<script type="module" src="app.mjs?v=7c46f4819c"></script>
+<script type="importmap">{"imports":{"./album.mjs":"./album.mjs?v=59877e2603","./art.mjs":"./art.mjs?v=59877e2603","./audio.mjs":"./audio.mjs?v=59877e2603","./bonus.mjs":"./bonus.mjs?v=59877e2603","./book.mjs":"./book.mjs?v=59877e2603","./cashart.mjs":"./cashart.mjs?v=59877e2603","./counter.mjs":"./counter.mjs?v=59877e2603","./drills.mjs":"./drills.mjs?v=59877e2603","./effects.mjs":"./effects.mjs?v=59877e2603","./engine.mjs":"./engine.mjs?v=59877e2603","./folio.mjs":"./folio.mjs?v=59877e2603","./futures.mjs":"./futures.mjs?v=59877e2603","./hq.mjs":"./hq.mjs?v=59877e2603","./level-catalog.mjs":"./level-catalog.mjs?v=59877e2603","./objectives.mjs":"./objectives.mjs?v=59877e2603","./office.mjs":"./office.mjs?v=59877e2603","./orders.mjs":"./orders.mjs?v=59877e2603","./pace.mjs":"./pace.mjs?v=59877e2603","./payday.mjs":"./payday.mjs?v=59877e2603","./portable.mjs":"./portable.mjs?v=59877e2603","./progress.mjs":"./progress.mjs?v=59877e2603","./roadmap.mjs":"./roadmap.mjs?v=59877e2603","./shifts.mjs":"./shifts.mjs?v=59877e2603","./testroom.mjs":"./testroom.mjs?v=59877e2603","./training.mjs":"./training.mjs?v=59877e2603","./transfer.mjs":"./transfer.mjs?v=59877e2603"}}</script>
+<script type="module" src="app.mjs?v=59877e2603"></script>
 </body></html>

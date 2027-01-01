@@ -12,7 +12,7 @@ const stopNames=['Front desk','Workstation','Files'];
 export function headquarters(s,i,creature){
  let d=DEPARTMENTS[i],z=officeStatus(s,i),gear=EQUIPMENT[i];
  const team=COMP.filter(c=>c.unlock===0?i===0:c.unlock>i*50&&c.unlock<=i*50+50);
- return '<section class="sectionwrap hq"><div class="view-head"><div><span class="eyebrow">Headquarters · Floor '+(i+1)+' / 6</span><h1>'+d.name+'</h1></div><button class="secondary small-btn" data-action="journal">Case files</button></div><div class="floor-tabs">'+DEPARTMENTS.map((x,k)=>'<button class="'+(i===k?'active':'')+'" data-action="floor" data-id="'+k+'">'+(k+1)+'<small>'+x.name+'</small></button>').join('')+'</div>'+
+ return '<section class="sectionwrap hq"><div class="view-head"><div><span class="eyebrow">Headquarters · Floor '+(i+1)+' / 6</span><h1>'+d.name+'</h1></div><button class="secondary small-btn" data-action="journal">Storybook</button></div><div class="floor-tabs">'+DEPARTMENTS.map((x,k)=>'<button class="'+(i===k?'active':'')+'" data-action="floor" data-id="'+k+'">'+(k+1)+'<small>'+x.name+'</small></button>').join('')+'</div>'+
  '<div class="office-view" style="'+worldStyle(i*5)+';--restored:'+(z.stage*20)+'%"><div class="world"></div><div class="world lit-room"></div>'+stopNames.map((n,k)=>'<button class="pin" style="left:'+[18,51,83][k]+'%;top:'+[58,36,65][k]+'%" data-action="inspect-room" aria-label="'+n+'" data-id="'+k+'">+</button>').join('')+
  '<button class="resident" data-action="companions" aria-label="Meet the staff">'+creature(team.find(c=>s.companions[c.sprite])?.sprite??team[0].sprite)+'</button></div>'+
  '<div class="office-info"><article class="paper"><span class="eyebrow">'+z.wins+'/50 cases · '+z.stage+'/5 repairs</span><h2>'+d.landmark+'</h2><p>'+d.desc+'</p><div class="gauge"><i style="width:'+z.wins*2+'%"></i></div><p>'+(z.equipped?'Fully restored':z.open?'Next repair at '+((z.stage+1)*10)+' wins.':'Opens after level '+i*50+'.')+'</p><button class="primary" data-action="to-chapter" data-page="'+(i*5+Math.min(4,z.stage))+'">View cases</button></article>'+
@@ -22,6 +22,6 @@ export function hotspot(s,i,k){
  const z=officeStatus(s,i),key=i+'-'+k;
  let available=z.open&&z.stage>=k&&!s.finds[key];
  return '<span class="eyebrow">'+DEPARTMENTS[i].name+'</span><h2>'+stopNames[k]+'</h2><p>'+finds[i][k]+'</p>'+
- (available?'<button class="primary" data-action="find" data-id="'+k+'">Collect 15 scraps</button>':'<p>'+(s.finds[key]?'✓ 15 scraps collected':!z.open?'Open the floor to investigate.':'Repair this department '+k+' times to collect.')+'</p>')+
+ (available?'<button class="primary" data-action="find" data-id="'+k+'">Collect 15 coins</button>':'<p>'+(s.finds[key]?'✓ 15 coins collected':!z.open?'Open the floor to investigate.':'Repair this department '+k+' times to collect.')+'</p>')+
  '<button class="secondary" data-action="close">Back to HQ</button>'
 }

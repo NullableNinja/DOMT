@@ -1,0 +1,64 @@
+// Pitch list for the next nine thousand cases. No plan entry affects makeLevel.
+// Every 250 cases reserve one unfamiliar rule, with a quiet teaching board.
+export const roadmap=[
+ ['Paper fasteners',
+  ['Linked clips','Hit both ends during a single move.'],
+  ['Punch ticket','Punch the numbered spaces in order.'],
+  ['Blotter','Absorb three different colors on the same square.'],
+  ['Split pin','Spin a paper strip around its central pin.']],
+ ['Mail room',
+  ['Return address','Send two parcels to their matching stamps.'],
+  ['Postage due','Collect the printed fee to release a parcel.'],
+  ['Express lane','Load the next envelope onto a moving cart.'],
+  ['Dead letters','Route misplaced mail to the bottom tray before it loops.']],
+ ['Print shop',
+  ['Registration marks','Slide two printed layers until the crosses line up.'],
+  ['Stencil','A match prints its outline on the sheet underneath.'],
+  ['Misprint','Turn a common element into its missing counterpart.'],
+  ['Proof copy','Rebuild a short pattern from the reference strip.']],
+ ['The bindery',
+  ['Perforation','Run a tear from one edge to a marked notch.'],
+  ['Spiral binding','Unwind the page one ring at a time.'],
+  ['Bookmark','Mark one row to protect it from the next refill.'],
+  ['Hard cover','Open two clasps before folding the center.']],
+ ['Desk weather',
+  ['Paper boat','Move the boat along a growing ink stream.'],
+  ['Damp page','Dry a wet fold before trying to use it.'],
+  ['Draft strip','Aim a breeze through a single lane.'],
+  ['Desk lamp','Turn a paper dial to change the patch of light.']],
+ ['The records annex',
+  ['Index tabs','Collect one file from each marked column.'],
+  ['Redaction','Expose a word by clearing the spaces under its bar.'],
+  ['Cross reference','Complete one folder to open the paired one.'],
+  ['Archive lift','Fill the tray and send it to the next floor.']],
+ ['Night shift',
+  ['Afterimage','A faded copy repeats the last line clear.'],
+  ['Night light','Keep two lamps lit at once.'],
+  ['Carbon shadow','Match the silhouette of a power-up to claim it.'],
+  ['Alarm clock','Wind the clock with a match before its hand returns.']],
+ ['The sorting machine',
+  ['Switch point','Choose which lane receives the next refill.'],
+  ['Paper gears','Two circles turn in opposite directions.'],
+  ['Staple bridge','Bridge two edges with a matched strip.'],
+  ['Circuit sheet','Carry a spark along a trail of foil.']],
+ ['The final filing',
+  ['Double spread','A fold trades two halves of facing pages.'],
+  ['Wax impression','Copy the seal before breaking the original.'],
+  ['Signature line','Trace a continuous path from nib to stamp.'],
+  ['Closing bell','Finish a chapter in two short acts with shared spare moves.']]
+];
+export const milestones=roadmap.flatMap(([name,...pitches],index)=>pitches.map(([title,rule],i)=>({
+ name,title,rule,level:1001+index*1000+i*250
+})));
+export function planView(concepts){
+ return '<span class="eyebrow">Design plan · 10,000 cases</span><h2>The long file</h2>'+
+ '<p>Cases 1–1,000 are in the campaign. Later levels use the endless generator. The ideas below are proposals. Try the first three in isolation.</p>'+
+ '<p>Every 250 cases, introduce one rule on a quiet board. Add a variation every 50. Keep a boss and a bonus every ten.</p>'+
+ roadmap.map(([name],i)=>'<details class="plan" '+(!i?'open':'')+'><summary><small>'+((i+1)*1000+1).toLocaleString()+'–'+((i+2)*1000).toLocaleString()+'</small>'+name+'</summary>'+
+ milestones.slice(i*4,i*4+4).map(({title,rule,level})=>{
+  const trial=concepts.find(c=>c.level===level);
+  return '<div><b>'+level.toLocaleString()+' · '+(trial?.name||title)+'</b><p>'+rule+'</p>'+
+  (trial?'<button class="secondary" data-action="trial" data-id="future-'+trial.id+'">Try prototype</button>':'')+'</div>'
+ }).join('')+'</details>').join('')+
+ '<p>Case 10,000 brings back your rival for a final review of familiar rules.</p><button class="primary" data-action="close">Back to tests</button>'
+}

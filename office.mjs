@@ -11,7 +11,7 @@ export const DEPARTMENTS=[
 export const departmentIndex=level=>Math.floor((level-1)/50)%6;
 export const EQUIPMENT=[
  ['Brass key','Start with 3 skill charge.'],
- ['Receipt roll','Earn 10 extra scraps for each new case.'],
+ ['Receipt roll','Earn 10 extra coins for each new case.'],
  ['Tea trolley','Start every case with one extra move.'],
  ['Index cards','Gain 2 extra charge per clearing move.'],
  ['Turbo modem','Start with 5 more skill charge.'],
@@ -113,6 +113,120 @@ export const COMP=[
  ['CEO','Executive cat',4,'Executive order','prism',44,18,20]
 ].map(([name,title,moves,skill,tool,cost,charge=0,scraps=0],sprite)=>{
  const unlock=sprite?(BOSSES.findIndex(b=>b.recruit===sprite)+1)*10:0;
- const desc=[moves&&'+'+moves+' moves',charge&&'+'+charge+' starting charge',scraps&&'+'+scraps+' scraps per new win'].filter(Boolean).join(' · ');
+ const desc=[moves&&'+'+moves+' moves',charge&&'+'+charge+' starting charge',scraps&&'+'+scraps+' coins per new win'].filter(Boolean).join(' · ');
  return {sprite,unlock,name,title,moves,skill,tool,cost,charge,scraps,desc};
 });
+
+// The first six departments keep their save IDs, artwork, staff and equipment.
+// Each returning department takes a different assignment on its next circuit.
+export const VOLUMES=[
+ ...DEPARTMENTS.map(d=>d.name),
+ 'Rain Check','Small Change','Lunch Break','Sea of Paper','Low Battery','Last Call',
+ 'Cold Snap','Pay Day','Borrowed Time','Night Shift','Quiet Hours','The Seal',
+ 'The Missing Day','Time Served'
+];
+export const NEW_CHAPTERS=[];
+export function bossFor(s){
+ const boss=BOSSES[s.boss],page=Math.floor((s.level-1)/10);
+ const chapter=NEW_CHAPTERS[page-30];
+ if(!boss||!chapter||page%30!==s.boss||s.shift||s.lab)return boss;
+ const ability=s.finale?'Adds wax. At half health, frost joins and gravity reverses.':
+  s.boss===29?'Adds scorched paper. At half health, gravity turns sideways. Clear the permit before the final hit.':boss.ability;
+ return {...boss,ability,intro:chapter.face.slice(1,-1),defeat:chapter.end,title:boss.rival?'Compliance hare · Review '+chapter.review:boss.title};
+}
+// Each entry gives the map title, opening memo, clues after 3 and 6 cases,
+// the guardian's challenge and the resolution after the tenth case.
+const missingDay=[
+ // Rain Check · Lost & Found
+ ['Rain Check','The case under the door is dripping. Somebody lost a whole Thursday.','A small umbrella opens inside the folder.','Emberfold has evacuated the coat stand.','Water on official stationery! Fetch the little towels!','Pip shakes the umbrella. A tiny brass key drops out.'],
+ ['Left Luggage','The brass key has a luggage tag the size of a suitcase.','Box 14 rattles when Pip says Thursday.','A voice inside demands a tracking number.','Who signed for the rain?','The suitcase holds a row of empty hangers. One is ticking.'],
+ ['Off the Hook','Redline is hanging by his ears in the cloakroom.','The hare has a new job as an independent inspector.','He has taped off the entire month.','I charge by the hour. Someone owes me twenty-four.','Redline agrees to help. A trail of wet footprints leads under a desk.'],
+ ['Slip of Paper','The wet footprints end at a slippery drawer.','A corner of Thursday sticks out of Nibble’s mouth.','Pip offers a dry biscuit in exchange.','Can I keep the bit with lunch on it?','The scrap is a claim ticket for two very large socks.'],
+ ['Wet Laundry','A pair of socks is taking up three drying racks.','The left sock weighs exactly one pound.','The right one jingles when it walks.','Both feet need a release form. You know the drill.','A purse tumbles from the toe. Each coin is marked ONE MINUTE.'],
+ // Small Change · Accounting
+ ['Small Change','Pip takes the purse to Accounting. It has a leak.','Minutes roll under the counter.','Redline puts a strip of tape across the exit.','Nobody leaves until we count the loose seconds.','The purse is six minutes short. Pearl offers to check her pockets.'],
+ ['Pocket Watch','Pearl empties a pocket onto a velvet tray.','Three coins are warm. Three are still running.','Pip coaxes the last one out with a magnet.','Interest accrues while you chase it.','The six coins fit neatly into a watch. Its hands point to the bank.'],
+ ['Teller Tales','There are twelve teller windows. All are on break.','Each window opens for one minute per hour.','Abacus is working every window.','Please take a number. Any prime will do.','A deposit slip shows Thursday going into an account called Lunch.'],
+ ['On the Record','Redline threads the receipt roll onto a projector.','A year of lunches flickers on the wall.','Every Thursday the picture goes blank.','Hold still. You are standing in the soup.','The final frame shows two people using the same meal voucher.'],
+ ['Double Entry','Pip submits two expenses for one bowl of soup.','Both receipts bear the same red seal.','The Auditor tries to separate them with a ruler.','Which one of you ate the reflection?','Steam lifts the second receipt. A lunch invitation hides underneath.'],
+ // Lunch Break · Human Resources
+ ['Soup of the Day','The canteen has been serving Wednesday’s soup for two days.','The lunch bell is sitting in the stockpot.','Pep hands Pip a ladle and a safety whistle.','Give me a stir! Give me another stir!','Pip fishes out the bell. A name badge is stuck to its clapper.'],
+ ['Name Tags','The badge reads Thursday, Temporary Staff.','Redline has pinned a badge to every chair.','One chair is trying to sneak out.','No badge, no beans.','The chair owns up. Thursday gave it a seat at the staff table.'],
+ ['Bean Counter','Pip pulls up the chair and spills a tin of beans.','Every bean carries a tiny approval mark.','Stampede trots over with a fresh ink pad.','Hold that last bean steady.','The last bean is stamped RETURN TO SENDER. Memo knows the address.'],
+ ['Going Up','Memo rides the service lift with a cart of empty bowls.','A hidden button reads Between Meals.','The lift stops at an unlisted floor.','If anyone asks, this is a very tall sandwich.','Beyond the doors stands a locker marked Night Shift.'],
+ ['Night Clothes','The night locker holds a dressing gown and one tie.','A brass plate on the tie reads Records.','Karen insists on checking the new uniform.','The slippers are formal after six.','The dressing gown has a trunk ticket sewn into its lining.'],
+ // Sea of Paper · Records
+ ['Sea Chest','Pip finds the trunk floating in a sea of old forms.','Redline makes a little raft out of his clipboard.','Something inside the trunk knocks twice.','If you hear a third knock, start rowing.','Out springs a folded map. A dotted line runs across the shelves.'],
+ ['Book Crossing','Dusty pilots a hardback ferry through the stacks.','Pip buys a crossing for one bookmark.','The ferry runs aground on a dictionary.','Everyone turn to page two hundred and paddle.','The definition of Thursday has been neatly cut out.'],
+ ['Top Shelf','A bit of the missing definition hangs from the rafters.','Pip stacks dictionaries into a ladder.','Hoot squints at the tiny print.','You will need a footnote to stand on.','The scrap mentions the office clock and a book of maintenance logs.'],
+ ['Heavy Reading','The maintenance log takes three people to open.','Redline uses his ears to hold the place.','A cable runs out of the spine.','Do you smell hot paper?','The log says the clock has been running on borrowed power.'],
+ ['Paper Jam','The cable disappears into a forest of paper strips.','The Shredder is chewing a wiring diagram.','Pip sorts the strips by tooth mark.','I was promised a balanced diet of both sides.','The diagram reveals an emergency power button in IT.'],
+ // Low Battery · IT Support
+ ['Power Nap','Byte has fallen asleep on the emergency button.','A little light blinks under one wing.','Every blink costs a minute.','Five more blinks, please.','The button lights up. The office clock sends a distress signal.'],
+ ['Poor Reception','Redline stretches a long antenna between his ears.','The signal comes through in tiny bursts.','Pip writes each beep on a sticky note.','I can hear the weather in the next building.','The clock wants someone to unplug cable number eight.'],
+ ['Crossed Wires','Every cable in the rack is labelled eight.','Abacus II sends a mouse down the first one.','The mouse returns on the last one.','It is a loop. We have met before. It is a loop.','Pip unplugs both ends. A backup starts to print.'],
+ ['Save As','A paper copy of Thursday rolls out of the printer.','The ink fades whenever Pip looks away.','Pep 2.0 offers to reboot the page.','Cheer twice to confirm!','A single line survives. Ask Support about the extra day.'],
+ ['Open Ticket','The help desk has been waiting for Pip since last week.','The ticket number is a familiar date.','The file is too heavy to drag into the inbox.','Please describe your problem in one calendar year or less.','A note from the top floor asks for a meeting before the last bell.'],
+ // Last Call · Executive
+ ['Last Call','Redline reaches the boardroom just as the bell rings.','Nobody else has arrived.','An echo answers from inside the bell.','I move to give the echo a vote.','The echo says it mailed the invitations on Thursday.'],
+ ['Dead Letters','Memo Express has a whole bag of undelivered invitations.','Pip checks every address.','Each letter is addressed to yesterday.','We charge extra for going backwards.','A single reply leaks blue ink onto Pip’s paws.'],
+ ['In Writing','The reply has been signed over a puddle of ink.','Sir Stapleton fastens it to a clean sheet.','The signature seeps through in reverse.','I shall bind the witness to the evidence.','Pip holds it up to the light. A paw print and an empty chair appear.'],
+ ['Musical Chairs','The chair at the head of the table is spinning.','Redline catches it with a loop of tape.','A draft blows up from under the cushion.','When the music stops, sit on the paperwork.','A tiny paw pulls the cushion shut. Pip hears a guilty purr.'],
+ ['Cat Mail','The CEO has been sleeping on an outbox full of Thursdays.','Each envelope asks for a day off.','Pip presents the old permission slip.','Fine. You may send one message to everyone.','The CEO mails the requests. A cold wind sends a mitten back up the chute.'],
+ // Cold Snap · Lost & Found
+ ['Cold Snap','Snow is falling indoors. Emberfold hands out matchbooks.','A wet thumbprint appears on the mitten.','It points at the parcel room.','The snowman is blocking an emergency exit.','Pip warms the thumb. A delivery number appears.'],
+ ['Glove Box','Boximus delivers a parcel full of right gloves.','The missing left gloves are visible through the ice.','Pip knocks. The gloves wave back.','Would you sign for each finger separately?','The gloves point down a frozen passage to the post chute.'],
+ ['Thin Ice','Redline tests the ice with a long pencil.','An envelope slides under his feet.','More mail is trapped beneath the floor.','I am putting this investigation on skates.','Pip follows the current to a bridge made of drawers.'],
+ ['Toll Bridge','Nibble asks a biscuit toll to cross the bridge.','The last drawer is stuck half open.','Pip sees a folded boat in the gap.','The fare includes a very short cruise.','The boat carries Pip out to two islands of unclaimed laundry.'],
+ ['Island Time','The Sock Collector has set a clock on each island.','One reads Wednesday. The other reads Friday.','Both clocks have a coin slot.','A pair of fares will get you home.','Pip pays the crossing. A till rings in the distance.'],
+ // Pay Day · Accounting
+ ['Pay Day','Redline pulls open the till. It is full of pay stubs.','Every stub has an extra fold.','Under each fold is a tiny deduction.','Someone is taking a minute from every shift.','The deductions all go to a fund for rainy days.'],
+ ['Sliding Scale','Pearl weighs a day’s wages against a storm cloud.','The cloud gets heavier as the line grows.','Pip turns the scale over.','Please declare any thunder in your pockets.','The scale hides a ribbon with one knot for every unpaid minute.'],
+ ['Cutbacks','Abacus tries to divide the ribbon equally.','The knots keep sliding together.','Pip measures the ribbon against a clock face.','I get twenty-three hours and sixty minutes.','The missing minutes make a whole day. Someone saved it on purpose.'],
+ ['Split Decision','Redline finds the fund locked in a cut-glass safe.','A dozen tiny Pip reflections ask for the key.','One of them points to the floor.','You check your side. I will check all the others.','The safe opens onto a spiral stair down to the payroll office.'],
+ ['Round Trip','Pip brings the day to the Auditor for a refund.','The refund form is already signed.','Every member of staff has left the payee blank.','I need a name before I can give anyone a Thursday.','The Auditor sends Pip to find the first person who clocked in that day.'],
+ // Borrowed Time · Human Resources
+ ['Time Cards','Pep has made a wall of time cards in the shape of a smile.','One card is punched at exactly midnight.','Its name is hidden by a shiny star.','That star is for perfect attendance.','The card belongs to the night porter. Nobody has seen them in daylight.'],
+ ['Window Seat','Redline keeps watch at the porter’s window.','A silhouette waves from the other side.','Pip slides a note through the gap.','I have been waving at my reflection for an hour.','A folded heart comes back. It says THANK YOU on both sides.'],
+ ['Heart to Heart','Pip asks Stampede to check the heart for fingerprints.','The ink pad reveals a list of little errands.','Each one is marked done before dawn.','Somebody even washed my stamp.','The night porter has been covering everyone’s extra shifts.'],
+ ['Local Time','Memo brings postcards from six different time zones.','Each card shows the same office at night.','A small figure turns on a light in every picture.','The postage was a nightmare.','The last card shows the porter waiting for the morning bell.'],
+ ['After Hours','Karen checks the porter’s hours. The page rolls down the hall.','The porter has never taken a day off.','The staff have been saving one up as a surprise.','Please keep the surprise out of the minutes.','Karen hands Pip a paper lantern and a key to the night shift.'],
+ // Night Shift · Records
+ ['Lantern Walk','Redline lights a path through Records with paper lanterns.','One lantern floats away on its own.','A tiny broom is sweeping the shelf below it.','Quiet now. We are following a light.','The light stops at a moon painted on the wall.'],
+ ['Moonrise','Dusty opens the painted moon like a round window.','Behind it is a desk with a cup of cold tea.','Pip finds a diary under the saucer.','I only ate the blank pages.','The last entry trails off into the margin.'],
+ ['Margin Notes','Hoot lends Pip his smallest pair of glasses.','A whole second diary fits in the margin.','The entries are in the porter’s hand.','Kindly read between the lines.','The porter has been trying to return a borrowed day to the library.'],
+ ['Overdue','Redline spots a library book in the returns slot.','The title reads How to Take a Day Off.','Every page has been carefully studied.','I am prepared to waive the late fee.','The last step says to leave instructions for a stand-in.'],
+ ['Upstairs','A sloping pile of instructions leads to the Shredder.','The porter left a page for every job.','Pip rescues a list of people who can help.','This one tastes like coffee.','The first job is to listen for faults in the server room.'],
+ // Quiet Hours · IT Support
+ ['Quiet Hours','Byte hands Pip the porter’s headphones.','A low hum fills the left ear.','The right ear hears someone humming along.','That second hum is usually me.','Pip marks the right cable. Its light flashes in time.'],
+ ['Light Signals','Redline decodes the blinks with his pocket mirror.','A row of lights answers across the room.','Pip turns off the overhead lamp.','My badge has never shone so brightly.','An arrow of lights points behind the switchboard.'],
+ ['Follow Me','Abacus II has drawn a trail of arrows for the stand-in.','Each arrow points at a button to press.','The last arrow points up.','The manual calls this step a leap of faith.','Pip reaches up and unfolds a pair of paper wings.'],
+ ['Soft Landing','Pep 2.0 shows Pip how to glide between the humming racks.','A draft lifts the wings above the desks.','Pip spots the night mail waiting below.','Whisper a cheer for the landing!','Pip lands on a mail cart and rolls straight into Support.'],
+ ['Night Delivery','The last task is delivering all the unanswered tickets.','The Eternal Ticket is first in line.','Pip files a reply on behalf of the whole office.','Can anyone here cover a Thursday?','Every department signs up. Only the official seal is missing.'],
+ // The Seal · Executive
+ ['Official Seal','Redline has found the seal locked in a display case.','The lock requires a sealed request.','Pip inspects the foot of the case.','That is a very fine example of my old work.','A spare seal has been sent by express mail.'],
+ ['Carbon Copies','Two Memo Express couriers arrive at once.','One is a very convincing carbon copy.','The copy hands Pip a flat blue parcel.','I always send myself a copy for my records.','The parcel contains a set of instructions for assembling a stamp.'],
+ ['Assembly Line','Sir Stapleton lays out six pieces in a neat row.','The pieces snap together like a puzzle.','A staple is sticking out of the handle.','That one is structural.','Pip presses the seal. The imprint reads SEE FOOTNOTE.'],
+ ['See Footnote','Redline finds the footnote in an open notebook.','It sends him to a second notebook.','Pip brings both books together.','I recognize this handwriting. Please accept my regrets.','A tab between the covers leads to the CEO’s personal file.'],
+ ['Hidden Clause','The CEO is using the file as a pillow.','Pip unfolds the secret flap behind the signature.','The porter must agree to take the day.','Ask them yourself. Try the clock tower.','The cat stamps the leave form and gives Pip a key on a winding chain.'],
+ // The Missing Day · Lost & Found
+ ['Clock Tower','The tower bell is caught between two beats.','Emberfold carries a lantern up the stairs.','Pip hears someone sweeping above them.','I counted every stair. One is on its break.','At the top, the winding key opens a door shaped like an hourglass.'],
+ ['Nine to Five','Boximus is packing the hours into boxes.','These hours have been waiting months for delivery.','Pip offers to take the whole consignment.','Mind the eight. It rolls.','A narrow passage leads to the lost hours desk.'],
+ ['Shift Change','Redline rings the desk bell. A little paper mouse peeks out.','Pip shows the porter the signed leave form.','The mouse looks worried about the sweeping.','I have a broom and a gap in my schedule.','Redline takes the broom. The porter asks who will mind the clock.'],
+ ['Keeping Time','Nibble has been chewing the handle of a time stamp.','Pip fits the handle onto the clockwork.','The desk drawer starts ticking happily.','I can do the hours. You do the minutes.','The clock ticks again. The mouse adds a tiny paw print to the form.'],
+ ['Standstill','The Sock Collector fits two woolly brakes to the clock.','The office stands still for one long breath.','Pip offers the mouse a choice of any day.','Both hands are free. Take your time.','The mouse chooses Thursday. Now someone must put it back in the week.'],
+ // Time Served · Accounting
+ ['Turn Back Time','Redline helps Pip wind the minute hand backwards.','An hour slips into place between Wednesday and Friday.','Another follows, then another.','I am crossing out every meeting I see.','The clock has its day back. The staff need a little advance notice.'],
+ ['Flight Notice','Pearl folds twenty notices into paper planes.','An open window gives them a flying start.','The last plane circles the payroll desk.','Please tell the mouse the day is paid in full.','One plane lands on the alarm clock beside the porter’s bed.'],
+ ['Sleep In','Abacus counts down to the morning alarm.','Pip slips a soft sock over each bell.','The mouse turns over and sighs.','I can count sheep if it helps.','The sun comes up on a very quiet Thursday.'],
+ ['Full Circle','Redline leads the volunteers through their first shift.','Every job has a name next to it.','Even the cat is working the mail chute.','I may frame this rota.','One last entry needs closing. The Auditor has set out two desks.'],
+ ['Time Served','Pip lays the original case on the Auditor’s desk.','The mouse has sent a postcard from the park.','It shows a tiny boat sailing under an umbrella.','One day paid. One day taken. Shall we close the book?','Case 1,000 filed. Thursday is back. Pip takes the afternoon off. At the second desk, a new folder opens by itself.']
+];
+let reviews=BOSSES.filter(b=>b.rival).length;
+for(const [name,intro,third,sixth,line,end] of missingDay){
+ const page=REGIONS.length,d=DEPARTMENTS[Math.floor(page/5)%DEPARTMENTS.length];
+ const chapter={intro,third,sixth,face:'“'+line+'”',end};
+ if(BOSSES[page%BOSSES.length].rival)chapter.review=++reviews;
+ NEW_CHAPTERS.push(chapter);
+ REGIONS.push({...d,name,landmark:d.name+' · '+name,department:d.name,desc:intro});
+}

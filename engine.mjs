@@ -304,14 +304,15 @@ export function makeLevel(level,variant=0,options={}){
  let boss=options.boss===false||options.recipe?null:level%10===0?Math.floor(level/10-1)%BOSSES.length:null;
  if(options.boss===true)boss=Math.max(0,Math.floor(level/10-1))%BOSSES.length;
  const journey=!options.shape&&!options.recipe&&options.boss===undefined;
- const postgame=journey&&level>CAMPAIGN_LENGTH?endlessPage(level,variant):null;
- let page=journey?CAMPAIGN[level-1]||postgame:null;
- if(page&&!variant&&!postgame){
+ // Overtime still uses its own v2.0 recipe stream, including its seeded tutorial.
+ const postgame=journey&&(level>CAMPAIGN_LENGTH||options.overtime)?endlessPage(level,variant):null;
+ let page=journey?postgame||CAMPAIGN[level-1]:null;
+ if(page&&!postgame&&!variant&&level<=MOVE_BUDGET.length){
   const edit=CASE_EDITS[level];
   page={...page,moves:MOVE_BUDGET[level-1]};
   if(edit)[page.seed,page.colors]=edit;
  }
- let {recipe,shape}=recipeForLevel(level,variant);
+ let {recipe,shape}=page?{recipe:RECIPE_BY_ID[page.recipe],shape:SHAPE_BY_ID[page.shape]}:recipeForLevel(level,variant);
  if(!journey){
   recipe=chooseRecipe(level,variant,options.recipe);
   shape=chooseShape(level,variant,recipe,options.shape);
@@ -324,7 +325,7 @@ export function makeLevel(level,variant=0,options={}){
  if(page?.extra)setupFeature(s,page.extra);
  placeObstacles(s,recipe,page);
  if(boss!==null){
-  s.phase=1;s.phaseTurn=0;s.finale=!!(page&&level===CAMPAIGN_LENGTH);
+  s.phase=1;s.phaseTurn=0;s.finale=!!(page&&(level===300||level===CAMPAIGN_LENGTH));
   s.maxHP=s.bossHP=page?.bossHP||[135,165,195,220,245,325][level/10-1]||150+Math.min(155,Math.floor(level/10)*15);
   if(BOSSES[boss].permit){
    const available=active(s).filter(i=>!s.obstacles[i]&&!s.cargoStarts.includes(i)&&!s.exits.includes(i));
@@ -336,7 +337,7 @@ export function makeLevel(level,variant=0,options={}){
  }
  else{
   let obstacleCount=s.obstacles.filter(o=>o?.goal).length;
-  if(postgame?.collectFoil||feature==='collect'||feature==='wind'||feature==='portals'||feature==='current'||feature==='press'||feature==='spread')goal(s,'color',level===1?10:postgame?postgame.collection:page?Math.min(28,13+Math.floor(level/4)):18+Math.min(14,Math.floor(level/7)),{c:level===1?0:Math.floor(rng(s)*s.colors)});
+  if(page?.collectFoil||feature==='collect'||feature==='wind'||feature==='portals'||feature==='current'||feature==='press'||feature==='spread')goal(s,'color',level===1?10:page?.collection?page.collection:page?Math.min(28,13+Math.floor(level/4)):18+Math.min(14,Math.floor(level/7)),{c:level===1?0:Math.floor(rng(s)*s.colors)});
   if(obstacleCount)goal(s,'obstacles',obstacleCount);
   if(s.fold)goal(s,'unfold',1);
   if(s.seams.length)goal(s,'seams',s.seams.length);
@@ -454,6 +455,12 @@ function flock(s,i,count,exclude=new Set([i])){
  }
  return hits;
 }
+function mostCommonColor(s,except=-1){
+ const counts=Array(s.colors).fill(0);
+ for(const t of s.tiles)if(t&&t.c>=0&&t.c!==except)counts[t.c]++;
+ const high=Math.max(...counts);
+ return high?counts.indexOf(high):null;
+}
 function powerCells(s,i,p,c){
  if(advanced.includes(p)){
   if(p==='crane')return flock(s,i,3);
@@ -469,7 +476,7 @@ function powerCells(s,i,p,c){
  if(p==='bomb')return area(s,i,1);
  if(p==='dragon')return [...area(s,i,2),...line(s,i,'row'),...line(s,i,'col')];
  if(p==='plane')return [i,...neighbors(s,i),target(s,i)];
- if(p==='prism'){if(c==null){let counts=Array(s.colors).fill(0);s.tiles.forEach(t=>{if(t&&t.c>=0)counts[t.c]++});c=counts.indexOf(Math.max(...counts))}return s.tiles.map((t,j)=>t&&t.c===c?j:-1).filter(j=>j>=0)}
+ if(p==='prism'){c??=mostCommonColor(s);return s.tiles.map((t,j)=>t&&t.c===c?j:-1).filter(j=>j>=0)}
  return [i];
 }
 // Resolve a fusion once and send the renderer the exact launches, landing
@@ -636,7 +643,7 @@ function refill(s,compressedRow){
  if(delivered.length)recordEvent(s,'delivery',delivered,delivered.length+' parcel'+(delivered.length===1?'':'s')+' delivered!');
  return falling;
 }
-function resolve(s,base,creations,frames,pow=false,skipPowers=new Set(),chain=1,initialFX=[],compressedRow=null){
+function resolve(s,base,creations,frames,pow=false,skipPowers=new Set(),chain=1,initialFX=[],compressedRow=null,encore=null){
  let set=new Set(base.filter(i=>i>=0&&s.mask[i])),queue=[...set],used=new Set(),powerCount=skipPowers.size,powerFX=[...initialFX],powerSet=new Set(pow?[...set]:[]),eventStart=s.events?.length||0;
  const lessonSources=s.lesson?s.tiles.map((t,i)=>t?.p===s.lesson?i:-1).filter(i=>i>=0):null;
  const triggered=new Set();
@@ -649,6 +656,8 @@ function resolve(s,base,creations,frames,pow=false,skipPowers=new Set(),chain=1,
   if(t?.p&&!used.has(i)&&!skipPowers.has(i)){
    used.add(i);powerCount++;
    const targets=powerCells(s,i,t.p,t.p==='prism'?null:t.c);
+   // Tapped and chained bombs choose a color independently of the source tile.
+   if(encore&&!encore.source&&t.p==='prism')encore.source={i,c:s.tiles[targets[0]]?.c};
    powerSet.add(i);
    if(frames)powerFX.push({i,type:t.p,c:t.c,targets});
    extend(targets);
@@ -752,6 +761,7 @@ export function guardianClock(s){
 }
 export function phaseRule(s){
  if(BOSSES[s.boss]?.rival)return 'Redline locks three tiles along the next diagonal.';
+ if(s.finale&&s.level===1000)return 'Frost joins the wax and the wind reverses.';
  return s.finale?'Frost joins the fire and the wind reverses.':[
   'A second wind turns the board sideways.',
   'A new line of stitches closes across the board.',
@@ -824,9 +834,27 @@ function bossAttack(s,frames){
  }
  if(frames&&spawned.length)frames.push({kind:'attack',indices:spawned,state:frames.eventsOnly?undefined:clone(s)});
 }
-function cascades(s,frames,chain=2){
- for(let limit=0;limit<32;limit++){let groups=findMatches(s);if(!groups.length)return;let {set,creations}=groupsToResolution(s,groups);resolve(s,set,creations,frames,false,new Set(),chain++);}
- freshBoard(s);if(frames)frames.push({kind:'shuffle',state:frames.eventsOnly?undefined:clone(s)});
+function cascades(s,frames,chain=2,encore=null){
+ let limit=0;
+ for(;limit<32;limit++){
+  const groups=findMatches(s);if(!groups.length)break;
+  const {set,creations}=groupsToResolution(s,groups);
+  resolve(s,set,creations,frames,false,new Set(),chain++,[],null,encore);
+ }
+ if(limit===32){freshBoard(s);if(frames)frames.push({kind:'shuffle',state:frames.eventsOnly?undefined:clone(s)})}
+ // One encore per move, chosen from the settled refill. Its own chain still
+ // triggers powers and objectives, but cannot schedule another encore.
+ if(!encore?.source||encore.used)return;
+ encore.used=true;
+ const source=encore.source,full=source.combo==='confetti-storm';
+ const c=full?source.c:mostCommonColor(s,source.c);
+ if(c==null)return;
+ const targets=full?active(s):powerCells(s,source.i,'prism',c);
+ const fx={i:source.i,type:'prism',c,targets,encore:true};
+ const frameIndex=frames?.length;
+ resolve(s,targets,[],frames,true,new Set(),chain,[fx]);
+ if(frames)frames[frameIndex].encore=true;
+ cascades(s,frames,chain+1);
 }
 function finish(s,frames){
  if(s.boss!==null?s.bossHP<=0:s.goals.every(g=>g.done>=g.total))s.status='won';
@@ -898,6 +926,56 @@ export function applyJam(s){
  }
  recordEvent(s,'jam',indices,'Printer jam advances!');
  checkSwapBudget(s,null);return indices;
+}
+// A manual shuffle relocates existing loose elements. Anchors, parcels and
+// powers stay put. The automatic rescue below is independent of this credit.
+function loose(s,i){
+ const t=s.tiles[i];
+ return t&&t.c>=0&&!t.p&&!t.cargo&&occupiable(s,i)&&!locked(s,i);
+}
+export function canShuffle(s){
+ if(!s||s.status!=='playing'||s.moves<=0||s.shuffleUsed||s.opening||s.followUp!=null||
+    s.day!=null||s.bonus!=null||s.shift||s.lesson||s.lab||s.combinationDemo||s.custom)return false;
+ const first=s.tiles.findIndex((t,i)=>loose(s,i));
+ return first>=0&&s.tiles.some((t,i)=>loose(s,i)&&t.c!==s.tiles[first].c);
+}
+export function shuffleBoard(input){
+ const permutation=Array.from({length:input?.tiles?.length||0},(_,i)=>i);
+ const fail=()=>({valid:false,state:input,permutation});
+ if(!canShuffle(input)||findMatches(input).length)return fail();
+ const cells=permutation.filter(i=>loose(input,i));
+ const s={...input,tiles:input.tiles.slice()};
+ // Do not consume the refill stream while looking for a good permutation.
+ // Each accepted exchange keeps the board settled, including square matches.
+ const stream={rng:(s.rng^0x4d495821)>>>0};
+ let best=null,score=0;
+ for(let pass=0;pass<16;pass++){
+  for(const i of cells){
+   const j=pick(stream,cells);
+   if(s.tiles[i].c===s.tiles[j].c)continue;
+   [s.tiles[i],s.tiles[j]]=[s.tiles[j],s.tiles[i]];
+   if(matchesAt(s,i)||matchesAt(s,j))[s.tiles[i],s.tiles[j]]=[s.tiles[j],s.tiles[i]];
+  }
+  const changed=cells.filter(i=>s.tiles[i].c!==input.tiles[i].c);
+  if(!changed.length)continue;
+  // Do not count tapping or firing an existing power as a playable swap.
+  const swaps=legalMoves(s).filter(({a,b})=>a!==b&&!s.tiles[a].p&&!s.tiles[b].p).length;
+  if(!swaps)continue;
+  const quality=changed.length/cells.length+Math.min(swaps,3)/10;
+  if(quality>score){best=s.tiles.slice();score=quality}
+  if(changed.length>=cells.length*.6&&swaps>=3)break;
+ }
+ if(!best)return fail();
+ // Identical pieces that ended up in their original color slot stay still
+ // during the animation. Reassign their twins to the visibly changed slots.
+ const changed=cells.filter(i=>best[i].c!==input.tiles[i].c);
+ const sources=Array.from({length:input.colors},()=>[]);
+ for(const i of changed)sources[input.tiles[i].c].push(i);
+ for(const i of changed)permutation[i]=sources[best[i].c].pop();
+ const state=clone(input);
+ state.tiles=permutation.map(i=>state.tiles[i]);
+ state.shuffleUsed=true;state.events=[];state.changedHazards=[];
+ return {valid:true,state,permutation};
 }
 function checkSwapBudget(s,frames){
  // A continue must always restore a playable board, even on a last-turn dead end.
@@ -976,10 +1054,12 @@ export function move(input,a,b,{record=true,booster=null,book=false,measure=fals
  delete s.opening;delete s.followUp;
  if(!booster&&!book){s.moves--;s.turn++}
  if(s.combinationDemo&&initialFX.some(f=>f.combined))addGoal(s,'mix');
- resolve(s,set,creations,frames,pow,skip,1,initialFX,kind==='accordion'?a:null);cascades(s,frames);
- if(!booster&&!book&&!(s.boss!==null&&s.bossHP<=0)){betweenTurns(s,frames);cascades(s,frames,2)}
+ const encore=s.superConfetti===true?{source:initialFX.find(f=>f.type==='prism')}:null;
+ resolve(s,set,creations,frames,pow,skip,1,initialFX,kind==='accordion'?a:null,encore);
+ cascades(s,frames,2,encore);
+ if(!booster&&!book&&!(s.boss!==null&&s.bossHP<=0)){betweenTurns(s,frames);cascades(s,frames,2,encore)}
  enterPhase(s,frames);
- if(!booster&&!book&&s.boss!==null){bossAttack(s,frames);cascades(s,frames,2);enterPhase(s,frames)}
+ if(!booster&&!book&&s.boss!==null){bossAttack(s,frames);cascades(s,frames,2,encore);enterPhase(s,frames)}
  if(s.lesson==='slime'&&input.turn===0&&s.status==='playing'){
   s.opening={a,b};
  }
