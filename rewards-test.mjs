@@ -100,3 +100,11 @@ assert.equal(closedFeature(fresh(5,{schedule:{open:{}}}),{action:'collection'})?
 // A win with bought moves files one star and still counts toward the ball.
 {const s=fresh(60,{streak:2}),b=s.journey;Object.assign(b,{moves:5,boughtMoves:5,status:'won'});finishBoard(s,b);assert.equal(s.stars[60],1);assert.equal(s.streak,3)}
 console.log('Ball, album and coin uses passed: 10 tiles, '+SET_IDS.length+' sets, '+PAPERS.length+' papers, '+OUTFITS.length+' outfits, 3 move packs.');
+
+// Paying to keep going brings the whole streak back. Losing again without paying still ends it.
+{const {finishBoard:done}=await import('./dist/progress.mjs');
+ for(const streak of [4,12]){const s=fresh(60,{streak}),b=s.journey;s.coins=500;b.moves=0;b.status='lost';done(s,b);
+  assert.equal(s.streak,0);assert.equal(b.lostStreak,streak);assert.equal((await roundtrip(s)).journey.lostStreak,streak);
+  const on=buyMoves(s,b,extendBoard);s.journey=on;assert.equal(s.streak,streak);assert.equal(on.lostStreak,undefined);assert.equal(!!on.superConfetti,streak>=10);await roundtrip(s);
+  on.status='lost';on.moves=0;done(s,on);assert.equal(s.streak,0);
+  const again=buyMoves(s,on,extendBoard);s.journey=again;again.status='won';done(s,again);assert.equal(s.streak,streak+1);assert.equal(again.lostStreak,undefined)}}

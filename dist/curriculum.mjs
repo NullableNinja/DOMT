@@ -42,6 +42,7 @@ export const newFold=(level,seen)=>Object.keys(foldLevels).find(id=>foldLevels[i
 // The sixth piece and the fancier gift powers have their own quiet levels.
 export const AIR=37;
 const firstGifts={9:'col',21:'kite',31:'fan',44:'stamp',63:'crane'};
+export {firstGifts as giftLevels};
 const limit=level=>level<=40?2:level<=100?3:4;
 const showpiece=level=>level>100&&level%50===48;
 // One hard file per fifty levels, with a breather right after it.

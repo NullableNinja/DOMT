@@ -8,11 +8,11 @@ import {paydayInfo} from './payday.mjs';
 import {rivalInfo,rivalOpen,rivalWon} from './rival.mjs';
 import {availableSecrets} from './overtime.mjs';
 import {staffSummary} from './staffbenefits.mjs';
-import {weekSummary} from './weekend.mjs';
 import {isOpen,opensText} from './schedule.mjs';
 import {ownedItems,rewardsReady} from './collect.mjs';
 import {stopsFor,nextStop} from './stops.mjs';
 import {coinArt} from './cashart.mjs';
+import {toughKind,toughTag} from './tough.mjs';
 
 // A bonus case or Payday between two levels. Its tag is smaller than a numbered one.
 function sideStop(x,k){
@@ -42,17 +42,16 @@ export function nudges(save){
   if(!rivalWon(save,id)&&save.highest-rivalInfo(id).level<=10)out.push('<button class="hm-race" data-action="rivals"><b>Race Redline</b>'+rivalInfo(id).name+'</button>');
   break;
  }
- if(out.length<2&&perks&&isOpen(save,'events')&&save.highest>=10&&/^Stage/.test(weekSummary(save).revenge))out.push('<button class="hm-race" data-action="eb-open" data-view="revenge" data-demo="0"><b>Redline’s Revenge</b>'+weekSummary(save).revenge+'</button>');
  return out.slice(0,2);
 }
 const peg='<svg class="hm-peg" viewBox="0 0 10 22" aria-hidden="true"><path d="M1 0h3.5v22H2.5L1 15zM5.5 0H9v15l-1.5 7h-2z" fill="#f0c987"/><path d="M0 8h10" stroke="#8a95a8" stroke-width="2.5"/></svg>';
 const rope='<svg class="hm-rope" viewBox="0 0 400 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 3Q200 37 400 3" fill="none" stroke="#140c1999" stroke-width="3" transform="translate(0 2)" vector-effect="non-scaling-stroke"/><path d="M0 3Q200 37 400 3" fill="none" stroke="#f3dcae" stroke-width="3" vector-effect="non-scaling-stroke"/></svg>';
 function stop(save,l,k,boss,creature){
  const earned=save.stars[l]||0,now=l===save.highest,gold=l in assignments&&isOpen(save,'seals'),open=l<=save.highest;
- const label='Level '+l+(boss?', '+boss.name:'')+(gold?save.mastery?.[l]?', gold seal earned':', optional gold seal':'')+(now?', ready':earned?', '+earned+' stars':open?'':', locked');
- return '<button class="hm-tag '+(boss?'boss ':'')+(now?'now':earned?'done':'next')+(String(l).length>3?' long':'')+'" style="--i:'+k+'" data-action="map-level" data-level="'+l+'" aria-label="'+label+'" '+(open?'':'disabled')+'><span class="hm-paper">'+(boss?creature(boss.sprite):'')+'<b>'+l+'</b>'+(earned?'<small aria-hidden="true">'+[1,2,3].map(i=>'<i class="'+(i<=earned?'on':'')+'">★</i>').join('')+'</small>':'')+(gold?'<em class="'+(save.mastery?.[l]?'earned':'')+'" aria-hidden="true">✪</em>':'')+'</span>'+peg+'</button>';
+ const label='Level '+l+(boss?', '+boss.name:'')+(toughKind(l)?', tough file':'')+(gold?save.mastery?.[l]?', gold seal earned':', optional gold seal':'')+(now?', ready':earned?', '+earned+' stars':open?'':', locked');
+ return '<button class="hm-tag '+(boss?'boss ':'')+(now?'now':earned?'done':'next')+(String(l).length>3?' long':'')+'" style="--i:'+k+'" data-action="map-level" data-level="'+l+'" aria-label="'+label+'" '+(open?'':'disabled')+'><span class="hm-paper">'+(boss?creature(boss.sprite):'')+'<b>'+l+'</b>'+(earned?'<small aria-hidden="true">'+[1,2,3].map(i=>'<i class="'+(i<=earned?'on':'')+'">★</i>').join('')+'</small>':'')+(gold?'<em class="'+(save.mastery?.[l]?'earned':'')+'" aria-hidden="true">✪</em>':'')+toughTag(l)+'</span>'+peg+'</button>';
 }
-export function homeView(save,page,creature,{wall='',mate=''}={}){
+export function homeView(save,page,creature,{wall='',mate='',clock=''}={}){
  const i=page%BOSSES.length,r=REGIONS[page]||REGIONS[i],start=page*10+1,here=Math.floor((save.highest-1)/10);
  const active=page===here,locked=page>here,endless=page>=REGIONS.length,fresh=firstDays(save);
  const target=active?save.highest:start+9,run=save.journey,cont=run?.status==='playing'&&run.level===target&&run.introduced;
@@ -64,7 +63,7 @@ export function homeView(save,page,creature,{wall='',mate=''}={}){
  return '<section class="hm'+(fresh?' fresh':'')+'" style="'+worldStyle(i)+'"><div class="hm-room" aria-hidden="true"></div>'+
  '<header class="hm-title">'+(fresh?'':'<button data-action="map-prev" aria-label="Previous chapter" '+(page?'':'disabled')+'>‹</button>')+'<h1><small>'+(endless?'Endless · Volume '+(page-REGIONS.length+1):'Chapter '+(page+1))+'</small><span>'+r.name+'</span></h1>'+(fresh?'':'<button data-action="map-next" aria-label="Next chapter" '+(page>=Math.max(REGIONS.length-1,here+1)?'disabled':'')+'>›</button>')+'</header>'+
  '<div class="hm-row">'+rope+tags.slice(0,fold).join('')+'</div><div class="hm-row two">'+rope+tags.slice(fold).join('')+'</div>'+
- '<div class="hm-desk"><div class="hm-mate">'+(mate||creature(save.equipped))+'</div>'+(wall?'<div class="hm-wall">'+wall+'</div>':'')+
+ '<div class="hm-desk">'+(clock?'<div class="hm-clock">'+clock+'</div>':'')+'<div class="hm-mate">'+(mate||creature(save.equipped))+'</div>'+(wall?'<div class="hm-wall">'+wall+'</div>':'')+
  (ready.length?'<div class="hm-ready n'+ready.length+'">'+ready.join('')+'</div>':'<p class="hm-note">'+note+'</p>')+'</div>'+
  '<div class="hm-front">'+(fresh?'':'<div class="hm-cabinet">'+perks+'<button data-action="drawer" aria-label="Open the drawer. Storybook, stamps, training and more"><span>Drawer</span></button></div>')+
  '<button class="hm-play" data-action="'+(side?'path-next':active?'map-level':'current-page')+'" data-level="'+target+'"><span>'+(side?(side.playing?'Continue ':'Play ')+(side.kind==='payday'?'Payday':'bonus case'):active?(cont?'Continue':'Play')+' level '+target:'Back to level '+save.highest)+'</span></button></div>'+

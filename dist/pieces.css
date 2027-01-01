@@ -119,3 +119,23 @@ html:not(.large) :is(.dk-open,.dk-shut){display:none}
 .easy .board .cell :is(.gem,.machine,.launch-ring,.piece,.tile-art,.fitted),.easy .boss-actor{filter:none!important}
 /* The dim behind a card hides the board well enough. Blurring it cost a full-screen pass. */
 .modal{backdrop-filter:none}
+
+/* Labels on the board wrap on a narrow one, and grow with the large setting. */
+.pl{white-space:normal;text-wrap:balance;text-align:center}
+.large .pl{font-size:19px}.large .pl b{font-size:20px}
+
+/* The line under the board stays one row: the note gives way first, the counters never do. */
+#boardNote{flex:0 1 auto;overflow:hidden}#boardNote .board-info{min-width:0}
+#boardNote .board-info>:not(.info-icon){min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-aspect-ratio:1/1){.dk-line .dk-score{white-space:pre}}
+@media(max-width:350px){.dk-line:has(.cw-count:not([hidden])) .dk-score>span{display:none}}
+@media(min-aspect-ratio:1/1) and (max-height:520px){
+ .dk-line{flex-flow:row wrap;justify-content:center;gap:2px 16px}.dk-line>:is(.cw-count,.dk-purse){margin:0}
+ .dk-line>:is(#boardNote,#boardstatus,.dk-score),.dk-line:has(.cw-count:not([hidden]))>#boardstatus{flex:1 0 100%;width:auto;text-align:center}
+ #app .dk #boardNote .board-info{margin:0 auto}.dk-line .dk-score{white-space:pre}
+}
+/* The boss portrait on a win sheet keeps its own height, so the score starts below it. */
+.dk-hired:has(.boss-art):not(:has(+.dk-story)){min-height:64px}.dk-hired:has(.boss-art)+.dk-story{min-height:40px}
+#modal .dk-hired:has(.boss-art)+.cw-line{margin-left:0}
+@media(max-height:620px){.dk-hired .creature.boss-art{width:50px;height:50px}.dk-hired:has(.boss-art):not(:has(+.dk-story)){min-height:53px}}
+@media(min-aspect-ratio:1/1) and (max-height:520px){#app .dk .dk-hud .boss-title{white-space:normal;text-wrap:balance}}

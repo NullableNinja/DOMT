@@ -5,7 +5,7 @@
 .in-card .dk-exhibit .creature{width:140px;height:140px;margin:0}
 .in-card .dk-exhibit .folio-icon{font-size:min(74px,18vw)}
 .in-mail .ah-art{display:block;width:190px;border-radius:10px}
-.in-card .dk-exhibit :is(.eb-foil,.eb-machine){width:110px;height:110px}
+.in-card .dk-exhibit .eb-foil{width:110px;height:110px}
 .in-card .dk-exhibit :is(.coin-art,svg){width:110px;height:110px}
 .in-card.later .dk-exhibit>*{filter:grayscale(1);opacity:.6}
 .in-seal{color:var(--sun);font-size:96px;line-height:1}
