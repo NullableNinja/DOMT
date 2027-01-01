@@ -1,48 +1,60 @@
-// What coins can buy besides tools: extra moves, board papers and outfits for Pip.
-// Everything here is optional and nothing is needed to win a level. A typical player earns
-// 80 to 95 coins a level, so the shelf lasts until about level 660 to 850.
-// Saves keep ids only, never prices or artwork.
+// The rules for spending coins. catalog.mjs lists the goods, helpers.mjs the single-use help.
+// Everything here is optional and nothing is needed to win a level.
+// Saves keep ids and counts only, never prices or artwork.
+import {GOODS,findGood,STARTING,HELPERS,SHELVES,FIRST_MONTH,floorPrice,TOWER_MAX} from './catalog.mjs';
 export const MOVE_PACK=5;
 // The price climbs with each use on the same board, before or after running out.
 export const MOVE_PRICES=[40,80,160];
-export const PAPERS=[
- ['plum','Night desk',0,'The one you started with.'],
- ['kraft','Brown parcel',400,'Stitched with real string.'],
- ['ledger','Green ledger',900,'Every square adds up.'],
- ['blueprint','Blueprint',2000,'The plans for a much bigger desk.'],
- ['party','Office party',4000,'Nobody swept up. Good.'],
- ['news','Morning edition',6500,'Extra! Extra! Three in a row!'],
- ['gold','Director’s gold',10000,'The CEO would like it back.']
-].map(([id,name,cost,note])=>({id,name,cost,note}));
-// look is the matching costume and hat in staffbenefits.mjs.
-export const OUTFITS=[
- ['chef','Lunch chef',600,8,'Soup of the day: paper.'],
- ['detective','Night detective',1500,9,'On the trail of the missing stapler.'],
- ['pirate','Mail pirate',3000,10,'Return to sender, or walk the plank.'],
- ['wizard','Filing wizard',5500,11,'One wave and it is all in order.'],
- ['astronaut','Moon courier',9000,12,'Delivers anywhere. Slowly.'],
- ['confetti','Super Confetti suit',15000,13,'Three hundred tiny mirrors. One fox.']
-].map(([id,name,cost,look,note])=>({id,name,cost,look,note}));
-const GOODS={paper:['papers',PAPERS],outfit:['outfits',OUTFITS]};
-const find=(kind,id)=>GOODS[kind]?.[1].find(x=>x.id===id);
-export const owns=(s,kind,id)=>{const x=find(kind,id);return !!x&&(!x.cost||!!s.rewards?.[GOODS[kind][0]]?.[id])};
-export const ownsLook=(s,look)=>{const x=OUTFITS.find(o=>o.look===look);return !!x&&owns(s,'outfit',x.id)};
-export const paperOf=s=>owns(s,'paper',s.rewards?.paper)?s.rewards.paper:'plum';
-export function buy(s,kind,id){
- const x=find(kind,id);
- if(!x||owns(s,kind,id)||!(s.coins>=x.cost))return false;
+export {PAPERS,OUTFITS} from './catalog.mjs';
+// Something the player has. Starting looks cost nothing and belong to everyone.
+export const owns=(s,kind,id)=>{const x=findGood(kind,id);return !!x&&(!x.cost||!!s.rewards?.[GOODS[kind].bag]?.[id])};
+export const ownsLook=(s,look)=>{const x=GOODS.outfit.list.find(o=>o.look===look);return !!x&&owns(s,'outfit',x.id)};
+export const hasUpgrade=(s,id)=>owns(s,'upgrade',id);
+// Monthly things arrive with their month and never leave. An owned one stays, whatever the clock says.
+export const monthNow=(d=new Date())=>Math.max(FIRST_MONTH,d.getFullYear()*12+d.getMonth());
+export const onSale=(x,now=monthNow())=>!x.at||x.at<=now;
+// The look in use: paper, effect, show or treasure.
+export const using=(s,kind)=>{const id=s.rewards?.[GOODS[kind].pick];return id&&(owns(s,kind,id)||kind==='treasure'&&id==='tower'&&floors(s))?id:STARTING[kind]};
+export const paperOf=s=>using(s,'paper');
+export function buy(s,kind,id,now=monthNow()){
+ const x=findGood(kind,id);
+ if(!x||owns(s,kind,id)||!onSale(x,now)||!(s.coins>=x.cost))return false;
  s.coins-=x.cost;
- ((s.rewards??={})[GOODS[kind][0]]??={})[id]=true;
+ const r=s.rewards??={};
+ (r[GOODS[kind].bag]??={})[id]=true;
+ if(r.goal===kind+':'+id)delete r.goal;
  return true;
 }
-export function usePaper(s,id){
- if(!owns(s,'paper',id))return false;
- if(id==='plum')delete s.rewards?.paper;else s.rewards.paper=id;
+export function use(s,kind,id){
+ const pick=GOODS[kind]?.pick;
+ if(!pick||!owns(s,kind,id)&&!(kind==='treasure'&&id==='tower'&&floors(s)))return false;
+ if(id===STARTING[kind])delete s.rewards?.[pick];else s.rewards[pick]=id;
  return true;
+}
+export const usePaper=(s,id)=>use(s,'paper',id);
+// The paper tower on the desk. It has no last floor.
+export const floors=s=>s.rewards?.tower||0;
+export function addFloor(s){
+ const n=floors(s),cost=floorPrice(n);
+ if(!(s.coins>=cost)||n>=TOWER_MAX)return false;
+ s.coins-=cost;(s.rewards??={}).tower=n+1;
+ if(!n)s.rewards.treasure='tower';
+ return true;
+}
+// One thing the player has chosen to save for, shown at the front of the shop.
+export function saveFor(s,kind,id){
+ const x=findGood(kind,id);if(!x?.cost||owns(s,kind,id))return false;
+ const r=s.rewards??={},key=kind+':'+id;
+ if(r.goal===key)delete r.goal;else r.goal=key;
+ return true;
+}
+export function goalOf(s){
+ const [kind,id]=String(s.rewards?.goal||'').split(':'),x=findGood(kind,id);
+ return x&&!owns(s,kind,id)?{kind,x}:null;
 }
 
 // Only ordinary levels sell moves. Everything scored against others stays fair.
-const ordinary=(s,b)=>['journey','replay'].includes(s.mode)&&!['custom','lab','lesson','shift','bonus','payday','rival','weekEvent','benefitDemo','testId'].some(k=>b[k])&&b.day==null;
+export const ordinary=(s,b)=>['journey','replay'].includes(s.mode)&&!['custom','lab','lesson','shift','bonus','payday','rival','weekEvent','benefitDemo','testId'].some(k=>b[k])&&b.day==null;
 // Null once the three packs are used.
 export const movePrice=b=>MOVE_PRICES[(b.boughtMoves||0)/MOVE_PACK]??null;
 export function offersMoves(s,b){
@@ -64,15 +76,28 @@ export const ownMoves=b=>Math.max(0,b.moves-(b.boughtMoves||0));
 
 const plain=x=>!!x&&typeof x==='object'&&Object.getPrototypeOf(x)===Object.prototype;
 const owned=(x,list)=>x===undefined||plain(x)&&Object.entries(x).every(([id,v])=>v===true&&list.some(y=>y.id===id&&y.cost));
+const count=(x,max)=>Number.isSafeInteger(x)&&x>=0&&x<=max;
+const KEPT=Object.keys(GOODS).map(k=>GOODS[k].bag),PICKS=['paper','effect','show','treasure'];
 const ITEM=/^(?:medals|lost|gold|rosettes|stamps|seals|races|letters|badges|months|pips)-\d{1,8}$/;
 const SET=/^(?:(?:medals|lost|gold|rosettes|races|letters|badges|months)|(?:stamps|seals|pips)-\d{1,7})$/;
 export function validRewards(s){
  const r=s.rewards;
  if(r===undefined)return true;
- return plain(r)&&Object.keys(r).every(k=>['papers','outfits','paper','sets','waiting'].includes(k))&&
-  owned(r.papers,PAPERS)&&owned(r.outfits,OUTFITS)&&(r.paper===undefined||r.paper!=='plum'&&owns(s,'paper',r.paper))&&
+ return plain(r)&&Object.keys(r).every(k=>[...KEPT,...PICKS,'sets','waiting','helpers','rescued','vended','tower','goal','visited','shelves'].includes(k))&&
+  Object.values(GOODS).every(g=>owned(r[g.bag],g.list))&&
+  PICKS.every(k=>r[k]===undefined||r[k]!==STARTING[k]&&using(s,k)===r[k])&&
   (r.sets===undefined||plain(r.sets)&&Object.entries(r.sets).every(([k,v])=>v===true&&SET.test(k)))&&
-  (r.waiting===undefined||Array.isArray(r.waiting)&&r.waiting.length<=12&&r.waiting.every(x=>typeof x==='string'&&ITEM.test(x)));
+  (r.waiting===undefined||Array.isArray(r.waiting)&&r.waiting.length<=12&&r.waiting.every(x=>typeof x==='string'&&ITEM.test(x)))&&
+  // Helpers keep two running totals, [bought, used], so what is left can be checked on any device.
+  (r.helpers===undefined||plain(r.helpers)&&Object.entries(r.helpers).every(([k,v])=>HELPERS.some(h=>h.id===k)&&Array.isArray(v)&&v.length===2&&count(v[0],1e9)&&count(v[1],v[0])))&&
+  (r.rescued===undefined||count(r.rescued,1e8)&&r.rescued>0)&&(r.vended===undefined||count(r.vended,1e6)&&hasUpgrade(s,'vending'))&&
+  (r.tower===undefined||count(r.tower,TOWER_MAX)&&r.tower>0)&&
+  (r.goal===undefined||typeof r.goal==='string'&&/^[a-z]+:[a-z-]+$/.test(r.goal)&&!!findGood(...r.goal.split(':')))&&
+  (r.shelves===undefined||count(r.shelves,SHELVES.length))&&
+  (r.visited===undefined||plain(r.visited)&&Object.entries(r.visited).every(([k,v])=>v===true&&SHELVES.some(x=>x.id===k)));
 }
-// Things bought or claimed can only be added by another device, never lost.
-export const keepsRewards=(a,b)=>['papers','outfits','sets'].every(k=>Object.keys(a.rewards?.[k]||{}).every(id=>b.rewards?.[k]?.[id]));
+// Things bought or claimed can only be added by another device, never lost. Helpers run out, but
+// both of their totals only ever grow, so a used one cannot come back and a bought one cannot vanish.
+export const keepsRewards=(a,b)=>[...KEPT,'sets'].every(k=>Object.keys(a.rewards?.[k]||{}).every(id=>b.rewards?.[k]?.[id]))&&
+ Object.entries(a.rewards?.helpers||{}).every(([id,v])=>v.every((n,i)=>b.rewards?.helpers?.[id]?.[i]>=n))&&
+ ['tower','vended'].every(k=>(b.rewards?.[k]||0)>=(a.rewards?.[k]||0));
