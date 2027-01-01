@@ -254,6 +254,8 @@ function placeObstacles(s,recipe,page){
   put(s,i,type,s.boss===null,extra);
  }
 }
+// Variants from here up re-deal the board in today's campaign, not the older catalog.
+export const REDEAL=0xf0000000;
 export function makeLevel(level,variant=0,options={}){
  level=Math.max(1,Math.min(100000000,Math.floor(level)||1));
  let boss=options.boss===false||options.recipe?null:level%10===0?Math.floor(level/10-1)%BOSSES.length:null;
@@ -263,7 +265,7 @@ export function makeLevel(level,variant=0,options={}){
  const plan=journey&&level>CAMPAIGN_LENGTH&&!variant&&!options.overtime?longPage(level):null;
  const postgame=plan&&(plan.tuned||options.deal)?plan:(journey&&(level>CAMPAIGN_LENGTH||options.overtime)?endlessPage(level,variant):null);
  // Dailies ask for a variant. They keep the boards they were checked on.
- let page=journey?postgame||(variant?CLASSIC[level-1]:null)||CAMPAIGN[level-1]:null;
+ let page=journey?postgame||(variant&&variant<REDEAL?CLASSIC[level-1]:null)||CAMPAIGN[level-1]:null;
  // The tuning script tries other deals on the same page.
  if(page&&options.deal)page={...page,...options.deal};
  let {recipe,shape}=page?{recipe:RECIPE_BY_ID[page.recipe],shape:SHAPE_BY_ID[page.shape]}:recipeForLevel(level,variant);
