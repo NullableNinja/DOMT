@@ -63,9 +63,9 @@
 .blocker.mask .ob-color { left:-4%;top:-4%;width:38%;height:38%;padding:0;background:#272438;border:1px solid #ffd68a }
 .blocker.mask:has(.ob-color)>.seal {display:none}
 .obstacle.blocker.colorlock .large-color { inset:29% auto auto 13%;width:72%;height:56%;padding:1%;border:0;border-radius:7%;background:#342937 }
-.board .cell:has(>.blocker.mask):not(.special-slot) .piece { inset:10% }
-.board .cell.special-slot:has(>.blocker.mask) .piece { inset:10% }
-.board .cell.special-slot:has(>.blocker.mask) .tap-tab { inset:auto -10% -10% auto; width:39%;height:39% }
+.board .cell.has-mask.has-mask:not(.special-slot) .piece { inset:10% }
+.board .cell.special-slot.has-mask.has-mask .piece { inset:10% }
+.board .cell.special-slot.has-mask.has-mask .tap-tab { inset:auto -10% -10% auto; width:39%;height:39% }
 /* A power can occupy a coated square. Keep the face and its play tab above
    the material, with HP and the obstacle seal in the two upper corners. */
 .board .cell.special-slot .obstacle.blocker {opacity:1;z-index:auto}
@@ -132,7 +132,7 @@
   border-radius:50%;background:#102232;box-shadow:0 0 0 1px #12323c;
   line-height:0;pointer-events:none
 }
-.board .cell.special-slot:has(>.blocker.mask) .origin-chip {left:-10%!important;bottom:-10%!important}
+.board .cell.special-slot.has-mask.has-mask .origin-chip {left:-10%!important;bottom:-10%!important}
 .board .special-slot .origin-chip>.gem {width:100%;height:100%;filter:none}
 /* Playtest • brass fasteners, folded case ribbons and the sorting tray */
 body[data-page=play] #app .topbar,body[data-page=testroom] #app .topbar{display:none}

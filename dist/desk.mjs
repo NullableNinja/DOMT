@@ -24,7 +24,7 @@ export function playDesk({title,kicker='',room,playing,meta='',board,tools,extra
  return '<div class="dk" style="'+room+'"><div class="dk-room" aria-hidden="true"></div>'+
  '<header class="dk-top"><button class="dk-round dk-home" data-action="leave" aria-label="Home">'+ICON.home+'</button><h1 class="dk-tab'+(title.length>16?' long':'')+'">'+(kicker?'<small>'+kicker+'</small>':'')+'<span>'+title+'</span></h1>'+ball+
  '<button class="dk-round" data-action="'+(playing?'pause':'result')+'" aria-label="'+(playing?'Pause':'Results')+'">'+(playing?ICON.pause:ICON.end)+'</button></header>'+
- '<div id="hud" class="hud dk-hud"></div><div id="boardMeta" class="dk-meta">'+meta+'</div>'+board+
+ '<div id="hud" class="hud dk-hud"></div><div id="boardMeta" class="dk-meta">'+meta+'</div><div class="dk-field">'+board+'</div>'+
  '<div class="dk-tray">'+extra+'<div id="mobileboost" class="dk-kit">'+tools+'</div></div></div>';
 }
 export const tool=({action,art,name,count,label,attrs='',disabled=false,active=false})=>
