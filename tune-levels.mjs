@@ -24,9 +24,10 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {makeLevel,move,copy,suggest,bookFolds} from './dist/engine.mjs';
-import {recipeForLevel,longPage,CAMPAIGN,RECIPE_BY_ID} from './dist/level-catalog.mjs';
+import {longPage,CAMPAIGN,RECIPE_BY_ID} from './dist/level-catalog.mjs';
 import {benefitsBudgets} from './dist/benefits-budgets.mjs';
 import {LONG_START,LONG_END,rulesOn} from './dist/long-file.mjs';
+import {longBudgets} from './dist/endless-budgets.mjs';
 import {policy,actionTime} from './play-policy.mjs';
 
 const PIP=2,CAP=60,SPARE=1,LOW=6;
@@ -206,12 +207,11 @@ function tuneLevel(level,runs,stream,edit=null,limit=16,later=0){
  return best||{level,part,failed:true};
 }
 function verifyLevel(level,runs,stream){
- const s=open(level),page=pageOf(level),moves=s.moves;
+ const deal=level>=LONG_START&&level<=LONG_END?longBudgets(level,true):null,plan=pageOf(level),page={...plan,...deal},s=open(level,deal),moves=s.moves;
  const hint=hintNeed(s),mark=markOf(s);
  s.moves+=PIP;s.initialMoves=s.moves;
  const games=Array.from({length:runs},(_,k)=>play(s,seedOf(level,k,stream)));
- const {recipe,shape}=recipeForLevel(level);
- return {level,part:partOf(level,page),deal:[page.seed||0,moves,page.colors],recipe:page.fastener||recipe.id,shape:shape.id,extra:page.extra||'',
+ return {level,part:partOf(level,page),deal:[page.seed||0,moves,page.colors],recipe:page.fastener||page.recipe,shape:page.shape,extra:page.extra||'',
   mark,runs,wins:games.filter(g=>g.won).length,...summarize(games,moves+PIP),budget:moves+PIP,spare:moves-hint,goals:s.boss!==null?['boss']:s.goals.map(g=>g.kind)};
 }
 if(!isMainThread&&workerData?.tuner){
@@ -232,7 +232,7 @@ if(!isMainThread&&workerData?.tuner){
  };
  const range=Array.from({length:last-first+1},(_,k)=>+first+k);
  const same=(a,b)=>!!a&&!!b&&a.mark===b.mark;
- async function batch(step,levels,runs,stream,name,later=0){
+ async function batch(step,levels,runs,stream,name,later=0,round=0){
   const before=step==='verify'?new Map():load('tune'),queue=levels.slice(),start=performance.now();let done=0;
   if(existsSync(files[name])&&!readFileSync(files[name],'utf8').endsWith('\n'))appendFileSync(files[name],'\n');
   await Promise.all(Array.from({length:Math.min(+process.env.WORKERS||2,queue.length)},()=>new Promise((ok,fail)=>{
@@ -240,7 +240,7 @@ if(!isMainThread&&workerData?.tuner){
    const next=()=>{const level=queue.shift();if(level==null){w.terminate();ok()}else w.postMessage({step,level,runs,stream,before:before.get(level),later})};
    w.on('error',fail);
    w.on('message',r=>{
-    appendFileSync(files[name],JSON.stringify(r,(k,v)=>typeof v==='number'&&!Number.isInteger(v)?Math.round(v*1000)/1000:v)+'\n');
+    appendFileSync(files[name],JSON.stringify(round?{...r,round}:r,(k,v)=>typeof v==='number'&&!Number.isInteger(v)?Math.round(v*1000)/1000:v)+'\n');
     if(++done%200===0)console.log(name,done,'of',levels.length,'in',Math.round((performance.now()-start)/1000)+'s');
     next();
    });
@@ -289,7 +289,10 @@ ${lines.join('\n')}
 export const longEdits={
 ${changed.join('\n')}
 };
-export function longBudgets(level){
+// Play keeps the older boards until every level has a deal. The tuner reads drafts.
+export const ready=!files.some(line=>line.includes('-'));
+export function longBudgets(level,draft=false){
+ if(!ready&&!draft)return null;
  const at=level-${LONG_START},line=files[Math.floor(at/100)],k=at%100*3;
  if(!line||line[k]==='-')return null;
  const moves=key.indexOf(line[k])+5,deal=key.indexOf(line[k+1]),goal=key.indexOf(line[k+2]);
@@ -328,18 +331,24 @@ ${lines.join('\n')}
   return rate<Math.max(.5,aim.min-slack)||rate>Math.min(.995,aim.max+slack)||r.spare<SPARE||r.left/r.budget>aim.left+.04||r.close<aim.close-.1;
  };
  async function repair(){
-  for(let pass=0;pass<+(process.env.PASSES||3);pass++){
+  // Each level remembers how often it was dealt again, so a stopped repair continues.
+  const rounds=()=>{
+   const count=new Map();
+   if(existsSync(files.tune))for(const line of readFileSync(files.tune,'utf8').split('\n'))try{const r=JSON.parse(line);if(r.round)count.set(r.level,Math.max(count.get(r.level)||0,r.round))}catch{}
+   return count;
+  };
+  const limit=+(process.env.PASSES||2);
+  for(let pass=1;pass<=limit;pass++){
    const checked=load('verify'),confirmed=load('confirm');
    const odd=range.filter(n=>suspect(checked.get(n)));
    await batch('verify',odd.filter(n=>!same(confirmed.get(n),checked.get(n))),200,STREAM.confirm,'confirm');
-   const fresh=load('confirm');
-   const bad=odd.filter(n=>suspect(fresh.get(n),.04));
-   console.log('Pass',pass+1+':',odd.length,'outliers,',bad.length,'to deal again.');
-   if(!bad.length)return;
-   await batch('tune',bad,200,STREAM.repair+pass*5000,'tune',8+7*pass); // Deals the first round never reached.
-   settle();write();await verify();
+   const fresh=load('confirm'),seen=rounds();
+   const bad=odd.filter(n=>suspect(fresh.get(n),.04)),again=bad.filter(n=>(seen.get(n)||0)<pass);
+   console.log('Pass',pass+':',odd.length,'outliers,',bad.length,'off target,',again.length,'to deal again.');
+   // Later rounds use deals that the earlier ones never reached.
+   await batch('tune',again,200,STREAM.repair+(pass-1)*5000,'tune',1+7*pass,pass);
+   write();await verify();settle();write();await verify();
   }
-  settle();write();await verify();
  }
  // A second deal is not always better. Go back to whichever checked deal came closest.
  function settle(){
