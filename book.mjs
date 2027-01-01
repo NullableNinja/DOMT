@@ -39,7 +39,7 @@ export function bookMap(save,page,creature){
  '<div class="path"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M10 26 Q20 27 29 39 Q39 39 49 24 Q60 22 69 37 Q80 40 89 24 C99 25 99 66 90 73 Q82 75 71 85 Q62 86 51 71 Q42 72 32 85 Q20 84 10 72"/></svg>'+trail+'</div>'+
  '<div class="pip-talk">'+creature(save.equipped)+'<p>'+ (locked?'Close the previous case file to unlock level '+start+'.':pageLine(page,n))+'</p></div>'+
  '<button class="primary go" data-action="'+(active?'map-level':'current-page')+'" data-level="'+target+'">'+(active?(cont?'Continue':target%10===0?'Face '+BOSSES[guardian-1].name:'Play')+' · Level '+target:'Return to level '+save.highest)+'</button></div></article>'+
- '<div class="understage"><button class="text-btn" data-action="jump">Practice</button><span>✦</span><button class="text-btn" data-action="train">Training</button><span>✦</span><button class="text-btn" data-action="shop">Shop</button><span>✦</span><button class="text-btn" data-action="album">Stamps</button></div></section>';
+ '<div class="understage"><button class="text-btn" data-action="jump">Practice</button><span>✦</span><button class="text-btn" data-action="train">Training</button><span>✦</span><button class="text-btn" data-action="testroom">Test room</button><span>✦</span><button class="text-btn" data-action="album">Stamps</button></div></section>';
 }
 export function journal(s,awards){
  const restored=CHAPTERS.reduce((n,_,i)=>n+chaptersDone(s,i),0);

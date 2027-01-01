@@ -58,6 +58,7 @@ export function collection(s,creature,filter=0){
  const last=Math.max(VOLUMES.length-1,Math.floor((s.highest-1)/50));
  const found=Object.keys(s.finds).length;
  return '<section class="sectionwrap wing archive"><div class="view-head"><div><span class="eyebrow">The office collection</span><h1>Stamp book</h1><p>'+stamps+' stamps · '+found+'/18 desk finds · '+rivals.filter(n=>s.stars[n*10]).length+'/'+rivals.length+' reviews</p></div><button class="secondary small-btn" data-action="journal">Storybook</button></div>'+
+ '<button class="secondary" data-action="prints">Misprints · Open the collection</button>'+
  '<div class="volume"><button data-action="volume" aria-label="Previous volume" data-id="'+(filter-1)+'" '+(!filter?'disabled':'')+'>‹</button>'+volumePicker(filter,last)+'<button data-action="volume" aria-label="Next volume" data-id="'+(filter+1)+'" '+(filter>=last?'disabled':'')+'>›</button></div>'+
  '<p>Each boss unlocks one bonus case. Win it for a limited stamp, then pin your favorite to your desk.</p><div class="stamps">'+Array.from({length:5},(_,i)=>{
  const n=first+i,open=s.stars[10*n],won=s.stamps[n];return '<button class="paper '+(won?'':'unissued')+'" data-action="stamp" data-id="'+n+'">'+stampArt(n,won)+'<b>'+bonusInfo(n).stamp+'</b><small>'+(s.pin===n?'Pinned':won?'Collected':open?'Play bonus →':'Level '+n*10)+'</small></button>'

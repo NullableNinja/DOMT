@@ -1,0 +1,118 @@
+/* Redline's cut-paper race posters and ticket stubs */
+.rr-court,.rival-dialog{--rr-cran:#932431;--rr-brown:#562717;--rr-gold:#ffda82;--rr-light:#fff2d0;--rr-ink:#372127;--rr-shade:#170f25}
+#app .rr-court{max-width:790px;padding-bottom:34px}
+.rr-court>header{display:flex;align-items:center;gap:10px;margin:0 auto 13px}
+#app .rr-court h1{font:900 clamp(23px,6.2vw,34px)/1.08 var(--title-font);letter-spacing:-.65px;margin:0;flex:1;text-align:left;color:var(--ink)}
+.rr-court>header button{flex:none;display:grid;place-content:center;background:var(--paper);color:var(--ink);font:800 30px/1 Georgia,serif;border:1px solid var(--frame);width:44px;height:44px;border-radius:15px;box-shadow:0 3px #21152c44}
+.rr-court>header span{font:850 14px/1.1 system-ui;display:flex;align-items:center;color:var(--ink)}
+.rr-crest{width:32px;flex:none;filter:drop-shadow(1px 2px 1px #52211744);transform:rotate(-9deg)}
+.rr-btn{border-radius:13px;min-height:46px;min-width:0;padding:9px 13px;width:100%;background:linear-gradient(170deg,#359581,#146156 60%);color:#fff8d9;border:1px solid #76d2b0;font:850 15px/1.15 system-ui;box-shadow:0 3px #163c3d,0 5px 7px #25162d26,inset 0 2px #ffffff20}
+.rr-btn.rr-plain{background:var(--paper);color:var(--ink);border-color:var(--line);box-shadow:0 3px #1b13294d}
+.rr-btn.rr-gold{color:var(--rr-brown);background:linear-gradient(155deg,#fff19c,#ffc354 60%,#ee8c38);border-color:#ffeaa8;box-shadow:0 3px #953c18,0 5px 7px #35151566,inset 0 2px #fff6bc}
+.rr-btn:enabled:active{box-shadow:0 1px #2a102588;transform:translateY(2px)}
+.rr-poster,.rr-banner{position:relative;isolation:isolate;text-align:center;background:#28152f;color:var(--rr-light);overflow:hidden}
+.rr-poster{border:1px solid #e9ac69;border-radius:22px;box-shadow:0 5px #1f1926a8,0 9px 14px #1d112433}
+.rr-face{position:relative;height:114px;isolation:isolate;display:grid;grid-template-columns:1fr 1fr;background:linear-gradient(111deg,#15484d 47%,#fff4ab 47.4%,#d17a3c 49.3%,#7c172a 49.7%)}
+.rr-face.rr-duel{height:clamp(140px,36vw,195px)}
+.rr-team{position:relative;display:flex;justify-content:center;align-items:center;isolation:isolate;min-height:0}
+.rr-team:before{content:'';position:absolute;z-index:-1;inset:0 -15% -30%;background:radial-gradient(circle,#ffdaa5 4%,transparent 63%),repeating-conic-gradient(from 4deg,#eae3a63d 0 13deg,transparent 13.75deg 26deg),radial-gradient(#5bd9b9,#195965 68%);clip-path:polygon(0 0,99% 0,72% 100%,0 100%)}
+.rr-team:last-child:before{background:radial-gradient(circle,#ffd888,transparent 65%),repeating-conic-gradient(from 8deg,#fde38440 0 13deg,transparent 13.75deg 26deg),radial-gradient(#f25f34,#921a30 64%);clip-path:polygon(24% 0,100% 0,100% 100%,0 100%)}
+.rr-face:before,.rr-face:after{content:'';position:absolute;pointer-events:none;inset:0;z-index:1}
+.rr-face:before{background:linear-gradient(#30203444,transparent 40%,transparent 70%,#221426ba),radial-gradient(#47221417 .75px,transparent 1px) 0 0 / 4px 4px}
+.rr-face:after{background:linear-gradient(120deg,#ee9730,#fff0a0,#fdad2d);clip-path:polygon(54% 0,56% 0,50% 45%,55% 45%,43% 100%,49% 53%,44% 53%)}
+.rr-face .rr-team .creature{position:absolute;z-index:1;height:98%;width:auto;aspect-ratio:1;margin:auto;top:5%;filter:drop-shadow(4px 6px 2px #34161b80)}
+.rr-face .rr-team:last-child .creature{height:92%;top:7%}
+.rr-face>span{position:absolute;z-index:4;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-10deg);font:1000 italic 24px/1 var(--title-font);letter-spacing:-1px;color:#792022;width:45px;height:45px;display:grid;place-items:center;border-radius:50%;background:linear-gradient(140deg,#fff6bd 49%,#f3be53 50%);box-shadow:0 0 0 3px #5b1425,0 0 0 5px #ffefbd,0 6px 8px #201226a6}
+.rr-flyer,.rr-banner{background:repeating-linear-gradient(15deg,#af856412 0 1px,transparent 1.3px 4px),linear-gradient(110deg,#2c223a,#311d32 85%)}
+.rr-flyer{position:relative;z-index:3;padding:14px 13px 18px;border-top:2px solid #c77d48}
+.rr-flyer:before,.rr-banner:after{content:'';display:block;position:absolute;left:0;right:0;height:8px;background:repeating-conic-gradient(#fef2c4 0 25%,#431d32 25% 50%) 0 0 / 12px 12px}
+.rr-flyer:before{top:-9px}
+.rr-flyer small,.rr-banner small,.rr-ticketrow small{display:block;font:900 11px/1.3 system-ui;text-transform:uppercase;letter-spacing:1.1px;color:#ffce7e}
+#app .rr-flyer h2,.dialog .rr-banner h2{font:900 clamp(25px,6.3vw,34px)/1.1 var(--title-font);color:#fff3cb;text-shadow:0 3px #210e23;margin:4px 0 6px;letter-spacing:-.4px}
+.rr-pitch{font:700 14px/1.4 system-ui;margin-bottom:12px}
+.rr-flyer .rr-btn{width:min(100%,320px);font-size:17px;min-height:50px}
+#app .rr-court .rr-guide{font:650 15px/1.45 system-ui;color:var(--ink);margin:19px 4px 22px;max-width:550px}
+#app .rr-sub{font:900 23px/1.1 var(--title-font);color:var(--ink);margin:0}
+#app .rr-subnote{font:600 14px/1.38 system-ui;color:var(--quiet);margin:5px 0 14px}
+.rr-scroller{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:15px 12px;margin-bottom:18px}
+.rr-ticket{color:var(--rr-ink);background:repeating-linear-gradient(2deg,#87380506 0 1px,transparent 1px 4px),linear-gradient(135deg,#fff8de,#edce99);padding:12px 13px 15px;border-radius:12px;box-shadow:0 4px #b68051,0 6px 7px #190f2380;display:flex;flex-direction:column;position:relative;justify-content:flex-start}
+.rr-ticketrow{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.rr-ticketrow>div{flex:1;text-align:left}
+.rr-ticketrow small{color:#905437;letter-spacing:.95px}
+#app .rr-ticketrow h3{color:#422522;font:900 21px/1.06 var(--title-font);margin:3px 0 0;letter-spacing:-.25px}
+.rr-stub{box-shadow:0 3px #633e38;align-self:center;display:grid;width:42px;height:47px;line-height:1;place-content:center;border-radius:5px;transform:rotate(-4deg);text-align:center;background:#705058;color:#fff6cd;outline:1px dashed #f9c590;outline-offset:-4px;font:900 16px/1.05 monospace}
+.rr-stub b{font:900 12px/1.1 system-ui;color:#ffd39b}
+.rr-earned .rr-stub{background:#246557}
+.rr-ready .rr-stub{background:#ad2c32}
+.rr-finish{display:flex;align-items:center;gap:8px;justify-content:space-between;border-top:1px dashed #be8f61;padding-top:9px;letter-spacing:-.15px;font:750 14px/1.2 system-ui}
+.rr-qualify{font:700 13px/1.3 system-ui;color:#775035;margin:5px 0 12px;text-align:left}
+.rr-options{display:flex;gap:7px;align-items:stretch;margin:0}
+.rr-ticket .rr-options{margin-top:auto}
+.rr-options>*{flex:1}
+.rr-ticket .rr-btn{min-height:44px}
+.rr-ticket .rr-plain,.rival-dialog .rr-plain{color:#492737;background:#fff7df;border-color:#bc9667;box-shadow:0 3px #b08354}
+.rr-ticket>.rr-gold{margin-top:9px}
+.dialog.rival-dialog{max-height:min(94svh,790px);padding:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;isolation:isolate;background:#fff3d4;border:1px solid #eeac67;box-shadow:0 4px 0 #a4724b,0 10px 30px #140d27aa}
+.dialog.rival-dialog .close{z-index:6;width:40px;height:40px;border-radius:50%;background:#211929da;color:#ffedc2;border:1px solid #deb17c;top:7px;right:7px}
+.rival-dialog .rr-face{overflow:hidden}
+.rival-dialog .rr-banner{padding:0 0 8px;position:relative}
+.rr-banner:after{bottom:0;left:0;right:0;height:6px}
+.rr-banner small{margin-top:10px}
+.rr-brief{background:repeating-linear-gradient(35deg,#4f140904 0 1px,transparent 1px 4px),radial-gradient(ellipse at top,#fffbe9,#ffe3a8);padding:14px clamp(12px,4vw,21px) 18px;color:var(--rr-ink)}
+.rr-brief blockquote{font:italic 16px/1.25 Georgia,serif;color:#882c29;margin:1px 0 12px}
+.rr-brief blockquote b{white-space:nowrap}
+.rival-dialog .rr-brief p,.rr-brief .rr-tip{color:#40252a;font:650 14px/1.35 system-ui;margin:11px 0}
+.rival-dialog .rr-brief .rr-small{font-size:13px}
+.rr-brief .rr-tip{background:#edce95a8;border-radius:9px;padding:9px;text-align:left}
+.rr-rule{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rr-rule div{display:grid;place-items:center;color:#fff7d6;background:linear-gradient(130deg,#226b67,#184c45);border-radius:12px;box-shadow:inset 0 -3px #23152a4a;padding:7px 5px}
+.rr-rule div+div{background:linear-gradient(130deg,#b83536,#8a1f36)}
+.rr-rule strong{color:inherit;font:950 26px/1.2 var(--title-font);font-variant-numeric:tabular-nums}
+.rr-rule span{font:850 11px/1.25 system-ui;text-transform:uppercase;letter-spacing:.65px}
+.rr-trace{display:block;margin:13px auto 4px;width:100%;max-height:82px}
+.rr-trace polyline{stroke-width:3;fill:none;stroke-linejoin:round;stroke-linecap:round}
+.rr-brief>.rr-btn+.rr-options,.rr-brief>.rr-btn+.rr-btn{margin-top:10px}
+.rr-brief .rr-bounty{display:flex;align-items:center;gap:5px;justify-content:center}
+.rr-brief .rr-bounty svg{height:32px}
+#app .hud .rr-counter{display:grid;align-content:center;flex:1;gap:3px;min-width:0;padding:0;background:transparent;text-align:left;font:850 13px/1.15 system-ui;color:#ffedd2}
+.rr-counter>div{display:flex;align-items:center;gap:6px;min-height:21px}
+.rr-counter b{flex:0 0 3.8em;color:#ffeeda}
+.rr-counter i{flex:1;height:13px;display:block;position:relative;background:#190f23;border:1px solid #987267;border-radius:6px}
+.rr-counter i:after{content:'';position:absolute;right:1px;top:-2px;width:5px;height:14px;background:repeating-conic-gradient(#fff5cb 0 25%,#30142b 25% 50%) 0 0 / 5px 5px}
+.rr-counter em{display:block;height:100%;border-radius:4px;background:linear-gradient(175deg,#a1fad7,#37ad9b 60%,#218c81);box-shadow:inset 0 1px #ffffff7a}
+.rr-counter div+div em{background:linear-gradient(175deg,#ffad70,#ed5544 60%,#af2838)}
+.rr-counter strong{font-variant-numeric:tabular-nums;flex:0 0 3.5em;text-align:right;color:#89edd7}
+.rr-counter div+div strong{color:#ff9a7e}
+@media(min-width:660px){
+ .rr-poster{display:grid;grid-template-columns:1fr 1.1fr;align-items:stretch}
+ .rr-face.rr-duel{height:auto;min-height:200px}
+ .rr-flyer{display:flex;align-items:center;flex-direction:column;justify-content:center;padding:20px;border:0}
+ .rr-flyer:before{left:0;right:unset;top:0;bottom:0;width:6px;height:auto}
+}
+@media(max-height:680px){
+ .rival-dialog .rr-face{height:80px}
+ .rival-dialog .rr-brief blockquote{font-size:14px;margin-bottom:7px}
+ .rival-dialog .rr-brief p,.rival-dialog .rr-tip{font-size:13px;margin:8px 0}
+ .rr-brief{padding-block:11px 14px}
+ .rr-trace{max-height:52px;margin:6px auto}
+}
+@media(max-width:359px){
+ .rr-court>header{gap:7px}
+ .rr-court>header .rr-crest{width:25px}
+ #app .rr-court h1{font-size:21px}
+ #app .hud .rr-counter{font-size:11.5px}
+ .rr-counter>div{gap:4px}
+ .rr-counter b{flex-basis:3.5em}
+ .rival-dialog .rr-face{height:88px}
+ .rr-options .rr-btn{padding-inline:6px}
+}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.still) .rr-counter em{animation:rr-meter .21s ease-out both}
+ html:not(.still) .rr-face>span{animation:rr-entry .5s cubic-bezier(.24,1.35,.45,1) both}
+ html:not(.still) .rr-trace polyline:last-child{stroke-dasharray:510;animation:rr-draw .9s ease-out both}
+ html:not(.still) .rr-bounty .rr-crest{animation:rr-prize .7s ease-out}
+}
+@keyframes rr-entry{0%{transform:translate(-50%,-50%) rotate(15deg) scale(1.85);opacity:.25}}
+@keyframes rr-meter{from{width:var(--before)}}
+@keyframes rr-draw{from{stroke-dashoffset:510}to{stroke-dashoffset:0}}
+@keyframes rr-prize{0%{transform:rotate(48deg) scale(2.8)}60%{transform:rotate(-20deg) scale(.94)}}
