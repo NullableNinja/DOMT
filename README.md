@@ -110,7 +110,7 @@ The [first 300](docs/balance.md) and [next 700](docs/late-balance.md) have 200 s
 
 ## Local development
 
-The editable browser game lives in `dist/`. Use Node.js 24. Run `node make-worker.mjs` after editing assets, then `python3 -m http.server 8080 --directory dist` and open http://localhost:8080/phone-preview.html to inspect small screens. Close old tabs and reopen to activate a waiting service worker. Do not clear site data.
+The editable browser game lives in `dist/`. `home.mjs` draws the case map, `desk.mjs` the play screen, level openings and results, `materials.mjs` the redrawn obstacles, and `desk.css` and `perks.css` their styles. Grandstander and Nunito are bundled under the SIL Open Font License (`fonts-license.txt`). Use Node.js 24. Run `node make-worker.mjs` after editing assets, then `python3 -m http.server 8080 --directory dist` and open http://localhost:8080/phone-preview.html to inspect small screens. Close old tabs and reopen to activate a waiting service worker. Do not clear site data.
 
 The static build uses `unfolded-save-v1` and its existing recovery journal. This branch has cloud sync disabled. The separate private build uses `domt-playtest-v21`, an authenticated API and a D1 database. Its portable client and shared endpoint logic are here for testing, along with the schema in `cloud/schema.sql`. The private service adapter and account database are hosted separately. Do not enable sync on GitHub Pages.
 
@@ -120,7 +120,7 @@ Run the regression suite from the repository root with Node.js 24.
 
 ```sh
 set -e
-for suite in benefits-test staffbenefits-test weekend-test install-test expansion-test cloud-api-test cloud-client-test safekeep-test recovery-test overtime-test rival-test renovate-test theater-test test goals-test book-fold-test progression-test mechanics-test kinetic-test office-test collection-test campaign-test endless-test bonus-test chapter-test late-test shuffle-test drills-test orders-test future-test testroom-test stretch-test folio-test payday-test encore-test offline-test portable-test; do
+for suite in desk-test benefits-test staffbenefits-test weekend-test install-test expansion-test cloud-api-test cloud-client-test safekeep-test recovery-test overtime-test rival-test renovate-test theater-test test goals-test book-fold-test progression-test mechanics-test kinetic-test office-test collection-test campaign-test endless-test bonus-test chapter-test late-test shuffle-test drills-test orders-test future-test testroom-test stretch-test folio-test payday-test encore-test offline-test portable-test; do
   TZ=America/Chicago node "$suite.mjs"
 done
 ```

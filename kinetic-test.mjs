@@ -1,6 +1,7 @@
 // Headless rendering contract. Advance every timeline using an explicit clock,
 // collect paint operations, and reject NaN interpolation or dangling stickers.
 // Run in a separate process with node kinetic-test.mjs. No DOM package required.
+import {hasMaterial} from './dist/materials.mjs';
 import assert from 'node:assert/strict';
 import {OBSTACLES,POWER_RULES,makeLevel,move,bookFolds,powerLesson} from './dist/engine.mjs';
 import {playFrame,playPowers,playFold,comboName} from './dist/effects.mjs';
@@ -22,7 +23,9 @@ for(const [id,def] of Object.entries(OBSTACLES)){
     assert.match(item,/tile-art|<svg/);
     assert.doesNotMatch(item,/undefined|NaN|launch-ring|tap-tab/);
   }
-  assert.match(cell,/class="hp"/);
+  // Redrawn materials show each layer in the art. Everything else carries a number.
+  if(hasMaterial(id))assert.equal(new Set(Array.from({length:def.hp},(_,k)=>obstacleMarkup({boss:null,turn:0},0,{type:id,hp:k+1},!!def.solid))).size,def.hp);
+  else assert.match(cell,/class="hp"/);
 }
 assert.doesNotMatch(gem(3),/machine|tap-tab/);
 assert.doesNotMatch(gem('x"','x"'),/x"/);

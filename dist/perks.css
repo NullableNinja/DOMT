@@ -1,0 +1,111 @@
+/* Employee Benefits on the paper desk. Markup and behavior live in benefits-ui, staffbenefits, weekend and install. */
+body[data-page=benefits]{background:var(--ground)}
+[data-benefit]{--ink:var(--on);--muted:var(--on2);--teal:var(--on2);--head:var(--on);--tealdeep:#0b5f57}
+div[data-benefit]{width:100%;min-width:0;display:grid;grid-template-columns:minmax(0,1fr)}
+.sectionwrap.sb-staff{display:grid;grid-template-columns:minmax(0,1fr);align-content:start}
+[data-benefit]{font-family:var(--copy-font)}
+body[data-page=benefits] #main{max-width:620px;margin:0 auto}
+/* Cream stock for everything that holds information. */
+#app [data-benefit] :is(.eb-card,.eb-case,.eb-track>div,.eb-album>*,.eb-slip,.sb-choice,.sb-log,.wk-strip,.wk-medals details,.sb-ledger>div){--ink:var(--dye);--muted:var(--dye2);--sb-muted:var(--dye2);color:var(--dye);background:var(--sheet);border:0;border-radius:8px;box-shadow:0 3px 0 var(--edge),0 6px 12px #0e071340;text-shadow:none}
+#app [data-benefit] :is(b,strong,small,p,span){text-shadow:none}
+#app [data-benefit] :is(h1,h2,.sb-idbody strong){font-family:var(--title-font)!important;font-weight:800;letter-spacing:-.01em}
+[data-benefit] :focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+/* Headings: red tag with a round back button, as on every other desk screen. */
+#app [data-benefit] :is(.eb-h,.sb-head,.wk-page>header){display:flex;align-items:center;gap:12px;margin:0 0 16px}
+#app [data-benefit] :is(.eb-h,.sb-head)>div,#app .wk-page>header h1{flex:0 1 auto;margin:0;padding:11px 18px 8px;border-radius:8px;background:var(--red);box-shadow:0 4px 0 var(--redd);color:#fff}
+#app [data-benefit] :is(.eb-h,.sb-head) h1,#app .wk-page>header h1{margin:0;color:#fff;font-size:clamp(21px,6vw,27px);line-height:1.08}
+#app [data-benefit] :is(.eb-h,.sb-head) small{display:none}
+#app [data-benefit] :is(.eb-back,.sb-head button,.wk-page>header button,.eb-banner button){flex:none;display:grid;place-items:center;width:48px;height:48px;padding:0 0 4px;border:0;border-radius:50%;background:var(--key);color:var(--on);box-shadow:0 3px 0 var(--keyd);font:800 30px/1 var(--title-font)}
+/* Directory */
+.eb-main{padding-bottom:28px}
+.eb-banner{aspect-ratio:auto;border:0;border-radius:10px;min-height:128px;box-shadow:0 4px 0 #062b2a,0 12px 20px #0e071366}
+.eb-banner:before{background:linear-gradient(104deg,#002828 6%,#052f2ecc 34%,transparent 62%)}
+.eb-banner small{display:none}#app .eb-banner h1{color:#fff2d4;font-size:clamp(30px,9vw,44px);line-height:1;text-shadow:0 3px 0 #062b2a}
+#app .eb-banner button{left:auto;right:12px;top:12px;background:#35273d;color:#fff8ea;box-shadow:0 3px 0 #140c19}
+#app .eb-tabs{margin:16px auto 10px;gap:0;padding:4px;border:0;border-radius:12px;background:var(--keyd);box-shadow:none}
+#app .eb-tabs button{min-height:44px;border-radius:9px;color:#fff8ea;font:800 16px/1 var(--copy-font)}
+[data-theme=light] #app .eb-tabs button{color:#2e1d2f}
+#app .eb-tabs button[aria-pressed=true]{background:var(--sun);color:var(--dye);box-shadow:0 2px 0 var(--sund)}
+#app .eb-sub{margin:10px 4px 16px;color:var(--on2);font-size:15px;font-weight:700;text-align:left}
+#app .eb-grid{gap:12px}
+#app .eb-card{min-height:136px;padding:12px 8px 12px;justify-content:flex-start;gap:6px}
+#app .eb-card:after{display:none}
+#app .eb-card b{font:800 18px/1.1 var(--title-font);letter-spacing:-.01em;color:var(--dye)}
+#app .eb-card small{margin-top:4px;color:var(--dye2);font-size:14px;font-weight:800}
+.eb-art{width:72px;height:66px}.eb-art>:is(.creature,.sb-pip,.gem,.folio-icon,.eb-foil){width:66px;height:66px}
+/* This week's two events lead. */
+#app [data-benefit] .eb-card:is(.eb-employee,.eb-revenge){background:var(--red);box-shadow:0 4px 0 var(--redd),0 8px 14px #0e071359}
+#app [data-benefit] .eb-card.eb-employee.eb-employee{background:#0a746b;box-shadow:0 4px 0 #04453f,0 8px 14px #0e071359}
+#app [data-benefit] .eb-card:is(.eb-employee,.eb-revenge) :is(b,small){color:#fff8ea}
+#app [data-benefit] .eb-card.eb-campaign{min-height:84px;padding:10px 16px;background:var(--sun);box-shadow:0 4px 0 var(--sund)}
+#app .eb-campaign small{color:#5b3410}.eb-campaign:before{color:var(--dye);font-weight:800}
+#app .eb-links{gap:10px}#app .eb-links button:not(.domt-install-link){min-height:48px;border:0;border-radius:12px;background:var(--key);color:var(--on);box-shadow:0 3px 0 var(--keyd);font:800 16px/1.1 var(--copy-font)}
+.eb-notice{border:0;border-radius:8px;background:var(--sun);color:var(--dye);font-size:15px;min-height:44px}#app .eb-notice button{color:var(--dye);min-height:44px;font-size:15px}
+/* Detail pages */
+#app .eb-scene{padding:18px;border-radius:10px;background:#0a746b;box-shadow:0 4px 0 #04453f,0 12px 20px #0e071359}.eb-scene:after{display:none}
+#app .eb-scene h2{color:#fff2d4;font-size:25px;line-height:1.1}#app .eb-scene small{color:#ffe09a;font-size:14px;letter-spacing:0;text-transform:none}
+.eb-scene progress{appearance:none;height:18px;margin-top:8px;border:0;border-radius:9px;overflow:hidden;background:#04453f}.eb-scene progress::-webkit-progress-bar{background:#04453f}.eb-scene progress::-webkit-progress-value{background:var(--sun);border-radius:9px}.eb-scene progress::-moz-progress-bar{background:var(--sun)}
+#app .eb-detail p{color:var(--on);font-size:16px;font-weight:600}#app .eb-detail>h2{font-size:23px;color:var(--on)}
+#app .eb-track>div,#app .eb-album>*{padding:12px 5px;justify-content:center}
+#app :is(.eb-track,.eb-album) b{font-size:15px;color:var(--dye)}#app :is(.eb-track,.eb-album) small{font-size:13px;color:var(--dye2)}
+#app :is(.eb-track .eb-met,.eb-album [aria-pressed=true]){background:#ffe09a;box-shadow:0 3px 0 var(--sund)}
+#app .eb-slip{display:block;padding:14px;font-size:16px}
+#app .eb-case{padding:14px}#app .eb-case span:first-child{color:var(--red);font:800 20px/1 var(--title-font)}#app .eb-case b{font:800 19px/1.1 var(--title-font)}#app .eb-case small{color:var(--dye2);font-size:14px;font-weight:700}#app .eb-case strong{color:var(--dye)}
+#modal .wk-brief .rr-btn:not(.rr-plain),#app [data-benefit] :is(.primary,.sb-gold,.rr-btn:not(.rr-plain)){min-height:56px;border:0;border-radius:14px;background:var(--red);color:#fff;box-shadow:0 5px 0 var(--redd);font:800 20px/1.1 var(--title-font);text-shadow:none;padding:12px 14px 9px}
+#modal .wk-brief .rr-btn.rr-plain,#app [data-benefit] :is(.secondary,.rr-btn.rr-plain){min-height:50px;border:0;border-radius:14px;background:var(--sheet2);color:var(--dye);box-shadow:0 4px 0 var(--edge);font:800 16px/1.2 var(--copy-font)}
+#app [data-benefit] :is(.primary,.sb-gold,.rr-btn,.secondary):active{transform:translateY(3px);box-shadow:0 1px 0 var(--redd)}
+#app [data-benefit] .primary~.primary{background:var(--sheet2);color:var(--dye);box-shadow:0 4px 0 var(--edge);font-size:17px;min-height:50px}
+#app .wk-strip .rr-btn{min-height:46px!important;padding:9px 14px 6px!important;font-size:17px!important}
+/* Staff pages */
+.sectionwrap.sb-staff{width:min(calc(100% - 24px),560px);margin:14px auto 0;--sb-paper:linear-gradient(#0000,#0000);--sb-muted:var(--on2)}
+#app .sb-staff h2{font-size:23px}#app .sb-staff .sb-note,#app .sb-staff .sb-note b{color:var(--on2);font-size:15px}#app .sb-staff .sb-note b{color:var(--on)}
+#app .sb-tailor{border:0;border-radius:10px;background:#0a746b;box-shadow:0 4px 0 #04453f,0 12px 20px #0e071359}.sb-tailor:after{display:none}#app .sb-tailor h2{color:#fff2d4}#app .sb-tailor p{color:#fff2d4}#app .sb-tailor small{font-size:14px;letter-spacing:0;text-transform:none}
+.sb-mirror,.sb-photo{background:var(--sun);box-shadow:0 4px 0 var(--sund)}
+.sb-mirror::before,.sb-photo::before{background:repeating-conic-gradient(#fff2d4 0 12deg,#ecd9b0 12deg 24deg);box-shadow:none}
+#app .sb-choice{min-height:68px;font-size:15px}#app .sb-choice b{color:var(--dye)}#app .sb-choice small{color:var(--dye2);font-size:13px}
+#app .sb-choice:disabled{background:#d9c8a8}#app .sb-choice[aria-pressed=true]{background:#ffe09a;box-shadow:0 0 0 3px var(--sun),0 5px 0 var(--sund)}
+.sb-choice[aria-pressed=true]::after{background:var(--red);box-shadow:none}
+#app .sb-postcard{border:0;border-radius:10px;background:var(--sheet);color:var(--dye);box-shadow:0 4px 0 var(--edge),0 14px 24px #0e071366}
+#app .sb-address h2{color:#fff2d4;font-size:27px}#app .sb-address small{letter-spacing:0;text-transform:none;font-size:14px}.sb-address strong{font-size:17px}
+.sb-scene{min-height:190px}#app .sb-dispatch>b{font:800 19px/1.2 var(--title-font)}#app .sb-dispatch>small{color:var(--dye2);font-size:14px}
+.sb-meter{height:18px;background:#d9c194;box-shadow:none}.sb-meter i{background:#12a396}
+#app .sb-watch .sb-report,#app .sb-log p{font:700 16px/1.4 var(--copy-font);color:var(--dye)}#app .sb-log small{color:var(--red);font-size:13px;letter-spacing:0;text-transform:none}
+.sb-strip .sb-hire{color:var(--on2);border-color:var(--on2)}
+.sb-id{border-radius:12px}#app .sb-idline{letter-spacing:0;text-transform:none;font-size:15px}.sb-idbody{background:var(--sheet)}#app .sb-idbody small{color:var(--dye2);font-size:14px;letter-spacing:0;text-transform:none}
+.sb-ledger{background:none;border:0;box-shadow:none;gap:8px;overflow:visible}#app .sb-ledger b{font:800 21px/1.1 var(--title-font);color:var(--dye)}#app .sb-ledger small{color:var(--dye2);font-size:13px}
+#app .sb-feats li{border-color:#8884}#app .sb-feats b{font-size:16px}#app .sb-feats small{color:var(--on2);font-size:14px}
+.sb-seal{background:var(--key);border:0;color:var(--on2)}.sb-seal.sb-got{background:var(--sun);color:#8a3b10;box-shadow:0 2px 0 var(--sund)}
+/* Weekly events */
+#app .wk-page{width:min(calc(100% - 24px),560px);margin:14px auto 0}
+#app .wk-page>header h1{text-align:left}
+.wk-poster{--wk-edge:#0a746b;--wk-base:#0a746b;border:0;border-radius:10px;background:var(--wk-base);box-shadow:0 4px 0 #04453f,0 12px 20px #0e071359}.wk-poster.wk-red{--wk-edge:#b92833;--wk-base:#b92833;box-shadow:0 4px 0 #6f1422,0 12px 20px #0e071359}.wk-poster:after{display:none}
+#app .wk-poster h2,.dialog .wk-poster h2{font-size:27px;text-shadow:none}#app .wk-poster p,.dialog .wk-poster p{font:700 15px/1.35 var(--copy-font)}.wk-poster small{font:800 14px/1.25 var(--copy-font)!important;letter-spacing:0;text-transform:none;color:#ffe09a}
+#app .wk-poster .rr-btn{width:100%;margin-left:0;background:var(--sun)!important;color:var(--dye)!important;box-shadow:0 5px 0 var(--sund)!important}
+#app .wk-note{margin:16px 4px;color:var(--on);font:700 15px/1.42 var(--copy-font)}
+#app .wk-strip b{color:var(--dye)}#app .wk-strip small{color:var(--dye2);font:700 13px/1.28 var(--copy-font)}#app .wk-strip.wk-hit{background:#cfeecb;box-shadow:0 3px 0 #7dbf8b}#app .wk-hit small{color:#1d5b3a}
+.wk-stub{background:var(--red);box-shadow:0 3px 0 var(--redd);outline:0}
+.dialog .wk-strip{background:var(--sheet);border-radius:8px}
+#app .wk-cabinet h2{color:var(--on)}#app .wk-medals summary{color:var(--dye);font:800 14px/1.15 var(--copy-font)}#app .wk-medals summary small{color:var(--dye2);font-size:13px}#app .wk-medals p{color:var(--dye)}
+#app .dk .dk-hud .wk-hud{display:grid;flex:1;min-width:0;min-height:62px;grid-template-columns:1fr auto;gap:3px 8px;align-content:center;padding:0;border:0;background:none;color:var(--dye);font:800 15px/1.1 var(--copy-font)}
+#app .dk .dk-hud .wk-hud :is(strong,b){color:var(--dye)}#app .dk .dk-hud .wk-hud>b{font:800 18px/1.1 var(--title-font)}
+.dk .wk-hud i{height:15px;border:0;border-radius:8px;background:#d9c194}.dk .wk-hud em{border-radius:8px;background:#12a396}.dk .wk-hud.wk-red em{background:var(--red)}
+.dk .wk-hud>div{font-size:13px;color:var(--dye2)}
+/* Race briefings and results, shared with Redline's races. */
+#modal .dialog.rival-dialog{border:0;border-radius:12px;background:var(--sheet);color:var(--dye)}#modal .wk-brief{background:var(--sheet);color:var(--dye)}#modal .wk-brief :is(p,.rr-tip){font-family:var(--copy-font)}.dialog .wk-poster{box-shadow:none}.dialog .wk-strip{background:#fbe6bd;box-shadow:0 2px 0 var(--edge)}
+/* Help after two losses sits in the loss sheet. */
+#modal .dk-end .eb-aid{margin:0;min-height:68px;padding:8px 14px;border:0;border-radius:14px;background:#0a746b;color:#fff8ea;box-shadow:0 4px 0 #04453f;text-align:left}
+#modal .dk-end .eb-aid span{font:800 19px/1.15 var(--title-font);text-shadow:none}#modal .dk-end .eb-aid small{font:700 14px/1.2 var(--copy-font);color:#fff2d4}
+/* Install */
+.domt-install-link{min-height:56px;border:0;border-radius:12px;background:#0a746b;color:#fff8ea;box-shadow:0 4px 0 #04453f;font:800 17px/1.1 var(--copy-font)}
+.dialog .domt-install h2{font-family:var(--title-font)}.domt-install header small{letter-spacing:0;text-transform:none;font-size:14px}
+@media(max-width:365px){#app .eb-card b{font-size:16px}#app .eb-card small{font-size:13px}#app .wk-strip{flex-wrap:nowrap}}
+@media(min-width:495px){#app .eb-card{justify-content:flex-start;min-height:104px;padding:12px 14px}}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.still) .eb-grid>.eb-card{animation:dk-pop .32s var(--pop) backwards}
+ .eb-grid>:nth-child(2){animation-delay:.04s!important}.eb-grid>:nth-child(3){animation-delay:.08s!important}.eb-grid>:nth-child(4){animation-delay:.12s!important}.eb-grid>:nth-child(n+5){animation-delay:.16s!important}
+}
+/* One tab bar and top bar for every page. */
+body:not([data-page=map]) #app .navigation{background:#1c1323;border-color:#0000;box-shadow:0 -6px 16px #0e071359}
+body:not([data-page=map]) #app .navigation button{border:0;background:none;color:#eadcea;font-family:var(--copy-font);box-shadow:none}
+body:not([data-page=map]) #app .navigation button.active{background:var(--sheet);color:var(--dye)}
+html[data-theme=light] body:not([data-page=map]) #app .navigation{background:#7b4534}
