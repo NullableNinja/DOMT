@@ -29,3 +29,11 @@ For each checked entry, use `art-source/boss-<key>.png` for combat and `art-sour
 2. Run the relevant existing tests, including `node rival-test.mjs`, `node office-test.mjs`, `node recovery-test.mjs`, `node portable-test.mjs` and `node offline-test.mjs`. Add regression coverage for frame selection and the missing-sheet fallback.
 3. Try `#test/boss-10` for Emberfold and `#test/boss-30` for Redline. Verify a boss without new art too. Check normal campaign arrival and victory separately because practice skips parts of the presentation.
 4. Check narrow portrait layouts, motion disabled, offline relaunch and an existing save after upgrade. Send Tommy the preview branch, screenshots or a short recording, test results and any open issues. Wait for approval before publishing live.
+
+## Integrated so far
+
+- `dist/boss-art.mjs` and `dist/boss-art.css` draw every boss by sprite ID. All 19 have an attack mark. Bosses without a sheet keep their staff art and still leap over the board.
+- To add a finished pair, check it off in the agenda, run `node tools/build-boss-art.mjs`, then `node make-worker.mjs` and `node boss-art-test.mjs`. Nothing else needs editing.
+- Each pair adds about 155 KB to the offline game. All 19 will add about 3 MB.
+- Redline's portraits change with his lines (`moodOf` in `dist/redline-story.mjs`).
+- Branch `claude/boss-preview` holds this work. It is not in production.
