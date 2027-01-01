@@ -56,6 +56,12 @@ export function buyMoves(s,b,more){
  const lost=b.status==='lost',next=lost?more(b):b;
  if(lost&&next===b)return null;
  s.coins-=price;if(!lost)next.moves+=MOVE_PACK;
+ // Paying to keep going means the level was never lost, so the streak comes back with it.
+ if(lost&&s.mode==='journey'&&next.lostStreak){
+  s.streak||=next.lostStreak;
+  if(s.streak>=10&&!s.stars[next.level])next.superConfetti=true;
+ }
+ delete next.lostStreak;
  next.boughtMoves=(next.boughtMoves||0)+MOVE_PACK;
  return next;
 }
