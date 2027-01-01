@@ -2,7 +2,7 @@
 // animation hooks can be exercised on an offline machine without a browser.
 import assert from 'node:assert/strict';
 import {stage,playStage,observeStages} from './dist/theater.mjs';
-import {COMP} from './dist/office.mjs';
+import {COMP,REGIONS} from './dist/office.mjs';
 import {readFileSync} from 'node:fs';
 const actor=i=>{
  assert.ok(COMP[i]||i===24);
@@ -46,10 +46,10 @@ function scene(i){
  assert.equal(buttons.length,3);
  return {node,html,covers,buttons,rewind:{closest:()=>node,hasAttribute:k=>k==='data-rewind'},note:parts.get('.pt-note')};
 }
-const all=Array.from({length:300},(_,i)=>scene(i));
+const all=Array.from({length:REGIONS.length},(_,i)=>scene(i));
 const wins=new Set(),volumes=new Set(),props=new Set();
 assert.equal(stage(-1,actor),'');
-assert.equal(stage(300,actor),'');
+assert.equal(stage(REGIONS.length,actor),'');
 assert.equal(stage(NaN,actor),'');
 assert.equal(playStage({closest:()=>null}),0);
 assert.equal(all[0].buttons[1].puppet.dataset.part,'0');
@@ -86,9 +86,9 @@ for(const [i,{node,html,covers,buttons,rewind,note}] of all.entries()){
    props.add(c.innerHTML);
  });
 }
-assert.equal(volumes.size,60);
-assert.equal(wins.size,300);
-assert.equal(props.size,20);
+assert.equal(volumes.size,REGIONS.length/5);
+assert.equal(wins.size,REGIONS.length);
+assert.equal(props.size,REGIONS.length>300?28:20);
 // Offscreen pausing must not reset an open flap.
 const {node,buttons,covers}=all[0];
 document.querySelectorAll=()=>[node];
@@ -118,4 +118,4 @@ const css=readFileSync('dist/theater.css','utf8');
 assert.match(css,/@media \(prefers-reduced-motion:no-preference\)/);
 assert.ok(css.match(/@keyframes pt/g).length>=12);
 assert.ok(!css.split('@media')[0].includes(' infinite'));
-console.log('300 scenes, 60 curtain palettes, 20 hinged props, 300 Pip remarks and all 900 hiding positions passed. Offscreen teardown and reduced-motion rules checked.');
+console.log(wins.size+' scenes, '+volumes.size+' curtain palettes, '+props.size+' hinged props and all '+wins.size*3+' hiding positions passed. Offscreen teardown and reduced-motion rules checked.');

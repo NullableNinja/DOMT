@@ -840,19 +840,17 @@ function cascades(s,frames,chain=2,encore=null){
  if(frames)frames[frameIndex].encore=true;
  cascades(s,frames,chain+1);
 }
-// A full plate prints once everything has landed. What falls in next may print again.
+// A full plate prints once everything has landed, one page a move. If what falls in
+// fills it again, that page waits for the end of the next move.
 function printPages(s,frames,encore){
- for(let k=0;k<4;k++){
-  const from=s.events.length,type=stampMarks(s);
-  if(!type){
-   // The last frame is what the player sees next, so it carries the new count.
-   const shown=frames?.at(-1)?.state?.concept;
-   if(shown?.want!==undefined)shown.want=s.concept.want;
-   return;
-  }
+ const from=s.events.length,type=stampMarks(s);
+ if(type){
   if(frames)frames.push({kind:'mechanic',indices:type,events:s.events.slice(from),state:frames.eventsOnly?undefined:clone(s)});
-  resolve(s,type,[],frames,false,new Set(),2);cascades(s,frames,3,encore);
+  resolve(s,type,[],frames,false,new Set(),2);cascades(s,frames,3,encore);settleMarks(s);
  }
+ // The last frame is what the player sees next, so it carries the new count.
+ const shown=frames?.at(-1)?.state?.concept;
+ if(shown?.want!==undefined)shown.want=s.concept.want;
 }
 function finish(s,frames){
  if(s.boss!==null?s.bossHP<=0:s.goals.every(g=>g.done>=g.total))s.status='won';

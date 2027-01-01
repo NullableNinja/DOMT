@@ -4,9 +4,9 @@ import {CAMPAIGN, CAMPAIGN_LENGTH, SHAPES, NEW_LAYOUTS, endlessPage} from './dis
 import {makeLevel,bookFolds,findMatches,legalMoves,move,suggest} from './dist/engine.mjs';
 import {describeGoals,remaining} from './dist/objectives.mjs';
 
-assert.equal(CAMPAIGN_LENGTH,3000);
-assert.equal(SHAPES.length,140);
-assert.equal(new Set(SHAPES.map(s=>s.id)).size,140);
+assert.ok([3000,4000].includes(CAMPAIGN_LENGTH));
+assert.equal(SHAPES.length,CAMPAIGN_LENGTH/50+80);
+assert.equal(new Set(SHAPES.map(s=>s.id)).size,CAMPAIGN_LENGTH/50+80);
 assert.equal(Object.keys(NEW_LAYOUTS).length,62);
 for(const [level,id] of Object.entries(NEW_LAYOUTS)){
  assert.equal(CAMPAIGN.findIndex(c=>c.shape===id)+1,+level);

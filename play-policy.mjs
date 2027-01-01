@@ -93,7 +93,7 @@ function pressValue(s,hits,type,colorAt){
   return 9*Math.max(0,steps[c.spots[0]]-Math.min(...[...hits].map(i=>steps[i])));
  }
  const now=c.spots.filter(i=>s.tiles[i]?.c===c.want).length;
- return 9*(plated(s,hits,colorAt)-now);
+ return 15*(plated(s,hits,colorAt)-now);
 }
 function valueOf(s,m,b){
  const {a,b:j}=m,{n,tiles:t}=s,p=t[a].p,q=t[j].p;

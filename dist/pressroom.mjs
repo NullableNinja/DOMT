@@ -5,7 +5,7 @@ export const pressRules={
  roller:{name:'Ink roller',text:'Roll ink onto every plate',tip:'After each move the roller rolls one space toward the side where you cleared more. Roll it onto the gold plates.'},
  headline:{name:'Headline',text:'Set the headline',tip:'Match three for a small letter and four or more for a capital. Fire a power for a gold one.'},
  lantern:{name:'Lantern',text:'Light every lamp',tip:'Make a match that touches the light and Smudge walks along it toward the lamp. Lead her all the way there.'},
- plate:{name:'Letterpress',text:'Print every page',tip:'Gather four of any one element on the plate and the press prints. Pieces slide on and off its edge without a match.'}
+ plate:{name:'Letterpress',text:'Print every page',tip:'Gather four of any one element on the plate and the press prints, one page a move. Pieces slide on and off its edge without a match.'}
 };
 export const isPress=s=>!!s?.concept&&Object.hasOwn(pressRules,s.concept.id);
 const left=s=>s.goals[0].total-s.goals[0].done;
@@ -220,7 +220,7 @@ export function pressStatus(s){
  const text=c.id==='roller'?done+' / '+total+(c.rolled&&s.turn?' · '+(heading(c)?'Rolled '+(heading(c)<0?'left':'right'):'Stayed put'):' plates inked'):
   c.id==='headline'?['Match three','Match four','Fire a power'][wantedType(s)]+' · '+done+' / '+total:
   c.id==='lantern'?done+' / '+total+(c.last?' lamps lit':' · In the dark'):
-  done+' / '+total+' pages printed';
+  done+' / '+total+(onPlate(s).length<c.need?' pages printed':' · Ready to print');
  return s.status==='lost'?'Out of moves · '+done+' / '+total:text;
 }
 const place=(s,i)=>'row '+(row(s.n,i)+1)+', column '+(i%s.n+1);

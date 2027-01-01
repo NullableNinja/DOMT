@@ -129,7 +129,7 @@ for(const level of own('roller',8)){
  assert.ok(still>100&&walks>100,'The light has to matter');
 }
 
-/* Letterpress: free swaps across the edge only. They cost a move and survive undo. */
+/* Letterpress: one page a move at most, and free swaps across the edge only. */
 {
  let free=0;
  for(const level of own('plate',10)){
@@ -139,7 +139,7 @@ for(const level of own('roller',8)){
    if(r.frames.some(f=>f.kind==='clear')||s.tiles[m.a].p||s.tiles[m.b].p)continue;
    free++;
    assert.ok(bed.has(m.a)!==bed.has(m.b),'A free swap has to cross the edge');
-   assert.equal(r.state.moves,s.moves-1);assert.ok(validMarks(r.state));
+   assert.equal(r.state.moves,s.moves-1);assert.ok(validMarks(r.state));assert.ok(r.state.goals[0].done<=s.goals[0].done+1);
    assert.ok(!findMatches(r.state).length);
   }
   for(let i=0;i<80;i++)if(i%9<8&&s.tiles[i]&&s.tiles[i+1]&&bed.has(i)===bed.has(i+1)&&!legalMoves(s).some(m=>m.a===i&&m.b===i+1||m.b===i&&m.a===i+1))assert.equal(move(s,i,i+1).valid,false,'Inside and outside, a swap needs a match');

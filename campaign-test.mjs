@@ -31,7 +31,7 @@ const assertSettled=(s)=>{
  if(s.status==='playing')assert.ok(legalMoves(s,1).length);
 };
 const shapes=new Set(),recipes=new Set(),goals=new Set(),hazards=new Set(),spent=[],left=[],fights=[];
-assert.equal(CAMPAIGN_LENGTH,3000);
+assert.ok([3000,4000].includes(CAMPAIGN_LENGTH));
 for(let level=1;level<=CAMPAIGN_LENGTH;level++){
  let s=makeLevel(level),plan=recipeForLevel(level);
  assert.equal(s.shape,plan.shape.id);
@@ -108,7 +108,7 @@ const meanTime=entries=>entries.reduce((a,b)=>a+b,0)/entries.length;
 const startTime=meanTime(PACE.slice(0,50));
 assert.ok(meanTime(PACE.slice(950,1000))>=startTime+10,'The final volume should take at least ten seconds longer per case than training');
 assert.ok(meanTime(PACE.slice(600,1000))>meanTime(PACE.slice(300,600)),'Final eight volumes before Benefits should have a longer average than the second tour');
-console.log('Campaign 3000/3000 solved and replayed with no tools or companion bonuses.');
+console.log('Campaign '+CAMPAIGN_LENGTH+'/'+CAMPAIGN_LENGTH+' solved and replayed with no tools or companion bonuses.');
 console.log('Moves spent',Math.min(...spent),'to',Math.max(...spent),'with',Math.min(...left),'to',Math.max(...left),'left.');
 console.log('Average moves by region',averages.join(', '),'and guardian moves',fights.join(', '));
 console.log(shapes.size,'layouts,',recipes.size,'scenarios,',hazards.size,'obstacle types and three hundred two-phase fights verified.');
