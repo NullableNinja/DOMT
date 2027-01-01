@@ -120,7 +120,7 @@ export function foundCard(s,key,draw,note=''){
   '<p class="cl-where"><b>'+x.name+(v===undefined?'':' · '+volumeName(v))+'</b><span>'+c.found+' of '+c.total+'</span>'+bar(c.found,c.total)+'</p>'+
   (ready?'<p class="in-kept"><small>Set finished!</small><b>'+prize(x.pay)+'</b></p>':'')+(note?'<p class="cl-note">'+note+'</p>':'')+'</div>'+
   // Redline's finds come with a short scene, one tap away.
-  (x.talk&&!s.extras?.redline?.[x.talk(i)]?'<button class="dk-go" data-action="found-talk" data-id="'+x.talk(i)+'"'+(ready?' data-set="'+set+'"':'')+'>Redline has something to say</button><button class="cl-link" data-action="found-done"'+(ready?' data-id="'+set+'">Collect it':'>Keep it')+'</button></div>':
+  (x.talk&&!s.extras?.redline?.[x.talk(i)]?'<button class="dk-go" data-action="found-talk" data-id="'+x.talk(i)+'"'+(ready?' data-set="'+set+'"':'')+'>Hear from Redline</button><button class="cl-link" data-action="found-done"'+(ready?' data-id="'+set+'">Collect it':'>Keep it')+'</button></div>':
   (ready?'<button class="dk-go" data-action="found-done" data-id="'+set+'">Collect it</button>':'<button class="dk-go" data-action="found-done">Keep it</button>')+
   '<button class="cl-link" data-action="set" data-id="'+set+'">See the set</button></div>');
 }

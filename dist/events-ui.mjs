@@ -59,7 +59,7 @@ export function eventsPage(s,draw,date=new Date()){
  let red=story&&!caseView(s,index).done;
  const tone=open=>open&&!red?(red=true,'red'):open?'':'plain';
  const rows=[
-  goalsCard(s,draw,index),
+  goalsCard(s,draw,index,true),
   ...unfinished(s,index).map(([name,attrs])=>item({id:'unfinished',art:icon(0),name,line:'You were in the middle of this.',button:go('Finish it',attrs,tone(true))})),
   day?item({id:'daily',art:icon(1),name:'Case of the Day',line:day.won?'Solved. Best score '+day.best.toLocaleString()+'.':'One new puzzle, one free fold.',done:day.won,
    prize:chip({coins:70+10*Math.min(5,s.days.last===index-1?s.days.run+1:s.days.last===index?s.days.run:1)},day.won?'Paid ✓':''),

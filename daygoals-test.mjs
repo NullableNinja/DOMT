@@ -21,7 +21,7 @@ assert.equal(goalView(make(23,D,{tools:7}),D),null);
  for(const h of [24,40,70,400,5000]){let last=[];for(let d=D;d<D+60;d++){
   const s=make(h,d,h<30?{tools:7,card:13}:undefined),g=pickGoals(s,d);assert.equal(new Set(g).size,3);g.forEach((k,i)=>{seen.add(k);if(i)assert.notEqual(k,last[i],'two days in a row')});last=g;
   if(h<50)assert.ok(!g.includes('pairs')&&!g.includes('poppers'));if(h<30)assert.ok(!g.includes('skills'));
-  const html=goalsCard(s,draw,d);assert.doesNotMatch(html,/undefined|NaN|null|daily puzzle|race|shift|contest|game/i);assert.equal(html.match(/<li/g).length,3);assert.equal(goalTicks(s,d).match(/<i/g).length,3);
+  const html=goalsCard(s,draw,d),small=goalsCard(s,draw,d,true);assert.equal(small.match(/<li/g).length,3);assert.ok(small.length<html.length);assert.doesNotMatch(small,/undefined|NaN|null|tb-bar/);assert.doesNotMatch(html,/undefined|NaN|null|daily puzzle|race|shift|contest|game/i);assert.equal(html.match(/<li/g).length,3);assert.equal(goalTicks(s,d).match(/<i/g).length,3);
  }}
  assert.ok(seen.size>=14);
 }
