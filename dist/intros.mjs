@@ -5,7 +5,7 @@ import {icon} from './book.mjs';
 import {gem} from './art.mjs';
 import {coinArt} from './cashart.mjs';
 import {ballArt,litTiles} from './ball.mjs';
-import {shredder} from './benefits-ui.mjs';
+import {caseExhibit} from './caseweek-ui.mjs';
 import {COMP,officeStatus} from './office.mjs';
 import {availableSecrets,mailArt} from './overtime.mjs';
 import {rivalOpen} from './rival.mjs';
@@ -13,8 +13,6 @@ import {opensText} from './schedule.mjs';
 const count=(n,one,many=one+'s')=>n?n+' '+(n===1?one:many):'';
 const list=(...x)=>x.filter(Boolean).join(' · ');
 const bosses=s=>Object.keys(s.stars).filter(l=>l%10===0).map(l=>l/10);
-// The Shredder pays as it goes, so the card adds up what it already paid.
-const paid=s=>{const n=Object.values(s.benefits.shreds);return list(count(15*n.filter(x=>x>=4).length,'coin'),count(n.filter(x=>x>=12).length,'Scissors','Scissors'),count(n.filter(x=>x>=24).length,'rosette'))};
 const CARDS={
  shuffle:{text:'Stuck? Tap Shuffle under the board to mix the loose pieces once per level, no moves spent.',art:()=>ICON.shuffle},
  tools:{text:'Three tools now sit under the board, and using one never costs a move.',art:()=>icon(4)+icon(5)+icon(6),
@@ -23,7 +21,7 @@ const CARDS={
   label:'Now on the Staff tab',kept:s=>hired(s).map(i=>COMP[i].name).join(' · ')},
  payday:{text:'Six moves, no goals, just coins. A Payday now follows every boss, and the Drawer keeps the rest.',art:()=>coinArt(),
   label:'Ready for you',kept:s=>count(1+bosses(s).filter(n=>s.paydays[n]==null).length,'room')},
- shredder:{text:'Every obstacle you destroy feeds the Shredder, and it pays out on its own.',art:()=>shredder(),label:'Already paid',kept:paid},
+ shredder:{text:'A small story runs every week. Clear the pieces that carry its item, on any level, and read it on the Events tab.',art:caseExhibit},
  streak:{text:'Each new level you win lights one tile. Light all 10 in a row and your first Confetti each turn bursts twice.',art:s=>ballArt(litTiles(s)||4,0),label:'Already lit',kept:s=>count(litTiles(s),'tile')},
  hq:{text:'Your wins have been repairing the office, so stop by the HQ tab to look around and decorate.',art:()=>icon(2),
   label:'Repaired so far',kept:s=>count([0,1,2,3,4,5].reduce((n,i)=>n+officeStatus(s,i).stage,0),'corner')},
@@ -33,9 +31,9 @@ const CARDS={
  seals:{text:'Levels marked with a gold seal have an extra goal, and it is always optional.',art:()=>'<b class="in-seal">✪</b>',label:'Already earned',kept:s=>count(Object.keys(s.mastery||{}).length,'seal')},
  trips:{text:'Send a coworker on an errand from Benefits and they come back with a prize.',art:(s,draw)=>draw(hired(s).at(-1)??0)},
  mail:{text:'Strange letters arrive after closing, and After Hours in the Drawer is where to read them.',art:()=>'<span class="in-mail">'+mailArt(1)+'</span>',label:'Waiting for you',kept:s=>count(availableSecrets(s).filter(i=>!s.extras.read[i]).length,'letter')},
- daily:{text:'The Daily tab has a new puzzle and a few paid errands every day.',art:()=>icon(1)},
+ daily:{text:'The Events tab has a new puzzle and a few paid errands every day.',art:()=>icon(1)},
  races:{text:'Redline thinks he can outscore you, so race him from After Hours in the Drawer.',art:(s,draw)=>draw(24),label:'Open now',kept:s=>count(Array.from({length:20},(_,i)=>i+1).filter(i=>rivalOpen(s,i)).length,'race')},
- events:{text:'The Daily tab is now Events, with a weekly contest and a visit from Redline every weekend.',art:(s,draw)=>draw(24)},
+ events:{text:'Two extras on the Events tab: a nine-move contest all week and a visit from Redline every weekend.',art:(s,draw)=>draw(24)},
  shifts:{text:'Try the Shifts tab when you want a longer run with its own rules.',art:()=>icon(6)},
  card:{text:'Finish any level and today gets a stamp on your time card, with prizes all month on the Events tab.',art:()=>icon(1)},
  games:{text:'Three quick paper games are on the Events tab, and your best game each day pays coins.',art:()=>gem(1,'plane')},

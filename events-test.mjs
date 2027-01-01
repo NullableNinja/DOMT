@@ -134,8 +134,9 @@ assert.deepEqual([grade(0)[1],grade(30)[1],grade(50)[1],grade(90)],[100,50,25,nu
 for(const open of [3,13,15,17,18,19])for(const d of [new Date(2027,0,6),new Date(2027,0,9)]){
  const s=base(140);s.schedule={open:Object.fromEntries(SCHEDULE.slice(0,open).map(f=>[f.id,f.at]))};load(s,dayIndex(d));
  const html=eventsPage(s,draw,d);
- assert.ok((html.match(/ev-go red/g)||[]).length<=1);if(open===19)assert.match(html,/ev-go red/);
+ assert.ok((html.match(/ev-go red/g)||[]).length<=1);if(open>=5)assert.match(html,/ev-go red/);
  assert.doesNotMatch(html,/undefined|NaN|null|\bmissed\b|\blost\b|hurry|expires|only \d|time left/i);
- assert.equal((html.match(/ev-item later/g)||[]).length,[['daily'],['games'],['goals'],['events'],['card']].filter(([id])=>!isOpen(s,id)).length);
+ // One thing still to come is enough.
+ assert.equal((html.match(/ev-item later/g)||[]).length,Number(open<19));assert.equal(/Case of the Week/.test(html),open>=5);
 }
 console.log('Cards, goals and mini games pay once through month ends, week ends, reloads and clock changes. Older saves load unchanged.');

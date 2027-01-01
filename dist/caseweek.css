@@ -1,0 +1,55 @@
+/* Case of the Week: stickers on pieces, the board counter, the result line, the Events card. */
+.cw-item{display:block;width:100%;height:100%;overflow:visible}
+.clue-piece{position:absolute;right:-5%;top:-5%;width:48%;height:48%;z-index:4;pointer-events:none;filter:drop-shadow(0 1.5px 1px #34140099)}
+.cw-count{display:inline-flex;align-items:center;gap:4px;margin-left:auto}.cw-count[hidden]{display:none}.cw-count:not([hidden])~:is(.dk-purse,.dk-score){margin-left:0}
+.dk-line:has(.cw-count:not([hidden])){white-space:nowrap}.dk-line:has(.cw-count:not([hidden]))>#boardstatus{flex:1 1 0;width:0;min-width:0;overflow:hidden;text-overflow:ellipsis}.cw-count,.cw-count~*{flex:none}
+.cw-count .cw-item{width:22px;height:22px;margin:-2px 0}.dk-line .cw-count b{min-width:1ch;font-size:18px;font-variant-numeric:tabular-nums}
+
+.cw-line{display:flex;align-items:center;gap:10px;min-width:0;margin:0;text-align:left}
+#modal .cw-line{padding:7px 12px 7px 8px;border-radius:10px;background:var(--sheet2);color:var(--dye);font-size:15px;font-weight:700;line-height:1.25}
+.cw-line .cw-art{flex:none;width:32px;height:32px}.cw-line b{font-weight:900}
+.cw-line em{font-style:normal;font-weight:900;color:#08665f;white-space:nowrap}
+#modal .dk-folder .cw-line{background:#ffe5b5}
+
+/* In place of the plain line beside the picture. */
+.cw-note>.cw-art{display:inline-block;width:24px;height:24px;margin:-4px 6px -5px 0}.cw-note em{font-style:normal;font-weight:900;color:#08665f;white-space:nowrap}.cw-note b{font-weight:900}
+@media(max-height:740px){#modal .dk-end .dk-said.pictured p:has(.cw-note){font-size:14px;line-height:1.2;text-wrap:wrap}.cw-note>.cw-art{width:20px;height:20px}}
+
+.cw-exhibit{display:block;width:112px;height:112px;transform:rotate(-7deg);filter:drop-shadow(0 4px 3px #2b12334d)}
+.ev .cw-card{display:grid;gap:12px;padding-top:14px}
+#app .cw-card p{margin:0;text-align:left}
+.cw-card header small{display:block;font:800 14px/1.2 var(--copy-font);color:#a3202c}
+.cw-card h3{font-size:25px!important;text-wrap:balance}
+.cw-big{flex:none;width:72px;height:72px;margin:-22px -4px -6px 0;transform:rotate(8deg);filter:drop-shadow(0 4px 3px #2b12334d)}
+#app .cw-card .cw-intro{font-size:16px;line-height:1.35;color:var(--dye)}
+.cw-tale{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.cw-say{display:flex;align-items:center;gap:12px}.cw-say.pip{flex-direction:row-reverse}
+.cw-say .creature{flex:none;width:60px;height:60px;margin:0}.cw-more .cw-say .creature{width:46px;height:46px}
+#app .cw-say p{position:relative;flex:1;padding:10px 13px 9px;border-radius:12px;background:#fffaf0;box-shadow:0 0 0 1.5px var(--edge);color:var(--dye);font-size:16px;font-weight:700;line-height:1.3}
+.cw-say p::before{content:"";position:absolute;left:-7px;top:50%;width:11px;height:11px;margin-top:-6px;background:#fffaf0;border:solid var(--edge);border-width:0 0 1.5px 1.5px;transform:rotate(45deg)}
+.cw-say.pip p::before{left:auto;right:-7px;transform:rotate(225deg)}
+.cw-say.told p{border-radius:4px;background:#ffe09a;box-shadow:none;font-weight:800;text-align:center}.cw-say.told p::before{display:none}
+.cw-more summary,.cw-extras summary{min-height:44px;display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none}
+.cw-more summary::-webkit-details-marker,.cw-extras summary::-webkit-details-marker{display:none}
+.cw-more summary::after,.cw-extras summary::after{content:"";width:9px;height:9px;margin:-4px 5px 0 auto;border:solid currentColor;border-width:0 3px 3px 0;transform:rotate(45deg);transition:transform .2s}
+details[open]>summary::after{transform:translateY(4px) rotate(225deg)}
+.cw-more{margin:-6px 0}.cw-more summary{font-weight:800;font-size:15px;color:var(--dye2)}.cw-more summary::after{margin-left:0}.cw-more .cw-tale{padding:4px 0 10px}
+.cw-track{height:14px;padding:3px;border-radius:7px;background:#3a2440}.cw-track i{display:block;height:8px;border-radius:4px;background:var(--sun);min-width:0}
+#app .cw-steps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin:0;padding:0;list-style:none}
+#app .cw-steps li{display:grid;justify-items:center;gap:3px;aspect-ratio:auto;padding:7px 0 5px;border-radius:8px;background:var(--sheet2);box-shadow:none;color:var(--dye)}
+.cw-steps span{display:grid;place-items:center;width:30px;height:30px;font-size:30px}.cw-steps span :is(svg,.pay-coin){width:28px;height:28px}.cw-steps .eb-rose{width:30px;height:30px}
+.cw-steps small{font:800 15px/1 var(--copy-font)}
+#app .cw-steps .got{background:#0a746b;color:#fff8ea}.cw-steps .got span{font:900 24px/1 var(--title-font)}
+#app .cw-steps .next{background:#ffe09a;box-shadow:inset 0 0 0 2px var(--sund)}
+#app .cw-card .cw-status{font-size:16px;color:var(--dye)}.cw-card>.ev-go{margin-top:0}#app .cw-card>.ev-fine{margin-top:0}
+.cw-extras{display:grid;gap:12px}.cw-extras>*+*{margin-top:12px}
+#app .cw-extras summary{padding:10px 14px;border-radius:12px;background:var(--key);color:var(--on);box-shadow:0 3px 0 var(--keyd)}.cw-extras summary b{font:800 19px/1 var(--title-font)}.cw-extras summary small{font-size:14px;font-weight:700;color:var(--on2)}
+@media(max-width:350px){.cw-card h3{font-size:22px!important}.cw-big{width:60px;height:60px}.cw-say .creature{width:50px;height:50px}#app .cw-say p{font-size:15px}.cw-steps span,.cw-steps .eb-rose{width:26px;height:26px;font-size:26px}}
+@media(max-height:740px) and (max-aspect-ratio:1/1){#modal .cw-line{padding-block:4px;font-size:14px;line-height:1.2}.cw-line .cw-art{width:26px;height:26px}}
+@media(max-height:520px) and (min-aspect-ratio:1/1){#modal .dk-end .cw-line{flex:1 0 100%;padding-block:3px;font-size:14px}.cw-line .cw-art{width:24px;height:24px}}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.still) .cw-count.bump .cw-item{animation:wp-bump .3s}
+ html:not(.still) .cw-line .cw-art{animation:wp-bump .35s .5s}
+}
+/* The narrowest phones: long rewards shrink instead of pushing the sheet off the screen. */
+@media(max-width:350px){#modal .dk-end{grid-template-columns:minmax(0,1fr)}#modal .pictured~.dk-loot span{min-width:0;overflow:hidden;text-overflow:ellipsis}#modal .pictured~.dk-loot span:last-child{flex:none}#modal .pictured~.pts-slip{gap:4px 12px}}

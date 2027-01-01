@@ -8,7 +8,6 @@ import {paydayInfo} from './payday.mjs';
 import {rivalInfo,rivalOpen,rivalWon} from './rival.mjs';
 import {availableSecrets} from './overtime.mjs';
 import {staffSummary} from './staffbenefits.mjs';
-import {weekSummary} from './weekend.mjs';
 import {isOpen,opensText} from './schedule.mjs';
 import {ownedItems,rewardsReady} from './collect.mjs';
 import {stopsFor,nextStop} from './stops.mjs';
@@ -42,7 +41,6 @@ export function nudges(save){
   if(!rivalWon(save,id)&&save.highest-rivalInfo(id).level<=10)out.push('<button class="hm-race" data-action="rivals"><b>Race Redline</b>'+rivalInfo(id).name+'</button>');
   break;
  }
- if(out.length<2&&perks&&isOpen(save,'events')&&save.highest>=10&&/^Stage/.test(weekSummary(save).revenge))out.push('<button class="hm-race" data-action="eb-open" data-view="revenge" data-demo="0"><b>Redline’s Revenge</b>'+weekSummary(save).revenge+'</button>');
  return out.slice(0,2);
 }
 const peg='<svg class="hm-peg" viewBox="0 0 10 22" aria-hidden="true"><path d="M1 0h3.5v22H2.5L1 15zM5.5 0H9v15l-1.5 7h-2z" fill="#f0c987"/><path d="M0 8h10" stroke="#8a95a8" stroke-width="2.5"/></svg>';

@@ -5,7 +5,8 @@ export const SCHEDULE=[
  ['tools',9,'Desk tools'],
  ['staff',16,'Coworkers'],
  ['payday',23,'Payday'],
- ['shredder',29,'The Shredder'],
+ // The Shredder's old place and its old save key. It opens the Case of the Week and Benefits.
+ ['shredder',29,'Case of the Week'],
  ['streak',36,'Super Confetti'],
  ['hq',43,'Headquarters'],
  ['gold',49,'Golden Paper'],
@@ -80,8 +81,8 @@ const ACTIONS={
  tools:'shop buy window ware tower',staff:'companions coworker equip',payday:'paydays payday try-payday',gold:'collection set item claim-set',streak:'streak',
  hq:'hq floor inspect-room find studio studio-demo',stamps:'album volume stamp pin bonus stamp-practice',
  mail:'extras mail mail-demo letter stamp-letter prints sample-prints print-view',daily:'daily start-daily claim',
- races:'rivals rival quick-race resume-rival',shifts:'shifts shift new-shift shift-reset',shredder:'benefits',
- events:'events',card:'event-card',goals:'event-goals',games:'game'
+ races:'rivals rival quick-race resume-rival',shifts:'shifts shift new-shift shift-reset',shredder:'benefits events',
+ card:'event-card',goals:'event-goals',games:'game'
 };
 const OWNER=Object.fromEntries(Object.entries(ACTIONS).flatMap(([id,list])=>list.split(' ').map(a=>[a,id])));
 export const VIEWS={shredder:'shredder',gold:'gold',assist:'shredder',expeditions:'trips',wardrobe:'trips',profile:'trips',employee:'events',revenge:'events',campaign:'events'};
