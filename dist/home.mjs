@@ -13,6 +13,7 @@ import {isOpen,opensText} from './schedule.mjs';
 import {ownedItems,rewardsReady} from './collect.mjs';
 import {stopsFor,nextStop} from './stops.mjs';
 import {coinArt} from './cashart.mjs';
+import {toughKind,toughTag} from './tough.mjs';
 
 // A bonus case or Payday between two levels. Its tag is smaller than a numbered one.
 function sideStop(x,k){
@@ -49,8 +50,8 @@ const peg='<svg class="hm-peg" viewBox="0 0 10 22" aria-hidden="true"><path d="M
 const rope='<svg class="hm-rope" viewBox="0 0 400 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 3Q200 37 400 3" fill="none" stroke="#140c1999" stroke-width="3" transform="translate(0 2)" vector-effect="non-scaling-stroke"/><path d="M0 3Q200 37 400 3" fill="none" stroke="#f3dcae" stroke-width="3" vector-effect="non-scaling-stroke"/></svg>';
 function stop(save,l,k,boss,creature){
  const earned=save.stars[l]||0,now=l===save.highest,gold=l in assignments&&isOpen(save,'seals'),open=l<=save.highest;
- const label='Level '+l+(boss?', '+boss.name:'')+(gold?save.mastery?.[l]?', gold seal earned':', optional gold seal':'')+(now?', ready':earned?', '+earned+' stars':open?'':', locked');
- return '<button class="hm-tag '+(boss?'boss ':'')+(now?'now':earned?'done':'next')+(String(l).length>3?' long':'')+'" style="--i:'+k+'" data-action="map-level" data-level="'+l+'" aria-label="'+label+'" '+(open?'':'disabled')+'><span class="hm-paper">'+(boss?creature(boss.sprite):'')+'<b>'+l+'</b>'+(earned?'<small aria-hidden="true">'+[1,2,3].map(i=>'<i class="'+(i<=earned?'on':'')+'">★</i>').join('')+'</small>':'')+(gold?'<em class="'+(save.mastery?.[l]?'earned':'')+'" aria-hidden="true">✪</em>':'')+'</span>'+peg+'</button>';
+ const label='Level '+l+(boss?', '+boss.name:'')+(toughKind(l)?', tough file':'')+(gold?save.mastery?.[l]?', gold seal earned':', optional gold seal':'')+(now?', ready':earned?', '+earned+' stars':open?'':', locked');
+ return '<button class="hm-tag '+(boss?'boss ':'')+(now?'now':earned?'done':'next')+(String(l).length>3?' long':'')+'" style="--i:'+k+'" data-action="map-level" data-level="'+l+'" aria-label="'+label+'" '+(open?'':'disabled')+'><span class="hm-paper">'+(boss?creature(boss.sprite):'')+'<b>'+l+'</b>'+(earned?'<small aria-hidden="true">'+[1,2,3].map(i=>'<i class="'+(i<=earned?'on':'')+'">★</i>').join('')+'</small>':'')+(gold?'<em class="'+(save.mastery?.[l]?'earned':'')+'" aria-hidden="true">✪</em>':'')+toughTag(l)+'</span>'+peg+'</button>';
 }
 export function homeView(save,page,creature,{wall='',mate=''}={}){
  const i=page%BOSSES.length,r=REGIONS[page]||REGIONS[i],start=page*10+1,here=Math.floor((save.highest-1)/10);
