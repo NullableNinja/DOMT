@@ -1,6 +1,7 @@
 import {benefitsBooks,benefitsScenes} from './benefits-story.mjs';
 import {mailBooks,mailScenes} from './mail-story.mjs';
 import {pressBooks,pressScenes} from './press-story.mjs';
+import {trainBooks,trainScenes} from './train-story.mjs';
 // One branch per fifty levels. A chapter is ten cases, ending in an intervention.
 // Art ids are stable save ids: v1 players keep their original six co-workers.
 export const DEPARTMENTS=[
@@ -126,7 +127,7 @@ export const VOLUMES=[
  ...DEPARTMENTS.map(d=>d.name),
  'Rain Check','Small Change','Lunch Break','Sea of Paper','Low Battery','Last Call',
  'Cold Snap','Pay Day','Borrowed Time','Night Shift','Quiet Hours','The Seal',
- 'The Missing Day','Time Served',...benefitsBooks.map(([title])=>title),...mailBooks.map(([title])=>title),...pressBooks.map(([title])=>title)
+ 'The Missing Day','Time Served',...benefitsBooks.map(([title])=>title),...mailBooks.map(([title])=>title),...pressBooks.map(([title])=>title),...trainBooks.map(([title])=>title)
 ];
 export const NEW_CHAPTERS=[];
 export function bossFor(s){
@@ -134,7 +135,7 @@ export function bossFor(s){
  const chapter=NEW_CHAPTERS[page-30];
  if(!boss||!chapter||page%30!==s.boss||s.shift||s.lab)return boss;
  const ability=s.finale&&s.level===3000?'Adds scorched paper. At half health, frost joins and gravity reverses. Clear the permit before the final hit.':
-  s.finale&&s.level===2000?'Adds ribbons. At half health, frost joins and gravity reverses.':s.finale?'Adds wax. At half health, frost joins and gravity reverses.':
+  s.finale&&[2000,5000].includes(s.level)?'Adds ribbons. At half health, frost joins and gravity reverses.':s.finale?'Adds wax. At half health, frost joins and gravity reverses.':
   s.boss===29?'Adds scorched paper. At half health, gravity turns sideways. Clear the permit before the final hit.':boss.ability;
  return {...boss,ability,intro:chapter.face.slice(1,-1),defeat:chapter.end,title:boss.rival?'Compliance hare · Review '+chapter.review:boss.title};
 }
@@ -227,7 +228,7 @@ const missingDay=[
  ['Time Served','Pip lays the original case on the Auditor’s desk.','The mouse has sent a postcard from the park.','It shows a tiny boat sailing under an umbrella.','One day paid. One day taken. Shall we close the book?','Case 1,000 filed. Thursday is back. Pip takes the afternoon off. At the second desk, a new folder opens by itself.']
 ];
 let reviews=BOSSES.filter(b=>b.rival).length;
-for(const [name,intro,third,sixth,line,end] of missingDay.concat([...benefitsScenes,...mailScenes,...pressScenes].map(c=>[c.name,c.intro,c.third,c.sixth,c.line,c.end]))){
+for(const [name,intro,third,sixth,line,end] of missingDay.concat([...benefitsScenes,...mailScenes,...pressScenes,...trainScenes].map(c=>[c.name,c.intro,c.third,c.sixth,c.line,c.end]))){
  const page=REGIONS.length,d=DEPARTMENTS[Math.floor(page/5)%DEPARTMENTS.length];
  const chapter={intro,third,sixth,face:'“'+line+'”',end};
  if(BOSSES[page%BOSSES.length].rival)chapter.review=++reviews;

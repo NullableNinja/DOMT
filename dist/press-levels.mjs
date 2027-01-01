@@ -26,9 +26,11 @@ export const pressCutouts=[
 ];
 const starters=['plane','fan','col','crane','row','stamp','bomb','kite'];
 const list=text=>text==='-'?[]:text.split('+');
-export function readPlan(row,k){
+export const readPlan=(row,k)=>readSheet(row,k,3001);
+// A written-out case as a sheet for the engine. Later volumes start from another level.
+export function readSheet(row,k,from){
  const [recipe,shape,extra,rule,tier,amount,types,size,collect,collection,cover,colors,seed,moves]=row.split(' ');
- const level=3001+k,slot=k%10,sheet={recipe,shape,moves:+moves||30,amount:+amount,colors:+colors,extra:extra==='-'?'':extra,seed:+seed,
+ const level=from+k,slot=k%10,sheet={recipe,shape,moves:+moves||30,amount:+amount,colors:+colors,extra:extra==='-'?'':extra,seed:+seed,
   types:list(types),collect:+collect,collection:+collection,cover:cover/100};
  if(rule!=='-')Object.assign(sheet,{fastener:rule,tier:+tier,size:+size});
  else if(slot===9)sheet.bossHP=+size;
@@ -41,7 +43,7 @@ export function readPlan(row,k){
 export function drawPress(campaign,debuts,shapes){
  if(!pressReady)return;
  for(const [k,row] of pressPlans.entries()){
-  if(k%50===0)debuts[3001+k]=shapes.at(k/50-pressCutouts.length).id;
+  if(k%50===0)debuts[3001+k]=shapes.find(s=>s.name===pressCutouts[k/50][0]).id;
   campaign.push(readPlan(row,k));
  }
 }

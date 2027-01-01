@@ -1,5 +1,5 @@
 import {CAMPAIGN_LENGTH} from './level-catalog.mjs';
-// The first twelve milestones are in the campaign. Future ideas are listed separately.
+// The first sixteen milestones are in the campaign. Future ideas are listed separately.
 // Every 250 cases reserve one unfamiliar rule, with a quiet teaching board.
 export const roadmap=[
  ['Paper fasteners',
@@ -17,11 +17,11 @@ export const roadmap=[
   ['Headline','Set the next letter with the size of your match. Three is small, four is a capital.'],
   ['Lantern','Match beside Smudge’s light and she walks to the matched space nearest the lamp.'],
   ['Letterpress','Gather four of one element on the plate. Swaps across its edge are always allowed.']],
- ['The bindery',
-  ['Perforation','Run a tear from one edge to a marked notch.'],
-  ['Spiral binding','Unwind the page one ring at a time.'],
-  ['Bookmark','Mark one row to protect it from the next refill.'],
-  ['Hard cover','Open two clasps before folding the center.']],
+ ['Night train',
+  ['Quiet cars','Tuck in every passenger. The car you just matched in sleeps for a move.'],
+  ['Points','The train stays on its track after a sideways match and changes tracks after an up-and-down one.'],
+  ['Timetable','The train stops on every third move. Only then can you load the platform.'],
+  ['Tunnel','Clear a dark space to learn how far away the lost thing is.']],
  ['Desk weather',
   ['Paper boat','Move the boat along a growing ink stream.'],
   ['Damp page','Dry a wet fold before trying to use it.'],

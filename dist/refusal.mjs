@@ -1,5 +1,5 @@
 // Say why a swap was refused, and which space is to blame.
-import {isPress,pressNudge} from './rulebook.mjs';
+import {markNudge} from './rulebook.mjs';
 import {OBSTACLES,isSolid,neighbors,findMatches} from './engine.mjs';
 const pieces=['flames','drops','bolts','leaves','moons','swirls'];
 const held={
@@ -40,5 +40,5 @@ export function refusal(s,a,b){
  if(!s.tiles[a]||!s.tiles[b])return null;
  if(s.tiles[a].c===s.tiles[b].c&&s.tiles[a].c>=0)return {plain:true,at:[a,b],text:'Those two are the same. Try a different neighbor.'};
  const {count,c}=near(s,a,b);
- return {plain:true,at:[a,b],text:count===2?'So close! That lines up two '+pieces[c]+'. You need three.':'Nothing lines up there. '+(isPress(s)&&pressNudge(s)||'You need three in a row.')};
+ return {plain:true,at:[a,b],text:count===2?'So close! That lines up two '+pieces[c]+'. You need three.':'Nothing lines up there. '+(markNudge(s)||'You need three in a row.')};
 }
