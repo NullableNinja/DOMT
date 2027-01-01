@@ -40,7 +40,6 @@ The GitHub Pages game remains separate from this private account test. To start 
 Start at [After Hours](https://domt-playtest.nullableninja.chatgpt.site/#extras) or tap it on your case map. The smaller buttons on the right open samples. The left side opens your own collection.
 
 - [Lift the flaps](https://domt-playtest.nullableninja.chatgpt.site/#theater) to find Pip. Each of 100 completed chapters has a stage, a hiding spot, and a line from Pip. Replay shuffles the cast. In the real storybook each discovery sticks.
-- [Practice the first race](https://domt-playtest.nullableninja.chatgpt.site/#race) or open [all races](https://domt-playtest.nullableninja.chatgpt.site/#rivals). There is a prize race after level 5 of each 50-case volume. Match or beat Redline’s recorded score on the same board. Retry freely. Practice and repeat wins grant no additional rewards.
 - [Read The Chair That Quit](https://domt-playtest.nullableninja.chatgpt.site/#mail-demo). In your own Night Mail, matching unusual pairs, collecting stamps, and other milestones open 12 secret letters. Stamp each one to keep the foil print.
 - [Try all 36 designs](https://domt-playtest.nullableninja.chatgpt.site/#studio-demo) across six floors. In HQ, install a desk, lights or a showpiece at 0, 10 or 30 floor wins for 65, 120 or 200 coins. Once installed, changes between the two looks are free.
 - [Browse all 38 Misprints](https://domt-playtest.nullableninja.chatgpt.site/#misprints). The collection has 20 race portraits, 12 foil stamps and 6 incorrect staff IDs. Tap to tilt a print, then pin an earned one to the case map.
@@ -77,7 +76,6 @@ Swipe two neighbors or tap two regular tiles to swap. **Hold a tile and release*
 - **Training → Combinations → Fly the rocket** lets you watch a plane carry a rocket to an objective, release it, and fire in its original orientation. The pairing tool offers 81 ordered choices including both rocket directions. In this exercise you can also tap the pair one at a time. The result counts the pieces and foil seals cleared.
 - **Stamps** lets you preview any chapter bonus or try a Redline review immediately. Practice never consumes inventory or grants rewards.
 - **Practice** opens any level up to 100,000,000 or the board studio. Try 30 for the first rival review, 50 for a permit fight, 300 for the CEO, 1,000 for the Auditor, 2,001 for the Mail Room or 3,001 for endless play.
-- **Shifts** offers Overtime, Boss Rush, Paper Jam and eight hand-set Perfect Filing puzzles. Each mode keeps its own progress.
 - **Daily** offers a date-seeded Case of the Day with a streak and an optional fold bonus. Use a fold to win an approval stamp and 25 extra coins.
 
 ## The campaign

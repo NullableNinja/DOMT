@@ -9,6 +9,7 @@ import {benefitsPage,assistance,demoReceipt,routes} from './benefits-ui.mjs';
 import {staffRoom,staffCard} from './staffroom.mjs';
 import {dressedPip,wear,staffAction,resetStaffDemo,tickStaff} from './staffbenefits.mjs';
 import {weekAction,weekIntro,weekHUD,weekMeta,weekAnnouncement,weekResult,afterWeekMove,trackWeek,fileWeek} from './weekend.mjs';
+import {retired,closeDoors} from './retired.mjs';
 import {goalSlip} from './daygoals-ui.mjs';
 import {prepEvents,finishLevel,gamePays,gameCoins,GAME_PRIZES,finishGame,newsDue} from './events.mjs';
 import {eventsPage} from './events-ui.mjs';
@@ -29,7 +30,7 @@ import {labelFor,showLabel,clearLabel,quietKey,QUIET} from './labels.mjs';
 import {observeStages,playStage} from './theater.mjs';
 import {studio,renovate,resetStudio} from './renovate.mjs';
 import {prepareExtras,availableSecrets,stampSecret,collectMixes,printIds,pinPrint,pinnedPrint,theaterSample,printsPage,printDetails,mailPage,letterPage} from './overtime.mjs';
-import {sceneOf,sceneToShow,markScene,lastTime,sceneCard,playScene,epilogue,redlineFile} from './redline-story.mjs';
+import {sceneOf,sceneToShow,markScene,lastTime,sceneCard,talkCard,sceneById,playScene,epilogue,redlineFile} from './redline-story.mjs';
 import {rivalInfo,rivalOpen,rivalWon,rivalBoard,afterRivalMove,fileRival,rivalMenu,rivalIntro,rivalHUD,rivalMeta,rivalAnnouncement,rivalResult} from './rival.mjs';
 import {createVault} from './safekeep.mjs';
 import {storyScroll,latestLeaf,bookSample,shelf} from './folio.mjs';
@@ -704,7 +705,7 @@ function benefitAction(data){
  }
  if(a==='eb-back'){
   const b=state();
-  return openBenefits(b.weekEvent||b.benefitDemo,b.weekEvent?!!b.practiceWeek:ebDemo)
+  return b.weekEvent?navigate('events'):openBenefits(b.benefitDemo,ebDemo)
  }
  if(a==='eb-aid'){
   const b=state();
@@ -737,7 +738,7 @@ function render(){
  clearTimeout(idleTimer);setAppearance();syncMusic();
  document.body.dataset.page=tab==='things'?'hq':tab;
  if(tab!=='map')mapNow()?.stop();
- document.body.classList.toggle('sh',!['map','play','daily','hq','companions','shifts','benefits','things'].includes(tab));
+ document.body.classList.toggle('sh',!['map','play','daily','hq','companions','benefits','things'].includes(tab));
  if(tab!=='map'){
   const home=document.querySelector('.brand');
   home.dataset.action='map';home.setAttribute('aria-label','Dept. of Matching Things home');
@@ -1591,9 +1592,9 @@ function showResult(){
  const s=state(),trial=save.mode==='trial',day=save.mode==='challenge',replay=save.mode==='replay',win=s.status==='won',campaign=!trial&&!day&&!replay;
  if(s.status==='playing')return;
  toasts.hold();
- if(s.weekEvent){modal(weekResult(save,s,creature),true,'rival-dialog');return}
+ if(s.weekEvent){modal(closeDoors(save,weekResult(save,s,creature)),true,'rival-dialog');return}
  if(s.benefitDemo){modal(demoReceipt(s),true,'reward-dialog');return}
- if(s.rival){modal(rivalResult(save,s,creature),true,'rival-dialog');return}
+ if(s.rival){modal(closeDoors(save,rivalResult(save,s,creature)),true,'rival-dialog');return}
  if(s.testId){rateTrial(s);return}
  if(s.pass){modal(passResult(save,s,creature),false,'dk-dialog sheet');$('modal').querySelector('.dk-go').focus({preventScroll:true});return}
  if(s.payday){modal(paydayReceipt(save,s,onPath(s)?stopName(nextStop(save)):''),true,'counter-dialog');return}
@@ -1746,13 +1747,13 @@ function openPause(){music.pause(true);
  }
  if(state().rival){
   const b=state();
-  modal(pauseSheet(b.practiceRival?'Practice race':'Redline’s race',rivalInfo(b.rival).name,rivalAnnouncement(b),plain('retry','Restart'),plain('settings','Settings'),plain('rivals','All races')));
+  modal(pauseSheet(b.practiceRival?'Practice race':'Redline’s race',rivalInfo(b.rival).name,rivalAnnouncement(b),plain('retry','Restart'),plain('settings','Settings'),plain('events','Events')));
   return
  }
  if(state().payday&&!state().testId){modal(pauseSheet('Payday',state().loot+' coins collected','Your moves are saved. Finish this room to bank the coins.',plain('settings','Settings'),plain('map','Save and leave')));return}
  modal(pauseSheet(save.mode==='challenge'?'Daily edition':state().pass?passTitle(state()):levelTitle(state()),'Take a breath','',plain('retry','Restart level'),plain('settings','Settings'),plain('rules','Field guide'),plain('look','Look at a piece'),...(restricted()||save.mode!=='trial'&&(state().level<5||!isOpen(save,'tools'))?[]:[plain('shop','Supply shop')]),leaveButton(state())))}
 function leaveButton(s){
- const [action,label]=s.pass?['map','Home']:s.testId?['testroom','All tests']:s.bonus?['album','Stamp album']:s.shift?['shifts','All shifts']:s.lesson?['train','Training']:save.mode==='challenge'?['daily','Daily edition']:save.mode==='trial'?['jump','Choose another level']:['map','Home'];
+ const [action,label]=s.pass?['map','Home']:s.testId?['testroom','All tests']:s.bonus?['album','Stamp album']:s.shift?['events','Events']:s.lesson?['train','Training']:save.mode==='challenge'?['daily','Daily edition']:save.mode==='trial'?['jump','Choose another level']:['map','Home'];
  return plain(action,label);
 }
 document.addEventListener('click',e=>{let b=e.target.closest('[data-action]');if(!b||b.disabled)return;let a=b.dataset.action;if(busy&&!['close','mute'].includes(a)){if(a==='leave'){b.classList.add('on');leaveSoon()}return}
@@ -1768,6 +1769,7 @@ document.addEventListener('click',e=>{let b=e.target.closest('[data-action]');if
   if(result.changed&&!studioDemo){noteFinds();persist();findSoon('badges-'+(studioDept+1))}
   return
  }
+ if(retired(save,b.dataset)){navigate('events');return}
  const closed=closedFeature(save,b.dataset);
  if(closed){modal(laterCard(save,closed,creature,worldStyle(regionNum(save.highest)-1)),false,'dk-dialog');return}
  daybook?.tap(b.dataset,save.highest>1);
@@ -1798,7 +1800,7 @@ document.addEventListener('click',e=>{let b=e.target.closest('[data-action]');if
    break
   }
   case 'prints':case 'sample-prints':
-   if(a==='prints'&&isOpen(save,'gold')){openSet({r:'races',h:'letters',e:'badges'}[b.dataset.id]||(isOpen(save,'races')?'races':'badges'));break}
+   if(a==='prints'&&isOpen(save,'gold')){openSet({r:'races',h:'letters',e:'badges'}[b.dataset.id]||'races');break}
    printSet=['r','h','e'].includes(b.dataset.id)?b.dataset.id:'r';printDemo=a==='sample-prints';navigate('prints');break;
   case 'print-filter':if(tab==='prints'){printSet=b.dataset.id;navigate('prints')}break;
   case 'print-view':if(printIds.includes(b.dataset.id))modal(printDetails(save,b.dataset.id,creature,tab==='prints'&&printDemo),true,'print-dialog');break;
@@ -1855,6 +1857,7 @@ document.addEventListener('click',e=>{let b=e.target.closest('[data-action]');if
   }
   case 'claim-set':{const won=claimSet(save,b.dataset.id);if(won){persist();render();sound('goal');buzz(20);toast('Set finished · +'+won)}break}
   case 'found-done':findDone(b.dataset.id);break;
+  case 'found-talk':{const scene=sceneById(b.dataset.id),key=$('modal').querySelector('[data-found]')?.dataset.found;if(!scene||!key)break;markScene(save,scene.id);persist();modal(talkCard(scene,{art:{pip:dressedPip(save,creature),redline:bossFigure(24,'smug','portrait')},key,set:b.dataset.set}),false,'dk-dialog');playScene($('modal'));break}
   case 'window':shelfView=b.dataset.id||'papers';visit(save,shelfView);navigate('window');break;
   case 'ware':openWare(b.dataset.kind,b.dataset.id);break;
   case 'tower':openWare('tower');break;
@@ -2034,7 +2037,7 @@ function openTestLink(){
  }
  if(!busy&&/^#benefits(?:\/|$)/.test(location.hash)){
   const [,view,mode]=location.hash.split('/');
-  openBenefits(view,view==='practice'||mode==='practice');return true
+  if(retired(save,{action:'eb-open',view}))navigate('events');else openBenefits(view,view==='practice'||mode==='practice');return true
  }
  if(!busy&&location.hash==='#install'){headHome();showInstall();return true}
  if(!busy)switch(location.hash){
@@ -2043,8 +2046,8 @@ function openTestLink(){
   case '#extras':navigate('things');return true;
   case '#collection':navigate('collection');return true;
   case '#theater':theaterId=0;navigate('showtime');return true;
-  case '#race':launchRival(1,true);return true;
-  case '#rivals':navigate('rivals');return true;
+  // These modes have left the menus. Their old links lead to Events.
+  case '#race':case '#rivals':navigate('events');return true;
   case '#studio-demo':openStudio(true);return true;
   case '#mail-demo':mailDemo=true;navigate('mail');return true;
   case '#misprints':printDemo=true;printSet='r';navigate('prints');return true;
@@ -2079,10 +2082,10 @@ function launchShift(id,action='resume'){
 }
 function shiftResult(s){
  const won=s.status==='won',more=won&&s.round<countFor(s.shift),rec=save.records[s.shift],name=SHIFTS[s.shift].name;
- modal('<h2><small>'+name+' · '+shiftTitle(s)+'</small>'+(more?'Filed!':won?'Shift complete!':s.shift==='jam'?'Paper jam!':'Out of moves')+'</h2>'+
+ modal(closeDoors(save,'<h2><small>'+name+' · '+shiftTitle(s)+'</small>'+(more?'Filed!':won?'Shift complete!':s.shift==='jam'?'Paper jam!':'Out of moves')+'</h2>'+
  (s.boss!=null&&won?'<div class="sh-guest">'+creature(BOSSES[s.boss].sprite)+'<p>'+BOSSES[s.boss].defeat+'</p></div>':'<div class="sh-guest">'+creature(SHIFTS[s.shift].sprite)+'<p>'+(won?'Right on time.':'The pile will still be here tomorrow.')+'</p></div>')+
  '<p>'+ (won&&more&&['rush','overtime'].includes(s.shift)?Math.min(s.shift==='rush'?5:6,s.moves)+' spare moves carry over. ':!won&&s.shift==='overtime'?'Your run ended on file '+s.round+'. ':'')+'Best run · '+(rec?.best||0)+' cleared</p>'+
- '<button class="primary" data-action="'+(!won&&!['rush','overtime'].includes(s.shift)?'retry':'shift')+'" data-id="'+s.shift+'">'+(more?'Continue · '+(s.round+1):!won&&!['rush','overtime'].includes(s.shift)?'Retry':'New run')+'</button><button class="secondary" data-action="shifts">Other shifts</button>')
+ '<button class="primary" data-action="'+(!won&&!['rush','overtime'].includes(s.shift)?'retry':'shift')+'" data-id="'+s.shift+'">'+(more?'Continue · '+(s.round+1):!won&&!['rush','overtime'].includes(s.shift)?'Retry':'New run')+'</button><button class="secondary" data-action="shifts">Other shifts</button>'))
 }
 function startLesson(id){
  const b=powerLesson(id);b.partner=b.charge=b.uses=0;

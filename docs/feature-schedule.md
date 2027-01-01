@@ -28,6 +28,7 @@ Ten or more features were open by level 6, and several cards carried two or thre
 | 13 | Punch clock on Home, with the time card | No stamps |
 | 19 | Coworker gauge and Staff | Hires wait and are named on the card |
 | 21 | Payday, no card. It is the next stop after the second boss | Rooms wait |
+| 24 | Today's goals, no card. Three ticks on the punch clock | No goals |
 | 29 | Case of the Week, at the top of Events | Nothing is collected. The save key is still `shredder` |
 | 36 | Super Confetti | Streak counts and the effect works, without labels |
 | 43 | HQ and Renovations | Repairs and coin finds wait |
@@ -36,14 +37,21 @@ Ten or more features were open by level 6, and several cards carried two or thre
 | 64 | Gold seals | Pays quietly if earned, count on the card |
 | 72 | Trips, wardrobe, profile | Tiles say when they open |
 | 78 | After Hours, Night Mail, Misprints | Letters wait |
-| 86 | Case of the Day and errands | Tab says when it opens |
-| 93 | Redline's races | Tile says when it opens |
-| 102 | Weekly contests, under Weekly extras on Events | Tiles say when they open |
-| 109 | Extra shifts | Tab says when it opens |
-| 123 | Mini games | Row on Events says when it opens |
-| 129 | Weekly goals | Row on Events says when it opens |
+| 86 | Case of the Day | Row on Events says when it opens |
 
-Daily, races, events and shifts come last because their boards use rules from later levels. At level 24 a daily puzzle has 2.2 untaught rules on average, and 15% have none. At level 90 that is 0.75 and 62%. These figures use the campaign before its rules were spread out, so check them again after that change.
+That is the whole list. A new player meets their last feature at level 86, with 12 cards along the way. It used to be level 129 and 16 cards.
+
+Retired: Redline's races (93), the two weekly contests (102), extra shifts (109) and mini games (123). `RETIRED` in `schedule.mjs` keeps their marks valid in saves. `retired.mjs` sends every old door and link to Events, and shows a run that was already going once, under Today, until it is finished. To bring one back, give it a row in `SCHEDULE`, its card in `intros.mjs` and its actions in `ACTIONS`, and drop it from `retired.mjs`.
+
+What they gave is still there:
+
+| From | Now |
+|---|---|
+| Redline portraits (20) | Beat level 55, 105, 155 and so on to 1,005. Races won before still count |
+| Race and weekend scenes (26) | Offered with each portrait or pin, then kept in Redline's file on the Stamps page |
+| Redline's pins (6) | One for every 5 days with all three goals done. A set in the Collection |
+| Night Mail letter 6 | Beat Redline in any review, from level 30 |
+| Coins from contests and games | Today's goals and the time card |
 
 ## How an introduction is timed
 
@@ -51,7 +59,7 @@ Daily, races, events and shifts come last because their boards use rules from la
 - Never on a boss level or a level ending in 1 or 5.
 - Never when the next level opens with its own card (a new rule, fold or boss). It waits for the next calm level.
 - Always at least 6 levels after the previous introduction, even after a wait. So later ones can slide, and tab labels move with them.
-- Shuffle and Payday open at their level on their own (`QUIET_START`). They are never written to the save marker. Their two cards made room for the punch clock, so a new player sees three cards by level 28 instead of four.
+- Shuffle, Payday and Today's goals open at their level on their own (`QUIET_START`). They are never written to the save marker. Their two cards made room for the punch clock, so a new player sees three cards by level 28 instead of four.
 - On levels 1–10 nothing opens over the board. New powers get a paper label (`labels.mjs`), and only the crate at 4, the fold at 5 and the boss at 10 open with a card.
 - Free-retry help after two losses is the one exception. It is only a button on the loss sheet.
 - The install link stays in the Drawer and never prompts.
@@ -66,13 +74,15 @@ Coin pieces (`coins.mjs`) start at level 26 with one line on the opening card. U
 
 ## Events
 
-The Events page (`events-ui.mjs`) lists today, this week and this month. It opens at level 29 with the Case of the Week (`caseweek.mjs`) as its one headline. Goals and the two contests fold into Weekly extras, and only the next closed feature is listed. It links to the existing daily, Employee of the Week and Redline's Revenge screens. `events.mjs` holds the rules and `minigames.mjs` the three games.
+The Events page (`events-ui.mjs`) has the Case of the Week, then Today (goals, the Case of the Day, the time card) and Payday. Only the next closed feature is listed. Nothing on it has to be collected, so the tab has no dot.
 
-`save.events = {cards, weeks, best, met}` is optional. Cards are filed by local month and weeks by local Monday, and neither is ever removed, so a clock that moves finds its old entry and each prize is paid once. Prizes left on an older card or week are paid at the next start. A week stores its three goals on the first visit. Practice never counts.
+**Time card** (`events.mjs`). The first win of a local day stamps it and pays at once: 10 coins, or more at stamps 2, 7, 12, 18 and 24. Every prize is on the card in advance. Any days count.
 
-The punch clock (`punch.mjs`) shows the same time card on Home. The first win of a local day stamps it. Prizes are at 2, 7, 12, 18 and 24 stamps. Players part way through the older order get the clock as their next introduction.
+**Today's goals** (`daygoals.mjs`). Three a day, chosen on the first visit from things normal levels do, and sized to the player. Each pays when it is met (30, 25 and 25 coins) and all three add 40. They replaced the errands and the weekly goals. Practice never counts.
 
-Players with the whole old office, or past level 200 when these arrived, get all three at once and see a single card (`newsDue`).
+`save.events = {cards, weeks, best, met, today, done}` is optional. Cards are filed by local month and never removed, so a clock that moves finds its old card and each prize is paid once. `card.t` counts the stamps paid, and is missing on months that ended under the older rules. `today` is the current set and `done` marks the dates each goal paid, by month. `weeks` is only kept for what it paid. The first start after the change pays finished errands, every weekly goal that had been started, and this month's stamps.
+
+Players who knew the busier office see one card about the change (`newsDue`).
 
 ## Saves
 

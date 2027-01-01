@@ -1,4 +1,4 @@
-// Where everything lives. Events has what is dated or contested, HQ has what is owned,
+// Where everything lives. Events has what is new today or this week, HQ has what is owned,
 // Staff has people and trips, Settings has help and the save. docs/where-things-live.md lists it all.
 import {icon} from './book.mjs';
 import {gem} from './art.mjs';
@@ -12,9 +12,9 @@ import {staffSummary,dressedPip} from './staffbenefits.mjs';
 import {rosette} from './benefits-ui.mjs';
 
 // The tab that lights up for each page.
-const INSIDE={map:['play'],daily:['events','game','rivals'],hq:['things','pictures','medals','storybook','showtime','collection','set','album','mail','prints','studio'],companions:[],shifts:['boardlab']};
+const INSIDE={map:['play'],daily:['events'],hq:['things','pictures','medals','storybook','showtime','collection','set','album','mail','prints','studio'],companions:[]};
 // Detail screens that once hung off the Benefits page. Each goes back to its new home.
-export const BACK={employee:'events',revenge:'events',shredder:'things',gold:'collection',expeditions:'companions',profile:'companions',wardrobe:'things',assist:'settings',campaign:'map'};
+export const BACK={shredder:'things',gold:'collection',expeditions:'companions',profile:'companions',wardrobe:'things',assist:'settings',campaign:'map'};
 const tabFor={events:'daily',collection:'hq',companions:'companions',things:'hq'};
 export const tabOf=(page,view='')=>page==='benefits'?tabFor[BACK[view]]||'':Object.hasOwn(INSIDE,page)?page:Object.keys(INSIDE).find(t=>INSIDE[t].includes(page))||'';
 

@@ -17,12 +17,10 @@ export const SCHEDULE=[
  ['seals',64,'Gold seals'],
  ['trips',72,'Courier trips'],
  ['mail',78,'Night Mail'],
- ['daily',86,'Case of the Day'],
- ['races',93,'Redline’s races'],
- ['events',102,'Weekly events'],
- ['shifts',109,'Extra shifts'],
- ['games',123,'Mini games']
+ ['daily',86,'Case of the Day']
 ].map(([id,at,name])=>({id,at,name}));
+// Modes that have left the menus. Saves keep their marks, so one could return where it was.
+export const RETIRED=['races','events','shifts','games'];
 // These explain themselves, so they open at their level without a card of their own.
 // Shuffle is a labelled button. Today's goals are three ticks on the punch clock. The first Payday is the next stop on the path after the second boss.
 export const QUIET_START=['shuffle','payday','goals'];
@@ -38,9 +36,8 @@ export function prepSchedule(s){
  if(s.schedule===undefined||!validSchedule(s))s.schedule={open:Object.fromEntries(SCHEDULE.filter(f=>s.highest>=(f.id==='shuffle'?3:4)).map(f=>[f.id,0]))};
  catchUp(s);
 }
-// Events added after the first schedule. Anyone with the whole old office, or far past
-// these levels, gets them at once. newsDue() in events.mjs shows them a single card.
-const ADDED=['card','games'],PAST=200;
+// Added after the first schedule. Anyone with the whole old office, or far past its level, has it at once.
+const ADDED=['card'],PAST=200;
 function catchUp(s){
  const open=s.schedule.open,old=SCHEDULE.filter(f=>!ADDED.includes(f.id));
  if(s.highest>PAST&&open.shifts!==undefined||old.every(f=>open[f.id]===0))for(const id of ADDED)open[id]??=0;
@@ -49,7 +46,7 @@ const plain=x=>!!x&&typeof x==='object'&&Object.getPrototypeOf(x)===Object.proto
 export function validSchedule(s){
  const x=s.schedule;
  return x===undefined||plain(x)&&Object.keys(x).join()==='open'&&plain(x.open)&&
-  Object.entries(x.open).every(([id,n])=>Object.hasOwn(BY_ID,id)&&Number.isSafeInteger(n)&&n>=0&&n<=100000001);
+  Object.entries(x.open).every(([id,n])=>(Object.hasOwn(BY_ID,id)||RETIRED.includes(id))&&Number.isSafeInteger(n)&&n>=0&&n<=100000001);
 }
 const alone=(s,id)=>QUIET_START.includes(id)&&s.highest>=BY_ID[id].at;
 export const isOpen=(s,id)=>!s.schedule||Object.hasOwn(s.schedule.open,id)||alone(s,id);
@@ -87,13 +84,12 @@ const ACTIONS={
  tools:'shop buy window ware tower',staff:'companions coworker equip',payday:'paydays payday try-payday',gold:'collection set item claim-set',streak:'streak',
  hq:'hq things pictures floor inspect-room find studio studio-demo',stamps:'album volume stamp pin bonus stamp-practice',
  mail:'mail mail-demo letter stamp-letter prints sample-prints print-view',daily:'daily start-daily',
- races:'rivals rival quick-race resume-rival',shifts:'shifts shift new-shift shift-reset',
- card:'event-card punch',games:'game'
+ card:'event-card punch'
 };
 const OWNER=Object.fromEntries(Object.entries(ACTIONS).flatMap(([id,list])=>list.split(' ').map(a=>[a,id])));
-export const VIEWS={shredder:'shredder',gold:'gold',expeditions:'trips',wardrobe:'trips',profile:'trips',employee:'events',revenge:'events',campaign:'events'};
+export const VIEWS={shredder:'shredder',gold:'gold',expeditions:'trips',wardrobe:'trips',profile:'trips'};
 // The Events tab opens with the first thing inside it.
-export const DATED=['card','payday','shredder','daily','races','events','games','goals'];
+export const DATED=['card','payday','goals','shredder','daily'];
 export function closedFeature(s,{action,view}){
  if(action==='events')return DATED.some(id=>isOpen(s,id))?null:SCHEDULE.find(f=>DATED.includes(f.id));
  const id=action==='eb-open'?VIEWS[view]:Object.hasOwn(OWNER,action)?OWNER[action]:null;

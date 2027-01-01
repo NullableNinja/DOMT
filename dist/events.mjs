@@ -1,7 +1,7 @@
 // Rules for the time card and the mini game prize. Today's goals are in daygoals.mjs. No drawing here.
 // Everything is filed under the local month or week it belongs to and nothing is ever
 // deleted, so a clock that jumps around finds its old card again and pays each prize once.
-import {isOpen} from './schedule.mjs';
+import {isOpen,RETIRED} from './schedule.mjs';
 import {ownMoves} from './spend.mjs';
 import {countGoals,goalView,validGoals,keepsGoals} from './daygoals.mjs';
 
@@ -13,7 +13,7 @@ const has=(mask,bit)=>Math.floor(mask/bit)%2===1;
 const bits=mask=>{let n=0;for(;mask;mask=Math.floor(mask/2))n+=mask%2;return n};
 
 // Anyone who met one of these knew the busier office.
-const OLD=['daily','races','events','shifts','games'];
+const OLD=['daily',...RETIRED];
 export const TOOLS={cut:'Scissors',cross:'Crosscut',prism:'Confetti'};
 // Every stamp pays. These five pay more, and every other stamp pays SMALL.
 // Older cards paid only these, so each keeps its own bit in the save.
@@ -140,7 +140,7 @@ export const seals=s=>Object.entries(s.events?.cards||{}).filter(([,c])=>has(c.p
 export const gameOfDay=(day=localDay())=>GAME_IDS[day%GAME_IDS.length];
 // Coins the mini games have paid today, and whether a better game could still add to them.
 export const gameCoins=(s,day=localDay())=>s.events?GAME_PRIZES[cardAt(s,day).g.filter(n=>has(n,dateBit(day))).length-1]||0:0;
-export const gamePays=(s,day=localDay())=>!!s.events&&isOpen(s,'games')&&gameCoins(s,day)<GAME_PRIZES.at(-1);
+export const gamePays=(s,day=localDay())=>!!s.events&&s.schedule?.open.games!==undefined&&gameCoins(s,day)<GAME_PRIZES.at(-1);
 // The best game of the day sets the prize. A better one later pays the difference.
 export function finishGame(s,id,score,tier,day=localDay()){
  if(!s.events||!GAME_IDS.includes(id))return {coins:0,best:false};

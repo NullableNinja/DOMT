@@ -18,6 +18,8 @@ import {isOpen,opensText} from './schedule.mjs';
 import {pageHead} from './sheets.mjs';
 import {seals,cardView,CARD} from './events.mjs';
 import {monthSeal,MONTHS} from './events-ui.mjs';
+import {pins as PINS,pin as pinArt} from './weekend.mjs';
+import {pinsWon,pinNext,pinDays} from './pins.mjs';
 
 const range=(n,from=0)=>Array.from({length:n},(_,i)=>i+from);
 const thisMonth=()=>{const d=new Date();return d.getFullYear()*12+d.getMonth()};
@@ -51,8 +53,10 @@ const SETS=[
   name1:i=>printInfo('h'+i).title,hint:(i,s)=>secretAt(s,i)?'Ready to stamp':'Sealed letter',ready:(s,i)=>secretAt(s,i),art:(i,d)=>printArt('h'+i,d),print:'h',pay:{coins:200},go:['mail','Open Night Mail','']},
  {id:'badges',name:'Wrong staff IDs',feature:'mail',how:'Renovate a floor at HQ and a misprinted badge turns up.',ids:()=>range(6,1),has:(s,i)=>ownsPrint(s,'e'+i),
   name1:i=>printInfo('e'+i).title,hint:i=>'Renovate floor '+i,art:(i,d)=>printArt('e'+i,d),print:'e',pay:{coins:200},go:i=>['studio','Renovate '+DEPARTMENTS[i-1].name,'data-id="'+(i-1)+'"']},
- {id:'races',name:'Redline portraits',feature:'races',how:'Beat Redline in a race and keep his portrait.',ids:()=>range(20,1),has:(s,i)=>ownsPrint(s,'r'+i),
-  name1:i=>printInfo('r'+i).title,hint:i=>'Win race '+i,art:(i,d)=>printArt('r'+i,d),print:'r',pay:{coins:300},go:['rivals','See the races','']}
+ {id:'races',name:'Redline portraits',feature:'gold',how:'Redline drops by every 50 levels, from level 55, and leaves a portrait.',ids:()=>range(20,1),has:(s,i)=>ownsPrint(s,'r'+i),
+  name1:i=>printInfo('r'+i).title,hint:i=>'Beat level '+(i*50+5),talk:i=>'r'+i,art:(i,d)=>printArt('r'+i,d),print:'r',pay:{coins:300}},
+ {id:'pins',name:'Redline’s pins',feature:'goals',how:'Finish all three of today’s goals on any 5 days and Redline hands over a pin.',ids:()=>range(6),has:(s,i)=>pinsWon(s).has(i),
+  name1:i=>PINS[i][0],hint:(i,s)=>pinNext(s)===i?pinDays(s)+' of 5 days':'From later days',more:(s,i)=>PINS[i][2],talk:i=>'w'+i,art:i=>pinArt(i),pay:{cross:1}}
 ];
 const BY_ID=Object.assign(Object.create(null),Object.fromEntries(SETS.map(x=>[x.id,x])));
 export const SET_IDS=SETS.map(x=>x.id);
@@ -114,8 +118,10 @@ export function foundCard(s,key,draw,note=''){
  return '<div class="dk-card in-card cl-found" data-found="'+key+'"><span class="dk-tab">You found this!</span><div class="dk-sheet"><div class="cl-case">'+artFor(x,i,draw,s)+'</div><h2>'+x.name1(i)+'</h2>'+
   '<p class="cl-where"><b>'+x.name+(v===undefined?'':' · '+volumeName(v))+'</b><span>'+c.found+' of '+c.total+'</span>'+bar(c.found,c.total)+'</p>'+
   (ready?'<p class="in-kept"><small>Set finished!</small><b>'+prize(x.pay)+'</b></p>':'')+(note?'<p class="cl-note">'+note+'</p>':'')+'</div>'+
+  // Redline's finds come with a short scene, one tap away.
+  (x.talk&&!s.extras?.redline?.[x.talk(i)]?'<button class="dk-go" data-action="found-talk" data-id="'+x.talk(i)+'"'+(ready?' data-set="'+set+'"':'')+'>Redline has something to say</button><button class="cl-link" data-action="found-done"'+(ready?' data-id="'+set+'">Collect it':'>Keep it')+'</button></div>':
   (ready?'<button class="dk-go" data-action="found-done" data-id="'+set+'">Collect it</button>':'<button class="dk-go" data-action="found-done">Keep it</button>')+
-  '<button class="cl-link" data-action="set" data-id="'+set+'">See the set</button></div>';
+  '<button class="cl-link" data-action="set" data-id="'+set+'">See the set</button></div>');
 }
 const volumeName=v=>v<VOLUMES.length?'Volume '+(v+1):'Endless '+(v-VOLUMES.length+1);
 

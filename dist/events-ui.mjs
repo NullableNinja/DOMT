@@ -1,18 +1,18 @@
-// The Events page. The Case of the Week is the headline. Below it: what is on today, the
-// smaller weekly extras behind one line, and this month.
+// The Events page and the time card. The Case of the Week is the headline. Below it: what is
+// new today, and Payday.
 import {today,dayIndex} from './progress.mjs';
 import {icon,worldStyle} from './book.mjs';
 import {gem} from './art.mjs';
 import {coinArt} from './cashart.mjs';
-import {weekSummary} from './weekend.mjs';
 import {isOpen,opensText} from './schedule.mjs';
-import {cardView,seals,freshStamp,prizeText,SMALL,GAME_PRIZES,days,gameOfDay,gamePays,gameCoins,GAME_IDS} from './events.mjs';
-import {GAMES} from './minigames.mjs';
+import {cardView,freshStamp,prizeText,SMALL,days} from './events.mjs';
+import {goalView} from './daygoals.mjs';
+import {unfinished} from './retired.mjs';
+import {clockArt} from './clockart.mjs';
 import {goalsCard} from './daygoals-ui.mjs';
 import {caseCard} from './caseweek-ui.mjs';
 import {caseView} from './caseweek.mjs';
 import {paydayInfo} from './payday.mjs';
-import {rivalInfo,rivalOpen,rivalWon} from './rival.mjs';
 
 export const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const toolIcon={cut:4,cross:5,prism:6};
@@ -32,11 +32,6 @@ function item({id,art,name,line,meter='',prize='',button='',done=false}){
 }
 const closed=(s,id,name,art)=>'<article class="ev-item later"><div class="ev-art" aria-hidden="true">'+art+'</div><div class="ev-text"><h3>'+name+'</h3><p>'+opensText(s,id)+'</p></div></article>';
 
-// One thing at a time wears red: the next thing to play.
-function choose(list){
- const pick=list.find(x=>x.open);
- return x=>x===pick?'red':x.open?'':'plain';
-}
 // Every slot shows what it pays. A win stamps the next one and pays it on the spot.
 export function timeCard(s,draw,tone,date){
  const day=dayIndex(date),month=date.getFullYear()*12+date.getMonth(),v=cardView(s,day),short=MONTHS[month%12].slice(0,3),n=v.list.length,fresh=freshStamp();
@@ -52,50 +47,31 @@ export function timeCard(s,draw,tone,date){
   (v.stamped||!v.next?'':go('Play level '+s.highest,'data-action="resume"',tone))+
   '<p class="ev-fine">Every stamp pays. Any days count, and days off cost nothing.</p></article>';
 }
-// Things with no closing date: Payday rooms still to play and Redline's races.
-function anyDay(s,draw,tone){
- const out=[],ids=[-1,...Object.keys(s.stars).filter(l=>l%10===0&&s.stars[l]).map(l=>l/10)],left=ids.filter(i=>s.paydays?.[i]==null).length,half=s.payday?.status==='playing'&&s.payday.turn;
- if(isOpen(s,'payday'))out.push(item({id:'payday',art:coinArt(),name:'Payday',line:half?paydayInfo(s.payday.payday).name+' is half played.':left?left+(left===1?' room':' rooms')+' to empty.':'Every room is empty. Beat a boss for the next one.',done:!left&&!half,button:go(half?'Continue':left?'Play':'Open','data-action="paydays"',tone)}));
- if(isOpen(s,'races')){const open=Array.from({length:20},(_,i)=>i+1).filter(i=>rivalOpen(s,i)),won=open.filter(i=>rivalWon(s,i)).length,next=open.find(i=>!rivalWon(s,i));
-  out.push(item({id:'races',art:draw(24),name:'Redline’s races',line:(next?rivalInfo(next).name+' is open. ':'')+won+' of 20 portraits won.',done:won===20,button:go(next?'Race':'Open','data-action="rivals"',tone)}))}
- return out.join('');
+// Payday rooms still to empty. They have no closing date.
+function payday(s,tone){
+ const left=[-1,...Object.keys(s.stars).filter(l=>l%10===0&&s.stars[l]).map(l=>l/10)].filter(i=>s.paydays?.[i]==null).length,half=s.payday?.status==='playing'&&s.payday.turn;
+ return item({id:'payday',art:coinArt(),name:'Payday',line:half?paydayInfo(s.payday.payday).name+' is half played.':left?left+(left===1?' room':' rooms')+' to empty.':'Every room is empty. Beat a boss for the next one.',done:!left&&!half,button:go(half?'Continue':left?'Play':'Open','data-action="paydays"',tone)});
 }
+// Short on purpose: this week's story, what is new today, and Payday. One button is red.
 export function eventsPage(s,draw,date=new Date()){
- const index=dayIndex(date),weekday=(date.getDay()+6)%7,day=isOpen(s,'daily')?today(s,index):null;
- const games=isOpen(s,'games'),pays=games&&gamePays(s,index),won=gameCoins(s,index),game=GAMES[gameOfDay(index)];
- const weekly=isOpen(s,'events'),summary=weekly?weekSummary(s):{},card=isOpen(s,'card')?cardView(s,index):null;
- const staffDone=/^Top honors/.test(summary.employee),revengeOpen=/^Stage/.test(summary.revenge);
- const list={card:{open:!!card&&!card.stamped},daily:{open:!!day&&!day.won},game:{open:pays&&!won},employee:{open:weekly&&!staffDone},revenge:{open:weekly&&revengeOpen}};
- // The case card has the page's red button while it is open.
- const tone=isOpen(s,'shredder')&&!caseView(s,index).done?x=>x.open?'':'plain':choose([list.daily,list.card,list.game,list.revenge,list.employee]);
- const resume=s.challenge?.status==='playing'&&s.challenge.day===index;
- const todayRows=[
+ const index=dayIndex(date),day=isOpen(s,'daily')?today(s,index):null,card=isOpen(s,'card')?cardView(s,index):null;
+ const resume=s.challenge?.status==='playing'&&s.challenge.day===index,story=isOpen(s,'shredder');
+ let red=story&&!caseView(s,index).done;
+ const tone=open=>open&&!red?(red=true,'red'):open?'':'plain';
+ const rows=[
+  goalsCard(s,draw,index),
+  ...unfinished(s,index).map(([name,attrs])=>item({id:'unfinished',art:icon(0),name,line:'You were in the middle of this.',button:go('Finish it',attrs,tone(true))})),
   day?item({id:'daily',art:icon(1),name:'Case of the Day',line:day.won?'Solved. Best score '+day.best.toLocaleString()+'.':'One new puzzle, one free fold.',done:day.won,
    prize:chip({coins:70+10*Math.min(5,s.days.last===index-1?s.days.run+1:s.days.last===index?s.days.run:1)},day.won?'Paid ✓':''),
-   button:go(day.won?'Open':resume?'Continue':'Play',day.won?'data-action="daily"':'data-action="start-daily"',tone(list.daily))}):'',
-  goalsCard(s,draw,index),
-  games?item({id:'game',art:game.art,name:game.name,line:pays?won?'Beat today’s best for more.':'Your best game today pays.':'Prize collected. Play for fun.',done:!pays,
-   prize:pays?'<span class="ev-prize">'+coinArt()+'<b>'+(won?'Up to '+(GAME_PRIZES.at(-1)-won)+' more':GAME_PRIZES[0]+' to '+GAME_PRIZES.at(-1)+' coins')+'</b></span>':chip({},'Paid ✓'),
-   button:go(pays?'Play':'Play again','data-action="game" data-id="'+gameOfDay(index)+'"',tone(list.game))})+
-   '<div class="tb-pair ev-more">'+GAME_IDS.filter(id=>id!==gameOfDay(index)).map(id=>'<button class="tb-plain" data-action="game" data-id="'+id+'">'+GAMES[id].name+'</button>').join('')+'</div>':''
+   button:go(day.won?'Open':resume?'Continue':'Play',day.won?'data-action="daily"':'data-action="start-daily"',tone(!day.won))}):'',
+  card?item({id:'card',art:'<span class="tc-clock">'+clockArt(date)+'</span>',name:'Time card',line:days(card.list.length)+' this month.'+(card.stamped?' Stamped today.':card.next?' Today’s stamp: '+prizeText(card.next)+'.':''),done:card.stamped,
+   button:go('Open','data-action="punch"',tone(!card.stamped&&!goalView(s,index)))}):''
  ].filter(Boolean);
- const weekRows=[
-  ...(weekly?[item({id:'employee',art:draw(2),name:'Employee of the Week',line:staffDone?'Top of the office! Nice.':(summary.employee.match(/\d/)?.[0]||0)+' of 3 scores beaten.',done:staffDone,
-   prize:chip({coins:65},staffDone?'Paid ✓':''),button:go(staffDone?'Open':'Race','data-action="eb-open" data-view="employee" data-demo="0"',tone(list.employee))}),
-  item({id:'revenge',art:draw(24),name:'Redline’s Revenge',line:revengeOpen?summary.revenge+'.':weekday<4?'Friday to Sunday. Practice any day.':'Weekend cleared!',done:weekday>=4&&!revengeOpen,
-   prize:chip({coins:50},weekday>=4&&!revengeOpen?'Paid ✓':''),button:go(revengeOpen?'Battle':weekday<4?'Practice':'Open','data-action="eb-open" data-view="revenge" data-demo="0"',tone(list.revenge))})]:
-   [])
- ].filter(Boolean);
- const kept=seals(s),extras=weekly?'2 contests':'';
- const any=anyDay(s,draw,'plain');
  // Only the next thing to open is announced. A page of closed doors helps nobody.
- const later=[['daily','Case of the Day',icon(1)],['events','Weekly contests',draw(24)],['card','Time card',icon(1)],['games','Mini games',gem(1,'plane')]].find(([id])=>!isOpen(s,id));
+ const later=[['goals','Today’s goals',gem(3,'row')],['shredder','Case of the Week',icon(0)],['daily','Case of the Day',icon(1)]].find(([id])=>!isOpen(s,id));
  return '<section class="tb ev" style="'+worldStyle(0)+'"><header class="tb-head"><h1 class="tb-sign">Events</h1></header>'+
-  (isOpen(s,'shredder')?caseCard(s,draw,index):'')+
-  (todayRows.length?'<h2 class="tb-label" id="ev-today">Today<span>'+date.toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'})+'</span></h2>'+todayRows.join(''):'')+
-  (weekRows.length?'<details class="cw-extras" id="ev-week"><summary><b>Weekly extras</b><small>'+extras+'</small></summary>'+weekRows.join('')+'</details>':'')+
-  (card?'<h2 class="tb-label" id="ev-month">This month</h2>'+timeCard(s,draw,tone(list.card),date):'')+
-  (any?'<h2 class="tb-label" id="ev-any">Any day</h2>'+any:'')+
-  (later?closed(s,...later):'')+
-  (kept.length&&isOpen(s,'gold')?'<button class="ev-seals" data-action="set" data-id="months"><b>Month seals · '+kept.length+'</b><span>'+monthSeal(kept.at(-1))+'<i aria-hidden="true">›</i></span></button>':'')+'</section>';
+  (story?caseCard(s,draw,index):'')+
+  (rows.length?'<h2 class="tb-label">Today<span>'+date.toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'})+'</span></h2>'+rows.join(''):'')+
+  (isOpen(s,'payday')?'<h2 class="tb-label">Any day</h2>'+payday(s,tone(false)):'')+
+  (later?closed(s,...later):'')+'</section>';
 }

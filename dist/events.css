@@ -31,7 +31,6 @@
 .ev-stamp small{font:800 13px/.9 var(--copy-font);text-transform:uppercase;letter-spacing:-.02em}.ev-stamp b{font:900 19px/.95 var(--title-font)}
 .ev-seal{position:relative;display:inline-grid;place-items:center;width:58px;height:58px}.ev-seal svg{position:absolute;inset:0;width:100%!important;height:100%!important}.ev-seal .gem{position:relative;inset:auto;width:52%;height:52%;transform:none}
 .ev-gift .ev-seal{width:40px;height:40px}.gift.on .ev-gift .ev-seal{width:28px;height:28px}
-#app .ev-seals{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:64px;padding:6px 14px;border:0;border-radius:10px;background:#0a746b;box-shadow:0 4px 0 #04453f;color:#fff8ea;text-align:left}.ev-seals b{font:800 20px/1.1 var(--title-font)}.ev-seals>span{display:flex;align-items:center;gap:10px}.ev-seals>span>i{font:800 26px/1 var(--title-font)}
 @media(max-width:350px){.ev-card h3{font-size:19px}.ev-card ol{gap:5px}.ev-item{padding-inline:8px 10px}#app .ev-go{min-width:96px;padding-inline:8px}.ev-item{grid-template-columns:52px minmax(0,1fr)}.ev-art{width:52px;height:52px;font-size:44px}.ev-art :is(.creature,.gem){width:52px;height:52px}.ev-prize b{font-size:15px}.ev-stamp b{font-size:16px}.ev .tb-label span{font-size:14px}}
 
 /* ---- Mini games: a desk of their own, the same in both themes ---- */
@@ -135,3 +134,5 @@ body[data-page=game] #app :is(.topbar,.navigation){display:none!important}
 /* Over a result sheet the note sits at the top, clear of the buttons. */
 body:has(#modal :is(.dk-dialog.sheet,.dk-closed)) .toast{bottom:auto;top:calc(16px + env(safe-area-inset-top))}
 .still .ev *{animation:none!important}
+
+.tc-clock .pc-art{width:60px;height:58px}

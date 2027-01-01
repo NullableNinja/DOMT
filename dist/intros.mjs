@@ -8,7 +8,6 @@ import {ballArt,litTiles} from './ball.mjs';
 import {caseExhibit} from './caseweek-ui.mjs';
 import {COMP,officeStatus} from './office.mjs';
 import {availableSecrets,mailArt} from './overtime.mjs';
-import {rivalOpen} from './rival.mjs';
 import {opensText} from './schedule.mjs';
 import {clockArt} from './punch.mjs';
 const count=(n,one,many=one+'s')=>n?n+' '+(n===1?one:many):'';
@@ -33,11 +32,7 @@ const CARDS={
  trips:{text:'Send a coworker on a trip from the Staff tab and they come back with a prize.',art:(s,draw)=>draw(hired(s).at(-1)??0)},
  mail:{text:'Strange letters arrive after closing. Read them at HQ, under My things.',art:()=>'<span class="in-mail">'+mailArt(1)+'</span>',label:'Waiting for you',kept:s=>count(availableSecrets(s).filter(i=>!s.extras.read[i]).length,'letter')},
  daily:{text:'The Events tab has a new puzzle every day.',art:()=>icon(1)},
- races:{text:'Redline thinks he can outscore you, so race him from the Events tab.',art:(s,draw)=>draw(24),label:'Open now',kept:s=>count(Array.from({length:20},(_,i)=>i+1).filter(i=>rivalOpen(s,i)).length,'race')},
- events:{text:'Two extras on the Events tab: a nine-move contest all week and a visit from Redline every weekend.',art:(s,draw)=>draw(24)},
- shifts:{text:'Try the Shifts tab when you want a longer run with its own rules.',art:()=>icon(6)},
  card:{text:'Your first win each day stamps your card, and every stamp pays. Missing a day costs nothing.',art:()=>clockArt()},
- games:{text:'Three quick paper games are on the Events tab, and your best game each day pays coins.',art:()=>gem(1,'plane')},
  goals:{text:'Three small goals a day, met by playing your usual levels. Each one pays on the spot.',art:()=>icon(7)}
 };
 const hired=s=>Object.keys(s.companions).map(Number).filter(i=>i);

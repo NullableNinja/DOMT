@@ -61,7 +61,7 @@ const wealth=s=>[s.coins,s.boosts.cut,s.boosts.cross,s.boosts.prism];
 {const day=at(2027,2,10),s=fresh(200,day);
  assert.ok(gamePays(s,day));assert.deepEqual(finishGame(s,'rush',0,0,day),{coins:GAME_PRIZES[0],best:false});assert.ok(gamePays(s,day));assert.equal(finishGame(clone(s),'rush',1,0,day).coins,0);
  assert.deepEqual(finishGame(s,'plane',1500,2,day),{coins:15,best:true});assert.ok(!gamePays(s,day));assert.deepEqual(finishGame(s,'plane',900,1,day),{coins:0,best:false});assert.equal(s.coins,25);assert.equal(gameCoins(s,day),25);
- const steps=fresh(200,day);assert.deepEqual([1,0,1,2,2].map(t=>finishGame(steps,'rush',5,t,day).coins),[15,0,0,10,0]);assert.ok(validEvents(steps));
+ const steps=fresh(200,day);steps.schedule.open.games=0;assert.deepEqual([1,0,1,2,2].map(t=>finishGame(steps,'rush',5,t,day).coins),[15,0,0,10,0]);assert.ok(validEvents(steps));
  assert.equal(finishGame(clone(s),'peel',9,2,day+1).coins,25);
  const back=clone(s);assert.equal(finishGame(back,'peel',9,2,day-1).coins,25);assert.equal(finishGame(back,'peel',9,2,day).coins,0);assert.equal(finishGame(back,'peel',9,2,day-1).coins,0);
  assert.equal(cardView(s,day).list.length,0,'a mini game is not a level');

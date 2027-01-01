@@ -4,7 +4,6 @@ import {icon} from './book.mjs';
 import {gem} from './art.mjs';
 import {coinArt} from './cashart.mjs';
 import {paydayInfo} from './payday.mjs';
-import {rivalInfo,rivalOpen,rivalWon} from './rival.mjs';
 import {availableSecrets} from './overtime.mjs';
 import {staffSummary} from './staffbenefits.mjs';
 import {isOpen} from './schedule.mjs';
@@ -32,11 +31,6 @@ export function nudges(save,draw=()=>''){
  }
  const mail=isOpen(save,'mail')&&availableSecrets(save).filter(i=>!save.extras.read[i]).length;
  if(mail)out.push(due('mail',icon(1),'Night Mail',mail+' unread letter'+(mail===1?'':'s'),'data-action="mail"'));
- if(isOpen(save,'races'))for(let id=20;id>0;id--){
-  if(!rivalOpen(save,id))continue;
-  if(!rivalWon(save,id)&&save.highest-rivalInfo(id).level<=10)out.push(due('race',draw(24),'Race Redline',rivalInfo(id).name,'data-action="rivals"'));
-  break;
- }
  return out;
 }
 const mapIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 7l4-4 4 4M8 17l4 4 4-4M12 3v18"/></svg>';
