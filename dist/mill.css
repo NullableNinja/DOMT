@@ -1,6 +1,7 @@
 /* The Mill. Water is blue, a channel is a groove in the card, and red pencil means no. */
 .mill .punch-tab svg,.mill-lump svg{width:100%;height:100%;display:block}
-.mill:is(.spring,.wheel,.reject) .punch-tab{width:60%;background:#fff4d5;border-radius:50%}
+/* The ring and the cell color say what it is. The tab stays in its corner, clear of the piece. */
+.mill:is(.spring,.wheel,.reject) .punch-tab{width:44%;min-width:16px;top:-3px;left:-3px;background:#fff4d5;border-radius:50%}
 .cell .concept-mark.mill.channel,.cell .concept-mark.mill.spring{z-index:0;inset:3%;border:0;border-radius:22%;background:#6b4a35;box-shadow:inset 0 3px 4px #2a1620b0}
 .cell .concept-mark.mill.wet{background:#2c9ee0;box-shadow:inset 0 2px 3px #0c4f86a0,inset 0 0 0 2px #8fdcff}
 .cell .concept-mark.mill.spring{z-index:4;background:none;box-shadow:none}
@@ -16,7 +17,7 @@
 .mill-size{position:absolute;z-index:5;left:50%;bottom:3%;display:flex;gap:2px;padding:2px 3px;border-radius:9px;background:#3a1b20;transform:translateX(-50%);pointer-events:none}
 .mill-size i{width:5px;height:5px;border-radius:50%;background:#8c6f72}.mill-size i.on{background:#6ff0c4}
 .cell:has(>.mill.wheel){background:#8a5426}
-.mill.wheel .punch-tab{width:68%;top:-12%;left:-12%;background:#fff4d5}
+.mill.wheel .punch-tab{width:48%}
 .mill.wheel.punched .mill-turn,.terrain-pulse .mill.wheel .mill-turn{transform-origin:12px 12px;animation:mill-turn 1.4s linear infinite}
 .terrain-pulse>.mill.wet{filter:brightness(1.25)}
 @keyframes mill-turn{to{transform:rotate(360deg)}}
@@ -26,6 +27,6 @@
 .terrain-pulse .mill-lump{animation:mill-squash .32s ease-out}
 @keyframes mill-squash{30%{transform:scale(1.22,.78)}65%{transform:scale(.92,1.12)}}
 .cell .concept-mark.mill.reject{border:3px dashed #d3222b;box-shadow:0 0 0 1px #fff4d5,inset 0 0 0 1px #fff4d5}
-.mill.reject .punch-tab{width:46%;border-color:#8f1219}
+.mill.reject .punch-tab{width:40%;border-color:#8f1219}
 .still .mill *,.still .mill-lump{animation:none!important}
 @media (prefers-reduced-motion:reduce){.mill *,.mill-lump{animation:none!important}}
