@@ -332,9 +332,11 @@ body[data-page=play] .round:active{transform:translateY(2px)}
 .cell .concept-mark.press.bed.l{border-left:3px solid #c3d0e4}.cell .concept-mark.press.bed.r{border-right:3px solid #c3d0e4}
 .press .bed-ring{position:absolute;inset:5%;border:3px solid #ffce4f;border-radius:24%;box-shadow:0 0 0 1px #3a1b20,inset 0 0 0 1px #3a1b20}
 .press .bed-tag{position:absolute;z-index:1;top:-34%;left:50%;display:flex;align-items:center;gap:2px;height:46%;min-height:20px;padding:0 5px 0 3px;transform:translateX(-50%);background:#fff4d5;border:1px solid #3a1b20;border-radius:6px;box-shadow:0 1px 2px #28122d99}
+.cell:has(>.press .bed-tag){z-index:8}
 .press .bed-tag svg{width:auto;height:88%;aspect-ratio:1}
 .press .bed-tag b{color:#3a1b20;font:900 clamp(13px,3.7vw,17px)/1 var(--title-font,system-ui);white-space:nowrap}
-.press-strip{display:flex;justify-content:center;gap:2px;margin:1px 0 3px}
+.goal-title:has(+.press-strip){display:none}
+.press-strip{display:flex;gap:3px;margin:1px 0 3px 2px}
 .press-strip i{display:grid;place-items:center;flex:0 1 24px;min-width:15px;height:26px;border:1px solid #3a1b20;border-radius:4px;background:#fff4d5;color:#3a1b20;font:900 17px/1 var(--title-font,system-ui)}
 .press-strip .type-0{height:21px;align-self:end;font-size:15px}
 .press-strip .type-2{background:#ffce4f}
