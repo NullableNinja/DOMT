@@ -99,3 +99,15 @@ html:not(.large) :is(.dk-open,.dk-shut){display:none}
 @media(max-width:350px){.large #modal .dialog.sheet{zoom:1.07}}
 .large #modal .dk-end .dk-loot{flex-wrap:wrap;overflow:visible}
 @media(max-width:350px){.large #modal .dk-actions .dk-go{font-size:22px;white-space:nowrap}}
+
+/* ---- Readability ---- */
+/* The moon was nearly as dark as its square. A paper tint lifts it, so shape alone is enough. */
+.gem.c4:not(.special)::before{background:linear-gradient(#ffffff3d,#ffffff3d),url(reference-pieces.webp) var(--ref-pos)/var(--ref-size) no-repeat}
+/* Keyboard focus is white with a dark edge. A picked piece stays gold. */
+#app .dk .board .cell:focus-visible{outline:3px solid #fff;outline-offset:0;box-shadow:0 0 0 5px #1a1120;z-index:7}
+#app .dk .board .cell.selected:focus-visible{outline-color:var(--sun)}
+#modal .dialog h2>small,.dk-tab small{color:#fff}
+#modal .setting:has(small){padding:7px 0}
+/* The free tools were pale on pale in the light theme. */
+.dk-tool path[fill]:not([fill=none]){stroke:#8f6c3c;stroke-width:1}
+[data-theme=light] .dk-tool path[fill=none]{stroke:#0b7a6f}

@@ -25,3 +25,43 @@ export function setDrawer(kit,open){
  kit.classList.toggle('tools-open',open);
  if(document.documentElement.classList.contains('large'))kit.querySelector(open?'.dk-tools button:not(:disabled)':'.dk-open')?.focus({preventScroll:true});
 }
+
+/* ---- Keyboard and screen readers ---- */
+export const BOARD_HELP='Arrow keys move around. Shift and an arrow swaps two pieces. Enter picks a piece or fires a power. Press I to look closer.';
+// Where a space sits, counted from the first row and column on screen.
+export function place(s,i){const b=bounds(s);return 'row '+(Math.floor(i/s.n)-b.top+1)+' column '+(i%s.n-b.left+1)}
+place.size=s=>{const b=bounds(s);return (b.bottom-b.top+1)+' rows, '+(b.right-b.left+1)+' columns'};
+const ways={ArrowLeft:[0,-1],ArrowRight:[0,1],ArrowUp:[-1,0],ArrowDown:[1,0]};
+// The next space that way, jumping over gaps. -1 when there is none, null for any other key.
+// With `beside`, only the very next space counts.
+export function step(s,i,key,beside=false){
+ const way=Object.hasOwn(ways,key)?ways[key]:null;if(!way)return null;
+ let r=Math.floor(i/s.n)+way[0],c=i%s.n+way[1];
+ for(;r>=0&&c>=0&&r<s.n&&c<s.n;r+=way[0],c+=way[1]){
+  if(s.mask[r*s.n+c])return r*s.n+c;
+  if(beside)return -1;
+ }
+ return -1;
+}
+// One stop for the Tab key, not eighty-one. It follows the player around the board.
+let cursor=0;
+export function setCursor(board,s,at){
+ if(at!=null)cursor=+at;
+ if(!s.mask[cursor])cursor=s.mask.findIndex(Boolean);
+ for(const el of board.querySelectorAll('.cell[tabindex="0"]'))if(el!==board.children[cursor])el.tabIndex=-1;
+ const el=board.children[cursor];if(el)el.tabIndex=0;
+}
+// What a move did, in one breath.
+export function spoken(frames,changes,after){
+ const waves=frames.filter(f=>f.kind==='clear'&&f.indices?.length),n=waves.reduce((sum,f)=>sum+f.indices.length,0);
+ return [n?'Cleared '+n+(waves.length>1?' in '+waves.length+' waves':''):'',...changes,
+  after.status==='playing'?after.moves+(after.moves===1?' move left':' moves left'):''].filter(Boolean).join('. ')+'.';
+}
+// Closing a card puts the focus back where the player left it.
+let held=null;
+export function holdFocus(){const el=document.activeElement;held=el&&el!==document.body?{el,cell:el.closest?.('.cell')?.dataset.i,action:el.dataset?.action}:null}
+export function giveFocusBack(){
+ const h=held;held=null;if(!h)return;
+ const el=h.el.isConnected?h.el:h.cell!=null?document.querySelector('#board .cell[data-i="'+h.cell+'"]'):h.action?document.querySelector('#app [data-action="'+h.action+'"]'):null;
+ el?.focus({preventScroll:true});
+}

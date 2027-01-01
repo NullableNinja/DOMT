@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {makeLevel} from './dist/engine.mjs';
-import {bounds,frameBoard} from './dist/pieces.mjs';
+import {bounds,frameBoard,step,place,spoken} from './dist/pieces.mjs';
 import {readSave,encodeSave} from './dist/transfer.mjs';
 import {init,prepBoard,today} from './dist/progress.mjs';
 import {prepareExtras} from './dist/overtime.mjs';
@@ -30,6 +30,22 @@ const load=x=>readSave(new Blob([encodeSave(x)])),wide=structuredClone(save);
 assert.equal((await load(save)).settings.large,undefined);
 wide.settings.large=true;assert.equal((await load(wide)).settings.large,true);
 for(const bad of ['yes',1,null,{}]){wide.settings.large=bad;await assert.rejects(async()=>load(wide))}
+
+// Keyboard steps jump gaps, stop at the edge, and every usable space can be reached.
+for(const level of [5,62,99,105,166,279,400]){
+ const s=makeLevel(level),first=s.mask.findIndex(Boolean),seen=new Set([first]),todo=[first];
+ while(todo.length){const i=todo.pop();for(const key of ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown']){
+  const to=step(s,i,key),near=step(s,i,key,true);
+  assert(to===-1||s.mask[to]);assert(near===-1||near===to);
+  if(to>=0&&!seen.has(to)){seen.add(to);todo.push(to)}
+ }}
+ assert.equal(seen.size,s.mask.filter(Boolean).length,'keyboard misses a space on '+level);
+ assert.equal(step(s,first,'Enter'),null);assert.equal(step(s,first,'toString'),null);
+ assert.match(place(s,first),/^row 1 column \d$/);
+}
+const clear=n=>({kind:'clear',indices:Array(n).fill(0)});
+assert.equal(spoken([clear(4),{kind:'fall'},clear(3)],['Ink 2 of 9'],{status:'playing',moves:1}),'Cleared 7 in 2 waves. Ink 2 of 9. 1 move left.');
+assert.equal(spoken([],[],{status:'playing',moves:12}),'12 moves left.');
 
 // Both files ship and load last.
 const html=readFileSync('dist/index.html','utf8');
