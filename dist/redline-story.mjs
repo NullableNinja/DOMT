@@ -415,6 +415,8 @@ export const SCENES=[
  ...RACES.map((rest,i)=>entry('r'+(i+1),4,5+i*50,'Race '+(i+1),rest)),
  ...WEEKENDS.map((rest,i)=>entry('w'+i,5,0,'Weekend '+(i+1),rest))
 ];
+// Redline leaves portrait 1 after level 55, portrait 2 after 105, and so on.
+export const portraitAt=i=>i*50+5;
 export const REVIEW_LEVELS=REVIEWS.map(r=>r[0]);
 const byId=new Map(SCENES.map(s=>[s.id,s]));
 export const sceneById=id=>byId.get(id);
@@ -513,7 +515,7 @@ export function playScene(root){
 export const epilogue=scene=>'<div class="rs-after">'+scene.after.map(line=>'<p class="rs-said '+line.who+'">'+words(line)+'</p>').join('')+'</div>';
 
 /* ---- Redline’s file, opened from the Stamps page ---- */
-const beaten=(save,x)=>x.id[0]==='b'?!!save.stars?.[x.level]:x.id[0]==='r'?(save.extras?.rivals?.[x.id.slice(1)]??0)>0||!!save.stars?.[x.level]||!!save.extras?.redline?.[x.id]:!!save.extras?.redline?.[x.id]||pinsWon(save).has(+x.id.slice(1));
+const beaten=(save,x)=>x.id[0]==='b'?!!save.stars?.[x.level]:x.id[0]==='r'?(save.extras?.rivals?.[x.id.slice(1)]??0)>0||!!save.stars?.[portraitAt(+x.id.slice(1))]||!!save.extras?.redline?.[x.id]:!!save.extras?.redline?.[x.id]||pinsWon(save).has(+x.id.slice(1));
 export const fileEntries=save=>SCENES.filter(x=>beaten(save,x));
 export const storySoFar=save=>fileEntries(save).filter(x=>x.act<4).at(-1)?.recap||'';
 export function redlineFile(save,creature){

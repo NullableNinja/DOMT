@@ -30,7 +30,7 @@ const pages=s=>({
  Map:homeView(s,draw)+storeyHTML(s,Math.floor((s.highest-1)/10),draw)+worldsCard(s,0),
  Events:eventsPage(s,draw),HQ:headquarters(s,0,draw),'My things':thingsPage(s,draw),Staff:staffRoom(s,draw,tools,'',staffDoors(s,draw)),Settings:settings,
 });
-const inner=s=>({...Object.fromEntries(routes.map(v=>[v,benefitsPage(s,draw,v,false)])),daily:dailyView(s),collection:albumPage(s,draw),golden:setPage(s,'gold',draw),foil:itemCard(s,'gold-0',draw),mail:mailPage(s),prints:printsPage(s,draw),story:storyScroll(s,false,draw),popups:theaterSample(0,draw),pictures:journal(s,false),medals:journal(s,true),training:school(s,'lessons'),studio:studio(s,0,false,draw)});
+const inner=s=>({...Object.fromEntries(routes.filter(v=>!['employee','revenge'].includes(v)).map(v=>[v,benefitsPage(s,draw,v,false)])),daily:dailyView(s),collection:albumPage(s,draw),golden:setPage(s,'gold',draw),foil:itemCard(s,'gold-0',draw),mail:mailPage(s),prints:printsPage(s,draw),story:storyScroll(s,false,draw),popups:theaterSample(0,draw),pictures:journal(s,false),medals:journal(s,true),training:school(s,'lessons'),studio:studio(s,0,false,draw)});
 const has=(html,{action,view,id})=>id?html.includes('data-action="'+action+'" data-id="'+id+'"'):new RegExp('<button[^>]*data-action="'+action+'"'+(view?'[^>]*data-view="'+view+'"':'')).test(html)||html.includes("plain('"+action+"'")||html.includes("'"+action+"',")||action==='install'&&html.includes('installLink()');
 
 const s=at(160),now=pages(s),deep=inner(s);
@@ -69,7 +69,7 @@ assert.equal(index.match(/data-tab="/g).length,4);assert.match(app,/case '#race'
 // Each page lights one tab.
 assert.match(index,/data-action="events" data-tab="daily">.*?<span>Events<\/span>/);assert.match(index,/data-tab="map">.*?<span>Map<\/span>/);
 for(const [page,view,tab] of [['play','','map'],['things','','hq'],['set','','hq'],['mail','','hq'],['benefits','wardrobe','hq'],['benefits','gold','hq'],['benefits','expeditions','companions'],['benefits','shredder','hq'],['benefits','assist',''],['train','','']])assert.equal(tabOf(page,view),tab,page+view);
-for(const v of routes)assert.ok(BACK[v]||['employee','revenge'].includes(v));
+for(const v of routes)assert.ok(BACK[v]);
 // Doors open with the schedule. At every point along it, nothing that is open is out of reach.
 {const open={};
  for(const f of SCHEDULE){

@@ -14,7 +14,7 @@ import {rosette} from './benefits-ui.mjs';
 // The tab that lights up for each page.
 const INSIDE={map:['play'],daily:['events'],hq:['things','pictures','medals','storybook','showtime','collection','set','album','mail','prints','studio'],companions:[]};
 // Detail screens that once hung off the Benefits page. Each goes back to its new home.
-export const BACK={shredder:'things',gold:'collection',expeditions:'companions',profile:'companions',wardrobe:'things',assist:'settings',campaign:'map'};
+export const BACK={employee:'events',revenge:'events',shredder:'things',gold:'collection',expeditions:'companions',profile:'companions',wardrobe:'things',assist:'settings',campaign:'map'};
 const tabFor={events:'daily',collection:'hq',companions:'companions',things:'hq'};
 export const tabOf=(page,view='')=>page==='benefits'?tabFor[BACK[view]]||'':Object.hasOwn(INSIDE,page)?page:Object.keys(INSIDE).find(t=>INSIDE[t].includes(page))||'';
 

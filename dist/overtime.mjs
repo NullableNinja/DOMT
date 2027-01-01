@@ -4,7 +4,7 @@ import {isOpen,opensText} from './schedule.mjs';
 import {stage} from './theater.mjs';
 import {VOLUMES,REGIONS,DEPARTMENTS} from './office.mjs';
 import {rivalInfo,rivalWon} from './rival.mjs';
-import {REVIEW_LEVELS} from './redline-story.mjs';
+import {REVIEW_LEVELS,portraitAt} from './redline-story.mjs';
 import {roomCount,roomTier} from './renovate.mjs';
 import {stampArt} from './album.mjs';
 import {pageHead,plain,pair} from './sheets.mjs';
@@ -74,7 +74,7 @@ export const printIds=[...series(20,i=>'r'+i),...series(12,i=>'h'+i),...series(6
 export function ownsPrint(s,id){
  if(!printIds.includes(id))return false;
  const i=+id.slice(1);
- return id[0]==='r'?rivalWon(s,i)||!!s.stars[rivalInfo(i).level]:id[0]==='h'?!!s.extras.read[i]:!!roomTier(s,i-1)
+ return id[0]==='r'?rivalWon(s,i)||!!s.stars[portraitAt(i)]:id[0]==='h'?!!s.extras.read[i]:!!roomTier(s,i-1)
 }
 const rush=['High Filing','The Other Penny','Dress Rehearsal','By the Book','Plug & Pray','Rolling Stock','Indoor Weather','Pocket Change','Soup Supervisor','Pirate Radio','Battery Included','Last Orders','Snowed In','Open Drawer','Clocked Out','Two Lights','Quiet, Please','Maximum Approval','A Little Behind','Paid Vacation'];
 const mistakes=[
@@ -91,7 +91,7 @@ export function printInfo(id){
  const type=r?'Rival portrait':h?'Holographic stamp':'Incorrect ID';
  const sub=r?VOLUMES[i-1]:h?'Night Mail':m[2];
  const detail=r?rivalInfo(i).quote:h?'The postmark only appears when the light hits the paper.':m[3];
- const how=r?'Beat level '+rivalInfo(i).level+'.':h?'Open and stamp Night Mail '+pad(i)+'.':'Install one renovation in '+DEPARTMENTS[i-1].name+'.';
+ const how=r?'Beat level '+portraitAt(i)+'.':h?'Open and stamp Night Mail '+pad(i)+'.':'Install one renovation in '+DEPARTMENTS[i-1].name+'.';
  return {i,t,title,type,sub,detail,how}
 }
 function redPortrait(i){

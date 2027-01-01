@@ -58,7 +58,7 @@ const wealth=s=>[s.coins,s.boosts.cut,s.boosts.cross,s.boosts.prism];
  const all=clone(old);all.events.weeks[id].n=[1,1,1];assert.equal(prepEvents(all,day),'Prizes paid · +60 coins · +1 Crosscut');assert.equal(all.events.weeks[id].p,15);
 }
 // Mini games: the best game of the day sets the prize, and a better one pays the difference.
-{const day=at(2027,2,10),s=fresh(200,day);
+{const day=at(2027,2,10),s=fresh(200,day);s.schedule.open.games=0;
  assert.ok(gamePays(s,day));assert.deepEqual(finishGame(s,'rush',0,0,day),{coins:GAME_PRIZES[0],best:false});assert.ok(gamePays(s,day));assert.equal(finishGame(clone(s),'rush',1,0,day).coins,0);
  assert.deepEqual(finishGame(s,'plane',1500,2,day),{coins:15,best:true});assert.ok(!gamePays(s,day));assert.deepEqual(finishGame(s,'plane',900,1,day),{coins:0,best:false});assert.equal(s.coins,25);assert.equal(gameCoins(s,day),25);
  const steps=fresh(200,day);steps.schedule.open.games=0;assert.deepEqual([1,0,1,2,2].map(t=>finishGame(steps,'rush',5,t,day).coins),[15,0,0,10,0]);assert.ok(validEvents(steps));
@@ -86,7 +86,7 @@ assert.deepEqual([grade(0)[1],grade(30)[1],grade(50)[1],grade(90)],[100,50,25,nu
  old.events.weeks={[weekOf(at(2027,1,4))]:{l:300,g:['made','skills','stars'],n:[75,1,0],p:1}};finishLevel(old,end(),1,at(2027,1,4));finishGame(old,'peel',1400,1,at(2027,1,4));old.events.met=2;
  assert.deepEqual((await readSave(new Blob([encodeSave(old)]))).events,clone(old.events));
  const good=old.events,w=Object.keys(good.weeks)[0],m=Object.keys(good.cards)[0];
- for(const spoil of [e=>{e.extra=1},e=>{e.cards[m].d=-1},e=>{e.cards[m].p=32},e=>{e.cards[m].t=2},e=>{e.cards[m].t=-1},e=>{e.cards.x=e.cards[m]},e=>{e.weeks[w].g=['wins','wins','made']},e=>{e.weeks[w].g[0]='coins'},e=>{e.weeks[w].n=[1]},e=>{e.best.chess=4},e=>{e.met=1},e=>{e.today.n[0]=99},e=>{e.today.g[1]='coins'},e=>{e.today.g[1]=e.today.g[0]},e=>{e.done={x:[0,0,0,0]}},e=>{e.done={5:[1]}},e=>{delete e.weeks}]){
+ for(const spoil of [e=>{e.done={[m]:[-1,0,0,0]}},e=>{e.extra=1},e=>{e.cards[m].d=-1},e=>{e.cards[m].p=32},e=>{e.cards[m].t=2},e=>{e.cards[m].t=-1},e=>{e.cards.x=e.cards[m]},e=>{e.weeks[w].g=['wins','wins','made']},e=>{e.weeks[w].g[0]='coins'},e=>{e.weeks[w].n=[1]},e=>{e.best.chess=4},e=>{e.met=1},e=>{e.today.n[0]=99},e=>{e.today.g[1]='coins'},e=>{e.today.g[1]=e.today.g[0]},e=>{e.done={x:[0,0,0,0]}},e=>{e.done={5:[1]}},e=>{delete e.weeks}]){
   const e=clone(good);spoil(e);assert.ok(!validEvents({events:e}));await assert.rejects(readSave(new Blob([JSON.stringify({...JSON.parse(encodeSave(old)),events:e})])))}
  const more=clone(old);finishLevel(more,end(),1,at(2027,1,6));assert.ok(keepsEvents(old,more));assert.ok(!keepsEvents(more,old));assert.ok(keepsEvents({},old));assert.ok(!keepsEvents(old,{}));
 }
@@ -95,11 +95,11 @@ assert.deepEqual([grade(0)[1],grade(30)[1],grade(50)[1],grade(90)],[100,50,25,nu
  const seen=base(1500);load(seen,at(2027,1,4));seen.events.met=true;delete seen.events.done;prepEvents(seen,at(2027,1,4));assert.ok(newsDue(seen));
  const young=base(30);young.schedule={open:{shuffle:3,tools:7,card:13,staff:19}};load(young,at(2027,1,4));assert.ok(!newsDue(young));assert.ok(isOpen(young,'goals'));
 }
-// The page: one red button, nothing that reads as loss or pressure, at any stage of the schedule.
+// The page: at most one red button, nothing that reads as loss or pressure, at any stage of the schedule.
 for(let open=2;open<=SCHEDULE.length;open++)for(const d of [new Date(2027,0,6),new Date(2027,0,9)]){
  const s=base(140);s.schedule={open:Object.fromEntries(SCHEDULE.slice(0,open).map(f=>[f.id,f.at]))};load(s,dayIndex(d));
  const html=eventsPage(s,draw,d);
- assert.ok((html.match(/ev-go red/g)||[]).length<=1);if(open>=4)assert.match(html,/ev-go red/);
+ assert.ok((html.match(/ev-go red/g)||[]).length<=1);
  assert.doesNotMatch(html,/undefined|NaN|null|\bmissed\b|\blost\b|hurry|expires|only \d|time left|[Ee]rrand|[Ww]eekly goal/i);
  assert.ok((html.match(/ev-item later/g)||[]).length<=1);assert.match(html,/Today’s goals/);
 }

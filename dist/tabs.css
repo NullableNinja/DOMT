@@ -13,7 +13,7 @@ body:is([data-page=daily],[data-page=hq],[data-page=companions],[data-page=shift
 .tb-head{display:flex;justify-content:center}
 #app .tb .tb-sign{width:max-content;max-width:100%;padding:10px 22px 7px;border-radius:8px;background:var(--red);box-shadow:0 4px 0 var(--redd),0 10px 16px #0e071359;color:#fff;text-align:center;font-size:clamp(23px,7vw,29px);line-height:1.05;letter-spacing:-.01em}
 .tb-sign small{display:block;margin-bottom:4px;font:800 15px/1 var(--copy-font);letter-spacing:0}
-.tb-sheet,.tb-errand,.tb-badge{background:var(--sheet);color:var(--dye);border-radius:8px;box-shadow:0 4px 0 var(--edge),0 10px 16px #0e071340}
+.tb-sheet,.tb-badge{background:var(--sheet);color:var(--dye);border-radius:8px;box-shadow:0 4px 0 var(--edge),0 10px 16px #0e071340}
 .tb-sheet{position:relative;display:grid;gap:10px;padding:18px 18px 20px}
 #app .tb-sheet h2{font-size:24px;line-height:1.1;color:var(--dye);letter-spacing:-.01em}
 .tb-sheet p{color:var(--dye)}#app .tb-small{font-size:15px;color:var(--dye2)}
@@ -44,13 +44,9 @@ body:is([data-page=daily],[data-page=hq],[data-page=companions],[data-page=shift
 #app .tb-case h2{padding-right:82px;min-height:60px;text-wrap:balance}
 .tb-case ul{display:flex;flex-wrap:wrap;gap:7px;margin:0;padding:0;list-style:none}.tb-case li{padding:6px 11px;border-radius:6px;background:var(--sheet2);font-size:15px;font-weight:800;line-height:1.2}
 #app .tb-bonus{font-size:15px;font-weight:800;color:#8a3b10}#app .tb-bonus.got{color:#0a746b}
-.tb-errands{display:grid;gap:10px}#app .tb-errands h2,#app .tb-label{font-size:22px;line-height:1.1;color:var(--on)}
-.tb-errand{display:flex;align-items:center;gap:14px;padding:12px 12px 12px 16px}.tb-errand>div{flex:1;min-width:0}
-.tb-errand div>b{display:block;font:800 18px/1.15 var(--title-font)}.tb-errand small{font-size:14px;font-weight:800;color:var(--dye2)}
+#app .tb-label{font-size:22px;line-height:1.1;color:var(--on)}
 .tb-bar{display:block;height:12px;margin:6px 0 3px;border-radius:6px;overflow:hidden;background:#d9c194}.tb-bar i{display:block;height:100%;border-radius:6px;background:#12a396}
-#app .tb-errand button,.tb-done{flex:none;display:flex;align-items:center;justify-content:center;gap:5px;min-width:78px;min-height:48px;padding:4px 12px;border-radius:12px;background:var(--sheet2);color:var(--dye);font:800 18px/1 var(--title-font)}
 .tb-done{background:none;color:#0a746b;padding:0;font-size:17px}
-#app .tb-errand.ready button{background:var(--red);color:#fff;box-shadow:0 4px 0 var(--redd)}#app .tb-errand button:disabled{opacity:1}
 .tb-coin{width:20px;height:20px;border-radius:50%;background:radial-gradient(circle,#ffd75e 42%,#d98a08 46% 58%,#ffc531 62%);box-shadow:0 2px 0 #b8741a}
 
 /* ---- HQ ---- */
@@ -116,7 +112,7 @@ body:is([data-page=daily],[data-page=hq],[data-page=companions],[data-page=shift
  .tb-pay li{animation:dk-fade .3s backwards}.tb-pay li:nth-child(2){animation-delay:.05s}.tb-pay li:nth-child(3){animation-delay:.1s}.tb-pay li:nth-child(4){animation-delay:.15s}.tb-pay li:nth-child(5){animation-delay:.2s}
  .tb-poster,.tb-sheet,.tb-duty{animation:dk-rise .35s var(--settle) backwards}.tb-poster:nth-child(2){animation-delay:.06s}.tb-poster:nth-child(3){animation-delay:.12s}.tb-poster:nth-child(4){animation-delay:.18s}
  .tb-duty .tb-portrait>*,.tb-card .tb-portrait>*{animation:dk-hop .6s .5s}
- .tb-errand.ready button,.office-view .pin.gift{animation:tb-nudge 2.6s 1s infinite}
+ .office-view .pin.gift{animation:tb-nudge 2.6s 1s infinite}
  .tb-card{animation:dk-rise .3s var(--settle) backwards}
 }
 @keyframes tb-swing{0%{opacity:0;transform:rotate(14deg) translateY(-20px)}}

@@ -58,7 +58,7 @@ export function goalView(s,day){
  return {goals:t.g.map((k,i)=>({text:KINDS[k][2](t.m[i]),art:KINDS[k][3],n:t.n[i],max:t.m[i],met:has(paid[i],b),coins:PAY[i]})),all:has(paid[3],b)};
 }
 // Days with all three goals done, ever. It only grows.
-export const fullDays=s=>Object.values(s.events?.done||{}).reduce((n,m)=>{let x=m[3],c=0;for(;x;x=Math.floor(x/2))c+=x%2;return n+c},0);
+export const fullDays=s=>Object.values(s.events?.done||{}).reduce((n,m)=>{let x=m[3],c=0;for(;x>=1;x=Math.floor(x/2))c+=x%2;return n+c},0);
 
 const int=(x,max)=>Number.isSafeInteger(x)&&x>=0&&x<=max;
 const plain=x=>!!x&&typeof x==='object'&&Object.getPrototypeOf(x)===Object.prototype;

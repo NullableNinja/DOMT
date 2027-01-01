@@ -10,7 +10,7 @@ export const weekOf=day=>Math.floor((day+3)/7);
 export const monthOf=day=>{const d=new Date(day*86400000);return d.getUTCFullYear()*12+d.getUTCMonth()};
 const dateBit=day=>2**(new Date(day*86400000).getUTCDate()-1);
 const has=(mask,bit)=>Math.floor(mask/bit)%2===1;
-const bits=mask=>{let n=0;for(;mask;mask=Math.floor(mask/2))n+=mask%2;return n};
+const bits=mask=>{let n=0;for(;mask>=1;mask=Math.floor(mask/2))n+=mask%2;return n};
 
 // Anyone who met one of these knew the busier office.
 const OLD=['daily',...RETIRED];

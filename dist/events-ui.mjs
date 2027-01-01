@@ -71,7 +71,7 @@ export function eventsPage(s,draw,date=new Date()){
  const later=[['goals','Today’s goals',gem(3,'row')],['shredder','Case of the Week',icon(0)],['daily','Case of the Day',icon(1)]].find(([id])=>!isOpen(s,id));
  return '<section class="tb ev" style="'+worldStyle(0)+'"><header class="tb-head"><h1 class="tb-sign">Events</h1></header>'+
   (story?caseCard(s,draw,index):'')+
-  (rows.length?'<h2 class="tb-label">Today<span>'+date.toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'})+'</span></h2>'+rows.join(''):'')+
+  (rows.length?'<h2 class="tb-label" id="ev-today">Today<span>'+date.toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'})+'</span></h2>'+rows.join(''):'')+
   (isOpen(s,'payday')?'<h2 class="tb-label">Any day</h2>'+payday(s,tone(false)):'')+
   (later?closed(s,...later):'')+'</section>';
 }
