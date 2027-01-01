@@ -29,8 +29,9 @@ To keep it clear for a child, gems never turn into coins or coins into gems. A s
 | Beat a new boss level | 8 |
 | Finish a world of 50 levels | 20 more |
 | Case of the Week: 18 items, then all 30 | 5 + 5 |
-| Win a Case of the Day | 2 |
-| Finish all three weekly goals | 6 |
+| Finish today's goals | 2 |
+
+Past Cases of the Day (2 each) and past weeks with every goal done (6 each) stay credited, though those modes are retiring. Gems never depend on a mode's own progress: the daily part is one function in `dist/gems.mjs`.
 
 Nothing pays for merely turning up, inviting friends or watching anything.
 
@@ -86,7 +87,7 @@ Ten coins count as one gem when setting a price.
 
 ### Can earning start now?
 
-**Yes, once the current tidy-up is out.** The save already holds level wins, bosses, stories, daily wins and goals. The game can calculate what was earned and store only what was spent. Long-time players are paid for the past automatically. Before the apps, show no "buy" button, real price or "coming soon".
+**Yes, once the current tidy-up is out.** The save already holds level wins, bosses, stories and daily wins. The game can calculate what was earned and store only what was spent. Long-time players are paid for the past automatically. Before the apps, show no "buy" button, real price or "coming soon".
 
 ## 2. Pets
 
@@ -114,7 +115,7 @@ Each has a **habit** that changes nothing about the board. Names were checked ag
 | **Inkling** · Rare | Baby octopus of spilled ink. Helps, sadly | Leaves a tiny print on the win slip | 200 | Finish 10 courier trips |
 | **Snippet** · Rare | Duckling of paper offcuts. Thinks Pip is its mother | Follows Pip on the map | 200 | Finish 4 weekly stories |
 | **Quire** · Legendary | Stag of writing paper, antlers full of bookmarks. Solemn | Recalls a page you have read | 400 | Beat 25 bosses |
-| **Glimmer** · Legendary | Anglerfish with a desk lamp. Afraid of the dark | Gives the page a warm evening glow | 400 | Win 40 Cases of the Day, any days |
+| **Glimmer** · Legendary | Anglerfish with a desk lamp. Afraid of the dark | Gives the page a warm evening glow | 400 | Get all 3 stars on 250 levels |
 | **Tome** · Legendary | Tortoise with a book for a shell. Dozes mid-sentence | Shows where your story stopped | 400 | Mix 150 pairs of powers |
 | **Mochi** · Legendary | Small yeti in a tissue box. Cries at good news | Hands Pip a tissue after a boss | 400 | Use coworker skills 300 times |
 | **Vellum** · Mythic | Sky whale of tracing paper, a night sky inside. Gentle, enormous | Drifts behind the map, singing one note | 700 | Beat level 500 |

@@ -21,7 +21,9 @@ export const SCHEDULE=[
  ['events',102,'Weekly events'],
  ['shifts',109,'Extra shifts'],
  ['games',123,'Mini games'],
- ['goals',129,'Weekly goals']
+ ['goals',129,'Weekly goals'],
+ // Late on purpose, and always with its card, however far along the player already is.
+ ['pets',152,'Pets']
 ].map(([id,at,name])=>({id,at,name}));
 // These two explain themselves, so they open at their level without a card of their own.
 // Shuffle is a labelled button. The first Payday is the next stop on the path after the second boss.
@@ -35,14 +37,14 @@ export const calmLevel=n=>![0,1,5].includes(n%10);
 // The save marker is {open:{feature:level introduced}}. Zero means the player had it before the schedule.
 // A save without one follows the old rules: Shuffle from level 3 and the rest of the office from level 4.
 export function prepSchedule(s){
- if(s.schedule===undefined||!validSchedule(s))s.schedule={open:Object.fromEntries(SCHEDULE.filter(f=>s.highest>=(f.id==='shuffle'?3:4)).map(f=>[f.id,0]))};
+ if(s.schedule===undefined||!validSchedule(s))s.schedule={open:Object.fromEntries(SCHEDULE.filter(f=>f.id!=='pets'&&s.highest>=(f.id==='shuffle'?3:4)).map(f=>[f.id,0]))};
  catchUp(s);
 }
 // Events added after the first schedule. Anyone with the whole old office, or far past
 // these levels, gets them at once. newsDue() in events.mjs shows them a single card.
 const ADDED=['card','games','goals'],PAST=200;
 function catchUp(s){
- const open=s.schedule.open,old=SCHEDULE.filter(f=>!ADDED.includes(f.id));
+ const open=s.schedule.open,old=SCHEDULE.filter(f=>!ADDED.includes(f.id)&&f.id!=='pets');
  if(s.highest>PAST&&open.shifts!==undefined||old.every(f=>open[f.id]===0))for(const id of ADDED)open[id]??=0;
 }
 const plain=x=>!!x&&typeof x==='object'&&Object.getPrototypeOf(x)===Object.prototype;
@@ -88,7 +90,7 @@ const ACTIONS={
  hq:'hq things pictures floor inspect-room find studio studio-demo',stamps:'album volume stamp pin bonus stamp-practice',
  mail:'mail mail-demo letter stamp-letter prints sample-prints print-view',daily:'daily start-daily claim',
  races:'rivals rival quick-race resume-rival',shifts:'shifts shift new-shift shift-reset',
- card:'event-card punch',goals:'event-goals',games:'game'
+ card:'event-card punch',goals:'event-goals',games:'game',pets:'pets pet'
 };
 const OWNER=Object.fromEntries(Object.entries(ACTIONS).flatMap(([id,list])=>list.split(' ').map(a=>[a,id])));
 export const VIEWS={shredder:'shredder',gold:'gold',expeditions:'trips',wardrobe:'trips',profile:'trips',employee:'events',revenge:'events',campaign:'events'};

@@ -1,0 +1,103 @@
+// Pets. One on duty stands in for the coworker on duty: the coworker's job, a different face.
+// Nothing in here touches moves, charge, coins or skills, so a pet can never be stronger.
+// save.pets = {own:{id: gems paid, 0 for a deed}, looks:{id:[paper, pattern, charm, tag]}, wins:{id:n}, on:id}
+import {COMP} from './office.mjs';
+import {PAPERS,PATTERNS} from './recolour.mjs';
+import {CHARMS} from './pet-art.mjs';
+import {gems,keepsGems} from './gems.mjs';
+import {isOpen} from './schedule.mjs';
+
+const stars=s=>Object.values(s.stars||{}).reduce((a,b)=>a+b,0);
+const stories=s=>Object.values(s.benefits?.case?.weeks||{}).filter(w=>w.n>=30).length;
+export const PETS=[
+ {id:'crumple',name:'Crumple',rank:'Rare',price:200,kind:'Hedgehog of rejected drafts',habit:'Finds an old joke after a win.',deed:{text:'Clear 5,000 pieces',of:5000,at:s=>s.stats?.clears||0}},
+ {id:'snippet',name:'Snippet',rank:'Rare',price:200,kind:'Duckling of paper offcuts',habit:'Follows Pip on the map.',deed:{text:'Finish 4 weekly stories',of:4,at:stories}}
+];
+// Two to dream about. They have no drawing yet, so they can be looked at and not owned.
+export const GOALS=[
+ {id:'vellum',name:'Vellum',rank:'Mythic',price:700,kind:'Sky whale of tracing paper',deed:{text:'Beat level 500',of:1,at:s=>+!!s.stars?.[500]}},
+ {id:'greg',name:'Greg',rank:'Absurd',price:900,kind:'Kraken in a coffee mug',deed:{text:'Earn 1,500 stars',of:1500,at:stars}}
+];
+export const TAGS=['Quite Busy','On Break','Out of Office','Employee of the Day','Do Not Bend','First Draft','Reply All','Fully Booked','Handle With Care','Back in Five','Mostly Glue','Very Important'];
+const BY_ID=Object.fromEntries(PETS.map(p=>[p.id,p]));
+export const petOf=id=>Object.hasOwn(BY_ID,id)?BY_ID[id]:null;
+export const WINS_PER_CHARM=10;
+export const owns=(s,id)=>Object.hasOwn(s.pets?.own||{},id);
+export const winsWith=(s,id)=>s.pets?.wins?.[id]||0;
+export const charmsOpen=(s,id)=>Math.min(CHARMS.length,Math.floor(winsWith(s,id)/WINS_PER_CHARM));
+export const deedOf=(s,p)=>{const n=Math.min(p.deed.of,p.deed.at(s));return {n,of:p.deed.of,done:n>=p.deed.of}};
+// The pet on duty, or null. Its job is whoever save.equipped says.
+export const onDuty=s=>{const id=s.pets?.on;return id&&owns(s,id)?petOf(id):null};
+export const trainer=s=>COMP[s.equipped]||COMP[0];
+
+// The first time a pet is shown, its look is picked and kept. Papers and patterns can be changed
+// for nothing from then on, so the pick never costs or wins anything.
+export function lookOf(s,id,dice=Math.random){
+ const looks=(s.pets||prepPets(s)).looks,roll=n=>Math.min(n-1,Math.floor(dice()*n));
+ return looks[id]??=[roll(PAPERS.length),roll(PATTERNS.length),0,roll(TAGS.length)];
+}
+const LIMITS=(s,id)=>[PAPERS.length,PATTERNS.length,charmsOpen(s,id)+1,TAGS.length];
+export function setLook(s,id,part,value){
+ if(!petOf(id)||!Number.isInteger(part)||part<0||part>3||!Number.isInteger(value)||value<0||value>=LIMITS(s,id)[part])return false;
+ lookOf(s,id)[part]=value;return true;
+}
+// Why a pet can or cannot come home: 'owned', 'deed' (free), 'gems' or 'short'.
+export const offer=(s,p)=>owns(s,p.id)?'owned':deedOf(s,p).done?'deed':gems(s)>=p.price?'gems':'short';
+// Takes the pet home once. A second tap finds it owned and takes nothing. A finished deed is
+// always free, whatever the button said.
+export function adopt(s,id){
+ const p=petOf(id);if(!p||!s.pets)return null;
+ const how=offer(s,p);if(how!=='deed'&&how!=='gems')return null;
+ s.pets.own[id]=how==='gems'?p.price:0;
+ return how;
+}
+export function putOn(s,id,job=s.equipped){
+ if(!owns(s,id)||!COMP[job]||!s.companions?.[job])return false;
+ s.pets.on=id;s.equipped=job;return true;
+}
+export const takeOff=s=>{const was=!!s.pets?.on;if(was)delete s.pets.on;return was};
+// One more win together. Returns the charm it opened, if any.
+export function countWin(s){
+ const p=onDuty(s);if(!p)return null;
+ const before=charmsOpen(s,p.id);s.pets.wins[p.id]=Math.min(1e9,winsWith(s,p.id)+1);
+ const now=charmsOpen(s,p.id);return now>before?now:null;
+}
+
+/* ---- The save ---- */
+const plain=x=>!!x&&typeof x==='object'&&Object.getPrototypeOf(x)===Object.prototype;
+const whole=(n,max)=>Number.isSafeInteger(n)&&n>=0&&n<=max;
+const okOwn=(id,v)=>!!petOf(id)&&(v===0||v===petOf(id).price);
+const okLook=(s,id,v)=>!!petOf(id)&&Array.isArray(v)&&v.length===4&&LIMITS(s,id).every((n,i)=>whole(v[i],n-1));
+const okWins=(p,id,v)=>Object.hasOwn(p.own,id)&&whole(v,1e9)&&v>0;
+export function validPets(s){
+ const p=s.pets;
+ if(p===undefined)return true;
+ return plain(p)&&Object.keys(p).every(k=>['own','looks','wins','on'].includes(k))&&plain(p.own)&&plain(p.looks)&&plain(p.wins)&&
+  Object.entries(p.own).every(([id,v])=>okOwn(id,v))&&Object.entries(p.wins).every(([id,v])=>okWins(p,id,v))&&
+  Object.entries(p.looks).every(([id,v])=>okLook(s,id,v))&&(p.on===undefined||Object.hasOwn(p.own,p.on));
+}
+// Counters a deed or the balance reads are not checked here: if one ever fell short, the balance
+// would show 0. It never costs a pet or the whole save.
+// Called at startup. A damaged entry is dropped by itself, so one bad number never costs a pet.
+export function prepPets(s){
+ if(!validPets(s)||!s.pets)mend(s);
+ // Whoever has a pet can always reach it, whatever happened to the schedule.
+ if(Object.keys(s.pets.own).length&&s.schedule)s.schedule.open.pets??=0;
+ return s.pets;
+}
+function mend(s){
+ const old=plain(s.pets)?s.pets:{},part=k=>Object.entries(plain(old[k])?old[k]:{}),p=s.pets={own:{},looks:{},wins:{}};
+ for(const [id,v] of part('own'))if(okOwn(id,v))p.own[id]=v;
+ for(const [id,v] of part('wins'))if(okWins(p,id,v))p.wins[id]=v;
+ for(const [id,v] of part('looks'))if(okLook(s,id,v))p.looks[id]=v;
+ if(Object.hasOwn(p.own,old.on))p.on=old.on;
+}
+// An automatic update from another device may add pets. It may not lose one, change what was paid
+// for it, forget a look or a win, or arrive with fewer gems earned. Anything else asks the player.
+export function keepsPets(a,b){
+ if(!keepsGems(a,b)||a.schedule?.open?.pets!==undefined&&b.schedule&&b.schedule.open?.pets===undefined)return false;
+ const x=a.pets,y=b.pets;if(!x)return true;
+ if(!y)return !Object.keys(x.own).length&&!Object.keys(x.looks).length;
+ return Object.entries(x.own).every(([id,v])=>y.own[id]===v)&&Object.keys(x.looks).every(id=>!!y.looks[id])&&Object.entries(x.wins).every(([id,n])=>(y.wins[id]||0)>=n);
+}
+export const petsOpen=s=>isOpen(s,'pets');
