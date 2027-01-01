@@ -1,8 +1,16 @@
 # DOMT storybook map
 
-**28 of 30 floors illustrated** for levels 1–280. Each floor covers ten levels. Start at the glowing box on Floor 1 and scroll up.
+**30 of 30 floors illustrated** for levels 1–300. Each floor covers ten levels. Start at the glowing box on Floor 1 and scroll up.
 
 [Art brief and references](https://github.com/NullableNinja/DOMT/blob/claude/story-map-art/docs/story-map-art.md) · [Original three-floor stack](../art-source/map/stack-001-003.png)
+
+## All six departments
+
+Each column runs from bottom to top. Read the departments from left to right, starting with Lost & Found.
+
+[![All 30 floors grouped by department](../art-source/map/overview-001-030.jpg)](../art-source/map/overview-001-030.jpg)
+
+[Open the continuous stack at phone width](../art-source/map/stack-001-030.jpg) · Floor 30 at the top, Floor 1 at the bottom.
 
 ## Checks
 
@@ -16,7 +24,7 @@ The source files are opaque 1024 × 1536 RGB PNGs. The road enters and leaves ea
 - [x] Floors 14–18 · Levels 131–180
 - [x] Floors 19–23 · Levels 181–230
 - [x] Floors 24–28 · Levels 231–280
-- [ ] Floors 29–30 · Levels 281–300
+- [x] Floors 29–30 · Levels 281–300
 
 ## Lost & Found · Levels 1–50
 
@@ -63,5 +71,5 @@ The source files are opaque 1024 × 1536 RGB PNGs. The road enters and leaves ea
 - [x] [Floor 26](../art-source/map/map-026.png) — Golden elevator, ink pad and fan light
 - [x] [Floor 27](../art-source/map/map-027.png) — Delivery van, windsock and skylight with paper planes
 - [x] [Floor 28](../art-source/map/map-028.png) — Boardroom table, brass bell and knitting basket
-- [ ] Floor 29 — Split desk, gold key and pink eraser
-- [ ] Floor 30 — Glowing photocopier, golden armchair and chandelier
+- [x] [Floor 29](../art-source/map/map-029.png) — Split desk, gold key and pink eraser
+- [x] [Floor 30](../art-source/map/map-030.png) — Glowing photocopier, golden armchair and chandelier
