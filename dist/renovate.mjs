@@ -1,5 +1,6 @@
 // The renovations are cosmetic. One saved digit per project records the chosen
 // cutout. Either paid variant can be fitted again without another coin charge.
+import {pageHead} from './sheets.mjs';
 import {DEPARTMENTS,officeStatus} from './office.mjs';
 import {coinArt} from './cashart.mjs';
 import {worldStyle} from './book.mjs';
@@ -356,10 +357,9 @@ export function studio(s,dept,demo,draw){
  const cards=options.map(([title,,art],n)=>stampButton('pick',n+1,'option',
   cutout(art,slot,true)+'<span>'+title+'</span>'+(installed[slot]===n+1?'<i>✓</i>':''),
   title+(installed[slot]===n+1?', installed':''),'aria-pressed="'+(option===n+1)+'"')).join('');
- return '<section class="sectionwrap rn-studio" style="'+colors(dept)+'">'+
-  '<header class="rn-top">'+stampButton('exit',dept,'exit','‹','Leave renovations')+
-  '<div><small>'+(demo?'Free sample':'Renovations')+' · Floor '+(dept+1)+' / 6</small><h1>'+DEPARTMENTS[dept].name+'</h1></div>'+
-  '<div class="rn-total" aria-label="'+roomCount(owner)+' of 18 projects installed">'+roomCount(owner)+'<small>/18</small></div></header>'+
+ return '<section class="sh-page rn-studio" style="'+colors(dept)+'">'+
+  pageHead(DEPARTMENTS[dept].name,{small:(demo?'Free sample':'Renovate')+' · Floor '+(dept+1),back:'ren-exit',id:dept,label:'Leave renovations',
+   aside:'<div class="sh-count" aria-label="'+roomCount(owner)+' of 18 projects installed">'+roomCount(owner)+'/18</div>'})+
   '<div class="rn-canvas">'+
   '<div class="rn-scene'+(before?' rn-before':'')+'" style="'+worldStyle(dept*5)+'">'+
    '<div class="world"></div><div class="rn-bench"></div>'+
