@@ -2,6 +2,7 @@
 import {bookFolds,FOLDS} from './engine.mjs';
 import {describeGoals,obstacleGroups,remaining} from './objectives.mjs';
 import {COMP} from './office.mjs';
+import {ready} from './crew.mjs';
 import {foldOpen} from './curriculum.mjs';
 import {isOpen} from './schedule.mjs';
 
@@ -28,7 +29,7 @@ export function lossTips(s,b){
  const out=[],goals=describeGoals(b),short=goals.filter(g=>remaining(g)>0);
  if(b.status!=='lost'||!short.length)return out;
  const campaign=s.mode==='journey'||s.mode==='replay',practice=s.mode==='trial',c=COMP[b.partner||0];
- if((practice||campaign&&b.level>4&&isOpen(s,'staff'))&&(b.charge||0)>=c.cost)out.push({id:'skill',text:c.name+'’s '+c.skill+' was ready. Tap the portrait to use it.'});
+ if((practice||campaign&&b.level>4&&isOpen(s,'staff'))&&ready(b))out.push({id:'skill',text:c.name+'’s '+c.skill+' was ready. Tap the portrait to use it.'});
  const board={...b,status:'playing'};
  if(!b.foldUsed&&Object.keys(FOLDS).some(k=>(practice||b.day!=null||foldOpen(k,b.level,s.seen))&&bookFolds(board,k).length))out.push({id:'fold',text:'Your free fold was unused. It costs no moves.'});
  if(campaign&&b.level>4&&isOpen(s,'tools')){

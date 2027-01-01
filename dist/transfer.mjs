@@ -13,20 +13,21 @@ import {sceneKey} from './redline-story.mjs';
 import {mixes,ownsPrint,secretAt} from './overtime.mjs';
 import {init,BADGES,dailyConfig} from './progress.mjs';
 import {COMP,BOSSES,EQUIPMENT} from './office.mjs';
+import {skillOf} from './crew.mjs';
 import {SHIFTS,countFor} from './shifts.mjs';
 import {isMail,validMail} from './mailroom.mjs';
 import {recoverPayday,COIN_CAP} from './payday.mjs';
 import {PACKS} from './soundpacks.mjs';
 import {TUNES} from './band.mjs';
-import {SHAPE_BY_ID,RECIPE_BY_ID,OBSTACLES,POWERS,FOLDS,legalMoves,findMatches,isSolid} from './engine.mjs';
+import {FREE_MOVES,SHAPE_BY_ID,RECIPE_BY_ID,OBSTACLES,POWERS,FOLDS,legalMoves,findMatches,isSolid} from './engine.mjs';
 
 const MAX=4*1024*1024, LEVEL=100000000;
 const modes=['journey','replay','challenge','bonus',...Object.keys(SHIFTS)];
-const basics=['intro','socket','mix','cargo','current','wind','seams','portals','fold','restore','skill','boss','air','folds','shuffle','coins'];
+const basics=['intro','socket','mix','cargo','current','wind','seams','portals','fold','restore','skill','boss','air','folds','shuffle','coins','crew'];
 const lessons=[...Object.keys(POWERS),'slime','foil'];
 const learned=new Set([...basics,...lessons,...Object.keys(OBSTACLES),...Object.keys(FOLDS).map(k=>'fold-'+k)]);
 const allowedStats='clears made fired paired bestChain score skills prisms dailies';
-const boardKeys='clues purse streakStart lostCaught headStart lostStreak boughtMoves assisted concept superConfetti redline bonus schema level variant n rng colors mask tiles obstacles moves initialMoves goals score turn boss bossHP maxHP combo status shape recipe feature gravity seams portals current patches fold exits cargoStarts reserved phase phaseTurn finale permitFiled opening followUp partner charge uses introduced foldKind foldUsed shuffleUsed masteryCount masteryAward chargeBonus winBonus legacyRecruit day shift round bank seed jamRows rewarded reward personalBest first unlocked streakGift gift medals equipment stampBonus';
+const boardKeys='once free clues purse streakStart lostCaught headStart lostStreak boughtMoves assisted concept superConfetti redline bonus schema level variant n rng colors mask tiles obstacles moves initialMoves goals score turn boss bossHP maxHP combo status shape recipe feature gravity seams portals current patches fold exits cargoStarts reserved phase phaseTurn finale permitFiled opening followUp partner charge uses introduced foldKind foldUsed shuffleUsed masteryCount masteryAward chargeBonus winBonus legacyRecruit day shift round bank seed jamRows rewarded reward personalBest first unlocked streakGift gift medals equipment stampBonus';
 const topKeys='path rewards schedule events benefits extras payday paydays stamps pin mastery version settings mode highest stars streak coins boosts companions equipped stats bests medals milestones days day seen certified finds records '+modes.join(' ');
 const assert=ok=>{if(!ok)throw new Error('This file is not a valid DOMT save.')};
 const isObject=x=>x!==null&&typeof x==='object'&&!Array.isArray(x)&&Object.getPrototypeOf(x)===Object.prototype;
@@ -75,7 +76,8 @@ function board(b,mode){
  assert(b.n===SHAPE_BY_ID[b.shape].n&&b.feature===RECIPE_BY_ID[b.recipe].feature);
  int(b.colors,4,6);oneOf(b.status,['playing','won','lost']);
  int(b.moves,0,10000);int(b.initialMoves,1,10000);int(b.score);int(b.turn);int(b.combo);
- member(b.partner);int(b.charge,0,COMP[b.partner].cost);int(b.uses);
+ member(b.partner);if('once' in b)assert(b.once===true);int(b.charge,0,skillOf(b).cost);int(b.uses,0,b.once?1:undefined);
+ if('free' in b){int(b.free,1,FREE_MOVES);assert(b.once===true&&b.uses===1&&b.status==='playing')}
  integers(b,'chargeBonus winBonus reward stampBonus',0,10000);
  flags(b,'introduced foldUsed shuffleUsed rewarded personalBest first streakGift finale permitFiled');
  if(b.shuffleUsed||'masteryCount' in b||'masteryAward' in b)assert(mode==='journey'||mode==='replay');

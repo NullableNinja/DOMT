@@ -1,0 +1,14 @@
+/* Coworker skills: the button once it is used, the aim on the board and the staff cards. */
+.dk-mate .sk-done{display:block;margin-top:4px;font:700 15px/1.2 var(--copy-font,inherit);color:var(--on2)}
+.dk-mate.sk-used .creature,.dk-mate.sk-used .sb-pip{filter:saturate(.45);opacity:.75}
+.board .cell.sk-hit{outline:3px solid #90ffdc;outline-offset:-2px;box-shadow:inset 0 0 16px #3ee7aa;z-index:3}
+.board .cell.sk-hit .piece{animation:hintwobble 1s ease-in-out infinite}
+.moves.sk-free{background:#2f8f74;color:#fff}.moves.sk-free :is(span,b){color:#fff}
+.sk-art{position:relative;flex:none;width:44px;height:44px}
+.sk-art .gem{position:relative;inset:auto;width:100%;height:100%;transform:none}.sk-art .gem svg{width:100%;height:100%}.sk-art .gem :is(.tap-tab,.origin-chip){display:none}
+.sk-card .dk-gauge{width:100%}
+.sk-trio{display:flex;justify-content:center;gap:4px}.sk-trio .creature{width:84px;height:84px;margin:0}
+@media(max-width:350px){.dk-mate .sk-done{font-size:13px}.sk-trio .creature{width:64px;height:64px}}
+@media(max-height:480px){.dk-mate .sk-done{font-size:13px;margin-top:2px}}
+@media(prefers-reduced-motion:reduce){.board .cell.sk-hit .piece{animation:none}}
+.still .board .cell.sk-hit .piece{animation:none}

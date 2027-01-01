@@ -6,6 +6,7 @@ import {dropStep,straightWins} from './ladder.mjs';
 import {countGoals} from './events.mjs';
 // Save data and rewards stay independent of the view and the animation loop.
 import {NEW_CHAPTERS,BOSSES,COMP,officeStatus,EQUIPMENT} from './office.mjs';
+import {helpFor,onDuty,useSkill,chargeUp} from './crew.mjs';
 import {CLASSIC,CAMPAIGN_LENGTH} from './level-catalog.mjs';
 import {keepFolds,taughtBy,boardRules} from './curriculum.mjs';
 import {makeLevel,suggest,move,bookFolds,REDEAL} from './engine.mjs';
@@ -81,12 +82,9 @@ export function init(s){
 }
 export function prepBoard(s,b){
  if(s.mode==='journey'&&s.streak>=10&&!s.stars[b.level])b.superConfetti=true;
- const member=COMP[b.partner]||COMP[0];
- const [key,roll,tea,cards,modem,desk]=EQUIPMENT.map((_,i)=>officeStatus(s,i).equipped);
- b.moves+=member.moves+Number(tea)+(desk&&b.boss!==null?2:0);
- b.initialMoves=b.moves;
- b.charge=Math.min(member.cost,member.charge+(key?3:0)+(modem?5:0));
- b.chargeBonus=cards?2:0;b.winBonus=member.scraps+(roll?10:0);
+ const help=helpFor(s,onDuty(b,b.partner||0));
+ b.moves+=help.moves+help.again;b.initialMoves=b.moves;
+ b.charge=help.charge;b.chargeBonus=help.perMove;b.winBonus=help.coins;
  return b;
 }
 const requests=[
@@ -227,11 +225,12 @@ export function recordMove(s,board,frames,skill=false,tool=false,index=dayIndex(
   count+=f.indices.length;chain=Math.max(chain,f.chain||0);made+=f.created?.filter(i=>f.state.tiles[i]?.p).length||0;
   prisms+=f.created?.filter(i=>f.state.tiles[i]?.p==='prism').length||0;
   if(f.powerFX?.some(p=>p.combined)){paired++;fired+=2}
-  fired+=f.powerFX?.filter(p=>!p.combined).length||0;
+  fired+=f.powerFX?.filter(p=>!p.combined&&!p.skill).length||0;
  }
- if(tool)fired=Math.max(0,fired-(tool==='cross'?2:1));
- if(skill){board.charge=0;board.uses++;st.skills++}
- if(!tool&&s.mode!=='challenge')board.charge=Math.min(GIFTS[board.partner][2],board.charge+count+(count?board.chargeBonus||0:0));
+ // Scissors, Crosscut and Confetti draw their own effects. Those are not powers that went off.
+ fired=Math.max(0,fired-({cut:1,cross:2,prism:1}[tool]||0));
+ if(skill){useSkill(board);st.skills++}
+ else if(!tool&&s.mode!=='challenge')chargeUp(board,count);
  st.clears+=count;st.prisms+=prisms;st.bestChain=Math.max(st.bestChain,board.combo);
  d.pieces+=count;d.combo=Math.max(d.combo,chain);
  for(const [k,n] of Object.entries({made,fired,paired})){st[k]+=n;d[k]+=n}
