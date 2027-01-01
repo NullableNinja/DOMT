@@ -1,7 +1,8 @@
 import {attachFastener,hitFastener} from './fasteners.mjs';
 import {isMail,mailRules,attachMail,startMail,swapMail,hitMail,riders,landMail,advanceMail,mailAims,mailProgress} from './mailroom.mjs';
 // Pure deterministic puzzle engine. Browser-independent.
-import {SHAPES,SHAPE_BY_ID,RECIPES,RECIPE_BY_ID,chooseRecipe,chooseShape,recipeForLevel,endlessPage,longPage,CAMPAIGN,CAMPAIGN_LENGTH} from './level-catalog.mjs';
+import {bossPlan,setList} from './curriculum.mjs';
+import {SHAPES,SHAPE_BY_ID,RECIPES,RECIPE_BY_ID,chooseRecipe,chooseShape,recipeForLevel,endlessPage,longPage,CAMPAIGN,CLASSIC,CAMPAIGN_LENGTH} from './level-catalog.mjs';
 export {SHAPES,RECIPES,SHAPE_BY_ID,RECIPE_BY_ID,CAMPAIGN_LENGTH};
 export const COLORS=['Flame','Water','Lightning','Earth','Spirit','Air'];
 export const OBSTACLES={
@@ -253,54 +254,6 @@ function placeObstacles(s,recipe,page){
   put(s,i,type,s.boss===null,extra);
  }
 }
-// Start of the measured campaign curve. Daily variants keep their own budgets.
-const MOVE_BUDGET=[
- 17,17,22,17,17,17,17,17,17,17, // 1–10
- 16,18,16,22,16,16,26,19,16,16, // 11–20
- 22,20,23,13,24,20,13,32,33,23, // 21–30
- 33,30,20,19,26,23,30,20,36,22, // 31–40
- 20,36,16,26,25,35,21,13,28,34, // 41–50
- 15,27,24,20,18,27,25,28,24,29, // 51–60
- 23,23,16,23,24,17,29,12,30,19, // 61–70
- 24,28,24,28,20,29,26,22,12,23, // 71–80
- 25,29,24,29,19,21,21,25,20,14, // 81–90
- 12,27,18,26,31,22,31,21,36,30, // 91–100
- 15,18,18,17,34,24,21,26,31,25, // 101–110
- 12,24,23,29,17,28,20,29,15,25, // 111–120
- 23,29,21,19,17,30,22,26,14,23, // 121–130
- 22,25,29,34,18,26,18,23,15,23, // 131–140
- 17,24,20,32,24,36,18,23,25,28, // 141–150
- 27,27,17,24,24,28,24,24,11,30, // 151–160
- 26,19,25,20,28,21,27,18,20,16, // 161–170
- 17,24,20,29,20,22,18,21,23,25, // 171–180
- 19,16,18,31,20,17,19,14,24,22, // 181–190
- 18,26,24,26,15,33,21,34,21,32, // 191–200
- 16,24,21,22,21,22,21,21,11,32, // 201–210
- 14,15,19,28,13,18,19,21,26,22, // 211–220
- 10,24,23,27,17,20,19,16,23,26, // 221–230
- 18,24,16,28,10,24,20,20,20,25, // 231–240
- 18,20,25,26,17,20,25,17,14,23, // 241–250
- 18,29,13,24,16,30,20,12,18,30, // 251–260
- 15,16,12,21,34,26,23,20,21,25, // 261–270
- 16,11,27,29,15,11,23,19,21,26, // 271–280
- 25,22,22,15,23,15,19,20,17,17, // 281–290
- 17,25,10,17,16,33,13,25,26,26, // 291–300
-];
-// [seed offset, colors] chosen to reduce long-tail retries on specific boards.
-const CASE_EDITS={
- 28:[4,5],29:[3,6],31:[13,6],32:[13,5],38:[8,5],39:[10,5],
- 42:[4,5],44:[5,5],45:[15,6],46:[8,5],49:[3,5],50:[13,5],
- 54:[5,5],55:[4,5],56:[20,5],58:[15,5],64:[5,5],65:[1,6],
- 78:[5,5],83:[2,5],85:[5,5],94:[2,5],98:[2,5],99:[5,5],
- 100:[1,6],102:[2,5],106:[5,6],110:[4,5],114:[2,5],116:[2,5],
- 118:[8,5],124:[3,5],127:[6,6],128:[2,6],136:[5,5],145:[8,6],
- 146:[2,5],149:[4,5],154:[8,5],160:[1,6],164:[2,5],176:[1,5],
- 178:[1,6],185:[2,5],186:[3,5],200:[1,6],202:[3,5],203:[2,5],
- 204:[4,6],210:[2,5],212:[12,5],216:[3,6],219:[3,6],220:[1,6],
- 227:[1,6],236:[1,6],260:[1,6],265:[2,6],270:[6,6],273:[4,5],
- 278:[3,5],283:[4,5],285:[3,5],287:[4,5],296:[3,6],299:[1,6],
- 300:[4,5],
-};
 export function makeLevel(level,variant=0,options={}){
  level=Math.max(1,Math.min(100000000,Math.floor(level)||1));
  let boss=options.boss===false||options.recipe?null:level%10===0?Math.floor(level/10-1)%BOSSES.length:null;
@@ -309,12 +262,8 @@ export function makeLevel(level,variant=0,options={}){
  // Overtime still uses its own v2.0 recipe stream, including its seeded tutorial.
  const plan=journey&&level>CAMPAIGN_LENGTH&&!variant&&!options.overtime?longPage(level):null;
  const postgame=plan&&(plan.tuned||options.deal)?plan:(journey&&(level>CAMPAIGN_LENGTH||options.overtime)?endlessPage(level,variant):null);
- let page=journey?postgame||CAMPAIGN[level-1]:null;
- if(page&&!postgame&&!variant&&level<=MOVE_BUDGET.length){
-  const edit=CASE_EDITS[level];
-  page={...page,moves:MOVE_BUDGET[level-1]};
-  if(edit)[page.seed,page.colors]=edit;
- }
+ // Dailies ask for a variant. They keep the boards they were checked on.
+ let page=journey?postgame||(variant?CLASSIC[level-1]:null)||CAMPAIGN[level-1]:null;
  // The tuning script tries other deals on the same page.
  if(page&&options.deal)page={...page,...options.deal};
  let {recipe,shape}=page?{recipe:RECIPE_BY_ID[page.recipe],shape:SHAPE_BY_ID[page.shape]}:recipeForLevel(level,variant);
@@ -322,8 +271,8 @@ export function makeLevel(level,variant=0,options={}){
   recipe=chooseRecipe(level,variant,options.recipe);
   shape=chooseShape(level,variant,recipe,options.shape);
  }
- // The Mail Room lists its obstacle types. The long file caps how many a recipe uses.
- if(page)recipe={...recipe,amount:page.amount,moves:page.moves,types:page.types||recipe.types.slice(0,page.kinds)};
+ // The curve lists a set and the Mail Room its obstacle types. The long file caps how many a recipe uses.
+ if(page)recipe={...recipe,types:page.set?setList(page.set):page.types||recipe.types.slice(0,page.kinds),amount:page.amount,moves:page.moves};
  let feature=recipe.feature;
  // Boss recipes may alter terrain but never require noncombat objective completion.
  let n=shape.n,s={schema:2,level,variant,n,rng:(Math.imul(level,2654435761)+Math.imul(variant+(page?.seed||0),1717987))>>>0,colors:page?.colors||6,mask:[...shape.mask],tiles:[],obstacles:Array(n*n).fill(null),moves:recipe.moves,initialMoves:0,goals:[],score:0,turn:0,boss,bossHP:0,maxHP:0,combo:0,status:'playing',shape:shape.id,recipe:recipe.id,feature,gravity:{dir:'down',rotates:false},seams:[],portals:[],current:[],patches:null,fold:null,exits:[],cargoStarts:[],reserved:[],changedHazards:[],events:[]};
@@ -332,6 +281,7 @@ export function makeLevel(level,variant=0,options={}){
  placeObstacles(s,recipe,page);
  if(boss!==null){
   s.phase=1;s.phaseTurn=0;s.finale=!!(page&&!postgame&&[300,1000,2000,CAMPAIGN_LENGTH].includes(level));
+  if(page?.tactic)s.tactic={...page.tactic};
   s.maxHP=s.bossHP=page?.bossHP||[135,165,195,220,245,325][level/10-1]||150+Math.min(155,Math.floor(level/10)*15);
   if(BOSSES[boss].permit){
    const available=active(s).filter(i=>!s.obstacles[i]&&!s.cargoStarts.includes(i)&&!s.exits.includes(i));
@@ -346,7 +296,7 @@ export function makeLevel(level,variant=0,options={}){
   if(page?.collect!=null){
    const colors=Array.from({length:s.colors},(_,c)=>c);
    for(let k=0;k<page.collect;k++)goal(s,'color',page.collection,{c:colors.splice(Math.floor(rng(s)*colors.length),1)[0]});
-  }else if(page?.collectFoil||feature==='collect'||feature==='wind'||feature==='portals'||feature==='current'||feature==='press'||feature==='spread')goal(s,'color',level===1?10:page?.collection?page.collection:page?Math.min(28,13+Math.floor(level/4)):18+Math.min(14,Math.floor(level/7)),{c:level===1?0:Math.floor(rng(s)*s.colors)});
+  }else if(page?.collectFoil||feature==='collect'||feature==='wind'||feature==='portals'||feature==='current'||feature==='press'||feature==='spread')goal(s,'color',level===1&&!page?.collection?10:page?.collection?page.collection:page?Math.min(28,13+Math.floor(level/4)):18+Math.min(14,Math.floor(level/7)),{c:level===1?0:Math.floor(rng(s)*s.colors)});
   if(obstacleCount)goal(s,'obstacles',obstacleCount);
   if(s.fold)goal(s,'unfold',1);
   if(s.seams.length)goal(s,'seams',s.seams.length);
@@ -779,7 +729,15 @@ export function guardianClock(s){
  const period=s.phase===2?2:3,elapsed=Math.max(0,s.turn-(s.phaseTurn||0));
  return {period,remaining:period-elapsed%period};
 }
+const plan=s=>bossPlan(s.boss,s.finale,s.tactic);
 export function phaseRule(s){
+ // Early bosses swap in rules the player has already practiced.
+ if(s.tactic){
+  const {hazard,late,twist}=plan(s),name=OBSTACLES[late].name;
+  return [{sideways:'A second wind turns the board sideways.',seams:'A new line of stitches closes across the board.',
+   reverse:'The wind reverses.',belt:s.current?.length?'The paper strip reverses.':''}[twist],
+   BOSSES[s.boss].kind===2&&!s.finale&&'Two pieces change color each strike.',late!==hazard&&name+' joins the attack.'].filter(Boolean).join(' ')||'Each strike hits three spaces.';
+ }
  if(BOSSES[s.boss]?.rival)return 'Redline locks three tiles along the next diagonal.';
  if(s.finale&&s.level===2000)return 'Frost joins the ribbons and the wind reverses.';
  if(s.finale&&s.level===1000)return 'Frost joins the wax and the wind reverses.';
@@ -795,21 +753,22 @@ function enterPhase(s,frames){
  if(s.boss===null||s.phase===2||s.bossHP<=0||s.bossHP>s.maxHP/2)return;
  s.phase=2;s.phaseTurn=s.turn;
  let affected=[];
+ const {twist}=plan(s);
  if(BOSSES[s.boss].rival){s.redline=(s.redline||0)+1}
- else if(s.finale||BOSSES[s.boss].kind===2){
+ else if(twist==='reverse'){
   s.gravity??={dir:'down',rotates:true};
   s.gravity.dir=({down:'up',up:'down',left:'right',right:'left'})[s.gravity.dir];
   s.gravity.rotates=true;
- }else if(BOSSES[s.boss].kind===0){
+ }else if(twist==='sideways'){
   s.gravity={dir:'left',rotates:true};
- }else if(BOSSES[s.boss].kind===1){
+ }else if(twist==='seams'){
   s.seams??=[];
   const row=Math.floor((s.n-1)/2);
   for(let c=0;c<s.n;c++){
    const a=row*s.n+c,b=a+s.n;
    if(s.mask[a]&&s.mask[b]&&!seamBetween(s,a,b)){s.seams.push({a,b,hp:1});affected.push(a,b)}
   }
- }else if(BOSSES[s.boss].kind===3&&s.current?.length){
+ }else if(twist==='belt'&&s.current?.length){
   s.current.reverse();affected=[...s.current];
  }
  const detail=phaseRule(s);
@@ -833,11 +792,11 @@ function bossAttack(s,frames){
   if(frames&&spawned.length)frames.push({kind:'attack',indices:spawned,state:frames.eventsOnly?undefined:clone(s)});
   return;
  }
- const extra=s.finale?'frost':BOSSES[s.boss].kind===3?'frost':BOSSES[s.boss].kind===4?'glue':boss.hazard;
+ const {hazard,late}=plan(s);
  for(let k=0;k<count;k++){
   let candidates=s.tiles.map((t,i)=>t&&!t.p&&!t.cargo&&!s.obstacles[i]&&!s.reserved?.includes(i)?i:-1).filter(i=>i>=0);
   if(!candidates.length)break;
-  let type=fierce&&k===2?extra:boss.hazard;
+  let type=fierce&&k===2?late:hazard;
   // Guard against an unwinnable forest of crates or locks on a long fight.
   if(['crate','glue','frost','staple'].includes(type)&&s.obstacles.filter(o=>o?.type===type).length>=8)continue;
   let i=pick(s,candidates);

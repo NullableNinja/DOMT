@@ -1,4 +1,5 @@
 // A free shuffle is a rearrangement, with no turn, refill or scoring side effects.
+import {keepFolds} from './dist/curriculum.mjs';
 import assert from 'node:assert/strict';
 import {
  canShuffle,shuffleBoard,makeLevel,findMatches,legalMoves,move,extendBoard,
@@ -71,7 +72,7 @@ for(let n=1;n<=1000;n++){
 console.log(shuffled,'campaign shuffles including',pinned,'cases with fixed pieces or closed pockets. Fewest ordinary swaps',minimum);
 for(const n of [1001,1010,1735,150017,99999999,100000000])exercise(makeLevel(n));
 
-const mixed=makeLevel(5);
+const mixed=makeLevel(5,0,{shape:'full-sheet',recipe:'first'});
 let k=0;
 for(const type of immobile)mixed.obstacles[k++]={type,hp:OBSTACLES[type].hp,goal:false};
 for(const p of Object.keys(POWER_RULES))mixed.tiles[k++].p=p;
@@ -108,7 +109,7 @@ for(const extra of [{status:'won'},{status:'lost'},{moves:0},{lab:true},{custom:
 for(const special of [powerLesson('row'),combinationBoard(['plane','row']),bonusBoard(1),...Object.keys(SHIFTS).map(id=>shiftBoard(id))]){
  assert.equal(canShuffle(special),false);blocked(special);
 }
-const tight=makeLevel(5);
+const tight=makeLevel(5,0,{shape:'full-sheet',recipe:'first'});
 for(let i=2;i<tight.tiles.length;i++)tight.tiles[i].p='prism';
 tight.tiles[0].c=0;tight.tiles[1].c=1;
 blocked(tight);assert.ok(!tight.shuffleUsed);
@@ -132,6 +133,8 @@ for(let n=1;n<=1000;n++){
  }
 }
 save.pin=100;
+// Loading a save from before the learning curve records the folds it already had.
+keepFolds(save);
 save.journey=exercise(config(1001));
 save.replay=exercise(config(1000));
 save.replay.masteryCount=7;save.replay.masteryAward=true;

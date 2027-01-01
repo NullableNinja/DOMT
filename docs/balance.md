@@ -2,20 +2,20 @@
 
 See the [follow-up benchmark](late-balance.md) for cases 301–1,000.
 
-Each of the first 300 cases was played 200 times using the shipped puzzle resolver. The 60,000 simulated attempts won 91.2% overall. Across all attempts, median modeled play time was 64.1 seconds. Nine in ten took at most 107.2 seconds.
+Each of the first 300 cases was played 200 times using the shipped puzzle resolver. The 60,000 simulated attempts won 84.8% overall. Across all attempts, median modeled play time was 65.5 seconds. Nine in ten took at most 101.1 seconds.
 
 | Department | Cases | Wins | Mean turns | Median seconds | 90th percentile seconds |
 | --- | --- | ---: | ---: | ---: | ---: |
-| Lost & Found | 1–50 | 96.7% | 12.1 | 46.9 | 93.5 |
-| Accounting | 51–100 | 94.7% | 15.6 | 65.3 | 103.0 |
-| Human Resources | 101–150 | 92.3% | 16.5 | 68.4 | 108.1 |
-| Records | 151–200 | 90.0% | 17.2 | 70.9 | 111.0 |
-| IT Support | 201–250 | 88.3% | 15.5 | 63.8 | 106.5 |
-| Executive | 251–300 | 85.0% | 16.5 | 67.1 | 115.3 |
+| Lost & Found | 1–50 | 91.5% | 12.5 | 50.0 | 79.9 |
+| Accounting | 51–100 | 85.5% | 16.3 | 66.2 | 99.3 |
+| Human Resources | 101–150 | 82.9% | 17.7 | 71.4 | 107.7 |
+| Records | 151–200 | 83.2% | 16.1 | 67.8 | 100.2 |
+| IT Support | 201–250 | 82.4% | 16.6 | 69.1 | 98.6 |
+| Executive | 251–300 | 83.5% | 16.9 | 69.3 | 110.2 |
 
 ## Cases worth watching on a phone
 
-The five lowest simulated win rates were case 281 (75.5%), case 273 (76.0%), case 292 (76.0%), case 260 (76.5%), case 266 (76.5%). These are the first places to check whether targets and counters are legible, especially on a smaller screen. The campaign deliberately alternates lighter files with more involved assignments. The intended rise in difficulty is measured over departments.
+The five lowest simulated win rates were case 176 (58.0%), case 139 (60.0%), case 229 (60.0%), case 169 (63.0%), case 249 (63.0%). These are the first places to check whether targets and counters are legible, especially on a smaller screen. The campaign deliberately alternates lighter files with more involved assignments. The intended rise in difficulty is measured over departments.
 
 ## How the playtest works
 

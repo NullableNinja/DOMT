@@ -1,4 +1,5 @@
 import {conceptRules,isMail,mailText,mailNoun} from './mailroom.mjs';
+import {bossPlan} from './curriculum.mjs';
 import {guardianClock,phaseRule,BOSSES,POWERS,POWER_RULES,COLORS,OBSTACLES,RECIPE_BY_ID,SHAPE_BY_ID} from './engine.mjs';
 
 export const progressOf=g=>Math.min(g.total,Math.max(0,g.done||0));
@@ -55,8 +56,8 @@ export function attackText(s){
  if(s.status==='lost')return 'Out of moves';
  const {remaining:n}=guardianClock(s);
  const boss=BOSSES[s.boss];
- const base=OBSTACLES[boss.hazard].name;
- const hazard=boss.rival?'Red tape':base+(boss.kind===2?' + recolor':s.phase!==2?'':s.finale||boss.kind===3?' + frost':boss.kind===4?' + glue':'');
+ const {hazard:own,late}=bossPlan(s.boss,s.finale,s.tactic),base=OBSTACLES[own].name;
+ const hazard=boss.rival?'Red tape':base+(boss.kind===2?' + recolor':s.phase!==2||late===own?'':' + '+({frost:'frost',glue:'glue'}[late]||OBSTACLES[late].name.toLowerCase()));
  return (s.phase===2?'Phase 2 · ':'')+hazard+' in '+plural(n,'move')+'.';
 }
 export function previews(s){

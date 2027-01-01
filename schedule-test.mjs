@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {SCHEDULE,GAP,VIEWS,prepSchedule,validSchedule,dueIntro,introduce,isOpen,opensAt,opensText,hasCard,lessonDue,calmLevel,closedFeature} from './dist/schedule.mjs';
+import {foldLevels as foldTable} from './dist/curriculum.mjs';
 import {introCard,laterCard,keptFor} from './dist/intros.mjs';
 import {makeLevel,OBSTACLES} from './dist/engine.mjs';
 import {encounterKeys} from './dist/training.mjs';
@@ -26,7 +27,7 @@ for(const [i,f] of SCHEDULE.entries()){
 assert.equal(new Set(ids).size,ids.length);
 
 // Folds may move. Treat every level either table uses as busy.
-const foldLevels=new Set([5,12,15,16,19,24,30,55,80]);
+const foldLevels=new Set([5,12,16,19,24,...Object.values(foldTable)]);
 // `spaced` stands in for a campaign that teaches a board rule every six levels.
 function play(to,spaced=false){
  const busy=(s,b,keys,l)=>spaced?b.boss!==null||foldLevels.has(l)||l%6===2||l===1:hasCard(s,b,keys,foldLevels.has(l));

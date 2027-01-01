@@ -1,5 +1,6 @@
 import {cutouts,drawBenefits} from './benefits-levels.mjs';
 import {silhouettes,longPlanner} from './long-file.mjs';
+import {soloRecipes,drawCurriculum} from './curriculum.mjs';
 import {mailCutouts,drawMail} from './mail-levels.mjs';
 // Layouts are original authored cut-paper silhouettes. Procedural recipes populate them.
 const make=(id,name,rows,description)=>({id,name,n:rows.length,rows,mask:rows.join('').split('').map(x=>x==='1'),description});
@@ -207,6 +208,7 @@ RECIPES.push(
 RECIPES.push(recipe('benefits','Benefits card','Help Pip check the benefits ledger.',['union-badge'],[],'collect',24,0));
 RECIPES.push(...[['mailroom','Mail round'],['practice','Practice round'],['secondpost','Second post']].map(([id,name])=>
  recipe(id,name,'Help Pip move the mail across the sheet.',['parcel-tag'],[],'collect',24,0)));
+RECIPES.push(...soloRecipes.map(row=>recipe(...row)));
 export const RECIPE_BY_ID=Object.fromEntries(RECIPES.map(o=>[o.id,o]));
 // Journey sheets are authored as a sequence. Seed offsets let us certify one board
 // without changing the layout of any other level or any Board Laboratory seed.
@@ -514,7 +516,8 @@ export const CAMPAIGN_LENGTH=CAMPAIGN.length;
 // Tuned cases past the campaign. Variants and Overtime keep the older procedural stream.
 export const longPage=longPlanner([...LONG_BASE,...LONG_SHAPES],RECIPE_BY_ID,page);
 const sheetFor=(level,variant)=>{
- if(CAMPAIGN[level-1])return CAMPAIGN[level-1];
+ const authored=(variant?CLASSIC[level-1]:null)||CAMPAIGN[level-1];
+ if(authored)return authored;
  const sheet=variant?null:longPage(level);
  return sheet?.tuned?sheet:endlessPage(level,variant);
 };
@@ -598,9 +601,15 @@ officeFiles.forEach(([seed,moves,colors,amount,giftPower],index)=>{
  if(amount!=null)sheet.amount=amount;
  if(giftPower)sheet.giftPower=giftPower;
 });
+// The pages above still shape every later level, the dailies and the board lab.
+// Level 1–1,000 of the campaign itself follows the learning curve.
+export const CLASSIC=CAMPAIGN.slice(0,1000);
+const combos=(from,to)=>CAMPAIGN.slice(from,to).map(c=>[c.recipe,c.shape,c.extra].join('/'));
+CAMPAIGN.splice(0,1000,...drawCurriculum({shapes:SHAPES,recipes:RECIPE_BY_ID,layouts:NEW_LAYOUTS,
+ filed:combos(1000,2000),mailed:combos(2000,3000)}));
 export function chooseRecipe(level,variant=0,forced=null){
  if(forced&&RECIPE_BY_ID[forced])return RECIPE_BY_ID[forced];
- return RECIPE_BY_ID[(CAMPAIGN[level-1]||endlessPage(level,variant)).recipe];
+ return RECIPE_BY_ID[(CLASSIC[level-1]||CAMPAIGN[level-1]||endlessPage(level,variant)).recipe];
 }
 export function chooseShape(level,variant,recipe,forced=null){
  if(forced&&SHAPE_BY_ID[forced])return SHAPE_BY_ID[forced];

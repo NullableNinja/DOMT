@@ -51,7 +51,7 @@ for(const highest of [4,11,47,1000,1005,9999]){
  assert.ok(nudges(s).length<=2);assert.doesNotMatch(html,/undefined|NaN/);
 }
 const b=makeLevel(7),art=()=>'';
-assert.match(openingCall(b,describeGoals(b),art),new RegExp('<strong>14</strong><b>in '+b.moves+' moves'));
+assert.match(openingCall(b,describeGoals(b),art),new RegExp('<strong>'+b.goals[0].total+'</strong><b>in '+b.moves+' moves'));
 assert.match(winSheet({title:'x',stars:2,coin:0,mate:'',line:'',loot:['a','b','c','d'],main:{action:'next',label:'n'},map:{action:'map',label:'m'}}),/\+2 more/);
 assert.doesNotMatch(bossWin({boss:{art:''},stars:3,coin:100,line:'',story:'',loot:[],payday:null,stamp:null,main:{action:'next',label:'n'},map:{action:'map',label:'m'},room:''}),/undefined|dk-ticket/);
 // Staff: every coworker has a badge and a card, and only hired ones can go on duty.
