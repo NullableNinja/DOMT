@@ -11,7 +11,7 @@ import {pathToFileURL} from 'node:url';
 import {makeLevel,move,copy} from './dist/engine.mjs';
 import {policy} from './play-policy.mjs';
 import {placePowers,perksAt,caughtAt} from './dist/ladder.mjs';
-export const STARTS={plain:[],row:['row'],two:['row','plane'],super:[],all:['row','plane']};
+export const STARTS={plain:[],row:['row'],two:['row','plane'],plane:['plane'],super:[],superRow:['row'],superPlane:['plane'],all:['row','plane']};
 const skillOf=seed=>((Math.imul(seed>>>0,1664525)+1013904223)>>>0)/4294967296;
 // Which share of players each column stands for. A steady player keeps streaks longer.
 export const BANDS=3;
@@ -20,7 +20,7 @@ export function playLevel(level,runs,starts=Object.keys(STARTS)){
  for(const start of starts){
   const b=makeLevel(level);b.moves+=2;b.initialMoves=b.moves;
   if(STARTS[start].length)placePowers(b,STARTS[start]);
-  if(start==='super'||start==='all')b.superConfetti=true;
+  if(start.startsWith('super')||start==='all')b.superConfetti=true;
   const rows=out[start]=Array.from({length:BANDS},()=>[0,0]);
   for(let k=0;k<runs;k++){
    const s=copy(b),seed=Math.imul(2654435761,k+50001)^Math.imul(374761393,level),bot=policy(seed),band=rows[Math.floor(skillOf(seed)*BANDS)];
