@@ -12,6 +12,7 @@ export const SCHEDULE=[
  ['streak',36,'Super Confetti'],
  ['hq',43,'Headquarters'],
  ['gold',49,'Golden Paper'],
+ ['bring',56,'Bring along'],
  ['stamps',57,'Bonus cases'],
  ['seals',64,'Gold seals'],
  ['trips',72,'Courier trips'],
@@ -25,7 +26,8 @@ export const SCHEDULE=[
 ].map(([id,at,name])=>({id,at,name}));
 // These two explain themselves, so they open at their level without a card of their own.
 // Shuffle is a labelled button. The first Payday is the next stop on the path after the second boss.
-export const QUIET_START=['shuffle','payday'];
+// Bring along has a small paper label on its button the first time.
+export const QUIET_START=['shuffle','payday','bring'];
 const BY_ID=Object.fromEntries(SCHEDULE.map(f=>[f.id,f]));
 // Levels between two introductions, even when one had to wait.
 export const GAP=6;

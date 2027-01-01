@@ -2,7 +2,7 @@
 // The cup itself is the clock: it empties as it cools. Minutes only, never seconds.
 import {gem} from './art.mjs';
 import {FULL,MINUTES,cups,isWarm,minutesLeft,drink,serve,cool,cooling,tellEnd} from './cocoa.mjs';
-import {startPowers} from './ladder.mjs';
+import {onBoard} from './bring.mjs';
 
 const p=(fill,d)=>'<path fill="'+fill+'" d="'+d+'"/>';
 // Cut from paper, with a window so the cocoa shows. `full` is 0 to 1.
@@ -40,7 +40,7 @@ export function cupSheet(s,gift=false){
 }
 // What a new level has on it before the first move. Shown on the opening banner.
 export function startsWith(b){
- const list=startPowers(b);if(!list.length||b.turn)return '';
+ const list=onBoard(b);if(!list.length||b.turn)return '';
  return '<span class="co-with"><span>Starts with</span>'+list.map(([k],i)=>'<i>'+gem(i,k)+'</i>').join('')+'</span>';
 }
 const row=(full,title,text)=>'<div class="co-row" role="status">'+cupArt(full)+'<span><b>'+title+'</b><small>'+text+'</small></span></div>';
@@ -80,13 +80,15 @@ export function createCocoa(g){
   // After the picture of a finished world, on the map: the one moment the cup speaks first.
   offer(){if(!fresh||!cups(save())||isWarm(save()))return fresh=false;fresh=false;g.modal(cupSheet(save(),true),true,'co-dialog');g.sound('goal');return true},
   pop(board,b){if(b.cocoa&&!b.turn)b.tiles.forEach((t,i)=>{if(t?.p==='bomb')board?.querySelector('[data-i="'+i+'"]')?.classList.add('gifted')})},
-  banner(desk,b){desk.querySelector('.dk-call-sheet')?.insertAdjacentHTML('afterend',startsWith(b))},
+  banner(desk,b){desk.querySelector('.co-with')?.remove();desk.querySelector('.dk-call-sheet')?.insertAdjacentHTML('afterend',startsWith(b))},
   // One line on the win sheet: the end, or how much is left.
   result(root,b){
    // A result can be opened again, for example after a look at the ball.
    const end=told?.b===b?told.end:ending();told={b,end};
    const line=end?row(0,end,'The cocoa is finished.'):b.cocoa&&isWarm(save())?row(level(save()),'Still warm','About '+some(minutesLeft(save()))+' left.'):'';
-   if(line){(root.querySelector('.dk-actions')||root.querySelector('.dk-foot'))?.insertAdjacentHTML('beforebegin',line);if(end)g.persist()}
+   if(line){(root.querySelector('.dk-actions')||root.querySelector('.dk-foot'))?.insertAdjacentHTML('beforebegin',line);if(end)g.persist();
+    // A full sheet makes room by standing its picture beside the words. The Next button stays in view.
+    const win=root.querySelector('.win');win?.classList.toggle('co-tight',win.offsetHeight>innerHeight-85)}
   },
   farewell(){const end=ending();if(end){g.persist();g.toast(end+' The cocoa is finished.')}}
  };

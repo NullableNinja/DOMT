@@ -66,7 +66,7 @@ function toolsPage(s,BOOST,icon){
   '<p class="sh-note">They wait under the board. Not used in the Daily, races or events.</p></section>';
 }
 function helpersPage(s){
- const ready=h=>h.id==='start'||h.id==='saver'&&isOpen(s,'streak')||h.id==='slip'&&isOpen(s,'daily');
+ const ready=h=>['row','bomb'].includes(h.id)&&isOpen(s,'bring')||h.id==='saver'&&isOpen(s,'streak')||h.id==='slip'&&isOpen(s,'daily');
  return '<section class="sh-page sf">'+pageHead('Helpers',{small:'Each works once',back:'shop',label:'Back to the shop'})+
   '<ul class="sf-list">'+HELPERS.filter(h=>ready(h)||inDesk(s,h.id)).map(h=>counter({art:helperArt(h.id),name:h.name,text:'<strong>'+h.does+'</strong> '+h.when,have:inDesk(s,h.id),action:'buy-helper',data:'data-id="'+h.id+'"',cost:h.cost,coins:s.coins,full:inDesk(s,h.id)>=HELPER_MAX})).join('')+'</ul>'+
   '<p class="sh-note">You never need one to win. None of them work in races, events or the Daily puzzle itself.</p></section>';

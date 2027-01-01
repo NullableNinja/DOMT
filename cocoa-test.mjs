@@ -27,14 +27,14 @@ const powers=b=>b.tiles.flatMap(t=>t?.p?[t.p]:[]).sort().join();
 const trip=async s=>readSave(new Blob([encodeSave(s)]));
 
 assert.equal(FIRST%10,0);
-// One cup for the first boss of a day. No cup for anything else.
-{const s=fresh(40);deal(s);end(s,'won',100);assert.equal(s.cocoa,undefined,'not before level '+FIRST);}
-{const s=fresh(60);deal(s);end(s,'lost',100);assert.equal(s.cocoa,undefined);deal(s);const b=end(s,'won',100);
+// A cup at 50, 70, 90 and so on, one a day at most. None for anything else.
+{const s=fresh(30);deal(s);end(s,'won',100);assert.equal(s.cocoa,undefined,'not before level '+FIRST);}
+{const s=fresh(50);deal(s);end(s,'lost',100);assert.equal(s.cocoa,undefined);deal(s);const b=end(s,'won',100);
  assert.deepEqual(s.cocoa,{got:1,used:0,left:0,day:100,run:-1});assert.equal(b.cup,true);assert.equal(finishBoard(s,b,101),false);assert.equal(cups(s),1);assert.equal((await trip(s)).journey.cup,true);
- for(let l=61;l<=80;l++){deal(s);end(s,'won',l>70?101:100)}assert.equal(cups(s),2,'70 came on the same day, 80 on the next');
+ for(let l=51;l<=90;l++){deal(s);end(s,'won',l>80?101:100)}assert.equal(cups(s),2,'70 came on the same day, 60 and 80 have none, 90 was the next day');
  // Waiting cups keep. A clock put back or far ahead neither takes one away nor locks anyone out.
- for(let l=81;l<=100;l++){deal(s);end(s,'won',l>90?4000:7)}assert.equal(cups(s),4);await trip(s);
- s.mode='replay';s.replay=Object.assign(makeLevel(60),{partner:0,charge:0,uses:0,status:'won',bossHP:0});finishBoard(s,s.replay,9);assert.equal(cups(s),4,'not for an old boss');}
+ for(let l=91;l<=130;l++){deal(s);end(s,'won',l>120?4000:7)}assert.equal(cups(s),4);await trip(s);
+ s.mode='replay';s.replay=Object.assign(makeLevel(50),{partner:0,charge:0,uses:0,status:'won',bossHP:0});finishBoard(s,s.replay,9);assert.equal(cups(s),4,'not for an old boss');}
 // Every new level while it is warm gets one Popper, in the same place every time, and nothing else changes.
 let skipped=0;
 for(let level=61;level<=400;level++){
@@ -94,4 +94,4 @@ for(const mode of ['replay','challenge','bonus','payday','trial','rush'])assert.
  assert.match(cupButton(s),/2 min/);assert.match(startsWith(s.journey),/Starts with/);s.journey.turn=1;assert.equal(startsWith(s.journey),'');cool(s,FULL);assert.match(cupMark(s,s.journey),/Last sip/);}
 const app=readFileSync('dist/app.mjs','utf8');
 assert.ok(app.indexOf('cocoa.serve(state())')<app.indexOf("tab='play';persist();enterLevel()"),'served before the board is saved');
-console.log('Cocoa passed: first boss of a day from level '+FIRST+', '+MINUTES+' minutes of play, one Popper on levels 61-400 ('+skipped+' had no room), and nothing lost or doubled by clocks, tabs, reloads or cloud saves.');
+console.log('Cocoa passed: a cup every second boss from level '+FIRST+', one a day at most, '+MINUTES+' minutes of play, one Popper on levels 61-400 ('+skipped+' had no room), and nothing lost or doubled by clocks, tabs, reloads or cloud saves.');

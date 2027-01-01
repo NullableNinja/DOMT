@@ -73,11 +73,17 @@ export const MONTHS=YEAR.map(([pid,pname,pnote,oid,oname,onote],i)=>({
 }));
 // Used up one at a time. At most nine of each in the desk.
 export const HELPERS=[
- ['start','Head start',60,'Adds a Rocket and a Popper.','Use it before your first move.'],
+ ['row','Rocket',30,'Bring it to a level.','Put it down before your first move.'],
+ ['bomb','Popper',30,'Bring it to a level.','Put it down before your first move.'],
  ['saver','Streak saver',80,'Stops a loss from dropping your streak.','Once per level.'],
  ['slip','Excused day',80,'Keep your daily streak.','Covers one missed day.']
 ].map(([id,name,cost,does,when])=>({id,name,cost,does,when}));
 export const HELPER_MAX=9;
+// No longer sold. What is left turns into a Rocket and a Popper. See prepBring() in bring.mjs.
+export const RETIRED=['start'];
+// What a level can start with. Confetti is the one from the tools.
+export const BRING=['row','bomb','prism'];
+export const TOOL_PRICES={cut:35,cross:60,prism:75};
 // One of each tool, for a little less than buying them one by one.
 export const KIT={cost:145,tools:['cut','cross','prism']};
 // The tower has no top floor. Each one costs a bit more, up to a limit.

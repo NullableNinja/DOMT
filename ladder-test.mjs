@@ -7,7 +7,8 @@ import {prepareExtras} from './dist/overtime.mjs';
 import {prepSchedule} from './dist/schedule.mjs';
 import {makeLevel,move,suggest,extendBoard} from './dist/engine.mjs';
 import {encodeSave,readSave} from './dist/transfer.mjs';
-import {canStart,headStart,lossHelp,rescueStreak} from './dist/helpers.mjs';
+import {rescueStreak} from './dist/helpers.mjs';
+import {bringAlong,canBring} from './dist/bring.mjs';
 import {buyMoves} from './dist/spend.mjs';
 import {nextText} from './dist/ball.mjs';
 const fresh=(highest=147,x={})=>{
@@ -68,9 +69,8 @@ for(const way of ['pay','saver']){
 // A save from before the ladder: a lost board with an empty ball can still be paid back in full.
 {const s=fresh(147,{streak:0,coins:500}),b=deal(s);Object.assign(b,{status:'lost',moves:0,rewarded:true,lostStreak:14});
  s.journey=buyMoves(s,b,extendBoard);assert.equal(s.streak,14);assert.equal(s.journey.superConfetti,true)}
-// Head start stacks on the one streak power, never past three.
-{const s=fresh(147,{streak:6,rewards:{helpers:{start:[2,0]}}});const b=deal(s);assert.ok(canStart(s,b));assert.ok(headStart(s,b));assert.equal(powers(b),[powers(makeLevel(147)),'bomb','row','row'].filter(Boolean).sort().join());await trip(s);
- s.streak=12;s.journey=null;deal(s);end(s,'lost');assert.match(lossHelp(s,s.journey),/head-retry/)}
+// What a player brings stacks on the one streak power, never past three in all.
+{const s=fresh(147,{streak:6,rewards:{helpers:{row:[2,0],bomb:[1,0]}}});const b=deal(s);assert.ok(bringAlong(s,b,['row','bomb']));assert.equal(powers(b),[powers(makeLevel(147)),'bomb','row','row'].filter(Boolean).sort().join());assert.ok(!canBring(s,b));await trip(s)}
 // Files that could not have come from the game are refused.
 for(const bad of [s=>s.journey.streakStart=1,s=>s.journey.streakStart=false,s=>s.journey.lostCaught=2,s=>s.rewards={caught:9},s=>s.rewards={caught:-1}]){
  const s=fresh(147,{streak:4});deal(s);bad(s);await assert.rejects(trip(s))}

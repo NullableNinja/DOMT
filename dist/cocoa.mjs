@@ -7,10 +7,13 @@
 //  day        the calendar day of the newest cup
 //  run        levels won with this cup, or -1 once the player has been told
 import {placePowers,roomFor} from './ladder.mjs';
-export const MINUTES=12,FULL=MINUTES*60000;
+// Ten minutes of play is about eight levels. See boost-report.mjs.
+export const MINUTES=10,FULL=MINUTES*60000;
 // The boss that finishes the first floor. In this campaign the office has nothing new to show one
 // level before or after it. schedule-test.mjs plays it through and checks.
-export const FIRST=50;
+// Every second boss after that: with one at each, a calm player had a warm cup nine levels in ten,
+// and a gift that is always there is not one.
+export const FIRST=50,EVERY=20;
 const int=(n,lo,hi)=>Number.isSafeInteger(n)&&n>=lo&&n<=hi,KEYS='day,got,left,run,used';
 export function validCocoa(s){
  const c=s.cocoa;
@@ -28,11 +31,11 @@ export const cups=s=>s.cocoa?s.cocoa.got-s.cocoa.used:0;
 export const isWarm=s=>!!s.cocoa&&s.cocoa.left>0;
 export const minutesLeft=s=>isWarm(s)?Math.ceil(s.cocoa.left/60000):0;
 
-// The first boss a player beats on any day. Called once, with the win itself, so a boss can
+// At most one a day, so a long sitting does not pile them up. Called once, with the win itself, so a boss can
 // never pay twice whatever the clock says. A day that is only different is enough: a clock put
 // back must not lock anyone out.
 export function giveCup(s,b,day){
- if(b.boss===null||b.level<FIRST||s.cocoa?.day===day)return false;
+ if(b.boss===null||b.level<FIRST||(b.level-FIRST)%EVERY||s.cocoa?.day===day)return false;
  const c=s.cocoa??={got:0,used:0,left:0,day:0,run:-1};
  c.got++;c.day=day;b.cup=true;
  return true;

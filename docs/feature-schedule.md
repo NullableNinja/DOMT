@@ -32,6 +32,8 @@ Ten or more features were open by level 6, and several cards carried two or thre
 | 36 | Super Confetti | Streak counts and the effect works, without labels |
 | 43 | HQ and Renovations | Repairs and coin finds wait |
 | 49 | Golden Paper | Kept quietly, count on the card |
+| 50 | First cup of hot cocoa, a gift from the boss | The button beside Play is not there |
+| 56 | Bring along, no card. A paper label on its button, once | No button and no shop rows |
 | 57 | Bonus cases and stamps | Cases wait |
 | 64 | Gold seals | Pays quietly if earned, count on the card |
 | 72 | Trips, wardrobe, profile | Tiles say when they open |
@@ -51,7 +53,7 @@ Daily, races, events and shifts come last because their boards use rules from la
 - Never on a boss level or a level ending in 1 or 5.
 - Never when the next level opens with its own card (a new rule, fold or boss). It waits for the next calm level.
 - Always at least 6 levels after the previous introduction, even after a wait. So later ones can slide, and tab labels move with them.
-- Shuffle and Payday open at their level on their own (`QUIET_START`). They are never written to the save marker. Their two cards made room for the punch clock, so a new player sees three cards by level 28 instead of four.
+- Shuffle, Payday and Bring along open at their level on their own (`QUIET_START`). They are never written to the save marker. Their two cards made room for the punch clock, so a new player sees three cards by level 28 instead of four.
 - On levels 1–10 nothing opens over the board. New powers get a paper label (`labels.mjs`), and only the crate at 4, the fold at 5 and the boss at 10 open with a card.
 - Free-retry help after two losses is the one exception. It is only a button on the loss sheet.
 - The install link stays in the Drawer and never prompts.
