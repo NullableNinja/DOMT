@@ -1,29 +1,67 @@
 # DOMT storybook map
 
-**3 of 30 floors illustrated.** Floors 1–3 cover levels 1–30 in Lost & Found. Waiting for Tommy's review of the [stacked preview](../art-source/map/stack-001-003.png) before starting Floor 4.
+**8 of 30 floors illustrated** for levels 1–80. Each floor covers ten levels. Start at the glowing box on Floor 1 and scroll up.
 
-[Claude’s art brief and layout references](https://github.com/NullableNinja/DOMT/blob/claude/story-map-art/docs/story-map-art.md)
+[Art brief and references](https://github.com/NullableNinja/DOMT/blob/claude/story-map-art/docs/story-map-art.md) · [Original three-floor stack](../art-source/map/stack-001-003.png)
 
-## Lost & Found
+## Checks
 
-- [x] [Floor 1](../art-source/map/map-001.png) — Glowing box, red rotary phone and green exit lamp
-- [x] [Floor 2](../art-source/map/map-002.png) — Red-string parcels, tape dispenser and hanging scale
+The source files are opaque 1024 × 1536 RGB PNGs. The road enters and leaves each floor in the same 150-pixel span. Every join matches pixel for pixel. The round boss landings are empty. All three featured objects on each completed floor were checked at 200 pixels wide.
+
+## Batches
+
+- [x] Floors 1–3 approved together
+- [x] Floors 4–8 · Levels 31–80
+- [ ] Floors 9–13 · Levels 81–130
+- [ ] Floors 14–18 · Levels 131–180
+- [ ] Floors 19–23 · Levels 181–230
+- [ ] Floors 24–28 · Levels 231–280
+- [ ] Floors 29–30 · Levels 281–300
+
+## Lost & Found · Levels 1–50
+
+- [x] [Floor 1](../art-source/map/map-001.png) — Glowing box, rotary phone and green exit lamp
+- [x] [Floor 2](../art-source/map/map-002.png) — Parcels tied in red string, tape dispenser and hanging scale
 - [x] [Floor 3](../art-source/map/map-003.png) — Pop-up atlas, brass telescope and moon lamp
-- [ ] Approve the first three floors together
+- [x] [Floor 4](../art-source/map/map-004.png) — Picnic lunchbox, open desk drawers and shelf of mugs
+- [x] [Floor 5](../art-source/map/map-005.png) — Odd socks, washing machine and clothesline
 
-Each source is an opaque 1024 × 1536 RGB PNG. The road enters and exits at the same 150-pixel span in every room. Both joins match pixel for pixel. The boss landings are clear and the nine featured objects were checked at 200 pixels wide.
+## Accounting · Levels 51–100
 
-## Remaining batches
+- [x] [Floor 6](../art-source/map/map-006.png) — Coin tree, watering can and golden vines
+- [x] [Floor 7](../art-source/map/map-007.png) — Cash register, pearl purse and round safe
+- [x] [Floor 8](../art-source/map/map-008.png) — Abacus, suitcase on a velvet chair and balance scale
+- [ ] Floor 9 — Stapler, handcart of papers and hanging clips
+- [ ] Floor 10 — Ledger courtroom, vault door and scroll
 
-- [ ] Floors 4–8 — Lost & Found and Accounting
-- [ ] Floors 9–13 — Accounting and Human Resources
-- [ ] Floors 14–18 — Human Resources and Records
-- [ ] Floors 19–23 — Records and IT Support
-- [ ] Floors 24–28 — IT Support and Executive
-- [ ] Floors 29–30 — Executive
+## Human Resources · Levels 101–150
 
-## Stacked preview
+- [ ] Floor 11 — Balloons in the filing cabinet, tiered cake and mirror ball
+- [ ] Floor 12 — Alarm clock, back-to-back chairs and day-night window
+- [ ] Floor 13 — Rubber stamp, brass revolving door and hat stand
+- [ ] Floor 14 — Mailbox, pneumatic tubes and empty dovecote
+- [ ] Floor 15 — Rose desk, scalloped throne and trophy case
 
-Start at the glowing box at the bottom and follow the road upward to the atlas.
+## Records · Levels 151–200
 
-<img src="../art-source/map/stack-001-003.png" width="380" alt="Lost and Found in ascending order from the glowing box through the parcel room to the night classroom">
+- [ ] Floor 16 — Drawer staircase, rolling ladder and card wheel
+- [ ] Floor 17 — Bitten book, trolley of labels and reading lamp
+- [ ] Floor 18 — Magnifying glass, postage stamps and microscope
+- [ ] Floor 19 — Archive freezer, conveyor belt and frozen pipes
+- [ ] Floor 20 — Steel shredder, paper ribbons and gears
+
+## IT Support · Levels 201–250
+
+- [ ] Floor 21 — Retro computer, open printer and lava lamp
+- [ ] Floor 22 — Telephone, headphones and gramophone
+- [ ] Floor 23 — Staff fridge, computer mouse and cheese under glass
+- [ ] Floor 24 — Power lever, fuse cabinet and fan
+- [ ] Floor 25 — Ticket roll, tower of tickets and hourglass
+
+## Executive · Levels 251–300
+
+- [ ] Floor 26 — Golden elevator, ink pad and fan light
+- [ ] Floor 27 — Delivery van, windsock and skylight with paper planes
+- [ ] Floor 28 — Boardroom table, brass bell and knitting basket
+- [ ] Floor 29 — Split desk, gold key and pink eraser
+- [ ] Floor 30 — Glowing photocopier, golden armchair and chandelier
