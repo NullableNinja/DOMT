@@ -12,7 +12,11 @@
 .mill .n{top:-16%}.mill .s{bottom:-16%}.mill .e{right:-16%}.mill .w{left:-16%}
 .cell:has(>.mill.channel),.cell:has(>.mill.spring){overflow:visible}
 .cell .concept-mark.mill.wheel{border:3px solid #e39a4a;box-shadow:0 0 0 1px #3a1b20,inset 0 0 0 1px #3a1b20}
-.mill.wheel .punch-tab{width:72%;top:-14%;left:-14%;background:#fff4d5}
+/* One dot for each lump a sheet needs, filled as they join. */
+.mill-size{position:absolute;z-index:5;left:50%;bottom:3%;display:flex;gap:2px;padding:2px 3px;border-radius:9px;background:#3a1b20;transform:translateX(-50%);pointer-events:none}
+.mill-size i{width:5px;height:5px;border-radius:50%;background:#8c6f72}.mill-size i.on{background:#6ff0c4}
+.cell:has(>.mill.wheel){background:#8a5426}
+.mill.wheel .punch-tab{width:68%;top:-12%;left:-12%;background:#fff4d5}
 .mill.wheel.punched .mill-turn,.terrain-pulse .mill.wheel .mill-turn{transform-origin:12px 12px;animation:mill-turn 1.4s linear infinite}
 .terrain-pulse>.mill.wet{filter:brightness(1.25)}
 @keyframes mill-turn{to{transform:rotate(360deg)}}

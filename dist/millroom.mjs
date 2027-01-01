@@ -78,9 +78,18 @@ export function rollPath(s,from,to,clear=()=>true){
  }
  return path;
 }
-// How far each lump is from the one nearest to it.
-export function pulpGap(s,spots=lumps(s)){
- return spots.length<2?0:Math.min(...spots.flatMap((a,k)=>spots.slice(k+1).map(b=>gap(s.n,a,b))));
+// Fewest pushes before two lumps touch. Anything past two counts as three.
+export function pushes(s){
+ const {n,mask}=s,meets=(t,i)=>beside(n,i).some(j=>t[j]?.pulp);
+ const after=tiles=>tiles.flatMap((t,from)=>!t?.pulp?[]:beside(n,from).flatMap(to=>{
+  if(!mask[to]||!tiles[to]||tiles[to].p||tiles[to].cargo)return [];
+  const path=rollPath({n,mask,tiles},from,to),next=tiles.slice();
+  let at=from;
+  for(const j of path){[next[at],next[j]]=[next[j],next[at]];at=j}
+  return [[next,at]];
+ }));
+ const first=after(s.tiles);
+ return first.some(([t,i])=>meets(t,i))?1:first.some(([t])=>after(t).some(([u,i])=>meets(u,i)))?2:3;
 }
 // Keep the promised number on the board. `cells` are the empty spaces a new one may
 // drop into. Without them an ordinary piece takes the mark where it lies.
@@ -219,7 +228,7 @@ export function millProgress(s){
  const c=s.concept;
  if(!left(s))return 0;
  if(c.id==='sluice')return -toDig(s);
- if(c.id==='pulp')return -pulpGap(s);
+ if(c.id==='pulp')return lumps(s).reduce((n,i)=>n+4*(s.tiles[i].pulp-1),0)-pushes(s);
  // Keep a power handy for the next red mark, and do not bounce one without a reason.
  const red=redPieces(s).length;
  return Math.min(red,s.tiles.filter(t=>t?.p).length)/2;
@@ -233,8 +242,8 @@ export function millStatus(s){
  const c=s.concept,{done,total}=s.goals[0],score=done+' / '+total;
  if(done===total)return {sluice:'Every wheel turns!',pulp:'Paper again!',rejects:'All approved!'}[c.id];
  if(s.status==='lost')return 'Out of moves · '+score;
- if(c.id==='sluice')return score+' · Dig '+toDig(s)+' more';
- return c.id==='pulp'?score+' sheets pressed':score+' approved';
+ if(c.id==='sluice'){const n=toDig(s);return score+' · '+(n?'Dig '+n+' more':'Here it comes!')}
+ return c.id==='pulp'?score+' · '+c.need+' lumps a sheet':score+' approved';
 }
 const place=(s,i)=>'row '+(row(s.n,i)+1)+', column '+(i%s.n+1);
 const colors=['Flame','Water','Lightning','Earth','Spirit','Air'];
@@ -257,11 +266,11 @@ export function millNudge(s){
 const svg=(body,box='0 0 24 24')=>'<svg viewBox="'+box+'" aria-hidden="true">'+body+'</svg>';
 const line='stroke="#3a1b20" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"';
 const spring=svg('<path d="M12 2q7 8 7 12.500a7 7 0 0 1-14 0Q5 10 12 2z" fill="#2fa8e8" '+line+'/><path d="M8.500 14q.3 3.500 3.700 4" fill="none" stroke="#d8f4ff" stroke-width="1.900" stroke-linecap="round"/>');
-const wheelArt=svg('<g class="mill-turn"><path d="M10.300 1h3.400v22h-3.400zM1 10.300h22v3.400H1z" fill="#c47a35" '+line+'/><path d="M4.200 6.300 6.300 4.200 19.800 17.700l-2.100 2.100zM17.700 4.200l2.100 2.100L6.300 19.800l-2.100-2.100z" fill="#e39a4a" '+line+'/><circle cx="12" cy="12" r="6.300" fill="none" stroke="#3a1b20" stroke-width="4.400"/><circle cx="12" cy="12" r="6.300" fill="none" stroke="#f4c27a" stroke-width="2"/><circle cx="12" cy="12" r="2" fill="#3a1b20"/></g>');
-// A lump of wet pulp. One dimple for each lump already inside it.
+const wheelArt=svg('<g class="mill-turn">'+[0,45,90,135].map(a=>'<path transform="rotate('+a+' 12 12)" d="M10.9 2h2.2v20h-2.2zM8.600 .8h6.800v3.400H8.600zM8.600 19.800h6.800v3.400H8.600z" fill="#d9822f" stroke="#3a1b20" stroke-width="1"/>').join('')+'<circle cx="12" cy="12" r="6.800" fill="none" stroke="#3a1b20" stroke-width="3.600"/><circle cx="12" cy="12" r="6.800" fill="none" stroke="#ffb85c" stroke-width="1.900"/><circle cx="12" cy="12" r="2.300" fill="#3a1b20"/></g>');
+// A lump of wet paper. It grows a little with every lump it takes in.
 export function lumpArt(size){
- const r=[0,7.400,8.800,10.200][size]||10.200,dots=[[],[[0,0]],[[-3.400,0],[3.400,0]],[[-3.800,2.200],[3.800,2.200],[0,-3.400]]][size]||[];
- return '<span class="mill-lump" aria-hidden="true">'+svg('<ellipse cx="12" cy="'+(13+r*.72).toFixed(1)+'" rx="'+r+'" ry="2.600" fill="#3a1b2055"/><path transform="translate(12 12.500) scale('+(r/10).toFixed(2)+')" d="M-9 4Q-12-2-7-5.500-5-10 0-9 5-11 7.500-6 12-3 9.500 3 10 8 4 8.500-1 11-4.500 8.500-9 9-9 4z" fill="#f6ead0" stroke="#3a1b20" stroke-width="1.700"/><path transform="translate(12 12.500) scale('+(r/10).toFixed(2)+')" d="M-6-3.500Q-3.500-7 .5-6.500" fill="none" stroke="#fff" stroke-width="2.200" stroke-linecap="round"/>'+dots.map(([x,y])=>'<circle cx="'+(12+x)+'" cy="'+(13+y)+'" r="2.100" fill="#2e8f78" stroke="#3a1b20" stroke-width="1"/>').join(''))+'</span>';
+ const k=[0,.88,.96,1.040][size]||1.040;
+ return '<span class="mill-lump" aria-hidden="true">'+svg('<ellipse cx="12" cy="21.500" rx="'+(9*k).toFixed(1)+'" ry="2" fill="#1a0e1a66"/><g transform="translate(12 11.800) scale('+k+')" stroke-linejoin="round"><path d="M-10.500 2.500-8.500-5.500-2.500-10 5-9.500 10.500-3.500 10 4.500 4.500 9.800-4.500 9.500z" fill="#efdcb4" stroke="#3a1b20" stroke-width="1.700"/><path d="M-8.500-5.500-2.500-10 1-3.500-4 1z" fill="#fffaf0"/><path d="M-2.500-10 5-9.500 1-3.500z" fill="#f9efd6"/><path d="M5-9.500 10.500-3.500 4.500 1.500 1-3.500z" fill="#e4cc9c"/><path d="M-10.500 2.500-8.500-5.500-4 1-4.500 9.500z" fill="#f4e6c6"/><path d="M-4 1 1-3.500 4.500 1.500 4.500 9.800-4.500 9.500z" fill="#fff4dc"/><path d="M10.500-3.500 10 4.500 4.500 9.800 4.500 1.500z" fill="#cfb27e"/><path d="M-2.200 3.800h4.600M-2.200 6h3" stroke="#a58a6a" stroke-width="1" stroke-linecap="round"/></g>')+'</span>';
 }
 const pencil=svg('<path d="M5 5 19 19M19 5 5 19" stroke="#fff4d5" stroke-width="7.500" stroke-linecap="round"/><path d="M5 5 19 19M19 5 5 19" stroke="#d3222b" stroke-width="4.600" stroke-linecap="round"/>');
 const mark=(cls,label,body='')=>'<span role="img" aria-label="'+label+'" class="concept-mark mill '+cls+'">'+body+'</span>';
@@ -279,7 +288,7 @@ export function millMarks(s,i){
   return i===c.spots[0]?mark('spring wet','Spring',arms+tab(spring)):mark('channel'+(on?' wet':''),on?'Channel, full of water':'Dry channel',arms);
  }
  const t=s.tiles[i];
- if(c.id==='pulp')return t?.pulp?'<span role="img" class="mill-size" aria-label="'+t.pulp+' of '+c.need+'"></span>':'';
+ if(c.id==='pulp')return t?.pulp?'<span role="img" class="mill-size" aria-label="'+t.pulp+' of '+c.need+'">'+Array.from({length:c.need},(_,k)=>'<i'+(k<t.pulp?' class="on"':'')+'></i>').join('')+'</span>':'';
  return t?.red?mark('reject','Rejected. Match four',tab(pencil)):'';
 }
 // The space that stands for the rule on a goal card.

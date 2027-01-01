@@ -210,7 +210,7 @@ for(let level=5001;level<=6000;level++){
    assert.deepEqual(suggest(copy),suggest(b));tried=true;
   }
  }
- assert.equal(b.status,'won','Hints on '+level);
+ assert.equal(b.status,'won','Hints on '+level+' '+plan.fastener+' '+b.goals[0].done);
  assert.ok(finishBoard(profile,b));assert.ok(!finishBoard(profile,b));
  assert.equal((await roundtrip(profile)).journey.status,'won');wins++;
 }
