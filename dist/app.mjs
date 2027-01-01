@@ -19,6 +19,7 @@ import {introCard,laterCard,newsCard} from './intros.mjs';
 import {observeStages,playStage} from './theater.mjs';
 import {studio,renovate,resetStudio} from './renovate.mjs';
 import {prepareExtras,availableSecrets,stampSecret,collectMixes,printIds,pinPrint,pinnedPrint,lobby,theaterSample,printsPage,printDetails,mailPage,letterPage} from './overtime.mjs';
+import {labelFor,showLabel,clearLabel,quietKey,QUIET} from './labels.mjs';
 import {sceneOf,sceneToShow,markScene,lastTime,sceneCard,playScene,epilogue,redlineFile} from './redline-story.mjs';
 import {rivalInfo,rivalOpen,rivalWon,rivalBoard,afterRivalMove,fileRival,rivalMenu,rivalIntro,rivalHUD,rivalMeta,rivalAnnouncement,rivalResult} from './rival.mjs';
 import {createVault} from './safekeep.mjs';
@@ -879,7 +880,7 @@ function coach(s){
  for(const el of document.querySelectorAll('#board .teacher,#board .lesson-end,#board .quiet-hint'))el.classList.remove('teacher','lesson-end','quiet-hint');
  if(tab!=='play'||s.status!=='playing'||busy||selected!==null||booster)return;
  const help=s.testId?coaching:s.lesson||save.settings.hints!==false;
- let message=s.shift==='perfect'?'Tap a power or pair two':'Swipe or tap neighbors';
+ let message=s.shift==='perfect'?'Tap a power or pair two':save.highest>5?'':'Swipe or tap neighbors';
  if(s.testId&&!coaching){message='Try it unaided'}
  else if(s.demoMove){
   const {a,b}=s.demoMove,cell=$('board').children[a];
@@ -1056,7 +1057,7 @@ function openLevel(s){
  const technique=journey&&newFold(s.level,save.seen);
  if(technique)fresh.push({id:'folds',name:'New fold: '+FOLDS[technique].name,text:FOLDS[technique].rule,art:ICON.fold});
  if(s.level>1&&!s.introduced&&save.settings.training!==false){
-  const keys=[...opening.keys].filter(k=>lessonDue(save,k)&&!(technique&&k==='folds'));
+  const keys=[...opening.keys].filter(k=>lessonDue(save,k)&&!quietKey(s.level,k)&&!(technique&&k==='folds'));
   keys.sort((a,b)=>Object.hasOwn(OBSTACLES,b)-Object.hasOwn(OBSTACLES,a));
   for(const k of keys){const [name,text,art]=lesson(k);fresh.push({id:k,name,text,art:{seams:'<span class="stitch-icon"></span>',restore:'<span class="patch-icon"></span>',cargo:sprite(11),wind:ICON.turn,current:ICON.belt,portals:'↪',fold:ICON.fold}[k]||art})}
  }
@@ -1097,15 +1098,27 @@ function startBoard(){
  if(s.lab&&!s.turn&&!s.practiceFold&&(!s.testId||coaching)){hints=[18,19];renderBoard(s)}
  coach(s);$('board')?.focus({preventScroll:true});
  if(s.practiceFold&&!s.foldUsed)chooseFold(s.practiceFold);
- else if(shown)return;
+ else if(shown){if(s.boss===null)labelNew(s);return}
  else if(!s.weekEvent&&!s.benefitDemo&&s.boss!==null&&fresh&&!s.lab&&!s.testId)bossScene(s,false);
  else if(fresh&&save.settings.training!==false&&!s.lesson&&!s.lab)teachNew(s);
 }
 function teachNew(s){
- if(!s||s.payday||save.mode==='trial'||s.status!=='playing'||s.lesson||s.lab||save.settings.training===false||!$('modal').hidden)return;
+ if(!mayTeach(s))return;
+ labelNew(s);if(s.level<=QUIET)return;
  // Rules left over from the opening wait for the next card. Only surprises interrupt play.
- const ids=encounterKeys(s).filter(k=>!save.seen[k]&&!opening.keys.has(k));
+ const ids=encounterKeys(s).filter(k=>!save.seen[k]&&!quietKey(0,k)&&!opening.keys.has(k));
  if(!ids.length)return;
+const mayTeach=s=>s&&!s.payday&&save.mode!=='trial'&&s.status==='playing'&&!s.lesson&&!s.lab&&save.settings.training!==false&&$('modal').hidden;
+// A power nobody has explained yet gets a paper label, and play goes on.
+// Kites and Fans wait for their own level, so they are named once each time the game is opened.
+const named=new Set();
+function labelNew(s){
+ if(!mayTeach(s))return;
+ const label=labelFor(s,save.seen,Math.max(s.level,save.highest),named);if(!label)return;
+ named.add(label.key);for(const k of label.known)save.seen[k]=true;
+ persist();showLabel($('boardShell'),$('board'),label);
+ $('announcer').textContent+=' '+label.name+' '+label.text;
+}
  const shown=ids.slice(0,2);for(const k of shown)save.seen[k]=true;
  persist();
  modal('<h2>New on the board</h2>'+shown.map(k=>card(k)).join('')+'<p>Press and hold a tile to inspect it any time.</p><button class="primary" data-action="close">Got it</button><button class="text-btn" data-action="quiet">Hide future tips</button>');
@@ -1290,7 +1303,7 @@ async function attempt(a,b,tool=null){
  if(tool&&restricted())return;
  if(skill){if(s.charge<gift[2])return;tool=gift[1]}
  if(tool&&!skill&&!trial&&save.boosts[tool]<=0){openShop();return}
- clearTimeout(idleTimer);hints=[];selected=null;busy=true;updateBoost();
+ clearTimeout(idleTimer);hints=[];selected=null;busy=true;updateBoost();clearLabel($('boardShell'));
  const res=move(s,a,b,{booster:tool,book});
  if(!res.valid){
   const why=!s.lesson&&!tool&&!book&&s.shift!=='perfect'?refusal(s,a,b):null;

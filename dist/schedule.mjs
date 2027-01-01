@@ -1,5 +1,6 @@
 // When each feature around the board arrives. Every badge, toast, tab and prompt asks isOpen().
 // Board rules and paper folds are taught by the levels and are not listed here.
+import {quietKey} from './labels.mjs';
 export const SCHEDULE=[
  ['shuffle',3,'Shuffle'],
  ['tools',9,'Desk tools'],
@@ -73,7 +74,7 @@ export const opensText=(s,id)=>{const n=opensAt(s,id);return n?'Opens at level '
 export const lessonDue=(s,k)=>!s.seen?.[k]&&k!=='intro'&&!(k==='skill'&&s.schedule&&s.schedule.open.staff!==0);
 
 // Whether a level opens with a card of its own. An introduction waits for one that does not.
-export const hasCard=(s,b,keys,newFold=false)=>b.boss!==null||newFold||!!b.concept&&b.level%250===1||s.settings?.training!==false&&keys.some(k=>lessonDue(s,k));
+export const hasCard=(s,b,keys,newFold=false)=>b.boss!==null||newFold||!!b.concept&&b.level%250===1||s.settings?.training!==false&&keys.some(k=>lessonDue(s,k)&&!quietKey(b.level,k));
 
 // Which feature a button belongs to. Practice boards and test links stay free.
 const ACTIONS={
