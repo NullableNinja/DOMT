@@ -1,20 +1,22 @@
 // node late-report.mjs /tmp/late.json [rerun.json ...]
 import {readFileSync,writeFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
-import {CAMPAIGN, CAMPAIGN_LENGTH, NEW_LAYOUTS, SHAPE_BY_ID} from './dist/level-catalog.mjs';
+import {CAMPAIGN, NEW_LAYOUTS, SHAPE_BY_ID} from './dist/level-catalog.mjs';
 import {makeLevel} from './dist/engine.mjs';
 import {VOLUMES,bossFor} from './dist/office.mjs';
 import {writePace} from './report-pace.mjs';
+// The Late Shift report covers the historical 700-case cohort.
+const LAST_CASE=1000;
 const run=new Map();
 for(const src of process.argv.slice(2))for(const item of JSON.parse(readFileSync(src)))run.set(item.level,item);
-assert.equal(run.size,CAMPAIGN_LENGTH-300);
+assert.equal(run.size,LAST_CASE-300);
 const mean=a=>a.reduce((sum,n)=>sum+n,0)/a.length;
 const quant=(a,q)=>a.toSorted((a,b)=>a-b)[Math.ceil(q*a.length)-1];
 const fmt=x=>x.toFixed(1);
 const escape=s=>'"'+String(s).replaceAll('"','""')+'"';
 const raw=[['case','volume','opponent','recipe','shape','starting_moves_with_pip','plays','wins','losses','win_percent','observed_routes','mean_turns','median_turns','p90_turns','mean_seconds','median_seconds','p90_seconds','mean_win_seconds','mean_win_spare_moves','extra','new_shape','colors','seed']];
 const stats=[];
-for(let level=301;level<=CAMPAIGN_LENGTH;level++){
+for(let level=301;level<=LAST_CASE;level++){
  const b=makeLevel(level),{moves,rows,recipe,shape}=run.get(level),volume=VOLUMES[Math.floor((level-1)/50)],plan=CAMPAIGN[level-1];
  assert.equal(rows.length,200);
  assert.equal(recipe,b.recipe);assert.equal(shape,b.shape);assert.equal(moves,b.moves+2,'Stale run for case '+level);
@@ -33,7 +35,7 @@ const group=items=>{
 const ruleKey=plan=>plan.recipe+'/'+plan.extra;
 const prior=new Set(CAMPAIGN.slice(0,300).map(ruleKey)),original=prior.size;
 let lastDebut;
-const rows=VOLUMES.slice(6).map((name,i)=>{
+const rows=VOLUMES.slice(6,LAST_CASE/50).map((name,i)=>{
  const slice=stats.slice(i*50,i*50+50);
  const first=slice[0].level,last=slice.at(-1).level;
  const layouts=Object.entries(NEW_LAYOUTS).filter(([n])=>+n>=first&&+n<=last).map(([n,key])=>SHAPE_BY_ID[key].name+' ('+n+')').join(', ');

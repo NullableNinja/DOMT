@@ -1,3 +1,4 @@
+import {benefitsScenes} from './benefits-story.mjs';
 // Pip's pocket theater. Each scene is a set of mechanical cardboard flaps.
 // Just the cast and caption are retained on distant pages of the long scroll.
 import {BOSSES,COMP,REGIONS} from './office.mjs';
@@ -148,6 +149,20 @@ const sets=[
  [3,'#206d75','clock books lantern','coins'],
  [10,'#b5352e','boat clock flowers','petals']
 ];
+lines.push(...benefitsScenes.map(c=>'“'+c.remark+'”'));
+// New scenes reuse the cut-paper cast with a separate curtain and ensemble.
+sets.push(
+ [4,'#285e8c','files mail books','plane'],[5,'#824a75','parcel umbrella mail','stars'],
+ [0,'#207975','soup clock flowers','petals'],[1,'#96383b','till soup parcel','coins'],
+ [2,'#794e93','umbrella books parcel','plane'],[3,'#b45231','clock mail till','coins'],
+ [4,'#306b8f','screen clock books','stars'],[5,'#27767b','umbrella boat soup','rain'],
+ [6,'#6a4168','boat parcel umbrella','rain'],[7,'#53559b','lantern flowers clock','stars'],
+ [8,'#284c94','books flowers files','plane'],[9,'#217166','soup flowers mail','petals'],
+ [10,'#884569','umbrella lantern parcel','rain'],[11,'#307753','flowers soup books','petals'],
+ [0,'#654c78','mail files clock','stars'],[1,'#927038','till clock umbrella','plane'],
+ [2,'#bf3e3b','mail screen boat','plane'],[3,'#b33f65','soup parcel flowers','petals'],
+ [4,'#225971','files books clock','coins'],[5,'#b33336','parcel mail flowers','stars']
+);
 const names={parcel:'parcel',files:'stack of papers',books:'books',clock:'clock',till:'cash register',flowers:'bouquet',lantern:'lantern',screen:'computer',boat:'paper boat',mail:'envelope',soup:'soup bowl',umbrella:'umbrella'};
 const apart=['“Wrong desk!”','“Could you close that? I was asleep.”','“Try the one with a tail.”','“I’m on a very short break.”','“Did you check under the paperwork?”','“I saw two orange ears!”'];
 // Individual facets keep the motion readable at 65 pixels. All geometry

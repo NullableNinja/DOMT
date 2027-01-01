@@ -24,10 +24,10 @@ const ctx={
 vm.runInNewContext(readFileSync(new URL('./dist/sw.js',import.meta.url),'utf8'),ctx);
 for(const key of ['install','activate'])await new Promise((resolve,reject)=>handlers[key]({waitUntil:p=>p.then(resolve,reject)}));
 assert.deepEqual(deleted,['domt-'+scope+'-old']);
-for(const path of ['', 'index.html?home=1','office.css','app.mjs','app.mjs?v=latest','staff.webp','audio/overtime.mp3','sw.js','../other']){
+for(const path of ['', 'index.html?home=1','#install','#benefits/practice','manifest.webmanifest','icon-512.png','install.mjs','benefits.webp','weekend.mjs','staffbenefits.css','office.css','app.mjs','app.mjs?v=latest','staff.webp','audio/overtime.mp3','sw.js','api/cloud','../other']){
  const url=new URL(path,scope).href;
  let res;handlers.fetch({request:new Request(url),respondWith:p=>res=p});
- if(path==='sw.js'||path.includes('../'))assert.equal(res,undefined);
+ if(path==='sw.js'||path==='api/cloud'||path.includes('../'))assert.equal(res,undefined);
  else assert.ok((await res)?.length,path);
 }
 for(const [url,content] of files){

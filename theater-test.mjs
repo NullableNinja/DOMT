@@ -46,10 +46,10 @@ function scene(i){
  assert.equal(buttons.length,3);
  return {node,html,covers,buttons,rewind:{closest:()=>node,hasAttribute:k=>k==='data-rewind'},note:parts.get('.pt-note')};
 }
-const all=Array.from({length:100},(_,i)=>scene(i));
+const all=Array.from({length:200},(_,i)=>scene(i));
 const wins=new Set(),volumes=new Set(),props=new Set();
 assert.equal(stage(-1,actor),'');
-assert.equal(stage(100,actor),'');
+assert.equal(stage(200,actor),'');
 assert.equal(stage(NaN,actor),'');
 assert.equal(playStage({closest:()=>null}),0);
 assert.equal(all[0].buttons[1].puppet.dataset.part,'0');
@@ -86,8 +86,8 @@ for(const [i,{node,html,covers,buttons,rewind,note}] of all.entries()){
    props.add(c.innerHTML);
  });
 }
-assert.equal(volumes.size,20);
-assert.equal(wins.size,100);
+assert.equal(volumes.size,40);
+assert.equal(wins.size,200);
 assert.equal(props.size,12);
 // Offscreen pausing must not reset an open flap.
 const {node,buttons,covers}=all[0];
@@ -118,4 +118,4 @@ const css=readFileSync('dist/theater.css','utf8');
 assert.match(css,/@media \(prefers-reduced-motion:no-preference\)/);
 assert.ok(css.match(/@keyframes pt/g).length>=12);
 assert.ok(!css.split('@media')[0].includes(' infinite'));
-console.log('100 scenes, 20 curtain palettes, 12 hinged props, 100 Pip remarks and all 300 hiding positions passed. Offscreen teardown and reduced-motion rules checked.');
+console.log('200 scenes, 40 curtain palettes, 12 hinged props, 200 Pip remarks and all 600 hiding positions passed. Offscreen teardown and reduced-motion rules checked.');

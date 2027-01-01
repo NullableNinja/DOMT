@@ -1,11 +1,11 @@
-// Pitch list for the next nine thousand cases. No plan entry affects makeLevel.
+// First four milestones shipped with Employee Benefits. Future ideas are listed separately.
 // Every 250 cases reserve one unfamiliar rule, with a quiet teaching board.
 export const roadmap=[
  ['Paper fasteners',
   ['Linked clips','Hit both ends during a single move.'],
   ['Punch ticket','Punch the numbered spaces in order.'],
   ['Blotter','Absorb three different colors on the same square.'],
-  ['Split pin','Spin a paper strip around its central pin.']],
+  ['Split pin','Clear a gold tip to turn the strip. Make three quarter turns.']],
  ['Mail room',
   ['Return address','Send two parcels to their matching stamps.'],
   ['Postage due','Collect the printed fee to release a parcel.'],
@@ -52,13 +52,13 @@ export const milestones=roadmap.flatMap(([name,...pitches],index)=>pitches.map((
 })));
 export function planView(concepts){
  return '<span class="eyebrow">Design plan · 10,000 cases</span><h2>The long file</h2>'+
- '<p>Cases 1–1,000 are in the campaign. Later levels use the endless generator. The ideas below are proposals. Try the first three in isolation.</p>'+
+ '<p>Cases 1–2,000 are in the campaign. Try each paper fastener here. The remaining rules are planned for later chapters. Endless cases start at 2,001.</p>'+
  '<p>Every 250 cases, introduce one rule on a quiet board. Add a variation every 50. Keep a boss and a bonus every ten.</p>'+
  roadmap.map(([name],i)=>'<details class="plan" '+(!i?'open':'')+'><summary><small>'+((i+1)*1000+1).toLocaleString()+'–'+((i+2)*1000).toLocaleString()+'</small>'+name+'</summary>'+
  milestones.slice(i*4,i*4+4).map(({title,rule,level})=>{
   const trial=concepts.find(c=>c.level===level);
   return '<div><b>'+level.toLocaleString()+' · '+(trial?.name||title)+'</b><p>'+rule+'</p>'+
-  (trial?'<button class="secondary" data-action="trial" data-id="future-'+trial.id+'">Try prototype</button>':'')+'</div>'
+  (trial?'<button class="secondary" data-action="trial" data-id="future-'+trial.id+'">Practice</button>':'')+'</div>'
  }).join('')+'</details>').join('')+
  '<p>Case 10,000 brings back your rival for a final review of familiar rules.</p><button class="primary" data-action="close">Back to tests</button>'
 }

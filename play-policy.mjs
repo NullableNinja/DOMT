@@ -39,6 +39,11 @@ function readBoard(s){
   if(j+n<mask.length)close[j+n]+=.77*v;
  }
  for(const seam of s.seams||[])if(seam.hp){value[seam.a]+=3;value[seam.b]+=3}
+ if(s.concept){
+  const {id,spots,inks}=s.concept,done=s.goals[0].done;
+  const targets=id==="pin"?spots.slice(done%2?3:1,done%2?5:3):id==="ticket"?[spots[done]]:spots;
+  for(const spot of targets)value[spot]+=id==="blot"&&inks.includes(tiles[spot]?.c)?3:14;
+ }
  return {value,color,close,gx};
 }
 function valueOf(s,m,b){

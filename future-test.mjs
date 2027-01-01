@@ -1,4 +1,4 @@
-// These are separate from the numbered campaign. Each case must use the
+// These drills parallel the numbered campaign. Each case must use the
 // production move resolver, including cascades and power or tool effects.
 import assert from 'node:assert/strict';
 import {canShuffle,findMatches,legalMoves,makeLevel,move} from './dist/engine.mjs';
@@ -17,8 +17,8 @@ function play(s,a,b,options){
  return r.state;
 }
 
-assert.deepEqual(concepts.map(c=>c.level),[1001,1251,1501]);
-const routes={clips:[14],ticket:[2,12,27],blot:[14,14,14]};
+assert.deepEqual(concepts.map(c=>c.level),[1001,1251,1501,1751]);
+const routes={clips:[14],ticket:[2,12,27],blot:[14,14,14],pin:[14,8,14]};
 for(const {id,level,tip,name} of concepts){
  const initial=futureBoard(id);
  assert.deepEqual(initial,futureBoard(id));
@@ -28,7 +28,7 @@ for(const {id,level,tip,name} of concepts){
  assert.ok(!findMatches(initial).length&&legalMoves(initial).length>1);
  assert.equal(initial.goals[0].done,0);
  const marks=initial.tiles.map((_,i)=>conceptMarks(initial,i)).filter(Boolean);
- assert.equal(marks.length,initial.concept.spots.length);
+ assert.equal(marks.length,id==='pin'?3:initial.concept.spots.length);
  for(const mark of marks)assert.doesNotMatch(mark,/NaN|undefined/);
  for(const reverse of [false,true]){
   let s=futureBoard(id);
@@ -37,7 +37,7 @@ for(const {id,level,tip,name} of concepts){
    assert.equal(s.status,'playing');
    assert.deepEqual(s.demoMove,{a,b:a+6});
    assert.deepEqual(conceptHint(s),s.demoMove);
-   assert.match(conceptStatus(s),/clips|Punch|colors/);
+   assert.match(conceptStatus(s),/clips|Punch|colors|turns/);
    if(id==='ticket')s.concept.spots.forEach((i,j)=>{
     assert.ok(conceptMarks(s,i).includes(j===k?' active':j<k?' punched':' pending'));
    });
@@ -50,11 +50,11 @@ for(const {id,level,tip,name} of concepts){
   assert.equal(s.demoMove,undefined);
   assert.equal(conceptHint(s),undefined);
   assert.match(conceptStatus(s),/!$/);
-  assert.ok(s.concept.spots.every(i=>conceptMarks(s,i).includes(' punched')));
+  assert.ok(s.concept.spots.map(i=>conceptMarks(s,i)).filter(Boolean).every(mark=>mark.includes(' punched')));
  }
  const alt=futureBoard(id);
  alt.moves=1;
- const lost=play(alt,...({clips:[7,8],ticket:[18,19],blot:[0,1]})[id]);
+ const lost=play(alt,...({clips:[7,8],ticket:[18,19],blot:[0,1],pin:[0,1]})[id]);
  assert.equal(lost.status,'lost');
  assert.match(conceptStatus(lost),/Out of moves/);
  assert.equal(lost.goals[0].done,0);
@@ -94,4 +94,4 @@ assert.equal(conceptStatus(ordinary),'');
 assert.equal(conceptMarks(ordinary,1),'');
 assert.equal(conceptHint(ordinary),undefined);
 for(const id of ['missing','__proto__','constructor'])assert.throws(()=>futureBoard(id),RangeError);
-console.log('Verified all three future test-room concepts, including reverse swaps, final moves, cascades, ordering, unique colors and tool interactions.');
+console.log('Verified all four fastener drills, including reverse swaps, final moves, cascades, ordering, unique colors and tool interactions.');

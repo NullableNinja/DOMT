@@ -229,7 +229,7 @@ for(const k of [...Array.from({length:120},(_,k)=>k+1),89730000,89730001,9876543
 console.log('8 Perfect Filing routes, 6 Boss Rush fights, 1 printer run and 18 consecutive Overtime files passed. Long-run files stay boss-free.');
 const reviews=Array.from({length:CAMPAIGN_LENGTH/10},(_,k)=>(k+1)*10).filter(n=>BOSSES[(n/10-1)%BOSSES.length].rival);
 assert.equal(reviews.filter(n=>n<=300).length,9);
-assert.equal(reviews.length,30);
+assert.equal(reviews.length,60);
 for(const level of reviews){
  let b=makeLevel(level);
  assert.equal(BOSSES[b.boss].name,'Redline');

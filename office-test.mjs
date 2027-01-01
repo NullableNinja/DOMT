@@ -44,6 +44,11 @@ for(let l=1;l<=CAMPAIGN_LENGTH;l++){
   assert.ok(b.equipment);
  }
  if(b.unlocked)s.equipped=b.unlocked;
+ if(l===1000){
+  const auditor=board(s,1010);
+  assert.equal(auditor.winBonus,30);assert.equal(auditor.chargeBonus,2);assert.equal(auditor.charge,8);
+  assert.equal(auditor.moves,makeLevel(1010).moves+5);
+ }
  if(l===300){
   const late=board(s,310);
   assert.equal(late.winBonus,30);assert.equal(late.chargeBonus,2);assert.equal(late.charge,26);
@@ -58,9 +63,9 @@ for(let l=1;l<=CAMPAIGN_LENGTH;l++){
 }
 assert.equal(Object.keys(s.companions).length,24);
 assert.equal((await roundTrip(s)).highest,CAMPAIGN_LENGTH+1);
-const end=board(s,1010);
-assert.equal(end.winBonus,30);assert.equal(end.chargeBonus,2);assert.equal(end.charge,8);
-assert.equal(end.moves,makeLevel(1010).moves+5);
+const end=board(s,2010);
+assert.equal(end.winBonus,10);assert.equal(end.chargeBonus,2);assert.equal(end.charge,14);
+assert.equal(end.moves,makeLevel(2010).moves+5);
 for(const key of Object.keys(SHIFTS)){
  s.mode=key;let b=s[key]=shiftBoard(key);
  assert.deepEqual((await roundTrip(s))[key],b);
