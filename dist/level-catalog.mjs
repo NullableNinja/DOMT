@@ -509,7 +509,11 @@ drawBenefits(CAMPAIGN,SHAPES,RECIPE_BY_ID,page,NEW_LAYOUTS);
 export const CAMPAIGN_LENGTH=CAMPAIGN.length;
 // Tuned cases past the campaign. Variants and Overtime keep the older procedural stream.
 export const longPage=longPlanner([...LONG_BASE,...LONG_SHAPES],RECIPE_BY_ID,page);
-const sheetFor=(level,variant)=>CAMPAIGN[level-1]||!variant&&longPage(level)||endlessPage(level,variant);
+const sheetFor=(level,variant)=>{
+ if(CAMPAIGN[level-1])return CAMPAIGN[level-1];
+ const sheet=variant?null:longPage(level);
+ return sheet?.tuned?sheet:endlessPage(level,variant);
+};
 // Budgeted case data [seed, move limit, colors, optional obstacle cap, optional gift].
 // Each chapter is reproducible without loading a file or running a solver in play.
 const officeFiles=[

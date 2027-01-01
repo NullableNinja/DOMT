@@ -60,7 +60,7 @@ const load={mailrun:3,duplicate:3,audit:1,pods:-1};
 const split=['shelves','quadrants','staff-lift','crown'];
 // A board never asks for more than four rules at once, obstacles and terrain together.
 const RULES=4;
-const spill={foil:['slime'],storm:['ink'],archive:['elementseal']};
+const spill={foil:['slime'],workshop:['slime'],storm:['ink'],archive:['elementseal']};
 export function rulesOn({recipe,extra,kinds,fastener},recipes){
  const {types,feature}=recipes[recipe],cargo=feature==='cargo-seams'?['cargo','seams']:[feature];
  return new Set([...types.slice(0,kinds),...spill[recipe]||[],...cargo,extra,fastener].filter(x=>x&&x!=='obstacles'&&x!=='collect')).size;
@@ -138,7 +138,8 @@ export function longPlanner(shapes,recipes,page){
    else if(['foil','strongroom','security','mixed'].includes(id))sheet.giftPower='crane';
    else if((slot===3||slot===7||slot===pause)&&!['mailrun','duplicate'].includes(id))sheet.giftPower=toys[(c+slot)%toys.length];
    const deal=longBudgets(level);
-   return deal?Object.assign(sheet,deal):sheet;
+   // A page without a measured deal stays a plan. Play keeps the older board until then.
+   return Object.assign(sheet,deal,{tuned:!!deal});
   });
  }
  return level=>{

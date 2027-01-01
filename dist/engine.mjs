@@ -306,8 +306,8 @@ export function makeLevel(level,variant=0,options={}){
  if(options.boss===true)boss=Math.max(0,Math.floor(level/10-1))%BOSSES.length;
  const journey=!options.shape&&!options.recipe&&options.boss===undefined;
  // Overtime still uses its own v2.0 recipe stream, including its seeded tutorial.
- const tuned=journey&&level>CAMPAIGN_LENGTH&&!variant&&!options.overtime?longPage(level):null;
- const postgame=tuned||(journey&&(level>CAMPAIGN_LENGTH||options.overtime)?endlessPage(level,variant):null);
+ const plan=journey&&level>CAMPAIGN_LENGTH&&!variant&&!options.overtime?longPage(level):null;
+ const postgame=plan&&(plan.tuned||options.deal)?plan:(journey&&(level>CAMPAIGN_LENGTH||options.overtime)?endlessPage(level,variant):null);
  let page=journey?postgame||CAMPAIGN[level-1]:null;
  if(page&&!postgame&&!variant&&level<=MOVE_BUDGET.length){
   const edit=CASE_EDITS[level];

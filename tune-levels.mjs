@@ -7,7 +7,8 @@
 // Every level is scored on its win rate and on how close the wins are. Collections and
 // boss health grow when a page can be won too quickly (see AIMS and missOf).
 // Defaults to the long file. Progress is kept in TUNE_DIR, one line per finished
-// level, so a stopped run picks up where it left off. WORKERS sets the thread count.
+// level, so a stopped run picks up where it left off. WORKERS sets the thread
+// count and RUNS the players per level in the verify step.
 //
 // tune    tries deals with unlimited moves, then sets the budget and the goal size.
 // write   packs the chosen deals into dist/endless-budgets.mjs.
@@ -138,7 +139,7 @@ function goalKnob(level,page,edit){
  const base=edit?.[key]||page[key]||(key==='bossHP'?300:20);
  const fit=size=>key==='bossHP'?{bossHP:Math.max(150,Math.min(700,Math.round(size/10)*10))}:{collection:Math.max(8,Math.min(62,Math.round(size))),collectFoil:true};
  if(key==='collection'&&open(level,{...edit,...fit(base)}).goals.length>3)return null;
- const board=open(level,edit);
+ const board=open(level,{...edit});
  return {base,fit,used:key==='bossHP'||board.goals.some(g=>g.kind==='color')};
 }
 // Tells two versions of a level apart, so finished checks are never reused by mistake.
@@ -279,7 +280,7 @@ export function longBudgets(level){
  }
  async function verify(){
   const chosen=load('tune'),done=load('verify');
-  await batch('verify',range.filter(n=>!done.has(n)||chosen.has(n)&&!same(done.get(n),chosen.get(n))),100,STREAM.verify,'verify');
+  await batch('verify',range.filter(n=>!done.has(n)||chosen.has(n)&&!same(done.get(n),chosen.get(n))),+process.env.RUNS||100,STREAM.verify,'verify');
  }
  // Loose on the first hundred games, tighter once a level has been confirmed.
  const suspect=(r,slack=.06)=>{
