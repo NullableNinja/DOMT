@@ -1,3 +1,4 @@
+import {pageHead,plain,pair} from './sheets.mjs';
 import {concepts,futureBoard} from './futures.mjs';
 import {makeLevel,OBSTACLES,POWER_RULES,POWERS,FOLDS,BOSSES,powerLesson,SHAPE_BY_ID} from './engine.mjs';
 import {combinationBoard,combinationRule,lesson} from './training.mjs';
@@ -106,11 +107,12 @@ export function filterTrials(group,query,status,notes){
 }
 export function testRoom(group,status,notes,guide=true){
  const count=trials.filter(({id})=>notes[id]?.fun!=null&&notes[id]?.clear!=null).length;
- return '<section class="testroom sectionwrap"><div class="roomhero"><div><small>PLAYTEST · '+count+' / '+trials.length+' RATED</small><h1>Test room</h1><p>Pick a rule. Try it. Rate the fun and clarity. Your case file stays safe.</p><button class="secondary small-btn" data-action="book-demo">Preview storybook</button> <button class="secondary small-btn" data-action="extras">After Hours</button></div><button class="round" data-action="map" aria-label="Return to cases">×</button></div>'+
- '<div class="room-tools"><input type="search" placeholder="Find slime, rocket, gravity…" aria-label="Find a test" id="query"><select id="review" aria-label="Test ratings">'+[['all','Any rating'],['unrated','Unrated'],['review','Needs work']].map(([id,t])=>'<option value="'+id+'" '+(status===id?'selected':'')+'>'+t+'</option>').join('')+'</select></div>'+
+ return '<section class="sh-page testroom">'+pageHead('Test room',{small:count+' of '+trials.length+' rated'})+
+ '<p class="sh-note">Pick a rule, try it, rate it. Your own case stays safe.</p>'+
+ '<div class="room-tools"><input type="search" placeholder="Find slime, rocket…" aria-label="Find a test" id="query"><select id="review" aria-label="Test ratings">'+[['all','Any rating'],['unrated','Unrated'],['review','Needs work']].map(([id,t])=>'<option value="'+id+'" '+(status===id?'selected':'')+'>'+t+'</option>').join('')+'</select></div>'+
  '<div class="groups">'+categories.map(k=>'<button data-action="group" data-id="'+k+'" aria-pressed="'+(k===group)+'">'+k+'</button>').join('')+'</div>'+
- '<div class="room-links"><button data-action="jump">Level jump</button><button data-action="boardlab">Board studio</button><button data-action="roadmap">10K plan</button><button data-action="report">Export notes</button></div>'+
- '<div class="test-options"><h2 id="roomCount" aria-live="polite"></h2><button data-action="coaching" aria-pressed="'+guide+'">Show hints · '+(guide?'On':'Off')+'</button></div><div id="testlist"></div></section>'
+ '<div class="test-options"><h2 id="roomCount" aria-live="polite"></h2><button data-action="coaching" aria-pressed="'+guide+'">Show hints · '+(guide?'On':'Off')+'</button></div><div id="testlist"></div>'+
+ pair(plain('jump','Play any level'),plain('boardlab','Board studio'),plain('roadmap','10K plan'),plain('report','Export notes'),plain('book-demo','Sample storybook'),plain('extras','After Hours'))+'</section>'
 }
 export function rows(list,draw,notes){
  return list.map(t=>{
