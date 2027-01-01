@@ -130,7 +130,9 @@ function edits(level,page,hard){
   else if(!extra)list.push({extra:'seams'});
  }
  if(authored(level))return amount?list.filter(edit=>Object.keys(edit).join()==='amount'):[];
- return list.filter(edit=>rulesOn({...page,...edit},RECIPE_BY_ID)<=Math.max(4,rulesOn(page,RECIPE_BY_ID)));
+ // New terrain must not match the level before or after.
+ const near=[level-1,level+1].map(n=>n<LONG_START||n>LONG_END?'':(longBudgets(n,true)?.extra??pageOf(n)?.extra)).filter(Boolean);
+ return list.filter(edit=>!near.includes(edit.extra)&&rulesOn({...page,...edit},RECIPE_BY_ID)<=Math.max(4,rulesOn(page,RECIPE_BY_ID)));
 }
 function adjustLevel(level,runs,stream,before){
  const page=pageOf(level),aim=aimFor(level,partOf(level,page),page);
