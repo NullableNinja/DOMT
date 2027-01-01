@@ -2,13 +2,14 @@
 // win sheets and the world-complete screen.
 import assert from 'node:assert/strict';
 import {init} from './dist/progress.mjs';
+import {prepareExtras} from './dist/overtime.mjs';
 import {prepBenefits} from './dist/benefits.mjs';
 import {encodeSave,readSave} from './dist/transfer.mjs';
 import {WORLDS,prepPath,validPath,nextStop,skipStop,stopHere,stopsFor,worldDue,worldSeen,finishesFloor,starsIn} from './dist/stops.mjs';
 import {worldScreen} from './dist/world.mjs';
 import {pageImage,picture} from './dist/book.mjs';
 import {homeView} from './dist/home.mjs';
-const save=(level,x={})=>{const s={coins:100,highest:level,stars:Object.fromEntries(Array.from({length:level-1},(_,i)=>[i+1,3])),streak:0,companions:{0:1},equipped:0,boosts:{cut:3,cross:3,prism:2},settings:{theme:'dark',music:true,sound:true,motion:true,musicVolume:40,soundVolume:72,muted:false},mode:'journey',journey:null,trial:null,seen:{},...x};init(s);prepBenefits(s);return s};
+const save=(level,x={})=>{const s={coins:100,highest:level,stars:Object.fromEntries(Array.from({length:level-1},(_,i)=>[i+1,3])),streak:0,companions:{0:1},equipped:0,boosts:{cut:3,cross:3,prism:2},settings:{theme:'dark',music:true,sound:true,motion:true,musicVolume:40,soundVolume:72,muted:false},mode:'journey',journey:null,trial:null,seen:{},...x};init(s);prepareExtras(s);prepBenefits(s);return s};
 const on=(level,path={from:1,skip:0,world:0})=>{const s=save(level);s.path=path;return s};
 const id=x=>x.kind+x.id;
 
