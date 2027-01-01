@@ -206,7 +206,7 @@ function wordAt(c,k){
   start+=text.length;
  }
 }
-const types=['small letter','capital','gold letter'],makes=['match three','match four or more','fire a power'];
+const types=['small letter','capital','gold letter'];
 export const pressNoun=s=>({roller:'Plate',headline:'Letter',lantern:'Lamp',plate:'Page'})[s.concept.id]+(left(s)===1?'':'s');
 export function pressText(s){
  const c=s.concept,n=s.goals[0].total;
@@ -216,11 +216,11 @@ export function pressText(s){
 export function pressStatus(s){
  const c=s.concept,{done,total}=s.goals[0];
  if(done===total)return {roller:'Every plate inked!',headline:'Headline set!',lantern:'Every lamp lit!',plate:'Pages printed!'}[c.id];
- const [l,r]=c.count||[],way=c.id==='roller'&&heading(c);
- const text=c.id==='roller'?done+' / '+total+' plates'+(l+r?' · '+(way?Math.max(l,r)+' to '+Math.min(l,r)+', rolled '+(way<0?'left':'right'):l+' each side, stayed put'):' inked'):
-  c.id==='headline'?makes[wantedType(s)][0].toUpperCase()+makes[wantedType(s)].slice(1)+' · '+done+' / '+total:
-  c.id==='lantern'?done+' / '+total+' lamps'+(c.last?' lit':' · Outside the light'):
-  onPlate(s).length+' of '+c.need+' '+many[c.want]+' · '+done+' / '+total+' pages';
+ // One short line. A second one would push the board down in the middle of a game.
+ const text=c.id==='roller'?done+' / '+total+(c.rolled&&s.turn?' · '+(heading(c)?'Rolled '+(heading(c)<0?'left':'right'):'Stayed put'):' plates inked'):
+  c.id==='headline'?['Match three','Match four','Fire a power'][wantedType(s)]+' · '+done+' / '+total:
+  c.id==='lantern'?done+' / '+total+(c.last?' lamps lit':' · In the dark'):
+  done+' / '+total+' pages printed';
  return s.status==='lost'?'Out of moves · '+done+' / '+total:text;
 }
 const place=(s,i)=>'row '+(row(s.n,i)+1)+', column '+(i%s.n+1);

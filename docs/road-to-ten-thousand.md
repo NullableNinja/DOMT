@@ -46,9 +46,9 @@ None of the 24 rules repeats an obstacle, a paper fastener or a Mail Room rule. 
 | Rule | In one sentence | What you decide |
 | --- | --- | --- |
 | Ink roller | After every move the roller rolls one space toward the side where you cleared more. | Which side to play on |
-| Wet ink | Clear a space to print it, then don't match on it until the ink dries. | Where not to play, and for how long |
-| Lantern | Match inside the light, and the light moves to your match. | What your next move will be |
-| Letterpress | Get enough of one element onto the plate and the press prints a page. | What to leave alone |
+| Headline | Set the next letter with the size of your match: three for small, four for a capital, a power for gold. | How big the next move should be |
+| Lantern | Match beside Smudge’s light and she walks to the matched space nearest the lamp. | Which move leads somewhere |
+| Letterpress | Gather four of one element on the plate and it prints. Swaps across its edge are always allowed. | What to carry, and what to leave alone |
 
 ## Volume 5 · The Night Train
 
