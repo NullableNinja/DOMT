@@ -4,13 +4,16 @@ import {benefitsPage,assistance,demoReceipt,routes} from './benefits-ui.mjs';
 import {staffRoom,staffCard} from './staffroom.mjs';
 import {dressedPip,staffAction,resetStaffDemo,tickStaff} from './staffbenefits.mjs';
 import {weekAction,weekIntro,weekHUD,weekMeta,weekAnnouncement,weekResult,afterWeekMove,trackWeek,fileWeek} from './weekend.mjs';
+import {prepEvents,finishLevel,collect,eventsReady,gamePays,finishGame,newsDue} from './events.mjs';
+import {eventsPage} from './events-ui.mjs';
+import {mountGame,GAMES} from './minigames.mjs';
 import {createSync} from './cloud.mjs';
 import {cloudScreen,syncLabel} from './records.mjs';
 import {ICON,playDesk,tool,tally,openingCall,openingCard,bossCard,playDemo,winSheet,lossSheet,bossWin} from './desk.mjs';
 import {homeView,drawerView,firstDays} from './home.mjs';
 import {pageHead,plain,pair} from './sheets.mjs';
 import {prepSchedule,dueIntro,introduce,isOpen,opensText,closedFeature,lessonDue,hasCard} from './schedule.mjs';
-import {introCard,laterCard} from './intros.mjs';
+import {introCard,laterCard,newsCard} from './intros.mjs';
 import {observeStages,playStage} from './theater.mjs';
 import {studio,renovate,resetStudio} from './renovate.mjs';
 import {prepareExtras,availableSecrets,stampSecret,collectMixes,printIds,pinPrint,pinnedPrint,lobby,theaterSample,printsPage,printDetails,mailPage,letterPage} from './overtime.mjs';
@@ -61,6 +64,7 @@ let labRecipe='fold',labShape='fold-margin',labSeed=0,labView='scenarios';
 let lastSeen=standing(save),recapTimer;
 let tab='map',selected=null,booster=null,busy=false,down=null,hints=[],toastTimer,mapPage=Math.floor((save.highest-1)/10),returnBrief=false;
 const state=()=>save[save.mode];
+let eventNote='';
 let unsaved=false,cloud=null,reviewChoice='',applyingCloud=false,bootComplete=false,cloudPanel=false;
 function syncButton(){
  return !cloudEnabled?'':'<button class="sync-entry" data-action="cloud"><span data-cloud-status>'+syncLabel(cloud?.view())+'</span></button>'
@@ -373,10 +377,11 @@ function levelCard(l){
  return hasCard(save,b,encounterKeys(b),fold(b)>fold({level:l-1}));
 }
 function offerIntro(then=null){
- const f=$('modal').hidden||then?dueIntro(save):null;
- if(!f||levelCard(save.highest))return false;
- const card=introCard(save,f,creature,worldStyle(regionNum(save.highest)-1));
- introduce(save,f.id);persist();render();afterIntro=then;
+ const free=$('modal').hidden||then,f=free?dueIntro(save):null,news=free&&!f&&newsDue(save),room=worldStyle(regionNum(save.highest)-1);
+ if(!f&&!news||levelCard(save.highest))return false;
+ const card=news?newsCard(creature,room):introCard(save,f,creature,room);
+ if(news)save.events.met=true;else{introduce(save,f.id);prepEvents(save)}
+ persist();render();afterIntro=then;
  modal(card,false,'dk-dialog');sound('turn');
  return true;
 }
@@ -388,7 +393,7 @@ function navigate(next){
  tab=next;selected=booster=down=null;hints=[];closeModal();render();window.scrollTo(0,0)
 }
 function initialize(){
- init(save);today(save);prepareExtras(save);prepBenefits(save);prepSchedule(save);
+ init(save);today(save);prepareExtras(save);prepBenefits(save);prepSchedule(save);eventNote=prepEvents(save);
  if(save.journey?.status==='playing'){
   if(save.streak>=10&&!save.stars[save.journey.level])save.journey.superConfetti=true;
   else delete save.journey.superConfetti;
@@ -435,10 +440,13 @@ function beginLab(pair=['plane','row'],technique=null){
  save.trial=s;selected=null;booster=null;hints=[];tab='play';persist();enterLevel();
 }
 let idleTimer;
-const flashable=()=>tasks(today(save)).some(([k,,m])=>save.day[k]>=m&&!save.day.claimed.includes(k));
+const flashable=()=>eventsReady(save)||tasks(today(save)).some(([k,,m])=>save.day[k]>=m&&!save.day.claimed.includes(k));
 // The map and existing board UI communicate with the new desks through this
 // small adapter. See docs/employee-benefits-ui.md before moving UI surfaces.
+// Weekly games opened from Events go back to Events.
+let fromEvents=false;
 function openBenefits(view='',demo=false){
+ if(tab!=='play'&&tab!=='benefits')fromEvents=tab==='events';
  if(demo&&!ebDemo)resetStaffDemo();
  ebView=routes.includes(view)?view:'';ebDemo=demo;navigate('benefits')
 }
@@ -466,6 +474,7 @@ function benefitAction(data){
  if(a==='install')return showInstall();
  if(a==='install-now')return promptInstall(refreshInstall);
  if(a==='install-persist')return requestPersistence(refreshInstall);
+ if(a==='benefits'&&tab==='benefits'&&ebView&&fromEvents)return navigate('events');
  if(a==='benefits')return openBenefits('',tab==='benefits'&&ebDemo);
  if(a==='eb-back'){
   const b=state();
@@ -507,16 +516,20 @@ function render(){
   home.innerHTML='<span class="bookmark"></span><span class="brandword">Dept. of<span>Matching Things</span></span>';
  }
  document.querySelectorAll('[data-tab]').forEach(b=>{
-  const t=b.dataset.tab,active=t===tab||(t==='map'&&tab==='play')||(t==='hq'&&['medals','journal'].includes(tab));
+  const t=b.dataset.tab,active=t===tab||(t==='map'&&tab==='play')||(t==='hq'&&['medals','journal'].includes(tab))||(t==='daily'&&tab==='events');
   b.classList.toggle('active',active);
   if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
   const closed=closedFeature(save,{action:t}),name=b.querySelector('span');
+  // Daily grows into the Events page once there are weekly events to list.
+  if(t==='daily'){const all=isOpen(save,'events');b.dataset.action=all?'events':'daily';name.textContent=all?'Events':'Daily'}
   b.classList.toggle('later',!!closed);b.querySelector('em')?.remove();b.removeAttribute('aria-label');
   if(closed){const when=opensText(save,closed.id);b.setAttribute('aria-label',name.textContent+'. '+when);name.insertAdjacentHTML('afterend','<em aria-hidden="true">'+when.replace('Opens at level','Level').replace('Opens soon','Soon')+'</em>')}
   if(t==='daily')b.classList.toggle('has-gift',!closed&&flashable());
  });
  switch(tab){
  case 'benefits':renderBenefits();break;
+ case 'events':$('main').innerHTML=eventsPage(save,creature);break;
+ case 'game':renderGame();break;
  case 'extras':$('main').innerHTML=lobby(save,creature);break;
  case 'showtime':$('main').innerHTML=theaterSample(theaterId,creature);break;
  case 'mail':$('main').innerHTML=mailPage(save,mailDemo);break;
@@ -537,6 +550,12 @@ function render(){
  case 'train':$('main').innerHTML=school(save,course);break;
  }
  observeStages();persist();
+}
+let gameId='rush';
+function renderGame(){
+ const calm=!save.settings.motion||matchMedia('(prefers-reduced-motion: reduce)').matches;
+ mountGame($('main'),gameId,{draw:creature,sound,buzz,calm,friends:Object.keys(save.companions).map(Number),confetti,
+  pays:()=>gamePays(save),best:id=>save.events.best[id]||0,finish:(id,score,tier)=>{const r=finishGame(save,id,score,tier);persist();return r}});
 }
 function renderMap(){
  const wall=(save.extras.display?pinnedPrint(save,creature):'')+(save.pin?'<button class="desk-pin" data-action="album" aria-label="Pinned stamp">'+selectedStamp(save)+'</button>':'');
@@ -1119,6 +1138,7 @@ async function attempt(a,b,tool=null){
  const show=deskResult(next)&&!next.concept?spareMoves(next):null;
  if(show){next.spare={moves:show.moves,bonus:show.bonus};next.score=show.score}
  save[save.mode]=next;
+ if(next.status!=='playing')eventNote=finishLevel(save,next,next.status==='won'?starsFor(next):0);
  // File a weekly result and consume its transcript in the same save. A tab
  // closed mid-animation must never lose both the run and the earned prize.
  const weekFiled=next.weekEvent&&next.status!=='playing'&&fileWeek(save,next);
@@ -1224,8 +1244,9 @@ function finalize(weekFiled=false){
   persist();
   if(s.status==='won'){sound('win');if(!deskResult(s))confetti()}else sound('loss')
  }
- render();showResult()
+ render();showResult();tellEvent()
 }
+function tellEvent(){if(eventNote)toast(eventNote);eventNote=''}
 function confetti(){if(!save.settings.motion)return;for(let i=0;i<40;i++){let el=document.createElement('span');el.className='confetti';el.style.left=(Math.random()*100)+'vw';el.style.background=['#f0bc59','#e37e76','#71bc9e','#7ba7ce','#a884d4'][i%5];el.style.setProperty('--drift',(Math.random()*120-60)+'px');el.style.animationDelay=(Math.random()*.5)+'s';document.body.appendChild(el);setTimeout(()=>el.remove(),2600)}}
 function renderCompanions(){$('main').innerHTML=staffRoom(save,creature,BOOST,save.equipped===0?dressedPip(save,creature):'')}
 function leaveRecords(){
@@ -1419,6 +1440,10 @@ document.addEventListener('click',e=>{let b=e.target.closest('[data-action]');if
  if(a==='cloud')return openCloud();
  if(a.startsWith('cloud-'))return cloudAction(a,b);
  switch(a){
+  case 'events':navigate('events');break;
+  case 'event-jump':$('ev-'+b.dataset.id)?.scrollIntoView({behavior:save.settings.motion?'smooth':'instant'});break;
+  case 'event-collect':{const got=collect(save,b.dataset.id);render();if(got){sound('goal');buzz([14,32,20]);toast(got)}break}
+  case 'game':if(Object.hasOwn(GAMES,b.dataset.id)){gameId=b.dataset.id;navigate('game')}break;
   case 'extras':navigate('extras');break;
   case 'showtime':case 'turn-sample':
    theaterId=a==='showtime'?0:Number(b.dataset.id);navigate('showtime');sound('turn');break;
@@ -1596,11 +1621,12 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('modal').hidden)
 function openTestLink(){
  if(!busy&&/^#benefits(?:\/|$)/.test(location.hash)){
   const [,view,mode]=location.hash.split('/');
-  openBenefits(view,view==='practice'||mode==='practice');return true
+  fromEvents=false;openBenefits(view,view==='practice'||mode==='practice');return true
  }
  if(!busy&&location.hash==='#install'){openBenefits();showInstall();return true}
  if(!busy)switch(location.hash){
   case '#cloud':headHome();openCloud();return true;
+  case '#events':navigate('events');return true;
   case '#extras':navigate('extras');return true;
   case '#theater':theaterId=0;navigate('showtime');return true;
   case '#race':launchRival(1,true);return true;
@@ -1627,7 +1653,7 @@ function openTestLink(){
 }
 setInterval(()=>{
  if(save.day?.id===dayIndex()||busy)return;
- today(save);persist();if(tab==='daily')render();
+ today(save);eventNote=prepEvents(save)||eventNote;persist();if(['daily','events'].includes(tab))render();if(tab!=='play')tellEvent();
 },15000);
 
 function launchShift(id,action='resume'){
@@ -1795,6 +1821,6 @@ if(!openTestLink())render();
 window.addEventListener('hashchange',openTestLink);
 for(const key of ['journey','challenge','replay','trial','bonus','payday',...Object.keys(SHIFTS)]){const b=save[key];if(b&&b.status!=='playing'&&!b.rewarded){save.mode=key;tab='play';finalize();break}}
 if(tab==='map')offerIntro();
-if(vault.message)toast(vault.message);
+if(vault.message)toast(vault.message);else tellEvent();
 bootComplete=true;
 if(cloud&&!cloudPanel)cloud.run();

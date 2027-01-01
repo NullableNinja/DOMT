@@ -37,8 +37,11 @@ Ten or more features were open by level 6, and several cards carried two or thre
 | 78 | After Hours, Night Mail, Misprints | Letters wait |
 | 86 | Case of the Day and errands | Tab says when it opens |
 | 93 | Redline's races | Tile says when it opens |
-| 102 | Weekly events | Tiles say when they open |
+| 102 | Weekly events. The Daily tab becomes Events | Tiles say when they open |
 | 109 | Extra shifts | Tab says when it opens |
+| 116 | Time card | Row on Events says when it opens |
+| 123 | Mini games | Row on Events says when it opens |
+| 129 | Weekly goals | Row on Events says when it opens |
 
 Daily, races, events and shifts come last because their boards use rules from later levels. At level 24 a daily puzzle has 2.2 untaught rules on average, and 15% have none. At level 90 that is 0.75 and 62%. These figures use the campaign before its rules were spread out, so check them again after that change.
 
@@ -50,6 +53,14 @@ Daily, races, events and shifts come last because their boards use rules from la
 - Always at least 6 levels after the previous introduction, even after a wait. So later ones can slide, and tab labels move with them.
 - Free-retry help after two losses is the one exception. It is only a button on the loss sheet.
 - The install link stays in the Drawer and never prompts.
+
+## Events
+
+The Events page (`events-ui.mjs`) lists today, this week and this month. It opens from the Daily tab at level 102 and links to the existing daily, Employee of the Week and Redline's Revenge screens. `events.mjs` holds the rules and `minigames.mjs` the three games.
+
+`save.events = {cards, weeks, best, met}` is optional. Cards are filed by local month and weeks by local Monday, and neither is ever removed, so a clock that moves finds its old entry and each prize is paid once. Prizes left on an older card or week are paid at the next start. A week stores its three goals on the first visit. Practice never counts.
+
+Players with the whole old office, or past level 200 when these arrived, get all three at once and see a single card (`newsDue`).
 
 ## Saves
 

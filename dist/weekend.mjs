@@ -260,7 +260,7 @@ export function weekPage(s,draw,view,demo=false){
  const dates=formatDate(monday+(boss?4:0)*86400000)+' – '+formatDate(monday+6*86400000);
  const resume=hasTrial?'<button class="rr-btn rr-gold" data-action="week-resume" data-view="'+view+'">Resume '+(active.practiceWeek||w!==active.weekId?'practice':boss?'stage '+(active.weekStage+1):'race')+' · '+active.moves+' left</button>':'';
  const label=roster[j][0]+' · '+dates;
- const header='<section class="sectionwrap rr-court wk-page"><header><button data-action="benefits" aria-label="Back to benefits">‹</button><h1>'+eventName(view)+'</h1></header>';
+ const header='<section class="sectionwrap rr-court wk-page"><header><button data-action="benefits" aria-label="Back">‹</button><h1>'+eventName(view)+'</h1></header>';
  if(boss){
   const title=practice?'Practice open':cleared===3?'Weekend cleared':'Stage '+(cleared+1)+' of 3';
   return header+banner(draw,w,true,title,label,'Take down Redline in three battles for the '+pins[j][0]+' pin.',resume)+

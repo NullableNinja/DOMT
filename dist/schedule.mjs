@@ -16,7 +16,10 @@ export const SCHEDULE=[
  ['daily',86,'Case of the Day'],
  ['races',93,'Redline’s races'],
  ['events',102,'Weekly events'],
- ['shifts',109,'Extra shifts']
+ ['shifts',109,'Extra shifts'],
+ ['card',116,'Time card'],
+ ['games',123,'Mini games'],
+ ['goals',129,'Weekly goals']
 ].map(([id,at,name])=>({id,at,name}));
 const BY_ID=Object.fromEntries(SCHEDULE.map(f=>[f.id,f]));
 // Levels between two introductions, even when one had to wait.
@@ -28,6 +31,14 @@ export const calmLevel=n=>![0,1,5].includes(n%10);
 // A save without one follows the old rules: Shuffle from level 3 and the rest of the office from level 4.
 export function prepSchedule(s){
  if(s.schedule===undefined||!validSchedule(s))s.schedule={open:Object.fromEntries(SCHEDULE.filter(f=>s.highest>=(f.id==='shuffle'?3:4)).map(f=>[f.id,0]))};
+ catchUp(s);
+}
+// Events added after the first schedule. Anyone with the whole old office, or far past
+// these levels, gets them at once. newsDue() in events.mjs shows them a single card.
+const ADDED=['card','games','goals'],PAST=200;
+function catchUp(s){
+ const open=s.schedule.open,old=SCHEDULE.filter(f=>!ADDED.includes(f.id));
+ if(s.highest>PAST&&open.shifts!==undefined||old.every(f=>open[f.id]===0))for(const id of ADDED)open[id]??=0;
 }
 const plain=x=>!!x&&typeof x==='object'&&Object.getPrototypeOf(x)===Object.prototype;
 export function validSchedule(s){
@@ -69,7 +80,8 @@ const ACTIONS={
  tools:'shop buy',staff:'companions coworker equip',payday:'paydays payday try-payday',streak:'streak',
  hq:'hq floor inspect-room find studio studio-demo',stamps:'album volume stamp pin bonus stamp-practice',
  mail:'extras mail mail-demo letter stamp-letter prints sample-prints print-view',daily:'daily start-daily claim',
- races:'rivals rival quick-race resume-rival',shifts:'shifts shift new-shift shift-reset',shredder:'benefits'
+ races:'rivals rival quick-race resume-rival',shifts:'shifts shift new-shift shift-reset',shredder:'benefits',
+ events:'events',card:'event-card',goals:'event-goals',games:'game'
 };
 const OWNER=Object.fromEntries(Object.entries(ACTIONS).flatMap(([id,list])=>list.split(' ').map(a=>[a,id])));
 export const VIEWS={shredder:'shredder',gold:'gold',assist:'shredder',expeditions:'trips',wardrobe:'trips',profile:'trips',employee:'events',revenge:'events',campaign:'events'};

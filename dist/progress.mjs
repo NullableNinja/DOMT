@@ -1,4 +1,5 @@
 import {orderFor,trackOrder} from './orders.mjs';
+import {countGoals} from './events.mjs';
 // Save data and rewards stay independent of the view and the animation loop.
 import {NEW_CHAPTERS,BOSSES,COMP,officeStatus,EQUIPMENT} from './office.mjs';
 import {CAMPAIGN,CAMPAIGN_LENGTH} from './level-catalog.mjs';
@@ -207,6 +208,7 @@ export function recordMove(s,board,frames,skill=false,tool=false,index=dayIndex(
  st.clears+=count;st.prisms+=prisms;st.bestChain=Math.max(st.bestChain,board.combo);
  d.pieces+=count;d.combo=Math.max(d.combo,chain);
  for(const [k,n] of Object.entries({made,fired,paired})){st[k]+=n;d[k]+=n}
+ countGoals(s,{clears:count,made,fired,paired,skills:+skill},index);
 }
 export function starsFor(b){return b.moves>=Math.ceil(b.initialMoves*.25)?3:b.moves>=Math.ceil(b.initialMoves*.1)?2:1}
 export function finishBoard(s,b,index=dayIndex()){
