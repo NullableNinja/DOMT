@@ -7,7 +7,6 @@ import {paydayInfo} from './payday.mjs';
 import {rivalInfo,rivalOpen,rivalWon} from './rival.mjs';
 import {availableSecrets} from './overtime.mjs';
 import {staffSummary} from './staffbenefits.mjs';
-import {weekSummary} from './weekend.mjs';
 import {isOpen} from './schedule.mjs';
 import {nextStop,worldOf} from './stops.mjs';
 import {count} from './map.mjs';
@@ -38,7 +37,6 @@ export function nudges(save,draw=()=>''){
   if(!rivalWon(save,id)&&save.highest-rivalInfo(id).level<=10)out.push(due('race',draw(24),'Race Redline',rivalInfo(id).name,'data-action="rivals"'));
   break;
  }
- if(perks&&isOpen(save,'events')&&save.highest>=10&&/^Stage/.test(weekSummary(save).revenge))out.push(due('weekend',draw(24),'Redline’s Revenge',weekSummary(save).revenge,'data-action="eb-open" data-view="revenge" data-demo="0"'));
  return out;
 }
 const mapIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 7l4-4 4 4M8 17l4 4 4-4M12 3v18"/></svg>';

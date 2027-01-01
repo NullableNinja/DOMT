@@ -28,7 +28,7 @@ Ten or more features were open by level 6, and several cards carried two or thre
 | 13 | Punch clock on Home, with the time card | No stamps |
 | 19 | Coworker gauge and Staff | Hires wait and are named on the card |
 | 21 | Payday, no card. It is the next stop after the second boss | Rooms wait |
-| 29 | Shredder, opens Benefits | Pays quietly, total on the card |
+| 29 | Case of the Week, at the top of Events | Nothing is collected. The save key is still `shredder` |
 | 36 | Super Confetti | Streak counts and the effect works, without labels |
 | 43 | HQ and Renovations | Repairs and coin finds wait |
 | 49 | Golden Paper | Kept quietly, count on the card |
@@ -38,7 +38,7 @@ Ten or more features were open by level 6, and several cards carried two or thre
 | 78 | After Hours, Night Mail, Misprints | Letters wait |
 | 86 | Case of the Day and errands | Tab says when it opens |
 | 93 | Redline's races | Tile says when it opens |
-| 102 | Weekly events. The Daily tab becomes Events | Tiles say when they open |
+| 102 | Weekly contests, under Weekly extras on Events | Tiles say when they open |
 | 109 | Extra shifts | Tab says when it opens |
 | 123 | Mini games | Row on Events says when it opens |
 | 129 | Weekly goals | Row on Events says when it opens |
@@ -66,7 +66,7 @@ Coin pieces (`coins.mjs`) start at level 26 with one line on the opening card. U
 
 ## Events
 
-The Events page (`events-ui.mjs`) lists today, this week and this month. It opens from the Daily tab at level 102 and links to the existing daily, Employee of the Week and Redline's Revenge screens. `events.mjs` holds the rules and `minigames.mjs` the three games.
+The Events page (`events-ui.mjs`) lists today, this week and this month. It opens at level 29 with the Case of the Week (`caseweek.mjs`) as its one headline. Goals and the two contests fold into Weekly extras, and only the next closed feature is listed. It links to the existing daily, Employee of the Week and Redline's Revenge screens. `events.mjs` holds the rules and `minigames.mjs` the three games.
 
 `save.events = {cards, weeks, best, met}` is optional. Cards are filed by local month and weeks by local Monday, and neither is ever removed, so a clock that moves finds its old entry and each prize is paid once. Prizes left on an older card or week are paid at the next start. A week stores its three goals on the first visit. Practice never counts.
 

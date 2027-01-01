@@ -1,4 +1,4 @@
-import {dies,rewards,cycle,hasDie,assistTier,assistName,samples} from './benefits.mjs';
+import {dies,hasDie,assistTier,assistName,samples} from './benefits.mjs';
 import {staffPage} from './staffbenefits.mjs';
 import {weekPage} from './weekend.mjs';
 import {gem} from './art.mjs';
@@ -11,13 +11,10 @@ const palette=['#d14b46','#278b80','#7965ac','#de6627','#4478b3','#9c3769'];
 export function rosette(i,locked=false){
  return '<i aria-hidden="true" class="eb-rose'+(locked?' eb-locked':'')+'" style="--r:'+palette[i]+'"><b>'+['✦','♣','✿','♥','◆','★'][i]+'</b></i>';
 }
-export function shredder(){
- return '<i class="eb-machine" aria-hidden="true"><b></b><i></i><span></span></i>';
-}
 export function foil(i){
  return '<span class="eb-foil">'+gem(i)+'<i></i></span>';
 }
-const names={employee:'Employee of the Week',revenge:'Redline’s Revenge',shredder:'The Shredder',gold:'Golden Paper',expeditions:'Trips',wardrobe:'Pip’s wardrobe',profile:'My badge',assist:'Pip’s help',campaign:'The second thousand'};
+const names={employee:'Employee of the Week',revenge:'Redline’s Revenge',shredder:'Rosettes',gold:'Golden Paper',expeditions:'Trips',wardrobe:'Pip’s wardrobe',profile:'My badge',assist:'Pip’s help',campaign:'The second thousand'};
 export const routes=Object.keys(names);
 const back='<button class="eb-back" data-action="benefits" aria-label="Back">‹</button>';
 function header(view,draw){
@@ -25,14 +22,9 @@ function header(view,draw){
 }
 const demoButton=(id,label,level=0)=>'<button class="primary" data-action="eb-test" data-view="'+id+'" data-level="'+level+'">'+label+'</button>';
 const playButton='<button class="primary" data-action="resume">Play my level</button>';
-function shredPage(b,demo){
- const k=cycle(),chosen=k%dies.length,done=demo?0:b.shreds[k]||0;
- const end=new Date((k+1)*3*86400000).toLocaleDateString(undefined,{month:'short',day:'numeric',timeZone:'UTC'});
- return '<div class="eb-scene">'+shredder()+'<div><small>Resets '+end+' · Local midnight</small><h2>'+Math.min(done,24)+' / 24 destroyed</h2><progress max="24" value="'+done+'"></progress></div></div>'+
- '<p>Break the last layer of any obstacle on a new level. Each counts once, even on a loss. Prizes land automatically. A new rosette rotates in every three days.</p>'+
- '<div class="eb-track">'+rewards.map(([n,name],i)=>'<div class="'+(done>=n?'eb-met':'')+'">'+(i===2?rosette(chosen):i===0?'<span class="eb-coins">'+coinArt()+'</span>':icon(4))+'<b>'+(done>=n?'✓ Paid':n+' breaks')+'</b><small>'+(i===2?dies[chosen]:name)+'</small></div>').join('')+'</div>'+
- (demo?'':playButton)+demoButton('shredder','Practice · Break three seals')+
- '<h2>My rosettes</h2><p>Pick an earned rosette to wear on your employee badge, on the Staff tab.</p><div class="eb-album">'+dies.map((name,i)=>{
+function rosePage(b,demo){
+ return '<p>Finish a <b>Case of the Week</b> and its rosette is yours. Pick one to wear on your employee badge, on the Staff tab.</p>'+
+ '<button class="primary" data-action="events">Open this week’s case</button><div class="eb-album">'+dies.map((name,i)=>{
  const owned=hasDie(b,i);
  return '<button data-action="eb-pin" data-id="'+i+'" aria-pressed="'+(b.pin===i)+'" '+(!owned||demo?'disabled':'')+'>'+rosette(i,!owned)+'<b>'+name+'</b><small>'+(b.pin===i?'Pinned':owned?'Collected':'Locked')+'</small></button>'
  }).join('')+'</div>';
@@ -65,7 +57,7 @@ export function benefitsPage(s,draw,view,demo){
  const banner=demo?'<div class="eb-notice">Practice · No rewards saved <button data-action="eb-open" data-view="'+view+'">Leave practice</button></div>':'';
  const content=['employee','revenge'].includes(view)?weekPage(s,draw,view,demo):
  ['profile','wardrobe','expeditions'].includes(view)?staffPage(s,draw,view,demo,s.benefits.pin===null?'':rosette(s.benefits.pin))+(demo?'':'<button class="text-btn eb-practice" data-action="eb-open" data-view="'+view+'" data-demo="1">Try it in practice</button>'):
- '<section class="eb-main eb-detail">'+header(view,draw)+(view==='campaign'?campaignPage(draw):view==='shredder'?shredPage(s.benefits,demo):view==='gold'?goldPage(s.benefits,demo):helpPage(s,draw,demo))+'</section>';
+ '<section class="eb-main eb-detail">'+header(view,draw)+(view==='campaign'?campaignPage(draw):view==='shredder'?rosePage(s.benefits,demo):view==='gold'?goldPage(s.benefits,demo):helpPage(s,draw,demo))+'</section>';
  return '<div data-benefit="'+view+'">'+banner+content+'</div>';
 }
 export function assistance(s,b){
@@ -76,6 +68,6 @@ export function assistance(s,b){
 export function demoReceipt(b){
  const mix=b.combinationDemo,id=b.benefitDemo;
  return '<span class="eyebrow">Practice · '+names[id]+'</span><h2>'+(b.status==='won'?'Practice, filed.':'Out of moves')+'</h2>'+
- (mix?'<div class="eb-track"><div>'+shredder()+'<b>'+b.sampleReceipt.broken+' seals</b></div><div>'+foil(b.sampleReceipt.foil[0])+'<b>'+b.sampleReceipt.foil.length+' Golden Paper</b></div></div>':'<p>Level '+b.level+' · '+b.score.toLocaleString()+' points</p>')+
- '<p>Your campaign, rewards and streak are unchanged.</p><button class="primary" data-action="eb-back">Back to '+(id==='shredder'?'the Shredder':names[id])+'</button><button class="secondary" data-action="retry">Practice again</button>';
+ (mix?'<div class="eb-track"><div>'+foil(b.sampleReceipt.foil[0])+'<b>'+b.sampleReceipt.foil.length+' Golden Paper</b></div></div>':'<p>Level '+b.level+' · '+b.score.toLocaleString()+' points</p>')+
+ '<p>Your campaign, rewards and streak are unchanged.</p><button class="primary" data-action="eb-back">Back to '+names[id]+'</button><button class="secondary" data-action="retry">Practice again</button>';
 }

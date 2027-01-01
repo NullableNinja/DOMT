@@ -7,7 +7,8 @@ export const SCHEDULE=[
  ['card',13,'Punch clock'],
  ['staff',19,'Coworkers'],
  ['payday',21,'Payday'],
- ['shredder',29,'The Shredder'],
+ // The Shredder's old place and its old save key. It opens the Case of the Week.
+ ['shredder',29,'Case of the Week'],
  ['streak',36,'Super Confetti'],
  ['hq',43,'Headquarters'],
  ['gold',49,'Golden Paper'],

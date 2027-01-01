@@ -11,10 +11,10 @@ Benefits, the Drawer and After Hours are gone. Everything in them moved to one o
 
 | Thing | Before | Now |
 | --- | --- | --- |
-| Employee of the Week | Benefits and Events | Events, This week |
-| Redline’s Revenge | Benefits and Events | Events, This week |
-| The Shredder | Benefits | Events, Any day |
-| Rosettes | Benefits, The Shredder | The Shredder. The one you pick is worn on My badge |
+| Employee of the Week | Benefits and Events | Events, Weekly extras |
+| Redline’s Revenge | Benefits and Events | Events, Weekly extras |
+| Case of the Week | New, in place of the Shredder | Events, at the top. It runs on normal levels |
+| Rosettes | Benefits, The Shredder | HQ, My things. The one you pick is worn on My badge |
 | Payday rooms | Drawer | On the map after each boss. The full list is in Events, Any day |
 | Redline’s races and practice races | After Hours | Events, Any day |
 | Punch clock and time card | Events | On the map, above Play. Events, This month shows the same card |
@@ -52,5 +52,5 @@ Benefits, the Drawer and After Hours are gone. Everything in them moved to one o
 - The Events tab opens with the first thing inside it. HQ, Staff and Shifts open on their own schedule.
 - Closed doors say which level opens them.
 - A level is a level. “Filed” stays on the win screen only. Bonus cases and the Case of the Day keep their names.
-- Old links still work. `#benefits` and `#extras` open My things, and `#benefits/shredder` and the like open that screen.
+- Old links still work. `#benefits` and `#extras` open My things, and `#benefits/gold` and the like open that screen.
 - To add something, give it a door in `dist/places.mjs` or a row in `dist/events-ui.mjs`, then a line here and in `places-test.mjs`.

@@ -13,6 +13,8 @@ export function createToasts({show,hide,covered,wait=(f,ms)=>setTimeout(f,ms)}){
  }
  return {
   toast(msg){if(!msg)return;if(holding)kept=msg;else say(msg)},
+  // An answer to a tap on the result itself cannot wait.
+  now(msg){clearTimeout(timer);show(msg);timer=wait(hide,Math.max(2100,msg.length*48))},
   // From the last move of a board until its result has been put away.
   hold(){if(!holding){holding=true;kept='';clearTimeout(timer);hide()}watch()},
   get holding(){return holding}

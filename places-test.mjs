@@ -39,7 +39,7 @@ const s=at(160),now=pages(s),deep=inner(s);
 // [what it was, where it was, its button, the one place it has now]
 const MOVED=[
  ['Employee of the Week','Benefits',{action:'eb-open',view:'employee'},'Events'],['Redline’s Revenge','Benefits',{action:'eb-open',view:'revenge'},'Events'],
- ['The Shredder','Benefits',{action:'eb-open',view:'shredder'},'Events'],['Payday rooms','Drawer',{action:'paydays'},'Events'],['Redline’s races','After Hours',{action:'rivals'},'Events'],
+ ['Rosettes','Benefits',{action:'eb-open',view:'shredder'},'My things'],['Payday rooms','Drawer',{action:'paydays'},'Events'],['Redline’s races','After Hours',{action:'rivals'},'Events'],
  ['Wardrobe','Benefits',{action:'eb-open',view:'wardrobe'},'My things'],['Collection','Drawer',{action:'collection'},'My things'],['Storybook','Drawer',{action:'chapters'},'My things'],
  ['Stamps','Drawer',{action:'album'},'My things'],['Night Mail','After Hours',{action:'mail'},'My things'],['Finished pictures','',{action:'pictures'},'My things'],
  ['Renovate','After Hours',{action:'studio'},'HQ'],['Expeditions','Benefits',{action:'eb-open',view:'expeditions'},'Staff'],['My profile','Benefits',{action:'eb-open',view:'profile'},'Staff'],
@@ -50,7 +50,7 @@ for(const [name,,button,home] of MOVED){
  assert.deepEqual(found,[home],name+' has one place');
 }
 // Smaller things sit one tap inside the page they belong to.
-for(const [button,page] of [[{action:'eb-open',view:'gold'},'foil'],[{action:'eb-pin'},'shredder'],[{action:'showtime'},'story'],[{action:'book-demo'},'popups'],[{action:'mail-demo'},'mail'],...['races','letters','badges','medals'].map(id=>[{action:'set',id},'collection']),[{action:'studio-demo'},'studio'],[{action:'sample-prints'},'prints'],[{action:'eb-test',view:'assist'},'assist'],[{action:'eb-test',view:'shredder'},'shredder'],[{action:'eb-test',view:'gold'},'gold']]){
+for(const [button,page] of [[{action:'eb-open',view:'gold'},'foil'],[{action:'eb-pin'},'shredder'],[{action:'showtime'},'story'],[{action:'book-demo'},'popups'],[{action:'mail-demo'},'mail'],...['races','letters','badges','medals'].map(id=>[{action:'set',id},'collection']),[{action:'studio-demo'},'studio'],[{action:'sample-prints'},'prints'],[{action:'eb-test',view:'assist'},'assist'],[{action:'eb-test',view:'gold'},'gold']]){
  const html=button.view==='gold'&&button.action==='eb-test'?benefitsPage(s,draw,'gold',false):deep[page];assert.ok(has(html,button),JSON.stringify(button)+' in '+page)}
 for(const v of ['expeditions','wardrobe','profile'])assert.match(deep[v],new RegExp('data-view="'+v+'" data-demo="1"'));
 assert.match(stopCard(s,150,draw),/Play again/);assert.match(storeyHTML(s,14,draw),/class="mp-stop side bonus/);
@@ -68,7 +68,7 @@ for(const [k,html] of [...Object.entries(now).filter(([k])=>k!=='Settings'),...O
 for(const k of ['collection','mail','prints','medals','pictures','story'])assert.match(deep[k],/sh-back" data-action="things"/,k);assert.match(deep.races,/sh-back" data-action="events"/);
 // Each page lights one tab.
 assert.match(index,/data-action="events" data-tab="daily">.*?<span>Events<\/span>/);assert.match(index,/data-tab="map">.*?<span>Map<\/span>/);
-for(const [page,view,tab] of [['play','','map'],['rivals','','daily'],['game','','daily'],['things','','hq'],['set','','hq'],['mail','','hq'],['benefits','wardrobe','hq'],['benefits','gold','hq'],['benefits','expeditions','companions'],['benefits','shredder','daily'],['benefits','assist',''],['train','','']])assert.equal(tabOf(page,view),tab,page+view);
+for(const [page,view,tab] of [['play','','map'],['rivals','','daily'],['game','','daily'],['things','','hq'],['set','','hq'],['mail','','hq'],['benefits','wardrobe','hq'],['benefits','gold','hq'],['benefits','expeditions','companions'],['benefits','shredder','hq'],['benefits','assist',''],['train','','']])assert.equal(tabOf(page,view),tab,page+view);
 for(const v of routes)assert.ok(BACK[v]);
 // Doors open with the schedule. At every point along it, nothing that is open is out of reach.
 {const open={};
@@ -76,7 +76,9 @@ for(const v of routes)assert.ok(BACK[v]);
   const before=at(f.at,{...open});
   if(DATED.includes(f.id)&&DATED.every(id=>!isOpen(before,id)))assert.equal(closedFeature(before,{action:'events'}).id,f.id);
   open[f.id]=f.at;const t=at(f.at,{...open}),p=pages(t),all=Object.entries(p).filter(([k])=>k==='Events'?!closedFeature(t,{action:'events'}):!['HQ','My things'].includes(k)||isOpen(t,'hq')).map(x=>x[1]).join('');
-  for(const [id,button] of Object.entries({payday:{action:'paydays'},shredder:{action:'eb-open',view:'shredder'},gold:{action:'collection'},stamps:{action:'album'},trips:{action:'eb-open',view:'expeditions'},mail:{action:'mail'},daily:{action:'start-daily'},races:{action:'rivals'},events:{action:'eb-open',view:'revenge'},shifts:{action:'shift'},games:{action:'game'}}))if(isOpen(t,id))assert.ok(has(all,button),id+' at level '+f.at);
+  for(const [id,button] of Object.entries({payday:{action:'paydays'},gold:{action:'collection'},stamps:{action:'album'},trips:{action:'eb-open',view:'expeditions'},mail:{action:'mail'},daily:{action:'start-daily'},races:{action:'rivals'},events:{action:'eb-open',view:'revenge'},shifts:{action:'shift'},games:{action:'game'}}))if(isOpen(t,id))assert.ok(has(all,button),id+' at level '+f.at);
+  if(isOpen(t,'shredder'))assert.match(p.Events,/Case of the Week/);
+  if(isOpen(t,'hq'))assert.ok(has(all,{action:'eb-open',view:'shredder'}),'rosettes at level '+f.at);
   if(isOpen(t,'hq'))assert.ok(has(all,{action:'medals'})!==isOpen(t,'gold'),'medals at level '+f.at);
   assert.ok(has(all,{action:'chapters'}),'storybook at level '+f.at);
   assert.ok((p.Map.match(/class="hm-due"/g)||[]).length<=1);

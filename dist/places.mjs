@@ -3,6 +3,7 @@
 import {icon} from './book.mjs';
 import {gem} from './art.mjs';
 import {stampArt} from './album.mjs';
+import {dies,hasDie} from './benefits.mjs';
 import {BADGES} from './progress.mjs';
 import {isOpen,opensText} from './schedule.mjs';
 import {ownedItems,rewardsReady} from './collect.mjs';
@@ -13,7 +14,7 @@ import {rosette} from './benefits-ui.mjs';
 // The tab that lights up for each page.
 const INSIDE={map:['play'],daily:['events','game','rivals'],hq:['things','pictures','medals','storybook','showtime','collection','set','album','mail','prints','studio'],companions:[],shifts:['boardlab']};
 // Detail screens that once hung off the Benefits page. Each goes back to its new home.
-export const BACK={employee:'events',revenge:'events',shredder:'events',gold:'collection',expeditions:'companions',profile:'companions',wardrobe:'things',assist:'settings',campaign:'map'};
+export const BACK={employee:'events',revenge:'events',shredder:'things',gold:'collection',expeditions:'companions',profile:'companions',wardrobe:'things',assist:'settings',campaign:'map'};
 const tabFor={events:'daily',collection:'hq',companions:'companions',things:'hq'};
 export const tabOf=(page,view='')=>page==='benefits'?tabFor[BACK[view]]||'':Object.hasOwn(INSIDE,page)?page:Object.keys(INSIDE).find(t=>INSIDE[t].includes(page))||'';
 
@@ -32,6 +33,7 @@ export function thingsPage(s,draw){
   door(s,{action:'pictures',art:icon(2),name:'Finished pictures',note:pictures?pictures.toLocaleString('en-US')+' finished':'Beat a boss to finish one'})+
   door(s,{action:'collection',feature:'gold',art:'<span class="eb-foil">'+gem(0)+'<i></i></span>',name:'Collection',note:reward?'Reward to collect!':ownedItems(s).size.toLocaleString('en-US')+' found',ready:!!reward})+
   door(s,{action:'album',feature:'stamps',art:stampArt(1,1),name:'Stamps',note:stamps+(stamps===1?' stamp':' stamps')})+
+  door(s,{action:'eb-open',attrs:'data-view="shredder" data-demo="0"',feature:'shredder',art:rosette(s.benefits.pin??0),name:'Rosettes',note:of(dies.filter((_,i)=>hasDie(s.benefits,i)).length,dies.length)+' earned'})+
   door(s,{action:'eb-open',attrs:'data-view="wardrobe" data-demo="0"',feature:'trips',art:dressedPip(s,draw),name:'Pip’s wardrobe',note:staffSummary(s).wardrobe})+
   door(s,{action:'mail',feature:'mail',art:'<span class="in-mail">'+mailArt(1)+'</span>',name:'Night Mail',note:letters?letters+' unread letter'+(letters===1?'':'s'):of(Object.keys(s.extras.read).length,12)+' letters stamped',ready:!!letters})+
   // The Collection holds the medals once it is open.

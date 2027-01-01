@@ -5,7 +5,8 @@ import {COLORS,REGIONS} from './engine.mjs';
 import {DEPARTMENTS,VOLUMES,officeStatus} from './office.mjs';
 import {bonusInfo} from './bonus.mjs';
 import {stampArt} from './album.mjs';
-import {dies,hasDie,cycle} from './benefits.mjs';
+import {dies,hasDie} from './benefits.mjs';
+import {nextRose} from './caseweek.mjs';
 import {rosette,foil} from './benefits-ui.mjs';
 import {ownsPrint,printArt,printInfo,secretAt} from './overtime.mjs';
 import {assignments,orders} from './orders.mjs';
@@ -37,8 +38,8 @@ const SETS=[
   name1:i=>BADGES[i][0],hint:i=>BADGES[i][1],more:(s,i)=>BADGES[i][1],progress:(s,i)=>[Math.min(BADGES[i][3],BADGES[i][2](s)),BADGES[i][3]],art:medalArt,known:true,pay:{prism:3}},
  {id:'stamps',name:'Stamps',feature:'stamps',how:'Beat a boss, win its bonus case, keep the stamp.',vol:5,total:REGIONS.length,ids:v=>range(5,v*5+1),has:(s,n)=>!!s.stamps[n],
   name1:n=>bonusInfo(n).stamp,hint:(n,s)=>s.stars[n*10]?'Bonus case ready':'Beat level '+n*10,art:(n,d,s)=>stampArt(n,s.stamps[n]),pay:{prism:1}},
- {id:'rosettes',name:'Rosettes',feature:'shredder',how:'Destroy 24 obstacles before the Shredder resets. A new one every three days.',ids:()=>range(6),has:(s,i)=>hasDie(s.benefits,i),
-  name1:i=>dies[i],hint:i=>{const days=(i-cycle()%6+6)%6*3-dayIndex()%3;return days>0?'Back in '+days+(days===1?' day':' days'):'In the Shredder now'},ready:(s,i)=>cycle()%6===i,art:i=>rosette(i),pay:{coins:100,prism:1},go:['eb-open','Open the Shredder','data-view="shredder" data-demo="0"']},
+ {id:'rosettes',name:'Rosettes',feature:'shredder',how:'Finish a Case of the Week to earn one.',ids:()=>range(6),has:(s,i)=>hasDie(s.benefits,i),
+  name1:i=>dies[i],hint:(i,s)=>nextRose(s.benefits)===i?'Next one up':'From a later case',ready:(s,i)=>nextRose(s.benefits)===i,art:i=>rosette(i),pay:{coins:100,prism:1},go:['events','Open Events','']},
  {id:'seals',name:'Gold seals',feature:'seals',how:'Meet the extra goal on a level marked ✪. Replays count.',vol:50,total:SEALS.length,ids:v=>SEALS.filter(l=>Math.floor((l-1)/50)===v),has:(s,l)=>!!s.mastery?.[l],
   name1:l=>orders[assignments[l]].name,hint:(l,s)=>'Level '+l,more:(s,l)=>orders[assignments[l]].text+' on level '+l,ready:(s,l)=>s.highest>=l,art:sealArt,known:true,pay:{cross:1},go:l=>['map-level','Play level '+l,'data-level="'+l+'"']},
  {id:'pips',name:'Where’s Pip?',feature:'mail',how:'Finish a world, then lift the flaps in its Storybook pop-up.',vol:5,total:REGIONS.length,ids:v=>range(5,v*5+1),has:(s,n)=>!!s.extras.found[n],

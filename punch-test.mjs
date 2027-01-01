@@ -4,7 +4,8 @@ import {punchClock,punchSheet,pipSays,playClock,clockArt} from './dist/punch.mjs
 import {finishLevel,collect,cardView,eventsReady,prepEvents,monthOf,validEvents,keepsEvents,CARD} from './dist/events.mjs';
 import {prepSchedule,isOpen,SCHEDULE,dueIntro} from './dist/schedule.mjs';
 import {init,today,dayIndex} from './dist/progress.mjs';
-import {prepBenefits,cycle} from './dist/benefits.mjs';
+import {prepBenefits} from './dist/benefits.mjs';
+import {thisWeek} from './dist/caseweek.mjs';
 import {prepareExtras} from './dist/overtime.mjs';
 import {homeView} from './dist/home.mjs';
 import {encodeSave,readSave} from './dist/transfer.mjs';
@@ -39,8 +40,8 @@ assert.equal(CARD[0][0],2);
 {const s=make(150),m=monthOf(dayIndex(date(9)));s.events.cards[m]={d:0b111,p:1,g:[0,0,0]};assert.ok(validEvents(s));const before=JSON.parse(JSON.stringify(s));
  assert.equal(cardView(s,dayIndex(date(9))).list.length,3);assert.equal(collect(s,'card',dayIndex(date(9))),'');assert.equal(s.coins,0);
  finishLevel(s,win,1,dayIndex(date(9)));assert.equal(cardView(s,dayIndex(date(9))).list.length,4);assert.ok(keepsEvents(before,s)&&!keepsEvents(s,before));}
-// The Shredder joins once it has its own card.
-{const s=make(34,{tools:7,card:13,staff:19,shredder:29});s.benefits.shreds[cycle(date(5))]=12;const html=punchClock(s,{date:date(5)});assert.match(html,/Shredder 12 of 24/);assert.match(html,/width:50%/);assert.match(punchSheet(s,draw,date(5)),/12 of 24 obstacles/);
+// The Case of the Week joins once it has its own card.
+{const s=make(34,{tools:7,card:13,staff:19,shredder:29});s.benefits.case={weeks:{[thisWeek(dayIndex(date(5)))]:{n:15,p:3}},roses:0};const html=punchClock(s,{date:date(5)});assert.match(html,/Case of the Week, 15 of 30/);assert.match(html,/width:50%/);const sheet=punchSheet(s,draw,date(5));assert.match(sheet,/class="pc-case" data-action="events"/);assert.match(sheet,/15 of 30 /);assert.doesNotMatch(sheet+html,/[Ss]hredder/);
  const home=homeView(s,draw,{clock:html});assert.equal(home.match(/data-action="punch"/g).length,1);assert.equal(homeView(s,draw).match(/punch/),null);}
 // It takes Payday's turn: no more cards early on than before.
 assert.ok(SCHEDULE.find(f=>f.id==='card').at<=14);

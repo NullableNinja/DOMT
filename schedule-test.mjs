@@ -7,7 +7,7 @@ import {introCard,laterCard,keptFor} from './dist/intros.mjs';
 import {makeLevel,OBSTACLES} from './dist/engine.mjs';
 import {encounterKeys} from './dist/training.mjs';
 import {init,finishBoard,today} from './dist/progress.mjs';
-import {prepBenefits,collectBenefits,cycle} from './dist/benefits.mjs';
+import {prepBenefits,collectBenefits} from './dist/benefits.mjs';
 import {prepareExtras} from './dist/overtime.mjs';
 import {homeView,nudges} from './dist/home.mjs';
 import {storeyHTML} from './dist/map.mjs';
@@ -83,7 +83,7 @@ for(const spaced of [false,true]){
  assert.equal(opensAt(s,'daily')>=86,true);assert.match(opensText(s,'daily'),/^Opens at level \d+$/);
  assert.equal(closedFeature(s,{action:'hq'}).id,'hq');assert.equal(closedFeature(s,{action:'eb-open',view:'gold'}).id,'gold');
  assert.equal(closedFeature(s,{action:'settings'}),null);assert.equal(closedFeature(s,{action:'jump'}),null);
- const doors=thingsPage(s,draw)+staffDoors(s,draw);assert.equal(doors.match(/dr later/g).length,6);assert.match(doors,/Collection<\/b><small>Opens at level \d+</);
+ const doors=thingsPage(s,draw)+staffDoors(s,draw);assert.equal(doors.match(/dr later/g).length,7);assert.match(doors,/Collection<\/b><small>Opens at level \d+</);
  assert.ok(closedFeature(s,{action:'events'}));
  for(const f of SCHEDULE)assert.equal((laterCard(s,f,draw,'').match(/<button/g)||[]).length,1);
  s.schedule.open.shredder=29;s.highest=32;
@@ -104,10 +104,9 @@ for(const spaced of [false,true]){
 // Quiet prizes are paid in full and listed later.
 {const noisy=load(base(29)),quiet=load(base(29));quiet.schedule={open:{}};
  const frames=[{kind:'clear',gilded:[2],removedObstacles:Array(13).fill(1)}],next=()=>({level:29,tiles:[],status:'won',turn:3,rng:1});
- assert.match(collectBenefits(noisy,next(),frames),/Shredder/);assert.equal(collectBenefits(quiet,next(),frames),'');
+ assert.match(collectBenefits(noisy,next(),frames),/Golden/);assert.equal(collectBenefits(quiet,next(),frames),'');
  assert.equal(quiet.coins,noisy.coins);assert.deepEqual(quiet.boosts,noisy.boosts);assert.deepEqual(quiet.benefits.gold,noisy.benefits.gold);
- assert.equal(quiet.benefits.shreds[cycle()],13);
- assert.equal(keptFor(quiet,'shredder'),'15 coins · 1 Scissors');assert.equal(keptFor(quiet,'gold'),'1 gold sheet');
+ assert.equal(keptFor(quiet,'gold'),'1 gold sheet');
 }
 // Saves from before the schedule.
 for(const level of [4,12,39,120,1500]){
