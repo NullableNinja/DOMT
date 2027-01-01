@@ -455,6 +455,19 @@ const words=line=>'<b>'+NAME[line.who]+'</b> '+line.text;
 export const actor=(who,art,pose='idle')=>'<span class="rs-actor '+who+'" data-who="'+who+'" data-pose="'+pose+'">'+art+'</span>';
 const bubble=(line,i,on)=>'<p class="rs-bubble '+line.who+(on?' on':'')+'" data-who="'+line.who+'" data-line="'+i+'">'+line.text+'</p>';
 
+// Redline's face for a line: the words decide, and he softens as the story goes on.
+export function moodOf(line,scene){
+ const t=line.text,level=scene.level||0;
+ if(/^(Ah|Oh|What|Wait)\b|\?!/.test(t))return 'surprised';
+ if(/\b(sorry|apolog|blush|my ear|the hat|not wish|do not discuss|crumbs|leaves)\b/i.test(t))return 'embarrassed';
+ if(/\?$/.test(t))return 'thoughtful';
+ if(/!$/.test(t)||/\b(stop|never|wrong|disciplin|penalty)\b/i.test(t))return level<=1000?'angry':'smug';
+ if(/\b(thank|friend|glad|like you|yes)\b/i.test(t))return 'happy';
+ const calm=level<=300?['smug','angry']:level<=1000?['smug','thoughtful','smug','angry']:level<=2000?['thoughtful','smug','happy']:['happy','thoughtful'];
+ return calm[Math.max(0,scene.before.filter(l=>l.who==='redline').indexOf(line))%calm.length];
+}
+const faceRedline=(stage,line,scene)=>{const art=stage.querySelector('.rs-actor.redline .boss-art');if(art&&line.who==='redline')art.dataset.pose=moodOf(line,scene)};
+
 // One card for reviews, races and weekends. `facts` is the tally, `rules` the small print.
 export function sceneCard({scene,level,title,art,rules='',facts='',recap='',go,room=''}){
  const [first]=scene.before;
@@ -470,12 +483,13 @@ export function playScene(root){
  if(!stage||!next)return;
  const scene=byId.get(stage.dataset.scene),lines=[...stage.querySelectorAll('.rs-bubble')];
  let i=0;
+ faceRedline(stage,scene.before[0],scene);
  const advance=e=>{
   if(i>=lines.length-1)return;
   // The click that reveals the last line must not also start the board.
   e.stopPropagation();
   lines[i].classList.remove('on');lines[++i].classList.add('on');
-  stage.dataset.speaker=scene.before[i].who;
+  stage.dataset.speaker=scene.before[i].who;faceRedline(stage,scene.before[i],scene);
   stage.querySelector('[role=status]').innerHTML=words(scene.before[i]);
   if(i===lines.length-1){
    stage.querySelector('.rs-actor.redline').dataset.pose='windup';

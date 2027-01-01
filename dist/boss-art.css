@@ -1,0 +1,43 @@
+/* Six-pose boss figures. Cells change instantly; only the figure itself moves. */
+.creature.boss-art{position:relative;background:none;overflow:visible;animation:none}
+.boss-art>i{display:none;position:absolute;inset:-13%;background-size:300% 200%;background-repeat:no-repeat;transform-origin:50% 92%}
+.boss-art.portrait>i{inset:-8%}
+.boss-art.on>i{display:block}.boss-art.on>.creature{display:none!important}
+#app .boss-art>.creature,#modal .boss-art>.creature,.boss-art>.creature{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none;margin:0!important}
+.boss-art:is([data-pose=windup],[data-pose=angry])>i{background-position:50% 0}
+.boss-art:is([data-pose=strike],[data-pose=surprised])>i{background-position:100% 0}
+.boss-art:is([data-pose=hurt],[data-pose=embarrassed])>i{background-position:0 100%}
+.boss-art:is([data-pose=rage],[data-pose=thoughtful])>i{background-position:50% 100%}
+.boss-art:is([data-pose=defeated],[data-pose=happy])>i{background-position:100% 100%}
+/* Redline stands right of Pip and should face him. */
+.rs-actor.redline .boss-art>i{transform:scaleX(-1)}
+.boss-actor{position:absolute;left:50%;bottom:34%;z-index:17;width:min(78%,330px);aspect-ratio:1;margin-left:calc(min(78%,330px)/-2);pointer-events:none;filter:drop-shadow(0 10px 10px #0e071399)}
+.boss-actor>.creature{position:absolute!important;inset:0;width:100%!important;height:100%!important;margin:0!important;max-width:none;transform-origin:50% 95%}
+.ba-mark{position:absolute;inset:0;visibility:hidden}.boss-actor.hit .ba-mark{visibility:visible}
+.ba-mark.slash{left:-24%;right:-24%;top:62%;bottom:auto;height:54px;border-radius:60% 40%;background:var(--hit);box-shadow:0 0 0 3px #fff2d4,0 6px 0 3px #0e071366;rotate:27deg;clip-path:polygon(0 50%,20% 8%,70% 0,100% 46%,72% 100%,24% 88%)}
+.ba-mark>i{position:absolute;left:50%;top:62%;width:22px;height:22px;margin:-11px;background:var(--hit);box-shadow:0 3px 0 #0e071355}
+.ba-mark.burst>i{clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}.ba-mark.splash>i{border-radius:55% 45% 60% 40%}.ba-mark.slam>i{width:30px;height:12px;border-radius:3px}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.still) body:not(.still) .boss-art.on>i{animation:ba-breathe 2.6s ease-in-out infinite}
+ html:not(.still) body:not(.still) .rs-actor.redline .boss-art.on>i{animation:none}
+ html:not(.still) body:not(.still) .boss-hud .boss-art[data-pose=hurt]>i{animation:ba-hurt .32s ease-out}
+ html:not(.still) body:not(.still) .boss-art[data-pose=rage]>i{animation-duration:.9s}
+ html:not(.still) body:not(.still) .boss-art[data-pose=defeated]>i{animation-duration:3.6s}
+ .boss-actor>.creature{animation:ba-leap .17s cubic-bezier(.2,.9,.4,1) both!important}
+ .boss-actor.hit>.creature{animation:ba-lunge .26s cubic-bezier(.2,1.5,.5,1) both!important}
+ .boss-actor.roar>.creature{animation:ba-roar .76s ease-out both!important}
+ .boss-actor.leave{opacity:0;transform:translateY(-22%) scale(.8);transition:opacity .22s,transform .22s ease-in}
+ .boss-actor.hit .ba-mark.slash{animation:ba-slash .26s ease-out both}
+ .boss-actor.hit .ba-mark>i{animation:ba-fly .34s cubic-bezier(.1,.7,.4,1) both}
+}
+@keyframes ba-breathe{50%{transform:scale(1.015,.985)}}
+@keyframes ba-hurt{0%{transform:translateX(0);filter:brightness(1.7)}25%{transform:translateX(-7%) rotate(-5deg)}55%{transform:translateX(5%) rotate(3deg);filter:none}}
+@keyframes ba-leap{from{opacity:0;transform:translateY(-45%) scale(.35)}}
+@keyframes ba-lunge{from{transform:translateY(-4%) scale(.96)}55%{transform:translateY(9%) scale(1.14)}}
+@keyframes ba-roar{0%{opacity:0;transform:scale(.4)}22%{opacity:1;transform:scale(1.1)}32%,48%,64%{transform:translateX(-2%) scale(1.06)}40%,56%,72%{transform:translateX(2%) scale(1.06)}}
+@keyframes ba-slash{from{transform:scaleX(0);transform-origin:0 50%}}
+@keyframes ba-fly{from{transform:scale(.2);opacity:0}30%{opacity:1}to{transform:rotate(calc(var(--k)*36deg)) translateX(calc(95px + var(--k)*5px)) rotate(200deg);opacity:0}}
+/* Sitting poses are short. Lift them clear of the Case closed stamp. */
+.dk-closed-boss .boss-art>i{translate:0 -17%}
+.boss-actor{z-index:5}#app .dk .board-shell:has(.boss-actor)>#overlay{z-index:18}
+@media(max-height:700px){.rs-cast:has(.boss-art){margin-bottom:-6px}}
