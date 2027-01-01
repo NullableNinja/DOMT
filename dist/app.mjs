@@ -1148,7 +1148,7 @@ function showResult(){
  }
  if(campaign&&s.boss!==null){
   const boss=bossFor(s),chapter=page+1;
-  modal(bossWin({boss:{art:creature(boss.sprite)},stars,coin:earned,line:finale?'Leave approved!':s.unlocked!==undefined&&COMP[s.unlocked]?COMP[s.unlocked].name+(save.companions[s.unlocked]>1?' reaches rank '+save.companions[s.unlocked]+'!':' is hired!'):'Chapter '+chapter+' is filed!',
+  modal(bossWin({boss:{art:creature(boss.sprite)},stars,coin:earned,line:finale?'Delivered!':s.unlocked!==undefined&&COMP[s.unlocked]?COMP[s.unlocked].name+(save.companions[s.unlocked]>1?' reaches rank '+save.companions[s.unlocked]+'!':' is hired!'):'Chapter '+chapter+' is filed!',
    story:summary,loot:goodies.filter(x=>!s.unlocked||!x.startsWith(COMP[s.unlocked].name)),
    payday:finished&&save.paydays[chapter]==null?{id:chapter,name:paydayInfo(chapter).name}:null,stamp:{id:s.level/10,name:bonusInfo(s.level/10).name,art:stampArt(s.level/10)},
    main:{action:'next',label:finale?'Begin endless':'Start chapter '+(chapter+1)},map:{action:'map',label:'Case map'},room:worldStyle(page)}),false,'dk-dialog full');
