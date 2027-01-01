@@ -1,4 +1,4 @@
-import {conceptRules,isMail,mailText} from './mailroom.mjs';
+import {conceptRules,isMail,mailText,mailNoun} from './mailroom.mjs';
 import {guardianClock,phaseRule,BOSSES,POWERS,POWER_RULES,COLORS,OBSTACLES,RECIPE_BY_ID,SHAPE_BY_ID} from './engine.mjs';
 
 export const progressOf=g=>Math.min(g.total,Math.max(0,g.done||0));
@@ -12,7 +12,7 @@ export function describeGoals(s){
  if(s.boss!==null)return [{kind:'boss',total:s.maxHP,done:s.maxHP-s.bossHP,label:BOSSES[s.boss].name,
   text:s.lab?'Practice on '+BOSSES[s.boss].name:'Defeat '+BOSSES[s.boss].name,detail:s.permitFiled===false?'Match beside the permit twice. Until it is filed, the boss keeps 1 HP.':'Each cleared piece deals 1 damage. Fire power-ups for bonus damage.'}];
  return s.goals.map(g=>{
-  if(g.kind==='concept'){const f=conceptRules[s.concept.id];return {...g,label:f.name,text:isMail(s)?mailText(s):f.text,detail:f.tip}}
+  if(g.kind==='concept'){const f=conceptRules[s.concept.id];return {...g,label:isMail(s)?mailNoun(s):f.name,text:isMail(s)?mailText(s):f.text,detail:f.tip}}
   if(g.kind==='mix')return {...g,label:'Combination',text:POWERS[s.pair[0]]+' + '+POWERS[s.pair[1]],detail:'Swipe the marked powers together or tap them one at a time.'};
   if(g.kind==='fire'){
    const title=POWERS[g.power],rule=POWER_RULES[g.power];

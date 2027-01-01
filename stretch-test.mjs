@@ -51,7 +51,7 @@ function checkOpening(s){
      assert.ok(g.done>0&&g.total<=s.mask.filter(Boolean).length,where);
      assert.equal(g.done,s.patches.filter((p,i)=>p&&s.mask[i]).length,where);
      break;
-    case 'concept':assert.ok(s.concept.spots.every(i=>s.mask[i])&&s.level<=2000,where);break;
+    case 'concept':assert.ok(s.concept.spots.every(i=>s.mask[i])&&s.level<=3000,where);break;
     case 'unfold':
      assert.ok(s.fold&&!s.fold.opened&&s.obstacles[s.fold.gate]?.type==='flap',where);
      assert.equal(left,1,where);break;

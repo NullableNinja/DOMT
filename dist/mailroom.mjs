@@ -176,6 +176,8 @@ export function mailProgress(s){
  if(c.id==='letters')return -c.spots.reduce((n,i,k)=>n+(c.home[k]?0:above(s,i)),0);
  return 0;
 }
+// What is left to send, for goal cards.
+export const mailNoun=s=>(['address','postage'].includes(s.concept.id)?'Parcel':'Letter')+(left(s)===1?'':'s');
 export function mailText(s){
  const c=s.concept,n=s.goals[0].total;
  return c.id==='postage'?'Pay the postage on '+plural(n,'parcel'):c.id==='express'?'Load '+plural(n,'letter')+' onto the cart':

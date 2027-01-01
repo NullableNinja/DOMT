@@ -301,7 +301,7 @@ body[data-page=play] .round:active{transform:translateY(2px)}
 .cell .concept-mark.mail.route-0{--route:#ff8a72}
 .cell .concept-mark.mail.route-1{--route:#7cc4ff}
 .cell .concept-mark.mail:not(.punched){border-color:var(--route);box-shadow:0 0 0 1px #3a1b20,inset 0 0 0 1px #3a1b2099}
-.cell .concept-mark.mail.arrow,.cell .concept-mark.mail.cart,.cell .concept-mark.mail.next{box-shadow:0 0 0 1px #3a1b20,inset 0 0 10px 2px var(--route)}
+.cell .concept-mark.mail.arrow,.cell .concept-mark.mail.cart,.cell .concept-mark.mail.next{box-shadow:0 0 0 1px #3a1b20,inset 0 0 0 1px var(--route)}
 .mail .punch-tab svg{width:96%;height:96%}
 .mail:is(.parcel,.cart,.letter,.stamp,.tray) .punch-tab{width:58%;background:#fff4d5;border-radius:24%}
 .mail.arrow{border-style:dashed!important}
