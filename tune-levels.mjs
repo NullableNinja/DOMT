@@ -3,11 +3,13 @@
 // node tune-levels.mjs tune 1 1000 && node tune-levels.mjs rows 1 1000 rows.json
 // A fourth argument sends rows, verify or report output to a file as JSON.
 // TARGETS can name a JSON file of {"12":{"win":0.95,"low":20,"high":50}} to
-// replace the default win rate and time range for single levels.
+// replace any part of the default target, or {"12":{"part":"hard"}} to pick another row.
+// Every level is scored on its win rate and on how close the wins are. Collections and
+// boss health grow when a page can be won too quickly (see AIMS and missOf).
 // Defaults to the long file. Progress is kept in TUNE_DIR, one line per finished
 // level, so a stopped run picks up where it left off. WORKERS sets the thread count.
 //
-// tune    tries deals with unlimited moves and sets each budget from the results.
+// tune    tries deals with unlimited moves, then sets the budget and the goal size.
 // write   packs the chosen deals into dist/endless-budgets.mjs.
 // verify  plays the shipped boards with a second, separate group of players.
 // adjust  changes the page itself, such as its terrain, where no deal fits well.
@@ -20,23 +22,27 @@ import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {makeLevel,move,copy,suggest,bookFolds} from './dist/engine.mjs';
 import {recipeForLevel,longPage,CAMPAIGN,RECIPE_BY_ID} from './dist/level-catalog.mjs';
-import {longEdits} from './dist/endless-budgets.mjs';
 import {LONG_START,LONG_END,rulesOn} from './dist/long-file.mjs';
 import {policy,actionTime} from './play-policy.mjs';
 
-const PIP=2,CAP=48,SPARE=5,LOW=8;
+const PIP=2,CAP=60,SPARE=1,LOW=6;
 // Streams of simulated players. Budgets never see the players that check them.
 const STREAM={tune:20001,verify:60001,confirm:90001,repair:130001};
-export const role=(level,rest)=>level%10===0?'boss':rest?'rest':level%10===1?'opener':level%10===9?'peak':'build';
-// Win rate to aim for and the range of typical attempt times, in seconds.
+// [lowest and highest win rate, median share of moves left in wins, typical seconds]
+const AIMS={
+ first:[.95,1,.40,15,70],early:[.88,.95,.30,25,90],
+ opener:[.90,.95,.30,30,90],rest:[.90,.95,.30,12,80],build:[.78,.88,.20,48,110],
+ peak:[.65,.75,.12,55,115],boss:[.72,.82,.15,55,120],hard:[.55,.65,.10,60,120]
+};
+// A page or the TARGETS file can name its own part of the wave. This is the usual one.
+export const role=(level,rest)=>level<=10?'first':level<=40?'early':level%10===0?'boss':rest?'rest':level%10===1?'opener':level%10===9?'peak':'build';
 const wanted=process.env.TARGETS?JSON.parse(readFileSync(process.env.TARGETS,'utf8')):{};
+// The aim drifts from the top of each win range to the bottom across the long file.
 export function target(level,part){
- if(wanted[level])return wanted[level];
+ const own=wanted[level]||{},[min,max,left,low,high]=AIMS[part];
  const along=Math.min(1,Math.max(0,(level-LONG_START)/(LONG_END-LONG_START))),slot=(level-1)%10;
- const [start,end,low,high]={
-  opener:[.94,.92,24,60],rest:[.96,.945,10,48],build:[.925,.90,38,74],peak:[.91,.88,42,86],boss:[.895,.865,55,100]
- }[part];
- return {win:start+(end-start)*along-(part==='build'?(slot-4)*.003:0),low,high};
+ const ease=part==='build'?.8-.35*along-.05*slot:.7-.4*along;
+ return {min,max,left,low,high,win:min+(max-min)*ease,close:level>40&&!['opener','rest'].includes(part)?.35:0,...own};
 }
 const median=a=>a.slice().sort((x,y)=>x-y)[Math.floor((a.length-1)/2)];
 const p90=a=>a.slice().sort((x,y)=>x-y)[Math.ceil(a.length*.9)-1];
@@ -59,11 +65,19 @@ export function underBudget(run,moves){
  const last=run.spent.length-1;
  let k=run.spent.findIndex(n=>n>=moves);
  if(k<0)k=last;
- return {won:run.won&&k===last,time:run.clock[k],turns:k+1};
+ return {won:run.won&&k===last,time:run.clock[k],turns:k+1,left:Math.max(0,moves-run.spent[k])};
 }
 function summarize(runs,moves){
- const rows=runs.map(r=>underBudget(r,moves));
- return {win:rows.filter(r=>r.won).length/rows.length,time:median(rows.map(r=>r.time)),long:p90(rows.map(r=>r.time)),turns:rows.reduce((n,r)=>n+r.turns,0)/rows.length};
+ const rows=runs.map(r=>underBudget(r,moves)),wins=rows.filter(r=>r.won),left=wins.map(r=>r.left);
+ return {win:wins.length/rows.length,left:wins.length?median(left):0,close:wins.length?left.filter(n=>n<=3).length/wins.length:0,
+  early:wins.filter(r=>r.turns<8).length/rows.length,
+  time:median(rows.map(r=>r.time)),long:p90(rows.map(r=>r.time)),turns:rows.reduce((n,r)=>n+r.turns,0)/rows.length};
+}
+const beyond=(n,low,high)=>Math.max(0,low-n,n-high);
+// How far a result is from its target. Zero means every part is inside its range.
+export function missOf(r,moves,aim,level){
+ return 100*beyond(r.win,aim.min,aim.max)+100*Math.max(0,r.left/moves-aim.left)+50*Math.max(0,aim.close-r.close)+
+  .5*beyond(r.time,aim.low,aim.high)+(level>20&&aim.low>20?40*Math.max(0,r.early-.1):0);
 }
 // Moves the built-in hint needs on its own, or Infinity if it gives up.
 function hintNeed(opening){
@@ -76,7 +90,10 @@ function hintNeed(opening){
  return s.status==='won'?need:Infinity;
 }
 const pageOf=level=>CAMPAIGN[level-1]||longPage(level);
+const partOf=(level,page)=>wanted[level]?.part||page.part||role(level,isRest(page));
 const isRest=page=>!!page?.fastener||['droplets','thread','seal','post','first','blot','unlock','packing'].includes(page?.recipe);
+// A fastener is a short puzzle with a single goal, so its finish varies more.
+const aimFor=(level,part,page)=>{const aim=target(level,part);return page.fastener?{...aim,left:Math.max(.4,aim.left),close:0}:aim};
 function open(level,deal,moves){
  const s=makeLevel(level,0,deal?{deal}:{});
  if(moves)s.moves=s.initialMoves=moves;
@@ -103,60 +120,83 @@ function edits(page,hard){
  return list.filter(edit=>rulesOn({...page,...edit},RECIPE_BY_ID)<=Math.max(4,rulesOn(page,RECIPE_BY_ID)));
 }
 function adjustLevel(level,runs,stream,before){
- const page=pageOf(level),aim=target(level,role(level,isRest(page)));
+ const page=pageOf(level),aim=aimFor(level,partOf(level,page),page);
  let best=before.failed?null:before;
- const hard=!best||best.win<aim.win-.03||best.time>aim.high;
+ const hard=!best||best.win<aim.min||best.time>aim.high;
  for(const edit of edits(page,hard)){
   const r=tuneLevel(level,runs,stream,{...before.edit,...edit},8);
   if(!r.failed&&(!best||r.miss<best.miss))best=r;
-  if(best?.edit&&best.miss<2.5)break;
+  if(best?.edit&&best.miss<2)break;
  }
  return {...(best||before),adjusted:true};
 }
-function tuneLevel(level,runs,stream,edit=null,limit=14){
- const page=pageOf(level),part=role(level,isRest(page)),aim=target(level,part);
- const other=page.colors===5?6:5;
- const tries=[[0,page.colors],[1,page.colors],[0,other],[2,page.colors],[1,other],[3,page.colors],[2,other]];
- for(let k=4;k<31;k++)tries.push([k,page.colors],[k-1,other]);
- const quick=Math.ceil(runs/3);
- let best=null;
- for(const [n,[seed,colors]] of tries.entries()){
-  const deal={seed,colors,...edit},board=open(level,deal,CAP);
+// The size of the goal decides how long a level lasts, and a longer one depends
+// less on luck. Collections and boss health can grow in small steps.
+function goalKnob(level,page,edit){
+ const key=level%10===0?'bossHP':'collection';
+ if(page.fastener)return null;
+ const base=edit?.[key]||page[key]||(key==='bossHP'?300:20);
+ const fit=size=>key==='bossHP'?{bossHP:Math.max(150,Math.min(700,Math.round(size/10)*10))}:{collection:Math.max(8,Math.min(62,Math.round(size))),collectFoil:true};
+ if(key==='collection'&&open(level,{...edit,...fit(base)}).goals.length>3)return null;
+ const board=open(level,edit);
+ return {base,fit,used:key==='bossHP'||board.goals.some(g=>g.kind==='color')};
+}
+// Tells two versions of a level apart, so finished checks are never reused by mistake.
+function markOf(board){
+ let n=0;for(const c of JSON.stringify(board))n=Math.imul(n,31)+c.charCodeAt(0)|0;return n;
+}
+function tuneLevel(level,runs,stream,edit=null,limit=16){
+ const page=pageOf(level),part=partOf(level,page),aim=aimFor(level,part,page);
+ const planned=edit?.colors||page.colors,other=planned===5?6:5,knob=goalKnob(level,page,edit);
+ let best=null,size=knob?.used?knob.base:0;
+ for(let n=0;n<limit;n++){
+  const seed=n>>1,colors=n%4===3||n%4===2&&!knob?other:planned;
+  const change={...edit,...size?knob.fit(size):{}},deal={...change,seed,colors},board=open(level,deal,CAP);
   if(!bookFolds(board).length)continue;
   const games=[];
   const extend=count=>{while(games.length<count)games.push(play(board,seedOf(level,games.length,stream)))};
   const choose=()=>{
    let pick=null;
-   for(let moves=LOW+PIP;moves<=CAP-4;moves++){
-    const now=summarize(games,moves),gap=Math.abs(now.win-aim.win);
-    if(!pick||gap<pick.gap)pick={moves,gap,...now};
-    if(now.win>aim.win+.06)break;
+   for(let moves=LOW+PIP;moves<=CAP-8;moves++){
+    const now=summarize(games,moves),miss=missOf(now,moves,aim,level),score=miss+30*Math.abs(now.win-aim.win);
+    if(!pick||score<pick.score)pick={moves,miss,score,...now};
+    if(now.win>aim.max+.08)break;
    }
-   pick.miss=pick.gap*100+Math.max(0,aim.low-pick.time,pick.time-aim.high)*.6;
    return pick;
   };
-  extend(quick);
+  // Most poor deals show themselves within two dozen games.
+  extend(Math.ceil(runs/5));
   let pick=choose();
-  if(pick.gap>.07||pick.time>aim.high+6||pick.time<aim.low-5){if(n<limit||best)continue}
-  extend(runs);pick=choose();
-  if(best&&pick.miss>=best.miss)continue;
-  const need=hintNeed(open(level,deal,CAP));
-  if(pick.moves-PIP-need<SPARE)continue;
-  best={level,part,deal:[seed,pick.moves-PIP,colors],win:pick.win,time:pick.time,miss:pick.miss,spare:pick.moves-PIP-need,tried:n+1,...edit?{edit}:{}};
-  if(pick.gap<=.025&&pick.miss===pick.gap*100)break;
-  if(n>=limit)break;
+  const first=pick;
+  if(pick.miss<=(best||n<4?10:30)&&(!best||pick.miss<best.miss+5)){
+   extend(runs);pick=choose();
+   if(!best||pick.miss<best.miss){
+    const need=hintNeed(open(level,deal,CAP));
+    if(pick.moves-PIP-need>=SPARE){
+     best={level,part,deal:[seed,pick.moves-PIP,colors],win:pick.win,left:pick.left,close:pick.close,early:pick.early,time:pick.time,miss:pick.miss,spare:pick.moves-PIP-need,tried:n+1,mark:markOf(open(level,deal,pick.moves-PIP)),...Object.keys(change).length?{edit:change}:{}};
+     if(pick.miss<1)break;
+    }
+   }
+  }
+  if(best&&n>=7&&best.miss<3)break;
+  // Too short or too swingy: ask for more. Too slow: ask for less.
+  if(knob){
+   const swingy=pick.left/pick.moves>aim.left||pick.close<aim.close||pick.early>.1;
+   if(first.time<aim.low||swingy&&first.time<aim.high*.85)size=size?size*1.2:knob.base;
+   else if(first.time>aim.high)size=size*.85;
+   if(size)size=Object.values(knob.fit(size))[0];
+  }
  }
  return best||{level,part,failed:true};
 }
 function verifyLevel(level,runs,stream){
  const s=open(level),page=pageOf(level),moves=s.moves;
- const hint=hintNeed(s);
+ const hint=hintNeed(s),mark=markOf(s);
  s.moves+=PIP;s.initialMoves=s.moves;
  const games=Array.from({length:runs},(_,k)=>play(s,seedOf(level,k,stream)));
  const {recipe,shape}=recipeForLevel(level);
- return {level,part:role(level,isRest(page)),deal:[page.seed||0,moves,page.colors],recipe:page.fastener||recipe.id,shape:shape.id,extra:page.extra||'',
-  ...longEdits[level]?{edit:longEdits[level]}:{},runs,wins:games.filter(g=>g.won).length,turns:games.reduce((n,g)=>n+g.spent.length,0)/runs,
-  time:median(games.map(g=>g.clock.at(-1))),long:p90(games.map(g=>g.clock.at(-1))),spare:moves-hint,goals:s.boss!==null?['boss']:s.goals.map(g=>g.kind)};
+ return {level,part:partOf(level,page),deal:[page.seed||0,moves,page.colors],recipe:page.fastener||recipe.id,shape:shape.id,extra:page.extra||'',
+  mark,runs,wins:games.filter(g=>g.won).length,...summarize(games,moves+PIP),budget:moves+PIP,spare:moves-hint,goals:s.boss!==null?['boss']:s.goals.map(g=>g.kind)};
 }
 if(!isMainThread&&workerData?.tuner){
  parentPort.on('message',({step,level,runs,stream,before})=>{
@@ -175,7 +215,7 @@ if(!isMainThread&&workerData?.tuner){
   return map;
  };
  const range=Array.from({length:last-first+1},(_,k)=>+first+k);
- const same=(a,b)=>!!a&&!!b&&a.deal.join()+JSON.stringify(a.edit||0)===b.deal.join()+JSON.stringify(b.edit||0);
+ const same=(a,b)=>!!a&&!!b&&a.mark===b.mark;
  async function batch(step,levels,runs,stream,name){
   const before=step==='verify'?new Map():load('tune'),queue=levels.slice(),start=performance.now();let done=0;
   if(existsSync(files[name])&&!readFileSync(files[name],'utf8').endsWith('\n'))appendFileSync(files[name],'\n');
@@ -199,9 +239,9 @@ if(!isMainThread&&workerData?.tuner){
  }
  // A few pages have no good deal at all. Change those a little and try again.
  async function adjust(){
-  const done=load('tune'),odd=range.filter(n=>{const r=done.get(n);return r&&!r.adjusted&&(r.failed||r.miss>3)});
+  const done=load('tune'),odd=range.filter(n=>{const r=done.get(n);return r&&!r.adjusted&&(r.failed||r.miss>4)});
   await batch('adjust',odd,120,STREAM.repair+40000,'tune');
-  const left=[...load('tune').values()].filter(r=>r.adjusted&&(r.failed||r.miss>3));
+  const left=[...load('tune').values()].filter(r=>r.adjusted&&(r.failed||r.miss>4));
   console.log(odd.length,'pages adjusted. Still far from the target:',left.map(r=>r.level).join(', ')||'none');
  }
  function write(){
@@ -209,14 +249,18 @@ if(!isMainThread&&workerData?.tuner){
   for(let n=LONG_START;n<=LONG_END;n+=100){
    let line='';
    for(let level=n;level<n+100;level++){
-    const d=done.get(level)?.deal;
-    line+=d?key[d[1]-5]+key[d[0]*2+d[2]-5]:'--';
+    const {deal:d,edit={}}=done.get(level)||{};
+    const goal=level%10===0?edit.bossHP/10-14:edit.collectFoil?edit.collection-4:0;
+    line+=d?key[d[1]-5]+key[d[0]*2+d[2]-5]+key[goal||0]:'---';
    }
    lines.push(" '"+line+"', // "+n);
   }
-  const changed=[...done.keys()].sort((a,b)=>a-b).filter(n=>n>=LONG_START&&n<=LONG_END&&done.get(n).edit).map(n=>' '+n+':'+JSON.stringify(done.get(n).edit).replaceAll('"',"'").replace(/'(\w+)':/g,'$1:')+',');
-  writeFileSync(new URL('./dist/endless-budgets.mjs',import.meta.url),`// Generated by tune-levels.mjs. Two characters per level from 3,001, a hundred to a line.
-// The first is the move limit less five. The second is the seed doubled, plus one for six colors.
+  const changed=[...done.keys()].sort((a,b)=>a-b).filter(n=>n>=LONG_START&&n<=LONG_END)
+   .map(n=>{const {bossHP,collection,collectFoil,...rest}=done.get(n).edit||{};return [n,rest]}).filter(([,rest])=>Object.keys(rest).length)
+   .map(([n,rest])=>' '+n+':'+JSON.stringify(rest).replaceAll('"',"'").replace(/'(\w+)':/g,'$1:')+',');
+  writeFileSync(new URL('./dist/endless-budgets.mjs',import.meta.url),`// Generated by tune-levels.mjs. Three characters per level from 3,001, a hundred to a line.
+// The first is the move limit less five. The second is the seed doubled, plus one for
+// six colors. The third is the goal: a collection less four, or a boss's health.
 const key='${key}';
 const files=[
 ${lines.join('\n')}
@@ -226,10 +270,10 @@ export const longEdits={
 ${changed.join('\n')}
 };
 export function longBudgets(level){
- const at=level-${LONG_START},line=files[Math.floor(at/100)],k=at%100*2;
+ const at=level-${LONG_START},line=files[Math.floor(at/100)],k=at%100*3;
  if(!line||line[k]==='-')return null;
- const moves=key.indexOf(line[k])+5,deal=key.indexOf(line[k+1]);
- return {seed:deal>>1,moves,colors:5+deal%2,...longEdits[level]};
+ const moves=key.indexOf(line[k])+5,deal=key.indexOf(line[k+1]),goal=key.indexOf(line[k+2]);
+ return {seed:deal>>1,moves,colors:5+deal%2,...!goal?{}:level%10?{collection:goal+4,collectFoil:true}:{bossHP:goal*10+140},...longEdits[level]};
 }
 `);
  }
@@ -237,9 +281,10 @@ export function longBudgets(level){
   const chosen=load('tune'),done=load('verify');
   await batch('verify',range.filter(n=>!done.has(n)||chosen.has(n)&&!same(done.get(n),chosen.get(n))),100,STREAM.verify,'verify');
  }
- const suspect=r=>{
-  const rate=r.wins/r.runs,aim=target(r.level,r.part);
-  return rate<aim.win-.07||rate>(r.part==='rest'?1:.975)||r.spare<SPARE||r.time>aim.high+8||r.time<aim.low-8;
+ // Loose on the first hundred games, tighter once a level has been confirmed.
+ const suspect=(r,slack=.06)=>{
+  const aim=aimFor(r.level,r.part,pageOf(r.level)),rate=r.wins/r.runs;
+  return rate<Math.max(.5,aim.min-slack)||rate>Math.min(.995,aim.max+slack)||r.spare<SPARE||r.left/r.budget>aim.left+.04||r.close<aim.close-.1;
  };
  async function repair(){
   for(let pass=0;pass<3;pass++){
@@ -247,29 +292,26 @@ export function longBudgets(level){
    const odd=range.filter(n=>suspect(checked.get(n)));
    await batch('verify',odd.filter(n=>!same(confirmed.get(n),checked.get(n))),200,STREAM.confirm,'confirm');
    const fresh=load('confirm');
-   const bad=odd.filter(n=>{
-    const a=fresh.get(n),aim=target(n,a.part),rate=a.wins/a.runs;
-    return rate<aim.win-.055||rate<.8||rate>(a.part==='rest'?1:.97)||a.spare<SPARE||a.time>aim.high+6||a.time<aim.low-6;
-   });
+   const bad=odd.filter(n=>suspect(fresh.get(n),.04));
    console.log('Pass',pass+1+':',odd.length,'outliers,',bad.length,'to deal again.');
    if(!bad.length)return;
-   await batch('tune',bad,300,STREAM.repair+pass*5000,'tune');
+   await batch('tune',bad,200,STREAM.repair+pass*5000,'tune');
    write();await verify();
   }
  }
  function report(){
   const first200=load('confirm'),rows=range.map(n=>{const a=load.cache.get(n),b=first200.get(n);return same(a,b)?{...a,runs:a.runs+b.runs,wins:a.wins+b.wins,turns:(a.turns*a.runs+b.turns*b.runs)/(a.runs+b.runs),time:b.time,long:b.long}:a});
-  const line=(name,list)=>'| '+[name,list.length,(100*list.reduce((n,r)=>n+r.wins/r.runs,0)/list.length).toFixed(1)+'%',(list.reduce((n,r)=>n+r.turns,0)/list.length).toFixed(1),median(list.map(r=>r.time)).toFixed(1),median(list.map(r=>r.long)).toFixed(1),(100*Math.min(...list.map(r=>r.wins/r.runs))).toFixed(1)+'%'].join(' | ')+' |';
+  const line=(name,list)=>'| '+[name,list.length,(100*list.reduce((n,r)=>n+r.wins/r.runs,0)/list.length).toFixed(1)+'%',(list.reduce((n,r)=>n+r.turns,0)/list.length).toFixed(1),median(list.map(r=>r.time)).toFixed(1),median(list.map(r=>r.long)).toFixed(1),(list.reduce((n,r)=>n+r.left,0)/list.length).toFixed(1)+' ('+(100*median(list.map(r=>r.left/r.budget))).toFixed(0)+'%)',(100*list.reduce((n,r)=>n+r.close,0)/list.length).toFixed(0)+'%',(100*Math.min(...list.map(r=>r.wins/r.runs))).toFixed(1)+'%'].join(' | ')+' |';
   const group=(title,of)=>{
    const map=new Map();for(const r of rows){const k=of(r);if(!map.has(k))map.set(k,[]);map.get(k).push(r)}
-   console.log('\n| '+title+' | Levels | Wins | Mean turns | Median seconds | 90th percentile | Lowest level |\n| --- | ---: | ---: | ---: | ---: | ---: | ---: |\n'+[...map].map(([k,v])=>line(k,v)).join('\n'));
+   console.log('\n| '+title+' | Levels | Wins | Mean turns | Median seconds | 90th percentile | Moves left | Wins with 3 or fewer | Lowest level |\n| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |\n'+[...map].map(([k,v])=>line(k,v)).join('\n'));
   };
   group('All',()=>first+'–'+last);
   group('Levels',r=>{const n=Math.floor((r.level-1)/1000)*1000;return (n+1)+'–'+(n+1000)});
   group('Part',r=>r.part);group('Slot',r=>(r.level-1)%10+1);
   if(process.env.FULL){group('Recipe',r=>r.recipe);group('Shape',r=>r.shape);group('Volume',r=>Math.floor((r.level-1)/50)*50+1)}
   const rate=r=>r.wins/r.runs;
-  console.log('\nUnder 75%:',rows.filter(r=>rate(r)<.75).length,' under 80%:',rows.filter(r=>rate(r)<.8).length,' over 97% outside rests:',rows.filter(r=>r.part!=='rest'&&rate(r)>.97).length,' games:',rows.reduce((n,r)=>n+r.runs,0),' fewest spare hint moves:',Math.min(...rows.map(r=>r.spare)));
+  console.log('\nUnder 50%:',rows.filter(r=>rate(r)<.5).length,' outside the win range by over 5 points:',rows.filter(r=>{const a=target(r.level,r.part);return beyond(rate(r),a.min,a.max)>.05}).length,' too many moves left:',rows.filter(r=>r.left/r.budget>target(r.level,r.part).left+.02).length,' under 35% close:',rows.filter(r=>r.close<target(r.level,r.part).close).length,' often won in under 8 moves:',rows.filter(r=>r.part!=='rest'&&r.early>.1).length,' games:',rows.reduce((n,r)=>n+r.runs,0),' fewest spare hint moves:',Math.min(...rows.map(r=>r.spare)));
   console.log('\nLowest 20:\n'+rows.slice().sort((a,b)=>rate(a)-rate(b)).slice(0,20).map(r=>[r.level,(100*rate(r)).toFixed(1)+'% of '+r.runs,r.time.toFixed(0)+'s',r.recipe,r.shape,r.extra||'-'].join(' | ')).join('\n'));
   console.log('\nLongest 10:\n'+rows.slice().sort((a,b)=>b.time-a.time).slice(0,10).map(r=>[r.level,r.time.toFixed(0)+'s',r.recipe,r.shape].join(' | ')).join('\n'));
  }

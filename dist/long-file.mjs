@@ -1,6 +1,7 @@
 import {longBudgets} from './endless-budgets.mjs';
 // The long file plans cases 3,001–10,000 a chapter at a time from familiar rules.
 // Each chapter runs as a wave: a gentle start, a build, a short rest, a climb and a boss.
+// One climb in five ends with a hard file.
 export const LONG_START=3001,LONG_END=10000;
 // Silhouettes cut for the long file, in the same notation as the earlier die-cuts.
 export const silhouettes=[
@@ -114,6 +115,7 @@ export function longPlanner(shapes,recipes,page){
   let before=[];
   return jobs.map((id,slot)=>{
    const level=LONG_START+c*10+slot,spec=recipes[id],shape=plan[slot],{feature}=spec,boss=slot===9;
+   const hard=slot===8&&c%5===2;
    const cargo=feature.startsWith('cargo'),quiet=slot===0||slot===pause&&id!=='benefits';
    const choices=quiet||feature==='cargo-seams'?['']:cargo?['','seams']:terrain.filter(f=>f!==feature&&
     (f!=='restore'||!split.includes(shape.id)&&!boss)&&
@@ -123,14 +125,16 @@ export function longPlanner(shapes,recipes,page){
    before=[feature,extra];
    const narrow=shape.mask.filter(Boolean).length<54;
    const colors=slot<1||slot===pause||boss||cargo||narrow||extra==='restore'||feature==='restore'||turn%4===0?5:6;
-   const amount=!spec.types.length?0:Math.max(spec.types.length,(slot===pause||cargo?4:boss?5:5+Math.floor(slot/4)+Number(era>2))+(load[id]||0));
+   const amount=!spec.types.length?0:Math.max(spec.types.length,(slot===pause||cargo?4:boss?5:6+Math.floor(slot/4)+Number(era>2)+Number(hard))+(load[id]||0));
    const sheet=page(id,shape.id,24+Math.floor(slot/2),amount,colors,extra);
    if(rulesOn(sheet,recipes)>RULES)sheet.extra='';
    for(let kinds=spec.types.length-1;rulesOn(sheet,recipes)>RULES;kinds--)sheet.kinds=kinds;
-   sheet.collection=16+Math.floor(slot/2)+Math.floor(era/2);
-   sheet.collectFoil=id==='foil';
+   sheet.part=hard?'hard':slot===pause?'rest':['opener','build','build','build','build','build','build','build','peak','boss'][slot];
+   sheet.collection=slot===0||slot===pause?18+Math.floor(era/2):26+Math.floor(slot/2)+Math.floor(era/2)+(hard?4:0);
+   // Many obstacle pages add a collection, so one lucky blast cannot finish the job.
+   sheet.collectFoil=id==='foil'||feature==='obstacles'&&slot>0&&slot!==pause&&!boss&&!['seams','restore'].includes(extra)&&turn%3>0;
    if(id==='benefits')sheet.fastener=fastenerRules[(c>>1)%4];
-   else if(boss)sheet.bossHP=level===LONG_END?450:295+era*12+turn%21+(level%100?0:25);
+   else if(boss)sheet.bossHP=level===LONG_END?480:360+era*14+turn%21+(level%100?0:25);
    else if(['foil','strongroom','security','mixed'].includes(id))sheet.giftPower='crane';
    else if((slot===3||slot===7||slot===pause)&&!['mailrun','duplicate'].includes(id))sheet.giftPower=toys[(c+slot)%toys.length];
    const deal=longBudgets(level);
