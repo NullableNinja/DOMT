@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {makeLevel,move,suggest,bookFolds,OBSTACLES} from './dist/engine.mjs';
+import {CAMPAIGN_LENGTH,makeLevel,move,suggest,bookFolds,OBSTACLES} from './dist/engine.mjs';
 import {init,today,finishBoard} from './dist/progress.mjs';
 import {readSave,encodeSave} from './dist/transfer.mjs';
 import {bonusBoard} from './dist/bonus.mjs';
@@ -7,19 +7,21 @@ import {fileBonus,stampArt,stampDetail,collection} from './dist/album.mjs';
 import {card,encounterKeys,school,lookAt,lessons} from './dist/training.mjs';
 import {bookMap,journal,dailyView,storyPage} from './dist/book.mjs';
 import {headquarters} from './dist/hq.mjs';
-import {BOSSES,COMP} from './dist/office.mjs';
-const save=init({version:1,coins:180,highest:301,stars:{},streak:0,companions:{0:1},equipped:0,boosts:{cut:3,cross:3,prism:2},settings:{theme:'dark',music:true,sound:true,muted:false,musicVolume:40,soundVolume:72,motion:true,haptic:true,training:true},mode:'bonus',journey:null,trial:null,stamps:{},pin:0,seen:{},certified:{},finds:{},records:{}});
+import {BOSSES,COMP,VOLUMES} from './dist/office.mjs';
+const save=init({version:1,coins:180,highest:CAMPAIGN_LENGTH+1,stars:{},streak:0,companions:{0:1},equipped:0,boosts:{cut:3,cross:3,prism:2},settings:{theme:'dark',music:true,sound:true,muted:false,musicVolume:40,soundVolume:72,motion:true,haptic:true,training:true},mode:'bonus',journey:null,trial:null,stamps:{},pin:0,seen:{},certified:{},finds:{},records:{}});
 const sprite=i=>{assert.ok(i===24||COMP[i]);return '<span></span>'};
 const check=h=>{assert.ok(h.length);assert.doesNotMatch(h,/undefined|NaN/)}
 today(save);
-for(let l=1;l<=300;l++){
+let rivals=0;
+for(let l=1;l<=CAMPAIGN_LENGTH;l++){
  let s=makeLevel(l);save.stars[l]=3;
  for(const k of encounterKeys(s)){check(card(k));save.seen[k]=true}
  for(let i=0;i<s.tiles.length;i++)if(s.mask[i])check(lookAt(s,i));
  if(l%10===0){
   let c=l/10;
   check(bookMap(save,c-1,sprite));check(storyPage(save,c-1));check(stampArt(c));check(stampDetail(save,c));
-  if(BOSSES[c-1].rival){
+  if(BOSSES[s.boss].rival){
+   rivals++;
    save.mode='journey';save.journey=Object.assign(s,{partner:0,charge:0,uses:0});
    while(s.status==='playing'){
     let m=suggest(s);s=save.journey=move(s,m.a,m.b,{record:false}).state;
@@ -39,13 +41,14 @@ for(let l=1;l<=300;l++){
   save.pin=c;assert.equal((await readSave(new Blob([encodeSave(save)]))).pin,c)
  }
 }
-for(let i=0;i<6;i++){check(headquarters(save,i,sprite));check(collection(save,sprite,i))}
+for(let i=0;i<6;i++)check(headquarters(save,i,sprite));
+for(let i=0;i<VOLUMES.length;i++)check(collection(save,sprite,i));
 for(const tab of ['library','lessons','folds','mix'])check(school(save,tab));
 for(const id of lessons)save.certified[id]=true;
 for(const id of Object.keys(OBSTACLES))check(card(id));
 check(journal(save,false));check(journal(save,true));check(dailyView(save));
-assert.equal(Object.keys(save.stamps).length,30);
-console.log('300 case views, all 30 stamp rewards and replays, 9 rival saves, 11 lesson cards, 6 departments and all collectible displays passed.');
+assert.equal(Object.keys(save.stamps).length,CAMPAIGN_LENGTH/10);
+console.log(CAMPAIGN_LENGTH,'case views, all',CAMPAIGN_LENGTH/10,'stamp rewards and replays,',rivals,'rival saves,',lessons.length,'lesson cards, 6 departments and all collectible displays passed.');
 
 const {combinationBoard,combinationRule}=await import('./dist/training.mjs');
 const {POWER_RULES,legalMoves}=await import('./dist/engine.mjs');

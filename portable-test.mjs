@@ -8,7 +8,7 @@ const assets=Object.fromEntries(paths.filter(p=>!['index.html','manifest.webmani
 const html=portableHTML(get('index.html').toString(),assets);
 assert.doesNotMatch(html,/<link |<script [^>]*src=/);
 const style=[...html.matchAll(/<style data-file="(.*?)">/g)].map(m=>({dataset:{file:m[1]}}));
-assert.equal(style.length,9);
+assert.equal(style.length,paths.filter(p=>p.endsWith('.css')).length);
 const blobs=[],w={},doc={querySelectorAll:()=>style,createElement:()=>({}),head:{append(){}}};
 let entry='';
 const script=html.slice(html.lastIndexOf('<script>')+8,html.lastIndexOf('</script>')).replace('return import(moduleURL(', 'return checkEntry(moduleURL(');
@@ -20,7 +20,7 @@ for(const file of Object.keys(assets).filter(p=>p.endsWith('webp')||p.endsWith('
  assert.deepEqual(Buffer.from(await blobs[+url.slice(5)-1].arrayBuffer()),get(file));
 }
 const modules=blobs.filter(b=>b.type==='text/javascript');
-assert.equal(modules.length,17);
+assert.equal(modules.length,Object.keys(assets).filter(path=>path.endsWith('.mjs')).length);
 for(const obj of modules){
  const source=await obj.text();
  assert.doesNotMatch(source,/from '\.\//);

@@ -1,7 +1,7 @@
 // Browser-independent v2 checks. Use real engine moves, including the frame stream
 // consumed by the browser. No DOM shims or special simulation branches.
 import assert from 'node:assert/strict';
-import {makeLevel,bookFolds,foldTargets,FOLDS,findMatches,OBSTACLES,isSolid,move,legalMoves,applyJam,POWER_RULES,powerLesson,suggest,BOSSES} from './dist/engine.mjs';
+import {CAMPAIGN_LENGTH,makeLevel,bookFolds,foldTargets,FOLDS,findMatches,OBSTACLES,isSolid,move,legalMoves,applyJam,POWER_RULES,powerLesson,suggest,BOSSES} from './dist/engine.mjs';
 import {describeGoals,previews} from './dist/objectives.mjs';
 
 const sample=()=>makeLevel(10,0,{shape:'full-sheet',recipe:'first',boss:true});
@@ -58,7 +58,7 @@ for(const axis of ['row','col']){
 }
 console.log('Power formations,',mixes,'ordered combos and both plane-delivered rocket orientations passed.');
 const tested={};
-for(let n=5;n<=300;n++){
+for(let n=5;n<=CAMPAIGN_LENGTH;n++){
  const s=makeLevel(n);
  for(const kind of Object.keys(FOLDS)){
   const list=bookFolds(s,kind);
@@ -227,8 +227,9 @@ for(const k of [...Array.from({length:120},(_,k)=>k+1),89730000,89730001,9876543
  budget=s.moves;settle(s);
 }
 console.log('8 Perfect Filing routes, 6 Boss Rush fights, 1 printer run and 18 consecutive Overtime files passed. Long-run files stay boss-free.');
-const reviews=BOSSES.flatMap((b,k)=>b.rival?[10*k+10]:[]);
-assert.equal(reviews.length,9);
+const reviews=Array.from({length:CAMPAIGN_LENGTH/10},(_,k)=>(k+1)*10).filter(n=>BOSSES[(n/10-1)%BOSSES.length].rival);
+assert.equal(reviews.filter(n=>n<=300).length,9);
+assert.equal(reviews.length,30);
 for(const level of reviews){
  let b=makeLevel(level);
  assert.equal(BOSSES[b.boss].name,'Redline');
@@ -246,4 +247,4 @@ for(const level of reviews){
  }
  assert.ok(strikes>0);
 }
-console.log('All nine recurring rival encounters attack with removable red tape.');
+console.log('All',reviews.length,'recurring rival encounters attack with removable red tape.');

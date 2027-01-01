@@ -5,6 +5,7 @@ import {
  CAMPAIGN_LENGTH,SHAPES,RECIPES,OBSTACLES,makeLevel,move,findMatches,
  legalMoves,suggest,guardianClock,isSolid,neighbors,bookFolds
 } from './dist/engine.mjs';
+import {PACE} from './dist/pace.mjs';
 import {recipeForLevel} from './dist/level-catalog.mjs';
 import {attackText,describeGoals,remaining,previews} from './dist/objectives.mjs';
 const assertSettled=(s)=>{
@@ -30,7 +31,7 @@ const assertSettled=(s)=>{
  if(s.status==='playing')assert.ok(legalMoves(s,1).length);
 };
 const shapes=new Set(),recipes=new Set(),goals=new Set(),hazards=new Set(),spent=[],left=[],fights=[];
-assert.equal(CAMPAIGN_LENGTH,300);
+assert.equal(CAMPAIGN_LENGTH,1000);
 for(let level=1;level<=CAMPAIGN_LENGTH;level++){
  let s=makeLevel(level),plan=recipeForLevel(level);
  assert.equal(s.shape,plan.shape.id);
@@ -94,12 +95,21 @@ assert.equal(shapes.size,SHAPES.length);
 assert.equal(recipes.size,RECIPES.length);
 assert.deepEqual([...hazards].sort(),Object.keys(OBSTACLES).filter(k=>k!=="printer").sort());
 assert.equal(goals.size,6);
-const averages=Array.from({length:6},(_,k)=>spent.slice(k*50,k*50+50).reduce((a,b)=>a+b,0)/50);
-assert.ok(averages.at(-1)>averages[0]+3,'Final department should require at least three more moves per case');
-console.log('Campaign 300/300 solved and replayed with no tools or companion bonuses.');
+assert.equal(makeLevel(1000).finale,true);
+const averages=Array.from({length:20},(_,k)=>spent.slice(k*50,k*50+50).reduce((a,b)=>a+b,0)/50);
+assert.ok(averages[5]>averages[0]+3,'The CEO department should require at least three more moves per case');
+assert.ok(makeLevel(300).finale);
+assert.equal(PACE.length,CAMPAIGN_LENGTH);
+// Later deals deliberately leave a short hint route. Measure their pacing
+// with all 200 visible-board attempts, including less efficient move choices.
+const meanTime=entries=>entries.reduce((a,b)=>a+b,0)/entries.length;
+const startTime=meanTime(PACE.slice(0,50));
+assert.ok(meanTime(PACE.slice(-50))>=startTime+10,'The final volume should take at least ten seconds longer per case than training');
+assert.ok(meanTime(PACE.slice(600))>meanTime(PACE.slice(300,600)),'Last eight volumes should have a longer average than the second tour');
+console.log('Campaign 1000/1000 solved and replayed with no tools or companion bonuses.');
 console.log('Moves spent',Math.min(...spent),'to',Math.max(...spent),'with',Math.min(...left),'to',Math.max(...left),'left.');
 console.log('Average moves by region',averages.join(', '),'and guardian moves',fights.join(', '));
-console.log(shapes.size,'layouts,',recipes.size,'scenarios,',hazards.size,'obstacle types and thirty two-phase fights verified.');
+console.log(shapes.size,'layouts,',recipes.size,'scenarios,',hazards.size,'obstacle types and one hundred two-phase fights verified.');
 // Power lab originals, plus 3 remote seals which make the landing cells unambiguous.
 function fusion(p,q){
  const s=makeLevel(10,0,{shape:'full-sheet',recipe:'first',boss:true});

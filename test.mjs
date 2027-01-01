@@ -1,10 +1,10 @@
-import {makeLevel,legalMoves,findMatches,move,suggest,isSolid,SHAPES,RECIPES,OBSTACLES} from './dist/engine.mjs';
+import {CAMPAIGN_LENGTH,makeLevel,legalMoves,findMatches,move,suggest,isSolid,SHAPES,RECIPES,OBSTACLES} from './dist/engine.mjs';
 import assert from 'node:assert/strict';
-for(let i=1;i<=500;i++){
+for(let i=1;i<=CAMPAIGN_LENGTH;i++){
  let s=makeLevel(i);assert.equal(findMatches(s).length,0);assert.ok(legalMoves(s).length);assert.deepEqual(s,makeLevel(i));assert.equal(s.boss!==null,i%10===0);
  let m=legalMoves(s)[0],r=move(s,m.a,m.b);assert.ok(r.valid);assert.equal(r.state.moves,s.moves-1+r.state.events.filter(e=>e.type==='extra-move').length);assert.ok(r.state.tiles.every((t,j)=>(!r.state.mask[j]||isSolid(r.state,j))?!t:!!t));assert.equal(findMatches(r.state).length,0);
 }
-console.log('500 deterministic boards passed generation, legal move, match resolution and refill checks.');
+console.log(CAMPAIGN_LENGTH,'deterministic boards passed generation, legal move, match resolution and refill checks.');
 let wins=0;
 for(let i of [1,2,3,4,5,6,7,8,9,10,11,15,20,25,30,40,50,75,100,200]){
  let s=makeLevel(i);while(s.status==='playing'){let m=suggest(s);if(!m)throw Error('No legal move');s=move(s,m.a,m.b,{record:false}).state;}if(s.status==='won')wins++;console.log(i,s.status,s.moves,s.bossHP,s.goals.map(g=>g.done+'/'+g.total).join(' '));

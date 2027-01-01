@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {makeLevel,move,legalMoves,COLORS,POWERS,guardianClock} from './dist/engine.mjs';
+import {CAMPAIGN_LENGTH,makeLevel,move,legalMoves,COLORS,POWERS,guardianClock} from './dist/engine.mjs';
 import {describeGoals,previews,obstacleGroups,attackText,remaining} from './dist/objectives.mjs';
 import {statSync} from 'node:fs';
 assert.deepEqual(COLORS,['Flame','Water','Lightning','Earth','Spirit','Air']);
@@ -24,5 +24,5 @@ function verify(s){
  }
  for(let str of [...goals.flatMap(g=>[g.text,g.detail,g.label]),...previews(s)])assert.ok(str&&!str.includes('undefined'));
 }
-for(let level=1;level<=500;level++){let s=makeLevel(level);verify(s);for(let j=0;j<4&&s.status==='playing';j++){let m=legalMoves(s)[0];s=move(s,m.a,m.b,{record:false}).state;verify(s)}}
-console.log('Verified goal previews, counts, hazards, guardian state, and progress through 500 levels.');
+for(let level=1;level<=CAMPAIGN_LENGTH;level++){let s=makeLevel(level);verify(s);for(let j=0;j<4&&s.status==='playing';j++){let m=legalMoves(s)[0];s=move(s,m.a,m.b,{record:false}).state;verify(s)}}
+console.log('Verified goal previews, counts, hazards, guardian state, and progress through '+CAMPAIGN_LENGTH+' levels.');

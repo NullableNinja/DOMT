@@ -1,7 +1,7 @@
 // Campaign progression, portable saves and restored board safety. With
 // --daily also replay all 2,560 date seeds against the current game engine.
 import assert from 'node:assert/strict';
-import {makeLevel,suggest,move,bookFolds,OBSTACLES,POWERS} from './dist/engine.mjs';
+import {CAMPAIGN_LENGTH,makeLevel,suggest,move,bookFolds,OBSTACLES,POWERS} from './dist/engine.mjs';
 import {init,prepBoard,recordMove,today,dailyConfig,finishBoard} from './dist/progress.mjs';
 import {COMP,officeStatus} from './dist/office.mjs';
 import {readSave,encodeSave} from './dist/transfer.mjs';
@@ -14,13 +14,20 @@ const roundTrip=s=>readSave(blob(encodeSave(s)));
 const day=21000,s=fresh();today(s,day);
 assert.equal(new Set(COMP.map(c=>c.unlock)).size,COMP.length);
 assert.equal(new Set(COMP.map(c=>JSON.stringify([c.tool,c.cost,c.charge,c.moves,c.scraps]))).size,COMP.length);
-for(let l=1;l<=300;l++){
+for(let l=1;l<=CAMPAIGN_LENGTH;l++){
  s.journey=board(s,l);s.journey.introduced=true;
  const copy=await roundTrip(s);
  assert.deepEqual(copy.journey,s.journey);
  const m=suggest(s.journey),result=move(s.journey,m.a,m.b);
  recordMove(s,result.state,result.frames,false,false,day);
  s.journey=result.state;
+ // With Super Confetti a first move can finish the level. Settle it
+ // before serializing, exactly as the game does when the animation ends.
+ const instant=s.journey.status!=='playing';
+ if(instant){
+  assert.equal(s.journey.status,'won');
+  assert.ok(finishBoard(s,s.journey,day));
+ }
  const b=(await roundTrip(s)).journey;
  assert.deepEqual(b.tiles,s.journey.tiles);assert.deepEqual(b.goals,s.journey.goals);
  assert.equal(b.charge,s.journey.charge);
@@ -30,19 +37,30 @@ for(let l=1;l<=300;l++){
  b.status='won';b.bossHP=0;if(b.permitFiled===false)b.permitFiled=true;
  b.goals.forEach(g=>g.done=g.total);
  s.journey=b;
- assert.ok(finishBoard(s,b,day));assert.equal(s.highest,l+1);
- if(l%50===0){
+ assert.equal(finishBoard(s,b,day),!instant);assert.equal(s.highest,l+1);
+ if(l<=300&&l%50===0){
   const z=officeStatus(s,l/50-1);
   assert.equal(z.stage,5);assert.equal(z.equipped,true);
   assert.ok(b.equipment);
  }
  if(b.unlocked)s.equipped=b.unlocked;
+ if(l===300){
+  const late=board(s,310);
+  assert.equal(late.winBonus,30);assert.equal(late.chargeBonus,2);assert.equal(late.charge,26);
+  assert.equal(late.moves,makeLevel(310).moves+7);
+  assert.equal((await roundTrip(s)).highest,301);
+  assert.equal(Object.keys(s.companions).length,24);
+ }
+ if(l>300){
+  assert.equal(b.equipment,undefined);
+  if(l%10===0)assert.equal(b.gift,'prism');
+ }
 }
 assert.equal(Object.keys(s.companions).length,24);
-assert.equal((await roundTrip(s)).highest,301);
-const late=board(s,310);
-assert.equal(late.winBonus,30);assert.equal(late.chargeBonus,2);assert.equal(late.charge,26);
-assert.equal(late.moves,makeLevel(310).moves+7);
+assert.equal((await roundTrip(s)).highest,CAMPAIGN_LENGTH+1);
+const end=board(s,1010);
+assert.equal(end.winBonus,30);assert.equal(end.chargeBonus,2);assert.equal(end.charge,8);
+assert.equal(end.moves,makeLevel(1010).moves+5);
 for(const key of Object.keys(SHIFTS)){
  s.mode=key;let b=s[key]=shiftBoard(key);
  assert.deepEqual((await roundTrip(s))[key],b);
@@ -66,7 +84,7 @@ finishBoard(s,retry,day);assert.equal(retry.reward,0);
 const legacy=init({...fresh(),version:1,highest:50,journey:{...makeLevel(50),status:'won',boss:4,bossHP:0,partner:0}});
 finishBoard(legacy,legacy.journey,day);
 assert.equal(legacy.companions[5],1);assert.equal(legacy.companions[6],1);
-console.log('300 starts and active games, equipment, 24 staff, four shifts, legacy boss credit and daily award passed.');
+console.log(CAMPAIGN_LENGTH,'starts and active games, equipment, 24 staff, four shifts, legacy boss credit and daily award passed.');
 const sample=fresh();sample.journey=board(sample,1);today(sample,day);
 const valid=encodeSave(sample);
 const edits=[

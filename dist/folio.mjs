@@ -1,0 +1,55 @@
+import {VOLUMES,REGIONS,BOSSES} from './office.mjs';
+import {CHAPTERS,chaptersDone} from './progress.mjs';
+import {stampArt} from './album.mjs';
+import {worldStyle} from './book.mjs';
+
+const beats=[[0,'intro'],[3,'third'],[6,'sixth'],[9,'face'],[10,'end']];
+const captions=['Pip and the twelve badges','Mail inside a parcel','Professor Hoot’s map','The desk with an appetite','A very unusual laundry day','The invoice tree'];
+export function bookSample(){return {highest:14,stamps:{1:1100},paydays:{1:79},stars:Object.fromEntries(Array.from({length:13},(_,i)=>[i+1,3]))}}
+export const latestLeaf=s=>Math.min(CHAPTERS.length-1,Math.floor((s.highest-1)/10));
+
+// The illustrated plates use the actual row edges of the handmade sheet.
+const edges=[0,177,354,513,672,836,1024];
+function volumeArt(v){
+ const index=v-2,row=Math.floor(index/3);
+ const top=edges[row]+3,h=edges[row+1]-edges[row]-6;
+ return '<div class="volume-cut" role="img" aria-label="'+VOLUMES[v]+'" style="--x:'+index%3*50+'%;--y:'+100*top/(1024-h)+'%;--height:'+102400/h+'%;--ratio:'+508/h+'"></div>';
+}
+export function shelf(s){
+ const count=Math.floor(latestLeaf(s)/5)+1;
+ return '<h2>Bound volumes</h2><div class="bookcase">'+VOLUMES.slice(0,count).map((title,i)=>
+  '<button data-action="open-volume" data-id="'+i+'"><small>Vol. '+(i+1)+'</small><b>'+title+'</b><span>Ch. '+(i*5+1)+'–'+Math.min(latestLeaf(s)+1,i*5+5)+'</span></button>').join('')+'</div>';
+}
+function leaf(s,i,demo,draw){
+ const n=chaptersDone(s,i),chapter=i+1,first=i*10,passage=CHAPTERS[i],boss=BOSSES[i%BOSSES.length];
+ const next=beats.find(([count])=>n<count)?.[0],bound=n===10;
+ const title=REGIONS[i].name;
+ const scene=i<6?'<div class="story-cut" role="img" aria-label="'+captions[i]+'" style="--x:'+i%2*100+'%;--y:'+Math.floor(i/2)*50+'%"></div>':
+  i%5===0?volumeArt(i/5):'<div class="story-scene" style="'+worldStyle(i)+'"><div class="world"></div>'+draw(boss.sprite)+'</div>';
+ const paragraphs=beats.filter(([count])=>n>=count).map(([count,key])=>{
+  if(key==='face')return '<blockquote>'+draw(boss.sprite)+'<div><b>'+boss.name+'</b>'+passage.face+'</div></blockquote>';
+  return '<p class="beat-'+key+'">'+passage[key]+'</p>';
+ }).join('');
+ const paid=s.paydays?.[chapter],postage=s.stamps?.[chapter];
+ const keepsakes=bound&&(postage||paid!=null)?'<div class="keepsakes">'+
+  (postage?stampArt(chapter,postage):'')+
+  (paid!=null?'<div class="pay-stub"><small>Payday &nbsp; / &nbsp; '+String(chapter).padStart(3,'0')+'</small><strong>+'+paid+' coins</strong><b>PAID</b></div>':'')+'</div>':'';
+ const action=demo?'':bound?'<div class="leaf-actions"><button data-action="to-chapter" data-page="'+i+'">Revisit cases</button><button data-action="stamp" data-id="'+chapter+'">Stamp</button><button data-action="paydays">'+(s.paydays?.[chapter]!=null?'Paid ✓':'Payday')+'</button></div>':
+  '<button class="read-on" data-action="map-level" data-level="'+s.highest+'">Play level '+s.highest+'  ›</button>';
+ return '<article class="story-leaf" id="leaf-'+i+'"><div class="page-ruler"><span>Chapter '+chapter+'</span>◆<span>'+n+' / 10 cases</span></div><h2>'+title+'</h2><div class="story-plate">'+scene+'</div>'+
+  '<div class="letterpress">'+paragraphs+'</div>'+
+  (bound?'<div class="leaf-done">✦ &nbsp; Case closed &nbsp; ✦</div>':'<div class="seal-fold"><i aria-hidden="true">✦</i><span>Next passage<b>Win level '+(first+next)+' to break the seal</b></span></div>')+
+  keepsakes+action+'<div class="page-tail">— &nbsp; '+chapter+' &nbsp; —</div></article>';
+}
+export function storyScroll(s,demo,draw){
+ const last=latestLeaf(s),complete=last===CHAPTERS.length-1&&s.highest>CHAPTERS.length*10;
+ const chapters=[];
+ for(let i=0;i<=last;i++){
+  if(i%5===0)chapters.push('<section class="binding" id="vol-'+i/5+'"><div><small>Volume '+(i/5+1)+' &nbsp; ✦ &nbsp; '+(i<30?'The Missing Office':'The Missing Thursday')+'</small><h1>'+VOLUMES[i/5]+'</h1></div></section>');
+  chapters.push(leaf(s,i,demo,draw));
+ }
+ return '<section class="story-scroll"><div class="binding-tools"><button data-action="'+(demo?'testroom':'map')+'" aria-label="'+(demo?'Back to tests':'Back to cases')+'">‹</button>'+(last>=5?'<button class="shelf-toggle" data-action="shelf"><b>Pip’s storybook ▾</b><small>Browse '+(1+Math.floor(last/5))+' volumes</small></button>':'<div><b>'+(demo?'Storybook sample':'Pip’s storybook')+'</b><small>'+(demo?'Sample progress only':last+1+' of '+CHAPTERS.length+' chapters open')+'</small></div>')+'<button class="silk-tab" data-action="bookmark" aria-label="Go to latest chapter">Ch. '+(last+1)+' ↓</button></div>'+
+ '<div class="book-scroll">'+chapters.join('')+
+ (complete?'<div class="book-end">The End<small>The day is saved. The paperwork continues.</small></div>':'<div class="book-end"><small>'+(!demo?'The rest is under seal':'End of the sample')+'</small>'+(demo?'Read your own story':last===CHAPTERS.length-1?'The ending opens after level 1,000':'Chapter '+(last+2)+' opens after level '+(last+1)*10)+'</div>')+
+ '<div class="story-foot"><button data-action="book-start">↑ First page</button><button data-action="'+(demo?'journal':'medals')+'">'+(demo?'My storybook':'My medals')+'</button></div></div></section>';
+}

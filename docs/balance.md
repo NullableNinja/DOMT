@@ -1,6 +1,8 @@
-# Campaign timing and difficulty
+# Timing and difficulty for cases 1–300
 
-Each of the 300 release cases was played 200 times using the shipped puzzle resolver. The 60,000 simulated attempts won 91.2% overall. Across all attempts, median modeled play time was 64.1 seconds. Nine in ten took at most 107.2 seconds.
+See the [follow-up benchmark](late-balance.md) for cases 301–1,000.
+
+Each of the first 300 cases was played 200 times using the shipped puzzle resolver. The 60,000 simulated attempts won 91.2% overall. Across all attempts, median modeled play time was 64.1 seconds. Nine in ten took at most 107.2 seconds.
 
 | Department | Cases | Wins | Mean turns | Median seconds | 90th percentile seconds |
 | --- | --- | ---: | ---: | ---: | ---: |
@@ -33,4 +35,4 @@ node balance-report.mjs /tmp/domt-run.json
 node campaign-test.mjs
 ```
 
-The benchmark logs host execution time separately. Every stage’s first simulated route is also replayed through full animation recording to check that event-only recording and normal play produce the same state and duration. The raw results include win status, elapsed turns, modeled seconds, net moves spent and a route fingerprint for each trial. See [all campaign cases](balance.csv) and [the separate bonus-stage results](bonus.csv).
+The benchmark logs host execution time separately. Every stage’s first simulated route is also replayed through full animation recording to check that event-only recording and normal play produce the same state and duration. The raw results include win status, elapsed turns, modeled seconds, net moves spent and a route fingerprint for each trial. See [the first 300 cases](balance.csv) and [the separate bonus-stage results](bonus.csv).

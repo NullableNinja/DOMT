@@ -1,5 +1,6 @@
+import {orderFor,trackOrder} from './orders.mjs';
 // Save data and rewards stay independent of the view and the animation loop.
-import {BOSSES,COMP,officeStatus,EQUIPMENT} from './office.mjs';
+import {NEW_CHAPTERS,BOSSES,COMP,officeStatus,EQUIPMENT} from './office.mjs';
 import {CAMPAIGN,CAMPAIGN_LENGTH} from './level-catalog.mjs';
 import {makeLevel,suggest,move,bookFolds} from './engine.mjs';
 const memos=[
@@ -49,15 +50,16 @@ export const CHAPTERS=memos.map(([intro,third,sixth],i)=>{
  const boss=BOSSES[i];
  if(boss.rival)sixth=reviews[BOSSES.slice(0,i).filter(b=>b.rival).length];
  return {intro,third,sixth,face:'“'+boss.intro+'”',end:boss.defeat};
-});
+}).concat(NEW_CHAPTERS);
 export const GIFTS=COMP.map(c=>[c.skill,c.tool,c.cost]);
 export const MOVES=COMP.map(c=>c.moves);
 export const chaptersDone=(s,id)=>Array.from({length:10},(_,n)=>s.stars[10*id+1+n]?1:0).reduce((a,b)=>a+b,0);
 export const totalStars=s=>Object.values(s.stars).reduce((a,b)=>a+b,0);
 export const dayIndex=(date=new Date())=>Date.UTC(date.getFullYear(),date.getMonth(),date.getDate())/86400000;
 export function init(s){
+ s.paydays??={};s.streak??=0;
  const migrated=s.version===1||s.version==null&&s.highest>1;
- s.version=2;
+ s.version=2;s.mastery??={};
  s.stats={clears:0,made:0,fired:0,paired:0,bestChain:0,score:0,skills:0,prisms:0,dailies:0,...s.stats};
  s.bests??={};s.medals??={};s.milestones??={};s.days??={last:-2,run:0,best:0};
  s.companions??={0:1};s.companions[0]??=1;
@@ -72,6 +74,7 @@ export function init(s){
  return s;
 }
 export function prepBoard(s,b){
+ if(s.mode==='journey'&&s.streak>=10&&!s.stars[b.level])b.superConfetti=true;
  const member=COMP[b.partner]||COMP[0];
  const [key,roll,tea,cards,modem,desk]=EQUIPMENT.map((_,i)=>officeStatus(s,i).equipped);
  b.moves+=member.moves+Number(tea)+(desk&&b.boss!==null?2:0);
@@ -95,7 +98,7 @@ const requests=[
  'Locate the employee who keeps clocking in as Tomorrow.',
  'The ink department has run out of the letter I.'
 ];
-const dailyPool=CAMPAIGN.flatMap((p,i)=>p.colors===5&&i>4&&i!==7&&(i+1)%10!==0?[i+1]:[]);
+const dailyPool=CAMPAIGN.slice(0,300).flatMap((p,i)=>p.colors===5&&i>4&&i!==7&&(i+1)%10!==0?[i+1]:[]);
 // Prevalidated dates use tiny base-20 offsets to keep startup cheap on mobile.
 // Each day has a unique variant, a legal initial Book Fold and a no-tool win
 // with >=3 moves to spare. Outside this range use the local solver at launch.
@@ -128,7 +131,7 @@ const offsets=
  '000000000000000000000000000000000000000000000001000000000000';
 export function dailyConfig(index){
  const board=dailyPool[((index*47)%dailyPool.length+dailyPool.length)%dailyPool.length];
- const subject=requests[Math.abs(index)%requests.length],meta={subject,stamped:false,bonus:'Win using a fold · +25 scraps'};
+ const subject=requests[Math.abs(index)%requests.length],meta={subject,stamped:false,bonus:'Win using a fold · +25 coins'};
  const slot=index-20454;
  if(slot>=0&&slot<offsets.length)return {board,variant:index*20+parseInt(offsets[slot],20),...meta};
  let variant=(Math.imul(index,0x45d9f3b)>>>0)||1;
@@ -147,7 +150,7 @@ export function dailyConfig(index){
 }
 export function today(s,index=dayIndex()){
  if(s.day?.id===index){
-  if(s.day.variant==null)Object.assign(s.day,{variant:0,subject:'A file from the old office arrived this morning.',bonus:'Win using a fold · +25 scraps',stamped:false});
+  if(s.day.variant==null)Object.assign(s.day,{variant:0,subject:'A file from the old office arrived this morning.',bonus:'Win using a fold · +25 coins',stamped:false});
   return s.day;
  }
  return s.day={id:index,...dailyConfig(index),attempts:0,best:0,won:false,claimed:[],pieces:0,made:0,combo:0,wins:0,paired:0,fired:0};
@@ -190,6 +193,7 @@ export function medals(s){
 export function recordMove(s,board,frames,skill=false,tool=false,index=dayIndex()){
  const d=today(s,index),st=s.stats;
  if(s.mode==='trial'||(s.mode==='challenge'&&board.day!==index))return;
+ if(s.mode!=='challenge')trackOrder(board,frames);
  let count=0,made=0,fired=0,paired=0,prisms=0,chain=0;
  for(const f of frames)if(f.kind==='clear'){
   count+=f.indices.length;chain=Math.max(chain,f.chain||0);made+=f.created?.filter(i=>f.state.tiles[i]?.p).length||0;
@@ -209,7 +213,7 @@ export function finishBoard(s,b,index=dayIndex()){
  if(b.rewarded||b.status==='playing')return false;
  b.rewarded=true;b.reward=0;
  if(s.mode==='trial')return true;
- if(b.status==='lost'){if(s.mode==='journey')s.streak=0;return true}
+ if(b.status==='lost'){if(s.mode==='journey'){s.streak=0;delete b.superConfetti}return true}
  const d=today(s,index);if(s.mode==='challenge'&&b.day!==index)return true;d.wins++;s.stats.score+=b.score;
  if(s.mode==='challenge'){
   if(b.day===d.id){
@@ -230,16 +234,21 @@ export function finishBoard(s,b,index=dayIndex()){
   s.bests[n]=Math.max(s.bests[n]||0,b.score);
   s.stars[n]=Math.max(old,stars);
   b.reward=old?Math.max(0,stars-old)*10:25+stars*10+(b.boss!==null?45:0)+(b.winBonus??(b.partner===4?10:0));
+  const order=orderFor(b);
+  if(order&&b.masteryCount>=order.target&&!s.mastery[n]){
+   s.mastery[n]=true;b.masteryAward=true;b.reward+=20;
+  }
   if(b.first){
    s.highest=Math.max(s.highest,n+1);s.streak++;
    if(b.boss!==null){
     b.unlocked=b.legacyRecruit||BOSSES[b.boss].recruit;
     s.companions[b.unlocked]=(s.companions[b.unlocked]||0)+1;
-    if(b.legacyRecruit&&n<=CAMPAIGN_LENGTH)s.companions[BOSSES[n/10-1].recruit]??=1;
+    if(b.legacyRecruit&&n<=CAMPAIGN_LENGTH)s.companions[BOSSES[(n/10-1)%BOSSES.length].recruit]??=1;
    }
+   if(s.streak===10)s.boosts.prism++;
    if(s.streak%5===0){s.boosts.cut++;b.streakGift=true}
    if(n<=CAMPAIGN_LENGTH){
-    if(n%50===0&&officeStatus(s,n/50-1).equipped)b.equipment=EQUIPMENT[n/50-1].name;
+    if(n<=300&&n%50===0&&officeStatus(s,n/50-1).equipped)b.equipment=EQUIPMENT[n/50-1].name;
     let chapter=Math.floor((n-1)/10),progress=chaptersDone(s,chapter),gift=({3:'cut',6:'cross',10:'prism'})[progress],key=chapter+'-'+progress;
     if(gift&&!s.milestones[key]){s.milestones[key]=true;s.boosts[gift]++;b.gift=gift}
    }

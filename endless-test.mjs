@@ -3,7 +3,7 @@
 // not a promise that every procedural seed can be beaten without tools.
 import assert from 'node:assert/strict';
 import {makeLevel,move,suggest,legalMoves,isSolid,findMatches} from './dist/engine.mjs';
-import {endlessPage,recipeForLevel} from './dist/level-catalog.mjs';
+import {CAMPAIGN_LENGTH,endlessPage,recipeForLevel} from './dist/level-catalog.mjs';
 function verify(s){
  assert.equal(findMatches(s).length,0);
  assert.ok(s.goals.length<=3);
@@ -25,13 +25,13 @@ function verify(s){
  }
  if(s.status==='playing')assert.ok(legalMoves(s,1).length);
 }
-const misses=[],scenarios=new Set(),mixes=new Set(),series=[],stages=[...Array.from({length:180},(_,k)=>301+k),...Array.from({length:90},(_,k)=>100100+k*11321)];
+const misses=[],scenarios=new Set(),mixes=new Set(),series=[],stages=[...Array.from({length:180},(_,k)=>CAMPAIGN_LENGTH+1+k),...Array.from({length:90},(_,k)=>100100+k*11321)];
 for(let l of stages){
  let s=makeLevel(l);
  const page=endlessPage(l);
  assert.deepEqual(s,makeLevel(l));assert.equal(recipeForLevel(l).shape.id,s.shape);
  assert.equal(s.boss!==null,l%10===0);
- if(l<=480){
+ if(l<=CAMPAIGN_LENGTH+180){
   if(l%10===1)series.length=0;
   if(l%10!==0){assert.ok(!series.includes(s.recipe));series.push(s.recipe);scenarios.add(s.recipe)}
   mixes.add([s.recipe,s.shape,page.extra].join('/'));

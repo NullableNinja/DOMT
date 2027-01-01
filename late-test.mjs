@@ -1,0 +1,70 @@
+// Independent no-tool clear route for the new chapters, plus the unlock schedule.
+import assert from 'node:assert/strict';
+import {CAMPAIGN, CAMPAIGN_LENGTH, SHAPES, NEW_LAYOUTS, endlessPage} from './dist/level-catalog.mjs';
+import {makeLevel,bookFolds,findMatches,legalMoves,move,suggest} from './dist/engine.mjs';
+import {describeGoals,remaining} from './dist/objectives.mjs';
+
+assert.equal(CAMPAIGN_LENGTH,1000);
+assert.equal(SHAPES.length,100);
+assert.equal(new Set(SHAPES.map(s=>s.id)).size,100);
+assert.equal(Object.keys(NEW_LAYOUTS).length,22);
+for(const [level,id] of Object.entries(NEW_LAYOUTS)){
+ assert.equal(CAMPAIGN.findIndex(c=>c.shape===id)+1,+level);
+ const mask=SHAPES.find(s=>s.id===id);
+ assert.equal(mask.mask.length,81);
+ assert.equal(new Set(mask.rows.map(s=>s.length)).size,1);
+ assert.ok(mask.rows.every(row=>/^[01]{9}$/.test(row)));
+ assert.equal(SHAPES.filter(s=>s.rows.join('')===mask.rows.join('')).length,1);
+}
+const profile=c=>[c.recipe,c.shape,c.extra].join('/');
+const previous=new Set(CAMPAIGN.slice(0,300).map(profile));
+const first=previous.size;
+for(let k=300;k<CAMPAIGN_LENGTH;k+=10){
+ const chapter=CAMPAIGN.slice(k,k+10);
+ for(const key of ['shape','recipe'])assert.equal(new Set(chapter.map(c=>c[key])).size,10,'Repeated '+key+' at '+(k+1));
+ for(const c of chapter){
+  assert.ok(!previous.has(profile(c)),'Duplicate '+profile(c));
+  previous.add(profile(c));
+ }
+}
+assert.equal(previous.size-first,700);
+for(const level of [301,308,320,389,601,800,909,999]){
+ for(const variant of [0,1,321]){
+  const overtime=makeLevel(level,variant,{overtime:true}),layout=endlessPage(level,variant);
+  assert.equal(overtime.shape,layout.shape);
+  assert.equal(overtime.recipe,layout.recipe);
+ }
+}
+console.log('All 22 debuts, 70 chapters, 700 distinct layout and rule combinations, and Overtime isolation passed.');
+let min=Infinity,max=0,bosses=0,shortest=Infinity,longest=0;
+for(let level=301;level<=CAMPAIGN_LENGTH;level++){
+ let s=makeLevel(level);
+ assert.deepEqual(s,makeLevel(level));
+ assert.equal(s.boss!==null,level%10===0);
+ if(s.boss!==null)assert.equal(s.boss,((level/10)-1)%30);
+ assert.ok(bookFolds(s).length,'No opening fold at '+level);
+ assert.ok(describeGoals(s).length<=3);
+ let secondAttack=false;
+ while(s.status==='playing'){
+  assert.equal(findMatches(s).length,0,'Free match '+level);
+  const action=suggest(s);
+  assert.ok(action&&legalMoves(s).some(m=>m.a===action.a&&m.b===action.b),'Illegal hint at '+level);
+  const {valid,state,frames}=move(s,action.a,action.b);
+  assert.ok(valid);
+  if(s.phase===2&&frames.some(f=>f.kind==='attack'))secondAttack=true;
+  s=state;
+ }
+ assert.equal(s.status,'won','Hint loss at '+level);
+ if(s.boss!==null){
+  assert.ok(secondAttack,'Missed the second attack at '+level);
+  bosses++;
+ }
+ assert.ok(describeGoals(s).every(g=>remaining(g)===0),'Wrong goal count at '+level);
+ assert.ok(s.moves>=5,'Narrow solution at '+level);
+ shortest=Math.min(shortest,s.turn);longest=Math.max(longest,s.turn);
+ min=Math.min(min,s.moves);max=Math.max(max,s.moves);
+ if(level%100===0)console.log('Checked through case '+level);
+}
+assert.equal(bosses,70);
+assert.ok(makeLevel(300).finale&&makeLevel(1000).finale&&!makeLevel(1010).finale);
+console.log('700 no-tool hint routes won, including '+bosses+' two-phase fights. '+shortest+'–'+longest+' turns, '+min+'–'+max+' moves to spare.');

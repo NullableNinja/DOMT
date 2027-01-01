@@ -96,6 +96,31 @@ SHAPES.push(...[
  ['Chair back','777779bbb','Two legs hold the seat in place.'],
  ['Crown','pqa999777','Three points taper toward a solid band.']
 ].map(row=>dieCut(...row)));
+// Case files 301–1000. Each fifty-case volume has a signature silhouette.
+SHAPES.push(...[
+ ['Unclaimed umbrella','57999q355','A wide canopy feeds a central handle.'],
+ ['Coin purse','d77799997','Two clasps sit above a round purse.'],
+ ['Lunch pail','5d7999999','A short handle joins the top of the box.'],
+ ['Archive trunk','77aaaa999','A key slot splits the upper chamber.'],
+ ['Power button','535pqp975','A central switch interrupts a round rim.'],
+ ['Board bell','355777997','The desk bell flares at the base.'],
+ ['Lost mitten','57777vvn5','A thumb reaches out to one side.'],
+ ['Cash register','5557799a9','Two till drawers sit below the register.'],
+ ['Time badge','5a9777779','A lanyard slot opens over the badge.'],
+ ['Paper lantern','579a9a975','Two ventilation slits interrupt a lantern.'],
+ ['Headphones','579dddbaa','A curved band joins two earpieces.'],
+ ['Director seal','5799997dd','A broad crest divides into twin ribbons.'],
+ ['Clock tower','3577d7779','A clock window splits the tower.'],
+ ['Hour hand','357975555','A pointed hand leads down to a long stem.'],
+ ['Hourglass stand','997535799','The sand flows through a narrow neck.'],
+ ['Alarm clock','dd579997d','Two bells crown the alarm.'],
+ ['Mail cart','55999aa9d','A handle draws two trays on wheels.'],
+ ['Open notebook','aa9a99aa9','Interruptions mark the notebook spine.'],
+ ['File folder','llv999999','An index tab extends above the files.'],
+ ['Rubber stamp','575339999','A narrow grip meets a broad stamp.'],
+ ['Hour wheel','579b5b975','Two windows divide the clock face.'],
+ ['Twin desks','999bb9bbb','Two legs share a single long counter.']
+].map(row=>dieCut(...row)));
 export const SHAPE_BY_ID=Object.fromEntries(SHAPES.map(o=>[o.id,o]));
 const recipe=(id,name,description,shapes,types,feature,moves,amount)=>({id,name,description,shapes,types,feature,moves,amount});
 export const RECIPES=[
@@ -339,7 +364,7 @@ const certified=[
  [24,20],[15,24],[3,20],[4,21],[12,20],[2,32],[17,20],[1,27],[0,35],[2,35], // 291–300
 ];
 certified.forEach(([seed,moves],i)=>Object.assign(CAMPAIGN[i],{seed,moves}));
-export const CAMPAIGN_LENGTH=CAMPAIGN.length;
+const FIRST_RUN=CAMPAIGN.length;
 // Each column of ten post-story levels has a distinct rhythm. The pools are
 // disjoint, so a player never sees a repeated scenario before the next battle.
 // Deliveries always stay vertical and use just seams as a possible extra rule.
@@ -367,7 +392,7 @@ function roll(level,variant,k,mod){
  return ((x^(x>>>16))>>>0)%mod;
 }
 export function endlessPage(level,variant=0){
- const cycle=Math.floor((level-1-CAMPAIGN_LENGTH)/10),slot=(level-1)%10;
+ const cycle=Math.floor((level-1-FIRST_RUN)/10),slot=(level-1)%10;
  const tier=Math.min(3,Math.floor(cycle/5));
  const pick=(items,k)=>items[roll(level,variant,k,items.length)];
  if(slot===9){
@@ -398,9 +423,162 @@ export function endlessPage(level,variant=0){
  }
  const amount=Math.min(12,Math.max(base.types.length,[5,5,6,4,7,7,7,8,9][slot]+(slot>=4?Math.min(2,tier):0)));
  const moves=[24,25,27,31,28,29,29,30,30][slot]+Number(narrow)*3+Number(colors===6)*2+(recipe==='archive'?3:0)+(recipe==='desks'||base.feature==='restore'&&extra==='seams'?2:0);
- const giftPower=recipe==='strongroom'||recipe==='mixed'?'crane':slot===4||slot===7||slot===8?pick(gifts,8):null;
+ const dividedRestore=recipe==='restore'&&shape==='ring'&&extra==='portals';
+ const giftPower=recipe==='strongroom'||recipe==='mixed'||dividedRestore?'crane':slot===4||slot===7||slot===8?pick(gifts,8):null;
  return {...page(recipe,shape,moves,amount,colors,extra),collection:16+slot+tier,collectFoil:recipe==='foil',giftPower};
 }
+// Second and third tours, then two final volumes. Each line is a distinct
+// sequence of nine jobs. A different job gets the feature board in each chapter.
+const volumes=[
+ 'windows walls delivery shutters meeting fold retrieval repair mixed',
+ 'payday expense auditwind pods cashbox mailrun double audit strongroom',
+ 'teatime spotlight meeting interview timeclock legal airmail namebadges allhands',
+ 'papertrail retrieval drawers seams archive news rescue shredding appeal',
+ 'repair wind magnetic mailrun network duplicate delivery desks late',
+ 'cashbox security workshop legal scorch storm interview airmail finalaudit',
+ 'slime shutters fold wind meeting seams pods windows foil',
+ 'double strongroom magnetic audit expense rescue payday chromatic cashbox',
+ 'teatime namebadges current timeclock frost meeting airmail interview allhands',
+ 'tapes appeal restore drawers creases mailrun retrieval press archive',
+ 'repair network portals magnetic duplicate pods frost late desks',
+ 'expense legal shutters auditwind spotlight rescue security allhands finalaudit',
+ 'meeting wind creases portals timeclock delivery current shutters storm',
+ 'payday interview audit restore press security airmail current finalaudit'
+].map(r=>r.split(' '));
+const crossTraining=['wind','current','portals','seams','restore'];
+const arrivals=['row','plane','bomb','col','prism','stamp','kite','fan','crane'];
+export const NEW_LAYOUTS=Object.fromEntries(SHAPES.slice(78).map((s,i)=>[i<14?301+50*i:Math.min(326+100*(i-14),976),s.id]));
+function drawCampaign(){
+ const premieres=new Map(Object.entries(NEW_LAYOUTS).map(([n,id])=>[id,+n]));
+ const filed=new Set(CAMPAIGN.map(c=>[c.recipe,c.shape,c.extra].join('/')));
+ for(const [i,series] of volumes.entries()){
+  const emblem=SHAPES[78+i].id,local=30+(i%6)*8;
+  for(let chapter=0;chapter<5;chapter++){
+   const used=new Set();
+   for(let slot=0;slot<10;slot++){
+    const level=CAMPAIGN.length+1,hearing=slot===9;
+    const hearingType=hearings[chapter][0];
+    const id=hearing?(series.includes(hearingType)?['repair','payday','walls','first'].find(r=>!series.includes(r)):hearingType):series[(slot*4+chapter*2)%9];
+    const spec=RECIPE_BY_ID[id],cargo=spec.feature.startsWith('cargo');
+    const options=cargo?(spec.feature==='cargo'?['','seams']:['']):crossTraining.filter(f=>f!==spec.feature&&
+     (!['current','portals','fold'].includes(spec.feature)||!['current','portals'].includes(f)));
+    if(!cargo&&(spec.feature!=='obstacles'||slot===0))options.push('');
+    const extras=options.map((_,k)=>options[(k+i+chapter+slot)%options.length]);
+    if(NEW_LAYOUTS[level]&&spec.feature==='obstacles'&&!extras.includes(''))extras.unshift('');
+    if(NEW_LAYOUTS[level]&&extras.includes(''))extras.sort((a,b)=>Number(!!a)-Number(!!b));
+    // Start and end each volume with the local silhouette. Alternate office
+    // props, earlier cutouts and the original job-specific boards in between.
+    const featured=slot===[0,2,5,7,9][chapter];
+    const localShape=SHAPES[local+(slot+chapter*3+i)%8].id;
+    const staple=spec.shapes[roll(level,0,2,spec.shapes.length)];
+    const shapes=NEW_LAYOUTS[level]?[NEW_LAYOUTS[level]]:featured?[emblem]:[slot%2===0?localShape:staple,localShape,staple];
+    for(let k=0;k<98;k++)shapes.push(SHAPES[2+((level*17+k*13)%98)].id);
+    let config;
+    for(const shape of shapes){
+     if(premieres.get(shape)>level||used.has(shape)||(!featured&&shape===emblem)||hearing&&SHAPE_BY_ID[shape].mask.filter(Boolean).length<47)continue;
+     for(const extra of extras){
+      if(['shelves','quadrants'].includes(shape)&&[extra,spec.feature].includes('restore'))continue;
+      const key=[id,shape,extra].join('/');
+      if(filed.has(key))continue;
+      const amount=spec.types.length?Math.max(spec.types.length,hearing?5:cargo?4:5+Math.floor(slot/3)+Number(i>=6)):0;
+      const colors=cargo||hearing||slot===0||slot===4||slot===8||extra==='restore'||['restore','fold'].includes(spec.feature)?5:6;
+      config=page(id,shape,42,amount,colors,extra);
+      config.collection=17+Math.floor(slot/2)+Math.floor(i/4);
+      config.collectFoil=id==='foil';
+      if(hearing)config.bossHP=level===1000?405:275+i*4+chapter*8;
+      else if(slot===3||slot===7||['strongroom','security','foil'].includes(id))config.giftPower=spec.types.includes('vault')||id==='foil'?'crane':arrivals[(i+chapter+slot)%arrivals.length];
+      used.add(shape);filed.add(key);break;
+     }
+     if(config)break;
+    }
+    if(!config)throw Error('No available case '+level);
+    CAMPAIGN.push(config);
+   }
+  }
+ }
+}
+drawCampaign();
+export const CAMPAIGN_LENGTH=CAMPAIGN.length;
+// Budgeted case data [seed, move limit, colors, optional obstacle cap, optional gift].
+// Each chapter is reproducible without loading a file or running a solver in play.
+const officeFiles=[
+ [0,18,5],[0,18,6],[2,16,6],[1,29,5],[1,10,5],[0,14,5],[0,20,6],[0,14,6],[0,13,5],[1,15,5], // 301–310
+ [0,35,5],[0,11,6],[1,22,5],[0,9,5],[0,26,5],[0,14,6],[0,24,6],[0,30,6],[1,13,5],[0,19,5], // 311–320
+ [5,19,6,8],[0,22,6],[0,22,5],[0,13,6],[0,23,5],[1,14,5],[0,26,6],[0,11,5],[0,24,5],[0,19,5], // 321–330
+ [0,12,5],[0,12,5],[1,25,5],[0,28,6],[1,10,5],[0,29,6],[0,25,5],[0,17,6],[0,24,5],[0,13,5], // 331–340
+ [0,17,5],[1,21,5],[0,10,6],[0,12,5],[0,18,5],[0,9,5],[0,21,5],[1,19,5],[0,10,5],[1,17,5], // 341–350
+ [0,9,5],[0,24,6],[0,19,6],[0,29,5],[1,9,5],[0,13,6],[0,29,6],[0,11,6],[0,10,5],[0,19,5], // 351–360
+ [2,11,5],[1,13,5],[3,16,6,8],[1,11,5],[0,10,5],[0,13,6],[0,26,6],[0,35,5],[2,9,5],[0,16,5], // 361–370
+ [0,11,5],[0,12,5],[0,19,5],[2,9,6],[0,15,5],[2,22,6],[1,10,5],[0,10,6],[1,9,5],[1,15,5], // 371–380
+ [0,21,5],[0,10,6],[1,12,5],[7,11,6,8],[0,11,5],[0,13,5],[2,35,5],[0,10,6],[0,12,5],[5,13,5], // 381–390
+ [0,18,5],[0,14,5],[0,10,6],[2,9,5],[1,17,5],[1,10,5],[0,25,6],[0,15,6],[2,13,5],[8,12,5], // 391–400
+ [0,15,5],[1,15,5],[2,11,6],[0,9,6],[6,15,6,8],[0,20,6],[0,18,5],[0,25,6],[0,9,5],[1,17,5], // 401–410
+ [0,20,5],[0,11,5],[0,30,6],[2,9,6],[0,14,5],[0,23,5],[0,20,6],[0,10,5],[2,10,5],[0,17,5], // 411–420
+ [0,13,5],[0,12,6],[0,13,5],[0,9,6],[0,16,5],[0,12,5],[0,9,5],[0,10,6],[0,15,5],[0,22,5], // 421–430
+ [0,28,5],[0,22,5],[0,17,6],[0,12,6],[1,26,5],[0,14,6],[0,20,6],[2,12,6],[1,17,5],[0,16,5], // 431–440
+ [2,12,5],[0,13,6],[0,11,5],[0,17,5],[0,26,5],[2,31,6],[0,14,6],[0,30,6],[0,15,5],[0,16,5], // 441–450
+ [0,9,5],[0,16,5],[0,15,6],[0,18,6],[2,19,5],[0,17,6],[0,13,5],[0,31,6],[0,9,5],[2,14,5], // 451–460
+ [0,14,5],[0,29,5],[0,13,6],[5,12,6,8],[0,11,5],[0,16,5],[0,16,6],[0,24,5],[0,12,5],[0,18,5], // 461–470
+ [0,16,5],[0,16,6],[0,18,6],[0,11,6],[0,13,5],[1,22,5],[2,22,6],[0,10,5],[0,9,5],[0,17,5], // 471–480
+ [1,29,5],[0,19,6],[0,12,5],[0,15,6],[0,17,5],[0,11,6],[0,20,6],[0,17,6],[0,21,5],[2,13,5], // 481–490
+ [0,11,5],[0,12,5],[0,10,5],[0,20,6],[0,23,5],[0,19,6],[1,10,5],[0,9,5],[0,30,5],[0,22,5], // 491–500
+ [0,14,5],[2,9,6],[0,9,6],[0,10,6],[0,11,5],[1,13,5],[0,19,5],[0,18,6],[0,9,5],[1,15,5], // 501–510
+ [0,10,5],[0,13,5],[0,23,6],[12,11,6,8],[0,15,5],[1,9,5],[0,9,6],[2,9,6],[0,16,5],[0,19,5], // 511–520
+ [0,11,5],[2,9,6],[4,14,6,8],[0,12,5],[0,9,5],[0,19,5],[0,23,6],[2,10,6],[0,9,5],[1,25,5], // 521–530
+ [0,25,5],[0,15,5],[0,11,5],[0,15,6],[0,9,5],[0,16,6],[0,22,6],[0,25,5],[0,14,5],[0,17,5], // 531–540
+ [10,26,6,8],[0,9,5],[0,26,6],[0,19,6],[0,21,5],[0,23,6],[2,18,6],[0,17,6],[0,11,5],[1,32,5], // 541–550
+ [0,9,5],[0,19,6],[0,21,6],[2,9,6],[0,16,5],[0,19,6],[0,23,6],[1,15,5],[0,22,5],[6,15,5], // 551–560
+ [0,9,5],[0,12,6],[0,11,6],[1,10,5],[0,9,5],[0,20,6],[0,19,6],[3,14,6,8],[0,10,5],[4,14,5], // 561–570
+ [0,10,5],[0,9,5],[0,9,5],[1,18,5],[2,9,5],[2,14,6],[0,17,6],[0,23,6],[1,9,5],[0,19,5], // 571–580
+ [0,12,5],[2,13,5],[0,21,6],[2,9,6],[0,9,5],[0,21,5],[0,10,5],[0,15,5],[1,9,5],[0,14,5], // 581–590
+ [0,14,5],[0,10,6],[0,13,5],[0,9,6],[0,9,5],[0,17,5],[0,22,6],[2,9,6],[0,19,5],[1,20,5], // 591–600
+ [1,16,5],[0,21,6],[0,16,6],[0,14,6],[0,19,5],[0,11,5],[0,28,5],[0,18,5],[0,15,5],[0,19,5], // 601–610
+ [0,22,5],[0,31,5],[1,15,5],[0,21,6],[1,10,5],[0,14,6],[0,15,6],[1,19,5],[1,17,5],[0,15,5], // 611–620
+ [0,13,5],[1,11,5],[0,18,6],[1,29,5],[0,17,5],[0,21,5],[0,15,5],[0,32,6],[0,14,5],[22,9,5,null,"crane"], // 621–630
+ [5,17,5],[0,32,6],[0,19,6],[0,18,6],[0,20,5],[0,13,6],[0,14,6],[0,34,6],[0,10,5],[3,14,5], // 631–640
+ [0,11,5],[0,22,6],[0,25,6],[0,18,5],[0,21,5],[1,20,5],[0,23,6],[0,23,6],[1,11,5],[3,12,5], // 641–650
+ [1,15,5],[0,10,6],[2,9,5],[0,16,6],[0,21,5],[0,12,5],[0,14,6],[0,13,5],[0,17,5],[0,18,5], // 651–660
+ [0,17,5],[0,10,5],[0,10,6],[0,20,5],[0,11,5],[0,9,6],[1,12,5],[0,10,6],[0,11,5],[0,25,5], // 661–670
+ [2,11,5],[2,11,6],[0,16,6],[0,23,6],[0,9,5],[0,11,5],[0,29,6],[0,33,5],[1,18,5],[0,14,5], // 671–680
+ [0,13,5],[0,19,6],[0,29,5],[0,15,6],[0,9,5],[0,16,6],[0,17,6],[0,28,6],[0,17,5],[17,12,5], // 681–690
+ [1,15,5],[0,9,6],[0,11,6],[0,9,6],[1,10,5],[0,13,6],[0,20,5],[0,17,6],[1,10,5],[1,18,5], // 691–700
+ [0,15,5],[0,17,5],[1,12,5],[7,13,6,8],[1,12,5],[0,21,6],[0,22,5],[0,12,6],[0,9,5],[2,16,5], // 701–710
+ [0,17,5],[0,13,5],[0,12,6],[1,14,5],[0,17,5],[0,23,6],[0,19,6],[0,9,6],[1,10,5],[0,23,5], // 711–720
+ [0,20,5],[1,13,5],[1,16,5],[0,14,6],[0,23,5],[0,15,5],[1,9,5],[0,14,5],[0,13,5],[0,14,5], // 721–730
+ [0,30,5],[0,13,6],[0,21,6],[0,11,5],[0,24,5],[0,9,6],[0,9,6],[0,9,5],[0,10,5],[3,10,5], // 731–740
+ [6,18,6,8],[0,18,6],[1,9,5],[0,15,6],[0,13,5],[0,9,6],[0,28,6],[0,29,5],[1,15,5],[1,21,5], // 741–750
+ [1,9,5],[1,28,5],[0,15,6],[0,13,6],[0,10,5],[0,15,5],[0,28,6],[0,29,6],[0,9,5],[1,15,5], // 751–760
+ [0,9,5],[0,17,6],[0,20,6],[2,13,6],[0,20,5],[2,35,6],[0,25,6],[0,23,6],[0,10,5],[0,23,5], // 761–770
+ [0,29,5],[0,30,6],[0,21,6],[0,13,6],[0,9,5],[0,28,6],[0,17,6],[0,10,6],[0,10,5],[0,22,5], // 771–780
+ [0,19,5],[0,9,6],[1,10,5],[0,11,6],[0,16,5],[0,20,6],[4,25,5],[0,19,6],[1,11,5],[2,14,5], // 781–790
+ [0,11,5],[0,10,5],[0,28,6],[1,11,5],[0,22,5],[0,41,6],[1,10,5],[2,13,5],[0,12,5],[0,16,5], // 791–800
+ [0,26,5],[2,9,6],[0,24,6],[0,16,6],[1,9,5],[0,23,6],[0,19,6],[1,9,5],[0,27,5],[0,18,5], // 801–810
+ [0,16,5],[0,26,6],[0,21,6],[0,16,5],[1,10,5],[4,11,6,8],[0,29,6],[0,16,5],[0,18,5],[1,14,5], // 811–820
+ [1,9,5],[0,20,6],[0,14,6],[1,18,6],[0,14,5],[3,21,5],[0,10,5],[1,29,5],[0,10,5],[0,18,5], // 821–830
+ [0,26,5],[0,11,6],[1,20,5],[0,14,6],[2,9,5],[4,22,5],[0,17,6],[2,13,5],[1,17,5],[1,13,5], // 831–840
+ [0,18,5],[0,14,6],[2,9,5],[0,19,6],[0,22,5],[0,9,6],[0,24,5],[0,11,6],[0,10,5],[0,31,5], // 841–850
+ [2,9,5],[0,9,6],[0,11,5],[0,14,6],[0,16,5],[0,19,6],[0,28,6],[0,22,6],[0,26,5],[4,20,6], // 851–860
+ [0,20,5],[0,22,6],[0,10,5],[0,25,5],[1,9,5],[0,9,6],[0,13,5],[0,12,6],[1,10,5],[1,16,5], // 861–870
+ [0,24,5],[0,17,6],[0,12,6],[0,9,6],[0,14,5],[0,15,6],[0,12,5],[0,27,5],[0,9,5],[1,18,5], // 871–880
+ [1,9,5],[0,11,6],[3,21,5],[1,9,6],[0,9,5],[0,18,6],[1,11,6],[0,12,6],[0,20,5],[2,20,6], // 881–890
+ [0,14,5],[0,17,6],[0,15,6],[2,18,5],[0,21,5],[0,9,6],[0,21,5],[0,9,6],[6,22,6,8],[0,18,5], // 891–900
+ [2,17,5],[1,10,5],[0,24,6],[3,21,5],[1,13,5],[0,22,6],[0,14,5],[0,20,6],[0,10,5],[2,22,6], // 901–910
+ [0,15,5],[0,14,6],[0,16,6],[0,17,5],[0,15,5],[0,10,6],[1,29,6],[4,21,5],[0,16,5],[2,27,6], // 911–920
+ [1,9,5],[0,25,6],[0,18,6],[0,18,6],[0,20,5],[2,15,5],[0,20,6],[0,16,5],[0,9,5],[0,23,5], // 921–930
+ [0,14,5],[0,19,6],[0,29,5],[1,10,6],[1,11,5],[0,24,6],[0,25,6],[1,23,6],[0,22,5],[0,20,5], // 931–940
+ [0,16,5],[0,19,6],[0,25,6],[0,24,5],[0,12,5],[0,13,5],[0,18,5],[2,23,5],[2,9,5],[1,17,5], // 941–950
+ [0,11,5],[0,15,5],[0,21,6],[0,10,5],[0,13,5],[0,28,6],[0,23,5],[0,14,6],[0,15,5],[0,22,5], // 951–960
+ [1,14,5],[0,18,5],[0,14,6],[0,21,6],[0,9,5],[0,17,6],[0,18,6],[0,10,5],[0,13,5],[0,15,5], // 961–970
+ [0,18,5],[0,20,6],[1,9,5],[0,12,5],[0,11,5],[0,32,5],[0,11,6],[0,29,6],[0,17,5],[0,16,5], // 971–980
+ [0,18,5],[0,20,6],[0,30,6],[0,9,5],[0,17,5],[1,18,6],[0,12,5],[0,15,6],[2,9,5],[0,17,5], // 981–990
+ [0,12,5],[0,10,5],[0,21,6],[2,12,5],[0,16,5],[0,14,6],[0,24,6],[0,9,5],[0,16,5],[3,27,6], // 991–1000
+];
+officeFiles.forEach(([seed,moves,colors,amount,giftPower],index)=>{
+ const sheet=CAMPAIGN[FIRST_RUN+index];
+ Object.assign(sheet,{seed,moves,colors});
+ if(amount!=null)sheet.amount=amount;
+ if(giftPower)sheet.giftPower=giftPower;
+});
 export function chooseRecipe(level,variant=0,forced=null){
  if(forced&&RECIPE_BY_ID[forced])return RECIPE_BY_ID[forced];
  return RECIPE_BY_ID[(CAMPAIGN[level-1]||endlessPage(level,variant)).recipe];
