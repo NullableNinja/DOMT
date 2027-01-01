@@ -2,7 +2,7 @@
 // the coin goes in the purse, win the level and the purse is paid. They are marks only:
 // nothing in the engine reads them, no random number is drawn for them, and a board
 // plays out the same with or without them. See coins-test.mjs.
-export const FIRST_COINS=26; // Four levels after coworkers, two before Payday.
+export const FIRST_COINS=26; // Five levels after Payday opens.
 export const COIN_PIECES=4,COIN_WORTH=3,PURSE_CAP=COIN_PIECES*COIN_WORTH;
 
 // Spread over the board, away from powers, parcels, obstacles and marked spaces.

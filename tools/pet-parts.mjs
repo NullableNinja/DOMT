@@ -1,0 +1,45 @@
+// Finds the two colour parts of a painted sheet: the body and the second colour. Everything else,
+// such as eyes, mouths, cheeks and props, is left alone. Colours are compared by hue and strength
+// with the brightness taken out, so a fold in shadow still belongs to its part.
+const lin=Float32Array.from({length:256},(_,i)=>{const c=i/255;return c<=.04045?c/12.92:((c+.055)/1.055)**2.4});
+function lab(r,g,b){r=lin[r];g=lin[g];b=lin[b];
+ const l=Math.cbrt(.4122214708*r+.5363325363*g+.0514459929*b),m=Math.cbrt(.2119034982*r+.6806995451*g+.1073969566*b),s=Math.cbrt(.0883024619*r+.2817188376*g+.6299787005*b);
+ return [.2104542553*l+.793617785*m-.0040720468*s,1.9779984951*l-2.428592205*m+.4505937099*s,.0259040371*l+.7827717662*m-.808675766*s]}
+const plane=([l,a,b])=>[a/(l+.08),b/(l+.08)],far=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+export const colourOf=h=>lab(...[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)));
+// The two hues that cover the most paper, when nobody has named them.
+export function findHues(px){
+ const bins=new Map();
+ for(let i=0;i<px.length;i+=16){if(px[i+3]<250)continue;const c=lab(px[i],px[i+1],px[i+2]);if(c[0]<.35)continue;const p=plane(c),k=Math.round(p[0]/.03)+','+Math.round(p[1]/.03),b=bins.get(k)||{n:0,l:0,a:0,b:0};b.n++;b.l+=c[0];b.a+=c[1];b.b+=c[2];bins.set(k,b)}
+ const top=[...bins.values()].filter(b=>Math.hypot(...plane([b.l/b.n,b.a/b.n,b.b/b.n]))>.03).sort((a,b)=>b.n-a.n).map(b=>[b.l/b.n,b.a/b.n,b.b/b.n]);
+ return [top[0],top.find(c=>far(plane(c),plane(top[0]))>.11)];
+}
+export function findParts(px,w,h,{main,second,keep=[],reach=.09}={}){
+ const auto=main&&second?null:findHues(px),ref=[main?colourOf(main):auto[0],second?colourOf(second):auto[1]],[A,B]=ref.map(plane),K=[[0,.008],...keep.map(k=>plane(colourOf(k)))];
+ const M=new Float32Array(w*h),N=new Float32Array(w*h),reachA=Math.min(reach,far(A,B)*.6);
+ for(let p=0,i=0;p<w*h;p++,i+=4){
+  if(px[i+3]<8)continue;const c=lab(px[i],px[i+1],px[i+2]);
+  const q=plane(c),a=far(q,A),b=far(q,B),k=Math.min(...K.map(x=>far(q,x))),k2=Math.min(...K.slice(1).map(x=>far(q,x)),B[1]<-.02?9:far(q,K[0]));
+  // Blushes and other soft mixtures fade out instead of breaking up into speckles.
+  const ramp=(v,lo,hi)=>Math.max(0,Math.min(1,(v-lo)/(hi-lo))),fit=(d,l,k,reach=reachA)=>ramp(reach-d,0,reach*.35)*ramp(k/(d+k+1e-6),.36,.64)*ramp(c[0],l*.45,l*.62);
+  // Deep folds lose their colour, so a dark cool pixel still counts as a cool second part.
+  if(a<b)M[p]=fit(a,ref[0][0],k);else N[p]=c[0]<.34&&B[1]<-.05?ramp(-q[1],.015,.045):fit(b,ref[1][0]*.5,k2,B[1]<-.02?reachA*1.7:reachA);
+ }
+ for(const F of [M,N]){tidy(F,w,h);blur(F,w,h)}
+ const out=new Uint8ClampedArray(px.length);
+ for(let p=0,i=0;p<w*h;p++,i+=4){out[i]=M[p]*255;out[i+1]=N[p]*255;out[i+3]=255}
+ return out;
+}
+// Fills pin-pricks and drops crumbs: a part is never just a few loose pixels.
+function tidy(F,w,h,small=90){
+ for(const want of [true,false]){
+  const seen=new Uint8Array(w*h),stack=[];
+  for(let s=0;s<w*h;s++){
+   if(seen[s]||(F[s]>.5)!==want)continue;
+   const blob=[];stack.push(s);seen[s]=1;
+   while(stack.length){const p=stack.pop();blob.push(p);const x=p%w;for(const q of [x?p-1:-1,x<w-1?p+1:-1,p-w,p+w])if(q>=0&&q<w*h&&!seen[q]&&(F[q]>.5)===want){seen[q]=1;stack.push(q)}}
+   if(blob.length<small)for(const p of blob)F[p]=want?0:.9;
+  }
+ }
+}
+function blur(F,w,h){const G=F.slice();for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const p=y*w+x;F[p]=(G[p]*4+(G[p-1]+G[p+1]+G[p-w]+G[p+w])*2+G[p-w-1]+G[p-w+1]+G[p+w-1]+G[p+w+1])/16}}
