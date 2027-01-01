@@ -642,12 +642,13 @@ function coach(s){
  }else if(s.followUp!=null&&s.tiles[s.followUp]?.p&&(s.lesson||help)){
   $('board').children[s.followUp].classList.add('lesson-end');
   message='Tap the '+POWERS[s.tiles[s.followUp].p]+'!';
- }else if(help){
+ }
+ if(help&&!$('board').querySelector('.teacher,.lesson-end')&&!s.lesson){
   // Point out a good move after a pause, then keep offering different ones.
   const nudge=()=>{
    if(busy||hints.length||s!==state()||tab!=='play'||selected!==null||booster||save.settings.hints===false||s.status!=='playing')return;
    if($('modal').hidden&&!document.hidden&&!down){
-    for(const el of document.querySelectorAll('#board .quiet-hint'))el.classList.remove('quiet-hint');
+    for(const el of document.querySelectorAll('#board .quiet-hint'))el.classList.remove('quiet-hint','teacher','lesson-end');
     const h=nextIdea(s);if(!h)return;
     const cells=[h.a,h.b].map(i=>$('board').children[i]);
     void $('board').offsetWidth;for(const c of cells)c?.classList.add('quiet-hint');
