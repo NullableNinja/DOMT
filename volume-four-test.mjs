@@ -9,7 +9,7 @@ import {execFileSync} from 'node:child_process';
 import {readFileSync} from 'node:fs';
 import {CAMPAIGN,CAMPAIGN_LENGTH,SHAPES,NEW_LAYOUTS,endlessPage} from './dist/level-catalog.mjs';
 import {move,suggest,makeLevel,shuffleBoard,legalMoves,findMatches} from './dist/engine.mjs';
-import {pressRules,walk,litSpaces,wantedType} from './dist/pressroom.mjs';
+import {pressRules,walk,litSpaces,wantedType,plateReady} from './dist/pressroom.mjs';
 import {ruleBook,markAims,ruleMarks,markSpoken,markStatus,markWindow,markStrip,pressNudge,validMarks} from './dist/rulebook.mjs';
 import {pressPlans} from './dist/press-budgets.mjs';
 import {futureBoard,conceptHint,conceptStatus,afterConceptMove} from './dist/futures.mjs';
@@ -181,8 +181,9 @@ for(let level=3001;level<=4000;level++){
   assert.ok(mixed.valid);assert.equal(findMatches(mixed.state).length,0);assert.ok(validMarks(mixed.state));
  }
  if(measured)tuned++;
+ if(measured&&plan.fastener==='plate')assert.ok(!plateReady(s),'A full plate on the first move at '+level);
  if(process.env.FAST&&level%7)continue;
- if(!isNew&&!measured)continue;
+ if(!plan.fastener&&!measured)continue;
  // A board nobody has measured yet gets room to finish. A measured one has to be won in time.
  if(!measured)s.moves=s.initialMoves=70;
  profile.highest=level;

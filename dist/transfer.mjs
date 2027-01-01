@@ -146,7 +146,8 @@ function board(b,mode){
  if('concept' in b){
   const c=b.concept;
   assert(b.boss===null&&b.level>=1001&&b.level<=10000&&b.goals.length===1&&b.goals[0].kind==='concept');
-  if(isMarked(b)){const first=isPress(b)?3000:2000;assert(b.level>first&&b.level<=first+1000&&validMarks(b))}
+  // The Print Shop brings the mail rules back on its seventh cases.
+  if(isMarked(b))assert(b.level>(isPress(b)?3000:2000)&&b.level<=4000&&validMarks(b));
   else{
    shape(c,'id spots inks single');oneOf(c.id,['clips','ticket','blot','pin']);bool(c.single);
    array(c.spots,5);c.spots.forEach(i=>{cell(i);assert(b.mask[i])});

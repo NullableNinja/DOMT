@@ -29,13 +29,13 @@ Each rule starts on a quiet board and has three practice boards in the same chap
 
 | Kind | Cases | Target wins | Wins | Target left | Left | Wins with 3 or fewer left | Turns | Median seconds |
 | --- | ---: | --- | ---: | --- | ---: | ---: | ---: | ---: |
-| First boards | 4 | 90–95% | 91.9% | up to 30% | 27.8% | 40.3% | 11.4 | 48 |
-| Openers, practice, breathers | 28 | 90–95% | 92.0% | up to 30% | 27.6% | 27.7% | 16.9 | 71 |
+| First boards | 4 | 90–95% | 91.5% | up to 30% | 26.9% | 39.6% | 12.6 | 49 |
+| Openers, practice, breathers | 28 | 90–95% | 92.0% | up to 30% | 27.7% | 27.2% | 16.9 | 71 |
 | Regular | 43 | 78–88% | 81.2% | 10–20% | 19.9% | 39.0% | 19.6 | 86 |
 | Peak, every ninth case | 11 | 65–75% | 68.3% | up to 12% | 13.8% | 45.4% | 24.4 | 103 |
 | Hard file, one per volume | 1 | 55–65% | 61.0% | up to 10% | 12.0% | 52.5% | 22.6 | 99 |
 | Boss | 12 | 72–82% | 75.8% | up to 15% | 15.0% | 41.8% | 23.9 | 114 |
-| All | 99 | | 82.4% | | 21.1% | 36.5% | 19.6 | 87 |
+| All | 99 | | 82.4% | | 21.0% | 36.3% | 19.6 | 87 |
 
 97 of 99 cases are in their win range. Like the Mail Room, peaks and hard files miss the moves-left target by about two points. Boards with the new rules win 90–93% of the time. Letterpress boards leave the most moves (31%), because gathering four depends more on what falls. Every sampled case is also won by the built-in hints alone.
 

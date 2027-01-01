@@ -14,6 +14,7 @@ import {CAMPAIGN} from './dist/level-catalog.mjs';
 import {makeLevel,move,copy,suggest,bookFolds,legalMoves} from './dist/engine.mjs';
 import {policy,actionTime} from './play-policy.mjs';
 import {bands,summary} from './level-targets.mjs';
+import {plateReady} from './dist/pressroom.mjs';
 const CAP=70,PIP=2,RUNS=200;
 export function kindOf(level){
  const k=level-3001,slot=k%10,rule=CAMPAIGN[level-1].fastener;
@@ -41,6 +42,8 @@ function under(run,moves){
 }
 function hintRoute(opening){
  let s=opening,second=false;
+ // A plate that is full before the first move teaches nothing.
+ if(s.concept?.id==='plate'&&plateReady(s))return Infinity;
  if(!bookFolds(s).length||!legalMoves(s).some(m=>m.a!==m.b))return Infinity;
  while(s.status==='playing'){
   const m=suggest(s),r=move(s,m.a,m.b);

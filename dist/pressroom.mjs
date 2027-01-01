@@ -83,6 +83,7 @@ export const litSpaces=s=>s.mask.flatMap((ok,i)=>ok&&near(s.n,i,s.concept.spots[
 /* ---- Letterpress ---- */
 const onPlate=(s,color=s.concept.want)=>s.concept.spots.filter(i=>s.tiles[i]?.c===color&&loaded(s.tiles[i]));
 // The element the plate holds most of. A tie stays with the one that was ahead.
+export const plateReady=s=>onPlate(s).length>=s.concept.need;
 function leader(s){
  const count=Array(s.colors).fill(0);
  for(const i of s.concept.spots)if(loaded(s.tiles[i]))count[s.tiles[i].c]++;
@@ -220,7 +221,7 @@ export function pressStatus(s){
  const text=c.id==='roller'?done+' / '+total+(c.rolled&&s.turn?' · '+(heading(c)?'Rolled '+(heading(c)<0?'left':'right'):'Stayed put'):' plates inked'):
   c.id==='headline'?['Match three','Match four','Fire a power'][wantedType(s)]+' · '+done+' / '+total:
   c.id==='lantern'?done+' / '+total+(c.last?' lamps lit':' · In the dark'):
-  done+' / '+total+(onPlate(s).length<c.need?' pages printed':' · Ready to print');
+  done+' / '+total+(plateReady(s)?' · Plate ready':' pages printed');
  return s.status==='lost'?'Out of moves · '+done+' / '+total:text;
 }
 const place=(s,i)=>'row '+(row(s.n,i)+1)+', column '+(i%s.n+1);
