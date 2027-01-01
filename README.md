@@ -109,7 +109,7 @@ Five background themes, an adaptive office-percussion layer and ten effect sampl
 
 ## Balance results
 
-The [first 300](docs/balance.md) and [next 700](docs/late-balance.md) have 200 simulated attempts each. See the [learning curve](docs/learning-curve.md) for win rates by level. All 1,000 also have a replayed winning solution without tools or staff bonuses. The 100 bonus boards had 19,876 wins in 20,000 simulations. See the [original bonus data](docs/bonus.csv) and [additional bonus data](docs/bonus-31-100.csv). The [Mail Room](docs/third-thousand.md) was tuned for closer finishes: 161,584 wins in 200,000 attempts on 2,001–3,000, with a median of about a fifth of the moves left. The [Print Shop](docs/fourth-thousand.md) (3,001–4,000) is written but closed until every case is measured. Timing models player decisions and effects. It does not measure real phone sessions.
+The [first 300](docs/balance.md) and [next 700](docs/late-balance.md) have 200 simulated attempts each. See the [learning curve](docs/learning-curve.md) for win rates by level. All 1,000 also have a replayed winning solution without tools or staff bonuses. The 100 bonus boards had 19,876 wins in 20,000 simulations. See the [original bonus data](docs/bonus.csv) and [additional bonus data](docs/bonus-31-100.csv). The [Mail Room](docs/third-thousand.md) was tuned for closer finishes: 161,584 wins in 200,000 attempts on 2,001–3,000, with a median of about a fifth of the moves left. The [Print Shop](docs/fourth-thousand.md) (3,001–4,000) is written but closed until every case is measured. So is the [Night Train](docs/fifth-thousand.md) (4,001–5,000). Timing models player decisions and effects. It does not measure real phone sessions.
 
 ## Toward 10,000
 
