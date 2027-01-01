@@ -239,7 +239,8 @@ export function finishBoard(s,b,index=dayIndex()){
  if(b.rewarded||b.status==='playing')return false;
  b.rewarded=true;b.reward=0;
  if(s.mode==='trial')return true;
- if(b.status==='lost'){if(s.mode==='journey'){s.streak=0;delete b.superConfetti}return true}
+ if(b.status==='lost'){if(s.mode==='journey'){if(s.streak)b.lostStreak=s.streak;s.streak=0;delete b.superConfetti}return true}
+ delete b.lostStreak;
  const d=today(s,index);if(s.mode==='challenge'&&b.day!==index)return true;d.wins++;s.stats.score+=b.score;
  if(s.mode==='challenge'){
   if(b.day===d.id){

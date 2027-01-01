@@ -1,3 +1,4 @@
+import {lossTalk} from './boss-talk.mjs';
 import {installLink,installSheet,promptInstall,requestPersistence} from './install.mjs';
 import {prepBenefits,openCase,closeCase,collectBenefits,benefitSample,assistTier,hasDie} from './benefits.mjs';
 import {benefitsPage,assistance,demoReceipt,routes} from './benefits-ui.mjs';
@@ -9,7 +10,7 @@ import {eventsPage} from './events-ui.mjs';
 import {mountGame,GAMES} from './minigames.mjs';
 import {createSync} from './cloud.mjs';
 import {cloudScreen,codeScreen,safeCard,syncLabel} from './records.mjs';
-import {HOME,makeCode,cleanCode,showCode,codeExchange,codeStore,eraseCode,createStats} from './online.mjs';
+import {VERSION,HOME,makeCode,cleanCode,showCode,codeExchange,codeStore,eraseCode,createStats} from './online.mjs';
 import {ICON,playDesk,tool,tally,openingCall,openingCard,bossCard,playDemo,winSheet,lossSheet,bossWin} from './desk.mjs';
 import {homeView,drawerView,firstDays} from './home.mjs';
 import {pageHead,plain,pair} from './sheets.mjs';
@@ -62,7 +63,7 @@ import {soundPicker,pickSound} from './sound-picker.mjs';
 import {levelTitle,scenarioName,boardName,progressOf,remaining,describeGoals,obstacleGroups,previews,attackText} from './objectives.mjs';
 const $=id=>document.getElementById(id);
 const KEY='unfolded-save-v1';
-const vault=createVault(KEY,'2.6');
+const vault=createVault(KEY,'2.6.1');
 const cloudEnabled=document.documentElement.dataset.cloud==='enabled'&&!window.DOMTFiles;
 // The public site has its own save codes and level totals. Copies and previews stay offline.
 const online=!cloudEnabled&&location.hostname===HOME&&!window.DOMTFiles;
@@ -1047,7 +1048,7 @@ function bossScene(s,win){
  buzz(win?[30,35,65]:[80,50,40]);sound(win?'goal':'attack');
  if(!save.settings.motion)return;
  const el=document.createElement('div');el.className='showdown '+(win?'filed':'');
- el.innerHTML='<div>'+bossFigure(boss.sprite,win?'defeated':'idle')+'<section><small>'+(win?'Case closed':boss.title)+'</small><b>'+boss.name+'</b><span>'+(win?boss.defeat:'“'+boss.intro+'”')+'</span></section></div>';
+ el.innerHTML='<div>'+bossFigure(boss.sprite,win?'embarrassed':'smug','portrait')+'<section><small>'+(win?'Case closed':boss.title)+'</small><b>'+boss.name+'</b><span>'+(win?boss.defeat:'“'+boss.intro+'”')+'</span></section></div>';
  $('boardShell')?.append(el);
  window.setTimeout(()=>el.remove(),1750);
 }
@@ -1442,13 +1443,14 @@ function showResult(){
  const earned=trial?0:(s.reward||0)+30*(s.medals?.length||0),mate=mateArt(s.partner||0),price=trial?null:movePrice(s),had=ballBefore??litTiles(save);
  const map=day?{action:'daily',label:'Daily'}:trial||replay?{action:'resume',label:'Journey'}:{action:'map',label:'Map'};
  if(!win){
-  modal(lossSheet({title:'Out of moves',left:describeGoals(s).filter(g=>remaining(g)>0).map(g=>({art:goalArt(s,g),n:remaining(g),label:g.kind==='boss'?'HP':g.label})),mate:sceneOf(s)?bossFigure(24,'smug','portrait'):mate,
-   line:sceneOf(s)?.lose||'The paper isn’t going anywhere. Take another run at it.',notes:campaign?emptyRow(save,had):'',aid:save.mode==='journey'?assistance(save,s):'',more:day||!trial&&price===null?null:{label:'Keep going: +5 moves · '+(trial?'Free':price+' coins'),disabled:!trial&&save.coins<price},map}),false,'dk-dialog sheet');
+  const taunt=s.boss==null?null:lossTalk(s);
+  modal(lossSheet({title:'Out of moves',left:describeGoals(s).filter(g=>remaining(g)>0).map(g=>({art:goalArt(s,g),n:remaining(g),label:g.kind==='boss'?'HP':g.label})),mate:sceneOf(s)?bossFigure(24,'smug','portrait'):taunt?bossFigure(bossFor(s).sprite,taunt.mood,'portrait'):mate,
+   line:sceneOf(s)?.lose||taunt?.line||'The paper isn’t going anywhere. Take another run at it.',notes:campaign?emptyRow(save,had,!!s.lostStreak&&price!==null&&save.coins>=price):'',aid:save.mode==='journey'?assistance(save,s):'',more:day||!trial&&price===null?null:{label:'Keep going: +5 moves · '+(trial?'Free':price+' coins'),disabled:!trial&&save.coins<price},map}),false,'dk-dialog sheet');
   return;
  }
  if(campaign&&s.boss!==null){
   const boss=bossFor(s),chapter=page+1;
-  modal(bossWin({boss:{art:bossFigure(boss.sprite,'defeated')},stars,coin:earned,line:finale?'Delivered!':s.level===2000&&s.first?'Leave approved!':hire?hire.name+(save.companions[s.unlocked]>1?' reaches rank '+save.companions[s.unlocked]+'!':' is hired!'):'Chapter '+chapter+' is filed!',
+  modal(bossWin({boss:{art:bossFigure(boss.sprite,'defeated')},stars,coin:earned,line:finale?'Delivered!':s.level===2000&&s.first?'Leave approved!':hire?bossFigure(s.unlocked,'happy','portrait')+hire.name+(save.companions[s.unlocked]>1?' reaches rank '+save.companions[s.unlocked]+'!':' is hired!'):'Chapter '+chapter+' is filed!',
    story:summary,score:'<div class="sc-beside">'+scoreSlip(s)+(s.first?ballRow(save,had):'')+'</div>',loot:goodies.filter(x=>!hire||!x.startsWith(hire.name)),
    payday:finished&&on('payday')&&save.paydays[chapter]==null?{id:chapter,name:paydayInfo(chapter).name}:null,stamp:on('stamps')&&{id:s.level/10,name:bonusInfo(s.level/10).name,art:stampArt(s.level/10)},
    main:{action:'next',label:finale?'Begin endless':s.level===2000?'Open the Mail Room':'Start chapter '+(chapter+1)},map:{action:'map',label:'Case map'},room:worldStyle(page),after:sceneOf(s)?epilogue(sceneOf(s)):''}),false,'dk-dialog full');
@@ -1533,7 +1535,7 @@ function audioControls(name,key){
 }
 function settings(focus=null){
  const p=save.settings;
- modal('<h2>Settings</h2><section class="settings-panel sh-box">'+(p.muted?'<button class="secondary" data-action="unmute">Unmute all audio</button>':'')+audioControls('Music','music')+audioControls('Sound effects','sound')+'<div class="setting"><span>Dark mode</span>'+toggle('Dark mode','theme',p.theme==='dark')+'</div><div class="setting"><span>Animations</span>'+toggle('Animations','motion',p.motion)+'</div><div class="setting"><span>Move hints</span>'+toggle('Move hints','hints',p.hints!==false)+'</div><div class="setting"><span>First-time tips</span>'+toggle('First-time tips','training',p.training!==false)+'</div><div class="setting"><span>Haptics</span>'+toggle('Haptics','haptic',p.haptic!==false)+'</div>'+(stats?'<div class="setting"><span>Share level results<small>Helps us balance levels. Only the level, wins and moves. Never who you are.</small></span>'+toggle('Share level results','stats',stats.on)+'</div>':'')+'</section><button class="secondary" data-action="saves">Save, recovery &amp; offline play</button>'+syncButton()+installLink()+pair(plain('help','How to play'),plain('jump','Practice'))+'<button class="text-btn reset-link" data-action="reset-confirm">Reset progress</button><small class="version">DOMT 2.6 · The Mail Room · '+(unsaved?'Saving unavailable':'Saved on this browser')+'</small><button class="primary sh-stick" data-action="close">Done</button>',true,'settings-dialog');
+ modal('<h2>Settings</h2><section class="settings-panel sh-box">'+(p.muted?'<button class="secondary" data-action="unmute">Unmute all audio</button>':'')+audioControls('Music','music')+audioControls('Sound effects','sound')+'<div class="setting"><span>Dark mode</span>'+toggle('Dark mode','theme',p.theme==='dark')+'</div><div class="setting"><span>Animations</span>'+toggle('Animations','motion',p.motion)+'</div><div class="setting"><span>Move hints</span>'+toggle('Move hints','hints',p.hints!==false)+'</div><div class="setting"><span>First-time tips</span>'+toggle('First-time tips','training',p.training!==false)+'</div><div class="setting"><span>Haptics</span>'+toggle('Haptics','haptic',p.haptic!==false)+'</div>'+(stats?'<div class="setting"><span>Share level results<small>Helps us balance levels. Only the level, wins and moves. Never who you are.</small></span>'+toggle('Share level results','stats',stats.on)+'</div>':'')+'</section><button class="secondary" data-action="saves">Save, recovery &amp; offline play</button>'+syncButton()+installLink()+pair(plain('help','How to play'),plain('jump','Practice'))+'<button class="text-btn reset-link" data-action="reset-confirm">Reset progress</button><p class="version"><b>Version '+VERSION+'</b>'+(unsaved?'Saving unavailable':'Saved on this browser')+'</p><button class="primary sh-stick" data-action="close">Done</button>',true,'settings-dialog');
  if(focus)$('modal').querySelector('[data-action="'+focus+'"]')?.focus({preventScroll:true});
 }
 document.addEventListener('input',e=>{

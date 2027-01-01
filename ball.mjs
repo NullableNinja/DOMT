@@ -36,14 +36,15 @@ export function ballRow(s,was){
  return '<button class="sc-row'+(n>=10?' on':'')+'" data-action="streak">'+ballArt(n,Math.min(was,n))+'<span><b>'+title+'</b><small>'+text+'</small></span><i aria-hidden="true">?</i></button>';
 }
 // A loss empties the ball. Say so once, gently.
-export function emptyRow(s,had){
+export function emptyRow(s,had,canKeep=false){
  if(!had||!isOpen(s,'streak'))return '';
+ if(canKeep)return '<button class="sc-row'+(had>=10?' on':'')+'" data-action="streak">'+ballArt(had)+'<span><b>Keep your ball lit</b><small>Keep going and your win streak stays.</small></span><i aria-hidden="true">?</i></button>';
  return '<button class="sc-row empty" data-action="streak">'+ballArt(0)+'<span><b>The ball is empty</b><small>'+(had>=10?'It had a great run.':'It happens.')+' Your next new win lights it again.</small></span><i aria-hidden="true">?</i></button>';
 }
 export function aboutBall(s){
  const n=litTiles(s);
  return '<div class="sc-about">'+ballArt(n)+'<h2>'+(n>=10?'Super Confetti is on!':'Super Confetti')+'</h2><p class="sc-count">'+(n>=10?s.streak+' wins in a row':n+' of 10 lit')+'</p>'+
-  '<ul><li><b>Win a new level</b>One tile lights up.</li><li><b>Light all 10</b>Your first Confetti each turn bursts twice.</li><li><b>Lose or restart</b>It empties. Then you fill it again.</li></ul>'+
+  '<ul><li><b>Win a new level</b>One tile lights up.</li><li><b>Light all 10</b>Your first Confetti each turn bursts twice.</li><li><b>Lose or restart</b>It empties. Buy more moves to keep going and it stays lit.</li></ul>'+
   '<p>Leaving a level is safe. Replays, Daily and bonus rooms don’t change it.</p>'+
   '<button class="primary" data-action="close">Got it</button><button class="secondary" data-action="trial" data-id="super-confetti">See it in action</button></div>';
 }
