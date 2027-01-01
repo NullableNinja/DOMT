@@ -7,7 +7,7 @@ import {prepStaff,validStaff} from './staffbenefits.mjs';
 import {prepWeek,validWeek} from './weekend.mjs';
 import {isOpen} from './schedule.mjs';
 import {markCoins} from './coins.mjs';
-import {prepCase,validCase,keepsCase,hasRose,markItems} from './caseweek.mjs';
+import {prepCase,validCase,keepsCase,hasRose} from './caseweek.mjs';
 import {dealLadder} from './ladder.mjs';
 
 export const dies=['Paid in confetti','The missing staple','Recycled memo','Red tape','Carbon copy','Office party'];
@@ -78,7 +78,7 @@ function freeRetry(b,extra){
 // Pick from legal moves without drawing a single random number from the engine.
 function gild(b,seed){
  if(b.tiles.some(t=>t?.gilded))return false;
- const eligible=i=>b.tiles[i]&&!b.tiles[i].p&&!b.tiles[i].cargo&&!b.tiles[i].clue&&!b.obstacles[i]&&!b.concept?.spots.includes(i);
+ const eligible=i=>b.tiles[i]&&!b.tiles[i].p&&!b.tiles[i].cargo&&!b.obstacles[i]&&!b.concept?.spots.includes(i);
  const moves=legalMoves(b).flatMap(x=>[x.a,x.b]).filter(eligible);
  if(!moves.length){
   for(let i=0;i<b.tiles.length;i++)if(eligible(i))moves.push(i);
@@ -88,9 +88,6 @@ function gild(b,seed){
  return true;
 }
 export function openCase(s,b,assist=false){
- deal(s,b,assist);markItems(s,b);
-}
-function deal(s,b,assist){
  if(s.mode!=='journey'||s.stars[b.level])return;
  if(assist&&!b.assisted){
   const extra=assistTier(s,b.level);

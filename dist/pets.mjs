@@ -6,9 +6,10 @@ import {PAPERS,PATTERNS} from './recolour.mjs';
 import {CHARMS} from './pet-art.mjs';
 import {gems,keepsGems} from './gems.mjs';
 import {isOpen} from './schedule.mjs';
+import {storyDone} from './caseweek.mjs';
 
 const stars=s=>Object.values(s.stars||{}).reduce((a,b)=>a+b,0);
-const stories=s=>Object.values(s.benefits?.case?.weeks||{}).filter(w=>w.n>=30).length;
+const stories=s=>Object.values(s.benefits?.case?.weeks||{}).filter(storyDone).length;
 export const PETS=[
  {id:'crumple',name:'Crumple',rank:'Rare',price:200,kind:'Hedgehog of rejected drafts',habit:'Finds an old joke after a win.',deed:{text:'Clear 5,000 pieces',of:5000,at:s=>s.stats?.clears||0}},
  {id:'snippet',name:'Snippet',rank:'Rare',price:200,kind:'Duckling of paper offcuts',habit:'Follows Pip on the map.',deed:{text:'Finish 4 weekly stories',of:4,at:stories}}

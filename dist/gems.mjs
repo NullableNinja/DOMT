@@ -2,9 +2,11 @@
 // done before gems existed counts. Only spending is stored, and it is stored with the thing it
 // bought (a pet keeps the price that was paid for it), so the two can never disagree.
 // Promise: these rates may go up but never down, or a spent balance could fall below zero.
+import {storyHalf,storyDone} from './caseweek.mjs';
+import {extraGems} from './caseladder.mjs';
 // Each way to earn: what it reads, and a name a player would use.
 const keys=(o,ok)=>Object.keys(o||{}).filter(ok).length;
-const story=(s,n)=>Object.values(s.benefits?.case?.weeks||{}).filter(w=>w.n>=n).length;
+const weeks=s=>Object.values(s.benefits?.case?.weeks||{});
 // The daily part is this one line: point it at whatever today's goals leave in the save. It must
 // only ever grow. Gems never read a mode's own progress, so a mode can retire without touching them.
 const DAILY={id:'daily',gems:2,name:'Case of the Day wins',past:true,count:s=>s.stats?.dailies||0};
@@ -14,8 +16,10 @@ export const WAYS=[
  {id:'fives',gems:3,name:'Beat a new level ending in 5',count:s=>keys(s.stars,l=>l%10===5&&s.stars[l]>0)},
  {id:'bosses',gems:8,name:'Beat a new boss level',count:s=>keys(s.stars,l=>l%10===0&&s.stars[l]>0)},
  {id:'fifties',gems:20,name:'Beat every 50th level, on top of the boss',count:s=>keys(s.stars,l=>l%50===0&&s.stars[l]>0)},
- {id:'half',gems:5,name:'Case of the Week, 18 items',count:s=>story(s,18)},
- {id:'story',gems:5,name:'Case of the Week, all 30 items',count:s=>story(s,30)},
+ {id:'half',gems:5,name:'Case of the Week, rank 5',count:s=>weeks(s).filter(storyHalf).length},
+ {id:'story',gems:5,name:'Case of the Week, rank 8',count:s=>weeks(s).filter(storyDone).length},
+ // The gem prizes further up the ladder. Each one is a single gem here, so a rank can hold any number.
+ {id:'ranks',gems:1,name:'Case of the Week, gems from higher ranks',count:s=>weeks(s).reduce((n,w)=>n+extraGems(w.q||0),0)},
  DAILY,
  // Bit 8 is the prize for all three goals. It is paid once a week and never cleared.
  {id:'goals',gems:6,name:'Weeks with every goal done',past:true,count:s=>Object.values(s.events?.weeks||{}).filter(w=>w.p>=8).length}

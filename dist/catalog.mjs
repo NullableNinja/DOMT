@@ -1,5 +1,6 @@
 // Everything the shop sells, as plain lists. No rules and no drawing here: spend.mjs holds the
 // rules, and saves keep ids only. How the prices were set is in docs/shop.md.
+import {KEEPSAKES} from './caseladder.mjs';
 const list=rows=>rows.map(([id,name,cost,note,does])=>({id,name,cost,note,does}));
 export const PAPERS=list([
  ['plum','Night desk',0,'The one you started with.'],
@@ -34,7 +35,9 @@ export const SHOWS=list([
  ['lanterns','Paper lanterns',3500,'Up they go. Nobody asked Facilities.'],
  ['fireworks','Fireworks',7000,'Indoors, but made of paper.']
 ]);
-export const TREASURES=list([
+// Keepsakes of the Case of the Week stand on the same shelf. They are won and never sold: `at` is
+// a month that does not come, and the cost only says that not everybody has one.
+export const TREASURES=[...list([
  ['none','Nothing',0,'Tidy. Suspiciously tidy.'],
  ['plant','Desk plant',300,'It is doing its best.'],
  ['lamp','Reading lamp',1000,'For the small print.'],
@@ -42,7 +45,7 @@ export const TREASURES=list([
  ['fish','Goldfish',4000,'Head of Water Cooler Talk.'],
  ['gramophone','Gramophone',6500,'Plays one song. Plays it well.'],
  ['statue','Golden Pip',25000,'Pip says it is not too much.']
-]);
+]),...KEEPSAKES.map(x=>({...x,cost:1,at:Infinity,won:true}))];
 export const UPGRADES=list([
  ['express','Express stamps',2500,'First class, both ways.','Every courier trip takes a quarter less time.'],
  ['again','Return tickets',4000,'The courier kept a bag packed.','Collect a trip and send the same courier straight back with one tap.'],
