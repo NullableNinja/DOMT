@@ -25,7 +25,8 @@ export function validPath(s){
 const FEATURE={bonus:'stamps',payday:'payday'};
 const sideAfter=level=>level%WORLD===5&&level>WORLD?{kind:'bonus',id:worldOf(level),after:level}:level>0&&level%WORLD===0?{kind:'payday',id:level/WORLD,after:level}:null;
 const done=(s,x)=>x.kind==='bonus'?!!s.stamps?.[x.id]:s.paydays?.[x.id]!=null;
-const playing=(s,x)=>x.kind==='bonus'?s.bonus?.bonus===x.id&&s.bonus.status==='playing':s.payday?.payday===x.id&&s.payday.status==='playing';
+// Half played, so there is something to come back to.
+const playing=(s,x)=>{const b=s[x.kind];return b?.[x.kind]===x.id&&b.status==='playing'&&b.turn>0};
 
 // The side stop right behind the next level, played or not. Null when there is none.
 export function stopHere(s){
