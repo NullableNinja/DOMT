@@ -97,15 +97,22 @@ export function policy(seed){
  const rand=()=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return n/4294967296};
  const skill=rand(),lapse=.04+.16*skill;
  return {
+  // How good each swap looked on the last turn, or null if the player did not really look.
+  seen:null,
   choose(s){
+   this.seen=null;
    if(s.opening)return {a:s.opening.a,b:s.opening.b};
    if(s.followUp!=null&&s.tiles[s.followUp]?.p)return {a:s.followUp,b:s.followUp};
    const legal=legalMoves(s);if(!legal.length)throw Error('No legal actions '+s.level+' turn '+s.turn);
+   if(legal.length===1)this.seen=[1];
    if(legal.length===1||rand()<lapse)return legal[Math.floor(rand()*legal.length)];
    const info=readBoard(s);
    let best,high=-Infinity;
+   this.seen=[];
    for(const m of legal){
-    const score=valueOf(s,m,info)*(.8+rand()*.4)+rand()*(1+skill*4);
+    const worth=valueOf(s,m,info);
+    if(m.a!==m.b)this.seen.push(worth);
+    const score=worth*(.8+rand()*.4)+rand()*(1+skill*4);
     if(score>high){high=score;best=m}
    }
    return best;
