@@ -283,7 +283,7 @@ export function makeLevel(level,variant=0,options={}){
  if(page?.extra)setupFeature(s,page.extra);
  placeObstacles(s,recipe,page);
  if(boss!==null){
-  s.phase=1;s.phaseTurn=0;s.finale=!!(page&&!postgame&&[300,1000,2000,CAMPAIGN_LENGTH].includes(level));
+  s.phase=1;s.phaseTurn=0;s.finale=!!(page&&!postgame&&[300,1000,2000,3000,4000].includes(level));
   if(page?.tactic)s.tactic={...page.tactic};
   s.maxHP=s.bossHP=page?.bossHP||[135,165,195,220,245,325][level/10-1]||150+Math.min(155,Math.floor(level/10)*15);
   if(BOSSES[boss].permit){
@@ -744,7 +744,7 @@ export function phaseRule(s){
  }
  if(BOSSES[s.boss]?.rival)return 'Redline locks three tiles along the next diagonal.';
  if(s.finale&&s.level===2000)return 'Frost joins the ribbons and the wind reverses.';
- if(s.finale&&s.level===1000)return 'Frost joins the wax and the wind reverses.';
+ if(s.finale&&[1000,4000].includes(s.level))return 'Frost joins the wax and the wind reverses.';
  return s.finale?'Frost joins the fire and the wind reverses.':[
   'A second wind turns the board sideways.',
   'A new line of stitches closes across the board.',
@@ -844,7 +844,12 @@ function cascades(s,frames,chain=2,encore=null){
 function printPages(s,frames,encore){
  for(let k=0;k<4;k++){
   const from=s.events.length,type=stampMarks(s);
-  if(!type)return;
+  if(!type){
+   // The last frame is what the player sees next, so it carries the new count.
+   const shown=frames?.at(-1)?.state?.concept;
+   if(shown?.want!==undefined)shown.want=s.concept.want;
+   return;
+  }
   if(frames)frames.push({kind:'mechanic',indices:type,events:s.events.slice(from),state:frames.eventsOnly?undefined:clone(s)});
   resolve(s,type,[],frames,false,new Set(),2);cascades(s,frames,3,encore);
  }

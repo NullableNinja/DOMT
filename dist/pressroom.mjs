@@ -130,6 +130,8 @@ export function hitPress(s,set,direct,chain){
  const c=s.concept,g=s.goals[0];
  if(g.done===g.total)return;
  if(c.id==='roller'){
+  // A belt can set off another clear after the roller has gone. The tally on show stays the one that moved it.
+  if(c.rolled)return;
   const mid=c.spots[c.at]%s.n;
   for(const i of set)if(loaded(s.tiles[i])&&i%s.n!==mid)c.count[i%s.n<mid?0:1]++;
  }else if(c.id==='headline'){

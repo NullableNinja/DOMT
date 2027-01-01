@@ -1451,7 +1451,7 @@ function showResult(){
   modal(bossWin({boss:{art:bossFigure(boss.sprite,'defeated')},stars,coin:earned,line:finale?'Delivered!':s.level===2000&&s.first?'Leave approved!':hire?hire.name+(save.companions[s.unlocked]>1?' reaches rank '+save.companions[s.unlocked]+'!':' is hired!'):'Chapter '+chapter+' is filed!',
    story:summary,score:'<div class="sc-beside">'+scoreSlip(s)+(s.first?ballRow(save,had):'')+'</div>',loot:goodies.filter(x=>!hire||!x.startsWith(hire.name)),
    payday:finished&&on('payday')&&save.paydays[chapter]==null?{id:chapter,name:paydayInfo(chapter).name}:null,stamp:on('stamps')&&{id:s.level/10,name:bonusInfo(s.level/10).name,art:stampArt(s.level/10)},
-   main:{action:'next',label:finale?'Begin endless':s.level===2000?'Open the Mail Room':'Start chapter '+(chapter+1)},map:{action:'map',label:'Case map'},room:worldStyle(page),after:sceneOf(s)?epilogue(sceneOf(s)):''}),false,'dk-dialog full');
+   main:{action:'next',label:finale?'Begin endless':s.level===2000?'Open the Mail Room':s.level===3000?'Open the Print Shop':'Start chapter '+(chapter+1)},map:{action:'map',label:'Case map'},room:worldStyle(page),after:sceneOf(s)?epilogue(sceneOf(s)):''}),false,'dk-dialog full');
   return;
  }
  const again=day||s.lab||replay;

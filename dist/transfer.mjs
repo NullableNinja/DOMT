@@ -8,7 +8,7 @@ import {validRooms} from './renovate.mjs';
 import {rivalOpen} from './rival.mjs';
 import {sceneKey} from './redline-story.mjs';
 import {mixes,ownsPrint,secretAt} from './overtime.mjs';
-import {init,BADGES,dailyConfig} from './progress.mjs';
+import {init,BADGES,CHAPTERS,dailyConfig} from './progress.mjs';
 import {COMP,BOSSES,EQUIPMENT} from './office.mjs';
 import {SHIFTS,countFor} from './shifts.mjs';
 import {isMarked,isPress,validMarks} from './rulebook.mjs';
@@ -166,7 +166,7 @@ function validate(s){
  dict(s.stars,id(1,LEVEL),v=>int(v,1,3));dict(s.bests,id(1,LEVEL),v=>int(v));
  dict(s.companions,id(0,COMP.length-1),v=>int(v,1));member(s.equipped);assert(s.companions[0]&&s.companions[s.equipped]);
  dict(s.medals,id(0,BADGES.length-1),trueValue);
- dict(s.milestones,k=>/^(?:[0-9]|[1-9][0-9]|[12][0-9]{2})-(?:3|6|10)$/.test(k),trueValue);
+ dict(s.milestones,k=>/^(?:[0-9]|[1-9][0-9]|[123][0-9]{2})-(?:3|6|10)$/.test(k),trueValue);
  if('mastery' in s)dict(s.mastery,id(1,10000),trueValue);
  dict(s.seen,k=>learned.has(k),trueValue);
  dict(s.certified,k=>lessons.includes(k),trueValue);
@@ -190,7 +190,7 @@ function validate(s){
   const x=s.extras;
   shape(x,'rooms found read mixes rivals display redline');
   assert(validRooms(x.rooms));
-  dict(x.found,k=>id(1,300)(k)&&!!s.stars[k*10],trueValue);
+  dict(x.found,k=>id(1,CHAPTERS.length)(k)&&!!s.stars[k*10],trueValue);
   dict(x.mixes,k=>mixes.includes(k),trueValue);
   dict(x.rivals,k=>id(1,20)(k)&&rivalOpen(s,+k),v=>int(v,0,1e9));
   if('redline' in x)dict(x.redline,sceneKey,trueValue);

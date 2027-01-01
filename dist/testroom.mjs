@@ -7,7 +7,7 @@ import {bonusInfo,bonusBoard,CAMPAIGN_BONUSES} from './bonus.mjs';
 import {paydayBoard} from './payday.mjs';
 import {shiftBoard,SHIFTS} from './shifts.mjs';
 import {gem,guideIcon} from './art.mjs';
-import {NEW_LAYOUTS,CAMPAIGN} from './level-catalog.mjs';
+import {NEW_LAYOUTS,CAMPAIGN,CAMPAIGN_LENGTH} from './level-catalog.mjs';
 import {bossPlan} from './curriculum.mjs';
 import {COMP} from './office.mjs';
 import {orders,assignments} from './orders.mjs';
@@ -79,10 +79,10 @@ for(const [i,c] of COMP.entries()){
  const target={cut:'snip one tile',cross:'cut a row and column',prism:'clear an element'}[c.tool];
  add('staff-'+i,'Staff',c.name+' · '+c.skill,'Tap '+c.skill+' and choose a tile to '+target+'. Clear '+c.cost+' pieces to recharge.',portrait(i),()=>Object.assign(makeLevel(15),{partner:i,charge:c.cost}),c.title);
 }
-for(const n of [...BOSSES.map((_,i)=>(i+1)*10),1000,2000,3000]){
+for(const n of [...BOSSES.map((_,i)=>(i+1)*10),1000,2000,3000,...(CAMPAIGN_LENGTH>=4000?[4000]:[])]){
  const index=(n/10-1)%BOSSES.length,boss=BOSSES[index],{tactic}=CAMPAIGN[n-1];
  const swapped=tactic&&'Strikes with '+OBSTACLES[bossPlan(index,n===300,tactic).hazard].name.toLowerCase()+' every three moves. At half health: '+phaseRule({boss:index,finale:n===300,tactic});
- add('boss-'+n,'Bosses',boss.name,n===3000?'The CEO hears one last case. Clear the permit. At half health the wind reverses and frost joins the scorched paper.':n===2000?'The Shredder adds ribbons. At half health the wind reverses and frost joins the fight.':n===1000?'Wax seals arrive every three moves. At half health the wind reverses and frost joins the fight.':swapped||boss.ability,portrait(boss.sprite),board(n),'Level '+n);
+ add('boss-'+n,'Bosses',boss.name,n===3000?'The CEO hears one last case. Clear the permit. At half health the wind reverses and frost joins the scorched paper.':n===2000?'The Shredder adds ribbons. At half health the wind reverses and frost joins the fight.':n===1000||n===4000?'Wax seals arrive every three moves. At half health the wind reverses and frost joins the fight.':swapped||boss.ability,portrait(boss.sprite),board(n),'Level '+n);
 }
 for(let n=1;n<=CAMPAIGN_BONUSES;n++){
  const bonus=bonusInfo(n);

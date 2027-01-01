@@ -1,4 +1,5 @@
-// The first eight milestones are in the campaign. Future ideas are listed separately.
+import {CAMPAIGN_LENGTH} from './level-catalog.mjs';
+// The first twelve milestones are in the campaign. Future ideas are listed separately.
 // Every 250 cases reserve one unfamiliar rule, with a quiet teaching board.
 export const roadmap=[
  ['Paper fasteners',
@@ -12,10 +13,10 @@ export const roadmap=[
   ['Express lane','Load letters onto a cart that rolls after every move.'],
   ['Dead letters','Lower each letter into its tray. Match the letter and it loops to the top.']],
  ['Print shop',
-  ['Registration marks','Slide two printed layers until the crosses line up.'],
-  ['Stencil','A match prints its outline on the sheet underneath.'],
-  ['Misprint','Turn a common element into its missing counterpart.'],
-  ['Proof copy','Rebuild a short pattern from the reference strip.']],
+  ['Ink roller','After each move the roller rolls toward the side where you cleared more.'],
+  ['Headline','Set the next letter with the size of your match. Three is small, four is a capital.'],
+  ['Lantern','Match beside Smudge’s light and she walks to the matched space nearest the lamp.'],
+  ['Letterpress','Gather four of one element on the plate. Swaps across its edge are always allowed.']],
  ['The bindery',
   ['Perforation','Run a tear from one edge to a marked notch.'],
   ['Spiral binding','Unwind the page one ring at a time.'],
@@ -52,7 +53,7 @@ export const milestones=roadmap.flatMap(([name,...pitches],index)=>pitches.map((
 })));
 export function planView(concepts){
  return '<h2><small>10,000 cases</small>The long file</h2>'+
- '<p>Cases 1–3,000 are in the campaign. Try each paper fastener and mail rule here. The remaining rules are planned for later chapters. Endless cases start at 3,001.</p>'+
+ '<p>Cases 1–'+CAMPAIGN_LENGTH.toLocaleString('en-US')+' are in the campaign. Try every rule made so far here. The rest are planned for later chapters. Endless cases start at '+(CAMPAIGN_LENGTH+1).toLocaleString('en-US')+'.</p>'+
  '<p>Every 250 cases, introduce one rule on a quiet board. Add a variation every 50. Keep a boss and a bonus every ten.</p>'+
  roadmap.map(([name],i)=>'<details class="plan" '+(!i?'open':'')+'><summary><small>'+((i+1)*1000+1).toLocaleString()+'–'+((i+2)*1000).toLocaleString()+'</small>'+name+'</summary>'+
  milestones.slice(i*4,i*4+4).map(({title,rule,level})=>{
