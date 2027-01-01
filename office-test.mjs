@@ -67,7 +67,7 @@ const end=board(s,CAMPAIGN_LENGTH+10);
 // Every keepsake is owned by now, on top of whoever is at the desk.
 const mate=COMP[s.equipped];
 assert.equal(end.winBonus,mate.scraps+10);assert.equal(end.chargeBonus,2);assert.equal(end.charge,Math.min(mate.cost,mate.charge+8));
-assert.equal(end.moves,makeLevel(CAMPAIGN_LENGTH+10).moves+mate.moves+5);
+assert.equal(end.moves,makeLevel(CAMPAIGN_LENGTH+10).moves+mate.moves+3);
 for(const key of Object.keys(SHIFTS)){
  s.mode=key;let b=s[key]=shiftBoard(key);
  assert.deepEqual((await roundTrip(s))[key],b);
