@@ -43,16 +43,16 @@ const files=[
  'DMmN6gD2UF6uF0P700A1QI7RFCnL4UF3OIHYG4bN5bMVPO1kI4JBK09IwJ4TMQX6SwC6RC4V800H1VD2M70WQ6dN6HLcVE40E2bC3bE2VC8cA4WO5RCQdB6bB6jD9SF2wA0OM5cM5Q170D4W9IwL0SD4OB7YE6tF8UD3OE2WM1QE4nFWAKGNF6PF4YM1OF4cH1V140J6eG7wNTgF4cB3OI0SQLWH6d84W81V8KVO4052WG0SA0092YF4cC6j500OHQ72QB2dP5XF0Y76V66aG8m94j96mK3OF3dJ9M82eJ0U', // 6701
  'LIAIQiL2QD8c93VO1PAG0Q1QI3XD4LK3OKIpE4b82O82J90VF3W82XLWXL4aD6VF4g90O82bI1P170L7XO40NDRJ0RH3OF8hNRXIDfBCnL4dD8UF2WPTwI4bD2FO3SH3bMGV140F7XB2XAKdDWRL4aL3OH7U96VF2bH0P40FLAMG3dL8YL6bD2J8KwC3OE2UG1PE00340B6wG3eG2SJ08JO0IHbD1OFWR80VA0QMAnCeRG6aE2JE2SKCeB6jC2P7R0K1Q81QK4eC0RH6OKUjE6QH7VJ6mD2cC4PFHWAY0E6V', // 6801
  'DGUC4SD6dKAu3B0N1PF6R80Q8EOH0a82JC2g4GdH7kIHcG3UG6nDY0T74NKHOK0E3Y60OMFX70P70P3j0I0wD2kL2l76VAK0F2OK1OD0FF2VG1QJ3WN5XJISO6VF3Y80OGMkH1P1K0BMoHIwD4XI4cEMkH5Y72VFEe72cK7n62J86eIGwL6UA0FL3NI5cCMR3O0I2cG00J1WL9XL4ZI8cC2YB0UI7bF1VF6jE6RH6nGOwK0QK4GJ3SL6kO9kM1V6EX3B0CaeD1XCMTA6jK8ZI3UJ8M22JE2cWM0J4RPAwK2O', // 6901
- '------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------', // 7001
- '------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------', // 7101
- '------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------', // 7201
- '------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------', // 7301
- '------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------', // 7401
- '------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------', // 7501
- '------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------', // 7601
- '------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------', // 7701
- '------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------', // 7801
- '------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------', // 7901
+ '86PDY0B7RB2QI3W500I0wK0XD2SK0TJAdBER82c7K0J7QG3REIPN0nN6cN2b72K86MH8nF3P1K0A3QI3XBARPNnE2TL3G9AXH1VH1PN0wN7QG5RA6R7MwE0cJ4PC2bJcf80PI7MI1Q500H5X94hM0aQJVM7OC7QI5Q54K72WI1RA6SE00O2HH3PI2UK3POIkB3Q170D2RH9oQCRH2T72KP1OE1PI3cL8wM1Q42KF0RF1WKMHDKwJUmM5W64V1F054mF6eE1RF4pH2SH3PFAlHS0C0VM1Q80GJ4eI4XK6wB2W', // 7001
+ 'F4VCIR80PDNRG1Q80Q40092eDMUC0SM7QJ1U84cCHVC6VC4eI6eE4nNNaK0MF2KE1OK3VMMwD6n9C052XP9MICfGMHC2K7gnB4P94k86XD4m20GR8RG4qE2kI4VF3GD00CAR17072XI6X84e9Y0AeCA8WB8lB0PB6WI9f20KBMXB0RN3YF6TC2GD2UB2cD00B4mC4X58072X92gH6pKeDE3OC6uLDX96WHMnF1RE4XQHaG0bB4P70OC2VJFnK3W200E5n86gCETH4NH6PD2P73PE3PJ4MB40HMdB4fH3YHKW', // 7101
+ 'H7dJKcC0VHMmJN082dM7MCGwMXYKGSO3P62bK0RLBRG6XA0GEKnC6XCOwI4ND0PM4cL9cE3cA0Q44eA30G3XE9gK4UK4DK1UG0PO5XI3PD6oD1XC8nCC0GUNGEnK1O60PD6HL6w1X0B4X84RJ3gLIkQ3PG1O80PN3cMQnI3Q86LLThF2ZK6cEAcL1OH2VC3P580I3WI6nL1RO9gH6HMKQGKnF4c91VD2WKAmAEwI4RHHeQ6HJ4V93OH1PL1VIHRH00A70N5O94nC0SEJPM4mRjXA6XB4VC1WE2XL5XCPwK0V', // 7201
+ 'O7VL1OD4cC2LG4X130B4XL3XD4hD48GOdC4jJ3VI7VF1QH6wG6kBWnC4hK4TD4L82UH3kG4k3S0L2WICfB00JHfK0aOKDD1OI0OH9XC2WG4VB4XI4e94ZG0aM3KK3jMBXH1VA6eIGdDj0FIwKCYJ0SM7WG1OO3cF7RF3PB0QB2XF4eGOnLMdD8MOAmI6RH5dP5V800C60HDXQ1SEImO40FDXC4cIK0H3dJIn12KE7RD6dGMeBMW7N0J3cD0P330E6XB8oE2XF4hEGTFMWF1O9EeHGcB008GVL1XF4eH6pI4X', // 7301
+ 'I8dB2UL0R83PE6XHAF140DKoEbZJ8HF4LHFeJ2PC4074Q86nI0RH1RJ7gKUHKKWB2bI1VD2VG6w64080RE1RJFgF2NJ3P96cCAMDFfC80LInI3PD0XM7ZL2bG00D2OF2VM6w8g0C2dBATC0RIBbFIaH4WA4j60VD1PD2nG3PO5XEIfGHkK2bC2KG8lF40D4WGJIB2R5X0NbMDEwL0TH4G80OF6RA2c72GIMfH7X84eL6wA4UI4DO3OC2VBAeH8w570I7X74eOOXG4cJ6kPSdB6mI1VD1QHLeHKcH6wBKfJ0V', // 7401
+ '84PH2bCc0B2W1B0JDXH2eL5XKAwGIdG8dICXILfH5c72RH3PJY0F3XGPqCCeB6W62UGAwB8nI3dJ0QF307AwNUdJQkE2K8GOEKwK4c6IVB6XP2XJYf9YwI4cN3PD2UIFXFeeJ1Q140K0RK6nKFIK8HL8AK4VP5QO6d60QJ1QK3PAY0GUwF0TD3PH6kG9l8io140I3dD0RC6nE4ZOMHKKlF7VHQXI1P96XJJRI3R90RH5dK0SGCwB0OK3PD8fD40G4eA4080X9ELK0c72KJ1OFMnI6m73PK5KA4XG6wE6qC0V', // 7501
+ '800IKjF1P78nLY0QK082eG0RJJaN2bH6kK7kD6f60PD8fH0eJ3PF0X92NK0bGC8D2bE2WG2V1F0E4eH3eCASL5eJMVD6LC2KLYg94c84XCAmE3R80RGXXG4kJ3KJ3bK1RA1PH4WF0W130JFeC80GQu62KJDRJ4cJ3L70GJ9eDU0G6eMDbB4fB4PA4bE8nH2PD6d600H5XFYwLCwJ0SHAWE6PM7kE2VJ6eMKfK3PG6wF3dIWcE4LF4tDMaA6mH40GOqDFRJ1XD8aK0SMEkC6tH00I9lE6e64PIBRJ5XM6gL8A', // 7601
+ 'ICXE6u8QR82cA00D4e1R0N3eQVGM0bE4VGKwE2VD2c64cI7RM9eC4eFFXL2aN3PA0O94dJBX92Q440N3XMZMLCwK4CKanI2U82VB40N3RE3WK3KG6696SE4cDCmO5b91VH1P33090WD4fI1R82YLKOD3P94cF6w90PAWR20GL6XF4eN3SG2SNBc72UFMXDKlM8XFWeGV0D4nD2gH0SB6WD5k540L6mA4PD2WL1RJawNhgF2SD4VCc0D4dB3PI8n1U0G3M9CnJ5SD6bD4KIBQK5WQYIJ3QOHMG3MI2cF7hC0f', // 7701
+ 'KG6PPMD3cD4kBF0O1QD2XK5nL8qJ0M44PC4VF4dJ3VH4X42KE3eJ6w71SJ2MB4KG1OC0P82VAFVK7X600H3XJPnI6NK4PK1O80PG1PK3KE6mEK0H6INdbLGUD3PD1UB2VIKeD6n900AIRE2eCcwD2cF2KDc0LMGH6u76fMDX80G94nBIwL0SOBWHJOK6HN3cB3084dH2XG6XIGqF0SNUXGJwK6kK7VCO0C2KA2RG4eG6FG2TN3PG4bO1PK3c92WG2R170G2RK8iD0a96WM2OI30GFR74P80QMCw82RMZVB0U', // 7801
+ 'GMWG3bJ1PN6uF0WL30DWHDMeKHZE0aA6c82jMBMJ3cLGwH7eJ3VA0RJBYN4SK6LN40H7Q91PC00K1WI1XA2XHCwG2TD4KD6cH4mJ3cN3d600B8n84XMVTI4CE6LE6tE4dO9RH4XEMe1G0E2RJ7gP7CG8lO7bF3PB1PE4QL5d86eKEwBAbP0bB0G92O82VG3VB8fC30D6eI1RFc0LKUJ6PH5VDEQJ1VF1QL5XB3PN4MLKwL4CO86E4kP1VR1M64071QE4eD6XF0SH6NA2K8KcI7d46dJ6n40GF3XE5eL4pJ0O', // 7901
  '------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------', // 8001
  '------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------', // 8101
  '------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------', // 8201
@@ -452,6 +452,113 @@ export const longEdits={
  6932:{amount:7},
  6965:{giftPower:'col'},
  6967:{amount:7},
+ 7002:{amount:3},
+ 7006:{giftPower:'crane'},
+ 7007:{amount:6},
+ 7014:{amount:10},
+ 7018:{extra:'',amount:1},
+ 7019:{amount:7},
+ 7022:{extra:'',amount:3},
+ 7025:{extra:'current'},
+ 7035:{extra:'',amount:1},
+ 7045:{amount:11},
+ 7047:{giftPower:'col'},
+ 7066:{extra:'seams'},
+ 7113:{extra:'seams',amount:10},
+ 7121:{extra:'',amount:3},
+ 7124:{extra:'',amount:1},
+ 7145:{extra:'seams'},
+ 7147:{giftPower:'col'},
+ 7164:{giftPower:null},
+ 7187:{amount:6},
+ 7191:{extra:'',amount:3},
+ 7196:{amount:3},
+ 7199:{extra:''},
+ 7213:{extra:'',amount:1},
+ 7215:{extra:'wind',amount:11},
+ 7221:{amount:5},
+ 7255:{extra:'',amount:3},
+ 7273:{giftPower:'col'},
+ 7286:{amount:9},
+ 7287:{giftPower:'col'},
+ 7288:{amount:13},
+ 7289:{amount:12},
+ 7292:{amount:3},
+ 7301:{extra:'',amount:3},
+ 7319:{amount:6},
+ 7328:{giftPower:null},
+ 7333:{giftPower:'crane'},
+ 7358:{extra:'',amount:3},
+ 7365:{extra:'',amount:6},
+ 7366:{giftPower:'col'},
+ 7367:{amount:11},
+ 7374:{giftPower:null},
+ 7385:{extra:'seams'},
+ 7403:{extra:'',amount:3},
+ 7407:{giftPower:'col'},
+ 7436:{amount:6},
+ 7448:{extra:''},
+ 7451:{amount:5},
+ 7455:{amount:8},
+ 7468:{extra:'',amount:3},
+ 7473:{giftPower:'crane'},
+ 7489:{extra:'wind',amount:12},
+ 7503:{amount:12},
+ 7527:{giftPower:'crane'},
+ 7558:{amount:3},
+ 7573:{giftPower:'col'},
+ 7596:{extra:'',amount:3},
+ 7605:{giftPower:'col'},
+ 7606:{giftPower:'col'},
+ 7613:{amount:5},
+ 7616:{giftPower:'crane'},
+ 7627:{extra:'wind',amount:11},
+ 7632:{extra:'',amount:3},
+ 7639:{extra:'',amount:7},
+ 7643:{extra:'wind',amount:10},
+ 7647:{extra:'wind'},
+ 7660:{extra:'current',amount:8},
+ 7668:{amount:12},
+ 7676:{extra:''},
+ 7688:{amount:6},
+ 7693:{amount:3},
+ 7707:{extra:'seams'},
+ 7726:{extra:'current'},
+ 7734:{giftPower:'col'},
+ 7735:{extra:'',amount:3},
+ 7738:{extra:''},
+ 7754:{extra:'',amount:5},
+ 7759:{giftPower:'crane'},
+ 7763:{amount:12},
+ 7767:{extra:'current'},
+ 7786:{extra:'seams'},
+ 7789:{amount:14},
+ 7794:{amount:7},
+ 7797:{giftPower:null},
+ 7798:{extra:'',amount:3},
+ 7801:{giftPower:'col'},
+ 7817:{extra:'current',amount:11},
+ 7827:{giftPower:'col'},
+ 7829:{amount:15},
+ 7831:{extra:'',amount:3},
+ 7846:{giftPower:'crane'},
+ 7852:{amount:7},
+ 7863:{extra:''},
+ 7875:{extra:'',amount:1},
+ 7885:{extra:''},
+ 7886:{amount:11},
+ 7887:{extra:'wind'},
+ 7907:{giftPower:null},
+ 7915:{amount:8},
+ 7922:{amount:9},
+ 7942:{extra:'seams',amount:10},
+ 7957:{extra:'',amount:6},
+ 7966:{extra:'wind'},
+ 7969:{amount:7},
+ 7978:{extra:'',amount:3},
+ 7984:{amount:5},
+ 7985:{giftPower:'col'},
+ 7992:{extra:''},
 };
 // Play keeps the older boards until every level has a deal. The tuner reads drafts.
 export const ready=!files.some(line=>line.includes('-'));
