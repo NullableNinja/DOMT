@@ -78,6 +78,8 @@ body[data-page=play] #main{padding:0;margin:0;max-width:none;width:100%}
 .cell .mat-under{z-index:0}.cell .mat-over,.cell.special-slot .mat-over{z-index:4}
 .board .cell:has(>.mat-over):not(.special-slot) .piece{inset:7%}
 .mat-under~.piece,.cell:has(>.mat-under) .piece{filter:drop-shadow(0 0 1px #2e1d2f) drop-shadow(0 1px 1.5px #2e1d2fcc)}
+.mat-color{position:absolute;inset:36% 27% 18%;display:block}.mat-color .gem{position:absolute;inset:0;width:100%;height:100%;margin:0}
+.mat-over .mat-color{inset:8% 8% 54% 54%}.mat[data-ob=receipt] .mat-color{inset:-3% auto auto -3%;width:40%;height:40%;border-radius:50%;background:#fffdf3;box-shadow:0 0 0 1px #5b2440}
 .guide-art.mat-guide{position:relative;border:0!important;background:none!important;box-shadow:none!important}
 #app .dk .combo-text{font:800 30px/1 var(--title-font);color:var(--dye);background:var(--sun);padding:14px 20px 10px;border-radius:8px;box-shadow:0 5px 0 var(--sund),0 14px 24px #0e0713a6;text-shadow:none;-webkit-text-stroke:0}
 .dk-line{display:flex;justify-content:space-between;gap:12px;min-height:20px;margin:2px 4px 0;font-size:14px;font-weight:800;color:var(--on2)}
