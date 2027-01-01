@@ -1,6 +1,6 @@
 # DOMT storybook map
 
-**23 of 30 floors illustrated** for levels 1–230. Each floor covers ten levels. Start at the glowing box on Floor 1 and scroll up.
+**28 of 30 floors illustrated** for levels 1–280. Each floor covers ten levels. Start at the glowing box on Floor 1 and scroll up.
 
 [Art brief and references](https://github.com/NullableNinja/DOMT/blob/claude/story-map-art/docs/story-map-art.md) · [Original three-floor stack](../art-source/map/stack-001-003.png)
 
@@ -15,7 +15,7 @@ The source files are opaque 1024 × 1536 RGB PNGs. The road enters and leaves ea
 - [x] Floors 9–13 · Levels 81–130
 - [x] Floors 14–18 · Levels 131–180
 - [x] Floors 19–23 · Levels 181–230
-- [ ] Floors 24–28 · Levels 231–280
+- [x] Floors 24–28 · Levels 231–280
 - [ ] Floors 29–30 · Levels 281–300
 
 ## Lost & Found · Levels 1–50
@@ -55,13 +55,13 @@ The source files are opaque 1024 × 1536 RGB PNGs. The road enters and leaves ea
 - [x] [Floor 21](../art-source/map/map-021.png) — Retro computer, open printer and lava lamp
 - [x] [Floor 22](../art-source/map/map-022.png) — Telephone, headphones and gramophone
 - [x] [Floor 23](../art-source/map/map-023.png) — Staff fridge, computer mouse and cheese under glass
-- [ ] Floor 24 — Power lever, fuse cabinet and fan
-- [ ] Floor 25 — Ticket roll, tower of tickets and hourglass
+- [x] [Floor 24](../art-source/map/map-024.png) — Power lever, fuse cabinet and fan
+- [x] [Floor 25](../art-source/map/map-025.png) — Ticket roll, tower of tickets and hourglass
 
 ## Executive · Levels 251–300
 
-- [ ] Floor 26 — Golden elevator, ink pad and fan light
-- [ ] Floor 27 — Delivery van, windsock and skylight with paper planes
-- [ ] Floor 28 — Boardroom table, brass bell and knitting basket
+- [x] [Floor 26](../art-source/map/map-026.png) — Golden elevator, ink pad and fan light
+- [x] [Floor 27](../art-source/map/map-027.png) — Delivery van, windsock and skylight with paper planes
+- [x] [Floor 28](../art-source/map/map-028.png) — Boardroom table, brass bell and knitting basket
 - [ ] Floor 29 — Split desk, gold key and pink eraser
 - [ ] Floor 30 — Glowing photocopier, golden armchair and chandelier
