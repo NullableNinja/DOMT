@@ -12,6 +12,7 @@ import {rivalOpen} from './rival.mjs';
 import {sceneKey} from './redline-story.mjs';
 import {mixes,ownsPrint,secretAt} from './overtime.mjs';
 import {init,BADGES,dailyConfig} from './progress.mjs';
+import {isFile} from './today-file.mjs';
 import {COMP,BOSSES,EQUIPMENT} from './office.mjs';
 import {SHIFTS,countFor} from './shifts.mjs';
 import {isMail,validMail} from './mailroom.mjs';
@@ -222,13 +223,14 @@ function validate(s){
  shape(s.days,'last run best');int(s.days.last,-2,1000000);int(s.days.run);int(s.days.best);
  if(s.day){
   const d=s.day;
-  shape(d,'id board variant attempts best won claimed pieces made combo wins paired fired stamped');
+  shape(d,'id board variant spare attempts best won claimed pieces made combo wins paired fired stamped');
   int(d.id,1,1000000);int(d.board,1,300);int(d.variant,0,0xffffffff);
   for(const key of ['attempts','best','pieces','made','combo','wins','paired','fired'])int(d[key]);
   bool(d.won);bool(d.stamped);array(d.claimed,5);
   d.claimed.forEach(k=>oneOf(k,['pieces','made','fired','wins','combo']));
-  const {subject,bonus}=dailyConfig(d.id);
-  Object.assign(d,{subject,bonus});
+  if('spare' in d)int(d.spare,0,99);
+  // Only a puzzle from before Today's File has words of its own.
+  if(!isFile(d,d.id)){const {subject,bonus}=dailyConfig(d.id);Object.assign(d,{subject,bonus})}
  }
  for(const mode of modes)if(mode in s)board(s[mode],mode);
  if(s.journey)assert(s.journey.level<=s.highest);

@@ -18,7 +18,9 @@ Benefits, the Drawer and After Hours are gone. Everything in them moved to one o
 | Payday rooms | Drawer | On the map after each boss. The full list is in Events, Any day |
 | Redline’s races and practice races | After Hours | Events, Any day |
 | Punch clock and time card | Events | On the map, above Play. Events, This month shows the same card |
-| Case of the Day and errands | Daily tab | Events, Today |
+| Today’s File | Took over from the Case of the Day | Events, Today, and a row on the punch clock’s card |
+| Errands | Daily tab | Events, Today |
+| Back issues, older weekly stories | New | Storybook, last page |
 | Golden Paper | Benefits | HQ, My things, Collection |
 | Collection | Drawer | HQ, My things |
 | Storybook | Drawer, After Hours and HQ | HQ, My things. Before HQ opens, the world list on the map has it |
@@ -51,6 +53,6 @@ Benefits, the Drawer and After Hours are gone. Everything in them moved to one o
 - One prompt at a time above Play, next to the punch clock.
 - The Events tab opens with the first thing inside it. HQ, Staff and Shifts open on their own schedule.
 - Closed doors say which level opens them.
-- A level is a level. “Filed” stays on the win screen only. Bonus cases and the Case of the Day keep their names.
+- A level is a level. “Filed” stays on the win screen only. Bonus cases and Today’s File keep their names.
 - Old links still work. `#benefits` and `#extras` open My things, and `#benefits/gold` and the like open that screen.
 - To add something, give it a door in `dist/places.mjs` or a row in `dist/events-ui.mjs`, then a line here and in `places-test.mjs`.

@@ -63,7 +63,7 @@ const wealth=s=>[s.coins,s.boosts.cut,s.boosts.cross,s.boosts.prism];
   // Levels won during the week change neither the goals nor their size.
   const before=goalView(a,day);a.highest=5000;prepEvents(a,day+2);assert.deepEqual(goalView(a,day+6),before);
  }
- assert.equal(kinds.size,9);
+ assert.equal(kinds.size,8);assert.ok(!kinds.has('dailies'),'nothing asks for the daily file');
  assert.equal(weekOf(at(2027,1,3))+1,weekOf(at(2027,1,4)));assert.equal(new Date(at(2027,1,4)*86400000).getUTCDay(),1);
 }
 // Never a goal from a closed feature, and nothing at all before the goals open.

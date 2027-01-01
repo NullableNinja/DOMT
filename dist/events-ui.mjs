@@ -10,6 +10,7 @@ import {cardView,goalView,seals,freshStamp,prizeText,CARD,ALL_THREE,GAME_PRIZES,
 import {GAMES} from './minigames.mjs';
 import {caseCard} from './caseweek-ui.mjs';
 import {caseView} from './caseweek.mjs';
+import {fileCard} from './today-card.mjs';
 import {paydayInfo} from './payday.mjs';
 import {rivalInfo,rivalOpen,rivalWon} from './rival.mjs';
 
@@ -76,14 +77,11 @@ export function eventsPage(s,draw,date=new Date()){
  const staffDone=/^Top honors/.test(summary.employee),revengeOpen=/^Stage/.test(summary.revenge);
  const list={
   errands:{ready:owed.length>0},card:{ready:!!card?.ready,open:!!card&&!card.stamped},goals:{ready:!!goals?.ready,open:!!goals&&!goals.all},
-  daily:{open:!!day&&!day.won},game:{open:pays&&!won},employee:{open:weekly&&!staffDone},revenge:{open:weekly&&revengeOpen}};
+  game:{open:pays&&!won},employee:{open:weekly&&!staffDone},revenge:{open:weekly&&revengeOpen}};
  // The case card has the page's red button. Here only a prize that is waiting wears red.
- const caseOpen=!caseView(s,index).done,ready=Object.values(list).some(x=>x.ready),tone=caseOpen&&!ready?x=>x.open?'':'plain':choose([list.errands,list.daily,list.game,list.card,list.revenge,list.employee,list.goals]);
- const resume=s.challenge?.status==='playing'&&s.challenge.day===index;
+ const caseOpen=!caseView(s,index).done,ready=Object.values(list).some(x=>x.ready),tone=caseOpen&&!ready?x=>x.open?'':'plain':choose([list.errands,list.game,list.card,list.revenge,list.employee,list.goals]);
  const todayRows=[
-  day?item({id:'daily',art:icon(1),name:'Case of the Day',line:day.won?'Solved. Best score '+day.best.toLocaleString()+'.':'One new puzzle, one free fold.',done:day.won,
-   prize:chip({coins:70+10*Math.min(5,s.days.last===index-1?s.days.run+1:s.days.last===index?s.days.run:1)},day.won?'Paid ✓':''),
-   button:go(day.won?'Open':resume?'Continue':'Play',day.won?'data-action="daily"':'data-action="start-daily"',tone(list.daily))}):'',
+  isOpen(s,'file')?fileCard(s,index):'',
   day?item({id:'errands',art:icon(0),name:'Errands',line:owed.length?(owed.length===1?'A prize is':owed.length+' prizes are')+' ready.':errands.filter(e=>e.done).length+' of 3 done.',done:errands.every(e=>e.done),
    prize:chip({coins:errands.filter(e=>!e.done).reduce((n,e)=>n+e.pay,0)},errands.every(e=>e.done)?'Paid ✓':''),
    button:go(owed.length?'Collect':'Open','data-action="daily"',tone(list.errands))}):'',
@@ -100,11 +98,11 @@ export function eventsPage(s,draw,date=new Date()){
    prize:chip({coins:50},weekday>=4&&!revengeOpen?'Paid ✓':''),button:go(revengeOpen?'Battle':weekday<4?'Practice':'Open','data-action="eb-open" data-view="revenge" data-demo="0"',tone(list.revenge))})]:
    [])
  ].filter(Boolean);
- const kept=seals(s),parts=[...(day?[day.won,errands.every(e=>e.done)]:[]),...(games?[!pays]:[])],todayAll=parts.length,todayDone=parts.filter(Boolean).length;
+ const kept=seals(s),parts=[...(day?[errands.every(e=>e.done)]:[]),...(games?[!pays]:[])],todayAll=parts.length,todayDone=parts.filter(Boolean).length;
  const met=goals?goals.goals.filter(g=>g.met).length:0,extras=[...(goals?[met+' of 3 goals']:[]),...(weekly?['2 contests']:[])].join(' · ');
  const any=anyDay(s,draw,'plain');
  // Only the next thing to open is announced. A page of closed doors helps nobody.
- const later=[['daily','Case of the Day',icon(1)],['events','Weekly contests',draw(24)],['card','Time card',icon(1)],['games','Mini games',gem(1,'plane')],['goals','Weekly goals',icon(7)]].find(([id])=>!isOpen(s,id));
+ const later=[['daily','Errands',icon(0)],['events','Weekly contests',draw(24)],['card','Time card',icon(1)],['games','Mini games',gem(1,'plane')],['goals','Weekly goals',icon(7)]].find(([id])=>!isOpen(s,id));
  return '<section class="tb ev" style="'+worldStyle(0)+'"><header class="tb-head"><h1 class="tb-sign">Events</h1></header>'+
   (isOpen(s,'shredder')?caseCard(s,draw,index,ready?'':'red'):'')+
   ([day,extras,card].filter(Boolean).length>1?'<nav class="ev-jump" aria-label="Jump to">'+[...(day?[['today','Today',todayDone+' of '+todayAll+' done',list.errands.ready]]:[]),...(extras?[['week','Extras',goals?met+' of 3 goals':'2 contests',list.goals.ready]]:[]),...(card?[['month','Month',days(card.list.length),list.card.ready]]:[])]

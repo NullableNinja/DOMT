@@ -21,7 +21,7 @@ This is a separate development build for the owner. It has its own address and l
 Open [Employee Benefits](https://domt-playtest.nullableninja.chatgpt.site/#benefits) on the map. Switch to [Practice](https://domt-playtest.nullableninja.chatgpt.site/#benefits/practice) to try the new systems without spending coins or advancing your file. [Install game](https://domt-playtest.nullableninja.chatgpt.site/#install) opens device instructions, offline status, backup options and a system prompt when the browser offers one.
 
 - Race three simulated coworkers in nine moves for Employee of the Week. A new department starts each Monday. Challenge Redline in three stages Friday through Sunday to collect six rotating pins. Events follow device-local dates.
-- The Case of the Week is one short story on the levels you already play. Three pieces of each campaign board carry the week's item. Collect 30, win or lose, for six pages and six prizes, ending with a wearable rosette. Twelve stories rotate. After a win from level 10 on, or on the Daily, Pass on makes a link to that board with the score and a coworker's face. It opens as practice, needs no account and never counts. Collect six Golden Paper variants by clearing the starred shapes. Gold follows its element when it falls or shuffles.
+- The Case of the Week is one short story on the levels you already play. Three pieces of each campaign board carry the week's item. Collect 30, win or lose, for six pages and six prizes, ending with a wearable rosette. Prizes are paid at once and one page can be read each day. Twenty-four stories rotate, and older ones stay in Back issues. After a win from level 10 on, or on Today's File, Pass on makes a link to that board with the score and a coworker's face. It opens as practice, needs no account and never counts. Collect six Golden Paper variants by clearing the starred shapes. Gold follows its element when it falls or shuffles.
 - Send one companion on an expedition and collect their prize later. Promotions improve pay. Wear Pip’s seasonal sets, customize your ID and check achievements in My profile.
 - After two losses an optional free retry adds three moves. After four, it adds five moves and a rocket. A regular retry remains available. Turn off offers under A helping hand.
 - [The second thousand](https://domt-playtest.nullableninja.chatgpt.site/#benefits/campaign) adds one hundred chapters. Jump into any of the four introductory cases or the last boss in practice. See [balance notes](docs/second-thousand.md) and [UI integration](docs/employee-benefits-ui.md).
@@ -78,7 +78,7 @@ Swipe two neighbors or tap two regular tiles to swap. **Hold a tile and release*
 - **Stamps** lets you preview any chapter bonus or try a Redline review immediately. Practice never consumes inventory or grants rewards.
 - **Practice** opens any level up to 100,000,000 or the board studio. Try 30 for the first rival review, 50 for a permit fight, 300 for the CEO, 1,000 for the Auditor, 2,001 for the Mail Room or 3,001 for endless play.
 - **Shifts** offers Overtime, Boss Rush, Paper Jam and eight hand-set Perfect Filing puzzles. Each mode keeps its own progress.
-- **Daily** offers a date-seeded Case of the Day with a streak and an optional fold bonus. Use a fold to win an approval stamp and 25 extra coins.
+- **Today's File** is one small puzzle a day, the same board for everybody. The first win pays 80 coins, and a link lets a friend try the same one.
 
 ## The campaign
 

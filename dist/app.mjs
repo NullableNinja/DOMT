@@ -1,4 +1,6 @@
-import {readPass,passFor,passBoard,passTitle,passButton,passOffer,passResult,sendPass} from './pass.mjs';
+import {readPass,passFor,passBoard,passTitle,passButton,passOffer,passResult,sendPass,tooEarly} from './pass.mjs';
+import {FILE_FOLDS,isFile,fileName,oldCase} from './today-file.mjs';
+import {fileWin} from './today-card.mjs';
 import {lossTalk} from './boss-talk.mjs';
 import {lossWords} from './loss-tip.mjs';
 import {toughPay,toughStamp,stampCard} from './tough.mjs';
@@ -43,7 +45,7 @@ import {MOVE_PACK,movePrice,offersMoves,buyMoves,buy,use,using,paperOf,ownMoves,
 import {findGood} from './catalog.mjs';
 import {wareCard,towerCard} from './wares.mjs';
 import {shopPage,thanks,visit,unseen,look} from './shopfront.mjs';
-import {buyHelper,buyKit,headStart,canStart,rescueStreak,excuseDay,vend,startChip,offerStart,lossHelp} from './helpers.mjs';
+import {buyHelper,buyKit,headStart,canStart,rescueStreak,refundSlips,vend,startChip,offerStart,lossHelp} from './helpers.mjs';
 import {setEffect,celebrate,playPreviews} from './looks.mjs';
 import {deskTreasure} from './treasures.mjs';
 import {paydayDesk,paydayIntro,paydayReceipt,shopContent} from './counter.mjs';
@@ -251,7 +253,7 @@ const symbols={
 };
 function symbol(id){return '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="'+(id==='pause'?5:2.7)+'"><path d="'+symbols[id]+'"/></svg>'}
 function shuffleControl(s){
- if(s.lab||s.custom||s.combinationDemo||s.shift||s.bonus||s.lesson||s.day!=null||s.status!=='playing')return '';
+ if(s.lab||s.custom||s.combinationDemo||s.shift||s.bonus||s.lesson||s.day!=null||s.pass?.startsWith('#file/t')||s.status!=='playing')return '';
  const locked=s.opening||s.followUp!=null;
  return '<button class="shuffle" data-action="shuffle" '+(busy||!canShuffle(s)?'disabled':'')+' aria-label="'+(s.shuffleUsed?'Shuffle used':locked?'Shuffle opens after the guided move':'Shuffle once for free')+'">'+symbol('shuffle')+(s.shuffleUsed?'Used':'Shuffle'+(locked?'':' · 1'))+'</button>';
 }
@@ -493,7 +495,7 @@ function begin(l,mode='journey',variant=0,options=null,assist=false){
  let b=makeLevel(l,variant,options||{});
  if(options){b.custom=true;b.labConfig=options}
  b.partner=save.equipped;b.charge=0;b.uses=0;
- if(mode==='challenge'){b.day=today(save).id;save.day.attempts++}
+ if(mode==='challenge'){b.partner=0;b.day=today(save).id;save.day.attempts++}
  else prepBoard(save,b);
  openCase(save,b,assist);
  b.initialMoves=b.moves;save[mode]=b;openBoard();
@@ -512,8 +514,10 @@ function playLevel(l){
   save.mode=mode;tab='play';closeModal();render();showResult();
  }else begin(l,mode);
 }
+// Today's File. `versus` is a friend's link to this same file, until the tab is closed.
+let versus='';
 function daily(retry=false){
- const d=today(save);
+ const d=today(save);if(retry&&versus&&readPass(versus).day!==d.id)versus='';
  if(!retry&&save.challenge?.day===d.id&&save.challenge.status==='playing'){save.mode='challenge';openBoard()}
  else begin(d.board,'challenge',d.variant);
 }
@@ -617,7 +621,7 @@ function navigate(next){
  tab=next;selected=booster=down=null;hints=[];closeModal();render();window.scrollTo(0,0)
 }
 function initialize(){
- init(save);today(save);prepareExtras(save);prepBenefits(save);openPages(save);prepSchedule(save);prepPath(save);eventNote=[prepEvents(save),vend(save)].filter(Boolean).join(' · ');
+ init(save);today(save);prepareExtras(save);prepBenefits(save);openPages(save);prepSchedule(save);prepPath(save);eventNote=[prepEvents(save),vend(save),refundSlips(save)].filter(Boolean).join(' · ');
  if(save.journey?.status==='playing'){
   if(save.streak>=10&&!save.stars[save.journey.level])save.journey.superConfetti=true;
   else delete save.journey.superConfetti;
@@ -826,6 +830,8 @@ function foldButton(s){
 function allowTechnique(s,id){
  // A quiet start. Practice and special modes are free to experiment.
  if(s.testId&&s.practiceFold)return s.practiceFold===id;
+ // Everybody gets the same folds on a daily file, whatever they have met.
+ if(s.pass?.startsWith('#file/t')||s.day!=null&&isFile(s,s.day))return FILE_FOLDS.includes(id);
  return s.lab||s.custom||s.shift||s.bonus||s.day!=null||foldOpen(id,s.level,save.seen)
 }
 function toggleFold(){
@@ -892,8 +898,8 @@ function boosterButtons(){
 function renderPlay(){
  const s=state(),test=save.mode==='trial',day=save.mode==='challenge',replay=save.mode==='replay',chapter=regionNum(s.level);
  const race=s.rival?rivalInfo(s.rival):null;
- const title=s.weekEvent?s.weekName:s.benefitDemo&&s.combinationDemo?'Break the seals':race?race.name:s.payday?paydayInfo(s.payday).name:s.testId?tests.get(s.testId).name:s.bonus?bonusInfo(s.bonus).name:s.shift?shiftTitle(s):s.lesson?(POWERS[s.lesson]||OBSTACLES[s.lesson].name):day?'Case of the Day':s.pass?passTitle(s):levelTitle(s);
- const kicker=s.weekEvent?(s.practiceWeek?'Practice':s.weekEvent==='employee'?'Employee of the Week':'Redline’s Revenge'):race?(s.practiceRival?'Practice race':'Redline’s race'):s.testId?'Test room':s.payday?'Payday':day?'Daily edition':s.pass?'From a friend':s.shift?'Overtime':s.bonus?'Bonus case':s.lesson?'Training':test?'Practice':replay?'Replay':s.boss!==null?'Boss':'';
+ const title=s.weekEvent?s.weekName:s.benefitDemo&&s.combinationDemo?'Break the seals':race?race.name:s.payday?paydayInfo(s.payday).name:s.testId?tests.get(s.testId).name:s.bonus?bonusInfo(s.bonus).name:s.shift?shiftTitle(s):s.lesson?(POWERS[s.lesson]||OBSTACLES[s.lesson].name):day?isFile(s,s.day)?fileName(s.day):'Case of the Day':s.pass?passTitle(s):levelTitle(s);
+ const kicker=s.weekEvent?(s.practiceWeek?'Practice':s.weekEvent==='employee'?'Employee of the Week':'Redline’s Revenge'):race?(s.practiceRival?'Practice race':'Redline’s race'):s.testId?'Test room':s.payday?'Payday':day?isFile(s,s.day)?'Today’s File':'Daily edition':s.pass?'From a friend':s.shift?'Overtime':s.bonus?'Bonus case':s.lesson?'Training':test?'Practice':replay?'Replay':s.boss!==null?'Boss':'';
  $('main').innerHTML=playDesk({title,kicker,room:worldStyle(chapter-1),playing:s.status==='playing',
   board:'<div class="board-shell" id="boardShell"><div id="board" class="board" role="group" tabindex="-1" aria-label="Puzzle board, '+place.size(s)+'" aria-describedby="boardHelp"></div><p id="boardHelp" class="sr-only">'+BOARD_HELP+'</p><div id="overlay" class="board-overlay"></div></div>',
   extra:'<div class="dk-line"><span id="boardstatus"></span><span id="boardNote"></span>'+caseCounter(save,s)+purse(s)+'<span class="dk-score"><span>Score </span><b id="score">'+s.score.toLocaleString()+'</b></span></div>'+(s.testId?testBar(s):''),
@@ -1059,7 +1065,7 @@ function showGoals(initial=false){
  if(initial&&openLevel(state())){offerStart($('modal'),save,state());if(state().level)stampCard($('modal').hidden?$('main'):$('modal'),state().level,!!save.stars[state().level]);return}
  const s=state(),boss=s.boss!==null,advance=initial&&!s.introduced,trial=save.mode==='trial';
  const title=s.testId?tests.get(s.testId).name:s.bonus?bonusInfo(s.bonus).name:s.lesson?(POWERS[s.lesson]||OBSTACLES[s.lesson].name):s.shift?SHIFTS[s.shift].name:s.lab?'Power practice':boss?BOSSES[s.boss].name:scenarioName(s);
- const head=s.testId?'Test room':s.bonus?'Bonus · World '+s.bonus:s.lesson?'Training':s.shift?shiftTitle(s):save.mode==='challenge'?'Daily edition':s.custom?boardName(s):levelTitle(s);
+ const head=s.testId?'Test room':s.bonus?'Bonus · World '+s.bonus:s.lesson?'Training':s.shift?shiftTitle(s):save.mode==='challenge'?fileName(s.day):s.custom?boardName(s):levelTitle(s);
  const actionTest=s.testId&&(s.testId.startsWith('staff-')||s.testId.startsWith('tool-')||s.testId==='shuffle');
  const preview=s.lab||s.testId?[]:previews(s),goals=actionTest?[{kind:'action',text:tests.get(s.testId).name,detail:tests.get(s.testId).tip,total:1,done:s.shuffleUsed||s.status==='won'?1:0}]:s.testId&&s.practiceFold?[{kind:'fold',text:FOLDS[s.practiceFold].name,detail:'Choose a marked piece, then confirm its partner.',total:1,done:Number(!!s.foldUsed)}]:describeGoals(s);
  if(s.benefitDemo)preview.unshift(s.combinationDemo?'Swipe the two Confetti Bombs together. Find the starred piece and smash all three seals. Practice only.':'Practice copy · Your case and rewards are safe.');
@@ -1079,7 +1085,7 @@ function showGoals(initial=false){
  const duration=(!s.turn&&!s.lesson&&!s.lab&&!s.shift&&!s.bonus&&!s.custom&&!s.day&&PACE[s.level-1])?' · Est. '+(Math.round(PACE[s.level-1]/5)*5)+'s':'';
  const extra=s.testId?'':s.combinationDemo?combinationRule(s.pair):s.lesson?(s.followUp!=null?'Tap the marked power.':'Follow the marked swipe. Hold a tile to inspect it.'):s.practiceFold?FOLDS[s.practiceFold].rule:s.lab&&s.pair?.includes('plane')&&s.pair.some(p=>['row','col'].includes(p))?'Swipe the plane into the rocket. It will carry it to a target and fire down the best line.':s.opening?.pair?'Swipe the Rocket into the Popper. Their barrage cuts three rows and three columns.':s.opening&&save.settings.hints!==false?'Swipe the marked '+COLORS[s.tiles[s.opening.a].c]+' '+(s.opening.b-s.opening.a===1?'right':'down')+' to make a '+POWERS[s.opening.power]+'.':s.lab?'Swipe the two marked powers together. Practice has unlimited tools.':'';
  modal('<div class="brief"><div style="'+worldStyle(regionNum(s.level)-1)+'" class="brief-hero'+(boss?' guardian':'')+'"><div class="brief-title"><span class="cut-ribbon">'+head+'</span><h2>'+title+'</h2><div class="move-budget"><b>'+s.moves+'</b> move'+(s.moves===1?'':'s')+(s.turn?' left':'')+duration+'</div></div>'+creature(boss?BOSSES[s.boss].sprite:(s.partner||0),'brief-friend')+'</div>'+
- '<div class="mission-content">'+(boss&&!s.lab?'<blockquote>“'+bossFor(s).intro+'”</blockquote>':'')+(s.shift?'<p>'+SHIFTS[s.shift].rule+'</p>':'')+(save.mode==='challenge'?'<p>'+today(save).subject+'<br>'+save.day.bonus+'</p>':'')+'<h3 class="mission-caption">Level goals</h3><ul class="missions">'+goals.map(g=>goalRow(s,g)).join('')+'</ul>'+
+ '<div class="mission-content">'+(boss&&!s.lab?'<blockquote>“'+bossFor(s).intro+'”</blockquote>':'')+(s.shift?'<p>'+SHIFTS[s.shift].rule+'</p>':'')+(save.mode==='challenge'?'<p>'+(isFile(s,s.day)?'Everybody has this file today. No tools, one free fold.':save.day.bonus||'')+'</p>':'')+'<h3 class="mission-caption">Level goals</h3><ul class="missions">'+goals.map(g=>goalRow(s,g)).join('')+'</ul>'+
  (preview.length||extra?'<div class="brief-tips">'+[...preview,...(extra?[extra]:[])].map(x=>'<p>'+x+'</p>').join('')+'</div>':'')+
  (save.mode==='journey'&&save.streak>0&&isOpen(save,'streak')?ballRow(save,litTiles(save)):'')+trainingPreview(s,initial)+(actionTest?'':obstacleList(s))+'</div>'+
  '<div class="brief-actions"><button class="primary" data-action="'+(end?'result':'start-board')+'">'+(end?'Results':advance?(s.practiceFold?'Try '+FOLDS[s.practiceFold].name:s.lab?'Try the pair':boss?'Face '+BOSSES[s.boss].name:'Play'):'Back to puzzle')+'</button>'+(waitsHere(s)?'<button class="secondary" data-action="path-later">Maybe later</button>':'')+
@@ -1371,7 +1377,8 @@ async function attempt(a,b,tool=null){
  let s=state(),trial=save.mode==='trial',skill=tool==='skill',gift=GIFTS[s.partner||0];
  if((s.rival||s.weekEvent)&&(tool||book))return;
  if(s.payday&&(tool||book))return;
- if(save.mode==='challenge'&&s.day!==dayIndex()){navigate('daily');toast('A new daily edition is ready.');return}
+ // A file begun before midnight may be finished. It pays for its own day.
+ if(save.mode==='challenge'&&s.day!==dayIndex()&&!(isFile(s,s.day)&&s.day===dayIndex()-1)){navigate('events');toast('That puzzle has ended. Today’s File is ready.');return}
  if(s.testId?.startsWith('staff-')&&!skill){toast('Try your companion’s charged skill.');return}
  if(s.testId?.startsWith('tool-')&&(skill||'tool-'+tool!==s.testId)){toast('Choose '+tests.get(s.testId).name+' below the board.');return}
  if(s.testId&&s.practiceFold&&book!==s.practiceFold){toast('Select '+FOLDS[s.practiceFold].name+' in Folds.');return}
@@ -1597,6 +1604,8 @@ function showResult(){
  if(s.benefitDemo){modal(demoReceipt(s),true,'reward-dialog');return}
  if(s.rival){modal(rivalResult(save,s,creature),true,'rival-dialog');return}
  if(s.testId){rateTrial(s);return}
+ if(day&&versus&&isFile(s,s.day)&&readPass(versus).day===s.day){modal(passResult(save,s,creature,versus),false,'dk-dialog sheet');$('modal').querySelector('.dk-go').focus({preventScroll:true});return}
+ if(day&&win&&isFile(s,s.day)){modal(fileWin(save,s,mateArt(s.partner||0),scoreSlip({...s,personalBest:s.personalBest&&!s.reward})),false,'dk-dialog sheet');$('modal').querySelector('.win .dk-go')?.insertAdjacentHTML('beforebegin',passButton(passFor(save,s)));if(bossMotion()&&s.reward)countUp($('modal').querySelector('[data-count]'));return}
  if(s.pass){modal(passResult(save,s,creature),false,'dk-dialog sheet');$('modal').querySelector('.dk-go').focus({preventScroll:true});return}
  if(s.payday){modal(paydayReceipt(save,s,onPath(s)?stopName(nextStop(save)):''),true,'counter-dialog');return}
  if(s.bonus){bonusResult(s);return}
@@ -1611,12 +1620,12 @@ function showResult(){
  }
  if(win)readPage(save,pageTold(save,s));
  const stars=win?starsFor(s):0,page=Math.floor((s.level-1)/10),finale=campaign&&s.level===CAMPAIGN_LENGTH&&win,finished=win&&campaign&&s.level%10===0;
- const summary=win?(trial?'Practice complete. Your journey is saved.':day?s.day!==dayIndex()?'This edition has ended. A new puzzle is ready.':s.reward?'The edition is in print! You’ve won '+save.days.run+' '+(save.days.run===1?'day':'days')+' in a row.':'Your best score today is '+save.day.best.toLocaleString()+'.':replay?'Best score · '+save.bests[s.level]?.toLocaleString()+' · '+save.stars[s.level]+' stars':finished&&page<REGIONS.length?CHAPTERS[page].end:s.level>REGIONS.length*10?'One more page in your endless volume.':((s.gift||s.level%10===9)?pageLine(page,chaptersDone(save,page)):'One more piece of the office restored.')):'';
+ const summary=win?(trial?'Practice complete. Your journey is saved.':day?'The very last Case of the Day is solved. Today’s File takes over from here.':replay?'Best score · '+save.bests[s.level]?.toLocaleString()+' · '+save.stars[s.level]+' stars':finished&&page<REGIONS.length?CHAPTERS[page].end:s.level>REGIONS.length*10?'One more page in your endless volume.':((s.gift||s.level%10===9)?pageLine(page,chaptersDone(save,page)):'One more piece of the office restored.')):'';
  // Loot from a feature nobody has met yet is banked now and shown on that feature's card.
  const on=id=>isOpen(save,id),hire=s.unlocked!==undefined&&on('staff')?COMP[s.unlocked]:null;
  const goodies=[s.first&&campaign&&toughPay(s.level)?'Tough file · +'+toughPay(s.level)+' coins':null,s.masteryAward&&on('seals')?'Gold seal · +20 coins':null,s.equipment&&on('hq')?'Equipment · '+s.equipment:null,s.stampBonus?'Fold bonus · +25 coins':null,hire?hire.name+(save.companions[s.unlocked]>1?' · Rank '+save.companions[s.unlocked]:' joined you'):null,s.streakGift&&on('tools')?straightWins(save)+' straight wins · +1 Scissors':null,s.first&&campaign&&straightWins(save)===10&&on('tools')?'+1 Confetti':null,win&&campaign&&s.purse?'Coin pieces · +'+s.purse:null,s.gift&&on('tools')?'+1 '+BOOST.find(x=>x.id===s.gift).name:null,...(s.medals||[]).map(v=>v+' · +30 ✦')].filter(Boolean);
  const earned=trial?0:(s.reward||0)+30*(s.medals?.length||0),mate=mateArt(s.partner||0),price=trial?null:movePrice(s),had=ballBefore??litTiles(save);
- const map=day?{action:'daily',label:'Daily'}:trial||replay?{action:'resume',label:'Journey'}:{action:'map',label:'Map'};
+ const map=day?{action:'map',label:'Home'}:trial||replay?{action:'resume',label:'Journey'}:{action:'map',label:'Map'};
  if(!win){
   const taunt=s.boss==null?null:lossTalk(s);
   modal(lossSheet({title:'Out of moves'+(campaign||replay?toughStamp(s.level,true):''),left:describeGoals(s).filter(g=>remaining(g)>0).map(g=>({art:goalArt(s,g),n:remaining(g),label:g.kind==='boss'?'HP':g.label})),mate:sceneOf(s)?bossFigure(24,'smug','portrait'):taunt?bossFigure(bossFor(s).sprite,taunt.mood,'portrait'):mate,
@@ -1753,9 +1762,9 @@ function openPause(){music.pause(true);
   return
  }
  if(state().payday&&!state().testId){modal(pauseSheet('Payday',state().loot+' coins collected','Your moves are saved. Finish this room to bank the coins.',plain('settings','Settings'),plain('map','Save and leave')));return}
- modal(pauseSheet(save.mode==='challenge'?'Daily edition':state().pass?passTitle(state()):levelTitle(state()),'Take a breath','',plain('retry','Restart level'),plain('settings','Settings'),plain('rules','Field guide'),plain('look','Look at a piece'),...(restricted()||save.mode!=='trial'&&(state().level<5||!isOpen(save,'tools'))?[]:[plain('shop','Supply shop')]),leaveButton(state())))}
+ modal(pauseSheet(save.mode==='challenge'?isFile(state(),state().day)?fileName(state().day):'Daily edition':state().pass?passTitle(state()):levelTitle(state()),'Take a breath','',plain('retry','Restart level'),plain('settings','Settings'),plain('rules','Field guide'),plain('look','Look at a piece'),...(restricted()||save.mode!=='trial'&&(state().level<5||!isOpen(save,'tools'))?[]:[plain('shop','Supply shop')]),leaveButton(state())))}
 function leaveButton(s){
- const [action,label]=s.pass?['map','Home']:s.testId?['testroom','All tests']:s.bonus?['album','Stamp album']:s.shift?['shifts','All shifts']:s.lesson?['train','Training']:save.mode==='challenge'?['daily','Daily edition']:save.mode==='trial'?['jump','Choose another level']:['map','Home'];
+ const [action,label]=s.pass?['map','Home']:s.testId?['testroom','All tests']:s.bonus?['album','Stamp album']:s.shift?['shifts','All shifts']:s.lesson?['train','Training']:save.mode==='challenge'?['map','Home']:save.mode==='trial'?['jump','Choose another level']:['map','Home'];
  return plain(action,label);
 }
 document.addEventListener('click',e=>{let b=e.target.closest('[data-action]');if(!b||b.disabled)return;let a=b.dataset.action;if(busy&&!['close','mute'].includes(a)){if(a==='leave'){b.classList.add('on');leaveSoon()}return}
@@ -1890,7 +1899,6 @@ document.addEventListener('click',e=>{let b=e.target.closest('[data-action]');if
    break
   }
   case 'save-streak':if(rescueStreak(save,state())){persist();showResult();sound('win');buzz(20);toast('Streak saved. '+save.streak+' wins and counting.')}break;
-  case 'excuse-day':if(excuseDay(save,today(save).id)){persist();render();sound('goal');buzz(15);toast('Excused. Your daily streak is safe.')}break;
   case 'more-moves':{
    const s=state(),price=offersMoves(save,s);if(price===null)break;
    modal('<h2>'+MOVE_PACK+' more moves?</h2><p>'+price+' coins. You have '+save.coins.toLocaleString()+'.</p><p>Stars and spare-move points count only your own moves.</p><button class="primary" data-action="buy-moves">Add '+MOVE_PACK+' moves</button><button class="secondary" data-action="close">Not now</button>');break
@@ -1943,7 +1951,7 @@ document.addEventListener('click',e=>{let b=e.target.closest('[data-action]');if
   case 'medals':if(isOpen(save,'gold'))openSet('medals');else navigate(a);break;
   case 'play':case 'companions':case 'daily':navigate(a);break;
   case 'current-page':homeNews();break;
-  case 'start-daily':daily();break;
+  case 'start-daily':versus='';daily();break;
   case 'claim':{let reward=claim(save,b.dataset.key);render();if(reward){sound('goal');toast('+'+reward+' coins')}break}
   case 'story-page':modal(storyPage(save,+b.dataset.page));break;
   case 'to-chapter':aimAt(+b.dataset.page);navigate('map');break;
@@ -2026,7 +2034,9 @@ document.addEventListener('click',e=>{let b=e.target.closest('[data-action]');if
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='saveCode'){e.target.closest('.sync-dialog').querySelector('[data-action="cloud-use"]').click();return}if(e.key==='Escape'&&!$('modal').hidden)dismiss()});
 // A case sent by a friend. Its board lives in the practice slot and never counts.
 function playPass(link){
- const b=passBoard(link);if(!b)return;
+ const b=passBoard(link),p=readPass(link);if(!b)return;
+ // Today's own file, so it is played for real and pays once.
+ if(p.file&&p.day===dayIndex()&&isOpen(save,'file')&&!oldCase(save,p.day)){versus=link;daily();return}
  save.trial=b;save.mode='trial';openBoard();
 }
 function openTestLink(){
@@ -2036,7 +2046,9 @@ function openTestLink(){
   // Gone from the address at once, so a reload does not ask again.
   history.replaceState(null,'',location.href.split('#')[0]);
   headHome();
-  if(readPass(link)){modal(passOffer(save,link,creature,race),false,'dk-dialog sheet');$('modal').querySelector('.dk-go').focus({preventScroll:true})}
+  const early=tooEarly(link,dayIndex());
+  if(early)toast(early);
+  else if(readPass(link)){modal(passOffer(save,link,creature,race),false,'dk-dialog sheet');$('modal').querySelector('.dk-go').focus({preventScroll:true})}
   else toast('That link is damaged. Ask for a fresh one.');
   return true
  }

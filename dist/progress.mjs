@@ -4,10 +4,11 @@ import {pursePay} from './coins.mjs';
 import {toughPay} from './tough.mjs';
 import {dropStep,straightWins} from './ladder.mjs';
 import {countGoals} from './events.mjs';
+import {FILE_PAY,fileOn,isFile,oldCase,beats} from './today-file.mjs';
 // Save data and rewards stay independent of the view and the animation loop.
 import {NEW_CHAPTERS,BOSSES,COMP,officeStatus,EQUIPMENT} from './office.mjs';
 import {CLASSIC,CAMPAIGN_LENGTH} from './level-catalog.mjs';
-import {keepFolds,taughtBy,boardRules} from './curriculum.mjs';
+import {keepFolds} from './curriculum.mjs';
 import {makeLevel,suggest,move,bookFolds,REDEAL} from './engine.mjs';
 const memos=[
  ['Welcome to Lost & Found. Your first assignment is to find the rest of the office.','Pip dives into the returns bin and comes up wearing twelve identification badges.','Someone filed the fire exit under F. Something filed under F is smoking.'],
@@ -155,33 +156,13 @@ export function dailyConfig(index){
  return {board,variant,...meta};
 }
 export const redealSeed=(index,k)=>REDEAL+((Math.imul(index*31+k,0x9e3779b1)>>>5));
-// A player who has not met every rule in the shared case gets a fresh deal of a
-// board from levels they have passed. It is solved here first, without tools.
-export function dailyFor(s,index){
- const shared=dailyConfig(index),highest=Math.min(300,(s.highest||1)-1);
- const known=new Set([...taughtBy(s.highest||1),...Object.keys(s.seen||{})]);
- if(highest<20||[...boardRules(makeLevel(shared.board,shared.variant))].every(r=>known.has(r)))return shared;
- const levels=Array.from({length:highest-9},(_,i)=>i+10).filter(l=>l%10);
- for(let k=0;k<24;k++){
-  // Every level comes up once before any repeats.
-  const board=levels[(index*7+k*13)%levels.length],variant=redealSeed(index,k);
-  let b=makeLevel(board,variant);
-  if(b.opening||!bookFolds(b).length||[...boardRules(b)].some(r=>!known.has(r)))continue;
-  while(b.status==='playing'){
-   const m=suggest(b),r=m&&move(b,m.a,m.b,{record:false});
-   if(!r?.valid)break;
-   b=r.state
-  }
-  if(b.status==='won'&&b.moves>=3)return {...shared,board,variant}
- }
- return shared
-}
+// The day's counters, and how Today's File went. The table decides the board, never the save.
 export function today(s,index=dayIndex()){
- if(s.day?.id===index){
-  if(s.day.variant==null)Object.assign(s.day,{variant:0,subject:'A file from the old office arrived this morning.',bonus:'Win using a fold · +25 coins',stamped:false});
-  return s.day;
- }
- return s.day={id:index,...dailyFor(s,index),attempts:0,best:0,won:false,claimed:[],pieces:0,made:0,combo:0,wins:0,paired:0,fired:0};
+ const f=fileOn(index);
+ if(s.day?.id!==index)return s.day={id:index,...f,attempts:0,best:0,spare:0,won:false,stamped:false,claimed:[],pieces:0,made:0,combo:0,wins:0,paired:0,fired:0};
+ // A daily puzzle from before Today's File steps aside, unless it is half played.
+ if(!isFile(s.day,index)&&!oldCase(s,index)){Object.assign(s.day,f,{attempts:0,best:0,spare:0,won:false});delete s.day.subject;delete s.day.bonus}
+ return s.day;
 }
 export function tasks(day){
  return [
@@ -202,7 +183,7 @@ export const BADGES=[
  ['Full of confetti','Make 5 Confetti Bombs',s=>s.stats.prisms,5],
  ['Paper storm','Reach a 5× cascade',s=>s.stats.bestChain,5],
  ['Fold together','Use 10 companion skills',s=>s.stats.skills,10],
- ['Morning editions','Win 3 daily puzzles',s=>s.stats.dailies,3],
+ ['Morning editions','Solve 3 daily files',s=>s.stats.dailies,3],
  ['Paper parade','Clear 2,500 pieces',s=>s.stats.clears,2500],
  ['Friends in folds','Find six companions',s=>Object.keys(s.companions).length,6],
  ['Master binder','Earn 150 stars',totalStars,150],
@@ -245,19 +226,28 @@ export function finishBoard(s,b,index=dayIndex()){
  if(s.mode==='trial')return true;
  if(b.status==='lost'){if(s.mode==='journey'){dropStep(s,b);delete b.superConfetti}return true}
  delete b.lostStreak;delete b.lostCaught;
- const d=today(s,index);if(s.mode==='challenge'&&b.day!==index)return true;d.wins++;s.stats.score+=b.score;
- if(s.mode==='challenge'){
-  if(b.day===d.id){
-   b.personalBest=b.score>d.best;d.best=Math.max(b.score,d.best);
-   if(!d.stamped&&b.foldUsed){b.stampBonus=25;d.stamped=true}
-   if(!d.won){
-    d.won=true;s.stats.dailies++;
-    s.days.run=s.days.last===index-1?s.days.run+1:1;
-    s.days.last=index;s.days.best=Math.max(s.days.best,s.days.run);
-    b.reward=70+Math.min(5,s.days.run)*10;
-   }
-   b.reward+=b.stampBonus||0;
+ const d=today(s,index),file=s.mode==='challenge'&&isFile(b,b.day);
+ // Midnight can pass during a file. The board in hand still counts for the day it belongs to.
+ if(s.mode==='challenge'&&b.day!==index&&!(file&&b.day===index-1))return true;
+ d.wins++;s.stats.score+=b.score;
+ if(file){
+  const now=b.day===d.id,spare=ownMoves(b),first=now?!d.won:s.days.last<b.day;
+  if(now){
+   b.personalBest=beats({spare,score:b.score},d.won?{spare:d.spare||0,score:d.best}:null);
+   if(b.personalBest){d.best=b.score;d.spare=spare}
+   d.won=true;
   }
+  if(first){s.stats.dailies++;s.days.last=b.day;b.reward=FILE_PAY}
+ }else if(s.mode==='challenge'){
+  // The last Case of the Day, begun before Today's File replaced it. It pays what it promised.
+  if(!d.stamped&&b.foldUsed){b.stampBonus=25;d.stamped=true}
+  if(s.days.last!==index){
+   s.stats.dailies++;
+   s.days.run=s.days.last===index-1?s.days.run+1:1;
+   s.days.last=index;s.days.best=Math.max(s.days.best,s.days.run);
+   b.reward=70+Math.min(5,s.days.run)*10;
+  }
+  b.reward+=b.stampBonus||0;
  }else{
   const n=b.level,old=s.stars[n]||0,stars=starsFor(b);
   b.first=!old;

@@ -29,7 +29,8 @@ const KINDS={
  bosses:[1,2,n=>n>1?'Beat '+n+' bosses, old or new':'Beat a boss, old or new',s=>s.highest>10],
  wins:[10,10,n=>'Win '+n+' levels',()=>true],
  stars:[20,20,n=>'Earn '+n+' stars, replays count',()=>true],
- dailies:[2,2,n=>'Win '+n+' daily puzzles',s=>s.highest>=90&&isOpen(s,'daily')]
+ // Today's File is a treat, never homework. Weeks that already had this goal can still finish it.
+ dailies:[2,2,n=>'Solve '+n+' daily files',()=>false]
 };
 const SETS=[['clears','made','fired'],['paired','skills','bosses'],['wins','stars','dailies']];
 const mix=n=>{n=Math.imul(n^n>>>15,0x2c1b3c6d);n=Math.imul(n^n>>>12,0x297a2d39);return (n^n>>>15)>>>0};

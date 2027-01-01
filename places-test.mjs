@@ -76,7 +76,7 @@ for(const v of routes)assert.ok(BACK[v]);
   const before=at(f.at,{...open});
   if(DATED.includes(f.id)&&DATED.every(id=>!isOpen(before,id)))assert.equal(closedFeature(before,{action:'events'}).id,f.id);
   open[f.id]=f.at;const t=at(f.at,{...open}),p=pages(t),all=Object.entries(p).filter(([k])=>k==='Events'?!closedFeature(t,{action:'events'}):!['HQ','My things'].includes(k)||isOpen(t,'hq')).map(x=>x[1]).join('');
-  for(const [id,button] of Object.entries({payday:{action:'paydays'},gold:{action:'collection'},stamps:{action:'album'},trips:{action:'eb-open',view:'expeditions'},mail:{action:'mail'},daily:{action:'start-daily'},races:{action:'rivals'},events:{action:'eb-open',view:'revenge'},shifts:{action:'shift'},games:{action:'game'}}))if(isOpen(t,id))assert.ok(has(all,button),id+' at level '+f.at);
+  for(const [id,button] of Object.entries({payday:{action:'paydays'},gold:{action:'collection'},stamps:{action:'album'},trips:{action:'eb-open',view:'expeditions'},mail:{action:'mail'},daily:{action:'daily'},races:{action:'rivals'},events:{action:'eb-open',view:'revenge'},shifts:{action:'shift'},games:{action:'game'}}))if(isOpen(t,id))assert.ok(has(all,button),id+' at level '+f.at);
   if(isOpen(t,'shredder'))assert.match(p.Events,/Case of the Week/);
   if(isOpen(t,'hq'))assert.ok(has(all,{action:'eb-open',view:'shredder'}),'rosettes at level '+f.at);
   if(isOpen(t,'hq'))assert.ok(has(all,{action:'medals'})!==isOpen(t,'gold'),'medals at level '+f.at);

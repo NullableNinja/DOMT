@@ -27,6 +27,7 @@ Ten or more features were open by level 6, and several cards carried two or thre
 | 7 | Tools and the shop | Gifts go in the desk and are counted on the card |
 | 13 | Punch clock on Home, with the time card | No stamps |
 | 19 | Coworker gauge and Staff | Hires wait and are named on the card |
+| 20 | Today's File, no card. A row on the punch clock's card and a card on Events | No row |
 | 21 | Payday, no card. It is the next stop after the second boss | Rooms wait |
 | 29 | Case of the Week, at the top of Events | Nothing is collected. The save key is still `shredder` |
 | 36 | Super Confetti | Streak counts and the effect works, without labels |
@@ -36,14 +37,14 @@ Ten or more features were open by level 6, and several cards carried two or thre
 | 64 | Gold seals | Pays quietly if earned, count on the card |
 | 72 | Trips, wardrobe, profile | Tiles say when they open |
 | 78 | After Hours, Night Mail, Misprints | Letters wait |
-| 86 | Case of the Day and errands | Tab says when it opens |
+| 86 | Errands | Row on Events says when they open |
 | 93 | Redline's races | Tile says when it opens |
 | 102 | Weekly contests, under Weekly extras on Events | Tiles say when they open |
 | 109 | Extra shifts | Tab says when it opens |
 | 123 | Mini games | Row on Events says when it opens |
 | 129 | Weekly goals | Row on Events says when it opens |
 
-Daily, races, events and shifts come last because their boards use rules from later levels. At level 24 a daily puzzle has 2.2 untaught rules on average, and 15% have none. At level 90 that is 0.75 and 62%. These figures use the campaign before its rules were spread out, so check them again after that change.
+Races, events and shifts come last because their boards use rules from later levels. Today's File can come early because its boards only use what levels 1 to 20 teach.
 
 ## How an introduction is timed
 
@@ -51,7 +52,7 @@ Daily, races, events and shifts come last because their boards use rules from la
 - Never on a boss level or a level ending in 1 or 5.
 - Never when the next level opens with its own card (a new rule, fold or boss). It waits for the next calm level.
 - Always at least 6 levels after the previous introduction, even after a wait. So later ones can slide, and tab labels move with them.
-- Shuffle and Payday open at their level on their own (`QUIET_START`). They are never written to the save marker. Their two cards made room for the punch clock, so a new player sees three cards by level 28 instead of four.
+- Shuffle, Today's File and Payday open at their level on their own (`QUIET_START`). They are never written to the save marker. Their two cards made room for the punch clock, so a new player sees three cards by level 28 instead of four.
 - On levels 1–10 nothing opens over the board. New powers get a paper label (`labels.mjs`), and only the crate at 4, the fold at 5 and the boss at 10 open with a card.
 - Free-retry help after two losses is the one exception. It is only a button on the loss sheet.
 - The install link stays in the Drawer and never prompts.
@@ -66,13 +67,28 @@ Coin pieces (`coins.mjs`) start at level 26 with one line on the opening card. U
 
 ## Events
 
-The Events page (`events-ui.mjs`) lists today, this week and this month. It opens at level 29 with the Case of the Week (`caseweek.mjs`) as its one headline. Goals and the two contests fold into Weekly extras, and only the next closed feature is listed. It links to the existing daily, Employee of the Week and Redline's Revenge screens. `events.mjs` holds the rules and `minigames.mjs` the three games.
+The Events page (`events-ui.mjs`) lists today, this week and this month. It opens at level 29 with the Case of the Week (`caseweek.mjs`) as its one headline. Goals and the two contests fold into Weekly extras, and only the next closed feature is listed. It links to the existing errands, Employee of the Week and Redline's Revenge screens. `events.mjs` holds the rules and `minigames.mjs` the three games.
 
 `save.events = {cards, weeks, best, met}` is optional. Cards are filed by local month and weeks by local Monday, and neither is ever removed, so a clock that moves finds its old entry and each prize is paid once. Prizes left on an older card or week are paid at the next start. A week stores its three goals on the first visit. Practice never counts.
 
 The punch clock (`punch.mjs`) shows the same time card on Home. The first win of a local day stamps it. Prizes are at 2, 7, 12, 18 and 24 stamps. Players part way through the older order get the clock as their next introduction.
 
 Players with the whole old office, or past level 200 when these arrived, get all three at once and see a single card (`newsDue`).
+
+## The weekly story, a page a day
+
+Items, totals and prizes are paid at once. Only the reading waits: page one is out on Monday and page six on Saturday (`pages.mjs`). Somebody who starts late reads everything they have earned. How far they have read is a bookmark on this device, `unfolded-page-v1` = `{week, page}`, and never part of the save. Home says "A new page" when one comes out. Finished weeks stay in Back issues, worked out from `save.benefits.case.weeks`, so nothing new is saved. New stories go at the end of `caseweek-story.mjs`.
+
+## Today's File
+
+One small board for each local date, the same for everybody. `today-table.mjs` holds the level and deal for each day and `tools/today-file.mjs` makes it. File 1 is 1 January 2027, and there are 400. After the last one the table starts again, so add more before February 2028: `node tools/today-file.mjs 800`. Never change a day that is already in it, or links sent for that day stop matching.
+
+- The first win pays 80 coins. Another go is free, and the best result stands: moves to spare, then points. There is no run of days, and no goal asks for it.
+- No coworker, tools, rank or equipment, and only the two folds taught by level 20.
+- `save.day` keeps its shape and gains `spare`. The board in it is checked against the table every time.
+- A file begun before midnight can be finished and pays for its own day.
+- It replaced the Case of the Day. One that was half played on the day of the update can be finished for its old prize. Wins count toward Morning editions as before, and unused Excused days are bought back for 80 coins each.
+- A link is `#file/t<day>/<score>/<moves to spare>/<coworker>`. Links to past days are practice, and the older `c` and `d` links still open.
 
 ## Saves
 
