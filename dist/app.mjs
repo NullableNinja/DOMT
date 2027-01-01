@@ -77,7 +77,8 @@ import {prepPath,nextStop,stopHere,skipStop,worldDue,worldSeen,finishesFloor} fr
 import {worldScreen} from './world.mjs';
 import {collectCoins,hasCoins} from './coins.mjs';
 import {collectItems,caseNews,caseNewsSeen} from './caseweek.mjs';
-import {pieceItem,pieceLabel,caseNote,caseCounter,bumpCounter,caseLine,caseNewsCard} from './caseweek-ui.mjs';
+import {openPages,readPages,readPage} from './pages.mjs';
+import {pieceItem,pieceLabel,caseNote,caseCounter,bumpCounter,caseLine,pageTold,backPage,caseNewsCard} from './caseweek-ui.mjs';
 import {bossArt,hudPose,wasHit,flinch,strike,rage,clearBoss,load as loadBoss} from './boss-art.mjs';
 import {praise,showPraise,popPoints,rollScore,scoreSlip} from './points.mjs';
 import {playPowers,playFrame,comboName} from './effects.mjs';
@@ -616,7 +617,7 @@ function navigate(next){
  tab=next;selected=booster=down=null;hints=[];closeModal();render();window.scrollTo(0,0)
 }
 function initialize(){
- init(save);today(save);prepareExtras(save);prepBenefits(save);prepSchedule(save);prepPath(save);eventNote=[prepEvents(save),vend(save)].filter(Boolean).join(' · ');
+ init(save);today(save);prepareExtras(save);prepBenefits(save);openPages(save);prepSchedule(save);prepPath(save);eventNote=[prepEvents(save),vend(save)].filter(Boolean).join(' · ');
  if(save.journey?.status==='playing'){
   if(save.streak>=10&&!save.stars[save.journey.level])save.journey.superConfetti=true;
   else delete save.journey.superConfetti;
@@ -754,7 +755,8 @@ function render(){
  });
  switch(tab){
  case 'benefits':renderBenefits();break;
- case 'events':$('main').innerHTML=eventsPage(save,creature);break;
+ case 'events':$('main').innerHTML=eventsPage(save,creature);readPages(save);break;
+ case 'issues':$('main').innerHTML=backPage(save,creature);break;
  case 'game':renderGame();break;
  case 'things':$('main').innerHTML=thingsPage(save,creature);break;
  case 'showtime':$('main').innerHTML=theaterSample(theaterId,creature);break;
@@ -1607,6 +1609,7 @@ function showResult(){
     '<button class="primary" data-action="pairs">Try another pair</button>'+pair(plain('retry','Replay this pair'),plain('map','Map'))+'</div>');
   return;
  }
+ if(win)readPage(save,pageTold(save,s));
  const stars=win?starsFor(s):0,page=Math.floor((s.level-1)/10),finale=campaign&&s.level===CAMPAIGN_LENGTH&&win,finished=win&&campaign&&s.level%10===0;
  const summary=win?(trial?'Practice complete. Your journey is saved.':day?s.day!==dayIndex()?'This edition has ended. A new puzzle is ready.':s.reward?'The edition is in print! You’ve won '+save.days.run+' '+(save.days.run===1?'day':'days')+' in a row.':'Your best score today is '+save.day.best.toLocaleString()+'.':replay?'Best score · '+save.bests[s.level]?.toLocaleString()+' · '+save.stars[s.level]+' stars':finished&&page<REGIONS.length?CHAPTERS[page].end:s.level>REGIONS.length*10?'One more page in your endless volume.':((s.gift||s.level%10===9)?pageLine(page,chaptersDone(save,page)):'One more piece of the office restored.')):'';
  // Loot from a feature nobody has met yet is banked now and shown on that feature's card.
@@ -1823,6 +1826,8 @@ document.addEventListener('click',e=>{let b=e.target.closest('[data-action]');if
   case 'next-test':nextTest();break;
   case 'chapters':browseChapters(mapPage);break;
   case 'journal':browseChapters();break;
+  case 'back-issues':navigate('issues');break;
+  case 'storybook':navigate('storybook');break;
   case 'read-new':{
    const id=+b.dataset.page;
    browseChapters(id);

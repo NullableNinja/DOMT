@@ -10,9 +10,10 @@ import {STORIES} from './caseweek-story.mjs';
 
 const localDay=(d=new Date())=>Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000;
 export const thisWeek=(day=localDay())=>weekOf(day);
-// The first story starts on Monday, 4 January 2027. After twelve weeks they come round again.
+// The first story starts on Monday, 4 January 2027. After the last one they come round again.
+// Weeks before that ran when there were twelve, and keep the story they had.
 const FIRST=weekOf(Date.UTC(2027,0,4)/86400000);
-export const storyAt=week=>STORIES[((week-FIRST)%STORIES.length+STORIES.length)%STORIES.length];
+export const storyAt=week=>{const n=week<FIRST?12:STORIES.length;return STORIES[((week-FIRST)%n+n)%n]};
 export const isRerun=week=>week>=FIRST+STORIES.length;
 
 export const ITEMS=3;

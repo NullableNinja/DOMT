@@ -5,7 +5,7 @@ import {cardView,freshStamp,prizeText,monthOf,days} from './events.mjs';
 import {timeCard} from './events-ui.mjs';
 import {isOpen} from './schedule.mjs';
 import {caseView,LAST} from './caseweek.mjs';
-import {itemArt} from './caseweek-ui.mjs';
+import {itemArt,caseShort} from './caseweek-ui.mjs';
 import {dayIndex} from './progress.mjs';
 
 // Drawn here so it stays sharp at any size. The hands show the real time.
@@ -39,7 +39,7 @@ export function punchClock(s,{date=new Date()}={}){
 export function punchSheet(s,draw,date=new Date()){
  const day=dayIndex(date),c=story(s,day);
  return '<div class="pc-sheet"><h2>Punch clock</h2><div class="pc-pip">'+draw(0)+'<p>'+pipSays(s,day)+'</p></div>'+timeCard(s,draw,'red',date)+
-  (c?'<button class="pc-case" data-action="events">'+itemArt(c.story.id)+'<span><b>'+c.story.title+'</b><span class="tb-bar"><i style="width:'+c.n/LAST*100+'%"></i></span><small>'+(c.next?c.n+' of '+LAST+' '+c.story.many:'Case closed')+'</small></span></button>':'')+'</div>';
+  (c?'<button class="pc-case" data-action="events">'+itemArt(c.story.id)+'<span><b>'+c.story.title+'</b><span class="tb-bar"><i style="width:'+c.n/LAST*100+'%"></i></span><small>'+caseShort(s,day)+'</small></span></button>':'')+'</div>';
 }
 // Ka-chunk, once for each new stamp, when the clock is really on screen.
 export function playClock(root,s,{sound,buzz,motion}){
