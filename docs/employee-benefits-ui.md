@@ -1,5 +1,7 @@
 # Employee Benefits · UI integration
 
+> The Benefits page, the Drawer and After Hours closed in the next update. See [where things live](where-things-live.md). The screens, actions and save rules below still apply.
+
 This handoff covers v2.4 of Dept. of Matching Things. Tommy and Claude can change the screens without moving the player's save or rewriting the puzzle resolver. The GitHub integration branch is `codex/employee-benefits-v2.4`, based on `899bc1a`. Keep the review diff on a separate branch until Tommy approves promotion.
 
 ## Where to work
@@ -22,7 +24,7 @@ On GitHub, edit the served files in `dist/` and run `node make-worker.mjs` from 
 ## Save contract
 
 - Leave the Pages key `unfolded-save-v1` and private preview key `domt-playtest-v21` in place. Each inline theme read in the HTML must match its application. Keep the recovery ledger, app manifest ID, scope, start URL, database migration and the current origin. A different host or browser profile can require explicit JSON transfer.
-- Save schema 2 accepts older files without `benefits`. The local vault build is 2.6. Increase the numeric build on a future update so it retains an upgrade checkpoint. Keep any loaded, active journey intact, including legacy endless boards. Only a fresh deal or restart should replace it.
+- Save schema 2 accepts older files without `benefits`. The local vault build is 2.6.1. Increase the numeric build on a future update so it retains an upgrade checkpoint. Keep any loaded, active journey intact, including legacy endless boards. Only a fresh deal or restart should replace it.
 - Separate awarded state under `benefits` from `trial`. Preserve weekly move transcripts, trips and earned rewards during UI changes. A completed weekly move and its reward are persisted together. Keep practice free of item costs and earned progress.
 - The private preview uses `data-cloud="enabled"` with an authenticated API. The Pages branch leaves the flag off, since static hosting cannot serve that API. Never cache API responses or enable the flag on a static site.
 - Regenerate `index.html` import map, `sw.js` and `download.mjs` with the script. Avoid manual merge resolutions in the generated sections. Preserve named relative module imports and local CSS asset URLs for the offline copy.

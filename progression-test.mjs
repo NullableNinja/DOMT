@@ -8,7 +8,13 @@ import {
   totalStars,chaptersDone,BADGES,CHAPTERS,GIFTS,MOVES
 } from './dist/progress.mjs';
 import {REGIONS,VOLUMES,bossFor} from './dist/office.mjs';
-import {bookMap,dailyView,journal,pageLine,picture,storyPage,worldStyle} from './dist/book.mjs';
+import {storeyHTML} from './dist/map.mjs';
+import {homeView} from './dist/home.mjs';
+import {prepareExtras} from './dist/overtime.mjs';
+import {prepBenefits} from './dist/benefits.mjs';
+import {prepSchedule} from './dist/schedule.mjs';
+import {prepPath} from './dist/stops.mjs';
+import {dailyView,journal,pageLine,picture,storyPage,worldStyle} from './dist/book.mjs';
 
 const DAY=21000;
 const fresh=(overrides={})=>init({
@@ -18,8 +24,8 @@ const fresh=(overrides={})=>init({
 const restore=s=>init(JSON.parse(JSON.stringify(s)));
 const starsThrough=n=>Object.fromEntries(Array.from({length:n},(_,k)=>[k+1,2]));
 const creature=i=>'<i data-sprite="'+i+'"></i>';
-const map=(s,i)=>bookMap(s,i,creature);
-const stops=html=>html.match(/<button class="stop [^>]+>/g)||[];
+const map=(s,i)=>{const t=structuredClone(s);prepareExtras(t);prepBenefits(t);prepSchedule(t);prepPath(t);return homeView(t,creature)+storeyHTML(t,i,creature)};
+const stops=html=>html.match(/<button class="mp-stop[^>]*data-level="\d+"[^>]*>/g)||[];
 const cleared=frames=>frames.filter(f=>f.kind==='clear');
 const pieces=frames=>cleared(frames).reduce((n,f)=>n+f.indices.length,0);
 function start(s,level,index=DAY,options={}){
@@ -267,11 +273,11 @@ test('a prior-day cascade does not complete a new errand on a resumed board',()=
 
 test('chapter maps lock future stops, mark the active board and label rotating guardians',()=>{
   const s=fresh();
-  start(s,1);assert.match(map(s,0),/Play · Level 1/);
+  start(s,1);assert.match(map(s,0),/Play level 1</);
   s.journey.introduced=true;
-  assert.match(map(s,0),/Continue · Level 1/);
-  assert.match(map(s,1),/Close the previous case file/);
-  assert.ok(stops(map(s,1)).every(x=>x.includes('disabled')));
+  assert.match(map(s,0),/Continue level 1</);
+  assert.match(map(s,1),/Level 11 opens when you beat level 10\./);
+  assert.ok(stops(map(s,1)).every(x=>x.includes('map-locked')));
   assert.equal(new Set(CHAPTERS.map((_,i)=>worldStyle(i))).size,6);
   assert.equal(CHAPTERS.length,CAMPAIGN_LENGTH/10);assert.equal(REGIONS.length,CAMPAIGN_LENGTH/10);
   assert.equal(new Set(REGIONS.map(r=>r.name)).size,CAMPAIGN_LENGTH/10);
@@ -281,19 +287,18 @@ test('chapter maps lock future stops, mark the active board and label rotating g
     s.highest=level;s.stars=starsThrough(level-1);
     const html=map(s,page),buttons=stops(html);
     assert.equal(buttons.length,10);assert.doesNotMatch(html,/undefined|NaN/);
-    assert.equal(buttons.filter(x=>x.includes('cleared')).length,9);
-    assert.equal(buttons.filter(x=>x.includes('disabled')).length,0);
-    assert.match(buttons[9],/now guardian-stop/);
+    assert.equal(buttons.filter(x=>/, \d stars?/.test(x)).length,9);
+    assert.equal(buttons.filter(x=>x.includes('map-locked')).length,0);
+    assert.match(buttons[9],/boss/);assert.match(buttons[9],/ready"/);
     assert.ok(buttons[9].includes('data-level="'+level+'"'));
-    assert.ok(html.includes('Face '+BOSSES[makeLevel(level).boss].name));
-    if(page>=CHAPTERS.length)assert.ok(html.includes('Endless · Volume '+(page-CHAPTERS.length+1)));
+    assert.ok(buttons[9].includes(BOSSES[makeLevel(level).boss].name));
+    if(page>=CHAPTERS.length)assert.ok(html.includes('Volume '+(page-CHAPTERS.length+1)));
     else{
-      assert.ok(html.includes(VOLUMES[Math.floor(page/5)]));
       assert.ok(html.includes(REGIONS[page].name));
       const boss=bossFor(makeLevel(level));
       assert.equal(CHAPTERS[page].face,'“'+boss.intro+'”');
       assert.equal(CHAPTERS[page].end,boss.defeat);
-      if(level===CAMPAIGN_LENGTH)assert.match(html,new RegExp('<b>'+CAMPAIGN_LENGTH+'</b>'));
+      if(level===CAMPAIGN_LENGTH)assert.match(html,new RegExp('>'+CAMPAIGN_LENGTH/1000+',?000<'));
     }
   }
 });
@@ -318,7 +323,7 @@ test('story panels, restoration scenes and supply milestones reveal at the right
   }
   assert.deepEqual(s.boosts,{cut:6,cross:4,prism:4});
   assert.deepEqual(s.milestones,{'0-3':true,'0-6':true,'0-10':true});
-  assert.match(journal(s,false),new RegExp('10 of '+CAMPAIGN_LENGTH.toLocaleString('en-US')+' cases filed · 30 stars'));
+  assert.match(journal(s,false),new RegExp('1 of '+CHAPTERS.length+'[\\s\\S]*10 levels won, 30 stars'));
   assert.doesNotMatch(picture(s,{level:10,first:false}),/inking|inked/);
 });
 
@@ -341,7 +346,7 @@ test('play across all four finales, all milestones in chapter 100 and the first 
     }
     if(level===300){
       assert.ok(b.medals.includes('Signed and filed'));
-      assert.match(map(s,30),/Play · Level 301/);
+      assert.match(map(s,30),/Play level 301</);
     }
     if(level>300)assert.equal(b.equipment,undefined);
     if(level<=CAMPAIGN_LENGTH){
@@ -352,7 +357,7 @@ test('play across all four finales, all milestones in chapter 100 and the first 
       if(at===10)assert.match(picture(s,b),/world bound inked/);
       if(level===1000){
         assert.ok(storyPage(s,99).includes(CHAPTERS[99].end));
-        assert.match(map(s,100),/Play · Level 1001/);
+        assert.match(map(s,100),/Play level 1,001</);
       }
     }else{
       assert.equal(picture(s,b),'');assert.equal(b.gift,undefined);
@@ -361,7 +366,7 @@ test('play across all four finales, all milestones in chapter 100 and the first 
     assert.equal(s.boosts.prism,prisms+(b.gift==='prism'?1:0)+Number(s.streak===10));
     const album=journal(s,false),bound=Math.min(CAMPAIGN_LENGTH,level);
     assert.equal((album.match(/world bound/g)||[]).length,Math.floor(bound/10));
-    assert.ok(album.includes(bound.toLocaleString('en-US')+' of '+CAMPAIGN_LENGTH.toLocaleString('en-US')+' cases filed · '+totalStars(s)+' stars'));
+    assert.ok(album.includes(bound.toLocaleString('en-US')+' levels won, '+totalStars(s).toLocaleString('en-US')+' stars'));
     assert.ok(s.medals[11]);
   }
 });

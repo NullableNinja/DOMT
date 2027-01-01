@@ -5,7 +5,8 @@ import {COLORS,REGIONS} from './engine.mjs';
 import {DEPARTMENTS,VOLUMES,officeStatus} from './office.mjs';
 import {bonusInfo} from './bonus.mjs';
 import {stampArt} from './album.mjs';
-import {dies,hasDie,cycle} from './benefits.mjs';
+import {dies,hasDie} from './benefits.mjs';
+import {nextRose} from './caseweek.mjs';
 import {rosette,foil} from './benefits-ui.mjs';
 import {ownsPrint,printArt,printInfo,secretAt} from './overtime.mjs';
 import {assignments,orders} from './orders.mjs';
@@ -37,12 +38,12 @@ const SETS=[
   name1:i=>BADGES[i][0],hint:i=>BADGES[i][1],more:(s,i)=>BADGES[i][1],progress:(s,i)=>[Math.min(BADGES[i][3],BADGES[i][2](s)),BADGES[i][3]],art:medalArt,known:true,pay:{prism:3}},
  {id:'stamps',name:'Stamps',feature:'stamps',how:'Beat a boss, win its bonus case, keep the stamp.',vol:5,total:REGIONS.length,ids:v=>range(5,v*5+1),has:(s,n)=>!!s.stamps[n],
   name1:n=>bonusInfo(n).stamp,hint:(n,s)=>s.stars[n*10]?'Bonus case ready':'Beat level '+n*10,art:(n,d,s)=>stampArt(n,s.stamps[n]),pay:{prism:1}},
- {id:'rosettes',name:'Rosettes',feature:'shredder',how:'Destroy 24 obstacles before the Shredder resets. A new one every three days.',ids:()=>range(6),has:(s,i)=>hasDie(s.benefits,i),
-  name1:i=>dies[i],hint:i=>{const days=(i-cycle()%6+6)%6*3-dayIndex()%3;return days>0?'Back in '+days+(days===1?' day':' days'):'In the Shredder now'},ready:(s,i)=>cycle()%6===i,art:i=>rosette(i),pay:{coins:100,prism:1},go:['eb-open','Open the Shredder','data-view="shredder" data-demo="0"']},
+ {id:'rosettes',name:'Rosettes',feature:'shredder',how:'Finish a Case of the Week to earn one.',ids:()=>range(6),has:(s,i)=>hasDie(s.benefits,i),
+  name1:i=>dies[i],hint:(i,s)=>nextRose(s.benefits)===i?'Next one up':'From a later case',ready:(s,i)=>nextRose(s.benefits)===i,art:i=>rosette(i),pay:{coins:100,prism:1},go:['events','Open Events','']},
  {id:'seals',name:'Gold seals',feature:'seals',how:'Meet the extra goal on a level marked ✪. Replays count.',vol:50,total:SEALS.length,ids:v=>SEALS.filter(l=>Math.floor((l-1)/50)===v),has:(s,l)=>!!s.mastery?.[l],
   name1:l=>orders[assignments[l]].name,hint:(l,s)=>'Level '+l,more:(s,l)=>orders[assignments[l]].text+' on level '+l,ready:(s,l)=>s.highest>=l,art:sealArt,known:true,pay:{cross:1},go:l=>['map-level','Play level '+l,'data-level="'+l+'"']},
- {id:'pips',name:'Where’s Pip?',feature:'mail',how:'Finish a chapter, then lift the flaps in its Storybook pop-up.',vol:5,total:REGIONS.length,ids:v=>range(5,v*5+1),has:(s,n)=>!!s.extras.found[n],
-  name1:n=>REGIONS[n-1]?.name||'Chapter '+n,hint:(n,s)=>s.stars[n*10]?'Pop-up ready':'Finish chapter '+n,ready:(s,n)=>!!s.stars[n*10],art:pipArt,pay:{cut:1},go:n=>['read-new','Open the pop-up','data-page="'+(n-1)+'"']},
+ {id:'pips',name:'Where’s Pip?',feature:'mail',how:'Finish a world, then lift the flaps in its Storybook pop-up.',vol:5,total:REGIONS.length,ids:v=>range(5,v*5+1),has:(s,n)=>!!s.extras.found[n],
+  name1:n=>REGIONS[n-1]?.name||'World '+n,hint:(n,s)=>s.stars[n*10]?'Pop-up ready':'Finish world '+n,ready:(s,n)=>!!s.stars[n*10],art:pipArt,pay:{cut:1},go:n=>['read-new','Open the pop-up','data-page="'+(n-1)+'"']},
  // Months never run out and none can be missed: any twelve seals finish the set.
  {id:'months',name:'Month seals',feature:'card',how:'Play on '+CARD.at(-1)[0]+' days in one month. Any days count.',goal:12,ids:s=>[...new Set([...seals(s),thisMonth()])],has:(s,n)=>seals(s).includes(n),
   name1:n=>MONTHS[n%12]+' '+Math.floor(n/12),hint:(n,s)=>cardView(s).list.length+' of '+CARD.at(-1)[0]+' days this month',ready:()=>true,art:n=>monthSeal(n),known:true,pay:{prism:3},go:['events','Open Events','']},
@@ -125,7 +126,7 @@ const cover=(x,draw,s)=>{
 };
 export function albumPage(s,draw){
  const open=SETS.filter(x=>setOpen(s,x)),found=open.reduce((n,x)=>n+ownedIn(s,x).length,0);
- return '<section class="sh-page cl">'+pageHead('Collection',{small:found+' found'})+
+ return '<section class="sh-page cl">'+pageHead('Collection',{small:found+' found',back:'things',label:'Back to My things'})+
   '<div class="cl-sets">'+[...open,...SETS.filter(x=>!setOpen(s,x))].map(x=>{
    if(!setOpen(s,x))return '<div class="sh-card cl-set later"><span class="cl-art '+x.id+'" aria-hidden="true">'+x.art((x.goal?x.ids(s):x.ids(0))[0]??x.ids()[0],draw,s)+'</span><b>'+x.name+'</b><small>'+opensText(s,x.feature)+'</small></div>';
    const {found:n,total}=countSet(s,x.id),ready=readyIn(s,x);

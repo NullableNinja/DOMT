@@ -8,7 +8,7 @@ import {prepareExtras} from './dist/overtime.mjs';
 import {prepSchedule,isOpen,closedFeature} from './dist/schedule.mjs';
 import {makeLevel,extendBoard,finale,legalMoves,move} from './dist/engine.mjs';
 import {encodeSave,readSave} from './dist/transfer.mjs';
-import {ballArt,ballButton,ballRow,emptyRow,aboutBall} from './dist/ball.mjs';
+import {ballArt,ballButton,ballRow,caughtRow,keepRow,aboutBall} from './dist/ball.mjs';
 import {SET_IDS,albumPage,setPage,setTop,parseSet,countSet,rewardState,claimSet,rewardsReady,ownedItems,queueFinds,nextFind,dropFind,foundCard,itemTarget,itemCard} from './dist/collect.mjs';
 import {LOST,lostArt} from './dist/lostart.mjs';
 import {PAPERS,OUTFITS,MOVE_PRICES,movePrice,offersMoves,buyMoves,buy,usePaper,paperOf,owns,ownMoves,validRewards,keepsRewards} from './dist/spend.mjs';
@@ -28,10 +28,10 @@ for(let n=0;n<=10;n++)assert.equal((ballArt(n).match(/class="lit/g)||[]).length,
 assert.equal((ballArt(7,6).match(/fresh/g)||[]).length,1);
 assert.match(ballArt(10),/sc-art on/);assert.doesNotMatch(ballArt(9),/sc-rays/);
 {const early=fresh(5,{streak:4,schedule:{open:{}}}),s=fresh(147,{streak:4});
- assert.ok(!isOpen(early,'streak'));assert.equal(ballButton(early)+ballRow(early,3)+emptyRow(early,3),'');
+ assert.ok(!isOpen(early,'streak'));assert.equal(ballButton(early)+ballRow(early,3)+caughtRow(early,{lostStreak:3})+keepRow(early,{lostStreak:3}),'');
  assert.match(ballButton(s),/data-action="streak"[^>]*4 of 10/);assert.match(ballRow(s,3),/4 of 10/);assert.match(ballRow(s,3),/ fresh/);
  s.streak=10;assert.match(ballRow(s,9),/It’s on!/);s.streak=14;assert.match(ballRow(s,13),/Still on!/);assert.match(ballButton(s),/Super Confetti is on/);
- s.streak=0;assert.match(emptyRow(s,6),/Your next new win/);assert.equal(emptyRow(s,0),'');clean(aboutBall(s));}
+ s.streak=5;assert.match(caughtRow(s,{lostStreak:12}),/Pip caught it at 5[^]*start with a Rocket/);assert.equal(caughtRow(s,{}),'');clean(aboutBall(s));}
 
 // Extra moves: 40, 80, 160, then no more. A board keeps them through a move and a saved file.
 {const s=fresh(60,{coins:1000});let b=s.journey;
@@ -100,3 +100,11 @@ assert.equal(closedFeature(fresh(5,{schedule:{open:{}}}),{action:'collection'})?
 // A win with bought moves files one star and still counts toward the ball.
 {const s=fresh(60,{streak:2}),b=s.journey;Object.assign(b,{moves:5,boughtMoves:5,status:'won'});finishBoard(s,b);assert.equal(s.stars[60],1);assert.equal(s.streak,3)}
 console.log('Ball, album and coin uses passed: 10 tiles, '+SET_IDS.length+' sets, '+PAPERS.length+' papers, '+OUTFITS.length+' outfits, 3 move packs.');
+
+// Paying to keep going brings the whole streak back. Losing again without paying costs one step, not two.
+{const {finishBoard:done}=await import('./dist/progress.mjs');
+ for(const streak of [4,12]){const s=fresh(60,{streak}),b=s.journey;s.coins=500;b.moves=0;b.status='lost';done(s,b);
+  const step=streak===12?5:0;assert.equal(s.streak,step);assert.equal(b.lostStreak,streak);assert.equal((await roundtrip(s)).journey.lostStreak,streak);
+  const on=buyMoves(s,b,extendBoard);s.journey=on;assert.equal(s.streak,streak);assert.equal(on.lostStreak,undefined);assert.equal(!!on.superConfetti,streak>=10);await roundtrip(s);
+  on.status='lost';on.moves=0;done(s,on);assert.equal(s.streak,step);assert.equal(on.lostStreak,streak);
+  const again=buyMoves(s,on,extendBoard);s.journey=again;again.status='won';done(s,again);assert.equal(s.streak,streak+1);assert.equal(again.lostStreak,undefined)}}

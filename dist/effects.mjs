@@ -1,5 +1,6 @@
 // Rendering only. Consume resolved engine frames, without changing tiles or random seeds.
 import {materialTone} from './art.mjs';
+import {pieceBurst,BURST_MS} from './looks.mjs';
 const paper=['#ff6858','#4bc2fe','#ffcc4b','#a3df50','#cf96ff','#fff0ce'];
 const cream='#fff0c2',gold='#ffbc45',rose='#fb6558',mint='#8be1c5';
 const bossPalette=['#ff7940','#f1bb70','#ce90ff','#b0ed87','#ff8298'];
@@ -683,7 +684,10 @@ function matchBurst(f,frame,before){
       {transform:q?transform(q.x-p.x,q.y-p.y,52,.17):'perspective(100px) rotateY(78deg) rotate(-20deg) scale(.45)',opacity:0}
     ],182,0,'ease-in');
     if(!q&&!tile?.p&&frame.indices.length<=9&&rank<5)traceElement(f,p,tile?.c,rank++);
-    if(!q)f.scatter(p,(frame.indices.length>15?2:5)+Math.min(chain-1,2),f.size*(.48+.055*chain),54,[color,color,cream],305);
+    // A match effect from the shop takes the place of the paper scraps.
+    const look=q?null:pieceBurst(color,i+(frame.chain||1)*64);
+    if(look)f.draw(44,BURST_MS,(c,t)=>{c.translate(p.x,p.y);look(c,t,f.size)});
+    else if(!q)f.scatter(p,(frame.indices.length>15?2:5)+Math.min(chain-1,2),f.size*(.48+.055*chain),54,[color,color,cream],305);
   }
   const old=before?.obstacles||[];
   for(let i=0;i<old.length;i++){

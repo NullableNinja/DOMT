@@ -4,7 +4,9 @@ import {DEPARTMENTS,COMP} from './office.mjs';
 import {worldStyle} from './book.mjs';
 import {BADGES} from './progress.mjs';
 import {tinyBall} from './ball.mjs';
-import {OUTFITS,ownsLook} from './spend.mjs';
+import {OUTFITS,ownsLook,hasUpgrade} from './spend.mjs';
+import {MONTHS} from './catalog.mjs';
+import {MONTH_SUITS,MONTH_GARMENTS,MONTH_HATS,monthDetail} from './monthly.mjs';
 
 const routes=[
  ['Find the spare key',5,12,null,0,1,
@@ -31,13 +33,15 @@ const payout=(r,p,id)=>reward(r,p,id)+' coins'+(r.tool?' + 1 '+tools[r.tool]:'')
 const incident=(p,id,i,n=0)=>routes[i].stories[(field(p,id)+id+n)%3];
 const seasonNames=['Spring','Summer','Autumn','Winter'];
 const season=ms=>Math.floor((new Date(ms).getMonth()+10)%12/3);
-const duration=(route,demo)=>demo?5000:routes[route].minutes*60000;
-const remaining=(p,demo)=>p.trip?Math.max(0,p.trip.start+duration(p.trip.route,demo)-Date.now()):0;
+// Express stamps from the shop take a quarter off every trip, including one already under way.
+const pace=s=>hasUpgrade(s,'express')?.75:1;
+const duration=(s,route,demo)=>demo?5000:routes[route].minutes*60000*pace(s);
+const remaining=(s,p,demo)=>p.trip?Math.max(0,p.trip.start+duration(s,p.trip.route,demo)-Date.now()):0;
 function clock(ms){
  const sec=Math.ceil(ms/1000),pad=n=>String(n).padStart(2,'0');
  return (sec>=3600?Math.floor(sec/3600)+':':'')+pad(Math.floor(sec/60)%60)+':'+pad(sec%60)
 }
-const wait=(r,demo)=>demo?'5 sec':r.minutes>=60?r.minutes/60+' hr':r.minutes+' min';
+const wait=(s,r,demo)=>{const m=r.minutes*pace(s);return demo?'5 sec':m>=60?m/60+' hr':Math.ceil(m)+' min'};
 const colors=[
  ['Pine','#154949','#367876'],['Cranberry','#762332','#bf4243'],['Iris','#473268','#8258a0'],['Midnight','#202a4b','#355580']
 ];
@@ -50,6 +54,7 @@ const titles=[
  ['Branch manager','Clear level 50',s=>!!s.stars?.[50]],
  ['Top cat','Clear level 300',s=>!!s.stars?.[300]]
 ];
+const MONTH_LOOK=MONTHS[0].outfit.look;
 // Costume and hat are separate layers. The four sets earned by season stay
 // wearable all year, even if the local calendar or timezone changes.
 const uniforms=[
@@ -61,8 +66,11 @@ const uniforms=[
   .map(([suit,hat],i)=>[suit,hat,seasonNames[i]+' trip',(_,p)=>!!(p.seasons&(1<<i))]),
  // Bought with coins in the shop window. The order matches `look` in spend.mjs.
  ...[['Chef’s whites','Chef’s hat'],['Trench coat','Fedora'],['Captain’s coat','Tricorne'],['Star robe','Wizard hat'],['Space suit','Helmet'],['Mirror suit','Mirror ball']]
-  .map(([suit,hat],i)=>[suit,hat,'In the shop',s=>ownsLook(s,8+i)])
+  .map(([suit,hat],i)=>[suit,hat,'In the shop',s=>ownsLook(s,8+i)]),
+ ...MONTH_SUITS.map(([suit,hat],i)=>[suit,hat,'In the shop',s=>ownsLook(s,MONTH_LOOK+i)])
 ];
+// Monthly outfits stay out of the wardrobe until they are bought. The shop is where they wait.
+const shown=(s,p)=>uniforms.map((u,i)=>[u,i]).filter(([u,i])=>i<MONTH_LOOK||u[3](s,p));
 function blank(){return {crew:0,route:0,trip:null,last:null,field:{},seasons:0,suit:0,hat:0,badge:0,title:0,color:0}}
 export function prepStaff(s){
  s.benefits??={};
@@ -96,10 +104,10 @@ export function resetStaffDemo(){
 resetStaffDemo();
 const tripCount=n=>n+' trip'+(n===1?'':'s')+' filed';
 export function staffSummary(s){
- const p=prepStaff(s),ms=remaining(p,false);
+ const p=prepStaff(s),ms=remaining(s,p,false);
  return {
   expeditions:p.trip?ms?COMP[p.crew].name+' · '+clock(ms):'Collect your prize':total(p)?tripCount(total(p)):'Send a courier',
-  wardrobe:uniforms.filter(u=>u[3](s,p)).length+' of '+uniforms.length+' sets',
+  wardrobe:uniforms.filter(u=>u[3](s,p)).length+' of '+shown(s,p).length+' sets',
   profile:titles[p.title][0]
  };
 }
@@ -109,14 +117,14 @@ export function staffAction(source,view,demo,dataset){
  const id=/^(0|[1-9]\d*)$/.test(dataset.id??'')?Number(dataset.id):-1;
  const done=toast=>({changed:!demo,toast});
  if(view==='expeditions'){
-  if(a==='staff-claim'&&p.trip&&!remaining(p,demo)){
+  if((a==='staff-claim'||a==='staff-again'&&hasUpgrade(s,'again'))&&p.trip&&!remaining(s,p,demo)){
    // Recompute the prize from authored data, never from the DOM or a save.
    const {crew,route,start}=p.trip,r=routes[route],before=rank(p,crew),message=payout(r,p,crew);
    const sets=(1<<season(start))|(1<<season(Date.now())),newSet=(sets&~p.seasons)!==0;
    s.coins+=reward(r,p,crew);
    if(r.tool)s.boosts[r.tool]++;
    p.field[crew]=field(p,crew)+1;
-   p.last={crew,route};p.trip=null;p.seasons|=sets;
+   p.last={crew,route};p.trip=a==='staff-again'?{crew,route,start:Date.now()}:null;p.seasons|=sets;
    return done(message+(rank(p,crew)>before?' · Promoted to '+ranks[before+1]:'')+(newSet?' · New outfit!':''))
   }
   if(p.trip)return unchanged;
@@ -164,7 +172,7 @@ const garment=[
 ];
 function jacket(id){
  if(!id)return '';
- const [dark,light,accent,tip]=garment[id];
+ const [dark,light,accent,tip]=garment[id]||MONTH_GARMENTS[id-MONTH_LOOK];
  const coat=fold(
   [dark,'39 68 49 66 66 66 71 68 69 75 66 92 55 91 38 91 41 81 38 84 32 79'],
   [light,'39 68 50 67 57 73 51 90 39 89 42 80 38 83 33 79'],
@@ -190,7 +198,7 @@ function jacket(id){
   case 11:return coat+star(45,81,3.4)+star(61,86,3)+star(62,76,2.2)+star(47,89,2.2)+fold([gold,'39 89 66 88 66 91 38 91']);
   case 12:return coat+fold(['#c9d5e3','44 75 64 74 63 84 45 85'],['#2a3550','46 76.5 55 76 55 79.5 46 80'],[accent,'36 79 41 82 40 85 34 82'])+stud(58.5,78,1.6,'#d8343c')+stud(58.5,82,1.6,gold)+stud(48.5,82.5,1.3,'#25c2b0')+fold(['#dfe7f0','39 66 68 64 70 69 54 74 39 71'],['#aebccd','39 69 54 72 70 67 70 69 54 74 39 71']);
   case 13:return coat+Array.from({length:21},(_,i)=>{const x=41+(i%7)*4,y=77+Math.floor(i/7)*4.6;return '<rect x="'+x+'" y="'+y+'" width="2.8" height="3" rx=".5" fill="'+['#ffdf7c','#a4fff0','#fff','#ff9fd0'][(i*3+Math.floor(i/7))%4]+'"/>'}).join('')+star(64,71,3.4);
-  default:return coat
+  default:return coat+(monthDetail(id-MONTH_LOOK)||'')
  }
 }
 const leaf=(dark,light)=>fold([dark,'51 22 37 17 32 5 48 7 53 13 64 6 72 5 69 16 56 22'],[light,'33 5 48 7 53 13 51 21'],[light,'72 5 69 16 56 22']);
@@ -208,7 +216,8 @@ const hats=[
  fold(['#141a33','13 25 28 9 50 1 74 7 92 20 76 31 52 26 32 34'],['#33408a','13 25 28 9 50 1 52 22'],['#232c5e','50 1 74 7 92 20 52 22'],[gold,'13 25 52 22 92 20 76 31 74 29 87 21 52 25 19 26 32 32 32 34'])+stud(51,13,5.4,'#fff2ca')+stud(49,12,1.3,'#141a33')+stud(53,12,1.3,'#141a33')+fold(['#fff2ca','48 16 54 16 53 20 49 20'],['#d8343c','74 8 86 -6 94 -4 82 10'],['#ff6b5e','74 8 86 -6 83 3']),
  fold(['#1e1550','16 31 40 23 72 19 90 25 76 32 42 37'],['#5a46c4','16 30 40 22 72 18 90 24 54 30'],['#3c2d96','33 26 47 5 58 -16 66 -12 62 -4 75 22 56 27'],['#6d58dd','33 26 47 5 58 -16 56 27'],[gold,'32 22 56 22 74 17 75 22 56 27 33 28'])+star(48,14,4)+star(63,8,3)+star(57,-2,2.4),
  '<path d="M32 30C40 13 66 13 76 28L54 24Z" fill="#2a3550"/><path d="M23 50C14 4 42 -6 56 -5C78 -4 92 12 82 48L77 46C82 24 73 12 54 12C36 12 27 26 29 50Z" fill="#aebccd"/><path d="M23 47C16 6 40 -5 55 -4C70 -4 80 4 83 16C74 4 64 3 53 4C38 5 27 16 29 47Z" fill="#fff"/><path d="M31 21C38 6 66 4 76 18L73 25C64 15 42 16 34 28Z" fill="#e59f1c"/><path d="M32 20C39 7 60 5 70 12C55 10 42 13 34 25Z" fill="#ffe79a"/>'+stud(26,49,5,'#ff7a2e')+stud(80,46,5,'#ff7a2e')+stud(25,48,2.4,'#ffd08a')+stud(79,45,2.4,'#ffd08a'),
- fold(['#7b1f6e','29 28 52 24 78 21 78 27 53 31 30 34'],['#ff7cc0','29 28 52 24 78 21 78 24 53 28 29 31'])+'<path d="M54 24V18" stroke="#ffc531" stroke-width="5"/><g transform="translate(32.5 -17) scale(.43)">'+tinyBall+'</g>'+star(70,-8,6)
+ fold(['#7b1f6e','29 28 52 24 78 21 78 27 53 31 30 34'],['#ff7cc0','29 28 52 24 78 21 78 24 53 28 29 31'])+'<path d="M54 24V18" stroke="#ffc531" stroke-width="5"/><g transform="translate(32.5 -17) scale(.43)">'+tinyBall+'</g>'+star(70,-8,6),
+ ...MONTH_HATS
 ];
 function art(content,box='0 0 100 100'){
  return '<svg aria-hidden="true" focusable="false" viewBox="'+box+'">'+content+'</svg>'
@@ -238,12 +247,12 @@ function portraits(s,p,draw,badge=false){
  if(offset>0)crew.unshift(...crew.splice(offset,1));
  return '<div class="sb-strip">'+crew.map(({sprite:id,name})=>
   choice(id,badge?'badge':'crew',id===selected,true,people(p,draw,id),name,badge?'':ranks[rank(p,id)])).join('')+
-  (crew.length<COMP.length?'<div class="sb-hire">Win boss cases to hire more staff.</div>':'')+'</div>'
+  (crew.length<COMP.length?'<div class="sb-hire">Beat bosses to hire more staff.</div>':'')+'</div>'
 }
 
 function wardrobe(s,p,draw){
  const which=season(Date.now());
- const row=hat=>'<h2>'+(hat?'Accessories':'Costumes')+'</h2><div class="sb-grid">'+uniforms.map((u,i)=>{
+ const row=hat=>'<h2>'+(hat?'Accessories':'Costumes')+'</h2><div class="sb-grid">'+shown(s,p).map(([u,i])=>{
   const open=u[3](s,p),part=hat?'hat':'suit',active=i===p[part];
   const preview=i?art(hat?hats[i]:jacket(i),hat?'15 -5 80 47':'28 63 51 31'):'<span class="sb-original" aria-hidden="true">↺</span>';
   return choice(i,part,active,open,preview,u[+hat],active?'Wearing':open?'Wear':u[2])
@@ -254,10 +263,10 @@ function wardrobe(s,p,draw){
  row(false)+row(true)+'<button class="sb-gold" data-action="window" data-id="outfits">Buy more outfits</button>'
 }
 
-function profile(s,p,draw){
+function profile(s,p,draw,demo,pin){
  const c=colors[p.color],stats=s.stats||{},medals=s.medals||{};
  const numbers=[
-  [Object.values(s.stars).filter(Boolean).length,'Cases won'],
+  [Object.values(s.stars).filter(Boolean).length,'Levels won'],
   [Object.values(s.stars).reduce((a,b)=>a+b,0),'Stars'],
   [s.streak,'Win streak'],[stats.made,'Specials'],[stats.bestChain,'Best chain'],[stats.clears,'Tiles cleared'],
   [Object.keys(s.companions).length,'Employees'],[total(p),'Expeditions'],[Object.keys(medals).length,'Medals']
@@ -270,7 +279,7 @@ function profile(s,p,draw){
  ];
  const done=feats.filter(f=>f[2]).length;
  return '<div class="sb-id" style="--sb-dark:'+c[1]+';--sb-light:'+c[2]+'"><div class="sb-idline">Dept. of Matching Things</div>'+
- '<div class="sb-idbody"><div class="sb-photo">'+people(p,draw,p.badge)+'</div><div><small>Employee badge</small><strong>'+titles[p.title][0]+'</strong>'+
+ '<div class="sb-idbody"><div class="sb-photo">'+people(p,draw,p.badge)+pin+'</div><div><small>Employee badge</small><strong>'+titles[p.title][0]+'</strong>'+
  '<b>Level '+s.highest+' · '+Object.keys(medals).length+' medals</b><div class="sb-code" aria-hidden="true"></div></div></div></div>'+
  '<div class="sb-paints" role="group" aria-label="Badge color">'+colors.map(([name,dark,light],i)=>
  '<button '+label(i,'color')+' aria-label="'+name+'" aria-pressed="'+(p.color===i)+'" style="--sb-dark:'+dark+';--sb-light:'+light+'">'+(p.color===i?'✓':'')+'</button>').join('')+'</div>'+
@@ -281,50 +290,52 @@ function profile(s,p,draw){
  '<li><span class="sb-seal '+(complete?'sb-got':'')+'" aria-label="'+(complete?'Earned':'Locked')+'">'+(complete?'★':'◇')+'</span><div><b>'+name+'</b><small>'+goal+'</small></div></li>').join('')+'</ol>'
 }
 
-function updateButton(p,demo,ms){
+function updateButton(s,p,demo,ms){
  const r=routes[p.route];
- if(!p.trip)return '<button class="sb-gold" data-action="staff-send">Send '+COMP[p.crew].name+' · '+wait(r,demo)+'</button>';
- return '<div class="sb-watch"><div><div class="sb-meter"><i style="width:'+Math.max(0,100-ms/duration(p.route,demo)*100)+'%"></i></div>'+
+ if(!p.trip)return '<button class="sb-gold" data-action="staff-send">Send '+COMP[p.crew].name+' · '+wait(s,r,demo)+'</button>';
+ return '<div class="sb-watch"><div><div class="sb-meter"><i style="width:'+Math.max(0,100-ms/duration(s,p.route,demo)*100)+'%"></i></div>'+
  '<strong role="timer">'+(ms?clock(ms):'Back at HQ')+'</strong></div>'+
  '<p class="sb-report" '+(ms?'hidden':'')+'>'+incident(p,p.crew,p.route)+'</p>'+
- '<button class="sb-gold" data-action="staff-claim" '+(ms?'hidden':'')+'>Collect '+payout(r,p,p.crew)+'</button></div>'
+ '<button class="sb-gold" data-action="staff-claim" '+(ms?'hidden':'')+'>Collect '+payout(r,p,p.crew)+'</button>'+
+ (hasUpgrade(s,'again')?'<button class="sb-gold sb-again" data-action="staff-again" '+(ms?'hidden':'')+'>Collect and send again · '+wait(s,r,demo)+'</button>':'')+'</div>'
 }
 // Returning from sleep is immediate. Ticking updates the display only. Rewards
 // require a manual claim against the still-active trip and its own clock.
 export function tickStaff(source,demo){
  const watch=globalThis.document?.querySelector('.sb-watch');
  if(!watch)return;
- const p=(demo?sample:source).benefits.staff;
+ const s=demo?sample:source,p=s.benefits.staff;
  if(!p.trip)return;
- const ms=remaining(p,demo);
- watch.querySelector('i').style.width=Math.max(0,100-ms/duration(p.route,demo)*100)+'%';
+ const ms=remaining(s,p,demo);
+ watch.querySelector('i').style.width=Math.max(0,100-ms/duration(s,p.route,demo)*100)+'%';
  watch.querySelector('strong').textContent=ms?clock(ms):'Back at HQ';
  watch.querySelector('button').hidden=watch.querySelector('p').hidden=!!ms;
+ const again=watch.querySelector('.sb-again');if(again)again.hidden=!!ms;
 }
 function expeditions(s,p,draw,demo){
- const id=p.crew,r=routes[p.route],tier=rank(p,id),count=field(p,id),ms=remaining(p,demo);
+ const id=p.crew,r=routes[p.route],tier=rank(p,id),count=field(p,id),ms=remaining(s,p,demo);
  const gains=tier?' · +'+(tier*12.5)+'% pay':'';
  const last=p.last;
  return '<article class="sb-postcard"><div class="sb-scene"><div class="world" style="'+worldStyle(p.route*5)+'"></div>'+
  '<div class="sb-address"><small>'+DEPARTMENTS[p.route].name+'</small><h2>'+r.name+'</h2><strong>'+payout(r,p,id)+'</strong></div>'+
  '<div class="sb-messenger">'+people(p,draw,id)+'</div></div><div class="sb-dispatch"><b>'+COMP[id].name+' · '+ranks[tier]+gains+'</b>'+
  '<small>'+tripCount(count)+(tier===3?' · Top rank':' · '+(steps[tier+1]-count)+' more to '+ranks[tier+1])+'</small>'+
- updateButton(p,demo,ms)+'</div></article>'+
+ updateButton(s,p,demo,ms)+'</div></article>'+
  (p.trip?'<p class="sb-note">The clock runs offline. Your courier can still join you in puzzles. Come back here to collect your prize.</p>':
  '<p class="sb-note">Send one courier at a time. Trips run offline. Promotions boost coin pay by 12.5% each.</p>'+
  '<h2>Pick a courier</h2>'+portraits(s,p,draw)+
  '<h2>Destination</h2><div class="sb-grid sb-routes">'+routes.map((route,i)=>{
   const open=earned(s,p,route);
   return choice(i,'route',i===p.route,open,'<span class="world" style="'+worldStyle(i*5)+'"></span>',DEPARTMENTS[i].name,
-   open?wait(route,demo)+' · '+reward(route,p,id)+' coins'+(route.tool?'<br>+ 1 '+tools[route.tool]:''):
+   open?wait(s,route,demo)+' · '+reward(route,p,id)+' coins'+(route.tool?'<br>+ 1 '+tools[route.tool]:''):
     route.trips+' '+(route.trips===1?'trip':'trips')+' or level '+route.level)
  }).join('')+'</div>')+
  (last?'<aside class="sb-log"><small>Last report · '+COMP[last.crew].name+' · '+DEPARTMENTS[last.route].name+'</small>'+
  '<p>'+incident(p,last.crew,last.route,-1)+'</p></aside>':'')
 }
-export function staffPage(source,draw,view,demo){
+export function staffPage(source,draw,view,demo,pin=''){
  const s=demo?sample:source,p=prepStaff(s);
- const [heading,page]={expeditions:['Expeditions',expeditions],wardrobe:['Pip’s wardrobe',wardrobe],profile:['My profile',profile]}[view];
- return '<section class="sectionwrap sb-staff"><div class="sb-head"><button data-action="benefits" aria-label="Back to Employee Benefits">‹</button>'+
- '<div><small>Employee Benefits</small><h1>'+heading+'</h1></div></div>'+page(s,p,draw,demo)+'</section>'
+ const [heading,page]={expeditions:['Trips',expeditions],wardrobe:['Pip’s wardrobe',wardrobe],profile:['My badge',profile]}[view];
+ return '<section class="sectionwrap sb-staff"><div class="sb-head"><button data-action="benefits" aria-label="Back">‹</button>'+
+ '<div><h1>'+heading+'</h1></div></div>'+page(s,p,draw,demo,pin)+'</section>'
 }

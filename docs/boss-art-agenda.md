@@ -2,29 +2,31 @@
 
 Check a boss off when both master PNGs are published and pass the frame checks. Art approval and in-game integration are separate. The order below is the drawing order. Use the sprite ID in `bossFor(s).sprite` to pick the art. The practice route opens the first encounter for each sprite.
 
-**Redline is approved. Emberfold is ready for review. Boximus is next.** This branch stores master artwork. See the [Claude handoff](boss-sprites-claude.md) for the frame order and integration checks.
+**19 of 19 pairs checked. All 38 sheets are ready for review.** See the [Claude handoff](boss-sprites-claude.md) for the frame order and integration checks.
+
+[View all 228 frames on one sheet](boss-roster.jpg). Each row follows the checklist below, with six combat poses on the left and six portrait expressions on the right.
 
 ## Production checklist
 
 - [x] **Redline** · ID 24 · `#test/boss-30` · Slash with a giant red pencil. [Combat](../art-source/boss-redline.png) · [Portraits](../art-source/boss-redline-portraits.png)
 - [x] **Emberfold** · ID 1 · `#test/boss-10` · Fan wings and throw folded paper embers. [Combat](../art-source/boss-emberfold.png) · [Portraits](../art-source/boss-emberfold-portraits.png)
-- [ ] **Boximus** · ID 2 · `#test/boss-20` · Hurl a crate. Use `boss-boximus` as the filename stem.
-- [ ] **Nibble** · ID 4 · `#test/boss-40` · Lunge to bite with glue on the teeth. Use `boss-nibble` as the filename stem.
-- [ ] **The Sock Collector** · ID 6 · `#test/boss-50` · Whip ribbons and socks. Use `boss-sock` as the filename stem.
-- [ ] **Pearl** · ID 7 · `#test/boss-70` · Fling coins and crates with calculator in paw. Use `boss-pearl` as the filename stem.
-- [ ] **Abacus** · ID 8 · `#test/boss-80` · Splash ink from a giant numeral one. Use `boss-abacus` as the filename stem.
-- [ ] **The Auditor** · ID 9 · `#test/boss-100` · Slam a wax seal. Use `boss-auditor` as the filename stem.
-- [ ] **Pep** · ID 10 · `#test/boss-110` · Blow a storm of bubbles. Use `boss-pep` as the filename stem.
-- [ ] **Stampede** · ID 19 · `#test/boss-130` · Charge and stamp ink. Use `boss-stampede` as the filename stem.
-- [ ] **Memo** · ID 20 · `#test/boss-140` · Throw sticky letters. Use `boss-memo` as the filename stem.
-- [ ] **Karen** · ID 12 · `#test/boss-150` · Point and yell as ribbons fly. Use `boss-karen` as the filename stem.
-- [ ] **Dusty** · ID 14 · `#test/boss-170` · Beat wings to scatter archive boxes and dust. Use `boss-dusty` as the filename stem.
-- [ ] **Professor Hoot** · ID 3 · `#test/boss-180` · Flick ink from a quill. Use `boss-hoot` as the filename stem.
-- [ ] **The Shredder** · ID 15 · `#test/boss-200` · Open jaws and spray paper strips. Use `boss-shredder` as the filename stem.
-- [ ] **Byte** · ID 16 · `#test/boss-210` · Snap tongue and whip blackout bars. Use `boss-byte` as the filename stem.
-- [ ] **The Eternal Ticket** · ID 18 · `#test/boss-250` · Unroll like a whip. Use `boss-ticket` as the filename stem.
-- [ ] **Stapleton** · ID 21 · `#test/boss-280` · Chomp and fire ink. Use `boss-stapleton` as the filename stem.
-- [ ] **The CEO** · ID 23 · `#test/boss-300` · Sweep everything off a desk. Use `boss-ceo` as the filename stem.
+- [x] **Boximus** · ID 2 · `#test/boss-20` · Hurl a crate. [Combat](../art-source/boss-boximus.png) · [Portraits](../art-source/boss-boximus-portraits.png)
+- [x] **Nibble** · ID 4 · `#test/boss-40` · Lunge to bite with glue on the teeth. [Combat](../art-source/boss-nibble.png) · [Portraits](../art-source/boss-nibble-portraits.png)
+- [x] **The Sock Collector** · ID 6 · `#test/boss-50` · Whip ribbons and socks. [Combat](../art-source/boss-sock.png) · [Portraits](../art-source/boss-sock-portraits.png)
+- [x] **Pearl** · ID 7 · `#test/boss-70` · Fling coins and crates with calculator in paw. [Combat](../art-source/boss-pearl.png) · [Portraits](../art-source/boss-pearl-portraits.png)
+- [x] **Abacus** · ID 8 · `#test/boss-80` · Splash ink from a giant numeral one. [Combat](../art-source/boss-abacus.png) · [Portraits](../art-source/boss-abacus-portraits.png)
+- [x] **The Auditor** · ID 9 · `#test/boss-100` · Slam a wax seal. [Combat](../art-source/boss-auditor.png) · [Portraits](../art-source/boss-auditor-portraits.png)
+- [x] **Pep** · ID 10 · `#test/boss-110` · Blow a storm of bubbles. [Combat](../art-source/boss-pep.png) · [Portraits](../art-source/boss-pep-portraits.png)
+- [x] **Stampede** · ID 19 · `#test/boss-130` · Charge and stamp ink. [Combat](../art-source/boss-stampede.png) · [Portraits](../art-source/boss-stampede-portraits.png)
+- [x] **Memo** · ID 20 · `#test/boss-140` · Throw sticky letters. [Combat](../art-source/boss-memo.png) · [Portraits](../art-source/boss-memo-portraits.png)
+- [x] **Karen** · ID 12 · `#test/boss-150` · Point and yell as ribbons fly. [Combat](../art-source/boss-karen.png) · [Portraits](../art-source/boss-karen-portraits.png)
+- [x] **Dusty** · ID 14 · `#test/boss-170` · Beat wings to scatter archive boxes and dust. [Combat](../art-source/boss-dusty.png) · [Portraits](../art-source/boss-dusty-portraits.png)
+- [x] **Professor Hoot** · ID 3 · `#test/boss-180` · Flick ink from a quill. [Combat](../art-source/boss-hoot.png) · [Portraits](../art-source/boss-hoot-portraits.png)
+- [x] **The Shredder** · ID 15 · `#test/boss-200` · Open jaws and spray paper strips. [Combat](../art-source/boss-shredder.png) · [Portraits](../art-source/boss-shredder-portraits.png)
+- [x] **Byte** · ID 16 · `#test/boss-210` · Snap tongue and whip blackout bars. [Combat](../art-source/boss-byte.png) · [Portraits](../art-source/boss-byte-portraits.png)
+- [x] **The Eternal Ticket** · ID 18 · `#test/boss-250` · Unroll like a whip. [Combat](../art-source/boss-ticket.png) · [Portraits](../art-source/boss-ticket-portraits.png)
+- [x] **Stapleton** · ID 21 · `#test/boss-280` · Chomp and fire ink. [Combat](../art-source/boss-stapleton.png) · [Portraits](../art-source/boss-stapleton-portraits.png)
+- [x] **The CEO** · ID 23 · `#test/boss-300` · Sweep everything off a desk. [Combat](../art-source/boss-ceo.png) · [Portraits](../art-source/boss-ceo-portraits.png)
 
 ## Before checking off each pair
 

@@ -1,0 +1,14 @@
+/* The three steps of the win streak, on the ball's own sheet. */
+#modal .sl-steps{display:grid;gap:8px;margin:0 0 12px;padding:0;list-style:none;text-align:left}
+#modal .sl-steps li{display:flex;align-items:center;gap:12px;min-height:58px;padding:6px 12px 6px 6px;border-radius:12px;background:var(--sheet2);color:var(--dye)}
+#modal .sl-steps li>b{display:grid;place-items:center;align-content:center;flex:none;width:46px;height:46px;border-radius:10px;background:#35273d;color:#fff8ea;font:800 22px/1 var(--title-font)}
+#modal .sl-steps b small{font:700 12px/1 var(--copy-font);color:#eadcec}
+#modal .sl-steps span:not(.gem){flex:1;min-width:0;font:700 15px/1.25 var(--copy-font)}
+#modal .sl-steps i{display:flex;flex:none}
+#modal .sl-steps li.on{background:#ffe9ae;color:#2e1d2f;box-shadow:inset 0 0 0 2px #b8741a}
+#modal .sl-steps li.on>b{background:#7a1f43}
+#modal .sl-steps i .gem{position:relative;display:block;width:38px;height:38px}#modal .sl-steps i .gem+.gem{margin-left:-4px}
+#modal .sl-steps i .gem svg{position:absolute;inset:0;width:100%;height:100%}#modal .sl-steps i :is(.tap-tab,.origin-chip){display:none}
+.sl-intro{display:grid;grid-template-columns:34px 1fr;gap:4px 10px;align-items:center;margin:8px 0}
+.sl-intro b{padding:3px 0 1px;border-radius:7px;background:#35273d;color:#fff8ea;font:800 17px/1.2 var(--title-font);text-align:center}
+@media(max-height:620px){#modal .in-card[data-intro="streak"] .dk-exhibit{height:88px;min-height:0;padding:4px}#modal .in-card[data-intro="streak"] .dk-exhibit .sc-art{width:78px;height:78px}#modal .sc-about>.sc-art{width:84px;height:84px;margin:0 auto 6px}}

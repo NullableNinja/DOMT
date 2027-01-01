@@ -35,16 +35,16 @@ for(const prior of ['2.3','2.4']){
 }
 const s=await decode(raw);prepBenefits(s);
 assert.equal(routes.length,9);
-for(const demo of [true,false])for(const view of [...routes,'']){
- const html=benefitsPage(s,id=>'<i>'+id+'</i>',view,demo,'');
+for(const demo of [true,false])for(const view of routes){
+ const html=benefitsPage(s,id=>'<i>'+id+'</i>',view,demo);
  assert(!/NaN|undefined|\[object Object\]/.test(html),view);assert(html.includes('data-benefit='));
 }
 const before=encodeSave(s);
-for(const id of ['shredder','gold']){
+for(const id of ['gold']){
  const start=benefitSample(id),r=move(start,18,19);
  s.mode='trial';s.trial=r.state;
  assert.equal(r.state.status,'won');assert.equal(collectBenefits(s,r.state,r.frames),'');
- assert.deepEqual(r.state.sampleReceipt,{broken:3,foil:[start.tiles[26].c]});
+ assert.deepEqual(r.state.sampleReceipt,{foil:[start.tiles[26].c]});
  assert.equal(encodeSave(s),before);
 }
 for(const n of samples){
@@ -54,12 +54,11 @@ assert.equal(benefitSample('campaign',55),null);
 assert.equal(benefitSample('assist').assisted,5);
 s.mode='journey';
 const b=s.benefits;
-const step=(num,period=4000)=>collectBenefits(s,{level:98,turn:0,tiles:[]},[{kind:'clear',removedObstacles:Array(num).fill(0)}],period);
-step(3);assert.equal(s.coins,245);step(21);assert.equal(s.coins,260);assert.equal(s.boosts.cut,4);assert(hasDie(b,4000%6));
-step(1);assert.equal(s.coins,260);assert.equal(s.boosts.cut,4);step(24,4001);assert.equal(s.coins,275);assert.equal(s.boosts.cut,5);
-assert(hasDie(b,4001%6));assert(hasDie(b,4000%6));
+// The Shredder no longer counts obstacles. What it gave away is still owned. See caseweek-test.mjs.
+{const was=JSON.stringify(b.shreds);assert.equal(collectBenefits(s,{level:98,turn:0,tiles:[]},[{kind:'clear',removedObstacles:Array(30).fill(0)}]),'');assert.equal(JSON.stringify(b.shreds),was)}
+b.shreds={4000:24,4001:25};
 const time=new Date(2027,2,12,0,1),after=new Date(2027,2,15,0,1);
-assert.equal(cycle(after)-cycle(time),1);
+assert.equal(cycle(after)-cycle(time),1);assert(hasDie(b,4001%6)&&hasDie(b,4000%6)&&!hasDie(b,0));
 const real=deal(4);openCase(s,real);assert(real.tiles.some(t=>t?.gilded));
 const sh=shuffleBoard(real);assert(sh.valid);assert.equal(sh.state.tiles.filter(t=>t?.gilded).length,1);
 const i=real.tiles.findIndex(t=>t?.gilded);
@@ -70,7 +69,7 @@ for(let c=0;c<6;c++)for(let n=b.gold[c];n<13;n++)
  collectBenefits(s,{level:98,tiles:[]},[{kind:'clear',removedObstacles:[],gilded:[c]}]);
 assert.equal(s.coins,start+6*50-5);assert.equal(b.gold.length,COLORS.length);
 s.mode='replay';const copy=structuredClone(b);
-step(24);assert.deepEqual(copy,b);s.mode='journey';
+collectBenefits(s,{level:98,tiles:[]},[{kind:"clear",removedObstacles:[],gilded:[1]}]);assert.deepEqual(copy,b);s.mode='journey';
 for(let j=1;j<=4;j++){
  const loss=s.journey=deal(98);loss.moves=0;loss.status='lost';
  assert(finishBoard(s,loss));closeCase(s,loss);assert(!finishBoard(s,loss));
@@ -102,4 +101,4 @@ for(const f of [b=>b.gold=[1],b=>b.pin=77,b=>b.help.used=-1,b=>b.shreds.bad=4,b=
  const fork=JSON.parse(encodeSave(restored));f(fork.benefits);await assert.rejects(decode(JSON.stringify(fork)));
 }
 closeCase(restored,{level:98,status:'won',rewarded:true});assert.equal(restored.benefits.help.losses,0);
-console.log('Nine desks, both upgrade checkpoints, cloud and JSON transfer, weekly resume, assistance, six gold editions, Shredder, demos and invalid saves passed.');
+console.log('Nine desks, both upgrade checkpoints, cloud and JSON transfer, weekly resume, assistance, six gold editions, demos and invalid saves passed.');

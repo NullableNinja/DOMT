@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync,existsSync,readdirSync} from 'node:fs';
 import {bossArt,ATTACKS,POSES,MOODS,restPose,hudPose,wasHit,hasSheet,load} from './dist/boss-art.mjs';
+import {lossTalk} from './dist/boss-talk.mjs';
 import {SHEETS} from './dist/boss-sheets.mjs';
 import {BOSSES} from './dist/office.mjs';
 import {SCENES,moodOf} from './dist/redline-story.mjs';
@@ -33,6 +34,10 @@ assert.equal(restPose(s),'idle');assert.equal(restPose({...s,phase:2}),'rage');a
 assert.ok(wasHit(s,{...s,bossHP:s.bossHP-5}));assert.ok(!wasHit(s,s));assert.ok(!wasHit({boss:null},{boss:null}));
 const faces={};for(const x of SCENES)for(const l of x.before)if(l.who==='redline'){const m=moodOf(l,x);assert.ok(MOODS.includes(m));faces[m]=(faces[m]||0)+1}
 assert.equal(Object.keys(faces).length,6,JSON.stringify(faces));
+// After a lost fight the boss's face follows how close it was.
+for(const [hp,phase,mood] of [[100,1,'smug'],[70,1,'thoughtful'],[45,2,'angry'],[10,2,'surprised']]){
+ const said=lossTalk({bossHP:hp,maxHP:100,phase});assert.equal(said.mood,mood);assert.ok(MOODS.includes(said.mood)&&said.line.length<60);
+}
 // The figures add nothing to a save.
 assert.doesNotMatch(readFileSync('dist/boss-art.mjs','utf8'),/localStorage|persist|save\./);
 console.log('Boss art passed for',Object.keys(SHEETS).length,'of 19 sheets. Redline faces:',JSON.stringify(faces));
