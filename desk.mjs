@@ -8,6 +8,7 @@ const ink=(d,c,w=3.6)=>'<path d="'+d+'" fill="none" stroke="'+c+'" stroke-width=
 export const ICON={
  turn:'<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M14 36a19 19 0 1 1 8 13" fill="none" stroke="#ffc531" stroke-width="7" stroke-linecap="round"/><path d="M5 29l9 14 12-11z" fill="#ffc531"/><path d="M33 22v17m-8-7 8 9 8-9" fill="none" stroke="#fff2d4" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
  belt:'<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="20" width="56" height="24" rx="12" fill="#6a4f73"/><path d="M15 26l7 6-7 6m12-12 7 6-7 6m12-12 7 6-7 6" fill="none" stroke="#ffc531" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ home:svg(30,'<path d="M17 5 3.5 16.5h3.7V28a1.6 1.6 0 0 0 1.6 1.6h5.4v-8.2h5.6v8.2h5.4a1.6 1.6 0 0 0 1.6-1.6V16.5h3.7z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>'),
  pause:svg(30,ink('M12 9v16M22 9v16','currentColor',5)),
  end:svg(30,ink('M8 18l6 6 13-14','currentColor',4.5)),
  shuffle:svg(34,ink('M4 10h6c8 0 7 14 15 14h4M4 24h6c3 0 5-2 6-5M19 14c1-2 3-4 6-4h4M25 5l5 5-5 5M25 19l5 5-5 5','#5fe3d4')),
@@ -21,7 +22,7 @@ export const starRow=n=>'<div class="dk-stars" role="img" aria-label="'+n+' of 3
 
 export function playDesk({title,kicker='',room,playing,meta='',board,tools,extra='',ball=''}){
  return '<div class="dk" style="'+room+'"><div class="dk-room" aria-hidden="true"></div>'+
- '<header class="dk-top"><h1 class="dk-tab'+(title.length>16?' long':'')+'">'+(kicker?'<small>'+kicker+'</small>':'')+'<span>'+title+'</span></h1>'+ball+
+ '<header class="dk-top"><button class="dk-round dk-home" data-action="leave" aria-label="Home">'+ICON.home+'</button><h1 class="dk-tab'+(title.length>16?' long':'')+'">'+(kicker?'<small>'+kicker+'</small>':'')+'<span>'+title+'</span></h1>'+ball+
  '<button class="dk-round" data-action="'+(playing?'pause':'result')+'" aria-label="'+(playing?'Pause':'Results')+'">'+(playing?ICON.pause:ICON.end)+'</button></header>'+
  '<div id="hud" class="hud dk-hud"></div><div id="boardMeta" class="dk-meta">'+meta+'</div>'+board+
  '<div class="dk-tray">'+extra+'<div id="mobileboost" class="dk-kit">'+tools+'</div></div></div>';

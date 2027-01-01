@@ -8,7 +8,8 @@ import {prepEvents,finishLevel,collect,eventsReady,gamePays,gameCoins,GAME_PRIZE
 import {eventsPage} from './events-ui.mjs';
 import {mountGame,GAMES} from './minigames.mjs';
 import {createSync} from './cloud.mjs';
-import {cloudScreen,syncLabel} from './records.mjs';
+import {cloudScreen,codeScreen,safeCard,syncLabel} from './records.mjs';
+import {HOME,makeCode,cleanCode,showCode,codeExchange,codeStore,eraseCode,createStats} from './online.mjs';
 import {ICON,playDesk,tool,tally,openingCall,openingCard,bossCard,playDemo,winSheet,lossSheet,bossWin} from './desk.mjs';
 import {homeView,drawerView,firstDays} from './home.mjs';
 import {pageHead,plain,pair} from './sheets.mjs';
@@ -25,7 +26,7 @@ import {paydayBoard,paydayInfo,COIN_CAP,afterPaydayMove,filePayday} from './payd
 import {coinArt} from './cashart.mjs';
 import {ballButton,ballRow,emptyRow,aboutBall,litTiles} from './ball.mjs';
 import {albumPage,setPage,setTop,parseSet,itemTarget,itemCard,claimSet,ownedItems,queueFinds,nextFind,dropFind,foundCard} from './collect.mjs';
-import {MOVE_PACK,movePrice,offersMoves,buyMoves,buy,usePaper,paperOf,OUTFITS} from './spend.mjs';
+import {MOVE_PACK,movePrice,offersMoves,buyMoves,buy,usePaper,paperOf,OUTFITS,ownMoves} from './spend.mjs';
 import {waresPage,wareCard} from './wares.mjs';
 import {paydayDesk,paydayIntro,paydayReceipt,shopContent} from './counter.mjs';
 import {concepts,afterConceptMove,conceptHint,conceptStatus,conceptMarks,conceptLabel} from './futures.mjs';
@@ -61,8 +62,14 @@ import {soundPicker,pickSound} from './sound-picker.mjs';
 import {levelTitle,scenarioName,boardName,progressOf,remaining,describeGoals,obstacleGroups,previews,attackText} from './objectives.mjs';
 const $=id=>document.getElementById(id);
 const KEY='unfolded-save-v1';
-const vault=createVault(KEY,'2.5.1');
+const vault=createVault(KEY,'2.6');
 const cloudEnabled=document.documentElement.dataset.cloud==='enabled'&&!window.DOMTFiles;
+// The public site has its own save codes and level totals. Copies and previews stay offline.
+const online=!cloudEnabled&&location.hostname===HOME&&!window.DOMTFiles;
+const codes=online?codeStore(KEY):null;
+const stats=online&&!navigator.webdriver?createStats({key:KEY,quiet:navigator.globalPrivacyControl===true||navigator.doNotTrack==='1'}):null;
+let codeEntry=false,codeNote='';
+const syncScreen=v=>codes?codeScreen(v,save,reviewChoice,{code:codes.get()&&showCode(codes.get()),entry:codeEntry,note:codeNote}):cloudScreen(v,save,reviewChoice);
 const defaults=()=>({coins:180,highest:1,stars:{},streak:0,companions:{0:1},equipped:0,boosts:{cut:3,cross:3,prism:2},settings:{theme:'dark',music:true,sound:true,muted:false,musicVolume:40,soundVolume:72,motion:!window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches,haptic:true,training:true},mode:'journey',journey:null,trial:null});
 let save=defaults();try{let s=vault.load();if(s&&s.highest>=1)save={...save,...s,settings:{...save.settings,...s.settings,...(s.settings?.sound===false&&s.settings?.music===undefined?{music:false}:{})},boosts:{...save.boosts,...s.boosts}}}catch{}
 let ebView='',ebDemo=false;
@@ -76,7 +83,7 @@ const state=()=>save[save.mode];
 let eventNote='';
 let unsaved=false,cloud=null,reviewChoice='',applyingCloud=false,bootComplete=false,cloudPanel=false;
 function syncButton(){
- return !cloudEnabled?'':'<button class="sync-entry" data-action="cloud"><span data-cloud-status>'+syncLabel(cloud?.view())+'</span></button>'
+ return !cloudEnabled&&!online?'':'<button class="sync-entry" data-action="cloud"><span data-cloud-status>'+syncLabel(cloud?.view())+'</span></button>'
 }
 function syncAllowed(){
  return !vault.stale&&!vault.problem&&!applyingCloud
@@ -87,7 +94,7 @@ function renderCloud(v){
   const slot=$('cloudRecord');
   if(slot){
    const scroll=slot.parentElement.scrollTop;
-   slot.innerHTML=cloudScreen(v,save,reviewChoice);
+   slot.innerHTML=syncScreen(v);
    slot.parentElement.scrollTop=reviewChoice||v.working?0:scroll;
   }
  }
@@ -96,13 +103,60 @@ function renderCloud(v){
 }
 function openCloud(){
  if(!cloud)return savePanel();
- reviewChoice='';cloudPanel=true;
- modal('<div id="cloudRecord">'+cloudScreen(cloud.view(),save)+'</div>',true,'sync-dialog');
+ reviewChoice='';codeNote='';codeEntry=false;cloudPanel=true;
+ modal('<div id="cloudRecord">'+syncScreen(cloud.view())+'</div>',true,'sync-dialog');
  if(cloud.view().linked)cloud.run('inspect')
 }
-function cloudAction(a,b){
+// Everything a save code adds to the sync panel. True when it dealt with the tap.
+async function codeAction(task,choice){
+ const show=()=>{if(cloudPanel)renderCloud(cloud.view())};
+ if(!['start','enter','back','use','copy','share','erase','wipe','stop'].includes(task)){codeNote='';return false}
+ const code=codes.get();
+ if(task==='copy'||task==='share'){
+  const text='My Dept. of Matching Things save code: '+showCode(code)+'\nhttps://'+HOME+'/DOMT/';
+  try{
+   if(task==='share'&&navigator.share)await navigator.share({text});
+   else{await navigator.clipboard.writeText(task==='copy'?showCode(code):text);toast('Code copied. Paste it somewhere safe.')}
+  }catch(e){if(e?.name!=='AbortError')toast('Couldn’t copy. Write the code down instead.')}
+  return true
+ }
+ codeNote='';codeEntry=false;
+ if(task==='stop'){if(choice==='disconnect'){cloud.unlink();codes.clear();codeNote='Cloud saves are off on this device.'}show();return true}
+ if(task==='erase'){reviewChoice='erase';show();return true}
+ if(task==='wipe'){
+  if(choice!=='erase')return true;
+  try{await eraseCode(code);cloud.unlink();codes.clear();codeNote='Your cloud save is deleted.'}catch{codeNote='Couldn’t reach cloud saves. Nothing was deleted.'}
+  show();return true
+ }
+ if(task==='enter'){codeEntry=true;show();$('saveCode')?.focus();return true}
+ if(task==='back'){show();return true}
+ if(task==='start'){
+  const fresh=!codes.get();
+  if(fresh&&!codes.set(makeCode())){codeNote='This browser won’t keep a save code. Check that private browsing is off.';show();return true}
+  await cloud.run('inspect');
+  if(cloudPanel&&cloud.view().stage==='compare'&&cloud.view().head&&!cloud.view().head.save)await cloud.run('push');
+  // Never show a code that has nothing behind it.
+  if(fresh&&!cloud.view().linked){codes.clear();cloud.unlink();codeNote='Cloud saves didn’t turn on. Check your connection and try again.';show()}
+  return true
+ }
+ const typed=cleanCode($('saveCode')?.value);
+ if(!typed){codeEntry=true;codeNote='That code isn’t complete. It has 20 letters and numbers.';show();return true}
+ if(cloud.view().linked)cloud.unlink();
+ if(!codes.set(typed)){codeNote='This browser won’t keep a save code. Check that private browsing is off.';show();return true}
+ await cloud.run('inspect');
+ const v=cloud.view();
+ if(v.stage==='compare'&&v.head&&!v.head.save||v.stage==='invalid'){
+  // Put back the code this device already had, if any.
+  if(code)codes.set(code);else codes.clear();
+  cloud.unlink();codeEntry=true;codeNote='No game found under that code. Check each letter and try again.';show()
+ }
+ return true
+}
+async function cloudAction(a,b){
+ if(codes&&a==='cloud-begin'){openCloud();await codeAction('start');return}
  if(!cloud||!cloudPanel||cloud.view().working)return;
  const task=a.slice(6),choice=reviewChoice;reviewChoice='';
+ if(codes&&await codeAction(task,choice))return;
  if(['pull','push','disconnect'].includes(task)){
   if(task!=='disconnect'&&!cloud.view().head)return;
   reviewChoice=task;renderCloud(cloud.view());return
@@ -115,8 +169,9 @@ function cloudAction(a,b){
  if(task==='inspect')return cloud.run('inspect')
 }
 function setupCloud(){
- if(!cloudEnabled)return;
+ if(!cloudEnabled&&!online)return;
  cloud=createSync({
+  ...(codes?{request:codeExchange(codes.get),wait:30000,idle:()=>!busy}:{}),
   key:KEY,available:syncAllowed,notify:renderCloud,snapshot:()=>encodeSave(save),
   safeToApply:()=>tab==='map'&&!busy&&!document.hidden&&$('modal').hidden,
   replace:candidate=>{
@@ -129,7 +184,7 @@ function setupCloud(){
  const check=()=>{if(!cloudPanel&&!document.hidden&&!busy&&syncAllowed())cloud.run()};
  window.addEventListener('online',check);
  window.addEventListener('pageshow',e=>{if(e.persisted)check()});
- document.addEventListener('visibilitychange',check);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)check();else if(codes&&!busy&&!cloudPanel&&cloud.view().stage==='pending'&&syncAllowed())cloud.run()});
  setInterval(()=>{if(tab==='map')check()},90000)
 }
 
@@ -431,10 +486,30 @@ function introDone(){const then=afterIntro;afterIntro=null;closeModal();then?.()
 function headHome(){
  mapPage=Math.floor((save.highest-1)/10);navigate('map')
 }
+// The home button. Every board is already saved after each move.
+let leaving=null;
+// Tapped while pieces are still falling: go as soon as the move is saved.
+function leaveSoon(){
+ leaving??=setInterval(()=>{
+  if(busy)return;
+  clearInterval(leaving);leaving=null;
+  if(tab==='play'&&state()?.status==='playing'&&$('modal').hidden)leaveBoard()
+ },60)
+}
+function leaveBoard(){
+ const s=state(),kept=save.mode!=='trial'&&s?.status==='playing'&&s.turn>0;
+ homeNews();
+ if(kept)toast('Your board is saved.')
+}
+function offerSafe(){
+ if(!codes||codes.asked||save.highest<12||cloud?.view().linked||!$('modal').hidden)return;
+ codes.ask();modal(safeCard(save),true,'sync-dialog')
+}
 // Home shows one thing at a time: the recap, then a new feature, then a find.
 function homeNews(){
  headHome();
- if(!offerIntro()&&!document.querySelector('.hm-recap'))offerFind();
+ stats?.flush();if(codes&&cloud?.view().stage==='pending')cloud.run();
+ if(!offerIntro()&&!document.querySelector('.hm-recap')&&!offerFind())offerSafe();
 }
 function navigate(next){
  tab=next;selected=booster=down=null;hints=[];closeModal();render();window.scrollTo(0,0)
@@ -1195,6 +1270,7 @@ async function attempt(a,b,tool=null){
  const show=deskResult(next)&&!next.concept?spareMoves(next):null;
  if(show){next.spare={moves:show.moves,bonus:show.bonus};next.score=show.score}
  save[save.mode]=next;
+ if(!next.testId)stats?.move(save.mode,save.mode==='challenge'?'d'+next.day:next.level,s,next,{left:ownMoves(next),stars:next.status==='won'?starsFor(next):0});
  if(next.status!=='playing')eventNote=finishLevel(save,next,next.status==='won'?starsFor(next):0);
  // File a weekly result and consume its transcript in the same save. A tab
  // closed mid-animation must never lose both the run and the earned prize.
@@ -1457,7 +1533,7 @@ function audioControls(name,key){
 }
 function settings(focus=null){
  const p=save.settings;
- modal('<h2>Settings</h2><section class="settings-panel sh-box">'+(p.muted?'<button class="secondary" data-action="unmute">Unmute all audio</button>':'')+audioControls('Music','music')+audioControls('Sound effects','sound')+'<div class="setting"><span>Dark mode</span>'+toggle('Dark mode','theme',p.theme==='dark')+'</div><div class="setting"><span>Animations</span>'+toggle('Animations','motion',p.motion)+'</div><div class="setting"><span>Move hints</span>'+toggle('Move hints','hints',p.hints!==false)+'</div><div class="setting"><span>First-time tips</span>'+toggle('First-time tips','training',p.training!==false)+'</div><div class="setting"><span>Haptics</span>'+toggle('Haptics','haptic',p.haptic!==false)+'</div></section><button class="secondary" data-action="saves">Save, recovery &amp; offline play</button>'+syncButton()+installLink()+pair(plain('help','How to play'),plain('jump','Practice'))+'<button class="text-btn reset-link" data-action="reset-confirm">Reset progress</button><small class="version">DOMT 2.5 · The Mail Room · '+(unsaved?'Saving unavailable':'Saved on this browser')+'</small><button class="primary sh-stick" data-action="close">Done</button>',true,'settings-dialog');
+ modal('<h2>Settings</h2><section class="settings-panel sh-box">'+(p.muted?'<button class="secondary" data-action="unmute">Unmute all audio</button>':'')+audioControls('Music','music')+audioControls('Sound effects','sound')+'<div class="setting"><span>Dark mode</span>'+toggle('Dark mode','theme',p.theme==='dark')+'</div><div class="setting"><span>Animations</span>'+toggle('Animations','motion',p.motion)+'</div><div class="setting"><span>Move hints</span>'+toggle('Move hints','hints',p.hints!==false)+'</div><div class="setting"><span>First-time tips</span>'+toggle('First-time tips','training',p.training!==false)+'</div><div class="setting"><span>Haptics</span>'+toggle('Haptics','haptic',p.haptic!==false)+'</div>'+(stats?'<div class="setting"><span>Share level results<small>Helps us balance levels. Only the level, wins and moves. Never who you are.</small></span>'+toggle('Share level results','stats',stats.on)+'</div>':'')+'</section><button class="secondary" data-action="saves">Save, recovery &amp; offline play</button>'+syncButton()+installLink()+pair(plain('help','How to play'),plain('jump','Practice'))+'<button class="text-btn reset-link" data-action="reset-confirm">Reset progress</button><small class="version">DOMT 2.6 · The Mail Room · '+(unsaved?'Saving unavailable':'Saved on this browser')+'</small><button class="primary sh-stick" data-action="close">Done</button>',true,'settings-dialog');
  if(focus)$('modal').querySelector('[data-action="'+focus+'"]')?.focus({preventScroll:true});
 }
 document.addEventListener('input',e=>{
@@ -1489,10 +1565,10 @@ function openPause(){music.pause(true);
  if(state().payday&&!state().testId){modal(pauseSheet('Payday',state().loot+' coins collected','Your moves are saved. Finish this room to bank the coins.',plain('settings','Settings'),plain('map','Save and leave')));return}
  modal(pauseSheet(save.mode==='challenge'?'Daily edition':levelTitle(state()),'Take a breath','',plain('retry','Restart level'),plain('settings','Settings'),plain('rules','Field guide'),...(restricted()||save.mode!=='trial'&&(state().level<5||!isOpen(save,'tools'))?[]:[plain('shop','Supply shop')]),leaveButton(state())))}
 function leaveButton(s){
- const [action,label]=s.testId?['testroom','All tests']:s.bonus?['album','Stamp album']:s.shift?['shifts','All shifts']:s.lesson?['train','Training']:save.mode==='challenge'?['daily','Daily edition']:save.mode==='trial'?['jump','Choose another level']:['map','Case map'];
+ const [action,label]=s.testId?['testroom','All tests']:s.bonus?['album','Stamp album']:s.shift?['shifts','All shifts']:s.lesson?['train','Training']:save.mode==='challenge'?['daily','Daily edition']:save.mode==='trial'?['jump','Choose another level']:['map','Home'];
  return plain(action,label);
 }
-document.addEventListener('click',e=>{let b=e.target.closest('[data-action]');if(!b||b.disabled)return;let a=b.dataset.action;if(busy&&!['close','mute'].includes(a))return;
+document.addEventListener('click',e=>{let b=e.target.closest('[data-action]');if(!b||b.disabled)return;let a=b.dataset.action;if(busy&&!['close','mute'].includes(a)){if(a==='leave'){b.classList.add('on');leaveSoon()}return}
  if(!['sound','music','mute','unmute','start-board','sound-pick'].includes(a))sound('ui');
  if(booster==='book'&&!['rate','book-fold','settings','mute','close','hints','theme','motion','music','sound','unmute','sound-pick'].includes(a)&&tab==='play'){booster=null;selected=null;renderBoard(state());updateBoost();coach(state())}
  if(a.startsWith('ren-')&&a!=='ren-exit'&&tab==='studio'){
@@ -1649,6 +1725,8 @@ document.addEventListener('click',e=>{let b=e.target.closest('[data-action]');if
   case 'intro-done':introDone();break;
   case 'drawer':openDrawer();break;
   case 'map':homeNews();break;
+  case 'leave':leaveBoard();break;
+  case 'stats':stats?.set(!stats.on);settings('stats');break;
   case 'medals':if(isOpen(save,'gold'))openSet('medals');else navigate(a);break;
   case 'play':case 'companions':case 'daily':navigate(a);break;
   case 'current-page':homeNews();break;
@@ -1685,7 +1763,7 @@ document.addEventListener('click',e=>{let b=e.target.closest('[data-action]');if
   }
   case 'resume':playLevel(save.highest);break;
   case 'map-level':playLevel(+b.dataset.level);break;
-  case 'recap-close':clearTimeout(recapTimer);closeRecap();offerFind();break;
+  case 'recap-close':clearTimeout(recapTimer);closeRecap();if(!offerFind())offerSafe();break;
   case 'map-prev':mapPage=Math.max(0,mapPage-1);syncMusic();renderMap();break;
   case 'map-next':mapPage++;syncMusic();renderMap();break;
   case 'boost':{let k=b.dataset.boost;if(restricted()||state().status!=='playing')return;if(save.mode!=='trial'&&save.boosts[k]<=0){openShop();return}booster=booster===k?null:k;selected=null;hints=[];renderBoard(state());updateBoost();if(booster)toast('Tap a piece to use '+BOOST.find(x=>x.id===k).name+(save.mode==='trial'?' (unlimited in practice).':'.'));break}
@@ -1719,7 +1797,7 @@ document.addEventListener('click',e=>{let b=e.target.closest('[data-action]');if
   case 'reset':pendingSave=defaults();acceptSave();break;
  }
 });
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('modal').hidden)dismiss()});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='saveCode'){e.target.closest('.sync-dialog').querySelector('[data-action="cloud-use"]').click();return}if(e.key==='Escape'&&!$('modal').hidden)dismiss()});
 function openTestLink(){
  if(!busy&&/^#benefits(?:\/|$)/.test(location.hash)){
   const [,view,mode]=location.hash.split('/');

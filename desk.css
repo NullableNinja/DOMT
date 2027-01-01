@@ -23,7 +23,8 @@ body[data-page=play] #main{padding:0;margin:0;max-width:none;width:100%}
 :is(.dk-room,.hm-room,.dk-closed-room)::after{content:"";position:absolute;inset:0;background:var(--wash)}
 .dk>.dk-room{--wash:linear-gradient(#241a2b00 45%,var(--ground));z-index:-1;inset:0 0 auto;width:100%;height:300px}
 .dk-top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:0 6px}
-.dk-tab{display:block;width:max-content;max-width:calc(100% - 64px);margin:0;padding:12px 18px 9px;border-radius:8px;background:var(--red);box-shadow:0 4px 0 var(--redd);color:#fff;font:800 20px/1.05 var(--title-font);letter-spacing:-.01em}
+.dk-home.on{background:var(--sun);color:var(--dye)}
+.dk-tab{display:block;width:max-content;min-width:0;margin:0 auto 0 0;padding:12px 18px 9px;border-radius:8px;background:var(--red);box-shadow:0 4px 0 var(--redd);color:#fff;font:800 20px/1.05 var(--title-font);letter-spacing:-.01em}
 .dk-tab small{display:block;font:800 13px/1 var(--copy-font);margin-bottom:4px;color:#ffe3c9;letter-spacing:0}
 .dk-tab.long{font-size:17px}
 .dk-round{flex:none;width:48px;height:48px;display:grid;place-items:center;border:0;border-radius:50%;background:var(--key);box-shadow:0 3px 0 var(--keyd),inset 0 0 0 2px var(--keyline)}
@@ -125,12 +126,13 @@ body[data-page=play] #main{padding:0;margin:0;max-width:none;width:100%}
  .dk-hint{min-height:46px}.dk-gauge{height:12px;padding:2px;margin-top:4px}.dk-gauge i{height:8px}
  .dk-tool{min-height:58px;gap:2px}.dk-tool svg{width:28px;height:28px}.dk-tool .folio-icon{font-size:28px}
 }
+@media(max-width:380px) and (max-aspect-ratio:1/1){.dk-top{gap:8px;padding:0 2px}.dk-round{width:44px;height:44px}.dk-tab{padding:10px 11px 7px;font-size:18px}}
 /* Sideways phones, tablets and desktops: goals left, board centre, tools right. */
 @media(min-aspect-ratio:1/1){
  .dk{--w:min(100svh - 20px,760px,100vw - 420px);display:grid;grid-template-columns:minmax(170px,230px) var(--w) minmax(170px,230px);grid-template-rows:auto auto 1fr;justify-content:center;align-content:center;column-gap:clamp(12px,2vw,28px);row-gap:14px;padding-block:10px}
  .dk>*{width:auto}
  .dk>.dk-room{--wash:#241a2b99;inset:0;height:100%}
- .dk-top{grid-area:1/1;padding:0}
+ .dk-top{grid-area:1/1;padding:0;flex-wrap:wrap;row-gap:10px}.dk-top .dk-tab{order:1;flex:0 1 100%;width:auto;text-align:center}.dk-top .dk-home{margin-right:auto}
  #app .dk .dk-hud{grid-area:2/1;flex-direction:column;align-items:stretch;margin:0;padding:10px 14px}
  #app .dk .dk-hud .moves{position:relative;left:auto;top:auto;width:100%;height:84px;transform:rotate(-2deg);margin:0 0 8px}
  .dk .dk-hud .goals{flex-direction:column;align-items:flex-start;padding:4px 0}
