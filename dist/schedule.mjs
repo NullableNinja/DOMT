@@ -1,0 +1,79 @@
+// When each feature around the board arrives. Every badge, toast, tab and prompt asks isOpen().
+// Board rules and paper folds are taught by the levels and are not listed here.
+export const SCHEDULE=[
+ ['shuffle',3,'Shuffle'],
+ ['tools',9,'Desk tools'],
+ ['staff',16,'Coworkers'],
+ ['payday',23,'Payday'],
+ ['shredder',29,'The Shredder'],
+ ['streak',36,'Super Confetti'],
+ ['hq',43,'Headquarters'],
+ ['gold',49,'Golden Paper'],
+ ['stamps',57,'Bonus cases'],
+ ['seals',64,'Gold seals'],
+ ['trips',72,'Courier trips'],
+ ['mail',78,'After Hours'],
+ ['daily',86,'Case of the Day'],
+ ['races',93,'Redline’s races'],
+ ['events',102,'Weekly events'],
+ ['shifts',109,'Extra shifts']
+].map(([id,at,name])=>({id,at,name}));
+const BY_ID=Object.fromEntries(SCHEDULE.map(f=>[f.id,f]));
+// Levels between two introductions, even when one had to wait.
+export const GAP=6;
+// Never on a boss, the level after a boss, or a level ending in 5.
+export const calmLevel=n=>![0,1,5].includes(n%10);
+
+// The save marker is {open:{feature:level introduced}}. Zero means the player had it before the schedule.
+// A save without one follows the old rules: Shuffle from level 3 and the rest of the office from level 4.
+export function prepSchedule(s){
+ if(s.schedule===undefined||!validSchedule(s))s.schedule={open:Object.fromEntries(SCHEDULE.filter(f=>s.highest>=(f.id==='shuffle'?3:4)).map(f=>[f.id,0]))};
+}
+const plain=x=>!!x&&typeof x==='object'&&Object.getPrototypeOf(x)===Object.prototype;
+export function validSchedule(s){
+ const x=s.schedule;
+ return x===undefined||plain(x)&&Object.keys(x).join()==='open'&&plain(x.open)&&
+  Object.entries(x.open).every(([id,n])=>Object.hasOwn(BY_ID,id)&&Number.isSafeInteger(n)&&n>=0&&n<=100000001);
+}
+export const isOpen=(s,id)=>!s.schedule||Object.hasOwn(s.schedule.open,id);
+const waiting=s=>s.schedule?SCHEDULE.filter(f=>!isOpen(s,f.id)):[];
+const lastIntro=s=>Math.max(-GAP,...Object.values(s.schedule.open).filter(Boolean));
+// The feature whose turn has come, or null. At most one is ever due.
+export function dueIntro(s){
+ const f=waiting(s)[0],n=s.highest,b=s.journey;
+ if(!f||n<f.at||n<lastIntro(s)+GAP||!calmLevel(n))return null;
+ // The gap between two levels ends with the first swipe, or with the level's own card.
+ return b?.level===n&&(b.introduced||b.turn||b.status!=='playing')?null:f;
+}
+export function introduce(s,id){s.schedule.open[id]=s.highest}
+// Where a closed feature is expected to open. Null once it is due and only waiting for a quiet moment.
+export function opensAt(s,id){
+ let n=s.schedule?Math.max(1,lastIntro(s)+GAP):1;
+ for(const f of waiting(s)){
+  n=Math.max(n,f.at,s.highest);
+  while(!calmLevel(n))n++;
+  if(f.id===id)return n>s.highest?n:null;
+  n+=GAP;
+ }
+ return null;
+}
+export const opensText=(s,id)=>{const n=opensAt(s,id);return n?'Opens at level '+n:'Opens soon'};
+// Level 11 explained the coworker gauge before the schedule did.
+export const lessonDue=(s,k)=>!s.seen?.[k]&&k!=='intro'&&!(k==='skill'&&s.schedule&&s.schedule.open.staff!==0);
+
+// Whether a level opens with a card of its own. An introduction waits for one that does not.
+export const hasCard=(s,b,keys,newFold=false)=>b.boss!==null||newFold||!!b.concept&&b.level%250===1||s.settings?.training!==false&&keys.some(k=>lessonDue(s,k));
+
+// Which feature a button belongs to. Practice boards and test links stay free.
+const ACTIONS={
+ tools:'shop buy',staff:'companions coworker equip',payday:'paydays payday try-payday',streak:'streak',
+ hq:'hq floor inspect-room find studio studio-demo',stamps:'album volume stamp pin bonus stamp-practice',
+ mail:'extras mail mail-demo letter stamp-letter prints sample-prints print-view',daily:'daily start-daily claim',
+ races:'rivals rival quick-race resume-rival',shifts:'shifts shift new-shift shift-reset',shredder:'benefits'
+};
+const OWNER=Object.fromEntries(Object.entries(ACTIONS).flatMap(([id,list])=>list.split(' ').map(a=>[a,id])));
+export const VIEWS={shredder:'shredder',gold:'gold',assist:'shredder',expeditions:'trips',wardrobe:'trips',profile:'trips',employee:'events',revenge:'events',campaign:'events'};
+export function closedFeature(s,{action,view}){
+ const id=action==='eb-open'?VIEWS[view]||'shredder':Object.hasOwn(OWNER,action)?OWNER[action]:null;
+ return id&&!isOpen(s,id)?BY_ID[id]:null;
+}

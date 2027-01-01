@@ -1,0 +1,58 @@
+# When features arrive
+
+Board rules and paper folds belong to the levels. This table covers everything else. It lives in `dist/schedule.mjs`, and every toast, badge, tab and prompt asks `isOpen(save, id)`.
+
+## Before
+
+| Level | What a new player met |
+|---|---|
+| 1 | Swapping, Rocket, medals on the win sheet |
+| 3 | Shuffle, Shredder note and a toast for every obstacle destroyed, stacked on the slime card. First free Scissors |
+| 4 | Coins and shop, all five tabs (Daily with a red dot), Benefits with nine tiles, Drawer with Stamps, Payday and After Hours, Night Mail prompt, Golden Paper on the level card, Super Confetti meter |
+| 5 | Three tools, coworker gauge and its "ready" toast, on top of the first fold |
+| 6 | Payday prompt on Home |
+| 10 | First coworker, bonus case, second Payday room, weekend Redline prompt, Super Confetti at ten wins |
+| 11 | Coworker lesson on the level card |
+| 35 | Gold seals |
+| 50 | Second HQ floor |
+| 55 | Redline race prompt |
+
+Ten or more features were open by level 6, and several cards carried two or three at once.
+
+## After
+
+| Level | Feature | Until then |
+|---|---|---|
+| 3 | Shuffle | No button |
+| 9 | Tools and the shop | Gifts go in the desk and are counted on the card |
+| 16 | Coworker gauge and Staff | Hires wait and are named on the card |
+| 23 | Payday | Rooms wait |
+| 29 | Shredder, opens Benefits | Pays quietly, total on the card |
+| 36 | Super Confetti | Streak counts and the effect works, without labels |
+| 43 | HQ and Renovations | Repairs and coin finds wait |
+| 49 | Golden Paper | Kept quietly, count on the card |
+| 57 | Bonus cases and stamps | Cases wait |
+| 64 | Gold seals | Pays quietly if earned, count on the card |
+| 72 | Trips, wardrobe, profile | Tiles say when they open |
+| 78 | After Hours, Night Mail, Misprints | Letters wait |
+| 86 | Case of the Day and errands | Tab says when it opens |
+| 93 | Redline's races | Tile says when it opens |
+| 102 | Weekly events | Tiles say when they open |
+| 109 | Extra shifts | Tab says when it opens |
+
+Daily, races, events and shifts come last because their boards use rules from later levels. At level 24 a daily puzzle has 2.2 untaught rules on average, and 15% have none. At level 90 that is 0.75 and 62%. These figures use the campaign before its rules were spread out, so check them again after that change.
+
+## How an introduction is timed
+
+- It shows on Home or between winning and the next level, one picture, one sentence and one button. Earned prizes are listed under the sentence.
+- Never on a boss level or a level ending in 1 or 5.
+- Never when the next level opens with its own card (a new rule, fold or boss). It waits for the next calm level.
+- Always at least 6 levels after the previous introduction, even after a wait. So later ones can slide, and tab labels move with them.
+- Free-retry help after two losses is the one exception. It is only a button on the loss sheet.
+- The install link stays in the Drawer and never prompts.
+
+## Saves
+
+`save.schedule = {open: {id: level introduced}}` is optional. Without it, a save at level 4 or above has every feature open and sees no introductions. Level 3 has Shuffle. "Lost progress? Pick a chapter" clears the marker, which also opens everything. Older builds refuse to import a file that contains the marker, as with any newer save field.
+
+Run `node schedule-test.mjs` after changing the campaign. It prints where each introduction lands.
