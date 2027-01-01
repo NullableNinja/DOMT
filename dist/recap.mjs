@@ -1,6 +1,7 @@
 // What happened since the player last saw Home. Nothing here is saved.
 import {coinArt,superArt} from './cashart.mjs';
 import {BOSSES} from './engine.mjs';
+import {isOpen} from './schedule.mjs';
 const stars=(s,from,to)=>{let n=0;for(let l=from;l<to;l++)n+=s.stars[l]||0;return n};
 export const standing=s=>({highest:s.highest,coins:s.coins,streak:s.streak||0});
 export function recap(s,before){
@@ -8,7 +9,7 @@ export function recap(s,before){
  if(won<=0)return null;
  const end=s.highest-1,chapter=Math.floor(end/10),boss=chapter>Math.floor((before.highest-1)/10)?BOSSES[(chapter-1)%BOSSES.length]:null;
  return {won,from:before.highest,stars:stars(s,before.highest,s.highest),coins:Math.max(0,s.coins-before.coins),
-  streak:s.streak||0,was:Math.min(before.streak,s.streak||0),chapter:boss?chapter:0,boss:boss?.name};
+  streak:isOpen(s,'streak')?s.streak||0:0,was:Math.min(before.streak,s.streak||0),chapter:boss?chapter:0,boss:boss?.name};
 }
 export function recapSlip(r){
  const hot=r.streak>=10,title=r.chapter?'Chapter '+r.chapter+' closed!':r.won===1?'Level '+r.from+' cleared!':r.won+' levels cleared!';

@@ -9,6 +9,8 @@ import {cloudScreen,syncLabel} from './records.mjs';
 import {ICON,playDesk,tool,tally,openingCall,openingCard,bossCard,playDemo,winSheet,lossSheet,bossWin} from './desk.mjs';
 import {homeView,drawerView,firstDays} from './home.mjs';
 import {pageHead,plain,pair} from './sheets.mjs';
+import {prepSchedule,dueIntro,introduce,isOpen,opensText,closedFeature,lessonDue,hasCard} from './schedule.mjs';
+import {introCard,laterCard} from './intros.mjs';
 import {observeStages,playStage} from './theater.mjs';
 import {studio,renovate,resetStudio} from './renovate.mjs';
 import {prepareExtras,availableSecrets,stampSecret,collectMixes,printIds,pinPrint,pinnedPrint,lobby,theaterSample,printsPage,printDetails,mailPage,letterPage} from './overtime.mjs';
@@ -364,6 +366,21 @@ function daily(retry=false){
  if(!retry&&save.challenge?.day===d.id&&save.challenge.status==='playing'){save.mode='challenge';openBoard()}
  else begin(d.board,'challenge',d.variant);
 }
+// A new feature introduces itself on Home or after a win, never on top of a level card.
+let afterIntro=null;
+function levelCard(l){
+ const b=makeLevel(l),fold=n=>Object.keys(FOLDS).filter(id=>allowTechnique(n,id)).length;
+ return hasCard(save,b,encounterKeys(b),fold(b)>fold({level:l-1}));
+}
+function offerIntro(then=null){
+ const f=$('modal').hidden||then?dueIntro(save):null;
+ if(!f||levelCard(save.highest))return false;
+ const card=introCard(save,f,creature,worldStyle(regionNum(save.highest)-1));
+ introduce(save,f.id);persist();render();afterIntro=then;
+ modal(card,false,'dk-dialog');sound('turn');
+ return true;
+}
+function introDone(){const then=afterIntro;afterIntro=null;closeModal();then?.()}
 function headHome(){
  mapPage=Math.floor((save.highest-1)/10);navigate('map')
 }
@@ -371,7 +388,7 @@ function navigate(next){
  tab=next;selected=booster=down=null;hints=[];closeModal();render();window.scrollTo(0,0)
 }
 function initialize(){
- init(save);today(save);prepareExtras(save);prepBenefits(save);
+ init(save);today(save);prepareExtras(save);prepBenefits(save);prepSchedule(save);
  if(save.journey?.status==='playing'){
   if(save.streak>=10&&!save.stars[save.journey.level])save.journey.superConfetti=true;
   else delete save.journey.superConfetti;
@@ -493,7 +510,10 @@ function render(){
   const t=b.dataset.tab,active=t===tab||(t==='map'&&tab==='play')||(t==='hq'&&['medals','journal'].includes(tab));
   b.classList.toggle('active',active);
   if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
-  if(t==='daily')b.classList.toggle('has-gift',flashable());
+  const closed=closedFeature(save,{action:t}),name=b.querySelector('span');
+  b.classList.toggle('later',!!closed);b.querySelector('em')?.remove();b.removeAttribute('aria-label');
+  if(closed){const when=opensText(save,closed.id);b.setAttribute('aria-label',name.textContent+'. '+when);name.insertAdjacentHTML('afterend','<em aria-hidden="true">'+when.replace('Opens at level','Level').replace('Opens soon','Soon')+'</em>')}
+  if(t==='daily')b.classList.toggle('has-gift',!closed&&flashable());
  });
  switch(tab){
  case 'benefits':renderBenefits();break;
@@ -533,7 +553,7 @@ function renderMap(){
 }
 function openDrawer(){
  const chapter=mapPage+1;
- modal(drawerView(save,mapPage,streakSlip(save,true),save.stars[chapter*10]?{id:chapter,name:bonusInfo(chapter).name}:null,installLink()),true,'dk-dialog drawer');
+ modal(drawerView(save,mapPage,isOpen(save,'streak')?streakSlip(save,true):'',save.stars[chapter*10]?{id:chapter,name:bonusInfo(chapter).name}:null,installLink()),true,'dk-dialog drawer');
 }
 function foldButton(s){
  if(s.rival||s.weekEvent)return '';
@@ -620,15 +640,15 @@ function renderPlay(){
 }
 // Companion and hint sit above one row of five tools.
 function deskTools(){
- const s=state(),practice=save.mode==='trial',fair=restricted(),early=!practice&&!fair&&s.level<=4;
+ const s=state(),practice=save.mode==='trial',fair=restricted(),early=!practice&&!fair&&s.level<=4,has=id=>practice||isOpen(save,id);
  if(s.weekEvent||s.payday||s.combinationDemo||s.testId&&(fair||/^(staff|tool)-/.test(s.testId)))return '<div class="dk-special">'+boosterButtons()+'</div>';
  const id=s.partner||0,[name,gift,need]=GIFTS[id],have=s.charge||0,full=have>=need;
- const mate=fair||early?'<p class="dk-mate-note">'+creature(id)+'<span>'+(s.lesson?'Follow the marks':fair?'No tools or extra moves':'Hold a tile to inspect it')+'</span></p>':
+ const mate=fair||early||!has('staff')?'<p class="dk-mate-note">'+creature(id)+'<span>'+(s.lesson?'Follow the marks':fair?'No tools or extra moves':'Hold a tile to inspect it')+'</span></p>':
   '<button class="dk-mate'+(full?' full':'')+(booster==='skill'?' active':'')+'" data-action="skill" aria-label="'+COMP[id].name+' · '+name+' · '+have+' of '+need+' · '+BOOST.find(x=>x.id===gift).desc+'" '+(busy?'disabled':'')+'>'+creature(id)+'<span><b>'+(full?name+' ready!':name)+'</b><span class="dk-gauge"><i style="transform:scaleX('+Math.min(1,have/need)+')"></i></span></span></button>';
  const row=[];
- if(shuffleControl(s)&&(s.level>2||save.mode!=='journey'))row.push(tool({action:'shuffle',art:ICON.shuffle,name:'Shuffle',count:s.shuffleUsed?0:1,label:s.shuffleUsed?'Shuffle used':'Shuffle once for free',disabled:busy||!canShuffle(s)}));
+ if(shuffleControl(s)&&has('shuffle')&&(s.level>2||save.mode!=='journey'))row.push(tool({action:'shuffle',art:ICON.shuffle,name:'Shuffle',count:s.shuffleUsed?0:1,label:s.shuffleUsed?'Shuffle used':'Shuffle once for free',disabled:busy||!canShuffle(s)}));
  if(foldButton(s))row.push(tool({action:'book-fold',art:ICON.fold,name:booster==='book'?'Cancel':'Fold',count:s.foldUsed?0:1,label:booster==='book'?'Cancel fold':s.foldUsed?'Fold used':'Fold once for free',active:booster==='book',disabled:busy||s.foldUsed||s.status!=='playing'}));
- if(!fair&&!early)BOOST.forEach((b,k)=>row.push(tool({action:'boost',attrs:'data-boost="'+b.id+'" title="'+b.desc+'"',art:icon(4+k),name:['Snip','Cross','Confetti'][k],count:practice?'∞':save.boosts[b.id]||'+',label:b.name+', '+(practice?'unlimited in practice':save.boosts[b.id]?save.boosts[b.id]+' remaining':'none left, open the supply shop'),active:booster===b.id,disabled:busy})));
+ if(!fair&&!early&&has('tools'))BOOST.forEach((b,k)=>row.push(tool({action:'boost',attrs:'data-boost="'+b.id+'" title="'+b.desc+'"',art:icon(4+k),name:['Snip','Cross','Confetti'][k],count:practice?'∞':save.boosts[b.id]||'+',label:b.name+', '+(practice?'unlimited in practice':save.boosts[b.id]?save.boosts[b.id]+' remaining':'none left, open the supply shop'),active:booster===b.id,disabled:busy})));
  return '<div class="dk-crew">'+mate+'<button class="dk-hint" data-action="hint" '+(busy?'disabled':'')+'>Hint</button></div>'+(row.length?'<div class="dk-tools">'+row.join('')+'</div>':'');
 }
 // Hints walk through several useful moves before coming back to the first.
@@ -690,6 +710,7 @@ function featureLabel(s){
  if(s.patches)return 'Repair the page';
  return boardName(s)+' · '+s.n+'×'+s.n;
 }
+const sealFor=s=>save.mode==='trial'||isOpen(save,'seals')?orderFor(s):null;
 function renderMeta(s){
  let m=$('boardMeta');if(!m)return;
  if(s.weekEvent){m.innerHTML=weekMeta(s);return}
@@ -697,10 +718,10 @@ function renderMeta(s){
  if(s.payday){
   m.innerHTML='<button class="board-info" data-action="goals">'+coin+' Clear gold spots to earn 1 or 3 coins <b class="info-icon">i</b></button>';return
  }
- const order=orderFor(s);
+ const order=sealFor(s),hot=s.superConfetti&&isOpen(save,'streak');
  const seal=order?'<b class="seal-line">✪ '+(s.masteryCount>=order.target?'Seal ready':order.text+' · '+(s.masteryCount||0)+'/'+order.target)+'</b>':'';
- if(!order&&!s.testId&&!s.concept&&!s.superConfetti&&(['Repair the page','Stitched edges','Delivery exits'].includes(featureLabel(s))||featureLabel(s).startsWith(boardName(s)))){m.innerHTML='';return}
- const detail=s.concept&&!s.testId?describeGoals(s)[0].label:s.testId?coaching?s.demoTip||tests.get(s.testId).tip:'Tap to reveal the rule':s.superConfetti?'Super Confetti active · Two bursts':featureLabel(s);
+ if(!order&&!s.testId&&!s.concept&&!hot&&(['Repair the page','Stitched edges','Delivery exits'].includes(featureLabel(s))||featureLabel(s).startsWith(boardName(s)))){m.innerHTML='';return}
+ const detail=s.concept&&!s.testId?describeGoals(s)[0].label:s.testId?coaching?s.demoTip||tests.get(s.testId).tip:'Tap to reveal the rule':hot?'Super Confetti active · Two bursts':featureLabel(s);
  m.innerHTML='<button class="board-info'+(s.testId?' test-tip':'')+'" data-action="goals">'+(seal||detail)+'<b class="info-icon" aria-hidden="true">i</b></button>';
 }
 // The marked middle of the real board, so the lesson looks like what comes next.
@@ -767,11 +788,10 @@ function showGoals(initial=false){
  const preview=s.lab||s.testId?[]:previews(s),goals=actionTest?[{kind:'action',text:tests.get(s.testId).name,detail:tests.get(s.testId).tip,total:1,done:s.shuffleUsed||s.status==='won'?1:0}]:s.testId&&s.practiceFold?[{kind:'fold',text:FOLDS[s.practiceFold].name,detail:'Choose a marked piece, then confirm its partner.',total:1,done:Number(!!s.foldUsed)}]:describeGoals(s);
  if(s.benefitDemo)preview.unshift(s.combinationDemo?'Swipe the two Confetti Bombs together. Find the starred piece and smash all three seals. Practice only.':'Practice copy · Your case and rewards are safe.');
  if(s.assisted)preview.unshift('Pip added '+s.assisted+' free moves'+(s.assisted===5?' and a Paper Rocket.':'.'));
- if(!s.benefitDemo&&s.tiles.some(t=>t?.gilded))preview.unshift('Golden Paper · Match the starred shape as usual to keep its gold edition.');
- if(save.mode==='journey'&&s.obstacles.some(Boolean)&&!Object.keys(save.benefits.shreds).length)preview.push('The Shredder · Each obstacle you destroy earns progress toward prizes.');
- const order=orderFor(s);
+ if(!s.benefitDemo&&isOpen(save,'gold')&&s.tiles.some(t=>t?.gilded))preview.unshift('Golden Paper · Match the starred shape as usual to keep its gold edition.');
+ if(save.mode==='journey'&&isOpen(save,'shredder')&&s.obstacles.some(Boolean)&&!Object.keys(save.benefits.shreds).length)preview.push('The Shredder · Each obstacle you destroy earns progress toward prizes.');
+ const order=sealFor(s);
  if(order)preview.unshift('✪ Optional seal · '+order.name+' · '+order.text+' and win.'+(trial?' Practice only.':save.mastery[s.level]?' Already earned.':' +20 coins the first time.'));
- if(s.level===3&&!trial&&!save.seen.shuffle)preview.unshift('New · Shuffle once for free under the board. Your move count stays the same.');
  if(s.concept){goals[0].text=conceptStatus(s);goals[0].detail=s.demoTip||goals[0].detail}
  else if(s.testId&&!actionTest)preview.unshift(s.demoTip||tests.get(s.testId).tip);
  if(s.bonus&&!s.testId)preview.unshift(bonusInfo(s.bonus).desc);
@@ -786,7 +806,7 @@ function showGoals(initial=false){
  modal('<div class="brief"><div style="'+worldStyle(regionNum(s.level)-1)+'" class="brief-hero'+(boss?' guardian':'')+'"><div class="brief-title"><span class="cut-ribbon">'+head+'</span><h2>'+title+'</h2><div class="move-budget"><b>'+s.moves+'</b> move'+(s.moves===1?'':'s')+(s.turn?' left':'')+duration+'</div></div>'+creature(boss?BOSSES[s.boss].sprite:(s.partner||0),'brief-friend')+'</div>'+
  '<div class="mission-content">'+(boss&&!s.lab?'<blockquote>“'+bossFor(s).intro+'”</blockquote>':'')+(s.shift?'<p>'+SHIFTS[s.shift].rule+'</p>':'')+(save.mode==='challenge'?'<p>'+today(save).subject+'<br>'+save.day.bonus+'</p>':'')+'<h3 class="mission-caption">Level goals</h3><ul class="missions">'+goals.map(g=>goalRow(s,g)).join('')+'</ul>'+
  (preview.length||extra?'<div class="brief-tips">'+[...preview,...(extra?[extra]:[])].map(x=>'<p>'+x+'</p>').join('')+'</div>':'')+
- (save.mode==='journey'&&save.streak>0?streakSlip(save,true):'')+trainingPreview(s,initial)+(actionTest?'':obstacleList(s))+'</div>'+
+ (save.mode==='journey'&&save.streak>0&&isOpen(save,'streak')?streakSlip(save,true):'')+trainingPreview(s,initial)+(actionTest?'':obstacleList(s))+'</div>'+
  '<div class="brief-actions"><button class="primary" data-action="'+(end?'result':'start-board')+'">'+(end?'Results':advance?(s.practiceFold?'Try '+FOLDS[s.practiceFold].name:s.lab?'Try the pair':boss?'Face '+BOSSES[s.boss].name:'Play'):'Back to puzzle')+'</button>'+
  '<div class="brief-links"><button class="text-btn" data-action="rules">How to play</button><button class="text-btn" data-action="settings">Settings</button></div></div></div>',true,'brief-dialog');
  const mainAction=$('modal').querySelector('.brief-actions .primary');
@@ -797,7 +817,7 @@ let opening={keys:new Set(),shown:null};
 function openLevel(s){
  opening={keys:new Set(encounterKeys(s)),shown:null};
  if(!['journey','replay'].includes(save.mode)||s.custom||s.lab||s.lesson||s.shift||s.bonus||s.testId||s.status!=='playing')return false;
- const goals=describeGoals(s),order=orderFor(s),room=worldStyle(regionNum(s.level)-1),mate=creature(s.partner||0);
+ const goals=describeGoals(s),order=sealFor(s),room=worldStyle(regionNum(s.level)-1),mate=creature(s.partner||0);
  const tips=order&&!save.mastery?.[s.level]?['<b>Optional gold seal</b> '+order.text+' and win. +20 coins.']:[];
  const scene=sceneToShow(save,s);
  // A review whose scene has been seen opens on the board like any other level.
@@ -814,13 +834,12 @@ function openLevel(s){
  }
  const fresh=[],journey=save.mode==='journey'&&!s.turn&&!s.introduced;
  // Things already on this board that the player should know before the first swipe.
- const notes=journey?[...(s.assisted?['<b>Pip’s help</b> +'+s.assisted+' free moves'+(s.assisted===5?' and a Paper Rocket.':'.')]:[]),...(s.tiles.some(t=>t?.gilded)?['<b>Golden Paper</b> Match the starred shape to keep it.']:[]),...(s.obstacles.some(Boolean)&&!Object.keys(save.benefits.shreds).length?['<b>The Shredder</b> Every obstacle you destroy earns prizes.']:[])]:[];
+ const notes=journey?[...(s.assisted?['<b>Pip’s help</b> +'+s.assisted+' free moves'+(s.assisted===5?' and a Paper Rocket.':'.')]:[]),...(isOpen(save,'gold')&&s.tiles.some(t=>t?.gilded)?['<b>Golden Paper</b> Match the starred shape to keep it.']:[]),...(isOpen(save,'shredder')&&s.obstacles.some(Boolean)&&!Object.keys(save.benefits.shreds).length?['<b>The Shredder</b> Every obstacle you destroy earns prizes.']:[])]:[];
  if(journey&&s.concept&&s.level<=REGIONS.length*10&&s.level%250===1){const f=describeGoals(s)[0];fresh.push({id:'fastener',name:f.label,text:f.detail,art:fastenerArt(s)})}
  const technique=journey&&({5:'book',12:'copy',16:'accordion',19:'tear',24:'fusion'})[s.level];
  if(technique)fresh.push({id:'folds',name:'New fold: '+FOLDS[technique].name,text:FOLDS[technique].rule,art:ICON.fold});
- if(journey&&s.level===3&&!save.seen.shuffle)fresh.push({id:'free-shuffle',name:'Shuffle',text:'Stuck? Mix the loose pieces once per level. It costs no moves.',art:ICON.shuffle});
  if(s.level>1&&!s.introduced&&save.settings.training!==false){
-  const keys=[...opening.keys].filter(k=>!save.seen[k]&&k!=='intro'&&!(technique&&k==='folds'));
+  const keys=[...opening.keys].filter(k=>lessonDue(save,k)&&!(technique&&k==='folds'));
   keys.sort((a,b)=>Object.hasOwn(OBSTACLES,b)-Object.hasOwn(OBSTACLES,a));
   for(const k of keys){const [name,text,art]=lesson(k);fresh.push({id:k,name,text,art:{seams:'<span class="stitch-icon"></span>',restore:'<span class="patch-icon"></span>',cargo:sprite(11),wind:ICON.turn,current:ICON.belt,portals:'↪',fold:ICON.fold}[k]||art})}
  }
@@ -960,7 +979,8 @@ function renderBoard(s,frame=null){
   let t=s.tiles[i],o=s.obstacles[i],solid=isSolid(s,i),f=falling.get(i),closed=!ok&&s.fold&&!s.fold.opened&&s.fold.cells.includes(i);
   let seam=(s.seams||[]).filter(e=>e.hp>0&&e.a===i),portal=(s.portals||[]).map((p,k)=>p.from===i?{kind:'in',k}:p.to===i?{kind:'out',k}:null).find(Boolean),ci=(s.current||[]).indexOf(i),flow=ci>=0,exit=(s.exits||[]).includes(i),restored=s.patches?.[i];
   let label=closed?'Folded hidden pocket':solid?OBSTACLES[o.type].name:t?(t.cargo?'Delivery parcel':t.p?POWERS[t.p]:COLORS[t.c]):'Empty';
-  if(t?.gilded)label='Golden Paper · '+label;
+  const gold=t?.gilded&&(save.mode==='trial'||isOpen(save,'gold'));
+  if(gold)label='Golden Paper · '+label;
   if(planning&&choices.has(i))label+=', '+FOLDS[foldKind].name+(targets.includes(i)?' target':' available');
   if(o)label+=', '+OBSTACLES[o.type].name+' '+o.hp+(o.color!==undefined?', '+COLORS[o.color]:'');
   if(o&&!o.goal&&s.boss===null&&['ink','scorch'].includes(o.type))label+=', optional';if(portal)label+=', foldgate '+portal.kind+' '+(portal.k+1);
@@ -968,7 +988,7 @@ function renderBoard(s,frame=null){
   const value=s.coinCells?.[i];
   if(value)label+=', '+value+(value===3?' coins':' coin');
   let cls=['cell',planning?(targets.includes(i)?'mirror':choices.has(i)?(selected===i?'origin':'foldable'):'dim'):'',!ok&&!closed?'hole':'',closed?'folded-cell':'',solid?'solid-cell':'',t?.p?'special-slot':'',selected===i?'selected':'',hints.includes(i)?'hint':'',booster&&!planning?'boosttarget':'',f?'directional-fall':'',made.includes(i)?'born':'',opened.has(i)?'newly-unfolded':'',affected.has(i)?'terrain-pulse':'',flow?'flow-cell':'',portal?'portal-'+portal.kind:'',exit?'exit-cell':'',restored?'restored-cell':''].filter(Boolean).join(' ');
-  let piece=t?'<span class="piece'+(t.gilded?' eb-foil':'')+'" '+(f?'style="--drop-x:'+Math.max(-3,Math.min(3,f.dc??0))+';--drop-y:'+Math.max(-3,Math.min(3,f.dr??f.d??1))+'"':'')+'>'+(t.cargo?sprite(11,'cargo-art'):gem(t.c,t.p))+(t.gilded?'<i></i>':'')+'</span>':'';
+  let piece=t?'<span class="piece'+(gold?' eb-foil':'')+'" '+(f?'style="--drop-x:'+Math.max(-3,Math.min(3,f.dc??0))+';--drop-y:'+Math.max(-3,Math.min(3,f.dr??f.d??1))+'"':'')+'>'+(t.cargo?sprite(11,'cargo-art'):gem(t.c,t.p))+(gold?'<i></i>':'')+'</span>':'';
   let marks=(portal?'<span class="portal-label '+portal.kind+'">'+(portal.kind==='in'?'↪':'↳')+(portal.k+1)+'</span>':'')+(flow?'<span class="flow-arrow">'+arrow(i,s.current[(ci+1)%s.current.length])+'</span>':'')+(exit?'<span class="exit-mark">✉↓</span>':'')+seam.map(e=>'<span class="seam-mark '+(e.b-i===1?'seam-right':'seam-bottom')+'"></span>').join('');
   return '<button role="gridcell" class="'+cls+'" data-i="'+i+'" '+(!ok?'tabindex="-1" disabled':'aria-label="'+label+'"')+' title="'+(o?OBSTACLES[o.type].rule:label)+'">'+(closed?'<span class="paper-flap">⌑</span>':'')+piece
 +obstacleMarkup(s,i,o,solid)+marks+(value?'<span class="coin-on-board '+(value===3?'triple':'')+'">'+coin+(value===3?'<b>3</b>':'')+'</span>':'')+conceptMarks(s,i)+'</button>';
@@ -991,7 +1011,7 @@ function bindBoard(){let board=$('board');if(!board)return;
  });
  board.addEventListener('pointerup',e=>{if(!down||e.pointerId!==down.id)return;let d=down;down=null;release(d);if(busy||!$('modal').hidden)return;let s=state(),dx=e.clientX-d.x,dy=e.clientY-d.y,threshold=Math.max(12,board.clientWidth/s.n*.27);
  if(Math.max(Math.abs(dx),Math.abs(dy))>threshold&&!booster){let r=Math.floor(d.i/s.n),c=d.i%s.n;if(Math.abs(dx)>Math.abs(dy))c+=dx>0?1:-1;else r+=dy>0?1:-1;if(r>=0&&c>=0&&r<s.n&&c<s.n){attempt(d.i,r*s.n+c);return} }
- if(d.inspect){modal(lookAt(state(),d.i));return}
+ if(d.inspect){modal(lookAt(state(),d.i,save.mode==='trial'||isOpen(save,'gold')));return}
  tap(d.i);e.preventDefault()});
  const cancel=e=>{if(down?.id===e.pointerId){release(down);down=null}};
  board.addEventListener('pointercancel',cancel);
@@ -1111,7 +1131,7 @@ async function attempt(a,b,tool=null){
    if(frame.kind==='book'){if(book==='book')await foldMotion(a,b);else{sound('turn');await playFold(book,frame,$('board'),$('boardShell'),gem,save.settings.motion);sound('unfold')}renderBoard(frame.state);continue}
    if(frame.kind==='swap'){sound('swap');await animateSwap(a,b);renderBoard(frame.state);continue}
    if(frame.kind==='clear'){
-    if(frame.encore){comboText('Super Confetti!');sound('unfold');await sleep(240)}
+    if(frame.encore){if(trial||isOpen(save,'streak'))comboText('Super Confetti!');sound('unfold');await sleep(240)}
     if(frame.powerFX?.length){
      if(frame.powerFX.some(e=>e.combined)){comboText(comboName(frame.powerFX));$('boardShell')?.classList.add('combo-board')}
      buzz(frame.powerFX.some(p=>p.combined)?[35,25,70]:30);music.powers(frame.powerFX,save.settings.motion);await playPowers(frame.powerFX,$('board'),$('boardShell'),gem,save.settings.motion);$('boardShell')?.classList.remove('combo-board')
@@ -1137,7 +1157,7 @@ async function attempt(a,b,tool=null){
   if(next.status!=='playing'){if(!next.weekEvent&&!next.benefitDemo&&next.status==='won'&&next.boss!==null&&!next.lab&&!next.testId&&save.mode!=='journey'){bossScene(next,true);await sleep(1580)}syncMusic();await sleep(280);busy=false;finalize(weekFiled)}
   else{
    busy=false;updateBoost();coach(next);teachNew(next);
-   if(!restricted()&&(trial||s.level>=5)&&s.charge<gift[2]&&next.charge>=gift[2]){sound('goal');toast(COMP[next.partner||0].name+' is ready! Tap '+gift[0]+'.')}
+   if(!restricted()&&(trial||s.level>=5&&isOpen(save,'staff'))&&s.charge<gift[2]&&next.charge>=gift[2]){sound('goal');toast(COMP[next.partner||0].name+' is ready! Tap '+gift[0]+'.')}
   }
  }
 }
@@ -1220,6 +1240,7 @@ function closeModal(){
 }
 function dismiss(){
  if($('modal').querySelector('.brief-dialog')){startBoard();return}
+ if($('modal').querySelector('[data-intro]')){introDone();return}
  let back=returnBrief;closeModal();if(back)showGoals(!state().introduced);else if(tab==='play')coach(state());
 }
 function showResult(){
@@ -1242,7 +1263,9 @@ function showResult(){
  }
  const stars=win?starsFor(s):0,page=Math.floor((s.level-1)/10),finale=campaign&&s.level===REGIONS.length*10&&win,finished=win&&campaign&&s.level%10===0;
  const summary=win?(trial?'Practice complete. Your journey is saved.':day?s.day!==dayIndex()?'This edition has ended. A new puzzle is ready.':s.reward?'The edition is in print! You’ve won '+save.days.run+' '+(save.days.run===1?'day':'days')+' in a row.':'Your best score today is '+save.day.best.toLocaleString()+'.':replay?'Best score · '+save.bests[s.level]?.toLocaleString()+' · '+save.stars[s.level]+' stars':finished&&page<REGIONS.length?CHAPTERS[page].end:s.level>REGIONS.length*10?'One more page in your endless volume.':((s.gift||s.level%10===9)?pageLine(page,chaptersDone(save,page)):'One more piece of the office restored.')):'';
- const goodies=[s.masteryAward?'Gold seal · +20 coins':null,s.equipment?'Equipment · '+s.equipment:null,s.stampBonus?'Fold bonus · +25 coins':null,s.unlocked?COMP[s.unlocked].name+(save.companions[s.unlocked]>1?' · Rank '+save.companions[s.unlocked]:' joined you'):null,s.streakGift?save.streak+' wins · +1 Scissors':null,s.first&&campaign&&save.streak===10?'Super Confetti unlocked · +1 Confetti':null,s.gift?'+1 '+BOOST.find(x=>x.id===s.gift).name:null,...(s.medals||[]).map(v=>v+' · +30 ✦')].filter(Boolean);
+ // Loot from a feature nobody has met yet is banked now and shown on that feature's card.
+ const on=id=>isOpen(save,id),hire=s.unlocked!==undefined&&on('staff')?COMP[s.unlocked]:null;
+ const goodies=[s.masteryAward&&on('seals')?'Gold seal · +20 coins':null,s.equipment&&on('hq')?'Equipment · '+s.equipment:null,s.stampBonus?'Fold bonus · +25 coins':null,hire?hire.name+(save.companions[s.unlocked]>1?' · Rank '+save.companions[s.unlocked]:' joined you'):null,s.streakGift&&on('tools')?save.streak+' wins · +1 Scissors':null,s.first&&campaign&&save.streak===10&&on('streak')?'Super Confetti unlocked · +1 Confetti':null,s.gift&&on('tools')?'+1 '+BOOST.find(x=>x.id===s.gift).name:null,...(s.medals||[]).map(v=>v+' · +30 ✦')].filter(Boolean);
  const earned=trial?0:(s.reward||0)+30*(s.medals?.length||0),mate=creature(s.partner||0);
  const map=day?{action:'daily',label:'Daily'}:trial||replay?{action:'resume',label:'Journey'}:{action:'map',label:'Map'};
  if(!win){
@@ -1252,9 +1275,9 @@ function showResult(){
  }
  if(campaign&&s.boss!==null){
   const boss=bossFor(s),chapter=page+1;
-  modal(bossWin({boss:{art:creature(boss.sprite)},stars,coin:earned,line:finale?'Delivered!':s.unlocked!==undefined&&COMP[s.unlocked]?COMP[s.unlocked].name+(save.companions[s.unlocked]>1?' reaches rank '+save.companions[s.unlocked]+'!':' is hired!'):'Chapter '+chapter+' is filed!',
-   story:summary,score:scoreSlip(s),loot:goodies.filter(x=>!s.unlocked||!x.startsWith(COMP[s.unlocked].name)),
-   payday:finished&&save.paydays[chapter]==null?{id:chapter,name:paydayInfo(chapter).name}:null,stamp:{id:s.level/10,name:bonusInfo(s.level/10).name,art:stampArt(s.level/10)},
+  modal(bossWin({boss:{art:creature(boss.sprite)},stars,coin:earned,line:finale?'Delivered!':hire?hire.name+(save.companions[s.unlocked]>1?' reaches rank '+save.companions[s.unlocked]+'!':' is hired!'):'Chapter '+chapter+' is filed!',
+   story:summary,score:scoreSlip(s),loot:goodies.filter(x=>!hire||!x.startsWith(hire.name)),
+   payday:finished&&on('payday')&&save.paydays[chapter]==null?{id:chapter,name:paydayInfo(chapter).name}:null,stamp:on('stamps')&&{id:s.level/10,name:bonusInfo(s.level/10).name,art:stampArt(s.level/10)},
    main:{action:'next',label:finale?'Begin endless':'Start chapter '+(chapter+1)},map:{action:'map',label:'Case map'},room:worldStyle(page),after:sceneOf(s)?epilogue(sceneOf(s)):''}),false,'dk-dialog full');
   return;
  }
@@ -1366,7 +1389,7 @@ function openPause(){music.pause(true);
   return
  }
  if(state().payday&&!state().testId){modal(pauseSheet('Payday',state().loot+' coins collected','Your moves are saved. Finish this room to bank the coins.',plain('settings','Settings'),plain('map','Save and leave')));return}
- modal(pauseSheet(save.mode==='challenge'?'Daily edition':levelTitle(state()),'Take a breath','',plain('retry','Restart level'),plain('settings','Settings'),plain('rules','Field guide'),...(restricted()||save.mode!=='trial'&&state().level<5?[]:[plain('shop','Supply shop')]),leaveButton(state())))}
+ modal(pauseSheet(save.mode==='challenge'?'Daily edition':levelTitle(state()),'Take a breath','',plain('retry','Restart level'),plain('settings','Settings'),plain('rules','Field guide'),...(restricted()||save.mode!=='trial'&&(state().level<5||!isOpen(save,'tools'))?[]:[plain('shop','Supply shop')]),leaveButton(state())))}
 function leaveButton(s){
  const [action,label]=s.testId?['testroom','All tests']:s.bonus?['album','Stamp album']:s.shift?['shifts','All shifts']:s.lesson?['train','Training']:save.mode==='challenge'?['daily','Daily edition']:save.mode==='trial'?['jump','Choose another level']:['map','Case map'];
  return plain(action,label);
@@ -1383,6 +1406,8 @@ document.addEventListener('click',e=>{let b=e.target.closest('[data-action]');if
   if(result.toast)toast(result.toast);
   return
  }
+ const closed=closedFeature(save,b.dataset);
+ if(closed){modal(laterCard(save,closed,creature,worldStyle(regionNum(save.highest)-1)),false,'dk-dialog');return}
  if(a==='benefits'||a.startsWith('eb-')||a.startsWith('week-')||a.startsWith('staff-')||a.startsWith('install'))return benefitAction(b.dataset);
  if(a==='cloud')return openCloud();
  if(a.startsWith('cloud-'))return cloudAction(a,b);
@@ -1393,7 +1418,7 @@ document.addEventListener('click',e=>{let b=e.target.closest('[data-action]');if
   case 'theater':{
    const n=playStage(b);
    if(n&&tab==='storybook'&&!sampleBook&&save.stars[n*10]&&!save.extras.found[n]){
-    save.extras.found[n]=true;persist();toast(Object.keys(save.extras.found).length===1?'Pip found! A letter arrived in Night Mail.':'Pip found · Chapter '+n);
+    save.extras.found[n]=true;persist();toast(Object.keys(save.extras.found).length===1&&isOpen(save,'mail')?'Pip found! A letter arrived in Night Mail.':'Pip found · Chapter '+n);
    }
    sound(n?'goal':'turn');if(n)buzz(16);break
   }
@@ -1491,10 +1516,11 @@ document.addEventListener('click',e=>{let b=e.target.closest('[data-action]');if
   case 'accept-import':acceptSave();break;
   case 'reset-tips':save.seen={};save.settings.training=true;persist();settings();toast('First-time tips reset');break;
 
+  case 'intro-done':introDone();break;
   case 'drawer':openDrawer();break;
-  case 'map':headHome();break;
+  case 'map':headHome();offerIntro();break;
   case 'play':case 'medals':case 'companions':case 'daily':navigate(a);break;
-  case 'current-page':headHome();break;
+  case 'current-page':headHome();offerIntro();break;
   case 'start-daily':daily();break;
   case 'claim':{let reward=claim(save,b.dataset.key);render();if(reward){sound('goal');toast('+'+reward+' coins')}break}
   case 'story-page':modal(storyPage(save,+b.dataset.page));break;
@@ -1553,7 +1579,7 @@ document.addEventListener('click',e=>{let b=e.target.closest('[data-action]');if
    }
    if(state().payday&&!state().testId)break;
    if(state().testId)launchTest(state().testId);else if(state().bonus)playBonus(state().bonus,save.mode==='trial',true);else if(state().shift)launchShift(save.mode,'retry');else if(state().lesson)startLesson(state().lesson);else if(save.mode==='challenge')daily(true);else if(state().lab)beginLab(state().pair,state().practiceFold);else begin(state().level,save.mode,state().variant,state().labConfig||null);break;
-  case 'next':if(state().rival||state().weekEvent||state().benefitDemo)break;if(state().custom)begin(state().level,save.mode,state().variant+1,state().labConfig);else begin(state().level+1,save.mode);break;
+  case 'next':if(state().rival||state().weekEvent||state().benefitDemo)break;if(state().custom)begin(state().level,save.mode,state().variant+1,state().labConfig);else if(save.mode!=='journey'||state().level+1!==save.highest||!offerIntro(()=>begin(save.highest)))begin(state().level+1,save.mode);break;
   case 'continue':{let s=state();if(s.rival||s.weekEvent||s.benefitDemo)break;if(save.mode==='challenge'||s.status!=='lost')break;if(save.mode==='trial'||save.coins>=40){if(save.mode!=='trial')save.coins-=40;save[save.mode]=extendBoard(s);persist();closeModal();render()}else toast('Not enough coins. Retry the level for free.');break}
   case 'reset-confirm':modal('<h2>Start over?</h2><p><b>This clears level '+save.highest+' and '+save.coins+' coins.</b> Your current save will move to Recovery. Your new game will start at level 1.</p><button class="secondary" data-action="close">Cancel</button><button class="dangerbtn" data-action="reset">Reset everything</button>');break;
   case 'reset':pendingSave=defaults();acceptSave();break;
@@ -1663,7 +1689,8 @@ function chooseCheckpoint(){
 function reviewLevel(){
  const n=Number($('resumeLevel').value);
  if(!Number.isSafeInteger(n)||n<=save.highest||n>10000)return toast('Pick a later level up to 10,000.');
- pendingSave={...save,highest:n,journey:null,mode:'journey'};
+ // Anyone who was this far along has met the office already.
+ pendingSave={...save,highest:n,journey:null,mode:'journey',schedule:undefined};
  modal('<h2>Continue at level '+n+'?</h2><p>This opens the map through level '+n+' and starts a fresh board. Your current coins and collection stay. Missing stars, items and scores cannot be recreated.</p><p>A copy of level '+save.highest+' will stay in Recovery.</p><button class="primary" data-action="accept-import">Continue at level '+n+'</button><button class="secondary" data-action="saves">Cancel</button>')
 }
 function acceptSave(){
@@ -1760,6 +1787,7 @@ setupCloud();
 if(!openTestLink())render();
 window.addEventListener('hashchange',openTestLink);
 for(const key of ['journey','challenge','replay','trial','bonus','payday',...Object.keys(SHIFTS)]){const b=save[key];if(b&&b.status!=='playing'&&!b.rewarded){save.mode=key;tab='play';finalize();break}}
+if(tab==='map')offerIntro();
 if(vault.message)toast(vault.message);
 bootComplete=true;
 if(cloud&&!cloudPanel)cloud.run();

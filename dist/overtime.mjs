@@ -1,5 +1,6 @@
 // All collectible rules are derived from existing achievements or stable ids.
 // No prices, prose, sprite URLs or generated markup are stored in a save.
+import {isOpen,opensText} from './schedule.mjs';
 import {stage} from './theater.mjs';
 import {VOLUMES,REGIONS,DEPARTMENTS} from './office.mjs';
 import {rivalInfo,rivalWon} from './rival.mjs';
@@ -159,10 +160,11 @@ export function theaterSample(i,draw){
 }
 export function lobby(s,draw){
  const ready=availableSecrets(s).filter(i=>!s.extras.read[i]).length,won=series(20,i=>rivalWon(s,i)).filter(Boolean).length;
- const card=(action,sample,name,desc,art,cta)=>'<article class="ah-tile"><button data-action="'+action+'"><span class="ah-icon" aria-hidden="true">'+art+'</span><span><strong>'+name+'</strong><small>'+desc+'</small></span><em>›</em></button>'+link(sample,cta||'Try sample','','ah-sample-chip')+'</article>';
+ const racing=isOpen(s,'races');
+ const card=(action,sample,name,desc,art,cta)=>'<article class="ah-tile'+(action==='rivals'&&!racing?' later':'')+'"><button data-action="'+action+'"><span class="ah-icon" aria-hidden="true">'+art+'</span><span><strong>'+name+'</strong><small>'+desc+'</small></span><em>›</em></button>'+link(sample,cta||'Try sample','','ah-sample-chip')+'</article>';
  return '<section class="sh-page ah ah-lobby">'+head('After Hours','','map')+
  '<article class="ah-marquee"><button data-action="showtime" aria-label="Try a pop-up">'+mailArt(1)+'<span><small>Pip found in '+count(s.extras.found)+' of '+REGIONS.length+'</small><strong>Where’s Pip?</strong><b>Try a pop-up</b></span></button></article>'+
- card('rivals','quick-race','Redline’s races',won+' of 20 portraits won',draw(24),'Practice')+
+ card('rivals','quick-race','Redline’s races',racing?won+' of 20 portraits won':opensText(s,'races'),draw(24),'Practice')+
  card('mail','mail-demo','Night Mail',ready?ready+(ready===1?' letter':' letters')+' to stamp':count(s.extras.read)+' of 12 letters stamped',envelope(1),'Read sample')+
  card('studio','studio-demo','Renovate HQ',roomCount(s)+' of 18 installed','<span class="ah-chair">'+mailArt(12)+'</span>','Free trial')+
  card('prints','sample-prints','Misprints',printIds.filter(id=>ownsPrint(s,id)).length+' of 38 collected',redPortrait(13),'See all art')+

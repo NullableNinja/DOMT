@@ -12,3 +12,5 @@ const again=recap({...s,highest:29,coins:20,streak:1},{...before,streak:7});
 assert.deepEqual([again.coins,again.was,again.streak],[0,1,1]);
 assert.match(recapSlip(again),/Level 28 cleared!/);assert.match(recapSlip(recap({...s,highest:29,streak:14},before)),/Super Confetti is on!/);
 console.log('Home recap passed.');
+// The streak meter waits until Super Confetti has been introduced.
+assert.doesNotMatch(recapSlip(recap({...s,highest:29,streak:3,schedule:{open:{shuffle:3}}},before)),/hm-ball/);

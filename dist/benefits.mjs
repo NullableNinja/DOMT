@@ -5,6 +5,7 @@ import {COLORS,legalMoves,makeLevel} from './engine.mjs';
 import {combinationBoard} from './training.mjs';
 import {prepStaff,validStaff} from './staffbenefits.mjs';
 import {prepWeek,validWeek} from './weekend.mjs';
+import {isOpen} from './schedule.mjs';
 
 export const dies=['Paid in confetti','The missing staple','Recycled memo','Red tape','Carbon copy','Office party'];
 export const rewards=[[4,'15 coins'],[12,'1 Scissors'],[24,'Limited rosette']];
@@ -97,14 +98,15 @@ export function collectBenefits(s,next,frames,period=cycle()){
  // A carbon copy may turn a gilded element into a rocket instead of clearing it.
  for(const t of next.tiles)if(t?.p&&t.gilded)delete t.gilded;
  if(next.benefitDemo){next.sampleReceipt={broken,foil};return ''}
- const {shreds,gold}=s.benefits,notes=[];
+ // Prizes always count. Until a feature is introduced it only keeps quiet about them.
+ const {shreds,gold}=s.benefits,notes=[],loud=id=>isOpen(s,id);
  if(foil.length){
   for(const c of foil){
    const n=++gold[c];
    if(n===1||n===5||n===12){
     const pay=n===1?5:n===5?15:30;s.coins+=pay;
-    notes.push('Golden '+COLORS[c]+' · +'+pay+' coins');
-   }else notes.push('Golden '+COLORS[c]+' × '+n);
+    if(loud('gold'))notes.push('Golden '+COLORS[c]+' · +'+pay+' coins');
+   }else if(loud('gold'))notes.push('Golden '+COLORS[c]+' × '+n);
   }
  }
  if(broken){
@@ -113,13 +115,13 @@ export function collectBenefits(s,next,frames,period=cycle()){
    if(n===4)s.coins+=15;
    if(n===12)s.boosts.cut++;
    if(n===24&&s.benefits.pin==null)s.benefits.pin=period%dies.length;
-   notes.push('Shredder · '+(n===24?dies[period%dies.length]:name));
+   if(loud('shredder'))notes.push('Shredder · '+(n===24?dies[period%dies.length]:name));
   }
-  if(!notes.length&&start<24)notes.push('Shredder · '+end+' / 24');
+  if(!notes.length&&start<24&&loud('shredder'))notes.push('Shredder · '+end+' / 24');
  }
  if(!foil.length&&next.level>=4&&next.status==='playing'&&next.turn>0&&frames.some(f=>f.kind==='clear')){
   const seed=(next.rng^Math.imul(next.turn,0x9e3779b1))>>>0;
-  if(seed%17===0&&gild(next,seed>>>5))notes.push('Golden Paper! Match the starred shape.');
+  if(seed%17===0&&gild(next,seed>>>5)&&loud('gold'))notes.push('Golden Paper! Match the starred shape.');
  }
  return notes.join('  •  ');
 }
