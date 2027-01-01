@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {CAMPAIGN_LENGTH,SHAPES,LONG_SHAPES,SHAPE_BY_ID,RECIPE_BY_ID,longPage,recipeForLevel,endlessPage} from './dist/level-catalog.mjs';
-import {makeLevel,move,suggest,bookFolds} from './dist/engine.mjs';
+import {makeLevel,move,suggest,legalMoves,bookFolds} from './dist/engine.mjs';
 import {longBudgets} from './dist/endless-budgets.mjs';
 import {shiftBoard} from './dist/shifts.mjs';
 import {init,prepBoard} from './dist/progress.mjs';
@@ -90,6 +90,19 @@ for(const fastener of ['clips','ticket','blot','pin']){
  const back=await readSave(new Blob([encodeSave(save)]));
  assert.deepEqual(back.journey.concept,b.concept);assert.deepEqual(back.journey.tiles,b.tiles);
 }
+// A board from before the long file stays exactly as it was when a player comes back.
+// Overtime still draws those older boards, so it can stand in for an old save.
+let older=0;
+for(let level=3001;level<=10000;level+=97){
+ let b=prepBoard(save,{...makeLevel(level,0,{overtime:true}),partner:0,uses:0});
+ for(let k=level%4;k>0&&b.status==='playing';k--){const m=suggest(b)||legalMoves(b)[0];b=move(b,m.a,m.b,{record:false}).state}
+ if(b.status!=='playing')continue;
+ save.highest=level;save.journey=b;
+ const back=(await readSave(new Blob([encodeSave(save)]))).journey;
+ for(const k of ['shape','recipe','tiles','obstacles','goals','moves','initialMoves','bossHP','maxHP','rng','turn'])assert.deepEqual(back[k],b[k],k+' changed on '+level);
+ older++;
+}
+assert.ok(older>60);console.log(older,'older boards in play survived a save round trip.');
 let played=0,least=Infinity;
 if(ready)for(let level=first;level<=10000;level+=process.env.ALL?1:31){
  let s=makeLevel(level);

@@ -1,6 +1,6 @@
 # The long file · Cases 3,001–10,000
 
-**Status: planned and sampled, not calibrated.** `dist/endless-budgets.mjs` is empty, so players still get the older procedural boards. The new pages switch on when a full calibration fills that table. Run `node tune-levels.mjs all 3001 10000`.
+Every level from 3,001 to 10,000 has a fixed, measured deal in `dist/endless-budgets.mjs`. They switch on together, when no level is missing. Boards already in play when that happens stay as they were.
 
 ## What the older boards were like
 
@@ -40,21 +40,36 @@ Win counts for single levels in the 20-attempt pass are rough. The worst cases w
 
 Fastener boards are allowed 40% because a single short goal cannot be made longer.
 
-## Sample
+## Results
 
-Fifteen whole chapters spread over the range (150 levels) were tuned this way, then checked with 200 attempts each from players that had no part in choosing the deals. The sample was not repaired or confirmed, and its deals are not shipped.
+100 attempts per level from players that had no part in choosing the deals, 700,000 in all. They won 561,295 (80.2%). Attempts took 18.4 turns on average. Left is the median share of moves left in wins. Close is the share of wins with three or fewer moves left.
 
-| Part | Levels | Wins | Median moves left | Wins with three or fewer left | Median seconds | Lowest level |
+| Levels | Wins | Left | Close | Median seconds | Lowest level |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 3,001–4,000 | 80.4% | 20% | 40% | 79 | 53% |
+| 4,001–5,000 | 80.4% | 20% | 39% | 82 | 51% |
+| 5,001–6,000 | 80.0% | 20% | 40% | 80 | 51% |
+| 6,001–7,000 | 80.2% | 21% | 39% | 81 | 48% |
+| 7,001–8,000 | 80.1% | 21% | 39% | 81 | 51% |
+| 8,001–9,000 | 80.0% | 21% | 39% | 83 | 51% |
+| 9,001–10,000 | 80.1% | 20% | 40% | 81 | 53% |
+
+| Part | Levels | Wins | Left | Close | Median seconds | Lowest level |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| All | 150 | 78.3% | 20% | 40% | 80 | 47% |
-| Opener | 15 | 90.4% | 30% | 19% | 65 | 83% |
-| Rest | 15 | 89.4% | 33% | 41% | 29 | 81% |
-| Build | 90 | 77.9% | 20% | 38% | 80 | 66% |
-| Peak | 7 | 64.1% | 16% | 50% | 89 | 47% |
-| Boss | 15 | 74.9% | 15% | 49% | 108 | 66% |
-| Hard file | 8 | 59.1% | 16% | 47% | 80 | 49% |
+| Opener | 700 | 91.5% | 29% | 22% | 72 | 78% |
+| Rest | 700 | 91.0% | 33% | 38% | 41 | 73% |
+| Build | 4,200 | 79.8% | 20% | 40% | 81 | 51% |
+| Peak | 560 | 67.1% | 16% | 48% | 96 | 51% |
+| Boss | 700 | 74.9% | 16% | 45% | 106 | 59% |
+| Hard file | 140 | 59.2% | 13% | 52% | 104 | 48% |
 
-36 of the 150 levels were more than three points outside their win range, nearly all on the hard side. The tuner now aims a little inside each range to correct for that, and the full run adds the confirm and repair passes. The hint won all 150 alone with at least one move to spare. Results per thousand levels and a list of the 20 lowest levels need the full run.
+With 100 attempts a single level can be off by about ten points from luck alone. 300 levels are more than eight points outside their win range. 869 leave over five points too many moves, and 873 have under 30% close finishes. 527 run longer than 110 seconds.
+
+Sixteen levels won half or less in this review. Each got one more move and won 55–72% of 400 further attempts. 28 levels were dealt again because a terrain change matched their neighbor, and case 3,019 was dealt once more because it asked for four goals. Their rows here come from new games with the same review players.
+
+Try these on a phone first. They had the lowest win rates in the review:
+
+6,029 · 6,979 · 4,029 · 5,479 · 6,179 · 7,519 · 7,729 · 8,052 · 5,929 · 6,279 · 6,829 · 7,529 · 7,979 · 3,179 · 3,279 · 3,679 · 3,729 · 4,269 · 4,379 · 5,729
 
 ## How tuning works
 
@@ -71,4 +86,4 @@ node tune-levels.mjs verify 3001 10000 checks.json
 ALL=1 node long-file-test.mjs checks.json
 ```
 
-Progress is saved after every level. Run the same command again to continue. Expect roughly five hours with four workers on an idle four-core machine. The estimate comes from a timed 30-level run and the repair rate in 1,001–2,000.
+Progress is saved after every level. Run the same command again to continue. The full run took about six and a half hours with three workers. `RUNS`, `PASSES` and `WORKERS` are explained at the top of the script.
