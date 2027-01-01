@@ -7,6 +7,7 @@ import {mixes,ownsPrint,secretAt} from './overtime.mjs';
 import {init,BADGES,dailyConfig} from './progress.mjs';
 import {COMP,BOSSES,EQUIPMENT} from './office.mjs';
 import {SHIFTS,countFor} from './shifts.mjs';
+import {isMail,validMail} from './mailroom.mjs';
 import {recoverPayday,COIN_CAP} from './payday.mjs';
 import {SHAPE_BY_ID,RECIPE_BY_ID,OBSTACLES,POWERS,FOLDS,legalMoves,findMatches,isSolid} from './engine.mjs';
 
@@ -132,12 +133,15 @@ function board(b,mode){
  }
  if('concept' in b){
   const c=b.concept;
-  assert(b.boss===null&&b.level>=1001&&b.level<=2000&&b.goals.length===1&&b.goals[0].kind==='concept');
-  shape(c,'id spots inks single');oneOf(c.id,['clips','ticket','blot','pin']);bool(c.single);
-  array(c.spots,5);c.spots.forEach(i=>{cell(i);assert(b.mask[i])});
-  assert(new Set(c.spots).size===c.spots.length&&c.spots.length==={clips:2,ticket:3,blot:1,pin:5}[c.id]);
-  array(c.inks,3);c.inks.forEach(n=>int(n,0,b.colors-1));
-  assert(b.goals[0].total===(c.id==='clips'?1:3)&&new Set(c.inks).size===c.inks.length&&c.inks.length===(c.id==='blot'?b.goals[0].done:0));
+  assert(b.boss===null&&b.level>=1001&&b.level<=3000&&b.goals.length===1&&b.goals[0].kind==='concept');
+  if(isMail(b))assert(b.level>2000&&validMail(b));
+  else{
+   shape(c,'id spots inks single');oneOf(c.id,['clips','ticket','blot','pin']);bool(c.single);
+   array(c.spots,5);c.spots.forEach(i=>{cell(i);assert(b.mask[i])});
+   assert(new Set(c.spots).size===c.spots.length&&c.spots.length==={clips:2,ticket:3,blot:1,pin:5}[c.id]);
+   array(c.inks,3);c.inks.forEach(n=>int(n,0,b.colors-1));
+   assert(b.goals[0].total===(c.id==='clips'?1:3)&&new Set(c.inks).size===c.inks.length&&c.inks.length===(c.id==='blot'?b.goals[0].done:0));
+  }
  }else assert(!b.goals.some(g=>g.kind==='concept'));
  assert(b.status==='playing'?!b.rewarded&&b.moves>0:b.rewarded===true);
  assert((b.status==='won')===(b.boss!==null?b.bossHP===0:b.goals.every(g=>g.done===g.total)));
@@ -150,7 +154,7 @@ function validate(s){
  dict(s.stars,id(1,LEVEL),v=>int(v,1,3));dict(s.bests,id(1,LEVEL),v=>int(v));
  dict(s.companions,id(0,COMP.length-1),v=>int(v,1));member(s.equipped);assert(s.companions[0]&&s.companions[s.equipped]);
  dict(s.medals,id(0,BADGES.length-1),trueValue);
- dict(s.milestones,k=>/^(?:[0-9]|[1-9][0-9]|1[0-9]{2})-(?:3|6|10)$/.test(k),trueValue);
+ dict(s.milestones,k=>/^(?:[0-9]|[1-9][0-9]|[12][0-9]{2})-(?:3|6|10)$/.test(k),trueValue);
  if('mastery' in s)dict(s.mastery,id(1,10000),trueValue);
  dict(s.seen,k=>learned.has(k),trueValue);
  dict(s.certified,k=>lessons.includes(k),trueValue);
@@ -174,7 +178,7 @@ function validate(s){
   const x=s.extras;
   shape(x,'rooms found read mixes rivals display');
   assert(validRooms(x.rooms));
-  dict(x.found,k=>id(1,200)(k)&&!!s.stars[k*10],trueValue);
+  dict(x.found,k=>id(1,300)(k)&&!!s.stars[k*10],trueValue);
   dict(x.mixes,k=>mixes.includes(k),trueValue);
   dict(x.rivals,k=>id(1,20)(k)&&rivalOpen(s,+k),v=>int(v,0,1e9));
   dict(x.read,id(1,12),trueValue);

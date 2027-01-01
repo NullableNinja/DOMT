@@ -1,4 +1,4 @@
-// First four milestones shipped with Employee Benefits. Future ideas are listed separately.
+// The first eight milestones are in the campaign. Future ideas are listed separately.
 // Every 250 cases reserve one unfamiliar rule, with a quiet teaching board.
 export const roadmap=[
  ['Paper fasteners',
@@ -7,10 +7,10 @@ export const roadmap=[
   ['Blotter','Absorb three different colors on the same square.'],
   ['Split pin','Clear a gold tip to turn the strip. Make three quarter turns.']],
  ['Mail room',
-  ['Return address','Send two parcels to their matching stamps.'],
-  ['Postage due','Collect the printed fee to release a parcel.'],
-  ['Express lane','Load the next envelope onto a moving cart.'],
-  ['Dead letters','Route misplaced mail to the bottom tray before it loops.']],
+  ['Return address','Clear the spaces beside a parcel to slide it to its matching stamp.'],
+  ['Postage due','Clear a parcel together with its printed number of pieces in one move.'],
+  ['Express lane','Load letters onto a cart that rolls after every move.'],
+  ['Dead letters','Lower each letter into its tray. Match the letter and it loops to the top.']],
  ['Print shop',
   ['Registration marks','Slide two printed layers until the crosses line up.'],
   ['Stencil','A match prints its outline on the sheet underneath.'],
@@ -52,7 +52,7 @@ export const milestones=roadmap.flatMap(([name,...pitches],index)=>pitches.map((
 })));
 export function planView(concepts){
  return '<span class="eyebrow">Design plan · 10,000 cases</span><h2>The long file</h2>'+
- '<p>Cases 1–2,000 are in the campaign. Try each paper fastener here. The remaining rules are planned for later chapters. Endless cases start at 2,001.</p>'+
+ '<p>Cases 1–3,000 are in the campaign. Try each paper fastener and mail rule here. The remaining rules are planned for later chapters. Endless cases start at 3,001.</p>'+
  '<p>Every 250 cases, introduce one rule on a quiet board. Add a variation every 50. Keep a boss and a bonus every ten.</p>'+
  roadmap.map(([name],i)=>'<details class="plan" '+(!i?'open':'')+'><summary><small>'+((i+1)*1000+1).toLocaleString()+'–'+((i+2)*1000).toLocaleString()+'</small>'+name+'</summary>'+
  milestones.slice(i*4,i*4+4).map(({title,rule,level})=>{

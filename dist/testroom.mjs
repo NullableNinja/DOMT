@@ -2,7 +2,7 @@ import {concepts,futureBoard} from './futures.mjs';
 import {makeLevel,OBSTACLES,POWER_RULES,POWERS,FOLDS,BOSSES,powerLesson,SHAPE_BY_ID} from './engine.mjs';
 import {combinationBoard,combinationRule,lesson} from './training.mjs';
 import {obstacleDrill,terrainDrill} from './drills.mjs';
-import {bonusInfo,bonusBoard} from './bonus.mjs';
+import {bonusInfo,bonusBoard,CAMPAIGN_BONUSES} from './bonus.mjs';
 import {paydayBoard} from './payday.mjs';
 import {shiftBoard,SHIFTS} from './shifts.mjs';
 import {gem,guideIcon} from './art.mjs';
@@ -37,7 +37,7 @@ add('payday','Bonuses','Payday','Mix the Popper and Rocket in the middle. Collec
  return Object.assign(s,{demoMove:{a,b:a+1}});
 },'Coin room');
 for(const {id,name,tip,level} of concepts){
- add('future-'+id,'Fasteners',name,tip,mark({clips:'∞',ticket:'③',blot:'◒',pin:'↻'}[id]),()=>futureBoard(id),'Level '+level)
+ add('future-'+id,level>2000?'Mail':'Fasteners',name,tip,mark({clips:'∞',ticket:'③',blot:'◒',pin:'↻',address:'➜',postage:'7',express:'⇄',letters:'⤓'}[id]),()=>futureBoard(id),'Level '+level)
 }
 for(const [tool,name,text] of [['cut','Scissors','Cut one tile or damage a layer.'],['cross','Crosscut','Cut a row and column together.'],['prism','Confetti','Clear every piece of a color.']]){
  add('tool-'+tool,'Tools',name,'Tap '+name+', then tap a tile. '+text,mark({cut:'✂',cross:'✚',prism:'✦'}[tool]),board(15));
@@ -77,16 +77,16 @@ for(const [i,c] of COMP.entries()){
  const target={cut:'snip one tile',cross:'cut a row and column',prism:'clear an element'}[c.tool];
  add('staff-'+i,'Staff',c.name+' · '+c.skill,'Tap '+c.skill+' and choose a tile to '+target+'. Clear '+c.cost+' pieces to recharge.',portrait(i),()=>Object.assign(makeLevel(15),{partner:i,charge:c.cost}),c.title);
 }
-for(const n of [...BOSSES.map((_,i)=>(i+1)*10),1000,2000]){
+for(const n of [...BOSSES.map((_,i)=>(i+1)*10),1000,2000,3000]){
  const boss=BOSSES[(n/10-1)%BOSSES.length];
- add('boss-'+n,'Bosses',boss.name,n===2000?'The Shredder adds ribbons. At half health the wind reverses and frost joins the fight.':n===1000?'Wax seals arrive every three moves. At half health the wind reverses and frost joins the fight.':boss.ability,portrait(boss.sprite),board(n),'Level '+n);
+ add('boss-'+n,'Bosses',boss.name,n===3000?'The CEO hears one last case. Clear the permit. At half health the wind reverses and frost joins the scorched paper.':n===2000?'The Shredder adds ribbons. At half health the wind reverses and frost joins the fight.':n===1000?'Wax seals arrive every three moves. At half health the wind reverses and frost joins the fight.':boss.ability,portrait(boss.sprite),board(n),'Level '+n);
 }
-for(let n=1;n<=200;n++){
+for(let n=1;n<=CAMPAIGN_BONUSES;n++){
  const bonus=bonusInfo(n);
  add('bonus-'+n,'Bonuses',bonus.name,bonus.desc,mark('✦'),()=>Object.assign(bonusBoard(n),{previewBonus:true}),'Chapter '+n);
 }
 export const tests=new Map(trials.map(t=>[t.id,t]));
-export const categories=['All','Fasteners','Obstacles','Powers','Mixes','Folds','Terrain','Tools','Staff','Seals','Layouts','Bosses','Bonuses','Shifts'];
+export const categories=['All','Mail','Fasteners','Obstacles','Powers','Mixes','Folds','Terrain','Tools','Staff','Seals','Layouts','Bosses','Bonuses','Shifts'];
 export function newTrial(id){
  const row=tests.get(id),s=row.build();
  s.testId=id;s.charge??=0;s.uses??=0;s.partner??=0;
