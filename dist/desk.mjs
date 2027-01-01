@@ -140,6 +140,6 @@ export function bossWin({boss,stars,coin,line,story,score='',loot,payday,stamp,m
   '<div class="dk-folder"><h2 class="dk-stamp">Case <br>closed</h2><p class="dk-hired">'+(coin?'+'+coin+' coins. ':'')+line+'</p><p class="dk-story">'+story+'</p>'+score+after+chips(loot)+
   '<div class="dk-extras">'+(payday?'<button class="dk-ticket" data-action="payday" data-id="'+payday.id+'"><span><b>Payday</b>'+payday.name+'</span><span><b>6</b>moves</span></button>':'')+
   (stamp?'<button class="dk-post" data-action="stamp" data-id="'+stamp.id+'" aria-label="Bonus case. '+stamp.name+'">'+stamp.art+'<b>Bonus case</b></button>':'')+'</div>'+
-  '<button class="dk-go" data-action="'+main.action+'"><span>'+main.label+'</span></button><button class="dk-link" data-action="'+map.action+'">'+map.label+'</button></div></div>';
+  '<div class="dk-foot"><button class="dk-go" data-action="'+main.action+'"><span>'+main.label+'</span></button><button class="dk-link" data-action="'+map.action+'">'+map.label+'</button></div></div></div>';
 }
 export {progressOf};

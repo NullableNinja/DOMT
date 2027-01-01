@@ -17,8 +17,7 @@
 .pts-slip em{padding:6px 10px 4px;border-radius:5px;background:#ffc531;color:#3b2030;font:800 15px/1 var(--title-font);transform:rotate(-3deg)}
 @media(prefers-reduced-motion:reduce){.pts{display:none}.cell.gifted .piece{animation:none}}
 /* Short phones: keep the boss result's main button on the first screen. */
-@media(max-height:700px){.dk-closed-stage{flex-basis:32svh}.dk-closed .dk-rosette{width:36svh}.dk-closed-boss .creature{width:28svh;height:28svh}.dk-closed .pts-slip{margin:4px 0}}
-.dk-folder{grid-template-columns:minmax(0,1fr)}
+@media(max-height:700px) and (max-aspect-ratio:1/1){.dk-closed-stage{flex-basis:32svh}.dk-closed .dk-rosette{width:36svh}.dk-closed-boss .creature{width:28svh;height:28svh}.dk-closed .pts-slip{margin:4px 0}}
 .pts i{margin-left:6px;font-style:normal;font-size:.8em;opacity:.8}
 /* Praise after the combo. Higher tiers are larger and louder. */
 .praise{position:absolute;left:50%;top:44%;z-index:10;display:grid;justify-items:center;gap:6px;width:max-content;max-width:96%;pointer-events:none;transform:translate(-50%,-50%) rotate(-4deg);animation:praiseOut .3s 1s ease-in forwards}

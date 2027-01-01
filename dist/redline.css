@@ -28,7 +28,7 @@
 #modal .dialog .rs-after .rs-said.redline{margin-left:22px}#modal .dialog .rs-after .rs-said.pip{margin-right:22px}
 /* The case-closed sheet keeps its main button in reach. */
 #modal .dialog.dk-dialog.full:has(.rs-after){overflow:clip}
-.dk-closed:has(.rs-after) .dk-folder{grid-template-columns:minmax(0,1fr)}
+
 #modal .rr-brief .rs-after{margin:10px 0}
 
 #modal .rs-sofar{display:flex;align-items:center;gap:10px;margin-bottom:12px}.rs-sofar .creature{flex:none;width:84px;height:84px;margin:0}#modal .rs-sofar p{margin:0}
