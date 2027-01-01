@@ -60,7 +60,8 @@ for(let level=301;level<=CAMPAIGN_LENGTH;level++){
   bosses++;
  }
  assert.ok(describeGoals(s).every(g=>remaining(g)===0),'Wrong goal count at '+level);
- assert.ok(s.moves>=5,'Narrow solution at '+level);
+ // Employee Benefits was retuned for closer finishes. The hint must still win with a move to spare.
+ assert.ok(s.moves>=(level>1000?1:5),'Narrow solution at '+level);
  shortest=Math.min(shortest,s.turn);longest=Math.max(longest,s.turn);
  min=Math.min(min,s.moves);max=Math.max(max,s.moves);
  if(level%100===0)console.log('Checked through case '+level);

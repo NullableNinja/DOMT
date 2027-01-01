@@ -11,7 +11,8 @@
 // count and RUNS the players per level in the verify step.
 //
 // tune    tries deals with unlimited moves, then sets the budget and the goal size.
-// write   packs the chosen deals into dist/endless-budgets.mjs.
+// write   packs the chosen deals into dist/endless-budgets.mjs, or benefits-budgets.mjs
+//         for 1,001 to 2,000.
 // verify  plays the shipped boards with a second, separate group of players.
 // adjust  changes the page itself, such as its terrain, where no deal fits well.
 // repair  confirms outliers with 200 fresh players, then deals failures again.
@@ -23,6 +24,7 @@ import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {makeLevel,move,copy,suggest,bookFolds} from './dist/engine.mjs';
 import {recipeForLevel,longPage,CAMPAIGN,RECIPE_BY_ID} from './dist/level-catalog.mjs';
+import {benefitsBudgets} from './dist/benefits-budgets.mjs';
 import {LONG_START,LONG_END,rulesOn} from './dist/long-file.mjs';
 import {policy,actionTime} from './play-policy.mjs';
 
@@ -36,7 +38,7 @@ const AIMS={
  peak:[.65,.75,.12,55,115],boss:[.72,.82,.15,55,120],hard:[.55,.65,.10,60,120]
 };
 // A page or the TARGETS file can name its own part of the wave. This is the usual one.
-export const role=(level,rest)=>level<=10?'first':level<=40?'early':level%10===0?'boss':rest?'rest':level%10===1?'opener':level%10===9?'peak':'build';
+export const role=(level,rest)=>level<=10?'first':level<=40?'early':level%10===0?'boss':rest?'rest':level%10===1?'opener':level>100&&level%50===29?'hard':level%10===9?'peak':'build';
 const wanted=process.env.TARGETS?JSON.parse(readFileSync(process.env.TARGETS,'utf8')):{};
 // The aim drifts from the top of each win range to the bottom across the long file.
 export function target(level,part){
@@ -92,16 +94,20 @@ function hintNeed(opening){
 }
 const pageOf=level=>CAMPAIGN[level-1]||longPage(level);
 const partOf=(level,page)=>wanted[level]?.part||page.part||role(level,isRest(page));
+// Authored levels keep their layout and terrain. Only goals, budgets and deals may move.
+const authored=level=>!!CAMPAIGN[level-1];
 const isRest=page=>!!page?.fastener||['droplets','thread','seal','post','first','blot','unlock','packing'].includes(page?.recipe);
 // A fastener is a short puzzle with a single goal, so its finish varies more.
 const aimFor=(level,part,page)=>{const aim=target(level,part);return page.fastener?{...aim,left:Math.max(.4,aim.left),close:0}:aim};
+// Part of the wave and target range for a shipped level, for tests and reports.
+export const aimOf=level=>{const page=pageOf(level),part=partOf(level,page);return {part,...aimFor(level,part,page)}};
 function open(level,deal,moves){
  const s=makeLevel(level,0,deal?{deal}:{});
  if(moves)s.moves=s.initialMoves=moves;
  return s;
 }
 // Small changes to a page that no deal can fix, mildest first.
-function edits(page,hard){
+function edits(level,page,hard){
  const {amount,extra,bossHP:hp}=page,list=[];
  const fewer=Math.max(3,amount-2),more=amount+3,cargo=/^(delivery|pods|rescue|airmail|post)$/.test(page.recipe);
  if(hard){
@@ -118,13 +124,14 @@ function edits(page,hard){
   if(!cargo)for(const f of ['seams','wind','current'])if(f!==extra&&f!==page.recipe)list.push({extra:f,...amount?{amount:more}:{}});
   else if(!extra)list.push({extra:'seams'});
  }
+ if(authored(level))return amount?list.filter(edit=>Object.keys(edit).join()==='amount'):[];
  return list.filter(edit=>rulesOn({...page,...edit},RECIPE_BY_ID)<=Math.max(4,rulesOn(page,RECIPE_BY_ID)));
 }
 function adjustLevel(level,runs,stream,before){
  const page=pageOf(level),aim=aimFor(level,partOf(level,page),page);
  let best=before.failed?null:before;
  const hard=!best||best.win<aim.min||best.time>aim.high;
- for(const edit of edits(page,hard)){
+ for(const edit of edits(level,page,hard)){
   const r=tuneLevel(level,runs,stream,{...before.edit,...edit},8);
   if(!r.failed&&(!best||r.miss<best.miss))best=r;
   if(best?.edit&&best.miss<2)break;
@@ -147,11 +154,14 @@ function markOf(board){
  let n=0;for(const c of JSON.stringify(board))n=Math.imul(n,31)+c.charCodeAt(0)|0;return n;
 }
 function tuneLevel(level,runs,stream,edit=null,limit=16){
- const page=pageOf(level),part=partOf(level,page),aim=aimFor(level,part,page);
+ const page=pageOf(level),part=partOf(level,page),goal=aimFor(level,part,page);
+ // Choosing the best of many samples flatters it, so aim inside the range.
+ const aim={...goal,min:goal.min+.025,max:goal.max-.015};
  const planned=edit?.colors||page.colors,other=planned===5?6:5,knob=goalKnob(level,page,edit);
  let best=null,size=knob?.used?knob.base:0;
  for(let n=0;n<limit;n++){
-  const seed=n>>1,colors=n%4===3||n%4===2&&!knob?other:planned;
+  // An authored deal gets a few goal sizes before any other deal is tried.
+  const stay=authored(level)&&n<(knob?6:1),seed=stay?page.seed||0:n>>1,colors=stay?page.colors:n%4===3||n%4===2&&!knob?other:planned;
   const change={...edit,...size?knob.fit(size):{}},deal={...change,seed,colors},board=open(level,deal,CAP);
   if(!bookFolds(board).length)continue;
   const games=[];
@@ -232,9 +242,12 @@ if(!isMainThread&&workerData?.tuner){
    next();
   })));
  }
+ const far=r=>missOf({...r,win:r.wins/r.runs},r.budget,aimFor(r.level,r.part,pageOf(r.level)),r.level)>=2;
  async function tune(){
   const done=load('tune');
-  await batch('tune',range.filter(n=>!done.has(n)),120,STREAM.tune,'tune');
+  // Authored levels that already passed a verify run are left alone.
+  const checked=load('verify'),fine=n=>authored(n)&&checked.has(n)&&!far(checked.get(n));
+  await batch('tune',range.filter(n=>!done.has(n)&&!fine(n)),120,STREAM.tune,'tune');
   const failed=[...load('tune').values()].filter(r=>r.failed&&range.includes(r.level)).map(r=>r.level);
   if(failed.length)console.log('No fair deal found:',failed.join(', '));
  }
@@ -246,6 +259,7 @@ if(!isMainThread&&workerData?.tuner){
   console.log(odd.length,'pages adjusted. Still far from the target:',left.map(r=>r.level).join(', ')||'none');
  }
  function write(){
+  if(range.every(authored))return writeAuthored();
   const key='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz',done=load('tune'),lines=[];
   for(let n=LONG_START;n<=LONG_END;n+=100){
    let line='';
@@ -276,6 +290,25 @@ export function longBudgets(level){
  const moves=key.indexOf(line[k])+5,deal=key.indexOf(line[k+1]),goal=key.indexOf(line[k+2]);
  return {seed:deal>>1,moves,colors:5+deal%2,...!goal?{}:level%10?{collection:goal+4,collectFoil:true}:{bossHP:goal*10+140},...longEdits[level]};
 }
+`);
+ }
+ // Employee Benefits keeps its table beside its levels. Other chapters can use the rows step.
+ function writeAuthored(){
+  if(first<1001||last>2000)throw Error('Use the rows step for these levels.');
+  const file=new URL('./dist/benefits-budgets.mjs',import.meta.url),done=load('tune'),lines=[];
+  const rows=benefitsBudgets.map((row,i)=>{
+   const r=done.get(1001+i);if(!r?.deal)return row;
+   const {bossHP,collection,collectFoil,amount}=r.edit||{};
+   const extra=[bossHP||(collectFoil?collection:0),amount||0];
+   while(extra.length&&!extra.at(-1))extra.pop();
+   return [...r.deal,...extra];
+  });
+  for(let i=0;i<1000;i+=10)lines.push(' '+rows.slice(i,i+10).map(r=>JSON.stringify(r)).join()+', // '+(1001+i)+'–'+(1010+i));
+  writeFileSync(file,`// [Seed offset, move budget, colors, goal, obstacles] for each fixed deal in Employee Benefits.
+// The goal is a collection size, or a boss's health. Both it and the obstacles are optional.
+export const benefitsBudgets=[
+${lines.join('\n')}
+];
 `);
  }
  async function verify(){
