@@ -1,6 +1,6 @@
 # Dept. of Matching Things
 
-**Dept. of Matching Things 2.2.1** · Paper-Fu match-three
+**Dept. of Matching Things 2.3** · Paper-Fu match-three
 
 Pip has been assigned to Lost & Found. His first assignment is to find the rest of the office.
 
@@ -8,15 +8,23 @@ Pip has been assigned to Lost & Found. His first assignment is to find the rest 
 
 [Play on GitHub Pages](https://nullableninja.github.io/DOMT/) · [Open the test room](https://nullableninja.github.io/DOMT/#test) · [Try Linked Clips](https://nullableninja.github.io/DOMT/#test/future-clips)
 
-Use the capitalized /DOMT/ address. Existing game progress is stored on the same device and browser. Use Settings to transfer a save between browsers.
+Use the capitalized /DOMT/ address. Progress stays on the original browser. Use Settings to download a save or review recovery copies before changing phones.
 
-## Save recovery
+## After Hours in v2.3
 
-Open [Save & recovery](https://nullableninja.github.io/DOMT/#recover) in the original browser. If the phone still has a running game with your old progress, download that save first. Review each copy by level and coin balance before you restore. If no copy or exported file survives, **Lost progress? Pick a chapter** opens the campaign at a familiar level. This is a manual fallback. It cannot reconstruct the missing rewards.
+Start at [After Hours](https://nullableninja.github.io/DOMT/#extras) or tap it on your case map. The smaller buttons on the right open samples. The left side opens your own collection.
 
-Keep the live key `unfolded-save-v1` across releases. Track the numeric build in `createVault`. The recovery ledger is separate from the worker cache. It holds the last write, a high point, the previous level, and snapshots before an upgrade or confirmed replacement. Old tabs fail closed. The game remains local to each browser. Export a file before clearing site storage or switching devices.
+- [Lift the flaps](https://nullableninja.github.io/DOMT/#theater) to find Pip. Each of 100 completed chapters has a stage, a hiding spot, and a line from Pip. Replay shuffles the cast. In the real storybook each discovery sticks.
+- [Practice the first race](https://nullableninja.github.io/DOMT/#race) or open [all races](https://nullableninja.github.io/DOMT/#rivals). There is a prize race after level 5 of each 50-case volume. Match or beat Redline’s recorded score on the same board. Retry freely. Practice and repeat wins grant no additional rewards.
+- [Read The Chair That Quit](https://nullableninja.github.io/DOMT/#mail-demo). In your own Night Mail, matching unusual pairs, collecting stamps, and other milestones open 12 secret letters. Stamp each one to keep the foil print.
+- [Try all 36 designs](https://nullableninja.github.io/DOMT/#studio-demo) across six floors. In HQ, install a desk, lights or a showpiece at 0, 10 or 30 floor wins for 65, 120 or 200 coins. Once installed, changes between the two looks are free.
+- [Browse all 38 Misprints](https://nullableninja.github.io/DOMT/#misprints). The collection has 20 race portraits, 12 foil stamps and 6 incorrect staff IDs. Tap to tilt a print, then pin an earned one to the case map.
 
-Before publishing, run `node safekeep-test.mjs` and `node recovery-test.mjs`, followed by `node make-worker.mjs`, `node portable-test.mjs` and `node offline-test.mjs`. Verify the existing production save key, import an older game and check its board, coins and progress before shipping.
+## Recovery
+
+[Save & recovery](https://nullableninja.github.io/DOMT/#recover) shows automatic browser snapshots and supports JSON transfer. The app retains a copy from before an upgrade and from before a confirmed restore or reset. Returning players keep the original save keys. A failed read or a stale tab blocks ordinary saves. Never clear site data to refresh the game. Export a file for a separate backup. If no copy survives, choose a chapter to reopen its levels without adding unearned items or stars.
+
+Keep the primary key and recovery ledger stable when promoting each build. The Pages key is `unfolded-save-v1`. The preview key is `domt-playtest-v21`. Increase the dotted release number in `createVault` with each update. Check both the original board and the pre-update copy before publishing. New optional fields must pass transfer and migration tests.
 
 ## Story and rewards
 
@@ -88,11 +96,11 @@ Run the regression suite from the repository root with Node.js 24.
 
 ```sh
 set -e
-for suite in test goals-test book-fold-test progression-test mechanics-test kinetic-test office-test collection-test campaign-test endless-test bonus-test chapter-test late-test shuffle-test drills-test orders-test future-test testroom-test stretch-test folio-test payday-test encore-test offline-test portable-test; do
+for suite in safekeep-test recovery-test overtime-test rival-test renovate-test theater-test test goals-test book-fold-test progression-test mechanics-test kinetic-test office-test collection-test campaign-test endless-test bonus-test chapter-test late-test shuffle-test drills-test orders-test future-test testroom-test stretch-test folio-test payday-test encore-test offline-test portable-test; do
   TZ=America/Chicago node "$suite.mjs"
 done
 ```
 
 The [balance report](docs/balance.md) includes the longer campaign benchmark. Run `node bonus-test.mjs --write` for the 6,000 bonus attempts. Use `node office-test.mjs --daily` to replay the validated daily seed range.
 
-Run `node make-worker.mjs` after changing a served asset. This regenerates the import map, installer and offline worker. Source lives on main. Publish the tested contents of dist, including .nojekyll, to the root of gh-pages.
+Run `node make-worker.mjs` after changing a served asset. This regenerates the import map, installer and offline worker. Use the separate private preview for testing. Keep the live GitHub Pages game on its stable release until approved.

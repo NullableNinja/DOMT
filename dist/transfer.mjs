@@ -1,5 +1,8 @@
 // Portable saves contain game data only. Never restore markup, authored copy,
 // modal state, transient animation events or identifiers supplied by the file.
+import {validRooms} from './renovate.mjs';
+import {rivalOpen} from './rival.mjs';
+import {mixes,ownsPrint,secretAt} from './overtime.mjs';
 import {init,BADGES,dailyConfig} from './progress.mjs';
 import {COMP,BOSSES,EQUIPMENT} from './office.mjs';
 import {SHIFTS,countFor} from './shifts.mjs';
@@ -13,7 +16,7 @@ const lessons=[...Object.keys(POWERS),'slime','foil'];
 const learned=new Set([...basics,...lessons,...Object.keys(OBSTACLES),...Object.keys(FOLDS).map(k=>'fold-'+k)]);
 const allowedStats='clears made fired paired bestChain score skills prisms dailies';
 const boardKeys='superConfetti redline bonus schema level variant n rng colors mask tiles obstacles moves initialMoves goals score turn boss bossHP maxHP combo status shape recipe feature gravity seams portals current patches fold exits cargoStarts reserved phase phaseTurn finale permitFiled opening followUp partner charge uses introduced foldKind foldUsed shuffleUsed masteryCount masteryAward chargeBonus winBonus legacyRecruit day shift round bank seed jamRows rewarded reward personalBest first unlocked streakGift gift medals equipment stampBonus';
-const topKeys='payday paydays stamps pin mastery version settings mode highest stars streak coins boosts companions equipped stats bests medals milestones days day seen certified finds records '+modes.join(' ');
+const topKeys='extras payday paydays stamps pin mastery version settings mode highest stars streak coins boosts companions equipped stats bests medals milestones days day seen certified finds records '+modes.join(' ');
 const assert=ok=>{if(!ok)throw new Error('This file is not a valid DOMT save.')};
 const isObject=x=>x!==null&&typeof x==='object'&&!Array.isArray(x)&&Object.getPrototypeOf(x)===Object.prototype;
 const int=(x,min=0,max=Number.MAX_SAFE_INTEGER)=>assert(Number.isSafeInteger(x)&&x>=min&&x<=max);
@@ -154,6 +157,17 @@ function validate(s){
  s.stamps??={};
  dict(s.stamps,id(1,10000000),v=>int(v,1));
  if(s.pin!==undefined){int(s.pin,0,10000000);if(s.pin)assert(s.stamps[s.pin])}
+ if('extras' in s){
+  const x=s.extras;
+  shape(x,'rooms found read mixes rivals display');
+  assert(validRooms(x.rooms));
+  dict(x.found,k=>id(1,100)(k)&&!!s.stars[k*10],trueValue);
+  dict(x.mixes,k=>mixes.includes(k),trueValue);
+  dict(x.rivals,k=>id(1,20)(k)&&rivalOpen(s,+k),v=>int(v,0,1e9));
+  dict(x.read,id(1,12),trueValue);
+  for(const k of Object.keys(x.read))assert(secretAt(s,+k));
+  if('display' in x)assert(!s.pin&&ownsPrint(s,x.display));
+ }
  dict(s.records,k=>Object.hasOwn(SHIFTS,k),r=>{
   shape(r,'wins best score');int(r.wins);int(r.best);int(r.score);
  });

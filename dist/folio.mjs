@@ -1,3 +1,4 @@
+import {stage} from './theater.mjs';
 import {VOLUMES,REGIONS,BOSSES} from './office.mjs';
 import {CHAPTERS,chaptersDone} from './progress.mjs';
 import {stampArt} from './album.mjs';
@@ -36,7 +37,7 @@ function leaf(s,i,demo,draw){
   (paid!=null?'<div class="pay-stub"><small>Payday &nbsp; / &nbsp; '+String(chapter).padStart(3,'0')+'</small><strong>+'+paid+' coins</strong><b>PAID</b></div>':'')+'</div>':'';
  const action=demo?'':bound?'<div class="leaf-actions"><button data-action="to-chapter" data-page="'+i+'">Revisit cases</button><button data-action="stamp" data-id="'+chapter+'">Stamp</button><button data-action="paydays">'+(s.paydays?.[chapter]!=null?'Paid ✓':'Payday')+'</button></div>':
   '<button class="read-on" data-action="map-level" data-level="'+s.highest+'">Play level '+s.highest+'  ›</button>';
- return '<article class="story-leaf" id="leaf-'+i+'"><div class="page-ruler"><span>Chapter '+chapter+'</span>◆<span>'+n+' / 10 cases</span></div><h2>'+title+'</h2><div class="story-plate">'+scene+'</div>'+
+ return '<article class="story-leaf" id="leaf-'+i+'"><div class="page-ruler"><span>Chapter '+chapter+'</span>◆<span>'+n+' / 10 cases</span></div><h2>'+title+'</h2>'+(bound?stage(i,draw,!!s.extras?.found?.[chapter]):'')+'<div class="story-plate">'+scene+'</div>'+
   '<div class="letterpress">'+paragraphs+'</div>'+
   (bound?'<div class="leaf-done">✦ &nbsp; Case closed &nbsp; ✦</div>':'<div class="seal-fold"><i aria-hidden="true">✦</i><span>Next passage<b>Win level '+(first+next)+' to break the seal</b></span></div>')+
   keepsakes+action+'<div class="page-tail">— &nbsp; '+chapter+' &nbsp; —</div></article>';
@@ -51,5 +52,5 @@ export function storyScroll(s,demo,draw){
  return '<section class="story-scroll"><div class="binding-tools"><button data-action="'+(demo?'testroom':'map')+'" aria-label="'+(demo?'Back to tests':'Back to cases')+'">‹</button>'+(last>=5?'<button class="shelf-toggle" data-action="shelf"><b>Pip’s storybook ▾</b><small>Browse '+(1+Math.floor(last/5))+' volumes</small></button>':'<div><b>'+(demo?'Storybook sample':'Pip’s storybook')+'</b><small>'+(demo?'Sample progress only':last+1+' of '+CHAPTERS.length+' chapters open')+'</small></div>')+'<button class="silk-tab" data-action="bookmark" aria-label="Go to latest chapter">Ch. '+(last+1)+' ↓</button></div>'+
  '<div class="book-scroll">'+chapters.join('')+
  (complete?'<div class="book-end">The End<small>The day is saved. The paperwork continues.</small></div>':'<div class="book-end"><small>'+(!demo?'The rest is under seal':'End of the sample')+'</small>'+(demo?'Read your own story':last===CHAPTERS.length-1?'The ending opens after level 1,000':'Chapter '+(last+2)+' opens after level '+(last+1)*10)+'</div>')+
- '<div class="story-foot"><button data-action="book-start">↑ First page</button><button data-action="'+(demo?'journal':'medals')+'">'+(demo?'My storybook':'My medals')+'</button></div></div></section>';
+ '<div class="story-foot"><button data-action="'+(demo?'mail-demo':'mail')+'">Night Mail</button><button data-action="book-start">↑ First page</button><button data-action="'+(demo?'journal':'medals')+'">'+(demo?'My storybook':'My medals')+'</button></div></div></section>';
 }

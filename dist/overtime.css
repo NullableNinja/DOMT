@@ -1,0 +1,190 @@
+/* After Hours • oxblood bookcloth, midnight stationery and burnished brass */
+.ah,.ah-detail,.ah-open {
+  --ah-cut:inset 0 1px #ffdb9c30,0 3px #170f18,0 6px 12px #120e1545;
+  --ah-grain:repeating-linear-gradient(98deg,#ffeeb004 0 1px,transparent 1px 4px);
+  --ah-brass:linear-gradient(130deg,#b47628,#ffe3a0 25%,#cf8836 60%,#ffdc89 85%,#bb6823);
+  text-align:center;
+  overflow-wrap:anywhere;
+}
+.sectionwrap.ah {max-width:640px;padding-bottom:35px}
+.ah-header,.ah-skip,.ah-letter-nav,.ah-book-bar,.ah-filter {display:flex;align-items:center;gap:9px}
+.ah-header {text-align:left;gap:14px;margin:0 0 18px}
+.ah-header h1,.ah-mail-cover h2,.ah-marquee strong {font:700 clamp(27px,7.4vw,37px)/1.1 Georgia,serif;letter-spacing:-.8px;margin:3px 0 0}
+.ah-header small,.ah-detail>small,.ah-open>small,.ah-mail-cover small,.ah-marquee small,.ah-letter small {
+  display:block;font-size:10px;letter-spacing:1.3px;text-transform:uppercase;font-weight:900;line-height:1.35
+}
+.ah-header small,.ah-detail>small {color:var(--teal)}
+.ah-back,.ah-sample-chip,.ah-skip select {
+  background:var(--ah-grain),linear-gradient(#4d3d3d,#322631);border:1px solid #906551;color:#ffde9a;
+  font-size:13px;font-weight:850;box-shadow:var(--ah-cut);border-radius:12px
+}
+.ah-back {flex:0 0 44px;height:44px;font:700 29px/1 Georgia,serif;padding-bottom:5px}
+.ah-gold,.ah-marquee b {
+  display:block;margin:12px auto 8px;padding:13px 20px;width:min(100%,330px);
+  background:linear-gradient(#ffdf91,#f6b446);border-radius:14px;box-shadow:inset 0 2px #fff5b4,0 3px #994927,0 5px 8px #1d111b40;
+  color:#482216;font-size:15px;font-weight:950
+}
+.ah-plain {min-height:44px;background:none;color:var(--tealdeep);font-size:14px;font-weight:850;padding:8px}
+.ah-guide {margin:13px auto 18px;max-width:425px;font-size:14px;line-height:1.45;color:var(--muted,#475b51)}
+.ah :is(.ah-back,.ah-gold,.ah-sample-chip,.ah-prints button):active {translate:0 2px}
+.ah-sample {max-width:544px!important}
+.ah-sample .pt-stage {margin-inline:0}
+.ah-skip select {padding:0 8px;font:700 16px Georgia,serif;flex:1;min-width:0;height:44px;color-scheme:dark}
+.ah-skip option {background:#2b2430}
+.ah-art,.ah-red {
+  display:block;width:100%;aspect-ratio:2;
+  background:#182433 url(night-shift.webp) var(--x) var(--y)/302% 404% no-repeat
+}
+.ah-red {background-image:url(errata.webp);background-size:403% 504%;aspect-ratio:1}
+.ah-marquee,.ah-mail-cover {background:var(--ah-brass);padding:3px;border-radius:19px;box-shadow:var(--ah-cut);position:relative}
+.ah-marquee button,.ah-mail-cover .ah-art {display:block;width:100%;padding:0;background-color:#201625;border-radius:16px;overflow:hidden;position:relative}
+.ah-marquee button>span:last-child,.ah-mail-cover>div {
+  position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:start;
+  padding:5%;background:linear-gradient(10deg,#1f1019 2%,#230f2099 26%,transparent 59%);border-radius:16px;
+  color:#fff6dc;text-align:left;text-shadow:0 2px 4px #180c11
+}
+.ah-mail-cover>div {inset:3px}
+.ah-marquee button>span:last-child {
+  align-items:center;justify-content:center;padding:0 2% 0 54%;
+  background:linear-gradient(90deg,transparent 24%,#120c1861 46%,#130e1ad9 80%)
+}
+.ah-marquee small,.ah-mail-cover small {color:#ffda80;font-size:clamp(8px,2.2vw,12px);letter-spacing:.8px}
+.ah-marquee strong {font-size:clamp(23px,6.5vw,39px);text-align:center}
+.ah-marquee b {width:auto;text-shadow:none;padding:11px 14px;border-radius:20px;font-size:clamp(12px,3vw,15px)}
+.ah-book-bar,.ah-letter-nav {justify-content:space-between;gap:0}
+.ah-book-bar {margin:4px 0 10px}
+.ah-tile,.ah-letter {
+  display:flex;align-items:center;position:relative;margin:0 0 12px;padding-right:11px;
+  border:1px solid #745246;border-radius:15px;background:var(--ah-grain),linear-gradient(118deg,#503033,#352833 57%,#2e2431);
+  color:#ffedcf;box-shadow:var(--ah-cut)
+}
+.ah-tile>button:first-child,.ah-letter {display:flex;align-items:center;text-align:left;gap:12px;flex:1;min-width:0;padding:10px 12px;background-color:transparent}
+.ah-tile>button:first-child {background:none}
+.ah-tile em,.ah-letter em {font:700 24px Georgia,serif;color:#f8c572;margin-left:auto}
+.ah-tile strong,.ah-letter b {display:block;font:700 19px/1.15 Georgia,serif}
+.ah-tile small {display:block;font-size:12px;font-weight:600;color:#e0c8b7;margin-top:4px}
+.ah-icon {width:60px;flex:none;display:grid;align-items:center}
+.ah-icon .creature {width:100%;transform:rotate(-7deg)}
+.ah-icon .ah-red,.ah-chair .ah-art {border-radius:10px;border:2px solid #ffc768;transform:rotate(-6deg);box-shadow:0 3px 3px #13051970}
+.ah-chair .ah-art {aspect-ratio:1;background-size:604% 404%;background-position:90% 100%}
+.ah-sample-chip {font-size:12px;min-height:42px;padding:6px 10px;color:#ffdb9d;border-radius:11px;background:#251c2a}
+.ah-letter {width:100%;background:var(--ah-grain),linear-gradient(120deg,#313c4d,#252539);border-color:#555264}
+.ah-letter small {color:#e7bd75;margin-bottom:5px}
+.ah-letter b {font-family:inherit;font-weight:650;font-size:14px;line-height:1.32}
+.ah-letter.ready {background:linear-gradient(120deg,#f2d198,#ffefcd);color:#492216}
+.ah-letter.ready b {font:700 18px/1.14 Georgia,serif}
+.ah-letter.ready small,.ah-letter.ready em {color:#984320}
+.ah-letter .ah-art {width:30%;flex:none;border-radius:7px;box-shadow:0 2px 2px #42222670}
+.ah-envelope {
+  display:block;position:relative;width:100%;aspect-ratio:1.57;transform:rotate(-6deg);border-radius:4px;
+  background:conic-gradient(from 57deg,#d9b17e,#f4d4a1 17%,#c5874e 17.2%,#ffdfa2 18%,#ffedc3 50%,#dbac6f 50.8%,#f7d59a 51%,#d6935c 68%,#fbdb96 69%,#ffe9b8);
+  border:1px solid #ffeca2;box-shadow:0 2px #a96d43,0 4px 7px #0006;container-type:inline-size
+}
+.ah-envelope:before {content:"";position:absolute;inset:0;background:linear-gradient(#fff4d0,#f1c782);clip-path:polygon(0 0,100% 0,50% 62%)}
+.ah-envelope i {
+  display:grid;place-items:center;position:absolute;top:32%;left:36%;width:28%;aspect-ratio:1;background:#b1262a;border-radius:50%;
+  box-shadow:inset 0 1px 1px #ffa166,0 2px 2px #63141c98;color:#ffe48b;font:normal 18cqi Georgia,serif
+}
+.ah-envelope b {position:absolute;left:7%;bottom:5%;font:700 12cqi Georgia,serif;color:#9a492e}
+.ah-letter .ah-envelope {width:22%;margin-inline:4%;flex:none}
+.ah-detail>.ah-envelope {width:36%;margin:10px auto 20px}
+.dialog:has(.ah-open) {
+  background:radial-gradient(ellipse at top,#fff6d6,#fceac5 75%,#ebcb91);
+  color:#422820;border:3px solid #cb9144;box-shadow:inset 0 0 0 4px #fff3cd,inset 0 0 0 5px #c6954f,0 10px 32px #190d21aa
+}
+.ah-open>small {color:#a24426}
+.dialog :is(.ah-open,.ah-detail) h2 {font:700 27px/1.12 Georgia,serif;margin:7px 15px 17px}
+.dialog .ah-open h2 {color:#532221}
+.ah-open .ah-art {border-radius:7px;box-shadow:0 3px 6px #7d42224a;transform:rotate(-1deg);outline:3px solid #fffbea}
+.dialog .ah-open p {font:17px/1.45 Georgia,serif;color:#422820;text-align:left;margin:17px 1%}
+.ah-open .ah-plain {color:#782f25;padding-inline:4px}
+.ah-detail h3 {font:italic 700 18px/1.2 Georgia,serif;margin:15px 0 6px}
+.ah-detail p {line-height:1.45;margin:8px auto}
+
+/* Misprints • a single physical print from desk pin through inspection. */
+.ah-filter {gap:3px;background:#1e1923;border-radius:15px;padding:4px;box-shadow:inset 0 2px 3px #0005,0 1px #ffe1ac33}
+.ah-filter button {flex:1;min-height:42px;padding:5px 2px;font-size:13px;font-weight:850;color:#dbcab2;background:none;border-radius:11px}
+.ah-filter [aria-pressed=true] {background:linear-gradient(#cf4335,#97262e);color:#fff1cf;box-shadow:inset 0 1px #ff9d75,0 2px #501625}
+.ah-prints {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(40%,152px),1fr));gap:16px 12px;margin-bottom:18px}
+.ah-prints button,.ah-inspect,.ah-pinned {display:block;min-width:0;padding:0;background:none;perspective:700px}
+.ah-prints button {width:100%}
+.ah-print,.ah-reverse {
+  display:flex;position:relative;width:100%;aspect-ratio:5/7;container-type:inline-size;
+  flex-direction:column;justify-content:flex-start;align-items:center;overflow:hidden;isolation:isolate;
+  border-radius:7% / 5%;color:#fff0cd;background:var(--ah-grain),linear-gradient(145deg,#782b32,#331927 45%,#982f32);
+  box-shadow:0 0 0 1px #f6c26e,0 3px #924322,0 5px 11px #1a0d1d77
+}
+.ah-print:before,.ah-reverse:before {
+  content:"";position:absolute;inset:2%;border-radius:6% / 4%;border:1px solid #eab868;pointer-events:none;
+  box-shadow:inset 0 0 0 2px #75372180
+}
+.ah-nr {font-size:10px;font-size:clamp(10px,6.6cqi,14px);font-weight:900;letter-spacing:1.25px;color:#ffd472}
+.ah-print>strong {font:700 15px/1.04 Georgia,serif;font-size:10cqi;width:89%;text-align:center;text-wrap:balance}
+.ah-r .ah-red {width:87%;margin:7% auto 3%;border-radius:5%;box-shadow:0 0 0 1.5px #e6ab53,0 2px 5px #210d17}
+.ah-r>strong {margin:auto 0 7%;font-size:9.4cqi}
+.ah-h {background:linear-gradient(140deg,#236371,#182641 52%,#65378c)}
+.ah-h .ah-art {width:88%;margin-top:7%;border-radius:7% / 12%;box-shadow:0 0 0 1.5px #c4e2a6}
+.ah-h .postage {width:44%;padding:3%;margin:-12% auto 3%;transform:rotate(9deg);box-shadow:0 3px 4px #16082466}
+.ah-h .postage>span :is(small,strong) {font-size:4.1cqi;letter-spacing:0}
+.ah-h>strong {margin:auto 0 9%;font-size:9.3cqi}
+.ah-h:before {border-color:#a0f1fa}
+.ah-h .ah-nr {position:absolute;right:7%;top:39%;font-size:5.5cqi;letter-spacing:0;color:#bce7ff}
+.ah-h:after,.ah-print:after {
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(122deg,transparent 24%,#fff7b65c 38%,#fff0dc99 45%,transparent 61%) 100% 0/280% 100%
+}
+.ah-h:after {
+  background:linear-gradient(120deg,#ef8ed5,#86ffce,#aca9ff,#f5cf8e,#75e3ff,#fff5d7,#a2cbff,#f98d96,#acffbb,#da91ff) 100% 0/250% 100%;
+  mix-blend-mode:color-dodge;opacity:.38
+}
+.ah-e {background:linear-gradient(167deg,#f9ebcf,#ecc795);color:#422324}
+.ah-e:before {inset:0;border:0;border-top:17cqi solid #28605d;border-radius:0;box-shadow:none}
+.ah-e .ah-nr {position:absolute;top:4cqi;left:8%;font-size:6.5cqi;color:#fff3c5}
+.ah-e .ah-nr:after {content:"";position:absolute;top:2cqi;left:31cqi;width:22cqi;height:5cqi;background:#1b1720;border-radius:6cqi;box-shadow:0 1px #b9dcbc}
+.ah-e>.creature {width:62%;margin:20% auto 1%;transform:rotate(-6deg)}
+.ah-e>strong {font-size:12cqi}
+.ah-e>small {font-size:7cqi;line-height:1.12;font-weight:700;max-width:90%;margin-top:2%}
+.ah-e>small:after {content:"";position:absolute;inset:88% 12% 4%;background:repeating-linear-gradient(90deg,#442d29 0 1px,transparent 1px 3px,#442d29 3px 5px,transparent 5px 6px,#442d29 6px 9px,transparent 9px 12px)}
+.ah-reverse {
+  justify-content:center;gap:4%;background:repeating-linear-gradient(42deg,#1e293b 0 6px,#243046 6px 7px);
+  box-shadow:0 0 0 1px #886642,0 3px #14131c,0 4px 8px #150f1c66;color:#e8c698
+}
+.ah-reverse:before {inset:5%;border:1px dashed #ae8a5c;box-shadow:0 0 0 3px #152034,0 0 0 4px #957449}
+.ah-reverse b {
+  display:grid;place-items:center;font-size:23cqi;width:42%;aspect-ratio:1;color:#ffe29d;
+  background:linear-gradient(135deg,#c5473d,#862431);border-radius:45% 55% 54% 46%;box-shadow:inset 0 1px #ee9865,0 3px #551826,0 4px 8px #0f0a19
+}
+.ah-reverse strong {font:700 22cqi Georgia,serif}
+.ah-reverse small {text-transform:uppercase;letter-spacing:1.1px;font-size:clamp(10px,7cqi,13px);font-weight:800}
+.ah-inspect {width:min(73%,33svh,245px);margin:22px auto 24px}
+.ah-inspect .ah-print {transform:rotateY(-7deg) rotate(-3deg)}
+.ah-inspect.shine .ah-print {transform:rotateY(9deg) rotate(3deg)}
+.ah-inspect.shine .ah-print:after {background-position:0 0}
+.ah-inspect.shine .ah-h:after {opacity:.72}
+.ah-inspect .ah-h .postage:after {
+  content:"DOMT ✦";display:grid;place-items:center;position:absolute;left:-38%;top:39%;width:61%;aspect-ratio:1;
+  border:3px double #452336;border-radius:50%;font:900 5cqi Georgia,serif;color:#452336;background:#ffeeaa8c;
+  transform:rotate(-34deg);opacity:0
+}
+.ah-inspect.shine .ah-h .postage:after {opacity:1}
+.ah-pinned {position:absolute;top:10px;right:10px;width:58px;transform:rotate(9deg);z-index:1}
+.ah-pinned .ah-print {--ah-grain:linear-gradient(#fff1,#fff0)}
+.ah-pinned .ah-nr,.ah-pinned .ah-h .postage>span :is(small,strong) {display:none}
+.ah-pinned .ah-print:before {border-width:0;box-shadow:none}
+.ah-pinned .ah-e:before {border-top-width:17cqi}
+.ah-pinned .ah-print>strong {font-size:6px}
+@media(prefers-reduced-motion:no-preference) {
+  html:not(.still) .ah-inspect .ah-print {transition:transform .45s cubic-bezier(.19,1.48,.5,1)}
+  html:not(.still) .ah-inspect .ah-print:after,html:not(.still) .ah-inspect .postage:after {transition:background-position .7s ease,opacity .45s ease}
+}
+@media(max-width:385px) {
+  .ah-tile>button:first-child,.ah-letter {padding:10px 8px;gap:8px}
+  .ah-tile {padding-right:7px}
+  .ah-tile em {display:none}
+  .ah-icon {width:47px}
+  .ah-tile strong {font-size:17px}
+  .ah-tile small {font-size:11px}
+  .ah-sample-chip {padding:5px 8px;font-size:11px}
+  .ah-plain {font-size:13px}
+  .ah-marquee small {letter-spacing:0}
+}
