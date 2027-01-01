@@ -41,14 +41,13 @@ const fresh=()=>{const s={coins:180,highest:1,stars:{},streak:0,companions:{0:1}
 const save=fresh();
 const creature=i=>'<i>'+i+'</i>';
 assert.ok(firstDays(save));
-let html=homeView(save,0,creature);
-assert.match(html,/Play level 1</);assert.doesNotMatch(html,/drawer|hm-ready|map-next/);
+let html=homeView(save,creature);
+assert.match(html,/Play level 1</);assert.doesNotMatch(html,/hm-due|mp-where/);
 for(const highest of [4,11,47,1000,1005,9999]){
  const s={...fresh(),highest,stars:Object.fromEntries(Array.from({length:Math.min(1000,highest-1)},(_,i)=>[i+1,3]))};
- html=homeView(s,Math.floor((highest-1)/10),creature);
- assert.match(html,new RegExp('Play level '+highest+'<'));assert.match(html,/data-action="drawer"/);assert.match(html,/data-action="benefits"/);
- assert.equal((html.match(/data-action="map-level" data-level/g)||[]).length,11);
- assert.ok(nudges(s).length<=2);assert.doesNotMatch(html,/undefined|NaN/);
+ html=homeView(s,creature);
+ assert.match(html,new RegExp('Play level '+highest.toLocaleString('en-US')+'<'));
+ assert.ok((html.match(/hm-due/g)||[]).length<=1,'one prompt at a time');assert.equal((html.match(/data-slot="clock"/g)||[]).length,1);assert.doesNotMatch(html,/undefined|NaN/);
 }
 const b=makeLevel(7),art=()=>'';
 assert.match(openingCall(b,describeGoals(b),art),new RegExp('<strong>'+b.goals[0].total+'</strong><b>in '+b.moves+' moves'));

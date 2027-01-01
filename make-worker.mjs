@@ -4,7 +4,9 @@ import {relative} from "node:path";
 import {fileURLToPath} from "node:url";
 import {createHash} from 'node:crypto';
 const root=new URL('./dist/',import.meta.url);
-const paths=readdirSync(root,{recursive:true,withFileTypes:true}).filter(f=>f.isFile()&&!['.nojekyll','sw.js','download.mjs'].includes(f.name)).map(f=>relative(fileURLToPath(root),f.parentPath+"/"+f.name).replaceAll("\\","/")).sort();
+// Painted map pages are kept as the player climbs, not downloaded all at once. See keep() below.
+const ONDEMAND=/^map-\d+\.webp$/;
+const paths=readdirSync(root,{recursive:true,withFileTypes:true}).filter(f=>f.isFile()&&!['.nojekyll','sw.js','download.mjs'].includes(f.name)&&!ONDEMAND.test(f.name)).map(f=>relative(fileURLToPath(root),f.parentPath+"/"+f.name).replaceAll("\\","/")).sort();
 // Content-aware URLs keep imports consistent while older HTTP caches expire.
 // The worker uses the same immutable game resources without the URL labels.
 const template=readFileSync(new URL('index.html',root),'utf8')
@@ -92,10 +94,25 @@ self.addEventListener('activate',e=>e.waitUntil((async()=>{
  await Promise.all((await caches.keys()).filter(k=>k.startsWith(prefix)&&k!==cacheID).map(k=>caches.delete(k)));
  await self.clients.claim();
 })()));
+// Map pages have a cache of their own that outlives a release. The label in the address
+// changes with the picture, so a repainted page replaces the old one. A page that is not
+// here and cannot be fetched fails, and the map shows its stand-in room.
+const shelf='domt-map-'+self.registration.scope;
+async function keep(request,u){
+ const c=await caches.open(shelf),hit=await c.match(u.href);
+ if(hit)return hit;
+ const response=await fetch(request);
+ if(response.ok&&response.status!==206){
+  for(const old of await c.keys())if(new URL(old.url).pathname===u.pathname)await c.delete(old);
+  await c.put(u.href,response.clone());
+ }
+ return response;
+}
 self.addEventListener('fetch',e=>{
  if(e.request.method!=='GET')return;
  const u=new URL(e.request.url);
  if(!u.href.startsWith(self.registration.scope))return;
+ if(/\\/map-\\d+\\.webp$/.test(u.pathname)){e.respondWith(keep(e.request,u));return}
  u.search='';u.hash='';
  if(u.href===self.registration.scope)u.pathname+='index.html';
  if(!urls.has(u.href))return;

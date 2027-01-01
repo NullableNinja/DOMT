@@ -10,6 +10,7 @@ import {init,finishBoard,today} from './dist/progress.mjs';
 import {prepBenefits,collectBenefits,cycle} from './dist/benefits.mjs';
 import {prepareExtras} from './dist/overtime.mjs';
 import {homeView,drawerView,nudges} from './dist/home.mjs';
+import {storeyHTML} from './dist/map.mjs';
 import {benefitsPage} from './dist/benefits-ui.mjs';
 import {encodeSave,readSave} from './dist/transfer.mjs';
 import {createVault} from './dist/safekeep.mjs';
@@ -49,8 +50,8 @@ function play(to,spaced=false){
   if(l===1)s.seen.intro=true;
   interruptions[l]=n;assert.ok(n<=1,'level '+l+' has '+n+' interruptions');
   // A closed feature never speaks up, and its tab says when it opens.
-  const ready=nudges(s).join(''),home=homeView(s,Math.floor((l-1)/10),draw);
-  const says={payday:/hm-ticket/,mail:/hm-letter/,races:/Race Redline/,events:/Redline’s Revenge/};
+  const ready=nudges(s).join(''),home=homeView(s,draw)+storeyHTML(s,Math.floor((l-1)/10),draw);
+  const says={payday:/data-due="payday"/,mail:/data-due="mail"/,races:/Race Redline/,events:/Redline’s Revenge/};
   for(const [id,re] of Object.entries(says))if(!isOpen(s,id))assert.doesNotMatch(ready,re,id+' at '+l);
   if(!isOpen(s,'seals'))assert.doesNotMatch(home,/✪/);
   s.journey=Object.assign(b,{partner:0,charge:0,uses:0,introduced:true,status:'won',bossHP:0,turn:5});
@@ -77,7 +78,6 @@ for(const spaced of [false,true]){
  assert.equal(opensAt(s,'daily')>=86,true);assert.match(opensText(s,'daily'),/^Opens at level \d+$/);
  assert.equal(closedFeature(s,{action:'hq'}).id,'hq');assert.equal(closedFeature(s,{action:'eb-open',view:'gold'}).id,'gold');
  assert.equal(closedFeature(s,{action:'settings'}),null);assert.equal(closedFeature(s,{action:'jump'}),null);
- assert.match(homeView(s,0,draw),/class="later" data-action="benefits"/);
  const drawer=drawerView(s,0,'',null);assert.equal(drawer.match(/class="later"/g).length,3);assert.match(drawer,/Payday<\/b><small>Opens at level \d+</);
  for(const f of SCHEDULE)assert.equal((laterCard(s,f,draw,'').match(/<button/g)||[]).length,1);
  s.schedule.open.shredder=29;s.highest=32;

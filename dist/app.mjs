@@ -13,6 +13,8 @@ import {cloudScreen,codeScreen,safeCard,syncLabel} from './records.mjs';
 import {VERSION,HOME,makeCode,cleanCode,showCode,codeExchange,codeStore,eraseCode,createStats} from './online.mjs';
 import {ICON,playDesk,tool,tally,openingCall,openingCard,bossCard,playDemo,winSheet,lossSheet,bossWin} from './desk.mjs';
 import {homeView,drawerView,firstDays} from './home.mjs';
+import {mountMap,mapNow,aimAt,forgetSpot} from './map-view.mjs';
+import {stopCard,worldsCard} from './map.mjs';
 import {pageHead,plain,pair} from './sheets.mjs';
 import {prepSchedule,dueIntro,introduce,isOpen,opensText,closedFeature,lessonDue,hasCard} from './schedule.mjs';
 import {introCard,laterCard,newsCard} from './intros.mjs';
@@ -431,6 +433,11 @@ document.addEventListener('input',e=>{
  if(e.target.id==='query'){query=e.target.value;drawRows()}
  if(e.target.id==='testNote')saveNote('note',e.target.value);
 });
+document.addEventListener('submit',e=>{
+ if(!e.target.matches('[data-map-level]'))return;
+ e.preventDefault();const l=Math.floor(+$('mapLevel').value);
+ if(l>=1&&l<=save.highest){closeModal();mapNow()?.toLevel(l)}else toast('Pick a level from 1 to '+save.highest.toLocaleString('en-US')+'.')
+});
 document.addEventListener('change',e=>{
  if(e.target.id==='stampVolume'){volume=Number(e.target.value);navigate('album')}
  if(e.target.id==='bookVolume')openVolume(Number(e.target.value));
@@ -475,6 +482,7 @@ function openBoard(){
 }
 function playLevel(l){
  if(l>save.highest||l<1)return;
+ if(l===save.highest)forgetSpot();
  const mode=save.stars[l]?'replay':'journey';
  if(save[mode]?.level===l&&save[mode].status==='playing'){save.mode=mode;openBoard()}
  else if(save[mode]?.level===l&&save[mode].status==='lost'&&mode==='journey'){
@@ -549,7 +557,7 @@ const onPath=s=>{const x=stopHere(save);return !!x&&!s.previewBonus&&!s.testId&&
 const waitsHere=s=>onPath(s)&&nextStop(save).kind!=='level';
 function introDone(){const then=afterIntro;afterIntro=null;closeModal();then?.()}
 function headHome(){
- mapPage=Math.floor((save.highest-1)/10);navigate('map')
+ navigate('map')
 }
 // The home button. Every board is already saved after each move.
 let leaving=null;
@@ -699,6 +707,7 @@ function render(){
  clearBoss();
  clearTimeout(idleTimer);setAppearance();syncMusic();
  document.body.dataset.page=tab;
+ if(tab!=='map')mapNow()?.stop();
  document.body.classList.toggle('sh',!['map','play','daily','hq','companions','shifts','benefits'].includes(tab));
  if(tab!=='map'){
   const home=document.querySelector('.brand');
@@ -752,12 +761,15 @@ function renderGame(){
   pays:()=>gamePays(save),tier:()=>GAME_PRIZES.indexOf(gameCoins(save)),best:id=>save.events.best[id]||0,finish:(id,score,tier)=>{const r=finishGame(save,id,score,tier);persist();return r}});
 }
 function renderMap(){
+ // A pinned stamp or print and a bought treasure stand in the newest storey, next to Pip.
  const wall=(save.extras.display?pinnedPrint(save,creature):'')+(save.pin?'<button class="desk-pin" data-action="album" aria-label="Pinned stamp">'+selectedStamp(save)+'</button>':'');
+ const prize=using(save,'treasure'),calm=!bossMotion();
  document.body.classList.toggle('first-days',firstDays(save));
- $('main').innerHTML=homeView(save,mapPage,creature,{wall,mate:save.equipped===0?dressedPip(save,creature):''});
- {const id=using(save,'treasure');deskTreasure($('main'),id,floors(save),id==='tower'?'Paper tower':findGood('treasure',id)?.name)}
+ $('main').innerHTML=homeView(save,creature);
+ mountMap($('main').firstChild,save,{draw:creature,calm,mate:dressedPip(save,creature),onWorld:w=>{mapPage=w;syncMusic()},
+  extras:(wall?'<div class="hm-wall">'+wall+'</div>':'')+deskTreasure(prize,floors(save),prize==='tower'?'Paper tower':findGood('treasure',prize)?.name)});
+ mapPage=mapNow().world;
  clearTimeout(recapTimer);
- if(mapPage!==Math.floor((save.highest-1)/10))return;
  const news=recap(save,lastSeen);lastSeen=standing(save);
  if(!news||!$('modal').hidden)return;
  const moving=save.settings.motion&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1832,7 +1844,7 @@ document.addEventListener('click',e=>{let b=e.target.closest('[data-action]');if
 
   case 'intro-done':introDone();break;
   case 'drawer':openDrawer();break;
-  case 'map':homeNews();break;
+  case 'map':if(tab==='map'&&$('modal').hidden)mapNow()?.here();else homeNews();break;
   case 'leave':leaveBoard();break;
   case 'stats':stats?.set(!stats.on);settings('stats');break;
   case 'medals':if(isOpen(save,'gold'))openSet('medals');else navigate(a);break;
@@ -1841,7 +1853,7 @@ document.addEventListener('click',e=>{let b=e.target.closest('[data-action]');if
   case 'start-daily':daily();break;
   case 'claim':{let reward=claim(save,b.dataset.key);render();if(reward){sound('goal');toast('+'+reward+' coins')}break}
   case 'story-page':modal(storyPage(save,+b.dataset.page));break;
-  case 'to-chapter':mapPage=+b.dataset.page;navigate('map');break;
+  case 'to-chapter':aimAt(+b.dataset.page);navigate('map');break;
   case 'pairs':pairGuide();break;
   case 'free-lab':beginLab();break;
   case 'try-pair':beginLab([b.dataset.a,b.dataset.b]);break;
@@ -1872,8 +1884,11 @@ document.addEventListener('click',e=>{let b=e.target.closest('[data-action]');if
   case 'resume':playLevel(save.highest);break;
   case 'map-level':playLevel(+b.dataset.level);break;
   case 'recap-close':clearTimeout(recapTimer);closeRecap();if(!offerFind())offerSafe();break;
-  case 'map-prev':mapPage=Math.max(0,mapPage-1);syncMusic();renderMap();break;
-  case 'map-next':mapPage++;syncMusic();renderMap();break;
+  case 'map-here':mapNow()?.here();break;
+  case 'map-locked':toast(b.dataset.why);break;
+  case 'map-stop':modal(stopCard(save,+b.dataset.level,creature));break;
+  case 'map-worlds':modal(worldsCard(save,mapPage),true,'worlds-dialog');$('modal').querySelector('[aria-current]')?.scrollIntoView({block:'center'});break;
+  case 'map-world':closeModal();mapNow()?.toWorld(+b.dataset.world);break;
   case 'boost':{let k=b.dataset.boost;if(restricted()||state().status!=='playing')return;if(save.mode!=='trial'&&save.boosts[k]<=0){openShop();return}booster=booster===k?null:k;selected=null;hints=[];renderBoard(state());updateBoost();if(booster)toast('Tap a piece to use '+BOOST.find(x=>x.id===k).name+(save.mode==='trial'?' (unlimited in practice).':'.'));break}
   case 'hint':takeHint();break;
   case 'shop':openShop();break;
