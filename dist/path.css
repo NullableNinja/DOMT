@@ -121,3 +121,4 @@
 .dk-line:has(.dk-purse) #boardstatus{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dk-purse,.dk-purse+.dk-score{flex:none}
 @media(max-width:350px){.dk-line:has(.dk-purse){gap:8px;font-size:13px}}
+[data-theme=dark] #modal .brief-actions [data-action=path-later]{background:var(--sheet2)!important;color:var(--dye)}
