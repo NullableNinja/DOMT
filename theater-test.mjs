@@ -16,7 +16,7 @@ function scene(i){
  assert.ok(!html.includes('undefined')&&!html.includes('NaN'));
  assert.equal(html.match(/aria-expanded="false"/g).length,3);
  assert.doesNotMatch(html,/aria-expanded="true"|Pip found|onclick|onload/);
- const parts=new Map(['.pt-note','.pt-fall','.pt-curtains'].map(key=>[key,part()]));
+ const parts=new Map(['.pt-note','.pt-fall','.pt-curtains','.pt-backdrop'].map(key=>[key,part()]));
  const covers=[part(),part(),part()];
  const classes=new Set();
  const node={
@@ -28,7 +28,7 @@ function scene(i){
    toggle:(key,value)=>value?classes.add(key):classes.delete(key)
   },
   querySelector:q=>parts.get(q),
-  querySelectorAll:q=>q==='.pt-fold'?buttons:q==='.pt-cover'?covers:[...covers,parts.get('.pt-fall'),parts.get('.pt-curtains')]
+  querySelectorAll:q=>q==='.pt-fold'?buttons:q==='.pt-cover'?covers:[...covers,parts.get('.pt-fall'),parts.get('.pt-curtains'),parts.get('.pt-backdrop')]
  };
  const buttons=Array.from(html.matchAll(/data-flap="(\d+)" aria-label="([^"]+)"[^>]+><span [^>]+data-part="(\d+)"/g),([,flap,label,idx])=>{
   const attributes={'aria-expanded':'false','aria-label':label};
@@ -46,10 +46,10 @@ function scene(i){
  assert.equal(buttons.length,3);
  return {node,html,covers,buttons,rewind:{closest:()=>node,hasAttribute:k=>k==='data-rewind'},note:parts.get('.pt-note')};
 }
-const all=Array.from({length:200},(_,i)=>scene(i));
+const all=Array.from({length:300},(_,i)=>scene(i));
 const wins=new Set(),volumes=new Set(),props=new Set();
 assert.equal(stage(-1,actor),'');
-assert.equal(stage(200,actor),'');
+assert.equal(stage(300,actor),'');
 assert.equal(stage(NaN,actor),'');
 assert.equal(playStage({closest:()=>null}),0);
 assert.equal(all[0].buttons[1].puppet.dataset.part,'0');
@@ -86,9 +86,9 @@ for(const [i,{node,html,covers,buttons,rewind,note}] of all.entries()){
    props.add(c.innerHTML);
  });
 }
-assert.equal(volumes.size,40);
-assert.equal(wins.size,200);
-assert.equal(props.size,12);
+assert.equal(volumes.size,60);
+assert.equal(wins.size,300);
+assert.equal(props.size,20);
 // Offscreen pausing must not reset an open flap.
 const {node,buttons,covers}=all[0];
 document.querySelectorAll=()=>[node];
@@ -118,4 +118,4 @@ const css=readFileSync('dist/theater.css','utf8');
 assert.match(css,/@media \(prefers-reduced-motion:no-preference\)/);
 assert.ok(css.match(/@keyframes pt/g).length>=12);
 assert.ok(!css.split('@media')[0].includes(' infinite'));
-console.log('200 scenes, 40 curtain palettes, 12 hinged props, 200 Pip remarks and all 600 hiding positions passed. Offscreen teardown and reduced-motion rules checked.');
+console.log('300 scenes, 60 curtain palettes, 20 hinged props, 300 Pip remarks and all 900 hiding positions passed. Offscreen teardown and reduced-motion rules checked.');

@@ -14,15 +14,15 @@ import {readSave,encodeSave} from './dist/transfer.mjs';
 import {theaterSample} from './dist/overtime.mjs';
 import {aimOf} from './tune-levels.mjs';
 import {benefitsScenes} from './dist/benefits-story.mjs';
-assert.equal(CAMPAIGN_LENGTH,2000);
-assert.equal(SHAPES.length,120);
+assert.equal(CAMPAIGN_LENGTH,3000);
+assert.equal(SHAPES.length,140);
 assert.equal(new Set(benefitsScenes.map(s=>s.line)).size,100);
 assert.equal(new Set(benefitsScenes.map(s=>s.remark)).size,100);
-assert.equal(CAMPAIGN.filter(b=>b.fastener).length,200);
+assert.equal(CAMPAIGN.slice(0,2000).filter(b=>b.fastener).length,200);
 assert.equal(PACE.length,CAMPAIGN_LENGTH);
-assert.equal(VOLUMES.length,40);
-assert.equal(CHAPTERS.length,200);
-assert.equal(REGIONS.length,200);
+assert.equal(VOLUMES.length,60);
+assert.equal(CHAPTERS.length,300);
+assert.equal(REGIONS.length,300);
 assert.equal(makeLevel(1000).finale,true);
 assert.equal(makeLevel(2000).finale,true);
 assert.match(bossFor(makeLevel(2000)).ability,/ribbons/);
@@ -78,11 +78,11 @@ for(let level=1001;level<=2000;level++){
 }
 // Before this expansion, 1001–2000 were generated. Do not replace a player's
 // live board just because today's level catalog now has a different recipe.
-for(const level of [1001,1010,1251,1501,1751,2000,2001,10000]){
+for(const level of [1001,1010,1251,1501,1751,2000,2001,3001,10000]){
  const original=makeLevel(level,5,{overtime:true}),spec=endlessPage(level,5);
  assert.equal(original.shape,spec.shape);
  assert.equal(original.recipe,spec.recipe);
- if(level>2000)assert.deepEqual(original,makeLevel(level,5));
+ if(level>CAMPAIGN_LENGTH)assert.deepEqual(original,makeLevel(level,5));
  const {a,b}=legalMoves(original)[0];
  profile.highest=level;
  profile.journey=prepBoard(profile,{...original,partner:0,uses:0});

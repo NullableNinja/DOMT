@@ -1,0 +1,115 @@
+// A new player meets one feature at a time. Older saves keep everything they had.
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {SCHEDULE,GAP,VIEWS,prepSchedule,validSchedule,dueIntro,introduce,isOpen,opensAt,opensText,hasCard,lessonDue,calmLevel,closedFeature} from './dist/schedule.mjs';
+import {introCard,laterCard,keptFor} from './dist/intros.mjs';
+import {makeLevel,OBSTACLES} from './dist/engine.mjs';
+import {encounterKeys} from './dist/training.mjs';
+import {init,finishBoard,today} from './dist/progress.mjs';
+import {prepBenefits,collectBenefits,cycle} from './dist/benefits.mjs';
+import {prepareExtras} from './dist/overtime.mjs';
+import {homeView,drawerView,nudges} from './dist/home.mjs';
+import {benefitsPage} from './dist/benefits-ui.mjs';
+import {encodeSave,readSave} from './dist/transfer.mjs';
+import {createVault} from './dist/safekeep.mjs';
+
+const draw=i=>'['+i+']',ids=SCHEDULE.map(f=>f.id);
+const base=(highest=1)=>({coins:180,highest,stars:Object.fromEntries(Array.from({length:highest-1},(_,i)=>[i+1,3])),streak:0,companions:{0:1},equipped:0,boosts:{cut:3,cross:3,prism:2},
+ settings:{theme:'dark',music:true,sound:true,muted:false,musicVolume:40,soundVolume:72,motion:true,haptic:true,training:true},mode:'journey',journey:null});
+const load=s=>{init(s);today(s);prepareExtras(s);prepBenefits(s);prepSchedule(s);for(const k of ['seen','certified','finds','records','stamps'])s[k]??={};return s};
+
+// The table itself.
+for(const [i,f] of SCHEDULE.entries()){
+ assert.ok(calmLevel(f.at),f.id+' is planned for a calm level');
+ if(i)assert.ok(f.at-SCHEDULE[i-1].at>=GAP,f.id+' is too close');
+}
+assert.equal(new Set(ids).size,ids.length);
+
+// Folds may move. Treat every level either table uses as busy.
+const foldLevels=new Set([5,12,15,16,19,24,30,55,80]);
+// `spaced` stands in for a campaign that teaches a board rule every six levels.
+function play(to,spaced=false){
+ const busy=(s,b,keys,l)=>spaced?b.boss!==null||foldLevels.has(l)||l%6===2||l===1:hasCard(s,b,keys,foldLevels.has(l));
+ const s=load(base()),intros=[],interruptions={};
+ for(let l=1;l<=to;l++){
+  assert.equal(s.highest,l);
+  const b=makeLevel(l),keys=encounterKeys(b);let n=0;
+  // Home after the last win, then straight into the level. Both places may offer.
+  for(let visit=0;visit<3;visit++){
+   const f=dueIntro(s);
+   if(!f||busy(s,b,keys,l))continue;
+   assert.ok(f.at<=l);const card=introCard(s,f,draw,'');
+   assert.equal(card.match(/<button/g).length,1);assert.equal(card.match(/dk-rule/g).length,1);assert.doesNotMatch(card,/undefined|NaN|null/);
+   introduce(s,f.id);intros.push([f.id,l]);n++;
+  }
+  if(busy(s,b,keys,l))n++;
+  const fresh=keys.filter(k=>lessonDue(s,k)).sort((a,c)=>Object.hasOwn(OBSTACLES,c)-Object.hasOwn(OBSTACLES,a));
+  for(const k of b.boss!==null?keys:fresh.slice(0,2))s.seen[k]=true;
+  if(l===1)s.seen.intro=true;
+  interruptions[l]=n;assert.ok(n<=1,'level '+l+' has '+n+' interruptions');
+  // A closed feature never speaks up, and its tab says when it opens.
+  const ready=nudges(s).join(''),home=homeView(s,Math.floor((l-1)/10),draw);
+  const says={payday:/hm-ticket/,mail:/hm-letter/,races:/Race Redline/,events:/Redline’s Revenge/};
+  for(const [id,re] of Object.entries(says))if(!isOpen(s,id))assert.doesNotMatch(ready,re,id+' at '+l);
+  if(!isOpen(s,'seals'))assert.doesNotMatch(home,/✪/);
+  s.journey=Object.assign(b,{partner:0,charge:0,uses:0,introduced:true,status:'won',bossHP:0,turn:5});
+  for(const g of b.goals)g.done=g.total;
+  assert.equal(dueIntro(s),null,'no introduction mid-level');
+  assert.ok(finishBoard(s,b));
+ }
+ return {s,intros,interruptions};
+}
+for(const spaced of [false,true]){
+ const {s,intros}=play(170,spaced);
+ assert.deepEqual(intros.map(x=>x[0]),ids,'every feature arrives once, in order');
+ for(const [i,[id,l]] of intros.entries()){
+  assert.ok(calmLevel(l)&&makeLevel(l).boss===null,id+' at '+l);
+  if(i)assert.ok(l-intros[i-1][1]>=GAP,id+' came '+(l-intros[i-1][1])+' levels after '+intros[i-1][0]);
+ }
+ assert.equal(dueIntro(s),null);
+ console.log((spaced?'A rule every six levels':'This campaign')+' · '+intros.map(x=>x.join(' ')).join(' · '));
+ if(spaced)for(const [id,l] of intros)assert.ok(l<=SCHEDULE.find(f=>f.id===id).at+6,id+' waited until '+l);
+}
+
+// Honest labels: a feature never opens before the level its tab shows.
+{const s=load(base(4));s.schedule={open:{}};
+ assert.equal(opensAt(s,'daily')>=86,true);assert.match(opensText(s,'daily'),/^Opens at level \d+$/);
+ assert.equal(closedFeature(s,{action:'hq'}).id,'hq');assert.equal(closedFeature(s,{action:'eb-open',view:'gold'}).id,'gold');
+ assert.equal(closedFeature(s,{action:'settings'}),null);assert.equal(closedFeature(s,{action:'jump'}),null);
+ assert.match(homeView(s,0,draw),/class="later" data-action="benefits"/);
+ const drawer=drawerView(s,0,'',null);assert.equal(drawer.match(/class="later"/g).length,3);assert.match(drawer,/Payday<\/b><small>Opens at level \d+</);
+ for(const f of SCHEDULE)assert.equal((laterCard(s,f,draw,'').match(/<button/g)||[]).length,1);
+ s.schedule.open.shredder=29;s.highest=32;
+ const hub=benefitsPage(s,draw,'',false,'');assert.equal(hub.match(/eb-card[^"]* later"/g).length,Object.values(VIEWS).filter(id=>id!=='shredder').length);
+}
+// Quiet prizes are paid in full and listed later.
+{const noisy=load(base(29)),quiet=load(base(29));quiet.schedule={open:{}};
+ const frames=[{kind:'clear',gilded:[2],removedObstacles:Array(13).fill(1)}],next=()=>({level:29,tiles:[],status:'won',turn:3,rng:1});
+ assert.match(collectBenefits(noisy,next(),frames),/Shredder/);assert.equal(collectBenefits(quiet,next(),frames),'');
+ assert.equal(quiet.coins,noisy.coins);assert.deepEqual(quiet.boosts,noisy.boosts);assert.deepEqual(quiet.benefits.gold,noisy.benefits.gold);
+ assert.equal(quiet.benefits.shreds[cycle()],13);
+ assert.equal(keptFor(quiet,'shredder'),'15 coins · 1 Scissors');assert.equal(keptFor(quiet,'gold'),'1 gold sheet');
+}
+// Saves from before the schedule.
+for(const level of [4,12,39,120,1500]){
+ const old=load(base(level));delete old.schedule;const before=JSON.stringify(old);
+ prepSchedule(old);assert.ok(ids.every(id=>isOpen(old,id)),'level '+level);assert.equal(dueIntro(old),null);
+ const {schedule,...rest}=old;assert.equal(JSON.stringify(rest),before);
+ assert.ok(['shop','hq','daily','companions','shifts','extras','album','paydays','rivals','benefits','streak'].every(action=>!closedFeature(old,{action})));
+ const wasPlayable=JSON.parse(before);assert.deepEqual(nudges(old),nudges(wasPlayable));
+ for(let l=level;l<level+60;l++){old.highest=l;assert.equal(dueIntro(old),null)}
+}
+for(const [level,open] of [[1,[]],[2,[]],[3,['shuffle']]]){const s=load(base(level));assert.deepEqual(Object.keys(s.schedule.open),open)}
+// The marker survives export, import, reload and recovery. Old files still load.
+{const s=load(base(20));s.schedule={open:{shuffle:3,tools:9,staff:16}};const want=JSON.stringify(s.schedule);
+ assert.equal(JSON.stringify((await readSave(new Blob([encodeSave(s)]))).schedule),want);
+ const disk={};const storage={getItem:k=>disk[k]??null,setItem:(k,v)=>{disk[k]=String(v)},removeItem:k=>{delete disk[k]}};
+ const vault=createVault('k','2.4.2',storage);vault.load();assert.ok(vault.store(s));
+ delete disk.k;
+ assert.equal(JSON.stringify(createVault('k','2.4.2',storage).load().schedule),want);
+ delete s.schedule;const old=await readSave(new Blob([encodeSave(s)]));assert.equal(old.schedule,undefined);prepSchedule(old);assert.ok(isOpen(old,'hq'));
+ for(const bad of [{},{open:{nope:1}},{open:{hq:-1}},{open:{hq:1},x:1},null]){assert.ok(!validSchedule({schedule:bad}));const t={...base(50),schedule:bad};prepSchedule(t);assert.ok(isOpen(t,'hq'))}
+}
+const app=readFileSync('dist/app.mjs','utf8');
+assert.match(app,/schedule:undefined/,'picking a later chapter keeps the whole office open');
+console.log('One interruption at most between levels. Saves at 4, 12, 39, 120 and 1,500 keep every feature.');

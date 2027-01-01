@@ -1,7 +1,9 @@
 // One score race per book volume. Each player gets the same starting pieces,
 // shuffle stream and move budget. Redline's replay is recorded in rival-test.
+import {pageHead} from './sheets.mjs';
 import {makeLevel,move} from './engine.mjs';
 import {VOLUMES} from './office.mjs';
+import {sceneById,epilogue} from './redline-story.mjs';
 
 // [name, die cut, recipe, turns, starting powers, challenge, hint]
 const challenges=[
@@ -156,14 +158,12 @@ export function rivalMenu(save,draw){
  const active=races.filter(r=>rivalOpen(save,r.id));
  const first=active.find(r=>!rivalWon(save,r.id))??active.at(-1)??races[0];
  const ready=rivalOpen(save,first.id);
- return '<section class="sectionwrap rr-court"><header>'+
-   '<button data-action="extras" aria-label="Back to features">‹</button><h1>Redline’s races</h1>'+
-   '<span aria-label="'+earned+' of 20 Misprints">'+crest+earned+'/20</span></header>'+
+ return '<section class="sh-page rr-court">'+pageHead('Redline’s races',{back:'extras',label:'Back to After Hours',aside:'<span class="sh-count" aria-label="'+earned+' of 20 Misprints">'+crest+earned+'/20</span>'})+
    '<article class="rr-poster">'+faceOff(draw,true)+'<div class="rr-flyer"><small>'+(!ready?'Practice · ':earned===active.length?'Rematch · ':'Next match · ')+first.volume+'</small>'+
    '<h2>'+first.name+'</h2><div class="rr-pitch">'+first.moves+' moves &nbsp; ✦ &nbsp; Reach '+fmt(first.target)+' points</div>'+
-   go(first.id,!ready,ready?'Race Redline':'Try a practice race','rr-gold')+'</div></article>'+
-   '<p class="rr-guide">Race Redline’s recorded run on the same board. A tie goes to you. Win each race for a rare Misprint.</p>'+
-   '<h2 class="rr-sub">All 20 races</h2><p class="rr-subnote">Practice any race for free. Practice scores and prizes don’t count.</p>'+
+   go(first.id,!ready,ready?'Race Redline':'Try a practice race')+'</div></article>'+
+   '<p class="sh-note">Same board, same moves, his recorded run. Ties go to you. Each first win earns a Misprint.</p>'+
+   '<h2 class="sh-label">All 20 races</h2>'+
    '<div class="rr-scroller">'+races.map(r=>{
     const {id,name,level,moves,target,volume}=r;
     const open=rivalOpen(save,id),won=rivalWon(save,id),best=save.extras?.rivals?.[id]||0;
@@ -171,9 +171,9 @@ export function rivalMenu(save,draw){
      '<div class="rr-ticketrow">'+badge(id)+'<div><small>'+volume+'</small><h3>'+name+'</h3></div>'+
      (won?crest:'')+'</div><div class="rr-finish"><b>'+fmt(target)+' pts</b><span>'+moves+' moves</span></div>'+
      '<div class="rr-qualify">'+(open?(best?'Best score · '+fmt(best):'First win · Misprint R'+no(id)):gate(level)+' to compete')+'</div>'+
-     '<div class="rr-options">'+(open?go(id,false,won?'Rematch':'Race'):'')+go(id,true,'Practice','rr-plain')+'</div>'+
+     '<div class="rr-options">'+(open?go(id,false,won?'Rematch':'Race','rr-gold'):'')+go(id,true,'Practice','rr-plain')+'</div>'+
      (won?view(id):'')+'</article>'
-   }).join('')+'</div><button class="rr-btn rr-plain" data-action="extras">Back to features</button></section>';
+   }).join('')+'</div></section>';
 }
 function challengeBanner(s,draw){
  const info=rivalInfo(s.rival);
@@ -206,7 +206,7 @@ export function rivalResult(save,s,draw){
  return '<div class="rr-banner">'+faceOff(draw)+'<small>'+tag+'</small><h2>'+title+'</h2></div>'+
  '<section class="rr-brief"><div class="rr-rule"><div><span>You</span><strong>'+fmt(s.score)+'</strong></div><div><span>Redline</span><strong>'+fmt(r.target)+'</strong></div></div>'+
  recap(s)+'<p class="rr-small">'+(s.score===r.target?'Level at the finish':(win?'Won by ':'Behind by ')+fmt(gap)+' points')+(practice?' · Practice only':best?' · Best '+fmt(best):'')+'</p>'+
- '<blockquote>“'+(win?'I demand a recount. Preferably by someone who can’t count.':'A fine effort. I’ve filed it under ‘almost’.')+'” <b>— Redline</b></blockquote>'+
+ (win?epilogue(sceneById('r'+r.id)):'<blockquote>“'+sceneById('r'+r.id).lose+'” <b>— Redline</b></blockquote>')+
  (practice?'<p>Practice leaves your collection, scores and streak unchanged.</p>':
   win?(s.rivalGift?'<p class="rr-bounty">'+crest+' New Misprint earned!</p>':'')+view(r.id):
   '<div class="rr-tip">'+r.tip+'</div>')+

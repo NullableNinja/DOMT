@@ -83,15 +83,18 @@ export function missOf(r,moves,aim,level){
  return 100*beyond(r.win,aim.min,aim.max)+100*Math.max(0,r.left/moves-aim.left)+50*Math.max(0,aim.close-r.close)+
   .5*beyond(r.time,aim.low,aim.high)+(level>20&&aim.low>20?40*Math.max(0,r.early-.1):0);
 }
-// Moves the built-in hint needs on its own, or Infinity if it gives up.
+// Moves the built-in hint needs on its own, or Infinity if it gives up. A boss
+// must also last long enough to show its second attack.
 function hintNeed(opening){
- let s=copy(opening),need=0;
+ let s=copy(opening),need=0,shown=s.boss===null;
  while(s.status==='playing'){
   const m=suggest(s);if(!m)return Infinity;
-  s=move(s,m.a,m.b,{record:false}).state;
+  const next=move(s,m.a,m.b,{record:!shown});
+  if(!shown&&s.phase===2&&next.frames.some(f=>f.kind==='attack'))shown=true;
+  s=next.state;
   need=Math.max(need,s.initialMoves-s.moves+(s.status==='playing'?1:0));
  }
- return s.status==='won'?need:Infinity;
+ return s.status==='won'&&shown?need:Infinity;
 }
 const pageOf=level=>CAMPAIGN[level-1]||longPage(level);
 const partOf=(level,page)=>wanted[level]?.part||page.part||role(level,isRest(page));
@@ -154,7 +157,7 @@ function goalKnob(level,page,edit){
 function markOf(board){
  let n=0;for(const c of JSON.stringify(board))n=Math.imul(n,31)+c.charCodeAt(0)|0;return n;
 }
-function tuneLevel(level,runs,stream,edit=null,limit=16){
+function tuneLevel(level,runs,stream,edit=null,limit=16,later=0){
  const page=pageOf(level),part=partOf(level,page),goal=aimFor(level,part,page);
  // Choosing the best of many samples flatters it, so aim inside the range.
  const aim={...goal,min:goal.min+.025,max:goal.max-.015};
@@ -162,7 +165,7 @@ function tuneLevel(level,runs,stream,edit=null,limit=16){
  let best=null,size=knob?.used?knob.base:0;
  for(let n=0;n<limit;n++){
   // An authored deal gets a few goal sizes before any other deal is tried.
-  const stay=authored(level)&&n<(knob?6:1),seed=stay?page.seed||0:n>>1,colors=stay?page.colors:n%4===3||n%4===2&&!knob?other:planned;
+  const stay=authored(level)&&!later&&n<(knob?6:1),seed=stay?page.seed||0:later+(n>>1),colors=stay?page.colors:n%4===3||n%4===2&&!knob?other:planned;
   const change={...edit,...size?knob.fit(size):{}},deal={...change,seed,colors},board=open(level,deal,CAP);
   if(!bookFolds(board).length)continue;
   const games=[];
@@ -212,8 +215,8 @@ function verifyLevel(level,runs,stream){
   mark,runs,wins:games.filter(g=>g.won).length,...summarize(games,moves+PIP),budget:moves+PIP,spare:moves-hint,goals:s.boss!==null?['boss']:s.goals.map(g=>g.kind)};
 }
 if(!isMainThread&&workerData?.tuner){
- parentPort.on('message',({step,level,runs,stream,before})=>{
-  parentPort.postMessage(step==='tune'?tuneLevel(level,runs,stream,before?.edit):step==='adjust'?adjustLevel(level,runs,stream,before):verifyLevel(level,runs,stream));
+ parentPort.on('message',({step,level,runs,stream,before,later})=>{
+  parentPort.postMessage(step==='tune'?tuneLevel(level,runs,stream,before?.edit,16,later):step==='adjust'?adjustLevel(level,runs,stream,before):verifyLevel(level,runs,stream));
  });
 }else if(process.argv[1]===fileURLToPath(import.meta.url)){
  const [step='all',first=LONG_START,last=LONG_END,out]=process.argv.slice(2);
@@ -229,12 +232,12 @@ if(!isMainThread&&workerData?.tuner){
  };
  const range=Array.from({length:last-first+1},(_,k)=>+first+k);
  const same=(a,b)=>!!a&&!!b&&a.mark===b.mark;
- async function batch(step,levels,runs,stream,name){
+ async function batch(step,levels,runs,stream,name,later=0){
   const before=step==='verify'?new Map():load('tune'),queue=levels.slice(),start=performance.now();let done=0;
   if(existsSync(files[name])&&!readFileSync(files[name],'utf8').endsWith('\n'))appendFileSync(files[name],'\n');
   await Promise.all(Array.from({length:Math.min(+process.env.WORKERS||2,queue.length)},()=>new Promise((ok,fail)=>{
    const w=new Worker(new URL(import.meta.url),{workerData:{tuner:true}});
-   const next=()=>{const level=queue.shift();if(level==null){w.terminate();ok()}else w.postMessage({step,level,runs,stream,before:before.get(level)})};
+   const next=()=>{const level=queue.shift();if(level==null){w.terminate();ok()}else w.postMessage({step,level,runs,stream,before:before.get(level),later})};
    w.on('error',fail);
    w.on('message',r=>{
     appendFileSync(files[name],JSON.stringify(r,(k,v)=>typeof v==='number'&&!Number.isInteger(v)?Math.round(v*1000)/1000:v)+'\n');
@@ -320,10 +323,12 @@ ${lines.join('\n')}
  // Loose on the first hundred games, tighter once a level has been confirmed.
  const suspect=(r,slack=.06)=>{
   const aim=aimFor(r.level,r.part,pageOf(r.level)),rate=r.wins/r.runs;
+  // Hard files sit close to the floor, so they get less room.
+  if(r.part==='hard')slack=.02;
   return rate<Math.max(.5,aim.min-slack)||rate>Math.min(.995,aim.max+slack)||r.spare<SPARE||r.left/r.budget>aim.left+.04||r.close<aim.close-.1;
  };
  async function repair(){
-  for(let pass=0;pass<3;pass++){
+  for(let pass=0;pass<+(process.env.PASSES||3);pass++){
    const checked=load('verify'),confirmed=load('confirm');
    const odd=range.filter(n=>suspect(checked.get(n)));
    await batch('verify',odd.filter(n=>!same(confirmed.get(n),checked.get(n))),200,STREAM.confirm,'confirm');
@@ -331,7 +336,7 @@ ${lines.join('\n')}
    const bad=odd.filter(n=>suspect(fresh.get(n),.04));
    console.log('Pass',pass+1+':',odd.length,'outliers,',bad.length,'to deal again.');
    if(!bad.length)return;
-   await batch('tune',bad,200,STREAM.repair+pass*5000,'tune');
+   await batch('tune',bad,200,STREAM.repair+pass*5000,'tune',8+7*pass); // Deals the first round never reached.
    settle();write();await verify();
   }
   settle();write();await verify();

@@ -1,0 +1,33 @@
+/* Points on the board, the rolling total and the spare-move finale. */
+.pts{position:absolute;z-index:8;pointer-events:none;white-space:nowrap;padding:5px 9px 3px;border-radius:5px;background:#fff2d4;color:#3b2030;font:800 18px/1 var(--title-font);box-shadow:0 3px 0 #c9a876,0 6px 12px #0e071366;transform:translate(-50%,-50%) rotate(var(--tilt));animation:ptsUp .95s cubic-bezier(.2,.9,.3,1) both}
+.pts.good{font-size:22px;background:#ffc531;box-shadow:0 3px 0 #c98908,0 6px 12px #0e071366}
+.pts.big{font-size:28px;background:#d8323f;color:#fff6e2;box-shadow:0 4px 0 #96202d,0 8px 16px #0e071380}
+.pts.huge{font-size:36px;background:#d8323f;color:#ffdf7c;box-shadow:0 0 0 3px #ffc531,0 6px 0 3px #96202d,0 12px 22px #0e071380}
+@keyframes ptsUp{0%{opacity:0;transform:translate(-50%,-20%) rotate(0) scale(.4)}22%{opacity:1;transform:translate(-50%,-60%) rotate(var(--tilt)) scale(1.15)}36%{transform:translate(-50%,-60%) rotate(var(--tilt)) scale(1)}72%{opacity:1}100%{opacity:0;transform:translate(-50%,-150%) rotate(var(--tilt)) scale(.95)}}
+.dk-score b{display:inline-block;min-width:3ch;text-align:right;font-variant-numeric:tabular-nums;font-size:18px;transition:transform .15s}
+.dk-score.bump b{transform:scale(1.16);color:var(--sun,#ffc531)}
+[data-theme="light"] .dk-score.bump b{color:#a3202c}
+.cell.gifted .piece{animation:gifted .34s cubic-bezier(.3,1.6,.5,1)}
+@keyframes gifted{from{transform:scale(.3) rotate(-40deg)}}
+.pts-skip{position:absolute;inset:0;z-index:9;width:100%;height:100%;padding:0 0 10px;background:none;border:0;display:flex;align-items:flex-end;justify-content:center}
+.pts-skip span{padding:9px 14px;border-radius:8px;background:#21142bd9;color:#fff2d4;font:800 14px/1 var(--copy-font)}
+.pts-slip{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:6px 18px;margin:8px 0}
+.pts-slip>span{display:grid;justify-items:center;gap:2px}.pts-slip small{font:700 13px/1.1 var(--copy-font);color:#6b5560}
+.pts-slip b{font:800 22px/1 var(--title-font);color:#2e1d2f}.pts-slip>span+span b{color:#a3202c}
+.pts-slip em{padding:6px 10px 4px;border-radius:5px;background:#ffc531;color:#3b2030;font:800 15px/1 var(--title-font);transform:rotate(-3deg)}
+@media(prefers-reduced-motion:reduce){.pts{display:none}.cell.gifted .piece{animation:none}}
+/* Short phones: keep the boss result's main button on the first screen. */
+@media(max-height:700px) and (max-aspect-ratio:1/1){.dk-closed-stage{flex-basis:32svh}.dk-closed .dk-rosette{width:36svh}.dk-closed-boss .creature{width:28svh;height:28svh}.dk-closed .pts-slip{margin:4px 0}}
+.pts i{margin-left:6px;font-style:normal;font-size:.8em;opacity:.8}
+/* Praise after the combo. Higher tiers are larger and louder. */
+.praise{position:absolute;left:50%;top:44%;z-index:10;display:grid;justify-items:center;gap:6px;width:max-content;max-width:96%;pointer-events:none;transform:translate(-50%,-50%) rotate(-4deg);animation:praiseOut .3s 1s ease-in forwards}
+.praise b{display:flex;font:800 var(--ps,36px)/1 var(--title-font);color:var(--pc,#fff2d4);paint-order:stroke;-webkit-text-stroke:9px var(--pe,#3b2030);filter:drop-shadow(0 5px 0 #0e071399)}
+.praise b i{font-style:normal;animation:praiseIn .42s calc(var(--k)*26ms) cubic-bezier(.3,1.9,.5,1) both}
+.praise small{padding:5px 12px 3px;border-radius:5px;background:#fff2d4;color:#3b2030;font:800 20px/1 var(--title-font);box-shadow:0 3px 0 #c9a876;animation:praiseIn .35s .28s cubic-bezier(.3,1.6,.5,1) both}
+.praise.t2{--ps:40px;--pc:#ffd65c}.praise.t3{--ps:42px;--pc:#ffd65c;--pe:#96202d}.praise.t4{--ps:42px;--pc:#fff6e2;--pe:#c22634}.praise.t5{--ps:44px;--pc:#ffe27a;--pe:#08665f}
+.praise.t4::before,.praise.t5::before{content:"";position:absolute;inset:-70px -30px;z-index:-1;background:repeating-conic-gradient(from 0deg,#ffc53166 0 9deg,#0000 9deg 20deg);-webkit-mask:radial-gradient(closest-side,#000 25%,#0000);mask:radial-gradient(closest-side,#000 25%,#0000);animation:praiseRays 1.3s ease-out both}
+@keyframes praiseIn{from{opacity:0;transform:translateY(24px) scale(.2)}}
+@keyframes praiseOut{to{opacity:0;transform:translate(-50%,-80%) rotate(-4deg) scale(1.08)}}
+@keyframes praiseRays{from{transform:scale(.4) rotate(-20deg);opacity:0}40%{opacity:1}to{transform:scale(1.1) rotate(14deg)}}
+@media(max-width:360px){.praise.t3,.praise.t4,.praise.t5{--ps:36px}.praise b{-webkit-text-stroke-width:7px}}
+@media(prefers-reduced-motion:reduce){.praise,.praise *{animation-duration:1ms!important;animation-delay:0s!important}.praise{animation:none}}

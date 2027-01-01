@@ -1,5 +1,6 @@
 import {cutouts,drawBenefits} from './benefits-levels.mjs';
 import {silhouettes,longPlanner} from './long-file.mjs';
+import {mailCutouts,drawMail} from './mail-levels.mjs';
 // Layouts are original authored cut-paper silhouettes. Procedural recipes populate them.
 const make=(id,name,rows,description)=>({id,name,n:rows.length,rows,mask:rows.join('').split('').map(x=>x==='1'),description});
 export const SHAPES=[
@@ -123,7 +124,7 @@ SHAPES.push(...[
  ['Hour wheel','579b5b975','Two windows divide the clock face.'],
  ['Twin desks','999bb9bbb','Two legs share a single long counter.']
 ].map(row=>dieCut(...row)));
-SHAPES.push(...cutouts.map(row=>dieCut(...row)));
+SHAPES.push(...[...cutouts,...mailCutouts].map(row=>dieCut(...row)));
 // The long file's own cutouts stay out of the numbered catalog above.
 const LONG_BASE=SHAPES.slice(0,120);
 export const LONG_SHAPES=silhouettes.map(row=>dieCut(...row));
@@ -204,6 +205,8 @@ RECIPES.push(
  recipe('seal','Foil Practice','Use a rocket or another power on the foil.',['postcard'],['foil'],'obstacles',22,2)
 );
 RECIPES.push(recipe('benefits','Benefits card','Help Pip check the benefits ledger.',['union-badge'],[],'collect',24,0));
+RECIPES.push(...[['mailroom','Mail round'],['practice','Practice round'],['secondpost','Second post']].map(([id,name])=>
+ recipe(id,name,'Help Pip move the mail across the sheet.',['parcel-tag'],[],'collect',24,0)));
 export const RECIPE_BY_ID=Object.fromEntries(RECIPES.map(o=>[o.id,o]));
 // Journey sheets are authored as a sequence. Seed offsets let us certify one board
 // without changing the layout of any other level or any Board Laboratory seed.
@@ -506,6 +509,7 @@ function drawCampaign(){
 }
 drawCampaign();
 drawBenefits(CAMPAIGN,SHAPES,RECIPE_BY_ID,page,NEW_LAYOUTS);
+drawMail(CAMPAIGN,SHAPES,page,NEW_LAYOUTS);
 export const CAMPAIGN_LENGTH=CAMPAIGN.length;
 // Tuned cases past the campaign. Variants and Overtime keep the older procedural stream.
 export const longPage=longPlanner([...LONG_BASE,...LONG_SHAPES],RECIPE_BY_ID,page);
