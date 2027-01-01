@@ -788,7 +788,8 @@ function renderMap(){
  const prize=using(save,'treasure'),calm=!bossMotion();
  document.body.classList.toggle('first-days',firstDays(save));
  $('main').innerHTML=homeView(save,creature,{clock:punchClock(save)});
- mountMap($('main').firstChild,save,{draw:creature,calm,mate:dressedPip(save,creature),onWorld:w=>{mapPage=w;syncMusic()},
+ const root=$('main').firstChild;if(!root)return;
+ mountMap(root,save,{draw:creature,calm,mate:dressedPip(save,creature),onWorld:w=>{mapPage=w;syncMusic()},
   extras:(wall?'<div class="hm-wall">'+wall+'</div>':'')+deskTreasure(prize,floors(save),prize==='tower'?'Paper tower':findGood('treasure',prize)?.name)});
  mapPage=mapNow().world;
  stampClock();
@@ -1161,7 +1162,7 @@ function teachNew(s){
  persist();
  modal('<h2>New on the board</h2>'+shown.map(k=>card(k)).join('')+'<p>Press and hold a tile to inspect it any time.</p><button class="primary" data-action="close">Got it</button><button class="text-btn" data-action="quiet">Hide future tips</button>');
 }
-const bossMotion=()=>save.settings.motion&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+const bossMotion=()=>save.settings.motion&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 function bossScene(s,win){
  const boss=bossFor(s);
  buzz(win?[30,35,65]:[80,50,40]);sound(win?'goal':'attack');
