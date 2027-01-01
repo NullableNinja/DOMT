@@ -41,7 +41,7 @@ That is 161,545 wins in 200,000 attempts. The four eras land within half a point
 
 Every case is also won by the built-in hints alone, with at least one move to spare.
 
-UNSEEN
+A second group of 200 players the tuning never saw played 99 of the cases and won 81.2%, against 82.2% for the first group. Their lowest was 61.5%, at 3,219, a peak.
 
 Numbers for each case are in [fourth-thousand.csv](fourth-thousand.csv).
 
@@ -62,7 +62,7 @@ node calibrate-press.mjs /tmp/press.jsonl
 REPAIR=20 node calibrate-press.mjs /tmp/press.jsonl
 node press-report.mjs /tmp/press.jsonl /tmp/press.json
 node volume-four-test.mjs /tmp/press.json
-CHECK=1 node calibrate-press.mjs /tmp/unseen.jsonl
+SAMPLE=1 CHECK=1 node calibrate-press.mjs /tmp/unseen.jsonl
 ```
 
 `SAMPLE=1` limits any of them to 99 cases: six from each debut chapter, then every thirteenth. `plan-press.mjs` lays the cases out again and should not be run once budgets exist.
