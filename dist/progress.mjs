@@ -152,6 +152,7 @@ export function dailyConfig(index){
  if(s.status!=='won')variant=0;
  return {board,variant,...meta};
 }
+export const redealSeed=(index,k)=>REDEAL+((Math.imul(index*31+k,0x9e3779b1)>>>5));
 // A player who has not met every rule in the shared case gets a fresh deal of a
 // board from levels they have passed. It is solved here first, without tools.
 export function dailyFor(s,index){
@@ -161,7 +162,7 @@ export function dailyFor(s,index){
  const levels=Array.from({length:highest-9},(_,i)=>i+10).filter(l=>l%10);
  for(let k=0;k<24;k++){
   // Every level comes up once before any repeats.
-  const board=levels[(index*7+k*13)%levels.length],variant=REDEAL+((Math.imul(index*31+k,0x9e3779b1)>>>5));
+  const board=levels[(index*7+k*13)%levels.length],variant=redealSeed(index,k);
   let b=makeLevel(board,variant);
   if(b.opening||!bookFolds(b).length||[...boardRules(b)].some(r=>!known.has(r)))continue;
   while(b.status==='playing'){
