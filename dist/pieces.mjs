@@ -18,3 +18,10 @@ export function frameBoard(board,shell,s){
  shell?.style.setProperty('--cols',b.right-b.left+1);shell?.style.setProperty('--rows',b.bottom-b.top+1);
  return i=>{const r=Math.floor(i/s.n),c=i%s.n;return c>=b.left&&c<=b.right&&r>=b.top&&r<=b.bottom};
 }
+
+// With large pieces on, the tools share one row with the helper and the hint.
+export function setDrawer(kit,open){
+ if(!kit)return;
+ kit.classList.toggle('tools-open',open);
+ if(document.documentElement.classList.contains('large'))kit.querySelector(open?'.dk-tools button:not(:disabled)':'.dk-open')?.focus({preventScroll:true});
+}
