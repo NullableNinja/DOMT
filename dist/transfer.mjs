@@ -25,7 +25,7 @@ const basics=['intro','socket','mix','cargo','current','wind','seams','portals',
 const lessons=[...Object.keys(POWERS),'slime','foil'];
 const learned=new Set([...basics,...lessons,...Object.keys(OBSTACLES),...Object.keys(FOLDS).map(k=>'fold-'+k)]);
 const allowedStats='clears made fired paired bestChain score skills prisms dailies';
-const boardKeys='purse headStart lostStreak boughtMoves assisted concept superConfetti redline bonus schema level variant n rng colors mask tiles obstacles moves initialMoves goals score turn boss bossHP maxHP combo status shape recipe feature gravity seams portals current patches fold exits cargoStarts reserved phase phaseTurn finale permitFiled opening followUp partner charge uses introduced foldKind foldUsed shuffleUsed masteryCount masteryAward chargeBonus winBonus legacyRecruit day shift round bank seed jamRows rewarded reward personalBest first unlocked streakGift gift medals equipment stampBonus';
+const boardKeys='purse streakStart lostCaught headStart lostStreak boughtMoves assisted concept superConfetti redline bonus schema level variant n rng colors mask tiles obstacles moves initialMoves goals score turn boss bossHP maxHP combo status shape recipe feature gravity seams portals current patches fold exits cargoStarts reserved phase phaseTurn finale permitFiled opening followUp partner charge uses introduced foldKind foldUsed shuffleUsed masteryCount masteryAward chargeBonus winBonus legacyRecruit day shift round bank seed jamRows rewarded reward personalBest first unlocked streakGift gift medals equipment stampBonus';
 const topKeys='path rewards schedule events benefits extras payday paydays stamps pin mastery version settings mode highest stars streak coins boosts companions equipped stats bests medals milestones days day seen certified finds records '+modes.join(' ');
 const assert=ok=>{if(!ok)throw new Error('This file is not a valid DOMT save.')};
 const isObject=x=>x!==null&&typeof x==='object'&&!Array.isArray(x)&&Object.getPrototypeOf(x)===Object.prototype;
@@ -62,6 +62,8 @@ function board(b,mode){
  if('assisted' in b){assert(mode==='journey'||mode==='replay');oneOf(b.assisted,[3,5])}
  if('boughtMoves' in b){assert(mode==='journey'||mode==='replay');oneOf(b.boughtMoves,[5,10,15])}
  if('headStart' in b)assert(b.headStart===true&&(mode==='journey'||mode==='replay'));
+ if('streakStart' in b){assert(mode==='journey'||mode==='replay');int(b.streakStart,1,2)}
+ if('lostCaught' in b){assert('lostStreak' in b);int(b.lostCaught,1,b.lostStreak)}
  if('lostStreak' in b){assert(mode==='journey');int(b.lostStreak,1)}
  if('purse' in b){assert((mode==='journey'||mode==='replay')&&b.purse%COIN_WORTH===0);int(b.purse,COIN_WORTH,PURSE_CAP)}
  if('superConfetti' in b){assert(mode==='journey');bool(b.superConfetti)}

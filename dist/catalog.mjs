@@ -74,7 +74,7 @@ export const MONTHS=YEAR.map(([pid,pname,pnote,oid,oname,onote],i)=>({
 // Used up one at a time. At most nine of each in the desk.
 export const HELPERS=[
  ['start','Head start',60,'Adds a Rocket and a Popper.','Use it before your first move.'],
- ['saver','Streak saver',150,'Keep your win streak after a loss.','Once per level.'],
+ ['saver','Streak saver',80,'Stops a loss from dropping your streak a step.','Once per level.'],
  ['slip','Excused day',80,'Keep your daily streak.','Covers one missed day.']
 ].map(([id,name,cost,does,when])=>({id,name,cost,does,when}));
 export const HELPER_MAX=9;

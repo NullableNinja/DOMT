@@ -1,6 +1,7 @@
 import {orderFor,trackOrder} from './orders.mjs';
 import {ownMoves} from './spend.mjs';
 import {pursePay} from './coins.mjs';
+import {dropStep,straightWins} from './ladder.mjs';
 import {countGoals} from './events.mjs';
 // Save data and rewards stay independent of the view and the animation loop.
 import {NEW_CHAPTERS,BOSSES,COMP,officeStatus,EQUIPMENT} from './office.mjs';
@@ -240,8 +241,8 @@ export function finishBoard(s,b,index=dayIndex()){
  if(b.rewarded||b.status==='playing')return false;
  b.rewarded=true;b.reward=0;
  if(s.mode==='trial')return true;
- if(b.status==='lost'){if(s.mode==='journey'){if(s.streak)b.lostStreak=s.streak;s.streak=0;delete b.superConfetti}return true}
- delete b.lostStreak;
+ if(b.status==='lost'){if(s.mode==='journey'){dropStep(s,b);delete b.superConfetti}return true}
+ delete b.lostStreak;delete b.lostCaught;
  const d=today(s,index);if(s.mode==='challenge'&&b.day!==index)return true;d.wins++;s.stats.score+=b.score;
  if(s.mode==='challenge'){
   if(b.day===d.id){
@@ -273,8 +274,9 @@ export function finishBoard(s,b,index=dayIndex()){
     s.companions[b.unlocked]=(s.companions[b.unlocked]||0)+1;
     if(b.legacyRecruit&&n<=CAMPAIGN_LENGTH)s.companions[BOSSES[(n/10-1)%BOSSES.length].recruit]??=1;
    }
-   if(s.streak===10)s.boosts.prism++;
-   if(s.streak%5===0){s.boosts.cut++;b.streakGift=true}
+   const run=straightWins(s);
+   if(run===10)s.boosts.prism++;
+   if(run%5===0){s.boosts.cut++;b.streakGift=true}
    if(n<=CAMPAIGN_LENGTH){
     if(n<=300&&n%50===0&&officeStatus(s,n/50-1).equipped)b.equipment=EQUIPMENT[n/50-1].name;
     let chapter=Math.floor((n-1)/10),progress=chaptersDone(s,chapter),gift=({3:'cut',6:'cross',10:'prism'})[progress],key=chapter+'-'+progress;

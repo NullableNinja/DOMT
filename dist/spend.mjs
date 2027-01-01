@@ -2,6 +2,7 @@
 // Everything here is optional and nothing is needed to win a level.
 // Saves keep ids and counts only, never prices or artwork.
 import {GOODS,findGood,STARTING,HELPERS,SHELVES,FIRST_MONTH,floorPrice,TOWER_MAX} from './catalog.mjs';
+import {restoreStreak} from './ladder.mjs';
 export const MOVE_PACK=5;
 // The price climbs with each use on the same board, before or after running out.
 export const MOVE_PRICES=[40,80,160];
@@ -69,11 +70,7 @@ export function buyMoves(s,b,more){
  if(lost&&next===b)return null;
  s.coins-=price;if(!lost)next.moves+=MOVE_PACK;
  // Paying to keep going means the level was never lost, so the streak comes back with it.
- if(lost&&s.mode==='journey'&&next.lostStreak){
-  s.streak||=next.lostStreak;
-  if(s.streak>=10&&!s.stars[next.level])next.superConfetti=true;
- }
- delete next.lostStreak;
+ if(lost&&s.mode==='journey')restoreStreak(s,next);
  next.boughtMoves=(next.boughtMoves||0)+MOVE_PACK;
  return next;
 }
@@ -89,13 +86,14 @@ const SET=/^(?:(?:medals|lost|gold|rosettes|races|letters|badges|months)|(?:stam
 export function validRewards(s){
  const r=s.rewards;
  if(r===undefined)return true;
- return plain(r)&&Object.keys(r).every(k=>[...KEPT,...PICKS,'sets','waiting','helpers','rescued','vended','tower','goal','visited','shelves'].includes(k))&&
+ return plain(r)&&Object.keys(r).every(k=>[...KEPT,...PICKS,'sets','waiting','helpers','rescued','caught','vended','tower','goal','visited','shelves'].includes(k))&&
   Object.values(GOODS).every(g=>owned(r[g.bag],g.list))&&
   PICKS.every(k=>r[k]===undefined||r[k]!==STARTING[k]&&using(s,k)===r[k])&&
   (r.sets===undefined||plain(r.sets)&&Object.entries(r.sets).every(([k,v])=>v===true&&SET.test(k)))&&
   (r.waiting===undefined||Array.isArray(r.waiting)&&r.waiting.length<=12&&r.waiting.every(x=>typeof x==='string'&&ITEM.test(x)))&&
   // Helpers keep two running totals, [bought, used], so what is left can be checked on any device.
   (r.helpers===undefined||plain(r.helpers)&&Object.entries(r.helpers).every(([k,v])=>HELPERS.some(h=>h.id===k)&&Array.isArray(v)&&v.length===2&&count(v[0],1e9)&&count(v[1],v[0])))&&
+  (r.caught===undefined||count(r.caught,1e9)&&r.caught>0&&r.caught<=s.streak)&&
   (r.rescued===undefined||count(r.rescued,1e8)&&r.rescued>0)&&(r.vended===undefined||count(r.vended,1e6)&&hasUpgrade(s,'vending'))&&
   (r.tower===undefined||count(r.tower,TOWER_MAX)&&r.tower>0)&&
   (r.goal===undefined||typeof r.goal==='string'&&/^[a-z]+:[a-z-]+$/.test(r.goal)&&!!findGood(...r.goal.split(':')))&&

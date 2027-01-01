@@ -1,11 +1,11 @@
-// The public game's two online services: cloud saves and anonymous level totals.
+// The public game's online services: cloud saves and anonymous totals. tally.mjs adds the daily counters.
 // A save belongs to a random code the player keeps. There is no account, name or
 // email. The server stores a hash of the code, so it cannot be read back.
 // Level totals carry a level number and a result, never an id for the player.
 export const VERSION='2.6.1';
 export const HOME='nullableninja.github.io';
 const SERVER='https://llpsoqhtkdtiefkudgvf.supabase.co/rest/v1/rpc/';
-// Safe to publish. It can only call the four functions in cloud/public-schema.sql.
+// Safe to publish. It can only call the functions in cloud/public-schema.sql and cloud/0002-counters.sql.
 const KEY='sb_publishable_rVPg3g43ZCC894y_8BZemg_vxVauFts';
 
 // No I, L, O or U: nothing to misread when copying a code by hand.
@@ -21,7 +21,7 @@ export const showCode=code=>code.match(/.{5}/g).join('-');
 const accountOf=async code=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('account:'+code))),v=>v.toString(16).padStart(2,'0')).join('');
 
 const issue=code=>Object.assign(new Error('Sync unavailable'),{code});
-async function call(name,body,extra={}){
+export async function call(name,body,extra={}){
  const result=await fetch(SERVER+name,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body),
   credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(20000),...extra});
  if(!result.ok)throw issue(result.status===413?'large':'offline');
