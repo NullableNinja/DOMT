@@ -8,8 +8,9 @@
 //  run        levels won with this cup, or -1 once the player has been told
 import {placePowers,roomFor} from './ladder.mjs';
 export const MINUTES=12,FULL=MINUTES*60000;
-// The first cup comes half way between two introductions in schedule.mjs.
-export const FIRST=60;
+// The boss that finishes the first floor. In this campaign the office has nothing new to show one
+// level before or after it. schedule-test.mjs plays it through and checks.
+export const FIRST=50;
 const int=(n,lo,hi)=>Number.isSafeInteger(n)&&n>=lo&&n<=hi,KEYS='day,got,left,run,used';
 export function validCocoa(s){
  const c=s.cocoa;

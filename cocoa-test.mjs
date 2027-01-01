@@ -8,7 +8,7 @@ import {PLACES,roomFor,startPowers} from './dist/ladder.mjs';
 import {init,prepBoard,finishBoard} from './dist/progress.mjs';
 import {prepBenefits,openCase} from './dist/benefits.mjs';
 import {prepareExtras} from './dist/overtime.mjs';
-import {prepSchedule,SCHEDULE} from './dist/schedule.mjs';
+import {prepSchedule} from './dist/schedule.mjs';
 import {prepPath} from './dist/stops.mjs';
 import {makeLevel,move,suggest,extendBoard} from './dist/engine.mjs';
 import {encodeSave,readSave} from './dist/transfer.mjs';
@@ -26,10 +26,9 @@ const end=(s,status,day)=>{const b=s.journey;b.status=status;if(status==='won'){
 const powers=b=>b.tiles.flatMap(t=>t?.p?[t.p]:[]).sort().join();
 const trip=async s=>readSave(new Blob([encodeSave(s)]));
 
-// The first cup stands clear of every introduction, and bosses are at the end of a world.
-assert.equal(FIRST%10,0);assert.ok(SCHEDULE.filter(f=>f.at>20).every(f=>Math.abs(f.at-FIRST)>=3));
+assert.equal(FIRST%10,0);
 // One cup for the first boss of a day. No cup for anything else.
-{const s=fresh(50);deal(s);end(s,'won',100);assert.equal(s.cocoa,undefined,'not before level '+FIRST);}
+{const s=fresh(40);deal(s);end(s,'won',100);assert.equal(s.cocoa,undefined,'not before level '+FIRST);}
 {const s=fresh(60);deal(s);end(s,'lost',100);assert.equal(s.cocoa,undefined);deal(s);const b=end(s,'won',100);
  assert.deepEqual(s.cocoa,{got:1,used:0,left:0,day:100,run:-1});assert.equal(b.cup,true);assert.equal(finishBoard(s,b,101),false);assert.equal(cups(s),1);assert.equal((await trip(s)).journey.cup,true);
  for(let l=61;l<=80;l++){deal(s);end(s,'won',l>70?101:100)}assert.equal(cups(s),2,'70 came on the same day, 80 on the next');
