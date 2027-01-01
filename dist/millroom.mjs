@@ -101,6 +101,9 @@ function supply(s,cells){
  }
 }
 
+// A late top-up counts as work, so the page draws the board once more.
+const topUp=s=>{const before=s.concept.sent;supply(s);return s.concept.sent>before?{empty:[],again:false}:null};
+
 /* ---- Setting the marks ---- */
 // `tier` runs from 0 on the teaching board to 4 late in the volume. `size` counts
 // wheels, sheets or approvals.
@@ -183,7 +186,7 @@ export function workMill(s){
   // ground all around it.
   return {empty:[],again:false,then:left(s)?()=>{c.spots=[c.wheel];c.dug=[];c.wheel=nextWheel(s,c.spots[0],c.reach)}:null};
  }
- if(c.id==='rejects'){if(held(s).length<Math.min(c.hold,left(s)))supply(s);return null}
+ if(c.id==='rejects'){return topUp(s)}
  const on=lumps(s);
  for(const a of on)for(const b of beside(s.n,a))if(s.tiles[b]?.pulp&&b!==a){
   // The bigger lump stays where it is. Of two equals the lower one does.
@@ -196,8 +199,7 @@ export function workMill(s){
   g.done++;note(s,[stay],g.done===g.total?'The last sheet is pressed!':'A fresh sheet!');
   return {empty:[go],again:true};
  }
- if(on.length<c.hold)supply(s);
- return null;
+ return topUp(s);
 }
 
 /* ---- Help ---- */
