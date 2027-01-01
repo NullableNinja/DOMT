@@ -1,0 +1,53 @@
+// Openings, materials and home rules. Every obstacle demo is replayed on the real engine.
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {OBSTACLES,makeLevel,move} from './dist/engine.mjs';
+import {demoPlan,demoFrames,sceneFor,winSheet,bossWin,openingCall} from './dist/desk.mjs';
+import {MATERIALS,material} from './dist/materials.mjs';
+import {describeGoals} from './dist/objectives.mjs';
+import {homeView,nudges,firstDays} from './dist/home.mjs';
+
+let demos=0;
+for(const [id,def] of Object.entries(OBSTACLES)){
+ const plan=demoPlan(id);
+ if(!plan){assert.ok(['foil','vault','shutter'].includes(id),id);assert.deepEqual(demoFrames(id),[]);continue}
+ let hp=def.hp;
+ for(const step of plan){
+  const s=makeLevel(7),sc=sceneFor(id,step.at),at=i=>(2+Math.floor(i/3))*8+2+i%3;
+  s.opening=null;s.goals=[{kind:'obstacles',total:9,done:0}];s.obstacles=s.obstacles.map(()=>null);
+  // Fillers never use the demo's matching colors, so the first clear is only the row being taught.
+  s.tiles=s.tiles.map((_,i)=>({c:1+(i%8+2*Math.floor(i/8))%3,p:null}));
+  sc.tiles.forEach((c,i)=>{s.tiles[at(i)]={c:c??4,p:null}});
+  if(def.solid)s.tiles[at(4)]=null;
+  const o={type:id,hp,goal:true,lastHit:0};if(['elementseal','colorlock','receipt'].includes(id))o.color=0;
+  s.obstacles[at(4)]=o;
+  const r=move(s,at(sc.from),at(sc.to));assert.ok(r.valid,id+' demo swap');
+  const clear=r.frames.find(f=>f.kind==='clear'),left=clear.state.obstacles[at(4)]?.type===id?clear.state.obstacles[at(4)].hp:0;
+  assert.equal(Math.max(0,left),step.left,id+' '+step.at+' hit');
+  hp=step.left;
+ }
+ const frames=demoFrames(id);assert.equal(frames.length,plan.length*4);assert.ok(frames.every(f=>(f.html.match(/dk-mini/g)||[]).length===9));demos++;
+}
+for(const id of Object.keys(MATERIALS)){
+ const seen=new Set(Array.from({length:OBSTACLES[id].hp},(_,i)=>material(id,i+1)));
+ assert.equal(seen.size,OBSTACLES[id].hp,id+' shows each layer');
+}
+const save={highest:1,stars:{},paydays:{},companions:{0:1},equipped:0,extras:{read:{},rivals:{}},stamps:{},mastery:{},seen:{}};
+const creature=i=>'<i>'+i+'</i>';
+assert.ok(firstDays(save));
+let html=homeView(save,0,creature);
+assert.match(html,/Play level 1</);assert.doesNotMatch(html,/drawer|hm-ready|map-next/);
+for(const highest of [4,11,47,1000,1005,9999]){
+ const s={...save,highest,stars:Object.fromEntries(Array.from({length:Math.min(1000,highest-1)},(_,i)=>[i+1,3]))};
+ html=homeView(s,Math.floor((highest-1)/10),creature);
+ assert.match(html,new RegExp('Play level '+highest+'<'));assert.match(html,/data-action="drawer"/);
+ assert.equal((html.match(/data-action="map-level" data-level/g)||[]).length,11);
+ assert.ok(nudges(s).length<=2);assert.doesNotMatch(html,/undefined|NaN/);
+}
+const b=makeLevel(7),art=()=>'';
+assert.match(openingCall(b,describeGoals(b),art),new RegExp('<strong>14</strong><b>in '+b.moves+' moves'));
+assert.match(winSheet({title:'x',stars:2,coin:0,mate:'',line:'',loot:['a','b','c','d'],main:{action:'next',label:'n'},map:{action:'map',label:'m'}}),/\+2 more/);
+assert.doesNotMatch(bossWin({boss:{art:''},stars:3,coin:100,line:'',story:'',loot:[],payday:null,stamp:null,main:{action:'next',label:'n'},map:{action:'map',label:'m'},room:''}),/undefined|dk-ticket/);
+const css=readFileSync('dist/desk.css','utf8');
+assert.match(css,/prefers-reduced-motion:reduce/);
+console.log(demos+' obstacle lessons match the engine. Materials, home, openings and endings passed.');

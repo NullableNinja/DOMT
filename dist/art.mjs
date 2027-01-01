@@ -1,6 +1,7 @@
 // DOMT paper pieces. Sprites use a 100-unit cutting grid. SVG groups are separate
 // sheets so a fin, handle or feather can move without distorting the whole prop.
 import {OBSTACLES} from './engine.mjs';
+import {hasMaterial,material} from './materials.mjs';
 
 const svg=(body,cls='')=>'<svg class="die '+cls+'" viewBox="0 0 100 100" focusable="false" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">'+body+'</svg>';
 const path=(d,fill,extra='')=>'<path d="'+d+'" fill="'+fill+'" '+extra+'/>';
@@ -164,10 +165,12 @@ function artFor(id,def,guide=false){
 }
 export function guideIcon(id,def=OBSTACLES[id]){
  if(!Object.hasOwn(OBSTACLES,id))return '';
+ if(hasMaterial(id))return '<span class="guide-art sample mat-guide '+id+'" aria-hidden="true">'+material(id,def?.hp||1)+'</span>';
  return '<span class="guide-art sample '+id+'" style="--tone:'+materialTone(id)+'" aria-hidden="true">'+artFor(id,def,true)+'</span>';
 }
 export function obstacleMarkup(s,i,o,solid){
  if(!o||!Object.hasOwn(OBSTACLES,o.type))return '';
+ if(hasMaterial(o.type))return material(o.type,Math.max(1,Number(o.hp)||1));
  const id=o.type,def=OBSTACLES[id],optional=s.boss===null&&!o.goal&&['ink','scorch'].includes(id);
  const open=id==='shutter'&&s.turn%2===(o.phase||0);
  const hp=Math.max(1,Math.min(99,Number(o.hp)||1));
