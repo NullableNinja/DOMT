@@ -10,7 +10,7 @@ This turns the ten suggestions in [the design study](design-study-2027.md) into 
 | 7 | Tough levels carry a **Tough file** stamp and pay extra coins. A loss gives one true, useful tip | Every peak and hard file is marked, and every tip matches the board |
 | 2 | The Time card becomes a punch clock on Home from about level 12 | It replaces an early introduction and never punishes a missed day |
 | 1 | Two anonymous counters (return visits, features used) and a report of the 20 worst levels | Settings explains them, the opt-out covers them, and the report runs |
-| 4 | The win streak pays at 3, 6 and 10. A loss drops one step | Simulated wins rise by no more than 3 points |
+| 4 | The win streak pays at 5 (a Rocket) and 10 (a Rocket and Super Confetti). A loss at 10 drops to 5 | Simulated wins rise by no more than 3 points |
 
 ## Update B: one place for everything
 

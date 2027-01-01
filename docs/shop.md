@@ -20,8 +20,8 @@ Coin tiles are expected to add 10 to 15%, or about 100 a level.
 - Something is always worth saving for: each shelf climbs by roughly 1.5 to 2 times, and "Save for this" keeps one goal on the front page.
 - It never runs out: a new pair each month, and a paper tower with no top floor.
 - Helpers are not needed. In a sample of 108 boards with moves cut to 62%, a Head start moved the win rate from 83% to 85% and left about half a move more, so it costs less than two extra tools.
-- A Streak saver cost 150 when a loss emptied the whole ball. A loss now drops one step, at most four wins for most players, so it costs 80. "Keep going" for 40 also keeps the streak, so the loss sheet offers a saver only when it is already owned, when more moves cost more, or when they are out of reach.
-- A Head start waits while the streak already brings two powers. Together they never add more than three.
+- A Streak saver cost 150 when a loss emptied the whole ball. A loss at 10 now drops to 5, so a saver is worth less and costs 80. "Keep going" for 40 also keeps the streak, so the loss sheet offers a saver only when it is already owned, when more moves cost more, or when they are out of reach.
+- A Head start works on top of a streak. The streak brings one power, so a board never starts with more than three of them.
 - Coins never buy coins. A ticket for double pay is either always right or never right, and either way it is a chore.
 
 Shelves open at 9 (tools, papers, outfits), 30, 50, 70, 90, 110 and 130. Monthly things stay in the shop after their month.

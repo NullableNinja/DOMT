@@ -33,9 +33,9 @@ export function buyKit(s){
 }
 
 /* ---- Head start ---- */
-// Before the first move of an everyday level, once per board. It waits while a streak already
-// starts the level with two powers, so help never adds more than three.
-export const canStart=(s,b)=>!!b&&ordinary(s,b)&&b.status==='playing'&&!b.turn&&!b.headStart&&!(b.streakStart>1)&&inDesk(s,'start')>0;
+// Before the first move of an everyday level, once per board. With the one power a streak can
+// bring, a board never starts with more than three of them.
+export const canStart=(s,b)=>!!b&&ordinary(s,b)&&b.status==='playing'&&!b.turn&&!b.headStart&&inDesk(s,'start')>0;
 export function headStart(s,b){
  if(!canStart(s,b))return null;
  const spots=placePowers(b,['row','bomb']);
@@ -46,7 +46,7 @@ export function headStart(s,b){
 }
 
 /* ---- Streak saver ---- */
-// A loss leaves the old streak on the board. Below the first step there is nothing to save.
+// A loss leaves the old streak on the board. Under three wins there is little to save.
 export const canRescue=(s,b)=>!!b&&s.mode==='journey'&&b.status==='lost'&&b.lostStreak>=3&&s.streak<b.lostStreak&&s.rewards?.rescued!==b.level&&isOpen(s,'streak')&&reach(s,'saver');
 export function rescueStreak(s,b){
  if(!canRescue(s,b)||!take(s,'saver'))return false;

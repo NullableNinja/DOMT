@@ -62,7 +62,7 @@ function board(b,mode){
  if('assisted' in b){assert(mode==='journey'||mode==='replay');oneOf(b.assisted,[3,5])}
  if('boughtMoves' in b){assert(mode==='journey'||mode==='replay');oneOf(b.boughtMoves,[5,10,15])}
  if('headStart' in b)assert(b.headStart===true&&(mode==='journey'||mode==='replay'));
- if('streakStart' in b){assert(mode==='journey'||mode==='replay');int(b.streakStart,1,2)}
+ if('streakStart' in b)assert(b.streakStart===true&&(mode==='journey'||mode==='replay'));
  if('lostCaught' in b){assert('lostStreak' in b);int(b.lostCaught,1,b.lostStreak)}
  if('lostStreak' in b){assert(mode==='journey');int(b.lostStreak,1)}
  if('purse' in b){assert((mode==='journey'||mode==='replay')&&b.purse%COIN_WORTH===0);int(b.purse,COIN_WORTH,PURSE_CAP)}

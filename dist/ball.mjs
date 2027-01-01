@@ -1,17 +1,17 @@
 // The Super Confetti ball. Ten mirror tiles, one for each new level won in a row.
 import {isOpen} from './schedule.mjs';
 import {gem} from './art.mjs';
-import {STEPS,stepOf,caughtAt} from './ladder.mjs';
+import {STEPS,stepOf} from './ladder.mjs';
 const COLORS=['#ff5a52','#ffc531','#25c2b0','#f76fa0','#9a6bea','#ffc531','#4fb0f5','#ff5a52','#25c2b0','#f76fa0'];
 const wide=y=>Math.sqrt(Math.max(0,1600-(y-54)**2));
-// Rows of 3, 3 and 4 that follow the curve of the ball. They light from the bottom up, and a
-// full row is a step on the ladder: 3, 6 and 10.
+// Rows of 2, 3, 3 and 2 that follow the curve of the ball. They light from the bottom up, so
+// the steps of the ladder are half a ball and a whole one: 5 and 10.
 const tile=(y1,y2,f1,f2)=>{
  const at=(y,f)=>(50+f*wide(y)).toFixed(1)+' '+y.toFixed(1),steps=[0,1,2,3,4].map(i=>y1+(y2-y1)*i/4);
  return 'M'+[...steps.map(y=>at(y,f2)),...steps.reverse().map(y=>at(y,f1))].join('L')+'z';
 };
 const arc=(y1,y2,n)=>Array.from({length:n},(_,i)=>tile(y1,y2,-1+2*i/n+.03,-1+2*(i+1)/n-.03));
-const TILES=[...arc(69,92,3),...arc(44,67,3),...arc(16,42,4)];
+const TILES=[...arc(74,92,2),...arc(55,72,3),...arc(36,53,3),...arc(16,34,2)];
 const shine='<path d="M30 30q6-8 15-10l-2 7q-7 2-10 7z" fill="#fff" opacity=".75"/>';
 const rays=Array.from({length:12},(_,i)=>'<path d="M46 54L50 -6L54 54z" fill="'+(i%2?'#ffc531':'#ff8a3c')+'" transform="rotate('+i*30+' 50 54)"/>').join('');
 export const litTiles=s=>Math.min(10,s.streak||0);
@@ -31,13 +31,12 @@ export function ballButton(s){
  const n=litTiles(s);
  return '<button class="sc-ball'+(n>=10?' on':'')+'" data-action="streak" aria-label="Super Confetti ball. '+label(n)+'. Tap to see how it works">'+ballArt(n)+'<b aria-hidden="true">'+(n>=10?'On':n)+'</b></button>';
 }
-const WITH=['','a Rocket','a Rocket and an Airplane'];
 // What the streak brings now, or how far the next step is.
 export function nextText(n){
  const k=stepOf(n),step=STEPS[k];
  if(!step)return 'Super Confetti is on.';
  const left=step[0]-n,more=left===1?'One more win':left+' more wins';
- return STEPS.some(([at])=>at===n)?'New levels start with '+WITH[k]+'.':more+' for '+['a Rocket at the start','an Airplane too','Super Confetti'][k]+'.';
+ return STEPS.some(([at])=>at===n)?'New levels start with a Rocket.':more+' for '+['a Rocket at the start','Super Confetti'][k]+'.';
 }
 const row=(n,was,cls,title,text)=>'<button class="sc-row'+cls+'" data-action="streak">'+ballArt(n,was)+'<span><b>'+title+'</b><small>'+text+'</small></span><i aria-hidden="true">?</i></button>';
 // On the win sheet the newest tile pops in.
@@ -50,7 +49,7 @@ export function ballRow(s,was){
 export function caughtRow(s,b){
  if(!b.lostStreak||!isOpen(s,'streak'))return '';
  const n=s.streak,k=stepOf(n);
- return row(n,n,' empty',k?'Pip caught it at '+n:'Back to the first tile',k?'New levels still start with '+WITH[k]+'.':'Three wins in a row bring a Rocket.');
+ return row(n,n,' empty',k?'Pip caught it at '+n:'Back to the first tile',k?'New levels start with a Rocket.':'Five wins in a row bring a Rocket.');
 }
 // The same loss while the coins for more moves are there. Going on keeps every tile.
 export function keepRow(s,b){
@@ -59,10 +58,10 @@ export function keepRow(s,b){
  return row(n,n,n>=10?' on':'','Keep your ball lit','Keep going and your streak stays. Try again and it drops to '+s.streak+'.');
 }
 export function aboutBall(s){
- const n=litTiles(s),at=stepOf(n),pieces=[gem(0,'row'),gem(0,'row')+gem(1,'plane'),gem(0,'prism')];
- const gives=['New levels start with a Rocket','An Airplane joins it','Your first Confetti each turn bursts twice'];
+ const n=litTiles(s),at=stepOf(n),pieces=[gem(0,'row'),gem(0,'row')+gem(0,'prism')];
+ const gives=['New levels start with a Rocket','Plus, your first Confetti each turn bursts twice'];
  return '<div class="sc-about">'+ballArt(n)+'<h2>'+(n>=10?'Super Confetti is on!':'Super Confetti')+'</h2><p class="sc-count">'+(n>=10?s.streak+' wins in a row':n+' of 10 lit')+'</p>'+
   '<ol class="sl-steps">'+STEPS.map(([wins],k)=>'<li'+(at===k+1?' class="on" aria-current="step"':'')+'><b>'+wins+'<small>wins</small></b><span>'+gives[k]+'</span><i aria-hidden="true">'+pieces[k]+'</i></li>').join('')+'</ol>'+
-  '<p>'+(at?'If you lose or restart, Pip catches it at '+(caughtAt(n)||'zero')+'.':'From there a loss drops you one step, not to zero.')+' Retries start plain. Leaving a level is safe. Replays, Daily and bonus rooms don’t count.</p>'+
+  '<p>'+'Lose or restart at 10 and Pip catches it at 5. Before that, it starts over.'+' Retries start plain. Leaving a level is safe. Replays, Daily and bonus rooms don’t count.</p>'+
   '<button class="primary" data-action="close">Got it</button><button class="secondary" data-action="trial" data-id="super-confetti">See Super Confetti</button></div>';
 }

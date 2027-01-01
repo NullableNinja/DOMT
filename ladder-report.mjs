@@ -3,15 +3,17 @@
 // What the win streak is worth. Plays every level with each possible start using the usual
 // seeded player, then carries a streak from level to level (retrying each until it is won)
 // under the old rule and under the ladder. The carry is exact, so only the plays have noise.
-// January 2027, levels 41-400, 60 plays for each start (108,000 games): 82.0% wins under the old
-// rule, 84.7% with the ladder, so +2.7 points, give or take 0.4. With powers on retries: +3.6.
-// Wins by start: plain 83%, Rocket 86%, Rocket and Airplane 89%, Super Confetti 85%.
+// January 2027, levels 41-400, 60 plays for each start (21,600 games each): 82.0% wins under the
+// old rule, 84.3% with the ladder, so +2.3 points, give or take 0.4. Every step beats the last:
+// plain 83.1%, Rocket (5 wins) 86.0%, Rocket and Super Confetti (10 wins) 87.8%.
+// Also tried: Popper 85.9%, Airplane 85.7%, Super Confetti alone 85.3%. None is clearly weaker than
+// a Rocket, so a step at 3 added more than 3 points in all without making 6 feel better.
 import {writeFileSync,readFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
 import {makeLevel,move,copy} from './dist/engine.mjs';
 import {policy} from './play-policy.mjs';
-import {placePowers,perksAt,caughtAt} from './dist/ladder.mjs';
-export const STARTS={plain:[],row:['row'],two:['row','plane'],plane:['plane'],super:[],superRow:['row'],superPlane:['plane'],all:['row','plane']};
+import {placePowers,stepOf,caughtAt} from './dist/ladder.mjs';
+export const STARTS={plain:[],popper:['bomb'],row:['row'],two:['row','plane'],plane:['plane'],super:[],superRow:['row'],superPlane:['plane'],all:['row','plane']};
 const skillOf=seed=>((Math.imul(seed>>>0,1664525)+1013904223)>>>0)/4294967296;
 // Which share of players each column stands for. A steady player keeps streaks longer.
 export const BANDS=3;
@@ -38,16 +40,16 @@ export function playLevel(level,runs,starts=Object.keys(STARTS)){
 export const RULES={
  none:{start:()=>'plain',loss:()=>0},
  old:{start:n=>n>=10?'super':'plain',loss:()=>0},
- // What the ladder would be worth if retries brought powers too.
- retries:{start:n=>n>=10?'super':['plain','row','two'][perksAt(n).length],loss:caughtAt},
- ladder:{start:(n,attempt)=>n>=10?'super':attempt?'plain':['plain','row','two'][perksAt(n).length],loss:caughtAt}
+ ladder:{start:(n,retry)=>n>=10?'superRow':retry?'plain':['plain','row'][stepOf(n)],loss:caughtAt},
+ // What it would be worth if retries brought the power too.
+ retries:{start:n=>['plain','row','superRow'][stepOf(n)],loss:caughtAt}
 };
 const TOP=10;
 // `lift` raises every chance of winning on the log-odds scale, to stand in for people who use tools.
 export function carry(data,rule,{lift=0}={}){
  const mean=start=>{let w=0,n=0;for(const r of data)for(const [a,b] of r.plays[start]){w+=a;n+=b}return w/n};
  const base={};for(const k of Object.keys(data[0].plays))base[k]=mean(k);
- let tries=0,wins=0,first=0,levels=0,hot=0,gifts=0;const at=Array(4).fill(0);
+ let tries=0,wins=0,first=0,levels=0,hot=0,gifts=0;const at=Array(3).fill(0);
  for(let band=0;band<BANDS;band++){
   let chance=new Float64Array(TOP+1);chance[0]=1;
   for(const r of data){
@@ -59,7 +61,7 @@ export function carry(data,rule,{lift=0}={}){
    for(let attempt=0;attempt<60;attempt++){
     const later=new Float64Array(TOP+1);let left=0;
     for(let n=0;n<=TOP;n++){const c=now[n];if(!c)continue;
-     const win=p[rule.start(n,attempt)];tries+=c;wins+=c*win;if(!attempt){first+=c*win;at[n>=10?3:n>=6?2:n>=3?1:0]+=c}
+     const win=p[rule.start(n,attempt)];tries+=c;wins+=c*win;if(!attempt){first+=c*win;at[n>=10?2:n>=5?1:0]+=c}
      if(n>=10)hot+=c;
      next[Math.min(TOP,n+1)]+=c*win;later[rule.loss(n)]+=c*(1-win);left+=c*(1-win)}
     now=later;if(left<1e-9)break;
@@ -75,7 +77,7 @@ export function report(data){
  for(const lift of [0,.5,1,1.5]){
   const old=carry(data,RULES.old,{lift});
   for(const [name,rule] of Object.entries(RULES)){const r=carry(data,rule,{lift});
-   lines.push('lift '+lift+' '+name.padEnd(7)+' wins '+pc(r.wins)+'% ('+(r.wins>=old.wins?'+':'')+pc(r.wins-old.wins)+') first try '+pc(r.first)+'% · levels begun at 0/3/6/10: '+r.at.map(pc).join(' / '))}
+   lines.push('lift '+lift+' '+name.padEnd(7)+' wins '+pc(r.wins)+'% ('+(r.wins>=old.wins?'+':'')+pc(r.wins-old.wins)+') first try '+pc(r.first)+'% · levels begun at 0/5/10: '+r.at.map(pc).join(' / '))}
  }
  return lines.join('\n');
 }

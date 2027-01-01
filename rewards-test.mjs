@@ -31,7 +31,7 @@ assert.match(ballArt(10),/sc-art on/);assert.doesNotMatch(ballArt(9),/sc-rays/);
  assert.ok(!isOpen(early,'streak'));assert.equal(ballButton(early)+ballRow(early,3)+caughtRow(early,{lostStreak:3})+keepRow(early,{lostStreak:3}),'');
  assert.match(ballButton(s),/data-action="streak"[^>]*4 of 10/);assert.match(ballRow(s,3),/4 of 10/);assert.match(ballRow(s,3),/ fresh/);
  s.streak=10;assert.match(ballRow(s,9),/It’s on!/);s.streak=14;assert.match(ballRow(s,13),/Still on!/);assert.match(ballButton(s),/Super Confetti is on/);
- s.streak=6;assert.match(caughtRow(s,{lostStreak:12}),/Pip caught it at 6[^]*a Rocket and an Airplane/);assert.equal(caughtRow(s,{}),'');clean(aboutBall(s));}
+ s.streak=5;assert.match(caughtRow(s,{lostStreak:12}),/Pip caught it at 5[^]*start with a Rocket/);assert.equal(caughtRow(s,{}),'');clean(aboutBall(s));}
 
 // Extra moves: 40, 80, 160, then no more. A board keeps them through a move and a saved file.
 {const s=fresh(60,{coins:1000});let b=s.journey;
@@ -104,7 +104,7 @@ console.log('Ball, album and coin uses passed: 10 tiles, '+SET_IDS.length+' sets
 // Paying to keep going brings the whole streak back. Losing again without paying costs one step, not two.
 {const {finishBoard:done}=await import('./dist/progress.mjs');
  for(const streak of [4,12]){const s=fresh(60,{streak}),b=s.journey;s.coins=500;b.moves=0;b.status='lost';done(s,b);
-  const step=streak===12?6:0;assert.equal(s.streak,step);assert.equal(b.lostStreak,streak);assert.equal((await roundtrip(s)).journey.lostStreak,streak);
+  const step=streak===12?5:0;assert.equal(s.streak,step);assert.equal(b.lostStreak,streak);assert.equal((await roundtrip(s)).journey.lostStreak,streak);
   const on=buyMoves(s,b,extendBoard);s.journey=on;assert.equal(s.streak,streak);assert.equal(on.lostStreak,undefined);assert.equal(!!on.superConfetti,streak>=10);await roundtrip(s);
   on.status='lost';on.moves=0;done(s,on);assert.equal(s.streak,step);assert.equal(on.lostStreak,streak);
   const again=buyMoves(s,on,extendBoard);s.journey=again;again.status='won';done(s,again);assert.equal(s.streak,streak+1);assert.equal(again.lostStreak,undefined)}}

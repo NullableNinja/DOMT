@@ -1,14 +1,15 @@
-// The win streak ladder. Three steps, and a loss takes one of them instead of everything.
+// The win streak ladder. Two steps, and a loss takes one of them instead of everything.
 // Pure rules only. ball.mjs draws it, progress.mjs counts it, benefits.mjs deals it.
 import {isOpen} from './schedule.mjs';
-// Wins in a row, and what each new level then starts with. At 10 the Super Confetti itself takes over.
-export const STEPS=[[3,['row']],[6,['row','plane']],[10,[]]];
+// Wins in a row, and the one power each new level then starts with. At 10 the Super Confetti
+// joins the Rocket. ladder-report.mjs measures each step. Every one must win more than the last.
+export const STEPS=[[5,'row'],[10,'row']];
 export const stepOf=n=>STEPS.filter(([at])=>n>=at).length;
-export const perksAt=n=>STEPS[stepOf(n)-1]?.[1]||[];
+export const powerAt=n=>STEPS[stepOf(n)-1]?.[1]||'';
 // Where a loss or a restart leaves a streak.
 export const caughtAt=n=>STEPS[stepOf(n)-2]?.[0]||0;
 // rewards.caught remembers where Pip caught it, so the tools paid at 5 and 10 straight wins still
-// need 5 and 10 straight wins. Without it every drop from 10 to 6 would pay them again.
+// need 5 and 10 straight wins. Without it every drop from 10 to 5 would pay them again.
 function setStreak(s,n,caught){
  s.streak=n;
  if(caught)(s.rewards??={}).caught=caught;else delete s.rewards?.caught;
@@ -45,20 +46,16 @@ export function placePowers(b,powers){
  return spots;
 }
 // A new level that opens part way up the ladder. Called once, as the board is dealt, while the
-// board before it is still in the save. Only the first try brings powers: with retries too, the
-// simulated player won 3.5 points more often than under the old rule, and 3 was the limit.
+// board before it is still in the save. Only the first try brings a power: retries start plain.
 export function dealLadder(s,b){
- if(b?.status!=='playing')return null;
- const last=s.journey,retry=last&&last!==b&&last.level===b.level&&(last.turn>0||last.status!=='playing');
- if(s.mode!=='journey'||s.stars[b.level]||b.turn||b.streakStart||retry||!isOpen(s,'streak'))return null;
- const powers=perksAt(s.streak||0);
- for(let n=powers.length;n;n--){
-  const spots=placePowers(b,powers.slice(0,n));
-  if(spots){b.streakStart=n;return spots}
- }
- return null;
+ if(b?.status!=='playing'||s.mode!=='journey'||s.stars[b.level]||b.turn||b.streakStart||!isOpen(s,'streak'))return null;
+ const last=s.journey,power=powerAt(s.streak||0);
+ if(!power||last&&last!==b&&last.level===b.level&&(last.turn>0||last.status!=='playing'))return null;
+ const spots=placePowers(b,[power]);
+ if(spots)b.streakStart=true;
+ return spots;
 }
-// The powers a streak brought pop once as the board opens.
+// The power a streak brought pops once as the board opens.
 export function popStart(board,b){
- if(b.streakStart&&!b.turn)b.tiles.forEach((t,i)=>{if(t?.p==='row'||t?.p==='plane')board?.querySelector('[data-i="'+i+'"]')?.classList.add('gifted')});
+ if(b.streakStart&&!b.turn)b.tiles.forEach((t,i)=>{if(t?.p==='row')board?.querySelector('[data-i="'+i+'"]')?.classList.add('gifted')});
 }
