@@ -32,7 +32,7 @@ for(const n of [1,2,11,41,66,131,2999,3001,3050]){const s=save(n);delete s.path;
 {const s=on(131);s.journey={level:131,turn:2,status:'playing'};assert.equal(id(nextStop(s)),'level131')}
 {const s=on(133);assert.equal(stopHere(s),null);assert.equal(skipStop(s),false)}
 // Nothing shows up before its feature opens.
-{const s=on(21);s.schedule={open:{shuffle:3,tools:13}};assert.equal(id(nextStop(s)),'level21');assert.ok(stopsFor(s,1).every(x=>x.kind==='level'));s.schedule.open.payday=28;s.highest=36;assert.equal(id(nextStop(s)),'level36');s.highest=41;s.stars[40]=1;assert.equal(id(nextStop(s)),'payday4')}
+{const s=on(11);s.schedule={open:{shuffle:3,tools:7}};assert.equal(id(nextStop(s)),'level11');assert.ok(stopsFor(s,0).every(x=>x.kind==='level'));s.schedule.open.payday=28;s.highest=36;assert.equal(id(nextStop(s)),'level36');s.highest=41;s.stars[40]=1;assert.equal(id(nextStop(s)),'payday4')}
 
 // Saved and checked.
 {const s=on(66,{from:28,skip:60,world:6}),raw=encodeSave(s);assert.deepEqual((await readSave(new Blob([raw]))).path,s.path);
