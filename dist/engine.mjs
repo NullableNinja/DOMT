@@ -1,6 +1,6 @@
 import {attachFastener,hitFastener} from './fasteners.mjs';
 // Pure deterministic puzzle engine. Browser-independent.
-import {SHAPES,SHAPE_BY_ID,RECIPES,RECIPE_BY_ID,chooseRecipe,chooseShape,recipeForLevel,endlessPage,CAMPAIGN,CAMPAIGN_LENGTH} from './level-catalog.mjs';
+import {SHAPES,SHAPE_BY_ID,RECIPES,RECIPE_BY_ID,chooseRecipe,chooseShape,recipeForLevel,endlessPage,longPage,CAMPAIGN,CAMPAIGN_LENGTH} from './level-catalog.mjs';
 export {SHAPES,RECIPES,SHAPE_BY_ID,RECIPE_BY_ID,CAMPAIGN_LENGTH};
 export const COLORS=['Flame','Water','Lightning','Earth','Spirit','Air'];
 export const OBSTACLES={
@@ -306,19 +306,22 @@ export function makeLevel(level,variant=0,options={}){
  if(options.boss===true)boss=Math.max(0,Math.floor(level/10-1))%BOSSES.length;
  const journey=!options.shape&&!options.recipe&&options.boss===undefined;
  // Overtime still uses its own v2.0 recipe stream, including its seeded tutorial.
- const postgame=journey&&(level>CAMPAIGN_LENGTH||options.overtime)?endlessPage(level,variant):null;
+ const tuned=journey&&level>CAMPAIGN_LENGTH&&!variant&&!options.overtime?longPage(level):null;
+ const postgame=tuned||(journey&&(level>CAMPAIGN_LENGTH||options.overtime)?endlessPage(level,variant):null);
  let page=journey?postgame||CAMPAIGN[level-1]:null;
  if(page&&!postgame&&!variant&&level<=MOVE_BUDGET.length){
   const edit=CASE_EDITS[level];
   page={...page,moves:MOVE_BUDGET[level-1]};
   if(edit)[page.seed,page.colors]=edit;
  }
+ // The tuning script tries other deals on the same page.
+ if(page&&options.deal)page={...page,...options.deal};
  let {recipe,shape}=page?{recipe:RECIPE_BY_ID[page.recipe],shape:SHAPE_BY_ID[page.shape]}:recipeForLevel(level,variant);
  if(!journey){
   recipe=chooseRecipe(level,variant,options.recipe);
   shape=chooseShape(level,variant,recipe,options.shape);
  }
- if(page)recipe={...recipe,amount:page.amount,moves:page.moves};
+ if(page)recipe={...recipe,types:recipe.types.slice(0,page.kinds),amount:page.amount,moves:page.moves};
  let feature=recipe.feature;
  // Boss recipes may alter terrain but never require noncombat objective completion.
  let n=shape.n,s={schema:2,level,variant,n,rng:(Math.imul(level,2654435761)+Math.imul(variant+(page?.seed||0),1717987))>>>0,colors:page?.colors||6,mask:[...shape.mask],tiles:[],obstacles:Array(n*n).fill(null),moves:recipe.moves,initialMoves:0,goals:[],score:0,turn:0,boss,bossHP:0,maxHP:0,combo:0,status:'playing',shape:shape.id,recipe:recipe.id,feature,gravity:{dir:'down',rotates:false},seams:[],portals:[],current:[],patches:null,fold:null,exits:[],cargoStarts:[],reserved:[],changedHazards:[],events:[]};
