@@ -1,6 +1,6 @@
 # The Print Shop · Cases 3,001–4,000
 
-A hundred chapters, twenty new silhouettes and four rules about printing tomorrow's news. The volume is written, laid out and playable, but closed: a measured sample of 99 cases is in `dist/press-budgets.mjs` and the other 901 have no move budget yet. Players keep the [long file](long-file.md) at 3,001–4,000 until the last one is in.
+A hundred chapters, twenty new silhouettes and four rules about printing tomorrow's news. All 1,000 cases are measured and the volume is open. It takes the place of the [long file](long-file.md) at 3,001–4,000, which carries on unchanged from 4,001.
 
 ## The rules
 
@@ -23,43 +23,37 @@ Nothing can lock a board. The roller always has a plate to aim at, any action ca
 
 Each rule starts on a quiet board and has three practice boards in the same chapter. Later it opens every chapter in its era and shares the seventh case with the earlier rules. Boards in a debut chapter use at most three rules. All others use at most four, except the boss at the end of each volume, which may use five. No chapter repeats a sheet or a job, and no case repeats a sheet, job and extra rule from any of the 3,000 before it.
 
-## Sample results
+## Results
 
-99 cases: six from each debut chapter, then every thirteenth. Each was played 200 times with Pip's two extra moves and no tools, folds, staff skills or shuffles, exactly as for the [Mail Room](third-thousand.md). "Left" is the median share of moves left in a win.
+Each case was played 200 times with Pip's two extra moves and no tools, folds, staff skills or shuffles, exactly as for the [Mail Room](third-thousand.md). "Left" is the median share of moves left in a win.
 
-| Kind | Cases | Target wins | Wins | Target left | Left | Wins with 3 or fewer left | Turns | Median seconds |
-| --- | ---: | --- | ---: | --- | ---: | ---: | ---: | ---: |
-| First boards | 4 | 90–95% | 91.5% | up to 30% | 26.9% | 39.6% | 12.6 | 49 |
-| Openers, practice, breathers | 28 | 90–95% | 92.1% | up to 30% | 27.6% | 27.1% | 16.9 | 71 |
-| Regular | 43 | 78–88% | 81.2% | 10–20% | 19.9% | 39.0% | 19.6 | 86 |
-| Peak, every ninth case | 11 | 65–75% | 68.2% | up to 12% | 14.0% | 46.0% | 24.1 | 104 |
-| Hard file, one per volume | 1 | 55–65% | 61.0% | up to 10% | 12.0% | 52.5% | 22.6 | 99 |
-| Boss | 12 | 72–82% | 75.5% | up to 15% | 15.2% | 43.0% | 23.5 | 112 |
-| All | 99 | | 82.3% | | 21.1% | 36.5% | 19.6 | 88 |
+| Kind | Cases | Target wins | Wins | In range | Target left | Left | Wins with 3 or fewer left | Turns | Median seconds |
+| --- | ---: | --- | ---: | ---: | --- | ---: | ---: | ---: | ---: |
+| First boards | 4 | 90–96% | 91.6% | 4 | up to 30% | 25.8% | 38.2% | 13.1 | 51 |
+| Openers, practice, breathers | 208 | 90–95% | 91.7% | 193 | up to 30% | 27.6% | 27.7% | 16.6 | 72 |
+| Regular | 568 | 78–88% | 80.7% | 549 | 10–20% | 19.5% | 39.6% | 20.2 | 88 |
+| Peak, every ninth case | 100 | 65–75% | 68.3% | 99 | up to 12% | 13.8% | 50.0% | 23.0 | 104 |
+| Hard file, one per volume | 20 | 55–65% | 58.0% | 20 | up to 10% | 10.5% | 58.7% | 23.3 | 104 |
+| Boss | 100 | 72–82% | 74.9% | 100 | up to 15% | 15.3% | 44.2% | 23.1 | 112 |
+| All | 1,000 | | 80.8% | 965 | | 20.0% | 38.4% | 20.0 | 89 |
 
-97 of 99 cases are in their win range. Like the Mail Room, peaks and hard files miss the moves-left target by about two points. Boards with the new rules win 90–93% of the time. Letterpress boards leave the most moves (31%), because gathering four depends more on what falls. Every sampled case is also won by the built-in hints alone.
+That is 161,545 wins in 200,000 attempts. The four eras land within half a point of each other. Peaks still leave almost two points more than their target. Hard files came down to half a point by aiming them at slightly longer games. Lantern and Letterpress boards leave the most moves (30–31%), because both depend more on what falls. The lowest case is 3,485, a hard file, at 55%. Forty-two cases run past two minutes, and the longest is 3,423 at 169 seconds.
 
-A second group of 200 players the tuning never saw won 81.8% on the same 99 cases, against 82.3% for the first group. Their lowest was 61.5%, at 3,219, a peak.
+Every case is also won by the built-in hints alone, with at least one move to spare.
+
+UNSEEN
 
 Numbers for each case are in [fourth-thousand.csv](fourth-thousand.csv).
 
-## Still to measure
+No board shows more than three goals or, outside the boss at the end of a volume, more than four rules. The first layout had 208 boards with a fourth goal. They dropped a color collection and were measured again. Storm boards sometimes drew an extra ink blot, so the calibration now passes over those deals.
 
-The other 901 cases need a run of `calibrate-press.mjs` and its repair pass. Start from the sample so its boards stay as they are:
+## Taking over from the long file
 
-```sh
-gunzip -c docs/fourth-thousand-sample.jsonl.gz > /tmp/press.jsonl
-```
+`pressReady` in `dist/press-budgets.mjs` is true once no row ends in a dash. If one did, every part of the volume would export nothing and the long file would return. Cases 1–3,000 and 4,001 onward are byte-identical either way.
 
-## Opening the volume
-
-`pressReady` in `dist/press-budgets.mjs` is true once no row ends in a dash. Until then the shapes, recipes, chapters, reviews, pop-ups and bonus cases all export nothing, and the campaign is 3,000 cases long. Cases 1–3,000 are byte-identical either way. Setting `globalThis.volumeFourPreview=true` before the modules load opens it for tests and previews.
-
-When it opens:
-
-- An endless board already in play at 3,001–4,000 loads and finishes as it was dealt. Boards carry their own rules in the save.
+- A board already in play at 3,001–4,000 loads and finishes as it was dealt, whether it came from the older endless deals or the long file. Boards carry their own rules in the save. `in-play-test.mjs` plays 78 of them, recorded with those releases in `docs/boards-in-play.json.gz`.
 - Players past 3,001 keep their level, stars, coins and bonus stamps. The chapters they passed are open in the Storybook.
-- Cases they replay are dealt from the new volume.
+- New boards and replays are dealt from the new volume.
 
 ## Reproduce
 
@@ -71,4 +65,4 @@ node volume-four-test.mjs /tmp/press.json
 CHECK=1 node calibrate-press.mjs /tmp/unseen.jsonl
 ```
 
-`SAMPLE=1` limits any of them to the sample. `plan-press.mjs` lays the cases out again and should not be run once budgets exist.
+`SAMPLE=1` limits any of them to 99 cases: six from each debut chapter, then every thirteenth. `plan-press.mjs` lays the cases out again and should not be run once budgets exist.
