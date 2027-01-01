@@ -207,6 +207,9 @@ body.sh[data-page=storybook]{background:var(--ground)}
 .book-end{padding:22px 20px;font:800 21px/1.15 var(--title-font);color:var(--dye)}.book-end small{margin:0 0 4px;color:var(--dye2)}.story-foot{gap:8px;padding:0 16px}
 .pay-stub{background:#fffaf0;color:var(--dye);font:800 18px/1.1 var(--title-font)}.pay-stub small,.pay-stub b{font-family:var(--copy-font);letter-spacing:0;text-transform:none;font-size:13px}.story-scroll .pt-stage{margin-bottom:20px}
 
+#app .story-scroll>.sh-volume{margin:6px 14px 12px}#app .sh-volume button{line-height:1}
+#app .book-end .read-on{width:100%}
+
 /* ---- Dialogs: one sheet of paper ---- */
 #modal:has(.sh-sheet){padding:12px;background:#1a1120c7}
 #modal .sh-sheet{--ink:var(--dye);--quiet:var(--dye2);--muted:var(--dye2);--head:var(--dye);--accent:var(--dye2);--teal:var(--dye2);--tealdeep:var(--dye);--paper:var(--sheet);--cream:var(--sheet2);--panel:var(--sheet2);--line:var(--edge);--frame:var(--edge);--mint:var(--sheet2);

@@ -256,12 +256,14 @@ function openStudio(sample,id){
 document.addEventListener('change',e=>{
  if(e.target.id==='playbill'&&tab==='showtime'){theaterId=Number(e.target.value)*5;navigate('showtime');sound('turn')}
 });
-let sampleBook=false;
+let sampleBook=false,bookVolume=0;
+const bookSave=()=>sampleBook?bookSample():save;
+function openVolume(id){bookVolume=id;navigate('storybook')}
 function browseChapters(page=latestLeaf(save),sample=false){
  sampleBook=sample;
- navigate('storybook');
- const id=Math.max(0,Math.min(page,latestLeaf(sample?bookSample():save)));
- if(id>0)document.getElementById(id%5?'leaf-'+id:'vol-'+id/5)?.scrollIntoView();
+ const id=Math.max(0,Math.min(page,latestLeaf(bookSave())));
+ openVolume(Math.floor(id/5));
+ if(id%5)$('leaf-'+id)?.scrollIntoView();
 }
 const coin=coinArt();
 function streakSlip(s,link=false){
@@ -306,6 +308,7 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('change',e=>{
  if(e.target.id==='stampVolume'){volume=Number(e.target.value);navigate('album')}
+ if(e.target.id==='bookVolume')openVolume(Number(e.target.value));
 
  if(e.target.id==='review'){statusFilter=e.target.value;drawRows()}
 });
@@ -496,7 +499,7 @@ function render(){
  case 'testroom':renderRoom();break;
  case 'play':renderPlay();break;
  case 'map':renderMap();break;
- case 'storybook':$('main').innerHTML=storyScroll(sampleBook?bookSample():save,sampleBook,creature);break;
+ case 'storybook':$('main').innerHTML=storyScroll(bookSave(),sampleBook,creature,bookVolume);break;
  case 'medals':$('main').innerHTML=journal(save,tab==='medals');break;
  case 'daily':$('main').innerHTML=dailyView(save);break;
  case 'companions':renderCompanions();break;
@@ -1334,10 +1337,14 @@ document.addEventListener('click',e=>{let b=e.target.closest('[data-action]');if
    break
   }
   case 'shelf':modal(shelf(save));break;
-  case 'open-volume':closeModal();$('vol-'+b.dataset.id)?.scrollIntoView();break;
+  case 'open-volume':openVolume(+b.dataset.id);break;
   case 'book-demo':browseChapters(0,true);break;
-  case 'book-start':window.scrollTo(0,0);break;
-  case 'bookmark':$('leaf-'+latestLeaf(sampleBook?bookSample():save))?.scrollIntoView({behavior:save.settings.motion?'smooth':'instant'});break;
+  case 'book-start':openVolume(0);break;
+  case 'bookmark':{
+   const id=latestLeaf(bookSave());
+   if(!$('leaf-'+id))openVolume(Math.floor(id/5));
+   $('leaf-'+id)?.scrollIntoView({behavior:save.settings.motion?'smooth':'instant'});break
+  }
   case 'streak':aboutStreak();break;
   case 'paydays':openPaydays();break;
   case 'payday':launchPayday(+b.dataset.id);break;
