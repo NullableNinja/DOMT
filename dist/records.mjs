@@ -61,3 +61,47 @@ export function cloudScreen(v,s,confirm=''){
  if(linked)out+=button('disconnect','Disconnect this device','text-btn');
  return out+'<button class="secondary" data-action="saves">Save &amp; recovery</button>'
 }
+
+/* ---- The public game: a save code instead of an account ---- */
+const said={...notes,
+ off:'',synced:'Your game is backed up. It saves again by itself as you play.',
+ login:'Enter your save code to reach your cloud save.',account:'This code belongs to a different game. Turn cloud saves off here, then enter the right code.',
+ offline:'Can’t reach cloud saves right now. Keep playing. Your game is safe here and will back up later.',
+ conflict:'This device and the cloud have different progress. Choose the one to keep.',
+ compare:'Choose the one to keep.',
+};
+const keepsake=code=>'<section class="sh-box sync-code"><h3>Your save code</h3><output aria-label="Save code">'+code.split('-').map(x=>'<span>'+x+'</span>').join('<i>-</i>')+'</output>'+
+ '<p>Keep this somewhere safe. It’s the only way to get your game back on another phone. Anyone with it can open your save.</p>'+
+ '<div class="sh-pair">'+button('copy','Copy code')+button('share','Send to myself')+'</div></section>';
+export function codeScreen(v,s,confirm='',{code=null,entry=false,note=''}={}){
+ const {stage,head,pick,linked,working}=v,copy=pick||head,signed=!!head&&['conflict','compare','synced'].includes(stage);
+ const out=tag+'<h2>Cloud saves</h2>',foot='<button class="text-btn" data-action="settings">Back to Settings</button>';
+ if(working)return out+'<p role="status">'+notes.checking+'</p><div class="sync-busy"></div>';
+ if(confirm==='disconnect')return out+'<p>Stop backing up from this device? Your game stays here, and the cloud copy stays too. Keep your code if you may want it again.</p>'+keepsake(code)+button('stop','Turn off on this device','primary')+button('cancel','Cancel');
+ if(confirm==='erase')return out+'<p>Delete your cloud save and its code? Your game stays on this device, but no other device will be able to load it.</p>'+button('wipe','Delete cloud save','dangerbtn')+button('cancel','Cancel');
+ if(confirm==='push'||confirm==='pull'){
+  const push=confirm==='push';
+  return out+'<p>'+(push?'Keep this device’s game? It replaces the latest cloud save.':pick?'Load this older copy? Cloud saves turn off so you can check it first.':'Load the cloud save? It replaces the game on this device. A copy of this one stays in Save &amp; recovery.')+'</p>'+
+   slip(push?'This device':pick?'Earlier cloud copy':'Cloud',push?s:copy.save,push?'Kept and backed up':clock(copy.savedAt))+button('yes',push?'Keep this device':'Load it here','primary')+button('cancel','Cancel')
+ }
+ if(entry)return out+'<p>'+(note||'Enter the code from your other device.')+'</p><label class="sync-entry-code"><span>Save code</span><input id="saveCode" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" placeholder="ABCDE-12345-…"></label>'+button('use','Find my game','primary')+button('back','Cancel');
+ if(!linked&&!signed&&!code)return out+'<p role="status">'+(note||'Your game is only on this device. Back it up so a lost phone or a cleared browser can’t erase it. Free, with no account or email.')+'</p>'+button('start','Turn on cloud saves','primary')+button('enter','I have a save code')+foot;
+ let body=(note||said[stage])?'<p role="status">'+(note||said[stage])+'</p>':'';
+ const choosing=signed&&stage!=='synced';
+ if(choosing){
+  body+=slip('This device',s,'Playing here now')+slip(pick?'Earlier cloud copy':'Cloud',copy.save,copy.save?clock(copy.savedAt):'');
+  if(pick)body+=button('pull','Load this earlier copy','primary')+button('inspect','Back to latest');
+  else if(!head.save)body+=button('push','Turn on cloud saves','primary');
+  else body+=button('pull','Use the cloud save','primary')+button('push','Keep this device')
+ }else body+=linked?button('sync','Back up now','primary'):button('inspect','Check my cloud save','primary');
+ if(code&&!choosing)body+=keepsake(code);
+ if(signed&&!pick&&head.revision>1){
+  body+='<h3>Earlier copies</h3><div class="sync-history">';
+  for(let i=1;i<=2&&head.revision>i;i++)body+=button('history',i===1?'One before':'Two before','secondary',head.revision-i);
+  body+='</div>'
+ }
+ if(!linked)body+=button('enter','Use a different code');
+ return out+body+(linked?button('disconnect','Turn off on this device','text-btn'):'')+(code&&!choosing?button('erase','Delete cloud save','text-btn'):'')+foot
+}
+// Shown once on Home, after a player has something worth losing.
+export const safeCard=s=>tag+'<h2>Back up your game</h2><p>You’re on level '+fmt(s.highest)+', and it’s saved only on this device. Turn on cloud saves and you can get it back on any phone. It’s free, with no account or email.</p><button class="primary" data-action="cloud-begin">Turn on cloud saves</button><button class="secondary" data-action="close">Not now</button>';

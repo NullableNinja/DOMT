@@ -4,8 +4,8 @@ import {countGoals} from './events.mjs';
 // Save data and rewards stay independent of the view and the animation loop.
 import {NEW_CHAPTERS,BOSSES,COMP,officeStatus,EQUIPMENT} from './office.mjs';
 import {CLASSIC,CAMPAIGN_LENGTH} from './level-catalog.mjs';
-import {keepFolds} from './curriculum.mjs';
-import {makeLevel,suggest,move,bookFolds} from './engine.mjs';
+import {keepFolds,taughtBy,boardRules} from './curriculum.mjs';
+import {makeLevel,suggest,move,bookFolds,REDEAL} from './engine.mjs';
 const memos=[
  ['Welcome to Lost & Found. Your first assignment is to find the rest of the office.','Pip dives into the returns bin and comes up wearing twelve identification badges.','Someone filed the fire exit under F. Something filed under F is smoking.'],
  ['Pip crawls through the sign and finds a box on the other side.','The box has a smaller box and two weeks of unopened mail inside.','Knocking from inside the mail gets louder every time Pip stamps a letter.'],
@@ -151,12 +151,33 @@ export function dailyConfig(index){
  if(s.status!=='won')variant=0;
  return {board,variant,...meta};
 }
+// A player who has not met every rule in the shared case gets a fresh deal of a
+// board from levels they have passed. It is solved here first, without tools.
+export function dailyFor(s,index){
+ const shared=dailyConfig(index),highest=Math.min(300,(s.highest||1)-1);
+ const known=new Set([...taughtBy(s.highest||1),...Object.keys(s.seen||{})]);
+ if(highest<20||[...boardRules(makeLevel(shared.board,shared.variant))].every(r=>known.has(r)))return shared;
+ const levels=Array.from({length:highest-9},(_,i)=>i+10).filter(l=>l%10);
+ for(let k=0;k<24;k++){
+  // Every level comes up once before any repeats.
+  const board=levels[(index*7+k*13)%levels.length],variant=REDEAL+((Math.imul(index*31+k,0x9e3779b1)>>>5));
+  let b=makeLevel(board,variant);
+  if(b.opening||!bookFolds(b).length||[...boardRules(b)].some(r=>!known.has(r)))continue;
+  while(b.status==='playing'){
+   const m=suggest(b),r=m&&move(b,m.a,m.b,{record:false});
+   if(!r?.valid)break;
+   b=r.state
+  }
+  if(b.status==='won'&&b.moves>=3)return {...shared,board,variant}
+ }
+ return shared
+}
 export function today(s,index=dayIndex()){
  if(s.day?.id===index){
   if(s.day.variant==null)Object.assign(s.day,{variant:0,subject:'A file from the old office arrived this morning.',bonus:'Win using a fold · +25 coins',stamped:false});
   return s.day;
  }
- return s.day={id:index,...dailyConfig(index),attempts:0,best:0,won:false,claimed:[],pieces:0,made:0,combo:0,wins:0,paired:0,fired:0};
+ return s.day={id:index,...dailyFor(s,index),attempts:0,best:0,won:false,claimed:[],pieces:0,made:0,combo:0,wins:0,paired:0,fired:0};
 }
 export function tasks(day){
  return [
