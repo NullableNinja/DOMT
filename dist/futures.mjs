@@ -15,7 +15,10 @@ export const concepts=[
  {id:'roller',level:3001,name:'Ink roller',tip:'Clear more on the left and the roller rolls left. Roll it onto the gold plate, then onto the next one.'},
  {id:'headline',level:3251,name:'Headline',tip:'Match three for the small letter. Match four for the capital, then fire the power you made for the gold one.'},
  {id:'lantern',level:3501,name:'Lantern',tip:'Match inside the light. Smudge walks along your match toward the lamp.'},
- {id:'plate',level:3751,name:'Letterpress',tip:'Gather four of one element on the plate. You can slide pieces across its edge without a match.'}
+ {id:'plate',level:3751,name:'Letterpress',tip:'Gather four of one element on the plate. You can slide pieces across its edge without a match.'},
+ {id:'sluice',level:5001,name:'Sluice',tip:'Every space you clear becomes a channel. Dig from the water drop to the wheel, one space beside the next.'},
+ {id:'pulp',level:5251,name:'Pulp',tip:'Push a lump and it rolls until something stops it. Lumps that touch stick together. Press three into a sheet.'},
+ {id:'rejects',level:5501,name:'Rejects',tip:'Match four or more to approve a red-marked piece. A power works too. A match of three sends it back to the top.'}
 ];
 
 const layouts={
@@ -24,7 +27,7 @@ const layouts={
  blot:{rows:['542215','421243','410145','303052','203343','020204'],spots:[20],route:[14,14,14]},
  pin:{rows:['542215','421243','410145','303052','203343','020204'],spots:[20,19,21,14,26],route:[14,8,14]}
 };
-// Mail and press boards carry their whole starting state and the first swipe.
+// Mail, press and mill boards carry their whole starting state and the first swipe.
 const mail={
  address:{rows:layouts.blot.rows,start:[22,28],total:2,concept:{id:'address',spots:[7,28],ends:[19,16],from:[7,28],more:0}},
  postage:{rows:layouts.clips.rows,start:[8,14],total:2,concept:{id:'postage',spots:[14,21],fees:[4,6],paid:[false,false],count:0,hit:[],more:0}},
@@ -33,7 +36,10 @@ const mail={
  roller:{rows:['200110','320532','351013','532115','101535','145100'],start:[14,15],total:2,concept:{id:'roller',spots:[19,20,21,22],at:2,count:[0,0],rolled:true,plates:[0],more:1}},
  headline:{rows:['004054','354534','210303','152432','500120','050331'],start:[2,3],total:3,concept:{id:'headline',spots:[],words:'PIP',need:'012',last:-1}},
  lantern:{rows:['005344','510351','130235','351320','415045','223345'],start:[15,16],total:2,concept:{id:'lantern',spots:[20],reach:3,lamp:33,last:1}},
- plate:{rows:['115240','023155','350405','312433','225112','141102'],start:[9,15],total:2,concept:{id:'plate',spots:[14,15,16,20,21,22,26,27,28],need:4,want:0}}
+ plate:{rows:['115240','023155','350405','312433','225112','141102'],start:[9,15],total:2,concept:{id:'plate',spots:[14,15,16,20,21,22,26,27,28],need:4,want:0}},
+ sluice:{rows:['345101','140105','203351','440413','242533','304205'],start:[7,13],total:2,concept:{id:'sluice',spots:[13],dug:[],wheel:22,reach:3}},
+ pulp:{rows:['543504','440515','p25p03','034255','3p00p3','342324'],start:[12,18],total:2,concept:{id:'pulp',spots:[],hold:4,need:3,sent:4}},
+ rejects:{rows:['432423','243015','425321','151551','253210','110323'],start:[14,20],total:3,red:[14,27],concept:{id:'rejects',spots:[],hold:2,sent:2}}
 };
 const swipe=a=>({a,b:a+6});
 export function futureBoard(id){
@@ -41,7 +47,8 @@ export function futureBoard(id){
  if(!spec)throw RangeError('Unknown concept');
  const post=mail[id],{rows,spots,route}=post||layouts[id];
  const s=makeLevel(3,8,{recipe:'first',shape:'pocket',boss:false});
- s.tiles=[...rows.join('')].map(c=>({c:Number(c),p:null}));
+ s.tiles=[...rows.join('')].map(c=>c==='p'?{c:-1,p:null,cargo:true,pulp:1}:{c:Number(c),p:null});
+ for(const i of post?.red||[])s.tiles[i].red=true;
  return Object.assign(s,{custom:true,level:spec.level,demoTip:spec.tip,demoMove:post?{a:post.start[0],b:post.start[1]}:swipe(route[0]),
   rng:3271498806,initialMoves:8,moves:8,partner:0,charge:0,uses:0,
   concept:post?structuredClone(post.concept):{id,spots:[...spots],inks:[],single:false},

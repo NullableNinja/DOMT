@@ -6,6 +6,8 @@ import {benefitsScenes} from './benefits-story.mjs';
 import {mailScenes} from './mail-story.mjs';
 import {pressScenes} from './press-story.mjs';
 import {pressCards,pressShapes} from './press-bonus.mjs';
+import {millScenes} from './mill-story.mjs';
+import {millCards,millShapes} from './mill-bonus.mjs';
 import {cutouts} from './benefits-levels.mjs';
 const cards=[
  // Lost & Found
@@ -195,11 +197,18 @@ for(const [k,scene] of pressScenes.entries()){
  const mark=['kite',2,'bomb','row',0,'plane',5,'fan','stamp',1,'crane',3,'col','prism',4][(k*4+v+7*Math.floor(k/15))%15];
  specials.push(['Proof · '+scene.name,scene.name+' '+motif,tip,mark,pressShapes[v][k%5],recipe,24,powers,props,(v+2*k)%6+':'+(10+(k+v)%6)]);
 }
+// An earlier volume without jobs of its own keeps the numbered editions below.
+if(millScenes.length)specials.length=500-cards.length;
+for(const [k,scene] of millScenes.entries()){
+ const v=Math.floor(k/5),[motif,tip,recipe,powers,props]=millCards[(k*3+v)%10];
+ const mark=['crane',5,'col','plane',2,'stamp','fan',0,'prism','row',4,'kite','bomb',1,3][(k*4+v+7*Math.floor(k/15))%15];
+ specials.push(['Float · '+scene.name,scene.name+' '+motif,tip,mark,millShapes[v][k%5],recipe,24,powers,props,(v+2*k)%6+':'+(10+(k+v)%6)]);
+}
 export const CAMPAIGN_BONUSES=cards.length+specials.length;
 
 function edition(chapter){
  if(!Number.isInteger(chapter)||chapter<1||chapter>10000000)throw RangeError('Chapter must correspond to a playable boss case.');
- if(chapter>BONUS_COUNT&&chapter<=CAMPAIGN_BONUSES)return {loop:0,i:chapter-1,card:specials[chapter-BONUS_COUNT-1]};
+ if(specials[chapter-BONUS_COUNT-1])return {loop:0,i:chapter-1,card:specials[chapter-BONUS_COUNT-1]};
  // Multiplying the cycle by 11 visits all 30 stage positions before repeating
  // their order. A new seed, revised goal and power variation distinguish editions.
  const loop=Math.floor((chapter-1)/cards.length);

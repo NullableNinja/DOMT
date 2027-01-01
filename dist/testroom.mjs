@@ -39,7 +39,7 @@ add('payday','Bonuses','Payday','Mix the Popper and Rocket in the middle. Collec
  return Object.assign(s,{demoMove:{a,b:a+1}});
 },'Coin room');
 for(const {id,name,tip,level} of concepts){
- add('future-'+id,level>3000?'Press':level>2000?'Mail':'Fasteners',name,tip,mark({clips:'∞',ticket:'③',blot:'◒',pin:'↻',address:'➜',postage:'7',express:'⇄',letters:'⤓',roller:'▬',headline:'Aa',lantern:'☀',plate:'▦'}[id]),()=>futureBoard(id),'Level '+level)
+ add('future-'+id,level>5000?'Mill':level>3000?'Press':level>2000?'Mail':'Fasteners',name,tip,mark({clips:'∞',ticket:'③',blot:'◒',pin:'↻',address:'➜',postage:'7',express:'⇄',letters:'⤓',roller:'▬',headline:'Aa',lantern:'☀',plate:'▦',sluice:'≈',pulp:'●',rejects:'✗'}[id]),()=>futureBoard(id),'Level '+level)
 }
 for(const [tool,name,text] of [['cut','Scissors','Cut one tile or damage a layer.'],['cross','Crosscut','Cut a row and column together.'],['prism','Confetti','Clear every piece of a color.']]){
  add('tool-'+tool,'Tools',name,'Tap '+name+', then tap a tile. '+text,mark({cut:'✂',cross:'✚',prism:'✦'}[tool]),board(15));
@@ -79,17 +79,17 @@ for(const [i,c] of COMP.entries()){
  const target={cut:'snip one tile',cross:'cut a row and column',prism:'clear an element'}[c.tool];
  add('staff-'+i,'Staff',c.name+' · '+c.skill,'Tap '+c.skill+' and choose a tile to '+target+'. Clear '+c.cost+' pieces to recharge.',portrait(i),()=>Object.assign(makeLevel(15),{partner:i,charge:c.cost}),c.title);
 }
-for(const n of [...BOSSES.map((_,i)=>(i+1)*10),1000,2000,3000,...(CAMPAIGN_LENGTH>=4000?[4000]:[])]){
+for(const n of [...BOSSES.map((_,i)=>(i+1)*10),1000,2000,3000,...[4000,6000].filter(n=>n<=CAMPAIGN_LENGTH)]){
  const index=(n/10-1)%BOSSES.length,boss=BOSSES[index],{tactic}=CAMPAIGN[n-1];
  const swapped=tactic&&'Strikes with '+OBSTACLES[bossPlan(index,n===300,tactic).hazard].name.toLowerCase()+' every three moves. At half health: '+phaseRule({boss:index,finale:n===300,tactic});
- add('boss-'+n,'Bosses',boss.name,n===3000?'The CEO hears one last case. Clear the permit. At half health the wind reverses and frost joins the scorched paper.':n===2000?'The Shredder adds ribbons. At half health the wind reverses and frost joins the fight.':n===1000||n===4000?'Wax seals arrive every three moves. At half health the wind reverses and frost joins the fight.':swapped||boss.ability,portrait(boss.sprite),board(n),'Level '+n);
+ add('boss-'+n,'Bosses',boss.name,n===3000||n===6000?'The CEO hears one last case. Clear the permit. At half health the wind reverses and frost joins the scorched paper.':n===2000?'The Shredder adds ribbons. At half health the wind reverses and frost joins the fight.':n===1000||n===4000?'Wax seals arrive every three moves. At half health the wind reverses and frost joins the fight.':swapped||boss.ability,portrait(boss.sprite),board(n),'Level '+n);
 }
 for(let n=1;n<=CAMPAIGN_BONUSES;n++){
  const bonus=bonusInfo(n);
  add('bonus-'+n,'Bonuses',bonus.name,bonus.desc,mark('✦'),()=>Object.assign(bonusBoard(n),{previewBonus:true}),'Chapter '+n);
 }
 export const tests=new Map(trials.map(t=>[t.id,t]));
-export const categories=['All','Press','Mail','Fasteners','Obstacles','Powers','Mixes','Folds','Terrain','Tools','Staff','Seals','Layouts','Bosses','Bonuses','Shifts'];
+export const categories=['All','Mill','Press','Mail','Fasteners','Obstacles','Powers','Mixes','Folds','Terrain','Tools','Staff','Seals','Layouts','Bosses','Bonuses','Shifts'];
 export function newTrial(id){
  const row=tests.get(id),s=row.build();
  s.testId=id;s.charge??=0;s.uses??=0;s.partner??=0;

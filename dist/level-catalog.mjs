@@ -4,6 +4,8 @@ import {soloRecipes,drawCurriculum} from './curriculum.mjs';
 import {mailCutouts,drawMail} from './mail-levels.mjs';
 import {pressReady} from './press-budgets.mjs';
 import {pressCutouts,drawPress} from './press-levels.mjs';
+import {millReady} from './mill-budgets.mjs';
+import {millCutouts,drawMill} from './mill-levels.mjs';
 // Layouts are original authored cut-paper silhouettes. Procedural recipes populate them.
 const make=(id,name,rows,description)=>({id,name,n:rows.length,rows,mask:rows.join('').split('').map(x=>x==='1'),description});
 export const SHAPES=[
@@ -129,6 +131,7 @@ SHAPES.push(...[
 ].map(row=>dieCut(...row)));
 SHAPES.push(...[...cutouts,...mailCutouts].map(row=>dieCut(...row)));
 if(pressReady)SHAPES.push(...pressCutouts.map(row=>dieCut(...row)));
+if(millReady)SHAPES.push(...millCutouts.map(row=>dieCut(...row)));
 // The long file's own cutouts stay out of the numbered catalog above.
 const LONG_BASE=SHAPES.slice(0,120);
 export const LONG_SHAPES=silhouettes.map(row=>dieCut(...row));
@@ -213,6 +216,8 @@ RECIPES.push(...[['mailroom','Mail round'],['practice','Practice round'],['secon
  recipe(id,name,'Help Pip move the mail across the sheet.',['parcel-tag'],[],'collect',24,0)));
 if(pressReady)RECIPES.push(...[['pressrun','Press run'],['proof','First proof'],['secondproof','Second proof'],['typeset','Typesetting']].map(([id,name])=>
  recipe(id,name,'Help Pip get the paper printed.',['front-page'],[],'collect',24,0)));
+if(millReady)RECIPES.push(...[['millrun','Mill run'],['firstdip','First dip'],['seconddip','Second dip'],['watermark','Watermark']].map(([id,name])=>
+ recipe(id,name,'Help Pip get the wheel turning.',['water-wheel'],[],'collect',24,0)));
 RECIPES.push(...soloRecipes.map(row=>recipe(...row)));
 export const RECIPE_BY_ID=Object.fromEntries(RECIPES.map(o=>[o.id,o]));
 // Journey sheets are authored as a sequence. Seed offsets let us certify one board
@@ -518,11 +523,14 @@ drawCampaign();
 drawBenefits(CAMPAIGN,SHAPES,RECIPE_BY_ID,page,NEW_LAYOUTS);
 drawMail(CAMPAIGN,SHAPES,page,NEW_LAYOUTS);
 drawPress(CAMPAIGN,NEW_LAYOUTS,SHAPES);
-export const CAMPAIGN_LENGTH=CAMPAIGN.length;
 // Tuned cases past the campaign. Variants and Overtime keep the older procedural stream.
 export const longPage=longPlanner([...LONG_BASE,...LONG_SHAPES],RECIPE_BY_ID,page);
+drawMill(CAMPAIGN,NEW_LAYOUTS,SHAPES,longPage);
+export const CAMPAIGN_LENGTH=CAMPAIGN.length;
+// True where the long file deals: past the campaign, or in a gap one volume left open.
+export const onLongFile=level=>level>CAMPAIGN_LENGTH||!!CAMPAIGN[level-1]?.filed;
 const sheetFor=(level,variant)=>{
- const authored=(variant?CLASSIC[level-1]:null)||CAMPAIGN[level-1];
+ const authored=(variant?CLASSIC[level-1]:null)||!onLongFile(level)&&CAMPAIGN[level-1];
  if(authored)return authored;
  const sheet=variant?null:longPage(level);
  return sheet?.tuned?sheet:endlessPage(level,variant);

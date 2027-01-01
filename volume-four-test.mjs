@@ -10,7 +10,7 @@ import {readFileSync} from 'node:fs';
 import {CAMPAIGN,CAMPAIGN_LENGTH,SHAPES,NEW_LAYOUTS,endlessPage} from './dist/level-catalog.mjs';
 import {move,suggest,makeLevel,shuffleBoard,legalMoves,findMatches} from './dist/engine.mjs';
 import {pressRules,walk,litSpaces,wantedType,plateReady} from './dist/pressroom.mjs';
-import {ruleBook,markAims,ruleMarks,markSpoken,markStatus,markWindow,markStrip,pressNudge,validMarks} from './dist/rulebook.mjs';
+import {ruleBook,markAims,ruleMarks,markSpoken,markStatus,markWindow,markStrip,markNudge as pressNudge,validMarks} from './dist/rulebook.mjs';
 import {pressPlans} from './dist/press-budgets.mjs';
 import {futureBoard,conceptHint,conceptStatus,afterConceptMove} from './dist/futures.mjs';
 import {describeGoals,scenarioName} from './dist/objectives.mjs';
