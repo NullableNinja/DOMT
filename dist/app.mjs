@@ -33,6 +33,7 @@ import {combinationBoard,combinationRule,lessons,lesson,card,lookAt,encounterKey
 import {SHIFTS,countFor,shiftBoard,afterShiftMove,advanceShift,fileShift,shiftMenu,shiftTitle} from './shifts.mjs';
 import {headquarters,hotspot} from './hq.mjs';
 import {readSave,exportSave,encodeSave} from './transfer.mjs';
+import {refusal} from './refusal.mjs';
 import {prepBoard} from './progress.mjs';
 import {playFold} from './effects.mjs';
 import {COLORS,OBSTACLES,POWERS,BOSSES,REGIONS,makeLevel,move,legalMoves,suggest,bookFolds,foldMate,extendBoard,neighbors,isSolid,SHAPES,RECIPES,SHAPE_BY_ID,RECIPE_BY_ID} from './engine.mjs';
@@ -43,7 +44,7 @@ import {createAudio} from './audio.mjs';
 import {levelTitle,scenarioName,boardName,progressOf,remaining,describeGoals,obstacleGroups,previews,attackText} from './objectives.mjs';
 const $=id=>document.getElementById(id);
 const KEY='unfolded-save-v1';
-const vault=createVault(KEY,'2.4.2');
+const vault=createVault(KEY,'2.4.3');
 const cloudEnabled=document.documentElement.dataset.cloud==='enabled'&&!window.DOMTFiles;
 const defaults=()=>({coins:180,highest:1,stars:{},streak:0,companions:{0:1},equipped:0,boosts:{cut:3,cross:3,prism:2},settings:{theme:'dark',music:true,sound:true,muted:false,musicVolume:40,soundVolume:72,motion:!window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches,haptic:true,training:true},mode:'journey',journey:null,trial:null});
 let save=defaults();try{let s=vault.load();if(s&&s.highest>=1)save={...save,...s,settings:{...save.settings,...s.settings,...(s.settings?.sound===false&&s.settings?.music===undefined?{music:false}:{})},boosts:{...save.boosts,...s.boosts}}}catch{}
@@ -320,7 +321,7 @@ function enterLevel(){
  returnBrief=false;closeModal();render();window.scrollTo(0,0);showGoals(true)
 }
 function sleep(ms){return new Promise(r=>setTimeout(r,save.settings.motion?ms:Math.min(ms,20)))}
-function toast(msg){$('toast').textContent=msg;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2100)}
+function toast(msg){$('toast').textContent=msg;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),Math.max(2100,msg.length*48))}
 function creature(i,extra=''){
  if(i===24)return '<span class="creature staff-sprite redline '+extra+'" data-sprite="24" style="--cx:50%;--cy:50%;--rows:100%;--sheet:url('+(window.DOMTFiles?.('redline.webp')||'redline.webp')+')" role="img" aria-label="Redline"></span>';
  i=COMP[i]?i:0;
@@ -971,6 +972,15 @@ function chooseSkill(){
  booster=booster==='skill'?null:'skill';selected=null;hints=[];renderBoard(s);updateBoost();
  if(booster)toast(name+' · '+tool.desc+' Tap a target.');
 }
+// The whole screen recoils along the swipe. A blocked piece hits harder.
+function jolt(s,a,b,hard){
+ buzz(hard?[30,40,30]:[18,35,18]);
+ if(!save.settings.motion||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const down=a!==b&&a%s.n===b%s.n,way=b<a?-1:1,far=hard?18:13;
+ const at=k=>({transform:'translate'+(down?'Y':'X')+'('+way*far*k+'px) rotate('+(down?0:k*way*(hard?.7:.4))+'deg)'});
+ $('main').querySelector('.dk')?.animate([at(0),{...at(1),offset:.1},{...at(-.75),offset:.26},at(.5),at(-.3),at(.15),at(0)],{duration:hard?440:360,easing:'ease-out'});
+}
+let misses=0;
 async function attempt(a,b,tool=null){
  if(busy||state().status!=='playing')return;
  const book=tool==='book'?foldKind:false;if(book)tool=null;
@@ -990,11 +1000,18 @@ async function attempt(a,b,tool=null){
  clearTimeout(idleTimer);hints=[];selected=null;busy=true;updateBoost();
  const res=move(s,a,b,{booster:tool,book});
  if(!res.valid){
-  sound('invalid');if(a!==b)await animateSwap(a,b);
-  renderBoard(s);$('boardShell')?.classList.add('shake');await sleep(210);$('boardShell')?.classList.remove('shake');
+  const why=!s.lesson&&!tool&&!book&&s.shift!=='perfect'?refusal(s,a,b):null;
+  sound('invalid');if(a!==b&&(!why||why.plain))await animateSwap(a,b);
+  renderBoard(s);jolt(s,a,b,why&&!why.plain);
+  for(const i of why?.at||[])$('board').querySelector('[data-i="'+i+'"]')?.classList.add(why.plain?'refused-pair':'refused');
+  await sleep(210);
   busy=false;updateBoost();coach(s);
-  toast(s.lesson?'Follow the marks. No move spent.':s.shift==='perfect'?'Tap a power or swipe two together.':tool?'Choose an element to target.':s.seams?.some(e=>e.hp>0&&((e.a===a&&e.b===b)||(e.a===b&&e.b===a)))?'Tear the stitched seam before swapping across it.':'That swap needs to create a match.');return
+  misses=why?.plain?misses+1:0;
+  if(misses>=3){misses=0;takeHint();toast('Having trouble? Try the marked one.');return}
+  if(why){toast(why.text);return}
+  toast(s.lesson?'Follow the marks. No move spent.':s.shift==='perfect'?'Tap a power or swipe two together.':tool?'Choose an element to target.':'That swap needs to create a match.');return
  }
+ misses=0;
  if(book)booster=null;
  if(tool){if(!trial&&!skill)save.boosts[tool]--;booster=null}
  const next=res.state;
