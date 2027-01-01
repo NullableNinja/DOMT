@@ -9,7 +9,7 @@ const keys=(o,ok)=>Object.keys(o||{}).filter(ok).length;
 const weeks=s=>Object.values(s.benefits?.case?.weeks||{});
 // The daily part is this one line: point it at whatever today's goals leave in the save. It must
 // only ever grow. Gems never read a mode's own progress, so a mode can retire without touching them.
-const DAILY={id:'daily',gems:2,name:'Case of the Day wins',past:true,count:s=>s.stats?.dailies||0};
+const DAILY={id:'daily',gems:2,name:'Daily wins',count:s=>s.stats?.dailies||0};
 // past: no longer a way to earn, so it is listed only for players it has already paid. Keep the
 // records it reads (stats.dailies, events.weeks) in the save, or their gems would be taken back.
 export const WAYS=[

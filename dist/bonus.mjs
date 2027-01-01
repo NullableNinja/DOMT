@@ -4,6 +4,8 @@
 import {makeLevel,OBSTACLES} from './engine.mjs';
 import {benefitsScenes} from './benefits-story.mjs';
 import {mailScenes} from './mail-story.mjs';
+import {pressScenes} from './press-story.mjs';
+import {pressCards,pressShapes} from './press-bonus.mjs';
 import {cutouts} from './benefits-levels.mjs';
 const cards=[
  // Lost & Found
@@ -187,6 +189,11 @@ for(const [k,scene] of mailScenes.entries()){
  const v=Math.floor(k/5),[motif,tip,recipe,powers,props]=mailCards[(k*3+v)%10];
  const mark=['plane','stamp',4,'col','crane',2,'bomb','fan',0,'row','kite',5,'prism',3,1][(k*4+v+7*Math.floor(k/15))%15];
  specials.push(['Parcel · '+scene.name,scene.name+' '+motif,tip,mark,mailShapes[v][k%5],recipe,24,powers,props,(v+2*k)%6+':'+(10+(k+v)%6)]);
+}
+for(const [k,scene] of pressScenes.entries()){
+ const v=Math.floor(k/5),[motif,tip,recipe,powers,props]=pressCards[(k*3+v)%10];
+ const mark=['kite',2,'bomb','row',0,'plane',5,'fan','stamp',1,'crane',3,'col','prism',4][(k*4+v+7*Math.floor(k/15))%15];
+ specials.push(['Proof · '+scene.name,scene.name+' '+motif,tip,mark,pressShapes[v][k%5],recipe,24,powers,props,(v+2*k)%6+':'+(10+(k+v)%6)]);
 }
 export const CAMPAIGN_BONUSES=cards.length+specials.length;
 

@@ -4,10 +4,10 @@ import {CAMPAIGN, CAMPAIGN_LENGTH, SHAPES, NEW_LAYOUTS, endlessPage} from './dis
 import {makeLevel,bookFolds,findMatches,legalMoves,move,suggest} from './dist/engine.mjs';
 import {describeGoals,remaining} from './dist/objectives.mjs';
 
-assert.equal(CAMPAIGN_LENGTH,3000);
-assert.equal(SHAPES.length,140);
-assert.equal(new Set(SHAPES.map(s=>s.id)).size,140);
-assert.equal(Object.keys(NEW_LAYOUTS).length,62);
+assert.ok([3000,4000].includes(CAMPAIGN_LENGTH));
+assert.equal(SHAPES.length,CAMPAIGN_LENGTH/50+80);
+assert.equal(new Set(SHAPES.map(s=>s.id)).size,CAMPAIGN_LENGTH/50+80);
+assert.equal(Object.keys(NEW_LAYOUTS).length,CAMPAIGN_LENGTH/50+2);
 for(const [level,id] of Object.entries(NEW_LAYOUTS)){
  assert.equal(CAMPAIGN.findIndex(c=>c.shape===id)+1,+level);
  const mask=SHAPES.find(s=>s.id===id);
@@ -27,7 +27,7 @@ for(let k=300;k<CAMPAIGN_LENGTH;k+=10){
   previous.add(profile(c));
  }
 }
-assert.equal(previous.size-first,2700);
+assert.equal(previous.size-first,CAMPAIGN_LENGTH-300);
 for(const level of [301,308,320,389,601,800,909,999]){
  for(const variant of [0,1,321]){
   const overtime=makeLevel(level,variant,{overtime:true}),layout=endlessPage(level,variant);
@@ -35,9 +35,11 @@ for(const level of [301,308,320,389,601,800,909,999]){
   assert.equal(overtime.recipe,layout.recipe);
  }
 }
-console.log('All 62 debuts, 270 chapters, 2,700 distinct layout and rule combinations, and Overtime isolation passed.');
+console.log('Every debut, chapter and distinct layout and rule combinations, and Overtime isolation passed.');
+// FIRST=3001 LAST=3250 plays only those.
+const from=+process.env.FIRST||301,to=+process.env.LAST||CAMPAIGN_LENGTH;
 let min=Infinity,max=0,bosses=0,shortest=Infinity,longest=0;
-for(let level=301;level<=CAMPAIGN_LENGTH;level++){
+for(let level=from;level<=to;level++){
  let s=makeLevel(level);
  assert.deepEqual(s,makeLevel(level));
  assert.equal(s.boss!==null,level%10===0);
@@ -66,6 +68,6 @@ for(let level=301;level<=CAMPAIGN_LENGTH;level++){
  min=Math.min(min,s.moves);max=Math.max(max,s.moves);
  if(level%100===0)console.log('Checked through case '+level);
 }
-assert.equal(bosses,270);
+assert.equal(bosses,Math.floor(to/10)-Math.floor((from-1)/10));
 assert.ok(makeLevel(300).finale&&makeLevel(1000).finale&&makeLevel(2000).finale&&makeLevel(3000).finale&&!makeLevel(1010).finale);
-console.log('2,700 no-tool hint routes won, including '+bosses+' two-phase fights. '+shortest+'–'+longest+' turns, '+min+'–'+max+' moves to spare.');
+console.log((to-from+1)+' no-tool hint routes won, including '+bosses+' two-phase fights. '+shortest+'–'+longest+' turns, '+min+'–'+max+' moves to spare.');
