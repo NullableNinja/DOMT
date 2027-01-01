@@ -2,6 +2,7 @@ import {cutouts,drawBenefits} from './benefits-levels.mjs';
 import {silhouettes,longPlanner} from './long-file.mjs';
 import {soloRecipes,drawCurriculum} from './curriculum.mjs';
 import {mailCutouts,drawMail} from './mail-levels.mjs';
+import {readSheets} from './level-sheets.mjs';
 // Layouts are original authored cut-paper silhouettes. Procedural recipes populate them.
 const make=(id,name,rows,description)=>({id,name,n:rows.length,rows,mask:rows.join('').split('').map(x=>x==='1'),description});
 export const SHAPES=[
@@ -509,9 +510,18 @@ function drawCampaign(){
   }
  }
 }
-drawCampaign();
-drawBenefits(CAMPAIGN,SHAPES,RECIPE_BY_ID,page,NEW_LAYOUTS);
-drawMail(CAMPAIGN,SHAPES,page,NEW_LAYOUTS);
+// Drawing all three thousand sheets takes a phone seconds, so make-worker.mjs writes the finished
+// ones down and the game reads them back. Tests and tools always draw. sheets-test.mjs compares.
+const ready=typeof document==='undefined'?null:readSheets();
+if(ready){
+ CAMPAIGN.splice(0,CAMPAIGN.length,...ready.campaign);
+ for(const k of Object.keys(NEW_LAYOUTS))delete NEW_LAYOUTS[k];
+ Object.assign(NEW_LAYOUTS,ready.layouts);
+}else{
+ drawCampaign();
+ drawBenefits(CAMPAIGN,SHAPES,RECIPE_BY_ID,page,NEW_LAYOUTS);
+ drawMail(CAMPAIGN,SHAPES,page,NEW_LAYOUTS);
+}
 export const CAMPAIGN_LENGTH=CAMPAIGN.length;
 // Tuned cases past the campaign. Variants and Overtime keep the older procedural stream.
 export const longPage=longPlanner([...LONG_BASE,...LONG_SHAPES],RECIPE_BY_ID,page);
@@ -595,7 +605,7 @@ const officeFiles=[
  [0,18,5],[0,20,6],[0,30,6],[0,9,5],[0,17,5],[1,18,6],[0,12,5],[0,15,6],[2,9,5],[0,17,5], // 981–990
  [0,12,5],[0,10,5],[0,21,6],[2,12,5],[0,16,5],[0,14,6],[0,24,6],[0,9,5],[0,16,5],[3,27,6], // 991–1000
 ];
-officeFiles.forEach(([seed,moves,colors,amount,giftPower],index)=>{
+if(!ready)officeFiles.forEach(([seed,moves,colors,amount,giftPower],index)=>{
  const sheet=CAMPAIGN[FIRST_RUN+index];
  Object.assign(sheet,{seed,moves,colors});
  if(amount!=null)sheet.amount=amount;
@@ -603,9 +613,9 @@ officeFiles.forEach(([seed,moves,colors,amount,giftPower],index)=>{
 });
 // The pages above still shape every later level, the dailies and the board lab.
 // Level 1–1,000 of the campaign itself follows the learning curve.
-export const CLASSIC=CAMPAIGN.slice(0,1000);
+export const CLASSIC=ready?ready.classic:CAMPAIGN.slice(0,1000);
 const combos=(from,to)=>CAMPAIGN.slice(from,to).map(c=>[c.recipe,c.shape,c.extra].join('/'));
-CAMPAIGN.splice(0,1000,...drawCurriculum({shapes:SHAPES,recipes:RECIPE_BY_ID,layouts:NEW_LAYOUTS,
+if(!ready)CAMPAIGN.splice(0,1000,...drawCurriculum({shapes:SHAPES,recipes:RECIPE_BY_ID,layouts:NEW_LAYOUTS,
  filed:combos(1000,2000),mailed:combos(2000,3000)}));
 export function chooseRecipe(level,variant=0,forced=null){
  if(forced&&RECIPE_BY_ID[forced])return RECIPE_BY_ID[forced];

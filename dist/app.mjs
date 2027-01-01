@@ -2214,7 +2214,9 @@ async function installOffline(){
 }
 if(supportsOffline){
  navigator.serviceWorker.addEventListener('controllerchange',()=>{updateWaiting=false;checkOffline()});
- installOffline();
+ // The offline copy is twelve megabytes. Let the screen and its pictures have the line first.
+ const later=()=>setTimeout(installOffline,4000);
+ if(document.readyState==='complete')later();else window.addEventListener('load',later,{once:true});
 }else offlineError=window.isSecureContext?'This browser does not support offline play. Open the game directly in Chrome or Safari.':'Offline play requires a secure connection. Open the HTTPS game link.';
 
 function playBonus(n,trial,restart=false){
