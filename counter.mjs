@@ -18,7 +18,7 @@ const activeRoom=save=>save.payday?.status==='playing'&&save.paydays?.[save.payd
 export function shopContent(save,BOOST,icon,purchase){
  const message=purchase
   ? `<strong>+1 ${purchase.name}</strong> · ${amount(save.boosts[purchase.id])} in stock · ${amount(save.coins)} coins left`
-  : save.highest<5?'Stock up now. Use tools from case 5.':'Use a tool without spending a move.';
+  : save.highest<5?'Stock up now. Use tools from level 5.':'Use a tool without spending a move.';
  const rows=BOOST.map((b,k)=>{
   const short=b.cost-save.coins;
   return `<li class="ct-item${purchase?.id===b.id?' ct-new':''}">
@@ -34,13 +34,11 @@ export function shopContent(save,BOOST,icon,purchase){
   `<section class="ct-body">
    <div role="status" class="ct-note">${message}</div>
    <ul class="ct-items">${rows}</ul>
-   ${action('window" data-id="papers','Board papers <span aria-hidden="true">›</span>','ct-next')}
-   ${action('window" data-id="outfits','Pip’s outfits <span aria-hidden="true">›</span>','ct-next')}
-   ${action('paydays','Payday rooms <span aria-hidden="true">›</span>','ct-next')}
   </section>`;
 }
 
-export function paydayIntro(s){
+// `later` adds the one tap that moves on when the room turns up between two levels.
+export function paydayIntro(s,{later=false}={}){
  const {name,desc}=paydayInfo(s.payday);
  const done=s.status==='won',practice=!!s.testId,resume=s.turn>0||s.introduced;
  const status=done?'Run complete':resume?moves(s.moves)+' left':moves(s.initialMoves??6);
@@ -57,10 +55,12 @@ export function paydayIntro(s){
    <div class="ct-tip">${desc}</div>
    <div class="ct-note">${practice?'Practice only. Coins won’t be added to your balance.':'Keep what you collect, up to '+amount(COIN_CAP)+' coins. Your win streak is safe.'}</div>
    ${action(done?'result':'start-board',button)}
+   ${later?action('path-later','Maybe later','ct-next ct-later'):''}
   </section>`;
 }
 
-export function paydayReceipt(save,s){
+// `onward` names the next stop when this room was played on the way.
+export function paydayReceipt(save,s,onward=''){
  const practice=!!s.testId;
  const paid=practice?0:save.paydays?.[s.payday]??s.reward??s.loot;
  const total=practice?s.loot:paid;
@@ -72,8 +72,8 @@ export function paydayReceipt(save,s){
     <div class="ct-paid">${pay(total,practice?'':'+')}</div>
     <div><span>${practice?'Practice only':'New balance'}</span><strong>${practice?'No payout':amount(save.coins)+' coins'}</strong></div>
    </div>
-   ${action('map','Back to cases')}
-   <div class="ct-pair">${action('paydays','Payday rooms','ct-next')}${action('shop','Supply shop','ct-next')}</div>
+   ${onward?action('path-next',onward):action('map','Back to the map')}
+   <div class="ct-pair">${onward?action('map','Home','ct-next'):action('paydays','Payday rooms','ct-next')}${action('shop','Supply shop','ct-next')}</div>
   </section>`;
 }
 

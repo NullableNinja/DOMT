@@ -1,0 +1,61 @@
+// The win streak ladder. Two steps, and a loss takes one of them instead of everything.
+// Pure rules only. ball.mjs draws it, progress.mjs counts it, benefits.mjs deals it.
+import {isOpen} from './schedule.mjs';
+// Wins in a row, and the one power each new level then starts with. At 10 the Super Confetti
+// joins the Rocket. ladder-report.mjs measures each step. Every one must win more than the last.
+export const STEPS=[[5,'row'],[10,'row']];
+export const stepOf=n=>STEPS.filter(([at])=>n>=at).length;
+export const powerAt=n=>STEPS[stepOf(n)-1]?.[1]||'';
+// Where a loss or a restart leaves a streak.
+export const caughtAt=n=>STEPS[stepOf(n)-2]?.[0]||0;
+// rewards.caught remembers where Pip caught it, so the tools paid at 5 and 10 straight wins still
+// need 5 and 10 straight wins. Without it every drop from 10 to 5 would pay them again.
+function setStreak(s,n,caught){
+ s.streak=n;
+ if(caught)(s.rewards??={}).caught=caught;else delete s.rewards?.caught;
+}
+export const straightWins=s=>s.streak-(s.rewards?.caught||0);
+// A lost board keeps what it cost, so paying to go on or a Streak saver can give all of it back.
+export function dropStep(s,b){
+ if(!s.streak)return;
+ if(b){b.lostStreak=s.streak;if(s.rewards?.caught)b.lostCaught=s.rewards.caught}
+ const n=caughtAt(s.streak);setStreak(s,n,n);
+}
+export function restoreStreak(s,b){
+ if(!b.lostStreak)return;
+ if(b.lostStreak>s.streak)setStreak(s,b.lostStreak,b.lostCaught);
+ if(s.streak>=10)b.superConfetti=true;
+ delete b.lostStreak;delete b.lostCaught;
+}
+
+// Turn ordinary pieces near the middle of an unplayed board into powers, the same way every time
+// and without drawing a random number. Never a guided swap, a marked tile, a parcel, gold paper
+// or anything under an obstacle. Kept apart, so a ready-made pair is never part of the deal.
+export function placePowers(b,powers){
+ const free=b.tiles.flatMap((t,i)=>t&&t.c>=0&&!t.p&&!t.cargo&&!t.gilded&&!t.coin&&!b.obstacles[i]&&![b.opening?.a,b.opening?.b].includes(i)&&!b.reserved?.includes(i)&&!b.concept?.spots?.includes(i)?[i]:[]);
+ const xy=i=>[i%b.n,Math.floor(i/b.n)],mid=(b.n-1)/2;
+ const far=(i,x,y)=>{const [u,v]=xy(i);return Math.abs(u-x)+Math.abs(v-y)};
+ const spots=[],old=b.tiles.flatMap((t,i)=>t?.p?[i]:[]);
+ powers.forEach((_,k)=>{
+  const x=powers.length===1?mid:mid-1.5+3*k/(powers.length-1);
+  const i=free.filter(i=>[...spots,...old].every(j=>far(i,...xy(j))>1)).sort((i,j)=>far(i,x,mid)-far(j,x,mid)||i-j)[0];
+  if(i!==undefined)spots.push(i);
+ });
+ if(spots.length<powers.length)return null;
+ spots.forEach((i,k)=>b.tiles[i].p=powers[k]);
+ return spots;
+}
+// A new level that opens part way up the ladder. Called once, as the board is dealt, while the
+// board before it is still in the save. Only the first try brings a power: retries start plain.
+export function dealLadder(s,b){
+ if(b?.status!=='playing'||s.mode!=='journey'||s.stars[b.level]||b.turn||b.streakStart||!isOpen(s,'streak'))return null;
+ const last=s.journey,power=powerAt(s.streak||0);
+ if(!power||last&&last!==b&&last.level===b.level&&(last.turn>0||last.status!=='playing'))return null;
+ const spots=placePowers(b,[power]);
+ if(spots)b.streakStart=true;
+ return spots;
+}
+// The power a streak brought pops once as the board opens.
+export function popStart(board,b){
+ if(b.streakStart&&!b.turn)b.tiles.forEach((t,i)=>{if(t?.p==='row')board?.querySelector('[data-i="'+i+'"]')?.classList.add('gifted')});
+}

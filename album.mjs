@@ -44,7 +44,7 @@ export function stampDetail(s,n){
  return '<h2><small>Bonus · Chapter '+n+'</small>'+info.name+'</h2><div class="stamp-full '+(owned?'':'unissued')+'">'+stampArt(n,owned)+'</div><h3>'+info.stamp+'</h3><p>'+info.desc+'</p><p>'+(owned?'Best score · '+owned.toLocaleString():'Earn this stamp and 50 coins on your first win.')+'</p>'+
  stampGoal(s,n)+
  (open?'<button class="primary" data-action="bonus" data-id="'+n+'">'+(s.bonus?.bonus===n&&s.bonus.status==='playing'?'Resume':owned?'Play again':'Play bonus')+'</button>':'<p class="sh-locked">Defeat the boss at level '+n*10+' to open.</p>')+
- (owned?plain('pin',s.pin===n?'Remove from desk':'Pin to desk',n):'')+
+ (owned?plain('pin',s.pin===n?'Take off the map':'Pin on the map',n):'')+
  '<button class="text-btn" data-action="stamp-practice" data-id="'+n+'">Try in practice · No rewards</button>'
 }
 const rivals=Array.from({length:VOLUMES.length*5},(_,i)=>i+1).filter(n=>BOSSES[(n-1)%BOSSES.length].rival);
@@ -65,7 +65,7 @@ export function collection(s,creature,filter=0,top=''){
  const first=filter*5+1;
  const last=Math.max(VOLUMES.length-1,Math.floor((s.highest-1)/50));
  const won=rivals.filter(n=>s.stars[n*10]).length,story=storySoFar(s);
- return '<section class="sh-page">'+pageHead('Stamps',{small:top?'Collection':stamps+(stamps===1?' stamp':' stamps'),...(top?{back:'collection',label:'Back to the collection'}:{})})+top+
+ return '<section class="sh-page">'+pageHead('Stamps',{small:top?'Collection':stamps+(stamps===1?' stamp':' stamps'),...(top?{back:'collection',label:'Back to the collection'}:{back:'things',label:'Back to My things'})})+top+
  '<div class="sh-volume"><button data-action="volume" aria-label="Previous volume" data-id="'+(filter-1)+'" '+(!filter?'disabled':'')+'>‹</button>'+volumePicker(filter,last)+'<button data-action="volume" aria-label="Next volume" data-id="'+(filter+1)+'" '+(filter>=last?'disabled':'')+'>›</button></div>'+
  '<div class="sh-stamps">'+Array.from({length:5},(_,i)=>{
  const n=first+i,open=s.stars[10*n],won=s.stamps[n];return '<button class="sh-card '+(won?'':open?'unissued ready':'unissued')+'" data-action="stamp" data-id="'+n+'">'+stampArt(n,won)+'<b>'+bonusInfo(n).stamp+'</b><small>'+(s.pin===n?'Pinned':won?'Collected':open?'Play bonus':'Level '+n*10)+'</small></button>'

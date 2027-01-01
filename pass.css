@@ -1,0 +1,17 @@
+/* Send a case to a friend: the small button on a win, the offer and the two scores. */
+#modal .dk-actions .pf-send{display:grid;place-content:center;justify-items:center;gap:1px;min-width:60px;padding:0 6px}
+.pf-send svg{width:24px;height:24px}.pf-send small{font-size:12px;font-weight:800;line-height:1.1;white-space:nowrap}
+.pf-who{display:flex;align-items:center;gap:14px}.pf-who i{flex:none}.pf-who .creature{width:84px;height:84px}
+#modal .pf h2{margin:0;font-size:25px;line-height:1.12;text-wrap:balance}
+#modal .pf p{margin:0}#modal .pf-job{font-size:17px;line-height:1.35}#modal .pf-safe{font-size:14px;opacity:.85}
+.pf-rules{display:grid;gap:6px;padding:10px 12px;border-radius:12px;background:var(--sheet2);color:var(--dye)}
+#modal .pf-rules .instruction{margin:0;padding:0;border:0;background:none;box-shadow:none;text-align:left;color:inherit}#modal .pf-rules p{font-size:14px;font-weight:700}
+.pf-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pf-two>span{display:grid;justify-items:center;padding:10px 6px;border-radius:14px;background:var(--sheet2);color:var(--dye)}
+.pf-two .creature{width:64px;height:64px}.pf-two small{font-size:14px;font-weight:800}.pf-two b{font:800 25px/1.2 var(--title-font)}
+.pf-two .best{background:#08665f;color:#fff}
+#modal .pf .dk-go{font-size:22px}#modal .pf .dk-link{justify-self:center}
+@media(max-width:350px){#modal .dk-actions:has(.pf-send){gap:7px}#modal .dk-actions:has(.pf-send) .dk-plain{min-width:58px;padding:0 8px}#modal .dk-actions:has(.pf-send) .dk-go{font-size:21px;gap:6px;padding-inline:8px}}
+@media(max-height:620px){.pf-who .creature{width:60px;height:60px}#modal .pf h2{font-size:21px}.pf-two .creature{width:46px;height:46px}.pf-two>span{padding:6px}}
+#modal .pf-rules .instruction{display:grid;grid-template-columns:38px 1fr;gap:10px;align-items:center}#modal .pf-rules .instruction>span:first-child{width:38px;height:38px;min-width:0;display:grid;place-items:center;overflow:hidden}#modal .pf-rules .instruction>span:first-child>*{max-width:38px;max-height:38px}
+#modal .pf-rules .instruction small{color:var(--dye);font-size:14px;line-height:1.3}

@@ -6,29 +6,32 @@ import {combinationBoard} from './training.mjs';
 import {prepStaff,validStaff} from './staffbenefits.mjs';
 import {prepWeek,validWeek} from './weekend.mjs';
 import {isOpen} from './schedule.mjs';
+import {markCoins} from './coins.mjs';
+import {prepCase,validCase,keepsCase,hasRose,markItems} from './caseweek.mjs';
+import {dealLadder} from './ladder.mjs';
 
 export const dies=['Paid in confetti','The missing staple','Recycled memo','Red tape','Carbon copy','Office party'];
-export const rewards=[[4,'15 coins'],[12,'1 Scissors'],[24,'Limited rosette']];
+// The Shredder ran in three-day turns until the Case of the Week took over. Its records stay.
 export const cycle=(date=new Date())=>Math.floor(dayIndex(date)/3);
 const blank=()=>({gold:[0,0,0,0,0,0],shreds:{},pin:null,help:{level:0,losses:0,enabled:true,used:0}});
 export function prepBenefits(s){
  s.benefits??=blank();
- prepWeek(s);prepStaff(s);
+ prepCase(s,cycle());prepWeek(s);prepStaff(s);
  return s.benefits;
 }
 const obj=x=>!!x&&typeof x==='object'&&Object.getPrototypeOf(x)===Object.prototype;
 const safe=(x,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(x)&&x>=0&&x<=max;
 export function hasDie(b,id){
- return Object.entries(b.shreds).some(([k,v])=>+k%dies.length===id&&v>=24);
+ return hasRose(b,id);
 }
 export function validBenefits(s){
  const b=s.benefits;
  if(b===undefined)return true;
- if(!obj(b)||Object.keys(b).some(k=>!['gold','shreds','pin','help','week','runs','staff'].includes(k)))return false;
+ if(!obj(b)||Object.keys(b).some(k=>!['gold','shreds','pin','help','week','runs','staff','case'].includes(k)))return false;
  const {gold,shreds,pin,help}=b;
  return Array.isArray(gold)&&gold.length===COLORS.length&&gold.every(x=>safe(x))&&
   obj(shreds)&&Object.entries(shreds).every(([k,n])=>/^(0|[1-9]\d{0,5})$/.test(k)&&safe(n))&&
-  (pin===null||(safe(pin,5)&&hasDie(b,pin)))&&obj(help)&&Object.keys(help).length===4&&
+  validCase(b)&&(pin===null||(safe(pin,5)&&hasDie(b,pin)))&&obj(help)&&Object.keys(help).length===4&&
   safe(help.level,100000000)&&safe(help.losses)&&safe(help.used)&&typeof help.enabled==='boolean'&&
   validStaff(s)&&validWeek(s);
 }
@@ -37,7 +40,7 @@ export function validBenefits(s){
 export function keepsBenefits(old,newer){
  const a=old.benefits,b=newer.benefits;
  if(!a)return true;
- if(!b||a.gold.some((n,i)=>b.gold[i]<n)||a.help.used>b.help.used)return false;
+ if(!b||!keepsCase(a,b)||a.gold.some((n,i)=>b.gold[i]<n)||a.help.used>b.help.used)return false;
  const lost=(map,now)=>Object.entries(map||{}).some(([id,n])=>!(now?.[id]>=n));
  if(lost(a.shreds,b.shreds)||lost(a.staff.field,b.staff.field)||(a.staff.seasons&b.staff.seasons)!==a.staff.seasons)return false;
  const trip=a.staff.trip;
@@ -75,7 +78,7 @@ function freeRetry(b,extra){
 // Pick from legal moves without drawing a single random number from the engine.
 function gild(b,seed){
  if(b.tiles.some(t=>t?.gilded))return false;
- const eligible=i=>b.tiles[i]&&!b.tiles[i].p&&!b.tiles[i].cargo&&!b.obstacles[i]&&!b.concept?.spots.includes(i);
+ const eligible=i=>b.tiles[i]&&!b.tiles[i].p&&!b.tiles[i].cargo&&!b.tiles[i].clue&&!b.obstacles[i]&&!b.concept?.spots.includes(i);
  const moves=legalMoves(b).flatMap(x=>[x.a,x.b]).filter(eligible);
  if(!moves.length){
   for(let i=0;i<b.tiles.length;i++)if(eligible(i))moves.push(i);
@@ -85,21 +88,25 @@ function gild(b,seed){
  return true;
 }
 export function openCase(s,b,assist=false){
+ deal(s,b,assist);markItems(s,b);
+}
+function deal(s,b,assist){
  if(s.mode!=='journey'||s.stars[b.level])return;
  if(assist&&!b.assisted){
   const extra=assistTier(s,b.level);
   if(extra){freeRetry(b,extra);s.benefits.help.used++}
  }
  if(b.level>=4&&b.level%4===0)gild(b,b.rng);
+ markCoins(b);dealLadder(s,b);
 }
-export function collectBenefits(s,next,frames,period=cycle()){
+export function collectBenefits(s,next,frames){
  if((s.mode!=='journey'||s.stars[next.level])&&!next.benefitDemo)return '';
- const foil=frames.flatMap(f=>f.gilded||[]),broken=frames.reduce((n,f)=>n+(f.kind==='clear'?f.removedObstacles.length:0),0);
+ const foil=frames.flatMap(f=>f.gilded||[]);
  // A carbon copy may turn a gilded element into a rocket instead of clearing it.
  for(const t of next.tiles)if(t?.p&&t.gilded)delete t.gilded;
- if(next.benefitDemo){next.sampleReceipt={broken,foil};return ''}
+ if(next.benefitDemo){next.sampleReceipt={foil};return ''}
  // Prizes always count. Until a feature is introduced it only keeps quiet about them.
- const {shreds,gold}=s.benefits,notes=[],loud=id=>isOpen(s,id);
+ const {gold}=s.benefits,notes=[],loud=id=>isOpen(s,id);
  if(foil.length){
   for(const c of foil){
    const n=++gold[c];
@@ -108,16 +115,6 @@ export function collectBenefits(s,next,frames,period=cycle()){
     if(loud('gold'))notes.push('Golden '+COLORS[c]+' · +'+pay+' coins');
    }else if(loud('gold'))notes.push('Golden '+COLORS[c]+' × '+n);
   }
- }
- if(broken){
-  const start=shreds[period]||0,end=shreds[period]=start+broken;
-  for(const [n,name] of rewards)if(start<n&&end>=n){
-   if(n===4)s.coins+=15;
-   if(n===12)s.boosts.cut++;
-   if(n===24&&s.benefits.pin==null)s.benefits.pin=period%dies.length;
-   if(loud('shredder'))notes.push('Shredder · '+(n===24?dies[period%dies.length]:name));
-  }
-  if(!notes.length&&start<24&&loud('shredder'))notes.push('Shredder · '+end+' / 24');
  }
  if(!foil.length&&next.level>=4&&next.status==='playing'&&next.turn>0&&frames.some(f=>f.kind==='clear')){
   const seed=(next.rng^Math.imul(next.turn,0x9e3779b1))>>>0;
@@ -131,7 +128,7 @@ export function benefitSample(id,level){
  let b;
  if(id==='campaign'&&samples.includes(level))b=makeLevel(level);
  else if(id==='assist'){b=makeLevel(8);freeRetry(b,5)}
- else if(id==='gold'||id==='shredder'){
+ else if(id==='gold'){
   b=combinationBoard(['prism','prism']);
   b.tiles[26].gilded=true;
  }else return null;

@@ -661,7 +661,7 @@ function resolve(s,base,creations,frames,pow=false,skipPowers=new Set(),chain=1,
   let changed=[];for(let i of set)if(s.mask[i]&&!isSolid(s,i)&&!s.patches[i]){s.patches[i]=true;changed.push(i)}
   if(changed.length){addGoal(s,'restore',changed.length);recordEvent(s,'restore',changed,'Paper restored!')}
  }
- let cleared=[],gilded=[];for(const i of set){let t=s.tiles[i];if(!t||t.cargo)continue;if(safe?.has(i)){t.p=null;continue}if(t.gilded)gilded.push(t.c);cleared.push(i);let g=s.goals.find(g=>g.kind==='color'&&g.c===t.c);if(g)g.done=Math.min(g.total,g.done+1);s.tiles[i]=null}
+ let cleared=[],gilded=[],coins=[],clues=[];for(const i of set){let t=s.tiles[i];if(!t||t.cargo)continue;if(safe?.has(i)){t.p=null;continue}if(t.gilded)gilded.push(t.c);if(t.coin)coins.push(i);if(t.clue)clues.push(i);cleared.push(i);let g=s.goals.find(g=>g.kind==='color'&&g.c===t.c);if(g)g.done=Math.min(g.total,g.done+1);s.tiles[i]=null}
  for(let [i,t] of [...creations,...spawns])if(!isSolid(s,i)&&!s.tiles[i]?.cargo)s.tiles[i]=t;
  s.score+=cleared.length*10*chain+removedObstacles.length*25+powerCount*50;
  if(s.lesson&&[...used,...skipPowers].some(i=>lessonSources.includes(i)))addGoal(s,'fire');
@@ -669,7 +669,7 @@ function resolve(s,base,creations,frames,pow=false,skipPowers=new Set(),chain=1,
  s.combo=Math.max(s.combo,chain);
  // A payload must arrive before any power caught in its blast fires.
  if(initialFX[0]?.payload)for(const fx of powerFX)fx.delay??=710;
- if(frames)frames.push({kind:'clear',indices:cleared,...(gilded.length?{gilded}:{}),created:[...creations,...spawns].map(x=>x[0]),removedObstacles,chain,powerFX,events:s.events?.slice(eventStart)||[],state:frames.eventsOnly?undefined:clone(s)});
+ if(frames)frames.push({kind:'clear',indices:cleared,...(gilded.length?{gilded}:{}),...(coins.length?{coins}:{}),...(clues.length?{clues}:{}),created:[...creations,...spawns].map(x=>x[0]),removedObstacles,chain,powerFX,events:s.events?.slice(eventStart)||[],state:frames.eventsOnly?undefined:clone(s)});
  let fallStart=s.events?.length||0,falling=refill(s,compressedRow);
  if(frames)frames.push({kind:'fall',falling,created:[...creations,...spawns].map(x=>x[0]),events:s.events?.slice(fallStart)||[],state:frames.eventsOnly?undefined:clone(s)});
 }

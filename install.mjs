@@ -97,7 +97,7 @@ export function installSheet(s){
  const level=Number.isSafeInteger(s?.highest)?s.highest:1;
  readProtection();
  return '<section class="domt-install"><header><span aria-hidden="true" class="di-icon"></span><div>'+
- '<small>Employee Benefits</small><h2>Game app</h2></div></header>'+
+ '<small>Settings</small><h2>Game app</h2></div></header>'+
  '<article><strong>Keep level '+level+'</strong><p>Download a save before switching apps. The Home Screen app can have its own storage. If progress is missing, import your save there.</p>'+
  '<button class="secondary" data-action="saves">Save &amp; recovery</button></article>'+
  '<div data-install-options>'+options()+'</div>'+

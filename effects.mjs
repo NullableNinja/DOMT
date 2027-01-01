@@ -1,5 +1,6 @@
 // Rendering only. Consume resolved engine frames, without changing tiles or random seeds.
 import {materialTone} from './art.mjs';
+import {pieceBurst,BURST_MS} from './looks.mjs';
 const paper=['#ff6858','#4bc2fe','#ffcc4b','#a3df50','#cf96ff','#fff0ce'];
 const cream='#fff0c2',gold='#ffbc45',rose='#fb6558',mint='#8be1c5';
 const bossPalette=['#ff7940','#f1bb70','#ce90ff','#b0ed87','#ff8298'];
@@ -51,13 +52,14 @@ function stage(board,shell,gem){
     return {x:b.left+b.width/2-r.left,y:b.top+b.height/2-r.top,size:b.width,el};
   };
   const cells=new Map(Array.from(board.querySelectorAll('.cell[data-i]'),el=>[+el.dataset.i,coords(el)]));
-  const point=i=>cells.get(i),size=point(0)?.size||w/8;
-  const center={x:w/2,y:h-w/2};
+  // Corner cells may be cropped away, and a board may be taller than it is wide.
+  const point=i=>cells.get(i),size=[...cells.values()].find(c=>c.size)?.size||w/8;
+  const top0=h-rect.height,center={x:w/2,y:h-rect.height/2};
   const goals=Array.from(hud?.querySelectorAll('.goals .goal')||[],el=>({...coords(el.querySelector('.goalicon')||el),kind:el.dataset.goalKind}));
   const boss=coords(hud?.querySelector('.boss-hud :is(.creature,.employee,.staff-art)')||hud?.querySelector('.boss-hud'));
   const canvas=document.createElement('canvas');
   const ctx=canvas.getContext('2d');
-  const scale=Math.min(window.devicePixelRatio||1,1.5);
+  const scale=Math.min(window.devicePixelRatio||1,document.documentElement?.classList?.contains('easy')?1:1.5);
   let end=0,count=0,bits=0;
   const jobs=[],animations=[];
   function draw(at,duration,fn){
@@ -67,6 +69,7 @@ function stage(board,shell,gem){
   }
   function tween(el,frames,duration,delay=0,easing='linear'){
     if(!el?.animate)return;
+    el.closest?.('.cell')?.setAttribute('data-fx','');
     const anim=el.animate(frames,{duration,delay,easing,fill:'both'});
     animations.push(anim);end=Math.max(end,duration+delay);
   }
@@ -151,7 +154,7 @@ function stage(board,shell,gem){
     timer=setTimeout(dispose,end+100);
     raf=requestAnimationFrame(step);
   }
-  return {layer,w,h,size,center,goals,boss,point,draw,tween,sticker,scatter,ring,run,gem};
+  return {layer,w,h,top:top0,size,center,goals,boss,point,draw,tween,sticker,scatter,ring,run,gem};
 }
 
 // A stitched ribbon follows the same quadratic curve as the flying paper.
@@ -194,7 +197,7 @@ function creasedBlast(f,p,radius,at,color=gold){
 function dart(f,p,type,at){
   const row=type==='row',s=f.size;
   for(const sign of [-1,1]){
-    const length=row?(sign<0?p.x:f.w-p.x):(sign<0?p.y-f.h+f.w:f.h-p.y);
+    const length=row?(sign<0?p.x:f.w-p.x):(sign<0?p.y-f.top:f.h-p.y);
     const dx=row?length*sign:0,dy=row?0:length*sign;
     const angle=(row?sign<0:sign>0)?180:0;
     const rocket=f.sticker(p,s*1.25,f.gem(0,type));
@@ -298,7 +301,7 @@ function specialDelivery(f,e,p,q,at){
       c.translate(q.x,q.y);if(e.payload==='col')c.rotate(Math.PI/2);
       c.globalAlpha=Math.sin(t*Math.PI);
       c.setLineDash([s*.13,s*.15]);
-      line(c,{x:-f.w,y:0},{x:f.w,y:0},gold,Math.max(2,s*.05));
+      line(c,{x:-f.h,y:0},{x:f.h,y:0},gold,Math.max(2,s*.05));
     });
   }
   f.scatter(p,9,s*.83,55+at,[mint,cream],290);
@@ -477,7 +480,7 @@ export async function playPowers(events,board,shell,gem,enabled=true){
     if(combo==='barrage'||combo==='crossfire')creasedBlast(f,p,f.size*1.26,5,rose);
     if(combo==='confetti-storm'){
       for(let i=0;i<4;i++){
-        const corner={x:i%2?f.w:0,y:i<2?f.h-f.w:f.h};
+        const corner={x:i%2?f.w:0,y:i<2?f.top:f.h};
         f.scatter(corner,16,f.w*.42,285+i*38,paper,530);
       }
     }
@@ -683,7 +686,10 @@ function matchBurst(f,frame,before){
       {transform:q?transform(q.x-p.x,q.y-p.y,52,.17):'perspective(100px) rotateY(78deg) rotate(-20deg) scale(.45)',opacity:0}
     ],182,0,'ease-in');
     if(!q&&!tile?.p&&frame.indices.length<=9&&rank<5)traceElement(f,p,tile?.c,rank++);
-    if(!q)f.scatter(p,(frame.indices.length>15?2:5)+Math.min(chain-1,2),f.size*(.48+.055*chain),54,[color,color,cream],305);
+    // A match effect from the shop takes the place of the paper scraps.
+    const look=q?null:pieceBurst(color,i+(frame.chain||1)*64);
+    if(look)f.draw(44,BURST_MS,(c,t)=>{c.translate(p.x,p.y);look(c,t,f.size)});
+    else if(!q)f.scatter(p,(frame.indices.length>15?2:5)+Math.min(chain-1,2),f.size*(.48+.055*chain),54,[color,color,cream],305);
   }
   const old=before?.obstacles||[];
   for(let i=0;i<old.length;i++){
@@ -703,7 +709,7 @@ function matchBurst(f,frame,before){
   }
 }
 function attack(f,frame){
-  const s=frame.state,from=f.boss||{x:f.center.x,y:f.h-f.w};
+  const s=frame.state,from=f.boss||{x:f.center.x,y:f.top};
   const color=bossPalette[s.boss%bossPalette.length]||rose;
   f.ring(from,f.size*.8,0,color,240);
   f.tween(from.el,[{transform:'rotate(0deg)'},{transform:'rotate(-11deg) scale(1.21)'},{transform:'rotate(7deg) scale(.91)'},{transform:'rotate(0deg)'}],310);
@@ -840,7 +846,7 @@ export async function playFold(kind,frame,board,shell,gem,enabled=true){
   const foldFill=['#e7be80','#fff0be'];
   if(!p||!origin){f.run();return}
   const focus=q?mid(p,q):p;
-  const t0=f.h-f.w;
+  const t0=f.top,tall=f.h-f.top;
   if(kind==='copy'||kind==='fusion'){
     if(!q){f.run();return}
     const fusion=kind==='fusion',end=fusion?focus:q;
@@ -906,7 +912,7 @@ export async function playFold(kind,frame,board,shell,gem,enabled=true){
   }else if(kind==='tear'){
     const x=origin.x;
     f.draw(0,510,(c,t)=>{
-      const blade=t0+f.w*bounded(t*1.34),length=blade-t0;
+      const blade=t0+tall*bounded(t*1.34),length=blade-t0;
       const end=Math.max(1,Math.floor(length/s*7));
       c.globalAlpha=bounded((1-t)*3);
       for(const sign of [-1,1]){
@@ -925,7 +931,7 @@ export async function playFold(kind,frame,board,shell,gem,enabled=true){
     });
     for(const i of indices){
       const spot=f.point(i);if(!spot)continue;
-      f.scatter(spot,6,s*.86,Math.max(0,355*(spot.y-t0)/f.w),[cream,gold,rose],325);
+      f.scatter(spot,6,s*.86,Math.max(0,355*(spot.y-t0)/tall),[cream,gold,rose],325);
     }
   }
   f.run();

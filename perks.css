@@ -6,7 +6,7 @@ div[data-benefit]{width:100%;min-width:0;display:grid;grid-template-columns:minm
 [data-benefit]{font-family:var(--copy-font)}
 body[data-page=benefits] #main{max-width:620px;margin:0 auto}
 /* Cream stock for everything that holds information. */
-#app [data-benefit] :is(.eb-card,.eb-case,.eb-track>div,.eb-album>*,.eb-slip,.sb-choice,.sb-log,.wk-strip,.wk-medals details,.sb-ledger>div){--ink:var(--dye);--muted:var(--dye2);--sb-muted:var(--dye2);color:var(--dye);background:var(--sheet);border:0;border-radius:8px;box-shadow:0 3px 0 var(--edge),0 6px 12px #0e071340;text-shadow:none}
+#app [data-benefit] :is(.eb-case,.eb-track>div,.eb-album>*,.eb-slip,.sb-choice,.sb-log,.wk-strip,.wk-medals details,.sb-ledger>div){--ink:var(--dye);--muted:var(--dye2);--sb-muted:var(--dye2);color:var(--dye);background:var(--sheet);border:0;border-radius:8px;box-shadow:0 3px 0 var(--edge),0 6px 12px #0e071340;text-shadow:none}
 #app [data-benefit] :is(b,strong,small,p,span){text-shadow:none}
 #app [data-benefit] :is(h1,h2,.sb-idbody strong){font-family:var(--title-font)!important;font-weight:800;letter-spacing:-.01em}
 [data-benefit] :focus-visible{outline:3px solid var(--sun);outline-offset:2px}
@@ -15,31 +15,11 @@ body[data-page=benefits] #main{max-width:620px;margin:0 auto}
 #app [data-benefit] :is(.eb-h,.sb-head)>div,#app .wk-page>header h1{flex:0 1 auto;margin:0;padding:11px 18px 8px;border-radius:8px;background:var(--red);box-shadow:0 4px 0 var(--redd);color:#fff}
 #app [data-benefit] :is(.eb-h,.sb-head) h1,#app .wk-page>header h1{margin:0;color:#fff;font-size:clamp(21px,6vw,27px);line-height:1.08}
 #app [data-benefit] :is(.eb-h,.sb-head) small{display:none}
-#app [data-benefit] :is(.eb-back,.sb-head button,.wk-page>header button,.eb-banner button){flex:none;display:grid;place-items:center;width:48px;height:48px;padding:0 0 4px;border:0;border-radius:50%;background:var(--key);color:var(--on);box-shadow:0 3px 0 var(--keyd);font:800 30px/1 var(--title-font)}
+#app [data-benefit] :is(.eb-back,.sb-head button,.wk-page>header button){flex:none;display:grid;place-items:center;width:48px;height:48px;padding:0 0 4px;border:0;border-radius:50%;background:var(--key);color:var(--on);box-shadow:0 3px 0 var(--keyd);font:800 30px/1 var(--title-font)}
 /* Directory */
 .eb-main{padding-bottom:28px}
-.eb-banner{aspect-ratio:auto;border:0;border-radius:10px;min-height:128px;box-shadow:0 4px 0 #062b2a,0 12px 20px #0e071366}
-.eb-banner:before{background:linear-gradient(104deg,#002828 6%,#052f2ecc 34%,transparent 62%)}
-.eb-banner small{display:none}#app .eb-banner h1{color:#fff2d4;font-size:clamp(30px,9vw,44px);line-height:1;text-shadow:0 3px 0 #062b2a}
-#app .eb-banner button{left:auto;right:12px;top:12px;background:#35273d;color:#fff8ea;box-shadow:0 3px 0 #140c19}
-#app .eb-tabs{margin:16px auto 10px;gap:0;padding:4px;border:0;border-radius:12px;background:var(--keyd);box-shadow:none}
-#app .eb-tabs button{min-height:44px;border-radius:9px;color:#fff8ea;font:800 16px/1 var(--copy-font)}
-[data-theme=light] #app .eb-tabs button{color:#2e1d2f}
-#app .eb-tabs button[aria-pressed=true]{background:var(--sun);color:var(--dye);box-shadow:0 2px 0 var(--sund)}
-#app .eb-sub{margin:10px 4px 16px;color:var(--on2);font-size:15px;font-weight:700;text-align:left}
-#app .eb-grid{gap:12px}
-#app .eb-card{min-height:136px;padding:12px 8px 12px;justify-content:flex-start;gap:6px}
-#app .eb-card:after{display:none}
-#app .eb-card b{font:800 18px/1.1 var(--title-font);letter-spacing:-.01em;color:var(--dye)}
-#app .eb-card small{margin-top:4px;color:var(--dye2);font-size:14px;font-weight:800}
-.eb-art{width:72px;height:66px}.eb-art>:is(.creature,.sb-pip,.gem,.folio-icon,.eb-foil){width:66px;height:66px}
 /* This week's two events lead. */
-#app [data-benefit] .eb-card:is(.eb-employee,.eb-revenge){background:var(--red);box-shadow:0 4px 0 var(--redd),0 8px 14px #0e071359}
-#app [data-benefit] .eb-card.eb-employee.eb-employee{background:#0a746b;box-shadow:0 4px 0 #04453f,0 8px 14px #0e071359}
-#app [data-benefit] .eb-card:is(.eb-employee,.eb-revenge) :is(b,small){color:#fff8ea}
-#app [data-benefit] .eb-card.eb-campaign{min-height:84px;padding:10px 16px;background:var(--sun);box-shadow:0 4px 0 var(--sund)}
 #app .eb-campaign small{color:#5b3410}.eb-campaign:before{color:var(--dye);font-weight:800}
-#app .eb-links{gap:10px}#app .eb-links button:not(.domt-install-link){min-height:48px;border:0;border-radius:12px;background:var(--key);color:var(--on);box-shadow:0 3px 0 var(--keyd);font:800 16px/1.1 var(--copy-font)}
 .eb-notice{border:0;border-radius:8px;background:var(--sun);color:var(--dye);font-size:15px;min-height:44px}#app .eb-notice button{color:var(--dye);min-height:44px;font-size:15px}
 /* Detail pages */
 #app .eb-scene{padding:18px;border-radius:10px;background:#0a746b;box-shadow:0 4px 0 #04453f,0 12px 20px #0e071359}.eb-scene:after{display:none}
@@ -98,12 +78,7 @@ body[data-page=benefits] #main{max-width:620px;margin:0 auto}
 /* Install */
 .domt-install-link{min-height:56px;border:0;border-radius:12px;background:#0a746b;color:#fff8ea;box-shadow:0 4px 0 #04453f;font:800 17px/1.1 var(--copy-font)}
 .dialog .domt-install h2{font-family:var(--title-font)}.domt-install header small{letter-spacing:0;text-transform:none;font-size:14px}
-@media(max-width:365px){#app .eb-card b{font-size:16px}#app .eb-card small{font-size:13px}#app .wk-strip{flex-wrap:nowrap}}
-@media(min-width:495px){#app .eb-card{justify-content:flex-start;min-height:104px;padding:12px 14px}}
-@media(prefers-reduced-motion:no-preference){
- html:not(.still) .eb-grid>.eb-card{animation:dk-pop .32s var(--pop) backwards}
- .eb-grid>:nth-child(2){animation-delay:.04s!important}.eb-grid>:nth-child(3){animation-delay:.08s!important}.eb-grid>:nth-child(4){animation-delay:.12s!important}.eb-grid>:nth-child(n+5){animation-delay:.16s!important}
-}
+@media(max-width:365px){#app .wk-strip{flex-wrap:nowrap}}
 /* One tab bar and top bar for every page. */
 body:not([data-page=map]) #app .navigation{background:#1c1323;border-color:#0000;box-shadow:0 -6px 16px #0e071359}
 body:not([data-page=map]) #app .navigation button{border:0;background:none;color:#eadcea;font-family:var(--copy-font);box-shadow:none}

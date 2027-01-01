@@ -5,7 +5,7 @@ export const machines=['row','plane','prism','bomb','kite','fan','stamp','crane'
 export const lessons=[...machines,'col','slime','foil'];
 const basics={
  intro:['Swap neighbors','Drag one tile onto its neighbor or tap two neighbors. Match at least three of the same shape. The number at the top is your move budget.'],
- socket:['Ready to fire','Teal circle and play tab? Tap it to fire. Numbered patches are obstacles. Hit them to peel off layers.'],
+ socket:['Ready to fire','Teal circle and play tab? Tap it to fire.'],
  mix:['Special delivery','Swipe two powers together. The plane carries a rocket to a target, then fires along the direction of its nose.'],
  cargo:['Out for delivery','Match under a parcel to lower it to an exit. It cannot be swapped.'],
  current:['Conveyor','Arrows move this strip one step after every turn. Set up a match where the pieces will land.'],
@@ -79,7 +79,7 @@ export function school(s,tab){
  (tab==='library'?'<div class="sh-list">'+[...Object.keys(basics),...Object.keys(OBSTACLES)].map(k=>'<article class="sh-card">'+card(k)+'</article>').join('')+'</div>':
  tab==='folds'?'<p class="sh-note">One free fold per board, from level 5. Tap one to try it.</p><div class="sh-list">'+Object.keys(FOLDS).map(k=>'<button class="sh-card" data-action="test-fold" data-id="'+k+'">'+card('fold-'+k)+'<em>Try</em></button>').join('')+'</div>':
  tab==='mix'?'<article class="sh-card sh-feature"><div>'+gem(0,'plane')+'<b aria-hidden="true">+</b>'+gem(2,'row')+'</div><h2>Special delivery</h2><p>Swipe the plane into the rocket. It carries the rocket to the best line and launches it there.</p><button class="tb-go" data-action="try-pair" data-a="plane" data-b="row">Fly the rocket</button>'+plain('pairs','All combinations')+'</article>':
- '<p class="sh-note">'+(done?done+' of '+lessons.length+' signed off.':lessons.length+' tiny lessons. Your own case stays saved.')+'</p><button class="tb-go" data-action="lesson" data-id="'+next+'">'+(done>=lessons.length?'Start again':done?'Next lesson':'Start training')+'</button>'+
+ '<p class="sh-note">'+(done?done+' of '+lessons.length+' signed off.':lessons.length+' tiny lessons. Your own level stays saved.')+'</p><button class="tb-go" data-action="lesson" data-id="'+next+'">'+(done>=lessons.length?'Start again':done?'Next lesson':'Start training')+'</button>'+
  '<div class="sh-list">'+lessons.map((p,i)=>'<button class="sh-card'+(s.certified[p]?' done':'')+'" data-action="lesson" data-id="'+p+'" aria-label="Lesson '+(i+1)+', '+lesson(p)[0]+(s.certified[p]?', signed off':'')+'">'+card(p)+'<em>'+(s.certified[p]?'✓':i+1)+'</em></button>').join('')+'</div>')+'</section>'
 }
 
