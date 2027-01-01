@@ -15,12 +15,12 @@ const make=(highest,day=D,open)=>{const s={coins:0,highest,stars:Object.fromEntr
  if(open)s.schedule={open};init(s);today(s,day);prepareExtras(s);prepBenefits(s);prepSchedule(s);for(const k of ['seen','certified','finds','records','stamps'])s[k]??={};s.note=prepEvents(s,day);takeNews();return s};
 const all={wins:9,spare:1,stars:99,rockets:99,planes:99,poppers:99,fired:99,pairs:99,pieces:999,skills:99,cascade:1,color0:99,color1:99,color2:99,color3:99,color4:99};
 
-// Nothing before level 24. Then a different set every day, and nobody is asked for what they do not have.
-assert.equal(goalView(make(23,D,{tools:7}),D),null);
+// Nothing before level 31. Then a different set every day, and nobody is asked for what they do not have.
+assert.equal(goalView(make(30,D,{tools:7}),D),null);
 {const seen=new Set();
- for(const h of [24,40,70,400,5000]){let last=[];for(let d=D;d<D+60;d++){
-  const s=make(h,d,h<30?{tools:7,card:13}:undefined),g=pickGoals(s,d);assert.equal(new Set(g).size,3);g.forEach((k,i)=>{seen.add(k);if(i)assert.notEqual(k,last[i],'two days in a row')});last=g;
-  if(h<50)assert.ok(!g.includes('pairs')&&!g.includes('poppers'));if(h<30)assert.ok(!g.includes('skills'));
+ for(const h of [31,40,70,400,5000]){let last=[];for(let d=D;d<D+60;d++){
+  const s=make(h,d,h<36?{tools:7,card:13}:undefined),g=pickGoals(s,d);assert.equal(new Set(g).size,3);g.forEach((k,i)=>{seen.add(k);if(i)assert.notEqual(k,last[i],'two days in a row')});last=g;
+  if(h<50)assert.ok(!g.includes('pairs')&&!g.includes('poppers'));if(h<36)assert.ok(!g.includes('skills'));
   const html=goalsCard(s,draw,d),small=goalsCard(s,draw,d,true);assert.equal(small.match(/<li/g).length,3);assert.ok(small.length<html.length);assert.doesNotMatch(small,/undefined|NaN|null|tb-bar/);assert.doesNotMatch(html,/undefined|NaN|null|daily puzzle|race|shift|contest|game/i);assert.equal(html.match(/<li/g).length,3);assert.equal(goalTicks(s,d).match(/<i/g).length,3);
  }}
  assert.ok(seen.size>=14);

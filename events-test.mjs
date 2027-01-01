@@ -91,9 +91,9 @@ assert.deepEqual([grade(0)[1],grade(30)[1],grade(50)[1],grade(90)],[100,50,25,nu
  const more=clone(old);finishLevel(more,end(),1,at(2027,1,6));assert.ok(keepsEvents(old,more));assert.ok(!keepsEvents(more,old));assert.ok(keepsEvents({},old));assert.ok(!keepsEvents(old,{}));
 }
 // Arrivals. The goals open at their level without a card. Anyone who knew the busier office gets one card about the change.
-{for(const s of [base(1500),base(30)]){load(s,at(2027,1,4));assert.ok(isOpen(s,'card')&&isOpen(s,'goals'));assert.equal(dueIntro(s),null);assert.ok(newsDue(s));s.events.met=2;assert.ok(!newsDue(s))}
+{for(const s of [base(1500),base(31)]){load(s,at(2027,1,4));assert.ok(isOpen(s,'card')&&isOpen(s,'goals'));assert.equal(dueIntro(s),null);assert.ok(newsDue(s));s.events.met=2;assert.ok(!newsDue(s))}
  const seen=base(1500);load(seen,at(2027,1,4));seen.events.met=true;delete seen.events.done;prepEvents(seen,at(2027,1,4));assert.ok(newsDue(seen));
- const young=base(30);young.schedule={open:{shuffle:3,tools:7,card:13,staff:19}};load(young,at(2027,1,4));assert.ok(!newsDue(young));assert.ok(isOpen(young,'goals'));
+ const young=base(31);young.schedule={open:{shuffle:3,tools:7,card:13,staff:19}};load(young,at(2027,1,4));assert.ok(!newsDue(young));assert.ok(isOpen(young,'goals'));
 }
 // The page: at most one red button, nothing that reads as loss or pressure, at any stage of the schedule.
 for(let open=2;open<=SCHEDULE.length;open++)for(const d of [new Date(2027,0,6),new Date(2027,0,9)]){

@@ -64,11 +64,11 @@ function play(to,spaced=false){
  return {s,intros,interruptions};
 }
 for(const spaced of [false,true]){
- const {s,intros}=play(170,spaced);
+ const {s,intros}=play(190,spaced);
  assert.deepEqual(intros.map(x=>x[0]),carded.map(f=>f.id),'every feature with a card arrives once, in order');
  assert.ok(ids.every(id=>isOpen(s,id)));
- // The start stays roomy: three cards by level 28, where there used to be four.
- assert.ok(intros.filter(x=>x[1]<=28).length<=3);assert.ok(intros.find(x=>x[0]==='card')[1]<=14);
+ // The first hundred levels stay calm: nine features, five cards, far apart.
+ assert.ok(SCHEDULE.filter(f=>f.at<=100).length<=9);const early=intros.filter(x=>x[1]<=100);assert.ok(early.length<=5);for(let i=1;i<early.length;i++)assert.ok(early[i][1]-early[i-1][1]>=10);
  for(const [i,[id,l]] of intros.entries()){
   assert.ok(calmLevel(l)&&makeLevel(l).boss===null,id+' at '+l);
   if(i)assert.ok(l-intros[i-1][1]>=GAP,id+' came '+(l-intros[i-1][1])+' levels after '+intros[i-1][0]);
@@ -86,20 +86,20 @@ for(const spaced of [false,true]){
  const doors=thingsPage(s,draw)+staffDoors(s,draw);assert.equal(doors.match(/dr later/g).length,7);assert.match(doors,/Collection<\/b><small>Opens at level \d+</);
  assert.ok(closedFeature(s,{action:'events'}));
  for(const f of SCHEDULE)assert.equal((laterCard(s,f,draw,'').match(/<button/g)||[]).length,1);
- s.schedule.open.shredder=29;s.highest=32;
+ s.schedule.open.shredder=37;s.highest=40;
  assert.equal(closedFeature(s,{action:'events'}),null);assert.equal(closedFeature(s,{action:'eb-open',view:'assist'}),null);
 }
 // Shuffle and Payday open at their level without a card, and nothing new goes into the save.
-{const s=load(base(2));s.schedule={open:{}};for(const [l,open] of [[2,[]],[3,['shuffle']],[20,['shuffle']],[21,['shuffle','payday']],[24,QUIET_START]]){s.highest=l;assert.deepEqual(QUIET_START.filter(id=>isOpen(s,id)),open)}
- assert.deepEqual(s.schedule,{open:{}});s.highest=12;assert.equal(opensText(s,'goals'),'Opens at level 24');assert.equal(opensText(s,'payday'),'Opens at level 21');assert.equal(opensAt(s,'shuffle'),null);}
-// Players part way through the earlier order get the clock as their next card and keep the rest.
+{const s=load(base(2));s.schedule={open:{}};for(const [l,open] of [[2,[]],[3,['shuffle']],[12,['shuffle']],[20,['shuffle','card']],[21,['shuffle','card','payday']],[31,['shuffle','card','payday','goals']],[141,QUIET_START]]){s.highest=l;assert.deepEqual(QUIET_START.filter(id=>isOpen(s,id)),open)}
+ assert.deepEqual(s.schedule,{open:{}});s.highest=12;assert.equal(opensText(s,'goals'),'Opens at level 31');assert.equal(opensText(s,'payday'),'Opens at level 21');assert.equal(opensAt(s,'shuffle'),null);}
+// Players part way through the earlier order keep everything they had, get the clock without a card, and wait their turn for the rest.
 {const old=[['shuffle',3],['tools',9],['staff',16],['payday',23],['shredder',29],['streak',36],['hq',43],['gold',49],['stamps',57],['seals',64],['trips',72],['mail',78],['daily',86],['races',93],['events',102],['shifts',109],['card',116],['games',123],['goals',129]];
  for(let n=1;n<old.length;n++){
   const s=load(base(old[n-1][1]+1));s.schedule={open:Object.fromEntries(old.slice(0,n))};prepSchedule(s);assert.ok(validSchedule(s));
   for(const [id] of old.slice(0,n))assert.ok(isOpen(s,id));
   const first=carded.find(f=>!isOpen(s,f.id));if(!first)continue;
-  for(let l=s.highest,found=0;l<s.highest+40&&!found;l++){const t={...s,highest:l,journey:null},f=dueIntro(t);if(f){assert.equal(f.id,first.id);assert.ok(l-old[n-1][1]>=GAP);found=1}}
-  if(n>1&&n<17)assert.equal(first.id,'card');if(n>=17)assert.ok(!first||first.id!=='races');
+  for(let l=s.highest,found=0;l<s.highest+160&&!found;l++){const t={...s,highest:l,journey:null},f=dueIntro(t);if(f){assert.equal(f.id,first.id);assert.ok(l-old[n-1][1]>=GAP);found=1}}
+  if(s.highest>=13)assert.ok(isOpen(s,'card'));
  }}
 // Quiet prizes are paid in full and listed later.
 {const noisy=load(base(29)),quiet=load(base(29));quiet.schedule={open:{}};

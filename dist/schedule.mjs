@@ -1,29 +1,31 @@
 // When each feature around the board arrives. Every badge, toast, tab and prompt asks isOpen().
 // Board rules and paper folds are taught by the levels and are not listed here.
 import {quietKey} from './labels.mjs';
+// The first hundred levels belong to the board. Nine features open in them, five with a card.
 export const SCHEDULE=[
  ['shuffle',3,'Shuffle'],
  ['tools',7,'Desk tools'],
  ['card',13,'Punch clock'],
- ['staff',19,'Coworkers'],
  ['payday',21,'Payday'],
- ['goals',24,'Today’s goals'],
+ ['staff',22,'Coworkers'],
+ ['goals',31,'Today’s goals'],
  // The Shredder's old place and its old save key. It opens the Case of the Week.
- ['shredder',29,'Case of the Week'],
- ['streak',36,'Super Confetti'],
- ['hq',43,'Headquarters'],
- ['gold',49,'Golden Paper'],
- ['stamps',57,'Bonus cases'],
- ['seals',64,'Gold seals'],
- ['trips',72,'Courier trips'],
- ['mail',78,'Night Mail'],
- ['daily',86,'Case of the Day']
+ ['shredder',37,'Case of the Week'],
+ ['streak',53,'Super Confetti'],
+ ['hq',68,'Headquarters'],
+ ['stamps',101,'Bonus cases'],
+ ['gold',108,'Golden Paper'],
+ ['seals',121,'Gold seals'],
+ ['trips',128,'Courier trips'],
+ ['daily',141,'Case of the Day'],
+ ['mail',148,'Night Mail']
 ].map(([id,at,name])=>({id,at,name}));
 // Modes that have left the menus. Saves keep their marks, so one could return where it was.
 export const RETIRED=['races','events','shifts','games'];
 // These explain themselves, so they open at their level without a card of their own.
-// Shuffle is a labelled button. Today's goals are three ticks on the punch clock. The first Payday is the next stop on the path after the second boss.
-export const QUIET_START=['shuffle','payday','goals'];
+// Shuffle is a labelled button. The punch clock says "Punch in" and explains itself when tapped, and today's goals are
+// three ticks on it. Payday and the bonus cases are stops on the path. Gold seals and the Case of the Day say what they are.
+export const QUIET_START=['shuffle','card','payday','goals','stamps','seals','daily'];
 const BY_ID=Object.fromEntries(SCHEDULE.map(f=>[f.id,f]));
 // Levels between two introductions, even when one had to wait.
 export const GAP=6;
@@ -34,13 +36,6 @@ export const calmLevel=n=>![0,1,5].includes(n%10);
 // A save without one follows the old rules: Shuffle from level 3 and the rest of the office from level 4.
 export function prepSchedule(s){
  if(s.schedule===undefined||!validSchedule(s))s.schedule={open:Object.fromEntries(SCHEDULE.filter(f=>s.highest>=(f.id==='shuffle'?3:4)).map(f=>[f.id,0]))};
- catchUp(s);
-}
-// Added after the first schedule. Anyone with the whole old office, or far past its level, has it at once.
-const ADDED=['card'],PAST=200;
-function catchUp(s){
- const open=s.schedule.open,old=SCHEDULE.filter(f=>!ADDED.includes(f.id));
- if(s.highest>PAST&&open.shifts!==undefined||old.every(f=>open[f.id]===0))for(const id of ADDED)open[id]??=0;
 }
 const plain=x=>!!x&&typeof x==='object'&&Object.getPrototypeOf(x)===Object.prototype;
 export function validSchedule(s){

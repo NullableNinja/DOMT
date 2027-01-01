@@ -39,7 +39,7 @@ assert.equal(CARD[0][0],2);
 {const s=make(150),m=monthOf(dayIndex(date(9)));s.events.cards[m]={d:0b111,p:1,g:[0,0,0]};assert.ok(validEvents(s));const before=JSON.parse(JSON.stringify(s));
  assert.equal(cardView(s,dayIndex(date(9))).list.length,3);assert.match(prepEvents(s,dayIndex(date(9))),/\+20 coins$/);assert.equal(s.coins,20);assert.equal(prepEvents(s,dayIndex(date(9))),'');
  finishLevel(s,win,1,dayIndex(date(9)));assert.equal(cardView(s,dayIndex(date(9))).list.length,4);assert.ok(keepsEvents(before,s)&&!keepsEvents(s,before));}
-// Today's goals: three ticks on the clock and the list behind it, from level 24.
+// Today's goals: three ticks on the clock and the list behind it, from level 31.
 {const s=make(34,{tools:7,card:13,staff:19,shredder:29});const html=punchClock(s,{date:date(5)});assert.match(html,/0 of 3 goals done/);assert.equal(html.match(/<i><\/i>/g).length,3);const sheet=punchSheet(s,draw,date(5));assert.match(sheet,/Today’s goals/);assert.doesNotMatch(sheet+html,/[Ss]hredder|Case of/);
  const home=homeView(s,draw,{clock:html});assert.equal(home.match(/data-action="punch"/g).length,1);assert.equal(homeView(s,draw).match(/punch/),null);}
 // It takes Payday's turn: no more cards early on than before.

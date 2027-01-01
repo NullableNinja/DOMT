@@ -21,25 +21,25 @@ Ten or more features were open by level 6, and several cards carried two or thre
 
 ## After
 
-| Level | Feature | Until then |
-|---|---|---|
-| 3 | Shuffle, no card. It is a labelled button | No button |
-| 7 | Tools and the shop | Gifts go in the desk and are counted on the card |
-| 13 | Punch clock on Home, with the time card | No stamps |
-| 19 | Coworker gauge and Staff | Hires wait and are named on the card |
-| 21 | Payday, no card. It is the next stop after the second boss | Rooms wait |
-| 24 | Today's goals, no card. Three ticks on the punch clock | No goals |
-| 29 | Case of the Week, at the top of Events | Nothing is collected. The save key is still `shredder` |
-| 36 | Super Confetti | Streak counts and the effect works, without labels |
-| 43 | HQ and Renovations | Repairs and coin finds wait |
-| 49 | Golden Paper | Kept quietly, count on the card |
-| 57 | Bonus cases and stamps | Cases wait |
-| 64 | Gold seals | Pays quietly if earned, count on the card |
-| 72 | Trips, wardrobe, profile | Tiles say when they open |
-| 78 | After Hours, Night Mail, Misprints | Letters wait |
-| 86 | Case of the Day | Row on Events says when it opens |
+| Level | Feature | Card | Until then |
+|---|---|---|---|
+| 3 | Shuffle | No, a labelled button | No button |
+| 7 | Tools and the shop | Yes | Gifts go in the desk and are counted on the card |
+| 13 | Punch clock on Home, with the time card | No, it says "Punch in" | No stamps |
+| 21 | Payday | No, the next stop after the second boss | Rooms wait |
+| 22 | Coworker gauge and Staff | Yes | Hires wait and are named on the card |
+| 31 | Today's goals | No, three ticks on the punch clock | No goals |
+| 37 | Case of the Week, at the top of Events | Yes | Nothing is collected. The save key is still `shredder` |
+| 53 | Super Confetti | Yes | Streak counts and the effect works, without labels |
+| 68 | HQ and Renovations | Yes | Repairs and coin finds wait |
+| 101 | Bonus cases and stamps | No, a stop on the path, first at 105 | Cases wait |
+| 108 | Golden Paper | Yes | Kept quietly, count on the card |
+| 121 | Gold seals | No, the level card states the extra goal | Pays quietly if earned |
+| 128 | Trips, wardrobe, profile | Yes | Tiles say when they open |
+| 141 | Case of the Day | No, a row on Events | The row says when it opens |
+| 148 | Night Mail, Misprints | Yes | Letters wait |
 
-That is the whole list. A new player meets their last feature at level 86, with 12 cards along the way. It used to be level 129 and 16 cards.
+The first 100 levels have nine features and five cards, 12 or more levels apart. They used to have 15 features and 13 cards. Nobody loses a feature they already had: an opened one stays in `save.schedule.open`.
 
 Retired: Redline's races (93), the two weekly contests (102), extra shifts (109) and mini games (123). `RETIRED` in `schedule.mjs` keeps their marks valid in saves. `retired.mjs` sends every old door and link to Events, and shows a run that was already going once, under Today, until it is finished. To bring one back, give it a row in `SCHEDULE`, its card in `intros.mjs` and its actions in `ACTIONS`, and drop it from `retired.mjs`.
 
@@ -59,7 +59,7 @@ What they gave is still there:
 - Never on a boss level or a level ending in 1 or 5.
 - Never when the next level opens with its own card (a new rule, fold or boss). It waits for the next calm level.
 - Always at least 6 levels after the previous introduction, even after a wait. So later ones can slide, and tab labels move with them.
-- Shuffle, Payday and Today's goals open at their level on their own (`QUIET_START`). They are never written to the save marker. Their two cards made room for the punch clock, so a new player sees three cards by level 28 instead of four.
+- The features marked No open at their level on their own (`QUIET_START`). They are never written to the save marker.
 - On levels 1–10 nothing opens over the board. New powers get a paper label (`labels.mjs`), and only the crate at 4, the fold at 5 and the boss at 10 open with a card.
 - Free-retry help after two losses is the one exception. It is only a button on the loss sheet.
 - The install link stays in the Drawer and never prompts.
