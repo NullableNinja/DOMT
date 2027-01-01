@@ -19,3 +19,4 @@ body[data-page=events]{background:var(--ground)}
 .dr-volume{margin-bottom:12px;padding:0 12px 12px;border-radius:10px;background:var(--sheet);color:var(--dye);box-shadow:0 4px 0 var(--edge)}.dr-volume:not([open]){padding-bottom:0}
 .dr-volume summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:52px;cursor:pointer;list-style:none}.dr-volume summary::-webkit-details-marker{display:none}
 .dr-volume summary b{font:800 18px/1.1 var(--title-font)}.dr-volume summary small{font:800 15px/1 var(--copy-font);color:var(--dye2)}
+.dr-art>.eb-rose:only-child{position:static;inset:auto;width:52px;height:52px;transform:none;margin:auto}
