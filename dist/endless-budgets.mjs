@@ -23,16 +23,16 @@ const files=[
  'ECXD2XKhOG0SF3OA6m4C0C6kB5eI0JE3M94REWgGEaEGEH2bN5VF3cP00H0PLEMD0MAKZB6iC6bC00NPeRC0O1bM0WH6OA6nL5SECnB2bCOo84R80PM6wFGfC6eD1MGKh84h1B0J4dD6M81PL6wK6RB4RG4MJ6g54pL6VI8X94kJ1PHGnK0PGCnBC098ZP5OL7cF2b400BMXOAeJ0VJ3MG3X92SG1N40EF6kG5QC4dL6tM2VE4XK6nI1SJ5SF3U180H4dHIlCAoK4EA6RA0RBASF6p8CwF4VA8MC1PD6nP0K', // 4701
  'O40Q5XNRKI2sCG0OHOJ2V42QI1QJ0OK7IA0MD4hNDXI1OH3MA6WC40K8wP2EG2IN7RQhQM3YK6cB2b1F0DGkQToL0WH7XG9YIHSN5YA4XB1OL3PK6mNPWD4PG3MJ3RLAgLAqJ6k3K092c50PEKnM2D72IA6nO3N98nD2U800E6eF4LNHQD0NA4X70MN6qE6g130I1VJ2LE1P74wFCkF8R94e62ND4S46V70EJ3cJ5WJUwH0VB4F86XHIZD3SN5PI8WAO0I5VD6n60PE4RJ1MD6gK4SE4MIDXPYRDIcM4RJaZ', // 4801
  'A4RE4nEIpE4064t1F082c84dOZeI4Q82IICnHTYFScD3j60OA6RI1VBERM2XQ3MH6eFGYJ6g540F80J8RAIRAIuI6OB6eC1MJCdD1NK1U54MN1GF4dN6wE0WGIR64XCIYK6YH6kD1U440M1PLMwL6YIURC2XL3YG2NA2IH6PC6w61VL40M8W8IRKAMJ1NC4gB5bAG0I4dL6uKGwA4XC2IJFwAHN72SKYnL3GF3MIDRL3jG6XM6MQcRB3YQDZ1J0D1O64dE2PB4m98YCOfC2ME0SF3GK3UK3IE40D4cI4eH6R', // 4901
- '------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------', // 5001
- '------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------', // 5101
- '------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------', // 5201
- '------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------', // 5301
- '------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------', // 5401
- '------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------', // 5501
- '------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------', // 5601
- '------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------', // 5701
- '------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------', // 5801
- '------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------', // 5901
+ 'G4OO3NIBXC4jC0P86m180NCwNLRM4G98VD8nJ4VEG0G3O6AYHcn8EUK3XL0QJ3O74hI3bH5jD1P6K0CDXH2WJ8wI8jN00D1NEDIH9LCIL8IkF6bA2MD3n7KEO7PJ7hG1O76VF40D2QGCn90QG40H4QLcoJCd64kJ7QI6kKCWA2WIFXF0RM0KD8WC1N82OH1OG5kKFf170H2dL9XH6jG4bO3SE1OMEv80FB6RD6nG6wP1VI6QFKf91N92P82bBCf2U0EK0D1WG4eD0ZA4UN7aB4jG6tDIQDHVA4UIAXJHeI0T', // 5001
+ '80FDAwG3jI1H600GJPP3QLLXA2XM2JO6jH3YG6tE2PA2V94KC6fI8eEIeH4YI49EYV71OF4j82WO5W440K3FA8nF2g70FIMXF2UJHOI6jH8dD1QH2d940F0QL6bMDPH1OJ3UB6d5F094eHCfKWnHEoN3JB5OB6kC1UC1PG4d50FF6XB2RA4YA0FK3S72bPMn370K9XA0QD1QDXgPCHM8RN5YJ1UM9VE4u62JR4072WMjfN2E64KD2Y76W70OL7PJ2V570A0QA0RLIKA4UE8gF2UI2bB6jN5dDR0J3mHQwFCq', // 5101
+ 'G6bJ1NL1OH3bH4W1c0M7dI7XB4wD4K94OPJgD3OF3j700B4k7CRD1QKGeD2gF3O8AW90OJC01R0C4W82RI3mQNwJ0QO2J90NH1OL7kG1PB4KC1QG8nL8XD4Y98MH1NODeE4jM1VFAM6g0D6m5CnN2gN6VI4VE1OJJb52FA0PF2WF1QHHeF8YI3OFIg9MX93j72V930J4eB0QINXLYiA2JO5VG4wDc0J1P5Gu72JE7RJSwB4RDMcIHH74kE1U5Y0M6WFSwI8wCgnD0RJGUC4YI9e62UJKmGCRDGQJ3QA80K4M', // 5201
+ 'NKFDAwJcX72bB6wL3V130I1WB2XK4SJ3JA2YHCwCFfH3OA4dW40H7XLGwI6CC3O84SP3b86VFAX140740I3dNbwN0QGakC0SN1OCIMB4P96k30FJ6nGbUF6kH2JHINB1OA0O3K0A0PA2QG3dH3XA0PKYVE2YH1UC6kMCmD4bE1QF1QHHRE0QP3OI5YAY0J5cA4QE7XAV0L3QJ6nGKKIKPC2YK7HC2GK3OD8nB4eF3QN4dE0QC3OC1N74jG6tG6W1f0O1M6GQJAwD0YC2JB4p90UB1O96dE6P34OK5dKKnG6c', // 5301
+ 'D4UK7SG2V50O340JUPHY0D8wIJOL4Z94UC6gEIcE1OB7X30JFawC6mCMnKKLJCnC3YJ2UA2U9aYL9e30070QM1cB4RF6U7GZN5UL3b40FH1PD2WE4n9UdJIaH4UI0SO5cLAuL3V5O0A8nEELG3MK0KI8WD2SB2O83OQcRCQSHcXR40K1RF0Q94U82Y83OK1O140DYc72QB6XDAwI4SF3OHY0B4k80O82VG3JA6MD2dPVQEGPI6AJ3SE2bM6c80PK3V2U0F2dC0XB8cF3O96OI1O72b9KPGC082dJ1QHGwM4V', // 5401
+ 'O3OB0ND7KE1OD4W300B2ICAXECfL88H6QO5YE1OA6jC0PJ4k96LD0QL6wI0YD2JJ5SJEwI6t140H3VD2IH1QPPXH4ZI6bD4hP6wA2UB0PEKbE3QM1WC40F2gH4UHG0C0OE3b74dF1PBF0L5wERPGGYKU6L7YI6kD3b72JJ1PC2QK3d9CwJYNL3OK9hI1OF7V7Kn2K0HAeF6wH8nK4AL7bJ4h96kD5bJ8X96X20FE2XO4mM0JF8W60NBUfG6k8B0BEFHTe94RO4fL0X82JD1NO80AAeJ5VL3OH6wI4WK3XC4H', // 5501
+ 'QU4I5gK3b44U81VHCwFY0A2dF4eF0Q70FI6YJ6kE1O40FE5cE7RNVRE7RK0QF4KE1NKKkI1OM4e330H6nL1QL3cG8bN3OFGp92UM5WS69B6W50F94XB00G6aJ0ABiG74t74c340G6cA6XDKwINJF6bL8PM2YD6cI3bM1P50FI2dC6XE4eG6QF6bI7aD2UE1OJ1PA0VB408Cn72XC0QDSeC0SO5QE6QBMOK1PODML0eK5mH6i62JAc0C1OH5jQ1P7C0OFMJ8f94eMKRE2JJDSILW74cI6wH4dH3OA2dI4eJ4N', // 5601
+ 'C6jB70C4KG2b1N0N1VN4XD4mLDQL2gA2JF1ND4k8Mf95uI3OI6mL1QFAeLAHM7OB2YC5UG4kN40J1V5C040QPVMI2QN0066LLCRCOl54UK0PEAnC6XA6nF8bEAW92YLBw92PE7W100F4XC0Q90XC2gN7UE4gG1OC4jC4VDHLI3JH4mIBZIcgD8WF2YI5VOhJFO0A1PJ2dJEnNVkB0ZE4O80NJ1K72bCc096VKEPK3dO1VC0QOJOE6SD4KO5VC7RG2c180I5XE5X70PJUWIMwJMRG9m60FE4WF1QA6eNKoG0a', // 5701
+ 'E4J92YC0O72UJ4d1O0B2RH3QK4wJ2QG3JLU0I6t82UD4QE4WH0eA2dFKwO6Z82J80NGBRA2U3K09c0ACnFKoHRnF4LF8WJ7ZF5b66kMPM84KDiR8E0MDJE6bE4OI7aJcXG2KGNRD6RCU066wO9eNGXG4O76YA6dA6b30FOBX70QEEnNDiJ4k86UH1NCAuCc0J4k1K0BAnI6w8MwFGUL66C6ND2j92b64kD4H20FF4mM1VF2iI3OA4S86WF4c300H1PJ0QA3dL3eB4YO6bCAqVK4CCdC8mC8VJIwD2WJ1RIKU', // 5801
+ 'D3OI5hA2UJ5jLBRF6u500J8nCAMFIiK3OQ1NI3bRY012OJ1VG1WDKnP2eK2QIKPA1N82LJ3PD8X730D1WF6nJ4lKGZG3OG6YC1U42UD2WNMwA4UQVMK3XO2XK6j82NH6VNCm3X0E1PF2WA2WK1XJ0Y96V83N840C2U7Y0C2JI7X82dO7eO0RH3OI3YH4VN3UGIuJ6d170G3mG0wJ6aL3OF4g74cP5RA4PE6mI9eG2WG6wG2QN00F2g84bDIc86d180B4dJ3WB0RF4KG8cOFRI2bB1OF1PNeX44K46XD4oE0S', // 5901
  '------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------', // 6001
  '------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------', // 6101
  '------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------', // 6201
@@ -245,6 +245,107 @@ export const longEdits={
  4982:{giftPower:'crane'},
  4985:{extra:'seams'},
  4997:{giftPower:'crane'},
+ 5014:{giftPower:null},
+ 5031:{extra:'seams',amount:9},
+ 5045:{extra:'seams'},
+ 5049:{amount:9},
+ 5059:{extra:''},
+ 5063:{extra:''},
+ 5067:{extra:'seams'},
+ 5086:{giftPower:'crane'},
+ 5087:{amount:3},
+ 5104:{extra:'',amount:4},
+ 5105:{extra:'seams'},
+ 5121:{extra:'current',amount:9},
+ 5122:{extra:'',amount:1},
+ 5128:{giftPower:null},
+ 5132:{amount:4},
+ 5133:{extra:'wind',amount:9},
+ 5139:{amount:9},
+ 5164:{extra:'',amount:1},
+ 5177:{amount:9},
+ 5178:{extra:''},
+ 5185:{extra:'wind',amount:10},
+ 5206:{extra:'current'},
+ 5212:{extra:'wind',amount:9},
+ 5245:{extra:'',amount:3},
+ 5247:{extra:'seams'},
+ 5248:{extra:'',amount:3},
+ 5252:{giftPower:'col'},
+ 5266:{giftPower:'crane'},
+ 5268:{extra:'wind',amount:10},
+ 5272:{extra:'',amount:3},
+ 5303:{giftPower:'crane'},
+ 5317:{giftPower:'col'},
+ 5326:{giftPower:'crane'},
+ 5334:{extra:'seams',amount:9},
+ 5363:{giftPower:'crane'},
+ 5386:{extra:'seams'},
+ 5388:{extra:'wind',amount:10},
+ 5396:{extra:'wind',amount:10},
+ 5405:{extra:''},
+ 5406:{extra:'wind',amount:10},
+ 5407:{amount:7},
+ 5409:{extra:'',amount:3},
+ 5427:{extra:'wind'},
+ 5438:{extra:'',amount:1},
+ 5455:{extra:'wind',amount:10},
+ 5456:{amount:10},
+ 5458:{amount:7},
+ 5459:{amount:11},
+ 5465:{extra:'seams'},
+ 5481:{amount:9},
+ 5511:{amount:4},
+ 5517:{giftPower:'col'},
+ 5525:{extra:'wind'},
+ 5533:{extra:'',amount:1},
+ 5539:{amount:13},
+ 5542:{giftPower:'col'},
+ 5549:{amount:11},
+ 5578:{extra:'wind',amount:10},
+ 5601:{extra:'wind',amount:9},
+ 5607:{extra:'wind'},
+ 5612:{extra:''},
+ 5613:{extra:'',amount:3},
+ 5619:{extra:'wind',amount:11},
+ 5621:{extra:'',amount:3},
+ 5625:{extra:'',amount:1},
+ 5641:{extra:'current',amount:9},
+ 5645:{giftPower:'crane'},
+ 5648:{amount:9},
+ 5654:{extra:'current',amount:9},
+ 5658:{giftPower:null},
+ 5675:{giftPower:null},
+ 5678:{giftPower:'crane'},
+ 5707:{extra:'',amount:1},
+ 5714:{giftPower:null},
+ 5725:{amount:9},
+ 5729:{amount:14},
+ 5738:{extra:'',amount:3},
+ 5747:{extra:'seams',amount:10},
+ 5752:{extra:''},
+ 5765:{giftPower:'crane'},
+ 5788:{extra:'current',amount:10},
+ 5799:{extra:'',amount:1},
+ 5807:{amount:5},
+ 5812:{amount:7},
+ 5817:{giftPower:null},
+ 5843:{extra:''},
+ 5864:{extra:'',amount:1},
+ 5871:{extra:'seams',amount:9},
+ 5882:{extra:'',amount:1},
+ 5885:{extra:'seams'},
+ 5887:{extra:'seams',amount:10},
+ 5893:{giftPower:'col'},
+ 5914:{giftPower:'col'},
+ 5926:{extra:'seams'},
+ 5934:{extra:''},
+ 5936:{extra:'',amount:3},
+ 5953:{extra:'',amount:1},
+ 5967:{extra:'current'},
+ 5969:{amount:9},
+ 5970:{extra:'wind',amount:9},
+ 5974:{amount:4},
 };
 // Play keeps the older boards until every level has a deal. The tuner reads drafts.
 export const ready=!files.some(line=>line.includes('-'));
