@@ -55,6 +55,7 @@ import {headquarters,hotspot} from './hq.mjs';
 import {readSave,exportSave,encodeSave} from './transfer.mjs';
 import {standing,recap,showRecap,closeRecap} from './recap.mjs';
 import {refusal} from './refusal.mjs';
+import {frameBoard} from './pieces.mjs';
 import {prepBoard} from './progress.mjs';
 import {playFold} from './effects.mjs';
 import {COLORS,OBSTACLES,POWERS,BOSSES,REGIONS,makeLevel,move,legalMoves,suggest,ideas,bookFolds,foldMate,extendBoard,neighbors,isSolid,SHAPES,RECIPES,SHAPE_BY_ID,RECIPE_BY_ID,CAMPAIGN_LENGTH} from './engine.mjs';
@@ -848,7 +849,7 @@ function renderPlay(){
  const kicker=s.weekEvent?(s.practiceWeek?'Practice':s.weekEvent==='employee'?'Employee of the Week':'Redline’s Revenge'):race?(s.practiceRival?'Practice race':'Redline’s race'):s.testId?'Test room':s.payday?'Payday':day?'Daily edition':s.shift?'Overtime':s.bonus?'Bonus case':s.lesson?'Training':test?'Practice':replay?'Replay':s.boss!==null?'Boss':'';
  $('main').innerHTML=playDesk({title,kicker,room:worldStyle(chapter-1),playing:s.status==='playing',
   board:'<div class="board-shell" id="boardShell"><div id="board" class="board" role="grid" tabindex="-1" aria-label="Match three puzzle"></div><div id="overlay" class="board-overlay"></div></div>',
-  extra:'<div class="dk-line"><span id="boardstatus"></span>'+purse(s)+'<span class="dk-score">Score <b id="score">'+s.score.toLocaleString()+'</b></span></div>'+(s.testId?testBar(s):''),
+  extra:'<div class="dk-line"><span id="boardstatus"></span><span id="boardNote"></span>'+purse(s)+'<span class="dk-score">Score <b id="score">'+s.score.toLocaleString()+'</b></span></div>'+(s.testId?testBar(s):''),
   ball:save.mode==='journey'?ballButton(save):'',
   tools:deskTools()});
  renderHUD(s);renderBoard(s);bindBoard();coach(s)
@@ -879,7 +880,8 @@ function coach(s){
  for(const el of document.querySelectorAll('#board .teacher,#board .lesson-end,#board .quiet-hint'))el.classList.remove('teacher','lesson-end','quiet-hint');
  if(tab!=='play'||s.status!=='playing'||busy||selected!==null||booster)return;
  const help=s.testId?coaching:s.lesson||save.settings.hints!==false;
- let message=s.shift==='perfect'?'Tap a power or pair two':'Swipe or tap neighbors';
+ // Veterans know how to swipe. The line then makes room for what the board is doing.
+ let message=s.shift==='perfect'?'Tap a power or pair two':s.level>10&&save.mode!=='trial'&&!s.lesson?'':'Swipe or tap neighbors';
  if(s.testId&&!coaching){message='Try it unaided'}
  else if(s.demoMove){
   const {a,b}=s.demoMove,cell=$('board').children[a];
@@ -937,9 +939,15 @@ function renderMeta(s){
  }
  const order=sealFor(s),hot=s.superConfetti&&isOpen(save,'streak');
  const seal=order?'<b class="seal-line">✪ '+(s.masteryCount>=order.target?'Seal ready':order.text+' · '+(s.masteryCount||0)+'/'+order.target)+'</b>':'';
- if(!order&&!s.testId&&!s.concept&&!hot&&(['Repair the page','Stitched edges','Delivery exits'].includes(featureLabel(s))||featureLabel(s).startsWith(boardName(s)))){m.innerHTML='';return}
- const detail=s.concept&&!s.testId?scenarioName(s):s.testId?coaching?s.demoTip||tests.get(s.testId).tip:'Tap to reveal the rule':hot?'Super Confetti active · Two bursts':featureLabel(s);
- m.innerHTML='<button class="board-info'+(s.testId?' test-tip':'')+'" data-action="goals">'+(seal||detail)+'<b class="info-icon" aria-hidden="true">i</b></button>';
+ const info=(text,cls='')=>'<button class="board-info'+cls+'" data-action="goals">'+text+'<b class="info-icon" aria-hidden="true">i</b></button>';
+ // An optional seal and practice notes get a row. What the board itself shows shares the line with the score.
+ const note=$('boardNote');if(note)note.innerHTML='';
+ if(seal||s.testId||s.concept){m.innerHTML=info(seal||(s.concept&&!s.testId?scenarioName(s):coaching?s.demoTip||tests.get(s.testId).tip:'Tap to reveal the rule'),s.testId?' test-tip':'');return}
+ m.innerHTML='';
+ const feature=featureLabel(s);
+ // The ball in the corner already says when Super Confetti is on.
+ const text=hot&&!document.querySelector('.dk .sc-ball')?'Super Confetti is on':['Repair the page','Stitched edges','Delivery exits'].includes(feature)||feature.startsWith(boardName(s))?'':feature;
+ if(note&&text)note.innerHTML=info(text);
 }
 // The marked middle of the real board, so the lesson looks like what comes next.
 function fastenerArt(s){
@@ -1157,7 +1165,7 @@ function renderHUD(s){
  }
  const status=g=>remaining(g)?progressOf(g)+'<span class="goal-total"> / '+g.total+'</span>':'✓';
  const summary=gs.map(g=>g.label+' '+remaining(g)+' left').join(', ');
- hud.innerHTML='<div class="moves '+(s.moves<=5?'danger':'')+'"><span>MOVES</span><b>'+s.moves+'</b></div><button class="targets" data-action="goals" aria-label="Review goals. '+summary+'"><div class="goal-title">'+(boss?'Defeat the boss':'Level goals')+'</div>'+(boss?'<div class="boss-hud">'+bossFigure(BOSSES[s.boss].sprite,hudPose(s))+'<div class="boss-text"><div class="boss-title">'+BOSSES[s.boss].name+'</div><div class="hpbar" role="progressbar" aria-label="Boss health" aria-valuenow="'+s.bossHP+'" aria-valuemax="'+s.maxHP+'"><div style="width:'+(100*s.bossHP/s.maxHP)+'%"></div><span>'+s.bossHP+' / '+s.maxHP+' HP</span></div><div class="boss-caption">'+attackText(s)+'</div></div></div>':'<div class="goals count-'+gs.length+'">'+gs.map(g=>'<div data-goal-kind="'+g.kind+'" class="goal goal-v2 '+(remaining(g)===0?'met':'')+'"><span class="goalicon">'+goalArt(s,g)+'</span><span><b class="'+(remaining(g)===0?'done':'')+'">'+status(g)+'</b><small>'+g.label+'</small><span class="meter"><i style="width:'+(100*progressOf(g)/g.total)+'%"></i></span></span></div>').join('')+'</div>')+'</button>';
+ hud.innerHTML='<div class="moves '+(s.moves<=5?'danger':'')+'"><span>MOVES</span><b>'+s.moves+'</b></div><button class="targets" data-action="goals" aria-label="Review goals. '+summary+'"><div class="goal-title">'+(boss?'Defeat the boss':'Level goals')+'</div>'+(boss?'<div class="boss-hud">'+bossFigure(BOSSES[s.boss].sprite,hudPose(s))+'<div class="boss-text"><div class="boss-title">'+BOSSES[s.boss].name+'</div><div class="hpbar" role="progressbar" aria-label="Boss health" aria-valuenow="'+s.bossHP+'" aria-valuemax="'+s.maxHP+'"><div style="width:'+(100*s.bossHP/s.maxHP)+'%"></div><span>'+s.bossHP+' / '+s.maxHP+' HP</span></div><div class="boss-caption">'+attackText(s)+'</div></div></div>':'<div class="goals count-'+gs.length+(gs.some(g=>g.total>99)?' long':'')+'">'+gs.map(g=>'<div data-goal-kind="'+g.kind+'" class="goal goal-v2 '+(remaining(g)===0?'met':'')+'"><span class="goalicon">'+goalArt(s,g)+'</span><span><b class="'+(remaining(g)===0?'done':'')+'">'+status(g)+'</b><small>'+g.label+'</small><span class="meter"><i style="width:'+(100*progressOf(g)/g.total)+'%"></i></span></span></div>').join('')+'</div>')+'</button>';
  rollScore($('score'),s.score,save.settings.motion);renderMeta(s);if(!s.testId&&s.shift==='jam')$('main').querySelector('.dk-tab>span').textContent=shiftTitle(s);
  if(was!==undefined&&was!==String(s.moves)&&save.settings.motion)hud.querySelector('.moves')?.classList.add('tick');
 }
@@ -1189,9 +1197,8 @@ function renderBoard(s,frame=null){
  const targets=planning&&selected!==null?foldTargets(s,foldKind,selected):[];
  board.dataset.technique=planning?foldKind:'';
  board.classList.toggle('planning',planning);
- board.style.gridTemplateColumns='repeat('+s.n+',1fr)';board.style.gridTemplateRows='repeat('+s.n+',1fr)';
+ const shown=frameBoard(board,$('boardShell'),s);
  $('boardShell')?.classList.toggle('shaped',s.mask.some(x=>!x)||s.n===9);
- board.style.setProperty('--board-n',s.n);
  let falling=new Map((frame?.falling||[]).map(x=>[x.i,x])),made=frame?.created||[],opened=new Set((frame?.events||[]).filter(e=>e.type==='unfold').flatMap(e=>e.indices)),affected=new Set((frame?.events||[]).flatMap(e=>e.indices));
  const arrow=(a,b)=>{let d=b-a;return d===1?'→':d===-1?'←':d>0?'↓':'↑'};
  board.innerHTML=s.mask.map((ok,i)=>{
@@ -1208,7 +1215,7 @@ function renderBoard(s,frame=null){
   const value=s.coinCells?.[i];
   if(value)label+=', '+value+(value===3?' coins':' coin');
   if(isMail(s)&&ok){const extra=conceptLabel(s,i);if(extra)label+='. '+extra}
-  let cls=['cell',planning?(targets.includes(i)?'mirror':choices.has(i)?(selected===i?'origin':'foldable'):'dim'):'',!ok&&!closed?'hole':'',closed?'folded-cell':'',solid?'solid-cell':'',t?.p?'special-slot':'',selected===i?'selected':'',hints.includes(i)?'hint':'',booster&&!planning?'boosttarget':'',f?'directional-fall':'',made.includes(i)?'born':'',opened.has(i)?'newly-unfolded':'',affected.has(i)?'terrain-pulse':'',flow?'flow-cell':'',portal?'portal-'+portal.kind:'',exit?'exit-cell':'',restored?'restored-cell':''].filter(Boolean).join(' ');
+  let cls=['cell',planning?(targets.includes(i)?'mirror':choices.has(i)?(selected===i?'origin':'foldable'):'dim'):'',!ok&&!closed?'hole':'',shown(i)?'':'cropped',closed?'folded-cell':'',solid?'solid-cell':'',t?.p?'special-slot':'',selected===i?'selected':'',hints.includes(i)?'hint':'',booster&&!planning?'boosttarget':'',f?'directional-fall':'',made.includes(i)?'born':'',opened.has(i)?'newly-unfolded':'',affected.has(i)?'terrain-pulse':'',flow?'flow-cell':'',portal?'portal-'+portal.kind:'',exit?'exit-cell':'',restored?'restored-cell':''].filter(Boolean).join(' ');
   let piece=t?'<span class="piece'+(gold?' eb-foil':'')+'" '+(f?'style="--drop-x:'+Math.max(-3,Math.min(3,f.dc??0))+';--drop-y:'+Math.max(-3,Math.min(3,f.dr??f.d??1))+'"':'')+'>'+(t.cargo?sprite(11,'cargo-art'):gem(t.c,t.p))+(gold?'<i></i>':'')+(t.coin?'<span class="coin-piece">'+coin+'</span>':'')+'</span>':'';
   let marks=(portal?'<span class="portal-label '+portal.kind+'">'+(portal.kind==='in'?'↪':'↳')+(portal.k+1)+'</span>':'')+(flow?'<span class="flow-arrow">'+arrow(i,s.current[(ci+1)%s.current.length])+'</span>':'')+(exit?'<span class="exit-mark">✉↓</span>':'')+seam.map(e=>'<span class="seam-mark '+(e.b-i===1?'seam-right':'seam-bottom')+'"></span>').join('');
   return '<button role="gridcell" class="'+cls+'" data-i="'+i+'" '+(!ok?'tabindex="-1" disabled':'aria-label="'+label+'"')+' title="'+(o?OBSTACLES[o.type].rule:label)+'">'+(closed?'<span class="paper-flap">⌑</span>':'')+piece

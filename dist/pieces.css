@@ -1,0 +1,53 @@
+/* Bigger pieces: the board takes all the room the rest of the screen leaves. */
+.dk{--side:4px;--gap:2px;--rim:4px;--w:min(100vw - var(--side)*2 - env(safe-area-inset-left) - env(safe-area-inset-right),480px);
+ padding-left:max(var(--side),env(safe-area-inset-left));padding-right:max(var(--side),env(safe-area-inset-right))}
+.dk>.dk-field{flex:1 1 250px;min-height:250px;width:100%;position:relative;z-index:1;container-type:size;display:grid;place-items:center}
+/* One square tile, as large as both directions allow. Nothing can overlap it. */
+#app .dk .board-shell{--tile:min((min(100cqw,var(--most,480px)) - 2*var(--rim) - (var(--cols,9) - 1)*var(--gap))/var(--cols,9),(100cqh - var(--foot,10px) - 2*var(--rim) - (var(--rows,9) - 1)*var(--gap))/var(--rows,9),var(--top-tile,64px));
+ width:max-content;max-width:none;margin:0;padding:var(--rim);border-radius:16px}
+#app .dk .board{grid-template:repeat(var(--rows,9),var(--tile))/repeat(var(--cols,9),var(--tile));gap:var(--gap);aspect-ratio:auto;container-type:normal}
+#app .dk .board .cell.cropped{display:none}
+/* Symbols fill more of their square. */
+#app .dk .board .cell:not(.special-slot):not(:has(>.mat-over,>.blocker.mask))>.piece{inset:-1%}
+.dk>:is(.dk-top,.dk-hud,.dk-meta,.dk-tray){max-width:calc(100vw - 16px)}
+
+/* The line under the board: a tip, or what the board is doing, then coins and score. */
+.dk-line{align-items:center;min-height:24px}
+#boardstatus:empty,#boardstatus:not(:empty)~#boardNote,#boardNote:empty{display:none}
+#boardNote{min-width:0;flex:0 1 auto}
+#app .dk #boardNote .board-info{position:relative;display:flex;align-items:center;gap:6px;max-width:100%;min-height:24px;margin:0;padding:0;border:0;background:none;box-shadow:none;color:#fff2d4;font:800 14px/1.25 var(--copy-font);text-align:left}
+#app .dk #boardNote .board-info::after{content:"";position:absolute;inset:-4px -8px -16px}
+#app .dk #boardNote .info-icon{flex:none;margin:0}
+
+@media(max-height:760px) and (max-aspect-ratio:1/1){
+ .dk{--w:min(100vw - var(--side)*2,480px);gap:6px}
+ #app .dk .dk-meta .board-info{min-height:24px;padding:2px 8px}
+}
+/* The smallest phones: every control stays on screen and both goals fit. */
+@media(max-height:620px) and (max-aspect-ratio:1/1){
+ .dk{gap:4px;padding-top:calc(4px + env(safe-area-inset-top));padding-bottom:calc(5px + env(safe-area-inset-bottom));--foot:6px}
+ .dk-tab{padding:7px 12px 4px}.dk-tab small{margin-bottom:2px}.sc-ball{height:44px}.sc-ball .sc-art{width:38px;height:38px}
+ #app .dk .dk-hud{min-height:54px;margin-top:3px;padding:2px 8px 2px 74px}
+ #app .dk .dk-hud .moves{left:5px;top:-5px;width:62px;height:60px}#app .dk .dk-hud .moves b{font-size:30px}#app .dk .dk-hud .moves span{font-size:13px}
+ #app .dk .dk-hud .targets{min-height:48px}#app .dk .dk-hud .boss-hud{gap:7px}
+ #app .dk .dk-hud .boss-hud .creature{width:46px;height:46px}#app .dk .dk-hud .boss-title{font-size:16px}#app .dk .dk-hud .hpbar{height:18px;margin:2px 0}#app .dk .dk-hud .hpbar>span{line-height:18px}
+ .dk-line{min-height:20px;margin:0 4px}.dk-tray{gap:2px}.dk-kit{gap:7px}
+ .dk-mate,.dk-mate-note,#app .dk .dk-hint,#app .dk .dk-more{min-height:44px}.dk-mate .creature,.dk-mate-note .creature,.dk-mate .sb-pip{width:44px;height:44px;margin:0}
+ .dk-mate b{font-size:16px}.dk-tool{min-height:47px;padding:3px 2px 2px}
+}
+@media(max-width:350px) and (max-aspect-ratio:1/1){
+ .dk .dk-hud .goals{gap:8px}.dk .dk-hud .goal{gap:4px}.dk .dk-hud .goal .goalicon{width:28px;height:28px}
+ .dk .dk-hud .goal b{font-size:19px}.dk .dk-hud .goals:is(.count-2,.count-3).long .goal b{font-size:16px}
+ #app .dk .dk-hud .goal .goal-total{font-size:.82em}#app .dk .dk-hud .targets .goal small{font-size:13px;letter-spacing:-.02em}
+ .dk .dk-hud .count-3{gap:4px}.dk .dk-hud .count-3 .goal .goalicon{width:24px;height:24px}.dk .dk-hud .count-3 .goal b{font-size:16px}
+ .dk-tools{gap:6px}
+}
+@media(min-aspect-ratio:1/1){
+ .dk{--w:min((100svh - 8px)*1,760px,100vw - 380px);--most:760px;--top-tile:84px;padding-block:max(4px,env(safe-area-inset-top)) max(4px,env(safe-area-inset-bottom));min-height:100svh;align-content:stretch}
+ .dk>.dk-field{grid-area:1/2/4/3;width:auto;height:auto;min-height:280px;align-self:stretch}
+ .dk>:is(.dk-top,.dk-hud,.dk-meta,.dk-tray){max-width:none}
+ .dk-tray{min-width:0}
+}
+@media(min-aspect-ratio:1/1) and (max-height:520px){
+ .dk .dk-hud .goals.count-3{gap:5px}.dk .dk-hud .count-3 .goal .goalicon{width:30px;height:30px}#app .dk .dk-hud:has(.count-3) .moves{height:54px}
+}
