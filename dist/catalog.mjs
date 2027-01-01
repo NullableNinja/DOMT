@@ -35,7 +35,7 @@ export const SHOWS=list([
  ['fireworks','Fireworks',7000,'Indoors, but made of paper.']
 ]);
 export const TREASURES=list([
- ['none','Clear desk',0,'Tidy. Suspiciously tidy.'],
+ ['none','Nothing',0,'Tidy. Suspiciously tidy.'],
  ['plant','Desk plant',300,'It is doing its best.'],
  ['lamp','Reading lamp',1000,'For the small print.'],
  ['globe','Snow globe',2200,'Tiny office. Tiny weather.'],
@@ -74,7 +74,7 @@ export const MONTHS=YEAR.map(([pid,pname,pnote,oid,oname,onote],i)=>({
 // Used up one at a time. At most nine of each in the desk.
 export const HELPERS=[
  ['start','Head start',60,'Adds a Rocket and a Popper.','Use it before your first move.'],
- ['saver','Streak saver',150,'Keep your win streak after a loss.','Once per level.'],
+ ['saver','Streak saver',80,'Stops a loss from dropping your streak.','Once per level.'],
  ['slip','Excused day',80,'Keep your daily streak.','Covers one missed day.']
 ].map(([id,name,cost,does,when])=>({id,name,cost,does,when}));
 export const HELPER_MAX=9;
@@ -106,6 +106,6 @@ export const SHELVES=[
  ['helpers','Helpers',50,'Single-use help, there when you need it.'],
  ['month','Monthly finds',70,'One new paper and outfit every month.'],
  ['shows','Win parties',90,'A bigger finish for every level you win.'],
- ['treasures','Desk treasures',110,'Something for the desk on your home screen.'],
+ ['treasures','Treasures',110,'Something to stand next to Pip on the map.'],
  ['upgrades','Office upgrades',130,'Buy once. Works for good.','trips']
 ].map(([id,name,at,note,needs])=>({id,name,at,note,needs}));

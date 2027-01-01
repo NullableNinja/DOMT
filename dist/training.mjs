@@ -79,7 +79,7 @@ export function school(s,tab){
  (tab==='library'?'<div class="sh-list">'+[...Object.keys(basics),...Object.keys(OBSTACLES)].map(k=>'<article class="sh-card">'+card(k)+'</article>').join('')+'</div>':
  tab==='folds'?'<p class="sh-note">One free fold per board, from level 5. Tap one to try it.</p><div class="sh-list">'+Object.keys(FOLDS).map(k=>'<button class="sh-card" data-action="test-fold" data-id="'+k+'">'+card('fold-'+k)+'<em>Try</em></button>').join('')+'</div>':
  tab==='mix'?'<article class="sh-card sh-feature"><div>'+gem(0,'plane')+'<b aria-hidden="true">+</b>'+gem(2,'row')+'</div><h2>Special delivery</h2><p>Swipe the plane into the rocket. It carries the rocket to the best line and launches it there.</p><button class="tb-go" data-action="try-pair" data-a="plane" data-b="row">Fly the rocket</button>'+plain('pairs','All combinations')+'</article>':
- '<p class="sh-note">'+(done?done+' of '+lessons.length+' signed off.':lessons.length+' tiny lessons. Your own case stays saved.')+'</p><button class="tb-go" data-action="lesson" data-id="'+next+'">'+(done>=lessons.length?'Start again':done?'Next lesson':'Start training')+'</button>'+
+ '<p class="sh-note">'+(done?done+' of '+lessons.length+' signed off.':lessons.length+' tiny lessons. Your own level stays saved.')+'</p><button class="tb-go" data-action="lesson" data-id="'+next+'">'+(done>=lessons.length?'Start again':done?'Next lesson':'Start training')+'</button>'+
  '<div class="sh-list">'+lessons.map((p,i)=>'<button class="sh-card'+(s.certified[p]?' done':'')+'" data-action="lesson" data-id="'+p+'" aria-label="Lesson '+(i+1)+', '+lesson(p)[0]+(s.certified[p]?', signed off':'')+'">'+card(p)+'<em>'+(s.certified[p]?'✓':i+1)+'</em></button>').join('')+'</div>')+'</section>'
 }
 

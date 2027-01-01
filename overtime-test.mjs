@@ -6,7 +6,7 @@ import {createVault} from './dist/safekeep.mjs';
 import {encodeSave,readSave} from './dist/transfer.mjs';
 import {rivalInfo} from './dist/rival.mjs';
 import {resetStudio,studio,renovate,roomCount} from './dist/renovate.mjs';
-import {prepareExtras,secretAt,stampSecret,collectMixes,mixes,printIds,ownsPrint,pinPrint,pinnedPrint,lobby,theaterSample,mailPage,letterPage,printsPage,printDetails,availableSecrets} from './dist/overtime.mjs';
+import {prepareExtras,secretAt,stampSecret,collectMixes,mixes,printIds,ownsPrint,pinPrint,pinnedPrint,theaterSample,mailPage,letterPage,printsPage,printDetails,availableSecrets} from './dist/overtime.mjs';
 
 const draw=i=>'<i>'+i+'</i>';
 const roundtrip=async s=>readSave(new Blob([encodeSave(s)]));
@@ -24,7 +24,6 @@ assert.equal(prior.store(old),false);
 const clean=JSON.stringify(s);
 assert.equal(printIds.length,38);assert.deepEqual(availableSecrets(s),[]);
 assert(!stampSecret(s,12));assert(!pinPrint(s,'h1'));
-assert(!lobby(s,draw).includes('undefined'));
 for(let n=0;n<100;n++)assert.match(theaterSample(n,draw),/pt-stage/);
 for(let demo of [true,false]){
  for(let k of 'rhe')assert(!printsPage(s,draw,k,demo).includes('undefined'));

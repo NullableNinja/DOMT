@@ -9,24 +9,24 @@
 .sectionwrap.ah {max-width:640px;padding-bottom:35px}
 .ah-header,.ah-skip,.ah-letter-nav,.ah-book-bar,.ah-filter {display:flex;align-items:center;gap:9px}
 .ah-header {text-align:left;gap:14px;margin:0 0 18px}
-.ah-header h1,.ah-mail-cover h2,.ah-marquee strong {font:700 clamp(27px,7.4vw,37px)/1.1 Georgia,serif;letter-spacing:-.8px;margin:3px 0 0}
-.ah-header small,.ah-detail>small,.ah-open>small,.ah-mail-cover small,.ah-marquee small,.ah-letter small {
+.ah-header h1,.ah-mail-cover h2{font:700 clamp(27px,7.4vw,37px)/1.1 Georgia,serif;letter-spacing:-.8px;margin:3px 0 0}
+.ah-header small,.ah-detail>small,.ah-open>small,.ah-mail-cover small,.ah-letter small {
   display:block;font-size:10px;letter-spacing:1.3px;text-transform:uppercase;font-weight:900;line-height:1.35
 }
 .ah-header small,.ah-detail>small {color:var(--teal)}
-.ah-back,.ah-sample-chip,.ah-skip select {
+.ah-back,.ah-skip select {
   background:var(--ah-grain),linear-gradient(#4d3d3d,#322631);border:1px solid #906551;color:#ffde9a;
   font-size:13px;font-weight:850;box-shadow:var(--ah-cut);border-radius:12px
 }
 .ah-back {flex:0 0 44px;height:44px;font:700 29px/1 Georgia,serif;padding-bottom:5px}
-.ah-gold,.ah-marquee b {
+.ah-gold{
   display:block;margin:12px auto 8px;padding:13px 20px;width:min(100%,330px);
   background:linear-gradient(#ffdf91,#f6b446);border-radius:14px;box-shadow:inset 0 2px #fff5b4,0 3px #994927,0 5px 8px #1d111b40;
   color:#482216;font-size:15px;font-weight:950
 }
 .ah-plain {min-height:44px;background:none;color:var(--tealdeep);font-size:14px;font-weight:850;padding:8px}
 .ah-guide {margin:13px auto 18px;max-width:425px;font-size:14px;line-height:1.45;color:var(--muted,#475b51)}
-.ah :is(.ah-back,.ah-gold,.ah-sample-chip,.ah-prints button):active {translate:0 2px}
+.ah :is(.ah-back,.ah-gold,.ah-prints button):active {translate:0 2px}
 .ah-sample {max-width:544px!important}
 .ah-sample .pt-stage {margin-inline:0}
 .ah-skip select {padding:0 8px;font:700 16px Georgia,serif;flex:1;min-width:0;height:44px;color-scheme:dark}
@@ -36,38 +36,27 @@
   background:#182433 url(night-shift.webp) var(--x) var(--y)/302% 404% no-repeat
 }
 .ah-red {background-image:url(errata.webp);background-size:403% 504%;aspect-ratio:1}
-.ah-marquee,.ah-mail-cover {background:var(--ah-brass);padding:3px;border-radius:19px;box-shadow:var(--ah-cut);position:relative}
-.ah-marquee button,.ah-mail-cover .ah-art {display:block;width:100%;padding:0;background-color:#201625;border-radius:16px;overflow:hidden;position:relative}
-.ah-marquee button>span:last-child,.ah-mail-cover>div {
+.ah-mail-cover {background:var(--ah-brass);padding:3px;border-radius:19px;box-shadow:var(--ah-cut);position:relative}
+.ah-mail-cover .ah-art {display:block;width:100%;padding:0;background-color:#201625;border-radius:16px;overflow:hidden;position:relative}
+.ah-mail-cover>div {
   position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:start;
   padding:5%;background:linear-gradient(10deg,#1f1019 2%,#230f2099 26%,transparent 59%);border-radius:16px;
   color:#fff6dc;text-align:left;text-shadow:0 2px 4px #180c11
 }
 .ah-mail-cover>div {inset:3px}
-.ah-marquee button>span:last-child {
-  align-items:center;justify-content:center;padding:0 2% 0 54%;
-  background:linear-gradient(90deg,transparent 24%,#120c1861 46%,#130e1ad9 80%)
-}
-.ah-marquee small,.ah-mail-cover small {color:#ffda80;font-size:clamp(8px,2.2vw,12px);letter-spacing:.8px}
-.ah-marquee strong {font-size:clamp(23px,6.5vw,39px);text-align:center}
-.ah-marquee b {width:auto;text-shadow:none;padding:11px 14px;border-radius:20px;font-size:clamp(12px,3vw,15px)}
+.ah-mail-cover small {color:#ffda80;font-size:clamp(8px,2.2vw,12px);letter-spacing:.8px}
 .ah-book-bar,.ah-letter-nav {justify-content:space-between;gap:0}
 .ah-book-bar {margin:4px 0 10px}
-.ah-tile,.ah-letter {
+.ah-letter {
   display:flex;align-items:center;position:relative;margin:0 0 12px;padding-right:11px;
   border:1px solid #745246;border-radius:15px;background:var(--ah-grain),linear-gradient(118deg,#503033,#352833 57%,#2e2431);
   color:#ffedcf;box-shadow:var(--ah-cut)
 }
-.ah-tile>button:first-child,.ah-letter {display:flex;align-items:center;text-align:left;gap:12px;flex:1;min-width:0;padding:10px 12px;background-color:transparent}
-.ah-tile>button:first-child {background:none}
-.ah-tile em,.ah-letter em {font:700 24px Georgia,serif;color:#f8c572;margin-left:auto}
-.ah-tile strong,.ah-letter b {display:block;font:700 19px/1.15 Georgia,serif}
-.ah-tile small {display:block;font-size:12px;font-weight:600;color:#e0c8b7;margin-top:4px}
-.ah-icon {width:60px;flex:none;display:grid;align-items:center}
-.ah-icon .creature {width:100%;transform:rotate(-7deg)}
-.ah-icon .ah-red,.ah-chair .ah-art {border-radius:10px;border:2px solid #ffc768;transform:rotate(-6deg);box-shadow:0 3px 3px #13051970}
+.ah-letter {display:flex;align-items:center;text-align:left;gap:12px;flex:1;min-width:0;padding:10px 12px;background-color:transparent}
+.ah-letter em {font:700 24px Georgia,serif;color:#f8c572;margin-left:auto}
+.ah-letter b {display:block;font:700 19px/1.15 Georgia,serif}
+.ah-chair .ah-art {border-radius:10px;border:2px solid #ffc768;transform:rotate(-6deg);box-shadow:0 3px 3px #13051970}
 .ah-chair .ah-art {aspect-ratio:1;background-size:604% 404%;background-position:90% 100%}
-.ah-sample-chip {font-size:12px;min-height:42px;padding:6px 10px;color:#ffdb9d;border-radius:11px;background:#251c2a}
 .ah-letter {width:100%;background:var(--ah-grain),linear-gradient(120deg,#313c4d,#252539);border-color:#555264}
 .ah-letter small {color:#e7bd75;margin-bottom:5px}
 .ah-letter b {font-family:inherit;font-weight:650;font-size:14px;line-height:1.32}
@@ -100,7 +89,6 @@
 .ah-open .ah-plain {color:#782f25;padding-inline:4px}
 .ah-detail h3 {font:italic 700 18px/1.2 Georgia,serif;margin:15px 0 6px}
 .ah-detail p {line-height:1.45;margin:8px auto}
-
 /* Misprints • a single physical print from desk pin through inspection. */
 .ah-filter {gap:3px;background:#1e1923;border-radius:15px;padding:4px;box-shadow:inset 0 2px 3px #0005,0 1px #ffe1ac33}
 .ah-filter button {flex:1;min-height:42px;padding:5px 2px;font-size:13px;font-weight:850;color:#dbcab2;background:none;border-radius:11px}
@@ -178,13 +166,6 @@
   html:not(.still) .ah-inspect .ah-print:after,html:not(.still) .ah-inspect .postage:after {transition:background-position .7s ease,opacity .45s ease}
 }
 @media(max-width:385px) {
-  .ah-tile>button:first-child,.ah-letter {padding:10px 8px;gap:8px}
-  .ah-tile {padding-right:7px}
-  .ah-tile em {display:none}
-  .ah-icon {width:47px}
-  .ah-tile strong {font-size:17px}
-  .ah-tile small {font-size:11px}
-  .ah-sample-chip {padding:5px 8px;font-size:11px}
+  .ah-letter {padding:10px 8px;gap:8px}
   .ah-plain {font-size:13px}
-  .ah-marquee small {letter-spacing:0}
 }

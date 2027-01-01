@@ -6,7 +6,7 @@ assert.equal(recap(s,before),null);
 assert.equal(recap({...s,coins:900},before),null);
 const three=recap({...s,highest:31,coins:160,streak:5},before);
 assert.deepEqual([three.won,three.stars,three.coins,three.was,three.streak,three.chapter],[3,6,60,2,5,3]);
-assert.match(recapSlip(three),/Chapter 3 closed!/);assert.equal(recapSlip(three).match(/ fresh/g).length,3);
+assert.match(recapSlip(three),/World 3 complete!/);assert.equal(recapSlip(three).match(/ fresh/g).length,3);
 // A loss then a win restarts the meter. Spending never shows as negative coins.
 const again=recap({...s,highest:29,coins:20,streak:1},{...before,streak:7});
 assert.deepEqual([again.coins,again.was,again.streak],[0,1,1]);

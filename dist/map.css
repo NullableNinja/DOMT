@@ -1,0 +1,157 @@
+/* Home: the storybook map. Geometry comes from map.mjs, scrolling from map-view.mjs.
+   --w and --s are the width and height of one storey in pixels. */
+body[data-page=map]{--sky:#1d1224;background:var(--sky);overflow:hidden}
+[data-theme=light] body[data-page=map]{--sky:#57486a}
+/* By day the sky, the ground and the tab bar are the building's own painted plaster. */
+html[data-theme=light] body[data-page=map] #app .navigation{background:#3a2a40}
+body[data-page=map] #app{height:100svh;height:100dvh;overflow:hidden}
+body[data-page=map] #main{min-height:0}
+.hm{position:relative;isolation:isolate;flex:1;min-width:0;min-height:0;color:#fff8ea;font:700 16px/1.3 var(--copy-font)}
+.hm button{font-family:inherit;border:0;cursor:pointer}
+.hm :focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+.mp{position:absolute;inset:0;overflow:hidden auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;background:var(--sky)}
+.mp::-webkit-scrollbar{display:none}
+.mp-tower{position:relative;margin:0 auto}
+.mp-storey{position:absolute;left:0;bottom:calc(var(--g) + (var(--k) - var(--base))*var(--s));width:100%;height:var(--s);contain:layout style}
+.mp-art{position:absolute;inset:0;overflow:hidden;background:#cdbb9a}
+.mp-pic{position:absolute;inset:0;background:url(offices.webp) var(--x) var(--y)/auto 300%}
+.painted .mp-pic{background:var(--art) center/100% 100%}
+.painted .mp-pic.mp-ink{background:var(--light,none),var(--art) center/100% 100%;background-blend-mode:multiply,normal}
+.mp-pic.grey{filter:grayscale(1) sepia(.45) contrast(.85) brightness(1.1);opacity:.6}
+.mp-ink{clip-path:var(--ink)}.full .mp-ink{clip-path:none}
+/* Walls, ceiling and floor for the stand-ins. Painted pages bring their own, and their own road. */
+.mp-frame{position:absolute;inset:0;background:linear-gradient(#2e2034,#45324d 2.6%,#1d122480 3%,#0000 6.5%,#0000 93.5%,#5b4a63 94%,#5b4a63 97.4%,#3a2a40),linear-gradient(90deg,#3a2a40 2.6%,#1d122470 3%,#0000 9%,#0000 91%,#1d122470 97%,#3a2a40 97.4%)}
+.painted .mp-frame{display:none}
+.mp-road{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke-linejoin:round;stroke-linecap:butt}
+.mp-road .r1{stroke:#1d122459;stroke-width:16;translate:0 1.6px}.mp-road .r2{stroke:#b9a88a;stroke-width:13}.mp-road .r3{stroke:#fff6e299;stroke-width:1.2;stroke-dasharray:4 4}
+.mp-road.mp-ink .r1{stroke:#8a5f2b}.mp-road.mp-ink .r2{stroke:#fbe3b0}.mp-road.mp-ink .r3{stroke:#d8343c}
+.mp-road:not(.mp-ink) .r1{stroke:#1d122459}
+.painted .mp-road :is(.r1,.r2){display:none}
+.painted .mp-road .r3{stroke:#8a7a6b66;stroke-width:1.1;stroke-dasharray:3.4 2.6}.painted .mp-road.mp-ink .r3{stroke:#d98a3c}
+.mp-road .paws{fill:#9a5a2b;opacity:.62}
+.painted .mp-stop{box-shadow:0 4px 0 #c9a765,0 9px 12px 1px #5b3a1f80}.painted .mp-stop.lock{box-shadow:0 3px 0 #a3895c,0 7px 10px #5b3a1f66}
+
+/* World signs hang on the ceiling beam below their storey. */
+#app .mp-plate{position:absolute;z-index:4;left:50%;bottom:0;translate:calc(-50% + var(--w)*.055) 62%;width:max-content;max-width:86%;margin:0;padding:8px 18px 5px;border-radius:7px;background:var(--red);color:#fff;box-shadow:0 4px 0 var(--redd),0 8px 12px #0e071373;font:800 clamp(17px,calc(var(--w)*.05),23px)/1.05 var(--title-font)!important;text-align:center;letter-spacing:-.01em}
+.mp-plate small{display:block;margin-bottom:3px;color:#ffe3c9;font:800 14px/1 var(--copy-font);letter-spacing:0}
+
+/* ---- Stops ---- */
+.mp-stop{--z:clamp(45px,calc(var(--w)*.128),60px);position:absolute;z-index:2;translate:-50% -50%;width:var(--z);height:var(--z);padding:3px 0 0;border-radius:13px;background:#fff2d4;color:#2e1d2f!important;box-shadow:0 4px 0 #c9a765,0 7px 9px #0e071370;rotate:-3deg;text-align:center;touch-action:manipulation}
+.mp-stop:nth-of-type(even){rotate:3deg}
+.mp-stop:active{translate:-50% calc(-50% + 3px)}
+.mp-stop b{display:block;font:900 19px/1 var(--title-font)}.mp-stop.d4 b{font-size:17px}.mp-stop.d5 b{font-size:14px}.mp-stop.d6 b{font-size:11px;letter-spacing:-.03em}
+.mp-stop small{display:block;margin-top:1px;font-size:12px;line-height:1;white-space:nowrap}.mp-stop small i,.mp-stars i{font-style:normal;color:#dcc596}.mp-stop small i.on,.mp-stars i.on{color:#c77a10}
+.mp-stop.lock{background:#dccba6;color:#5d4a42!important;box-shadow:0 3px 0 #a3895c,0 5px 7px #0e071359}
+.mp-stop.now{--z:clamp(60px,calc(var(--w)*.172),80px);z-index:3;background:#ffc531;box-shadow:0 5px 0 #b8741a,0 0 0 5px #fff8ea,0 12px 18px #0e071380}
+.mp-stop.now b{font-size:29px}.mp-stop.now.d4 b{font-size:23px}.mp-stop.now.d5 b{font-size:18px}.mp-stop.now.d6 b{font-size:13px}
+.mp-stop.boss{--z:clamp(76px,calc(var(--w)*.235),108px);border-radius:18px;background:#0a746b;color:#2e1d2f!important;box-shadow:0 5px 0 #04453f,0 9px 14px #0e071373;padding:0}
+.mp-stop.boss.now{background:#ffc531;box-shadow:0 5px 0 #b8741a,0 0 0 5px #fff8ea,0 12px 18px #0e071380}.mp-stop.boss.lock{background:#6d6070;box-shadow:0 5px 0 #40364a,0 9px 14px #0e071359}
+#app .mp-stop.boss .creature{position:absolute;inset:1px 3px auto;width:auto;height:auto;aspect-ratio:1;margin:0;animation:none}
+.mp-stop.boss.lock .creature{filter:grayscale(.75) brightness(.85)}
+.mp-stop.boss b{position:absolute;left:50%;bottom:-9px;translate:-50%;padding:5px 9px 2px;border-radius:8px;background:#fff2d4;box-shadow:0 2px 0 #c9a765;font-size:17px}
+.mp-stop.boss small{position:absolute;left:0;right:0;top:-8px;margin:0;font-size:16px;-webkit-text-stroke:3px #04453f;paint-order:stroke}.mp-stop.boss small i.on{color:var(--sun)}
+.mp-stop.side{border-radius:50%;background:#7a4fc0;box-shadow:0 4px 0 #4a2c80,0 7px 9px #0e071370;padding:0}
+.mp-stop.pay{border-radius:12px;background:#0a746b;box-shadow:0 4px 0 #04453f,0 7px 9px #0e071370}
+.mp-stop.side>:is(.folio-icon,.pay-coin){display:block;width:74%;height:74%;margin:auto;font-size:calc(var(--z)*.74)}
+.mp-stop.side.lock{background:#a898a8;box-shadow:0 3px 0 #6d6070}.mp-stop.side.lock>*{opacity:.6;filter:grayscale(.7)}
+.mp-stop.side.now{box-shadow:0 5px 0 #4a2c80,0 0 0 5px #fff8ea,0 12px 18px #0e071380}.mp-stop.pay.now{box-shadow:0 5px 0 #04453f,0 0 0 5px #fff8ea,0 12px 18px #0e071380}
+.mp-stop u{position:absolute;right:-6px;bottom:-6px;text-decoration:none}
+.mp-stop .tick{width:22px;height:22px;border-radius:50%;background:#fff2d4;color:#0a5a53;font:900 14px/22px var(--copy-font)}
+.mp-stop .tf-tag{bottom:-10px;min-width:44px;padding:4px 5px 2px;font-size:12px}.mp-stop.now .tf-tag{font-size:14px;bottom:-12px}.mp-stop.lock .tf-tag{background:#8f4a4c;box-shadow:0 2px 0 #5e3236}
+.mp-stop em{position:absolute;right:-7px;top:-8px;width:21px;height:21px;border-radius:50%;background:#dccba6;color:#7a6142;font:900 15px/22px var(--copy-font)}.mp-stop em.earned{background:var(--sun);color:#7a4608}
+
+/* ---- Pip, the ground and what is still folded ---- */
+.mp-pip{--z:clamp(70px,calc(var(--w)*.215),100px);position:absolute;z-index:5;left:0;top:0;width:0;height:0;pointer-events:none}
+.mp-pip>span{position:absolute;left:calc(var(--z)/-2);top:calc(var(--z)/-2);width:var(--z);height:var(--z)}
+.mp-pip>span::before{content:"";position:absolute;left:18%;right:18%;bottom:3%;height:12%;border-radius:50%;background:#0e071359}
+#app .mp-pip :is(.creature,.sb-pip){width:100%;height:100%;margin:0}
+.mp-tower{isolation:isolate}.mp-ground{position:absolute;z-index:-1;left:0;right:0;bottom:0;height:calc(var(--g) - 2px);padding-top:46px;border-top:6px solid #6b5a78;background:#3a2a40;text-align:center}
+.mp-ground p{margin:0;color:#ffe9c9;font-size:16px}
+.mp-roof{position:absolute;left:0;right:0;top:0;height:var(--r);display:flex;flex-direction:column-reverse;align-items:center;background:radial-gradient(circle at 18% 30%,#fff3cf 1.5px,#0000 2px),radial-gradient(circle at 76% 18%,#fff3cf 2px,#0000 2.5px),radial-gradient(circle at 58% 46%,#fff3cf 1.2px,#0000 1.7px),radial-gradient(circle at 34% 8%,#fff3cf 1.2px,#0000 1.7px)}
+.mp-pleats{position:relative;flex:none;width:100%;height:92px;padding:0;background:none;color:#fff}
+.mp-slats{position:absolute;inset:0;display:grid;grid-template-rows:repeat(3,1fr);border-inline:calc(var(--w)*.026) solid #3a2a40;overflow:hidden;background:#3a2a40}
+.mp-slats i{position:relative;overflow:hidden;background:#cdbb9a;transform-origin:50% 0}
+.mp-slats i::before{content:"";position:absolute;left:0;right:0;top:0;height:calc(var(--s));background:url(offices.webp) var(--x) var(--y)/auto 300%;filter:grayscale(1) sepia(.45) brightness(1.05);opacity:.55;translate:0 calc(var(--s)*-.3)}
+.painted .mp-slats i::before{background:var(--art) center/100% 100%}
+.mp-slats i::after{content:"";position:absolute;inset:0;background:linear-gradient(#fff6e2a6,#fff6e200 20%,#1d12248c)}
+.mp-slats i:nth-child(2)::before{translate:0 calc(var(--s)*-.45)}.mp-slats i:nth-child(3)::before{translate:0 calc(var(--s)*-.6)}
+#app .mp-pleats .mp-plate{bottom:0;background:#5d4a66;box-shadow:0 4px 0 #2b1c33,0 8px 12px #0e071373}.mp-pleats .mp-plate small{color:#eadcea}
+.mp-plate .mp-wait{display:block;margin-top:4px;color:#ffe9c9;font-size:14px}
+
+/* ---- What stays put ---- */
+.hm>.mp-where{position:absolute;z-index:6;left:max(14px,calc(50% - 266px));top:calc(66px + env(safe-area-inset-top));display:flex;align-items:center;gap:7px;min-height:44px;padding:4px 15px 2px 11px;border-radius:22px;background:#35273d;color:#fff8ea;box-shadow:0 3px 0 #140c19,inset 0 0 0 2px #ffffff24;font-size:16px}
+.mp-where i{font-style:normal}.mp-where b{font:800 17px/1 var(--title-font)}.mp-where svg{width:22px;height:22px;margin-top:-3px}
+[data-theme=light] .hm>.mp-where{background:#fff6e2;color:#2e1d2f;box-shadow:0 3px 0 #c9ac7d}
+.hm-front{position:absolute;z-index:6;left:0;right:0;bottom:0;display:grid;gap:12px;padding:34px max(14px,calc(50% - 226px)) 18px;background:linear-gradient(#1d122400,#1d1224c4 42%,#1d1224);pointer-events:none}
+.hm-front>*{pointer-events:auto}
+[data-theme=light] .hm-front{background:linear-gradient(#3a2a4000,#3a2a40c4 42%,#3a2a40)}
+.hm .mp-back{position:absolute;right:max(14px,calc(50% - 226px));top:-22px;min-height:46px;padding:6px 18px 2px;border-radius:24px;background:var(--sun);color:#2e1d2f;box-shadow:0 4px 0 var(--sund),0 8px 12px #0e071373;font:800 17px/1 var(--title-font);transition:opacity .2s,transform .2s}
+.mp-back.off{opacity:0;transform:translateY(16px);pointer-events:none;visibility:hidden;transition:opacity .2s,transform .2s,visibility 0s .2s}
+.hm .hm-play{position:relative;overflow:hidden;width:100%;min-height:74px;padding:5px 12px 0;border-radius:14px;background:var(--red);color:#fff;box-shadow:0 5px 0 var(--redd),0 12px 20px #0e071380;font:800 clamp(23px,7.4vw,30px)/1 var(--title-font)}
+.hm .hm-play:active{transform:translateY(4px);box-shadow:0 1px 0 var(--redd)}
+.hm-hint{margin:0;text-align:center;font-size:15px;color:#ffe9c9}
+/* The calm slot: the punch clock when it is due, otherwise one thing that is waiting. */
+.hm-slot{display:flex;gap:10px;justify-content:center}.hm-slot:not(:has(button)){display:none}
+.hm-slot>[data-slot=clock]{position:relative;flex:none}.hm-slot>[data-slot=clock]:empty{display:none}
+/* The punch clock lies on its side here: the clock, then its time card. */
+#app .hm-slot .pc{display:flex;align-items:center;width:auto;min-height:54px;filter:drop-shadow(0 5px 5px #0e071359)}
+.hm-slot .pc-art{width:54px;height:54px}
+.hm-slot .pc-slip{width:auto;min-width:74px;height:42px;margin:0 0 0 -7px;padding:3px 11px 0 15px;border-radius:0 6px 6px 0;box-shadow:inset 5px 0 4px -3px #2e1d2f66,0 3px 0 #cdb787}
+.hm-slot .pc-slip b{font-size:15px}.hm-slot .pc-ink{right:-7px;bottom:-8px}
+.hm-slot .pc-fed{position:absolute;left:54px;right:8px;bottom:1px;width:auto;height:6px;margin:0;box-shadow:0 0 0 1.5px #fff6e2}
+.hm-slot .pc-say{left:0;bottom:calc(100% + 12px)}
+.hm .hm-due{display:flex;align-items:center;gap:11px;flex:1;min-width:0;width:100%;min-height:54px;padding:6px 14px 6px 10px;border-radius:12px;background:var(--sheet);color:var(--dye);box-shadow:0 4px 0 var(--edge),0 10px 16px #0e071366;text-align:left}
+.hm-due>.art{flex:none;display:grid;place-items:center;width:42px;height:42px;font-size:38px}.hm-due>.art>*{width:40px!important;height:40px!important;margin:0!important}
+.hm-due b{display:block;font:800 18px/1.1 var(--title-font)}.hm-due small{display:block;font-size:14px;line-height:1.15;font-weight:700;color:var(--dye2)}.hm-due>i{margin-left:auto;font:800 24px/1 var(--title-font);font-style:normal}
+.hm-note{margin:0;padding:11px 16px;border-radius:8px;background:var(--sheet);color:var(--dye);box-shadow:0 4px 0 var(--edge);font-weight:800;text-align:center}
+.hm .hm-wall{position:absolute;z-index:1;right:3.4%;top:55%;width:66px;height:84px;rotate:4deg}.hm-wall>*{position:absolute!important;inset:0 auto auto 0!important;transform:none!important}
+#app .mp-storey .hm-treasure{position:absolute;z-index:1;left:4%;right:auto;top:auto;bottom:6%;width:calc(var(--w)*.19);height:calc(var(--w)*.19)}
+
+/* ---- Cards ---- */
+#modal .mp-card{display:grid;gap:10px}#modal .sh-sheet .mp-card :is(p,h2){margin:0}#modal .sh-sheet .mp-card .mp-stars{font-size:40px}
+.mp-who{display:flex;align-items:center;gap:12px;font:800 20px/1.1 var(--title-font)}.mp-who .creature{width:84px;height:84px;margin:0}
+#modal .mp-card .mp-stars{font-size:40px;line-height:1;letter-spacing:4px}
+.mp-card ul{display:flex;flex-wrap:wrap;gap:7px;margin:0;padding:0;list-style:none}.mp-card li{padding:6px 11px;border-radius:6px;background:var(--sheet2);font-size:15px;font-weight:800;line-height:1.2}
+#modal .mp-seal{display:flex;gap:10px;align-items:center}.mp-seal i{font:900 30px/1 var(--copy-font);color:#a88a5b}.mp-seal.earned i{color:#c67400}.mp-seal b{display:block}
+.mp-worlds form{display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:6px 10px;margin-bottom:16px}.mp-worlds label{grid-column:1/-1;font-weight:800}
+#modal .mp-worlds .tb-plain{min-height:48px;margin:0;border:0;border-radius:12px;background:var(--sheet2);color:var(--dye);box-shadow:0 3px 0 var(--edge);font-size:17px;font-weight:800}
+.mp-list{display:grid;gap:14px}.mp-list section{content-visibility:auto;contain-intrinsic-size:auto 92px}
+.mp-list section>div{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;padding-bottom:5px}
+#modal .mp-list button{display:grid;gap:2px;place-content:center;min-width:0;min-height:54px;margin:0;padding:5px 0 2px;border:0;border-radius:9px;background:#fffaf0;color:var(--dye);box-shadow:0 3px 0 var(--edge);text-align:center}
+.mp-list b{font:800 19px/1 var(--title-font)}.mp-list small{font-size:13px;line-height:1;font-weight:800;color:#8a4b08}
+#modal .mp-list button:disabled{background:var(--sheet2);color:var(--dye2);box-shadow:none;opacity:.7}#modal .mp-list [aria-current]{background:var(--sun);box-shadow:0 3px 0 var(--sund)}#modal .mp-list [aria-current] small{color:#5f3504}
+
+/* Beside the clock a small phone keeps the words and drops the picture. */
+@media(max-width:350px){.mp-where i{display:none}#app .mp-plate{translate:calc(-50% + var(--w)*.085) 62%}.hm-slot:has(.pc) .hm-due{padding-left:13px}.hm-slot:has(.pc) .hm-due>.art,.hm-slot:has(.pc) .hm-due>i{display:none}}
+@media(max-height:600px) and (max-aspect-ratio:1/1){
+ .hm>.mp-where{top:calc(60px + env(safe-area-inset-top))}
+ .hm .hm-play{min-height:60px}.hm-front{gap:9px;padding-top:26px;padding-bottom:12px}.hm-due{min-height:48px}.hm-hint{font-size:14px}
+}
+@media(min-aspect-ratio:1/1) and (max-height:520px){
+ .hm{display:grid;grid-template-columns:minmax(0,1fr) 330px}
+ .mp{position:relative;inset:auto;grid-column:1}
+ .hm-front{position:relative;inset:auto;grid-column:2;grid-row:1;display:flex;flex-direction:column;justify-content:flex-end;padding:64px 14px 14px 4px;background:var(--sky)}
+ [data-theme=light] .hm-front{background:var(--sky)}
+ .hm .mp-back{position:static;align-self:center}.mp-back.off{display:none}.hm .hm-play{min-height:64px;font-size:26px}
+ .hm>.mp-where{left:12px;top:12px}
+}
+
+/* ---- Motion ---- */
+@keyframes mp-bob{50%{transform:translateY(-5px)}}
+@keyframes mp-unfold{0%{transform:scaleY(.05)}70%{transform:scaleY(1.02)}100%{transform:none}}
+@keyframes mp-creases{0%{opacity:1}100%{opacity:0}}
+.folded{transform:scaleY(.0001);transform-origin:50% 100%}.mp-roof.low{transform:translateY(calc(var(--s)))}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.still) .mp-stop.now{animation:mp-bob 1.5s ease-in-out infinite}
+ html:not(.still) .walking .mp-stop.now{animation:none}
+ html:not(.still) .walking .mp-ink{transition:clip-path .9s ease-out}
+ html:not(.still) .unfold{transform-origin:50% 100%;animation:mp-unfold .8s cubic-bezier(.3,.7,.3,1) both}
+ html:not(.still) .unfold .mp-art::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(#fff6e2b3 0,#fff6e200 3%,#1d1224a6 8.33%);animation:mp-creases .8s ease-in both}
+ html:not(.still) .mp-roof.rise{transition:transform .8s cubic-bezier(.3,.7,.3,1)}
+ html:not(.still) .mp-pleats:active .mp-slats{scale:1 1.06;transform-origin:50% 100%;transition:scale .15s}
+ html:not(.still) .hm-slot>*{animation:dk-fade .35s .4s backwards}
+ html:not(.still) .hm-play::after{content:"";position:absolute;inset:-20% auto -20% -40%;width:24%;background:#ffffff59;transform:skewX(-20deg);animation:dk-sweep 6s 1.5s infinite}
+}
+
+/* On the first days the folded world's sign meets the sound button, so it stays short. */
+.first-days :is(.mp-plate .mp-wait,.mp-ground p){display:none}#app .first-days .mp-plate,.first-days #app .mp-plate{translate:-50% 62%}
