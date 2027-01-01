@@ -72,7 +72,7 @@ export function createTally({key,stats,today,storage=globalThis.localStorage,sen
   d.out??={id:receipt(),n:Math.min(BATCH,d.queue.length),day:today()};
   // Without a note of the receipt a lost answer would count twice, so do not send.
   if(!keep(d))return false;
-  const {id,n}=d.out,done=await send('domt_tally',{p_version:version,p_receipt:id,p_ticks:d.queue.slice(0,n)});
+  const {id,n}=d.out,done=await send('domt_tally',{p_version:version,p_receipt:id,p_ticks:d.queue.slice(0,n)},{keepalive:true});
   // A refused batch would be refused again, so it goes. A busy server gets another chance.
   if(!done?.ok&&done?.error!=='invalid')throw Error('busy');
   d=read();
@@ -90,4 +90,11 @@ export function createTally({key,stats,today,storage=globalThis.localStorage,sen
  // so switching off and on again cannot count it twice.
  const clear=()=>keep({last:read().last});
  return {visit,tap,flush,clear}
+}
+// Sends both kinds of totals now, and again each time the player looks away or closes the game.
+export function createPost({stats,daybook,page=document,win=window}){
+ const post=leaving=>{stats?.flush(leaving===true);daybook?.flush()};
+ page.addEventListener('visibilitychange',()=>{if(page.hidden)post(true)});
+ win.addEventListener('pagehide',()=>post(true));
+ return post
 }
