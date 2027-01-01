@@ -1,0 +1,49 @@
+/* Redline’s story: the two-hander before a review, race or weekend, and his file. */
+#modal .rs-card{gap:12px}
+.rs-stage{position:relative;display:grid;gap:2px;cursor:pointer}
+.rs-lines{display:grid;align-items:end}
+#modal .rs-bubble{grid-area:1/1;visibility:hidden;position:relative;margin:0 0 14px;padding:13px 16px 12px;border-radius:12px;background:#fffaf0;color:#2e1d2f;box-shadow:0 4px 0 #cdb787,0 10px 18px #0e071380;font:800 19px/1.25 var(--copy-font);text-wrap:balance}
+#modal .rs-bubble.on{visibility:visible}
+#modal .rs-bubble.pip{margin-right:26px}#modal .rs-bubble.redline{margin-left:26px;box-shadow:0 4px 0 #d8343c,0 10px 18px #0e071380}
+.rs-bubble:after{content:"";position:absolute;bottom:-15px;width:24px;height:16px;background:#cdb787;clip-path:polygon(0 0,100% 0,30% 100%)}
+.rs-bubble.pip:after{left:18%}.rs-bubble.redline:after{right:20%;background:#d8343c;transform:scaleX(-1)}
+.rs-cast{display:flex;justify-content:space-between;align-items:flex-end;margin:0 4px -26px}
+.rs-actor{display:block;transform-origin:50% 100%;transition:transform .25s var(--pop),filter .2s}
+.rs-actor .creature{display:block;margin:0;width:min(156px,40vw,20svh);height:min(156px,40vw,20svh)}
+.rs-stage[data-speaker=pip] .redline.rs-actor,.rs-stage[data-speaker=redline] .pip.rs-actor{transform:scale(.88);filter:brightness(.72)}
+.rs-card .dk-sheet{gap:10px;padding:16px 18px 14px}
+#modal .rs-card .dk-sheet h2{font-size:27px}
+#modal .rs-card .dk-rule{margin:0;font-size:16px}
+#modal .rs-recap{padding:8px 10px;border-radius:8px;background:var(--sheet2)}
+#modal .rs-card .dk-tally{padding-top:10px}
+.rs-actions{position:sticky;bottom:14px;z-index:3;display:flex;gap:10px;align-items:stretch}
+#modal .rs-actions .dk-go{position:static;width:auto}
+#modal .rs-actions .dk-plain{min-height:60px;box-shadow:0 5px 0 var(--edge)}
+
+/* Lines laid out as a short transcript: wins, race results and the file. */
+.rs-after{display:grid;gap:6px;width:100%;text-align:left}
+#modal .dialog .rs-after .rs-said{margin:0;padding:7px 12px;border-radius:10px;background:#fffaf0;color:#2e1d2f;font:700 15px/1.3 var(--copy-font)}
+#modal .dialog .rs-after .rs-said b{color:#a3222c;font-weight:900}#modal .dialog .rs-after .rs-said.pip b{color:#0a746b}
+#modal .dialog .rs-after .rs-said.redline{margin-left:22px}#modal .dialog .rs-after .rs-said.pip{margin-right:22px}
+/* The case-closed sheet keeps its main button in reach. */
+#modal .dialog.dk-dialog.full:has(.rs-after){overflow:clip}
+.dk-closed:has(.rs-after) .dk-folder{grid-template-columns:minmax(0,1fr)}
+#modal .rr-brief .rs-after{margin:10px 0}
+
+#modal .rs-sofar{display:flex;align-items:center;gap:10px;margin-bottom:12px}.rs-sofar .creature{flex:none;width:84px;height:84px;margin:0}#modal .rs-sofar p{margin:0}
+.rs-file summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;cursor:pointer;color:var(--dye)}
+.rs-file summary small{font:700 14px/1.25 var(--copy-font);color:var(--dye2);text-align:right}
+.rs-act{border-top:2px dashed var(--edge)}.rs-act>summary b{font:800 20px/1.15 var(--title-font)}
+.rs-entry{margin:0 0 6px;padding:0 12px;border-radius:8px;background:var(--sheet2)}.rs-entry[open]{padding-bottom:12px}
+#modal .rs-entry>p{margin:0 0 8px}
+#app .sh-rival>button{width:100%}
+
+@media(max-width:350px){#modal .rs-bubble{font-size:17px;padding:11px 13px}.rs-card .dk-sheet{padding:14px 14px 12px}}
+@media(max-height:700px){.rs-actor .creature{width:14svh;height:14svh;min-width:84px;min-height:84px}#modal .rs-card{gap:8px;padding-top:10px}.rs-card .dk-sheet{gap:7px;padding-block:12px 10px}#modal .rs-recap{padding:6px 9px;font-size:14px;line-height:1.25}#modal .rs-card .dk-rule{font-size:15px;line-height:1.25}#modal .rs-card .dk-tally{padding-top:6px}}
+@media(max-height:620px){#modal .rs-card .dk-sheet h2{display:none}}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.still) body:not(.still) .rs-bubble.on{animation:rs-pop .28s var(--pop)}
+}
+@keyframes rs-pop{from{transform:scale(.9) translateY(8px)}}
+@media(prefers-reduced-motion:reduce){.rs-actor{transition:none}}
+.still .rs-actor{transition:none}

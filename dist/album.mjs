@@ -1,6 +1,7 @@
 import {bonusInfo} from './bonus.mjs';
 import {gem} from './art.mjs';
 import {BOSSES,VOLUMES} from './office.mjs';
+import {storySoFar} from './redline-story.mjs';
 import {pageHead,plain,pair} from './sheets.mjs';
 const tint=['#257764','#9d4d15','#a03256','#703f83','#355792','#5d4762'];
 const titles=['First class','Express','Special issue','Gold leaf','Director’s seal'];
@@ -63,7 +64,7 @@ export function collection(s,creature,filter=0){
  const first=filter*5+1;
  const last=Math.max(VOLUMES.length-1,Math.floor((s.highest-1)/50));
  const found=Object.keys(s.finds).length;
- const won=rivals.filter(n=>s.stars[n*10]).length;
+ const won=rivals.filter(n=>s.stars[n*10]).length,story=storySoFar(s);
  return '<section class="sh-page">'+pageHead('Stamps',{small:stamps+(stamps===1?' stamp':' stamps')})+
  '<div class="sh-volume"><button data-action="volume" aria-label="Previous volume" data-id="'+(filter-1)+'" '+(!filter?'disabled':'')+'>‹</button>'+volumePicker(filter,last)+'<button data-action="volume" aria-label="Next volume" data-id="'+(filter+1)+'" '+(filter>=last?'disabled':'')+'>›</button></div>'+
  '<div class="sh-stamps">'+Array.from({length:5},(_,i)=>{
@@ -74,6 +75,6 @@ export function collection(s,creature,filter=0){
  const dept=Math.floor(i/3),k=dept+'-'+i%3;
  return '<button data-action="floor" data-id="'+dept+'" class="'+(s.finds[k]?'cleared':'')+'">'+(s.finds[k]?'✓ '+name:'Floor '+(dept+1)+' · ?')+'</button>'
  }).join('')+'</div></article>'+
- '<article class="sh-card sh-finds sh-rival">'+creature(24)+'<h2>Redline’s reviews</h2><p>He tapes tiles along a diagonal. Match beside the tape before he comes back. '+won+' of '+rivals.length+' beaten.</p><details><summary>Practice a review</summary><div>'+rivals.map(n=>'<button data-action="rival-practice" data-id="'+n*10+'" class="'+(s.stars[n*10]?'cleared':'')+'">'+(s.stars[n*10]?'✓ ':'')+n*10+'</button>').join('')+'</div></details></article></section>'
+ '<article class="sh-card sh-finds sh-rival">'+creature(24)+'<h2>Redline’s reviews</h2><p>He tapes tiles along a diagonal. Match beside the tape before he comes back. '+won+' of '+rivals.length+' beaten.</p>'+(story?'<p><b>The story so far</b> '+story+'</p>':'')+'<button data-action="redline-file">Open Redline’s file</button><details><summary>Practice a review</summary><div>'+rivals.map(n=>'<button data-action="rival-practice" data-id="'+n*10+'" class="'+(s.stars[n*10]?'cleared':'')+'">'+(s.stars[n*10]?'✓ ':'')+n*10+'</button>').join('')+'</div></details></article></section>'
 }
 

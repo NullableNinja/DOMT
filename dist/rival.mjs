@@ -3,6 +3,7 @@
 import {pageHead} from './sheets.mjs';
 import {makeLevel,move} from './engine.mjs';
 import {VOLUMES} from './office.mjs';
+import {sceneById,epilogue} from './redline-story.mjs';
 
 // [name, die cut, recipe, turns, starting powers, challenge, hint]
 const challenges=[
@@ -205,7 +206,7 @@ export function rivalResult(save,s,draw){
  return '<div class="rr-banner">'+faceOff(draw)+'<small>'+tag+'</small><h2>'+title+'</h2></div>'+
  '<section class="rr-brief"><div class="rr-rule"><div><span>You</span><strong>'+fmt(s.score)+'</strong></div><div><span>Redline</span><strong>'+fmt(r.target)+'</strong></div></div>'+
  recap(s)+'<p class="rr-small">'+(s.score===r.target?'Level at the finish':(win?'Won by ':'Behind by ')+fmt(gap)+' points')+(practice?' · Practice only':best?' · Best '+fmt(best):'')+'</p>'+
- '<blockquote>“'+(win?'I demand a recount. Preferably by someone who can’t count.':'A fine effort. I’ve filed it under ‘almost’.')+'” <b>— Redline</b></blockquote>'+
+ (win?epilogue(sceneById('r'+r.id)):'<blockquote>“'+sceneById('r'+r.id).lose+'” <b>— Redline</b></blockquote>')+
  (practice?'<p>Practice leaves your collection, scores and streak unchanged.</p>':
   win?(s.rivalGift?'<p class="rr-bounty">'+crest+' New Misprint earned!</p>':'')+view(r.id):
   '<div class="rr-tip">'+r.tip+'</div>')+

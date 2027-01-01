@@ -6,12 +6,13 @@ import {dressedPip,staffAction,resetStaffDemo,tickStaff} from './staffbenefits.m
 import {weekAction,weekIntro,weekHUD,weekMeta,weekAnnouncement,weekResult,afterWeekMove,trackWeek,fileWeek} from './weekend.mjs';
 import {createSync} from './cloud.mjs';
 import {cloudScreen,syncLabel} from './records.mjs';
-import {ICON,playDesk,tool,openingCall,openingCard,bossCard,playDemo,winSheet,lossSheet,bossWin} from './desk.mjs';
+import {ICON,playDesk,tool,tally,openingCall,openingCard,bossCard,playDemo,winSheet,lossSheet,bossWin} from './desk.mjs';
 import {homeView,drawerView,firstDays} from './home.mjs';
 import {pageHead,plain,pair} from './sheets.mjs';
 import {observeStages,playStage} from './theater.mjs';
 import {studio,renovate,resetStudio} from './renovate.mjs';
 import {prepareExtras,availableSecrets,stampSecret,collectMixes,printIds,pinPrint,pinnedPrint,lobby,theaterSample,printsPage,printDetails,mailPage,letterPage} from './overtime.mjs';
+import {sceneOf,sceneToShow,markScene,lastTime,sceneCard,playScene,epilogue,redlineFile} from './redline-story.mjs';
 import {rivalInfo,rivalOpen,rivalWon,rivalBoard,afterRivalMove,fileRival,rivalMenu,rivalIntro,rivalHUD,rivalMeta,rivalAnnouncement,rivalResult} from './rival.mjs';
 import {createVault} from './safekeep.mjs';
 import {storyScroll,latestLeaf,bookSample,shelf} from './folio.mjs';
@@ -718,7 +719,21 @@ function obstacleList(s){
  if(!groups.length)return '';
  return '<section class="checklist"><h3>Obstacles left</h3>'+groups.map(g=>'<div class="required">'+guideIcon(g.type,OBSTACLES[g.type])+'<span><b>'+g.count+' × '+g.name+'</b>'+g.colors.map(c=>'<span class="seal-mini" title="'+COLORS[c]+'">'+gem(c)+'</span>').join('')+'<small>'+g.rule+'</small></span></div>').join('')+'</section>';
 }
+// Redline’s dialogue takes the place of the usual boss, race or weekend card.
+function openScene(scene,details){
+ opening.scene=scene.id;
+ modal(sceneCard({scene,art:{pip:creature(0),redline:creature(24)},recap:lastTime(save,scene),...details}),false,'brief-dialog dk-dialog');
+ playScene($('modal'));
+}
 function showGoals(initial=false){
+ const scene=initial&&sceneToShow(save,state());
+ if(scene&&(state().weekEvent||state().rival)){
+  const b=state(),race=b.rival&&rivalInfo(b.rival);opening={keys:new Set(),shown:null};
+  openScene(scene,{level:race?'Race '+race.id+' · '+race.volume:'Revenge · Stage 1 of 3',title:race?race.name:'Redline',go:race?'Start race':'Battle Redline',
+   rules:'<p class="dk-rule">'+(race?'Same board, same moves. Beat his score. Ties go to you.':'Clear pieces to drain his health. Match beside the tape to free tiles.')+'</p><p class="dk-tip">'+(race?race.tip:b.weekTip)+'</p>',
+   facts:'<div class="dk-tally"><span class="dk-tag"><b>'+b.moves+'</b>moves</span><span class="dk-goal"><span><b>'+(race?race.target:b.bossHP).toLocaleString()+'</b><small>'+(race?'points to win':'HP')+'</small></span></span></div>'});
+  return
+ }
  if(state().weekEvent){
   const b=state();
   modal(weekIntro(b,creature),true,'rival-dialog'+(b.status==='playing'?' brief-dialog':''));return
@@ -771,11 +786,17 @@ function openLevel(s){
  if(!['journey','replay'].includes(save.mode)||s.custom||s.lab||s.lesson||s.shift||s.bonus||s.testId||s.status!=='playing')return false;
  const goals=describeGoals(s),order=orderFor(s),room=worldStyle(regionNum(s.level)-1),mate=creature(s.partner||0);
  const tips=order&&!save.mastery?.[s.level]?['<b>Optional gold seal</b> '+order.text+' and win. +20 coins.']:[];
- if(s.boss!==null&&!s.introduced){
+ const scene=sceneToShow(save,s);
+ // A review whose scene has been seen opens on the board like any other level.
+ if(s.boss!==null&&!s.introduced&&(scene||!sceneOf(s))){
   const boss=bossFor(s);
-  if(boss.rival)tips.unshift('Match beside the red tape before Redline marks the next row.');
   opening.shown=[...opening.keys];
-  modal(bossCard({s,level:levelTitle(s)+' · Boss',boss,art:creature(boss.sprite),attack:previews(s).join(' '),goals,goalArt,tips,room}),false,'brief-dialog dk-dialog');
+  if(scene)openScene(scene,{level:levelTitle(s)+' · Boss',title:boss.name,go:'Face Redline',room,
+   rules:'<p class="dk-rule">Every piece you clear does damage. Match beside his red tape to free the tiles.</p>'+tips.map(t=>'<p class="dk-tip">'+t+'</p>').join(''),facts:tally(s,goals,goalArt)});
+  else{
+   if(boss.rival)tips.unshift('Match beside the red tape before Redline marks the next row.');
+   modal(bossCard({s,level:levelTitle(s)+' · Boss',boss,art:creature(boss.sprite),attack:previews(s).join(' '),goals,goalArt,tips,room}),false,'brief-dialog dk-dialog');
+  }
   return true;
  }
  const fresh=[],journey=save.mode==='journey'&&!s.turn&&!s.introduced;
@@ -812,6 +833,7 @@ function trainingPreview(s,initial){
 }
 function startBoard(){
  let s=state(),fresh=!s.introduced;const shown=opening.shown;opening.shown=null;
+ if(opening.scene){markScene(save,opening.scene);opening.scene=null}
  $('main').querySelector('.dk-call')?.remove();
  if(fresh){s.introduced=true;sound('turn')}
  if(shown){for(const k of shown)save.seen[k]=true}
@@ -1176,8 +1198,8 @@ function showResult(){
  const earned=trial?0:(s.reward||0)+30*(s.medals?.length||0),mate=creature(s.partner||0);
  const map=day?{action:'daily',label:'Daily'}:trial||replay?{action:'resume',label:'Journey'}:{action:'map',label:'Map'};
  if(!win){
-  modal(lossSheet({title:'Out of moves',left:describeGoals(s).filter(g=>remaining(g)>0).map(g=>({art:goalArt(s,g),n:remaining(g),label:g.kind==='boss'?'HP':g.label})),mate,
-   line:'The paper isn’t going anywhere. Take another run at it.',aid:save.mode==='journey'?assistance(save,s):'',more:day?null:{label:'Keep going: +5 moves · '+(trial?'Free':'40 coins'),disabled:!trial&&save.coins<40},map}),false,'dk-dialog sheet');
+  modal(lossSheet({title:'Out of moves',left:describeGoals(s).filter(g=>remaining(g)>0).map(g=>({art:goalArt(s,g),n:remaining(g),label:g.kind==='boss'?'HP':g.label})),mate:sceneOf(s)?creature(24):mate,
+   line:sceneOf(s)?.lose||'The paper isn’t going anywhere. Take another run at it.',aid:save.mode==='journey'?assistance(save,s):'',more:day?null:{label:'Keep going: +5 moves · '+(trial?'Free':'40 coins'),disabled:!trial&&save.coins<40},map}),false,'dk-dialog sheet');
   return;
  }
  if(campaign&&s.boss!==null){
@@ -1185,7 +1207,7 @@ function showResult(){
   modal(bossWin({boss:{art:creature(boss.sprite)},stars,coin:earned,line:finale?'Delivered!':s.unlocked!==undefined&&COMP[s.unlocked]?COMP[s.unlocked].name+(save.companions[s.unlocked]>1?' reaches rank '+save.companions[s.unlocked]+'!':' is hired!'):'Chapter '+chapter+' is filed!',
    story:summary,loot:goodies.filter(x=>!s.unlocked||!x.startsWith(COMP[s.unlocked].name)),
    payday:finished&&save.paydays[chapter]==null?{id:chapter,name:paydayInfo(chapter).name}:null,stamp:{id:s.level/10,name:bonusInfo(s.level/10).name,art:stampArt(s.level/10)},
-   main:{action:'next',label:finale?'Begin endless':'Start chapter '+(chapter+1)},map:{action:'map',label:'Case map'},room:worldStyle(page)}),false,'dk-dialog full');
+   main:{action:'next',label:finale?'Begin endless':'Start chapter '+(chapter+1)},map:{action:'map',label:'Case map'},room:worldStyle(page),after:sceneOf(s)?epilogue(sceneOf(s)):''}),false,'dk-dialog full');
   return;
  }
  const again=day||s.lab||replay;
@@ -1386,6 +1408,7 @@ document.addEventListener('click',e=>{let b=e.target.closest('[data-action]');if
   case 'volume':volume=+b.dataset.id;navigate('album');break;
   case 'stamp':modal(stampDetail(save,+b.dataset.id));break;
   case 'pin':delete save.extras.display;save.pin=save.pin===+b.dataset.id?0:+b.dataset.id;persist();headHome();toast(save.pin?'Stamp pinned to your desk.':'Pin removed.');break;
+  case 'redline-file':modal(redlineFile(save,creature),true,'rs-file');break;
   case 'rival-practice':begin(+b.dataset.id,'trial');break;
   case 'bonus':playBonus(+b.dataset.id,false);break;
   case 'stamp-practice':playBonus(+b.dataset.id,true);break;

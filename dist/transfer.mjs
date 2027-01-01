@@ -3,6 +3,7 @@ import {validBenefits} from './benefits.mjs';
 // modal state, transient animation events or identifiers supplied by the file.
 import {validRooms} from './renovate.mjs';
 import {rivalOpen} from './rival.mjs';
+import {sceneKey} from './redline-story.mjs';
 import {mixes,ownsPrint,secretAt} from './overtime.mjs';
 import {init,BADGES,dailyConfig} from './progress.mjs';
 import {COMP,BOSSES,EQUIPMENT} from './office.mjs';
@@ -172,11 +173,12 @@ function validate(s){
  if(s.pin!==undefined){int(s.pin,0,10000000);if(s.pin)assert(s.stamps[s.pin])}
  if('extras' in s){
   const x=s.extras;
-  shape(x,'rooms found read mixes rivals display');
+  shape(x,'rooms found read mixes rivals display redline');
   assert(validRooms(x.rooms));
   dict(x.found,k=>id(1,300)(k)&&!!s.stars[k*10],trueValue);
   dict(x.mixes,k=>mixes.includes(k),trueValue);
   dict(x.rivals,k=>id(1,20)(k)&&rivalOpen(s,+k),v=>int(v,0,1e9));
+  if('redline' in x)dict(x.redline,sceneKey,trueValue);
   dict(x.read,id(1,12),trueValue);
   for(const k of Object.keys(x.read))assert(secretAt(s,+k));
   if('display' in x)assert(!s.pin&&ownsPrint(s,x.display));
