@@ -6,7 +6,8 @@ import {readFileSync} from 'node:fs';
 import {CAMPAIGN,CAMPAIGN_LENGTH,SHAPES,NEW_LAYOUTS,endlessPage} from './dist/level-catalog.mjs';
 import {move,suggest,makeLevel,shuffleBoard,legalMoves,findMatches} from './dist/engine.mjs';
 import {mailRules,mailAims,mailMarks,mailSpoken,mailStatus,mailWindow,validMail} from './dist/mailroom.mjs';
-import {mailBudgets} from './dist/mail-budgets.mjs';
+import {mailPlans} from './dist/mail-budgets.mjs';
+import {drawMail} from './dist/mail-levels.mjs';
 import {futureBoard,conceptHint,conceptMarks,conceptStatus,afterConceptMove} from './dist/futures.mjs';
 import {describeGoals,scenarioName} from './dist/objectives.mjs';
 import {init,prepBoard,finishBoard} from './dist/progress.mjs';
@@ -118,7 +119,17 @@ for(const [k,id] of ids.entries()){
 console.log('Four rules, their drills and tool interactions passed.');
 
 /* All 1,000 cases. */
-assert.equal(CAMPAIGN_LENGTH,3000);assert.equal(mailBudgets.length,1000);
+assert.equal(CAMPAIGN_LENGTH,3000);assert.equal(mailPlans.length,1000);
+// The sheets come from their own table, whatever happens to earlier chapters.
+const alone=[];
+drawMail(alone,SHAPES,(recipe,shape,moves,amount,colors,extra,seed)=>({recipe,shape,moves,amount,colors,extra,seed}),{});
+assert.deepEqual(alone,CAMPAIGN.slice(2000));
+// How many different things a board asks a player to read.
+function load(s){
+ const kinds=new Set(s.obstacles.filter(Boolean).map(o=>o.type));
+ const terrain=[s.gravity.rotates,s.portals.length,s.current.length,s.seams.length,s.patches,s.fold,s.concept,s.cargoStarts.length];
+ return kinds.size+terrain.filter(Boolean).length;
+}
 assert.equal(SHAPES.length,140);
 assert.equal(new Set(CAMPAIGN.slice(2000).map(c=>[c.recipe,c.shape,c.extra].join('/'))).size,1000);
 const profile=init({highest:1,stars:{},mode:'journey',coins:0,boosts:{cut:0,cross:0,prism:0},equipped:0,settings:{theme:'dark',musicVolume:40,soundVolume:72}});
@@ -130,7 +141,11 @@ for(let level=2001;level<=3000;level++){
  assert.deepEqual(s,makeLevel(level));
  openings.add(key([s.mask,s.tiles.map(t=>t?.c),s.obstacles,s.goals]));
  if(level%50===1)assert.equal(plan.shape,NEW_LAYOUTS[level]);
- assert.equal(!!plan.fastener,slot===0||slot===6);
+ const debut=Math.floor((level-2001)/10)%25===0;
+ assert.equal(!!plan.fastener,slot===0||slot===6||debut&&(slot===1||slot===3));
+ if(debut&&plan.fastener){assert.equal(plan.fastener,ids[Math.floor((level-2001)/250)]);assert.equal(plan.extra,'');assert.ok(plan.tier<2)}
+ // A debut chapter stays at three rules and others at four. Volume finales may show off.
+ assert.ok(load(s)<=(level%50===0?5:debut?3:4),'Too many rules at '+level);
  assert.equal(s.boss!==null,slot===9);
  if(!plan.fastener)continue;
  const isNew=ids.includes(plan.fastener);
@@ -164,7 +179,7 @@ for(let level=2001;level<=3000;level++){
  assert.ok(finishBoard(profile,b));assert.ok(!finishBoard(profile,b));
  assert.equal((await roundtrip(profile)).journey.status,'won');wins++;
 }
-assert.equal(openings.size,1000,'Every deal is different');assert.equal(wins,200);
+assert.equal(openings.size,1000,'Every deal is different');assert.equal(wins,208);
 for(const [k,id] of ids.entries()){
  const debut=CAMPAIGN[2000+250*k];
  assert.equal(debut.fastener,id);assert.equal(debut.extra,'');assert.equal(debut.tier,0);
@@ -194,7 +209,7 @@ for(const level of [2001,2010,2251,2501,2751,2999,3000]){
 }
 const last=makeLevel(3000);
 assert.ok(last.finale&&makeLevel(2000).finale&&!makeLevel(2990).finale);
-console.log('1,000 distinct cases, '+mail+' mail boards, 200 rule boards won by hints with five to spare, saves and old endless boards passed.');
+console.log('1,000 distinct cases, '+mail+' mail boards, 208 rule boards won by hints with five to spare, saves and old endless boards passed.');
 if(process.argv[2]){
  const cases=JSON.parse(readFileSync(process.argv[2]));
  let total=0;

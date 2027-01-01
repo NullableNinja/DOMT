@@ -1,4 +1,5 @@
 // node calibrate-mail.mjs output.json [first] [last]
+// CHECK=1 replays the shipped deals with 200 players the tuning never saw.
 // Picks a deal and a move budget for each Mail Room case. The player policy never
 // looks at the move count, so one long run per attempt gives the win rate of
 // every budget. The shipped numbers live in dist/mail-budgets.mjs.
@@ -12,7 +13,7 @@ const CAP=48,FLOOR=7,PIP=2;
 const WAVE=[.955,.925,.905,.895,.875,.92,.955,.9,.87,.88];
 function target(level){
  const slot=(level-1)%10,volume=Math.floor((level-2001)/50);
- return slot===0||slot===6?.955:WAVE[slot]-(volume%5)*.003-(slot===9&&level===3000?.02:0);
+ return CAMPAIGN[level-1].fastener?.955:WAVE[slot]-(volume%5)*.003-(slot===9&&level===3000?.02:0);
 }
 function hintRoute(b){
  let s=b,second=false;
@@ -56,6 +57,10 @@ function calibrate(level){
  }
  return best||{level,failed:true};
 }
+function check(level){
+ const b=makeLevel(level);b.moves+=PIP;b.initialMoves+=PIP;
+ return {level,wins:plays(b,level,200,400).filter(Number.isFinite).length};
+}
 if(isMainThread){
  const [out,first=2001,last=3000]=process.argv.slice(2),workers=+process.env.WORKERS||2;
  const done=existsSync(out)?JSON.parse(readFileSync(out)):[];
@@ -66,4 +71,4 @@ if(isMainThread){
   w.on('message',r=>{done.push(r);if(done.length%20===0){writeFileSync(out,JSON.stringify(done));console.log(done.length)}});
  })));
  writeFileSync(out,JSON.stringify(done.sort((a,b)=>a.level-b.level)));
-}else for(const level of workerData)parentPort.postMessage(calibrate(level));
+}else for(const level of workerData)parentPort.postMessage(process.env.CHECK?check(level):calibrate(level));

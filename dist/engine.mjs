@@ -319,7 +319,7 @@ export function makeLevel(level,variant=0,options={}){
   recipe=chooseRecipe(level,variant,options.recipe);
   shape=chooseShape(level,variant,recipe,options.shape);
  }
- if(page)recipe={...recipe,amount:page.amount,moves:page.moves};
+ if(page)recipe={...recipe,amount:page.amount,moves:page.moves,types:page.kinds||recipe.types};
  let feature=recipe.feature;
  // Boss recipes may alter terrain but never require noncombat objective completion.
  let n=shape.n,s={schema:2,level,variant,n,rng:(Math.imul(level,2654435761)+Math.imul(variant+(page?.seed||0),1717987))>>>0,colors:page?.colors||6,mask:[...shape.mask],tiles:[],obstacles:Array(n*n).fill(null),moves:recipe.moves,initialMoves:0,goals:[],score:0,turn:0,boss,bossHP:0,maxHP:0,combo:0,status:'playing',shape:shape.id,recipe:recipe.id,feature,gravity:{dir:'down',rotates:false},seams:[],portals:[],current:[],patches:null,fold:null,exits:[],cargoStarts:[],reserved:[],changedHazards:[],events:[]};
