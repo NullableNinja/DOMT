@@ -170,7 +170,7 @@ function tuneLevel(level,runs,stream,edit=null,limit=16,later=0){
   // An authored deal gets a few goal sizes before any other deal is tried.
   const stay=authored(level)&&!later&&n<(knob?6:1),seed=stay?page.seed||0:later+(n>>1),colors=stay?page.colors:n%4===3||n%4===2&&!knob?other:planned;
   const change={...edit,...size?knob.fit(size):{}},deal={...change,seed,colors},board=open(level,deal,CAP);
-  if(!bookFolds(board).length)continue;
+  if(board.goals.length>3||!bookFolds(board).length)continue;
   const games=[];
   const extend=count=>{while(games.length<count)games.push(play(board,seedOf(level,games.length,stream)))};
   const choose=()=>{
@@ -398,5 +398,9 @@ ${lines.join('\n')}
  if(step==='all')for(const k of ['tune','adjust','write','verify','repair','report'])await steps[k]();
  else if(steps[step])await steps[step]();
  else throw Error('Unknown step '+step);
- if(out&&['verify','report'].includes(step))writeFileSync(out,JSON.stringify(range.map(n=>load.cache?.get(n)||null)));
+ if(out&&['verify','report'].includes(step)){
+  // A confirmed level counts every attempt on its final board.
+  const more=load('confirm');
+  writeFileSync(out,JSON.stringify(range.map(n=>{const a=load.cache?.get(n),b=more.get(n);return a?same(a,b)?{...b,runs:a.runs+b.runs,wins:a.wins+b.wins}:a:null})));
+ }
 }
