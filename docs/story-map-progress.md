@@ -1,6 +1,6 @@
 # DOMT storybook map
 
-**8 of 30 floors illustrated** for levels 1–80. Each floor covers ten levels. Start at the glowing box on Floor 1 and scroll up.
+**13 of 30 floors illustrated** for levels 1–130. Each floor covers ten levels. Start at the glowing box on Floor 1 and scroll up.
 
 [Art brief and references](https://github.com/NullableNinja/DOMT/blob/claude/story-map-art/docs/story-map-art.md) · [Original three-floor stack](../art-source/map/stack-001-003.png)
 
@@ -12,7 +12,7 @@ The source files are opaque 1024 × 1536 RGB PNGs. The road enters and leaves ea
 
 - [x] Floors 1–3 approved together
 - [x] Floors 4–8 · Levels 31–80
-- [ ] Floors 9–13 · Levels 81–130
+- [x] Floors 9–13 · Levels 81–130
 - [ ] Floors 14–18 · Levels 131–180
 - [ ] Floors 19–23 · Levels 181–230
 - [ ] Floors 24–28 · Levels 231–280
@@ -31,14 +31,14 @@ The source files are opaque 1024 × 1536 RGB PNGs. The road enters and leaves ea
 - [x] [Floor 6](../art-source/map/map-006.png) — Coin tree, watering can and golden vines
 - [x] [Floor 7](../art-source/map/map-007.png) — Cash register, pearl purse and round safe
 - [x] [Floor 8](../art-source/map/map-008.png) — Abacus, suitcase on a velvet chair and balance scale
-- [ ] Floor 9 — Stapler, handcart of papers and hanging clips
-- [ ] Floor 10 — Ledger courtroom, vault door and scroll
+- [x] [Floor 9](../art-source/map/map-009.png) — Stapler, handcart of papers and hanging clips
+- [x] [Floor 10](../art-source/map/map-010.png) — Ledger courtroom, vault door and scroll
 
 ## Human Resources · Levels 101–150
 
-- [ ] Floor 11 — Balloons in the filing cabinet, tiered cake and mirror ball
-- [ ] Floor 12 — Alarm clock, back-to-back chairs and day-night window
-- [ ] Floor 13 — Rubber stamp, brass revolving door and hat stand
+- [x] [Floor 11](../art-source/map/map-011.png) — Balloons in the filing cabinet, tiered cake and mirror ball
+- [x] [Floor 12](../art-source/map/map-012.png) — Alarm clock, back-to-back chairs and day-night window
+- [x] [Floor 13](../art-source/map/map-013.png) — Rubber stamp, brass revolving door and hat stand
 - [ ] Floor 14 — Mailbox, pneumatic tubes and empty dovecote
 - [ ] Floor 15 — Rose desk, scalloped throne and trophy case
 
