@@ -53,7 +53,7 @@ Keep the primary key and recovery ledger stable when promoting each build. The P
 
 ## Story and rewards
 
-- [Pip’s storybook](https://domt-playtest.nullableninja.chatgpt.site/#book) binds the first 3,000 cases into 60 illustrated volumes. New passages appear after cases 3, 6, 9 and 10 in each chapter. Tap the red bookmark to return to your latest chapter. Once you have two volumes, tap the title to open the shelf. [Read the sample](https://domt-playtest.nullableninja.chatgpt.site/#book-demo) to see a full chapter and a partially opened one with no change to your own save.
+- [Pip’s storybook](https://domt-playtest.nullableninja.chatgpt.site/#book) binds the first 4,000 cases into 80 illustrated volumes. New passages appear after cases 3, 6, 9 and 10 in each chapter. Tap the red bookmark to return to your latest chapter. Once you have two volumes, tap the title to open the shelf. [Read the sample](https://domt-playtest.nullableninja.chatgpt.site/#book-demo) to see a full chapter and a partially opened one with no change to your own save.
 - [Payday](https://domt-playtest.nullableninja.chatgpt.site/#payday) has a welcome room and one payout per defeated chapter boss. Clear gold spots over six moves to earn up to 150 coins. Gold spots pay again during cascades. Finish a paused room before starting another. Use the top-bar balance to open the [shop](https://domt-playtest.nullableninja.chatgpt.site/#shop). Existing balances carry over. Tools become usable in case 5.
 - New levels won in a row light the Super Confetti ball. At 5 each new level starts with a Rocket, and at 10 Super Confetti joins it. Retries start plain. A loss or confirmed restart drops one step (10 to 6, 6 to 3, 3 to 0). Paying for more moves or a Streak saver keeps all of it. Ten straight wins also grant one Confetti tool. `ladder-report.mjs` measures the whole effect: 2.7 points more wins on levels 41–400. Pausing and side activities are safe. The first Confetti effect per action clears again after refill, targeting the most common other element. Two bombs sweep the whole board twice. [Try the double burst](https://domt-playtest.nullableninja.chatgpt.site/#test/super-confetti) or [practice the coin room](https://domt-playtest.nullableninja.chatgpt.site/#test/payday).
 
@@ -65,7 +65,7 @@ Keep the primary key and recovery ledger stable when promoting each build. The P
 4. Try **Level jump** for the first gold seal at 35, a newly shaped board at 301, the last optional challenge at 995 or the final boss at 3,000.
 5. Use **Needs work** to revisit tricky cases. **Export notes** downloads a JSON report. The game sends no ratings or notes to a server.
 
-The test room has 607 entries covering 48 obstacles, 7 terrain rules, 9 power creations, 81 ordered pairs, 5 folds, 4 tools including Shuffle, 24 charged staff skills, 20 seal rules, 62 new layouts, 33 boss examples, 300 stamp challenges, Super Confetti, Payday, 4 shifts 4 fastener drills and 4 mail drills. A direct link uses the fragment `#test/<id>`. The playable registry lives in `dist/testroom.mjs`.
+The test room has 732 entries covering 48 obstacles, 7 terrain rules, 9 power creations, 81 ordered pairs, 5 folds, 4 tools including Shuffle, 24 charged staff skills, 20 seal rules, 82 new layouts, 34 boss examples, 400 stamp challenges, Super Confetti, Payday, 4 shifts, 4 fastener drills, 4 mail drills and 4 press drills. A direct link uses the fragment `#test/<id>`. The playable registry lives in `dist/testroom.mjs`.
 
 ## Gameplay
 
@@ -76,7 +76,7 @@ Swipe two neighbors or tap two regular tiles to swap. **Hold a tile and release*
 - **Training → Lessons** has 11 guided two-action boards. Training also offers fold practice, a searchable-by-eye gallery of blockers and every pair of powers. First encounters explain the relevant rule, and Settings lets you reset or hide tips.
 - **Training → Combinations → Fly the rocket** lets you watch a plane carry a rocket to an objective, release it, and fire in its original orientation. The pairing tool offers 81 ordered choices including both rocket directions. In this exercise you can also tap the pair one at a time. The result counts the pieces and foil seals cleared.
 - **Stamps** lets you preview any chapter bonus or try a Redline review immediately. Practice never consumes inventory or grants rewards.
-- **Practice** opens any level up to 100,000,000 or the board studio. Try 30 for the first rival review, 50 for a permit fight, 300 for the CEO, 1,000 for the Auditor, 2,001 for the Mail Room or 3,001 for endless play.
+- **Practice** opens any level up to 100,000,000 or the board studio. Try 30 for the first rival review, 50 for a permit fight, 300 for the CEO, 1,000 for the Auditor, 2,001 for the Mail Room or 3,001 for the Print Shop.
 - **Shifts** offers Overtime, Boss Rush, Paper Jam and eight hand-set Perfect Filing puzzles. Each mode keeps its own progress.
 - **Daily** offers a date-seeded Case of the Day with a streak and an optional fold bonus. Use a fold to win an approval stamp and 25 extra coins.
 
@@ -88,18 +88,19 @@ Swipe two neighbors or tap two regular tiles to swap. **Hold a tile and release*
 | 5–10 | One free Book Fold, Confetti Bomb, Paper Popper, mixing, crates and a first boss. |
 | 11–40 | Four new rules, one at a time: bubble wrap, mailboxes, tape and slime. Tear Away arrives at 15 and Accordion at 29. |
 | 41–100 | Seven more, starting with parcels at 42. Origami Fusion arrives at 55 and Carbon Copy at 78. |
-| 30 | Redline, the compliance hare, starts his first of 90 reviews. Match beside the diagonal tape before he marks another line. |
+| 30 | Redline, the compliance hare, starts his first of 120 reviews. Match beside the diagonal tape before he marks another line. |
 | 21–63 | Meet the Cutting Kite, Paper Fan, Rubber Stamp and Origami Crane. These powers can appear earlier if you make the right shape. |
 | 50–300 | Restore six departments, recruit 24 staff, earn six equipment perks, and help the CEO decide who is responsible. |
 | 301–1,000 | A missing Thursday, 70 extra chapters, 22 new silhouettes, new gold seal goals and a two-stage hearing with the Auditor. |
 | 1,001–2,000 | Employee Zero, 100 chapters, 20 new shapes, four new rules, 100 bonus cases and a two-stage finale. |
 | 2,001–3,000 | The Mail Room, 100 chapters, 20 new shapes, four mail rules, 100 bonus cases and the CEO again. |
-| 3,001–10,000 | The long file. Fixed deals in waves of ten with a boss every ten cases and a bonus after each boss. |
+| 3,001–4,000 | The Print Shop, 100 chapters, 20 new shapes, four printing rules, 100 bonus cases and a building that folds itself up. |
+| 4,001–10,000 | The long file. Fixed deals in waves of ten with a boss every ten cases and a bonus after each boss. |
 | 10,001 onward | Generated files continue in the same rhythm. |
 
 The [learning curve](docs/learning-curve.md) lists every rule, where it first appears and how each level plays. To move a rule, edit `dist/curriculum.mjs`.
 
-There are 3,000 campaign cases, 300 boss encounters, 140 named layouts, 108 scenario recipes, and 48 obstacle definitions including the printer. Each chapter bonus has a collectible postage stamp. First wins grant 50 coins, and you can pin your favorite to your desk. Visit **HQ** to explore three desk finds per department and **Storybook** to read the story or check medals.
+There are 4,000 campaign cases, 400 boss encounters, 160 named layouts, 112 scenario recipes, and 48 obstacle definitions including the printer. Each chapter bonus has a collectible postage stamp. First wins grant 50 coins, and you can pin your favorite to your desk. Visit **HQ** to explore three desk finds per department and **Storybook** to read the story or check medals.
 
 The fifth case in each chapter from 35 to 995 offers an optional gold seal. Earn the stated goal and win to collect 20 coins once, including on replay. The 97 seals use 20 different rules. The last rule arrives on 995. On every tenth chapter from chapter 40, high scores can upgrade a bonus stamp.
 
@@ -109,11 +110,11 @@ Five background themes, an adaptive office-percussion layer and ten effect sampl
 
 ## Balance results
 
-The [first 300](docs/balance.md) and [next 700](docs/late-balance.md) have 200 simulated attempts each. See the [learning curve](docs/learning-curve.md) for win rates by level. All 1,000 also have a replayed winning solution without tools or staff bonuses. The 100 bonus boards had 19,876 wins in 20,000 simulations. See the [original bonus data](docs/bonus.csv) and [additional bonus data](docs/bonus-31-100.csv). The [Mail Room](docs/third-thousand.md) was tuned for closer finishes: 161,584 wins in 200,000 attempts on 2,001–3,000, with a median of about a fifth of the moves left. The [Print Shop](docs/fourth-thousand.md) (3,001–4,000) is written but closed until every case is measured. So is the [Night Train](docs/fifth-thousand.md) (4,001–5,000). Timing models player decisions and effects. It does not measure real phone sessions.
+The [first 300](docs/balance.md) and [next 700](docs/late-balance.md) have 200 simulated attempts each. See the [learning curve](docs/learning-curve.md) for win rates by level. All 1,000 also have a replayed winning solution without tools or staff bonuses. The 100 bonus boards had 19,876 wins in 20,000 simulations. See the [original bonus data](docs/bonus.csv) and [additional bonus data](docs/bonus-31-100.csv). The [Mail Room](docs/third-thousand.md) was tuned for closer finishes: 161,584 wins in 200,000 attempts on 2,001–3,000, with a median of about a fifth of the moves left. The [Print Shop](docs/fourth-thousand.md) (3,001–4,000) has 161,545 wins in 200,000 attempts on the same targets. The [Night Train](docs/fifth-thousand.md) (4,001–5,000) is written but closed until every case is measured. Timing models player decisions and effects. It does not measure real phone sessions.
 
 ## Toward 10,000
 
-**Test room → 10K plan** lists 36 possible rules spaced 250 levels apart. Eight are in the campaign. The [long file](docs/long-file.md) covers 3,001–10,000 with measured deals and familiar rules. Endless generation begins at 10,001. The 9,000 openings from 1,001 to 10,000 passed starting-state checks. `stretch-test.mjs` also plays hints through 180 sampled boards.
+**Test room → 10K plan** lists 36 possible rules spaced 250 levels apart. Twelve are in the campaign. The [long file](docs/long-file.md) covers 4,001–10,000 with measured deals and familiar rules. Endless generation begins at 10,001. The 9,000 openings from 1,001 to 10,000 passed starting-state checks. `stretch-test.mjs` also plays hints through 180 sampled boards.
 
 ## Local development
 

@@ -76,8 +76,8 @@ body[data-page=play] #main{padding:0;margin:0;max-width:none;width:100%}
 .mat{position:absolute!important;inset:0!important;border:0!important;background:none!important;box-shadow:none!important;opacity:1!important;pointer-events:none}
 .mat svg{display:block;width:100%;height:100%;overflow:visible}
 .cell .mat-under{z-index:0}.cell .mat-over,.cell.special-slot .mat-over{z-index:4}
-.board .cell:has(>.mat-over):not(.special-slot) .piece{inset:7%}
-.mat-under~.piece,.cell:has(>.mat-under) .piece{filter:drop-shadow(0 0 1px #2e1d2f) drop-shadow(0 1px 1.5px #2e1d2fcc)}
+.board .cell.has-over:not(.special-slot) .piece{inset:7%}
+.mat-under~.piece,.cell.has-under .piece{filter:drop-shadow(0 0 1px #2e1d2f) drop-shadow(0 1px 1.5px #2e1d2fcc)}
 .mat-color{position:absolute;inset:36% 27% 18%;display:block}.mat-color .gem{position:absolute;inset:0;width:100%;height:100%;margin:0}
 .mat-over .mat-color{inset:8% 8% 54% 54%}.mat[data-ob=receipt] .mat-color{inset:-3% auto auto -3%;width:40%;height:40%;border-radius:50%;background:#fffdf3;box-shadow:0 0 0 1px #5b2440}
 .guide-art.mat-guide{position:relative;border:0!important;background:none!important;box-shadow:none!important}

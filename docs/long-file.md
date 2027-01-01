@@ -1,6 +1,6 @@
 # The long file · Cases 3,001–10,000
 
-Every level from 3,001 to 10,000 has a fixed, measured deal in `dist/endless-budgets.mjs`. They switch on together, when no level is missing. Boards already in play when that happens stay as they were.
+Every level from 3,001 to 10,000 has a fixed, measured deal in `dist/endless-budgets.mjs`. They switch on together, when no level is missing. Boards already in play when that happens stay as they were. The [Print Shop](fourth-thousand.md) has since taken over 3,001–4,000, so players meet these deals from 4,001.
 
 ## What the older boards were like
 

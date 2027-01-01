@@ -42,11 +42,16 @@ function under(run,moves){
  if(k<0)k=last;
  return [run.won&&k===last?1:0,k+1,Math.round(run.clock[k]*100)/100,run.spent[k]];
 }
+// Storms drop ink only on some deals, which can add a rule too many.
+function crowded(s){
+ const kinds=new Set(s.obstacles.filter(Boolean).map(o=>o.type)),k=s.level-4001;
+ return kinds.size+[s.gravity.rotates,s.portals.length,s.current.length,s.seams.length,s.patches,s.fold,s.concept,s.cargoStarts.length].filter(Boolean).length>(k%50===49?5:k%250<10?3:4);
+}
 function hintRoute(opening){
  let s=opening,second=false;
  // A plate that is full before the first move teaches nothing.
  if(s.concept?.id==='plate'&&plateReady(s))return Infinity;
- if(!bookFolds(s).length||!legalMoves(s).some(m=>m.a!==m.b))return Infinity;
+ if(crowded(s)||!bookFolds(s).length||!legalMoves(s).some(m=>m.a!==m.b))return Infinity;
  while(s.status==='playing'){
   const m=suggest(s),r=move(s,m.a,m.b);
   if(s.phase===2&&r.frames.some(f=>f.kind==='attack'))second=true;
