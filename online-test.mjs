@@ -14,6 +14,7 @@ const profile=level=>{
  today(s);prepareExtras(s);s.journey=prepBoard(s,{...makeLevel(level),partner:0,charge:0,uses:0});return s
 };
 assert(readFileSync(new URL('./dist/app.mjs',import.meta.url),'utf8').includes("createVault(KEY,'"+VERSION+"')"),'The save vault and level totals must name the same release');
+assert(readFileSync(new URL('./dist/app.mjs',import.meta.url),'utf8').includes("<b>Version '+VERSION+'</b>"),'Settings shows the running release');
 // Codes
 const seen=new Set();
 for(let i=0;i<500;i++){const c=makeCode();assert.equal(cleanCode(showCode(c)),c);assert.equal(cleanCode('domt '+showCode(c).toLowerCase().replaceAll('-',' ')),c);seen.add(c)}

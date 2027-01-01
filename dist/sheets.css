@@ -328,3 +328,4 @@ html[data-theme] .toast{background:#fff2d4;color:#2e1d2f;box-shadow:0 4px 0 #cdb
 @media(min-width:920px){#app .rn-studio{display:flex;max-width:none}}
 @media(prefers-reduced-motion:no-preference){html:not(.still) #modal .sh-in{animation:dk-rise .28s var(--settle) backwards}}
 .still #modal .toggle::after{transition:none}
+#modal p.version{margin:4px 0 0;text-align:center;font-size:14px;line-height:1.35}#modal p.version b{display:block;font:800 18px/1.3 var(--title-font)}
