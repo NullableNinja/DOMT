@@ -1108,3 +1108,31 @@ export function ideas(s,count=4){
  }
  return chosen;
 }
+// After a win, spare moves become paper powers that set themselves off. The
+// result only adds to the score: stars, goals and the filed board stay as won.
+const partyPowers=['row','col','row','col','bomb','bomb','plane','prism'];
+export const MOVE_POINTS=250;
+export function finale(won,limit=12){
+ if(won.status!=='won'||!(won.moves>0))return null;
+ const s=clone(won),frames=[];
+ let n=(won.rng^0x9e3779b9)>>>0;
+ const rand=()=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return n/4294967296};
+ delete s.superConfetti;delete s.opening;delete s.followUp;s.events=[];
+ const spots=s.tiles.flatMap((t,i)=>t&&t.c>=0&&!t.p&&!t.cargo&&!s.obstacles[i]?[i]:[]);
+ const total=Math.min(s.moves,limit,Math.floor(spots.length/2));
+ // Extra spare moves beyond the limit still pay their points.
+ for(let k=0;k<total;k++){
+  const [i]=spots.splice(Math.floor(rand()*spots.length),1),used=k===total-1?s.moves:1;
+  s.tiles[i].p=partyPowers[Math.floor(rand()*partyPowers.length)];
+  s.moves-=used;s.score+=used*MOVE_POINTS;
+  frames.push({kind:'gift',i,points:used*MOVE_POINTS,state:clone(s)});
+ }
+ for(let wave=0;wave<8;wave++){
+  const armed=s.tiles.flatMap((t,i)=>t?.p?[i]:[]);if(!armed.length)break;
+  // Set off about a third at a time, so the board keeps going.
+  const lit=[];
+  while(armed.length&&lit.length<Math.max(2,Math.ceil(total/3)))lit.push(armed.splice(Math.floor(rand()*armed.length),1)[0]);
+  resolve(s,lit,[],frames,true);cascades(s,frames,2);
+ }
+ return {score:s.score,bonus:s.score-won.score,moves:won.moves,state:s,frames};
+}
