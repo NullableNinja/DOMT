@@ -5,7 +5,7 @@ Benefits, the Drawer and After Hours are gone. Everything in them moved to one o
 - **Map** is the storybook itself: levels, bonus cases, Paydays and Play.
 - **Events** is anything dated, and every contest.
 - **HQ** is everything you own. It has two sides, Rooms and My things.
-- **Staff** is people and trips.
+- **Staff** is people, pets and trips. Folded gems are shown only on the pet pages.
 - **Shifts** is the long runs.
 - **Settings** is help, practice and the save.
 

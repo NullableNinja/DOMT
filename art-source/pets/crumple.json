@@ -1,0 +1,8 @@
+{"main":"#ecd0a4","second":"#566a92","keep":["#e9a184","#c8594f"],
+"pins":[
+{"head":{"x":45,"y":13,"turn":-2,"size":1},"neck":{"x":51.5,"y":56.5,"turn":0,"size":1},"patch":{"x":52,"y":77.5,"turn":0,"rx":15,"ry":9}},
+{"head":{"x":53,"y":17,"turn":4,"size":1},"neck":{"x":55.5,"y":65,"turn":-4,"size":1},"patch":{"x":50,"y":77.5,"turn":0,"rx":13.5,"ry":8}},
+{"head":{"x":49,"y":79,"turn":180,"size":0},"neck":{"x":47.5,"y":45.5,"turn":180,"size":1},"patch":{"x":45,"y":33,"turn":180,"rx":14.5,"ry":10}},
+{"head":{"x":49,"y":12.5,"turn":0,"size":1},"neck":{"x":58,"y":61,"turn":0,"size":1},"patch":{"x":58,"y":76.5,"turn":0,"rx":15,"ry":9.5}},
+{"head":{"x":50,"y":17.5,"turn":2,"size":1},"neck":{"x":51.5,"y":60,"turn":2,"size":1},"patch":{"x":51.5,"y":75,"turn":0,"rx":14,"ry":9}},
+{"head":{"x":31,"y":51.5,"turn":-22,"size":0.85},"neck":{"x":46,"y":83,"turn":-12,"size":0.75},"patch":{"x":50,"y":50,"turn":0,"rx":0,"ry":0}}]}
