@@ -32,13 +32,13 @@ const CARDS={
  seals:{text:'Levels marked with a gold seal have an extra goal, and it is always optional.',art:()=>'<b class="in-seal">✪</b>',label:'Already earned',kept:s=>count(Object.keys(s.mastery||{}).length,'seal')},
  trips:{text:'Send a coworker on a trip from the Staff tab and they come back with a prize.',art:(s,draw)=>draw(hired(s).at(-1)??0)},
  mail:{text:'Strange letters arrive after closing. Read them at HQ, under My things.',art:()=>'<span class="in-mail">'+mailArt(1)+'</span>',label:'Waiting for you',kept:s=>count(availableSecrets(s).filter(i=>!s.extras.read[i]).length,'letter')},
- daily:{text:'The Events tab has a new puzzle and a few paid errands every day.',art:()=>icon(1)},
+ daily:{text:'The Events tab has a new puzzle every day.',art:()=>icon(1)},
  races:{text:'Redline thinks he can outscore you, so race him from the Events tab.',art:(s,draw)=>draw(24),label:'Open now',kept:s=>count(Array.from({length:20},(_,i)=>i+1).filter(i=>rivalOpen(s,i)).length,'race')},
  events:{text:'Two extras on the Events tab: a nine-move contest all week and a visit from Redline every weekend.',art:(s,draw)=>draw(24)},
  shifts:{text:'Try the Shifts tab when you want a longer run with its own rules.',art:()=>icon(6)},
- card:{text:'Your first win each day stamps your card, and the second stamp already pays. Missing a day costs nothing.',art:()=>clockArt()},
+ card:{text:'Your first win each day stamps your card, and every stamp pays. Missing a day costs nothing.',art:()=>clockArt()},
  games:{text:'Three quick paper games are on the Events tab, and your best game each day pays coins.',art:()=>gem(1,'plane')},
- goals:{text:'Three weekly goals are on the Events tab, and playing your usual levels fills them in.',art:()=>icon(7)}
+ goals:{text:'Three small goals a day, met by playing your usual levels. Each one pays on the spot.',art:()=>icon(7)}
 };
 const hired=s=>Object.keys(s.companions).map(Number).filter(i=>i);
 export const keptFor=(s,id)=>CARDS[id].kept?.(s)||'';
@@ -48,10 +48,10 @@ export function introCard(s,f,draw,room){
   '<div class="dk-exhibit" aria-hidden="true">'+c.art(s,draw)+'</div><p class="dk-rule">'+c.text+'</p>'+
   (kept?'<p class="in-kept"><small>'+c.label+'</small><b>'+kept+'</b></p>':'')+'</div><button class="dk-go" data-action="intro-done">Got it</button></div>';
 }
-// For players who were past every level in the table when these arrived.
+// For players who knew the busier office.
 export function newsCard(draw,room){
- return '<div class="dk-card in-card" data-intro="news" style="'+room+'"><span class="dk-tab">New at the office</span><div class="dk-sheet"><h2>Events</h2>'+
-  '<div class="dk-exhibit" aria-hidden="true">'+icon(1)+gem(1,'plane')+icon(7)+'</div><p class="dk-rule">The Daily tab is now Events, with weekly goals and three mini games. Your time card is in the punch clock on the map.</p></div><button class="dk-go" data-action="intro-done">Got it</button></div>';
+ return '<div class="dk-card in-card" data-intro="news" style="'+room+'"><span class="dk-tab">News at the office</span><div class="dk-sheet"><h2>Less paperwork</h2>'+
+  '<div class="dk-exhibit" aria-hidden="true">'+clockArt()+'</div><p class="dk-rule">Just play your levels. Three small goals a day pay on the spot, and so does every stamp on your time card. Both are in the punch clock.</p></div><button class="dk-go" data-action="intro-done">Got it</button></div>';
 }
 export function laterCard(s,f,draw,room){
  return '<div class="dk-card in-card later" style="'+room+'"><span class="dk-tab">'+opensText(s,f.id)+'</span><div class="dk-sheet"><h2>'+f.name+'</h2>'+

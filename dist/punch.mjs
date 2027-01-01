@@ -1,11 +1,10 @@
 // The punch clock on Home. The first win of the day stamps Pip's time card and pays for it.
-// punchClock() is a button that can hang anywhere, and punchSheet() is the card behind it.
+// punchClock() is a button that can hang anywhere, and punchSheet() is the card behind it, with today's goals.
 // The rules and the save live in events.mjs.
 import {cardView,stampPrize,freshStamp,prizeText,monthOf,days} from './events.mjs';
 import {timeCard} from './events-ui.mjs';
 import {isOpen} from './schedule.mjs';
-import {caseView,LAST} from './caseweek.mjs';
-import {itemArt} from './caseweek-ui.mjs';
+import {goalsCard,goalTicks,goalWords} from './daygoals-ui.mjs';
 import {dayIndex} from './progress.mjs';
 
 // Drawn here so it stays sharp at any size. The hands show the real time.
@@ -27,19 +26,17 @@ export function pipSays(s,day=dayIndex()){
  const left=v.big?v.big[0]-n:0;
  return 'Next stamp: '+now+(left>1&&v.big[0]<=v.size?' At '+v.big[0]+', '+prizeWords(v.big[1]):'');
 }
-// The Case of the Week, once it is open: a thin bar on the clock and one row under the card.
-const story=(s,day)=>isOpen(s,'shredder')&&s.benefits?caseView(s,day):null;
 export function punchClock(s,{date=new Date()}={}){
  if(!s.events||!isOpen(s,'card'))return '';
- const day=dayIndex(date),v=cardView(s,day),n=v.list.length,c=story(s,day);
- return '<button class="pc'+(v.stamped?' on':'')+'" data-action="punch" aria-label="Punch clock. '+(v.stamped?'Stamped today. ':'Not stamped yet today. ')+days(n)+' this month.'+(c?' Case of the Week, '+c.n+' of '+LAST+'.':'')+'">'+
+ const day=dayIndex(date),v=cardView(s,day),n=v.list.length;
+ return '<button class="pc'+(v.stamped?' on':'')+'" data-action="punch" aria-label="Punch clock. '+(v.stamped?'Stamped today. ':'Not stamped yet today. ')+days(n)+' this month.'+goalWords(s,day)+'">'+
   clockArt(date)+'<span class="pc-slip" aria-hidden="true">'+(v.stamped?'<b>'+days(n)+'</b>':'<b>Punch in</b>')+'<i class="pc-ink">✓</i></span>'+
-  (c?'<span class="pc-fed" aria-hidden="true"><i style="width:'+c.n/LAST*100+'%"></i></span>':'')+'</button>';
+  goalTicks(s,day)+'</button>';
 }
 export function punchSheet(s,draw,date=new Date()){
- const day=dayIndex(date),c=story(s,day);
- return '<div class="pc-sheet"><h2>Punch clock</h2><div class="pc-pip">'+draw(0)+'<p>'+pipSays(s,day)+'</p></div>'+timeCard(s,draw,'red',date)+
-  (c?'<button class="pc-case" data-action="events">'+itemArt(c.story.id)+'<span><b>'+c.story.title+'</b><span class="tb-bar"><i style="width:'+c.n/LAST*100+'%"></i></span><small>'+(c.next?c.n+' of '+LAST+' '+c.story.many:'Case closed')+'</small></span></button>':'')+'</div>';
+ const day=dayIndex(date);
+ return '<div class="pc-sheet"><h2>Punch clock</h2><div class="pc-pip">'+draw(0)+'<p>'+pipSays(s,day)+'</p></div>'+goalsCard(s,draw,day)+timeCard(s,draw,'red',date)+
+  '</div>';
 }
 // Ka-chunk, once for each new stamp, when the clock is really on screen.
 export function playClock(root,s,{sound,buzz,motion}){

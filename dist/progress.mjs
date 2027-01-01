@@ -3,7 +3,8 @@ import {ownMoves} from './spend.mjs';
 import {pursePay} from './coins.mjs';
 import {toughPay} from './tough.mjs';
 import {dropStep,straightWins} from './ladder.mjs';
-import {countGoals} from './events.mjs';
+import {payErrands} from './events.mjs';
+import {countGoals,tallyMove} from './daygoals.mjs';
 // Save data and rewards stay independent of the view and the animation loop.
 import {NEW_CHAPTERS,BOSSES,COMP,officeStatus,EQUIPMENT} from './office.mjs';
 import {CLASSIC,CAMPAIGN_LENGTH} from './level-catalog.mjs';
@@ -181,19 +182,8 @@ export function today(s,index=dayIndex()){
   if(s.day.variant==null)Object.assign(s.day,{variant:0,subject:'A file from the old office arrived this morning.',bonus:'Win using a fold · +25 coins',stamped:false});
   return s.day;
  }
+ payErrands(s);
  return s.day={id:index,...dailyFor(s,index),attempts:0,best:0,won:false,claimed:[],pieces:0,made:0,combo:0,wins:0,paired:0,fired:0};
-}
-export function tasks(day){
- return [
-  ['pieces','Clear 75 pieces',75,20],
-  day.id%2?['made','Craft 4 specials',4,25]:['fired','Fire 3 specials',3,25],
-  day.id%3?['wins','Win 2 puzzles',2,40]:['combo','Reach a 3× cascade',3,40]
- ];
-}
-export function claim(s,key,index=dayIndex()){
- const d=today(s,index),task=tasks(d).find(x=>x[0]===key);
- if(!task||d.claimed.includes(key)||d[key]<task[2])return 0;
- d.claimed.push(key);s.coins+=task[3];return task[3];
 }
 export const BADGES=[
  ['First fold','Restore one piece',s=>Object.keys(s.stars).length,1],
@@ -219,7 +209,7 @@ export function medals(s){
  return earned;
 }
 export function recordMove(s,board,frames,skill=false,tool=false,index=dayIndex()){
- const d=today(s,index),st=s.stats;
+ const d=today(s,index),st=s.stats,before=s[s.mode];
  if(s.mode==='trial'||(s.mode==='challenge'&&board.day!==index))return;
  if(s.mode!=='challenge')trackOrder(board,frames);
  let count=0,made=0,fired=0,paired=0,prisms=0,chain=0;
@@ -235,7 +225,7 @@ export function recordMove(s,board,frames,skill=false,tool=false,index=dayIndex(
  st.clears+=count;st.prisms+=prisms;st.bestChain=Math.max(st.bestChain,board.combo);
  d.pieces+=count;d.combo=Math.max(d.combo,chain);
  for(const [k,n] of Object.entries({made,fired,paired})){st[k]+=n;d[k]+=n}
- countGoals(s,{clears:count,made,fired,paired,skills:+skill},index);
+ countGoals(s,{...tallyMove(before,frames),fired,pairs:paired,skills:+skill},index);
 }
 // Bought moves never earn stars.
 export function starsFor(b){const left=ownMoves(b);return left>=Math.ceil(b.initialMoves*.25)?3:left>=Math.ceil(b.initialMoves*.1)?2:1}

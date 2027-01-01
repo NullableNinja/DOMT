@@ -11,7 +11,7 @@ export const bucketOf=days=>days<=0?'first':days===1?'day1':days<=7?'week':days<
 // What counts as using a feature: pressing something that opens or starts it. Practice and samples are left out.
 // A new name here also needs a row in private.tally_names (cloud/0002-counters.sql).
 const USES={
- daily:'start-daily',events:'events',prize:'event-collect',clock:'punch',trips:'staff-send',
+ daily:'start-daily',events:'events',clock:'punch',trips:'staff-send',
  race:'rival resume-rival',week:'week-start',game:'game',shift:'shift new-shift',payday:'payday',bonus:'bonus',
  shop:'shop window',hq:'hq',studio:'studio',staff:'companions',album:'album collection',story:'journal chapters shelf',
  mail:'mail',streak:'streak',tools:'boost',skill:'skill',fold:'book-fold',shuffle:'do-shuffle',

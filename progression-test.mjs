@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {makeLevel,move,suggest,CAMPAIGN_LENGTH,BOSSES} from './dist/engine.mjs';
 import {
-  init,today,tasks,dayIndex,claim,medals,recordMove,finishBoard,starsFor,
+  init,today,dayIndex,medals,recordMove,finishBoard,starsFor,
   totalStars,chaptersDone,BADGES,CHAPTERS,GIFTS,MOVES
 } from './dist/progress.mjs';
 import {REGIONS,VOLUMES,bossFor} from './dist/office.mjs';
@@ -93,26 +93,15 @@ test('local dates, shared daily seeds and once-only errands survive rollover and
   }
   // Anyone who has met every rule shares one case. daily-fit-test.mjs covers the rest.
   const s=fresh({highest:1000}),other=fresh({highest:2400,companions:{0:1,5:1},equipped:5});
-  const seeds=new Set(),keys=new Set();
+  const seeds=new Set();
   for(let index=DAY;index<DAY+35;index++){
     const d=today(s,index);
     assert.equal(d.board,today(other,index).board);
     assert.ok(d.board>3&&d.board<=CAMPAIGN_LENGTH);seeds.add(d.board);
     assert.strictEqual(today(s,index),d);
     assert.deepEqual(d.claimed,[]);assert.equal(d.wins,0);
-    assert.equal(claim(s,'invalid',index),0);
-    const wallet=s.coins;
-    for(const [key,,goal,reward] of tasks(d)){
-      keys.add(key);d[key]=goal-1;
-      assert.equal(claim(s,key,index),0);
-      d[key]++;
-      assert.equal(claim(s,key,index),reward);
-      assert.equal(claim(s,key,index),0);
-      assert.equal(claim(restore(s),key,index),0);
-    }
-    assert.equal(s.coins,wallet+85);
   }
-  assert.equal(seeds.size,35);assert.equal(keys.size,5);
+  assert.equal(seeds.size,35);
 });
 
 test('daily wins, replays, streak cap and a skipped day leave the journey untouched',()=>{
@@ -164,8 +153,7 @@ test('daily view changes its action based on puzzle date, progress and reward',(
   solve(s,d.id);finishOnce(s,d.id);
   assert.match(dailyView(s),/Beat your score/);
   assert.ok(dailyView(s).includes(d.best.toLocaleString()));
-  d.pieces=75;claim(s,'pieces');
-  assert.match(dailyView(s),/Claimed/);
+  assert.doesNotMatch(dailyView(s),/errand|claim/i);
 });
 
 test('practice grants no progress and only journey losses reset the win streak',()=>{
@@ -262,13 +250,12 @@ test('freeing a pod does not craft a special',()=>{
   assert.ok(s.journey.tiles[i]?.cargo);
   assert.equal(s.stats.made,0);assert.equal(s.day.made,0);
 });
-test('a prior-day cascade does not complete a new errand on a resumed board',()=>{
+test('a prior-day cascade does not count for a new day on a resumed board',()=>{
   const s=fresh(),b=start(s,1,DAY-1);
   b.combo=7;s.stats.bestChain=7;today(s,DAY-1).combo=7;
   const r=play(s,b.opening.a,b.opening.b,DAY);
   assert.equal(s.stats.bestChain,7);
   assert.equal(s.day.combo,Math.max(...cleared(r.frames).map(f=>f.chain)));
-  assert.equal(claim(s,'combo',DAY),0);
 });
 
 test('chapter maps lock future stops, mark the active board and label rotating guardians',()=>{
