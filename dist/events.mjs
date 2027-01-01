@@ -11,8 +11,12 @@ const has=(mask,bit)=>Math.floor(mask/bit)%2===1;
 const bits=mask=>{let n=0;for(;mask;mask=Math.floor(mask/2))n+=mask%2;return n};
 
 export const TOOLS={cut:'Scissors',cross:'Crosscut',prism:'Confetti'};
+// Every stamp pays. These five pay more, and every other stamp pays SMALL.
+// Older cards paid only these, so each keeps its own bit in the save.
+export const SMALL={coins:10};
 export const CARD=[[2,{coins:20}],[7,{tool:'cut'}],[12,{coins:40}],[18,{tool:'cross'}],[24,{coins:60,seal:true}]];
 export const GOAL_PRIZES=[{coins:20},{coins:20},{coins:20}],ALL_THREE={tool:'cross'};
+export const stampPrize=at=>CARD.find(([n])=>n===at)?.[1]||SMALL;
 // Coins for the first mini game of the day, by how well it went.
 export const GAME_PRIZES=[10,15,25];
 export const GAME_IDS=['rush','plane','peel'];
@@ -44,7 +48,7 @@ function pickGoals(s,week){
 }
 const target=(week,i)=>KINDS[week.g[i]][week.l>300?1:0];
 
-// Save data: cards by month {d: days played, p: prizes paid, g: days each mini game prize paid, one list per size},
+// Save data: cards by month {d: days played, p: big prizes paid, t: stamps paid so far, g: days each mini game prize paid, one list per size},
 // weeks {l: level on the first day, g: goals, n: counts, p: prizes paid}, best scores, met: news card seen.
 const plain=x=>!!x&&typeof x==='object'&&Object.getPrototypeOf(x)===Object.prototype;
 const int=(x,max)=>Number.isSafeInteger(x)&&x>=0&&x<=max;
@@ -53,7 +57,7 @@ const book=(x,ok)=>plain(x)&&Object.entries(x).every(([k,v])=>/^(0|[1-9][0-9]{0,
 export function validEvents(s){
  const e=s.events;
  return e===undefined||plain(e)&&Object.keys(e).every(k=>['cards','weeks','best','met'].includes(k))&&
-  book(e.cards,c=>exact(c,['d','p','g'])&&int(c.d,2**31-1)&&Array.isArray(c.g)&&c.g.length===3&&c.g.every(n=>int(n,2**31-1))&&int(c.p,31))&&
+  book(e.cards,c=>exact(c,c?.t===undefined?['d','p','g']:['d','p','g','t'])&&(c.t===undefined||int(c.t,bits(c.d)))&&int(c.d,2**31-1)&&Array.isArray(c.g)&&c.g.length===3&&c.g.every(n=>int(n,2**31-1))&&int(c.p,31))&&
   book(e.weeks,w=>exact(w,['l','g','n','p'])&&int(w.l,100000001)&&int(w.p,15)&&
    [w.g,w.n].every(a=>Array.isArray(a)&&a.length===3)&&new Set(w.g).size===3&&w.g.every(k=>Object.hasOwn(KINDS,k))&&w.n.every(n=>int(n,Number.MAX_SAFE_INTEGER)))&&
   plain(e.best)&&Object.entries(e.best).every(([k,n])=>GAME_IDS.includes(k)&&int(n,1000000))&&(e.met===undefined||e.met===true);
@@ -64,7 +68,7 @@ export function keepsEvents(old,newer){
  if(!a)return true;
  if(!b)return false;
  const covers=(x,y)=>{for(let bit=1;bit<=x;bit*=2)if(has(x,bit)&&!has(y||0,bit))return false;return true};
- return Object.entries(a.cards).every(([k,c])=>['d','p'].every(f=>covers(c[f],b.cards[k]?.[f]))&&c.g.every((n,i)=>covers(n,b.cards[k]?.g[i])))&&
+ return Object.entries(a.cards).every(([k,c])=>['d','p'].every(f=>covers(c[f],b.cards[k]?.[f]))&&c.g.every((n,i)=>covers(n,b.cards[k]?.g[i]))&&(c.t||0)<=(b.cards[k]?.t||0))&&
   Object.entries(a.weeks).every(([k,w])=>b.weeks[k]&&covers(w.p,b.weeks[k].p)&&w.n.every((n,i)=>b.weeks[k].n[i]>=n));
 }
 
@@ -81,9 +85,14 @@ function give(s,prize){
  if(prize.coins)s.coins+=prize.coins;
  if(prize.tool)s.boosts[prize.tool]++;
 }
-function payCard(s,card){
- const out=[];
- CARD.forEach(([days,prize],i)=>{if(bits(card.d)>=days&&!has(card.p,2**i)){card.p+=2**i;give(s,prize);out.push(prize)}});
+// Pays every stamp that is still owed. A big prize the older rules already paid is skipped.
+// A month that ended under the older rules owes only its big prizes.
+function payCard(s,card,ended=false){
+ const out=[],n=bits(card.d),old=ended&&card.t===undefined,pay=prize=>{give(s,prize);out.push(prize)};
+ CARD.forEach(([at,prize],i)=>{if(n>=at&&!has(card.p,2**i)){card.p+=2**i;pay(prize)}});
+ if(old||n===(card.t||0))return out;
+ for(let at=(card.t||0)+1;at<=n;at++)if(!CARD.some(c=>c[0]===at))pay(SMALL);
+ card.t=n;
  return out;
 }
 function payWeek(s,week){
@@ -103,7 +112,7 @@ export function prepEvents(s,day=localDay()){
  if(s.events===undefined||!validEvents(s))s.events={cards:{},weeks:{},best:{}};
  openWeek(s,day);
  const e=s.events,paid=[];
- for(const [id,card] of Object.entries(e.cards))if(+id<monthOf(day))paid.push(...payCard(s,card));
+ for(const [id,card] of Object.entries(e.cards))if(+id<=monthOf(day))paid.push(...payCard(s,card,+id<monthOf(day)));
  for(const [id,week] of Object.entries(e.weeks))if(+id<weekOf(day))paid.push(...payWeek(s,week));
  return paid.length?'Event prizes paid · '+total(paid):'';
 }
@@ -129,7 +138,7 @@ export function finishLevel(s,b,stars,day=localDay()){
  // The first win of the day clocks Pip in. Any real win counts, old levels too.
  if(won&&isOpen(s,'card')){
   const card=openCard(s,day),bit=dateBit(day);
-  if(!has(card.d,bit)){card.d+=bit;fresh={page:true,clock:true};note='Clocked in · '+days(bits(card.d))}
+  if(!has(card.d,bit)){card.d+=bit;const got=total(payCard(s,card));fresh={page:true,clock:true};note='Clocked in · '+days(bits(card.d))+' · '+got}
  }
  const add=won?{wins:+!b.payday,bosses:+(b.boss!==null),stars:['journey','replay','challenge'].includes(s.mode)?stars:0,dailies:+(s.mode==='challenge'&&!s.day?.won)}:{};
  const done=countGoals(s,add,day);
@@ -139,11 +148,13 @@ export const days=n=>n+(n===1?' day':' days');
 // True once after a new stamp for each place that shows it landing.
 export const freshStamp=(where='page')=>{const was=!!fresh[where];fresh[where]=false;return was};
 
+const daysIn=month=>new Date(Date.UTC(Math.floor(month/12),month%12+1,0)).getUTCDate();
+// Everything the card can pay this month, in order. No month can hold more stamps than days.
 export function cardView(s,day=localDay()){
- const card=cardAt(s,day),list=[];
+ const card=cardAt(s,day),list=[],size=daysIn(monthOf(day));
  for(let i=0;i<31;i++)if(has(card.d,2**i))list.push(i+1);
- return {list,stamped:has(card.d,dateBit(day)),ready:CARD.some(([n],i)=>list.length>=n&&!has(card.p,2**i)),
-  prizes:CARD.map(([at,prize],i)=>({at,prize,met:list.length>=at,paid:has(card.p,2**i)})),next:CARD.find(([n])=>n>list.length)};
+ return {list,size,stamped:has(card.d,dateBit(day)),prizes:Array.from({length:size},(_,i)=>stampPrize(i+1)),
+  next:list.length<size?stampPrize(list.length+1):null,big:CARD.find(([n])=>n>list.length)};
 }
 export function goalView(s,day=localDay()){
  const week=openWeek(s,day);if(!week)return null;
@@ -152,10 +163,10 @@ export function goalView(s,day=localDay()){
 }
 // Months whose seal was earned, newest last.
 export const seals=s=>Object.entries(s.events?.cards||{}).filter(([,c])=>has(c.p,16)).map(([id])=>+id).sort((a,b)=>a-b);
-export const eventsReady=(s,day=localDay())=>!!s.events&&(isOpen(s,'card')&&isOpen(s,'events')&&cardView(s,day).ready||!!goalView(s,day)?.ready);
+export const eventsReady=(s,day=localDay())=>!!s.events&&!!goalView(s,day)?.ready;
 export function collect(s,what,day=localDay()){
- if(!s.events||!isOpen(s,what))return '';
- return total(what==='card'?payCard(s,openCard(s,day)):payWeek(s,openWeek(s,day)));
+ if(!s.events||what!=='goals'||!isOpen(s,what))return '';
+ return total(payWeek(s,openWeek(s,day)));
 }
 
 export const gameOfDay=(day=localDay())=>GAME_IDS[day%GAME_IDS.length];

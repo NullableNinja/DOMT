@@ -1,7 +1,7 @@
-// The punch clock on Home. The first win of the day stamps Pip's time card.
+// The punch clock on Home. The first win of the day stamps Pip's time card and pays for it.
 // punchClock() is a button that can hang anywhere, and punchSheet() is the card behind it.
 // The rules and the save live in events.mjs.
-import {cardView,freshStamp,prizeText,monthOf,days} from './events.mjs';
+import {cardView,stampPrize,freshStamp,prizeText,monthOf,days} from './events.mjs';
 import {timeCard} from './events-ui.mjs';
 import {isOpen} from './schedule.mjs';
 import {caseView,LAST} from './caseweek.mjs';
@@ -20,20 +20,20 @@ const WORDS={cut:'Scissors. Real ones.',cross:'a Crosscut. Mind your sleeves.',p
 const prizeWords=p=>p.seal?'the month seal!':p.tool?WORDS[p.tool]:prizeText(p)+'.';
 export function pipSays(s,day=dayIndex()){
  const v=cardView(s,day),n=v.list.length;
- if(v.ready)return 'A prize is in the tray. I looked. Twice.';
  if(!v.next)return 'The card is full. Even the clock is impressed.';
- const left=v.next[0]-n,prize=prizeWords(v.next[1]);
- if(!v.stamped)return 'Win any level and I’ll stamp us in.'+(left===1?' Today’s stamp is '+prize:'');
+ const now=prizeWords(v.next);
+ if(!v.stamped)return 'Win any level and I’ll stamp us in. Today’s stamp is '+now;
  if(monthOf(day+1)!==monthOf(day))return 'Tomorrow we get a new card. I love that smell.';
- return left===1?'Tomorrow: '+prize:'Tomorrow: stamp '+(n+1)+'. At '+v.next[0]+', '+prize;
+ const left=v.big?v.big[0]-n:0;
+ return 'Next stamp: '+now+(left>1&&v.big[0]<=v.size?' At '+v.big[0]+', '+prizeWords(v.big[1]):'');
 }
 // The Case of the Week, once it is open: a thin bar on the clock and one row under the card.
 const story=(s,day)=>isOpen(s,'shredder')&&s.benefits?caseView(s,day):null;
 export function punchClock(s,{date=new Date()}={}){
  if(!s.events||!isOpen(s,'card'))return '';
  const day=dayIndex(date),v=cardView(s,day),n=v.list.length,c=story(s,day);
- return '<button class="pc'+(v.stamped?' on':'')+(v.ready?' ready':'')+'" data-action="punch" aria-label="Punch clock. '+(v.stamped?'Stamped today. ':'Not stamped yet today. ')+days(n)+' this month.'+(v.ready?' A prize is ready.':'')+(c?' Case of the Week, '+c.n+' of '+LAST+'.':'')+'">'+
-  clockArt(date)+'<span class="pc-slip" aria-hidden="true">'+(v.ready?'<b>Prize!</b>':v.stamped?'<b>'+days(n)+'</b>':'<b>Punch in</b>')+'<i class="pc-ink">✓</i></span>'+
+ return '<button class="pc'+(v.stamped?' on':'')+'" data-action="punch" aria-label="Punch clock. '+(v.stamped?'Stamped today. ':'Not stamped yet today. ')+days(n)+' this month.'+(c?' Case of the Week, '+c.n+' of '+LAST+'.':'')+'">'+
+  clockArt(date)+'<span class="pc-slip" aria-hidden="true">'+(v.stamped?'<b>'+days(n)+'</b>':'<b>Punch in</b>')+'<i class="pc-ink">✓</i></span>'+
   (c?'<span class="pc-fed" aria-hidden="true"><i style="width:'+c.n/LAST*100+'%"></i></span>':'')+'</button>';
 }
 export function punchSheet(s,draw,date=new Date()){
@@ -45,7 +45,8 @@ export function punchSheet(s,draw,date=new Date()){
 export function playClock(root,s,{sound,buzz,motion}){
  const clock=root.querySelector('.pc');if(!clock||!freshStamp('clock'))return false;
  const say=document.createElement('span');say.className='pc-say';say.setAttribute('role','status');say.textContent=pipSays(s);
- const land=()=>{if(!clock.isConnected)return;sound('warning');buzz([26]);clock.after(say);setTimeout(()=>say.remove(),6000)};
+ const coins=stampPrize(cardView(s).list.length).coins,pay=document.createElement('span');pay.className='pc-pay';pay.setAttribute('aria-hidden','true');pay.textContent=coins?'+'+coins:'';
+ const land=()=>{if(!clock.isConnected)return;sound('warning');buzz([26]);clock.after(say);if(coins&&motion){clock.after(pay);setTimeout(()=>pay.remove(),1500)}setTimeout(()=>say.remove(),6000)};
  if(motion){clock.classList.add('punching');setTimeout(land,520)}else land();
  return true;
 }

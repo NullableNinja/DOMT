@@ -1,0 +1,17 @@
+/* The time card and today's goals. Colors come from the top of desk.css. */
+/* ---- Time card: a slot for every day the month could hold, each with its pay ---- */
+.ev-card.tc ol{grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.ev-card.tc ol li{aspect-ratio:1/1.12}
+.ev-card.tc .big{background:#ffe09a;box-shadow:inset 0 0 0 2px var(--sund)}
+.ev-card.tc .big.on{background:#ffe9b8}
+.ev-card.tc .next{background:#fffaf0;box-shadow:inset 0 0 0 2.5px var(--red)}.ev-card.tc .next.big{background:#ffe09a}
+.tc-prize{display:grid;place-items:center;align-content:center;gap:2px;font-size:30px}
+.tc-prize :is(.coin-art,svg){width:20px;height:20px}.tc-prize b{font:800 14px/1 var(--title-font);color:#5b3410}
+.tc-prize .ev-seal{width:36px;height:36px}
+.big .tc-prize :is(.coin-art,.coin-art svg){width:24px;height:24px}
+.tc .ev-stamp{width:86%}.tc .ev-stamp b{font-size:17px;padding-top:3px}
+@media(max-width:350px){.ev-card.tc ol{gap:4px}.tc-prize{font-size:26px}.tc-prize b{font-size:13px}.tc .ev-stamp b{font-size:15px}}
+
+/* ---- The pay that hops off the clock with a new stamp ---- */
+.pc-pay{position:absolute;z-index:7;left:50%;bottom:72%;padding:5px 10px 2px;border-radius:8px;background:#ffc531;color:#2e1d2f;box-shadow:0 3px 0 #b8741a;font:900 20px/1.1 var(--title-font);pointer-events:none}
+@media(prefers-reduced-motion:no-preference){html:not(.still) .pc-pay{animation:mg-float 1.4s ease-out both}}
