@@ -40,8 +40,8 @@ export function towerTile(s){
 }
 function monthShelf(s,draw,now){
  const list=stockOf(s,'month',now),latest=MONTHS.filter(m=>m.at<=now).at(-1),next=MONTHS.find(m=>m.at>now);
- const fresh=list.filter(([,x])=>x.at===latest.at),older=list.filter(([,x])=>x.at!==latest.at).reverse();
- const grid=rows=>'<div class="pp-grid">'+rows.map(([k,x])=>wareTile(s,k,x,draw)).join('')+'</div>';
+ const fresh=list.filter(([,x])=>x.at===latest.at),older=list.filter(([,x])=>x.at!==latest.at).sort((a,b)=>b[1].at-a[1].at);
+ const grid=rows=>'<div class="pp-grid pairs">'+rows.map(([k,x])=>wareTile(s,k,x,draw)).join('')+'</div>';
  return '<h2 class="sh-label">'+named(latest.at)+'</h2>'+grid(fresh)+(older.length?'<h2 class="sh-label">Earlier months</h2>'+grid(older):'')+
   '<p class="sh-note">Everything here stays in the shop, so there is no rush.'+(next?' '+named(next.at)+' brings '+next.paper.name+' and '+next.outfit.name+'.':'')+'</p>';
 }
@@ -56,7 +56,7 @@ export function wareCard(s,kind,id,draw,now=monthNow()){
  const x=findGood(kind,id);if(!x||!onSale(x,now)&&!owns(s,kind,id))return '';
  const own=owns(s,kind,id),on=inUse(s,kind,x),short=x.cost-s.coins,goal=goalOf(s)?.x===x;
  const attrs='data-kind="'+kind+'" data-id="'+id+'"';
- const main=!own?'<button class="primary" data-action="buy-ware" '+attrs+(short>0?' disabled':'')+'>'+(short>0?fmt(short)+' more coins to go':'Buy for '+fmt(x.cost)+' coins')+'</button>':
+ const main=!own?'<button class="primary" data-action="buy-ware" '+attrs+(short>0?' disabled':'')+'>'+(short>0?fmt(short)+' more to go':'Buy for '+fmt(x.cost)+' coins')+'</button>':
   kind==='upgrade'?'<button class="primary" disabled>Working</button>':
   on&&(kind!=='outfit')?'<button class="primary" disabled>'+USING[kind]+'</button>':
   '<button class="primary" data-action="use-ware" data-kind="'+kind+'" data-id="'+(on?'':id)+'">'+(on?'Take it off':id==='none'?'Clear the desk':VERB[kind])+'</button>';
@@ -69,6 +69,6 @@ export function wareCard(s,kind,id,draw,now=monthNow()){
 export function towerCard(s){
  const n=floors(s),cost=floorPrice(n),short=cost-s.coins,on=using(s,'treasure')==='tower';
  return '<div class="pp-detail k-treasure"><span class="pp-thing" aria-hidden="true">'+treasureArt('tower',Math.max(1,n))+'</span><h2>Paper tower</h2><p>'+(n?'<b>'+fmt(n)+(n===1?' floor.':' floors.')+'</b> ':'')+'It stands on the desk on your home screen. Each floor costs a little more, and there is no top floor.</p>'+
-  '<button class="primary" data-action="add-floor"'+(short>0?' disabled':'')+'>'+(short>0?fmt(short)+' more coins to go':'Add floor '+fmt(n+1)+' for '+fmt(cost)+' coins')+'</button>'+
+  '<button class="primary" data-action="add-floor"'+(short>0?' disabled':'')+'>'+(short>0?fmt(short)+' more to go':'Add floor '+fmt(n+1)+' for '+fmt(cost)+' coins')+'</button>'+
   (n&&!on?'<button class="secondary" data-action="use-ware" data-kind="treasure" data-id="tower">Put it on the desk</button>':'')+'<button class="secondary" data-action="close">'+(n?'Done':'Not now')+'</button></div>';
 }

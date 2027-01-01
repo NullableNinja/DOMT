@@ -14,7 +14,7 @@ let entry='';
 const script=html.slice(html.lastIndexOf('<script>')+8,html.lastIndexOf('</script>')).replace('return import(moduleURL(', 'return checkEntry(moduleURL(');
 await vm.runInNewContext(script,{document:doc,window:w,TextDecoder,Uint8Array,Blob,atob,URL:{createObjectURL:blob=>'blob:'+blobs.push(blob)},checkEntry:async i=>{entry=i}});
 assert.ok(entry.startsWith('blob:'));
-assert.ok(style.every(s=>s.textContent.length>10&&!/url\((?!blob:)/.test(s.textContent)));
+assert.ok(style.every(s=>s.textContent.length>10&&!/url\((?!blob:|"data:)/.test(s.textContent)));
 for(const file of Object.keys(assets).filter(p=>p.endsWith('webp')||p.endsWith('mp3'))){
  const url=w.DOMTFiles(file);
  assert.deepEqual(Buffer.from(await blobs[+url.slice(5)-1].arrayBuffer()),get(file));

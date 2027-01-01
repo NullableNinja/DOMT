@@ -73,9 +73,9 @@ export const MONTHS=YEAR.map(([pid,pname,pnote,oid,oname,onote],i)=>({
 }));
 // Used up one at a time. At most nine of each in the desk.
 export const HELPERS=[
- ['start','Head start',90,'Start a level with a Rocket and a Popper on the board.','Use it on the level card or before your first move.'],
- ['saver','Streak saver',150,'Keep your win streak after a loss.','It is offered when you lose. Once per level.'],
- ['slip','Excused day',80,'Missed a Daily? Keep your daily streak.','It is offered on the Daily page. Covers one missed day.']
+ ['start','Head start',60,'Adds a Rocket and a Popper.','Use it before your first move.'],
+ ['saver','Streak saver',150,'Keep your win streak after a loss.','Once per level.'],
+ ['slip','Excused day',80,'Keep your daily streak.','Covers one missed day.']
 ].map(([id,name,cost,does,when])=>({id,name,cost,does,when}));
 export const HELPER_MAX=9;
 // One of each tool, for a little less than buying them one by one.

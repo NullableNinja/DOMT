@@ -1695,7 +1695,7 @@ document.addEventListener('click',e=>{let b=e.target.closest('[data-action]');if
    if(bought&&!buy(save,kind,id))break;
    const ok=kind==='outfit'?wear(save,x?.look||0):kind==='upgrade'||use(save,kind,id);
    if(!ok)break;
-   const note=bought?thanks(kind,x)+(id==='vending'?' '+vend(save):''):'';
+   const note=bought?id==='vending'&&vend(save)||thanks(kind,x):'';
    persist();closeModal();redrawShop();sound(bought?'win':'unfold');buzz(15);if(note)toast(note);break
   }
   case 'try-show':celebrate(b.dataset.id);if(!save.settings.motion)toast('Turn motion on in Settings to see it move.');break;
