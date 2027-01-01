@@ -6,6 +6,7 @@ import {combinationBoard} from './training.mjs';
 import {prepStaff,validStaff} from './staffbenefits.mjs';
 import {prepWeek,validWeek} from './weekend.mjs';
 import {isOpen} from './schedule.mjs';
+import {markCoins} from './coins.mjs';
 
 export const dies=['Paid in confetti','The missing staple','Recycled memo','Red tape','Carbon copy','Office party'];
 export const rewards=[[4,'15 coins'],[12,'1 Scissors'],[24,'Limited rosette']];
@@ -91,6 +92,7 @@ export function openCase(s,b,assist=false){
   if(extra){freeRetry(b,extra);s.benefits.help.used++}
  }
  if(b.level>=4&&b.level%4===0)gild(b,b.rng);
+ markCoins(b);
 }
 export function collectBenefits(s,next,frames,period=cycle()){
  if((s.mode!=='journey'||s.stars[next.level])&&!next.benefitDemo)return '';

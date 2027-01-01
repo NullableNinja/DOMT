@@ -122,10 +122,11 @@ export function bossCard({s,level,boss,art,attack,goals,goalArt,tips=[],room}){
 const coins=n=>n?'<span class="dk-earned" aria-label="'+n+' coins earned">'+ICON.coin+'<b data-count="'+n+'">+'+n+'</b></span>':'';
 const chips=(list,max=2)=>list.length?'<div class="dk-loot">'+(list.length>max+1?[...list.slice(0,max),'+'+(list.length-max)+' more']:list).map(x=>'<span>'+x+'</span>').join('')+'</div>':'';
 export const scraps=n=>'<span class="dk-scraps" aria-hidden="true">'+Array.from({length:n},(_,i)=>{const a=i*2.399,q=90+(i*53%130);return '<i style="--x:'+Math.round(Math.cos(a)*q)+'px;--y:'+Math.round(Math.sin(a)*q-60)+'px;--r:'+(i*97%360)+'deg;--c:'+i%6+'" class="k'+i%6+'"></i>'}).join('')+'</span>';
-export function winSheet({title,stars,coin,mate,line,loot,main,map,notes=''}){
+// A first win shows the world's picture with its new piece instead of a plain line.
+export function winSheet({title,stars,coin,mate,line,loot,main,map,notes='',picture=''}){
  return '<div class="dk-end win">'+starRow(stars)+scraps(22)+'<div class="dk-end-head"><h2>'+title+'</h2>'+coins(coin)+'</div>'+
-  '<div class="dk-said">'+mate+'<p>'+line+'</p></div>'+chips(loot)+notes+
-  '<div class="dk-actions"><button class="dk-plain" data-action="'+map.action+'">'+map.label+'</button><button class="dk-go" data-action="'+main.action+'"><span>'+main.label+'</span>'+ICON.next+'</button></div></div>';
+  (picture?'<div class="dk-said pictured">'+picture+mate+'<p>'+line+'</p></div>':'<div class="dk-said">'+mate+'<p>'+line+'</p></div>')+chips(loot)+notes+
+  '<div class="dk-actions"><button class="dk-plain" data-action="'+map.action+'">'+map.label+'</button><button class="dk-go'+(main.label.length>12?' long':'')+'" data-action="'+main.action+'"><span>'+main.label+'</span>'+ICON.next+'</button></div></div>';
 }
 export function lossSheet({title,left,mate,line,more,map,aid='',notes=''}){
  return '<div class="dk-end loss"><div class="dk-end-head"><h2>'+title+'</h2></div><div class="dk-said">'+mate+'<p>'+line+'</p></div>'+
@@ -138,9 +139,9 @@ const pleats=(R,n,a,b)=>'<circle cx="200" cy="200" r="'+(R-10)+'" fill="'+b+'"/>
 const rosette='<svg class="dk-rosette" viewBox="0 0 400 400" aria-hidden="true">'+pleats(194,30,'#12b3a4','#08766f')+pleats(163,26,'#fff2d4','#ecd9b0')+'</svg>';
 export function bossWin({boss,stars,coin,line,story,score='',loot,payday,stamp,main,map,room,after=''}){
  return '<div class="dk-closed" style="'+room+'"><div class="dk-closed-room" aria-hidden="true"></div><div class="dk-closed-stage">'+rosette+'<div class="dk-closed-boss">'+boss.art+'</div><span class="dk-cannon" aria-hidden="true"></span><span class="dk-cannon r" aria-hidden="true"></span>'+scraps(34)+starRow(stars)+'</div>'+
-  '<div class="dk-folder"><h2 class="dk-stamp">Case <br>closed</h2><p class="dk-hired">'+(coin?'+'+coin+' coins. ':'')+line+'</p><p class="dk-story">'+story+'</p>'+score+after+chips(loot)+
-  '<div class="dk-extras">'+(payday?'<button class="dk-ticket" data-action="payday" data-id="'+payday.id+'"><span><b>Payday</b>'+payday.name+'</span><span><b>6</b>moves</span></button>':'')+
-  (stamp?'<button class="dk-post" data-action="stamp" data-id="'+stamp.id+'" aria-label="Bonus case. '+stamp.name+'">'+stamp.art+'<b>Bonus case</b></button>':'')+'</div>'+
+  '<div class="dk-folder"><h2 class="dk-stamp">Case <br>closed</h2><p class="dk-hired">'+(coin?'+'+coin+' coins. ':'')+line+'</p>'+(story?'<p class="dk-story">'+story+'</p>':'')+score+after+chips(loot)+
+  (payday||stamp?'<div class="dk-extras">':'')+(payday?'<button class="dk-ticket" data-action="payday" data-id="'+payday.id+'"><span><b>Payday</b>'+payday.name+'</span><span><b>6</b>moves</span></button>':'')+
+  (stamp?'<button class="dk-post" data-action="stamp" data-id="'+stamp.id+'" aria-label="Bonus case. '+stamp.name+'">'+stamp.art+'<b>Bonus case</b></button>':'')+(payday||stamp?'</div>':'')+
   '<div class="dk-foot"><button class="dk-go" data-action="'+main.action+'"><span>'+main.label+'</span></button><button class="dk-link" data-action="'+map.action+'">'+map.label+'</button></div></div></div>';
 }
 export {progressOf};

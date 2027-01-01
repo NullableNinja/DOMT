@@ -11,14 +11,22 @@ import {staffSummary} from './staffbenefits.mjs';
 import {weekSummary} from './weekend.mjs';
 import {isOpen,opensText} from './schedule.mjs';
 import {ownedItems,rewardsReady} from './collect.mjs';
+import {stopsFor,nextStop} from './stops.mjs';
+import {coinArt} from './cashart.mjs';
 
+// A bonus case or Payday between two levels. Its tag is smaller than a numbered one.
+function sideStop(x,k){
+ const pay=x.kind==='payday',name=pay?'Payday':'Bonus case';
+ return '<button class="hm-tag side '+x.state+'" style="--i:'+k+'" data-action="'+(x.state==='ready'?'path-next':pay?x.state==='done'?'paydays':'payday':'stamp')+'" data-id="'+x.id+'" aria-label="'+name+' after level '+x.after+({ready:', ready',done:', done',skipped:', not played yet',locked:', locked'})[x.state]+'" '+(x.state==='locked'?'disabled':'')+'><span class="hm-paper">'+(pay?coinArt():icon(7))+(x.state==='done'?'<i class="hm-tick" aria-hidden="true">✓</i>':'')+'</span>'+peg+'</button>';
+}
 // The first three levels are only the office, Pip and Play.
 export const firstDays=save=>save.highest<4;
+// Rooms come up on the way after each boss, so only the welcome room and one that is
+// half played still ask for attention here.
 export function nextPayday(save){
- if(save.payday?.status==='playing')return save.payday.payday;
- if(save.paydays?.[-1]==null)return -1;
- const open=Object.keys(save.stars).map(Number).filter(l=>l%10===0&&save.paydays[l/10]==null);
- return open.length?Math.max(...open)/10:null;
+ if(nextStop(save).kind==='payday')return null;
+ if(save.payday?.status==='playing'&&save.payday.turn)return save.payday.payday;
+ return save.paydays?.[-1]==null?-1:null;
 }
 export function nudges(save){
  const out=[],perks=save.benefits&&save.highest>=4;
@@ -51,14 +59,15 @@ export function homeView(save,page,creature,{wall='',mate=''}={}){
  const perks=isOpen(save,'shredder')?'<button data-action="benefits" aria-label="Employee Benefits. Events, trips, wardrobe and prizes"><span>Benefits</span></button>':'<button class="later" data-action="benefits" aria-label="Employee Benefits. '+opensText(save,'shredder')+'"><span>Benefits</span><em>'+opensText(save,'shredder').replace('Opens at level','Level').replace('Opens soon','Soon')+'</em></button>';
  const ready=fresh?[]:nudges(save);
  const note=locked?'Finish chapter '+page+' to open level '+start+'.':fresh&&save.highest===1?'Welcome to Lost &amp; Found. Help me find the rest of the office.':pageLine(page,chaptersDone(save,page));
- const tags=Array.from({length:10},(_,k)=>stop(save,start+k,k,k===9?BOSSES[i]:null,creature));
+ const stops=stopsFor(save,page),tags=stops.map((x,k)=>x.kind==='level'?stop(save,x.id,k,x.boss?BOSSES[i]:null,creature):sideStop(x,k));
+ const fold=stops.some(x=>x.kind==='bonus')||tags.length<11?6:5,due=active?nextStop(save):null,side=due&&due.kind!=='level'?due:null;
  return '<section class="hm'+(fresh?' fresh':'')+'" style="'+worldStyle(i)+'"><div class="hm-room" aria-hidden="true"></div>'+
  '<header class="hm-title">'+(fresh?'':'<button data-action="map-prev" aria-label="Previous chapter" '+(page?'':'disabled')+'>‹</button>')+'<h1><small>'+(endless?'Endless · Volume '+(page-REGIONS.length+1):'Chapter '+(page+1))+'</small><span>'+r.name+'</span></h1>'+(fresh?'':'<button data-action="map-next" aria-label="Next chapter" '+(page>=Math.max(REGIONS.length-1,here+1)?'disabled':'')+'>›</button>')+'</header>'+
- '<div class="hm-row">'+rope+tags.slice(0,6).join('')+'</div><div class="hm-row two">'+rope+tags.slice(6).join('')+'</div>'+
+ '<div class="hm-row">'+rope+tags.slice(0,fold).join('')+'</div><div class="hm-row two">'+rope+tags.slice(fold).join('')+'</div>'+
  '<div class="hm-desk"><div class="hm-mate">'+(mate||creature(save.equipped))+'</div>'+(wall?'<div class="hm-wall">'+wall+'</div>':'')+
  (ready.length?'<div class="hm-ready n'+ready.length+'">'+ready.join('')+'</div>':'<p class="hm-note">'+note+'</p>')+'</div>'+
  '<div class="hm-front">'+(fresh?'':'<div class="hm-cabinet">'+perks+'<button data-action="drawer" aria-label="Open the drawer. Storybook, stamps, training and more"><span>Drawer</span></button></div>')+
- '<button class="hm-play" data-action="'+(active?'map-level':'current-page')+'" data-level="'+target+'"><span>'+(active?(cont?'Continue':'Play')+' level '+target:'Back to level '+save.highest)+'</span></button></div>'+
+ '<button class="hm-play" data-action="'+(side?'path-next':active?'map-level':'current-page')+'" data-level="'+target+'"><span>'+(side?(side.playing?'Continue ':'Play ')+(side.kind==='payday'?'Payday':'bonus case'):active?(cont?'Continue':'Play')+' level '+target:'Back to level '+save.highest)+'</span></button></div>'+
  (fresh?'<p class="hm-hint">The rest of the office opens up as you go.</p>':'')+'</section>';
 }
 // Everything that is always there, out of the way until wanted.
