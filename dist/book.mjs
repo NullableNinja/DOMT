@@ -9,20 +9,35 @@ export const worldStyle=page=>{
  const i=Math.floor(page/5)%6;
  return '--world-x:'+(i%2?100:0)+'%;--world-y:'+([0,49,100][Math.floor(i/2)])+'%'
 };
-function pageImage(i,n,animate=false){
- // The unbound pieces form a single grey print. Each win inks a new interlocking cut.
- const tiles=[5,0,6,1,7,2,8,3,9,4];
- return '<div class="print" role="img" aria-label="'+REGIONS[i].landmark+', '+n+' of 10 pieces restored" style="'+worldStyle(i)+'"><div class="world negative"></div>'+
- tiles.slice(0,n===10&&!animate?0:n).map((k,j)=>{
-  const x=k%5*20,y=k<5?0:50;
-  return '<div class="world patch '+(animate&&j===n-1?'inking':'')+'" style="clip-path:polygon('+x+'% '+y+'%,'+(x+20.1)+'% '+y+'%,'+(x+20.1)+'% '+(y+12)+'%,'+(k%5===4?x+20.1:x+16)+'% '+(y+26)+'%,'+(x+20.1)+'% '+(y+30)+'%,'+(x+20.1)+'% '+(y+50.1)+'%,'+x+'% '+(y+50.1)+'%,'+x+'% '+(y+30)+'%,'+(k%5?x-4:x)+'% '+(y+26)+'%,'+x+'% '+(y+12)+'%)"></div>'
- }).join('')+(n===10?'<div class="world bound '+(animate?'inked':'')+'"></div>':'')+'</div>'
+// Twelve paintings. The first four worlds of a floor each turn a page of the storybook,
+// and the fifth restores the floor's own office. path.css crops them to any height.
+export const worldArt=i=>{
+ const floor=Math.floor(i/5),k=i%5,office=k===4,cell=office?floor%6:(floor*4+k)%6;
+ return {office,style:'--col:'+cell%2+';--row:'+Math.floor(cell/2)};
+};
+// Ten jigsaw pieces, five across and two down. Tabs point right and down, and each piece
+// leaves a gap for its neighbor's tab until that one is inked too.
+const PIECES=Array.from({length:10},(_,k)=>{
+ const col=k%5,low=k>4,x=col*20,y=low?50:0,turn=[-130,-95,-60,-25,25,60,95,130].map(a=>a*Math.PI/180),at=(a,b)=>a.toFixed(1)+'% '+b.toFixed(1)+'%';
+ const side=X=>turn.map(a=>at(X+2.7+3.4*Math.cos(a),y+25+6.8*Math.sin(a))),down=turn.map(a=>at(x+10+3.4*Math.sin(a),55.4+6.8*Math.cos(a)));
+ const pts=[at(x-.05,y),...(low?down:[]),at(x+20.05,y),...(col<4?side(x+20):[]),at(x+20.05,y+50.1),...(low?[]:[...down].reverse()),at(x-.05,y+50.1),...(col?side(x).reverse():[])];
+ return 'clip-path:polygon('+pts.join(',')+');transform-origin:'+(x+10)+'% '+(y+25)+'%';
+});
+// One grey print per world, inked in piece by piece. i counts worlds from 0 and n is how
+// many pieces are done. With `animate` the newest piece inks in, and the tenth also
+// brings the whole picture to life. Needs nothing but path.css, so any page can use it.
+export function pageImage(i,n,animate=false){
+ const tiles=[5,0,6,1,7,2,8,3,9,4],art=worldArt(i),name=REGIONS[i]?.landmark||'Endless case';
+ return '<div class="print '+(art.office?'office':'story')+'" role="img" aria-label="'+name+', '+n+' of 10 pieces restored" style="'+art.style+'"><div class="world negative"></div>'+
+ tiles.slice(0,n===10&&!animate?0:n).map((k,j)=>'<div class="world patch'+(animate&&j===n-1?' inking':'')+'" style="'+PIECES[k]+'"></div>')
+ .join('')+(n===10?'<div class="world bound '+(animate?'inked':'')+'"></div>':'')+'</div>'
 }
+// The picture on a win sheet: the piece this level earned, and how many there are.
 export function picture(save,b){
  const i=Math.floor((b.level-1)/10);
  if(i>=REGIONS.length)return '';
- const progress=chaptersDone(save,i);
- return '<div class="restoration">'+pageImage(i,progress,b.first)+'<b>'+REGIONS[i].landmark+' · '+progress+'/10</b></div>';
+ const n=chaptersDone(save,i);
+ return '<div class="restoration">'+pageImage(i,n,b.first)+'<b>'+n+' of 10</b></div>';
 }
 export const pageLine=(i,n)=>i>=REGIONS.length?'The next case file is open. Beat the guardian to unlock another bonus.':CHAPTERS[i][n>=10?'end':n===9?'face':n>=6?'sixth':n>=3?'third':'intro'];
 export function bookMap(save,page,creature){
