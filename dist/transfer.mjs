@@ -8,6 +8,8 @@ import {init,BADGES,dailyConfig} from './progress.mjs';
 import {COMP,BOSSES,EQUIPMENT} from './office.mjs';
 import {SHIFTS,countFor} from './shifts.mjs';
 import {recoverPayday,COIN_CAP} from './payday.mjs';
+import {PACKS} from './soundpacks.mjs';
+import {TUNES} from './band.mjs';
 import {SHAPE_BY_ID,RECIPE_BY_ID,OBSTACLES,POWERS,FOLDS,legalMoves,findMatches,isSolid} from './engine.mjs';
 
 const MAX=4*1024*1024, LEVEL=100000000;
@@ -187,8 +189,9 @@ function validate(s){
  shape(s.stats,allowedStats);for(const v of Object.values(s.stats))int(v);
  shape(s.boosts,'cut cross prism');for(const k of ['cut','cross','prism'])int(s.boosts[k]);
  const p=s.settings;
- shape(p,'theme music sound muted motion musicVolume soundVolume haptic training hints');
+ shape(p,'theme music sound muted motion musicVolume soundVolume haptic training hints soundPack musicPack');
  oneOf(p.theme,['light','dark']);int(p.musicVolume,0,100);int(p.soundVolume,0,100);
+ if('soundPack' in p)known(p.soundPack,PACKS);if('musicPack' in p)known(p.musicPack,TUNES);
  flags(p,'music sound muted motion haptic training hints');
  shape(s.days,'last run best');int(s.days.last,-2,1000000);int(s.days.run);int(s.days.best);
  if(s.day){
