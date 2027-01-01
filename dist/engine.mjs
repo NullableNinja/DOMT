@@ -319,7 +319,7 @@ export function makeLevel(level,variant=0,options={}){
   recipe=chooseRecipe(level,variant,options.recipe);
   shape=chooseShape(level,variant,recipe,options.shape);
  }
- if(page)recipe={...recipe,amount:page.amount,moves:page.moves,types:page.kinds||recipe.types};
+ if(page)recipe={...recipe,amount:page.amount,moves:page.moves,types:page.types||recipe.types};
  let feature=recipe.feature;
  // Boss recipes may alter terrain but never require noncombat objective completion.
  let n=shape.n,s={schema:2,level,variant,n,rng:(Math.imul(level,2654435761)+Math.imul(variant+(page?.seed||0),1717987))>>>0,colors:page?.colors||6,mask:[...shape.mask],tiles:[],obstacles:Array(n*n).fill(null),moves:recipe.moves,initialMoves:0,goals:[],score:0,turn:0,boss,bossHP:0,maxHP:0,combo:0,status:'playing',shape:shape.id,recipe:recipe.id,feature,gravity:{dir:'down',rotates:false},seams:[],portals:[],current:[],patches:null,fold:null,exits:[],cargoStarts:[],reserved:[],changedHazards:[],events:[]};
@@ -339,18 +339,21 @@ export function makeLevel(level,variant=0,options={}){
  }
  else{
   let obstacleCount=s.obstacles.filter(o=>o?.goal).length;
-  if(page?.collectFoil||feature==='collect'||feature==='wind'||feature==='portals'||feature==='current'||feature==='press'||feature==='spread')goal(s,'color',level===1?10:page?.collection?page.collection:page?Math.min(28,13+Math.floor(level/4)):18+Math.min(14,Math.floor(level/7)),{c:level===1?0:Math.floor(rng(s)*s.colors)});
+  if(page?.collect!=null){
+   const colors=Array.from({length:s.colors},(_,c)=>c);
+   for(let k=0;k<page.collect;k++)goal(s,'color',page.collection,{c:colors.splice(Math.floor(rng(s)*colors.length),1)[0]});
+  }else if(page?.collectFoil||feature==='collect'||feature==='wind'||feature==='portals'||feature==='current'||feature==='press'||feature==='spread')goal(s,'color',level===1?10:page?.collection?page.collection:page?Math.min(28,13+Math.floor(level/4)):18+Math.min(14,Math.floor(level/7)),{c:level===1?0:Math.floor(rng(s)*s.colors)});
   if(obstacleCount)goal(s,'obstacles',obstacleCount);
   if(s.fold)goal(s,'unfold',1);
   if(s.seams.length)goal(s,'seams',s.seams.length);
   let cargoCount=s.cargoStarts.length+s.obstacles.filter(o=>o?.type==='pod').length;
   if(cargoCount)goal(s,'cargo',cargoCount);
-  if(s.patches){let total=Math.ceil(active(s).length*.50);goal(s,'restore',total);s.goals.find(g=>g.kind==='restore').done=s.patches.filter(Boolean).length}
+  if(s.patches){let total=Math.ceil(active(s).length*(page?.cover||.5));goal(s,'restore',total);s.goals.find(g=>g.kind==='restore').done=s.patches.filter(Boolean).length}
   if(!s.goals.length)goal(s,'color',24,{c:Math.floor(rng(s)*s.colors)});
   if(!page&&s.mask.filter(Boolean).length<45)s.moves+=3;
   if(!page&&level>30)s.moves+=Math.min(6,Math.floor(level/40));
  }
- if(page?.fastener){if(Object.hasOwn(mailRules,page.fastener))attachMail(s,page.fastener,page.tier);else attachFastener(s,page.fastener)}
+ if(page?.fastener){if(Object.hasOwn(mailRules,page.fastener))attachMail(s,page.fastener,page.tier,page.size);else attachFastener(s,page.fastener)}
  s.initialMoves=s.moves;freshBoard(s);
  for(let i of s.cargoStarts)if(s.tiles[i])s.tiles[i]={c:-1,p:null,cargo:true};
  if(findMatches(s).length||legalMoves(s,1).length<1)freshBoard(s);

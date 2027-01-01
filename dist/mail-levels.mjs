@@ -30,16 +30,13 @@ const list=text=>text==='-'?[]:text.split('+');
 // chapter. After that it opens every chapter and shares slot seven with older rules.
 export function drawMail(campaign,shapes,page,debuts){
  for(const [k,row] of mailPlans.entries()){
-  const [recipe,shape,extra,rule,tier,amount,kinds,colors,seed,moves]=row.split(' ');
-  const level=2001+k,slot=k%10,volume=Math.floor(k/50),chapter=Math.floor(k/10)%5;
+  const [recipe,shape,extra,rule,tier,amount,types,size,collect,collection,cover,colors,seed,moves]=row.split(' ');
+  const level=2001+k,slot=k%10,volume=Math.floor(k/50);
   if(k%50===0)debuts[level]=shapes[120+volume].id;
   const sheet=page(recipe,shape,+moves,+amount,+colors,extra==='-'?'':extra,+seed);
-  sheet.kinds=list(kinds);
-  sheet.collection=19+Math.floor(volume/5)+Math.floor(slot/2);
-  sheet.collectFoil=recipe==='foil';
-  if(rule!=='-')Object.assign(sheet,{fastener:rule,tier:+tier});
-  // Giant powers chain through foldgates, so two guardians need more health.
-  else if(slot===9)sheet.bossHP=(level===3000?460:310+volume*4+chapter*9)+([2430,2550].includes(level)?190:0);
+  Object.assign(sheet,{types:list(types),collect:+collect,collection:+collection,cover:cover/100});
+  if(rule!=='-')Object.assign(sheet,{fastener:rule,tier:+tier,size:+size});
+  else if(slot===9)sheet.bossHP=+size;
   else if(['security','foil','strongroom'].includes(recipe))sheet.giftPower='crane';
   else if(slot===3||slot===7)sheet.giftPower=starters[(level+volume)%8];
   campaign.push(sheet);

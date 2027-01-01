@@ -48,8 +48,9 @@ const laneEnd=(s,i)=>{while(s.mask[i+s.n])i+=s.n;return i};
 // The tray is two spaces deep, so the last drop never hangs on a single square.
 const trayTop=(s,i)=>Math.max(laneTop(s,i),laneEnd(s,i)-s.n);
 const above=(s,i)=>Math.max(0,(trayTop(s,i)-i)/s.n);
-// `tier` runs from 0 on the teaching board to 4 late in the volume.
-export function attachMail(s,id,tier=0){
+// `tier` runs from 0 on the teaching board to 4 late in the volume. When `size`
+// asks for more mail than fits, the rest arrives as the first pieces are filed.
+export function attachMail(s,id,tier=0,size=0){
  const salt=Math.floor(s.level/10)+s.level,c={id,spots:[]};
  let total=2;
  if(id==='address'){
@@ -61,7 +62,7 @@ export function attachMail(s,id,tier=0){
   c.spots=pair.map(p=>at(p[0],p[1]));c.ends=pair.map(p=>at(p[2],p[3]));
  }else if(id==='postage'){
   c.spots=[...choose(parcels,[[0,0],[0,3],[2,7],[2,7],[2,7]][tier],salt,()=>true)];
-  const base=[4,5,6,7,8][tier];
+  const base=[4,6,7,8,9][tier];
   c.fees=c.spots.map((_,k)=>base+k%2+(tier>2&&k===1?1:0));
   c.paid=c.spots.map(()=>false);c.count=0;c.hit=[];total=c.spots.length;
  }else if(id==='express'){
@@ -76,7 +77,11 @@ export function attachMail(s,id,tier=0){
   c.spots=lanes.slice(0,count).map((i,k)=>Math.max(laneTop(s,i),i-s.n*(drop-(tier>1&&k===1?1:0))));
   c.home=c.spots.map(()=>false);total=c.spots.length;
  }
- s.concept=c;s.goals=[{kind:'concept',total,done:0}];
+ if(id!=='express'){
+  c.more=Math.max(0,size-total);
+  if(id!=='postage')c.from=[...c.spots];
+ }
+ s.concept=c;s.goals=[{kind:'concept',total:Math.max(total,size),done:0}];
 }
 
 /* ---- Playing a move ---- */
@@ -150,9 +155,31 @@ function nextStop(c){
  const step=c.spots[c.at+c.step]===undefined?-c.step:c.step;
  return [c.at+step,step];
 }
+const isHome=(c,k)=>c.id==='address'?c.spots[k]===c.ends[k]:c.id==='postage'?c.paid[k]:c.home[k];
+const field=[30,50,32,48,40,31,49,39,41];
+// The next parcel or letter takes the place of one that is done.
+function restock(s){
+ const c=s.concept,fresh=[];
+ c.spots.forEach((_,k)=>{
+  if(!c.more||!isHome(c,k))return;
+  if(c.id==='address')c.spots[k]=c.from[k];
+  else if(c.id==='postage'){
+   const free=field.filter(i=>!c.spots.includes(i));
+   c.spots[k]=free[(s.goals[0].done+k)%free.length];c.paid[k]=false;
+  }else{
+   const taken=c.spots.filter((_,o)=>o!==k&&!c.home[o]);
+   let i=c.from[k];
+   if(taken.includes(i))for(i=laneTop(s,i);taken.includes(i);)i+=s.n;
+   c.spots[k]=i;c.home[k]=false;
+  }
+  c.more--;fresh.push(c.spots[k]);
+ });
+ if(fresh.length)note(s,fresh,c.id==='letters'?'Another lost letter!':'Another parcel!');
+}
 export function advanceMail(s){
  const c=s.concept;
- if(c.id!=='express'||!left(s))return;
+ if(!left(s))return;
+ if(c.id!=='express')return restock(s);
  const from=c.spots[c.at];
  [c.at,c.step]=nextStop(c);
  s.events.push({type:'cart',indices:[from,c.spots[c.at]],detail:''});
@@ -181,14 +208,14 @@ export const mailNoun=s=>(['address','postage'].includes(s.concept.id)?'Parcel':
 export function mailText(s){
  const c=s.concept,n=s.goals[0].total;
  return c.id==='postage'?'Pay the postage on '+plural(n,'parcel'):c.id==='express'?'Load '+plural(n,'letter')+' onto the cart':
-  c.id==='letters'?'Drop '+plural(n,'lost letter')+' into the tray':mailRules.address.text;
+  c.id==='letters'?'Drop '+plural(n,'lost letter')+' into the tray':'Return '+plural(n,'parcel')+' to '+(n===1?'its stamp':'their stamps');
 }
 export function mailStatus(s){
  const c=s.concept,{done,total}=s.goals[0];
  if(done===total)return {address:'Parcels returned!',postage:'Postage paid!',express:'Cart loaded!',letters:'Letters filed!'}[c.id];
  const fee=c.id==='postage'&&c.count&&c.hit.filter(k=>!c.paid[k]).map(k=>c.fees[k]).sort((a,b)=>a-b)[0];
  const text=fee?'Cleared '+c.count+' · Needs '+fee:
-  {address:done+' / 2 parcels returned',postage:done+' / '+total+' parcels paid',express:done+' / '+total+' letters loaded',letters:done+' / '+total+' letters filed'}[c.id];
+  {address:done+' / '+total+' parcels returned',postage:done+' / '+total+' parcels paid',express:done+' / '+total+' letters loaded',letters:done+' / '+total+' letters filed'}[c.id];
  return s.status==='lost'?'Out of moves · '+text:text;
 }
 const place=(s,i)=>'row '+(Math.floor(i/s.n)+1)+', column '+(i%s.n+1);
@@ -262,25 +289,28 @@ export function mailWindow(s){
 // True only for a state this module could have produced.
 export function validMail(b){
  const c=b.concept,g=b.goals[0],size=b.n*b.n;
- const keys={address:'id spots ends',postage:'id spots fees paid count hit',express:'id spots ring at step hit',letters:'id spots home'}[c?.id];
+ const keys={address:'id spots ends from more',postage:'id spots fees paid count hit more',express:'id spots ring at step hit',letters:'id spots home from more'}[c?.id];
  const int=(x,lo,hi)=>Number.isSafeInteger(x)&&x>=lo&&x<=hi;
  const list=(x,lo,hi,ok)=>Array.isArray(x)&&x.length>=lo&&x.length<=hi&&x.every(ok);
  const cell=i=>int(i,0,size-1)&&b.mask[i]===true,bool=v=>typeof v==='boolean';
  const unique=x=>new Set(x).size===x.length;
  if(!keys||Object.keys(c).sort().join(' ')!==keys.split(' ').sort().join(' ')||!list(c.spots,2,8,cell))return false;
  const size1=c.spots.length;
- if(c.id==='address')return size1===2&&unique(c.spots)&&list(c.ends,2,2,cell)&&unique(c.ends)&&g.total===2&&
-  c.spots[0]!==c.ends[1]&&c.spots[1]!==c.ends[0]&&g.done===c.spots.filter((i,k)=>i===c.ends[k]).length&&
-  c.spots.every((from,k)=>{
+ const waiting=c.spots.filter((_,k)=>c.id!=='express'&&!isHome(c,k)).length;
+ if(c.id!=='express'&&(!int(c.more,0,20)||g.done+c.more+waiting!==g.total))return false;
+ if(c.id==='address')return size1===2&&list(c.from,2,2,cell)&&unique(c.spots)&&list(c.ends,2,2,cell)&&unique(c.ends)&&
+  c.spots[0]!==c.ends[1]&&c.spots[1]!==c.ends[0]&&
+  [...c.spots,...c.from].every((from,j)=>{
+   const k=j%2;
    const to=c.ends[k],seen=[from];
    for(const i of seen)for(const j of steps(b.n,i,to))if(!b.mask[j])return false;else if(!seen.includes(j))seen.push(j);
    return true;
   });
- if(c.id==='postage')return size1<=3&&unique(c.spots)&&g.total===size1&&list(c.fees,size1,size1,n=>int(n,3,20))&&
-  list(c.paid,size1,size1,bool)&&g.done===c.paid.filter(Boolean).length&&int(c.count,0,10000)&&
+ if(c.id==='postage')return size1<=3&&unique(c.spots)&&list(c.fees,size1,size1,n=>int(n,3,20))&&
+  list(c.paid,size1,size1,bool)&&int(c.count,0,10000)&&
   list(c.hit,0,size1,k=>int(k,0,size1-1))&&unique(c.hit);
- if(c.id==='express')return size1>=3&&unique(c.spots)&&int(g.total,2,5)&&bool(c.ring)&&bool(c.hit)&&int(c.at,0,size1-1)&&(c.step===1||c.step===-1)&&
+ if(c.id==='express')return size1>=3&&unique(c.spots)&&int(g.total,2,24)&&bool(c.ring)&&bool(c.hit)&&int(c.at,0,size1-1)&&(c.step===1||c.step===-1)&&
   c.spots.every((i,k)=>k===0&&!c.ring||gap(b.n,i,c.spots.at(k-1))===1);
- return size1<=3&&g.total===size1&&list(c.home,size1,size1,bool)&&g.done===c.home.filter(Boolean).length&&
+ return size1<=3&&list(c.home,size1,size1,bool)&&list(c.from,size1,size1,cell)&&
   unique(c.spots.filter((_,k)=>!c.home[k]));
 }

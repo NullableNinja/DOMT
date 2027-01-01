@@ -1,22 +1,50 @@
-// node calibrate-mail.mjs output.json [first] [last]
-// CHECK=1 replays the shipped deals with 200 players the tuning never saw.
-// Picks a deal and a move budget for each Mail Room case. The player policy never
-// looks at the move count, so one long run per attempt gives the win rate of
-// every budget. The shipped numbers live in dist/mail-budgets.mjs.
+// node calibrate-mail.mjs output.jsonl [first] [last]
+// Sizes the goals, deal and move budget of each Mail Room case for a close finish.
+// The player policy never looks at the move count, so one long run per attempt
+// shows how it would end under every budget. Finished levels are kept in the
+// output file, one per line. The shipped numbers live in dist/mail-budgets.mjs.
 import {Worker,isMainThread,parentPort,workerData} from 'node:worker_threads';
-import {readFileSync,writeFileSync,existsSync} from 'node:fs';
+import {appendFileSync,existsSync,readFileSync} from 'node:fs';
 import {CAMPAIGN} from './dist/level-catalog.mjs';
 import {makeLevel,move,copy,suggest,bookFolds,legalMoves} from './dist/engine.mjs';
-import {policy} from './play-policy.mjs';
-const CAP=48,FLOOR=7,PIP=2;
-// Gentle waves inside each ten cases. Cases 2 and 6 breathe, 5 and 9 push.
-const WAVE=[.955,.925,.905,.895,.875,.92,.955,.9,.87,.88];
-function target(level){
- const slot=(level-1)%10,volume=Math.floor((level-2001)/50);
- return CAMPAIGN[level-1].fastener?.955:WAVE[slot]-(volume%5)*.003-(slot===9&&level===3000?.02:0);
+import {policy,actionTime} from './play-policy.mjs';
+const CAP=70,PIP=2,RUNS=200;
+// Win rate to aim for, lowest and highest allowed, largest median share of moves
+// left in a win, and the number of turns a typical attempt should take.
+const bands={
+ first:[.92,.90,.96,.30,9],gentle:[.915,.90,.95,.30,14],normal:[.81,.78,.88,.20,18],
+ hard:[.58,.55,.65,.10,25],peak:[.68,.65,.75,.12,24],boss:[.75,.72,.82,.15,25]
+};
+export function kindOf(level){
+ const k=level-2001,slot=k%10,rule=CAMPAIGN[level-1].fastener;
+ if(k%250===0)return 'first';
+ if(slot===0||slot===5||rule&&k%250<10)return 'gentle';
+ return slot===9?'boss':slot===8?'peak':k%50===34?'hard':'normal';
 }
-function hintRoute(b){
- let s=b,second=false;
+const mid=(list,q=.5)=>list.length?list.slice().sort((a,b)=>a-b)[Math.ceil(list.length*q)-1]:0;
+function play(opening,level,k){
+ const s=copy(opening),bot=policy(Math.imul(2654435761,k+10001)^Math.imul(374761393,level)),spent=[],clock=[];
+ let time=0;
+ while(s.status==='playing'){
+  const m=bot.choose(s);time+=bot.wait(s,m);
+  time+=actionTime(m,move(s,m.a,m.b,{record:false,measure:true,inPlace:true}));
+  spent.push(s.initialMoves-s.moves);clock.push(time);
+ }
+ return {won:s.status==='won',spent,clock};
+}
+// The same attempt with only `moves` to spend.
+function under(run,moves){
+ const last=run.spent.length-1;
+ let k=run.spent.findIndex(n=>n>=moves);
+ if(k<0)k=last;
+ return [run.won&&k===last?1:0,k+1,Math.round(run.clock[k]*100)/100,run.spent[k]];
+}
+export function summary(rows,moves){
+ const wins=rows.filter(r=>r[0]),left=wins.map(r=>moves-r[3]);
+ return {rate:wins.length/rows.length,left:mid(left)/moves,close:left.filter(n=>n<=3).length/(wins.length||1),time:mid(rows.map(r=>r[2])),quick:wins.filter(r=>r[1]<8).length/rows.length};
+}
+function hintRoute(opening){
+ let s=opening,second=false;
  if(!bookFolds(s).length||!legalMoves(s).some(m=>m.a!==m.b))return Infinity;
  while(s.status==='playing'){
   const m=suggest(s),r=move(s,m.a,m.b);
@@ -25,50 +53,61 @@ function hintRoute(b){
  }
  return s.status==='won'&&(s.boss===null||second)?s.initialMoves-s.moves:Infinity;
 }
-function plays(b,level,from,to){
- const spent=[];
- for(let k=from;k<to;k++){
-  const s=copy(b),bot=policy(Math.imul(2654435761,k+10001)^Math.imul(374761393,level));
-  while(s.status==='playing'){const m=bot.choose(s);move(s,m.a,m.b,{record:false,inPlace:true})}
-  spent.push(s.status==='won'?s.initialMoves-s.moves:Infinity);
+// Best budget for a set of attempts, with a penalty for each missed target.
+function settle(runs,hint,kind){
+ const [aim,low,high,leftMax]=bands[kind];
+ let best=null;
+ for(let moves=Math.max(8,hint+1);moves<=CAP-PIP;moves++){
+  const at=summary(runs.map(r=>under(r,moves+PIP)),moves+PIP);
+  if(at.rate<low-.12)continue;
+  const over=Math.max(0,low+.01-at.rate)+Math.max(0,at.rate-high+.01);
+  const cost=over*120+Math.abs(at.rate-aim)*25+Math.max(0,at.left-leftMax+.01)*60+
+   (aim<.9?Math.max(0,.38-at.close)*20:0)+Math.max(0,at.time-105)*.15+Math.max(0,45-at.time)*(kind==='first'||kind==='gentle'?.02:.12)+at.quick*(kind==='first'?2:8);
+  if(!best||cost<best.cost)best={moves,...at,cost};
+  if(at.rate>high+.05)break;
  }
- return spent;
+ return best;
 }
-function budget(spent,hint,goal){
- for(let moves=Math.max(FLOOR,hint+5);moves<=CAP-PIP;moves++){
-  const rate=spent.filter(n=>n<=moves+PIP).length/spent.length;
-  if(rate>=goal)return {moves,rate};
- }
+// Change how much there is to do. Color totals and boss health scale smoothly.
+function resize(page,level,factor){
+ if(page.fastener)page.size=Math.max(3,Math.min(20,Math.round(page.size*factor)));
+ else if(level%10===0)page.bossHP=Math.round(Math.max(200,Math.min(1100,page.bossHP*factor))/5)*5;
+ else if(page.collect)page.collection=Math.max(10,Math.min(70,Math.round(page.collection*factor)));
+ else page.amount=Math.max(3,Math.min(14,Math.round(page.amount*factor)));
 }
 function calibrate(level){
- const page=CAMPAIGN[level-1],goal=target(level),colors=page.colors;
- let best=null;
- for(let seed=0;seed<14;seed++){
-  Object.assign(page,{seed,moves:CAP,colors:seed>5?5:colors});
-  const b=makeLevel(level),hint=hintRoute(copy(b));
-  if(hint===Infinity)continue;
-  let spent=plays(b,level,0,50),found=budget(spent,hint,goal);
-  const cost=x=>x?Math.abs(x.rate-goal)*(x.rate>goal?60:100)+Math.max(0,x.moves-(level%10?30:36))*.7+seed*.12:99;
-  if(cost(found)>(best?.cost??99)+2||cost(found)>7&&seed<13&&best)continue;
-  spent=spent.concat(plays(b,level,50,200));found=budget(spent,hint,goal);
-  if(!found)continue;
-  if(!best||cost(found)<best.cost)best={level,seed,moves:found.moves,colors:page.colors,rate:found.rate,hint,cost:cost(found)};
-  if(best.cost<2)break;
+ const page=CAMPAIGN[level-1],kind=kindOf(level),turns=bands[kind][4],colors=page.colors;
+ if(page.fastener)page.size={address:6,postage:8,express:6,letters:4}[page.fastener];
+ let best=null,tries=0;
+ for(let seed=0;seed<16&&tries<7;seed++){
+  Object.assign(page,{seed,moves:CAP,colors:seed>9?5:colors});
+  for(let pass=0;pass<3;pass++){
+   const b=makeLevel(level),hint=hintRoute(copy(b));
+   if(hint===Infinity)break;
+   tries++;
+   const runs=Array.from({length:32},(_,k)=>play(b,level,k)),typical=mid(runs.map(r=>r.spent.length)),at=settle(runs,hint,kind);
+   if(at&&(!best||at.cost+seed*.1<best.cost))best={cost:at.cost+seed*.1,page:structuredClone(page),hint};
+   if(best?.cost<2||Math.abs(typical/turns-1)<.15)break;
+   const was=JSON.stringify(page);
+   resize(page,level,Math.max(.4,Math.min(2.5,turns/typical)));
+   if(JSON.stringify(page)===was)break;
+  }
+  if(best?.cost<2.5)break;
  }
- return best||{level,failed:true};
+ if(!best)return {level,failed:true};
+ Object.assign(page,best.page);
+ const b=makeLevel(level),runs=Array.from({length:RUNS},(_,k)=>play(b,level,k)),at=settle(runs,best.hint,kind);
+ if(!at)return {level,failed:true};
+ page.moves=at.moves;
+ return {level,kind,hint:best.hint,...at,page,rows:runs.map(r=>under(r,at.moves+PIP))};
 }
-function check(level){
- const b=makeLevel(level);b.moves+=PIP;b.initialMoves+=PIP;
- return {level,wins:plays(b,level,200,400).filter(Number.isFinite).length};
-}
-if(isMainThread){
- const [out,first=2001,last=3000]=process.argv.slice(2),workers=+process.env.WORKERS||2;
- const done=existsSync(out)?JSON.parse(readFileSync(out)):[];
- const todo=Array.from({length:last-first+1},(_,k)=>+first+k).filter(n=>!done.some(r=>r.level===n));
+if(isMainThread&&process.argv[2]){
+ const [out,first=2001,last=3000]=process.argv.slice(2),workers=+process.env.WORKERS||1;
+ const done=new Set(existsSync(out)?readFileSync(out,'utf8').trim().split('\n').filter(Boolean).map(t=>JSON.parse(t).level):[]);
+ const todo=(process.env.LEVELS?.split(',').map(Number)||Array.from({length:last-first+1},(_,k)=>+first+k)).filter(n=>!done.has(n));
  await Promise.all(Array.from({length:workers},(_,i)=>new Promise((ok,fail)=>{
   const w=new Worker(new URL(import.meta.url),{workerData:todo.filter((_,k)=>k%workers===i)});
   w.on('error',fail);w.on('exit',ok);
-  w.on('message',r=>{done.push(r);if(done.length%20===0){writeFileSync(out,JSON.stringify(done));console.log(done.length)}});
+  w.on('message',r=>appendFileSync(out,JSON.stringify(r)+'\n'));
  })));
- writeFileSync(out,JSON.stringify(done.sort((a,b)=>a.level-b.level)));
-}else for(const level of workerData)parentPort.postMessage(process.env.CHECK?check(level):calibrate(level));
+}else if(!isMainThread)for(const level of workerData)parentPort.postMessage(calibrate(level));

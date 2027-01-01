@@ -22,10 +22,10 @@ const layouts={
 };
 // Mail boards carry their whole starting state and the first swipe.
 const mail={
- address:{rows:layouts.blot.rows,start:[22,28],total:2,concept:{id:'address',spots:[7,28],ends:[19,16]}},
- postage:{rows:layouts.clips.rows,start:[8,14],total:2,concept:{id:'postage',spots:[14,21],fees:[4,6],paid:[false,false],count:0,hit:[]}},
+ address:{rows:layouts.blot.rows,start:[22,28],total:2,concept:{id:'address',spots:[7,28],ends:[19,16],from:[7,28],more:0}},
+ postage:{rows:layouts.clips.rows,start:[8,14],total:2,concept:{id:'postage',spots:[14,21],fees:[4,6],paid:[false,false],count:0,hit:[],more:0}},
  express:{rows:layouts.blot.rows,start:[14,20],total:3,concept:{id:'express',spots:[19,20,21],ring:false,at:1,step:1,hit:false}},
- letters:{rows:layouts.ticket.rows,start:[18,19],total:2,concept:{id:'letters',spots:[7,10],home:[false,false]}}
+ letters:{rows:layouts.ticket.rows,start:[18,19],total:2,concept:{id:'letters',spots:[7,10],home:[false,false],from:[7,10],more:0}}
 };
 const swipe=a=>({a,b:a+6});
 export function futureBoard(id){
