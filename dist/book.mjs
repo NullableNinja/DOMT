@@ -63,9 +63,20 @@ export function storyPage(s,i){
  '<div class="gift-line">'+[3,6,10].map((at,k)=>'<span class="'+(n>=at?'obtained':'')+'">'+icon(4+k)+' '+(n>=at?'✓':at+' wins')+'</span>').join('')+'</div>'+
  '<button class="primary" data-action="to-chapter" data-page="'+i+'">View chapter</button>';
 }
+// A wall calendar: what today pays, today's case, then three errands.
 export function dailyView(s){
  const d=today(s),b=makeLevel(d.board,d.variant),canContinue=s.challenge?.status==='playing'&&s.challenge.day===d.id;
- return '<section class="sectionwrap editions"><div class="view-head"><div><span class="eyebrow">'+new Date().toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'})+'</span><h1>Case of the Day</h1></div><span class="eyebrow">'+(s.days.last>=dayIndex()-1?s.days.run:0)+' day streak</span></div>'+
- '<div class="edition-grid"><article class="paper challenge"><div class="world" style="'+worldStyle(Math.floor((d.board-1)/10))+'">'+icon(1)+'</div><div class="challenge-inner"><small>'+boardName(b)+' · '+b.moves+' moves</small><h2>'+d.subject+'</h2><p>'+describeGoals(b).map(o=>o.text).join(' · ')+'</p><p>One free fold. No tools or staff. Retry as often as you like.</p><p>'+(d.stamped?'✓ Approved · ':'Bonus · ')+d.bonus+'</p><strong>'+(d.won?'Best score · '+d.best.toLocaleString():'Win '+(70+Math.min(s.days.last===d.id-1?s.days.run+1:1,5)*10)+' coins')+'</strong><button class="primary" data-action="start-daily">'+(canContinue?'Continue daily':d.won?'Beat your score':'Play daily puzzle')+'</button></div></article>'+
- '<div class="paper tasks"><h2>Today’s errands</h2><p>Earn coins in your journey, replays or daily puzzle. Refreshes at local midnight.</p>'+tasks(d).map(([key,name,max,reward])=>'<div class="task"><div><strong>'+name+'</strong><small>'+Math.min(d[key],max)+' / '+max+'</small><div class="gauge"><i style="width:'+Math.min(100,100*d[key]/max)+'%"></i></div></div><button class="'+(d[key]>=max?'primary':'secondary')+' small-btn" data-action="claim" data-key="'+key+'" '+(d.claimed.includes(key)||d[key]<max?'disabled':'')+'>'+(d.claimed.includes(key)?'Claimed':(d[key]>=max?'Claim ':'')+reward+' ✦')+'</button></div>').join('')+'<p>Best streak · '+s.days.best+' days<br>Daily puzzles won · '+s.stats.dailies+'</p></div></div></section>';
+ const date=new Date(),part=o=>date.toLocaleDateString('en-US',o),live=s.days.last>=dayIndex()-1?s.days.run:0;
+ const step=s.days.last===d.id?s.days.run:s.days.last===d.id-1?s.days.run+1:1,now=Math.min(step,5);
+ const pay=[1,2,3,4,5].map(k=>{const done=k<now||k===now&&d.won;return '<li class="'+(done?'done':k===now?'now':'')+'"'+(k===now?' aria-current="step"':'')+'><small>'+(k===5?'Day 5+':'Day '+k)+'</small><b>'+(done?'✓':70+k*10)+'</b></li>'}).join('');
+ return '<section class="tb tb-daily" style="'+worldStyle(Math.floor((d.board-1)/10))+'"><div class="hm-room" aria-hidden="true"></div>'+
+ '<header class="tb-wall"><div class="tb-cal"><span>'+part({month:'long'})+'</span><b>'+date.getDate()+'</b><small>'+part({weekday:'long'})+'</small></div><div class="tb-hello"><h1 class="tb-sign">Case of the Day</h1><p>'+(live?live+' day streak':'Win today to start a streak')+'</p></div></header>'+
+ '<ol class="tb-pay" aria-label="Coins for each day in a row">'+pay+'</ol>'+
+ '<article class="tb-sheet tb-case"><div class="tb-moves"><b>'+b.moves+'</b>moves</div><h2>'+d.subject+'</h2><ul>'+describeGoals(b).map(o=>'<li>'+o.text+'</li>').join('')+'</ul>'+
+ '<p class="tb-small">'+(d.won?'Best score · '+d.best.toLocaleString():'One free fold. No tools or staff.')+'</p><p class="tb-bonus'+(d.stamped?' got':'')+'">'+(d.stamped?'✓ ':'Bonus · ')+d.bonus+'</p>'+
+ '<button class="tb-go" data-action="start-daily">'+(canContinue?'Continue daily':d.won?'Beat your score':'Play daily puzzle')+'</button></article>'+
+ '<section class="tb-errands"><h2>Errands</h2>'+tasks(d).map(([key,name,max,reward])=>{const n=Math.min(d[key],max),claimed=d.claimed.includes(key),ready=n>=max&&!claimed;
+  return '<div class="tb-errand'+(ready?' ready':claimed?' claimed':'')+'"><div><b>'+name+'</b><span class="tb-bar" aria-hidden="true"><i style="width:'+100*n/max+'%"></i></span><small>'+n+' / '+max+'</small></div>'+
+  (claimed?'<span class="tb-done">Claimed</span>':'<button data-action="claim" data-key="'+key+'" '+(ready?'':'disabled')+' aria-label="'+(ready?'Claim '+reward+' coins':reward+' coins when done')+'">'+(ready?'Claim ':'')+'<i class="tb-coin" aria-hidden="true"></i>'+reward+'</button>')+'</div>'}).join('')+
+ '<p class="tb-foot">Journey, replays and the daily case all count. New errands at midnight.<br>Best streak '+s.days.best+' · Daily wins '+s.stats.dailies+'</p></section></section>';
 }

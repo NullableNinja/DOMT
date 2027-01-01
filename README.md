@@ -4,15 +4,17 @@
 
 Pip has been assigned to Lost & Found. His first assignment is to find the rest of the office.
 
-## Integration branch
+## Current release
 
-This branch contains the static build for GitHub Pages. The live game stays on v2.3 until Tommy approves a release. Read [the UI handoff](docs/employee-benefits-ui.md) before merging changes. The links below point to a separate private development deployment for the owner.
+DOMT v2.4 is live on GitHub Pages. `main` holds the source. `gh-pages` holds the contents of `dist/`. Read [the UI handoff](docs/employee-benefits-ui.md) before changing screens or merging branches.
 
-## Start playing
+[Play DOMT](https://nullableninja.github.io/DOMT/) · [Open the test room](https://nullableninja.github.io/DOMT/#test) · [Recover a save](https://nullableninja.github.io/DOMT/#recover)
+
+## Private preview
 
 [Play the preview](https://domt-playtest.nullableninja.chatgpt.site/) · [Open the test room](https://domt-playtest.nullableninja.chatgpt.site/#test) · [Try Linked Clips](https://domt-playtest.nullableninja.chatgpt.site/#test/future-clips)
 
-This is a separate development build. It has its own address and local save. The GitHub Pages game remains on the previous release. A preview export may contain boards and fields unknown to that release.
+This is a separate development build for the owner. It has its own address and local save. A preview export may contain boards and fields unknown to that release.
 
 ## Employee Benefits
 
@@ -110,7 +112,7 @@ The [first 300](docs/balance.md) and [next 700](docs/late-balance.md) have 200 s
 
 ## Local development
 
-The editable browser game lives in `dist/`. `home.mjs` draws the case map, `desk.mjs` the play screen, level openings and results, `materials.mjs` the redrawn obstacles, and `desk.css` and `perks.css` their styles. Grandstander and Nunito are bundled under the SIL Open Font License (`fonts-license.txt`). Use Node.js 24. Run `node make-worker.mjs` after editing assets, then `python3 -m http.server 8080 --directory dist` and open http://localhost:8080/phone-preview.html to inspect small screens. Close old tabs and reopen to activate a waiting service worker. Do not clear site data.
+The editable browser game lives in `dist/`. `home.mjs` draws the case map, `desk.mjs` the play screen, level openings and results, `materials.mjs` the redrawn obstacles, `staffroom.mjs` the staff page, and `desk.css`, `perks.css` and `tabs.css` their styles. Grandstander and Nunito are bundled under the SIL Open Font License (`fonts-license.txt`). Use Node.js 24. Run `node make-worker.mjs` after editing assets, then `python3 -m http.server 8080 --directory dist` and open http://localhost:8080/phone-preview.html to inspect small screens. Close old tabs and reopen to activate a waiting service worker. Do not clear site data.
 
 The static build uses `unfolded-save-v1` and its existing recovery journal. This branch has cloud sync disabled. The separate private build uses `domt-playtest-v21`, an authenticated API and a D1 database. Its portable client and shared endpoint logic are here for testing, along with the schema in `cloud/schema.sql`. The private service adapter and account database are hosted separately. Do not enable sync on GitHub Pages.
 
@@ -127,4 +129,4 @@ done
 
 The [balance report](docs/balance.md) includes the longer campaign benchmark. Run `node bonus-test.mjs --write` for the 6,000 bonus attempts. Use `node office-test.mjs --daily` to replay the validated daily seed range.
 
-Run `node make-worker.mjs` after changing a served asset. This regenerates the import map, installer and offline worker. Use the separate private preview for testing. Keep the live GitHub Pages game on its stable release until approved.
+Run `node make-worker.mjs` after changing a served asset. This regenerates the import map, installer and offline worker. Use the separate private preview for testing. Publish to GitHub Pages only after Tommy approves a release.

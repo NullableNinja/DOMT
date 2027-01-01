@@ -272,23 +272,23 @@ body[data-page=play] #main{padding:0;margin:0;max-width:none;width:100%}
 [data-theme=light]{--ground:#f0dcb8;--on:#2e1d2f;--on2:#5f4250;--key:#fff6e2;--keyd:#c9ac7d;--keyline:#2e1d2f1f}
 [data-theme=light] .dk-mate.full{color:#fff}
 [data-theme=light] .dk #boardstatus{color:#8a3b10}
-html[data-theme=light] body[data-page=map] #app .topright>*{background:#fff6e2;color:#2e1d2f;box-shadow:0 3px 0 #c9ac7d}
+html[data-theme=light] body:is([data-page=map],[data-page=daily],[data-page=hq],[data-page=companions],[data-page=shifts],[data-page=benefits]) #app .topright>*{background:#fff6e2;color:#2e1d2f;box-shadow:0 3px 0 #c9ac7d}
 [data-theme=light] .hm>.hm-room{--wash:#fff1d21f}
 [data-theme=light][data-theme] body[data-page=map],[data-theme=light] :is(.hm-front,.hm-hint){background:#c98d60}
 [data-theme=light] .hm-desk::before{background:#dba777;border-color:#7d4a33}
 [data-theme=light] .hm-hint{color:#2e1d2f}
-html[data-theme=light] body[data-page=map] #app .navigation{background:#7b4534}
+html[data-theme=light] body:is([data-page=map],[data-page=daily],[data-page=hq],[data-page=companions],[data-page=shifts],[data-page=benefits]) #app .navigation{background:#7b4534}
 
 /* ---- Home ---- */
 body[data-page=map]{background:#5b2c30}
-body[data-page=map] #app{max-width:none;min-height:100svh;padding:0;display:flex;flex-direction:column}
-body[data-page=map] #main{flex:1;display:flex;width:100%;max-width:none;margin:0;padding:0}
-body[data-page=map] #app .topbar{position:absolute;z-index:5;left:0;right:0;top:env(safe-area-inset-top);width:min(100%,560px);max-width:none;margin:0 auto;padding:12px 14px 0;min-height:0;background:none}
-body[data-page=map] #app .brand{display:none}
-body[data-page=map] #app .topright{width:100%;display:flex;gap:8px}
-body[data-page=map] #app .topright>*{height:46px;min-height:46px;border:0;border-radius:24px;background:#35273d;color:#fff8ea;box-shadow:0 3px 0 #140c19,inset 0 0 0 2px #ffffff24}
-body[data-page=map] #app .topright .iconbtn{width:46px;display:grid;place-items:center;font-size:24px}
-body[data-page=map] #app .topright .currency{margin-right:auto;padding:4px 16px 4px 9px;font:800 21px/1 var(--title-font)}
+body:is([data-page=map],[data-page=daily],[data-page=hq],[data-page=companions],[data-page=shifts],[data-page=benefits]) #app{max-width:none;min-height:100svh;padding:0;display:flex;flex-direction:column}
+body:is([data-page=map],[data-page=daily],[data-page=hq],[data-page=companions],[data-page=shifts],[data-page=benefits]) #main{flex:1;display:flex;width:100%;max-width:none;margin:0;padding:0}
+body:is([data-page=map],[data-page=daily],[data-page=hq],[data-page=companions],[data-page=shifts],[data-page=benefits]) #app .topbar{position:absolute;z-index:5;left:0;right:0;top:env(safe-area-inset-top);width:min(100%,560px);max-width:none;margin:0 auto;padding:12px 14px 0;min-height:0;background:none}
+body:is([data-page=map],[data-page=daily],[data-page=hq],[data-page=companions],[data-page=shifts],[data-page=benefits]) #app .brand{display:none}
+body:is([data-page=map],[data-page=daily],[data-page=hq],[data-page=companions],[data-page=shifts],[data-page=benefits]) #app .topright{width:100%;display:flex;gap:8px}
+body:is([data-page=map],[data-page=daily],[data-page=hq],[data-page=companions],[data-page=shifts],[data-page=benefits]) #app .topright>*{height:46px;min-height:46px;border:0;border-radius:24px;background:#35273d;color:#fff8ea;box-shadow:0 3px 0 #140c19,inset 0 0 0 2px #ffffff24}
+body:is([data-page=map],[data-page=daily],[data-page=hq],[data-page=companions],[data-page=shifts],[data-page=benefits]) #app .topright .iconbtn{width:46px;display:grid;place-items:center;font-size:24px}
+body:is([data-page=map],[data-page=daily],[data-page=hq],[data-page=companions],[data-page=shifts],[data-page=benefits]) #app .topright .currency{margin-right:auto;padding:4px 16px 4px 9px;font:800 21px/1 var(--title-font)}
 body[data-page=map].first-days #app :is(.navigation,.currency){display:none}
 body[data-page=map].first-days #app .topright{justify-content:flex-end}
 .hm{position:relative;isolation:isolate;flex:1;width:100%;display:flex;flex-direction:column;align-items:center;overflow:hidden;padding-top:calc(70px + env(safe-area-inset-top));color:#fff8ea;font:700 16px/1.3 var(--copy-font)}
@@ -339,9 +339,9 @@ body[data-page=map].first-days #app .topright{justify-content:flex-end}
 .hm-cabinet button:active{transform:translateY(3px);box-shadow:0 1px 0 #35161d,inset 0 0 0 2.5px #c67a58}
 .hm-race.hm-trip{background:#0a746b;box-shadow:0 4px 0 #04453f,0 9px 9px #0e071380}
 .hm-hint{margin:0;padding:0 16px calc(18px + env(safe-area-inset-bottom));width:100%!important;background:#5b2c30;text-align:center;color:#ffe9c9}
-body[data-page=map] #app .navigation{position:relative;width:100%;max-width:none;margin:0;border:0;border-radius:0;padding:8px max(8px,calc(50% - 272px)) 0;display:flex;align-items:flex-end;gap:4px;background:#1c1323;box-shadow:none}
-body[data-page=map] #app .navigation button{min-height:64px;padding:4px 0 max(6px,env(safe-area-inset-bottom));border:0;border-radius:12px 12px 0 0;background:none;box-shadow:none;color:#eadcea;font:800 14px/1.1 var(--copy-font)}
-body[data-page=map] #app .navigation button.active{min-height:72px;background:var(--sheet);color:var(--dye)}
+body:is([data-page=map],[data-page=daily],[data-page=hq],[data-page=companions],[data-page=shifts],[data-page=benefits]) #app .navigation{position:relative;width:100%;max-width:none;margin:0;border:0;border-radius:0;padding:8px max(8px,calc(50% - 272px)) 0;display:flex;align-items:flex-end;gap:4px;background:#1c1323;box-shadow:none}
+body:is([data-page=map],[data-page=daily],[data-page=hq],[data-page=companions],[data-page=shifts],[data-page=benefits]) #app .navigation button{min-height:64px;padding:4px 0 max(6px,env(safe-area-inset-bottom));border:0;border-radius:12px 12px 0 0;background:none;box-shadow:none;color:#eadcea;font:800 14px/1.1 var(--copy-font)}
+body:is([data-page=map],[data-page=daily],[data-page=hq],[data-page=companions],[data-page=shifts],[data-page=benefits]) #app .navigation button.active{min-height:72px;background:var(--sheet);color:var(--dye)}
 #modal .dialog.dk-dialog.drawer{width:min(100% - 20px,440px)}
 .hm-files{display:grid;gap:14px;padding:22px 16px 10px;border-radius:12px;background:#a35a45;box-shadow:0 5px 0 #35161d,inset 0 0 0 3px #c67a58,inset 0 0 0 5px #7d3f38,0 20px 40px #0e0713a6}
 #modal .hm-files h2{width:max-content;padding:8px 18px 4px;border-radius:3px;background:var(--sheet);color:var(--dye);font:800 24px/1.1 var(--title-font);box-shadow:0 0 0 2.5px var(--sun),0 3px 0 2px var(--sund)}
@@ -355,7 +355,7 @@ body[data-page=map] #app .navigation button.active{min-height:72px;background:va
  .hm{padding-top:calc(62px + env(safe-area-inset-top))}.hm-title small{font-size:13px;margin-bottom:2px}.hm-title h1{padding-block:6px 3px}.hm-title h1 span{font-size:23px}
  .hm-tag{height:56px}.hm-tag b{top:18px}.hm-tag.now{height:86px;flex-basis:76px}.hm-tag.now b{top:28px;font-size:38px}.hm-tag.boss{height:112px;flex-basis:96px}
  .hm-front{padding-block:12px 12px}.hm-play{min-height:64px}.hm-letter{height:78px}.hm-letter>span{top:28px;width:38px;height:38px}.hm-ticket{height:72px}.hm-desk{padding-bottom:6px}
- body[data-page=map] #app .navigation button{min-height:52px;font-size:13px}body[data-page=map] #app .navigation button.active{min-height:58px}body[data-page=map] #app .navigation .folio-icon{font-size:28px}
+ body:is([data-page=map],[data-page=daily],[data-page=hq],[data-page=companions],[data-page=shifts],[data-page=benefits]) #app .navigation button{min-height:52px;font-size:13px}body:is([data-page=map],[data-page=daily],[data-page=hq],[data-page=companions],[data-page=shifts],[data-page=benefits]) #app .navigation button.active{min-height:58px}body:is([data-page=map],[data-page=daily],[data-page=hq],[data-page=companions],[data-page=shifts],[data-page=benefits]) #app .navigation .folio-icon{font-size:28px}
 }
 @media(max-height:820px){.hm-desk{flex-basis:112px!important}.hm-cabinet button{min-height:42px}.hm-cabinet span{top:5px}.hm-play{min-height:90px}}
 @media(max-width:350px){.hm-title h1 span{font-size:19px}.hm-row{gap:2px;padding-inline:6px}.hm-tag{min-width:0}.hm-tag.now{flex-basis:70px}.hm-ready{flex-basis:170px;zoom:.9}}
@@ -365,8 +365,8 @@ body[data-page=map] #app .navigation button.active{min-height:72px;background:va
  .hm>*{width:100%}.hm-title{grid-area:1/1}.hm-row{grid-area:2/1}.hm-row.two{grid-area:3/1}.hm-desk{grid-area:1/2/4/3;padding-top:50px}.hm-front{grid-area:4/2;padding-block:10px;align-items:center}.hm-hint{display:none}
  .hm-tag{height:56px}.hm-tag.now{height:84px;flex-basis:76px}.hm-tag.now b{font-size:36px;top:26px}.hm-tag.boss{height:104px;flex-basis:92px}
  .hm-desk::before{left:-10px}.hm-letter{height:70px}.hm-letter>span{top:27px;width:34px;height:34px;left:75px}.hm-ticket{height:68px}.hm-play{font-size:25px!important;white-space:nowrap}.hm .hm-front{padding-block:4px}.hm-cabinet button{min-height:40px}.hm-desk{padding-top:40px!important}.hm-title h1 span{font-size:22px}.hm-title h1{padding-block:6px 3px}.hm>.hm-room{bottom:0}.hm-play{min-height:62px}.hm-front{background:none}
- body[data-page=map] #app .topbar{width:330px;left:auto;right:0;padding:8px 14px 0 8px}
- body[data-page=map] #app .navigation button{min-height:44px;flex-direction:row;gap:4px}body[data-page=map] #app .navigation button.active{min-height:48px}body[data-page=map] #app .navigation .folio-icon{font-size:26px}
+ body:is([data-page=map],[data-page=daily],[data-page=hq],[data-page=companions],[data-page=shifts],[data-page=benefits]) #app .topbar{width:330px;left:auto;right:0;padding:8px 14px 0 8px}
+ body:is([data-page=map],[data-page=daily],[data-page=hq],[data-page=companions],[data-page=shifts],[data-page=benefits]) #app .navigation button{min-height:44px;flex-direction:row;gap:4px}body:is([data-page=map],[data-page=daily],[data-page=hq],[data-page=companions],[data-page=shifts],[data-page=benefits]) #app .navigation button.active{min-height:48px}body:is([data-page=map],[data-page=daily],[data-page=hq],[data-page=companions],[data-page=shifts],[data-page=benefits]) #app .navigation .folio-icon{font-size:26px}
 }
 
 @media(prefers-reduced-motion:no-preference){

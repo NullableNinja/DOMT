@@ -16,6 +16,7 @@ On GitHub, edit the served files in `dist/` and run `node make-worker.mjs` from 
 | Story | `benefits-levels`, `benefits-budgets`, `benefits-story` and `fasteners` feed the existing engine, theater, book and test room. Use `REGIONS.length` and `CAMPAIGN_LENGTH`. New chapters use the original ten-case numbering. |
 | Installation | Keep the manifest and early install listener, `installLink()` in Settings and the directory, `#install`, `offlineStatus`, `offlineRetry` and local recovery. Keep a tap between displaying install information and requesting installation or storage protection. |
 | Paper desk | `desk.mjs` and `desk.css` hold the play screen, level openings, wins and losses. `materials.mjs` holds redrawn obstacles. `perks.css` loads last and restyles the Benefits screens without changing their markup. Light and dark share one set of ground colors at the top of `desk.css`. Run `desk-test.mjs` after changing any of them. |
+| Tabs | `dailyView`, `headquarters`, `shiftMenu` and `staffroom.mjs` draw Daily, HQ, Shifts and Staff. `tabs.css` styles them with the `tb-` prefix. Staff badges open a card with `coworker`; the card keeps `equip` and `data-id`. |
 | Styles | `benefits.css` uses `eb-`, `staffbenefits.css` uses `sb-`, `weekend.css` uses `wk-` plus existing race components, and `install.css` uses `di-`. Respect the existing light, dark, motion and haptic settings. |
 
 ## Save contract

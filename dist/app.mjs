@@ -1,6 +1,7 @@
 import {installLink,installSheet,promptInstall,requestPersistence} from './install.mjs';
 import {prepBenefits,openCase,closeCase,collectBenefits,benefitSample,assistTier,hasDie} from './benefits.mjs';
 import {benefitsPage,assistance,demoReceipt,routes} from './benefits-ui.mjs';
+import {staffRoom,staffCard} from './staffroom.mjs';
 import {dressedPip,staffAction,resetStaffDemo,tickStaff} from './staffbenefits.mjs';
 import {weekAction,weekIntro,weekHUD,weekMeta,weekAnnouncement,weekResult,afterWeekMove,trackWeek,fileWeek} from './weekend.mjs';
 import {createSync} from './cloud.mjs';
@@ -1095,7 +1096,7 @@ function finalize(weekFiled=false){
  render();showResult()
 }
 function confetti(){if(!save.settings.motion)return;for(let i=0;i<40;i++){let el=document.createElement('span');el.className='confetti';el.style.left=(Math.random()*100)+'vw';el.style.background=['#f0bc59','#e37e76','#71bc9e','#7ba7ce','#a884d4'][i%5];el.style.setProperty('--drift',(Math.random()*120-60)+'px');el.style.animationDelay=(Math.random()*.5)+'s';document.body.appendChild(el);setTimeout(()=>el.remove(),2600)}}
-function renderCompanions(){let total=Object.keys(save.companions).length;$('main').innerHTML='<div class="sectionwrap"><div class="view-head"><div><span class="eyebrow">Office directory</span><h1>Staff</h1><p>Win a boss case to recruit a coworker. Choose one for your next case.</p></div><span class="eyebrow">'+total+'/24 hired</span></div><div class="collection-grid">'+COMP.map((c,i)=>{let open=save.companions[i],eq=save.equipped===i;return '<article class="paper collection-card '+(!open?'locked ':'')+(eq?'equipped':'')+'">'+creature(c.sprite)+'<span class="eyebrow">'+(open?(eq?'Equipped':'Rank '+open):'Undiscovered')+'</span><h3>'+c.name+'</h3><p>'+c.desc+'</p><div class="gift-tip">'+icon(4+BOOST.findIndex(b=>b.id===GIFTS[i][1]))+'<span><b>'+GIFTS[i][0]+' · '+GIFTS[i][2]+'</b><small>'+BOOST.find(b=>b.id===GIFTS[i][1]).desc+'</small></span></div><button class="'+(open&&!eq?'primary':'secondary')+' small-btn" data-action="equip" data-id="'+i+'" '+(!open||eq?'disabled':'')+'>'+(open?(eq?'Equipped':'Equip'):'Beat level '+c.unlock)+'</button></article>'}).join('')+'</div><p class="tool-note">Clear pieces to charge the skill shown on each card. Your choice applies to the next new journey puzzle. Each new boss victory adds a collection rank.</p></div>'}
+function renderCompanions(){$('main').innerHTML=staffRoom(save,creature,BOOST,save.equipped===0?dressedPip(save,creature):'')}
 function leaveRecords(){
  if(!cloudPanel)return;
  cloudPanel=false;reviewChoice='';cloud?.release()
@@ -1347,7 +1348,7 @@ document.addEventListener('click',e=>{let b=e.target.closest('[data-action]');if
   case 'stamp-practice':playBonus(+b.dataset.id,true);break;
   case 'hq':floor=departmentIndex(save.highest);navigate('hq');break;
   case 'floor':floor=+b.dataset.id;navigate('hq');break;
-  case 'inspect-room':modal(hotspot(save,floor,+b.dataset.id));break;
+  case 'inspect-room':modal(hotspot(save,floor,+b.dataset.id),true,'dk-dialog find-dialog');break;
   case 'find':{
    const n=+b.dataset.id,z=officeStatus(save,floor),key=floor+'-'+n;
    if(z.open&&z.stage>=n&&!save.finds[key]){save.coins+=15;save.finds[key]=true;persist();sound('goal');closeModal();toast('+15 coins')}
@@ -1425,7 +1426,8 @@ document.addEventListener('click',e=>{let b=e.target.closest('[data-action]');if
   case 'pause':openPause();break;
   case 'close':dismiss();break;
   case 'result':finalize();break;
-  case 'equip':{let i=+b.dataset.id;if(save.companions[i]){save.equipped=i;persist();renderCompanions();toast(COMP[i].name+' equipped for your next puzzle.')}break}
+  case 'coworker':if(COMP[+b.dataset.id])modal(staffCard(save,+b.dataset.id,creature,BOOST),true,'dk-dialog staff-dialog');break;
+  case 'equip':{let i=+b.dataset.id;if(save.companions[i]){save.equipped=i;persist();closeModal();navigate('companions');toast(COMP[i].name+' starts on your next new level.')}break}
   case 'restart-streak':if(save.mode==='journey'&&state().status==='playing'){save.streak=0;begin(state().level)}break;
   case 'retry':if(state().weekEvent){const w=state();startWeek({action:'week-start',view:w.weekEvent,stage:w.weekStage,practice:Number(w.practiceWeek)});break}
    if(state().benefitDemo){startSample(state().benefitDemo,state().level);break}

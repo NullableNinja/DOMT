@@ -62,10 +62,10 @@ export function fileShift(save,b){
  if(won)rec.wins++;
  return true;
 }
+const posters={overtime:'Clear files. Stay late.',rush:'Six bosses, one run.',jam:'Beat the printer to the top.',perfect:'Eight exact puzzles.'};
 export function shiftMenu(s,creature){
- return '<section class="sectionwrap wing"><div class="view-head"><div><span class="eyebrow">After hours</span><h1>Extra shifts</h1><p>Each shift saves separately. Tools stay at the office.</p></div></div><div class="shift-list">'+Object.entries(SHIFTS).map(([id,x])=>{
+ return '<section class="tb tb-shifts"><header class="tb-head"><h1 class="tb-sign">Extra shifts</h1></header><div class="tb-posters">'+Object.entries(SHIFTS).map(([id,x])=>{
   const b=s[id],rec=s.records[id],active=b?.status==='playing',next=b?.status==='won'&&b.round<countFor(id);
-  return '<article class="paper shift '+id+'">'+creature(x.sprite)+'<div><span class="eyebrow">'+(rec?.best?'Best · '+rec.best+' cleared':'New assignment')+'</span><h2>'+x.name+'</h2><p>'+x.desc+'</p></div><button class="primary" data-action="shift" data-id="'+id+'">'+(active?'Resume · '+b.round:next?'Next · '+(b.round+1):'Start shift')+'</button>'+(b&&(active||next)?'<button class="text-btn" data-action="new-shift" data-id="'+id+'">Start over</button>':'')+'</article>'
- }).join('')+'</div><div class="understage"><button class="text-btn" data-action="jump">Practice</button><button class="text-btn" data-action="boardlab">Board studio</button><button class="text-btn" data-action="pairs">Mix powers</button></div></section>';
+  return '<article class="tb-poster '+id+'"><div><h2>'+x.name+'</h2><p>'+posters[id]+'</p><div class="tb-row"><button class="tb-start" data-action="shift" data-id="'+id+'">'+(active?'Resume · '+b.round:next?'Next · '+(b.round+1):'Start')+'</button>'+(b&&(active||next)?'<button class="tb-over" data-action="new-shift" data-id="'+id+'" aria-label="Start '+x.name+' over">Start over</button>':rec?.best?'<small>Best '+rec.best+'</small>':'')+'</div></div>'+creature(x.sprite)+'</article>'
+ }).join('')+'</div><p class="tb-foot">Shifts save on their own. Tools stay at the office.</p><div class="tb-pair three"><button class="tb-plain" data-action="jump">Practice</button><button class="tb-plain" data-action="boardlab">Board studio</button><button class="tb-plain" data-action="pairs">Mix powers</button></div></section>';
 }
-

@@ -6,6 +6,8 @@ import {demoPlan,demoFrames,sceneFor,winSheet,bossWin,openingCall} from './dist/
 import {MATERIALS,material} from './dist/materials.mjs';
 import {describeGoals} from './dist/objectives.mjs';
 import {homeView,nudges,firstDays} from './dist/home.mjs';
+import {staffRoom,staffCard} from './dist/staffroom.mjs';
+import {COMP} from './dist/office.mjs';
 import {prepBenefits} from './dist/benefits.mjs';
 import {prepareExtras} from './dist/overtime.mjs';
 import {init} from './dist/progress.mjs';
@@ -52,6 +54,11 @@ const b=makeLevel(7),art=()=>'';
 assert.match(openingCall(b,describeGoals(b),art),new RegExp('<strong>14</strong><b>in '+b.moves+' moves'));
 assert.match(winSheet({title:'x',stars:2,coin:0,mate:'',line:'',loot:['a','b','c','d'],main:{action:'next',label:'n'},map:{action:'map',label:'m'}}),/\+2 more/);
 assert.doesNotMatch(bossWin({boss:{art:''},stars:3,coin:100,line:'',story:'',loot:[],payday:null,stamp:null,main:{action:'next',label:'n'},map:{action:'map',label:'m'},room:''}),/undefined|dk-ticket/);
+// Staff: every coworker has a badge and a card, and only hired ones can go on duty.
+{const s={...fresh(),companions:{0:1,1:2}},tools=['cut','cross','prism'].map(id=>({id,desc:'Clears paper.'}));
+ const room=staffRoom(s,i=>'['+i+']',tools);
+ assert.equal(room.match(/data-action="coworker"/g).length,COMP.length);
+ for(let i=0;i<COMP.length;i++){const card=staffCard(s,i,x=>'['+x+']',tools);assert.doesNotMatch(card+room,/undefined|NaN/);assert.equal(/data-action="equip"/.test(card),!!s.companions[i])}}
 // A finished trip outranks every other prompt.
 {const s={...fresh(),highest:47};Object.assign(s.benefits.staff,{trip:{start:1,crew:0,route:0}});
  assert.match(nudges(s)[0]||'',/Trip complete/)}
