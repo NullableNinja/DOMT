@@ -16,6 +16,7 @@ import {cloudScreen,codeScreen,safeCard,syncLabel} from './records.mjs';
 import {VERSION,HOME,makeCode,cleanCode,showCode,codeExchange,codeStore,eraseCode,createStats} from './online.mjs';
 import {ICON,playDesk,tool,tally,openingCall,openingCard,bossCard,playDemo,winSheet,lossSheet,bossWin} from './desk.mjs';
 import {homeView,drawerView,firstDays} from './home.mjs';
+import {punchClock,punchSheet,playClock} from './punch.mjs';
 import {pageHead,plain,pair} from './sheets.mjs';
 import {prepSchedule,dueIntro,introduce,isOpen,opensText,closedFeature,lessonDue,hasCard} from './schedule.mjs';
 import {introCard,laterCard,newsCard} from './intros.mjs';
@@ -760,7 +761,8 @@ function renderGame(){
 function renderMap(){
  const wall=(save.extras.display?pinnedPrint(save,creature):'')+(save.pin?'<button class="desk-pin" data-action="album" aria-label="Pinned stamp">'+selectedStamp(save)+'</button>':'');
  document.body.classList.toggle('first-days',firstDays(save));
- $('main').innerHTML=homeView(save,mapPage,creature,{wall,mate:save.equipped===0?dressedPip(save,creature):''});
+ $('main').innerHTML=homeView(save,mapPage,creature,{wall,mate:save.equipped===0?dressedPip(save,creature):'',clock:punchClock(save)});
+ stampClock();
  {const id=using(save,'treasure');deskTreasure($('main'),id,floors(save),id==='tower'?'Paper tower':findGood('treasure',id)?.name)}
  clearTimeout(recapTimer);
  if(mapPage!==Math.floor((save.highest-1)/10))return;
@@ -771,6 +773,15 @@ function renderMap(){
  if(moving)for(let k=0;k<Math.min(news.won,10);k++)setTimeout(()=>{if(tab==='map'&&document.querySelector('.hm-recap'))sound('goal')},450+k*220);
  recapTimer=setTimeout(closeRecap,9000);
 }
+// The clock on Home stamps once nothing is in front of it.
+let clockTimer;
+function stampClock(){
+ clearTimeout(clockTimer);if(tab!=='map')return;
+ if(!$('modal').hidden){clockTimer=setTimeout(stampClock,500);return}
+ // The clock says it better than the message does.
+ if(playClock($('main'),save,{sound,buzz,motion:save.settings.motion&&!matchMedia('(prefers-reduced-motion: reduce)').matches}))if($('toast').textContent.startsWith('Clocked in'))$('toast').classList.remove('show');
+}
+const openPunch=()=>modal(punchSheet(save,creature),true,'dk-dialog pc-dialog');
 function openDrawer(){
  const chapter=mapPage+1;
  modal(drawerView(save,mapPage,isOpen(save,'streak')?ballRow(save,litTiles(save)):'',save.stars[chapter*10]?{id:chapter,name:bonusInfo(chapter).name}:null,installLink()),true,'dk-dialog drawer');
@@ -1699,7 +1710,8 @@ document.addEventListener('click',e=>{let b=e.target.closest('[data-action]');if
  switch(a){
   case 'events':navigate('events');break;
   case 'event-jump':$('ev-'+b.dataset.id)?.scrollIntoView({behavior:save.settings.motion?'smooth':'instant'});break;
-  case 'event-collect':{const got=collect(save,b.dataset.id);render();if(got){sound('goal');buzz([14,32,20]);toast(got);findSoon(save.rewards?.waiting?.find(k=>k.startsWith('months-')))}break}
+  case 'punch':openPunch();break;
+  case 'event-collect':{const atClock=!!b.closest('.pc-sheet'),got=collect(save,b.dataset.id);render();if(atClock)openPunch();if(got){sound('goal');buzz([14,32,20]);toast(got);findSoon(save.rewards?.waiting?.find(k=>k.startsWith('months-')))}break}
   case 'game':if(Object.hasOwn(GAMES,b.dataset.id)){gameId=b.dataset.id;navigate('game')}break;
   case 'extras':navigate('extras');break;
   case 'showtime':case 'turn-sample':
@@ -1965,7 +1977,7 @@ function openTestLink(){
 }
 setInterval(()=>{
  if(save.day?.id===dayIndex()||busy)return;
- today(save);eventNote=[prepEvents(save),vend(save)].filter(Boolean).join(' · ')||eventNote;persist();if(['daily','events'].includes(tab))render();if(tab!=='play')tellEvent();
+ today(save);eventNote=[prepEvents(save),vend(save)].filter(Boolean).join(' · ')||eventNote;persist();if(['daily','events'].includes(tab)||tab==='map'&&$('modal').hidden)render();if(tab!=='play')tellEvent();
 },15000);
 
 function launchShift(id,action='resume'){

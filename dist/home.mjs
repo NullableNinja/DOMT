@@ -53,7 +53,7 @@ function stop(save,l,k,boss,creature){
  const label='Level '+l+(boss?', '+boss.name:'')+(toughKind(l)?', tough file':'')+(gold?save.mastery?.[l]?', gold seal earned':', optional gold seal':'')+(now?', ready':earned?', '+earned+' stars':open?'':', locked');
  return '<button class="hm-tag '+(boss?'boss ':'')+(now?'now':earned?'done':'next')+(String(l).length>3?' long':'')+'" style="--i:'+k+'" data-action="map-level" data-level="'+l+'" aria-label="'+label+'" '+(open?'':'disabled')+'><span class="hm-paper">'+(boss?creature(boss.sprite):'')+'<b>'+l+'</b>'+(earned?'<small aria-hidden="true">'+[1,2,3].map(i=>'<i class="'+(i<=earned?'on':'')+'">★</i>').join('')+'</small>':'')+(gold?'<em class="'+(save.mastery?.[l]?'earned':'')+'" aria-hidden="true">✪</em>':'')+toughTag(l)+'</span>'+peg+'</button>';
 }
-export function homeView(save,page,creature,{wall='',mate=''}={}){
+export function homeView(save,page,creature,{wall='',mate='',clock=''}={}){
  const i=page%BOSSES.length,r=REGIONS[page]||REGIONS[i],start=page*10+1,here=Math.floor((save.highest-1)/10);
  const active=page===here,locked=page>here,endless=page>=REGIONS.length,fresh=firstDays(save);
  const target=active?save.highest:start+9,run=save.journey,cont=run?.status==='playing'&&run.level===target&&run.introduced;
@@ -65,7 +65,7 @@ export function homeView(save,page,creature,{wall='',mate=''}={}){
  return '<section class="hm'+(fresh?' fresh':'')+'" style="'+worldStyle(i)+'"><div class="hm-room" aria-hidden="true"></div>'+
  '<header class="hm-title">'+(fresh?'':'<button data-action="map-prev" aria-label="Previous chapter" '+(page?'':'disabled')+'>‹</button>')+'<h1><small>'+(endless?'Endless · Volume '+(page-REGIONS.length+1):'Chapter '+(page+1))+'</small><span>'+r.name+'</span></h1>'+(fresh?'':'<button data-action="map-next" aria-label="Next chapter" '+(page>=Math.max(REGIONS.length-1,here+1)?'disabled':'')+'>›</button>')+'</header>'+
  '<div class="hm-row">'+rope+tags.slice(0,fold).join('')+'</div><div class="hm-row two">'+rope+tags.slice(fold).join('')+'</div>'+
- '<div class="hm-desk"><div class="hm-mate">'+(mate||creature(save.equipped))+'</div>'+(wall?'<div class="hm-wall">'+wall+'</div>':'')+
+ '<div class="hm-desk">'+(clock?'<div class="hm-clock">'+clock+'</div>':'')+'<div class="hm-mate">'+(mate||creature(save.equipped))+'</div>'+(wall?'<div class="hm-wall">'+wall+'</div>':'')+
  (ready.length?'<div class="hm-ready n'+ready.length+'">'+ready.join('')+'</div>':'<p class="hm-note">'+note+'</p>')+'</div>'+
  '<div class="hm-front">'+(fresh?'':'<div class="hm-cabinet">'+perks+'<button data-action="drawer" aria-label="Open the drawer. Storybook, stamps, training and more"><span>Drawer</span></button></div>')+
  '<button class="hm-play" data-action="'+(side?'path-next':active?'map-level':'current-page')+'" data-level="'+target+'"><span>'+(side?(side.playing?'Continue ':'Play ')+(side.kind==='payday'?'Payday':'bonus case'):active?(cont?'Continue':'Play')+' level '+target:'Back to level '+save.highest)+'</span></button></div>'+
