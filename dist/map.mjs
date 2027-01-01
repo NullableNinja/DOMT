@@ -13,12 +13,26 @@ import {PAGES} from './map-art.mjs';
 export {worldOf};
 
 // Twelve places on a storey, bottom to top, in percent of its width and height. They sit on
-// the road of art-source/map/layout-guide.png. A page can move its own in map-art.mjs.
-export const SLOTS=[[57,92],[72,88],[84,79],[70,71],[50,66],[30,61],[16,52],[28,43],[50,38],[72,32],[52,22],[20,14]];
+// the cream road, which is the same on every painting in art-source/map. A page can move its own in map-art.mjs.
+export const SLOTS=[[57,92.3],[71.5,88],[81,78.8],[67,70.6],[48.5,65.5],[33,60],[18,51],[33,43],[50,37.5],[70,32],[51.5,22.5],[22,14]];
 export const BONUS=5,BOSS=10,PAY=11;
 // Where Pip waits beside each place without covering the next one.
-const BESIDE=[[-19,-.5],[16,1],[-20,.5],[18,0],[1,-11],[15,-7],[20,0],[-16,-1],[4,9.5],[17,-.5],[23,0],[-3,11.5]];
-const ROAD='M100 303V282L144 264 168 237 140 213 100 198 60 183 32 156 56 129 100 114 144 96 104 66 40 42 100 15V-3';
+const BESIDE=[[-19,-.5],[16,1],[-26,1],[18,0],[1,-11],[15,-7],[20,0],[-17,-4.5],[4,9.5],[17,-.5],[23,-2.5],[-3,11.5]];
+const LINE=[[100,303],[100,288],[114,277],[143,262.5],[162,237],[134,213],[97,196.5],[66,180],[36,153],[66,129],[100,112.5],[139,96],[103,67.5],[44,42],[78,26],[95,16],[99,6],[99,-3]];
+const ROAD='M'+LINE.map(p=>p.join(' ')).join('L');
+// Pip's paw prints, left and right of the stitching, one path for every storey.
+const PRINTS=(()=>{
+ let d='',next=5,side=1;const n=v=>v.toFixed(1);
+ for(let i=1;i<LINE.length;i++){
+  const [ax,ay]=LINE[i-1],[bx,by]=LINE[i],len=Math.hypot(bx-ax,by-ay),ux=(bx-ax)/len,uy=(by-ay)/len;
+  for(;next<len;next+=6.5,side=-side){
+   const dot=(along,out,r)=>{const x=ax+ux*(next+along)-uy*(side*3.6+out),y=ay+uy*(next+along)+ux*(side*3.6+out);d+='M'+n(x-r)+' '+n(y)+'a'+r+' '+r+' 0 1 0 '+2*r+' 0a'+r+' '+r+' 0 1 0 '+-2*r+' 0'};
+   dot(0,0,1.15);dot(1.7,-1.2,.55);dot(2.1,0,.55);dot(1.7,1.2,.55);
+  }
+  next-=len;
+ }
+ return d;
+})();
 export const slotOf=x=>x.kind==='bonus'?BONUS:x.kind==='payday'?PAY:(k=>k<5?k:k+1)((x.id-1)%WORLD);
 // One number per place in the whole building: twelve to a storey.
 export const placeOf=x=>worldOf(x.kind==='level'?x.id:x.after)*SLOTS.length+slotOf(x);
@@ -34,16 +48,23 @@ export function pipAt(place){
  return {x:Math.max(11,Math.min(89,x+dx)),h:worldAt(place)+1-(y+dy)/100};
 }
 
-// A world's own painting first. Then the same room on an earlier lap of the six floors,
-// then another painting from the same department. Otherwise a room from offices.webp.
-const LAP=30;
+// A world's own painting first. Later laps of the building deal the thirty floors again in a
+// new order. Each half of a lap keeps its own fifteen, so a floor never returns within fifteen.
+const LAP=30,HALF=15,STRIDE=[1,2,7,4,11,8,13,14];
+export function floorFor(w){
+ const lap=Math.floor(w/LAP),i=w%LAP,half=i<HALF?0:HALF;
+ return half+((i%HALF)*STRIDE[lap%STRIDE.length]+lap*4)%HALF;
+}
 export function pageFor(w,pages=PAGES){
- if(pages[w+1])return pages[w+1];
- const all=Object.keys(pages).map(Number),same=all.filter(n=>(n-1)%LAP===w%LAP);
- if(same.length)return pages[same[Math.floor(w/LAP)%same.length]];
- const floor=Math.floor(w%LAP/FLOOR),near=all.filter(n=>Math.floor((n-1)%LAP/FLOOR)===floor);
+ if(pages[w+1]||pages[floorFor(w)+1])return pages[w+1]||pages[floorFor(w)+1];
+ const all=Object.keys(pages).map(Number),floor=Math.floor(w%LAP/FLOOR),near=all.filter(n=>Math.floor((n-1)%LAP/FLOOR)===floor);
  return near.length?pages[near[w%near.length]]:null;
 }
+// Past the painted building each volume has its own hour of the day. The light fades in from
+// the storey below, so no edge shows where two volumes meet.
+const LIGHT=['#ffe2b8','#ffc9cf','#c3c6ff','#bfeee0','#ffd69a','#e3c4ff','#b9dcff'];
+const light=w=>w<LAP?'#ffffff':LIGHT[Math.floor((w-LAP)/FLOOR)%LIGHT.length];
+export const lightOf=w=>light(w)===(w?light(w-1):'#ffffff')?light(w)==='#ffffff'?'':'linear-gradient('+light(w)+','+light(w)+')':'linear-gradient(0deg,'+(w?light(w-1):'#ffffff')+','+light(w)+' 45%)';
 // Five different crops of each of the six stand-in rooms.
 const CROP=[3,18,32.5,10.5,25];
 export const standIn=w=>{const f=Math.floor(w/FLOOR)%6;return '--x:'+(CROP[w%FLOOR]+(f%2?64.3:0)).toFixed(1)+'%;--y:'+Math.floor(f/2)*50+'%'};
@@ -83,11 +104,11 @@ export function stopsHTML(s,w,draw,{tough}={}){
   return '<button class="mp-stop '+v.cls+'" tabindex="'+(here?0:-1)+'" data-place="'+place+'" '+v.attrs+(x.state==='locked'?' data-why="'+whyLocked(x)+'"':'')+(here?' aria-current="step"':'')+' aria-label="'+v.label+'" style="left:'+left+'%;top:'+top+'%">'+v.html+'</button>';
  }).join('');
 }
-const road=ink=>'<svg class="mp-road'+(ink?' mp-ink':'')+'" viewBox="0 0 200 300" aria-hidden="true"><path class="r1" d="'+ROAD+'"/><path class="r2" d="'+ROAD+'"/><path class="r3" d="'+ROAD+'"/></svg>';
+const road=ink=>'<svg class="mp-road'+(ink?' mp-ink':'')+'" viewBox="0 0 200 300" aria-hidden="true"><path class="r1" d="'+ROAD+'"/><path class="r2" d="'+ROAD+'"/><path class="r3" d="'+ROAD+'"/>'+(ink?'<path class="paws" d="'+PRINTS+'"/>':'')+'</svg>';
 // One storey. Finished ones are a single picture; only the newest carries the grey print too.
 export function storeyHTML(s,w,draw,{tough,ink=inkOf(w,s.highest),extras=''}={}){
  const full=ink<=-4;
- return '<section class="mp-storey'+(full?' full':'')+'" data-world="'+w+'" aria-label="World '+count(w+1)+', '+storeyName(w)+'" style="--k:'+w+';'+standIn(w)+';--ink:'+inkEdge(ink)+'">'+
+ return '<section class="mp-storey'+(full?' full':'')+'" data-world="'+w+'" aria-label="World '+count(w+1)+', '+storeyName(w)+'" style="--k:'+w+';'+standIn(w)+';--ink:'+inkEdge(ink)+(lightOf(w)?';--light:'+lightOf(w):'')+'">'+
   '<div class="mp-art" aria-hidden="true">'+(full?'':'<i class="mp-pic grey"></i>')+'<i class="mp-pic mp-ink"></i><i class="mp-frame"></i>'+(full?'':road(false))+road(true)+'</div>'+extras+
   stopsHTML(s,w,draw,{tough})+'<h2 class="mp-plate">'+plate(w)+'</h2></section>';
 }

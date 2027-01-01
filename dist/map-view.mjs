@@ -41,6 +41,8 @@ export function mountMap(root,s,{draw,mate='',extras='',calm=false,tough,onWorld
  if(!pending){from=place;was=s.highest}
  pip.innerHTML='<span>'+mate+'</span>';
 
+ // The folded world shows a strip of its own painting, which also fetches it for later.
+ const topOff=w=>{roof.innerHTML=roofHTML(w);paint(roof.firstChild,w+1)};
  const rebase=w=>{base=top<MOST?0:Math.max(0,Math.min(top-MOST+1,w-MOST/2|0));n=top-base+1;memory.base=base;
   ground.innerHTML=base?'<button class="tb-plain" data-action="map-world" data-world="0">Down to level 1</button>':'<p>This is where Pip started.</p>';
   for(const el of shown.values())el.remove();shown.clear()};
@@ -91,7 +93,7 @@ export function mountMap(root,s,{draw,mate='',extras='',calm=false,tough,onWorld
   if(!pending)return;
   pending=false;cancelAnimationFrame(run);from=place;
   for(const [w,el] of shown){el.classList.remove('folded','unfold');el.style.setProperty('--ink',inkEdge(inkOf(w,s.highest)))}
-  root.classList.remove('walking');roof.classList.remove('low','rise');roof.innerHTML=roofHTML(top);
+  root.classList.remove('walking');roof.classList.remove('low','rise');topOff(top);
   stand(place);remember();
  }
  const remember=()=>{Object.assign(memory,{place,highest:s.highest,top})};
@@ -158,7 +160,7 @@ export function mountMap(root,s,{draw,mate='',extras='',calm=false,tough,onWorld
  const aim=memory.goal;memory.goal=null;
  const goal=aim==null?null:aim===worldAt(place)?heightOf(place):Math.max(0,Math.min(top,aim))+.45;
  rebase(goal==null?memory.u==null?top:Math.floor(memory.u):Math.floor(goal));
- roof.innerHTML=roofHTML(pending&&fresh?top-1:top);if(pending&&fresh)roof.classList.add('low');
+ topOff(pending&&fresh?top-1:top);if(pending&&fresh)roof.classList.add('low');
  layout();size.observe(box);size.observe(front);
  put(goal!=null?goal:pending?heightOf(Math.max(from,place-4)):memory.u??heightOf(place));
  if(pending)whenClear();else remember();

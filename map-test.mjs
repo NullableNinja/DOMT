@@ -10,7 +10,7 @@ import {prepareExtras} from './dist/overtime.mjs';
 import {prepBenefits} from './dist/benefits.mjs';
 import {prepSchedule} from './dist/schedule.mjs';
 import {prepPath,stopsFor,nextStop,WORLDS} from './dist/stops.mjs';
-import {SLOTS,placeOf,slotOf,worldAt,heightOf,pipAt,spotOf,inkOf,inkEdge,pageFor,standIn,storeyHTML,roofHTML,stopCard,worldsCard,whyLocked,storeyName} from './dist/map.mjs';
+import {SLOTS,placeOf,slotOf,worldAt,heightOf,pipAt,spotOf,inkOf,inkEdge,pageFor,floorFor,lightOf,standIn,storeyHTML,roofHTML,stopCard,worldsCard,whyLocked,storeyName} from './dist/map.mjs';
 import {homeView} from './dist/home.mjs';
 import {build,checkStops} from './tools/build-map-art.mjs';
 const draw=i=>'<i>'+i+'</i>';
@@ -22,6 +22,11 @@ for(const width of [320,393,480]){
  for(let a=0;a<12;a++){assert.ok(px[a][0]>=size/2&&px[a][0]<=width-size/2);
   for(let b=a+1;b<12;b++){const need=((a===10?boss:size)+(b===10?boss:size))/2;assert.ok(Math.abs(px[a][0]-px[b][0])>=need-2||Math.abs(px[a][1]-px[b][1])>=need-2,width+': '+a+' meets '+b)}}
 }
+// Every stop has the painted cream road under its middle and both its sides. Needs ImageMagick.
+try{
+ const row=(page,y)=>{const out=execFileSync('convert',['art-source/map/map-'+String(page).padStart(3,'0')+'.png','-crop','1024x1+0+'+Math.round(y*15.36),'-depth','8','rgb:-'],{stdio:['ignore','pipe','ignore']});return x=>{const i=Math.round(x*10.24)*3;return out[i]>225&&out[i+1]>205&&out[i+2]>170}};
+ for(const page of [1,12,22,30])SLOTS.forEach(([x,y],k)=>{const cream=row(page,y);for(const d of [-5,0,5])assert.ok(cream(x+d),'page '+page+' place '+k+' at '+(x+d))});
+}catch(e){if(e.code!=='ENOENT')throw e}
 // One number per place, always going up in playing order.
 for(const highest of [1,37,147,2999,3458]){
  const s=at(highest),seen=[];
@@ -52,10 +57,16 @@ for(const highest of [1,37,147,2999,3458]){
  assert.match(storeyHTML(s,14,draw),/class="mp-stop side bonus now"[^>]*data-action="path-next"/);assert.match(homeView(s,draw),/Play bonus case/)}
 // Every world has a picture. Own page, then the same room, then the same department.
 {const pages=Object.fromEntries([1,2,7,31].map(n=>[n,{file:'map-'+n}]));
- assert.equal(pageFor(0,pages).file,'map-1');assert.equal(pageFor(30,pages).file,'map-31');assert.equal(pageFor(60,pages).file,'map-1');assert.equal(pageFor(90,pages).file,'map-31');
+ assert.equal(pageFor(0,pages).file,'map-1');assert.equal(pageFor(30,pages).file,'map-31');
  assert.ok(['map-1','map-2','map-31'].includes(pageFor(3,pages).file));assert.equal(pageFor(8,pages).file,'map-7');assert.equal(pageFor(12,pages),null);
  for(const w of [0,4,5,149,299,999])assert.match(standIn(w),/^--x:[\d.]+%;--y:(0|50|100)%$/);
- const all=Object.fromEntries(Array.from({length:30},(_,i)=>[i+1,{file:String(i+1)}]));for(let w=1;w<1000;w++)assert.notEqual(pageFor(w,all),pageFor(w-1,all))}
+ // With all thirty floors painted, one never comes back within fifteen and every lap has a new order.
+ for(let w=0;w<30;w++)assert.equal(floorFor(w),w);
+ for(let w=1;w<1200;w++)for(let d=1;d<=15&&d<=w;d++)assert.notEqual(floorFor(w),floorFor(w-d),w+' repeats after '+d);
+ for(let lap=0;lap<30;lap++)assert.equal(new Set(Array.from({length:30},(_,i)=>floorFor(lap*30+i))).size,30);
+ assert.notEqual(floorFor(31),1);
+ // The light changes by volume past the painted building and starts where the last one ended.
+ assert.equal(lightOf(0)+lightOf(29),'');assert.match(lightOf(30),/^linear-gradient\(0deg,#ffffff,/);assert.match(lightOf(35),/0deg/);assert.notEqual(lightOf(36),lightOf(41))}
 // Dropping pictures in: pages and moved stops land in the manifest, mistakes stop the build.
 {const root=mkdtempSync(tmpdir()+'/map-'),source=pathToFileURL(root+'/source/'),dist=pathToFileURL(root+'/dist/');mkdirSync(root+'/source');mkdirSync(root+'/dist');
  let im='magick';try{execFileSync(im,['-version'],{stdio:'ignore'})}catch{im='convert'}

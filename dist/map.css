@@ -13,7 +13,8 @@ body[data-page=map] #main{min-height:0}
 .mp-storey{position:absolute;left:0;bottom:calc(var(--g) + (var(--k) - var(--base))*var(--s));width:100%;height:var(--s);contain:layout style}
 .mp-art{position:absolute;inset:0;overflow:hidden;background:#cdbb9a}
 .mp-pic{position:absolute;inset:0;background:url(offices.webp) var(--x) var(--y)/auto 300%}
-.painted .mp-pic{background:var(--art) center/cover}
+.painted .mp-pic{background:var(--art) center/100% 100%}
+.painted .mp-pic.mp-ink{background:var(--light,none),var(--art) center/100% 100%;background-blend-mode:multiply,normal}
 .mp-pic.grey{filter:grayscale(1) sepia(.45) contrast(.85) brightness(1.1);opacity:.6}
 .mp-ink{clip-path:var(--ink)}.full .mp-ink{clip-path:none}
 /* Walls, ceiling and floor for the stand-ins. Painted pages bring their own, and their own road. */
@@ -24,6 +25,9 @@ body[data-page=map] #main{min-height:0}
 .mp-road.mp-ink .r1{stroke:#8a5f2b}.mp-road.mp-ink .r2{stroke:#fbe3b0}.mp-road.mp-ink .r3{stroke:#d8343c}
 .mp-road:not(.mp-ink) .r1{stroke:#1d122459}
 .painted .mp-road :is(.r1,.r2){display:none}
+.painted .mp-road .r3{stroke:#8a7a6b66;stroke-width:1.1;stroke-dasharray:3.4 2.6}.painted .mp-road.mp-ink .r3{stroke:#d98a3c}
+.mp-road .paws{fill:#9a5a2b;opacity:.62}
+.painted .mp-stop{box-shadow:0 4px 0 #c9a765,0 9px 12px 1px #5b3a1f80}.painted .mp-stop.lock{box-shadow:0 3px 0 #a3895c,0 7px 10px #5b3a1f66}
 
 /* World signs hang on the ceiling beam below their storey. */
 #app .mp-plate{position:absolute;z-index:4;left:50%;bottom:0;translate:-50% 62%;width:max-content;max-width:86%;margin:0;padding:8px 18px 5px;border-radius:7px;background:var(--red);color:#fff;box-shadow:0 4px 0 var(--redd),0 8px 12px #0e071373;font:800 clamp(17px,calc(var(--w)*.05),23px)/1.05 var(--title-font)!important;text-align:center;letter-spacing:-.01em}
@@ -67,6 +71,7 @@ body[data-page=map] #main{min-height:0}
 .mp-slats{position:absolute;inset:0;display:grid;grid-template-rows:repeat(3,1fr);border-inline:calc(var(--w)*.026) solid #3a2a40;overflow:hidden;background:#3a2a40}
 .mp-slats i{position:relative;overflow:hidden;background:#cdbb9a;transform-origin:50% 0}
 .mp-slats i::before{content:"";position:absolute;left:0;right:0;top:0;height:calc(var(--s));background:url(offices.webp) var(--x) var(--y)/auto 300%;filter:grayscale(1) sepia(.45) brightness(1.05);opacity:.55;translate:0 calc(var(--s)*-.3)}
+.painted .mp-slats i::before{background:var(--art) center/100% 100%}
 .mp-slats i::after{content:"";position:absolute;inset:0;background:linear-gradient(#fff6e2a6,#fff6e200 20%,#1d12248c)}
 .mp-slats i:nth-child(2)::before{translate:0 calc(var(--s)*-.45)}.mp-slats i:nth-child(3)::before{translate:0 calc(var(--s)*-.6)}
 #app .mp-pleats .mp-plate{bottom:0;background:#5d4a66;box-shadow:0 4px 0 #2b1c33,0 8px 12px #0e071373}.mp-pleats .mp-plate small{color:#eadcea}
