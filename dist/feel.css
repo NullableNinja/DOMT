@@ -1,0 +1,10 @@
+/* Winning, chains and losing: the spare-move total, the finished-goal stamp and the streak note. */
+.sp-total{position:absolute;left:50%;top:-16px;z-index:10;display:flex;align-items:baseline;gap:9px;width:max-content;max-width:94%;padding:9px 15px 6px;border-radius:7px;background:#fff2d4;color:#3b2030;box-shadow:0 4px 0 #c9a876,0 10px 20px #0e071380;pointer-events:none;transform:translateX(-50%) rotate(-1.5deg);animation:spIn .28s cubic-bezier(.3,1.6,.5,1) both;transition:top .28s cubic-bezier(.3,1.3,.5,1)}
+.sp-total small{font:800 15px/1.1 var(--copy-font)}
+.sp-total b{min-width:4.4ch;font:800 27px/1 var(--title-font);color:#a3202c;font-variant-numeric:tabular-nums;transform-origin:20% 60%}
+.sp-total b.hit{animation:spHit .2s ease-out}
+.sp-total.done{top:38%;flex-direction:column;align-items:center;gap:4px;padding:15px 24px 11px}
+.sp-total.done b{font-size:38px;text-align:center}
+@keyframes spIn{from{opacity:0;transform:translateX(-50%) translateY(14px) scale(.6)}}
+@keyframes spHit{40%{transform:scale(1.2)}}
+@media(prefers-reduced-motion:reduce){.sp-total,.sp-total *{animation:none!important;transition:none}}

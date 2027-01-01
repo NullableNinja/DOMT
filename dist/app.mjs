@@ -36,6 +36,7 @@ import {paydayBoard,paydayInfo,COIN_CAP,afterPaydayMove,filePayday} from './payd
 import {coinArt} from './cashart.mjs';
 import {createTally} from './tally.mjs';
 import {repairNote} from './repairs.mjs';
+import {LIMIT,pace,openTotal,setTotal,closeTotal} from './spare-show.mjs';
 import {dealLadder,dropStep,caughtAt,straightWins,popStart} from './ladder.mjs';
 import {ballButton,ballRow,aboutBall,litTiles} from './ball.mjs';
 import {albumPage,setPage,setTop,parseSet,itemTarget,itemCard,claimSet,ownedItems,queueFinds,nextFind,dropFind,foundCard} from './collect.mjs';
@@ -1481,6 +1482,8 @@ async function attempt(a,b,tool=null){
    showPraise(cheer,scored,$('overlay'));if(cheer.tier>=3){sound('goal');buzz([12,24,18])}
    if(show)await sleep(750);
   }else if(cheer?.tier>=3)toast(cheer.word+' +'+scored.toLocaleString());
+  // A long chain that did not win comes to rest on one quiet high note.
+  if(longest>=4&&next.status==='playing')sound('resolve');
   if(show)try{await playSpare(show,before)}catch(e){console.error(e)}
   renderHUD(next);renderBoard(show?show.state:next);announceGoals(s,next,res.frames);
   if(next.status!=='playing')toasts.hold();
@@ -1520,26 +1523,28 @@ async function playSpare(show,before){
  let skip=false,wake;const skipped=new Promise(r=>{wake=r}),wait=ms=>skip?null:Promise.race([sleep(ms),skipped]);
  const cover=document.createElement('button');cover.className='pts-skip';cover.innerHTML='<span>Tap to skip</span>';
  cover.addEventListener('click',()=>{skip=true;wake()},{once:true});shell.append(cover);
+ const beat=pace(show.frames),from=show.score-show.bonus,late=performance.now()+LIMIT-beat.end;let total;
  try{
-  sound('goal');comboText('Spare moves!');await wait(650);
-  let prior=before,k=0;
+  sound('goal');total=openTotal(shell,show.moves);await wait(beat.intro);
+  let prior=before,k=0,wave=-1;
   for(const frame of show.frames){
-   if(skip||!shell.isConnected)break;
+   if(skip||!shell.isConnected||performance.now()>late)break;
    if(frame.kind==='gift'){
     renderHUD(frame.state);renderBoard(frame.state);
     board.querySelector('[data-i="'+frame.i+'"]')?.classList.add('gifted');
-    popPoints({indices:[frame.i],state:frame.state},prior,shell);sound('match',Math.min(8,1+k++));
-    await wait(Math.max(90,190-show.frames.length));
+    popPoints({indices:[frame.i],state:frame.state},prior,shell);setTotal(total,frame.state.score-from);sound('match',1+k++);
+    await wait(beat.gift);
    }else if(frame.kind==='clear'){
-    if(frame.powerFX?.length){buzz(30);music.powers(frame.powerFX,on);await Promise.race([playPowers(frame.powerFX,board,shell,gem,on),skipped])}
+    wave++;
+    if(frame.powerFX?.length){buzz(30);music.powers(frame.powerFX,on);playPowers(frame.powerFX,board,shell,gem,on);await wait(beat.blast(wave))}
     if(skip)break;
-    if(frame.purse)fillPurse(frame);if(frame.clueCount)fillItems(frame);playFrame(frame,board,shell,gem,on,prior);popPoints(frame,prior,shell);sound('match',frame.chain);
-    await wait(170);renderHUD(frame.state);renderBoard(frame.state,frame);
-   }else{renderBoard(frame.state,frame);renderHUD(frame.state);await wait(frame.kind==='fall'?170:80)}
+    if(frame.purse)fillPurse(frame);if(frame.clueCount)fillItems(frame);playFrame(frame,board,shell,gem,on,prior);popPoints(frame,prior,shell);setTotal(total,frame.state.score-from);sound('match',frame.chain);
+    await wait(beat.clear(wave));renderHUD(frame.state);renderBoard(frame.state,frame);
+   }else{renderBoard(frame.state,frame);renderHUD(frame.state);await wait(beat.fall(Math.max(0,wave)))}
    prior=frame.state;
   }
- }finally{cover.remove()}
- if(!skip&&shell.isConnected){renderHUD(show.state);showPraise(praise(Math.max(4,show.moves>5?5:4),show.bonus),show.bonus,$('overlay'));sound('goal');await sleep(850)}
+  if(!skip&&shell.isConnected){renderHUD(show.state);renderBoard(show.state);closeTotal(total,show.bonus);sound('goal');buzz([12,24,18]);await wait(beat.end)}
+ }finally{cover.remove();total?.remove()}
 }
 function finalize(weekFiled=false){
  const s=state();
