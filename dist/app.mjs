@@ -42,6 +42,7 @@ import {CHAPTERS,init,dayIndex,today,tasks,claim,starsFor,recordMove,finishBoard
 import {icon,worldStyle,pageLine,journal,dailyView,storyPage} from './book.mjs';
 import {playPowers,playFrame,comboName} from './effects.mjs';
 import {createAudio} from './audio.mjs';
+import {soundPicker,pickSound} from './sound-picker.mjs';
 import {levelTitle,scenarioName,boardName,progressOf,remaining,describeGoals,obstacleGroups,previews,attackText} from './objectives.mjs';
 const $=id=>document.getElementById(id);
 const KEY='unfolded-save-v1';
@@ -1262,7 +1263,7 @@ function toggle(name,key,value){
 }
 function audioControls(name,key){
  const volume=key+'Volume',v=save.settings[volume];
- return '<div class="mixer"><div class="mix-top"><label for="mix-'+key+'">'+name+'</label>'+toggle(name,key,save.settings[key])+'</div><div class="mix-track"><input id="mix-'+key+'" type="range" aria-label="'+name+' volume" min="0" max="100" step="1" value="'+v+'" data-volume="'+key+'"><output id="out-'+key+'" for="mix-'+key+'">'+v+'%</output></div></div>';
+ return '<div class="mixer"><div class="mix-top"><label for="mix-'+key+'">'+name+'</label>'+toggle(name,key,save.settings[key])+'</div><div class="mix-track"><input id="mix-'+key+'" type="range" aria-label="'+name+' volume" min="0" max="100" step="1" value="'+v+'" data-volume="'+key+'"><output id="out-'+key+'" for="mix-'+key+'">'+v+'%</output></div>'+soundPicker(key,save.settings)+'</div>';
 }
 function settings(focus=null){
  const p=save.settings;
@@ -1302,8 +1303,8 @@ function leaveButton(s){
  return plain(action,label);
 }
 document.addEventListener('click',e=>{let b=e.target.closest('[data-action]');if(!b||b.disabled)return;let a=b.dataset.action;if(busy&&!['close','mute'].includes(a))return;
- if(!['sound','music','mute','unmute','start-board'].includes(a))sound('ui');
- if(booster==='book'&&!['rate','book-fold','settings','mute','close','hints','theme','motion','music','sound','unmute'].includes(a)&&tab==='play'){booster=null;selected=null;renderBoard(state());updateBoost();coach(state())}
+ if(!['sound','music','mute','unmute','start-board','sound-pick'].includes(a))sound('ui');
+ if(booster==='book'&&!['rate','book-fold','settings','mute','close','hints','theme','motion','music','sound','unmute','sound-pick'].includes(a)&&tab==='play'){booster=null;selected=null;renderBoard(state());updateBoost();coach(state())}
  if(a.startsWith('ren-')&&a!=='ren-exit'&&tab==='studio'){
   const result=renovate(save,studioDept,studioDemo,b.dataset);
   if(studioDept!==result.dept)window.scrollTo(0,0);
@@ -1439,6 +1440,7 @@ document.addEventListener('click',e=>{let b=e.target.closest('[data-action]');if
   case 'start-board':startBoard();break;
   case 'mute':setMuted();break;
   case 'unmute':setMuted();settings();break;
+  case 'sound-pick':pickSound(b,save.settings,music,persist);break;
   case 'theme':save.settings.theme=save.settings.theme==='dark'?'light':'dark';persist();setAppearance();settings('theme');break;
   case 'lab':pairGuide();break;
   case 'boardlab':closeModal();tab='boardlab';render();break;
