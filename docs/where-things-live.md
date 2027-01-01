@@ -23,12 +23,13 @@ Benefits, the Drawer and After Hours are gone. Everything in them moved to one o
 | Storybook | Drawer, After Hours and HQ | HQ, My things. Before HQ opens, the world list on the map has it |
 | Sample pop-ups and sample book | After Hours | Storybook, last page |
 | Finished pictures | Could not be opened | HQ, My things |
-| Medals | Storybook | HQ, My things |
+| Medals | Storybook and Collection | HQ, My things, Collection |
 | Bonus cases | Drawer | On the map, halfway up each world. Older ones are under Stamps |
 | Stamps | Collection and links | HQ, My things |
 | Pip’s wardrobe | Benefits | HQ, My things |
 | Night Mail and its sample | After Hours | HQ, My things |
-| Misprints and the full preview | After Hours | HQ, My things |
+| Misprints | After Hours and Collection | HQ, My things, Collection: Redline portraits, Night Mail and Wrong staff IDs |
+| Preview of all Misprints | After Hours | Its direct link only, `#misprints` |
 | Renovate | After Hours and HQ | HQ, Rooms |
 | Expeditions, now called Trips | Benefits | Staff |
 | My profile, now called My badge | Benefits | Staff |

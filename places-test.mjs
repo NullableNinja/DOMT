@@ -33,7 +33,7 @@ const pages=s=>({
  Events:eventsPage(s,draw),HQ:headquarters(s,0,draw),'My things':thingsPage(s,draw),Staff:staffRoom(s,draw,tools,'',staffDoors(s,draw)),Shifts:shiftMenu(s,draw),Settings:settings,
 });
 const inner=s=>({...Object.fromEntries(routes.map(v=>[v,benefitsPage(s,draw,v,false)])),daily:dailyView(s),collection:albumPage(s,draw),golden:setPage(s,'gold',draw),foil:itemCard(s,'gold-0',draw),mail:mailPage(s),prints:printsPage(s,draw),story:storyScroll(s,false,draw),popups:theaterSample(0,draw),pictures:journal(s,false),medals:journal(s,true),training:school(s,'lessons'),races:rivalMenu(s,draw),studio:studio(s,0,false,draw)});
-const has=(html,{action,view})=>new RegExp('<button[^>]*data-action="'+action+'"'+(view?'[^>]*data-view="'+view+'"':'')).test(html)||html.includes("plain('"+action+"'")||html.includes("'"+action+"',")||action==='install'&&html.includes('installLink()');
+const has=(html,{action,view,id})=>id?html.includes('data-action="'+action+'" data-id="'+id+'"'):new RegExp('<button[^>]*data-action="'+action+'"'+(view?'[^>]*data-view="'+view+'"':'')).test(html)||html.includes("plain('"+action+"'")||html.includes("'"+action+"',")||action==='install'&&html.includes('installLink()');
 
 const s=at(160),now=pages(s),deep=inner(s);
 // [what it was, where it was, its button, the one place it has now]
@@ -41,7 +41,7 @@ const MOVED=[
  ['Employee of the Week','Benefits',{action:'eb-open',view:'employee'},'Events'],['Redline’s Revenge','Benefits',{action:'eb-open',view:'revenge'},'Events'],
  ['The Shredder','Benefits',{action:'eb-open',view:'shredder'},'Events'],['Payday rooms','Drawer',{action:'paydays'},'Events'],['Redline’s races','After Hours',{action:'rivals'},'Events'],
  ['Wardrobe','Benefits',{action:'eb-open',view:'wardrobe'},'My things'],['Collection','Drawer',{action:'collection'},'My things'],['Storybook','Drawer',{action:'chapters'},'My things'],
- ['Stamps','Drawer',{action:'album'},'My things'],['Night Mail','After Hours',{action:'mail'},'My things'],['Misprints','After Hours',{action:'prints'},'My things'],['Medals','Storybook',{action:'medals'},'My things'],['Finished pictures','',{action:'pictures'},'My things'],
+ ['Stamps','Drawer',{action:'album'},'My things'],['Night Mail','After Hours',{action:'mail'},'My things'],['Finished pictures','',{action:'pictures'},'My things'],
  ['Renovate','After Hours',{action:'studio'},'HQ'],['Expeditions','Benefits',{action:'eb-open',view:'expeditions'},'Staff'],['My profile','Benefits',{action:'eb-open',view:'profile'},'Staff'],
  ['A helping hand','Benefits',{action:'eb-open',view:'assist'},'Settings'],['My save','Benefits',{action:'saves'},'Settings'],['Training','Drawer',{action:'train'},'Settings'],['Practice','Drawer',{action:'jump'},'Settings'],['Install','Both',{action:'install'},'Settings']];
 const prompts=new Set(['Payday rooms','Redline’s races','Night Mail']);// Home's one slot may also point at these.
@@ -50,7 +50,7 @@ for(const [name,,button,home] of MOVED){
  assert.deepEqual(found,[home],name+' has one place');
 }
 // Smaller things sit one tap inside the page they belong to.
-for(const [button,page] of [[{action:'eb-open',view:'gold'},'foil'],[{action:'eb-pin'},'shredder'],[{action:'showtime'},'story'],[{action:'book-demo'},'popups'],[{action:'mail-demo'},'mail'],[{action:'studio-demo'},'studio'],[{action:'sample-prints'},'prints'],[{action:'eb-test',view:'assist'},'assist'],[{action:'eb-test',view:'shredder'},'shredder'],[{action:'eb-test',view:'gold'},'gold']]){
+for(const [button,page] of [[{action:'eb-open',view:'gold'},'foil'],[{action:'eb-pin'},'shredder'],[{action:'showtime'},'story'],[{action:'book-demo'},'popups'],[{action:'mail-demo'},'mail'],...['races','letters','badges','medals'].map(id=>[{action:'set',id},'collection']),[{action:'studio-demo'},'studio'],[{action:'sample-prints'},'prints'],[{action:'eb-test',view:'assist'},'assist'],[{action:'eb-test',view:'shredder'},'shredder'],[{action:'eb-test',view:'gold'},'gold']]){
  const html=button.view==='gold'&&button.action==='eb-test'?benefitsPage(s,draw,'gold',false):deep[page];assert.ok(has(html,button),JSON.stringify(button)+' in '+page)}
 for(const v of ['expeditions','wardrobe','profile'])assert.match(deep[v],new RegExp('data-view="'+v+'" data-demo="1"'));
 assert.match(stopCard(s,150,draw),/Play again/);assert.match(storeyHTML(s,14,draw),/class="mp-stop side bonus/);
@@ -77,6 +77,7 @@ for(const v of routes)assert.ok(BACK[v]);
   if(DATED.includes(f.id)&&DATED.every(id=>!isOpen(before,id)))assert.equal(closedFeature(before,{action:'events'}).id,f.id);
   open[f.id]=f.at;const t=at(f.at,{...open}),p=pages(t),all=Object.entries(p).filter(([k])=>k==='Events'?!closedFeature(t,{action:'events'}):!['HQ','My things'].includes(k)||isOpen(t,'hq')).map(x=>x[1]).join('');
   for(const [id,button] of Object.entries({payday:{action:'paydays'},shredder:{action:'eb-open',view:'shredder'},gold:{action:'collection'},stamps:{action:'album'},trips:{action:'eb-open',view:'expeditions'},mail:{action:'mail'},daily:{action:'start-daily'},races:{action:'rivals'},events:{action:'eb-open',view:'revenge'},shifts:{action:'shift'},games:{action:'game'}}))if(isOpen(t,id))assert.ok(has(all,button),id+' at level '+f.at);
+  if(isOpen(t,'hq'))assert.ok(has(all,{action:'medals'})!==isOpen(t,'gold'),'medals at level '+f.at);
   assert.ok(has(all,{action:'chapters'}),'storybook at level '+f.at);
   assert.ok((p.Map.match(/class="hm-due"/g)||[]).length<=1);
   if(!isOpen(t,'daily'))assert.ok((p.Events.match(/ev-item later/g)||[]).length<=1);
