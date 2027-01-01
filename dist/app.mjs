@@ -44,7 +44,7 @@ import {playFold} from './effects.mjs';
 import {COLORS,OBSTACLES,POWERS,BOSSES,REGIONS,makeLevel,move,legalMoves,suggest,ideas,bookFolds,foldMate,extendBoard,neighbors,isSolid,SHAPES,RECIPES,SHAPE_BY_ID,RECIPE_BY_ID} from './engine.mjs';
 import {CHAPTERS,init,dayIndex,today,tasks,claim,starsFor,recordMove,finishBoard,GIFTS,MOVES,chaptersDone} from './progress.mjs';
 import {icon,worldStyle,pageLine,journal,dailyView,storyPage} from './book.mjs';
-import {popPoints,rollScore,scoreSlip} from './points.mjs';
+import {praise,showPraise,popPoints,rollScore,scoreSlip} from './points.mjs';
 import {playPowers,playFrame,comboName} from './effects.mjs';
 import {createAudio} from './audio.mjs';
 import {soundPicker,pickSound} from './sound-picker.mjs';
@@ -1031,7 +1031,7 @@ function tap(i){if(busy||state().status!=='playing')return;if(booster==='book'){
  sound('ui');
  selected=selected===i?null:i;hints=[];renderBoard(s);coach(s)}
 function comboText(label){if(!save.settings.motion){toast(label);return}let overlay=$('overlay');if(overlay)overlay.innerHTML='<span class="combo-text">'+label+'</span>'}
-function combo(chain){if(chain>=3&&save.settings.motion){let board=$('boardShell');board?.classList.remove('cascade-board');requestAnimationFrame(()=>board?.classList.add('cascade-board'));setTimeout(()=>board?.classList.remove('cascade-board'),600)}comboText(chain===2?'Double fold!':chain===3?'Beautiful!':chain===4?'Paper storm!':chain+'× cascade!')}
+function combo(chain){if(chain>=3&&save.settings.motion){let board=$('boardShell');board?.classList.remove('cascade-board');requestAnimationFrame(()=>board?.classList.add('cascade-board'));setTimeout(()=>board?.classList.remove('cascade-board'),600)}}
 async function animateSwap(a,b){let cells=[...$('board').querySelectorAll('.cell')],x=cells[a],y=cells[b];if(!x||!y)return;let r1=x.getBoundingClientRect(),r2=y.getBoundingClientRect();let p=x.querySelector('.piece'),q=y.querySelector('.piece');if(p)p.style.transform='translate('+(r2.x-r1.x)+'px,'+(r2.y-r1.y)+'px)';if(q)q.style.transform='translate('+(r1.x-r2.x)+'px,'+(r1.y-r2.y)+'px)';x.style.zIndex=4;y.style.zIndex=4;await sleep(145)}
 function chooseSkill(){
  if(state().rival||state().weekEvent)return;
@@ -1151,12 +1151,19 @@ async function attempt(a,b,tool=null){
    if(frame.kind==='shuffle'){sound('shuffle');toast('No moves left. Reshuffling the paper!');await sleep(300)}
   }
  }finally{
+  const scored=(show?next.score-show.bonus:next.score)-s.score,longest=Math.max(1,...res.frames.map(f=>f.kind==='clear'&&f.chain||1));
+  const cheer=praise(longest,scored);
+  if(cheer&&save.settings.motion){
+   showPraise(cheer,scored,$('overlay'));if(cheer.tier>=3){sound('goal');buzz([12,24,18])}
+   if(show)await sleep(750);
+  }else if(cheer?.tier>=3)toast(cheer.word+' +'+scored.toLocaleString());
   if(show)try{await playSpare(show,before)}catch(e){console.error(e)}
   renderHUD(next);renderBoard(show?show.state:next);announceGoals(s,next);
   if(benefitNote){toast(benefitNote);if(benefitNote.startsWith('Golden')){sound('goal');buzz([14,32,20])}}
   if(next.status!=='playing'){if(!next.weekEvent&&!next.benefitDemo&&next.status==='won'&&next.boss!==null&&!next.lab&&!next.testId&&save.mode!=='journey'){bossScene(next,true);await sleep(1580)}syncMusic();await sleep(280);busy=false;finalize(weekFiled)}
   else{
-   busy=false;updateBoost();coach(next);teachNew(next);
+   busy=false;updateBoost();coach(next);
+   if(cheer&&save.settings.motion)setTimeout(()=>{if(!busy&&tab==='play'&&state()===next&&$('modal').hidden)teachNew(next)},1250);else teachNew(next);
    if(!restricted()&&(trial||s.level>=5&&isOpen(save,'staff'))&&s.charge<gift[2]&&next.charge>=gift[2]){sound('goal');toast(COMP[next.partner||0].name+' is ready! Tap '+gift[0]+'.')}
   }
  }
@@ -1206,7 +1213,7 @@ async function playSpare(show,before){
    prior=frame.state;
   }
  }finally{cover.remove()}
- await wait(350);
+ if(!skip&&shell.isConnected){renderHUD(show.state);showPraise(praise(Math.max(4,show.moves>5?5:4),show.bonus),show.bonus,$('overlay'));sound('goal');await sleep(850)}
 }
 function finalize(weekFiled=false){
  const s=state();
