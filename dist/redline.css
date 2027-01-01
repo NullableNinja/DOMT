@@ -9,7 +9,8 @@
 .rs-bubble.pip:after{left:18%}.rs-bubble.redline:after{right:20%;background:#d8343c;transform:scaleX(-1)}
 .rs-cast{display:flex;justify-content:space-between;align-items:flex-end;margin:0 4px -26px}
 .rs-actor{display:block;transform-origin:50% 100%;transition:transform .25s var(--pop),filter .2s}
-.rs-actor .creature{display:block;margin:0;width:min(156px,40vw,20svh);height:min(156px,40vw,20svh)}
+.rs-actor>*{display:block;margin:0;width:min(156px,40vw,20svh);height:min(156px,40vw,20svh)}
+#modal .rs-actor .sb-pip>.creature{width:100%;height:100%;margin:0}
 .rs-stage[data-speaker=pip] .redline.rs-actor,.rs-stage[data-speaker=redline] .pip.rs-actor{transform:scale(.88);filter:brightness(.72)}
 .rs-card .dk-sheet{gap:10px;padding:16px 18px 14px}
 #modal .rs-card .dk-sheet h2{font-size:27px}
@@ -39,7 +40,7 @@
 #app .sh-rival>button{width:100%}
 
 @media(max-width:350px){#modal .rs-bubble{font-size:17px;padding:11px 13px}.rs-card .dk-sheet{padding:14px 14px 12px}}
-@media(max-height:700px){.rs-actor .creature{width:14svh;height:14svh;min-width:84px;min-height:84px}#modal .rs-card{gap:8px;padding-top:10px}.rs-card .dk-sheet{gap:7px;padding-block:12px 10px}#modal .rs-recap{padding:6px 9px;font-size:14px;line-height:1.25}#modal .rs-card .dk-rule{font-size:15px;line-height:1.25}#modal .rs-card .dk-tally{padding-top:6px}}
+@media(max-height:700px){.rs-actor>*{width:14svh;height:14svh;min-width:84px;min-height:84px}#modal .rs-card{gap:8px;padding-top:10px}.rs-card .dk-sheet{gap:7px;padding-block:12px 10px}#modal .rs-recap{padding:6px 9px;font-size:14px;line-height:1.25}#modal .rs-card .dk-rule{font-size:15px;line-height:1.25}#modal .rs-card .dk-tally{padding-top:6px}}
 @media(max-height:620px){#modal .rs-card .dk-sheet h2{display:none}}
 @media(prefers-reduced-motion:no-preference){
  html:not(.still) body:not(.still) .rs-bubble.on{animation:rs-pop .28s var(--pop)}

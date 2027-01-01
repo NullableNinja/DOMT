@@ -722,7 +722,7 @@ function obstacleList(s){
 // Redline’s dialogue takes the place of the usual boss, race or weekend card.
 function openScene(scene,details){
  opening.scene=scene.id;
- modal(sceneCard({scene,art:{pip:creature(0),redline:creature(24)},recap:lastTime(save,scene),...details}),false,'brief-dialog dk-dialog');
+ modal(sceneCard({scene,art:{pip:dressedPip(save,creature),redline:creature(24)},recap:lastTime(save,scene),...details}),false,'brief-dialog dk-dialog');
  playScene($('modal'));
 }
 function showGoals(initial=false){
