@@ -107,9 +107,10 @@ for(const [n,coins,cut,rose] of [[0,0,0,false],[1,15,1,true],[5,0,1,true],[13,0,
  const raw=encodeSave(s),back=await readSave(new Blob([raw]));assert.equal(back.journey.clues,1);assert.equal(back.journey.tiles.filter(t=>t?.clue).length,ITEMS-1);
  for(const spoil of [f=>f.journey.clues=ITEMS+1,f=>f.journey.clues=0,f=>f.journey.tiles.find(t=>t&&!t.clue).clue=true,f=>f.journey.tiles.find(t=>t?.clue).clue='x',f=>f.benefits.case.weeks.evil={n:1,p:1}]){const f=JSON.parse(raw);spoil(f);await assert.rejects(readSave(new Blob([JSON.stringify(f)])))}
 }
-// Twelve stories, ISO weeks, reruns after that.
-{assert.equal(STORIES.length,12);assert.equal(new Set(STORIES.map(x=>x.id)).size,12);assert.deepEqual([...ITEM_IDS].sort(),STORIES.map(x=>x.id).sort());
- const monday=at(2027,1,4);for(let w=0;w<30;w++){const ids=new Set(Array.from({length:7},(_,d)=>storyAt(thisWeek(monday+w*7+d)).id));assert.equal(ids.size,1);assert.equal([...ids][0],STORIES[w%12].id);assert.equal(isRerun(thisWeek(monday+w*7)),w>=12)}
+// Twenty-four stories, ISO weeks, reruns after that.
+{const N=STORIES.length;assert.equal(N,24);assert.equal(new Set(STORIES.map(x=>x.id)).size,N);assert.equal(new Set(STORIES.map(x=>x.title)).size,N);assert.equal(STORIES.slice(0,12).map(x=>x.id).join(),'clip,milk,note,mug,candle,sock,band,key,cookie,leaf,button,bell','the first twelve keep their weeks');
+ assert.equal(storyAt(thisWeek(at(2026,12,30))).id,'bell','the week before the first keeps its story too');assert.deepEqual([...ITEM_IDS].sort(),STORIES.map(x=>x.id).sort());
+ const monday=at(2027,1,4);for(let w=0;w<55;w++){const ids=new Set(Array.from({length:7},(_,d)=>storyAt(thisWeek(monday+w*7+d)).id));assert.equal(ids.size,1);assert.equal([...ids][0],STORIES[w%N].id);assert.equal(isRerun(thisWeek(monday+w*7)),w>=N)}
  assert.ok(storyAt(thisWeek(at(2026,3,3))));
  for(const x of STORIES){assert.equal(x.lines.length,STEPS.length);for(const [i,l] of x.lines.entries()){assert.ok(l.length<=92,l);assert.ok(lineOf(x,i).text)}assert.match(x.lines.join(),/R:.*P:/s);assert.ok(!/[<>—]/.test(JSON.stringify(x)),x.id)}
 }
@@ -118,9 +119,9 @@ for(const [n,coins,cut,rose] of [[0,0,0,false],[1,15,1,true],[5,0,1,true],[13,0,
  assert.match(caseNote(s,b),/Case of the Week/);assert.match(caseCounter(s,b),/ hidden/);assert.equal(caseLine(s,b),'');
  b.clues=2;s.benefits.case.weeks[real]={n:2,p:0};assert.equal(caseNote(s,b),'');assert.doesNotMatch(caseCounter(s,b),/ hidden/);assert.match(caseLine(s,b),/\+2 .*1 more for the next page/);
  s.benefits.case.weeks[real]={n:4,p:1};assert.match(caseLine(s,b),/told.*\+15 coins/);
- const draw=i=>'['+i+']';for(const [n,p] of [[0,0],[4,1],[26,5],[31,6]]){s.benefits.case.weeks[real]={n,p};const h=caseCard(s,draw);assert.equal((h.match(/cw-say/g)||[]).length,p);assert.ok(!/undefined|NaN/.test(h));assert.equal(/Case closed/.test(h),p===6)}
+ const draw=i=>'['+i+']';for(const [n,p] of [[0,0],[4,1],[26,5],[31,6]]){s.benefits.case.weeks[real]={n,p};const h=caseCard(s,draw,thisWeek()*7+2);assert.equal((h.match(/cw-say/g)||[]).length,p);assert.ok(!/undefined|NaN/.test(h));assert.equal(/Case closed/.test(h),p===6)}
  // One headline. The contests and goals fold away, and one closed feature at most is announced.
  const page=eventsPage(s,draw);assert.ok(page.indexOf('data-event="case"')<page.indexOf('id="ev-today"'));assert.match(page,/<details class="cw-extras" id="ev-week">/);assert.ok((page.match(/ev-item later/g)||[]).length<=1);assert.ok((page.match(/ev-go red/g)||[]).length<=1);
  s.schedule.open={shuffle:3,tools:9,staff:16,payday:23,shredder:29};s.highest=40;const small=eventsPage(s,draw);assert.doesNotMatch(small,/ev-jump|ev-week|ev-month|ev-today/);assert.match(small,/Case of the Day/);
 }
-console.log('Six steps paid once, doubles on tough levels, Shredder progress paid out, 12 stories, hostile saves refused.');
+console.log('Six steps paid once, doubles on tough levels, Shredder progress paid out, 24 stories, hostile saves refused.');
