@@ -76,9 +76,15 @@ The punch clock (`punch.mjs`) shows the same time card on Home. The first win of
 
 Players with the whole old office, or past level 200 when these arrived, get all three at once and see a single card (`newsDue`).
 
+## The weekly ladder
+
+Each story has a source (`caseladder.mjs`): something a move already does, such as clearing flames or making Rockets. `collectItems` reads the frames of a finished move and never changes a board. Amounts are boards played times the source's measured rate, so every source takes as long. To retune, run `weekly-sim.mjs` and change `rate` or `RANKS`. Ranks may get easier, never harder, and a rank's gems may rise, never fall, because gems are worked out from old weeks again on every start. New sources go at the end of `SOURCES`.
+
+`save.benefits.case.weeks[week]` is `{n, p, r?, t, k, q}`: the source, the items found and the ranks paid. `n` and `p` are the items and steps of weeks played before the ladder. A week that was under way keeps its share of progress. Why it looks like this, and what a season could add, is in `weekly-event-design.md`.
+
 ## The weekly story, a page a day
 
-Items, totals and prizes are paid at once. Only the reading waits: page one is out on Monday and page six on Saturday (`pages.mjs`). Somebody who starts late reads everything they have earned. How far they have read is a bookmark on this device, `unfolded-page-v1` = `{week, page}`, and never part of the save. Home says "A new page" when one comes out. Finished weeks stay in Back issues, worked out from `save.benefits.case.weeks`, so nothing new is saved. New stories go at the end of `caseweek-story.mjs`.
+Items, totals and prizes are paid at once. Only the reading waits: page one is out on Monday and page six on Saturday (`pages.mjs`). Somebody who starts late reads everything they have earned. Pages follow the first ten boards' worth of items, not the ranks. How far they have read is a bookmark on this device, `unfolded-page-v1` = `{week, page}`, and never part of the save. Home says "A new page" when one comes out. Finished weeks stay in Back issues, worked out from `save.benefits.case.weeks`, so nothing new is saved. New stories go at the end of `caseweek-story.mjs`.
 
 ## Today's File
 

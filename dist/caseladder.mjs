@@ -2,19 +2,19 @@
 // for each rank and what a rank pays. docs/weekly-event-design.md has the reasons.
 // Counting only. Nothing here touches a board.
 
-// rate: about how many one everyday level gives, measured over levels 30 to 6,000 (week-sim.mjs).
+// rate: about how many one everyday level gives, measured over levels 30 to 6,000 (weekly-sim.mjs).
 // It sets the amounts, so every source asks for the same number of levels.
 // do: what to do on the board. New sources go at the end, because a week remembers its number.
 export const SOURCES=[
- {id:'fire',do:'Clear flames',c:0,rate:14,keep:['sparks','Jar of sparks','Still warm. Do not file it near paper.']},
- {id:'water',do:'Clear water drops',c:1,rate:14,keep:['puddle','Pet puddle','House-trained. Mostly.']},
- {id:'bolt',do:'Clear lightning bolts',c:2,rate:14,keep:['storm','Bottled storm','Shake gently. Or not at all.']},
- {id:'leaf',do:'Clear leaves',c:3,rate:14,keep:['sprout','Brave little sprout','It has heard about deadlines.']},
- {id:'moon',do:'Clear moons',c:4,rate:14,keep:['moon','Pocket moon','For nights when you work late.']},
- {id:'rocket',do:'Make Rockets',made:['row','col'],rate:3,keep:['rocket','Model Rocket','Batteries not invented yet.']},
- {id:'plane',do:'Make Airplanes',made:['plane'],rate:2,keep:['plane','Airplane on a stand','It circled the office eleven times.']},
- {id:'popper',do:'Make Poppers',made:['bomb','dragon'],rate:2,keep:['popper','Party in a pot','Water once a week. Stand back.']},
- {id:'fired',do:'Set off power-ups',fired:true,rate:7,keep:['button','Very red button','It does nothing. Everyone presses it.']},
+ {id:'fire',do:'Clear flames',c:0,rate:48,keep:['sparks','Jar of sparks','Still warm. Do not file it near paper.']},
+ {id:'water',do:'Clear water drops',c:1,rate:48,keep:['puddle','Pet puddle','House-trained. Mostly.']},
+ {id:'bolt',do:'Clear lightning bolts',c:2,rate:48,keep:['storm','Bottled storm','Shake gently. Or not at all.']},
+ {id:'leaf',do:'Clear leaves',c:3,rate:48,keep:['sprout','Brave little sprout','It has heard about deadlines.']},
+ {id:'moon',do:'Clear moons',c:4,rate:48,keep:['moon','Pocket moon','For nights when you work late.']},
+ {id:'rocket',do:'Make Rockets',made:['row','col'],rate:4,keep:['rocket','Model Rocket','Batteries not invented yet.']},
+ {id:'plane',do:'Make Airplanes',made:['plane'],rate:3,keep:['plane','Airplane on a stand','It circled the office eleven times.']},
+ {id:'popper',do:'Make Poppers or Fans',made:['bomb','dragon','fan'],rate:4,keep:['popper','Party in a pot','Water once a week. Stand back.']},
+ {id:'fired',do:'Set off power-ups',fired:true,rate:14,keep:['button','Very red button','It does nothing. Everyone presses it.']},
  {id:'broken',do:'Clear obstacles',broken:true,rate:8,keep:['tape','Ball of used tape','It started as one piece. So did we.']}
 ];
 export const sourceAt=i=>SOURCES[i]||SOURCES[0];
@@ -23,15 +23,15 @@ const FROM={clip:'broken',milk:'water',note:'rocket',mug:'bolt',candle:'fire',so
  spoon:'broken',duck:'water',bulb:'bolt',hat:'fired',umbrella:'plane',acorn:'leaf',pin:'rocket',teabag:'fire',sandwich:'popper',pencil:'broken',glove:'moon',snail:'water'};
 export const sourceOf=story=>Math.max(0,SOURCES.findIndex(x=>x.id===FROM[story.id]));
 
-// [everyday levels so far, prize]. Early ranks are quick. After each big one comes an easy one, and
-// no rank is more than an eighth of the whole. A rank that pays gems is counted in gems.mjs from
+// [boards played so far, prize]. Early ranks are quick. After each big one comes an easy one, and
+// no rank is more than a sixth of the whole. A rank that pays gems is counted in gems.mjs from
 // the ranks in the save, so nothing is added here. Gems may be raised later but never lowered.
 export const RANKS=[
  [1,{coins:30}],[2,{coins:40}],[3.5,{tool:'cut'}],[5,{coins:50}],[6,{gems:5}],
  [7.5,{helper:'start'}],[9,{coins:60}],[10,{gems:5}],[12,{coins:80}],[14,{keep:1}],
- [15.5,{coins:60}],[19,{gems:5}],[21,{tool:'prism'}],[26,{rose:true}],[27.5,{coins:80}],
- [32,{gems:5}],[40,{gems:5}],[42,{coins:100}],[50,{gems:5}],[60,{keep:2}],
- [63,{coins:100}],[75,{gems:3}],[87.5,{gems:3}],[100,{gems:4}]
+ [16,{coins:60}],[20,{gems:5}],[22,{tool:'prism'}],[28,{rose:true}],[30,{coins:80}],
+ [37,{gems:5}],[45,{gems:5}],[48,{coins:100}],[58,{gems:5}],[70,{keep:2}],
+ [76,{coins:100}],[98,{gems:3}],[122,{gems:3}],[146,{gems:4}]
 ];
 export const TOP=RANKS.length;
 // The story is complete here. The two weekly gem prizes promised in the gem list sit at ranks 5 and 8.

@@ -49,7 +49,7 @@ Checked 1 January 2027. The design that follows from this is in [weekly-event-de
 
 | Trick | Seen in | For us |
 | --- | --- | --- |
-| The last step is about a quarter of everything (25% and 24%) | Monopoly Go | No step above an eighth |
+| The last step is about a quarter of everything (25% and 24%) | Monopoly Go | No step above a sixth, and nothing special is kept there |
 | A failed level wipes its count | Royal games | Losses count in full |
 | Multiplier that resets when you fail | Duke's Fortune, Flying Contest | No |
 | A slot machine or blind draw between you and the prize | Duke's Fortune | Every prize shown first |
