@@ -67,6 +67,8 @@ import {bossFor,VOLUMES} from './office.mjs';
 import {canShuffle,shuffleBoard,finale as spareMoves} from './engine.mjs';
 import {PACE} from './pace.mjs';
 import {foldOpen,newFold} from './curriculum.mjs';
+import {foldDemo,playFoldDemo,FOLD_ICON} from './fold-art.mjs';
+import {firstFold,foldIcon,foldWait,foldRule,foldAsk,foldConfirms,foldEnds,foldSwipe,foldSay,foldRow,paintFold,guideFold,openFold,skipFold,notedFold,metFold} from './folds.mjs';
 import {bonusBoard,bonusInfo} from './bonus.mjs';
 import {fileBonus,collection,stampDetail,stampGoal,stampArt,selectedStamp} from './album.mjs';
 import {COMP,DEPARTMENTS,departmentIndex,officeStatus} from './office.mjs';
@@ -872,24 +874,25 @@ function toggleFold(){
  if(s.status!=='playing'||s.foldUsed||s.lesson||s.shift==='perfect')return;
  clearTimeout(idleTimer);selected=null;hints=[];
  if(booster==='book'){booster=null;renderBoard(s);updateBoost();coach(s);return}
- modal('<span class="eyebrow">One free technique · No moves spent</span><h2>Choose a fold</h2>'+Object.entries(FOLDS).filter(([id])=>allowTechnique(s,id)).map(([id,x])=>{
-  const count=bookFolds(s,id).length;
-  return '<button class="fold-choice '+id+'" data-action="pick-fold" data-id="'+id+'" '+(count?'':'disabled')+'><span class="fold-art"></span><span><b>'+x.name+'</b><small>'+x.rule+'</small></span><em>'+(count?'Preview':'No pair')+'</em></button>'
- }).join('')+'<button class="secondary" data-action="close">Back to puzzle</button>');
+ // Straight to the board. With more folds open, the row below it changes which one.
+ const id=firstFold(s,foldKinds(s),foldKind);
+ if(id)chooseFold(id);else toast(foldWait(foldKinds(s)));
 }
+const foldKinds=s=>Object.keys(FOLDS).filter(id=>allowTechnique(s,id));
 function chooseFold(id){
  const s=state();
- if(!bookFolds(s,id).length){toast('No legal pair yet. Make a match first.');return}
- closeModal();foldKind=id;selected=null;booster='book';renderBoard(s);updateBoost();sound('turn');
- $('boardstatus').textContent=FOLDS[id].name+' · Tap to preview';
- $('announcer').textContent=FOLDS[id].rule;
+ if(!bookFolds(s,id).length){toast(foldWait([id]));return}
+ if(!$('modal').hidden)closeModal();
+ openFold(s,id);foldKind=id;selected=null;booster='book';renderBoard(s);updateBoost();sound('turn');
+ $('boardstatus').textContent=foldAsk(s,id);
+ $('announcer').textContent=FOLDS[id].name+'. '+foldRule(s,id)+' '+foldAsk(s,id);
 }
 function previewFold(i){
- const s=state(),pair=bookFolds(s,foldKind).find(p=>p.includes(i));
- if(!pair){toast('Choose a marked piece.');return}
- if(selected!=null&&bookFolds(s,foldKind).some(([a,b])=>a===selected&&b===i||a===i&&b===selected)){attempt(selected,i,'book');return}
+ const s=state();
+ if(!bookFolds(s,foldKind).some(p=>p.includes(i))){toast('Nothing to fold there. Pick one that is lit.');return}
+ if(foldConfirms(s,foldKind,selected,i)){attempt(...foldEnds(foldKind,selected,i),'book');return}
  selected=selected===i?null:i;renderBoard(s);sound('ui');
- $('boardstatus').textContent=selected===null?'Choose a marked piece':pair[0]===pair[1]?'Tap again to confirm':foldKind==='fusion'?'Tap a second power':'Tap its mirror to fold'
+ $('boardstatus').textContent=$('announcer').textContent=foldAsk(s,foldKind,selected);
 }
 
 async function foldMotion(a,b){
@@ -949,11 +952,12 @@ function deskTools(){
   '<button class="dk-mate'+(full?' full':'')+(booster==='skill'?' active':'')+'" data-action="skill" aria-label="'+(petName(save)||COMP[id].name)+' · '+name+' · '+have+' of '+need+' · '+BOOST.find(x=>x.id===gift).desc+'" '+(busy?'disabled':'')+'>'+mateArt(id)+'<span><b>'+(full?name+' ready!':name)+'</b><span class="dk-gauge"><i style="transform:scaleX('+Math.min(1,have/need)+')"></i></span></span></button>';
  const row=[];
  if(shuffleControl(s)&&has('shuffle')&&(s.level>2||save.mode!=='journey'))row.push(tool({action:'shuffle',art:ICON.shuffle,name:'Shuffle',count:s.shuffleUsed?0:1,label:s.shuffleUsed?'Shuffle used':'Shuffle once for free',disabled:busy||!canShuffle(s)}));
- if(foldButton(s))row.push(tool({action:'book-fold',art:ICON.fold,name:booster==='book'?'Cancel':'Fold',count:s.foldUsed?0:1,label:booster==='book'?'Cancel fold':s.foldUsed?'Fold used':'Fold once for free',active:booster==='book',disabled:busy||s.foldUsed||s.status!=='playing'}));
+ if(foldButton(s))row.push(tool({action:'book-fold',art:foldIcon(foldKinds(s)),name:booster==='book'?'Cancel':'Fold',count:s.foldUsed?0:1,label:booster==='book'?'Cancel fold':s.foldUsed?'Fold used':'Fold once for free',active:booster==='book',disabled:busy||s.foldUsed||s.status!=='playing'}));
  if(!fair&&!early&&has('tools'))BOOST.forEach((b,k)=>row.push(tool({action:'boost',attrs:'data-boost="'+b.id+'" title="'+b.desc+'"',art:icon(4+k),name:['Snip','Cross','Confetti'][k],count:practice?'∞':save.boosts[b.id]||'+',label:b.name+', '+(practice?'unlimited in practice':save.boosts[b.id]?save.boosts[b.id]+' remaining':'none left, open the supply shop'),active:booster===b.id,disabled:busy})));
+ const folding=booster==='book'&&!busy&&foldButton(s);if(folding&&foldKinds(s).length>1)row.splice(0,row.length,...foldRow(s,foldKinds(s),foldKind));
  const price=has('tools')?offersMoves(save,s):null;
  const more=price===null?startChip(save,s,busy):'<button class="dk-more" data-action="more-moves" aria-label="'+MOVE_PACK+' more moves for '+price+' coins" '+(busy?'disabled':'')+'><b>+'+MOVE_PACK+'</b><small>'+coin+price+'</small></button>';
- return '<div class="dk-crew'+(more?' with-more':'')+'">'+mate+more+'<button class="dk-hint" data-action="hint" '+(busy?'disabled':'')+'>Hint</button>'+(row.length?'<button class="dk-hint dk-open" data-action="tool-drawer" data-open="1" '+(busy?'disabled':'')+'>Tools</button>':'')+'</div>'+(row.length?'<div class="dk-tools">'+row.join('')+'<button class="dk-hint dk-shut" data-action="tool-drawer" data-open="0" '+(busy?'disabled':'')+'>Done</button></div>':'');
+ return (folding?foldSay(s,foldKind):'<div class="dk-crew'+(more?' with-more':'')+'">'+mate+more+'<button class="dk-hint" data-action="hint" '+(busy?'disabled':'')+'>Hint</button>'+(row.length?'<button class="dk-hint dk-open" data-action="tool-drawer" data-open="1" '+(busy?'disabled':'')+'>Tools</button>':'')+'</div>')+(row.length?'<div class="dk-tools">'+row.join('')+'<button class="dk-hint dk-shut" data-action="tool-drawer" data-open="0" '+(busy?'disabled':'')+'>Done</button></div>':'');
 }
 // Hints walk through several useful moves before coming back to the first.
 let thinking={};
@@ -965,6 +969,7 @@ function coach(s){
  clearTimeout(idleTimer);
  for(const el of document.querySelectorAll('#board .teacher,#board .lesson-end,#board .quiet-hint'))el.classList.remove('teacher','lesson-end','quiet-hint');
  if(tab!=='play'||s.status!=='playing'||busy||selected!==null||booster)return;
+ if(guideFold(save,s,$('main').querySelector('.dk'))){$('boardstatus').textContent='';return}
  const help=s.testId?coaching:s.lesson||save.settings.hints!==false;
  // Veterans know how to swipe. The line then makes room for what the board is doing.
  let message=s.shift==='perfect'?'Tap a power or pair two':save.highest>5?'':'Swipe or tap neighbors';
@@ -1153,7 +1158,7 @@ function openLevel(s){
  const notes=journey?[...(s.tiles.some(t=>t?.coin)&&!save.seen.coins?['<b>Coin pieces</b> Clear them, win the level, keep the coins.']:[]),...(s.assisted?['<b>Pip’s help</b> +'+s.assisted+' free moves'+(s.assisted===5?' and a Paper Rocket.':'.')]:[]),...(isOpen(save,'gold')&&s.tiles.some(t=>t?.gilded)?['<b>Golden Paper</b> Match the starred shape to keep it.']:[]),...[caseNote(save,s)].filter(Boolean)]:[];
  if(journey&&s.concept&&s.level<=CAMPAIGN_LENGTH&&s.level%250===1){const f=describeGoals(s)[0];fresh.push({id:'fastener',name:scenarioName(s),text:f.detail,art:fastenerArt(s)})}
  const technique=journey&&newFold(s.level,save.seen);
- if(technique)fresh.push({id:'folds',name:'New fold: '+FOLDS[technique].name,text:FOLDS[technique].rule,art:ICON.fold});
+ if(technique)fresh.push({id:'folds',name:'New fold: '+FOLDS[technique].name,text:FOLDS[technique].rule,art:FOLD_ICON[technique],demo:foldDemo(technique)});
  if(s.level>1&&!s.introduced&&save.settings.training!==false){
   const keys=[...opening.keys].filter(k=>lessonDue(save,k)&&!quietKey(s.level,k)&&!(technique&&k==='folds'));
   keys.sort((a,b)=>Object.hasOwn(OBSTACLES,b)-Object.hasOwn(OBSTACLES,a));
@@ -1162,7 +1167,7 @@ function openLevel(s){
  if(fresh.length){
   const shown=fresh.slice(0,2);opening.shown=shown.map(x=>x.id);
   modal(openingCard({s,level:levelTitle(s),fresh:shown,goals,goalArt,tips:[...tips,...notes].slice(0,2),mate,room}),false,'brief-dialog dk-dialog');
-  playDemo($('modal'),bossMotion());$('modal').querySelector('.dk-go')?.focus({preventScroll:true});
+  playDemo($('modal'),bossMotion());playFoldDemo($('modal'),bossMotion());$('modal').querySelector('.dk-go')?.focus({preventScroll:true});
   return true;
  }
  opening.shown=s.level===1&&!s.pass?[...opening.keys]:[];
@@ -1196,6 +1201,7 @@ function startBoard(){
   for(const g of obstacleGroups(s))save.seen[g.type]=true;
  }
  if(save.mode==='journey'&&s.tiles.some(t=>t?.coin))save.seen.coins=true;
+ metFold(save,s);
  persist();closeModal();music.scene(s.boss!==null,false,regionNum(s.level)-1);if(fresh)popStart($('board'),s);
  if(s.lab&&!s.turn&&!s.practiceFold&&(!s.testId||coaching)){hints=[18,19];renderBoard(s)}
  coach(s);$('board')?.focus({preventScroll:true});
@@ -1331,6 +1337,7 @@ function renderBoard(s,frame=null){
   const ob=obstacleMarkup(s,i,o,solid);cls+=layers(ob)+(portal||flow||exit?' has-mark':'');
   return '<button class="'+cls+'" data-i="'+i+'" tabindex="-1" '+(!ok?'disabled':'aria-label="'+label+', '+spot(i)+'"'+(selected===i?' aria-pressed="true"':''))+(o?' title="'+OBSTACLES[o.type].rule+'"':'')+'>'+(closed?'<span class="paper-flap">⌑</span>':'')+piece+ob+marks+(value?'<span class="coin-on-board '+(value===3?'triple':'')+'">'+coin+(value===3?'<b>3</b>':'')+'</span>':'')+conceptMarks(s,i)+'</button>';
  }),moved);
+ paintFold($('boardShell'),board,s,planning?foldKind:null,selected);
  setCursor(board,s,oldFocus);
  if(oldFocus!=null)board.children[+oldFocus]?.focus({preventScroll:true});
 }
@@ -1351,6 +1358,7 @@ function bindBoard(){let board=$('board');if(!board)return;
  board.addEventListener('pointerup',e=>{if(!down||e.pointerId!==down.id)return;let d=down;down=null;release(d);if(busy||!$('modal').hidden)return;let s=state(),dx=e.clientX-d.x,dy=e.clientY-d.y,threshold=Math.max(12,board.clientWidth/s.n*.27);
  if(Math.max(Math.abs(dx),Math.abs(dy))>threshold&&!booster){let r=Math.floor(d.i/s.n),c=d.i%s.n;if(Math.abs(dx)>Math.abs(dy))c+=dx>0?1:-1;else r+=dy>0?1:-1;if(r>=0&&c>=0&&r<s.n&&c<s.n){attempt(d.i,r*s.n+c);return} }
  if(d.inspect){inspect(d.i);return}
+ if(booster==='book'){const to=foldSwipe(s,foldKind,d.i,dx,dy,board.children[d.i].offsetWidth);if(to!==null){if(to>=0)attempt(d.i,to,'book');return}}
  tap(d.i);e.preventDefault()});
  const cancel=e=>{if(down?.id===e.pointerId){release(down);down=null}};
  board.addEventListener('pointercancel',cancel);
@@ -1447,7 +1455,7 @@ async function attempt(a,b,tool=null){
  if(book)booster=null;
  if(tool||book)setDrawer($('mobileboost'),false);
  if(tool){if(!trial&&!skill)save.boosts[tool]--;booster=null}
- const next=res.state;
+ const next=res.state;notedFold(save,s,next,book);
  delete next.demoMove;
  if(s.weekEvent){afterWeekMove(s,next,res.frames,a,b);trackWeek(save,next)}
  else if(!s.benefitDemo)collectMixes(save,s,res.frames);
@@ -1832,7 +1840,7 @@ function leaveButton(s){
 }
 document.addEventListener('click',e=>{let b=e.target.closest('[data-action]');if(!b||b.disabled)return;let a=b.dataset.action;if(busy&&!['close','mute'].includes(a)){if(a==='leave'){b.classList.add('on');leaveSoon()}return}
  if(!['sound','music','mute','unmute','start-board','sound-pick'].includes(a))sound('ui');
- if(booster==='book'&&!['rate','book-fold','settings','mute','close','hints','theme','motion','music','sound','unmute','sound-pick'].includes(a)&&tab==='play'){booster=null;selected=null;renderBoard(state());updateBoost();coach(state())}
+ if(booster==='book'&&!['rate','book-fold','pick-fold','settings','mute','close','hints','theme','motion','music','sound','unmute','sound-pick'].includes(a)&&tab==='play'){booster=null;selected=null;renderBoard(state());updateBoost();coach(state())}
  if(a.startsWith('ren-')&&a!=='ren-exit'&&tab==='studio'){
   const result=renovate(save,studioDept,studioDemo,b.dataset);
   if(studioDept!==result.dept)window.scrollTo(0,0);
@@ -2023,6 +2031,7 @@ document.addEventListener('click',e=>{let b=e.target.closest('[data-action]');if
   case 'try-pair':beginLab([b.dataset.a,b.dataset.b]);break;
   case 'skill':chooseSkill();break;
   case 'book-fold':toggleFold();break;
+  case 'fold-skip':skipFold(save,state());persist();coach(state());break;
   case 'hints':save.settings.hints=save.settings.hints===false;persist();settings('hints');break;
   case 'jump':openJump();break;
   case 'goals':showGoals();break;

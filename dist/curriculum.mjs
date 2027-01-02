@@ -38,7 +38,16 @@ export function keepFolds(save){
 export function foldOpen(id,level,seen){
  return level>=(seen?.['fold-'+id]?Math.min(firstFolds[id],foldLevels[id]):foldLevels[id]??5);
 }
-export const newFold=(level,seen)=>Object.keys(foldLevels).find(id=>foldLevels[id]===level&&(id==='book'||!seen?.['fold-'+id]));
+// How far a player has come with a fold, kept in save.seen: fold-<id>-met once its card has been
+// played past, -used once it has been folded, -skip once its guide was turned down.
+export const FOLD_MARKS=['met','used','skip'];
+export const foldMark=(seen,id,mark)=>!!seen?.['fold-'+id+'-'+mark];
+export const markFold=(save,id,mark)=>{(save.seen??={})['fold-'+id+'-'+mark]=true};
+// Boards saved before these marks existed still say which fold was used on them.
+export function rememberFolds(save){
+ for(const b of Object.values(save))if(b?.foldUsed===true&&Object.hasOwn(foldLevels,b.foldKind))markFold(save,b.foldKind,'used');
+}
+export const newFold=(level,seen)=>Object.keys(foldLevels).find(id=>foldLevels[id]===level&&!foldMark(seen,id,'met')&&(id==='book'||!seen?.['fold-'+id]));
 // The sixth piece and the fancier gift powers have their own quiet levels.
 export const AIR=37;
 const firstGifts={9:'col',21:'kite',31:'fan',44:'stamp',63:'crane'};

@@ -1,6 +1,7 @@
 import {pageHead,plain} from './sheets.mjs';
 import {makeLevel,COLORS,OBSTACLES,POWERS,FOLDS,POWER_RULES,BOSSES} from './engine.mjs';
 import {gem,guideIcon} from './art.mjs';
+import {FOLD_ICON} from './fold-art.mjs';
 export const machines=['row','plane','prism','bomb','kite','fan','stamp','crane'];
 export const lessons=[...machines,'col','slime','foil'];
 const basics={
@@ -17,7 +18,7 @@ const basics={
  skill:['Call a coworker','Clear pieces to fill the staff gauge. When ready, tap the portrait and choose a target for a free tool.'],
  boss:['Boss review','Every piece you clear deals damage. Powers hit harder. Watch the attack countdown. The boss changes tactics at half health.'],
  air:['Air joins the tray','The cream wind swirl is a sixth element. Match it like the others.'],
- folds:['One fold per board','Tap Folds. Preview a technique, then tap the marked pieces. It costs no moves and the boss clock stays still.']
+ folds:['One free fold a level','Tap Fold, then the marked pieces. It costs no moves.']
 };
 const forms={row:'1111',col:'1/1/1/1',plane:'11/11',prism:'11111',bomb:'111/010/010',kite:'1111/0010/0010',stamp:'1111/0011',fan:'111/011',crane:'11111/00100/00100'};
 export function diagram(p){
@@ -32,9 +33,9 @@ export function lesson(k){
   const r=OBSTACLES[k];return [r.name,r.rule,guideIcon(k,r)];
  }
  if(k.startsWith('fold-')){
-  const r=FOLDS[k.slice(5)];return [r.name,r.rule,'<b class="crease-mark">◩</b>'];
+  const r=FOLDS[k.slice(5)];return [r.name,r.rule,FOLD_ICON[k.slice(5)]];
  }
- const g={intro:gem(0),socket:gem(1,'row'),mix:gem(1,'plane'),air:gem(5),folds:'<b class="crease-mark">◩</b>',skill:'✦',boss:'★',cargo:'✉',wind:'↻',current:'⟳',portals:'↪',fold:'<b class="crease-mark">◩</b>',seams:'<i class="stitch-icon"></i>',restore:'<i class="patch-icon"></i>'};
+ const g={intro:gem(0),socket:gem(1,'row'),mix:gem(1,'plane'),air:gem(5),folds:FOLD_ICON.book,skill:'✦',boss:'★',cargo:'✉',wind:'↻',current:'⟳',portals:'↪',fold:'<b class="crease-mark">◩</b>',seams:'<i class="stitch-icon"></i>',restore:'<i class="patch-icon"></i>'};
  return [...(basics[k]||basics.intro),g[k]||'✧']
 }
 export function card(k,compact=false){
