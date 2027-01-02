@@ -16,6 +16,9 @@ function setStreak(s,n,caught){
  if(caught)(s.rewards??={}).caught=caught;else delete s.rewards?.caught;
 }
 export const straightWins=s=>s.streak-(s.rewards?.caught||0);
+// The best run of wins so far. Saves from before it was kept begin with the run they are on.
+export const longestStreak=s=>Math.max(s.longest||0,s.streak||0);
+export const keepLongest=s=>{const n=longestStreak(s);if(n)s.longest=n};
 // A lost board keeps what it cost, so paying to go on or a Streak saver can give all of it back.
 export function dropStep(s,b){
  if(!s.streak)return;
@@ -24,7 +27,7 @@ export function dropStep(s,b){
 }
 export function restoreStreak(s,b){
  if(!b.lostStreak)return;
- if(b.lostStreak>s.streak)setStreak(s,b.lostStreak,b.lostCaught);
+ if(b.lostStreak>s.streak){setStreak(s,b.lostStreak,b.lostCaught);keepLongest(s)}
  if(s.streak>=10)b.superConfetti=true;
  delete b.lostStreak;delete b.lostCaught;
 }

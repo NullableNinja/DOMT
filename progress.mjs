@@ -2,7 +2,7 @@ import {orderFor,trackOrder} from './orders.mjs';
 import {ownMoves} from './spend.mjs';
 import {pursePay} from './coins.mjs';
 import {toughPay} from './tough.mjs';
-import {dropStep,straightWins} from './ladder.mjs';
+import {dropStep,straightWins,keepLongest} from './ladder.mjs';
 import {payErrands} from './events.mjs';
 import {countGoals,tallyMove} from './daygoals.mjs';
 import {FILE_PAY,fileOn,isFile,oldCase,beats} from './today-file.mjs';
@@ -254,7 +254,7 @@ export function finishBoard(s,b,index=dayIndex()){
    s.mastery[n]=true;b.masteryAward=true;b.reward+=20;
   }
   if(b.first){
-   s.highest=Math.max(s.highest,n+1);s.streak++;giveCup(s,b,index);countWin(s,b);
+   s.highest=Math.max(s.highest,n+1);s.streak++;keepLongest(s);giveCup(s,b,index);countWin(s,b);
    if(b.boss!==null){
     b.unlocked=b.legacyRecruit||BOSSES[b.boss].recruit;
     s.companions[b.unlocked]=(s.companions[b.unlocked]||0)+1;
