@@ -1,7 +1,7 @@
 // The dark line around everything on the board. One place for its colour and weight.
-// Units are hundredths of a tile, so 4 is 1.6 px on a 40 px tile and 2.5 is 1 px.
+// Units are hundredths of a tile, so 2.5 is 1 px on a 40 px tile.
 // After a change run node tools/outline-art.mjs, then node make-worker.mjs.
-export const INK='#0d0a10',LINE=4;
+export const INK='#0d0a10',LINE=2.5;
 
 const num=x=>Number(x)||0;
 const bright=c=>{

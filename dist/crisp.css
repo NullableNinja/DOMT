@@ -1,9 +1,13 @@
-/* The board's charcoal, tiles and crisp edges, and the small life of idle paper.
-   The dark line itself is baked into the art: see outline.mjs. */
+/* The dark line on cards and buttons, the board's charcoal and tiles, and the small life of
+   idle paper. Loaded last. On the pieces the line is part of the art: see outline.mjs.
+   edges.css adds it to every shape that has a thick paper edge. This file covers the rest. */
+
+/* ---- One line, one color, one width ---- */
+:root{--cut:#0d0a10;--cut-w:1.5px}
 
 /* ---- Colours: one place for the plain board. A bought board paper replaces them. ---- */
 :root{
- --pp-mat:#35343b;--pp-frame:#35343b;--pp-rim:0 0 0 2px #5d5b66,0 6px 0 #1b1a1f;
+ --pp-mat:#35343b;--pp-frame:#35343b;--pp-rim:0 0 0 2px var(--cut),0 6px 0 #1b1a1f;
  --pp-cell:#5b4a66;--pp-cell2:#54435f;
 }
 
@@ -15,6 +19,20 @@ html[data-paper]:not([data-paper=plum]) #app .dk .board .cell:nth-child(even):wh
 [data-sheet]:not([data-sheet=plum]) .pp-board .dk-mini.cell{background:color-mix(in srgb,var(--pp-cell) 90%,#fff)}
 [data-sheet]:not([data-sheet=plum]) .pp-board .dk-mini.cell:nth-child(even){background:color-mix(in srgb,var(--pp-cell2) 90%,#fff)}
 .fastener-art{background:var(--pp-cell)}
+
+/* A bought paper has a colored rim, so the line goes round that. */
+html[data-paper]:not([data-paper=plum]) #app .dk .board-shell{box-shadow:var(--pp-rim),0 0 0 calc(2px + var(--cut-w)) var(--cut),0 6px 0 var(--cut-w) var(--cut),0 16px 30px #0e071380}
+
+/* ---- Board screen ---- */
+/* Dark keys sat too close to the dark desk for a dark line to show. One step lighter does it. */
+html:not([data-theme=light]){--key:#44354e}
+.dk-num{box-shadow:0 0 0 var(--cut-w) var(--cut)}
+.sc-ball b{box-shadow:0 0 0 2px #fff2d4,0 0 0 calc(2px + var(--cut-w)) var(--cut)}
+.sc-ball.on b{box-shadow:0 0 0 2px #7a4608,0 0 0 calc(2px + var(--cut-w)) var(--cut)}
+/* A few single figures take the line from their own shape. Nothing that repeats down a list does. */
+.dk-mate .creature,.dk-hud .boss-hud .creature:not(.boss-art){filter:drop-shadow(1px 0 0 var(--cut)) drop-shadow(-1px 0 0 var(--cut)) drop-shadow(0 1px 0 var(--cut)) drop-shadow(0 -1px 0 var(--cut))}
+/* The note under the board was pale on a pale desk in the light theme. */
+#app .dk #boardNote .board-info{color:var(--on)}
 
 /* ---- No soft shadows on the board: the line does their work, and phones draw 81 fewer ---- */
 #app .dk .board .cell :is(.piece,.gem:not(.special),.tile-art,.coin-piece,.clue-piece,.coin-on-board){filter:none!important}

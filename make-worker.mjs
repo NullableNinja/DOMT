@@ -3,7 +3,9 @@ import {readdirSync,readFileSync,writeFileSync} from 'node:fs';
 import {relative} from "node:path";
 import {fileURLToPath} from "node:url";
 import {createHash} from 'node:crypto';
+import {build as drawEdges} from './tools/edges.mjs';
 const root=new URL('./dist/',import.meta.url);
+drawEdges(root);
 // Painted map pages are kept as the player climbs, not downloaded all at once. See keep() below.
 const ONDEMAND=/^map-\d+\.webp$/;
 const paths=readdirSync(root,{recursive:true,withFileTypes:true}).filter(f=>f.isFile()&&!['.nojekyll','sw.js','download.mjs'].includes(f.name)&&!ONDEMAND.test(f.name)).map(f=>relative(fileURLToPath(root),f.parentPath+"/"+f.name).replaceAll("\\","/")).sort();
