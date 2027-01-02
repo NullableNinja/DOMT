@@ -17,12 +17,12 @@ Levels 300 to 420: the same within half a point for each.
 
 ## A coin for every spare move
 
-![A coin flies from every dart to the purse, and the sheet adds them up](spare-coins.jpg)
+![The goals turn over to Reward, and coins leap out of the spare powers](spare-coins.jpg)
 
 - One coin for each move that is left with the **first** win of a level. Bosses too.
 - Only the player's own moves (`spare-coins.mjs`): not bought ones (+5) and not the ones Pip lends after losses (+3, +5). Moves a coworker brings count, as they do for stars.
 - No cap. The seeded player of the report has about five left.
-- `finishBoard()` pays it, together with the win. The show only shows it: a coin pops out where each dart lands, flies to the purse of the level and clinks. Skipping it, or closing the game in the middle, pays the same.
+- `finishBoard()` pays it, together with the win. The show only shows it: the goals turn over to "Reward", and when the spare powers go off, big coins leap out of them and stream up into it (`docs/coins-in-flight.md`). Skipping it, or closing the game in the middle, pays the same.
 - The show is as long as before. In calm mode the number just rises.
 - The win sheet has it in its total. It is named ("7 moves to spare: +7") up to level 100, and only when no other prize is listed.
 - Practice, replays, Today's File, bonus stages and Payday pay none.

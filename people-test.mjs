@@ -77,4 +77,6 @@ for(const f of readdirSync(new URL('./dist/',import.meta.url)).filter(f=>f.endsW
  const text=readFileSync(new URL('./dist/'+f,import.meta.url),'utf8');
  for(const m of text.matchAll(/(.{0,5})'(unfolded-[\w-]+)'/g))assert(m[1].endsWith('slot(')||shared.has(m[2]),f+' keeps '+m[2]+' for everybody');
 }
+// The head of the page reads the save of whoever is playing, before any module has loaded.
+{const head=readFileSync(new URL('./dist/index.html',import.meta.url),'utf8').split('</head>')[0];assert(head.includes("saveKey+='~'+on")&&head.includes('localStorage.getItem(saveKey)')&&!/getItem\('unfolded-save-v1'\)/.test(head),'the head reads the save of the player whose turn it is')}
 console.log('People passed: first key untouched, own journals, six faces, 30 days to undo, a lost list finds everybody.');
