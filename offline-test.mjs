@@ -7,7 +7,7 @@ const local=u=>new URL('./dist/'+u.slice(scope.length),import.meta.url);
 let transient=0,blocked=false;
 const ctx={
  setTimeout:fn=>fn(),
- self:{registration:{scope},clients:{claim:async()=>{}},addEventListener:(k,f)=>handlers[k]=f},
+ self:{registration:{scope},clients:{claim:async()=>{},matchAll:async()=>[]},addEventListener:(k,f)=>handlers[k]=f},
  URL,Set,Request,fetch:()=>{throw new Error('unexpected network')},
  caches:{
   keys:async()=>['domt-'+scope+'-old','other-app'],delete:async k=>deleted.push(k),
