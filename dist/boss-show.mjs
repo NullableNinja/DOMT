@@ -123,16 +123,21 @@ export function teaseFor(s,key=s.level+' '+s.boss){
  return !n&&met.has(s.level)?b.intro:own[n/3%own.length];
 }
 export function hush(){bubble?.remove();bubble=null}
-// He speaks above his name, or under his card where that stands beside the board. His health, the line below it and
-// every piece stay in sight, and his next hit cuts him short.
+// He speaks above his name, or under his card where that stands beside the board. His health, the score and every
+// piece stay in sight, and his next hit cuts him short.
+// Beside the board: as far down as `floor` lets it, and never up over `roof`.
+export const sayTop=(card,height,floor,roof)=>Math.max(roof,Math.min(card+12,floor-height));
 export function say(hud,text){
  const at=hud?.querySelector('.boss-text'),root=hud?.closest('.dk');hush();if(!text||!at||!root||saying())return;
  const r=at.getBoundingClientRect(),bar=(at.querySelector('.hpbar')||at).getBoundingClientRect(),card=hud.getBoundingClientRect(),board=root.querySelector('#board')?.getBoundingClientRect(),desk=root.getBoundingClientRect(),el=bubble=document.createElement('p'),beside=board&&card.right<=board.left+4;
  el.className='bs-say'+(text.length>34?' long':'')+(beside?' beside':'');el.setAttribute('aria-hidden','true');el.textContent='“'+text+'”';
  el.style.cssText=beside?'left:'+(card.left-desk.left+6)+'px;top:'+(card.bottom-desk.top+12)+'px;width:'+(card.width-12)+'px':'left:'+(r.left-desk.left-4)+'px;bottom:'+(desk.bottom-bar.top+5)+'px;width:'+(r.width+8)+'px';
  root.append(el);
- // A very low screen has no room under the card.
- if(beside){const low=card.bottom+12+el.offsetHeight+6-innerHeight;if(low>0)el.style.top=card.bottom-desk.top+12-low+'px'}
+ // A very low screen has no room under the card: there he talks over his own next step, which has only just begun to count.
+ if(beside){const score=root.querySelector('.dk-line')?.getBoundingClientRect(),under=score&&score.height&&score.left<card.right&&score.top>=card.bottom,
+   floor=(under?Math.min(score.top,innerHeight):innerHeight)-6,roof=bar.bottom+6;
+  if(el.offsetHeight>floor-roof)el.classList.add('long','tight');
+  el.style.top=sayTop(card.bottom,el.offsetHeight,floor,roof)-desk.top+'px'}
  setTimeout(()=>{if(bubble===el)hush()},text.length>34?2800:1500);
 }
 // A blocked mark annoys him: a scribble over his head, no words.

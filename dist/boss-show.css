@@ -100,4 +100,6 @@
 @keyframes bs-cross{0%{transform:scale(.2);opacity:0}18%{transform:scale(1.25) rotate(-8deg);opacity:1}36%,68%{transform:scale(1) rotate(8deg);opacity:1}52%{transform:rotate(-8deg)}100%{transform:translateY(-10px);opacity:0}}
 /* Very low screens: smaller paws that stay off the words of the sign. */
 @media(min-aspect-ratio:1/1) and (max-height:345px){#modal .bs-card:not(.rs-card){--hand:40px}#modal .bs-card .bs-side .bs-hand{top:calc(var(--hand)*-.62)}}
+/* On a very low screen, where three lines are all there is. */
+.dk>.bs-say.long.tight{margin-inline:-4px;box-sizing:content-box;padding:4px 4px 3px;font-size:12px;line-height:1.12}
 @media(max-height:620px){.dk>.bs-say{padding-block:5px 3px;font-size:16px}.dk>.bs-say.long{padding:5px 7px 4px 8px;font-size:13px;line-height:1.14}}
