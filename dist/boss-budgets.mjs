@@ -107,6 +107,7 @@ export const tuned={
 const later=[0.138,-0.222];
 // First Drafts has its own bosses. Until it opens, those levels keep the rows above.
 export const draftTuned={
+6010:[-13,0],6020:[-18,0],6030:[-2,0],6040:[-45,0],6050:[-119,0],6060:[-139,0],6070:[-10,0],6080:[-3,0],6090:[6,0],6100:[29,0],
 
 };
 const mine=level=>draftsReady&&level>6000&&level<=7000?draftTuned:tuned;

@@ -16,7 +16,7 @@ export const draftPlans=[
  'faircopy twin-hooks - tracing 1 0 - 3 0 0 50 5 4 30',
  'windows top-bunk - - 0 8 laminate+crate+lanyard 0 2 35 50 6 0 -',
  'teatime hour-hand - - 0 8 laminate+lanyard+crate 0 1 35 50 5 0 -',
- 'payday cliffs - - 0 5 laminate+shutter 450 0 0 50 5 0 -',
+ 'payday cliffs - - 0 5 laminate+shutter 760 0 0 50 5 0 23',
  // 6011–6020
  'firsttry cloakroom - tracing 1 0 - 3 0 0 50 5 0 -',
  'shutters level-crossing - - 0 6 shutter 0 2 35 50 5 0 -',
@@ -27,7 +27,7 @@ export const draftPlans=[
  'faircopy parade-float - points 2 0 - 6 0 0 50 5 0 -',
  'legal coffee-mug - - 0 8 lanyard+laminate+shutter 0 0 35 50 6 0 -',
  'pods lighthouse - - 0 8 crate+pod 0 1 35 50 6 0 -',
- 'restore hand-press - - 0 5 crate+lanyard 450 0 0 50 5 0 -',
+ 'restore hand-press - - 0 5 crate+lanyard 450 0 0 50 5 0 20',
  // 6021–6030
  'firsttry red-carpet portals tracing 1 0 - 3 0 0 50 5 0 -',
  'shredding umbrella-stand - - 0 6 ink+press 0 2 35 50 6 0 -',
@@ -38,7 +38,7 @@ export const draftPlans=[
  'faircopy station-clock seams sluice 2 0 - 5 0 0 50 5 0 -',
  'drawers lighthouse portals - 0 8 archivebox+slime 0 2 35 50 6 0 -',
  'repair stepping-stones portals - 0 8 ink+archivebox 0 1 35 50 5 0 -',
- 'storm abacus seams - 0 5 slime 450 0 0 50 5 0 -',
+ 'storm abacus seams - 0 5 slime 715 0 0 50 5 2 24',
  // 6031–6040
  'firsttry cow-catcher - tracing 1 0 - 3 0 0 50 5 0 -',
  'retrieval end-of-the-line portals - 0 6 ink 0 0 35 50 5 0 -',
@@ -49,7 +49,7 @@ export const draftPlans=[
  'faircopy lighthouse seams points 2 0 - 6 0 0 50 5 0 -',
  'shutters blotter portals - 0 8 ink+slime 0 1 35 50 6 0 -',
  'drawers blotter-pad seams - 0 8 archivebox+ink 0 0 35 50 5 0 -',
- 'walls corner-cut - - 0 5 slime+ink 450 0 0 50 5 0 -',
+ 'walls corner-cut - - 0 5 slime+ink 1100 0 0 50 5 6 21',
  // 6041–6050
  'firsttry footbridge - tracing 1 0 - 3 0 0 50 5 0 -',
  'late composing-stick - - 0 6 clock 0 2 35 50 5 0 -',
@@ -60,7 +60,7 @@ export const draftPlans=[
  'faircopy turnstile - sluice 2 0 - 5 0 0 50 5 0 -',
  'timeclock file-folder - - 0 8 clock+spotlight+paperwork 0 2 35 50 6 0 -',
  'tapes tax-bracket - - 0 8 paperwork+spotlight+vault 0 1 35 50 6 0 -',
- 'walls keystone - - 0 5 vault+ink 450 0 0 50 5 0 -',
+ 'walls keystone - - 0 5 vault+ink 870 0 0 50 5 1 22',
  // 6051–6060
  'firsttry library-card - tracing 1 0 - 3 0 0 50 5 0 -',
  'papertrail time-card - - 0 6 ink+paperwork 0 2 35 50 6 0 -',
@@ -71,7 +71,7 @@ export const draftPlans=[
  'faircopy train-window - postage 2 0 - 8 0 0 50 5 0 -',
  'retrieval signal-lamp - - 0 8 ink+clock+spotlight 0 2 35 50 6 0 -',
  'windows wellington - - 0 8 ink+spotlight+paperwork 0 1 35 50 5 0 -',
- 'current stuck-drawer - - 0 5 ink+blackout 450 0 0 50 5 0 -',
+ 'current stuck-drawer - - 0 5 ink+blackout 1100 0 0 50 5 3 22',
  // 6061–6070
  'firsttry punch-card - tracing 1 0 - 3 0 0 50 5 0 -',
  'workshop crown - - 0 6 cache 0 2 35 50 5 0 -',
@@ -82,7 +82,7 @@ export const draftPlans=[
  'faircopy cellar-hatch restore headline 2 0 - 10 0 0 50 5 0 -',
  'news library-card - - 0 8 copier+docket 0 1 35 50 6 0 -',
  'archive snow-plow - - 0 8 colorlock+copier+staple 0 1 35 50 5 0 -',
- 'current last-column - - 0 5 staple+cache 450 0 0 50 5 0 -',
+ 'current last-column - - 0 5 staple+cache 1100 0 0 50 5 3 23',
  // 6071–6080
  'firsttry inky-thumb - tracing 2 0 - 3 0 0 50 4 1 19',
  'appeal ink-bottle - - 0 6 docket 0 2 35 50 5 0 -',
@@ -93,7 +93,7 @@ export const draftPlans=[
  'faircopy library-card restore postage 2 0 - 8 0 0 50 5 0 -',
  'archive postcard restore - 0 8 colorlock+cache 0 1 35 50 6 0 -',
  'workshop turnpike - - 0 8 cache+colorlock+staple 0 2 35 50 6 0 -',
- 'seams signal-flag restore - 0 5 staple 450 0 0 50 5 0 -',
+ 'seams signal-flag restore - 0 5 staple 760 0 0 50 5 3 24',
  // 6081–6090
  'firsttry postbag - tracing 2 0 - 3 0 0 50 4 0 -',
  'expense rope-ladder - - 0 6 safe+carbon 0 2 35 50 6 0 -',
@@ -104,7 +104,7 @@ export const draftPlans=[
  'faircopy dog-ear - headline 2 0 - 10 0 0 50 5 0 -',
  'security wax-stamp - - 0 8 safe+envelope+payroll 0 0 35 50 6 0 -',
  'audit dining-car - - 0 8 safe+ribbon+envelope 0 1 35 50 5 0 -',
- 'workshop umbrella-stand - - 0 5 safe+payroll 450 0 0 50 5 0 -',
+ 'workshop umbrella-stand - - 0 5 safe+payroll 1100 0 0 50 5 0 25',
  // 6091–6100
  'firsttry coat-rack - tracing 2 0 - 3 0 0 50 4 0 -',
  'cashbox cow-catcher - - 0 6 safe 0 2 35 50 5 0 -',
@@ -115,7 +115,7 @@ export const draftPlans=[
  'faircopy drying-rack - postage 3 0 - 8 0 0 50 5 0 -',
  'security fire-escape - - 0 8 safe+ribbon+carbon 0 1 35 50 6 0 -',
  'payday lost-shelf - - 0 8 payroll+ribbon+carbon 0 2 35 50 5 0 -',
- 'wind coffee-mug - - 0 5 ribbon+envelope 450 0 0 50 5 0 -',
+ 'wind coffee-mug - - 0 5 ribbon+envelope 450 0 0 50 5 0 20',
  // 6101–6110
  'firsttry wing-sketch - tracing 2 0 - 3 0 0 50 4 0 -',
  'frost smudges-lantern - - 0 6 frost 0 0 35 50 5 0 -',

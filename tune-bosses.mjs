@@ -68,7 +68,9 @@ else{
  const ask=job=>new Promise(ok=>{queue.push({id:next++,job,ok});feed()});
  const mid=a=>a.length?a.slice().sort((x,y)=>x-y)[a.length>>1]:0,pct=x=>Math.round(x*1000)/10;
  // Early bosses stay friendly. Later ones stay where they were, inside the range meant for bosses.
- const aimFor=(level,before)=>level===10?.92:level<=40?.86:Math.min(.86,Math.max(.76,before));
+ // First Drafts never had unmarked bosses, so its own aim is the average of the Mill.
+ const drafted=level=>draftsReady&&level>6000&&level<=7000;
+ const aimFor=(level,before)=>drafted(level)?.78:level===10?.92:level<=40?.86:Math.min(.86,Math.max(.76,before));
 
  if(report){
   const fresh=new Map();
@@ -134,7 +136,7 @@ else{
    found[level]=[add,-fewer,hp,sheet.moves];
    if(++done%40===0)console.log(done+' of '+levels.length);
   }));
-  const {tuned:old,draftTuned}=await import('./dist/boss-budgets.mjs'),mine=k=>draftsReady&&k>6000&&k<=7000;
+  const {tuned:old,draftTuned}=await import('./dist/boss-budgets.mjs'),mine=drafted;
   const pick=test=>Object.fromEntries(Object.entries(found).filter(([k])=>test(+k)).map(([k,v])=>[k,v.slice(0,2)]));
   const all={...old,...pick(k=>!mine(k))},drafts={...draftTuned,...pick(mine)};
   const list=(name,rows)=>()=>'export const '+name+'={\n'+Object.keys(rows).sort((a,b)=>a-b).reduce((t,k,i)=>t+k+':['+rows[k]+'],'+(i%10===9?'\n':''),'')+'\n};';
@@ -145,7 +147,7 @@ else{
   writeFileSync('dist/boss-budgets.mjs',page
    .replace(/export const tuned=\{[^]*?\};/,list('tuned',all))
    .replace(/export const draftTuned=\{[^]*?\};/,list('draftTuned',drafts))
-   .replace(/const later=[^;]*;/,()=>'const later='+JSON.stringify(share)+';'));
+   .replace(/const later=[^;]*;/,was=>levels.every(drafted)?was:'const later='+JSON.stringify(share)+';'));
   console.log('Wrote dist/boss-budgets.mjs. Now run: node make-worker.mjs, then node tune-bosses.mjs report');
  }
  for(const w of pool)w.terminate();

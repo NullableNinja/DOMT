@@ -60,7 +60,7 @@ for(const [id,level] of [['tracing',6001],['behind',6501]]){
  assert.deepEqual(tracePlan(c('rc*o',[false,false,false],-1),new Set('rco')),{file:2},'Pip’s needs one copy');
 }
 {
- let drafted=0,filed=0,lost=0,kept=0,powers=0,pages=0,ahead=0,gifts=0,cleans=0;
+ let drafted=0,filed=0,lost=0,kept=0,powers=0,confetti=0,pages=0,ahead=0,gifts=0,cleans=0;
  for(const level of [...own('tracing',16),...own('tracing').filter(l=>l>6250).slice(0,18)]){
   let s=deal(level),first=key([s.concept.page,s.concept.more]);
   assert.equal(first,key([makeLevel(level).concept.page,makeLevel(level).concept.more]),'The same pages every time');
@@ -76,6 +76,8 @@ for(const [id,level] of [['tracing',6001],['behind',6501]]){
   while(s.status==='playing'){
    for(const m of swaps(s)){
     const plain=!s.tiles[m.a].p&&!s.tiles[m.b].p,r=play(s,m.a,m.b),c=s.concept,n=r.state.concept,up=r.state.goals[0].done-s.goals[0].done;
+    // Confetti fits any shape. Every other power leaves the page as it is.
+    if([m.a,m.b].some(i=>s.tiles[i].p==='prism')){assert.equal(up,1,'Confetti was wasted at '+level);assert.ok(c.draft<0||n.page!==c.page||n.filed[c.draft]||onPage(c.page).every((x,k)=>k===c.draft||c.filed[k]));confetti++;continue}
     if(!plain){assert.ok(!up&&n.draft===c.draft,'A power touched the draft at '+level);powers++;continue}
     assert.ok(up===0||up===1);
     // One swap never makes a shape the hint could not see coming.
@@ -104,7 +106,7 @@ for(const [id,level] of [['tracing',6001],['behind',6501]]){
   }
   assert.equal(s.status,'won','Hints finish '+level);
  }
- assert.ok(drafted>300&&filed>200&&lost>50&&kept>100&&powers>50&&pages>10&&ahead>1000&&gifts>20&&cleans>20,[drafted,filed,lost,kept,powers,pages,ahead,gifts,cleans].join());
+ assert.ok(drafted>300&&filed>200&&lost>50&&kept>100&&powers>50&&confetti>5&&pages>10&&ahead>1000&&gifts>20&&cleans>20,[drafted,filed,lost,kept,powers,confetti,pages,ahead,gifts,cleans].join());
 }
 // The waiting Rocket really does set up Pip's row of four.
 for(let level=6251;level<=7000;level++)if(CAMPAIGN[level-1].tier===16&&CAMPAIGN[level-1].fastener==='tracing'){
@@ -117,7 +119,8 @@ console.log('Tracing paper: drafts, copies, powers, tools, shuffles and hints.')
 
 /* A page behind: he goes where the board said he would, and nowhere else. */
 {
- let walks=0,caught=0,stepped=0,beside=0,carried=0,twos=0,dropped=0,prints=0;
+ let walks=0,caught=0,stepped=0,beside=0,carried=0,twos=0,dropped=0,prints=0,keeps=0,long=0;
+ const left=s=>s.goals[0].total-s.goals[0].done;
  const laid={shelf:0,pair:0,split:0};
  const near=(s,list)=>{const all=new Set(list);for(const i of list)for(const j of [i-s.n,i+s.n,i%s.n?i-1:-1,i%s.n<s.n-1?i+1:-1])if(j>=0&&j<s.mask.length)all.add(j);return all};
  for(const level of own('behind',26)){
@@ -147,6 +150,12 @@ console.log('Tracing paper: drafts, copies, powers, tools, shuffles and hints.')
     for(const i of said)if(before.tiles[i]?.p){stepped++;assert.ok(!clear.indices.includes(i),'He took a power')}
     for(const i of said)if(before.obstacles[i]&&!isSolid(before,i))beside++;
     if(up===0&&reached(s).length)carried++;
+    // A power on its own never costs the player his path. Confetti adds a long one.
+    const printed=r.state.events.find(e=>e.type==='print'),path=r.state.concept.spots;
+    if(printed&&r.state.status==='playing'&&left(r.state)){
+     if(printed.detail.includes('Confetti')){assert.ok(path.length>2,'Confetti left no path at '+level);long++}
+     else if(said.length<9){for(const i of said)assert.ok(path.includes(i),'A power lost his path at '+level);keeps+=said.length>0}
+    }
     if(r.state.status==='playing')assert.ok(r.state.concept.spots.length<=10&&(!plain||r.state.concept.spots.length));
    }
    const i=notes(s)[0];
@@ -156,7 +165,7 @@ console.log('Tracing paper: drafts, copies, powers, tools, shuffles and hints.')
   }
   assert.equal(s.status,'won','Hints finish '+level);assert.equal(notes(s).length>=0,true);
  }
- assert.ok(walks>300&&caught>200&&stepped>5&&carried>10&&twos>10&&dropped>5&&prints>5,[walks,caught,stepped,beside,carried,twos,dropped,prints].join());
+ assert.ok(walks>300&&caught>200&&stepped>5&&carried>10&&twos>10&&dropped>5&&prints>5&&keeps>5&&long>2,[walks,caught,stepped,beside,carried,twos,dropped,prints,keeps,long].join());
  assert.ok(Object.values(laid).every(n=>n>1),'Notes are not where the board wants them: '+key(laid));
  assert.deepEqual(walkOrder(9,[0,1,2,11,20]),[0,1,2,11,20]);assert.deepEqual(walkOrder(9,[]),[]);
 }

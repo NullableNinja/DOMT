@@ -14,9 +14,9 @@ To look at it early, set `volumeFourPreview`, `volumeFivePreview`, `volumeSixPre
 
 Two rules in a thousand levels, where the plan had three. Between them come old goals, new sheets and mixes, always inside the cast for those twenty levels (`docs/arrivals.md`).
 
-**Tracing paper.** A bigger match covers a smaller shape. Any other match replaces the draft or rubs it out, except that Pip’s shape can be copied in between. A page finished without losing a draft is a clean page, worth two moves. Powers leave a draft alone. Tools and folds can help and never rub it out. It survives a shuffle and a saved game.
+**Tracing paper.** A bigger match covers a smaller shape. Any other match replaces the draft or rubs it out, except that Pip’s shape can be copied in between. A page finished without losing a draft is a clean page, worth two moves. Powers leave a draft alone, and Confetti fits any shape. Tools and folds can help and never rub it out. It survives a shuffle and a saved game.
 
-**A page behind.** Paw prints show where he goes before you move. He lifts plain pieces there, and never a power, an obstacle or anything stuck down. Only he and aimed tools pick up notes. Two or more in one walk are worth a move, and a note that the player drops in front of him gets a cheer.
+**A page behind.** Paw prints show where he goes before you move. He lifts plain pieces there, and never a power, an obstacle or anything stuck down. A power on its own keeps his path and adds one print. Confetti leaves a whole path. Only he and aimed tools pick up notes. Two or more in one walk are worth a move, and a note that the player drops in front of him gets a cheer.
 
 ### Tried and left out
 
@@ -24,9 +24,18 @@ These were played on real boards first. *Quiet please* (stay under seven pieces)
 
 ### Changed after playing
 
-- **Powers leave no trail.** When their blasts counted, a player who ignored the rule needed 10 moves and one who followed it needed 9.
+- **A blast is not a path.** When their blasts counted, a player who ignored the rule needed 10 moves and one who followed it needed 9.
 - **Pages of two shapes first.** Three shapes that all need making twice usually take 8 moves, but 21 to 28 for one game in ten. Pages with three shapes are normal from 6,251, where Pip has done one.
 - **Long rows and corners belong to Pip.** They are easy to make once and very hard to make twice running. Narrow sheets have none, and a corner is only asked for when the board nearly has one.
+
+### Why a free power could hurt
+
+A level has one deal, the same for everybody, and anything that changes the opening board gives a different one. Over sixteen deals a free Rocket or Popper moved the win rate by about one point, while on a single deal it moved by up to twelve either way, also on boards without a rule. That part is luck of the deal, and the calibrator settles it by choosing the deal. A deal chosen only because it goes well without a power looks worse with one, so both are played before it is chosen.
+
+Two parts were ours:
+
+- On Scribble’s boards a fired power replaced his path with one print, so his next walk was wasted. At 6,671 that cost six points. He keeps the path now.
+- Confetti cost a move and gave nothing back under either rule, three to six points. It fits any shape on a page now, and leaves Scribble a whole path.
 
 ### Changed after a critic played it
 

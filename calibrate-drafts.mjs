@@ -92,11 +92,11 @@ function feel(runs,moves){
 // A boss is measured on its plain sheet. tune-bosses.mjs plays that sheet too, and adds its own numbers to it.
 const plain=level=>makeLevel(level,0,level%10?{}:{tune:false});
 function helped(b,level,moves,rate){
- const win=options=>{let n=0;for(let k=0;k<48;k++)n+=under(play(b,level,k+700,options),moves+PIP)[0];return n/48};
+ const win=options=>{let n=0;for(let k=0;k<GUESTS;k++)n+=under(play(b,level,k+700,options),moves+PIP)[0];return n/GUESTS};
  const powers=level%10===0?[]:['row','bomb','prism'].map(power=>win({power}));
  return {help:win({help:true,power:['row','bomb','prism'][level%3]}),harm:powers.length?Math.round((rate-powers.reduce((a,b)=>a+b,0)/3)*100)/100:0};
 }
-const ALIVE=.62,EARLY=.34,HARM=.1;
+const GUESTS=96,ALIVE=.62,EARLY=.34,HARM=.1;
 const flaw=f=>Math.max(0,ALIVE-f.alive)*40+Math.max(0,f.early-EARLY)*40+Math.max(0,(f.harm||0)-HARM)*80;
 // Storms drop ink only on some deals, which can add a rule too many.
 function crowded(s){

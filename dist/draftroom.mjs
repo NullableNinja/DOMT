@@ -26,7 +26,7 @@ function dice(s,salt){
 }
 const pickFrom=(s,list,salt)=>list[Math.floor(dice(s,salt)*list.length)];
 // What the move in progress is doing. It is set by `startDrafts` and never saved.
-let now={at:[],tool:false,skill:null,cells:[],walking:false,next:null,far:null,fired:false};
+let now={at:[],tool:false,skill:null,confetti:false,cells:[],walking:false,next:null,far:null,fired:false};
 
 /* ---- Tracing paper ---- */
 // Each shape has one letter: where its squares go, its name, and how hard it is to find.
@@ -97,7 +97,7 @@ function fileShape(s,k,cells,found=new Set){
  // Pip's drawing can be copied in between. Your own draft stays where it is.
  c.filed[k]=true;if(!pip||c.draft===k)c.draft=-1;g.done++;
  const full=c.filed.every(Boolean),more=bigger(shape,found);
- note(s,cells,g.done===g.total?'Every shape traced!':full?'Page full!':more?'A bigger match counts too!':pip?'Just like Pip’s!':'A perfect copy!');
+ note(s,cells,g.done===g.total?'Every shape traced!':full?'Page full!':now.confetti?'Confetti fits any shape!':more?'A bigger match counts too!':pip?'Just like Pip’s!':'A perfect copy!');
  Object.assign(s.events.at(-1),{shape,slot:k,filed:true});
  // Every draft on this page was copied at once.
  if(full&&c.clean){s.moves+=CLEAN;s.events.push({type:'clean',indices:[],detail:'Clean page! +'+CLEAN+' moves'})}
@@ -239,7 +239,7 @@ export function settleDrafts(s){
 
 /* ---- Playing a move ---- */
 export function startDrafts(s,a,b,tool,skill){
- now={at:[a,b],tool,skill,cells:[],walking:false,next:null,far:null,fired:false};
+ now={at:[a,b],tool,skill,confetti:!tool&&[a,b].some(i=>s.tiles[i]?.p==='prism'),cells:[],walking:false,next:null,far:null,fired:false};
  // Notes that were out of his reach when the move began.
  if(s.concept.id==='behind'&&s.concept.spots.length){const near=new Set(reached(s));now.far=new Set(notes(s).filter(i=>!near.has(i)).map(i=>s.tiles[i]))}
 }
@@ -249,17 +249,19 @@ export function hitDrafts(s,set,direct,chain){
  if(c.id==='tracing'){
   if(chain>1)return null;
   if(direct.length)trace(s,[...direct]);
-  // The mending skill finishes the draft for you, or the easiest shape when there is none.
-  else if(now.skill==='mend'){
+  // The mending skill and Confetti finish the draft for you, or the easiest shape when there is none.
+  // Without that, a Confetti of your own only costs a move here.
+  else if(now.skill==='mend'||now.confetti){
    const page=onPage(c.page),k=c.draft>=0?c.draft:page.map((_,k)=>k).filter(k=>!c.filed[k]).sort((a,b)=>hard.indexOf(page[a].k)-hard.indexOf(page[b].k))[0];
    if(k>=0)fileShape(s,k,[...set]);
   }
   return null;
  }
- // He follows matches. A power leaves no trail but its own space, or every blast would do his
- // work and the rule would not matter. A tool counts, because the player aims it.
+ // He follows matches. A power keeps the path he has and adds its own space to it, and no more, or
+ // every blast would do his work and the rule would not matter. Confetti is rare enough to count
+ // in full. So does a tool, because the player aims it.
  if(chain===1)now.fired=!direct.length&&!now.tool;
- if(chain===1)now.cells=(direct.length?[...direct]:now.tool?[...set]:now.at).filter(i=>s.tiles[i]||s.mask[i]&&s.obstacles[i]);
+ if(chain===1)now.cells=(direct.length?[...direct]:now.tool||now.confetti?[...set]:now.at).filter(i=>s.tiles[i]||s.mask[i]&&s.obstacles[i]);
  // A note leaves with Scribble, or with a tool that the player aims at it.
  if(!now.walking&&!(now.tool&&chain===1))return null;
  const got=[...set].filter(i=>s.tiles[i]?.note);
@@ -289,8 +291,8 @@ export function walkDrafts(s){
  if(c.id!=='behind'||!left(s))return null;
  if(now.tool){if(now.cells.length)c.spots=shorten(s,[...c.spots,...now.cells]);return null}
  const path=c.spots,steps=[...new Set([...path.filter(i=>loose(s,i)),...reached(s,path)])];
- now.next=shorten(s,now.cells);
- if(now.fired)s.events.push({type:'print',indices:now.next,detail:'Powers leave one paw print. Matches leave a path.'});
+ now.next=shorten(s,now.fired?[...path,...now.cells]:now.cells);
+ if(now.fired)s.events.push({type:'print',indices:now.next,detail:now.confetti?'Confetti leaves a whole path!':'He keeps his path after a power.'});
  if(!steps.length){settleDrafts(s);return null}
  now.walking=true;
  s.events.push({type:'walk',indices:path,detail:''});
