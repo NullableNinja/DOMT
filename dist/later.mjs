@@ -12,6 +12,8 @@ const KINDS={
  rank:x=>whole(x.q,999)&&whole(x.week,1e5)&&!!x.prize&&typeof x.prize==='object'&&(x.prize.keep?text(x.prize.id,40):x.prize.rose?true:['cut','cross','prism'].includes(x.prize.tool)),
  gems:x=>whole(x.n),
  stamp:x=>text(x.text),
+ // A card pack waits. On a board it says nothing, and the map asks again.
+ pack:x=>whole(x.n,1e5),
  note:x=>text(x.text,400)
 };
 const fits=x=>!!x&&Object.hasOwn(KINDS,x.kind)&&KINDS[x.kind](x);
@@ -47,7 +49,7 @@ export function createLater({store,show,free,stays,pause=(f,ms)=>setTimeout(f,ms
   add(x){
    if(!fits(x))return;
    // The same kind again joins what is waiting, so a long absence is still one line.
-   const same=list.find(y=>y.kind===x.kind&&y!==up?.item&&(x.kind==='gems'||x.kind==='goals'&&y.list.length+x.list.length<=4||x.kind==='rank'&&y.week===x.week&&!y.prize.keep));
+   const same=list.find(y=>y.kind===x.kind&&y!==up?.item&&(x.kind==='gems'||x.kind==='pack'||x.kind==='goals'&&y.list.length+x.list.length<=4||x.kind==='rank'&&y.week===x.week&&!y.prize.keep));
    if(!same)list.push(x);else if(x.kind==='gems')same.n+=x.n;else if(x.kind==='goals')same.list.push(...x.list);else Object.assign(same,x);
    keep();watch();
   },

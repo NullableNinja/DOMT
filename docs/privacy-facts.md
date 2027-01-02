@@ -22,6 +22,7 @@ All of it is in the browser's storage for this site. We cannot read it. It stays
 | Players on a shared device: id, face, nickname if typed, when added or removed | `unfolded-people-v1`; each game under `unfolded-save-v1~<id>` | `people.mjs` | No. A nickname goes to the family account only after a yes. Removed games stay 30 days and go at the next start |
 | Own levels (30) and friends' levels (20) | `unfolded-makes-v1` | `maker-store.mjs` | In the backup file the player downloads, and each level in the link made for it. Not in a cloud save |
 | Play time reminder: minutes today and its settings | `unfolded-playtime-v1` | `playtime.mjs` | No |
+| Whether the rush hour runs against the clock | A key beside the save | `rush-ui.mjs` | No |
 | News already shown after an update | `unfolded-visit-v1` | `visit.mjs` | No |
 | Family sign-in: access and refresh token, account id, shortened address, who is who | `unfolded-family-v1` | `family.mjs` | The tokens, with each account request |
 | “The stored game files were thrown away once” | `domt-mended`, session storage, gone with the tab | `index.html` | No |

@@ -38,7 +38,7 @@ assert.equal(words(245).next,'Next: level 245. The boss is at 250.');assert.matc
 assert.match(words(64).story,/^Redline says Rule 12/);assert.match(words(525).story,/^Redline’s ears/);
 for(const n of [2,9,30,31,99,1000,3000,3001,9999,10001,54321]){const w=words(n,400),all=placeMark(at(n),400,draw);assert(w.story.length>20&&w.story.length<170,n+' '+w.story);assert(!/undefined|NaN|null|\bdays?\b.*away|miss/i.test(w.next+all.replace(w.story,'')),n);assert.match(placeSays(at(n),400),/^Your place is kept\./)}
 // A side stop that is waiting goes first, as Play says too.
-{const s=at(246);delete s.stamps[24];s.path={from:1,skip:0,world:24};assert.equal(placeWords(s,9).next,'Next: the bonus case. Then level 246.');assert.equal(placeWords(s,9).warm,0)}
+{const s=at(246);delete s.stamps[24];s.path={from:1,skip:0,world:24};assert.equal(placeWords(s,9).next,'Next: Rush Hour. Then level 246.');assert.equal(placeWords(s,9).warm,0)}
 
 // Warm up: after a week, before a boss or a tough one, with the newest plain level behind it.
 const tough=[...Array(900)].map((_,i)=>i+100).find(n=>toughKind(n)&&n%10);
