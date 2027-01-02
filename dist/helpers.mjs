@@ -1,7 +1,8 @@
 // Single-use help, the shop's weekly free tool, and the small buttons that offer each of them
 // where it is needed. None of it exists in Today's File, bonus stages or practice.
 import {HELPERS,HELPER_MAX,OLD_HELPERS,KIT,SHELVES,GOODS} from './catalog.mjs';
-import {ordinary,hasUpgrade,movePrice} from './spend.mjs';
+import {ordinary,hasUpgrade,movePrice,MOVE_PACK} from './spend.mjs';
+import {canFinish} from './worth-it.mjs';
 import {isOpen} from './schedule.mjs';
 import {coinArt} from './cashart.mjs';
 import {ballRow,keepRow,caughtRow,litTiles} from './ball.mjs';
@@ -64,13 +65,15 @@ export function vend(s,week=weekNow()){
 /* ---- Buttons ---- */
 const cost=(s,id)=>inDesk(s,id)>0?'<em>×'+inDesk(s,id)+'</em>':'<em class="buy">'+coinArt()+find(id).cost+'</em>';
 const offer=(s,id,action,title,text)=>'<button class="hp-offer" data-action="'+action+'">'+helperArt(id)+'<span><b>'+title+'</b><small>'+text+'</small></span>'+cost(s,id)+'</button>';
+// What five more moves cost now, or null: not on this level, too few coins, or too far to go for them to help.
+const going=(s,b)=>{const price=ordinary(s,b)&&canFinish(b,MOVE_PACK)?movePrice(b):null;return price!==null&&s.coins>=price?price:null};
 // On a loss sheet: the streak comes first, then the next try. One streak message at a time.
 // Going on for coins keeps the streak too, so the saver is offered when it is already in the
 // desk, when it is the cheaper way, or when going on is out of reach.
 function streakHelp(s,b){
  const row=(b.lostStreak||0)-(b.lostCaught||0);
  if(!b.lostStreak)return s.streak&&s.rewards?.rescued===b.level?ballRow(s,litTiles(s)):'';
- const price=ordinary(s,b)?movePrice(b):null,stay=price!==null&&s.coins>=price;
+ const price=going(s,b),stay=price!==null;
  if(canRescue(s,b)&&(inDesk(s,'saver')>0||!stay||price>find('saver').cost))
   return offer(s,'saver','save-streak',row>=SHOWN?'Keep your '+row+' in a row':'Keep your lit tiles',stay?'Then try again. Keep going does it too.':'Then try again.');
  return stay?'':caughtRow(s,b);
@@ -80,8 +83,8 @@ function streakHelp(s,b){
 export const streakNote=(s,b)=>s.mode==='journey'&&b.lostStreak&&!b.boughtMoves&&!streakHelp(s,b)?keepRow(s,b):'';
 export const lossHelp=(s,b)=>s.mode==='journey'?streakHelp(s,b):'';
 // The loss sheet offers one thing for coins at a time. A saver that would have to be bought waits behind
-// "More help" while going on is possible. One in the desk is already the player's, so it is shown.
+// "More help" while going on is possible, and also when five moves are too few: nothing dearer takes their place. One in the desk is already the player's, so it is shown.
 export function lossOffers(s,b){
- const price=ordinary(s,b)?movePrice(b):null,stay=price!==null&&s.coins>=price,help=lossHelp(s,b),later=stay&&canRescue(s,b)&&inDesk(s,'saver')<1;
- return {price:stay?price:null,again:!!b.boughtMoves,front:later?'':help,later:later?help:''};
+ const price=going(s,b),help=lossHelp(s,b),later=(price!==null||!canFinish(b,MOVE_PACK))&&canRescue(s,b)&&inDesk(s,'saver')<1;
+ return {price,again:!!b.boughtMoves,front:later?'':help,later:later?help:''};
 }
