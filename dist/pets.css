@@ -3,8 +3,8 @@
 .creature.pet{position:relative;background:none;overflow:visible;animation:none}
 .pet>i{position:absolute;inset:-13%;background-size:300% 200%;background-repeat:no-repeat;transform-origin:50% 92%;opacity:0;transition:opacity .18s}
 .pet.on>i{opacity:1}
-/* Until the picture is there, a cut-out in the pet's own paper keeps its place. */
-.pet::before{content:"";position:absolute;inset:-13%;background:var(--ink);-webkit-mask:var(--cut) center/100% 100%;mask:var(--cut) center/100% 100%;transition:opacity .18s;opacity:.55}.pet.on::before,.pet:not([style*="--cut"])::before{opacity:0}
+/* Until the picture is there, a small one keeps its place. */
+.pet::before{content:"";position:absolute;inset:-13%;background:var(--small,none) center/100% 100% no-repeat;transition:opacity 0s .2s}.pet.on::before{opacity:0}
 .pet[data-pose=ready]>i{background-position:50% 0}.pet[data-pose=trick]>i{background-position:100% 0}
 .pet[data-pose=startled]>i{background-position:0 100%}.pet[data-pose=glad]>i{background-position:50% 100%}.pet[data-pose=asleep]>i{background-position:100% 100%}
 .pet-charm{position:absolute;width:38%;aspect-ratio:1;margin:-19% 0 0 -19%;overflow:visible;filter:drop-shadow(0 2px 1px #2b122e66);transform-origin:50% 50%;pointer-events:none}
@@ -58,6 +58,9 @@ html[data-theme=light] #app .fg-chip{background:#fff6e2;color:#2e1d2f;box-shadow
 #app .pz-round .pet{width:80%;height:80%;margin:0}
 .pz-card b{margin-top:5px;font:800 23px/1 var(--title-font)}.pz-card small{font-size:15px;font-weight:700;line-height:1.2;color:var(--dye2);text-wrap:balance}
 .pz-card em{margin-top:auto;padding-top:5px;font-style:normal;font-size:15px;font-weight:800;line-height:1.2}
+.pz-card em .fg{margin-right:4px}.pz-card .pz-price{font:800 20px/1 var(--title-font)}
+.pz-free{display:grid;gap:5px;width:100%;margin-top:3px;padding:9px 6px 0;border-top:2px solid var(--sheet2);font-size:14px;font-weight:700;line-height:1.2;text-wrap:balance}.pz-free strong{display:block;color:var(--dye)}
+.navigation button.fresh::after{content:"";position:absolute;top:8px;left:calc(50% + 13px);width:13px;height:13px;border:2px solid #fff6e2;border-radius:50%;background:#d8343c}
 .pz-card.ready em{color:#a3262c}
 /* ---- One pet ---- */
 .pz-stage{position:relative;display:grid;justify-items:center;padding:58px 14px 16px;user-select:none;-webkit-user-select:none;border-radius:12px;background:#0a746b;box-shadow:0 4px 0 #04453f,0 12px 20px #0e071359;overflow:hidden;isolation:isolate}
@@ -98,7 +101,7 @@ html[data-theme=light] #app .fg-chip{background:#fff6e2;color:#2e1d2f;box-shadow
 #app .pz-pal .pet{position:absolute;left:0;bottom:-2px;width:100%;height:auto;aspect-ratio:1;margin:0}
 .pz-pal::before{content:"";position:absolute;left:-4px;right:-4px;bottom:-6px;height:max(44px,var(--size))}
 @media(max-height:800px){#app .pz-pal{--size:46px}}@media(max-height:700px){#app .pz-pal{--size:38px}}@media(max-height:620px){#app .pz-pal{--size:34px;height:20px}}
-@media(min-aspect-ratio:1/1){#app .pz-pal{--size:46px;height:38px;margin:0}}
+@media(min-aspect-ratio:1/1){#app .pz-pal{--size:44px;height:44px;margin:0}}
 .pz-hi{position:absolute;z-index:8;right:8px;bottom:12px;width:max-content;max-width:min(270px,80%);margin:0;padding:10px 15px 8px;border-radius:14px;background:#fff8ea;color:#2e1d2f;box-shadow:0 4px 0 #cdb787,0 8px 14px #0e071380;font-size:16px;font-weight:800;line-height:1.25;text-align:center;text-wrap:balance;pointer-events:none}
 .pz-hi::after{content:"";position:absolute;left:var(--tip,50%);bottom:-11px;margin-left:-9px;border:9px solid #0000;border-top:12px solid #fff8ea;border-bottom:0;filter:drop-shadow(0 3px 0 #cdb787)}.board-shell:has(>.pz-walk)>.pz-hi::after{display:none}@media(min-aspect-ratio:1/1){.pz-hi::after{display:none}}
 .board-shell:has(>.pz-walk)>.pz-hi{bottom:auto;top:12px;right:auto;left:50%;translate:-50% 0}

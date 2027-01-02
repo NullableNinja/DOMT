@@ -35,7 +35,7 @@ function waddle(pal,x){
  let room=0,before=pal.previousElementSibling;
  while(before&&!before.getBoundingClientRect().width)before=before.previousElementSibling;
  const line=pal.parentNode.getBoundingClientRect(),from=pal.offsetLeft-pal.parentNode.offsetLeft;
- room=from-(before?before.getBoundingClientRect().right-line.left+8:0);
+ room=from-(before?before.getBoundingClientRect().right-line.left+14:0);
  if(room<20||getComputedStyle(pal).position==='absolute')return;
  const to=Math.max(-room,Math.min(0,x-line.left-from-pal.offsetWidth/2));
  pal.classList.toggle('back',to>(parseFloat(pal.style.getPropertyValue('--go'))||0));pal.style.setProperty('--go',to.toFixed(0)+'px');
@@ -66,7 +66,7 @@ function room(s){
 export function petsPage(s){
  const open=PETS.filter(p=>!owns(s,p.id));
  return '<section class="tb pz"><header class="tb-head pz-head"><h1 class="tb-sign">Pets</h1>'+gemChip(s)+'</header><p class="pz-lead">Staff help you. Pets keep you company.</p>'+room(s)+
-  (open.length?'<h2 class="tb-label">Looking for a home</h2><div class="pz-cards">'+open.map(p=>{const how=offer(s,p),d=deedOf(s,p);return '<button class="pz-card'+(how==='deed'?' ready':'')+'" data-action="pet" data-id="'+p.id+'"><span class="pz-round" aria-hidden="true">'+figure(s,p.id,{still:true})+'</span><b>'+p.name+'</b><small>'+p.kind+'</small><em>'+(how==='deed'?'Ready to come home':gemArt()+p.price+' or '+Math.floor(d.n/d.of*100)+'% earned')+'</em></button>'}).join('')+'</div>':'')+'</section>';
+  (open.length?'<h2 class="tb-label">Looking for a home</h2><div class="pz-cards">'+open.map(p=>{const how=offer(s,p),d=deedOf(s,p);return '<button class="pz-card'+(how==='deed'?' ready':'')+'" data-action="pet" data-id="'+p.id+'"><span class="pz-round" aria-hidden="true">'+figure(s,p.id,{still:true})+'</span><b>'+p.name+'</b><small>'+p.kind+'</small>'+(how==='deed'?'<em>Ready to come home</em>':'<em class="pz-price">'+gemArt()+p.price+'</em><span class="pz-free"><strong>Or free by playing</strong>'+bar(d)+(d.n?n3(d.n)+' of '+n3(d.of)+' '+p.deed.unit:p.deed.text)+'</span>')+'</button>'}).join('')+'</div>':'')+'</section>';
 }
 
 /* ---- One pet ---- */
@@ -90,7 +90,7 @@ function getBox(s,p){
  if(how==='deed')return '<div class="tb-sheet pz-get"><p class="pz-way"><b>'+p.deed.text+'</b><small>Done</small></p>'+bar(d)+'<button class="tb-go" data-action="pet-get" data-id="'+p.id+'">Adopt '+p.name+'</button><p class="tb-small">You earned it. No gems needed.</p></div>';
  const ask=asking?'<div class="pz-ask"><p>Adopt '+p.name+' for '+gemCount(p.price)+'?</p><div class="tb-pair"><button class="tb-plain" data-action="pet-no">Not now</button><button class="tb-plain yes" data-action="pet-get" data-id="'+p.id+'">Yes, please</button></div></div>':
   '<button class="tb-go" data-action="pet-ask" '+(how==='short'?'disabled':'')+'>Adopt for '+gemArt()+p.price+'</button>'+(how==='short'?'<p class="tb-small">You have '+n3(gems(s))+' so far.</p>':'');
- return '<div class="tb-sheet pz-get">'+ask+'<p class="pz-way"><b>Or: '+p.deed.text.toLowerCase()+'</b><small>'+n3(d.n)+' of '+n3(d.of)+'</small></p>'+bar(d)+'</div>';
+ return '<div class="tb-sheet pz-get">'+ask+'<p class="pz-way"><b>Or free: '+p.deed.text.toLowerCase()+'</b><small>'+n3(d.n)+' of '+n3(d.of)+'</small></p>'+bar(d)+'</div>';
 }
 export function petPage(s){
  const p=petOf(here),own=owns(s,here),on=company(s)===p,look=lookOf(s,here);

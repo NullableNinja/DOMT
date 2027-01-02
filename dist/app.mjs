@@ -19,7 +19,7 @@ import {mountGame,GAMES} from './minigames.mjs';
 import {createSync} from './cloud.mjs';
 import {cloudScreen,codeScreen,safeCard,syncLabel} from './records.mjs';
 import {VERSION,HOME,makeCode,cleanCode,showCode,codeExchange,codeStore,eraseCode,createStats} from './online.mjs';
-import {prepPets,countWin} from './pets.mjs';
+import {prepPets,petsNew,countWin} from './pets.mjs';
 import {petsPage,petPage,petAction,petReact,petAfter,mapTrail,boardPal,boardWalk} from './pets-ui.mjs';
 import {earned as gemsEarned,gemMoment} from './gems.mjs';
 import {ICON,playDesk,tool,tally,openingCall,openingCard,bossCard,playDemo,winSheet,lossSheet,bossWin} from './desk.mjs';
@@ -816,7 +816,7 @@ function render(){
   home.innerHTML='<span class="bookmark"></span><span class="brandword">Dept. of<span>Matching Things</span></span>';
  }
  document.querySelectorAll('[data-tab]').forEach(b=>{
-  if(b.dataset.tab==='pets')b.hidden=!isOpen(save,'pets');
+  if(b.dataset.tab==='pets'){b.hidden=!isOpen(save,'pets');b.classList.toggle('fresh',tab!=='pets'&&petsNew(save))}
   const t=b.dataset.tab,active=t===tabOf(tab,ebView);
   b.classList.toggle('active',active);
   if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
