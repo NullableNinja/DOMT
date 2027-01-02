@@ -105,6 +105,8 @@ import {markDue,told,untold} from './marks.mjs';
 import {markInfo,spaceRows,boardSheet,controlInfo,coinNote,itemNote,HOLDS} from './guide.mjs';
 import {showTag,closeTag,tagOpen,tappedTag,bindTags,firstTime,landNote} from './tags.mjs';
 import {openPages,readPages,readPage} from './pages.mjs';
+import {openSeasons,openingDue,opened,readSeason,giveKeepsakes} from './seasons.mjs';
+import {dressMap,seasonCard,seasonSheet} from './season-ui.mjs';
 import {playWeek,weekTag,rankMoment,showRank,caseNote,caseCounter,bumpCounter,caseLine,pageTold,backPage,caseNewsCard} from './caseweek-ui.mjs';
 import {bossArt,hudPose,wasHit,flinch,strike,foil,rage,clearBoss,load as loadBoss} from './boss-art.mjs';
 import {bossLine,markArt,markLabel,marksSpoken,firstMark,markRow,blockBeat,strikeNote,standClear} from './boss-marks.mjs';
@@ -596,6 +598,14 @@ function offerIntro(then=null){
  modal(card,false,'dk-dialog');sound('turn');
  return true;
 }
+// A new season, once and only on the map. The look arrives when the card is closed.
+function offerSeason(){
+ const x=tab==='map'&&$('modal').hidden&&!levelCard(save.highest)?openingDue(save):null;if(!x)return false;
+ afterIntro=()=>{opened(x.month);render()};
+ cardAt=save.highest;
+ modal(seasonCard(x,worldStyle(regionNum(save.highest)-1)),false,'dk-dialog');sound('turn');
+ return true;
+}
 /* ---- The way from one stop to the next. The order lives in stops.mjs. ---- */
 // World complete. It is marked as seen when its button is pressed, so closing the
 // app in the middle shows it once more and nothing else is lost.
@@ -693,13 +703,13 @@ function homeNews(){
 function offerNews(){
  if(offerWorld()||keptPlace.away||cupFirst())return;
  // By way of the map, cards keep the same distance as from level to level.
- if(save.highest>=cardAt+3&&!offerIntro()&&!document.querySelector('.hm-recap')&&!offerFind())offerSafe();
+ if(save.highest>=cardAt+3&&!offerIntro()&&!document.querySelector('.hm-recap')&&!offerSeason()&&!offerFind())offerSafe();
 }
 function navigate(next){
  tab=next;selected=booster=down=null;hints=[];closeModal();render();window.scrollTo(0,0)
 }
 function initialize(){
- init(save);today(save);prepareExtras(save);prepBenefits(save);openPages(save);prepSchedule(save);prepPath(save);prepCocoa(save);prepBring(save);eventNote=[prepEvents(save),vend(save),refundSlips(save)].filter(Boolean).join(' · ');prepPets(save);gemsHad=gemsEarned(save);
+ init(save);today(save);prepareExtras(save);prepBenefits(save);openPages(save);openSeasons(save);giveKeepsakes(save);prepSchedule(save);prepPath(save);prepCocoa(save);prepBring(save);eventNote=[prepEvents(save),vend(save),refundSlips(save)].filter(Boolean).join(' · ');prepPets(save);gemsHad=gemsEarned(save);
  if(save.journey?.status==='playing'){
   if(save.streak>=10&&isOpen(save,'streak')&&!save.stars[save.journey.level])save.journey.superConfetti=true;
   else delete save.journey.superConfetti;
@@ -884,7 +894,7 @@ function renderMap(){
  document.body.classList.toggle('first-days',firstDays(save));
  $('main').innerHTML=homeView(save,creature,{clock:punchClock(save),cup:cupButton(save),tag:weekTag(save),mark:placeMark(save,keptPlace.away,creature)});
  const root=$('main').firstChild;if(!root)return;
- mountMap(root,save,{draw:creature,calm,mate:mapTrail(save)+dressedPip(save,creature),onWorld:w=>{mapPage=w;syncMusic()},
+ mountMap(root,save,{draw:creature,calm,decor:dressMap(root,save),mate:mapTrail(save)+dressedPip(save,creature),onWorld:w=>{mapPage=w;syncMusic()},
   extras:(wall?'<div class="hm-wall">'+wall+'</div>':'')+deskTreasure(prize,floors(save),prize==='tower'?'Paper tower':findGood('treasure',prize)?.name)});
  mapPage=mapNow().world;
  stampClock();
@@ -1565,7 +1575,7 @@ async function attempt(a,b,tool=null){
  const show=deskResult(next)&&!next.concept?spareMoves(next):null;
  // A coin piece that goes off in the show counts like any other.
  const all=[...res.frames,...(show?.frames||[])];
- collectCoins(next,all);collectItems(save,s.tiles,next,all);
+ collectCoins(next,all);if(collectItems(save,s.tiles,next,all).length)giveKeepsakes(save);
  if(show){next.spare={moves:show.moves,bonus:show.bonus};next.score=show.score}
  save[save.mode]=next;
  if(!next.testId&&stats?.move(save.mode,save.mode==='challenge'?'d'+next.day:next.level,s,next,{left:ownMoves(next),stars:next.status==='won'?starsFor(next):0}))sendTotals();
@@ -1943,6 +1953,7 @@ document.addEventListener('click',e=>{let b=e.target.closest('[data-action]');if
  switch(a){
   case 'events':navigate('events');break;
   case 'punch':openPunch();break;
+  case 'season':{const i=+b.dataset.id,sheet=seasonSheet(save,i,creature);readSeason(save,i);redrawShop();modal(sheet,true,'se-dialog');sound('turn');break}
   case 'game':if(Object.hasOwn(GAMES,b.dataset.id)){gameId=b.dataset.id;navigate('game')}break;
   case 'showtime':case 'turn-sample':
    theaterId=a==='showtime'?0:Number(b.dataset.id);navigate('showtime');sound('turn');break;
@@ -2408,7 +2419,7 @@ setupCloud();
 if(!openTestLink())render();
 window.addEventListener('hashchange',openTestLink);
 for(const key of ['journey','challenge','replay','trial','bonus','payday',...Object.keys(SHIFTS)]){const b=save[key];if(b&&b.status!=='playing'&&!b.rewarded){save.mode=key;tab='play';finalize();break}}
-if(tab==='map'&&!offerWorld()&&!keptPlace.away&&!offerIntro()&&!document.querySelector('.hm-recap')&&!offerFind()&&iosTab())offerSafe();
+if(tab==='map'&&!offerWorld()&&!keptPlace.away&&!offerIntro()&&!document.querySelector('.hm-recap')&&!offerSeason()&&!offerFind()&&iosTab())offerSafe();
 // After some days away the bookmark is read out once. A tab left open can come back days later too.
 const sayPlace=()=>{if(tab==='map'&&document.querySelector('.bm'))$('announcer').textContent=placeSays(save,keptPlace.away)};
 setTimeout(sayPlace,600);

@@ -20,6 +20,8 @@ Benefits, the Drawer and After Hours are gone. Everything in them moved to one o
 | Today’s File | Took over from the Case of the Day | Events, Today |
 | Back issues, older weekly stories | New | Storybook, last page |
 | Today’s goals | New, in place of errands and weekly goals | Events, Today, and behind the punch clock |
+| Season of the month | New, from February 2027 | The look of the map, and a row in Events under the weekly story |
+| Past seasons | New | Storybook, last page, under the back issues |
 | Golden Paper | Benefits | HQ, My things, Collection |
 | Collection | Drawer | HQ, My things |
 | Storybook | Drawer, After Hours and HQ | HQ, My things. Before HQ opens, the world list on the map has it |

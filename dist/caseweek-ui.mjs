@@ -13,6 +13,7 @@ import {icon} from './book.mjs';
 import {pageHead} from './sheets.mjs';
 import {rosette} from './benefits-ui.mjs';
 import {INK,LINE} from './outline.mjs';
+import {seasonShelf} from './season-ui.mjs';
 
 // Stickers on a 32 x 32 sheet. A cut shape is [path, fill]. A wire is [path, color, width].
 // Each is drawn twice, so it carries the same dark line as the pieces.
@@ -178,7 +179,7 @@ export const backButton=s=>backIssues(s).length?'<button data-action="back-issue
 export function backPage(s,draw,day){
  return '<section class="sh-page cw-back">'+pageHead('Back issues',{small:'Weekly stories you have read',back:'storybook',label:'Back to the Storybook'})+
   (backIssues(s,day).map(({story,pages},i)=>'<details class="cw-issue"'+(i?'':' open')+'><summary><span class="cw-art" aria-hidden="true">'+itemArt(story.id)+'</span><span><b>'+story.title+'</b><small>'+(pages===PAGES?'Case closed':pages+' of '+PAGES+' pages')+'</small></span></summary>'+
-   '<p>'+story.intro+'</p><ul class="cw-tale">'+story.lines.slice(0,pages).map((_,k)=>bubble(story,k,draw)).join('')+'</ul>'+(pages<PAGES?'<p class="cw-later">The rest turns up when this story runs again.</p>':'')+'</details>').join('')||'<p class="sh-note">Nothing here yet.</p>')+'</section>';
+   '<p>'+story.intro+'</p><ul class="cw-tale">'+story.lines.slice(0,pages).map((_,k)=>bubble(story,k,draw)).join('')+'</ul>'+(pages<PAGES?'<p class="cw-later">The rest turns up when this story runs again.</p>':'')+'</details>').join('')||'<p class="sh-note">Nothing here yet.</p>')+seasonShelf(s,day)+'</section>';
 }
 
 /* ---- Cards on Home ---- */
