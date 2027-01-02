@@ -1706,7 +1706,7 @@ const tellGoals=()=>{const shown=goalSlip({sound,buzz,motion:bossMotion()});if(s
 // One celebration at a time: a new rank waits for the goals, and a player who has moved on is left alone.
 function tellRank(b,wait){
  const show=()=>{if(!$('modal').hidden&&state()===b&&rankMoment(save,b,{moving:bossMotion()})){sound('goal');buzz([14,32,20])}};
- wait?setTimeout(show,3400):show();
+ wait?setTimeout(show,wait+200):show();
 }
 function tellEvent(){if(eventNote)toast(eventNote);eventNote=''}
 function confetti(){if(!bossMotion())return;for(let i=0;i<40;i++){let el=document.createElement('span');el.className='confetti';el.style.left=(Math.random()*100)+'vw';el.style.background=['#f0bc59','#e37e76','#71bc9e','#7ba7ce','#a884d4'][i%5];el.style.setProperty('--drift',(Math.random()*120-60)+'px');el.style.animationDelay=(Math.random()*.5)+'s';document.body.appendChild(el);setTimeout(()=>el.remove(),2600)}}
