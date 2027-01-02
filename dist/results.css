@@ -139,7 +139,10 @@
 @media(max-aspect-ratio:1/1){#modal .dk-folder:has(>.pz-by)>.dk-stamp{width:min(300px,100% - 84px);align-self:flex-start}}
 @media(max-height:760px) and (max-aspect-ratio:1/1){#modal .dk-folder:has(>.pz-by)>.dk-stamp{padding:25px 4px 16px;font-size:calc(min(30px,8vw)/var(--z,1));white-space:nowrap}#modal .dk-folder:has(>.pz-by)>.dk-stamp br{display:none}}
 /* ---- A loss: one big button, the moves for coins and a quiet way out ---- */
-#modal .loss .dk-actions{margin-bottom:0}
+/* Large text holds the buttons of a long sheet in place. This one is short now, and the links under the button need their room. */
+#modal .loss .dk-actions,.large #modal .dk-end.loss .dk-actions{position:static;margin:0;padding:0;background:none}
+.hp-more{display:grid;gap:14px;margin:14px 0}#modal .hp-more>*{margin:0}
+@media(max-width:600px) and (min-aspect-ratio:1/1){#modal .loss .dk-plain.wide{padding-inline:8px;font-size:16px;letter-spacing:-.2px}}
 #modal .loss .dk-go{min-height:72px;font-size:26px}
 #modal .loss .dk-go.gift{justify-content:flex-start;gap:12px;padding:6px 16px 4px 12px;text-align:left}
 .dk-go.gift i{flex:none;display:block;width:60px;height:60px}#modal .dk-go.gift i>*{width:100%;height:100%;margin:0}
