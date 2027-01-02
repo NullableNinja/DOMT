@@ -2,12 +2,13 @@
 // The plan is the source. Levels 1–1,000 and the long file name their parts on each page. The two
 // volumes between them follow a fixed wave, checked against the plan in tough-test.mjs.
 import {longPage,CAMPAIGN,onLongFile} from './level-catalog.mjs';
+import {here} from './volumes.mjs';
 
 export const TOUGH_PAY={peak:15,hard:25};
 // Up to here every level is aimed at a 88% win rate or better, ninth ones too. A stamp would be a fib.
 const GENTLE=40;
 export function toughKind(level){
- if(!(level>GENTLE))return null;
+ if(!(level>GENTLE&&here(level)))return null;
  let kind;
  if(level<=1000)kind=CAMPAIGN[level-1].kind;
  else if(!onLongFile(level))kind=level%50===(level<=2000?29:35)?'hard':level%10===9?'peak':'';

@@ -30,7 +30,12 @@ export function setDrawer(kit,open){
 // not available goes grey. Nothing is drawn again unless it changed, so nothing blinks.
 export function drawKit(kit,html,busy){
  if(!kit)return;
- if(kit.drawn!==html){kit.innerHTML=html;kit.drawn=html}
+ if(kit.drawn!==html){
+  // Somebody on a keyboard stays on the same button, or on the first one that still works.
+  const at=kit.contains?.(document.activeElement)?{...document.activeElement.dataset}:null;
+  kit.innerHTML=html;kit.drawn=html;
+  if(at){const all=[...kit.querySelectorAll('button:not(:disabled)')];(all.find(b=>['action','boost','id','open'].every(k=>b.dataset[k]===at[k]))||all.find(b=>b.offsetWidth))?.focus({preventScroll:true})}
+ }
  for(const b of kit.querySelectorAll(busy?'button:not(:disabled,[aria-disabled=true])':'[data-busy]')){
   b.toggleAttribute('data-busy',busy);busy?b.setAttribute('aria-disabled','true'):b.removeAttribute('aria-disabled');
  }
@@ -47,6 +52,28 @@ export function swipeTo(n,i,dx,dy,far,wait=true){
  const r=Math.floor(i/n)+(x>y?0:Math.sign(dy)),c=i%n+(x>y?Math.sign(dx):0);
  return r<0||c<0||r>=n||c>=n?-1:r*n+c;
 }
+
+// A swipe made while the last move still plays. It counts only when both pieces are the ones the
+// player saw, will not be moved, cleared or covered by anything still to come, and make a move.
+// turn: the frames being played and the board they end on. shown: what the screen shows now.
+// was: the board when the finger came down.
+const seen=(s,i)=>{const t=s?.tiles[i];return t?[t.c,t.p||'',t.cargo?1:0,t.gilded?1:0,s.obstacles?.[i]?.type||''].join():null};
+const stirs=(f,i)=>!!(f.falling?.some(x=>x.i===i)||f.created?.includes(i)||f.kind==='clear'&&f.indices?.includes(i)||f.kind==='shuffle'||f.kind==='book');
+export function aheadFits(turn,shown,a,b,{was=shown.state,now=Infinity,legal=()=>true}={}){
+ const at=turn.frames.findIndex(f=>f.state===shown.state),rest=turn.frames.slice(at+1);
+ // For a moment after a fall begins, the piece under the finger is still another one.
+ const flying=i=>now-shown.at<140&&!!shown.frame?.falling?.some(x=>x.i===i);
+ return [a,b].every(i=>{
+  const face=seen(shown.state,i);
+  return face!==null&&seen(was,i)===face&&!flying(i)&&rest.every(f=>!stirs(f,i)&&seen(f.state,i)===face)&&seen(turn.next,i)===face;
+ })&&legal();
+}
+// A finger that came down while the last move still played, and swipes now that the board is free.
+// Both pieces must be the very ones it came down on: nothing moved, cleared or covered them since.
+export const stillThere=(was,now,stirred,...spaces)=>spaces.every(i=>{const face=seen(now,i);return face!==null&&seen(was,i)===face&&!stirred?.has(i)});
+export const stirredBy=(f,size)=>f?Array.from({length:size},(_,i)=>i).filter(i=>stirs(f,i)):[];
+// How long the board rests after a fall. Pieces land after 280 ms. The last fall of a move waits for nothing else.
+export const afterFall=(frame,last=false)=>last&&(frame.events?.length||frame.created?.length)&&!frame.events?.some(e=>e.type==='unfold')?280:frame.events?.length?420:frame.created?.length?350:175;
 
 /* ---- Keyboard and screen readers ---- */
 export const BOARD_HELP='Arrow keys move around. Shift and an arrow swaps two pieces. Enter picks a piece or fires a power. Press I to look closer.';

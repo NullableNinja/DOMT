@@ -103,5 +103,5 @@ export const tuned={
 
 };
 // Bosses past the last fitted level: shares of their health and moves.
-const later=[0.138,-0.221];
+export const later=[0.138,-0.222];
 export const bossTune=(level,hp,moves)=>tuned[level]||[Math.round(hp*later[0]),Math.round(moves*later[1])];

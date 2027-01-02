@@ -5,6 +5,7 @@ import {worldStyle} from './book.mjs';
 import {BADGES} from './progress.mjs';
 import {tinyBall} from './ball.mjs';
 import {longestStreak} from './ladder.mjs';
+import {earnedTitle,nextTitle} from './badge-titles.mjs';
 import {OUTFITS,ownsLook,hasUpgrade} from './spend.mjs';
 import {MONTHS} from './catalog.mjs';
 import {MONTH_SUITS,MONTH_GARMENTS,MONTH_HATS,monthDetail} from './monthly.mjs';
@@ -46,6 +47,7 @@ const wait=(s,r,demo)=>{const m=r.minutes*pace(s);return demo?'5 sec':m>=60?m/60
 const colors=[
  ['Pine','#154949','#367876'],['Cranberry','#762332','#bf4243'],['Iris','#473268','#8258a0'],['Midnight','#202a4b','#355580']
 ];
+// The first one is earned by playing and changes by itself: see badge-titles.mjs.
 const titles=[
  ['New hire','First day',()=>true],['Filing ninja','First day',()=>true],
  ['Field agent','Finish 1 trip',(_,p)=>total(p)>0],
@@ -55,6 +57,7 @@ const titles=[
  ['Branch manager','Clear level 50',s=>!!s.stars?.[50]],
  ['Top cat','Clear level 300',s=>!!s.stars?.[300]]
 ];
+const titleOf=(s,p)=>p.title?titles[p.title][0]:earnedTitle(s).name;
 const MONTH_LOOK=MONTHS[0].outfit.look;
 // Costume and hat are separate layers. The four sets earned by season stay
 // wearable all year, even if the local calendar or timezone changes.
@@ -109,7 +112,7 @@ export function staffSummary(s){
  return {
   expeditions:p.trip?ms?COMP[p.crew].name+' · '+clock(ms):'Collect your prize':total(p)?tripCount(total(p)):'Send a courier',
   wardrobe:uniforms.filter(u=>u[3](s,p)).length+' of '+shown(s,p).length+' sets',
-  profile:titles[p.title][0]
+  profile:titleOf(s,p)
  };
 }
 const unchanged={changed:false,toast:''};
@@ -265,7 +268,7 @@ function wardrobe(s,p,draw){
 }
 
 function profile(s,p,draw,demo,pin){
- const c=colors[p.color],stats=s.stats||{},medals=s.medals||{};
+ const soon=nextTitle(s),c=colors[p.color],stats=s.stats||{},medals=s.medals||{};
  const numbers=[
   [Object.values(s.stars).filter(Boolean).length,'Levels won'],
   [Object.values(s.stars).reduce((a,b)=>a+b,0),'Stars'],
@@ -280,12 +283,12 @@ function profile(s,p,draw,demo,pin){
  ];
  const done=feats.filter(f=>f[2]).length;
  return '<div class="sb-id" style="--sb-dark:'+c[1]+';--sb-light:'+c[2]+'"><div class="sb-idline">Dept. of Matching Things</div>'+
- '<div class="sb-idbody"><div class="sb-photo">'+people(p,draw,p.badge)+pin+'</div><div><small>Employee badge</small><strong>'+titles[p.title][0]+'</strong>'+
+ '<div class="sb-idbody"><div class="sb-photo">'+people(p,draw,p.badge)+pin+'</div><div><small>'+(p.title?'Employee badge':earnedTitle(s).why)+'</small><strong>'+titleOf(s,p)+'</strong>'+
  '<b>Level '+s.highest+' · '+Object.keys(medals).length+' medals</b><div class="sb-code" aria-hidden="true"></div></div></div></div>'+
  '<div class="sb-paints" role="group" aria-label="Badge color">'+colors.map(([name,dark,light],i)=>
  '<button '+label(i,'color')+' aria-label="'+name+'" aria-pressed="'+(p.color===i)+'" style="--sb-dark:'+dark+';--sb-light:'+light+'">'+(p.color===i?'✓':'')+'</button>').join('')+'</div>'+
  '<h2>Portrait</h2>'+portraits(s,p,draw,true)+'<h2>Job title</h2><div class="sb-grid sb-titles">'+titles.map(([name,goal,met],i)=>
- choice(i,'title',i===p.title,met(s,p),'',name,met(s,p)?'':goal)).join('')+'</div>'+
+ i?choice(i,'title',i===p.title,met(s,p),'',name,met(s,p)?'':goal):choice(0,'title',!p.title,true,'',earnedTitle(s).name,soon?'Next: '+soon.name+', '+soon.want:'')).join('')+'</div>'+
  '<h2>Career stats</h2><div class="sb-ledger">'+numbers.map(([n,k])=>'<div><b>'+(n||0).toLocaleString()+'</b><small>'+k+'</small></div>').join('')+'</div>'+
  '<h2>Achievements · '+done+'/'+feats.length+'</h2><ol class="sb-feats">'+feats.map(([name,goal,complete])=>
  '<li><span class="sb-seal '+(complete?'sb-got':'')+'" aria-label="'+(complete?'Earned':'Locked')+'">'+(complete?'★':'◇')+'</span><div><b>'+name+'</b><small>'+goal+'</small></div></li>').join('')+'</ol>'

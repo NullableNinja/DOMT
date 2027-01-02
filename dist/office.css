@@ -21,9 +21,11 @@ html[data-theme=dark]{
 .dialog .brief-hero.guardian{background-image:linear-gradient(100deg,#3d0e23fc,#46152dd4 50%,#1415281a),url(offices.webp)}
 .creature.staff-sprite[data-sprite]{position:relative;isolation:isolate;background:none;animation:shuffleFeet 4.8s ease-in-out infinite;transform-origin:50% 95%;overflow:visible}
 .creature.staff-sprite:before,.creature.staff-sprite:after{
- content:'';position:absolute;inset:0;background:var(--sheet) var(--cx) var(--cy)/400% var(--rows) no-repeat;transform-origin:50% 72%;clip-path:inset(1% 1.5% 32%);animation:nod 3.9s ease-in-out infinite
+ content:'';position:absolute;inset:0;background:var(--sheet) var(--cx) var(--cy)/400% var(--rows) no-repeat;transform-origin:50% 72%;clip-path:inset(1% var(--trim,1.5%) 32% 1.5%);animation:nod 3.9s ease-in-out infinite
 }
-.creature.staff-sprite:after{clip-path:inset(67.5% 1.5% 1%);animation:none}
+.creature.staff-sprite:after{clip-path:inset(67.5% var(--trim,1.5%) 1% 1.5%);animation:none}
+/* Two pictures on the sheet have a bit of their neighbor inside their cell. */
+.creature.staff-sprite[data-sprite="9"]{--trim:9%}.creature.staff-sprite[data-sprite="5"]{--trim:4%}
 .creature.staff-sprite:nth-child(2n):before{animation-delay:-1.5s}
 .creature.staff-sprite[data-sprite="3"]:before,.creature.staff-sprite[data-sprite="3"]:after{background-position-x:100.6%}
 .creature.staff-sprite[data-sprite="0"]:before,.creature.staff-sprite[data-sprite="0"]:after{background-position-x:0%}

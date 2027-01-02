@@ -3,7 +3,6 @@
 import {BOSSES} from './office.mjs';
 import {rules,foldLevels,giftLevels,AIR,terrain,clash,alike,brings,thrown,castOf,AWAY,formerRules,formerFolds,formerGifts,FORMER_AIR} from './arrivals.mjs';
 import {scenes} from './scenes.mjs';
-import {budgets} from './curriculum-budgets.mjs';
 export {foldLevels,giftLevels,AIR};
 export {SETTLED,castOf} from './arrivals.mjs';
 
@@ -232,7 +231,7 @@ const early=new Set(`s-stock-room/cliffs/ s-chain-of-pops/butterfold/ s-stock-ro
 
 // shapes: the 120 numbered cutouts. layouts: {level:shape} for first appearances.
 // classic: the older pages for the same levels. filed: recipe/shape/extra combinations used elsewhere.
-export function drawCurriculum({shapes,recipes,layouts,classic,filed=[],was=[],later=[],last=LAST}){
+export function drawCurriculum({shapes,recipes,layouts,classic,budgets,filed=[],was=[],later=[],last=LAST}){
  // Levels 1–300 were dealt around the boards that used to follow them, and stay exactly as they were.
  // later: the boards of 3,001–6,000, which were there before 301–1,000 were dealt again. Newer ones step aside themselves.
  const before=new Set(was),ahead=new Set(later),pages=[],lastRule={},lastShape={},lastScene={},done=new Set([...filed,...classic.slice(0,OPENING).map(p=>[p.recipe,p.shape,p.extra].join('/'))]);

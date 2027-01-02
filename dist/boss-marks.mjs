@@ -12,7 +12,10 @@ const many=(n,word)=>n+' '+word+(n===1?'':'s'),cap=t=>t[0].toUpperCase()+t.slice
 // The one line on every boss card.
 export const bossLine=s=>{const w=wordsFor(sprite(s));return 'Every match hurts '+w.them+'. Match on the marked spaces to block '+w.their+' '+itemName(main(s))+'.'+
  // Redline comes with tape twelve levels before it has a card of its own.
- (BOSSES[s.boss].rival&&!taughtBy(s.level).includes('tape')?' Tape holds a piece in place. Match beside it to free it.':'')};
+ (explains(s).length?' Tape holds a piece in place. Match beside it to free it.':'')};
+// What the boss's card has told about for good. No lesson repeats it. Everything else he throws gets a small
+// callout when it lands, see teachNew in app.mjs: a fight never stops for a lesson.
+export function explains(s){return s.aims&&BOSSES[s.boss]?.rival&&!taughtBy(s.level).includes('tape')?['tape']:[]}
 // Under the health bar. `n` is the number of moves until the strike.
 export function countdown(s,n){
  const open=openMarks(s).length,item=cap(itemName(main(s)));
