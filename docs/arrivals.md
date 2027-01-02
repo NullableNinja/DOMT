@@ -53,7 +53,7 @@ To add a volume, put its rules in `volumeRules` and ask `castOf(level)` which ol
 
 ## In three steps
 
-Each can be merged alone. Levels 1–300 come first, then 301–1,000, then 1,001–2,000, then 2,001–3,000. `SETTLED` in `dist/arrivals.mjs` says how far the new boards go. Past it the older boards carry on, and a rule the player has not met still gets its card the first time it appears. The first two steps are in ([301–1,000](plan-301-1000.md)). The third goes out in two halves ([1,001–3,000](plan-1001-3000.md)): 1,001–2,000 is built, 2,001–3,000 is not. Until it is, a new player who passes level 2,000 meets two new rules in ten levels and nine in a hundred. `newcomer-test.mjs` counts them.
+Each can be merged alone. Levels 1–300 come first, then 301–1,000, then 1,001–2,000, then 2,001–3,000. `SETTLED` in `dist/arrivals.mjs` says how far the new boards go. Past it the older boards carry on, and a rule the player has not met still gets its card the first time it appears. All steps are in ([301–1,000](plan-301-1000.md), [1,001–3,000](plan-1001-3000.md)). Nobody meets two new rules within 46 levels up to 3,000, and the step into 3,001 is one rule in a hundred levels. `newcomer-test.mjs` counts them.
 
 ## The page, as built
 
@@ -267,6 +267,206 @@ Written by `node arrivals-report.mjs`.
 | 971–980 | 6 | Paperwork, Pneumatic mailbox, Secret pocket, Ink blot, Stitched seams, Paper slime |
 | 981–990 | 6 | Cardboard crate, Moving strip, Packing tape, Ribbon, Foil seal, Desk lamp |
 | 991–1000 | 6 | Cardboard crate, Moving strip, Packing tape, Ribbon, Foil seal, Desk lamp |
+| 1001–1010 | 6 | Glue, Parcels, Overdue memo, Petty cash safe, Copy machine, Sealed letter |
+| 1011–1020 | 7 | Glue, Parcels, Overdue memo, Petty cash safe, Copy machine, Sealed letter |
+| 1021–1030 | 6 | Frozen paper, Foldgates, Scorch, Corrugated wall, Turning gravity, Tool parcel |
+| 1031–1040 | 6 | Frozen paper, Foldgates, Scorch, Corrugated wall, Turning gravity, Tool parcel |
+| 1041–1050 | 6 | Bubble wrap, Secret pocket, Stitched seams, Paper slime, Paperwork, Ink blot |
+| 1051–1060 | 7 | Bubble wrap, Secret pocket, Stitched seams, Paper slime, Paperwork, Ink blot |
+| 1061–1070 | 6 | Repairs, Ribbon, Pneumatic mailbox, Foil seal, Desk lamp, Packing tape |
+| 1071–1080 | 6 | Repairs, Ribbon, Pneumatic mailbox, Foil seal, Desk lamp, Packing tape |
+| 1081–1090 | 7 | Repairs, Cardboard crate, Moving strip, Glue, Overdue memo, Petty cash safe |
+| 1091–1100 | 6 | Repairs, Cardboard crate, Moving strip, Glue, Overdue memo, Petty cash safe |
+| 1101–1110 | 6 | Frozen paper, Sealed letter, Parcels, Copy machine, Scorch, Tool parcel |
+| 1111–1120 | 7 | Frozen paper, Sealed letter, Parcels, Copy machine, Scorch, Tool parcel |
+| 1121–1130 | 6 | Pay stub, Paperwork, Corrugated wall, Turning gravity, Foldgates, Ink blot |
+| 1131–1140 | 6 | Pay stub, Paperwork, Corrugated wall, Turning gravity, Foldgates, Ink blot |
+| 1141–1150 | 6 | Pay stub, Bubble wrap, Secret pocket, Stitched seams, Paper slime, Pneumatic mailbox |
+| 1151–1160 | 7 | Pay stub, Bubble wrap, Secret pocket, Stitched seams, Paper slime, Pneumatic mailbox |
+| 1161–1170 | 6 | Ribbon, Foil seal, Desk lamp, Packing tape, Moving strip, Overdue memo |
+| 1171–1180 | 6 | Ribbon, Foil seal, Desk lamp, Packing tape, Moving strip, Overdue memo |
+| 1181–1190 | 6 | Laminate, Cardboard crate, Petty cash safe, Repairs, Glue, Copy machine |
+| 1191–1200 | 6 | Laminate, Cardboard crate, Petty cash safe, Repairs, Glue, Copy machine |
+| 1201–1210 | 6 | Laminate, Frozen paper, Scorch, Tool parcel, Sealed letter, Parcels |
+| 1211–1220 | 6 | Laminate, Frozen paper, Scorch, Tool parcel, Sealed letter, Parcels |
+| 1221–1230 | 7 | Paperwork, Foldgates, Corrugated wall, Turning gravity, Ink blot, Pay stub |
+| 1231–1240 | 6 | Paperwork, Foldgates, Corrugated wall, Turning gravity, Ink blot, Pay stub |
+| 1241–1250 | 6 | Bubble wrap, Pneumatic mailbox, Secret pocket, Stitched seams, Paper slime, Ribbon |
+| 1251–1260 | 7 | Bubble wrap, Pneumatic mailbox, Secret pocket, Stitched seams, Paper slime, Ribbon |
+| 1261–1270 | 6 | Glue, Moving strip, Foil seal, Overdue memo, Desk lamp, Repairs |
+| 1271–1280 | 6 | Glue, Moving strip, Foil seal, Overdue memo, Desk lamp, Repairs |
+| 1281–1290 | 6 | Cardboard crate, Packing tape, Petty cash safe, Copy machine, Parcels, Laminate |
+| 1291–1300 | 6 | Cardboard crate, Packing tape, Petty cash safe, Copy machine, Parcels, Laminate |
+| 1301–1310 | 6 | File cabinet, Frozen paper, Scorch, Tool parcel, Sealed letter, Paperwork |
+| 1311–1320 | 7 | File cabinet, Frozen paper, Scorch, Tool parcel, Sealed letter, Paperwork |
+| 1321–1330 | 6 | File cabinet, Ink blot, Corrugated wall, Turning gravity, Pay stub, Foldgates |
+| 1331–1340 | 6 | File cabinet, Ink blot, Corrugated wall, Turning gravity, Pay stub, Foldgates |
+| 1341–1350 | 5 | Carbon sheet, Paper slime, Secret pocket, Stitched seams, Ribbon, Pneumatic mailbox |
+| 1351–1360 | 7 | Carbon sheet, Paper slime, Secret pocket, Stitched seams, Ribbon, Pneumatic mailbox |
+| 1361–1370 | 6 | Carbon sheet, Bubble wrap, Foil seal, Overdue memo, Desk lamp, Repairs |
+| 1371–1380 | 6 | Carbon sheet, Bubble wrap, Foil seal, Overdue memo, Desk lamp, Repairs |
+| 1381–1390 | 7 | Glue, Moving strip, Laminate, Petty cash safe, Copy machine, Cardboard crate |
+| 1391–1400 | 6 | Glue, Moving strip, Laminate, Petty cash safe, Copy machine, Cardboard crate |
+| 1401–1410 | 6 | Security badge, Paperwork, Parcels, Sealed letter, Scorch, Tool parcel |
+| 1411–1420 | 7 | Security badge, Paperwork, Parcels, Sealed letter, Scorch, Tool parcel |
+| 1421–1430 | 6 | Security badge, Ink blot, File cabinet, Corrugated wall, Turning gravity, Pay stub |
+| 1431–1440 | 6 | Security badge, Ink blot, File cabinet, Corrugated wall, Turning gravity, Pay stub |
+| 1441–1450 | 5 | Seed pod, Parcels, Frozen paper, Stitched seams, Paper slime, Ribbon |
+| 1451–1460 | 7 | Seed pod, Parcels, Frozen paper, Stitched seams, Paper slime, Ribbon |
+| 1461–1470 | 6 | Seed pod, Parcels, Bubble wrap, Packing tape, Pneumatic mailbox, Foil seal |
+| 1471–1480 | 6 | Seed pod, Parcels, Bubble wrap, Packing tape, Pneumatic mailbox, Foil seal |
+| 1481–1490 | 7 | Cardboard crate, Foldgates, Overdue memo, Desk lamp, Repairs, Carbon sheet |
+| 1491–1500 | 6 | Cardboard crate, Foldgates, Overdue memo, Desk lamp, Repairs, Carbon sheet |
+| 1501–1510 | 6 | Glue, Secret pocket, Laminate, Petty cash safe, Copy machine, Scorch |
+| 1511–1520 | 6 | Glue, Secret pocket, Laminate, Petty cash safe, Copy machine, Scorch |
+| 1521–1530 | 7 | Paperwork, Moving strip, Sealed letter, Tool parcel, Pay stub, Security badge |
+| 1531–1540 | 6 | Paperwork, Moving strip, Sealed letter, Tool parcel, Pay stub, Security badge |
+| 1541–1550 | 6 | Ink blot, File cabinet, Corrugated wall, Turning gravity, Ribbon, Frozen paper |
+| 1551–1560 | 7 | Ink blot, File cabinet, Corrugated wall, Turning gravity, Ribbon, Frozen paper |
+| 1561–1570 | 6 | Wax seal, Bubble wrap, Stitched seams, Seed pod, Parcels, Pneumatic mailbox |
+| 1571–1580 | 6 | Wax seal, Bubble wrap, Stitched seams, Seed pod, Parcels, Pneumatic mailbox |
+| 1581–1590 | 6 | Wax seal, Foil seal, Packing tape, Carbon sheet, Foldgates, Overdue memo |
+| 1591–1600 | 6 | Wax seal, Foil seal, Packing tape, Carbon sheet, Foldgates, Overdue memo |
+| 1601–1610 | 6 | Paper slime, Desk lamp, Cardboard crate, Repairs, Petty cash safe, Copy machine |
+| 1611–1620 | 7 | Paper slime, Desk lamp, Cardboard crate, Repairs, Petty cash safe, Copy machine |
+| 1621–1630 | 6 | Rolltop desk, Glue, Scorch, Secret pocket, Laminate, Tool parcel |
+| 1631–1640 | 6 | Rolltop desk, Glue, Scorch, Secret pocket, Laminate, Tool parcel |
+| 1641–1650 | 6 | Rolltop desk, Paperwork, Pay stub, Sealed letter, Moving strip, Security badge |
+| 1651–1660 | 7 | Rolltop desk, Paperwork, Pay stub, Sealed letter, Moving strip, Security badge |
+| 1661–1670 | 6 | Ribbon, File cabinet, Corrugated wall, Turning gravity, Frozen paper, Ink blot |
+| 1671–1680 | 6 | Ribbon, File cabinet, Corrugated wall, Turning gravity, Frozen paper, Ink blot |
+| 1681–1690 | 6 | Element seal, Bubble wrap, Seed pod, Parcels, Pneumatic mailbox, Stitched seams |
+| 1691–1700 | 6 | Element seal, Bubble wrap, Seed pod, Parcels, Pneumatic mailbox, Stitched seams |
+| 1701–1710 | 6 | Element seal, Wax seal, Carbon sheet, Foldgates, Foil seal, Overdue memo |
+| 1711–1720 | 7 | Element seal, Wax seal, Carbon sheet, Foldgates, Foil seal, Overdue memo |
+| 1721–1730 | 6 | Cardboard crate, Packing tape, Desk lamp, Petty cash safe, Copy machine, Repairs |
+| 1731–1740 | 6 | Cardboard crate, Packing tape, Desk lamp, Petty cash safe, Copy machine, Repairs |
+| 1741–1750 | 6 | Paper slime, Scorch, Tool parcel, Glue, Secret pocket, Pay stub |
+| 1751–1760 | 7 | Paper slime, Scorch, Tool parcel, Glue, Secret pocket, Pay stub |
+| 1761–1770 | 6 | Paperwork, Laminate, Sealed letter, Moving strip, Rolltop desk, Security badge |
+| 1771–1780 | 6 | Paperwork, Laminate, Sealed letter, Moving strip, Rolltop desk, Security badge |
+| 1781–1790 | 7 | Ribbon, File cabinet, Corrugated wall, Turning gravity, Frozen paper, Ink blot |
+| 1791–1800 | 6 | Ribbon, File cabinet, Corrugated wall, Turning gravity, Frozen paper, Ink blot |
+| 1801–1810 | 6 | Ink press, Ink blot, Stitched seams, Pneumatic mailbox, Bubble wrap, Parcels |
+| 1811–1820 | 6 | Ink press, Ink blot, Stitched seams, Pneumatic mailbox, Bubble wrap, Parcels |
+| 1821–1830 | 7 | Ink press, Ink blot, Seed pod, Parcels, Foil seal, Overdue memo |
+| 1831–1840 | 6 | Ink press, Ink blot, Seed pod, Parcels, Foil seal, Overdue memo |
+| 1841–1850 | 5 | Time clock, Wax seal, Element seal, Carbon sheet, Foldgates, Desk lamp |
+| 1851–1860 | 7 | Time clock, Wax seal, Element seal, Carbon sheet, Foldgates, Desk lamp |
+| 1861–1870 | 6 | Time clock, Cardboard crate, Repairs, Petty cash safe, Copy machine, Packing tape |
+| 1871–1880 | 6 | Time clock, Cardboard crate, Repairs, Petty cash safe, Copy machine, Packing tape |
+| 1881–1890 | 7 | Glue, Pay stub, Secret pocket, Paper slime, Scorch, Tool parcel |
+| 1891–1900 | 6 | Glue, Pay stub, Secret pocket, Paper slime, Scorch, Tool parcel |
+| 1901–1910 | 6 | Binding contract, Paperwork, Rolltop desk, Security badge, Laminate, Sealed letter |
+| 1911–1920 | 7 | Binding contract, Paperwork, Rolltop desk, Security badge, Laminate, Sealed letter |
+| 1921–1930 | 6 | Binding contract, Frozen paper, Moving strip, File cabinet, Corrugated wall, Turning gravity |
+| 1931–1940 | 6 | Binding contract, Frozen paper, Moving strip, File cabinet, Corrugated wall, Turning gravity |
+| 1941–1950 | 5 | Side drawer, Ribbon, Stitched seams, Pneumatic mailbox, Bubble wrap, Parcels |
+| 1951–1960 | 7 | Side drawer, Ribbon, Stitched seams, Pneumatic mailbox, Bubble wrap, Parcels |
+| 1961–1970 | 6 | Side drawer, Ink blot, Foil seal, Overdue memo, Seed pod, Parcels |
+| 1971–1980 | 6 | Side drawer, Ink blot, Foil seal, Overdue memo, Seed pod, Parcels |
+| 1981–1990 | 7 | Wax seal, Ink press, Ink blot, Element seal, Foldgates, Desk lamp |
+| 1991–2000 | 6 | Wax seal, Ink press, Ink blot, Element seal, Foldgates, Desk lamp |
+| 2001–2010 | 6 | Cardboard crate, Carbon sheet, Time clock, Petty cash safe, Copy machine, Packing tape |
+| 2011–2020 | 6 | Cardboard crate, Carbon sheet, Time clock, Petty cash safe, Copy machine, Packing tape |
+| 2021–2030 | 6 | Glue, Repairs, Scorch, Tool parcel, Pay stub, Secret pocket |
+| 2031–2040 | 6 | Glue, Repairs, Scorch, Tool parcel, Pay stub, Secret pocket |
+| 2041–2050 | 6 | Paper slime, Sealed letter, Rolltop desk, Security badge, Paperwork, Binding contract |
+| 2051–2060 | 7 | Paper slime, Sealed letter, Rolltop desk, Security badge, Paperwork, Binding contract |
+| 2061–2070 | 6 | Staples, Ribbon, Laminate, Moving strip, File cabinet, Corrugated wall |
+| 2071–2080 | 6 | Staples, Ribbon, Laminate, Moving strip, File cabinet, Corrugated wall |
+| 2081–2090 | 7 | Staples, Turning gravity, Pneumatic mailbox, Bubble wrap, Stitched seams, Foil seal |
+| 2091–2100 | 6 | Staples, Turning gravity, Pneumatic mailbox, Bubble wrap, Stitched seams, Foil seal |
+| 2101–2110 | 6 | Frozen paper, Seed pod, Parcels, Side drawer, Overdue memo, Element seal |
+| 2111–2120 | 6 | Frozen paper, Seed pod, Parcels, Side drawer, Overdue memo, Element seal |
+| 2121–2130 | 7 | Double vault, Wax seal, Ink press, Ink blot, Foldgates, Desk lamp |
+| 2131–2140 | 6 | Double vault, Wax seal, Ink press, Ink blot, Foldgates, Desk lamp |
+| 2141–2150 | 6 | Double vault, Cardboard crate, Time clock, Copy machine, Packing tape, Carbon sheet |
+| 2151–2160 | 6 | Double vault, Cardboard crate, Time clock, Copy machine, Packing tape, Carbon sheet |
+| 2161–2170 | 6 | Glue, Petty cash safe, Repairs, Scorch, Tool parcel, Pay stub |
+| 2171–2180 | 6 | Glue, Petty cash safe, Repairs, Scorch, Tool parcel, Pay stub |
+| 2181–2190 | 6 | Desk magnet, Paper slime, Secret pocket, Sealed letter, Rolltop desk, Security badge |
+| 2191–2200 | 6 | Desk magnet, Paper slime, Secret pocket, Sealed letter, Rolltop desk, Security badge |
+| 2201–2210 | 6 | Desk magnet, Paperwork, Binding contract, Laminate, Ribbon, File cabinet |
+| 2211–2220 | 7 | Desk magnet, Paperwork, Binding contract, Laminate, Ribbon, File cabinet |
+| 2221–2230 | 6 | Bubble wrap, Corrugated wall, Moving strip, Turning gravity, Pneumatic mailbox, Staples |
+| 2231–2240 | 6 | Bubble wrap, Corrugated wall, Moving strip, Turning gravity, Pneumatic mailbox, Staples |
+| 2241–2250 | 6 | Frozen paper, Stitched seams, Foil seal, Side drawer, Parcels, Overdue memo |
+| 2251–2260 | 7 | Frozen paper, Stitched seams, Foil seal, Side drawer, Parcels, Overdue memo |
+| 2261–2270 | 6 | Ink blot, Element seal, Seed pod, Parcels, Desk lamp, Ink press |
+| 2271–2280 | 6 | Ink blot, Element seal, Seed pod, Parcels, Desk lamp, Ink press |
+| 2281–2290 | 7 | Wax seal, Foldgates, Double vault, Carbon sheet, Time clock, Copy machine |
+| 2291–2300 | 6 | Wax seal, Foldgates, Double vault, Carbon sheet, Time clock, Copy machine |
+| 2301–2310 | 6 | Stubborn crease, Cardboard crate, Packing tape, Pay stub, Petty cash safe, Repairs |
+| 2311–2320 | 6 | Stubborn crease, Cardboard crate, Packing tape, Pay stub, Petty cash safe, Repairs |
+| 2321–2330 | 6 | Stubborn crease, Glue, Scorch, Tool parcel, Rolltop desk, Sealed letter |
+| 2331–2340 | 6 | Stubborn crease, Glue, Scorch, Tool parcel, Rolltop desk, Sealed letter |
+| 2341–2350 | 5 | Itemized receipt, Paper slime, Secret pocket, Security badge, Binding contract, File cabinet |
+| 2351–2360 | 7 | Itemized receipt, Paper slime, Secret pocket, Security badge, Binding contract, File cabinet |
+| 2361–2370 | 6 | Itemized receipt, Paperwork, Desk magnet, Laminate, Ribbon, Moving strip |
+| 2371–2380 | 6 | Itemized receipt, Paperwork, Desk magnet, Laminate, Ribbon, Moving strip |
+| 2381–2390 | 7 | Staples, Corrugated wall, Turning gravity, Pneumatic mailbox, Bubble wrap, Foil seal |
+| 2391–2400 | 6 | Staples, Corrugated wall, Turning gravity, Pneumatic mailbox, Bubble wrap, Foil seal |
+| 2401–2410 | 6 | Cocoon, Frozen paper, Side drawer, Stitched seams, Overdue memo, Element seal |
+| 2411–2420 | 6 | Cocoon, Frozen paper, Side drawer, Stitched seams, Overdue memo, Element seal |
+| 2421–2430 | 7 | Cocoon, Ink blot, Ink press, Parcels, Desk lamp, Seed pod |
+| 2431–2440 | 6 | Cocoon, Ink blot, Ink press, Parcels, Desk lamp, Seed pod |
+| 2441–2450 | 5 | Redaction, Ink blot, Double vault, Copy machine, Wax seal, Foldgates |
+| 2451–2460 | 7 | Redaction, Ink blot, Double vault, Copy machine, Wax seal, Foldgates |
+| 2461–2470 | 6 | Redaction, Ink blot, Time clock, Pay stub, Petty cash safe, Repairs |
+| 2471–2480 | 6 | Redaction, Ink blot, Time clock, Pay stub, Petty cash safe, Repairs |
+| 2481–2490 | 6 | Cardboard crate, Carbon sheet, Packing tape, Stubborn crease, Rolltop desk, Tool parcel |
+| 2491–2500 | 6 | Cardboard crate, Carbon sheet, Packing tape, Stubborn crease, Rolltop desk, Tool parcel |
+| 2501–2510 | 6 | Glue, Scorch, Sealed letter, Binding contract, File cabinet, Secret pocket |
+| 2511–2520 | 7 | Glue, Scorch, Sealed letter, Binding contract, File cabinet, Secret pocket |
+| 2521–2530 | 6 | Paper slime, Security badge, Itemized receipt, Desk magnet, Moving strip, Paperwork |
+| 2531–2540 | 6 | Paper slime, Security badge, Itemized receipt, Desk magnet, Moving strip, Paperwork |
+| 2541–2550 | 6 | Ribbon, Laminate, Staples, Foil seal, Corrugated wall, Turning gravity |
+| 2551–2560 | 7 | Ribbon, Laminate, Staples, Foil seal, Corrugated wall, Turning gravity |
+| 2561–2570 | 6 | Paper shutter, Bubble wrap, Pneumatic mailbox, Overdue memo, Element seal, Frozen paper |
+| 2571–2580 | 6 | Paper shutter, Bubble wrap, Pneumatic mailbox, Overdue memo, Element seal, Frozen paper |
+| 2581–2590 | 7 | Paper shutter, Wax seal, Side drawer, Stitched seams, Seed pod, Parcels |
+| 2591–2600 | 6 | Paper shutter, Wax seal, Side drawer, Stitched seams, Seed pod, Parcels |
+| 2601–2610 | 6 | Ink blot, Cocoon, Ink press, Desk lamp, Foldgates, Double vault |
+| 2611–2620 | 7 | Ink blot, Cocoon, Ink press, Desk lamp, Foldgates, Double vault |
+| 2621–2630 | 6 | Court docket, Cardboard crate, Copy machine, Redaction, Ink blot, Time clock |
+| 2631–2640 | 6 | Court docket, Cardboard crate, Copy machine, Redaction, Ink blot, Time clock |
+| 2641–2650 | 6 | Court docket, Glue, Repairs, Petty cash safe, Tool parcel, Carbon sheet |
+| 2651–2660 | 7 | Court docket, Glue, Repairs, Petty cash safe, Tool parcel, Carbon sheet |
+| 2661–2670 | 6 | Paper slime, Pay stub, Rolltop desk, Packing tape, Sealed letter, Secret pocket |
+| 2671–2680 | 6 | Paper slime, Pay stub, Rolltop desk, Packing tape, Sealed letter, Secret pocket |
+| 2681–2690 | 6 | Shredder, Ribbon, Stubborn crease, Binding contract, File cabinet, Scorch |
+| 2691–2700 | 6 | Shredder, Ribbon, Stubborn crease, Binding contract, File cabinet, Scorch |
+| 2701–2710 | 6 | Shredder, Ribbon, Desk magnet, Security badge, Paperwork, Itemized receipt |
+| 2711–2720 | 6 | Shredder, Ribbon, Desk magnet, Security badge, Paperwork, Itemized receipt |
+| 2721–2730 | 7 | Staples, Moving strip, Laminate, Foil seal, Corrugated wall, Turning gravity |
+| 2731–2740 | 6 | Staples, Moving strip, Laminate, Foil seal, Corrugated wall, Turning gravity |
+| 2741–2750 | 6 | Frozen paper, Overdue memo, Element seal, Pneumatic mailbox, Bubble wrap, Paper shutter |
+| 2751–2760 | 7 | Frozen paper, Overdue memo, Element seal, Pneumatic mailbox, Bubble wrap, Paper shutter |
+| 2761–2770 | 6 | Wax seal, Seed pod, Parcels, Side drawer, Stitched seams, Cocoon |
+| 2771–2780 | 6 | Wax seal, Seed pod, Parcels, Side drawer, Stitched seams, Cocoon |
+| 2781–2790 | 7 | Cardboard crate, Ink press, Ink blot, Foldgates, Desk lamp, Double vault |
+| 2791–2800 | 6 | Cardboard crate, Ink press, Ink blot, Foldgates, Desk lamp, Double vault |
+| 2801–2810 | 6 | Chromatic lock, Glue, Redaction, Ink blot, Time clock, Copy machine |
+| 2811–2820 | 7 | Chromatic lock, Glue, Redaction, Ink blot, Time clock, Copy machine |
+| 2821–2830 | 6 | Chromatic lock, Paper slime, Repairs, Court docket, Tool parcel, Carbon sheet |
+| 2831–2840 | 6 | Chromatic lock, Paper slime, Repairs, Court docket, Tool parcel, Carbon sheet |
+| 2841–2850 | 6 | Paperwork, Petty cash safe, Pay stub, Sealed letter, Secret pocket, Packing tape |
+| 2851–2860 | 6 | Paperwork, Petty cash safe, Pay stub, Sealed letter, Secret pocket, Packing tape |
+| 2861–2870 | 6 | Unpaid overtime, Ribbon, Rolltop desk, Binding contract, Scorch, Shredder |
+| 2871–2880 | 6 | Unpaid overtime, Ribbon, Rolltop desk, Binding contract, Scorch, Shredder |
+| 2881–2890 | 7 | Unpaid overtime, Staples, File cabinet, Itemized receipt, Desk magnet, Corrugated wall |
+| 2891–2900 | 6 | Unpaid overtime, Staples, File cabinet, Itemized receipt, Desk magnet, Corrugated wall |
+| 2901–2910 | 6 | Frozen paper, Stubborn crease, Moving strip, Foil seal, Turning gravity, Overdue memo |
+| 2911–2920 | 7 | Frozen paper, Stubborn crease, Moving strip, Foil seal, Turning gravity, Overdue memo |
+| 2921–2930 | 5 | Audit notice, Bubble wrap, Security badge, Laminate, Paper shutter, Pneumatic mailbox |
+| 2931–2940 | 6 | Audit notice, Bubble wrap, Security badge, Laminate, Paper shutter, Pneumatic mailbox |
+| 2941–2950 | 6 | Audit notice, Wax seal, Seed pod, Parcels, Cocoon, Side drawer |
+| 2951–2960 | 7 | Audit notice, Wax seal, Seed pod, Parcels, Cocoon, Side drawer |
+| 2961–2970 | 6 | Cardboard crate, Element seal, Stitched seams, Ink press, Ink blot, Foldgates |
+| 2971–2980 | 6 | Cardboard crate, Element seal, Stitched seams, Ink press, Ink blot, Foldgates |
+| 2981–2990 | 7 | Glue, Desk lamp, Double vault, Redaction, Ink blot, Time clock |
+| 2991–3000 | 6 | Glue, Desk lamp, Double vault, Redaction, Ink blot, Time clock |
 
 | Coworker | Joins | Rank 2, a new line | Rank 3, another look | Rank 5, more to say | Rank 8, gold portrait |
 | --- | ---: | ---: | ---: | ---: | ---: |
