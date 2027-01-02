@@ -48,7 +48,7 @@ const loadLevel=n=>prepBoard(profile,{...makeLevel(n),partner:0,charge:0,uses:0}
 const ten=profile.journey=loadLevel(10);
 assert.equal(ten.superConfetti,undefined);
 ten.status='won';ten.bossHP=0;finishBoard(profile,ten);
-assert.equal(profile.boosts.prism,2); // Chapter reward and streak gift.
+assert.equal(profile.boosts.prism,1); // The chapter reward. Streak gifts of this kind start after level 30.
 assert.equal(finishBoard(profile,ten),false);
 assert.equal(profile.streak,10);
 assert.match(paydayDesk(profile),/Play Gold Rush/);
@@ -68,11 +68,13 @@ const {state,frames}=move(test,a,b);
 assert.equal(frames.filter(f=>f.encore).length,1);
 assert.equal(state.status,'won');
 finishBoard(profile,state);
-assert.equal(profile.streak,10);assert.equal(profile.boosts.prism,2);
+assert.equal(profile.streak,10);assert.equal(profile.boosts.prism,1);
 profile.mode='journey';eleven.status='lost';eleven.moves=0;finishBoard(profile,eleven);
 assert.equal(profile.streak,5,'A loss drops one step');
 assert.ok(!extendBoard(eleven).superConfetti);
 assert.ok(!loadLevel(11).superConfetti);
+// Nothing happens in silence: until its card has been shown, ten wins in a row change no board.
+{const keep=[profile.streak,profile.schedule];profile.streak=12;profile.schedule={open:{shuffle:3}};assert.ok(!loadLevel(11).superConfetti);profile.schedule.open.streak=11;assert.ok(loadLevel(11).superConfetti);[profile.streak,profile.schedule]=keep;if(!keep[1])delete profile.schedule}
 const confetti=[{id:'prism',name:'Confetti',desc:'Color clear',cost:75}];
 assert.match(shopContent({...profile,coins:74},confetti,draw),/need 1 more" disabled/);
 assert.doesNotMatch(shopContent({...profile,coins:75},confetti,draw),/disabled/);

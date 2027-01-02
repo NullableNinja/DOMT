@@ -8,9 +8,9 @@ One plan for 10,000 levels. The table is `dist/arrivals.mjs`; the page at the en
 
 | By level | Board rules before | After | |
 | ---: | ---: | ---: | --- |
-| 25 | 4 | 3 | cardboard, bubble wrap, packing tape |
-| 50 | 6 | 4 | mailbox |
-| 100 | 12 | 6 | slime, parcels |
+| 25 | 4 | 3 | cardboard, bubble wrap, parcels |
+| 50 | 6 | 4 | packing tape |
+| 100 | 12 | 6 | mailbox, slime |
 | 200 | 17 | 9 | copier, ink, stitches |
 | 300 | 22 | 12 | safe, ice, paper strip |
 | 1,000 | 52 | 25 | about one in 54 levels |
@@ -22,11 +22,12 @@ One plan for 10,000 levels. The table is `dist/arrivals.mjs`; the page at the en
 4. **Easiest first, twins apart.** Rules that look or play alike (tape and ice, cardboard and walls, slime and laminate) belong to a family. Two of a family never arrive back to back and never share a cast.
 5. **Fewer kinds per board.** One until level 20, two until 100, three until 1,000. One showpiece in fifty levels uses the whole cast.
 6. **Variety without new rules.** Scenes: a name, a small mix of known rules and a pattern to lay them out (a wall, a ring, corners, a puddle). The same four rules make a taped wall, a flooded floor or a mail room. Shapes, goals, free powers and boss attacks do the rest.
-7. **Something else to do every time.** No two cases in a row ask for the same mix of goals, and any ten levels after 60 ask for about seven different ones. Sometimes the obstacles are only in the way and the order is for colors. Cases with nothing but clearing are rare, because they end in a hunt for the last crate.
+7. **Something to lose, from level 11.** Two easy cases, a few normal ones, one close one, then a breather. The close ones ask for more, they do not hand out fewer moves. Levels 1–10 stay as gentle as they were.
+8. **Something else to do every time.** No two cases in a row ask for the same mix of goals, and any ten levels after 60 ask for about seven different ones. Sometimes the obstacles are only in the way and the order is for colors. Cases with nothing but clearing are rare, because they end in a hunt for the last crate.
 
 ## Players who are already here
 
-- No rule, fold or power arrives earlier than it used to, so nobody has skipped one.
+- No rule, fold or power arrives earlier than it used to, so nobody has skipped one. Parcels are the exception. They come at 24 instead of 42, because nothing before them asked for anything but colors and obstacles. Somebody between those levels gets the card with their first parcel.
 - On the first start after the update, a save keeps every fold its level had earned, and rules from levels it has won are marked as known. They never get a "new" card again.
 - Stars, coins, stamps, records and boards in play are untouched. A level played again uses today's board.
 

@@ -192,7 +192,7 @@ test('star thresholds, replay upgrades and separate high scores cannot farm firs
   finishOnce(s);
   assert.equal(win.reward,25+10+45+10);assert.equal(win.gift,'prism');
   assert.equal(s.stars[10],1);assert.equal(s.highest,11);assert.equal(s.streak,5);
-  assert.deepEqual(s.boosts,{cut:4,cross:3,prism:3});
+  assert.deepEqual(s.boosts,{cut:3,cross:3,prism:3});
   assert.equal(s.companions[1],1);assert.equal(s.stats.score,win.score);
   const journey=structuredClone(win);
   s.mode='replay';
@@ -203,7 +203,7 @@ test('star thresholds, replay upgrades and separate high scores cannot farm firs
     assert.equal(b.reward,reward);assert.equal(b.first,false);
     assert.equal(b.personalBest,newBest);assert.equal(s.stars[10],3);
     assert.equal(s.streak,5);assert.equal(s.highest,11);
-    assert.deepEqual(s.boosts,{cut:4,cross:3,prism:3});
+    assert.deepEqual(s.boosts,{cut:3,cross:3,prism:3});
     assert.equal(s.companions[1],1);assert.deepEqual(s.journey,journey);
   }
   assert.equal(s.bests[10],win.score+1);
@@ -319,9 +319,10 @@ test('story panels, restoration scenes and supply milestones reveal at the right
     assert.equal((art.match(/world patch/g)||[]).length,n);
     assert.equal((art.match(/inking/g)||[]).length,1);
     assert.equal(art.includes('world bound'),n===10);
-    assert.equal(b.gift,({3:'cut',6:'cross',10:'prism'})[n]);
+    // The first three worlds pay one tool each. After that it is three.
+    assert.equal(b.gift,n===10?'prism':undefined);
   }
-  assert.deepEqual(s.boosts,{cut:6,cross:4,prism:4});
+  assert.deepEqual(s.boosts,{cut:4,cross:3,prism:3});
   assert.deepEqual(s.milestones,{'0-3':true,'0-6':true,'0-10':true});
   assert.match(journal(s,false),new RegExp('1 of '+CHAPTERS.length+'[\\s\\S]*10 levels won, 30 stars'));
   assert.doesNotMatch(picture(s,{level:10,first:false}),/inking|inked/);
@@ -350,7 +351,7 @@ test('play across all four finales, all milestones in chapter 100 and the first 
     }
     if(level>300)assert.equal(b.equipment,undefined);
     if(level<=CAMPAIGN_LENGTH){
-      const at=(level-1)%10+1,gift=({3:'cut',6:'cross',10:'prism'})[at];
+      const at=(level-1)%10+1,gift=level<=30&&at<10?undefined:({3:'cut',6:'cross',10:'prism'})[at];
       assert.equal(b.gift,gift);
       if(gift)assert.ok(s.milestones[page+'-'+at]);
       assert.ok(storyPage(s,page).includes(pageLine(page,at)));
@@ -363,7 +364,7 @@ test('play across all four finales, all milestones in chapter 100 and the first 
       assert.equal(picture(s,b),'');assert.equal(b.gift,undefined);
       assert.equal(storyPage(s,page),'');
     }
-    assert.equal(s.boosts.prism,prisms+(b.gift==='prism'?1:0)+Number(s.streak===10));
+    assert.equal(s.boosts.prism,prisms+(b.gift==='prism'?1:0)+Number(level>30&&s.streak===10));
     const album=journal(s,false),bound=Math.min(CAMPAIGN_LENGTH,level);
     assert.equal((album.match(/world bound/g)||[]).length,Math.floor(bound/10));
     assert.ok(album.includes(bound.toLocaleString('en-US')+' levels won, '+totalStars(s).toLocaleString('en-US')+' stars'));

@@ -35,7 +35,8 @@ for(const [l,{kind,win}] of planned){
  // Nothing under the stamp is a boss, and the two gentle ninth levels go without.
  if(want)assert.ok(l%10);
 }
-for(const l of [29,39])assert.ok(planned.get(l).win>=87&&!toughKind(l));
+// The close ones before level 41 are still kinder than a tough file, and carry no stamp.
+for(const l of [15,19,29,35,39])assert.ok(planned.get(l).win>=70&&!toughKind(l));
 // The second thousand's wave really is there: fasteners rest, ninth cases do not.
 for(let l=1009;l<=2000;l+=10)assert.ok(!CAMPAIGN[l-1].fastener);
 console.log('Tough files in '+planned.size+' levels: '+count.peak+' peaks and '+count.hard+' hard files.');

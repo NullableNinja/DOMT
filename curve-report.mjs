@@ -41,7 +41,8 @@ writeFileSync('docs/learning-curve.md',`# The learning curve for levels 1–1,00
 
 Each new rule gets a level to itself. Two or three gentle boards use it right after, with at most one familiar rule. Then it joins the mix. The order and the reasons are in \`docs/arrivals.md\`, and the table is \`dist/arrivals.mjs\`.
 
-- One rule on a board through level 20, two through level 100, and three after that.
+- From level 11: two easy cases, a few normal ones, a close one and a breather.
+- One rule on a board through level 17, two through level 100, and three after that.
 - One showpiece in every fifty levels (148, 198, 248…) uses the whole cast.
 - One hard file in every fifty levels (126, 176, 226…) is followed by a breather.
 - Every twenty levels has a cast of four or five rules. Nothing else turns up, bosses included.
