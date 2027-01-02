@@ -23,7 +23,7 @@ The one exception to rule 1 is the age question. It has to come before anything 
 | ---: | --- | --- | --- |
 | 1 | Age question, terms | Once, before the first level | Coming |
 | 1 | Grown-ups' corner | A row in Settings, no card | Coming |
-| 1 | Who's playing? | A row in Settings. The face on the map only with two or more players | Coming |
+| 1 | Who's playing? | A row in Settings. The face on the map only with two or more players | Here |
 | 3 | Shuffle | A labeled button | Here |
 | 7 | Desk tools | Card | Here |
 | 11 | Payday, Headquarters | A stop on the path, and "World complete" leads to the first bare spot | Here |
@@ -34,7 +34,7 @@ The one exception to rule 1 is the age question. It has to come before anything 
 | 31 | Today's goals | Three ticks on the punch clock | Here |
 | 35 | Rescue | A bonus stage, then every 40 levels | Coming |
 | 37 | Case of the Week | Card | Here |
-| 37 | Event bar | Part of the Case of the Week, no card | Coming |
+| 37 | Event bar | Part of the Case of the Week, no card | Here |
 | 45 | Rush Hour | A bonus stage, then after 65, 85 and so on | Here |
 | 53 | Super Confetti and the win streak | Card | Here |
 | 80 | Hot cocoa | A gift from the boss of level 80 | Here |
