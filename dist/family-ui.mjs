@@ -18,7 +18,7 @@ export function createFamilyPages({family,people,art,modal,toast,leave,joined,ag
   page('For grown-ups',note(text)+'<label for="faSum">What is '+sum[0]+' × '+sum[1]+'?</label><input id="faSum" inputmode="numeric" autocomplete="off" maxlength="3"><button class="primary" data-action="fam-sum">Continue</button>'+plain('settings','Back'),'gate');$('faSum').focus()
  }
  function start(text=''){
-  page('Save for the family',note(text)+(ages.onlyKnown(people.on)?'<p>Sign in to the family account you started on your own phone or tablet.</p>':'<p>Sign in with your email, and every player here is saved and shows up on your other devices.</p>')+'<label for="faMail">Your email</label><input id="faMail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="254" value="'+esc(mail)+'"><button class="primary" data-action="fam-send">Email me a code</button>'+
+  page('Save for the family',note(text)+(ages.onlyKnown(people.on)?'<p>Sign in to the family account you started on your own phone or tablet.</p><p>Everybody in that account then shows up here. Players who are already here stay only on this device, unless you add them in the next step.</p>':'<p>Sign in with your email, and every player here is saved and shows up on your other devices.</p>')+'<label for="faMail">Your email</label><input id="faMail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="254" value="'+esc(mail)+'"><button class="primary" data-action="fam-send">Email me a code</button>'+
    '<p class="pp-small">We keep your email address, and for each player a face and the game. No password, no ads, no newsletter. You can delete all of it here at any time.</p>'+plain('settings','Back'),'start')
  }
  function pin(text=''){
@@ -27,10 +27,10 @@ export function createFamilyPages({family,people,art,modal,toast,leave,joined,ag
  }
  function who(text=''){
   const {here,there}=family.open;
-  page('Who is who?',note(text)+(here.length?'<p>'+(there.length?'Some players are in your account already. Is one of these the same person?':'These players go into your account.')+'</p><div class="pp-rows">'+here.map(p=>{
+  page('Who is who?',note(text)+(here.length?'<p>'+(there.length?'Some players are in your account already. Is one of these the same person?':'Who goes into your account?')+'</p><div class="pp-rows">'+here.map(p=>{
    const same=there.find(s=>s.name&&s.name===p.name)||null;
-   return '<div class="pp-row fa-who">'+face(p)+'<b>'+esc(called(p))+'<small>'+level(p.highest)+(p.young?' · Under 13':'')+'</small></b><select data-who="'+p.id+'" aria-label="'+esc(called(p))+'"><option value="new">Add to the account</option>'+there.map(s=>'<option value="'+s.id+'"'+(s===same&&!p.young?' selected':'')+'>Same as '+esc(called(s))+', '+level(s.highest).toLowerCase()+'</option>').join('')+'<option value="off"'+(p.young?' selected':'')+'>Only on this device</option></select></div>'}).join('')+'</div>':'<p>Your players come to this device now.</p>')+
-   (here.some(p=>p.young)?'<p>Players under 13 go in only if you choose it here.</p>':'')+
+   return '<div class="pp-row fa-who">'+face(p)+'<b>'+esc(called(p))+'<small>'+level(p.highest)+(p.young?' · Under 16':'')+'</small></b><select data-who="'+p.id+'" aria-label="'+esc(called(p))+'"><option value="new">Add to the account</option>'+there.map(s=>'<option value="'+s.id+'"'+(s===same&&!p.waits?' selected':'')+'>Same as '+esc(called(s))+', '+level(s.highest).toLowerCase()+'</option>').join('')+'<option value="off"'+(p.waits?' selected':'')+'>Only on this device</option></select></div>'}).join('')+'</div>':'<p>Your players come to this device now.</p>')+
+   (here.some(p=>p.waits)?'<p>Nobody goes into the account unless you choose it here. “Only on this device” changes nothing for them.</p>':'')+
    '<label class="fa-check"><input id="faNames" type="checkbox"'+(family.names?' checked':'')+'><span>Save nicknames too<small>Otherwise only the face is saved, and nicknames stay on this device.</small></span></label><button class="primary" data-action="fam-arrange">'+(here.length?'Save to my account':'Continue')+'</button>'+(here.length?'<p class="pp-small">You say yes for every player you add.</p>':''),'who')
  }
  function account(text=''){

@@ -58,7 +58,7 @@ Hidden until `ACCOUNTS` in `dist/family.mjs` is `true`. With it off, no row appe
 3. "Who is who?": for each player on this device, add to the account, same as somebody already in it, or only on this device. Nicknames are off until ticked.
 4. The account page: who is in it, take out (asked twice, 30 days to put back), nicknames on or off, sign out here or on every device, delete the account (asked twice, at once). Somebody who was taken out can be deleted at once, too.
 
-On a new phone everybody arrives after signing in. A game that has not finished level 1 makes room for them. Players of 13 and over who are added later join by themselves once they have finished a level. The others wait on the account page until they are added.
+On a new phone everybody arrives after signing in. A game that has not finished level 1 makes room for them. Players of 16 and over who are added later join by themselves once they have finished a level. The others wait on the account page until they are added.
 
 ## Age groups
 
@@ -66,7 +66,7 @@ On a new phone everybody arrives after signing in. A game that has not finished 
 
 - Only somebody in the group `grown` (16 and over) is offered the sign-in. No answer is no yes: with `createAges({ask})` the age question comes first, without it there is no sign-in.
 - If somebody under 16 was on the device before that player, a "grown-up" who came later may be the same child with another answer. They can sign in to an account that exists, which takes the grown-up's mailbox, but not start one. So a family begins on the grown-up's own phone, and the children's tablet joins afterwards.
-- A player under 13 starts at "only on this device" and goes up only when the grown-up chooses it. They never join by themselves. The same goes for players nobody has asked yet, once the account is set up.
+- Only a player known to be 16 or over, on a device where nobody under 16 came before them, starts at "add to the account" and joins by themselves later. Everybody else starts at "only on this device" and goes up only when the grown-up chooses it.
 - The age group is never sent. On another device the question comes again.
 
 ## How it works

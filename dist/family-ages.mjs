@@ -7,7 +7,7 @@ import {keyOf,people as here} from './people.mjs';
 // `ask(then)`, if given, puts the age question to whoever plays now and then runs `then`.
 export function createAges({storage=globalThis.localStorage,ask=null,people=here}={}){
  const group=id=>{try{const g=JSON.parse(storage.getItem(keyOf(id)+'-age-v1'))?.group;return ['child','teen','grown'].includes(g)?g:null}catch{return null}};
- return {
+ const ages={
   group,ask,
   // An email address is asked of grown-ups only, and no answer is no yes.
   maySignIn:id=>group(id)==='grown',
@@ -18,8 +18,10 @@ export function createAges({storage=globalThis.localStorage,ask=null,people=here
    return !me||all.some(p=>p.id!==id&&p.at<=me.at&&['child','teen'].includes(group(p.id)))
   },
   // Goes into the account without a question. Everybody else waits until the grown-up adds them.
-  joinsAlone:id=>['teen','grown'].includes(group(id)),
-  // Under 13 the choice starts at "only on this device".
-  needsYes:id=>group(id)==='child'
- }
+  joinsAlone:id=>!ages.needsYes(id),
+  // For everybody else the choice starts at "only on this device".
+  needsYes:id=>group(id)!=='grown'||ages.onlyKnown(id),
+  young:id=>['child','teen'].includes(group(id))
+ };
+ return ages
 }

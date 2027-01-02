@@ -173,7 +173,7 @@ export function createFamily({people,build,storage,knocking=knock,send=call,now=
   has:local=>!!read().links[local],
   exchange:exchangeFor(people.on),
   // Who still has to be asked about, and who in the account they could be.
-  get open(){const d=read(),taken=Object.values(d.links);return {here:unlinked(d).map(p=>({...p,highest:game(p.id).highest,young:ages.needsYes(p.id)})),there:(list||[]).filter(p=>!p.gone&&!taken.includes(p.id))}},
+  get open(){const d=read(),taken=Object.values(d.links);return {here:unlinked(d).map(p=>({...p,highest:game(p.id).highest,young:ages.young(p.id),waits:ages.needsYes(p.id)})),there:(list||[]).filter(p=>!p.gone&&!taken.includes(p.id))}},
   get list(){const d=read();return (list||[]).map(p=>{const local=Object.keys(d.links).find(l=>d.links[l]===p.id&&people.list.some(q=>q.id===l))||'';return {...p,local,highest:local&&game(local)?.highest||p.highest}})},
   // Players who stay on this device only.
   get out(){const d=read();return people.list.filter(p=>!d.links[p.id]&&(d.off.includes(p.id)||!fresh(game(p.id))))},
