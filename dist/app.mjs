@@ -114,7 +114,7 @@ import {paceOf} from './level-numbers.mjs';
 import {foldOpen,newFold} from './curriculum.mjs';
 import {foldDemo,playFoldDemo,FOLD_ICON} from './fold-art.mjs';
 import {firstFold,foldIcon,foldWait,foldRule,foldAsk,foldConfirms,foldEnds,foldSwipe,foldSay,foldRow,paintFold,guideFold,openFold,skipFold,notedFold,metFold} from './folds.mjs';
-import {returnNote} from './reunion.mjs';
+import {returnNote,choiceNote} from './reunion.mjs';
 import {bonusBoard,bonusInfo} from './bonus.mjs';
 import {isRush,rushHere,rushBoard,rushInfo,afterRushMove,closeRush,fileRush} from './rush.mjs';
 import {isRescue,rescueHere,rescueBoard,sceneOf as rescueScene,afterRescueMove,fileRescue,timeUp,triesOf} from './rescue.mjs';
@@ -1503,7 +1503,8 @@ function openLevel(s){
   hangCard($('modal'),{moving:bossMotion()});playDemo($('modal'),bossMotion());playFoldDemo($('modal'),bossMotion());$('modal').querySelector('.dk-go')?.focus({preventScroll:true});
   return true;
  }
- opening.shown=s.level===1&&!s.pass?[...opening.keys]:[];
+ const choice=journey?choiceNote(s,save.seen):[];
+ opening.shown=s.level===1&&!s.pass?[...opening.keys]:choice.length?['spare']:[];notes.unshift(...choice);
  callOut(s,openingCall(s,goals,goalArt,notes[0]||(s.concept?goals[0].detail:''),save.mode==='journey'?rowTag(save):''),notes.length||s.concept);
  return true;
 }

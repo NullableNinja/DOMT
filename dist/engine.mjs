@@ -254,6 +254,8 @@ function placeObstacles(s,recipe,page){
    if(recipe.id==='windows')v+=(4-neighbors(s,i).length)*1.4;
    if(recipe.id==='workshop'||recipe.id==='foil')v-=Math.abs(r-mid)*.35+Math.abs(c-mid)*.35;
    if(page?.pattern)v+=arrange(page.pattern,r,c,s.n,type);
+   // Where matches seldom come by: at the rim, in corners and beside holes.
+   if(page?.away)v+=page.away*((4-neighbors(s,i).length)*.9+Math.max(Math.abs(r-mid),Math.abs(c-mid))*.25);
    return {i,v};
   }).sort((a,b)=>b.v-a.v);
   let i=scored[0].i,extra={};
@@ -265,7 +267,8 @@ function placeObstacles(s,recipe,page){
    const open=neighbors(s,i).find(j=>!reserve(s,j)&&(type==='desk'?Math.abs(j-i)===s.n:Math.abs(j-i)===1));
    if(open!=null)s.reserved.push(open);
   }
-  put(s,i,type,s.boss===null&&!page?.scenery,extra);
+  // `only` names the one kind that is the job. Everything else is just in the way.
+  put(s,i,type,s.boss===null&&!page?.scenery&&(!page?.only||type===page.only),extra);
  }
 }
 // Variants from here up re-deal the board in today's campaign, not the older catalog.
@@ -294,7 +297,7 @@ export function makeLevel(level,variant=0,options={}){
  // Boss recipes may alter terrain but never require noncombat objective completion.
  let n=shape.n,s={schema:2,level,variant,n,rng:(Math.imul(level,2654435761)+Math.imul(variant+(page?.seed||0),1717987))>>>0,colors:page?.colors||6,mask:[...shape.mask],tiles:[],obstacles:Array(n*n).fill(null),moves:recipe.moves,initialMoves:0,goals:[],score:0,turn:0,boss,bossHP:0,maxHP:0,combo:0,status:'playing',shape:shape.id,recipe:recipe.id,feature,gravity:{dir:'down',rotates:false},seams:[],portals:[],current:[],patches:null,fold:null,exits:[],cargoStarts:[],reserved:[],changedHazards:[],events:[]};
  setupFeature(s,feature,page?.parcels);
- if(page?.extra)setupFeature(s,page.extra);
+ if(page?.extra)setupFeature(s,page.extra,page.parcels);
  // Obstacles beside clips, tickets and the like leave the middle free for the marks.
  const kept=page?.fastener&&page.set?[30,31,32,39,40,41,48,49,50].filter(i=>!s.reserved.includes(i)):[];
  s.reserved.push(...kept);
@@ -324,6 +327,8 @@ export function makeLevel(level,variant=0,options={}){
    const colors=Array.from({length:s.colors},(_,c)=>c);
    for(let k=0;k<page.collect;k++)goal(s,'color',page.collection,{c:colors.splice(Math.floor(rng(s)*colors.length),1)[0]});
   }else if(page?.collectFoil||feature==='collect'||feature==='wind'||feature==='portals'||feature==='current'||feature==='press'||feature==='spread')goal(s,'color',level===1&&!page?.collection?10:page?.collection?page.collection:page?Math.min(28,13+Math.floor(level/4)):18+Math.min(14,Math.floor(level/7)),{c:level===1?0:Math.floor(rng(s)*s.colors)});
+  // About one in six may stay where the last one would be a hunt.
+  if(page?.spare)obstacleCount-=Math.round(obstacleCount/6);
   if(obstacleCount)goal(s,'obstacles',obstacleCount);
   if(s.fold)goal(s,'unfold',1);
   if(s.seams.length)goal(s,'seams',s.seams.length);
@@ -402,11 +407,14 @@ function target(s,i,exclude=new Set()){
  const seams=new Set((s.seams||[]).filter(e=>e.hp>0).flatMap(e=>[e.a,e.b]));
  const color=s.goals.find(g=>g.kind==='color'&&g.done<g.total)?.c;
  const mail=new Set(markAims(s));
+ // Where some may stay, a plane takes one it can finish and leaves the tough ones.
+ const easy=mayStay(s)>0;
  let top=-1,best=[];
  for(const j of choices){
   const o=s.obstacles[j];
   let weight=o?.type==='permit'?150:o?.type==='flap'?105:o?.goal?100:cargoLanes.has(j)?85:seams.has(j)?75:o?60:s.tiles[j]?.c===color?45:1;
-  if(o?.goal&&['foil','pod','press','cache','crease','vault','receipt','audit'].includes(o.type))weight+=9;
+  if(easy&&o?.goal)weight-=Math.min(8,2*(o.hp-1));
+  else if(o?.goal&&['foil','pod','press','cache','crease','vault','receipt','audit'].includes(o.type))weight+=9;
   if(o&&cargoLanes.has(j))weight+=10;
   if(mail.has(j))weight+=95;
   if(weight>top){top=weight;best=[]}
@@ -422,12 +430,12 @@ function payloadTarget(s,source,exclude,type){
  const seams=new Set((s.seams||[]).filter(e=>e.hp>0).flatMap(e=>[e.a,e.b]));
  const route=new Set();
  for(const [i,t] of s.tiles.entries())if(t?.cargo)for(let j=i+s.n;s.mask[j];j+=s.n)route.add(j);
- const mail=new Set(markAims(s));
+ const mail=new Set(markAims(s)),easy=mayStay(s)>0;
  const value=j=>{
   const o=s.obstacles[j];
   if(mail.has(j))return 90;
   return o?.type==='permit'||o?.type==='flap'?140:o?.goal?
-   (['vault','foil','receipt','audit'].includes(o.type)?110:85):
+   (easy?87-2*Math.min(6,o.hp):['vault','foil','receipt','audit'].includes(o.type)?110:85):
    route.has(j)?70:seams.has(j)?60:s.tiles[j]?.c===goalColor&&goalColor!==undefined?40:
    s.tiles[j]?.p&&!exclude.has(j)?30:o?15:s.tiles[j]?.cargo?0:1;
  };
@@ -548,7 +556,24 @@ function combine(s,a,b,p,q){
  }
  return {set:[...set],initialFX:fx};
 }
-function addGoal(s,kind,n=1){let g=s.goals.find(x=>x.kind===kind);if(g)g.done=Math.min(g.total,g.done+n)}
+function addGoal(s,kind,n=1){
+ const g=s.goals.find(x=>x.kind===kind);if(!g)return;
+ g.done=Math.min(g.total,g.done+n);
+ // Whatever is left may stay. Nothing aims at it any more.
+ if(kind==='obstacles'&&g.done>=g.total)for(const o of s.obstacles)if(o?.goal)o.goal=false;
+}
+// How many obstacles may stay: the board holds these on top of what its goal asks for.
+export function mayStay(s){
+ const g=s.goals.find(x=>x.kind==='obstacles');
+ return g?Math.max(0,s.obstacles.filter(o=>o?.goal).length-(g.total-g.done)):0;
+}
+// Layers still to break, counting only the easiest obstacles the goal needs.
+const powerOnly=new Set(['foil','vault']);
+function layersLeft(s){
+ const g=s.goals.find(x=>x.kind==='obstacles'),hard=o=>o.hp+(powerOnly.has(o.type)?9:0);let all=s.obstacles.filter(o=>o?.goal&&o.type!=='permit');
+ if(mayStay(s))all=all.sort((x,y)=>hard(x)-hard(y)).slice(0,g.total-g.done);
+ return all.reduce((n,o)=>n+o.hp,0);
+}
 function recordEvent(s,type,indices,detail=''){s.events??=[];s.events.push({type,indices,detail})}
 const directOnly=new Set(['laminate','glue','staple','ink','wax','slime','frost','crease',
  'memo','payroll','spotlight','carbon','blackout','bubble','magnet']);
@@ -1276,7 +1301,7 @@ export function ideas(s,count=4){
  const ranked=[];
  for(const m of legalMoves(s)){let r=move(s,m.a,m.b,{record:false});if(!r.valid)continue;let v=(r.state.score-s.score)*.1+(s.bossHP-r.state.bossHP)*6+(r.state.status==='won'?100000:0);
  for(let j=0;j<s.goals.length;j++)v+=(r.state.goals[j].done-s.goals[j].done)*(s.goals[j].kind==='obstacles'?45:s.goals[j].kind==='concept'?5000:20);
- let hp=x=>x.obstacles.reduce((n,o)=>n+(o?.type==='permit'?o.hp*15:o?.goal?o.hp:0),0);v+=(hp(s)-hp(r.state))*12;
+ let hp=x=>x.obstacles.reduce((n,o)=>n+(o?.type==='permit'?o.hp*15:0),layersLeft(x));v+=(hp(s)-hp(r.state))*12;
  const distance=x=>x.tiles.reduce((n,t,i)=>{if(!t?.cargo)return n;let exits=x.exits||[];if(!exits.length)return n;let [ar,ac]=coords(x,i);return n+Math.min(...exits.map(j=>{let [br,bc]=coords(x,j);return Math.abs(br-ar)+Math.abs(bc-ac)*2}))},0);
  v+=(distance(s)-distance(r.state))*16+(markProgress(r.state)-markProgress(s))*600;
  v+=r.state.tiles.filter(t=>t?.p).length*4;

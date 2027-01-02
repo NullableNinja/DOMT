@@ -21,10 +21,17 @@ import {policy,actionTime} from './play-policy.mjs';
 import {rocketSpoils} from './rocket-cost.mjs';
 
 const PIP=2,CAP=46,SPARE=1,budgets=[...first,...second],FLOOR=.58,LAST=SETTLED,debuts=Object.fromEntries(introductions);
+// Up to here the moves are fitted to a child (kid.mjs) and the endings are mended (tune-ending.mjs).
+export const FRIENDLY=+process.env.FRIENDLY||300;
 // What a level should feel like: win rate, most moves left in a typical win (as a
 // share of the budget), and the budget to build it around.
 export function target(level,kind,quick=false){
  const easy=['debut','practice','rest','opener','gift'].includes(kind);
+ // Casual, and for kids too. From 41 on a loss is an exception, and tough means one in five.
+ if(level>40&&level<=FRIENDLY){
+  const [low,high,left]=quick?[.92,.98,.55]:easy?[.92,.985,.38]:{peak:[.74,.84,.25],hard:[.71,.81,.23],climb:[.79,.88,.28],talk:[.86,.95,.31],boss:[.72,.82,.15]}[kind]||[.85,.94,.31];
+  return {low,high,aim:(low+high)/2,left,moves:quick?[8,20]:[18,30],quick};
+ }
  // Clips, tickets and the like are one goal and a lot of luck. They are short, and they are the breather.
  if(quick)return {low:.90,high:.96,aim:.93,left:.50,moves:[8,20],quick};
  if(level<=10)return {low:.95,high:1,aim:.97,left:.40,moves:[11,17]};
@@ -79,7 +86,7 @@ export function at(runs,moves){
  return {win:wins.length/rows.length,left:wins.length?median(wins)/moves:0,used:wins.length?moves-median(wins):0,close:wins.filter(n=>n<=3).length/(wins.length||1),early:wins.filter(n=>moves-n<6).length/(wins.length||1),time:median(rows.map(r=>r.time))};
 }
 // The built-in hint must finish, show a boss's second phase and earn any gold seal.
-function hint(opening){
+export function hint(opening){
  let s=copy(opening),need=0,struck=false;const order=orderFor(s);
  while(s.status==='playing'){
   const m=suggest(s);if(!m)return Infinity;
