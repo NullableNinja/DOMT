@@ -47,7 +47,8 @@ details[open]>summary::after{transform:translateY(4px) rotate(225deg)}
 .cw-issue summary::after{content:"";flex:none;width:9px;height:9px;margin:-4px 2px 0 auto;border:solid currentColor;border-width:0 3px 3px 0;transform:rotate(45deg)}
 .cw-issue .cw-art{flex:none;width:48px;height:48px}.cw-issue summary b{display:block;font:800 20px/1.1 var(--title-font)}.cw-issue summary small{font-size:14px;font-weight:700;color:var(--dye2)}
 #app .cw-issue>p{padding:0 16px 12px;font-size:16px;color:var(--dye)}.cw-issue .cw-tale{padding:0 14px 16px}.cw-issue .cw-tale .creature{width:50px;height:50px}#app .cw-issue>.cw-later{font-size:14px;color:var(--dye2)}
-@media(max-width:350px){.cw-card h3{font-size:22px!important}.cw-big{width:60px;height:60px}.cw-say .creature{width:50px;height:50px}#app .cw-say p{font-size:15px}@media(max-height:740px) and (max-aspect-ratio:1/1){#modal .cw-line{padding-block:4px;font-size:14px;line-height:1.2}.cw-line .cw-art{width:26px;height:26px}}
+@media(max-width:350px){.cw-card h3{font-size:22px!important}.cw-big{width:60px;height:60px}.cw-say .creature{width:50px;height:50px}#app .cw-say p{font-size:15px}}
+@media(max-height:740px) and (max-aspect-ratio:1/1){#modal .cw-line{padding-block:4px;font-size:14px;line-height:1.2}.cw-line .cw-art{width:26px;height:26px}}
 @media(max-height:520px) and (min-aspect-ratio:1/1){#modal .dk-end .cw-line{flex:1 0 100%;padding-block:3px;font-size:14px}.cw-line .cw-art{width:24px;height:24px}}
 @media(prefers-reduced-motion:no-preference){
  html:not(.still) .cw-count.bump .cw-item{animation:wp-bump .3s}
@@ -76,7 +77,7 @@ details[open]>summary::after{transform:translateY(4px) rotate(225deg)}
 .cw-next{flex:none;display:grid;place-items:center;width:28px;height:28px;font-size:28px}.cw-next>*{width:28px!important;height:28px!important;margin:0!important}
 .cw-row{display:flex;align-items:center;gap:8px;margin-top:5px}
 /* The tag on the map: what is counted, how far, and what comes next. */
-#app .cw-tag{position:absolute;z-index:7;right:max(10px,calc(50% - 262px));top:12px;display:flex;align-items:center;gap:6px;width:142px;min-height:46px;padding:4px 8px 4px 5px;border:0;border-radius:8px 23px 23px 8px;background:var(--sheet);color:var(--dye);box-shadow:0 3px 0 var(--edge),0 8px 14px #0e071359;cursor:pointer}
+#app .cw-tag{position:absolute;z-index:7;right:max(14px,calc(50% - 266px));top:calc(66px + env(safe-area-inset-top));display:flex;align-items:center;gap:6px;width:142px;min-height:46px;padding:4px 8px 4px 5px;border:0;border-radius:8px 23px 23px 8px;background:var(--sheet);color:var(--dye);box-shadow:0 3px 0 var(--edge),0 8px 14px #0e071359;cursor:pointer}
 .cw-tag .cw-art{flex:none;width:34px;height:34px}#app .cw-tag:active{transform:translateY(2px);box-shadow:0 1px 0 var(--edge)}
 /* The card: one large line for now, one strip for the whole week. */
 #app .cw-card .cw-how{font-size:17px;font-weight:700;color:var(--dye)}.cw-how b{font-weight:900}
@@ -113,4 +114,5 @@ details[open]>summary::after{transform:translateY(4px) rotate(225deg)}
 }
 #modal .cw-line .cw-row{margin-top:3px}#modal .cw-line .cw-next{width:26px;height:26px;font-size:26px}#modal .cw-line .cw-next>*{width:26px!important;height:26px!important}
 .cw-note .cw-row{margin-top:3px}
-@media(max-height:620px){#app .cw-tag{top:8px;width:120px;min-height:44px}.cw-tag .cw-art{width:30px;height:30px}}
+@media(max-width:350px){#app .cw-tag{top:calc(60px + env(safe-area-inset-top));width:106px;min-height:44px;gap:4px}.cw-tag .cw-art{width:28px;height:28px}.cw-tag .cw-next,.cw-tag .cw-next>*{width:24px!important;height:24px!important;font-size:24px}}
+@media(max-height:520px) and (min-aspect-ratio:1/1){#app .cw-tag{top:66px;right:14px;width:170px}}

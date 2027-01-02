@@ -46,7 +46,7 @@ export const TREASURES=[...list([
  ['fish','Goldfish',4000,'Head of Water Cooler Talk.'],
  ['gramophone','Gramophone',6500,'Plays one song. Plays it well.'],
  ['statue','Golden Pip',25000,'Pip says it is not too much.']
-]),...[...KEEPSAKES,...SEASON_KEEPS].map(x=>({...x,cost:1,at:Infinity,won:true}))];
+]),...KEEPSAKES.map(x=>({...x,cost:1,at:Infinity,won:true})),...SEASON_KEEPS.map(x=>({...x,cost:1,at:Infinity}))];
 export const UPGRADES=list([
  ['express','Express stamps',2500,'First class, both ways.','Every courier trip takes a quarter less time.'],
  ['again','Return tickets',4000,'The courier kept a bag packed.','Collect a trip and send the same courier straight back with one tap.'],

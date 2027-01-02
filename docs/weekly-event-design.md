@@ -23,12 +23,12 @@ Case of the Week keeps its story and gains a ladder. Each week the story's item 
 
 | What you do | Found per board | Stories |
 | --- | --- | --- |
-| Clear flames, drops, bolts, leaves or moons | about 48 | candle, teabag · milk, duck, snail · mug, bulb · leaf, acorn · cookie, glove |
+| Clear flames, drops, bolts, leaves or moons | about 50 | candle, teabag · milk, duck, snail · mug, bulb · leaf, acorn · cookie, glove |
 | Make Rockets | 4 | note, bell, pin |
 | Make Airplanes | 3 | sock, umbrella |
 | Make Poppers or Fans | 4 | button, sandwich |
 | Set off power-ups | 14 | band, hat |
-| Clear obstacles | 8 | clip, key, spoon, pencil |
+| Clear obstacles | 9 | clip, key, spoon, pencil |
 
 Amounts are boards multiplied by that rate, so a Rocket week is as long as a flame week. Measured at levels 30, 150, 700, 3,000 and 6,000 with `weekly-sim.mjs`.
 
@@ -54,7 +54,19 @@ Amounts are boards multiplied by that rate, so a Rocket week is as long as a fla
 - Somebody who owns the keepsake gets 200 coins for that rank. With all six rosettes, rank 14 pays 150.
 - Until pets open, a gem rank also pays 50 coins, because the player has not met gems yet.
 
-WEEKTABLE
+- After rank 24 every eight boards more pay 60 coins, until Sunday night, so there is always a next prize.
+
+## What a week brings
+
+400 simulated weeks for each cell, from 150 boards played by the tuning player. Casual wins 15 new levels a week, regular 40, keen 98. "Rank" is the middle result.
+
+| Player | Level 30 | Level 150 | Level 700 | Level 3,000 | Takes home at level 700 |
+| --- | --- | --- | --- | --- | --- |
+| Casual | 11 | 12 | 12 | 13 | The story, the keepsake, 14 gems, 320 coins, 1 Scissors, 1 Head start |
+| Regular | 17 | 18 | 19 | 20 | Also a rosette, 1 Confetti: 28 gems, 500 coins |
+| Keen | 22 | 23 | 24 | 27 | Also the golden keepsake: 38 gems, 650 coins |
+
+Keen players finish all 24 before Sunday in 11% of weeks at level 700 and 63% at 3,000. That is what the coins after the last rank are for.
 
 ## Where it shows
 

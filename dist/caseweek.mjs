@@ -7,7 +7,7 @@ import {isOpen} from './schedule.mjs';
 import {weekOf} from './events.mjs';
 import {toughKind} from './tough.mjs';
 import {STORIES} from './caseweek-story.mjs';
-import {RANKS,TOP,STORY_RANK,KEEP_RANK,GOLD_RANK,KEEP_COINS,EARLY_COINS,ROSE_COINS as NO_ROSE,KEEPSAKES,SOURCES,sourceAt,sourceOf,needOf,ranksAt,fromOld,keepId,spotsIn} from './caseladder.mjs';
+import {RANKS,TOP,MOST,rankPrize,STORY_RANK,KEEP_RANK,GOLD_RANK,KEEP_COINS,EARLY_COINS,ROSE_COINS as NO_ROSE,KEEPSAKES,SOURCES,sourceAt,sourceOf,needOf,ranksAt,fromOld,keepId,spotsIn} from './caseladder.mjs';
 
 const localDay=(d=new Date())=>Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000;
 export const thisWeek=(day=localDay())=>weekOf(day);
@@ -44,7 +44,7 @@ export function validCase(b){
  return c===undefined||plain(c)&&Object.keys(c).every(k=>['weeks','roses','news'].includes(k))&&int(c.roses,63)&&(c.news===undefined||int(c.news,7))&&
   plain(c.weeks)&&Object.entries(c.weeks).every(([k,w])=>/^(0|[1-9][0-9]{0,5})$/.test(k)&&plain(w)&&Object.keys(w).every(k=>'nprtkq'.includes(k))&&
    int(w.n,1e6)&&int(w.p,STEPS.length)&&(!w.p||w.n>=STEPS[w.p-1][0])&&
-   (isNew(w)?int(w.t,SOURCES.length-1)&&int(w.k,1e7)&&int(w.q,TOP)&&w.k>=w.q:w.t===undefined&&w.k===undefined)&&
+   (isNew(w)?int(w.t,SOURCES.length-1)&&int(w.k,1e7)&&int(w.q,MOST)&&w.k>=w.q:w.t===undefined&&w.k===undefined)&&
    (w.r===undefined||(w.p===STEPS.length||w.q>=ROSE_RANK)&&int(w.r,5)&&!!(c.roses&2**w.r)));
 }
 export function keepsCase(a,b){
@@ -60,7 +60,7 @@ export const nextRose=(b,week=thisWeek())=>{for(let k=0;k<6;k++){const i=(week+k
 // What a prize really is for this player: coins when the keepsake or every rosette is already owned.
 const owned=(s,id)=>!!s.rewards?.treasures?.[id];
 export function prizeFor(s,t,week,r,w={}){
- const p=RANKS[r-1][1];
+ const p=rankPrize(r);
  if(p.keep){const id=keepId(t,p.keep===2);return owned(s,id)&&!(w.q>=r)?{coins:KEEP_COINS}:{...p,id}}
  if(p.rose)return w.r===undefined&&nextRose(s.benefits,week)<0||w.p>=STEPS.length?{coins:NO_ROSE}:p;
  return p.gems&&!isOpen(s,'pets')?{coins:EARLY_COINS}:p;
@@ -68,7 +68,7 @@ export function prizeFor(s,t,week,r,w={}){
 // Each rank is paid once, the moment it is reached.
 function pay(s,week,w){
  const out=[];
- while(w.q<TOP&&w.k>=needOf(w.t,w.q+1)){
+ while(w.q<MOST&&w.k>=needOf(w.t,w.q+1)){
   const r=w.q+1,prize=prizeFor(s,w.t,week,r,w);w.q=r;
   give(s,week,w,prize);out.push({...prize,rank:r});
  }
@@ -127,7 +127,7 @@ export const storyHalf=w=>isNew(w)?w.q>=5:w.n>=18;
 // n: found, total: the story's share, q: ranks reached, need: items for the next one, prize: what it is.
 export const caseView=(s,day=localDay())=>{
  const week=thisWeek(day),w=s.benefits?.case?.weeks[week],x=w&&isNew(w)?w:{...fresh(week),...(w?fromOld(sourceOf(storyAt(week)),w.n):{})};
- const q=x.q,done=q>=TOP;
+ const q=x.q,done=q>=MOST;
  return {week,story:storyAt(week),t:x.t,source:sourceAt(x.t),n:x.k,total:needOf(x.t,STORY_RANK),q,from:q?needOf(x.t,q):0,need:done?0:needOf(x.t,q+1),
   prize:done?null:prizeFor(s,x.t,week,q+1,x),done,rose:x.r,w:x,rerun:isRerun(week)};
 };
