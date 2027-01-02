@@ -39,3 +39,10 @@ main:has(:is(.dk-call,.mk-tag.callout,.pl,.fo-tip)) .br-tip{display:none}
 @media(prefers-reduced-motion:no-preference){html:not(.still) .br-tip{animation:pl-in .34s .5s cubic-bezier(.2,1.5,.4,1) backwards}html:not(.still) .br-places .mine .gem{animation:gifted .3s cubic-bezier(.3,1.6,.5,1)}}
 /* On its side a phone shows choices beside the result (results.css), in lower rows. */
 @media(max-height:520px) and (min-aspect-ratio:1/1){.br-row small{display:none}.br-row .br-bag{width:32px;height:32px}}
+/* While Bring is there, a sideways phone gives the coworker a line of its own. The skill's name is never cut. */
+@media(max-height:520px) and (min-aspect-ratio:1/1){
+ .dk .dk-crew.with-more{grid-template-columns:1fr 1fr;gap:6px}.dk .dk-crew.with-more>.dk-mate{grid-column:1/-1;min-height:46px}.dk .dk-crew.with-more>:is(.dk-more,.dk-hint){width:auto;min-height:44px}
+ .dk .with-more>.br-chip{display:flex;align-items:center;justify-content:center;gap:5px}.dk .br-chip .br-bag{width:24px;height:24px;margin:0}
+ .with-more>.dk-mate.full .dk-gauge{display:none}.with-more>.dk-mate b{white-space:normal}
+ .dk-kit:has(.with-more) .dk-tool{min-height:50px}.dk-kit:has(.with-more){gap:6px}.dk-kit:has(.with-more) .dk-tools{gap:6px}
+}
