@@ -24,7 +24,7 @@ The bonus stage after levels 35, 75, 115, 155 and so on. Memo, the mail bird, is
 - **The last third** (23 seconds): the friend looks worried and braces himself more often, and the clock ticks softly every two seconds, in the last ten every second.
 - **No clock:** 36 moves, a step for every three, and a good match gives one back. It is the same switch as for Rush Hour, kept on the device for each player (`clockFor` in `rush-ui.mjs`).
 - **No match left:** Memo shakes the pile, for free. If no order of the pieces helps, one becomes a popper.
-- **Too late:** a bump, a sneeze, and "So close!". Nothing is lost. "Once more" starts with 18 cleared, the third time with 36. Going on is always possible.
+- **Too late:** a bump, a sneeze, and "So close!". Nothing is lost. "Once more" starts with 18 cleared, the third time with 36. After the second loss "without a clock" is the first choice, with the same head start. Going on is always possible.
 - **The end** is prouder the more time was left. The prize is not.
 - **60 coins,** once, for everybody who gets there.
 
