@@ -12,7 +12,7 @@ export const FACES=[0,1,2,3,5,6,8,10,11,13,16,20];
 const tail=id=>id===BASE?'':'~'+id;
 export const keyOf=id=>FIRST+tail(id);
 // What lies beside a save. The two totals belong to the device, not to a person, so they are not listed.
-const BESIDE=['','-recovery','-backup','-notes','-sync-v1','-code-v1','-safe-v1','-place-v1','-repairs-v1','-age-v1','-clock-v1'];
+const BESIDE=['','-recovery','-backup','-notes','-sync-v1','-code-v1','-safe-v1','-place-v1','-repairs-v1','-age-v1','-clock-v1','-slow-v1'];
 const LOOSE=['unfolded-news-v1','unfolded-page-v1','unfolded-season-v1','unfolded-shape-v1','unfolded-visit-v1','unfolded-makes-v1','unfolded-games-v1','unfolded-playtime-v1'];
 const plain=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
 const time=n=>Number.isSafeInteger(n)&&n>0?n:0;
@@ -106,4 +106,5 @@ export function createPeople({storage,now=Date.now}={}){
 }
 // The one this page runs with. Modules with a small memory of their own ask it for their key.
 export const people=createPeople();
-export const slot=name=>people.slot(name);
+// With an id: the same memory of somebody in particular.
+export const slot=(name,id)=>id?name+tail(id):people.slot(name);

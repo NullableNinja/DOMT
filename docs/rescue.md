@@ -18,7 +18,7 @@ The bonus stage after levels 35, 75, 115, 155 and so on. Memo, the mail bird, is
 - **Nothing falls in from above.** The stack is nine wide and seven high. Six more rows wait under the floor: when every column has run down by one, a row comes up from below. A single stack of 63 was gone after 5 to 8 moves, over before anything can happen.
 - **104 to clear.** Every piece that leaves counts one. A column that is empty to the bottom is a drain: it stays open, and each one counts one more per move.
 - **Seventy seconds.** The clock starts with the first swipe and stands still while things fall, behind a card and in the background.
-- **Looking around is allowed.** After four seconds without a match the friend holds the cabinet, and the clock runs at a quarter of its speed until the next move. Its disc turns green meanwhile.
+- **Looking around is allowed.** After four seconds without a match the friend holds the cabinet, and the clock runs at a quarter of its speed until the next move. Its disc turns green meanwhile, and the very first time it is said: "Take your time. The clock slows down." Once for each player (`-slow-v1` beside the save).
 - **A match gives time back,** the more the nearer the cabinet is. Plain, good (four or more, or a chain), big: 0, 1, 2 seconds until half time, growing to 4, 10, 14 at the last moment.
 - **The cabinet** has twelve steps. The first ones are quicker than the last.
 - **The last third** (23 seconds): the friend looks worried and braces himself more often, and the clock ticks softly every two seconds, in the last ten every second.
@@ -74,6 +74,8 @@ Add a row to `SCENES` in `rescue.mjs`: a boss with a sheet of six poses, a name,
 | After | Room | Who | What runs off | What comes nearer |
 | --- | --- | --- | --- | --- |
 | 35, 115, 195... | Return to Sender | Memo | Letters and parcels | A filing cabinet on wheels |
-| 75, 155, 235... (after 3.0) | Spin Cycle | The Sock Collector | Foam and odd socks | A washing machine that walks while it spins |
+| 75, 155, 235... (from 3.1) | Spin Cycle | The Sock Collector | Foam and odd socks | A washing machine that walks while it spins |
 
 ![Spin Cycle](rescue-wash.jpg)
+
+![At 320x568 and 393x852, with the line that is said once](rescue-wash-sizes.jpg)

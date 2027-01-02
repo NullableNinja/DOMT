@@ -2,7 +2,7 @@
 // the cards. See rescue.mjs for the rules and rescue-paper.mjs for the loose paper.
 import {fitClock,spareClock,TENTHS,SECONDS,HOLD,passes,tight,BREATHS,STEPS,TOTAL,PRIZE,isRescue,clocked,nearness,sceneOf,lineOf,triesOf,bestOf} from './rescue.mjs';
 import {createPaper,FULL} from './rescue-paper.mjs';
-import {rushClock} from './rush-ui.mjs';
+import {rushClock,firstSlow} from './rush-ui.mjs';
 import {bossArt,load} from './boss-art.mjs';
 import {outlined} from './outline.mjs';
 import {ICON,scraps} from './desk.mjs';
@@ -11,6 +11,8 @@ const minutes=t=>{const s=Math.ceil(t/10);return Math.floor(s/60)+':'+String(s%6
 const AROUND=2*Math.PI*17;
 // How much time was left: 2 is two fifths or more, 0 is the last moment.
 export const pride=s=>{const part=s.moves/(clocked(s)?TENTHS:BREATHS);return part>.4?2:part>.15?1:0};
+// Said once. After that the green disc is enough.
+export const SLOW='Take your time. The clock slows down.';
 export const roomLeft=s=>s.goals[0].total-s.goals[0].done;
 
 /* ---- Pictures ---- */
@@ -60,7 +62,7 @@ export function createRescue(host){
  }
  const rest=s=>tight(s)?'hurt':'idle';
  // He puts himself against it while somebody thinks.
- const brace=()=>{bored=0;push();document.querySelector('.rs-clock')?.classList.add('held')};
+ const brace=()=>{bored=0;push();if(firstSlow())host.say(SLOW);document.querySelector('.rs-clock')?.classList.add('held')};
  function look(to,ms=0){
   clearTimeout(back);const art=q('.rs-friend .boss-art');if(art&&pose!==to){pose=to;art.dataset.pose=to}
   if(ms)back=setTimeout(()=>{if(!ended&&on())look(rest(host.state()))},ms);

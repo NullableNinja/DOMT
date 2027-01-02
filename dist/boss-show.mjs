@@ -5,6 +5,7 @@ import {BOSSES} from './office.mjs';
 import {BIG,bigBoss} from './big-bosses.mjs';
 import {bossAt} from './boss-order.mjs';
 import {stick} from './sticks.mjs';
+import {saying} from './quiet.mjs';
 
 /* ---- What each of them looks like ---- */
 // trim: the color of his card and its shadow. hand: what he holds on with, its color and the shade of its folds.
@@ -125,7 +126,7 @@ export function hush(){bubble?.remove();bubble=null}
 // He speaks above his name, or under his card where that stands beside the board. His health, the line below it and
 // every piece stay in sight, and his next hit cuts him short.
 export function say(hud,text){
- const at=hud?.querySelector('.boss-text'),root=hud?.closest('.dk');hush();if(!text||!at||!root)return;
+ const at=hud?.querySelector('.boss-text'),root=hud?.closest('.dk');hush();if(!text||!at||!root||saying())return;
  const r=at.getBoundingClientRect(),bar=(at.querySelector('.hpbar')||at).getBoundingClientRect(),card=hud.getBoundingClientRect(),board=root.querySelector('#board')?.getBoundingClientRect(),desk=root.getBoundingClientRect(),el=bubble=document.createElement('p'),beside=board&&card.right<=board.left+4;
  el.className='bs-say'+(text.length>34?' long':'')+(beside?' beside':'');el.setAttribute('aria-hidden','true');el.textContent='“'+text+'”';
  el.style.cssText=beside?'left:'+(card.left-desk.left+6)+'px;top:'+(card.bottom-desk.top+12)+'px;width:'+(card.width-12)+'px':'left:'+(r.left-desk.left-4)+'px;bottom:'+(desk.bottom-bar.top+5)+'px;width:'+(r.width+8)+'px';

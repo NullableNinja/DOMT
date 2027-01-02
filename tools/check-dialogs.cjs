@@ -6,6 +6,7 @@
 //   node tools/check-dialogs.cjs --part 2/4      a quarter of it
 //   node tools/check-dialogs.cjs --only bring    groups or dialogs whose name has this in it
 //   node tools/check-dialogs.cjs --only map      the map: what is next stands clear, and the painting has no gap
+//   ... --top                                    on a small phone, does each sheet open at its top, also after a long one?
 //   ... --shots <folder>                         a picture of each fault
 //   ... --every                                  a picture of every dialog at every size
 //   ... --theme light   --dist <folder>   --sizes 320x568,852x393
@@ -81,7 +82,7 @@ const LOOKS=[
   ['rescue','playBonus(3,false)'],['rescue-pause','playBonus(3,false);closeModal();openPause()'],['rescue-won','playBonus(3,false);'+end(true)],['rescue-lost','playBonus(3,false);'+end(false)],['rush','playBonus(4,false)'],['rush-pause','playBonus(4,false);closeModal();openPause()'],['stars-left',act('stars-left',{near:100})]]],
  ['rare',136,{coins:9000,settings:{training:true}},[
   ['new-on-board',level(136)+';busy=false;closeModal();save.settings.training=true;save.seen={};opening.keys=new Set;teachNew(state())'],['new-on-board-2',level(96)+';busy=false;closeModal();save.seen={};opening.keys=new Set;teachNew(state())'],
-  ['new-shift',words('Restart this shift?',{dataset:{id:'rush'}})],['more-moves-early','save.highest=136;'+level(136)+';busy=false;closeModal();{const s=state();s.turn=9;s.moves=4;s.introduced=true}'+act('more-moves')],
+  ['new-shift',words('Restart this shift?',{dataset:{id:'rush'}})],['more-moves-early','save.highest=136;'+level(136)+';busy=false;closeModal();{const s=state();s.turn=9;s.moves=4;s.introduced=true;for(const g of s.goals)g.done=g.total-2}'+act('more-moves')],['found','busy=false;closeModal();save.medals={...save.medals,0:true};save.rewards={...save.rewards,waiting:["medals-0"]};offerFind()'],
   ['mix-done','beginLab(["plane","row"]);closeModal();busy=false;{const s=state();s.status="won";s.combo=3;s.demonstrated={name:"Special delivery",pieces:34,seals:3}}showResult()'],
   ['practice-done','startSample("gold",96);closeModal();busy=false;state().status="won";state().sampleReceipt={foil:[1,2]};showResult()'],['practice-pause','startSample("gold",96);closeModal();busy=false;openPause()'],
   ['week-start','ebDemo=false;ebView="revenge";startWeek({action:"week-start",view:"revenge",stage:0,practice:0});if($("modal").hidden)showGoals(true)'],['week-goals','closeModal();busy=false;save.extras.redline={w0:true};state().introduced=true;showGoals()','same'],['week-pause','closeModal();busy=false;openPause()','same'],['week-lost','closeModal();state().status="lost";showResult()','same'],
@@ -223,21 +224,31 @@ function mapFrame(){
   await p.goto(URL,{waitUntil:'domcontentloaded'});await p.waitForFunction(()=>window.__run&&document.querySelector('.hm-play'));await p.waitForTimeout(500);
   await p.evaluate(()=>{__run('closeModal()')}).catch(()=>{});return p;
  };
- const look=async(p,name)=>{
+ const atTop=async(p,name)=>{
+  await p.waitForTimeout(450);count++;
+  const r=await p.evaluate(()=>{const m=document.querySelector('#modal'),d=m.querySelector('.dialog');if(!d||m.hidden||d.querySelector('[data-long]'))return null;const t=d.querySelector('h2')?.getBoundingClientRect();return [Math.round(m.scrollTop),Math.round(d.scrollTop),t&&t.height>2?Math.round(t.top):0]});
+  if(!r)trouble.push(name+': no dialog opened');else if(r[0]||r[1]||r[2]<0){faults.set(name+'|opens rolled down|'+r.join(' '),['320x568']);if(SHOTS)await p.screenshot({path:path.join(SHOTS,name+'-top.png')})}
+ };
+ const measure=async(p,name)=>{
   await p.waitForTimeout(250);if(await p.evaluate(()=>document.querySelector('#modal').hidden)){trouble.push(name+': no dialog opened');return}
   count++;
   // The gem news is gone after two seconds. It is put back for every size.
   const note=await p.evaluate(()=>document.querySelector('.fg-moment')?.outerHTML||'');
   for(const [w,h] of SIZES){await p.setViewportSize({width:w,height:h});for(const large of [false,true]){
    await p.evaluate(([l,note])=>{document.documentElement.classList.toggle('large',l);dispatchEvent(new Event('resize'));if(note){document.querySelector('.fg-moment')?.remove();document.body.insertAdjacentHTML('beforeend',note)}},[large,note]);await p.waitForTimeout(90);
-   const tag=w+'x'+h+(large?' Large':''),list=await p.evaluate(audit);
+   const tag=w+'x'+h+(large?' Large':''),first=await p.evaluate(audit);let list=first;
+   // A busy machine lays the page out late. Only what is still wrong half a second later is a fault.
+   if(first.length){await p.waitForTimeout(500);const again=await p.evaluate(audit);list=again.filter(([k,t])=>first.some(([j,u])=>j===k&&u===t))}
    for(const [kind,t] of list){const key=name+'|'+kind+'|'+t;if(!faults.has(key))faults.set(key,[]);faults.get(key).push(tag)}
    if(SHOTS&&(list.length||has('every')))await p.screenshot({path:path.join(SHOTS,name+'-'+tag.replace(' ','-')+'.png')});
   }}
   await p.setViewportSize({width:393,height:852});await p.evaluate(()=>document.documentElement.classList.remove('large'));
  };
+ // Each one is opened over a long sheet that was read to its end, which is how somebody gets from one to the next.
+ const LONG=`busy=false;booster=null;returnBrief=backToResult=false;closeModal();modal('<h2>Long</h2><div data-long style="height:3000px"></div>',false,'dk-dialog');$('modal').scrollTop=2000`;
+ const look=has('top')?atTop:measure;
  for(const [group,n,save,list] of looks){
-  const p=await open(n,save);
+  const p=await open(n,save);if(has('top'))await p.setViewportSize({width:320,height:568});
   for(const [name,code,how] of list){
    try{
     if(how==='each-feature'){
@@ -258,7 +269,8 @@ function mapFrame(){
      if(quiet.length)process.stderr.write('(no card for '+quiet.join(', ')+') ');
      continue;
     }
-    if(how!=='same')await p.evaluate(()=>__run('busy=false;booster=null;returnBrief=backToResult=false;closeModal()'));
+    if(how!=='same'&&has('top')&&!/click|dismiss/.test(code))await p.evaluate(c=>__run(c),LONG);
+    else if(how!=='same')await p.evaluate(()=>__run('busy=false;booster=null;returnBrief=backToResult=false;closeModal()'));
     await p.evaluate(()=>document.querySelectorAll('.fg-moment,.cw-moment').forEach(e=>e.remove()));await p.evaluate(c=>__run(c),code);if(typeof how==='number')await p.waitForTimeout(how);
     if(!only||group.includes(only)||name.includes(only))await look(p,name);
    }catch(e){trouble.push(name+': '+e.message.split('\n')[0])}

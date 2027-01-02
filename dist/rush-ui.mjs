@@ -12,8 +12,10 @@ const minutes=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 export const secondsLeft=s=>Math.ceil(s.moves/10);
 
 /* ---- With or without the clock. Kept beside the save of whoever plays, and not in it. ---- */
-let key='';
-export const clockFor=slot=>{key=slot+'-clock-v1'};
+let key='',slow='';
+export const clockFor=slot=>{key=slot+'-clock-v1';slow=slot+'-slow-v1'};
+// True once for each player: the Rescue says that its clock slows down. Where nothing can be kept, it stays quiet.
+export const firstSlow=()=>{try{if(localStorage.getItem(slow))return false;localStorage.setItem(slow,'1');return localStorage.getItem(slow)==='1'}catch{return false}};
 const stored=()=>{try{return localStorage.getItem(key)}catch{return null}};
 // Calm mode starts without it until somebody chooses.
 export const wantsClock=calm=>{const v=stored();return v===null?!calm:v!=='off'};

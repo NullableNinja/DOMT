@@ -3,6 +3,7 @@
 // Saves keep ids and counts only, never prices or artwork.
 import {GOODS,findGood,STARTING,HELPERS,OLD_HELPERS,SHELVES,FIRST_MONTH,floorPrice,TOWER_MAX} from './catalog.mjs';
 import {restoreStreak} from './ladder.mjs';
+import {canFinish} from './worth-it.mjs';
 export const MOVE_PACK=5;
 // The price climbs with each use on the same board, before or after running out.
 export const MOVE_PRICES=[40,80,160];
@@ -62,11 +63,11 @@ export function goalOf(s){
 
 // Only ordinary levels sell moves. Everything scored against others stays fair.
 export const ordinary=(s,b)=>['journey','replay'].includes(s.mode)&&!['custom','lab','lesson','shift','bonus','payday','rival','weekEvent','benefitDemo','testId'].some(k=>b[k])&&b.day==null;
-// Null once the three packs are used.
+// Null once the three packs are used. Whether they could help at all is asked where they are offered: worth-it.mjs.
 export const movePrice=b=>MOVE_PRICES[(b.boughtMoves||0)/MOVE_PACK]??null;
 export function offersMoves(s,b){
  const price=b&&ordinary(s,b)?movePrice(b):null;
- return b?.status==='playing'&&b.moves>0&&b.moves<=5&&price!==null&&s.coins>=price?price:null;
+ return b?.status==='playing'&&b.moves>0&&b.moves<=5&&price!==null&&s.coins>=price&&canFinish(b,MOVE_PACK)?price:null;
 }
 // `more` turns a lost board back into a playable one. See extendBoard in engine.mjs.
 export function buyMoves(s,b,more){

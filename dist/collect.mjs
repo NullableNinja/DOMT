@@ -125,6 +125,13 @@ export function dropFind(s,key){
  const r=s.rewards;if(!r?.waiting)return;
  r.waiting=r.waiting.filter(k=>k!==key);if(!r.waiting.length)delete r.waiting;
 }
+// Finds nobody has looked at yet, in one set or in all. Opening the set is looking.
+const unseen=(s,x,v)=>(s.rewards?.waiting||[]).filter(k=>{const [y,i]=split(k);return y&&setOpen(s,y)&&y.has(s,i)&&(!x||y===x&&(v===undefined||volumeOf(x,i)===v))});
+export const findsUnseen=s=>isOpen(s,'gold')?unseen(s).length:0;
+export function seeSet(s,key){const {id,v}=parseSet(s,key);for(const k of unseen(s,BY_ID[id],v))dropFind(s,k)}
+// Whether a win sheet really shows its medals: win-room.mjs hides what has no room.
+export const medalSaid=root=>[...root.querySelectorAll('.dk-loot>*,.wn-row>*')].some(x=>/medal/i.test(x.textContent)&&x.getClientRects().length>0);
+export function medalsTold(s,names){MEDALS.forEach(([name],i)=>{if(names.includes(name))dropFind(s,'medals-'+i)})}
 export function nextFind(s){
  for(const key of [...(s.rewards?.waiting||[])]){const [x,i]=split(key);if(x&&x.has(s,i))return key;dropFind(s,key)}
  return null;
@@ -157,9 +164,10 @@ export function albumPage(s,draw){
   '<div class="cl-sets">'+[...open,...SETS.filter(x=>!setOpen(s,x))].map(x=>{
    if(!setOpen(s,x))return '<div class="sh-card cl-set later"><span class="cl-art '+x.id+'" aria-hidden="true">'+x.art((x.goal?x.ids(s):x.ids(0))[0]??x.ids()[0],draw,s)+'</span><b>'+x.name+'</b><small>'+opensText(s,x.feature)+'</small></div>';
    const {found:n,total}=countSet(s,x.id),ready=readyIn(s,x);
-   return '<button class="sh-card cl-set'+(n?'':' none')+(ready.length?' ready':'')+'" data-action="set" data-id="'+(x.vol?setKey(x,ready[0]??startVolume(s,x)):x.id)+'">'+cover(x,draw,s)+'<b>'+x.name+'</b><small>'+n+' of '+total+'</small>'+bar(n,total)+(ready.length?'<em>Reward!</em>':'')+'</button>';
+   return '<button class="sh-card cl-set'+(n?'':' none')+(ready.length?' ready':'')+'" data-action="set" data-id="'+(x.vol?setKey(x,ready[0]??newIn(s,x)??startVolume(s,x)):x.id)+'">'+cover(x,draw,s)+'<b>'+x.name+'</b><small>'+n+' of '+total+'</small>'+bar(n,total)+(ready.length?'<em>Reward!</em>':unseen(s,x).length?'<i class="cl-dot"><span class="sr-only">New</span></i>':'')+'</button>';
   }).join('')+'</div></section>';
 }
+const newIn=(s,x)=>{const k=unseen(s,x)[0];return k&&volumeOf(x,split(k)[1])};
 // Open a long set where there is something to do.
 function startVolume(s,x){
  const list=volumes(s,x),here=Math.floor((s.highest-1)/50);

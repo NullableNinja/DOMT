@@ -70,6 +70,8 @@ for(const text of old){
  const d=disk(),v=n=>createRecorder({version:n,storage:d,now:()=>++clock}),g=play(v('2.9.4'),90,{reopen:()=>v('3.0.0')});
  assert.equal(g.r.list().length,1);assert.ok(replay(g.r.list()[0].text).ok);
 }
+// A won game is watched without the stamp of its win. tools/playback-check.cjs looks at the real page.
+assert.match(readFileSync(new URL('dist/watch.mjs',import.meta.url),'utf8'),/export function mountWatch\(\)\{[^}]{0,300}clearStamp\(\)/);
 // A merge can lose a line of app.mjs without a sound: every kind of action is written down, and every way in is there.
 {const app=readFileSync(new URL('dist/app.mjs',import.meta.url),'utf8'),n={note:4,act:1,button:1,picture:2,ahead:1,left:1,mount:1,page:2,shelf:1,clear:1};
  for(const [k,v] of Object.entries(n))assert.equal(app.split('replays.'+k+'(').length-1,v,'app.mjs: replays.'+k)}

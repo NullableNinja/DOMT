@@ -126,6 +126,10 @@ for(const size of [0,1,2]){let last=1e9;for(let left=0;left<=TENTHS;left+=10){co
  assert.equal(first(sheet(0)),'retry');assert.equal(first(sheet(1)),'rescue-calm');assert.equal(first(sheet(2)),'rescue-calm');assert.match(sheet(1),/data-action="retry"/);assert.equal(first(sheet(1,false)),'retry');assert.ok(!spareClock(rescueBoard(3,{tries:1})))}
 /* "So close!" only when it was: a quarter or less to go. */
 for(const [left,says] of [[101,'Good try!'],[27,'Good try!'],[26,'So close!'],[1,'So close!']]){const s=rescueBoard(3);s.goals[0].done=TOTAL-left;s.moves=0;s.status='lost';const html=rescueResult(s,save(36),'');assert.ok(html.includes(says)&&!html.includes(says==='So close!'?'Good try!':'So close!'),left+' left')}
+/* That the clock slows down is said once to each player, and never where nothing can be kept. */
+{const {clockFor,firstSlow}=await import('./dist/rush-ui.mjs'),box=new Map(),was=globalThis.localStorage,use=x=>Object.defineProperty(globalThis,'localStorage',{value:x,configurable:true});
+ use({getItem:k=>box.get(k)??null,setItem:(k,v)=>box.set(k,v)});clockFor('a');assert.ok(firstSlow()&&!firstSlow()&&!firstSlow());clockFor('b');assert.ok(firstSlow()&&!firstSlow());clockFor('a');assert.ok(!firstSlow());
+ use({getItem(){throw Error('blocked')},setItem(){throw Error('blocked')}});assert.ok(!firstSlow());use({getItem:()=>null,setItem(){}});assert.ok(!firstSlow());use(was)}
 /* Whoever looks around for long is helped: after four seconds the clock runs at a quarter, however it is cut up. */
 assert.equal(passes(0,3000),3000);assert.equal(passes(0,8000),5000);assert.equal(passes(5000,4000),1000);
 {let sum=0;for(let t=0;t<9000;t+=100)sum+=passes(t,100);assert.equal(sum,passes(0,9000))}

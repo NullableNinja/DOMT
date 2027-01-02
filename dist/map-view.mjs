@@ -71,9 +71,11 @@ export function mountMap(root,s,{draw,mate='',extras='',stands=[],calm=false,dec
  const wish=p=>{
   let need=0;const y=q=>eye()-(heightOf(q)-heightOf(p))*S,half=q=>{const k=q%PER;return k===BOSS?Math.max(76,Math.min(108,W*.235))/2+9:k===TOP||k===HALF?W*.11+4:(q===p?Math.max(60,Math.min(80,W*.172))+4:Math.max(45,Math.min(60,W*.128)))/2+6};
   for(let q=p;q<p+3;q++){const x=SLOTS[q%PER][0]*W/100+box.offsetLeft,under=pin&&(pin.east?x+half(q)>pin.left:x-half(q)<pin.right);need=Math.max(need,(under?pin.bottom:P.bar)+half(q)-y(q))}
-  return {need,room:H-P.bottom+14-half(p)-12-y(p)};
+   // Pip stands beside the stop and a little higher. He is no reason to hang the button elsewhere, only to look further up.
+  const a=pipAt(p),z=Math.max(70,Math.min(100,W*.215))/2,x=a.x*W/100+box.offsetLeft,under=pin&&(pin.east?x+z>pin.left:x-z<pin.right);
+  return {need,pip:(under?pin.bottom:P.bar)+z*.92-y(p)+(a.h-heightOf(p))*S,room:H-P.bottom+14-half(p)-12-y(p)};
  };
- const lack=p=>{const {need,room}=wish(p);return need-room},view=p=>{const {need,room}=wish(p);return heightOf(p)+Math.min(need,room)/S};
+ const lack=p=>{const {need,room}=wish(p);return need-room},view=p=>{const {need,pip,room}=wish(p);return heightOf(p)+Math.min(Math.max(need,pip),room)/S};
  // The scroll position is read once per scroll. Asking again in the middle of a build is slow.
  let Y=0;const heightNow=()=>base+(roofH+n*S-Y-eye())/S,goTo=y=>{box.scrollTop=Y=y};
  const clampTop=y=>Math.max(0,Math.min(roofH+n*S+groundH-H,y));
