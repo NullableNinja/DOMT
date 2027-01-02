@@ -1,6 +1,7 @@
 // One album for everything a player can collect. Ownership always comes from the records
 // each feature already keeps, so nothing here can add, move or lose an item.
-import {BADGES,dayIndex} from './progress.mjs';
+import {dayIndex} from './progress.mjs';
+import {MEDALS,PAYING,isTrip,hasMedal,medalSteps} from './medals.mjs';
 import {COLORS,REGIONS} from './engine.mjs';
 import {DEPARTMENTS,VOLUMES,officeStatus} from './office.mjs';
 import {bonusInfo} from './bonus.mjs';
@@ -27,7 +28,7 @@ const range=(n,from=0)=>Array.from({length:n},(_,i)=>i+from);
 const thisMonth=()=>{const d=new Date();return d.getFullYear()*12+d.getMonth()};
 const SEALS=Object.keys(assignments).map(Number).sort((a,b)=>a-b);
 const TOOLS={cut:'Scissors',cross:'Crosscut',prism:'Confetti'};
-const medalGems=[[0],[0,'row'],[0,'plane'],[1,'prism'],[4,'bomb'],[2],[3],[1],[4],[0,'stamp'],[5],[3,'crane'],[2,'plane'],[0,'bomb'],[1,'col'],[3,'prism']];
+const medalGems=[[0],[0,'row'],[0,'plane'],[1,'prism'],[4,'bomb'],[2],[3],[1],[4],[0,'stamp'],[5],[3,'crane'],[2,'plane'],[0,'bomb'],[1,'col'],[3,'prism'],[1,'plane'],[2,'stamp'],[5,'crane']];
 const medalArt=i=>'<span class="cl-medal">'+gem(...medalGems[i])+'</span>';
 const sealArt=l=>'<span class="cl-seal"><b>✪</b><small>'+l+'</small></span>';
 const pipArt=(n,draw)=>'<span class="cl-pip">'+draw(0)+'<small>'+n+'</small></span>';
@@ -38,8 +39,10 @@ const SETS=[
  {id:'lost',name:'Lost property',feature:'hq',how:'Win levels to repair a floor, then tap the glowing spots at HQ.',ids:()=>range(18),has:(s,i)=>!!s.finds[Math.floor(i/3)+'-'+i%3],
   name1:i=>LOST[i],hint:(i,s)=>{const f=Math.floor(i/3),z=officeStatus(s,f);return !z.open?'Floor '+(f+1)+' · Level '+(f*50+1):z.stage>=i%3?'Ready on floor '+(f+1)+'!':'Floor '+(f+1)+' · '+(i%3*10-z.wins)+' more wins'},ready:(s,i)=>{const z=officeStatus(s,Math.floor(i/3));return z.open&&z.stage>=i%3},
   art:lostArt,pay:{coins:200},go:i=>['floor','Go to floor '+(Math.floor(i/3)+1),'data-id="'+Math.floor(i/3)+'"']},
- {id:'medals',name:'Medals',how:'Little goals you meet along the way.',ids:()=>range(BADGES.length),has:(s,i)=>!!s.medals[i],
-  name1:i=>BADGES[i][0],hint:i=>BADGES[i][1],more:(s,i)=>BADGES[i][1],progress:(s,i)=>[Math.min(BADGES[i][3],BADGES[i][2](s)),BADGES[i][3]],art:medalArt,known:true,pay:{prism:3}},
+ {id:'medals',name:'Medals',how:'Little goals you meet along the way.',ids:()=>range(MEDALS.length),has:hasMedal,
+  // The reward never asks for the three from trips, which came later to this list.
+  needs:()=>range(PAYING),ask:'All but the three trip medals',
+  name1:i=>MEDALS[i][0],hint:(i,s)=>isTrip(i)&&!isOpen(s,'trips')?'Trips: '+opensText(s,'trips').toLowerCase():MEDALS[i][1],more:(s,i)=>MEDALS[i][1],progress:medalSteps,art:medalArt,known:true,pay:{prism:3}},
  {id:'stamps',name:'Stamps',feature:'stamps',how:'Win the bonus stages on the map to keep their stamps.',vol:5,total:REGIONS.length,ids:v=>range(5,v*5+1),has:(s,n)=>!!s.stamps[n],
   name1:n=>bonusInfo(n).stamp,hint:(n,s)=>s.stars[n*10]?'On the map, after level '+(n*10+5):'Beat level '+n*10,art:(n,d,s)=>stampArt(n,s.stamps[n]),pay:{prism:1}},
  {id:'rosettes',name:'Rosettes',feature:'shredder',how:'Finish a Case of the Week to earn one.',ids:()=>range(6),has:(s,i)=>hasDie(s.benefits,i),
@@ -80,7 +83,7 @@ export function countSet(s,id,v){
 }
 
 // Rewards. A set pays once, when the player collects it.
-const complete=(s,x,v)=>{if(x.goal)return ownedIn(s,x).length>=x.goal;const ids=x.ids(v);return ids.length>0&&ids.every(i=>x.has(s,i))};
+const complete=(s,x,v)=>{if(x.goal)return ownedIn(s,x).length>=x.goal;const ids=(x.needs||x.ids)(v);return ids.length>0&&ids.every(i=>x.has(s,i))};
 export function rewardState(s,key){
  const [x,v]=split(key);if(!x||!setOpen(s,x)||x.vol&&!Number.isSafeInteger(v))return 'open';
  return s.rewards?.sets?.[setKey(x,v)]?'paid':complete(s,x,x.vol?v:undefined)?'ready':'open';
@@ -169,7 +172,7 @@ export function setTop(s,key){
  const {id,v}=parseSet(s,key),x=BY_ID[id],c=countSet(s,id,v),state=rewardState(s,setKey(x,v));
  return '<article class="sh-card cl-top"><p>'+x.how+'</p><div class="cl-count"><b>'+c.found+' of '+c.total+' found</b>'+bar(c.found,c.total)+'</div>'+
   (state==='ready'?'<button class="tb-go" data-action="claim-set" data-id="'+setKey(x,v)+'">Collect '+prize(x.pay)+'</button>':
-   '<p class="cl-prize">'+(x.pay.coins?coinArt():icon({cut:4,cross:5,prism:6}[Object.keys(x.pay)[0]]))+'<span>'+(state==='paid'?'✓ Set reward collected':(x.goal?'Find '+x.goal:'Find them all')+': <b>'+prize(x.pay)+'</b>')+'</span></p>')+'</article>';
+   '<p class="cl-prize">'+(x.pay.coins?coinArt():icon({cut:4,cross:5,prism:6}[Object.keys(x.pay)[0]]))+'<span>'+(state==='paid'?'✓ Set reward collected':(x.ask||(x.goal?'Find '+x.goal:'Find them all'))+': <b>'+prize(x.pay)+'</b>')+'</span></p>')+'</article>';
 }
 export function setPage(s,key,draw){
  const {id,v}=parseSet(s,key),x=BY_ID[id],ids=x.goal?x.ids(s):x.ids(v),list=volumes(s,x),at=list.indexOf(v);

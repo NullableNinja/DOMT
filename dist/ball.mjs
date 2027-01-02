@@ -63,6 +63,6 @@ export function aboutBall(s){
  const gives=['New levels start with a Rocket','Plus, your first Confetti each turn bursts twice'];
  return '<div class="sc-about">'+ballArt(n)+'<h2>'+(n>=10?'Super Confetti is on!':'Super Confetti')+'</h2><p class="sc-count">'+(n>=10?s.streak+' wins in a row':n+' of 10 lit')+'</p>'+(longestStreak(s)>(n>=10?s.streak:0)?'<p class="sc-longest">Longest streak: '+longestStreak(s).toLocaleString('en-US')+'</p>':'')+
   '<ol class="sl-steps">'+STEPS.map(([wins],k)=>'<li'+(at===k+1?' class="on" aria-current="step"':'')+'><b>'+wins+'<small>wins</small></b><span>'+gives[k]+'</span><i aria-hidden="true">'+pieces[k]+'</i></li>').join('')+'</ol>'+
-  '<p>'+'Lose or restart at 10 and Pip catches it at 5. Before that, it starts over.'+' Retries start plain. Leaving a level is safe. Replays, Daily and bonus rooms don’t count.</p>'+
+  '<p>'+'Lose or restart at 10 and Pip catches it at 5. Before that, it starts over.'+' Retries start plain. Leaving a level is safe. Replays, Today’s File and bonus stages don’t count.</p>'+
   '<button class="primary" data-action="close">Got it</button><button class="secondary" data-action="trial" data-id="super-confetti">See Super Confetti</button></div>';
 }

@@ -16,16 +16,19 @@ export function recap(s,before){
 export function recapSlip(r,next=''){
  const hot=r.streak>=10,title=r.chapter?'World '+r.chapter+' complete!':r.won===1?'Level '+r.from+' cleared!':r.won+' levels cleared!';
  return '<div class="hm-recap" role="status"><button class="hm-recap-close" data-action="recap-close" aria-label="Close">×</button><h2>'+title+'</h2>'+
-  '<p>'+(r.stars?'<span><i aria-hidden="true">★</i><b>+'+r.stars+'</b><span class="sr-only"> stars</span></span>':'')+(r.coins?'<span>'+coinArt()+'<b>+'+r.coins+'</b><span class="sr-only"> coins</span></span>':'')+'</p>'+
+  '<p>'+(r.stars?'<span><i aria-hidden="true">★</i><b>+'+r.stars+'</b><span class="sr-only"> stars</span></span>':'')+(r.coins?'<span>'+coinArt()+'<b data-count="'+r.coins+'">+'+r.coins+'</b><span class="sr-only"> coins</span></span>':'')+'</p>'+
   (r.streak?'<button class="hm-ball'+(hot?' hot':'')+'" data-action="streak">'+ballArt(r.streak,r.was)+'<span><b>'+(hot?'Super Confetti is on!':r.streak+' of 10')+'</b><small>'+(hot?'Keep winning to keep it':nextText(r.streak))+'</small></span></button>':'')+(next?'<p class="hm-next">'+next+'</p>':'')+'</div>';
 }
-export function showRecap(root,r,{moving=true,next=''}={}){
+// soon: it takes its place at once and is seen when openRecap says so, so nothing on the map shifts.
+export function showRecap(root,r,{moving=true,next='',soon=false}={}){
  const tags=[...root.querySelectorAll('.mp-stop[data-level]')].filter(t=>+t.dataset.level>=r.from&&+t.dataset.level<r.from+r.won);
  tags.forEach((t,k)=>{t.classList.add('won');t.style.setProperty('--n',k)});
  root.querySelector('.hm-play')?.insertAdjacentHTML('beforebegin',recapSlip(r,next));
+ if(soon)root.querySelector('.hm-recap')?.classList.add('soon');
  root.querySelector('.hm')?.classList.add('recapping');
  return moving?tags.length:0;
 }
+export function openRecap(root=document){const el=root.querySelector('.hm-recap');el?.classList.remove('soon');return el}
 export function closeRecap(root=document){
  root.querySelector('.hm')?.classList.remove('recapping');
  root.querySelector('.hm-recap')?.remove();

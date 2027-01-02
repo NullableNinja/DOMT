@@ -1,5 +1,6 @@
 // Small paper tags on the level screen: the callout for a new mark, the press-and-hold tag
 // and the label where a mark lands. They sit above the board and never take a tap or a swipe.
+import {notice} from './notice.mjs';
 const shell=()=>document.querySelector('#main .dk');
 let open=null,onTag=false;
 const rowHTML=x=>'<span class="mk-row">'+(x.art?'<i class="mk-art" aria-hidden="true">'+x.art+'</i>':'')+'<span><b>'+x.name+'.</b> '+x.text+'</span></span>';
@@ -7,7 +8,7 @@ const rowHTML=x=>'<span class="mk-row">'+(x.art?'<i class="mk-art" aria-hidden="
 export function closeTag(){
  if(!open)return;
  const {el,ring,at,gone}=open;open=null;
- el.remove();ring?.remove();gone?.(onTag?Infinity:performance.now()-at);
+ notice(el,'callout',false);el.remove();ring?.remove();gone?.(onTag?Infinity:performance.now()-at);
 }
 // `target` is the real thing on screen. `callout` adds a ring around it and stays until the
 // player taps or plays. `gone` hears how long the tag was up. A tap on it counts as read.
@@ -15,7 +16,7 @@ export function showTag(target,rows,{callout=false,gone=null}={}){
  closeTag();
  const dk=shell();if(!dk||!target||!rows.length)return false;
  const el=document.createElement('div');el.className='mk-tag'+(callout?' callout':'');el.innerHTML=rows.map(rowHTML).join('');
- dk.append(el);
+ dk.append(el);notice(dk,'callout',callout);
  // Offsets ignore any recoil the screen is playing.
  const box=dk.getBoundingClientRect(),at=target.getBoundingClientRect(),w=el.offsetWidth,h=el.offsetHeight;
  const top=at.top-box.top,mid=at.left+at.width/2-box.left,seen=Math.max(0,-box.top),gap=callout?12:10;

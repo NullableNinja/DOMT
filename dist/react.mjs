@@ -110,9 +110,11 @@ export function createReact(settings,{sound=()=>{}}={}){
  function throwPaper(cls,parent,css,frames,options){
   if(paper.size>26||!parent)return;
   const x=el(cls,parent,css),done=()=>{paper.delete(x);x.remove()};paper.add(x);
-  const a=play(x,frames,{fill:'both',...options});if(!a)return done();
-  a.finished.then(done,done);
+  thrown.push(()=>{const a=play(x,frames,{fill:'both',...options});if(!a)return done();a.finished.then(done,done)});
+  // All the paper of one moment is laid out first and then set off together. See tween() in effects.mjs.
+  if(thrown.length===1)queueMicrotask(()=>{for(const go of thrown.splice(0))go()});
  }
+ const thrown=[];
  function stop(){
   for(const t of timers)clearTimeout(t);timers.clear();
   for(const a of [...moving])a.cancel();moving.clear();
@@ -145,6 +147,7 @@ export function createReact(settings,{sound=()=>{}}={}){
   const at=document.querySelector('#main>.dk');if(!at)return;
   stop();root=at;desk=null;seen=null;helped=false;cleared=stirred=0;
   document.documentElement.dataset.shake=shakeOf(settings());
+  later(()=>{if(live())box()},900);
   const q=s=>root.querySelector(s);
   parts={field:q('.dk-field'),hud:q('.dk-hud'),top:q('.dk-top'),line:q('.dk-line'),kit:q('.dk-kit'),room:q('.dk-room')};
   const back=document.createElement('div');back.className='rx-back';back.setAttribute('aria-hidden','true');
@@ -264,8 +267,9 @@ export function createReact(settings,{sound=()=>{}}={}){
   if(big&&!calm()){
    const size=scale(huge?1:.75);
    if(parts.field)parts.field.style.transformOrigin='';
-   if(size)shake(plan('drop',{y:1,turn:.9,size,ms:440}),size,480);
-   sway(huge?1:.7);dust(huge?10:6);if(huge)slideOff();else sheets(3,90);
+   if(size)later(()=>shake(plan('drop',{y:1,turn:.9,size,ms:440}),size,480),17);
+   // One frame after the board has been drawn for the last time.
+   later(()=>{sway(huge?1:.7);dust(huge?10:6);if(huge)slideOff();else sheets(3,50)},40);
    act(mate(),'hop',560,120);pose(mate(),'glad',900);
    const boss=chief();act(boss,'duck',760,60);pose(boss,'hurt',760);
   }

@@ -176,21 +176,21 @@ export function today(s,index=dayIndex()){
  return s.day;
 }
 export const BADGES=[
- ['First fold','Restore one piece',s=>Object.keys(s.stars).length,1],
- ['Paper engineer','Craft 25 specials',s=>s.stats.made,25],
+ ['First fold','Win one level',s=>Object.keys(s.stars).length,1],
+ ['Paper engineer','Make 25 powers',s=>s.stats.made,25],
  ['Double trouble','Combine 5 pairs',s=>s.stats.paired,5],
- ['Full of confetti','Make 5 Confetti Bombs',s=>s.stats.prisms,5],
+ ['Full of confetti','Make 5 Confetti',s=>s.stats.prisms,5],
  ['Paper storm','Reach a 5× cascade',s=>s.stats.bestChain,5],
- ['Fold together','Use 10 companion skills',s=>s.stats.skills,10],
- ['Morning editions','Solve 3 daily files',s=>s.stats.dailies,3],
+ ['Fold together','Use 10 coworker skills',s=>s.stats.skills,10],
+ ['Morning editions','Solve Today’s File 3 times',s=>s.stats.dailies,3],
  ['Paper parade','Clear 2,500 pieces',s=>s.stats.clears,2500],
- ['Friends in folds','Find six companions',s=>Object.keys(s.companions).length,6],
+ ['Friends in folds','Have six coworkers',s=>Object.keys(s.companions).length,6],
  ['Master binder','Earn 150 stars',totalStars,150],
- ['The last line','Finish chapter six',s=>+!!s.stars[60],1],
+ ['The last line','Finish world 6',s=>+!!s.stars[60],1],
  ['A new volume','Beat level 100',s=>+!!s.stars[100],1],
- ['All hands','Recruit all 24 employees',s=>Object.keys(s.companions).length,24],
+ ['All hands','Hire all 24 coworkers',s=>Object.keys(s.companions).length,24],
  ['Signed and filed','Defeat the CEO',s=>+!!s.stars[300],1],
- ['Office manager','Restore six departments',s=>EQUIPMENT.filter((_,i)=>officeStatus(s,i).equipped).length,6],
+ ['Office manager','Repair six floors at HQ',s=>EQUIPMENT.filter((_,i)=>officeStatus(s,i).equipped).length,6],
  ['Gold standard','Earn 600 stars',totalStars,600]
 ];
 export function medals(s){

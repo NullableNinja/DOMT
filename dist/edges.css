@@ -37,6 +37,7 @@ body:is([data-page=map],[data-page=daily],[data-page=hq],[data-page=companions],
 body:is([data-page=map],[data-page=daily],[data-page=hq],[data-page=companions],[data-page=shifts],[data-page=benefits]) #app .navigation{box-shadow:none}
 body:is([data-page=map],[data-page=daily],[data-page=hq],[data-page=companions],[data-page=shifts],[data-page=benefits]) #app .navigation button{box-shadow:none}
 #app [data-benefit] :is(.eb-case,.eb-track>div,.eb-album>*,.eb-slip,.sb-choice,.sb-log,.wk-strip,.wk-medals details,.sb-ledger>div){box-shadow:0 3px 0 var(--edge),0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line),0 6px 12px #0e071340}
+#app .sb-medals{box-shadow:0 3px 0 var(--edge),0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line)}
 #app [data-benefit] :is(.eb-h,.sb-head)>div,#app .wk-page>header h1{box-shadow:0 4px 0 var(--redd),0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line)}
 #app [data-benefit] :is(.eb-back,.sb-head button,.wk-page>header button){box-shadow:0 3px 0 var(--keyd),0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line)}
 #app .eb-scene{box-shadow:0 4px 0 #04453f,0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line),0 12px 20px #0e071359}
@@ -53,7 +54,6 @@ body:is([data-page=map],[data-page=daily],[data-page=hq],[data-page=companions],
 #app .sb-postcard{box-shadow:0 4px 0 var(--edge),0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line),0 14px 24px #0e071366}
 .sb-meter{box-shadow:none}
 .sb-ledger{box-shadow:none}
-.sb-seal.sb-got{box-shadow:0 2px 0 var(--sund)}
 .wk-poster{box-shadow:0 4px 0 #04453f,0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line),0 12px 20px #0e071359}
 .wk-poster.wk-red{box-shadow:0 4px 0 #6f1422,0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line),0 12px 20px #0e071359}
 #app .wk-poster .rr-btn{box-shadow:0 5px 0 var(--sund),0 0 0 var(--ink-w) var(--ink-line),0 5px 0 var(--ink-w) var(--ink-line)!important}
@@ -246,7 +246,7 @@ html[data-theme] .toast{box-shadow:0 4px 0 #cdb787,0 0 0 var(--ink-w) var(--ink-
 .mg-ladder li{box-shadow:0 3px 0 #cdb787,0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line)}
 .mg-ladder .on{box-shadow:0 3px 0 #b8741a,0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line)}
 .mg-note-art i{box-shadow:0 3px 0 #b8741a}
-.mg-note-art i+i{box-shadow:0 3px 0 #2f8c7c}
+.mg-note-art i:last-child{box-shadow:0 3px 0 #2f8c7c}
 .sr-desk{box-shadow:0 5px 0 #04453f,0 0 0 var(--ink-w) var(--ink-line),0 5px 0 var(--ink-w) var(--ink-line),inset 0 0 0 6px #0d5f59}
 .sr-letter,.sr-pile i{box-shadow:0 5px 0 #cdb787,0 0 0 var(--ink-w) var(--ink-line),0 5px 0 var(--ink-w) var(--ink-line),0 12px 18px #0e071366}
 .sr-face{box-shadow:0 6px 0 #b8741a,0 0 0 var(--ink-w) var(--ink-line),0 6px 0 var(--ink-w) var(--ink-line),0 12px 14px #0e071366}

@@ -84,6 +84,8 @@ export function soonest(s){
 
 /* ---- What it looks like ---- */
 const lookOn=(s,i)=>{const v=s.crewLooks?.[i]||0;return v<=looksOpen(s,i)?v:0};
+// The same color for paper that belongs to this coworker, as a filter over their first color.
+export const dyeOf=(s,i)=>{const v=lookOn(s,i);return v?CREW[i][v-1]:''};
 const color=(html,i,v)=>v?html.replace('class="creature ','class="creature rk-dyed ').replace('style="','style="--dyed:'+CREW[i][v-1]+';'):html;
 // Wraps the function that draws a coworker, so the color comes along wherever staff are shown.
 export const worn=(s,draw)=>(i,extra='')=>color(draw(i,extra),i,lookOn(s,i));

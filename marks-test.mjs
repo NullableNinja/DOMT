@@ -37,7 +37,9 @@ const all=Object.fromEntries(MARK_KEYS.map(k=>[k,true]));
  const again=await readSave(new Blob([encodeSave(back)]));assert.equal(again.journey.told,due.kind);assert.equal(again.seen[seenKey(due.kind)],true);assert.equal(markDue(again,again.journey),null,'not after a reload either');
  // Swept away before it could be read: the same one comes back, and no other.
  untold(again,due.kind);assert.equal(markDue(again,again.journey).kind,due.kind);
- for(const spoil of [f=>f.journey.told='<b>',f=>f.journey.told=true,f=>f.seen['mark-star']=true,f=>f.seen['mark-coin']='yes']){const f=JSON.parse(encodeSave(back));spoil(f);await assert.rejects(readSave(new Blob([JSON.stringify(f)])),spoil.toString())}
+ for(const spoil of [f=>f.journey.told='<b>',f=>f.journey.told=true,f=>f.seen['mark-coin']='yes']){const f=JSON.parse(encodeSave(back));spoil(f);await assert.rejects(readSave(new Blob([JSON.stringify(f)])),spoil.toString())}
+ // A mark nobody knows is left out. It never costs the player the whole file.
+ const f=JSON.parse(encodeSave(back));f.seen['mark-star']=true;const clean=await readSave(new Blob([JSON.stringify(f)]));assert.ok(!('mark-star' in clean.seen));assert.equal(clean.seen[seenKey(due.kind)],true);
 }
 // A new player: nothing on the first ten levels, coins at 26, and never two new kinds together.
 {const s=save(1),met=[];s.schedule={open:{}};

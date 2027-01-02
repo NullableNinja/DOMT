@@ -1,5 +1,6 @@
 // Everything the Case of the Week shows: the item art, the counter on the board, one line
 // on the result sheet and one card on the Events page. The rules are in caseweek.mjs.
+import {again} from './notice.mjs';
 import {foundHere,caseView,caseReceipt,counting,lastWeek,nextRose,prizeFor,prizeName,storyAt,thisWeek} from './caseweek.mjs';
 import {shapePanel,shapeStep,playShape} from './caseshape.mjs';
 import {TOP,KEEP_RANK,GOLD_RANK,needOf,keepId} from './caseladder.mjs';
@@ -62,6 +63,8 @@ const fmt=n=>n.toLocaleString('en-US');
 const share=(v,n=v.n)=>v.done?100:Math.max(0,Math.min(100,100*(n-v.from)/(v.need-v.from)));
 // Filled from the last rank to the next, with that prize at the end. `was` is where it starts moving.
 const rail=(s,v,was)=>v.done?'<span class="cw-rail full"><i style="width:100%"></i></span>':'<span class="cw-rail" aria-hidden="true"><i style="--was:'+share(v,was??v.n).toFixed(1)+'%;width:'+share(v).toFixed(1)+'%"></i></span><span class="cw-next" aria-hidden="true">'+prizeArt(s,v,v.prize)+'</span>';
+// A rank was just won: the bar that led to it fills up and stays full, with its prize at the end.
+const wonRail=(s,v,p)=>{const r=v.was+1,from=v.was?needOf(v.t,v.was):0;return '<span class="cw-rail" aria-hidden="true"><i style="--was:'+Math.max(0,Math.min(100,100*(v.before-from)/(needOf(v.t,r)-from))).toFixed(1)+'%;width:100%"></i></span>'+(p?'<span class="cw-next" aria-hidden="true">'+prizeArt(s,v,p)+'</span>':'')};
 const toNext=v=>v.done?'Every prize is yours':many(v.story,v.need-v.n)+' more for '+prizeName(v.prize);
 // On the map it takes the slot above Play, and only when nothing else waits there (home.mjs).
 export function weekTag(s,day){
@@ -81,7 +84,7 @@ export const caseCounter=(s,b,n=foundHere(s,b))=>n||counting(s)&&!b.custom?'<spa
 export function bumpCounter(el,n,s){
  if(!el)return;
  el.hidden=false;el.querySelector('b').textContent=n;el.setAttribute('aria-label',many(caseView(s).story,n)+' found');
- el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump');
+ again(el,'bump');
 }
 
 /* ---- Result sheets: one line, or nothing ---- */
@@ -119,7 +122,7 @@ export function caseWin(s,b,day){
  const words=told>=0?spoken(v.story,told)+(rank?' <em>Rank '+v.q+'!</em>':''):rank?rank+' '+(step||'Case of the Week.'):'<b>+'+many(v.story,v.found)+'</b>'+(v.double?', counted double':'');
  return {page:told>=0,told,rank:!!rank,coins:list.reduce((n,p)=>n+(p.coins||0),0),tools:list.flatMap(p=>p.tool?[p.tool]:[]),
   keeps:list.flatMap(p=>p.keep||p.rose?[prizeName(p).replace(/^an? /,'')]:[]),
-  html:'<span class="cw-note"><span class="cw-art" aria-hidden="true">'+itemArt(v.story.id)+'</span>'+words+'<span class="sr-only"> '+toNext(v)+'.</span>'+(told>=0?'':'<span class="cw-row'+(rank?' up':'')+'">'+rail(s,v,v.before)+'</span>')+'</span>'};
+  html:'<span class="cw-note"><span class="cw-art" aria-hidden="true">'+itemArt(v.story.id)+'</span>'+words+'<span class="sr-only"> '+toNext(v)+'.</span>'+(told>=0?'':'<span class="cw-row'+(rank?' up':'')+'">'+(rank?wonRail(s,v,list[0]):rail(s,v,v.before))+'</span>')+'</span>'};
 }
 /* ---- Events page ---- */
 function bubble(story,i,draw,now=false){
