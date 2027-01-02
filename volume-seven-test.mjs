@@ -133,6 +133,8 @@ for(let level=6251;level<=7000;level++)if(CAMPAIGN[level-1].tier===16&&CAMPAIGN[
  assert.ok(shapesAhead(drop).has('R'),'The Rocket sets up nothing at '+level);
 }
 for(let level=6001;level<=7000;level++){const c=CAMPAIGN[level-1];if(c.fastener==='tracing'&&[8,18].includes(c.tier))assert.equal(makeLevel(level).tiles.filter(t=>t?.p==='prism').length,1,'No Confetti at '+level)}
+// Every fifty levels have a board with an idea of its own.
+for(let k=6000;k<7000;k+=50)assert.ok(CAMPAIGN.slice(k,k+50).some(c=>c.fastener==='tracing'?c.tier>4&&c.tier<9||c.tier>13:c.fastener==='behind'&&c.tier>4),'Nothing special after '+k);
 // No two boards about the same thing within five cases, and no older rule twice in a row.
 {
  let last=null;

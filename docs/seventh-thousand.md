@@ -2,7 +2,7 @@
 
 A hundred chapters, twenty new silhouettes and two rules about doing a thing twice. The volume is closed to players until every case has a move number. Until then levels 6,001–7,000 come from the long file, exactly as before.
 
-To look at it early, set `volumeFourPreview`, `volumeFivePreview`, `volumeSixPreview` and `volumeSevenPreview` to true on `globalThis` before the game loads. Tools and tests import `drafts-preview.mjs`, which does the same.
+To work on it early, import `drafts-preview.mjs` before anything from `dist/`. A browser reads the sheets that `make-worker.mjs` wrote, so to play it build a copy with `node --import ./drafts-preview.mjs make-worker.mjs`. Never do that in a folder that gets published.
 
 ## The rules
 
@@ -14,9 +14,9 @@ To look at it early, set `volumeFourPreview`, `volumeFivePreview`, `volumeSixPre
 
 Two rules in a thousand levels, where the plan had three. Between them come old goals, new sheets and mixes, always inside the cast for those twenty levels (`docs/arrivals.md`).
 
-**Tracing paper.** A bigger match covers a smaller shape. Any other match replaces the draft or rubs it out, except that Pip’s shape can be copied in between. A page finished without losing a draft is a clean page, worth two moves. Powers leave a draft alone, and Confetti fits any shape. Tools and folds can help and never rub it out. It survives a shuffle and a saved game.
+**Tracing paper.** A bigger match covers a smaller shape. Any other match replaces the draft or rubs it out, except that Pip’s shape can be copied in between. A page finished without losing a draft is a clean page, worth two moves. The page says so from the start, and the line is struck through the moment a draft is lost. Powers leave a draft alone, and Confetti fits any shape. Tools and folds can help and never rub it out. It survives a shuffle and a saved game.
 
-**A page behind.** Paw prints show where he goes before you move. He lifts plain pieces there, and never a power, an obstacle or anything stuck down. A power on its own keeps his path and adds one print. Confetti leaves a whole path. Only he and aimed tools pick up notes. Two or more in one walk are worth a move, and a note that the player drops in front of him gets a cheer.
+**A page behind.** Paw prints show where he goes before you move. He lifts plain pieces there, and never a power, an obstacle or anything stuck down. A power on its own keeps his path and adds one print. Confetti leaves a whole path. Only he and aimed tools pick up notes, and he carries them up to the counter himself. Three in one walk are worth a move. Two get a cheer, and so does a note that the player drops in front of him.
 
 ### Tried and left out
 
@@ -48,18 +48,60 @@ A person who had read nothing understood both rules on the first move. These thi
 - Pip gets a card at 6,251. A page that has his row of four never asks for a row of three as well.
 - The goal line stays on one line, so the board never jumps.
 - Nothing else is explained on the boards that open a rule.
-- Tracing boards after the opening ones have four colors. With five, two squares in a row could take over 40 turns in one game of ten. With four that is about 15. No other case in the first 10,000 has four.
+
+### Changed after the second look
+
+The critic kept both rules. What was asked for, and what it became:
+
+- **Nobody fishes for a shape.** New pieces bring what the page needs when it is nowhere to be seen. A copy to go with a fresh draft comes only every other time, because finding a pair first is the game. After a lost draft it always comes, and so does a copy that lay ready and went down in a chain reaction. Even a player who takes any match at random has nothing to trace on 8% of moves, and five moves in a row was the longest in the test.
+- **Five colors, like everywhere else.** These boards had four, to make squares turn up in time. That was the reason for the chains of 14 seconds. Nothing has to be fished for any more, so they have five, and no move in 660 games took 10 seconds. The slowest game in ten takes about a quarter more moves than the usual one. It used to be up to 70% more.
+- **One note at a time is the slow way.** Two at once no longer pay a move. Boards have three notes out from the second one on.
+- **Something is at stake.** The boards with our own two rules aim for 80% first tries, every other chapter starts with an easy one at 88%, and the last quarter has five at 67%.
 
 ### Boards with an idea of their own
 
 | Tier | Board |
 | --- | --- |
-| Tracing 14 | A narrow sheet. Columns come easily and rows do not. |
-| Tracing 15 | A wall down the middle, and two squares to make. |
+| Tracing 5 and 14 | A narrow sheet. Columns come easily and rows do not. |
+| Tracing 6 and 15 | A wall down the middle, so a shape has to fit in one of two rooms. |
+| Tracing 7 | Three shapes to draft on every page. |
+| Tracing 8 and 18 | A Confetti Bomb is waiting. It fits any shape, once. |
 | Tracing 16 | A Rocket is waiting. Fire it, and the pieces for Pip’s row of four drop into place. |
+| Tracing 17 | Pip drew every page. Three shapes, once each, in any order. |
 | Behind 5 | The notes lie on top of narrow towers, where no row fits beside them. They have to be dropped onto the path. |
 | Behind 6 | Two notes with three spaces between them. One match gets both. |
 | Behind 7 | Two halves. The next note is always on the other side. |
+| Behind 8 | Three notes on top of each other. One column beside them gets all three. |
+| Behind 9 | Four notes at once. |
+
+No idea comes back within five levels, and neither does any other job. The test checks both.
+
+### One in fifty to tell a friend about
+
+`tales` in `plan-drafts.mjs` keeps an idea and the sheet it belongs to together. The names are ours, players never see them.
+
+| Case | Name | What is special |
+| --- | --- | --- |
+| 6,041 | The Wild Card | A Confetti Bomb on a punch card that can be any shape. |
+| 6,081 | The Skyscraper | Two tall towers. Everything goes up and down. |
+| 6,121 | The Magic Bean | A bean sprout with confetti in it. |
+| 6,181 | Left Ear, Right Ear | Headphones. A shape fits in one ear or the other. |
+| 6,211 | Order, Order, Order | A gavel, and three drafts on every page. |
+| 6,281 | Ready for Takeoff | A wing with a Rocket that sets up Pip’s row of four. |
+| 6,311 | Pip’s Exhibition | Every page is his. |
+| 6,371 | Last Ferry to the Moon | A Rocket on a ferry ticket. |
+| 6,421 | What Is Under the Cup | A Confetti Bomb, of course. |
+| 6,481 | Pip’s Sock Drawer | His drawings again, kept in a sock. |
+| 6,511 | Notes on Toast | The notes lie on top of the toast rack. |
+| 6,571 | The Paper Round | Four notes at a garden gate. |
+| 6,621 | Three on a Peg | Notes hang in threes on the drying rack. |
+| 6,661 | High Five | A paw, with the notes on its toes. |
+| 6,731 | Both Sleeves | A coat with notes up both sleeves. |
+| 6,771 | High Voltage | Notes on the pins of a plug. |
+| 6,821 | Stereo | Headphones again, with Pip on one side. |
+| 6,871 | Stop Press | A front page with its notes in one column. |
+| 6,921 | Any Letter You Like | A blank of wooden type is a wild card too. |
+| 6,971 | Ping-Pong | A double page. The next note is always across the fold. |
 
 `RULES=1 node plan-drafts.mjs` lays out the boards with these two rules again and leaves the other 879 alone.
 
