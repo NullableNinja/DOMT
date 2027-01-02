@@ -14,7 +14,7 @@
 // Anything new takes a place under 2 or 3. It never adds moves to a first try.
 // sim/measure.mjs measures all of this.
 import {COMP,EQUIPMENT,officeStatus} from './office.mjs';
-import {bossWith} from './boss-order.mjs';
+import {mateOf,bossWith} from './boss-order.mjs';
 import {recast} from './curriculum.mjs';
 export const HELP={moves:2,uses:1,places:2};
 // Not a first try: the level is already beaten, or this player has just lost it.
@@ -60,9 +60,11 @@ export const SKILLS={
 const REJECTS={text:'Approves two red-marked pieces.',when:'Good when a red piece has no neighbors of its color.'};
 // These need no aim. The first tap on the board sends them off.
 export const aimless=kind=>['mend','planes','pause'].includes(kind);
+// The coworker on duty is the boss today, so Pip has the skill.
+export const fillsIn=b=>mateOf(b)===(b.partner||0)?'':'Pip fills in for '+COMP[b.partner].name;
 // What pressing and holding the coworker says, with the rule that holds for this very board.
 export function skillTold(b){
- const k=skillOf(b),start=(COMP[b.partner]||COMP[0]).name+'’s skill. '+k.text+' ';
+ const k=skillOf(b),start=(fillsIn(b)||COMP[mateOf(b)].name+'’s skill')+'. '+k.text+' ';
  return {name:k.name,text:start+(spent(b)?'Used. It works again on the next level.':!k.once?'Free. Clear '+k.cost+' pieces to fill the bar again.':
   (ready(b)?'Ready. ':'Clear '+k.cost+' pieces to fill the bar. ')+'Takes 1 move, once per level.')};
 }

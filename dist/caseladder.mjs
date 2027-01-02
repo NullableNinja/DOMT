@@ -79,8 +79,9 @@ export function spotsIn(t,tiles,f){
 }
 // Can the week's items be found on this board? A power can be folded anywhere. Obstacles and colors are there or not.
 export const canFind=(t,b)=>{const x=sourceAt(t);return x.broken?b.obstacles.some(Boolean):x.c===undefined||b.tiles.some(y=>y&&!y.cargo&&!y.pulp&&y.c===x.c)};
-// The keepsakes of a source, as ids in the shop's treasure list.
+// The two keepsakes of a source, as ids in the shop's treasure list.
 export const keepId=(t,gold)=>'k-'+sourceAt(t).keep[0]+(gold?'-gold':'');
-// The third one, high up on the ladder: the golden one under a glass dome.
-export const domeId=t=>'k-'+sourceAt(t).keep[0]+'-dome';
-export const KEEPSAKES=SOURCES.flatMap(({keep:[id,name,note]})=>[{id:'k-'+id,name,note},{id:'k-'+id+'-gold',name:'Golden '+name[0].toLowerCase()+name.slice(1),note},{id:'k-'+id+'-dome',name:name+' under glass',note:'Please look with your eyes.'}]);
+// The third one, high up on the ladder: this source's golden one when an egg gave its own that week, and
+// otherwise that of another source. The week decides, so it is known from Monday on.
+export const thirdKeep=(t,week,egg)=>keepId(egg?t:(t+1+week%(SOURCES.length-1))%SOURCES.length,true);
+export const KEEPSAKES=SOURCES.flatMap(({keep:[id,name,note]})=>[{id:'k-'+id,name,note},{id:'k-'+id+'-gold',name:'Golden '+name[0].toLowerCase()+name.slice(1),note}]);

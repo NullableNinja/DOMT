@@ -23,8 +23,8 @@ const DRAW={
 };
 const stand=gold=>all(...(gold?[['#9a5f12','18 80 82 80 88 96 12 96'],['#ffc531','18 80 50 80 50 96 12 96'],['#e59f1c','50 80 82 80 88 96 50 96'],['#ffe79a','14 78 86 78 86 83 14 83']]:[['#4a2415','18 80 82 80 88 96 12 96'],['#a35a45','18 80 50 80 50 96 12 96'],['#7d3f38','50 80 82 80 88 96 50 96'],['#c67a58','14 78 86 78 86 83 14 83']]))+(gold?spark(50,89.5,6,'#fff8dc'):'');
 for(const x of HATCHED)if(!x.id.endsWith('-gold')){const id=x.id.slice(2);DRAW[id]=()=>littleArt(id)}
-export const isKeepsake=id=>/^k-/.test(id)&&Object.hasOwn(DRAW,id.slice(2).replace(/-(gold|dome)$/,''));
+export const isKeepsake=id=>/^k-/.test(id)&&Object.hasOwn(DRAW,id.slice(2).replace('-gold',''));
 export function keepsakeArt(id){
- const dome=id.endsWith('-dome'),gold=dome||id.endsWith('-gold'),name=id.slice(2).replace(/-(gold|dome)$/,'');
- return '<svg class="tr-art tr-keep'+(gold?' gold':'')+'" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><ellipse cx="50" cy="96" rx="40" ry="3.500" fill="#140c1955"/>'+stand(gold)+(dome?p('#cfeaf238','14 79V40Q14 4 50 4T86 40V79')+'<g transform="translate(14 22) scale(.72)">'+DRAW[name]()+'</g>'+p('#ffffff66','22 72V42Q23 22 38 14 30 26 30 44V72')+line('14 79V40Q14 4 50 4T86 40V79','#e8f8ff',2.800)+dot(50,3.500,4,'#ffc531'):DRAW[name]())+(gold&&!dome?spark(16,22,7,'#ffd23f')+spark(88,64,5,'#fff2a8'):'')+'</svg>';
+ const gold=id.endsWith('-gold'),name=id.slice(2).replace('-gold','');
+ return '<svg class="tr-art tr-keep'+(gold?' gold':'')+'" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><ellipse cx="50" cy="96" rx="40" ry="3.500" fill="#140c1955"/>'+stand(gold)+DRAW[name]()+(gold?spark(16,22,7,'#ffd23f')+spark(88,64,5,'#fff2a8'):'')+'</svg>';
 }

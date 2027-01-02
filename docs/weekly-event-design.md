@@ -160,7 +160,7 @@ Two drawings, a palette and 150 words is my estimate of the whole load, small en
 - **After a level** the items fly from Pip into the left end, the bar fills with soft ticks, a full one stamps its prize and the next one slides in. What the map last showed is not saved, so after a fresh start the bar just stands there. In calm mode it always does.
 - **No event, or not open yet:** no bar and no gap.
 - **On the win sheet** a small one takes the place of the old rail, with what the level brought. A page of the story still comes before it.
-- The map knows where the bar and the world button are and keeps the next three stops clear of them (`map-view.mjs`).
+- The map knows where the bar and the world button are and keeps the next three stops clear of them (`map-view.mjs`). Where a short screen has no room for that, the world button hangs on the right instead.
 - At 320 by 568 it is about 52 pixels high with everything that hangs over. Sideways it stands over the map in the left column.
 
 A new event needs: an item, a count and a goal, a prize with its number, an end, and two colors.

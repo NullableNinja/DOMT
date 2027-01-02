@@ -1,6 +1,7 @@
 // What a win gives back, one thing at a time: stars, coins, the week's prize, paper confetti.
 // It plans when each part lands, so that the picture and its sound start together and two sounds
 // never start on top of each other. Everything is already paid and saved before any of this runs.
+import {comma} from './numbers.mjs';
 import {notesOf,AHEAD} from './payoff-sounds.mjs';
 import {shakeOf} from './react.mjs';
 import {showRow} from './streak-show.mjs';
@@ -29,7 +30,7 @@ export function dartPlan(n,intro,gap){
 
 /* ---- Numbers that count ---- */
 const counting=new WeakMap();
-const fmt=n=>n.toLocaleString('en-US');
+const fmt=comma;
 // Only the newest count on an element goes on. `text` writes the number its own way.
 export function countUp(el,{from=0,to=+el?.dataset.count,at=700,ms=COUNT,text=n=>'+'+fmt(n),done}={}){
  if(!el)return;
@@ -73,24 +74,28 @@ export async function flyGifts({count,intro,gap,wait,stopped,from,to,leave,land}
 
 /* ---- Playing it ---- */
 // play(kind, k, n) sounds one of the notes, `settings` tells how much may shake.
-export function createPayoff({play,settings,moving,buzz=()=>{}}){
+// rain(from, to, n, at, aim): coins fly and make the sounds of the count themselves. Without it the count ticks.
+export function createPayoff({play,settings,moving,buzz=()=>{},rain=null}){
  let last=-1e9,wallet=null;
  // Two parts that fall together make one sound.
- const sound=(kind,k,n)=>{const now=performance.now();if(now-last<50)return false;last=now;play(kind,k,n);return true};
+ const sound=(kind,k,n,paid)=>{const now=performance.now();if(now-last<50)return false;last=now;play(kind,k,n,paid);return true};
  const shake=el=>{
   const k={full:1,gentle:.5,off:0}[shakeOf(settings())];if(!k||!moving()||!el?.animate)return;
   el.animate([0,1,-.6,.3,0].map((v,i)=>({translate:(i%2?1:-1)*v*1.5*k+'px '+v*4*k+'px'})),{duration:230,easing:'ease-out'});
  };
  // Runs f at a moment of the sheet, unless the player has moved on.
  const during=(root,mark,ms,f)=>setTimeout(()=>{if(!root.hidden&&mark.isConnected)f()},ms);
- function count(el,root,[from,to],{ring=true,...options}={}){
+ // The first coin lands as the count begins.
+ const RAIN=500;
+ function count(el,root,[from,to],{ring=true,source=null,purse=null,aim=null,...options}={}){
   const n=+el.dataset.count;countUp(el,{at:from,ms:to-from,...options});
-  const ticks=ticksFor(n,to-from);for(const [i,t] of ticks.entries())during(root,el,from+t,()=>sound('tick',i/ticks.length));
+  const wet=rain&&source&&purse&&n>0;if(wet)rain(source,purse,n,Math.max(0,from-RAIN),aim);
+  const ticks=wet?[]:ticksFor(n,to-from);for(const [i,t] of ticks.entries())during(root,el,from+t,()=>sound('tick',i/ticks.length));
   if(ring)during(root,el,to,()=>sound('ring'));
  }
  return {
   sting(kind,k){return sound(kind,k)},
-  gift(k,n){return sound('gift',k,n)},
+  gift(k,n,paid){return sound('gift',k,n,paid)},
   // A new result sheet with stars. Gives back when its show ends and when the confetti flies,
   // or null for a sheet of another kind.
   sheet(root,{rank=false}={}){
@@ -108,10 +113,14 @@ export function createPayoff({play,settings,moving,buzz=()=>{}}){
     during(root,boss,p.slam-AHEAD,()=>sound('slam'));during(root,boss,p.slam,()=>{shake(boss);buzz(35)});
    }
    if(p.count){
-    const box=el.closest('.dk-earned');if(box)box.style.animationDelay=p.count[0]-120+'ms';
+    const purse=root.querySelector('.dk-coin')||el,box=el.closest('.dk-earned'),own=box?.style.animation;
+    // Where it will stand once it is in and the number has its full width.
+    const says=el.textContent;if(box){box.style.animation='none';el.textContent='+'+fmt(+el.dataset.count)}const line=(box||el).parentElement,a=purse.getBoundingClientRect(),b=line.getBoundingClientRect();if(box){box.style.animation=own;el.textContent=says}
+    const aim=()=>{const c=line.getBoundingClientRect();return {left:c.left+a.left-b.left,top:c.top+a.top-b.top,width:a.width,height:a.height}};
+    if(box)box.style.animationDelay=p.count[0]-120+'ms';
     // In a sentence the line comes in with its number, which keeps its place while it counts.
     else{el.closest('p')?.style.setProperty('--come',p.count[0]-140+'ms');el.style.cssText='display:inline-block;text-align:right;min-width:'+Math.ceil(el.getBoundingClientRect().width)+'px'}
-    count(el,root,p.count);
+    count(el,root,p.count,{source:boss?boss.querySelector('.dk-closed-boss')||boss:lit.at(-1)||row,purse,aim});
    }
    if(up)up.style.animationDelay=p.bar+'ms';
    return p;
@@ -122,9 +131,9 @@ export function createPayoff({play,settings,moving,buzz=()=>{}}){
   receipt(root,done){
    const el=root.querySelector('.ct-paid [data-count]'),sum=root.querySelectorAll('.po-sum');if(!el)return false;
    const n=+el.dataset.count;if(!moving()||!n){done();return true}
-   const ms=Math.min(1100,420+n*5),at=380;
+   const ms=Math.min(1100,420+n*5),at=rain?RAIN:380;
    el.style.cssText='display:inline-block;min-width:'+Math.ceil(el.getBoundingClientRect().width)+'px';
-   count(el,root,[at,at+ms],{ring:false,text:x=>el.dataset.plus+fmt(x)});
+   count(el,root,[at,at+ms],{ring:false,source:el,purse:root.querySelector('.po-sum')?.parentElement.querySelector('.pay-coin,svg')||sum[0],text:x=>el.dataset.plus+fmt(x)});
    for(const x of sum)countUp(x,{from:+x.dataset.count-n,at,ms,text:fmt});
    // The fanfare takes the place of the ring.
    during(root,el,at+ms,done);return true;
@@ -132,10 +141,10 @@ export function createPayoff({play,settings,moving,buzz=()=>{}}){
   // On the map the coins of the last levels are still on their way. `hold` shows the old number,
   // `pour` counts the slip and the purse up together.
   hold(el,from,now){if(!el||from>=now())return;wallet={el,from,now};el.textContent=fmt(from)},
-  pour(slip){
+  pour(slip,source,purse){
    const w=wallet;wallet=null;const n=w?w.now()-w.from:0;
    if(w)countUp(w.el,{from:w.from,to:w.now(),at:420,text:x=>fmt(x>=w.from+n?w.now():x)});
-   if(slip)count(slip,document.createElement('i'),[420,420+COUNT]);
+   if(slip)count(slip,document.createElement('i'),[420,420+COUNT],{source,purse:w?purse:null});
   },
   held:()=>wallet?.from,
   // The purse shows the truth again as soon as the map is left.

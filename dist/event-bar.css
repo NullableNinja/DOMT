@@ -15,6 +15,8 @@ button.wb{cursor:pointer}
 /* On the map, under the top row. The world button hangs below its left end. */
 .hm>.wb{position:absolute;z-index:6;left:max(20px,calc(50% - 260px));right:max(18px,calc(50% - 260px));width:auto;top:calc(74px + env(safe-area-inset-top))}
 .hm.has-bar>.mp-where{top:calc(134px + env(safe-area-inset-top));min-height:44px}
+/* On the other side where a short screen asks for it. See map-view.mjs. */
+.hm.where-east>.mp-where{left:auto;right:max(14px,calc(50% - 266px))}
 /* Small, on a win sheet. */
 #modal .wb.small{--h:30px;--art:38px;display:flex;border-radius:9px;margin:6px 0 2px;box-shadow:0 3px 0 var(--wbd)}
 #modal .wb.small .wb-trough{height:20px;margin:0 27px 0 30px;border-radius:6px;min-width:0}#modal .wb.small .wb-trough b{font-size:16px;-webkit-text-stroke-width:4px;padding-top:2px}#modal .wb.small .wb-trough i{height:auto}
@@ -35,5 +37,6 @@ button.wb{cursor:pointer}
 @media(min-aspect-ratio:1/1) and (max-height:520px){
  .wb:not(.small){--h:36px;--art:48px;border-radius:10px}.wb:not(.small) .wb-trough{height:23px}.wb:not(.small) .wb-trough b{font-size:19px}.wb-time{height:19px;font-size:13px;top:calc(100% - 3px)}
  .hm>.wb{left:22px;right:auto;top:16px;width:calc(min(480px,100vw - 330px) - 44px)}.hm.has-bar>.mp-where{top:64px}
+ .hm.where-east>.mp-where{left:auto;right:calc(100% - min(480px,100vw - 330px) + 12px)}
 }
 .large .wb:not(.small) .wb-time{font-size:16px}.large .wb:not(.small) .wb-trough b{font-size:25px}@media(max-width:350px){.large .wb:not(.small) .wb-trough b{font-size:20px}.large .wb:not(.small) .wb-time{font-size:14px}}

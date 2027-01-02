@@ -37,7 +37,7 @@ export function mountMap(root,s,{draw,mate='',extras='',stands=[],calm=false,dec
  let from=memory.place,was=memory.highest||s.highest;
  if(from==null||from>place||was>s.highest){from=place;was=s.highest}
  const fresh=memory.top!=null&&top>memory.top; // A new storey has to unfold first.
- let pending=(from!==place||fresh)&&!calm,moved=calm&&from!==place,base=memory.base,n,S,W,roofH,groundH,frame=0,quiet=0,off=false,run=0;
+ let pending=(from!==place||fresh)&&!calm,moved=calm&&from!==place,base=memory.base,n,S,W,roofH,groundH,frame=0,quiet=0,ahead=0,turn=false,off=false,run=0;
  if(!pending){from=place;was=s.highest}
  pip.innerHTML='<span>'+mate+'</span>';
 
@@ -52,10 +52,13 @@ export function mountMap(root,s,{draw,mate='',extras='',stands=[],calm=false,dec
   const side=getComputedStyle(root).display==='grid';H=box.clientHeight;P={top:side?20:112,bottom:side?20:front.offsetHeight,bar:side?8:66};
   // The bar of an event takes its own strip at the top.
   if(bar){const low=(bar.offsetTop||0)+bar.offsetHeight+20;P.bar=low;P.top=Math.max(P.top,low)}
-  pin=pill&&{right:pill.offsetLeft+pill.offsetWidth+4,bottom:pill.offsetTop+pill.offsetHeight+4};
   // Edge to edge on every phone. On a wide screen the building is a column in the middle.
   W=box.clientWidth<=620&&H>=480||box.clientWidth<480?box.clientWidth:480;S=Math.round(W*1.5);
   roofH=Math.round(Math.max(230,H*.6));groundH=Math.max(70,P.bottom+44);
+  // The world button hangs on the left. Where a short screen has no room for it above the next stops, it goes
+  // to the other side if that is better.
+  const hang=east=>{root.classList.toggle('where-east',east);pin=pill&&{east,left:pill.offsetLeft-4,right:pill.offsetLeft+pill.offsetWidth+4,bottom:pill.offsetTop+pill.offsetHeight+4};return lack(place)};
+  const west=hang(false);if(pin&&west>0&&hang(true)>=west)hang(false);
   tower.style.cssText='--w:'+W+'px;--s:'+S+'px;--g:'+groundH+'px;--r:'+roofH+'px;--base:'+base+';width:'+W+'px;height:'+(roofH+n*S+groundH)+'px';
   stand(from);
  }
@@ -64,15 +67,18 @@ export function mountMap(root,s,{draw,mate='',extras='',stands=[],calm=false,dec
  const scrollFor=u=>roofH+n*S-(u-base)*S-eye();
  // Where the eye goes for the next stop: that one and the two after it stand clear of the buttons below
  // and of everything at the top, whatever shape the screen has.
- const view=p=>{
+ // `room` is how far the next stop can go down for it, and `lack` what is still missing then.
+ const wish=p=>{
   let need=0;const y=q=>eye()-(heightOf(q)-heightOf(p))*S,half=q=>{const k=q%PER;return k===BOSS?Math.max(76,Math.min(108,W*.235))/2+9:k===TOP||k===HALF?W*.11+4:(q===p?Math.max(60,Math.min(80,W*.172))+4:Math.max(45,Math.min(60,W*.128)))/2+6};
-  for(let q=p;q<p+3;q++){const left=SLOTS[q%PER][0]*W/100-half(q)<(pin?.right??0)-box.offsetLeft;need=Math.max(need,(left?pin.bottom:P.bar)+half(q)-y(q))}
-  return heightOf(p)+Math.min(need,H-P.bottom+14-half(p)-12-y(p))/S;
+  for(let q=p;q<p+3;q++){const x=SLOTS[q%PER][0]*W/100+box.offsetLeft,under=pin&&(pin.east?x+half(q)>pin.left:x-half(q)<pin.right);need=Math.max(need,(under?pin.bottom:P.bar)+half(q)-y(q))}
+  return {need,room:H-P.bottom+14-half(p)-12-y(p)};
  };
+ const lack=p=>{const {need,room}=wish(p);return need-room},view=p=>{const {need,room}=wish(p);return heightOf(p)+Math.min(need,room)/S};
  // The scroll position is read once per scroll. Asking again in the middle of a build is slow.
  let Y=0;const heightNow=()=>base+(roofH+n*S-Y-eye())/S,goTo=y=>{box.scrollTop=Y=y};
  const clampTop=y=>Math.max(0,Math.min(roofH+n*S+groundH-H,y));
- const put=u=>{goTo(clampTop(scrollFor(u)));memory.u=heightNow();sync()};
+ // A jump scrolls after the floors are in, and the signs are read right after that. One layout for it all.
+ let jump=null;const put=u=>{jump=Y=clampTop(scrollFor(u));memory.u=heightNow();sync()};
  // Kept for a turn of the phone: whoever still looks at the next stop goes on looking at it.
  const aim=()=>{put(view(place));memory.rest=memory.u};
  function stand(p){const a=pipAt(p);set(a.x,a.h,0,a.open)}
@@ -91,22 +97,26 @@ export function mountMap(root,s,{draw,mate='',extras='',stands=[],calm=false,dec
   const hi=Math.min(top,Math.floor(base+(roofH+n*S-Y)/S)),lo=Math.max(base,Math.floor(base+(roofH+n*S-Y-H)/S));
   let busy=false;
   for(let w=lo;w<=hi;w++)if(!shown.has(w)){build(w);busy=true}
-  // The neighbors follow one per frame, so a fast flick never does all the work at once. Once both
-  // stand there is nothing left to do, and the map rests until somebody scrolls.
+  // The neighbors follow one at a time, after the picture is there, so a fast flick never does all the
+  // work at once. Once both stand there is nothing left to do, and the map rests until somebody scrolls.
   const next=()=>[hi+1,lo-1].find(w=>w>=base&&w<=top&&!shown.has(w));
-  if(!busy&&next()!=null)build(next());
+  if(turn&&!busy&&next()!=null)build(next());
+  turn=false;
   for(const [w,el] of shown)if((w<lo-1||w>hi+1)&&!el.contains(document.activeElement)){el.remove();shown.delete(w)}
   const mid=Math.max(base,Math.min(top,Math.floor(heightNow())));
   if(api.world!==mid){api.world=mid;if(pill)pill.querySelector('span').textContent=count(mid+1);clearTimeout(quiet);quiet=setTimeout(()=>{if(!off)onWorld?.(mid)},700)}
+  if(jump!=null){box.scrollTop=jump;jump=null}
   // A sign is shown whole or not at all. Its height is read once, when it first comes by.
   const sign=(el,floor)=>{const x=el?.querySelector('.mp-plate');if(!x)return;const h=el.signH||=x.offsetHeight,y=floor-Y;x.classList.toggle('away',y-h*.38<P.top||y+h*.62>H-P.bottom+34)};
   for(const [w,el] of shown)sign(el,roofH+n*S-(w-base)*S);
   sign(roof.firstChild,roofH);
   const y=roofH+n*S-(heightOf(place)-base)*S-Y;
   back?.classList.toggle('off',y>P.top-20&&y<H-P.bottom+10);
-  if(next()!=null)queue();
+  if(next()!=null)soon();
  }
  const queue=()=>{frame||=requestAnimationFrame(()=>{frame=0;if(!off&&root.isConnected)sync()})};
+ // Counted from the first picture on. On a slow phone a plain timer is over before anything can be seen.
+ const soon=()=>{if(!ahead)ahead=requestAnimationFrame(()=>{ahead=setTimeout(()=>{ahead=0;turn=true;queue()},60)})};
  const onScroll=()=>{Y=box.scrollTop;memory.u=heightNow();queue()};
 
  const later=[];

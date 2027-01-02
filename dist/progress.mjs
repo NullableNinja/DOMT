@@ -2,6 +2,7 @@ import {caseOf} from './boss-order.mjs';
 import {orderFor,trackOrder} from './orders.mjs';
 import {ownMoves} from './spend.mjs';
 import {pursePay} from './coins.mjs';
+import {sparePay} from './spare-coins.mjs';
 import {toughPay} from './tough.mjs';
 import {BOUNTY} from './arrivals.mjs';
 import {dropStep,keepLongest} from './ladder.mjs';
@@ -253,12 +254,12 @@ export function finishBoard(s,b,index=dayIndex()){
   }
   b.reward+=b.stampBonus||0;
  }else{
-  const n=b.level,old=s.stars[n]||0,stars=starsFor(b);
+  const n=b.level,old=s.stars[n]||0,stars=starsFor(b),spare=sparePay(s,b);
   b.first=!old;
   b.personalBest=b.score>(s.bests[n]||0);
   s.bests[n]=Math.max(s.bests[n]||0,b.score);
   s.stars[n]=Math.max(old,stars);
-  b.reward=old?Math.max(0,stars-old)*10:25+stars*10+(b.boss!==null?45:0)+(b.winBonus??(b.partner===4?10:0))+pursePay(b)+(old?0:toughPay(n));
+  b.reward=old?Math.max(0,stars-old)*10:25+stars*10+(b.boss!==null?45:0)+(b.winBonus??(b.partner===4?10:0))+pursePay(b)+(old?0:toughPay(n))+spare;
   const order=orderFor(b);
   if(order&&b.masteryCount>=order.target&&!s.mastery[n]){
    s.mastery[n]=true;b.masteryAward=true;b.reward+=20;
