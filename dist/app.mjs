@@ -1299,13 +1299,14 @@ function fastenerArt(s){
  return '<span class="dk-mini-wrap"><span class="dk-mini-board">'+(isMarked(s)?markWindow(s):[30,31,32,39,40,41,48,49,50]).map(i=>'<span class="dk-mini cell">'+(s.tiles[i]?'<span class="piece">'+pieceArt(s.tiles[i])+'</span>':'')+conceptMarks(s,i)+'</span>').join('')+'</span></span>';
 }
 let lastGoalArt=null;
-function goalArt(s,g){
+// left: for the list of what was missing. A row of tickets then shows the next one to punch, not the first, which has its tick.
+function goalArt(s,g,left=false){
  const kinds=g.kind==='obstacles'?kindsLeft(s):[];let type=(kinds[0]||obstacleGroups(s)[0])?.type;
  // A finished obstacle goal keeps the picture it had. The tick belongs to the count.
  const file=save.mode+s.level;
  if(type)lastGoalArt={file,type};else if(lastGoalArt?.file===file)type=lastGoalArt.type;
  switch(g.kind){
-  case 'concept':{const i=isMarked(s)?markIcon(s):s.concept.spots[0];return markStrip(s)||'<span class="cell fastener-art">'+(s.tiles[i]?.pulp?lumpArt(s.tiles[i].pulp):gem(s.tiles[i]?.c||0))+conceptMarks(s,i)+'</span>'}
+  case 'concept':{const i=isMarked(s)?markIcon(s):s.concept.spots[left&&s.concept.id==='ticket'?Math.min(g.done,g.total-1):0];return markStrip(s)||'<span class="cell fastener-art">'+(s.tiles[i]?.pulp?lumpArt(s.tiles[i].pulp):gem(s.tiles[i]?.c||0))+conceptMarks(s,i)+'</span>'}
   case 'mix':return gem(s.tiles[18]?.c||0,s.pair[0]);
   case 'fire':return gem(0,g.power);
   case 'color':return gem(g.c);
@@ -2154,7 +2155,7 @@ function showResult(){
  const map=day?{action:'map',label:'Home'}:trial||replay?{action:'resume',label:'Journey'}:{action:'map',label:'Map'};
  if(!win){
   const taunt=s.boss==null?null:lossTalk(s),help=lossOffers(save,s),gift=assistance(save,s);
-  modal(lossSheet({title:'Out of moves'+(campaign||replay?toughStamp(s.level,true):''),left:describeGoals(s).filter(g=>remaining(g)>0).map(g=>({art:goalArt(s,g),n:remaining(g),label:g.kind==='boss'?'HP':counted(g.label,remaining(g))})),mate:sceneOf(s)?bossFigure(24,'smug','portrait'):taunt?bossFigure(bossFor(s).sprite,taunt.mood,'portrait'):glumMate(mateOf(s),creature,{dress:draw=>dressedPip(save,draw),name:bossName(mateOf(s))}),
+  modal(lossSheet({title:'Out of moves'+(campaign||replay?toughStamp(s.level,true):''),left:describeGoals(s).filter(g=>remaining(g)>0).map(g=>({art:goalArt(s,g,true),n:remaining(g),label:g.kind==='boss'?'HP':counted(g.label,remaining(g))})),mate:sceneOf(s)?bossFigure(24,'smug','portrait'):taunt?bossFigure(bossFor(s).sprite,taunt.mood,'portrait'):glumMate(mateOf(s),creature,{dress:draw=>dressedPip(save,draw),name:bossName(mateOf(s))}),
    line:lossWords(save,s,loseLine(sceneOf(s),save.benefits?.help?.level===s.level?save.benefits.help.losses:1)||taunt?.line),streak:streakNote(save,s),notes:caseLine(save,s,'short'),offers:help.front,gift:gift?{text:gift,art:dressedPip(save,creature)}:null,
    more:trial?{label:'Keep going: +5 moves · Free'}:day||help.price===null?null:{label:(help.again?'':'Keep going: ')+'+5 moves · '+help.price+'&nbsp;coins',again:help.again},map,
    aside:trial||day?null:help.later?{label:'More help',action:'more-help'}:bring.row(s)?{label:'Bring along',action:'bring'}:null}),false,'dk-dialog sheet');
