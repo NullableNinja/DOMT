@@ -105,7 +105,7 @@ export function caseLine(s,b,how='',day){
  const art='<span class="cw-art" aria-hidden="true">'+itemArt(v.story.id)+'</span>',found='<b>+'+many(v.story,v.found)+'</b>';
  const says='<span class="sr-only"> '+toNext(v)+'.</span>';
  if(how==='short')return '<p class="cw-line short">'+art+'<span>'+(up?rank+paid:found+(v.done?'':' · '+fmt(v.n)+' of '+fmt(v.need)))+says+'</span>'+(v.done?'':'<span class="cw-next" aria-hidden="true">'+prizeArt(s,v,v.prize)+'</span>')+'</p>';
- const text=(words?words+paid:up?rank+paid:found+(v.double?', counted double':''))+says,bar='<span class="cw-row'+(up?' up':'')+'">'+rail(s,v,v.before)+'</span>';
+ const text=(words?words+(up?' <em>Rank '+v.q+'! '+prizes(s,v)+'</em>':''):up?rank+paid:found+(v.double?', counted double':''))+says,bar='<span class="cw-row'+(up?' up':'')+'">'+rail(s,v,v.before)+'</span>';
  return how===true?'<span class="cw-note">'+art+text+bar+'</span>':'<p class="cw-line'+(words||up?' told':'')+'">'+art+'<span>'+text+bar+'</span></p>';
 }
 /* ---- Events page ---- */
@@ -134,7 +134,7 @@ export function storyPart(s,draw,day=thisDay()){
 function prizePart(s,v){
  const cell=r=>{
   const p=prizeFor(s,v.t,v.week,r,v.w),got=r<=v.q,big=r===KEEP_RANK||r===GOLD_RANK;
-  return '<li class="'+(got?'got':r===v.q+1?'next':'')+(big?' big':'')+'"><b aria-hidden="true">'+r+'</b><span aria-hidden="true">'+prizeArt(s,v,p)+(p.coins||p.gems?'<i>'+(p.coins||p.gems)+'</i>':'')+'</span><small aria-hidden="true">'+(got?'✓':fmt(needOf(v.t,r)))+'</small><span class="sr-only">Rank '+r+': '+prizeName(p)+(got?', yours':', at '+fmt(needOf(v.t,r))+' '+v.story.many)+'</span></li>';
+  return '<li class="'+(got?'got':r===v.q+1?'next':'')+(big?' big':'')+'"><b aria-hidden="true">'+r+'</b><span aria-hidden="true">'+prizeArt(s,v,p)+(p.coins||p.gems?'<em>'+(p.coins||p.gems)+'</em>':'')+'</span><small aria-hidden="true">'+(got?'✓':fmt(needOf(v.t,r)))+'</small><span class="sr-only">Rank '+r+': '+prizeName(p)+(got?', yours':', at '+fmt(needOf(v.t,r))+' '+v.story.many)+'</span></li>';
  };
  const last=!v.n&&lastWeek(s,v.week*7-3);
  return '<div class="cw-goal"><b class="cw-have">'+fmt(v.n)+(v.done?'':'<i> / '+fmt(v.need)+'</i>')+'</b><span class="cw-row">'+rail(s,v)+'</span><p>'+(v.q>=TOP?'<b>Every rank is yours.</b> ':'')+(v.done?'':'<b>'+many(v.story,v.need-v.n)+' more</b> for '+prizeName(v.prize)+'.')+'</p></div>'+
