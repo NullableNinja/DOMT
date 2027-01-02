@@ -1,5 +1,5 @@
 /* A hit on a boss: see boss-hit.mjs. */
-.dk>.bh-num{position:absolute;width:max-content;z-index:14;pointer-events:none;white-space:nowrap;font-family:var(--title-font);font-weight:900;line-height:1;color:#e0202f;paint-order:stroke;-webkit-text-stroke:7px #fff6e2;filter:drop-shadow(0 0 1px #3b0d14) drop-shadow(0 3px 0 #3b0d1466);transform:translate(-50%,-56%)}
+.dk>.bh-num{position:absolute;width:max-content;z-index:14;pointer-events:none;white-space:nowrap;font-family:var(--title-font);font-weight:900;line-height:1;color:#e0202f;paint-order:stroke;-webkit-text-stroke:.15em #fff6e2;filter:drop-shadow(0 0 1px #3b0d14) drop-shadow(0 2px 0 #3b0d1499);transform:translate(-50%,-56%)}
 .dk .hpbar>.bh-lost{position:absolute;top:0;bottom:0;background:#fff6e2;border-radius:0 10px 10px 0;pointer-events:none}
 /* He takes the hit once, when it lands. */
 #app .dk .dk-hud .boss-hud .hpbar>div{transition-duration:.12s}
