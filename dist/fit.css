@@ -127,5 +127,5 @@ body[data-page=map] #app .topright>.currency{border:0}
 /* ---- The last run of a mode that has left the menus ---- */
 #modal .rival-dialog>.primary:last-child{position:sticky;bottom:12px;z-index:3;width:calc(100% - 32px);margin:0 16px 18px;box-shadow:0 5px 0 var(--redd),0 0 0 12px var(--sheet)}#modal .rival-dialog .rr-options:empty{display:none}
 #modal .rival-dialog .wk-poster>div{min-width:0}#modal .wk-poster>.wk-portrait+div{position:relative}#modal .sh-sheet .wk-poster h2{max-width:100%;overflow-wrap:break-word}@media(min-width:480px){#modal .sh-sheet .wk-poster h2{max-width:calc(100% - 52px)}}
-#modal .sh-sheet.cut:has(>.primary:last-child)::after{content:none}#modal .rival-dialog.cut>.primary:last-child::before{content:"";position:absolute;inset:auto 0 calc(100% + 10px);height:24px;background:linear-gradient(#0000,var(--sheet));pointer-events:none}
+#modal .sh-sheet.rival-dialog.cut:has(>.primary:last-child)::after{content:none}#modal .rival-dialog.cut>.primary:last-child::before{content:"";position:absolute;inset:auto 0 calc(100% + 10px);height:24px;background:linear-gradient(#0000,var(--sheet));pointer-events:none}
 #modal .wk-portrait>span:not(.creature){right:10%}#modal .wk-portrait .wk-pin{right:5%}
