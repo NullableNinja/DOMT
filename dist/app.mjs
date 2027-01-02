@@ -898,7 +898,7 @@ function initialize(){
   else delete save.journey.superConfetti;
  }
  if(save.day?.bonus)save.day.bonus=save.day.bonus.replace(' scraps',' coins');
- const wallet=document.querySelector('.currency .wallet-coin');if(wallet){wallet.innerHTML=coin;setTimeout(warmCoins,2600);keepGlint(purseButton(),()=>bossMotion()&&!document.hidden&&tab!=='play'&&$('modal').hidden&&!coinsFly()&&seen(purseButton()))}
+ const wallet=document.querySelector('.currency .wallet-coin');if(wallet){wallet.innerHTML=coin;setTimeout(warmCoins,2600);keepGlint(purseButton,()=>bossMotion()&&!document.hidden&&tab!=='play'&&$('modal').hidden&&!coinsFly()&&seen(purseButton()))}
  for(const k of ['seen','certified','finds','records','stamps'])save[k]??={};
  // A player who has never touched the old opening board gets the new lesson.
  if(save.journey?.level===1&&!save.journey.turn&&!save.journey.score&&!save.journey.introduced&&!save.journey.opening)save.journey=null;
