@@ -227,7 +227,7 @@ Written by `node arrivals-report.mjs`.
 | The conductor (planned) | 4250 | | | | |
 | Mr. Puffin (planned) | 4750 | | | | |
 | Blueline (planned) | 5500 | | | | |
-| volume seven (planned) | 6500 | | | | |
+| Scribble (planned) | 6500 | | | | |
 | volume eight (planned) | 7500 | | | | |
 | volume nine (planned) | 8500 | | | | |
 | volume ten (planned) | 9500 | | | | |
