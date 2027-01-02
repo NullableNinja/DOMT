@@ -8,13 +8,14 @@ const ids=process.getuid()===0?{uid:+execFileSync('id',['-u','postgres']),gid:+e
 const sql=text=>execFileSync('psql',['-qAtX','-v','ON_ERROR_STOP=1','-d','domt_test'],{...ids,cwd:'/',input:text,stdio:['pipe','pipe','pipe']}).toString().trim();
 const q=x=>x==null?'null':typeof x==='number'||typeof x==='boolean'?String(x):"'"+String(typeof x==='object'?JSON.stringify(x):x).replace(/'/g,"''")+"'";
 // Supabase Auth, as far as the game uses it. A refresh token works once.
-const tokens=new Map(),refresh=new Map(),calls=[];let mailed=null,down=false;
+const tokens=new Map(),refresh=new Map(),calls=[],secret=[];let mailed=null,down=false;
 const session=(id,email,s=sql(`insert into auth.sessions(user_id) values (${q(id)}) returning id`))=>{const a=crypto.randomUUID(),r=crypto.randomUUID();tokens.set(a,[id,s]);refresh.set(r,[id,email,s]);return {access_token:a,refresh_token:r,expires_in:3600,user:{id,email}}};
 const auth=(name,body,token,all)=>{
  if(name==='logout'){const t=tokens.get(token),there=t&&sql(`select 1 from auth.sessions where id=${q(t[1])}`);if(!there)return [403,{error_code:'session_not_found'}];sql(`delete from auth.sessions where ${all?'user_id':'id'}=${q(t[all?0:1])}`);return [204,null]}
  if(name==='otp'){if(!body.create_user&&!sql(`select id from auth.users where email=${q(body.email)}`))return [422,{error_code:'otp_disabled'}];mailed={email:body.email,code:String(crypto.randomInt(1e5,1e6))};return [200,{}]}
  if(name==='verify'){if(body.email!==mailed?.email||body.token!==mailed.code)return [403,{error_code:'otp_expired'}];mailed=null;
   const id=sql(`select id from auth.users where email=${q(body.email)}`)||crypto.randomUUID();sql(`insert into auth.users values (${q(id)},${q(body.email)}) on conflict do nothing`);return [200,session(id,body.email)]}
+ if(name==='user'){const t=tokens.get(token);if(!t||!sql(`select 1 from auth.sessions where id=${q(t[1])}`))return [403,{error_code:'session_not_found'}];assert(body.password.length>40&&body.password.length<72);secret.push(body.password);return [200,{}]}
  if(name==='token'){const was=refresh.get(body.refresh_token);if(!was)return [400,{error_code:'refresh_token_not_found'}];refresh.delete(body.refresh_token);return [200,session(...was)]}
  return [204,null]};
 const server=async r=>{
@@ -108,7 +109,7 @@ const saveAt=(n,x={})=>({coins:1240,highest:n,stars:Object.fromEntries(Array.fro
  const kids=()=>sql("select string_agg(face::text,',' order by face) from private.family_people p join auth.users u on u.id=p.owner where u.email='c@family.test'");assert.equal(kids(),'0');await start(E);await E.waitForTimeout(700);assert.equal(kids(),'0','Not by itself either');
  await grownup(E);await title(E,'Family account');await tap(E,'[data-action=fam-take]');await until(()=>kids()==='0,10','after a yes');assert(!calls.some(([,b])=>JSON.stringify(b).includes('"child"')),'The age group stays here');say('a child’s game goes up only after a clear yes');
  // Sign out everywhere, from a device that the server still knows and from one it does not.
- await tap(E,'[data-action=fam-all]');await title(E,'Signed out everywhere');assert.equal(sql("select count(*) from auth.sessions s join auth.users u on u.id=s.user_id where u.email='c@family.test'"),'0');await tap(E,'#modal .primary');
+ await tap(E,'[data-action=fam-all]');await title(E,'Signed out everywhere');assert.equal(sql("select count(*) from auth.sessions s join auth.users u on u.id=s.user_id where u.email='c@family.test'"),'0');await tap(E,'#modal .primary');assert.equal(secret.length,1,'A password nobody knows takes the place of any other');
  await signIn(E,'c@family.test');await title(E,'Family account');sql("delete from auth.sessions s using auth.users u where u.id=s.user_id and u.email='c@family.test'");await tap(E,'[data-action=fam-all]');await title(E,'Save for the family');assert.match(await E.locator('.fa-note').innerText(),/sign in once more/);say('sign out everywhere, or a plain word why not yet');
  // A child was here first. Another answer about the age starts no account, but the grown-up's own one opens.
  const G=await device(7);await G.evaluate(([L,K,s])=>{localStorage[L]=JSON.stringify({v:1,on:'cccccccc',seen:Date.now(),people:[{id:'first',face:0,name:'Kit',at:0},{id:'cccccccc',face:10,name:'Big',at:5}]});localStorage[K+'~cccccccc']=JSON.stringify(s);localStorage[K+'~cccccccc-age-v1']='{"group":"grown"}';localStorage[K+'-age-v1']='{"group":"child"}'},[L,K,saveAt(3)]);await start(G);
@@ -119,7 +120,8 @@ const saveAt=(n,x={})=>({coins:1240,highest:n,stars:Object.fromEntries(Array.fro
  await G.evaluate(()=>{const b=document.createElement('button');b.dataset.action='fam';document.querySelector('#modal .dialog').append(b);b.click()});await title(G,'For grown-ups');assert.equal(await G.locator('#modal :is(#faMail,#faSum,[data-action=who-add],[data-action=who])').count(),0);say('under 16 or not asked: no sign-in and no way around it');
 
  // Delete: the server is empty, every game is still here, other devices notice.
- await tap(C,'[data-action=fam-erase]');await shot(C,'8-delete');await tap(C,'[data-action=fam-wipe]');await tap(C,'[data-action=fam-wiped]');await title(C,'All deleted');
+ sql("update auth.sessions s set created_at=now()-interval '11 minutes' from auth.users u where u.id=s.user_id and u.email='a@family.test'");await tap(C,'[data-action=fam-erase]');await tap(C,'[data-action=fam-wipe]');await tap(C,'[data-action=fam-wiped]');await title(C,'Save for the family');assert.match(await C.locator('.fa-note').innerText(),/within ten minutes/);assert.equal(people().length,3,'Nothing deleted yet');
+ await C.fill('#faMail','a@family.test');await tap(C,'[data-action=fam-send]');await title(C,'Check your email');await C.fill('#faPin',mailed.code);await tap(C,'[data-action=fam-enter]');await title(C,'Family account');await tap(C,'[data-action=fam-erase]');await shot(C,'8-delete');await tap(C,'[data-action=fam-wipe]');await tap(C,'[data-action=fam-wiped]');await title(C,'All deleted');
  assert.equal(sql("select count(*) from auth.users where email='a@family.test'"),'0');assert.deepEqual(people(),[]);assert.equal(await disk(C,F),null);assert.deepEqual(await games(C),[12,30,47]);
  await start(B);await until(async()=>!(await disk(B,F)).refresh,'B notices');assert.deepEqual(await games(B),[12,47]);assert.equal(await B.locator('.hm-play').count(),1);say('delete empties the account and no device loses a game');
  assert.deepEqual(errors,[]);await b.close()
