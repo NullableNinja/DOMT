@@ -5,6 +5,7 @@ import {writeFileSync} from 'node:fs';
 import {makeLevel,move,copy} from './dist/engine.mjs';
 import {policy,actionTime} from './play-policy.mjs';
 import {watch} from './goal-pace.mjs';
+import {kidPlay} from './kid.mjs';
 import assert from 'node:assert/strict';
 const start=performance.now();
 if(isMainThread){
@@ -48,9 +49,12 @@ if(isMainThread){
     if(follow&&s.tiles[b]?.p===follow)s.followUp=b;
     time+=actionTime(m,r);seen.step(s);
    }
-   // Last: after how many moves the obstacles, the colors and the rest were done, and all of them. See goal-pace.mjs.
-   rows.push([s.status==='won'?1:0,s.turn,Math.round(time*100)/100,s.initialMoves-s.moves,signature,seen.end()]);
+   // Last: whether the game got stuck near its end, or spent long on the last two pieces, and its idle moves. See goal-pace.mjs.
+   rows.push([s.status==='won'?1:0,s.turn,Math.round(time*100)/100,s.initialMoves-s.moves,signature,seen.ending()]);
   }
-  parentPort.postMessage({level,moves,shape:b.shape,recipe:b.recipe,rows});
+  // And a child, half as often. Bosses have players of their own, see tune-bosses.mjs.
+  const n=b.boss===null?Math.ceil(workerData.runs/2):0;let kid=0;
+  for(let k=0;k<n;k++)kid+=kidPlay(b,Math.imul(2654435761,k+40001)^Math.imul(374761393,level),k).won/n;
+  parentPort.postMessage({level,moves,shape:b.shape,recipe:b.recipe,rows,...(n?{kid}:{})});
  }
 }

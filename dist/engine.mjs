@@ -290,7 +290,7 @@ export function makeLevel(level,variant=0,options={}){
  // Boss recipes may alter terrain but never require noncombat objective completion.
  let n=shape.n,s={schema:2,level,variant,n,rng:(Math.imul(level,2654435761)+Math.imul(variant+(page?.seed||0),1717987))>>>0,colors:page?.colors||6,mask:[...shape.mask],tiles:[],obstacles:Array(n*n).fill(null),moves:recipe.moves,initialMoves:0,goals:[],score:0,turn:0,boss,bossHP:0,maxHP:0,combo:0,status:'playing',shape:shape.id,recipe:recipe.id,feature,gravity:{dir:'down',rotates:false},seams:[],portals:[],current:[],patches:null,fold:null,exits:[],cargoStarts:[],reserved:[],changedHazards:[],events:[]};
  setupFeature(s,feature,page?.parcels);
- if(page?.extra)setupFeature(s,page.extra);
+ if(page?.extra)setupFeature(s,page.extra,page.parcels);
  // Obstacles beside clips, tickets and the like leave the middle free for the marks.
  const kept=page?.fastener&&page.set?[30,31,32,39,40,41,48,49,50].filter(i=>!s.reserved.includes(i)):[];
  s.reserved.push(...kept);

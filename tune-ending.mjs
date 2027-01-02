@@ -1,11 +1,13 @@
 // Gives a level a good ending with the fewest changes, and the moves a child needs.
 //   node tune-ending.mjs 301 400        looks at a stretch, keeps what is fine and mends the rest
 //   LEVELS=306,313 node tune-ending.mjs only these
-// Progress lives in TUNE_DIR/ending.jsonl, one line per level, so a stopped run can go on. WRITE=1 only writes the rows.
+// Progress lives in TUNE_DIR/ending.jsonl, one line per level, so a stopped run can go on. WRITE=1 plays nothing
+// and puts the rows into the budgets.
 //
 // Good means, by goal-pace.mjs: few games get stuck near the end, and few spend more than four moves on the last two
-// pieces. Each step is taken only where the one before did not get there: the board as it is, then five colors instead
-// of six, then fewer pieces or another deal, then the plan where obstacles in the way are part of the job.
+// pieces. Each step is taken only where the one before did not get there: the board as it is, then one obstacle in six
+// may stay, then five colors instead of six, then fewer pieces or another deal, then something more to collect, then
+// the plan where obstacles in the way are part of the job.
 import {Worker,isMainThread,parentPort,workerData} from 'node:worker_threads';
 import {appendFileSync,existsSync,mkdirSync,readFileSync,writeFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
@@ -16,7 +18,9 @@ import {budgets as first} from './dist/curriculum-budgets.mjs';
 import {budgets as second} from './dist/curriculum-budgets-2.mjs';
 import {policy} from './play-policy.mjs';
 import {move} from './dist/engine.mjs';
-import {target,handy,hint} from './tune-curve.mjs';
+// The same wishes for every level this tool mends, see FRIENDLY in tune-curve.mjs.
+process.env.FRIENDLY??='2000';
+const {target,handy,hint}=await import('./tune-curve.mjs');
 import {watch,endingOf,STUCK,TAIL,DEAD} from './goal-pace.mjs';
 import {kidPlay,wonIn,KID} from './kid.mjs';
 import {withRocket} from './rocket-cost.mjs';
@@ -54,9 +58,11 @@ const asksOf=s=>s.goals.map(g=>g.kind).sort().join();
 function goals(level,old,add,seeds=9){
  const [seed,moves,,size=0]=old,s=open(level,old),colors=s.goals.filter(g=>g.kind==='color'),parcels=s.cargoStarts?.length>1,near=[level-1,level+1].map(l=>asksOf(makeLevel(l)));
  const sizes=colors.length?[1,1.25,1.5].map(x=>({collection:Math.round(colors[0].total*x)})):[20,26,32].flatMap(collection=>[{collect:1,collection},{collect:2,collection:Math.round(collection*.7)}]);
+ // Slime comes back. Where it is part of the job the last drop can take for ever, so it only gets in the way.
+ if(CAMPAIGN[level-1].set?.slime&&asksOf(s).includes('obstacles'))for(const more of [...sizes])sizes.unshift({collect:1,...(colors.length?{collect:colors.length}:{}),...more,scenery:true});
  for(const more of sizes)for(const one of parcels?[{parcels:1},{}]:[{}])for(let k=0;k<seeds;k++){
   if(more.collection===colors[0]?.total&&!one.parcels)continue;
-  const row=[seed+k,moves,5,size,{...more,...one}];if(near.includes(asksOf(open(level,row))))break;
+  const row=[seed+k,moves,5,size,{...more,...one}],now=open(level,row);if(now.goals.length>3||near.includes(asksOf(now)))break;
   add(row,2+k*.1,'goals');
  }
 }
@@ -72,7 +78,7 @@ function mend(level){
   let best=null;
   for(let moves=Math.max(8,need+1+PIP);moves<=CAP-2;moves++){
    const now=at(games,moves),kid=kids.length?kids.filter(g=>wonIn(g,moves)).length/kids.length:null;
-   const miss=(Math.max(0,aim.low-now.win)+Math.max(0,now.win-aim.high-.015))*100+(kid===null?0:Math.max(0,hope-kid)*120+Math.max(0,least+.02-kid)*200)+Math.max(0,.7-now.win)*300+Math.max(0,now.left-aim.left-.1)*60+Math.max(0,(quick?4:10)-now.used)*4;
+   const miss=(Math.max(0,aim.low-now.win)+Math.max(0,now.win-aim.high-.015))*100+(kid===null?0:Math.max(0,hope-kid)*120+Math.max(0,least+.02-kid)*200)+Math.max(0,.7-now.win)*300+Math.max(0,now.left-aim.left-.1)*60+Math.max(0,(quick?4:10)-now.used)*4+(quick||now.used>6?0:30)+Math.max(0,now.used-25)*2;
    if(!best||miss<best.miss)best={moves,miss,kid,...now};
    if(now.win>.995)break;
   }
@@ -85,17 +91,20 @@ function mend(level){
  if(quick||today.end<.6&&today.miss<4)return done(today,'moves');
  // Unless a lesson ends very badly: then the same board asks for something more.
  const lesson=lessons.has(level);if(lesson&&today.end<30)return done(today,'lesson');
+ const good=()=>tries.some(r=>r.end<1&&r.miss<6);
  const [seed,moves,colors,size=0]=old,tries=[],add=(row,change,how)=>{const r=look(row,60,level>300?0:30,3100001);if(r)tries.push({...r,change,how,start:row})};
  if(lesson)goals(level,old,add,1);
  else{
- if(colors>5)for(const k of [0,1,2,3,4,5])add([seed+k,moves,5,size],1+k*.15,'five colors');
- const good=()=>tries.some(r=>r.end<1&&r.miss<6);
- if(!good())for(const k of level>300?[1,2,3,4,5,6,7,8]:[1,2,3,4,5,6,7,8,9,10,11,12])for(const less of level>300?[0,-3]:[0,-3,-6])add([seed+k,moves,colors>5&&k%2?5:colors,Math.max(Math.min(-6,size),size+less)],2+k*.1,less?'fewer pieces':'another deal');
+ // Below forty children still learn that obstacles are there to be cleared.
+ const stay=level>40&&!practice[level]&&open(level,old).goals.some(g=>g.kind==='obstacles'&&g.total>4)?{spare:true}:null;
+ if(stay)add([seed,moves,colors,size,stay],.5,'some may stay');
+ if(!good()&&colors>5)for(const k of [0,1,2,3,4,5]){add([seed+k,moves,5,size],1+k*.15,'five colors');if(stay)add([seed+k,moves,5,size,stay],1.4+k*.15,'five colors')}
+ if(!good())for(const k of level>300?[1,2,3,4,5,6,7,8]:[1,2,3,4,5,6,7,8,9,10,11,12])for(const less of level>300?[0,-3]:[0,-3,-6])add([seed+k,moves,colors>5&&k%2?5:colors,Math.max(Math.min(-6,size),size+less),...(stay&&k%2?[stay]:[])],2+k*.1,less?'fewer pieces':'another deal');
  // The early levels are played by everybody, so they get a second round.
  if(!good()&&level<=300)for(let k=13;k<30;k++)for(const less of [0,-4])add([seed+k,moves,5,Math.max(Math.min(-6,size),size+less)],2.5+k*.05,less?'fewer pieces':'another deal');
  // Two parcels and nothing else are down in five moves, or never. A color to collect gives every move a use, and
  // meanwhile they come down. The same where all that is left is a stitch or a last crate.
- if(!good()&&level<=300)goals(level,old,add);
+ if(!good())goals(level,old,add,level>300?4:9);
  if(!good()&&level>300&&workPlan[level-1])for(let k=0;k<12;k++)add([k,moves,k%3?5:colors,[0,4,8,-3][k%4],k%2],3.5,'other plan');
  }
  // Players who had no say so far choose among the best few, and today's board is one of them.
@@ -114,7 +123,7 @@ else if(isMainThread&&process.argv[1]===fileURLToPath(import.meta.url)){
   w.on('error',fail);w.on('message',r=>{appendFileSync(file,JSON.stringify(r,(k,v)=>typeof v==='number'?Math.round(v*1000)/1000:v)+'\n');if(++n%50===0)console.log(n+' of '+total+', '+Math.round((Date.now()-start)/1000)+'s');next()});next();
  })));
  const rows=load();
- for(const t of [0,1]){
+ if(process.env.WRITE)for(const t of [0,1]){
   if(![...rows.keys()].some(l=>Math.floor((l-1)/1000)===t))continue;
   const lines=[];for(let k=t*1000+1;k<=t*1000+1000;k+=10)lines.push(' '+Array.from({length:10},(_,i)=>JSON.stringify(rows.get(k+i)?.row||budgets[k+i-1]||null)+',').join('')+' // '+k);
   writeFileSync(new URL('./dist/curriculum-budgets'+(t?'-2':'')+'.mjs',import.meta.url),'// Written by tune-curve.mjs and tune-ending.mjs. One row per level'+(t?' from 1,001':'')+': [seed, moves, colors, size], and a fifth\n// number for a board on the plan where obstacles in the way are part of the job.\nexport const budgets=[\n'+lines.join('\n')+'\n];\n');

@@ -357,9 +357,6 @@ function workForIt(pages,recipes){
  }
  for(const p of pages)for(const k in p)if(p[k]===undefined)delete p[k];
 }
-// How a level should end. In every ten some end on the last obstacle, some on the last piece and some on both
-// together, so that no ten feels the same all through. This is the share of won games that end on an obstacle.
-export const endingOf=level=>[.8,.6,.3,.7,.4][(level+Math.floor(level/10)*2)%5];
 // The most work these kinds can be on a board with this much room.
 const light={mailbox:.5,bubble:.3,copier:.7,spotlight:.8,cache:.8,safe:1.2,memo:1};
 const worth=(set,room)=>{const types=Object.keys(set);return types.reduce((n,t)=>n+Math.min(most[t]||9,room/types.length)*(light[t]??quickly[t]??effort[t]??2),0)};
