@@ -1,4 +1,4 @@
-/* First Drafts. Pencil on paper: a shape is an outline until you draft it, gray once you have, and green once it is traced. */
+/* First Drafts. Pencil on paper: a shape is an outline until you draft it, gray once you have, and blue ink once it is traced. Green belongs to restored paper. */
 .goal-title:has(+.draft-page){display:none}
 .draft-page{display:flex;align-items:center;gap:4px;margin:0 0 3px 1px}
 .draft-page i{position:relative;display:block;width:clamp(30px,9.4vw,38px);height:clamp(30px,9.4vw,38px);flex:none;border:2px solid #3a1b20;border-radius:6px;background:#fff4d5;box-sizing:border-box}
@@ -6,13 +6,14 @@
 .draft-page rect{fill:#fffaf0;stroke:#3a1b20;stroke-width:1;stroke-dasharray:1.6 1}
 .draft-page .now{background:#ffce4f;outline:3px solid #ff6b57;outline-offset:0;animation:draft-wait 1.3s ease-in-out infinite}
 .draft-page .now rect{fill:#5c6b86;stroke-dasharray:none}
-.draft-page .filed{background:#1f6f4f;border-color:#8ff0c4}
-.draft-page .filed rect{fill:#8ff0c4;stroke:#0d3b29;stroke-dasharray:none}
+.draft-page .filed{background:#2c4fa3}
+.draft-page .filed rect{fill:#cfe2ff;stroke:#14285c;stroke-dasharray:none}
+.draft-page .filed::after{content:"✓";position:absolute;right:-5px;bottom:-5px;width:15px;height:15px;border:1.500px solid #3a1b20;border-radius:50%;background:#fff4d5;color:#14285c;font:900 11px/15px system-ui;text-align:center}
 /* Pip's own drawings have his ears on, and are already filled in with orange crayon. */
 .draft-page .pip rect{fill:#f58b2e;stroke-dasharray:none}
 .draft-page .pip::before,.draft-page .pip::after{content:"";position:absolute;top:-8px;width:0;height:0;border:5px solid transparent;border-top:0;border-bottom:8px solid #f58b2e;filter:drop-shadow(0 0 1px #3a1b20) drop-shadow(0 0 0 #3a1b20)}
 .draft-page .pip::before{left:1px}.draft-page .pip::after{right:1px}
-.draft-page b{min-width:20px;font:900 13px/1 var(--title-font,system-ui)}
+#app .draft-page b{min-width:20px;margin-left:3px;font:800 12px/1.15 var(--copy-font,system-ui);color:inherit;white-space:nowrap}
 @keyframes draft-wait{50%{transform:scale(1.09)}}
 /* On a goal card and in a lesson the same page stands alone. */
 :is(.dk-goal,.mission-art,.dk-mini-wrap,.dk-call-art,.goal-art) .draft-page{justify-content:center;flex-wrap:wrap}
@@ -23,12 +24,21 @@
 /* Scribble. He is paper and pencil, never ink, and he hops where Smudge glides. */
 .draft-fox,.draft-note{position:absolute;inset:0;display:block;filter:drop-shadow(0 2px 2px #28122d80)}
 .draft-fox svg,.draft-note svg{width:100%;height:100%;display:block}
+/* One line, always, so the board below never moves. */
+.targets>:is(.draft-page,.draft-fox)+b{overflow:hidden;white-space:nowrap}
+@media(max-width:350px){#app .dk .dk-hud .targets>:is(.draft-page,.draft-fox)+b{font-size:18px}}
+/* On the goal sheet there is room for the shape at work, and its words stand beside it. */
+.missions .draft-page{justify-content:center}
+.missions .draft-page b,.missions .draft-page i:not(:first-of-type){display:none}
+.draft-stamp{position:fixed;z-index:70;pointer-events:none;will-change:transform}
+.draft-stamp i{position:absolute;box-sizing:border-box;border:3px dashed #fff4d5;border-radius:24%;background:#5c6b8699;box-shadow:0 0 0 1.500px #3a1b20}
+.draft-stamp.filed i{border-style:solid;background:#2c4fa3b3}
 .targets>.draft-fox{position:static;float:left;width:40px;height:40px;margin:-2px 7px -2px 0}
 .goal-title:has(+.draft-fox){display:none}
 .draft-walker{position:absolute;left:0;top:0;z-index:12;pointer-events:none;will-change:transform}
 /* Where he walks next: a pencil line round the space and a paw in the corner, clear of the piece. */
 .cell .concept-mark.draft.steps{z-index:1;border:3px dotted #fff4d5;border-radius:26%;box-shadow:0 0 0 1px #3a1b20,inset 0 0 0 1px #3a1b2080}
-[data-sheet] #board .cell:has(>.draft.steps),#board .cell:has(>.draft.steps),.cell:has(>.draft.steps){background:#b06a2c!important}
+[data-sheet] #board .cell:has(>.draft.steps),#board .cell:has(>.draft.steps),.cell:has(>.draft.steps){background:#dcb98d!important}
 .draft.steps .punch-tab{width:50%;min-width:17px;top:-6px;left:-6px;background:none;border:0;box-shadow:none}
 .draft.steps .punch-tab svg{display:block;width:100%;height:100%}
 .still .draft-page .now{animation:none}

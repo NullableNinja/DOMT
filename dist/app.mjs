@@ -70,7 +70,7 @@ import {paydayIntro,paydayReceipt,shopContent} from './counter.mjs';
 import {concepts,afterConceptMove,conceptHint,conceptStatus,conceptMarks,conceptLabel} from './futures.mjs';
 import {isMarked,markWindow,markSpoken,markIcon,markStrip} from './rulebook.mjs';
 import {lumpArt} from './millroom.mjs';
-import {noteArt,playWalk,draftLesson,scribbleArt} from './draftroom.mjs';
+import {noteArt,playWalk,draftLesson,scribbleArt,draftCard,draftFirst,playTrace,playPage,nextPage} from './draftroom.mjs';
 import {planView} from './roadmap.mjs';
 import {trials,tests,newTrial,filterTrials,testRoom,rows,foldingBoard} from './testroom.mjs';
 import {orderFor,assignments,trackOrder} from './orders.mjs';
@@ -1229,6 +1229,7 @@ function openLevel(s){
  // Things already on this board that the player should know before the first swipe. Marks are pointed at instead.
  const notes=journey?[...(s.assisted?['<b>Pip’s help</b> +'+s.assisted+' free moves'+(s.assisted===5?' and a Paper Rocket.':'.')]:[]),...returnNote(s,save.seen),...[!markDue(save,s)&&caseNote(save,s)].filter(Boolean)]:[];
  if(journey&&s.concept&&s.level<=CAMPAIGN_LENGTH&&concepts.some(c=>c.level===s.level)){const f=describeGoals(s)[0];fresh.push({id:'fastener',name:scenarioName(s),text:f.detail,art:fastenerArt(s)})}
+ else if(journey&&draftCard(s))fresh.push({...draftCard(s),art:fastenerArt(s)});
  const technique=journey&&newFold(s.level,save.seen);
  if(technique)fresh.push({id:'folds',name:'New fold: '+FOLDS[technique].name,text:FOLDS[technique].rule,art:FOLD_ICON[technique],demo:foldDemo(technique)});
  if(s.level>1&&!s.introduced&&save.settings.training!==false){
@@ -1315,7 +1316,7 @@ function teachNew(s){
 // A power's own label goes first. Then this waits for the next move. Played past too fast to read, it comes back once.
 const hurried=new Set();
 function pointOut(s){
- if(busy||tab!=='play'||s!==state()||!$('modal').hidden||tagOpen()||$('boardShell')?.querySelector('.pl')||$('main').querySelector('.dk-call'))return;
+ if(busy||tab!=='play'||s!==state()||!$('modal').hidden||tagOpen()||$('boardShell')?.querySelector('.pl')||$('main').querySelector('.dk-call')||draftFirst(s))return;
  const due=markDue(save,s);if(!due)return;
  const info=markInfo(save,s,due.kind);
  if(!showTag($('board').children[due.i],[info],{callout:true,gone:ms=>{if(ms<1200&&!hurried.has(due.kind)){hurried.add(due.kind);untold(save,due.kind);persist()}}}))return;
@@ -1608,7 +1609,7 @@ async function attempt(a,b,tool=null){
  // closed mid-animation must never lose both the run and the earned prize.
  const weekFiled=next.weekEvent&&next.status!=='playing'&&fileWeek(save,next);
  persist();
- let before=s;const endPace=paceTurn(),stamps=[...stampsFor(s,res.frames,next),...fallOf(s,res.frames,next)];
+ let before=s,paged=false;const endPace=paceTurn(),stamps=[...stampsFor(s,res.frames,next),...fallOf(s,res.frames,next)];
  try{
   for(let frame of res.frames){
    let prior=before;before=frame.state;const done=stamps.find(x=>res.frames[x.frame]===frame);
@@ -1630,7 +1631,7 @@ async function attempt(a,b,tool=null){
     if(frame.removedObstacles?.length)sound('break');if(frame.chain>1&&!frame.encore){music.intensify(frame.chain);combo(frame.chain);if(frame.chain>2)pal('chain',frame.chain)}react.wave(frame);
     if(hits)await sleep(hits.wait());
     popPoints(frame,prior,$('boardShell'),bossMotion());
-    await sleep(hits?AFTER:200);$('boardShell')?.classList.remove('combo-board');renderHUD(frame.state);renderBoard(frame.state,frame);if(done)await goalDone(done);showTerrainEvents(frame.events);
+    await sleep(hits?AFTER:200);$('boardShell')?.classList.remove('combo-board');renderHUD(frame.state);renderBoard(frame.state,frame);draftShow(frame);if(done)await goalDone(done);showTerrainEvents(frame.events);
     if(blockBeat(frame,prior,$('boardShell'),bossMotion())){sound('break');sound('match',4);buzz([14,24,34])}
     if(wasHit(prior,frame.state))flinch(frame.state,bossMotion());
     if(frame.events?.some(e=>e.type==='unfold'))await sleep(480);continue
@@ -1638,6 +1639,8 @@ async function attempt(a,b,tool=null){
    if(frame.kind==='mechanic'&&frame.events?.some(e=>e.type==='current'))await animateCurrent(frame.events.find(e=>e.type==='current').indices);
    const walk=frame.events?.find(e=>e.type==='walk');if(walk)await playWalk(frame.state,walk.indices,$('board'),bossMotion(),sound);
    renderBoard(frame.state,frame);renderHUD(frame.state);show();if(done)await goalDone(done);showTerrainEvents(frame.events);
+   if(paged){paged=false;nextPage(bossMotion())}
+   if(frame.events?.some(e=>e.type==='page')){paged=true;await playPage(bossMotion());continue}
    if(frame.kind==='fall')await sleep(frame.events?.length?420:frame.created?.length?350:175);
    if(frame.kind==='mechanic'){
     const turned=frame.events?.some(e=>e.type==='phase');
@@ -1667,7 +1670,7 @@ async function attempt(a,b,tool=null){
   if(benefitNote&&!goldSaid){toast(benefitNote);if(benefitNote.startsWith('Golden')){sound('goal');buzz([14,32,20])}}
   if(next.status!=='playing'){syncMusic();await sleep(280);busy=false;finalize(weekFiled)}
   else{
-   busy=false;updateBoost();coach(next);tellGoals();react.rest(next,longest);
+   busy=false;updateBoost();coach(next);{const e=next.events?.find(e=>e.type==='print');if(e&&prints++<2)toast(e.detail)}tellGoals();react.rest(next,longest);
    if(showMarks(s,next)){}else
    if(cheer&&bossMotion())setTimeout(()=>{if(!busy&&tab==='play'&&state()===next&&$('modal').hidden)teachNew(next)},1250);else teachNew(next);
    if(!restricted()&&(trial||s.level>=5&&isOpen(save,'staff'))&&!ready(s)&&ready(next)){sound('goal');toast(COMP[next.partner||0].name+' is ready! Tap '+gift.name+'.')}
@@ -1682,14 +1685,23 @@ function showTerrainEvents(events=[]){
  if(events.some(e=>e.type==='sentback')){comboText('Sent back!');sound('turn')}
  if(events.some(e=>e.type==='merge'))sound('match',2);
  if(events.some(e=>['draft','page'].includes(e.type)))sound('turn');
+ const cheer=events.find(e=>['cheer','clean'].includes(e.type));if(cheer){comboText(cheer.detail);sound('goal');buzz([14,24,34])}
  if(!e)return;
  toast(e.detail);if(e.type==='phase'){comboText('Phase two!');sound('attack')}
  if(e.type==='unfold'){comboText('Unfolded!');sound('unfold')}
  if(['wind','portal'].includes(e.type))sound(e.type);if(['press','seam','spread'].includes(e.type))sound('break');
- if(e.type==='mail')sound('match',3);
+ if(e.type==='mail')sound(e.shape?'trace':'match',3);
  if(e.type==='delivery'){comboText('Parcel delivered!');sound('match',4)}
  if(e.type==='wind'){$('boardShell')?.classList.add('wind-sweep');setTimeout(()=>$('boardShell')?.classList.remove('wind-sweep'),550)}
 }
+// First Drafts: a shape flies to the page, and the notes fly to Scribble.
+function draftShow(frame){
+ for(const e of frame.events||[]){
+  if(e.shape)playTrace(e,$('board'),bossMotion());
+  const fox=e.notes&&$('hud')?.querySelector('.draft-fox');if(fox)flyCoins(frame,fox,e.indices,noteArt(),true);
+ }
+}
+let prints=0;
 async function animateCurrent(path=[]){
  if(!bossMotion()||!path.length)return;
  let board=$('board'),cells=[...board.querySelectorAll('.cell')];

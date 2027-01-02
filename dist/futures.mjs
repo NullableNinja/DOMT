@@ -50,8 +50,8 @@ const mail={
  sluice:{rows:['345101','140105','203351','440413','242533','304205'],start:[7,13],total:2,concept:{id:'sluice',spots:[13],dug:[],wheel:22,reach:3}},
  pulp:{rows:['543504','440515','p25p03','034255','3p00p3','342324'],start:[12,18],total:2,concept:{id:'pulp',spots:[],hold:4,need:3,sent:4}},
  rejects:{rows:['432423','243015','425321','151551','253210','110323'],start:[14,20],total:3,red:[14,27],concept:{id:'rejects',spots:[],hold:2,sent:2}},
- tracing:{rows:['123402','430312','351551','431001','043214','512523'],start:[2,8],total:2,concept:{id:'tracing',spots:[],page:'rc',filed:[false,false],draft:-1,more:[]}},
- behind:{rows:['033150','410532','41n315','240n21','012404','432554'],start:[19,25],total:2,concept:{id:'behind',spots:[],hold:2,sent:2}}
+ tracing:{rows:['123402','430312','351551','431001','043214','512523'],start:[2,8],total:2,concept:{id:'tracing',spots:[],page:'rc',filed:[false,false],draft:-1,clean:true,pages:1,more:[]}},
+ behind:{rows:['033150','410532','41n315','240n21','012404','432554'],start:[19,25],total:2,concept:{id:'behind',spots:[],hold:2,lay:'',sent:2}}
 };
 const swipe=a=>({a,b:a+6});
 export function futureBoard(id){

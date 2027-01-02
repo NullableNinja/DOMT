@@ -1,4 +1,4 @@
-import {conceptRules,isMarked,markText,markNoun} from './rulebook.mjs';
+import {conceptRules,isMarked,markText,markNoun,markTip} from './rulebook.mjs';
 import {bossPlan} from './curriculum.mjs';
 import {countdown,bossLine,aimLine} from './boss-marks.mjs';
 import {blockDamage} from './boss-aim.mjs';
@@ -41,7 +41,7 @@ export function describeGoals(s){
  if(s.boss!==null)return [{kind:'boss',total:s.maxHP,done:s.maxHP-s.bossHP,label:BOSSES[s.boss].name,
   text:s.lab?'Practice on '+BOSSES[s.boss].name:'Defeat '+BOSSES[s.boss].name,detail:s.permitFiled===false?'Match beside the permit twice. Until it is filed, the boss keeps 1 HP.':'Each cleared piece deals 1 damage. '+(s.aims?'A blocked hit deals '+blockDamage(s)+' more.':'Fire power-ups for bonus damage.')}];
  return s.goals.map(g=>{
-  if(g.kind==='concept'){const f=conceptRules[s.concept.id];return {...g,label:isMarked(s)?markNoun(s):f.name,text:isMarked(s)?markText(s):f.text,detail:f.tip}}
+  if(g.kind==='concept'){const f=conceptRules[s.concept.id];return {...g,label:isMarked(s)?markNoun(s):f.name,text:isMarked(s)?markText(s):f.text,detail:markTip(s)||f.tip}}
   if(g.kind==='mix')return {...g,label:'Combination',text:POWERS[s.pair[0]]+' + '+POWERS[s.pair[1]],detail:'Swipe the marked powers together or tap them one at a time.'};
   if(g.kind==='fire'){
    const title=POWERS[g.power],rule=POWER_RULES[g.power];

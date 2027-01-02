@@ -43,6 +43,8 @@ export const stampMarks=s=>bookOf(s)?.stamp?.(s)||null;
 export const hintBoard=s=>bookOf(s)?.hintBoard?.(s)||s;
 // A swap that is allowed without a match.
 export const slidesIn=(s,a,b)=>s.concept.id==='plate'&&press.slidesIn(s,a,b)||isMill(s)&&slidesPulp(s,a,b);
+// What to say about this very board, when the rule's own tip is not enough.
+export const markTip=s=>bookOf(s)?.tip?.(s)||'';
 export const markStrip=s=>bookOf(s)?.strip?.(s)||'';
 export const markAims=s=>(bookOf(s)?.aims||mailAims)(s);
 export const markProgress=s=>(bookOf(s)?.progress||mailProgress)(s);

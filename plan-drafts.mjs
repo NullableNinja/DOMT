@@ -1,6 +1,7 @@
 // node plan-drafts.mjs : lays out cases 6,001–7,000 and writes dist/draft-budgets.mjs.
 // It decides what is on each board. Sizes, deals and moves come from calibrate-drafts.mjs,
 // so running this again keeps every row that has already been measured.
+// RULES=1 lays out only the boards with this volume’s own two rules, and leaves the other 879 alone.
 // FRESH=1 starts over, and only makes sense before the volume has shipped.
 // Old rules stay inside castOf(level): six for every twenty levels, so nothing piles up.
 import './drafts-preview.mjs';
@@ -14,7 +15,7 @@ const {castOf}=await import('./dist/arrivals.mjs');
 const {draftPlans}=await import('./dist/draft-budgets.mjs');
 const {draftCutouts,readPlan}=await import('./dist/draft-levels.mjs');
 const size={tracing:3,behind:5,sluice:5,pulp:4,rejects:9,quiet:8,points:6,timetable:20,tunnel:4,roller:6,headline:10,lantern:5,plate:7,address:6,postage:8,express:6,letters:4};
-const kept=new Map(process.env.FRESH?[]:draftPlans.flatMap((row,k)=>row.endsWith(' -')?[]:[[k,row]]));
+const kept=new Map(process.env.FRESH?[]:draftPlans.flatMap((row,k)=>row.endsWith(' -')&&!(process.env.RULES&&!['tracing','behind'].includes(row.split(' ')[3]))?[]:[[k,row]]));
 const own=SHAPES.slice(-draftCutouts.length).map(s=>s.id);
 const whole=s=>s.n===9&&[3,4,5].every(r=>[3,4,5].every(c=>s.mask[r*9+c]));
 const filled=s=>s.mask.filter(Boolean).length;
@@ -35,6 +36,12 @@ const older=['sluice','points','headline','postage','rejects','quiet','lantern',
 const used=new Set(CAMPAIGN.slice(0,6000).map(c=>[c.recipe,c.shape,c.extra].join('/')));
 const identity=row=>row.split(' ').slice(0,3).map(x=>x==='-'?'':x).join('/');
 for(const row of kept.values()){if(used.has(identity(row)))throw Error('Repeated '+row);used.add(identity(row))}
+// Boards with an idea of their own, and the sheets that make it work. Sheets with two halves have a
+// wall down the middle. On a narrow one columns come easily and rows do not.
+const halves=['bow-tie','staff-lift','double-page','bridge','cloakroom','headphones'],narrow=['long-bookmark','tall-stacks','paper-bug','staff-lift'];
+const sheets={tracing:{14:narrow,15:halves},behind:{7:halves}};
+// In turn: what each chapter's rule board is about, from Pip's drafts on.
+const ideas={tracing:[11,15,12,14,16,13],behind:[1,5,2,6,7,3]};
 const last=new Map(),lastJob=new Map();
 let n=40093;
 const rand=()=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return n/4294967296};
@@ -53,19 +60,23 @@ for(let k=0;k<1000;k++){
  const behind=era===2||era===3&&chapter%2===1;
  if(slot===0){
   rule=behind?'behind':'tracing';
-  tier=debut?[0,10,0][era]:era===0?1+Math.floor(age/9):era===1?Math.min(13,10+Math.floor(age/7)):era===2?Math.min(4,1+Math.floor(age/7)):behind?3+(age>12):age>12?4:13;
+  tier=debut?[0,10,0][era]:era===0?age<7?1:age<16?2:3:era===3?(behind?[3,5,6,7,4]:[4,14,15,16,13])[Math.floor(age/2)%5]:ideas[rule][(age-1)%6];
  }else if(debut&&era!==1&&[1,3,6].includes(slot)){rule=era?'behind':'tracing';tier=slot===1?0:1}
  else if(slot===6){
-  if(era&&chapter%5===2){rule=era===1||!behind&&era===3?'tracing':era===3?'behind':'tracing';tier=rule==='behind'?3:era===1?11:2+(chapter%2)}
+  if(era&&chapter%5===2){rule=era===1||!behind&&era===3?'tracing':era===3?'behind':'tracing';tier=rule==='behind'?3:era===0?2:11+(chapter%2)}
   else{rule=older[(volume*2+chapter%2)%older.length];tier=2+Math.floor(age/9)}
  }
+ // A chapter that shows a new sheet keeps to rules that fit any sheet.
+ if(k%50===0&&sheets[rule]?.[tier])tier=rule==='behind'?3:era===1?12:4;
  const cast=castOf(level),ground=cast.filter(r=>terrain.includes(r)),things=cast.filter(r=>!terrain.includes(r)&&r!=='flap');
  if(kept.has(k)){const row=kept.get(k),[r,shape]=row.split(' ');rows.push(row);last.set(shape,k);lastJob.set(r,k);continue}
  let done=false;
  const spaced=(list,seen,far)=>{const ok=list.filter(x=>k-(seen.get(x)??-999)>far);return ok.length?ok:list};
  for(let tries=0;tries<900&&!done;tries++){
   let recipe,pool=roomy;
-  if(rule!=='-'){recipe=slot===0?'firsttry':slot===1?'warmup':slot===3?'secondtry':'faircopy';pool=steady}
+  if(rule!=='-'){recipe=slot===0?'firsttry':slot===1?'warmup':slot===3?'secondtry':'faircopy';pool=sheets[rule]?.[tier]||steady;
+   // These few sheets come back under another name.
+   if(sheets[rule]?.[tier])recipe=['firsttry','warmup','secondtry','faircopy'][tries%4]}
   else if(slot===9)recipe=guardians[(chapter+Math.floor(tries/60))%guardians.length];
   else{
    // A job fits when the cast has something it is known for, and its ground.
@@ -74,7 +85,7 @@ for(let k=0;k<1000;k++){
   }
   if(!recipe)continue;
   const spec=RECIPE_BY_ID[recipe],home=k%50===0||tries<200&&(k%50+volume)%9===0&&k<990&&own[volume];
-  const shape=home?own[volume]:shuffle(spaced(pool,last,14))[0],ban=clash[spec.feature]||[];
+  const shape=home&&!sheets[rule]?.[tier]?own[volume]:shuffle(spaced(pool,last,14))[0],ban=clash[spec.feature]||[];
   const choice=['',...ground.filter(x=>x!=='cargo'&&!ban.includes(x)&&(rule==='-'||partners[rule].includes(x)))];
   const extra=debut?'':shuffle(slot===9?['',...terrain.filter(x=>x!=='cargo'&&!ban.includes(x)&&ground.includes(x))]:choice)[0];
   if(used.has([recipe,shape,extra].join('/')))continue;
