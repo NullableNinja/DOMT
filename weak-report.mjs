@@ -16,7 +16,8 @@ if(!isMainThread){
  const {casual}=await import('./casual-player.mjs'),{policy,valueOf,readBoard}=await import('./play-policy.mjs'),{aim}=await import('./sim/skill.mjs').catch(()=>({}));
  const tune=E.HUNT?{hunt:+E.HUNT}:{};
  parentPort.on('message',({run,last})=>{
-  let n=Math.imul(run+1,2654435761)>>>0;const rand=()=>(n=(Math.imul(n,1664525)+1013904223)>>>0)/4294967296;
+  // Well mixed: neighboring careers must not draw related numbers.
+  let n=Math.imul(run+1,2654435761)>>>0;const rand=()=>{n=(n+0x6d2b79f5)>>>0;let t=Math.imul(n^n>>>15,n|1);t^=t+Math.imul(t^t>>>7,t|61);return ((t^t>>>14)>>>0)/4294967296};
   const s={version:2,mode:'journey',coins:180,highest:1,stars:{},streak:0,companions:{0:1},equipped:0,boosts:{cut:0,cross:0,prism:0},settings:{},bests:{},milestones:{}},out=[];
   G.init(s);G.prepareExtras(s);G.prepBenefits(s);G.prepSchedule(s);G.prepPath(s);
   for(let level=1;level<=last;level++){
