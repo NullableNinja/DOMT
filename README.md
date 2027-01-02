@@ -126,7 +126,7 @@ Run the regression suite from the repository root with Node.js 24.
 
 ```sh
 set -e
-for suite in desk-test benefits-test staffbenefits-test weekend-test install-test expansion-test cloud-api-test cloud-client-test safekeep-test recovery-test overtime-test rival-test renovate-test theater-test test goals-test book-fold-test progression-test mechanics-test kinetic-test office-test collection-test campaign-test endless-test bonus-test chapter-test late-test shuffle-test drills-test orders-test future-test testroom-test stretch-test folio-test payday-test encore-test offline-test portable-test; do
+for suite in desk-test react-test benefits-test staffbenefits-test weekend-test install-test expansion-test cloud-api-test cloud-client-test safekeep-test recovery-test overtime-test rival-test renovate-test theater-test test goals-test book-fold-test progression-test mechanics-test kinetic-test office-test collection-test campaign-test endless-test bonus-test chapter-test late-test shuffle-test drills-test orders-test future-test testroom-test stretch-test folio-test payday-test encore-test offline-test portable-test; do
   TZ=America/Chicago node "$suite.mjs"
 done
 ```
