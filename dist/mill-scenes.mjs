@@ -57,14 +57,14 @@ export const blueline=(chapter,left=false)=>{
  return k?'<i class="mill-blueline'+(k===6?' asleep':left?' left':'')+'" style="background-image:url('+address(k)+')"></i>':'';
 };
 export const millSets=[
- ['millyard','#2f6a5a','wellies clock bucket','rain'],['gatehouse','#3f6fae','puzzle kettle files','plane'],
+ ['millyard','#2c6b62','wellies clock bucket','rain'],['gatehouse','#3f6fae','puzzle kettle files','plane'],
  ['millyard','#a8642e','ladle bucket duckling','duck'],['gatehouse','#8a3a52','yesstamp till ream','coins'],
  ['millyard','#46688c','bucket kettle wellies','rain'],['vats','#9a5a2e','ladle ream books','snow'],
  ['vats','#6a4a8c','ladle kettle parcel','stars'],['gatehouse','#b0482e','puzzle mail yesstamp','plane'],
- ['millyard','#1f6672','wellies lantern soup','duck'],['dam','#7a2f3a','ream mail files','rain'],
- ['dam','#35706a','yesstamp ream wellies','plane'],['dam','#4a4a8c','lantern files yesstamp','stars'],
- ['dam','#a8422e','puzzle ream umbrella','petals'],['dam','#5a7a3a','mail yesstamp books','plane'],
- ['vats','#586a7a','kettle lantern ladle','snow'],['dam','#8c2f3c','bucket umbrella ream','rain'],
- ['dam','#54408a','yesstamp soup duckling','duck'],['dam','#27646e','lantern puzzle mail','stars'],
+ ['millyard','#1b636f','wellies lantern soup','duck'],['dam','#7a2f3a','ream mail files','rain'],
+ ['dam','#3a6f63','yesstamp ream wellies','plane'],['dam','#4a4a8c','lantern files yesstamp','stars'],
+ ['dam','#a5452b','puzzle ream umbrella','petals'],['dam','#5a7a3a','mail yesstamp books','plane'],
+ ['vats','#586a7a','kettle lantern ladle','snow'],['dam','#8a3341','bucket umbrella ream','rain'],
+ ['dam','#4f4486','yesstamp soup duckling','duck'],['dam','#2a6168','lantern puzzle mail','stars'],
  ['river','#9a3a2c','boat bucket yesstamp','duck'],['river','#2f7a5a','puzzle ladle boat','petals']
 ];

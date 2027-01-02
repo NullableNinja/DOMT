@@ -900,7 +900,7 @@ export function bookFolds(s,kind='book'){
   const j=foldMate(s,i);
   if(j<=i||!free(i)||!free(j))continue;
   if(kind==='copy'){
-   if(!!s.tiles[i].p!==!!s.tiles[j].p)pairs.push([i,j]);
+   if(!!s.tiles[i].p!==!!s.tiles[j].p&&!s.tiles[i].red&&!s.tiles[j].red)pairs.push([i,j]);
    continue;
   }
   if(j===i+1)continue;
@@ -1015,7 +1015,8 @@ export function skillCells(s,kind,i){
  if(kind==='near'){const c=s.tiles[i]?.c;return c>=0?area(s,i,2).filter(j=>s.tiles[j]?.c===c):[]}
  if(kind==='mend')return s.obstacles.flatMap((o,j)=>o?[j]:[]);
  if(kind==='paint')return plainTile(s,i)?[i,...neighbors(s,i).filter(j=>plainTile(s,j))]:[];
- if(kind==='pair')return plainTile(s,i)?[i,...neighbors(s,i).filter(j=>plainTile(s,j)).slice(-1)]:[];
+ // A rejected piece waits for its match, so it never turns into a power.
+ if(kind==='pair'){const fit=j=>plainTile(s,j)&&!s.tiles[j].red;return fit(i)?[i,...neighbors(s,i).filter(fit).slice(-1)]:[]}
  return [i];
 }
 export const FREE_MOVES=2;

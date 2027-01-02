@@ -13,6 +13,13 @@ import {writePlans} from './mill-file.mjs';
 import {writePace} from './report-pace.mjs';
 const found=new Map(readFileSync(process.argv[2],'utf8').trim().split('\n').map(t=>JSON.parse(t)).map(r=>[r.level,r]));
 const cases=[...found.values()].filter(c=>!c.failed).sort((a,b)=>a.level-b.level);
+// A few cases got another number of moves after 384 plays each with a coworker. A win that took
+// more than the new number is counted as a loss. Extra moves cannot be counted back, so 5273
+// reads lower here than it plays.
+const changed=JSON.parse(readFileSync(new URL('./mill-moves.json',import.meta.url),'utf8'));
+for(const c of cases)if(changed[c.level]&&c.moves!==changed[c.level]){
+ c.moves=changed[c.level];for(const r of c.rows)if(r[3]>c.moves+2)r[0]=0;
+}
 for(const c of cases)Object.assign(c,summary(c.rows,c.moves+2));
 const pct=n=>(100*n).toFixed(1)+'%',mean=(list,f)=>list.reduce((n,x)=>n+f(x),0)/list.length;
 const median=list=>list.slice().sort((a,b)=>a-b)[Math.ceil(list.length/2)-1];

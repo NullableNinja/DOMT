@@ -7,7 +7,7 @@ import {
  legalMoves,suggest,guardianClock,isSolid,neighbors,bookFolds
 } from './dist/engine.mjs';
 import {PACE} from './dist/pace.mjs';
-import {recipeForLevel} from './dist/level-catalog.mjs';
+import {recipeForLevel,CAMPAIGN} from './dist/level-catalog.mjs';
 import {attackText,describeGoals,remaining,previews} from './dist/objectives.mjs';
 const assertSettled=(s)=>{
  assert.equal(findMatches(s).length,0,'Outstanding match on level '+s.level);
@@ -32,7 +32,7 @@ const assertSettled=(s)=>{
  if(s.status==='playing')assert.ok(legalMoves(s,1).length);
 };
 const shapes=new Set(),recipes=new Set(),goals=new Set(),hazards=new Set(),spent=[],left=[],fights=[];
-assert.ok([3000,4000].includes(CAMPAIGN_LENGTH));
+assert.ok(CAMPAIGN_LENGTH>=3000&&CAMPAIGN_LENGTH%1000===0);
 const from=+process.env.FIRST||1,to=+process.env.LAST||CAMPAIGN_LENGTH;
 for(let level=from;level<=to;level++){
  let s=makeLevel(level),plan=recipeForLevel(level);
@@ -43,7 +43,8 @@ for(let level=from;level<=to;level++){
  assert.equal(s.boss!==null,level%10===0);
  if(level<=20)assert.equal(s.colors,5);
  if([1,2,6,7].includes(level))assert.equal(s.opening.power,({1:'row',2:'plane',6:'prism',7:'bomb'})[level]);
- shapes.add(s.shape);recipes.add(s.recipe);
+ // Levels that wait on the long file for their volume borrow later sheets, so they do not count.
+ if(!CAMPAIGN[level-1].filed){shapes.add(s.shape);recipes.add(s.recipe)}
  s.obstacles.forEach(o=>{if(o)hazards.add(o.type)});
  s.goals.forEach(g=>goals.add(g.kind));
  let route=[],phaseChanges=0,attacks=0;
