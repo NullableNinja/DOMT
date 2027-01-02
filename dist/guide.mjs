@@ -93,7 +93,7 @@ export function controlInfo(el,s,b,{tools=[],practice=false}={}){
  if(is('.cw-count')){const v=caseView(s);return {name:cap(v.story.many),text:'Found on this level. This week you have '+v.n.toLocaleString('en-US')+(v.done?'.':' of '+v.need.toLocaleString('en-US')+' for the next prize.'),art:itemArt(v.story.id)}}
  if(is('.pz-pal')){const p=company(s);return p&&{name:p.name,text:friendship(s,p.id)+'. Keeps you company and never changes a level. Tap to say hello.'}}
  if(is('.dk-score'))return {name:'Score',text:'Bigger matches and chains score more. Your best one is kept.'};
- if(is('.moves'))return {name:'Moves',text:(b.free?'Your next '+(b.free>1?b.free+' moves are':'move is')+' free. ':'')+'Swaps you have left. Finish with some to spare for more stars.'};
+ if(is('.moves'))return {name:'Moves',text:(b.free?'Your next '+(b.free>1?b.free+' moves are':'move is')+' free. ':'')+'Swaps you have left. Finish with some to spare for more stars. The first time you win a level, each one also pays a coin.'};
  if(is('.targets'))return b.boss!==null?{name:BOSSES[b.boss].name,text:'Every piece you clear does damage. Next: '+attackText(b)}:{name:'Level goals',text:'Finish these before your moves run out. Tap for details.'};
  if(el.querySelector('.seal-line'))return {name:'Gold seal',text:'An extra goal. Skip it if you like, or win with it done for 20 coins.'};
  if(is('.board-info'))return {name:'This board',text:'Something here works differently. Tap to read how.'};

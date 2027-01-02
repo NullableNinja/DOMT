@@ -76,7 +76,7 @@ export async function flyGifts({count,intro,gap,wait,stopped,from,to,leave,land}
 export function createPayoff({play,settings,moving,buzz=()=>{}}){
  let last=-1e9,wallet=null;
  // Two parts that fall together make one sound.
- const sound=(kind,k,n)=>{const now=performance.now();if(now-last<50)return false;last=now;play(kind,k,n);return true};
+ const sound=(kind,k,n,paid)=>{const now=performance.now();if(now-last<50)return false;last=now;play(kind,k,n,paid);return true};
  const shake=el=>{
   const k={full:1,gentle:.5,off:0}[shakeOf(settings())];if(!k||!moving()||!el?.animate)return;
   el.animate([0,1,-.6,.3,0].map((v,i)=>({translate:(i%2?1:-1)*v*1.5*k+'px '+v*4*k+'px'})),{duration:230,easing:'ease-out'});
@@ -90,7 +90,7 @@ export function createPayoff({play,settings,moving,buzz=()=>{}}){
  }
  return {
   sting(kind){return sound(kind)},
-  gift(k,n){return sound('gift',k,n)},
+  gift(k,n,paid){return sound('gift',k,n,paid)},
   // A new result sheet with stars. Gives back when its show ends and when the confetti flies,
   // or null for a sheet of another kind.
   sheet(root,{rank=false}={}){
