@@ -49,12 +49,12 @@ Written by `node arrivals-report.mjs`.
 | By level | Board rules | Folds | Free powers and the sixth piece | Boss attacks | Features |
 | ---: | ---: | ---: | ---: | ---: | ---: |
 | 25 | 3 | 1 | 1 | 1 | 5 |
-| 50 | 4 | 2 | 1 | 3 | 8 |
-| 100 | 6 | 3 | 3 | 4 | 13 |
-| 200 | 9 | 4 | 5 | 4 | 20 |
-| 300 | 12 | 5 | 6 | 4 | 20 |
-| 1,000 | 25 | 5 | 6 | 4 | 20 |
-| 3,000 | 60 | 5 | 6 | 4 | 20 |
+| 50 | 4 | 2 | 1 | 3 | 7 |
+| 100 | 6 | 3 | 3 | 4 | 9 |
+| 200 | 9 | 4 | 5 | 4 | 15 |
+| 300 | 12 | 5 | 6 | 4 | 15 |
+| 1,000 | 25 | 5 | 6 | 4 | 15 |
+| 3,000 | 60 | 5 | 6 | 4 | 15 |
 
 | Level | New | Type |
 | ---: | --- | --- |
@@ -66,37 +66,32 @@ Written by `node arrivals-report.mjs`.
 | 10 | The first boss | boss |
 | 12 | Bubble wrap | rule |
 | 13 | Punch clock | feature |
-| 19 | Coworkers | feature |
 | 21 | Payday | feature |
+| 22 | Coworkers | feature |
 | 24 | Packing tape | rule |
 | 28 | Tear Away | fold |
 | 30 | Redline | boss |
-| 33 | Case of the Week | feature |
-| 39 | Super Confetti | feature |
+| 31 | Today’s goals | feature |
+| 37 | Case of the Week | feature |
 | 42 | Pneumatic mailbox | rule |
-| 46 | Headquarters | feature |
 | 50 | Permits and weak spots | boss |
-| 52 | Sixth piece | piece |
-| 57 | Bonus cases | feature |
+| 53 | Super Confetti | feature |
+| 58 | Sixth piece | piece |
 | 62 | Paper slime | rule |
-| 66 | Golden Paper | feature |
+| 68 | Headquarters | feature |
 | 74 | Free kite | power |
-| 78 | Gold seals | feature |
 | 80 | Color changes | boss |
 | 84 | Parcels | rule |
-| 88 | Courier trips | feature |
 | 94 | Accordion Fold | fold |
-| 98 | Night Mail | feature |
-| 107 | Case of the Day | feature |
+| 101 | Bonus cases | feature |
+| 108 | Golden Paper | feature |
 | 112 | Copy machine | rule |
-| 113 | Redline’s races | feature |
-| 122 | Weekly events | feature |
+| 121 | Gold seals | feature |
 | 123 | Free fan | power |
-| 129 | Weekly goals | feature |
-| 136 | Extra shifts | feature |
+| 128 | Courier trips | feature |
+| 141 | Case of the Day | feature |
 | 142 | Ink blot | rule |
-| 146 | Mini games | feature |
-| 152 | Pets | feature |
+| 148 | Night Mail | feature |
 | 156 | Origami Fusion | fold |
 | 172 | Stitched seams | rule |
 | 184 | Free stamp | power |

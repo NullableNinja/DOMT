@@ -1,7 +1,6 @@
 // When each feature around the board arrives. Every badge, toast, tab and prompt asks isOpen().
 // Board rules and paper folds are taught by the levels and are not listed here.
 import {quietKey} from './labels.mjs';
-import {featureLevels} from './arrivals.mjs';
 export const SCHEDULE=[
  ['shuffle',3,'Shuffle'],
  ['tools',7,'Desk tools'],
@@ -25,7 +24,7 @@ export const SCHEDULE=[
  ['goals',129,'Weekly goals'],
  // Late on purpose, and always with its card, however far along the player already is.
  ['pets',152,'Pets']
-].map(([id,at,name])=>({id,at:featureLevels[id]??at,name})).sort((a,b)=>a.at-b.at);
+].map(([id,at,name])=>({id,at,name}));
 // These two explain themselves, so they open at their level without a card of their own.
 // Shuffle is a labelled button. The first Payday is the next stop on the path after the second boss.
 export const QUIET_START=['shuffle','payday'];

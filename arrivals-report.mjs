@@ -1,10 +1,10 @@
-// node arrivals-report.mjs
+// node arrivals-report.mjs [another schedule.mjs]
 // Everything new, in order, and the kinds in play per ten levels. Writes the end of docs/arrivals.md.
 import {readFileSync,writeFileSync} from 'node:fs';
 import {timeline,castOf,rules,volumeRules,SETTLED} from './dist/arrivals.mjs';
-import {SCHEDULE} from './dist/schedule.mjs';
 import {FOLDS,OBSTACLES,makeLevel} from './dist/engine.mjs';
 import {boardRules} from './dist/curriculum.mjs';
+const {SCHEDULE}=await import(process.argv[2]||'./dist/schedule.mjs');
 const terrain={cargo:'Parcels',seams:'Stitched seams',current:'Moving strip',restore:'Repairs',portals:'Foldgates',wind:'Turning gravity',flap:'Secret pocket'};
 const other={col:'Free rocket',air:'Sixth piece',kite:'Free kite',fan:'Free fan',stamp:'Free stamp',crane:'Free crane',boss:'The first boss',redline:'Redline',permit:'Permits and weak spots',recolor:'Color changes'};
 const name=(type,id)=>other[id]&&type!=='rule'?other[id]:type==='rule'?terrain[id]||OBSTACLES[id]?.name||id:type==='fold'?FOLDS[id]?.name||id:type==='feature'?SCHEDULE.find(f=>f.id===id)?.name||id:id;

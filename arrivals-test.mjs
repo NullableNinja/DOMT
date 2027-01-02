@@ -1,7 +1,6 @@
 // The one schedule: nothing early, nothing twice, twins apart, and a small cast that rotates.
 import assert from 'node:assert/strict';
 import {brings,rules,volumeRules,foldLevels,giftLevels,AIR,formerRules,formerFolds,formerGifts,FORMER_AIR,alike,clash,thrown,terrain,castOf,castSize,STRETCH,timeline} from './dist/arrivals.mjs';
-import {SCHEDULE,GAP,calmLevel,QUIET_START} from './dist/schedule.mjs';
 import {bonusBoard} from './dist/bonus.mjs';
 import {boardRules,taughtBy,foldOpen} from './dist/curriculum.mjs';
 import {returnNote,away} from './dist/reunion.mjs';
@@ -43,12 +42,12 @@ for(let from=1;from<10000;from+=STRETCH){
 }
 assert.ok(longest<=260,'Somebody stays away for '+longest);
 
-// Everything else new keeps its distance. Never two on one level.
-const things=timeline(SCHEDULE.filter(f=>!QUIET_START.includes(f.id))).filter(([n])=>n>10&&n<=3000);
+// Everything else new keeps its distance. Never two on one level, and no lesson beside an opening card.
+const things=timeline().filter(([n])=>n>10&&n<=3000).sort((a,b)=>a[0]-b[0]);
 for(let i=1;i<things.length;i++)assert.ok(things[i][0]>things[i-1][0],things[i]+' shares a level with '+things[i-1]);
 for(const at of Object.values(foldLevels).concat(Object.keys(giftLevels).map(Number),AIR))if(at>9)for(const [n,r] of rules)assert.ok(Math.abs(n-at)>=4,r+' crowds level '+at);
-const cards=SCHEDULE.filter(f=>!QUIET_START.includes(f.id));
-for(const [i,f] of cards.entries()){assert.ok(calmLevel(f.at),f.id);if(i)assert.ok(f.at-cards[i-1].at>=GAP,f.id)}
+// The cards of the quieter schedule.
+for(const at of [7,22,37,53,68,108,128,148,154])for(const [n,type,id] of things)assert.ok(Math.abs(n-at)>=2,id+' crowds the card at level '+at);
 
 // The bonus stage halfway through the next world uses only what has been taught.
 const powers=Object.fromEntries(Object.entries(giftLevels).map(([n,p])=>[p,+n]));

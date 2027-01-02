@@ -30,11 +30,10 @@ export const volumeRules=[
 export const foldLevels={book:5,tear:28,accordion:94,fusion:156,copy:218};
 export const giftLevels={9:'col',74:'kite',123:'fan',184:'stamp',254:'crane'};
 // The sixth piece.
-export const AIR=52;
+export const AIR=58;
 // What bosses do. The first is a plain fight, and the others arrive with these reviews.
 export const bossMoves=[[10,'boss'],[30,'redline'],[50,'permit'],[80,'recolor']];
-// Features around the board are listed in schedule.mjs. A level given here wins over the one there.
-export const featureLevels={shredder:33,streak:39,hq:46,gold:66,seals:78,trips:88,mail:98,daily:107,races:113,events:122,shifts:136,games:146};
+// Features around the board are in schedule.mjs. Rules, folds and powers stay off their levels. arrivals-test.mjs checks it.
 
 // Rules that look or play alike. Two of a family never arrive back to back or share a cast.
 export const families=[
