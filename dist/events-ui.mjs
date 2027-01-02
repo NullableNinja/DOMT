@@ -22,5 +22,7 @@ export function eventsPage(s,draw,date=new Date()){
  const index=dayIndex(date),story=isOpen(s,'shredder');
  return '<section class="tb ev" style="'+worldStyle(0)+'"><header class="tb-head"><h1 class="tb-sign">Events</h1></header>'+
   (story?caseCard(s,draw,index)+seasonRow(s,index):closed(s,'shredder','Case of the Week',icon(0)))+
-  (isOpen(s,'card')?'<button class="ev-today" data-action="punch">'+clockArt(date)+'<span>Today’s stamp'+(isOpen(s,'goals')?', goals':'')+(isOpen(s,'file')?' and file':'')+'</span><i aria-hidden="true">›</i></button>':'')+'</section>';
+  (isOpen(s,'card')?'<button class="ev-today" data-action="punch">'+clockArt(date)+'<span>Today’s stamp'+(isOpen(s,'goals')?', goals':'')+(isOpen(s,'file')?' and file':'')+'</span><i aria-hidden="true">›</i></button>':'')+
+  // Always in sight, at the lower edge, whatever is above it.
+  (story?'<div class="ev-play"><button class="ev-go red" data-action="resume">Play level '+s.highest+'</button></div>':'')+'</section>';
 }

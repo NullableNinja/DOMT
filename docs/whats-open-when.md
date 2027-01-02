@@ -21,7 +21,7 @@ The one exception to rule 1 is the age question. It has to come before anything 
 
 | Level | What | How it shows | State |
 | ---: | --- | --- | --- |
-| 1 | Age question, terms | Once, before the first level | Coming |
+| 1 | Age question, "What the game keeps" | Once: a new player before the first level, everybody else on the map | Here |
 | 1 | Grown-ups' corner | A row in Settings, no card | Here |
 | 1 | Who's playing? | A row in Settings. The face on the map only with two or more players | Here |
 | 3 | Shuffle | A labeled button | Here |
@@ -47,7 +47,7 @@ The one exception to rule 1 is the age question. It has to come before anything 
 | 128 | Today's File | A row on the Today page | Here, was 45 |
 | 136 | Night Mail | Card | Here |
 | 142 | Watch it again (playback) | A line on the result sheet, no card | Coming |
-| 148 | Multiplier and race | Part of the Case of the Week: the tag, and one line the first time | Coming |
+| 148 | Multiplier and race | Part of the Case of the Week: the tag, and one line the first time | Here |
 | 154 | Pets | Card | Here |
 | 154 | Gems for stars | Part of the Pets card. Whoever has the pets already gets one card with the total, as the one piece of news of a visit, before anything late | Here |
 | 160 | Scrapbook | A heart on the win sheet and a page at HQ, no card | Here |
