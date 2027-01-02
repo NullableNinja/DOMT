@@ -303,8 +303,10 @@ function fit(sheet,level,deal){
 // What a planned board asks for, in the words the engine uses.
 const asks={fold:['unfold'],cargo:['cargo'],'cargo-seams':['cargo','seams'],seams:['seams'],restore:['restore']};
 const goalsOf=(p,recipes)=>[...Array(p.collect||0).fill('color'),...p.set&&!p.scenery?['obstacles']:[],...new Set([...asks[recipes[p.recipe].feature]||[],...asks[p.extra]||[],...p.set?.pod?['cargo']:[]])].sort();
-// The last level whose obstacles have been made to last. What comes after it keeps its older boards until measured.
-export const LASTING=2000;
+// The plan as first drawn, and the one where obstacles in the way are part of the job. Somebody who played both
+// blind liked the first one better on most boards: the last obstacle too often was out of reach. tune-ending.mjs
+// takes the second only where it ends better. Both are here for that tool.
+export const plainPlan=[],workPlan=[],LASTING=2000;
 // Obstacles on a board are there to be cleared. From 301 on ten levels have one board at most that asks for
 // colors only. On the others the obstacles in the way become part of the job, and now and then all of it.
 function workForIt(pages,recipes){
@@ -566,7 +568,8 @@ export function drawCurriculum({shapes,recipes,layouts,classic,budgets,boards:{t
   done.add([sheet.recipe,sheet.shape,sheet.extra].join('/'));
   pages.push(sheet);
  }
- workForIt(pages,recipes);
- for(let level=301;level<=last;level++)fit(pages[level-1],level,budgets[level-1]);
+ // A level keeps its plan unless its own row asks for the other one, with a fifth number.
+ plainPlan.splice(0,Infinity,...pages.map(p=>({...p})));const other=pages.map(p=>({...p}));workForIt(other,recipes);workPlan.splice(0,Infinity,...other.map(p=>({...p})));
+ for(let level=301;level<=last;level++){if(budgets[level-1]?.length>4)pages[level-1]=other[level-1];fit(pages[level-1],level,budgets[level-1])}
  return pages;
 }
