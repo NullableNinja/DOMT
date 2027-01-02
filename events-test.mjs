@@ -132,12 +132,12 @@ assert.deepEqual([grade(0)[1],grade(30)[1],grade(50)[1],grade(90)],[100,50,25,nu
  assert.deepEqual(order.slice(-2),['games','goals']);assert.ok(order.indexOf('card')<order.indexOf('staff'));
 }
 // The page: one red button, nothing that reads as loss or pressure, at any stage of the schedule.
-for(const open of [2,13,15,17,18,19])for(const d of [new Date(2027,0,6),new Date(2027,0,9)]){
+for(const open of [2,13,15,17,19,20])for(const d of [new Date(2027,0,6),new Date(2027,0,9)]){
  const s=base(140);s.schedule={open:Object.fromEntries((open===2?SCHEDULE.filter(f=>['shuffle','tools'].includes(f.id)):SCHEDULE.slice(0,open)).map(f=>[f.id,f.at]))};load(s,dayIndex(d));
  const html=eventsPage(s,draw,d);
  assert.ok((html.match(/ev-go red/g)||[]).length<=1);if(open>=5)assert.match(html,/ev-go red/);
  assert.doesNotMatch(html,/undefined|NaN|null|\bmissed\b|\blost\b|hurry|expires|only \d|time left/i);
  // One thing still to come is enough.
- assert.equal((html.match(/ev-item later/g)||[]).length,Number(open<19));assert.equal(/Case of the Week/.test(html),open>=5);
+ assert.equal((html.match(/ev-item later/g)||[]).length,Number(open<20));assert.equal(/Case of the Week/.test(html),open>=5);
 }
 console.log('Cards, goals and mini games pay once through month ends, week ends, reloads and clock changes. Older saves load unchanged.');
