@@ -41,7 +41,7 @@ if(!process.env.DRY){
  const plans=millPlans.slice();
  for(const c of cases){
   const row=plans[c.level-5001].split(' '),p=c.page;
-  row[5]=p.amount;row[7]=p.fastener?p.size:p.bossHP??row[7];row[9]=p.collection;row[11]=p.colors;row[12]=p.seed;row[13]=c.moves;
+  row[2]=p.extra||'-';row[4]=p.tier??row[4];row[5]=p.amount;row[6]=p.types.join('+')||'-';row[8]=p.collect;row[7]=p.fastener?p.size:p.bossHP??row[7];row[9]=p.collection;row[11]=p.colors;row[12]=p.seed;row[13]=c.moves;
   plans[c.level-5001]=row.join(' ');
  }
  writePlans(plans);

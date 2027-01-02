@@ -10,9 +10,13 @@
 // of each band, chooses the moves with 400 players, and accepts the case only if 200 more, who had
 // no say in that, still leave it inside. Otherwise it deals up to ten new boards. Every case gets
 // one new line, so a stopped run carries on. CHECKED=file skips cases an earlier check found safe.
+// EDIT=mill-hand.json, with HOLD and LEVELS, first gives each case the goals, size or extra rule
+// written there by hand. Some boards are won by luck or take too long on every deal, and only a
+// different job helps. DEALS=3 stops after three new deals.
 // CHECK=300000 plays the cases in dist/mill-budgets.mjs with 200 players numbered from 300000, so
 // run mill-report.mjs first. Use a number once. Taken so far: 0 to 199 by the tuning, 50000 to
-// 50199 by the first check. HOLD=n takes n to n+2199.
+// 50199 by the first check, 300000 to 300199 by the second. HOLD=n takes n to n+2199, and
+// 100000 and 500000 are used.
 // LIST=1 only says which cases a run would play.
 import './mill-preview.mjs';
 import {Worker,isMainThread,parentPort,workerData} from 'node:worker_threads';
@@ -153,14 +157,16 @@ function holds(at,own,kind){
  const [,low,high,left]=middle[kind];
  return at.rate>=low+.01&&at.rate<=high-.01&&own.rate>=low&&own.rate<=high&&at.left<=left+.01&&at.time<=limit(kind);
 }
+const edits=process.env.EDIT?JSON.parse(readFileSync(process.env.EDIT,'utf8')):{};
 // The line keeps the rate over all 600, and the games of the 200 who did not choose the moves.
 function hold(old){
- const {level,kind}=old,page=CAMPAIGN[level-1],from=+process.env.HOLD;
+ const {level,kind}=old,page=CAMPAIGN[level-1],from=+process.env.HOLD,edit=edits[level];
+ if(edit)old={...old,page:{...old.page,...edit}};
  // A boss that ran long is dealt again with less health, so it takes fewer turns.
  const turns=aims[kind][4]*Math.min(1,limit(kind)*.9/old.time);
  const group=(b,first,n)=>Array.from({length:n},(_,k)=>play(b,level,first+k));
- let best=null,long=old.time>limit(kind);
- for(let deal=long?1:0;deal<=10&&!best?.held;deal++){
+ let best=null,long=!edit&&old.time>limit(kind);
+ for(let deal=long?1:0;deal<=(+process.env.DEALS||10)&&!best?.held;deal++){
   Object.assign(page,old.page,{moves:CAP});
   if(deal){
    page.seed=from/1000+deal;

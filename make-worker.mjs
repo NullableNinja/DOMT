@@ -3,7 +3,9 @@ import {readdirSync,readFileSync,writeFileSync} from 'node:fs';
 import {relative} from "node:path";
 import {fileURLToPath} from "node:url";
 import {createHash} from 'node:crypto';
+import {build as drawEdges} from './tools/edges.mjs';
 const root=new URL('./dist/',import.meta.url);
+drawEdges(root);
 // Painted map pages are kept as the player climbs, story people and pets as they are met, not
 // downloaded all at once. See keep() below. Pets still go into the standalone copy.
 const ONDEMAND=/^(map-\d+|story-[a-z]+-\d|pet-[a-z-]+)\.webp$/;
@@ -24,7 +26,7 @@ Object.keys(links).forEach(visit);
 const template=readFileSync(new URL('index.html',root),'utf8')
  .replace(/<script type="importmap">.*?<\/script>\n/,'')
  .replace(/(\.(?:mjs|css))\?v=[a-f0-9]+"/g,'$1"');
-const extras=readdirSync(root).filter(f=>/^pet-.*\.webp$/.test(f)).sort();
+const extras=readdirSync(root).filter(f=>ONDEMAND.test(f)).sort();
 const staticFiles=paths.filter(x=>x!=='index.html');
 const digest=createHash('sha256').update(template);
 for(const file of staticFiles)digest.update(file).update(readFileSync(new URL(file,root)));

@@ -32,7 +32,8 @@ function tower(n){
 export const treasureArt=(id,n=1)=>id==='tower'?tower(n):(ART[id]||ART.none)();
 
 const HELP={
- start:()=>'<span class="tr-pair" aria-hidden="true">'+gem(0,'row')+gem(1,'bomb')+'</span>',
+ row:()=>'<span class="tr-pair one" aria-hidden="true">'+gem(0,'row')+'</span>',
+ bomb:()=>'<span class="tr-pair one" aria-hidden="true">'+gem(1,'bomb')+'</span>',
  saver:()=>svg(line('50 2V16','#8d7a93',4)+p('#7a1f43','50 16 20 26 20 54Q24 80 50 96')+p('#b8741a','50 16 80 26 80 54Q76 80 50 96')+p('#ffc531','50 23 27 31 27 54Q31 75 50 88')+p('#e59f1c','50 23 73 31 73 54Q69 75 50 88')+dot(50,54,19,'#2b1c33')+[['#ff5a52',-60],['#25c2b0',0],['#f76fa0',60],['#9a6bea',120],['#ffc531',180],['#4fb0f5',240]].map(([c,a])=>'<path d="M50 54L41.4 39.5A17 17 0 0 1 58.6 39.5Z" fill="'+c+'" stroke="#2b1c33" stroke-width="1.6" transform="rotate('+a+' 50 54)"/>').join('')+p('#ffffffaa','40 44Q44 38 51 38L49 42Q44 43 43 47')),
  kit:()=>svg(shadow+all(['#5b2b1f','12 46 88 46 84 92 16 92'],['#a35a45','12 46 50 46 50 92 16 92'],['#7d3f38','50 46 88 46 84 92 50 92'])+line('34 46V34Q34 28 40 28H60Q66 28 66 34V46','#ffc531',6)+all(['#c67a58','8 42 92 42 91 56 9 56'],['#ffc531','42 50 58 50 58 66 42 66'],['#b8741a','50 50 58 50 58 66 50 66'])+dot(50,57,3,'#5b2b1f')),
  express:()=>svg(shadow+all(['#1d2c5c','8 34 74 30 78 78 12 82'],['#4565b8','8 34 74 30 42 60'],['#34509a','8 34 42 60 12 82'],['#34509a','74 30 78 78 42 60'],['#28407e','12 82 42 58 78 78'])+'<g transform="translate(56 8) rotate(9)">'+p('#fff2d4','0 0 36 0 36 40 0 40')+p('#d8343c','4 4 32 4 32 36 4 36')+p('#ffc531','20 7 9 23 17 23 15 33 27 17 19 17 24 7')+'</g>'+line('2 46H-6M6 58H-8M4 70H-4','#ffc531',4)),

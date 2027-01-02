@@ -2,10 +2,11 @@
 // sheets so a fin, handle or feather can move without distorting the whole prop.
 import {OBSTACLES} from './engine.mjs';
 import {hasMaterial,material} from './materials.mjs';
+import {outlined} from './outline.mjs';
 
 const svg=(body,cls='')=>'<svg class="die '+cls+'" viewBox="0 0 100 100" focusable="false" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">'+body+'</svg>';
 const path=(d,fill,extra='')=>'<path d="'+d+'" fill="'+fill+'" '+extra+'/>';
-const edge=(d,fill='#fff6d8',width=5)=>'<path d="'+d+'" fill="'+fill+'" stroke="'+fill+'" stroke-width="'+width+'" stroke-linejoin="round"/>';
+const edge=(d,fill='#fff6d8',width=1)=>'<path d="'+d+'" fill="'+fill+'" stroke="'+fill+'" stroke-width="'+width+'" stroke-linejoin="round"/>';
 const stroke=(d,color,w=4)=>'<path d="'+d+'" fill="none" stroke="'+color+'" stroke-linecap="round" stroke-linejoin="round" stroke-width="'+w+'"/>';
 const dot=(x,y,r,color)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+color+'"/>';
 const group=(body,cls,transform='')=>'<g class="'+cls+'" transform="'+transform+'">'+body+'</g>';
@@ -54,7 +55,7 @@ const devices={row:group(rocket,'','rotate(90 50 50)'),col:rocket,plane,bomb:pop
 const launcher=svg(dot(50,50,47,'#09444a')+dot(50,50,42,'#0d5758')+stroke('M10 71A45 45 0 0 1 80 16M94 40A45 45 0 0 1 25 87','#60ffe0',4)+
  group(sheets(['13 4L16 13 25 16 16 19 13 27 10 19 2 16 10 13M91 66L94 73 100 76 94 78 91 85 89 79 82 76 89 73',ivory]),'twinkle'),'launch-ring');
 const trigger=svg(dot(50,50,49,'#1a2934')+dot(50,49,42,'#67ffde')+path('M36 23L78 49 36 76Z','#0b3e4a'),'tap-tab');
-const icons=Object.fromEntries(Object.entries(devices).map(([id,art])=>[id,launcher+svg(art,'machine')+trigger]));
+const icons=Object.fromEntries(Object.entries(devices).map(([id,art])=>[id,launcher+svg(outlined(art),'machine')+trigger]));
 export function gem(c,p){
  const n=Number.isInteger(c)&&c>=0&&c<=5?c:0;
  const key=Object.hasOwn(icons,p)?p:'';

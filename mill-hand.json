@@ -1,0 +1,17 @@
+{
+ "5197":{"size":7},
+ "5278":{"extra":"","amount":6,"collection":20,"colors":5},
+ "5285":{"collect":2,"collection":24,"colors":6},
+ "5359":{"collect":2,"collection":24,"colors":6},
+ "5409":{"amount":6,"collection":26,"colors":5},
+ "5421":{"extra":"","size":3},
+ "5441":{"size":3},
+ "5488":{"amount":7,"collection":20},
+ "5491":{"extra":"","tier":3,"size":3},
+ "5514":{"amount":6,"collection":26},
+ "5532":{"collection":23},
+ "5775":{"collection":27},
+ "5819":{"extra":"","collect":2,"collection":28,"colors":6},
+ "5832":{"amount":5,"collection":20},
+ "5960":{"bossHP":400}
+}

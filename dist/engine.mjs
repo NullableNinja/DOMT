@@ -873,6 +873,7 @@ function finish(s,frames){
  if(s.boss!==null?s.bossHP<=0:s.goals.every(g=>g.done>=g.total))s.status='won';
  else if(s.moves<=0||s.shift==='perfect'&&!s.tiles.some(t=>t?.p))s.status='lost';
  else checkSwapBudget(s,frames);
+ if(s.status!=='playing')delete s.free;
 }
 // The spine runs between columns, or through the middle column on odd boards.
 // A bonus fold swaps exactly one reflected pair. It never moves terrain or cargo.
@@ -1004,6 +1005,41 @@ export function extendBoard(input){
  checkSwapBudget(s,null);return s;
 }
 
+// The once-a-level skills in crew.mjs. Cuts, lines and planes hit like a power. Paint makes one
+// big match. Powers that are put down and a stopped clock wait for the player, so nothing clears yet.
+const plainTile=(s,i)=>!!s.tiles[i]&&s.tiles[i].c>=0&&!s.tiles[i].p&&!s.tiles[i].cargo&&!locked(s,i)&&!(s.concept?.id==='letters'&&s.concept.spots.includes(i));
+export function skillCells(s,kind,i){
+ if(!s.mask[i])return [];
+ if(kind==='square')return area(s,i,1);
+ if(kind==='lines')return [...new Set([...line(s,i,'row'),...line(s,i,'col')])];
+ if(kind==='near'){const c=s.tiles[i]?.c;return c>=0?area(s,i,2).filter(j=>s.tiles[j]?.c===c):[]}
+ if(kind==='mend')return s.obstacles.flatMap((o,j)=>o?[j]:[]);
+ if(kind==='paint')return plainTile(s,i)?[i,...neighbors(s,i).filter(j=>plainTile(s,j))]:[];
+ if(kind==='pair')return plainTile(s,i)?[i,...neighbors(s,i).filter(j=>plainTile(s,j)).slice(-1)]:[];
+ return [i];
+}
+export const FREE_MOVES=2;
+function coworkerSkill(s,kind,a){
+ const set=skillCells(s,kind,a),c=s.tiles[a]?.c??0,done={set,pow:true,initialFX:[],creations:[]};
+ if(!set.length)return null;
+ if(kind==='square')done.initialFX=[{i:a,type:'bomb',c,targets:set}];
+ else if(kind==='lines')done.initialFX=['row','col'].map(type=>({i:a,type,c,targets:set}));
+ else if(kind==='near')done.initialFX=[{i:a,type:'prism',c,targets:set}];
+ else if(kind==='mend')done.initialFX=set.map((i,k)=>({i,type:'cut',c:s.tiles[i]?.c??0,targets:[i],delay:Math.min(k*35,420)}));
+ else if(kind==='planes'){done.set=flock(s,a,5);done.initialFX=done.set.map((j,k)=>({i:a,type:'plane',c,targets:[j],delay:k*90}))}
+ else if(kind==='paint'){
+  for(const j of set)s.tiles[j].c=c;
+  const groups=findMatches(s);if(!groups.length)return null;
+  Object.assign(done,groupsToResolution(s,groups,[a]),{pow:false,creations:[]});
+ }else if(kind==='pair'){
+  if(set.length<2)return null;
+  set.forEach((i,k)=>s.tiles[i].p=['row','bomb'][k]);done.quiet=true;done.placed=set;
+ }else if(kind==='pause'){s.free=FREE_MOVES;done.quiet=true;done.placed=[]}
+ else return null;
+ for(const fx of done.initialFX)fx.skill=true;
+ return done;
+}
+
 // For large headless playtests, measure retains animation events without cloning
 // the board into each frame. inPlace is for legal actions on disposable copies.
 export function move(input,a,b,{record=true,booster=null,book=false,measure=false,inPlace=false}={}){
@@ -1053,6 +1089,14 @@ export function move(input,a,b,{record=true,booster=null,book=false,measure=fals
  if(booster==='cut'){set=[a];pow=true;initialFX.push({i:a,type:'cut',c:s.tiles[a]?.c??0,targets:set})}
  else if(booster==='cross'){set=[...line(s,a,'row'),...line(s,a,'col')];pow=true;initialFX.push({i:a,type:'row',c:s.tiles[a]?.c??0,targets:line(s,a,'row')},{i:a,type:'col',c:s.tiles[a]?.c??0,targets:line(s,a,'col')})}
  else if(booster==='prism'){set=powerCells(s,a,'prism',s.tiles[a].c);pow=true;initialFX.push({i:a,type:'prism',c:s.tiles[a]?.c??0,targets:set})}
+ else if(booster){
+  const hit=coworkerSkill(s,booster,a);if(!hit)return invalid();
+  // The skill takes one move but no turn, so nothing creeps and no boss strikes back.
+  if(hit.quiet&&s.moves<2)return invalid();
+  s.moves--;
+  ({set,pow,initialFX,creations}=hit);
+  if(hit.quiet){if(frames)frames.push({kind:'skill',skill:booster,a,created:hit.placed,events:[],state:frames.eventsOnly?undefined:clone(s)});return {valid:true,state:s,frames:frames||[]}}
+ }
  else if(!book&&a===b){if(!s.tiles[a].p)return invalid();set=[a];pow=true}
  else if(!book||kind==='book'){
   if((!book&&!neighbors(s,a).includes(b))||!s.tiles[b]||(s.tiles[a].cargo||s.tiles[b].cargo)&&!(s.concept&&!book&&slidesIn(s,a,b))||blockedSwap(s,a,b))return {valid:false,state:input,frames:[]};
@@ -1075,15 +1119,18 @@ export function move(input,a,b,{record=true,booster=null,book=false,measure=fals
   if(frames)frames.push({kind:book?'book':'swap',foldKind:kind,a,b,state:frames.eventsOnly?undefined:clone(s)});
  }
  delete s.opening;delete s.followUp;
- if(!booster&&!book){s.moves--;s.turn++}
+ // A stopped clock: this move is free, and nothing on the board gets a turn.
+ const paused=!booster&&!book&&s.free>0;
+ if(paused){if(!--s.free)delete s.free}
+ else if(!booster&&!book){s.moves--;s.turn++}
  if(s.combinationDemo&&initialFX.some(f=>f.combined))addGoal(s,'mix');
  const encore=s.superConfetti===true?{source:initialFX.find(f=>f.type==='prism')}:null;
  // A piece slid onto the plate clears nothing by itself.
  if(set.length||!slid){resolve(s,set,creations,frames,pow,skip,1,initialFX,kind==='accordion'?a:null,encore);cascades(s,frames,2,encore)}
- if(!booster&&!book&&!(s.boss!==null&&s.bossHP<=0)){betweenTurns(s,frames);cascades(s,frames,2,encore)}
+ if(!booster&&!book&&!paused&&!(s.boss!==null&&s.bossHP<=0)){betweenTurns(s,frames);cascades(s,frames,2,encore)}
  if(isMarked(s)){printPages(s,frames,encore);workMill(s,frames,encore)}
  enterPhase(s,frames);
- if(!booster&&!book&&s.boss!==null){bossAttack(s,frames);cascades(s,frames,2,encore);enterPhase(s,frames)}
+ if(!booster&&!book&&!paused&&s.boss!==null){bossAttack(s,frames);cascades(s,frames,2,encore);enterPhase(s,frames)}
  if(s.lesson==='slime'&&input.turn===0&&s.status==='playing'){
   s.opening={a,b};
  }

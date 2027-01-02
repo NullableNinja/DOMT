@@ -59,3 +59,18 @@ export function dealLadder(s,b){
 export function popStart(board,b){
  if(b.streakStart&&!b.turn)b.tiles.forEach((t,i)=>{if(t?.p==='row')board?.querySelector('[data-i="'+i+'"]')?.classList.add('gifted')});
 }
+/* ---- Everything a level can start with ---- */
+// All limits are here, for a later budget of help to take over. Free gifts do not add up: a cup of
+// cocoa turns a free Rocket into UPGRADE and only brings its own Popper when there is none. What
+// is free takes a place from what a player may bring. boost-report.mjs measures the fullest boards.
+export const PLACES=2,UPGRADE='kite';
+export function roomFor(b){
+ const free=Math.min(1,startPowers(b).length)+(b.superConfetti?1:0);
+ return Math.max(0,PLACES-free-broughtTo(b).length);
+}
+// [power, where it came from], in the order they were put down. Never more than one is free.
+export const startPowers=b=>{
+ const from=b.streakStart?'streak':b.assisted===5?'help':'';
+ return b.cocoa?[from?[UPGRADE,'both']:['bomb','cocoa']]:from?[['row',from]]:[];
+};
+export const broughtTo=b=>b.brought||(b.headStart?['row','bomb']:[]);
