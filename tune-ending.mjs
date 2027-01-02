@@ -26,14 +26,14 @@ import {kidPlay,wonIn,KID} from './kid.mjs';
 import {withRocket} from './rocket-cost.mjs';
 
 const PIP=2,CAP=52,budgets=[...first,...second],debuts=Object.fromEntries(introductions),EASY=['debut','practice','rest','opener','gift'];
-const seedOf=(level,k)=>Math.imul(2654435761,k)^Math.imul(374761393,level);
-function play(board,seed){
+export const seedOf=(level,k)=>Math.imul(2654435761,k)^Math.imul(374761393,level);
+export function play(board,seed){
  const s=copy(board),bot=policy(seed),spent=[],seen=watch(s);
  while(s.status==='playing'){const m=bot.choose(s);move(s,m.a,m.b,{record:false,measure:true,inPlace:true});spent.push(s.initialMoves-s.moves);seen.step(s)}
  return {won:s.status==='won',spent,seen};
 }
 // The games as they would have gone with `moves`, and how they ended.
-function at(games,moves){
+export function at(games,moves){
  const wins=[],ends=[];
  for(const g of games){const k=g.spent.findIndex(n=>n>=moves),n=k<0?g.spent.length:k+1;ends.push(g.seen.ending(n));if(g.won&&n===g.spent.length)wins.push(moves-g.spent.at(-1))}
  wins.sort((a,b)=>a-b);const left=wins[Math.floor((wins.length-1)/2)]??0;
@@ -46,7 +46,7 @@ const lessons=new Set([...introductions.map(([n])=>n),...Object.values(foldLevel
 export const endCost=e=>Math.max(0,e.stuck-STUCK)*200+Math.max(0,e.tail-TAIL)*200+Math.max(0,e.dead-DEAD-.03)*60;
 // A row is [seed, moves, colors, size]. A fifth number means the other plan, and an object names goals of its own.
 export function open(level,[seed,,colors,size=0,last]){
- const more=typeof last==='object'?last:null,work=more?undefined:last,plan={scenery:false,set:null,collect:null,away:0,parcels:0,spare:false,...(work===undefined?plainPlan:workPlan)[level-1]};
+ const more=typeof last==='object'?last:null,work=more?undefined:last,plan={scenery:false,set:null,collect:null,away:0,parcels:0,spare:false,only:null,...(work===undefined?plainPlan:workPlan)[level-1]};
  const page=plan,draft=Object.fromEntries(['set','collection','bossHP'].filter(k=>page[k]!=null).map(k=>[k,page[k]]));
  const deal={...page,seed,colors,...resize({...page,draft},size,work||0),...amended[level],...more};
  if(deal.set)deal.amount=setList(deal.set).length;delete deal.draft;

@@ -261,7 +261,8 @@ function placeObstacles(s,recipe,page){
    const open=neighbors(s,i).find(j=>!reserve(s,j)&&(type==='desk'?Math.abs(j-i)===s.n:Math.abs(j-i)===1));
    if(open!=null)s.reserved.push(open);
   }
-  put(s,i,type,s.boss===null&&!page?.scenery,extra);
+  // `only` names the one kind that is the job. Everything else is just in the way.
+  put(s,i,type,s.boss===null&&!page?.scenery&&(!page?.only||type===page.only),extra);
  }
 }
 // Variants from here up re-deal the board in today's campaign, not the older catalog.
