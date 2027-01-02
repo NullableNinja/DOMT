@@ -27,7 +27,8 @@ import {policy,actionTime} from './play-policy.mjs';
 import {bands,summary} from './level-targets.mjs';
 import {plateReady} from './dist/pressroom.mjs';
 // A slightly longer peak or hard file is easier to cut close than a short one.
-const aims={...bands,peak:bands.peak.with(0,.66).with(4,28),hard:bands.hard.with(0,.575).with(4,29)};
+// The first board of a rule wins itself, so it may have a few moves over.
+const aims={...bands,first:[.97,.95,1,.40,9],peak:bands.peak.with(0,.66).with(4,28),hard:bands.hard.with(0,.575).with(4,29)};
 // For HOLD: 200 players are off by three points either way, so a case near the edge of its band is
 // outside it half the time. The middle costs about three points more of the moves left over.
 const middle=Object.fromEntries(Object.entries(aims).map(([k,[,low,high,left,turns]])=>[k,[(low+high)/2,low,high,left+.03,turns]]));
@@ -130,7 +131,7 @@ function calibrate(level){
 const limit=kind=>kind==='boss'?140:120;
 // Close enough to ship. Half a move of slack keeps repairs to the clear misses.
 function fits({kind,rate,left,time}){
- const [,low,high,leftMax]=bands[kind];
+ const [,low,high,leftMax]=aims[kind].with(1,kind==='first'?.95:bands[kind][1]).with(2,kind==='first'?1:bands[kind][2]).with(3,kind==='first'?.4:bands[kind][3]);
  return rate>=low&&rate<=high&&left<=leftMax+.03&&time<=limit(kind);
 }
 // Full-length attempts on a few more deals, keeping the closest one.
