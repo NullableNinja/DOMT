@@ -125,9 +125,9 @@
 .paper-flap{font-size:24px;color:#a99161;font-weight:900;opacity:.62}
 .newly-unfolded{animation:pageUnfold .58s cubic-bezier(.12,.8,.2,1.12) both;transform-origin:top center}
 @keyframes pageUnfold{0%{transform:perspective(100px) rotateX(-95deg) scaleY(.13);opacity:0;background:#fbd692}55%{opacity:1;transform:perspective(150px) rotateX(15deg)}100%{transform:rotateX(0deg) scaleY(1);opacity:1}}
-.directional-fall .piece{animation:terrainDrop .28s cubic-bezier(.15,.62,.35,1.09) var(--late,0s) both;transform-origin:center}
+.directional-fall .piece{animation:terrainDrop .28s cubic-bezier(.15,.62,.35,1.09) both;transform-origin:center}
 @keyframes terrainDrop{from{transform:translate(calc(var(--drop-x,0)*-100%),calc(var(--drop-y,1)*-100%));opacity:.6}to{transform:translate(0,0);opacity:1}}
-.cell.born .piece{animation:paperUnfold .48s cubic-bezier(.2,.8,.3,1.12) var(--late,0s) both}
+.cell.born .piece{animation:paperUnfold .48s cubic-bezier(.2,.8,.3,1.12) both}
 .cell.restored-cell{background:linear-gradient(140deg,#78a879,#5e8769)!important;border-color:#a0c69a}
 .cell.restored-cell:not(.special-slot):not(.solid-cell)::after{border-color:#ebefb9b9;box-shadow:inset 0 0 0 2px #d9e8b03c}
 .cell.portal-in{outline:2px solid #67d1de;outline-offset:-2px}

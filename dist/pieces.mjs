@@ -135,11 +135,7 @@ function touched(board){
  return cell=>w.cells.has(cell);
 }
 const asWritten=src=>{const box=document.createElement('template');box.innerHTML=src;return box.content.firstElementChild.outerHTML};
-// A fall can be drawn in two frames, the cells named by `later` in the second. They start as far into their
-// drop as the others have come by then, so the whole board still moves and lands as one.
-const second=new WeakMap();
-export function paintCells(board,cells,fresh=()=>false,later=null){
- second.get(board)?.();
+export function paintCells(board,cells,fresh=()=>false){
  const old=drawn.get(board),all=board.children,keep=old&&old.length===cells.length&&all.length===cells.length;
  if(!keep){
   board.innerHTML=cells.join('');touched(board);
@@ -148,24 +144,9 @@ export function paintCells(board,cells,fresh=()=>false,later=null){
  for(const el of board.querySelectorAll('.cell[tabindex="0"]'))el.tabIndex=-1;
  const used=touched(board),due=cells.map((_,i)=>i).filter(i=>fresh(i)||old[i].fresh||old[i].src!==cells[i]||used(all[i])&&(old[i].out??=asWritten(cells[i]))!==all[i].outerHTML);
  if(!due.length)return 0;
- const put=(list,late=0)=>{
-  const box=document.createElement('template');box.innerHTML=list.map(i=>cells[i]).join('');
-  const made=[...box.content.children],was=list.map(i=>all[i]);
-  list.forEach((i,k)=>{
-   const el=made[k],gone=was[k];old[i]={src:cells[i],out:null,fresh:fresh(i)};
-   if(!late){gone.replaceWith(el);return}
-   // What happened to the cell in between goes with it.
-   const held=document.activeElement===gone;
-   el.style.setProperty('--late',-late+'ms');el.tabIndex=gone.tabIndex;
-   for(const name of ['noted','inspecting'])el.classList.toggle(name,gone.classList.contains(name));
-   gone.replaceWith(el);if(held)el.focus({preventScroll:true})
-  })
- };
- const rest=later&&due.length>=16&&typeof requestAnimationFrame==='function'?due.filter(later):[];
- if(rest.length<6||rest.length===due.length){put(due);return due.length}
- const wait=new Set(rest);put(due.filter(i=>!wait.has(i)));
- let on=true;const stop=()=>{on=false;second.delete(board)};second.set(board,stop);
- requestAnimationFrame(a=>on&&requestAnimationFrame(b=>{if(!on)return;stop();if(all.length===cells.length)put(rest,Math.max(1,b-a))}));
+ const box=document.createElement('template');box.innerHTML=due.map(i=>cells[i]).join('');
+ const made=[...box.content.children],was=due.map(i=>all[i]);
+ due.forEach((i,k)=>{old[i]={src:cells[i],out:null,fresh:fresh(i)};was[k].replaceWith(made[k])});
  return due.length;
 }
 // Two turns in a row that stutter switch the board to its plain finish: no idle loops,
