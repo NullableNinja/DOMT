@@ -29,7 +29,14 @@ const hop=(el,moving)=>{el.classList.remove('hop');if(moving){void el.offsetWidt
 export function petReact(root,kind,{moving=true,x=0}={}){
  const el=root.querySelector(':is(.pz-pal,.pz-walk)>.pet');if(!el)return;
  if(kind==='move'){if(moving&&el.dataset.pet==='snippet')waddle(el.parentNode,x);return}
+ // Thunderclip's habit. Four in a row is a long chain.
+ if(kind==='chain'&&x>3&&el.dataset.pet==='thunderclip')rumble(el.parentNode);
  const [pose,ms]=MOODS[kind];setPose(el,pose);hop(el,moving);settle(el,ms);
+}
+function rumble(seat){
+ seat.querySelector('.pz-bolts')?.remove();
+ seat.insertAdjacentHTML('beforeend','<svg class="pz-bolts" viewBox="0 0 100 40" aria-hidden="true"><path d="m14 2-12 19h9L5 38 24 15H14l7-13zM86 2l12 19h-9l6 17-19-23h10L79 2z" fill="#ffd75e" stroke="#2b122e" stroke-width="2" stroke-linejoin="round"/></svg>');
+ setTimeout(()=>seat.querySelector('.pz-bolts')?.remove(),1300);
 }
 // Snippet's habit: off to wherever the last move was, as far as the strip is empty.
 function waddle(pal,x){

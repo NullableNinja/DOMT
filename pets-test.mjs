@@ -52,8 +52,9 @@ const base=(highest=200,x={})=>{const s={coins:180,highest,stars:Object.fromEntr
  near('tome',(s,n)=>{s.stats.paired=n},150);
  near('mochi',(s,n)=>{s.stats.skills=n},300);
  near('vellum',(s,n)=>{s.highest=n+1;s.stars={[n]:1}},500);
+ near('thunderclip',(s,n)=>{s.benefits.case={weeks:Object.fromEntries(Array.from({length:n},(_,i)=>[i+1,{n:30}]))}},30);
  for(const p of PETS)assert.equal(deedOf({},p).n,0,p.id+' copes with a save that has no records');
- assert.deepEqual(PETS.map(p=>p.id+p.price),['crumple200','snippet200','tack200','inkling200','quire400','glimmer400','tome400','mochi400','vellum700','greg900']);}
+ assert.deepEqual(PETS.map(p=>p.id+p.price),['crumple200','snippet200','tack200','inkling200','quire400','glimmer400','tome400','mochi400','vellum700','thunderclip700','greg900']);}
 // A pet is company and nothing else: the coworker, the tools and the board are the same with and without it.
 {const s=base(200),before=clone({e:s.equipped,c:s.companions,b:s.boosts}),board=()=>{const b=makeLevel(200),t=clone(s);prepBoard(t,b);return JSON.stringify(b)},plain=board();
  adopt(s,'crumple');assert.equal(company(s).name,'Crumple','the one just adopted comes along');assert.deepEqual({e:s.equipped,c:s.companions,b:s.boosts},before);assert.equal(board(),plain,'the same board, moves and charge');
