@@ -4,6 +4,7 @@ import {Worker,isMainThread,parentPort,workerData} from 'node:worker_threads';
 import {writeFileSync} from 'node:fs';
 import {makeLevel,move,copy} from './dist/engine.mjs';
 import {policy,actionTime} from './play-policy.mjs';
+import {watch} from './goal-pace.mjs';
 import assert from 'node:assert/strict';
 const start=performance.now();
 if(isMainThread){
@@ -29,7 +30,7 @@ if(isMainThread){
   b.moves+=2;b.initialMoves=b.moves;const moves=b.moves;
   if(workerData.cap)b.moves=b.initialMoves=workerData.cap;
   for(let k=0;k<workerData.runs;k++){
-   let s=copy(b),time=0,signature=0;
+   let s=copy(b),time=0,signature=0;const seen=watch(s);
    const bot=policy(Math.imul(2654435761,k+10001)^Math.imul(374761393,level));
    while(s.status==='playing'){
     const m=bot.choose(s),{a,b}=m;
@@ -45,9 +46,10 @@ if(isMainThread){
      assert.equal(actionTime(m,r),actionTime(m,full));
     }
     if(follow&&s.tiles[b]?.p===follow)s.followUp=b;
-    time+=actionTime(m,r);
+    time+=actionTime(m,r);seen.step(s);
    }
-   rows.push([s.status==='won'?1:0,s.turn,Math.round(time*100)/100,s.initialMoves-s.moves,signature]);
+   // Last: after how many moves the obstacles, the colors and the rest were done, and all of them. See goal-pace.mjs.
+   rows.push([s.status==='won'?1:0,s.turn,Math.round(time*100)/100,s.initialMoves-s.moves,signature,seen.end()]);
   }
   parentPort.postMessage({level,moves,shape:b.shape,recipe:b.recipe,rows});
  }
