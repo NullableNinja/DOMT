@@ -41,7 +41,7 @@ import {createVault} from './safekeep.mjs';
 import {storyScroll,latestLeaf,bookSample,shelf} from './folio.mjs';
 import {paydayBoard,paydayInfo,COIN_CAP,afterPaydayMove,filePayday} from './payday.mjs';
 import {coinArt} from './cashart.mjs';
-import {createTally} from './tally.mjs';
+import {createTally,createPost} from './tally.mjs';
 import {repairNote} from './repairs.mjs';
 import {nextLine} from './next-line.mjs';
 import {stampsFor,landStamp,keepStamp,clearStamp,closeCall,HOLD} from './last-stamp.mjs';
@@ -119,6 +119,7 @@ const online=!cloudEnabled&&location.hostname===HOME&&!window.DOMTFiles;
 const codes=online?codeStore(KEY):null;
 const stats=online&&!navigator.webdriver?createStats({key:KEY,quiet:navigator.globalPrivacyControl===true||navigator.doNotTrack==='1'}):null;
 const daybook=stats?createTally({key:KEY,stats,today:dayIndex}):null;
+const sendTotals=createPost({stats,daybook});
 const keptPlace=createBookmark({key:KEY,today:dayIndex,asked:!!codes?.asked});keptPlace.open();
 let codeEntry=false,codeNote='';
 const syncScreen=v=>codes?codeScreen(v,save,reviewChoice,{code:codes.get()&&showCode(codes.get()),entry:codeEntry,note:codeNote}):cloudScreen(v,save,reviewChoice);
@@ -671,7 +672,7 @@ function offerSafe(){
 function homeNews(){
  if(worldDue(save)>=0)lastSeen=standing(save);
  headHome();
- stats?.flush();daybook?.flush();if(codes&&cloud?.view().stage==='pending')cloud.run();
+ sendTotals();if(codes&&cloud?.view().stage==='pending')cloud.run();
  offerNews();cocoa.farewell()
 }
 function offerNews(){
@@ -1538,7 +1539,7 @@ async function attempt(a,b,tool=null){
  collectCoins(next,all);collectItems(save,next,all);
  if(show){next.spare={moves:show.moves,bonus:show.bonus};next.score=show.score}
  save[save.mode]=next;
- if(!next.testId)stats?.move(save.mode,save.mode==='challenge'?'d'+next.day:next.level,s,next,{left:ownMoves(next),stars:next.status==='won'?starsFor(next):0});
+ if(!next.testId&&stats?.move(save.mode,save.mode==='challenge'?'d'+next.day:next.level,s,next,{left:ownMoves(next),stars:next.status==='won'?starsFor(next):0}))sendTotals();
  if(next.status==='won'&&save.mode!=='trial')charmFound=countWin(save);
  if(next.status!=='playing')eventNote=finishLevel(save,next,next.status==='won'?starsFor(next):0);
  // File a weekly result and consume its transcript in the same save. A tab
@@ -1696,14 +1697,14 @@ function modal(markup,close=true,cls=''){
  if(cls!=='sync-dialog')leaveRecords();
  let m=$('modal');
  if(cls!=='brief-dialog'&&m.querySelector('.brief-dialog'))returnBrief=true;
- const fresh=m.hidden;if(fresh)holdFocus();$('app').inert=true;m.hidden=false;
+ const fresh=m.hidden;if(fresh)holdFocus();$('app').inert=true;m.hidden=false;document.body.classList.add('covered');
  m.innerHTML='<div class="dialog '+cls+(cls.includes('dk-dialog')?'':' sh-sheet'+(fresh?' sh-in':''))+'" role="dialog" aria-modal="true" aria-labelledby="modal-title">'+(close?'<button class="close" data-action="close" aria-label="Close">×</button>':'')+markup+'</div>';
  let heading=m.querySelector('h2');if(heading)heading.id='modal-title';
  m.querySelector('button:not(.sc-row),input')?.focus({preventScroll:true});
 }
 function closeModal(){
  leaveRecords();
- let m=$('modal');m.hidden=true;m.innerHTML='';$('app').inert=false;giveFocusBack();music.pause(false);returnBrief=backToResult=false;
+ let m=$('modal');m.hidden=true;m.innerHTML='';$('app').inert=false;document.body.classList.remove('covered');giveFocusBack();music.pause(false);returnBrief=backToResult=false;
 }
 function dismiss(){
  if($('modal').querySelector('.brief-dialog')){startBoard();return}
@@ -2349,7 +2350,9 @@ async function installOffline(){
 }
 if(supportsOffline){
  navigator.serviceWorker.addEventListener('controllerchange',()=>{updateWaiting=false;checkOffline()});
- installOffline();
+ // The offline copy is twelve megabytes. Let the screen and its pictures have the line first.
+ const later=()=>setTimeout(installOffline,4000);
+ if(document.readyState==='complete')later();else window.addEventListener('load',later,{once:true});
 }else offlineError=window.isSecureContext?'This browser does not support offline play. Open the game directly in Chrome or Safari.':'Offline play requires a secure connection. Open the HTTPS game link.';
 
 function playBonus(n,trial,restart=false){

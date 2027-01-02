@@ -13,7 +13,7 @@
 @media(prefers-reduced-motion:reduce){.board .cell.sk-hit .piece{animation:none}}
 .still .board .cell.sk-hit .piece{animation:none}
 /* While the player aims, the explanation sits above the board. It leaves with the first tap. */
-@media(max-aspect-ratio:1/1){body:has(.dk-mate.active) .toast{bottom:auto;top:calc(12px + env(safe-area-inset-top))}}
+@media(max-aspect-ratio:1/1){#app:has(.dk-mate.active)~.toast{bottom:auto;top:calc(12px + env(safe-area-inset-top))}}
 /* A phone held sideways: portrait on the left, words and button on the right. */
 @media(min-aspect-ratio:1/1) and (max-height:520px){
  #modal .dialog.dk-dialog:has(.sk-card){width:min(560px,94vw)}

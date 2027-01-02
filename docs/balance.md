@@ -39,7 +39,7 @@ The benchmark logs host execution time separately. Every stage’s first simulat
 
 ## With everything a player brings
 
-The numbers above are for the bare board with two extra moves. From level 60 at the latest, version 2.7 added so much on top that levels were hard to lose. Since January 2027 `dist/crew.mjs` holds one budget for all help: two extra moves, one coworker skill that takes a move and works once, and up to three starting powers. Office equipment and Pip's help come on top when a level is played again.
+The numbers above are for the bare board with two extra moves. From level 60 at the latest, version 2.7 added so much on top that levels were hard to lose. Since January 2027 `dist/crew.mjs` holds one budget for all help: two extra moves, one coworker skill that takes a move and works once, and up to two starting powers. Office equipment and Pip's help come on top when a level is played again.
 
 `sim/measure.mjs` plays careers with the real save code, 50 levels each from 61, 101, 301, 701, 1,501, 2,901 and 3,501, with streaks, equipment and all 24 coworkers. Full tables are in `sim/result.txt`.
 
@@ -51,6 +51,10 @@ The numbers above are for the bare board with two extra moves. From level 60 at 
 | Usual player with a free Popper | 2,850 | 89.4% | 79.8% | 84.9% | 22.1% |
 | Usual player with Rocket, Popper and Super Confetti | 2,850 | 97.0% | 96.2% | 98.2% | 7.0% |
 | Careful player who tries every swap in their head | 950 | 96.9% | 96.2% | 96.8% | 10.0% |
+
+Hot cocoa and Bring along came later. A small sample of 550 levels each, on the new boards above level 3,000 too, gives first tries of 88.7% with cocoa always warm, 92.7% with cocoa and one power-up brought along, and 90.5% with two brought along. Single numbers can be off by about 3 points.
+
+The rows for three starting powers are from before the limit of two places, so that start can no longer happen. The rows from level 3,501 were played on the older boards there.
 
 Random legal swaps win 26.1% of first tries. A weak player passes 98.1% of levels within three tries and was never stuck after eight.
 

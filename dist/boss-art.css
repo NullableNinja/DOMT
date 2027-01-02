@@ -39,7 +39,7 @@
 @keyframes ba-fly{from{transform:scale(.2);opacity:0}30%{opacity:1}to{transform:rotate(calc(var(--k)*36deg)) translateX(calc(95px + var(--k)*5px)) rotate(200deg);opacity:0}}
 /* Sitting poses are short. Lift them clear of the Case closed stamp. */
 .dk-closed-boss .boss-art>i{translate:0 -9%;scale:.9}
-.boss-actor{z-index:5}#app .dk .board-shell:has(.boss-actor)>#overlay{z-index:18}
+.boss-actor{z-index:5}#app .dk .board-shell.acting>#overlay{z-index:18}
 @media(max-height:700px){.rs-cast:has(.boss-art){margin-bottom:-6px}}
 /* Faces beside spoken lines */
 .showdown .creature.boss-art{width:31%}

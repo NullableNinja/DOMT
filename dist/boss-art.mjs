@@ -41,7 +41,8 @@ export const wasHit=(before,after)=>before?.boss!=null&&after?.boss===before.bos
 let timers=[],moment=null,actor=null;
 const later=(fn,ms)=>timers.push(setTimeout(fn,ms));
 const show=pose=>{for(const el of document.querySelectorAll('.boss-hud .boss-art'))el.dataset.pose=pose};
-export function clearBoss(){timers.forEach(clearTimeout);timers=[];moment=null;actor?.remove();actor=null}
+export function clearBoss(){timers.forEach(clearTimeout);timers=[];moment=null;if(actor)drop(actor)}
+const drop=el=>{el.parentElement?.classList.remove('acting');el.remove();if(actor===el)actor=null};
 export const hudPose=s=>s.bossHP<=0?'defeated':moment||restPose(s);
 export function flinch(s,motion=true){
  // An attack in progress reads better than a flinch on top of it.
@@ -57,20 +58,20 @@ export function strike(s,id,figure,shell,hit,motion=true){
  clearBoss();
  const [kind,color]=ATTACKS[id]||['slam','#e0303c'],el=document.createElement('div');
  el.className='boss-actor';el.setAttribute('aria-hidden','true');el.innerHTML=mark(kind,color)+figure('windup');
- shell.append(el);actor=el;moment='windup';show('windup');
+ shell.append(el);shell.classList.add('acting');actor=el;moment='windup';show('windup');
  later(()=>{
   moment='strike';show('strike');el.classList.add('hit');
   const art=el.querySelector('.boss-art');if(art)art.dataset.pose='strike';
   hit?.(kind);
  },WINDUP);
  later(()=>{moment=null;show(restPose(s));el.classList.add('leave')},STRIKE);
- later(()=>{if(actor===el)actor=null;el.remove()},GONE);
+ later(()=>{if(actor===el)drop(el)},GONE);
 }
 // Half health: the boss loses its temper over the board for the length of that pause.
 export function rage(figure,shell,motion=true){
  if(!motion||!shell)return;
  clearBoss();
  const el=document.createElement('div');el.className='boss-actor roar';el.setAttribute('aria-hidden','true');el.innerHTML=figure('rage');
- shell.append(el);actor=el;show('rage');
- later(()=>el.classList.add('leave'),760);later(()=>{if(actor===el)actor=null;el.remove()},1010);
+ shell.append(el);shell.classList.add('acting');actor=el;show('rage');
+ later(()=>el.classList.add('leave'),760);later(()=>{if(actor===el)drop(el)},1010);
 }
