@@ -1,3 +1,9 @@
+// A message stands just above the buttons at the bottom: over the line with the score on a board, and
+// over Play and what waits beside it on the map. Elsewhere the stylesheet says where.
+export function clearSpot(el,root=document){
+ const first=[...root.querySelectorAll('.dk-mate,.dk-special button,.dk-tool,.hm-front>:not(.mp-back)')].map(x=>x.getBoundingClientRect()).filter(r=>r.width&&r.height).reduce((top,r)=>Math.min(top,r.top),Infinity);
+ if(innerWidth<innerHeight&&first<innerHeight)el.style.setProperty('--clear',Math.round(innerHeight-first+10)+'px');else el.style.removeProperty('--clear');
+}
 // Small messages. While a result is on screen they wait, and at most one is shown afterwards.
 export function createToasts({show,hide,covered,wait=(f,ms)=>setTimeout(f,ms)}){
  let holding=false,kept='',timer=null,watching=false;

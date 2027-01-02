@@ -38,7 +38,7 @@ export function rollScore(el,to,on=true){
 }
 export const scoreSlip=s=>'<div class="pts-slip"><span><small>Score</small><b>'+fmt(s.score)+'</b></span>'+
  (s.spare?'<span><small>'+s.spare.moves+' spare '+(s.spare.moves===1?'move':'moves')+'</small><b>+'+fmt(s.spare.bonus)+'</b></span>':'')+
- (s.personalBest?'<em>New best!</em>':'')+'</div>';
+ (s.personalBest&&!s.first?'<em>New best!</em>':'')+'</div>';
 
 // One word of praise when the whole combo has landed, never the same one twice
 // in a row. Long chains and big scores both count.

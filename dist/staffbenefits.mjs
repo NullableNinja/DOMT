@@ -4,6 +4,7 @@ import {DEPARTMENTS,COMP} from './office.mjs';
 import {worldStyle} from './book.mjs';
 import {BADGES} from './progress.mjs';
 import {tinyBall} from './ball.mjs';
+import {longestStreak} from './ladder.mjs';
 import {OUTFITS,ownsLook,hasUpgrade} from './spend.mjs';
 import {MONTHS} from './catalog.mjs';
 import {MONTH_SUITS,MONTH_GARMENTS,MONTH_HATS,monthDetail} from './monthly.mjs';
@@ -47,7 +48,7 @@ const colors=[
 ];
 const titles=[
  ['New hire','First day',()=>true],['Filing ninja','First day',()=>true],
- ['Field agent','Finish 1 expedition',(_,p)=>total(p)>0],
+ ['Field agent','Finish 1 trip',(_,p)=>total(p)>0],
  ['Matchmaker','Mix 5 pairs',s=>s.stats?.paired>=5],
  ['Confetti chief','Make 5 Confetti Bombs',s=>s.stats?.prisms>=5],
  ['Chief envoy','Promote a chief envoy',(_,p)=>Object.values(p.field).some(v=>v>=10)],
@@ -259,7 +260,7 @@ function wardrobe(s,p,draw){
  }).join('')+'</div>';
  return '<div class="sb-tailor"><div class="sb-mirror">'+avatar(draw,p)+'</div><div><small>Pip’s look</small><h2>'+uniforms[p.suit][0]+'</h2>'+
  '<strong>'+uniforms[p.hat][1]+'</strong><p>'+(s.equipped?'Equip Pip in Staff to see this on the map.':'Pip wears this on the map.')+'</p></div></div>'+
- '<p class="sb-note"><b>'+seasonNames[which]+' set</b> · '+(p.seasons&1<<which?'Yours to wear all year.':'Complete an expedition this season to keep both pieces.')+'</p>'+
+ '<p class="sb-note"><b>'+seasonNames[which]+' set</b> · '+(p.seasons&1<<which?'Yours to wear all year.':'Finish a trip this season to keep both pieces.')+'</p>'+
  row(false)+row(true)+'<button class="sb-gold" data-action="window" data-id="outfits">Buy more outfits</button>'
 }
 
@@ -268,12 +269,12 @@ function profile(s,p,draw,demo,pin){
  const numbers=[
   [Object.values(s.stars).filter(Boolean).length,'Levels won'],
   [Object.values(s.stars).reduce((a,b)=>a+b,0),'Stars'],
-  [s.streak,'Win streak'],[stats.made,'Specials'],[stats.bestChain,'Best chain'],[stats.clears,'Tiles cleared'],
-  [Object.keys(s.companions).length,'Employees'],[total(p),'Expeditions'],[Object.keys(medals).length,'Medals']
+  [s.streak,'Win streak'],[longestStreak(s),'Longest streak'],[stats.made,'Specials'],[stats.bestChain,'Best chain'],[stats.clears,'Tiles cleared'],
+  [Object.keys(s.companions).length,'Employees'],[total(p),'Trips'],[Object.keys(medals).length,'Medals']
  ];
  const feats=[
   ...BADGES.map(([name,goal],id)=>[name,goal,!!medals[id]]),
-  ['Keys to the office','Finish a first expedition',total(p)>0],
+  ['Keys to the office','Finish a first trip',total(p)>0],
   ['Career courier','Promote one chief envoy',titles[5][2](s,p)],
   ['All-weather fox','Collect all four seasonal looks',p.seasons===15]
  ];
