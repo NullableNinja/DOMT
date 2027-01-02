@@ -52,12 +52,12 @@ Date.now=()=>now;
 const run=ms=>{const stop=now+ms;for(;;){const j=jobs.filter(x=>x.at<=stop).sort((a,b)=>a.at-b.at)[0];if(!j)break;jobs=jobs.filter(x=>x!==j);now=j.at;j.f();look()}now=stop};
 const root=mk('');let reduced=false;
 globalThis.matchMedia=()=>({get matches(){return reduced}});
-globalThis.document={hidden:false,documentElement:root,addEventListener:(t,f)=>{on[t]=f}};
+globalThis.document={hidden:false,querySelector:()=>speaking?{}:null,documentElement:root,addEventListener:(t,f)=>{on[t]=f}};
 const cells=Array.from({length:81},(_,i)=>{const c=mk('cell');if(i%9===8)c.mat=mk('mat',{ob:['crate','frost','slime','printer','lanyard','memo'][i%6]});else c.gem=mk('gem c'+i%6);return c});
 const plain=JSON.stringify(cells.map(c=>[(c.gem||c.mat).className,(c.gem||c.mat).children.length]));
 const state=()=>JSON.stringify(cells.map(c=>[(c.gem||c.mat).className,(c.gem||c.mat).children.length]));
 const moving2=()=>cells.filter(c=>{const e=c.gem||c.mat;return /life-/.test(e.className)||e.children.length});
-let most=0,seen=new Set(),marked=false,quiet=true;
+let most=0,seen=new Set(),marked=false,quiet=true,speaking=false;
 function look(){const m=moving2();most=Math.max(most,m.length);for(const c of m)seen.add((c.gem||c.mat).className)}
 const board={children:cells,isConnected:true,querySelector:()=>marked?{}:null};
 const {paperLife,PIECES}=await import('./dist/paper-life.mjs');
@@ -68,7 +68,7 @@ for(let k=0;k<40;k++){life.wake();run(40000)}
 assert(most>=1&&most<=2,'one or two at a time, saw '+most);assert(seen.size>=10,'variety');
 run(120000);assert.equal(state(),plain,'everything is put back');assert.equal(jobs.length,0,'a long rest stops the clock');
 const silent=(why,set,undo)=>{set();seen.clear();life.wake();run(30000);assert.equal(seen.size,0,why);undo()};
-silent('hint',()=>marked=true,()=>marked=false);silent('moving',()=>quiet=false,()=>quiet=true);
+silent('hint',()=>marked=true,()=>marked=false);silent('a label or an aimed power',()=>speaking=true,()=>speaking=false);silent('moving',()=>quiet=false,()=>quiet=true);
 silent('reduced motion',()=>reduced=true,()=>reduced=false);silent('motion off',()=>root.classList.add('still'),()=>root.classList.remove('still'));
 silent('slow phone',()=>root.classList.add('easy'),()=>root.classList.remove('easy'));silent('hidden',()=>document.hidden=true,()=>document.hidden=false);
 // A touch puts the board back at once, whatever was playing.
