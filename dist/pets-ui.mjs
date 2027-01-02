@@ -10,8 +10,8 @@ import {CHAPTERS} from './progress.mjs';
 const n3=n=>n.toLocaleString('en-US');
 export const figure=(s,id,o={})=>petFigure(id,lookOf(s,id),{name:petOf(id).name,...o});
 export const introArt=s=>figure(s,'crumple',{pose:'ready'});
-// On the map every pet keeps a few steps behind Pip.
-export const mapTrail=s=>{const p=company(s);return p?'<span class="pz-trail">'+figure(s,p.id,{still:true})+'</span>':''};
+// On the map every pet keeps a few steps behind Pip. Vellum's habit: she is up in the air, drifting.
+export const mapTrail=s=>{const p=company(s);return p?'<span class="pz-trail'+(p.id==='vellum'?' sky':'')+'">'+figure(s,p.id,{still:true})+'</span>':''};
 
 /* ---- Beside the board ---- */
 const hi=p=>'data-action="pet-hi" aria-label="'+p.name+'. Say hello"';
@@ -133,12 +133,12 @@ export function petAction(a,b,{save,root,navigate,render,persist,modal,toast,sou
   if(say&&text){say.textContent=text;say.hidden=false}
   hush=setTimeout(()=>{if(el.isConnected){setPose(el,'idle');if(say)say.hidden=true}},ms);
  };
- if(a==='pet-hi'){greet(save,root,moving);sound('turn');return}
+ if(a==='pet-hi'){greet(save,root,moving);sound(company(save)?.id==='vellum'?'hum':'turn');return}
  if(a==='pets'){navigate('pets');return}
  if(a==='pet'){if(petOf(id)){here=id;asking=0;looking=false;navigate('pet')}return}
  if(a==='pet-fold'){const n=+id;if(!unfolded.delete(n))unfolded.add(n);render();root.querySelector('.pz-fold[data-id="'+n+'"]')?.focus({preventScroll:true});return}
  if(a==='pet-gems'){modal(gemSheet(save),true,'dk-dialog staff-dialog');return}
- if(a==='pet-tap'){const line=lineOf(here);act(last%3?'ready':'trick',line,4200);sound('turn');return}
+ if(a==='pet-tap'){const line=lineOf(here);act(last%3?'ready':'trick',line,4200);sound(here==='vellum'?'hum':'turn');return}
  if(a==='pet-look'){looking=!looking;render();if(looking)root.querySelector('#petLooks')?.scrollIntoView({block:'nearest',behavior:moving?'smooth':'auto'});return}
  if(a==='pet-part'){if(setLook(save,here,+b.dataset.part,+id)){const at=[...root.querySelectorAll('.pz-row')].map(r=>r.scrollLeft);again();root.querySelectorAll('.pz-row').forEach((r,i)=>{r.scrollLeft=at[i]});root.querySelector('[data-part="'+b.dataset.part+'"][data-id="'+id+'"]')?.focus({preventScroll:true})}return}
  if(a==='pet-ask'){asking=Date.now();render();root.querySelector('[data-action="pet-no"]')?.focus({preventScroll:true});return}

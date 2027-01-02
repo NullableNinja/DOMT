@@ -89,6 +89,7 @@ export function createAudio(settings,report){
   switch(kind){
    case 'ui':play('tap',.28,1.05);break;
    case 'turn':play('turn',.52,1.14);break;
+   case 'hum':play('plink',.62,.5);break;
    case 'swap':play('snap',.37,1.35);break;
    case 'invalid':play('shuffle',.54,.79);break;
    case 'break':play('tear',.55,1.38);break;
