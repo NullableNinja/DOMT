@@ -1,5 +1,6 @@
 // Each big boss has a character of his own, made from what a player knows. See dist/big-bosses.mjs.
 import assert from 'node:assert/strict';
+import {createToasts} from './dist/toasts.mjs';
 import {makeLevel,move,legalMoves,suggest,guardianClock,bookFolds,BOSSES} from './dist/engine.mjs';
 import {BIG,bigBoss,beatOf,throwsOf,marksOf,tacticOf} from './dist/big-bosses.mjs';
 import {STYLES,styleOf,openMarks,validAims} from './dist/boss-aim.mjs';
@@ -58,4 +59,15 @@ for(const level of levels){
 assert.equal(levels.filter(l=>BIG[l].throws.flat().includes('crate')).length,1);
 // All other bosses keep the beat and the ways they had.
 for(let l=10;l<=1200;l+=10)if(!BIG[l]){const s=makeLevel(l);assert.equal(bigBoss(s),null);assert.equal(beatOf(s),3);assert.equal(throwsOf(s),null)}
+/* ---- What changes at half health is heard out ---- */
+{
+ const said=[],jobs=[];let now=0;
+ const run=ms=>{const end=now+ms;for(;;){const j=jobs.filter(j=>!j.gone&&j.at<=end).sort((a,b)=>a.at-b.at)[0];if(!j)break;j.gone=true;now=j.at;j.f()}now=end};
+ const t=createToasts({show:m=>said.push(now+' '+m),hide:()=>said.push(now+' -'),covered:()=>false,wait:(f,ms)=>{const j={f,at:now+ms};jobs.push(j);return j}});
+ // The stand-in clock has no clearTimeout, so each message here ends before the next one starts.
+ t.toast('Now two blots.',true);run(300);t.toast('Golden Paper!');t.toast('Pip is ready!');run(1000);assert.deepEqual(said,['0 Now two blots.']);
+ run(900);assert.deepEqual(said.slice(1),['2100 -','2100 Pip is ready!']);run(2100);assert.equal(said.at(-1),'4200 -');
+ t.toast('Now three.',true);t.drop();t.toast('On the map.');assert.match(said.at(-1),/On the map/);
+}
+
 console.log('Big bosses: '+levels.length+' characters, '+strikes+' strikes on their own beat, strict saves, old fights untouched.');

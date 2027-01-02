@@ -104,3 +104,50 @@ As in 2.9.3. All of them strike every third move, two marks at a time, and after
 | 980 | Abacus | ink |  | a column | 355 | 12 | lost-mitten | 61 | 75% |  |
 | 990 | Redline | tape |  | diagonal | 408 | 16 | cuff-link | 68 | 78% |  |
 | **1000** | The Auditor | crates | ribbons | corners | 414 | 12 | coffee-mug | 68 | 74% |  |
+
+## The new characters
+
+For the release after 2.9.3, in `dist/big-bosses.mjs`. There is no new rule and no new save field: each is made of things a player has met and practiced before that level. After a blow that changes the fight he takes one breath before he marks again.
+
+| Level | Boss | His sentence | Throws | Every … moves | After half | Every … | Marks | Health | Moves | Board | First tries |
+| ---: | --- | --- | --- | ---: | --- | ---: | --- | ---: | ---: | --- | ---: |
+| 50 | The Sock Collector | He marks two pieces that match and throws two things that don’t. | 1 tape, 1 bubble wrap | 3 | 1 tape, 1 bubble wrap | 2 | two that match | 330 | 17 | left-sock | 81% |
+| 100 | The Auditor | He strikes through a row with slime, every second move. | 2 slime | 2 | 3 slime | 2 | a row | 372 | 16 | double-page | 84% |
+| 150 | Karen | She locks your power-ups away with tape, because now is not the time. | 2 tape | 3 | 3 tape | 2 | power-ups | 497 | 16 | keyhole | 82% |
+| 200 | The Shredder | He spits three rolls of bubble wrap down one column. | 3 bubble wrap | 3 | 3 bubble wrap, stitches | 2 | a column | 327 | 16 | tall-stacks | 78% |
+| 250 | The Eternal Ticket | It never closes: one ink blot lands after every single move. | 1 ink | 1 | 2 ink | 1 | side by side | 420 | 15 | ticket | 80% |
+| 300 | The CEO | He borrows every trick in the building, so each frosty strike aims in a new way. | 2 frost | 3 | 3 frost | 2 | a row, then corners, then power-ups, then a column | 460 | 18 | crown | 85% |
+| 400 | The Auditor | He books everything twice: frost in two opposite corners. | 2 frost | 3 | 2 frost | 2 | opposite corners | 399 | 17 | butterfold | 82% |
+| 500 | The Shredder | He jams a column with three crates, but only every fourth move. | 3 crates | 4 | 3 crates | 3 | a column | 520 | 18 | binding-press | 80% |
+| 600 | The CEO | He naps for three moves, then drops frost around your power-ups. | 3 frost | 4 | 3 frost | 2 | power-ups | 790 | 15 | bean-bag | 80% |
+| 700 | The Auditor | He glues your pieces down, row by row. | 2 glue | 3 | 3 glue, falls sideways | 2 | a row | 322 | 16 | ring | 84% |
+| 800 | The Shredder | He drips coffee down one column, and it stains like ink. | 2 ink | 3 | 3 ink, falls up | 2 | a column | 328 | 19 | staff-lift | 80% |
+| 900 | The CEO | He plays with fire around your power-ups, and embers spread. | 2 embers | 3 | 3 embers | 2 | power-ups | 385 | 19 | red-carpet | 83% |
+| 1,000 | The Auditor | He settles the whole book with ink and paperwork, in a new place every time. | 1 ink, 1 paperwork | 3 | 2 ink, 1 paperwork | 2 | a row, then a column, then corners | 631 | 16 | folio | 80% |
+
+Health and moves are those of the sheet; a player brings two more moves. First tries are those of the player in the tables. Full careers give 81% to 89% for the six up to 300, see [careers.csv](careers.csv).
+
+- **The card** says what he does in one sentence. What changes at half health is told when it happens, in one line under the board, and not before.
+- **700 and 800**: the board turns while the large word is up, and a move is taken 0.8 seconds later at the earliest.
+- **Fights begun in 2.9.3 or earlier** keep the old boss to the end. A board is taken for the new one only if level, board and what he throws all agree.
+- **The way back.** The code of 2.9.3 does not know these fights: it refuses some saves and ends others differently. A version that goes back must drop `aims` from such a board when it loads it. The fight then goes on with the old beat.
+
+## How they feel
+
+Each was played through in the browser at 393 x 852 by a script that blocks marks where it can, and judged from its log and pictures. No person has played them yet.
+
+| Level | Impression |
+| ---: | --- |
+| 50 | Light and silly. The two marks are far apart, so most strikes leave you one of two things to save. Never more than two lay about. |
+| 100 | A steady drum: strike, breathe, strike. Easy until half health, then the slime grows from one to seven spaces and the end is a race. |
+| 150 | Short and sharp. You fire power-ups early so that she gets nothing. The quickest win of all, with eight moves left. |
+| 200 | Three in a column looks heavy, and one good match takes it away. The stitches at half health are the real turn of the fight. |
+| 250 | Pressure, not mopping: there is always one mark to think about, and one to three blots lay about. Two at a time after half health stays readable. |
+| 300 | The most varied. You look for the marks anew each time, and frost piles up to seven before the second half loosens it. |
+| 400 | The calmest. Corners are hard to reach, so only a third of the marks get blocked and much of the frost simply arrives. The least eventful of the thirteen. |
+| 500 | The best rhythm: three moves to prepare, then a whole jam to stop. A jam that lands is gone two moves later. |
+| 600 | The hardest. The nap is a gift, and after half health the frost comes faster than you can clear it. Lost once by 29 health, and won twice with five moves left. |
+| 700 | Quiet and sticky, then the board tips over and every plan is new. The closest win: one move left. |
+| 800 | Things fall up, and that stays odd to the end in a good way. Stains grew to seven because looking for matches takes the attention. |
+| 900 | Quick and hot. Embers stay few if you block and spread if you do not. Power-ups become bait. |
+| 1,000 | Feels like a finale: two kinds of trouble, a new place each time. Paperwork beside ink asks for a choice at every strike. |
