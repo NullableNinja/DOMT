@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {existsSync,readFileSync} from 'node:fs';
 import {WAYS,earned,spent,gems,counts,keepsGems,gemSheet} from './dist/gems.mjs';
 import {PETS,TAGS,petOf,owns,lookOf,setLook,offer,adopt,bring,stayHome,company,friendship,countWin,charmsOpen,validPets,prepPets,keepsPets,deedOf} from './dist/pets.mjs';
-import {petsPage,petPage,mapTrail,boardPal,boardWalk} from './dist/pets-ui.mjs';
+import {petsPage,petPage,mapTrail,boardPal,boardWalk,WORDS} from './dist/pets-ui.mjs';
 import {CHARMS,PET_POSES,petFigure} from './dist/pet-art.mjs';
 import {SHEETS} from './dist/pet-sheets.mjs';
 import {LINES,JOKES,STORIES,HELLO} from './dist/pet-story.mjs';
@@ -47,8 +47,9 @@ const base=(highest=200,x={})=>{const s={coins:180,highest,stars:Object.fromEntr
  near('inkling',(s,n)=>{s.benefits.staff={...s.benefits.staff,field:{1:3,7:n-3}}},10);
  near('snippet',(s,n)=>{s.benefits.case={weeks:Object.fromEntries(Array.from({length:n},(_,i)=>[i+1,{n:30}]))}},4);
  near('greg',(s,n)=>{s.stars={};for(let i=0;i<n/3;i++)s.stars[i+1]=Math.min(3,n-i*3)},1500);
+ near('quire',(s,n)=>{s.highest=n*10+1;s.stars=Object.fromEntries(Array.from({length:n},(_,i)=>[(i+1)*10,1]))},25);
  for(const p of PETS)assert.equal(deedOf({},p).n,0,p.id+' copes with a save that has no records');
- assert.deepEqual(PETS.map(p=>p.id+p.price),['crumple200','snippet200','tack200','inkling200','greg900']);}
+ assert.deepEqual(PETS.map(p=>p.id+p.price),['crumple200','snippet200','tack200','inkling200','quire400','greg900']);}
 // A pet is company and nothing else: the coworker, the tools and the board are the same with and without it.
 {const s=base(200),before=clone({e:s.equipped,c:s.companions,b:s.boosts}),board=()=>{const b=makeLevel(200),t=clone(s);prepBoard(t,b);return JSON.stringify(b)},plain=board();
  adopt(s,'crumple');assert.equal(company(s).name,'Crumple','the one just adopted comes along');assert.deepEqual({e:s.equipped,c:s.companions,b:s.boosts},before);assert.equal(board(),plain,'the same board, moves and charge');
@@ -98,6 +99,8 @@ const adoptFree=(s,id)=>{s.pets.own[id]=0;lookOf(s,id)};
  for(let n=0;n<=PETS.length;n++){const t=base(200);for(const p of PETS.slice(0,n))adoptFree(t,p.id);for(const on of [null,...PETS.slice(0,n)]){if(on)bring(t,on.id);const html=petsPage(t);assert.equal((html.match(/class="pz-spot/g)||[]).length,n,'everyone at home is in the room once');assert.equal((html.match(/With you/g)||[]).length,on?1:0)}}
  bring(s,'tack');assert.match(boardWalk(s,{status:'playing'}),/^<span class="pz-walk">.*data-action="pet-hi"/);assert.equal(boardPal(s,{status:'playing'}),'');bring(s,'crumple');assert.equal(boardWalk(s,null),'');
  delete s.schedule.open.pets;s.pets.own={};delete s.pets.on;assert.ok(!isOpen(s,'pets'));s.pets.own={crumple:0};prepPets(s);assert.ok(isOpen(s,'pets'),'an owner can always reach the pet');}
+// Quire only ever reads from a chapter that is finished, in one short line.
+for(const h of [11,154,500,1500])for(let n=0;n<160;n++){const line=WORDS.quire({highest:h},n),at=+line.match(/^From chapter (\d+): “.+”$/)[1];assert.ok(at*10<h||at===1);assert.ok(line.length<125&&!/undefined/.test(line),line)}
 // Words and pictures are all there.
 for(const p of PETS){assert.equal(new Set(LINES[p.id]).size,{200:12,400:16,700:20,900:LINES[p.id].length>20?24:20}[p.price]);assert.ok(LINES[p.id].every(l=>l.length<72),p.id);assert.equal(HELLO[p.id].length,3);for(const page of STORIES[p.id].pages)assert.ok(page.join(' ').split(' ').length<230,p.id);assert.match(SHEETS[p.id].v,/^[0-9a-f]{8}$/);
  assert.equal(SHEETS[p.id].pins.length,6);for(const f of [p.id,p.id+'-parts'])assert.ok(existsSync('dist/pet-'+f+'.webp'));for(const pose of PET_POSES)assert.match(petFigure(p.id,[0,0,1,0],{pose}),new RegExp('data-pose="'+pose+'"'))}

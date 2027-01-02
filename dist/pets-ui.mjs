@@ -5,6 +5,7 @@ import {CHARMS,petFigure,charmIcon,setPose} from './pet-art.mjs';
 import {gemArt,gemChip,gemSheet,gemCount,gems} from './gems.mjs';
 import {PETS,TAGS,WINS_PER_CHARM,petOf,lookOf,setLook,owns,offer,deedOf,adopt,company,friendship,bring,stayHome,winsWith,charmsOpen} from './pets.mjs';
 import {LINES,STORIES,HELLO,jokeFor} from './pet-story.mjs';
+import {CHAPTERS} from './progress.mjs';
 
 const n3=n=>n.toLocaleString('en-US');
 export const figure=(s,id,o={})=>petFigure(id,lookOf(s,id),{name:petOf(id).name,...o});
@@ -163,6 +164,9 @@ const print=c=>'<svg class="pz-print" viewBox="0 0 70 54" aria-hidden="true"><g 
 // Greg's arm comes in from the side, brings down a stamp and leaves. He chooses the words.
 const STAMPS=['FINE.','SEEN IT','GOOD ENOUGH','OK THEN','STILL HERE','NOT BAD','SURE'];
 const arm=p=>'<svg class="pz-arm" viewBox="0 0 150 90" aria-hidden="true"><path d="M150 18C104 6 62 12 42 48l24 12c14-26 44-26 84-10z" fill="'+p.main+'"/><path d="M150 50C110 34 80 34 66 60l-9-5c17-30 50-34 93-16z" fill="#00000026"/>'+[[136,40],[116,34],[97,32],[80,38],[67,49]].map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="5.5" fill="'+p.second+'"/>').join('')+'<path d="M36 46l34 15-6 13-34-15z" fill="#7a3f22"/><path d="M28 58l40 18-4 9-40-18z" fill="#b32a3b"/></svg>';
+// Habits that are a line to read: Crumple's old joke, and something Quire kept from a finished chapter.
+const passage=(s,n)=>{const done=Math.max(1,Math.min(CHAPTERS.length,Math.floor((s.highest-1)/10))),i=n*7%done,{intro,third}=CHAPTERS[i];return 'From chapter '+(i+1)+': “'+(intro.length<=third.length?intro:third).replace(/“|”/g,c=>c==='“'?'‘':'’')+'”'};
+export const WORDS={crumple:(s,n)=>'“'+jokeFor(n)+'”',quire:passage};
 // Once a sheet is up, the pet is on it: on the corner of the picture, or at the end of the words.
 // After a win comes the news of a charm, or else the pet's own habit.
 export function petAfter(s,root,won,charm){
@@ -176,6 +180,6 @@ export function petAfter(s,root,won,charm){
  if(p.id==='greg'&&said)(pic||said).insertAdjacentHTML('beforeend','<span class="pz-stamp'+(pic?'':' low')+'" aria-hidden="true"><i>'+STAMPS[wins%STAMPS.length]+'</i>'+arm(paper)+'</span>');
  if(charm)say(p.name+' found a charm: '+CHARMS[charm-1].name.toLowerCase()+'.');
  // One thing to read at a time: a page of the weekly story goes before a joke.
- // and a joke that would push the main button off the screen is kept for another day.
- else if(p.id==='crumple'&&said&&!said.querySelector('p em')){const el=say('“'+jokeFor(wins)+'”');if(end.querySelector('.dk-actions')?.getBoundingClientRect().bottom>innerHeight)el.remove()}
+ // and a line that would push the main button off the screen is kept for another day.
+ else if(WORDS[p.id]&&said&&!said.querySelector('p em')){const el=say(WORDS[p.id](s,wins));if(end.querySelector('.dk-actions')?.getBoundingClientRect().bottom>innerHeight)el.remove()}
 }
