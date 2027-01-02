@@ -63,6 +63,8 @@ import {seatNote,keepSeated} from './desk-note.mjs';
 import {createBookmark,placeMark,placeSays,askCard,lastStamp} from './bookmark.mjs';
 import {dealLadder,dropStep,popStart,keepLongest} from './ladder.mjs';
 import {prepCocoa,keepStart} from './cocoa.mjs';
+import {stageWin,winCall} from './sticks.mjs';
+import {spareMoves as leftOver} from './spare-coins.mjs';
 import {createCocoa,cupButton,cupMark,cupArt,fitWin} from './cocoa-ui.mjs';
 import {ballButton,ballRow,litTiles} from './ball.mjs';
 import {winRow,rowTag,levelRow,aboutRow} from './streak-ui.mjs';
@@ -1929,7 +1931,7 @@ function finalize(weekFiled=false){
  const file=s.weekEvent?fileWeek:s.rival?fileRival:save.mode==='trial'?finishBoard:s.payday?filePayday:s.bonus?fileBonus:s.shift?fileShift:finishBoard;
  let party=false,filed=false;
  if(weekFiled||file(save,s)){
-  closeCase(save,s);noteFinds();
+  onStage={s,losses:save.benefits?.help?.level===s.level?save.benefits.help.losses:0};closeCase(save,s);noteFinds();
   // A lost bonus stage stays on the map and never stands in the way.
   if(s.bonus&&s.status==='lost'&&onPath(s))skipStop(save);
   // These two hand over their prize on their own result card.
@@ -2040,6 +2042,14 @@ function showResult(){
   main:{action:again?'retry':'next',label:again?'Play again':s.custom?'Another seed':campaign?stopName(nextStop(save)):'Level '+(s.level+1)},map,picture:campaign&&s.first?picture(save,s):''}),false,'dk-dialog sheet');
  $('modal').querySelector('.win .dk-go')?.insertAdjacentHTML('beforebegin',passButton(passFor(save,s)));if(campaign)cocoa.result($('modal'),s);if(campaign&&calm(save,s))oneRow($('modal'));
  if(bossMotion()&&earned)countUp($('modal').querySelector('[data-count]'));
+ if(!trial)curtain(tale?.who||tale?.boss!=null);
+}
+// The player's own coworker comes up on a stick behind the sheet. Once everything on the sheet has its place.
+let onStage=null;
+function curtain(guest){
+ const s=state(),now=onStage?.s===s?onStage:{losses:0},fresh=!!now.s;onStage=null;
+ queueMicrotask(()=>stageWin($('modal'),{art:mateArt(mateOf(s)),own:!guest,fresh,moving:bossMotion(),
+  say:fresh?winCall({first:s.first,losses:now.losses,row:inARow(save),spare:leftOver(s),bought:s.boughtMoves,best:s.personalBest,replay:save.mode!=='journey'}):''}));
 }
 // Everyday and boss results have their own paper confetti.
 const deskResult=s=>!s.rival&&!s.testId&&!s.payday&&!s.bonus&&!s.shift&&!s.lesson&&!s.combinationDemo&&!s.weekEvent&&!s.benefitDemo;

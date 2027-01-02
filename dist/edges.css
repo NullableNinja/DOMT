@@ -451,3 +451,6 @@ html[data-theme] #toast.on-desk{box-shadow:0 3px 0 #cdb787,0 0 0 var(--ink-w) va
 .cw-moment{box-shadow:0 0 0 var(--ink-w) var(--ink-line),0 4px 0 #cdb787,0 4px 0 var(--ink-w) var(--ink-line),0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line)}
 .cw-stub{box-shadow:none}
 .cw-moment strong{box-shadow:none}
+.sg-stick{box-shadow:0 0 0 1.5px #1d1220}
+#modal .sg-say{box-shadow:0 3px 0 #cdb787,0 0 0 1.5px #1d1220,0 3px 0 1.5px #1d1220,0 0 0 calc(var(--ink-w) + 1.5px) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line)}
+.sg-line{box-shadow:0 0 0 1.2px #1d1220}
