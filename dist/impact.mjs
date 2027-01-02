@@ -39,7 +39,7 @@ export function impactPlan(frame,n=8,limit=Infinity){
  const nearest=(i,step,from=hits)=>{let t=Infinity;for(const [j,at] of from){const [x,y]=far(i,j,n);t=Math.min(t,at+step*(x+y))}return t};
  function fire(e,start,chained){
   // Cranes that carry a power take their time.
-  const fuse=chained&&SHORT[e.type]||FUSE[typeOf(e)]+(e.type==='crane'&&e.combined&&events.length>1?140:0),got=reach(e,start,fuse,n);
+  const fuse=chained&&SHORT[e.type]||FUSE[typeOf(e)]+(e.type==='crane'&&e===events[0]&&e.combined&&events.length>1?140:0),got=reach(e,start,fuse,n);
   raw.set(e,start);fuses.set(e,fuse);own.set(e,got);
   for(const [i,t] of got)hits.set(i,Math.min(hits.get(i)??Infinity,t));
  }
@@ -69,14 +69,13 @@ export function impactPlan(frame,n=8,limit=Infinity){
   if(events[0].cargoOrigin!==undefined)fired.set(events[0].cargoOrigin,0);
  }
  for(const [i,t] of fired)hits.set(i,t);
- // Neighbours and locks that no power names follow the nearest hit.
- // Beside a power they wait for its blast, and a plane or a crane blows them away as it leaves.
+ // Neighbours and locks that no power names follow the nearest hit, and the last hit at the latest.
+ // Beside a power they wait for its blast. A plane or a crane blows them away as it leaves.
  const lit=new Map();
  for(const e of events)if(fired.has(e.i))lit.set(e.i,Math.min(lit.get(e.i)??Infinity,raw.get(e)+(e.type==='plane'||e.type==='crane'?0:fuses.get(e)-40)));
  if(partner)lit.set(partner.i,lit.get(partner.to)??0);
- const named=new Map([...hits,...lit]),near=i=>nearest(i,40,named)+30;
+ const named=new Map([...hits,...lit]),latest=Math.max(...hits.values()),near=i=>Math.min(latest,nearest(i,40,named)+30);
  for(const i of [...frame.indices||[],...frame.removedObstacles||[]].filter(i=>!hits.has(i)).map(i=>[i,near(i)]))hits.set(...i);
-
  // When a power lands: a plane on its target, the others on the first piece that is not their own.
  const around=e=>{const t=[...own.get(e)].filter(([i])=>i!==e.i||e.targets.length<2).map(([,t])=>t);return t.length?t:[raw.get(e)]};
  const strikes=e=>e.type==='plane'?own.get(e).get(e.targets?.at(-1))??raw.get(e):Math.min(...around(e));
