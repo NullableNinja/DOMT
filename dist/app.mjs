@@ -2406,7 +2406,7 @@ document.addEventListener('click',e=>{let b=e.target.closest('[data-action]');if
  }
 });
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='saveCode'){e.target.closest('.sync-dialog').querySelector('[data-action="cloud-use"]').click();return}if(door.key(e))return;if(e.key==='Escape'&&!$('modal').hidden)dismiss()});
-document.addEventListener('click',openPacked);
+$('modal').addEventListener('click',openPacked);
 // A case sent by a friend. Its board lives in the practice slot and never counts.
 function playPass(link){
  const b=passBoard(link),p=readPass(link);if(!b)return;
@@ -2642,7 +2642,8 @@ const door=lazyDoor({age,load:()=>import('./age-door.mjs'),box:$('modal'),modal,
  answered:()=>{if(!age.countsAtFirst()){stats?.set(false);daybook?.clear()}else{daybook?.visit(save.highest>1);sendTotals()}}});
 // Only somebody with a question waiting pays for it: everybody else starts without that file.
 if(!age.settled())await door.ready().catch(()=>{});
-const firstAsk=newHere&&(render(),door.offer({fresh:true}));
+// Whoever comes by the rescue link has lost a game. That goes first, the question waits for the map.
+const firstAsk=newHere&&location.hash!=='#recover'&&(render(),door.offer({fresh:true}));
 if(!firstAsk&&!openTestLink())render();
 $('fold')?.remove();
 window.addEventListener('hashchange',openTestLink);

@@ -28,6 +28,7 @@ const cases={
   await p.evaluate(()=>dispatchEvent(new Event('pagehide')));await p.waitForTimeout(300);assert.ok(!w.sent.some(x=>/count|tally/.test(x.f)),'no totals: '+JSON.stringify(w.sent));return p},
  async 'new, 9, grown-up agrees'(w){const p=await fresh(w);await p.waitForSelector('.ag');await tap(p,'9');await p.click('[data-id=adult]');await p.waitForSelector('.cell:not(.hole)');const d=await notes(p);assert.equal(d.by,'adult');assert.deepEqual(d.ok,[]);return p},
  async 'new, a friend sent a link'(w){const p=await fresh(w,{hash:'#file/c/12/4210/0'});await p.waitForSelector('.ag');await tap(p,'14');await p.click('[data-id=agree]');await p.waitForSelector('#modal .dk-go');assert.match(await p.textContent('#modal'),/4,210/);return p},
+ async 'new, rescue link'(w){const p=await fresh(w,{hash:'#recover'});await p.waitForSelector('#modal h2');assert.match(await p.textContent('#modal h2'),/recovery/);await p.click('#modal .close');assert.equal(await step(p),null);return p},
  async 'plays already, closes it'(w){const p=await old(w);await p.waitForSelector('.ag');await shot(p,'existing');const before=await p.evaluate(()=>localStorage['unfolded-save-v1']);await p.click('#modal .close');assert.equal(await p.locator('#modal').isHidden(),true);
   assert.equal(await p.evaluate(()=>localStorage['unfolded-save-v1']),before,'the save is untouched');await p.reload();await p.waitForSelector('.hm-play');await p.waitForTimeout(500);assert.equal(await step(p),null,'once');
   await L.play(p);assert.equal(w.sent.length,0,'no totals without an answer');return p},

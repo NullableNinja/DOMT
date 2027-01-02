@@ -12,13 +12,13 @@ const sheet=(step,pip,title,rest)=>'<div class="ag" data-step="'+step+'"><div cl
 export const askAge=pip=>sheet('age',pip,'How old are you?',slip('Your age')+'<p class="ag-note" id="ageNote" role="status"></p>'+pad('age','Your age in years','Next'));
 // `play` is what the button says: where the tap leads.
 export const askAgree=(pip,play)=>sheet('agree',pip,'Nice to meet you!','<p class="ag-by">By playing you agree to the '+pages+'.</p>'+button('agree',play));
-export const askGrownUp=(pip,play)=>sheet('grownup',pip,'Fetch a grown-up!','<p class="ag-big">Somebody big has to read this bit with you.</p>'+
+export const askGrownUp=(pip,play)=>sheet('grownup',pip,'Fetch a <span>grown-up!</span>','<p class="ag-big">Somebody big has to read this bit with you.</p>'+
  '<section class="sh-box"><h3>For the grown-up</h3><p>The game is free and has no ads. It keeps the progress on this device and sends no play totals. Please read the '+pages+'.</p>'+button('adult','I’m the grown-up and I agree','secondary')+'</section>'+
  button('later','No grown-up here? '+play,'text-btn'));
 // Before something a child cannot open alone. An adult-level task, as Apple describes it. It proves no more than that.
 export const WORDS=['zero','one','two','three','four','five','six','seven','eight','nine'];
 export function newSum(random=Math.random){const a=6+Math.floor(random()*4),b=6+Math.floor(random()*4);return {text:WORDS[a]+' times '+WORDS[b],answer:a*b}}
-export const askSum=(pip,sum,why)=>sheet('sum',pip,'Grown-ups only','<p>'+why+'</p><p class="ag-big">What is '+sum.text+'?</p>'+slip('Your answer')+'<p class="ag-note" id="ageNote" role="status"></p>'+pad('sum','The answer','OK'));
+export const askSum=(pip,sum,why)=>sheet('sum',pip,'<span>Grown-ups</span> only','<p>'+why+'</p><p class="ag-big">What is '+sum.text+'?</p>'+slip('Your answer')+'<p class="ag-note" id="ageNote" role="status"></p>'+pad('sum','The answer','OK'));
 
 // The digits on the slip. Three at most.
 export function createPad(root){

@@ -9,7 +9,9 @@ const assets=Object.fromEntries(paths.filter(p=>!['index.html','manifest.webmani
 const html=portableHTML(get('index.html').toString(),assets);
 assert.doesNotMatch(html,/<link |<script [^>]*src=/);
 const style=[...html.matchAll(/<style data-file="(.*?)">/g)].map(m=>({dataset:{file:m[1]}}));
-assert.equal(style.length,paths.filter(p=>p.endsWith('.css')).length);
+// The privacy policy and the terms have a style sheet of their own. They are packed beside the game.
+assert.equal(style.length,paths.filter(p=>p.endsWith('.css')&&p!=='legal.css').length);
+for(const p of ['legal.css','privacy.html','terms.html'])assert.ok(paths.includes(p),p);
 const blobs=[],w={},doc={querySelectorAll:()=>style,createElement:()=>({}),head:{append(){}}};
 let entry='';
 const script=html.slice(html.lastIndexOf('<script>')+8,html.lastIndexOf('</script>')).replace('return import(moduleURL(', 'return checkEntry(moduleURL(');

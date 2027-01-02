@@ -1,7 +1,9 @@
 /* The first questions: age, then who agrees. */
 #modal .age-dialog{width:min(100%,400px);padding:16px 16px 18px}
 .ag{display:flex;flex-direction:column}
-.ag-head{display:flex;align-items:center;gap:10px;min-height:76px;margin-bottom:8px}
+.ag-head{display:flex;align-items:center;gap:10px;min-height:76px;margin-bottom:10px}
+#modal .age-dialog:has(>.close) .ag-head{padding-right:50px}
+#modal .age-dialog:has(>.close) .ag-head h2{font-size:22px;padding-inline:12px}
 .ag-pip{flex:none;width:76px;height:76px}
 .ag-pip :is(.creature,.sb-pip){display:block;width:76px!important;height:76px!important;margin:0!important}
 #modal .age-dialog .ag-head h2{flex:0 1 auto;max-width:none;margin:0;text-wrap:balance}
@@ -24,8 +26,9 @@
 #modal .age-dialog .text-btn{font-size:16px;min-height:48px}
 @media(max-height:600px){.ag-head,.ag-pip{min-height:60px}.ag-pip,.ag-pip :is(.creature,.sb-pip){width:60px!important;height:60px!important}.ag-slip{height:54px;font-size:38px}.ag-pad{gap:8px}.ag-pad button{min-height:50px}}
 /* Sideways: the question on the left, the pad on the right. */
-@media(max-height:480px) and (min-width:560px){#modal .age-dialog{padding-block:12px}#modal .age-dialog .sh-box{margin-bottom:4px}#modal .age-dialog{width:min(100%,640px)}
+@media(max-height:480px) and (min-width:560px){#modal .age-dialog:has(>.close):has(.ag-pad){padding-right:68px}#modal .age-dialog:has(>.close):has(.ag-pad) .ag-head{padding-right:0}#modal .age-dialog{padding-block:12px}#modal .age-dialog .sh-box{margin-bottom:4px}#modal .age-dialog{width:min(100%,640px)}
  .ag:has(.ag-pad){display:grid;grid-template-columns:1fr 1fr;column-gap:20px;align-content:center}.ag:has(.ag-pad)>*{grid-column:1}.ag:has(.ag-pad)>.ag-pad{grid-column:2;grid-row:1/span 6}.ag-slip{justify-self:center}.ag-pad button{min-height:48px}}
 /* The row in Settings, and the pages it leads to. */
 .ag-links{display:flex;flex-wrap:wrap;gap:0 18px;justify-content:center}
 #modal .ag-links a{display:inline-flex;align-items:center;min-height:44px;color:var(--dye);font:800 15px/1.2 var(--copy-font);text-underline-offset:3px}
+.ag-head h2 span{white-space:nowrap}

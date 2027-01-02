@@ -12,6 +12,10 @@ const D=path.resolve(process.argv[2]||'dist'),O=path.resolve(process.argv[3]||'.
  await p.goto(pathToFileURL(file).href);
  const play=p.locator('.hm-play,.sm-play,[data-action=play]').first();await play.waitFor({timeout:25000});
  await p.screenshot({path:O+'/portable-1.png'});
+ // The first questions are packed too, and so are the two pages they lead to.
+ await p.click('[data-action=age][data-id=n9]');await p.click('.ag-ok');const [page]=await Promise.all([p.waitForEvent('popup'),p.click('#modal a[data-age-page="privacy.html"]')]);
+ await page.waitForSelector('h1');if(await page.evaluate(()=>getComputedStyle(document.querySelector('h1')).backgroundColor)!=='rgb(216, 52, 60)')errors.push('The privacy policy has lost its style');await page.close();
+ await p.click('[data-id=later]');
  const close=async()=>{for(let i=0;i<6&&!await p.locator('#modal').isHidden();i++){await p.locator('#modal button').last().click().catch(()=>{});await p.waitForTimeout(400)}};
  await close();if(!await p.locator('#board .cell').count())await play.click();await p.waitForTimeout(900);await close();
  const cells=await p.locator('#board .cell').count();await p.screenshot({path:O+'/portable-2.png'});
