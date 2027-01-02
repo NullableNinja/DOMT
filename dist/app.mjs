@@ -20,7 +20,7 @@ import {createSync} from './cloud.mjs';
 import {cloudScreen,codeScreen,safeCard,syncLabel} from './records.mjs';
 import {VERSION,HOME,makeCode,cleanCode,showCode,codeExchange,codeStore,eraseCode,createStats} from './online.mjs';
 import {prepPets,countWin,takeOff} from './pets.mjs';
-import {petsPage,petPage,petAction,petMate,petName,petAfter,mapTrail} from './pets-ui.mjs';
+import {petsPage,petPage,petAction,petMate,petName,petAfter,mapTrail,boardWalk} from './pets-ui.mjs';
 import {earned as gemsEarned,gemMoment} from './gems.mjs';
 import {ICON,playDesk,tool,tally,openingCall,openingCard,bossCard,playDemo,winSheet,lossSheet,bossWin} from './desk.mjs';
 import {homeView,firstDays} from './home.mjs';
@@ -934,7 +934,7 @@ function renderPlay(){
  const title=s.weekEvent?s.weekName:s.benefitDemo&&s.combinationDemo?'Break the seals':race?race.name:s.payday?paydayInfo(s.payday).name:s.testId?tests.get(s.testId).name:s.bonus?bonusInfo(s.bonus).name:s.shift?shiftTitle(s):s.lesson?(POWERS[s.lesson]||OBSTACLES[s.lesson].name):day?isFile(s,s.day)?fileName(s.day):'Case of the Day':s.pass?passTitle(s):levelTitle(s);
  const kicker=s.weekEvent?(s.practiceWeek?'Practice':s.weekEvent==='employee'?'Employee of the Week':'Redline’s Revenge'):race?(s.practiceRival?'Practice race':'Redline’s race'):s.testId?'Test room':s.payday?'Payday':day?isFile(s,s.day)?'Today’s File':'Daily edition':s.pass?'From a friend':s.shift?'Overtime':s.bonus?'Bonus stage':s.lesson?'Training':test?'Practice':replay?'Replay':s.boss!==null?'Boss':'';
  $('main').innerHTML=playDesk({title,kicker,room:worldStyle(chapter-1),playing:s.status==='playing',
-  board:'<div class="board-shell" id="boardShell"><div id="board" class="board" role="group" tabindex="-1" aria-label="Puzzle board, '+place.size(s)+'" aria-describedby="boardHelp"></div><p id="boardHelp" class="sr-only">'+BOARD_HELP+'</p><div id="overlay" class="board-overlay"></div></div>',
+  board:'<div class="board-shell" id="boardShell"><div id="board" class="board" role="group" tabindex="-1" aria-label="Puzzle board, '+place.size(s)+'" aria-describedby="boardHelp"></div><p id="boardHelp" class="sr-only">'+BOARD_HELP+'</p><div id="overlay" class="board-overlay"></div>'+boardWalk(save)+'</div>',
   extra:'<div class="dk-line"><span id="boardstatus"></span><span id="boardNote"></span>'+caseCounter(save,s)+purse(s)+'<span class="dk-score"><span>Score </span><b id="score">'+s.score.toLocaleString()+'</b></span></div>'+(s.testId?testBar(s):''),
   ball:save.mode==='journey'?ballButton(save):'',
   tools:deskTools()});
@@ -2243,9 +2243,9 @@ function installerURL(){
 async function downloadCopy(button){
  button.disabled=true;
  try{
-  const {paths}=await import(installerURL());
+  const {paths,extras}=await import(installerURL());
   const {downloadGame}=await import('./portable.mjs');
-  await downloadGame(paths,n=>button.textContent='Packing game · '+n+' files');
+  await downloadGame([...paths,...extras],n=>button.textContent='Packing game · '+n+' files');
   button.textContent='Download again';
  }catch{button.textContent='Download interrupted · Retry'}
  finally{button.disabled=false}

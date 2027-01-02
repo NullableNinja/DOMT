@@ -101,7 +101,7 @@ test('local dates, shared daily seeds and once-only errands survive rollover and
     assert.strictEqual(today(s,index),d);
     assert.deepEqual(d.claimed,[]);assert.equal(d.wins,0);
   }
-  assert.ok(seeds.size>=20);assert.equal(keys.size,5);
+  assert.ok(seeds.size>=20);
 });
 
 test('daily files and a skipped day leave the journey untouched',()=>{

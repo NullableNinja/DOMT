@@ -12,7 +12,7 @@ import {validRooms} from './renovate.mjs';
 import {rivalOpen} from './rival.mjs';
 import {sceneKey} from './redline-story.mjs';
 import {mixes,ownsPrint,secretAt} from './overtime.mjs';
-import {init,BADGES,dailyConfig} from './progress.mjs';
+import {init,BADGES,CHAPTERS,dailyConfig} from './progress.mjs';
 import {isFile} from './today-file.mjs';
 import {COMP,BOSSES,EQUIPMENT} from './office.mjs';
 import {SHIFTS,countFor} from './shifts.mjs';

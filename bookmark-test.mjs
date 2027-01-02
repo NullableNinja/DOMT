@@ -1,6 +1,7 @@
 // The kept place, the line to leave on, and the note about Safari.
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {CAMPAIGN_LENGTH} from './dist/level-catalog.mjs';
 import {createBookmark,nextLine,placeWords,placeMark,placeSays,warmUp,askCard} from './dist/bookmark.mjs';
 import {TEASERS} from './dist/teasers.mjs';
 import {SCENES} from './dist/redline-story.mjs';
@@ -50,14 +51,14 @@ const reviews=SCENES.filter(x=>x.act<4);assert.deepEqual(reviews.map(x=>x.level)
 for(const x of reviews){const t=TEASERS[x.level];assert(/[.]$/.test(t)&&t.length<62&&!t.includes(x.recap),x.level+t);assert.equal(nextLine(at(x.level)).startsWith('Next: '+t),true)}
 assert.equal(nextLine(at(26)),'Next: Redline has taped up the professor. 4 levels to go.');assert.match(nextLine(at(29)),/ 1 level to go\.$/);assert.match(nextLine(at(30)),/That’s your next level\.$/);
 assert.match(nextLine(at(20)),/professor/);assert.equal(nextLine(at(19)),'Next: World 3, Night School. 2 levels to go.');assert.equal(nextLine(at(1)),'Next: World 2, Handle With Care. 10 levels to go.');
-for(const n of [4001,9999,20005])assert.match(nextLine(at(n)),/^Next: Endless volume [\d,]+\. \d+ levels? to go\.$/);
+for(const n of [CAMPAIGN_LENGTH+1,CAMPAIGN_LENGTH+999,CAMPAIGN_LENGTH+9999])assert.match(nextLine(at(n)),/^Next: Endless volume [\d,]+\. \d+ levels? to go\.$/);
 // Once a day.
 {const w=world(),p=w.boot();assert(p.next(at(27)));assert(p.next(at(27)),'not seen yet');p.said();assert.equal(p.next(at(28)),'');w.day++;assert(w.boot().next(at(28)))}
 const run={won:1,from:5,stars:3,coins:9,streak:0,was:0,chapter:0};assert(!recapSlip(run).includes('hm-next'));assert(recapSlip(run,'Next: soup.').includes('<p class="hm-next">Next: soup.</p>'));
 
 // One prompt above Play: a Payday left half way, then the bookmark, then everything else.
 {const s=at(245),mark=placeMark(s,9,draw),html=homeView(s,draw,{clock:'<button>clock</button>',mark});assert(html.includes('bm-title'));assert(!/hm-due|clock<\/button>/.test(html));
- delete s.paydays[-1];assert(homeView(s,draw).includes('data-due="payday"'));assert(!homeView(s,draw,{mark}).includes('hm-due'));
+ delete s.extras.read[1];assert(homeView(s,draw).includes('data-due="mail"'));assert(!homeView(s,draw,{mark}).includes('hm-due'));delete s.paydays[-1];
  s.payday={payday:-1,status:'playing',turn:2,loot:5};const half=homeView(s,draw,{mark});assert(half.includes('Half played')&&!half.includes('bm-title'));
  assert((html.match(/class="hm-play"/g)||[]).length===1)}
 

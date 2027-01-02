@@ -103,7 +103,7 @@ assert.equal(tooEarly(good,DAY),'');assert.equal(tooEarly(good,DAY+300),'');asse
 // What a friend reads before, and both results after.
 {const s=save(60);assert.match(passOffer(s,good,draw,false,DAY),/Same file, same pieces\..*first win pays 80 coins/s);assert.match(passOffer(s,good,draw,false,DAY+4),/From Tuesday, January 12.*Just for fun/s);
  const young=save(1,{stars:{},schedule:{open:{}}}),offer=passOffer(young,good,draw,false,DAY);assert.match(offer,/Swap two neighbors/);assert.match(offer,/Just for fun/);
- const end=(spare,score,who=s,status='won')=>passResult(who,{...passBoard(good),moves:spare,score,status},draw);
+ const end=(spare,score,who=s,status='won')=>passResult({...who,mode:'trial'},{...passBoard(good),moves:spare,score,status},draw);
  assert.match(end(6,10),/You beat it!.*2 moves better/s);assert.match(end(1,99999),/not beaten.*3 moves short/s);assert.match(end(4,5000),/You beat it!.*790 more points/s);assert.match(end(4,4210),/perfect tie/);assert.match(end(0,1,s,'lost'),/Not filed/);
  assert.match(end(6,10),/Send one back/);assert.match(end(6,10,young),/class="dk-go" data-action="pass-start"><span>Start from level 1/);
  // Their own copy of today's file, met through a link, counts and compares.

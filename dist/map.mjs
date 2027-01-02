@@ -44,9 +44,10 @@ export function spotOf(place){
 }
 // Height above the ground in storeys, for the scroller and for Pip's feet.
 export const heightOf=place=>worldAt(place)+1-spotOf(place)[1]/100;
+// open: the side of Pip away from the number, where a pet may stand.
 export function pipAt(place){
  const [x,y]=spotOf(place),[dx,dy]=BESIDE[place%SLOTS.length];
- return {x:Math.max(11,Math.min(89,x+dx)),h:worldAt(place)+1-(y+dy)/100};
+ return {x:Math.max(11,Math.min(89,x+dx)),h:worldAt(place)+1-(y+dy)/100,open:Math.abs(dx)<6?(x<50?'east':'west'):dx<0?'west':'east'};
 }
 
 // A world's own painting first. Later laps of the building deal the thirty floors again in a

@@ -149,4 +149,4 @@ body[data-page=map] #main{min-height:0}
 }
 
 /* On the first days the folded world's sign meets the sound button, so it stays short. */
-.first-days :is(.mp-plate .mp-wait,.mp-ground p){display:none}#app .first-days .mp-plate,.first-days #app .mp-plate{translate:-50% 62%}
+.first-days :is(.mp-plate .mp-wait,.mp-ground p){display:none}/* Lower than the others, so Pip on level 1 does not stand on it. */#app .first-days .mp-plate,.first-days #app .mp-plate{translate:-50% 88%}

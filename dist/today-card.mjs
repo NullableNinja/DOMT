@@ -3,7 +3,7 @@ import {starsFor} from './progress.mjs';
 import {coinArt} from './cashart.mjs';
 import {winSheet} from './desk.mjs';
 import {ownMoves} from './spend.mjs';
-import {passButton,writePass} from './pass.mjs';
+import {passButton,writePass} from './pass-link.mjs';
 import {FIRST_FILE,FILE_PAY,isFile,fileBoard,fileName,toSpare,oldCase} from './today-file.mjs';
 
 export const starText=n=>'★'.repeat(n)+'☆'.repeat(3-n);

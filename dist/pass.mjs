@@ -15,6 +15,8 @@ import {COMP} from './office.mjs';
 import {card} from './training.mjs';
 import {FIRST_FILE,FILE_PAY,fileOn,isFile,fileBoard,fileName,fileDate,toSpare,beats} from './today-file.mjs';
 import {fileStars,starText,fileThumb,fileView} from './today-card.mjs';
+import {writePass,passButton} from './pass-link.mjs';
+export {writePass,passButton};
 
 const SHAPE=/^#file\/(c|d(\d{5})\.(\d{1,2}))\/([1-9]\d{0,4})\/([1-9]\d{0,6})\/(0|[1-9]\d?)$/;
 const DAILY=/^#file\/t(\d{5})\/([1-9]\d{0,6})\/(0|[1-9]\d?)\/(0|[1-9]\d?)$/;
@@ -41,7 +43,6 @@ export function readPass(text){
  const shared=dailyConfig(d);
  return shared.board===level?{day:d,deal:0,variant:shared.variant,level,score,face}:null;
 }
-export const writePass=p=>p.file?'#file/t'+p.day+'/'+p.score+'/'+p.spare+'/'+p.face:'#file/'+(p.day===null?'c':'d'+p.day+'.'+p.deal)+'/'+p.level+'/'+p.score+'/'+p.face;
 
 // The pass for a board somebody just won, or null if a friend could not get the same one.
 export function passFor(save,b){
@@ -85,8 +86,6 @@ export function newRules(save,b){
  return [...(isNew(save)?['intro']:[]),...(b.boss!=null&&save.highest<=10?['boss']:[]),...[...boardRules(b)].filter(r=>!known.has(r))];
 }
 
-const PLANE='<svg viewBox="0 0 32 32" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" d="M28 4 4 15l8 4 3 9zM28 4 12 19"/></svg>';
-export const passButton=link=>link?'<button class="dk-plain pf-send" data-action="pass-send" data-link="'+link+'" aria-label="Pass this file along">'+PLANE+'<small>Pass on</small></button>':'';
 
 const rulesMarkup=rules=>{const shown=rules.slice(0,2);return shown.length?'<div class="pf-rules">'+shown.map(k=>k==='intro'?'<p>Swap two neighbors. Line up three of the same shape.</p>':card(k,true)).join('')+(rules.length>2?'<p>'+(rules.length-2)+' more '+(rules.length===3?'rule':'rules')+' on this board. Hold a piece to read about it.</p>':'')+'</div>':''};
 // A file from a day that has not come yet, for this clock. A friend further east can be a day ahead.
