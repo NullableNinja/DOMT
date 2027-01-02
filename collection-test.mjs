@@ -4,7 +4,8 @@ import {init,today,finishBoard} from './dist/progress.mjs';
 import {readSave,encodeSave} from './dist/transfer.mjs';
 import {bonusBoard} from './dist/bonus.mjs';
 import {fileBonus,stampArt,stampDetail,collection} from './dist/album.mjs';
-import {card,encounterKeys,school,lookAt,lessons} from './dist/training.mjs';
+import {card,encounterKeys,school,lessons} from './dist/training.mjs';
+import {spaceRows} from './dist/guide.mjs';
 import {storeyHTML} from './dist/map.mjs';
 import {journal,storyPage} from './dist/book.mjs';
 import {headquarters} from './dist/hq.mjs';
@@ -17,7 +18,7 @@ let rivals=0;
 for(let l=1;l<=CAMPAIGN_LENGTH;l++){
  let s=makeLevel(l);save.stars[l]=3;
  for(const k of encounterKeys(s)){check(card(k));save.seen[k]=true}
- for(let i=0;i<s.tiles.length;i++)if(s.mask[i])check(lookAt(s,i));
+ for(let i=0;i<s.tiles.length;i++)if(s.mask[i])check(spaceRows(save,s,i).map(x=>x.name+x.text+x.art).join(''));
  if(l%10===0){
   let c=l/10;
   check(storeyHTML(save,c-1,sprite));check(storyPage(save,c-1));check(stampArt(c));check(stampDetail(save,c));

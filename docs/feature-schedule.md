@@ -78,7 +78,20 @@ Early bonus stages only use rules their world has taught. `bonus-early.mjs` repl
 
 `save.path = {from, skip, world}` is optional. An older save starts at its current level, so nothing behind it is pushed. `skip` is the level whose stop was turned down last, and `world` is how many worlds have been celebrated.
 
-Coin pieces (`coins.mjs`) start at level 26 with one line on the opening card. Up to four pieces on a first try carry a coin (`tile.coin`) and the board keeps the count (`board.purse`, at most 12). It is paid with the win. Coins are only marks, and `coins-test.mjs` checks that they change no board.
+Coin pieces (`coins.mjs`) start at level 26. Up to four pieces on a first try carry a coin (`tile.coin`) and the board keeps the count (`board.purse`, at most 12). It is paid with the win. Coins are only marks, and `coins-test.mjs` checks that they change no board.
+
+## Marks on pieces
+
+Coins, the week's item and Golden Paper ride on pieces. They are decoration: no board, color or random number depends on them. `marks.mjs` decides which kinds a board carries.
+
+- Two kinds at most. Golden Paper comes every fourth level and brings coins, so the week's item waits there.
+- One new kind at most. The first time a kind is on a board, a callout points at that very piece. It never blocks a swipe, and a tap or a move puts it away. The other kinds wait for the next level.
+- This goes by what the player has been told and not by the age of the save, so a save from before the schedule gets it too. It is not one of the tips that "Hide future tips" turns off, because there are only three.
+- Levels 1 to 10 have no callout, so a kind nobody has explained does not appear there.
+
+`save.seen` gains `mark-gold`, `mark-coin` and `mark-item`. A board gains `told`, the kind it explained. Both are optional and checked in `transfer.mjs`. The older `seen.coins` is still accepted and no longer used.
+
+Press and hold anything on the level screen for its name and one sentence (`guide.mjs` has the words, `tags.mjs` the paper tags). The pause sheet has "What's on this board".
 
 ## Events
 
