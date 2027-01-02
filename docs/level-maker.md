@@ -43,7 +43,7 @@ Every made link leaves through `askGrownUp(then)` in `app.mjs`. It says yes for 
 
 ## Where it is kept
 
-In `unfolded-makes-v1`, **not in the save**. Older versions refuse a whole save with a field they do not know, see [fit-rollback.md](fit-rollback.md). They never look at this key. For the same reason the opening at level 114 leaves no mark in the save. Up to 30 own levels and the last 20 of friends. A level nobody has beaten yet is replaced by its next try; a beaten one stays.
+In `unfolded-makes-v1`, **not in the save**. Each player on a shared device has their own, see [profiles.md](profiles.md). Older versions refuse a whole save with a field they do not know, see [fit-rollback.md](fit-rollback.md). They never look at this key. For the same reason the opening at level 114 leaves no mark in the save. Up to 30 own levels and the last 20 of friends. A level nobody has beaten yet is replaced by its next try; a beaten one stays.
 
 **Backup file.** The shelf is one text in front of the save: `{"version":"makes1:…", … ,"version":2}`. When a name comes twice, `JSON.parse` keeps the last one, so older versions read the same save as ever. Tried with the code before this change. Loading a backup adds its levels to the shelf and never removes one.
 

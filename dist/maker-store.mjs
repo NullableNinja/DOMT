@@ -1,8 +1,10 @@
 // A player's own levels, kept beside the save in a key of their own. Older versions of the game refuse a
 // whole save with a field they do not know (docs/fit-rollback.md), and they never look at this key. In a
 // backup file the shelf rides in front, see packShelf.
+import {slot} from './people.mjs';
 import {readLevel,readCard,writeCard,formed,TIME,TURNS} from './maker-code.mjs';
-export const KEY='unfolded-makes-v1',SHELF=30,FRIENDS=20;
+// Everybody who plays on this device has a shelf of their own.
+export const KEY=slot('unfolded-makes-v1'),SHELF=30,FRIENDS=20;
 const whole=(x,a,b)=>Number.isInteger(x)&&x>=a&&x<=b;
 const fresh=()=>({v:1,own:[],friends:[],draft:null,told:false,won:{own:false,friend:false}});
 const best=r=>whole(r?.m,1,TURNS)&&whole(r?.t,1,TIME)?{m:r.m,t:r.t}:{};
