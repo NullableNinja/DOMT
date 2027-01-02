@@ -71,6 +71,7 @@ import {paydayIntro,paydayReceipt,shopContent} from './counter.mjs';
 import {concepts,afterConceptMove,conceptHint,conceptStatus,conceptMarks,conceptLabel} from './futures.mjs';
 import {isMarked,lumpArt,markWindow,markSpoken,markIcon,markStrip} from './rulebook.mjs';
 import {planView} from './roadmap.mjs';
+import {here} from './volumes.mjs';
 import {trials,tests,newTrial,filterTrials,testRoom,rows,createWaiting,pageLevel,linkLevel,EVERYTHING} from './waiting.mjs';
 import {orderFor,assignments,trackOrder} from './orders.mjs';
 import {bossFor,VOLUMES} from './office.mjs';
@@ -555,7 +556,9 @@ function creature(i,extra=''){
  const row=Math.floor(i%16/4);
  return '<span class="creature staff-sprite '+extra+'" data-sprite="'+i+'" style="--cx:'+(i%4)*100/3+'%;--cy:'+row*(i<16?100/3:100)+'%;--sheet:url('+(window.DOMTFiles?.(i<16?'staff.webp':'staff-b.webp')||(i<16?'staff.webp':'staff-b.webp'))+');--rows:'+(i<16?400:200)+'%" role="img" aria-label="'+COMP[i].name+'"></span>'
 }
-const waiting=createWaiting({say:toast,where:()=>tab});
+// An answer to a tap on a result cannot wait for the result to go. The next world's name on the map comes with its volume.
+const waiting=createWaiting({say:msg=>toasts.now(msg),where:()=>tab+($('modal').hidden?'':$('modal').querySelector('h2')?.textContent),
+ arrived:highest=>{if(highest%1000>980&&tab==='map'&&$('modal').hidden&&!busy)render()}});
 function begin(l,mode='journey',variant=0,options=null,assist=false){
  if(waiting.bring(l,()=>begin(l,mode,variant,options,assist)))return;
  if(mode==='journey'&&save.stars[l])mode='replay';
@@ -594,6 +597,8 @@ function daily(retry=false){
 // A new feature introduces itself on Home or after a win, never on top of a level card.
 let afterIntro=null;
 function levelCard(l){
+ // Its volume is still on its way, and so is its card.
+ if(!here(l))return true;
  const b=makeLevel(l);
  return hasCard(save,b,encounterKeys(b),!!newFold(l,save.seen));
 }
@@ -656,6 +661,7 @@ function worldStage(){
 let cardAt=-3; // The level before which the last card was shown, in this visit.
 function goOn(found=false){
  if(offerWorld(()=>goOn(found)))return;
+ if(nextStop(save).kind==='level'&&waiting.bring(save.highest,()=>goOn(found)))return;
  // One card at most between two levels. Whatever else is due waits for the next win.
  // After an update several can be due at once, so two levels without any follow each one.
  if(cupFirst(openStop)||save.highest>=cardAt+3&&(offerIntro(openStop)||!found&&!levelCard(save.highest)&&offerFind(openStop)))return;
