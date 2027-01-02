@@ -13,8 +13,11 @@ import {buyMoves} from './dist/spend.mjs';
 import {encodeSave,readSave} from './dist/transfer.mjs';
 import {createSync} from './dist/cloud.mjs';
 import {ballButton} from './dist/ball.mjs';
-import {SHOWN,MOST,MILESTONES,giftAt,nextGift,coinsFor,runPay,inARow,shownRow,heatOf,bestRow,isBest} from './dist/streak.mjs';
+import {SHOWN,MOST,MILESTONES,giftAt,nextGift,coinsFor,runPay,inARow,shownRow,heatOf,momentOf,bestRow,isBest} from './dist/streak.mjs';
 import {rowTag,winRow,levelRow,slipRow,aboutRow,chainArt,giftWords} from './dist/streak-ui.mjs';
+import {rowPlan} from './dist/streak-show.mjs';
+import {sheetPlan} from './dist/payoff.mjs';
+import {notesOf} from './dist/payoff-sounds.mjs';
 import {career} from './streak-report.mjs';
 const fresh=(highest=147,x={})=>{
  const s={version:2,mode:'journey',coins:500,highest,stars:Object.fromEntries(Array.from({length:highest-1},(_,i)=>[i+1,2])),streak:0,companions:{0:1},equipped:0,boosts:{cut:0,cross:0,prism:0},settings:{theme:'dark',music:true,sound:true,muted:false,musicVolume:40,soundVolume:72,motion:true},seen:{},
@@ -56,7 +59,7 @@ assert.deepEqual([0,4,5,9,10,19,20,300].map(heatOf),[0,0,1,1,2,2,3,3]);
 // Two things, two words: "in a row" is the count, "lit" the ball. After a caught ball they differ.
 {const s=fresh(147,{streak:12});lose(s);assert.equal(s.streak,5);assert.equal(inARow(s),0);deal(s);assert.equal(rowTag(s)+winRow(s),'');
  end(s,'won');win(s);win(s);assert.equal(s.streak,8);assert.equal(inARow(s),3);assert.match(rowTag(s),/<b>3<\/b><span> in a row/);assert.match(ballButton(s),/8 of 10 tiles lit\. 3 wins in a row\./);
- assert.match(winRow(s),/Gift: 10 coins/);assert.match(winRow(s).replace(/<[^>]+>/g,''),/^3 in a row!Gift: 10 coins/);
+ assert.match(winRow(s),/Gift: 10 coins/);assert.match(winRow(s).replace(/<[^>]+>/g,''),/^3in a row!Gift: 10 coins/);
  win(s);assert.match(winRow(s),/1 more win: Scissors/);}
 
 /* ---- What neither adds nor breaks ---- */
@@ -111,6 +114,13 @@ for(const n of [1,2,3,24,25,400]){const svg=chainArt(n,{fresh:true});clean(svg);
  // No word that scolds, hurries or sells.
  for(const html of [text,winRow(s),slipRow(12,true),rowTag(s)])assert.doesNotMatch(html,/streak(?!")|lost|hurry|don’t lose|buy|last chance/i)}
 {const css=readFileSync(new URL('./dist/streak.css',import.meta.url),'utf8'),html=readFileSync(new URL('./dist/index.html',import.meta.url),'utf8');assert.match(css,/prefers-reduced-motion/);assert.match(css,/html:not\(\.still\)/);assert.match(html,/streak\.css/)}
+
+/* ---- The moment ---- */
+// It plays while the stars land, takes half a second in full view, and 1.2 at most where there is a party.
+assert.deepEqual([3,5,9,15,20,30,40].map(momentOf),Array(7).fill(0));assert.deepEqual([10,25,50,75,100,125,150,200].map(momentOf),[1,2,3,2,4,2,3,4]);
+{let last=0;for(const n of [12,10,25,50,100]){const p=rowPlan(n),all=p.done-p.at;assert.ok(all>last&&all<=1200,n+': '+all);last=all;assert.ok(p.lands<sheetPlan({stars:3,coins:90}).star[0],'before the first star');assert.ok(Math.abs(p.lands-sheetPlan({stars:3}).star[0])>50);}
+ const b=sheetPlan({stars:3,coins:90,boss:true}),p=rowPlan(12,{boss:true,slam:b.slam});assert.ok(p.at>b.slam&&p.lands<b.star[0]-50,'between the stamp and the first star');
+ for(const pack of ['paper','arcade','soft'])for(const key of ['open','bright']){let was=0;for(let k=0;k<4;k++){const notes=notesOf('fan',pack,key,k);assert.ok(notes.length>was);was=notes.length;for(const [,v,rate,at] of notes)assert.ok(v>0&&v<=1&&rate>=.45&&rate<=4.2&&at<1.1,[pack,key,k,v,rate,at].join())}}}
 
 /* ---- Small change ---- */
 // See streak-report.mjs. Nine of ten first tries won: a tenth more coins at most, and no more tools than before.

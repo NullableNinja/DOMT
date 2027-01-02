@@ -40,6 +40,9 @@ export function notesOf(kind,pack='paper',key='open',k=0,n=3){
   case 'gift':{const rate=climb(pack,1+(n<=8?k:Math.round(k*7/(n-1))),key);return [['plink',.4,rate,0]]}
   // One more in a row: a step higher each time, and from ten on with a note under it.
   case 'link':return [note(pack,key,Math.min(10,1+k),.34+.01*Math.min(8,k)),...k>=10?[note(pack,key,Math.min(8,k-5),.22)]:[],...k>=20?[note(pack,key,5,.24,.09)]:[]];
+  // The big wins in a row, four sizes: every one climbs further and ends on more notes.
+  case 'fan':{const climbs=[[3,5,7,10],[0,3,5,7,10],[0,3,5,7,10,12],[0,3,5,7,8,10,12]][Math.min(3,k)],step=.085,end=climbs.length*step;
+   return [...climbs.map((s,i)=>note(pack,key,s,.32+.02*i,i*step)),note(pack,key,5,.3,end),...k>0?[note(pack,key,7,.3,end)]:[],...k>1?[note(pack,key,10,.36,end+.16)]:[],...k>2?[note(pack,key,3,.28,end+.16),note(pack,key,12,.34,end+.3)]:[]]}
   case 'present':return [note(pack,key,5,.3),note(pack,key,7,.34,.08),note(pack,key,10,.36,.16)];
   case 'best':return [note(pack,key,3,.32),note(pack,key,5,.36,.09),note(pack,key,7,.4,.18),note(pack,key,10,.44,.3),note(pack,key,5,.28,.3)];
   case 'tick':return [['tap',.15,1.1+.3*k,0]];

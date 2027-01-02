@@ -1900,8 +1900,7 @@ function finalize(weekFiled=false){
  const shown=filed?payoff.sheet($('modal'),{rank:!!$('modal').querySelector('.cw-row.up')}):null,cheers=()=>{if(party&&bossMotion()&&state()===s)celebrate(using(save,'show'))};
  if(filed&&!shown&&!(s.payday&&payoff.receipt($('modal'),()=>{sound('win');confetti()}))&&(deskResult(s)||s.payday))sound('win');
  // Somebody who is already on the next level hears it after the first move there.
- // The row of wins comes last. News waits until the sheet is away.
- if(shown)payoff.row($('modal'),shown.end);
+ if(shown)payoff.row($('modal'),shown);
  tellNews(filed&&s.status==='won'?rankNews(save,s):null);
  if(shown?.end)setTimeout(cheers,shown.burst);else cheers();
  tellEvent()

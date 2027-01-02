@@ -3,6 +3,7 @@
 // never start on top of each other. Everything is already paid and saved before any of this runs.
 import {notesOf,AHEAD} from './payoff-sounds.mjs';
 import {shakeOf} from './react.mjs';
+import {showRow} from './streak-show.mjs';
 
 /* ---- Plans, in milliseconds after the sheet appears ---- */
 // A star is in place this long after its animation starts, and a slammed stamp this long. See desk.css.
@@ -115,18 +116,8 @@ export function createPayoff({play,settings,moving,buzz=()=>{}}){
    if(up)up.style.animationDelay=p.bar+'ms';
    return p;
   },
-  // Wins in a row: the chain gets its new link, the number goes up by one, then the gift or a new best.
-  // Gives back how long it takes. Somebody who taps on misses nothing: it is all there already.
-  row(root,at=0){
-   const el=root.querySelector('.st-row'),num=el?.querySelector('[data-row]');if(!num)return 0;
-   const n=+num.dataset.row,gift=el.classList.contains('gift'),best=!!el.querySelector('.st-best'),more=best||gift,note=()=>{sound('link',n);buzz(n>=20?[16,24,30]:n>=10?[14,22,22]:n>=5?[12,20,14]:14)},cheer=()=>{play(best?'best':'present',n);buzz(best?[18,40,18,40,34]:[14,30,24])};
-   if(!moving()){during(root,el,420,note);if(more)during(root,el,640,cheer);return 0}
-   el.classList.add('wait');num.textContent=n-1;
-   during(root,el,at+60,()=>{el.classList.replace('wait','go')});
-   during(root,el,at+230,()=>{num.textContent=n;note()});
-   if(more)during(root,el,at+560,()=>{el.classList.add('open');cheer()});
-   return more?900:480;
-  },
+  // Wins in a row come first, big, and then settle into their row. See streak-show.mjs.
+  row(root,plan){return showRow(root,{plan,moving:moving(),sound,play,buzz,during})},
   // A receipt: the sum counts up, then `done`.
   receipt(root,done){
    const el=root.querySelector('.ct-paid [data-count]'),sum=root.querySelectorAll('.po-sum');if(!el)return false;

@@ -19,7 +19,9 @@ The count is `straightWins()` from `ladder.mjs`. Start powers did not change, so
 - **Play on the map:** a tag on the corner of the button.
 - **The goals of a level:** the same tag, over the edge of the card.
 - **In the level:** the number at the ball. Before the ball there is a small tag in the same spot. Nothing is over the board.
-- **The win sheet:** a row of its own above the buttons. A link drops in, the number goes up by one, and then the gift or "3 more wins: Crosscut". It starts after the stars and takes half a second, 0.9 with a gift or a new best. Every button works the whole time. The ball is no longer on this sheet.
+- **The win sheet:** the count plays first. A big paper tag drops in, a link joins the chain and the number goes up by one, just before the first star. It stays about half a second and settles into its row: the number, then the gift or "3 more wins: Crosscut". A gift turns the row gold. The ball is no longer on this sheet, and the other small things of a later level (`win-row.mjs`) keep their own row.
+- **10, 25, 50 and 100** are bigger each time: the chain hangs across the screen, paper confetti in its colors, a longer fanfare. 1.2 seconds at most (`streak-show.mjs`). After 100 every 25, 50 and 100 takes its turn.
+- The big tag never catches a tap, and any tap or key ends it, so the next level is never further away. In calm mode there is only the row and its note.
 - **Records and the badge page:** the best row.
 
 It looks hotter from 5, 10 and 20. From three wins in a row, never before.
@@ -43,7 +45,7 @@ From the day the ball is introduced (level 53).
 | 100 | 200 coins, Scissors, Crosscut, Confetti |
 | 125 and every 25 | 100 coins, Confetti |
 
-Every win from the third also adds as many coins as there are wins in the row, up to 10. All of it is in the one coin total of the sheet. Each gift is paid by the win that reaches it, so an old save that is already at 42 is not paid for the ones it passed. The gifts took the place of the old quiet tools (Scissors every five wins, Confetti at ten).
+Every win from the third also adds as many coins as there are wins in the row, up to 10. All of it is in the one coin total of the sheet. Each gift is paid by the win that reaches it, so an old save that is already at 42 is not paid for the ones it passed. Before level 53 the count has its moment too, but no gift. The gifts took the place of the old quiet tools (Scissors every five wins, Confetti at ten).
 
 No Folded Gems: they are worked out from records and not handed out.
 

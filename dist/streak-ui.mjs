@@ -6,7 +6,7 @@ import {isOpen} from './schedule.mjs';
 import {ballArt,litTiles} from './ball.mjs';
 import {STEPS,stepOf} from './ladder.mjs';
 import {SHOWN,MOST,shownRow,heatOf,nextGift,giftAt,isBest,bestRow} from './streak.mjs';
-const PAPER=[['#ff5a52','#b92a2f'],['#ffc531','#c07f12'],['#25c2b0','#107a70'],['#f76fa0','#b23668'],['#9a6bea','#5d3aa6'],['#4fb0f5','#2569a8']];
+export const PAPER=[['#ff5a52','#b92a2f'],['#ffc531','#c07f12'],['#25c2b0','#107a70'],['#f76fa0','#b23668'],['#9a6bea','#5d3aa6'],['#4fb0f5','#2569a8']];
 // A garland from corner to corner. Every win is one loop, up to MANY. Later ones are folded into the rest.
 const MANY=24;
 export function chainArt(n,{wide=340,tall=46,fresh=false}={}){
@@ -34,9 +34,10 @@ const wins=n=>n===1?'1 more win':n+' more wins';
 export function winRow(s){
  const n=shownRow(s);if(!n)return '';
  const open=isOpen(s,'streak'),got=open&&giftAt(n),next=nextGift(n),best=isBest(s,n);
- const line=got?'<small class="st-got">'+(Object.keys(got).length>2?'A big gift!':'Gift: '+giftWords(got))+'</small>':open?'<small>'+wins(next.left)+': '+shortGift(next.gift)+'</small>':'';
+ // Many gifts are their pictures alone.
+ const many=got&&Object.keys(got).length>2,line=many?'':got?'<small class="st-got">Gift: '+giftWords(got)+'</small>':open?'<small>'+wins(next.left)+': '+shortGift(next.gift)+'</small>':'';
  const told=n+' wins in a row.'+(got?' Gift: '+giftWords(got)+'.':open?' '+wins(next.left)+' for '+giftWords(next.gift)+'.':'')+(best?' Your best so far.':'');
- return '<'+(open?'button':'div')+' class="st-row h'+heatOf(n)+(got?' gift':'')+(line?'':' bare')+'" '+(open?'data-action="streak" ':'role="img" ')+'aria-label="'+told+'">'+chainArt(n,{fresh:true})+'<span><b><span data-row="'+n+'">'+n+'</span> in a row!</b>'+line+'</span>'+
+ return '<'+(open?'button':'div')+' class="st-row h'+heatOf(n)+(got?' gift':'')+(many?' many':line?'':' bare')+'" '+(open?'data-action="streak" ':'role="img" ')+'aria-label="'+told+'">'+chainArt(n,{fresh:true})+'<strong data-row="'+n+'">'+n+'</strong><span><b>in a row!</b>'+line+'</span>'+
   (open?'<em class="st-gift" aria-hidden="true">'+giftArt(got||next.gift)+'</em>':'')+(best?'<strong class="st-best">New best!</strong>':'')+'</'+(open?'button':'div')+'>';
 }
 // On the slip that says what was won since the map was last seen.

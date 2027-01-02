@@ -28,6 +28,8 @@ export function nextGift(n){
  const at=MILESTONES.find(m=>m>n)??(Math.floor(n/25)+1)*25;
  return {at,left:at-n,gift:giftAt(at)};
 }
+// How big the moment is: 0 for a plain win, and 1 to 4 for 10, 25, 50 and 100. After that it goes on.
+export const momentOf=n=>n<=0?0:n%100===0?4:n%50===0?3:n%25===0?2:n===10?1:0;
 // Every win of a row adds as many coins as there are wins in it, up to ten.
 export const MOST=10;
 export const coinsFor=n=>n>=SHOWN?Math.min(MOST,n):0;
