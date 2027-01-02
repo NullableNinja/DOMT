@@ -137,8 +137,8 @@ function prizePart(s,v){
   return '<li class="'+(got?'got':r===v.q+1?'next':'')+(big?' big':'')+'"><b aria-hidden="true">'+r+'</b><span aria-hidden="true">'+prizeArt(s,v,p)+(p.coins||p.gems?'<i>'+(p.coins||p.gems)+'</i>':'')+'</span><small aria-hidden="true">'+(got?'✓':fmt(needOf(v.t,r)))+'</small><span class="sr-only">Rank '+r+': '+prizeName(p)+(got?', yours':', at '+fmt(needOf(v.t,r))+' '+v.story.many)+'</span></li>';
  };
  const last=!v.n&&lastWeek(s,v.week*7-3);
- return '<div class="cw-goal"><b class="cw-have">'+fmt(v.n)+(v.done?'':'<i> / '+fmt(v.need)+'</i>')+'</b><span class="cw-row">'+rail(s,v)+'</span><p>'+(v.done?'<b>Top rank.</b> There is nothing left to win this week. Well done.':'<b>'+many(v.story,v.need-v.n)+' more</b> for '+prizeName(v.prize)+'.')+'</p></div>'+
-  '<ol class="cw-ranks" data-track tabindex="0" aria-label="'+v.q+' of '+TOP+' ranks reached">'+Array.from({length:TOP},(_,i)=>cell(i+1)).join('')+'</ol>'+
+ return '<div class="cw-goal"><b class="cw-have">'+fmt(v.n)+(v.done?'':'<i> / '+fmt(v.need)+'</i>')+'</b><span class="cw-row">'+rail(s,v)+'</span><p>'+(v.q>=TOP?'<b>Every rank is yours.</b> ':'')+(v.done?'':'<b>'+many(v.story,v.need-v.n)+' more</b> for '+prizeName(v.prize)+'.')+'</p></div>'+
+  '<ol class="cw-ranks" data-track tabindex="0" aria-label="'+v.q+(v.q>TOP?'':' of '+TOP)+' ranks reached">'+Array.from({length:Math.max(TOP,v.q)+(v.q>=TOP&&!v.done?1:0)},(_,i)=>i+1).filter(r=>r<=TOP||r>=v.q).map(cell).join('')+'</ol>'+
   (last?'<p class="ev-fine">Last week you reached rank '+last.q+'. Everything was paid as you earned it.</p>':'');
 }
 // The strip starts where the player is.

@@ -6,16 +6,16 @@
 // It sets the amounts, so every source asks for the same number of levels.
 // do: what to do on the board. New sources go at the end, because a week remembers its number.
 export const SOURCES=[
- {id:'fire',do:'Clear flames',c:0,rate:48,keep:['sparks','Jar of sparks','Still warm. Do not file it near paper.']},
- {id:'water',do:'Clear water drops',c:1,rate:48,keep:['puddle','Pet puddle','House-trained. Mostly.']},
- {id:'bolt',do:'Clear lightning bolts',c:2,rate:48,keep:['storm','Bottled storm','Shake gently. Or not at all.']},
- {id:'leaf',do:'Clear leaves',c:3,rate:48,keep:['sprout','Brave little sprout','It has heard about deadlines.']},
- {id:'moon',do:'Clear moons',c:4,rate:48,keep:['moon','Pocket moon','For nights when you work late.']},
+ {id:'fire',do:'Clear flames',c:0,rate:50,keep:['sparks','Jar of sparks','Still warm. Do not file it near paper.']},
+ {id:'water',do:'Clear water drops',c:1,rate:50,keep:['puddle','Pet puddle','House-trained. Mostly.']},
+ {id:'bolt',do:'Clear lightning bolts',c:2,rate:50,keep:['storm','Bottled storm','Shake gently. Or not at all.']},
+ {id:'leaf',do:'Clear leaves',c:3,rate:50,keep:['sprout','Brave little sprout','It has heard about deadlines.']},
+ {id:'moon',do:'Clear moons',c:4,rate:50,keep:['moon','Pocket moon','For nights when you work late.']},
  {id:'rocket',do:'Make Rockets',made:['row','col'],rate:4,keep:['rocket','Model Rocket','Batteries not invented yet.']},
  {id:'plane',do:'Make Airplanes',made:['plane'],rate:3,keep:['plane','Airplane on a stand','It circled the office eleven times.']},
  {id:'popper',do:'Make Poppers or Fans',made:['bomb','dragon','fan'],rate:4,keep:['popper','Party in a pot','Water once a week. Stand back.']},
  {id:'fired',do:'Set off power-ups',fired:true,rate:14,keep:['button','Very red button','It does nothing. Everyone presses it.']},
- {id:'broken',do:'Clear obstacles',broken:true,rate:8,keep:['tape','Ball of used tape','It started as one piece. So did we.']}
+ {id:'broken',do:'Clear obstacles',broken:true,rate:9,keep:['tape','Ball of used tape','It started as one piece. So did we.']}
 ];
 export const sourceAt=i=>SOURCES[i]||SOURCES[0];
 // Each story's item falls out of something that suits it, and two weeks running never match.
@@ -34,6 +34,11 @@ export const RANKS=[
  [76,{coins:100}],[98,{gems:3}],[122,{gems:3}],[146,{gems:4}]
 ];
 export const TOP=RANKS.length;
+// The week of Monday 4 January 2027, where the stories and the shapes start counting.
+export const FIRST_WEEK=2975;
+// After the last rank there is always one more: coins for every eight boards, until Sunday night.
+export const MORE={boards:8,coins:60},MOST=999;
+export const rankPrize=r=>r>TOP?{coins:MORE.coins}:RANKS[r-1][1];
 // The story is complete here. The two weekly gem prizes promised in the gem list sit at ranks 5 and 8.
 export const STORY_RANK=8,KEEP_RANK=10,GOLD_RANK=20;
 // What a rank pays instead when its keepsake or the rosettes are already owned.
@@ -45,8 +50,8 @@ const NEED=SOURCES.map(x=>{let last=0;return RANKS.map(([levels])=>last=Math.max
 // Round numbers once they are large enough for it not to matter.
 function nice(n){const step=n<40?1:n<150?5:10;return Math.max(1,Math.round(n/step)*step)}
 // Items needed for rank r, from 1.
-export const needOf=(t,r)=>NEED[SOURCES[t]?t:0][r-1];
-export const ranksAt=(t,n)=>NEED[SOURCES[t]?t:0].filter(x=>n>=x).length;
+export const needOf=(t,r)=>{const x=SOURCES[t]?t:0;return r>TOP?NEED[x][TOP-1]+(r-TOP)*nice(MORE.boards*SOURCES[x].rate):NEED[x][r-1]};
+export const ranksAt=(t,n)=>n<needOf(t,TOP)?NEED[SOURCES[t]?t:0].filter(x=>n>=x).length:Math.min(MOST,TOP+Math.floor((n-needOf(t,TOP))/(needOf(t,TOP+1)-needOf(t,TOP))));
 // The items an older week is worth here: it gave about three a level.
 export const fromOld=(t,n)=>{const r=RANKS.filter(([levels])=>n/3>=levels).length,part=Math.round(n/3*sourceAt(t).rate);return {q:r,k:Math.max(r?needOf(t,r):0,Math.min(part,needOf(t,r+1)-1))}};
 // Gems in ranks that came after the first two promised prizes.

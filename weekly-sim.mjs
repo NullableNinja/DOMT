@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 import {makeLevel,move,finale} from './dist/engine.mjs';
 import {policy} from './play-policy.mjs';
-import {SOURCES,RANKS,TOP,needOf,ranksAt,spotsIn} from './dist/caseladder.mjs';
+import {SOURCES,RANKS,TOP,rankPrize,needOf,ranksAt,spotsIn} from './dist/caseladder.mjs';
 import {isTough} from './dist/caseweek.mjs';
 const [what,file]=process.argv.slice(2),data=fs.existsSync(file)?JSON.parse(fs.readFileSync(file)):{};
 const BANDS={30:30,150:130,700:670,3000:2940,6000:5970};
@@ -32,8 +32,8 @@ if(what==='report'){
     while(won<wins){const b=boards[rnd(boards.length)];played++;n+=b.n[t]*(b.tough?2:1);if(b.won)won++;if(!end&&n>=needOf(t,TOP))end=won/wins*7}
     const r=ranksAt(t,n);q.push(r);per[t].push(r);days.push(end||8)}
    q.sort((a,b)=>a-b);
-   const gems=q.map(r=>RANKS.slice(0,r).reduce((n,[,p])=>n+(p.gems||0),0)),avg=x=>x.reduce((a,b)=>a+b,0)/x.length;
-   console.log('  '+who.padEnd(8)+' rank '+q[20]+' to '+q[379]+', middle '+q[200]+'; '+avg(gems).toFixed(0)+' gems; ladder finished '+Math.round(days.filter(d=>d<8).length/4)+'%, before the last day '+Math.round(days.filter(d=>d<6).length/4)+'%; by source '+per.map(x=>avg(x).toFixed(0)).join(' '));
+   const coins=q.map(r=>Array.from({length:r},(_,i)=>rankPrize(i+1).coins||0).reduce((a,b)=>a+b,0)),gems=q.map(r=>RANKS.slice(0,r).reduce((n,[,p])=>n+(p.gems||0),0)),avg=x=>x.reduce((a,b)=>a+b,0)/x.length;
+   console.log('  '+who.padEnd(8)+' rank '+q[20]+' to '+q[379]+', middle '+q[200]+'; '+avg(gems).toFixed(0)+' gems, '+avg(coins).toFixed(0)+' coins; ladder finished '+Math.round(days.filter(d=>d<8).length/4)+'%, before the last day '+Math.round(days.filter(d=>d<6).length/4)+'%; by source '+per.map(x=>avg(x).toFixed(0)).join(' '));
   }
  }
 }

@@ -40,9 +40,9 @@ Nothing pays for merely turning up, inviting friends or watching anything.
 
 | Player | New levels a week | Gems a week, once features are open | Range |
 | --- | ---: | ---: | --- |
-| Casual, 3 days | 15 | 38 | 32–45 |
-| Regular, 5 days | 40 | 82 | 72–90 |
-| Keen, daily | 98 | 173 | 158–189 |
+| Casual, 3 days | 15 | 42 | 36–50 |
+| Regular, 5 days | 40 | 97 | 92–112 |
+| Keen, daily | 98 | 194 | 184–214 |
 
 ### What someone who never pays can have
 
