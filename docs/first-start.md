@@ -38,18 +38,29 @@ The sum comes from `gate.mjs`, the one gate of the whole game (made in `claude/s
 
 It is written in `loading/`. `make-worker.mjs` puts it at the top of `index.html` and all style sheets below it, in the order they stand in, wherever they stood. So for a merge conflict in `index.html` take either side, keep every style sheet once, and run `make-worker.mjs`. Somebody new sees Pip fold himself. Everybody else sees how one of the powers they have met is made, picked at random (`globalThis.foldMet`, set from `seen` by the first script of the page). `age-test.mjs` lays every pattern in the real engine. `app.mjs` removes it in the same step that draws the map. It is not on the page for the first 0.3 seconds. The bar is the number of files that have arrived out of those read at the start; `make-worker.mjs` writes that number. When loading fails, or the game throws before its first screen, it says so and offers Try again. After twelve seconds without a new file it says that the line is slow.
 
-Time until the map with Play was on screen, in milliseconds, median, old (c1bc6a1) and new by turns on one machine:
+Time until the map with Play was on screen, in milliseconds, median, `claude/next-30` (c15ddbe) and this branch by turns on one machine:
 
-| | Old | New | First paint, old and new |
+| | Before | Now | First paint, before and now |
 | --- | ---: | ---: | --- |
-| Fast line, normal processor, 25 runs | 390 | 389 | 144, 176 |
-| Fast line, 4x slower processor, 15 runs | 1332 | 1414 | 436, 484 |
-| Slow line (200 KB/s, 150 ms), normal processor, 4 runs | 7347 | 7355 | 2744, 508 |
-| Slow line, 4x slower processor, 7 runs | 7687 | 7740 | 2892, 568 |
+| Fast line, normal processor, 21 runs | 347 | 364 | 140, 176 |
+| Fast line, 4x slower processor, 17 runs | 1108 | 1198 | 404, 508 |
+| The same again, 15 runs | 1207 | 1247 | 456, 532 |
+| Slow line (200 KB/s, 150 ms), normal processor, 4 runs | 7528 | 7539 | 2808, 516 |
 
-On the slower processor half of all runs lie between 1224 and 1457 (old) and 1247 and 1498 (new), so the 82 ms are partly noise, but a small delay is likely there. The same build with and without the loading screen, 21 runs each on the slower processor: 1437 with it, 1439 without.
+So it is not free: about one frame at normal speed, 40 to 90 ms on a slow processor. In the second series a build that never shows the screen took 1233, so the screen itself is about 14 ms of that. The rest comes with the age question and the page around it, and with chance: half of all runs lie within 60 to 120 ms of each other.
 
 Two things had cost time and are gone: a screen that was there but invisible (its animation ran all along), and an observer for every file.
+
+## Merging the 3.0 branches
+
+Tried on 2 January 2027 with star-gems (cf02d90), level-maker (0f56ce3) and profiles (04cc6ed), in that order. The build runs, and the page brings their paragraphs by itself. Only the merge was tried, not the merged game. Generated files: either side, then `node make-worker.mjs`. By hand, all in `app.mjs`:
+
+- `dismiss()`: `if(door.dismiss())return;` first, then the two lines of the corner.
+- Settings: `syncButton()`, the rows of the others, `Age and privacy` and `pageLinks`.
+- `pass-send`: keep the line with `door.need('share',…)` and add the two of the maker. `askGrownUp=then=>door.need('share',then)`.
+- The long condition before `offerSafe()`: `!firstAsk&&!asking&&!(door.offer()&&(sitting.took(),true))&&` in front, then theirs.
+- `createCorner({…,grown:()=>age.ageGroup()==='grown'})`.
+- Profiles: see the end of `profiles.md`. The first script of `index.html` has to keep `globalThis.foldMet=g?.seen` with the save of whoever plays.
 
 ## Checks
 
