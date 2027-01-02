@@ -11,8 +11,8 @@
 #app .dk>.rx-under{z-index:0}
 /* The lamp warms the room and the desk below. The board stays out of it, so pieces keep their colors,
    and nothing is painted where the board would hide it. */
-.rx-warm{position:absolute;inset:0 0 auto;height:240px;opacity:0;background:radial-gradient(ellipse 95% 100% at 50% 20%,#ffbf5c8c,#ff9a3a24)}
-.rx-warm.low{inset:auto 0 0;height:34%;background:linear-gradient(#ff8a2b3d,#ffad4a66)}
+.rx-warm{position:absolute;inset:0 0 auto;height:240px;opacity:0;background:radial-gradient(ellipse 95% 100% at 50% 20%,#ffbf5c8c,#ff9a3a24 62%,#ff9a3a00)}
+.rx-warm.low{inset:auto 0 0;height:62%;background:linear-gradient(#ff8a2b00,#ff8a2b2e 40%,#ffad4a66)}
 @media(min-aspect-ratio:1/1){.rx-warm{height:100%;background:linear-gradient(#ffbf5c5c,#ff9a3a3d)}.rx-warm.low{display:none}}
 :is(.rx-scrap,.rx-flap,.rx-sheet,.rx-ball,.rx-plane){position:absolute;display:block;pointer-events:none}
 .rx-scrap{top:0;background:#fff2d4;clip-path:polygon(0 12%,88% 0,100% 82%,14% 100%)}

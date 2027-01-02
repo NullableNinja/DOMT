@@ -335,6 +335,6 @@ const combos=(from,to)=>CAMPAIGN.slice(from,to).map(c=>[c.recipe,c.shape,c.extra
 const classic=drawClassic({shapes:SHAPES,recipes:RECIPE_BY_ID,layouts:NEW_LAYOUTS,filed:combos(1000,2000),mailed:combos(2000,3000)});
 const key=c=>[c.recipe,c.shape,c.extra].join('/');
 CAMPAIGN.splice(0,1000,...drawCurriculum({shapes:SHAPES,recipes:RECIPE_BY_ID,layouts:NEW_LAYOUTS,classic,budgets,last:SETTLED,
- filed:[...combos(1000,3000),...classic.slice(SETTLED).map(key)]}),...classic.slice(SETTLED));
+ filed:[...combos(1000,3000),...classic.slice(SETTLED).map(key)],was:classic.slice(300).map(key),later:combos(3000,6000)}),...classic.slice(SETTLED));
 return {campaign:CAMPAIGN,classic:CLASSIC,layouts:NEW_LAYOUTS};
 }

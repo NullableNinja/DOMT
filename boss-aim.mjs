@@ -85,6 +85,8 @@ export function chooseMarks(s,style,count,free,open,line=0){
   });
   const order=turn([0,1,2,3]).sort((a,b)=>can(spots[a][0])-can(spots[b][0]));
   for(const k of order){const i=spots[k].find(i=>!picked.includes(i));if(i!=null&&picked.length<count)picked.push(i)}
+  // Nothing near a corner can be answered. The last mark moves to the nearest space that can.
+  if(easy.length&&picked.length&&!picked.some(i=>open.has(i))){const last=picked.pop();picked.push(easy.slice().sort((a,b)=>gap(a,last)-gap(b,last)||a-b)[0])}
   return picked;
  }
  if(style==='diagonal'){

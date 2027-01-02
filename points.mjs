@@ -2,6 +2,19 @@
 const fmt=n=>n.toLocaleString();
 export const gained=(frame,before)=>Math.max(0,(frame?.state?.score||0)-(before?.score||0));
 export const sizeOf=n=>n>=1500?'huge':n>=600?'big':n>=200?'good':'';
+// How loud a label is, 0 to 5. A plain three says nothing: the total counts up already. A new power
+// carries a small one. In a chain it grows with the step and with the points, and `last` makes sure
+// that it never shrinks again. In a fight the number over the boss is the one that counts.
+export const LOUD=[0,.4,.46,.56,.7,.86];
+export function loudness(frame,n,{show=false,last=0}={}){
+ if(!n||!frame?.indices?.length||frame.state?.boss!=null)return 0;
+ const chain=frame.chain||1,points=n>=1500?5:n>=600?4:n>=200?2:1;
+ if(show)return points;
+ if(chain<2)return frame.powerFX?.length?points:(frame.created||[]).some(i=>frame.state.tiles?.[i]?.p)?1:0;
+ return Math.max(points,Math.min(5,chain-1),last);
+}
+// From here on a label may be wider than a piece.
+export const BIG=3;
 // Slips and praise of the move before make room: for the next swipe, for a power that goes off,
 // and for a new slip or a new power in the same place.
 function sweep(el){
@@ -12,55 +25,56 @@ function sweep(el){
 export function sweepPoints(shell,overlay=null){
  for(const el of [...shell?.querySelectorAll('.pts')||[],...overlay?.children||[]])sweep(el);
 }
-// The free place closest to a match: above it, else below, left or right of it. `cells` are the
-// pieces that burst and `powers` what nobody should lose sight of, each {x,y,w} with y downwards.
-export function beside(cells,powers,box,half=40,tall=15){
+// Where a label hides the least: on the emptied spaces of its own match, away from live pieces and most
+// of all from powers. `cells` have burst, `rest` is everything else, each {x,y,w,p} with y downwards.
+export function onBurst(cells,rest,box,half=20,tall=10){
  if(!cells.length)return null;
- const w=cells[0].w,xs=cells.map(c=>c.x),ys=cells.map(c=>c.y),L=Math.min(...xs),R=Math.max(...xs),T=Math.min(...ys),B=Math.max(...ys);
- const top=cells.filter(c=>c.y-T<1),low=cells.filter(c=>B-c.y<1),mid=a=>a.reduce((n,c)=>n+c.x,0)/a.length;
- // It climbs 20 px while it is read, so below a match it starts a little lower.
- const spots=[[mid(top),T-w/2-tall],[mid(low),B+w/2+tall+12],[R+w/2+half,(T+B)/2],[L-w/2-half,(T+B)/2]];
+ const w=cells[0].w,mx=cells.reduce((n,c)=>n+c.x,0)/cells.length,my=cells.reduce((n,c)=>n+c.y,0)/cells.length;
+ const hides=(q,c)=>Math.max(0,Math.min(q.x+half,c.x+w/2)-Math.max(q.x-half,c.x-w/2))*Math.max(0,Math.min(q.y+tall,c.y+w/2)-Math.max(q.y-tall,c.y-w/2))/w/w;
+ const spots=[...cells];for(const c of cells)if(cells.some(d=>Math.abs(d.x-c.x-w)<w*.3&&Math.abs(d.y-c.y)<1))spots.push({x:c.x+w/2,y:c.y});
  let best=null;
- for(const [k,[x,y]] of spots.entries()){
-  const q={x:Math.max(half+12,Math.min(box.width-half-12,x)),y:Math.max(tall+15,Math.min(box.height-tall-5,y))};
-  const hides=(c,more)=>Math.max(0,Math.min(q.x+half,c.x+w/2)-Math.max(q.x-half,c.x-w/2))*Math.max(0,Math.min(q.y+tall,c.y+w/2)-Math.max(q.y-tall,c.y-w/2))*more;
-  const bad=cells.reduce((n,c)=>n+hides(c,1),0)+powers.reduce((n,c)=>n+hides(c,4),0)+k;
-  if(!best||bad<best.bad)best={...q,bad};
+ for(const c of spots){
+  const q={x:Math.max(half+2,Math.min(box.width-half-2,c.x)),y:Math.max(tall+2,Math.min(box.height-tall-2,c.y))};
+  const bad=rest.reduce((n,c)=>n+hides(q,c)*(c.p?4:1),0)+Math.hypot(q.x-mx,q.y-my)/w*.12;
+  if(!best||bad<best.bad-1e-9)best={...q,bad};
  }
  return best;
 }
-export function popPoints(frame,before,shell,on=true,spot=null){
- const n=gained(frame,before);if(!on||!n||!shell||!frame.indices?.length)return n;
- const box=spot?{left:0,top:0}:shell.getBoundingClientRect();let x=0,y=0,k=0;
- for(const i of frame.indices){
-  if(spot){const c=spot(i);if(c){x+=c.x;y+=c.y;k++;box.width=c.w;box.height=c.h}continue}
-  const r=shell.querySelector('[data-i="'+i+'"]')?.getBoundingClientRect();
-  if(r?.width){x+=r.left+r.width/2;y+=r.top+r.height/2;k++}
- }
- if(!k)return n;
- x=x/k-box.left;y=y/k-box.top;
- const at=i=>{if(spot){const c=spot(i);return c?{i,x:c.x,y:c.y,w:c.size}:null}const r=shell.querySelector('[data-i="'+i+'"]')?.getBoundingClientRect();return r?.width?{i,x:r.left+r.width/2-box.left,y:r.top+r.height/2-box.top,w:r.width}:null};
- // A power that was just folded stays in sight.
- const made=(frame.created||[]).filter(i=>frame.state.tiles?.[i]?.p).map(at).filter(Boolean);
- const over=(a,b,r,tall)=>Math.abs(a-r.x)<r.w/2+38&&Math.abs(b-r.y)<r.w*tall;
- // The slip of a match rises from its edge, so the burst is seen. One after a power comes when
- // everything has burst already, and takes the middle.
- if(!frame.powerFX?.length){
-  const powers=(frame.state.tiles||[]).flatMap((t,i)=>t?.p?[at(i)]:[]).filter(Boolean),free=beside(frame.indices.map(at).filter(Boolean),powers,box);if(free)({x,y}=free);
- }else for(const r of made)if(over(x,y,r,.9))y=r.y<r.w*1.5?r.y+r.w*1.1:r.y-r.w*.95;
- // Keep the slip inside the board, even for an edge match.
- const edge=52,el=document.createElement('span'),size=sizeOf(n);
- el.className='pts '+size;el.setAttribute('aria-hidden','true');el.innerHTML='+'+fmt(n)+(frame.chain>1?'<i>×'+frame.chain+'</i>':'');
- x=Math.max(edge,Math.min(box.width-edge,x));y=Math.max(30,Math.min(box.height-20,y));
- for(const old of shell.querySelectorAll('.pts')){
-  const a=parseFloat(old.style.left),b=parseFloat(old.style.top);
-  if(Math.abs(a-x)<96&&Math.abs(b-y)<52||made.some(r=>over(a,b,r,.9)))sweep(old);
- }
- el.style.left=x+'px';el.style.top=y+'px';
- el.style.setProperty('--tilt',(frame.indices[0]%2?-1:1)*(size?5:3)+'deg');
- shell.append(el);setTimeout(()=>el.remove(),1000);
+let loudest=0;
+export function popPoints(frame,before,shell,on=true,spot=null,{show=false}={}){
+ const n=gained(frame,before);if((frame.chain||1)<2)loudest=0;
+ const loud=loudness(frame,n,{show,last:loudest});
+ if(!on||!loud||!shell)return n;
+ const box=spot?{}:shell.getBoundingClientRect(),s=frame.state,cells=[],rest=[],hit=new Set(frame.indices),made=new Set((frame.created||[]).filter(i=>s.tiles?.[i]?.p));
+ const at=i=>{if(spot){const c=spot(i);if(c){box.width=c.w;box.height=c.h}return c?{i,x:c.x,y:c.y,w:c.size}:null}const r=shell.querySelector('[data-i="'+i+'"]')?.getBoundingClientRect();return r?.width?{i,x:r.left+r.width/2-box.left,y:r.top+r.height/2-box.top,w:r.width}:null};
+ for(let i=0;i<(s.mask||[]).length;i++){if(!s.mask[i])continue;const c=at(i);if(c)(hit.has(i)&&!made.has(i)?cells:rest).push({...c,p:!!s.tiles?.[i]?.p})}
+ // Four, five and a corner: the label belongs to the power they folded.
+ const own=!show&&(frame.chain||1)<2&&!frame.powerFX?.length?rest.find(c=>made.has(c.i)):null;
+ if(!own&&!cells.length)return n;
+ loudest=Math.max(loudest,show?0:loud);
+ const tile=(own||cells[0]).w,chain=frame.chain||1,text='+'+fmt(n),wide=loud>=BIG;
+ // A piece is nine tenths of its space. A small label stays inside it.
+ let font=LOUD[loud]*tile;if(!wide)font=Math.min(font,tile*.86/(text.length*.6));
+ const half=(text.length*.31+(wide&&chain>1?.75:0))*font,el=document.createElement('span');
+ const q=own?{x:own.x,y:own.y+tile*.3}:onBurst(cells,rest,box,half,font*.55);
+ el.className='pts l'+loud;el.setAttribute('aria-hidden','true');el.innerHTML=text+(wide&&chain>1?'<i>×'+chain+'</i>':'');
+ if(own)el.dataset.on=own.i;if(show)el.dataset.stay=1;
+ for(const old of shell.querySelectorAll('.pts'))if(!show||Math.hypot(parseFloat(old.style.left)-q.x,parseFloat(old.style.top)-q.y)<tile*1.6)sweep(old);
+ el.style.cssText='left:'+q.x+'px;top:'+q.y+'px;font-size:'+font.toFixed(1)+'px;--tilt:'+(own||!wide?0:(frame.indices[0]%2?-1:1)*4)+'deg';
+ shell.append(el);setTimeout(()=>el.remove(),show?700:900);
  return n;
 }
+// The pieces fall and the label goes with them: one on a power falls along, and all are gone at the landing.
+export function settlePoints(shell,drops,n,pitch=0){
+ for(const el of shell?.querySelectorAll('.pts:not([data-stay])')||[]){
+  if(el.dataset.bye)continue;el.dataset.bye=1;
+  const end=Math.max(80,drops.land),d=el.dataset.on?drops.list.find(d=>!d.fresh&&!d.gate&&d.i+Math.round(d.y)*n+Math.round(d.x)===+el.dataset.on):null;
+  if(d&&pitch)el.animate?.([{translate:'0px 0px'},{translate:(-d.x*pitch).toFixed(1)+'px '+(-d.y*pitch).toFixed(1)+'px'}],{duration:d.time,delay:d.delay,easing:'cubic-bezier(.333,0,.667,.333)',fill:'forwards'});
+  const fade=el.animate?.({opacity:0},{duration:80,delay:end-80,fill:'forwards'});
+  if(fade)fade.finished.then(()=>el.remove(),()=>el.remove());else setTimeout(()=>el.remove(),end);
+ }
+}
+export const clearPoints=shell=>{for(const el of shell?.querySelectorAll('.pts:not([data-stay])')||[])el.remove()};
 const rolling=new WeakMap();
 export function rollScore(el,to,on=true){
  if(!el)return;
@@ -92,7 +106,7 @@ export const PRAISE=[
  ['Unbelievable!','Legendary!','Paper-fect!','Un-fold-gettable!']
 ];
 export function praiseTier(chain,points){
- const byChain=chain>=9?5:chain>=7?4:chain>=6?3:chain>=5?2:chain>=4?1:0;
+ const byChain=chain>=9?5:chain>=7?4:chain>=6?3:chain>=5?2:0;
  const byPoints=points>=6500?5:points>=4000?4:points>=2500?3:points>=1500?2:points>=1000?1:0;
  return Math.max(byChain,byPoints);
 }

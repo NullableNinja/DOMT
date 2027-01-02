@@ -117,10 +117,12 @@ export function openingCard({s,level,fresh,goals,goalArt,tips=[],mate,room}){
   rest.map(x=>'<div class="dk-also"><span aria-hidden="true">'+x.art+'</span><p><b>'+x.name+'</b> '+x.text+'</p></div>').join('')+
   tips.map(t=>'<p class="dk-tip">'+t+'</p>').join('')+tally(s,goals,goalArt)+'</div><button class="dk-go" data-action="start-board">Play</button></div>';
 }
+// His health is on the bar above the board. The card has one thing to explain: the marks.
+export const besides=goals=>goals.filter(g=>g.kind!=='boss');
 export function bossCard({s,level,boss,art,attack,goals,goalArt,tips=[],room}){
  return '<div class="dk-card boss" style="'+room+'"><span class="dk-tab">'+level+'</span><div class="dk-suspect">'+art+'</div><div class="dk-sheet">'+
   '<h2>'+boss.name+'</h2><p class="dk-quote">“'+boss.intro+'”</p><p class="dk-rule">'+attack+'</p>'+
-  tips.map(t=>'<p class="dk-tip">'+t+'</p>').join('')+tally(s,goals,goalArt)+'</div><button class="dk-go" data-action="start-board">Face '+boss.name+'</button></div>';
+  tips.map(t=>'<p class="dk-tip">'+t+'</p>').join('')+tally(s,besides(goals),goalArt)+'</div><button class="dk-go" data-action="start-board">Face '+boss.name+'</button></div>';
 }
 
 /* ---- Endings ---- */
@@ -134,11 +136,14 @@ export function winSheet({title,stars,coin,mate,line,loot,main,map,notes='',pict
   '<div class="dk-actions"><button class="dk-plain" data-action="'+map.action+'">'+map.label+'</button><button class="dk-go'+(main.label.length>9?' long':'')+'" data-action="'+main.action+'"><span>'+main.label+'</span>'+ICON.next+'</button></div></div>';
 }
 // What happened, then what can be done about it. On a phone held sideways the two stand side by side.
-export function lossSheet({title,left,mate,line,more,map,aid='',notes='',offers='',streak=''}){
+// One big button, the moves for coins and a quiet way out. Pip's gift is on the big button itself, so that nobody can
+// miss it by pressing the wrong one. `aside` is all other help, one tap away.
+export function lossSheet({title,left,mate,line,more,map,gift=null,notes='',offers='',streak='',aside=null}){
  return '<div class="dk-end loss"><div class="dk-told"><div class="dk-end-head"><h2>'+title+'</h2></div><div class="dk-said">'+mate+'<p>'+line+'</p></div>'+streak+
-  '<div class="dk-left">'+left.map(g=>'<span class="dk-goal"><span class="goalicon">'+g.art+'</span><span><b>'+g.n+'</b><small>'+g.label+' left</small></span></span>').join('')+'</div>'+notes+'</div><div class="dk-choose">'+offers+aid+
-  (more?'<button class="dk-plain wide" data-action="continue" '+(more.disabled?'disabled':'')+'>'+more.label+'</button>':'')+
-  '<div class="dk-actions"><button class="dk-plain" data-action="'+map.action+'">'+map.label+'</button><button class="dk-go" data-action="retry"><span>Try again, free</span></button></div></div></div>';
+  '<div class="dk-left">'+left.map(g=>'<span class="dk-goal"><span class="goalicon">'+g.art+'</span><span><b>'+g.n+'</b><small>'+g.label+' left</small></span></span>').join('')+'</div>'+notes+'</div><div class="dk-choose">'+offers+
+  (more?'<button class="'+(more.again?'dk-link':'dk-plain')+' wide" data-action="continue" '+(more.disabled?'disabled':'')+'>'+more.label+'</button>':'')+
+  '<div class="dk-actions"><button class="dk-go'+(gift?' gift':'')+'" data-action="retry">'+(gift?'<i aria-hidden="true">'+gift.art+'</i><span>Try again, free<small>Pip adds '+gift.text+'</small></span>':'<span>Try again, free</span>')+'</button></div>'+
+  '<div class="ls-quiet"><button class="dk-link" data-action="'+map.action+'">'+map.label+'</button>'+(aside?'<button class="dk-link" data-action="'+aside.action+'">'+aside.label+'</button>':'')+'</div></div></div>';
 }
 const point=(r,a)=>(200+r*Math.sin(a*Math.PI/180)).toFixed(1)+' '+(200-r*Math.cos(a*Math.PI/180)).toFixed(1);
 const pleats=(R,n,a,b)=>'<circle cx="200" cy="200" r="'+(R-10)+'" fill="'+b+'"/>'+Array.from({length:n},(_,i)=>{const w=360/n,at=i*w;return '<path d="M200 200L'+point(R-9,at)+'L'+point(R,at+w/2)+'z" fill="'+a+'"/><path d="M200 200L'+point(R,at+w/2)+'L'+point(R-9,at+w)+'z" fill="'+b+'"/>'}).join('');

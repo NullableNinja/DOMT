@@ -12,7 +12,9 @@ export function seat({view,shell,line,next,side,note}){
  const h=note.height+FOOT,left=(shell.left+shell.right)/2,room=line.top-shell.bottom;
  if(room>=h+GAP)return {left,top:shell.bottom+(room-h)/2+1};
  // A short phone has no empty strip. Then the message lies on the score line, clear of the buttons below.
- return {left,top:next.top-h-GAP+1};
+ const low=next.top-h-GAP+1;
+ // A long one would hide the bottom row. It stands over the goals instead, never on a space.
+ return {left,top:low>=shell.bottom-FOOT?low:Math.max(FOOT,shell.top-h)};
 }
 const box=x=>{const r=x?.getBoundingClientRect();return r?.width?r:null};
 export function seatNote(el){

@@ -110,12 +110,17 @@ export const practice=(()=>{
   const next=rules[i+1]?.[0]??Infinity,found=[];
   for(const gap of [2,4,1,6,3,5,7]){
    const day=level+gap;
+   if(level>300&&(day%10===7||found.length>1))continue;
    if(found.length<(level<40?2:3)&&day<next&&!taken(day)){days[day]=rule;found.push(day)}
   }
  }
  return days;
 })();
-const ready=Object.fromEntries(rules.map(([level,rule])=>[rule,Math.max(level,...Object.entries(practice).filter(([,r])=>r===rule).map(([n])=>+n))]));
+// From here on a rule may be mixed. Past level 300 a breather comes first.
+const ready=Object.fromEntries(rules.map(([level,rule])=>{
+ const last=Math.max(level,...Object.entries(practice).filter(([,r])=>r===rule).map(([n])=>+n));
+ return [rule,level>300?last+(17-last%10)%10:last];
+}));
 
 // Every rule a board asks the player to handle, including what its boss will add.
 export function boardRules(s){
@@ -194,6 +199,11 @@ export function resize({draft,...page},size=0){
  }
  return edit;
 }
+// Past level 300 a parcel, a pocket or a few stitches can be all a board asks for, and it is over in five moves
+// or hangs on one lucky fall. Measured with tune-curve.mjs: these want a color as well.
+const colorToo=new Set([302,306,316,355,356,361,366,385,386,396,411,432,444,448,455,468,483,502,506,511,515,543,566,576,581,583,589,596,621,622,623,649,661,674,683,693,709,719,733,744,762,781,788,792,809,812,828,836,839,862,866,871,876,882,898,905,914,919,939,961,966,969,975,998]);
+// Where one color would repeat the goals of the level before or after: two colors, or the obstacles only in the way.
+const colorsToo={411:{collect:2},733:{collect:3,scenery:true},762:{collect:2,scenery:true},788:{collect:2,scenery:true},836:{collect:2},866:{collect:2,scenery:true},919:{collect:2,scenery:true},939:{collect:2}};
 // Explicit list of obstacles for the engine, dealt in turns.
 export function setList(set){
  const left={...set},list=[];
@@ -211,15 +221,20 @@ const rested={68:{recipe:'s-popcorn',pattern:'twin',set:{bubble:9},collection:34
 const amended={...rested,11:{collection:20,collect:1,set:{crate:9}},12:{collection:24,set:{bubble:6}},13:{collect:2,collection:18,scenery:true,set:{crate:12}},
  14:{collection:30,set:{bubble:9},pattern:'checker'},15:{kind:'build',collect:2,collection:22,scenery:true,set:{crate:9}},16:{collection:18,set:{bubble:9}},
  17:{collection:20,set:{bubble:12}},18:{set:{crate:11}},19:{collection:28,set:{crate:7,bubble:6}},
- 52:{collect:1,collection:26},82:{collection:36},53:{parcels:1},65:{collect:1,collection:40},96:{collection:30},94:{collect:1,collection:36},98:{collect:1,collection:40},119:{collection:30},122:{collect:1,collection:36},164:{collection:52},185:{collect:1,collection:40},189:{collect:1,collection:40},191:{collect:2,collection:22},
+ 43:{collect:0,extra:'cargo',set:{tape:9}},48:{collect:1,collection:34},52:{collect:1,collection:26},82:{collection:36},53:{parcels:1},65:{collect:1,collection:40},96:{collection:30},94:{collect:1,collection:36},98:{collect:1,collection:40},119:{collection:30},122:{collect:1,collection:36},164:{collection:52},185:{collect:1,collection:40},189:{collect:1,collection:40},191:{collect:2,collection:22},
  209:{collect:1,collection:32},214:{collection:35},253:{collect:1,collection:32},268:{collect:1,collection:46}};
 // The rules a tuned page uses, read from its recipe and its obstacle list.
 export const pageRules=(page,recipe)=>[...new Set([...Object.keys(page.set||{}),...ruleOf[recipe.feature]||[],...ruleOf[page.extra]||[]].flatMap(r=>[r,...brings[r]||[]]))];
 
+// Boards of 1–300 that 301–1,000 would otherwise deal again. A fixed list, for the same reason as the clean memory at 301.
+const early=new Set(`s-stock-room/cliffs/ s-chain-of-pops/butterfold/ s-stock-room/bridge/ s-express-lift/double-page/ s-moving-day/keyhole/ s-stock-room/blotter/ s-plane-spotting/islets/ s-express-tubes/tall-stacks/ s-box-seat/board-table/ s-express-tubes/folio/ s-popcorn/cliffs/ s-rocket-row/pocket/ s-marked-bills/bookworm/ s-coffee-ring/dust-jacket/ s-box-seat/cable-tray/ s-frosted-window/butterfold/ s-chain-of-pops/quadrants/ s-do-not-cross/punch-card/ s-double-sided/arch/ s-box-seat/crescent/ s-ink-stream/envelope/ s-bubble-bath/mouse-pad/ s-popcorn/hourglass/ s-popcorn/tall-stacks/ s-wrapped-twice/coin-slot/ s-fragile/cable-tray/ s-low-tide/letterhead/ s-split-seam/shelves/ s-corner-office/shore/ s-soggy-boxes/outbox/ s-cold-front/blotter/ s-bubble-bath/bridge/ s-night-deposit/card-index/ s-bubble-bath/crown/ s-chain-of-pops/time-card/ s-corner-office/book-stand/ s-double-sided/power-plug/ s-night-deposit/binding-press/ s-split-seam/ticket/ s-plane-spotting/bridge/ s-stock-room/book-stand/ s-rocket-row/hourglass/ s-low-tide/crown/ s-merry-go-round/tall-stacks/`.split(' '));
+
 // shapes: the 120 numbered cutouts. layouts: {level:shape} for first appearances.
 // classic: the older pages for the same levels. filed: recipe/shape/extra combinations used elsewhere.
-export function drawCurriculum({shapes,recipes,layouts,classic,budgets,filed=[],last=LAST}){
- const pages=[],lastRule={},lastShape={},lastScene={},done=new Set([...filed,...classic.slice(0,OPENING).map(p=>[p.recipe,p.shape,p.extra].join('/'))]);
+export function drawCurriculum({shapes,recipes,layouts,classic,budgets,filed=[],was=[],later=[],last=LAST}){
+ // Levels 1–300 were dealt around the boards that used to follow them, and stay exactly as they were.
+ // later: the boards of 3,001–6,000, which were there before 301–1,000 were dealt again. Newer ones step aside themselves.
+ const before=new Set(was),ahead=new Set(later),pages=[],lastRule={},lastShape={},lastScene={},done=new Set([...filed,...classic.slice(0,OPENING).map(p=>[p.recipe,p.shape,p.extra].join('/'))]);
  const sheets=shapes.slice(0,100),premiere=Object.fromEntries(Object.entries(layouts).filter(([n])=>n<=LAST).map(([n,id])=>[id,+n]));
  const space=s=>s.mask.filter(Boolean).length,closure=list=>[...new Set(list.flatMap(r=>[r,...brings[r]||[]]))];
  const since=(rule,level)=>level-(lastRule[rule]??introduced[rule]);
@@ -278,6 +293,11 @@ export function drawCurriculum({shapes,recipes,layouts,classic,budgets,filed=[],
   return {collect:pick.colors,...types.length&&!pick.clear?{scenery:true}:{}};
  }
  for(let level=1;level<=last;level++){
+  // 301 starts with a clean memory. What changes in 1–300 later never moves a measured board past it.
+  if(level===301){
+   for(const o of [lastRule,lastShape,lastScene,lastJob])for(const k in o)delete o[k];
+   for(const p of pages)done.delete([p.recipe,p.shape,p.extra].join('/'));
+  }
   const unit=level%10||10,era=Math.min(9,Math.floor(level/100)),cap=limit(level);
   if(unit===1)chapter={shapes:new Set(),scenes:new Set()};
   const boss=unit===10,debut=debuts[level],drill=practice[level],show=showpiece(level);
@@ -317,10 +337,11 @@ export function drawCurriculum({shapes,recipes,layouts,classic,budgets,filed=[],
    let pick=null;
    for(const strict of [true,false]){
     for(const o of options){
-     const rest=land.filter(r=>!o.rules.includes(r)),extra=rest.length?terrain[rest[0]]:'';
+     // A scene lays out its first terrain itself. A second one, its own or the board's, comes as the extra.
+     const own=o.rules.filter(r=>terrain[r]).slice(1),rest=[...level>300?own:[],...land.filter(r=>!o.rules.includes(r))],extra=rest.length?terrain[rest[0]]:'';
      const order=(layouts[level]?[shapes.find(s=>s.id===layouts[level])]:sheets.filter(s=>fits(s,all,level,kind)))
       .map(s=>({s,score:(level-(lastShape[s.id]??-60))+roll(level,s.id.length*13+s.id.charCodeAt(0))%14})).sort((a,b)=>b.score-a.score);
-     const found=order.find(({s})=>!(strict&&chapter.shapes.has(s.id))&&!done.has([o.id,s.id,extra].join('/')));
+     const found=order.find(({s})=>!(strict&&chapter.shapes.has(s.id))&&!done.has([o.id,s.id,extra].join('/'))&&!(level<=300?before:ahead).has([o.id,s.id,extra].join('/'))&&!(level>300&&early.has([o.id,s.id,extra].join('/'))));
      if(found){pick={...o,shape:found.s.id,extra};break}
     }
     if(pick)break;
@@ -341,6 +362,7 @@ export function drawCurriculum({shapes,recipes,layouts,classic,budgets,filed=[],
     if(tactic)sheet.tactic=tactic;
    }else{
     Object.assign(sheet,askFor(level,kind,types,land,all));
+    if(colorToo.has(level))Object.assign(sheet,{collect:1},colorsToo[level]);
     const many=sheet.collect;
     sheet.collection=(many>2?17:many>1?22:types.length||land.length?28:32)+Math.min(6,Math.floor(era*.7))-(level<=40?4:0)-(easy?4:0);
     const toys=['row','plane','bomb','prism',...Object.entries(giftLevels).filter(([n])=>n<level).map(([,p])=>p)];

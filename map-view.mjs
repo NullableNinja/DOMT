@@ -1,12 +1,12 @@
 // Scrolls the storybook map. Only the storeys near the screen exist, everything hangs from
 // the ground up, and positions are kept in storeys so a resize or a new floor moves nothing.
 import {nextStop} from './stops.mjs';
-import {SLOTS,placeOf,worldAt,worldOf,heightOf,pipAt,inkOf,inkEdge,pageFor,storeyHTML,roofHTML,count} from './map.mjs';
+import {SLOTS,BOSS,TOP,HALF,placeOf,worldAt,worldOf,heightOf,pipAt,inkOf,inkEdge,pageFor,storeyHTML,roofHTML,count} from './map.mjs';
 
 const MOST=4000; // Storeys in one building. Past that, browsers run out of scroll height.
 const PER=SLOTS.length;
 // Kept between visits to Home: the height in view, where Pip stood and what was unfolded.
-const memory={u:null,place:null,highest:0,top:null,goal:null,base:0};
+const memory={u:null,place:null,highest:0,top:null,goal:null,base:0,rest:null};
 let live=null;
 export const forgetSpot=()=>{memory.u=null};
 export const aimAt=world=>{memory.goal=world};
@@ -37,7 +37,7 @@ export function mountMap(root,s,{draw,mate='',extras='',stands=[],calm=false,dec
  let from=memory.place,was=memory.highest||s.highest;
  if(from==null||from>place||was>s.highest){from=place;was=s.highest}
  const fresh=memory.top!=null&&top>memory.top; // A new storey has to unfold first.
- let pending=(from!==place||fresh)&&!calm,base=memory.base,n,S,W,roofH,groundH,frame=0,quiet=0,off=false,run=0;
+ let pending=(from!==place||fresh)&&!calm,moved=calm&&from!==place,base=memory.base,n,S,W,roofH,groundH,frame=0,quiet=0,off=false,run=0;
  if(!pending){from=place;was=s.highest}
  pip.innerHTML='<span>'+mate+'</span>';
 
@@ -47,10 +47,12 @@ export function mountMap(root,s,{draw,mate='',extras='',stands=[],calm=false,dec
   ground.innerHTML=base?'<button class="tb-plain" data-action="map-world" data-world="0">Down to level 1</button>':'<p>This is where Pip started.</p>';
   for(const el of shown.values())el.remove();shown.clear()};
  // Read once per layout. Scrolling must not measure anything else.
- let H=0,P={top:0,bottom:0};
+ let H=0,P={top:0,bottom:0},pin=null;
  function layout(){
-  const side=getComputedStyle(root).display==='grid';H=box.clientHeight;P={top:side?20:112,bottom:side?20:front.offsetHeight};
-  W=Math.round(Math.min(box.clientWidth,480));S=Math.round(W*1.5);
+  const side=getComputedStyle(root).display==='grid';H=box.clientHeight;P={top:side?20:112,bottom:side?20:front.offsetHeight,bar:side?8:66};
+  pin=pill&&{right:pill.offsetLeft+pill.offsetWidth+4,bottom:pill.offsetTop+pill.offsetHeight+4};
+  // Edge to edge on every phone. On a wide screen the building is a column in the middle.
+  W=box.clientWidth<=620&&H>=480||box.clientWidth<480?box.clientWidth:480;S=Math.round(W*1.5);
   roofH=Math.round(Math.max(230,H*.6));groundH=Math.max(70,P.bottom+44);
   tower.style.cssText='--w:'+W+'px;--s:'+S+'px;--g:'+groundH+'px;--r:'+roofH+'px;--base:'+base+';width:'+W+'px;height:'+(roofH+n*S+groundH)+'px';
   stand(from);
@@ -58,10 +60,19 @@ export function mountMap(root,s,{draw,mate='',extras='',stands=[],calm=false,dec
  // The height at the middle of the free part of the screen, and the scroll that puts one there.
  const eye=()=>P.top+(H-P.top-P.bottom)*.54;
  const scrollFor=u=>roofH+n*S-(u-base)*S-eye();
+ // Where the eye goes for the next stop: that one and the two after it stand clear of the buttons below
+ // and of everything at the top, whatever shape the screen has.
+ const view=p=>{
+  let need=0;const y=q=>eye()-(heightOf(q)-heightOf(p))*S,half=q=>{const k=q%PER;return k===BOSS?Math.max(76,Math.min(108,W*.235))/2+9:k===TOP||k===HALF?W*.11+4:(q===p?Math.max(60,Math.min(80,W*.172))+4:Math.max(45,Math.min(60,W*.128)))/2+6};
+  for(let q=p;q<p+3;q++){const left=SLOTS[q%PER][0]*W/100-half(q)<(pin?.right??0)-box.offsetLeft;need=Math.max(need,(left?pin.bottom:P.bar)+half(q)-y(q))}
+  return heightOf(p)+Math.min(need,H-P.bottom+14-half(p)-12-y(p))/S;
+ };
  // The scroll position is read once per scroll. Asking again in the middle of a build is slow.
  let Y=0;const heightNow=()=>base+(roofH+n*S-Y-eye())/S,goTo=y=>{box.scrollTop=Y=y};
  const clampTop=y=>Math.max(0,Math.min(roofH+n*S+groundH-H,y));
  const put=u=>{goTo(clampTop(scrollFor(u)));memory.u=heightNow();sync()};
+ // Kept for a turn of the phone: whoever still looks at the next stop goes on looking at it.
+ const aim=()=>{put(view(place));memory.rest=memory.u};
  function stand(p){const a=pipAt(p);set(a.x,a.h,0,a.open)}
  const set=(x,h,hop=0,open)=>{if(open)pip.classList.toggle('west',open==='west');pip.style.transform='translate3d('+(x*W/100)+'px,'+(roofH+n*S-(h-base)*S-hop)+'px,0)'};
 
@@ -76,9 +87,12 @@ export function mountMap(root,s,{draw,mate='',extras='',stands=[],calm=false,dec
  }
  function sync(){
   const hi=Math.min(top,Math.floor(base+(roofH+n*S-Y)/S)),lo=Math.max(base,Math.floor(base+(roofH+n*S-Y-H)/S));
-  for(let w=lo;w<=hi;w++)if(!shown.has(w))build(w);
-  // The neighbors follow one per frame, so a fast flick never does all the work at once.
-  const spare=[hi+1,lo-1].find(w=>w>=base&&w<=top&&!shown.has(w));
+  let busy=false;
+  for(let w=lo;w<=hi;w++)if(!shown.has(w)){build(w);busy=true}
+  // The neighbors follow one per frame, so a fast flick never does all the work at once. Once both
+  // stand there is nothing left to do, and the map rests until somebody scrolls.
+  const next=()=>[hi+1,lo-1].find(w=>w>=base&&w<=top&&!shown.has(w));
+  if(!busy&&next()!=null)build(next());
   for(const [w,el] of shown)if((w<lo-1||w>hi+1)&&!el.contains(document.activeElement)){el.remove();shown.delete(w)}
   const mid=Math.max(base,Math.min(top,Math.floor(heightNow())));
   if(api.world!==mid){api.world=mid;if(pill)pill.querySelector('span').textContent=count(mid+1);clearTimeout(quiet);quiet=setTimeout(()=>{if(!off)onWorld?.(mid)},700)}
@@ -88,7 +102,7 @@ export function mountMap(root,s,{draw,mate='',extras='',stands=[],calm=false,dec
   sign(roof.firstChild,roofH);
   const y=roofH+n*S-(heightOf(place)-base)*S-Y;
   back?.classList.toggle('off',y>P.top-20&&y<H-P.bottom+10);
-  if(spare!=null)queue();
+  if(next()!=null)queue();
  }
  const queue=()=>{frame||=requestAnimationFrame(()=>{frame=0;if(!off&&root.isConnected)sync()})};
  const onScroll=()=>{Y=box.scrollTop;memory.u=heightNow();queue()};
@@ -113,7 +127,7 @@ export function mountMap(root,s,{draw,mate='',extras='',stands=[],calm=false,dec
   for(let p=Math.max(from,place-4);p<=place;p++)stops.push(pipAt(p));
   // Between two storeys the road goes through the floor at the middle.
   for(let i=1;i<stops.length;i++)if(Math.floor(stops[i].h)>Math.floor(stops[i-1].h)){const h=Math.floor(stops[i].h);stops.splice(i,0,{x:50,h});i++}
-  const legs=stops.length-1,step=Math.max(190,Math.min(420,1300/Math.max(1,legs))),u0=heightNow(),u1=heightOf(place),began=performance.now(),all=rise+Math.max(legs*step,500);
+  const legs=stops.length-1,step=Math.max(190,Math.min(420,1300/Math.max(1,legs))),u0=heightNow(),u1=view(place),began=performance.now(),all=rise+Math.max(legs*step,500);
   root.classList.add('walking');
   if(fresh){const el=shown.get(top);el?.classList.replace('folded','unfold');roof.classList.replace('low','rise')}
   const tick=now=>{
@@ -121,7 +135,7 @@ export function mountMap(root,s,{draw,mate='',extras='',stands=[],calm=false,dec
    const t=Math.min(1,(now-began)/all),e=t<.5?2*t*t:1-(2-2*t)**2/2;
    goTo(clampTop(scrollFor(u0+(u1-u0)*e)));
    if(legs){const d=Math.max(0,Math.min(legs-1e-6,(now-began-rise)/step)),i=Math.floor(d),f=d-i,a=stops[i],b=stops[i+1];set(a.x+(b.x-a.x)*f,a.h+(b.h-a.h)*f,Math.sin(f*Math.PI)*W*.035,b.open)}
-   if(t<1)run=requestAnimationFrame(tick);else finish();
+   if(t<1)run=requestAnimationFrame(tick);else{finish();memory.rest=memory.u=heightNow()}
   };
   run=requestAnimationFrame(tick);
  }
@@ -157,21 +171,21 @@ export function mountMap(root,s,{draw,mate='',extras='',stands=[],calm=false,dec
  };
  const api=live={world:null,
   stop(){if(off)return;off=true;cancelAnimationFrame(run);cancelAnimationFrame(frame);clearTimeout(quiet);watch?.disconnect();size.disconnect();if(live===api)live=null},
-  here(){scrollToU(heightOf(place))},
-  toWorld(w){w=Math.max(0,Math.min(top,w));const u=w===worldAt(place)?heightOf(place):w+.45;if(w<base||w>=base+n){rebase(w);layout();put(u);return}scrollToU(u)},
+  here(){scrollToU(view(place))},
+  toWorld(w){w=Math.max(0,Math.min(top,w));const u=w===worldAt(place)?view(place):w+.45;if(w<base||w>=base+n){rebase(w);layout();put(u);return}scrollToU(u)},
   toLevel(l){const p=placeOf({kind:'level',id:l}),w=worldAt(p);if(w<base){rebase(w);layout()}put(heightOf(p));focusPlace(p,1)},
   // Runs f once the new floor is open and Pip has arrived, if the map is still there.
   settled(f,rest=450){if(pending)later.push([f,rest]);else setTimeout(()=>{if(!off)f()},rest)},
   skip};
  // A phone turned on its side, or a keyboard sliding in, keeps the same spot in view.
- let first=true;const size=new ResizeObserver(()=>{if(off||first){first=false;return}const u=memory.u;finish();layout();if(u!=null)put(u)});
+ let first=true;const size=new ResizeObserver(()=>{if(off||first){first=false;return}const u=memory.u,still=memory.rest!=null&&Math.abs(u-memory.rest)<.01;finish();layout();if(still)aim();else if(u!=null)put(u)});
 
- const aim=memory.goal;memory.goal=null;
- const goal=aim==null?null:aim===worldAt(place)?heightOf(place):Math.max(0,Math.min(top,aim))+.45;
- rebase(goal==null?memory.u==null?top:Math.floor(memory.u):Math.floor(goal));
+ const to=memory.goal;memory.goal=null;
+ const goal=to==null?null:to===worldAt(place)?-1:Math.max(0,Math.min(top,to))+.45;
+ rebase(goal===-1||moved?worldAt(place):goal==null?memory.u==null?top:Math.floor(memory.u):Math.floor(goal));
  topOff(pending&&fresh?top-1:top);if(pending&&fresh)roof.classList.add('low');
  layout();size.observe(box);size.observe(front);
- put(goal!=null?goal:pending?heightOf(Math.max(from,place-4)):memory.u??heightOf(place));
+ if(goal===-1||goal==null&&!pending&&(moved||memory.u==null))aim();else put(goal??(pending?heightOf(Math.max(from,place-4)):memory.u));
  if(pending)whenClear();else remember();
  box.addEventListener('scroll',onScroll,{passive:true});box.addEventListener('keydown',onKey);
  for(const e of ['pointerdown','wheel','touchstart'])box.addEventListener(e,skip,{passive:true});

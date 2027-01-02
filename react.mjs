@@ -138,7 +138,11 @@ export function createReact(settings,{sound=()=>{}}={}){
  function box(){
   if(desk)return desk;
   const a=root.getBoundingClientRect(),b=root.querySelector('.board-shell').getBoundingClientRect();
-  return desk={w:a.width,h:a.height,x:b.left-a.left,y:b.top-a.top,bw:b.width,bh:b.height};
+  desk={w:a.width,h:a.height,x:b.left-a.left,y:b.top-a.top,bw:b.width,bh:b.height};
+  // Loose sheets stay between the board and the buttons. They never cover Hint or a tool.
+  const low=Math.min(...[...root.querySelectorAll('.dk-kit button,.dk-kit .dk-mate-note')].map(x=>x.getBoundingClientRect().top).filter(Boolean));
+  parts.under.style.clipPath=Number.isFinite(low)&&innerWidth<innerHeight?'inset(0 0 '+Math.max(0,a.bottom-low+2).toFixed(0)+'px 0)':'';
+  return desk;
  }
  window.addEventListener('resize',()=>{desk=null});
  document.addEventListener('visibilitychange',()=>{if(document.hidden){stop();for(const x of lights)x.getAnimations().forEach(a=>a.cancel())}});
@@ -199,8 +203,8 @@ export function createReact(settings,{sound=()=>{}}={}){
  function slideOff(){
   if(calm()||!live())return;const b=box();
   throwPaper('rx-sheet big',parts.under,'left:'+(b.x+b.bw*.5)+'px;top:'+(b.y+b.bh-104)+'px',
-   [{translate:'0 0',rotate:'0deg'},{translate:'14px 52px',rotate:'5deg',offset:.3},{translate:'26px 66px',rotate:'9deg',offset:.48},{translate:'120px '+(b.h-b.y-b.bh+120)+'px',rotate:'34deg'}],
-   {duration:1050,delay:120,easing:'cubic-bezier(.5,.1,.8,.7)'});
+   [{translate:'0 0',rotate:'0deg'},{translate:'14px 38px',rotate:'4deg',offset:.3},{translate:'26px 44px',rotate:'6deg',offset:.48},{translate:(b.w-b.x-b.bw*.5+40)+'px 52px',rotate:'14deg'}],
+   {duration:900,delay:120,easing:'cubic-bezier(.5,.1,.8,.7)'});
  }
 
  /* People. They use the poses they have and go back to what they were doing. */
@@ -250,6 +254,12 @@ export function createReact(settings,{sound=()=>{}}={}){
   if(f.kind==='jump'){sheets(4,f.at);later(()=>act(mate(),'hop',520),f.at)}
   if(f.kind==='pop')later(()=>act(mate(),'duck',520),f.at);
   stirred=Math.max(stirred,f.size);
+ }
+ // A power from a corner or from five lands on the board with a small knock. Smaller than any blast.
+ function fold(size){
+  size*=amount();if(!size||!live())return;
+  if(parts.field)parts.field.style.transformOrigin='';
+  shake(plan('knock',{y:1,turn:.35,dip:.006,size,ms:230,at:105}),size*.5,335,['field']);
  }
  // Each wave of a chain. The third warms the light, the fifth rattles the tools.
  function wave(frame){
@@ -388,7 +398,7 @@ export function createReact(settings,{sound=()=>{}}={}){
  });
  // Settings shows what each choice feels like.
  function nudge(){const m=plan('knock',{x:1,turn:1,size:amount(),ms:250}).field;if(amount())play(document.querySelector('#modal .dialog'),m.frames,m.options)}
- return {nudge,mount,refuse,blast,wave,rest,hud,stamp,strike,fell,letGo,stop};
+ return {nudge,mount,refuse,blast,fold,wave,rest,hud,stamp,strike,fell,letGo,stop};
 }
 
 /* ---- Settings ---- */

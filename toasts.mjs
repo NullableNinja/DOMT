@@ -5,9 +5,11 @@ export function clearSpot(el,root=document){
  if(innerWidth<innerHeight&&first<innerHeight)el.style.setProperty('--clear',Math.round(innerHeight-first+10)+'px');else el.style.removeProperty('--clear');
 }
 // Small messages. While a result is on screen they wait, and at most one is shown afterwards.
-export function createToasts({show,hide,covered,wait=(f,ms)=>setTimeout(f,ms)}){
+export function createToasts({show,hide,covered,free=()=>true,wait=(f,ms)=>setTimeout(f,ms)}){
  let holding=false,kept='',timer=null,watching=false;
- const say=msg=>{kept='';show(msg);clearTimeout(timer);timer=wait(hide,Math.max(2100,msg.length*48))};
+ // Something else is being said under the board. This is next, unless something newer comes up.
+ let turn=0;
+ const say=msg=>{kept='';clearTimeout(timer);const mine=++turn,go=()=>{if(mine!==turn)return;if(!free()){wait(go,90);return}show(msg);timer=wait(hide,Math.max(2100,msg.length*48))};go()};
  // Looks again until the way is clear. The newest message is the one worth reading.
  function watch(){
   if(watching)return;watching=true;
@@ -20,11 +22,11 @@ export function createToasts({show,hide,covered,wait=(f,ms)=>setTimeout(f,ms)}){
  return {
   toast(msg){if(!msg)return;if(holding)kept=msg;else say(msg)},
   // An answer to a tap on the result itself cannot wait.
-  now(msg){clearTimeout(timer);show(msg);timer=wait(hide,Math.max(2100,msg.length*48))},
+  now(msg){turn++;clearTimeout(timer);show(msg);timer=wait(hide,Math.max(2100,msg.length*48))},
   // From the last move of a board until its result has been put away.
-  hold(){if(!holding){holding=true;kept='';clearTimeout(timer);hide()}watch()},
+  hold(){if(!holding){holding=true;kept='';turn++;clearTimeout(timer);hide()}watch()},
   // The player has moved on, so the message is done.
-  drop(){clearTimeout(timer);hide()},
+  drop(){turn++;clearTimeout(timer);hide()},
   get holding(){return holding}
  };
 }
