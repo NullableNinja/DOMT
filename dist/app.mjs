@@ -138,15 +138,18 @@ import {impactPlan,AFTER} from './impact.mjs';
 import {createAudio} from './audio.mjs';
 import {soundPicker,pickSound} from './sound-picker.mjs';
 import {levelTitle,scenarioName,boardName,progressOf,remaining,counted,describeGoals,obstacleGroups,kindsLeft,previews,attackText} from './objectives.mjs';
+import {people,FIRST as DEVICE} from './people.mjs';
+import {createWho} from './people-ui.mjs';
 const $=id=>document.getElementById(id);
-const KEY='unfolded-save-v1';
+people.tidy();
+const KEY=people.key;
 const vault=createVault(KEY,'2.9.3');
 const cloudEnabled=document.documentElement.dataset.cloud==='enabled'&&!window.DOMTFiles;
 // The public site has its own save codes and level totals. Copies and previews stay offline.
 const online=!cloudEnabled&&location.hostname===HOME&&!window.DOMTFiles;
 const codes=online?codeStore(KEY):null;
-const stats=online&&!navigator.webdriver?createStats({key:KEY,quiet:navigator.globalPrivacyControl===true||navigator.doNotTrack==='1'}):null;
-const daybook=stats?createTally({key:KEY,stats,today:dayIndex}):null;
+const stats=online&&!navigator.webdriver?createStats({key:DEVICE,quiet:navigator.globalPrivacyControl===true||navigator.doNotTrack==='1'}):null;
+const daybook=stats?createTally({key:DEVICE,stats,today:dayIndex}):null;
 const sendTotals=createPost({stats,daybook});
 watchPieces();
 const keptPlace=createBookmark({key:KEY,today:dayIndex,asked:!!codes?.asked});keptPlace.open();
@@ -271,6 +274,26 @@ function setupCloud(){
  setInterval(()=>{if(tab==='map')check()},90000)
 }
 
+// Somebody else plays next. Their game starts the way any game starts, and this one stays as it is.
+const who=createWho({people,art:creature,modal,toast:x=>toast(x),
+ close(first){closeModal();if(first&&tab==='map')offerNews()},
+ async settle(){
+  if(busy||applyingCloud)return false;
+  // Another tab may hold this save. Then it is that tab that keeps it.
+  if(!vault.stale&&!persist()){saveWarning();savePanel();return false}
+  // A linked save gets a moment to go out. What does not make it goes out when its player is back.
+  if(cloud?.view().linked&&cloud.view().stage==='pending')await Promise.race([cloud.run(),sleep(2500)]);
+  return !applyingCloud
+ },
+ started(){
+  applyingCloud=true;
+  if(location.hash)history.replaceState(null,'',location.href.split('#')[0]);
+  location.reload()
+ }});
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden)people.rest();
+ else if(!busy&&$('modal').hidden&&!$('app').inert)who.ask()
+});
 function saveWarning(){
  unsaved=!!vault.problem;
  let banner=$('saveWarning');
@@ -2100,7 +2123,7 @@ function audioControls(name,key){
 }
 function settings(focus=null){
  const p=save.settings;
- modal('<h2>Settings</h2><section class="settings-panel sh-box">'+(p.muted?'<button class="secondary" data-action="unmute">Unmute all audio</button>':'')+audioControls('Music','music')+audioControls('Sound effects','sound')+'<div class="setting"><span>Dark mode</span>'+toggle('Dark mode','theme',p.theme==='dark')+'</div><div class="setting"><span>Large pieces and text<small>Bigger board and words. Small phones tuck the tools away.</small></span>'+toggle('Large pieces and text','large',p.large===true)+'</div><div class="setting"><span>Animations</span>'+toggle('Animations','motion',p.motion)+'</div>'+shakeRow(p)+'<div class="setting"><span>Move hints</span>'+toggle('Move hints','hints',p.hints!==false)+'</div><div class="setting"><span>First-time tips</span>'+toggle('First-time tips','training',p.training!==false)+'</div><div class="setting"><span>Haptics</span>'+toggle('Haptics','haptic',p.haptic!==false)+'</div>'+(save.highest>=4?'<div class="setting pc-help"><span>Pip’s help<small>Free extra moves after two losses on a level. <button data-action="eb-open" data-view="assist" data-demo="0">How it works</button></small></span>'+toggle('Pip’s help','pip-help',save.benefits.help.enabled)+'</div>':'')+(stats?'<div class="setting"><span>Share anonymous totals<small>Adds level results, features you open and roughly when you started to shared counts. No name or ID.</small></span>'+toggle('Share anonymous totals','stats',stats.on)+'</div>':'')+'</section><button class="secondary" data-action="saves">Save, recovery &amp; offline play</button>'+syncButton()+installLink()+'<h3 class="pc-learn">Learn and practice</h3>'+pair(plain('help','How to play'),plain('train','Training'),plain('jump','Practice'))+'<button class="text-btn reset-link" data-action="reset-confirm">Reset progress</button><p class="version"><b>Version '+VERSION+'</b>'+(unsaved?'Saving unavailable':'Saved on this browser')+'</p><button class="primary sh-stick" data-action="close">Done</button>',true,'settings-dialog');
+ modal('<h2>Settings</h2><section class="settings-panel sh-box">'+(p.muted?'<button class="secondary" data-action="unmute">Unmute all audio</button>':'')+audioControls('Music','music')+audioControls('Sound effects','sound')+'<div class="setting"><span>Dark mode</span>'+toggle('Dark mode','theme',p.theme==='dark')+'</div><div class="setting"><span>Large pieces and text<small>Bigger board and words. Small phones tuck the tools away.</small></span>'+toggle('Large pieces and text','large',p.large===true)+'</div><div class="setting"><span>Animations</span>'+toggle('Animations','motion',p.motion)+'</div>'+shakeRow(p)+'<div class="setting"><span>Move hints</span>'+toggle('Move hints','hints',p.hints!==false)+'</div><div class="setting"><span>First-time tips</span>'+toggle('First-time tips','training',p.training!==false)+'</div><div class="setting"><span>Haptics</span>'+toggle('Haptics','haptic',p.haptic!==false)+'</div>'+(save.highest>=4?'<div class="setting pc-help"><span>Pip’s help<small>Free extra moves after two losses on a level. <button data-action="eb-open" data-view="assist" data-demo="0">How it works</button></small></span>'+toggle('Pip’s help','pip-help',save.benefits.help.enabled)+'</div>':'')+(stats?'<div class="setting"><span>Share anonymous totals<small>Adds level results, features you open and roughly when you started to shared counts. No name or ID.</small></span>'+toggle('Share anonymous totals','stats',stats.on)+'</div>':'')+'</section><button class="secondary" data-action="saves">Save, recovery &amp; offline play</button>'+syncButton()+who.row()+installLink()+'<h3 class="pc-learn">Learn and practice</h3>'+pair(plain('help','How to play'),plain('train','Training'),plain('jump','Practice'))+'<button class="text-btn reset-link" data-action="reset-confirm">Reset progress</button><p class="version"><b>Version '+VERSION+'</b>'+(unsaved?'Saving unavailable':'Saved on this browser')+'</p><button class="primary sh-stick" data-action="close">Done</button>',true,'settings-dialog');
  if(focus)$('modal').querySelector('[data-action="'+focus+'"]')?.focus({preventScroll:true});
 }
 document.addEventListener('input',e=>{
@@ -2140,7 +2163,7 @@ document.addEventListener('click',e=>{let b=e.target.closest('[data-action]');if
  if(!['sound','music','mute','unmute','start-board','sound-pick'].includes(a))sound('ui');
  if(booster==='book'&&!['rate','book-fold','pick-fold','settings','mute','close','hints','theme','motion','music','sound','unmute','sound-pick'].includes(a)&&tab==='play'){booster=null;selected=null;renderBoard(state());updateBoost();coach(state())}
  if(retired(save,b.dataset)){navigate('events');return}
- if(cocoa.act(a)||bring.act(a,b.dataset))return;
+ if(cocoa.act(a)||bring.act(a,b.dataset)||who.act(a,b.dataset))return;
  const closed=closedFeature(save,b.dataset);
  if(closed){modal(laterCard(save,closed,creature,worldStyle(regionNum(save.highest)-1)),false,'dk-dialog');return}
  daybook?.tap(b.dataset,save.highest>1);
@@ -2626,9 +2649,10 @@ function bonusResult(s){
 
 setupCloud();
 if(!openTestLink())render();
+who.button();const asking=!location.hash&&who.ask();
 window.addEventListener('hashchange',openTestLink);
 for(const key of ['journey','challenge','replay','trial','bonus','payday',...Object.keys(SHIFTS)]){const b=save[key];if(b&&b.status!=='playing'&&!b.rewarded){save.mode=key;tab='play';finalize();break}}
-if(tab==='map'&&!offerWorld()&&!keptPlace.away&&!offerIntro()&&!document.querySelector('.hm-recap')&&!offerSeason()&&!offerFind()&&iosTab())offerSafe();
+if(!asking&&tab==='map'&&!offerWorld()&&!keptPlace.away&&!offerIntro()&&!document.querySelector('.hm-recap')&&!offerSeason()&&!offerFind()&&iosTab())offerSafe();
 // After some days away the bookmark is read out once. A tab left open can come back days later too.
 const sayPlace=()=>{if(tab==='map'&&document.querySelector('.bm'))$('announcer').textContent=placeSays(save,keptPlace.away)};
 setTimeout(sayPlace,600);
