@@ -101,8 +101,8 @@ function helped(b,level,moves,rate){
  const powers=level%10===0?[]:['row','bomb','prism'].map(power=>win({power}));
  return {help:win({help:true,power:['row','bomb','prism'][level%3]}),harm:powers.length?Math.round((rate-powers.reduce((a,b)=>a+b,0)/3)*100)/100:0};
 }
-// A coworker and a free power together must never make a level harder. Four points are luck.
-const GUESTS=96,ALIVE=.62,EARLY=.34,HARM=.1,HELP=.04;
+// A coworker and a free power together must never make a level harder. Two points are luck.
+const GUESTS=96,ALIVE=.62,EARLY=.34,HARM=.1,HELP=.02;
 const flaw=f=>Math.max(0,ALIVE-f.alive)*40+Math.max(0,f.early-EARLY)*40+Math.max(0,(f.harm||0)-HARM)*80+(f.help===undefined?0:Math.max(0,f.rate-f.help-HELP)*80);
 // Storms drop ink only on some deals, which can add a rule too many.
 function crowded(s){
