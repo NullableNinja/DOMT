@@ -36,23 +36,24 @@ I played it with computer players on board 100: 60 to 90 games a row, so give or
 
 - The rule is seen, not read: things fly up, things break. One sentence is enough: "Hits fly straight up. Break what stands there, then hit him."
 - A player who swipes anything that matches wins 11% in the trial, about as often as against the same boss without furniture and with all the health on him (15% with 230 health and 20 moves).
-- A casual player wins 67%. Big bosses are at 78% to 85% for the player in the tables, who is better than that one. A real level has to be tuned with `tune-bosses.mjs` like all the others.
+- A casual player (`casual-player.mjs`) wins 67%. That is too hard: the same player wins 72% to 85% against the six big bosses up to 300. Start the next trial with about 15 on the weak piece and all furniture together at no more than a third of what has to be cleared, then fit only his health. Whether the place still matters with so little furniture has to be measured again.
 - The risk is frustration: hits that do him nothing for the first five moves. Each piece needs to show clearly that it was hit, and the first one should fall by move five.
 - No child has played it yet. That is the test that counts.
 
 ## Where it would fit
 
+Changed after the builder of the 13 big bosses read the first draft. That is judgment too, nobody has measured it.
+
 | Boss | Fits? | Why |
 | --- | --- | --- |
-| **500, The Shredder** | **Best** | He already thinks in columns: three crates down one of them, every fourth move. That leaves quiet moves to break something, and the jam makes you choose a side |
-| 900, The CEO | Second | A desk to hide behind suits him. But embers that spread and furniture at once may be a lot |
-| 1,000, The Auditor | Maybe | A finale may combine things, if 500 has taught it |
-| 50 to 300 | No | Each of them teaches something of his own, and the newest players are there |
-| 400 | No | His rule is being changed right now |
-| 600 | No | The nap and the sudden frost are the joke |
+| **1,500, The CEO** | **First** | He already stands behind a desk, and after 1,000 no boss has an idea of his own yet, so nothing has to be taken away. He needs a quiet throw: two marks of frost every third move, on a board that does not turn |
+| 500, The Shredder | Second at the earliest | His jam in the column of the weak piece would be a real decision: block it and keep your door open. But he has one clear idea and the best rhythm of the thirteen, and would need two sentences. Only once people know the rule |
+| 900, The CEO | No | Embers spread. With furniture that is two fires at once |
+| 1,000, The Auditor | No | A finale full of its own trouble |
+| 50 to 300, 400, 600 | No | Each has an idea of his own that works |
 | 700, 800 | No | Their boards turn. "Up" would no longer be where the pieces fly |
 
-My advice: one boss only, 500, and if people like it a second one after level 1,000. It replaces his health, it is not added to it.
+**Half health.** It counts for the boss alone, so behind heavy furniture he gets there late. What changes then must still have moves left to matter.
 
 ## What it needs
 
@@ -60,12 +61,12 @@ My advice: one boss only, 500, and if people like it a second one after level 1,
 
 **Save.** One new field on a board, `wall`: up to four pieces with kind, columns, health and full health. The check is written and strict, and for now refuses it anywhere but in the trial. Three things for a real level:
 - The check must compare the pieces with the plan of the level, not only with limits.
-- A version without the barricade does not know `wall`. It puts such a board away and deals the level again. So it should be released together with other new boards, and never be taken back alone.
-- A fight begun before stays as it was, like with the big bosses.
+- A version before 3.0 refuses a board with `wall`. From 3.0 on such a board is put on the shelf and comes back later. So any release after 3.0 is fine.
+- A fight begun before stays as it was: told by level, shape and tactic of the board itself, as `bigBoss()` does.
 
 **Screen.** This is the real work. The row needs about 60 pixels between the boss and the board.
 - 393 x 852 and sideways: it fits with a smaller board.
-- **320 x 568: it does not fit yet.** In the trial the row of buttons slides partly under the board. A real one should put the furniture into the card with his health, in place of the line under his name.
+- **320 x 568: it does not fit yet.** In the trial the row of buttons slides partly under the board. A real one should put the furniture into the card with his health, in place of the line under his name. That line is also the countdown to his next strike, which then needs another place.
 - The pictures are simple drawings. They need the paper look of everything else.
 
 **Work.** The rule is done. Left are the screen, the pictures, the tuning of one level, the hint, and a try with real players.
