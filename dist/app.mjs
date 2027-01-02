@@ -124,7 +124,7 @@ import {playWeek,weekTag,rankMoment,showRank,caseNote,caseCounter,bumpCounter,ca
 import {bossArt,hudPose,wasHit,flinch,strike,foil,rage,clearBoss,load as loadBoss} from './boss-art.mjs';
 import {bossLine,markArt,markLabel,marksSpoken,firstMark,markRow,explains,blockBeat,strikeNote,standClear,makeRoom} from './boss-marks.mjs';
 import {praise,showPraise,popPoints,sweepPoints,rollScore,scoreSlip} from './points.mjs';
-import {playPowers,playFrame,handOver,comboName,getReady,makeReady,spotOf} from './effects.mjs';
+import {playPowers,playFrame,handOver,comboName,getReady,spotOf} from './effects.mjs';
 import {openSkill} from './skill-open.mjs';
 import {impactPlan,AFTER} from './impact.mjs';
 import {createAudio} from './audio.mjs';
@@ -1695,7 +1695,7 @@ async function attempt(a,b,tool=null){
     sound('swap');const over=animateSwap(a,b),next=res.frames[res.frames.indexOf(frame)+1];
     // The pieces are on their way, and there is time to work out the blast that follows.
     // The two change places a frame before it starts, when they have all but arrived.
-    if(next?.powerFX?.length){await sleep(50);plans.set(next,impactPlan(next,frame.state.n));if(bossMotion())makeReady(next.powerFX,gem);await sleep(74);renderBoard(frame.state);await over}
+    if(next?.powerFX?.length){await sleep(50);plans.set(next,impactPlan(next,frame.state.n));await sleep(74);renderBoard(frame.state);await over}
     else{await over;renderBoard(frame.state)}
     continue
    }
@@ -1705,7 +1705,7 @@ async function attempt(a,b,tool=null){
      if(frame.powerFX.some(e=>e.combined)){comboText(comboName(frame.powerFX),' pw-banner');pal('power');$('boardShell')?.classList.add('combo-board')}
      buzz(frame.powerFX.some(p=>p.combined)?[35,25,70]:30);const plan=plans.get(frame)||impactPlan(frame,prior.n);music.powers(frame.powerFX,bossMotion(),plan);
      // Back at the first hit. Each piece bursts at its own, and the board falls after the last.
-     sweepPoints($('boardShell'));{const going=playPowers(frame.powerFX,$('board'),$('boardShell'),gem,bossMotion(),plan);{const t=performance.now();setTimeout(()=>react.blast(frame,prior,plan,performance.now()-t),17)}hits=frame.hits=await going}
+     sweepPoints($('boardShell'));{const going=playPowers(frame.powerFX,$('board'),$('boardShell'),gem,bossMotion(),plan);react.blast(frame,prior,plan);hits=frame.hits=await going}
     }
     // What flies to the counters waits for its own piece to burst, so it is prepared after the burst has been drawn.
     const soon=(ms,go)=>setTimeout(()=>$('board')&&go(),hits?ms:16);
@@ -1720,17 +1720,14 @@ async function attempt(a,b,tool=null){
     await sleep((hits?AFTER-early(frame):160*quick(frame.chain))-beat);$('boardShell')?.classList.remove('combo-board');renderHUD(frame.state);if(beat)await sleep(beat);
     // When the pieces above fall at once, the board with the holes would never be seen. The fall
     // is still worked out from it.
-    const straight=!done&&!frame.events?.some(e=>e.type==='unfold'||e.type==='block')&&!wasHit(prior,frame.state)&&res.frames[res.frames.indexOf(frame)+1]?.kind==='fall';
+    const straight=!done&&!frame.events?.length&&!wasHit(prior,frame.state)&&res.frames[res.frames.indexOf(frame)+1]?.kind==='fall';
     if(straight){onBoard={state:frame.state,frame,at:performance.now()};stir(frame.state,frame)}else renderBoard(frame.state,frame);handOver($('boardShell'));if(hits)onBoard.free=i=>Math.max(0,hits.at(i)+AFTER-(performance.now()-hits.t0));if(done)await goalDone(done);showTerrainEvents(frame.events);
     if(blockBeat(frame,prior,$('boardShell'),bossMotion())){sound('break');sound('match',4);buzz([14,24,34])}
     if(wasHit(prior,frame.state))flinch(frame.state,bossMotion());
     if(frame.events?.some(e=>e.type==='unfold'))await sleep(480);continue
    }
    if(frame.kind==='mechanic'&&frame.events?.some(e=>e.type==='current'))await animateCurrent(frame.events.find(e=>e.type==='current').indices);
-   renderBoard(frame.state,frame);
-   // A plain fall changes nothing up there that could not wait for the next frame.
-   if(frame.kind==='fall'&&!done&&!frame.events?.length&&bossMotion())setTimeout(()=>{if(onBoard?.frame===frame)renderHUD(frame.state)},17);else renderHUD(frame.state);
-   show();if(done)await goalDone(done);showTerrainEvents(frame.events);
+   renderBoard(frame.state,frame);renderHUD(frame.state);show();if(done)await goalDone(done);showTerrainEvents(frame.events);
    if(frame.kind==='fall')await sleep(afterFall(frame,next.status==='playing'&&frame===res.frames.at(-1),onBoard.drops?.land));
    if(frame.kind==='mechanic'){
     const turned=frame.events?.some(e=>e.type==='phase');

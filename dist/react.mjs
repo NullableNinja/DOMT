@@ -239,10 +239,8 @@ export function createReact(settings,{sound=()=>{}}={}){
   const boss=chief();act(boss,'lean',640,40);pose(boss,'windup',640);
  }
  // Before the powers of one wave are shown. The push is timed to land with the blast.
- // `late`: how long ago the blast began. The knock still comes with its hit.
- function blast(frame,s,plan,late=0){
+ function blast(frame,s,plan){
   const f=forceOf(frame.powerFX,frame.indices?.length||0,s?.n||8,plan);if(!f||!live()||calm())return;
-  f.at=Math.max(0,f.at-late);if(f.edge)f.edge=Math.max(0,f.edge-late);
   const size=scale(f.size),moves=pushOf({...f,size});
   if(size){
    if(parts.field)parts.field.style.transformOrigin=f.kind==='pop'||f.kind==='peck'?(f.ox+1)*50+'% '+(f.oy+1)*50+'%':'';

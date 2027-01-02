@@ -570,13 +570,6 @@ function launch(f,e,k,busy,at,fuse){
 }
 // Plays the powers and comes back when the first piece is hit, with the plan for all the others.
 // Hand that plan to playFrame, so every piece bursts when its own power arrives.
-// While the two pieces still change places: read the drawings of what is about to fly.
-export function makeReady(events,gem){
-  for(const e of events){
-    const type=e.type==='dragon'?'bomb':e.type;
-    if(type==='row'||type==='col')cutOut(gem(0,type));else if(['plane','bomb','prism'].includes(type))cutOut(gem(e.c,type));
-  }
-}
 export async function playPowers(events,board,shell,gem,enabled=true,plan=null){
   if(!events?.length||!allowed(board,shell,enabled))return;
   const f=stage(board,shell,gem);
