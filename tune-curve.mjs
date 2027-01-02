@@ -20,7 +20,8 @@ import {SETTLED} from './dist/arrivals.mjs';
 import {orderFor,trackOrder} from './dist/orders.mjs';
 import {policy,actionTime} from './play-policy.mjs';
 import {rocketSpoils} from './rocket-cost.mjs';
-import {watch,paceOf,huntOf,jobOf,ENOUGH,HUNT} from './goal-pace.mjs';
+import {watch,paceOf,huntOf,jobOf,HUNT} from './goal-pace.mjs';
+const ENOUGH=.6;
 import {kidPlay,wonIn,KID} from './kid.mjs';
 
 const PIP=2,CAP=46,SPARE=1,budgets=[...first,...second],FLOOR=.7,LAST=SETTLED,debuts=Object.fromEntries(introductions);
@@ -87,7 +88,7 @@ export function at(runs,moves){
  return {obstacles,last,wait,near,win:wins.length/rows.length,left:wins.length?median(wins)/moves:0,used:wins.length?moves-median(wins):0,close:wins.filter(n=>n<=3).length/(wins.length||1),early:wins.filter(n=>moves-n<6).length/(wins.length||1),time:median(rows.map(r=>r.time))};
 }
 // The built-in hint must finish, show a boss's second phase and earn any gold seal.
-function hint(opening){
+export function hint(opening){
  let s=copy(opening),need=0,struck=false;const order=orderFor(s);
  while(s.status==='playing'){
   const m=suggest(s);if(!m)return Infinity;
