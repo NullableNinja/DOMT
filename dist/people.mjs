@@ -63,6 +63,8 @@ export function createPeople({storage,now=Date.now}={}){
   on,key:keyOf(on),slot:name=>name+tail(on),
   get me(){return read().people.find(p=>p.id===on)||{id:on,face:0,name:''}},
   get list(){return here(read())},
+  // Those who were removed but are still kept, too.
+  get everybody(){return read().people},
   get gone(){return read().people.filter(p=>p.gone&&p.gone+KEEP>now())},
   get several(){return here(read()).length>1},
   // Everybody here and what `look` finds in their save on disk. Reads only. null where a save is missing or broken.

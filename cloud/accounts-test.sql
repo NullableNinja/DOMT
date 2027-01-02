@@ -19,7 +19,7 @@ do $$
 declare v json; v_day integer := (now() at time zone 'utc')::date - date '1970-01-01';
 begin
  assert not exists (select from with_4 b where not exists (select from pg_proc p where p.oid::regprocedure::text = b.what and md5(p.prosrc) = b.body and p.proacl::text is not distinct from b.acl)), 'A function changed';
- set local role authenticated; perform set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-00000000000b","session_id":"00000000-0000-0000-0000-00000000000b"}', true);
+ set local role authenticated; perform set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-00000000000b","session_id":"00000000-0000-0000-0000-00000000000b","amr":[{"method":"otp","timestamp":1}]}', true);
  assert public.domt_family_load('aaaaaaaa')#>>'{save,highest}' = '77'; assert public.domt_family_store('aaaaaaaa', 1, '{"highest":78,"version":2}')->>'revision' = '2'; reset role;
  set local role anon; v := public.domt_tally('2.9', repeat('1', 32), ('[{"d":' || v_day || ',"k":"visit","n":"week"},{"d":' || v_day || ',"k":"use","n":"back3"}]')::json); assert v->>'ok' = 'true', v::text; reset role;
  assert (select count(*) from private.daily_tally) = 2, 'Both counters work';

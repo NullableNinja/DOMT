@@ -35,7 +35,7 @@ export async function knock(path,body,token){
  return data
 }
 
-export function createFamily({people,build,storage,knocking=knock,send=call,now=Date.now,locks=globalThis.navigator?.locks,drop=()=>{},ages=createAges({storage})}){
+export function createFamily({people,build,storage,knocking=knock,send=call,now=Date.now,locks=globalThis.navigator?.locks,drop=()=>{},ages=createAges({storage,people})}){
  storage??=globalThis.localStorage;
  function read(){
   let d;try{d=JSON.parse(storage.getItem(BOOK))}catch{}
@@ -178,7 +178,7 @@ export function createFamily({people,build,storage,knocking=knock,send=call,now=
   // Players who stay on this device only.
   get out(){const d=read();return people.list.filter(p=>!d.links[p.id]&&(d.off.includes(p.id)||!fresh(game(p.id))))},
   async take(local){await load();if(list.filter(p=>!p.gone).length>=6)throw issue('full');await enroll(local);return this.look()},
-  write:mail=>knocking('otp',{email:mail,create_user:true}),
+  write:mail=>knocking('otp',{email:mail,create_user:!ages.onlyKnown(people.on)}),
   async enter(mail,pin){const s=await knocking('verify',{type:'email',email:mail,token:pin});change(d=>session(d,s,mail));await load()},
   // choice: {player here: 'new' | 'off' | id of a player in the account}
   async arrange(choice,names){
@@ -207,6 +207,14 @@ export function createFamily({people,build,storage,knocking=knock,send=call,now=
    change(d=>{d.access=d.refresh=d.mail=''});list=null;
    // The device is signed out either way.
    if(d.access)await knocking('logout?scope=local',{},d.access).catch(()=>{})
+  },
+  async forget(person){await sure('domt_family_forget',{p_person:person});return this.look()},
+  // Every device, this one too. Only the server can do that, so nothing changes here until it has said yes.
+  // It may no longer know this sign-in. Then a new one is needed first, and the page asks for it.
+  async signOutAll(){
+   try{await knocking('logout?scope=global',{},await token())}
+   catch(e){if(['refused','login'].includes(e.code)){change(d=>{d.access=d.refresh=''});throw issue('again')}throw e}
+   change(d=>{d.access=''});return this.signOut()
   },
   async erase(){
    await sure('domt_family_delete');

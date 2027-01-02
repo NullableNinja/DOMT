@@ -10,9 +10,9 @@ const q=x=>x==null?'null':typeof x==='number'||typeof x==='boolean'?String(x):"'
 // Supabase Auth, as far as the game uses it. A refresh token works once.
 const tokens=new Map(),refresh=new Map(),calls=[];let mailed=null,down=false;
 const session=(id,email,s=sql(`insert into auth.sessions(user_id) values (${q(id)}) returning id`))=>{const a=crypto.randomUUID(),r=crypto.randomUUID();tokens.set(a,[id,s]);refresh.set(r,[id,email,s]);return {access_token:a,refresh_token:r,expires_in:3600,user:{id,email}}};
-const auth=(name,body,token)=>{
- if(name==='logout'){sql(`delete from auth.sessions where id=${q(tokens.get(token)?.[1]??null)}`);return [204,null]}
- if(name==='otp'){mailed={email:body.email,code:String(crypto.randomInt(1e5,1e6))};return [200,{}]}
+const auth=(name,body,token,all)=>{
+ if(name==='logout'){const t=tokens.get(token),there=t&&sql(`select 1 from auth.sessions where id=${q(t[1])}`);if(!there)return [403,{error_code:'session_not_found'}];sql(`delete from auth.sessions where ${all?'user_id':'id'}=${q(t[all?0:1])}`);return [204,null]}
+ if(name==='otp'){if(!body.create_user&&!sql(`select id from auth.users where email=${q(body.email)}`))return [422,{error_code:'otp_disabled'}];mailed={email:body.email,code:String(crypto.randomInt(1e5,1e6))};return [200,{}]}
  if(name==='verify'){if(body.email!==mailed?.email||body.token!==mailed.code)return [403,{error_code:'otp_expired'}];mailed=null;
   const id=sql(`select id from auth.users where email=${q(body.email)}`)||crypto.randomUUID();sql(`insert into auth.users values (${q(id)},${q(body.email)}) on conflict do nothing`);return [200,session(id,body.email)]}
  if(name==='token'){const was=refresh.get(body.refresh_token);if(!was)return [400,{error_code:'refresh_token_not_found'}];refresh.delete(body.refresh_token);return [200,session(...was)]}
@@ -23,10 +23,10 @@ const server=async r=>{
  if(r.request().method()==='OPTIONS')return r.fulfill({status:204,headers:cors});
  calls.push([name,body]);
  const say=(status,x)=>r.fulfill({status,headers:cors,contentType:'application/json',body:x===null?'':typeof x==='string'?x:JSON.stringify(x)});
- if(u.pathname.includes('/auth/'))return say(...auth(name,body,token));
+ if(u.pathname.includes('/auth/'))return say(...auth(name,body,token,u.searchParams.get('scope')==='global'));
  if(token&&!tokens.has(token))return say(401,{});
  assert.match(name,/^domt_[a-z_]+$/);
- try{return say(200,sql(`begin;${token?`select set_config('request.jwt.claims',${q({sub:tokens.get(token)[0],session_id:tokens.get(token)[1]})},true) \\g /dev/null\n`:''}set local role ${token?'authenticated':'anon'};\nselect public.${name}(${Object.entries(body).map(([k,v])=>k+'=>'+q(v)).join(',')});\ncommit;`))}catch(e){return say(403,{message:String(e.stderr)})}
+ try{return say(200,sql(`begin;${token?`select set_config('request.jwt.claims',${q({sub:tokens.get(token)[0],session_id:tokens.get(token)[1],amr:[{method:'otp',timestamp:1}]})},true) \\g /dev/null\n`:''}set local role ${token?'authenticated':'anon'};\nselect public.${name}(${Object.entries(body).map(([k,v])=>k+'=>'+q(v)).join(',')});\ncommit;`))}catch(e){return say(403,{message:String(e.stderr)})}
 };
 const saveAt=(n,x={})=>({coins:1240,highest:n,stars:Object.fromEntries(Array.from({length:n-1},(_,i)=>[i+1,2])),streak:2,companions:{0:1,1:2},equipped:1,boosts:{cut:3,cross:3,prism:2},settings:{theme:'dark',music:false,sound:false,motion:false,training:false},mode:'journey',journey:null,trial:null,seen:{},...x});
 (async()=>{
@@ -38,7 +38,7 @@ const saveAt=(n,x={})=>({coins:1240,highest:n,stars:Object.fromEntries(Array.fro
    try{let f=fs.readFileSync(D+'/'+u);if(u==='family.mjs'){f=f.toString().replace('ACCOUNTS=false','ACCOUNTS=true');assert(f.includes('ACCOUNTS=true'))}r.fulfill({body:f,contentType:T[u.split('.').pop()]})}catch{r.fulfill({status:404,body:''})}});
   await c.route('https://*.supabase.co/**',server);
   const p=await c.newPage();p.setDefaultTimeout(9000);p.on('pageerror',e=>errors.push(e.message));
-  await p.goto(SITE+'seed');await p.evaluate(([k,s])=>{if(s)localStorage[k]=JSON.stringify(s)},[K,n&&saveAt(n)]);await start(p);return p};
+  await p.goto(SITE+'seed');await p.evaluate(([k,s])=>{if(s)localStorage[k]=JSON.stringify(s);localStorage[k+'-age-v1']='{"group":"grown"}'},[K,n&&saveAt(n)]);await start(p);return p};
  const start=async p=>{await p.goto(SITE);await p.waitForSelector('.hm-play');await p.waitForTimeout(300)};
  const clear=async(p,stay)=>{for(let i=0;i<9&&!await p.locator('#modal').isHidden();i++){await p.waitForTimeout(560);if(await p.locator('#modal .ag').count()){for(const k of {age:['n3','n0','age','agree'],agree:['agree'],grownup:['later']}[await p.locator('#modal .ag').getAttribute('data-step')]){await p.locator('#modal [data-action=age][data-id='+k+']').click();await p.waitForTimeout(80)}await p.waitForTimeout(600);if(!stay&&!await p.locator('.hm-play').count())await start(p);continue}const go=p.locator('#modal :is(.dk-go,.close)');await(await go.count()?go.first():p.locator('#modal button').last()).click().catch(()=>{});await p.waitForTimeout(150)}};
  const tap=(p,s)=>p.locator(s).first().click(),disk=async(p,k)=>JSON.parse(await p.evaluate(k=>localStorage[k]??'null',k)),title=(p,t)=>p.waitForFunction(t=>document.querySelector('#modal h2')?.innerText===t,t);
@@ -94,7 +94,7 @@ const saveAt=(n,x={})=>({coins:1240,highest:n,stars:Object.fromEntries(Array.fro
  // Taking somebody out leaves the game where it is, and putting back joins it again.
  const row=await A.evaluate(()=>[...document.querySelectorAll('[data-action=fam-out]')].find(b=>/Mia/.test(b.getAttribute('aria-label'))).dataset.id);
  await tap(A,'[data-action=fam-out][data-id="'+row+'"]');await tap(A,'[data-action=fam-sure]');assert.equal(people().filter(p=>p.gone).length,0);await tap(A,'[data-action=fam-gone]');await title(A,'Family account');assert.equal(people().filter(p=>p.gone).length,1);assert.deepEqual(await games(A),[12,47]);
- await tap(A,'[data-action=fam-back]');await until(async()=>people().every(p=>!p.gone)&&Object.keys((await disk(A,F)).links).length===2,'back');assert.equal((await disk(A,L)).people.length,2,'Nobody is there twice');say('taken out and put back');
+ assert.equal(await A.locator('[data-action=fam-forget]').count(),1);await tap(A,'[data-action=fam-back]');await until(async()=>people().every(p=>!p.gone)&&Object.keys((await disk(A,F)).links).length===2,'back');assert.equal((await disk(A,L)).people.length,2,'Nobody is there twice');say('taken out and put back');
 
  // A save with a code comes into the account. The code itself stays as it was.
  const C=await device(30);await clear(C);await tap(C,'[data-action=settings]');await tap(C,'[data-action=cloud]');await tap(C,'[data-action=cloud-start]');await C.waitForSelector('.sync-code');const code=await C.evaluate(K=>localStorage[K+'-code-v1'],K);await tap(C,'#modal .close');
@@ -102,11 +102,21 @@ const saveAt=(n,x={})=>({coins:1240,highest:n,stars:Object.fromEntries(Array.fro
  await until(()=>people().length===3&&people().some(p=>p.highest==='30'),'the third game');assert.equal((await disk(C,L)).people.length,3);assert.match((await disk(C,K+'-sync-v1'))?.account||'',/^family:/);assert.equal(JSON.parse(sql(`select public.domt_load(${q(code)})`)).save.highest,30);assert.equal(await C.evaluate(K=>localStorage[K+'-code-v1'],K),code);say('a save with a code joins, and the code still opens its copy');
 
  // A child's game goes up only after a clear yes, and a child's player is never offered the sign-in.
- const E=await device(5);await E.evaluate(([L,K,s])=>{localStorage[L]=JSON.stringify({v:1,on:'bbbbbbbb',seen:Date.now(),people:[{id:'first',face:0,name:'Mum',at:0},{id:'bbbbbbbb',face:10,name:'Kit',at:1}]});localStorage[K+'~bbbbbbbb']=JSON.stringify(s);localStorage[K+'~bbbbbbbb-age-v1']='{"group":"child"}';localStorage[K+'-age-v1']='{"group":"grown"}'},[L,K,saveAt(6)]);await start(E);
+ const E=await device(5);await E.evaluate(([L,K,s])=>{localStorage[L]=JSON.stringify({v:1,on:'bbbbbbbb',seen:Date.now(),people:[{id:'first',face:0,name:'Mum',at:0},{id:'bbbbbbbb',face:10,name:'Kit',at:1}]});localStorage[K+'~bbbbbbbb']=JSON.stringify(s);localStorage[K+'~bbbbbbbb-age-v1']='{"group":"child"}';},[L,K,saveAt(6)]);await start(E);
  await clear(E);await tap(E,'[data-action=settings]');assert.equal(await E.locator('[data-action=fam]').count(),0,'Not offered to a child');await tap(E,'#modal .close');{await tap(E,'.pp-me');const r=E.waitForEvent('load');await tap(E,'.pp-card[data-id=first]');await r;await E.waitForSelector('.hm-play')}
  await signIn(E,'c@family.test');await title(E,'Who is who?');assert.equal(await E.locator('[data-who=bbbbbbbb]').inputValue(),'off');await shot(E,'9-child');await tap(E,'[data-action=fam-arrange]');await title(E,'Family account');
  const kids=()=>sql("select string_agg(face::text,',' order by face) from private.family_people p join auth.users u on u.id=p.owner where u.email='c@family.test'");assert.equal(kids(),'0');await start(E);await E.waitForTimeout(700);assert.equal(kids(),'0','Not by itself either');
  await grownup(E);await title(E,'Family account');await tap(E,'[data-action=fam-take]');await until(()=>kids()==='0,10','after a yes');assert(!calls.some(([,b])=>JSON.stringify(b).includes('"child"')),'The age group stays here');say('a child’s game goes up only after a clear yes');
+ // Sign out everywhere, from a device that the server still knows and from one it does not.
+ await tap(E,'[data-action=fam-all]');await title(E,'Signed out everywhere');assert.equal(sql("select count(*) from auth.sessions s join auth.users u on u.id=s.user_id where u.email='c@family.test'"),'0');await tap(E,'#modal .primary');
+ await signIn(E,'c@family.test');await title(E,'Family account');sql("delete from auth.sessions s using auth.users u where u.id=s.user_id and u.email='c@family.test'");await tap(E,'[data-action=fam-all]');await title(E,'Save for the family');assert.match(await E.locator('.fa-note').innerText(),/sign in once more/);say('sign out everywhere, or a plain word why not yet');
+ // A child was here first. Another answer about the age starts no account, but the grown-up's own one opens.
+ const G=await device(7);await G.evaluate(([L,K,s])=>{localStorage[L]=JSON.stringify({v:1,on:'cccccccc',seen:Date.now(),people:[{id:'first',face:0,name:'Kit',at:0},{id:'cccccccc',face:10,name:'Big',at:5}]});localStorage[K+'~cccccccc']=JSON.stringify(s);localStorage[K+'~cccccccc-age-v1']='{"group":"grown"}';localStorage[K+'-age-v1']='{"group":"child"}'},[L,K,saveAt(3)]);await start(G);
+ await grownup(G);await title(G,'Save for the family');await G.fill('#faMail','new@family.test');await tap(G,'[data-action=fam-send]');await G.waitForFunction(()=>/can’t find a family account/.test(document.querySelector('.fa-note')?.innerText));assert.equal(sql("select count(*) from auth.users where email='new@family.test'"),'0');
+ await G.fill('#faMail','c@family.test');await tap(G,'[data-action=fam-send]');await title(G,'Check your email');await G.fill('#faPin',mailed.code);await tap(G,'[data-action=fam-enter]');await title(G,'Who is who?');
+ for(const age of ['{"group":"teen"}','']){await G.evaluate(([k,v])=>{v?localStorage[k]=v:localStorage.removeItem(k)},[K+'~cccccccc-age-v1',age]);await start(G);await clear(G);await tap(G,'[data-action=settings]');assert.equal(await G.locator('[data-action=fam]').count(),0,'Row for '+age)}
+ // Even a button from somewhere else leads nowhere, and offers no way around.
+ await G.evaluate(()=>{const b=document.createElement('button');b.dataset.action='fam';document.querySelector('#modal .dialog').append(b);b.click()});await title(G,'For grown-ups');assert.equal(await G.locator('#modal :is(#faMail,#faSum,[data-action=who-add],[data-action=who])').count(),0);say('under 16 or not asked: no sign-in and no way around it');
 
  // Delete: the server is empty, every game is still here, other devices notice.
  await tap(C,'[data-action=fam-erase]');await shot(C,'8-delete');await tap(C,'[data-action=fam-wipe]');await tap(C,'[data-action=fam-wiped]');await title(C,'All deleted');

@@ -3,7 +3,7 @@
 import {cleanMail,cleanPin,shortMail} from './family.mjs';
 import {called,esc} from './people-ui.mjs';
 import {plain} from './sheets.mjs';
-const went={offline:'Can’t reach the account right now. Nothing changed. Try again in a moment.',busy:'That’s enough tries for now. Wait a few minutes, then try again.',local:'This browser won’t keep the sign-in. Check that private browsing is off.',login:'Please sign in again.',full:'Six players is the most in one account.',missing:'That player is no longer in the account.'};
+const went={offline:'Can’t reach the account right now. Nothing changed. Try again in a moment.',busy:'That’s enough tries for now. Wait a few minutes, then try again.',again:'To sign out everywhere, sign in once more and then choose it again.',known:'We can’t find a family account with that address. Start one on a grown-up’s own phone or tablet, then sign in here.',local:'This browser won’t keep the sign-in. Check that private browsing is off.',login:'Please sign in again.',full:'Six players is the most in one account.',missing:'That player is no longer in the account.'};
 const level=n=>n>0?'Level '+Number(n).toLocaleString('en-US'):'New game';
 export function createFamilyPages({family,people,art,modal,toast,leave,joined,ages}){
  const $=id=>document.getElementById(id);
@@ -18,7 +18,7 @@ export function createFamilyPages({family,people,art,modal,toast,leave,joined,ag
   page('For grown-ups',note(text)+'<label for="faSum">What is '+sum[0]+' × '+sum[1]+'?</label><input id="faSum" inputmode="numeric" autocomplete="off" maxlength="3"><button class="primary" data-action="fam-sum">Continue</button>'+plain('settings','Back'),'gate');$('faSum').focus()
  }
  function start(text=''){
-  page('Save for the family',note(text)+'<p>Sign in with your email, and every player here is saved and shows up on your other devices.</p><label for="faMail">Your email</label><input id="faMail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="254" value="'+esc(mail)+'"><button class="primary" data-action="fam-send">Email me a code</button>'+
+  page('Save for the family',note(text)+(ages.onlyKnown(people.on)?'<p>Sign in to the family account you started on your own phone or tablet.</p>':'<p>Sign in with your email, and every player here is saved and shows up on your other devices.</p>')+'<label for="faMail">Your email</label><input id="faMail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="254" value="'+esc(mail)+'"><button class="primary" data-action="fam-send">Email me a code</button>'+
    '<p class="pp-small">We keep your email address, and for each player a face and the game. No password, no ads, no newsletter. You can delete all of it here at any time.</p>'+plain('settings','Back'),'start')
  }
  function pin(text=''){
@@ -39,9 +39,9 @@ export function createFamilyPages({family,people,art,modal,toast,leave,joined,ag
   const does=(a,id,text,name)=>'<button class="pp-do" data-action="fam-'+a+'" data-id="'+id+'" aria-label="'+text+' '+esc(name)+'">'+text+'</button>';
   page('Family account',note(text)+'<p>Signed in as <b>'+esc(family.mail)+'</b></p><div class="pp-rows">'+inside.map(p=>row(p,shown(p),level(p.highest)+(p.local?'':' · Not on this device'),p.local?does('out',p.id,'Take out',shown(p)):does('here',p.id,'Bring here',shown(p))+does('out',p.id,'Take out',shown(p)))).join('')+'</div>'+
    (out.length?'<h3>Only on this device</h3><div class="pp-rows">'+out.map(p=>row(p,called(p),'Not in the account',does('take',p.id,'Add',called(p)))).join('')+'</div>':'')+
-   (gone.length?'<h3>Taken out</h3><div class="pp-rows">'+gone.map(p=>row(p,shown(p),'Deleted after 30 days',does('back',p.id,'Put back',shown(p)))).join('')+'</div>':'')+
+   (gone.length?'<h3>Taken out</h3><div class="pp-rows">'+gone.map(p=>row(p,shown(p),'Deleted after 30 days',does('back',p.id,'Put back',shown(p))+does('forget',p.id,'Delete now',shown(p)))).join('')+'</div>':'')+
    '<label class="fa-check"><input id="faNames" type="checkbox" data-fam="names"'+(family.names?' checked':'')+'><span>Save nicknames too<small>Turning this off deletes them from the account.</small></span></label>'+
-   '<button class="secondary" data-action="fam-bye">Sign out on this device</button><button class="dangerbtn" data-action="fam-erase">Delete the account</button>'+plain('settings','Back to Settings'),'account')
+   '<button class="secondary" data-action="fam-bye">Sign out on this device</button><button class="secondary" data-action="fam-all">Sign out on every device</button><button class="dangerbtn" data-action="fam-erase">Delete the account</button>'+plain('settings','Back to Settings'),'account')
  }
  const busy=text=>page('One moment',note('')+'<p role="status">'+text+'</p><div class="sync-busy"></div>','busy');
  // Runs one request. Whatever goes wrong is said on the page it came from.
@@ -49,7 +49,7 @@ export function createFamilyPages({family,people,art,modal,toast,leave,joined,ag
   if(working)return;
   working=true;busy(text);
   try{await work();working=false;return true}
-  catch(e){working=false;if(on('busy')){if(e.code==='login'&&back!==pin)start(went.login);else back(e.say||went[e.code]||went.offline)}return false}
+  catch(e){working=false;if(on('busy')){if(['login','again'].includes(e.code)&&back!==pin)start(went[e.code]);else back(e.say||went[e.code]||went.offline)}return false}
  }
  const home=()=>{if(on('busy')||on('account'))account();joined()};
  async function open(){
@@ -62,14 +62,14 @@ export function createFamilyPages({family,people,art,modal,toast,leave,joined,ag
   mail=typed;
   if(Date.now()-sent<60000&&since===mail)return pin('A code is on its way. You can ask for a new one after a minute.');
   await run('Sending a code…',async()=>{
-   try{await family.write(mail)}catch(e){if(e.code==='refused')e.say=e.why==='email_address_invalid'||e.why==='validation_failed'?'That address doesn’t work. Check the spelling.':'We can’t send a code to that address right now.';throw e}
+   try{await family.write(mail)}catch(e){if(e.code==='refused'&&ages.onlyKnown(people.on)&&['otp_disabled','signup_disabled','user_not_found'].includes(e.why))e.say=went.known;else if(e.code==='refused')e.say=e.why==='email_address_invalid'||e.why==='validation_failed'?'That address doesn’t work. Check the spelling.':'We can’t send a code to that address right now.';throw e}
    if(since!==mail)mails=0;
    mails++;sent=Date.now();since=mail
   },start)&&pin()
  }
  async function enter(){
   const code=cleanPin($('faPin').value);
-  if(!code)return pin('The code has six digits.');
+  if(!code)return pin('That code isn’t complete. Type every digit from the email.');
   if(await run('Signing in…',async()=>{try{await family.enter(mail,code)}catch(e){if(e.code==='refused')e.say='That code didn’t work, or it’s too old. Check it, or send a new one.';throw e}},pin)){mail=since='';mails=0;if(on('busy'))family.ready?open():who()}
  }
  function takeOut(p,sure){
@@ -82,8 +82,8 @@ export function createFamilyPages({family,people,art,modal,toast,leave,joined,ag
   if(a==='settings')passed=false;
   if(a!=='fam'&&!a.startsWith('fam-'))return false;
   const p=family.list.find(x=>x.id===data.id);
-  if(!ages.maySignIn(people.on)){passed=false;page('For grown-ups','<p>The family account belongs to somebody who is 16 or older. Switch to their player, or add one for them.</p>'+plain(people.several?'who':'who-add',people.several?'Switch player':'Add a player')+'<i class="pp-gap"></i>'+plain('settings','Back'),'young')}
-  else if(a==='fam'&&!data.asked&&!ages.group(people.on)&&ages.ask)ages.ask(()=>act('fam',{asked:1}));
+  if(!ages.maySignIn(people.on)&&!ages.group(people.on)&&ages.ask&&!data.asked)ages.ask(()=>act('fam',{asked:1}));
+  else if(!ages.maySignIn(people.on)){passed=false;page('For grown-ups','<p>The family account belongs to somebody who is 16 or older. They open it from their own player.</p>'+plain('settings','Back'),'young')}
   else if(a==='fam'){passed?open():gate()}
   else if(a==='fam-sum'){if(+$('faSum').value===sum[0]*sum[1]){passed=true;open()}else gate('Not quite. Here is another one.')}
   else if(!passed)gate();
@@ -102,10 +102,13 @@ export function createFamilyPages({family,people,art,modal,toast,leave,joined,ag
   else if(a==='fam-here')run('Bringing the game…',()=>family.bring(data.id),account).then(ok=>{if(!ok)return;if(people.list.length>=6&&!family.list.find(x=>x.id===data.id)?.local)toast('This device has six players. Remove one first.');home()});
   else if(a==='fam-take')run('Saving the game…',()=>family.take(data.id),account).then(ok=>ok&&home());
   else if(a==='fam-bye')run('Signing out…',async()=>{await family.signOut();leave()},account).then(ok=>{if(ok&&on('busy')){passed=false;page('Signed out','<p>The players stay on this device. Sign in again whenever you like.</p><button class="primary" data-action="close">Done</button>','bye')}});
-  else if(a==='fam-erase')page('Delete the account?','<p>This deletes your email address and every game saved in the account, at once and for good. The players stay on this device.</p>'+plain('fam','Keep the account')+'<button class="dangerbtn" data-action="fam-wipe">Delete…</button>','erase');
+  else if(a==='fam-all')run('Signing out everywhere…',async()=>{await family.signOutAll();leave()},account).then(ok=>{if(ok&&on('busy')){passed=false;page('Signed out everywhere','<p>Every device has to sign in again with a code from your email. The players stay where they are.</p><button class="primary" data-action="close">Done</button>','bye')}});
+  else if(a==='fam-forget'&&p)page('Delete '+esc(shown(p))+' now?','<p>This deletes the saved game in the account at once and for good. A game on a device stays there.</p>'+plain('fam','Keep it for now')+'<button class="dangerbtn" data-action="fam-forgot" data-id="'+p.id+'">Delete now</button>','out');
+  else if(a==='fam-forgot')run('Deleting…',()=>family.forget(data.id),account).then(ok=>ok&&home());
+  else if(a==='fam-erase')page('Delete the account?','<p>This deletes the account with your email address and every game saved in it, at once and for good. The players stay on this device.</p><p>A copy saved with a save code from before is not part of the account. Delete it under Cloud saves. Our mail service and technical logs keep your address a little longer.</p>'+plain('fam','Keep the account')+'<button class="dangerbtn" data-action="fam-wipe">Delete…</button>','erase');
   else if(a==='fam-wipe')page('Really delete it?','<p>Nobody can bring it back. Games on your other devices stay there, but they are no longer saved together.</p>'+plain('fam','Keep the account')+'<button class="dangerbtn" data-action="fam-wiped">Delete everything in the account</button>','erase');
   else if(a==='fam-wiped')run('Deleting…',async()=>{await family.erase();leave()},account).then(ok=>{if(ok&&on('busy')){passed=false;page('All deleted','<p>Your account is gone. The players stay on this device.</p><button class="primary" data-action="close">Done</button>','bye')}});
   return true
  }
- return {act,row:()=>!ages.maySignIn(people.on)?'':'<button class="secondary" data-action="fam">'+(family.signedIn?'Family account':family.lapsed?'Family account · Sign in again':'Save for the whole family')+'</button>'}
+ return {act,row:()=>['child','teen'].includes(ages.group(people.on))||!ages.group(people.on)&&!ages.ask?'':'<button class="secondary" data-action="fam">'+(family.signedIn?'Family account':family.lapsed?'Family account · Sign in again':'Save for the whole family')+'</button>'}
 }

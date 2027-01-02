@@ -2,19 +2,22 @@
 -- NEEDS   cloud/public-schema.sql and Supabase Auth, nothing else. 0002 and 0003 may come before, later or never.
 -- ADDS    three tables in schema private: families (yes or no to nicknames), family_people (random id, number of
 --         a face, nickname only after a yes) and family_saves (the last three saves of each player).
--- ADDS    seven functions for a signed-in grown-up (role authenticated): domt_family, _person, _names, _remove,
---         _load, _store and _delete. Strangers (role anon) may call none of them.
+-- ADDS    eight functions for a signed-in grown-up (role authenticated): domt_family, _person, _names, _remove,
+--         _forget, _load, _store and _delete. Strangers (role anon) may call none of them.
 -- ADDS    two private helpers, which the browser cannot call: who is signed in, and the rate limit.
 -- CHANGES nothing that exists. Saves with a code go on as they are. Running it twice does no harm.
 -- SAFE    The tables are closed to the browser. Each function takes the account from the signed token, never from
 --         the request, and touches that household only. Deleting the account deletes all of it, the address too.
--- The email address stays in auth.users, where Supabase Auth keeps it. A sign-in lasts 90 days at most.
+--         Only a code by email counts as signed in, for 90 days at most. A password somebody set on the account with
+--         a stolen token opens nothing.
+-- The email address stays with Supabase Auth, in auth.users and its log. Deleting the account clears both.
 begin;
 
 do $$ begin
  if to_regclass('auth.users') is null or to_regprocedure('auth.uid()') is null or to_regprocedure('auth.jwt()') is null then raise exception 'This needs Supabase Auth'; end if;
  if to_regprocedure('private.allow(text, integer, integer)') is null or to_regclass('private.salt') is null or to_regclass('private.taps') is null then raise exception 'Run cloud/public-schema.sql first'; end if;
  if (select count(*) from pg_attribute where attrelid = to_regclass('auth.sessions') and attname in ('id', 'user_id', 'created_at') and not attisdropped) <> 3 or not has_table_privilege(current_user, 'auth.sessions', 'select') then raise exception 'Role % may not read auth.sessions', current_user; end if;
+ if to_regclass('auth.audit_log_entries') is null or not has_table_privilege(current_user, to_regclass('auth.audit_log_entries'), 'select') or not has_table_privilege(current_user, to_regclass('auth.audit_log_entries'), 'delete') then raise exception 'Role % may not clear auth.audit_log_entries, where email addresses are kept', current_user; end if;
  -- "Delete account" removes the row in auth.users. Better to find out now than when somebody asks for it.
  if not has_table_privilege(current_user, 'auth.users', 'select, references') or not has_table_privilege(current_user, 'auth.users', 'delete') then raise exception 'Role % may not delete from auth.users', current_user; end if;
  if (select relrowsecurity from pg_class where oid = 'auth.users'::regclass) and not (select rolbypassrls or rolsuper from pg_roles where rolname = current_user)
@@ -42,17 +45,20 @@ create table if not exists private.family_saves(
  primary key(owner, person, revision),
  foreign key(owner, person) references private.family_people(owner, person) on delete cascade
 );
+create index if not exists family_people_gone on private.family_people(gone) where gone is not null;
 -- No policies on purpose: the functions below are the only way in.
 alter table private.families enable row level security;
 alter table private.family_people enable row level security;
 alter table private.family_saves enable row level security;
 
 -- Who is signed in, or null. By itself a token stays good for up to an hour after signing out or deleting the
--- account, and a sign-in lasts for ever. So look both up, and end a sign-in after 90 days.
+-- account, and a sign-in lasts for ever. So look both up, and end a sign-in after 90 days. Whoever reads a token
+-- once can set a password with it and come back with that, so only a sign-in by code (amr: otp) counts.
 create or replace function private.family_owner() returns uuid
 language sql stable security definer set search_path = '' as $$
  select u.id from auth.users u join auth.sessions s on s.user_id = u.id
- where u.id = (select auth.uid()) and s.id::text = (select auth.jwt())->>'session_id' and s.created_at > now() - interval '90 days' and coalesce((select auth.jwt())->>'is_anonymous', 'false') <> 'true'
+ where u.id = (select auth.uid()) and s.id::text = (select auth.jwt())->>'session_id' and s.created_at > now() - interval '90 days'
+  and coalesce((select auth.jwt())->'amr' @> '[{"method":"otp"}]', false) and coalesce((select auth.jwt())->>'is_anonymous', 'false') <> 'true'
 $$;
 
 -- The limit for one address, and the same again for one account from everywhere. Both forget after a day.
@@ -67,14 +73,14 @@ begin
  return v_n <= p_limit;
 end $$;
 
--- Everybody in the household, with a line about their newest save. Also the moment old removals end.
+-- Everybody in the household, with a line about their newest save. Also the moment old removals end, everybody's.
 create or replace function public.domt_family() returns json
 language plpgsql security definer set search_path = '' as $$
 declare v_owner uuid := private.family_owner(); v_now bigint := (extract(epoch from clock_timestamp()) * 1000)::bigint;
 begin
  if v_owner is null then return json_build_object('error', 'login'); end if;
  if not private.family_allow(v_owner, 'list', 600, 3600) then return json_build_object('error', 'busy'); end if;
- delete from private.family_people where owner = v_owner and gone <= v_now - 2592000000;
+ delete from private.family_people where gone <= v_now - 2592000000;
  return json_build_object('names', coalesce((select names from private.families where owner = v_owner), false), 'people', coalesce((
   select json_agg(json_build_object('id', p.person, 'face', p.face, 'name', p.name, 'gone', p.gone, 'revision', coalesce(s.revision, 0), 'savedAt', s.saved_at,
    'highest', case when s.highest ~ '^[0-9]{1,9}$' then s.highest::integer end) order by p.person)
@@ -129,6 +135,18 @@ begin
  return json_build_object('ok', true);
 end $$;
 
+-- Somebody who was taken out does not have to wait the 30 days.
+create or replace function public.domt_family_forget(p_person text) returns json
+language plpgsql security definer set search_path = '' as $$
+declare v_owner uuid := private.family_owner();
+begin
+ if v_owner is null then return json_build_object('error', 'login'); end if;
+ if not private.family_allow(v_owner, 'person', 120, 3600) then return json_build_object('error', 'busy'); end if;
+ delete from private.family_people where owner = v_owner and person = p_person and gone is not null;
+ if not found then return json_build_object('error', 'missing'); end if;
+ return json_build_object('ok', true);
+end $$;
+
 -- The two below answer exactly like domt_load and domt_store, for a player instead of a code.
 create or replace function public.domt_family_load(p_person text, p_revision integer default null, p_known integer default null) returns json
 language plpgsql security definer set search_path = '' as $$
@@ -159,8 +177,10 @@ begin
  if not exists (select from private.family_people where owner = v_owner and person = p_person and gone is null) then return json_build_object('error', 'left'); end if;
  select coalesce(max(revision), 0) into v_top from private.family_saves where owner = v_owner and person = p_person;
  if v_top <> p_base then return json_build_object('error', 'changed'); end if;
- -- New players are the only way to grow the table without limit. A whole household fits in 12 MB many times over.
- if v_top = 0 and (not private.family_allow(v_owner, 'new', 20, 86400) or pg_database_size(current_database()) > 420000000) then return json_build_object('error', 'busy'); end if;
+ -- A whole household fits in 12 MB many times over. A player's table part stops growing with the third save. Near
+ -- the 500 MB of the free plan those go first who would add to it, and then everybody, before the database stops.
+ if v_top = 0 and (not private.family_allow(v_owner, 'new', 20, 86400) or pg_database_size(current_database()) > 420000000)
+  or v_top in (1, 2) and pg_database_size(current_database()) > 440000000 or pg_database_size(current_database()) > 470000000 then return json_build_object('error', 'busy'); end if;
  if (select coalesce(sum(octet_length(payload)), 0) from private.family_saves where owner = v_owner and not (person = p_person and revision <= v_top - 2)) + octet_length(p_save) > 12582912 then return json_build_object('error', 'large'); end if;
  insert into private.family_saves values (v_owner, p_person, v_top + 1, v_at, p_save);
  delete from private.family_saves where owner = v_owner and person = p_person and revision <= v_top - 2;
@@ -170,10 +190,13 @@ end $$;
 -- The account, the address and every player in it, at once and for good.
 create or replace function public.domt_family_delete() returns json
 language plpgsql security definer set search_path = '' as $$
-declare v_owner uuid := private.family_owner();
+declare v_owner uuid := private.family_owner(); v_mail text;
 begin
  if v_owner is null then return json_build_object('error', 'login'); end if;
  if not private.family_allow(v_owner, 'delete', 20, 3600) then return json_build_object('error', 'busy'); end if;
+ select lower(email) into v_mail from auth.users where id = v_owner;
+ -- The log of Supabase Auth names the address too.
+ delete from auth.audit_log_entries where payload->>'actor_id' = v_owner::text or lower(payload->>'actor_username') = v_mail or payload->'traits'->>'user_id' = v_owner::text or lower(payload->'traits'->>'user_email') = v_mail;
  delete from auth.users where id = v_owner;
  if not found then return json_build_object('error', 'busy'); end if;
  return json_build_object('ok', true);
@@ -181,8 +204,8 @@ end $$;
 
 revoke all on private.families, private.family_people, private.family_saves from public, anon, authenticated;
 revoke all on function private.family_owner(), private.family_allow(uuid, text, integer, integer) from public, anon, authenticated;
-revoke all on function public.domt_family(), public.domt_family_person(text, integer, text), public.domt_family_names(boolean), public.domt_family_remove(text, boolean),
+revoke all on function public.domt_family(), public.domt_family_person(text, integer, text), public.domt_family_names(boolean), public.domt_family_remove(text, boolean), public.domt_family_forget(text),
  public.domt_family_load(text, integer, integer), public.domt_family_store(text, integer, text), public.domt_family_delete() from public, anon, authenticated;
-grant execute on function public.domt_family(), public.domt_family_person(text, integer, text), public.domt_family_names(boolean), public.domt_family_remove(text, boolean),
+grant execute on function public.domt_family(), public.domt_family_person(text, integer, text), public.domt_family_names(boolean), public.domt_family_remove(text, boolean), public.domt_family_forget(text),
  public.domt_family_load(text, integer, integer), public.domt_family_store(text, integer, text), public.domt_family_delete() to authenticated;
 commit;

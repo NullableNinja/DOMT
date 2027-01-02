@@ -54,9 +54,9 @@ Hidden until `ACCOUNTS` in `dist/family.mjs` is `true`. With it off, no row appe
 ## What a grown-up sees
 
 1. Settings, "Save for the whole family". A multiplication stands first, so that a small child does not reach the question for an email address. It is a speed bump, not a proof of age.
-2. Email address, then the six-digit code from the email. No password, no name.
+2. Email address, then the code from the email (8 digits). No password, no name.
 3. "Who is who?": for each player on this device, add to the account, same as somebody already in it, or only on this device. Nicknames are off until ticked.
-4. The account page: who is in it, take out (asked twice, 30 days to put back), nicknames on or off, sign out, delete the account (asked twice, at once).
+4. The account page: who is in it, take out (asked twice, 30 days to put back), nicknames on or off, sign out here or on every device, delete the account (asked twice, at once). Somebody who was taken out can be deleted at once, too.
 
 On a new phone everybody arrives after signing in. A game that has not finished level 1 makes room for them. Players of 13 and over who are added later join by themselves once they have finished a level. The others wait on the account page until they are added.
 
@@ -64,7 +64,8 @@ On a new phone everybody arrives after signing in. A game that has not finished 
 
 `dist/family-ages.mjs` is the one place where players, the account and the age question meet.
 
-- Only somebody in the group `grown` (16 and over) is offered the sign-in. Whoever has not been asked gets the sum first, or the age question if `createAges({ask})` is given one.
+- Only somebody in the group `grown` (16 and over) is offered the sign-in. No answer is no yes: with `createAges({ask})` the age question comes first, without it there is no sign-in.
+- If somebody under 16 was on the device before that player, a "grown-up" who came later may be the same child with another answer. They can sign in to an account that exists, which takes the grown-up's mailbox, but not start one. So a family begins on the grown-up's own phone, and the children's tablet joins afterwards.
 - A player under 13 starts at "only on this device" and goes up only when the grown-up chooses it. They never join by themselves. The same goes for players nobody has asked yet, once the account is set up.
 - The age group is never sent. On another device the question comes again.
 
@@ -92,9 +93,14 @@ On a new phone everybody arrives after signing in. A game that has not finished 
 | A stranger calls the functions | Only `authenticated` may. The account is taken from the signed token, never from the request. Tables have row level security without policies and no rights for the browser |
 | A neighbor guesses a player's id | Every query is bound to the account. Tested |
 | The token of a deleted account or after signing out (valid up to an hour by itself) | Every call looks up the account and the sign-in first, so both end at once |
-| A stolen sign-in | Supabase can only end sign-ins by age on the Pro plan. So the SQL does it: 90 days after signing in, every call answers "sign in again". The game stays on the device and a new code brings it back. To change it, change `90 days` in `private.family_owner()` |
-| Guessing codes, flooding somebody with mail | The limits of Supabase Auth: per address, per network address and per project |
-| Filling the database | 6 players, 24 with removed ones, 12 MB for a household, 20 new games a day, and no new games above 420 MB in total. Many accounts could still reach that; then nobody can add a new game until it is cleared |
+| A token read once, used to set a password for later | Only a sign-in by code counts (`amr` in the token). Passwords, sign-up with a password and a renewed password sign-in open nothing. Tried against the real Auth server with `tools/auth-server-check.cjs` |
+| The same, to move the account to another address | "Secure email change" (on by default) needs a code from the old mailbox too. It has to stay on |
+| Somebody has the sign-in of a device | "Sign out on every device" ends all of them at once. If somebody set a password, it may ask for a new sign-in first |
+| A stolen sign-in that nobody notices | Supabase can only end sign-ins by age on the Pro plan. So the SQL does it: 90 days after signing in, every call answers "sign in again". The game stays on the device and a new code brings it back. To change it, change `90 days` in `private.family_owner()` |
+| Guessing codes | Wrong guesses never use a code up (tried). So 8 digits, 10 minutes, and the limit of Supabase per network address |
+| Flooding somebody with mail, or using up everybody's mails for the hour | **Partly open.** One a minute for each address and a limit for each network address, but 30 requests are enough for the default hourly limit of the project. Raise it to what the mail service allows. CAPTCHA would close it and needs work in the game first |
+| Finding out whether an address has an account | **Open, and Supabase's behavior.** Asked not to create an account, it answers differently for an address it does not know |
+| Filling the database | 6 players, 24 with removed ones, 12 MB for a household, 20 new games a day, and a stop in three steps as the database fills: new games at 420 MB, second and third copies at 440, everything at 470. Many accounts could still reach that; then nobody can add a new game until it is cleared |
 | A nickname with code in it | Cleaned on the device, checked by the server, always shown as text |
 | Another page under `nullableninja.github.io` | **Open.** All pages of that address share one storage, so each of them could read the tokens. Put nothing there that you do not trust. An address of its own for the game closes this, but browsers would then start with empty storage, so it needs a plan for moving saves |
 | Somebody who has the device | Can play as anybody and, past the sum, open the account page. Deleting there cannot be undone |
@@ -109,7 +115,7 @@ This is not legal advice. Before the sign-in goes public, have somebody who know
 - **With an account** the address is the grown-up's. A player's game is linked to it, so it is personal data, even without a nickname. That is why the nickname is a separate yes, why there are no ads, no tracking and no sharing, and why deleting is inside the game.
 - **Not solved:** whether a code by email and a tick count as the consent the rules ask for. COPPA has its own list of accepted ways. That question is for a lawyer.
 - **Missing and needed before going public:** a privacy page that says who runs the game, what is kept, for how long, who processes it (Supabase, the mail service), and how to reach you. The sign-in page should link to it.
-- Kept until deleted: the address and the games. Taken out: 30 days, then deleted the next time the account is opened. An account that is never opened again is not cleaned up by itself. Backups of the database, if your plan has them, hold deleted data until they expire.
+- Kept until deleted: the address and the games. Taken out: 30 days, or at once with "Delete now". Whatever is over is deleted as soon as anybody opens any account. An account that is never opened again is not cleaned up by itself. Deleting the account also clears the log of Supabase Auth in the database, which names the address. The mail service, Supabase's own technical logs and backups, if your plan has them, keep it for a while. The privacy page has to say so. A copy saved with a save code from before is not part of the account and is deleted separately.
 
 ## What the owner has to set up
 
@@ -118,7 +124,7 @@ Nothing here has been applied. Menu names are from the Supabase documentation as
 1. **A domain you can send mail from.** An address at `github.io` cannot send mail.
 2. **A mail service with SMTP.** Supabase names Resend, AWS SES, Postmark, SendGrid, ZeptoMail and Brevo. Add the SPF, DKIM and DMARC records it gives you to the domain. Turn click and open tracking off. Supabase's own mail service only writes to members of your team, so it is good for a first try with your own address and for nothing else.
 3. **Authentication > SMTP:** turn on custom SMTP with host, port, user, password, sender address (for example `no-reply@your-domain`) and sender name.
-4. **Authentication > Sign In / Providers > Email:** email on, **Confirm email** on, new sign-ups allowed, code expiry 3600 seconds or less. If there is a setting for the length of the code, choose 6. The game accepts 6 to 8.
+4. **Authentication > Sign In / Providers > Email:** email on, **Confirm email** on, new sign-ups allowed, **Secure email change** on, code length **8**, code expiry **600** seconds. The game accepts 6 to 8 digits.
 5. **Authentication > Email Templates:** change **both** "Magic link or OTP" and "Confirm sign up". The second is what a new address gets. Use `{{ .Token }}` and take `{{ .ConfirmationURL }}` out, because mail scanners open links and use the code up:
    ```html
    <h2>Your code: {{ .Token }}</h2>
@@ -126,7 +132,7 @@ Nothing here has been applied. Menu names are from the Supabase documentation as
    ```
    On the Free plan, projects created since 3 June 2026 can only change templates after step 3.
 6. **Authentication > URL Configuration:** Site URL `https://nullableninja.github.io/DOMT/`. No redirect addresses are needed.
-7. **Authentication > Rate Limits:** look at emails per hour. Keep it low at first. It also limits how many families can sign in within an hour.
+7. **Authentication > Rate Limits:** raise emails per hour to what the mail service can send. At the default of 30, one person can use up the hour for everybody.
 8. Leave **off:** anonymous sign-ins, phone, other providers, CAPTCHA (the game does not send a CAPTCHA token, so nobody could sign in).
 9. **SQL editor:** run `cloud/0004-accounts.sql` once. It needs `public-schema.sql`, which is live, and not `0002` or `0003`; those may come before, later or never. It stops with a message, and changes nothing, if something it needs is missing.
 10. **The privacy page** from above, and its link on the sign-in page (`start()` in `dist/family-ui.mjs`).
@@ -143,6 +149,7 @@ Nothing here has been applied. Menu names are from the Supabase documentation as
 | `node people-test.mjs`, `node family-test.mjs` | Storage, tokens |
 | `node tools/people-check.cjs dist <older dist>` | Profiles in a browser, with an older version on the same storage |
 | `psql -v ON_ERROR_STOP=1 -d domt_test -f cloud/accounts-test.sql` | The SQL on `public-schema.sql` alone, then `0002` and `0003` on top. `accounts-late-test.sql` is the other order. Each needs a fresh `domt_test` |
+| `node tools/auth-server-check.cjs <auth> <source>` | Attacks on the account against the real Supabase Auth server and a small mail server, all on this machine |
 | `node tools/accounts-check.cjs dist` | The whole way in browsers against that Postgres. Mail and tokens are a stand-in, so **a real email has never been sent** |
 
 ## Merging with `claude/first-start`

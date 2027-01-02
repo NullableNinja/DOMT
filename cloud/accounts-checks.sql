@@ -3,6 +3,7 @@
 create schema auth;
 create table auth.users(id uuid primary key, email text);
 create table auth.sessions(id uuid primary key default gen_random_uuid(), user_id uuid not null references auth.users on delete cascade, created_at timestamptz default now());
+create table auth.audit_log_entries(id uuid primary key default gen_random_uuid(), payload json);
 alter table auth.users enable row level security;
 create function auth.jwt() returns jsonb language sql stable as $$ select nullif(current_setting('request.jwt.claims', true), '')::jsonb $$;
 create function auth.uid() returns uuid language sql stable as $$ select (auth.jwt()->>'sub')::uuid $$;
@@ -38,9 +39,9 @@ begin
  -- A token without a person, for somebody unknown, and an anonymous one.
  perform set_config('request.jwt.claims', '', true); assert public.domt_family()->>'error' = 'login';
  perform set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-00000000000f"}', true); assert public.domt_family()->>'error' = 'login'; assert public.domt_family_person('aaaaaaaa', 1)->>'error' = 'login';
- perform set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-00000000000a","session_id":"00000000-0000-0000-0000-00000000000a","is_anonymous":true}', true); assert public.domt_family()->>'error' = 'login';
+ perform set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-00000000000a","session_id":"00000000-0000-0000-0000-00000000000a","amr":[{"method":"otp"}],"is_anonymous":true}', true); assert public.domt_family()->>'error' = 'login';
 
- perform set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-00000000000a","session_id":"00000000-0000-0000-0000-00000000000a"}', true);
+ perform set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-00000000000a","session_id":"00000000-0000-0000-0000-00000000000a","amr":[{"method":"otp","timestamp":1}]}', true);
  v := public.domt_family(); assert v->>'names' = 'false' and json_array_length(v->'people') = 0, v::text;
  -- A nickname does not get in without a yes.
  v := public.domt_family_person('aaaaaaaa', 13, 'Mia'); assert v->>'ok' = 'true' and v->>'named' = 'false', v::text;
@@ -65,12 +66,12 @@ begin
  v := public.domt_family(); assert v#>>'{people,0,highest}' = '5' and v#>>'{people,0,revision}' = '5', v::text;
 
  -- The neighbors see nothing of it and cannot reach it by knowing the id.
- perform set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-00000000000b","session_id":"00000000-0000-0000-0000-00000000000b"}', true);
+ perform set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-00000000000b","session_id":"00000000-0000-0000-0000-00000000000b","amr":[{"method":"otp","timestamp":1}]}', true);
  assert json_array_length(public.domt_family()->'people') = 0; assert public.domt_family_load('aaaaaaaa')->>'error' = 'left'; assert public.domt_family_store('aaaaaaaa', 5, '{"highest":1,"version":2}')->>'error' = 'left';
  assert public.domt_family_remove('aaaaaaaa')->>'error' = 'missing';
  -- The same id in two households is two players.
  perform public.domt_family_person('aaaaaaaa', 2); perform public.domt_family_store('aaaaaaaa', 0, '{"highest":77,"version":2}');
- perform set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-00000000000a","session_id":"00000000-0000-0000-0000-00000000000a"}', true); assert public.domt_family_load('aaaaaaaa')#>>'{save,highest}' = '5';
+ perform set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-00000000000a","session_id":"00000000-0000-0000-0000-00000000000a","amr":[{"method":"otp","timestamp":1}]}', true); assert public.domt_family_load('aaaaaaaa')#>>'{save,highest}' = '5';
 
  -- Six players. One leaves and comes back.
  for i in 2..6 loop assert public.domt_family_person('aaaaaaa' || i, i)->>'ok' = 'true'; end loop;
@@ -80,6 +81,8 @@ begin
  perform public.domt_family_remove('aaaaaaa7'); assert public.domt_family_remove('aaaaaaaa', true)->>'ok' = 'true'; assert public.domt_family_load('aaaaaaaa')#>>'{save,highest}' = '5', 'Back with the save';
  reset role; update private.family_people set gone = gone - 2592000001 where person = 'aaaaaaa7'; set local role authenticated;
  perform public.domt_family(); reset role; assert not exists (select from private.family_people where person = 'aaaaaaa7'), 'Thirty days are over';
+ -- Delete now: only for somebody who was taken out, and only in one's own household.
+ set local role authenticated; assert public.domt_family_forget('aaaaaaa5')->>'error' = 'missing', 'Still in the household'; perform public.domt_family_remove('aaaaaaa5'); assert public.domt_family_forget('aaaaaaa5')->>'ok' = 'true'; assert public.domt_family_remove('aaaaaaa5', true)->>'error' = 'missing'; perform public.domt_family_person('aaaaaaa5', 5); reset role;
  -- One household cannot fill the database.
  set local role authenticated;
  for i in 2..6 loop perform public.domt_family_store('aaaaaaa' || i, 0, big); v := public.domt_family_store('aaaaaaa' || i, 1, big); end loop;
@@ -92,13 +95,19 @@ begin
  -- Signing out counts at once, somebody else's sign-in does not help, and 90 days are the end.
  set local role authenticated;
  perform set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-00000000000a"}', true); assert public.domt_family()->>'error' = 'login', 'No sign-in named';
- perform set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-00000000000a","session_id":"00000000-0000-0000-0000-00000000000b"}', true); assert public.domt_family()->>'error' = 'login', 'A sign-in of the neighbors';
- perform set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-00000000000a","session_id":"00000000-0000-0000-0000-00000000000a"}', true); assert public.domt_family()->>'error' is null;
+ perform set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-00000000000a","session_id":"00000000-0000-0000-0000-00000000000b","amr":[{"method":"otp","timestamp":1}]}', true); assert public.domt_family()->>'error' = 'login', 'A sign-in of the neighbors';
+ perform set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-00000000000a","session_id":"00000000-0000-0000-0000-00000000000a","amr":[{"method":"otp","timestamp":1}]}', true); assert public.domt_family()->>'error' is null;
+ foreach who in array array['', ',"amr":[]', ',"amr":null', ',"amr":["otp"]', ',"amr":[{"method":"password"}]', ',"amr":[{"method":"recovery"},{"method":"totp"}]'] loop
+  perform set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-00000000000a","session_id":"00000000-0000-0000-0000-00000000000a"' || who || '}', true); assert public.domt_family()->>'error' = 'login', 'Signed in without a code: ' || who;
+ end loop;
+ perform set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-00000000000a","session_id":"00000000-0000-0000-0000-00000000000a","amr":[{"method":"otp","timestamp":1}]}', true);
  reset role; update auth.sessions set created_at = now() - interval '91 days' where user_id::text like '%a'; set local role authenticated; assert public.domt_family()->>'error' = 'login', 'Ninety days are over';
  reset role; update auth.sessions set created_at = now() where user_id::text like '%a';
 
  -- Delete everything.
+ insert into auth.audit_log_entries(payload) values ('{"actor_id":"00000000-0000-0000-0000-00000000000a","actor_username":"a@example.com"}'), ('{"actor_id":"00000000-0000-0000-0000-000000000000","actor_username":"A@example.com"}'), ('{"actor_id":"00000000-0000-0000-0000-00000000000b","actor_username":"b@example.com"}');
  set local role authenticated; assert public.domt_family_delete()->>'ok' = 'true'; assert public.domt_family()->>'error' = 'login', 'The old token opens nothing'; assert public.domt_family_person('aaaaaaaa', 1)->>'error' = 'login'; reset role;
+ assert (select count(*) from auth.audit_log_entries) = 1 and not exists (select from auth.audit_log_entries where payload::text ilike '%a@example.com%'), 'The log still names the address';
  assert (select count(*) from auth.users) = 1 and (select count(*) from auth.sessions) = 1;
  assert not exists (select from private.families where owner::text like '%a') and not exists (select from private.family_people where owner::text like '%a') and not exists (select from private.family_saves where owner::text like '%a');
  assert (select count(*) from private.family_saves) = 1, 'The neighbors keep theirs';
