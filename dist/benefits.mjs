@@ -9,6 +9,7 @@ import {isOpen} from './schedule.mjs';
 import {markCoins} from './coins.mjs';
 import {prepCase,validCase,keepsCase,hasRose,markItems} from './caseweek.mjs';
 import {dealLadder} from './ladder.mjs';
+import {mayAdd,mayFind} from './marks.mjs';
 
 export const dies=['Paid in confetti','The missing staple','Recycled memo','Red tape','Carbon copy','Office party'];
 // The Shredder ran in three-day turns until the Case of the Week took over. Its records stay.
@@ -88,7 +89,8 @@ function gild(b,seed){
  return true;
 }
 export function openCase(s,b,assist=false){
- deal(s,b,assist);markItems(s,b);
+ deal(s,b,assist);
+ if(mayAdd(s,b,'item'))markItems(s,b);
 }
 function deal(s,b,assist){
  if(s.mode!=='journey'||s.stars[b.level])return;
@@ -96,8 +98,9 @@ function deal(s,b,assist){
   const extra=assistTier(s,b.level);
   if(extra){freeRetry(b,extra);s.benefits.help.used++}
  }
- if(b.level>=4&&b.level%4===0)gild(b,b.rng);
- markCoins(b);dealLadder(s,b);
+ if(b.level>=4&&b.level%4===0&&mayAdd(s,b,'gold'))gild(b,b.rng);
+ if(mayAdd(s,b,'coin'))markCoins(b);
+ dealLadder(s,b);
 }
 export function collectBenefits(s,next,frames){
  if((s.mode!=='journey'||s.stars[next.level])&&!next.benefitDemo)return '';
@@ -118,7 +121,7 @@ export function collectBenefits(s,next,frames){
  }
  if(!foil.length&&next.level>=4&&next.status==='playing'&&next.turn>0&&frames.some(f=>f.kind==='clear')){
   const seed=(next.rng^Math.imul(next.turn,0x9e3779b1))>>>0;
-  if(seed%17===0&&gild(next,seed>>>5)&&loud('gold'))notes.push('Golden Paper! Match the starred shape.');
+  if(seed%17===0&&mayFind(s,next)&&gild(next,seed>>>5)&&loud('gold'))notes.push('Golden Paper! Match the shiny one.');
  }
  return notes.join('  •  ');
 }
