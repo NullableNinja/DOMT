@@ -1,5 +1,5 @@
 // node newcomer-test.mjs [build]     (another checkout's folder, to compare. Then it only prints.)
-// What is new between 295 and 2,000 for people who are at level 1, 30, 58, 100, 250 or 300 today: those who
+// What is new between 295 and 2,000 for people who are at level 1, 30, 58, 100, 250 or 300 today, or further in with an older save: those who
 // learned at the new pace, and those who bring a save from an older version. Cards open as in dist/app.mjs:
 // two at most, and a boss's own card leaves no room for a rule.
 // Where the older boards begin, it also counts how many rules are still waiting there. That step has to go too.
@@ -9,7 +9,7 @@ import {resolve} from 'node:path';
 const other=process.argv[2],root=pathToFileURL(resolve(other||import.meta.dirname)+'/dist/').href,load=f=>import(root+f+'.mjs');
 const [{makeLevel,OBSTACLES},{init},{encounterKeys},{lessonDue},{quietKey},{newFold},{rules,volumeRules,SETTLED}]=await Promise.all(['engine','progress','training','schedule','labels','curriculum','arrivals'].map(load));
 // A volume's quick puzzle explains itself on its own level card, every time.
-const RULES=new Set(rules.map(([,r])=>r==='flap'?'fold':r)),QUICK=new Set(volumeRules.map(([,r])=>r)),STARTS=[1,30,58,100,250,300];
+const RULES=new Set(rules.map(([,r])=>r==='flap'?'fold':r)),QUICK=new Set(volumeRules.map(([,r])=>r)),STARTS=[1,30,58,100,250,300],LATE=[700,1200,1600];
 const save=(highest,seen={})=>init({version:2,mode:'journey',coins:180,highest,stars:Object.fromEntries(Array.from({length:highest-1},(_,i)=>[i+1,2])),streak:0,boosts:{cut:3,cross:2,prism:1},companions:{0:1},equipped:0,
  settings:{theme:'dark',musicVolume:30,soundVolume:50},stamps:{},finds:{},seen,records:{},certified:{}});
 // Opens one level the way the game does. Returns the rules that are new, and those its card explains.
@@ -25,9 +25,9 @@ function open(s,level){
  return {level,fresh,told:fresh.filter(k=>shown.includes(k))};
 }
 const rows=[],sum=x=>x.at.reduce((n,d)=>n+d.fresh.length,0);
-for(const [who,old] of [['learned at the new pace',false],['older save',true]])for(const start of STARTS){
+for(const [who,old] of [['learned at the new pace',false],['older save',true]])for(const start of old?[...STARTS,...LATE]:STARTS){
  if(old&&start===1)continue;
- const s=save(old?start:1,old?{'fold-book':true}:{}),days=[];
+ const s=save(old?start:1,old?{'fold-book':true,...Object.fromEntries(volumeRules.filter(([n])=>n<start).map(([,r])=>['quick '+r,true]))}:{}),days=[];
  for(let l=old?start:1;l<=3000;l++)days.push(open(s,l));
  const look=(a,b)=>{const at=days.filter(d=>d.level>=a&&d.level<=b&&d.fresh.length),gaps=at.slice(1).map((d,i)=>d.level-at[i].level);
   return {at,gap:Math.min(...gaps),most:Math.max(0,...at.map(d=>d.fresh.length)),untold:at.flatMap(d=>d.fresh.filter(k=>!d.told.includes(k)).map(k=>k+' '+d.level))}};

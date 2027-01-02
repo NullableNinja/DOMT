@@ -91,7 +91,7 @@ const old=newSave({highest:19,seen:{crate:true},stars:stars(19)});
 for(const id of ['book','copy','accordion','tear'])assert(old.seen['fold-'+id],id);
 assert(!old.seen['fold-fusion']);
 assert(foldOpen('copy',19,old.seen)&&!foldOpen('copy',11,old.seen)&&!foldOpen('fusion',100,old.seen));
-for(const highest of [30,96,700]){
+for(const highest of [30,96,700,1300,1600]){
  // Somebody on the last release, whose tips were off or reset.
  const s=newSave({highest,seen:{'fold-book':true},stars:stars(highest)});
  for(const [id,n] of Object.entries(formerFolds[1]))assert.equal(foldOpen(id,highest,s.seen),n<=highest,id+' at '+highest);

@@ -155,7 +155,7 @@ Quarter Turn | It clicks. Then it drips. | pinwheel | slime cache
 Night Off | The roof fell asleep. So did the moon. | moon | laminate envelope
 Front Page | Headline, picture, small print. File all of it. | sandwich | paperwork lanyard
 Letter Home | Folded, addressed and still wet. | plane | ink
-Wind Machine | Everybody blow! The sheet turns after every move. | pinwheel | ink corrugated | wind
+Wind Machine | Everybody blow! The sheet turns every third move. | pinwheel | ink corrugated | wind
 Signal Crew | Wave the flag. The pole is loaded with rockets. | flag | bubble mailbox
 Return Flight | A flock of envelopes. Every one wants a day off. | letters | ink
 Tail Wind | Hold on to the string. Every knot is a move. | kite | ink memo

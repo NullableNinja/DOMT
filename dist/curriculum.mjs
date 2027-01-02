@@ -1,4 +1,4 @@
-// The learning curve: what each level up to 1,000 uses, and how boards mix it.
+// The learning curve: what each level up to SETTLED uses, and how boards mix it.
 // What is new and when lives in arrivals.mjs. After a change run tune-curve.mjs and curve-test.mjs.
 import {BOSSES} from './office.mjs';
 import {rules,volumeRules,foldLevels,giftLevels,AIR,terrain,clash,alike,brings,thrown,castOf,AWAY,formerRules,formerFolds,formerGifts,FORMER_AIR} from './arrivals.mjs';
@@ -129,6 +129,9 @@ const ready=Object.fromEntries(rules.map(([level,rule])=>{
  const last=Math.max(level,...Object.entries(practice).filter(([,r])=>r===rule).map(([n])=>+n));
  return [rule,level>300?last+(17-last%10)%10:last];
 }));
+// How much there is to do in a drawing. Bubbles take each other along, and a few kinds fall to matches beside them.
+const quickly={bubble:.3,mailbox:.5,paperwork:1,contract:1,tape:1,ribbon:1.5,pod:1};
+const lasting=set=>Object.entries(set).reduce((n,[type,k])=>n+k*(quickly[type]??effort[type]??2),0)>=18;
 // From 1,001 on a volume's own rule opens every ten levels and has the seventh case, in turn with the older ones.
 // It gets two practices and a rest like everybody else, and only then something else on the same board.
 const BENEFITS=1001,MAIL=2001,own=volumeRules.map(([,r])=>r);
@@ -339,12 +342,12 @@ export function drawCurriculum({shapes,recipes,layouts,classic,filed=[],was=[],l
  // What a case asks for. Never the same job twice running, and the one that has waited longest goes first.
  // A letter per goal: c1 to c3 colors, o obstacles, p parcels, m stitches.
  const lastJob={c1o:9};
- function askFor(level,kind,types,land,all){
+ function askFor(level,kind,types,land,all,set){
   const extra=(land.includes('cargo')||all.includes('pod')?'p':'')+(land.includes('seams')?'m':''),first=kind==='debut',easy=first||['practice','rest','gift'].includes(kind);
   const fixed=extra.length+land.filter(r=>['flap','restore'].includes(r)).length,jobs=[];
   const add=(colors,clear,wait=0)=>{if(colors+clear+fixed&&colors+clear+fixed<=3)jobs.push({colors,clear,key:(colors?'c'+colors:'')+(clear?'o':'')+extra,wait})};
-  // A drawing is there to be cleared.
-  if(kind==='talk'){add(1,1);add(2,1);add(0,1)}
+  // A drawing is there to be cleared. One that is gone in six moves asks for some pieces as well.
+  if(kind==='talk'){add(1,1);add(2,1);if(lasting(set))add(0,1)}
   else if(types.length){
    add(1,1);
    if(!first&&!fixed)add(2,1);
@@ -398,7 +401,8 @@ export function drawCurriculum({shapes,recipes,layouts,classic,filed=[],was=[],l
    if(!found)throw Error('No sheet for level '+level);
    sheet={recipe,shape:found.s.id,moves:12,amount:0,colors:5,extra,seed:0,kind,fastener:fast};
    if(guest&&!extra)Object.assign(sheet,{set:{[guest]:6},amount:6,scenery:true});
-   if(mixed&&!guest)sheet.giftPower=['row','plane','bomb','col','kite','fan'][Math.floor(level/10)%6];
+   // Not a Popper or a Rocket beside the clips. One tap would finish the whole level.
+   if(mixed&&!guest)sheet.giftPower=(fast==='clips'?['plane','col','kite','fan']:['row','plane','bomb','col','kite','fan'])[Math.floor(level/10)%(fast==='clips'?4:6)];
   }else{
    const known=castOf(level).filter(r=>ready[r]<level),tactic=boss?tacticFor(level):null;
    const mine=boss?closure(bossRules((level/10-1)%BOSSES.length,finale(level),tactic)):[];
@@ -457,7 +461,7 @@ export function drawCurriculum({shapes,recipes,layouts,classic,filed=[],was=[],l
     sheet.bossHP=level===2000?430:late?330+Math.floor((level-BENEFITS)/100)*3:level===300?330:level===LAST?390:Math.min(330,({10:110,20:135,30:150,40:160,50:185}[level]||180+Math.floor(level/10)*3));
     if(tactic)sheet.tactic=tactic;
    }else{
-    Object.assign(sheet,askFor(level,kind,types,land,all));
+    Object.assign(sheet,askFor(level,kind,types,land,all,sheet.set));
     const many=sheet.collect;
     sheet.collection=(many>2?17:many>1?22:types.length||land.length?28:32)+Math.min(6,Math.floor(era*.7))-(level<=40?4:0)-(easy?4:0);
     const toys=['row','plane','bomb','prism',...Object.entries(giftLevels).filter(([n])=>n<level).map(([,p])=>p)];
