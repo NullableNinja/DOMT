@@ -1,4 +1,4 @@
-// Faces for a lost level. Coworkers with their own portraits look thoughtful. The others only have a
+// Faces for a lost level. Coworkers with their own portraits look shy. The others only have a
 // happy picture, so a small paper patch gives it other eyes and another mouth.
 import {bossArt,hasSheet} from './boss-art.mjs';
 const INK='#2a1a14';
@@ -23,4 +23,7 @@ export const downcast=(id,draw)=>{
  const art=draw(id);if(!Object.hasOwn(FACES,id))return art;
  return art.replace('class="creature','class="creature gl-face').replace(/<\/span>$/,'<svg class="gl-patch" viewBox="0 0 100 100" aria-hidden="true">'+FACES[id]+'</svg></span>');
 };
-export const glumMate=(id,draw,{dress,name=''}={})=>hasSheet(id)?bossArt(id,draw(id),{pose:'thoughtful',set:'portrait',name}):+id===0&&dress?dress(i=>downcast(i,draw)):downcast(id,draw);
+// Nobody judges the player. The shy face says that it happens to all of us, a raised brow would say "you did
+// badly" and a laugh would mock. Dusty is the exception: those big eyes are the kindest picture there is.
+export const kindMood=id=>+id===14?'thoughtful':'embarrassed';
+export const glumMate=(id,draw,{dress,name=''}={})=>hasSheet(id)?bossArt(id,draw(id),{pose:kindMood(id),set:'portrait',name}):+id===0&&dress?dress(i=>downcast(i,draw)):downcast(id,draw);

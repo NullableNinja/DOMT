@@ -55,7 +55,7 @@
 .down>.bm-room{background:radial-gradient(circle at 60% 76%,#fff6 0,#fff0 46%),#0e8276}
 .bm-man{--man:min(80vw,36svh);will-change:transform;--sg:var(--man);--sg-foot:46svh;position:absolute;display:block;width:var(--man);height:var(--man);transform-origin:50% 190%}
 /* One dark line round the white edge is enough at this size, and cheap enough for a slow phone. */
-.bm .sg-front{filter:drop-shadow(3px 0 0 #fffaf0) drop-shadow(-3px 0 0 #fffaf0) drop-shadow(0 3px 0 #fffaf0) drop-shadow(0 5px 3px #0e071380)}.bm .sg-back{display:none}
+.bm .sg-front>*{filter:drop-shadow(3px 0 0 #fffaf0) drop-shadow(-3px 0 0 #fffaf0) drop-shadow(0 3px 0 #fffaf0) drop-shadow(0 5px 3px #0e071380)}.bm .sg-back{display:none}
 /* From top to bottom: he, his name, the stamp, the coworker, the coworker's name. Nothing lies on anybody. */
 .up>.bm-man{left:4vw;top:2.5svh}.down>.bm-man{right:3vw;bottom:7.5svh}
 .bm-name{position:absolute;z-index:2;padding:12px 30px 8px;background:#fff6e2;color:#2c1626;font:900 clamp(20px,min(7.2vw,4.1svh),34px)/1 var(--title-font);white-space:nowrap;clip-path:polygon(0 0,100% 0,calc(100% - 13px) 50%,100% 100%,0 100%,13px 50%);transform:rotate(-4deg)}

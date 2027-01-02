@@ -33,8 +33,8 @@ const ACTS={
  cheer:{rise:[[1,0],[-.11,.5],[.04,.74],[0,1]],ms:430,tilt:[0,-9,8,-5,3,0],sway:880,turn:470},
  // Up and there.
  up:{rise:[[1,0],[-.05,.7],[0,1]],ms:360,tilt:[0,-4,3,0],sway:520},
- // A look over the edge first, then all the way.
- peep:{rise:[[1,0],[.6,.3],[.6,.55],[-.03,.86],[0,1]],ms:900,tilt:[0,5,-3,0],sway:760}
+ // A look over the edge first, then all the way, with the head to the side of the button.
+ peep:{rise:[[1,0],[.6,.3],[.6,.55],[-.03,.86],[0,1]],ms:900,tilt:[0,4,-10,-6],sway:760}
 };
 // Comes up from behind whatever stands in front of it. Gives back how long it takes.
 export function onStick(pup,{act='up',at=0,moving=true}={}){
@@ -74,17 +74,18 @@ function garland(stage,end,wide){
  const low=wideScreen(),knot=low?-48:-57,side=low?-64:-84,mid=wide/2,sag=8,y=x=>{const t=x<mid?x/mid:(wide-x)/mid;return side+(knot-side)*t+sag*4*t*(1-t)};
  const half=(a,b)=>'M'+a+' '+side+'Q'+(a+b)/2+' '+((side+knot)/2+sag*2)+' '+b+' '+knot;
  stage.querySelector('.sg-twine').innerHTML='<svg width="'+wide+'" height="100" viewBox="0 -100 '+wide+' 100" fill="none" stroke-linecap="round">'+TWINE(half(-2,mid))+TWINE(half(wide+2,mid))+'<path d="M'+(mid-3)+' '+knot+'q-13 3-11 13M'+(mid+3)+' '+knot+'q12 2 12 11" stroke="#1d1220" stroke-width="4.6"/><path d="M'+(mid-3)+' '+knot+'q-13 3-11 13M'+(mid+3)+' '+knot+'q12 2 12 11" stroke="#e9d3a4" stroke-width="2.3"/><ellipse cx="'+mid+'" cy="'+knot+'" rx="9" ry="5.5" fill="#e9d3a4" stroke="#1d1220" stroke-width="1.5"/></svg>';
- const row=end.querySelector('.dk-stars');
- for(const star of row.children){
-  const x=row.offsetLeft+star.offsetLeft+star.offsetWidth/2,top=row.offsetTop+star.offsetTop+(low?-6:4)+star.offsetWidth*.03;
+ // All places first, then all changes: the page is laid out once.
+ const row=end.querySelector('.dk-stars'),left=row.offsetLeft,over=row.offsetTop,places=[...row.children].map(star=>({star,x:left+star.offsetLeft+star.offsetWidth/2,w:star.offsetWidth,top:over+star.offsetTop+(low?-6:4)}));
+ for(const {star,x,w,top} of places){
   let line=star.querySelector('.sg-line');if(!line){line=document.createElement('i');line.className='sg-line';star.prepend(line)}
-  const long=Math.max(6,top-y(x)+star.offsetWidth*.06);line.style.height=long+'px';star.style.transformOrigin='50% '+-(long-star.offsetWidth*.09).toFixed(1)+'px';
+  const long=Math.max(6,top-y(x)+w*.09);line.style.height=long.toFixed(1)+'px';star.style.transformOrigin='50% '+(w*.09-long).toFixed(1)+'px';
  }
 }
 // A phone held sideways: little room above the sheet. As in desk.css.
 const wideScreen=()=>innerHeight<=520&&innerWidth>=innerHeight;
 function mount(root,cls,inside){
- const end=root.querySelector('.dk-end'),box=end?.parentElement;if(!end||box.querySelector('.sg-stage'))return null;
+ // Another sheet may have taken the place of the one that was meant.
+ const end=root.querySelector(cls==='win'?'.dk-end.win:has(.dk-stars)':'.dk-end.loss'),box=end?.parentElement;if(!end||box.querySelector('.sg-stage'))return null;
  const stage=document.createElement('div');stage.className='sg-stage '+cls;stage.setAttribute('aria-hidden','true');stage.innerHTML=inside;box.prepend(stage);
  // No room above the sheet, no stage: then everything is as it was before.
  const lay=()=>{
