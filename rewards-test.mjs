@@ -10,7 +10,7 @@ import {makeLevel,extendBoard,finale,legalMoves,move} from './dist/engine.mjs';
 import {encodeSave,readSave} from './dist/transfer.mjs';
 import {ballArt,ballButton,ballRow,caughtRow,keepRow} from './dist/ball.mjs';
 import {aboutRow} from './dist/streak-ui.mjs';
-import {SET_IDS,albumPage,setPage,setTop,parseSet,countSet,rewardState,claimSet,rewardsReady,ownedItems,queueFinds,nextFind,dropFind,foundCard,itemTarget,itemCard} from './dist/collect.mjs';
+import {SET_IDS,albumPage,setPage,setTop,parseSet,countSet,rewardState,claimSet,rewardsReady,ownedItems,queueFinds,nextFind,dropFind,foundCard,itemTarget,itemCard,findsUnseen,seeSet} from './dist/collect.mjs';
 import {LOST,lostArt} from './dist/lostart.mjs';
 import {PAPERS,OUTFITS,MOVE_PRICES,movePrice,offersMoves,buyMoves,buy,usePaper,paperOf,owns,ownMoves,validRewards,keepsRewards} from './dist/spend.mjs';
 import {waresPage,wareCard} from './dist/wares.mjs';
@@ -96,6 +96,15 @@ assert.equal(closedFeature(fresh(5,{schedule:{open:{}}}),{action:'collection'})?
  assert.deepEqual(s.rewards.waiting,['gold-5','medals-4']);assert.deepEqual((await roundtrip(s)).rewards.waiting,s.rewards.waiting);
  assert.match(foundCard(s,'gold-5',draw),/You found this![^]*6 of 6[^]*Set finished!/);assert.ok(claimSet(s,'gold'));
  dropFind(s,'gold-5');assert.equal(nextFind(s),'medals-4');dropFind(s,'medals-4');assert.equal(s.rewards.waiting,undefined);}
+// Finds that wait are a dot in their place. Opening their set is looking, and takes nothing away.
+{const s=fresh(300);s.stamps={...s.stamps,1:900,12:900};s.medals={...s.medals,1:true,4:true};s.rewards={...s.rewards,waiting:['medals-1','stamps-12','medals-4','stamps-1','gold-77']};
+ const owned=[...ownedItems(s)],coins=s.coins,boosts=JSON.stringify(s.boosts);assert.equal(findsUnseen(s),4);
+ const tile=(id,html=albumPage(s,draw))=>html.split('<button').find(x=>x.includes('data-id="'+id));
+ assert.match(tile('medals'),/cl-dot/);assert.match(tile('stamps-0')||tile('stamps-'),/cl-dot|Reward!/);assert.doesNotMatch(tile('gold'),/cl-dot/);
+ seeSet(s,'medals');assert.deepEqual(s.rewards.waiting,['stamps-12','stamps-1','gold-77']);assert.doesNotMatch(tile('medals'),/cl-dot/);
+ seeSet(s,'stamps-0');assert.deepEqual(s.rewards.waiting,['stamps-12','gold-77']);seeSet(s,'stamps-2');assert.equal(findsUnseen(s),0);assert.equal(nextFind(s),null,'nothing is shown a second time');
+ assert.deepEqual([...ownedItems(s)],owned);assert.equal(s.coins,coins);assert.equal(JSON.stringify(s.boosts),boosts);assert.ok(validRewards(s));
+ const q=queueFinds(s,new Set(owned));assert.equal(nextFind(s),null);assert.equal(q.size,owned.length)}
 // Features nobody has met stay quiet.
 {const s=fresh(12,{schedule:{open:{}}}),seen=ownedItems(s);s.medals={...s.medals,0:true};queueFinds(s,seen);assert.equal(s.rewards,undefined);assert.equal(dies.length,6)}
 // A win with bought moves files one star and still counts toward the ball.

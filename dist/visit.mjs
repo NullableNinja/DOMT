@@ -15,10 +15,10 @@ const EVERY=2;
 export const backlog=(f,highest)=>!!f&&highest>f.at+LATE;
 export function createVisit({version,highest,store,now=Date.now,key=KEY}){
  const disk=()=>store||globalThis.localStorage,mine=version.split('.').slice(0,2).join('.');
- let told=false,left=0,fresh=false,since=EVERY;
+ let told=false,ended=false,left=0,fresh=false,since=EVERY;
  const note=()=>{fresh=false;try{disk().setItem(key,mine+' '+since)}catch{}};
  // since: visits begun since news last took the place of a note.
- const begin=()=>{told=false;since=Math.min(EVERY,since+1);if(!fresh)note()};
+ const begin=()=>{told=ended=false;since=Math.min(EVERY,since+1);if(!fresh)note()};
  try{const [was,n='']=(disk().getItem(key)||'').split(' ');fresh=was!==mine;if(!fresh){if(/^\d$/.test(n))since=+n;begin()}}catch{}
  if(highest<=1)note();
  return {
@@ -27,8 +27,11 @@ export function createVisit({version,highest,store,now=Date.now,key=KEY}){
   took(instead=false){told=true;if(instead){since=0;note()}},
   // May it even take the place of a level's own note?
   over:()=>!fresh&&!told&&since>=EVERY,
+  // May something old and small come up, like a medal from weeks ago? Only after a level, and only on a visit
+  // that has nothing else to say.
+  quiet:()=>ended&&!fresh&&!told,
   // A level, a bonus stage or a room has ended, won or lost.
-  played(){if(fresh)note()},
+  played(){ended=true;if(fresh)note()},
   // The page went out of sight, or came back.
   hidden(){left=now()},
   back(){if(left&&now()-left>=AWAY)begin();left=0},
