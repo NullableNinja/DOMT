@@ -102,6 +102,8 @@ export function createAudio(settings,report){
  }
  const scale=()=>musicOn()?keyOf(tuneOf(current()),theme):'open';
  const sing=notes=>{for(const note of notes)play(...note)};
+ // Notes written elsewhere, for this pack and in the key of the music. See payoff-sounds.mjs.
+ const notes=write=>sing(write(packOf(current()),scale()));
  function cue(kind,chain=1){
   const pack=packOf(current()),own=newsNotes(pack,scale(),kind,chain)||packCue(pack,kind,chain,scale());
   if(own){sing(own);return}
@@ -196,5 +198,5 @@ export function createAudio(settings,report){
  for(let event of ['pointerdown','keydown','click'])document.addEventListener(event,e=>{
   if(e.isTrusted&&(!ctx||ctx.state!=='running'))unlock();
  },true);
- return {unlock,preview,update,cue,match,land,powers,intensify,scene(boss,quiet=false,chapter=0){theme=boss?'guardian':['meadow','ink','sky','ink','sky','snow'][chapter%6]||'meadow';ducked=quiet;update()},pause(on){paused=on;endSample();update()}};
+ return {unlock,preview,update,cue,match,land,notes,powers,intensify,scene(boss,quiet=false,chapter=0){theme=boss?'guardian':['meadow','ink','sky','ink','sky','snow'][chapter%6]||'meadow';ducked=quiet;update()},pause(on){paused=on;endSample();update()}};
 }

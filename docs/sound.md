@@ -7,6 +7,7 @@ Settings offers three sound packs (Paper, Arcade, Soft) and three music styles (
 | `synth.mjs` | Makes samples: struck tones, slides and filtered noise. No browser needed. |
 | `soundpacks.mjs` | Arcade and Soft voices, the cue table and the level trims. |
 | `band.mjs` | The Lo-fi and Jazz scores, instruments and live player. |
+| `payoff-sounds.mjs` | The notes of a win: stings, stars, spare moves, coins and the slam. `payoff.mjs` decides when they start. |
 | `sound-picker.mjs`, `sound.css` | The buttons in Settings. |
 | `audio.mjs` | Chooses between files and synthesis, and handles pause, mute, volume and previews. |
 
@@ -22,6 +23,7 @@ Settings offers three sound packs (Paper, Arcade, Soft) and three music styles (
 - `audio.mjs` lets 14 sounds run at once, and 18 if they are loud ones. The same sound twice in 20 ms plays once.
 - `node tools/listen.mjs folder` needs ffmpeg. It measures pitch and loudness of every step and writes WAV files to listen to. All 48 steps are within 0.05 semitones and 1 dB.
 - `TRIM` matches the loudest 100 ms of every cue to Paper, with an ear-weighted (BS.1770) meter. Music averages about -22 dB, like the Office loops.
+- The notes of a win use the same five notes, so they fit the music in both keys. A desk result with stars plays them in place of `win`, whose recording is in another key. Two groups never start within 50 ms of each other. The Paper stamp takes 0.3 seconds to hit, so the slam starts early.
 - The band schedules 1.6 seconds ahead, stops when the page is hidden or the music is paused, and picks up from the start of the bar. Each pass lasts over two minutes, and arrangement, bass, comping and touch change on the next one.
 - Each style has a minor-key boss arrangement. Cascades bring up a shaker, the counterpart of `overtime.mp3`.
 

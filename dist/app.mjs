@@ -48,6 +48,8 @@ import {repairNote} from './repairs.mjs';
 import {tellWin} from './telling.mjs';
 import {stampsFor,landStamp,keepStamp,clearStamp,closeCall,HOLD} from './last-stamp.mjs';
 import {LIMIT,pace,openTotal,setTotal,closeTotal} from './spare-show.mjs';
+import {createPayoff,countUp,flyGifts} from './payoff.mjs';
+import {notesOf} from './payoff-sounds.mjs';
 import {fallOf,bossFall} from './boss-fall.mjs';
 import {glumMate} from './glum.mjs';
 import {seatNote,keepSeated} from './desk-note.mjs';
@@ -87,7 +89,7 @@ import {combinationBoard,combinationRule,lessons,lesson,card,encounterKeys,schoo
 import {SHIFTS,countFor,shiftBoard,afterShiftMove,advanceShift,fileShift,shiftMenu,shiftTitle} from './shifts.mjs';
 import {headquarters,hotspot} from './hq.mjs';
 import {readSave,exportSave,encodeSave} from './transfer.mjs';
-import {standing,recap,showRecap,closeRecap} from './recap.mjs';
+import {standing,recap,showRecap,openRecap,closeRecap} from './recap.mjs';
 import {refusal} from './refusal.mjs';
 import {createReact,shakeRow,pickShake} from './react.mjs';
 import {fallPlan,playFall,stopFall,quick,early} from './fall.mjs';
@@ -273,8 +275,8 @@ function persist(){
  if(saved&&bootComplete&&!cloudPanel&&(save.mode!=='trial'||tab!=='play'||(save.trial?.weekEvent&&!save.trial.practiceWeek)))cloud?.changed();
  if($('coins')){
  const account=$('coins');
- account.textContent=save.coins.toLocaleString();
- account.parentElement.setAttribute('aria-label','Supply shop · '+account.textContent+' coins')
+ account.textContent=(payoff.held()??save.coins).toLocaleString();
+ account.parentElement.setAttribute('aria-label','Supply shop · '+save.coins.toLocaleString()+' coins')
  }
  return saved
 }
@@ -528,6 +530,9 @@ const BOOST=[{id:'cut',icon:'✂',name:'Scissors',desc:'Clear one tile and damag
 
 const music=createAudio(()=>save.settings,msg=>toast(msg));
 const sound=(kind='match',chain=1)=>music.cue(kind,chain);
+const payoff=createPayoff({play:(kind,k,n)=>music.notes((pack,key)=>notesOf(kind,pack,key,k,n)),settings:()=>save.settings,moving:()=>bossMotion(),buzz:ms=>buzz(ms)});
+// Seen on the board: from here on no more moves can be bought.
+const decided=()=>$('main')?.querySelector('.dk')?.classList.add('decided');
 const react=createReact(()=>save.settings,{sound});
 function syncMusic(){music.scene(tab==='play'&&state()?.boss!==null,tab==='play'&&state()?.status!=='playing',tab==='play'?regionNum(state().level)-1:tab==='map'?mapPage:regionNum(save.highest)-1)}
 function enterLevel(){
@@ -537,7 +542,8 @@ function sleep(ms){return new Promise(r=>setTimeout(r,save.settings.motion?ms:Ma
 // Messages wait while a result is on screen. See toasts.mjs.
 // On a board the message lies in the strip under it; anywhere else just above the buttons.
 const seatToast=()=>{const t=$('toast');seatNote(t);if(!t.classList.contains('on-desk'))clearSpot(t)};
-const toasts=createToasts({show:msg=>{$('toast').textContent=msg;seatToast();$('toast').classList.add('show')},hide:()=>$('toast').classList.remove('show'),covered:()=>busy||!$('modal').hidden});
+// On the map the clock itself says it, and better.
+const toasts=createToasts({show:msg=>{if(tab==='map'&&msg.startsWith('Clocked in')&&document.querySelector('.pc'))return;$('toast').textContent=msg;seatToast();$('toast').classList.add('show')},hide:()=>$('toast').classList.remove('show'),covered:()=>busy||!$('modal').hidden});
 const toast=msg=>toasts.toast(msg);keepSeated($('toast'));
 // The full boss figure where its art is ready, otherwise the staff portrait.
 const bossName=id=>id===24?'Redline':COMP[id]?.name||'';
@@ -831,7 +837,7 @@ setInterval(()=>{if(tab==='benefits'&&ebView==='expeditions')tickStaff(save,ebDe
 
 function render(){
  if(!$('main'))return;
- clearBoss();
+ clearBoss();payoff.settle();
  clearTimeout(idleTimer);setAppearance();syncMusic();
  document.body.dataset.page=tab==='things'?'hq':tab;
  if(tab!=='map')mapNow()?.stop();
@@ -897,24 +903,27 @@ function renderMap(){
  mountMap(root,save,{draw:creature,calm,mate:mapTrail(save)+dressedPip(save,creature),onWorld:w=>{mapPage=w;syncMusic()},
   extras:(wall?'<div class="hm-wall">'+wall+'</div>':'')+deskTreasure(prize,floors(save),prize==='tower'?'Paper tower':findGood('treasure',prize)?.name)});
  mapPage=mapNow().world;
- stampClock();
- clearTimeout(recapTimer);
+ clearTimeout(recapTimer);clearTimeout(clockTimer);clockTimer=setTimeout(stampClock);
  const news=recap(save,lastSeen);lastSeen=standing(save);
  if(!news||!$('modal').hidden)return;
  const moving=save.settings.motion&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
- showRecap($('main'),news,{next:keptPlace.next(save)});
- // A new feature's card can take the recap away at once. Then the line waits for the next one.
- setTimeout(()=>{if(document.querySelector('.hm-next'))keptPlace.said()},1200);
+ showRecap($('main'),news,{next:keptPlace.next(save),soon:moving});if(moving)payoff.hold($('coins'),save.coins-news.coins,()=>save.coins);
+ // Pip walks first. Then the slip comes in and its coins count up, here and in the purse.
+ const open=()=>{
+  const slip=openRecap();if(moving)payoff.pour(slip?.querySelector('[data-count]'));
+  // A new feature's card can take the recap away at once. Then the line waits for the next one.
+  setTimeout(()=>{if(document.querySelector('.hm-next'))keptPlace.said()},1200);
+  recapTimer=setTimeout(closeRecap,9000);
+ };
+ moving?mapNow().settled(open,60):open();
  if(moving)for(let k=0;k<Math.min(news.won,10);k++)setTimeout(()=>{if(tab==='map'&&document.querySelector('.hm-recap'))sound('goal')},450+k*220);
- recapTimer=setTimeout(closeRecap,9000);
 }
-// The clock on Home stamps once nothing is in front of it.
+// The clock on Home stamps once nothing is in front of it. The recap covers it until it closes.
 let clockTimer;
 function stampClock(){
  clearTimeout(clockTimer);if(tab!=='map')return;
- if(!$('modal').hidden){clockTimer=setTimeout(stampClock,500);return}
- // The clock says it better than the message does.
- if(playClock($('main'),save,{sound,buzz,motion:save.settings.motion&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches}))if($('toast').textContent.startsWith('Clocked in'))$('toast').classList.remove('show');
+ if(!$('modal').hidden||document.querySelector('.hm-recap')){clockTimer=setTimeout(stampClock,500);return}
+ playClock($('main'),save,{sound,buzz,motion:save.settings.motion&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches});
 }
 const openPunch=()=>modal(punchSheet(save,creature),true,'dk-dialog pc-dialog');
 function foldButton(s){
@@ -1611,6 +1620,7 @@ async function attempt(a,b,tool=null){
  const weekFiled=next.weekEvent&&next.status!=='playing'&&fileWeek(save,next);
  persist();
  running.open&&=next.status==='playing';
+ let rung=false;const ending=next.status==='won'&&deskResult(next),sting=kind=>{if(ending)payoff.sting(kind)};
  let before=s;const endPace=paceTurn(),stamps=[...stampsFor(s,res.frames,next),...fallOf(s,res.frames,next)];
  try{
   if(skill)await openSkill({board:s,art:mateArt(s.partner||0),at:a,shell:$('boardShell'),button:document.querySelector('.dk-mate'),on:bossMotion(),sound,wait:sleep});
@@ -1651,18 +1661,19 @@ async function attempt(a,b,tool=null){
    if(frame.kind==='shuffle'){sound('shuffle');toast('No moves left. Reshuffling the paper!');await sleep(300)}
   }
  }finally{
-  endPace();
+  endPace();if(next.status!=='playing')decided();
   const scored=(show?next.score-show.bonus:next.score)-s.score,longest=Math.max(1,...res.frames.map(f=>f.kind==='clear'&&f.chain||1));
   const cheer=praise(longest,scored),close=closeCall(next);
   if(cheer&&bossMotion()){
-   showPraise(cheer,scored,$('overlay'));if(cheer.tier>=3){sound('praise');buzz([12,24,18])}
+   showPraise(cheer,scored,$('overlay'));if(cheer.tier>=3){if(!ending)sound('praise');buzz([12,24,18])}
+   sting(close?'lift':'easy');rung=ending;
    if(show||close)await sleep(750);
   }else if(cheer?.tier>=3)toast(cheer.word+' +'+scored.toLocaleString());
   // A long chain that did not win comes to rest on one quiet high note.
   if(longest>=4&&next.status==='playing'&&!(cheer?.tier>=3&&bossMotion()))sound('resolve');
   if(next.status!=='playing')pal(next.status==='won'?'win':'lose');else if(next.moves===3&&s.moves>3)pal('tight');
-  if(close&&bossMotion()){comboText(close);await sleep(750);if($('overlay'))$('overlay').innerHTML=''}
-  if(show)try{await playSpare(show,before)}catch(e){console.error(e)}
+  if(close&&bossMotion()){comboText(close);sting(next.moves?'near':'last');rung=ending;await sleep(750);if($('overlay'))$('overlay').innerHTML=''}
+  if(show)try{await playSpare(show,before,rung)}catch(e){console.error(e)}
   renderHUD(show?show.state:next);renderBoard(show?show.state:next);announceGoals(s,next,res.frames,stamps.length>0);
   if(next.status!=='playing')toasts.hold();
   else if(next.moves<=5)loadBoss(next.partner||0,'portrait');
@@ -1703,16 +1714,17 @@ async function goalDone(done){
  if(done.boss!==undefined)return bossDown(done.boss,done);
  const on=bossMotion();landStamp($('hud'),done,on);react.stamp(done.last);
  if(!done.last){sound('goal');buzz(20);return}
+ decided();
  sound('done');buzz([20,30,45]);
  if(on){const shell=$('boardShell');shell?.classList.add('ls-thump');await sleep(HOLD);shell?.classList.remove('ls-thump')}
 }
 // The last hit on a boss. See boss-fall.mjs.
 function bossDown(k,done){
- const id=BOSSES[k].sprite,on=bossMotion();
+ const id=BOSSES[k].sprite,on=bossMotion();decided();
  return bossFall({id,shell:$('boardShell'),motion:on,figure:pose=>bossFigure(id,pose),hit(){sound('done');buzz([35,30,70]);react.fell()},after(){if($('hud')?.querySelector('.boss-hud'))landStamp($('hud'),done,on)}});
 }
 // The board is already won. Spare moves land as powers and go off on their own.
-async function playSpare(show,before){
+async function playSpare(show,before,rung=false){
  const shell=$('boardShell'),board=$('board'),on=bossMotion();
  $('announcer').textContent='All goals done. '+show.moves+(show.moves===1?' spare move adds ':' spare moves add ')+show.bonus.toLocaleString()+' points.';
  if(!on||!shell)return;
@@ -1721,16 +1733,22 @@ async function playSpare(show,before){
  cover.addEventListener('click',()=>{skip=true;wake()},{once:true});shell.append(cover);
  const beat=pace(show.frames),from=show.score-show.bonus,late=performance.now()+LIMIT-beat.end;let total;
  try{
-  sound('goal');total=openTotal(shell,show.moves);await wait(beat.intro);
-  let prior=before,k=0,wave=-1;
+  if(!rung)payoff.sting('easy');total=openTotal(shell,show.moves);
+  let prior=before,wave=-1,moves=before.moves;
+  // Each spare move leaves the counter as a paper dart and turns into a power where it lands.
+  const gifts=show.frames.filter(f=>f.kind==='gift');
+  await flyGifts({count:gifts.length,intro:beat.intro,gap:beat.gift,wait,stopped:()=>skip||!shell.isConnected,
+   from:()=>$('hud')?.querySelector('.moves'),to:k=>board.querySelector('[data-i="'+gifts[k].i+'"]'),
+   leave(k){moves=gifts[k].state.moves;renderHUD({...prior,moves})},
+   land(k){
+    const f=gifts[k];renderHUD({...f.state,moves});renderBoard(f.state);
+    board.querySelector('[data-i="'+f.i+'"]')?.classList.add('gifted');
+    popPoints({indices:[f.i],state:f.state},prior,shell);setTotal(total,f.state.score-from);payoff.gift(k,gifts.length);prior=f.state;
+   }});
   for(const frame of show.frames){
    if(skip||!shell.isConnected||performance.now()>late)break;
-   if(frame.kind==='gift'){
-    renderHUD(frame.state);renderBoard(frame.state);
-    board.querySelector('[data-i="'+frame.i+'"]')?.classList.add('gifted');
-    popPoints({indices:[frame.i],state:frame.state},prior,shell);setTotal(total,frame.state.score-from);sound('match',1+k++);
-    await wait(beat.gift);
-   }else if(frame.kind==='clear'){
+   if(frame.kind==='gift')continue;
+   if(frame.kind==='clear'){
     wave++;let rest=beat.clear(wave);
     if(frame.powerFX?.length){
      // The same share of the show as ever: it waits for the first hit, then the rest burst on time.
@@ -1750,7 +1768,7 @@ function finalize(weekFiled=false){
  const s=state();
  const file=s.weekEvent?fileWeek:s.rival?fileRival:save.mode==='trial'?finishBoard:s.payday?filePayday:s.bonus?fileBonus:s.shift?fileShift:finishBoard;
  if(save.mode==='journey')ballBefore=litTiles(save);
- let party=false;
+ let party=false,filed=false;
  if(weekFiled||file(save,s)){
   closeCase(save,s);noteFinds();
   // A lost bonus stage stays on the map and never stands in the way.
@@ -1761,9 +1779,15 @@ function finalize(weekFiled=false){
   if(!s.testId&&s.lesson&&s.status==='won')save.certified[s.lesson]=true;
   if(bootComplete&&(save.mode!=='trial'||s.pass||s.rival||s.weekEvent)){keptPlace.done();daybook?.finished()}
   persist();
-  if(s.status==='won'){sound('win');if(!deskResult(s))confetti();party=!s.testId}else sound('loss')
+  if(s.status==='won'){filed=true;if(!deskResult(s)&&!s.payday){sound('win');confetti()}party=!s.testId}else sound('loss')
  }
- render();showResult();petAfter(save,$('modal'),s.status==='won'&&save.mode!=='trial',charmFound);fitWin($('modal'));charmFound=null;if(s.status==='won')tellRank(s,tellGoals());else tellGoals();tellGems();tellEvent();if(party&&bossMotion())celebrate(using(save,'show'))
+ render();showResult();petAfter(save,$('modal'),s.status==='won'&&save.mode!=='trial',charmFound);fitWin($('modal'));charmFound=null;
+ // The sheet pays out one thing after the other. News of goals and ranks comes when it is done.
+ const shown=filed?payoff.sheet($('modal'),{rank:!!$('modal').querySelector('.cw-row.up')}):null,cheers=()=>{if(party&&bossMotion()&&state()===s)celebrate(using(save,'show'))};
+ if(filed&&!shown&&!(s.payday&&payoff.receipt($('modal'),()=>{sound('win');confetti()}))&&(deskResult(s)||s.payday))sound('win');
+ const news=()=>{if(s.status==='won')tellRank(s,tellGoals());else tellGoals();tellGems()};
+ if(shown?.end){setTimeout(news,shown.end);setTimeout(cheers,shown.burst)}else{news();cheers()}
+ tellEvent()
 }
 // Folded gems are worked out from the save, so news of them is only ever a difference.
 function tellGems(delay=900){
@@ -1858,12 +1882,6 @@ function showResult(){
 }
 // Everyday and boss results have their own paper confetti.
 const deskResult=s=>!s.rival&&!s.testId&&!s.payday&&!s.bonus&&!s.shift&&!s.lesson&&!s.combinationDemo&&!s.weekEvent&&!s.benefitDemo;
-function countUp(el){
- if(!el)return;
- const to=+el.dataset.count,start=performance.now()+700;el.textContent='+0';
- const tick=now=>{if(!el.isConnected)return;const t=Math.max(0,Math.min(1,(now-start)/600));el.textContent='+'+Math.round(to*(1-(1-t)**3));if(t<1)requestAnimationFrame(tick)};
- requestAnimationFrame(tick);
-}
 function openJump(){
  modal('<h2>Practice</h2><p>Play any level. Tools are free here and your own level stays saved.</p><label for="levelinput">Level number</label><input id="levelinput" type="number" min="1" max="100000000" inputmode="numeric" value="'+(state()?.level||save.highest)+'"><div class="quicklevels">'+[35,300,1000,2001,2251,2501,2751,3000].map(n=>'<button data-action="quicklevel" data-level="'+n+'">'+n+'</button>').join('')+'</div><button class="primary" data-action="start-test">Practice level</button>'+pair(plain('testroom','Test room'),plain('lab','Mix powers'),plain('boardlab','Board studio'),plain('map','Map')))
 }
