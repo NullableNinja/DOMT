@@ -169,6 +169,8 @@ const stroll=(page,hint,moves)=>page.fastener==='behind'&&page.tier?Math.max(0,.
 // Storms drop ink only on some deals, which can add a rule too many.
 function crowded(s){
  const kinds=new Set(s.obstacles.filter(Boolean).map(o=>o.type)),k=s.level-6001;
+ // A fourth color lock turns into an element seal and a fifth foil into slime. Those have to be in the cast as well.
+ if(s.boss===null&&[...kinds].some(t=>!castOf(s.level).includes(t)))return true;
  return s.goals.length>3||kinds.size+[s.gravity.rotates,s.portals.length,s.current.length,s.seams.length,s.patches,s.fold,s.concept,s.cargoStarts.length].filter(Boolean).length>(k%50===49?4:3);
 }
 function hintRoute(opening){
