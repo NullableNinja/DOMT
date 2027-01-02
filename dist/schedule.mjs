@@ -4,15 +4,16 @@ import {quietKey} from './labels.mjs';
 export const SCHEDULE=[
  ['shuffle',3,'Shuffle'],
  ['tools',7,'Desk tools'],
+ ['payday',11,'Payday'],
  ['card',13,'Punch clock'],
+ // Where stamps are kept. Bonus stages need no feature to be open. The first follows level 15.
+ ['stamps',16,'Stamps'],
  ['staff',19,'Coworkers'],
- ['payday',21,'Payday'],
  // The Shredder's old place and its old save key. It opens the Case of the Week.
  ['shredder',29,'Case of the Week'],
  ['streak',36,'Super Confetti'],
  ['hq',43,'Headquarters'],
  ['gold',49,'Golden Paper'],
- ['stamps',57,'Bonus cases'],
  ['seals',64,'Gold seals'],
  ['trips',72,'Courier trips'],
  ['mail',78,'Night Mail'],
@@ -25,9 +26,9 @@ export const SCHEDULE=[
  // Late on purpose, and always with its card, however far along the player already is.
  ['pets',152,'Pets']
 ].map(([id,at,name])=>({id,at,name}));
-// These two explain themselves, so they open at their level without a card of their own.
-// Shuffle is a labelled button. The first Payday is the next stop on the path after the second boss.
-export const QUIET_START=['shuffle','payday'];
+// These explain themselves, so they open at their level without a card of their own.
+// Shuffle is a labelled button. Payday and the bonus stage, which wins a stamp, are stops on the path.
+export const QUIET_START=['shuffle','payday','stamps'];
 const BY_ID=Object.fromEntries(SCHEDULE.map(f=>[f.id,f]));
 // Levels between two introductions, even when one had to wait.
 export const GAP=6;
@@ -95,7 +96,7 @@ const ACTIONS={
 const OWNER=Object.fromEntries(Object.entries(ACTIONS).flatMap(([id,list])=>list.split(' ').map(a=>[a,id])));
 export const VIEWS={shredder:'shredder',gold:'gold',expeditions:'trips',wardrobe:'trips',profile:'trips',employee:'events',revenge:'events',campaign:'events'};
 // The Events tab opens with the first thing inside it.
-export const DATED=['card','payday','shredder','daily','races','events','games','goals'];
+export const DATED=['card','shredder','daily','races','events','games','goals'];
 export function closedFeature(s,{action,view}){
  if(action==='events')return DATED.some(id=>isOpen(s,id))?null:SCHEDULE.find(f=>DATED.includes(f.id));
  const id=action==='eb-open'?VIEWS[view]:Object.hasOwn(OWNER,action)?OWNER[action]:null;

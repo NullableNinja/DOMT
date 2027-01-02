@@ -1,5 +1,5 @@
 // Single-use help, the shop's weekly free tool, and the small buttons that offer each of them
-// where it is needed. None of it exists in the Daily, races, events, bonus cases or practice.
+// where it is needed. None of it exists in the Daily, races, events, bonus stages or practice.
 import {HELPERS,HELPER_MAX,KIT,SHELVES,GOODS} from './catalog.mjs';
 import {ordinary,hasUpgrade,movePrice} from './spend.mjs';
 import {isOpen} from './schedule.mjs';

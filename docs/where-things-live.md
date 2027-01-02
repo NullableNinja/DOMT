@@ -2,7 +2,7 @@
 
 Benefits, the Drawer and After Hours are gone. Everything in them moved to one obvious home. `places-test.mjs` checks each row below.
 
-- **Map** is the storybook itself: levels, bonus cases, Paydays and Play.
+- **Map** is the storybook itself: levels, bonus stages, Paydays and Play.
 - **Events** is anything dated, and every contest.
 - **HQ** is everything you own. It has two sides, Rooms and My things.
 - **Staff** is people, pets and trips. Folded gems are shown only on the pet pages.
@@ -15,7 +15,7 @@ Benefits, the Drawer and After Hours are gone. Everything in them moved to one o
 | Redline’s Revenge | Benefits and Events | Events, Weekly extras |
 | Case of the Week | New, in place of the Shredder | Events, at the top. It runs on normal levels |
 | Rosettes | Benefits, The Shredder | HQ, My things. The one you pick is worn on My badge |
-| Payday rooms | Drawer | On the map after each boss. The full list is in Events, Any day |
+| Payday rooms | Drawer | On the map, right behind each boss. There is no list |
 | Redline’s races and practice races | After Hours | Events, Any day |
 | Punch clock and time card | Events | On the map, above Play. Events, This month shows the same card |
 | Case of the Day and errands | Daily tab | Events, Today |
@@ -25,7 +25,7 @@ Benefits, the Drawer and After Hours are gone. Everything in them moved to one o
 | Sample pop-ups and sample book | After Hours | Storybook, last page |
 | Finished pictures | Could not be opened | HQ, My things |
 | Medals | Storybook and Collection | HQ, My things, Collection |
-| Bonus cases | Drawer | On the map, halfway up each world. Older ones are under Stamps |
+| Bonus stages | Drawer | On the map, halfway up each world |
 | Stamps | Collection and links | HQ, My things |
 | Pip’s wardrobe | Benefits | HQ, My things |
 | Night Mail and its sample | After Hours | HQ, My things |
@@ -51,6 +51,6 @@ Benefits, the Drawer and After Hours are gone. Everything in them moved to one o
 - One prompt at a time above Play, next to the punch clock.
 - The Events tab opens with the first thing inside it. HQ, Staff and Shifts open on their own schedule.
 - Closed doors say which level opens them.
-- A level is a level. “Filed” stays on the win screen only. Bonus cases and the Case of the Day keep their names.
+- A level is a level. “Filed” stays on the win screen only. The bonus stage and the Case of the Day keep their names.
 - Old links still work. `#benefits` and `#extras` open My things, and `#benefits/gold` and the like open that screen.
 - To add something, give it a door in `dist/places.mjs` or a row in `dist/events-ui.mjs`, then a line here and in `places-test.mjs`.

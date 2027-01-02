@@ -4,7 +4,7 @@ import {bookSample,storyScroll,latestLeaf,shelf} from './dist/folio.mjs';
 import {makeLevel,extendBoard,move} from './dist/engine.mjs';
 import {newTrial} from './dist/testroom.mjs';
 import {encodeSave,readSave} from './dist/transfer.mjs';
-import {paydayDesk,shopContent} from './dist/counter.mjs';
+import {shopContent} from './dist/counter.mjs';
 const draw=n=>'<span>'+n+'</span>';
 const s={highest:1,stars:{},paydays:{},stamps:{}};
 for(let n=0;n<=3000;n++){
@@ -51,7 +51,6 @@ ten.status='won';ten.bossHP=0;finishBoard(profile,ten);
 assert.equal(profile.boosts.prism,2); // Chapter reward and streak gift.
 assert.equal(finishBoard(profile,ten),false);
 assert.equal(profile.streak,10);
-assert.match(paydayDesk(profile),/Play Gold Rush/);
 const eleven=profile.journey=loadLevel(11);
 assert.equal(eleven.superConfetti,true);
 assert.deepEqual(eleven.tiles,makeLevel(11).tiles);

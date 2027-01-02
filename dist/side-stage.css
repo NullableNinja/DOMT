@@ -1,0 +1,34 @@
+/* The two side stages of a world: the bonus stamp and Payday's till. Map, offer and Skip. */
+.bs-stamp{display:block;aspect-ratio:1;padding:9%;background:radial-gradient(circle at 50% 50%,#0000 0,#0000 100%),#fff2d4;clip-path:polygon(0 0,100% 0,100% 100%,0 100%);-webkit-mask:radial-gradient(circle,#0000 38%,#000 42%) -5px -5px/10px 10px,linear-gradient(#000 0 0) center/calc(100% - 9px) calc(100% - 9px) no-repeat;mask:radial-gradient(circle,#0000 38%,#000 42%) -5px -5px/10px 10px,linear-gradient(#000 0 0) center/calc(100% - 9px) calc(100% - 9px) no-repeat}
+.bs-stamp>span{display:grid;place-items:center;width:100%;height:100%;background:radial-gradient(#fff3c34d,#0000 70%),var(--tint)}
+#app .bs-stamp .gem,#modal .bs-stamp .gem{position:static;width:78%;height:auto;aspect-ratio:1;transform:none;margin:0}
+.bs-pay{display:inline-flex;align-items:center;gap:3px;padding:3px 8px 2px 4px;border-radius:12px;background:#fff2d4;color:#6b3c05;font:900 15px/1 var(--title-font);box-shadow:0 2px 0 #c9a765}
+.bs-stamp~.bs-pay::before{content:"+";order:1;margin-right:-3px}.bs-pay .pay-coin{order:0;width:18px;height:18px;font-size:18px;margin:0}.bs-pay{white-space:nowrap}
+
+/* On the map. Both are about as big as a boss, so nobody takes them for a badge. */
+.mp-stop.side{--z:clamp(62px,calc(var(--w)*.2),94px);padding:0;border-radius:6px;background:none;box-shadow:none!important;rotate:-4deg;filter:drop-shadow(0 4px 0 #c9a765) drop-shadow(0 7px 6px #0e071380)}
+.mp-stop.side.pay{border-radius:16px;background:#0a746b;box-shadow:inset 0 0 0 3px #ffc531,0 4px 0 #04453f!important;rotate:3deg;filter:drop-shadow(0 7px 6px #0e071380)}
+.bs-till{display:block;width:84%;aspect-ratio:1;margin:auto}.bs-till>svg{display:block;width:100%;height:100%}
+.mp-stop.side .bs-name{position:absolute;left:50%;top:-10px;translate:-50%;padding:5px 8px 2px;border-radius:6px;background:var(--red);color:#fff;box-shadow:0 2px 0 var(--redd);font:900 14px/1 var(--title-font)}
+.mp-stop.pay .bs-name{background:#ffc531;color:#3b2206;box-shadow:0 2px 0 #b8741a}
+.mp-stop.side .bs-pay{position:absolute;left:50%;bottom:-9px;translate:-50%;font-size:14px}.bs-pay i{font:800 12px/1 var(--copy-font);white-space:pre}
+.mp-stop.side.now{--z:clamp(68px,calc(var(--w)*.22),104px)}
+.mp-stop.bonus.now{filter:drop-shadow(0 0 0 #fff8ea) drop-shadow(0 4px 0 #b8741a) drop-shadow(0 9px 8px #0e071380)}.mp-stop.bonus.now .bs-stamp{background-color:#ffc531}
+.mp-stop.pay.now{box-shadow:inset 0 0 0 3px #ffc531,0 5px 0 #04453f,0 0 0 5px #fff8ea!important}
+.mp-stop.bonus.lock{filter:drop-shadow(0 3px 0 #a3895c) drop-shadow(0 5px 5px #0e071359)}.mp-stop.bonus.lock .bs-stamp>span{filter:grayscale(.7);opacity:.75}.mp-stop.bonus.lock .bs-stamp{background-color:#dccba6}
+.mp-stop.pay.lock{background:#6d6070;box-shadow:inset 0 0 0 3px #b9a88a,0 4px 0 #40364a!important}.mp-stop.pay.lock .bs-till{filter:grayscale(.75);opacity:.8}
+.mp-stop.side.lock .bs-name{background:#6d6070;color:#fff;box-shadow:0 2px 0 #40364a}
+.mp-stop .bs-mark{right:-11px;bottom:-9px;display:grid;place-items:center;width:42px;height:42px;padding-top:2px;border:3px double #fff2d4;border-radius:50%;background:#0a5a53;color:#fff2d4;font:900 12px/1 var(--title-font);rotate:-12deg;box-shadow:0 2px 3px #0e071380}
+.mp-stop.pay .bs-mark{background:#8a4b08}
+
+/* Under "World complete". */
+.bs-offer{display:flex;align-items:center;gap:12px;text-align:left}.bs-offer .bs-stamp{flex:none;width:62px;rotate:-4deg}.bs-offer .bs-till{flex:none;width:72px;margin:0}.bs-offer .bs-pay{margin-left:auto;font-size:18px;background:#fffaf0}
+#modal .bs-offer p{margin:0}#modal .bs-offer small{display:block;margin:0;font:800 15px/1.1 var(--copy-font);color:var(--dye2);letter-spacing:0;text-transform:none}.bs-offer b{font:800 20px/1.1 var(--title-font)}
+.bs-go{display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px}#modal .bs-go .dk-go{width:100%;margin:0}
+#modal .bs-skip{min-height:54px;margin:0;border:0;border-radius:12px;background:var(--sheet2);color:var(--dye);box-shadow:0 4px 0 var(--edge);font:800 18px/1 var(--title-font)}
+/* On the map, under Play. */
+.hm .bs-pass{justify-self:center;min-height:44px;margin:-6px 0 -12px;padding:4px 18px 0;background:none;color:#ffe9c9;font:800 17px/1 var(--copy-font);text-decoration:underline;text-underline-offset:4px}
+@media(max-width:350px){.bs-offer :is(.bs-stamp,.bs-till){width:52px}.bs-offer b{font-size:18px}.bs-go{grid-template-columns:78px minmax(0,1fr)}}
+/* Worlds with something left behind, in the list of worlds. */
+.mp-list button{position:relative}.mp-list i{display:inline-block;width:12px;height:12px;border-radius:50%;background:#ffc531;box-shadow:0 0 0 2px #b8741a}.mp-list button i{position:absolute;right:5px;top:5px;width:9px;height:9px}
+#modal .mp-key{display:flex;align-items:center;gap:9px;margin:0 0 0 2px;font-size:15px}

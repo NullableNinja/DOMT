@@ -27,12 +27,12 @@ Ten or more features were open by level 6, and several cards carried two or thre
 | 7 | Tools and the shop | Gifts go in the desk and are counted on the card |
 | 13 | Punch clock on Home, with the time card | No stamps |
 | 19 | Coworker gauge and Staff | Hires wait and are named on the card |
-| 21 | Payday, no card. It is the next stop after the second boss | Rooms wait |
+| 11 | Payday, no card. It is the stop behind the first boss | Shown locked on the map |
+| 15 | First bonus stage, no card. Stamps are kept at HQ | Shown locked on the map |
 | 29 | Case of the Week, at the top of Events | Nothing is collected. The save key is still `shredder` |
 | 36 | Super Confetti | Streak counts and the effect works, without labels |
 | 43 | HQ and Renovations | Repairs and coin finds wait |
 | 49 | Golden Paper | Kept quietly, count on the card |
-| 57 | Bonus cases and stamps | Cases wait |
 | 64 | Gold seals | Pays quietly if earned, count on the card |
 | 72 | Trips, wardrobe, profile | Tiles say when they open |
 | 78 | After Hours, Night Mail, Misprints | Letters wait |
@@ -52,14 +52,16 @@ Daily, races, events and shifts come last because their boards use rules from la
 - Never on a boss level or a level ending in 1 or 5.
 - Never when the next level opens with its own card (a new rule, fold or boss). It waits for the next calm level.
 - Always at least 6 levels after the previous introduction, even after a wait. So later ones can slide, and tab labels move with them.
-- Shuffle and Payday open at their level on their own (`QUIET_START`). They are never written to the save marker. Their two cards made room for the punch clock, so a new player sees three cards by level 28 instead of four.
+- Shuffle, Payday and Stamps open at their level on their own (`QUIET_START`). They are never written to the save marker. Their cards made room for the punch clock, so a new player sees three cards by level 28 instead of four.
 - On levels 1–10 nothing opens over the board. New powers get a paper label (`labels.mjs`), and only the crate at 4, the fold at 5 and the boss at 10 open with a card.
 - Free-retry help after two losses is the one exception. It is only a button on the loss sheet.
 - The install link stays in the Drawer and never prompts.
 
 ## The path
 
-`stops.mjs` puts the side stops in order. The bonus case earned in the last world follows the fifth level of a world, and Payday follows the boss. `nextStop(save)` gives the next thing to play and `stopsFor(save, world)` lists a world. A stop is left out until its feature is open, can be turned down with one tap, and never blocks the next level.
+`stops.mjs` puts the side stops in order. A world is five levels, a bonus stage, five levels with the boss, then Payday, the coin stage. Payday starts after level 10 and the first bonus stage after level 15, because a boss has to open it. The welcome Payday has its place after level 5 and is never pushed. All of them stand on the map at full size, so there is no Payday list. `nextStop(save)` gives the next thing to play and `stopsFor(save, world)` lists a world. Every stop can be turned down with one tap, and never blocks the next level.
+
+Early bonus stages only use rules their world has taught. `bonus-early.mjs` replaces the arrangements that came too soon, and `bonus-early-test.mjs` checks all of them. Stamps opens by itself at level 16, without a card.
 
 `save.path = {from, skip, world}` is optional. An older save starts at its current level, so nothing behind it is pushed. `skip` is the level whose stop was turned down last, and `world` is how many worlds have been celebrated.
 

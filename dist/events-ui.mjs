@@ -10,7 +10,6 @@ import {cardView,goalView,seals,freshStamp,prizeText,CARD,ALL_THREE,GAME_PRIZES,
 import {GAMES} from './minigames.mjs';
 import {caseCard} from './caseweek-ui.mjs';
 import {caseView} from './caseweek.mjs';
-import {paydayInfo} from './payday.mjs';
 import {rivalInfo,rivalOpen,rivalWon} from './rival.mjs';
 
 export const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -60,10 +59,9 @@ function weekGoals(v,tone){
   '</ul><p class="ev-all">All three'+chip(ALL_THREE,v.all?'Paid ✓':'')+'</p>'+
   (v.ready?go('Collect','data-action="event-collect" data-id="goals"',tone):v.all?'':go('Keep playing','data-action="resume"',tone))+'</article>';
 }
-// Things with no closing date: Payday rooms still to play and Redline's races.
+// Things with no closing date: Redline's races. Paydays stand on the map.
 function anyDay(s,draw,tone){
- const out=[],ids=[-1,...Object.keys(s.stars).filter(l=>l%10===0&&s.stars[l]).map(l=>l/10)],left=ids.filter(i=>s.paydays?.[i]==null).length,half=s.payday?.status==='playing'&&s.payday.turn;
- if(isOpen(s,'payday'))out.push(item({id:'payday',art:coinArt(),name:'Payday',line:half?paydayInfo(s.payday.payday).name+' is half played.':left?left+(left===1?' room':' rooms')+' to empty.':'Every room is empty. Beat a boss for the next one.',done:!left&&!half,button:go(half?'Continue':left?'Play':'Open','data-action="paydays"',tone)}));
+ const out=[];
  if(isOpen(s,'races')){const open=Array.from({length:20},(_,i)=>i+1).filter(i=>rivalOpen(s,i)),won=open.filter(i=>rivalWon(s,i)).length,next=open.find(i=>!rivalWon(s,i));
   out.push(item({id:'races',art:draw(24),name:'Redline’s races',line:(next?rivalInfo(next).name+' is open. ':'')+won+' of 20 portraits won.',done:won===20,button:go(next?'Race':'Open','data-action="rivals"',tone)}))}
  return out.join('');

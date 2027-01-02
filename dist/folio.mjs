@@ -36,7 +36,7 @@ function leaf(s,i,demo,draw){
  const keepsakes=bound&&(postage||paid!=null)?'<div class="keepsakes">'+
   (postage?stampArt(chapter,postage):'')+
   (paid!=null?'<div class="pay-stub"><small>Payday &nbsp; / &nbsp; '+String(chapter).padStart(3,'0')+'</small><strong>+'+paid+' coins</strong><b>PAID</b></div>':'')+'</div>':'';
- const action=demo?'':bound?'<div class="leaf-actions"><button data-action="to-chapter" data-page="'+i+'">See the levels</button><button data-action="stamp" data-id="'+chapter+'">Stamp</button><button data-action="paydays">'+(s.paydays?.[chapter]!=null?'Paid ✓':'Payday')+'</button></div>':
+ const action=demo?'':bound?'<div class="leaf-actions"><button data-action="to-chapter" data-page="'+i+'">See the levels</button><button data-action="stamp" data-id="'+chapter+'">Stamp</button><button data-action="payday" data-id="'+chapter+'">'+(s.paydays?.[chapter]!=null?'Paid ✓':'Payday')+'</button></div>':
   '<button class="read-on" data-action="map-level" data-level="'+s.highest+'">Play level '+s.highest+'  ›</button>';
  return '<article class="story-leaf" id="leaf-'+i+'"><div class="page-ruler"><span>Chapter '+chapter+'</span>◆<span>'+n+' / 10 levels</span></div><h2>'+title+'</h2>'+(bound?stage(i,draw,!!s.extras?.found?.[chapter]):'')+'<div class="story-plate">'+scene+'</div>'+
   '<div class="letterpress">'+paragraphs+'</div>'+
