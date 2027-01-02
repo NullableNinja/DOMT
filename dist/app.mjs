@@ -1622,8 +1622,10 @@ async function attempt(a,b,tool=null){
    if(frame.kind==='swap'){
     sound('swap');const over=animateSwap(a,b),next=res.frames[res.frames.indexOf(frame)+1];
     // The pieces are on their way, and there is time to work out the blast that follows.
-    if(next?.powerFX?.length){await sleep(50);plans.set(next,impactPlan(next,frame.state.n))}
-    await over;renderBoard(frame.state);continue
+    // The two change places a frame before it starts, when they have all but arrived.
+    if(next?.powerFX?.length){await sleep(50);plans.set(next,impactPlan(next,frame.state.n));await sleep(74);renderBoard(frame.state);await over}
+    else{await over;renderBoard(frame.state)}
+    continue
    }
    if(frame.kind==='clear'){
     if(frame.encore){if(trial||isOpen(save,'streak'))comboText('Super Confetti!');sound('unfold');await sleep(240)}
@@ -1634,9 +1636,9 @@ async function attempt(a,b,tool=null){
      sweepPoints($('boardShell'));{const going=playPowers(frame.powerFX,$('board'),$('boardShell'),gem,bossMotion(),plan);react.blast(frame,prior,plan);hits=frame.hits=await going}
     }
     // What flies to the counters waits for its own piece to burst, so it is prepared after the burst has been drawn.
-    const soon=(ms,go)=>hits?setTimeout(()=>$('board')&&go(),ms):go();
-    if(frame.coinValue)soon(16,()=>flyCoins(frame));
-    if(frame.purse)soon(16,()=>fillPurse(frame));if(frame.itemCount)soon(33,()=>fillItems(frame));if(frame.gilded&&benefitNote&&keepGold(frame,prior,benefitNote))goldSaid=true;
+    const soon=(ms,go)=>setTimeout(()=>$('board')&&go(),hits?ms:16);
+    if(frame.coinValue)soon(33,()=>flyCoins(frame));
+    if(frame.purse)soon(33,()=>fillPurse(frame));if(frame.itemCount)soon(50,()=>fillItems(frame));if(frame.gilded&&benefitNote&&keepGold(frame,prior,benefitNote))goldSaid=true;
     show();if(frame.indices.length)sound('match',frame.chain);
     if(frame.removedObstacles?.length)sound('break');if(frame.chain>1&&!frame.encore){music.intensify(frame.chain);combo(frame.chain);if(frame.chain>2)pal('chain',frame.chain)}react.wave(frame);
     if(hits)await sleep(hits.wait());
@@ -1683,7 +1685,7 @@ async function attempt(a,b,tool=null){
   if(next.status!=='playing'){syncMusic();await sleep(280);busy=false;finalize(weekFiled)}
   else{
    const go=takeAhead(next);
-   busy=false;updateBoost();coach(next);tellGoals();react.rest(next,longest);
+   busy=false;setTimeout(()=>$('mobileboost')&&updateBoost(),17);coach(next);tellGoals();react.rest(next,longest);
    // Somebody who already swiped on hears about new things at the next stop.
    if(go);
    else if(cheer&&bossMotion())setTimeout(()=>{if(!busy&&tab==='play'&&state()===next&&$('modal').hidden)teachNew(next)},1250);else teachNew(next);

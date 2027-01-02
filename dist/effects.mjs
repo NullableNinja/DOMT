@@ -946,8 +946,12 @@ export function playFrame(frame,board,shell,gem,enabled=true,before=null,plan=nu
   if(!allowed(board,shell,enabled)||!frame?.state)return;
   if(!frame.events?.length&&!['clear','attack','shuffle'].includes(frame.kind))return;
   const f=stage(board,shell,gem);
-  if(plan){f.wait=plan.wait;f.until(plan.wait()+AFTER+400)}
-  if(frame.kind==='clear'||frame.kind==='fall')collect(f,frame,before);
+  const timed=x=>{x.wait=plan.wait;x.until(plan.wait()+AFTER+400);return x};
+  if(plan)timed(f);
+  // In a blast the pieces burst first. What flies to the goal card is set up a frame later, and still
+  // leaves with its own piece, because the plan knows how much time has gone by.
+  if(plan&&frame.kind==='clear')setTimeout(()=>{if(!shell.isConnected||document.hidden)return;const late=timed(stage(board,shell,gem));collect(late,frame,before);late.run()},17);
+  else if(frame.kind==='clear'||frame.kind==='fall')collect(f,frame,before);
   if(frame.kind==='clear')matchBurst(f,frame,before,plan);
   if(frame.kind==='attack')attack(f,frame);
   if(frame.kind==='shuffle'){

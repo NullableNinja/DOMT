@@ -267,7 +267,7 @@ export function createReact(settings,{sound=()=>{}}={}){
   if(big&&!calm()){
    const size=scale(huge?1:.75);
    if(parts.field)parts.field.style.transformOrigin='';
-   if(size)shake(plan('drop',{y:1,turn:.9,size,ms:440}),size,480);
+   if(size)later(()=>shake(plan('drop',{y:1,turn:.9,size,ms:440}),size,480),17);
    // One frame after the board has been drawn for the last time.
    later(()=>{sway(huge?1:.7);dust(huge?10:6);if(huge)slideOff();else sheets(3,50)},40);
    act(mate(),'hop',560,120);pose(mate(),'glad',900);
