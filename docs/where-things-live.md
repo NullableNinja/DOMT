@@ -30,6 +30,7 @@ Benefits, the Drawer and After Hours are gone. Everything in them moved to one o
 | Storybook | Drawer, After Hours and HQ | HQ, My things. Before HQ opens, the world list on the map has it |
 | Sample pop-ups and sample book | After Hours | Storybook, last page |
 | Finished pictures | Could not be opened | HQ, My things |
+| Your last games | New. The last 20 games, and up to 20 kept | HQ, My things. Also “Watch again” on the loss sheet, and behind the picture on a win sheet |
 | Medals | Storybook and Collection | HQ, My things, Collection |
 | Bonus stages | Drawer | On the map, halfway up each world |
 | Stamps | Collection and links | HQ, My things |

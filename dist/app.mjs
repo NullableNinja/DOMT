@@ -581,9 +581,9 @@ const toasts=createToasts({show:msg=>{$('toast').textContent=msg;const mine=++se
 const payGuard=createGuard();
 let fromSpot=false;
 const onLevel=()=>save.mode==='journey'&&state()?.status==='playing',later=createLater({
- stays:()=>$('modal').hidden&&!booster&&(tab!=='play'||onLevel()),
+ stays:()=>tab!=='watch'&&$('modal').hidden&&!booster&&(tab!=='play'||onLevel()),
  // The slip about the last levels, today's stamp and a freshly fitted spot each have the screen to themselves first.
- free:()=>!busy&&!fromSpot&&$('modal').hidden&&!toasts.up&&!document.querySelector('.hm-recap,.pc.punching,.pc-say,.ft-shower')&&(tab!=='play'||onLevel()&&state().turn>0&&!booster&&!down&&!document.querySelector('#boardShell .pl,.dk .mk-note,.dk-call,.fo-tip')&&state().level+':'+state().turn),
+ free:()=>tab!=='watch'&&!busy&&!fromSpot&&$('modal').hidden&&!toasts.up&&!document.querySelector('.hm-recap,.pc.punching,.pc-say,.ft-shower')&&(tab!=='play'||onLevel()&&state().turn>0&&!booster&&!down&&!document.querySelector('#boardShell .pl,.dk .mk-note,.dk-call,.fo-tip')&&state().level+':'+state().turn),
  show:x=>x.kind==='stamp'&&tab==='map'&&document.querySelector('.pc')?null:['note','stamp'].includes(x.kind)?(toasts.now(x.text),{el:{remove:()=>toasts.drop()},ms:toasts.lasts(x.text)}):x.kind==='goals'?goalSlip(x.list,{sound,buzz,motion:bossMotion()}):x.kind==='rank'?(sound('goal'),buzz([14,32,20]),rankMoment(save,x,{moving:bossMotion()})):(sound('unfold'),gemMoment(x.n,{moving:bossMotion()}))});
 const toast=msg=>toasts.toast(msg);keepSeated($('toast'));
 // The full boss figure where its art is ready, otherwise the staff portrait.
@@ -809,14 +809,16 @@ watchFit($('modal'),()=>fitWin($('modal')));
 const cocoa=createCocoa({save:()=>save,state:()=>state(),persist:()=>persist(),modal:(...x)=>modal(...x),close:()=>closeModal(),refresh:()=>{if(tab==='map')render()},
  sound:x=>sound(x),buzz:x=>buzz(x),toast:x=>toast(x),playing:()=>tab==='play'&&$('modal').hidden});
 // Watch it again: every game is written down, see watch-door.mjs. This is what the player page draws with.
-const replays=createDoor({board:(s,f=null)=>renderBoard(s,f),hud:s=>renderHUD(s),swap:(a,b)=>animateSwap(a,b),sleep:ms=>sleep(ms),sound:x=>sound(x),motion:()=>bossMotion(),
+const replays=createDoor({board:(s,f=null)=>renderBoard(s,f),hud:s=>renderHUD(s),swap:(a,b)=>animateSwap(a,b),sound:x=>sound(x),motion:()=>bossMotion(),
  match:(f,was)=>music.match(f,was),frame:(f,was)=>playFrame(f,$('board'),$('boardShell'),gem,bossMotion(),was,null),
  powers:f=>playPowers(f.powerFX,$('board'),$('boardShell'),gem,bossMotion(),impactPlan(f,f.state.n)),tidy:()=>handOver($('boardShell')),
  room:s=>worldStyle(regionNum(s.level)-1),pip:()=>dressedPip(save,creature),goalArt:(s,x)=>goalArt(s,x),modal:(...x)=>modal(...x),say:x=>toast(x),
  title:s=>s.payday?paydayInfo(s.payday).name:s.bonus?bonusInfo(s.bonus).name:isFile(s,s.day)?fileName(s.day):'Case of the Day',
  nameOf:x=>x.mode==='bonus'?'Bonus stage':x.mode==='payday'?'Payday':x.mode==='challenge'?'Today’s File':'Level '+x.level.toLocaleString('en-US'),
  where:()=>tab,busy:()=>busy,go:x=>navigate(x),redraw:()=>render(),fromGame:()=>save.mode==='trial'&&!!state()?.fromGame,
- result(){tab='play';closeModal();render();showResult()},practice(b){save.trial=b;save.mode='trial';openBoard()}},VERSION);
+ result(){tab='play';closeModal();render();showResult()},
+ // Straight to the board: whoever comes from the middle of a game knows what it asks for.
+ practice(b){save.trial=b;save.mode='trial';clearBoss();clearStamp();selected=booster=down=null;hints=[];tab='play';closeModal();persist();render();toast('Practice. Your own game stays as it was.')}},VERSION);
 // Bring along: power-ups of the player's own, before the first move. See bring.mjs.
 const bring=createBring({save:()=>save,state:()=>state(),persist:()=>persist(),start:()=>state().introduced?closeModal():startBoard(),retry:()=>begin(state().level,save.mode,state().variant),
  over:(html,cls,result)=>{modal(html,true,cls);backToResult=result},redraw:()=>{renderBoard(state());updateBoost();cocoa.banner($('main'),state())},sound:x=>sound(x),buzz:x=>buzz(x),toast:x=>toast(x)});
@@ -2032,7 +2034,7 @@ function showResult(){
  const again=day||s.lab||replay;
  modal(winSheet({title:trial?'Practice, filed.':day?'Hot off the press!':replay&&s.personalBest?'New best!':'Level '+s.level+', filed.',stars,coin:earned,mate,line:tale?tale.line:trial?'Practice complete. Your journey is saved.':'The very last Case of the Day is solved. Today’s File takes over from here.',loot:tale?tale.loot:[],notes:campaign&&s.first?ballRow(save,had):replay&&s.personalBest?'':scoreSlip(s),
   main:{action:again?'retry':'next',label:again?'Play again':s.custom?'Another seed':campaign?stopName(nextStop(save)):'Level '+(s.level+1)},map,picture:campaign&&s.first?picture(save,s):''}),false,'dk-dialog sheet');
- $('modal').querySelector('.win .dk-go')?.insertAdjacentHTML('beforebegin',passButton(passFor(save,s)));if(campaign)cocoa.result($('modal'),s);if(campaign&&calm(save,s))oneRow($('modal'));
+ $('modal').querySelector('.win .dk-go')?.insertAdjacentHTML('beforebegin',passButton(passFor(save,s)));if(campaign)cocoa.result($('modal'),s);if(campaign&&calm(save,s))oneRow($('modal'));replays.picture($('modal'),save.mode,s);
  if(bossMotion()&&earned)countUp($('modal').querySelector('[data-count]'));
 }
 // Everyday and boss results have their own paper confetti.
@@ -2266,7 +2268,7 @@ document.addEventListener('click',e=>{let b=e.target.closest('[data-action]');if
    const s=state(),price=offersMoves(save,s);if(price===null)break;
    modal('<h2>'+MOVE_PACK+' more moves?</h2><p>'+price+' coins. You have '+save.coins.toLocaleString()+'.</p><p>Stars and spare-move points count only your own moves.</p><button class="primary" data-action="buy-moves">Add '+MOVE_PACK+' moves</button><button class="secondary" data-action="close">Not now</button>');break
   }
-  case 'buy-moves':{const was=structuredClone(state());if(buyMoves(save,state())){replays.note(save.mode,was,state(),{k:'more'});persist();closeModal();render();sound('buy');buzz(15);toast('+'+MOVE_PACK+' moves')}break}
+  case 'buy-moves':{const was=JSON.parse(JSON.stringify(state()));if(buyMoves(save,state())){replays.note(save.mode,was,state(),{k:'more'});persist();closeModal();render();sound('buy');buzz(15);toast('+'+MOVE_PACK+' moves')}break}
   case 'volume':volume=+b.dataset.id;navigate('album');break;
   case 'stamp':modal(stampDetail(save,+b.dataset.id));break;
   case 'pin':delete save.extras.display;save.pin=save.pin===+b.dataset.id?0:+b.dataset.id;persist();headHome();toast(save.pin?'Stamp pinned on the map.':'Pin removed.');break;

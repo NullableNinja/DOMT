@@ -14,6 +14,8 @@ const TOOL={cut:'Scissors',cross:'Crosscut',prism:'Confetti'};
 const plural=(n,w)=>n+' '+w+(n===1?'':'s');
 export const CHANGED='This level plays differently now, so this old game can’t be shown. Your result stays as it is.';
 
+// Its own clock: with motion off the game hurries everything along, and nobody could follow.
+const rest=ms=>new Promise(r=>setTimeout(r,ms));
 let now=null;
 export const watching=()=>!!now;
 export function stopWatch(){if(!now)return;now.gone=true;now.turn++;clearTimeout(now.timer);now=null}
@@ -76,7 +78,7 @@ async function run(id){
   // Pip has something to say here. The game waits until it has been read.
   const t=tipAt(now.at);if(t&&!now.told.has(t.at)){now.playing=false;now.turn++;show(now.at);return}
   await forward(id);if(!alive(id))return;
-  await now.g.sleep(560/now.speed);
+  await rest((now.calm?900:560)/now.speed);
  }
  if(alive(id)){now.playing=false;keys();line()}
 }
@@ -95,7 +97,7 @@ function point(x,cls='teacher'){
 }
 // One move, with the same frames as in the game. Faster speeds leave out the fireworks.
 async function forward(id){
- const w=now,{g}=w,i=w.at,s=w.states[i],x=w.actions[i],next=w.states[i+1],r=act(s,x,{record:true}),wait=ms=>g.sleep(ms/w.speed);
+ const w=now,{g}=w,i=w.at,s=w.states[i],x=w.actions[i],next=w.states[i+1],r=act(s,x,{record:true}),wait=ms=>rest(ms/w.speed);
  w.tip=null;tip();
  if(x.k!=='swap'){point(x);await wait(420)}
  if(alive(id)&&!w.calm&&w.speed<4&&r){
@@ -130,7 +132,7 @@ function line(){
 }
 function mind(){
  const el=$('.wt-mind');if(!el)return;const c=now.coach,k=c.tips.length;
- const text=!c.done?'Pip is looking…':k?'':now.states.at(-1).status==='won'?'Pip has nothing to add!':'No tips. Just bad luck!';
+ const text=c.sure?'':!c.done?'Pip is looking…':k?'':now.states.at(-1).status==='won'?'Pip has nothing to add!':'No tips. Just bad luck!';
  if(el.textContent!==text)el.textContent=text;
  const b=$('.wt-next');if(b){b.disabled=!k;b.innerHTML='<i aria-hidden="true">'+now.g.pip()+'</i><span>'+(k===1?'1 tip':k?k+' tips':'Tips')+'</span>'}
 }
@@ -162,8 +164,9 @@ function think(){
   const c=w.coach,had=c.tips.length,line=!!c.chance,end=performance.now()+Math.max(4,Math.min(w.playing?8:14,idle?.timeRemaining?.()??8));
   try{while(!c.step()&&performance.now()<end);}catch(e){console.error(e);c.done=true}
   if(c.tips.length!==had){strip();mind();if(!w.playing&&!w.tip&&tipAt(w.at))show(w.at)}
-  if(c.done){mind();if($('.wt-stats'))w.g.modal(howItWent(),true,'wt-dialog');return}
-  if(!line&&c.chance&&$('.wt-stats'))w.g.modal(howItWent(),true,'wt-dialog');
+  // The open card learns what is new without losing its place.
+  if(c.done||!line&&c.chance){const card=$('.wt-stats'),y=$('.wt-dialog')?.scrollTop;if(card){const on=card.contains(document.activeElement);card.outerHTML=howItWent();$('.wt-stats h2').id='modal-title';if(y)$('.wt-dialog').scrollTop=y;if(on)$('.wt-stats .primary').focus({preventScroll:true})}}
+  if(c.done){mind();return}
   later(go);
  };
  later(go,{timeout:400});
@@ -177,17 +180,17 @@ function chart(c){
  const told='The chance started '+say(part(0,k))+', was '+say(part(k,2*k))+' in the middle and '+say(part(2*k,n))+' near the end.';
  return '<figure class="wt-chart"><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+told+'"><path class="half" d="M8 '+H/2+'H'+(W-8)+'"/><path class="area" d="M8 '+(H-8)+'L'+pts.join('L')+'L'+(W-8)+' '+(H-8)+'z"/><path class="line" d="M'+pts.join('L')+'"/>'+
   c.tips.map(t=>'<circle class="tip" cx="'+x(t.at).toFixed(1)+'" cy="'+y(v[t.at]).toFixed(1)+'" r="6"/>').join('')+'</svg><figcaption><span>Start</span><span>End</span></figcaption></figure>'+
-  '<p class="wt-small">'+(c.tips.length?'Higher is better. The yellow dots are Pip’s tips.':'Higher is better.')+' Pip played on from each move many times to draw this, so it is only a good guess.</p>';
+  '<p class="wt-small">'+(c.tips.length?'Higher is better. The yellow dots are Pip’s tips.':'Higher is better.')+' It is a guess: Pip played on from here and there and counted the wins.</p>';
 }
 function howItWent(){
  const w=now,{coach:c,g}=w,end=w.states.at(-1),won=end.status==='won',k=c.count;
  const left=won?[]:g.missing(end);
  return '<div class="wt-stats"><h2>How it went</h2>'+
-  '<section><h3>Chance to win</h3>'+chart(c)+'</section>'+
+  (c.sure?'':'<section><h3>Chance to win</h3>'+chart(c)+'</section>')+
   (c.helped?.length?'<section><h3>Moves that helped most</h3><ul class="wt-moves">'+c.helped.map(m=>'<li><b>'+(m.at+1)+'</b><span>'+m.say+'</span></li>').join('')+'</ul></section>':'')+
-  (k?'<section><h3>Power-ups</h3><p class="wt-fact"><b>'+k.made+'</b> made'+(won||!k.left?'':', <b>'+k.left+'</b> still on the board at the end')+'.</p></section>':'')+
+  (k?'<section><h3>Power-ups</h3><p class="wt-fact">'+(k.made?'<b>'+k.made+'</b> made':'None made this time')+(won||!k.left?'':', <b>'+k.left+'</b> still on the board at the end')+'.</p></section>':'')+
   (left.length?'<section><h3>Still to go</h3><div class="wt-left">'+left.map(x=>'<span class="dk-goal"><span class="goalicon">'+x.art+'</span><span><b>'+x.n+'</b><small>'+x.label+'</small></span></span>').join('')+'</div></section>':'')+
-  '<button class="dk-go wt-done-button" data-action="close"><span>Done</span></button></div>';
+  '<button class="primary sh-stick" data-action="close">Done</button></div>';
 }
 
 /* ---- Your last games ---- */

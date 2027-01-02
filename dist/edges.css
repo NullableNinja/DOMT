@@ -454,3 +454,4 @@ html[data-theme] #toast.on-desk{box-shadow:0 3px 0 #cdb787,0 0 0 var(--ink-w) va
 .wt-range::-moz-range-thumb{box-shadow:0 0 0 3px var(--dye),0 3px 6px #0009}
 #app .wt .wt-play{box-shadow:0 4px 0 var(--redd),0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line)}
 .wt-speed,.wt-next{box-shadow:0 3px 0 var(--keyd),0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line),inset 0 0 0 2px var(--keyline)}
+#modal .wt-pic{box-shadow:none}

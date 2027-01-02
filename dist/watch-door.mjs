@@ -23,15 +23,21 @@ export function createDoor(g,version){
  }
  const host={...g,close(){room.stopWatch();back==='play'?g.result():g.go(back==='games'?'games':'map')},
   missing:s=>describeGoals(s).filter(x=>remaining(x)>0).map(x=>({art:g.goalArt(s,x),n:remaining(x),label:x.kind==='boss'?'HP':counted(x.label,remaining(x))})),
-  // Today's File pays, and a Payday is over in six moves: no rehearsals for those.
-  canTry:s=>s.status==='playing'&&s.day==null&&!s.payday,
+  // Today's File pays, and a Payday is over in six moves: no rehearsals for those. A bonus stage has its own practice.
+  canTry:s=>s.status==='playing'&&s.day==null&&!s.payday&&!s.bonus,
   tryFrom(s){moment=copy(s);room.stopWatch();again()}};
  // A practice board from that very moment. It lives where practice lives, so it pays nothing and touches nothing.
- function again(){const b=core(moment);Object.assign(b,{introduced:true,fromGame:true,events:[],changedHazards:[]});delete b.bonus;g.practice(b)}
+ function again(){const b=core(moment);Object.assign(b,{introduced:true,fromGame:true,events:[],changedHazards:[]});g.practice(b)}
  return {
   note:(...x)=>book.note(...x),clear:()=>book.clear(),
   // The button on a result. Nothing is shown when there is nothing to watch.
-  button:(mode,s)=>book.of(mode,s)?'<button class="dk-link wt-link" data-action="watch" data-id="'+book.of(mode,s).id+'">Watch it again</button>':'',
+  button:(mode,s)=>book.of(mode,s)?'<button class="dk-link wt-link" data-action="watch" data-id="'+book.of(mode,s).id+'">Watch again</button>':'',
+  // On a win sheet it is behind the picture, so the sheet does not get longer.
+  picture(root,mode,s){
+   const pic=root.querySelector('.pictured .restoration'),x=pic&&book.of(mode,s);if(!x)return;
+   const b=document.createElement('button');b.className='restoration wt-pic';b.dataset.action='watch';b.dataset.id=x.id;b.setAttribute('aria-label','Watch this game again');
+   b.innerHTML=pic.innerHTML+'<i aria-hidden="true">▶</i>';pic.replaceWith(b);
+  },
   shelf:s=>door(s,{action:'games',art:'<span class="wt-door">▶</span>',name:'Your last games',note:book.list().length?'Watch '+(book.list().length===1?'it':'them')+' again':'Nothing here yet'}),
   // True when the button was one of ours.
   act(a,data){

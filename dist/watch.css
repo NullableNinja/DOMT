@@ -1,6 +1,7 @@
 /* Watch it again: a finished game on the same desk. */
+.ls-quiet:has(.wt-link){flex-wrap:wrap;gap:0 6px}#modal .ls-quiet:has(.wt-link) .dk-link{padding-inline:9px}
 .wt-top{position:relative}
-#app .wt .dk-tab{margin-right:auto;min-width:0}.wt .dk-tab span{white-space:nowrap}
+#app .wt .dk-tab{margin-right:auto;min-width:0}.wt .dk-tab :is(small,span){white-space:nowrap}
 #app .wt .wt-how{flex:none;min-height:44px;padding:4px 14px;border:0;border-radius:22px;background:var(--sheet);color:var(--dye);box-shadow:0 3px 0 var(--edge);font:800 15px/1.1 var(--copy-font)}
 #app .wt :is(.targets,.cell){cursor:default}
 /* Pip's note lies on the goals, so the board stays in sight. */
@@ -30,16 +31,16 @@
 .wt-speed,.wt-next{min-width:0;min-height:44px;border:0;border-radius:12px;background:var(--key);box-shadow:0 3px 0 var(--keyd),inset 0 0 0 2px var(--keyline);color:var(--on);font:800 16px/1 var(--copy-font)}
 .wt-speed{justify-self:start;width:56px}.wt-next{justify-self:end;display:flex;align-items:center;gap:4px;padding:0 10px 0 4px;white-space:nowrap}
 .wt-next:disabled{opacity:.62}.wt-next i{display:block;position:relative;width:32px;height:32px}.wt-next i>*{width:100%!important;height:100%!important;margin:0!important}
-@media(max-width:380px) and (max-aspect-ratio:1/1){.wt-keys{gap:7px}.wt-speed{width:48px}.wt-next{padding:0 12px}.wt-next i{display:none}}
+@media(max-width:380px) and (max-aspect-ratio:1/1){#modal .ls-quiet:has(.wt-link) .dk-link{padding-inline:6px;font-size:15px}.ls-quiet:has(.wt-link){gap:0 4px}#app .wt .wt-how{padding-inline:11px;font-size:14px}.wt-keys{gap:5px}.wt-speed{width:44px}.wt-next{padding:0 7px;font-size:15px}.wt-next i{display:none}}
 @media(max-height:620px) and (max-aspect-ratio:1/1){
- #app .wt{--w:min(100vw - 16px,480px,max(270px,100svh - 282px))}
- #app .wt .wt-play{width:50px;height:50px}.wt-strip{height:40px}.wt-range{height:40px}.wt-range::-webkit-slider-runnable-track{height:40px}.wt-range::-webkit-slider-thumb{margin-top:8px}
- .wt-tip p b{font-size:16px}.wt-tip{grid-template-columns:44px minmax(0,1fr);padding:6px 10px}.wt-pip{width:44px;height:44px}.wt-do{min-height:50px}.wt-do button{min-height:46px}.wt-tip p{font-size:13.5px}
+ #app .wt{--w:min(100vw - 16px,480px,max(262px,100svh - 290px))}
+ #app .wt .wt-play{width:50px;height:50px}
+ .wt-tip p b{font-size:15px}.wt-tip{grid-template-columns:minmax(0,1fr);padding:4px 10px}.wt-pip{display:none}.wt-do{min-height:50px}.wt-do button{min-height:46px}.wt-tip p{font-size:13.5px}
 }
 @media(min-aspect-ratio:1/1){
  .wt .wt-top{grid-area:2/1/4/2}#app .wt .dk-hud{grid-area:auto}
  .wt .wt-tip{bottom:auto;top:0;grid-template-columns:44px minmax(0,1fr)}.wt .wt-do{flex-direction:column;align-items:stretch}.wt .wt-pip{width:44px;height:44px}
- .wt-do button{flex:none}.wt-line{flex-direction:column;gap:0}.wt-mind{text-align:left}
+ .wt-do button{flex:none}.wt-line{flex-direction:column;gap:0;padding:6px 10px;border-radius:8px;background:var(--ground)}.wt-mind{text-align:left}
  .wt-keys{grid-template-columns:1fr auto 1fr;justify-items:center}.wt-keys .wt-speed{order:4;grid-column:1/2;width:100%}.wt-keys .wt-next{order:5;grid-column:2/4;width:100%;justify-content:center}
 }
 @media(min-aspect-ratio:1/1) and (max-height:520px){.wt-tip p b{font-size:15px}.wt .wt-tip p{font-size:13px}#app .wt .wt-top{margin-top:-4px}.wt .wt-pip{width:36px;height:36px}.wt .wt-tip{grid-template-columns:36px minmax(0,1fr);padding:8px;gap:3px 8px}}
@@ -55,8 +56,10 @@
 .wt-moves b{flex:none;min-width:34px;height:34px;display:grid;place-items:center;border-radius:8px;background:#ffc531;color:#2e1d2f;font:900 17px/1 var(--title-font)}
 #modal .wt-fact{font:700 16px/1.3 var(--copy-font)}.wt-fact b{font:900 20px/1 var(--title-font)}
 .wt-left{display:flex;flex-wrap:wrap;gap:8px 18px}.wt-left .dk-goal{display:flex;align-items:center;gap:8px}.wt-left .goalicon{position:relative;width:38px;height:38px}.wt-left b{display:block;font:900 20px/1 var(--title-font)}.wt-left small{font:800 14px/1.2 var(--copy-font)}
+/* On a win the picture itself is the way in. */
+#modal .wt-pic{display:block;width:100%;padding:0;border:0;background:none;box-shadow:none;color:inherit;font:inherit;text-align:inherit;cursor:pointer}
+.wt-pic>i{position:absolute;right:8px;top:8px;z-index:2;display:grid;place-items:center;width:34px;height:34px;padding-left:2px;border-radius:50%;background:#2e1d2fd9;color:#fff8ea;font:normal 15px/1 var(--copy-font)}
 /* Your last games. */
-.ls-quiet{flex-wrap:wrap}
 .wt-door{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:var(--red);color:#fff;font-size:19px;padding-left:3px}
 #app .wt-games .wt-head{font:800 20px/1.1 var(--title-font)}
 #app .wt-list{display:grid;gap:10px;margin:0;padding:0;list-style:none}

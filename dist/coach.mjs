@@ -7,6 +7,7 @@ import {move,legalMoves,ideas,POWERS,COLORS} from './engine.mjs';
 import {policy,readBoard,valueOf} from './play-policy.mjs';
 import {manyOf} from './objectives.mjs';
 import {act} from './replay.mjs';
+import {OPENING} from './opening-bonus.mjs';
 
 export const TIPS=3,LINE=16,PROBE=12,PROOF=120;
 // How much better a move must do in the proof before Pip says anything: twice the noise, and worth telling.
@@ -43,35 +44,46 @@ export function effectOf(s,x){
  const upTo=r.frames.findIndex(f=>f.kind==='fall'),seen=(upTo<0?r.frames:r.frames.slice(0,upTo)).filter(f=>f.kind==='clear'),end=seen.at(-1)?.state;
  if(!end)return null;
  const p=s.tiles[x.a]?.p,q=x.b===undefined||x.a===x.b?null:s.tiles[x.b]?.p;
- return {...gains(s,end),power:p&&q?'both':p||q||'',made:seen.flatMap(f=>f.created||[]).map(i=>end.tiles[i]?.p).find(Boolean)||'',foiled:r.frames.some(f=>f.foiled)};
+ return {...gains(s,end),power:p&&q?'both':p||q||'',made:seen.flatMap(f=>f.created||[]).map(i=>end.tiles[i]?.p).find(Boolean)||'',foiled:r.frames.some(f=>f.foiled),
+  marks:held(end)-held(s),kept:end.tiles.flatMap(t=>t?.p?[t.p]:[])};
 }
+// How many of the boss's marks are covered.
+const held=s=>(s.aims||[]).filter(a=>a.blocked).length;
 // The difference between two boards, as far as the goals go.
+const some=(n,one,more=one+'s')=>words(n+' '+(n===1?one:more));
+const OTHER={seams:n=>'cut '+some(n,'stitch','stitches'),restore:n=>'mended '+some(n,'space'),cargo:n=>'delivered '+some(n,'parcel'),unfold:()=>'opened the gate',concept:()=>'moved the goal along'};
 function gains(s,end){
  const broke={},hit={};
  s.obstacles.forEach((o,i)=>{if(!o?.goal&&o?.type!=='permit')return;const now=end.obstacles[i];if(!now)broke[o.type]=(broke[o.type]||0)+1;else if(now.type===o.type&&now.hp<o.hp)hit[o.type]=(hit[o.type]||0)+1});
  const colors=s.goals.flatMap((g,k)=>g.kind==='color'&&end.goals[k].done>g.done&&g.done<g.total?[[g.c,Math.min(g.total,end.goals[k].done)-g.done]]:[]);
- return {broke,hit,colors,damage:s.boss===null?0:s.bossHP-Math.max(0,end.bossHP),
+ const other=s.goals.flatMap((g,k)=>OTHER[g.kind]&&end.goals[k].done>g.done&&g.done<g.total?[OTHER[g.kind](Math.min(g.total,end.goals[k].done)-g.done)]:[]);
+ return {broke,hit,colors,other,damage:s.boss===null?0:s.bossHP-Math.max(0,end.bossHP),
   wins:s.boss===null?end.goals.length>0&&end.goals.every(g=>g.done>=g.total):end.bossHP<=0};
 }
 const sum=o=>Object.values(o).reduce((a,b)=>a+b,0),pieces=e=>e.colors.reduce((n,[,k])=>n+k,0);
 const broken=o=>'taken '+list(most(o).map(([t,n])=>words(manyOf(t,n)))),picked=c=>'collected '+list(c.slice(0,2).map(([c,n])=>words(n+' '+COLORS[c]+' piece'+(n===1?'':'s'))));
 // Only what this move does better than the one that was played is a reason to name it.
 export function sayOf(s,x,played=null){
- const e=effectOf(s,x),was=played&&effectOf(s,played)||{broke:{},hit:{},colors:[],damage:0},plain='worked out better when I tried it.';
+ const e=effectOf(s,x),was=played&&effectOf(s,played)||{broke:{},hit:{},colors:[],other:[],damage:0,marks:0,kept:[],power:''},plain='worked out better when I tried it.';
  if(!e)return 'Here! This move '+plain;
  const who=e.power==='both'?'These two powers together':e.power?'This '+POWERS[e.power]:'This swap';
  if(e.wins)return 'Here! '+who+' would have finished it.';
  const did=[];
- if(e.foiled&&!was.foiled)did.push('blocked the boss');
+ if(e.foiled&&!was.foiled)did.push('blocked the strike');
+ else if(e.marks>was.marks)did.push('blocked a mark');
  if(e.damage>was.damage+2)did.push('hit the boss for '+e.damage);
  if(sum(e.broke)>sum(was.broke))did.push(broken(e.broke));
  else if(sum(e.hit)>sum(was.hit))did.push('weakened '+list(most(e.hit).map(([t,n])=>words(manyOf(t,n)))));
+ if(e.other.length>was.other.length)did.push(e.other[0]);
  if(!did.length&&pieces(e)>pieces(was))did.push(picked(e.colors));
  if(e.made&&!was.made&&did.length<2)did.push('folded a '+POWERS[e.made]);
+ // What was spent and did not need to be.
+ const spent=was.power&&was.power!=='both'&&!e.power&&e.kept.includes(was.power);
+ if(!did.length&&spent)return 'Here! This swap would have saved your '+POWERS[was.power]+' for later.';
  return did.length?'Here! '+who+' would have '+list(did.slice(0,2))+'.':'Here! '+who+' '+plain;
 }
 // The same numbers, said as they are.
-export const triedText=t=>'I tried both '+t.n+' times. Yours won '+t.yours+', this one won '+t.better+'.';
+export const triedText=t=>'Out of '+t.n+' tries, yours won '+t.yours+', this '+t.better+'.';
 
 /* ---- Counting ---- */
 // The share of the whole job one move did. A fact, not a guess.
@@ -82,9 +94,11 @@ function share(s,next){
 }
 function didText(s,next){
  const e=gains(s,next);
+ if(s.payday)return 'Collected '+some(next.loot-s.loot,'coin');
  if(e.damage)return 'Hit the boss for '+e.damage;
  if(sum(e.broke)){const t=broken(e.broke);return 'Took'+t.slice(5)}
  if(e.colors.length){const t=picked(e.colors);return t[0].toUpperCase()+t.slice(1)}
+ if(e.other.length)return e.other[0][0].toUpperCase()+e.other[0].slice(1);
  return 'Moved the goal along';
 }
 
@@ -109,6 +123,8 @@ export function createCoach(game,{seed=0x2f6e2b1,line=LINE,probe=PROBE,proof=PRO
   const end=states.at(-1);
   c.count={made,left:end.tiles.filter(t=>t?.p).length,won:end.status==='won'};
   c.helped=did.filter(x=>x.share>.04).sort((a,b)=>b.share-a.share).slice(0,3).sort((a,b)=>a.at-b.at);yield;
+  // A Payday and Pip's first bonus stage can not be lost, so there is nothing to work out.
+  if(end.payday||end.bonus===OPENING){c.sure=true;c.done=true;return}
   // The line. A long game is tried at every second board.
   const open=states.flatMap((s,i)=>s.status==='playing'?[i]:[]),every=open.length>18?2:1,some=open.filter((i,k)=>k%every===0||k===open.length-1);
   for(const [k,i] of some.entries()){
