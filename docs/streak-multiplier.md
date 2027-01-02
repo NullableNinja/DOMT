@@ -36,7 +36,7 @@ Ranks 1 to 24 are unchanged. Twelve more follow (`PLUS` in `caseladder.mjs`): 80
 - **First place** takes 19 to 22 levels' worth, which a casual player passes in most weeks with a few wins in a row.
 - **Monday's prize** goes by what was found: 10 coins for anything at all, then 20, 30, 40, 60, 80, 100 and 120 at ranks 1, 5, 8, 10, 14, 20 and 24. The place only brings a ribbon.
 - Paid at the first start of the new week. It is told once, through `later.mjs`, in the place of the prompts above Play, and stays as a line under the race all week.
-- The first race is the week of 4 January 2027.
+- The first race is the week of 28 December 2026, so the day of the update has one too.
 
 ### One line for whoever merges claude/profiles
 
@@ -67,6 +67,6 @@ Without it there is one player. Tried in a scratch merge with claude/profiles at
 
 ## The save, and the way back
 
-**No new name anywhere.** In a week of the ladder the old number `n` was always 0. It now holds `16 x (items that came from the row) + (place in the race, once the week is over)`, see `noted` in `caseweek.mjs`. The place is also the mark that Monday's prize is paid. `n` only grows, so the cloud's rule for it already protects both. The factor on a win sheet is worked out again from the row.
+**No new name anywhere.** In a week of the ladder the old number `n` was always 0. It now holds `16 x (items that came from the row) + (place in the race, once the week is over)`, see `noted` in `caseweek.mjs`. The place is also the mark that Monday's prize is paid. `n` only grows, so the cloud's rule for it already protects both. (The week of 28 December may still hold a number from the oldest rules; there it is 1,000 + the place.) The factor on a win sheet is worked out again from the row.
 
 Version 2.9.4 reads such a save, starts it and moves no coin (checked with its own code). Nothing has to be patched. Known effect of going back: 2.9.4 pays 60 coins for every eight levels' worth after rank 24, and it applies that to multiplied numbers too, so a player with a very long row gets extra coins that week.

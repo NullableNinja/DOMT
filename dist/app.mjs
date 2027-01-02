@@ -960,7 +960,7 @@ function render(){
  });
  switch(tab){
  case 'benefits':renderBenefits();break;
- case 'events':$('main').innerHTML=eventsPage(save,creature);later.told('rank');showRank();playWeek(document,save,{moving:bossMotion(),sound});readPages(save);break;
+ case 'events':$('main').innerHTML=eventsPage(save,creature);later.told('rank');later.told('race');showRank();playWeek(document,save,{moving:bossMotion(),sound});readPages(save);break;
  case 'today':$('main').innerHTML=todayPage(save,creature);later.told('goals');later.told('stamp');break;
  case 'issues':$('main').innerHTML=backPage(save,creature);break;
  case 'game':renderGame();break;

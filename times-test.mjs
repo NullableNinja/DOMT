@@ -88,7 +88,7 @@ assert.ok(MONDAY.every(([,c],i)=>!i||c>MONDAY[i-1][1]));
 /* ---- The save ---- */
 // No name that version 2.9 does not know: what is new lives in a number it reads and keeps.
 {const s=save(148,{streak:5}),b=play(s,'won',9),w=s.benefits.case.weeks[WEEK];assert.equal(caseReceipt(s,b,DAY).times,3);assert.deepEqual(noted(WEEK,w),{extra:18,place:0});
- s.benefits.case.weeks[WEEK-1]={n:0,p:0,t:5,k:9,q:2};prepCase(s,cycle(),DAY+7);assert.deepEqual(noted(WEEK,w),{extra:18,place:w.n%16});assert.ok(w.n%16>0);assert.equal(s.benefits.case.weeks[WEEK-1].n,0,'the week before the first has no race');weekOver();
+ s.benefits.case.weeks[WEEK-1]={n:0,p:0,t:5,k:9,q:2};s.benefits.case.weeks[WEEK-2]={n:0,p:0,t:5,k:9,q:2};prepCase(s,cycle(),DAY+7);assert.deepEqual(noted(WEEK,w),{extra:18,place:w.n%16});assert.ok(w.n%16>0);assert.equal(s.benefits.case.weeks[WEEK-2].n,0,'no race before there was one');assert.ok(noted(WEEK-1,s.benefits.case.weeks[WEEK-1]).place>0);weekOver();
  for(const x of Object.values(s.benefits.case.weeks))assert.ok(Object.keys(x).every(k=>'nprtkq'.includes(k)));
  const boards='once free told brought cocoa cup clues purse streakStart'.split(' ');assert.ok(!Object.hasOwn(b,'times')&&boards.includes('clues'));
  const a=s.benefits,c=clone(a);c.case.weeks[WEEK].n-=w.n%16;assert.ok(!keepsCase(a,c),'a copy never takes Monday back');assert.ok(keepsCase(a,clone(a)));
@@ -96,6 +96,9 @@ assert.ok(MONDAY.every(([,c],i)=>!i||c>MONDAY[i-1][1]));
  const back=await readSave(new Blob([encodeSave(s)]));assert.deepEqual(back.benefits.case,s.benefits.case);assert.equal(caseReceipt(back,back.journey,DAY).times,3);}
 // A week that was under way on the oldest rules: its number makes room, grows only, and is no place.
 for(let n=1;n<=40;n++){const s=save();s.benefits.case.weeks={[WEEK]:{n,p:0}};prepCase(s,cycle(),DAY);const w=s.benefits.case.weeks[WEEK];assert.ok(w.n>=n);assert.equal(noted(WEEK,w).place,0);prepCase(s,cycle(),DAY+7);assert.ok(noted(WEEK,w).place>0);weekOver()}
+
+// The very first race, in a week that may hold a number from the oldest rules.
+for(const n of [0,1,17,35]){const s=save();s.benefits.case.weeks={[WEEK-1]:{n,p:0,t:5,k:9,q:2}};const w=s.benefits.case.weeks[WEEK-1];assert.equal(noted(WEEK-1,w).place,0);for(let i=0;i<3;i++)prepCase(s,cycle(),DAY);assert.equal(s.coins,mondayCoins(2));assert.ok(noted(WEEK-1,w).place>0);assert.ok(validCase(s.benefits));weekOver()}
 
 /* ---- What is said ---- */
 for(let n=0;n<14;n++){const s=save(147,{streak:n}),h=clean(timesPart(s,'keys')),t=timesAt(n);assert.equal(h.match(/aria-current/g).length,1);assert.match(h,new RegExp('class="t'+t+' on"'));assert.equal(h.match(/<li/g).length,TIMES.length);assert.doesNotMatch(h,/los[te]|sorry|oops|buy|coins/i);

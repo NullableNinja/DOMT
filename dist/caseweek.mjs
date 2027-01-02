@@ -42,9 +42,10 @@ export const worth=b=>isTough(b.level)?2:1;
 // news: the Shredder prizes paid out when it retired, until the card about it was seen.
 // What n keeps in a week of the ladder: how many of k came from winning in a row, 16 for each, and on top of
 // it the place in the race, from 1, once the week is over and Monday's prize is paid. It only ever grows.
-// Weeks from before the first story of the ladder may hold an older number there, and have neither.
-const PLACES=15,MOST_EXTRA=6e4;
-export const noted=(week,w)=>week<FIRST?{extra:0,place:0}:{extra:Math.floor(w.n/(PLACES+1)),place:w.n%(PLACES+1)};
+// The week in which the race began may hold an older, small number there. It keeps the place alone, over a
+// thousand. Weeks before it have neither.
+const PLACES=15,MOST_EXTRA=6e4,BEGAN=FIRST-1,OVER=1000;
+export const noted=(week,w)=>week<FIRST?{extra:0,place:week===BEGAN&&w.n>OVER?Math.min(PLACES,w.n-OVER):0}:{extra:Math.floor(w.n/(PLACES+1)),place:w.n%(PLACES+1)};
 const bareOf=(week,w)=>Math.max(0,w.k-noted(week,w).extra);
 // An older number makes room for it: the next one that says nothing.
 const clear=w=>{w.n=Math.ceil(w.n/(PLACES+1))*(PLACES+1)};
@@ -106,8 +107,8 @@ function payOld(s,week,w){
 // came. Said once by weekOver.
 let over=null;
 function closeWeek(s,week,w){
- if(week<FIRST||!w.k||noted(week,w).place)return;
- const place=Math.min(PLACES,placeOf(s,week,w.t));w.n+=place;const coins=mondayCoins(w.q);s.coins+=coins;
+ if(week<BEGAN||!w.k||noted(week,w).place)return;
+ const place=Math.min(PLACES,placeOf(s,week,w.t));w.n=(week<FIRST?OVER:w.n)+place;const coins=mondayCoins(w.q);s.coins+=coins;
  if(!over||over.week<week)over={week,place,coins};
 }
 export const weekOver=()=>{const x=over;over=null;return x};
