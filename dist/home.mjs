@@ -31,7 +31,7 @@ export function nudges(save,draw=()=>''){
   if(id!=null)out.push(due('payday',coinArt(),'Payday',paydayInfo(id).name+' · Half played','data-action="payday" data-id="'+id+'"'));
  }
  const mail=isOpen(save,'mail')&&availableSecrets(save).filter(i=>!save.extras.read[i]).length;
- if(mail)out.push(due('mail',mailIcon,'Night Mail',(Object.keys(save.extras.read).length?'':'A small mystery by mail. ')+mail+' letter'+(mail===1?'':'s')+' to open','data-action="mail"'));
+ if(mail)out.push(due('mail',mailIcon,'Night Mail',(Object.keys(save.extras.read).length?'':'A small mystery. ')+mail+' letter'+(mail===1?'':'s')+' to open','data-action="mail"'));
  // Yesterday's work, out today. Only a Payday left half way comes first.
  const page=perks&&newPage(save);
  if(page)out.splice(out.findIndex(x=>x.includes('Half played'))+1,0,due('page',itemArt(page.id),'A new page','This week’s story: '+page.title,'data-action="events"'));
