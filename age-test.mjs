@@ -1,7 +1,7 @@
 // The age group and who agreed: what each group may do, what is kept, and that the pages say the same as the code.
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {existsSync} from 'node:fs';
+import {existsSync,readdirSync} from 'node:fs';
 import {createAge as create,groupOf,validAge,TERMS,TEEN,GROWN,APPROVED,ALL_CHILDREN} from './dist/age.mjs';
 import {page,features} from './legal/build.mjs';
 import {findMatches} from './dist/engine.mjs';
@@ -105,6 +105,12 @@ const settings=readFileSync('dist/app.mjs','utf8');for(const label of ['Share an
 // Every server the code can talk to is on the page.
 const hosts=new Set();for(const f of ['app','online','tally','cloud','pass','install','download'])for(const m of readFileSync('dist/'+f+'.mjs','utf8').matchAll(/https:\/\/([\w.-]+)/g))if(!/w3\.org$|webkit\.org$/.test(m[1]))hosts.add(m[1]);
 assert.deepEqual([...hosts].map(h=>h.split('.').slice(-2).join('.')).sort().filter((x,i,a)=>a.indexOf(x)===i),['github.io','supabase.co']);
+// Everything that leaves through the share menu asks door.need() first, own levels too.
+{const all=readdirSync('dist').filter(f=>f.endsWith('.mjs')).map(f=>[f,readFileSync('dist/'+f,'utf8')]);
+ const sends=all.flatMap(([f,t])=>t.split('\n').filter(l=>/\b(?:sendPass|shareLink)\(/.test(l)&&!/function (?:sendPass|shareLink)\(/.test(l)).map(l=>f+': '+l.trim()));
+ assert.ok(sends.length);for(const line of sends)assert.match(line,/door\.need\('share',|env\.allow\(\(\)=>/,line);
+ if(existsSync('dist/maker-door.mjs'))assert.match(settings,/askGrownUp=then=>door\.need\('share',then\)/);
+ if(existsSync('dist/corner.mjs'))assert.match(settings,/grown:\(\)=>age\.ageGroup\(\)==='grown'/)}
 // Offline too, and in the downloaded copy.
 const worker=readFileSync('dist/sw.js','utf8');for(const f of [...APPROVED?['privacy.html','terms.html']:['keeps.html'],'legal.css'])assert.ok(worker.includes('"'+f+'"'),f);
 

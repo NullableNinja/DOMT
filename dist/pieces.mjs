@@ -1,8 +1,11 @@
 // How the puzzle fits the screen and how it reads without sight or a steady hand.
 // Presentation only: nothing here changes a board, a rule or the order of cells.
 
+import {runsDry} from './engine.mjs';
 // The rows and columns in use. Irregular shapes often leave whole outer lines empty.
 export function bounds(s){
+ // A board without refill keeps its size while it runs empty. Its first two rows are never there.
+ if(runsDry(s))return {left:0,right:s.n-1,top:2,bottom:s.n-1};
  const used=i=>s.mask[i]||!!s.fold?.cells?.includes(i);
  let left=s.n,right=-1,top=s.n,bottom=-1;
  for(let i=0;i<s.mask.length;i++)if(used(i)){

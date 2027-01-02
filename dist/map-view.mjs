@@ -182,6 +182,8 @@ export function mountMap(root,s,{draw,mate='',extras='',stands=[],calm=false,dec
   e.preventDefault();focusPlace(...go);
  };
  const api=live={world:null,
+  // The level in the middle of the screen, or the next one while that is in view.
+  get near(){return api.world==null||api.world===worldAt(place)?s.highest:api.world*10+5},
   stop(){if(off)return;off=true;cancelAnimationFrame(run);cancelAnimationFrame(frame);clearTimeout(quiet);watch?.disconnect();size.disconnect();if(live===api)live=null},
   here(){scrollToU(view(place))},
   toWorld(w){w=Math.max(0,Math.min(top,w));const u=w===worldAt(place)?view(place):w+.45;if(w<base||w>=base+n){rebase(w);layout();put(u);return}scrollToU(u)},

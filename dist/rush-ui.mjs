@@ -129,5 +129,5 @@ export function rushResult(s,save,onward,practice=false){
   (practice?'<button class="primary" data-action="map">Back to the map</button>':onward?'<button class="primary" data-action="path-next">'+onward+'</button>':'<button class="primary" data-action="map">Back to the map</button>')+
   '<span class="fs-gap"></span>'+(onward&&!practice?pair(plain('retry','Play again'),plain('map','Map')):plain('retry','Play again')))+'</div>';
 }
-export const clockRow=(calm,toggle)=>'<div class="setting"><span>Rush Hour clock<small>Off: the same stage with '+MOVES+' moves and the same prizes.</small></span>'+toggle('Rush Hour clock','rush-clock',wantsClock(calm))+'</div>';
+export const clockRow=(calm,toggle)=>'<div class="setting"><span>Stage clock<small>For Rush Hour and Rescue. Off: moves in place of time, and the same prizes.</small></span>'+toggle('Stage clock','rush-clock',wantsClock(calm))+'</div>';
 export {paid};

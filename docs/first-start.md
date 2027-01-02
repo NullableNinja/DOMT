@@ -51,16 +51,9 @@ So it is not free: about one frame at normal speed, 40 to 90 ms on a slow proces
 
 Two things had cost time and are gone: a screen that was there but invisible (its animation ran all along), and an observer for every file.
 
-## Merging the 3.0 branches
+## Merging
 
-Profiles are merged here, with `claude/next-30`. For star-gems (cf02d90) and level-maker (0f56ce3) only the merge itself was tried, not the merged game. The build runs, and the page brings their paragraphs by itself. Generated files: either side, then `node make-worker.mjs`. By hand, all in `app.mjs`:
-
-- `dismiss()`: `if(door.dismiss())return;` first, then the two lines of the corner.
-- Settings: `syncButton()`, the rows of the others, `Age and privacy` and `pageLinks`.
-- `pass-send`: keep the line with `door.need('share',…)` and add the two of the maker. `askGrownUp=then=>door.need('share',then)`.
-- The long condition before `offerSafe()`: `!firstAsk&&!asking&&!(door.offer()&&(sitting.took(),true))&&` in front, then theirs.
-- `createCorner({…,grown:()=>age.ageGroup()==='grown'})`.
-- The first script of `index.html` has to keep `globalThis.foldMet=g?.seen`, from the save of whoever plays.
+Profiles, own levels and the grown-ups' corner are merged here and connected: own levels leave through `door.need('share',…)`, the email sign-in asks `door.known()`, and `createCorner` gets `grown`. Generated files: either side, then `node make-worker.mjs`. The first script of `index.html` has to keep `globalThis.foldMet=g?.seen`, from the save of whoever plays. `age-test.mjs` fails if something is shared past the gate.
 
 ## Checks
 
