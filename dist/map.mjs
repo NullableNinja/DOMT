@@ -11,6 +11,7 @@ import {stopsFor,nextStop,missed,worldOf,WORLD,WORLDS,FLOOR} from './stops.mjs';
 import {OPENING} from './opening-bonus.mjs';
 import {stageFace} from './side-stage.mjs';
 import {PAGES} from './map-art.mjs';
+import {whoAt} from './boss-order.mjs';
 export {worldOf};
 
 // Twelve places on a storey, bottom to top, in percent of its width and height. They sit on
@@ -92,7 +93,7 @@ const stars=n=>[1,2,3].map(i=>'<i'+(i<=n?' class="on"':'')+'>★</i>').join('');
 // The sentence a locked place answers with.
 export const whyLocked=x=>x.kind==='level'?'Level '+count(x.id)+' opens when you beat level '+count(x.id-1)+'.':(x.kind==='payday'?'Payday':'The bonus stage')+' opens when you beat level '+count(x.after)+'.';
 function levelStop(s,x,here,draw){
- const boss=x.boss?BOSSES[worldOf(x.id)%BOSSES.length]:null,open=x.state!=='locked',gold=x.id in assignments&&isOpen(s,'seals'),seal=gold&&s.mastery?.[x.id],hard=toughKind(x.id);
+ const boss=x.boss?BOSSES[whoAt(s,x.id)]:null,open=x.state!=='locked',gold=x.id in assignments&&isOpen(s,'seals'),seal=gold&&s.mastery?.[x.id],hard=toughKind(x.id);
  const label='Level '+count(x.id)+(boss?', '+boss.name:'')+(hard?', tough file':'')+(x.stars?', '+x.stars+' star'+(x.stars===1?'':'s'):'')+(gold?seal?', gold seal earned':', optional gold seal':'')+(open?x.stars?'':', ready':', locked');
  return {cls:(boss?'boss ':'')+(hard?'tough ':'')+(here?'now':x.state==='done'?'done':open?'open':'lock')+' d'+Math.min(6,String(x.id).length),label,
   attrs:'data-level="'+x.id+'" data-action="'+(!open?'map-locked':x.state==='done'?'map-stop':'map-level')+'"',
@@ -127,7 +128,7 @@ export function roofHTML(w){
 
 /* ---- Cards opened from the map ---- */
 export function stopCard(s,l,draw,action=''){
- const w=worldOf(l),b=makeLevel(l),boss=b.boss!=null?BOSSES[w%BOSSES.length]:null,n=s.stars[l]||0,order=isOpen(s,'seals')?orderFor(b):null,best=s.bests?.[l];
+ const w=worldOf(l),b=makeLevel(l),boss=b.boss!=null?BOSSES[b.boss]:null,n=s.stars[l]||0,order=isOpen(s,'seals')?orderFor(b):null,best=s.bests?.[l];
  return '<div class="mp-card"><h2><small>'+storeyName(w)+'</small>Level '+count(l)+'</h2>'+(boss?'<div class="mp-who">'+draw(boss.sprite)+'<b>'+boss.name+'</b></div>':'')+
   '<p class="mp-stars" role="img" aria-label="'+n+' of 3 stars">'+stars(n)+'</p>'+(best?'<p>Best score <b>'+best.toLocaleString('en-US')+'</b></p>':'')+
   '<ul>'+describeGoals(b).map(g=>'<li>'+g.text+'</li>').join('')+'<li>'+b.moves+' moves</li></ul>'+

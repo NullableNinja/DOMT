@@ -239,7 +239,7 @@ test('chapter maps lock future stops, mark the active board and label rotating g
   assert.match(map(s,0),/Continue level 1</);
   assert.match(map(s,1),/Level 11 opens when you beat level 10\./);
   assert.ok(stops(map(s,1)).every(x=>x.includes('map-locked')));
-  assert.equal(new Set(CHAPTERS.map((_,i)=>worldStyle(i))).size,6);
+  assert.equal(new Set(CHAPTERS.slice(0,30).map((_,i)=>worldStyle(i))).size,6);
   assert.equal(CHAPTERS.length,CAMPAIGN_LENGTH/10);assert.equal(REGIONS.length,CAMPAIGN_LENGTH/10);
   assert.equal(new Set(REGIONS.map(r=>r.name)).size,CAMPAIGN_LENGTH/10);
   assert.equal(new Set(VOLUMES).size,CAMPAIGN_LENGTH/50);

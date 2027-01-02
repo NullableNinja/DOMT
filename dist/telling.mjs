@@ -7,7 +7,8 @@ import {pageLine} from './book.mjs';
 import {CHAPTERS,chaptersDone} from './progress.mjs';
 import {straightWins} from './ladder.mjs';
 import {isOpen} from './schedule.mjs';
-import {REGIONS} from './engine.mjs';
+import {REGIONS,BOSSES} from './engine.mjs';
+import {whoAt} from './boss-order.mjs';
 
 const TOOLS={cut:'Scissors',cross:'Crosscut',prism:'Confetti'};
 
@@ -27,8 +28,8 @@ const toolWords=n=>Object.keys(TOOLS).filter(k=>n[k]).map(k=>'+'+n[k]+' '+TOOLS[
 // idle: nothing happened that this line has to tell, so a pet may take its place.
 const idle=x=>'<span class="wt-idle">'+x+'</span>';
 export function tellWin(s,b){
- const tale=caseWin(s,b),medals=b.medals||[],replay=s.mode==='replay',page=Math.floor((b.level-1)/10),stepped=b.level%10===0||b.gift;
- const story=replay||b.level>REGIONS.length*10?'':b.level%10===0?CHAPTERS[page].end:stepped?pageLine(page,chaptersDone(s,page)):'';
+ const tale=caseWin(s,b),medals=b.medals||[],replay=s.mode==='replay',page=Math.floor((b.level-1)/10),stepped=b.level%10===0||b.gift,won=chaptersDone(s,page);
+ const story=replay||b.level>REGIONS.length*10?'':b.level%10===0?CHAPTERS[page].end:stepped?pageLine(page,won,s):'',boss=story&&!tale?.page&&!replay&&b.level%10&&won===9?BOSSES[whoAt(s,page*10+10)].sprite:null;
  const line=tale?.page?tale.html:story||tale?.rank&&tale.html||
   (replay||!b.first?'Best score · '+(s.bests[b.level]||0).toLocaleString()+' · '+s.stars[b.level]+' stars':
    tale?idle(tale.html):idle(nextLine(s)));
@@ -38,6 +39,8 @@ export function tellWin(s,b){
   page:tale?.page?tale.told:-1,
   // Whose words they are: R Redline, P Pip. Empty when nobody in particular speaks.
   who:tale?.page?tale.who:'',
+  // The boss calls out after the ninth win of a world. That is their picture, not the coworker's.
+  boss,
   loot:[b.equipment&&isOpen(s,'hq')?'New: '+b.equipment:'',...(tale?.keeps||[]).map(x=>'New: '+x),
    medals.length>1?medals.length+' new medals':medals.length?'Medal: '+medals[0]:'',toolWords(toolsWon(s,b,tale))].filter(Boolean)
  };
