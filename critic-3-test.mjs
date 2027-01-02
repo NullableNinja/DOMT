@@ -93,3 +93,21 @@ console.log('bosses ok');
 console.log('news ok');
 // The slip about a finished world goes above Play, also when the cup of cocoa stands beside Play.
 assert.match((await import('node:fs')).readFileSync('dist/recap.mjs','utf8'),/querySelector\('\.hm-go'\)\|\|root\.querySelector\('\.hm-play'\)/);
+
+/* ---- Small things ---- */
+{
+ // Level 2 begins with what it asks for, and still makes the Airplane.
+ const b=makeLevel(2),r=move(b,b.opening.a,b.opening.b).state;assert(r.goals[0].done>=4);assert.equal(r.tiles[b.opening.b].p,'plane');
+ // Redline's words fit a first loss, and only the next ones start with "Again?".
+ const {sceneOf,loseLine,REVIEW_LEVELS}=await import('./dist/redline-story.mjs');
+ for(const l of REVIEW_LEVELS.filter(l=>l<=1000)){const x=sceneOf({...makeLevel(l)});if(!x)continue;assert.doesNotMatch(loseLine(x,1),/^Again|\|/);assert.doesNotMatch(loseLine(x,2),/\|/)}
+ assert.match(loseLine(sceneOf(makeLevel(30)),2),/^Again\?/);
+ // The kinds of an obstacle goal keep their order while they are cleared.
+ const {kindsLeft}=await import('./dist/objectives.mjs');
+ for(const l of [303,318,319,339,348,648]){const s=makeLevel(l),all=kindsLeft(s).map(k=>k.type);assert(all.length>1);
+  for(const gone of all){const t=structuredClone(s);t.obstacles=t.obstacles.map(o=>o?.type===gone?null:o);assert.deepEqual(kindsLeft(t).map(k=>k.type),all.filter(k=>k!==gone))}
+  const back=structuredClone(s);back.obstacles.reverse();assert.deepEqual(kindsLeft(back).map(k=>k.type),all)}
+ // A long page of the weekly story waits for the Events page, and the ticket tells a rank.
+ const {calm}=await import('./dist/win-row.mjs');assert(calm({mode:'journey'},{level:304}));assert(!calm({mode:'journey'},{level:40}));assert(!calm({mode:'replay'},{level:304}));
+}
+console.log('small things ok');

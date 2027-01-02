@@ -119,9 +119,11 @@ export function caseLine(s,b,how='',day){
 }
 // The same news for a win sheet, which adds coins and tools to its own totals. `page` is a page of
 // the story, `rank` a new rank, and with neither it only counts. Gems fold up on their own.
-export function caseWin(s,b,day){
+// brief: a long page waits on the Events page, and so does one that comes with a new rank.
+const LONG=14;
+export function caseWin(s,b,day,brief=false){
  const v=caseReceipt(s,b,day);if(!v)return null;
- const told=pageTold(s,b,day),list=v.ranks.map(r=>prizeFor(s,v.t,v.week,r,v.w)),rank=list.length>0,step=rank?shapeStep(v.shape,v.q):'';
+ const due=pageTold(s,b,day),told=brief&&due>=0&&(v.ranks.length||lineOf(v.story,due).text.split(' ').length>LONG)?-1:due,list=v.ranks.map(r=>prizeFor(s,v.t,v.week,r,v.w)),rank=list.length>0,step=rank?shapeStep(v.shape,v.q):'';
  const words=told>=0?from(v)+spoken(v.story,told):rank?from(v)+step:'<b>+'+many(v.story,v.found)+'</b>'+(v.double?', counted double':'');
  return {page:told>=0,told,who:told>=0?lineOf(v.story,told).who:'',rank,coins:list.reduce((n,p)=>n+(p.coins||0),0),tools:list.flatMap(p=>p.tool?[p.tool]:[]),
   keeps:list.flatMap(p=>p.keep||p.rose?[prizeName(p).replace(/^an? /,'')]:[]),

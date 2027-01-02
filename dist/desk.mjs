@@ -115,7 +115,7 @@ export function openingCard({s,level,fresh,goals,goalArt,tips=[],mate,room}){
  return '<div class="dk-card" style="'+room+'"><div class="dk-card-art" aria-hidden="true">'+mate+'</div><span class="dk-tab">'+level+'</span><div class="dk-sheet">'+
   '<h2>'+first.name+'</h2><p class="dk-rule">'+first.text+'</p>'+(first.demo||demoMarkup(first.id)||'<div class="dk-exhibit" aria-hidden="true">'+first.art+'</div>')+
   rest.map(x=>'<div class="dk-also"><span aria-hidden="true">'+x.art+'</span><p><b>'+x.name+'</b> '+x.text+'</p></div>').join('')+
-  tips.map(t=>'<p class="dk-tip">'+t+'</p>').join('')+tally(s,goals,goalArt)+'</div><button class="dk-go" data-action="start-board">Play</button></div>';
+  tips.map(t=>'<p class="dk-tip">'+t+'</p>').join('')+(goals.length?tally(s,goals,goalArt):'')+'</div><button class="dk-go" data-action="start-board">Play</button></div>';
 }
 // His health is on the bar above the board. The card has one thing to explain: the marks.
 export const besides=goals=>goals.filter(g=>g.kind!=='boss');

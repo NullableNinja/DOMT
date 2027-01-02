@@ -334,6 +334,8 @@ export function makeLevel(level,variant=0,options={}){
   const spot=active(s).filter(i=>s.tiles[i]&&!s.tiles[i].cargo&&!s.tiles[i].p&&!s.obstacles[i]).sort((a,b)=>dist(a)-dist(b))[0];
   if(spot!=null)s.tiles[spot].p=gift;
  }
+ // The first swipe of level 2 makes an Airplane out of what the level asks for: Water and Flame trade places.
+ if(page&&variant===0&&level===2)for(const t of s.tiles)if(t?.c<2)t.c=1-t.c;
  if(page&&variant===0&&[1,2,6,7].includes(level))s.opening={
   1:{a:14,b:20,power:'row'},2:{a:36,b:37,power:'plane'},6:{a:27,b:35,power:'prism'},7:{a:16,b:17,power:'bomb'}
  }[level];
