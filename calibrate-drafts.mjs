@@ -57,7 +57,8 @@ const mid=(list,q=.5)=>list.length?list.slice().sort((a,b)=>a-b)[Math.ceil(list.
 const crew=COMP.filter(c=>c.sprite===0||c.unlock<6000).map(c=>c.sprite);
 function play(opening,level,k,{help=false,power=null}={}){
  const s=copy(opening),bot=policy(Math.imul(2654435761,k+10001)^Math.imul(374761393,level)),spent=[],clock=[];
- if(power)placePowers(s,[power]);
+ // Always in the middle: the spaces in rocket-spots.mjs belong to the boards these levels had before.
+ if(power)placePowers(s,[power],null);
  if(help)Object.assign(s,{partner:crew[k%crew.length],charge:0,uses:0,once:true});
  const job=s.goals.find(g=>g.kind==='obstacles');
  let time=0,start=0,busy=0;
@@ -88,7 +89,8 @@ function under(run,moves){
 }
 // How a board plays, past its win rate. `alive` is how far into a won game the last obstacle holds
 // out. `early` is how much a good first three moves are worth: wins in the better half after
-// three moves, less those in the other half. `harm` is what a free starting power costs.
+// three moves, less those in the other half. `harm` is what the worst starting power costs, and
+// `powers` the wins with each one. An average hides a deal that only the Rocket spoils.
 function feel(runs,moves){
  const wins=runs.filter(r=>under(r,moves+PIP)[0]),order=runs.toSorted((a,b)=>a.start-b.start),half=order.length>>1;
  const rate=list=>list.filter(r=>under(r,moves+PIP)[0]).length/(list.length||1);
@@ -99,11 +101,11 @@ function feel(runs,moves){
 const plain=level=>makeLevel(level,0,level%10?{}:{tune:false});
 function helped(b,level,moves,rate){
  const win=options=>{let n=0;for(let k=0;k<GUESTS;k++)n+=under(play(b,level,k+700,options),moves+PIP)[0];return n/GUESTS};
- const powers=level%10===0?[]:['row','bomb','prism'].map(power=>win({power}));
- return {help:win({help:true,power:['row','bomb','prism'][level%3]}),harm:powers.length?Math.round((rate-powers.reduce((a,b)=>a+b,0)/3)*100)/100:0};
+ const powers=level%10===0?{}:Object.fromEntries(['row','bomb','prism'].map(power=>[power,Math.round(win({power})*1000)/1000]));
+ return {help:win({help:true,power:['row','bomb','prism'][level%3]}),harm:level%10===0?0:Math.round((rate-Math.min(...Object.values(powers)))*100)/100,powers};
 }
 // A coworker and a free power together must never make a level harder. Two points are luck.
-const GUESTS=96,ALIVE=.62,EARLY=.34,HARM=.1,HELP=.02;
+const GUESTS=144,ALIVE=.62,EARLY=.34,HARM=.12,HELP=.02;
 const flaw=f=>Math.max(0,ALIVE-f.alive)*40+Math.max(0,f.early-EARLY)*40+Math.max(0,(f.harm||0)-HARM)*80+(f.help===undefined?0:Math.max(0,f.rate-f.help-HELP)*80);
 // Storms drop ink only on some deals, which can add a rule too many.
 function crowded(s){
