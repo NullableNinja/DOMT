@@ -23,7 +23,7 @@ const star=(on,i)=>'<span class="dk-star s'+i+'"><svg viewBox="0 0 100 100" aria
 export const starRow=n=>'<div class="dk-stars" role="img" aria-label="'+n+' of 3 stars">'+[1,2,3].map(i=>star(i<=n,i)).join('')+'</div>';
 
 export function playDesk({title,kicker='',room,playing,meta='',board,tools,extra='',ball=''}){
- return '<div class="dk" style="'+room+'"><div class="dk-room" aria-hidden="true"></div>'+
+ return '<div class="dk'+(board.includes('class="pz-walk"')?' has-walk':'')+'" style="'+room+'"><div class="dk-room" aria-hidden="true"></div>'+
  '<header class="dk-top"><button class="dk-round dk-home" data-action="leave" aria-label="Home">'+ICON.home+'</button><h1 class="dk-tab'+(title.length>16?' long':'')+'">'+(kicker?'<small>'+kicker+'</small>':'')+'<span>'+title+'</span></h1>'+ball+
  '<button class="dk-round" data-action="'+(playing?'pause':'result')+'" aria-label="'+(playing?'Pause':'Results')+'">'+(playing?ICON.pause:ICON.end)+'</button></header>'+
  '<div id="hud" class="hud dk-hud"></div><div id="boardMeta" class="dk-meta">'+meta+'</div><div class="dk-field">'+board+'</div>'+

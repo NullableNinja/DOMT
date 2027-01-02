@@ -78,19 +78,23 @@ export function fallPlan(frame,was,s,{chain=1,within=Infinity,free=null}={}){
 
 /* ---- On screen ---- */
 // The distance from one space to the next. Read once for each size of the board, never for each piece.
-let pitch=0,sized='';
+let pitch=0,sized='',turn=0;
+// Asking for the size of the window would have the browser lay out the new board first, so it is told instead.
+globalThis.addEventListener?.('resize',()=>{turn++});
 function measure(board,n){
- const key=[innerWidth,innerHeight,n,board.parentElement?.style.cssText,document.documentElement.className].join();
+ const key=[turn,n,board.parentElement?.style.cssText,document.documentElement.className].join();
  if(key!==sized||!pitch){
   const all=[...board.children],a=all.findIndex((x,i)=>(i+1)%n&&x.offsetWidth&&all[i+1]?.offsetWidth);if(a<0)return 0;
   pitch=all[a+1].getBoundingClientRect().left-all[a].getBoundingClientRect().left;sized=key;
  }
  return pitch;
 }
-let holds=[],rest=0;
-function release(){clearTimeout(rest);for(const a of holds)a.cancel();holds=[];document.querySelector('.board.fl-on')?.classList.remove('fl-on')}
+// A finger on a resting board: a good moment to measure.
+export const readyFall=(board,n)=>{if(board?.children.length)measure(board,n)};
+let holds=[],trays=[],rest=0;
+function release(){clearTimeout(rest);for(const t of trays)clearTimeout(t);trays=[];for(const a of holds)a.cancel();holds=[];document.querySelector('.board.fl-on')?.classList.remove('fl-on')}
 // A value that only has to stay put for a while. Finished at once, so it costs nothing per frame.
-const hold=(el,set)=>holds.push(el.animate([set,set],{duration:1,fill:'both'}));
+const hold=(el,set)=>{const a=el.animate([set,set],{duration:1,fill:'both'});holds.push(a);return a};
 const GRAVITY='cubic-bezier(.333,0,.667,.333)';
 export function playFall(board,plan,n){
  release();if(!plan||typeof board?.animate!=='function')return;
@@ -102,14 +106,14 @@ export function playFall(board,plan,n){
   const soft=Math.min(1,.55+d.rows*.15),long=1+.06*soft,flat=1-.1*soft,down=5*soft*way;
   const squash=side?'translate('+down+'%,0) scale('+flat+','+long+')':'translate(0,'+down+'%) scale('+long+','+flat+')';
   const whole=d.time+plan.settle;
-  // The dark tray under a power arrives with the power, not before it. See --tray in bigsound.css.
-  if(cell.classList.contains('special-slot'))holds.push(cell.animate([{background:'var(--tray)',borderColor:'transparent',boxShadow:'none'},{background:'var(--tray)',borderColor:'transparent',boxShadow:'none'}],{duration:d.delay+d.time*.9,id:'tray'}));
   piece.animate([
    {transform:'translate('+(d.x*p).toFixed(1)+'px,'+(d.y*p).toFixed(1)+'px) scale('+(d.gate?.2:1)+')',easing:GRAVITY},
    {transform:'translate(0,0) scale(1)',offset:d.time/whole,easing:'ease-out'},
    {transform:squash,offset:(d.time+plan.settle*.4)/whole,easing:'ease-in-out'},
    {transform:'translate(0,0) scale(1)'}
   ],{duration:whole,delay:d.delay,fill:'backwards',id:'fall'});
+  // The dark tray under a power arrives with the power, not before it. See --tray in bigsound.css.
+  if(cell.classList.contains('special-slot')){const a=hold(cell,{background:'var(--tray)',borderColor:'#0000',boxShadow:'none'});trays.push(setTimeout(()=>a.cancel(),d.end))}
   // Cells lie in reading order. Against it, a piece would pass below its neighbors, so the order is turned around.
   if(plan.lift||d.y>0||d.x>0)hold(cell,{zIndex:n+1-(side?d.i%n:Math.floor(d.i/n))});
   if(d.under!==undefined){

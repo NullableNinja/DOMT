@@ -1,5 +1,6 @@
 // Everything the Case of the Week shows: the item art, the counter on the board, one line
 // on the result sheet and one card on the Events page. The rules are in caseweek.mjs.
+import {again} from './notice.mjs';
 import {foundHere,caseView,caseReceipt,counting,lastWeek,nextRose,prizeFor,prizeName,storyAt,thisWeek} from './caseweek.mjs';
 import {shapePanel,shapeStep,playShape} from './caseshape.mjs';
 import {TOP,KEEP_RANK,GOLD_RANK,needOf,keepId} from './caseladder.mjs';
@@ -83,7 +84,7 @@ export const caseCounter=(s,b,n=foundHere(s,b))=>n||counting(s)&&!b.custom?'<spa
 export function bumpCounter(el,n,s){
  if(!el)return;
  el.hidden=false;el.querySelector('b').textContent=n;el.setAttribute('aria-label',many(caseView(s).story,n)+' found');
- el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump');
+ again(el,'bump');
 }
 
 /* ---- Result sheets: one line, or nothing ---- */

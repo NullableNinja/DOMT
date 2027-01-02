@@ -129,19 +129,30 @@ export function giveFocusBack(){
 // What lies over or under the piece, as classes. Asking the same with :has() made every
 // small change on the board restyle all the pieces.
 export const layers=html=>(html.includes('mat-under')?' has-under':'')+(html.includes('mat-over')?' has-over':'')+(/ obstacle blocker[^"]* mask/.test(html)?' has-mask':'');
-const drawn=new WeakMap();
+// Reading back the markup of a whole board takes longer than drawing the cells that changed, so the
+// browser keeps a list of the cells that anything has touched, and only those are read.
+const drawn=new WeakMap(),watched=new WeakMap();
+function touched(board){
+ if(typeof MutationObserver!=='function')return ()=>true;
+ let w=watched.get(board);
+ const note=list=>{for(const r of list){const at=r.target.nodeType===1?r.target:r.target.parentElement,cell=at?.closest?.('.cell');if(cell)w.cells.add(cell)}};
+ if(!w){w={cells:new WeakSet(),see:null};w.see=new MutationObserver(note);w.see.observe(board,{subtree:true,childList:true,attributes:true,characterData:true});watched.set(board,w)}
+ else note(w.see.takeRecords());
+ return cell=>w.cells.has(cell);
+}
+const asWritten=src=>{const box=document.createElement('template');box.innerHTML=src;return box.content.firstElementChild.outerHTML};
 export function paintCells(board,cells,fresh=()=>false){
  const old=drawn.get(board),all=board.children,keep=old&&old.length===cells.length&&all.length===cells.length;
  if(!keep){
-  board.innerHTML=cells.join('');
-  drawn.set(board,cells.map((src,i)=>({src,out:all[i].outerHTML,fresh:fresh(i)})));return cells.length;
+  board.innerHTML=cells.join('');touched(board);
+  drawn.set(board,cells.map((src,i)=>({src,out:null,fresh:fresh(i)})));return cells.length;
  }
  for(const el of board.querySelectorAll('.cell[tabindex="0"]'))el.tabIndex=-1;
- const due=cells.map((_,i)=>i).filter(i=>fresh(i)||old[i].fresh||old[i].src!==cells[i]||old[i].out!==all[i].outerHTML);
+ const used=touched(board),due=cells.map((_,i)=>i).filter(i=>fresh(i)||old[i].fresh||old[i].src!==cells[i]||used(all[i])&&(old[i].out??=asWritten(cells[i]))!==all[i].outerHTML);
  if(!due.length)return 0;
  const box=document.createElement('template');box.innerHTML=due.map(i=>cells[i]).join('');
  const made=[...box.content.children],was=due.map(i=>all[i]);
- due.forEach((i,k)=>{old[i]={src:cells[i],out:made[k].outerHTML,fresh:fresh(i)};was[k].replaceWith(made[k])});
+ due.forEach((i,k)=>{old[i]={src:cells[i],out:null,fresh:fresh(i)};was[k].replaceWith(made[k])});
  return due.length;
 }
 // Two turns in a row that stutter switch the board to its plain finish: no idle loops,

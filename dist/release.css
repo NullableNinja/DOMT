@@ -54,7 +54,7 @@ body{overflow-x:hidden}
 .inked{animation:ink 1.2s .6s both}
 .story-card{text-align:left;padding:7px;overflow:hidden;display:flex;flex-direction:column;transition:transform .18s}
 .story-card .print{width:100%}
-.story-card>div+div{padding:13px}
+.story-card>div:not(:first-child){padding:13px}
 .story-card h3{margin:6px 0;font:700 22px/1.1 var(--title-font)}
 .story-card p,.award p,.tasks p,.challenge p{color:var(--quiet);font-size:14px;margin:5px 0;line-height:1.5}
 .story-card.shut .print{filter:brightness(.58)}
@@ -105,7 +105,7 @@ body{overflow-x:hidden}
 .scene .world{border-bottom:2px solid var(--frame)}
 .skill{display:flex;align-items:center;gap:6px;border-radius:12px;grid-column:1/-1;text-align:left;background:var(--panel);color:var(--ink);padding:5px 8px;border:1px solid var(--line);box-shadow:0 2px 0 var(--shadow);min-width:0}
 .skill .creature{width:45px}
-.skill>span+span{min-width:0;flex:1}
+.skill>span:not(:first-child){min-width:0;flex:1}
 .skill .folio-icon{font-size:36px}
 .skill b,.skill small{display:block;font-size:14px;line-height:1.1}
 .skill small{color:var(--quiet);font-size:12px;margin-top:3px}
@@ -157,7 +157,7 @@ body[data-page=play] .main-wrap{padding-bottom:17px}
  .navigation button{font-size:11px}
  .awards,.edition-grid{grid-template-columns:1fr}
  .medal-sum{grid-template-columns:1fr 1fr}
- .story-card>div+div{padding:6px}
+ .story-card>div:not(:first-child){padding:6px}
  .story-card h3{font-size:18px}
  .story-card p{font-size:13px}
  .topbar{height:55px;width:100%}
@@ -177,7 +177,7 @@ body[data-page=play] .main-wrap{padding-bottom:17px}
  .mobileboost .skill .folio-icon{display:none}
  .mobileboost .skill b,.mobileboost .skill small{font-size:10px;margin-top:1px}
  .mobileboost .skill .gauge{height:4px;margin-top:2px}
- .mobileboost .skill>span+span{width:95%;flex:none}
+ .mobileboost .skill>span:not(:first-child){width:95%;flex:none}
  .mobileboost .boost{padding:4px 0}
  .mobileboost .boost small{font-size:10px}
  .mobileboost .boost .folio-icon{font-size:34px}

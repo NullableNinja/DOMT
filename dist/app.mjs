@@ -95,8 +95,9 @@ import {headquarters,hotspot} from './hq.mjs';
 import {readSave,exportSave,encodeSave} from './transfer.mjs';
 import {standing,recap,showRecap,openRecap,closeRecap} from './recap.mjs';
 import {refusal} from './refusal.mjs';
+import {notice,again} from './notice.mjs';
 import {createReact,shakeRow,pickShake} from './react.mjs';
-import {fallPlan,playFall,stopFall,quick,early} from './fall.mjs';
+import {fallPlan,playFall,readyFall,stopFall,quick,early} from './fall.mjs';
 import {frameBoard,setDrawer,drawKit,swipeTo,SWIPE,aheadFits,stillThere,stirredBy,unsettled,afterFall,step,place,setCursor,spoken,paintCells,layers,paceTurn,holdFocus,giveFocusBack,BOARD_HELP} from './pieces.mjs';
 import {paperLife} from './paper-life.mjs';
 import {watchFit} from './fit.mjs';
@@ -122,7 +123,7 @@ import {playWeek,weekTag,rankMoment,showRank,caseNote,caseCounter,bumpCounter,ca
 import {bossArt,hudPose,wasHit,flinch,strike,foil,rage,clearBoss,load as loadBoss} from './boss-art.mjs';
 import {bossLine,markArt,markLabel,marksSpoken,firstMark,markRow,explains,blockBeat,strikeNote,standClear} from './boss-marks.mjs';
 import {praise,showPraise,popPoints,sweepPoints,rollScore,scoreSlip} from './points.mjs';
-import {playPowers,playFrame,handOver,comboName} from './effects.mjs';
+import {playPowers,playFrame,handOver,comboName,getReady,spotOf} from './effects.mjs';
 import {openSkill} from './skill-open.mjs';
 import {impactPlan,AFTER} from './impact.mjs';
 import {createAudio} from './audio.mjs';
@@ -500,7 +501,7 @@ function fillPurse(f){
  const slow=firstTime($('board'),'coin');
  flyCoins(f,'purse',f.coins,coin,!slow);landNote($('purse'),coinNote(f.purse-(+$('purse')?.querySelector('b').textContent||0)),{slow,kind:'coin'});
  const wait=bossMotion()?430+(f.hits?.wait(f.coins[0])||0):0,n=f.purse;
- setTimeout(()=>{const el=$('purse');if(!el)return;el.querySelector('b').textContent=n;el.setAttribute('aria-label',n+' coins found');el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump')},wait);
+ setTimeout(()=>{const el=$('purse');if(!el)return;el.querySelector('b').textContent=n;el.setAttribute('aria-label',n+' coins found');again(el,'bump')},wait);
 }
 // Items of the Case of the Week fly to a counter that appears with the first one. A few are enough.
 function fillItems(f){
@@ -552,7 +553,9 @@ function sleep(ms){return new Promise(r=>setTimeout(r,save.settings.motion?ms:Ma
 // On a board the message lies in the strip under it; anywhere else just above the buttons.
 const seatToast=()=>{const t=$('toast');seatNote(t);if(!t.classList.contains('on-desk'))clearSpot(t)};
 // On the map the clock itself says it, and better.
-const toasts=createToasts({show:msg=>{if(tab==='map'&&msg.startsWith('Clocked in')&&document.querySelector('.pc'))return;$('toast').textContent=msg;seatToast();$('toast').classList.add('show')},hide:()=>$('toast').classList.remove('show'),covered:()=>busy||!$('modal').hidden});
+// It finds its place with the next picture, when the board has been laid out anyway.
+let seating=0;
+const toasts=createToasts({show:msg=>{if(tab==='map'&&msg.startsWith('Clocked in')&&document.querySelector('.pc'))return;$('toast').textContent=msg;const mine=++seating;requestAnimationFrame(()=>{if(mine!==seating)return;seatToast();$('toast').classList.add('show')})},hide:()=>{seating++;$('toast').classList.remove('show')},covered:()=>busy||!$('modal').hidden});
 const toast=msg=>toasts.toast(msg);keepSeated($('toast'));
 // The full boss figure where its art is ready, otherwise the staff portrait.
 const bossName=id=>id===24?'Redline':COMP[id]?.name||'';
@@ -1028,7 +1031,7 @@ function renderPlay(){
   extra:'<div class="dk-line"><span id="boardstatus"></span><span id="boardNote"></span>'+cupMark(save,s)+caseCounter(save,s)+purse(s)+boardPal(save,s)+'<span class="dk-score"><span>Score </span><b id="score">'+s.score.toLocaleString()+'</b></span></div>'+(s.testId?testBar(s):''),
   ball:save.mode==='journey'?ballButton(save):'',
   tools:deskTools()});
- react.mount();renderHUD(s);renderBoard(s);bindBoard();coach(s)
+ document.body.classList.toggle('aiming',booster==='skill');react.mount();renderHUD(s);renderBoard(s);bindBoard();coach(s)
 }
 // Companion and hint sit above one row of five tools.
 function deskTools(){
@@ -1269,7 +1272,7 @@ function openLevel(s){
 // The goals cross the board for a moment, then play starts.
 function callOut(s,markup,slow){
  const desk=$('main').querySelector('.dk');
- desk.insertAdjacentHTML('beforeend',markup);cocoa.banner(desk,s);
+ desk.insertAdjacentHTML('beforeend',markup);notice(desk,'call',true);cocoa.banner(desk,s);
  const call=desk.querySelector('.dk-call');call.focus({preventScroll:true});
  setTimeout(()=>{if(call.isConnected&&$('modal').hidden&&state()===s)startBoard()},slow?4200:2600);
 }
@@ -1283,7 +1286,7 @@ function trainingPreview(s,initial){
 function startBoard(){
  let s=state(),fresh=!s.introduced;const shown=opening.shown;opening.shown=null;
  if(opening.scene){markScene(save,opening.scene);opening.scene=null}
- $('main').querySelector('.dk-call')?.remove();
+ $('main').querySelector('.dk-call')?.remove();notice($('main').querySelector('.dk'),'call',false);
  if(fresh){s.introduced=true;sound('turn')}
  if(shown){for(const k of shown)save.seen[k]=true}
  else if(!s.payday&&save.mode!=='trial'&&save.settings.training!==false&&!s.lab&&!s.lesson){
@@ -1466,8 +1469,9 @@ function renderBoard(s,frame=null,within){
  if(oldFocus!=null)board.children[+oldFocus]?.focus({preventScroll:true});
  onBoard={state:s,frame,at:performance.now(),drops};
  if(drops){playFall(board,drops,s.n);music.land(drops.list.length,drops.tap,running?.frames.at(-1)!==frame)}
- if(down?.early)for(const i of stirredBy(frame,s.tiles.length))down.stirred.add(i);
+ stir(s,frame);
 }
+function stir(s,frame){if(down?.early)for(const i of stirredBy(frame,s.tiles.length))down.stirred.add(i)}
 // One swipe made while a move still plays waits for its turn, the latest one. It is noted only if
 // nothing will touch its two pieces any more and it will be a real move. See aheadFits.
 function noteSwipe(a,b,was,stirred){
@@ -1483,9 +1487,9 @@ function takeAhead(s){
  if(swipe&&swipe.on===s&&state()===s&&tab==='play'&&!booster&&!leaving&&$('modal').hidden){ahead=null;return swipe}
  dropAhead();return null;
 }
-function updateBoost(){drawKit($('mobileboost'),deskTools(),busy)}
+function updateBoost(){drawKit($('mobileboost'),deskTools(),busy);document.body.classList.toggle('aiming',booster==='skill')}
 function bindBoard(){let board=$('board');if(!board)return;
- board.addEventListener('pointerdown',e=>{let cell=e.target.closest('.cell');if(e.isPrimary===false||e.button!==0||down||!cell||cell.disabled||state().status!=='playing')return;down={i:Number(cell.dataset.i),x:e.clientX,y:e.clientY,id:e.pointerId,tile:cell.offsetWidth,early:busy,saw:onBoard?.state,stirred:new Set(busy?unsettled(onBoard,state().tiles.length,performance.now()):[])};let held=down;
+ board.addEventListener('pointerdown',e=>{let cell=e.target.closest('.cell');if(e.isPrimary===false||e.button!==0||down||!cell||cell.disabled||state().status!=='playing')return;if(!busy){getReady(board,$('boardShell'));readyFall(board,state().n)}down={i:Number(cell.dataset.i),x:e.clientX,y:e.clientY,id:e.pointerId,tile:cell.offsetWidth,early:busy,saw:onBoard?.state,stirred:new Set(busy?unsettled(onBoard,state().tiles.length,performance.now()):[])};let held=down;
  down.clock=setTimeout(()=>{if(held!==down||busy||!$('modal').hidden||!board.isConnected)return;held.inspect=true;buzz(25);board.children[held.i]?.classList.add('inspecting');inspect(held.i)},450);
  try{board.setPointerCapture(e.pointerId)}catch{};e.preventDefault()});
  board.addEventListener('contextmenu',e=>e.preventDefault());
@@ -1665,7 +1669,9 @@ async function attempt(a,b,tool=null){
  persist();
  running.open&&=next.status==='playing';
  let rung=false;const ending=next.status==='won'&&deskResult(next),sting=kind=>{if(ending)payoff.sting(kind)};
- let before=s;const endPace=paceTurn(),stamps=[...stampsFor(s,res.frames,next),...fallOf(s,res.frames,next)];
+ // What only idles on the board holds its pose until the move is over.
+ $('board')?.classList.add('at-work');
+ let before=s;const plans=new Map(),endPace=paceTurn(),stamps=[...stampsFor(s,res.frames,next),...fallOf(s,res.frames,next)];
  try{
   if(skill)await openSkill({board:s,art:mateArt(s.partner||0),dye:dyeOf(save,s.partner||0),at:a,shell:$('boardShell'),button:document.querySelector('.dk-mate'),on:bossMotion(),sound,wait:sleep});
   for(let frame of res.frames){
@@ -1673,22 +1679,37 @@ async function attempt(a,b,tool=null){
    let hits=null;const show=()=>playFrame(frame,$('board'),$('boardShell'),gem,bossMotion(),prior,hits);
    if(frame.kind==='book'){if(book==='book')await foldMotion(a,b);else{sound('turn');await playFold(book,frame,$('board'),$('boardShell'),gem,bossMotion());sound('unfold')}renderBoard(frame.state);continue}
    if(frame.kind==='skill'){comboText(frame.skill==='pause'?'Clock stopped!':'Two for you!');sound('gift');buzz([14,30,20]);renderBoard(frame.state,frame);renderHUD(frame.state);await sleep(bossMotion()?560:60);continue}
-   if(frame.kind==='swap'){sound('swap');await animateSwap(a,b);renderBoard(frame.state);continue}
+   if(frame.kind==='swap'){
+    sound('swap');const over=animateSwap(a,b),next=res.frames[res.frames.indexOf(frame)+1];
+    // The pieces are on their way, and there is time to work out the blast that follows.
+    // The two change places a frame before it starts, when they have all but arrived.
+    if(next?.powerFX?.length){await sleep(50);plans.set(next,impactPlan(next,frame.state.n));await sleep(74);renderBoard(frame.state);await over}
+    else{await over;renderBoard(frame.state)}
+    continue
+   }
    if(frame.kind==='clear'){
     if(frame.encore){if(trial||isOpen(save,'streak'))comboText('Super Confetti!');sound('unfold');await sleep(240)}
     if(frame.powerFX?.length){
      if(frame.powerFX.some(e=>e.combined)){comboText(comboName(frame.powerFX),' pw-banner');pal('power');$('boardShell')?.classList.add('combo-board')}
-     buzz(frame.powerFX.some(p=>p.combined)?[35,25,70]:30);const plan=impactPlan(frame,prior.n);music.powers(frame.powerFX,bossMotion(),plan);react.blast(frame,prior,plan);
+     buzz(frame.powerFX.some(p=>p.combined)?[35,25,70]:30);const plan=plans.get(frame)||impactPlan(frame,prior.n);music.powers(frame.powerFX,bossMotion(),plan);
      // Back at the first hit. Each piece bursts at its own, and the board falls after the last.
-     sweepPoints($('boardShell'));hits=frame.hits=await playPowers(frame.powerFX,$('board'),$('boardShell'),gem,bossMotion(),plan);
+     sweepPoints($('boardShell'));{const going=playPowers(frame.powerFX,$('board'),$('boardShell'),gem,bossMotion(),plan);react.blast(frame,prior,plan);hits=frame.hits=await going}
     }
-    if(frame.coinValue)flyCoins(frame);
-    if(frame.purse)fillPurse(frame);if(frame.itemCount)fillItems(frame);if(frame.gilded&&benefitNote&&keepGold(frame,prior,benefitNote))goldSaid=true;
+    // What flies to the counters waits for its own piece to burst, so it is prepared after the burst has been drawn.
+    const soon=(ms,go)=>setTimeout(()=>$('board')&&go(),hits?ms:16);
+    if(frame.coinValue)soon(33,()=>flyCoins(frame));
+    if(frame.purse)soon(33,()=>fillPurse(frame));if(frame.itemCount)soon(50,()=>fillItems(frame));if(frame.gilded&&benefitNote&&keepGold(frame,prior,benefitNote))goldSaid=true;
     show();if(frame.indices.length)music.match(frame,prior);
     if(frame.removedObstacles?.length)sound('break');if(frame.chain>1&&!frame.encore){music.intensify(frame.chain);combo(frame.chain);if(frame.chain>2)pal('chain',frame.chain)}react.wave(frame);
     if(hits)await sleep(hits.wait());
-    popPoints(frame,prior,$('boardShell'),bossMotion());
-    await sleep(hits?AFTER-early(frame):160*quick(frame.chain));$('boardShell')?.classList.remove('combo-board');renderHUD(frame.state);renderBoard(frame.state,frame);handOver($('boardShell'));if(hits)onBoard.free=i=>Math.max(0,hits.at(i)+AFTER-(performance.now()-hits.t0));if(done)await goalDone(done);showTerrainEvents(frame.events);
+    popPoints(frame,prior,$('boardShell'),bossMotion(),spotOf($('board'),$('boardShell')));
+    // The counters a moment before the board, not both in one frame.
+    const beat=bossMotion()?20:0;
+    await sleep((hits?AFTER-early(frame):160*quick(frame.chain))-beat);$('boardShell')?.classList.remove('combo-board');renderHUD(frame.state);if(beat)await sleep(beat);
+    // When the pieces above fall at once, the board with the holes would never be seen. The fall
+    // is still worked out from it.
+    const straight=!done&&!frame.events?.length&&!wasHit(prior,frame.state)&&res.frames[res.frames.indexOf(frame)+1]?.kind==='fall';
+    if(straight){onBoard={state:frame.state,frame,at:performance.now()};stir(frame.state,frame)}else renderBoard(frame.state,frame);handOver($('boardShell'));if(hits)onBoard.free=i=>Math.max(0,hits.at(i)+AFTER-(performance.now()-hits.t0));if(done)await goalDone(done);showTerrainEvents(frame.events);
     if(blockBeat(frame,prior,$('boardShell'),bossMotion())){sound('break');sound('match',4);buzz([14,24,34])}
     if(wasHit(prior,frame.state))flinch(frame.state,bossMotion());
     if(frame.events?.some(e=>e.type==='unfold'))await sleep(480);continue
@@ -1719,6 +1740,7 @@ async function attempt(a,b,tool=null){
   if(next.status!=='playing')pal(next.status==='won'?'win':'lose');else if(next.moves===3&&s.moves>3)pal('tight');
   if(close&&bossMotion()){comboText(close);sting(next.moves?'near':'last');rung=ending;await sleep(750);if($('overlay'))$('overlay').innerHTML=''}
   if(show)try{await playSpare(show,before,rung)}catch(e){console.error(e)}
+  $('board')?.classList.remove('at-work');
   renderHUD(show?show.state:next);renderBoard(show?show.state:next);announceGoals(s,next,res.frames,stamps.length>0);
   if(next.status!=='playing')toasts.hold();
   else if(next.moves<=5)loadBoss(next.partner||0,'portrait');
@@ -1726,7 +1748,7 @@ async function attempt(a,b,tool=null){
   if(next.status!=='playing'){syncMusic();await sleep(280);busy=false;finalize(weekFiled)}
   else{
    const go=takeAhead(next);
-   busy=false;updateBoost();coach(next);tellGoals();react.rest(next,longest);
+   busy=false;setTimeout(()=>$('mobileboost')&&updateBoost(),17);coach(next);tellGoals();react.rest(next,longest);
    // Somebody who already swiped on hears about new things at the next stop.
    if(go);
    else if(showMarks(s,next));

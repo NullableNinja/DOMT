@@ -246,7 +246,7 @@ html[data-theme] .toast{box-shadow:0 4px 0 #cdb787,0 0 0 var(--ink-w) var(--ink-
 .mg-ladder li{box-shadow:0 3px 0 #cdb787,0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line)}
 .mg-ladder .on{box-shadow:0 3px 0 #b8741a,0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line)}
 .mg-note-art i{box-shadow:0 3px 0 #b8741a}
-.mg-note-art i+i{box-shadow:0 3px 0 #2f8c7c}
+.mg-note-art i:last-child{box-shadow:0 3px 0 #2f8c7c}
 .sr-desk{box-shadow:0 5px 0 #04453f,0 0 0 var(--ink-w) var(--ink-line),0 5px 0 var(--ink-w) var(--ink-line),inset 0 0 0 6px #0d5f59}
 .sr-letter,.sr-pile i{box-shadow:0 5px 0 #cdb787,0 0 0 var(--ink-w) var(--ink-line),0 5px 0 var(--ink-w) var(--ink-line),0 12px 18px #0e071366}
 .sr-face{box-shadow:0 6px 0 #b8741a,0 0 0 var(--ink-w) var(--ink-line),0 6px 0 var(--ink-w) var(--ink-line),0 12px 14px #0e071366}

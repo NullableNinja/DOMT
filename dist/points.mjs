@@ -29,23 +29,24 @@ export function beside(cells,powers,box,half=40,tall=15){
  }
  return best;
 }
-export function popPoints(frame,before,shell,on=true){
+export function popPoints(frame,before,shell,on=true,spot=null){
  const n=gained(frame,before);if(!on||!n||!shell||!frame.indices?.length)return n;
- const box=shell.getBoundingClientRect();let x=0,y=0,k=0;
+ const box=spot?{left:0,top:0}:shell.getBoundingClientRect();let x=0,y=0,k=0;
  for(const i of frame.indices){
+  if(spot){const c=spot(i);if(c){x+=c.x;y+=c.y;k++;box.width=c.w;box.height=c.h}continue}
   const r=shell.querySelector('[data-i="'+i+'"]')?.getBoundingClientRect();
   if(r?.width){x+=r.left+r.width/2;y+=r.top+r.height/2;k++}
  }
  if(!k)return n;
  x=x/k-box.left;y=y/k-box.top;
- const at=i=>{const r=shell.querySelector('[data-i="'+i+'"]')?.getBoundingClientRect();return r?.width?{i,x:r.left+r.width/2-box.left,y:r.top+r.height/2-box.top,w:r.width}:null};
+ const at=i=>{if(spot){const c=spot(i);return c?{i,x:c.x,y:c.y,w:c.size}:null}const r=shell.querySelector('[data-i="'+i+'"]')?.getBoundingClientRect();return r?.width?{i,x:r.left+r.width/2-box.left,y:r.top+r.height/2-box.top,w:r.width}:null};
  // A power that was just folded stays in sight.
  const made=(frame.created||[]).filter(i=>frame.state.tiles?.[i]?.p).map(at).filter(Boolean);
  const over=(a,b,r,tall)=>Math.abs(a-r.x)<r.w/2+38&&Math.abs(b-r.y)<r.w*tall;
  // The slip of a match rises from its edge, so the burst is seen. One after a power comes when
  // everything has burst already, and takes the middle.
  if(!frame.powerFX?.length){
-  const powers=(frame.state.tiles||[]).flatMap((t,i)=>t?.p?[at(i)]:[]).filter(Boolean),spot=beside(frame.indices.map(at).filter(Boolean),powers,box);if(spot)({x,y}=spot);
+  const powers=(frame.state.tiles||[]).flatMap((t,i)=>t?.p?[at(i)]:[]).filter(Boolean),free=beside(frame.indices.map(at).filter(Boolean),powers,box);if(free)({x,y}=free);
  }else for(const r of made)if(over(x,y,r,.9))y=r.y<r.w*1.5?r.y+r.w*1.1:r.y-r.w*.95;
  // Keep the slip inside the board, even for an edge match.
  const edge=52,el=document.createElement('span'),size=sizeOf(n);
