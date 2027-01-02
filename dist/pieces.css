@@ -152,3 +152,6 @@ html:not(.large) :is(.dk-open,.dk-shut){display:none}
 #app .dk .board .cell.travels{isolation:auto;contain:none;z-index:auto}
 #app .dk .board .cell.travels>.piece{z-index:9}
 #app .dk .board .cell.leads>.piece{z-index:10}
+
+/* A move is playing: the tools keep their look but do not give under a finger. */
+.dk-kit [data-busy]{pointer-events:none}
