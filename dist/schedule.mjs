@@ -55,13 +55,16 @@ const alone=(s,id)=>QUIET_START.includes(id)&&s.highest>=BY_ID[id].at;
 export const isOpen=(s,id)=>!s.schedule||Object.hasOwn(s.schedule.open,id)||alone(s,id);
 const waiting=s=>s.schedule?SCHEDULE.filter(f=>!isOpen(s,f.id)&&!QUIET_START.includes(f.id)):[];
 const lastIntro=s=>Math.max(-GAP,...Object.values(s.schedule.open).filter(Boolean));
-// The feature whose turn has come, or null. At most one is ever due.
-export function dueIntro(s){
- const f=waiting(s)[0],n=s.highest,b=s.journey;
- if(!f||n<f.at||n<lastIntro(s)+GAP||!calmLevel(n))return null;
- // The gap between two levels ends with the first swipe, or with the level's own card.
- return b?.level===n&&(b.introduced||b.turn||b.status!=='playing')?null:f;
+// Room for a card: a calm level, not too soon after the last one, and no board begun. The gap
+// between two levels ends with the first swipe, or with the level's own card.
+export function calmMoment(s){
+ const n=s.highest,b=s.journey;
+ return !!s.schedule&&n>=lastIntro(s)+GAP&&calmLevel(n)&&!(b?.level===n&&(b.introduced||b.turn||b.status!=='playing'));
 }
+// The feature whose turn has come, or null. At most one is ever due.
+export function dueIntro(s){const f=waiting(s)[0];return f&&s.highest>=f.at&&calmMoment(s)?f:null}
+// Older saves were given everything at once, so some of it was never explained (the mark is 0).
+export const untold=(s,id)=>s.schedule?.open[id]===0;
 export function introduce(s,id){s.schedule.open[id]=s.highest}
 // Where a closed feature is expected to open. Null once it is due and only waiting for a quiet moment.
 export function opensAt(s,id){
