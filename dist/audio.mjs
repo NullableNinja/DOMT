@@ -90,8 +90,6 @@ export function createAudio(settings,report){
    case 'ui':play('tap',.28,1.05);break;
    case 'turn':play('turn',.52,1.14);break;
    case 'swap':play('snap',.37,1.35);break;
-   // Scribble’s feet: four quick light taps, two and two.
-   case 'paws':play('tap',.3,1.72);play('tap',.24,2.02,.09);play('tap',.3,1.72,.25);play('tap',.24,2.02,.34);break;
    case 'invalid':play('shuffle',.54,.79);break;
    case 'break':play('tear',.55,1.38);break;
    case 'goal':play('stamp',.57,1.55);play('plink',.55,1.498,.16);break;

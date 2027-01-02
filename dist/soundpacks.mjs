@@ -29,6 +29,8 @@ function tuned(pack,kind,chain,key){
  const plink=(volume,rate,delay=0)=>['plink',volume,rate,delay],G=rateOf(pack,pack==='paper'?79:67),D=G*Math.pow(2,7/12);
  switch(kind){
   case 'match':{const rate=climb(pack,chain,key);return [plink(.46*Math.pow(10,LIFT[pack]*12*Math.log2(rate)/20),rate),...pack==='paper'?[['tap',.26,1.2]]:[]]}
+  // Scribble’s feet: four quick light taps, two and two. Arcade’s own tap is sharper, so it steps softer.
+  case 'paws':{const k=pack==='arcade'?.78:1;return [[.3,1.72,0],[.24,2.02,.09],[.3,1.72,.25],[.24,2.02,.34]].map(([v,rate,delay])=>['tap',v*k,rate,delay])}
   case 'resolve':return [plink(.24,2*climb(pack,1,key))];
   case 'done':return [['stamp',.83,.8],plink(.4,G,.13),plink(.44,D,.22)];
  }

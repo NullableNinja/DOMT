@@ -4,6 +4,7 @@
 //   node tune-bosses.mjs report              measures the shipped numbers, writes docs/bosses.csv and docs/bosses.md,
 //                                            and keeps the boss rows in the other tables and dist/pace.mjs current
 //   LEVELS=10,20,30 node tune-bosses.mjs     fits only these and keeps the rest, also with report
+//   LEVELS=6010,... node --import ./drafts-preview.mjs tune-bosses.mjs     the same for First Drafts while it is closed
 //   RUNS=200 WORKERS=4 node tune-bosses.mjs  plays per player and round, and threads
 //
 // Run it again after anything changes a boss level's sheet, its obstacles or the help players get.
@@ -17,6 +18,7 @@ import {HELP,skillOf,ready,useSkill,chargeUp} from './dist/crew.mjs';
 import {SCHEDULE} from './dist/schedule.mjs';
 import {aim} from './sim/skill.mjs';
 import {bossTune} from './dist/boss-budgets.mjs';
+import {draftsReady} from './dist/draft-budgets.mjs';
 import {policy,actionTime} from './play-policy.mjs';
 import {CAMPAIGN_LENGTH} from './dist/level-catalog.mjs';
 import {PACE} from './dist/pace.mjs';
@@ -132,14 +134,17 @@ else{
    found[level]=[add,-fewer,hp,sheet.moves];
    if(++done%40===0)console.log(done+' of '+levels.length);
   }));
-  const old=(await import('./dist/boss-budgets.mjs')).tuned||{};
-  const all={...old,...Object.fromEntries(Object.entries(found).map(([k,v])=>[k,v.slice(0,2)]))};
+  const {tuned:old,draftTuned}=await import('./dist/boss-budgets.mjs'),mine=k=>draftsReady&&k>6000&&k<=7000;
+  const pick=test=>Object.fromEntries(Object.entries(found).filter(([k])=>test(+k)).map(([k,v])=>[k,v.slice(0,2)]));
+  const all={...old,...pick(k=>!mine(k))},drafts={...draftTuned,...pick(mine)};
+  const list=(name,rows)=>()=>'export const '+name+'={\n'+Object.keys(rows).sort((a,b)=>a-b).reduce((t,k,i)=>t+k+':['+rows[k]+'],'+(i%10===9?'\n':''),'')+'\n};';
   // Bosses past the last fitted level get the average of 3,001–4,000, whatever volume opens next, as shares of their sheet.
   const last=Object.keys(all).filter(k=>k>3000&&k<=4000).map(k=>{const s=makeLevel(+k,0,{tune:false});return [all[k][0]/s.maxHP,all[k][1]/s.moves]});
   const share=last.length?[0,1].map(i=>+(last.reduce((n,v)=>n+v[i],0)/last.length).toFixed(3)):[0,0];
   const page=readFileSync('dist/boss-budgets.mjs','utf8');
   writeFileSync('dist/boss-budgets.mjs',page
-   .replace(/export const tuned=\{[^]*?\};/,()=>'export const tuned={\n'+Object.keys(all).sort((a,b)=>a-b).reduce((t,k,i)=>t+k+':['+all[k]+'],'+(i%10===9?'\n':''),'')+'\n};')
+   .replace(/export const tuned=\{[^]*?\};/,list('tuned',all))
+   .replace(/export const draftTuned=\{[^]*?\};/,list('draftTuned',drafts))
    .replace(/const later=[^;]*;/,()=>'const later='+JSON.stringify(share)+';'));
   console.log('Wrote dist/boss-budgets.mjs. Now run: node make-worker.mjs, then node tune-bosses.mjs report');
  }

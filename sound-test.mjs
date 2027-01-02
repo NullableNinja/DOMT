@@ -21,7 +21,7 @@ const rms=x=>db(x.reduce((a,v)=>a+v*v,0)/x.length);
 function loudest(x,n=RATE*.1){let sum=0,top=0;for(let i=0;i<x.length;i++){sum+=x[i]**2;if(i>=n)sum-=x[i-n]**2;top=Math.max(top,sum/n)}return db(top)}
 
 // Loudest 100 ms of each Paper cue, measured from the recorded files as the game plays them.
-const PAPER={ui:-37.4,turn:-28.5,swap:-37.1,invalid:-24.2,match:-15.3,break:-30,goal:-14,wind:-18.4,portal:-18.4,unfold:-24.9,warning:-20.9,attack:-19,win:-12.5,loss:-20.9,shuffle:-22.5,resolve:-21.5,done:-14.1};
+const PAPER={ui:-37.4,turn:-28.5,swap:-37.1,invalid:-24.2,match:-15.3,break:-30,goal:-14,wind:-18.4,portal:-18.4,unfold:-24.9,warning:-20.9,attack:-19,win:-12.5,loss:-20.9,shuffle:-22.5,resolve:-21.5,done:-14.1,paws:-36.5};
 const files=readFileSync(new URL('dist/audio.mjs',import.meta.url),'utf8');
 for(const [,kind] of files.slice(files.indexOf(' function cue(')).matchAll(/case '(\w+)'/g))assert(kind in PAPER,'Measure the new cue '+kind);
 const paperVoices=files.match(/fxFiles=\[(.*?)\]/)[1].match(/\w+/g);
