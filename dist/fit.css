@@ -5,8 +5,8 @@
 #modal.cut:has(>.dk-dialog)::after{content:"";position:fixed;z-index:2;inset:auto 0 0;height:54px;background:linear-gradient(#1a112000,#1a1120e6 70%);pointer-events:none}
 #modal.cut:has(.dk-card>.dk-go,.rs-actions)::after{height:calc((116px + env(safe-area-inset-bottom))*var(--z,1));background:linear-gradient(#1a112000,#1a1120 34px)}
 /* Results and full pages have a foot of their own. */
-#modal.cut:has(>.dk-dialog:is(.sheet,.full))::after{content:none}
-@media(min-aspect-ratio:1/1) and (max-height:520px){#modal.cut:has(.dk-end)::after{content:"";height:34px}}
+#modal.cut:has(>.dk-dialog.sheet,>.dk-dialog.full)::after{content:none}
+@media(min-aspect-ratio:1/1) and (max-height:520px){#modal.cut:has(>.dk-dialog.sheet .dk-end)::after{content:"";height:34px}}
 #modal .sh-sheet.cut::after{content:"";display:block;position:sticky;z-index:2;bottom:-22px;height:46px;margin:-46px -18px 0;background:linear-gradient(#0000,var(--sheet) 75%);pointer-events:none}
 #modal .sh-sheet.cut:is(.counter-dialog,.rival-dialog,.brief-dialog)::after{bottom:0;margin-inline:0}
 #modal .sh-sheet.cut:has(>.sh-stick,.br-actions,.brief-actions,.rr-brief>.rr-btn:last-child)::after{content:none}
@@ -42,6 +42,8 @@ body[data-page=map] #app .topright>.currency{border:0}
  .dk-card{gap:9px;padding:8px 10px 10px}.dk-card:not(.boss)>.dk-tab{margin-bottom:4px}.dk-card-art{top:0;right:18px}.dk-card-art .creature{width:72px;height:72px}
  .dk-sheet{gap:8px;padding:13px 15px 12px}#modal .dk-sheet h2{font-size:25px}#modal .dk-rule,#modal .dk-quote{font-size:16px}
  .dk-tag b{font-size:26px}.dk-tag{padding-block:7px 5px}.dk-mini-wrap{width:min(150px,24svh)}
+ /* Two lessons on one card: a smaller board, so that the moves and goals still show. */
+ .dk-sheet:has(>.dk-also) .dk-mini-wrap{width:min(108px,19svh)}.dk-sheet:has(>.dk-also) .dk-demo{gap:6px}#modal .dk-also p{font-size:14px;line-height:1.22}.dk-also>span{width:40px;height:40px}
  .dk-step{font-size:17px}.dk-step i{width:30px;height:30px;line-height:33px}
 }
 
@@ -89,7 +91,7 @@ body[data-page=map] #app .topright>.currency{border:0}
 @media(max-width:350px){.large .in-card .dk-exhibit.sk-trio .creature{width:70px}}
 @media(max-width:400px) and (max-aspect-ratio:1/1){
  .large #modal .dk-actions{gap:8px}.large #modal .dk-actions .dk-go{min-width:0;padding-inline:10px;font-size:22px}.large #modal .dk-actions .dk-plain{min-width:60px;padding-inline:8px}
- .large .bookcase{grid-template-columns:repeat(2,minmax(0,1fr))}.large .bookcase>button{min-width:0;padding-inline:6px}.large .bookcase b{font-size:14px}
+ .large .bookcase{grid-template-columns:minmax(0,1fr)}
 }
 @media(max-width:350px){.large #modal .dk-actions .dk-go{font-size:20px;white-space:normal}.large #modal .brief-title h2{padding-inline:10px;font-size:21px}}
 
@@ -99,3 +101,6 @@ body[data-page=map] #app .topright>.currency{border:0}
 /* News of gems lands under the stars of a closed case, not on the middle one. */
 @media(max-aspect-ratio:1/1){body:has(.dk-closed) .fg-moment{top:min(33svh,230px)}}
 @media(min-aspect-ratio:1/1) and (max-height:520px){body:has(.dk-closed) .fg-moment{top:auto;bottom:8px;left:70%}}
+/* ---- The smallest phones on their side: three tools in a row, so that the fifth is not cut off ---- */
+@media(min-aspect-ratio:1/1) and (max-height:365px){html:not(.large) .dk .dk-kit:has(.with-more) .dk-tools{grid-template-columns:repeat(3,minmax(0,1fr))}.dk .dk-kit:has(.with-more) .dk-tool{min-width:0;padding-inline:2px}}
+@media(min-aspect-ratio:1/1) and (max-height:345px){#modal .dk-end.win:not(:has(.pictured)){gap:5px;margin-top:34px;padding:34px 16px 9px}#modal .dk-end.win:not(:has(.pictured)) h2{font-size:25px}.dk-end.win:not(:has(.pictured)) .dk-said .creature{width:44px;height:44px}}

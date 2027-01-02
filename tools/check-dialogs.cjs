@@ -59,8 +59,8 @@ const LOOKS=[
  ['news',96,{seen:{}},[
   ['skills-letter','modal(crewNews(save,creature,""),false,"dk-dialog")'],['story-news','modal(caseNewsCard(save,""),false,"dk-dialog")'],['errands-news','modal(newsCard(creature,"",newPortraits(save),errandsPaid()),false,"dk-dialog")'],
   ['features','','each-feature']]],
- ['opening',4,{seen:{},streak:0,settings:{training:true}},[
-  ['level-4',level(4)],['level-5',level(5)],['boss-10',level(10)],['boss-20',level(20)]]],
+ ['opening',28,{seen:{},streak:0,settings:{training:true}},[
+  ['level-4',level(4)],['level-5',level(5)],['level-12',level(12)],['level-24',level(24)],['level-28',level(28)],['boss-10',level(10)],['boss-20',level(20)]]],
  ['opening-later',251,{seen:{},settings:{training:true}},[
   ['level-26',level(26)],['level-46',level(46)],['level-251',level(251)],['boss-250',level(250)+';if($("modal").hidden){state().introduced=false;showGoals(true)}'],['boss-100',level(100)],['redline-30',level(30)],['redline-150',level(150)],['boss-240',level(240)],['skill',level(96)+';busy=false;closeModal();chooseSkill()'],['shuffle',level(96)+';closeModal();busy=false;askShuffle()']]],
  ['pause',136,{},[
