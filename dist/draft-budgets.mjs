@@ -7,13 +7,13 @@
 import {millReady} from './mill-budgets.mjs';
 export const draftPlans=[
  // 6001–6010
- 'firsttry lighthouse - tracing 0 0 - 2 0 0 50 5 0 14',
- 'warmup sleeping-car - tracing 0 0 - 2 0 0 50 5 0 12',
+ 'firsttry lighthouse - tracing 0 0 - 2 0 0 50 5 4 13',
+ 'warmup sleeping-car - tracing 0 0 - 3 0 0 50 5 3 13',
  'strongroom two-desks - - 0 6 laminate 0 2 35 50 6 0 -',
- 'secondtry cellar-hatch - tracing 1 0 - 2 0 0 50 5 0 15',
+ 'secondtry cellar-hatch - tracing 1 0 - 3 0 0 50 5 0 20',
  'mailrun board-bell - - 0 7 lanyard+pod 0 1 35 50 5 0 -',
  'cashbox envelope - - 0 7 crate+shutter 0 2 35 50 5 0 -',
- 'faircopy twin-hooks - tracing 1 0 - 3 0 0 50 5 0 21',
+ 'faircopy twin-hooks - tracing 1 0 - 3 0 0 50 5 4 30',
  'windows top-bunk - - 0 8 laminate+crate+lanyard 0 2 35 50 6 0 -',
  'teatime hour-hand - - 0 8 laminate+lanyard+crate 0 1 35 50 5 0 -',
  'payday cliffs - - 0 5 laminate+shutter 450 0 0 50 5 0 -',
@@ -84,7 +84,7 @@ export const draftPlans=[
  'archive snow-plow - - 0 8 colorlock+copier+staple 0 1 35 50 5 0 -',
  'current last-column - - 0 5 staple+cache 450 0 0 50 5 0 -',
  // 6071–6080
- 'firsttry inky-thumb - tracing 2 0 - 3 0 0 50 4 0 -',
+ 'firsttry inky-thumb - tracing 2 0 - 3 0 0 50 4 1 19',
  'appeal ink-bottle - - 0 6 docket 0 2 35 50 5 0 -',
  'duplicate grand-sorting-hall - - 0 6 copier+cache 0 2 35 50 6 0 -',
  'strongroom water-wheel - - 0 7 cache+copier 0 0 35 50 5 0 -',
@@ -282,7 +282,7 @@ export const draftPlans=[
  'chromatic footbridge - - 0 8 colorlock+staple+copier 0 0 35 50 5 0 -',
  'press open-door restore - 0 5 copier+cache 450 0 0 50 5 0 -',
  // 6251–6260
- 'firsttry second-try - tracing 10 0 - 2 0 0 50 5 1 18',
+ 'firsttry second-try - tracing 10 0 - 2 0 0 50 5 1 19',
  'strongroom wooden-type - - 0 6 cache 0 2 35 50 5 0 -',
  'appeal hourglass - - 0 6 docket+staple 0 2 35 50 6 0 -',
  'workshop drying-rack - - 0 7 cache+copier 0 1 35 50 5 0 -',
@@ -304,7 +304,7 @@ export const draftPlans=[
  'tapes fire-escape - - 0 8 ribbon+payroll+envelope 0 2 35 50 5 0 -',
  'storm rope-ladder - - 0 5 safe+payroll 450 0 0 50 5 0 -',
  // 6271–6280
- 'firsttry bridge - tracing 15 0 - 3 0 0 50 4 0 -',
+ 'firsttry bridge - tracing 15 0 - 2 0 0 50 4 3 23',
  'expense water-wheel - - 0 6 safe 0 2 35 50 5 0 -',
  'strongroom outbox - - 0 6 safe 0 2 35 50 6 0 -',
  'audit headphones - - 0 7 safe+envelope 0 1 35 50 6 0 -',
@@ -326,7 +326,7 @@ export const draftPlans=[
  'payday archive-trunk - - 0 8 receipt+ribbon+frost 0 2 35 50 6 0 -',
  'walls folio - - 0 5 ribbon+desk 450 0 0 50 5 0 -',
  // 6291–6300
- 'warmup paper-bug - tracing 14 0 - 3 0 0 50 4 0 -',
+ 'warmup paper-bug - tracing 14 0 - 2 0 0 50 4 8 26',
  'security time-badge - - 0 6 desk+receipt 0 2 35 50 6 0 -',
  'frost pulp-vat - - 0 6 frost 0 2 35 50 6 0 -',
  'tapes notice-board - - 0 7 ribbon+desk 0 1 35 50 5 0 -',
@@ -337,7 +337,7 @@ export const draftPlans=[
  'audit empty-coat - - 0 8 receipt+contract+ribbon 0 2 35 50 5 0 -',
  'repair second-try - - 0 5 contract+frost 450 0 0 50 5 0 -',
  // 6301–6310
- 'firsttry old-owl - tracing 16 0 - 3 0 0 50 4 0 -',
+ 'firsttry old-owl - tracing 16 0 - 2 0 0 50 4 2 18',
  'scorch crescent - - 0 6 corrugated 0 2 35 50 5 0 -',
  'shutters trolley - - 0 6 corrugated 0 2 35 50 6 0 -',
  'foil airmail-wing - - 0 7 corrugated+cabinet 0 1 35 50 6 0 -',
@@ -475,7 +475,7 @@ export const draftPlans=[
  'foil luggage-rack restore - 0 7 cache+copier 0 0 35 50 6 0 -',
  'workshop pencil-stub - - 0 7 cache+docket 0 1 35 50 5 0 -',
  'archive cloud-drive restore - 0 7 colorlock+docket 0 1 35 50 5 0 -',
- 'faircopy postbag - tracing 11 0 - 3 0 0 50 4 0 -',
+ 'faircopy postbag - tracing 11 0 - 3 0 0 50 4 0 19',
  'duplicate tunnel-mouth restore - 0 8 copier+docket 0 1 35 50 6 0 -',
  'chromatic lamp-room - - 0 8 colorlock+copier+docket 0 1 35 50 5 0 -',
  'current bean-sprout restore - 0 5 docket 450 0 0 50 5 0 -',
@@ -557,13 +557,13 @@ export const draftPlans=[
  'foil power-button - - 0 8 corrugated+bubble+scorch 0 2 35 50 6 0 -',
  'restore staff-lift - - 0 5 scorch+corrugated 450 0 0 50 5 0 -',
  // 6501–6510
- 'firsttry page-behind - behind 0 0 - 8 0 0 50 5 2 20',
- 'warmup pillar-box - behind 0 0 - 5 0 0 50 5 2 28',
+ 'firsttry page-behind - behind 0 0 - 8 0 0 50 5 1 21',
+ 'warmup pillar-box - behind 0 0 - 5 0 0 50 5 2 29',
  'duplicate sluice-gate - - 0 6 tape 0 2 35 50 6 0 -',
- 'secondtry ink-bottle - behind 1 0 - 6 0 0 50 5 2 26',
+ 'secondtry ink-bottle - behind 1 0 - 5 0 0 50 5 5 22',
  'mixed window - - 0 7 foil+memo 0 2 35 50 6 0 -',
  'repair water-tower - - 0 7 memo+audit 0 1 35 50 5 0 -',
- 'faircopy garden-gate - behind 1 0 - 7 0 0 50 5 3 26',
+ 'faircopy garden-gate - behind 1 0 - 7 0 0 50 5 3 30',
  'audit stepping-stones - - 0 8 audit+memo+wax 0 0 35 50 6 0 -',
  'legal paper-lantern - - 0 8 memo+wax+audit 0 2 35 50 5 0 -',
  'storm bookworm - - 0 5 wax+audit 450 0 0 50 5 0 -',
@@ -579,7 +579,7 @@ export const draftPlans=[
  'workshop twin-hooks - - 0 8 foil+tape+wax 0 2 35 50 5 0 -',
  'payday two-desks - - 0 5 wax+memo 450 0 0 50 5 0 -',
  // 6521–6530
- 'warmup tall-stacks - behind 5 0 - 5 0 0 50 5 0 -',
+ 'warmup tall-stacks - behind 5 0 - 3 0 0 50 5 6 15',
  'frost director-seal - - 0 6 glue 0 0 35 50 5 0 -',
  'mailrun signal-box - - 0 6 mailbox+cocoon 0 2 35 50 6 0 -',
  'chromatic full-sheet - - 0 7 elementseal+cocoon 0 1 35 50 5 0 -',
@@ -601,7 +601,7 @@ export const draftPlans=[
  'late whistle wind - 0 8 mailbox+glue 0 1 35 50 5 0 -',
  'repair wool-patch - - 0 5 glue+cocoon 450 0 0 50 5 0 -',
  // 6541–6550
- 'firsttry bookworm - behind 6 0 - 5 0 0 50 5 0 -',
+ 'firsttry bookworm - behind 6 0 - 7 0 0 50 5 1 22',
  'slime signal-box - - 0 6 laminate 0 2 35 50 5 0 -',
  'windows dust-jacket - - 0 6 laminate 0 0 35 50 6 0 -',
  'legal bicycle-bell - - 0 7 lanyard+shutter 0 1 35 50 6 0 -',
@@ -612,7 +612,7 @@ export const draftPlans=[
  'workshop cliffs - - 0 8 laminate+lanyard+shutter 0 1 35 50 5 0 -',
  'current open-notebook - - 0 5 shutter+pod 450 0 0 50 5 0 -',
  // 6551–6560
- 'firsttry button-eye - behind 3 0 - 5 0 0 50 5 0 -',
+ 'firsttry button-eye - behind 3 0 - 5 0 0 50 5 5 22',
  'shutters accordion - - 0 6 shutter 0 2 35 50 5 0 -',
  'windows masthead - - 0 6 laminate+shutter 0 2 35 50 6 0 -',
  'mixed compass - - 0 7 shutter+pod 0 1 35 50 5 0 -',
@@ -821,7 +821,7 @@ export const draftPlans=[
  'mailrun cutting-table - - 0 8 lanyard+pod+laminate 0 0 35 50 6 0 -',
  'restore wool-patch - - 0 5 crate+shutter 450 0 0 50 5 0 -',
  // 6741–6750
- 'firsttry rubbed-out seams behind 4 0 - 10 0 0 50 5 0 28',
+ 'firsttry rubbed-out seams behind 4 0 - 10 0 0 50 5 1 26',
  'shredding ticket-punch - - 0 6 ink+press 0 2 35 50 6 0 -',
  'creases airmail-wing - - 0 6 slime 0 2 35 50 6 0 -',
  'retrieval coal-tender seams - 0 7 archivebox+ink 0 1 35 50 5 0 -',

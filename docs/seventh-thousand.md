@@ -39,6 +39,7 @@ A person who had read nothing understood both rules on the first move. These thi
 - Pip gets a card at 6,251. A page that has his row of four never asks for a row of three as well.
 - The goal line stays on one line, so the board never jumps.
 - Nothing else is explained on the boards that open a rule.
+- Tracing boards after the opening ones have four colors. With five, two squares in a row could take over 40 turns in one game of ten. With four that is about 15. No other case in the first 10,000 has four.
 
 ### Boards with an idea of their own
 
@@ -47,7 +48,7 @@ A person who had read nothing understood both rules on the first move. These thi
 | Tracing 14 | A narrow sheet. Columns come easily and rows do not. |
 | Tracing 15 | A wall down the middle, and two squares to make. |
 | Tracing 16 | A Rocket is waiting. Fire it, and the pieces for Pip’s row of four drop into place. |
-| Behind 5 | The notes lie on a high shelf and have to be dropped onto the path. |
+| Behind 5 | The notes lie on top of narrow towers, where no row fits beside them. They have to be dropped onto the path. |
 | Behind 6 | Two notes with three spaces between them. One match gets both. |
 | Behind 7 | Two halves. The next note is always on the other side. |
 
@@ -85,4 +86,4 @@ Bosses get their health and moves from `tune-bosses.mjs` afterwards.
 
 ## Results
 
-Not yet. Eleven of 1,000 cases have move numbers, all of them boards for trying the rules.
+Not yet. Nineteen of 1,000 cases have move numbers, all of them boards for trying the rules.
