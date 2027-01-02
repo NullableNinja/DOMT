@@ -686,14 +686,16 @@ const dartArt=c=>{const k=paper[c]||cream;return '<svg class="pf-dart" viewBox="
 // How many of the cleared pieces are seen to fly. All of a three, four or five, more the harder it hits.
 export const shots=(n,might)=>Math.min(n,Math.max(5,3+Math.round(7*might)));
 // Every shot leaves its own space straight up its own column and only then bends to him.
-function volley(f,cleared,before,damage,max){
+function volley(f,cleared,before,damage,max,wall=null){
+  // Furniture in the way takes what comes up its own columns. See barricade.mjs.
+  const own=p=>{const c=+p.el.dataset.i%before.n,w=wall?.find(w=>w.hp>0&&c>=w.from&&c<=w.to);return w?{x:p.x,y:f.top-30,size:f.size}:f.boss};
   const goal=f.boss,might=force(damage,max),wait=i=>f.wait(i);
   // The first to burst is always among them: the number over him comes with it. See reaches().
   const order=[...cleared].filter(i=>f.point(i)).sort((a,b)=>wait(a)-wait(b)||b-a);
   if(!order.length||!goal)return;
   const first=wait(order[0]),list=[order[0],...sample(order.slice(1),shots(order.length,might)-1)];
   list.forEach((i,j)=>{
-    const p=f.point(i),q={x:p.x,y:Math.min(goal.y+(p.y-goal.y)*.12,p.y-f.size*1.4)},to={x:goal.x+(j%3-1)*goal.size*.16,y:goal.y+(j%2?.1:-.06)*goal.size};
+    const p=f.point(i),goal=own(p),q={x:p.x,y:Math.min(goal.y+(p.y-goal.y)*.12,p.y-f.size*1.4)},to={x:goal.x+(goal===f.boss?(j%3-1)*goal.size*.16:0),y:goal.y+(j%2?.1:-.06)*goal.size};
     f.time.shift=wait(i);
     const el=f.sticker(p,f.size*1.12,dartArt(before?.tiles?.[i]?.c),'pf-shot');
     f.tween(el,Array.from({length:11},(_,k)=>{
@@ -703,8 +705,8 @@ function volley(f,cleared,before,damage,max){
     }),FLY,LEAVE+j*13);
   });
   f.time.shift=first;
-  f.ring(goal,goal.size*(.69+.35*might),LEAVE+FLY-24,rose,217);
-  f.scatter(goal,8+Math.round(16*might),goal.size*(.78+.5*might),LEAVE+FLY-20,[...new Set(list.map(i=>paper[before?.tiles?.[i]?.c]||cream)),cream],215+Math.round(120*might));
+  if(damage>0)f.ring(goal,goal.size*(.69+.35*might),LEAVE+FLY-24,rose,217);
+  if(damage>0)f.scatter(goal,8+Math.round(16*might),goal.size*(.78+.5*might),LEAVE+FLY-20,[...new Set(list.map(i=>paper[before?.tiles?.[i]?.c]||cream)),cream],215+Math.round(120*might));
   f.time.shift=0;
 }
 function collect(f,frame,before){
@@ -729,9 +731,9 @@ function collect(f,frame,before){
   }
   if(s.boss!=null&&frame.kind==='clear'&&f.boss){
     const damage=(before?.bossHP??s.bossHP)-s.bossHP;
-    if(damage>0){
+    if(damage>0||s.wall&&before?.wall){
       // The number, the flinch and the bar belong to the landing. See boss-hit.mjs.
-      volley(f,cleared,before,damage,s.maxHP);
+      volley(f,cleared,before,damage,s.maxHP,before?.wall);
     }
     return;
   }
