@@ -1,4 +1,4 @@
-# The learning curve for levels 1–1,000
+# The learning curve for levels 1–2,000
 
 Each new rule gets a level to itself. Two or three gentle boards use it right after, with at most one familiar rule. Then it joins the mix. The order and the reasons are in `docs/arrivals.md`, and the table is `dist/arrivals.mjs`.
 
@@ -6,11 +6,12 @@ Each new rule gets a level to itself. Two or three gentle boards use it right af
 - One rule on a board through level 17, two through level 100, and three after that.
 - One showpiece in every fifty levels (148, 198, 248…) uses the whole cast.
 - One hard file in every fifty levels (126, 176, 226…) is followed by a breather.
+- From 1,001 on a board has a drawing of its own once in ten levels, and twice in ten a clip, ticket, blot or pin board gives a short break.
 - Every twenty levels has a cast of four to six rules. Nothing else turns up, bosses included.
 - A rule that stays away for 40 levels comes back with a one-line reminder.
 - Players who unlocked a fold or met a rule under an older table keep it.
 
-Levels up to 1,000 follow this plan. 
+Levels up to 2,000 follow this plan. Levels 2,001–3,000 still have their older boards, with up to four rules each. They come next.
 
 ## What arrives when
 
@@ -46,32 +47,36 @@ Levels up to 1,000 follow this plan.
 | 856 | Scorch | Board rule | 858, 862 |
 | 908 | Sealed letter | Board rule | 909, 912 |
 | 956 | Paperwork | Board rule | 958, 962 |
+| 1001 | Linked clips | Quick puzzle | 1007, 1011 |
 | 1064 | Repairs | Board rule | 1066, 1068 |
-| 1128 | Pay stub | Board rule | 1129, 1132 |
+| 1128 | Pay stub | Board rule | 1132, 1133 |
 | 1192 | Laminate | Board rule | 1194, 1196 |
+| 1251 | Punch ticket | Quick puzzle | 1257, 1261 |
 | 1304 | File cabinet | Board rule | 1306, 1308 |
-| 1358 | Carbon sheet | Board rule | 1359, 1362 |
-| 1408 | Security badge | Board rule | 1409, 1412 |
+| 1358 | Carbon sheet | Board rule | 1362, 1363 |
+| 1408 | Security badge | Board rule | 1412, 1413 |
 | 1454 | Seed pod | Board rule | 1456, 1458 |
+| 1501 | Blotting paper | Quick puzzle | 1511, 1517 |
 | 1564 | Wax seal | Board rule | 1566, 1568 |
-| 1628 | Rolltop desk | Board rule | 1629, 1632 |
+| 1628 | Rolltop desk | Board rule | 1632, 1633 |
 | 1692 | Element seal | Board rule | 1694, 1696 |
+| 1751 | Split pin | Quick puzzle | 1757, 1761 |
 | 1804 | Ink press | Board rule | 1806, 1808 |
-| 1858 | Time clock | Board rule | 1859, 1862 |
-| 1908 | Binding contract | Board rule | 1909, 1912 |
+| 1858 | Time clock | Board rule | 1862, 1863 |
+| 1908 | Binding contract | Board rule | 1912, 1913 |
 | 1954 | Side drawer | Board rule | 1956, 1958 |
 | 2064 | Staples | Board rule | 2066, 2068 |
-| 2128 | Double vault | Board rule | 2129, 2132 |
+| 2128 | Double vault | Board rule | 2132, 2133 |
 | 2192 | Desk magnet | Board rule | 2194, 2196 |
 | 2304 | Stubborn crease | Board rule | 2306, 2308 |
-| 2358 | Itemized receipt | Board rule | 2359, 2362 |
-| 2408 | Cocoon | Board rule | 2409, 2412 |
+| 2358 | Itemized receipt | Board rule | 2362, 2363 |
+| 2408 | Cocoon | Board rule | 2412, 2413 |
 | 2454 | Redaction | Board rule | 2456, 2458 |
 | 2564 | Paper shutter | Board rule | 2566, 2568 |
-| 2628 | Court docket | Board rule | 2629, 2632 |
+| 2628 | Court docket | Board rule | 2632, 2633 |
 | 2692 | Shredder | Board rule | 2694, 2696 |
 | 2804 | Chromatic lock | Board rule | 2806, 2808 |
-| 2868 | Unpaid overtime | Board rule | 2869, 2872 |
+| 2868 | Unpaid overtime | Board rule | 2872, 2873 |
 | 2934 | Audit notice | Board rule | 2936, 2938 |
 
 ## Rules on one board
@@ -82,36 +87,45 @@ Levels up to 1,000 follow this plan.
 | 21–100 | 1.2 | 2 |
 | 101–300 | 1.9 | 5 |
 | 301–1000 | 2.0 | 6 |
+| 1001–2000 | 1.9 | 3 |
 
 ## How it plays
 
-These numbers come from 220,976 simulated plays, 200 on each level. The player sees the board, makes some mistakes and starts with Pip’s two extra moves. It never uses tools, folds or staff skills, so real players have a little more help. `docs/learning-curve.csv` has every level.
+These numbers come from 432,400 simulated plays, 200 on each level. The player sees the board, makes some mistakes and starts with Pip’s two extra moves. It never uses tools, folds or staff skills, so real players have a little more help. `docs/learning-curve.csv` has every level.
 
 | Levels | Count | Wins | Lowest | Moves left | Share of budget | Wins with 3 or fewer left | Seconds |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1–10 | 10 | 96% | 91% | 4.2 | 32% | 40% | 38 |
-| 11–40 | 30 | 91% | 79% | 5.3 | 28% | 31% | 60 |
+| 1–10 | 10 | 96% | 91% | 4.3 | 33% | 40% | 38 |
+| 11–40 | 30 | 90% | 79% | 5.3 | 28% | 31% | 60 |
 | 41–100 | 60 | 86% | 61% | 4.8 | 25% | 37% | 64 |
 | 101–300 | 200 | 83% | 56% | 4.5 | 22% | 42% | 71 |
-| 301–500 | 200 | 82% | 59% | 4.5 | 22% | 41% | 75 |
+| 301–500 | 200 | 82% | 60% | 4.5 | 22% | 41% | 74 |
 | 501–700 | 200 | 82% | 60% | 4.7 | 22% | 39% | 78 |
-| 701–900 | 200 | 81% | 59% | 4.6 | 21% | 40% | 78 |
-| 901–1000 | 100 | 82% | 60% | 4.4 | 21% | 41% | 76 |
+| 701–900 | 200 | 82% | 59% | 4.6 | 21% | 40% | 78 |
+| 901–1000 | 100 | 82% | 60% | 4.5 | 21% | 41% | 76 |
+| 1001–1250 | 250 | 82% | 57% | 4.5 | 26% | 39% | 68 |
+| 1251–1500 | 250 | 82% | 55% | 4.7 | 25% | 39% | 69 |
+| 1501–1750 | 250 | 82% | 60% | 5.0 | 26% | 37% | 69 |
+| 1751–2000 | 250 | 82% | 57% | 4.5 | 25% | 41% | 70 |
 
 | Kind | Count | Wins | Lowest | Moves left | Share of budget | Wins with 3 or fewer left | Seconds |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Guided lessons | 5 | 97% | 96% | 4.2 | 29% | 38% | 42 |
-| First appearance | 25 | 91% | 88% | 4.8 | 29% | 37% | 56 |
-| Practice | 59 | 92% | 88% | 5.1 | 28% | 33% | 58 |
+| First appearance | 39 | 92% | 88% | 5.1 | 29% | 35% | 57 |
+| Practice | 87 | 92% | 82% | 5.4 | 28% | 31% | 60 |
 | Openers | 99 | 92% | 87% | 5.9 | 27% | 27% | 68 |
-| Breathers | 97 | 92% | 86% | 5.0 | 28% | 33% | 60 |
-| Normal | 483 | 82% | 67% | 4.6 | 21% | 39% | 79 |
-| Peaks (slot 9) | 96 | 67% | 57% | 3.4 | 16% | 53% | 83 |
+| Breathers | 98 | 92% | 86% | 5.0 | 27% | 33% | 60 |
+| Normal | 762 | 82% | 67% | 4.6 | 21% | 39% | 80 |
+| Peaks (slot 9) | 196 | 67% | 57% | 3.3 | 15% | 54% | 85 |
 | Showpieces | 18 | 81% | 74% | 5.8 | 24% | 33% | 86 |
-| Hard files | 18 | 63% | 56% | 3.0 | 15% | 58% | 85 |
-| Bosses | 100 | 77% | 59% | 3.3 | 18% | 55% | 72 |
+| Drawings | 100 | 83% | 75% | 4.9 | 22% | 38% | 77 |
+| Tougher ones | 83 | 74% | 66% | 3.9 | 17% | 48% | 86 |
+| Generous ones | 76 | 92% | 85% | 5.1 | 27% | 33% | 60 |
+| Hard files | 38 | 63% | 55% | 3.2 | 14% | 55% | 88 |
+| Bosses | 200 | 77% | 63% | 3.5 | 19% | 52% | 74 |
+| Clips, tickets, blots and pins | 199 | 93% | 86% | 6.0 | 48% | 26% | 29 |
 
-92 levels are more than five points outside their planned win range, or leave clearly more spare moves than planned. Two hundred plays can miss by three points through luck alone. Look at these first: 20 (86%, 3 left), 29 (82%, 7 left), 33 (80%, 8 left), 35 (87%, 7 left), 40 (86%, 3 left), 49 (82%, 6 left), 50 (85%, 4 left), 53 (82%, 7 left), 55 (75%, 8 left), 58 (76%, 5 left), 59 (82%, 5 left), 60 (89%, 4 left), 69 (64%, 3 left), 74 (76%, 2 left), 79 (65%, 4 left), 89 (61%, 3 left), 98 (90%, 7 left), 109 (57%, 2 left), 110 (86%, 4 left), 118 (82%, 6 left), 128 (75%, 3 left), 129 (71%, 3 left), 131 (91%, 9 left), 148 (83%, 14 left), 154 (85%, 3 left), 166 (74%, 2 left), 181 (89%, 7 left), 185 (67%, 6 left), 222 (77%, 8 left), 223 (76%, 6 left), 226 (56%, 3 left), 230 (77%, 3 left), 235 (69%, 2 left), 238 (93%, 14 left), 239 (64%, 3 left), 240 (87%, 4 left), 248 (81%, 4 left), 254 (80%, 7 left), 256 (67%, 4 left), 266 (73%, 3 left), 268 (88%, 6 left), 276 (69%, 2 left), 282 (74%, 5 left), 289 (59%, 2 left), 296 (80%, 8 left), 299 (59%, 2 left), 300 (81%, 4 left), 320 (59%, 2 left), 326 (65%, 3 left), 330 (69%, 4 left), 350 (75%, 6 left), 361 (93%, 13 left), 376 (67%, 3 left), 410 (74%, 5 left), 420 (64%, 2 left), 440 (83%, 6 left), 450 (89%, 4 left), 461 (88%, 14 left), 480 (80%, 5 left), 499 (60%, 6 left), 510 (84%, 4 left), 520 (70%, 4 left), 539 (64%, 4 left), 549 (68%, 5 left), 553 (82%, 11 left), 559 (66%, 4 left), 572 (82%, 7 left), 580 (87%, 5 left), 598 (81%, 5 left), 630 (62%, 2 left), 650 (86%, 5 left), 659 (80%, 3 left), 660 (62%, 4 left), 668 (78%, 5 left), 686 (79%, 6 left), 689 (72%, 3 left), 698 (74%, 13 left), 720 (76%, 4 left), 758 (77%, 6 left), 760 (80%, 3 left), 770 (79%, 5 left), 788 (86%, 6 left), 790 (84%, 4 left), 799 (71%, 4 left), 800 (78%, 4 left), 810 (67%, 3 left), 840 (80%, 4 left), 850 (81%, 5 left), 920 (66%, 4 left), 939 (63%, 5 left), 950 (81%, 7 left), 979 (67%, 4 left).
+155 levels are more than five points outside their planned win range, or leave clearly more spare moves than planned. Two hundred plays can miss by three points through luck alone. Look at these first: 20 (85%, 3 left), 29 (82%, 7 left), 33 (80%, 8 left), 35 (87%, 7 left), 40 (86%, 3 left), 49 (82%, 6 left), 50 (86%, 4 left), 53 (82%, 7 left), 55 (75%, 8 left), 58 (76%, 5 left), 59 (82%, 5 left), 60 (89%, 4 left), 69 (64%, 3 left), 74 (76%, 2 left), 79 (65%, 4 left), 89 (61%, 3 left), 98 (90%, 7 left), 109 (57%, 2 left), 110 (86%, 4 left), 118 (82%, 6 left), 128 (75%, 3 left), 129 (71%, 3 left), 131 (91%, 9 left), 148 (83%, 14 left), 154 (85%, 3 left), 166 (74%, 2 left), 170 (80%, 4 left), 181 (89%, 7 left), 185 (67%, 6 left), 222 (77%, 8 left), 223 (76%, 6 left), 226 (56%, 3 left), 230 (77%, 3 left), 235 (69%, 2 left), 238 (93%, 14 left), 239 (64%, 3 left), 240 (87%, 4 left), 248 (81%, 4 left), 254 (80%, 7 left), 256 (67%, 4 left), 266 (73%, 3 left), 268 (88%, 6 left), 276 (69%, 2 left), 282 (74%, 5 left), 289 (59%, 2 left), 296 (80%, 8 left), 299 (59%, 2 left), 300 (81%, 4 left), 326 (65%, 3 left), 330 (75%, 4 left), 350 (74%, 6 left), 361 (93%, 13 left), 376 (67%, 3 left), 410 (76%, 5 left), 440 (91%, 7 left), 450 (85%, 4 left), 461 (88%, 14 left), 480 (86%, 7 left), 499 (60%, 6 left), 510 (81%, 5 left), 520 (78%, 4 left), 539 (64%, 4 left), 549 (68%, 5 left), 553 (82%, 11 left), 559 (66%, 4 left), 570 (79%, 4 left), 572 (82%, 7 left), 580 (81%, 5 left), 590 (78%, 5 left), 598 (81%, 5 left), 620 (74%, 4 left), 630 (83%, 3 left), 650 (77%, 5 left), 659 (80%, 3 left), 668 (78%, 5 left), 686 (79%, 6 left), 689 (72%, 3 left), 698 (74%, 13 left), 758 (77%, 6 left), 760 (79%, 3 left), 770 (80%, 4 left), 788 (86%, 6 left), 790 (82%, 4 left), 799 (71%, 4 left), 800 (70%, 4 left), 840 (84%, 4 left), 850 (80%, 5 left), 870 (87%, 5 left), 890 (82%, 3 left), 930 (77%, 5 left), 939 (63%, 5 left), 940 (79%, 5 left), 950 (83%, 8 left), 979 (67%, 4 left), 1006 (73%, 4 left), 1010 (77%, 4 left), 1014 (92%, 14 left), 1016 (79%, 4 left), 1030 (89%, 5 left), 1060 (81%, 4 left), 1100 (76%, 5 left), 1102 (85%, 12 left), 1110 (71%, 7 left), 1120 (75%, 3 left), 1148 (91%, 8 left), 1200 (78%, 4 left), 1219 (67%, 4 left), 1220 (85%, 5 left), 1230 (80%, 6 left), 1250 (73%, 7 left), 1270 (67%, 1 left), 1320 (74%, 4 left), 1370 (73%, 4 left), 1380 (66%, 3 left), 1399 (70%, 3 left), 1413 (82%, 6 left), 1458 (94%, 15 left), 1480 (67%, 4 left), 1500 (83%, 5 left), 1510 (75%, 4 left), 1511 (90%, 9 left), 1514 (81%, 5 left), 1516 (72%, 4 left), 1520 (80%, 5 left), 1540 (78%, 3 left), 1542 (72%, 6 left), 1550 (77%, 8 left), 1559 (66%, 7 left), 1569 (61%, 9 left), 1598 (76%, 5 left), 1627 (95%, 14 left), 1664 (84%, 13 left), 1681 (91%, 10 left), 1682 (88%, 5 left), 1693 (84%, 12 left), 1719 (69%, 2 left), 1726 (60%, 5 left), 1730 (75%, 5 left), 1750 (66%, 3 left), 1754 (81%, 6 left), 1809 (62%, 4 left), 1820 (82%, 4 left), 1823 (77%, 9 left), 1839 (64%, 4 left), 1846 (68%, 7 left), 1860 (80%, 4 left), 1880 (66%, 2 left), 1888 (78%, 9 left), 1910 (67%, 5 left), 1922 (82%, 12 left), 1940 (86%, 5 left), 1949 (63%, 4 left), 1963 (85%, 10 left), 1970 (63%, 3 left), 1990 (66%, 3 left).
 
 ## Levels set by hand
 
@@ -121,7 +135,7 @@ About thirty levels from 49 to 289 got their moves or goals from full careers, w
 
 ```sh
 TUNE_DIR=/tmp/curve WORKERS=2 node tune-curve.mjs        # picks a deal, goal size and move budget for each level
-node balance-test.mjs 200 /tmp/curve.json 1 1000       # plays every level 200 times
+node balance-test.mjs 200 /tmp/curve.json 1 2000       # plays every level 200 times
 node curve-report.mjs /tmp/curve.json                  # writes this page
 node curve-test.mjs                                    # checks the limits above
 ```
