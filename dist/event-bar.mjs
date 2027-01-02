@@ -27,15 +27,17 @@ export function timeLeft(end,now=new Date()){
 const FILL=520,FLY=460;
 // steps: what the bar showed and shows now, one entry for each prize on the way: {from, to, goal, prize, amount}.
 // Each but the last ends full. Whatever happens, the bar ends as it was drawn.
-export function playBar(root,steps,{item,from,moving=true,sound=()=>{},tick=()=>{},buzz=()=>{}}={}){
- const el=root.querySelector('.wb:not(.small)');if(!el||!steps.length)return 0;
+// It stands at the old count from the start, and `start` is called when the way is clear.
+export function playBar(root,steps,{item,from=()=>null,start=f=>f(),moving=true,sound=()=>{},tick=()=>{},buzz=()=>{}}={}){
+ const el=root.querySelector('.wb:not(.small)');if(!el||!steps.length)return;
  const fill=el.querySelector('.wb-trough i'),text=el.querySelector('.wb-trough b'),slot=el.querySelector('.wb-prize'),left=el.querySelector('.wb-item'),end={now:fill.style.getPropertyValue('--now'),text:text.textContent,prize:slot?.innerHTML};
- if(!moving||!el.animate)return 0;
+ if(!moving||!el.animate)return;
  const put=(n,goal)=>{text.textContent=fmt(n)+'/'+fmt(goal)},live=()=>el.isConnected,at=(ms,f)=>setTimeout(()=>{if(live())f()},ms);
  const show=s=>{fill.style.setProperty('--now',pct(s.from,s.goal)+'%');put(s.from,s.goal);if(slot&&s.prize)slot.innerHTML=s.prize+(s.amount?'<em>'+s.amount+'</em>':'')};
  show(steps[0]);
+ start(()=>{if(!live())return;
  // The items come first. A handful is enough for any number.
- const a=from?.getBoundingClientRect(),b=left.getBoundingClientRect(),many=Math.min(6,Math.max(1,steps.reduce((n,s)=>n+s.to-s.from,0)));let t=120;
+ const a=from()?.getBoundingClientRect(),b=left.getBoundingClientRect(),many=Math.min(6,Math.max(1,steps.reduce((n,s)=>n+s.to-s.from,0)));let t=120;
  if(a?.width)for(let k=0;k<many;k++){
   const x=a.left+a.width/2,y=a.top+a.height/2,dx=b.left+b.width/2-x,dy=b.top+b.height/2-y,i=document.createElement('i');i.className='wb-fly';i.innerHTML=item;i.style.cssText='left:'+(x-17)+'px;top:'+(y-17)+'px';document.body.append(i);
   const side=(k%2?1:-1)*(18+k*6),fly=i.animate([{transform:'scale(.3)',opacity:0},{transform:'translate('+side+'px,-26px) scale(1.15)',opacity:1,offset:.28},{transform:'translate('+dx+'px,'+dy+'px) scale(.8)',opacity:1}],{duration:FLY,delay:t+k*60,easing:'cubic-bezier(.45,0,.7,1)',fill:'both'});
@@ -57,5 +59,5 @@ export function playBar(root,steps,{item,from,moving=true,sound=()=>{},tick=()=>
   t+=780;
  });
  at(t,()=>{fill.style.setProperty('--now',end.now);text.textContent=end.text;if(slot&&end.prize!==undefined&&slot.innerHTML!==end.prize)slot.innerHTML=end.prize});
- return t;
+ });
 }

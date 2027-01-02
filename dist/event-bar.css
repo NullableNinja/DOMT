@@ -18,7 +18,7 @@ button.wb{cursor:pointer}
 /* Small, on a win sheet. */
 #modal .wb.small{--h:30px;--art:38px;display:flex;border-radius:9px;margin:6px 0 2px;box-shadow:0 3px 0 var(--wbd)}
 #modal .wb.small .wb-trough{height:20px;margin:0 27px 0 30px;border-radius:6px;min-width:0}#modal .wb.small .wb-trough b{font-size:16px;-webkit-text-stroke-width:4px;padding-top:2px}#modal .wb.small .wb-trough i{height:auto}
-#modal .wb.small em{bottom:-5px;min-width:0;padding:2px 5px 0;font:800 13px/1.1 var(--title-font);color:#2e1d2f}#modal .wb.small .wb-item em{background:#ffc531;box-shadow:0 2px 0 #b8741a}
+#modal .wb.small em{bottom:-5px;min-width:0;padding:2px 5px 0;font:800 13px/1.1 var(--title-font);color:#2e1d2f}#modal .wb.small .wb-item em{left:62%}
 @keyframes wb-fill{from{transform:translateX(calc(var(--was) - 100%))}}
 @media(prefers-reduced-motion:no-preference){
  html:not(.still) #modal .wb .wb-trough i{animation:wb-fill .7s .6s cubic-bezier(.3,.9,.4,1) backwards}

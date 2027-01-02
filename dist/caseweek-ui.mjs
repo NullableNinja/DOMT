@@ -64,8 +64,6 @@ const fmt=n=>n.toLocaleString('en-US');
 const share=(v,n=v.n)=>v.done?100:Math.max(0,Math.min(100,100*(n-v.from)/(v.need-v.from)));
 // Filled from the last rank to the next, with that prize at the end. `was` is where it starts moving.
 const rail=(s,v,was)=>v.done?'<span class="cw-rail full"><i style="width:100%"></i></span>':'<span class="cw-rail" aria-hidden="true"><i style="--was:'+share(v,was??v.n).toFixed(1)+'%;width:'+share(v).toFixed(1)+'%"></i></span><span class="cw-next" aria-hidden="true">'+prizeArt(s,v,v.prize)+'</span>';
-// A rank was just won: the bar that led to it fills up and stays full, with its prize at the end.
-const wonRail=(s,v,p)=>{const r=v.was+1,from=v.was?needOf(v.t,v.was):0;return '<span class="cw-rail" aria-hidden="true"><i style="--was:'+Math.max(0,Math.min(100,100*(v.before-from)/(needOf(v.t,r)-from))).toFixed(1)+'%;width:100%"></i></span>'+(p?'<span class="cw-next" aria-hidden="true">'+prizeArt(s,v,p)+'</span>':'')};
 const toNext=v=>v.done?'Every prize is yours':many(v.story,v.need-v.n)+' more for '+prizeName(v.prize);
 /* ---- The bar: under the top row of the map, and small on a win sheet ---- */
 // Every source has its color: [frame, edge].
@@ -184,12 +182,14 @@ export function storyPart(s,draw,day=thisDay()){
 }
 // The ladder: the next prize large, then every rank in a strip that opens at the next one.
 function prizePart(s,v){
+ // How many from one rank to the next, as the bar counts them.
+ const more=r=>needOf(v.t,r)-(r>1?needOf(v.t,r-1):0);
  const cell=r=>{
   const p=prizeFor(s,v.t,v.week,r,v.w),got=r<=v.q,big=r===KEEP_RANK||r===GOLD_RANK;
-  return '<li class="'+(got?'got':r===v.q+1?'next':'')+(big?' big':'')+'"><b aria-hidden="true">'+r+'</b><span aria-hidden="true">'+(p.coins?flat(coinArt()):prizeArt(s,v,p))+(p.coins||p.gems?'<em>'+(p.coins||p.gems)+'</em>':'')+'</span><small aria-hidden="true">'+(got?'✓':fmt(needOf(v.t,r)))+'</small><span class="sr-only">Rank '+r+': '+prizeName(p)+(got?', yours':', at '+fmt(needOf(v.t,r))+' '+v.story.many)+'</span></li>';
+  return '<li class="'+(got?'got':r===v.q+1?'next':'')+(big?' big':'')+'"><b aria-hidden="true">'+r+'</b><span aria-hidden="true">'+(p.coins?flat(coinArt()):prizeArt(s,v,p))+(p.coins||p.gems?'<em>'+(p.coins||p.gems)+'</em>':'')+'</span><small aria-hidden="true">'+(got?'✓':fmt(more(r)))+'</small><span class="sr-only">Rank '+r+': '+prizeName(p)+(got?', yours':', '+fmt(more(r))+' '+v.story.many+(r>1?' after rank '+(r-1):''))+'</span></li>';
  };
  const last=!v.n&&lastWeek(s,v.week*7-3);
- return (v.shape?shapePanel(v.shape,v.q):'')+'<div class="cw-goal"><b class="cw-have">'+fmt(v.n)+(v.done?'':'<i> / '+fmt(v.need)+'</i>')+'</b><span class="cw-row">'+rail(s,v)+'</span><p>'+(v.q>=TOP?'<b>Every rank is yours.</b> ':'')+(v.done?'':'<b>'+many(v.story,v.need-v.n)+' more</b> for '+prizeName(v.prize)+'.')+'</p></div>'+
+ return (v.shape?shapePanel(v.shape,v.q):'')+'<div class="cw-goal"><b class="cw-have">'+(v.done?fmt(v.n):fmt(stepOf(v)[0])+'<i> / '+fmt(stepOf(v)[1])+'</i>')+'</b><span class="cw-row">'+rail(s,v)+'</span><p>'+(v.q>=TOP?'<b>Every rank is yours.</b> ':'')+(v.done?'':'<b>'+many(v.story,v.need-v.n)+' more</b> for '+prizeName(v.prize)+'.')+'</p></div>'+
   '<ol class="cw-ranks" data-track tabindex="0" aria-label="'+v.q+(v.q>TOP?'':' of '+TOP)+' ranks reached">'+Array.from({length:Math.max(TOP,v.q)+(v.q>=TOP&&!v.done?1:0)},(_,i)=>i+1).filter(r=>r<=TOP||r>=v.q).map(cell).join('')+'</ol>'+
   (last?'<p class="ev-fine">Last week you reached rank '+last.q+'. Everything was paid as you earned it.</p>':'');
 }

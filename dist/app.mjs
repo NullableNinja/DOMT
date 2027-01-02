@@ -974,8 +974,7 @@ function renderMap(){
  clearTimeout(recapTimer);clearTimeout(clockTimer);clockTimer=setTimeout(stampClock);
  const news=recap(save,lastSeen),steps=barSteps(save);lastSeen=standing(save);
  // What was found since comes in from where Pip stands, once he is there.
- const fillBar=()=>playBar($('main'),steps,{item:barItem(save),from:document.querySelector('.mp-pip'),moving:bossMotion(),sound,tick:k=>payoff.sting('tick',k),buzz});
- if($('modal').hidden&&steps.length)bossMotion()?mapNow().settled(()=>setTimeout(fillBar,news?650:120),60):fillBar();
+ if($('modal').hidden)playBar($('main'),steps,{item:barItem(save),from:()=>document.querySelector('.mp-pip>span'),moving:bossMotion(),sound,tick:k=>payoff.sting('tick',k),buzz,start:f=>mapNow().settled(()=>setTimeout(f,news?650:120),60)});
  if(!news||!$('modal').hidden)return;
  const moving=save.settings.motion&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
  showRecap($('main'),news,{next:keptPlace.next(save),soon:moving});if(moving)payoff.hold($('coins'),save.coins-news.coins,()=>save.coins);

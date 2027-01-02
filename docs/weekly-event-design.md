@@ -149,3 +149,18 @@ Two drawings, a palette and 150 words is my estimate of the whole load, small en
 **Ready for it now.** Each week's record keeps its source, its count and its rank for good. A season only has to add up the weeks of its month, including months that are already over, so it needs no change to a save.
 
 **Decided since:** seasons start in February and 24 of them take turns. They are built separately, so this section is the starting point and not the final list.
+
+## The bar on the map
+
+`event-bar.mjs` draws it and knows nothing about the event, `caseweek-ui.mjs` fills it. The item on the left, the count in the middle, the next prize with its number on the right, the time left on a tab. No sentence. A tap opens Events.
+
+- **The count starts again with each prize** (3/6, then 0/8), and the Events card counts the same way.
+- **The frame has the color of the week's source.** See `DYES`.
+- **Time left is calm:** whole days, hours only on Sunday. Never red, never blinking.
+- **After a level** the items fly from Pip into the left end, the bar fills with soft ticks, a full one stamps its prize and the next one slides in. What the map last showed is not saved, so after a fresh start the bar just stands there. In calm mode it always does.
+- **No event, or not open yet:** no bar and no gap.
+- **On the win sheet** a small one takes the place of the old rail, with what the level brought. A page of the story still comes before it.
+- The map knows where the bar and the world button are and keeps the next three stops clear of them (`map-view.mjs`).
+- At 320 by 568 it is about 52 pixels high with everything that hangs over. Sideways it stands over the map in the left column.
+
+A new event needs: an item, a count and a goal, a prize with its number, an end, and two colors.

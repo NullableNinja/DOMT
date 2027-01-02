@@ -32,7 +32,7 @@ Ten or more features were open by level 6, and several cards carried two or thre
 | 15 | First bonus stage with a stamp. Stamps are kept at HQ, marked open at 16 | No, a stop halfway up the map | Shown locked on the map |
 | 22 | Coworker gauge and Staff | Yes | The boss sheet gives the first day. The card puts the first hire on duty |
 | 31 | Today's goals | No, three ticks on the punch clock | No goals |
-| 37 | Case of the Week, at the top of Events | Yes | Nothing is collected, and ranks are paid as they are reached. On the map it only fills the slot above Play when nothing else waits. The save key is still `shredder` |
+| 37 | Case of the Week, at the top of Events | Yes | Nothing is collected, and ranks are paid as they are reached. From then on its bar hangs under the top row of the map. The save key is still `shredder` |
 | 45 | Today's File | No, a card on the page for today that says what it is | The row says when it opens |
 | 53 | Super Confetti, and with it the gifts for wins in a row | Yes | The count shows from three wins in a row, with its paper chain and nothing to tap. The effect works, without labels. See `win-streak.md` |
 | 80 | First cup of hot cocoa, a gift from the boss. The next ones come at 100, 120 and so on | Yes, after the boss | The button beside Play is not there |

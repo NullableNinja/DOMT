@@ -323,7 +323,6 @@ html[data-theme] .toast{box-shadow:0 4px 0 #cdb787,0 0 0 var(--ink-w) var(--ink-
 .wb-time{box-shadow:0 3px 0 var(--wbd),0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line)}
 .wb-stamp{box-shadow:0 3px 0 #0e4727,0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line)}
 #modal .wb.small{box-shadow:0 3px 0 var(--wbd),0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line)}
-#modal .wb.small .wb-item em{box-shadow:0 2px 0 #b8741a,0 0 0 var(--ink-w) var(--ink-line),0 2px 0 var(--ink-w) var(--ink-line)}
 @media(max-width:350px),(max-height:600px) and (max-aspect-ratio:1/1){
 .wb-time{box-shadow:0 2px 0 var(--wbd),0 0 0 var(--ink-w) var(--ink-line),0 2px 0 var(--ink-w) var(--ink-line)}
 }

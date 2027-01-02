@@ -51,7 +51,7 @@ export function mountMap(root,s,{draw,mate='',extras='',stands=[],calm=false,dec
  function layout(){
   const side=getComputedStyle(root).display==='grid';H=box.clientHeight;P={top:side?20:112,bottom:side?20:front.offsetHeight,bar:side?8:66};
   // The bar of an event takes its own strip at the top.
-  if(bar){const low=bar.offsetTop+bar.offsetHeight+20;P.bar=low;P.top=Math.max(P.top,low)}
+  if(bar){const low=(bar.offsetTop||0)+bar.offsetHeight+20;P.bar=low;P.top=Math.max(P.top,low)}
   pin=pill&&{right:pill.offsetLeft+pill.offsetWidth+4,bottom:pill.offsetTop+pill.offsetHeight+4};
   // Edge to edge on every phone. On a wide screen the building is a column in the middle.
   W=box.clientWidth<=620&&H>=480||box.clientWidth<480?box.clientWidth:480;S=Math.round(W*1.5);
