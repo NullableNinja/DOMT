@@ -230,6 +230,8 @@ body[data-page=play] #main{padding:0;margin:0;max-width:none;width:100%}
 .dk-coin{width:38px;height:40px}
 .dk-said{display:flex;align-items:center;gap:14px}.dk-said .creature{width:84px;height:84px;flex:none;margin:0}
 #modal .dk-said p{font-size:18px;font-weight:700;text-wrap:balance}
+.dk-told,.dk-choose{display:contents}
+.dk-loot i,.dk-loot b{font:inherit}
 .dk-loot{display:flex;flex-wrap:wrap;gap:8px}.dk-loot span{padding:6px 12px;border-radius:6px;background:var(--sheet2);font-size:15px;font-weight:800}
 .dk-left{display:flex;flex-wrap:wrap;gap:10px 22px}
 .dk-actions{display:flex;gap:12px}

@@ -1026,7 +1026,7 @@ export const pressPlans=[
  'finalaudit signal-box portals - 0 7 receipt+audit 0 1 45 50 5 0 20',
  'typeset turnstile seams letters 3 0 - 7 0 0 50 5 24 27',
  'fold last-column - - 0 8 slime+envelope 0 1 35 50 6 0 25',
- 'magnetic dust-jacket restore - 0 8 ink+magnet 0 1 70 50 5 31 16',
+ 'magnetic dust-jacket restore - 0 8 ink+magnet 0 1 70 50 5 31 17',
  'workshop quadrants restore - 0 5 foil+cache+laminate 255 0 0 50 5 2 28',
  // 3931–3940
  'pressrun pillar-box seams plate 3 0 - 7 0 0 50 5 31 19',
