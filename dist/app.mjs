@@ -706,19 +706,27 @@ function levelCard(l){
  const b=makeLevel(l);
  return hasCard(save,b,encounterKeys(b),!!newFold(l,save.seen));
 }
+// For an older player news may now and then take the place of the board's note, never of a boss, a fold or a world's
+// first card. The note then comes with the next board that has the same thing. See visit.mjs.
+let noteOff=0;
+function boardFirst(l,late){
+ if(!levelCard(l))return false;
+ return !late||!here(l)||!sitting.over()||hasCard(save,makeLevel(l),[],!!newFold(l,save.seen))
+}
+function newsShown(){const l=save.highest,instead=here(l)&&levelCard(l);cardAt=l;if(instead)noteOff=l;sitting.took(instead)}
 // The cup waits for the letter about skills.
 const cupFirst=(then=null)=>!(crewNewsDue(save)&&sitting.free())&&cocoa.offer(then);
 function offerIntro(then=null){
  // The letter about skills comes first: it changes the very next level. One card a level, whatever it is about.
  const free=$('modal').hidden||then,room=worldStyle(regionNum(save.highest)-1),turn=sitting.free(),crewLetter=free&&turn&&crewNewsDue(save),next=free&&!crewLetter?dueIntro(save):null,due=next&&(turn||!sitting.fresh&&!backlog(next,save.highest))?next:null,more=free&&turn&&!crewLetter&&!due&&roomForNews(save);
  const story=more&&caseNews(save),news=more&&!story&&newsDue(save),f=due||more&&!story&&!news&&lateIntro(save)||null;
- if(!crewLetter&&!story&&!news&&!f||levelCard(save.highest))return false;
+ if(!crewLetter&&!story&&!news&&!f||boardFirst(save.highest,!due||backlog(due,save.highest)))return false;
  const card=crewLetter?crewNews(save,mateArt,room):story?caseNewsCard(save,room):news?newsCard(creature,room,newPortraits(save),errandsPaid()):introCard(save,f,mateArt,room);
  if(f?.id==='staff'){crewNewsSeen(save);firstDay(save)}
  // News takes its place among the introductions too, so the next card keeps its distance.
  if(crewLetter){crewGift(save);introduce(save,'staff')}else if(story){caseNewsSeen(save);introduce(save,'shredder')}else if(news){save.events.met=2;introduce(save,'goals')}
  else{introduce(save,f.id);prepEvents(save);queueKept(save,f.id);if(f.id==='streak')dealLadder(save,save.journey)}
- cardAt=save.highest;sitting.took();
+ newsShown();
  persist();render();afterIntro=then;
  modal(card,false,'dk-dialog');sound('turn');
  return true;
@@ -1362,7 +1370,7 @@ function openLevel(s){
  const technique=journey&&newFold(s.level,save.seen);
  if(technique)fresh.push({id:'folds',name:'New fold: '+FOLDS[technique].name,text:FOLDS[technique].rule,art:FOLD_ICON[technique],demo:foldDemo(technique)});
  if(s.level>1&&!s.introduced&&save.settings.training!==false){
-  const keys=[...opening.keys].filter(k=>lessonDue(save,k)&&!quietKey(s.level,k)&&!(technique&&k==='folds'));
+  const keys=s.level===noteOff&&journey?[]:[...opening.keys].filter(k=>lessonDue(save,k)&&!quietKey(s.level,k)&&!(technique&&k==='folds'));
   keys.sort((a,b)=>Object.hasOwn(OBSTACLES,b)-Object.hasOwn(OBSTACLES,a));
   for(const k of keys){const [name,text,art]=lesson(k);fresh.push({id:k,name,text,art:{seams:'<span class="stitch-icon"></span>',restore:'<span class="patch-icon"></span>',cargo:sprite(11),wind:ICON.turn,current:ICON.belt,portals:'↪',fold:ICON.fold}[k]||art})}
  }
