@@ -28,8 +28,10 @@ export const lineOf=s=>{const l=sceneOf(s.bonus).lines;return l[(s.bonus-3)/4%l.
 export const isRescue=s=>runsDry(s)&&rescueStage(s.bonus);
 export const clocked=s=>s.initialMoves===TIMED;
 const limit=s=>clocked(s)?TENTHS:BREATHS;
-// How near the cabinet is: 0 at the far wall, 12 at the friend's beak.
-export const nearness=s=>Math.min(STEPS,Math.max(0,Math.ceil((limit(s)-s.moves)*STEPS/limit(s)-1e-9)));
+// How near the cabinet is: 0 at the far wall, 12 at the friend's beak. Without the clock a step every three
+// moves. With it the first steps are quicker than the last, so there is something to see from the start and
+// it is close for a long while before it is late.
+export const nearness=s=>{const gone=Math.max(0,1-s.moves/limit(s));return Math.min(s.moves>0?STEPS-1:STEPS,clocked(s)?Math.ceil(gone**.65*STEPS-1e-9):Math.floor(gone*STEPS+1e-9))};
 const coded=v=>v>0&&v%10===2;
 export const bestOf=(save,n)=>coded(save.stamps?.[n])&&rescueStage(n)?{seconds:Math.floor(save.stamps[n]/10)}:null;
 const seedOf=n=>(Math.imul(n,70607)+4099)>>>0;

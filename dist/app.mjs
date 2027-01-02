@@ -1255,7 +1255,7 @@ function showGoals(initial=false){
   const b=state();
   modal(rivalIntro(b,creature),true,'rival-dialog'+(b.status==='playing'?' brief-dialog':''));return
  }
- if(isRescue(state())){modal(rescueIntro(state()),true,'rush-dialog brief-dialog');return}
+ if(isRescue(state())){modal(rescueIntro(state()),true,'rush-dialog rescue-dialog brief-dialog');return}
  if(isRush(state())){modal(rushIntro(state(),save),true,'rush-dialog brief-dialog');return}
  if(state().payday){
   const active=state().status==='playing';
@@ -1867,7 +1867,7 @@ async function attempt(a,b,tool=null){
 async function rescueEnd(s){persist();toasts.drop();if(s.status==='won')await rescue.free(s,sleep);else await rescue.caught(sleep)}
 async function rescueOver(){
  const s=state();if(!timeUp(s))return;
- busy=true;booster=null;selected=null;hints=[];clearTimeout(idleTimer);down=null;decided();
+ busy=true;booster=null;selected=null;hints=[];clearTimeout(idleTimer);down=null;decided();renderHUD(s);
  try{await rescueEnd(s)}finally{busy=false;finalize()}
 }
 // Rush Hour is over while the board rests.
@@ -2681,7 +2681,7 @@ function flipClock(inSettings){
 }
 function bonusResult(s){
  if(isRescue(s)){
-  modal(rescueResult(s,save,onPath(s)||s.status==='lost'&&stopHere(save)?.id===s.bonus&&!s.previewBonus?stopName(nextStop(save)):'',!!s.previewBonus),false,'rush-dialog');
+  modal(rescueResult(s,save,onPath(s)||s.status==='lost'&&stopHere(save)?.id===s.bonus&&!s.previewBonus?stopName(nextStop(save)):'',!!s.previewBonus),false,'rush-dialog rescue-dialog');
   if(bossMotion()&&s.reward)countUp($('modal').querySelector('[data-count]'));return;
  }
  if(isRush(s)){

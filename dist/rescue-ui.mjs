@@ -20,7 +20,7 @@ const wall='<svg class="rs-wall" viewBox="0 0 900 400" preserveAspectRatio="none
  '<path d="M206 48h500v202H206z" fill="#b9783f"/><path d="M206 48h500v10H206z" fill="#dba162"/>'+Array.from({length:18},(_,i)=>cubby(220+i%6*80,66+Math.floor(i/6)*60,i*7+3)).join('')+
  '<path d="M740 60h120v110H740z" fill="#f4dfae"/><path d="M752 72h96v86h-96z" fill="#29506b"/><path d="M796 72h8v86h-8zM752 111h96v8h-96z" fill="#f4dfae"/><circle cx="826" cy="92" r="10" fill="#fff3c4"/>'+
  outlined('<path d="M62 0h108v46H62z" fill="#d99a2b"/><path d="M48 40h136v24H48z" fill="#ffc531"/><path d="M62 0h22v40H62z" fill="#f3bb4c"/>',3)+'<text x="116" y="59" text-anchor="middle" font-size="21" font-weight="900" fill="#3b2206" font-family="inherit">MAIL</text></svg>';
-export const roomMarkup=s=>'<div class="rs-room" aria-hidden="true">'+wall+'<div class="rs-floor"></div><div class="rs-stool"></div><div class="rs-friend"><div class="rs-act">'+friend(s,'idle')+'</div></div><div class="rs-cabinet"><div class="rs-act">'+cabinet+'</div></div><div class="rs-lamp"></div></div><canvas class="rs-paper" aria-hidden="true"></canvas>';
+export const roomMarkup=s=>'<div class="rs-room" aria-hidden="true">'+wall+'<div class="rs-floor"></div><div class="rs-stool"></div><div class="rs-friend"><div class="rs-body">'+friend(s,'idle')+'</div></div><div class="rs-cabinet"><div class="rs-body">'+cabinet+'</div></div><div class="rs-lamp"></div></div><canvas class="rs-paper" aria-hidden="true"></canvas>';
 
 /* ---- The room in play ---- */
 // host: {state, busy, free, motion, save, away, tick, over, sound}
@@ -51,17 +51,17 @@ export function createRescue(host){
   if(ms)back=setTimeout(()=>{if(!ended&&on())look(rest(host.state()))},ms);
  }
  const act=(sel,frames,ms,easing='ease-out')=>{if(host.motion())q(sel)?.animate(frames,{duration:ms,easing})};
- const hop=(high=16,ms=420)=>act('.rs-friend .rs-act',[{transform:'none'},{transform:'scale(1.08,.9)',offset:.15},{transform:'translateY(-'+high+'%) scale(.96,1.06)',offset:.5},{transform:'scale(1.07,.92)',offset:.85},{transform:'none'}],ms);
- const push=()=>{look('windup',700);act('.rs-friend .rs-act',[{transform:'none'},{transform:'translateX(9%) rotate(7deg)',offset:.3},{transform:'translateX(5%) rotate(4deg)',offset:.5},{transform:'translateX(10%) rotate(8deg)',offset:.7},{transform:'none'}],760);act('.rs-cabinet .rs-act',[{transform:'none'},{transform:'rotate(1.5deg)',offset:.35},{transform:'none',offset:.5},{transform:'rotate(2deg)',offset:.75},{transform:'none'}],760);paper?.stir(5.2,.7,1.6)};
+ const hop=(high=16,ms=420)=>act('.rs-friend .rs-body',[{transform:'none'},{transform:'scale(1.08,.9)',offset:.15},{transform:'translateY(-'+high+'%) scale(.96,1.06)',offset:.5},{transform:'scale(1.07,.92)',offset:.85},{transform:'none'}],ms);
+ const push=()=>{look('windup',700);act('.rs-friend .rs-body',[{transform:'none'},{transform:'translateX(9%) rotate(7deg)',offset:.3},{transform:'translateX(5%) rotate(4deg)',offset:.5},{transform:'translateX(10%) rotate(8deg)',offset:.7},{transform:'none'}],760);act('.rs-cabinet .rs-body',[{transform:'none'},{transform:'rotate(1.5deg)',offset:.35},{transform:'none',offset:.5},{transform:'rotate(2deg)',offset:.75},{transform:'none'}],760);paper?.stir(5.2,.7,1.6)};
  // Something small to do every few seconds while somebody thinks.
  let turn=0;
- function fidget(){bored=0;const k=turn++%3;if(k===0)push();else if(k===1){look('strike',650);hop(6,380)}else{look('idle',900);act('.rs-friend .rs-act',[{transform:'none'},{transform:'rotate(-6deg)',offset:.25},{transform:'rotate(5deg)',offset:.6},{transform:'none'}],700)}}
+ function fidget(){bored=0;const k=turn++%3;if(k===0)push();else if(k===1){look('strike',650);hop(6,380)}else{look('idle',900);act('.rs-friend .rs-body',[{transform:'none'},{transform:'rotate(-6deg)',offset:.25},{transform:'rotate(5deg)',offset:.6},{transform:'none'}],700)}}
  // The cabinet stands in one of thirteen places. It rolls with a bump, and the friend notices.
  function roll(s,quiet=false){
   const n=nearness(s);if(n===near)return;
   const was=near;near=n;shell?.style.setProperty('--near',n);shell?.classList.toggle('rs-close',n>=9);
   if(was<0||quiet)return;
-  act('.rs-cabinet .rs-act',n>was?[{transform:'none'},{transform:'rotate(-3deg)',offset:.4},{transform:'rotate(1deg)',offset:.75},{transform:'none'}]:[{transform:'none'},{transform:'rotate(5deg)',offset:.4},{transform:'none'}],420);
+  act('.rs-cabinet .rs-body',n>was?[{transform:'none'},{transform:'rotate(-3deg)',offset:.4},{transform:'rotate(1deg)',offset:.75},{transform:'none'}]:[{transform:'none'},{transform:'rotate(5deg)',offset:.4},{transform:'none'}],420);
   if(n>was){host.sound(n>=9?'warning':'roll');look(rest(s));paper?.stir(8-n*.2,.35,1.4)}
  }
  const want=s=>s.status==='won'?0:Math.round(FULL*(1-s.goals[0].done/s.goals[0].total)**.9);
@@ -96,8 +96,8 @@ export function createRescue(host){
   shake(){push();paper?.stir(4.5,1,5);const b=document.getElementById('board');if(host.motion())b?.animate([{transform:'none'},{transform:'translateX(-6px) rotate(-.6deg)'},{transform:'translateX(6px) rotate(.6deg)'},{transform:'translateX(-4px)'},{transform:'none'}],{duration:340})},
   // Free. What is left of the stack drops out, all the paper after it, and the friend stands in the light.
   async free(s,wait){
-   ended=true;stop();clearTimeout(back);const cells=[...document.querySelectorAll('#board .cell .piece')];
-   if(host.motion())cells.forEach((c,i)=>c.animate([{transform:'none',opacity:1},{transform:'translateY(-18%) rotate('+(i%2?8:-8)+'deg)',offset:.2},{transform:'translateY('+(700+i%5*90)+'%) rotate('+(i%2?80:-70)+'deg)',opacity:1}],{duration:760,delay:(i*37)%220,easing:'cubic-bezier(.5,0,.9,.6)',fill:'forwards'}));
+   ended=true;stop();clearTimeout(back);const cells=[...document.querySelectorAll('#board .cell:not(.hole,.cropped)')];shell.classList.add('rs-out');
+   if(host.motion())cells.forEach((c,i)=>c.animate([{transform:'none',opacity:1},{transform:'translateY(-18%) rotate('+(i%2?8:-8)+'deg)',offset:.2},{transform:'translateY('+(760+i%5*90)+'%) rotate('+(i%2?80:-70)+'deg)',opacity:1}],{duration:760,delay:(i*37)%220,easing:'cubic-bezier(.5,0,.9,.6)',fill:'forwards'}));
    else cells.forEach(c=>{c.style.visibility='hidden'});
    host.sound('flood');paper.release();look('strike');shell.style.setProperty('--near',0);await wait(host.motion()?900:20);
    look('idle');shell.classList.add('rs-free');hop(30,560);host.sound('goal');await wait(620);look('strike');hop(34,560);await wait(900);look('idle');
@@ -105,7 +105,7 @@ export function createRescue(host){
   // Too late: a bump, a squashed cap and a sneeze.
   async caught(wait){
    ended=true;stop();clearTimeout(back);shell.style.setProperty('--near',STEPS);look('hurt');host.sound('break');
-   act('.rs-friend .rs-act',[{transform:'none'},{transform:'scale(.72,1.12)',offset:.25},{transform:'scale(1.14,.86)',offset:.55},{transform:'none'}],520);await wait(620);
+   act('.rs-friend .rs-body',[{transform:'none'},{transform:'scale(.72,1.12)',offset:.25},{transform:'scale(1.14,.86)',offset:.55},{transform:'none'}],520);await wait(620);
    look('rage');paper.stir(3.6,2.4,4.5);host.sound('sneeze');shell.insertAdjacentHTML('beforeend','<b class="rs-achoo">Achoo!</b>');hop(10,300);await wait(900);look('defeated');await wait(350);
    shell?.querySelector('.rs-achoo')?.remove();
   },

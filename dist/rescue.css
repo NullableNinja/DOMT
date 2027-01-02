@@ -8,7 +8,7 @@
 .rs-stool{position:absolute;left:calc(2.35*var(--p));bottom:calc(.2*var(--p));width:calc(2.1*var(--p));height:calc(.55*var(--p));background:linear-gradient(#e9b879 24%,#c98d4f 24%);border:1.5px solid var(--ink-line);border-bottom:0;border-radius:3px 3px 0 0}
 .rs-paper{position:absolute;z-index:1;left:var(--rim);top:calc(-4*var(--p) + var(--rim));width:calc(9*var(--p));height:calc(11*var(--p));margin-left:calc(var(--gap)/-2);margin-top:calc(var(--gap)/-2);pointer-events:none}
 .rs-friend{position:absolute;left:calc(2*var(--p));bottom:calc(.6*var(--p));width:calc(2.8*var(--p));height:calc(2.8*var(--p))}
-.rs-friend .rs-act,.rs-cabinet .rs-act{width:100%;height:100%;transform-origin:50% 96%}
+.rs-friend .rs-body,.rs-cabinet .rs-body{width:100%;height:100%;transform-origin:50% 96%}
 #app .rs-friend .creature{display:block;width:100%;height:100%;margin:0;max-width:none}
 html .rs-friend .boss-art.on>i{animation:none!important}
 .rs-cabinet{position:absolute;left:0;bottom:calc(.12*var(--p));width:calc(1.85*var(--p));height:calc(3.88*var(--p));transform:translateX(calc(var(--p)*(7.1 - var(--near,0)*.215)));transition:transform .42s cubic-bezier(.3,.1,.3,1.3)}
@@ -16,6 +16,9 @@ html .rs-friend .boss-art.on>i{animation:none!important}
 .rs-lamp{position:absolute;inset:0;opacity:0;transition:opacity .5s;background:radial-gradient(circle at 38% 52%,#ffe9a800 24%,#1a0c16d0 62%)}
 .rs-free .rs-lamp{opacity:1}
 .rs-achoo{position:absolute;z-index:14;left:calc(2.4*var(--p));bottom:calc(100% + 2.9*var(--p));font:900 30px/1 var(--title-font);color:#fff6e2;-webkit-text-stroke:5px var(--ink-line);paint-order:stroke;rotate:-8deg}
+#app .dk.rescue .board-shell::before{display:none}
+#app .dk.rescue .dk-hud .ls-stamp{display:none}
+.rs-out .board{clip-path:inset(0)}
 /* The pieces are all there is to count. */
 .dk.rescue :is(.dk-score,.pts-layer){display:none}
 #app .dk .dk-hud .rs-hud{display:contents}
@@ -27,12 +30,12 @@ html .rs-friend .boss-art.on>i{animation:none!important}
 .rs-bar i{position:absolute;inset:0;border-radius:7px;background:#2f9e78;transform:translateX(calc((var(--at) - 1)*100%));transition:transform .25s ease-out}
 .rs-face{width:138px;height:138px;margin:4px auto 8px;position:relative}
 #modal .rs-face .creature{display:block;width:100%;height:100%;margin:0;max-width:none}
-#modal .rs-small{margin:8px 0;font-size:14px}
+#modal .rs-small{margin:14px 0 10px;font-size:14px}
 #modal .rs-says{font-weight:800;font-size:18px}
 body.covered .dk.rescue.begun .board{visibility:hidden}
 @media(max-height:760px) and (max-aspect-ratio:1/1){
  #app .dk .dk-hud .moves.rs-clock b{font-size:25px}.rs-todo b{font-size:25px}.rs-face{width:104px;height:104px}
 }
-@media(max-height:520px) and (min-aspect-ratio:1/1){.rs-face{width:84px;height:84px}#app .dk .dk-hud .moves.rs-clock b{font-size:26px}}
+@media(max-height:520px) and (min-aspect-ratio:1/1){.rs-face{width:72px;height:72px;margin:0 auto 4px}#modal .rs-small{margin:8px 0 6px}#modal .rescue-dialog h2{margin-bottom:0}#modal .rescue-dialog p{margin-block:4px}#app .dk .dk-hud .moves.rs-clock b{font-size:26px}}
 @media(prefers-reduced-motion:reduce){.rs-cabinet,.rs-lamp,.rs-bar i{transition:none}}
 :root.still :is(.rs-cabinet,.rs-lamp,.rs-bar i){transition:none}
