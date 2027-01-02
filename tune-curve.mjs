@@ -135,11 +135,14 @@ function tune(level,runs,stream,tries,fixed){
   // A quick puzzle has nothing to add or take away.
   const next=aim.quick?0:Math.max(-6,Math.min(14,size+step));
   if(guided&&next===size)break;
-  // Nothing but clearing, and over too soon.
-  if(clear&&pick.moves<short&&size>6)work=Math.min(3,work+1);
-  // The obstacles went too soon: fewer pieces, more obstacles, further out.
-  // Or they hang on the last one: more pieces again, and within reach.
-  if(last&&pick.miss<99)work=pick.obstacles<ENOUGH||pick.last<ending-.15?Math.min(3,work+1):pick.last>ending+.15||pick.wait>HUNT?Math.max(0,work-1):work;
+  if(clear){if(pick.moves<short&&size>6)work=Math.min(3,work+1)}
+  else if(last&&pick.miss<99){
+   // No room for more obstacles: then it takes pieces to fill a game. The obstacles went too soon: fewer pieces,
+   // more obstacles, further out. Or they hang on the last one: more pieces again, and within reach.
+   if(pick.moves<short-4&&size>10&&work)work--;
+   else if(pick.obstacles<ENOUGH||pick.last<ending-.15)work=Math.min(3,work+1);
+   else if(pick.last>ending+.15||pick.wait>HUNT)work=Math.max(0,work-1);
+  }
   size=next;
  }
  // The best of many deals is partly the luckiest. Past level 300 the last four favorites meet players who had no

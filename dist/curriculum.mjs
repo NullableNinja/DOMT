@@ -212,9 +212,10 @@ export function resize({draft,...page},size=0,work=0){
  // Always start from the planned amounts, never from an earlier resize.
  const edit={...draft};Object.assign(page,draft);
  if(edit.set)edit.amount=setList(edit.set).length;
+ // A trial deal lies on top of the page, so a wish from an earlier deal has to be taken back.
+ if(work>1||page.away)edit.away=work>1?work:0;
  if(!size&&!work)return edit;
  if(page.collection)edit.collection=Math.max(8,Math.min(page.collect>1?42:54,Math.round((page.collection+(work?1:2)*size)*PIECES[work])));
- if(work>1)edit.away=work;
  if(page.bossHP)edit.bossHP=Math.max(90,page.bossHP+18*size);
  // A drawing keeps every obstacle.
  if(page.set&&!page.pattern?.startsWith('b-')){
@@ -323,7 +324,8 @@ function workForIt(pages,recipes){
     Object.assign(p,{collect,scenery:false,set,room:p.room||10});const g=goals(l).join();
     if(!g.includes('obstacles')||goals(l).length>3||g===goals(l-1).join()||g===goals(l+1).join())continue;
     const three=[l-2,l-1,l].some(s=>[s,s+1,s+2].every(mixed));if(three&&l>1000)continue;
-    const near=lastClear(l)<3||[1,2].some(k=>goals(l+k).join()==='obstacles');if(!collect&&(near||['debut','practice'].includes(p.kind)))continue;
+    const near=lastClear(l)<3||[1,2].some(k=>goals(l+k).join()==='obstacles');// Slime comes back, so a level of nothing but slime can hang on the last drop. Bubbles alone are gone in six moves.
+    if(!collect&&(near||set.slime||worth(set,p.room)<10||['debut','practice'].includes(p.kind)))continue;
     const twins=ten.filter(n=>n!==l&&look(n)===look(l)).length,same=ten.filter(n=>n!==l&&goals(n).join()===g).length,score=twins*10+same*4+(three?6:0)+(easy&&!collect?60:0)+(collect?collect:cleared(l)>=l*.05?14:lastClear(l)<16?7:l%3*2);
     if(!best||score<best.score)best={collect,set,score};
    }
@@ -343,7 +345,7 @@ function workForIt(pages,recipes){
   const p=pages[l-1];if(!plain(p)||['debut','practice'].includes(p.kind)||p.pattern?.startsWith('b-')||!goals(l).includes('obstacles')||worth(p.set,p.room)>=12)continue;
   const ten=Array.from({length:9},(_,k)=>l-l%10+1+k),rulesOn=n=>[...Object.keys(pages[n-1].set||{}),...ruleOf[recipes[pages[n-1].recipe].feature]||[],...ruleOf[pages[n-1].extra]||[]],here=rulesOn(l);if(here.length>=3)continue;
   const pair=(a,b)=>ten.filter(n=>n!==l&&plain(pages[n-1])&&rulesOn(n).includes(a)&&rulesOn(n).includes(b)).length;
-  const more=castOf(l).filter(r=>!terrain[r]&&r!=='pod'&&r!=='cache'&&!brings[r]&&(effort[r]||2)*(most[r]||6)>=6&&!['foil','vault'].includes(r)&&!here.includes(r)&&ready[r]<l&&!here.some(h=>clash(h,r)||alike(h,r))&&here.every(h=>pair(h,r)<(l>1000?2:3))&&worth({[r]:9},12)>=6)
+  const more=castOf(l).filter(r=>!terrain[r]&&r!=='pod'&&r!=='cache'&&!brings[r]&&(effort[r]||2)*(most[r]||6)>=6&&!['foil','vault'].includes(r)&&!here.includes(r)&&!(r==='slime'&&!p.collect)&&ready[r]<l&&!here.some(h=>clash(h,r)||alike(h,r))&&here.every(h=>pair(h,r)<(l>1000?2:3))&&worth({[r]:9},12)>=6)
    .map(r=>[r,ten.filter(n=>rulesOn(n).includes(r)).length*3+roll(l,r.length*7+r.charCodeAt(0))%3]).sort((a,b)=>a[1]-b[1])[0];
   if(more){p.set={...p.set,[more[0]]:Math.min(most[more[0]]||5,4)};if(goalsOf(p,recipes).length>3)delete p.set[more[0]]}
  }
