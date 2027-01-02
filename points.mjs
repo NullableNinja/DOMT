@@ -1,5 +1,6 @@
 // Points you can see: each clear pops its score, and the total rolls up.
-const fmt=n=>n.toLocaleString();
+import {local} from './numbers.mjs';
+const fmt=local;
 export const gained=(frame,before)=>Math.max(0,(frame?.state?.score||0)-(before?.score||0));
 export const sizeOf=n=>n>=1500?'huge':n>=600?'big':n>=200?'good':'';
 // How loud a label is, 0 to 5. A plain three says nothing: the total counts up already. A new power

@@ -1,5 +1,6 @@
 // The storybook map: one tall paper building, one storey per world, level 1 at the bottom.
 // Where everything stands and what it looks like. map-view.mjs scrolls it.
+import {comma} from './numbers.mjs';
 import {toughKind,toughTag} from './tough.mjs';
 import {REGIONS,BOSSES} from './engine.mjs';
 import {DEPARTMENTS,VOLUMES} from './office.mjs';
@@ -83,7 +84,7 @@ export function inkOf(w,highest){
  const n=highest-1-w*WORLD;
  return n<0?106:n>=WORLD?-4:spotOf(w*SLOTS.length+(n<5?n:n+1))[1]-(n===9?8:6);
 }
-export const count=n=>n.toLocaleString('en-US');
+export const count=comma;
 export const storeyName=w=>REGIONS[w]?.name||'Volume '+count(w-WORLDS+1);
 const department=w=>w<WORLDS?VOLUMES[Math.floor(w/FLOOR)]||DEPARTMENTS[Math.floor(w/FLOOR)%6].name:'Endless';
 export const plate=w=>'<small>'+department(w)+(w<WORLDS?' · World '+count(w+1):'')+'</small>'+storeyName(w);

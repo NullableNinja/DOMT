@@ -1,13 +1,14 @@
 // The full-screen celebration when a world's tenth piece is in place. Every fifth world
 // also finishes a floor and gets the bigger version. Nothing is paid here: the boss win
 // already banked it all, so closing the app in the middle loses nothing.
+import {comma} from './numbers.mjs';
 import {pageImage} from './book.mjs';
 import {scraps} from './desk.mjs';
 import {stageOffer} from './side-stage.mjs';
 import {REGIONS,VOLUMES} from './office.mjs';
 import {CHAPTERS} from './progress.mjs';
 import {WORLDS,FLOOR,finishesFloor,starsIn} from './stops.mjs';
-const count=n=>n.toLocaleString('en-US');
+const count=comma;
 const star='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 6.4 7 .9-5.1 4.9 1.3 6.9L12 17.7l-6.2 3.4 1.3-6.9L2 9.3l7-.9z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>';
 export function worldName(i){return REGIONS[i]?.name||'Endless volume '+count(i-WORLDS+1)}
 // gains: [{art,text}] from the boss win. go: what the button says. side: the Payday that
