@@ -40,14 +40,18 @@ export function nudges(save,draw=()=>''){
  return out;
 }
 const mapIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 7l4-4 4 4M8 17l4 4 4-4M12 3v18"/></svg>';
+// A Payday left half way comes before the bookmark, and the bookmark before everything else.
+const halfPayday=save=>save.payday?.status==='playing'&&save.payday.turn>0&&nextPayday(save)!=null;
 // clock: markup for the punch clock, which lies next to the one prompt.
-export function homeView(save,draw,{clock=''}={}){
+// mark: the kept place after a few days away. It has the space to itself.
+export function homeView(save,draw,{clock='',mark=''}={}){
  const fresh=firstDays(save),x=nextStop(save),side=x.kind!=='level',run=save.journey,level=save.highest;
- const cont=run?.status==='playing'&&run.level===level&&run.introduced,now=fresh?'':nudges(save,draw)[0]||'';
+ const cont=run?.status==='playing'&&run.level===level&&run.introduced,due=fresh?[]:nudges(save,draw),half=halfPayday(save)&&due.find(x=>x.includes('data-due="payday"')),now=half||due[0]||'';
+ if(half)mark='';
  return '<section class="hm'+(fresh?' fresh':'')+'"><h1 class="sr-only">Level '+count(level)+'. World '+count(worldOf(level)+1)+'</h1>'+mapShell()+
   (!fresh?'<button class="mp-where" data-action="map-worlds" aria-label="Jump to another world">'+mapIcon+'<b><i>World </i><span>'+count(worldOf(level)+1)+'</span></b></button>':'')+
   '<div class="hm-front"><button class="mp-back off" data-action="map-here">Back to '+(side?x.kind==='payday'?'Payday':'the bonus case':count(level))+'</button>'+
-  (level===1?'<p class="hm-note">Welcome to Lost &amp; Found. Help me find the rest of the office.</p>':'<div class="hm-slot"><div data-slot="clock">'+clock+'</div>'+now+'</div>')+
+  (level===1?'<p class="hm-note">Welcome to Lost &amp; Found. Help me find the rest of the office.</p>':'<div class="hm-slot">'+(mark||'<div data-slot="clock">'+clock+'</div>'+now)+'</div>')+
   '<button class="hm-play" data-action="'+(side?'path-next':'map-level')+'" data-level="'+level+'"><span>'+(side?(x.playing?'Continue ':'Play ')+(x.kind==='payday'?'Payday':'bonus case'):(cont?'Continue':'Play')+' level '+count(level))+'</span></button>'+
   (fresh?'<p class="hm-hint">The rest of the office opens up as you go.</p>':'')+'</div></section>';
 }

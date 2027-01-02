@@ -15,7 +15,7 @@ import {mixes,ownsPrint,secretAt} from './overtime.mjs';
 import {init,BADGES,CHAPTERS,dailyConfig} from './progress.mjs';
 import {COMP,BOSSES,EQUIPMENT} from './office.mjs';
 import {SHIFTS,countFor} from './shifts.mjs';
-import {isMarked,ruleStart,validMarks} from './rulebook.mjs';
+import {isMarked,ruleStart,isLate,validMarks} from './rulebook.mjs';
 import {recoverPayday,COIN_CAP} from './payday.mjs';
 import {PACKS} from './soundpacks.mjs';
 import {TUNES} from './band.mjs';
@@ -160,8 +160,9 @@ function board(b,mode){
  if('concept' in b){
   const c=b.concept;
   assert(b.boss===null&&b.level>=1001&&b.level<=10000&&b.goals.length===1&&b.goals[0].kind==='concept');
-  // Later volumes bring older rules back on their seventh cases.
-  if(isMarked(b))assert(b.level>ruleStart(b)&&b.level<=6000&&validMarks(b));
+  // Later volumes bring older rules back on their seventh cases, and the long file's varied
+  // goals use the mail rules. Only the volumes' own rules stop where the last volume ends.
+  if(isMarked(b))assert(b.level>ruleStart(b)&&(!isLate(b)||b.level<=6000)&&validMarks(b));
   else{
    shape(c,'id spots inks single');oneOf(c.id,['clips','ticket','blot','pin']);bool(c.single);
    array(c.spots,5);c.spots.forEach(i=>{cell(i);assert(b.mask[i])});

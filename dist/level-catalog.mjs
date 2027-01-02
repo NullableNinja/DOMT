@@ -1,5 +1,6 @@
 import {cutouts,drawBenefits} from './benefits-levels.mjs';
 import {silhouettes,longPlanner} from './long-file.mjs';
+import {orderRecipes} from './fun-file.mjs';
 import {soloRecipes,drawCurriculum} from './curriculum.mjs';
 import {mailCutouts,drawMail} from './mail-levels.mjs';
 import {pressReady} from './press-budgets.mjs';
@@ -219,7 +220,8 @@ if(pressReady)RECIPES.push(...[['pressrun','Press run'],['proof','First proof'],
 if(millReady)RECIPES.push(...[['millrun','Mill run'],['firstdip','First dip'],['seconddip','Second dip'],['watermark','Watermark']].map(([id,name])=>
  recipe(id,name,'Help Pip get the wheel turning.',['water-wheel'],[],'collect',24,0)));
 RECIPES.push(...soloRecipes.map(row=>recipe(...row)));
-export const RECIPE_BY_ID=Object.fromEntries(RECIPES.map(o=>[o.id,o]));
+// Color orders only appear on the long file's own sheets, so the board lab leaves them out.
+export const RECIPE_BY_ID=Object.fromEntries([...RECIPES,...orderRecipes.map(([id,name,rule])=>recipe(id,name,rule,['full-sheet'],[],'collect',24,0))].map(o=>[o.id,o]));
 // Journey sheets are authored as a sequence. Seed offsets let us certify one board
 // without changing the layout of any other level or any Board Laboratory seed.
 const page=(recipe,shape,moves,amount,colors=6,extra='',seed=0)=>({recipe,shape,moves,amount,colors,extra,seed});
