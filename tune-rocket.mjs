@@ -1,18 +1,20 @@
-// Finds the levels that a streak's free Rocket makes harder, and a better space for it on each of them.
+// Finds the levels that a streak's free Rocket or a cocoa's Popper makes harder, and a better space for it there.
 //
-//   node tune-rocket.mjs                     checks every level in the table again, and looks anew where needed
+//   node tune-rocket.mjs                     checks every level in the tables again, and looks anew where needed
 //   node tune-rocket.mjs 5001 6000           looks through a stretch, and keeps the rest of the table
 //   LEVELS=27,49 node tune-rocket.mjs        only these
+//   POWER=row node tune-rocket.mjs           only the Rocket, or bomb for the Popper
+//   PROGRESS=file node tune-rocket.mjs ...   keeps each finished level there, so a stopped run carries on
 //   WORKERS=4 node tune-rocket.mjs           threads
 //
-// Writes dist/rocket-spots.mjs and docs/rocket-spots.csv. Bosses keep their Rocket in the middle.
+// Writes dist/rocket-spots.mjs and docs/rocket-spots.csv. Bosses keep theirs in the middle.
 // Run it for every level that is dealt again: rocket-spot-test.mjs says which ones were.
 import {Worker,isMainThread,parentPort} from 'node:worker_threads';
-import {existsSync,readFileSync,writeFileSync} from 'node:fs';
+import {appendFileSync,existsSync,readFileSync,writeFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {makeLevel,move,copy,skillCells,neighbors} from './dist/engine.mjs';
 import {placePowers} from './dist/ladder.mjs';
-import {ROCKET_SPOTS} from './dist/rocket-spots.mjs';
+import {ROCKET_SPOTS,POPPER_SPOTS} from './dist/rocket-spots.mjs';
 import {COMP} from './dist/office.mjs';
 import {HELP,skillOf,ready,useSkill,chargeUp} from './dist/crew.mjs';
 import {SCHEDULE} from './dist/schedule.mjs';
@@ -21,13 +23,14 @@ import {seenKey,KINDS} from './dist/marks.mjs';
 import {aim} from './sim/skill.mjs';
 import {policy} from './play-policy.mjs';
 
-// Points a Rocket may cost. power-test.mjs fails above LIMIT. A level gets another space from NEED on, so
+const SPOTS={row:ROCKET_SPOTS,bomb:POPPER_SPOTS};
+// Points a power may cost. power-test.mjs fails above LIMIT. A level gets another space from NEED on, so
 // it does not sit on that edge, and a space within GOOD is kept.
 export const LIMIT=10;
 const NEED=7,GOOD=6;
 // A space that makes a level this much easier is a gift too far, if another one does.
 const EASY=12;
-const SPACES=20,CHECK=384,STREAM={glance:7100001,search:7200001,more:7300001,check:7400001,again:7500001};
+const SPACES=20,CHECK=384,STREAM={glance:7100001,second:7150001,search:7200001,more:7300001,check:7400001};
 // Tells two deals of a level apart. Moves do not matter: no play depends on how many are left.
 export function boardMark({n,rng,mask,tiles,obstacles,goals,concept}){
  let h=0;for(const c of JSON.stringify([n,rng,mask,tiles,obstacles,goals,concept]))h=Math.imul(h,31)+c.charCodeAt(0)|0;return (h>>>0).toString(36);
@@ -69,55 +72,71 @@ export function players(threads=+process.env.WORKERS||4){
   return parts.includes(null)?null:100*parts.reduce((a,b)=>a+b,0)/job.n;
  },stop:()=>pool.forEach(w=>w.terminate())};
 }
-// Spaces the Rocket could take, from the middle outwards.
-function spaces(level){
+// Spaces the power could take, from the middle outwards.
+function spaces(level,power,most){
  const b=laid(level),list=[];
- for(let at;(at=placePowers(b,['row'],null)?.[0])!==undefined&&list.length<=SPACES;){list.push(at);b.tiles[at]={...b.tiles[at],p:null,cargo:true}}
+ for(let at;(at=placePowers(b,[power],null)?.[0])!==undefined&&list.length<=most;){list.push(at);b.tiles[at]={...b.tiles[at],p:null,cargo:true}}
  return list;
 }
-// The space nearest the middle that leaves the level about as hard as it is without a Rocket.
-async function search(ask,level){
- const row=named=>({level,powers:['row'],named}),plain=await ask({level,n:CHECK,from:STREAM.search});
- const first=(await Promise.all(spaces(level).slice(1).map(async (at,k)=>({at,k,a:await ask({...row(at),n:48,from:STREAM.search})})))).sort((a,b)=>Math.abs(a.a-plain-2)-Math.abs(b.a-plain-2)).slice(0,6);
- const more=await Promise.all(first.map(async t=>({...t,rate:(t.a+4*await ask({...row(t.at),n:192,from:STREAM.more}))/5})));
+// The spaces nearest the middle that leave the level about as hard as it is without the power.
+async function search(ask,level,power,wide){
+ const at=named=>({level,powers:[power],named}),plain=await ask({level,n:CHECK,from:STREAM.search});
+ const first=(await Promise.all(spaces(level,power,wide?99:SPACES).slice(1).map(async (i,k)=>({i,k,a:await ask({...at(i),n:48,from:STREAM.search})})))).sort((a,b)=>Math.abs(a.a-plain-2)-Math.abs(b.a-plain-2)).slice(0,wide?14:6);
+ const more=await Promise.all(first.map(async t=>({...t,rate:(t.a+4*await ask({...at(t.i),n:192,from:STREAM.more}))/5})));
  const good=more.filter(t=>t.rate>=plain-3&&t.rate<=plain+8).sort((a,b)=>a.k-b.k);
  const rest=more.filter(t=>!good.includes(t)).sort((a,b)=>Math.abs(a.rate-plain)-Math.abs(b.rate-plain));
- return [...good,...rest].slice(0,3).map(t=>t.at);
+ return [...good,...rest].slice(0,wide?6:3).map(t=>t.i);
 }
-// null for a level that needs nothing.
-async function settle(ask,level){
- const now=ROCKET_SPOTS[level],kept=now!==undefined&&placePowers(laid(level),['row'],now)?.[0]===now;
- const plays=(powers,named,n=CHECK,from=STREAM.check)=>ask({level,powers,named,n,from}),rate=(at,...more)=>plays(['row'],at,...more);
- if(now===undefined){
-  const [a,b]=await Promise.all([[],['row']].map(powers=>plays(powers,null,96,STREAM.glance)));
-  if(b===null||a-b<LIMIT/2)return null;
+const off=(x,plain)=>x<plain?plain-x:Math.max(0,x-plain-EASY);
+// One row for each power that needs another space on this level.
+async function settle(ask,level,powers){
+ const plays=(powers,named,n,from)=>ask({level,powers,named,n,from}),now=p=>SPOTS[p][level];
+ // Most levels show in a few plays that nothing is wrong.
+ let left=powers.filter(p=>now(p)===undefined),seen=Object.fromEntries(left.map(p=>[p,0]));
+ for(const [n,from] of [[96,STREAM.glance],[192,STREAM.second]])if(left.length){
+  const [plain,...rates]=await Promise.all([[],...left.map(p=>[p])].map(q=>plays(q,null,n,from)));
+  left=left.filter((p,k)=>rates[k]!==null&&(seen[p]+=n*(plain-rates[k]))/(n>96?288:96)>=LIMIT/2);
  }
- const [plain,middle,was]=await Promise.all([plays([]),rate(null),kept?rate(now):null]);
- if(plain-middle<=(now===undefined?NEED:LIMIT/2))return null;
- let best=kept?{at:now,moved:was}:null;
- if(!best||plain-was>GOOD||was-plain>EASY)for(const at of await search(ask,level)){
-  const moved=await rate(at);
-  const off=x=>x<plain?plain-x:Math.max(0,x-plain-EASY);
-  if(!best||off(moved)<off(best.moved))best={at,moved};
-  if(off(best.moved)<=GOOD)break;
+ const look=powers.filter(p=>now(p)!==undefined||left.includes(p));if(!look.length)return [];
+ const plain=await plays([],null,CHECK,STREAM.check),rows=[];
+ for(const p of look){
+  const rate=at=>plays([p],at,CHECK,STREAM.check),kept=now(p)!==undefined&&placePowers(laid(level),[p],now(p))?.[0]===now(p);
+  const middle=await rate(null);if(plain-middle<=(now(p)===undefined?NEED:LIMIT/2))continue;
+  let best=kept?{at:now(p),moved:await rate(now(p))}:null;
+  for(const wide of [false,true])if(!best||off(best.moved,plain)>(best.moved<plain?GOOD:0))for(const at of await search(ask,level,p,wide)){
+   const moved=await rate(at);
+   if(!best||off(moved,plain)<off(best.moved,plain))best={at,moved};
+   if(off(best.moved,plain)<=GOOD)break;
+  }
+  if(best.moved>middle)rows.push({level,power:p,mark:boardMark(makeLevel(level)),spot:best.at,plain,middle,moved:best.moved});
  }
- return {level,mark:boardMark(makeLevel(level)),spot:best.at,plain,middle,moved:best.moved};
+ return rows;
 }
 if(!isMainThread)parentPort.on('message',job=>parentPort.postMessage(wins(job)));
 else if(process.argv[1]===fileURLToPath(import.meta.url)){
- const csv=new URL('./docs/rocket-spots.csv',import.meta.url),[first,last]=process.argv.slice(2).map(Number),start=Date.now();
- const levels=(process.env.LEVELS?.split(',').map(Number)||(first?Array.from({length:(last||first)-first+1},(_,k)=>first+k):Object.keys(ROCKET_SPOTS).map(Number))).filter(l=>l>20&&l%10);
- const old=existsSync(csv)?readFileSync(csv,'utf8').trim().split('\n').slice(1).map(r=>r.split(',')).map(([level,mark,spot,plain,middle,moved])=>({level:+level,mark,spot:+spot,plain:+plain,middle:+middle,moved:+moved})):[];
- const {ask,stop}=players(),found=[],todo=[...levels];let done=0;
- await Promise.all(Array.from({length:12},async()=>{for(let l;(l=todo.shift())!==undefined;){const r=await settle(ask,l);if(r)found.push(r);if(++done%50===0)console.error(done+' of '+levels.length+', '+Math.round((Date.now()-start)/1000)+'s')}}));
+ const csv=new URL('./docs/rocket-spots.csv',import.meta.url),[first,last]=process.argv.slice(2).map(Number),start=Date.now(),progress=process.env.PROGRESS;
+ const powers=process.env.POWER?process.env.POWER.split(','):Object.keys(SPOTS),listed=[...new Set(powers.flatMap(p=>Object.keys(SPOTS[p]).map(Number)))];
+ const levels=(process.env.LEVELS?.split(',').map(Number)||(first?Array.from({length:(last||first)-first+1},(_,k)=>first+k):listed)).filter(l=>l>20&&l%10);
+ const old=readFileSync(csv,'utf8').trim().split('\n').slice(1).map(r=>r.split(',')).map(([level,power,mark,spot,plain,middle,moved])=>({level:+level,power,mark,spot:+spot,plain:+plain,middle:+middle,moved:+moved}));
+ // A level dealt again since it was finished is played again.
+ const done=new Map(progress&&existsSync(progress)?readFileSync(progress,'utf8').split('\n').flatMap(l=>{try{const r=JSON.parse(l);return r.mark===boardMark(makeLevel(r.level))?[[r.level,r.rows]]:[]}catch{return []}}):[]);
+ const {ask,stop}=players(),todo=levels.filter(l=>!done.has(l)),total=todo.length;let n=0;
+ await Promise.all(Array.from({length:12},async()=>{for(let l;(l=todo.shift())!==undefined;){
+  const rows=await settle(ask,l,powers);done.set(l,rows);
+  if(progress)appendFileSync(progress,JSON.stringify({level:l,mark:boardMark(makeLevel(l)),rows})+'\n');
+  if(++n%100===0)console.error(n+' of '+total+', '+Math.round((Date.now()-start)/1000)+'s');
+ }}));
  stop();
- const rows=[...old.filter(r=>!levels.includes(r.level)),...found.filter(r=>r.moved>r.middle)].sort((a,b)=>a.level-b.level);
- writeFileSync(new URL('./dist/rocket-spots.mjs',import.meta.url),`// Written by tune-rocket.mjs, which also keeps docs/rocket-spots.csv. Level: the space the free Rocket
-// of a streak takes, counted along the rows from 0. Every other level uses the one nearest the middle.
-export const ROCKET_SPOTS={${rows.map(r=>r.level+':'+r.spot).join()}};
+ const found=levels.flatMap(l=>done.get(l)),rows=[...old.filter(r=>!levels.includes(r.level)||!powers.includes(r.power)),...found].sort((a,b)=>a.level-b.level||(a.power<b.power?1:-1));
+ const table=p=>'{'+rows.filter(r=>r.power===p).map(r=>r.level+':'+r.spot).join()+'}';
+ writeFileSync(new URL('./dist/rocket-spots.mjs',import.meta.url),`// Written by tune-rocket.mjs, which also keeps docs/rocket-spots.csv. Level: the space that a streak's free
+// Rocket or a cocoa's Popper takes, counted along the rows from 0. Every other level uses the one nearest the middle.
+export const ROCKET_SPOTS=${table('row')};
+export const POPPER_SPOTS=${table('bomb')};
 `);
- writeFileSync(csv,'level,board,space,percent_without_rocket,percent_rocket_in_the_middle,percent_rocket_moved\n'+rows.map(r=>[r.level,r.mark,r.spot,...[r.plain,r.middle,r.moved].map(x=>+x.toFixed(1))].join()).join('\n')+'\n');
- const mean=k=>(found.reduce((n,r)=>n+r[k],0)/found.length).toFixed(1),bad=found.filter(r=>r.plain-r.moved>LIMIT);
- console.log(levels.length+' levels, '+found.length+' need another space: '+(found.length?mean('plain')+'% without a Rocket, '+mean('middle')+'% with one in the middle, '+mean('moved')+'% moved.':'')+' Left out again: '+(levels.filter(l=>ROCKET_SPOTS[l]&&!found.some(r=>r.level===l)).join(', ')||'none')+'.');
- console.log('Still more than '+LIMIT+' points harder: '+(bad.map(r=>r.level+' ('+[r.plain,r.middle,r.moved].map(Math.round).join('/')+')').join(', ')||'none'));
+ writeFileSync(csv,'level,power,board,space,percent_without,percent_in_the_middle,percent_moved\n'+rows.map(r=>[r.level,r.power,r.mark,r.spot,...[r.plain,r.middle,r.moved].map(x=>+x.toFixed(1))].join()).join('\n')+'\n');
+ for(const p of powers){
+  const list=found.filter(r=>r.power===p),mean=k=>(list.reduce((n,r)=>n+r[k],0)/list.length).toFixed(1),bad=list.filter(r=>r.plain-r.moved>GOOD);
+  console.log({row:'Rocket',bomb:'Popper'}[p]+': '+list.length+' of '+levels.length+' levels need another space. '+(list.length?mean('plain')+'% without it, '+mean('middle')+'% in the middle, '+mean('moved')+'% moved. ':'')+'Left out again: '+(levels.filter(l=>SPOTS[p][l]!==undefined&&!list.some(r=>r.level===l)).join(', ')||'none')+'. Still more than '+GOOD+' points harder: '+(bad.map(r=>r.level+' ('+[r.plain,r.middle,r.moved].map(Math.round).join('/')+')').join(', ')||'none')+'.');
+ }
 }
