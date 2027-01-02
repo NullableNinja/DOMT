@@ -147,12 +147,13 @@ assert.equal(broken.save.highest,1);assert.equal(broken.replaced,0);
 console.log('Cloud client passed opt-in, second device, restart, auto-sync, divergence, stale tab, historical recovery, account changes, local failures and invalid data checks.');
 
 // A device at the same level must preserve achievements from a newer build.
-const separate=remote(),first=device(separate,profile(32,500));
-first.save.extras.rooms[0]='111';first.save.extras.rivals[1]=800;
+const separate=remote(),first=device(separate,profile(62,500));
+first.save.extras.rooms[0]='111';first.save.extras.rivals[1]=800;first.save.fit={spots:'0001'};
 await link(first,'push');
-for(const field of ['rooms','rivals']){
+for(const field of ['rooms','rivals','fit']){
  const behind=device(separate);await link(behind);
  if(field==='rooms')behind.save.extras.rooms[0]='010';
+ else if(field==='fit')delete behind.save.fit;
  else behind.save.extras.rivals[1]=100;
  await behind.sync.run();behind.check('conflict');
  assert.equal(separate.records.length,1);

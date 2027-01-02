@@ -27,14 +27,14 @@ Ten or more features were open by level 6, and several cards carried two or thre
 | 5 | The opening bonus stage, for new players. Coins only, no stamp | No, a stop after level 5 | Shown locked on the map |
 | 7 | Tools and the shop | Yes, one row for each tool | Gifts go in the desk and are counted on the card |
 | 11 | Payday | No, the stop behind the first boss | Shown locked on the map |
+| 11 | HQ, with one bare spot for each finished world | No, "World complete" leads straight to it | The tab says when it opens |
 | 13 | Punch clock on Home, with the time card | No, it says "Punch in" | No stamps |
 | 15 | First bonus stage with a stamp. Stamps are kept at HQ, marked open at 16 | No, a stop halfway up the map | Shown locked on the map |
 | 22 | Coworker gauge and Staff | Yes | The boss sheet gives the first day. The card puts the first hire on duty |
 | 31 | Today's goals | No, three ticks on the punch clock | No goals |
 | 37 | Case of the Week, at the top of Events | Yes | Nothing is collected, and ranks are paid as they are reached. On the map it only fills the slot above Play when nothing else waits. The save key is still `shredder` |
-| 45 | Today's File | No, a card on Events that says what it is | The row says when it opens |
+| 45 | Today's File | No, a card on the page for today that says what it is | The row says when it opens |
 | 53 | Super Confetti | Yes | Streak counts and the effect works, without labels |
-| 68 | HQ and Renovations | Yes | Repairs and coin finds wait |
 | 80 | First cup of hot cocoa, a gift from the boss. The next ones come at 100, 120 and so on | Yes, after the boss | The button beside Play is not there |
 | 102 | Bring along | No, a paper label on its button, once | No button and no shop rows. Owned Head starts can be used before |
 | 108 | Golden Paper | Yes | Kept quietly, count on the card |
@@ -43,7 +43,7 @@ Ten or more features were open by level 6, and several cards carried two or thre
 | 136 | Night Mail, Misprints | Yes | Letters wait |
 | 154 | Pets and folded gems. Every player gets this card once, however far along | Yes | The Pets tab is not in the bar before this. Gems are worked out from the save, so nothing is lost |
 
-The first 100 levels have eleven features and five cards, 14 or more levels apart. After that a card comes every 14 levels or more, until pets. They used to have 15 features and 13 cards. Nobody loses a feature they already had: an opened one stays in `save.schedule.open`.
+The first 100 levels have eleven features and four cards, 15 or more levels apart. After that a card comes every 14 levels or more, until pets. They used to have 15 features and 13 cards. Nobody loses a feature they already had: an opened one stays in `save.schedule.open`.
 
 Today's File can come early because its boards only use what levels 1 to 20 teach.
 
@@ -105,9 +105,9 @@ Press and hold anything on the level screen for its name and one sentence (`guid
 
 ## Events
 
-The Events page (`events-ui.mjs`) has the Case of the Week, then Today (goals, Today's File, the time card). Paydays stand on the map. Only the next closed feature is listed. Nothing on it has to be collected, so the tab has no dot.
+The Events page (`events-ui.mjs`) has the Case of the Week and a button to Today. Everything that is new each day is on one page behind the punch clock (`today-page.mjs`): the stamp with a peek at tomorrow's and the best one soon, the goals, Today's File, a pet at the door, letters and the next page. Paydays stand on the map. Only the next closed feature is listed. The Events tab opens with the Case of the Week for new players, and stays for saves that had it from level 13 (`schedule.open.events`: 1 new, 2 had it).
 
-**Time card** (`events.mjs`). The first win of a local day stamps it and pays at once: 10 coins, or more at stamps 2, 7, 12, 18 and 24. Every prize is on the card in advance. Any days count.
+**Time card** (`events.mjs`). The first win of a local day stamps it and pays at once. `stamps.mjs` says what: a big prize at stamps 2, 7, 12, 18 and 24, and something small and different on most other days. A month is worth about 475 coins, as before. Stickers come in the same order for everybody. Each of the three rows of eight brings one Confetti, once, and a full sheet leaves a stamp on My badge. Every prize is on the card in advance. Any days count.
 
 **Today's goals** (`daygoals.mjs`). Three a day, chosen on the first visit from things normal levels do, and sized to the player. Each pays when it is met (30, 25 and 25 coins) and all three add 40. They replaced the errands and the weekly goals. Practice never counts.
 

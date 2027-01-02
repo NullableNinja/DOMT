@@ -11,8 +11,10 @@ import {stopsFor,nextStop,missed,worldOf,WORLD,WORLDS,FLOOR} from './stops.mjs';
 import {OPENING} from './opening-bonus.mjs';
 import {stageFace} from './side-stage.mjs';
 import {PAGES} from './map-art.mjs';
+import {LAP,floorFor,suite,pageFor} from './map-pages.mjs';
 import {whoAt} from './boss-order.mjs';
-export {worldOf};
+import {mapPiece} from './hq.mjs';
+export {worldOf,floorFor,pageFor};
 
 // Twelve places on a storey, bottom to top, in percent of its width and height. They sit on
 // the cream road, which is the same on every painting in art-source/map. A page can move its own in map-art.mjs.
@@ -52,22 +54,6 @@ export function pipAt(place){
  return {x:Math.max(11,Math.min(89,x+dx)),h:worldAt(place)+1-(y+dy)/100,open:Math.abs(dx)<6?(x<50?'east':'west'):dx<0?'west':'east'};
 }
 
-// A world's own painting first. Later laps of the building deal the thirty floors again in a
-// new order. Each half of a lap keeps its own fifteen, so a floor never returns within fifteen.
-const LAP=30,SPLIT=15,STRIDE=[1,2,7,4,11,8,13,14];
-export function floorFor(w){
- const lap=Math.floor(w/LAP),i=w%LAP,half=i<SPLIT?0:SPLIT;
- return half+((i%SPLIT)*STRIDE[lap%STRIDE.length]+lap*4)%SPLIT;
-}
-// Later campaign volumes have a building of their own: five pages, one for each world of a floor,
-// numbered from the first world. 301 to 305 are the Print Shop.
-const suite=(w,pages)=>w>=300&&w<WORLDS?pages[Math.floor(w/100)*100+w%FLOOR+1]:null;
-export function pageFor(w,pages=PAGES){
- const house=pages[w+1]||suite(w,pages);if(house)return house;
- if(pages[w+1]||pages[floorFor(w)+1])return pages[w+1]||pages[floorFor(w)+1];
- const all=Object.keys(pages).map(Number),floor=Math.floor(w%LAP/FLOOR),near=all.filter(n=>Math.floor((n-1)%LAP/FLOOR)===floor);
- return near.length?pages[near[w%near.length]]:null;
-}
 // Past the painted building each volume has its own hour of the day. The light fades in from
 // the storey below, so no edge shows where two volumes meet. A new building opens in plain daylight.
 const LIGHT=['#ffe2b8','#ffc9cf','#c3c6ff','#bfeee0','#ffd69a','#e3c4ff','#b9dcff'];
@@ -117,7 +103,7 @@ const road=ink=>'<svg class="mp-road'+(ink?' mp-ink':'')+'" viewBox="0 0 200 300
 export function storeyHTML(s,w,draw,{ink=inkOf(w,s.highest),extras=''}={}){
  const full=ink<=-4;
  return '<section class="mp-storey'+(full?' full':'')+'" data-world="'+w+'" aria-label="World '+count(w+1)+', '+storeyName(w)+'" style="--k:'+w+';'+standIn(w)+';--ink:'+inkEdge(ink)+(lightOf(w)?';--light:'+lightOf(w):'')+'">'+
-  '<div class="mp-art" aria-hidden="true">'+(full?'':'<i class="mp-pic grey"></i>')+'<i class="mp-pic mp-ink"></i><i class="mp-frame"></i>'+(full?'':road(false))+road(true)+'</div>'+extras+
+  '<div class="mp-art" aria-hidden="true">'+(full?'':'<i class="mp-pic grey"></i>')+'<i class="mp-pic mp-ink"></i><i class="mp-frame"></i>'+(full?'':road(false))+road(true)+'</div>'+extras+mapPiece(s,w)+
   stopsHTML(s,w,draw)+'<h2 class="mp-plate">'+plate(w)+'</h2></section>';
 }
 // What waits above the newest storey: the next world, still folded flat.

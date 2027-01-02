@@ -2,6 +2,8 @@
 import assert from 'node:assert/strict';
 import {prepEvents,validEvents,keepsEvents,finishLevel,cardView,seals,gamePays,gameCoins,finishGame,gameOfDay,newsDue,weekOf,monthOf,freshStamp,CARD,SMALL,stampPrize,GAME_IDS,GAME_PRIZES} from './dist/events.mjs';
 import {eventsPage} from './dist/events-ui.mjs';
+import {todayPage} from './dist/today-page.mjs';
+import {prizeFor,worth} from './dist/stamps.mjs';
 import {GAMES,tierOf} from './dist/minigames.mjs';
 import {plan,grade,laneMap} from './dist/game-plane.mjs';
 import {marksOn} from './dist/game-stamp.mjs';
@@ -30,9 +32,9 @@ const wealth=s=>[s.coins,s.boosts.cut,s.boosts.cross,s.boosts.prism];
 }
 // Every stamp pays on the spot, in any order, and each pays once.
 {const s=fresh(200,at(2027,1,1)),days=[31,2,17,5,9,28,3,11,20,1,15,26,7,30,22,13,24,18,6,10,29,4,8,12,14,16];
- for(const [i,d] of days.entries()){const day=at(2027,1,d),had=clone(wealth(s)),p=stampPrize(i+1),next=cardView(s,day).next;assert.equal(next,p);finishLevel(s,end(),0,day);
+ for(const [i,d] of days.entries()){const day=at(2027,1,d),had=clone(wealth(s)),p=prizeFor(s,i+1),next=cardView(s,day).next;assert.deepEqual(next,p);finishLevel(s,end(),0,day);
   assert.deepEqual(wealth(s),[had[0]+(p.coins||0),had[1]+(p.tool==='cut'),had[2]+(p.tool==='cross'),0]);assert.equal(finishLevel(s,end(),0,day),'')}
- assert.deepEqual(wealth(s),[120+21*SMALL.coins,1,1,0]);assert.deepEqual(seals(s),[monthOf(at(2027,1,1))]);
+ assert.deepEqual(wealth(s),[Array.from({length:26},(_,i)=>stampPrize(i+1)).reduce((n,p)=>n+(p.treat?10:p.coins||0),0),1,1,0]);assert.deepEqual([s.rewards.helpers.row,s.rewards.helpers.bomb],[[1,0],[1,0]]);assert.deepEqual(seals(s),[monthOf(at(2027,1,1))]);
  const before=clone(wealth(s));
  // Into February, back to January, forward again and a reload each time.
  for(const day of [at(2027,2,1),at(2027,1,15),at(2026,6,1),at(2027,2,1)]){const t=clone(s);assert.equal(prepEvents(t,day),'');assert.deepEqual(wealth(t),before);assert.equal(cardView(t,at(2027,1,1)).list.length,26)}
@@ -46,7 +48,7 @@ const wealth=s=>[s.coins,s.boosts.cut,s.boosts.cross,s.boosts.prism];
   assert.match(prepEvents(s,day),/^Prizes paid/);assert.deepEqual(wealth(s),[coins,cut,cross,0],n+' stamps');
   assert.ok(validEvents(s)&&keepsEvents(old,s)&&!keepsEvents(s,old));
   for(const d of [day,at(2027,5,1),day,at(2027,5,2)])assert.equal(prepEvents(s,d),'');
-  if(n<20){const c=s.coins;assert.match(finishLevel(s,end(),0,at(2027,4,28)),/Clocked in/);assert.equal(s.coins-c,stampPrize(n+1).coins||0)}
+  if(n<20){const c=s.coins;assert.match(finishLevel(s,end(),0,at(2027,4,28)),/Clocked in/);assert.equal(s.coins-c,prizeFor(s,n+1).coins||0)}
  }
  const done=mk(2027,3,9,1);assert.equal(prepEvents(done,day),'Prizes paid · +1 Scissors');assert.equal(prepEvents(done,day),'');assert.ok(!('t' in done.events.cards[monthOf(at(2027,3,1))]));
 }
@@ -98,9 +100,10 @@ assert.deepEqual([grade(0)[1],grade(30)[1],grade(50)[1],grade(90)],[100,50,25,nu
 // The page: at most one red button, nothing that reads as loss or pressure, at any stage of the schedule.
 for(let open=2;open<=SCHEDULE.length;open++)for(const d of [new Date(2027,0,6),new Date(2027,0,9)]){
  const s=base(140);s.schedule={open:Object.fromEntries(SCHEDULE.slice(0,open).map(f=>[f.id,f.at]))};load(s,dayIndex(d));
- const html=eventsPage(s,draw,d);
+ for(const html of [eventsPage(s,draw,d),todayPage(s,draw,d)]){
  assert.ok((html.match(/ev-go red/g)||[]).length<=1);
  assert.doesNotMatch(html,/undefined|NaN|null|\bmissed\b|\blost\b|hurry|expires|only \d|time left|[Ee]rrand|[Ww]eekly goal/i);
- assert.ok((html.match(/ev-item later/g)||[]).length<=1);assert.match(html,/Today’s goals/);
+ assert.ok((html.match(/(ev-item|td-row) later/g)||[]).length<=1)}
+ assert.match(todayPage(s,draw,d),/Today’s goals/);assert.doesNotMatch(eventsPage(s,draw,d),/Today’s goals|tf-card|start-daily|ev-stamp/);
 }
 console.log('Cards and mini games pay once through month ends, week ends, reloads and clock changes. Older saves load unchanged.');

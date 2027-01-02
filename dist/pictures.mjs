@@ -3,7 +3,7 @@
 // climbed, cut from the map painting beside the road. When a floor has shown all its pieces
 // lately, the picture that has waited longest comes back instead, turned around and in another light.
 import {PAGES} from './map-art.mjs';
-import {pageFor} from './map.mjs';
+import {pageFor} from './map-pages.mjs';
 import {lookOf} from './lights.mjs';
 
 export const SETTLED=30;

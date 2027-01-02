@@ -1,11 +1,13 @@
 // When each feature around the board arrives. Every badge, toast, tab and prompt asks isOpen().
 // Board rules and paper folds are taught by the levels and are not listed here.
 import {quietKey} from './labels.mjs';
-// The first hundred levels belong to the board. Eleven features open in them, five with a card.
+// The first hundred levels belong to the board. Eleven features open in them, four with a card.
 export const SCHEDULE=[
  ['shuffle',3,'Shuffle'],
  ['tools',7,'Desk tools'],
  ['payday',11,'Payday'],
+ // The first finished world leaves a bare spot there, and "World complete" leads straight to it.
+ ['hq',11,'Headquarters'],
  ['card',13,'Punch clock'],
  // Where stamps are kept. Bonus stages need no feature to be open. The first follows level 5 and has no stamp.
  ['stamps',16,'Stamps'],
@@ -16,7 +18,6 @@ export const SCHEDULE=[
  // One small board a day. It uses only what levels 1 to 20 teach.
  ['file',45,'Today’s File'],
  ['streak',53,'Super Confetti'],
- ['hq',68,'Headquarters'],
  // One starting power-up. Hot cocoa is not in this list: the boss of level 80 brings the first cup.
  ['bring',102,'Bring along'],
  ['gold',108,'Golden Paper'],
@@ -32,7 +33,7 @@ export const RETIRED=['daily','races','events','shifts','games'];
 // Shuffle is a labelled button. The punch clock says "Punch in" and explains itself when tapped, and today's goals are
 // three ticks on it. Payday and the bonus stage, which wins a stamp, are stops on the path. Gold seals and Today's File say what they are.
 // Bring along has a small paper label on its button the first time.
-export const QUIET_START=['shuffle','payday','card','stamps','goals','file','bring','seals'];
+export const QUIET_START=['shuffle','payday','hq','card','stamps','goals','file','bring','seals'];
 const BY_ID=Object.fromEntries(SCHEDULE.map(f=>[f.id,f]));
 // Levels between two introductions, even when one had to wait.
 export const GAP=6;
@@ -47,6 +48,10 @@ export function prepSchedule(s){
  // Errands came with the old daily puzzle, and Today's File took its place for whoever had it.
  if(s.highest>=4&&open.file===0)open.daily??=0;
  if(open.daily!==undefined)open.file??=open.daily;
+ // The Events tab used to open with the punch clock. Whoever had it by then keeps it (2). For
+ // everybody else (1) it opens with its first event. The mark is set once, at the first start.
+ // Older saves have another number here, from the busier office. They keep the tab too.
+ open.events??=s.highest>=BY_ID.card.at||open.shredder!==undefined?2:1;
 }
 const plain=x=>!!x&&typeof x==='object'&&Object.getPrototypeOf(x)===Object.prototype;
 export function validSchedule(s){
@@ -93,16 +98,16 @@ export const hasCard=(s,b,keys,newFold=false)=>b.boss!==null||newFold||!!b.conce
 // Which feature a button belongs to. Practice boards and test links stay free.
 const ACTIONS={
  tools:'shop buy window ware tower',staff:'companions coworker equip',payday:'paydays payday try-payday',gold:'collection set item claim-set',streak:'streak',
- hq:'hq things pictures floor inspect-room find studio studio-demo',stamps:'album volume stamp pin stamp-practice',
+ hq:'hq things pictures inspect-room find studio ft-world ft-goto ft-floors ft-fit',stamps:'album volume stamp pin stamp-practice',
  mail:'mail mail-demo letter stamp-letter prints sample-prints print-view',file:'start-daily',
  card:'event-card punch',pets:'pets pet'
 };
 const OWNER=Object.fromEntries(Object.entries(ACTIONS).flatMap(([id,list])=>list.split(' ').map(a=>[a,id])));
 export const VIEWS={shredder:'shredder',gold:'gold',expeditions:'trips',wardrobe:'trips',profile:'trips'};
 // The Events tab opens with the first thing inside it.
-export const DATED=['card','goals','shredder','file'];
+export const DATED=['shredder'];
 export function closedFeature(s,{action,view}){
- if(action==='events')return DATED.some(id=>isOpen(s,id))?null:SCHEDULE.find(f=>DATED.includes(f.id));
+ if(action==='events')return DATED.some(id=>isOpen(s,id))||(s.schedule?.open.events??1)!==1?null:SCHEDULE.find(f=>DATED.includes(f.id));
  const id=action==='eb-open'?VIEWS[view]:Object.hasOwn(OWNER,action)?OWNER[action]:null;
  return id&&!isOpen(s,id)?BY_ID[id]:null;
 }

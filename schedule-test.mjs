@@ -92,7 +92,7 @@ for(const spaced of [false,true]){
  assert.equal(closedFeature(s,{action:'events'}),null);assert.equal(closedFeature(s,{action:'eb-open',view:'assist'}),null);
 }
 // Shuffle and Payday open at their level without a card, and nothing new goes into the save.
-{const s=load(base(2));s.schedule={open:{}};for(const [l,open] of [[2,[]],[3,['shuffle']],[11,['shuffle','payday']],[13,['shuffle','payday','card']],[16,['shuffle','payday','card','stamps']],[31,['shuffle','payday','card','stamps','goals']],[45,['shuffle','payday','card','stamps','goals','file']],[102,QUIET_START.filter(id=>id!=='seals')],[119,QUIET_START]]){s.highest=l;assert.deepEqual(QUIET_START.filter(id=>isOpen(s,id)),open)}
+{const s=load(base(2));s.schedule={open:{}};for(const [l,open] of [[2,[]],[3,['shuffle']],[11,['shuffle','payday','hq']],[13,['shuffle','payday','hq','card']],[16,['shuffle','payday','hq','card','stamps']],[31,['shuffle','payday','hq','card','stamps','goals']],[45,['shuffle','payday','hq','card','stamps','goals','file']],[102,QUIET_START.filter(id=>id!=='seals')],[119,QUIET_START]]){s.highest=l;assert.deepEqual(QUIET_START.filter(id=>isOpen(s,id)),open)}
  assert.deepEqual(s.schedule,{open:{}});s.highest=8;assert.equal(opensText(s,'goals'),'Opens at level 31');assert.equal(opensText(s,'payday'),'Opens at level 11');assert.equal(opensAt(s,'shuffle'),null);}
 // Players part way through the earlier order keep everything they had, get the clock without a card, and wait their turn for the rest.
 {const old=[['shuffle',3],['tools',9],['staff',16],['payday',23],['shredder',29],['streak',36],['hq',43],['gold',49],['stamps',57],['seals',64],['trips',72],['mail',78],['daily',86],['races',93],['events',102],['shifts',109],['card',116],['games',123],['goals',129]];
@@ -121,7 +121,7 @@ for(const level of [4,12,39,120,1500]){
  const wasPlayable=JSON.parse(before);assert.deepEqual(nudges(old),nudges(wasPlayable));
  for(let l=level;l<level+60;l++){old.highest=l;assert.ok(!dueIntro(old)||l>=154&&!isOpen(old,'pets')&&dueIntro(old).id==='pets')}
 }
-for(const [level,open] of [[1,[]],[2,[]],[3,['shuffle']]]){const s=load(base(level));assert.deepEqual(Object.keys(s.schedule.open),open)}
+for(const [level,open] of [[1,[]],[2,[]],[3,['shuffle']]]){const s=load(base(level));assert.deepEqual(Object.keys(s.schedule.open),[...open,'events'])}
 // The marker survives export, import, reload and recovery. Old files still load.
 {const s=load(base(20));s.schedule={open:{shuffle:3,tools:9,card:13,staff:19}};const want=JSON.stringify(s.schedule);
  assert.equal(JSON.stringify((await readSave(new Blob([encodeSave(s)]))).schedule),want);

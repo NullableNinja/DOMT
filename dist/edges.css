@@ -80,14 +80,6 @@ body:is([data-page=daily],[data-page=hq],[data-page=companions],[data-page=shift
 .tb-pay .now{box-shadow:0 3px 0 var(--sund),0 0 0 3px #fff2d4,0 0 0 calc(var(--ink-w) + 3px) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line)}
 .tb-moves{box-shadow:0 4px 0 var(--sund),0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line)}
 .tb-coin{box-shadow:0 2px 0 #b8741a,0 0 0 var(--ink-w) var(--ink-line),0 2px 0 var(--ink-w) var(--ink-line)}
-.tb-lift{box-shadow:0 4px 0 #35161d,0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line),inset 0 0 0 2.5px #c67a58}
-#app .tb-lift button{box-shadow:0 3px 0 #6f342f,0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line)}
-#app .tb-lift .on{box-shadow:0 1px 0 var(--sund),0 0 0 3px #fff2d4,0 0 0 calc(var(--ink-w) + 3px) var(--ink-line),0 1px 0 var(--ink-w) var(--ink-line)}
-#app .tb-hq .office-view{box-shadow:0 4px 0 var(--edge),0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line),0 14px 22px #0e071366}
-#app .tb-hq .office-view .pin{box-shadow:0 3px 0 var(--edge),0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line),0 5px 8px #0e071380}
-#app .tb-hq .office-view .pin.gift{box-shadow:0 3px 0 var(--sund),0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line),0 5px 8px #0e071380}
-.tb-gear{box-shadow:0 4px 0 #140c19,0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line)}
-.tb-gear.on{box-shadow:0 4px 0 #04453f,0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line)}
 .tb-duty{box-shadow:0 4px 0 #04453f,0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line),0 12px 20px #0e071359}
 .tb-portrait{box-shadow:0 0 0 5px var(--sun),0 5px 0 5px var(--sund),0 0 0 calc(var(--ink-w) + 5px) var(--ink-line),0 5px 0 calc(var(--ink-w) + 5px) var(--ink-line)}
 #app .tb-badge.on{box-shadow:0 4px 0 var(--sund),0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line)}
@@ -338,17 +330,16 @@ html[data-theme] .toast{box-shadow:0 4px 0 #cdb787,0 0 0 var(--ink-w) var(--ink-
 .dk>.mk-ring{box-shadow:0 0 0 3px #fff6e2,0 0 0 6px #d8343c}
 .dk>.mk-note{box-shadow:0 2px 0 #cdb787,0 0 0 var(--ink-w) var(--ink-line),0 2px 0 var(--ink-w) var(--ink-line),0 5px 10px #0e071380}
 #modal .pf-rules .instruction{box-shadow:none}
-.ev-card.tc .big{box-shadow:inset 0 0 0 2px var(--sund)}
-.ev-card.tc .next{box-shadow:inset 0 0 0 2.5px var(--red)}
+.tc .big{box-shadow:inset 0 0 0 2px var(--sund)}
+.tc .next{box-shadow:inset 0 0 0 2.5px var(--red)}
 .pc-pay{box-shadow:0 3px 0 #b8741a,0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line)}
-#app .dg-moves,#modal .dg-moves{box-shadow:0 3px 0 #04453f,0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line)}
+#app .dg-moves,#modal .dg-moves{box-shadow:0 2px 0 #04453f,0 0 0 var(--ink-w) var(--ink-line),0 2px 0 var(--ink-w) var(--ink-line)}
 .dg-ticks i{box-shadow:inset 0 0 0 2px #8b7447}
 .dg-ticks .on{box-shadow:none}
 .dg-slip{box-shadow:0 4px 0 #cdb787,0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line),0 12px 22px #0e0713a6}
 .pc-slip{box-shadow:inset 0 5px 4px -3px #2e1d2f66,0 3px 0 #cdb787,0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line)}
 .pc-ink{box-shadow:0 2px 0 #0e4727}
 .pc-say{box-shadow:0 4px 0 #cdb787,0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line),0 9px 14px #0e071380}
-#modal .pc-sheet .ev-go{box-shadow:0 4px 0 var(--redd),0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line)}
 .tf-look{box-shadow:0 2px 0 var(--edge),0 0 0 1.5px var(--edge),0 0 0 calc(var(--ink-w) + 1.5px) var(--ink-line),0 2px 0 var(--ink-w) var(--ink-line)}
 #app .tf-do .pf-send{box-shadow:0 3px 0 var(--edge),0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line)}
 .pl{box-shadow:0 3px 0 #cdb787,0 7px 12px #0e071380}
@@ -441,6 +432,16 @@ html[data-theme=light] #app .fg-chip{box-shadow:0 3px 0 #c9ac7d,0 0 0 var(--ink-
 .bf-stamp{box-shadow:0 0 0 3px #fff6e2,0 7px 14px #0e071380}
 .bf-skip{box-shadow:none}
 html[data-theme] #toast.on-desk{box-shadow:0 3px 0 #cdb787,0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line),0 8px 14px #0e071380}
+#app .td-days li{box-shadow:inset 0 0 0 1.5px var(--edge)}
+#app .td-days .now{box-shadow:inset 0 0 0 2.5px var(--red)}
+#app .td-days .big{box-shadow:inset 0 0 0 2px var(--sund)}
+#app .td-days .now.big{box-shadow:inset 0 0 0 2.5px var(--red)}
+#app .td-days .now.on{box-shadow:inset 0 0 0 2.5px #1f7a46}
+.td-ink{box-shadow:0 0 0 2.5px #e3f0d6}
+#app .td-row{box-shadow:0 4px 0 var(--edge),0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line),0 10px 16px #0e071340}
+#app button.td-row:active{box-shadow:0 1px 0 var(--edge),0 0 0 var(--ink-w) var(--ink-line),0 1px 0 var(--ink-w) var(--ink-line)}
+#app .td-row.hot{box-shadow:0 4px 0 var(--sund),0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line),0 10px 16px #0e071340}
+#app .td-row.later{box-shadow:0 3px 0 var(--edge),0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line)}
 #modal .rival-dialog>.primary:last-child{box-shadow:0 5px 0 var(--redd),0 0 0 var(--ink-w) var(--ink-line),0 5px 0 var(--ink-w) var(--ink-line),0 0 0 12px var(--sheet)}
 .cw-moment{box-shadow:0 0 0 var(--ink-w) var(--ink-line),0 4px 0 #cdb787,0 4px 0 var(--ink-w) var(--ink-line),0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line)}
 .cw-stub{box-shadow:none}

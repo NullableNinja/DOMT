@@ -51,6 +51,8 @@ export function createLater({store,show,free,stays,pause=(f,ms)=>setTimeout(f,ms
   },
   start(){if(list.length)watch()},
   away,
+  // The page that shows it in full has been opened, so nobody has to be told any more.
+  told(kind){if(up?.item.kind===kind)away();list=list.filter(x=>x.kind!==kind);keep()},
   clear(){away();list=[];keep()},
   get up(){return !!up},get waiting(){return list.length}
  };

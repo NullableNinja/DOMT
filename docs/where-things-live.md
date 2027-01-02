@@ -3,7 +3,8 @@
 Benefits, the Drawer and After Hours are gone. Everything in them moved to one obvious home. `places-test.mjs` checks each row below.
 
 - **Map** is the storybook itself: levels, bonus stages, Paydays and Play.
-- **Events** is this week's story and what is new today.
+- **The punch clock** on the map opens Today: the stamp, tomorrow's stamp, the goals, Today's File, a pet at the door, letters and the next page.
+- **Events** is the week: this week's story. A new player gets it with the story, at level 37. Whoever already had the tab keeps it.
 - **HQ** is everything you own. It has two sides, Rooms and My things.
 - **Staff** is people and trips.
 - **Pets** is a room with the pets in it, and the ones still looking for a home. The tab appears with the pets card, at level 154. Folded gems are shown only here.
@@ -11,15 +12,15 @@ Benefits, the Drawer and After Hours are gone. Everything in them moved to one o
 
 | Thing | Before | Now |
 | --- | --- | --- |
-| Employee of the Week, Redline’s Revenge, races, extra shifts, mini games | Benefits, Events, After Hours and Shifts | Retired. See feature-schedule.md. A run that was going waits under Events, Today |
+| Employee of the Week, Redline’s Revenge, races, extra shifts, mini games | Benefits, Events, After Hours and Shifts | Retired. See feature-schedule.md. A run that was going waits on the page for today |
 | Redline’s pins | Redline’s Revenge | HQ, My things, Collection |
 | Case of the Week | In place of the Shredder. Now with a ladder of 24 ranks | Events, at the top, and in the one slot above Play when nothing else is there. It runs on normal levels |
 | Rosettes | Benefits, The Shredder | HQ, My things. The one you pick is worn on My badge |
 | Payday rooms | Drawer | On the map, right behind each boss. There is no list |
-| Punch clock and time card | Events | On the map, above Play. Events, Today opens the same card |
-| Today’s File | Took over from the Case of the Day | Events, Today |
+| Punch clock and time card | Events | On the map, above Play. It opens Today. The month's card and the stickers are folded away there |
+| Today’s File | Took over from the Case of the Day | Today |
 | Back issues, older weekly stories | New | Storybook, last page |
-| Today’s goals | New, in place of errands and weekly goals | Behind the punch clock. Events, Today, has one line and a button that opens it |
+| Today’s goals | New, in place of errands and weekly goals | Today |
 | Achievements | My badge, with the medals and three more for trips | Medals, in the Collection: all 19. My badge shows the count and a button. The set reward asks for the first 16, as before |
 | Treasures | One at a time, next to Pip | All of them on the map, one to a storey, the newest next to Pip |
 | Season of the month | New, from February 2027 | The look of the map, and a row in Events under the weekly story |
@@ -36,7 +37,7 @@ Benefits, the Drawer and After Hours are gone. Everything in them moved to one o
 | Night Mail and its sample | After Hours | HQ, My things |
 | Misprints | After Hours and Collection | HQ, My things, Collection: Redline portraits, Night Mail and Wrong staff IDs |
 | Preview of all Misprints | After Hours | Its direct link only, `#misprints` |
-| Renovate | After Hours and HQ | HQ, Rooms |
+| Renovate, now fitting out the office | After Hours and HQ | HQ, Rooms |
 | Expeditions, now called Trips | Benefits | Staff |
 | My profile, now called My badge | Benefits | Staff |
 | A helping hand, now called Pip’s help | Benefits | Settings |
@@ -51,7 +52,7 @@ Benefits, the Drawer and After Hours are gone. Everything in them moved to one o
 | Previous and next chapter | Arrows on Home | Scroll the map, or tap the world button |
 | The second thousand | Benefits | Removed. Its levels are on the map, and Practice plays any of them |
 | Test room | Benefits, Drawer and After Hours | Its direct link only, `#test` |
-| Free renovation sample | After Hours | Renovate, at the bottom |
+| Free renovation sample | After Hours | Gone. Every design can be previewed in its own room |
 
 ## Rules
 

@@ -5,7 +5,7 @@ import {combinationBoard} from './dist/training.mjs';
 import {createVault} from './dist/safekeep.mjs';
 import {encodeSave,readSave} from './dist/transfer.mjs';
 import {rivalInfo} from './dist/rival.mjs';
-import {resetStudio,studio,renovate,roomCount} from './dist/renovate.mjs';
+import {fitOut,oldCount} from './dist/fitout.mjs';
 import {prepareExtras,secretAt,stampSecret,collectMixes,mixes,printIds,ownsPrint,pinPrint,pinnedPrint,theaterSample,mailPage,letterPage,printsPage,printDetails,availableSecrets} from './dist/overtime.mjs';
 
 const draw=i=>'<i>'+i+'</i>';
@@ -37,7 +37,6 @@ for(let demo of [true,false]){
   assert.equal(page.includes('ah-open'),demo)
  }
 }
-resetStudio();studio(s,0,true,draw);renovate(s,0,true,{action:'ren-fit',id:'0-0-1'});
 assert.equal(JSON.stringify(s),clean);
 s.mode='trial';
 for(const [i,pair] of [['row','bomb'],['plane','plane'],['bomb','bomb'],['prism','prism']].entries()){
@@ -49,15 +48,13 @@ for(const [i,pair] of [['row','bomb'],['plane','plane'],['bomb','bomb'],['prism'
 s.mode='journey';assert.deepEqual(availableSecrets(s),[3,5,9,10]);
 s.highest=1001;s.stars=Object.fromEntries(Array.from({length:1000},(_,i)=>[i+1,2]));
 s.journey=prepBoard(s,{...makeLevel(1001),partner:0,charge:0,uses:0});
-s.stamps={1:666,2:500,3:999};s.pin=1;s.paydays={1:144};s.coins=3000;
+s.stamps={1:666,2:500,3:999};s.pin=1;s.paydays={1:144};s.coins=12000;
 for(let i=1;i<=20;i++)s.extras.rivals[i]=rivalInfo(i).target;
 for(let i=1;i<=100;i++)s.extras.found[i]=true;
-resetStudio();
 for(let i=0;i<6;i++)for(let k=0;k<3;k++){
- renovate(s,i,false,{action:'ren-slot',id:String(k)});
- assert(renovate(s,i,false,{action:'ren-fit',id:i+'-'+k+'-1'}).changed);
+ assert(fitOut(s,i*5+k,1));
 }
-assert.equal(roomCount(s),18);assert.equal(s.coins,3000-385*6);
+assert.equal(oldCount(s),18);assert.equal(s.fit,undefined);assert.equal(s.coins,12000-950-5*1800);
 assert(!secretAt(s,12));
 for(let i=1;i<=12;i++){assert(secretAt(s,i));assert(stampSecret(s,i));assert(!stampSecret(s,i))}
 for(let id of printIds){
