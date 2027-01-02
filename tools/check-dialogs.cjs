@@ -72,7 +72,7 @@ const LOOKS=[
   ['pause',level(136)+';closeModal();busy=false;openPause()'],['pause-boss',level(130)+';closeModal();busy=false;openPause()'],['board-list',level(136)+';closeModal();modal(boardSheet(save,state()))'],['board-list-boss',level(250,'trial')+';closeModal();modal(boardSheet(save,state()))'],['goals',level(136)+';closeModal();state().introduced=true;showGoals()'],['restart',level(136)+';closeModal();busy=false;state().turn=3;state().score=900;'+act('retry')],['practice-card',level(130,'trial')+';showGoals()'],
   ['payday-card','launchPayday(3);closeModal();showGoals()'],['payday-pause','closeModal();openPause()','same'],['payday-done',end(true,'s.loot=96;'),'same'],['race','launchRival(1,true)'],['race-pause','closeModal();busy=false;openPause()','same'],['race-won',end(true),'same'],['race-lost','launchRival(2,true);'+end(false)],
   ['bonus-won','playBonus(4,false);'+end(true)],['bonus-lost','playBonus(5,false);'+end(false)],['shift','launchShift("rush")'],['shift-won','launchShift("rush","new");'+end(true,'s.score??=0;')],['shift-lost','launchShift("overtime","new");'+end(false)],['lesson','startLesson("plane")'],['lesson-won',end(true),'same'],['lesson-lost','startLesson("row");'+end(false)],
-  ['test-room','launchTest("payday",true);closeModal();rateTrial(state())'],['daily','daily()'],['daily-won',end(true),'same'],['daily-lost','save.challenge=null;daily();'+end(false)]]],
+  ['test-room','launchTest("payday",true);for(let i=0;i<50&&state()?.testId!=="payday";i++)await new Promise(r=>setTimeout(r,100));closeModal();rateTrial(state())'],['daily-won','daily();'+end(true)],['daily-lost','save.challenge=null;daily();'+end(false)]]],
  ['rare',136,{coins:9000,settings:{training:true}},[
   ['new-on-board',level(136)+';busy=false;closeModal();save.settings.training=true;save.seen={};opening.keys=new Set;teachNew(state())'],['new-on-board-2',level(96)+';busy=false;closeModal();save.seen={};opening.keys=new Set;teachNew(state())'],
   ['new-shift',words('Restart this shift?',{dataset:{id:'rush'}})],['more-moves-early','save.highest=136;'+level(136)+';busy=false;closeModal();{const s=state();s.turn=9;s.moves=4;s.introduced=true}'+act('more-moves')],
@@ -81,6 +81,9 @@ const LOOKS=[
   ['week-start','ebDemo=false;ebView="revenge";startWeek({action:"week-start",view:"revenge",stage:0,practice:0});if($("modal").hidden)showGoals(true)'],['week-goals','closeModal();busy=false;save.extras.redline={w0:true};state().introduced=true;showGoals()','same'],['week-pause','closeModal();busy=false;openPause()','same'],['week-lost','closeModal();state().status="lost";showResult()','same'],
   ['week-employee','ebView="employee";startWeek({action:"week-start",view:"employee",stage:0,practice:0});if($("modal").hidden)showGoals()'],['week-employee-won','closeModal();state().status="won";state().score=12480;showResult()','same'],
   ['daily-race','save.challenge=null;daily();'+end(true)+'{const link=passFor(save,state());versus=link;closeModal();showResult()}'],['daily-race-lost','state().status="lost";closeModal();showResult();versus=""','same']]],
+ ['seasons',136,{coins:9000},[
+  ...[...Array(12).keys()].map(i=>['season-'+(i+1),'const {seasonCard}=await __mod("season-ui"),{seasonAt}=await __mod("seasons"),{START}=await __mod("season-data");modal(seasonCard(seasonAt(START+'+i+'),worldStyle(2)),false,"dk-dialog")']),
+  ...[0,4,9].map(i=>['season-page-'+(i+1),act('season',{id:i})]),['opening-win','playBonus(OPENING,false);'+end(true)]]],
  ['bring',248,{coins:4100},[
   ['bring',level(248)+';busy=false;closeModal();bring.act("bring",{})'],['bring-packed',level(248)+';busy=false;closeModal();bring.act("bring",{});$("modal").querySelector(".br-pick").click()'],['bring-boss',level(250)+';busy=false;closeModal();state().introduced=true;bring.act("bring",{})']]],
  ['lost',248,{coins:4100,streak:6,highest:248},[
@@ -96,7 +99,7 @@ const LOOKS=[
 ];
 
 // A second way to a card that is opened above by another line.
-const SAME=['modal(card,false','modal(askCard(','modal(safeCard(','modal(laterCard(',"case 'print-view'","case 'found-talk'","case 'board-list'","case 'crew-say'",'modal(passOffer(','<div id="cloudRecord">'];
+const SAME=['modal(seasonCard(','Restart this shift?','modal(card,false','modal(askCard(','modal(safeCard(','modal(laterCard(',"case 'print-view'","case 'found-talk'","case 'board-list'","case 'crew-say'",'modal(passOffer(','<div id="cloudRecord">'];
 
 // Runs in the page. Everything a dialog can get wrong, as [kind, words].
 function audit(){

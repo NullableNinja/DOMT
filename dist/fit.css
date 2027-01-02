@@ -129,3 +129,6 @@ body[data-page=map] #app .topright>.currency{border:0}
 #modal .rival-dialog .wk-poster>div{min-width:0}#modal .wk-poster>.wk-portrait+div{position:relative}#modal .sh-sheet .wk-poster h2{max-width:100%;overflow-wrap:break-word}@media(min-width:480px){#modal .sh-sheet .wk-poster h2{max-width:calc(100% - 52px)}}
 #modal .sh-sheet.rival-dialog.cut:has(>.primary:last-child)::after{content:none}#modal .rival-dialog.cut>.primary:last-child::before{content:"";position:absolute;inset:auto 0 calc(100% + 10px);height:24px;background:linear-gradient(#0000,var(--sheet));pointer-events:none}
 #modal .wk-portrait>span:not(.creature){right:10%}#modal .wk-portrait .wk-pin{right:5%}
+/* ---- Seasons with long names, and the box that laughs after the first bonus stage ---- */
+@media(max-width:400px){#modal .se-open .dk-tab{max-width:100%;white-space:normal;line-height:1.12}.large #modal .se-sheet h2{padding-inline:10px;font-size:19px}.large .se-sheet header{gap:9px}.large .se-sheet header .se-art{width:46px}}
+@media(max-height:760px) and (min-height:621px) and (max-aspect-ratio:1/1){#modal .dk-end.win.ob-win{padding-top:96px}}
