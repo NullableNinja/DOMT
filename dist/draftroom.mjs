@@ -377,7 +377,7 @@ export function draftStrip(s){
  if(c?.id!=='tracing')return '';
  const say={open:'to draft',draft:'drafted, make it again',pip:'drawn by Pip, make it once',filed:'traced'};
  return '<span class="draft-page" role="img" aria-label="'+onPage(c.page).map((p,k)=>{const st=c.filed[k]?'filed':k===c.draft?'draft':p.pip?'pip':'open';return shapes[p.k].name+', '+say[st]}).join('. ')+(c.pages>1?'. Page '+pageNumber(c)+' of '+c.pages:'')+'">'+
-  onPage(c.page).map((p,k)=>'<i class="'+(c.filed[k]?'filed':k===c.draft?'now':p.pip?'pip':'')+'">'+shapeArt(p.k)+'</i>').join('')+(c.pages>1?'<b>Page '+pageNumber(c)+'<br>of '+c.pages+'</b>':'')+'</span>';
+  onPage(c.page).map((p,k)=>'<i class="'+(c.filed[k]?'filed':k===c.draft?'now':p.pip?'pip':'')+'">'+shapeArt(p.k)+'</i>').join('')+(c.pages>1?'<b>Page '+pageNumber(c)+' <br>of '+c.pages+'</b>':'')+'</span>';
 }
 export function draftMarks(s,i){
  if(s.concept?.id!=='behind'||!s.concept.spots.includes(i)||!left(s))return '';

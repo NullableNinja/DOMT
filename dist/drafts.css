@@ -17,7 +17,28 @@
 @keyframes draft-wait{50%{transform:scale(1.09)}}
 /* On a goal card and in a lesson the same page stands alone. */
 :is(.dk-goal,.mission-art,.dk-mini-wrap,.dk-call-art,.goal-art) .draft-page{justify-content:center;flex-wrap:wrap}
-.dk-goal .draft-page i~i,#app :is(.dk-goal,.dk-mini-wrap,.dk-call-art) .draft-page b,#modal .draft-page b{display:none}
+.dk-goal .draft-page i~i,#app :is(.dk-goal,.dk-mini-wrap,.dk-call-art) .draft-page b,#modal .dk-goal .draft-page b{display:none}
+/* On the card the page number is a small line under the picture. */
+#modal .dk-mini-wrap>.draft-page b{flex:1 0 100%;margin:4px 0 0;font:800 15px/1.2 var(--copy-font,system-ui);color:#fff4d5;text-align:center}
+#modal .dk-mini-wrap>.draft-page b br{display:none}
+/* The whole card, from the rule to Play, fits on a short phone. */
+@media(max-height:700px) and (max-aspect-ratio:1/1){
+ #modal .dk-card:has(.draft-page,.draft-fox){padding-block:12px;gap:12px}
+ #modal .dk-card:has(.draft-page,.draft-fox)>.dk-tab{margin-bottom:8px}
+ #modal .dk-card:has(.draft-page,.draft-fox) .dk-card-art .creature{width:84px;height:84px}
+ #modal .dk-card:has(.draft-page,.draft-fox) .dk-sheet{gap:9px;padding:14px 18px 12px}
+ #modal .dk-card:has(.draft-page,.draft-fox) h2{font-size:26px}
+ #modal .dk-card:has(.draft-page,.draft-fox) .dk-rule{margin-top:-5px;font-size:16px;line-height:1.25}
+ #modal .dk-card:has(.draft-page,.draft-fox) .dk-exhibit{min-height:0;padding:8px 0}
+ #modal .dk-card:has(.draft-page,.draft-fox) .dk-mini-wrap{margin:0}
+ #modal .dk-card .dk-mini-wrap>.draft-page i{width:52px;height:52px}
+ #modal .dk-card .dk-mini-wrap>.draft-page:has(.pip){padding-top:7px}
+ #modal .dk-card .dk-mini-wrap.draft-lesson{width:min(138px,24svh)}
+ #modal .dk-card:has(.draft-page,.draft-fox) .dk-tally{padding-top:9px}
+ #modal .dk-card:has(.draft-page,.draft-fox) .dk-tag{padding:6px 6px 4px}#modal .dk-card:has(.draft-page,.draft-fox) .dk-tag b{font-size:26px}
+ #modal .dk-card:has(.draft-page,.draft-fox) .dk-go{position:static;min-height:52px;font-size:22px}
+}
+@media(max-width:350px){.large #modal .dialog.dk-dialog:has(.draft-page,.draft-fox){zoom:1.07}}
 /* He stands on the first print, a page behind, with the note in reach. */
 .draft-lesson>.draft-fox{z-index:3;inset:auto auto 30% -9%;width:44%;height:auto;aspect-ratio:1}
 .dk-mini-wrap>.draft-page i{width:64px;height:64px;border-width:3px;border-radius:10px}

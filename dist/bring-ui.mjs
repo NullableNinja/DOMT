@@ -68,10 +68,11 @@ export function createBring(g){
    }else return false;
    return true;
   },
-  // The label stays until the tray is opened or the first move is made.
-  chip(b){
-   const s=save();
-   const html=bringChip(s,b,!s.seen?.bring);if(html&&!s.seen?.bring)told=true;
+  // The label stays until the tray is opened or the first move is made. A level with something
+  // of its own to teach goes first: there the button comes without its label.
+  chip(b,lesson){
+   const s=save(),tip=!lesson&&!s.seen?.bring;
+   const html=bringChip(s,b,tip);if(html&&tip)told=true;
    return html;
   },
   row:b=>bringRow(save(),b),
