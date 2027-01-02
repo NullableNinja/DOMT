@@ -124,7 +124,7 @@ console.log('Tracing paper: drafts, copies, powers, tools, shuffles and hints.')
   let s=deal(level);
   assert.deepEqual(s.concept.spots,[],'No trail before the first move');
   {const [a,b]=notes(s),y=i=>Math.floor(i/s.n),lay=s.concept.lay;
-   if(lay==='shelf')laid.shelf+=notes(s).every(i=>y(i)<3);
+   if(lay==='shelf')laid.shelf+=notes(s).every(i=>y(i)<3&&!(s.mask[i-1]&&s.mask[i+1]));
    if(lay==='pair')laid.pair+=y(a)===y(b)&&b-a===4;
    if(lay==='split')laid.split+=(a%s.n<4)!==(b%s.n<4)}
   assert.equal(notes(s).length,Math.min(s.concept.hold,s.goals[0].total));

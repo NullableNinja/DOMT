@@ -126,17 +126,22 @@ function shorten(s,path){
 }
 // He steps over powers and anything that is stuck down. Those belong to the player.
 const loose=(s,i)=>s.tiles[i]&&!s.tiles[i].p&&!s.tiles[i].cargo&&!s.obstacles[i];
+// The top of a tower one or two spaces wide. No row fits beside a note up there, so it has to be dropped.
+const tower=(s,i)=>{
+ const wide=j=>{let a=j,b=j;while(a%s.n&&s.mask[a-1])a--;while(b%s.n<s.n-1&&s.mask[b+1])b++;return b-a+1};
+ return row(s.n,i)<3&&[i,i+s.n].every(j=>s.mask[j]&&wide(j)<3)&&s.mask[i+2*s.n];
+};
 // Where notes may lie. On a high shelf they have to be dropped, a pair has three spaces
 // between it, and on a split board the next one is always across from where he is going.
 const lays={
- shelf:(s,i)=>row(s.n,i)<3,
+ shelf:tower,
  pair:(s,i,on)=>!on.length||on.some(j=>row(s.n,i)===row(s.n,j)&&Math.abs(i-j)===4&&[1,2,3].every(k=>loose(s,Math.min(i,j)+k))),
  split:(s,i,on,path)=>{const mid=(s.n-1)/2,away=[...on,...path][0];return i%s.n!==mid&&(away===undefined||(away%s.n<mid)!==(i%s.n<mid))}
 };
 function supply(s,cells){
  const c=s.concept,on=notes(s),want=Math.min(c.hold,left(s)),trail=now.next||c.spots,path=wide(s,trail),n=s.n;
  for(let k=on.length;k<want;k++){
-  const all=cells?cells.filter(i=>!s.tiles[i]):s.tiles.flatMap((t,i)=>loose(s,i)&&!t.red&&!t.coin&&!t.clue&&!t.gilded&&row(n,i)>0&&row(n,i)<n-3?[i]:[]);
+  const all=cells?cells.filter(i=>!s.tiles[i]):s.tiles.flatMap((t,i)=>loose(s,i)&&!t.red&&!t.coin&&!t.clue&&!t.gilded&&(row(n,i)>0||c.lay==='shelf')&&row(n,i)<n-3?[i]:[]);
   const laid=lays[c.lay]?all.filter(i=>lays[c.lay](s,i,on,trail)):[],free=laid.length?laid:all;
   const room=i=>Math.min(3,...on.map(j=>gap(n,i,j)))-(path.has(i)?2:0),most=Math.max(...free.map(room));
   if(!free.length||most<1)return;
@@ -212,7 +217,7 @@ function setUp(s){
   const three=[0,1,2,3].filter(k=>k!==gap).map(k=>(y-1)*n+x+k),below=(y+1)*n+x+gap,fire=y*n+x+gap,over=fire-n;
   // Every column has to fall freely, so nothing may sit in it above the Rocket.
   if(![...three,below,fire,over].every(i=>s.mask[i]&&loose(s,i))||![0,1,2,3].every(k=>loose(s,y*n+x+k)))continue;
-  for(let c=0;c<5;c++){
+  for(let c=0;c<s.colors;c++){
    const tiles=s.tiles.map((t,i)=>three.includes(i)||i===below?{...t,c}:i===fire?{...t,p:'row'}:t);
    if(tiles[over].c===c||!settled(tiles)||!had&&shapesAhead({...s,tiles}).has('R'))continue;
    s.tiles=tiles;return;

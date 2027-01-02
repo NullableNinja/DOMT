@@ -144,8 +144,8 @@ function calibrate(level){
  const page=CAMPAIGN[level-1],kind=kindOf(level),turns=aims[kind][4],colors=page.colors;
  if(page.fastener)page.size=sizes[page.fastener][2];
  const found=[];let tries=0;
- for(let seed=0;seed<16&&tries<9;seed++){
-  Object.assign(page,{seed,moves:CAP,colors:seed>9?5:colors});
+ for(let seed=0;seed<16&&tries<12;seed++){
+  Object.assign(page,{seed,moves:CAP,colors:seed>9&&page.fastener!=='tracing'?5:colors});
   for(let pass=0;pass<4;pass++){
    const b=makeLevel(level),hint=hintRoute(copy(b));
    if(hint===Infinity)break;
@@ -163,9 +163,9 @@ function calibrate(level){
   }
   if(found.filter(f=>f.cost<2.5).length>1)break;
  }
- // The best three get a full look with fresh players, and the first without a flaw is kept.
+ // The best five get a full look with fresh players, and the first without a flaw is kept.
  let best=null;
- for(const f of found.sort((a,b)=>a.cost-b.cost).slice(0,3)){
+ for(const f of found.sort((a,b)=>a.cost-b.cost).slice(0,5)){
   Object.assign(page,f.page);
   const b=makeLevel(level),runs=Array.from({length:RUNS},(_,k)=>play(b,level,k)),at=settle(runs,f.hint,kind);
   if(!at)continue;

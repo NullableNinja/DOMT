@@ -79,7 +79,7 @@ The tuner also looks at how a case plays, and prefers another deal when one of t
 | Wins after a good first three moves, less wins after a poor one | 34 points at most |
 | What a free starting power costs, averaged over a rocket, a popper and confetti | 10 points at most |
 
-These are preferences. A case that fails on three deals keeps the best of them, so the finished rows still need checking. Each line also has the win rate with a coworker and a streak power (`help`).
+These are preferences. A case that fails on five deals keeps the best of them, so the finished rows still need checking. Each line also has the win rate with a coworker and a streak power (`help`).
 
 Bosses get their health and moves from `tune-bosses.mjs` afterwards.
 

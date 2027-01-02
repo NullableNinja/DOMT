@@ -37,9 +37,9 @@ const used=new Set(CAMPAIGN.slice(0,6000).map(c=>[c.recipe,c.shape,c.extra].join
 const identity=row=>row.split(' ').slice(0,3).map(x=>x==='-'?'':x).join('/');
 for(const row of kept.values()){if(used.has(identity(row)))throw Error('Repeated '+row);used.add(identity(row))}
 // Boards with an idea of their own, and the sheets that make it work. Sheets with two halves have a
-// wall down the middle. On a narrow one columns come easily and rows do not.
+// wall down the middle, and towers are high shelves. On a narrow one columns come easily and rows do not.
 const halves=['bow-tie','staff-lift','double-page','bridge','cloakroom','headphones'],narrow=['long-bookmark','tall-stacks','paper-bug','staff-lift'];
-const sheets={tracing:{14:narrow,15:halves},behind:{7:halves}};
+const sheets={tracing:{14:narrow,15:halves},behind:{5:['punch-card','tall-stacks','power-plug','empty-coat','toast-rack','paw-print'],7:halves}};
 // In turn: what each chapter's rule board is about, from Pip's drafts on.
 const ideas={tracing:[11,15,12,14,16,13],behind:[1,5,2,6,7,3]};
 const last=new Map(),lastJob=new Map();
@@ -100,7 +100,8 @@ for(let k=0;k<1000;k++){
   if(rule==='-'&&!types.length)continue;
   const amount=rule!=='-'?0:slot===9?5:recipe==='rescue'?0:slot<3?6:slot<7?7:8;
   const collect=rule!=='-'||slot===9?0:k%7===3?0:slot>2&&rand()<.6?1:2;
-  const colors=rule!=='-'||slot===9?5:slot===2||slot===7?6:5+(k%3===0);
+  // With four colors a square turns up when it is needed. With five, one game in ten waited over 40 moves.
+  const colors=rule==='tracing'&&tier>1&&tier!==10?4:rule!=='-'||slot===9?5:slot===2||slot===7?6:5+(k%3===0);
   const row=[recipe,shape,extra||'-',rule,tier,amount,types.join('+')||'-',rule!=='-'?size[rule]:slot===9?450:0,collect,slot===9||rule!=='-'?0:35,50,colors,0,'-'].join(' ');
   CAMPAIGN[level-1]={...readPlan(row,k),moves:30};
   // Some mail routes need a stretch of board that this sheet has cut away.
