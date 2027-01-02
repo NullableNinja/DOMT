@@ -4,9 +4,10 @@ import {makeLevel,suggest,move,REDEAL} from './dist/engine.mjs';
 import {init,finishBoard,dailyConfig,today} from './dist/progress.mjs';
 import {encodeSave} from './dist/transfer.mjs';
 import {COMP} from './dist/office.mjs';
+import {keepFolds} from './dist/curriculum.mjs';
 
 const fresh=()=>init({version:2,coins:180,highest:1,stars:{},streak:0,companions:{0:1},equipped:0,boosts:{cut:3,cross:3,prism:2},settings:{theme:'dark',music:true,sound:true,muted:false,musicVolume:40,soundVolume:72,motion:true,haptic:true,training:true},mode:'journey',journey:null,trial:null});
-const veteran=n=>{const s=fresh();s.highest=n;for(let i=1;i<n;i++)s.stars[i]=3;return s};
+const veteran=n=>{const s=fresh();s.highest=n;for(let i=1;i<n;i++)s.stars[i]=3;delete s.seen['fold-pace'];keepFolds(s);return s};
 const draw=i=>'<i>'+i+'</i>';
 // Good links survive a round trip. Everything else is refused.
 const good='#file/c/62/4210/7',p=readPass(good);

@@ -43,9 +43,9 @@ for(let l=1;l<=CAMPAIGN_LENGTH;l++){
   assert.equal(z.stage,5);assert.equal(z.equipped,true);
   assert.ok(b.equipment);
  }
- if(b.unlocked)s.equipped=b.unlocked;
+ if(b.unlocked!==undefined)s.equipped=b.unlocked;
  if(l===1000){
-  const auditor=board(s,1010);
+  s.companions[9]??=1;s.equipped=9;const auditor=board(s,1010);
   assert.equal(auditor.winBonus,30);assert.equal(auditor.chargeBonus,2);assert.equal(auditor.charge,8);
   assert.equal(auditor.moves,makeLevel(1010).moves+2);
  }
@@ -54,14 +54,14 @@ for(let l=1;l<=CAMPAIGN_LENGTH;l++){
   assert.equal(late.winBonus,30);assert.equal(late.chargeBonus,2);assert.equal(late.charge,8);
   assert.equal(late.moves,makeLevel(310).moves+2);
   assert.equal((await roundTrip(s)).highest,301);
-  assert.equal(Object.keys(s.companions).length,24);
+  assert.deepEqual(Object.keys(s.companions).map(Number),COMP.filter(c=>c.unlock<=300).map(c=>c.sprite));
  }
  if(l>300){
   assert.equal(b.equipment,undefined);
   if(l%10===0)assert.equal(b.gift,'prism');
  }
 }
-assert.equal(Object.keys(s.companions).length,24);
+assert.equal(Object.keys(s.companions).length,COMP.filter(c=>c.unlock<=CAMPAIGN_LENGTH).length);
 assert.equal((await roundTrip(s)).highest,CAMPAIGN_LENGTH+1);
 const end=board(s,CAMPAIGN_LENGTH+10);
 // Every keepsake is owned by now. The moves are the same for everybody on a first try.
@@ -91,7 +91,7 @@ finishBoard(s,retry,day);assert.equal(retry.reward,0);
 const legacy=init({...fresh(),version:1,highest:50,journey:{...makeLevel(50),status:'won',boss:4,bossHP:0,partner:0}});
 finishBoard(legacy,legacy.journey,day);
 assert.equal(legacy.companions[5],1);assert.equal(legacy.companions[6],1);
-console.log(CAMPAIGN_LENGTH,'starts and active games, equipment, 24 staff, four shifts, legacy boss credit and daily award passed.');
+console.log(CAMPAIGN_LENGTH,'starts and active games, equipment, staff, four shifts, legacy boss credit and daily award passed.');
 const sample=fresh();sample.journey=board(sample,1);today(sample,day);
 const valid=encodeSave(sample);
 const edits=[

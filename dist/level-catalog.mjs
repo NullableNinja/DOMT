@@ -1,7 +1,9 @@
 import {cutouts,drawBenefits} from './benefits-levels.mjs';
 import {silhouettes,longPlanner} from './long-file.mjs';
 import {orderRecipes} from './fun-file.mjs';
-import {soloRecipes,drawCurriculum} from './curriculum.mjs';
+import {soloRecipes,drawCurriculum,SETTLED} from './curriculum.mjs';
+import {drawClassic} from './curve-classic.mjs';
+import {sceneRecipes} from './scenes.mjs';
 import {mailCutouts,drawMail} from './mail-levels.mjs';
 import {readSheets} from './level-sheets.mjs';
 import {pressReady} from './press-budgets.mjs';
@@ -215,7 +217,7 @@ RECIPES.push(...[['mailroom','Mail round'],['practice','Practice round'],['secon
  recipe(id,name,'Help Pip move the mail across the sheet.',['parcel-tag'],[],'collect',24,0)));
 if(pressReady)RECIPES.push(...[['pressrun','Press run'],['proof','First proof'],['secondproof','Second proof'],['typeset','Typesetting']].map(([id,name])=>
  recipe(id,name,'Help Pip get the paper printed.',['front-page'],[],'collect',24,0)));
-RECIPES.push(...soloRecipes.map(row=>recipe(...row)));
+RECIPES.push(...[...soloRecipes,...sceneRecipes].map(row=>recipe(...row)));
 // Color orders only appear on the long file's own sheets, so the board lab leaves them out.
 export const RECIPE_BY_ID=Object.fromEntries([...RECIPES,...orderRecipes.map(([id,name,rule])=>recipe(id,name,rule,['full-sheet'],[],'collect',24,0))].map(o=>[o.id,o]));
 // Journey sheets are authored as a sequence. Seed offsets let us certify one board
@@ -623,8 +625,12 @@ if(!ready)officeFiles.forEach(([seed,moves,colors,amount,giftPower],index)=>{
 // Level 1–1,000 of the campaign itself follows the learning curve.
 export const CLASSIC=ready?ready.classic:CAMPAIGN.slice(0,1000);
 const combos=(from,to)=>CAMPAIGN.slice(from,to).map(c=>[c.recipe,c.shape,c.extra].join('/'));
-if(!ready)CAMPAIGN.splice(0,1000,...drawCurriculum({shapes:SHAPES,recipes:RECIPE_BY_ID,layouts:NEW_LAYOUTS,
- filed:combos(1000,2000),mailed:combos(2000,3000)}));
+if(!ready){
+ const classic=drawClassic({shapes:SHAPES,recipes:RECIPE_BY_ID,layouts:NEW_LAYOUTS,filed:combos(1000,2000),mailed:combos(2000,3000)});
+ const key=c=>[c.recipe,c.shape,c.extra].join('/');
+ CAMPAIGN.splice(0,1000,...drawCurriculum({shapes:SHAPES,recipes:RECIPE_BY_ID,layouts:NEW_LAYOUTS,classic,last:SETTLED,
+  filed:[...combos(1000,3000),...classic.slice(SETTLED).map(key)]}),...classic.slice(SETTLED));
+}
 export function chooseRecipe(level,variant=0,forced=null){
  if(forced&&RECIPE_BY_ID[forced])return RECIPE_BY_ID[forced];
  return RECIPE_BY_ID[(CLASSIC[level-1]||CAMPAIGN[level-1]||endlessPage(level,variant)).recipe];

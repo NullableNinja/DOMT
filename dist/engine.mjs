@@ -2,6 +2,7 @@ import {attachFastener,hitFastener} from './fasteners.mjs';
 import {isMarked,ruleBook,attachMarks,settleMarks,startMarks,swapMarks,hitMarks,riders,landMarks,advanceMarks,stampMarks,slidesIn,markAims,markProgress} from './rulebook.mjs';
 // Pure deterministic puzzle engine. Browser-independent.
 import {bossPlan,setList} from './curriculum.mjs';
+import {arrange} from './scenes.mjs';
 import {SHAPES,SHAPE_BY_ID,RECIPES,RECIPE_BY_ID,chooseRecipe,chooseShape,recipeForLevel,endlessPage,longPage,CAMPAIGN,CLASSIC,CAMPAIGN_LENGTH} from './level-catalog.mjs';
 export {SHAPES,RECIPES,SHAPE_BY_ID,RECIPE_BY_ID,CAMPAIGN_LENGTH};
 export const COLORS=['Flame','Water','Lightning','Earth','Spirit','Air'];
@@ -241,6 +242,7 @@ function placeObstacles(s,recipe,page){
    if(recipe.id==='slime'||recipe.id==='restore'||recipe.id==='scorch')v-=Math.abs(r-ar)*.7+Math.abs(c-ac)*.7;
    if(recipe.id==='windows')v+=(4-neighbors(s,i).length)*1.4;
    if(recipe.id==='workshop'||recipe.id==='foil')v-=Math.abs(r-mid)*.35+Math.abs(c-mid)*.35;
+   if(page?.pattern)v+=arrange(page.pattern,r,c,s.n);
    return {i,v};
   }).sort((a,b)=>b.v-a.v);
   let i=scored[0].i,extra={};
@@ -252,7 +254,7 @@ function placeObstacles(s,recipe,page){
    const open=neighbors(s,i).find(j=>!reserve(s,j)&&(type==='desk'?Math.abs(j-i)===s.n:Math.abs(j-i)===1));
    if(open!=null)s.reserved.push(open);
   }
-  put(s,i,type,s.boss===null,extra);
+  put(s,i,type,s.boss===null&&!page?.scenery,extra);
  }
 }
 // Variants from here up re-deal the board in today's campaign, not the older catalog.
@@ -315,10 +317,10 @@ export function makeLevel(level,variant=0,options={}){
  for(let i of s.cargoStarts)if(s.tiles[i])s.tiles[i]={c:-1,p:null,cargo:true};
  if(findMatches(s).length||legalMoves(s,1).length<1)freshBoard(s);
  if(isMarked(s))settleMarks(s);
- if(page?.giftPower&&POWERS[page.giftPower]){
+ for(const gift of page?[page.giftPower,page.secondGift]:[])if(POWERS[gift]){
   const center=(n-1)/2,dist=i=>Math.abs(i%n-center)+Math.abs(Math.floor(i/n)-center);
-  const spot=active(s).filter(i=>s.tiles[i]&&!s.tiles[i].cargo&&!s.obstacles[i]).sort((a,b)=>dist(a)-dist(b))[0];
-  if(spot!=null)s.tiles[spot].p=page.giftPower;
+  const spot=active(s).filter(i=>s.tiles[i]&&!s.tiles[i].cargo&&!s.tiles[i].p&&!s.obstacles[i]).sort((a,b)=>dist(a)-dist(b))[0];
+  if(spot!=null)s.tiles[spot].p=gift;
  }
  if(page&&variant===0&&[1,2,6,7].includes(level))s.opening={
   1:{a:14,b:20,power:'row'},2:{a:36,b:37,power:'plane'},6:{a:27,b:35,power:'prism'},7:{a:16,b:17,power:'bomb'}
