@@ -31,7 +31,7 @@ Time until the map with Play was on screen, in milliseconds, median, old (c1bc6a
 | Slow line (200 KB/s, 150 ms), normal processor, 4 runs | 7347 | 7355 | 2744, 508 |
 | Slow line, 4x slower processor, 7 runs | 7687 | 7740 | 2892, 568 |
 
-On the slower processor half of all runs lie between 1224 and 1457 (old) and 1247 and 1498 (new), so the 82 ms are partly noise, but a small delay is likely there. Before the age question was added to it, the loading screen alone measured 1439 against 1437 in 21 runs.
+On the slower processor half of all runs lie between 1224 and 1457 (old) and 1247 and 1498 (new), so the 82 ms are partly noise, but a small delay is likely there. The same build with and without the loading screen, 21 runs each on the slower processor: 1437 with it, 1439 without.
 
 Two things had cost time and are gone: a screen that was there but invisible (its animation ran all along), and an observer for every file.
 
