@@ -43,8 +43,8 @@ const RELEASED='b39c451b7f558e932e44a9f0c708e8d820f2e94996d70e7a06b2ff203dfcec76
 const hash=()=>{const h=createHash('sha256');for(let l=1;l<=3000;l++)h.update(JSON.stringify(makeLevel(l)));return h.digest('hex')};
 const open=hash();
 assert.equal(open,RELEASED,'A released case changed');
-// The long file deals these levels until the last budget is in, and the Mill never
-// opens before the Print Shop. A gap in front of it keeps its long-file boards.
+// The long file deals these levels until the last budget is in. The Mill's own flag
+// opens it early, now that the Print Shop is open for everyone. A gap in front of it keeps its long-file boards.
 const ready=millPlans.every(row=>!row.endsWith(' -'));
 const closed=flags=>JSON.parse(execFileSync(process.execPath,['--input-type=module','-e',`
   ${flags.map(f=>'globalThis.'+f+'=true;').join('')}
@@ -64,8 +64,9 @@ const hashOf=(from,to,f=makeLevel)=>{const h=createHash('sha256');for(let l=from
  const alone=closed(['volumeSixPreview']);
  for(const out of [four,alone]){
   assert.equal(out.chapters*10,out.length);assert.equal(out.bonuses,out.chapters);assert.equal(out.volumes*50,out.length);
-  if(!ready)assert.ok(out.length<6000&&!out.finale&&!out.scenes);
  }
+ if(!ready)assert.ok(four.length<6000&&!four.finale&&!four.scenes,'The Mill opened to players');
+ assert.ok(alone.length===6000&&alone.finale&&alone.scenes,'The preview did not open');
  assert.equal(alone.old,RELEASED);
 }
 console.log('Cases 1–3,000 match the release, and 3,001–5,000 and 6,001 on are untouched. The volume is '+(ready?'open.':'closed to players.'));
