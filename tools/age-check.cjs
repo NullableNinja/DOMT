@@ -46,6 +46,13 @@ const cases=KIDS?everybodyAChild:{
   assert.equal(await p.evaluate(()=>JSON.parse(localStorage['unfolded-save-v1-stats-v1']).on),false,'13 to 15: totals start off');return p},
  async 'plays already, 14, had totals on'(w){const p=await old(w,{level:40,before:()=>{localStorage['unfolded-save-v1-stats-v1']??=JSON.stringify({on:true,queue:[{m:'journey',l:3,e:'loss'}],at:{}})}});await p.waitForSelector('.ag');await tap(p,'14');await yes(p);await p.waitForTimeout(300);
   assert.equal(w.sent.filter(x=>/count|tally/.test(x.f)).length,0);return p},
+ async 'a tablet for two'(w){const kid='abcdefgh',p=await old(w,{before:()=>{localStorage['unfolded-save-v1-age-v1']??='{"group":"grown","by":"self","terms":"2027-01","ok":[],"met":"2027-01"}';
+   localStorage['unfolded-people-v1']??=JSON.stringify({v:1,on:'abcdefgh',seen:Date.now(),people:[{id:'first',face:0,name:'Big',at:0},{id:'abcdefgh',face:3,name:'Small',at:Date.now()}]})}});
+  await p.waitForSelector('.ag');assert.equal(await step(p),'age','the second player is asked for an age of their own');await p.waitForTimeout(300);assert.equal(w.sent.length,0,'nothing before the answer');await tap(p,'9');await alone(p);await p.waitForSelector('.cell:not(.hole)');
+  const d=await p.evaluate(()=>[localStorage['unfolded-save-v1-age-v1'],localStorage['unfolded-save-v1~abcdefgh-age-v1']].map(x=>JSON.parse(x).group));assert.deepEqual(d,['grown','child']);
+  await p.evaluate(()=>dispatchEvent(new Event('pagehide')));await p.waitForTimeout(300);assert.equal(w.sent.length,0);
+  await p.goto(w.url+'?2');await p.waitForSelector('.hm-play');assert.equal(await step(p),null);await p.click('.pp-me');const l=p.waitForEvent('load');await p.click('.pp-card[data-id=first]');await l;await p.waitForSelector('.hm-play');await L.clear(p);await p.click('[data-action=settings]');
+  assert.equal(await p.locator('[data-action=stats]').count(),1,'the grown-up has the switch');assert.equal(await p.getAttribute('[data-action=stats]','aria-checked'),'false','and it went off for the device');return p},
  async 'pages, offline'(w){const p=await fresh(w,{sw:true});await p.waitForSelector('.ag');await p.waitForFunction(()=>navigator.serviceWorker.controller,null,{timeout:45000});w.down=true;
   for(const f of A?['privacy','terms']:['keeps']){await p.goto(w.url+f+'.html');assert.match(await p.textContent('h1'),/Privacy|Terms|keeps/);assert.equal(await p.evaluate(()=>getComputedStyle(document.querySelector('h1')).backgroundColor),'rgb(216, 52, 60)','its style is there')}w.down=false;return p}
 };
