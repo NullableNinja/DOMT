@@ -26,6 +26,8 @@ import {isMarked,ruleStart,isLate,validMarks} from './rulebook.mjs';
 import {need} from './volumes.mjs';
 import {standsAt} from './opening-bonus.mjs';
 import {recoverPayday,COIN_CAP} from './payday.mjs';
+import {okFavorite,tidyFavorites} from './favorites.mjs';
+import {TOLD} from './missing.mjs';
 import {PACKS} from './soundpacks.mjs';
 import {TUNES} from './band.mjs';
 import {validAims} from './boss-aim.mjs';
@@ -36,7 +38,7 @@ const MAX=4*1024*1024, LEVEL=100000000;
 const modes=['journey','replay','challenge','bonus',...Object.keys(SHIFTS)];
 const basics=['intro','socket','mix','cargo','current','wind','seams','portals','fold','restore','skill','boss','marks','air','folds','shuffle','coins','bring','crew'];
 const lessons=[...Object.keys(POWERS),'slime','foil'];
-const learned=new Set([...basics,...MARK_KEYS,...lessons,...Object.keys(OBSTACLES),...Object.keys(FOLDS).flatMap(k=>['fold-'+k,...FOLD_MARKS.map(m=>'fold-'+k+'-'+m)]),'fold-pace']);
+const learned=new Set([...basics,...MARK_KEYS,...lessons,...Object.keys(OBSTACLES),...Object.keys(FOLDS).flatMap(k=>['fold-'+k,...FOLD_MARKS.map(m=>'fold-'+k+'-'+m)]),'fold-pace',TOLD]);
 const allowedStats='clears made fired paired bestChain score skills prisms dailies';
 const boardKeys='once free told brought cocoa cup clues purse streakStart lostCaught headStart lostStreak boughtMoves assisted concept superConfetti redline bonus schema level variant n rng colors mask tiles obstacles moves initialMoves goals score turn boss bossHP maxHP combo status shape recipe feature gravity seams portals current patches fold exits cargoStarts reserved phase phaseTurn finale permitFiled opening followUp partner charge uses introduced foldKind foldUsed shuffleUsed masteryCount masteryAward chargeBonus winBonus legacyRecruit day shift round bank seed jamRows rewarded reward personalBest first unlocked streakGift gift medals equipment stampBonus';
 const topKeys='fit crewLooks cocoa pets path rewards schedule events benefits extras payday paydays stamps pin mastery version settings mode highest stars streak longest coins boosts companions equipped stats bests medals milestones days day seen certified finds records '+modes.join(' ');
@@ -201,7 +203,7 @@ function validate(s){
  dict(s.medals,id(0,BADGES.length-1),trueValue);
  dict(s.milestones,k=>/^(?:[0-9]|[1-9][0-9]|[1-5][0-9]{2})-(?:3|6|10)$/.test(k),trueValue);
  if('mastery' in s)dict(s.mastery,id(1,10000),trueValue);
- dict(s.seen,k=>learned.has(k),trueValue);
+ dict(s.seen,k=>learned.has(k)||okFavorite(s,k),trueValue);
  dict(s.certified,k=>lessons.includes(k),trueValue);
  dict(s.finds,k=>/^[0-5]-[0-2]$/.test(k),trueValue);
  // A room is open after the corresponding boss. The sample needs no stars.
@@ -261,7 +263,8 @@ function validate(s){
 // small mark can never again keep a player's whole save from being copied.
 function tidy(s){
  // Notes the game made for itself, like `fastener` for the card of a new rule.
- if(isObject(s?.seen))for(const k of Object.keys(s.seen))if(!learned.has(k))delete s.seen[k];
+ if(isObject(s?.seen))for(const k of Object.keys(s.seen))if(!learned.has(k)&&!okFavorite(s,k))delete s.seen[k];
+ if(isObject(s?.seen))tidyFavorites(s);
  for(const k of modes){
   const b=s?.[k];
   // Coins that went off in the show after a win are in the purse already. The pieces still wear theirs.
