@@ -2,7 +2,7 @@
 // A save belongs to a random code the player keeps. There is no account, name or
 // email. The server stores a hash of the code, so it cannot be read back.
 // Level totals carry a level number and a result, never an id for the player.
-export const VERSION='3.0';
+export const VERSION='3.0.2';
 export const HOME='nullableninja.github.io';
 export const SITE='https://llpsoqhtkdtiefkudgvf.supabase.co/';
 const SERVER=SITE+'rest/v1/rpc/';

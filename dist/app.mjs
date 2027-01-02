@@ -182,7 +182,7 @@ people.tidy();
 // The week's race looks at the others on this device. It reads and never writes.
 raceFamily(look=>people.family(look));
 const KEY=people.key;
-const vault=createVault(KEY,'3.0');
+const vault=createVault(KEY,'3.0.2');
 const cloudEnabled=document.documentElement.dataset.cloud==='enabled'&&!window.DOMTFiles;
 // The public site has its own save codes and level totals. Copies and previews stay offline.
 const online=!cloudEnabled&&location.hostname===HOME&&!window.DOMTFiles;
