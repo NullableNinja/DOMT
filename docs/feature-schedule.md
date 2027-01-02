@@ -30,7 +30,7 @@ Ten or more features were open by level 6, and several cards carried two or thre
 | 15 | First bonus stage. Stamps are kept at HQ, marked open at 16 | No, a stop halfway up the map | Shown locked on the map |
 | 22 | Coworker gauge and Staff | Yes | Hires wait and are named on the card |
 | 31 | Today's goals | No, three ticks on the punch clock | No goals |
-| 37 | Case of the Week, at the top of Events | Yes | Nothing is collected. The save key is still `shredder` |
+| 37 | Case of the Week, at the top of Events | Yes | Nothing is collected, and ranks are paid as they are reached. On the map it only fills the slot above Play when nothing else waits. The save key is still `shredder` |
 | 45 | Today's File | No, a card on Events that says what it is | The row says when it opens |
 | 53 | Super Confetti | Yes | Streak counts and the effect works, without labels |
 | 68 | HQ and Renovations | Yes | Repairs and coin finds wait |
@@ -114,9 +114,15 @@ The Events page (`events-ui.mjs`) has the Case of the Week, then Today (goals, T
 
 Players who knew the busier office see one card about the change (`newsDue`).
 
+## The weekly ladder
+
+Each story has a source (`caseladder.mjs`): something a move already does, such as clearing flames or making Rockets. `collectItems` reads the frames of a finished move and never changes a board. Amounts are boards played times the source's measured rate, so every source takes as long. To retune, run `weekly-sim.mjs` and change `rate` or `RANKS`. Ranks may get easier, never harder, and a rank's gems may rise, never fall, because gems are worked out from old weeks again on every start. New sources go at the end of `SOURCES`.
+
+`save.benefits.case.weeks[week]` is `{n, p, r?, t, k, q}`: the source, the items found and the ranks paid. `n` and `p` are the items and steps of weeks played before the ladder. A week that was under way keeps its share of progress. Some weeks the ladder wears a shape (`caseshape.mjs`): an egg that hatches, or a castle or fountain built piece by piece. The week decides which and the rank decides how far, so nothing is saved for it. What the card last showed is a bookmark on this device, `unfolded-shape-v1`. Why it looks like this, and what a season could add, is in `weekly-event-design.md`.
+
 ## The weekly story, a page a day
 
-Items, totals and prizes are paid at once. Only the reading waits: page one is out on Monday and page six on Saturday (`pages.mjs`). Somebody who starts late reads everything they have earned. How far they have read is a bookmark on this device, `unfolded-page-v1` = `{week, page}`, and never part of the save. Home says "A new page" when one comes out. Finished weeks stay in Back issues, worked out from `save.benefits.case.weeks`, so nothing new is saved. New stories go at the end of `caseweek-story.mjs`.
+Items, totals and prizes are paid at once. Only the reading waits: page one is out on Monday and page six on Saturday (`pages.mjs`). Somebody who starts late reads everything they have earned. Pages follow the first ten boards' worth of items, not the ranks. How far they have read is a bookmark on this device, `unfolded-page-v1` = `{week, page}`, and never part of the save. Home says "A new page" when one comes out. Finished weeks stay in Back issues, worked out from `save.benefits.case.weeks`, so nothing new is saved. New stories go at the end of `caseweek-story.mjs`.
 
 ## Today's File
 

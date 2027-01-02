@@ -8,7 +8,7 @@ import {coinArt} from './cashart.mjs';
 import {COLORS,OBSTACLES} from './engine.mjs';
 import {lesson,card,encounterKeys} from './training.mjs';
 import {itemArt} from './caseweek-ui.mjs';
-import {caseView,isTough} from './caseweek.mjs';
+import {caseView} from './caseweek.mjs';
 import {describeGoals,scenarioName,attackText} from './objectives.mjs';
 import {conceptLabel} from './futures.mjs';
 import {skillTold} from './crew.mjs';
@@ -23,10 +23,6 @@ const goldArt=c=>'<span class="eb-foil">'+gem(c)+'<i></i></span>';
 /* ---- Marks ---- */
 export function markInfo(s,b,kind){
  if(kind==='coin')return {name:'Coin',text:'Clear it, win the level, keep it.',art:coinArt()};
- if(kind==='item'){
-  const {story}=caseView(s);
-  return {name:cap(story.one),text:'Clear it to read more of this week’s story.',art:itemArt(story.id)};
- }
  const t=b.tiles.find(t=>t?.gilded);
  return {name:'Golden Paper',text:'Match it to keep the shiny one in your Collection.',art:goldArt(t?.c>=0?t.c:0)};
 }
@@ -39,7 +35,6 @@ export function spaceRows(s,b,i,{hints=[],gold=isOpen(s,'gold')}={}){
  const t=b.tiles[i],o=b.obstacles[i],out=[];
  if(hints.includes(i))out.push({name:'Hint',text:hints[0]===hints[1]?'The yellow outline is a good move. Tap it.':'The yellow outline is a good move. Swap the two.',art:'✧'});
  if(t?.coin)out.push(markInfo(s,b,'coin'));
- if(t?.clue)out.push(markInfo(s,b,'item'));
  if(t?.gilded&&gold)out.push({...markInfo(s,b,'gold'),art:goldArt(t.c)});
  if(o){const x=from(o.type);out.push({...x,text:x.text+' '+(o.hp>1?o.hp+' hits left.':'')+(o.color!=null?' Needs '+COLORS[o.color]+'.':'')})}
  if(t?.cargo)out.push(from('cargo'));
@@ -90,7 +85,7 @@ export function controlInfo(el,s,b,{tools=[],practice=false}={}){
  if(a==='head-start')return {name:'Head start',text:'Adds a Rocket and a Popper before your first move.'};
  if(a==='more-moves')return {name:'More moves',text:'Buys '+MOVE_PACK+' more moves for this level. The small number is the price.'};
  if(is('.dk-purse'))return {name:'Coins found',text:'From the coin pieces here. Win the level to keep them.',art:coinArt()};
- if(is('.cw-count')){const v=caseView(s);return {name:cap(v.story.many),text:'Found on this level. You have '+Math.min(v.n,v.total)+' of '+v.total+' for this week’s story.',art:itemArt(v.story.id)}}
+ if(is('.cw-count')){const v=caseView(s);return {name:cap(v.story.many),text:'Found on this level. This week you have '+v.n.toLocaleString('en-US')+(v.done?'.':' of '+v.need.toLocaleString('en-US')+' for the next prize.'),art:itemArt(v.story.id)}}
  if(is('.pz-pal')){const p=company(s);return p&&{name:p.name,text:friendship(s,p.id)+'. Keeps you company and never changes a level. Tap to say hello.'}}
  if(is('.dk-score'))return {name:'Score',text:'Bigger matches and chains score more. Your best one is kept.'};
  if(is('.moves'))return {name:'Moves',text:(b.free?'Your next '+(b.free>1?b.free+' moves are':'move is')+' free. ':'')+'Swaps you have left. Finish with some to spare for more stars.'};
@@ -103,7 +98,5 @@ export function controlInfo(el,s,b,{tools=[],practice=false}={}){
 /* ---- Where it went ---- */
 // The label beside a counter when a mark lands. `left` is what later waves of the same move add.
 export const coinNote=n=>'+'+many(n,'coin');
-export function itemNote(s,b,count){
- const v=caseView(s),n=v.n-Math.max(0,(b.clues||0)-count)*(isTough(b.level)?2:1);
- return v.n>=v.total&&n>=v.total?cap(v.story.many)+': all '+v.total+' found':cap(v.story.one)+' '+Math.max(1,Math.min(n,v.total))+' of '+v.total;
-}
+// The week's item: how far it is to the next prize. Said once on a board.
+export const itemNote=s=>{const v=caseView(s);return cap(v.story.many)+(v.done?'':': '+v.n.toLocaleString('en-US')+' of '+v.need.toLocaleString('en-US'))};

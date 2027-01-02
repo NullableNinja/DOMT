@@ -28,7 +28,8 @@ To keep it clear for a child, gems never turn into coins or coins into gems. A s
 | Beat a new level ending in 5 | 3 |
 | Beat a new boss level | 8 |
 | Finish a world of 50 levels | 20 more |
-| Case of the Week: 18 items, then all 30 | 5 + 5 |
+| Case of the Week: rank 5, then rank 8 | 5 + 5 |
+| Case of the Week: ranks 12, 16, 17, 19, then 22 to 24 | 5 each, then 3 + 3 + 4 |
 | Finish today's goals | 2 |
 
 Past Cases of the Day (2 each) and past weeks with every goal done (6 each) stay credited, though those modes are retiring. Gems never depend on a mode's own progress: the daily part is one function in `dist/gems.mjs`.
@@ -39,9 +40,9 @@ Nothing pays for merely turning up, inviting friends or watching anything.
 
 | Player | New levels a week | Gems a week, once features are open | Range |
 | --- | ---: | ---: | --- |
-| Casual, 3 days | 15 | 38 | 32–45 |
-| Regular, 5 days | 40 | 82 | 72–90 |
-| Keen, daily | 98 | 173 | 158–189 |
+| Casual, 3 days | 15 | 42 | 36–50 |
+| Regular, 5 days | 40 | 97 | 92–112 |
+| Keen, daily | 98 | 194 | 184–214 |
 
 ### What someone who never pays can have
 

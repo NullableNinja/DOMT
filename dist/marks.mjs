@@ -1,14 +1,15 @@
-// The small things that ride on pieces: coins, the week's item and Golden Paper.
+// The small things that ride on pieces: coins and Golden Paper. The week's item used to ride
+// along too. Now it is counted from what a move does, so it only flies to its counter.
 // This decides which kinds a board may carry and which one is explained on it.
 // Marks are decoration. Nothing here draws a random number or moves a piece.
 import {isOpen} from './schedule.mjs';
 import {QUIET} from './labels.mjs';
 
-const FIELD={gold:'gilded',coin:'coin',item:'clue'};
+const FIELD={gold:'gilded',coin:'coin'};
 export const KINDS=Object.keys(FIELD),MAX_KINDS=2;
 // Said once for each kind, and kept in save.seen like every other first-time tip.
 export const seenKey=kind=>'mark-'+kind;
-export const MARK_KEYS=KINDS.map(seenKey);
+export const MARK_KEYS=[...KINDS,'item'].map(seenKey);
 const known=(s,kind)=>!!s.seen?.[seenKey(kind)];
 // Golden Paper counts quietly until it is introduced, and nobody sees it until then.
 const visible=(s,kind)=>kind!=='gold'||isOpen(s,'gold');
@@ -38,4 +39,4 @@ export function markDue(s,b){
 export function told(s,b,kind){s.seen??={};s.seen[seenKey(kind)]=true;b.told=kind}
 // Gone before anybody could have read it. It comes back after the move.
 export function untold(s,kind){delete s.seen[seenKey(kind)]}
-export const validTold=x=>KINDS.includes(x);
+export const validTold=x=>KINDS.includes(x)||x==='item';
