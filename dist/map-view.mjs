@@ -37,7 +37,7 @@ export function mountMap(root,s,{draw,mate='',extras='',stands=[],calm=false,dec
  let from=memory.place,was=memory.highest||s.highest;
  if(from==null||from>place||was>s.highest){from=place;was=s.highest}
  const fresh=memory.top!=null&&top>memory.top; // A new storey has to unfold first.
- let pending=(from!==place||fresh)&&!calm,base=memory.base,n,S,W,roofH,groundH,frame=0,quiet=0,ahead=0,off=false,run=0;
+ let pending=(from!==place||fresh)&&!calm,base=memory.base,n,S,W,roofH,groundH,frame=0,quiet=0,ahead=0,turn=false,off=false,run=0;
  if(!pending){from=place;was=s.highest}
  pip.innerHTML='<span>'+mate+'</span>';
 
@@ -82,7 +82,8 @@ export function mountMap(root,s,{draw,mate='',extras='',stands=[],calm=false,dec
   // The neighbors follow one at a time, after the picture is there, so a fast flick never does all the
   // work at once. Once both stand there is nothing left to do, and the map rests until somebody scrolls.
   const next=()=>[hi+1,lo-1].find(w=>w>=base&&w<=top&&!shown.has(w));
-  if(!busy&&next()!=null)build(next());
+  if(turn&&!busy&&next()!=null)build(next());
+  turn=false;
   for(const [w,el] of shown)if((w<lo-1||w>hi+1)&&!el.contains(document.activeElement)){el.remove();shown.delete(w)}
   const mid=Math.max(base,Math.min(top,Math.floor(heightNow())));
   if(api.world!==mid){api.world=mid;if(pill)pill.querySelector('span').textContent=count(mid+1);clearTimeout(quiet);quiet=setTimeout(()=>{if(!off)onWorld?.(mid)},700)}
@@ -93,9 +94,11 @@ export function mountMap(root,s,{draw,mate='',extras='',stands=[],calm=false,dec
   sign(roof.firstChild,roofH);
   const y=roofH+n*S-(heightOf(place)-base)*S-Y;
   back?.classList.toggle('off',y>P.top-20&&y<H-P.bottom+10);
-  clearTimeout(ahead);if(next()!=null)ahead=setTimeout(queue,90);
+  if(next()!=null)soon();
  }
  const queue=()=>{frame||=requestAnimationFrame(()=>{frame=0;if(!off&&root.isConnected)sync()})};
+ // Counted from the first picture on. On a slow phone a plain timer is over before anything can be seen.
+ const soon=()=>{if(!ahead)ahead=requestAnimationFrame(()=>{ahead=setTimeout(()=>{ahead=0;turn=true;queue()},60)})};
  const onScroll=()=>{Y=box.scrollTop;memory.u=heightNow();queue()};
 
  const later=[];
@@ -161,7 +164,7 @@ export function mountMap(root,s,{draw,mate='',extras='',stands=[],calm=false,dec
   e.preventDefault();focusPlace(...go);
  };
  const api=live={world:null,
-  stop(){if(off)return;off=true;cancelAnimationFrame(run);cancelAnimationFrame(frame);clearTimeout(quiet);clearTimeout(ahead);watch?.disconnect();size.disconnect();if(live===api)live=null},
+  stop(){if(off)return;off=true;cancelAnimationFrame(run);cancelAnimationFrame(frame);clearTimeout(quiet);watch?.disconnect();size.disconnect();if(live===api)live=null},
   here(){scrollToU(heightOf(place))},
   toWorld(w){w=Math.max(0,Math.min(top,w));const u=w===worldAt(place)?heightOf(place):w+.45;if(w<base||w>=base+n){rebase(w);layout();put(u);return}scrollToU(u)},
   toLevel(l){const p=placeOf({kind:'level',id:l}),w=worldAt(p);if(w<base){rebase(w);layout()}put(heightOf(p));focusPlace(p,1)},
