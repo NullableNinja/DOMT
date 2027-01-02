@@ -57,10 +57,11 @@ import {stampsFor,landStamp,keepStamp,clearStamp,closeCall,HOLD} from './last-st
 import {LIMIT,pace,openTotal,setTotal,closeTotal} from './spare-show.mjs';
 import {playBar} from './event-bar.mjs';
 import {overWords,overSlip,firstWords,firstSlip} from './race-ui.mjs';
-import {showCoins,flyCoin,endCoins,coinsFly,keepGlint} from './coin-show.mjs';
+import {showCoins,flyCoin,endCoins,coinsFly,keepGlint,createFountain,fountainOf,shareOut} from './coin-show.mjs';
+import {warmCoins} from './coin-face.mjs';
 import {createPayoff,countUp,flyGifts} from './payoff.mjs';
 import {notesOf} from './payoff-sounds.mjs';
-import {sparePay,coinsOf} from './spare-coins.mjs';
+import {sparePay} from './spare-coins.mjs';
 import {fallOf,bossFall} from './boss-fall.mjs';
 import {glumMate} from './glum.mjs';
 import {seatNote,keepSeated} from './desk-note.mjs';
@@ -534,15 +535,23 @@ function purse(s){
 }
 // Coins for spare moves join the purse of the level, which appears with the first one if there was none.
 let spareCoins=0;
-function addSpare(worth,i,flying){
+function addSpare(worth){
  if(!worth)return;
  // With large text the line may be folded away, and nothing under it may jump now.
  if(!$('purse')&&document.querySelector('.dk-line')?.offsetHeight)document.querySelector('.dk-line .dk-score')?.insertAdjacentHTML('beforebegin','<span class="dk-purse" id="purse">'+coin+'<b>0</b></span>');
  const el=$('purse'),b=el?.querySelector('b');if(!b)return;
- if(flying)flyCoins({},'purse',Array(Math.min(3,worth)).fill(i),coin,true);
- // Counted when it arrives, so that several can be on their way.
- const show=()=>{spareCoins+=worth;b.textContent=+b.textContent+worth;el.setAttribute('aria-label',b.textContent+' coins found');again(el,'bump')};
- flying?setTimeout(show,430):show();
+ spareCoins+=worth;b.textContent=+b.textContent+worth;el.setAttribute('aria-label',b.textContent+' coins found');again(el,'bump');
+}
+// The goals are done, so their card turns over and shows what the spare moves bring.
+function rewardCard(pay){
+ const at=$('hud')?.querySelector('.targets')?.getBoundingClientRect();if(!at?.width||!pay)return null;
+ // Measured before anything is added, so the page is laid out once.
+ const cell=$('board').querySelector('.cell')?.getBoundingClientRect().width||40;
+ $('hud').classList.add('paying');
+ const el=document.createElement('div');el.className='cs-reward';el.setAttribute('aria-hidden','true');el.style.cssText='left:'+at.left+'px;top:'+at.top+'px;width:'+at.width+'px;height:'+at.height+'px';
+ el.innerHTML='Reward<span>'+coin+'</span><b>0</b>';document.body.append(el);el.animate([{transform:'perspective(600px) rotateX(-92deg)'},{transform:'perspective(600px) rotateX(12deg)',offset:.7},{transform:'none'}],{duration:340,easing:'ease-out'});
+ const fountain=createFountain({card:el,icon:el.querySelector('span'),number:el.querySelector('b'),pay,size:Math.round(Math.min(58,Math.max(34,cell*1.05))),clink:k=>payoff.sting('clink',k),buzz});
+ return {el,fountain};
 }
 function fillPurse(f){
  const slow=firstTime($('board'),'coin');
@@ -833,7 +842,7 @@ function initialize(){
   else delete save.journey.superConfetti;
  }
  if(save.day?.bonus)save.day.bonus=save.day.bonus.replace(' scraps',' coins');
- const wallet=document.querySelector('.currency .wallet-coin');if(wallet){wallet.innerHTML=coin;keepGlint(purseButton,()=>bossMotion()&&!document.hidden&&tab!=='play'&&$('modal').hidden&&!coinsFly()&&seen(purseButton()))}
+ const wallet=document.querySelector('.currency .wallet-coin');if(wallet){wallet.innerHTML=coin;setTimeout(warmCoins,2600);keepGlint(purseButton,()=>bossMotion()&&!document.hidden&&tab!=='play'&&$('modal').hidden&&!coinsFly()&&seen(purseButton()))}
  for(const k of ['seen','certified','finds','records','stamps'])save[k]??={};
  // A player who has never touched the old opening board gets the new lesson.
  if(save.journey?.level===1&&!save.journey.turn&&!save.journey.score&&!save.journey.introduced&&!save.journey.opening)save.journey=null;
@@ -1919,19 +1928,20 @@ async function playSpare(show,before,rung=false){
  let skip=false,wake;const skipped=new Promise(r=>{wake=r}),wait=ms=>skip?null:Promise.race([sleep(ms),skipped]);
  const cover=document.createElement('button');cover.className='pts-skip';cover.innerHTML='<span>Tap to skip</span>';
  cover.addEventListener('click',()=>{skip=true;wake()},{once:true});shell.append(cover);
- const beat=pace(show.frames),from=show.score-show.bonus,late=performance.now()+LIMIT-beat.end;let total;
+ const beat=pace(show.frames),from=show.score-show.bonus,late=performance.now()+LIMIT-beat.end;let total,reward=null;
  try{
+  reward=rewardCard(pay);
   if(!rung)payoff.sting('easy');total=openTotal(shell,show.moves);
   let prior=before,wave=-1,moves=before.moves;
   // Each spare move leaves the counter as a paper dart and turns into a power where it lands.
-  const gifts=show.frames.filter(f=>f.kind==='gift'),coins=coinsOf(gifts.length,pay);
+  const gifts=show.frames.filter(f=>f.kind==='gift'),waves=show.frames.filter(f=>f.kind==='clear').map(f=>f.powerFX?.filter(x=>x.type!=='cut').length||0),shares=shareOut(fountainOf(pay),waves);
   await flyGifts({count:gifts.length,intro:beat.intro,gap:beat.gift,wait,stopped:()=>skip||!shell.isConnected,
    from:()=>$('hud')?.querySelector('.moves'),to:k=>board.querySelector('[data-i="'+gifts[k].i+'"]'),
    leave(k){moves=gifts[k].state.moves;renderHUD({...prior,moves})},
    land(k){
     const f=gifts[k];renderHUD({...f.state,moves});renderBoard(f.state);
     board.querySelector('[data-i="'+f.i+'"]')?.classList.add('gifted');
-    popPoints({indices:[f.i],state:f.state},prior,shell,true,null,{show:true});setTotal(total,f.state.score-from);payoff.gift(k,gifts.length,coins[k]>0);addSpare(coins[k],f.i,true);prior=f.state;
+    popPoints({indices:[f.i],state:f.state},prior,shell,true,null,{show:true});setTotal(total,f.state.score-from);payoff.gift(k,gifts.length);prior=f.state;
    }});
   for(const frame of show.frames){
    if(skip||!shell.isConnected||performance.now()>late)break;
@@ -1944,13 +1954,18 @@ async function playSpare(show,before,rung=false){
      buzz(30);music.powers(frame.powerFX,on,plan);frame.hits=plan;playPowers(frame.powerFX,board,shell,gem,on,plan);rest=share-plan.first;await wait(plan.first)
     }
     if(skip)break;
+    if(reward&&shares[wave])reward.fountain.burst(frame.powerFX.filter(x=>x.type!=='cut').map(x=>{const r=board.children[x.i].getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2,wait:frame.hits?.wait(x.i)||0}}),shares[wave]);
     if(frame.purse)fillPurse(frame);if(frame.itemCount)fillItems(frame);playFrame(frame,board,shell,gem,on,prior,frame.hits);popPoints(frame,prior,shell,true,null,{show:true});setTotal(total,frame.state.score-from);music.match(frame,prior);
     await wait(rest);renderHUD(frame.state);renderBoard(frame.state,frame);handOver(shell);
    }else{const ms=beat.fall(Math.max(0,wave));renderBoard(frame.state,frame,ms+beat.clear(wave+1)/2);renderHUD(frame.state);await wait(ms)}
    prior=frame.state;
   }
   if(!skip&&shell.isConnected){renderHUD(show.state);renderBoard(show.state);closeTotal(total,show.bonus);sound('goal');buzz([12,24,18]);await wait(beat.end)}
- }finally{cover.remove();total?.remove()}
+ }finally{
+  cover.remove();total?.remove();
+  // The sum stands still for a moment under the sheet that comes, and then the card is gone.
+  if(reward){reward.fountain.end();setTimeout(()=>reward.el.remove(),260);$('hud')?.classList.remove('paying')}
+ }
 }
 function finalize(weekFiled=false){
  const s=state();
