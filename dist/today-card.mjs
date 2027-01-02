@@ -1,4 +1,4 @@
-// How Today's File looks: a card for any page, a row for the punch clock, and a few words.
+// How Today's File looks: a card for Events, and a few words.
 import {starsFor} from './progress.mjs';
 import {coinArt} from './cashart.mjs';
 import {winSheet} from './desk.mjs';
@@ -29,11 +29,6 @@ export function fileCard(s,day){
  return '<article class="ev-card tf-card" data-event="file"><div class="tf-look">'+thumb(b)+'</div><div class="tf-text"><small>'+fileName(day)+'</small><h3>Today’s File</h3><p>'+line+'</p>'+
   (v.won||old?'':'<p class="tf-pay">'+coinArt()+'<span><b>'+FILE_PAY+' coins</b> for solving it</span></p>')+solvedText(v.solved)+'</div>'+
   '<div class="tf-do">'+(v.won?passButton(myLink(s,v)):'')+'<button class="ev-go plain" data-action="start-daily">'+(old||v.going?'Continue':v.won?'Play again':'Play')+'</button></div></article>';
-}
-// The same in one row, for the punch clock's card.
-export function fileRow(s,day){
- const v=fileView(s,day),going=v.going||oldCase(s,day);
- return '<button class="pc-case tf-row" data-action="'+(v.won?'events':'start-daily')+'"><span class="tf-look">'+fileThumb(day)+'</span><span><b>Today’s File</b><small>'+(v.won?starText(v.stars)+' · '+toSpare(v.spare):going?'Half done':'One small puzzle · '+FILE_PAY+' coins')+'</small></span></button>';
 }
 // After a win. Going on is the big button, and another go or a friend are there for who wants them.
 export function fileWin(s,b,mate,score){

@@ -34,7 +34,7 @@ const make=(highest,extra={})=>{const s={coins:0,highest,stars:Object.fromEntrie
  const p=make(300);p.benefits.week={[6*400+2]:{best:0,cleared:3}};prepEvents(p);assert.deepEqual([...pinsWon(p)],[2]);assert.equal(pinNext(p),0);
  let owned=ownedItems(p),seen=[];for(let d=0;d<30;d++){countGoals(p,all,day+d);owned=queueFinds(p,owned);if(p.rewards?.waiting){seen.push([d+1,p.rewards.waiting[0]]);p.rewards={}}}
  assert.deepEqual(seen,[[5,'pins-0'],[10,'pins-1'],[15,'pins-3'],[20,'pins-4'],[25,'pins-5']]);assert.equal(countSet(p,'pins').found,6);assert.equal(claimSet(p,'pins'),'1 Crosscut');
- const ids=fileEntries({...p,stars:make(3000).stars}).map(x=>x.id);assert.equal(ids.length,SCENES.length);assert.match(redlineFile(p,()=>''),/Weekends/);
+ const ids=fileEntries({...p,stars:make(4001).stars}).map(x=>x.id);assert.equal(ids.length,SCENES.length);assert.match(redlineFile(p,()=>''),/Weekends/);
 }
 // A find from Redline offers his scene once, then stays a plain find.
 {const s=make(56),now=ownedItems(s),before=new Set(now);before.delete('races-1');queueFinds(s,before,now);assert.equal(nextFind(s),'races-1');

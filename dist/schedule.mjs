@@ -7,6 +7,8 @@ export const SCHEDULE=[
  ['tools',7,'Desk tools'],
  ['payday',11,'Payday'],
  ['card',13,'Punch clock'],
+ // Where stamps are kept. Bonus stages need no feature to be open. The first follows level 15.
+ ['stamps',16,'Stamps'],
  ['staff',22,'Coworkers'],
  ['goals',31,'Today’s goals'],
  // The Shredder's old place and its old save key. It opens the Case of the Week.

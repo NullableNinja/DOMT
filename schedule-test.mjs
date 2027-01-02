@@ -80,7 +80,7 @@ for(const spaced of [false,true]){
 
 // Honest labels: a feature never opens before the level its tab shows.
 {const s=load(base(4));s.schedule={open:{}};
- assert.equal(opensAt(s,'daily')>=86,true);assert.match(opensText(s,'daily'),/^Opens at level \d+$/);
+ assert.equal(opensAt(s,'file'),45);assert.match(opensText(s,'file'),/^Opens at level \d+$/);
  assert.equal(closedFeature(s,{action:'hq'}).id,'hq');assert.equal(closedFeature(s,{action:'eb-open',view:'gold'}).id,'gold');
  assert.equal(closedFeature(s,{action:'settings'}),null);assert.equal(closedFeature(s,{action:'jump'}),null);
  const doors=thingsPage(s,draw)+staffDoors(s,draw);assert.equal(doors.match(/dr later/g).length,7);assert.match(doors,/Collection<\/b><small>Opens at level \d+</);

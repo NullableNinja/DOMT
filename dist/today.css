@@ -1,4 +1,4 @@
-/* Today's File: the card, the punch clock's row, and the same board seen on a friend's link. */
+/* Today's File: the card, and the same board seen on a friend's link. */
 .tf-card{display:grid;grid-template-columns:112px minmax(0,1fr);gap:12px 14px;align-items:center;padding:14px}
 .tf-look{display:block;flex:none;padding:7px;border-radius:5px;background:#fffaf0;box-shadow:0 2px 0 var(--edge),0 0 0 1.5px var(--edge)}
 .tf-card .tf-look{rotate:-3deg}
@@ -10,7 +10,6 @@
 #app .tf-card .tf-count{font-size:14px;color:var(--dye2)}
 .tf-do{grid-column:1/-1;display:flex;gap:10px}#app .tf-do .ev-go{flex:1}
 #app .tf-do .pf-send{display:grid;place-content:center;justify-items:center;gap:1px;min-width:76px;min-height:50px;padding:0 8px;border:0;border-radius:12px;background:var(--sheet2);color:var(--dye);box-shadow:0 3px 0 var(--edge)}
-#modal .tf-row>.tf-look{width:52px;padding:4px}.tf-row b{display:block}
 .pf-same{display:flex;align-items:center;gap:14px;padding:12px;border-radius:12px;background:var(--sheet2);color:var(--dye)}.pf-same .tf-look{width:84px}
 #modal .pf-same p{flex:1;font-size:16px;line-height:1.35;text-align:left;color:inherit}
 #modal .pf-day{font-size:15px;font-weight:800;opacity:.85}
