@@ -48,7 +48,7 @@ export function placePowers(b,powers){
 // A new level that opens part way up the ladder. Called once, as the board is dealt, while the
 // board before it is still in the save. Only the first try brings a power: retries start plain.
 export function dealLadder(s,b){
- if(b?.status!=='playing'||s.mode!=='journey'||s.stars[b.level]||b.turn||b.streakStart||!roomFor(b)||!isOpen(s,'streak'))return null;
+ if(b?.status!=='playing'||s.mode!=='journey'||s.stars[b.level]||b.turn||b.streakStart||!isOpen(s,'streak'))return null;
  const last=s.journey,power=powerAt(s.streak||0);
  if(!power||last&&last!==b&&last.level===b.level&&(last.turn>0||last.status!=='playing'))return null;
  const spots=placePowers(b,[power]);
@@ -60,10 +60,17 @@ export function popStart(board,b){
  if(b.streakStart&&!b.turn)b.tiles.forEach((t,i)=>{if(t?.p==='row')board?.querySelector('[data-i="'+i+'"]')?.classList.add('gifted')});
 }
 /* ---- Everything a level can start with ---- */
-// A streak, a cup of cocoa, Pip's help and what the player brought share three places, so no mix
-// of them makes a level trivial. boost-report.mjs measures the fullest boards.
-export const PLACES=3;
-// [power, where it came from], in the order they were put down.
-export const startPowers=b=>[...(b.assisted===5?[['row','help']]:[]),...(b.streakStart?[['row','streak']]:[]),...(b.cocoa?[['bomb','cocoa']]:[])];
+// All limits are here, for a later budget of help to take over. Free gifts do not add up: a cup of
+// cocoa turns a free Rocket into UPGRADE and only brings its own Popper when there is none. What
+// is free takes a place from what a player may bring. boost-report.mjs measures the fullest boards.
+export const PLACES=2,UPGRADE='kite';
+export function roomFor(b){
+ const free=Math.min(1,startPowers(b).length)+(b.superConfetti?1:0);
+ return Math.max(0,PLACES-free-broughtTo(b).length);
+}
+// [power, where it came from], in the order they were put down. Never more than one is free.
+export const startPowers=b=>{
+ const from=b.streakStart?'streak':b.assisted===5?'help':'';
+ return b.cocoa?[from?[UPGRADE,'both']:['bomb','cocoa']]:from?[['row',from]]:[];
+};
 export const broughtTo=b=>b.brought||(b.headStart?['row','bomb']:[]);
-export const roomFor=b=>Math.max(0,PLACES-startPowers(b).length-broughtTo(b).length);

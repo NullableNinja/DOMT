@@ -16,7 +16,7 @@
 .co-stage .co-art{width:112px;height:133px}
 .co-gives{position:absolute;left:calc(50% + 46px);bottom:0;width:58px;height:58px;transform:rotate(10deg)}
 .co-gives>*{width:100%!important;height:100%!important;margin:0!important}
-#modal .co-sheet>h2{margin:0;font-size:clamp(21px,6.4vw,26px);white-space:nowrap}#modal .co-sheet>p{margin:0;font-size:17px;line-height:1.35;text-wrap:balance}
+#modal .co-sheet>h2{max-width:none;margin:0;padding-inline:12px;font-size:clamp(18px,5.8vw,26px);white-space:nowrap}#modal .co-sheet>p{margin:0;font-size:17px;line-height:1.35;text-wrap:balance}
 #modal .co-sheet>.co-fine{font-size:15px}
 #modal .co-sheet>button{width:100%;margin:4px 0 0}
 /* ---- On the board ---- */

@@ -69,8 +69,9 @@ for(const way of ['pay','saver']){
 // A save from before the ladder: a lost board with an empty ball can still be paid back in full.
 {const s=fresh(147,{streak:0,coins:500}),b=deal(s);Object.assign(b,{status:'lost',moves:0,rewarded:true,lostStreak:14});
  s.journey=buyMoves(s,b,extendBoard);assert.equal(s.streak,14);assert.equal(s.journey.superConfetti,true)}
-// What a player brings stacks on the one streak power, never past three in all.
-{const s=fresh(147,{streak:6,rewards:{helpers:{row:[2,0],bomb:[1,0]}}});const b=deal(s);assert.ok(bringAlong(s,b,['row','bomb']));assert.equal(powers(b),[powers(makeLevel(147)),'bomb','row','row'].filter(Boolean).sort().join());assert.ok(!canBring(s,b));await trip(s)}
+// A player may bring one thing beside the one streak power, and nothing once the ball is lit.
+{const s=fresh(147,{streak:6,rewards:{helpers:{row:[2,0],bomb:[1,0]}}});const b=deal(s);assert.ok(bringAlong(s,b,['bomb']));assert.equal(powers(b),[powers(makeLevel(147)),'bomb','row'].filter(Boolean).sort().join());assert.ok(!canBring(s,b));await trip(s)
+ const t=fresh(147,{streak:12,coins:900});assert.ok(!canBring(t,deal(t)))}
 // Files that could not have come from the game are refused.
 for(const bad of [s=>s.journey.streakStart=1,s=>s.journey.streakStart=false,s=>s.journey.lostCaught=2,s=>s.rewards={caught:9},s=>s.rewards={caught:-1}]){
  const s=fresh(147,{streak:4});deal(s);bad(s);await assert.rejects(trip(s))}

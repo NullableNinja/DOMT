@@ -26,23 +26,28 @@ Shelves open at 9 (tools, papers, outfits), 30, 50, 70, 90, 110 and 130. Monthly
 
 ## Bring along and hot cocoa
 
-`boost-report.mjs` plays every odd level from 41 to 399, 40 times for each start, with the seeded player.
+The limits are in `roomFor()` in `dist/ladder.mjs`, so a budget for all help can replace them in one place.
 
-| Start | Wins | More than nothing | Coins |
-|---|---:|---:|---:|
-| Nothing | 83.9% | | |
-| Popper, from cocoa | 85.6% | +1.7 | free |
-| Rocket, from a streak of 5 | 85.9% | +2.0 | free |
-| Streak Rocket and cocoa | 89.0% | +5.1 | free |
-| Streak of 10 and cocoa | 90.3% | +6.4 | free |
-| Rocket and Popper | 89.0% | +5.1 | 60 |
-| Confetti | 93.4% | +9.5 | 75 |
-| All three | 95.4% | +11.5 | 135 |
-
+- A board has two places. Anything free takes one and a lit ball takes another. What is left is for the player.
+- Free gifts do not add up. Cocoa turns a streak's Rocket into a Cutting Kite. Without a streak it brings a Popper.
 - A Rocket or a Popper costs 30, a third of a level's pay. Both together cost what a Head start did. Old Head starts became one of each.
-- Confetti is the tool from under the board, at its price. Used before the first move it is no stronger than used later. Bringing one to every level takes most of a level's pay.
-- All three cost more than a level pays, so nobody can do that on every level.
-- A board starts with three at most, counting Pip's help, a streak, cocoa and what was brought.
-- Cocoa comes from every second boss from level 50, one cup a day at most, and is never for sale. Ten minutes of play is about 8 wins. Over a campaign it moves the win rate by about 1 point, and about 4 tries in 10 are warm.
-- Bosses gain more, in 36 bosses from 50 to 400: 73.1% with nothing, 81.0% with cocoa, 87.5% with a streak of 10 and cocoa, 88.9% with Confetti, 93.8% with all three.
-- With a cup from every boss, 7 to 9 tries in 10 were warm. That is a rule, not a gift.
+- Confetti is the tool from under the board, at its price. Used before the first move it is no stronger than used later.
+- Cocoa comes from every second boss from level 50, one cup a day at most, and is never for sale. Ten minutes of play is about 8 wins. About 4 tries in 10 are warm. With a cup from every boss it was 7 to 9 in 10, which is a rule and not a gift.
+
+Win rates of the seeded player with Pip's two extra moves, and no coworker, skill or equipment (`boost-report.mjs`):
+
+| Start | Levels 41-399 | Bosses 50-400 | Coins |
+|---|---:|---:|---:|
+| Nothing | 83.9% | 73.1% | |
+| Popper, from cocoa | 85.6% | 81.0% | free |
+| Rocket, from a streak of 5 | 85.9% | 81.1% | free |
+| Kite, from a streak of 5 and cocoa | 88.9% | 83.3% | free |
+| Rocket and Super Confetti, from a streak of 10 | 87.8% | 83.5% | free |
+| Kite and Super Confetti, from a streak of 10 and cocoa | 90.2% | 85.4% | free |
+| Rocket and Popper | 89.0% | 85.6% | 60 |
+| Confetti | 93.4% | 88.9% | 75 |
+| Popper and Confetti | 94.1% | 91.8% | 105 |
+
+Rows come from samples of different size, 2,700 to 7,200 games each, 540 to 1,440 on bosses. Take one or two points off or on. In the smaller samples a Popper alone gained nothing on ordinary levels, so its worth there is 0 to 2 points.
+
+With a coworker, skills and equipment the same player already wins nearly every first try (99 to 100% in 120 tries at each of levels 61 and 151), so neither cocoa nor the tray can change that number until the help itself is budgeted.

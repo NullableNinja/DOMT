@@ -54,4 +54,4 @@ export function carryOver(s,was,b){
  for(const id of had)if(inTools(id))s.boosts.prism++;else (((s.rewards??={}).helpers??={})[id]??=[0,0])[0]++;
 }
 export const validBrought=b=>b.brought===undefined||Array.isArray(b.brought)&&b.brought.length>0&&!b.headStart&&
- new Set(b.brought).size===b.brought.length&&b.brought.every(id=>BRING.includes(id))&&startPowers(b).length+b.brought.length<=PLACES;
+ new Set(b.brought).size===b.brought.length&&b.brought.every(id=>BRING.includes(id));

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {FULL,FIRST,MINUTES,validCocoa,keepsCocoa,prepCocoa,cups,isWarm,minutesLeft,giveCup,drink,serve,keepStart,cool,cooling,countWin,tellEnd} from './dist/cocoa.mjs';
 import {cupArt,cupButton,cupMark,cupSheet,startsWith} from './dist/cocoa-ui.mjs';
-import {PLACES,roomFor,startPowers} from './dist/ladder.mjs';
+import {UPGRADE,roomFor,startPowers} from './dist/ladder.mjs';
 import {init,prepBoard,finishBoard} from './dist/progress.mjs';
 import {prepBenefits,openCase} from './dist/benefits.mjs';
 import {prepareExtras} from './dist/overtime.mjs';
@@ -46,10 +46,16 @@ for(let level=61;level<=400;level++){
  if(level%15===1){assert.deepEqual((await trip(s)).journey.tiles,b.tiles);const m=suggest(b);assert.ok(move(b,m.a,m.b).valid)}
 }
 assert.ok(skipped<4,skipped+' levels without room');
-// Retries get one too, where a streak's Rocket is only for the first try. Never more than three.
-{const s=fresh(147,{streak:12,cocoa:{...CUP,used:1,left:FULL,run:0}});let b=deal(s);assert.deepEqual(startPowers(b),[['row','streak'],['bomb','cocoa']]);assert.equal(roomFor(b),PLACES-2);assert.equal(b.superConfetti,true);
- end(s,'lost');b=deal(s);assert.deepEqual(startPowers(b),[['bomb','cocoa']]);
- s.journey=null;b=makeLevel(147);b.assisted=5;b.streakStart=true;b.cocoa=true;assert.equal(roomFor(b),0);}
+// On a streak the Rocket becomes the better piece, where it lies. The two never add up, and a
+// restart or an unstarted board gives the same. Retries start with a Popper, as the streak is for first tries.
+for(const streak of [6,12])for(let level=61;level<=400;level+=3){
+ const warm=x=>fresh(level,{streak,...x}),s=warm({cocoa:{...CUP,used:1,left:FULL,run:0}}),b=deal(s),p=deal(warm({})),at=p.tiles.findIndex((t,i)=>t?.p==='row'&&!makeLevel(level).tiles[i]?.p);
+ if(at<0)continue;
+ assert.deepEqual(startPowers(b),[[UPGRADE,'both']]);p.tiles[at].p=UPGRADE;assert.deepEqual(b.tiles,p.tiles);assert.equal(roomFor(b),streak===12?0:1);assert.deepEqual(deal(s).tiles,b.tiles);if(level%30===1)await trip(s);
+}
+{const s=fresh(147,{streak:12,cocoa:{...CUP,used:1,left:FULL,run:0}});let b=deal(s);end(s,'lost');b=deal(s);assert.deepEqual(startPowers(b),[['bomb','cocoa']]);assert.equal(roomFor(b),1);
+ // What the player brought first keeps its place. A full board lets the cup wait.
+ const t=fresh(147,{cocoa:{...CUP}});b=deal(t);b.brought=['row','bomb'];drink(t);assert.equal(serve(t,b),null);assert.ok(!cooling(t,b));}
 // A level started in time keeps it, and bought moves do too. A level begun before the cup does not change.
 {const s=fresh(147,{coins:900,cocoa:{...CUP,used:1,left:500,run:0}});deal(s);assert.ok(cool(s,1000));assert.equal(s.journey.cocoa,true);assert.equal(deal(s).cocoa,true,'also when restarted before a move');
  assert.equal(tellEnd(s),null,'not over a board');end(s,'lost');s.journey=buyMoves(s,s.journey,extendBoard);assert.equal(s.journey.cocoa,true);

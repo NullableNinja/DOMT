@@ -5,25 +5,25 @@ import {coinArt} from './cashart.mjs';
 import {BRING} from './catalog.mjs';
 import {ordinary} from './spend.mjs';
 import {isOpen} from './schedule.mjs';
-import {PLACES,roomFor} from './ladder.mjs';
+import {roomFor} from './ladder.mjs';
 import {minutesLeft} from './cocoa.mjs';
 import {ownedOf,priceOf,onBoard,canBring,canPick,canReach,costOf,nextTry,bringAlong} from './bring.mjs';
 
 const NAMES={row:['Rocket','Clears a row'],bomb:['Popper','Clears a square'],prism:['Confetti','Clears one color']};
-const FROM={streak:'Streak',help:'From Pip',mine:'Packed'};
+const FROM={streak:'Streak',both:'Streak + cocoa',cocoa:'Cocoa',help:'From Pip',mine:'Packed'};
 const fmt=n=>n.toLocaleString('en-US');
 const bag='<svg class="br-bag" viewBox="0 0 60 60" aria-hidden="true"><g transform="rotate(14 38 22)"><path d="M38 2q9 8 7 24H31Q29 10 38 2z" fill="#fff2d4"/><path d="M38 2q5 4 6.400 10H31.600Q33 6 38 2z" fill="#ff5a52"/><circle cx="38" cy="17" r="3.600" fill="#1f7fb8"/></g><path d="M9 25h42l-3 30a3 3 0 0 1-3 3H15a3 3 0 0 1-3-3z" fill="#8a4f16"/><path d="M9 22h42l-3 30a3 3 0 0 1-3 3H15a3 3 0 0 1-3-3z" fill="#e8a13c"/><path d="M9 22l5-4 5 4 5-4 6 4 5-4 6 4 5-4 5 4-.7 6H9.700z" fill="#ffd07a"/><path d="M30 31l2.600 5.300 5.900.8-4.300 4.100 1 5.800-5.200-2.800-5.200 2.800 1-5.800-4.300-4.100 5.900-.8z" fill="#fff8ea"/></svg>';
-const place=(s,[id,from])=>'<li class="'+from+'">'+gem(BRING.indexOf(id),id)+'<small>'+(from==='cocoa'?'Cocoa':FROM[from])+'</small></li>';
+const place=(s,[id,from])=>'<li class="'+from+'">'+gem(Math.max(0,BRING.indexOf(id)),id)+'<small>'+FROM[from]+'</small></li>';
 const choice=(s,b,picks,id)=>{
  const on=picks.includes(id),own=ownedOf(s,id),have=onBoard(b).some(([k,from])=>k===id&&from==='mine'),free=on||canPick(s,b,picks,id),[name,does]=NAMES[id],cost=priceOf(id);
  return '<button class="br-pick'+(on?' on':'')+'" data-action="bring-pick" data-id="'+id+'" aria-pressed="'+on+'" aria-label="'+name+'. '+does+'. '+(own?own+' in your desk':cost+' coins')+'"'+(free?'':' disabled')+'>'+gem(BRING.indexOf(id),id)+'<b>'+name+'</b><small>'+does+'</small>'+
   '<em class="'+(own||have?'':'buy')+'">'+(on||have?'✓ Packed':own?'You have '+own:coinArt()+cost)+'</em></button>';
 };
 export function bringSheet(s,b,picks=[]){
- const now=onBoard(b),mine=picks.map(id=>[id,'mine']),cost=costOf(s,picks),open=PLACES-now.length-mine.length;
- const active=[now.some(x=>x[1]==='cocoa')&&minutesLeft(s)?'Cocoa · '+minutesLeft(s)+' min left':'',b.superConfetti?'Super Confetti is on':''].filter(Boolean);
+ const now=onBoard(b),mine=picks.map(id=>[id,'mine']),cost=costOf(s,picks),open=roomFor(b)-mine.length;
+ const active=[b.cocoa&&minutesLeft(s)?'Cocoa · '+minutesLeft(s)+' min left':'',b.superConfetti?'Super Confetti is on':''].filter(Boolean);
  return '<div class="br-sheet"><div class="br-head"><h2>Bring along</h2><span class="br-purse" aria-label="'+fmt(s.coins)+' coins">'+coinArt()+fmt(s.coins)+'</span></div>'+
-  '<p>Up to three to start level '+fmt(b.level)+'.</p>'+
+  '<p>Up to two to start level '+fmt(b.level)+'.</p>'+
   '<ol class="br-places" aria-label="On the board at the start">'+[...now,...mine].map(x=>place(s,x)).join('')+'<li class="empty"><span></span><small>Empty</small></li>'.repeat(Math.max(0,open))+'</ol>'+
   (active.length?'<p class="br-active">'+active.join('<br>')+'</p>':'')+
   '<div class="br-list">'+BRING.map(id=>choice(s,b,picks,id)).join('')+'</div>'+

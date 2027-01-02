@@ -3,6 +3,9 @@
 import {gem} from './art.mjs';
 import {FULL,MINUTES,cups,isWarm,minutesLeft,drink,serve,cool,cooling,tellEnd} from './cocoa.mjs';
 import {onBoard} from './bring.mjs';
+import {powerAt,UPGRADE} from './ladder.mjs';
+import {POWERS} from './engine.mjs';
+import {isOpen} from './schedule.mjs';
 
 const p=(fill,d)=>'<path fill="'+fill+'" d="'+d+'"/>';
 // Cut from paper, with a window so the cocoa shows. `full` is 0 to 1.
@@ -18,6 +21,8 @@ export function cupArt(full=1,warm=full>0){
   p('#ff8178','M5 19h50v6H5z')+p('#fff8ea','M15 30h4l2 28h-3z').replace('/>',' opacity=".55"/>')+'</svg>';
 }
 const some=n=>n===1?'1 minute':n+' minutes',levels=n=>n===1?'1 level':n+' levels';
+// On a streak the Rocket is upgraded instead.
+const onStreak=s=>isOpen(s,'streak')&&!!powerAt(s.streak||0),better=()=>POWERS[UPGRADE];
 const level=s=>s.cocoa?s.cocoa.left/FULL:0;
 // Beside Play on the map. A cup that waits, or the warm one with its time. Nothing otherwise.
 export function cupButton(s){
@@ -33,7 +38,7 @@ const markInside=s=>cupArt(level(s),isWarm(s))+'<b>'+(isWarm(s)?minutesLeft(s)+'
 export function cupSheet(s,gift=false){
  const warm=isWarm(s),n=cups(s);
  return '<div class="co-sheet"><div class="co-stage" aria-hidden="true">'+cupArt(warm?level(s):1,true)+'<span class="co-gives">'+gem(1,'bomb')+'</span></div><h2>'+(warm?'Still warm':gift?'Pip made you cocoa':'Hot cocoa')+'</h2>'+
-  '<p>'+(warm?'<b>'+some(minutesLeft(s))+' left.</b> ':'For '+MINUTES+' minutes of play, ')+(warm?'New':'new')+' levels start with a <b>Popper</b>. Retries too.</p>'+
+  '<p>'+(warm?'<b>'+some(minutesLeft(s))+' left.</b> ':'For '+MINUTES+' minutes of play, ')+(warm?'New':'new')+' levels start with a <b>Popper</b>. Retries too.'+(onStreak(s)?' Your streak’s Rocket turns into a <b>'+better()+'</b>.':'')+'</p>'+
   '<p class="co-fine">It only cools while you play those levels. Stop any time.</p>'+
   (warm?'<button class="primary" data-action="close">Got it</button>'+(n?'<p class="co-fine">'+(n>1?n+' more cups are':'One more cup is')+' waiting.</p>':''):
    '<button class="primary" data-action="cocoa-drink">Drink it now</button><button class="secondary" data-action="close">Save it for later</button>')+'</div>';
@@ -71,7 +76,7 @@ export function createCocoa(g){
     // A level that is dealt but not started gets its Popper now.
     serve(save(),save().journey);g.persist();g.close();g.refresh();g.sound('goal');g.buzz([14,30,20]);
     document.querySelector('.co-cup')?.classList.add('fresh');
-    g.toast('Cheers! New levels start with a Popper.');
+    g.toast('Cheers! New levels start with a '+(onStreak(save())?better():'Popper')+'.');
    }else return false;
    return true;
   },
@@ -79,7 +84,7 @@ export function createCocoa(g){
   given(){fresh=true},
   // After the picture of a finished world, on the map: the one moment the cup speaks first.
   offer(){if(!fresh||!cups(save())||isWarm(save()))return fresh=false;fresh=false;g.modal(cupSheet(save(),true),true,'co-dialog');g.sound('goal');return true},
-  pop(board,b){if(b.cocoa&&!b.turn)b.tiles.forEach((t,i)=>{if(t?.p==='bomb')board?.querySelector('[data-i="'+i+'"]')?.classList.add('gifted')})},
+  pop(board,b){if(b.cocoa&&!b.turn)b.tiles.forEach((t,i)=>{if(t?.p==='bomb'||t?.p===UPGRADE)board?.querySelector('[data-i="'+i+'"]')?.classList.add('gifted')})},
   banner(desk,b){desk.querySelector('.co-with')?.remove();desk.querySelector('.dk-call-sheet')?.insertAdjacentHTML('afterend',startsWith(b))},
   // One line on the win sheet: the end, or how much is left.
   result(root,b){

@@ -5,16 +5,13 @@
 // real rules: a cup at every second boss, one a day at most, retries included, and the streak ladder.
 import {writeFileSync,readFileSync,existsSync} from 'node:fs';
 import {STARTS,playLevel,RULES} from './ladder-report.mjs';
+import {UPGRADE} from './dist/ladder.mjs';
 import {PACE} from './dist/pace.mjs';
 import {FIRST,EVERY,MINUTES} from './dist/cocoa.mjs';
-// free: 0 nothing, 1 streak Rocket, 2 streak Rocket and Super Confetti. The rest is added on top.
-const FREE=[[],['row'],['row']],ADD={none:[],cocoa:['bomb'],row:['row'],prism:['prism'],rowBomb:['row','bomb'],cocoaPrism:['bomb','prism'],all:['row','bomb','prism']};
-const KEYS=[];
-for(const free of [0,1,2])for(const [name,add] of Object.entries(ADD)){
- // Three to a board, and a streak's Rocket is not brought twice.
- if(FREE[free].length+add.length>3||free&&add.includes('row'))continue;
- const key=(free===2?'super':'s'+free)+':'+name;STARTS[key]=[...FREE[free],...add];KEYS.push(key);
-}
+// s0 nothing free, s1 a streak's Rocket, super a Rocket and Super Confetti. Cocoa upgrades the Rocket.
+Object.assign(STARTS,{'s0:none':[],'s0:cocoa':['bomb'],'s0:row':['row'],'s0:prism':['prism'],'s0:rowBomb':['row','bomb'],'s0:bombPrism':['bomb','prism'],
+ 's1:none':['row'],'s1:cocoa':[UPGRADE],'s1:bomb':['row','bomb'],'s1:prism':['row','prism'],'s1:cocoaPrism':[UPGRADE,'prism'],'super:none':['row'],'super:cocoa':[UPGRADE]});
+const KEYS=Object.keys(STARTS).filter(k=>k.includes(':'));
 const [mode,out,...rest]=process.argv.slice(2);
 if(mode==='run'){
  const [runs=40,first=41,last=400,step=2]=rest.map(Number),data=existsSync(out)?JSON.parse(readFileSync(out)):[],t=Date.now();
