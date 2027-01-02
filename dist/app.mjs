@@ -2667,6 +2667,7 @@ document.addEventListener('click',e=>{if(cards.tap(e))return;let b=e.target.clos
   case 'coworker':if(COMP[+b.dataset.id])modal(staffCard(save,+b.dataset.id,creature,BOOST),true,'dk-dialog staff-dialog');break;
   case 'equip':{let i=+b.dataset.id;if(save.companions[i]){save.equipped=i;persist();closeModal();navigate('companions');toast(COMP[i].name+' starts on your next new level.')}break}
   case 'restart-streak':if(save.mode==='journey'&&state().status==='playing'){dropStep(save);begin(state().level)}break;
+  case 'rescue-calm':setClock(false);playBonus(state().bonus,save.mode==='trial',true);break;
   case 'retry':if(state().weekEvent){const w=state();startWeek({action:'week-start',view:w.weekEvent,stage:w.weekStage,practice:Number(w.practiceWeek)});break}
    if(state().benefitDemo){startSample(state().benefitDemo,state().level);break}
    if(state().made){maker.go('play',state().madeLink);break}
