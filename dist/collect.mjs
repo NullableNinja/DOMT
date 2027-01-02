@@ -129,6 +129,9 @@ export function dropFind(s,key){
 const unseen=(s,x,v)=>(s.rewards?.waiting||[]).filter(k=>{const [y,i]=split(k);return y&&setOpen(s,y)&&y.has(s,i)&&(!x||y===x&&(v===undefined||volumeOf(x,i)===v))});
 export const findsUnseen=s=>isOpen(s,'gold')?unseen(s).length:0;
 export function seeSet(s,key){const {id,v}=parseSet(s,key);for(const k of unseen(s,BY_ID[id],v))dropFind(s,k)}
+// Whether a win sheet really shows its medals: win-room.mjs hides what has no room.
+export const medalSaid=root=>[...root.querySelectorAll('.dk-loot>*,.wn-row>*')].some(x=>/medal/i.test(x.textContent)&&x.getClientRects().length>0);
+export function medalsTold(s,names){MEDALS.forEach(([name],i)=>{if(names.includes(name))dropFind(s,'medals-'+i)})}
 export function nextFind(s){
  for(const key of [...(s.rewards?.waiting||[])]){const [x,i]=split(key);if(x&&x.has(s,i))return key;dropFind(s,key)}
  return null;

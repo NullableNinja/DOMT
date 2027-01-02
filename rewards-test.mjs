@@ -10,7 +10,7 @@ import {makeLevel,extendBoard,finale,legalMoves,move} from './dist/engine.mjs';
 import {encodeSave,readSave} from './dist/transfer.mjs';
 import {ballArt,ballButton,ballRow,caughtRow,keepRow} from './dist/ball.mjs';
 import {aboutRow} from './dist/streak-ui.mjs';
-import {SET_IDS,albumPage,setPage,setTop,parseSet,countSet,rewardState,claimSet,rewardsReady,ownedItems,queueFinds,nextFind,dropFind,foundCard,itemTarget,itemCard,findsUnseen,seeSet} from './dist/collect.mjs';
+import {SET_IDS,albumPage,setPage,setTop,parseSet,countSet,rewardState,claimSet,rewardsReady,ownedItems,queueFinds,nextFind,dropFind,foundCard,itemTarget,itemCard,findsUnseen,seeSet,medalSaid,medalsTold} from './dist/collect.mjs';
 import {LOST,lostArt} from './dist/lostart.mjs';
 import {PAPERS,OUTFITS,MOVE_PRICES,movePrice,offersMoves,buyMoves,buy,usePaper,paperOf,owns,ownMoves,validRewards,keepsRewards} from './dist/spend.mjs';
 import {waresPage,wareCard} from './dist/wares.mjs';
@@ -105,6 +105,11 @@ assert.equal(closedFeature(fresh(5,{schedule:{open:{}}}),{action:'collection'})?
  seeSet(s,'stamps-0');assert.deepEqual(s.rewards.waiting,['stamps-12','gold-77']);seeSet(s,'stamps-2');assert.equal(findsUnseen(s),0);assert.equal(nextFind(s),null,'nothing is shown a second time');
  assert.deepEqual([...ownedItems(s)],owned);assert.equal(s.coins,coins);assert.equal(JSON.stringify(s.boosts),boosts);assert.ok(validRewards(s));
  const q=queueFinds(s,new Set(owned));assert.equal(nextFind(s),null);assert.equal(q.size,owned.length)}
+// A medal told on the win sheet is not told again, one without room there waits.
+{const s=fresh(300),names=['First fold'],i=(await import('./dist/medals.mjs')).MEDALS.findIndex(m=>m[0]===names[0]);s.rewards={...s.rewards,waiting:['medals-'+i,'medals-'+(i+1)]};
+ const chip=(text,shown)=>({textContent:text,getClientRects:()=>shown?[1]:[]}),sheet=(...x)=>({querySelectorAll:()=>x});
+ assert.ok(medalSaid(sheet(chip('+1',true),chip('4 new medals',true))));assert.ok(!medalSaid(sheet(chip('4 new medals',false),chip('+1',true))));assert.ok(!medalSaid(sheet()));
+ medalsTold(s,names);assert.deepEqual(s.rewards.waiting,['medals-'+(i+1)]);assert.ok(s.medals)}
 // Features nobody has met stay quiet.
 {const s=fresh(12,{schedule:{open:{}}}),seen=ownedItems(s);s.medals={...s.medals,0:true};queueFinds(s,seen);assert.equal(s.rewards,undefined);assert.equal(dies.length,6)}
 // A win with bought moves files one star and still counts toward the ball.
