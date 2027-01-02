@@ -1,0 +1,12 @@
+level,kind,rule,moves,win_rate,median_left,wins_with_3_or_fewer_left,median_seconds,hint_moves
+6001,first,tracing,10,0.975,0.250,0.836,38.61,8
+6002,gentle,tracing,9,0.915,0.182,1.000,37.53,8
+6004,gentle,tracing,27,0.860,0.379,0.087,76,15
+6007,gentle,tracing,21,0.865,0.348,0.133,68.53,16
+6251,first,tracing,17,0.975,0.316,0.123,56.81,10
+6427,normal,tracing,8,0.810,0.300,0.704,29.94,5
+6501,first,behind,18,0.945,0.400,0.143,62.31,6
+6502,gentle,behind,28,0.900,0.467,0.083,87.27,7
+6504,gentle,behind,26,0.895,0.393,0.128,92.74,10
+6507,gentle,behind,26,0.850,0.429,0.112,89.05,8
+6741,gentle,behind,28,0.910,0.467,0.071,90.25,11

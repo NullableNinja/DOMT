@@ -214,10 +214,11 @@ for(const [k,scene] of millScenes.entries()){
  const mark=['crane',5,'col','plane',2,'stamp','fan',0,'prism','row',4,'kite','bomb',1,3][(k*4+v+7*Math.floor(k/15))%15];
  specials.push(['Float · '+scene.name,scene.name+' '+motif,tip,mark,millShapes[v][k%5],recipe,24,powers,props,(v+2*k)%6+':'+(10+(k+v)%6)]);
 }
+// These last about twelve moves, twice as long as the older ones.
 for(const [k,scene] of draftScenes.entries()){
  const v=Math.floor(k/5),[motif,tip,recipe,powers,props]=draftCards[(k*3+v)%10];
  const mark=[2,'kite','row',5,'crane','stamp',0,'plane','bomb',3,'prism',1,'fan','col',4][(k*4+v+7*Math.floor(k/15))%15];
- specials.push(['Flight · '+scene.name,scene.name+' '+motif,tip,mark,draftShapes[v][k%5],recipe,24,powers,props,(v+2*k)%6+':'+(10+(k+v)%6)]);
+ specials.push(['Flight · '+scene.name,scene.name+' '+motif,tip,mark,draftShapes[v][k%5],recipe,28,powers,props,(v+2*k)%6+':'+(23+(k+v)%6)]);
 }
 export const CAMPAIGN_BONUSES=cards.length+specials.length;
 

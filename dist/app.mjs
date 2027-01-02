@@ -70,7 +70,7 @@ import {paydayIntro,paydayReceipt,shopContent} from './counter.mjs';
 import {concepts,afterConceptMove,conceptHint,conceptStatus,conceptMarks,conceptLabel} from './futures.mjs';
 import {isMarked,markWindow,markSpoken,markIcon,markStrip} from './rulebook.mjs';
 import {lumpArt} from './millroom.mjs';
-import {noteArt,playWalk} from './draftroom.mjs';
+import {noteArt,playWalk,draftLesson,scribbleArt} from './draftroom.mjs';
 import {planView} from './roadmap.mjs';
 import {trials,tests,newTrial,filterTrials,testRoom,rows,foldingBoard} from './testroom.mjs';
 import {orderFor,assignments,trackOrder} from './orders.mjs';
@@ -1112,7 +1112,8 @@ function renderMeta(s){
 // The marked middle of the real board, so the lesson looks like what comes next.
 function fastenerArt(s){
  if(s.concept.id==='tracing')return '<span class="dk-mini-wrap">'+markStrip(s)+'</span>';
- return '<span class="dk-mini-wrap"><span class="dk-mini-board">'+(isMarked(s)?markWindow(s):[30,31,32,39,40,41,48,49,50]).map(i=>'<span class="dk-mini cell">'+(s.tiles[i]?'<span class="piece">'+pieceArt(s.tiles[i])+'</span>':'')+conceptMarks(s,i)+'</span>').join('')+'</span></span>';
+ const fox=s.concept.id==='behind';s=draftLesson(s);
+ return '<span class="dk-mini-wrap'+(fox?' draft-lesson':'')+'">'+(fox?scribbleArt():'')+'<span class="dk-mini-board">'+(isMarked(s)?markWindow(s):[30,31,32,39,40,41,48,49,50]).map(i=>'<span class="dk-mini cell">'+(s.tiles[i]?'<span class="piece">'+pieceArt(s.tiles[i])+'</span>':'')+conceptMarks(s,i)+'</span>').join('')+'</span></span>';
 }
 let lastGoalArt=null;
 function goalArt(s,g){

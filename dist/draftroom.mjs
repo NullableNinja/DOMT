@@ -139,9 +139,12 @@ const books=[
 const gifts=['rc*s','rc*R','rs*o','rc*o','cs*C'];
 // `tier` runs from 0 on the teaching board to 4 late in the volume. `size` counts pages, or notes.
 // Ten more on the tier means that Pip has been there first.
+const room=(s,k)=>s.mask.filter((_,i)=>shapes[k].cells.every(([y,x])=>i%s.n+x<s.n&&s.mask[i+y*s.n+x]&&!s.obstacles[i+y*s.n+x])).length;
 export function attachDrafts(s,id,tier=0,size=0){
  if(id==='tracing'){
-  const list=tier>=10?gifts.slice(0,tier-10+2):books[tier],from=tier>=10&&size<2||tier===1||tier===4?0:Math.floor(dice(s,7)*list.length);
+  // A long row or a corner needs some space. A narrow sheet leaves them out.
+  const wide=p=>onPage(p).every(({k})=>'rcs'.includes(k)||room(s,k)>25);
+  const list=tier>=10?gifts.slice(0,tier-10+2).filter(wide):books[tier].map(p=>wide(p)?p:'rc*s'),from=tier>=10&&size<2||tier===1||tier===4?0:Math.floor(dice(s,7)*list.length);
   const pages=Array.from({length:Math.max(size,1)},(_,k)=>list[(from+k)%list.length]);
   s.goals=[{kind:'concept',total:pages.reduce((n,p)=>n+onPage(p).length,0),done:0}];
   s.concept={id,spots:[],page:pages[0],filed:onPage(pages[0]).map(()=>false),draft:-1,more:pages.slice(1)};
@@ -276,8 +279,8 @@ const mark=(cls,label,body='')=>'<span role="img" aria-label="'+label+'" class="
 // A shape drawn as real little squares.
 export function shapeArt(k){
  const cells=shapes[k].cells,h=Math.max(...cells.map(c=>c[0]))+1,w=Math.max(...cells.map(c=>c[1]))+1;
- const x0=(4-w)*3,y0=(4-h)*3;
- return svg(cells.map(([y,x])=>'<rect x="'+(x0+x*6+.6)+'" y="'+(y0+y*6+.6)+'" width="4.800" height="4.800" rx="1"/>').join(''));
+ const u=w>3||h>3?5.7:7.2,x0=12-w*u/2,y0=12-h*u/2,at=n=>n.toFixed(1);
+ return svg(cells.map(([y,x])=>'<rect x="'+at(x0+x*u+.5)+'" y="'+at(y0+y*u+.5)+'" width="'+at(u-1)+'" height="'+at(u-1)+'" rx="1"/>').join(''));
 }
 // The page itself, for the goal panel and the lesson card. Ears on a card mean that Pip drew it.
 export function draftStrip(s){
@@ -291,6 +294,12 @@ export function draftStrip(s){
 export function draftMarks(s,i){
  if(s.concept?.id!=='behind'||!s.concept.spots.includes(i)||!left(s))return '';
  return mark('steps','Scribble walks here next','<span class="punch-tab">'+paw+'</span>');
+}
+// The lesson shows him at work: three paw prints, and a note right above them.
+export function draftLesson(s){
+ if(s.concept?.id!=='behind')return s;
+ const at=draftWindow(s);
+ return {...s,tiles:s.tiles.map((t,i)=>at.indexOf(i)===1?{c:-1,p:null,cargo:true,note:true}:at.includes(i)&&t?.note?{c:3,p:null}:t),concept:{...s.concept,spots:at.slice(3,6)}};
 }
 export const draftIcon=s=>Math.max(0,s.concept.id==='behind'?notes(s)[0]??0:0);
 // Nine spaces that show the whole rule on a lesson card.

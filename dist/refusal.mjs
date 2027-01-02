@@ -33,6 +33,7 @@ export function refusal(s,a,b){
  if(a===b||!neighbors(s,a).includes(b)||!s.mask[a]||!s.mask[b])return null;
  for(const i of [a,b]){
   if(isSolid(s,i)){const o=OBSTACLES[s.obstacles[i].type];return {at:[i],text:o.name+' won’t budge. '+o.rule}}
+  if(s.tiles[i]?.note)return {at:[i],text:'Only Scribble picks up notes. Match beside it, and he walks there next.'};
   if(s.tiles[i]?.cargo&&!s.tiles[i].pulp)return {at:[i],text:'Parcels only fall. Clear the pieces below it.'};
  }
  for(const i of [a,b]){const text=held[s.obstacles[i]?.type];if(text)return {at:[i],text}}
