@@ -206,7 +206,7 @@ export function trim(set,room){
 }
 // Obstacles that fall to the first cascades were only an opening act. `work` from 1 to 3 asks for fewer pieces,
 // makes room for more obstacles and puts them where a match seldom comes by. See goal-pace.mjs.
-const PIECES=[1,.67,.5,.36],plenty={mailbox:6,foil:5,cache:5,spotlight:5,cabinet:6,cocoon:5,carbon:7,scorch:7,colorlock:4,receipt:5,press:4,archivebox:4,desk:4,vault:3,copier:3,magnet:4};
+const PIECES=[1,.67,.5,.36],plenty={mailbox:6,cache:5,spotlight:5,cabinet:6,cocoon:5,carbon:7,scorch:7,colorlock:4,receipt:5,press:4,archivebox:4,desk:4,vault:3,copier:3,magnet:4};
 // A few more or a few fewer of everything. The tuning script uses this to fit a page to its moves.
 export function resize({draft,...page},size=0,work=0){
  // Always start from the planned amounts, never from an earlier resize.
@@ -214,7 +214,7 @@ export function resize({draft,...page},size=0,work=0){
  if(edit.set)edit.amount=setList(edit.set).length;
  if(!size&&!work)return edit;
  if(page.collection)edit.collection=Math.max(8,Math.min(page.collect>1?42:54,Math.round((page.collection+(work?1:2)*size)*PIECES[work])));
- if(work)edit.away=work;
+ if(work>1)edit.away=work;
  if(page.bossHP)edit.bossHP=Math.max(90,page.bossHP+18*size);
  // A drawing keeps every obstacle.
  if(page.set&&!page.pattern?.startsWith('b-')){
@@ -302,6 +302,8 @@ function fit(sheet,level,deal){
 // What a planned board asks for, in the words the engine uses.
 const asks={fold:['unfold'],cargo:['cargo'],'cargo-seams':['cargo','seams'],seams:['seams'],restore:['restore']};
 const goalsOf=(p,recipes)=>[...Array(p.collect||0).fill('color'),...p.set&&!p.scenery?['obstacles']:[],...new Set([...asks[recipes[p.recipe].feature]||[],...asks[p.extra]||[],...p.set?.pod?['cargo']:[]])].sort();
+// The last level whose obstacles have been made to last. What comes after it keeps its older boards until measured.
+export const LASTING=400;
 // Obstacles on a board are there to be cleared. From 301 on ten levels have one board at most that asks for
 // colors only. On the others the obstacles in the way become part of the job, and now and then all of it.
 function workForIt(pages,recipes){
@@ -310,7 +312,7 @@ function workForIt(pages,recipes){
  // Nothing but clearing ends in a hunt for the last crate. One level in twenty does.
  const cleared=l=>{let n=0;for(let k=1;k<l;k++)if(goals(k).join()==='obstacles')n++;return n};
  const mixed=l=>{const g=goals(l);return pages[l-1]&&pages[l-1].kind!=='debut'&&g.includes('color')&&g.includes('obstacles')&&g.every(k=>['color','obstacles'].includes(k))};
- for(let from=301;from<=pages.length;from+=10){
+ for(let from=301;from<=Math.min(LASTING,pages.length);from+=10){
   const ten=Array.from({length:9},(_,k)=>from+k),only=ten.filter(l=>plain(pages[l-1])&&goals(l).every(k=>k==='color')),keep=only.find(l=>!pages[l-1].set)??only.find(l=>['rest','gift','opener'].includes(pages[l-1].kind));
   for(const l of only){
    const p=pages[l-1],was={collect:p.collect,scenery:p.scenery,set:p.set,room:p.room};if(l===keep)continue;
@@ -328,19 +330,30 @@ function workForIt(pages,recipes){
    Object.assign(p,was,best?{collect:best.collect,set:best.set,scenery:false,room:p.room||10}:{});
   }
  }
+ // Two that ask for the same with the same things do not stand within three levels of each other.
+ for(let l=304;l<=Math.min(LASTING,pages.length);l++){
+  const p=pages[l-1],twin=()=>[l-3,l-2,l-1,l+1,l+2,l+3].filter(n=>pages[n-1]&&plain(pages[n-1])&&look(n)===look(l)).length;
+  if(!plain(p)||p.kind==='debut'||!goals(l).includes('obstacles')||!goals(l).includes('color')||!twin())continue;
+  const was=p.collect;
+  for(const collect of [1,2,3]){p.collect=collect;const g=goals(l).join();if(collect!==was&&goals(l).length<=3&&!twin()&&g!==goals(l-1).join()&&g!==goals(l+1).join())break;p.collect=was}
+ }
  // Mailboxes and bubbles go by the handful, and two safes are not a day's work. One sturdier kind from the same
  // cast joins them, where the board still has a place for a rule.
- for(let l=301;l<=pages.length;l++){
-  const p=pages[l-1];if(!plain(p)||['debut','practice','rest'].includes(p.kind)||p.pattern?.startsWith('b-')||!goals(l).includes('obstacles')||worth(p.set,p.room)>=16)continue;
+ for(let l=301;l<=Math.min(LASTING,pages.length);l++){
+  const p=pages[l-1];if(!plain(p)||['debut','practice'].includes(p.kind)||p.pattern?.startsWith('b-')||!goals(l).includes('obstacles')||worth(p.set,p.room)>=12)continue;
   const ten=Array.from({length:9},(_,k)=>l-l%10+1+k),rulesOn=n=>[...Object.keys(pages[n-1].set||{}),...ruleOf[recipes[pages[n-1].recipe].feature]||[],...ruleOf[pages[n-1].extra]||[]],here=rulesOn(l);if(here.length>=3)continue;
   const pair=(a,b)=>ten.filter(n=>n!==l&&plain(pages[n-1])&&rulesOn(n).includes(a)&&rulesOn(n).includes(b)).length;
-  const more=castOf(l).filter(r=>!terrain[r]&&r!=='pod'&&r!=='cache'&&!brings[r]&&(effort[r]||2)*(most[r]||6)>=6&&!['foil','vault'].includes(r)&&!here.includes(r)&&ready[r]<l&&!here.some(h=>clash(h,r)||alike(h,r))&&here.every(h=>pair(h,r)<2)&&worth({[r]:9},12)>=6)
+  const more=castOf(l).filter(r=>!terrain[r]&&r!=='pod'&&r!=='cache'&&!brings[r]&&(effort[r]||2)*(most[r]||6)>=6&&!['foil','vault'].includes(r)&&!here.includes(r)&&ready[r]<l&&!here.some(h=>clash(h,r)||alike(h,r))&&here.every(h=>pair(h,r)<(l>1000?2:3))&&worth({[r]:9},12)>=6)
    .map(r=>[r,ten.filter(n=>rulesOn(n).includes(r)).length*3+roll(l,r.length*7+r.charCodeAt(0))%3]).sort((a,b)=>a[1]-b[1])[0];
   if(more){p.set={...p.set,[more[0]]:Math.min(most[more[0]]||5,4)};if(goalsOf(p,recipes).length>3)delete p.set[more[0]]}
  }
 }
+// How a level should end. In every ten some end on the last obstacle, some on the last piece and some on both
+// together, so that no ten feels the same all through. This is the share of won games that end on an obstacle.
+export const endingOf=level=>[.8,.6,.3,.7,.4][(level+Math.floor(level/10)*2)%5];
 // The most work these kinds can be on a board with this much room.
-const worth=(set,room)=>{const types=Object.keys(set);return types.reduce((n,t)=>n+Math.min(plenty[t]||most[t]||12,room/types.length)*(quickly[t]??effort[t]??2),0)};
+const light={mailbox:.5,bubble:.3,copier:.7,spotlight:.8,cache:.8,safe:1.2,memo:1};
+const worth=(set,room)=>{const types=Object.keys(set);return types.reduce((n,t)=>n+Math.min(most[t]||9,room/types.length)*(light[t]??quickly[t]??effort[t]??2),0)};
 
 // shapes: the 120 numbered cutouts. layouts: {level:shape} for first appearances.
 // classic: the older pages for the same levels. filed: recipe/shape/extra combinations used elsewhere.

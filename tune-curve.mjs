@@ -13,14 +13,14 @@ import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {makeLevel,move,copy,suggest,bookFolds,legalMoves} from './dist/engine.mjs';
 import {CAMPAIGN} from './dist/level-catalog.mjs';
-import {resize,practice,introductions} from './dist/curriculum.mjs';
+import {resize,practice,introductions,endingOf} from './dist/curriculum.mjs';
 import {budgets as first} from './dist/curriculum-budgets.mjs';
 import {budgets as second} from './dist/curriculum-budgets-2.mjs';
 import {SETTLED} from './dist/arrivals.mjs';
 import {orderFor,trackOrder} from './dist/orders.mjs';
 import {policy,actionTime} from './play-policy.mjs';
 import {rocketSpoils} from './rocket-cost.mjs';
-import {watch,paceOf,jobOf,ENOUGH} from './goal-pace.mjs';
+import {watch,paceOf,huntOf,jobOf,ENOUGH,HUNT} from './goal-pace.mjs';
 
 const PIP=2,CAP=46,SPARE=1,budgets=[...first,...second],FLOOR=.58,LAST=SETTLED,debuts=Object.fromEntries(introductions);
 // What a level should feel like: win rate, most moves left in a typical win (as a
@@ -70,15 +70,15 @@ function play(opening,seed){
   if(follow&&s.tiles[m.b]?.p===follow)s.followUp=m.b;
   time+=actionTime(m,r);spent.push(s.initialMoves-s.moves);clock.push(time);seen.step(s);
  }
- return {won:s.status==='won',spent,clock,ends:seen.end()};
+ return {won:s.status==='won',spent,clock,seen};
 }
 export function at(runs,moves){
  const rows=runs.map(({won,spent,clock})=>{
   const end=spent.length-1,k=spent.findIndex(n=>n>=moves);
-  return {won:won&&(k<0||k===end),left:moves-spent[end],time:clock[k<0?end:k]};
+  return {won:won&&(k<0||k===end),left:moves-spent[end],time:clock[k<0?end:k],turns:k<0?end+1:k+1};
  });
- const wins=rows.filter(r=>r.won).map(r=>r.left),{obstacles,last}=paceOf(runs.filter((_,i)=>rows[i].won).map(r=>r.ends));
- return {obstacles,last,win:wins.length/rows.length,left:wins.length?median(wins)/moves:0,used:wins.length?moves-median(wins):0,close:wins.filter(n=>n<=3).length/(wins.length||1),early:wins.filter(n=>moves-n<6).length/(wins.length||1),time:median(rows.map(r=>r.time))};
+ const wins=rows.filter(r=>r.won).map(r=>r.left),ends=on=>runs.flatMap((r,i)=>rows[i].won===on?[r.seen.end(rows[i].turns)]:[]),won=ends(true),{obstacles,last}=paceOf(won),{wait,near}=huntOf(won,ends(false));
+ return {obstacles,last,wait,near,win:wins.length/rows.length,left:wins.length?median(wins)/moves:0,used:wins.length?moves-median(wins):0,close:wins.filter(n=>n<=3).length/(wins.length||1),early:wins.filter(n=>moves-n<6).length/(wins.length||1),time:median(rows.map(r=>r.time))};
 }
 // The built-in hint must finish, show a boss's second phase and earn any gold seal.
 function hint(opening){
@@ -96,8 +96,8 @@ function tune(level,runs,stream,tries,fixed){
  const page=CAMPAIGN[level-1];
  const aim=target(level,page.kind,!!page.fastener),rule=debuts[level]||practice[level],guided=page.kind==='guided';
  const seedOf=k=>Math.imul(2654435761,k+stream)^Math.imul(374761393,level);
- let best=null,size=fixed?.[3]||0,looks=0;
- const last=level>300&&!page.fastener&&jobOf(makeLevel(level))==='both';const clear=level>300&&!page.fastener&&jobOf(makeLevel(level))==='obstacles';let work=fixed?.[4]??(last?1:0);
+ let best=null,size=fixed?.[3]||0,looks=0;const history=[],again=[];
+ const last=level>300&&!page.fastener&&jobOf(makeLevel(level))==='both';const clear=level>300&&!page.fastener&&jobOf(makeLevel(level))==='obstacles';const ending=endingOf(level);let work=fixed?fixed[4]||0:last?1:0;
  // The first lessons are fixed deals with a marked swipe. Only their length changes.
  for(let seed=fixed?.[0]??(guided?page.seed:0);looks<tries&&(guided||fixed||seed<900);seed+=guided?0:1){
   const deal={seed,colors:page.colors,...resize(page,size,work)},board=makeLevel(level,0,{deal});
@@ -106,14 +106,15 @@ function tune(level,runs,stream,tries,fixed){
   const need=hint(board);
   if(need===Infinity){if(guided)break;continue}
   looks++;
-  const games=[],extend=n=>{while(games.length<n)games.push(play(board,seedOf(games.length)))};
+  let games=[],from=0;const extend=n=>{while(games.length<n)games.push(play(board,seedOf(from+games.length)))};
   const choose=()=>{
    let pick=null;
    for(let moves=Math.max(8,need+SPARE+PIP);moves<=CAP-2;moves++){
     const now=at(games,moves);
     const miss=Math.max(0,aim.low+.01-now.win,now.win-aim.high+.01)*100+Math.abs(now.win-aim.aim)*10+Math.max(0,now.left-aim.left)*60
      +(aim.quick?Math.max(0,4-now.used)*2.5+Math.max(0,9-moves)*.8:(level>20?Math.max(0,8.5-now.used)*2.5:0)+Math.max(0,(level<=10?12:13)-moves)*.8)+Math.max(0,now.time-115)*.3+(level>10&&!aim.quick?Math.max(0,.37-now.close)*(level>40?8:24)+Math.max(0,now.early-.04)*40:0)
-     +(level>300?Math.max(0,FLOOR-now.win)*300:0)+(level>300&&!aim.quick?Math.max(0,13-now.used)*1.1:0)+(last?Math.max(0,ENOUGH+.05-now.obstacles)*30+Math.max(0,.5-now.last)*8:0);
+     +(level>300?Math.max(0,FLOOR-now.win)*300:0)+(level>300&&!aim.quick?Math.max(0,13-now.used)*1.1:0)+(last?Math.max(0,ENOUGH+.03-now.obstacles)*30+Math.max(0,Math.abs(now.last-ending)-.08)*28:0)
+     +(last||clear?Math.max(0,now.wait-HUNT+1)*2+(last?Math.max(0,now.near-.5)*10:0):0);
     if(!pick||miss<pick.miss)pick={moves,miss,...now};
     if(now.win>aim.high+.06)break;
    }
@@ -127,7 +128,7 @@ function tune(level,runs,stream,tries,fixed){
    pick.spoils=rocketSpoils(board,(b,plain)=>at(plain?games:games.map((_,k)=>play(b,seedOf(k))),pick.moves).win);
    pick.miss+=pick.spoils;
   }
-  if(!best||pick.miss<best.miss)best={level,kind:page.kind,deal:[seed,pick.moves-PIP,page.colors,size,...work?[work]:[]],win:pick.win,obstacles:pick.obstacles,last:pick.last,left:pick.left,close:pick.close,used:pick.used,time:pick.time,miss:pick.miss,spoils:pick.spoils||0,spare:pick.moves-PIP-need,n:games.length,looks};
+  if(!best||pick.miss<best.miss)history.push(best={level,kind:page.kind,deal:[seed,pick.moves-PIP,page.colors,size,...work?[work]:[]],win:pick.win,obstacles:pick.obstacles,last:pick.last,wait:pick.wait,near:pick.near,left:pick.left,close:pick.close,used:pick.used,time:pick.time,miss:pick.miss,spoils:pick.spoils||0,spare:pick.moves-PIP-need,n:games.length,looks}),again.push(()=>{games=[];from=50000;extend(300);return [choose(),need]});
   if(fixed||best.miss<1.2+looks*.06)break;
   // Longer cases first. More to do also makes a result depend less on luck.
   const [short,long]=aim.moves,step=pick.miss===99||pick.moves>long||pick.time>112?-2:pick.moves<short?Math.min(6,Math.max(1,Math.round((short+2-pick.moves)*.8))):pick.left>aim.left&&pick.moves<long-1?1:0;
@@ -137,8 +138,14 @@ function tune(level,runs,stream,tries,fixed){
   // Nothing but clearing, and over too soon.
   if(clear&&pick.moves<short&&size>6)work=Math.min(3,work+1);
   // The obstacles went too soon: fewer pieces, more obstacles, further out.
-  if(last&&pick.miss<99)work=pick.obstacles<ENOUGH||pick.last<.35?Math.min(3,work+1):pick.last>.8&&work>1?work-1:work;
+  // Or they hang on the last one: more pieces again, and within reach.
+  if(last&&pick.miss<99)work=pick.obstacles<ENOUGH||pick.last<ending-.15?Math.min(3,work+1):pick.last>ending+.15||pick.wait>HUNT?Math.max(0,work-1):work;
   size=next;
+ }
+ // The best of many deals is partly the luckiest. Past level 300 the last four favorites meet players who had no
+ // say so far, and those choose the deal and its moves.
+ if(best&&!fixed&&level>300){
+  best=history.map((old,i)=>{if(i<history.length-4)return null;const [pick,need]=again[i]();return {...old,win:pick.win,left:pick.left,close:pick.close,used:pick.used,time:pick.time,obstacles:pick.obstacles,last:pick.last,wait:pick.wait,near:pick.near,miss:pick.miss+old.spoils,n:300,spare:pick.moves-PIP-need,deal:old.deal.with(1,pick.moves-PIP)}}).filter(Boolean).reduce((a,b)=>b.miss<a.miss?b:a);
  }
  if(best)best.looks=looks;
  return best||{level,kind:page.kind,failed:true};

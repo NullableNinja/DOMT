@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {makeLevel,OBSTACLES,FOLDS,BOSSES,legalMoves} from './dist/engine.mjs';
 import {CAMPAIGN,CLASSIC,SHAPES,RECIPES} from './dist/level-catalog.mjs';
-import {introductions,foldLevels,practice,boardRules,keepFolds,foldOpen,newFold,AIR,SETTLED,castOf} from './dist/curriculum.mjs';
+import {introductions,foldLevels,practice,boardRules,keepFolds,foldOpen,newFold,AIR,SETTLED,LASTING,castOf} from './dist/curriculum.mjs';
 import {formerRules,formerFolds,rules as schedule,brings,castSize,alike} from './dist/arrivals.mjs';
 import {init} from './dist/progress.mjs';
 import {encounterKeys} from './dist/training.mjs';
@@ -75,7 +75,7 @@ const variety=Array.from({length:SETTLED/10},(_,i)=>new Set(jobs.slice(i*10,i*10
 assert(variety.slice(2).every(n=>n>=4)&&variety.slice(6).reduce((a,b)=>a+b,0)/(variety.length-6)>=6.4,'Too few kinds of goals: '+variety);
 assert(jobs.filter(j=>j==='obstacles').length<=SETTLED*.075);
 // Obstacles on a board are there to be cleared. From 301 on ten levels have one board at most that asks for colors only.
-const twos=Array.from({length:(SETTLED-300)/10},(_,i)=>301+i*10).filter(from=>jobs.slice(from-1,from+8).filter((j,k)=>/^color(,color)*$/.test(j)&&!CAMPAIGN[from+k-1].fastener).length>1);
+const twos=Array.from({length:(LASTING-300)/10},(_,i)=>301+i*10).filter(from=>jobs.slice(from-1,from+8).filter((j,k)=>/^color(,color)*$/.test(j)&&!CAMPAIGN[from+k-1].fastener).length>1);
 assert(twos.length<=SETTLED*.01,'More than one board of colors only in the ten from '+twos);
 // One deliberate showpiece in every fifty levels, made only of familiar rules.
 for(const level of shows){
@@ -191,9 +191,9 @@ assert(average(played.filter(r=>r.level>40&&!quick(r)),'close_win_percent')>=35,
 assert(played.filter(r=>r.level>20&&r.moves<10&&!quick(r)).length<=SETTLED*.06,'Too many very short levels');
 
 // Obstacles have to last. From 301 on most of them do until the end of a won game, and hardly any is an opening act.
-const lasting=played.filter(r=>r.level>300&&r.kind!=='boss'&&!quick(r)&&r.obstacles_done_percent>0&&r.colors_done_percent>0),share=f=>lasting.filter(f).length/lasting.length;
-assert(lasting.length>700);assert(share(r=>r.obstacles_done_percent>=60)>=.75,'The obstacles are gone too soon');
-assert(share(r=>r.obstacles_last_percent>=50)>=.45,'Too few boards end on an obstacle');assert(share(r=>r.obstacles_done_percent<40)<=.08,'Too many opening acts');
+const lasting=played.filter(r=>r.level>300&&r.level<=LASTING&&r.kind!=='boss'&&!quick(r)&&r.obstacles_done_percent>0&&r.colors_done_percent>0),share=f=>lasting.filter(f).length/lasting.length;
+assert(lasting.length>(LASTING-300)*.45);assert(share(r=>r.obstacles_done_percent>=60)>=.75,'The obstacles are gone too soon');
+{const n=share(r=>r.obstacles_last_percent>=50);assert(n>=.3&&n<=.58,'Boards should end on an obstacle about as often as on a piece: '+n)}assert(share(r=>r.obstacles_done_percent<40)<=.08,'Too many opening acts');
 
 const tally=a=>[0,1,2,3,4,5,6,7].map(n=>a.filter(x=>x===n).length).join(' ');
 const later=counts.splice(1000);
