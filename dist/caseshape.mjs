@@ -1,6 +1,7 @@
 // The weekly ladder in costume. Some weeks it is an egg that cracks and hatches, some weeks
 // something gets built piece by piece. The ranks, the counting and the prizes are always the same
 // ones (caseladder.mjs). A shape only draws them, so it needs nothing in the save and no luck.
+import {slot} from './who.mjs';
 import {TOP,KEEP_RANK,GOLD_RANK,FIRST_WEEK} from './caseladder.mjs';
 
 
@@ -129,7 +130,7 @@ export const shapePanel=(x,q)=>'<div class="sh-scene" data-shape="'+x.id+'">'+sh
 
 // What was last seen on this device, so the card can show what happened since. Losing it costs
 // nothing: the scene is then simply drawn as it stands.
-const KEY='unfolded-shape-v1';
+const KEY=slot('unfolded-shape-v1');
 export const usedShapes=store=>({read:()=>{try{const x=JSON.parse((store||localStorage).getItem(KEY));return Number.isSafeInteger(x?.week)&&Number.isSafeInteger(x.q)?x:null}catch{return null}},write:(week,q)=>{try{(store||localStorage).setItem(KEY,JSON.stringify({week,q}))}catch{}}});
 // Plays the ranks won since the last look, under three seconds in all. A tap ends it at once.
 export function playShape(root,week,q,{moving=true,sound=()=>{},store}={}){

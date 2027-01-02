@@ -7,6 +7,7 @@
 //
 // Each weekly story finished opens one page of the season it was finished in, and one page of the
 // newest older season that still has any. Three stories bring the keepsake. Nothing ever closes.
+import {slot} from './who.mjs';
 import {SEASONS,START,keepId} from './season-data.mjs';
 import {thisWeek,storyDone} from './caseweek.mjs';
 import {isOpen,GAP} from './schedule.mjs';
@@ -71,7 +72,7 @@ export function giveKeepsakes(s){
 /* ---- When it shows ---- */
 // Two bookmarks on this device, never in the save: the months whose opening was shown, and how many
 // pages of each season were read. Losing them costs one repeated card.
-const KEY='unfolded-season-v1';
+const KEY=slot('unfolded-season-v1');
 let store,mark;
 const whole=(x,max)=>Number.isSafeInteger(x)&&x>=0&&x<=max;
 function load(){
