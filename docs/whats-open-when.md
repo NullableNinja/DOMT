@@ -40,7 +40,7 @@ The one exception to rule 1 is the age question. It has to come before anything 
 | 80 | Hot cocoa | A gift from the boss of level 80 | Here |
 | 102 | Bring along | A label on its button, once | Here |
 | 108 | Golden Paper | Card | Here |
-| 114 | Your levels (level maker) | One card at HQ | Coming |
+| 114 | Your levels (level maker) | One card at HQ | Here |
 | 119 | Gold seals | They say what they are | Here |
 | 122 | Courier trips | Card | Here |
 | 128 | Today's File | A row on the Today page | Here, was 45 |

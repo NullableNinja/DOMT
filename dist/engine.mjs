@@ -177,6 +177,8 @@ function freshBoard(s){
  if(i>=0&&!findMatches(s).length){s.tiles[i].p='plane';return}
  throw Error('Unable to generate board');
 }
+// Pieces for a board that somebody drew, see maker.mjs. Throws if it has no room for any.
+export function dealBoard(s){freshBoard(s);return s}
 const goal=(s,kind,total,extra={})=>{if(total>0)s.goals.push({kind,total,done:0,...extra})};
 const active=s=>s.mask.map((ok,i)=>ok?i:-1).filter(i=>i>=0);
 const reserve=(s,i)=>s.reserved.includes(i)||!!s.obstacles[i];

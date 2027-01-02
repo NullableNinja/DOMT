@@ -28,6 +28,7 @@ Benefits, the Drawer and After Hours are gone. Everything in them moved to one o
 | Golden Paper | Benefits | HQ, My things, Collection |
 | Card packs | New | HQ, My things, Collection, at the top. A waiting pack is also above Play |
 | Collection | Drawer | HQ, My things |
+| Your levels, the drafting table | New, from level 114 | HQ, My things. A friend’s link opens for everybody, at any level. See [level-maker.md](level-maker.md) |
 | Storybook | Drawer, After Hours and HQ | HQ, My things. Before HQ opens, the world list on the map has it |
 | Sample pop-ups and sample book | After Hours | Storybook, last page |
 | Finished pictures | Could not be opened | HQ, My things |
