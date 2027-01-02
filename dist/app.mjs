@@ -775,6 +775,8 @@ function boardFirst(l,late){
  if(!levelCard(l))return false;
  return !late||!here(l)||!sitting.over()||hasCard(save,makeLevel(l),[],!!newFold(l,save.seen))
 }
+// The age question is no news: on the first visit after an update the first new thing still comes after the level.
+const askedAge=()=>{if(!sitting.fresh)sitting.took()};
 function newsShown(){const l=save.highest,instead=here(l)&&levelCard(l);cardAt=l;if(instead)noteOff=l;sitting.took(instead)}
 // The cup waits for the letter about skills.
 const cupFirst=(then=null)=>!(crewNewsDue(save)&&sitting.free())&&cocoa.offer(then);
@@ -914,7 +916,7 @@ function homeNews(){
 function offerNews(){
  // Somebody back from fitting out a spot has seen enough cards. The rest comes with the next level.
  const enough=fromSpot;fromSpot=false;
- if(door.offer()){sitting.took();return}
+ if(door.offer()){askedAge();return}
  if(offerWorld()||keptPlace.away||enough||nextStop(save).kind==='level'&&cupFirst())return;
  // By way of the map, cards keep the same distance as from level to level.
  if(save.highest>=cardAt+3&&!offerIntro()&&!offerTable()&&!document.querySelector('.hm-recap')&&!offerCards()&&!offerSeason()&&!offerFind())offerSafe();
@@ -2926,7 +2928,7 @@ $('fold')?.remove();
 who.button();const asking=!firstAsk&&!location.hash&&who.ask();
 window.addEventListener('hashchange',openTestLink);
 for(const key of ['journey','challenge','replay','trial','bonus','payday',...Object.keys(SHIFTS)]){const b=save[key];if(b&&b.status!=='playing'&&!b.rewarded){save.mode=key;tab='play';finalize();break}}
-if(!asking&&tab==='map'&&!firstAsk&&!(door.offer()&&(sitting.took(),true))&&!offerWorld()&&!keptPlace.away&&!offerIntro()&&!offerTable()&&!document.querySelector('.hm-recap')&&!offerCards()&&!offerSeason()&&!offerFind()&&iosTab())offerSafe();
+if(!asking&&tab==='map'&&!firstAsk&&!(door.offer()&&(askedAge(),true))&&!offerWorld()&&!keptPlace.away&&!offerIntro()&&!offerTable()&&!document.querySelector('.hm-recap')&&!offerCards()&&!offerSeason()&&!offerFind()&&iosTab())offerSafe();
 // After some days away the bookmark is read out once. A tab left open can come back days later too.
 const sayPlace=()=>{if(tab==='map'&&document.querySelector('.bm'))$('announcer').textContent=placeSays(save,keptPlace.away)};
 setTimeout(sayPlace,600);

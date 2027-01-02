@@ -11,7 +11,7 @@ const WIN='{const s=state();busy=false;closeModal();for(const g of s.goals||[])g
  const open=async motion=>{
   const c=await b.newContext({viewport:{width:393,height:852},serviceWorkers:'block'}),stars={};for(let i=1;i<98;i++)stars[i]=3;
   await c.route('http://x.test/**',r=>{const u=new URL(r.request().url()).pathname.slice(1)||'index.html';try{r.fulfill({body:u==='app.mjs'?APP:fs.readFileSync(path.join(DIST,u)),contentType:TYPE[u.split('.').pop()]})}catch{r.fulfill({status:404,body:''})}});
-  await c.addInitScript(s=>{localStorage['unfolded-save-v1']??=JSON.stringify(s)},{coins:4200,highest:98,stars,streak:4,companions:{0:1,1:2},equipped:1,boosts:{},mode:'journey',journey:null,trial:null,seen:{bring:true,intro:true,skill:true,crew:true},path:{from:1,skip:0,world:8},settings:{motion,theme:'dark',music:false,sound:false,training:false}});
+  await c.addInitScript(s=>{localStorage['unfolded-save-v1-age-v1']??='{"group":"grown","by":"self","terms":"2027-01","ok":[],"met":"2027-01"}';localStorage['unfolded-save-v1']??=JSON.stringify(s)},{coins:4200,highest:98,stars,streak:4,companions:{0:1,1:2},equipped:1,boosts:{},mode:'journey',journey:null,trial:null,seen:{bring:true,intro:true,skill:true,crew:true},path:{from:1,skip:0,world:8},settings:{motion,theme:'dark',music:false,sound:false,training:false}});
   const p=await c.newPage();p.on('pageerror',e=>errors.push(e.message));await p.goto('http://x.test/');await p.waitForFunction(()=>window.__run);await p.waitForTimeout(700);return p;
  };
  const run=(p,x)=>p.evaluate(x=>window.__run(x),x);

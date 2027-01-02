@@ -7,7 +7,7 @@ const [level,w,h]=[process.argv[2]||62,process.argv[3]||393,process.argv[4]||852
  const b=await chromium.launch(),c=await b.newContext({viewport:{width:w,height:h},serviceWorkers:'block'}),bad=[];
  await c.route('http://x.test/**',r=>{const f=new URL(r.request().url()).pathname.slice(1)||'index.html';try{r.fulfill({body:fs.readFileSync(R+f),contentType:T[f.split('.').pop()]})}catch{r.fulfill({status:404,body:''})}});
  const stars={};for(let i=1;i<level;i++)stars[i]=3;
- await c.addInitScript(s=>{localStorage['unfolded-save-v1']??=s;globalThis.glints=0;new MutationObserver(l=>{for(const m of l)for(const n of m.addedNodes)if(n.classList?.contains('cs-shine'))glints++}).observe(document,{childList:true,subtree:true})},
+ await c.addInitScript(s=>{localStorage['unfolded-save-v1']??=s;localStorage['unfolded-save-v1-age-v1']??='{"group":"grown","by":"self","terms":"2027-01","ok":[],"met":"2027-01"}';globalThis.glints=0;new MutationObserver(l=>{for(const m of l)for(const n of m.addedNodes)if(n.classList?.contains('cs-shine'))glints++}).observe(document,{childList:true,subtree:true})},
   JSON.stringify({coins:1240,highest:level,stars,streak:2,companions:{0:1},equipped:0,boosts:{cut:3,cross:3,prism:2},settings:{theme:'dark',music:false,sound:false},mode:'journey'}));
  const p=await c.newPage();p.on('pageerror',e=>bad.push(e.message));p.on('console',m=>m.type()==='error'&&!/404|vibrate/.test(m.text())&&bad.push(m.text()));
  await p.goto('http://x.test/');await p.waitForTimeout(3000);
