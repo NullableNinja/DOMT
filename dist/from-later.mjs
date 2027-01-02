@@ -47,3 +47,6 @@ export function ageRules(key,storage=globalThis.localStorage){
  const asked=raw!==null&&raw!==undefined,group=['child','teen','grown'].includes(d?.group)?d.group:null,may=what=>!asked||!!group&&(group!=='child'||Array.isArray(d.ok)&&d.ok.includes(what));
  return {mayCount:()=>!asked||group==='teen'||group==='grown',mayUseCloud:()=>may('cloud'),mayShare:()=>may('share')};
 }
+// From 310 to 980 other people stand at most of the ordinary tens in 3.0, and the board still plays as it was tuned for
+// the one who stands there in this version. So a fight that was begun there asks who it was made for.
+export const actsAs=(s,bosses)=>s.tactic&&s.level%10===0&&!bosses[s.boss].rival?Math.max(0,Math.floor(s.level/10)-1)%bosses.length:s.boss;

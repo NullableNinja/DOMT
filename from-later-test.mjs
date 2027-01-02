@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {init} from './dist/progress.mjs';
 import {encodeSave,readSave,setAside} from './dist/transfer.mjs';
-import {keepsLater,isLaterNote,bareCount,ageRules} from './dist/from-later.mjs';
+import {keepsLater,isLaterNote,bareCount,ageRules,actsAs} from './dist/from-later.mjs';
 import {prepSchedule,dueIntro} from './dist/schedule.mjs';
 import {bonusBoard} from './dist/bonus.mjs';
 import {treasuresOut} from './dist/spend.mjs';
@@ -11,6 +11,10 @@ import {GOODS} from './dist/catalog.mjs';
 import {prepCase,thisWeek,storyAt} from './dist/caseweek.mjs';
 import {needOf,sourceOf} from './dist/caseladder.mjs';
 import {createStats,VERSION} from './dist/online.mjs';
+import {makeLevel,move,suggest,BOSSES} from './dist/engine.mjs';
+import {bossPlan} from './dist/curriculum.mjs';
+import {blockDamage} from './dist/boss-aim.mjs';
+import {marksOf} from './dist/big-bosses.mjs';
 import {createVault} from './dist/safekeep.mjs';
 const at=highest=>init({version:2,coins:900,highest,stars:Object.fromEntries(Array.from({length:highest-1},(_,i)=>[i+1,3])),streak:7,companions:{0:1,1:2},equipped:1,boosts:{cut:2,cross:1,prism:1},
  settings:{theme:'dark',music:true,sound:true,muted:false,musicVolume:40,soundVolume:72,motion:true,haptic:true,training:true},mode:'journey',journey:null});
@@ -71,4 +75,10 @@ const copy=x=>structuredClone(x),round=async s=>readSave(new Blob([encodeSave(s)
  const src=readFileSync(new URL('./dist/app.mjs',import.meta.url),'utf8');assert.match(src,/createStats\(\{key:DEVICE,may:age\.mayCount/);assert.match(src,/age=ageRules\(KEY\)/);for(const f of ['function openCloud','function offerSafe'])assert.match(src.slice(src.indexOf(f),src.indexOf(f)+260),/age\.mayUseCloud\(\)/);assert.match(src,/'cloud-begin'\)\{openCloud\(\);if\(age\.mayUseCloud/);assert.match(src,/'pass-send':if\(!age\.mayShare/)}
 // A backup file of 3.0 may carry home-made levels in front of the save. They are not read here, and not in the way.
 {const raw=encodeSave(at(200)),b=await readSave(new Blob(['{"version":"makes1:10 o.Ab3_x-9.12.40 f.Zz9.0.0.card",'+raw.slice(1)]));assert.equal(b.highest,200);assert.equal(b.version,2);assert.equal(encodeSave(b),encodeSave(await readSave(new Blob([raw]))));assert.ok(!encodeSave(b).includes('makes1'))}
+// Another person in front of a board changes nothing about the fight. Every boss of this version acts as itself.
+{for(let l=10;l<=3000;l+=10){const s=makeLevel(l);assert.equal(BOSSES[actsAs(s,BOSSES)].kind,BOSSES[s.boss].kind,String(l))}
+ for(const [level,who] of [[510,12],[780,24],[380,24],[620,12],[910,27]]){let a=makeLevel(level),b={...makeLevel(level),boss:who};const plan=bossPlan(a.boss,a.finale,a.tactic);b.tactic={hazard:plan.hazard,late:plan.late,twist:plan.twist};
+  for(let k=0;k<40&&a.status==='playing';k++){const m=suggest(a);a=move(a,m.a,m.b).state;b=move(b,m.a,m.b).state;assert.deepEqual([b.tiles,b.bossHP,b.obstacles,b.moves],[a.tiles,a.bossHP,a.obstacles,a.moves],level+' at '+a.turn)}}}
+// 400 got a new rule. A fight that began with it keeps it, and one from here keeps its own.
+{const now=makeLevel(400),later={...makeLevel(400),maxHP:450,bossHP:450};assert.equal(blockDamage(now),24);assert.equal(blockDamage(later),54);assert.deepEqual([marksOf(now),marksOf(later)],['opposite','inner'])}
 console.log('The way back from 3.0 keeps star notes, hearts, card packs and a Rush Hour half played.');

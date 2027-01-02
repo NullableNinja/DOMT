@@ -1,6 +1,7 @@
 import {attachFastener,hitFastener} from './fasteners.mjs';
 import {isMarked,ruleBook,attachMarks,settleMarks,startMarks,swapMarks,hitMarks,riders,landMarks,advanceMarks,stampMarks,workMarks,slidesIn,isMill,rollPath,markAims,markProgress,hintBoard} from './rulebook.mjs';
 // Pure deterministic puzzle engine. Browser-independent.
+import {actsAs} from './from-later.mjs';
 import {bossPlan,setList} from './curriculum.mjs';
 import {arrange} from './scenes.mjs';
 import {chooseMarks,reachable,styleFor,blockDamage} from './boss-aim.mjs';
@@ -763,7 +764,7 @@ export function phaseRule(s){
  if(s.tactic){
   const {hazard,late,twist}=plan(s),name=OBSTACLES[late].name;
   return [{sideways:SIDEWAYS,seams:STITCHES,reverse:'Pieces fall the other way.',belt:s.current?.length?'The moving strip turns around.':''}[twist],
-   BOSSES[s.boss].kind===2&&!s.finale&&(s.aims?'Hits also change the color of some pieces.':'Two pieces change color each strike.'),late!==hazard&&name+' joins the attack.'].filter(Boolean).join(' ')||(s.aims?'Three spaces are marked at a time.':'Each strike hits three spaces.');
+   BOSSES[actsAs(s,BOSSES)].kind===2&&!s.finale&&(s.aims?'Hits also change the color of some pieces.':'Two pieces change color each strike.'),late!==hazard&&name+' joins the attack.'].filter(Boolean).join(' ')||(s.aims?'Three spaces are marked at a time.':'Each strike hits three spaces.');
  }
  if(BOSSES[s.boss]?.rival)return s.aims?'Redline will tape three marked pieces at a time. Match one to stop it there.':'Redline tapes three pieces in a slanted line.';
  if(s.finale&&[2000,5000].includes(s.level))return 'Frost joins the ribbons, and pieces fall the other way.';
@@ -774,7 +775,7 @@ export function phaseRule(s){
   s.aims?'Pieces fall the other way, and hits change the color of some.':'Pieces fall the other way, and two change color each strike.',
   s.current?.length?'The moving strip turns around, and frost arrives.':'Frost joins the attack.',
   'Sticky glue joins the attack.'
- ][BOSSES[s.boss].kind];
+ ][BOSSES[actsAs(s,BOSSES)].kind];
 }
 function enterPhase(s,frames){
  if(s.boss===null||s.phase===2||s.bossHP<=0||s.bossHP>s.maxHP/2)return;
@@ -840,7 +841,7 @@ function landStrike(s,frames){
  if(boss.rival)s.redline=(s.redline||0)+1;
  // Some strikes splash. A neighbor of the hit changes color.
  const splashed=[];
- if(!boss.rival&&boss.kind===2)for(const i of landed.slice(0,s.phase===2?2:1)){
+ if(!boss.rival&&BOSSES[actsAs(s,BOSSES)].kind===2)for(const i of landed.slice(0,s.phase===2?2:1)){
   const near=neighbors(s,i).filter(j=>s.tiles[j]&&!s.tiles[j].p&&!s.tiles[j].cargo&&!landed.includes(j)&&!splashed.includes(j));
   if(!near.length)continue;
   const j=pick(s,near);splashed.push(j);
@@ -880,7 +881,7 @@ function bossAttack(s,frames){
   if(isSolid(s,i))s.tiles[i]=null;
   spawned.push(i);
  }
- if(BOSSES[s.boss].kind===2){
+ if(BOSSES[actsAs(s,BOSSES)].kind===2){
   let choices=s.tiles.map((t,i)=>t&&!t.p&&!t.cargo?i:-1).filter(i=>i>=0);
   for(let k=0;k<(fierce?2:1)&&choices.length;k++){
    let i=pick(s,choices);choices.splice(choices.indexOf(i),1);

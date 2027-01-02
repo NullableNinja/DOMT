@@ -31,7 +31,9 @@ export const BIG={
   sheet:{shape:'crown',bossHP:460,moves:18}},
  400:{throws:[all('frost',2),all('frost',2)],marks:['opposite'],beat:[3,2],twist:'',
   says:'He books everything twice: frost in two opposite corners.',then:'Now he books every second move.',short:'Frost, twice',
-  sheet:{shape:'butterfold',recipe:'s-plane-spotting',extra:'',set:{copier:2,cache:2},bossHP:399,moves:17}},
+  sheet:{shape:'butterfold',recipe:'s-plane-spotting',extra:'',set:{copier:2,cache:2},bossHP:399,moves:17},
+  // A fight from 3.0 has another health. It goes on by the rule it began with.
+  later:{marks:['inner'],says:'He books everything twice: two frosty corners, and double damage if you block one.'}},
  500:{throws:[all('crate',3),all('crate',3)],marks:['column'],beat:[4,3],twist:'',
   says:'He jams a column with three crates, but only every fourth move.',then:'Now the jam comes every third move.',short:'Paper jam',
   sheet:{shape:'binding-press',bossHP:520,moves:18}},
@@ -56,7 +58,7 @@ const half=s=>s.phase===2?1:0;
 export const tacticOf=p=>({hazard:p.throws[0][0],late:[...p.throws[1],...p.throws[0]].find(x=>x!==p.throws[0][0])||p.throws[0][0],twist:p.twist});
 export function bigBoss(s){
  const p=s.boss!=null&&s.aims?BIG[s.level]:null,t=s.tactic;if(!p||s.shape!==p.sheet.shape||!t)return null;
- const own=tacticOf(p);return own.hazard===t.hazard&&own.late===t.late&&own.twist===t.twist?p:null;
+ const own=tacticOf(p);return own.hazard===t.hazard&&own.late===t.late&&own.twist===t.twist?p.later&&s.maxHP!==p.sheet.bossHP?{...p,...p.later}:p:null;
 }
 export const beatOf=s=>(bigBoss(s)?.beat||[3,2])[half(s)];
 // One thing for each mark of the next strike, or null for everybody else.
