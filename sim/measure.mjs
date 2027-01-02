@@ -146,13 +146,13 @@ async function read(){
  }
  console.log('\n'+(checks.join('\n')||'Nothing to check yet.'));
 }
-// First tries by level, for curve-test.mjs. Each row names the moves it was played with, so an old row is noticed.
+// First tries by level, for curve-test.mjs, and how many needed more than five tries (with or without skills). Each row names the moves it was played with, so an old row is noticed.
 async function table(){
  const {makeLevel}=await import('../dist/engine.mjs'),by=new Map();
- for(const m of rows('crew').values())for(const r of m.values())if(!r.id.includes('never')&&r.level>40&&r.level<=300)by.set(r.level,[...by.get(r.level)||[],r]);
- const lines=[...by].sort((a,b)=>a[0]-b[0]).map(([level,l])=>{const won=l.filter(r=>r.won).map(r=>r.left).sort((a,b)=>a-b);
-  return [level,l[0].kind,makeLevel(level).moves,l.length,pc(won.length,l.length).toFixed(1),won[won.length>>1]??0].join(',')});
- writeFileSync(new URL('../docs/careers.csv',HERE),'level,kind,moves,plays,first_try_percent,median_moves_left\n'+lines.join('\n')+'\n');console.log(lines.length+' levels in docs/careers.csv');
+ for(const m of rows('crew').values())for(const r of m.values())if(r.level>40&&r.level<=300)by.set(r.level,[...by.get(r.level)||[],r]);
+ const lines=[...by].sort((a,b)=>a[0]-b[0]).map(([level,all])=>{const l=all.filter(r=>!r.id.includes('never')),slow=all.filter(r=>r.tries>5||r.stuck).length,won=l.filter(r=>r.won).map(r=>r.left).sort((a,b)=>a-b);
+  return [level,l[0].kind,makeLevel(level).moves,l.length,pc(won.length,l.length).toFixed(1),won[won.length>>1]??0,pc(slow,all.length).toFixed(1)].join(',')});
+ writeFileSync(new URL('../docs/careers.csv',HERE),'level,kind,moves,plays,first_try_percent,median_moves_left,over_five_tries_percent\n'+lines.join('\n')+'\n');console.log(lines.length+' levels in docs/careers.csv');
 }
 if(!isMainThread)parentPort.on('message',async j=>{try{await career(j,row=>parentPort.postMessage({row}));parentPort.postMessage({})}catch(e){parentPort.postMessage({error:idOf(j)+' '+e.stack})}});
 else{

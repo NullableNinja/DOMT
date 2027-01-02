@@ -137,19 +137,24 @@ const spare=r=>target(r.level,r.kind).left*100+(r.kind==='boss'?8:0);
 // Set by hand from full careers, where a player has coworkers, equipment and streak powers. The simple player
 // of this table has none of that, so docs/careers.csv judges these levels. See sim/measure.mjs.
 const byCareer=new Set([49,53,59,65,74,75,89,96,99,109,119,138,154,166,169,185,209,214,218,223,235,253,256,266,268,276,279,289]);
-const careers=readFileSync(new URL('./docs/careers.csv',import.meta.url),'utf8').trim().split('\n').slice(1).map(l=>l.split(',')).map(([level,kind,moves,plays,win])=>({level:+level,kind,moves:+moves,plays:+plays,win:+win}));
+const careers=readFileSync(new URL('./docs/careers.csv',import.meta.url),'utf8').trim().split('\n').slice(1).map(l=>l.split(',')).map(([level,kind,moves,plays,win,,slow])=>({level:+level,kind,moves:+moves,plays:+plays,win:+win,slow:+slow}));
 assert.equal(careers.length,260);
 for(const r of careers){
  const label='Level '+r.level+' ('+r.win+'% of first tries in careers)',[low,high]={tough:[58,93],boss:[68,98]}[r.kind]||[74,100];
  assert.equal(r.moves,makeLevel(r.level).moves,label+' needs new careers');assert(r.plays>=80);assert(r.win>=low&&r.win<=high,label);
+ // One unlucky player in a few hundred is chance, two in a hundred are not.
+ assert(r.slow<=1.5,label+' takes '+r.slow+'% more than five tries');
 }
 for(const [kind,low,high] of [['tough',72,83],['plain',88,95],['boss',79,89]])assert((n=>n>=low&&n<=high)(average(careers.filter(r=>r.kind===kind),'win')),kind+' levels in careers');
+assert(average(careers,'slow')<=.3,'Too many players need more than five tries');
 let wide=0;const swingy=[];
 for(const r of played){
  const label='Level '+r.level+' ('+r.win_percent+'% wins, '+r.median_moves_left+' moves left)',plan=target(r.level,r.kind);
  // Boss rows are played with a coworker's skill, see tune-bosses.mjs. Their place is 75 to 88 in a hundred.
  const aim=r.kind==='boss'&&r.level>10?{...plan,low:.75,high:.88}:plan;
  assert.equal(r.moves,makeLevel(r.level).moves,label+' needs new plays');assert.equal(r.kind,CAMPAIGN[r.level-1].kind);assert(r.plays>=200);
+ // The floor for everybody, also where careers decide: this player has no streak, no coworker and no tools.
+ if(r.level>20&&r.level<=SETTLED)assert(r.win_percent>=55,label+' leans on powers too much');
  if(byCareer.has(r.level))continue;
  assert(r.win_percent>=50,label);
  assert(r.win_percent>=aim.low*100-9&&r.win_percent<=aim.high*100+9,label);

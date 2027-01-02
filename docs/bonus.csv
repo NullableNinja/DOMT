@@ -1,5 +1,5 @@
 chapter,boss,name,stamp,shape,budget,trials,wins,win_pct,distinct_end_states,hint_moves,avg_moves,median_moves,p90_moves,avg_decision_s,avg_animation_s,avg_simulated_s,median_simulated_s,p90_simulated_s
-1,10,Express return,Rocket Post,envelope,15,200,188,94.0,107,8,7.24,5,14,22.15,13.39,35.54,26.22,59.81
+1,10,Express return,Rocket Post,envelope,15,200,192,96.0,197,4,11.03,11,14,33.48,13.57,47.05,47.32,57.03
 2,20,Unclaimed wings,Found Feather,arch,15,200,191,95.5,191,9,10.62,11,14,31.77,11.91,43.68,42.97,55.56
 3,30,Midnight reading,The Night Owl,shelves,16,200,197,98.5,179,8,9.87,10,13,29.91,8.48,38.39,36.61,51.26
 4,40,Lunch leak,Soup of the Day,coffee-mug,17,200,196,98.0,180,4,9.64,9,14,29.18,15.00,44.18,42.87,60.42

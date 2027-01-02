@@ -5,7 +5,7 @@ import {AIR} from './curriculum.mjs';
 import {findMatches} from './engine.mjs';
 // The first thirty also collect about three times as much, so a stage is more than two swipes.
 export const EARLY={
- 1:{desc:'Send the plane and rocket together to clear a whole line of crates.',recipe:'first',powers:'plane33 row34',props:'crate50 crate54 crate57',collection:'0:26 2:26'},
+ 1:{desc:'The plane finds one crate by itself. Clear the rest of the line.',recipe:'first',powers:'plane33',props:'crate50 crate54 crate57',collection:'0:20 2:20'},
  2:{desc:'Open the crates caught under the arch. Each plane finds one for you.',recipe:'first',powers:'plane33 plane34',props:'crate51 crate56 crate72',collection:'1:20'},
  3:{desc:'Collect moons from both shelves. Pop the bubbles on the way.',recipe:'first',powers:'prism13',props:'bubble52 bubble56',collection:'4:18'},
  4:{desc:'The soup is bubbling over. Burst it with a popper and a rocket.',recipe:'first',powers:'bomb43 row44',props:'bubble32 bubble35 bubble53',collection:'1:54'},

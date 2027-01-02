@@ -23,8 +23,8 @@ level,kind,rules,moves,plays,win_percent,median_moves_left,left_share_percent,cl
 22,build,crate,23,300,94.7,6,24.0,28.5,77.4
 23,build,crate,17,300,95.7,5,26.3,27.2,59.6
 24,debut,cargo,17,300,96.3,6,31.6,22.5,59.4
-25,practice,cargo,21,300,87.0,7,30.4,19.9,70.2
-26,build,bubble,16,300,92.7,5,27.8,28.4,57.1
+25,practice,cargo,20,400,88.8,7,31.8,16.3,62.9
+26,build,bubble,14,300,84.3,4,25.0,45.5,57.1
 27,practice,cargo,21,300,91.3,6,26.1,19.7,72.4
 28,build,crate,23,300,89.0,6,24.0,27.7,73.4
 29,peak,bubble cargo,19,300,81.7,7,33.3,19.2,62.3
@@ -33,7 +33,7 @@ level,kind,rules,moves,plays,win_percent,median_moves_left,left_share_percent,cl
 32,build,bubble,20,300,94.0,5,22.7,28.7,68.1
 33,build,cargo,18,300,80.3,8,40.0,18.3,58.0
 34,build,bubble,21,300,94.7,6,26.1,28.9,73.0
-35,peak,crate cargo,15,300,82.3,6,35.3,21.9,50.3
+35,peak,crate cargo,13,300,82.0,6,40.0,24.0,48.1
 36,build,crate,28,300,93.7,7,23.3,17.8,101.8
 37,rest,,14,300,98.0,5,31.3,27.6,47.3
 38,build,cargo,22,300,91.7,6,25.0,23.3,79.1
@@ -51,12 +51,12 @@ level,kind,rules,moves,plays,win_percent,median_moves_left,left_share_percent,cl
 50,boss,bubble crate,14,768,85.4,4,25.0,46.5,59.3
 51,opener,,18,200,95.5,6,30.0,25.7,59.8
 52,build,tape,16,300,89.7,5,27.8,36.8,55.4
-53,build,cargo,13,300,87.3,8,53.3,8.8,30.8
+53,build,cargo,14,300,82.0,7,43.8,19.5,40.1
 54,build,bubble,18,200,88.5,5,25.0,31.6,66.6
-55,build,crate cargo,25,200,87.5,6,22.2,25.1,88.0
-56,build,crate,15,200,93.5,4,23.5,39.0,53.1
+55,build,crate cargo,26,400,75.0,8,28.6,19.3,86.4
+56,build,crate,13,300,80.3,3,20.0,61.0,52.9
 57,rest,crate,14,200,96.5,4,25.0,34.2,50.2
-58,build,tape,20,300,88.0,6,27.3,30.3,70.1
+58,build,tape,18,300,75.7,5,25.0,39.2,69.8
 59,peak,bubble cargo,19,300,81.7,5,23.8,33.1,71.2
 60,boss,crate tape,14,400,88.8,4,25.0,49.9,58.2
 61,opener,,13,200,93.0,4,26.7,46.8,48.5
@@ -67,12 +67,12 @@ level,kind,rules,moves,plays,win_percent,median_moves_left,left_share_percent,cl
 66,practice,bubble mailbox,13,300,91.7,4,26.7,38.5,48.8
 67,rest,,25,200,94.0,7,25.9,18.6,81.0
 68,build,mailbox,17,200,89.5,4,21.1,34.6,66.1
-69,peak,tape cargo,10,300,76.0,2,16.7,92.1,44.8
+69,peak,tape cargo,12,300,64.3,3,21.4,58.5,52.7
 70,boss,mailbox bubble,17,400,86.3,4,21.1,38.3,68.8
 71,opener,,18,200,96.0,6,30.0,16.7,55.1
 72,build,mailbox,11,200,91.0,3,23.1,56.6,43.8
 73,build,mailbox cargo,17,300,83.3,5,26.3,30.0,63.9
-74,build,tape,12,300,82.7,3,21.4,56.0,48.6
+74,build,tape,11,300,76.3,2,15.4,68.1,47.8
 75,build,bubble mailbox,22,300,78.0,4,16.7,44.0,82.7
 76,build,mailbox cargo,19,300,87.0,5,23.8,29.5,70.6
 77,rest,mailbox,15,200,92.0,4,23.5,45.1,56.5
@@ -80,7 +80,7 @@ level,kind,rules,moves,plays,win_percent,median_moves_left,left_share_percent,cl
 79,peak,bubble cargo,16,300,64.7,4,22.2,41.8,65.3
 80,boss,tape bubble,12,768,85.5,2,14.3,67.9,55.3
 81,opener,,14,200,93.5,4,25.0,46.0,52.5
-82,build,crate,21,300,90.7,5,21.7,29.0,71.8
+82,build,crate,21,400,91.0,6,26.1,27.2,71.2
 83,build,mailbox cargo,17,200,86.5,5,26.3,38.7,64.0
 84,debut,slime,20,200,90.5,5,22.7,35.4,75.9
 85,practice,slime,12,200,94.5,3,21.4,57.1,47.9
@@ -90,13 +90,13 @@ level,kind,rules,moves,plays,win_percent,median_moves_left,left_share_percent,cl
 89,peak,crate cargo,17,300,61.3,3,15.8,54.3,70.5
 90,boss,slime tape,12,400,80.5,2,14.3,71.7,52.7
 91,opener,,19,200,93.0,6,28.6,23.7,67.4
-92,build,mailbox,20,300,90.0,6,27.3,20.4,63.7
+92,build,mailbox,20,300,91.3,5,22.7,34.7,69.1
 93,build,tape cargo,26,300,80.0,8,28.6,19.6,87.8
-94,build,mailbox,7,300,79.0,3,33.3,70.0,26.4
+94,build,mailbox,14,300,85.0,3,18.8,54.5,57.0
 95,build,crate slime,16,200,83.0,5,27.8,26.5,54.1
 96,build,tape slime,20,300,87.3,4,18.2,37.8,72.3
 97,rest,,23,200,94.0,5,20.0,27.7,78.5
-98,build,cargo,20,300,81.7,6,27.3,27.3,75.9
+98,build,cargo,20,300,89.7,7,31.8,20.4,67.9
 99,peak,mailbox crate,20,300,75.3,4,18.2,47.8,82.4
 100,boss,crate slime,15,400,73.5,2,11.8,68.0,70.0
 101,opener,bubble,20,200,92.5,5,22.7,34.6,72.7
@@ -107,7 +107,7 @@ level,kind,rules,moves,plays,win_percent,median_moves_left,left_share_percent,cl
 106,build,crate bubble,12,200,81.0,3,21.4,67.3,47.8
 107,rest,bubble,11,200,96.0,3,23.1,50.0,40.1
 108,build,tape bubble slime,27,200,85.0,6,20.7,23.5,93.5
-109,peak,bubble tape crate,15,300,49.3,2,11.8,79.7,67.7
+109,peak,bubble tape crate,16,300,57.3,2,11.1,68.0,69.9
 110,boss,slime tape bubble,17,400,85.5,4,21.1,39.5,65.3
 111,opener,slime,19,200,94.0,5,23.8,35.1,69.7
 112,debut,copier,16,200,91.5,4,22.2,46.4,62.6
@@ -117,10 +117,10 @@ level,kind,rules,moves,plays,win_percent,median_moves_left,left_share_percent,cl
 116,practice,slime copier,15,200,91.0,5,29.4,33.0,57.6
 117,rest,bubble,13,200,87.0,4,26.7,38.5,49.8
 118,build,crate tape slime,20,300,82.0,6,27.3,29.7,72.8
-119,peak,bubble crate copier,16,300,35.3,2,11.1,72.6,69.1
+119,peak,bubble crate copier,17,300,60.0,3,15.8,60.0,70.3
 120,boss,slime copier tape,14,400,73.5,2,12.5,71.1,65.5
 121,opener,cargo,23,200,88.5,8,32.0,11.3,74.1
-122,build,mailbox copier,6,200,85.5,2,25.0,93.0,31.3
+122,build,mailbox copier,15,300,84.3,3,17.6,57.3,63.5
 123,build,bubble,12,200,79.5,3,21.4,65.4,48.6
 124,build,cargo,17,200,87.0,4,21.1,44.8,67.6
 125,build,bubble copier,22,300,87.7,5,20.8,33.8,78.3
@@ -162,19 +162,19 @@ level,kind,rules,moves,plays,win_percent,median_moves_left,left_share_percent,cl
 161,opener,copier,17,200,94.0,4,21.1,34.6,58.2
 162,build,bubble mailbox,24,200,81.5,5,19.2,31.9,91.7
 163,build,ink copier,14,200,84.5,3,18.8,56.2,59.1
-164,build,mailbox,9,200,85.5,3,27.3,63.7,39.9
+164,build,mailbox,14,300,83.7,4,25.0,44.6,58.9
 165,build,mailbox bubble,27,200,87.5,6,20.7,23.4,97.7
 166,build,ink copier,10,300,74.3,2,16.7,76.7,46.0
 167,rest,copier,17,200,93.5,5,26.3,33.7,62.1
 168,build,ink mailbox bubble,18,200,79.0,4,20.0,43.7,67.3
-169,peak,ink bubble mailbox,24,300,54.3,3,11.5,62.6,105.6
+169,peak,ink bubble mailbox,25,300,62.0,3,11.1,54.3,107.3
 170,boss,copier bubble ink,17,400,79.8,3,15.8,50.5,70.8
 171,opener,bubble,19,200,91.0,6,28.6,20.9,62.3
 172,debut,seams,10,200,93.0,3,25.0,60.2,39.6
 173,practice,seams,16,200,88.5,4,22.2,46.3,63.3
 174,practice,seams,10,200,93.5,3,25.0,67.9,38.4
 175,build,ink mailbox,15,200,78.0,4,23.5,48.7,60.7
-176,hard,bubble mailbox copier,23,200,53.0,3,12.0,53.8,97.6
+176,hard,bubble mailbox copier,24,300,62.3,3,11.5,52.9,100.1
 177,rest,mailbox,14,200,89.5,4,25.0,37.4,54.4
 178,practice,copier seams,12,300,89.3,3,21.4,52.2,47.1
 179,peak,bubble ink copier,20,200,62.5,3,13.6,52.0,88.4
@@ -189,7 +189,7 @@ level,kind,rules,moves,plays,win_percent,median_moves_left,left_share_percent,cl
 188,build,slime tape seams,23,200,80.5,5,20.0,31.1,82.2
 189,peak,tape cargo,23,300,60.7,4,16.0,48.4,92.6
 190,boss,crate slime tape,13,400,82.8,3,20.0,56.2,58.3
-191,opener,seams,6,300,89.3,2,25.0,76.5,24.4
+191,opener,seams,17,300,92.3,4,21.1,37.9,61.8
 192,build,crate seams,17,300,81.7,4,21.1,47.8,66.2
 193,build,tape cargo,25,200,79.5,5,18.5,35.8,96.7
 194,build,seams,22,200,87.0,5,20.8,40.2,78.1
@@ -206,7 +206,7 @@ level,kind,rules,moves,plays,win_percent,median_moves_left,left_share_percent,cl
 205,practice,safe,18,200,94.0,6,30.0,25.5,74.3
 206,practice,safe,22,200,90.0,6,25.0,26.1,88.0
 207,rest,mailbox,16,200,89.0,5,27.8,28.1,59.3
-208,practice,bubble safe,19,200,87.5,6,28.6,23.4,79.3
+208,practice,bubble safe,19,300,90.0,6,28.6,30.0,79.6
 209,peak,ink safe copier,21,300,62.3,4,17.4,49.7,94.3
 210,boss,bubble mailbox ink,15,400,77.5,3,17.6,57.1,66.4
 211,opener,safe,33,200,93.0,8,22.9,12.9,106.7
@@ -241,17 +241,17 @@ level,kind,rules,moves,plays,win_percent,median_moves_left,left_share_percent,cl
 240,boss,seams crate slime,17,400,87.0,4,21.1,49.4,70.2
 241,opener,cargo,24,300,94.0,7,26.9,13.5,79.7
 242,practice,frost bubble,16,200,95.0,5,27.8,28.4,56.0
-243,build,ink mailbox,14,200,79.0,3,18.8,55.1,58.1
+243,build,ink mailbox,15,300,84.3,4,23.5,49.8,60.3
 244,build,frost,21,300,81.3,4,17.4,39.3,76.3
 245,build,frost cargo,19,200,80.5,5,23.8,35.4,70.8
 246,build,ink bubble,27,200,76.5,4,13.8,41.8,104.4
 247,rest,,19,200,90.5,7,33.3,20.4,63.9
 248,show,ink frost bubble mailbox cargo,12,300,81.3,4,28.6,35.7,46.4
-249,peak,ink mailbox cargo,23,200,62.0,3,12.0,58.1,98.9
+249,peak,ink mailbox cargo,21,300,73.3,4,17.4,42.3,84.4
 250,boss,mailbox ink bubble,15,400,77.5,3,17.6,58.7,67.5
 251,opener,frost,16,200,90.5,6,33.3,19.3,56.1
 252,build,ink cargo,26,200,80.5,6,21.4,26.7,92.2
-253,build,bubble mailbox,15,300,75.3,3,17.6,60.6,62.6
+253,build,bubble mailbox,15,300,80.7,3,17.6,50.0,61.5
 254,build,cargo,20,300,80.3,7,31.8,24.5,66.1
 255,build,frost ink,23,200,86.0,5,20.0,30.8,84.5
 256,build,ink mailbox,23,300,67.0,4,16.0,41.8,85.5
@@ -263,10 +263,10 @@ level,kind,rules,moves,plays,win_percent,median_moves_left,left_share_percent,cl
 262,build,slime seams,22,200,83.0,5,20.8,31.3,78.8
 263,build,tape copier,21,200,86.0,4,17.4,45.9,79.9
 264,build,seams,12,200,85.0,3,21.4,61.2,49.5
-265,build,slime copier,12,200,83.5,3,21.4,68.9,49.5
+265,build,slime copier,12,300,84.7,3,21.4,55.1,48.7
 266,build,tape copier,15,300,73.0,3,17.6,58.0,65.0
 267,rest,copier,16,200,97.5,5,27.8,36.9,53.3
-268,build,tape slime seams,16,300,85.0,4,22.2,41.6,63.3
+268,build,slime tape seams,16,300,88.3,6,33.3,26.4,55.2
 269,peak,slime copier seams,13,200,72.0,2,13.3,66.0,57.1
 270,boss,tape slime seams,20,400,79.0,4,18.2,42.4,81.2
 271,opener,copier,14,200,89.5,4,25.0,42.5,53.6
@@ -274,20 +274,20 @@ level,kind,rules,moves,plays,win_percent,median_moves_left,left_share_percent,cl
 273,practice,current,10,200,94.0,3,25.0,56.9,43.7
 274,practice,current,14,200,96.0,4,25.0,38.5,63.0
 275,build,slime seams,26,300,80.3,5,17.9,39.8,95.5
-276,hard,tape copier seams,9,300,73.3,2,18.2,64.1,39.6
+276,hard,tape copier seams,9,300,68.7,2,18.2,84.0,38.0
 277,rest,,11,200,96.0,4,30.8,35.9,39.3
 278,practice,tape current,11,200,90.0,4,30.8,32.2,46.3
-279,peak,copier slime seams,21,300,57.3,3,13.0,57.6,81.8
+279,peak,copier slime seams,22,300,69.0,3,12.5,54.1,83.7
 280,boss,tape current slime,13,400,81.5,2,13.3,79.8,70.6
 281,opener,crate,16,200,90.0,4,22.2,39.4,57.5
-282,build,frost safe,16,300,77.0,5,27.8,31.6,70.6
-283,build,ink current,17,200,84.0,5,26.3,34.5,76.1
+282,build,frost safe,16,300,73.7,5,27.8,33.9,72.6
+283,build,ink current,16,300,77.7,4,22.2,42.9,75.4
 284,build,crate,17,200,81.5,4,21.1,39.9,59.6
 285,build,safe current,19,300,86.7,5,23.8,30.0,92.8
 286,build,frost ink,14,300,78.3,3,18.8,51.9,56.2
 287,rest,safe,16,300,87.0,5,27.8,30.7,68.0
 288,build,frost crate current,13,200,79.0,4,26.7,46.2,57.2
-289,peak,ink frost crate,17,300,50.0,2,10.5,74.7,77.3
+289,peak,ink frost crate,18,300,59.3,2,10.0,65.7,80.2
 290,boss,ink safe tape,18,400,72.8,4,20.0,49.1,91.7
 291,opener,current,12,200,93.0,3,21.4,50.5,55.9
 292,build,frost current,22,300,80.3,6,25.0,25.7,101.2
