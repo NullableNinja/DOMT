@@ -22,9 +22,12 @@ The bonus stage after levels 35, 75, 115, 155 and so on. Memo, the mail bird, is
 - **No clock:** 36 moves, a step for every three, and a good match gives one back. It is the same switch as for Rush Hour, kept on the device (`domt-rush-clock`).
 - **No match left:** Memo shakes the pile, for free. If no order of the pieces helps, one becomes a popper.
 - **Too late:** a bump, a sneeze, and "So close!". Nothing is lost. "Once more" starts with 18 cleared, the third time with 36. Going on is always possible.
+- **The end** is prouder the more time was left. The prize is not.
 - **60 coins,** once, for everybody who gets there.
 
-The picture follows the count and never the other way round. The chute in the ceiling tops the room up, so its paper sinks evenly to nothing at 104.
+The picture follows the count and never the other way round. The chute in the ceiling tops the room up, so its paper sinks evenly to nothing at 104. Paper in the board is smaller and in the shade, so the pieces are seen first. From 390 by 800 the room is taller and Memo larger (`--room`, `--memo`). Every picture of the paper is turned once and kept: turning them in every frame made half of all frames late on a phone slowed down four times, now it is 7 to 8 in a hundred, as in an ordinary level.
+
+![Sizes](rescue-sizes.jpg)
 
 ## How hard it is
 
@@ -54,7 +57,7 @@ No new field. The board is stored as the bonus stage it replaces:
 | `goals[0].done` | How much has run off |
 | `stamps[n]` | Seconds left × 10 + 2. Quiet stages end in 0 or 5, Rush Hour in 1 |
 
-Whoever won the quiet stage keeps it, and so does one that is half played. Version 2.7 (5bd3bf4) reads these boards: `OLD=/path/to/its/dist node rescue-test.mjs` checks it. It would play on with refill.
+Whoever won the quiet stage keeps it, and so does one that is half played. Versions 2.7 (5bd3bf4) and 2.9.4 (07e1691) read these boards: `OLD=/path/to/its/dist node rescue-test.mjs` checks it. They would play on with refill.
 
 ## Another scene
 

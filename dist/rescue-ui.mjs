@@ -9,6 +9,8 @@ import {ICON,scraps} from './desk.mjs';
 import {plain,pair} from './sheets.mjs';
 const minutes=t=>{const s=Math.ceil(t/10);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const AROUND=2*Math.PI*17;
+// How much time was left: 2 is more than half, 0 is the last moment.
+export const pride=s=>{const part=s.moves/(clocked(s)?TENTHS:BREATHS);return part>.5?2:part>.15?1:0};
 export const roomLeft=s=>s.goals[0].total-s.goals[0].done;
 
 /* ---- Pictures ---- */
@@ -53,6 +55,8 @@ export function createRescue(host){
  const act=(sel,frames,ms,easing='ease-out')=>{if(host.motion())q(sel)?.animate(frames,{duration:ms,easing})};
  const hop=(high=16,ms=420)=>act('.rs-friend .rs-body',[{transform:'none'},{transform:'scale(1.08,.9)',offset:.15},{transform:'translateY(-'+high+'%) scale(.96,1.06)',offset:.5},{transform:'scale(1.07,.92)',offset:.85},{transform:'none'}],ms);
  const push=()=>{look('windup',700);act('.rs-friend .rs-body',[{transform:'none'},{transform:'translateX(9%) rotate(7deg)',offset:.3},{transform:'translateX(5%) rotate(4deg)',offset:.5},{transform:'translateX(10%) rotate(8deg)',offset:.7},{transform:'none'}],760);act('.rs-cabinet .rs-body',[{transform:'none'},{transform:'rotate(1.5deg)',offset:.35},{transform:'none',offset:.5},{transform:'rotate(2deg)',offset:.75},{transform:'none'}],760);paper?.stir(5.2,.7,1.6)};
+ // A good match pushes the cabinet away from him. Where it comes to rest is what the clock says.
+ const shove=big=>{const far=big?34:20;act('.rs-cabinet .rs-body',[{transform:'none'},{transform:'translateX('+far+'%) rotate(6deg)',offset:.28,easing:'ease-in-out'},{transform:'translateX('+far*.8+'%) rotate(0deg)',offset:.5,easing:'ease-in'},{transform:'none'}],big?1100:850);host.sound('roll')};
  // Something small to do every few seconds while somebody thinks.
  let turn=0;
  function fidget(){bored=0;const k=turn++%3;if(k===0)push();else if(k===1){look('strike',650);hop(6,380)}else{look('idle',900);act('.rs-friend .rs-body',[{transform:'none'},{transform:'rotate(-6deg)',offset:.25},{transform:'rotate(5deg)',offset:.6},{transform:'none'}],700)}}
@@ -75,7 +79,7 @@ export function createRescue(host){
    stop();paper?.stop();watch?.disconnect();clearTimeout(back);shell=document.getElementById('boardShell');if(!shell)return;
    load(sceneOf(s.bonus).who);load(sceneOf(s.bonus).who,'portrait');
    shell.insertAdjacentHTML('afterbegin',roomMarkup(s));left=s.moves*100;said=-1;near=-1;pose='idle';ended=s.status!=='playing';bored=0;
-   paper=createPaper(q('.rs-paper'),{calm:!host.motion()});paper.set(s.mask,want(s));paper.settle();roll(s,true);look(s.status==='won'?'idle':rest(s));
+   paper=createPaper(q('.rs-paper'),{calm:!host.motion(),room:parseFloat(getComputedStyle(shell).getPropertyValue('--room'))||4});paper.set(s.mask,want(s));paper.settle();roll(s,true);look(s.status==='won'?'idle':rest(s));
    if(s.status==='won'){shell.classList.add('rs-free')}
    watch=new ResizeObserver(fit);watch.observe(shell);requestAnimationFrame(fit);
   },
@@ -88,7 +92,9 @@ export function createRescue(host){
    left=s.moves*100;bored=0;paper.set(s.mask,want(s),x.ran*2);paint(s);roll(s);
    if(s.status!=='playing')return '';
    if(x.channels>0){look('strike',1100);hop(24,480);host.sound('goal');return x.channels>1?'Two drains open!':'A drain is open!'}
-   if(x.big){look('strike',1000);hop(26,500)}else if(x.good){look('idle',800);hop(13)}
+   if(x.big){look('strike',1000);hop(26,500)}else if(x.good){look(turn++%2?'idle':'strike',900);hop(15)}
+   else{look('idle',600);hop(7,340)}
+   if(x.good)shove(x.big)
    return '';
   },
   // A new row comes up on the lift, or the friend shakes the stack.
@@ -100,7 +106,10 @@ export function createRescue(host){
    if(host.motion())cells.forEach((c,i)=>c.animate([{transform:'none',opacity:1},{transform:'translateY(-18%) rotate('+(i%2?8:-8)+'deg)',offset:.2},{transform:'translateY('+(760+i%5*90)+'%) rotate('+(i%2?80:-70)+'deg)',opacity:1}],{duration:760,delay:(i*37)%220,easing:'cubic-bezier(.5,0,.9,.6)',fill:'forwards'}));
    else cells.forEach(c=>{c.style.visibility='hidden'});
    host.sound('flood');paper.release();look('strike');shell.style.setProperty('--near',0);await wait(host.motion()?900:20);
-   look('idle');shell.classList.add('rs-free');hop(30,560);host.sound('goal');await wait(620);look('strike');hop(34,560);await wait(900);look('idle');
+   look('idle');shell.classList.add('rs-free');hop(30,560);host.sound('goal');await wait(620);look('strike');hop(34,560);await wait(800);
+   // The more time there was, the more he makes of it.
+   if(pride(s)>1){look('idle');hop(38,480);await wait(480);look('strike');hop(42,520);await wait(600)}
+   look('idle');
   },
   // Too late: a bump, a squashed cap and a sneeze.
   async caught(wait){
@@ -133,14 +142,14 @@ const face=(s,mood)=>'<div class="rs-face">'+friend(s,mood,'portrait')+'</div>';
 export function rescueIntro(s){
  const t=sceneOf(s.bonus),clock=clocked(s);
  if(s.turn)return title('Rescue · '+t.name,t.friend+' is waiting')+face(s,'thoughtful')+'<p>'+roomLeft(s)+' to clear, '+(clock?minutes(s.moves)+' left.':s.moves+(s.moves===1?' move left.':' moves left.'))+'</p><button class="primary" data-action="start-board">Keep going</button>';
- return title('Rescue','Help '+t.friend+'!')+face(s,triesOf(s)?'embarrassed':'surprised')+'<p>'+t.stuck+' Clear pieces, and the paper runs off through the gaps.</p>'+(triesOf(s)?'<p class="rs-small">Head start: some of it is gone already.</p>':'')+
-  '<button class="primary" data-action="start-board">Start</button><p class="rs-small">'+(clock?'Three minutes until the cabinet rolls in. The clock waits for your first swipe.':BREATHS+' moves until the cabinet rolls in. A good match gives one back.')+'</p>'+
+ return title('Rescue','Help '+t.friend+'!')+face(s,triesOf(s)?'embarrassed':'surprised')+'<p>'+t.stuck+' Make matches to let the paper run out.</p>'+(triesOf(s)?'<p class="rs-small">Head start: some of it is gone already.</p>':'')+
+  '<button class="primary" data-action="start-board">Start</button><p class="rs-small">'+(clock?'Three minutes, from your first swipe.':BREATHS+' moves. A good match gives one back.')+'</p>'+
   '<button class="secondary" data-action="rush-clock">'+(clock?'Play without a clock':'Play with the clock')+'</button>';
 }
 export function rescueResult(s,save,onward,practice=false){
  const t=sceneOf(s.bonus),won=s.status==='won',on=onward?'<button class="primary" data-action="path-next">'+onward+'</button>':'<button class="primary" data-action="map">Back to the map</button>';
  if(!won)return title('Rescue','So close!')+face(s,'embarrassed')+'<p>'+t.friend+' is fine. Just a little flat.</p><button class="primary" data-action="retry">Once more, with a head start</button><span class="fs-gap"></span>'+(onward&&!practice?pair(plain('path-next',onward),plain('map','Map')):plain('map','Back to the map'));
- return '<div class="ru-end">'+scraps(28)+title((practice?'Practice · ':'')+'Rescue',t.friend+' is free!')+face(s,'happy')+'<p class="rs-says">'+lineOf(s)+'</p>'+
+ return '<div class="ru-end">'+scraps(28)+title((practice?'Practice · ':'')+'Rescue',t.friend+' is free!')+face(s,['embarrassed','happy','smug'][pride(s)])+'<p class="rs-says">'+lineOf(s)+'</p><p class="rs-small">'+(clocked(s)?minutes(s.moves)+' to spare. ':s.moves+(s.moves===1?' move to spare. ':' moves to spare. '))+['Phew!','Nicely done.','He is telling everybody.'][pride(s)]+'</p>'+
   (practice||!s.reward?'':'<span class="dk-earned" aria-label="'+s.reward+' coins earned">'+ICON.coin+'<b data-count="'+s.reward+'">+'+s.reward+'</b></span>')+
   (practice?'<button class="primary" data-action="map">Back to the map</button>':on)+'<span class="fs-gap"></span>'+(onward&&!practice?pair(plain('retry','Play again'),plain('map','Map')):plain('retry','Play again'))+'</div>';
 }

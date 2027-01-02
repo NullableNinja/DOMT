@@ -1,8 +1,9 @@
 // The loose paper of a Rescue: a few dozen balls, letters and parcels on one canvas. Only a drawing. What counts
 // is counted in rescue.mjs, and this keeps as many of them in the room as the count says.
-// Lengths are in spaces of the board: x from 0 to 9, y from -4 (the ceiling) over 0 (the top row) to 7.
+// Lengths are in spaces of the board: x from 0 to 9, y from -4 (the ceiling, -4.8 in a taller room) over 0 (the top row) to 7.
 import {INK} from './outline.mjs';
-export const WIDE=9,HIGH=7,ROOM=4,FULL=46;
+export const WIDE=9,HIGH=7,ROOM=4,FULL=50;
+const SMALL=.84,SHADE='#2a2230a8';
 const GRAVITY=30,ROUNDS=4,CHUTE=1.15;
 // Radius, and how it is drawn. Flat things are as round as the rest to each other.
 const KINDS=[
@@ -36,7 +37,7 @@ function turned(s,k){
  const c=document.createElement('canvas'),g=c.getContext('2d'),size=Math.ceil(s.width*1.16);c.width=c.height=size;
  g.translate(size/2,size/2);g.rotate(k/TURNS*2*Math.PI);g.drawImage(s,-s.width/2,-s.height/2);return c;
 }
-export function createPaper(canvas,{calm=false}={}){
+export function createPaper(canvas,{calm=false,room=ROOM}={}){
  const g=canvas.getContext('2d'),top=new Array(WIDE).fill(0);
  let all=[],px=0,sprites=[],frame=0,last=0,quiet=0,want=FULL,owed=0,free=false,turn=0,wait=0,dead=false,stepped=0;
  const add=(x,y,vx=0,vy=0)=>{const k=turn++*5%KINDS.length;all.push({x,y,px:x-vx,py:y-vy,r:KINDS[k].r,k,a:(turn*2.4)%6.28,out:0})};
@@ -94,17 +95,19 @@ export function createPaper(canvas,{calm=false}={}){
   if(free)return;
   if(wait>0){wait--;return}
   const n=inRoom();
-  if(n<want&&all.length<110){add(CHUTE+(turn%3-1)*.12,-ROOM-.4,(turn%5-1.5)*.02,.1);wait=3}
+  if(n<want&&all.length<110){add(CHUTE+(turn%3-1)*.12,-room-.4,(turn%5-1.5)*.02,.1);wait=3}
   else if(n>want+3){let b=null;for(const x of all)if(!x.out&&x.y<0&&(!b||x.y<b.y))b=x;if(b){b.out=1;b.px=b.x-(b.x<4.5?-.05:.05);b.py=b.y+.42;wait=5}}
  }
  const busyCount=()=>{const n=inRoom();return !free&&(n<want||n>want+3)||owed>0&&all.some(b=>b.y>HIGH-1)};
  function draw(){
   g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,canvas.width,canvas.height);
    for(const b of all){
-   if(b.y<-ROOM-1)continue;
-   const k=((Math.round(b.a/6.28319*TURNS)%TURNS)+TURNS)%TURNS,s=sprites[b.k],p=s.turns[k]??=turned(s.art,k);
-   g.drawImage(p,Math.round(b.x*px-p.width/2),Math.round((b.y+ROOM)*px-p.height/2));
+   if(b.y<-room-1)continue;
+   const k=((Math.round(b.a/6.28319*TURNS)%TURNS)+TURNS)%TURNS,s=sprites[b.k],p=b.y>.25?s.less[k]??=turned(s.small,k):s.turns[k]??=turned(s.art,k);
+   g.drawImage(p,Math.round(b.x*px-p.width/2),Math.round((b.y+room)*px-p.height/2));
   }
+  // Down in the board it lies in the shade of the pieces, so they are what one sees first.
+  g.globalCompositeOperation='source-atop';g.fillStyle=SHADE;g.fillRect(0,Math.round((room+.05)*px),canvas.width,canvas.height);g.globalCompositeOperation='source-over';
  }
  function tick(now){
   frame=0;if(dead||!canvas.isConnected)return;
@@ -135,7 +138,7 @@ export function createPaper(canvas,{calm=false}={}){
   },
   size(space,ratio){
    const now=space*ratio;if(!now||Math.abs(now-px)<.01)return;px=now;
-   canvas.width=Math.round(WIDE*px);canvas.height=Math.round((HIGH+ROOM)*px);sprites=KINDS.map(k=>({art:sprite(k,px),turns:[]}));draw();
+   canvas.width=Math.round(WIDE*px);canvas.height=Math.round((HIGH+room)*px);sprites=KINDS.map(k=>({art:sprite(k,px),turns:[],small:sprite({...k,r:k.r*SMALL},px),less:[]}));draw();
   },
   // Somebody pushes, sneezes or bumps into it. x is where, and how hard.
   stir(x,power=1,reach=2){if(calm)return;for(const b of all){const d=Math.abs(b.x-x);if(d<reach&&b.y<.5&&!b.out){const k=(1-d/reach)*power;b.py+=.16*k;b.px-=(b.x<x?-1:1)*.07*k}}wake()},

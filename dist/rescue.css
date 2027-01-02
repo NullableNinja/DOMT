@@ -1,13 +1,16 @@
 /* Rescue: a small room stands on the board, and its floor is the board. --p is one space. */
-#app .dk.rescue .board-shell{--tile:min((min(100cqw,var(--most,480px)) - 2*var(--rim) - 8*var(--gap))/9,(100cqh - var(--foot,10px) - 2*var(--rim) - 10*var(--gap))/11,var(--top-tile,64px));
- --p:calc(var(--tile) + var(--gap));margin-top:calc(4*var(--p));border-top-left-radius:0;border-top-right-radius:0;position:relative}
+#app .dk.rescue .board-shell{--tile:min((min(100cqw,var(--most,480px)) - 2*var(--rim) - 8*var(--gap))/9,(100cqh - var(--foot,10px) - 2*var(--rim) - 10*var(--gap))/(7 + var(--room)),var(--top-tile,64px));
+ --p:calc(var(--tile) + var(--gap));margin-top:calc(var(--room)*var(--p));border-top-left-radius:0;border-top-right-radius:0;position:relative}
+#app .dk.rescue{--room:4;--memo:3}
+/* Where there is height to spare the room gets it, and so does he. */
+@media(min-width:390px) and (min-height:800px) and (max-aspect-ratio:1/1){#app .dk.rescue{--room:4.8;--memo:3.6}}
 #app .dk.rescue .board{position:relative;z-index:2}
-.rs-room{position:absolute;z-index:0;left:0;right:0;bottom:calc(100% - var(--rim));height:calc(4*var(--p));border-radius:16px 16px 0 0;overflow:hidden;background:#8a4a44;box-shadow:0 0 0 1.5px var(--ink-line)}
+.rs-room{position:absolute;z-index:0;left:0;right:0;bottom:calc(100% - var(--rim));height:calc(var(--room)*var(--p));border-radius:16px 16px 0 0;overflow:hidden;background:#8a4a44;box-shadow:0 0 0 1.5px var(--ink-line)}
 .rs-wall{position:absolute;inset:0;width:100%;height:100%}
 .rs-floor{position:absolute;left:0;right:0;bottom:0;height:calc(.2*var(--p));background:#dba162;border-top:1.5px solid var(--ink-line)}
 .rs-stool{position:absolute;left:calc(2.35*var(--p));bottom:calc(.2*var(--p));width:calc(2.1*var(--p));height:calc(.55*var(--p));background:linear-gradient(#e9b879 24%,#c98d4f 24%);border:1.5px solid var(--ink-line);border-bottom:0;border-radius:3px 3px 0 0}
-.rs-paper{position:absolute;z-index:1;left:var(--rim);top:calc(-4*var(--p) + var(--rim));width:calc(9*var(--p));height:calc(11*var(--p));margin-left:calc(var(--gap)/-2);margin-top:calc(var(--gap)/-2);pointer-events:none}
-.rs-friend{position:absolute;left:calc(2*var(--p));bottom:calc(.6*var(--p));width:calc(2.8*var(--p));height:calc(2.8*var(--p))}
+.rs-paper{position:absolute;z-index:1;left:var(--rim);top:calc(-1*var(--room)*var(--p) + var(--rim));width:calc(9*var(--p));height:calc((7 + var(--room))*var(--p));margin-left:calc(var(--gap)/-2);margin-top:calc(var(--gap)/-2);pointer-events:none}
+.rs-friend{position:absolute;left:calc(3.4*var(--p) - var(--memo)*var(--p)/2);bottom:calc(.6*var(--p));width:calc(var(--memo)*var(--p));height:calc(var(--memo)*var(--p))}
 .rs-friend .rs-body,.rs-cabinet .rs-body{width:100%;height:100%;transform-origin:50% 96%}
 #app .rs-friend .creature{display:block;width:100%;height:100%;margin:0;max-width:none}
 html .rs-friend .boss-art.on>i{animation:none!important}
@@ -30,7 +33,7 @@ html .rs-friend .boss-art.on>i{animation:none!important}
 .rs-bar i{position:absolute;inset:0;border-radius:7px;background:#2f9e78;transform:translateX(calc((var(--at) - 1)*100%));transition:transform .25s ease-out}
 .rs-face{width:138px;height:138px;margin:4px auto 8px;position:relative}
 #modal .rs-face .creature{display:block;width:100%;height:100%;margin:0;max-width:none}
-#modal .rescue-dialog p.rs-small{margin:16px 0 10px;font-size:14px}
+#modal .rescue-dialog p.rs-small{margin:20px 0 12px;font-size:14px}
 #modal .rs-says{font-weight:800;font-size:18px}
 body.covered .dk.rescue.begun .board{visibility:hidden}
 @media(max-height:760px) and (max-aspect-ratio:1/1){

@@ -19,7 +19,7 @@ export const TOTAL=104,DRAIN=1,STOCK=6,COLORS=5,HEAD=[0,18,36],PRIZE=60;
 // What a good match gives back: three seconds, or one of the 36.
 export const RELIEF={clock:30,calm:1};
 export const SCENES=[
- {id:'mail',who:20,name:'Return to Sender',friend:'Memo',stuck:'Memo is stuck in the mail room.',
+ {id:'mail',who:20,name:'Return to Sender',friend:'Memo',stuck:'Memo is stuck!',
   lines:['“Signed, sealed, delivered. Mostly delivered.”','“I told them: no more free samples.”','“That was 40 birthday cards. For Greg.”','“I found my lunch from March.”','“Next time I send an email.”']}
 ];
 export const rescueStage=n=>Number.isSafeInteger(n)&&n>0&&n<1000000&&kindAt(n)==='rescue';
