@@ -85,10 +85,10 @@ for(const [name,h,shell,line,next,note,strip] of [
  ['320x568',568,r(5,116,315,426),r(12,433,308,457),r(8,459,312,563),26,false],['360x640',640,r(14,137,346,470),r(12,483,348,507),r(8,510,352,632),26,false],
  ['393x852',852,r(4,219,389,604),r(12,648,381,672),r(8,680,385,838),33,true],['412x915',915,r(4,235,408,639),r(12,711,400,735),r(8,743,404,901),33,true],
  ['393x852, two lines',852,r(4,219,389,604),r(12,648,381,672),r(8,680,385,838),51,false]]){
- const at=seat({view:{height:h},shell,line,next,side:null,note:{height:note}});
- assert.ok(at.top+note+3<=next.top,name+' clear of the buttons');assert.ok(at.top>=shell.bottom-4,name+' clear of the board');
- if(strip)assert.ok(at.top>shell.bottom&&at.top+note+3<line.top,name+' in the empty strip');
+ const at=seat({view:{height:h},shell,line,side:null,note:{height:note}});
+ // Without an empty strip it goes on the sign with the level, never on the score or the board. See quiet-test.mjs.
+ assert.equal(!!at,strip,name);if(at)assert.ok(at.top>shell.bottom&&at.top+note+3<line.top,name+' in the empty strip');
 }
 const wide=seat({view:{height:393},shell:r(241,9,616,384),line:r(640,33,844,69),next:r(636,77,848,362),side:{left:4,right:216,bottom:289},note:{height:51}});
 assert.ok(wide.top>289&&wide.top+51<393&&wide.left===110);
-console.log('Boss falls passed for',met.size,'bosses; faces for',COMP.length,'coworkers; messages clear of buttons on five screens.');
+console.log('Boss falls passed for',met.size,'bosses; faces for',COMP.length,'coworkers; messages clear of the score on five screens.');

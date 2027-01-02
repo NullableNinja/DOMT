@@ -3,6 +3,7 @@ import {readPass,passFor,passBoard,passTitle,passButton,passOffer,passResult,sen
 import {FILE_FOLDS,isFile,fileName,oldCase} from './today-file.mjs';
 import {fileWin} from './today-card.mjs';
 import {lossTalk} from './boss-talk.mjs';
+import {saying} from './quiet.mjs';
 import {meets,meeting,teaseFor,say,sulk,hush} from './boss-show.mjs';
 import {lossWords} from './loss-tip.mjs';
 import {toughStamp,stampCard} from './tough.mjs';
@@ -671,7 +672,7 @@ const seatToast=()=>{const t=$('toast');seatNote(t);if(!t.classList.contains('on
 // On the map the clock itself says it, and better.
 // It finds its place with the next picture, when the board has been laid out anyway.
 let seating=0;
-const toasts=createToasts({show:msg=>{$('toast').textContent=msg;const mine=++seating;requestAnimationFrame(()=>{if(mine!==seating)return;seatToast();$('toast').classList.add('show')})},hide:()=>{seating++;$('toast').classList.remove('show')},covered:()=>busy||!$('modal').hidden,free:()=>!document.querySelector('.dk .mk-note')&&!later.up,clear:()=>{document.querySelectorAll('.dk .mk-note').forEach(x=>x.remove());later.away()}});
+const toasts=createToasts({show:msg=>{$('toast').textContent=msg;const mine=++seating;requestAnimationFrame(()=>{if(mine!==seating)return;seatToast();$('toast').classList.add('show')})},hide:()=>{seating++;$('toast').classList.remove('show')},covered:()=>busy||!$('modal').hidden,free:()=>!saying('#toast')&&!later.up,now:()=>tab==='play'&&state()?[state().level,state().bonus,state().turn].join():tab,clear:()=>{document.querySelectorAll('.dk .mk-note').forEach(x=>x.remove());hush();closeTag();later.away()}});
 // Good news comes after the win, the picture and Payday are put away, one at a time. See later.mjs.
 // Between a finished world and the map there may be a visit to the office.
 const payGuard=createGuard();
@@ -679,7 +680,7 @@ let fromSpot=false;
 const onLevel=()=>save.mode==='journey'&&state()?.status==='playing',later=createLater({
  stays:()=>$('modal').hidden&&!booster&&(tab!=='play'||onLevel()),
  // The slip about the last levels, today's stamp and a freshly fitted spot each have the screen to themselves first.
- free:()=>!busy&&!fromSpot&&$('modal').hidden&&!toasts.up&&!document.querySelector('.hm-recap,.pc.punching,.pc-say,.ft-shower')&&(tab!=='play'||onLevel()&&state().turn>0&&!booster&&!down&&!document.querySelector('#boardShell .pl,.dk .mk-note,.dk-call,.fo-tip')&&state().level+':'+state().turn),
+ free:()=>!busy&&!fromSpot&&$('modal').hidden&&!toasts.up&&!document.querySelector('.hm-recap,.pc.punching,.pc-say,.ft-shower')&&(tab!=='play'||onLevel()&&state().turn>0&&!booster&&!down&&!saying()&&!document.querySelector('#boardShell .pl,.dk-call,.fo-tip')&&state().level+':'+state().turn),
  show:x=>x.kind==='stamp'&&tab==='map'&&document.querySelector('.pc')?null:['note','stamp'].includes(x.kind)?(toasts.now(x.text),{el:{remove:()=>toasts.drop()},ms:toasts.lasts(x.text)}):x.kind==='pack'?cards.slip():x.kind==='goals'?goalSlip(x.list,{sound,buzz,motion:bossMotion(),paid:toPurse}):x.kind==='rank'?(sound('goal'),buzz([14,32,20]),rankMoment(save,x,{moving:bossMotion()})):(sound('unfold'),gemMoment(x.n,{moving:bossMotion()}))});
 const toast=msg=>toasts.toast(msg);keepSeated($('toast'));
 // The full boss figure where its art is ready, otherwise the staff portrait.
@@ -1487,6 +1488,7 @@ function showMarks(before,s){
  if(!s.aims?.length||before.aims?.length)return false;
  sound('turn');
  const i=mayTeach(s)?firstMark(s,save.seen):null;if(i===null)return false;
+ toasts.drop();
  const info=markRow(s,i);
  if(!showTag($('board').children[i],[info],{callout:true,gone:ms=>{if(ms<1200&&!hurried.has('marks')){hurried.add('marks');delete save.seen.marks;persist()}}}))return false;
  save.seen.marks=true;persist();$('announcer').textContent+=' '+info.name+'. '+info.text;return true;
@@ -1513,7 +1515,7 @@ function tellPermit(s){
 }
 // In a boss fight a new obstacle says its rule in a callout, and play goes on under it.
 function tellQuietly(s,ids){
- if(busy||booster||tagOpen()||tab!=='play'||s!==state())return false;
+ if(busy||booster||tagOpen()||saying()||toasts.up||tab!=='play'||s!==state())return false;
  const o=s.obstacles.findIndex(o=>o&&ids.includes(o.type)),k=o<0?ids[0]:s.obstacles[o].type,i=o>=0?o:k==='seams'?s.seams.find(e=>e.hp>0)?.a:s.mask.indexOf(true),[name,text,art]=lesson(k);
  if(!showTag($('board').children[i],[{name,text,art}],{callout:true,gone:ms=>{if(ms<1200&&!hurried.has(k)){hurried.add(k);delete save.seen[k];persist()}}}))return false;
  save.seen[k]=true;persist();$('announcer').textContent+=' '+name+'. '+text;return true;
@@ -1522,7 +1524,7 @@ function tellQuietly(s,ids){
 // A power's own label goes first. Then this waits for the next move. Played past too fast to read, it comes back once.
 const hurried=new Set();
 function pointOut(s){
- if(busy||booster||down||selected!==null||tab!=='play'||s!==state()||!$('modal').hidden||tagOpen()||$('boardShell')?.querySelector('.pl')||$('main').querySelector('.dk-call'))return;
+ if(busy||booster||down||selected!==null||tab!=='play'||s!==state()||!$('modal').hidden||tagOpen()||saying()||toasts.up||$('boardShell')?.querySelector('.pl')||$('main').querySelector('.dk-call'))return;
  const due=markDue(save,s);if(!due)return;
  const info=markInfo(save,s,due.kind);
  if(!showTag($('board').children[due.i],[info],{callout:true,gone:ms=>{if(ms<1200&&!hurried.has(due.kind)){hurried.add(due.kind);untold(save,due.kind);persist()}}}))return;
@@ -1600,7 +1602,7 @@ function announceGoals(before,after,frames=[],stamped=false){
   $('announcer').textContent=rivalAnnouncement(after);
   if(after.status==='playing'){
    if(before.score<after.goals[0].total&&after.score>=after.goals[0].total){sound('goal');toast('Target reached! Go for a new best.')}
-   else if(after.moves===1){sound('warning');toast('Final move!')}
+   else if(after.moves===1){sound('warning');toasts.toast('Final move!',false,2)}
   }
   return
  }
@@ -1613,8 +1615,8 @@ function announceGoals(before,after,frames=[],stamped=false){
  else $('announcer').textContent=spoken(frames,changes.map(g=>remaining(g)?g.label+' '+progressOf(g)+' of '+g.total:g.label+' done'),after)+marksSpoken(after,frames,place.within(after));
  // Everyday goals lit up as they were met.
  if(after.status!=='playing')return;
- if(met.length&&!stamped){sound('goal');toast('✓ '+met.map(g=>g.label).join(' and ')+' complete')}
- else if(before.moves>5&&after.moves<=5){sound('warning');toast(after.moves+(after.moves===1?' move left':' moves left'));movesSaid=true}
+ if(met.length&&!stamped){sound('goal');toasts.toast('✓ '+met.map(g=>g.label).join(' and ')+' complete',false,0)}
+ else if(before.moves>5&&after.moves<=5){sound('warning');toasts.toast(after.moves+(after.moves===1?' move left':' moves left'),false,2);movesSaid=true}
 }
 
 function renderBoard(s,frame=null,within){
@@ -1937,7 +1939,7 @@ async function attempt(a,b,tool=null){
    showPraise(cheer,scored,$('overlay'));if(cheer.tier>=3){if(!ending)sound('praise');buzz([12,24,18])}
    sting(close?'lift':'easy');rung=ending;
    if(show||close)await sleep(750);
-  }else if(cheer?.tier>=3)toast(cheer.word+' +'+local(scored));
+  }else if(cheer?.tier>=3)toasts.toast(cheer.word+' +'+local(scored),false,0);
   // A long chain that did not win comes to rest on one quiet high note.
   if(longest>=4&&next.status==='playing'&&!(cheer?.tier>=3&&bossMotion()))sound('resolve');
   if(next.status!=='playing')pal(next.status==='won'?'win':'lose');else if(next.moves===3&&s.moves>3)pal('tight');
@@ -1948,7 +1950,7 @@ async function attempt(a,b,tool=null){
   landHits();renderHUD(show?show.state:next);renderBoard(show?show.state:rushEnd?rushEnd.board:next);announceGoals(s,next,res.frames,stamps.length>0);
   if(next.status!=='playing')toasts.hold();
   else if(next.moves<=5)loadBoss(next.partner||0,'portrait');
-  if(benefitNote&&!goldSaid){toast(benefitNote);if(benefitNote.startsWith('Golden')){sound('gift');buzz([14,32,20])}}
+  if(benefitNote&&!goldSaid){toasts.toast(benefitNote,false,0);if(benefitNote.startsWith('Golden')){sound('gift');buzz([14,32,20])}}
   if(next.status!=='playing'){syncMusic();await sleep(280);busy=false;finalize(weekFiled)}
   else{
    const go=takeAhead(next);

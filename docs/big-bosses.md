@@ -115,7 +115,7 @@ For the release after 2.9.3, in `dist/big-bosses.mjs`. There is no new rule and 
 | 100 | The Auditor | He strikes through a row with slime, every second move. | 2 slime | 2 | 3 slime | 2 | a row | 372 | 16 | double-page | 84% |
 | 150 | Karen | She locks your power-ups away with tape, because now is not the time. | 2 tape | 3 | 3 tape | 2 | power-ups | 497 | 16 | keyhole | 82% |
 | 200 | The Shredder | He spits three rolls of bubble wrap down one column. | 3 bubble wrap | 3 | 3 bubble wrap, stitches | 2 | a column | 327 | 16 | tall-stacks | 78% |
-| 250 | The Eternal Ticket | It never closes: one ink blot lands after every single move. | 1 ink | 1 | 2 ink | 1 | side by side | 420 | 15 | ticket | 80% |
+| 250 | The Eternal Ticket | It never closes: from your second move on, an ink blot lands after every move. | 1 ink | 1 | 2 ink | 1 | side by side | 420 | 15 | ticket | 80% |
 | 300 | The CEO | He borrows every trick in the building, so each frosty strike aims in a new way. | 2 frost | 3 | 3 frost | 2 | a row, then corners, then power-ups, then a column | 460 | 18 | crown | 85% |
 | 400 | The Auditor | He books everything twice: two frosty corners, and double damage if you block one. | 2 frost | 3 | 2 frost | 2 | a step in from two opposite corners | 450 | 17 | butterfold | 90% |
 | 500 | The Shredder | He jams a column with three crates, but only every fourth move. | 3 crates | 4 | 3 crates | 3 | a column | 520 | 18 | binding-press | 80% |
