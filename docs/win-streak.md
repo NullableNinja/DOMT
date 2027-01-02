@@ -1,5 +1,7 @@
 # Wins in a row
 
+![The map, the goals of a level, two win sheets and the page about it](win-streak.jpg)
+
 Two things, kept apart, and no second word for either.
 
 | | The count | The ball |
