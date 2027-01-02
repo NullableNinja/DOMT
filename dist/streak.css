@@ -80,6 +80,8 @@ html:not(.still) .st-row.open>[data-row]{animation:st-up .3s cubic-bezier(.3,1.6
  .hm-play>.st-tag{top:-15px}.dk-call>.st-tag{margin-bottom:-26px;padding:5px 11px 3px 7px;font-size:16px}.dk-call>.st-tag b{font-size:22px}
  #modal .st-row{min-height:58px;padding:16px 12px 3px;margin:0}#modal .st-row .st-chain{top:-13px;height:36px}#modal .st-row>[data-row]{font-size:42px}.st-card b{font-size:88px!important}.st-big>.st-chain{width:min(60vw,420px)}.st-big.wide>.st-chain{width:100vw;max-height:30vh}#modal .st-row>span>b{font-size:17px}#modal .st-row small{margin-top:0;font-size:14px}#modal .st-gift>i>:first-child{width:26px;height:26px}.st-best{top:4px;font-size:14px}
  #modal .dk-end.win:has(.pictured)>.st-row{grid-area:3/2}#modal .dk-end.win:has(.pictured):not(:has(.co-row))>.st-row{grid-area:2/2/4/3;align-self:center}
+ /* A pet sits in the corner of a closed case, and the row lifts the words up to it. */
+ #modal .dk-closed:has(.st-row) .dk-folder:has(>.pz-by)>.dk-hired{padding-right:52px}
  /* The other small things of a later level (win-row.css) go under the picture. */
  #modal .dk-end.win:has(.pictured):has(.st-row)>.wn-row.wn-row{grid-area:5/1;align-self:center;flex-wrap:nowrap}
 }
