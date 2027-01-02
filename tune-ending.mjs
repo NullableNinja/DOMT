@@ -66,7 +66,23 @@ function goals(level,old,add,seeds=9){
   add(row,2+k*.1,'goals');
  }
 }
+// REFIT=1 keeps every board and looks at its moves once more, with more and new players. No more than a child needs:
+// fairly easy is the aim, not very easy. The first forty levels stay generous.
+function refit(level){
+ const row=budgets[level-1],page=CAMPAIGN[level-1],tough=['peak','hard'].includes(page.kind),easy=EASY.includes(page.kind),board=open(level,row),need=hint(board);
+ if(page.fastener||level<=40||need===Infinity)return {level,kind:page.kind,how:'kept',row};
+ const [low,high,hope]=tough?[.72,.8,KID.tough+.01]:easy?[.87,.92,.77]:[.85,.9,level>300?.76:KID.ordinary],least=tough?KID.least.tough:level>300?.7:KID.least.ordinary;
+ const games=Array.from({length:300},(_,k)=>play(board,seedOf(level,5100001+k))),kids=Array.from({length:240},(_,k)=>kidPlay(board,seedOf(level,5600001+k),k)),all=[];
+ for(let moves=Math.max(8,need+1+PIP);moves<=CAP-2;moves++){
+  const now=at(games,moves),kid=kids.filter(g=>wonIn(g,moves)).length/kids.length;
+  all.push({moves,kid,...now,end:endCost(now),miss:Math.max(0,hope-kid)*120+Math.max(0,least+.01-kid)*200+Math.max(0,low-now.win)*100+Math.max(0,.72-now.win)*200+Math.max(0,now.win-high)*60});
+ }
+ const best=all.reduce((a,b)=>b.miss+b.end<a.miss+a.end?b:a),was=all.find(r=>r.moves===row[1]+PIP)||{};
+ return {level,kind:page.kind,how:best.moves-PIP===row[1]?'kept':best.moves-PIP<row[1]?'fewer moves':'more moves',was,...best,row:row.with(1,best.moves-PIP),spare:best.moves-PIP-need,
+  curve:all.map(r=>[r.moves-PIP,r.win,r.kid,r.stuck,r.tail,r.left])};
+}
 function mend(level){
+ if(process.env.REFIT)return refit(level);
  const old=budgets[level-1],page=CAMPAIGN[level-1],quick=!!page.fastener,tough=['peak','hard'].includes(page.kind),aim=target(level,page.kind,quick),rule=debuts[level]||practice[level];
  const hope=tough?KID.tough:EASY.includes(page.kind)||quick?.8:page.kind==='climb'?.72:KID.ordinary+.01,least=KID.least[tough?'tough':'ordinary'];
  // The fewest moves that are enough for the child and for somebody without help. Never cut below the board of today
@@ -128,7 +144,7 @@ else if(isMainThread&&process.argv[1]===fileURLToPath(import.meta.url)){
   const lines=[];for(let k=t*1000+1;k<=t*1000+1000;k+=10)lines.push(' '+Array.from({length:10},(_,i)=>JSON.stringify(rows.get(k+i)?.row||budgets[k+i-1]||null)+',').join('')+' // '+k);
   writeFileSync(new URL('./dist/curriculum-budgets'+(t?'-2':'')+'.mjs',import.meta.url),'// Written by tune-curve.mjs and tune-ending.mjs. One row per level'+(t?' from 1,001':'')+': [seed, moves, colors, size], and a fifth\n// number for a board on the plan where obstacles in the way are part of the job.\nexport const budgets=[\n'+lines.join('\n')+'\n];\n');
  }
- const list=[...rows.values()].filter(r=>process.env.LEVELS||r.level>=from&&r.level<=to),mean=f=>(100*list.reduce((a,r)=>a+f(r),0)/list.length).toFixed(1)+'%',how=Object.groupBy(list,r=>r.how||'kept');
+ const list=[...rows.values()].filter(r=>process.env.LEVELS||r.level>=from&&r.level<=to),mean=f=>(100*list.reduce((a,r)=>a+(f(r)||0),0)/list.length).toFixed(1)+'%',how=Object.groupBy(list,r=>r.how||'kept');
  console.log(list.length+' levels: '+Object.entries(how).map(([k,v])=>k+' '+v.length).join(', ')+'\nstuck '+mean(r=>r.was?.stuck||0)+' -> '+mean(r=>r.stuck)+', more than four moves on the last two '+mean(r=>r.was?.tail||0)+' -> '+mean(r=>r.tail)+', moves without progress '+mean(r=>r.was?.dead||0)+' -> '+mean(r=>r.dead));
  console.log('Not inside both limits: '+list.filter(r=>r.stuck>STUCK||r.tail>TAIL).map(r=>r.level).join(' '));
 }

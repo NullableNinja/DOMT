@@ -101,7 +101,7 @@ ${ends.join('\n')}
 
 ## Levels set by hand
 
-About thirty levels from 49 to 289 got their moves or goals from full careers, where players have coworkers, equipment and streak powers. The player of this page has none of that and loses them more often. \`docs/careers.csv\` shows how they really go, and \`curve-test.mjs\` lists them. Do not refit their moves with \`tune-curve.mjs\`. Goals set by hand are in \`amended\` in \`dist/curriculum.mjs\`.
+Levels 21–300 keep the boards they were drawn with, except where a game too often hung on its last piece. \`tune-ending.mjs\` took the smallest change that helped: one obstacle in six may stay, five colors instead of six, another deal, fewer pieces, or one parcel and a color to collect in place of two parcels and nothing else. Its rows are in \`dist/curriculum-budgets.mjs\`, and \`REFIT=1\` fits only the moves. \`docs/careers.csv\` shows how the levels go with coworkers, equipment and streak powers. Goals set by hand are in \`amended\` in \`dist/curriculum.mjs\`.
 
 ## Tuning it again
 
@@ -109,6 +109,7 @@ About thirty levels from 49 to 289 got their moves or goals from full careers, w
 TUNE_DIR=/tmp/curve WORKERS=2 node tune-curve.mjs        # picks a deal, goal size and move budget for each level
 node balance-test.mjs 200 /tmp/curve.json 1 2000       # plays every level 200 times
 node curve-report.mjs /tmp/curve.json                  # writes this page
+TUNE_DIR=/tmp/ending node tune-ending.mjs 21 300        # mends how boards end, then WRITE=1 writes the rows
 node curve-test.mjs                                    # checks the limits above
 \`\`\`
 
