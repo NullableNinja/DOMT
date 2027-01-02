@@ -48,15 +48,18 @@ const bare=s=>JSON.stringify(s,(k,v)=>['clue','clues','clueCount','coin','coins'
  assert.ok(levels>=8&&levels<=15);
 }
 // Never on a coin, foil, power or parcel, and never on a second mark of their own.
-for(const level of [29,40,64,128,129,500,1500,2500,3100]){const s=save(level),b=makeLevel(level);prepBoard(s,b);openCase(s,b);
+// Every fourth level has Golden Paper and coins. That is enough marks, so the items wait. See marks-test.mjs.
+const metMarks={'mark-gold':true,'mark-coin':true,'mark-item':true};
+for(const level of [40,64,128,500]){const s=save(level,{seen:{...metMarks}}),b=makeLevel(level);prepBoard(s,b);openCase(s,b);assert.ok(!b.tiles.some(t=>t?.clue))}
+for(const level of [29,41,65,129,501,1501,2501,3101]){const s=save(level,{seen:{...metMarks}}),b=makeLevel(level);prepBoard(s,b);openCase(s,b);
  assert.equal(b.tiles.filter(t=>t?.clue).length,ITEMS);assert.ok(!b.tiles.some(t=>t?.clue&&(t.coin||t.gilded||t.p||t.cargo)));
  // Gold found during play keeps off the marked pieces too.
  for(let k=0;k<400;k++){b.rng=(b.rng+0x9e3779b1)>>>0;b.turn=1;collectBenefits(s,b,[{kind:'clear',indices:[]}])}
  assert.ok(!b.tiles.some(t=>t?.clue&&t.gilded));
 }
 // Journey and replays carry items. Practice, the Daily and levels before the case opens do not.
-{const s=save(60);
- for(const [mode,level,n] of [['journey',60,ITEMS],['replay',12,ITEMS],['trial',60,0],['challenge',20,0]]){s.mode=mode;const b=makeLevel(level);openCase(s,b);assert.equal(b.tiles.filter(t=>t?.clue).length,n,mode)}
+{const s=save(61,{seen:{...metMarks}});
+ for(const [mode,level,n] of [['journey',61,ITEMS],['replay',12,ITEMS],['trial',60,0],['challenge',20,0]]){s.mode=mode;const b=makeLevel(level);openCase(s,b);assert.equal(b.tiles.filter(t=>t?.clue).length,n,mode)}
  const early=save(20,{schedule:{open:{shuffle:3,tools:9,staff:16}}});early.mode='journey';const b=makeLevel(20);openCase(early,b);assert.ok(!b.tiles.some(t=>t?.clue));assert.ok(!caseNews(early));
 }
 const hit=(s,b,n,day=DAY)=>collectItems(s,b,[{kind:'clear',clues:Array(n).fill(1)}],day);
@@ -93,7 +96,7 @@ for(const [n,coins,cut,rose] of [[0,0,0,false],[1,15,1,true],[5,0,1,true],[13,0,
 }
 // A new player meets it as a normal introduction at level 29, without the Shredder's news.
 {const s=save(1);assert.ok(!caseNews(s));s.highest=29;s.schedule.open={shuffle:3,tools:9,staff:16,payday:23,card:13};s.journey=null;
- assert.equal(dueIntro({...s,highest:32})?.id,'shredder');s.highest=32;introduce(s,'shredder');assert.ok(!caseNews(s));assert.equal(markItems(s,makeLevel(32),DAY),ITEMS);
+ assert.equal(dueIntro({...s,highest:37})?.id,'shredder');s.highest=37;introduce(s,'shredder');assert.ok(!caseNews(s));assert.equal(markItems(s,makeLevel(37),DAY),ITEMS);
 }
 // Bad records are refused, and a cloud copy may never take anything away.
 {const s=save(200);hit(s,{level:132},9);const good=s.benefits;
@@ -103,24 +106,25 @@ for(const [n,coins,cut,rose] of [[0,0,0,false],[1,15,1,true],[5,0,1,true],[13,0,
  for(const f of [c=>c.weeks[WEEK].n--,c=>c.weeks[WEEK].p--,c=>c.weeks={}]){const b=clone(good);f(b.case);assert.ok(!keepsCase(good,b))}
 }
 // Items travel with a saved board. Bad ones are refused.
-{const s=save(132);s.journey=makeLevel(132);s.journey.partner=0;s.journey.charge=s.journey.uses=0;prepBoard(s,s.journey);openCase(s,s.journey);delete s.journey.tiles.find(t=>t?.clue).clue;s.journey.clues=1;
+{const s=save(133,{seen:{...metMarks}});s.journey=makeLevel(133);s.journey.partner=0;s.journey.charge=s.journey.uses=0;prepBoard(s,s.journey);openCase(s,s.journey);delete s.journey.tiles.find(t=>t?.clue).clue;s.journey.clues=1;
  const raw=encodeSave(s),back=await readSave(new Blob([raw]));assert.equal(back.journey.clues,1);assert.equal(back.journey.tiles.filter(t=>t?.clue).length,ITEMS-1);
  for(const spoil of [f=>f.journey.clues=ITEMS+1,f=>f.journey.clues=0,f=>f.journey.tiles.find(t=>t&&!t.clue).clue=true,f=>f.journey.tiles.find(t=>t?.clue).clue='x',f=>f.benefits.case.weeks.evil={n:1,p:1}]){const f=JSON.parse(raw);spoil(f);await assert.rejects(readSave(new Blob([JSON.stringify(f)])))}
 }
-// Twelve stories, ISO weeks, reruns after that.
-{assert.equal(STORIES.length,12);assert.equal(new Set(STORIES.map(x=>x.id)).size,12);assert.deepEqual([...ITEM_IDS].sort(),STORIES.map(x=>x.id).sort());
- const monday=at(2027,1,4);for(let w=0;w<30;w++){const ids=new Set(Array.from({length:7},(_,d)=>storyAt(thisWeek(monday+w*7+d)).id));assert.equal(ids.size,1);assert.equal([...ids][0],STORIES[w%12].id);assert.equal(isRerun(thisWeek(monday+w*7)),w>=12)}
+// Twenty-four stories, ISO weeks, reruns after that.
+{const N=STORIES.length;assert.equal(N,24);assert.equal(new Set(STORIES.map(x=>x.id)).size,N);assert.equal(new Set(STORIES.map(x=>x.title)).size,N);assert.equal(STORIES.slice(0,12).map(x=>x.id).join(),'clip,milk,note,mug,candle,sock,band,key,cookie,leaf,button,bell','the first twelve keep their weeks');
+ assert.equal(storyAt(thisWeek(at(2026,12,30))).id,'bell','the week before the first keeps its story too');assert.deepEqual([...ITEM_IDS].sort(),STORIES.map(x=>x.id).sort());
+ const monday=at(2027,1,4);for(let w=0;w<55;w++){const ids=new Set(Array.from({length:7},(_,d)=>storyAt(thisWeek(monday+w*7+d)).id));assert.equal(ids.size,1);assert.equal([...ids][0],STORIES[w%N].id);assert.equal(isRerun(thisWeek(monday+w*7)),w>=N)}
  assert.ok(storyAt(thisWeek(at(2026,3,3))));
  for(const x of STORIES){assert.equal(x.lines.length,STEPS.length);for(const [i,l] of x.lines.entries()){assert.ok(l.length<=92,l);assert.ok(lineOf(x,i).text)}assert.match(x.lines.join(),/R:.*P:/s);assert.ok(!/[<>—]/.test(JSON.stringify(x)),x.id)}
 }
 // What a player sees: nothing until something is found, then one line.
-{const s=save(150),real=thisWeek(),b=makeLevel(147);s.stars={};openCase(s,b);
+{const s=save(150,{seen:{...metMarks}}),real=thisWeek(),b=makeLevel(147);s.stars={};openCase(s,b);
  assert.match(caseNote(s,b),/Case of the Week/);assert.match(caseCounter(s,b),/ hidden/);assert.equal(caseLine(s,b),'');
- b.clues=2;s.benefits.case.weeks[real]={n:2,p:0};assert.equal(caseNote(s,b),'');assert.doesNotMatch(caseCounter(s,b),/ hidden/);assert.match(caseLine(s,b),/\+2 .*1 more for the next page/);
+ b.clues=2;s.benefits.case.weeks[real]={n:2,p:0};assert.equal(caseNote(s,b),'');assert.doesNotMatch(caseCounter(s,b),/ hidden/);assert.match(caseLine(s,b),/\+2 .*1 more for the next prize/);
  s.benefits.case.weeks[real]={n:4,p:1};assert.match(caseLine(s,b),/told.*\+15 coins/);
- const draw=i=>'['+i+']';for(const [n,p] of [[0,0],[4,1],[26,5],[31,6]]){s.benefits.case.weeks[real]={n,p};const h=caseCard(s,draw);assert.equal((h.match(/cw-say/g)||[]).length,p);assert.ok(!/undefined|NaN/.test(h));assert.equal(/Case closed/.test(h),p===6)}
- // One headline. The contests and goals fold away, and one closed feature at most is announced.
- const page=eventsPage(s,draw);assert.ok(page.indexOf('data-event="case"')<page.indexOf('id="ev-today"'));assert.match(page,/<details class="cw-extras" id="ev-week">/);assert.ok((page.match(/ev-item later/g)||[]).length<=1);assert.ok((page.match(/ev-go red/g)||[]).length<=1);
- s.schedule.open={shuffle:3,tools:9,staff:16,payday:23,shredder:29};s.highest=40;const small=eventsPage(s,draw);assert.doesNotMatch(small,/ev-jump|ev-week|ev-month|ev-today/);assert.match(small,/Case of the Day/);
+ const draw=i=>'['+i+']';for(const [n,p] of [[0,0],[4,1],[26,5],[31,6]]){s.benefits.case.weeks[real]={n,p};const h=caseCard(s,draw,thisWeek()*7+2);assert.equal((h.match(/cw-say/g)||[]).length,p);assert.ok(!/undefined|NaN/.test(h));assert.equal(/Case closed/.test(h),p===6)}
+ // One headline, with today below it. One closed feature at most is announced.
+ const page=eventsPage(s,draw);assert.ok(page.indexOf('data-event="case"')<page.indexOf('id="ev-today"'));assert.doesNotMatch(page,/<details class="cw-extras|[Cc]ontest/);assert.ok((page.match(/ev-item later/g)||[]).length<=1);assert.ok((page.match(/ev-go red/g)||[]).length<=1);
+ s.schedule.open={shuffle:3,tools:9,staff:16,payday:23,shredder:29};s.highest=40;const small=eventsPage(s,draw);assert.doesNotMatch(small,/ev-jump|ev-week|ev-month/);assert.match(small,/Today’s goals/);
 }
-console.log('Six steps paid once, doubles on tough levels, Shredder progress paid out, 12 stories, hostile saves refused.');
+console.log('Six steps paid once, doubles on tough levels, Shredder progress paid out, 24 stories, hostile saves refused.');

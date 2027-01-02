@@ -1,0 +1,19 @@
+/* Today's File: the card, and the same board seen on a friend's link. */
+.tf-card{display:grid;grid-template-columns:112px minmax(0,1fr);gap:12px 14px;align-items:center;padding:14px}
+.tf-look{display:block;flex:none;padding:7px;border-radius:5px;background:#fffaf0;box-shadow:0 2px 0 var(--edge),0 0 0 1.5px var(--edge)}
+.tf-card .tf-look{rotate:-3deg}
+.tf-board{display:block;width:100%;aspect-ratio:1}
+.tf-text small{display:block;font:800 14px/1.2 var(--copy-font);color:#a3202c}
+#app .tf-card p{margin:4px 0 0;text-align:left;font-size:16px;line-height:1.3;color:var(--dye)}
+.tf-stars{color:#9a5b00;font-size:18px;letter-spacing:1px;white-space:nowrap}
+#app .tf-card .tf-pay{display:flex;align-items:center;gap:6px;font-size:15px}.tf-pay :is(svg,.pay-coin,.coin-art){flex:none;width:22px;height:22px}
+#app .tf-card .tf-count{font-size:14px;color:var(--dye2)}
+.tf-do{grid-column:1/-1;display:flex;gap:10px}#app .tf-do .ev-go{flex:1}
+#app .tf-do .pf-send{display:grid;place-content:center;justify-items:center;gap:1px;min-width:76px;min-height:50px;padding:0 8px;border:0;border-radius:12px;background:var(--sheet2);color:var(--dye);box-shadow:0 3px 0 var(--edge)}
+.pf-same{display:flex;align-items:center;gap:14px;padding:12px;border-radius:12px;background:var(--sheet2);color:var(--dye)}.pf-same .tf-look{width:84px}
+#modal .pf-same p{flex:1;font-size:16px;line-height:1.35;text-align:left;color:inherit}
+#modal .pf-day{font-size:15px;font-weight:800;opacity:.85}
+.pf-two:has(+p) b{text-align:center}
+@media(max-width:350px){.tf-card{grid-template-columns:84px minmax(0,1fr)}.pf-same{gap:10px;padding:9px}.pf-same .tf-look{width:66px}#modal .pf-same p{font-size:15px}}
+@media(max-height:620px){.pf-same .tf-look{width:60px}#modal .pf-same p{font-size:15px;line-height:1.25}}
+@media(max-height:520px) and (min-aspect-ratio:1/1){#modal .pf{gap:8px}#modal .pf-same{padding:7px 10px}.pf-same .tf-look{width:48px;padding:4px}.pf-rules{padding-block:7px}}

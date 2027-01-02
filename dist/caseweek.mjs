@@ -10,15 +10,19 @@ import {STORIES} from './caseweek-story.mjs';
 
 const localDay=(d=new Date())=>Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000;
 export const thisWeek=(day=localDay())=>weekOf(day);
-// The first story starts on Monday, 4 January 2027. After twelve weeks they come round again.
+// The first story starts on Monday, 4 January 2027. After the last one they come round again.
+// Weeks before that ran when there were twelve, and keep the story they had.
 const FIRST=weekOf(Date.UTC(2027,0,4)/86400000);
-export const storyAt=week=>STORIES[((week-FIRST)%STORIES.length+STORIES.length)%STORIES.length];
+export const storyAt=week=>{const n=week<FIRST?12:STORIES.length;return STORIES[((week-FIRST)%n+n)%n]};
 export const isRerun=week=>week>=FIRST+STORIES.length;
 
 export const ITEMS=3;
 // Items needed for each step, and what the step pays. About a dozen levels for all six.
 export const STEPS=[[3,{coins:15}],[8,{tool:'cut'}],[13,{coins:20}],[18,{tool:'cross'}],[24,{coins:30}],[30,{rose:true}]];
 export const LAST=STEPS.at(-1)[0],ROSE_COINS=40;
+// How much a whole story takes. Pages follow this total and not the prize steps, so the steps can
+// change without moving a page. A week that is over keeps the total it ran with.
+export const totalOf=week=>LAST;
 const TOOL={cut:'Scissors',cross:'Crosscut'};
 export const prizeName=p=>p.coins?p.coins+' coins':p.tool?'1 '+TOOL[p.tool]:'a rosette';
 
@@ -87,7 +91,7 @@ export const caseNewsSeen=s=>{delete s.benefits.case.news};
 const weekIn=(s,day)=>s.benefits.case.weeks[thisWeek(day)]??={n:0,p:0};
 export const caseView=(s,day=localDay())=>{
  const week=thisWeek(day),w=s.benefits?.case?.weeks[week]||{n:0,p:0};
- return {week,story:storyAt(week),n:w.n,step:w.p,next:STEPS[w.p]||null,done:w.p>=STEPS.length,rose:w.r,rerun:isRerun(week)};
+ return {week,story:storyAt(week),n:w.n,total:totalOf(week),step:w.p,next:STEPS[w.p]||null,done:w.p>=STEPS.length,rose:w.r,rerun:isRerun(week)};
 };
 // Spread over the board, never on a piece that already carries a coin or gold foil.
 // Nothing is marked once the week's story is finished.
@@ -120,5 +124,5 @@ export function caseReceipt(s,b,day=localDay()){
  if(!b.clues||!['journey','replay'].includes(s.mode)||!isOpen(s,'shredder'))return null;
  const v=caseView(s,day),found=b.clues*worth(b),before=Math.max(0,v.n-found);
  const steps=STEPS.map((x,i)=>i).filter(i=>STEPS[i][0]>before&&i<v.step);
- return {...v,found,double:worth(b)===2,steps,line:steps.length?steps.at(-1):-1};
+ return {...v,before,found,double:worth(b)===2,steps,line:steps.length?steps.at(-1):-1};
 }

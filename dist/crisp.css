@@ -1,0 +1,93 @@
+/* The dark line on cards and buttons, the board's charcoal and tiles, and the small life of
+   idle paper. Loaded last. On the pieces the line is part of the art: see outline.mjs.
+   edges.css adds it to every shape that has a thick paper edge. This file covers the rest. */
+
+/* ---- One line, one color, one width ---- */
+:root{--ink-line:#0d0a10;--ink-w:1.5px}
+
+/* ---- Colours: one place for the plain board. A bought board paper replaces them. ---- */
+:root{
+ --pp-mat:#35343b;--pp-frame:#35343b;--pp-rim:0 0 0 2px var(--ink-line),0 6px 0 #1b1a1f;
+ --pp-cell:#5b4a66;--pp-cell2:#54435f;
+}
+
+/* Bought papers keep their own colour. Their dead space moves off black too, and their tiles lift with it. */
+html[data-paper]:not([data-paper=plum]) #app .dk .board-shell{background:linear-gradient(color-mix(in srgb,var(--pp-mat) 62%,#55545c) 0 0) content-box,var(--pp-frame)}
+html[data-paper]:not([data-paper=plum]) #app .dk .board .cell:where(:not(.special-slot,.folded-cell,.restored-cell,.flow-cell,.exit-cell)){background:color-mix(in srgb,var(--pp-cell) 90%,#fff)}
+html[data-paper]:not([data-paper=plum]) #app .dk .board .cell:nth-child(even):where(:not(.special-slot,.folded-cell,.restored-cell,.flow-cell,.exit-cell)){background:color-mix(in srgb,var(--pp-cell2) 90%,#fff)}
+[data-sheet]:not([data-sheet=plum]) .pp-board{background:linear-gradient(color-mix(in srgb,var(--pp-mat) 62%,#55545c) 0 0) content-box,var(--pp-frame)}
+[data-sheet]:not([data-sheet=plum]) .pp-board .dk-mini.cell{background:color-mix(in srgb,var(--pp-cell) 90%,#fff)}
+[data-sheet]:not([data-sheet=plum]) .pp-board .dk-mini.cell:nth-child(even){background:color-mix(in srgb,var(--pp-cell2) 90%,#fff)}
+.fastener-art{background:var(--pp-cell)}
+
+/* A bought paper has a colored rim, so the line goes round that. */
+html[data-paper]:not([data-paper=plum]) #app .dk .board-shell{box-shadow:var(--pp-rim),0 0 0 calc(2px + var(--ink-w)) var(--ink-line),0 6px 0 var(--ink-w) var(--ink-line),0 16px 30px #0e071380}
+
+/* ---- Board screen ---- */
+/* Dark keys sat too close to the dark desk for a dark line to show. One step lighter does it. */
+html:not([data-theme=light]){--key:#44354e}
+.dk-num{box-shadow:0 0 0 var(--ink-w) var(--ink-line)}
+.sc-ball b{box-shadow:0 0 0 2px #fff2d4,0 0 0 calc(2px + var(--ink-w)) var(--ink-line)}
+.sc-ball.on b{box-shadow:0 0 0 2px #7a4608,0 0 0 calc(2px + var(--ink-w)) var(--ink-line)}
+/* A few single figures take the line from their own shape. Nothing that repeats down a list does. */
+:is(.dk-mate,.boss-hud,.dk-said,.sh-guest,.dk-card-art,.mp-pip)>.creature:not(.boss-art,.pet){filter:drop-shadow(1px 0 0 var(--ink-line)) drop-shadow(-1px 0 0 var(--ink-line)) drop-shadow(0 1px 0 var(--ink-line)) drop-shadow(0 -1px 0 var(--ink-line))}
+/* The note under the board was pale on a pale desk in the light theme. */
+#app .dk #boardNote .board-info{color:var(--on)}
+
+/* ---- Sheets over the board: won, lost, paused, boss ---- */
+#modal .dk-plain{box-shadow:0 0 0 var(--ink-w) var(--ink-line)}
+#modal .dk-actions .dk-plain{box-shadow:0 5px 0 var(--edge),0 0 0 var(--ink-w) var(--ink-line),0 5px 0 var(--ink-w) var(--ink-line)}
+#modal .dk-actions .dk-plain:active{transform:translateY(4px);box-shadow:0 1px 0 var(--edge),0 0 0 var(--ink-w) var(--ink-line),0 1px 0 var(--ink-w) var(--ink-line)}
+#modal :is(.sh-sheet>.close,.drawer .close){box-shadow:0 0 0 var(--ink-w) var(--ink-line)}
+
+/* ---- Other screens: shapes without a paper edge of their own ---- */
+#app .navigation button.active{box-shadow:0 0 0 var(--ink-w) var(--ink-line)!important}
+
+/* ---- No soft shadows on the board: the line does their work, and phones draw 81 fewer ---- */
+#app .dk .board .cell :is(.piece,.gem:not(.special),.tile-art,.coin-piece,.clue-piece,.coin-on-board){filter:none!important}
+#app .dk .board .gem.ready>:is(.launch-ring,.machine){filter:none}
+.gem.ready>.launch-ring{border-radius:50%;box-shadow:0 0 0 1px #0d0a10}
+
+/* ---- Paper at rest. paper-life.mjs adds these for a second or two, then takes them away. ---- */
+.life{position:absolute;inset:-5%;pointer-events:none;background:url(board-pieces.webp) var(--ref-at)/400% 200% no-repeat}
+.gem.life-cut:not(.special)::before{opacity:0}
+.board .gem.life-rock::before{transform-origin:46% 92%;animation:life-rock 1.8s ease-in-out}
+/* Flame: the two inner sheets reach up out of step. */
+.l-orange{clip-path:polygon(30% 55%,26% 63%,25% 70%,27% 78%,32% 84%,41% 89%,60% 89%,69% 84%,74% 77%,75% 68%,74% 59%,67% 64%,64% 54%,59% 43%,55.5% 37%,52% 45%,44% 56%,37% 64%);transform-origin:50% 89%;animation:life-flame 1.5s ease-in-out}
+.l-yellow{clip-path:polygon(55.5% 55%,52% 62%,44% 70%,38% 77%,41% 83%,47% 89%,56% 89%,62% 83%,64% 76%,63% 67%,60% 61%);transform-origin:50% 89%;animation:life-flame 1.5s .12s ease-in-out reverse}
+/* Drop: light runs over the front facet, then an echo of it. */
+.l-facet{background:linear-gradient(115deg,#fff0 20%,#fffffff0 50%,#fff0 80%);clip-path:polygon(50.5% 10%,34.5% 64%,50.5% 89.5%,67.5% 63%);opacity:0;animation:life-facet .8s ease-in-out}
+.l-facet.l-late{clip-path:polygon(50.5% 10%,67.5% 62%,77.5% 57.5%,74.5% 49%,65% 34%);animation:life-facet .7s .55s ease-in-out}
+/* Bolt: two halves fold against each other, as if pinched. */
+.l-top{clip-path:polygon(0 0,100% 0,100% 47%,0 47%);transform-origin:50% 47%;animation:life-crinkle .76s ease-in-out}
+.l-foot{clip-path:polygon(0 46.5%,100% 46.5%,100% 100%,0 100%);transform-origin:50% 47%;animation:life-crinkle .76s ease-in-out}
+/* Leaf: the tip folds over its own crease and settles. */
+.l-body{clip-path:polygon(0 0,58% 0,58.2% 20%,80% 37.3%,100% 37%,100% 100%,0 100%)}
+.l-tip{clip-path:polygon(58% 0,58.2% 20%,80% 37.3%,100% 37%,100% 0);transform-origin:69% 28.6%;animation:life-curl 1.9s ease-in-out}
+/* Air: the loose ends of the ribbon flutter. */
+.l-curl{clip-path:inset(0 0 0 32.8%)}
+.l-tail{clip-path:polygon(0 30%,33.2% 30%,33.2% 100%,0 100%);transform-origin:33% 60%;animation:life-flutter 1.7s ease-in-out}
+/* Any piece: light crossing the grain. Cut to the piece, so the tile stays dark. */
+.l-grain{inset:0;background:none;clip-path:var(--ref-cut)}
+.l-glint{inset:3%;background:none;overflow:hidden;border-radius:10%}
+.life>b{position:absolute;inset:-20% 30%;background:linear-gradient(90deg,#fff0,#ffffff73 45%,#ffffff8c 55%,#fff0);transform:translateX(-230%) rotate(20deg);animation:life-sheen 1.5s ease-in-out}
+/* Obstacles move the way the thing would. */
+.life-ooze>svg{transform-origin:50% 0;animation:life-ooze 1.9s ease-in-out}
+.life-hum>svg{transform-origin:50% 100%;animation:life-hum .7s linear}
+.life-hop>svg{transform-origin:50% 100%;animation:life-hop .9s ease-out}
+.life-sway>svg{transform-origin:50% 0;animation:life-sway 1.9s ease-in-out}
+.life-lift>svg{transform-origin:0 100%;animation:life-lift 1.7s ease-in-out}
+@keyframes life-rock{20%{transform:rotate(-7deg)}45%{transform:rotate(5deg)}68%{transform:rotate(-3deg)}86%{transform:rotate(1deg)}}
+@keyframes life-flame{14%{transform:scale(1.03,1.13) skewX(3deg)}30%{transform:scale(1,1.03)}48%{transform:scale(1.02,1.16) skewX(-4deg)}64%{transform:scale(1,1.02)}82%{transform:scale(1.02,1.09) skewX(2deg)}}
+@keyframes life-facet{50%{opacity:.8}}
+@keyframes life-crinkle{18%{transform:scaleY(.86) skewX(4deg)}36%{transform:scaleY(1.02)}54%{transform:scaleY(.92) skewX(-3deg)}76%{transform:scaleY(1.01)}}
+@keyframes life-curl{0%,100%{transform:perspective(150px) rotate3d(22,17,0,0deg)}35%,48%{transform:perspective(150px) rotate3d(22,17,0,62deg)}74%{transform:perspective(150px) rotate3d(22,17,0,-12deg)}}
+@keyframes life-flutter{16%{transform:skewY(13deg)}34%{transform:skewY(-9deg)}52%{transform:skewY(9deg)}70%{transform:skewY(-5deg)}86%{transform:skewY(2deg)}}
+@keyframes life-sheen{to{transform:translateX(230%) rotate(20deg)}}
+@keyframes life-ooze{40%{transform:scale(.985,1.05)}70%{transform:scale(1.01,.98)}}
+@keyframes life-hum{15%,45%,75%{transform:translateX(-1.5%)}30%,60%,90%{transform:translateX(1.5%)}}
+@keyframes life-hop{25%{transform:translateY(-5%) rotate(-2deg)}48%{transform:scale(1.02,.96)}68%{transform:translateY(-1.5%) rotate(1deg)}}
+@keyframes life-sway{25%{transform:rotate(3deg)}55%{transform:rotate(-2deg)}80%{transform:rotate(1deg)}}
+@keyframes life-lift{40%{transform:rotate(-2.5deg) translateY(-1.5%)}72%{transform:rotate(.6deg)}}
+@media(prefers-reduced-motion:reduce){.life{display:none}.gem.life-cut:not(.special)::before{opacity:1}}
+.still .life{display:none}.still .gem.life-cut:not(.special)::before{opacity:1}

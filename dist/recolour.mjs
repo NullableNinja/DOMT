@@ -41,32 +41,41 @@ function tile(key,at){
  const t=new Uint8ClampedArray(T*T);for(let y=0;y<T;y++)for(let x=0;x<T;x++)t[y*T+x]=255*(at(x,y)+at(x+.5,y+.5))/2;
  tiles.set(key,t);return t;
 }
+// Blue in parts is how much blush sits on the paper.
 // sheet: {main, second} average brightness, and pins with a patch for each cell.
 // from, to: do only these rows, so a phone can take a breath in between.
-export function recolour(px,parts,w,h,sheet,paper,pattern,out=new Uint8ClampedArray(px.length),from=0,to=h){
- const P=PAPERS[paper],A=ramp(P.main),B=ramp(P.second),print=tile('p'+paper,P.print),dots=tile('d'+pattern,PATTERNS[pattern].at),ink=hex(P.ink),mark=hex(P.mark);
+export function recolour(px,parts,w,h,sheet,paper,pattern,out=new Uint8ClampedArray(px.length),from=0,to=h,right=w){
+ const P=PAPERS[paper],A=ramp(P.main),B=ramp(P.second),print=tile('p'+paper,P.print),dots=tile('d'+pattern,PATTERNS[pattern].at),ink=hex(P.ink),second=sheet.patch==='second',mark=hex(second?P.main:P.mark),blush=sheet.blush&&hex(sheet.blush);
  const cw=w/3,ch=h/2,zoom=384/cw,ka=256/sheet.main,kb=256/sheet.second;
  const spots=sheet.pins.map(({patch:p})=>{const t=p.turn*Math.PI/180;return {x:p.x/100*cw,y:p.y/100*ch,rx:p.rx/100*cw,ry:p.ry/100*ch,c:Math.cos(t),s:Math.sin(t)}});
- for(let i=from*w*4,y=from;y<to;y++){
+ // The pattern sits in one patch a pose, on the body or, for a pet with a coloured belly, on that.
+ const spot=(S,cx,cy,shift)=>{
+  const dx=cx-S.x,dy=cy-S.y,q=dx*S.c+dy*S.s,z=dy*S.c-dx*S.s,e=(q/S.rx)**2+(z/S.ry)**2;
+  return e<1?dots[wrap((z*zoom+shift*.12+960)|0,T)*T+wrap((q*zoom+shift*.12+960)|0,T)]/255*Math.min(1,(1-e)*3.2)*.92:0;
+ };
+ for(let y=from;y<to;y++){
+  let i=y*w*4;
   const row=y<ch?0:3,cy=y%ch;
-  for(let x=0;x<w;x++,i+=4){
+  for(let x=0;x<right;x++,i+=4){
    const a=px[i+3];out[i+3]=a;if(!a)continue;
    const r=px[i],g=px[i+1],b=px[i+2],m=parts[i]/255,n=parts[i+1]/255,keep=Math.max(0,1-m-n);
    if(keep>.99){out[i]=r;out[i+1]=g;out[i+2]=b;continue}
    const l=light(r,g,b),ia=Math.min(511,l*ka|0)*3,ib=Math.min(511,l*kb|0)*3;
-   let R=A[ia],G=A[ia+1],L=A[ia+2];
+   let R=A[ia],G=A[ia+1],L=A[ia+2],r2=B[ib],g2=B[ib+1],b2=B[ib+2];
+   const col=x/cw|0,cx=x-col*cw,S=spots[row+col];
    if(m>0){
-    const col=x/cw|0,cx=x-col*cw,S=spots[row+col];
     // The print shifts a little from fold to fold, as it would on a folded sheet.
     const shift=(l-sheet.main)*.09,dim=.55+.45*Math.min(1,l*ka/256);
     const u=(cx*zoom+shift)|0,v=(cy*zoom+shift*.6)|0,p=print[wrap(v,T)*T+wrap(u,T)]/255;
     if(p){R+=(ink[0]*dim-R)*p;G+=(ink[1]*dim-G)*p;L+=(ink[2]*dim-L)*p}
-    const dx=cx-S.x,dy=cy-S.y,q=(dx*S.c+dy*S.s),z=(dy*S.c-dx*S.s),e=(q/S.rx)**2+(z/S.ry)**2;
-    if(e<1){const k=dots[wrap((z*zoom+shift*.12+960)|0,T)*T+wrap((q*zoom+shift*.12+960)|0,T)]/255*Math.min(1,(1-e)*3.2)*.92;
-     R+=(mark[0]*dim-R)*k;G+=(mark[1]*dim-G)*k;L+=(mark[2]*dim-L)*k}
+    const k=second?0:spot(S,cx,cy,shift);
+    if(k){R+=(mark[0]*dim-R)*k;G+=(mark[1]*dim-G)*k;L+=(mark[2]*dim-L)*k}
+    const c=parts[i+2]/255*.62;
+    if(c&&blush){R+=(blush[0]*dim-R)*c;G+=(blush[1]*dim-G)*c;L+=(blush[2]*dim-L)*c}
    }
+   if(second&&n>0){const k=spot(S,cx,cy,0);if(k){const dim=.55+.45*Math.min(1,l*kb/256);r2+=(mark[0]*dim-r2)*k;g2+=(mark[1]*dim-g2)*k;b2+=(mark[2]*dim-b2)*k}}
    const t=m+n>1?1/(m+n):1,M=m*t,N=n*t;
-   out[i]=r*keep+R*M+B[ib]*N;out[i+1]=g*keep+G*M+B[ib+1]*N;out[i+2]=b*keep+L*M+B[ib+2]*N;
+   out[i]=r*keep+R*M+r2*N;out[i+1]=g*keep+G*M+g2*N;out[i+2]=b*keep+L*M+b2*N;
   }
  }
  return out;

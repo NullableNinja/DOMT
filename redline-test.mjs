@@ -72,7 +72,7 @@ assert.equal(sceneOf({boss:2,level:CAMPAIGN_LENGTH+30}),undefined);
 const old=fresh(400);assert.ok(!old.extras.redline);
 assert.ok(metRedline(old,'b390')&&!metRedline(old,'b420')&&!metRedline(old,'r1'));
 old.extras.rivals[1]=500;assert.ok(metRedline(old,'r1'));
-assert.deepEqual(fileEntries(old).map(x=>x.id),['b30','b60','b90','b120','b160','b190','b220','b260','b290','b330','b360','b390','r1']);
+assert.deepEqual(fileEntries(old).map(x=>x.id),['b30','b60','b90','b120','b160','b190','b220','b260','b290','b330','b360','b390',...[1,2,3,4,5,6,7].map(i=>'r'+i)]);
 assert.match(storySoFar(old),/Pip saved him a seat/);
 const load=text=>readSave({size:text.length,text:async()=>text});
 const plain=await load(encodeSave(old));
@@ -101,7 +101,7 @@ for(const x of SCENES){
  assert.equal(epilogue(x).match(/<p /g).length,x.after.length);
 }
 const file=redlineFile(old,draw);
-assert.equal(file.match(/class="rs-entry"/g).length,14);
+assert.equal(file.match(/class="rs-entry"/g).length,20);
 assert.ok(!file.includes(sceneById('b420').recap),'A review still to be won stays out of the file');
 assert.match(redlineFile(fresh(5),draw),/level 30/);
 assert.match(collection(old,draw),/data-action="redline-file"/);

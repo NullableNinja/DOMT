@@ -10,7 +10,7 @@ import {makeLevel,move,suggest} from './dist/engine.mjs';
 import {encodeSave,readSave} from './dist/transfer.mjs';
 import {GOODS,MONTHS,FIRST_MONTH,STARTING,SHELVES,HELPERS,HELPER_MAX,KIT,findGood,floorPrice} from './dist/catalog.mjs';
 import {buy,use,using,owns,monthNow,addFloor,floors,saveFor,goalOf,validRewards,keepsRewards} from './dist/spend.mjs';
-import {buyHelper,buyKit,inDesk,canStart,headStart,canRescue,rescueStreak,canExcuse,excuseDay,vend,shelfOpen,startChip,lossHelp,streakNote,slipOffer} from './dist/helpers.mjs';
+import {buyHelper,buyKit,inDesk,canRescue,rescueStreak,vend,shelfOpen,lossHelp,streakNote} from './dist/helpers.mjs';
 import {shopPage,openShelves,visit,unseen,look,thanks} from './dist/shopfront.mjs';
 import {waresPage,wareCard,towerCard} from './dist/wares.mjs';
 import {treasureArt,helperArt} from './dist/treasures.mjs';
@@ -57,16 +57,6 @@ const LAST=MONTHS.at(-1).at,css=readFileSync('dist/shop.css','utf8')+readFileSyn
 {const s=fresh(147,{coins:500});assert.ok(addFloor(s));assert.equal(s.coins,0);assert.equal(using(s,'treasure'),'tower');assert.ok(!addFloor(s));assert.equal(floors(s),1);assert.ok(validRewards(s));
  assert.ok(floorPrice(1)>floorPrice(0));assert.equal(floorPrice(5000),5000);s.rewards.tower=4321;clean(towerCard(s));clean(treasureArt('tower',4321));}
 
-// Head start: two apart, before the first move, once, and never where it would be unfair.
-{let tried=0;for(let l=40;l<3000;l+=61){const s=fresh(l);buyHelper(s,'start');const b=s.journey,before=b.tiles.map(t=>t?.p);if(!canStart(s,b))continue;
-  const spots=headStart(s,b);if(!spots){assert.equal(inDesk(s,'start'),1);continue}tried++;
-  assert.equal(b.tiles.filter((t,i)=>t?.p!==before[i]).length,2);const [x,y]=spots.map(i=>[i%b.n,Math.floor(i/b.n)]);assert.ok(Math.abs(x[0]-y[0])+Math.abs(x[1]-y[1])>1);
-  assert.equal(inDesk(s,'start'),0);assert.ok(!canStart(s,b));assert.ok((await roundtrip(s)).journey.headStart);const m=suggest(b);if(m)assert.ok(move(b,m.a,m.b,{record:false}).valid)}
- assert.ok(tried>30);
- const s=fresh();buyHelper(s,'start');assert.match(startChip(s,s.journey,false),/head-start/);
- for(const mark of ['custom','lab','lesson','shift','bonus','payday','rival','weekEvent','benefitDemo','testId'])assert.ok(!canStart(s,{...s.journey,[mark]:1}),mark);
- assert.ok(!canStart(s,{...s.journey,day:3})&&!canStart(s,{...s.journey,turn:1}));for(const mode of ['challenge','trial','bonus','rush','jam','payday'])assert.ok(!canStart({...s,mode},s.journey),mode);}
-
 // Streak saver: after a loss, once on a level, from the desk or straight from the coins.
 {const s=fresh(147,{streak:12,coins:80}),b=s.journey;b.status='lost';b.moves=0;finishBoard(s,b);
  assert.equal(s.streak,5);assert.equal(b.lostStreak,12);assert.ok(canRescue(s,b));
@@ -79,17 +69,13 @@ const LAST=MONTHS.at(-1).at,css=readFileSync('dist/shop.css','utf8')+readFileSyn
  b.lostStreak=12;s.streak=5;s.coins=900;assert.ok(!canRescue(s,b),'once on a level');
  const low=fresh(147,{streak:2});low.journey.status='lost';finishBoard(low,low.journey);assert.ok(!canRescue(low,low.journey));}
 
-// Excused day: exactly one missed day, before today's Daily is opened.
-{const s=fresh(147);s.challenge=null;s.days={...s.days,run:6,last:98};assert.ok(canExcuse(s,100));assert.ok(!canExcuse(s,99)&&!canExcuse(s,101));
- assert.ok(!canExcuse({...s,challenge:{day:100}},100));assert.ok(!canExcuse({...s,coins:0},100));assert.ok(excuseDay(s,100));assert.equal(s.days.last,99);assert.equal(s.days.run,6);assert.ok(!excuseDay(s,100));assert.equal(slipOffer(s),'');}
-
 // Vending machine: one tool a week, and turning the clock back gives nothing.
 {const s=fresh();assert.equal(vend(s,3000),'');buy(s,'upgrade','vending');const sum=()=>Object.values(s.boosts).reduce((a,b)=>a+b),had=sum();
  assert.ok(vend(s,3000));assert.equal(vend(s,3000),'');assert.equal(vend(s,2999),'');assert.ok(vend(s,3001)&&vend(s,3002));assert.equal(sum(),had+3);assert.deepEqual(s.boosts,{cut:4,cross:4,prism:3});}
 
 // Counters.
 {const s=fresh(147,{coins:KIT.cost});assert.ok(buyKit(s));assert.equal(s.coins,0);assert.ok(!buyKit(s));assert.deepEqual(s.boosts,{cut:4,cross:4,prism:3});assert.ok(KIT.cost<BOOST.reduce((n,b)=>n+b.cost,0));
- s.coins=1e5;for(let i=0;i<HELPER_MAX;i++)assert.ok(buyHelper(s,'slip'));assert.ok(!buyHelper(s,'slip'));assert.ok(!buyHelper(s,'nope'));}
+ s.coins=1e5;for(let i=0;i<HELPER_MAX;i++)assert.ok(buyHelper(s,'saver'));assert.ok(!buyHelper(s,'saver'));assert.ok(!buyHelper(s,'slip'));assert.ok(!buyHelper(s,'nope'));}
 
 // Saving for something, and shelves that open one at a time.
 {const s=fresh();assert.ok(saveFor(s,'treasure','statue'));assert.equal(goalOf(s).x.name,'Golden Pip');assert.match(shopPage(s,draw,BOOST,icon),/can get it now/);buy(s,'treasure','statue');assert.equal(s.rewards.goal,undefined);assert.ok(!saveFor(s,'treasure','statue'));

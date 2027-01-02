@@ -9,14 +9,18 @@ import {isOpen} from './schedule.mjs';
 
 const stars=s=>Object.values(s.stars||{}).reduce((a,b)=>a+b,0);
 const stories=s=>Object.values(s.benefits?.case?.weeks||{}).filter(w=>w.n>=30).length;
+// Every trip ever finished, by any coworker. Kept since trips began and never cleared.
+const trips=s=>Object.values(s.benefits?.staff?.field||{}).reduce((a,b)=>a+b,0);
 export const PETS=[
  {id:'crumple',name:'Crumple',rank:'Rare',price:200,kind:'Hedgehog of rejected drafts',habit:'Finds an old joke after a win.',deed:{text:'Clear 5,000 pieces',of:5000,at:s=>s.stats?.clears||0}},
- {id:'snippet',name:'Snippet',rank:'Rare',price:200,kind:'Duckling of paper offcuts',habit:'Follows Pip on the map.',deed:{text:'Finish 4 weekly stories',of:4,at:stories}}
+ {id:'snippet',name:'Snippet',rank:'Rare',price:200,kind:'Duckling of paper offcuts',habit:'Follows Pip on the map.',deed:{text:'Finish 4 weekly stories',of:4,at:stories}},
+ {id:'tack',name:'Tack',rank:'Rare',price:200,kind:'Gecko of sticky notes',habit:'Walks around the edge of the board.',deed:{text:'Make 400 powers',of:400,at:s=>s.stats?.made||0}},
+ {id:'inkling',name:'Inkling',rank:'Rare',price:200,kind:'Baby octopus of spilled ink',habit:'Leaves a tiny print when you win.',deed:{text:'Finish 10 courier trips',of:10,at:trips}},
+ {id:'greg',name:'Greg',rank:'Absurd',price:900,kind:'Kraken in a coffee mug',habit:'Stamps your wins without being asked.',deed:{text:'Earn 1,500 stars',of:1500,at:stars}}
 ];
-// Two to dream about. They have no drawing yet, so they can be looked at and not owned.
+// One to dream about. There is no drawing yet, so it can be looked at and not owned.
 export const GOALS=[
- {id:'vellum',name:'Vellum',rank:'Mythic',price:700,kind:'Sky whale of tracing paper',deed:{text:'Beat level 500',of:1,at:s=>+!!s.stars?.[500]}},
- {id:'greg',name:'Greg',rank:'Absurd',price:900,kind:'Kraken in a coffee mug',deed:{text:'Earn 1,500 stars',of:1500,at:stars}}
+ {id:'vellum',name:'Vellum',rank:'Mythic',price:700,kind:'Sky whale of tracing paper',deed:{text:'Beat level 500',of:1,at:s=>+!!s.stars?.[500]}}
 ];
 export const TAGS=['Quite Busy','On Break','Out of Office','Employee of the Day','Do Not Bend','First Draft','Reply All','Fully Booked','Handle With Care','Back in Five','Mostly Glue','Very Important'];
 const BY_ID=Object.fromEntries(PETS.map(p=>[p.id,p]));

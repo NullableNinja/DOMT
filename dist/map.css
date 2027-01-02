@@ -50,11 +50,6 @@ body[data-page=map] #main{min-height:0}
 .mp-stop.boss.lock .creature{filter:grayscale(.75) brightness(.85)}
 .mp-stop.boss b{position:absolute;left:50%;bottom:-9px;translate:-50%;padding:5px 9px 2px;border-radius:8px;background:#fff2d4;box-shadow:0 2px 0 #c9a765;font-size:17px}
 .mp-stop.boss small{position:absolute;left:0;right:0;top:-8px;margin:0;font-size:16px;-webkit-text-stroke:3px #04453f;paint-order:stroke}.mp-stop.boss small i.on{color:var(--sun)}
-.mp-stop.side{border-radius:50%;background:#7a4fc0;box-shadow:0 4px 0 #4a2c80,0 7px 9px #0e071370;padding:0}
-.mp-stop.pay{border-radius:12px;background:#0a746b;box-shadow:0 4px 0 #04453f,0 7px 9px #0e071370}
-.mp-stop.side>:is(.folio-icon,.pay-coin){display:block;width:74%;height:74%;margin:auto;font-size:calc(var(--z)*.74)}
-.mp-stop.side.lock{background:#a898a8;box-shadow:0 3px 0 #6d6070}.mp-stop.side.lock>*{opacity:.6;filter:grayscale(.7)}
-.mp-stop.side.now{box-shadow:0 5px 0 #4a2c80,0 0 0 5px #fff8ea,0 12px 18px #0e071380}.mp-stop.pay.now{box-shadow:0 5px 0 #04453f,0 0 0 5px #fff8ea,0 12px 18px #0e071380}
 .mp-stop u{position:absolute;right:-6px;bottom:-6px;text-decoration:none}
 .mp-stop .tick{width:22px;height:22px;border-radius:50%;background:#fff2d4;color:#0a5a53;font:900 14px/22px var(--copy-font)}
 .mp-stop .tf-tag{bottom:-10px;min-width:44px;padding:4px 5px 2px;font-size:12px}.mp-stop.now .tf-tag{font-size:14px;bottom:-12px}.mp-stop.lock .tf-tag{background:#8f4a4c;box-shadow:0 2px 0 #5e3236}
@@ -154,4 +149,4 @@ body[data-page=map] #main{min-height:0}
 }
 
 /* On the first days the folded world's sign meets the sound button, so it stays short. */
-.first-days :is(.mp-plate .mp-wait,.mp-ground p){display:none}#app .first-days .mp-plate,.first-days #app .mp-plate{translate:-50% 62%}
+.first-days :is(.mp-plate .mp-wait,.mp-ground p){display:none}/* Lower than the others, so Pip on level 1 does not stand on it. */#app .first-days .mp-plate,.first-days #app .mp-plate{translate:-50% 88%}

@@ -1,6 +1,7 @@
 import {pageHead,plain} from './sheets.mjs';
 import {makeLevel,COLORS,OBSTACLES,POWERS,FOLDS,POWER_RULES,BOSSES} from './engine.mjs';
 import {gem,guideIcon} from './art.mjs';
+import {FOLD_ICON} from './fold-art.mjs';
 export const machines=['row','plane','prism','bomb','kite','fan','stamp','crane'];
 export const lessons=[...machines,'col','slime','foil'];
 const basics={
@@ -14,10 +15,10 @@ const basics={
  portals:['Foldgates','The entrance sends pieces to the exit with the same number. Clear below the exit to make space.'],
  fold:['Secret pocket','Match beside the gate twice or use Tear Away. A whole new section of the board unfolds.'],
  restore:['Spread the repair','Include a green space in a match to patch the other spaces in it.'],
- skill:['Call a coworker','Clear pieces to fill the staff gauge. When ready, tap the portrait and choose a target for a free tool.'],
+ skill:['Call a coworker','Clear pieces to fill the gauge beside your coworker. When it is full, tap them and choose a spot. It takes one move and works once per level.'],
  boss:['Boss review','Every piece you clear deals damage. Powers hit harder. Watch the attack countdown. The boss changes tactics at half health.'],
  air:['Air joins the tray','The cream wind swirl is a sixth element. Match it like the others.'],
- folds:['One fold per board','Tap Folds. Preview a technique, then tap the marked pieces. It costs no moves and the boss clock stays still.']
+ folds:['One free fold a level','Tap Fold, then the marked pieces. It costs no moves.']
 };
 const forms={row:'1111',col:'1/1/1/1',plane:'11/11',prism:'11111',bomb:'111/010/010',kite:'1111/0010/0010',stamp:'1111/0011',fan:'111/011',crane:'11111/00100/00100'};
 export function diagram(p){
@@ -32,9 +33,9 @@ export function lesson(k){
   const r=OBSTACLES[k];return [r.name,r.rule,guideIcon(k,r)];
  }
  if(k.startsWith('fold-')){
-  const r=FOLDS[k.slice(5)];return [r.name,r.rule,'<b class="crease-mark">◩</b>'];
+  const r=FOLDS[k.slice(5)];return [r.name,r.rule,FOLD_ICON[k.slice(5)]];
  }
- const g={intro:gem(0),socket:gem(1,'row'),mix:gem(1,'plane'),air:gem(5),folds:'<b class="crease-mark">◩</b>',skill:'✦',boss:'★',cargo:'✉',wind:'↻',current:'⟳',portals:'↪',fold:'<b class="crease-mark">◩</b>',seams:'<i class="stitch-icon"></i>',restore:'<i class="patch-icon"></i>'};
+ const g={intro:gem(0),socket:gem(1,'row'),mix:gem(1,'plane'),air:gem(5),folds:FOLD_ICON.book,skill:'✦',boss:'★',cargo:'✉',wind:'↻',current:'⟳',portals:'↪',fold:'<b class="crease-mark">◩</b>',seams:'<i class="stitch-icon"></i>',restore:'<i class="patch-icon"></i>'};
  return [...(basics[k]||basics.intro),g[k]||'✧']
 }
 export function card(k,compact=false){
@@ -62,15 +63,6 @@ export function encounterKeys(b){
  if(b.colors===6)out.push('air');
  if(b.level===11)out.push('skill');
  return [...new Set(out)]
-}
-export function lookAt(b,i,gold=true){
- const t=b.tiles[i],o=b.obstacles[i];
- return '<h2>On this space</h2>'+
- (gold&&t?.gilded?'<p><b>Golden Paper</b> · Match this '+COLORS[t.c]+' like any other. Clear it to collect the foil edition.</p>':'')+
- (o?card(o.type)+'<p>'+o.hp+' hit'+(o.hp===1?'':'s')+' left'+(o.color!=null?' · '+COLORS[o.color]:'')+'</p>':'')+
- (t?.cargo?card('cargo'):t?.p?card(t.p)+'<p>Tap to fire or swipe into another power. '+(t.p==='prism'?'Swap with an element to pick the color.':'The small '+COLORS[t.c]+' chip shows which element it can match.')+'</p>':t?'<div class="instruction"><span>'+gem(t.c)+'</span><div><b>'+COLORS[t.c]+'</b><small>Match 3 or more of this shape.</small></div></div>':'')+
- (b.current?.includes(i)?card('current'):'')+(b.seams?.some(e=>e.hp&&[e.a,e.b].includes(i))?card('seams'):'')+(b.portals?.some(p=>[p.from,p.to].includes(i))?card('portals'):'')+
- '<button class="primary" data-action="close">Got it</button>';
 }
 export function school(s,tab){
  const done=Object.keys(s.certified).length,next=lessons.find(p=>!s.certified[p])||lessons[0];

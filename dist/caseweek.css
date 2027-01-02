@@ -29,9 +29,9 @@
 .cw-say p::before{content:"";position:absolute;left:-7px;top:50%;width:11px;height:11px;margin-top:-6px;background:#fffaf0;border:solid var(--edge);border-width:0 0 1.5px 1.5px;transform:rotate(45deg)}
 .cw-say.pip p::before{left:auto;right:-7px;transform:rotate(225deg)}
 .cw-say.told p{border-radius:4px;background:#ffe09a;box-shadow:none;font-weight:800;text-align:center}.cw-say.told p::before{display:none}
-.cw-more summary,.cw-extras summary{min-height:44px;display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none}
-.cw-more summary::-webkit-details-marker,.cw-extras summary::-webkit-details-marker{display:none}
-.cw-more summary::after,.cw-extras summary::after{content:"";width:9px;height:9px;margin:-4px 5px 0 auto;border:solid currentColor;border-width:0 3px 3px 0;transform:rotate(45deg);transition:transform .2s}
+.cw-more summary{min-height:44px;display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none}
+.cw-more summary::-webkit-details-marker{display:none}
+.cw-more summary::after{content:"";width:9px;height:9px;margin:-4px 5px 0 auto;border:solid currentColor;border-width:0 3px 3px 0;transform:rotate(45deg);transition:transform .2s}
 details[open]>summary::after{transform:translateY(4px) rotate(225deg)}
 .cw-more{margin:-6px 0}.cw-more summary{font-weight:800;font-size:15px;color:var(--dye2)}.cw-more summary::after{margin-left:0}.cw-more .cw-tale{padding:4px 0 10px}
 .cw-track{height:14px;padding:3px;border-radius:7px;background:#3a2440}.cw-track i{display:block;height:8px;border-radius:4px;background:var(--sun);min-width:0}
@@ -42,8 +42,17 @@ details[open]>summary::after{transform:translateY(4px) rotate(225deg)}
 #app .cw-steps .got{background:#0a746b;color:#fff8ea}.cw-steps .got span{font:900 24px/1 var(--title-font)}
 #app .cw-steps .next{background:#ffe09a;box-shadow:inset 0 0 0 2px var(--sund)}
 #app .cw-card .cw-status{font-size:16px;color:var(--dye)}.cw-card>.ev-go{margin-top:0}#app .cw-card>.ev-fine{margin-top:0}
-.cw-extras{display:grid;gap:12px}.cw-extras>*+*{margin-top:12px}
-#app .cw-extras summary{padding:10px 14px;border-radius:12px;background:var(--key);color:var(--on);box-shadow:0 3px 0 var(--keyd)}.cw-extras summary b{font:800 19px/1 var(--title-font)}.cw-extras summary small{font-size:14px;font-weight:700;color:var(--on2)}
+/* The story's six pages: out, waiting for their day, or still to find. */
+#app .cw-pages{display:flex;gap:10px;margin:0;padding:0;list-style:none}
+#app .cw-pages li{display:grid;justify-items:center;align-content:start;gap:4px;min-width:32px;padding:0;aspect-ratio:auto;border-radius:0;background:none;box-shadow:none;color:var(--dye)}
+.cw-pages i{display:grid;place-items:center;width:26px;height:32px;padding-top:3px;border-radius:3px 9px 3px 3px;box-shadow:inset 0 0 0 2px #a98a5c;color:var(--dye2);font:800 17px/1 var(--title-font)}
+.cw-pages .out i{background:#0a746b;box-shadow:none;color:#fff8ea}.cw-pages .wait i{background:#fffaf0;box-shadow:inset 0 0 0 2px #0a746b;color:#0a746b}
+.cw-pages small{font:800 14px/1 var(--copy-font)}
+.cw-issue{border-radius:10px;background:var(--sheet);color:var(--dye);box-shadow:0 4px 0 var(--edge),0 10px 16px #0e071340}
+.cw-issue summary{display:flex;align-items:center;gap:12px;min-height:72px;padding:10px 16px 10px 12px;cursor:pointer;list-style:none}.cw-issue summary::-webkit-details-marker{display:none}
+.cw-issue summary::after{content:"";flex:none;width:9px;height:9px;margin:-4px 2px 0 auto;border:solid currentColor;border-width:0 3px 3px 0;transform:rotate(45deg)}
+.cw-issue .cw-art{flex:none;width:48px;height:48px}.cw-issue summary b{display:block;font:800 20px/1.1 var(--title-font)}.cw-issue summary small{font-size:14px;font-weight:700;color:var(--dye2)}
+#app .cw-issue>p{padding:0 16px 12px;font-size:16px;color:var(--dye)}.cw-issue .cw-tale{padding:0 14px 16px}.cw-issue .cw-tale .creature{width:50px;height:50px}#app .cw-issue>.cw-later{font-size:14px;color:var(--dye2)}
 @media(max-width:350px){.cw-card h3{font-size:22px!important}.cw-big{width:60px;height:60px}.cw-say .creature{width:50px;height:50px}#app .cw-say p{font-size:15px}.cw-steps span,.cw-steps .eb-rose{width:26px;height:26px;font-size:26px}}
 @media(max-height:740px) and (max-aspect-ratio:1/1){#modal .cw-line{padding-block:4px;font-size:14px;line-height:1.2}.cw-line .cw-art{width:26px;height:26px}}
 @media(max-height:520px) and (min-aspect-ratio:1/1){#modal .dk-end .cw-line{flex:1 0 100%;padding-block:3px;font-size:14px}.cw-line .cw-art{width:24px;height:24px}}
