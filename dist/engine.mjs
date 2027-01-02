@@ -558,7 +558,8 @@ function hit(s,i,set,powerSet,removed,spawns,chain){
   if(o.goal)addGoal(s,'obstacles');
   if(o.type==='scorch'||o.type==='press')s.changedHazards?.push(o.type);
   s.obstacles[i]=null;removed.push(i);
-  if(o.type==='safe'||o.type==='memo'){s.moves++;recordEvent(s,'extra-move',[i],'One move approved.')}
+  // A board that is already won hands out no more moves. They would be left over after the finale.
+  if((o.type==='safe'||o.type==='memo')&&s.status!=='won'){s.moves++;recordEvent(s,'extra-move',[i],'One move approved.')}
   if(o.type==='payroll'){s.score+=500;recordEvent(s,'payroll',[i],'Payday! +500 points.')}
   if(o.type==='permit'){s.permitFiled=true;recordEvent(s,'filed',[i],'Permission to win granted!')}
   if(o.type==='copier'||o.type==='spotlight'){

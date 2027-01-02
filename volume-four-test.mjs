@@ -37,11 +37,11 @@ function play(s,a,b,options){
 const swaps=s=>legalMoves(s).filter(m=>m.a!==m.b);
 const own=(s,n)=>CAMPAIGN.flatMap((c,k)=>k>=3000&&c.fastener===s?[k+1]:[]).slice(0,n);
 
-/* Cases 301–3,000 are the released ones, with the volume open or closed. */
-const RELEASED='6d07324fabacf52a6cbcbed2d5324dc6efb3a141afe87689416c748b993e0509';
+/* Cases 1,001–3,000 are the released ones, with the volume open or closed. */
+const RELEASED='36cdc1ca22fca1ef4593ab2a8eae74cfb9c9c605c54e20d656b573d4f7d4bbc4';
 // Bosses by their plain sheet: the marks come on top (tune-bosses.mjs).
 const plain=n=>{const s=makeLevel(n,0,{tune:false});delete s.aims;return s};
-const hash=()=>{const h=createHash('sha256');for(let l=301;l<=3000;l++)h.update(JSON.stringify(plain(l)));return h.digest('hex')};
+const hash=()=>{const h=createHash('sha256');for(let l=1001;l<=3000;l++)h.update(JSON.stringify(plain(l)));return h.digest('hex')};
 const open=hash();
 assert.equal(open,RELEASED,'A released case changed');
 // Without the preview the long file deals these levels until the last budget is in.
@@ -51,13 +51,13 @@ const ready=pressPlans.every(row=>!row.endsWith(' -'));
   import {CAMPAIGN_LENGTH,SHAPES} from './dist/level-catalog.mjs';import {makeLevel} from './dist/engine.mjs';
   import {CHAPTERS} from './dist/progress.mjs';import {VOLUMES} from './dist/office.mjs';import {CAMPAIGN_BONUSES} from './dist/bonus.mjs';import {SCENES} from './dist/redline-story.mjs';
   import {createHash} from 'node:crypto';
-  const h=createHash('sha256');for(let l=301;l<=3000;l++){const s=makeLevel(l,0,{tune:false});delete s.aims;h.update(JSON.stringify(s))}
+  const h=createHash('sha256');for(let l=1001;l<=3000;l++){const s=makeLevel(l,0,{tune:false});delete s.aims;h.update(JSON.stringify(s))}
   console.log(JSON.stringify({length:CAMPAIGN_LENGTH,shapes:SHAPES.length,chapters:CHAPTERS.length,volumes:VOLUMES.length,bonuses:CAMPAIGN_BONUSES,scenes:SCENES.length,hash:h.digest('hex'),finale:makeLevel(4000).finale}));`],{cwd:new URL('.',import.meta.url),encoding:'utf8'}));
  assert.equal(out.hash,open);
  if(!ready)assert.deepEqual({...out,hash:0},{length:3000,shapes:140,chapters:300,volumes:60,bonuses:300,scenes:116,hash:0,finale:false});
  else assert.equal(out.length,4000);
 }
-console.log('Cases 301–3,000 match the release. The volume is '+(ready?'open.':'closed to players.'));
+console.log('Cases 1,001–3,000 match the release. The volume is '+(ready?'open.':'closed to players.'));
 
 /* Each drill teaches its rule and ends in a win. */
 for(const [k,id] of ids.entries()){

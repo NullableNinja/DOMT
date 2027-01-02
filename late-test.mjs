@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import {CAMPAIGN, CAMPAIGN_LENGTH, SHAPES, NEW_LAYOUTS, endlessPage} from './dist/level-catalog.mjs';
 import {makeLevel,bookFolds,findMatches,legalMoves,move,suggest} from './dist/engine.mjs';
 import {describeGoals,remaining} from './dist/objectives.mjs';
+import {SETTLED} from './dist/arrivals.mjs';
+import {jobOf} from './fun-levels.mjs';
 
 assert.ok([3000,4000].includes(CAMPAIGN_LENGTH));
 assert.equal(SHAPES.length,CAMPAIGN_LENGTH/50+80);
@@ -21,7 +23,13 @@ const previous=new Set(CAMPAIGN.slice(0,300).map(profile));
 const first=previous.size;
 for(let k=300;k<CAMPAIGN_LENGTH;k+=10){
  const chapter=CAMPAIGN.slice(k,k+10);
- for(const key of ['shape','recipe'])assert.equal(new Set(chapter.map(c=>c[key])).size,10,'Repeated '+key+' at '+(k+1));
+ assert.equal(new Set(chapter.map(c=>c.shape)).size,10,'Repeated shape at '+(k+1));
+ // Small casts use a scene again: three times in ten at most, always on another shape, and never for the
+ // same job on two levels running, except from a lesson to its practice.
+ const uses=Math.max(...chapter.map(c=>chapter.filter(x=>x.recipe===c.recipe).length));
+ assert.ok(uses<=(k<SETTLED?3:1),'Repeated recipe at '+(k+1));
+ if(k<SETTLED)for(let i=1;i<10;i++)assert.ok(chapter[i].recipe!==chapter[i-1].recipe||chapter[i].kind==='practice'||
+  jobOf(makeLevel(k+i))!==jobOf(makeLevel(k+1+i)),'The same job twice at '+(k+1+i));
  for(const c of chapter){
   assert.ok(!previous.has(profile(c)),'Duplicate '+profile(c));
   previous.add(profile(c));

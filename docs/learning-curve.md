@@ -10,7 +10,7 @@ Each new rule gets a level to itself. Two or three gentle boards use it right af
 - A rule that stays away for 40 levels comes back with a one-line reminder.
 - Players who unlocked a fold or met a rule under an older table keep it.
 
-Levels up to 300 follow this plan. Levels 301–1,000 still have their older boards, with up to four rules each, and use rules this table only teaches later. They come next.
+Levels up to 1,000 follow this plan. The numbers below for 301–1,000 still belong to the older boards. `tune-middle.sh` measures the new ones and writes this page again.
 
 ## What arrives when
 
