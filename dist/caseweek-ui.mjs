@@ -3,7 +3,8 @@
 import {again} from './notice.mjs';
 import {foundHere,caseView,caseReceipt,counting,lastWeek,nextRose,prizeFor,prizeName,storyAt,thisWeek} from './caseweek.mjs';
 import {shapePanel,shapeStep,playShape} from './caseshape.mjs';
-import {TOP,KEEP_RANK,GOLD_RANK,needOf,keepId,canFind} from './caseladder.mjs';
+import {TOP,KEEP_RANK,GOLD_RANK,needOf,ranksAt,keepId,canFind} from './caseladder.mjs';
+import {eventBar,timeLeft} from './event-bar.mjs';
 import {treasureArt} from './treasures.mjs';
 import {gemArt} from './gems.mjs';
 import {lineOf} from './caseweek-story.mjs';
@@ -66,12 +67,42 @@ const rail=(s,v,was)=>v.done?'<span class="cw-rail full"><i style="width:100%"><
 // A rank was just won: the bar that led to it fills up and stays full, with its prize at the end.
 const wonRail=(s,v,p)=>{const r=v.was+1,from=v.was?needOf(v.t,v.was):0;return '<span class="cw-rail" aria-hidden="true"><i style="--was:'+Math.max(0,Math.min(100,100*(v.before-from)/(needOf(v.t,r)-from))).toFixed(1)+'%;width:100%"></i></span>'+(p?'<span class="cw-next" aria-hidden="true">'+prizeArt(s,v,p)+'</span>':'')};
 const toNext=v=>v.done?'Every prize is yours':many(v.story,v.need-v.n)+' more for '+prizeName(v.prize);
-// On the map it takes the slot above Play, and only when nothing else waits there (home.mjs).
-export function weekTag(s,day){
- if(!s.benefits?.case||!isOpen(s,'shredder')||s.highest<4)return '';
- const v=caseView(s,day);
- return '<button class="hm-due cw-tag" data-due="case" data-action="events" aria-label="Case of the Week. '+toNext(v)+'"><span class="art" aria-hidden="true">'+itemArt(v.story.id)+'</span><span aria-hidden="true"><b>'+(v.done?'Case closed':fmt(v.need-v.n)+' to go')+'</b><span class="cw-row">'+rail(s,v)+'</span></span></button>';
+/* ---- The bar: under the top row of the map, and small on a win sheet ---- */
+// Every source has its color: [frame, edge].
+const DYES={fire:['#e0483f','#8f1f22'],water:['#2f86d8','#174f8c'],bolt:['#d98a12','#8a4f05'],leaf:['#2f9350','#15552b'],moon:['#7a58c8','#472c87'],rocket:['#d8344a','#85182c'],plane:['#12897f','#07524c'],popper:['#cf3f85','#7f1d4d'],fired:['#e2622a','#8f3410'],broken:['#a5683a','#623717']};
+const dye=v=>DYES[v.source.id]||DYES.fire;
+// The count starts again with each prize, like the bar.
+const stepOf=(v,n=v.n)=>[Math.max(0,Math.min(v.need-v.from,n-v.from)),v.need-v.from];
+const amountOf=p=>String(p.coins||p.gems||'x1');
+// The week ends with Sunday, where the player is.
+const weekEnd=(d=new Date())=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+7-weekday(thisDay(d)));
+const open=s=>!!s.benefits?.case&&isOpen(s,'shredder')&&s.highest>=4;
+export function weekBar(s,now=new Date()){
+ if(!open(s))return '';
+ const v=caseView(s,thisDay(now)),[n,goal]=v.done?[1,1]:stepOf(v),time=timeLeft(weekEnd(now),now);
+ return eventBar({color:dye(v),item:itemArt(v.story.id),n,goal,full:v.done,prize:v.done?'':prizeArt(s,v,v.prize),amount:v.done?'':amountOf(v.prize),time,label:'Case of the Week. '+toNext(v)+'. '+time+' left.',attrs:'data-action="events"'});
 }
+// What the map last showed, so that it can play what came since. Not saved: after a fresh start the bar just stands there.
+let told=null;
+export function barSteps(s,day){
+ if(!open(s))return [];
+ const v=caseView(s,day),was=told;told={week:v.week,n:v.n};
+ if(!was||was.week!==v.week||was.n>=v.n||v.done)return [];
+ const out=[];let n=was.n,r=ranksAt(v.t,n);
+ for(;;r++){
+  const from=r?needOf(v.t,r):0,need=needOf(v.t,r+1),p=prizeFor(s,v.t,v.week,r+1,v.w),to=Math.min(v.n,need);
+  out.push({from:n-from,to:to-from,goal:need-from,prize:prizeArt(s,v,p),amount:amountOf(p)});
+  if(v.n<need)break;n=need;
+ }
+ // After a very long run only the last ones are played.
+ return out.slice(-3);
+}
+export const barItem=s=>itemArt(caseView(s).story.id);
+// The small one. A prize that was just won stands at the end of a full bar.
+const smallBar=(s,v,p)=>{
+ const r=p?v.was+1:0,from=p?v.was?needOf(v.t,v.was):0:v.from,need=p?needOf(v.t,r):v.need,goal=need-from,at=n=>Math.max(0,Math.min(goal,n-from));
+ return eventBar({small:true,color:dye(v),item:itemArt(v.story.id),n:p?goal:at(v.n),was:at(v.before),goal,prize:prizeArt(s,v,p||v.prize),amount:amountOf(p||v.prize),plus:v.found,label:many(v.story,v.found)+' found'+(v.double?', counted double':'')+'. '+toNext(v)+'.'});
+};
 
 /* ---- On the board ---- */
 // Said once a week, on the opening banner of the first board that has what the week asks for.
@@ -127,7 +158,7 @@ export function caseWin(s,b,day,brief=false){
  const words=told>=0?from(v)+spoken(v.story,told):rank?from(v)+step:'<b>+'+many(v.story,v.found)+'</b>'+(v.double?', counted double':'');
  return {page:told>=0,told,who:told>=0?lineOf(v.story,told).who:'',rank,coins:list.reduce((n,p)=>n+(p.coins||0),0),tools:list.flatMap(p=>p.tool?[p.tool]:[]),
   keeps:list.flatMap(p=>p.keep||p.rose?[prizeName(p).replace(/^an? /,'')]:[]),
-  html:'<span class="cw-note"><span class="cw-art" aria-hidden="true">'+itemArt(v.story.id)+'</span>'+words+'<span class="sr-only"> '+toNext(v)+'.</span>'+(told>=0?'':'<span class="cw-row'+(rank?' up':'')+'">'+(rank?wonRail(s,v,list[0]):rail(s,v,v.before))+'</span>')+'</span>'};
+  html:'<span class="cw-note">'+(told>=0||rank?'<span class="cw-art" aria-hidden="true">'+itemArt(v.story.id)+'</span>'+words+'<span class="sr-only"> '+toNext(v)+'.</span>':'')+(told>=0||v.done?'':'<span class="cw-row'+(rank?' up':'')+'">'+smallBar(s,v,list[0])+'</span>')+'</span>'};
 }
 /* ---- Events page ---- */
 function bubble(story,i,draw,now=false){

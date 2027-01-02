@@ -32,7 +32,7 @@ function paint(el,w){
 
 export function mountMap(root,s,{draw,mate='',extras='',stands=[],calm=false,decor='',onWorld}={}){
  live?.stop();
- const $=q=>root.querySelector(q),box=$('.mp'),hold=$('.mp-storeys'),roof=$('.mp-roof'),pip=$('.mp-pip'),ground=$('.mp-ground'),tower=$('.mp-tower'),back=$('.mp-back'),pill=$('.mp-where'),front=$('.hm-front');
+ const $=q=>root.querySelector(q),box=$('.mp'),hold=$('.mp-storeys'),roof=$('.mp-roof'),pip=$('.mp-pip'),ground=$('.mp-ground'),tower=$('.mp-tower'),back=$('.mp-back'),pill=$('.mp-where'),bar=root.querySelector('.hm>.wb,.wb'),front=$('.hm-front');
  const place=placeOf(nextStop(s)),top=worldOf(s.highest),shown=new Map();
  let from=memory.place,was=memory.highest||s.highest;
  if(from==null||from>place||was>s.highest){from=place;was=s.highest}
@@ -50,6 +50,8 @@ export function mountMap(root,s,{draw,mate='',extras='',stands=[],calm=false,dec
  let H=0,P={top:0,bottom:0},pin=null;
  function layout(){
   const side=getComputedStyle(root).display==='grid';H=box.clientHeight;P={top:side?20:112,bottom:side?20:front.offsetHeight,bar:side?8:66};
+  // The bar of an event takes its own strip at the top.
+  if(bar){const low=bar.offsetTop+bar.offsetHeight+20;P.bar=low;P.top=Math.max(P.top,low)}
   pin=pill&&{right:pill.offsetLeft+pill.offsetWidth+4,bottom:pill.offsetTop+pill.offsetHeight+4};
   // Edge to edge on every phone. On a wide screen the building is a column in the middle.
   W=box.clientWidth<=620&&H>=480||box.clientWidth<480?box.clientWidth:480;S=Math.round(W*1.5);

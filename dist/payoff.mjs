@@ -89,7 +89,7 @@ export function createPayoff({play,settings,moving,buzz=()=>{}}){
   if(ring)during(root,el,to,()=>sound('ring'));
  }
  return {
-  sting(kind){return sound(kind)},
+  sting(kind,k){return sound(kind,k)},
   gift(k,n){return sound('gift',k,n)},
   // A new result sheet with stars. Gives back when its show ends and when the confetti flies,
   // or null for a sheet of another kind.
