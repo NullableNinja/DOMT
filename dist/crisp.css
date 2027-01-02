@@ -31,7 +31,7 @@ html:not([data-theme=light]){--key:#44354e}
 .sc-ball.on b{box-shadow:0 0 0 2px #7a4608,0 0 0 calc(2px + var(--ink-w)) var(--ink-line)}
 /* A few single figures take the line from their own shape. Nothing that repeats down a list does. */
 html{--ink-figure:drop-shadow(1px 0 0 var(--ink-line)) drop-shadow(-1px 0 0 var(--ink-line)) drop-shadow(0 1px 0 var(--ink-line)) drop-shadow(0 -1px 0 var(--ink-line))}
-:is(.dk-mate,.boss-hud,.dk-said,.sh-guest,.dk-card-art,.dk-suspect,.mp-pip,.bm-story i)>.creature{filter:var(--ink-figure)}
+:is(.dk-mate,.boss-hud,.dk-said,.sh-guest,.dk-card-art,.dk-suspect,.mp-pip,.bm-story i,.dk-left .goalicon,.pz-walk)>.creature{filter:var(--ink-figure)}
 .dk-mate.sk-used .creature{filter:saturate(.45) var(--ink-figure)}
 /* A piece on gold paper has its own line. Three soft shadows only blurred it. */
 .eb-foil>.gem{filter:none!important}
@@ -46,6 +46,22 @@ html{--ink-figure:drop-shadow(1px 0 0 var(--ink-line)) drop-shadow(-1px 0 0 var(
 
 /* ---- Other screens: shapes without a paper edge of their own ---- */
 #app .navigation button.active{box-shadow:0 0 0 var(--ink-w) var(--ink-line)!important}
+
+/* ---- Labels that point: the arrow has the line too, and does not cut through the label's own ---- */
+:is(.mk-tag,.fo-tip,.br-tip)::before{content:"";position:absolute;left:var(--tip,50%);bottom:-12.5px;width:13px;height:8px;margin-left:-6.5px;background:var(--ink-line);clip-path:polygon(0 0,100% 0,50% 100%)}
+.mk-tag.under::before{bottom:auto;top:-12.5px;width:18px;height:11px;margin-left:-9px;clip-path:polygon(50% 0,100% 100%,0 100%)}
+.fo-tip::before{bottom:-13.5px;width:15px;height:9px;margin-left:-7.5px}
+.br-tip::before{left:auto;right:32.5px;bottom:-11.5px;width:11px;height:7px;margin:0}
+
+/* The little boards on lesson cards look like the real one. */
+.dk-mini-board{background:#35343b;box-shadow:0 0 0 var(--ink-w) var(--ink-line),0 6px 0 #1b1a1f,0 6px 0 var(--ink-w) var(--ink-line)}
+.dk-mini{background:#5b4a66}.dk-mini:nth-child(even){background:#54435f}
+
+/* ---- Small repairs next to the new line ---- */
+#modal .dialog:has(>.sk-card,>*>.sk-card)>.close{display:grid;place-items:center;right:10px;top:80px;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:#35273d;color:#fff8ea;font-size:26px;z-index:2;box-shadow:0 0 0 var(--ink-w) var(--ink-line)}
+@media(min-aspect-ratio:1/1) and (max-height:520px){#modal .dialog:has(>.sk-card,>*>.sk-card)>.close{top:10px}}
+#modal .br-pick.on em{font-size:15px}
+.co-stage .co-steam{stroke:#b98a55}
 
 /* ---- No soft shadows on the board: the line does their work, and phones draw 81 fewer ---- */
 #app .dk .board .cell :is(.piece,.gem:not(.special),.tile-art,.coin-piece,.clue-piece,.coin-on-board){filter:none!important}
