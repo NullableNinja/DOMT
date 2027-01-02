@@ -2,6 +2,7 @@
 // It decides what is on each board. Sizes, deals and moves come from calibrate-drafts.mjs,
 // so running this again keeps every row that has already been measured.
 // RULES=1 lays out only the boards with this volume’s own two rules, and leaves the other 879 alone.
+// AGAIN=6712,6754 lays those out again as well.
 // FRESH=1 starts over, and only makes sense before the volume has shipped.
 // Old rules stay inside castOf(level): six for every twenty levels, so nothing piles up.
 import './drafts-preview.mjs';
@@ -15,7 +16,8 @@ const {castOf}=await import('./dist/arrivals.mjs');
 const {draftPlans}=await import('./dist/draft-budgets.mjs');
 const {draftCutouts,readPlan}=await import('./dist/draft-levels.mjs');
 const size={tracing:3,behind:5,sluice:5,pulp:4,rejects:9,quiet:8,points:6,timetable:20,tunnel:4,roller:6,headline:10,lantern:5,plate:7,address:6,postage:8,express:6,letters:4};
-const kept=new Map(process.env.FRESH?[]:draftPlans.flatMap((row,k)=>row.endsWith(' -')&&!(process.env.RULES&&!['tracing','behind'].includes(row.split(' ')[3]))?[]:[[k,row]]));
+const again=(process.env.AGAIN||'').split(',').map(x=>x-6001);
+const kept=new Map(process.env.FRESH?[]:draftPlans.flatMap((row,k)=>again.includes(k)||row.endsWith(' -')&&!(process.env.RULES&&!['tracing','behind'].includes(row.split(' ')[3]))?[]:[[k,row]]));
 const own=SHAPES.slice(-draftCutouts.length).map(s=>s.id);
 const whole=s=>s.n===9&&[3,4,5].every(r=>[3,4,5].every(c=>s.mask[r*9+c]));
 const filled=s=>s.mask.filter(Boolean).length;
@@ -36,12 +38,12 @@ const older=['sluice','points','headline','postage','rejects','quiet','lantern',
 const used=new Set(CAMPAIGN.slice(0,6000).map(c=>[c.recipe,c.shape,c.extra].join('/')));
 const identity=row=>row.split(' ').slice(0,3).map(x=>x==='-'?'':x).join('/');
 for(const row of kept.values()){if(used.has(identity(row)))throw Error('Repeated '+row);used.add(identity(row))}
-// Boards with an idea of their own, and the sheets that make it work. Sheets with two halves have a
+// Boards with an idea of their own, and the sheets that make it work. See draftroom.mjs. Sheets with two halves have a
 // wall down the middle, and towers are high shelves. On a narrow one columns come easily and rows do not.
 const halves=['bow-tie','staff-lift','double-page','bridge','cloakroom','headphones'],narrow=['long-bookmark','tall-stacks','paper-bug','staff-lift'];
-const sheets={tracing:{14:narrow,15:halves},behind:{5:['punch-card','tall-stacks','power-plug','empty-coat','toast-rack','paw-print'],7:halves}};
+const sheets={tracing:{5:narrow,6:halves,14:narrow,15:halves},behind:{5:['punch-card','tall-stacks','power-plug','empty-coat','toast-rack','paw-print'],7:halves}};
 // In turn: what each chapter's rule board is about, from Pip's drafts on.
-const ideas={tracing:[11,15,12,14,16,13],behind:[1,5,2,6,7,3]};
+const ideas=[{tracing:[5,2,6,8,7,3]},{tracing:[15,14,16,13,17,12,18]},{behind:[5,2,6,8,7,9]},{tracing:[17,14,18,15,13,16],behind:[8,5,9,6,3,7]}];
 const last=new Map(),lastJob=new Map();
 let n=40093;
 const rand=()=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return n/4294967296};
@@ -60,14 +62,15 @@ for(let k=0;k<1000;k++){
  const behind=era===2||era===3&&chapter%2===1;
  if(slot===0){
   rule=behind?'behind':'tracing';
-  tier=debut?[0,10,0][era]:era===0?age<7?1:age<16?2:3:era===3?(behind?[3,5,6,7,4]:[4,14,15,16,13])[Math.floor(age/2)%5]:ideas[rule][(age-1)%6];
- }else if(debut&&era!==1&&[1,3,6].includes(slot)){rule=era?'behind':'tracing';tier=slot===1?0:1}
+  const list=ideas[era][rule];
+  tier=debut?[0,10,0][era]:k%50===0?0:list[(era===3?Math.floor(age/2):age-1-Math.floor(age/5))%list.length];
+ }else if(debut&&era!==1&&[1,3,6].includes(slot)){rule=era?'behind':'tracing';tier=slot===1&&!era?0:1}
  else if(slot===6){
-  if(era&&chapter%5===2){rule=era===1||!behind&&era===3?'tracing':era===3?'behind':'tracing';tier=rule==='behind'?3:era===0?2:11+(chapter%2)}
+  if(era&&chapter%5===2){rule=era===1||!behind&&era===3?'tracing':era===3?'behind':'tracing';tier=rule==='behind'?2:[16,18].includes(ideas[era].tracing?.[(age-Math.floor((age+1)/5))%7])?13:11}
   else{rule=older[(volume*2+chapter%2)%older.length];tier=2+Math.floor(age/9)}
  }
- // A chapter that shows a new sheet keeps to rules that fit any sheet.
- if(k%50===0&&sheets[rule]?.[tier])tier=rule==='behind'?3:era===1?12:4;
+ // A chapter that shows a new sheet keeps to pages and notes that fit any sheet.
+ if(k%50===0&&!debut)tier=rule==='behind'?3:era?4:volume%2+2;
  const cast=castOf(level),ground=cast.filter(r=>terrain.includes(r)),things=cast.filter(r=>!terrain.includes(r)&&r!=='flap');
  if(kept.has(k)){const row=kept.get(k),[r,shape]=row.split(' ');rows.push(row);last.set(shape,k);lastJob.set(r,k);continue}
  let done=false;
@@ -91,6 +94,8 @@ for(let k=0;k<1000;k++){
   if(used.has([recipe,shape,extra].join('/')))continue;
   const beside=[...rows.slice(k-slot),...Array.from({length:9-slot},(_,j)=>kept.get(k+1+j)).filter(Boolean)].map(x=>x.split(' '));
   if(beside.some(x=>x[0]===recipe||x[1]===shape))continue;
+  // And no job comes back within five levels, across chapters too.
+  if([1,2,3,4].some(d=>rows[k-d]?.split(' ')[0]===recipe||(kept.get(k+d)||'').split(' ')[0]===recipe))continue;
   const room=limit-(extra?1:0)-(['obstacles','collect'].includes(spec.feature)?0:1)-(rule==='-'?0:1);
   const want=rule!=='-'?0:Math.min(room,slot<3?1+(k%3===0):slot===9?2:2+(slot>6));
   if(want<(rule==='-'?1:0))continue;
@@ -100,8 +105,7 @@ for(let k=0;k<1000;k++){
   if(rule==='-'&&!types.length)continue;
   const amount=rule!=='-'?0:slot===9?5:recipe==='rescue'?0:slot<3?6:slot<7?7:8;
   const collect=rule!=='-'||slot===9?0:k%7===3?0:slot>2&&rand()<.6?1:2;
-  // With four colors a square turns up when it is needed. With five, one game in ten waited over 40 moves.
-  const colors=rule==='tracing'&&tier>1&&tier!==10?4:rule!=='-'||slot===9?5:slot===2||slot===7?6:5+(k%3===0);
+   const colors=rule!=='-'||slot===9?5:slot===2||slot===7?6:5+(k%3===0);
   const row=[recipe,shape,extra||'-',rule,tier,amount,types.join('+')||'-',rule!=='-'?size[rule]:slot===9?450:0,collect,slot===9||rule!=='-'?0:35,50,colors,0,'-'].join(' ');
   CAMPAIGN[level-1]={...readPlan(row,k),moves:30};
   // Some mail routes need a stretch of board that this sheet has cut away.

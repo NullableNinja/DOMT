@@ -8,7 +8,7 @@ import {readFileSync,writeFileSync} from 'node:fs';
 import {draftPlans} from './dist/draft-budgets.mjs';
 import {draftRules} from './dist/draftroom.mjs';
 import {bands,summary} from './level-targets.mjs';
-import {kindOf} from './calibrate-drafts.mjs';
+import {kindOf,aims} from './calibrate-drafts.mjs';
 import {writePlans} from './drafts-file.mjs';
 import {writePace} from './report-pace.mjs';
 const found=new Map(readFileSync(process.argv[2],'utf8').trim().split('\n').map(t=>JSON.parse(t)).map(r=>[r.level,r]));
@@ -22,8 +22,8 @@ const line=(name,list)=>{
  console.log('| '+[name,list.length,pct(wins/rows.length),pct(mean(list,c=>c.left)),pct(list.reduce((n,c)=>n+c.close*c.rate,0)/list.reduce((n,c)=>n+c.rate,0)),mean(rows,r=>r[1]).toFixed(1),median(rows.map(r=>r[2])).toFixed(0)].join(' | ')+' |');
 };
 console.log('| Cases | Measured | Win rate | Median share left | Wins with 3 or fewer left | Turns | Seconds |');
-for(const kind of Object.keys(bands)){
- const list=cases.filter(c=>kindOf(c.level)===kind),[,low,high,left]=bands[kind];
+for(const kind of Object.keys(aims)){
+ const list=cases.filter(c=>kindOf(c.level)===kind),[,low,high,left]=(kind==='first'||kind==='rest'?aims:bands)[kind];
  line(kind,list);
  console.log('   rate in band',list.filter(c=>c.rate>=low&&c.rate<=high).length,'left on target',list.filter(c=>c.left<=left+.005).length);
 }

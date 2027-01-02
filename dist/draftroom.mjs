@@ -5,9 +5,11 @@ export const draftRules={
  tracing:{name:'Tracing paper',text:'Trace every shape',tip:'Make a match, then make the same shape again with your next match. Each shape counts once. A power can go in between.'},
  behind:{name:'A page behind',text:'Pick up every note',tip:'Scribble follows one match behind. He clears his path and picks up the notes beside it.'}
 };
+// What the boards after the first one add to that.
+const more={tracing:' Lose no draft on a page for 2 extra moves.',behind:' A power adds just one space to his path. Three notes at once give you a move.'};
 // Pip's own drawings start here, and get a card of their own.
 const GIFTS=6251,giftTip='The shape with ears is Pip’s. Our small fox drew it already, so make it just once. The others still need two in a row.';
-export const draftTip=s=>s.concept.id==='tracing'&&[s.concept.page,...s.concept.more].some(p=>p.includes('*'))?giftTip:'';
+export const draftTip=s=>s.concept.id==='tracing'&&[s.concept.page,...s.concept.more].some(p=>p.includes('*'))?giftTip:draftFirst(s)?'':draftRules[s.concept.id].tip+more[s.concept.id];
 export const draftCard=s=>isDraft(s)&&s.level===GIFTS?{id:'fastener',name:'Pip was here',text:giftTip}:null;
 // Boards that open a rule have enough to say. Other tips wait for the next one.
 export const draftFirst=s=>isDraft(s)&&[6001,GIFTS,6501].includes(s.level);
@@ -26,7 +28,7 @@ function dice(s,salt){
 }
 const pickFrom=(s,list,salt)=>list[Math.floor(dice(s,salt)*list.length)];
 // What the move in progress is doing. It is set by `startDrafts` and never saved.
-let now={at:[],tool:false,skill:null,confetti:false,cells:[],walking:false,next:null,far:null,fired:false};
+let now={at:[],tool:false,skill:null,confetti:false,cells:[],walking:false,next:null,far:null,fired:false,had:false,chain:0};
 
 /* ---- Tracing paper ---- */
 // Each shape has one letter: where its squares go, its name, and how hard it is to find.
@@ -81,6 +83,55 @@ export function shapesAhead(s){
  }
  return found;
 }
+// The shapes that would move the page on right now: the one you drafted and any of Pip’s.
+// Without a draft it is everything still open.
+function wanted(c){
+ const open=onPage(c.page).map((p,k)=>({...p,k2:k})).filter(p=>!c.filed[p.k2]);
+ return [...new Set(open.filter(p=>c.draft<0||p.k2===c.draft||p.pip).map(p=>p.k))];
+}
+// Colors for a few of the new pieces, so that one swap makes this shape. Null when it does not fit.
+function offer(s,k,cells){
+ const {n,tiles:t}=s,empty=new Set(cells.filter(i=>!t[i])),ok=i=>s.mask[i]&&!s.obstacles[i]&&(empty.has(i)||t[i]&&t[i].c>=0&&!t[i].p&&!t[i].cargo),found=[];
+ const seam=(a,b)=>s.seams?.some(e=>e.hp>0&&(e.a===a&&e.b===b||e.a===b&&e.b===a));
+ for(let i=0;i<t.length;i++){
+  const spots=shapes[k].cells.map(([y,x])=>i%n+x<n?i+y*n+x:-1);
+  if(!spots.every(j=>j>=0&&j<t.length&&ok(j)))continue;
+  for(const gone of spots)for(const from of beside(n,gone)){
+   if(spots.includes(from)||!ok(from)||seam(from,gone))continue;
+   const four=[...spots.filter(j=>j!==gone),from],old=four.filter(j=>!empty.has(j)),fill=four.filter(j=>empty.has(j));
+   if(!fill.length||new Set(old.map(j=>t[j].c)).size>1)continue;
+   found.push({old,fill,gone});
+  }
+ }
+ // The fewer pieces it takes, the less it looks arranged.
+ found.sort((a,b)=>a.fill.length-b.fill.length);
+ const all=t.flatMap((_,i)=>i),from=Math.floor(dice(s,31)*Math.min(6,found.length));
+ for(let m=0;m<Math.min(found.length,300);m++){
+  const {old,fill,gone}=found[(from+m)%found.length],first=Math.floor(dice(s,32+m)*s.colors);
+  for(let q=0;q<(old.length?1:s.colors);q++){
+   const c=old.length?t[old[0]].c:(first+q)%s.colors,tiles=t.slice();
+   for(const j of fill)tiles[j]={c,p:null};
+   if(empty.has(gone))tiles[gone]={c:(c+1+Math.floor(dice(s,60+m)*(s.colors-1)))%s.colors,p:null};
+   else if(t[gone].c===c)continue;
+   if(!shapesIn(n,all,i=>tiles[i]&&tiles[i].c>=0&&!tiles[i].p?tiles[i].c:-1-i).size)return tiles;
+  }
+ }
+ return null;
+}
+// Squares are rare. Nobody should have to fish for one, so the new pieces bring what the page needs
+// whenever they can. A copy to go with a fresh draft comes only every other time, because finding a
+// pair first is the game. After a lost draft it always comes, and so does a copy that lay ready and
+// went down in a chain reaction.
+function restock(s,cells){
+ const c=s.concept,want=wanted(c);
+ if(!left(s)||!want.length)return;
+ const ahead=shapesAhead(s),there=want.some(k=>ahead.has(k)),lost=now.had&&c.draft>=0;
+ // What lies ready once the match itself has dropped.
+ if(now.chain===1)now.had=there;
+ if(there||!lost&&c.draft>=0&&c.clean&&s.moves%2)return;
+ const k=c.draft>=0?onPage(c.page)[c.draft].k:want.sort((a,b)=>hard.indexOf(a)-hard.indexOf(b))[0],tiles=offer(s,k,cells);
+ if(tiles)s.tiles=tiles;
+}
 // What a match of these shapes does to the page: {file:k}, {draft:k} or nothing.
 export function tracePlan(c,found){
  const page=onPage(c.page),open=page.flatMap((p,k)=>!c.filed[k]&&found.has(p.k)?[k]:[]);
@@ -89,6 +140,8 @@ export function tracePlan(c,found){
  const pips=open.filter(k=>page[k].pip),own=open.filter(k=>!page[k].pip);
  return pips.length?{file:best(pips)}:own.length?{draft:best(own)}:{};
 }
+// A page that Pip drew alone has no draft to lose.
+const drafted=c=>onPage(c.page).some(p=>!p.pip);
 // Moves for a page on which no draft was ever rubbed out.
 export const CLEAN=2;
 const bigger=(k,found)=>k==='r'&&found.has('R')||k==='c'&&found.has('C')||'rc'.includes(k)&&found.has('o');
@@ -100,7 +153,7 @@ function fileShape(s,k,cells,found=new Set){
  note(s,cells,g.done===g.total?'Every shape traced!':full?'Page full!':now.confetti?'Confetti fits any shape!':more?'A bigger match counts too!':pip?'Just like Pip’s!':'A perfect copy!');
  Object.assign(s.events.at(-1),{shape,slot:k,filed:true});
  // Every draft on this page was copied at once.
- if(full&&c.clean){s.moves+=CLEAN;s.events.push({type:'clean',indices:[],detail:'Clean page! +'+CLEAN+' moves'})}
+ if(full&&c.clean&&drafted(c)){s.moves+=CLEAN;s.events.push({type:'clean',indices:[],detail:'Clean page! +'+CLEAN+' moves'})}
 }
 function trace(s,cells){
  const c=s.concept,t=s.tiles,found=shapesIn(s.n,cells,i=>t[i]?.p==='prism'?-1:t[i]?.c??-1);
@@ -108,7 +161,7 @@ function trace(s,cells){
  if(file>=0)return fileShape(s,file,cells,found);
  // A tool or a fold may help, but it never rubs out a draft.
  if(now.tool&&c.draft>=0)return;
- if(c.draft>=0)c.clean=false;
+ if(c.draft>=0&&c.clean){c.clean=false;s.events.push({type:'slip',indices:[],detail:'Draft lost'})}
  c.draft=draft??-1;
  if(draft>=0)s.events.push({type:'draft',indices:cells,detail:'Now the same again',shape:onPage(c.page)[draft].k,slot:draft});
 }
@@ -133,16 +186,20 @@ const tower=(s,i)=>{
 };
 // Where notes may lie. On a high shelf they have to be dropped, a pair has three spaces
 // between it, and on a split board the next one is always across from where he is going.
+// A stack is three notes on top of each other: one column beside it gets them all.
 const lays={
  shelf:tower,
  pair:(s,i,on)=>!on.length||on.some(j=>row(s.n,i)===row(s.n,j)&&Math.abs(i-j)===4&&[1,2,3].every(k=>loose(s,Math.min(i,j)+k))),
+ stack:(s,i,on,path,all)=>on.length?on.some(j=>Math.abs(i-j)===s.n):all.includes(i+s.n)&&all.includes(i+2*s.n),
  split:(s,i,on,path)=>{const mid=(s.n-1)/2,away=[...on,...path][0];return i%s.n!==mid&&(away===undefined||(away%s.n<mid)!==(i%s.n<mid))}
 };
 function supply(s,cells){
  const c=s.concept,on=notes(s),want=Math.min(c.hold,left(s)),trail=now.next||c.spots,path=wide(s,trail),n=s.n;
+ // The next stack comes when the last one is gone.
+ if(c.lay==='stack'&&on.length)return;
  for(let k=on.length;k<want;k++){
   const all=cells?cells.filter(i=>!s.tiles[i]):s.tiles.flatMap((t,i)=>loose(s,i)&&!t.red&&!t.coin&&!t.clue&&!t.gilded&&(row(n,i)>0||c.lay==='shelf')&&row(n,i)<n-3?[i]:[]);
-  const laid=lays[c.lay]?all.filter(i=>lays[c.lay](s,i,on,trail)):[],free=laid.length?laid:all;
+  const laid=lays[c.lay]?all.filter(i=>lays[c.lay](s,i,on,trail,all)):[],free=laid.length?laid:all;
   const room=i=>Math.min(3,...on.map(j=>gap(n,i,j)))-(path.has(i)?2:0),most=Math.max(...free.map(room));
   if(!free.length||most<1)return;
   const i=pickFrom(s,free.filter(i=>room(i)===most),k+c.sent);
@@ -167,13 +224,15 @@ const books=[
 ];
 // From case 6,251 on, one shape of every page is already there. Tier 10 opens with the first two.
 const gifts=['rc*s','cs*R','rs*C','ss*o'];
-// Boards with an idea of their own: 14 is narrow, 15 has a wall down the middle with a square to
-// make on either side, and on 16 a Rocket is waiting that sets up Pip's row of four.
-const ideas={14:['rs*C','rs'],15:['ss*r','ss*c'],16:['cs*R','ss*r']};
+// Boards with an idea of their own. 5 and 14 are narrow, 6 and 15 have a wall down the middle, 7 has
+// three shapes to draft on every page, and on 8 and 18 a Confetti Bomb is waiting that can be any shape.
+// On 16 a Rocket sets up Pip's row of four, and on 17 he drew every page himself.
+const ideas={5:['rs','cs'],6:['cs','rs'],7:['rcs'],8:['css','rs'],14:['rs*C','rs'],15:['cs*r','rs*c'],16:['cs*R','ss*r'],17:['*s*R*o','*c*R*s'],18:['cs*R','rss']};
+const waiting={8:'prism',16:'row',18:'prism'};
 // `tier` runs from 0 on the teaching board to 4 late in the volume. `size` counts pages, or notes.
 // Ten more on the tier means that Pip has been there first.
 const room=(s,k)=>s.mask.filter((_,i)=>shapes[k].cells.every(([y,x])=>i%s.n+x<s.n&&s.mask[i+y*s.n+x]&&!s.obstacles[i+y*s.n+x])).length;
-export const LAYS=['','','','','','shelf','pair','split'];
+export const LAYS=['','','','','','shelf','pair','split','stack'];
 export function attachDrafts(s,id,tier=0,size=0){
  if(id==='tracing'){
   // A long line or a corner needs some space. A narrow sheet leaves them out.
@@ -182,11 +241,11 @@ export function attachDrafts(s,id,tier=0,size=0){
   const pages=Array.from({length:Math.max(size,1)},(_,k)=>list[(from+k)%list.length]);
   s.goals=[{kind:'concept',total:pages.reduce((n,p)=>n+onPage(p).length,0),done:0}];
   s.concept={id,spots:[],page:pages[0],filed:onPage(pages[0]).map(()=>false),draft:-1,clean:true,pages:pages.length,more:pages.slice(1)};
-  if(tier===16)now.setup=true;
+  now.setup=waiting[tier]||null;
   return;
  }
  s.goals=[{kind:'concept',total:Math.max(size,1),done:0}];
- s.concept={id,spots:[],hold:[2,2,3,3,3,3,2,2][tier],lay:LAYS[tier]||'',sent:0};
+ s.concept={id,spots:[],hold:[2,3,3,3,3,3,2,2,3,4][tier],lay:LAYS[tier]||'',sent:0};
 }
 // Five spaces round a corner with four of one color, and a fifth piece of it close to the gap.
 function nearCorner(s){
@@ -229,7 +288,9 @@ export function settleDrafts(s){
  const c=s.concept;
  if(c.id!=='behind'){
   c.page=fitPage(s,c.page);
-  if(now.setup){now.setup=false;setUp(s)}
+  const gift=now.setup;now.setup=null;
+  if(gift==='row')setUp(s);
+  if(gift==='prism'){const mid=(s.n-1)/2,far=i=>Math.abs(row(s.n,i)-mid)+Math.abs(i%s.n-mid),i=s.tiles.flatMap((_,i)=>loose(s,i)?[i]:[]).sort((a,b)=>far(a)-far(b))[0];if(i>=0)s.tiles[i]={...s.tiles[i],p:'prism'}}
   return;
  }
  if(now.next){c.spots=now.next;now.next=null}
@@ -239,12 +300,13 @@ export function settleDrafts(s){
 
 /* ---- Playing a move ---- */
 export function startDrafts(s,a,b,tool,skill){
- now={at:[a,b],tool,skill,confetti:!tool&&[a,b].some(i=>s.tiles[i]?.p==='prism'),cells:[],walking:false,next:null,far:null,fired:false};
+ now={at:[a,b],tool,skill,confetti:!tool&&[a,b].some(i=>s.tiles[i]?.p==='prism'),cells:[],walking:false,next:null,far:null,fired:false,had:false,chain:0};
  // Notes that were out of his reach when the move began.
  if(s.concept.id==='behind'&&s.concept.spots.length){const near=new Set(reached(s));now.far=new Set(notes(s).filter(i=>!near.has(i)).map(i=>s.tiles[i]))}
 }
 export function hitDrafts(s,set,direct,chain){
  const c=s.concept,g=s.goals[0];
+ now.chain=chain;
  if(g.done===g.total)return null;
  if(c.id==='tracing'){
   if(chain>1)return null;
@@ -273,16 +335,19 @@ export function hitDrafts(s,set,direct,chain){
   g.done=Math.min(g.total,g.done+got.length);
   note(s,got,g.done===g.total?'He has all his notes!':got.length>1?got.length+' notes!':'A note!');
   s.events.at(-1).notes=true;
-  // Two in one walk, or one that the player dropped in front of him, is worth a cheer.
-  const two=walk&&got.length>1;
-  if(two)s.moves++;
-  if(two||dropped)s.events.push({type:'cheer',indices:got,detail:dropped&&two?'Special delivery! +1 move':dropped?'Right at his feet!':got.length+' at once! +1 move'});
+  s.events.at(-1).carried=walk;
+  // Two in one walk, or one that the player dropped in front of him, is worth a cheer. Three are worth a move.
+  const two=walk&&got.length>1,three=walk&&got.length>2;
+  if(three)s.moves++;
+  if(two||dropped)s.events.push({type:'cheer',indices:got,detail:three?got.length+' at once! +1 move':dropped&&two?'Special delivery!':dropped?'Right at his feet!':'Two at once!'});
  }
  return null;
 }
-export const liftDrafts=s=>s.concept.id==='behind'?[]:null;
+export const liftDrafts=s=>left(s)?[]:null;
 export function landDrafts(s){
- if(s.concept.id==='behind'&&left(s))supply(s,s.mask.flatMap((ok,i)=>ok&&!s.tiles[i]&&!s.obstacles[i]?[i]:[]));
+ if(!left(s))return;
+ const cells=s.mask.flatMap((ok,i)=>ok&&!s.tiles[i]&&!s.obstacles[i]?[i]:[]);
+ if(s.concept.id==='behind')supply(s,cells);else restock(s,cells);
 }
 // Once everything has landed, Scribble walks. The spaces of the move that just ended are
 // where he goes next time, and the board shows them from now on.
@@ -292,7 +357,7 @@ export function walkDrafts(s){
  if(now.tool){if(now.cells.length)c.spots=shorten(s,[...c.spots,...now.cells]);return null}
  const path=c.spots,steps=[...new Set([...path.filter(i=>loose(s,i)),...reached(s,path)])];
  now.next=shorten(s,now.fired?[...path,...now.cells]:now.cells);
- if(now.fired)s.events.push({type:'print',indices:now.next,detail:now.confetti?'Confetti leaves a whole path!':'He keeps his path after a power.'});
+ if(now.fired)s.events.push({type:'print',indices:now.next,detail:now.confetti?'Confetti leaves a whole path!':'He follows matches. A power adds just one space.'});
  if(!steps.length){settleDrafts(s);return null}
  now.walking=true;
  s.events.push({type:'walk',indices:path,detail:''});
@@ -378,8 +443,8 @@ export function draftStrip(s){
  if(c?.id==='behind')return scribbleArt();
  if(c?.id!=='tracing')return '';
  const say={open:'to draft',draft:'drafted, make it again',pip:'drawn by Pip, make it once',filed:'traced'};
- return '<span class="draft-page" role="img" aria-label="'+onPage(c.page).map((p,k)=>{const st=c.filed[k]?'filed':k===c.draft?'draft':p.pip?'pip':'open';return shapes[p.k].name+', '+say[st]}).join('. ')+(c.pages>1?'. Page '+pageNumber(c)+' of '+c.pages:'')+'">'+
-  onPage(c.page).map((p,k)=>'<i class="'+(c.filed[k]?'filed':k===c.draft?'now':p.pip?'pip':'')+'">'+shapeArt(p.k)+'</i>').join('')+(c.pages>1?'<b>Page '+pageNumber(c)+' <br>of '+c.pages+'</b>':'')+'</span>';
+ return '<span class="draft-page" role="img" aria-label="'+onPage(c.page).map((p,k)=>{const st=c.filed[k]?'filed':k===c.draft?'draft':p.pip?'pip':'open';return shapes[p.k].name+', '+say[st]}).join('. ')+(c.pages>1?'. Page '+pageNumber(c)+' of '+c.pages:'')+(drafted(c)?'. '+(c.clean?'Clean page, '+CLEAN+' extra moves if you lose no draft':'A draft was lost, so no extra moves for this page'):'')+'">'+
+  onPage(c.page).map((p,k)=>'<i class="'+(c.filed[k]?'filed':k===c.draft?'now':p.pip?'pip':'')+'">'+shapeArt(p.k)+'</i>').join('')+(c.pages>1||drafted(c)?'<b>'+(c.pages>1?'Page '+pageNumber(c)+' of '+c.pages:'')+(drafted(c)?'<em class="'+(c.clean?'':'gone')+'">Clean page: +'+CLEAN+'</em>':'')+'</b>':'')+'</span>';
 }
 export function draftMarks(s,i){
  if(s.concept?.id!=='behind'||!s.concept.spots.includes(i)||!left(s))return '';
@@ -398,7 +463,8 @@ export function draftWindow(s){
  return [-1,0,1].flatMap(r=>[-1,0,1].map(k=>(y+r)*n+x+k));
 }
 // Scribble hops along his path, always to the nearest space he has not been to. His ears do
-// most of the work. Smudge glides with a lamp, so the two never look alike.
+// most of the work. Smudge glides with a lamp, so the two never look alike. He takes each note as
+// he passes it, and then carries them all up to the counter himself.
 export function walkOrder(n,path){
  const rest=[...path],out=rest.splice(0,1);
  while(rest.length){const from=out.at(-1);rest.sort((a,b)=>gap(n,from,a)-gap(n,from,b)||a-b);out.push(rest.shift())}
@@ -413,10 +479,28 @@ export async function playWalk(s,path,board,moving,sound){
  const spot=([x,y],lift,tilt)=>'translate('+x+'px,'+y+'px) translate(-50%,-50%) translateY('+lift+'%) rotate('+tilt+'deg)';
  const stops=[{transform:spot([x,y],-60,0),opacity:0}];
  order.forEach((i,k)=>{const p=at(i),q=order[k+1]==null?p:at(order[k+1]);stops.push({transform:spot(p,0,k%2?7:-7),opacity:1},{transform:spot([(p[0]+q[0])/2,(p[1]+q[1])/2],-38,k%2?-4:4),opacity:1})});
- stops.at(-1).opacity=0;
+ const got=reached(s,path).slice(0,left(s));
+ if(!got.length)stops.at(-1).opacity=0;
  sound('paws');
- try{await fox.animate(stops,{duration:beat*order.length+120,easing:'linear'}).finished}catch{}
- fox.remove();
+ got.forEach((i,k)=>{
+  // Where he stands when the note is next to him.
+  const step=Math.max(0,order.findIndex(j=>gap(s.n,i,j)<2)),delay=60+beat*(step+.3),note=cells[i]?.querySelector('.draft-note'),held=document.createElement('span');
+  held.className='draft-held';held.style.setProperty('--k',k);held.innerHTML=noteArt();fox.append(held);
+  held.animate([{opacity:0,transform:'scale(1.9)'},{opacity:1,transform:'none'}],{duration:160,delay,fill:'both',easing:'ease-out'});
+  note?.animate([{opacity:1,transform:'none'},{opacity:0,transform:'scale(.6)'}],{duration:130,delay,fill:'both'});
+ });
+ try{await fox.animate(stops,{duration:beat*order.length+120,easing:'linear',fill:'forwards'}).finished}catch{}
+ const from=fox.getBoundingClientRect(),to=document.querySelector('#hud .draft-fox')?.getBoundingClientRect();
+ if(!got.length||!to){fox.remove();return}
+ // He leaves the sheet while the board goes on with its work.
+ fox.getAnimations().forEach(a=>a.cancel());
+ document.body.append(fox);fox.classList.add('going');fox.style.cssText='left:'+from.left+'px;top:'+from.top+'px;width:'+from.width+'px;height:'+from.height+'px';
+ const dx=to.left+to.width/2-from.left-from.width/2,dy=to.top+to.height/2-from.top-from.height/2,small=to.width/from.width;
+ const hop=fox.animate([{transform:'none'},{transform:'translate('+dx*.3+'px,'+(dy*.55-26)+'px) scale(1.12) rotate(-8deg)',offset:.45},{transform:'translate('+dx+'px,'+dy+'px) scale('+small+')'}],{duration:520,easing:'ease-in-out'});
+ hop.onfinish=hop.oncancel=()=>{
+  fox.remove();
+  document.querySelector('#hud .draft-fox')?.animate([{transform:'scale(1.3)'},{transform:'none'}],{duration:220,easing:'ease-out'});
+ };
 }
 
 // The outline of the match, stamped where it was made, then a card that flies to its place on

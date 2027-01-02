@@ -1716,7 +1716,7 @@ async function attempt(a,b,tool=null){
   if(next.status!=='playing'){syncMusic();await sleep(280);busy=false;finalize(weekFiled)}
   else{
    const go=takeAhead(next);
-   busy=false;updateBoost();coach(next);{const e=next.events?.find(e=>e.type==='print');if(e&&prints++<2)toast(e.detail)}tellGoals();react.rest(next,longest);
+   busy=false;updateBoost();coach(next);{const e=next.events?.find(e=>e.type==='print');if(e&&!prints++)toast(e.detail)}tellGoals();react.rest(next,longest);
    // Somebody who already swiped on hears about new things at the next stop.
    if(go);
    else if(showMarks(s,next));
@@ -1735,7 +1735,8 @@ function showTerrainEvents(events=[]){
  let e=events.find(e=>e.type==='mail')||events.find(e=>['phase','unfold','delivery','wind','restore','portal','press','spread','seam','cache','cargo'].includes(e.type));
  if(events.some(e=>e.type==='sentback')){comboText('Sent back!');sound('turn')}
  if(events.some(e=>e.type==='merge'))sound('match',2);
- if(events.some(e=>['draft','page'].includes(e.type)))sound('turn');
+ if(events.some(e=>e.type==='slip'))sound('slip');
+ else if(events.some(e=>['draft','page'].includes(e.type)))sound('turn');
  const cheer=events.find(e=>['cheer','clean'].includes(e.type));if(cheer){if(bossMotion())comboText(cheer.detail.replace('! +','!<br>+'));sound('goal');buzz([14,24,34])}
  if(!e)return;
  toast(cheer&&!bossMotion()?cheer.detail:e.detail);if(e.type==='phase'){comboText('Phase two!');sound('attack')}
@@ -1749,7 +1750,7 @@ function showTerrainEvents(events=[]){
 function draftShow(frame){
  for(const e of frame.events||[]){
   if(e.shape)drafts.playTrace(e,$('board'),bossMotion());
-  const fox=e.notes&&$('hud')?.querySelector('.draft-fox');if(fox)flyCoins(frame,fox,e.indices,drafts.noteArt(),true);
+  const fox=e.notes&&!(e.carried&&bossMotion())&&$('hud')?.querySelector('.draft-fox');if(fox)flyCoins(frame,fox,e.indices,drafts.noteArt(),true);
  }
 }
 let prints=0;

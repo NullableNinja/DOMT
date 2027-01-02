@@ -60,13 +60,13 @@ for(const [id,level] of [['tracing',6001],['behind',6501]]){
  assert.deepEqual(tracePlan(c('rc*o',[false,false,false],-1),new Set('rco')),{file:2},'Pip’s needs one copy');
 }
 {
- let drafted=0,filed=0,lost=0,kept=0,powers=0,confetti=0,pages=0,ahead=0,gifts=0,cleans=0;
+ let drafted=0,filed=0,lost=0,kept=0,powers=0,confetti=0,pages=0,ahead=0,gifts=0,cleans=0,slips=0;
  for(const level of [...own('tracing',16),...own('tracing').filter(l=>l>6250).slice(0,18)]){
   let s=deal(level),first=key([s.concept.page,s.concept.more]);
   assert.equal(first,key([makeLevel(level).concept.page,makeLevel(level).concept.more]),'The same pages every time');
   for(const p of [s.concept.page,...s.concept.more]){
    const page=onPage(p),own=page.filter(x=>!x.pip).map(x=>x.k).join('');
-   assert.ok(page.length<=4&&!(page.length===4&&!page[3].pip)&&own.length<4,'A page asks for too much: '+p);
+   assert.ok(page.length<4&&own.length<4,'A page asks for too much: '+p);
    assert.ok(!(p.includes('R')&&p.includes('C')),'Two long shapes on one page');
    assert.ok(!own.includes('o'),'Nobody has to make a corner twice');
    if(level<6251)assert.ok(!p.includes('*'),'Pip is early at '+level);
@@ -88,8 +88,8 @@ for(const [id,level] of [['tracing',6001],['behind',6501]]){
     // Two moves for a page without a slip, and never for anything else.
     const clean=r.state.events.filter(e=>e.type==='clean').length;gifts+=!!gift;cleans+=clean;
     assert.equal(r.state.moves,s.moves-1+2*clean+r.state.events.filter(e=>e.type==='extra-move').length);
-    assert.ok(!clean||c.clean&&up&&onPage(c.page).length-c.filed.filter(Boolean).length===1);
-    if(c.draft>=0&&!up&&n.draft!==c.draft&&n.page===c.page)assert.equal(n.clean,false,'A slip at '+level);
+    assert.ok(!clean||c.clean&&onPage(c.page).some(x=>!x.pip)&&up&&onPage(c.page).length-c.filed.filter(Boolean).length===1);
+    if(c.draft>=0&&!up&&n.draft!==c.draft&&n.page===c.page){assert.equal(n.clean,false,'A slip at '+level);assert.equal(r.state.events.some(e=>e.type==='slip'),c.clean,'Nobody said that the draft is gone at '+level);slips++}
     if(up){filed++;assert.equal(n.draft,gift?c.draft:-1)}else if(n.draft>=0&&n.draft!==c.draft)drafted++;else if(c.draft>=0&&n.draft<0)lost++;
     if(c.draft>=0&&made.has(onPage(c.page)[c.draft].k))assert.equal(up,1,'The same shape again has to count at '+level);
     if(n.page!==c.page||n.more.length<c.more.length)pages++;
@@ -106,7 +106,24 @@ for(const [id,level] of [['tracing',6001],['behind',6501]]){
   }
   assert.equal(s.status,'won','Hints finish '+level);
  }
- assert.ok(drafted>300&&filed>200&&lost>50&&kept>100&&powers>50&&confetti>5&&pages>10&&ahead>1000&&gifts>20&&cleans>20,[drafted,filed,lost,kept,powers,confetti,pages,ahead,gifts,cleans].join());
+ assert.ok(drafted>300&&filed>200&&lost>50&&kept>100&&powers>50&&confetti>5&&pages>10&&ahead>1000&&gifts>20&&cleans>20&&slips>50,[drafted,filed,lost,kept,powers,confetti,pages,ahead,gifts,cleans,slips].join());
+}
+// Nobody has to fish. Whatever a page needs turns up within a move or two, even for the worst
+// player there is, who takes any match that does not help.
+{
+ let waits=0,moves=0,most=0;
+ for(const level of own('tracing').filter((_,k)=>k%2)){
+  let s=deal(level),dry=0;
+  for(let k=0;k<40&&s.status==='playing';k++){
+   const c=s.concept,page=onPage(c.page),ahead=shapesAhead(s),need=page.filter((p,j)=>!c.filed[j]&&(c.draft<0||j===c.draft||p.pip)).map(p=>p.k);
+   dry=need.some(x=>ahead.has(x))?0:dry+1;most=Math.max(most,dry);waits+=dry>0;moves++;
+   assert.ok(dry<(need.includes('o')?12:7),'Nothing to trace for '+dry+' moves at '+level);
+   const list=swaps(s).filter(m=>!s.tiles[m.a].p&&!s.tiles[m.b].p),m=list.length?list[(k*7+level)%list.length]:swaps(s)[0];
+   s=play(s,m.a,m.b).state;
+  }
+ }
+ assert.ok(waits/moves<.12,'Pages wait too often: '+waits+' of '+moves);
+ console.log('A page waited on '+Math.round(waits/moves*100)+'% of moves, '+most+' in a row at most.');
 }
 // The waiting Rocket really does set up Pip's row of four.
 for(let level=6251;level<=7000;level++)if(CAMPAIGN[level-1].tier===16&&CAMPAIGN[level-1].fastener==='tracing'){
@@ -115,20 +132,31 @@ for(let level=6251;level<=7000;level++)if(CAMPAIGN[level-1].tier===16&&CAMPAIGN[
  const fired=play(s,i,i),drop=fired.frames.find(f=>f.kind==='fall').state;
  assert.ok(shapesAhead(drop).has('R'),'The Rocket sets up nothing at '+level);
 }
+for(let level=6001;level<=7000;level++){const c=CAMPAIGN[level-1];if(c.fastener==='tracing'&&[8,18].includes(c.tier))assert.equal(makeLevel(level).tiles.filter(t=>t?.p==='prism').length,1,'No Confetti at '+level)}
+// No two boards about the same thing within five cases, and no older rule twice in a row.
+{
+ let last=null;
+ for(let level=6001;level<=7000;level++){
+  const c=CAMPAIGN[level-1];
+  if(c.fastener&&level%250>10){const now=[c.fastener,c.tier].join();if(last)assert.ok(level-last.level>5||last.now!==now,'The same idea at '+last.level+' and '+level);last={level,now}}
+  for(let b=1;b<5;b++)assert.notEqual(c.recipe,CAMPAIGN[level-1-b].recipe,'The same job at '+(level-b)+' and '+level);
+ }
+}
 console.log('Tracing paper: drafts, copies, powers, tools, shuffles and hints.');
 
 /* A page behind: he goes where the board said he would, and nowhere else. */
 {
- let walks=0,caught=0,stepped=0,beside=0,carried=0,twos=0,dropped=0,prints=0,keeps=0,long=0;
+ let threes=0,walks=0,caught=0,stepped=0,beside=0,carried=0,twos=0,dropped=0,prints=0,keeps=0,long=0;
  const left=s=>s.goals[0].total-s.goals[0].done;
- const laid={shelf:0,pair:0,split:0};
+ const laid={shelf:0,pair:0,split:0,stack:0};
  const near=(s,list)=>{const all=new Set(list);for(const i of list)for(const j of [i-s.n,i+s.n,i%s.n?i-1:-1,i%s.n<s.n-1?i+1:-1])if(j>=0&&j<s.mask.length)all.add(j);return all};
- for(const level of own('behind',26)){
+ for(const level of own('behind',40)){
   let s=deal(level);
   assert.deepEqual(s.concept.spots,[],'No trail before the first move');
   {const [a,b]=notes(s),y=i=>Math.floor(i/s.n),lay=s.concept.lay;
    if(lay==='shelf')laid.shelf+=notes(s).every(i=>y(i)<3&&!(i%s.n&&i%s.n<s.n-1&&s.mask[i-1]&&s.mask[i+1]));
    if(lay==='pair')laid.pair+=y(a)===y(b)&&b-a===4;
+   if(lay==='stack'){const on=notes(s);laid.stack+=on.length===3&&on[1]-on[0]===s.n&&on[2]-on[1]===s.n}
    if(lay==='split')laid.split+=(a%s.n<4)!==(b%s.n<4)}
   assert.equal(notes(s).length,Math.min(s.concept.hold,s.goals[0].total));
   while(s.status==='playing'){
@@ -137,9 +165,10 @@ console.log('Tracing paper: drafts, copies, powers, tools, shuffles and hints.')
     const up=r.state.goals[0].done-s.goals[0].done;
     if(walk<0){assert.equal(up,0,'A note left without him at '+level);continue}
     walks++;caught+=up;
-    const cheer=r.state.events.find(e=>e.type==='cheer');twos+=up>1;dropped+=/feet|delivery/.test(cheer?.detail);prints+=r.state.events.some(e=>e.type==='print');
-    assert.equal(!!cheer?.detail.includes('+1 move'),up>1);
-    assert.equal(r.state.moves,s.moves-1+(up>1)+r.state.events.filter(e=>e.type==='extra-move').length,'Moves at '+level);
+    const cheer=r.state.events.find(e=>e.type==='cheer');twos+=up>1;threes+=up>2;dropped+=/feet|delivery/.test(cheer?.detail);prints+=r.state.events.some(e=>e.type==='print');
+    // Two notes at once get a cheer. Only three are worth a move.
+    assert.equal(!!cheer?.detail.includes('+1 move'),up>2);assert.ok(up<2||cheer);
+    assert.equal(r.state.moves,s.moves-1+(up>2)+r.state.events.filter(e=>e.type==='extra-move').length,'Moves at '+level);
     const said=s.concept.spots,before=r.frames[walk].state,clear=r.frames.slice(walk).find(f=>f.kind==='clear');
     // The board showed this path before the player moved.
     assert.deepEqual(r.frames[walk].events.find(e=>e.type==='walk').indices,said);
@@ -165,7 +194,7 @@ console.log('Tracing paper: drafts, copies, powers, tools, shuffles and hints.')
   }
   assert.equal(s.status,'won','Hints finish '+level);assert.equal(notes(s).length>=0,true);
  }
- assert.ok(walks>300&&caught>200&&stepped>5&&carried>10&&twos>10&&dropped>5&&prints>5&&keeps>5&&long>2,[walks,caught,stepped,beside,carried,twos,dropped,prints,keeps,long].join());
+ assert.ok(walks>300&&caught>200&&stepped>5&&carried>10&&twos>10&&threes>3&&dropped>5&&prints>5&&keeps>5&&long>2,[walks,caught,stepped,beside,carried,twos,threes,dropped,prints,keeps,long].join());
  assert.ok(Object.values(laid).every(n=>n>1),'Notes are not where the board wants them: '+key(laid));
  assert.deepEqual(walkOrder(9,[0,1,2,11,20]),[0,1,2,11,20]);assert.deepEqual(walkOrder(9,[]),[]);
 }

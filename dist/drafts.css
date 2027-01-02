@@ -13,55 +13,30 @@
 .draft-page .pip rect{fill:#f58b2e;stroke-dasharray:none}
 .draft-page .pip::before,.draft-page .pip::after{content:"";position:absolute;top:-8px;width:0;height:0;border:5px solid transparent;border-top:0;border-bottom:8px solid #f58b2e;filter:drop-shadow(0 0 1px #3a1b20) drop-shadow(0 0 0 #3a1b20)}
 .draft-page .pip::before{left:1px}.draft-page .pip::after{right:1px}
-#app .draft-page b{min-width:20px;margin-left:3px;font:800 12px/1.15 var(--copy-font,system-ui);color:inherit;white-space:nowrap}
+#app .draft-page b{min-width:20px;margin-left:3px;font:800 12px/1.2 var(--copy-font,system-ui);color:inherit;white-space:nowrap}
+/* What a page without a lost draft is worth. It is struck through in red pencil the moment one is lost. */
+.draft-page em{display:block;position:relative;font-style:normal;width:max-content}
+.draft-page em.gone{opacity:.75}
+.draft-page em.gone::after{content:"";position:absolute;left:-2px;right:-2px;top:44%;height:2.500px;border-radius:2px;background:#d3202e;transform:rotate(-2.500deg);transform-origin:0 50%;animation:draft-strike .32s ease-out backwards}
+@keyframes draft-strike{from{transform:rotate(-2.500deg) scaleX(0)}}
 @keyframes draft-wait{50%{transform:scale(1.09)}}
 /* On a goal card and in a lesson the same page stands alone. */
 :is(.dk-goal,.mission-art,.dk-mini-wrap,.dk-call-art,.goal-art) .draft-page{justify-content:center;flex-wrap:wrap}
 .dk-goal .draft-page i~i,#app :is(.dk-goal,.dk-mini-wrap,.dk-call-art) .draft-page b,#modal .dk-goal .draft-page b{display:none}
 /* On the card the page number is a small line under the picture. */
 #modal .dk-mini-wrap>.draft-page b{flex:1 0 100%;margin:4px 0 0;font:800 15px/1.2 var(--copy-font,system-ui);color:#fff4d5;text-align:center}
-#modal .dk-mini-wrap>.draft-page b br{display:none}
-/* The whole card, from the rule to Play, fits on a short phone. */
-@media(max-height:700px) and (max-aspect-ratio:1/1){
- #modal .dk-card:has(.draft-page,.draft-fox){padding-block:12px;gap:12px}
- #modal .dk-card:has(.draft-page,.draft-fox)>.dk-tab{margin-bottom:8px}
- #modal .dk-card:has(.draft-page,.draft-fox) .dk-card-art .creature{width:84px;height:84px}
- #modal .dk-card:has(.draft-page,.draft-fox) .dk-sheet{gap:9px;padding:14px 18px 12px}
- #modal .dk-card:has(.draft-page,.draft-fox) h2{font-size:26px}
- #modal .dk-card:has(.draft-page,.draft-fox) .dk-rule{margin-top:-5px;font-size:16px;line-height:1.25}
- #modal .dk-card:has(.draft-page,.draft-fox) .dk-exhibit{min-height:0;padding:8px 0}
- #modal .dk-card:has(.draft-page,.draft-fox) .dk-mini-wrap{margin:0}
+#modal .dk-mini-wrap>.draft-page b em{display:none}
+/* The card itself knows how to fit a short or a sideways phone. Only the page gets smaller with it. */
+@media(max-height:700px){
  #modal .dk-card .dk-mini-wrap>.draft-page i{width:52px;height:52px}
  #modal .dk-card .dk-mini-wrap>.draft-page:has(.pip){padding-top:7px}
  #modal .dk-card .dk-mini-wrap.draft-lesson{width:min(138px,24svh)}
- #modal .dk-card:has(.draft-page,.draft-fox) .dk-tally{padding-top:9px}
- #modal .dk-card:has(.draft-page,.draft-fox) .dk-tag{padding:6px 6px 4px}#modal .dk-card:has(.draft-page,.draft-fox) .dk-tag b{font-size:26px}
- #modal .dk-card:has(.draft-page,.draft-fox) .dk-go{position:static;min-height:52px;font-size:22px}
 }
 @media(max-height:520px) and (min-aspect-ratio:1/1){
- #modal .dialog.dk-dialog:has(.dk-exhibit :is(.draft-page,.draft-fox)){width:min(660px,94vw)}
- .large #modal .dialog.dk-dialog:has(.dk-exhibit :is(.draft-page,.draft-fox)){zoom:1}
- #modal .dk-card:has(.draft-page,.draft-fox){padding-block:8px;gap:10px}
- #modal .dk-card:has(.draft-page,.draft-fox)>.dk-tab{margin-bottom:0}
- #modal .dk-card:has(.draft-page,.draft-fox) .dk-card-art .creature{width:64px;height:64px}
- #modal .dk-sheet:has(>.dk-exhibit :is(.draft-page,.draft-fox)){display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:8px 18px;padding:14px 18px 12px}
- #modal .dk-sheet>.dk-exhibit:has(.draft-page,.draft-fox){grid-column:2;grid-row:1/span 4;min-height:0;padding:8px 0}
- #modal .dk-sheet:has(>.dk-exhibit :is(.draft-page,.draft-fox))>:not(.dk-exhibit){grid-column:1}
- #modal .dk-card:has(.draft-page,.draft-fox) h2{font-size:25px}
- #modal .dk-card:has(.draft-page,.draft-fox) .dk-rule{margin-top:-4px;font-size:16px;line-height:1.25}
- #modal .dk-card .dk-mini-wrap:has(>.draft-page){margin:0;width:200px}
- #modal .dk-card .dk-mini-wrap.draft-lesson{margin:0;width:132px}
- #modal .dk-card .dk-mini-wrap>.draft-page i{width:52px;height:52px}
- #modal .dk-card:has(.draft-page,.draft-fox) .dk-go{position:static;min-height:50px;font-size:22px}
+ #modal .dk-card .dk-mini-wrap:has(>.draft-page){width:100%}
+ #modal .dk-card .dk-mini-wrap.draft-lesson{width:min(112px,31svh)}
 }
-@media(max-height:340px) and (min-aspect-ratio:1/1){
- #modal .dk-card:has(.draft-page,.draft-fox){padding-block:4px;gap:8px}
- #modal .dk-sheet:has(>.dk-exhibit :is(.draft-page,.draft-fox)){gap:5px 16px;padding:9px 16px 7px}
- #modal .dk-card:has(.draft-page,.draft-fox) :is(.dk-rule,.dk-rule *){font-size:15px;line-height:1.2}#modal .dk-card:has(.draft-page,.draft-fox) h2{font-size:22px}
- #modal .dk-card:has(.draft-page,.draft-fox) .dk-tally{padding-top:6px}#modal .dk-card:has(.draft-page,.draft-fox) .dk-tag b{font-size:26px}
- #modal .dk-card:has(.draft-page,.draft-fox) .dk-go{min-height:46px}
-}
-@media(max-width:350px){.large #modal .dialog.dk-dialog:has(.draft-page,.draft-fox){zoom:1.07}}
+@media(max-width:350px){#modal .dk-card .dk-mini-wrap>.draft-page i{width:45px;height:45px}#modal .dk-card .dk-mini-wrap:has(>.draft-page){width:100%}}
 /* He stands on the first print, a page behind, with the note in reach. */
 .draft-lesson>.draft-fox{z-index:3;inset:auto auto 30% -9%;width:44%;height:auto;aspect-ratio:1}
 .dk-mini-wrap>.draft-page i{width:64px;height:64px;border-width:3px;border-radius:10px}
@@ -71,9 +46,13 @@
 /* One line, always, so the board below never moves. */
 .targets>:is(.draft-page,.draft-fox)+b{overflow:hidden;white-space:nowrap}
 @media(max-width:350px){#app .dk .dk-hud .targets>:is(.draft-page,.draft-fox)+b{font-size:18px}}
-/* On the goal sheet there is room for the shape at work, and its words stand beside it. */
-.missions .draft-page{justify-content:center}
-.missions .draft-page b,.missions .draft-page:not(:has(.now)) i:not(:first-of-type),.missions .draft-page:has(.now) i:not(.now){display:none}
+/* The goal sheet shows the whole page above its words: every shape, and what a clean page is worth. */
+#modal .mission-row:has(.draft-page){display:flex;flex-wrap:wrap;align-items:center}
+#modal .mission-row:has(.draft-page) .mission-art{width:100%;height:auto}
+#modal .mission-row:has(.draft-page) .mission-body{flex:1 1 0;min-width:0}
+#modal .missions .draft-page{justify-content:flex-start;flex-wrap:nowrap;margin:6px 0 0 2px;gap:6px}
+#modal .missions .draft-page b{text-align:left;font-size:14px;margin-left:5px}
+.mission-art:has(>.draft-fox){position:relative}
 .draft-stamp{position:fixed;z-index:70;pointer-events:none;will-change:transform}
 .draft-stamp i{position:absolute;box-sizing:border-box;border:3px dashed #fff4d5;border-radius:24%;background:#5c6b8699;box-shadow:0 0 0 1.500px #3a1b20}
 .draft-stamp.filed i{border-style:solid;background:#2c4fa3b3}
@@ -85,8 +64,11 @@
 [data-sheet] #board .cell:has(>.draft.steps),#board .cell:has(>.draft.steps),.cell:has(>.draft.steps){background:#dcb98d!important}
 .draft.steps .punch-tab{width:50%;min-width:17px;top:-6px;left:-6px;background:none;border:0;box-shadow:none}
 .draft.steps .punch-tab svg{display:block;width:100%;height:100%}
-.still .draft-page .now{animation:none}
-@media (prefers-reduced-motion:reduce){.draft-page .now{animation:none}}
+.still .draft-page :is(.now,em::after){animation:none}
+@media (prefers-reduced-motion:reduce){.draft-page .now,.draft-page em.gone::after{animation:none}}
+.draft-held{position:absolute;left:calc(54% - var(--k)*16%);top:44%;width:52%;aspect-ratio:1;opacity:0;rotate:calc(8deg - var(--k)*14deg)}
+.draft-walker.going{position:fixed;z-index:70}
+.draft-walker.going .draft-held{opacity:1}
 .draft-guest{position:absolute;z-index:1;left:41%;bottom:9%;height:66%;aspect-ratio:1;filter:drop-shadow(0 3px 2px #1a0e1a80)}
 .draft-guest svg{display:block;width:100%;height:100%}
 .draft-guest.left{left:14%}

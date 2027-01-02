@@ -31,6 +31,8 @@ function tuned(pack,kind,chain,key){
   case 'match':{const rate=climb(pack,chain,key);return [plink(.46*Math.pow(10,LIFT[pack]*12*Math.log2(rate)/20),rate),...pack==='paper'?[['tap',.26,1.2]]:[]]}
   // A copy is traced: one stroke of the pencil, then it is on the page.
   case 'trace':return [['turn',.34,1.5],plink(.3,G,.16),plink(.34,D,.27)];
+  // A draft is lost: one short rub of the eraser.
+  case 'slip':return [['tear',.17,1.9]];
   // Scribble’s feet: four quick light taps, two and two. The other packs have a sharper tap, so he treads softer there.
   case 'paws':{const k={arcade:.78,soft:.8}[pack]||1;return [[.3,1.72,0],[.24,2.02,.09],[.3,1.72,.25],[.24,2.02,.34]].map(([v,rate,delay])=>['tap',v*k,rate,delay])}
   case 'resolve':return [plink(.24,2*climb(pack,1,key))];

@@ -34,8 +34,9 @@ import {COMP} from './dist/office.mjs';
 import {aim} from './sim/skill.mjs';
 import {plateReady} from './dist/pressroom.mjs';
 // A slightly longer peak or hard file is easier to cut close than a short one.
+// An easy board of this volume's own rules may be lost now and then.
 // The first board of a rule wins itself, so it may have a few moves over.
-const aims={...bands,first:[.97,.95,1,.40,9],peak:bands.peak.with(0,.66).with(4,28),hard:bands.hard.with(0,.575).with(4,29)};
+export const aims={...bands,rest:[.88,.85,.92,.30,15],first:[.97,.95,1,.40,9],peak:bands.peak.with(0,.66).with(4,28),hard:bands.hard.with(0,.575).with(4,29)};
 // For HOLD: 200 players are off by three points either way, so a case near the edge of its band is
 // outside it half the time. The middle costs about three points more of the moves left over.
 const middle=Object.fromEntries(Object.entries(aims).map(([k,[,low,high,left,turns]])=>[k,[(low+high)/2,low,high,left+.03,turns]]));
@@ -43,6 +44,9 @@ const CAP=70,PIP=2,RUNS=200;
 export function kindOf(level){
  const k=level-6001,slot=k%10,rule=CAMPAIGN[level-1].fastener;
  if(k%250===0&&k<750)return 'first';
+ // This volume's own boards. Something has to be at stake on them, so only every other chapter
+ // starts with an easy one, and the last quarter has some that are as tough as the peak of a chapter.
+ if(['tracing','behind'].includes(rule))return k%250<10?'rest':slot?k>=750?'peak':'normal':(k/10)%2?'normal':'rest';
  if(slot===0||slot===5||rule&&k%250<10&&k<750)return 'gentle';
  return slot===9?'boss':slot===8?'peak':k%50===34?'hard':'normal';
 }
@@ -118,7 +122,7 @@ function hintRoute(opening){
 function price(at,kind,target,pull){
  const [aim,low,high,leftMax]=target[kind],over=Math.max(0,low+.01-at.rate)+Math.max(0,at.rate-high+.01);
  return over*120+Math.abs(at.rate-aim)*pull+Math.max(0,at.left-leftMax+.01)*110+
-  (aim<.9?Math.max(0,.38-at.close)*20:0)+Math.max(0,at.time-105)*.15+Math.max(0,45-at.time)*(kind==='first'||kind==='gentle'?.02:.12)+at.quick*(kind==='first'?2:8);
+  (aim<.9?Math.max(0,.38-at.close)*20:0)+Math.max(0,at.time-105)*.15+Math.max(0,45-at.time)*(['first','gentle','rest'].includes(kind)?.02:.12)+at.quick*(kind==='first'?2:8);
 }
 // Best budget for a set of attempts, with a penalty for each missed target.
 function settle(runs,hint,kind,target=aims,pull=25){
@@ -181,7 +185,7 @@ function calibrate(level){
 const limit=kind=>kind==='boss'?140:120;
 // Close enough to ship. Half a move of slack keeps repairs to the clear misses.
 function fits({kind,rate,left,time}){
- const [,low,high,leftMax]=aims[kind].with(1,kind==='first'?.95:bands[kind][1]).with(2,kind==='first'?1:bands[kind][2]).with(3,kind==='first'?.4:bands[kind][3]);
+ const own=kind==='first'||kind==='rest'?aims:bands,[,low,high,leftMax]=own[kind];
  return rate>=low&&rate<=high&&left<=leftMax+.03&&time<=limit(kind);
 }
 // Full-length attempts on a few more deals, keeping the closest one.
@@ -257,7 +261,7 @@ if(isMainThread&&/calibrate-drafts/.test(process.argv[1])){
  const safe=r=>{
   const c=seen.get(r.level);
   if(!c||r.time>limit(r.kind)||c.moves!==r.moves||c.seed!==undefined&&c.seed!==r.page.seed)return false;
-  const [,low,high,left]=bands[r.kind],both=(r.rate+c.rate)/2;
+  const [,low,high,left]=(bands[r.kind]?bands:aims)[r.kind],both=(r.rate+c.rate)/2;
   return c.rate>=low&&c.rate<=high&&both>=low+.02&&both<=high-.01&&c.left<=left+.03;
  };
  const todo=process.env.HOLD?wanted.map(n=>done.get(n)).filter(r=>r&&!r.failed&&r.from!==+process.env.HOLD&&!safe(r)):
