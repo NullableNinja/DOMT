@@ -240,7 +240,7 @@ function mend(level){
  const cast=castOf(level),others=quickly.filter(t=>cast.includes(t)&&!own.types.includes(t)).slice(0,4),extra=Math.max(1,own.collect);
  // A second kind that goes quickly makes room for the slow one.
  // A pod brings a delivery of its own, and its last trip down is a wait. Those boards get something else.
- const stay=own.types.filter(t=>t!=='pod'),first=stay.length?stay:[others[0]];
+ const stay=own.types.filter(t=>t!=='pod'),first=stay.length?stay:others.length?[others[0]]:own.types;
  const casts=[first,...others.flatMap(t=>[[first[0],t],[...first.slice(0,2),t]])].map(l=>[...new Set(l)]),dull=first.length<own.types.length;
  const size=by=>Math.max(8,Math.min(70,Math.round((own.collect?own.collection:20)*by)));
  const steps=[{spare:own.amount>2},{spare:own.amount>2,colors:5},{spare:own.amount>2,colors:5,collect:extra,collection:size(1.25)},{spare:true,colors:5,collect:extra,collection:size(1.1),amount:Math.min(14,own.amount+3)}];
@@ -264,7 +264,7 @@ function mend(level){
    if(page.collect&&page.collection!==most)page.collection=most;else page.amount=Math.max(3,Math.min(14,Math.round(page.amount*by)));
   }
  };
- for(const [k,step] of steps.entries()){trial({...step,types:dull?casts[1+k%(casts.length-1)]:own.types,late:k*.2});delete page.late;if(good())break}
+ for(const [k,step] of steps.entries()){trial({...step,types:dull?casts.at(1+k%(casts.length-1||1))||first:own.types,late:k*.2});delete page.late;if(good())break}
  for(let k=0;k<(+process.env.MEND||6)&&!good();k++){const step=steps[1+k%(steps.length-1)];trial({...step,types:casts[k%casts.length],seed:FROM+60+k,late:1.5+k*.1});delete page.late}
  return choose(level,kind,found);
 }
