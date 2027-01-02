@@ -50,7 +50,7 @@ import {LIMIT,pace,openTotal,setTotal,closeTotal} from './spare-show.mjs';
 import {createBookmark,placeMark,placeSays,askCard} from './bookmark.mjs';
 import {dealLadder,dropStep,caughtAt,straightWins,popStart} from './ladder.mjs';
 import {prepCocoa,keepStart} from './cocoa.mjs';
-import {createCocoa,cupButton,cupMark,cupArt} from './cocoa-ui.mjs';
+import {createCocoa,cupButton,cupMark,cupArt,fitWin} from './cocoa-ui.mjs';
 import {ballButton,ballRow,aboutBall,litTiles} from './ball.mjs';
 import {albumPage,setPage,setTop,parseSet,itemTarget,itemCard,claimSet,ownedItems,queueFinds,nextFind,dropFind,foundCard,queueKept,newPortraits} from './collect.mjs';
 import {MOVE_PACK,movePrice,offersMoves,buyMoves,buy,use,using,paperOf,ownMoves,floors,addFloor,saveFor} from './spend.mjs';
@@ -1695,7 +1695,7 @@ function finalize(weekFiled=false){
   persist();
   if(s.status==='won'){sound('win');if(!deskResult(s))confetti();party=!s.testId}else sound('loss')
  }
- render();showResult();petAfter(save,$('modal'),s.status==='won'&&save.mode!=='trial',charmFound);charmFound=null;tellGoals();if(rankMoment(save,s,{moving:bossMotion()})){sound('goal');buzz([14,32,20])}tellGems();tellEvent();if(party&&bossMotion())celebrate(using(save,'show'))
+ render();showResult();petAfter(save,$('modal'),s.status==='won'&&save.mode!=='trial',charmFound);fitWin($('modal'));charmFound=null;tellGoals();if(rankMoment(save,s,{moving:bossMotion()})){sound('goal');buzz([14,32,20])}tellGems();tellEvent();if(party&&bossMotion())celebrate(using(save,'show'))
 }
 // Folded gems are worked out from the save, so news of them is only ever a difference.
 function tellGems(delay=900){
