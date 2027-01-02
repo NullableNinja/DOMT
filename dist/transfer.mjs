@@ -272,7 +272,8 @@ export function encodeSave(save){
  if(file.day){delete file.day.subject;delete file.day.bonus}
  for(const k of modes){
   const b=file[k];if(!b)continue;
-  delete b.events;delete b.changedHazards;
+  // `spare` only tells a result on screen what its leftover moves were worth. No version accepts it in a file.
+  delete b.events;delete b.changedHazards;delete b.spare;
  }
  const raw=JSON.stringify(file);
  assert(raw.length<=MAX);validate(file);return raw;

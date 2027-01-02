@@ -4,7 +4,7 @@ import {openingBoard,pipJoins,pipSays,OPENING,AFTER,albumStamps,bonusSpot,stands
 import {openingWin} from './dist/opening-win.mjs';
 import {bonusBoard,bonusInfo} from './dist/bonus.mjs';
 import {fileBonus} from './dist/album.mjs';
-import {findMatches,legalMoves,move} from './dist/engine.mjs';
+import {makeLevel,findMatches,legalMoves,move} from './dist/engine.mjs';
 import {policy} from './play-policy.mjs';
 import {taughtBy,boardRules,giftLevels} from './dist/curriculum.mjs';
 import {describeGoals} from './dist/objectives.mjs';
@@ -59,6 +59,11 @@ assert.equal(pipJoins(bonusBoard(1)),null);
 {const s=save(6);s.mode='bonus';s.bonus=bonusBoard(OPENING);let b=s.bonus;for(let k=0;k<4;k++){const m=policy(5).choose(b);b=move(b,m.a,m.b).state;pipJoins(b)}s.bonus=b;
  const back=await readSave(new Blob([encodeSave(s)]));assert.equal(back.bonus.turn,4);assert.equal(back.bonus.moves,b.moves);assert.ok(stopsFor(back,0)[5].playing);assert.equal(describeGoals(back.bonus)[0].label,'Crates');
  const won=save(6,{stamps:{[OPENING]:1200}});assert.equal((await readSave(new Blob([encodeSave(won)]))).stamps[OPENING],1200)}
+// A finished board remembers what its spare moves were worth. That stays out of files and the cloud, or a
+// won board would block both until the next one of its kind.
+{const s=save(6),done=b=>{b.status='won';b.score=900;b.introduced=true;for(const g of b.goals)g.done=g.total;b.spare={moves:3,bonus:900};return b};
+ s.bonus=done(bonusBoard(OPENING));s.mode='bonus';fileBonus(s,s.bonus);s.journey=Object.assign(done(makeLevel(5)),{rewarded:true,partner:0,charge:0,uses:0});
+ const back=await readSave(new Blob([encodeSave(s)]));assert.ok(!('spare' in back.bonus)&&!('spare' in back.journey));assert.equal(s.bonus.spare.moves,3);assert.equal(back.stamps[OPENING],900)}
 for(const h of [openingWin({mate:'',coin:50,onward:'Level 6'}),openingWin({mate:'',coin:0,best:900})])assert.doesNotMatch(h,/undefined|NaN|stamp/);
 
 // Coins: once, when they buy the first outfit, and never again after a look at the shop.
