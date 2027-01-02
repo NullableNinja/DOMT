@@ -94,10 +94,10 @@ for(const [id,level] of [['tracing',6001],['behind',6501]]){
     if(c.draft>=0&&made.has(onPage(c.page)[c.draft].k))assert.equal(up,1,'The same shape again has to count at '+level);
     if(n.page!==c.page||n.more.length<c.more.length)pages++;
    }
-   // Tools never rub a draft out.
+   // A tool finishes the draft, and never rubs it out.
    if(s.concept.draft>=0){
     const i=s.tiles.findIndex((x,k)=>x&&!x.p&&!x.cargo&&!s.obstacles[k]);
-    for(const tool of ['cut','cross','square','near','planes','paint']){const r=move(s,i,i,{booster:tool});if(r.valid&&r.state.goals[0].done===s.goals[0].done){assert.equal(r.state.concept.draft,s.concept.draft,tool+' rubbed out a draft');kept++}}
+    for(const tool of ['cut','cross','square','near','planes','paint']){const r=move(s,i,i,{booster:tool});if(r.valid){assert.equal(r.state.goals[0].done,s.goals[0].done+1,tool+' left the draft as it was');kept++}}
     if(!s.obstacles.some(Boolean))assert.equal(play(s,i,i,{booster:'mend'}).state.goals[0].done,s.goals[0].done+1,'Mending finishes the draft');
     const mixed=shuffleBoard(s);if(mixed.valid)assert.deepEqual(mixed.state.concept,s.concept,'A shuffle lost the draft');
     for(const [a,b] of bookFolds(s).slice(0,4)){const r=play(s,a,b,{book:true});assert.ok(r.state.concept.draft>=0||r.state.goals[0].done>s.goals[0].done,'A fold lost the draft')}

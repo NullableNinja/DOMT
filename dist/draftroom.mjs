@@ -6,7 +6,7 @@ export const draftRules={
  behind:{name:'A page behind',text:'Pick up every note',tip:'Scribble follows one match behind. He clears his path and picks up the notes beside it.'}
 };
 // What the boards after the first one add to that.
-const more={tracing:' Lose no draft on a page for 2 extra moves.',behind:' A power adds just one space to his path. Three notes at once give you a move.'};
+const more={tracing:' A tool or a coworker can finish a draft. Lose no draft on a page for 2 extra moves.',behind:' A power adds just one space to his path. Three notes at once give you a move.'};
 // Pip's own drawings start here, and get a card of their own.
 const GIFTS=6251,giftTip='The shape with ears is Pip’s. Our small fox drew it already, so make it just once. The others still need two in a row.';
 export const draftTip=s=>s.concept.id==='tracing'&&[s.concept.page,...s.concept.more].some(p=>p.includes('*'))?giftTip:draftFirst(s)?'':draftRules[s.concept.id].tip+more[s.concept.id];
@@ -28,7 +28,7 @@ function dice(s,salt){
 }
 const pickFrom=(s,list,salt)=>list[Math.floor(dice(s,salt)*list.length)];
 // What the move in progress is doing. It is set by `startDrafts` and never saved.
-let now={at:[],tool:false,skill:null,confetti:false,cells:[],walking:false,next:null,far:null,fired:false,had:false,chain:0};
+let now={at:[],tool:false,skill:null,confetti:false,cells:[],walking:false,next:null,far:null,fired:false,had:false,blast:false,chain:0};
 
 /* ---- Tracing paper ---- */
 // Each shape has one letter: where its squares go, its name, and how hard it is to find.
@@ -121,11 +121,11 @@ function offer(s,k,cells){
 // Squares are rare. Nobody should have to fish for one, so the new pieces bring what the page needs
 // whenever they can. A copy to go with a fresh draft comes only every other time, because finding a
 // pair first is the game. After a lost draft it always comes, and so does a copy that lay ready and
-// went down in a chain reaction.
+// went down in a chain reaction. Firing a power brings one too, so a power is never just a lost move.
 function restock(s,cells){
  const c=s.concept,want=wanted(c);
  if(!left(s)||!want.length)return;
- const ahead=shapesAhead(s),there=want.some(k=>ahead.has(k)),lost=now.had&&c.draft>=0;
+ const ahead=shapesAhead(s),there=want.some(k=>ahead.has(k)),lost=(now.had||now.blast)&&c.draft>=0;
  // What lies ready once the match itself has dropped.
  if(now.chain===1)now.had=there;
  if(there||!lost&&c.draft>=0&&c.clean&&s.moves%2)return;
@@ -150,7 +150,7 @@ function fileShape(s,k,cells,found=new Set){
  // Pip's drawing can be copied in between. Your own draft stays where it is.
  c.filed[k]=true;if(!pip||c.draft===k)c.draft=-1;g.done++;
  const full=c.filed.every(Boolean),more=bigger(shape,found);
- note(s,cells,g.done===g.total?'Every shape traced!':full?'Page full!':now.confetti?'Confetti fits any shape!':more?'A bigger match counts too!':pip?'Just like Pip’s!':'A perfect copy!');
+ note(s,cells,g.done===g.total?'Every shape traced!':full?'Page full!':now.confetti?'Confetti fits any shape!':now.skill?'Finished for you!':more?'A bigger match counts too!':pip?'Just like Pip’s!':'A perfect copy!');
  Object.assign(s.events.at(-1),{shape,slot:k,filed:true});
  // Every draft on this page was copied at once.
  if(full&&c.clean&&drafted(c)){s.moves+=CLEAN;s.events.push({type:'clean',indices:[],detail:'Clean page! +'+CLEAN+' moves'})}
@@ -160,7 +160,7 @@ function trace(s,cells){
  const {file,draft}=tracePlan(c,found);
  if(file>=0)return fileShape(s,file,cells,found);
  // A tool or a fold may help, but it never rubs out a draft.
- if(now.tool&&c.draft>=0)return;
+ if(now.tool&&c.draft>=0){if(now.skill)fileShape(s,c.draft,cells);return}
  if(c.draft>=0&&c.clean){c.clean=false;s.events.push({type:'slip',indices:[],detail:'Draft lost'})}
  c.draft=draft??-1;
  if(draft>=0)s.events.push({type:'draft',indices:cells,detail:'Now the same again',shape:onPage(c.page)[draft].k,slot:draft});
@@ -300,20 +300,20 @@ export function settleDrafts(s){
 
 /* ---- Playing a move ---- */
 export function startDrafts(s,a,b,tool,skill){
- now={at:[a,b],tool,skill,confetti:!tool&&[a,b].some(i=>s.tiles[i]?.p==='prism'),cells:[],walking:false,next:null,far:null,fired:false,had:false,chain:0};
+ now={at:[a,b],tool,skill,confetti:!tool&&[a,b].some(i=>s.tiles[i]?.p==='prism'),cells:[],walking:false,next:null,far:null,fired:false,had:false,blast:false,chain:0};
  // Notes that were out of his reach when the move began.
  if(s.concept.id==='behind'&&s.concept.spots.length){const near=new Set(reached(s));now.far=new Set(notes(s).filter(i=>!near.has(i)).map(i=>s.tiles[i]))}
 }
 export function hitDrafts(s,set,direct,chain){
  const c=s.concept,g=s.goals[0];
- now.chain=chain;
+ now.chain=chain;if(chain===1)now.blast=!direct.length;
  if(g.done===g.total)return null;
  if(c.id==='tracing'){
   if(chain>1)return null;
   if(direct.length)trace(s,[...direct]);
-  // The mending skill and Confetti finish the draft for you, or the easiest shape when there is none.
-  // Without that, a Confetti of your own only costs a move here.
-  else if(now.skill==='mend'||now.confetti){
+  // A tool or a coworker finishes the draft for you. Confetti and the mending skill also find the
+  // easiest shape when there is none. Without that, help would be worth nothing on these boards.
+  else if(now.skill==='mend'||now.confetti||now.skill&&c.draft>=0){
    const page=onPage(c.page),k=c.draft>=0?c.draft:page.map((_,k)=>k).filter(k=>!c.filed[k]).sort((a,b)=>hard.indexOf(page[a].k)-hard.indexOf(page[b].k))[0];
    if(k>=0)fileShape(s,k,[...set]);
   }

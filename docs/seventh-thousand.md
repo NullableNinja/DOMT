@@ -14,7 +14,7 @@ To work on it early, import `drafts-preview.mjs` before anything from `dist/`. A
 
 Two rules in a thousand levels, where the plan had three. Between them come old goals, new sheets and mixes, always inside the cast for those twenty levels (`docs/arrivals.md`).
 
-**Tracing paper.** A bigger match covers a smaller shape. Any other match replaces the draft or rubs it out, except that Pip’s shape can be copied in between. A page finished without losing a draft is a clean page, worth two moves. The page says so from the start, and the line is struck through the moment a draft is lost. Powers leave a draft alone, and Confetti fits any shape. Tools and folds can help and never rub it out. It survives a shuffle and a saved game.
+**Tracing paper.** A bigger match covers a smaller shape. Any other match replaces the draft or rubs it out, except that Pip’s shape can be copied in between. A page finished without losing a draft is a clean page, worth two moves. The page says so from the start, and the line is struck through the moment a draft is lost. Powers leave a draft alone, and Confetti fits any shape. A tool or a coworker’s skill finishes the draft. A fold never rubs it out. It survives a shuffle and a saved game.
 
 **A page behind.** Paw prints show where he goes before you move. He lifts plain pieces there, and never a power, an obstacle or anything stuck down. A power on its own keeps his path and adds one print. Confetti leaves a whole path. Only he and aimed tools pick up notes, and he carries them up to the counter himself. Three in one walk are worth a move. Two get a cheer, and so does a note that the player drops in front of him.
 
