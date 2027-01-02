@@ -496,6 +496,9 @@ body[data-page=map] #app .pp-me{box-shadow:0 3px 0 #140c19,0 0 0 2px #140c19,0 0
 .ru-prizes>span{box-shadow:0 3px 0 #c9a765,0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line)}
 .ru-prizes .on{box-shadow:0 3px 0 #58a981,0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line)}
 .rs-room{box-shadow:0 0 0 1.5px var(--ink-line)}
+@media(min-aspect-ratio:1/1){
+.dk.rescue .dk-line{box-shadow:none}
+}
 .cw-moment{box-shadow:0 0 0 var(--ink-w) var(--ink-line),0 4px 0 #cdb787,0 4px 0 var(--ink-w) var(--ink-line),0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line)}
 .cw-stub{box-shadow:none}
 .cw-moment strong{box-shadow:none}

@@ -74,8 +74,11 @@ export function createRescue(host){
   const n=nearness(s);if(n===near)return;
   const was=near;near=n;shell?.style.setProperty('--near',n);
   if(was<0||quiet)return;
-  act('.rs-cabinet .rs-body',n>was?[{transform:'none'},{transform:'rotate(-3deg)',offset:.4},{transform:'rotate(1deg)',offset:.75},{transform:'none'}]:[{transform:'none'},{transform:'rotate(5deg)',offset:.4},{transform:'none'}],420);
-  if(n>was){host.sound(n>=9?'warning':'roll');look(rest(s));paper?.stir(8-n*.2,.35,1.4)}
+  // The washing machine walks on its feet, left and right, and everything on it shakes.
+  const wash=sceneOf(s.bonus).id==='wash';
+  if(wash)act('.rs-cabinet .rs-body',Array.from({length:10},(_,k)=>({transform:k===9?'none':'rotate('+(k%2?-4:4)+'deg) translateY('+(k%2?-2:0)+'%)'})),620);
+  else act('.rs-cabinet .rs-body',n>was?[{transform:'none'},{transform:'rotate(-3deg)',offset:.4},{transform:'rotate(1deg)',offset:.75},{transform:'none'}]:[{transform:'none'},{transform:'rotate(5deg)',offset:.4},{transform:'none'}],420);
+  if(n>was){host.sound(n>=9?'warning':wash?'walk':'roll');look(rest(s));paper?.stir(8-n*.2,.35,1.4)}
  }
  const want=s=>s.status==='won'?0:Math.round(FULL*(1-s.goals[0].done/s.goals[0].total)**.9);
  function fit(){
@@ -124,7 +127,7 @@ export function createRescue(host){
   async caught(wait){
    ended=true;stop();clearTimeout(back);shell.style.setProperty('--near',STEPS);look('hurt');host.sound('break');
    act('.rs-friend .rs-body',[{transform:'none'},{transform:'scale(.72,1.12)',offset:.25},{transform:'scale(1.14,.86)',offset:.55},{transform:'none'}],520);await wait(620);
-   look('rage');paper.stir(3.6,2.4,4.5);host.sound('sneeze');shell.insertAdjacentHTML('beforeend','<b class="rs-achoo">Achoo!</b>');hop(10,300);await wait(900);look('defeated');await wait(350);
+   look('rage');paper.stir(3.6,2.4,4.5);host.sound('sneeze');shell.insertAdjacentHTML('beforeend','<b class="rs-achoo">'+sceneOf(host.state().bonus).cry+'</b>');hop(10,300);await wait(900);look('defeated');await wait(350);
    shell?.querySelector('.rs-achoo')?.remove();
   },
   paper:()=>paper
@@ -157,7 +160,7 @@ export function rescueIntro(s){
 }
 export function rescueResult(s,save,onward,practice=false){
  const t=sceneOf(s.bonus),won=s.status==='won',on=onward?'<button class="primary" data-action="path-next">'+onward+'</button>':'<button class="primary" data-action="map">Back to the map</button>';
- if(!won)return title('Rescue','So close!')+face(s,'embarrassed')+'<p>'+t.friend+' is fine. Just a little flat.</p><button class="primary" data-action="retry">Once more, with a head start</button><span class="fs-gap"></span>'+(onward&&!practice?pair(plain('path-next',onward),plain('map','Map')):plain('map','Back to the map'));
+ if(!won)return title('Rescue','So close!')+face(s,'embarrassed')+'<p>'+t.friend+' is fine. '+t.late+'</p><button class="primary" data-action="retry">Once more, with a head start</button><span class="fs-gap"></span>'+(onward&&!practice?pair(plain('path-next',onward),plain('map','Map')):plain('map','Back to the map'));
  return '<div class="ru-end">'+scraps(28)+title((practice?'Practice · ':'')+'Rescue',t.free)+face(s,['embarrassed','happy','smug'][pride(s)])+'<p class="rs-says">'+lineOf(s)+'</p><p class="rs-small">'+(clocked(s)?minutes(s.moves)+' to spare. ':s.moves+(s.moves===1?' move to spare. ':' moves to spare. '))+['Phew!','Nicely done.','He is telling everybody.'][pride(s)]+'</p>'+
   (practice||!s.reward?'':'<span class="dk-earned" aria-label="'+s.reward+' coins earned">'+ICON.coin+'<b data-count="'+s.reward+'">+'+s.reward+'</b></span>')+
   (practice?'<button class="primary" data-action="map">Back to the map</button>':on)+'<span class="fs-gap"></span>'+(onward&&!practice?pair(plain('retry','Play again'),plain('map','Map')):plain('retry','Play again'))+'</div>';

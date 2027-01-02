@@ -1,7 +1,7 @@
 // Rescue: where it stands, its board that never refills, its count, the cabinet, its prize and its save.
 // OLD=/path/to/an/older/dist node rescue-test.mjs also asks that version to read the saves of this one.
 import assert from 'node:assert/strict';
-import {TENTHS,BREATHS,STEPS,TOTAL,STOCK,HEAD,PRIZE,PIECES,rescueStage,rescueHere,rescueBoard,isRescue,clocked,nearness,triesOf,opened,stockOf,drains,bestOf,timeUp,fileRescue,playRescue,lineOf,afterRescueMove} from './dist/rescue.mjs';
+import {SCENES,sceneOf,TENTHS,BREATHS,STEPS,TOTAL,STOCK,HEAD,PRIZE,PIECES,rescueStage,rescueHere,rescueBoard,isRescue,clocked,nearness,triesOf,opened,stockOf,drains,bestOf,timeUp,fileRescue,playRescue,lineOf,afterRescueMove} from './dist/rescue.mjs';
 import {kindAt} from './dist/stage-kinds.mjs';
 import {rushStage} from './dist/rush.mjs';
 import {rescueIntro,rescueResult,roomMarkup} from './dist/rescue-ui.mjs';
@@ -100,6 +100,12 @@ for(const clock of [true,false]){
  assert.ok(nextStop(save(46)).rush);assert.ok(!nextStop(save(16)).rush&&!nextStop(save(16)).rescue)}
 assert.ok(stampArt(3,812).includes('postage'));
 for(const s of [rescueBoard(3),rescueBoard(3,{clock:false}),rescueBoard(3,{tries:1})]){assert.match(rescueIntro(s),/Help Memo!/);assert.match(roomMarkup(s),/rs-cabinet/)}
+
+/* Two rooms take turns, and everybody in them has everything to say. */
+assert.deepEqual([3,7,11,15].map(n=>sceneOf(n).id),['mail','wash','mail','wash']);
+for(const t of SCENES)for(const k of ['name','friend','help','free','stuck','runs','cry','late'])assert.ok(t[k],t.id+' '+k);
+for(const t of SCENES)assert.equal(new Set(Array.from({length:10},(_,i)=>3+4*i).filter(n=>sceneOf(n)===t).map(n=>lineOf({bonus:n}))).size,5,t.id);
+{const s=rescueBoard(7);assert.match(rescueIntro(s),/Help the Sock Collector![^]*let the foam run out/);assert.match(roomMarkup(s),/rs-in-wash/);assert.doesNotMatch(roomMarkup(s)+rescueIntro(s),/undefined/);s.status='lost';assert.match(rescueResult(s,save(76),''),/Just a little dizzy/)}
 
 /* A child of six gets there at the first or second try, and so does everybody else. */
 for(const [who,make,every] of PLAYERS)for(const clock of [true,false]){

@@ -61,4 +61,13 @@ Whoever won the quiet stage keeps it, and so does one that is half played. Versi
 
 ## Another scene
 
-Add a row to `SCENES` in `rescue.mjs`: a boss with a sheet of six poses, a name, a sentence and five lines. The room itself is drawn in `roomMarkup()`. There is one scene so far, so every Rescue is in the mail room, with another line at the end.
+Add a row to `SCENES` in `rescue.mjs`: a boss with a sheet of six poses, a name, a sentence and five lines. The room and what comes nearer are drawn in `ROOMS` in `rescue-ui.mjs`. Its loose things go into `SETS` in `rescue-paper.mjs`.
+
+## The rooms
+
+| After | Room | Who | What runs off | What comes nearer |
+| --- | --- | --- | --- | --- |
+| 35, 115, 195... | Return to Sender | Memo | Letters and parcels | A filing cabinet on wheels |
+| 75, 155, 235... (after 3.0) | Spin Cycle | The Sock Collector | Foam and odd socks | A washing machine that walks while it spins |
+
+![Spin Cycle](rescue-wash.jpg)

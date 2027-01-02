@@ -19,9 +19,9 @@ export const TOTAL=104,DRAIN=1,STOCK=6,COLORS=5,HEAD=[0,18,36],PRIZE=60;
 // What a good match gives back: three seconds, or one of the 36.
 export const RELIEF={clock:30,calm:1};
 export const SCENES=[
- {id:'mail',who:20,name:'Return to Sender',friend:'Memo',help:'Memo',free:'Memo is free!',stuck:'Memo is stuck!',runs:'the paper',
+ {id:'mail',who:20,name:'Return to Sender',friend:'Memo',help:'Memo',free:'Memo is free!',stuck:'Memo is stuck!',runs:'the paper',cry:'Achoo!',late:'Just a little flat.',
   lines:['“Signed, sealed, delivered. Mostly delivered.”','“I told them: no more free samples.”','“That was 40 birthday cards. For Greg.”','“I found my lunch from March.”','“Next time I send an email.”']},
- {id:'wash',who:6,name:'Spin Cycle',friend:'The Sock Collector',help:'the Sock Collector',free:'All clean!',stuck:'The Sock Collector is stuck in the wash!',runs:'the foam',
+ {id:'wash',who:6,name:'Spin Cycle',friend:'The Sock Collector',help:'the Sock Collector',free:'All clean!',stuck:'The Sock Collector is stuck in the wash!',runs:'the foam',cry:'Blub!',late:'Just a little dizzy.',
   lines:['“I lost eight socks. I found eleven.”','“I only asked for a short program.”','“Everything I own is pink now.”','“It said one spoon. I used the box.”','“I have never been this clean.”']}
 ];
 export const rescueStage=n=>Number.isSafeInteger(n)&&n>0&&n<1000000&&kindAt(n)==='rescue';
