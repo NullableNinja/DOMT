@@ -2,7 +2,7 @@
 // Structural checks on all 9,000 starting boards. A sample of hint routes
 // tests playability. See docs/long-file.md for the measured difficulty.
 import assert from 'node:assert/strict';
-import {longPage} from './dist/level-catalog.mjs';
+import {longPage,CAMPAIGN} from './dist/level-catalog.mjs';
 import {CAMPAIGN_LENGTH,BOSSES,makeLevel,findMatches,legalMoves,isSolid,suggest,move} from './dist/engine.mjs';
 
 function checkOpening(s){
@@ -43,7 +43,8 @@ function checkOpening(s){
    assert.ok(left>0,where);
    switch(g.kind){
     case 'color':assert.ok(Number.isInteger(g.c)&&g.c>=0&&g.c<s.colors,where);break;
-    case 'obstacles':assert.equal(left,s.obstacles.filter(o=>o?.goal).length,where);break;
+    // Where a few may stay, the goal asks for one in six less than the board holds.
+    case 'obstacles':{const all=s.obstacles.filter(o=>o?.goal).length;assert.equal(left,all-(CAMPAIGN[s.level-1]?.spare?Math.round(all/6):0),where);break}
     case 'cargo':assert.equal(left,s.tiles.filter(t=>t?.cargo).length+s.obstacles.filter(o=>o?.type==='pod').length,where);break;
     case 'seams':
      assert.equal(left,s.seams.filter(e=>e.hp>0&&s.mask[e.a]&&s.mask[e.b]).length,where);

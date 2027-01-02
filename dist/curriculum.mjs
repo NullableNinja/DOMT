@@ -565,6 +565,8 @@ export function drawCurriculum({shapes,recipes,layouts,classic,budgets,boards=[]
      if(outside.includes(sheet.pattern)&&Object.keys(sheet.set).some(t=>lingers.includes(t)))sheet.pattern='core';
     }
     if(colorToo.has(level))Object.assign(sheet,{collect:1},colorsToo[level]);
+    // A volume's file knows no empty fields.
+    for(const k of ['ends','spare'])if(sheet[k]===undefined)delete sheet[k];
     const many=sheet.collect;
     if(sheet.ends==='obstacles'){
      sheet.collection=(many>1?13:20)-(easy?4:0);sheet.colors=5;
