@@ -1,5 +1,6 @@
 // The Case of the Week's ten keepsakes, each on a wooden stand, or on a gold one the second time.
 // Same cut paper as treasures.mjs: flat facets, light from the top left, nothing with an id.
+import {HATCHED,littleArt} from './caseshape.mjs';
 const p=(fill,d,extra='')=>'<path fill="'+fill+'" d="M'+d+'Z" '+extra+'/>';
 const all=(...cuts)=>cuts.map(([c,d])=>p(c,d)).join('');
 const line=(d,c,w=2)=>'<path d="M'+d+'" fill="none" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round"/>';
@@ -21,6 +22,7 @@ const DRAW={
  tape:()=>egg(50,48,34,33,'#b98d4a')+p('#e8c98a','50 15A34 33 0 0 0 16 48Q16 66 30 74Q40 46 50 15')+p('#d4ae68','50 15Q40 46 30 74Q40 81 54 81Q56 46 50 15')+line('18 40Q48 30 82 42M22 62Q50 48 80 64M36 18Q62 38 66 76M62 18Q34 42 32 74','#9a713a',2.2)+line('20 44Q48 34 82 46','#f6e2b2',2.2)+all(['#f6e2b2','76 26 94 16 97 27 80 37'],['#d4ae68','76 26 86 21 89 32 80 37'])+[[42,42,'#4f86d9'],[60,57,'#d8343c'],[38,64,'#2f9c4c']].map(([x,y,c])=>'<rect x="'+(x-6)+'" y="'+(y-3.5)+'" width="12" height="7" fill="'+c+'" transform="rotate(-18 '+x+' '+y+')"/>').join('')
 };
 const stand=gold=>all(...(gold?[['#9a5f12','18 80 82 80 88 96 12 96'],['#ffc531','18 80 50 80 50 96 12 96'],['#e59f1c','50 80 82 80 88 96 50 96'],['#ffe79a','14 78 86 78 86 83 14 83']]:[['#4a2415','18 80 82 80 88 96 12 96'],['#a35a45','18 80 50 80 50 96 12 96'],['#7d3f38','50 80 82 80 88 96 50 96'],['#c67a58','14 78 86 78 86 83 14 83']]))+(gold?spark(50,89.5,6,'#fff8dc'):'');
+for(const x of HATCHED)if(!x.id.endsWith('-gold')){const id=x.id.slice(2);DRAW[id]=()=>littleArt(id)}
 export const isKeepsake=id=>/^k-/.test(id)&&Object.hasOwn(DRAW,id.slice(2).replace('-gold',''));
 export function keepsakeArt(id){
  const gold=id.endsWith('-gold'),name=id.slice(2).replace('-gold','');

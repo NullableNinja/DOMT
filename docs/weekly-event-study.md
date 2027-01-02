@@ -59,6 +59,26 @@ Checked 1 January 2027. The design that follows from this is in [weekly-event-de
 
 **What players say.** They dislike [constant events that feel like an obligation, final stages that demand far more, and prizes that do not match the advert](https://www.ezg.com/blog/monopoly-go-improvements-players-want-better-sticker-trading-more-dice-and-fairer-events) **[P]**, and [rewards that shrink](https://www.sikayetvar.com/en/royal-match-us/royal-match-event-rewards-have-been-reduced-significantly) **[S]**. They praise Deep Rock's free track and its decision to [let people replay old seasons](https://www.destructoid.com/deep-rock-galactic-defeats-fomo-by-letting-you-play-old-seasons-whenever-wherever/) **[S]**. I found no good survey of casual puzzle players.
 
+## Events that are a little toy
+
+Added after the first draft. In all of these ordinary play gives tokens, and the toy turns tokens into progress.
+
+| Toy | Example | How ordinary play fills it | What the toy adds | What goes wrong |
+| --- | --- | --- | --- | --- |
+| Drop a ball (pachinko) | Monopoly Go, [Peg-E Prize Drop](https://dexerto.com/monopoly-go/how-to-play-monopoly-go-peg-e-prize-drop-schedule-all-rewards-2801927) | Chips from events, tournaments and daily tasks | Five buttons, a bouncing chip, three pages of milestones | The prize is chance, and a multiplier of up to 30 makes you save up and spend at once |
+| Dig | Monopoly Go [treasures](https://www.destructoid.com/monopoly-go-all-dino-treasures-rewards-and-milestones/) **[S]**, 20 to 25 levels; Royal Match [Hidden Temple](https://dreamgames.helpshift.com/hc/en/3-royal-match/faq/235-hidden-temple/) **[S]**, 5 steps | Pickaxes from events, or from levels won | A grid that hides shapes | Bad luck empties your picks. Quitting loses them |
+| Race | Monopoly Go [Tycoon Racers](https://www.pockettactics.com/monopoly-go/tycoon-racers); Royal Match [Penguin Race](https://dreamgames.helpshift.com/hc/en/3-royal-match/faq/924-penguin-race/) | Flags on the board; snowballs from levels won | Laps, dice, teams of four, a podium | You depend on strangers, and the dice decide |
+| Build with a partner | Monopoly Go [partner events](https://scopely.helpshift.com/hc/en/40-monopoly-go/faq/7318-partners-event/) **[S]**, one of them [a fountain](https://www.sportskeeda.com/esports/how-get-fountain-partners-event-tokens-monopoly-go-free) **[S]**; Royal Match [Train Journey](https://dreamgames.helpshift.com/hc/en/3-royal-match/faq/487-train-journey/) | Tokens on the board; trains from levels won | Something large grows in front of you | Partners who do nothing, and [no way to remove them](https://primagames.com/?p=209248) **[S]** |
+| Hatch and raise | Royal Match [Dragon Nest](https://dreamgames.helpshift.com/hc/en/3-royal-match/faq/294-dragon-nest-1702462966/): four dragons, three stages each | Magic Balls from levels won, more from hard ones | A creature that grows up | Needs a partner. Balls left at the end are lost |
+| Fish | Capybara Go [fishing](https://grindnstrat.com/capybara-go-fishing-event-guide/) | Bait from missions | A tension meter and line depth | Gems buy another try when the line breaks |
+
+- **Monopoly Go fishing: not confirmed.** I found a tournament called [Bait Battle](https://dotesports.com/monopoly-go/news/all-monopoly-go-bait-battle-rewards-through-25-milestones) **[S]**, but it is a railroad ladder. The fishing game I could read about is Capybara Go's.
+- **Corners and railroads:** the two ladders in the first table, and Bait Battle, are exactly that. One set of steps, a different tile each time.
+- **What people love:** a thing that grows, and a surprise they can see. One report says Hidden Temple did so well that [several rivals copied it](https://www.gamerefinery.com/minigames-revisited-how-developers-are-continuing-to-tap-into-trends-and-drive-engagement/).
+- **What people hate:** lazy partners, lost leftovers, and luck that decides. The complaints I found are mostly about partners; I found no good survey of the drop game.
+
+**Does a ball drop raise the age rating?** It might. PEGI gives an automatic 18 for [teaching or glamorising gambling](https://www.askaboutgames.com/news/pegi-rating-for-gambling-is-now-always-18) **[S]**. It once let ball drops pass in a basketball game because they were [earned by playing and could not be bought](https://cogconnected.com/2026/11/why-some-video-games-are-age-rated-for-gambling/) **[S]**, but it judges each case. Apple counts ["simulated gambling"](https://developer.apple.com/help/app-store-connect/reference/age-ratings) **[S]** separately and rates it higher. So a pachinko board is a risk we do not need.
+
 ## Seasons
 
 | Game | Length | Theme and story | What resets | Free and paid | Past seasons |

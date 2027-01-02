@@ -1,6 +1,6 @@
 # The weekly ladder, and seasons later
 
-Follows from [weekly-event-study.md](weekly-event-study.md). The ladder is built. The season at the end is a proposal and nothing of it is built.
+Follows from [weekly-event-study.md](weekly-event-study.md). The ladder is built. So are the first two shapes. The season at the end is a proposal.
 
 ## The ladder in one paragraph
 
@@ -74,7 +74,51 @@ Keen players finish all 24 before Sunday in 11% of weeks at level 700 and 63% at
 - **Map:** one small tag with the item, a bar and the next prize. The bar on the punch clock is gone, so this adds nothing.
 - **Win and loss sheets:** one line. At a new rank a ticket is stamped over the sheet and the prize comes out of it.
 
-## Season proposal, to look at, not built
+## Shapes: the same ladder in costume
+
+Tommy asked for weeks that feel like their own little thing, as in Monopoly Go. The study's answer: people love **something that grows**, and hate luck, lazy partners and lost leftovers. So a shape changes what the ladder looks like and nothing else.
+
+**Rules for every shape**
+
+- Same items, same 24 ranks, same prizes, same card. Nothing extra to play, and no tokens to spend.
+- One rank is one visible step: a crack, a piece, a fathom. Steps won since the last look play when the card opens, in under three seconds. A tap skips them.
+- No chance. Every step is known before it happens.
+- Nothing is saved for it: the week decides the shape and the rank decides how far it is.
+
+| # | Shape | One rank is | Big moments | New art | Status |
+| --- | --- | --- | --- | --- | --- |
+| 1 | **Something in the nest** | A crack, then growing | Rank 10 it hatches and comes home as your keepsake. Rank 20 it gets a crown | Dinosaur, dragon, duckling | **Built** |
+| 2 | **Build it** | One of 24 pieces. The next waits as an outline | Towers go up, the water turns on, rank 24 finishes it | Paper castle, lobby fountain | **Built** |
+| 3 | The long corridor race | One stretch of carpet | You pass eight coworkers, each with a line. They stand still and wait, so nobody can overtake you | Track strip, rolling chair. Coworkers exist | Next |
+| 4 | The bottom drawer | The line goes one drawer deeper | Every sixth rank something strange comes up: a fossil biscuit, a 1994 memo | Tall cabinet, fishing line, 8 catches | Next |
+| 5 | The archive dig | One square of dust brushed off | A picture appears from under it | Dust sheet, 4 hidden pictures | Next |
+| 6 | Holiday tables | One decoration | Lights go on at rank 20 | See below | Next |
+
+I would build 3 and 4 next, because they feel least like the first two.
+
+**No ball drop.** Pachinko is chance with a multiplier. PEGI may treat a game that glamorises gambling as 18, and Apple asks about simulated gambling. Section 3 of [gems-and-pets.md](gems-and-pets.md) also refuses hidden outcomes around anything that could touch bought gems. If every cup paid the same there would be no reason to watch. A fixed path pretending to be luck would be a lie. So it is left out.
+
+**Which week gets which:** egg, castle, egg, fountain, then one plain week, round and round. Five does not divide the 24 stories, so a story that returns brings a different shape.
+
+**Holidays** replace one week in the month and use shape 2's rules, 24 pieces each:
+
+| Week of | Build | Pieces to draw |
+| --- | --- | --- |
+| 14 February | The valentine post box | Box, slot, 12 letters, ribbon, hearts, a pigeon |
+| 17 March | A very small parade | Float, drum, band of paper clips, clover bunting |
+| 31 October | The haunted photocopier | Copier, cobweb, 6 paper ghosts, lantern, bats |
+| 25 December | The office tree | Pot, 5 branches, 12 decorations, star, lights, parcels |
+
+**Art list for a drawn version.** All shapes work as flat SVG today. If Tommy wants painted art later, each one needs a single 1536 x 1024 transparent sheet: an egg sheet of six states (whole, half cracked, hatching, small, medium, crowned) per creature, and a 24-cell piece sheet per building, every piece drawn at its final place and size.
+
+**For the season agent**
+
+- `shapeOf(week)` in `dist/caseshape.mjs` returns the week's shape or null. Put `{[week]: 'castle'}` in `FIXED` to claim a week. Only weeks that have not started may change.
+- A new building is one entry in `BUILDS` with exactly 24 parts. It needs no other code.
+- `save.benefits.case.weeks[week]` keeps `{n, p, r?, t, k, q}` for good. `q` may pass 24. `storyDone(w)` says whether a week's story was finished. Read these through `dist/caseweek.mjs`; do not write them.
+- `weekOf` and `thisWeek` start on Monday. A week belongs to the month of its Thursday.
+
+## Season proposal
 
 **A calendar month.** The evidence agrees with the first guess: both Royal games use one, Pokémon Go's three months go stale after weeks, and nine-week passes turn into work. We already draw a paper and an outfit for every month of 2027.
 
@@ -104,4 +148,4 @@ Two drawings, a palette and 150 words is my estimate of the whole load, small en
 
 **Ready for it now.** Each week's record keeps its source, its count and its rank for good. A season only has to add up the weeks of its month, including months that are already over, so it needs no change to a save.
 
-**To decide:** whether seasons should start in February, or wait until the weekly ladder has run for a month. I would wait, and start with March.
+**Decided since:** seasons start in February and 24 of them take turns. They are built separately, so this section is the starting point and not the final list.
