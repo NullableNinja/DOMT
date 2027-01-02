@@ -4,7 +4,8 @@ import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {makeLevel,move,legalMoves,suggest,extendBoard,guardianClock,copy,BOSSES,OBSTACLES} from './dist/engine.mjs';
 import {STYLES,styleOf,wordsFor,itemName,blockDamage,openMarks,validAims,chooseMarks,reachable} from './dist/boss-aim.mjs';
-import {bossLine,countdown,aimLine,markArt,markLabel,marksSpoken,firstMark,markRow} from './dist/boss-marks.mjs';
+import {beatOf} from './dist/big-bosses.mjs';
+import {bossLine,countdown,aimLine,markArt,markLabel,marksSpoken,firstMark,markRow,besideOf} from './dist/boss-marks.mjs';
 import {attackText,previews,describeGoals} from './dist/objectives.mjs';
 import {restPose} from './dist/boss-art.mjs';
 import {bossCard} from './dist/desk.mjs';
@@ -103,10 +104,10 @@ assert.ok(new Set([...ids].map(styleOf)).size>=6,'Bosses should differ');
 assert.notEqual(styleOf(BOSSES[0].sprite),styleOf(BOSSES[1].sprite),'The first two bosses should not feel the same');
 assert.equal(bossLine(makeLevel(10)),'Every match hurts him. Match on the marked spaces to block his crates.');
 assert.equal(bossLine(makeLevel(30)),'Every match hurts him. Match on the marked spaces to block his red tape. Tape holds a piece in place. Match beside it to free it.');
-assert.match(bossLine(makeLevel(70)),/hurts her.*block her /);assert.match(bossLine(makeLevel(250)),/hurts it.*block its /);assert.match(bossLine(makeLevel(110)),/hurts them.*block their /);
+assert.match(bossLine(makeLevel(70)),/hurts her.*block her /);assert.match(bossLine(makeLevel(550)),/hurts it.*block its /);assert.match(bossLine(makeLevel(110)),/hurts them.*block their /);
 assert.equal(wordsFor(12).them,'her');
 for(const level of campaign){
- const s=makeLevel(level);assert.match(attackText(s),/ in 3 moves$/);assert.doesNotMatch([bossLine(s),aimLine(s),...previews(s),describeGoals(s)[0].detail].join(' '),/undefined|NaN|strikes\./);
+ const s=makeLevel(level);assert.match(attackText(s),new RegExp(' in '+beatOf(s)+' moves?\\b'));assert.doesNotMatch([bossLine(s),aimLine(s),...previews(s),describeGoals(s)[0].detail].join(' '),/undefined|NaN|strikes\./);
  assert.ok(itemName(s.tactic?.hazard||BOSSES[s.boss].hazard)!=='strikes',level+' throws something without a name');
 }
 {const s=marked(10);assert.match(countdown(s,1),/^Crates in 1 move\. Block them!$/);assert.match(attackText(s),/1 move/);
@@ -116,6 +117,12 @@ for(const level of campaign){
  assert.equal(firstMark(s,{marks:true}),null);assert.equal(firstMark(s,{}),Math.min(...s.aims.map(a=>a.i)));
  assert.equal(markRow(s,i).name,'Marked space');assert.match(markRow(s,i).text,/lands here after your next move/);assert.equal(markRow(s,i===0?1:0),null);assert.equal(spaceRows({seen:{},highest:10},s,i)[0].name,'Marked space');
  s.aims.forEach(a=>a.blocked=true);assert.match(countdown(s,1),/All blocked/);assert.equal(markArt(s,i),'')}
+
+// A boss's card explains the marks and nothing else: no permit, no health.
+{const s=makeLevel(350),card=bossCard({s,level:'',boss:BOSSES[4],art:'',attack:bossLine(s),goals:describeGoals(s),goalArt:()=>'',room:''});assert.equal(s.permitFiled,false);assert.match(card,/marked spaces/);assert.doesNotMatch(card,/[Pp]ermit to|HP|418/)}
+// The word beside a space never lies on the word over the board.
+for(let y=20;y<500;y+=3){const to=besideOf(y,18,230,290);assert(to+18<=230||to-18>=290,y+' '+to);if(y+18<=230||y-18>=290)assert.equal(to,y)}
+assert(besideOf(40,18,30,90)-18>=90,'no room above, so below');
 
 /* ---- Saves ---- */
 const newSave=extra=>init({version:2,mode:'journey',coins:180,highest:1,stars:{},streak:0,boosts:{cut:3,cross:2,prism:1},companions:{0:1},equipped:0,settings:{theme:'dark',musicVolume:30,soundVolume:50},stamps:{},finds:{},seen:{},records:{},certified:{},...extra});
@@ -150,7 +157,7 @@ for(const [level,phase] of [[10,1],[10,2],[20,1],[30,2],[40,1],[80,2],[150,1],[3
  }
  assert.equal(createHash('sha256').update(ends.join()).digest('hex').slice(0,16),'b2c07e857439afd4','Unmarked fights changed');
 }
-for(const level of [10,20,30,50,150,300]){
+for(const level of [10,20,30,40,140,290]){ // The big bosses never had a fight without marks.
  let s=makeLevel(level,0,{tune:false});delete s.aims;
  const bot=policy(level);for(let k=0;k<4;k++){const m=bot.choose(s);s=move(s,m.a,m.b).state}
  if(s.status!=='playing')continue;

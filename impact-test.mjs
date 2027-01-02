@@ -98,6 +98,8 @@ try{
   run(plan.first+8);await play;
   assert.equal(back,plan);assert.ok(now-t0>=plan.first&&now-t0<plan.first+20,p+': back at the first hit');
   playFrame(f,board,shell,gem,true,prior,plan);
+  // A piece is set off just before its own hit, so the clock runs to the end first.
+  run(3000);assert.equal(timers.size+frames.size,0,'nothing is left running');
   for(const i of f.indices){
    const gone=started.filter(x=>x.i===i&&x.part==='.piece'&&x.end===0);
    assert.equal(gone.length,1,p+' '+(q||'')+': piece '+i+' goes once');
@@ -105,7 +107,6 @@ try{
    assert.ok(Math.abs(gone[0].at-t0-due)<=16,p+' '+(q||'')+': piece '+i+' goes at '+Math.round(gone[0].at-t0)+', due at '+Math.round(due));
    assert.ok(gone[0].at+gone[0].ms<=t0+plan.last+AFTER+16,'and is gone before the board falls');drawn++;
   }
-  run(3000);assert.equal(timers.size+frames.size,0,'nothing is left running');
  }
  // Calm: no flights, no plan, no wait.
  world.still=true;started=[];const b=fresh();b.tiles[18].p='row';const [f,prior]=first(b,move(b,18,18));

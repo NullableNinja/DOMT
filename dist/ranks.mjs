@@ -2,6 +2,7 @@
 // brings one small thing to see or to read. It never touches moves, charge, coins or skills.
 // save.crewLooks = {coworker: 1 or 2}: the color a coworker wears. Nobody in it means the first color.
 // Everything about one coworker is one row in CREW, so a new coworker is one new row.
+import {comma} from './numbers.mjs';
 import {BOSSES,COMP} from './office.mjs';
 import {CHARMS,charmIcon} from './pet-art.mjs';
 
@@ -84,6 +85,8 @@ export function soonest(s){
 
 /* ---- What it looks like ---- */
 const lookOn=(s,i)=>{const v=s.crewLooks?.[i]||0;return v<=looksOpen(s,i)?v:0};
+// The same color for paper that belongs to this coworker, as a filter over their first color.
+export const dyeOf=(s,i)=>{const v=lookOn(s,i);return v?CREW[i][v-1]:''};
 const color=(html,i,v)=>v?html.replace('class="creature ','class="creature rk-dyed ').replace('style="','style="--dyed:'+CREW[i][v-1]+';'):html;
 // Wraps the function that draws a coworker, so the color comes along wherever staff are shown.
 export const worn=(s,draw)=>(i,extra='')=>color(draw(i,extra),i,lookOn(s,i));
@@ -101,7 +104,7 @@ export const badgeClass=(s,i)=>CREW[i]&&rankOf(s,i)>7?' rk-goldcard':'';
 export const badgePin=(s,i)=>pinsOf(s,i).slice(-1).map(pinOf).join('');
 
 /* ---- What it says ---- */
-const num=n=>n.toLocaleString('en-US');
+const num=comma;
 let told=0;
 export function sayBox(s,i,next=false){
  const list=linesOf(s,i);if(!list.length)return '';

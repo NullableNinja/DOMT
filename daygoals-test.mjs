@@ -1,7 +1,8 @@
 // Three goals a day from normal levels: possible for everyone, paid once and on the spot.
 import assert from 'node:assert/strict';
-import {pickGoals,countGoals,goalView,takeNews,fullDays,tallyMove,validGoals,keepsGoals,PAY,ALL} from './dist/daygoals.mjs';
-import {goalsCard,goalTicks} from './dist/daygoals-ui.mjs';
+import {readFileSync} from 'node:fs';
+import {pickGoals,countGoals,goalView,takeNews,keepNews,fullDays,tallyMove,validGoals,keepsGoals,PAY,ALL} from './dist/daygoals.mjs';
+import {goalsCard,goalTicks,goalLine,goalSlip,putAwaySlip} from './dist/daygoals-ui.mjs';
 import {prepEvents,finishLevel,validEvents,keepsEvents} from './dist/events.mjs';
 import {init,today,dayIndex,recordMove,finishBoard,starsFor} from './dist/progress.mjs';
 import {prepSchedule} from './dist/schedule.mjs';
@@ -21,7 +22,7 @@ assert.equal(goalView(make(30,D,{tools:7}),D),null);
  for(const h of [31,40,70,400,5000]){let last=[];for(let d=D;d<D+60;d++){
   const s=make(h,d,h<36?{tools:7,card:13}:undefined),g=pickGoals(s,d);assert.equal(new Set(g).size,3);g.forEach((k,i)=>{seen.add(k);if(i)assert.notEqual(k,last[i],'two days in a row')});last=g;
   if(h<50)assert.ok(!g.includes('pairs')&&!g.includes('poppers'));if(h<36)assert.ok(!g.includes('skills'));
-  const html=goalsCard(s,draw,d),small=goalsCard(s,draw,d,true);assert.equal(small.match(/<li/g).length,3);assert.ok(small.length<html.length);assert.doesNotMatch(small,/undefined|NaN|null|tb-bar/);assert.doesNotMatch(html,/undefined|NaN|null|daily puzzle|race|shift|contest|game/i);assert.equal(html.match(/<li/g).length,3);assert.equal(goalTicks(s,d).match(/<i/g).length,3);
+  const html=goalsCard(s,draw,d),line=goalLine(s,d);assert.match(line,/^Today’s goals(: [0-3] of 3 done| are all done)\.$/);assert.doesNotMatch(html,/undefined|NaN|null|daily puzzle|race|shift|contest|game/i);assert.equal(html.match(/<li/g).length,3);assert.equal(goalTicks(s,d).match(/<i/g).length,3);
  }}
  assert.ok(seen.size>=14);
 }
@@ -66,5 +67,12 @@ assert.equal(goalView(make(30,D,{tools:7}),D),null);
 {const s=make(200);delete s.note;countGoals(s,{...all,wins:0,spare:0,stars:0},D);const back=await readSave(new Blob([encodeSave(s)]));assert.deepEqual(back.events,clone(s.events));
  const more=clone(s);countGoals(more,all,D);assert.ok(keepsEvents(s,more)&&!keepsEvents(more,s));const gone=clone(s);delete gone.events.done;assert.ok(!keepsEvents(s,gone));
  assert.ok(validGoals({}));assert.ok(!validGoals({today:{id:1}}));assert.ok(keepsGoals({},s.events));assert.ok(validEvents(s));}
+// The slip never lies over the next level's goals. Put away unread it comes back after the first move, read it does not.
+{takeNews();const up=new Set();globalThis.document={createElement:()=>({setAttribute(){},get isConnected(){return up.has(this)},remove(){up.delete(this)}}),body:{append:e=>up.add(e)}};globalThis.getComputedStyle=()=>({visibility:'visible'});
+ const tell=()=>goalSlip({sound(){},buzz(){},motion:false}),list=[{i:0,text:'Win 2 levels',coins:30}];
+ putAwaySlip();assert.equal(tell(),0);keepNews(list);assert(tell()>2000);assert.equal(up.size,1);
+ putAwaySlip(performance.now()+300);assert.equal(up.size,0);assert(tell()>2000,'it was up too briefly');
+ putAwaySlip(performance.now()+2000);assert.equal(up.size,0);assert.equal(tell(),0,'it was read');
+ assert.match(readFileSync('dist/app.mjs','utf8'),/function enterLevel\(\)\{\n returnBrief=false;putAwaySlip\(\)/)}
 console.log('Goals: fresh each day, always possible, paid once and on the spot.');
 process.exit(0);

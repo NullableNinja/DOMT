@@ -1,9 +1,14 @@
 // The browser must resume Web Audio from a real user gesture, especially on phones.
 const fxFiles=['turn','tap','tear','snap','plink','pop','flutter','shuffle','stamp','celebrate'];
 const paths=Object.fromEntries([...fxFiles,'overtime','meadow','guardian','sky','ink','snow'].map(n=>[n,globalThis.DOMTFiles?.('audio/'+n+'.mp3')||new URL('./audio/'+n+'.mp3',import.meta.url)]));
-import {packCue,packOf,keyOf,TRIM,VOICES} from './soundpacks.mjs';
+import {packCue,packOf,keyOf,landing,TRIM,VOICES} from './soundpacks.mjs';
 import {RATE} from './synth.mjs';
 import {createBand,tuneOf} from './band.mjs';
+import {bornIn,shapeOf,shapeNotes,madeNotes,powerNotes,newsNotes,duckFor} from './bigsound.mjs';
+// More than this at once is only noise, and an old phone pays for every one. The last few places
+// are for what must be heard.
+export const MOST=18,ROOM=14;
+const LOUD=.5;
 export function createAudio(settings,report){
  let ctx,fxBus,musicBus,compressor,band,sampling=0,active=null,theme='meadow',paused=false,ducked=false,failed=false;
  const loads=new Map();
@@ -71,21 +76,37 @@ export function createAudio(settings,report){
    active={name:next,...(paths[next]?loopFile(ready):band.start(style,next!==style,musicBus))};
   });
  }
+ // What sounds now or is about to: [from, to, name, rate].
+ let sounding=[];
+ function room(name,volume,rate,from,to){
+  const now=ctx.currentTime;sounding=sounding.filter(v=>v[1]>now);
+  const together=sounding.filter(v=>v[0]<to&&v[1]>from);
+  // The very same sound twice in one moment is one sound.
+  if(together.some(v=>v[2]===name&&v[3]===rate&&Math.abs(v[0]-from)<.02))return false;
+  if(together.length>=(volume>=LOUD?MOST:ROOM))return false;
+  sounding.push([from,to,name,rate]);return true;
+ }
  function play(name,volume=.6,rate=1,delay=0){
   if(!ctx||!fxOn()||document.hidden)return;
   const at=ctx.currentTime;
   const pack=packOf(current());
   voice(name,pack).then(buffer=>{
    if(!buffer||!fxOn()||document.hidden||ctx.currentTime-at>.7)return;
+   const from=Math.max(ctx.currentTime,at+delay);
+   if(!room(name,volume,rate,from,from+buffer.duration/rate))return;
    const src=ctx.createBufferSource(),vol=ctx.createGain();
    src.buffer=buffer;src.playbackRate.value=rate;vol.gain.value=volume*(TRIM[pack]?.[name]??1);
-   src.connect(vol);vol.connect(fxBus);src.start(Math.max(ctx.currentTime,at+delay));
+   src.connect(vol);vol.connect(fxBus);src.start(from);
    src.onended=()=>{src.disconnect();vol.disconnect()};
   });
  }
+ const scale=()=>musicOn()?keyOf(tuneOf(current()),theme):'open';
+ const sing=notes=>{for(const note of notes)play(...note)};
+ // Notes written elsewhere, for this pack and in the key of the music. See payoff-sounds.mjs.
+ const notes=write=>sing(write(packOf(current()),scale()));
  function cue(kind,chain=1){
-  const own=packCue(packOf(current()),kind,chain,musicOn()?keyOf(tuneOf(current()),theme):'open');
-  if(own){for(const note of own)play(...note);return}
+  const pack=packOf(current()),own=newsNotes(pack,scale(),kind,chain)||packCue(pack,kind,chain,scale());
+  if(own){sing(own);return}
   switch(kind){
    case 'ui':play('tap',.28,1.05);break;
    case 'turn':play('turn',.52,1.14);break;
@@ -102,24 +123,32 @@ export function createAudio(settings,report){
    case 'shuffle':play('shuffle',.64);break;
   }
  }
+ // A match by its size, and the power it folded. Pieces a power blew up keep the plain note.
+ function match(frame,before){
+  const pack=packOf(current()),key=scale(),born=bornIn(frame,before);
+  cue('match',frame.chain);
+  sing([...shapeNotes(pack,key,shapeOf(born),frame.chain),...madeNotes(pack,key,born)]);
+ }
+ // `after` milliseconds from now. Waves that follow closely share a tap, so taps never pile up. With
+ // `more` to come the next match sounds a moment later, so the landing steps back for it. The last
+ // landing, when the board comes to rest, is heard in full.
+ let landed=-1;
+ function land(count,after=0,more=false){
+  if(!ctx||!count)return;
+  const at=ctx.currentTime+after*.001;if(at-landed<.12)return;
+  landed=at;const [name,volume,rate]=landing(packOf(current()),count);play(name,more?volume*.55:volume,rate,after*.001);
+ }
  // `plan` says when each power lands. Without it the sounds keep their own times.
  function powers(events,motion,plan=null){
-  let k=motion?1:0;
-  for(let p of [...new Set(events.map(e=>e.type))].slice(0,3)){
-   const first=events.find(e=>e.type===p),when=plan?.of(first),delay=(when?when.start:first.delay||0)*.001*k;
-   // The start of a power, its hit, and what follows the hit.
-   const go=when?delay:0,hit=(usual,after=0)=>when?when.hit*.001*k+after*k:usual*k;
-   if(p==='row'||p==='col'){play('flutter',.85,.78,delay+.06*k);play('tear',.62,1.35,when?hit():delay+.14*k)}
-   if(p==='plane'){play('flutter',.9,.69,go);play('snap',.59,1.25,hit(.4))}
-   if(p==='bomb'||p==='dragon'){play('shuffle',.54,1.8,go);play('pop',.9,.88,hit(.26))}
-   if(p==='prism'){play('flutter',.66,1.25,go);play('pop',.85,1.07,hit(.18));play('shuffle',.63,1.43,hit(.42,.2))}
-   if(p==='crane'||p==='kite') {play('flutter',.78,1.1,go);play('tear',.55,.8,hit(.38))}
-   if(p==='fan'){for(let j=0;j<3;j++)play('turn',.4,1.18+.17*j,go+j*.115*k)}
-   if(p==='stamp')play('stamp',.94,.74,hit(.24));
-
-   if(p==='cut')play('snap',.74,1.55,go);
-  }
-  if(events.some(e=>e.combined))play('stamp',.68,.78,.18*k);
+  sing(powerNotes(packOf(current()),scale(),events,plan,motion));
+  const step=duckFor(events);if(step)duck(...step);
+ }
+ // The music steps back for a moment.
+ function duck(left,seconds){
+  if(!ctx||!musicOn()||paused||ducked)return;
+  const gain=musicBus.gain,at=ctx.currentTime,full=level(current().musicVolume);
+  gain.cancelScheduledValues(at);gain.setValueAtTime(gain.value,at);
+  gain.linearRampToValueAtTime(full*left,at+.05);gain.setValueAtTime(full*left,at+seconds*.6);gain.linearRampToValueAtTime(full,at+seconds*1.4);
  }
  // A short, unpitched office-percussion stem swells under cascades.
  let rush=null,stopRush;
@@ -171,5 +200,5 @@ export function createAudio(settings,report){
  for(let event of ['pointerdown','keydown','click'])document.addEventListener(event,e=>{
   if(e.isTrusted&&(!ctx||ctx.state!=='running'))unlock();
  },true);
- return {unlock,preview,update,cue,powers,intensify,scene(boss,quiet=false,chapter=0){theme=boss?'guardian':['meadow','ink','sky','ink','sky','snow'][chapter%6]||'meadow';ducked=quiet;update()},pause(on){paused=on;endSample();update()}};
+ return {unlock,preview,update,cue,match,land,notes,powers,intensify,scene(boss,quiet=false,chapter=0){theme=boss?'guardian':['meadow','ink','sky','ink','sky','snow'][chapter%6]||'meadow';ducked=quiet;update()},pause(on){paused=on;endSample();update()}};
 }

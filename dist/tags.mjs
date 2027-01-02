@@ -1,5 +1,6 @@
 // Small paper tags on the level screen: the callout for a new mark, the press-and-hold tag
 // and the label where a mark lands. They sit above the board and never take a tap or a swipe.
+import {notice} from './notice.mjs';
 const shell=()=>document.querySelector('#main .dk');
 let open=null,onTag=false;
 const rowHTML=x=>'<span class="mk-row">'+(x.art?'<i class="mk-art" aria-hidden="true">'+x.art+'</i>':'')+'<span><b>'+x.name+'.</b> '+x.text+'</span></span>';
@@ -7,7 +8,7 @@ const rowHTML=x=>'<span class="mk-row">'+(x.art?'<i class="mk-art" aria-hidden="
 export function closeTag(){
  if(!open)return;
  const {el,ring,at,gone}=open;open=null;
- el.remove();ring?.remove();gone?.(onTag?Infinity:performance.now()-at);
+ notice(el,'callout',false);el.remove();ring?.remove();gone?.(onTag?Infinity:performance.now()-at);
 }
 // `target` is the real thing on screen. `callout` adds a ring around it and stays until the
 // player taps or plays. `gone` hears how long the tag was up. A tap on it counts as read.
@@ -15,7 +16,7 @@ export function showTag(target,rows,{callout=false,gone=null}={}){
  closeTag();
  const dk=shell();if(!dk||!target||!rows.length)return false;
  const el=document.createElement('div');el.className='mk-tag'+(callout?' callout':'');el.innerHTML=rows.map(rowHTML).join('');
- dk.append(el);
+ dk.append(el);notice(dk,'callout',callout);
  // Offsets ignore any recoil the screen is playing.
  const box=dk.getBoundingClientRect(),at=target.getBoundingClientRect(),w=el.offsetWidth,h=el.offsetHeight;
  const top=at.top-box.top,mid=at.left+at.width/2-box.left,seen=Math.max(0,-box.top),gap=callout?12:10;
@@ -63,16 +64,20 @@ export function firstTime(board,kind){
  const had=met.get(board)||new Set(),fresh=!had.has(kind);had.add(kind);met.set(board,had);return fresh;
 }
 export function landNote(target,text,{slow=false,kind=''}={}){
- const dk=shell();if(!dk||!target)return null;
+ const dk=shell();if(!dk||!target?.isConnected)return null;
+ // One at a time. Only Golden Paper cannot wait: a piece is flying to it already.
+ if(kind!=='gold'&&dk.querySelector('.mk-note:not([data-kind="'+kind+'"])')){setTimeout(()=>landNote(target,text,{slow,kind}),150);return null}
  dk.querySelector('.mk-note[data-kind="'+kind+'"]')?.remove();
  const el=document.createElement('span');el.className='mk-note';el.dataset.kind=kind;el.textContent=text;el.setAttribute('aria-hidden','true');
  dk.append(el);
  const box=dk.getBoundingClientRect(),at=target.getBoundingClientRect(),w=el.offsetWidth,h=el.offsetHeight;
- const others=[...dk.querySelectorAll('.mk-note')].filter(x=>x!==el).length;
  el.style.left=Math.max(6,Math.min(box.width-w-6,at.left+at.width/2-box.left-w/2))+'px';
  // A message from the game may be over the counters. Sit above it then.
  const said=document.querySelector('#toast.show')?.getBoundingClientRect(),floor=said&&said.top<at.bottom&&said.bottom>at.top-h?Math.min(said.top,at.top):at.top;
- el.style.top=floor-box.top-h*(1+others)-4-4*others+'px';
+ // Never over a space of the board. On a short phone it stands beside its counter instead.
+ const board=dk.querySelector('#board')?.getBoundingClientRect(),tight=board&&at.top>=board.bottom-1&&floor-h-4<board.bottom;
+ el.style.top=(tight?at.top+at.height/2-h/2:floor-h-4)-box.top+'px';
+ if(tight)el.style.left=Math.max(6,at.left-box.left-w-8)+'px';
  // A fade for everyone, with a small lift where motion is welcome.
  const still=document.documentElement.classList.contains('still')||matchMedia('(prefers-reduced-motion:reduce)').matches,stay=slow?1900:1100,low=still?'none':'translateY(8px)';
  el.animate?.([{opacity:0,transform:low},{opacity:1,transform:'none',offset:.14},{opacity:1,transform:'none',offset:.82},{opacity:0,transform:'none'}],{duration:stay,easing:'ease-out',fill:'both'});

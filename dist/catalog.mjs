@@ -118,6 +118,6 @@ export const SHELVES=[
  ['helpers','Helpers',50,'Single-use help, there when you need it.'],
  ['month','Monthly finds',70,'One new paper and outfit every month.'],
  ['shows','Win parties',90,'A bigger finish for every level you win.'],
- ['treasures','Treasures',110,'Something to stand next to Pip on the map.'],
+ ['treasures','Treasures',110,'They stand on the map, one to a floor. The newest is next to Pip.'],
  ['upgrades','Office upgrades',130,'Buy once. Works for good.','trips']
 ].map(([id,name,at,note,needs])=>({id,name,at,note,needs}));

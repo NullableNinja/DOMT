@@ -3,6 +3,7 @@
 import {BOSSES} from './office.mjs';
 import {rules,volumeRules,foldLevels,giftLevels,AIR,terrain,clash,alike,brings,thrown,castOf,AWAY,formerRules,formerFolds,formerGifts,FORMER_AIR} from './arrivals.mjs';
 import {scenes} from './scenes.mjs';
+import {bigPage} from './big-bosses.mjs';
 export {foldLevels,giftLevels,AIR};
 export {SETTLED,castOf} from './arrivals.mjs';
 
@@ -253,7 +254,7 @@ const rested={68:{recipe:'s-popcorn',pattern:'twin',set:{bubble:9},collection:34
 const amended={...rested,11:{collection:20,collect:1,set:{crate:9}},12:{collection:24,set:{bubble:6}},13:{collect:2,collection:18,scenery:true,set:{crate:12}},
  14:{collection:30,set:{bubble:9},pattern:'checker'},15:{kind:'build',collect:2,collection:22,scenery:true,set:{crate:9}},16:{collection:18,set:{bubble:9}},
  17:{collection:20,set:{bubble:12}},18:{set:{crate:11}},19:{collection:28,set:{crate:7,bubble:6}},
- 52:{collect:1,collection:26},82:{collection:36},53:{parcels:1},65:{collect:1,collection:40},96:{collection:30},94:{collect:1,collection:36},98:{collect:1,collection:40},119:{collection:30},122:{collect:1,collection:36},164:{collection:52},185:{collect:1,collection:40},189:{collect:1,collection:40},191:{collect:2,collection:22},
+ 43:{collect:0,extra:'cargo',set:{tape:9}},48:{collect:1,collection:34},52:{collect:1,collection:26},82:{collection:36},53:{parcels:1},65:{collect:1,collection:40},96:{collection:30},94:{collect:1,collection:36},98:{collect:1,collection:40},119:{collection:30},122:{collect:1,collection:36},164:{collection:52},185:{collect:1,collection:40},189:{collect:1,collection:40},191:{collect:2,collection:22},
  209:{collect:1,collection:32},214:{collection:35},253:{collect:1,collection:32},268:{collect:1,collection:46}};
 // The rules a tuned page uses, read from its recipe and its obstacle list.
 export const pageRules=(page,recipe)=>[...new Set([...Object.keys(page.set||{}),...ruleOf[recipe.feature]||[],...ruleOf[page.extra]||[]].flatMap(r=>[r,...brings[r]||[]]))];
@@ -571,5 +572,5 @@ export function drawCurriculum({shapes,recipes,layouts,classic,budgets,boards:{t
  // A level keeps its plan unless its own row asks for the other one, with a fifth number.
  plainPlan.splice(0,Infinity,...pages.map(p=>({...p})));const other=pages.map(p=>({...p}));workForIt(other,recipes);workPlan.splice(0,Infinity,...other.map(p=>({...p})));
  for(let level=301;level<=last;level++){if(budgets[level-1]?.length>4)pages[level-1]=other[level-1];fit(pages[level-1],level,budgets[level-1])}
- return pages;
+ return pages.map((page,i)=>bigPage(i+1,page,setList));
 }

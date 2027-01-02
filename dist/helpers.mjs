@@ -74,5 +74,12 @@ function streakHelp(s,b){
  return stay?'':caughtRow(s,b);
 }
 // The quiet line near the top of the sheet: the streak is still there to keep.
-export const streakNote=(s,b)=>s.mode==='journey'&&b.lostStreak&&!streakHelp(s,b)?keepRow(s,b):'';
+// Said once. Whoever has already paid to go on knows it, and only hears what the next moves cost.
+export const streakNote=(s,b)=>s.mode==='journey'&&b.lostStreak&&!b.boughtMoves&&!streakHelp(s,b)?keepRow(s,b):'';
 export const lossHelp=(s,b)=>s.mode==='journey'?streakHelp(s,b):'';
+// The loss sheet offers one thing for coins at a time. A saver that would have to be bought waits behind
+// "More help" while going on is possible. One in the desk is already the player's, so it is shown.
+export function lossOffers(s,b){
+ const price=ordinary(s,b)?movePrice(b):null,stay=price!==null&&s.coins>=price,help=lossHelp(s,b),later=stay&&canRescue(s,b)&&inDesk(s,'saver')<1;
+ return {price:stay?price:null,again:!!b.boughtMoves,front:later?'':help,later:later?help:''};
+}

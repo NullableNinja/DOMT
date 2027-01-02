@@ -2,6 +2,9 @@
 import {materialTone} from './art.mjs';
 import {pieceBurst,BURST_MS} from './looks.mjs';
 import {impactPlan,AFTER,STEP,FUSE,DELIVERY} from './impact.mjs';
+import {STEPS,gradeOf} from './births.mjs';
+import {LEAVE,FLY,arrival,force} from './boss-hit.mjs';
+import {quick} from './fall.mjs';
 const paper=['#ff6858','#4bc2fe','#ffcc4b','#a3df50','#cf96ff','#fff0ce'];
 const cream='#fff0c2',gold='#ffbc45',rose='#fb6558',mint='#8be1c5';
 const bossPalette=['#ff7940','#f1bb70','#ce90ff','#b0ed87','#ff8298'];
@@ -38,36 +41,111 @@ function line(ctx,a,b,color,width=2){
   ctx.strokeStyle=color;ctx.lineWidth=width;
   ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
 }
+// Where the spaces of a board are, measured once. The pieces in them change with every wave, the spaces
+// do not, until the board gets another size. The browser says when that happens.
+const places=new WeakMap();
+const ground=(board,shell)=>{
+  const key=board.childElementCount+' '+shell.style?.cssText,old=places.get(shell);
+  return old&&old.board===board&&old.key===key?old:null;
+};
+function remember(board,shell,found){
+  if(typeof ResizeObserver!=='function')return;
+  places.get(shell)?.watch.disconnect();
+  let first=true;
+  const watch=new ResizeObserver(()=>{if(first)first=false;else{places.delete(shell);watch.disconnect()}});
+  watch.observe(shell);places.set(shell,{...found,board,key:board.childElementCount+' '+shell.style?.cssText,watch});
+}
+// One canvas for everything that is drawn over a board at a time. A power and the pieces it bursts
+// overlap, and every canvas is handed to the screen in full for every frame it changes.
+const sheets=new WeakMap();
+function paperFor(shell,layer,w,h){
+  const old=sheets.get(shell);
+  // A desk in the middle of a knock measures a few pixels more.
+  if(old&&Math.abs(old.w-w)<9&&Math.abs(old.h-h)<9&&old.host.isConnected)return old;
+  const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');if(!ctx)return null;
+  const scale=Math.min(window.devicePixelRatio||1,document.documentElement?.classList?.contains('easy')?1:1.5);
+  canvas.width=Math.ceil(w*scale);canvas.height=Math.ceil(h*scale);
+  layer.prepend(canvas);ctx.scale(scale,scale);
+  const acts=new Set();let drawn=-1,clean=true;
+  const sheet={w,h,host:layer,
+    join(act){acts.add(act)},
+    // True while somebody else still draws on it.
+    leave(act){
+      acts.delete(act);if(acts.size)return sheet.host===act.layer;
+      if(sheets.get(shell)===sheet)sheets.delete(shell);
+      if(sheet.host!==act.layer)sheet.host.remove();
+      return false;
+    },
+    draw(now){
+      if(now===drawn)return;drawn=now;
+      if(!clean)ctx.clearRect(0,0,w,h);
+      clean=true;
+      for(const act of acts)for(const job of act.jobs){
+        const t=(now-act.start-job.at)/job.duration;
+        if(t<0||t>=1)continue;
+        clean=false;
+        ctx.save();job.fn(ctx,t);ctx.restore();
+      }
+    }
+  };
+  sheets.set(shell,sheet);
+  return sheet;
+}
+// A finger on the board: a good moment to measure, because nothing has changed yet. A blast right
+// after the swap would have to lay out the new board first.
+export function getReady(board,shell){
+  if(typeof ResizeObserver!=='function'||!board||!shell||ground(board,shell))return;
+  const rect=shell.getBoundingClientRect(),head=document.getElementById('hud')?.getBoundingClientRect(),top=Math.max(0,rect.top-(head?.top??rect.top));
+  const from={left:rect.left,top:rect.top-top},cells=new Map();
+  for(const el of board.children){const b=el.getBoundingClientRect();cells.set(+el.dataset.i,{x:b.left+b.width/2-from.left,y:b.top+b.height/2-from.top,size:b.width})}
+  remember(board,shell,{rect,top,cells});
+}
+// Where space i is, counted from the corner of the board. Null while that is not known.
+export const spotOf=(board,shell)=>{const g=board&&shell&&ground(board,shell);return g&&(i=>{const c=g.cells.get(i);return c?.size?{x:c.x,y:c.y-g.top,size:c.size,w:g.rect.width,h:g.rect.height}:null})};
+// A move that begins exactly as the piece already lies there.
+const atRest=({transform:t='none',opacity:o=1})=>o===1&&/^(none|scale\(1\) rotate\(0deg\)|rotate\(0deg\)|translateX\(0\))$/.test(t);
+// Nine rockets are one drawing. It is read once and copied after that.
+const patterns=new Map();
+function cutOut(markup){
+  let t=patterns.get(markup);
+  if(!t){if(patterns.size>60)patterns.clear();t=document.createElement('template');t.innerHTML=markup;if(!t.content)return null;patterns.set(markup,t)}
+  return t.content.cloneNode(true);
+}
 // All measurements happen once. Flights remain aligned if the document scrolls.
 function stage(board,shell,gem){
   const hud=document.getElementById('hud');
-  const rect=shell.getBoundingClientRect(),head=hud?.getBoundingClientRect();
-  const top=Math.max(0,rect.top-(head?.top??rect.top));
-  const layer=document.createElement('div');
-  layer.className='pf-stage';layer.setAttribute('aria-hidden','true');
-  layer.style.top=-top+'px';shell.appendChild(layer);
-  const r=layer.getBoundingClientRect(),w=r.width,h=r.height;
+  const known=ground(board,shell);
+  const rect=known?.rect||shell.getBoundingClientRect(),head=known?null:hud?.getBoundingClientRect();
+  const top=known?.top??Math.max(0,rect.top-(head?.top??rect.top));
+  // Everything is measured before anything is added. The other way round, the browser has to lay out
+  // the whole board on the spot, and that was the longest freeze of a blast.
+  const r={left:rect.left,top:rect.top-top},w=rect.width,h=rect.height+top;
   const coords=el=>{
     if(!el)return null;
     const b=el.getBoundingClientRect();
-    return {x:b.left+b.width/2-r.left,y:b.top+b.height/2-r.top,size:b.width,el};
+    return {x:b.left+b.width/2-from.left,y:b.top+b.height/2-from.top,size:b.width,el};
   };
-  const cells=new Map(Array.from(board.querySelectorAll('.cell[data-i]'),el=>[+el.dataset.i,coords(el)]));
+  let from=r;
+  const cells=known?new Map():new Map(Array.from(board.querySelectorAll('.cell[data-i]'),el=>[+el.dataset.i,coords(el)]));
+  if(known)for(const [i,c] of known.cells)cells.set(i,{...c,el:board.children[i]});
+  else remember(board,shell,{rect,top,cells:new Map([...cells].map(([i,{x,y,size}])=>[i,{x,y,size}]))});
   // Corner cells may be cropped away, and a board may be taller than it is wide.
   const spaces=cells.size,point=i=>cells.get(i),size=[...cells.values()].find(c=>c.size)?.size||w/8;
   const top0=h-rect.height,center={x:w/2,y:h-rect.height/2};
-  const goals=Array.from(hud?.querySelectorAll('.goals .goal')||[],el=>({...coords(el.querySelector('.goalicon')||el),kind:el.dataset.goalKind}));
-  const boss=coords(hud?.querySelector('.boss-hud :is(.creature,.employee,.staff-art)')||hud?.querySelector('.boss-hud'));
-  const canvas=document.createElement('canvas');
-  const ctx=canvas.getContext('2d');
-  const scale=Math.min(window.devicePixelRatio||1,document.documentElement?.classList?.contains('easy')?1:1.5);
+  // The goal card is drawn again all the time, so it is measured when something flies there, and only then.
+  const late=find=>{let got;return ()=>{if(got===undefined){if(known){const now=shell.getBoundingClientRect();from={left:now.left,top:now.top-top}}got=find()??null}return got}};
+  const goals=late(()=>Array.from(hud?.querySelectorAll('.goals .goal')||[],el=>({...coords(el.querySelector('.goalicon')||el),kind:el.dataset.goalKind})));
+  const boss=late(()=>coords(hud?.querySelector('.boss-hud :is(.creature,.employee,.staff-art)')||hud?.querySelector('.boss-hud')));
+  const layer=document.createElement('div');
+  layer.className='pf-stage';layer.setAttribute('aria-hidden','true');
+  layer.style.top=-top+'px';shell.appendChild(layer);
   let end=0,count=0,bits=0;
-  const jobs=[],animations=[],flying=new Set();
+  const jobs=[],moves=[],animations=[],flying=new Set();
   // `rate` runs the whole stage faster. `shift` starts everything that follows later.
   const time={rate:1,shift:0};
   const until=at=>{end=Math.max(end,at)};
   function draw(at,duration,fn){
-    if(!ctx||jobs.length>=170)return;
+    if(jobs.length>=170)return;
     at=at*time.rate+time.shift;duration*=time.rate;
     end=Math.max(end,at+duration);
     jobs.push({at,duration,fn});
@@ -76,19 +154,20 @@ function stage(board,shell,gem){
     if(!el?.animate)return;
     duration*=time.rate;delay=delay*time.rate+time.shift;
     el.closest?.('.cell')?.setAttribute('data-fx','');
-    const anim=el.animate(frames,{duration,delay,easing,fill:flying.has(el)?'forwards':'both'});
-    animations.push(anim);end=Math.max(end,duration+delay);
+    // Started together in run(). Between two additions to the page, every start makes the browser
+    // work out the styles again.
+    moves.push([el,frames,{duration,delay,easing,fill:flying.has(el)?'forwards':'both'}]);end=Math.max(end,duration+delay);
   }
   function sticker(p,width,markup,extra=''){
     if(!p||count>=18)return null;
     const el=document.createElement('span');count++;
     el.className='pf-fly '+extra;
     Object.assign(el.style,{left:p.x-width/2+'px',top:p.y-width/2+'px',width:width+'px',height:width+'px'});
-    if(typeof markup==='string')el.innerHTML=markup;
+    if(typeof markup==='string'){const made=cutOut(markup);if(made)el.appendChild(made);else el.innerHTML=markup}
     else if(markup)el.appendChild(markup.cloneNode(true));
     // Nothing that flies shows before its turn.
     el.style.opacity=0;flying.add(el);
-    layer.appendChild(el);return el;
+    return el;
   }
   function scatter(p,n,radius,at=0,palette=paper,duration=430){
     if(!p)return;
@@ -131,40 +210,48 @@ function stage(board,shell,gem){
       }
     });
   }
-  // One canvas per overlapping frame, with a fixed upper bound on particles and DOM clones.
   function run(){
     if(!end||!w||!h){layer.remove();return}
-    if(jobs.length){
-      canvas.width=Math.ceil(w*scale);canvas.height=Math.ceil(h*scale);
-      layer.prepend(canvas);ctx.scale(scale,scale);
-    }
+    let raf,timer,done=false;
     const start=performance.now();
-    let raf,timer,done=false,clean=true;
+    const sheet=jobs.length?paperFor(shell,layer,w,h):null;
     function dispose(){
       if(done)return;done=true;
       cancelAnimationFrame(raf);clearTimeout(timer);
       for(const a of animations)a.cancel();
-      layer.remove();
+      for(const el of flying)el.remove();
+      // The drawing of a later stage may still be on this layer.
+      if(!sheet?.leave(act))layer.remove();
     }
+    const act={start,jobs,layer,dispose,end:start+end};
     function step(now){
-      const time=now-start;
-      if(time>=end||!layer.isConnected||document.hidden){dispose();return}
-      if(ctx&&jobs.length){
-        if(!clean)ctx.clearRect(0,0,w,h);
-        clean=true;
-        for(const job of jobs){
-          const t=(time-job.at)/job.duration;
-          if(t<0||t>=1)continue;
-          clean=false;
-          ctx.save();job.fn(ctx,t);ctx.restore();
-        }
-      }
+      if(now>=act.end||!layer.isConnected||document.hidden){dispose();return}
+      enter(now-start);
+      // Whoever comes first in a frame draws for all.
+      sheet?.draw(now);
       raf=requestAnimationFrame(step);
     }
+    sheet?.join(act);
+    // What flies is added just before its turn. A blast that lasts half a second would otherwise lay out
+    // all its rockets and poppers in the very first frame. A piece that lies still until it is hit can
+    // wait as well.
+    const turns=new Map();
+    for(const [el,frames,options] of moves){
+      const flies=flying.has(el);
+      if(flies||atRest(frames[0])){const t=turns.get(el)||{el,flies,at:Infinity,moves:[]};t.at=Math.min(t.at,options.delay-(flies?70:24));t.moves.push([frames,options]);turns.set(el,t)}
+      else animations.push(el.animate(frames,options));
+    }
+    for(const el of flying)if(!turns.has(el))layer.appendChild(el);
+    let waiting=[...turns.values()].sort((a,b)=>a.at-b.at);
+    function enter(time){
+      let n=0;while(n<waiting.length&&waiting[n].at<=time){if(waiting[n].flies)layer.appendChild(waiting[n].el);n++}
+      for(const {el,moves} of waiting.splice(0,n))if(el.isConnected!==false)for(const [frames,options] of moves)animations.push(el.animate(frames,{...options,delay:options.delay-time}));
+    }
+    enter(0);
     timer=setTimeout(dispose,end+100);
     raf=requestAnimationFrame(step);
   }
-  return {layer,w,h,top:top0,size,center,goals,boss,point,draw,tween,sticker,scatter,ring,run,gem,spaces,time,until,wait:()=>0};
+  return {layer,w,h,top:top0,size,center,get goals(){return goals()},get boss(){return boss()},point,draw,tween,sticker,scatter,ring,run,gem,spaces,time,until,wait:()=>0};
 }
 
 // A stitched ribbon follows the same quadratic curve as the flying paper.
@@ -217,7 +304,9 @@ function dart(f,p,type,at,fuse){
       {transform:transform(0,0,angle,.84),opacity:1},
       {offset:go*.6,transform:transform(-ux*s*.16,-uy*s*.16,angle,1.1),opacity:1},
       {offset:go,transform:transform(0,0,angle,1.04),opacity:1},
-      {transform:transform(ux*away,uy*away,angle,1),opacity:1}
+      {offset:(fuse+length/speed)/time,transform:transform(ux*length,uy*length,angle,1),opacity:1},
+      // Past the edge it is gone, and does not wait there for the others.
+      {transform:transform(ux*away,uy*away,angle,1),opacity:0}
     ],time,at);
     const flight=(length+tail)/speed;
     f.draw(at+fuse,flight,(c,t)=>{
@@ -596,7 +685,9 @@ function collect(f,frame,before){
   const s=frame.state,cleared=frame.indices||[],events=frame.events||[];
   const cellsFor=type=>events.filter(e=>e.type===type).flatMap(e=>e.indices);
   function send(indices,goal,markup,color=gold,isBoss=false){
-    const targets=sample(indices.map(f.point).filter(Boolean),isBoss?3:4);
+    // A harder hit on a boss throws more.
+    const might=isBoss?force((before?.bossHP??s.bossHP)-s.bossHP,s.maxHP):0,long=isBoss?FLY:300;
+    const targets=sample(indices.map(f.point).filter(Boolean),isBoss?3+Math.round(3*might):4);
     if(!targets.length||!goal)return;
     const wait=p=>f.wait(+p.el.dataset.i),first=Math.min(...targets.map(wait));
     targets.forEach((p,j)=>{
@@ -604,23 +695,18 @@ function collect(f,frame,before){
       const item=(typeof markup==='function'?markup(p):markup)||p.el.querySelector('.piece>.gem')||(tile?f.gem(tile.c):null);
       f.time.shift=wait(p);
       const el=f.sticker(p,f.size*(isBoss ? .54 : .71),item);
-      flight(f,el,p,goal,{at:26+j*29,duration:300,dx:(p.x>f.w*.5?-1:1)*f.size*(.37+j*.22),dy:-f.size*.5,tilt:j%2?38:-38,color});
+      flight(f,el,p,goal,{at:LEAVE+j*(isBoss?18:29),duration:long,dx:(p.x>f.w*.5?-1:1)*f.size*(.37+j*.22),dy:-f.size*.5,tilt:j%2?38:-38,color});
     });
     f.time.shift=first;
-    f.ring(goal,goal.size*.69,276,color,217);
-    f.scatter(goal,8,goal.size*.78,280,[color,cream],215);
+    f.ring(goal,goal.size*(.69+.35*might),long-24,color,217);
+    f.scatter(goal,8+Math.round(16*might),goal.size*(.78+.5*might),long-20,[color,cream],215+Math.round(120*might));
     f.time.shift=0;
   }
   if(s.boss!=null&&frame.kind==='clear'&&f.boss){
     const damage=(before?.bossHP??s.bossHP)-s.bossHP;
     if(damage>0){
+      // The number, the flinch and the bar belong to the landing. See boss-hit.mjs.
       send(cleared,f.boss,null,rose,true);
-      f.time.shift=Math.min(...cleared.map(f.wait),f.wait());
-      const p={x:f.boss.x+f.boss.size*.48,y:f.boss.y+f.boss.size*.11};
-      const el=f.sticker(p,f.boss.size,'','pf-score');
-      if(el)el.textContent='−'+damage;
-      f.tween(el,[{transform:'scale(.6)',opacity:0},{offset:.33,transform:'translateY(-20%) scale(1.14)',opacity:1},{transform:'translateY(-65%) scale(.9)',opacity:0}],405,224);
-      f.time.shift=0;
     }
     return;
   }
@@ -648,6 +734,8 @@ function collect(f,frame,before){
   }
 }
 
+// How long after a wave has burst its first piece reaches the boss.
+export const reaches=(frame,hits)=>arrival(hits&&frame.indices?.length?Math.min(...sample(frame.indices,3).map(i=>hits.wait(i))):0);
 // Ordinary matches carry their own crease language. Large blasts already own
 // the whole stage, so keep extra element ribbons to a few cells per wave.
 function traceElement(f,p,k,rank){
@@ -704,14 +792,14 @@ function traceElement(f,p,k,rank){
 function matchBurst(f,frame,before,plan){
   const s=frame.state,removed=new Set(frame.removedObstacles||[]);
   const powers=(frame.created||[]).filter(i=>s.tiles[i]?.p);
-  const chain=Math.min(frame.chain||1,5);
+  const chain=Math.min(frame.chain||1,5),pace=quick(frame.chain);
   let rank=0;
   for(const i of frame.indices||[]){
     const p=f.point(i);if(!p)continue;
     const tile=before?.tiles?.[i],color=paper[tile?.c]||cream;
     const piece=p.el.querySelector('.piece');
     const join=powers.find(k=>s.tiles[k].c===tile?.c&&Math.abs(k%s.n-i%s.n)+Math.abs(Math.floor(k/s.n)-Math.floor(i/s.n))<5);
-    const q=f.point(join);
+    const q=f.point(join),born=STEPS[gradeOf(s.tiles[join]?.p)];
     f.time.shift=f.wait(i);
     // A fired power has left already. A struck piece goes at once, a matched one folds away.
     if(plan?.fired.has(i));
@@ -722,7 +810,7 @@ function matchBurst(f,frame,before,plan){
     ],140);
     else f.tween(piece,[
       {transform:'scale(1) rotate(0deg)',opacity:1},
-      {offset:.3,transform:'scale(1.12,.94) rotate(-5deg)',opacity:1},
+      {offset:.3,transform:q?'scale('+born.swell+','+(1.9-.84*born.swell).toFixed(2)+') rotate(-7deg)':'scale(1.12,.94) rotate(-5deg)',opacity:1},
       {transform:q?transform(q.x-p.x,q.y-p.y,52,.17):'perspective(100px) rotateY(78deg) rotate(-20deg) scale(.45)',opacity:0}
     ],182,0,'ease-in');
     if(!q&&!tile?.p&&frame.indices.length<=9&&rank<5)traceElement(f,p,tile?.c,rank++);
@@ -739,17 +827,23 @@ function matchBurst(f,frame,before,plan){
   for(const i of powers){
     const p=f.point(i);if(!p)continue;
     f.time.shift=f.wait(i);
-    f.ring(p,f.size*.94,146,gold,360);
-    f.scatter(p,12,f.size*1.18,156,[cream,gold,rose],385);
-    const folded=f.sticker(p,f.size*1.21,f.gem(s.tiles[i].c,s.tiles[i].p));
+    // Four, a corner and five: every step has more paper, more rings and a harder snap. See births.mjs.
+    const born=STEPS[Math.max(1,gradeOf(s.tiles[i].p))];
+    for(let k=0;k<born.rings;k++)f.ring(p,f.size*(.94+.5*k),60+k*34,k===1?cream:gold,260+k*40);
+    if(born.rays)creasedBlast(f,p,f.size*born.rays,70,born.knock>.5?'#fd87bd':gold);
+    f.scatter(p,born.scraps,f.size*born.far,80,born.knock>.5?paper:[cream,gold,rose],385+born.scraps*4);
+    // One power, one picture: this one stands still and whole until the board draws the real one. See handOver.
+    const folded=f.sticker(p,f.size*1.21,f.gem(s.tiles[i].c,s.tiles[i].p),'pf-born');
     f.tween(folded,[
       {transform:'perspective(140px) rotateY(83deg) rotate(-22deg) scale(.6)',opacity:0},
-      {offset:.43,transform:'perspective(140px) rotateY(-12deg) rotate(7deg) scale(1.12)',opacity:1},
-      {transform:'perspective(140px) rotateY(0) scale(.86)',opacity:0}
-    ],252,98);
+      {offset:.5,transform:'perspective(140px) rotateY(-12deg) rotate(7deg) scale('+(.93*born.pop).toFixed(3)+')',opacity:1},
+      {transform:'perspective(140px) rotateY(0) scale('+(.876*born.rest).toFixed(3)+')',opacity:1}
+    ],130*pace,25*pace);
   }
   f.time.shift=0;
 }
+// The board has just drawn the new powers itself, so their pictures go in the same moment.
+export const handOver=shell=>{for(const el of shell?.querySelectorAll('.pf-born')||[])el.remove()};
 function attack(f,frame){
   const s=frame.state,from=f.boss||{x:f.center.x,y:f.top};
   const color=bossPalette[s.boss%bossPalette.length]||rose;
@@ -841,7 +935,8 @@ function terrain(f,frame){
       const color=type==='phase'?(bossPalette[s.boss%bossPalette.length]||rose):cream;
       if(type==='phase')f.ring(f.boss||f.center,f.size*1.47,0,color,410);
       const a={up:-Math.PI/2,down:Math.PI/2,left:Math.PI,right:0}[s.gravity?.dir]||0;
-      f.draw(0,410,(c,t)=>{
+      // A board that turns is worth a longer look.
+      f.draw(0,type==='phase'&&s.gravity?.rotates?640:410,(c,t)=>{
         c.translate(f.center.x,f.center.y);c.rotate(a);
         c.globalAlpha=.78*Math.sin(Math.PI*t);
         for(let k=-2;k<=2;k++){
@@ -862,8 +957,12 @@ export function playFrame(frame,board,shell,gem,enabled=true,before=null,plan=nu
   if(!allowed(board,shell,enabled)||!frame?.state)return;
   if(!frame.events?.length&&!['clear','attack','shuffle'].includes(frame.kind))return;
   const f=stage(board,shell,gem);
-  if(plan){f.wait=plan.wait;f.until(plan.wait()+AFTER+400)}
-  if(frame.kind==='clear'||frame.kind==='fall')collect(f,frame,before);
+  const timed=x=>{if(plan){x.wait=plan.wait;x.until(plan.wait()+AFTER+400)}return x};
+  timed(f);
+  // The pieces burst first. What flies to the goal card is set up a frame later. In a blast it still
+  // leaves with its own piece, because the plan knows how much time has gone by.
+  if(frame.kind==='clear')setTimeout(()=>{if(!shell.isConnected||document.hidden)return;const late=timed(stage(board,shell,gem));collect(late,frame,before);late.run()},17);
+  else if(frame.kind==='fall')collect(f,frame,before);
   if(frame.kind==='clear')matchBurst(f,frame,before,plan);
   if(frame.kind==='attack')attack(f,frame);
   if(frame.kind==='shuffle'){

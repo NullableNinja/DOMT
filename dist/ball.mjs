@@ -38,6 +38,8 @@ export function nextText(n){
  const left=step[0]-n,more=left===1?'One more win':left+' more wins';
  return STEPS.some(([at])=>at===n)?'New levels start with a Rocket.':more+' for '+['a Rocket at the start','Super Confetti'][k]+'.';
 }
+// The same without a button: on a loss sheet there is enough to press.
+const note=(n,cls,title,text)=>'<p class="sc-row sc-note'+cls+'">'+ballArt(n)+'<span><b>'+title+'</b><small>'+text+'</small></span></p>';
 const row=(n,was,cls,title,text)=>'<button class="sc-row'+cls+'" data-action="streak">'+ballArt(n,was)+'<span><b>'+title+'</b><small>'+text+'</small></span><i aria-hidden="true">?</i></button>';
 // On the win sheet the newest tile pops in.
 export function ballRow(s,was){
@@ -56,13 +58,13 @@ export function caughtRow(s,b){
 export function keepRow(s,b){
  if(!b.lostStreak||!isOpen(s,'streak'))return '';
  const n=Math.min(10,b.lostStreak);
- return row(n,n,n>=10?' on':'',n>=10?'Super Confetti can stay on':n===1?'Your lit tile can stay':'Your '+n+' lit tiles can stay','Add moves to keep '+(n===1||n>=10?'it':'them')+'. A fresh try starts '+(s.streak?'from '+s.streak:'over')+'.');
+ return note(n,n>=10?' on':'',n>=10?'Super Confetti can stay on':n===1?'Your lit tile can stay':'Your '+n+' lit tiles can stay','Add moves to keep '+(n===1||n>=10?'it':'them')+'. A fresh try starts '+(s.streak?'from '+s.streak:'over')+'.');
 }
 export function aboutBall(s){
  const n=litTiles(s),at=stepOf(n),pieces=[gem(0,'row'),gem(0,'row')+gem(0,'prism')];
  const gives=['New levels start with a Rocket','Plus, your first Confetti each turn bursts twice'];
  return '<div class="sc-about">'+ballArt(n)+'<h2>'+(n>=10?'Super Confetti is on!':'Super Confetti')+'</h2><p class="sc-count">'+(n>=10?s.streak+' wins in a row':n+' of 10 lit')+'</p>'+(longestStreak(s)>(n>=10?s.streak:0)?'<p class="sc-longest">Longest streak: '+longestStreak(s).toLocaleString('en-US')+'</p>':'')+
   '<ol class="sl-steps">'+STEPS.map(([wins],k)=>'<li'+(at===k+1?' class="on" aria-current="step"':'')+'><b>'+wins+'<small>wins</small></b><span>'+gives[k]+'</span><i aria-hidden="true">'+pieces[k]+'</i></li>').join('')+'</ol>'+
-  '<p>'+'Lose or restart at 10 and Pip catches it at 5. Before that, it starts over.'+' Retries start plain. Leaving a level is safe. Replays, Daily and bonus rooms don’t count.</p>'+
+  '<p>'+'Lose or restart at 10 and Pip catches it at 5. Before that, it starts over.'+' Retries start plain. Leaving a level is safe. Replays, Today’s File and bonus stages don’t count.</p>'+
   '<button class="primary" data-action="close">Got it</button><button class="secondary" data-action="trial" data-id="super-confetti">See Super Confetti</button></div>';
 }

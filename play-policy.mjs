@@ -7,7 +7,7 @@ import {isPress,wantedType,walk,litSpaces} from './dist/pressroom.mjs';
 import {isTrain} from './dist/nighttrain.mjs';
 import {trainValue} from './train-policy.mjs';
 import {isMill,digging,lumps,rollPath} from './dist/millroom.mjs';
-function visibleMatch(s,i,color,omit,hits){
+export function visibleMatch(s,i,color,omit,hits){
  const {n,tiles:t}=s;
  const eq=j=>j!==omit&&t[j]?.c===color&&t[j].p!=='prism';
  const x=i%n;
@@ -23,7 +23,7 @@ function visibleMatch(s,i,color,omit,hits){
  return hits.size-d;
 }
 const direct=new Set(['slime','laminate','ink','wax','crease','frost','staple','glue','receipt','carbon','memo','docket','spotlight','blackout','bubble','magnet','payroll']);
-function readBoard(s,blocks=false){
+export function readBoard(s,blocks=false){
  const {tiles,obstacles:obs,n,mask}=s;
  const value=new Float32Array(mask.length),color=new Float32Array(6),close=new Float32Array(mask.length);
  
@@ -131,7 +131,7 @@ function millValue(s,hits,powered,colorAt,m){
  const near=list=>list.length<2?6:Math.min(...list.flatMap((a,k)=>list.slice(k+1).map(b=>Math.abs(a%n-b%n)+Math.abs(Math.floor(a/n)-Math.floor(b/n)))));
  return 9*(near(lumps(s))-near(on));
 }
-function valueOf(s,m,b,view){
+export function valueOf(s,m,b,view){
  const {a,b:j}=m,{n,tiles:t}=s,p=t[a].p,q=t[j].p;
  const {value:v,close,color,gx}=b;
  const press=isPress(s)?(hits,type,at)=>pressValue(s,hits,type,at):isTrain(s)?(hits,type,at)=>trainValue(s,hits,type,m,at,view):isMill(s)&&view!=='blind'?(hits,type,at)=>millValue(s,hits,type===2,at,m):()=>0;

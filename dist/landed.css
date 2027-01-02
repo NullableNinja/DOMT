@@ -1,0 +1,13 @@
+/* A hit on a boss: see boss-hit.mjs. */
+.dk>.bh-num{position:absolute;width:max-content;z-index:14;pointer-events:none;white-space:nowrap;font-family:var(--title-font);font-weight:900;line-height:1;color:#e0202f;paint-order:stroke;-webkit-text-stroke:.15em #fff6e2;filter:drop-shadow(0 0 1px #3b0d14) drop-shadow(0 2px 0 #3b0d1499);transform:translate(-50%,-56%)}
+.dk .hpbar>.bh-lost{position:absolute;top:0;bottom:0;background:#fff6e2;border-radius:0 10px 10px 0;pointer-events:none}
+/* He takes the hit once, when it lands. */
+#app .dk .dk-hud .boss-hud .hpbar>div{transition-duration:.12s}
+html:not(.still) body:not(.still) .boss-hud .boss-art[data-pose=hurt]>i{animation-name:bh-flash}
+@keyframes bh-flash{0%{filter:brightness(1.9) saturate(.6)}100%{filter:none}}
+/* The goal card lets a finger through to the board. See call.mjs. */
+.dk>.dk-call{touch-action:none}
+.dk-call-tap{text-align:center;text-wrap:balance;max-width:min(92%,360px)}
+.dk-call-tap>b:first-child{display:block;color:var(--sun,#ffc531)}
+/* One thing at a time: nothing is advertised while a tool or a skill is in hand. */
+.in-hand .br-tip{display:none}

@@ -91,41 +91,41 @@ Levels up to 2,000 follow this plan. Levels 2,001–3,000 still have their older
 
 ## How it plays
 
-These numbers come from 432,400 simulated plays, 200 on each level. The player sees the board, makes some mistakes and starts with Pip’s two extra moves. It never uses tools, folds or staff skills, so real players have a little more help. `docs/learning-curve.csv` has every level.
+These numbers come from 452,600 simulated plays, 200 on each level. The player sees the board, makes some mistakes and starts with Pip’s two extra moves. It never uses tools, folds or staff skills, so real players have a little more help. `docs/learning-curve.csv` has every level.
 
 | Levels | Count | Wins | Lowest | Moves left | Share of budget | Wins with 3 or fewer left | Seconds |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | 1–10 | 10 | 96% | 91% | 4.3 | 33% | 40% | 38 |
 | 11–40 | 30 | 90% | 79% | 5.3 | 28% | 31% | 60 |
-| 41–100 | 60 | 86% | 61% | 4.8 | 25% | 37% | 64 |
-| 101–300 | 200 | 83% | 56% | 4.5 | 22% | 42% | 71 |
+| 41–100 | 60 | 86% | 61% | 4.9 | 25% | 37% | 64 |
+| 101–300 | 200 | 83% | 56% | 4.5 | 22% | 41% | 71 |
 | 301–500 | 200 | 82% | 60% | 4.5 | 22% | 41% | 74 |
 | 501–700 | 200 | 82% | 60% | 4.7 | 22% | 39% | 78 |
 | 701–900 | 200 | 82% | 59% | 4.6 | 21% | 40% | 78 |
 | 901–1000 | 100 | 82% | 60% | 4.5 | 21% | 41% | 76 |
-| 1001–1250 | 250 | 82% | 57% | 4.5 | 26% | 39% | 68 |
-| 1251–1500 | 250 | 82% | 55% | 4.7 | 25% | 39% | 69 |
-| 1501–1750 | 250 | 82% | 60% | 5.0 | 26% | 37% | 69 |
+| 1001–1250 | 250 | 83% | 57% | 4.6 | 26% | 39% | 68 |
+| 1251–1500 | 250 | 82% | 55% | 4.7 | 26% | 39% | 69 |
+| 1501–1750 | 250 | 82% | 60% | 5.0 | 26% | 37% | 68 |
 | 1751–2000 | 250 | 82% | 57% | 4.5 | 25% | 41% | 70 |
 
 | Kind | Count | Wins | Lowest | Moves left | Share of budget | Wins with 3 or fewer left | Seconds |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Guided lessons | 5 | 97% | 96% | 4.2 | 29% | 38% | 42 |
 | First appearance | 39 | 92% | 88% | 5.1 | 29% | 35% | 57 |
-| Practice | 87 | 92% | 82% | 5.4 | 28% | 31% | 60 |
+| Practice | 87 | 92% | 82% | 5.5 | 28% | 31% | 60 |
 | Openers | 99 | 92% | 87% | 5.9 | 27% | 27% | 68 |
 | Breathers | 98 | 92% | 86% | 5.0 | 27% | 33% | 60 |
 | Normal | 762 | 82% | 67% | 4.6 | 21% | 39% | 80 |
 | Peaks (slot 9) | 196 | 67% | 57% | 3.3 | 15% | 54% | 85 |
-| Showpieces | 18 | 81% | 74% | 5.8 | 24% | 33% | 86 |
+| Showpieces | 18 | 81% | 74% | 5.9 | 24% | 32% | 86 |
 | Drawings | 100 | 83% | 75% | 4.9 | 22% | 38% | 77 |
 | Tougher ones | 83 | 74% | 66% | 3.9 | 17% | 48% | 86 |
 | Generous ones | 76 | 92% | 85% | 5.1 | 27% | 33% | 60 |
 | Hard files | 38 | 63% | 55% | 3.2 | 14% | 55% | 88 |
-| Bosses | 200 | 77% | 63% | 3.5 | 19% | 52% | 74 |
+| Bosses | 200 | 79% | 67% | 3.7 | 20% | 50% | 74 |
 | Clips, tickets, blots and pins | 199 | 93% | 86% | 6.0 | 48% | 26% | 29 |
 
-155 levels are more than five points outside their planned win range, or leave clearly more spare moves than planned. Two hundred plays can miss by three points through luck alone. Look at these first: 20 (85%, 3 left), 29 (82%, 7 left), 33 (80%, 8 left), 35 (87%, 7 left), 40 (86%, 3 left), 49 (82%, 6 left), 50 (86%, 4 left), 53 (82%, 7 left), 55 (75%, 8 left), 58 (76%, 5 left), 59 (82%, 5 left), 60 (89%, 4 left), 69 (64%, 3 left), 74 (76%, 2 left), 79 (65%, 4 left), 89 (61%, 3 left), 98 (90%, 7 left), 109 (57%, 2 left), 110 (86%, 4 left), 118 (82%, 6 left), 128 (75%, 3 left), 129 (71%, 3 left), 131 (91%, 9 left), 148 (83%, 14 left), 154 (85%, 3 left), 166 (74%, 2 left), 170 (80%, 4 left), 181 (89%, 7 left), 185 (67%, 6 left), 222 (77%, 8 left), 223 (76%, 6 left), 226 (56%, 3 left), 230 (77%, 3 left), 235 (69%, 2 left), 238 (93%, 14 left), 239 (64%, 3 left), 240 (87%, 4 left), 248 (81%, 4 left), 254 (80%, 7 left), 256 (67%, 4 left), 266 (73%, 3 left), 268 (88%, 6 left), 276 (69%, 2 left), 282 (74%, 5 left), 289 (59%, 2 left), 296 (80%, 8 left), 299 (59%, 2 left), 300 (81%, 4 left), 326 (65%, 3 left), 330 (75%, 4 left), 350 (74%, 6 left), 361 (93%, 13 left), 376 (67%, 3 left), 410 (76%, 5 left), 440 (91%, 7 left), 450 (85%, 4 left), 461 (88%, 14 left), 480 (86%, 7 left), 499 (60%, 6 left), 510 (81%, 5 left), 520 (78%, 4 left), 539 (64%, 4 left), 549 (68%, 5 left), 553 (82%, 11 left), 559 (66%, 4 left), 570 (79%, 4 left), 572 (82%, 7 left), 580 (81%, 5 left), 590 (78%, 5 left), 598 (81%, 5 left), 620 (74%, 4 left), 630 (83%, 3 left), 650 (77%, 5 left), 659 (80%, 3 left), 668 (78%, 5 left), 686 (79%, 6 left), 689 (72%, 3 left), 698 (74%, 13 left), 758 (77%, 6 left), 760 (79%, 3 left), 770 (80%, 4 left), 788 (86%, 6 left), 790 (82%, 4 left), 799 (71%, 4 left), 800 (70%, 4 left), 840 (84%, 4 left), 850 (80%, 5 left), 870 (87%, 5 left), 890 (82%, 3 left), 930 (77%, 5 left), 939 (63%, 5 left), 940 (79%, 5 left), 950 (83%, 8 left), 979 (67%, 4 left), 1006 (73%, 4 left), 1010 (77%, 4 left), 1014 (92%, 14 left), 1016 (79%, 4 left), 1030 (89%, 5 left), 1060 (81%, 4 left), 1100 (76%, 5 left), 1102 (85%, 12 left), 1110 (71%, 7 left), 1120 (75%, 3 left), 1148 (91%, 8 left), 1200 (78%, 4 left), 1219 (67%, 4 left), 1220 (85%, 5 left), 1230 (80%, 6 left), 1250 (73%, 7 left), 1270 (67%, 1 left), 1320 (74%, 4 left), 1370 (73%, 4 left), 1380 (66%, 3 left), 1399 (70%, 3 left), 1413 (82%, 6 left), 1458 (94%, 15 left), 1480 (67%, 4 left), 1500 (83%, 5 left), 1510 (75%, 4 left), 1511 (90%, 9 left), 1514 (81%, 5 left), 1516 (72%, 4 left), 1520 (80%, 5 left), 1540 (78%, 3 left), 1542 (72%, 6 left), 1550 (77%, 8 left), 1559 (66%, 7 left), 1569 (61%, 9 left), 1598 (76%, 5 left), 1627 (95%, 14 left), 1664 (84%, 13 left), 1681 (91%, 10 left), 1682 (88%, 5 left), 1693 (84%, 12 left), 1719 (69%, 2 left), 1726 (60%, 5 left), 1730 (75%, 5 left), 1750 (66%, 3 left), 1754 (81%, 6 left), 1809 (62%, 4 left), 1820 (82%, 4 left), 1823 (77%, 9 left), 1839 (64%, 4 left), 1846 (68%, 7 left), 1860 (80%, 4 left), 1880 (66%, 2 left), 1888 (78%, 9 left), 1910 (67%, 5 left), 1922 (82%, 12 left), 1940 (86%, 5 left), 1949 (63%, 4 left), 1963 (85%, 10 left), 1970 (63%, 3 left), 1990 (66%, 3 left).
+164 levels are more than five points outside their planned win range, or leave clearly more spare moves than planned. Two hundred plays can miss by three points through luck alone. Look at these first: 20 (85%, 3 left), 29 (82%, 7 left), 33 (80%, 8 left), 35 (87%, 7 left), 40 (86%, 3 left), 43 (92%, 7 left), 49 (82%, 6 left), 53 (82%, 7 left), 55 (75%, 8 left), 58 (76%, 5 left), 59 (73%, 4 left), 60 (89%, 4 left), 69 (64%, 3 left), 74 (76%, 2 left), 79 (65%, 4 left), 89 (61%, 3 left), 98 (90%, 7 left), 109 (57%, 2 left), 110 (86%, 4 left), 118 (82%, 6 left), 128 (75%, 3 left), 129 (58%, 2 left), 131 (91%, 9 left), 148 (83%, 14 left), 152 (88%, 6 left), 154 (85%, 3 left), 166 (74%, 2 left), 170 (80%, 4 left), 181 (89%, 7 left), 185 (67%, 6 left), 222 (77%, 8 left), 223 (76%, 6 left), 226 (56%, 3 left), 230 (77%, 3 left), 235 (69%, 2 left), 238 (93%, 14 left), 239 (64%, 3 left), 240 (87%, 4 left), 248 (84%, 5 left), 250 (80%, 4 left), 254 (80%, 7 left), 256 (67%, 4 left), 266 (73%, 3 left), 268 (88%, 6 left), 276 (69%, 2 left), 282 (74%, 5 left), 289 (59%, 2 left), 296 (80%, 8 left), 299 (59%, 2 left), 300 (85%, 5 left), 326 (65%, 3 left), 330 (75%, 4 left), 350 (74%, 6 left), 361 (93%, 13 left), 376 (67%, 3 left), 410 (76%, 5 left), 440 (91%, 7 left), 450 (85%, 4 left), 461 (88%, 14 left), 480 (86%, 7 left), 499 (60%, 6 left), 510 (81%, 5 left), 520 (78%, 4 left), 539 (64%, 4 left), 549 (68%, 5 left), 553 (82%, 11 left), 559 (66%, 4 left), 570 (79%, 4 left), 572 (82%, 7 left), 580 (81%, 5 left), 590 (78%, 5 left), 598 (81%, 5 left), 600 (81%, 5 left), 620 (74%, 4 left), 630 (83%, 3 left), 650 (77%, 5 left), 659 (80%, 3 left), 668 (78%, 5 left), 686 (79%, 6 left), 689 (72%, 3 left), 698 (74%, 13 left), 700 (84%, 4 left), 758 (77%, 6 left), 760 (79%, 3 left), 770 (80%, 4 left), 788 (86%, 6 left), 790 (82%, 4 left), 799 (71%, 4 left), 800 (80%, 5 left), 840 (84%, 4 left), 850 (80%, 5 left), 870 (87%, 5 left), 890 (82%, 3 left), 900 (83%, 5 left), 930 (77%, 5 left), 939 (63%, 5 left), 940 (79%, 5 left), 950 (83%, 8 left), 979 (67%, 4 left), 1000 (83%, 4 left), 1006 (73%, 4 left), 1014 (92%, 14 left), 1016 (79%, 4 left), 1030 (85%, 5 left), 1040 (82%, 5 left), 1060 (83%, 4 left), 1070 (88%, 5 left), 1100 (84%, 4 left), 1102 (85%, 12 left), 1110 (79%, 6 left), 1120 (80%, 3 left), 1148 (91%, 8 left), 1150 (84%, 5 left), 1160 (74%, 5 left), 1170 (81%, 4 left), 1190 (85%, 5 left), 1200 (78%, 4 left), 1219 (67%, 4 left), 1220 (86%, 5 left), 1230 (87%, 7 left), 1250 (83%, 8 left), 1300 (80%, 5 left), 1320 (83%, 4 left), 1360 (84%, 4 left), 1399 (70%, 3 left), 1413 (82%, 6 left), 1458 (94%, 15 left), 1480 (76%, 4 left), 1500 (80%, 5 left), 1510 (80%, 5 left), 1511 (90%, 9 left), 1514 (81%, 5 left), 1516 (72%, 4 left), 1520 (80%, 5 left), 1530 (87%, 5 left), 1542 (72%, 6 left), 1550 (79%, 8 left), 1559 (66%, 7 left), 1569 (61%, 9 left), 1598 (76%, 5 left), 1627 (95%, 14 left), 1664 (84%, 13 left), 1681 (91%, 10 left), 1682 (88%, 5 left), 1690 (81%, 5 left), 1693 (84%, 12 left), 1719 (69%, 2 left), 1726 (60%, 5 left), 1730 (76%, 5 left), 1754 (81%, 6 left), 1760 (79%, 5 left), 1809 (62%, 4 left), 1820 (72%, 4 left), 1823 (77%, 9 left), 1830 (87%, 4 left), 1839 (64%, 4 left), 1846 (68%, 7 left), 1850 (74%, 4 left), 1860 (76%, 4 left), 1888 (78%, 9 left), 1922 (82%, 12 left), 1940 (83%, 5 left), 1949 (63%, 4 left), 1963 (85%, 10 left).
 
 ## Levels set by hand
 

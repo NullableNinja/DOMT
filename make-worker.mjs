@@ -97,8 +97,8 @@ const needs=file=>[...readFileSync(new URL(file,root),'utf8').matchAll(/^\s*(?:i
 const near=new Set(needs('app.mjs')),early=new Set(['app.mjs',...near]);
 for(const file of early)for(const next of needs(file))early.add(next);
 const ahead=[...early].filter(x=>!near.has(x)).map(x=>'<link rel="modulepreload" href="'+x+'?v='+build+'">').join('');
-// Which volumes this player needs at once: the one they are in, the next one if it is near, and wherever a half
-// played board or a link leads. Asked for here, before any module runs, so they arrive together with the
+// Which volumes this player needs at once: the one they are in, and wherever a half played board or a link
+// leads. The next one comes along quietly once the game is on screen, see ahead() in waiting.mjs. Asked for here, before any module runs, so they arrive together with the
 // game. volumes.mjs waits for them. The code of their rules comes along by name.
 const ruleCode={};
 for(const [,n,files] of /^const RULES=\{(.*)\};$/m.exec(readFileSync(new URL('volumes.mjs',root),'utf8'))[1].matchAll(/(\d+|\[LAST\]):(.*?)(?=,(?:\d+|\[LAST\]):|$)/g)){
@@ -116,7 +116,7 @@ const lookAhead=`<script id="ahead">
  // Copies lie inside other copies, so the quotes may have backslashes in front.
  // The bonus stage after level 5 counts as the last one a save can hold. It is no level.
  const joke=/bonus\\\\*":10000000\\b/.test(saved);
- for(const m of saved.matchAll(/(?:highest|level)\\\\*":(\\d+)/g))if(!joke||m[1]!=='100000000')far=Math.max(far,+m[1]+60);
+ for(const m of saved.matchAll(/(?:highest|level)\\\\*":(\\d+)/g))if(!joke||m[1]!=='100000000')far=Math.max(far,+m[1]);
  const tests=saved.includes('testId')||/^#test/.test(location.hash);
  const to=tests?last:Math.min(last,Math.ceil(far/1000)),ahead=globalThis.volumesAhead={to,tests,link};
  if(!/^http/.test(location.protocol)||!document.querySelector('script[type=importmap]'))return; // The downloaded single file carries its own.
@@ -204,9 +204,10 @@ const helper=update=>new Promise(done=>{
 });
 if(globalThis.DedicatedWorkerGlobalScope&&globalThis.name==='save-offline'){
  onmessage=({data})=>{leaving=data==='pagehide'};
+ // Three times a second is enough for a progress line. Every message interrupts the game.
  // A large file on a slow line is not silence.
  setInterval(()=>postMessage({alive:true}),3000);
- stage(n=>postMessage({n})).then(failed=>postMessage({failed}),()=>postMessage({failed:null}));
+ let told=0;stage(n=>{const t=Date.now();if(n<paths.length&&t-told<300)return;told=t;postMessage({n})}).then(failed=>postMessage({failed}),()=>postMessage({failed:null}));
 }
 // Is the cache answering? Anything but silence counts as yes.
 const answers=()=>within(QUICK,caches.open(cacheID).then(c=>c.match(here))).then(()=>true,e=>e.message!=='no answer');

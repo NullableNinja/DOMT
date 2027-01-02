@@ -23,6 +23,7 @@ export const TITLES=facts.titles;
 const RULES={2:()=>import('./benefits-boards.mjs'),3:()=>import('./mailroom.mjs'),4:()=>import('./pressroom.mjs'),5:()=>import('./nighttrain.mjs'),6:()=>import('./millroom.mjs'),[LAST]:async()=>({...await import('./endless-budgets.mjs'),...await import('./fun-budgets.mjs')})};
 const SCENERY={3:()=>import('./mail-scenes.mjs'),4:()=>import('./press-scenes.mjs'),5:()=>import('./train-scenes.mjs'),6:()=>import('./mill-scenes.mjs')};
 
+export const ON_ITS_WAY='Your level is still on its way. Is the internet connected?';
 const volumes=[],listeners=[],coming=new Map();
 let reach=1,line=Promise.resolve();
 export const volumeOf=level=>Math.min(LAST,Math.max(1,Math.ceil(level/1000)));
@@ -36,7 +37,8 @@ async function text(n){
  // The single-file game carries its own.
  if(globalThis.DOMTText)return globalThis.DOMTText(name);
  // index.html asks for the first ones before any module runs.
- const early=await globalThis.volumesAhead?.[n]?.catch(()=>'');if(early)return early;
+ // Only once: if that answer was no good, the next try has to ask again.
+ const ahead=globalThis.volumesAhead,early=await ahead?.[n]?.catch(()=>'');if(ahead)delete ahead[n];if(early)return early;
  for(let k=0;;k++)try{
   const r=await fetch(new URL(name+label,import.meta.url));
   if(!r.ok)throw new Error('HTTP '+r.status);
@@ -44,10 +46,11 @@ async function text(n){
  }catch(e){if(k===2)throw e;await pause(400*(k+1))}
 }
 async function fetchVolume(n){
- const [body,rules]=await Promise.all([text(n),RULES[n]?.()]),v=JSON.parse(body);
+ // The code comes second. Some browsers never ask again for a module that failed once, so there has to be a line.
+ const v=JSON.parse(await text(n));
  // A tab that stayed open while a new version came out must not mix the two.
  if(v.of!==facts.of)throw Object.assign(new SyntaxError('Volume '+n+' is from another release'),{stale:true});
- return {...v,n,rules};
+ return {...v,n,rules:await RULES[n]?.()};
 }
 export function need(level){
  const to=volumeOf(level);
@@ -74,7 +77,7 @@ else{
  const to=(globalThis.volumesAhead?.to??LAST)*1000;
  while(!here(to))try{await need(to)}catch(e){
   if(e.stale||!globalThis.document)throw e;
-  const main=document.getElementById('main');if(main)main.innerHTML='<p role="status" style="padding:3rem 1.5rem;text-align:center">Your level is still on its way. Is the internet connected?</p>';
+  const main=document.getElementById('main');if(main)main.innerHTML='<p role="status" style="padding:3rem 1.5rem;text-align:center">'+ON_ITS_WAY+'</p>';
   await pause(4000);
  }
 }
