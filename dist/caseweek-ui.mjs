@@ -1,6 +1,6 @@
 // Everything the Case of the Week shows: the item art, the counter on the board, one line
 // on the result sheet and one card on the Events page. The rules are in caseweek.mjs.
-import {caseView,caseReceipt,counting,lastWeek,nextRose,prizeFor,prizeName,storyAt,thisWeek} from './caseweek.mjs';
+import {foundHere,caseView,caseReceipt,counting,lastWeek,nextRose,prizeFor,prizeName,storyAt,thisWeek} from './caseweek.mjs';
 import {shapePanel,shapeStep,playShape} from './caseshape.mjs';
 import {TOP,KEEP_RANK,GOLD_RANK,needOf,keepId} from './caseladder.mjs';
 import {treasureArt,helperArt} from './treasures.mjs';
@@ -75,7 +75,7 @@ export function caseNote(s,b){
  return counting(s)&&!b.custom&&!v.n&&!b.turn?'<b>'+v.source.do+'</b> to find '+v.story.many+' for the Case of the Week.':'';
 }
 // The counter stays hidden until this board's first item is found.
-export const caseCounter=(s,b)=>b.clues||counting(s)&&!b.custom?'<span class="cw-count" id="clues"'+(b.clues?'':' hidden')+' aria-label="'+many(caseView(s).story,b.clues||0)+' found">'+itemArt(caseView(s).story.id)+'<b>'+(b.clues||0)+'</b></span>':'';
+export const caseCounter=(s,b,n=foundHere(s,b))=>n||counting(s)&&!b.custom?'<span class="cw-count" id="clues"'+(n?'':' hidden')+' aria-label="'+many(caseView(s).story,n)+' found">'+itemArt(caseView(s).story.id)+'<b>'+n+'</b></span>':'';
 export function bumpCounter(el,n,s){
  if(!el)return;
  el.hidden=false;el.querySelector('b').textContent=n;el.setAttribute('aria-label',many(caseView(s).story,n)+' found');

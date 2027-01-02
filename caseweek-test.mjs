@@ -99,6 +99,8 @@ for(const chunk of [1,7,top-1]){const s=save(200,{coins:0});s.schedule={open:{..
  const s=save(200),b={level:129};hit(s,b,2);assert.equal(caseView(s,DAY).n,4);assert.equal(caseReceipt(s,b,DAY).found,4);assert.equal(caseLine(s,{level:129}),'');
 }
 // The result sheet: what this board added and every rank it passed.
+// A board left open over Sunday night: last week's items are not called this week's.
+{const s=save(200),b={level:132};hit(s,b,5);assert.equal(caseReceipt(s,b,DAY+7),null);hit(s,b,2,DAY+7);assert.equal(b.clues,2);assert.equal(caseReceipt(s,b,DAY+7).found,2);hit(s,b,1,DAY+7);assert.equal(b.clues,3);assert.equal(caseView(s,DAY+7).n,3)}
 {const s=save(200),b={level:132};hit(s,b,needOf(T,1)-1);let r=caseReceipt(s,b,DAY);assert.deepEqual([r.before,r.ranks],[0,[]]);hit(s,b,needOf(T,3)-r.n);r=caseReceipt(s,b,DAY);assert.deepEqual(r.ranks,[1,2,3]);
  const c={level:133};hit(s,c,1);r=caseReceipt(s,c,DAY);assert.deepEqual([r.before,r.ranks],[needOf(T,3),[]]);assert.deepEqual(lastWeek(s,DAY+7),{story:storyAt(WEEK),q:3,n:r.n});assert.equal(lastWeek(s,DAY),null)}
 // A week half way through on the old rules: same share, same pages, same gems, nothing paid twice
