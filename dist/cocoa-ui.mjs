@@ -91,7 +91,11 @@ export function createCocoa(g){
    // A result can be opened again, for example after a look at the ball.
    const end=told?.b===b?told.end:ending();told={b,end};
    const line=end?row(0,end,'The cocoa is finished.'):b.cocoa&&isWarm(save())?row(level(save()),'Still warm','About '+some(minutesLeft(save()))+' left.'):'';
-   if(line){(root.querySelector('.dk-actions')||root.querySelector('.dk-foot'))?.insertAdjacentHTML('beforebegin',line);if(end)g.persist();
+   if(line){
+    // On its side a phone has no room for another row, so it shares the one with the small prizes.
+    const beside=innerHeight<=520&&innerWidth>innerHeight&&root.querySelector('.win .dk-loot');
+    if(beside)beside.insertAdjacentHTML('afterend',line);else (root.querySelector('.dk-actions')||root.querySelector('.dk-foot'))?.insertAdjacentHTML('beforebegin',line);
+    if(end)g.persist();
     // A full sheet makes room by standing its picture beside the words. The Next button stays in view.
     const win=root.querySelector('.win');win?.classList.toggle('co-tight',win.offsetHeight>innerHeight-85)}
   },
