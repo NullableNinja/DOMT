@@ -89,9 +89,9 @@ import {headquarters,hotspot} from './hq.mjs';
 import {readSave,exportSave,encodeSave} from './transfer.mjs';
 import {standing,recap,showRecap,closeRecap} from './recap.mjs';
 import {refusal} from './refusal.mjs';
-import {notice} from './notice.mjs';
+import {notice,again} from './notice.mjs';
 import {createReact,shakeRow,pickShake} from './react.mjs';
-import {fallPlan,playFall,stopFall,quick} from './fall.mjs';
+import {fallPlan,playFall,readyFall,stopFall,quick} from './fall.mjs';
 import {frameBoard,setDrawer,drawKit,swipeTo,SWIPE,aheadFits,stillThere,stirredBy,unsettled,afterFall,step,place,setCursor,spoken,paintCells,layers,paceTurn,holdFocus,giveFocusBack,BOARD_HELP} from './pieces.mjs';
 import {paperLife} from './paper-life.mjs';
 import {prepBoard} from './progress.mjs';
@@ -489,7 +489,7 @@ function fillPurse(f){
  const slow=firstTime($('board'),'coin');
  flyCoins(f,'purse',f.coins,coin,!slow);landNote($('purse'),coinNote(f.purse-(+$('purse')?.querySelector('b').textContent||0)),{slow,kind:'coin'});
  const wait=bossMotion()?430+(f.hits?.wait(f.coins[0])||0):0,n=f.purse;
- setTimeout(()=>{const el=$('purse');if(!el)return;el.querySelector('b').textContent=n;el.setAttribute('aria-label',n+' coins found');el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump')},wait);
+ setTimeout(()=>{const el=$('purse');if(!el)return;el.querySelector('b').textContent=n;el.setAttribute('aria-label',n+' coins found');again(el,'bump')},wait);
 }
 // Items of the Case of the Week fly to a counter that appears with the first one. A few are enough.
 function fillItems(f){
@@ -1436,7 +1436,7 @@ function takeAhead(s){
 }
 function updateBoost(){drawKit($('mobileboost'),deskTools(),busy);document.body.classList.toggle('aiming',booster==='skill')}
 function bindBoard(){let board=$('board');if(!board)return;
- board.addEventListener('pointerdown',e=>{let cell=e.target.closest('.cell');if(e.isPrimary===false||e.button!==0||down||!cell||cell.disabled||state().status!=='playing')return;if(!busy)getReady(board,$('boardShell'));down={i:Number(cell.dataset.i),x:e.clientX,y:e.clientY,id:e.pointerId,tile:cell.offsetWidth,early:busy,saw:onBoard?.state,stirred:new Set(busy?unsettled(onBoard,state().tiles.length,performance.now()):[])};let held=down;
+ board.addEventListener('pointerdown',e=>{let cell=e.target.closest('.cell');if(e.isPrimary===false||e.button!==0||down||!cell||cell.disabled||state().status!=='playing')return;if(!busy){getReady(board,$('boardShell'));readyFall(board,state().n)}down={i:Number(cell.dataset.i),x:e.clientX,y:e.clientY,id:e.pointerId,tile:cell.offsetWidth,early:busy,saw:onBoard?.state,stirred:new Set(busy?unsettled(onBoard,state().tiles.length,performance.now()):[])};let held=down;
  down.clock=setTimeout(()=>{if(held!==down||busy||!$('modal').hidden||!board.isConnected)return;held.inspect=true;buzz(25);board.children[held.i]?.classList.add('inspecting');inspect(held.i)},450);
  try{board.setPointerCapture(e.pointerId)}catch{};e.preventDefault()});
  board.addEventListener('contextmenu',e=>e.preventDefault());
@@ -1648,7 +1648,7 @@ async function attempt(a,b,tool=null){
     if(hits)await sleep(hits.wait());
     popPoints(frame,prior,$('boardShell'),bossMotion(),spotOf($('board'),$('boardShell')));
     // The counters a moment before the board, not both in one frame.
-    const beat=hits?20:0;
+    const beat=bossMotion()?20:0;
     await sleep((hits?AFTER:160*quick(frame.chain))-beat);$('boardShell')?.classList.remove('combo-board');renderHUD(frame.state);if(beat)await sleep(beat);
     // When the pieces above fall at once, the board with the holes would never be seen. The fall
     // is still worked out from it.

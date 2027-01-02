@@ -71,15 +71,19 @@ export function fallPlan(frame,was,s,{chain=1,within=Infinity}={}){
 
 /* ---- On screen ---- */
 // The distance from one space to the next. Read once for each size of the board, never for each piece.
-let pitch=0,sized='';
+let pitch=0,sized='',turn=0;
+// Asking for the size of the window would have the browser lay out the new board first, so it is told instead.
+globalThis.addEventListener?.('resize',()=>{turn++});
 function measure(board,n){
- const key=[innerWidth,innerHeight,n,board.parentElement?.style.cssText,document.documentElement.className].join();
+ const key=[turn,n,board.parentElement?.style.cssText,document.documentElement.className].join();
  if(key!==sized||!pitch){
   const all=[...board.children],a=all.findIndex((x,i)=>(i+1)%n&&x.offsetWidth&&all[i+1]?.offsetWidth);if(a<0)return 0;
   pitch=all[a+1].getBoundingClientRect().left-all[a].getBoundingClientRect().left;sized=key;
  }
  return pitch;
 }
+// A finger on a resting board: a good moment to measure.
+export const readyFall=(board,n)=>{if(board?.children.length)measure(board,n)};
 let holds=[],trays=[],rest=0;
 function release(){clearTimeout(rest);for(const t of trays)clearTimeout(t);trays=[];for(const a of holds)a.cancel();holds=[];document.querySelector('.board.fl-on')?.classList.remove('fl-on')}
 // A value that only has to stay put for a while. Finished at once, so it costs nothing per frame.
