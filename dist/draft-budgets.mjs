@@ -744,7 +744,7 @@ export const draftPlans=[
  'scorch cliffs - - 0 8 scorch+corrugated 0 0 35 50 5 0 -',
  'current crossword-grid - - 0 5 overtime+scorch 450 0 0 50 5 0 -',
  // 6671–6680
- 'warmup cloakroom - behind 7 0 - 5 0 0 50 5 0 -',
+ 'warmup cloakroom - behind 7 0 - 8 0 0 50 5 4 27',
  'drawers open-door - - 0 6 bubble 0 2 35 50 5 0 -',
  'foil ink-bottle - - 0 6 corrugated+bubble 0 2 35 50 6 0 -',
  'desks tall-stacks - - 0 7 bubble+cabinet 0 1 35 50 5 0 -',
