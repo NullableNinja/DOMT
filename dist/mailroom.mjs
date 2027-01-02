@@ -141,6 +141,13 @@ export function landMail(s,ride){
   const j=c.home[k]||up.includes(k)||!ride[k]?-1:s.tiles.indexOf(ride[k]);
   if(j>=0)c.spots[k]=j;
  });
+ // A cascade may take the very piece under a letter. It waits in its space, unless another letter just landed there.
+ c.spots.forEach((i,k)=>{
+  if(c.home[k]||up.includes(k)||ride[k]&&s.tiles.includes(ride[k]))return;
+  const taken=j=>c.spots.some((x,o)=>o!==k&&!c.home[o]&&x===j);
+  let j=i;while(j>=0&&(!s.mask[j]||taken(j)))j-=s.n;
+  if(j>=0)c.spots[k]=j;
+ });
  for(const k of up){
   let i=laneTop(s,c.spots[k]);
   while(c.spots.some((j,o)=>o!==k&&!c.home[o]&&i===j)&&s.mask[i+s.n])i+=s.n;

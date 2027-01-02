@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import {CAMPAIGN,CAMPAIGN_LENGTH,SHAPES,NEW_LAYOUTS,endlessPage} from './dist/level-catalog.mjs';
 import {move,suggest,makeLevel,shuffleBoard,legalMoves,findMatches} from './dist/engine.mjs';
-import {mailRules,mailAims,mailMarks,mailSpoken,mailStatus,mailWindow,validMail} from './dist/mailroom.mjs';
+import {landMail,riders,mailRules,mailAims,mailMarks,mailSpoken,mailStatus,mailWindow,validMail} from './dist/mailroom.mjs';
 import {mailPlans} from './dist/mail-budgets.mjs';
 import {drawMail} from './dist/mail-levels.mjs';
 import {futureBoard,conceptHint,conceptMarks,conceptStatus,afterConceptMove} from './dist/futures.mjs';
@@ -123,6 +123,12 @@ for(let level=2251;level<=3000;level++)if(CAMPAIGN[level-1].fastener==='postage'
   }
  }
  assert.ok(ups>20,'Matching a letter sends it up');
+ // Two letters in one column, and a cascade that takes the piece under the lower one. They used to end up on one space.
+ {
+  const b=makeLevel(2751),s={...b,concept:{...b.concept,spots:[40,49],home:[false,false],from:[40,49],more:0}},ride=riders(s),[above,below]=ride;
+  s.tiles=s.tiles.slice();s.tiles[49]=above;s.tiles[40]={...below};
+  landMail(s,ride);assert.deepEqual(s.concept.spots,[49,40]);
+ }
 }
 console.log('Four rules, their drills and tool interactions passed.');
 
