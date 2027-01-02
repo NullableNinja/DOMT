@@ -1,8 +1,9 @@
 // How long somebody may play a day, if they or a grown-up picked a time. Counting only, no drawing.
 // Nothing of this is in the save: it stays on the device, and a backup, a friend's file or the cloud never has it.
-// It belongs to one profile. keyFor() is the only place that knows the name.
+// It belongs to one person. keyFor() is the only place that knows the name.
 import {dayIndex} from './progress.mjs';
-export const keyFor=(profile='')=>'unfolded-playtime-v1'+(profile?'-'+profile:'');
+import {slot} from './people.mjs';
+export const keyFor=()=>slot('unfolded-playtime-v1');
 export const LIMITS=[0,15,30,45,60,90],MORE=10;
 // Somebody is playing if the screen was touched within the last two minutes.
 export const IDLE=120;

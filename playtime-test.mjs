@@ -5,7 +5,7 @@ import {createPlaytime,keyFor,clean,settle,fresh,LIMITS} from './dist/playtime.m
 import {restWords,restCard,endCard,cornerCard,createCorner} from './dist/corner.mjs';
 import {newSum,gateCard,createGate,ALL} from './dist/gate.mjs';
 const disk=(x={})=>({x,getItem:k=>x[k]??null,setItem(k,v){x[k]=v},removeItem(k){delete x[k]}});
-const world=(store=disk())=>{const w={t:0,day:100,front:true,store};w.time=createPlaytime({store,now:()=>w.t,today:()=>w.day,visible:()=>w.front});
+const world=(store=disk(),key=keyFor())=>{const w={t:0,day:100,front:true,store};w.time=createPlaytime({store,key,now:()=>w.t,today:()=>w.day,visible:()=>w.front});
  // Seconds with a tap every `tap` seconds, looked at every five.
  w.run=(sec,tap=10)=>{for(let i=0;i<sec;i+=5){if(tap&&i%tap===0)w.time.touch();w.t+=5000;w.time.tick()}};return w};
 assert.deepEqual(LIMITS,[0,15,30,45,60,90]);
@@ -29,7 +29,10 @@ assert.deepEqual(LIMITS,[0,15,30,45,60,90]);
  for(const bad of [null,5,'x',[],{limit:7,days:{a:1,5:-3,6:1e9},more:['x'],ask:'yes'}])assert.deepEqual(clean(bad),fresh())}
 {const w=world({getItem(){throw Error()},setItem(){throw Error()}});w.time.setLimit(15);w.run(900);assert.ok(w.time.due(),'without storage it still works while the game is open')}
 // One place for the name, one record for each profile, and nothing in the save.
-assert.notEqual(keyFor('b'),keyFor());assert.ok(keyFor('b').startsWith(keyFor()));
+assert.equal(keyFor(),'unfolded-playtime-v1');
+{const {createPeople,FACES}=await import('./dist/people.mjs'),m=new Map(),storage={getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,String(v)),removeItem:k=>m.delete(k),key:i=>[...m.keys()][i]??null,get length(){return m.size}};
+ const a=createPeople({storage}),id=a.add({face:FACES[1],name:'B'});a.turn(id);const b=createPeople({storage}),mine=p=>world({...storage,x:null},p.slot('unfolded-playtime-v1'));
+ const wa=mine(a),wb=mine(b);wa.time.setLimit(15);wa.run(900);assert.ok(wa.time.due());assert.ok(!wb.time.due());assert.equal(wb.time.view().limit,0,'the other player has no limit')}
 for(const f of ['app.mjs','corner.mjs','transfer.mjs','cloud.mjs'])assert.ok(!readFileSync('dist/'+f,'utf8').includes('unfolded-playtime'),f);
 // The reminder: two buttons alike, no cross, and no word about what is missed.
 {const v={limit:60,extra:false},html=restCard(v,'');assert.equal((html.match(/<button/g)||[]).length,2);assert.match(html,/>Stop for today<.*>10 more minutes</);assert.match(html,/That’s the hour you picked/);
@@ -50,4 +53,5 @@ for(const f of ['app.mjs','corner.mjs','transfer.mjs','cloud.mjs'])assert.ok(!re
  old=true;g.ask(()=>in_++,{own:true});assert.equal(in_,2);g.ask(()=>in_++,{});assert.equal(in_,2)}
 // Every new board passes the reminder, and a board that is half played does not.
 {const app=readFileSync('dist/app.mjs','utf8');assert.match(app,/function openBoard\(\)\{[^}]*!state\(\)\.turn&&state\(\)\.status==='playing'&&corner\.rest\(openBoard\)/);assert.match(app,/function goOn\(found=false\)\{\n if\(corner\.rest/)}
+assert.match(readFileSync('dist/app.mjs','utf8'),/function dismiss\(\)\{\n if\([^\n]*data-rest[^\n]*return;[^]{0,200}data-gate\] \[type=button\]/);
 console.log('Play time passed.');

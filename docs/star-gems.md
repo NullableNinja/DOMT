@@ -25,7 +25,7 @@ Settings, behind a sum: two digits times one, 108 at most, a new one after a wro
 - **Lock Reset progress** puts the sum before "Start over?". Importing a save and the recovery copies are not locked; both keep a copy of the current game.
 - **The clock:** time is measured by a clock nobody can set. The day is the local day. Days that turn out not to have come yet are added to today, so turning the clock forward and back wins nothing. Somebody who leaves it a day ahead does get a fresh day.
 
-Rules: `playtime.mjs`. Screens: `corner.mjs`, `corner.css`. It lives in `localStorage` under `unfolded-playtime-v1`, outside the save. `keyFor(profile)` is the only place with that name: with profiles, pass the profile to `createPlaytime({key:keyFor(id)})`.
+Rules: `playtime.mjs`. Screens: `corner.mjs`, `corner.css`. It lives in `localStorage` under `unfolded-playtime-v1`, outside the save. `keyFor()` is the only place with that name. It asks `slot()` in `people.mjs`, so each player on a shared device has a limit and a count of their own. Playing on as somebody else is not held up.
 
 ## Save fields and the way back
 
