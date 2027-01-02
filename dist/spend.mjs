@@ -3,6 +3,7 @@
 // Saves keep ids and counts only, never prices or artwork.
 import {GOODS,findGood,STARTING,HELPERS,OLD_HELPERS,SHELVES,FIRST_MONTH,floorPrice,TOWER_MAX} from './catalog.mjs';
 import {restoreStreak} from './ladder.mjs';
+import {canFinish} from './worth-it.mjs';
 export const MOVE_PACK=5;
 // The price climbs with each use on the same board, before or after running out.
 export const MOVE_PRICES=[40,80,160];
@@ -16,6 +17,12 @@ export const monthNow=(d=new Date())=>Math.max(FIRST_MONTH,d.getFullYear()*12+d.
 export const onSale=(x,now=monthNow())=>!x.at||x.at<=now;
 // The look in use: paper, effect, show or treasure.
 export const using=(s,kind)=>{const id=s.rewards?.[GOODS[kind].pick];return id&&(owns(s,kind,id)||kind==='treasure'&&id==='tower'&&floors(s))?id:STARTING[kind]};
+// The treasures on the map, nearest to Pip first: the chosen one, then the rest from new to old. 'none' puts them all away.
+export function treasuresOut(s){
+ const near=using(s,'treasure');if(near==='none')return [];
+ const all=[...floors(s)?['tower']:[],...Object.keys(s.rewards?.treasures||{}).filter(id=>owns(s,'treasure',id))];
+ return [near,...all.filter(id=>id!==near).reverse()];
+}
 export const paperOf=s=>using(s,'paper');
 export function buy(s,kind,id,now=monthNow()){
  const x=findGood(kind,id);
@@ -56,11 +63,11 @@ export function goalOf(s){
 
 // Only ordinary levels sell moves. Everything scored against others stays fair.
 export const ordinary=(s,b)=>['journey','replay'].includes(s.mode)&&!['custom','lab','lesson','shift','bonus','payday','rival','weekEvent','benefitDemo','testId'].some(k=>b[k])&&b.day==null;
-// Null once the three packs are used.
+// Null once the three packs are used. Whether they could help at all is asked where they are offered: worth-it.mjs.
 export const movePrice=b=>MOVE_PRICES[(b.boughtMoves||0)/MOVE_PACK]??null;
 export function offersMoves(s,b){
  const price=b&&ordinary(s,b)?movePrice(b):null;
- return b?.status==='playing'&&b.moves>0&&b.moves<=5&&price!==null&&s.coins>=price?price:null;
+ return b?.status==='playing'&&b.moves>0&&b.moves<=5&&price!==null&&s.coins>=price&&canFinish(b,MOVE_PACK)?price:null;
 }
 // `more` turns a lost board back into a playable one. See extendBoard in engine.mjs.
 export function buyMoves(s,b,more){

@@ -6,6 +6,7 @@ A longer game must not make the first start longer. Levels 1–1,000 are part of
 | --- | --- | --- |
 | Level sheets, silhouettes, recipes, chapters, reviews, bonus stages, pop-up sets, pace, boss tuning | The budget, story and level files, listed in `dist/volume-source.mjs` | `dist/volume-N.json`, written by `make-worker.mjs` |
 | The rules of its boards | `dist/millroom.mjs` and so on | Fetched together with the volume, see `RULES` in `dist/volumes.mjs` |
+| The drawings and scenes of 1,001–2,000 | `dist/benefits-boards.mjs`, `dist/later-scenes.mjs` | The same way, with volume 2 |
 | The scenery of its pop-ups | `dist/mill-scenes.mjs` and so on | Fetched when a pop-up is in sight, see `SCENERY` |
 
 Titles, the number of levels and the number of chapters are small and are there from the start, in `dist/volume-index.mjs`.
@@ -14,7 +15,9 @@ Titles, the number of levels and the number of chapters are small and are there 
 
 - A small script in `index.html` reads how far the save is, which boards are half played and where a link leads. It asks for those volumes before any module runs, and `volumes.mjs` waits for them. From then on `makeLevel`, chapter names and budgets answer at once, as before.
 - Sixty levels before a new thousand the next volume comes along in the background.
-- Practice, a friend's link, the test room, the sample pages and a stored save can jump anywhere. They ask `dist/waiting.mjs` first. Without a connection the player reads that this part is not on the device yet.
+- A player is only ever kept waiting for the volume of their own level. If it does not come, the game says that the level is on its way, keeps trying and opens it by itself, unless the player has gone elsewhere.
+- If files of two releases still do not fit after the page mended itself once, it says so and offers a Reload button.
+- Practice, a friend's link, the test room, the sample pages and a stored save can jump anywhere. They ask `dist/waiting.mjs` first. They wait in the same way.
 - Volumes always arrive in order. Whoever has the fifth has the ones before it.
 - `makeLevel` refuses a level whose volume is not here. A forgotten wait is an error in a test, never a wrong board for a player.
 - The service worker keeps every volume after the first visit, so offline play is complete. The single-file game carries them all.

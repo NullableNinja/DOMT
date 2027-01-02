@@ -3,6 +3,7 @@ import {onVolume,sceneryFor,fetchScenery,CAMPAIGN_LENGTH} from './volumes.mjs';
 // Pip's pocket theater. Each scene is a set of mechanical cardboard flaps.
 // Just the cast and caption are retained on distant pages of the long scroll.
 import {BOSSES,COMP,REGIONS} from './office.mjs';
+import {bossAt} from './boss-order.mjs';
 
 const lines=[
  // Lost & Found
@@ -226,7 +227,7 @@ const captionOf=node=>node.querySelector('.pt-note');
 export function stage(i,draw,found=false){
  if(!Number.isInteger(i)||!lines[i])return '';
  const [room,dye,,detail]=sets[volumeOf(i)];
- const colleague=BOSSES[i%BOSSES.length].sprite,friend=BOSSES[(i+2)%BOSSES.length].sprite;
+ const colleague=BOSSES[bossAt(i*10+10)].sprite,friend=BOSSES[bossAt(i*10+30)].sprite;
  const cast=[0,colleague,friend===colleague?3:friend];
  const controls=repeat(3,k=>{
   const who=cast[(k+3-target(i))%3];

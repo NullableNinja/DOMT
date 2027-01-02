@@ -1,0 +1,30 @@
+/* The grown-ups' corner, its gate and Pip's reminder. */
+#modal .gr-who{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:10px 8px;margin:0 0 14px}
+.gr-who.n2{--n:2}.gr-who.n4{--n:4}
+#modal .gr-who button{display:grid;justify-items:center;gap:2px;min-width:0;min-height:76px;margin:0;padding:5px 3px 4px;border:0;border-radius:12px;background:#fffaf0;color:var(--dye);box-shadow:0 3px 0 var(--edge)}
+#modal .gr-who button[aria-pressed=true]{background:var(--sun);box-shadow:0 3px 0 var(--sund)}
+.gr-who i{display:block;position:relative;width:48px;height:48px}.gr-who i>.creature{position:absolute;inset:0;width:100%!important;height:100%!important;margin:0!important}
+.gr-who b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:800 16px/1.2 var(--title-font)}
+#modal .gr-time h3{overflow-wrap:anywhere}#modal .gr-time h3 small{font:800 16px/1 var(--copy-font);color:var(--dye2)}
+#modal .gr-time h3 small{white-space:nowrap}
+/* A small phone held sideways: flat faces, and Done comes after everything else instead of covering it. */
+@media(min-width:440px) and (max-height:480px){.gr-who:is(.n5,.n6){--n:6}#modal .gr-who{margin-bottom:10px}#modal .gr-who button{min-height:48px;padding:3px 4px}.gr-who i{width:38px;height:38px}
+.gr-who:not(.n5,.n6) button{grid-template-columns:auto minmax(0,auto);align-items:center;justify-content:center;gap:6px}#modal .gr-dialog .sh-stick{position:static;box-shadow:0 5px 0 var(--redd)}}
+#modal .gr-limits{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 8px;margin:8px 0 14px}
+#modal .gr-limits button{min-width:0;min-height:48px;margin:0;padding:3px 4px 0;border:0;border-radius:12px;background:#fffaf0;color:var(--dye);box-shadow:0 3px 0 var(--edge);font:800 17px/1 var(--title-font)}
+#modal .gr-limits button[aria-pressed=true]{background:var(--sun);box-shadow:0 3px 0 var(--sund)}
+#modal .gr-dialog .settings-panel{margin-bottom:14px}#modal .gr-dialog .setting.off{opacity:.55}
+#modal .sh-sheet .gr-note{margin:0;text-align:center;font-size:15px;color:var(--dye2)}
+#modal .gr-gate label{margin:4px 0 10px;font-size:20px;line-height:1.25}
+#modal .gr-gate input{min-height:60px;font:800 28px/1 var(--title-font);text-align:center}
+#modal .gr-rest{display:grid;justify-items:center;gap:14px;padding-top:4px;text-align:center}
+.gr-pip{display:grid;place-items:center;width:148px;height:148px;border-radius:50%;background:repeating-conic-gradient(#fffaf0 0 12deg,#ecd9b0 12deg 24deg)}.gr-pip>*{width:132px!important;height:132px!important;margin:0!important}
+#modal .sh-sheet .gr-rest h2{width:auto;max-width:none;margin:0;padding:0;background:none;box-shadow:none;color:var(--dye);font-size:26px;line-height:1.15;text-align:center;text-wrap:balance}
+.gr-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;width:100%;margin-top:4px}
+#modal .gr-two button{min-width:0;min-height:68px;margin:0;padding:6px 8px 2px;border:0;border-radius:14px;background:var(--sun);color:var(--dye);box-shadow:0 5px 0 var(--sund);font:800 20px/1.1 var(--title-font)}
+#modal .gr-two button:active{transform:translateY(4px);box-shadow:0 1px 0 var(--sund)}
+@media(min-aspect-ratio:1/1) and (max-height:520px){#modal .gr-rest{grid-template-columns:120px minmax(0,1fr);text-align:left;align-items:center}.gr-pip{width:112px;height:112px}.gr-pip>*{width:98px!important;height:98px!important}#modal .sh-sheet .gr-rest h2{text-align:left}.gr-two{grid-column:1/-1}}
+/* The quiet end: Pip, a line, and nothing that calls. */
+#modal .gr-end{display:grid;place-content:center;justify-items:center;gap:16px;width:100%;min-height:100svh;margin:0;padding:24px;border:0;border-radius:0;background:#241a2b;color:#fff8ea;box-shadow:none;text-align:center;cursor:pointer}
+.gr-end .gr-pip{background:#35273d}.gr-moon{position:absolute;right:16%;top:12%;width:54px;height:54px;border-radius:50%;box-shadow:inset -14px -6px 0 0 #ffe09a}
+.gr-end b{font:800 clamp(24px,7vw,32px)/1.15 var(--title-font);text-wrap:balance}.gr-end small{font:700 16px/1.3 var(--copy-font);color:#e6d8e4}

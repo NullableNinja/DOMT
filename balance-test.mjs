@@ -4,6 +4,8 @@ import {Worker,isMainThread,parentPort,workerData} from 'node:worker_threads';
 import {writeFileSync} from 'node:fs';
 import {makeLevel,move,copy} from './dist/engine.mjs';
 import {policy,actionTime} from './play-policy.mjs';
+import {watch} from './goal-pace.mjs';
+import {kidPlay} from './kid.mjs';
 import assert from 'node:assert/strict';
 const start=performance.now();
 if(isMainThread){
@@ -29,7 +31,7 @@ if(isMainThread){
   b.moves+=2;b.initialMoves=b.moves;const moves=b.moves;
   if(workerData.cap)b.moves=b.initialMoves=workerData.cap;
   for(let k=0;k<workerData.runs;k++){
-   let s=copy(b),time=0,signature=0;
+   let s=copy(b),time=0,signature=0;const seen=watch(s);
    const bot=policy(Math.imul(2654435761,k+10001)^Math.imul(374761393,level));
    while(s.status==='playing'){
     const m=bot.choose(s),{a,b}=m;
@@ -45,10 +47,14 @@ if(isMainThread){
      assert.equal(actionTime(m,r),actionTime(m,full));
     }
     if(follow&&s.tiles[b]?.p===follow)s.followUp=b;
-    time+=actionTime(m,r);
+    time+=actionTime(m,r);seen.step(s);
    }
-   rows.push([s.status==='won'?1:0,s.turn,Math.round(time*100)/100,s.initialMoves-s.moves,signature]);
+   // Last: whether the game got stuck near its end, or spent long on the last two pieces, and its idle moves. See goal-pace.mjs.
+   rows.push([s.status==='won'?1:0,s.turn,Math.round(time*100)/100,s.initialMoves-s.moves,signature,seen.ending()]);
   }
-  parentPort.postMessage({level,moves,shape:b.shape,recipe:b.recipe,rows});
+  // And a child, half as often. Bosses have players of their own, see tune-bosses.mjs.
+  const n=b.boss===null?Math.ceil(workerData.runs/2):0;let kid=0;
+  for(let k=0;k<n;k++)kid+=kidPlay(b,Math.imul(2654435761,k+40001)^Math.imul(374761393,level),k).won/n;
+  parentPort.postMessage({level,moves,shape:b.shape,recipe:b.recipe,rows,...(n?{kid}:{})});
  }
 }

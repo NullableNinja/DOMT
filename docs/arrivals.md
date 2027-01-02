@@ -53,7 +53,7 @@ To add a volume, put its rules in `volumeRules` and ask `castOf(level)` which ol
 
 ## In three steps
 
-Each can be merged alone. Levels 1–300 come first, then 301–1,000, then 1,001–3,000. `SETTLED` in `dist/arrivals.mjs` says how far the new boards go. Past it the older boards carry on, and a rule the player has not met still gets its card the first time it appears. Until the second step is in, a new player who passes level 300 therefore meets about ten older rules over the next hundred levels.
+Each can be merged alone. Levels 1–300 come first, then 301–1,000, then 1,001–2,000, then 2,001–3,000. `SETTLED` in `dist/arrivals.mjs` says how far the new boards go. Past it the older boards carry on, and a rule the player has not met still gets its card the first time it appears. The first two steps are in ([301–1,000](plan-301-1000.md)). The third goes out in two halves ([1,001–3,000](plan-1001-3000.md)): 1,001–2,000 is built, 2,001–3,000 is not. Until it is, a new player who passes level 2,000 meets two new rules in ten levels and nine in a hundred. `newcomer-test.mjs` counts them.
 
 ## The page, as built
 
@@ -78,6 +78,7 @@ Written by `node arrivals-report.mjs`.
 | 9 | Free rocket | power |
 | 10 | The first boss | boss |
 | 11 | Payday | feature |
+| 11 | Headquarters | feature |
 | 12 | Bubble wrap | rule |
 | 13 | Punch clock | feature |
 | 16 | Stamps | feature |
@@ -93,7 +94,6 @@ Written by `node arrivals-report.mjs`.
 | 53 | Super Confetti | feature |
 | 58 | Sixth piece | piece |
 | 62 | Pneumatic mailbox | rule |
-| 68 | Headquarters | feature |
 | 74 | Free kite | power |
 | 80 | Color changes | boss |
 | 84 | Paper slime | rule |
@@ -197,6 +197,76 @@ Written by `node arrivals-report.mjs`.
 | 271–280 | 5 | Moving strip, Paper slime, Packing tape, Copy machine, Stitched seams |
 | 281–290 | 6 | Moving strip, Cardboard crate, Petty cash safe, Frozen paper, Ink blot |
 | 291–300 | 5 | Moving strip, Cardboard crate, Petty cash safe, Frozen paper, Ink blot |
+| 301–310 | 6 | Bubble wrap, Pneumatic mailbox, Parcels, Stitched seams, Paper slime, Copy machine |
+| 311–320 | 6 | Bubble wrap, Pneumatic mailbox, Parcels, Stitched seams, Paper slime, Copy machine |
+| 321–330 | 6 | Desk lamp, Cardboard crate, Packing tape, Moving strip, Petty cash safe, Ink blot |
+| 331–340 | 6 | Desk lamp, Cardboard crate, Packing tape, Moving strip, Petty cash safe, Ink blot |
+| 341–350 | 6 | Desk lamp, Frozen paper, Copy machine, Pneumatic mailbox, Bubble wrap, Stitched seams |
+| 351–360 | 7 | Desk lamp, Frozen paper, Copy machine, Pneumatic mailbox, Bubble wrap, Stitched seams |
+| 361–370 | 5 | Tool parcel, Paper slime, Parcels, Ink blot, Petty cash safe, Packing tape |
+| 371–380 | 6 | Tool parcel, Paper slime, Parcels, Ink blot, Petty cash safe, Packing tape |
+| 381–390 | 7 | Tool parcel, Cardboard crate, Moving strip, Stitched seams, Desk lamp, Copy machine |
+| 391–400 | 6 | Tool parcel, Cardboard crate, Moving strip, Stitched seams, Desk lamp, Copy machine |
+| 401–410 | 6 | Frozen paper, Pneumatic mailbox, Bubble wrap, Petty cash safe, Ink blot, Paper slime |
+| 411–420 | 7 | Frozen paper, Pneumatic mailbox, Bubble wrap, Petty cash safe, Ink blot, Paper slime |
+| 421–430 | 6 | Secret pocket, Cardboard crate, Packing tape, Tool parcel, Stitched seams, Desk lamp |
+| 431–440 | 6 | Secret pocket, Cardboard crate, Packing tape, Tool parcel, Stitched seams, Desk lamp |
+| 441–450 | 6 | Secret pocket, Paper slime, Copy machine, Petty cash safe, Frozen paper, Ink blot |
+| 451–460 | 7 | Secret pocket, Paper slime, Copy machine, Petty cash safe, Frozen paper, Ink blot |
+| 461–470 | 6 | Bubble wrap, Parcels, Pneumatic mailbox, Desk lamp, Packing tape, Cardboard crate |
+| 471–480 | 6 | Bubble wrap, Parcels, Pneumatic mailbox, Desk lamp, Packing tape, Cardboard crate |
+| 481–490 | 7 | Overdue memo, Frozen paper, Moving strip, Tool parcel, Stitched seams, Ink blot |
+| 491–500 | 6 | Overdue memo, Frozen paper, Moving strip, Tool parcel, Stitched seams, Ink blot |
+| 501–510 | 6 | Overdue memo, Paper slime, Secret pocket, Petty cash safe, Copy machine, Desk lamp |
+| 511–520 | 7 | Overdue memo, Paper slime, Secret pocket, Petty cash safe, Copy machine, Desk lamp |
+| 521–530 | 5 | Turning gravity, Cardboard crate, Packing tape, Pneumatic mailbox, Bubble wrap, Tool parcel |
+| 531–540 | 6 | Turning gravity, Cardboard crate, Packing tape, Pneumatic mailbox, Bubble wrap, Tool parcel |
+| 541–550 | 6 | Turning gravity, Frozen paper, Ink blot, Moving strip, Paper slime, Overdue memo |
+| 551–560 | 7 | Turning gravity, Frozen paper, Ink blot, Moving strip, Paper slime, Overdue memo |
+| 561–570 | 6 | Cardboard crate, Parcels, Stitched seams, Desk lamp, Petty cash safe, Copy machine |
+| 571–580 | 6 | Cardboard crate, Parcels, Stitched seams, Desk lamp, Petty cash safe, Copy machine |
+| 581–590 | 7 | Glue, Bubble wrap, Secret pocket, Tool parcel, Pneumatic mailbox, Overdue memo |
+| 591–600 | 6 | Glue, Bubble wrap, Secret pocket, Tool parcel, Pneumatic mailbox, Overdue memo |
+| 601–610 | 6 | Glue, Turning gravity, Ink blot, Moving strip, Paper slime, Desk lamp |
+| 611–620 | 6 | Glue, Turning gravity, Ink blot, Moving strip, Paper slime, Desk lamp |
+| 621–630 | 6 | Foil seal, Frozen paper, Stitched seams, Parcels, Petty cash safe, Copy machine |
+| 631–640 | 6 | Foil seal, Frozen paper, Stitched seams, Parcels, Petty cash safe, Copy machine |
+| 641–650 | 6 | Foil seal, Cardboard crate, Packing tape, Overdue memo, Tool parcel, Pneumatic mailbox |
+| 651–660 | 6 | Foil seal, Cardboard crate, Packing tape, Overdue memo, Tool parcel, Pneumatic mailbox |
+| 661–670 | 6 | Bubble wrap, Secret pocket, Turning gravity, Ink blot, Glue, Paper slime |
+| 671–680 | 6 | Bubble wrap, Secret pocket, Turning gravity, Ink blot, Glue, Paper slime |
+| 681–690 | 6 | Corrugated wall, Frozen paper, Moving strip, Desk lamp, Stitched seams, Petty cash safe |
+| 691–700 | 6 | Corrugated wall, Frozen paper, Moving strip, Desk lamp, Stitched seams, Petty cash safe |
+| 701–710 | 6 | Corrugated wall, Ink blot, Copy machine, Parcels, Foil seal, Overdue memo |
+| 711–720 | 7 | Corrugated wall, Ink blot, Copy machine, Parcels, Foil seal, Overdue memo |
+| 721–730 | 6 | Cardboard crate, Tool parcel, Pneumatic mailbox, Packing tape, Turning gravity, Bubble wrap |
+| 731–740 | 6 | Cardboard crate, Tool parcel, Pneumatic mailbox, Packing tape, Turning gravity, Bubble wrap |
+| 741–750 | 6 | Foldgates, Glue, Paper slime, Stitched seams, Desk lamp, Petty cash safe |
+| 751–760 | 7 | Foldgates, Glue, Paper slime, Stitched seams, Desk lamp, Petty cash safe |
+| 761–770 | 6 | Foldgates, Frozen paper, Foil seal, Overdue memo, Copy machine, Corrugated wall |
+| 771–780 | 6 | Foldgates, Frozen paper, Foil seal, Overdue memo, Copy machine, Corrugated wall |
+| 781–790 | 7 | Ink blot, Secret pocket, Turning gravity, Tool parcel, Pneumatic mailbox, Bubble wrap |
+| 791–800 | 6 | Ink blot, Secret pocket, Turning gravity, Tool parcel, Pneumatic mailbox, Bubble wrap |
+| 801–810 | 6 | Ribbon, Cardboard crate, Moving strip, Packing tape, Stitched seams, Paper slime |
+| 811–820 | 6 | Ribbon, Cardboard crate, Moving strip, Packing tape, Stitched seams, Paper slime |
+| 821–830 | 6 | Ribbon, Parcels, Desk lamp, Petty cash safe, Glue, Foil seal |
+| 831–840 | 6 | Ribbon, Parcels, Desk lamp, Petty cash safe, Glue, Foil seal |
+| 841–850 | 5 | Scorch, Frozen paper, Corrugated wall, Foldgates, Overdue memo, Copy machine |
+| 851–860 | 7 | Scorch, Frozen paper, Corrugated wall, Foldgates, Overdue memo, Copy machine |
+| 861–870 | 6 | Scorch, Bubble wrap, Secret pocket, Turning gravity, Tool parcel, Pneumatic mailbox |
+| 871–880 | 6 | Scorch, Bubble wrap, Secret pocket, Turning gravity, Tool parcel, Pneumatic mailbox |
+| 881–890 | 6 | Ink blot, Packing tape, Cardboard crate, Moving strip, Stitched seams, Paper slime |
+| 891–900 | 6 | Ink blot, Packing tape, Cardboard crate, Moving strip, Stitched seams, Paper slime |
+| 901–910 | 6 | Sealed letter, Glue, Parcels, Ribbon, Foil seal, Desk lamp |
+| 911–920 | 6 | Sealed letter, Glue, Parcels, Ribbon, Foil seal, Desk lamp |
+| 921–930 | 7 | Sealed letter, Frozen paper, Petty cash safe, Foldgates, Overdue memo, Copy machine |
+| 931–940 | 6 | Sealed letter, Frozen paper, Petty cash safe, Foldgates, Overdue memo, Copy machine |
+| 941–950 | 5 | Paperwork, Bubble wrap, Corrugated wall, Scorch, Turning gravity, Tool parcel |
+| 951–960 | 7 | Paperwork, Bubble wrap, Corrugated wall, Scorch, Turning gravity, Tool parcel |
+| 961–970 | 6 | Paperwork, Pneumatic mailbox, Secret pocket, Ink blot, Stitched seams, Paper slime |
+| 971–980 | 6 | Paperwork, Pneumatic mailbox, Secret pocket, Ink blot, Stitched seams, Paper slime |
+| 981–990 | 6 | Cardboard crate, Moving strip, Packing tape, Ribbon, Foil seal, Desk lamp |
+| 991–1000 | 6 | Cardboard crate, Moving strip, Packing tape, Ribbon, Foil seal, Desk lamp |
 
 | Coworker | Joins | Rank 2, a new line | Rank 3, another look | Rank 5, more to say | Rank 8, gold portrait |
 | --- | ---: | ---: | ---: | ---: | ---: |

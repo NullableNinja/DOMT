@@ -1,0 +1,26 @@
+// The grown-ups' corner with three players in a real browser: whose limit it is, and that it counts for the child.
+//   NODE_PATH=$(npm root -g) node tools/corner-check.cjs [folder for screenshots]
+const L=require('./speed/lib.cjs'),assert=require('assert'),path=require('path'),out=process.argv[2],BEN='benbenbe',MIA='miamiami';
+const grp=g=>JSON.stringify({group:g,by:g==='child'?'adult':'self',terms:'2027-01',ok:[],met:'keeps-1',day:99999});
+const seed=([on,BEN,MIA,g,c,t,large,theme,many])=>{const put=(k,v)=>localStorage[k]??=v,s=JSON.parse(localStorage['unfolded-save-v1']);s.settings.large=large;s.settings.theme=theme;localStorage['unfolded-save-v1']=JSON.stringify(s);
+ put('unfolded-save-v1~'+BEN,JSON.stringify({...s,highest:2,stars:{1:3}}));put('unfolded-save-v1~'+MIA,JSON.stringify({...s,highest:9}));put('unfolded-save-v1~'+BEN+'-sync-v1',JSON.stringify({account:'x',revision:4,time:5,hash:'a'.repeat(64)}));
+ put('unfolded-save-v1-age-v1',g);put('unfolded-save-v1~'+BEN+'-age-v1',c);put('unfolded-save-v1~'+MIA+'-age-v1',t);
+ const more=many?[['cccccccc',5,'Wolfeschlegel'],['dddddddd',6,''],['eeeeeeee',8,'Jo']].map(([id,face,name])=>{put('unfolded-save-v1~'+id,JSON.stringify(s));put('unfolded-save-v1~'+id+'-age-v1',g);return {id,face,name,at:4}}):[];
+ put('unfolded-people-v1',JSON.stringify({v:1,on,seen:Date.now(),people:[{id:'first',face:0,name:'Mum',at:1},{id:MIA,face:3,name:'Mia',at:2},{id:BEN,face:1,name:'Ben',at:3},...more]}))};
+const open=async(w,o)=>{const p=await L.page(w,40,{noAge:true,noGoto:true,theme:o.theme||'dark',w:o.w,h:o.h});await p.addInitScript(seed,[o.on||'first',BEN,MIA,grp('grown'),grp('child'),grp('teen'),!!o.large,o.theme||'dark',!!o.many]);await p.goto(w.url);await p.waitForSelector('.hm-play');await L.clear(p);return p};
+const corner=async p=>{await p.click('[data-action=settings]');await p.click('#modal [data-action=gr-open]')};
+const fits=p=>p.evaluate(()=>{const o=[],d=document.querySelector('#modal .gr-dialog'),x=d.querySelector('.close').getBoundingClientRect();if(d.scrollWidth>d.clientWidth+1)o.push('too wide');const h=d.querySelector('h2').getBoundingClientRect();if(h.right>x.left&&h.bottom>x.top)o.push('title under x');for(const b of d.querySelectorAll('.gr-who button,.gr-limits button')){const r=b.getBoundingClientRect();if(r.width<44||r.height<44)o.push(b.textContent+' '+Math.round(r.width)+'x'+Math.round(r.height));if(b.scrollWidth>b.clientWidth+1)o.push(b.textContent+' spills')}return o});
+(async()=>{const w=await L.start();let bad=0;const tell=(n,f)=>f().then(()=>console.log('ok  ',n),e=>{bad++;console.log('FAIL',n,e.message.slice(0,400))});
+ await tell('a grown-up sets the time for the child, and it counts there only',async()=>{const p=await open(w,{w:768,h:1024});await corner(p);
+  assert.match(await p.textContent('#grTime'),/Play time for Ben/);const disk=()=>p.evaluate(()=>({...localStorage})),a=await disk();await p.click('.gr-limits [data-id="15"]');const b=await disk();
+  assert.deepEqual(Object.keys(b).filter(k=>a[k]!==b[k]),['unfolded-playtime-v1~'+BEN]);assert.equal(await p.evaluate(()=>document.activeElement.textContent),'15 min');
+  await p.click('.gr-who [data-id=first]');assert.match(await p.textContent('#grTime'),/for Mum/);assert.equal(await p.textContent('.gr-limits [aria-pressed=true]'),'Off');
+  await p.click('#modal [data-action=close]');
+  // Fifteen minutes of playing are written down, then Ben plays.
+  await p.evaluate(k=>{const r=JSON.parse(localStorage[k]);for(const d in r.days)r.days[d]=900;localStorage[k]=JSON.stringify(r)},'unfolded-playtime-v1~'+BEN);
+  await p.click('.hm-play');await p.waitForSelector('.cell:not(.hole)');assert.equal(await p.locator('[data-rest]').count(),0,'Mum plays on');await p.goto(w.url+'?2');await p.waitForSelector('.hm-play');await L.clear(p);
+  await p.click('.pp-me');const l=p.waitForEvent('load');await p.click('.pp-card[data-id='+BEN+']');await l;await p.waitForSelector('.hm-play');await p.waitForTimeout(600);if(!await p.locator('[data-rest]').count()){await L.clear(p);await p.click('.hm-play')}await p.waitForSelector('[data-rest]');assert.match(await p.textContent('[data-rest]'),/15 minutes you picked/);
+  assert.deepEqual(p.err.filter(e=>!/Failed to load/.test(e)),[])});
+ await tell('the child meets the sum first and then sees everybody',async()=>{const p=await open(w,{w:393,h:852,on:BEN});await corner(p);assert.equal(await p.locator('.gr-who').count(),0);const [,x,y]=(await p.textContent('[data-gate] label')).match(/(\d+) × (\d+)/);await p.fill('#grSum',String(x*y));await p.click('[data-gate] [type=submit]');assert.match(await p.textContent('#grTime'),/for Ben/);assert.equal(await p.locator('.gr-who button').count(),3)});
+ for(const [W,H] of [[320,568],[393,852],[568,320],[768,1024]])for(const large of [false,true])for(const many of [false,true])await tell([W+'x'+H,large?'large text':'',many?'six':'three'].join(' '),async()=>{const theme=large?'light':'dark',p=await open(w,{w:W,h:H,large,theme,many});await corner(p);assert.deepEqual(await fits(p),[]);if(out)await p.screenshot({path:path.join(out,['corner',W,large?'large':'',many?'six':''].filter(Boolean).join('-')+'.png')});await p.context().close()});
+ await w.b.close();process.exit(bad?1:0)})();

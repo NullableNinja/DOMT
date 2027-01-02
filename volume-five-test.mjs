@@ -16,6 +16,7 @@ import {trainPlans} from './dist/train-budgets.mjs';
 import {futureBoard,conceptHint,conceptStatus,afterConceptMove} from './dist/futures.mjs';
 import {describeGoals,scenarioName} from './dist/objectives.mjs';
 import {init,today,prepBoard,finishBoard,CHAPTERS} from './dist/progress.mjs';
+import {bossAt} from './dist/boss-order.mjs';
 import {BOSSES,REGIONS,VOLUMES,bossFor} from './dist/office.mjs';
 import {bands,summary} from './level-targets.mjs';
 import {kindOf} from './calibrate-train.mjs';
@@ -43,10 +44,10 @@ const swaps=s=>legalMoves(s).filter(m=>m.a!==m.b);
 const own=(s,n)=>CAMPAIGN.flatMap((c,k)=>k>=4000&&c.fastener===s?[k+1]:[]).slice(0,n);
 
 /* Bosses by their plain sheet: the marks come on top (tune-bosses.mjs).
-   Cases 301–3,000 are the released ones and 3,001–4,000 are the Print Shop’s, with the volume open or closed. */
-const RELEASED='6d07324fabacf52a6cbcbed2d5324dc6efb3a141afe87689416c748b993e0509';
+   Cases 2,001–3,000 are the released ones and 3,001–4,000 are the Print Shop’s, with the volume open or closed. */
+const RELEASED='2f94ddd1a81e97bf73ffb42539328de1d59b17f0a2a07b2d33d9cf550c137a12';
 const hash=(from,to)=>{const h=createHash('sha256');for(let l=from;l<=to;l++){const s=makeLevel(l,0,{tune:false});delete s.aims;h.update(JSON.stringify(s))}return h.digest('hex')};
-assert.equal(hash(301,3000),RELEASED,'A released case changed');
+assert.equal(hash(2001,3000),RELEASED,'A released case changed');
 // Without the preview the long file deals these levels until the last budget is in.
 const ready=trainPlans.every(row=>!row.endsWith(' -'));
 for(const four of [true,false]){
@@ -56,7 +57,7 @@ for(const four of [true,false]){
   const {CHAPTERS}=await import('./dist/progress.mjs');const {VOLUMES}=await import('./dist/office.mjs');const {CAMPAIGN_BONUSES}=await import('./dist/bonus.mjs');const {SCENES}=await import('./dist/redline-story.mjs');
   const {createHash}=await import('node:crypto');
   const hash=(from,to)=>{const h=createHash('sha256');for(let l=from;l<=to;l++){const s=makeLevel(l,0,{tune:false});delete s.aims;h.update(JSON.stringify(s))}return h.digest('hex')};
-  console.log(JSON.stringify({length:CAMPAIGN_LENGTH,shapes:SHAPES.length,chapters:CHAPTERS.length,volumes:VOLUMES.length,bonuses:CAMPAIGN_BONUSES,scenes:SCENES.length,old:hash(301,3000),press:hash(3001,4000),finale:makeLevel(5000).finale}));`],{cwd:new URL('.',import.meta.url),encoding:'utf8'}));
+  console.log(JSON.stringify({length:CAMPAIGN_LENGTH,shapes:SHAPES.length,chapters:CHAPTERS.length,volumes:VOLUMES.length,bonuses:CAMPAIGN_BONUSES,scenes:SCENES.length,old:hash(2001,3000),press:hash(3001,4000),finale:makeLevel(5000).finale}));`],{cwd:new URL('.',import.meta.url),encoding:'utf8'}));
  assert.equal(out.old,RELEASED);
  if(four)assert.equal(out.press,hash(3001,4000),'The train moved a Print Shop case');
  // The train never leaves before the Print Shop has opened.
@@ -301,7 +302,7 @@ for(const [text,chapter] of lines){
 }
 for(let c=401;c<=500;c++){
  const level=c*10,s=makeLevel(level),boss=bossFor(s);
- assert.equal(boss.name,BOSSES[(c-1)%30].name);assert.equal(boss.defeat,CHAPTERS[c-1].end);
+ assert.equal(boss.name,BOSSES[bossAt(c*10)].name);assert.equal(boss.defeat,CHAPTERS[c-1].end);
  if(boss.rival)assert.ok(SCENES.some(x=>x.level===level&&boss.title.endsWith('Review '+x.title.match(/\d+/)[0])),'No review at '+level);
 }
 assert.ok(makeLevel(5000).finale&&!makeLevel(4990).finale);assert.match(CHAPTERS[449].end,/Case 4,500 filed/);assert.match(CHAPTERS[499].end,/Case 5,000 filed/);

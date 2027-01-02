@@ -29,6 +29,8 @@ const SETS={
  // Players who had no part in choosing the numbers.
  players:()=>[...each([0,3,5,22,23],FROM,2,{name:'new',bot:'random',one:true}),...each([0,4,12,22],FROM,3,{name:'new',bot:'weak'}),
   ...each([0,4,5,12,16,22,23,18],FROM,2,{name:'new',bot:'casual'}),...each([0,5,22],FROM,1,{name:'new',bot:'careful'})],
+ // Children, who learn by trying: how many need a fifth try, with Pip's help after losses. See kid.mjs.
+ kids:()=>each([0,3,5,22,12],FROM,2,{name:'new',bot:'child'}),
  // Starting powers on first tries: a boost's Popper, and three bought ones.
  // A warm cup on every new level, and power-ups brought along, both through the game's own rules.
  help:()=>[['cocoa',true,0],['1 brought',false,1],['cocoa + 1 brought',true,1],['2 brought',false,2]].flatMap(([n,warm,bring])=>each([0,5,22],[101,701,2901,3501],1,{name:'new + '+n,bot:'usual',warm,bring})),
@@ -53,6 +55,7 @@ function player(G,kind,seed){
  if(kind==='random')return any;
  if(kind==='weak')return s=>r()<.35?any(s):p.choose(s);
  if(kind==='usual')return s=>p.choose(s);
+ if(kind==='child'){const c=G.child(seed);return s=>c.choose(s)}
  const miss=kind==='casual'?.6:.1;
  const look=x=>(x.status==='won'?500:0)+x.goals.reduce((v,g)=>v+g.done/g.total*40,0)-x.obstacles.reduce((v,o)=>v+(o?.type==='permit'?o.hp*4:o?.goal?o.hp*2:o?.3:0),0)-(x.boss!==null?x.bossHP*.5:0)+x.tiles.reduce((v,t)=>v+(t?.p?1.6:0),0);
  return s=>{
@@ -78,7 +81,7 @@ async function career(j,write){
    const k=G.skillOf?G.skillOf(b):null,tool=k?.tool||G.GIFTS[j.staff][1],need=k?.cost||G.GIFTS[j.staff][2],once=!!k?.once;
    while(b.status==='playing'){
     let m,booster=null;
-    if(!j.noSkill&&(b.charge||0)>=need&&!(once&&b.uses)){const i=aim(G,b,tool);if(i>=0){booster=tool;m={a:i,b:i}}}
+    if(!j.noSkill&&(b.charge||0)>=need&&!(once&&b.uses)){const i=j.bot==='child'&&((b.turn*7919+b.rng)>>>0)%10<6?((b.rng>>>7)%b.tiles.length):aim(G,b,tool);if(i>=0){booster=tool;m={a:i,b:i}}}
     m??=pick(b);
     let q=G.move(b,m.a,m.b,{booster,measure:true});
     if(!q.valid&&booster){booster=null;m=pick(b);q=G.move(b,m.a,m.b,{measure:true})}
@@ -139,6 +142,7 @@ async function read(){
    for(const [kind,l] of group(list,r=>COMP[r.staff].tool))check('first tries with '+kind,sum(l).first,82,92);
   }
   if(who==='new · random')check('random swaps',x.first,0,45);
+  if(who==='new · child')check('children who need a fifth try',pc(list.filter(r=>r.tries>4||r.stuck).length,list.length),0,2);
   if(who==='new · weak'){check('weak player through in three tries',x.three,90,100);check('weak player stuck after eight tries',x.stuck,0,0)}
   if(who==='new · casual')check('casual player, first tries',x.first,75,92);
   if(who.startsWith('new + cocoa ·'))check('with cocoa',x.first,82,94);

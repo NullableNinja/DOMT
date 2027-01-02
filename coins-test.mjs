@@ -1,6 +1,7 @@
 // Coin pieces are marks only. Each level here is played twice, with and without them,
 // by the tuning player. Every board, goal, hint and random number has to agree.
 // node coins-test.mjs [step] [plays] widens the sample.
+import {spareMoves} from './dist/spare-coins.mjs';
 import assert from 'node:assert/strict';
 import {makeLevel,move,legalMoves,ideas,finale,CAMPAIGN_LENGTH,shuffleBoard,canShuffle,bookFolds} from './dist/engine.mjs';
 import {markCoins,collectCoins,COIN_PIECES,COIN_WORTH,PURSE_CAP,FIRST_COINS} from './dist/coins.mjs';
@@ -46,7 +47,7 @@ const count=b=>b.tiles.filter(t=>t?.coin).length;
  b.purse=9;b.status='lost';finishBoard(s,b);assert.equal(s.coins,100);
  const again=deal(s,40);assert.equal(again.purse,undefined);assert.equal(count(again),COIN_PIECES);
  again.purse=9;again.status='won';again.boss=null;finishBoard(s,again);
- assert.equal(again.reward,25+starsFor(again)*10+(again.winBonus||0)+9);
+ assert.equal(again.reward,25+starsFor(again)*10+(again.winBonus||0)+9+spareMoves(again));
  const total=s.coins;finishBoard(s,again);assert.equal(s.coins,total);
  assert.equal(count(deal(s,40,'replay')),0);
 }

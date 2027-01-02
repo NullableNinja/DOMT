@@ -1,0 +1,31 @@
+/* The loading screen stands here in full, so it needs no other file. It is not there at all for the first 0.3 seconds. */
+html{background:#241a2b}html[data-theme=light]{background:#f0dcb8}
+#fold{position:fixed;inset:0;z-index:9999;display:grid;place-content:center;justify-items:center;gap:14px;padding:16px;background:#241a2b;color:#fff8ea;font:800 18px/1.3 Nunito,ui-rounded,system-ui,sans-serif;text-align:center}
+#fold:not(.up){display:none}
+[data-theme=light] #fold{background:#f0dcb8;color:#2e1d2f}
+#fold p{margin:0}
+.fold-bar{width:min(230px,70vw);height:16px;padding:3px;border-radius:4px;background:#fff2d4;box-shadow:0 3px 0 #cdb787;transform:rotate(-1deg);box-sizing:border-box}
+.fold-bar i{display:block;height:100%;border-radius:2px;background:#d8343c;transform:scaleX(0);transform-origin:0 0;will-change:transform}
+#fold button{min-height:52px;padding:4px 30px 0;border:0;border-radius:14px;background:#d8343c;color:#fff;box-shadow:0 5px 0 #9f1f2f;font:800 20px/1 Grandstander,ui-rounded,system-ui,sans-serif}
+#fold.stuck :is(.fold-bar,.fold-pip),#fold:not(.stuck,.slow) :is(button,.fold-why){display:none}
+/* How to make one of the powers this player has met: pieces, an arrow, what comes out. */
+#fold .fold-name{font:900 clamp(34px,10.5vw,54px)/1 Grandstander,ui-rounded,system-ui,sans-serif;text-wrap:balance}
+.fold-how{display:flex;align-items:center;gap:20px;margin:22px 0 26px}
+.fold-how svg{display:block;overflow:visible}
+.fold-how .fold-grid{display:grid;gap:5px}
+.fold-grid b{width:var(--c);height:var(--c);border-radius:7px;background:#ffffff17}[data-theme=light] .fold-grid b{background:#2e1d2f1f}.fold-grid b:empty{visibility:hidden}
+#fold:has(.fold-how>*) .fold-pip,#fold.stuck :is(.fold-name,.fold-how),.fold-how:empty,.fold-name:empty{display:none}
+@media(max-width:360px){.fold-how{gap:10px}.fold-how>svg{width:72px;height:72px}.fold-how>svg:nth-of-type(1){width:28px}}
+@media(max-height:480px){.fold-how{margin:6px 0 10px}}
+/* Flaps of paper, each on a layer of its own. They turn over the line they are folded on and keep moving while the game is being read. */
+.fold-pip{position:relative;width:200px;height:182px}
+.fold-pip i{position:absolute;inset:0}
+.f-top{transform-origin:0 80px;transform:scaleY(-1)}.f-l,.f-r{transform-origin:0 80px}.f-cheek{transform-origin:100px 176px}.f-face{transform-origin:100px 106px}
+@media(prefers-reduced-motion:no-preference){html:not([data-calm]) .fold-pip [class]{animation:3.2s infinite both cubic-bezier(.5,0,.3,1)}
+html:not([data-calm]) .fold-pip .f-top{animation-name:f-top}html:not([data-calm]) .fold-pip .f-l{animation-name:f-l}html:not([data-calm]) .fold-pip .f-r{animation-name:f-r}
+html:not([data-calm]) .fold-pip .f-cheek{animation-name:f-cheek}html:not([data-calm]) .fold-pip .f-face{animation-name:f-face}}
+@keyframes f-top{0%,8%{transform:scaleY(1)}22%,92%{transform:scaleY(-1)}100%{transform:scaleY(1)}}
+@keyframes f-l{0%,22%{transform:scaleY(-.9)}34%,88%{transform:scaleY(1)}96%,100%{transform:scaleY(-.9)}}
+@keyframes f-r{0%,28%{transform:scaleY(-.9)}40%,88%{transform:scaleY(1)}96%,100%{transform:scaleY(-.9)}}
+@keyframes f-cheek{0%,38%{transform:scale(0)}50%,86%{transform:scale(1)}94%,100%{transform:scale(0)}}
+@keyframes f-face{0%,50%{transform:scale(0)}56%{transform:scale(1.15)}60%,70%{transform:scale(1)}72%{transform:scaleY(.1)}74%,85%{transform:scale(1)}92%,100%{transform:scale(0)}}

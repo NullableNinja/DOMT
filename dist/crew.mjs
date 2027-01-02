@@ -14,6 +14,8 @@
 // Anything new takes a place under 2 or 3. It never adds moves to a first try.
 // sim/measure.mjs measures all of this.
 import {COMP,EQUIPMENT,officeStatus} from './office.mjs';
+import {mateOf,bossWith} from './boss-order.mjs';
+import {recast} from './curriculum.mjs';
 export const HELP={moves:2,uses:1,places:2};
 // Not a first try: the level is already beaten, or this player has just lost it.
 const again=(s,b)=>!!s.stars[b.level]||s.benefits?.help.level===b.level&&s.benefits.help.losses>0;
@@ -23,7 +25,11 @@ export function helpFor(s,b){
   charge:(key?3:0)+(modem?5:0),perMove:cards?2:0,coins:mate.scraps+(roll?10:0)};
 }
 // Puts a coworker on a board that has not been played yet.
-export function onDuty(b,partner){return Object.assign(b,{partner,charge:0,uses:0,once:true})}
+// If the boss is that same coworker, somebody else stands in for them.
+export function onDuty(b,partner){
+ Object.assign(b,{partner,charge:0,uses:0,once:true});
+ return recast(b,bossWith(b,partner));
+}
 // A board that was already in play when the rules changed has no `once`. It keeps the tool, the
 // price and the refills it started with until it is finished.
 const BEFORE='cut18 cross42 cut12 prism55 prism40 cross50 cross36 prism46 cut10 cross44 prism51 cut25 cross32 cut14 prism37 cross28 cut11 prism47 cross40 cross29 cut16 cross38 prism59 prism44'.split(' ').map(x=>[x.replace(/\d+/,''),+x.replace(/\D+/,'')]);
@@ -59,9 +65,11 @@ const MENDS={
 };
 // These need no aim. The first tap on the board sends them off.
 export const aimless=kind=>['mend','planes','pause'].includes(kind);
+// The coworker on duty is the boss today, so Pip has the skill.
+export const fillsIn=b=>mateOf(b)===(b.partner||0)?'':'Pip fills in for '+COMP[b.partner].name;
 // What pressing and holding the coworker says, with the rule that holds for this very board.
 export function skillTold(b){
- const k=skillOf(b),start=(COMP[b.partner]||COMP[0]).name+'’s skill. '+k.text+' ';
+ const k=skillOf(b),start=(fillsIn(b)||COMP[mateOf(b)].name+'’s skill')+'. '+k.text+' ';
  return {name:k.name,text:start+(spent(b)?'Used. It works again on the next level.':!k.once?'Free. Clear '+k.cost+' pieces to fill the bar again.':
   (ready(b)?'Ready. ':'Clear '+k.cost+' pieces to fill the bar. ')+'Takes 1 move, once per level.')};
 }

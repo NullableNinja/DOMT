@@ -101,7 +101,7 @@ body[data-page=play] #main{padding:0;margin:0;max-width:none;width:100%}
 .dk-tool{position:relative;flex:1;max-width:108px;min-width:0;min-height:80px;padding:6px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:0;border-radius:14px;background:var(--key);box-shadow:0 4px 0 var(--keyd),inset 0 0 0 1.5px var(--keyline);font:800 13px/1 var(--copy-font)}
 .dk-tool .folio-icon{font-size:36px}
 .dk-num{position:absolute;top:-6px;right:-3px;min-width:24px;height:24px;padding:0 6px;border-radius:12px;background:var(--sun);color:var(--dye);font:800 15px/24px var(--copy-font);text-align:center}
-.dk :is(.dk-tool,.dk-hint,.dk-round):active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--keyd)}
+.dk :is(.dk-tool,.dk-hint,.dk-round):active:not(:disabled),.dk .dk-top .on{transform:translateY(3px);box-shadow:0 1px 0 var(--keyd)}
 .dk :is(.dk-tool,.dk-hint,.dk-mate):disabled{cursor:default}.dk .dk-tool:disabled:has(.dk-num){opacity:.6}
 .dk-special{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center}
 #app .dk .dk-special :is(button){min-height:52px;flex:1;padding:8px 14px;border:0;border-radius:14px;background:var(--key);color:var(--on);box-shadow:0 4px 0 var(--keyd),inset 0 0 0 1.5px var(--keyline);font:800 15px/1.2 var(--copy-font)}
@@ -258,7 +258,7 @@ body[data-page=play] #main{padding:0;margin:0;max-width:none;width:100%}
 .dk-folder .dk-loot{justify-content:center}.dk-folder .dk-loot span{background:#ffe5b5}
 .dk-extras{display:flex;align-items:center;justify-content:center;gap:22px;margin:4px 0 6px}
 #modal .dk-ticket{display:flex;align-items:center;gap:12px;min-height:84px;width:auto;margin:0;padding:8px 16px;border:0;border-radius:6px;background:radial-gradient(circle at 0 50%,#0000 10px,var(--sun) 11px) left/51% 100% no-repeat,radial-gradient(circle at 100% 50%,#0000 10px,var(--sun) 11px) right/51% 100% no-repeat;color:var(--dye);filter:drop-shadow(0 4px 0 var(--sund));transform:rotate(-3deg);text-align:left;font-size:15px;font-weight:800}
-.dk-ticket b{display:block;font:800 27px/1 var(--title-font)}.dk-ticket span+span{padding-left:12px;border-left:2.5px dashed #8f4f12;text-align:center}
+.dk-ticket b{display:block;font:800 27px/1 var(--title-font)}.dk-ticket span:last-child{padding-left:12px;border-left:2.5px dashed #8f4f12;text-align:center}
 #modal .dk-post{position:relative;width:86px;margin:0;padding:0;border:0;background:none;color:var(--dye);transform:rotate(6deg);font-size:14px;font-weight:800;line-height:1.1}.dk-post .postage{display:block;width:76px;margin:0 auto 4px}
 #modal .dk-link{width:auto;min-height:44px;margin:0;padding:4px 20px;border:0;background:none;box-shadow:none;color:var(--dye);font-size:16px;font-weight:800;text-decoration:underline;text-underline-offset:3px}
 /* A column, not a grid: a sticky button cannot leave its own grid row. */

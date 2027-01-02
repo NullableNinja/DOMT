@@ -16,7 +16,8 @@ let mail={riders:()=>null,mailAims:()=>[],mailProgress:()=>0},press={},mill={};
 export const drafts={isDraft:()=>false,draftCard:()=>null,draftFirst:()=>false,draftLesson:s=>s};
 export const conceptRules={...fasteners},ruleBook={};
 onVolume(({n,rules})=>{
- if(!rules||rules.longBudgets)return;
+ // Volume 2 only brings drawings and scenes. Its rules are the first fasteners.
+ if(!rules||rules.longBudgets||n===2)return;
  if(n===3){mail=rules;Object.assign(conceptRules,mail.mailRules);Object.assign(ruleBook,mail.mailRules);return}
  if(n===4)press=rules;
  if(n===6)mill=rules;
@@ -67,4 +68,6 @@ export const markNudge=s=>bookOf(s)?.nudge?.(s)||'';
 export const ruleMarks=(s,i)=>(bookOf(s)?.marks||mail.mailMarks)(s,i);
 export const markIcon=s=>(bookOf(s)?.icon||mail.mailIcon)(s);
 export const markWindow=s=>(bookOf(s)?.window||mail.mailWindow)(s);
+// Puts right what an older version could leave on a saved board.
+export const mendMarks=b=>isMail(b)&&mail.mendMail?.(b);
 export const validMarks=b=>(bookOf(b)?.valid||mail.validMail)(b);

@@ -13,6 +13,8 @@ const header=(label,title,detail)=>`
   <div class="ct-register" aria-hidden="true">${tillArt()}</div>
  </header>`;
 const balance=save=>'<span class="ct-balance">'+pay(save.coins)+'<small>Balance</small></span>';
+// Numbers on a receipt that count up. See payoff.mjs.
+const sum=n=>'<span class="po-sum" data-count="'+n+'">'+amount(n)+'</span>';
 
 export function shopContent(save,BOOST,icon,purchase){
  const message=purchase
@@ -64,12 +66,12 @@ export function paydayReceipt(save,s,onward=''){
  const paid=practice?0:save.paydays?.[s.payday]??s.reward??s.loot;
  const total=practice?s.loot:paid;
  const name=paydayInfo(s.payday).name;
- return header(practice?'Payday practice':'Payday · '+caption(s.payday),practice?'Practice complete':total===COIN_CAP?'Full payout!':'Coins banked!',balance(save))+
+ return header(practice?'Payday practice':'Payday · '+caption(s.payday),practice?'Practice complete':total===COIN_CAP?'Full payout!':'Coins banked!',practice?balance(save):balance(save).replace(amount(save.coins),sum(save.coins)))+
   `<section class="ct-body">
    <div class="ct-slip">
     <div><strong>${name}</strong><span>${moves(s.turn??s.initialMoves??6)}</span></div>
-    <div class="ct-paid">${pay(total,practice?'':'+')}</div>
-    <div><span>${practice?'Practice only':'New balance'}</span><strong>${practice?'No payout':amount(save.coins)+' coins'}</strong></div>
+    <div class="ct-paid">${pay(total).replace(amount(total),'<span data-count="'+total+'" data-plus="'+(practice?'':'+')+'">'+(practice?'':'+')+amount(total)+'</span>')}</div>
+    <div><span>${practice?'Practice only':'New balance'}</span><strong>${practice?'No payout':sum(save.coins)+' coins'}</strong></div>
    </div>
    ${onward?action('path-next',onward):action('map','Back to the map')}
    <div class="ct-pair">${onward?action('map','Map','ct-next'):''}${action('shop','Supply shop','ct-next')}</div>

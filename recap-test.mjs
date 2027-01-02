@@ -5,12 +5,15 @@ const s={highest:28,coins:100,streak:2,stars:{28:3,29:2,30:1}},before=standing(s
 assert.equal(recap(s,before),null);
 assert.equal(recap({...s,coins:900},before),null);
 const three=recap({...s,highest:31,coins:160,streak:5},before);
-assert.deepEqual([three.won,three.stars,three.coins,three.was,three.streak,three.chapter],[3,6,60,2,5,3]);
-assert.match(recapSlip(three),/World 3 complete!/);assert.equal(recapSlip(three).match(/ fresh/g).length,3);
-// A loss then a win restarts the meter. Spending never shows as negative coins.
-const again=recap({...s,highest:29,coins:20,streak:1},{...before,streak:7});
-assert.deepEqual([again.coins,again.was,again.streak],[0,1,1]);
-assert.match(recapSlip(again),/Level 28 cleared!/);assert.match(recapSlip(recap({...s,highest:29,streak:14},before)),/Super Confetti is on!/);
+assert.deepEqual([three.won,three.stars,three.coins,three.row,three.open,three.chapter],[3,6,60,5,true,3]);
+assert.match(recapSlip(three),/World 3 complete![^]*5 in a row![^]*5 more wins: Confetti/);
+// A loss then a win starts the count again, and one or two are not a row. Spending never shows as negative coins.
+const again=recap({...s,highest:29,coins:20,streak:1},before);
+assert.deepEqual([again.coins,again.row],[0,0]);
+assert.match(recapSlip(again),/Level 28 cleared!/);assert.doesNotMatch(recapSlip(again),/hm-ball|in a row/);
+// After a caught ball the tiles say seven, and the count says two.
+assert.equal(recap({...s,highest:29,streak:7,rewards:{caught:5}},before).row,0);
+assert.match(recapSlip(recap({...s,highest:29,streak:14},before)),/14 in a row!/);
+// Before Super Confetti has been introduced there is the count alone, and nothing to tap.
+{const html=recapSlip(recap({...s,highest:29,streak:3,schedule:{open:{shuffle:3}}},before));assert.match(html,/3 in a row!/);assert.doesNotMatch(html,/data-action="streak"|more win/)}
 console.log('Home recap passed.');
-// The streak meter waits until Super Confetti has been introduced.
-assert.doesNotMatch(recapSlip(recap({...s,highest:29,streak:3,schedule:{open:{shuffle:3}}},before)),/hm-ball/);

@@ -19,18 +19,21 @@ const groupOf=g=>g.kind==='color'?1:g.kind==='obstacles'?0:2;
 // watch(s) before the first move, then step(s) after each one. end() gives the moves after which the obstacles,
 // the colors and everything else were done: null for a part the level does not ask for, 0 for one left undone.
 // Then all moves, the move that left one obstacle, and how the game stood at its end: the obstacles left, and
-// whether everything else was done. end(k) tells the same for a game that stopped after k moves.
+// whether everything else was done. A parcel that came lower is on its way: such a move got somewhere, and nobody
+// waits for the last piece during it. end(k) tells the same for a game that stopped after k moves.
 export function watch(s){
- const at=[null,null,null],left=[],rest=[],all=[],sum=s=>s.goals.reduce((m,g)=>m+remaining(g),0),start=sum(s);let n=0,one=0;
+ const at=[null,null,null],left=[],rest=[],all=[],lower=[],sum=s=>s.goals.reduce((m,g)=>m+remaining(g),0),start=sum(s);let n=0,one=0;
+ const height=s=>s.exits?.length?s.tiles.reduce((m,t,i)=>m+(t?.cargo?s.n-Math.floor(i/s.n):0),0):0;let high=height(s);
  for(const g of s.goals)at[groupOf(g)]=0;
  return {step(s){
   n++;for(let k=0;k<3;k++)if(at[k]===0&&s.goals.every(g=>groupOf(g)!==k||remaining(g)===0))at[k]=n;
   all.push(sum(s));left.push(s.goals.reduce((m,g)=>m+(groupOf(g)?0:remaining(g)),0));rest.push(+s.goals.every(g=>!groupOf(g)||remaining(g)===0));
+  const now=height(s);lower.push(now<high);high=now;
   if(!one&&left.at(-1)<=1)one=n;
  },ending:(k=n)=>{
   let run=0,stuck=0,dead=0,few=0;
   for(let i=0;i<k;i++){
-   const before=i?all[i-1]:start,idle=all[i]>=before;dead+=idle;run=idle&&before<=3?run+1:0;stuck||=run>3;if(before<=2)few++;
+   const before=i?all[i-1]:start,idle=all[i]>=before&&!lower[i];dead+=idle;run=idle&&before<=3?run+1:0;stuck||=run>3;if(before<=2&&!lower[i])few++;
   }
   return [+stuck,+(few>4),dead/(k||1)];
  },end:(k=n)=>[...at.map(x=>x>k?0:x),k,one>k?0:one,left[k-1]??0,rest[k-1]??0]};

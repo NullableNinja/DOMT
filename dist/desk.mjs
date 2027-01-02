@@ -1,6 +1,7 @@
 // The play screen, level openings and win screens. Pure markup: app.mjs owns state and actions.
 import {parcelFrames,parcelDemo} from './parcels.mjs';
 import {outlined} from './outline.mjs';
+import {leaning,hands,trimOf} from './boss-show.mjs';
 import {gem,obstacleMarkup} from './art.mjs';
 import {OBSTACLES} from './engine.mjs';
 import {progressOf,remaining} from './objectives.mjs';
@@ -23,7 +24,7 @@ const star=(on,i)=>'<span class="dk-star s'+i+'"><svg viewBox="0 0 100 100" aria
 export const starRow=n=>'<div class="dk-stars" role="img" aria-label="'+n+' of 3 stars">'+[1,2,3].map(i=>star(i<=n,i)).join('')+'</div>';
 
 export function playDesk({title,kicker='',room,playing,meta='',board,tools,extra='',ball=''}){
- return '<div class="dk" style="'+room+'"><div class="dk-room" aria-hidden="true"></div>'+
+ return '<div class="dk'+(board.includes('class="pz-walk"')?' has-walk':'')+'" style="'+room+'"><div class="dk-room" aria-hidden="true"></div>'+
  '<header class="dk-top"><button class="dk-round dk-home" data-action="leave" aria-label="Home">'+ICON.home+'</button><h1 class="dk-tab'+(title.length>16?' long':'')+'">'+(kicker?'<small>'+kicker+'</small>':'')+'<span>'+title+'</span></h1>'+ball+
  '<button class="dk-round" data-action="'+(playing?'pause':'result')+'" aria-label="'+(playing?'Pause':'Results')+'">'+(playing?ICON.pause:ICON.end)+'</button></header>'+
  '<div id="hud" class="hud dk-hud"></div><div id="boardMeta" class="dk-meta">'+meta+'</div><div class="dk-field">'+board+'</div>'+
@@ -38,12 +39,12 @@ const VERB={color:'Collect',obstacles:'Clear',seams:'Cut',restore:'Mend',cargo:'
 const due=(s,g)=>s.turn||g.kind==='boss'?remaining(g):g.total;
 const moves=n=>'in '+n+' move'+(n===1?'':'s');
 // A routine level opens on the board itself. One banner, no popup.
-export function openingCall(s,goals,goalArt,note=''){
+export function openingCall(s,goals,goalArt,note='',row=''){
  const todo=goals.filter(g=>remaining(g)>0),one=todo.length===1?todo[0]:null;
  const label=todo.map(g=>g.text).join(', ')+' '+moves(s.moves);
  const body=one?.kind==='concept'?'<span class="dk-call-art">'+goalArt(s,one)+'</span><span class="dk-call-copy"><b>'+one.text+'</b><b>'+moves(s.moves)+'</b></span>':one?'<span class="dk-call-art">'+goalArt(s,one)+'</span><span class="dk-call-copy"><b>'+(VERB[one.kind]||'Clear')+'</b><strong>'+due(s,one)+'</strong><b>'+(one.kind==='boss'?'HP ':'')+moves(s.moves)+'</b></span>':
   '<span class="dk-call-copy"><span class="dk-call-many">'+todo.map(g=>'<span><span class="dk-call-art">'+goalArt(s,g)+'</span><strong>'+due(s,g)+'</strong></span>').join('')+'</span><b>'+moves(s.moves)+'</b></span>';
- return '<button class="dk-call" data-action="start-board" aria-label="'+label+'. Start now"><span class="dk-call-sheet">'+body+'</span><span class="dk-call-tap">'+(note||'Tap to start now')+'</span></button>';
+ return '<button class="dk-call" data-action="start-board" aria-label="'+label+'. Start now">'+row+'<span class="dk-call-sheet">'+body+'</span><span class="dk-call-tap">'+(note||'Tap to start now')+'</span></button>';
 }
 const only=new Set(['laminate','glue','staple','ink','wax','slime','frost','crease','memo','payroll','spotlight','carbon','blackout','bubble','magnet','docket']);
 const beside=new Set(['tape','audit','elementseal','cabinet','archivebox','desk']);
@@ -115,12 +116,14 @@ export function openingCard({s,level,fresh,goals,goalArt,tips=[],mate,room}){
  return '<div class="dk-card" style="'+room+'"><div class="dk-card-art" aria-hidden="true">'+mate+'</div><span class="dk-tab">'+level+'</span><div class="dk-sheet">'+
   '<h2>'+first.name+'</h2><p class="dk-rule">'+first.text+'</p>'+(first.demo||demoMarkup(first.id)||'<div class="dk-exhibit" aria-hidden="true">'+first.art+'</div>')+
   rest.map(x=>'<div class="dk-also"><span aria-hidden="true">'+x.art+'</span><p><b>'+x.name+'</b> '+x.text+'</p></div>').join('')+
-  tips.map(t=>'<p class="dk-tip">'+t+'</p>').join('')+tally(s,goals,goalArt)+'</div><button class="dk-go" data-action="start-board">Play</button></div>';
+  tips.map(t=>'<p class="dk-tip">'+t+'</p>').join('')+(goals.length?tally(s,goals,goalArt):'')+'</div><button class="dk-go" data-action="start-board">Play</button></div>';
 }
+// The card says what there is to beat and has one thing to explain: the marks.
+export const besides=goals=>goals.filter(g=>g.kind!=='boss');
 export function bossCard({s,level,boss,art,attack,goals,goalArt,tips=[],room}){
- return '<div class="dk-card boss" style="'+room+'"><span class="dk-tab">'+level+'</span><div class="dk-suspect">'+art+'</div><div class="dk-sheet">'+
-  '<h2>'+boss.name+'</h2><p class="dk-quote">“'+boss.intro+'”</p><p class="dk-rule">'+attack+'</p>'+
-  tips.map(t=>'<p class="dk-tip">'+t+'</p>').join('')+tally(s,goals,goalArt)+'</div><button class="dk-go" data-action="start-board">Face '+boss.name+'</button></div>';
+ return '<div class="dk-card boss bs-card" style="'+room+';'+trimOf(boss.sprite)+'"><span class="dk-tab">'+level+'</span><div class="dk-suspect">'+leaning(boss.sprite,art)+'</div><div class="dk-sheet">'+hands(boss.sprite)+
+  '<h2>'+boss.name+'</h2>'+(boss.intro?'<p class="dk-quote">“'+boss.intro+'”</p>':'')+'<p class="dk-rule">'+attack+'</p>'+
+  tips.map(t=>'<p class="dk-tip">'+t+'</p>').join('')+tally(s,besides(goals),goalArt).replace('</span>','</span><span class="dk-tag bs-hp"><b>'+s.bossHP+'</b>HP</span>')+'</div><button class="dk-go" data-action="start-board">Face '+boss.name+'</button></div>';
 }
 
 /* ---- Endings ---- */
@@ -134,18 +137,21 @@ export function winSheet({title,stars,coin,mate,line,loot,main,map,notes='',pict
   '<div class="dk-actions"><button class="dk-plain" data-action="'+map.action+'">'+map.label+'</button><button class="dk-go'+(main.label.length>9?' long':'')+'" data-action="'+main.action+'"><span>'+main.label+'</span>'+ICON.next+'</button></div></div>';
 }
 // What happened, then what can be done about it. On a phone held sideways the two stand side by side.
-export function lossSheet({title,left,mate,line,more,map,aid='',notes='',offers='',streak=''}){
+// One big button, the moves for coins and a quiet way out. Pip's gift is on the big button itself, so that nobody can
+// miss it by pressing the wrong one. `aside` is all other help, one tap away.
+export function lossSheet({title,left,mate,line,more,map,gift=null,notes='',offers='',streak='',aside=null,again=''}){
  return '<div class="dk-end loss"><div class="dk-told"><div class="dk-end-head"><h2>'+title+'</h2></div><div class="dk-said">'+mate+'<p>'+line+'</p></div>'+streak+
-  '<div class="dk-left">'+left.map(g=>'<span class="dk-goal"><span class="goalicon">'+g.art+'</span><span><b>'+g.n+'</b><small>'+g.label+' left</small></span></span>').join('')+'</div>'+notes+'</div><div class="dk-choose">'+offers+aid+
-  (more?'<button class="dk-plain wide" data-action="continue" '+(more.disabled?'disabled':'')+'>'+more.label+'</button>':'')+
-  '<div class="dk-actions"><button class="dk-plain" data-action="'+map.action+'">'+map.label+'</button><button class="dk-go" data-action="retry"><span>Try again, free</span></button></div></div></div>';
+  '<div class="dk-left">'+left.map(g=>'<span class="dk-goal"><span class="goalicon">'+g.art+'</span><span><b>'+g.n+'</b><small>'+g.label+' left</small></span></span>').join('')+'</div>'+notes+'</div><div class="dk-choose">'+offers+
+  (more?'<button class="'+(more.again?'dk-link':'dk-plain')+' wide" data-action="continue" '+(more.disabled?'disabled':'')+'>'+more.label+'</button>':'')+
+  '<div class="dk-actions"><button class="dk-go'+(gift?' gift':'')+'" data-action="retry">'+(gift?'<i aria-hidden="true">'+gift.art+'</i><span>Try again, free<small>Pip adds '+gift.text+'</small></span>':'<span>Try again, free</span>')+'</button></div>'+
+  '<div class="ls-quiet"><button class="dk-link" data-action="'+map.action+'">'+map.label+'</button>'+(aside?'<button class="dk-link" data-action="'+aside.action+'">'+aside.label+'</button>':'')+again+'</div></div></div>';
 }
 const point=(r,a)=>(200+r*Math.sin(a*Math.PI/180)).toFixed(1)+' '+(200-r*Math.cos(a*Math.PI/180)).toFixed(1);
 const pleats=(R,n,a,b)=>'<circle cx="200" cy="200" r="'+(R-10)+'" fill="'+b+'"/>'+Array.from({length:n},(_,i)=>{const w=360/n,at=i*w;return '<path d="M200 200L'+point(R-9,at)+'L'+point(R,at+w/2)+'z" fill="'+a+'"/><path d="M200 200L'+point(R,at+w/2)+'L'+point(R-9,at+w)+'z" fill="'+b+'"/>'}).join('');
 const rosette='<svg class="dk-rosette" viewBox="0 0 400 400" aria-hidden="true">'+pleats(194,30,'#12b3a4','#08766f')+pleats(163,26,'#fff2d4','#ecd9b0')+'</svg>';
 export function bossWin({boss,stars,coin,line,story,score='',loot,payday,stamp,main,map,room,after=''}){
  return '<div class="dk-closed" style="'+room+'"><div class="dk-closed-room" aria-hidden="true"></div><div class="dk-closed-stage">'+rosette+'<div class="dk-closed-boss">'+boss.art+'</div><span class="dk-cannon" aria-hidden="true"></span><span class="dk-cannon r" aria-hidden="true"></span>'+scraps(34)+starRow(stars)+'</div>'+
-  '<div class="dk-folder"><h2 class="dk-stamp">Case <br>closed</h2><p class="dk-hired">'+(coin?'+'+coin+' coins. ':'')+line+'</p>'+(story?'<p class="dk-story">'+story+'</p>':'')+score+after+chips(loot)+
+  '<div class="dk-folder"><h2 class="dk-stamp">Case <br>closed</h2><p class="dk-hired">'+(coin?'<span><span data-count="'+coin+'">+'+coin+'</span> coins.</span> ':'')+line+'</p>'+(story?'<p class="dk-story">'+story+'</p>':'')+score+after+chips(loot)+
   (payday||stamp?'<div class="dk-extras">':'')+(payday?'<button class="dk-ticket" data-action="payday" data-id="'+payday.id+'"><span><b>Payday</b>'+payday.name+'</span><span><b>6</b>moves</span></button>':'')+
   (stamp?'<button class="dk-post" data-action="stamp" data-id="'+stamp.id+'" aria-label="Bonus. '+stamp.name+'">'+stamp.art+'<b>Bonus</b></button>':'')+(payday||stamp?'</div>':'')+
   '<div class="dk-foot"><button class="dk-go" data-action="'+main.action+'"><span>'+main.label+'</span></button><button class="dk-link" data-action="'+map.action+'">'+map.label+'</button></div></div></div>';

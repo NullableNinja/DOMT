@@ -2,7 +2,8 @@
 // this: the volumes around the player are there before the first screen, the next one comes along while they
 // play, and after the first visit all of them are kept for offline play. Practice, friends' links and the
 // sample pages can jump anywhere, and those ask here first.
-import {here,need,LAST} from './volumes.mjs';
+import {here,need,LAST,ON_ITS_WAY} from './volumes.mjs';
+import {roomsHere,fetchRooms} from './hq-door.mjs';
 export const EVERYTHING=LAST*1000;
 // The test room needs every rule there is, so it comes when somebody opens it, or at the start if a test
 // was left half played.
@@ -20,22 +21,33 @@ export const pageLevel=(page,at)=>Math.max(1,ends(page,at)||1);
 export const linkLevel=hash=>globalThis.volumesAhead?.link?.(hash)||1;
 
 // bring(level,go) is false if everything is there, and the caller carries on. Otherwise it is true, the caller
-// stops, and go() runs as soon as the volume has arrived, unless the player has gone elsewhere by then.
-export function createWaiting({say,where}){
+// stops, and go() runs as soon as the volume has arrived. Until then it says so and keeps trying, for as long as
+// the player stays where they are. `where` names that place, `arrived` hears that a volume came along quietly.
+export function createWaiting({say,where,arrived=()=>{},pause=ms=>new Promise(r=>setTimeout(r,ms))}){
  let turn=0,quiet=0;
- const wait=(job,go)=>{
-  const mine=++turn,from=where(),patience=setTimeout(()=>{if(mine===turn)say('Fetching that from the archive…')},350);
-  job.then(()=>{if(mine===turn&&where()===from)go()},e=>{if(mine===turn)say(e.stale?'There is a newer version of the game. Reload the page to go on.':'That part is not on this device yet. Connect to the internet and try again.')})
-   .finally(()=>clearTimeout(patience));
+ const wait=(job,go,late=ON_ITS_WAY)=>{
+  const mine=++turn,from=where(),stays=()=>mine===turn&&where()===from,patience=setTimeout(()=>{if(stays())say('Fetching that from the archive…')},350);
+  (async()=>{
+   // Two minutes at most. Nobody wants a level to open by itself long after they asked for it.
+   for(const until=Date.now()+120000;stays();await pause(4000))try{await job();clearTimeout(patience);if(stays())go();return}
+   catch(e){
+    clearTimeout(patience);if(!stays())return;
+    say(e.stale?'There is a newer version of the game. Reload the page to go on.':late);
+    if(e.stale||Date.now()>until)return;
+   }
+  })();
   return true;
  };
  return {
-  bring:(level,go)=>!here(level)&&wait(need(level),go),
-  bringTests:go=>!tests.size&&wait(openTests(),go),
+  bring:(level,go)=>!here(level)&&wait(()=>need(level),go),
+  bringRooms:go=>!roomsHere()&&wait(fetchRooms,go,'HQ is still on its way. Is the internet connected?'),
+  bringTests:go=>!tests.size&&wait(openTests,go),
   // The next volume, well before the player gets there. After a failure it rests for a minute.
   ahead(highest){
    if(here(highest+60)||Date.now()<quiet)return;
-   quiet=Date.now()+60000;need(highest+60).catch(()=>{});
+   quiet=Date.now()+60000;
+   // The first screen goes first.
+   pause(2000).then(()=>need(highest+60)).then(()=>arrived(highest),()=>{});
   }
  };
 }

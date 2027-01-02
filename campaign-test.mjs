@@ -8,8 +8,11 @@ import {
 } from './dist/engine.mjs';
 import {PACE} from './dist/pace.mjs';
 import {SETTLED} from './dist/arrivals.mjs';
+import {introductions} from './dist/curriculum.mjs';
 import {recipeForLevel,CAMPAIGN} from './dist/level-catalog.mjs';
+import {beatOf} from './dist/big-bosses.mjs';
 import {attackText,describeGoals,remaining,previews} from './dist/objectives.mjs';
+let stay=0;
 const assertSettled=(s)=>{
  assert.equal(findMatches(s).length,0,'Outstanding match on level '+s.level);
  for(let i=0;i<s.mask.length;i++){
@@ -23,7 +26,8 @@ const assertSettled=(s)=>{
  for(const g of goals){
   let outstanding=remaining(g);
   if(g.kind==='boss')assert.equal(outstanding,s.bossHP);
-  if(g.kind==='obstacles')assert.equal(outstanding,s.obstacles.filter(o=>o?.goal).length);
+  // One in six may stay where the page says so, and nowhere else. Once the goal is met nobody counts the rest.
+  if(g.kind==='obstacles')assert.equal(outstanding&&outstanding+stay,s.obstacles.filter(o=>o?.goal).length,'Obstacles on '+s.level);
   if(g.kind==='unfold')assert.equal(outstanding,Number(!s.fold.opened));
   if(g.kind==='cargo')assert.equal(outstanding,s.tiles.filter(t=>t?.cargo).length+s.obstacles.filter(o=>o?.type==='pod').length);
   if(g.kind==='restore')assert.equal(outstanding,Math.max(0,g.total-s.patches.filter(Boolean).length));
@@ -38,6 +42,7 @@ assert.ok(CAMPAIGN_LENGTH>=3000&&CAMPAIGN_LENGTH%1000===0);
 const from=+process.env.FIRST||1,to=+process.env.LAST||CAMPAIGN_LENGTH;
 for(let level=from;level<=to;level++){
  let s=makeLevel(level),plan=recipeForLevel(level);
+ stay=CAMPAIGN[level-1].spare?Math.round(s.obstacles.filter(o=>o?.goal).length/6):0;
  assert.equal(s.shape,plan.shape.id);
  assert.equal(s.recipe,plan.recipe.id);
  if(level>4)assert.ok(bookFolds(s).length,'No opening fold on '+level);
@@ -82,7 +87,7 @@ for(let level=from;level<=to;level++){
    if(frames.some(f=>f.events?.some(e=>e.type==='phase'))){
     assert.equal(next.phase,2);assert.equal(next.phaseTurn,next.turn);
     assert.ok(next.bossHP<=next.maxHP/2);
-    assert.equal(guardianClock(next).remaining,2);phaseChanges++;
+    assert.equal(guardianClock(next).remaining,Math.max(2,beatOf(next)));phaseChanges++;
    }
    if(frames.some(f=>f.kind==='attack')){
     assert.equal(clock.remaining,1);
@@ -104,14 +109,16 @@ if(to-from+1<CAMPAIGN_LENGTH){
  process.exit();
 }
 assert.equal(shapes.size,SHAPES.length);
-// A few scenes wait for levels 301–1,000 to be dealt again.
-assert.ok(RECIPES.every(r=>recipes.has(r.id)||SETTLED<1000&&r.id.startsWith('s-')));
+// The boards that teach a rule after SETTLED come with it, and a few spare scenes wait. The same rule as in curve-test.mjs.
+const waiting=new Set(introductions.filter(([n])=>n>SETTLED).map(([,rule])=>'only-'+rule)),idle=RECIPES.map(r=>r.id).filter(id=>!recipes.has(id)&&!waiting.has(id));
+assert.ok(idle.every(id=>id.startsWith('s-'))&&idle.length<=3,'Every assignment has a case: '+idle);
 assert.deepEqual([...hazards].sort(),Object.keys(OBSTACLES).filter(k=>k!=="printer").sort());
 assert.equal(goals.size,7);
 assert.equal(makeLevel(1000).finale,true);
 const averages=Array.from({length:60},(_,k)=>spent.slice(k*50,k*50+50).reduce((a,b)=>a+b,0)/50);
-// Early goals got longer with the learning curve, so the step up to level 300 is smaller.
-assert.ok(averages[5]>averages[0]+1,'The CEO department should require more moves per case: '+averages[0]+' then '+averages[5]);
+// Early goals got longer with the learning curve, so the step up to level 300 is smaller. Smaller again
+// since levels 21–300 are fitted to a child: 7.2 moves with hints on 1–50, 8.1 on 251–300.
+assert.ok(averages[5]>averages[0]+.5,'The CEO department should require more moves per case: '+averages[0]+' then '+averages[5]);
 assert.ok(makeLevel(300).finale);
 assert.equal(PACE.length,CAMPAIGN_LENGTH);
 // Later deals deliberately leave a short hint route. Measure their pacing

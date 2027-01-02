@@ -1,7 +1,9 @@
-// node tune-curve.mjs [first] [last]     tune levels 1–1,000 and write dist/curriculum-budgets.mjs
+// node tune-curve.mjs [first] [last]     tune levels 1–2,000 and write the file of their thousand:
+//                                        dist/curriculum-budgets.mjs or dist/curriculum-budgets-2.mjs
 // node tune-curve.mjs retune 12 40 373   deal those levels again with fresh players
 // node tune-curve.mjs refit [levels]     keep each deal and fit only its moves, with fresh players
 // Each deal is played with a streak's free Rocket too (rocket-cost.mjs). Run tune-rocket.mjs afterwards.
+// Past level 300 nobody without a streak or a coworker may win less than FLOOR.
 // Progress lives in TUNE_DIR, one line per level, so a stopped run can continue.
 import {Worker,isMainThread,parentPort,workerData} from 'node:worker_threads';
 import {appendFileSync,existsSync,mkdirSync,readFileSync,writeFileSync} from 'node:fs';
@@ -10,17 +12,28 @@ import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {makeLevel,move,copy,suggest,bookFolds,legalMoves} from './dist/engine.mjs';
 import {CAMPAIGN} from './dist/level-catalog.mjs';
-import {resize,practice,introductions,LAST} from './dist/curriculum.mjs';
-import {budgets} from './dist/curriculum-budgets.mjs';
+import {resize,practice,introductions} from './dist/curriculum.mjs';
+import {budgets as first} from './dist/curriculum-budgets.mjs';
+import {budgets as second} from './dist/curriculum-budgets-2.mjs';
+import {SETTLED} from './dist/arrivals.mjs';
 import {orderFor,trackOrder} from './dist/orders.mjs';
 import {policy,actionTime} from './play-policy.mjs';
 import {rocketSpoils} from './rocket-cost.mjs';
 
-const PIP=2,CAP=46,SPARE=1,debuts=Object.fromEntries(introductions);
+const PIP=2,CAP=46,SPARE=1,budgets=[...first,...second],FLOOR=.58,LAST=SETTLED,debuts=Object.fromEntries(introductions);
+// Up to here the moves are fitted to a child (kid.mjs) and the endings are mended (tune-ending.mjs).
+export const FRIENDLY=+process.env.FRIENDLY||300;
 // What a level should feel like: win rate, most moves left in a typical win (as a
 // share of the budget), and the budget to build it around.
-export function target(level,kind){
- const easy=['debut','practice','rest','opener'].includes(kind);
+export function target(level,kind,quick=false){
+ const easy=['debut','practice','rest','opener','gift'].includes(kind);
+ // Casual, and for kids too. From 41 on a loss is an exception, and tough means one in five.
+ if(level>40&&level<=FRIENDLY){
+  const [low,high,left]=quick?[.92,.98,.55]:easy?[.92,.985,.38]:{peak:[.74,.84,.25],hard:[.71,.81,.23],climb:[.79,.88,.28],talk:[.86,.95,.31],boss:[.72,.82,.15]}[kind]||[.85,.94,.31];
+  return {low,high,aim:(low+high)/2,left,moves:quick?[8,20]:[18,30],quick};
+ }
+ // Clips, tickets and the like are one goal and a lot of luck. They are short, and they are the breather.
+ if(quick)return {low:.90,high:.96,aim:.93,left:.50,moves:[8,20],quick};
  if(level<=10)return {low:.95,high:1,aim:.97,left:.40,moves:[11,17]};
  // From the eleventh level on there is something to lose: two easy, a few normal, one close, then a breather.
  // A ramp for somebody who just learned to swipe: 19 is the first close one.
@@ -35,14 +48,14 @@ export function target(level,kind){
  if(easy)return {low:.90,high:.95,aim:.925,left:.30,moves:[15,25]};
  // Fewer new rules means fewer gentle lessons, so the boards between them are a little kinder early on.
  const plan=level<=100?{peak:[.68,.78,.14],boss:[.75,.85,.17],build:[.84,.92,.24]}:
-  {peak:[.65,.75,.12],hard:[.55,.65,.10],boss:[.72,.82,.15],build:level<=300?[.80,.89,.21]:[.78,.88,.20]};
+  {peak:[.65,.75,.12],climb:[.70,.80,.16],talk:[.80,.90,.20],hard:level<=300?[.55,.65,.10]:[.58,.68,.11],boss:[.72,.82,.15],build:level<=300?[.80,.89,.21]:[.78,.88,.20]};
  const [low,high,left]=plan[kind]||plan.build;
  return {low,high,aim:(low+high)/2,left,moves:level<=100?[17,26]:[18,30]};
 }
 const median=a=>a.slice().sort((x,y)=>x-y)[Math.floor((a.length-1)/2)];
 // Does some first move already touch the new rule?
 export function handy(s,rule){
- if(!rule||['wind','current'].includes(rule))return true;
+ if(!rule||['wind','current','clips','ticket','blot','pin'].includes(rule))return true;
  return legalMoves(s).some(({a,b})=>{
   const r=move(s,a,b).state;
   if(rule==='seams')return r.seams.some((e,i)=>e.hp<s.seams[i].hp);
@@ -73,7 +86,7 @@ export function at(runs,moves){
  return {win:wins.length/rows.length,left:wins.length?median(wins)/moves:0,used:wins.length?moves-median(wins):0,close:wins.filter(n=>n<=3).length/(wins.length||1),early:wins.filter(n=>moves-n<6).length/(wins.length||1),time:median(rows.map(r=>r.time))};
 }
 // The built-in hint must finish, show a boss's second phase and earn any gold seal.
-function hint(opening){
+export function hint(opening){
  let s=copy(opening),need=0,struck=false;const order=orderFor(s);
  while(s.status==='playing'){
   const m=suggest(s);if(!m)return Infinity;
@@ -86,7 +99,7 @@ function hint(opening){
 }
 function tune(level,runs,stream,tries,fixed){
  const page=CAMPAIGN[level-1];
- const aim=target(level,page.kind),rule=debuts[level]||practice[level],guided=page.kind==='guided';
+ const aim=target(level,page.kind,!!page.fastener),rule=debuts[level]||practice[level],guided=page.kind==='guided';
  const seedOf=k=>Math.imul(2654435761,k+stream)^Math.imul(374761393,level);
  let best=null,size=fixed?.[3]||0,looks=0;
  // The first lessons are fixed deals with a marked swipe. Only their length changes.
@@ -103,7 +116,8 @@ function tune(level,runs,stream,tries,fixed){
    for(let moves=Math.max(8,need+SPARE+PIP);moves<=CAP-2;moves++){
     const now=at(games,moves);
     const miss=Math.max(0,aim.low+.01-now.win,now.win-aim.high+.01)*100+Math.abs(now.win-aim.aim)*10+Math.max(0,now.left-aim.left)*60
-     +(level>20?Math.max(0,8.5-now.used)*2.5:0)+Math.max(0,(level<=10?12:13)-moves)*.8+Math.max(0,now.time-115)*.3+(level>10?Math.max(0,.37-now.close)*(level>40?8:24)+Math.max(0,now.early-.04)*40:0);
+     +(aim.quick?Math.max(0,4-now.used)*2.5+Math.max(0,9-moves)*.8:(level>20?Math.max(0,8.5-now.used)*2.5:0)+Math.max(0,(level<=10?12:13)-moves)*.8)+Math.max(0,now.time-115)*.3+(level>10&&!aim.quick?Math.max(0,.37-now.close)*(level>40?8:24)+Math.max(0,now.early-.04)*40:0)
+     +(level>300?Math.max(0,FLOOR-now.win)*300:0);
     if(!pick||miss<pick.miss)pick={moves,miss,...now};
     if(now.win>aim.high+.06)break;
    }
@@ -121,7 +135,8 @@ function tune(level,runs,stream,tries,fixed){
   if(fixed||best.miss<1.2+looks*.06)break;
   // Longer cases first. More to do also makes a result depend less on luck.
   const [short,long]=aim.moves,step=pick.miss===99||pick.moves>long||pick.time>112?-2:pick.moves<short?Math.min(6,Math.max(1,Math.round((short+2-pick.moves)*.8))):pick.left>aim.left&&pick.moves<long-1?1:0;
-  const next=Math.max(-6,Math.min(14,size+step));
+  // A quick puzzle has nothing to add or take away.
+  const next=aim.quick?0:Math.max(-6,Math.min(14,size+step));
   if(guided&&next===size)break;
   size=next;
  }
@@ -150,9 +165,15 @@ else if(isMainThread&&process.argv[1]===fileURLToPath(import.meta.url)){
   w.on('message',r=>{appendFileSync(file,JSON.stringify(r,(k,v)=>typeof v==='number'?Math.round(v*1000)/1000:v)+'\n');if(++n%50===0)console.log(n,'of',total,Math.round((performance.now()-start)/1000)+'s');next()});
   next();
  })));
- const rows=load(),lines=[];
- for(let k=1;k<=LAST;k+=10)lines.push(' '+Array.from({length:10},(_,i)=>JSON.stringify(rows.get(k+i)?.deal||budgets[k+i-1]||null)+',').join('')+' // '+k);
- writeFileSync(process.env.OUT||new URL('./dist/curriculum-budgets.mjs',import.meta.url),'// Written by tune-curve.mjs. One row per level: [seed, moves, colors, size].\nexport const budgets=[\n'+lines.join('\n')+'\n];\n');
+ const rows=load();
+ // One file for each thousand. Only the one this run was about is written.
+ const about=new Set([...again?args.map(Number):[first,last]].map(l=>Math.floor((l-1)/1000)));if(!again)for(let t=Math.floor((first-1)/1000);t<=Math.floor((last-1)/1000);t++)about.add(t);
+ for(const t of about){
+  const lines=[];
+  for(let k=t*1000+1;k<=t*1000+1000;k+=10)lines.push(' '+Array.from({length:10},(_,i)=>JSON.stringify(rows.get(k+i)?.deal||budgets[k+i-1]||null)+',').join('')+' // '+k);
+  const name='curriculum-budgets'+(t?'-'+(t+1):'')+'.mjs';
+  writeFileSync(process.env.OUT||new URL('./dist/'+name,import.meta.url),'// Written by tune-curve.mjs. One row per level'+(t?' from '+(t*1000+1).toLocaleString('en-US'):'')+': [seed, moves, colors, size].\nexport const budgets=[\n'+lines.join('\n')+'\n];\n');
+ }
  const odd=[...rows.values()].filter(r=>r.failed||r.miss>4);
  console.log('Far from target:',odd.map(r=>r.level+(r.failed?' none':' '+(r.win*100).toFixed(0)+'%/'+(r.left*100).toFixed(0)+'%')).join(', ')||'none');
 }

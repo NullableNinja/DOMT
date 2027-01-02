@@ -18,6 +18,8 @@ The rule never changes, so a boss's character is in where he aims. `dist/boss-ai
 | A power-up and the pieces around it | Nibble, Karen, The CEO |
 | The next diagonal | Redline |
 
+The big bosses, 50 to 300 by fifties and every hundredth up to 1,000, have a character of their own: `dist/big-bosses.mjs` and [big-bosses.md](big-bosses.md). They may aim another way than the same boss does elsewhere, throw two things at once, and keep another beat. The Auditor at 400 aims a step in from two opposite corners, and a blocked mark hurts him twice as much there.
+
 - At least one mark can always be answered with a swap that is on the board, unless nothing open can be cleared at all.
 - A power-up can be marked, but a crate never crushes one. Bosses who throw crates at power-ups box them in.
 - At most eight crates, glue spots, frost, staples or tape lie on a board at once, as before.
@@ -47,33 +49,36 @@ Everybody plays like the usual player of `sim/measure.mjs`: two extra moves, and
 <!-- measured -->
 | Levels | Count | Before | Now | Blocks | Ignores | Gap | Smallest gap | Marks blocked | Seconds before | Seconds |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Level 10 | 1 | 98.7% | 94.3% | 98.2% | 90.4% | 7.8 | 7.8 | 75.6% | 41.0 | 35.0 |
-| Level 20 | 1 | 77.1% | 86.3% | 96.1% | 76.6% | 19.5 | 19.5 | 56.9% | 78.0 | 41.0 |
-| Level 30 | 1 | 82.3% | 89.1% | 95.3% | 82.8% | 12.5 | 12.5 | 46.4% | 79.0 | 51.0 |
-| Level 40 | 1 | 89.1% | 86.1% | 94.0% | 78.1% | 15.9 | 15.9 | 64.8% | 62.0 | 50.0 |
-| Level 50 | 1 | 90.1% | 85.4% | 99.0% | 71.9% | 27.1 | 27.1 | 77.0% | 63.0 | 59.0 |
-| Levels 60–300 | 25 | 78.3% | 80.1% | 92.1% | 68.1% | 24.1 | 10.2 | 54.2% | 81.4 | 67.9 |
-| Levels 301–1,000 | 70 | 78.6% | 80.2% | 93.0% | 67.4% | 25.6 | 10.5 | 54.6% | 91.2 | 73.4 |
-| Levels 1,001–2,000 | 100 | 78.0% | 79.0% | 91.9% | 66.0% | 25.9 | 2 | 55.0% | 96.7 | 76.9 |
+| Level 10 | 1 | 98.5% | 94.0% | 99.0% | 89.0% | 10.0 | 10 | 75.3% | 41.0 | 35.0 |
+| Level 20 | 1 | 75.5% | 84.5% | 96.0% | 73.0% | 23.0 | 23 | 58.1% | 79.0 | 41.0 |
+| Level 30 | 1 | 83.5% | 89.5% | 96.0% | 83.0% | 13.0 | 13 | 46.9% | 80.0 | 51.0 |
+| Level 40 | 1 | 89.0% | 86.3% | 94.0% | 78.5% | 15.5 | 15.5 | 65.0% | 64.0 | 50.0 |
+| Level 50 | 1 | 52.5% | 81.3% | 92.0% | 70.5% | 21.5 | 21.5 | 71.1% | 80.0 | 72.0 |
+| Levels 60–300 | 25 | 68.3% | 80.9% | 93.1% | 68.7% | 24.5 | 10 | 55.3% | 80.9 | 67.9 |
+| Levels 301–1,000 | 70 | 75.2% | 78.4% | 92.7% | 64.0% | 28.6 | 8 | 55.1% | 93.3 | 75.1 |
+| Levels 1,001–2,000 | 100 | 79.2% | 78.8% | 93.0% | 64.5% | 28.5 | 12 | 53.9% | 94.5 | 75.6 |
 | Levels 2,001–3,000 | 100 | 76.4% | 78.3% | 93.1% | 63.5% | 29.6 | 7 | 54.7% | 109.3 | 85.5 |
 | Levels 3,001–4,000 | 100 | 76.3% | 78.8% | 94.1% | 63.4% | 30.6 | 12 | 55.3% | 111.9 | 86.5 |
-| Levels 4,001–5,000 | 100 | 76.2% | 78.0% | 92.9% | 63.0% | 29.9 | 3.5 | 54.4% | 110.8 | 86.5 |
+| Levels 4,001–5,000 | 100 | 76.2% | 78.0% | 93.0% | 63.0% | 29.9 | 3.5 | 54.4% | 110.8 | 86.5 |
 | Levels 5,001–6,000 | 100 | 78.9% | 79.7% | 95.0% | 64.5% | 30.5 | 9.5 | 54.5% | 114.2 | 88.0 |
 | Levels 6,001–7,000 | 100 | 78.2% | 79.2% | 93.6% | 64.7% | 28.9 | 10 | 54.3% | 105.0 | 82.6 |
 | Levels 7,001–8,000 | 100 | 78.2% | 79.5% | 93.3% | 65.7% | 27.6 | 10 | 54.4% | 104.8 | 82.6 |
 | Levels 8,001–9,000 | 100 | 76.7% | 78.6% | 93.5% | 63.6% | 30.0 | 11.5 | 54.4% | 106.6 | 83.5 |
 | Levels 9,001–10,000 | 100 | 78.3% | 79.5% | 93.2% | 65.7% | 27.5 | 11 | 55.1% | 100.4 | 79.7 |
-| All | 1000 | 77.6% | 79.1% | 93.4% | 64.8% | 28.5 | 2 | 54.7% | 104.7 | 82.3 |
+| All | 1000 | 77.2% | 79.0% | 93.5% | 64.4% | 29.0 | 3.5 | 54.7% | 104.6 | 82.3 |
 
 | Aims at | Count | Before | Now | Blocks | Ignores | Gap | Smallest gap | Marks blocked | Seconds before | Seconds |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| color | 100 | 77.8% | 79.1% | 92.7% | 65.4% | 27.4 | 7 | 60.0% | 103.6 | 82.0 |
-| column | 166 | 77.4% | 78.7% | 92.6% | 64.8% | 27.8 | 2 | 61.8% | 102.7 | 83.5 |
-| corners | 133 | 77.9% | 79.2% | 91.5% | 66.7% | 24.8 | 9.5 | 38.8% | 105.4 | 84.7 |
-| diagonal | 300 | 77.7% | 78.7% | 92.7% | 64.7% | 27.9 | 9.5 | 44.1% | 105.8 | 82.3 |
-| near | 101 | 78.2% | 79.9% | 97.6% | 62.1% | 35.5 | 7.8 | 72.2% | 103.1 | 78.0 |
-| powers | 100 | 77.5% | 80.2% | 94.8% | 65.6% | 29.2 | 10 | 65.8% | 105.3 | 80.3 |
-| row | 100 | 76.9% | 79.0% | 94.0% | 64.0% | 30.0 | 13 | 62.0% | 105.8 | 83.2 |
+| color | 101 | 77.8% | 78.8% | 93.0% | 64.5% | 28.5 | 7 | 60.0% | 104.1 | 82.3 |
+| column | 165 | 77.1% | 78.6% | 92.5% | 64.6% | 27.9 | 3.5 | 61.4% | 102.5 | 83.3 |
+| corners | 129 | 78.0% | 79.1% | 92.0% | 66.2% | 25.7 | 9.5 | 38.8% | 107.6 | 86.2 |
+| diagonal | 300 | 77.9% | 78.6% | 92.9% | 64.3% | 28.6 | 8 | 44.1% | 105.7 | 82.4 |
+| inner | 1 | 37.0% | 89.5% | 99.0% | 80.0% | 19.0 | 19 | 37.7% | 83.0 | 66.0 |
+| near | 101 | 77.6% | 79.7% | 97.5% | 61.8% | 35.6 | 10 | 72.2% | 102.0 | 77.4 |
+| powers | 99 | 75.4% | 80.0% | 94.4% | 65.6% | 28.7 | 10 | 65.5% | 103.8 | 79.7 |
+| row | 102 | 76.5% | 78.7% | 94.1% | 63.4% | 30.7 | 14.5 | 61.8% | 105.7 | 82.8 |
+| row+column+corners | 1 | 35.5% | 83.0% | 92.0% | 74.0% | 18.0 | 18 | 56.8% | 97.0 | 84.0 |
+| row+corners+powers+column | 1 | 29.5% | 85.0% | 96.0% | 74.0% | 22.0 | 22 | 58.0% | 97.0 | 80.0 |
 
-51 of 1000 bosses show a gap under 15 points. Two samples of 384 plays differ by about four points through luck alone.
+42 of 1000 bosses show a gap under 15 points. Two samples of 200 plays differ by about four points through luck alone.
 <!-- end -->

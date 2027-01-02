@@ -20,15 +20,17 @@ const OFFICE={meadow:'bright',sky:'bright',guardian:'bright'};
 export const keyOf=(style='',theme='')=>style==='office'&&OFFICE[theme]||'open';
 const rateOf=(pack,midi)=>Math.pow(2,(midi-NOTE[pack])/12);
 // It starts at the pack's own note, or the next one up that fits, and tops out instead of getting shrill.
-export function climb(pack,chain=1,key='open'){
- let midi=NOTE[pack],n=Math.max(1,Math.min(STEPS,chain));
- for(;;midi++)if(SCALES[key].includes(midi%12)&&!--n)return rateOf(pack,midi);
+export const climb=(pack,chain=1,key='open')=>degree(pack,Math.max(1,Math.min(STEPS,chain)),key);
+// The nth note of the scale, counted from there.
+export function degree(pack,n,key='open'){
+ for(let midi=NOTE[pack];;midi++)if(SCALES[key].includes(midi%12)&&!--n)return rateOf(pack,midi);
 }
+export const lift=(pack,rate)=>Math.pow(10,LIFT[pack]*12*Math.log2(rate)/20);
 // The cues that play notes of the scale. G and D are in both, so those two never clash.
 function tuned(pack,kind,chain,key){
  const plink=(volume,rate,delay=0)=>['plink',volume,rate,delay],G=rateOf(pack,pack==='paper'?79:67),D=G*Math.pow(2,7/12);
  switch(kind){
-  case 'match':{const rate=climb(pack,chain,key);return [plink(.46*Math.pow(10,LIFT[pack]*12*Math.log2(rate)/20),rate),...pack==='paper'?[['tap',.26,1.2]]:[]]}
+  case 'match':{const rate=climb(pack,chain,key);return [plink(.46*lift(pack,rate),rate),...pack==='paper'?[['tap',.26,1.2]]:[]]}
   // A copy is traced: one stroke of the pencil, then it is on the page.
   case 'trace':return [['turn',.34,1.5],plink(.3,G,.16),plink(.34,D,.27)];
   // A draft is lost: one short rub of the eraser.
@@ -38,6 +40,12 @@ function tuned(pack,kind,chain,key){
   case 'resolve':return [plink(.24,2*climb(pack,1,key))];
   case 'done':return [['stamp',.83,.8],plink(.4,G,.13),plink(.44,D,.22)];
  }
+}
+
+// Pieces landing, one soft tap for a whole wave. More pieces sound heavier: a little louder and deeper.
+export function landing(pack,count){
+ const weight=Math.min(1,Math.max(0,count-3)/30);
+ return ['tap',.17+.17*weight,({paper:.86,arcade:.5,soft:.66}[pack])*(1-.22*weight)];
 }
 
 // Arcade: rounded square waves, so it is playful without the sting.

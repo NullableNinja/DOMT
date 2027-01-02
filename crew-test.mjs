@@ -5,7 +5,7 @@ import {makeLevel,move,legalMoves,skillCells,findMatches,guardianClock,FREE_MOVE
 import {init,prepBoard,recordMove,finishBoard,today} from './dist/progress.mjs';
 import {COMP,EQUIPMENT} from './dist/office.mjs';
 import {HELP,SKILLS,helpFor,onDuty,skillOf,ready,spent,aimless} from './dist/crew.mjs';
-import {skillAim,mateButton,skillCard,crewNews,crewNewsDue,crewGift} from './dist/crew-ui.mjs';
+import {skillAim,skillSays,skillHush,mateButton,skillCard,crewNews,crewNewsDue,crewGift} from './dist/crew-ui.mjs';
 import {staffRoom,staffCard} from './dist/staffroom.mjs';
 import {prepBenefits,openCase,closeCase} from './dist/benefits.mjs';
 import {prepareExtras} from './dist/overtime.mjs';
@@ -13,6 +13,8 @@ import {prepSchedule} from './dist/schedule.mjs';
 import {encodeSave,readSave} from './dist/transfer.mjs';
 import {controlInfo} from './dist/guide.mjs';
 import {lossTips} from './dist/loss-tip.mjs';
+import {describeGoals,progressOf} from './dist/objectives.mjs';
+import {hintBoard,markProgress} from './dist/rulebook.mjs';
 // Safes and memos hand back a move when they open.
 const gifts=b=>b.obstacles.filter(o=>['safe','memo'].includes(o?.type)).length;
 const clone=x=>JSON.parse(JSON.stringify(x));
@@ -77,6 +79,63 @@ for(const level of [64,110,200,305,480,710,1005,1260,1501,1720,2005,2210,2900,30
 }
 assert.ok(Object.keys(seen).length>100);
 
+// A skill costs a move, so a spot that brings nothing says so before the second tap. Every coworker,
+// on every kind of board, a few moves in, with the real move as the judge.
+const kindOf=b=>b.boss!==null?'boss':b.concept?'mark':b.goals.some(g=>g.kind==='cargo')?'parcels':b.goals.some(g=>g.kind==='seams')?'stitches':b.goals.some(g=>g.kind==='restore')?'restore':b.goals.some(g=>g.kind==='obstacles')?'blockers':'colors';
+const WASTE='Nothing you need there · tap again: 1 move',WAIT='Nothing useful in reach · tap again: 1 move';
+{const tally={},met={},table=[];
+ for(let l=20;l<5000;l+=37){let b=makeLevel(l);for(let k=0;k<6&&b.status==='playing';k++){const m=legalMoves(b),x=m[k*7%m.length];b=move(b,x.a,x.b,{record:false}).state}
+  const kind=kindOf(b);if(b.status!=='playing'||b.moves<2||(met[kind]=(met[kind]||0)+1)>(kind==='mark'?14:5))continue;table.push([kind,b])}
+ assert.deepEqual(Object.keys(met).sort(),['blockers','boss','colors','mark','parcels','restore','stitches']);
+ for(const c of COMP)for(const [kind,board] of table){
+  const b=Object.assign(clone(board),{partner:c.sprite,once:true,charge:c.cost,uses:0}),same=JSON.stringify(b),t=tally[c.name+' '+kind]??={aims:0,warned:0};
+  const open=skillAim(b);assert.equal(open.warn,'');if(open.stuck)continue;
+  for(let i=c.sprite%4;i<b.mask.length;i+=4){
+   if(!b.mask[i])continue;const aim=skillAim(b,i);if(aim.bad)continue;
+   const r=move(b,i,i,{booster:c.tool});if(!r.valid){assert.ok(aimless(c.tool));continue}
+   t.aims++;const n=r.state,at=c.name+' '+b.level+' '+i,was=describeGoals(b).map(progressOf),hp=x=>x.obstacles.reduce((s,o)=>s+(o?o.hp:0),0)+(x.seams||[]).reduce((s,e)=>s+e.hp,0),powers=x=>x.tiles.filter(t=>t?.p).length;
+   const better=x=>describeGoals(x).some((g,k)=>progressOf(g)>was[k])||hp(x)<hp(b)||powers(x)>powers(b),first=r.frames.find(f=>f.kind==='fall')?.state||n;
+   if(aim.warn){
+    // The cut itself brought nothing. Anything good after it came with new pieces.
+    t.warned++;assert.equal(aim.warn,aimless(c.tool)?WAIT:WASTE);assert.ok(aim.confirm,'The second tap still uses it');
+    assert.ok(!better(first),at);if(better(n)){t.lucky=(t.lucky||0)+1;assert.ok(r.frames.filter(f=>f.kind==='clear').length>1,at)}
+    assert.ok(!['pair','pause','mend'].includes(c.tool)&&kind!=='boss',at);
+   }else if(!['pair','pause'].includes(c.tool)&&!better(n)){
+    // Silent without a goal or a blocker: a power on the way, a parcel lower down, or a mark further on.
+    const cargo=x=>x.tiles.flatMap((t,i)=>t?.cargo?[i]:[]).join();
+    assert.ok(r.frames.some(f=>f.created?.length)||cargo(n)!==cargo(b)||cargo(first)!==cargo(b)||b.concept&&markProgress(move(hintBoard(b),i,i,{booster:c.tool}).state)>markProgress(hintBoard(b)),at);
+   }
+  }
+  assert.equal(JSON.stringify(b),same,'Aiming changes nothing');
+ }
+ // Everyone was tried on at least three kinds. Those who aim were warned on some, never at a boss.
+ for(const c of COMP){const seen=Object.keys(met).filter(k=>tally[c.name+' '+k]?.aims);assert.ok(seen.length>=3,c.name+' '+seen);
+  if(['near','paint','square'].includes(c.tool))assert.ok(seen.filter(k=>tally[c.name+' '+k].warned).length>=3,c.name);
+  if(c.tool==='lines')assert.ok(seen.some(k=>tally[c.name+' '+k].warned),c.name)}
+ const aims=Object.values(tally).reduce((n,t)=>n+t.aims,0),[warned,lucky]=['warned','lucky'].map(k=>Object.values(tally).reduce((n,t)=>n+(t[k]||0),0));console.log('Aims tried: '+aims+', warned: '+warned+', of which a lucky fall would have helped '+lucky+'.')}
+// The rule on a board small enough to read: only red counts, and nothing lines up afterwards by itself.
+{const b=makeLevel(1);Object.assign(b,{boss:null,concept:null,obstacles:b.obstacles.map(()=>null),seams:[],goals:[{kind:'color',c:0,total:9,done:0}],status:'playing',moves:9,once:true,uses:0});delete b.opening;
+ b.mask.forEach((ok,i)=>{if(ok)b.tiles[i]={c:1+(i%b.n+2*Math.floor(i/b.n))%4,p:null}});
+ const mid=(b.n>>1)*(b.n+1),use=(tool,x=b)=>skillAim({...x,partner:COMP.find(c=>c.tool===tool).sprite},mid),quiet=(tool,edit)=>{const x=clone(b);edit(x);assert.equal(use(tool,x).warn,'',tool)};
+ // Whatever the refill brings, only what lies there speaks.
+ for(b.rng=1;b.rng<60;b.rng++){assert.equal(use('square').warn,WASTE);assert.equal(use('near').warn,WASTE)}
+ const {cells,confirm}=use('square');assert.equal(cells.length,9);assert.ok(confirm);
+ quiet('square',x=>x.tiles[mid+1].c=0);
+ // Three reds outside the cut that fall into one row are a plan, not luck.
+ quiet('square',x=>{for(const j of [mid-2*b.n-1,mid-2*b.n,mid+b.n-2])x.tiles[j].c=0});
+ quiet('square',x=>x.obstacles[mid+1]={type:'crate',hp:2,goal:false});
+ quiet('square',x=>Object.assign(x,{boss:0,bossHP:30,maxHP:40,phase:1,goals:[]}));
+ quiet('pair',()=>{});quiet('pause',()=>{});
+ // A board from before the rules changed fires at once and costs nothing, so it is never warned.
+ const old=clone(b);delete old.once;assert.ok(!use('near',old).warn)}
+
+// The line under the board says it, a screen reader hears it every time, and it leaves with the skill.
+{const line={innerHTML:'',set textContent(x){this.innerHTML=x},querySelector(){return /sk-say/.test(this.innerHTML)||null}},aloud={textContent:''};
+ skillSays(line,'Tap again · 1 move');assert.doesNotMatch(line.innerHTML,/sk-waste/);assert.equal(aloud.textContent,'');
+ skillSays(line,'Tap again · 1 move',WASTE,aloud);assert.ok(line.innerHTML.includes('sk-waste">'+WASTE));assert.equal(aloud.textContent,WASTE);
+ skillSays(line,'',WASTE,aloud);assert.notEqual(aloud.textContent,WASTE);assert.equal(aloud.textContent.trim(),WASTE);
+ skillHush(line);assert.equal(line.innerHTML,'');line.textContent='Tap the other power';skillHush(line);assert.equal(line.innerHTML,'Tap the other power')}
+
 // A board that was in play before keeps its old tool, price and refills.
 {const s=save(301,22);const b=s.journey=Object.assign(makeLevel(301),{partner:22,charge:59,uses:3});b.moves+=6;b.initialMoves=b.moves;
  assert.equal((await roundTrip(s)).journey.charge,59);
@@ -116,7 +175,7 @@ for(const c of COMP){
  assert.ok(crewGift(s));assert.ok(!crewGift(s));assert.deepEqual(s.boosts,{cut:1,cross:1,prism:1});deal(s);assert.equal((await roundTrip(s)).seen.crew,true);
  const fresh=save(5);assert.ok(!crewNewsDue(fresh))}
 
-// The boards past the newly dealt ones have not moved. Same fingerprint as version 2.7. Bosses by their plain sheet.
-const hash=createHash('sha256');for(let l=301;l<=3000;l++){const s=makeLevel(l,0,{tune:false});delete s.aims;hash.update(JSON.stringify(s))}
-assert.equal(hash.digest('hex').slice(0,16),'6d07324fabacf52a');
-console.log('Crew: 24 coworkers, 8 skills, the budget, saves, old boards and every text agree. Boards 301–3,000 unchanged.');
+// The boards past the newly dealt ones have not moved. Same fingerprint as before levels 301–2,000 were dealt again. Bosses by their plain sheet.
+const hash=createHash('sha256');for(let l=2001;l<=3000;l++){const s=makeLevel(l,0,{tune:false});delete s.aims;hash.update(JSON.stringify(s))}
+assert.equal(hash.digest('hex').slice(0,16),'2f94ddd1a81e97bf');
+console.log('Crew: 24 coworkers, 8 skills, the budget, saves, old boards and every text agree. Boards 2,001–3,000 unchanged.');

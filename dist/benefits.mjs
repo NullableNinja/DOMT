@@ -112,7 +112,8 @@ export function collectBenefits(s,next,frames){
    if(n===1||n===5||n===12){
     const pay=n===1?5:n===5?15:30;s.coins+=pay;
     if(loud('gold'))notes.push('Golden '+COLORS[c]+' · +'+pay+' coins');
-   }else if(loud('gold'))notes.push('Golden '+COLORS[c]+' × '+n);
+   }
+   // One more of a color that is already kept needs no words. The piece flies to the score.
   }
  }
  if(!foil.length&&next.level>=4&&next.status==='playing'&&next.turn>0&&frames.some(f=>f.kind==='clear')){
@@ -121,7 +122,7 @@ export function collectBenefits(s,next,frames){
  }
  return notes.join('  •  ');
 }
-export const assistName=n=>n===5?'+5 moves & a rocket':'+3 moves';
+export const assistName=n=>n===5?'+5 moves and a Rocket':'+3 moves';
 export const samples=[1001,1251,1501,1751,2000];
 export function benefitSample(id,level){
  let b;

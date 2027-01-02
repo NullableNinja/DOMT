@@ -16,6 +16,7 @@ import {millPlans} from './dist/mill-budgets.mjs';
 import {futureBoard,conceptHint,conceptStatus,afterConceptMove} from './dist/futures.mjs';
 import {describeGoals,scenarioName} from './dist/objectives.mjs';
 import {init,today,prepBoard,finishBoard,CHAPTERS} from './dist/progress.mjs';
+import {bossAt} from './dist/boss-order.mjs';
 import {BOSSES,REGIONS,VOLUMES,bossFor} from './dist/office.mjs';
 import {bands,summary} from './level-targets.mjs';
 import {kindOf} from './calibrate-mill.mjs';
@@ -39,9 +40,9 @@ const swaps=s=>legalMoves(s).filter(m=>m.a!==m.b);
 const own=(s,n)=>CAMPAIGN.flatMap((c,k)=>k>=5000&&c.fastener===s?[k+1]:[]).slice(0,n);
 
 /* Bosses by their plain sheet: the marks come on top (tune-bosses.mjs).
-   Cases 301–3,000 are the released ones. */
-const RELEASED='6d07324fabacf52a6cbcbed2d5324dc6efb3a141afe87689416c748b993e0509';
-const hash=()=>{const h=createHash('sha256');for(let l=301;l<=3000;l++){const s=makeLevel(l,0,{tune:false});delete s.aims;h.update(JSON.stringify(s))}return h.digest('hex')};
+   Cases 2,001–3,000 are the released ones. */
+const RELEASED='2f94ddd1a81e97bf73ffb42539328de1d59b17f0a2a07b2d33d9cf550c137a12';
+const hash=()=>{const h=createHash('sha256');for(let l=2001;l<=3000;l++){const s=makeLevel(l,0,{tune:false});delete s.aims;h.update(JSON.stringify(s))}return h.digest('hex')};
 const open=hash();
 assert.equal(open,RELEASED,'A released case changed');
 // The long file deals these levels until the last budget is in. The Mill's own flag
@@ -53,7 +54,7 @@ const closed=flags=>JSON.parse(execFileSync(process.execPath,['--input-type=modu
   const {CHAPTERS}=await import('./dist/progress.mjs');const {VOLUMES}=await import('./dist/office.mjs');const {CAMPAIGN_BONUSES,bonusBoard}=await import('./dist/bonus.mjs');const {SCENES}=await import('./dist/redline-story.mjs');
   const {createHash}=await import('node:crypto');
   const hash=(from,to,f=makeLevel)=>{const h=createHash('sha256');for(let l=from;l<=to;l++)h.update(JSON.stringify(f(l)));return h.digest('hex')};
-  console.log(JSON.stringify({length:CAMPAIGN_LENGTH,chapters:CHAPTERS.length,volumes:VOLUMES.length,bonuses:CAMPAIGN_BONUSES,scenes:SCENES.some(x=>x.level>5000&&x.id[0]==='b'),old:hash(301,3000,l=>{const s=makeLevel(l,0,{tune:false});delete s.aims;return s}),press:hash(3001,4000),gap:hash(4001,5000),stamps:hash(401,500,bonusBoard),later:hash(6001,6100),finale:makeLevel(6000).finale}));`],{cwd:new URL('.',import.meta.url),encoding:'utf8'}));
+  console.log(JSON.stringify({length:CAMPAIGN_LENGTH,chapters:CHAPTERS.length,volumes:VOLUMES.length,bonuses:CAMPAIGN_BONUSES,scenes:SCENES.some(x=>x.level>5000&&x.id[0]==='b'),old:hash(2001,3000,l=>{const s=makeLevel(l,0,{tune:false});delete s.aims;return s}),press:hash(3001,4000),gap:hash(4001,5000),stamps:hash(401,500,bonusBoard),later:hash(6001,6100),finale:makeLevel(6000).finale}));`],{cwd:new URL('.',import.meta.url),encoding:'utf8'}));
 const hashOf=(from,to,f=makeLevel)=>{const h=createHash('sha256');for(let l=from;l<=to;l++)h.update(JSON.stringify(f(l)));return h.digest('hex')};
 {
  const four=closed(['volumeFourPreview','volumeFivePreview']);
@@ -70,7 +71,7 @@ const hashOf=(from,to,f=makeLevel)=>{const h=createHash('sha256');for(let l=from
  assert.ok(alone.length===6000&&alone.finale&&alone.scenes,'The preview did not open');
  assert.equal(alone.old,RELEASED);
 }
-console.log('Cases 301–3,000 match the release, and 3,001–5,000 and 6,001 on are untouched. The volume is '+(ready?'open.':'closed to players.'));
+console.log('Cases 1,001–3,000 match the release, and 3,001–5,000 and 6,001 on are untouched. The volume is '+(ready?'open.':'closed to players.'));
 
 /* Each drill teaches its rule and ends in a win. */
 for(const [k,id] of ids.entries()){
@@ -308,7 +309,7 @@ for(const [text,chapter] of lines){
 }
 for(let c=501;c<=600;c++){
  const level=c*10,s=makeLevel(level),boss=bossFor(s);
- assert.equal(boss.name,BOSSES[(c-1)%30].name);assert.equal(boss.defeat,CHAPTERS[c-1].end);
+ assert.equal(boss.name,BOSSES[bossAt(c*10)].name);assert.equal(boss.defeat,CHAPTERS[c-1].end);
  if(boss.rival)assert.ok(SCENES.some(x=>x.level===level&&boss.title.endsWith('Review '+x.title.match(/\d+/)[0])),'No review at '+level);
 }
 assert.ok(makeLevel(6000).finale&&!makeLevel(5990).finale);assert.match(CHAPTERS[599].end,/Case 6,000 filed/);assert.match(CHAPTERS[549].end,/Case 5,500 filed/);

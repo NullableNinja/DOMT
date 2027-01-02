@@ -4,6 +4,7 @@ import {relative} from "node:path";
 import {fileURLToPath} from "node:url";
 import {createHash} from 'node:crypto';
 import {build as drawEdges} from './tools/edges.mjs';
+import {publish} from './legal/build.mjs';
 const root=new URL('./dist/',import.meta.url);
 // Everything that grows with the levels is written down ready to use, so a phone does not draw it at every
 // start: the first thousand levels in level-sheets.mjs, every later thousand in a volume of its own.
@@ -11,6 +12,8 @@ const root=new URL('./dist/',import.meta.url);
 writeFileSync(new URL('level-sheets.mjs',root),'export const readSheets=()=>null,openSheets=()=>[],first={};\n');
 writeFileSync(new URL('volume-index.mjs',root),'export const INDEX={};\n');
 drawEdges(root);
+// The privacy policy and the terms, or the page that stands in until they are approved.
+await publish(root);
 // Painted map pages are kept as the player climbs, and pets and story people as they are met, not
 // downloaded all at once. See keep() below. Pets still go into the standalone copy.
 const ONDEMAND=/^(map-\d+|pet-[a-z-]+|story-[a-z]+-\d)\.webp$/;
@@ -78,11 +81,18 @@ const visit=x=>{
 Object.keys(links).forEach(visit);
 // Content-aware URLs keep imports consistent while older HTTP caches expire.
 // The worker uses the same immutable game resources without the URL labels.
-const template=readFileSync(new URL('index.html',root),'utf8')
+const page=readFileSync(new URL('index.html',root),'utf8')
  .replace(/<script type="importmap">.*?<\/script>\n/,'')
  .replace(/(?:<link rel="modulepreload"[^>]*>)+\n/,'')
  .replace(/<script id="ahead">.*?<\/script>\n/s,'')
- .replace(/(\.(?:mjs|css))\?v=[a-f0-9]+"/g,'$1"');
+ .replace(/(\.(?:mjs|css))\?v=[a-f0-9]+"/g,'$1"')
+ .replace(/<style id="foldStyle">.*?<\/style>\n/s,'').replace(/<div id="fold".*?<script id="foldScript">.*?<\/script>\n/s,'');
+// The loading screen is written in loading/ and put first on the page. A style sheet holds up everything below
+// it, so all of them go below the screen, in the order they stand in. In index.html they may stand anywhere.
+const part=name=>readFileSync(new URL('loading/'+name,import.meta.url),'utf8').trim(),styleSheets=[...page.matchAll(/<link rel="stylesheet" href="[^"]+">/g)].map(m=>m[0]);
+if(new Set(styleSheets).size!==styleSheets.length)throw Error('A style sheet stands twice in index.html');
+const template=page.replace(/<link rel="stylesheet" href="[^"]+">\n?/g,'').replace('</head>',()=>'<style id="foldStyle">\n'+part('screen.css')+'\n</style>\n</head>')
+ .replace(/<body>\n?/,()=>'<body>'+part('screen.html')+'\n<script id="foldScript">\n'+part('screen.js')+'\n</script>\n'+styleSheets.join('\n')+'\n');
 const extras=readdirSync(root).filter(f=>ONDEMAND.test(f)).sort();
 const staticFiles=paths.filter(x=>x!=='index.html');
 const digest=createHash('sha256').update(template);
@@ -97,8 +107,8 @@ const needs=file=>[...readFileSync(new URL(file,root),'utf8').matchAll(/^\s*(?:i
 const near=new Set(needs('app.mjs')),early=new Set(['app.mjs',...near]);
 for(const file of early)for(const next of needs(file))early.add(next);
 const ahead=[...early].filter(x=>!near.has(x)).map(x=>'<link rel="modulepreload" href="'+x+'?v='+build+'">').join('');
-// Which volumes this player needs at once: the one they are in, the next one if it is near, and wherever a half
-// played board or a link leads. Asked for here, before any module runs, so they arrive together with the
+// Which volumes this player needs at once: the one they are in, and wherever a half played board or a link
+// leads. The next one comes along quietly once the game is on screen, see ahead() in waiting.mjs. Asked for here, before any module runs, so they arrive together with the
 // game. volumes.mjs waits for them. The code of their rules comes along by name.
 const ruleCode={};
 for(const [,n,files] of /^const RULES=\{(.*)\};$/m.exec(readFileSync(new URL('volumes.mjs',root),'utf8'))[1].matchAll(/(\d+|\[LAST\]):(.*?)(?=,(?:\d+|\[LAST\]):|$)/g)){
@@ -106,29 +116,41 @@ for(const [,n,files] of /^const RULES=\{(.*)\};$/m.exec(readFileSync(new URL('vo
  for(const file of code)for(const next of needs(file))if(!early.has(next))code.add(next);
  ruleCode[n==='[LAST]'?facts.last:n]=[...code];
 }
+// The rooms of HQ are for whoever can go there, see hq-door.mjs.
+const ROOMS_FROM=+/ROOMS_FROM=(\d+)/.exec(readFileSync(new URL('hq-door.mjs',root),'utf8'))[1],rooms=new Set(['hq.mjs']);
+for(const file of rooms)for(const next of needs(file))if(!early.has(next))rooms.add(next);
 const lookAhead=`<script id="ahead">
 (()=>{
  const last=${facts.last},code=${JSON.stringify(ruleCode)};
  // A friend's file names its level. The test room and the sample pages show everything.
  const link=h=>/^#(?:test|theater|book-demo)/.test(h)?last*1000:+(/^#file\\/c\\/(\\d{1,5})\\//.exec(h)||[])[1]||1;
  let saved='',far=link(location.hash);
- try{for(const k of ['','-recovery','-backup'])saved+=localStorage.getItem('unfolded-save-v1'+k)||''}catch{}
+ try{for(const k of ['','-recovery','-backup'])saved+=localStorage.getItem((typeof saveKey==='string'?saveKey:'unfolded-save-v1')+k)||''}catch{}
  // Copies lie inside other copies, so the quotes may have backslashes in front.
  // The bonus stage after level 5 counts as the last one a save can hold. It is no level.
  const joke=/bonus\\\\*":10000000\\b/.test(saved);
- for(const m of saved.matchAll(/(?:highest|level)\\\\*":(\\d+)/g))if(!joke||m[1]!=='100000000')far=Math.max(far,+m[1]+60);
+ for(const m of saved.matchAll(/(?:highest|level)\\\\*":(\\d+)/g))if(!joke||m[1]!=='100000000')far=Math.max(far,+m[1]);
  const tests=saved.includes('testId')||/^#test/.test(location.hash);
- const to=tests?last:Math.min(last,Math.ceil(far/1000)),ahead=globalThis.volumesAhead={to,tests,link};
+ const to=tests?last:Math.min(last,Math.ceil(far/1000)),ahead=globalThis.volumesAhead={to,tests,link,far},
+  soon=file=>{const l=document.createElement('link');l.rel='modulepreload';l.href=file+'?v=${build}';document.head.append(l)};
  if(!/^http/.test(location.protocol)||!document.querySelector('script[type=importmap]'))return; // The downloaded single file carries its own.
  for(let n=2;n<=to;n++){
   ahead[n]=fetch('volume-'+n+'.json?v=${build}').then(r=>r.ok?r.text():'').catch(()=>'');
-  for(const file of code[n]||[]){const l=document.createElement('link');l.rel='modulepreload';l.href=file+'?v=${build}';document.head.append(l)}
+  for(const file of code[n]||[])soon(file);
  }
+ if(far>=${ROOMS_FROM})for(const file of ${JSON.stringify([...rooms])})soon(file);
+ // Whoever has not been asked for an age yet will be in a moment, see age.mjs.
+ let asked='';try{asked=localStorage.getItem((typeof saveKey==='string'?saveKey:'unfolded-save-v1')+'-age-v1')||''}catch{}
+ if(!asked.includes('"met":"'))for(const file of ['age-door.mjs','age-ui.mjs'])soon(file);
 })();
 </script>
 `;
-const html=template.replace(/(\.(?:css|mjs))"/g,'$1?v='+build+'"')
- .replace('<script type="module"', '<script type="importmap">'+JSON.stringify({imports})+'</script>\n'+ahead+'\n'+lookAhead+'<script type="module"');
+// The loading screen counts arrivals against this number: the modules read at the start and the style sheets.
+const atStart=early.size+[...template.matchAll(/<link rel="stylesheet"/g)].length;
+const html=template.replace(/(id="fold" data-files=")\d+/,(_,a)=>a+atStart).replace(/(\.(?:css|mjs))"/g,'$1?v='+build+'"')
+ // Right after the loading screen, before the style sheets: a page stops reading at each of those.
+ .replace('</script>\n<link rel="stylesheet"',()=>'</script>\n<script type="importmap">'+JSON.stringify({imports})+'</script>\n'+ahead+'\n'+lookAhead+'<link rel="stylesheet"');
+if(!html.includes('<script id="ahead">'))throw Error('No place for the import map in index.html');
 writeFileSync(new URL('index.html',root),html);
 const version=createHash('sha256').update('resume-v1');
 for(const file of paths)version.update(file).update(readFileSync(new URL(file,root)));
@@ -204,9 +226,10 @@ const helper=update=>new Promise(done=>{
 });
 if(globalThis.DedicatedWorkerGlobalScope&&globalThis.name==='save-offline'){
  onmessage=({data})=>{leaving=data==='pagehide'};
+ // Three times a second is enough for a progress line. Every message interrupts the game.
  // A large file on a slow line is not silence.
  setInterval(()=>postMessage({alive:true}),3000);
- stage(n=>postMessage({n})).then(failed=>postMessage({failed}),()=>postMessage({failed:null}));
+ let told=0;stage(n=>{const t=Date.now();if(n<paths.length&&t-told<300)return;told=t;postMessage({n})}).then(failed=>postMessage({failed}),()=>postMessage({failed:null}));
 }
 // Is the cache answering? Anything but silence counts as yes.
 const answers=()=>within(QUICK,caches.open(cacheID).then(c=>c.match(here))).then(()=>true,e=>e.message!=='no answer');
