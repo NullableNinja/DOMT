@@ -71,7 +71,7 @@ For players who settled in 2.9.3. One line is one visit, as four saves were play
 | Visit 1, after the level | Card packs | Card packs | The finished world | Card packs |
 | Visit 2 | | | Gems for stars | |
 | Visit 3 | | | Card packs | Gems for stars |
-| At its level | As in the table above, Super Confetti six levels after the packs | Pets 154 | | |
+| At its level | As in the table above, Super Confetti six levels after the packs | Pets, six levels after the packs: 158 here | | |
 
 - A visit without a line had only the notes of its levels. Those go first, and a card may take the place of one at most on every second visit.
 - "Your levels" waits for a level without a note of its own. Far along that can take weeks, so its door at HQ has the red mark from the first day.
