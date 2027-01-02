@@ -1,20 +1,23 @@
 // One friendly card when a feature arrives, and one that says when a closed feature opens.
 // Anything a player earned before the introduction is listed on the card.
+import {rowTag} from './streak-ui.mjs';
 import {ICON} from './desk.mjs';
 import {icon} from './book.mjs';
 import {gem} from './art.mjs';
 import {coinArt} from './cashart.mjs';
 import {ballArt,litTiles} from './ball.mjs';
 import {caseExhibit} from './caseweek-ui.mjs';
-import {COMP,officeStatus} from './office.mjs';
+import {COMP} from './office.mjs';
 import {onDuty,skillOf} from './crew.mjs';
 import {availableSecrets,mailArt} from './overtime.mjs';
 import {opensAt,opensText,SCHEDULE,calmMoment,untold} from './schedule.mjs';
 import {newPage} from './pages.mjs';
 import {thisWeek} from './caseweek.mjs';
 import {clockArt} from './punch.mjs';
+import {tableIcon} from './maker-door.mjs';
 import {gems} from './gems.mjs';
 import {introArt} from './pets-ui.mjs';
+import {HEART} from './favorites.mjs';
 const count=(n,one,many=one+'s')=>n?n+' '+(n===1?one:many):'';
 const list=(...x)=>x.filter(Boolean).join(' · ');
 const bosses=s=>Object.keys(s.stars).filter(l=>l%10===0).map(l=>l/10);
@@ -34,15 +37,19 @@ const CARDS={
  payday:{text:'Six moves, no goals, just coins. A Payday follows every boss on the map.',art:()=>coinArt(),
   label:'Ready for you',kept:s=>count(1+bosses(s).filter(n=>s.paydays[n]==null).length,'room')},
  shredder:{text:'Every week there is something new to find, on any level. It wins prizes.',art:caseExhibit},
- streak:{text:'Win new levels in a row to light it.<span class="sl-intro"><b>5</b>Levels start with a Rocket<b>10</b>Plus, Confetti bursts twice</span>Lose at 10 and Pip catches it at 5.',art:s=>ballArt(litTiles(s)||4,0),label:'Already lit',kept:s=>count(litTiles(s),'tile')},
+ streak:{text:'The number counts your wins in a row and brings gifts. The tiles are your head start:<span class="sl-intro"><b>5</b>Levels start with a Rocket<b>10</b>Plus, Confetti bursts twice</span>A loss starts the number again. With 10 lit, Pip catches the tiles at 5.',art:s=>ballArt(litTiles(s)||4,0)+rowTag(s),label:'Already lit',kept:s=>count(litTiles(s),'tile')},
+ watch:{text:'Watch a game again, with tips from Pip.',art:()=>'<span class="wt-door">▶</span>'},
  bring:{text:'Before your first move, put a power-up of your own on the board.',art:()=>gem(0,'row')+gem(1,'bomb')},
- hq:{text:'Your wins have been repairing the office, so stop by the HQ tab to look around and decorate.',art:()=>icon(2),
-  label:'Repaired so far',kept:s=>count([0,1,2,3,4,5].reduce((n,i)=>n+officeStatus(s,i).stage,0),'corner')},
+ // Opens quietly: the first finished world leads there by itself.
+ hq:{text:'Every world you finish leaves a bare spot in the office. Coins fill it.',art:()=>icon(2)},
+ maker:{text:'Draw a level of your own at HQ, beat it once, then send it to a friend.',art:()=>tableIcon()},
  gold:{text:'Match the piece on shiny gold paper to keep it. Everything you find goes in your Collection at HQ.',art:()=>'<span class="eb-foil">'+gem(0)+'<i></i></span>',
   label:'Pip kept these for you',kept:s=>count(s.benefits.gold.reduce((a,b)=>a+b,0),'gold sheet')},
  stamps:{text:'Every world has a bonus stage halfway up, with a stamp to win. Stamps are kept here.',art:()=>icon(7),label:'Ready for you',kept:s=>count(bosses(s).filter(n=>!s.stamps[n]).length,'stage')},
  seals:{text:'Levels marked with a gold seal have an extra goal, and it is always optional.',art:()=>'<b class="in-seal">✪</b>',label:'Already earned',kept:s=>count(Object.keys(s.mastery||{}).length,'seal')},
  trips:{text:'Send a coworker on a trip from the Staff tab and they come back with a prize.',art:(s,draw)=>draw(hired(s).at(-1)??0)},
+ // Opens quietly, so only its closed door ever shows this.
+ scrapbook:{text:'A page for the levels you like best.',art:()=>'<span class="fv-still">'+HEART+'</span>'},
  mail:{text:'A small mystery by mail. Letters turn up after closing, and you can read them at HQ, under My things.',art:()=>'<span class="in-mail">'+mailArt(1)+'</span>',label:'Waiting for you',kept:s=>count(availableSecrets(s).filter(i=>!s.extras.read[i]).length,'letter')},
  card:{text:'Your first win each day stamps your card, and every stamp pays. Missing a day costs nothing.',art:()=>clockArt()},
  goals:{text:'Three small goals a day, met by playing your usual levels. Each one pays on the spot.',art:()=>icon(7)},

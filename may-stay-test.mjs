@@ -1,7 +1,7 @@
 // A board may hold a few more obstacles than it asks for. Run: node may-stay-test.mjs
 import assert from 'node:assert/strict';
 import {makeLevel,move,copy,suggest,mayStay} from './dist/engine.mjs';
-import {describeGoals} from './dist/objectives.mjs';
+import {describeGoals,onlyKind,obstacleGroups} from './dist/objectives.mjs';
 import {choiceNote} from './dist/reunion.mjs';
 import {CAMPAIGN} from './dist/level-catalog.mjs';
 
@@ -38,3 +38,15 @@ for(const start of boards){
 assert(won>=boards.length*.8,'the hint wins most of them: '+won);
 assert(left>0,'some are won with obstacles on the board');
 console.log('may stay: '+boards.length+' boards, the hint won '+won+', '+left+' with obstacles left over');
+// The card has one picture for the obstacles. Where a few may stay, or only one kind is the job, every obstacle that
+// counts is of the kind in that picture. Otherwise a child looks for a fourth crate that is a slime.
+let part=0;
+for(const [i,p] of CAMPAIGN.entries()){
+ if(!p.spare&&!p.only)continue;
+ const s=makeLevel(i+1),label='Level '+(i+1),kinds=new Set(s.obstacles.filter(o=>o?.goal).map(o=>o.type));part++;
+ assert.equal(kinds.size,1,label+' counts '+[...kinds]);assert(kinds.has(onlyKind(s)),label);
+ assert.deepEqual(obstacleGroups(s).map(g=>g.type),[...kinds],label);
+ assert.notEqual(describeGoals(s).find(g=>g.kind==='obstacles').label,'Obstacles',label);
+ if(p.only)assert.equal(onlyKind(s),p.only,label);
+}
+assert(part>0);console.log(part+' levels ask for a part, each of one kind.');

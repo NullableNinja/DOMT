@@ -30,6 +30,7 @@ function startPortable(assets){
  }
  const favicon=document.createElement('link');favicon.rel='icon';favicon.href=asset('domt.svg');document.head.append(favicon);
  return import(moduleURL('app.mjs')).catch(()=>{
+  document.getElementById('fold')?.remove();
   document.getElementById('main').textContent='Open this file in a browser that supports JavaScript modules to play DOMT.'
  });
 }

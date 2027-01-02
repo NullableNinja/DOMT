@@ -58,7 +58,9 @@ const row=(full,title,text)=>'<div class="co-row" role="status">'+cupArt(full)+'
 export function fitWin(root){
  const win=root.querySelector('.dk-end.win,.dk-closed');
  if(!win)return;
- const closed=win.matches('.dk-closed'),tall=()=>closed?win.getBoundingClientRect().height>innerHeight+1:win.offsetHeight+parseFloat(getComputedStyle(win).marginTop)>innerHeight-1;
+ // Large text enlarges the whole dialog, and its own measures do not show that.
+ const box=win.parentElement,zoom=box.getBoundingClientRect().width/box.offsetWidth||1;
+ const closed=win.matches('.dk-closed'),tall=()=>closed?win.getBoundingClientRect().height>innerHeight+1:(win.offsetHeight+parseFloat(getComputedStyle(win).marginTop))*zoom>innerHeight-1;
  win.classList.remove('co-tight','co-full');
  for(const step of ['co-tight','co-full'])if(tall())win.classList.add(step);
 }
@@ -86,7 +88,7 @@ export function createCocoa(g){
    else if(a==='cocoa-drink'){
     if(!drink(save()))return true;
     // A level that is dealt but not started gets its Popper now.
-    serve(save(),save().journey);g.persist();g.close();g.refresh();g.sound('goal');g.buzz([14,30,20]);
+    serve(save(),save().journey);g.persist();g.close();g.refresh();g.sound('gift');g.buzz([14,30,20]);
     document.querySelector('.co-cup')?.classList.add('fresh');
     g.toast('Cheers! New levels start with a '+(onStreak(save())?better():'Popper')+'.');next();
    }else if(a==='cocoa-later'){g.close();next()}
@@ -96,7 +98,7 @@ export function createCocoa(g){
   serve:b=>serve(save(),b),
   given(){fresh=true},
   // Once, after the picture of a finished world: on the map, or on the way to the next level.
-  offer(then=null){if(!fresh||!cups(save())||isWarm(save()))return fresh=false;fresh=false;after=then;g.modal(cupSheet(save(),true),!then,'co-dialog');g.sound('goal');return true},
+  offer(then=null){if(!fresh||!cups(save())||isWarm(save()))return fresh=false;fresh=false;after=then;g.modal(cupSheet(save(),true),!then,'co-dialog');g.sound('gift');return true},
   pop(board,b){if(b.cocoa&&!b.turn)b.tiles.forEach((t,i)=>{if(t?.p==='bomb'||t?.p===UPGRADE)board?.querySelector('[data-i="'+i+'"]')?.classList.add('gifted')})},
   banner(desk,b){desk.querySelector('.co-with')?.remove();desk.querySelector('.dk-call-sheet')?.insertAdjacentHTML('afterend',startsWith(b))},
   // One line on the win sheet: the end, or how much is left.

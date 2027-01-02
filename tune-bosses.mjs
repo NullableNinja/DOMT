@@ -12,6 +12,7 @@ import {Worker,isMainThread,parentPort} from 'node:worker_threads';
 import {readFileSync,writeFileSync} from 'node:fs';
 import {makeLevel,move,copy,skillCells,neighbors,BOSSES} from './dist/engine.mjs';
 import {styleOf,openMarks} from './dist/boss-aim.mjs';
+import {BIG} from './dist/big-bosses.mjs';
 import {COMP} from './dist/office.mjs';
 import {HELP,skillOf,ready,useSkill,chargeUp} from './dist/crew.mjs';
 import {SCHEDULE} from './dist/schedule.mjs';
@@ -23,8 +24,8 @@ import {PACE} from './dist/pace.mjs';
 import {writePace} from './report-pace.mjs';
 
 const START=HELP.moves;
-// Set by hand: the first five rise in health, 80 and 160 came from full careers. Only LEVELS=... fits them again.
-const BY_HAND=[10,20,30,40,50,80,160];
+// Set by hand: the first rise in health, 80 and 160 came from full careers, and the big bosses have sheets of their own. Only LEVELS=... fits them again.
+const BY_HAND=[10,20,30,40,80,160,...Object.keys(BIG).map(Number)];
 // The usual player of sim/measure.mjs: two extra moves, and a coworker's skill used once, as soon as it is
 // ready. Plays take turns with everybody hired by then. Before the staff room opens there is no skill.
 const STAFF=SCHEDULE.find(f=>f.id==='staff').at,crewAt=level=>level<STAFF?[]:COMP.filter(c=>c.sprite===0||c.unlock<level).map(c=>c.sprite);
@@ -76,7 +77,7 @@ else{
    const rate=x=>x.wins/RUNS,mean=(rate(block)+rate(ignore))/2;
    const left=[...block.left,...ignore.left],seconds=mid([...block.seconds,...ignore.seconds]),all=sheet.moves+START;
    fresh.set(level,{moves:sheet.moves,win:mean,left:mid(left),share:mid(left)/all,close:left.filter(n=>n<=3).length/(left.length||1),seconds});
-   return {level,boss:BOSSES[sheet.boss].name,aims_at:styleOf(BOSSES[sheet.boss].sprite),hp:sheet.maxHP,hp_added:tune[0],moves:sheet.moves,moves_added:tune[1],
+   return {level,boss:BOSSES[sheet.boss].name,aims_at:BIG[level]?.marks.join('+')||styleOf(BOSSES[sheet.boss].sprite),hp:sheet.maxHP,hp_added:tune[0],moves:sheet.moves,moves_added:tune[1],
     before_percent:pct(rate(before)),now_percent:pct(mean),block_percent:pct(rate(block)),ignore_percent:pct(rate(ignore)),gap:pct(rate(block)-rate(ignore)),
     blocked_percent:pct(block.blocked/block.marks),blocked_by_luck_percent:pct(ignore.blocked/ignore.marks),
     turns:Math.round((block.turns+ignore.turns)/RUNS/2*10)/10,seconds_before:Math.round(mid(before.seconds)),median_seconds:Math.round(mid([...block.seconds,...ignore.seconds])),median_moves_left:mid([...block.left,...ignore.left])};

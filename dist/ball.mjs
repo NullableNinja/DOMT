@@ -1,7 +1,7 @@
 // The Super Confetti ball. Ten mirror tiles, one for each new level won in a row.
 import {isOpen} from './schedule.mjs';
-import {gem} from './art.mjs';
-import {STEPS,stepOf,longestStreak} from './ladder.mjs';
+import {shownRow,heatOf} from './streak.mjs';
+import {STEPS,stepOf} from './ladder.mjs';
 const COLORS=['#ff5a52','#ffc531','#25c2b0','#f76fa0','#9a6bea','#ffc531','#4fb0f5','#ff5a52','#25c2b0','#f76fa0'];
 const wide=y=>Math.sqrt(Math.max(0,1600-(y-54)**2));
 // Rows of 2, 3, 3 and 2 that follow the curve of the ball. They light from the bottom up, so
@@ -24,12 +24,13 @@ export function ballArt(n,was=n){
 }
 // The finished ball as a plain group, for Pip's hat.
 export const tinyBall='<circle cx="50" cy="54" r="44" fill="#3a2440"/>'+TILES.map((d,k)=>'<path d="'+d+'" fill="'+COLORS[k]+'"/>').join('')+shine;
-const label=n=>n>=10?'Super Confetti is on':n+' of 10 wins in a row';
+const label=n=>n>=10?'Super Confetti is on':n+' of 10 tiles lit';
 // A small ball that is always there once the schedule has introduced it.
-export function ballButton(s){
+// `count`: the wins in a row beside it. On the map Play says them already.
+export function ballButton(s,count=true){
  if(!isOpen(s,'streak'))return '';
  const n=litTiles(s);
- return '<button class="sc-ball'+(n>=10?' on':'')+'" data-action="streak" aria-label="Super Confetti ball. '+label(n)+'. Tap to see how it works">'+ballArt(n)+'<b aria-hidden="true">'+(n>=10?'On':n)+'</b></button>';
+ return '<button class="sc-ball'+(n>=10?' on':'')+'" data-action="streak" aria-label="Super Confetti ball. '+label(n)+'.'+(count&&shownRow(s)?' '+shownRow(s)+' wins in a row.':'')+' Tap to see how it works">'+ballArt(n)+(count&&shownRow(s)?'<b class="h'+heatOf(shownRow(s))+'" aria-hidden="true">'+shownRow(s)+'</b>':'')+'</button>';
 }
 // What the streak brings now, or how far the next step is.
 export function nextText(n){
@@ -38,12 +39,14 @@ export function nextText(n){
  const left=step[0]-n,more=left===1?'One more win':left+' more wins';
  return STEPS.some(([at])=>at===n)?'New levels start with a Rocket.':more+' for '+['a Rocket at the start','Super Confetti'][k]+'.';
 }
+// The same without a button: on a loss sheet there is enough to press.
+const note=(n,cls,title,text)=>'<p class="sc-row sc-note'+cls+'">'+ballArt(n)+'<span><b>'+title+'</b><small>'+text+'</small></span></p>';
 const row=(n,was,cls,title,text)=>'<button class="sc-row'+cls+'" data-action="streak">'+ballArt(n,was)+'<span><b>'+title+'</b><small>'+text+'</small></span><i aria-hidden="true">?</i></button>';
 // On the win sheet the newest tile pops in.
 export function ballRow(s,was){
  if(!isOpen(s,'streak'))return '';
  const n=litTiles(s),on=n>=10?' on':'';
- return n<10?row(n,Math.min(was,n),on,n+' of 10',nextText(n)):was<10?row(n,was,on,'It’s on!','Your first Confetti each turn now bursts twice.'):row(n,n,on,'Still on!',s.streak+' wins in a row.');
+ return n<10?row(n,Math.min(was,n),on,n+' of 10 lit',nextText(n)):was<10?row(n,was,on,'It’s on!','Your first Confetti each turn now bursts twice.'):row(n,n,on,'Still on!','Your first Confetti each turn bursts twice.');
 }
 // A loss costs one step. Say where Pip caught the ball, once, gently.
 export function caughtRow(s,b){
@@ -56,13 +59,5 @@ export function caughtRow(s,b){
 export function keepRow(s,b){
  if(!b.lostStreak||!isOpen(s,'streak'))return '';
  const n=Math.min(10,b.lostStreak);
- return row(n,n,n>=10?' on':'',n>=10?'Super Confetti can stay on':n===1?'Your lit tile can stay':'Your '+n+' lit tiles can stay','Add moves to keep '+(n===1||n>=10?'it':'them')+'. A fresh try starts '+(s.streak?'from '+s.streak:'over')+'.');
-}
-export function aboutBall(s){
- const n=litTiles(s),at=stepOf(n),pieces=[gem(0,'row'),gem(0,'row')+gem(0,'prism')];
- const gives=['New levels start with a Rocket','Plus, your first Confetti each turn bursts twice'];
- return '<div class="sc-about">'+ballArt(n)+'<h2>'+(n>=10?'Super Confetti is on!':'Super Confetti')+'</h2><p class="sc-count">'+(n>=10?s.streak+' wins in a row':n+' of 10 lit')+'</p>'+(longestStreak(s)>(n>=10?s.streak:0)?'<p class="sc-longest">Longest streak: '+longestStreak(s).toLocaleString('en-US')+'</p>':'')+
-  '<ol class="sl-steps">'+STEPS.map(([wins],k)=>'<li'+(at===k+1?' class="on" aria-current="step"':'')+'><b>'+wins+'<small>wins</small></b><span>'+gives[k]+'</span><i aria-hidden="true">'+pieces[k]+'</i></li>').join('')+'</ol>'+
-  '<p>'+'Lose or restart at 10 and Pip catches it at 5. Before that, it starts over.'+' Retries start plain. Leaving a level is safe. Replays, Daily and bonus rooms don’t count.</p>'+
-  '<button class="primary" data-action="close">Got it</button><button class="secondary" data-action="trial" data-id="super-confetti">See Super Confetti</button></div>';
+ return note(n,n>=10?' on':'',n>=10?'Super Confetti can stay on':n===1?'Your lit tile can stay':'Your '+n+' lit tiles can stay','Add moves to keep '+(n===1||n>=10?'it':'them')+'. A fresh try starts '+(s.streak?'from '+s.streak:'over')+'.');
 }

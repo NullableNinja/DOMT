@@ -52,7 +52,7 @@
   inset:4px 9%;
   border-block:1px dashed #fee1acaa;
 }
-.board-shell .cell.born:not(.directional-fall) .piece {animation:pf-open .36s cubic-bezier(.21,.66,.18,1) both}
+.board-shell .board .cell.born .piece {animation:pf-open .36s cubic-bezier(.21,.66,.18,1) both}
 @keyframes pf-open {
   from {transform:perspective(110px) rotateY(-80deg) scale(.4);opacity:.3}
   55% {transform:perspective(110px) rotateY(20deg) scale(1.16);opacity:1}
@@ -62,7 +62,7 @@
 .still .pf-stage {display:none}
 @media(prefers-reduced-motion:reduce) {
   .pf-stage {display:none}
-  .board-shell .cell.born:not(.directional-fall) .piece {animation:none}
+  .board-shell .board .cell.born .piece {animation:none}
 }
 .pf-fly>.ob-icon {
   width:87%;

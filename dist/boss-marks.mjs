@@ -2,7 +2,8 @@
 // blocked and the words on the card. The rules are in engine.mjs and the aiming in boss-aim.mjs.
 import {guideIcon} from './art.mjs';
 import {BOSSES} from './office.mjs';
-import {STYLES,styleOf,wordsFor,itemName,blockDamage,openMarks} from './boss-aim.mjs';
+import {STYLES,styleFor,wordsFor,itemName,blockDamage,openMarks} from './boss-aim.mjs';
+import {bigBoss} from './big-bosses.mjs';
 import {bossPlan,taughtBy} from './curriculum.mjs';
 
 const sprite=s=>BOSSES[s.boss].sprite,main=s=>BOSSES[s.boss].rival?'tape':bossPlan(s.boss,s.finale,s.tactic).hazard;
@@ -10,7 +11,7 @@ const many=(n,word)=>n+' '+word+(n===1?'':'s'),cap=t=>t[0].toUpperCase()+t.slice
 
 /* ---- Words ---- */
 // The one line on every boss card.
-export const bossLine=s=>{const w=wordsFor(sprite(s));return 'Every match hurts '+w.them+'. Match on the marked spaces to block '+w.their+' '+itemName(main(s))+'.'+
+export const bossLine=s=>{const w=wordsFor(sprite(s)),big=bigBoss(s);if(big)return big.says;return 'Every match hurts '+w.them+'. Match on the marked spaces to block '+w.their+' '+itemName(main(s))+'.'+
  // Redline comes with tape twelve levels before it has a card of its own.
  (explains(s).length?' Tape holds a piece in place. Match beside it to free it.':'')};
 // What the boss's card has told about for good. No lesson repeats it. Everything else he throws gets a small
@@ -18,11 +19,11 @@ export const bossLine=s=>{const w=wordsFor(sprite(s));return 'Every match hurts 
 export function explains(s){return s.aims&&BOSSES[s.boss]?.rival&&!taughtBy(s.level).includes('tape')?['tape']:[]}
 // Under the health bar. `n` is the number of moves until the strike.
 export function countdown(s,n){
- const open=openMarks(s).length,item=cap(itemName(main(s)));
+ const open=openMarks(s).length,item=bigBoss(s)?.short||cap(itemName(main(s)));
  if(n===1&&s.aims.length)return open?item+' in 1 move'+(item.length>8?'!':/s$/.test(item)?'. Block them!':'. Block it!'):'All blocked! 1 move to go.';
  return item+' in '+many(n,'move');
 }
-export const aimLine=s=>{const w=wordsFor(sprite(s));return cap(w.they)+(w.they==='they'?' aim ':' aims ')+STYLES[styleOf(sprite(s))].says+'.'};
+export const aimLine=s=>{if(bigBoss(s))return 'Match on a marked space to block it.';const w=wordsFor(sprite(s));return cap(w.they)+(w.they==='they'?' aim ':' aims ')+STYLES[styleFor(s)].says+'.'};
 export const markFor=(s,i)=>s.boss==null?undefined:openMarks(s).find(a=>a.i===i);
 const ARTICLE={crate:'A ',ribbon:'A ',staple:'A ',blackout:'A ',scorch:'An '};
 const warning=(s,a)=>(ARTICLE[a.type]?ARTICLE[a.type]+itemName(a.type,true):cap(itemName(a.type,true)))+' lands here after your next move. Clear this piece to block it for '+blockDamage(s)+' extra damage.';
@@ -51,6 +52,17 @@ export function markArt(s,i){
 }
 
 /* ---- Blocked, and landed ---- */
+// A short word over the whole board, like "Approved!", and the word beside a space may come in the same move. The small
+// one makes room: above the large one if it fits there, otherwise below. Sizes are read without their animations.
+export function besideOf(y,half,top,bottom,roof=24){
+ if(y+half<=top||y-half>=bottom)return y;
+ return y<=(top+bottom)/2&&top-half>=roof?top-half:bottom+half;
+}
+export function makeRoom(shell){
+ const big=shell?.querySelector('#overlay .combo-text'),small=big&&shell.querySelectorAll('.aim-note');if(!small?.length)return;
+ const box=shell.getBoundingClientRect(),lay=big.offsetParent?.getBoundingClientRect()||box,top=lay.top-box.top+big.offsetTop,slack=big.offsetHeight*.35;
+ for(const el of small)el.style.top=besideOf(el.offsetTop,el.offsetHeight*.75,top-slack,top+big.offsetHeight+slack)+'px';
+}
 const note=(shell,i,text,cls='')=>{
  const cell=shell?.querySelector('[data-i="'+i+'"]')?.getBoundingClientRect();if(!cell)return;
  const box=shell.getBoundingClientRect(),el=document.createElement('span');
@@ -58,13 +70,13 @@ const note=(shell,i,text,cls='')=>{
  const w=el.offsetWidth/2+6;
  el.style.left=Math.max(w,Math.min(box.width-w,cell.left+cell.width/2-box.left))+'px';
  el.style.top=Math.max(24,cell.top-box.top-cell.height*.4)+'px';
- setTimeout(()=>el.remove(),1000);
+ makeRoom(shell);setTimeout(()=>el.remove(),1000);
 };
 // The boss's own crate bounces off the match and comes back to him. It plays over the clear, so a
 // blocked hit never makes the player wait.
 export function blockBeat(frame,prior,shell,on=true){
  const hit=frame.events?.find(e=>e.type==='block');if(!hit||!shell)return false;
- const damage=hit.indices.length*blockDamage(frame.state),types=new Map((prior?.aims||[]).map(a=>[a.i,a.type]));
+ const types=new Map((prior?.aims||[]).map(a=>[a.i,a.type]));
  note(shell,hit.indices[0],'Blocked!','good');
  if(!on||!shell.animate)return true;
  const face=()=>document.querySelector('.dk-hud .boss-art,.dk-hud .boss-hud .creature'),home=face()?.getBoundingClientRect();if(!home)return true;
@@ -81,11 +93,8 @@ export function blockBeat(frame,prior,shell,on=true){
   ],{duration:420,delay:k*70,fill:'both'}).finished.catch(()=>{}).finally(()=>el.remove());
  });
  setTimeout(()=>{
-  const hud=face()?.closest('.boss-hud');if(!hud)return;
-  const pow=document.createElement('span');pow.className='aim-pow';pow.setAttribute('aria-hidden','true');pow.innerHTML='<b>−'+damage+'</b>';
-  const at=face().getBoundingClientRect();pow.style.left=at.left+at.width/2+'px';pow.style.top=at.top+at.height/2+'px';
-  document.body.append(pow);setTimeout(()=>pow.remove(),650);
-  face().animate?.([{transform:'none'},{transform:'translateX(-9%) rotate(-12deg) scale(1.1,.86)'},{transform:'translateX(6%) rotate(8deg)'},{transform:'none'}],{duration:320,easing:'ease-out'});
+  // The number over him already counts this hit. See boss-hit.mjs.
+  face()?.animate?.([{transform:'none'},{transform:'translateX(-9%) rotate(-12deg) scale(1.1,.86)'},{transform:'translateX(6%) rotate(8deg)'},{transform:'none'}],{duration:320,easing:'ease-out'});
  },400);
  return true;
 }

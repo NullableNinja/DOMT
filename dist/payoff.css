@@ -1,0 +1,16 @@
+/* What a win gives back. The moments are set in payoff.mjs. */
+.po-dart{position:fixed;left:0;top:0;z-index:60;width:42px;height:34px;pointer-events:none;will-change:transform}
+.po-dart svg{display:block;width:100%;height:100%;overflow:visible}
+@media(min-width:700px) and (min-height:700px){.po-dart{width:52px;height:42px}}
+/* Extra moves are of no use once the level is decided. The space stays, so nothing jumps. */
+#app .dk.decided .dk-more{visibility:hidden;pointer-events:none}
+.hm-recap.soon{visibility:hidden}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.still) body:not(.still) #app .dk.decided .dk-more{opacity:0;transform:scale(.8);transition:opacity .16s,transform .16s,visibility 0s .16s}
+ #modal .dk-scraps[style] i{animation-delay:var(--burst)}
+ html:not(.still) #modal .dk-hired[style]{animation:dk-fade .25s var(--come) backwards}
+ html:not(.still) body:not(.still) .hm-recap.soon{animation:none}
+}
+/* A button that spends coins takes no tap in the first half second of its page, and shows it, see purse-guard.mjs. */
+.purse-wait :is([data-action=ft-fit],[data-action=buy],[data-action=buy-ware],[data-action=buy-helper],[data-action=buy-kit],[data-action=add-floor],[data-action=buy-moves],[data-action=continue],[data-action=save-streak],[data-action=bring-go]):not(:disabled){opacity:.45;animation:purse-in .55s ease-in both}
+@keyframes purse-in{0%,25%{opacity:.35}100%{opacity:1}}

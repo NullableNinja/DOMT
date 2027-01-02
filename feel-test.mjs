@@ -11,7 +11,8 @@ import {init,prepBoard,finishBoard,TOOL_WINS} from './dist/progress.mjs';
 import {prepPath,nextStop,skipStop} from './dist/stops.mjs';
 import {bossFor} from './dist/office.mjs';
 import {toughPay} from './dist/tough.mjs';
-import {streakNote} from './dist/helpers.mjs';
+import {streakNote,lossOffers} from './dist/helpers.mjs';
+import {assistance} from './dist/benefits-ui.mjs';
 import {lossSheet} from './dist/desk.mjs';
 import {counted} from './dist/objectives.mjs';
 import {stampsFor,closeCall} from './dist/last-stamp.mjs';
@@ -73,7 +74,7 @@ for(const skip of [false,true]){
   if(l>320&&l%10===1&&l%170>10){for(let k=l;k<l+10;k++)s.stars[k]=3;s.highest=l+10;l+=9;s.journey=null;continue}
   const line=nextLine(s),before={...s.boosts},stop=nextStop(s);s.journey=null;
   assert.equal(line==='',l===1,'Level '+l);assert(line.length<=52,line);
-  if(stop.kind==='bonus'){assert.match(line,/^Bonus case/);if(skip)skipStop(s);else(s.stamps??={})[stop.id]=1;const after=nextLine(s);assert(after&&after!==line);check(after)}
+  if(stop.kind==='bonus'){assert.match(line,stop.rush?/^Rush Hour next/:stop.rescue?/^Somebody needs/:/^Bonus case/);if(skip)skipStop(s);else(s.stamps??={})[stop.id]=1;const after=nextLine(s);assert(after&&after!==line);check(after)}
   else if(stop.kind==='payday'){assert.match(line,/^Payday next/);if(skip)skipStop(s);else s.paydays[stop.id]=0;check(nextLine(s))}
   else check(line);
   function check(line){
@@ -98,7 +99,7 @@ assert(!/free (S|C)/.test(nextLine(shut)));
 const twice=fresh();prepPath(twice);twice.highest=3;twice.stars={1:3,2:3};twice.milestones['0-3']=true;assert(!/Scissors/.test(nextLine(twice)));
 // Nothing hurries, and only the plain sentence is ever replaced.
 assert(!/only|hurry|don.t stop|last chance|\?/i.test([...used].join(' ')));
-assert.match(readFileSync(new URL('./dist/telling.mjs',import.meta.url),'utf8'),/tale\?idle\(tale\.html\):idle\(nextLine\(s\)\)/);
+assert.match(readFileSync(new URL('./dist/telling.mjs',import.meta.url),'utf8'),/tale&&!\(few&&tale\.rank\)\?idle\(tale\.html\):idle\(nextLine\(s\)\)/);
 console.log('What comes next held for',used.size,'kinds of line.');
 
 // The streak note: true of both choices, near the top, and never beside the price.
@@ -107,4 +108,18 @@ assert.match(note(7,0),/Your 7 lit tiles can stay[^]*Add moves to keep them\. A 
 assert.match(note(1,0),/Your lit tile can stay[^]*keep it/);assert.match(note(12,5),/stay on[^]*from 5/);assert.equal(note(0,0),'');
 const sheet=lossSheet({title:'t',left:[{art:'',n:1,label:counted('Parcels',1)}],mate:'',line:'l',streak:'STREAK',more:{label:'PRICE'},map:{}});
 assert(sheet.indexOf('STREAK')<sheet.indexOf('dk-left')&&sheet.indexOf('dk-left')<sheet.indexOf('PRICE'));assert.match(sheet,/Parcel left/);assert.equal(counted('Parcels',2),'Parcels');
-console.log('The streak note passes.');
+// Pip's gift is on the one big button, and every new try of a level brings it. There is no second free button to miss it with.
+{const actions=x=>[...x.matchAll(/data-action="([^"]+)"/g)].map(m=>m[1]),base={title:'t',left:[],mate:'',line:'l',map:{action:'map',label:'Map'}};
+ for(const [losses,gift] of [[0,''],[1,''],[2,'+3 moves'],[3,'+3 moves'],[4,'+5 moves and a Rocket'],[9,'+5 moves and a Rocket']]){
+  const s={...fresh(),mode:'journey',highest:147,stars:{},coins:900};s.benefits={...s.benefits,help:{level:147,losses,enabled:true,used:0}};
+  const b={...makeLevel(147),status:'lost',lostStreak:12},text=assistance(s,b);assert.equal(text,gift);assert.equal(assistance({...s,mode:'replay'},b),'');
+  const x=lossSheet({...base,gift:text?{text,art:''}:null,more:{label:'PRICE'},aside:{label:'Bring along',action:'bring'}});
+  assert.deepEqual(actions(x),['continue','retry','map','bring']);assert.equal(x.split('dk-go').length,2);assert.equal(x.includes('Pip adds '+gift),!!gift);assert.match(x,/Try again, free/)}
+ const app=readFileSync(new URL('./dist/app.mjs',import.meta.url),'utf8');assert(!app.includes('eb-aid'));
+ const deals=[...app.matchAll(/openCase\(save,b(,true)?\)/g)];assert.equal(deals.length,2);assert(deals.every(m=>m[1]),'every new board of the journey brings the gift');
+ // The second time it only says what it costs, and the streak is not brought up again.
+ const s={...fresh(),mode:'journey',coins:900,highest:147,streak:5},b={...makeLevel(147),status:'lost',lostStreak:12};
+ assert.deepEqual([lossOffers(s,b).price,lossOffers(s,b).again],[40,false]);assert(streakNote(s,b));
+ b.boughtMoves=5;assert.deepEqual([lossOffers(s,b).price,lossOffers(s,b).again],[80,true]);assert.equal(streakNote(s,b),'');
+ const again=lossSheet({...base,more:{label:'+5 moves · 80 coins',again:true}});assert.match(again,/class="dk-link wide" data-action="continue"/);assert.equal(lossOffers({...s,coins:10},b).price,null)}
+console.log('The streak note and the loss sheet pass.');

@@ -110,9 +110,11 @@ export function createReact(settings,{sound=()=>{}}={}){
  function throwPaper(cls,parent,css,frames,options){
   if(paper.size>26||!parent)return;
   const x=el(cls,parent,css),done=()=>{paper.delete(x);x.remove()};paper.add(x);
-  const a=play(x,frames,{fill:'both',...options});if(!a)return done();
-  a.finished.then(done,done);
+  thrown.push(()=>{const a=play(x,frames,{fill:'both',...options});if(!a)return done();a.finished.then(done,done)});
+  // All the paper of one moment is laid out first and then set off together. See tween() in effects.mjs.
+  if(thrown.length===1)queueMicrotask(()=>{for(const go of thrown.splice(0))go()});
  }
+ const thrown=[];
  function stop(){
   for(const t of timers)clearTimeout(t);timers.clear();
   for(const a of [...moving])a.cancel();moving.clear();
@@ -136,7 +138,11 @@ export function createReact(settings,{sound=()=>{}}={}){
  function box(){
   if(desk)return desk;
   const a=root.getBoundingClientRect(),b=root.querySelector('.board-shell').getBoundingClientRect();
-  return desk={w:a.width,h:a.height,x:b.left-a.left,y:b.top-a.top,bw:b.width,bh:b.height};
+  desk={w:a.width,h:a.height,x:b.left-a.left,y:b.top-a.top,bw:b.width,bh:b.height};
+  // Loose sheets stay between the board and the buttons. They never cover Hint or a tool.
+  const low=Math.min(...[...root.querySelectorAll('.dk-kit button,.dk-kit .dk-mate-note')].map(x=>x.getBoundingClientRect().top).filter(Boolean));
+  parts.under.style.clipPath=Number.isFinite(low)&&innerWidth<innerHeight?'inset(0 0 '+Math.max(0,a.bottom-low+2).toFixed(0)+'px 0)':'';
+  return desk;
  }
  window.addEventListener('resize',()=>{desk=null});
  document.addEventListener('visibilitychange',()=>{if(document.hidden){stop();for(const x of lights)x.getAnimations().forEach(a=>a.cancel())}});
@@ -145,10 +151,12 @@ export function createReact(settings,{sound=()=>{}}={}){
   const at=document.querySelector('#main>.dk');if(!at)return;
   stop();root=at;desk=null;seen=null;helped=false;cleared=stirred=0;
   document.documentElement.dataset.shake=shakeOf(settings());
+  later(()=>{if(live())box()},900);
   const q=s=>root.querySelector(s);
   parts={field:q('.dk-field'),hud:q('.dk-hud'),top:q('.dk-top'),line:q('.dk-line'),kit:q('.dk-kit'),room:q('.dk-room')};
   const back=document.createElement('div');back.className='rx-back';back.setAttribute('aria-hidden','true');
-  const room=PICTURE[root.style.getPropertyValue('--world-x').trim()+','+root.style.getPropertyValue('--world-y').trim()];
+  const plain=!root.style.getPropertyValue('--room-light'); // Cut-outs only fit the picture in its own light.
+  const room=plain&&PICTURE[root.style.getPropertyValue('--world-x').trim()+','+root.style.getPropertyValue('--world-y').trim()];
   for(const [x,y,rx,ry,px,py] of HANGING[room]||[])el('rx-hang',parts.room,'clip-path:ellipse('+rx+'% '+ry+'% at '+x+'% '+y+'%);transform-origin:'+px+'% '+py+'%');
   lights=[el('rx-warm',back),el('rx-warm low',back)];parts.room.after(back);parts.back=back;
   const under=document.createElement('div');under.className='rx-under';under.setAttribute('aria-hidden','true');root.append(under);parts.under=under;
@@ -196,8 +204,8 @@ export function createReact(settings,{sound=()=>{}}={}){
  function slideOff(){
   if(calm()||!live())return;const b=box();
   throwPaper('rx-sheet big',parts.under,'left:'+(b.x+b.bw*.5)+'px;top:'+(b.y+b.bh-104)+'px',
-   [{translate:'0 0',rotate:'0deg'},{translate:'14px 52px',rotate:'5deg',offset:.3},{translate:'26px 66px',rotate:'9deg',offset:.48},{translate:'120px '+(b.h-b.y-b.bh+120)+'px',rotate:'34deg'}],
-   {duration:1050,delay:120,easing:'cubic-bezier(.5,.1,.8,.7)'});
+   [{translate:'0 0',rotate:'0deg'},{translate:'14px 38px',rotate:'4deg',offset:.3},{translate:'26px 44px',rotate:'6deg',offset:.48},{translate:(b.w-b.x-b.bw*.5+40)+'px 52px',rotate:'14deg'}],
+   {duration:900,delay:120,easing:'cubic-bezier(.5,.1,.8,.7)'});
  }
 
  /* People. They use the poses they have and go back to what they were doing. */
@@ -248,6 +256,12 @@ export function createReact(settings,{sound=()=>{}}={}){
   if(f.kind==='pop')later(()=>act(mate(),'duck',520),f.at);
   stirred=Math.max(stirred,f.size);
  }
+ // A power from a corner or from five lands on the board with a small knock. Smaller than any blast.
+ function fold(size){
+  size*=amount();if(!size||!live())return;
+  if(parts.field)parts.field.style.transformOrigin='';
+  shake(plan('knock',{y:1,turn:.35,dip:.006,size,ms:230,at:105}),size*.5,335,['field']);
+ }
  // Each wave of a chain. The third warms the light, the fifth rattles the tools.
  function wave(frame){
   cleared+=frame.indices?.length||0;
@@ -264,8 +278,9 @@ export function createReact(settings,{sound=()=>{}}={}){
   if(big&&!calm()){
    const size=scale(huge?1:.75);
    if(parts.field)parts.field.style.transformOrigin='';
-   if(size)shake(plan('drop',{y:1,turn:.9,size,ms:440}),size,480);
-   sway(huge?1:.7);dust(huge?10:6);if(huge)slideOff();else sheets(3,90);
+   if(size)later(()=>shake(plan('drop',{y:1,turn:.9,size,ms:440}),size,480),17);
+   // One frame after the board has been drawn for the last time.
+   later(()=>{sway(huge?1:.7);dust(huge?10:6);if(huge)slideOff();else sheets(3,50)},40);
    act(mate(),'hop',560,120);pose(mate(),'glad',900);
    const boss=chief();act(boss,'duck',760,60);pose(boss,'hurt',760);
   }
@@ -384,7 +399,7 @@ export function createReact(settings,{sound=()=>{}}={}){
  });
  // Settings shows what each choice feels like.
  function nudge(){const m=plan('knock',{x:1,turn:1,size:amount(),ms:250}).field;if(amount())play(document.querySelector('#modal .dialog'),m.frames,m.options)}
- return {nudge,mount,refuse,blast,wave,rest,hud,stamp,strike,fell,letGo,stop};
+ return {nudge,mount,refuse,blast,fold,wave,rest,hud,stamp,strike,fell,letGo,stop};
 }
 
 /* ---- Settings ---- */

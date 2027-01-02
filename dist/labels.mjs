@@ -1,5 +1,6 @@
 // Small paper labels on the board. They name a new power and play carries on underneath.
 // The full rule stays on hold-to-inspect and in Training.
+import {notice} from './notice.mjs';
 import {POWER_RULES} from './engine.mjs';
 import {giftLevels} from './curriculum.mjs';
 
@@ -23,14 +24,14 @@ export function labelFor(b,seen,reached=b.level,named=new Set()){
  const p=b.tiles[i].p;
  return {i,key:p,name:NAMES[p]+'!',text:'Tap it.',known:waitsFor(p,reached)?[]:['socket',...(p==='row'||p==='col'?['row','col']:p==='dragon'?['bomb']:[p])]};
 }
-export function clearLabel(shell){shell?.querySelector('.pl')?.remove()}
+export function clearLabel(shell){shell?.querySelector('.pl')?.remove();notice(shell,'label',false)}
 // Sits above its piece, or below it in the top row, and never leaves the board.
 export function showLabel(shell,board,label){
  clearLabel(shell);
  const cell=board?.children[label.i];if(!shell||!cell)return;
  const el=document.createElement('span');
  el.className='pl';el.innerHTML='<b>'+label.name+'</b> '+label.text;
- shell.append(el);
+ shell.append(el);notice(shell,'label',true);
  const at=cell.getBoundingClientRect(),box=shell.getBoundingClientRect(),w=el.offsetWidth,h=el.offsetHeight;
  const middle=at.left+at.width/2-box.left,left=Math.max(4,Math.min(box.width-w-4,middle-w/2)),under=at.top-box.top<h+4;
  el.classList.toggle('under',under);

@@ -36,9 +36,21 @@ export const RANKS=[
 export const TOP=RANKS.length;
 // The week of Monday 4 January 2027, where the stories and the shapes start counting.
 export const FIRST_WEEK=2975;
-// After the last rank there is always one more: coins for every eight boards, until Sunday night.
-export const MORE={boards:8,coins:60},MOST=999;
-export const rankPrize=r=>r>TOP?{coins:MORE.coins}:RANKS[r-1][1];
+// Above it, for those who win many levels in a row (times.mjs): coins and one more decoration, never gems.
+export const PLUS=[
+ [160,{coins:80}],[178,{coins:80}],[200,{coins:80}],[226,{keep:3}],[240,{coins:80}],[270,{coins:100}],
+ [305,{coins:100}],[345,{coins:120}],[390,{coins:100}],[440,{coins:120}],[500,{coins:150}],[580,{coins:200}]
+];
+export const LAST_RANK=TOP+PLUS.length;
+// And after that there is always one more, until Sunday night.
+export const MORE={boards:60,coins:60},MOST=999;
+export const rankPrize=r=>r>LAST_RANK?{coins:MORE.coins}:r>TOP?PLUS[r-TOP-1][1]:RANKS[r-1][1];
+// What a rank takes when a row of wins helps. Gems and the golden keepsake are meant to stay special, so from
+// rank 11 on the ladder is longer for multiplied items. Whoever gets there without a row still needs no more
+// than before, see needOf. Up to rank 10 and at rank 24 both are the same.
+const LONGER={11:17,12:28,13:30,14:33,15:37,16:72,17:94,18:95,19:96,20:97,21:104,22:114,23:130};
+// Before there were rows, every eight boards after rank 24 brought a rank.
+const OLD=8;
 // The story is complete here. The two weekly gem prizes promised in the gem list sit at ranks 5 and 8.
 export const STORY_RANK=8,KEEP_RANK=10,GOLD_RANK=20;
 // What a rank pays instead when its keepsake or the rosettes are already owned.
@@ -46,12 +58,20 @@ export const KEEP_COINS=200,ROSE_COINS=150;
 // Gems are counted from the start, but a player meets them with the pets. Until then the rank pays
 // coins as well, so no prize has a name nobody knows.
 export const EARLY_COINS=50;
-const NEED=SOURCES.map(x=>{let last=0;return RANKS.map(([levels])=>last=Math.max(last+1,nice(levels*x.rate)))});
+const ladder=(list,x)=>{let last=0;return list.map(levels=>last=Math.max(last+1,nice(levels*x.rate)))};
+const NEED=SOURCES.map(x=>ladder(RANKS.map(([levels])=>levels),x));
+const LONG=SOURCES.map(x=>ladder([...RANKS.map(([levels],i)=>LONGER[i+1]??levels),...PLUS.map(([levels])=>levels)],x));
 // Round numbers once they are large enough for it not to matter.
 function nice(n){const step=n<40?1:n<150?5:10;return Math.max(1,Math.round(n/step)*step)}
-// Items needed for rank r, from 1.
-export const needOf=(t,r)=>{const x=SOURCES[t]?t:0;return r>TOP?NEED[x][TOP-1]+(r-TOP)*nice(MORE.boards*SOURCES[x].rate):NEED[x][r-1]};
-export const ranksAt=(t,n)=>n<needOf(t,TOP)?NEED[SOURCES[t]?t:0].filter(x=>n>=x).length:Math.min(MOST,TOP+Math.floor((n-needOf(t,TOP))/(needOf(t,TOP+1)-needOf(t,TOP))));
+// Items needed for rank r, from 1, when `extra` of them came from winning in a row. A rank is reached on the
+// longer ladder with everything, or on the old one with what was found without help, whichever is sooner.
+// So nobody needs more than before there were rows, and what is missing never grows.
+const row=t=>SOURCES[t]?t:0;
+export const needOf=(t,r,extra=0)=>{
+ const x=row(t),rate=SOURCES[x].rate,long=r>LAST_RANK?LONG[x][LAST_RANK-1]+(r-LAST_RANK)*nice(MORE.boards*rate):LONG[x][r-1],old=r>TOP?NEED[x][TOP-1]+(r-TOP)*nice(OLD*rate):NEED[x][r-1];
+ return Math.min(long,old+extra);
+};
+export const ranksAt=(t,n,extra=0)=>{let r=0;while(r<MOST&&n>=needOf(t,r+1,extra))r++;return r};
 // The items an older week is worth here: it gave about three a level.
 export const fromOld=(t,n)=>{const r=RANKS.filter(([levels])=>n/3>=levels).length,part=Math.ceil(n/30*needOf(t,STORY_RANK));return {q:r,k:Math.max(r?needOf(t,r):0,Math.min(part,needOf(t,r+1)-1))}};
 // Gems in ranks that came after the first two promised prizes.
@@ -65,6 +85,11 @@ export function spotsIn(t,tiles,f){
  if(x.made)return (f.created||[]).filter(i=>x.made.includes(f.state?.tiles[i]?.p));
  return (f.indices||[]).filter(i=>{const y=tiles?.[i];return !!y&&(x.fired?!!y.p:y.c===x.c&&y.p!=='prism')});
 }
+// Can the week's items be found on this board? A power can be folded anywhere. Obstacles and colors are there or not.
+export const canFind=(t,b)=>{const x=sourceAt(t);return x.broken?b.obstacles.some(Boolean):x.c===undefined||b.tiles.some(y=>y&&!y.cargo&&!y.pulp&&y.c===x.c)};
 // The two keepsakes of a source, as ids in the shop's treasure list.
 export const keepId=(t,gold)=>'k-'+sourceAt(t).keep[0]+(gold?'-gold':'');
+// The third one, high up on the ladder: this source's golden one when an egg gave its own that week, and
+// otherwise that of another source. The week decides, so it is known from Monday on.
+export const thirdKeep=(t,week,egg)=>keepId(egg?t:(t+1+week%(SOURCES.length-1))%SOURCES.length,true);
 export const KEEPSAKES=SOURCES.flatMap(({keep:[id,name,note]})=>[{id:'k-'+id,name,note},{id:'k-'+id+'-gold',name:'Golden '+name[0].toLowerCase()+name.slice(1),note}]);

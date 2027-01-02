@@ -5,6 +5,7 @@ import {CHAPTERS,chaptersDone} from './progress.mjs';
 import {stampArt} from './album.mjs';
 import {worldStyle} from './book.mjs';
 import {isOpen} from './schedule.mjs';
+import {bossAt} from './boss-order.mjs';
 import {backButton} from './caseweek-ui.mjs';
 
 const beats=[[0,'intro'],[3,'third'],[6,'sixth'],[9,'face'],[10,'end']];
@@ -25,7 +26,7 @@ export function shelf(s){
   '<button data-action="open-volume" data-id="'+i+'"><small>Vol. '+(i+1)+'</small><b>'+title+'</b><span>Ch. '+(i*5+1)+'–'+Math.min(latestLeaf(s)+1,i*5+5)+'</span></button>').join('')+'</div>';
 }
 function leaf(s,i,demo,draw){
- const n=chaptersDone(s,i),chapter=i+1,first=i*10,passage=CHAPTERS[i],boss=BOSSES[i%BOSSES.length];
+ const n=chaptersDone(s,i),chapter=i+1,first=i*10,passage=CHAPTERS[i],boss=BOSSES[bossAt(chapter*10)];
  const next=beats.find(([count])=>n<count)?.[0],bound=n===10;
  const title=REGIONS[i].name;
  const scene=i<6?'<div class="story-cut" role="img" aria-label="'+captions[i]+'" style="--x:'+i%2*100+'%;--y:'+Math.floor(i/2)*50+'%"></div>':

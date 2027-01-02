@@ -6,6 +6,7 @@ import {COIN_PIECES,COIN_WORTH,PURSE_CAP} from './coins.mjs';
 import {MARK_KEYS,validTold} from './marks.mjs';
 import {validCocoa} from './cocoa.mjs';
 import {validBrought} from './bring.mjs';
+import {validCards} from './cards.mjs';
 // clues counts what the Case of the Week found on this board. Stickers on tiles (at most three) only
 // come from saves older than the weekly ladder; prepCase takes them off.
 import {validPath} from './stops.mjs';
@@ -13,19 +14,22 @@ import {validPets} from './pets.mjs';
 import {validLooks} from './ranks.mjs';
 // Portable saves contain game data only. Never restore markup, authored copy,
 // modal state, transient animation events or identifiers supplied by the file.
-import {validRooms} from './renovate.mjs';
+import {validRooms,validFit} from './fitout.mjs';
 import {rivalOpen} from './rival.mjs';
 import {sceneKey} from './redline-story.mjs';
 import {mixes,ownsPrint,secretAt} from './overtime.mjs';
-import {init,BADGES,CHAPTERS,dailyConfig} from './progress.mjs';
+import {init,BADGES,dailyConfig} from './progress.mjs';
 import {isFile} from './today-file.mjs';
 import {COMP,BOSSES,EQUIPMENT} from './office.mjs';
 import {skillOf} from './crew.mjs';
 import {SHIFTS,countFor} from './shifts.mjs';
-import {isMarked,ruleStart,isLate,validMarks,mendMarks} from './rulebook.mjs';
-import {need} from './volumes.mjs';
+import {conceptRules,isMarked,ruleStart,isLate,validMarks,mendMarks} from './rulebook.mjs';
+import {need,here,CAMPAIGN_LENGTH} from './volumes.mjs';
+import {shelve,validShelved} from './shelved.mjs';
 import {standsAt} from './opening-bonus.mjs';
 import {recoverPayday,COIN_CAP} from './payday.mjs';
+import {okFavorite,tidyFavorites} from './favorites.mjs';
+import {TOLD,LINE} from './stars-left.mjs';
 import {PACKS} from './soundpacks.mjs';
 import {TUNES} from './band.mjs';
 import {validAims} from './boss-aim.mjs';
@@ -36,10 +40,13 @@ const MAX=4*1024*1024, LEVEL=100000000;
 const modes=['journey','replay','challenge','bonus',...Object.keys(SHIFTS)];
 const basics=['intro','socket','mix','cargo','current','wind','seams','portals','fold','restore','skill','boss','marks','air','folds','shuffle','coins','bring','crew'];
 const lessons=[...Object.keys(POWERS),'slime','foil'];
-const learned=new Set([...basics,...MARK_KEYS,...lessons,...Object.keys(OBSTACLES),...Object.keys(FOLDS).flatMap(k=>['fold-'+k,...FOLD_MARKS.map(m=>'fold-'+k+'-'+m)]),'fold-pace','spare']);
-const allowedStats='clears made fired paired bestChain score skills prisms dailies';
+const learned=new Set([...basics,...MARK_KEYS,...lessons,...Object.keys(OBSTACLES),...Object.keys(FOLDS).flatMap(k=>['fold-'+k,...FOLD_MARKS.map(m=>'fold-'+k+'-'+m)]),'fold-pace',TOLD,LINE,'spare']);
+const allowedStats='clears made fired paired bestChain score skills prisms dailies row';
 const boardKeys='once free told brought cocoa cup clues purse streakStart lostCaught headStart lostStreak boughtMoves assisted concept superConfetti redline bonus schema level variant n rng colors mask tiles obstacles moves initialMoves goals score turn boss bossHP maxHP combo status shape recipe feature gravity seams portals current patches fold exits cargoStarts reserved phase phaseTurn finale permitFiled opening followUp partner charge uses introduced foldKind foldUsed shuffleUsed masteryCount masteryAward chargeBonus winBonus legacyRecruit day shift round bank seed jamRows rewarded reward personalBest first unlocked streakGift gift medals equipment stampBonus';
-const topKeys='crewLooks cocoa pets path rewards schedule events benefits extras payday paydays stamps pin mastery version settings mode highest stars streak longest coins boosts companions equipped stats bests medals milestones days day seen certified finds records '+modes.join(' ');
+// One list for both questions: is this allowed, and has anybody here heard of it. See shelved.mjs.
+const TILE='c p cargo gilded coin clue pulp red',OBSTACLE='type hp goal color phase lastHit exit',TACTIC='hazard late twist',TWISTS=['','sideways','seams','reverse','belt'],
+ GOALS=['concept','color','cargo','seams','restore','obstacles','unfold'],WAYS=['left','right','up','down'],BONUS=10000000;
+const topKeys='cards shelved fit crewLooks cocoa pets path rewards schedule events benefits extras payday paydays stamps pin mastery version settings mode highest stars streak longest coins boosts companions equipped stats bests medals milestones days day seen certified finds records '+modes.join(' ');
 const assert=ok=>{if(!ok)throw new Error('This file is not a valid DOMT save.')};
 const isObject=x=>x!==null&&typeof x==='object'&&!Array.isArray(x)&&Object.getPrototypeOf(x)===Object.prototype;
 const int=(x,min=0,max=Number.MAX_SAFE_INTEGER)=>assert(Number.isSafeInteger(x)&&x>=min&&x<=max);
@@ -115,9 +122,9 @@ function board(b,mode){
   if('aims' in b)assert(validAims(b));
   integers(b,'phase',1,2);integers(b,'phaseTurn',0,b.turn);
   if('tactic' in b){
-   shape(b.tactic,'hazard late twist');
+   shape(b.tactic,TACTIC);
    for(const k of ['hazard','late'])if(k in b.tactic)known(b.tactic[k],OBSTACLES);
-   if('twist' in b.tactic)oneOf(b.tactic.twist,['','sideways','seams','reverse','belt']);
+   if('twist' in b.tactic)oneOf(b.tactic.twist,TWISTS);
   }
  }else assert(b.maxHP===0&&!('aims' in b));
  int(b.bossHP,0,b.maxHP);
@@ -128,7 +135,7 @@ function board(b,mode){
  for(let i=0;i<size;i++){
   const o=b.obstacles[i],t=b.tiles[i];
   if(o!==null){
-   shape(o,'type hp goal color phase lastHit exit');known(o.type,OBSTACLES);
+   shape(o,OBSTACLE);known(o.type,OBSTACLES);
    int(o.hp,1,Math.max(o.type==='clock'?3:1,OBSTACLES[o.type].hp));bool(o.goal);assert(b.mask[i]);
    integers(o,'color',0,b.colors-1);integers(o,'phase',0,1);integers(o,'lastHit',0,b.turn);
    if('exit' in o)cell(o.exit);
@@ -136,7 +143,7 @@ function board(b,mode){
   }
   assert((t!==null)===(b.mask[i]&&!isSolid(b,i)));
   if(t!==null){
-   shape(t,'c p cargo gilded coin clue pulp red');flags(t,'cargo');
+   shape(t,TILE);flags(t,'cargo');
    // Lumps and red marks belong to the Mill, which checks them itself.
    if('pulp' in t||'red' in t)assert(!('pulp' in t&&'red' in t)&&b.concept?.id===('red' in t?'rejects':'pulp'));
    if('gilded' in t)assert((mode==='journey'||mode==='replay')&&t.gilded===true&&!t.cargo&&!t.p);
@@ -152,14 +159,14 @@ function board(b,mode){
   array(b.fold.cells);b.fold.cells.forEach(cell);
  }
  if('redline' in b)int(b.redline,0,10000);
- if(mode==='bonus'){int(b.bonus,1,10000000);assert(b.level===b.bonus*10&&b.boss===null)}else assert(!('bonus' in b));
+ if(mode==='bonus'){int(b.bonus,1,BONUS);assert(b.level===b.bonus*10&&b.boss===null)}else assert(!('bonus' in b));
  if('followUp' in b)cell(b.followUp);
  if(b.opening!==undefined){
   shape(b.opening,'a b pair power');cell(b.opening.a);cell(b.opening.b);
   if('power' in b.opening)power(b.opening.power);
   flags(b.opening,'pair');
  }
- shape(b.gravity,'dir rotates');oneOf(b.gravity.dir,['left','right','up','down']);bool(b.gravity.rotates);
+ shape(b.gravity,'dir rotates');oneOf(b.gravity.dir,WAYS);bool(b.gravity.rotates);
  for(const k of ['current','exits','reserved','cargoStarts']){
   array(b[k],size*2);b[k].forEach(cell);
  }
@@ -168,7 +175,7 @@ function board(b,mode){
  for(const e of b.portals){shape(e,'from to');cell(e.from);cell(e.to)}
  array(b.goals,6);assert(b.goals.length>0||b.boss!==null);
  for(const g of b.goals){
-  shape(g,'kind total done c');oneOf(g.kind,['concept','color','cargo','seams','restore','obstacles','unfold']);
+  shape(g,'kind total done c');oneOf(g.kind,GOALS);
   int(g.total,1,10000);int(g.done,0,g.total);
   if(g.kind==='color'||'c' in g)int(g.c,0,b.colors-1);
   if(g.kind==='unfold')assert(b.fold!==null);
@@ -179,7 +186,7 @@ function board(b,mode){
   assert(b.boss===null&&b.level>=1001&&b.level<=10000&&b.goals.length===1&&b.goals[0].kind==='concept');
   // Later volumes bring older rules back on their seventh cases, and the long file's varied
   // goals use the mail rules. Only the volumes' own rules stop where the last volume ends.
-  if(isMarked(b))assert(b.level>ruleStart(b)&&(!isLate(b)||b.level<=6000)&&validMarks(b));
+  if(isMarked(b))assert(b.level>ruleStart(b)&&(!isLate(b)||b.level<=CAMPAIGN_LENGTH)&&validMarks(b));
   else{
    shape(c,'id spots inks single');oneOf(c.id,['clips','ticket','blot','pin']);bool(c.single);
    array(c.spots,5);c.spots.forEach(i=>{cell(i);assert(b.mask[i])});
@@ -194,14 +201,14 @@ function board(b,mode){
  b.events=[];b.changedHazards=[];
 }
 function validate(s){
- shape(s,topKeys);assert(s.version===2);assert(validBenefits(s)&&validSchedule(s)&&validRewards(s)&&validEvents(s)&&validPath(s)&&validPets(s)&&validLooks(s)&&validCocoa(s));
+ shape(s,topKeys);assert(s.version===2);assert(validBenefits(s)&&validSchedule(s)&&validRewards(s)&&validEvents(s)&&validPath(s)&&validPets(s)&&validLooks(s)&&validCocoa(s)&&validFit(s)&&validShelved(s)&&validCards(s));
  int(s.highest,1,LEVEL+1);int(s.coins);int(s.streak);if('longest' in s){int(s.longest,1);assert(s.longest>=s.streak)}oneOf(s.mode,[...modes,'payday']);
  dict(s.stars,id(1,LEVEL),v=>int(v,1,3));dict(s.bests,id(1,LEVEL),v=>int(v));
  dict(s.companions,id(0,COMP.length-1),v=>int(v,1));member(s.equipped);assert(s.companions[0]&&s.companions[s.equipped]);
  dict(s.medals,id(0,BADGES.length-1),trueValue);
- dict(s.milestones,k=>/^(?:[0-9]|[1-9][0-9]|[1-5][0-9]{2})-(?:3|6|10)$/.test(k),trueValue);
+ dict(s.milestones,k=>/^(?:0|[1-9][0-9]{0,2})-(?:3|6|10)$/.test(k),trueValue);
  if('mastery' in s)dict(s.mastery,id(1,10000),trueValue);
- dict(s.seen,k=>learned.has(k),trueValue);
+ dict(s.seen,k=>learned.has(k)||okFavorite(s,k),trueValue);
  dict(s.certified,k=>lessons.includes(k),trueValue);
  dict(s.finds,k=>/^[0-5]-[0-2]$/.test(k),trueValue);
  // A room is open after the corresponding boss. The sample needs no stars.
@@ -223,7 +230,8 @@ function validate(s){
   const x=s.extras;
   shape(x,'rooms found read mixes rivals display redline');
   assert(validRooms(x.rooms));
-  dict(x.found,k=>id(1,CHAPTERS.length)(k)&&!!s.stars[k*10],trueValue);
+  // A later version has more worlds. What was found there stays found.
+  dict(x.found,k=>id(1,1000)(k)&&!!s.stars[k*10],trueValue);
   dict(x.mixes,k=>mixes.includes(k),trueValue);
   dict(x.rivals,k=>id(1,20)(k)&&rivalOpen(s,+k),v=>int(v,0,1e9));
   if('redline' in x)dict(x.redline,sceneKey,trueValue);
@@ -235,6 +243,8 @@ function validate(s){
   shape(r,'wins best score');int(r.wins);int(r.best);int(r.score);
  });
  shape(s.stats,allowedStats);for(const v of Object.values(s.stats))int(v);
+ // The best row of wins, see streak.mjs.
+ int(s.stats.row??0,0,1e6);
  shape(s.boosts,'cut cross prism');for(const k of ['cut','cross','prism'])int(s.boosts[k]);
  const p=s.settings;
  shape(p,'theme music sound muted motion musicVolume soundVolume haptic training hints large soundPack musicPack shake');
@@ -257,9 +267,28 @@ function validate(s){
  if(s.journey)assert(s.journey.level<=s.highest);
  return init(s);
 }
-// Two lost letters on one space, from before they kept apart.
+// Boards from a later version lie on a shelf, see shelved.mjs. For a save the page opens, and for every file.
+// What only practice boards have: a race, a mix, a power to fire, coins to collect, and the sheet of a level somebody
+// drew. No file holds such a board, so it is no news there only.
+const TRIAL={goals:new Set([...GOALS,'race','mix','fire','coins']),shapes:{...SHAPE_BY_ID,drawn:true},recipes:{...RECIPE_BY_ID,drawn:true}};
+const WORDS={board:new Set((boardKeys+' tactic aims events changedHazards spare').split(' ')),tile:new Set(TILE.split(' ')),obstacle:new Set(OBSTACLE.split(' ')),tactic:new Set(TACTIC.split(' ')),
+ goals:new Set(GOALS),trial:TRIAL,twists:new Set(TWISTS),ways:new Set(WAYS),shapes:SHAPE_BY_ID,recipes:RECIPE_BY_ID,powers:POWERS,obstacles:OBSTACLES,folds:FOLDS,rules:conceptRules,
+ length:CAMPAIGN_LENGTH,beyond:b=>b.goals.length!==1||isLate(b),bonus:BONUS,staff:COMP.length,bosses:BOSSES.length};
+const TOP=new Set(topKeys.split(' '));
+export const setAside=s=>shelve(s,{modes,keys:TOP,words:WORDS,ready:b=>here(b.level),fits:(b,mode)=>{try{board(structuredClone(b),mode);return true}catch{return false}}});
+// What a save may pick up in play and no file needs. It is left out on the way out and on the way in, so one
+// small mark can never again keep a player's whole save from being copied.
 function tidy(s){
- for(const k of modes){const b=s?.[k];if(isObject(b)&&isObject(b.concept))mendMarks(b)}
+ // Notes the game made for itself, like `fastener` for the card of a new rule.
+ if(isObject(s?.seen))for(const k of Object.keys(s.seen))if(!learned.has(k)&&!okFavorite(s,k))delete s.seen[k];
+ if(isObject(s?.seen))tidyFavorites(s);
+ for(const k of modes){
+  const b=s?.[k];
+  // Two lost letters on one space, from before they kept apart.
+  if(isObject(b)&&isObject(b.concept))mendMarks(b);
+  // Coins that went off in the show after a win are in the purse already. The pieces still wear theirs.
+  if(isObject(b)&&b.status!=='playing'&&Array.isArray(b.tiles))for(const t of b.tiles)if(t)delete t.coin;
+ }
  return s;
 }
 export function encodeSave(save){
@@ -283,12 +312,13 @@ export function encodeSave(save){
   // `spare` only tells a result on screen what its leftover moves were worth. No version accepts it in a file.
   delete b.events;delete b.changedHazards;delete b.spare;
  }
- tidy(file);
+ tidy(setAside(file));
  const raw=JSON.stringify(file);
  assert(raw.length<=MAX);validate(file);return raw;
 }
-export function exportSave(save){
- const url=URL.createObjectURL(new Blob([encodeSave(save)],{type:'application/json'}));
+// `add` may put something in front of the save, see packShelf in maker-store.mjs.
+export function exportSave(save,add=raw=>raw){
+ const url=URL.createObjectURL(new Blob([add(encodeSave(save))],{type:'application/json'}));
  const a=document.createElement('a');a.href=url;a.download='DOMT-level-'+save.highest+'-'+new Date().toISOString().slice(0,10)+'.json';
  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
 }
@@ -301,6 +331,6 @@ export async function readSave(file){
   const s=JSON.parse(raw);
   // Its boards can only be checked with the rules of their own volumes.
   await need(Math.max(1,...[s?.highest,...modes.map(m=>s?.[m]&&standsAt(s[m]))].filter(Number.isSafeInteger))).catch(e=>{away=true;throw e});
-  return validate(tidy(s));
+  return validate(tidy(setAside(s)));
  }catch{throw Object.assign(new Error(away?'This save needs levels that are not on this device yet. Connect to the internet and try again.':'Choose an intact DOMT backup under 4 MB.'),{away})}
 }

@@ -13,7 +13,7 @@ const source=await load('');
 // A second copy of every module, each importing second copies, as a browser would see them.
 registerHooks({resolve(specifier,context,next){
  const r=next(specifier,context);
- const mark=/\?(?:browser|late|wait)$/.exec(context.parentURL||'')?.[0];
+ const mark=/\?(?:browser|late|late2|wait)$/.exec(context.parentURL||'')?.[0];
  if(mark&&r.url.startsWith('file:')&&!r.url.includes('?'))r.url+=mark;
  return r;
 }});
@@ -86,13 +86,20 @@ await assert.rejects(fresh.need(1500),e=>e.stale===true&&e instanceof SyntaxErro
 // Waiting: go at once if all is here, later if not, and not at all once the player has gone elsewhere.
 globalThis.fetch=async url=>({ok:true,text:async()=>readFileSync(new URL('dist/'+new URL(url).pathname.split('/').pop(),import.meta.url),'utf8')});
 const wait=await import('./dist/waiting.mjs?wait'),near=await import('./dist/volumes.mjs?wait'),said=[];let place='map',went=0;
-const {bring,bringTests,ahead:next}=wait.createWaiting({say:x=>said.push(x),where:()=>place});
+const {bring,bringTests,ahead:next}=wait.createWaiting({say:x=>said.push(x),where:()=>place,pause:()=>new Promise(r=>setTimeout(r,20))});
 assert.equal(bring(1000,()=>went++),false);next(940);assert.equal(went,0);
 assert.equal(bring(1500,()=>went++),true);assert.equal(went,0);await near.need(1500);await new Promise(setImmediate);assert.equal(went,1);assert.equal(bring(1500,()=>went++),false);
 assert.equal(bring(2500,()=>went++),true);place='hq';await near.need(2500);await new Promise(setImmediate);assert.equal(went,1);
 next(2941);await new Promise(r=>setTimeout(r,300));assert.ok(near.here(3001)&&!near.here(4001));
 assert.ok(!wait.tests.size&&bringTests(()=>went++));await wait.openTests();await new Promise(setImmediate);assert.equal(went,2);assert.ok(wait.tests.size>900);assert.equal(bringTests(()=>0),false);
 assert.deepEqual(said,[]);
+// A line that stays down: the player is told, and the level opens by itself once it is back. Not after they left.
+{const many=await import('./dist/waiting.mjs?late2'),far=await import('./dist/volumes.mjs?late2'),told=[];let opened=0,at='win',down=true;const real=globalThis.fetch;
+ globalThis.fetch=async url=>{if(down)throw new TypeError('Failed to fetch');return real(url)};
+ const w=many.createWaiting({say:x=>told.push(x),where:()=>at,pause:()=>new Promise(r=>setTimeout(r,20))});
+ assert.ok(w.bring(1001,()=>opened++));await new Promise(r=>setTimeout(r,2800));assert.ok(told.includes(far.ON_ITS_WAY));assert.equal(opened,0);
+ down=false;await new Promise(r=>setTimeout(r,1800));assert.equal(opened,1);assert.ok(far.here(1001));
+ down=true;assert.ok(w.bring(2001,()=>opened++));at='map';await new Promise(r=>setTimeout(r,1500));down=false;await new Promise(r=>setTimeout(r,1500));assert.equal(opened,1);globalThis.fetch=real}
 const at0={volume:20,setId:'stamps-19',theaterId:150,bookVolume:3};
 assert.deepEqual(['map','album','set','showtime','storybook'].map(p=>wait.pageLevel(p,at0)),[1,1050,1000,1510,200]);assert.equal(wait.pageLevel('set',{...at0,setId:'medals'}),50);
 // 7. The start asks for what the save needs, and nothing for a new player.
@@ -103,7 +110,7 @@ const ahead=(store,hash='')=>{
  return {...g.volumesAhead,got,heads};
 };
 const at=(highest,more={})=>({'unfolded-save-v1':JSON.stringify({highest,...more})});
-assert.equal(ahead({}).to,1);assert.deepEqual(ahead({}).got,[]);assert.equal(ahead(at(940)).to,1);assert.equal(ahead(at(941)).to,2);
+assert.equal(ahead({}).to,1);assert.deepEqual(ahead({}).got,[]);assert.equal(ahead(at(940)).to,1);assert.equal(ahead(at(1000)).to,1);assert.equal(ahead(at(1001)).to,2);
 assert.equal(ahead(at(5300)).to,6);assert.equal(ahead(at(5300)).got.length,5);assert.ok(ahead(at(5300)).heads.some(h=>h.startsWith('millroom.mjs?v=')));
 assert.equal(ahead(at(30,{trial:{level:4200}})).to,5);assert.equal(ahead(at(1e7)).to,LAST);assert.equal(ahead({},'#file/c/5300/4210/7').to,6);assert.equal(ahead({},'#test/pulp').to,LAST);
 assert.ok(ahead(at(5,{trial:{testId:'payday',level:10}})).tests);
@@ -111,9 +118,17 @@ assert.ok(ahead(at(5,{trial:{testId:'payday',level:10}})).tests);
 assert.equal(ahead(at(6,{bonus:source.bonus.bonusBoard(10000000)})).to,1);assert.equal(ahead(at(6,{trial:{level:1e8}})).to,LAST);
 assert.equal(print(phone.bonus.bonusBoard(10000000)),print(source.bonus.bonusBoard(10000000)));
 // The newest progress may lie in the recovery copies, one string inside another.
-assert.equal(ahead({'unfolded-save-v1-recovery':JSON.stringify({kind:1,best:{raw:JSON.stringify({highest:3990})}})}).to,5);
+assert.equal(ahead({'unfolded-save-v1-recovery':JSON.stringify({kind:1,best:{raw:JSON.stringify({highest:4001})}})}).to,5);
 // 8. What the start loads does not grow with the levels: nothing that belongs to a volume is among it.
 const reads=f=>[...readFileSync(new URL('dist/'+f,import.meta.url),'utf8').matchAll(/^\s*(?:import|export)\b[^'"\n]*['"]\.\/([\w-]+\.mjs)['"]/gm)].map(m=>m[1]);
 const start=new Set(['app.mjs']);for(const f of start)for(const x of reads(f))start.add(x);
 assert.deepEqual([...start].filter(f=>/^(?:mail|press|train|mill|endless|fun)-(?:budgets|story|redline|scenes|bonus)|^(?:mailroom|pressroom|nighttrain|millroom|volume-source|catalog-draw|testroom)\.mjs/.test(f)),[]);
+// 9. The rooms of HQ come with the start for whoever is near the end of world 1, and later for somebody new.
+// They are in the offline copy, and nothing behind that door leads back to it, or the start would wait for ever.
+const ROOMS=['cutouts.mjs','floors.mjs','hq.mjs','rooms.mjs'],wants=(...x)=>ahead(...x).heads.map(h=>h.split('?')[0]).filter(f=>ROOMS.includes(f)).sort();
+assert.deepEqual([...start].filter(f=>ROOMS.includes(f)),[]);assert.deepEqual(wants({}),[]);assert.deepEqual(wants(at(8)),[]);assert.deepEqual(wants(at(9)),ROOMS);assert.deepEqual(wants(at(1594)),ROOMS);
+{const {paths}=await import('./dist/download.mjs');for(const f of ROOMS)assert.ok(paths.includes(f),f);
+ const behind=new Set(['hq.mjs']);for(const f of behind)for(const x of reads(f))behind.add(x);for(const f of ['hq-door.mjs','waiting.mjs','app.mjs'])assert.ok(!behind.has(f),f)}
+{globalThis.volumesAhead={far:1};const door=await import('./dist/hq-door.mjs?new');assert.ok(!door.roomsHere());assert.deepEqual([door.spotFace(0),door.mapPiece({},0),door.worldSpot({},0),door.spotOffer(0)],['','',-1,'']);
+ await door.fetchRooms();assert.ok(door.roomsHere()&&door.spotFace(0));delete globalThis.volumesAhead}
 console.log('Volumes passed: '+(LAST-1)+' volumes match their source. A new player loads '+start.size+' modules.');

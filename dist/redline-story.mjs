@@ -14,7 +14,7 @@ const REVIEWS=[
  // Cases 1-300. He is guarding the CEO's door and cannot say so.
  [30,'I am Redline. I correct mistakes. Stop now, or your professor stays taped up.|I’m Pip. I’ll just have to untape him. Your ear is crooked, by the way.',
   'Take the owl. Keep your pencil. I am starting a file on you.|Is it a nice file?|It has one page. The page is cross.',
-  'Again? I will wait. I brought a chair, and a small chair for my pencil.',
+  'That was your first go. I marked it in pencil. Pencil rubs out.|Again? I will wait. I brought a chair, and a small chair for my pencil.',
   'Redline the compliance hare wants Pip to stop reopening cases. He taped up Professor Hoot and started a file.'],
  [60,'You again. Rule 12 says I come back every thirty cases, or so.|Why is the mushroom wrapped up?|It grew by half. I round down.|It’s a mushroom. Growing is the job.',
   'One mushroom, released. Your file has nine pages now.|What’s on them?|You, mostly. Smiling in the wrong places.',
@@ -191,6 +191,8 @@ onVolume(({n,reviews=[]})=>{
 });
 export const sceneById=id=>byId.get(id);
 // The scene that belongs to a board, if any. Trials, dailies and demos have none.
+// A loss can have words of its own for the first time. They stand before the ones for every time after.
+export const loseLine=(scene,losses=1)=>{const said=scene?.lose?.split('|')||[];return losses>1?said.at(-1):said[0]};
 export function sceneOf(s){
  if(!s)return;
  if(s.rival)return byId.get('r'+s.rival);

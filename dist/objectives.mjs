@@ -1,5 +1,6 @@
 import {conceptRules,isMarked,markText,markNoun} from './rulebook.mjs';
 import {bossPlan} from './curriculum.mjs';
+import {bigBoss} from './big-bosses.mjs';
 import {countdown,bossLine,aimLine} from './boss-marks.mjs';
 import {blockDamage} from './boss-aim.mjs';
 import {OPENING} from './opening-bonus.mjs';
@@ -18,6 +19,8 @@ safe Safes safe|cabinet Cabinets cabinet|copier Copiers copier|shredder Shredder
 spotlight Desk_lamps desk_lamp|carbon Carbon_sheets carbon_sheet|paperwork Paperwork stack_of_paperwork|blackout Redactions redaction|lanyard Badges badge|clock Time_clocks time_clock|magnet Magnets magnet|contract Contracts contract
 overtime Overtime overtime_slip|docket Dockets docket|audit Audit_notices audit_notice|receipt Receipts receipt`.split(/[|\n]/).map(x=>{const [id,...w]=x.split(' ');return [id,w.map(y=>y.replaceAll('_',' '))]}));
 const many=(n,one)=>{const [head,...rest]=one.split(/ (?=of )/),h=n===1?head:/(s|x|ch|sh)$/.test(head)?head+'es':head+'s';return n+' '+[h,...rest].join(' ')};
+// So many of one blocker, in words: 'three crates' is left to whoever asks.
+export const manyOf=(type,n)=>KINDS[type]?many(n,KINDS[type][1]):n+' '+(n===1?'blocker':'blockers');
 const goalKinds=s=>[...new Set(s.obstacles.filter(o=>o?.goal).map(o=>o.type))];
 // The one kind this board asks for, or undefined. Blockers vanish as they are cleared, so a board that
 // is already under way is compared with how its level starts.
@@ -81,6 +84,9 @@ export function obstacleGroups(s){
  }
  return [...groups.values()].map(({type,count,colors})=>({type,count,colors:[...colors],name:OBSTACLES[type].name,rule:OBSTACLES[type].rule}));
 }
+// What an obstacle goal still asks for, always in the same order, so that a picture never changes places.
+const PLACE=Object.keys(OBSTACLES);
+export const kindsLeft=s=>obstacleGroups(s).filter(g=>g.type!=='permit').sort((a,b)=>PLACE.indexOf(a.type)-PLACE.indexOf(b.type));
 export function attackText(s){
  if(s.boss===null)return '';
  if(s.bossHP<=0)return 'Guardian defeated';
@@ -97,7 +103,7 @@ export function previews(s){
  if(s.permitFiled===false)a.push('File your permit to win. '+s.obstacles.find(o=>o?.type==='permit')?.hp+' hits left.');
  if(s.lab)a.push('You have unlimited tools. Your journey is safe.');
  if(!s.lab&&s.boss!==null&&s.status==='playing'){
-  if(s.aims)a.push(bossLine(s)+' '+aimLine(s),s.phase===2?'Strikes come every 2 moves now.':'At half health strikes come every 2 moves. '+phaseRule(s));
+  if(s.aims)a.push(bossLine(s)+' '+aimLine(s),bigBoss(s)?s.phase===2&&phaseRule(s):s.phase===2?'Strikes come every 2 moves now.':'At half health strikes come every 2 moves. '+phaseRule(s));
   else if(s.phase===2)a.push(attackText(s)+' Strikes repeat every 2 moves.');
   else a.push(attackText(s)+' At half health, attacks speed up to every 2 moves. '+phaseRule(s));
  }
@@ -108,5 +114,5 @@ export function previews(s){
  if(s.obstacles.some(o=>o?.type==='press'||o?.type==='scorch')&&s.boss===null)a.push('New ink or scorch marks with a dotted corner are optional.');
  if(s.obstacles.some(o=>o?.type==='foil'||o?.type==='vault'))a.push('Line up four pieces to make a rocket for power-only targets.');
  if(s.seams?.some(e=>e.hp>0)&&s.boss!==null)a.push('Match beside a stitched edge to open it for swaps.');
- return a;
+ return a.filter(Boolean);
 }

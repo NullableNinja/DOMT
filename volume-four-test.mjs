@@ -15,6 +15,7 @@ import {pressPlans} from './dist/press-budgets.mjs';
 import {futureBoard,conceptHint,conceptStatus,afterConceptMove} from './dist/futures.mjs';
 import {describeGoals,scenarioName} from './dist/objectives.mjs';
 import {init,today,prepBoard,finishBoard,CHAPTERS} from './dist/progress.mjs';
+import {bossAt} from './dist/boss-order.mjs';
 import {BOSSES,REGIONS,VOLUMES,bossFor} from './dist/office.mjs';
 import {bands,summary} from './level-targets.mjs';
 import {kindOf} from './calibrate-press.mjs';
@@ -266,7 +267,7 @@ for(const [text,chapter] of lines){
 }
 for(let c=301;c<=400;c++){
  const level=c*10,s=makeLevel(level),boss=bossFor(s);
- assert.equal(boss.name,BOSSES[(c-1)%30].name);assert.equal(boss.defeat,CHAPTERS[c-1].end);
+ assert.equal(boss.name,BOSSES[bossAt(c*10)].name);assert.equal(boss.defeat,CHAPTERS[c-1].end);
  if(boss.rival)assert.ok(SCENES.some(x=>x.level===level&&boss.title.endsWith('Review '+x.title.match(/\d+/)[0])),'No review at '+level);
 }
 assert.ok(makeLevel(4000).finale&&!makeLevel(3990).finale);assert.match(CHAPTERS[399].end,/Case 4,000 filed/);

@@ -7,6 +7,7 @@ div[data-benefit]{width:100%;min-width:0;display:grid;grid-template-columns:minm
 body[data-page=benefits] #main{max-width:620px;margin:0 auto}
 /* Cream stock for everything that holds information. */
 #app [data-benefit] :is(.eb-case,.eb-track>div,.eb-album>*,.eb-slip,.sb-choice,.sb-log,.wk-strip,.wk-medals details,.sb-ledger>div){--ink:var(--dye);--muted:var(--dye2);--sb-muted:var(--dye2);color:var(--dye);background:var(--sheet);border:0;border-radius:8px;box-shadow:0 3px 0 var(--edge),0 6px 12px #0e071340;text-shadow:none}
+#app .sb-medals{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:52px;margin:0;padding:8px 16px;border:0;border-radius:12px;background:var(--sheet);color:var(--dye);box-shadow:0 3px 0 var(--edge);font:800 17px/1.2 var(--copy-font);text-align:left}#app .sb-medals span{color:var(--dye2);font-size:16px}
 #app [data-benefit] :is(b,strong,small,p,span){text-shadow:none}
 #app [data-benefit] :is(h1,h2,.sb-idbody strong){font-family:var(--title-font)!important;font-weight:800;letter-spacing:-.01em}
 [data-benefit] :focus-visible{outline:3px solid var(--sun);outline-offset:2px}
@@ -53,8 +54,6 @@ body[data-page=benefits] #main{max-width:620px;margin:0 auto}
 .sb-strip .sb-hire{color:var(--on2);border-color:var(--on2)}
 .sb-id{border-radius:12px}#app .sb-idline{letter-spacing:0;text-transform:none;font-size:15px}.sb-idbody{background:var(--sheet)}#app .sb-idbody small{color:var(--dye2);font-size:14px;letter-spacing:0;text-transform:none}
 .sb-ledger{background:none;border:0;box-shadow:none;gap:8px;overflow:visible}#app .sb-ledger b{font:800 21px/1.1 var(--title-font);color:var(--dye)}#app .sb-ledger small{color:var(--dye2);font-size:13px}
-#app .sb-feats li{border-color:#8884}#app .sb-feats b{font-size:16px}#app .sb-feats small{color:var(--on2);font-size:14px}
-.sb-seal{background:var(--key);border:0;color:var(--on2)}.sb-seal.sb-got{background:var(--sun);color:#8a3b10;box-shadow:0 2px 0 var(--sund)}
 /* Weekly events */
 #app .wk-page{width:min(calc(100% - 24px),560px);margin:14px auto 0}
 #app .wk-page>header h1{text-align:left}
@@ -72,9 +71,6 @@ body[data-page=benefits] #main{max-width:620px;margin:0 auto}
 .dk .wk-hud>div{font-size:13px;color:var(--dye2)}
 /* Race briefings and results, shared with Redline's races. */
 #modal .dialog.rival-dialog{border:0;border-radius:12px;background:var(--sheet);color:var(--dye)}#modal .wk-brief{background:var(--sheet);color:var(--dye)}#modal .wk-brief :is(p,.rr-tip){font-family:var(--copy-font)}.dialog .wk-poster{box-shadow:none}.dialog .wk-strip{background:#fbe6bd;box-shadow:0 2px 0 var(--edge)}
-/* Help after two losses sits in the loss sheet. */
-#modal .dk-end .eb-aid{margin:0;min-height:68px;padding:8px 14px;border:0;border-radius:14px;background:#0a746b;color:#fff8ea;box-shadow:0 4px 0 #04453f;text-align:left}
-#modal .dk-end .eb-aid span{font:800 19px/1.15 var(--title-font);text-shadow:none}#modal .dk-end .eb-aid small{font:700 14px/1.2 var(--copy-font);color:#fff2d4}
 /* Install */
 .domt-install-link{min-height:56px;border:0;border-radius:12px;background:#0a746b;color:#fff8ea;box-shadow:0 4px 0 #04453f;font:800 17px/1.1 var(--copy-font)}
 .dialog .domt-install h2{font-family:var(--title-font)}.domt-install header small{letter-spacing:0;text-transform:none;font-size:14px}

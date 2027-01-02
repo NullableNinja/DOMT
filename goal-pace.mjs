@@ -8,20 +8,34 @@ import {writeFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {remaining} from './dist/objectives.mjs';
 
-// A good board keeps its obstacles until ENOUGH of a won game is over. Before EARLY they were only an opening act.
-export const ENOUGH=.6,EARLY=.4;
+// Obstacles that are gone before EARLY were only an opening act.
+export const EARLY=.4;
+// A good ending, by the verdict of somebody who played old and new boards blind. What matters is not which goal comes
+// last, but that it can be reached. `stuck`: more than three moves in a row without any progress while three pieces
+// or fewer are missing. `tail`: more than four moves on the last one or two. Both as a share of all games, lost ones
+// too. `dead` is the share of all moves that bring no goal closer, and `gray` the share with only colors left.
+export const STUCK=.05,TAIL=.04,DEAD=.3;
 const groupOf=g=>g.kind==='color'?1:g.kind==='obstacles'?0:2;
 // watch(s) before the first move, then step(s) after each one. end() gives the moves after which the obstacles,
 // the colors and everything else were done: null for a part the level does not ask for, 0 for one left undone.
 // Then all moves, the move that left one obstacle, and how the game stood at its end: the obstacles left, and
-// whether everything else was done. end(k) tells the same for a game that stopped after k moves.
+// whether everything else was done. A parcel that came lower is on its way: such a move got somewhere, and nobody
+// waits for the last piece during it. end(k) tells the same for a game that stopped after k moves.
 export function watch(s){
- const at=[null,null,null],left=[],rest=[];let n=0,one=0;
+ const at=[null,null,null],left=[],rest=[],all=[],lower=[],sum=s=>s.goals.reduce((m,g)=>m+remaining(g),0),start=sum(s);let n=0,one=0;
+ const height=s=>s.exits?.length?s.tiles.reduce((m,t,i)=>m+(t?.cargo?s.n-Math.floor(i/s.n):0),0):0;let high=height(s);
  for(const g of s.goals)at[groupOf(g)]=0;
  return {step(s){
   n++;for(let k=0;k<3;k++)if(at[k]===0&&s.goals.every(g=>groupOf(g)!==k||remaining(g)===0))at[k]=n;
-  left.push(s.goals.reduce((m,g)=>m+(groupOf(g)?0:remaining(g)),0));rest.push(+s.goals.every(g=>!groupOf(g)||remaining(g)===0));
+  all.push(sum(s));left.push(s.goals.reduce((m,g)=>m+(groupOf(g)?0:remaining(g)),0));rest.push(+s.goals.every(g=>!groupOf(g)||remaining(g)===0));
+  const now=height(s);lower.push(now<high);high=now;
   if(!one&&left.at(-1)<=1)one=n;
+ },ending:(k=n)=>{
+  let run=0,stuck=0,dead=0,few=0;
+  for(let i=0;i<k;i++){
+   const before=i?all[i-1]:start,idle=all[i]>=before&&!lower[i];dead+=idle;run=idle&&before<=3?run+1:0;stuck||=run>3;if(before<=2&&!lower[i])few++;
+  }
+  return [+stuck,+(few>4),dead/(k||1)];
  },end:(k=n)=>[...at.map(x=>x>k?0:x),k,one>k?0:one,left[k-1]??0,rest[k-1]??0]};
 }
 const median=a=>a.length?a.toSorted((x,y)=>x-y)[Math.floor((a.length-1)/2)]:null;
@@ -39,6 +53,8 @@ export function huntOf(won,lost){
  const up=f=>won.filter(e=>e[0]&&e[4]).map(f).sort((a,b)=>a-b),all=up(e=>e[0]-e[4]),idle=up(e=>Math.max(0,e[0]-Math.max(e[4],e[1]||0,e[2]||0)));
  return {hunt:all.length?all[Math.floor((all.length-1)/2)]:null,tail:all.length?all[Math.floor(all.length*.9)]:null,wait:idle.length?idle[Math.floor(idle.length*.9)]:null,near:lost.length?lost.filter(e=>e[5]>0&&e[5]<3&&e[6]).length/lost.length:0,lost:lost.length};
 }
+// From the ending() of every game, won or lost.
+export const endingOf=list=>{const mean=k=>list.length?list.reduce((n,e)=>n+e[k],0)/list.length:0;return {stuck:mean(0),tail:mean(1),dead:mean(2)}};
 // What a board asks for, in one word.
 export const jobOf=s=>s.boss!==null?'boss':s.goals.every(g=>g.kind==='color')?'colors':s.goals.every(g=>g.kind==='obstacles')?'obstacles':s.goals.some(g=>g.kind==='obstacles')?'both':'other';
 // One line for a group of levels: {job,quick,obstacles,colors,last} each.
@@ -46,6 +62,11 @@ export function paceRow(name,list){
  const pct=x=>x===null||Number.isNaN(x)?'–':Math.round(100*x)+'%',plain=list.filter(r=>!r.quick),both=plain.filter(r=>r.job==='both'&&r.obstacles!==null),mean=(a,f)=>a.length?a.reduce((n,r)=>n+f(r),0)/a.length:null;
  return '| '+[name,plain.length,plain.filter(r=>r.job==='colors').length,plain.filter(r=>r.job==='obstacles').length,plain.filter(r=>r.job==='both').length,pct(median(both.map(r=>r.obstacles))),pct(median(both.filter(r=>r.colors!==null).map(r=>r.colors))),
   both.filter(r=>r.obstacles<EARLY).length+' ('+pct(mean(both,r=>+(r.obstacles<EARLY)))+')',pct(mean(both,r=>r.last)),pct(mean(both,r=>+(r.last>=.5)))].join(' | ')+' |';
+}
+export const endingHead='| Levels | Boards | Games stuck near the end | Boards over '+100*STUCK+'% | More than four moves on the last two | Boards over '+100*TAIL+'% | Boards with a good ending | Moves without progress |\n| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |';
+export function endingRow(name,list){
+ const a=list.filter(r=>!r.quick&&r.stuck!=null),pct=f=>a.length?(100*a.reduce((n,r)=>n+f(r),0)/a.length).toFixed(1)+'%':'–',over=f=>a.filter(f).length+' ('+Math.round(100*a.filter(f).length/(a.length||1))+'%)';
+ return '| '+[name,a.length,pct(r=>r.stuck),over(r=>r.stuck>STUCK),pct(r=>r.tail4),over(r=>r.tail4>TAIL),over(r=>r.stuck<=STUCK&&r.tail4<=TAIL),pct(r=>r.dead)].join(' | ')+' |';
 }
 export const huntHead='| Levels | Boards with obstacles | Last obstacle takes | In the worst tenth | With nothing else left to do, worst tenth | Boards over '+HUNT+' moves there | Losses with one or two obstacles left | Wins with the last move |\n| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |';
 export function huntRow(name,list){
@@ -61,13 +82,13 @@ if(own||workerData?.pace){
  if(!isMainThread){
   const {policy}=await import('./play-policy.mjs');
   parentPort.on('message',({level,plays})=>{
-   const b=makeLevel(level),ends=[],lost=[];let final=0;b.moves+=2;b.initialMoves=b.moves;
+   const b=makeLevel(level),ends=[],lost=[],near=[];let final=0;b.moves+=2;b.initialMoves=b.moves;
    for(let k=0;k<plays;k++){
     const s=copy(b),bot=policy(Math.imul(2654435761,k+10001)^Math.imul(374761393,level)),w=watch(s);
     while(s.status==='playing'){const m=bot.choose(s);move(s,m.a,m.b,{record:false,measure:true,inPlace:true});w.step(s)}
-    if(s.status==='won'){ends.push(w.end());final+=s.moves===0}else lost.push(w.end());
+    if(s.status==='won'){ends.push(w.end());final+=s.moves===0}else lost.push(w.end());near.push(w.ending());
    }
-   parentPort.postMessage({level,win:ends.length/plays,moves:b.moves-2,used:median(ends.map(e=>e[3])),final:ends.length?final/ends.length:0,...paceOf(ends),...huntOf(ends,lost)});
+   parentPort.postMessage({level,win:ends.length/plays,moves:b.moves-2,used:median(ends.map(e=>e[3])),final:ends.length?final/ends.length:0,...paceOf(ends),...huntOf(ends,lost),...(({tail,...e})=>({...e,tail4:tail}))(endingOf(near))});
   });
  }else{
   const [first=21,last=first]=process.argv.slice(2).map(Number),plays=+process.env.PLAYS||100,todo=[],rows=[];
@@ -77,12 +98,14 @@ if(own||workerData?.pace){
    w.on('error',fail);w.on('message',r=>{const s=makeLevel(r.level);rows.push({...r,job:jobOf(s),quick:!!CAMPAIGN[r.level-1]?.fastener,goals:s.goals.map(g=>g.kind).sort().join(' ')});next()});next();
   })));
   rows.sort((a,b)=>a.level-b.level);
-  if(process.env.CSV)writeFileSync(process.env.CSV,'level,job,quick,goals,moves,win,used,obstacles_done,colors_done,obstacles_last,hunt,hunt_worst_tenth,nothing_else_worst_tenth,near_losses,last_move_wins\n'+rows.map(r=>[r.level,r.job,+r.quick,r.goals,r.moves,...[r.win,r.used,r.obstacles,r.colors,r.last,r.hunt,r.tail,r.wait,r.near,r.final].map(x=>x===null?'':Math.round(x*1000)/1000)].join()).join('\n')+'\n');
+  if(process.env.CSV)writeFileSync(process.env.CSV,'level,job,quick,goals,moves,win,used,obstacles_done,colors_done,obstacles_last,hunt,hunt_worst_tenth,nothing_else_worst_tenth,near_losses,last_move_wins,stuck,tail,dead\n'+rows.map(r=>[r.level,r.job,+r.quick,r.goals,r.moves,...[r.win,r.used,r.obstacles,r.colors,r.last,r.hunt,r.tail,r.wait,r.near,r.final,r.stuck,r.tail4,r.dead].map(x=>x===null?'':Math.round(x*1000)/1000)].join()).join('\n')+'\n');
   console.log(paceHead);
   for(let h=Math.floor((first-1)/100)*100;h<last;h+=100)console.log(paceRow(Math.max(first,h+1)+'–'+Math.min(last,h+100),rows.filter(r=>r.level>h&&r.level<=h+100)));
   console.log(paceRow('All',rows)+'\n\n'+huntHead);
   for(let h=Math.floor((first-1)/100)*100;h<last;h+=100)console.log(huntRow(Math.max(first,h+1)+'–'+Math.min(last,h+100),rows.filter(r=>r.level>h&&r.level<=h+100)));
-  console.log(huntRow('All',rows));
+  console.log(huntRow('All',rows)+'\n\n'+endingHead);
+  for(let h=Math.floor((first-1)/100)*100;h<last;h+=100)console.log(endingRow(Math.max(first,h+1)+'–'+Math.min(last,h+100),rows.filter(r=>r.level>h&&r.level<=h+100)));
+  console.log(endingRow('All',rows));
   // Ten levels at a time: how many ask for colors only, and the longest run of them.
   const plain=rows.filter(r=>!r.quick),tens=Map.groupBy(plain,r=>Math.floor((r.level-1)/10)),many=[...tens].map(([t,x])=>[t*10+1,x.filter(r=>r.job==='colors').length]).filter(x=>x[1]>1);
   let run=0,longest=0,at=0,pairs=0;for(let l=first;l<=last;l++){const r=rows.find(r=>r.level===l);if(r?.job==='colors'&&!r.quick){run++;if(run>1)pairs++;if(run>longest){longest=run;at=l}}else if(l%10)run=0}
