@@ -2,7 +2,6 @@ import {local,comma} from './numbers.mjs';
 import {readPass,passFor,passBoard,passTitle,passButton,passOffer,passResult,sendPass,tooEarly} from './pass.mjs';
 import {FILE_FOLDS,isFile,fileName,oldCase} from './today-file.mjs';
 import {fileWin} from './today-card.mjs';
-import {drawWall} from './barricade.mjs';
 import {lossTalk} from './boss-talk.mjs';
 import {meets,meeting,teaseFor,say,sulk,hush} from './boss-show.mjs';
 import {lossWords} from './loss-tip.mjs';
@@ -1466,7 +1465,6 @@ function renderHUD(s){
  if(s.payday){
   hud.innerHTML=coinHUD(s);rollScore($('score'),s.score,bossMotion());renderMeta(s);return
  }
- if(s.wall)drawWall($('boardShell'),s,bossMotion());
  let boss=s.boss!==null,gs=describeGoals(s);const was=hud.querySelector('.moves b')?.textContent;
  if(s.concept){
   hud.innerHTML='<div class="moves'+(s.free?' sk-free':'')+'"><span>'+(s.free?'FREE · '+s.free:'MOVES')+'</span><b>'+s.moves+'</b></div><button class="targets" data-action="goals"><div class="goal-title">'+(s.testId?'Prototype goal':'Level goal')+'</div>'+markStrip(s)+'<b>'+conceptStatus(s)+'</b></button>';

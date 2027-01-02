@@ -1,6 +1,6 @@
 # The barricade: an idea for one boss, with a trial
 
-Not for 3.0. The trial is in the test room only: open `#test/barricade`. No level of the map has it.
+Not for 3.0. The trial is not in this version: it is commit 5a2c582, on top of aa4166e. There, open `#test/barricade`. To bring it back: `git cherry-pick 5a2c582`, then `node make-worker.mjs`.
 
 ![The trial](boss-show/barricade.jpg)
 

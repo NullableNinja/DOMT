@@ -9,7 +9,6 @@ import {shiftBoard,SHIFTS} from './shifts.mjs';
 import {gem,guideIcon} from './art.mjs';
 import {FOLD_ICON} from './fold-art.mjs';
 import {NEW_LAYOUTS,CAMPAIGN,CAMPAIGN_LENGTH} from './level-catalog.mjs';
-import {build as barricade} from './barricade.mjs';
 import {bossPlan} from './curriculum.mjs';
 import {COMP} from './office.mjs';
 import {SKILLS,onDuty} from './crew.mjs';
@@ -79,9 +78,6 @@ for(const n of [...BOSSES.map((_,i)=>(i+1)*10),1000,2000,3000,...[4000,5000,6000
  const swapped=tactic&&'Strikes with '+OBSTACLES[bossPlan(index,n===300,tactic).hazard].name.toLowerCase()+' every three moves. At half health: '+phaseRule({boss:index,finale:n===300,tactic});
  add('boss-'+n,'Bosses',boss.name,n===3000||n===6000?'The CEO hears one last case. Clear the permit. At half health pieces fall the other way and frost joins the scorched paper.':n===2000||n===5000?'The Shredder adds ribbons. At half health pieces fall the other way and frost joins the fight.':n===1000||n===4000?'Wax seals arrive every three moves. At half health pieces fall the other way and frost joins the fight.':(swapped||boss.ability)+' Match on a marked space to block that hit.',portrait(boss.sprite),board(n),'Level '+n);
 }
-add('barricade','Bosses','The barricade','Hits fly straight up. Break what stands there, then hit him.',portrait(9),()=>{
- const s=makeLevel(100);s.maxHP=s.bossHP=110;s.moves=22;return barricade(s);
-},'A trial');
 for(let n=1;n<=CAMPAIGN_BONUSES;n++){
  const bonus=bonusInfo(n);
  add('bonus-'+n,'Bonuses',bonus.name,bonus.desc,mark('✦'),()=>Object.assign(bonusBoard(n),{previewBonus:true}),'Chapter '+n);

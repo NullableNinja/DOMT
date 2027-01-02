@@ -1,4 +1,3 @@
-import {validWall} from './barricade.mjs';
 import {validBenefits} from './benefits.mjs';
 import {validSchedule} from './schedule.mjs';
 import {validRewards} from './spend.mjs';
@@ -76,8 +75,7 @@ const trueValue=v=>assert(v===true);
 const empty=()=>({});
 function board(b,mode){
  if(b===null)return;
- shape(b,boardKeys+' tactic aims wall');
- if('wall' in b)assert(mode==='trial'&&validWall(b));
+ shape(b,boardKeys+' tactic aims');
  if('assisted' in b){assert(mode==='journey'||mode==='replay');oneOf(b.assisted,[3,5])}
  if('boughtMoves' in b){assert(mode==='journey'||mode==='replay');oneOf(b.boughtMoves,[5,10,15])}
  if('headStart' in b)assert(b.headStart===true&&(mode==='journey'||mode==='replay'));
@@ -267,7 +265,7 @@ function validate(s){
  return init(s);
 }
 // Boards from a later version lie on a shelf, see shelved.mjs. For a save the page opens, and for every file.
-const WORDS={board:new Set((boardKeys+' tactic aims wall events changedHazards spare').split(' ')),tile:new Set(TILE.split(' ')),obstacle:new Set(OBSTACLE.split(' ')),tactic:new Set(TACTIC.split(' ')),
+const WORDS={board:new Set((boardKeys+' tactic aims events changedHazards spare').split(' ')),tile:new Set(TILE.split(' ')),obstacle:new Set(OBSTACLE.split(' ')),tactic:new Set(TACTIC.split(' ')),
  goals:new Set(GOALS),twists:new Set(TWISTS),ways:new Set(WAYS),shapes:SHAPE_BY_ID,recipes:RECIPE_BY_ID,powers:POWERS,obstacles:OBSTACLES,folds:FOLDS,rules:conceptRules,
  length:CAMPAIGN_LENGTH,beyond:b=>b.goals.length!==1||isLate(b),bonus:BONUS,staff:COMP.length,bosses:BOSSES.length};
 const TOP=new Set(topKeys.split(' '));

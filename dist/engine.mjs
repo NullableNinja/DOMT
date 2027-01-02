@@ -5,7 +5,6 @@ import {recast,bossPlan,setList} from './curriculum.mjs';
 import {arrange} from './scenes.mjs';
 import {chooseMarks,reachable,styleFor,blockDamage} from './boss-aim.mjs';
 import {bigBoss,beatOf,throwsOf} from './big-bosses.mjs';
-import {hitWall} from './barricade.mjs';
 import {bossTune} from './level-numbers.mjs';
 import {FILE_SEED,FILE_SHEETS} from './today-sheets.mjs';
 import {SHAPES,SHAPE_BY_ID,RECIPES,RECIPE_BY_ID,chooseRecipe,chooseShape,mustBeHere,recipeForLevel,endlessPage,longPage,CAMPAIGN,CLASSIC,CAMPAIGN_LENGTH,onLongFile} from './level-catalog.mjs';
@@ -692,8 +691,7 @@ function resolve(s,base,creations,frames,pow=false,skipPowers=new Set(),chain=1,
  if(s.lesson&&[...used,...skipPowers].some(i=>lessonSources.includes(i)))addGoal(s,'fire');
  if(s.boss!==null){
   const blocked=blockMarks(s,cleared);
-  const extra=powerCount*5+(pow?5:0)+blocked*blockDamage(s);
-  s.bossHP=Math.max(s.permitFiled===false?1:0,s.bossHP-(s.wall?hitWall(s,cleared,extra):cleared.length+extra));
+  s.bossHP=Math.max(s.permitFiled===false?1:0,s.bossHP-cleared.length-powerCount*5-(pow?5:0)-blocked*blockDamage(s));
  }
  s.combo=Math.max(s.combo,chain);
  // A payload must arrive before any power caught in its blast fires.
