@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {makeLevel,move,legalMoves,isSolid} from './dist/engine.mjs';
-import {fallPlan,time,quick,HELD,SETTLE} from './dist/fall.mjs';
+import {fallPlan,early,time,quick,HELD,SETTLE} from './dist/fall.mjs';
 import {afterFall,bounds} from './dist/pieces.mjs';
 import {landing,PACKS} from './dist/soundpacks.mjs';
 import {pace} from './dist/spare-show.mjs';
@@ -65,6 +65,12 @@ assert.ok(after<before,'the wait grew from '+before/moves+' to '+after/moves);
 // The show of spare moves has less time, and every piece has landed before the next one goes off.
 {const s=makeLevel(12),m=legalMoves(s)[0],r=move(s,m.a,m.b,{}),k=r.frames.findIndex(f=>f.kind==='fall');
  assert.ok(Math.abs(fallPlan(r.frames[k],r.frames[k-1].state,r.frames[k].state,{within:90}).land-90)<1e-6);}
+
+// After a big blast each column waits for its own last hit, and nothing else changes.
+{const s=makeLevel(12),m=legalMoves(s)[0],r=move(s,m.a,m.b,{}),k=r.frames.findIndex(f=>f.kind==='fall'),was=r.frames[k-1].state,now=r.frames[k].state,n=now.n;
+ const plain=fallPlan(r.frames[k],was,now),late=fallPlan(r.frames[k],was,now,{free:i=>i%n*10});
+ for(const d of late.list)assert.ok(Math.abs(d.delay-plain.by.get(d.i).delay-d.i%n*10)<1e-6&&d.time===plain.by.get(d.i).time);
+ assert.ok(late.list.length===plain.list.length&&early({indices:Array(40)})>0&&early({indices:[1,2,3]})===0);}
 
 // One tap for a wave: soft in every pack, heavier for more pieces.
 for(const pack of Object.keys(PACKS)){const a=landing(pack,3),b=landing(pack,60);assert.ok(a[1]<b[1]&&b[1]<=.35&&a[2]>b[2]&&b[2]>.3)}

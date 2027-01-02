@@ -1,7 +1,7 @@
 // Three goals a day from normal levels: possible for everyone, paid once and on the spot.
 import assert from 'node:assert/strict';
 import {pickGoals,countGoals,goalView,takeNews,fullDays,tallyMove,validGoals,keepsGoals,PAY,ALL} from './dist/daygoals.mjs';
-import {goalsCard,goalTicks} from './dist/daygoals-ui.mjs';
+import {goalsCard,goalTicks,goalLine} from './dist/daygoals-ui.mjs';
 import {prepEvents,finishLevel,validEvents,keepsEvents} from './dist/events.mjs';
 import {init,today,dayIndex,recordMove,finishBoard,starsFor} from './dist/progress.mjs';
 import {prepSchedule} from './dist/schedule.mjs';
@@ -21,7 +21,7 @@ assert.equal(goalView(make(30,D,{tools:7}),D),null);
  for(const h of [31,40,70,400,5000]){let last=[];for(let d=D;d<D+60;d++){
   const s=make(h,d,h<36?{tools:7,card:13}:undefined),g=pickGoals(s,d);assert.equal(new Set(g).size,3);g.forEach((k,i)=>{seen.add(k);if(i)assert.notEqual(k,last[i],'two days in a row')});last=g;
   if(h<50)assert.ok(!g.includes('pairs')&&!g.includes('poppers'));if(h<36)assert.ok(!g.includes('skills'));
-  const html=goalsCard(s,draw,d),small=goalsCard(s,draw,d,true);assert.equal(small.match(/<li/g).length,3);assert.ok(small.length<html.length);assert.doesNotMatch(small,/undefined|NaN|null|tb-bar/);assert.doesNotMatch(html,/undefined|NaN|null|daily puzzle|race|shift|contest|game/i);assert.equal(html.match(/<li/g).length,3);assert.equal(goalTicks(s,d).match(/<i/g).length,3);
+  const html=goalsCard(s,draw,d),line=goalLine(s,d);assert.match(line,/^Today’s goals(: [0-3] of 3 done| are all done)\.$/);assert.doesNotMatch(html,/undefined|NaN|null|daily puzzle|race|shift|contest|game/i);assert.equal(html.match(/<li/g).length,3);assert.equal(goalTicks(s,d).match(/<i/g).length,3);
  }}
  assert.ok(seen.size>=14);
 }
