@@ -34,7 +34,7 @@ Benefits, the Drawer and After Hours are gone. Everything in them moved to one o
 | Night Mail and its sample | After Hours | HQ, My things |
 | Misprints | After Hours and Collection | HQ, My things, Collection: Redline portraits, Night Mail and Wrong staff IDs |
 | Preview of all Misprints | After Hours | Its direct link only, `#misprints` |
-| Renovate | After Hours and HQ | HQ, Rooms |
+| Renovate, now fitting out the office | After Hours and HQ | HQ, Rooms |
 | Expeditions, now called Trips | Benefits | Staff |
 | My profile, now called My badge | Benefits | Staff |
 | A helping hand, now called Pip’s help | Benefits | Settings |
@@ -49,7 +49,7 @@ Benefits, the Drawer and After Hours are gone. Everything in them moved to one o
 | Previous and next chapter | Arrows on Home | Scroll the map, or tap the world button |
 | The second thousand | Benefits | Removed. Its levels are on the map, and Practice plays any of them |
 | Test room | Benefits, Drawer and After Hours | Its direct link only, `#test` |
-| Free renovation sample | After Hours | Renovate, at the bottom |
+| Free renovation sample | After Hours | Gone. Every design can be previewed in its own room |
 
 ## Rules
 

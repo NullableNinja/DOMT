@@ -33,6 +33,7 @@ export function openOffice(s,{w=null,floor=null,from='',fresh=false,today}={}){
 }
 export const officeFloor=()=>at?Math.floor(at.w/5):0;
 const lock='<svg viewBox="0 0 20 22" aria-hidden="true"><path d="M5 11V7a5 5 0 0 1 10 0v4" fill="none" stroke="currentColor" stroke-width="3"/><rect x="2" y="9" width="16" height="12" rx="3" fill="currentColor"/></svg>';
+const eye='<svg viewBox="0 0 28 22" aria-hidden="true"><path d="M2 11Q14-4 26 11 14 26 2 11Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><circle cx="14" cy="11" r="4" fill="currentColor"/></svg>';
 const shower=()=>'<div class="ft-shower" aria-hidden="true">'+Array.from({length:22},(_,k)=>'<i style="left:'+(3+(k*37)%94)+'%;--l:'+((k%5)-2)*12+'px;--d:'+(k%7)*.05+'s;background:'+['#ffc531','#e9485a','#3fc1a5','#fff2d4','#8f7be8'][k%5]+'"></i>').join('')+'</div>';
 
 // The one button, for whatever is selected.
@@ -52,21 +53,20 @@ function wording(s,today){
  if(state==='rest')return '<b>Grand reopening</b> The staff move in when the other four spots are done.';
  if(state==='tomorrow')return '<b>Grand reopening</b> One party a day. This one is tomorrow.';
  const x=pieceInfo(f,k,design);
- return '<b>'+x.name+'</b> '+x.line;
+ return x.line;
 }
 export function headquarters(s,draw,today=dayIndex()){
  if(!at||at.w>=floorsOpen(s)*5)openOffice(s,{today});
  const {w,design,before,fresh}=at,f=Math.floor(w/5),k=w%5,have=roomOf(s,f),state=k=>spotState(s,f*5+k,today),now=state(k),open=now==='open'||now==='done';
  const floors=floorsOpen(s),small=worldsDone(s)<2,trying=open&&have[k]!==design,bare=[0,1,2,3,4].filter(k=>state(k)==='open'&&!(trying&&!before&&k===at.w%5&&k>0)),go=doNext(s,today);
  const scene=roomScene(f,before?[0,0,0,0,0]:have,{show:trying&&!before?{spot:k,design}:null,bare:before?[]:bare,fresh:fresh?k:-1,draw});
- const pin=before?-1:[0,1,2].find(k=>findReady(s,f,k))??-1,plan=floorPlan(f);
+ const pin=before||fresh?-1:[0,1,2].find(k=>findReady(s,f,k))??-1,plan=floorPlan(f);
  return '<section class="tb tb-hq'+(small?' small':'')+'"><h1 class="sr-only">Headquarters</h1>'+(isOpen(s,'stamps')?hqTabs('hq'):'')+
- '<div class="ft-frame" data-floor="'+f+'">'+scene+(fresh?shower():'')+
-  (trying&&!before&&have.some(Boolean)||before?'<span class="ft-flag">'+(before?'Before':'Preview')+'</span>':'')+
-  (pin>=0?'<button class="ft-pin p'+pin+(plan.flip?' flip':'')+'" data-action="inspect-room" data-id="'+pin+'" aria-label="Something turned up behind the '+SPOTS[pin].toLowerCase()+'">!</button>':'')+'</div>'+
+ '<div class="ft-frame" data-floor="'+f+'">'+scene.replace(/<\/div>$/,(pin>=0?'<button class="ft-pin p'+pin+(plan.flip?' flip':'')+'" data-action="inspect-room" data-id="'+pin+'" aria-label="Something turned up behind the '+SPOTS[pin].toLowerCase()+'"><b>!</b></button>':'')+'</div>')+(fresh?shower():'')+
+  (trying&&!before&&have.some(Boolean)||before?'<span class="ft-flag">'+(before?'Before':'Preview')+'</span>':'')+'</div>'+
  '<div class="ft-bar">'+(floors>1?'<button data-action="ft-floor" data-id="'+(f-1)+'" aria-label="Floor below"'+(f?'':' disabled')+'>‹</button>':'')+
-  (floors>1?'<button class="ft-name" data-action="ft-floors" aria-label="Floor '+(f+1)+', '+floorName(f)+'. All floors">':'<p class="ft-name">')+'<small>Floor '+count(f+1)+(small?'':' · '+tierOf(s,f)+' of 5')+'</small><b>'+floorName(f)+'</b>'+(floors>1?'</button>':'</p>')+
-  (have.some(Boolean)?'<button class="ft-see" data-action="ft-before" aria-pressed="'+before+'">'+(before?'See it now':'See original')+'</button>':'')+
+  (floors>1?'<button class="ft-name" data-action="ft-floors" aria-label="Floor '+(f+1)+', '+floorName(f)+'. All floors">':'<p class="ft-name">')+'<small>Floor '+count(f+1)+(small?'':' · '+tierOf(s,f)+' of 5')+'</small><b'+(floorName(f).length>16?' class="long"':floorName(f).length>12?' class="mid"':'')+'>'+floorName(f)+'</b>'+(floors>1?'</button>':'</p>')+
+  (have.some(Boolean)?'<button class="ft-see" data-action="ft-before" aria-pressed="'+before+'" aria-label="'+(before?'See it now':'See original')+'">'+eye+'<span>'+(before?'See it now':'See original')+'</span></button>':'')+
   (floors>1?'<button data-action="ft-floor" data-id="'+(f+1)+'" aria-label="Floor above"'+(f<floors-1?'':' disabled')+'>›</button>':'')+'</div>'+
  '<article class="ft-card" style="'+colorsOf(plan.scheme)+'">'+
   (small?'':'<div class="ft-spots" role="group" aria-label="Five spots">'+SPOTS.map((name,i)=>{

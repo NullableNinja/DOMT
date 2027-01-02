@@ -92,7 +92,7 @@ export function floorPlan(f){
   crop:first?50:[50,0,100][visit%3],mirror:!first&&visit%2===1,
   scheme:first?f:Math.floor(roll()*6),
   // Which side the desk stands on, how the lights hang and what the floor is made of.
-  flip:!first&&roll()<.5,how:first?1:Math.floor(roll()*3),right:roll()<.5,mates:[pick(mate),pick(mate)],
+  flip:!first&&roll()<.5,how:first?1:Math.floor(roll()*3),right:roll()<.5!==(f===0),mates:[pick(mate),pick(mate)],
   table:f%3,boards:(f+visit)%5,
   options:[D,L,S,[looks[a],looks[(a+1)%looks.length]],parties(f)]
  };

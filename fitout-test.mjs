@@ -76,7 +76,7 @@ for(const [n,rooms,level] of [[0,{},400],[7,{0:'121',1:'210',3:'001',4:'100'},30
  let h=0;for(const c of JSON.stringify(Array.from({length:FLOORS},(_,f)=>floorPlan(f))))h=(h*31+c.charCodeAt(0))|0;
  assert.equal(h,RECIPE());}
 function RECIPE(){return Number(readFileSync('./fitout-test.mjs','utf8').match(/\/\/ recipe (-?\d+)/)[1])}
-// recipe -1994011962
+// recipe 1459915335
 // Every look of a room can be drawn.
 for(const code of ['00000','11111','22222','10101','01210'])for(const f of [0,7,31,199]){const html=roomScene(f,[...code].map(Number),{bare:[0,1,2,3,4].filter(k=>code[k]==='0'),draw});assert.doesNotMatch(html,/undefined|NaN/);assert.equal(html.includes(' pale'),code[3]==='0');assert.equal((html.match(/ft-crew/g)||[]).length,code[4]==='0'?0:crewOf(f).length)}
 
@@ -85,7 +85,7 @@ for(const code of ['00000','11111','22222','10101','01210'])for(const f of [0,7,
  assert.equal((html.match(/class="tb-go"/g)||[]).length,1);assert.doesNotMatch(html,/ft-spots|sh-tabs|ft-floors|ft-see/);assert.match(html,/data-action="ft-fit" data-id="0-1"/);
  const store=()=>true;officeAct(s,{action:'ft-pick',id:'2'},store,DAY);assert.ok(!officeAct(s,{action:'ft-fit',id:'0-1'},store,DAY).fitted,'a stale button buys nothing');
  const r=officeAct(s,{action:'ft-fit',id:'0-2'},store,DAY);assert.equal(r.paid,200);assert.equal(s.coins,60);html=headquarters(s,draw,DAY);assert.match(html,/ft-shower/);assert.match(html,/Every world you finish/);assert.match(html,/data-action="map"/);
- assert.ok(findReady(s,0,0));assert.match(html,/inspect-room/);assert.match(hotspot(s,0,0),/15 coins/);s.finds['0-0']=true;assert.doesNotMatch(headquarters(s,draw,DAY),/inspect-room/);
+ assert.ok(findReady(s,0,0));assert.doesNotMatch(html,/inspect-room/,'not on top of the big moment');openOffice(s,{w:0,today:DAY});assert.match(headquarters(s,draw,DAY),/inspect-room/);assert.match(hotspot(s,0,0),/15 coins/);s.finds['0-0']=true;assert.doesNotMatch(headquarters(s,draw,DAY),/inspect-room/);
  const bad=officeAct(make(11,260),{action:'ft-before'},store,DAY);assert.ok(bad.draw)}
 {const s=make(1594,23800);openOffice(s,{today:DAY});const html=headquarters(s,draw,DAY);assert.match(html,/Floor 1 · 0 of 5/);assert.match(html,/data-id="0-1"/);assert.match(floorsCard(s,DAY),/32 floors to fit out/);assert.match(floorsCard(s,DAY),/Brass key: Start with/);
  officeAct(s,{action:'ft-floor',id:31},()=>true,DAY);assert.equal(officeFloor(),31);officeAct(s,{action:'ft-floor',id:32},()=>true,DAY);assert.equal(officeFloor(),31);

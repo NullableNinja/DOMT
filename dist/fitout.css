@@ -4,7 +4,7 @@
 .ft-stage>*{position:absolute}
 .ft-wall{inset:0 0 24%;overflow:hidden}
 /* One of six paintings, each 2.25 times as wide as it is high. --pan slides the window along it. */
-.ft-wall i{--w:calc(76cqh*2.25);position:absolute;inset:-1px 0 0;background:url(offices.webp) no-repeat;background-size:calc(var(--w)*2) calc(76cqh*3.02);background-position:calc(var(--wx)*var(--w)*-1 - var(--pan)*(var(--w) - 100cqw)) calc(var(--wy)*76cqh*-1.006);filter:var(--look)}
+.ft-wall i{--h:max(76cqh,100cqw/2.24);--w:calc(var(--h)*2.25);position:absolute;inset:-1px 0 0;background:url(offices.webp) no-repeat;background-size:calc(var(--w)*2) calc(var(--h)*3.02);background-position:calc(var(--wx)*var(--w)*-1 - var(--pan)*(var(--w) - 100cqw)) calc(var(--wy)*var(--h)*-1.006 - (var(--h) - 76cqh)*.6);filter:var(--look)}
 .ft-wall.turned{transform:scaleX(-1)}
 /* A wall nobody has painted is still a pale print, like the map ahead of Pip. */
 .ft-stage.pale .ft-wall i{filter:sepia(.5) saturate(.42) brightness(1.08) contrast(.8)}
@@ -13,8 +13,8 @@
 .ft-boards{inset:auto 0 0;height:24.4%!important;width:100%!important}
 .ft-glow{inset:0;background:radial-gradient(90% 62% at 50% 0,#ffe08a66,#ffc14a22 55%,#0000);mix-blend-mode:screen}
 .ft-lights,.ft-hooks{left:1%;top:-1.5%;width:98%!important;height:auto!important;aspect-ratio:300/96}
-.ft-desk,.ft-show{width:31%;bottom:4.5%}
-.ft-desk{left:3%}.ft-show{right:2.5%;width:32%;bottom:7%}
+.ft-desk,.ft-show{width:min(31%,40cqh);bottom:4.5%}
+.ft-desk{left:3%}.ft-show{right:2.5%;width:min(32%,41cqh);bottom:7%}
 .flip .ft-desk{left:auto;right:3%}.flip .ft-show{right:auto;left:2.5%}
 .ft-desk svg.ft-art{width:72%;height:auto;aspect-ratio:1;margin:0 auto -6.5%}
 .ft-desk .ft-table{height:auto;aspect-ratio:100/58}
@@ -22,8 +22,8 @@
 .ft-stage .ft-art,.ft-table{filter:drop-shadow(0 1px 0 #2a1626) drop-shadow(0 2px 2px #1b0d1a66)}
 .ft-lights .ft-art{filter:drop-shadow(0 2px 2px #1b0d1a88)}
 .ft-shade{position:absolute;left:3%;right:3%;bottom:-3%;height:12%;border-radius:50%;background:#1b0d1a66}
-.ft-crew{width:17%;aspect-ratio:1;bottom:3%;left:41.5%}
-.ft-crew.c1{left:30.5%;bottom:10.5%;width:15%}.ft-crew.c2{left:54.5%;bottom:10.5%;width:15%}
+.ft-crew{width:min(17%,22cqh);aspect-ratio:1;bottom:3%;left:calc(50% - min(8.5%,11cqh))}
+.ft-crew.c1{left:calc(50% - min(19.5%,25cqh));bottom:10.5%;width:min(15%,19.5cqh)}.ft-crew.c2{left:calc(50% + min(4.5%,5.8cqh));bottom:10.5%;width:min(15%,19.5cqh)}
 .ft-crew>:not(i){position:absolute;inset:0;width:100%!important;height:100%!important;margin:0!important}
 .ft-party{inset:0}.ft-party svg{position:absolute}
 .ft-party .ft-side{width:25%;height:auto;aspect-ratio:1;bottom:21%}.ft-side.left{left:-3%}.ft-side.right{right:-3%;transform:scaleX(-1)}
@@ -37,34 +37,39 @@
 .ft-stage .ghost{opacity:.62}
 
 /* ---- The page ---- */
-#app .tb-hq{display:grid;gap:10px}
+#app .tb-hq{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+#app .tb-hq.small{align-content:center;gap:16px}
 .ft-frame{position:relative;border:6px solid var(--sheet);border-radius:10px;box-shadow:0 4px 0 var(--edge),0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line),0 12px 18px #0e071359;touch-action:pan-y;user-select:none}
 .ft-flag{position:absolute;left:8px;top:8px;padding:5px 10px 3px;border-radius:6px;background:var(--sun);color:var(--dye);font:800 15px/1.1 var(--title-font);box-shadow:0 2px 0 var(--sund)}
-#app .ft-pin{position:absolute;left:19%;bottom:34%;width:46px;height:46px;margin:-23px;padding:4px 0 0;border:0;border-radius:50%;background:var(--sun);color:var(--dye);box-shadow:0 3px 0 var(--sund),0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line);font:800 25px/1 var(--title-font)}
-#app .ft-pin.flip{left:81%}#app .ft-pin.p2{left:82%;bottom:36%}#app .ft-pin.p2.flip{left:18%}#app .ft-pin.p1{left:50%;bottom:82%}
+/* Found things wait in the drawer, on the string and at the foot of the showpiece, never on top of what was bought. */
+#app .ft-pin{position:absolute;z-index:5;left:calc(3% + min(15.5%,20cqh));bottom:14%;width:46px;height:46px;margin:0 0 -23px -23px;padding:0;border:0;background:none;box-shadow:none}
+.ft-pin b{display:block;width:30px;height:30px;margin:auto;padding-top:3px;border-radius:50%;background:var(--sun);color:var(--dye);box-shadow:0 2px 0 var(--sund),0 0 0 var(--ink-w) var(--ink-line),0 2px 0 var(--ink-w) var(--ink-line);font:800 20px/27px var(--title-font)}
+#app .ft-pin.flip{left:calc(97% - min(15.5%,20cqh))}#app .ft-pin.p2{left:calc(97.5% - min(7%,9cqh));bottom:11%}#app .ft-pin.p2.flip{left:calc(2.5% + min(7%,9cqh))}#app .ft-pin.p1{left:50%;bottom:82%}
 .ft-bar{display:flex;align-items:center;gap:8px}
-#app .ft-bar>button{flex:none;min-width:46px;min-height:46px;padding:0 0 3px;border-radius:12px;background:var(--key);color:#fff8ea;box-shadow:0 3px 0 var(--keyd),0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line);font:800 27px/1 var(--title-font)}
+#app .ft-bar>button{flex:none;min-width:46px;min-height:46px;padding:0 0 3px;border-radius:12px;background:var(--key);color:var(--on);box-shadow:0 3px 0 var(--keyd),0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line);font:800 27px/1 var(--title-font)}
 #app .ft-bar>button:disabled{opacity:.35}
-#app .ft-bar>.ft-see{padding:2px 11px 0;font:800 15px/1 var(--copy-font);white-space:nowrap}
+#app .ft-bar>.ft-see{padding:2px 11px 0;font:800 15px/1 var(--copy-font);width:78px;line-height:1.1}.small .ft-see{white-space:nowrap}#app .small .ft-bar>.ft-see{width:auto}
+.ft-see svg{display:none;width:28px;height:22px}
 #app .ft-see[aria-pressed=true]{background:var(--sun);color:var(--dye);box-shadow:0 3px 0 var(--sund),0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line)}
 #app .ft-bar>.ft-name{flex:1 1 0;min-width:0;min-height:46px;margin:0;padding:4px 10px 2px;border-radius:10px;background:var(--red);color:#fff;box-shadow:0 3px 0 var(--redd),0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line);text-align:left}
-.ft-name small{display:block;font:800 13px/1.15 var(--copy-font);letter-spacing:0;text-transform:none;color:#fff}
+.ft-name small{display:block;white-space:nowrap;font:800 13px/1.15 var(--copy-font);letter-spacing:0;text-transform:none;color:#fff}
 .ft-name b{display:block;font:800 18px/1.1 var(--title-font);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ft-name .mid{font-size:15.5px;line-height:1.3}.ft-name .long{font-size:13.5px;line-height:1.45}
 .ft-card{display:grid;gap:9px;padding:10px 10px 14px;border-radius:12px;background:var(--sheet);color:var(--dye);box-shadow:0 4px 0 var(--edge),0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line)}
 .ft-card svg,.ft-list svg{display:block}
 .ft-spots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
 #app .ft-spots button{display:grid;gap:3px;justify-items:center;min-width:0;min-height:66px;padding:5px 0 4px;border-radius:9px;background:none;color:var(--dye2);font:800 12.5px/1 var(--copy-font);letter-spacing:-.02em}
 .ft-spots span{position:relative;display:grid;place-items:center;width:44px;height:42px}
-.ft-spots .ft-art{width:40px;height:40px}.ft-spots .open .ft-art{filter:grayscale(1) opacity(.55)}
+.ft-spots .ft-art{width:40px;height:40px;filter:drop-shadow(0 0 .6px #2a1626) drop-shadow(0 0 .6px #2a1626)}.ft-spots .open .ft-art{filter:grayscale(1) drop-shadow(0 0 .6px #2a1626) drop-shadow(0 0 .6px #2a1626) opacity(.5)}
 .ft-spots :is(.locked,.rest,.tomorrow) span{color:#a58d78}.ft-spots span>svg:not(.ft-art){width:20px;height:22px}
 .ft-card i{position:absolute;right:-2px;bottom:-2px;width:19px;height:19px;border-radius:50%;background:#0a746b;color:#fff8ea;font:900 12px/19px var(--copy-font);font-style:normal;text-align:center}
 #app .ft-spots [aria-pressed=true]{background:var(--sheet2);color:var(--dye);box-shadow:inset 0 0 0 2px var(--edge)}
-.ft-spots [aria-pressed=true].open .ft-art{filter:none}
+.ft-spots [aria-pressed=true].open .ft-art{filter:drop-shadow(0 0 .6px #2a1626) drop-shadow(0 0 .6px #2a1626)}
 .ft-picks{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 #app .ft-picks button{position:relative;display:flex;align-items:center;gap:8px;min-width:0;min-height:66px;padding:5px 8px;border-radius:10px;background:var(--sheet2);color:var(--dye);box-shadow:0 3px 0 var(--edge),0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line);text-align:left}
 #app .ft-picks [aria-pressed=true]{background:var(--sun);box-shadow:0 3px 0 var(--sund),0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line)}
 .ft-picks .ft-art{flex:none;width:54px;height:54px;filter:drop-shadow(0 1px 0 #2a162699)}
-.ft-picks b{font:800 16px/1.05 var(--title-font);text-wrap:balance}.ft-picks i{right:6px;top:6px;bottom:auto}
+.ft-picks b{font:800 16px/1.05 var(--title-font);text-wrap:balance}#app .ft-picks i{inset:5px auto auto 5px}
 #app .ft-say{margin:0;color:var(--dye2);font:700 15px/1.3 var(--copy-font);text-align:center;text-wrap:balance}.ft-say b{color:var(--dye)}
 #app .ft-card .tb-go{display:flex;align-items:center;justify-content:center;gap:12px;min-height:58px;margin:0}
 .ft-card .tb-go span{display:inline-flex;align-items:center;gap:5px;padding:3px 10px 1px 5px;border-radius:13px;background:#fff2d4;color:#6b3c05;font-size:19px}.ft-card .tb-go .pay-coin{width:23px;height:23px;font-size:23px;margin:0}
@@ -74,11 +79,11 @@
 
 /* ---- The list of floors ---- */
 #modal .ft-dialog{display:flex;flex-direction:column;overflow:hidden}
-.ft-list{display:grid;gap:10px;min-height:0}.ft-list>div{display:grid;gap:7px;max-height:min(62svh,520px);margin:0 -4px;padding:3px 4px 8px;overflow:auto;overscroll-behavior:contain}
-#modal .ft-list button{display:grid;grid-template-columns:38px minmax(0,1fr) auto;align-items:center;gap:8px;width:100%;min-height:50px;margin:0;padding:6px 10px 5px 4px;border-radius:9px;background:var(--sheet2);color:var(--dye);box-shadow:none;text-align:left}
+.ft-list{display:grid;gap:10px;min-height:0}.ft-list>div{display:grid;grid-auto-rows:max-content;gap:7px;max-height:min(62svh,520px);margin:0 -4px;padding:3px 4px 8px;overflow:auto;overscroll-behavior:contain}
+#modal .ft-list button{display:grid;grid-template-columns:38px minmax(0,1fr) auto;align-items:center;gap:8px;width:100%;height:auto;max-height:none;min-height:50px;margin:0;padding:7px 10px 6px 4px;border-radius:9px;background:var(--sheet2);color:var(--dye);box-shadow:none;text-align:left}
 #modal .ft-list [aria-current]{background:var(--sun)}
 .ft-list button>b{font:800 20px/1 var(--title-font);text-align:center}.ft-list button>span{font:800 16px/1.15 var(--copy-font)}.ft-list small{display:block;font:700 13px/1.2 var(--copy-font);color:var(--dye2)}
-.ft-list button>i{display:flex;gap:3px}.ft-list u{width:11px;height:11px;border-radius:50%;box-shadow:inset 0 0 0 2px #b79f7e}.ft-list .on{background:#0a746b;box-shadow:none}.ft-list .open{background:var(--red);box-shadow:none}
+.ft-list button>i{display:flex;gap:3px}.ft-list u{width:11px;height:11px;border-radius:50%;box-shadow:inset 0 0 0 2px #b79f7e}.ft-list .on{background:#0a746b;box-shadow:none}.ft-list .open{box-shadow:inset 0 0 0 2px var(--dye)}
 .ft-list h3{margin:6px 0 0;font:800 17px/1 var(--title-font)}
 
 /* ---- Under "World complete", and on the map ---- */
@@ -117,14 +122,25 @@
 @keyframes ft-paint{0%{clip-path:inset(0 100% 0 0)}100%{clip-path:inset(0)}}
 @keyframes ft-walk{0%{opacity:0;transform:translate(0,14%) scale(.6)}60%{opacity:1;transform:translateY(-10%) scale(1.06)}100%{transform:none}}
 @keyframes ft-fall{0%{transform:translateY(-20px) rotate(0);opacity:1}70%{opacity:1}100%{opacity:0;transform:translate(var(--l),310px) rotate(540deg)}}
+@media(max-width:380px){#app .ft-bar>.ft-see,#app .small .ft-bar>.ft-see{padding:2px 0 0;width:46px}.ft-see span{display:none}.ft-see svg{display:block;margin:auto}}
 @media(max-width:350px){
- #app .ft-spots button{font-size:11.5px;min-height:58px}.ft-spots span{width:38px;height:36px}.ft-spots .ft-art{width:34px;height:34px}
- .ft-picks .ft-art{width:42px;height:42px}#app .ft-picks button{min-height:54px;gap:5px;padding-inline:6px}.ft-picks b{font-size:14px}
- #app .ft-bar>button{min-width:44px}.ft-name b{font-size:16px}#app .ft-bar>.ft-see{padding-inline:7px;font-size:14px}
+ #app .ft-spots button{font-size:11.5px}.ft-picks b{font-size:14px}.ft-name b{font-size:16px}.ft-name .mid{font-size:14px}.ft-name .long{font-size:12.5px;letter-spacing:-.02em}
+ #app .ft-bar{gap:6px}#app .ft-bar>button,#app .ft-bar>.ft-see,#app .small .ft-bar>.ft-see{min-width:44px;width:44px}
 }
-@media(max-height:620px) and (max-width:600px){.ft-stage{aspect-ratio:1.62}#app .tb-hq{gap:8px}.ft-card{gap:7px}#app .ft-card .tb-go{min-height:52px}}
+/* Low screens: everything down to the button fits. The line about a piece gives way first. */
+@media(max-height:640px) and (max-width:600px){
+ #app .tb-hq{gap:6px;padding-top:calc(62px + env(safe-area-inset-top))}.ft-stage{aspect-ratio:2.1}#app .tb-hq.small{gap:9px}.tb-hq.small .ft-stage{aspect-ratio:1.65}
+ .ft-card{gap:7px;padding:7px 8px 10px}#app .ft-card .tb-go{min-height:48px}
+ #app .ft-spots button{min-height:52px;padding:2px 0 3px;gap:2px}.ft-spots span{width:36px;height:34px}.ft-spots .ft-art{width:33px;height:33px}
+ #app .ft-picks button{min-height:46px;gap:5px;padding:2px 6px}.ft-picks .ft-art{width:38px;height:38px}
+ .tb-hq:not(.small) .ft-picks+.ft-say,.ft-say:has(+.ft-say){display:none}
+}
 @media(orientation:landscape) and (max-height:600px){
- #app .tb-hq{max-width:900px;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:8px 14px;align-items:start}
- #app .tb-hq>.sh-tabs{grid-column:2}.tb-hq>.ft-frame{grid-column:1;grid-row:1/span 3}.tb-hq>.ft-bar,.tb-hq>.ft-card{grid-column:2}
- .tb-hq .ft-stage{aspect-ratio:1.55}.tb-hq .ft-card{gap:6px;padding:7px 8px 10px}#app .tb-hq .ft-card .tb-go{min-height:46px;font-size:19px}#app .ft-picks button{min-height:50px}.ft-picks .ft-art{width:40px;height:40px}
+ #app .tb-hq,#app .tb-hq.small{max-width:900px;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:8px 14px;align-content:start;align-items:start}
+ #app .tb-hq>.sh-tabs{position:absolute;left:14px;top:calc(12px + env(safe-area-inset-top));width:min(50% - 24px,360px)}
+ .tb-hq>.ft-frame{grid-column:1;grid-row:1/span 2}.tb-hq>.ft-bar,.tb-hq>.ft-card{grid-column:2}
+ #app .tb-hq .ft-stage{aspect-ratio:1.66}.tb-hq .ft-card{gap:6px;padding:6px 8px 9px}#app .tb-hq .ft-card .tb-go{min-height:46px;font-size:19px}
+ #app .ft-spots button{min-height:54px;padding:2px 0 3px;gap:2px}.ft-spots span{width:38px;height:36px}.ft-spots .ft-art{width:34px;height:34px}
+ #app .ft-picks button{min-height:48px;padding-block:2px}.ft-picks .ft-art{width:38px;height:38px}
+ .tb-hq:not(.small) .ft-picks+.ft-say{font-size:14px;letter-spacing:-.01em}
 }

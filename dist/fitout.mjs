@@ -9,7 +9,7 @@
 import {worldOf} from './stops.mjs';
 import {dayIndex} from './progress.mjs';
 import {FLOORS} from './floors.mjs';
-export const SPOTS=['Desk','Lights','Showpiece','Paint','Reopening'],PARTY=4;
+export const SPOTS=['Desk','Lights','Showpiece','Paint','Party'],PARTY=4;
 const FIRST=[200,300,450,600,800],LATER=[500,600,700,800,900],ALL=FLOORS*5;
 export const priceOf=w=>(w<5?FIRST:LATER)[w%5];
 const plain=x=>!!x&&typeof x==='object'&&Object.getPrototypeOf(x)===Object.prototype;
