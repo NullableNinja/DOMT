@@ -111,6 +111,9 @@ function mount(root,cls,inside){
 // gives up its place there.
 export function stageWin(root,{art,say='',own=true,fresh=true,moving=true}){
  if(own)root.querySelector('.dk-end')?.classList.add('sg-own');
+ // The sum counts up from nothing. Its full width is kept free, or the sheet would grow in the middle of the show.
+ const sum=root.querySelector('.win .dk-end-head [data-count]');
+ if(sum){const now=sum.textContent;sum.textContent='+'+(+sum.dataset.count).toLocaleString('en-US');const wide=sum.offsetWidth;sum.textContent=now;sum.style.display='inline-block';sum.style.minWidth=wide+1+'px'}
  const m=mount(root,'win','<i class="sg-dark"></i>'+stick(art)+'<div class="sg-twine"></div>'+(say?'<b class="sg-say">'+say+'</b>':''));if(!m)return 0;
  if(!m.fits||!fresh)return 0;
  const {stage,end}=m,pup=stage.querySelector('.sg-pup'),words=stage.querySelector('.sg-say');
