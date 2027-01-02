@@ -24,11 +24,12 @@ Ten or more features were open by level 6, and several cards carried two or thre
 | Level | Feature | Card | Until then |
 |---|---|---|---|
 | 3 | Shuffle | No, a labelled button | No button |
-| 7 | Tools and the shop | Yes | Gifts go in the desk and are counted on the card |
+| 5 | The opening bonus stage, for new players. Coins only, no stamp | No, a stop after level 5 | Shown locked on the map |
+| 7 | Tools and the shop | Yes, one row for each tool | Gifts go in the desk and are counted on the card |
 | 11 | Payday | No, the stop behind the first boss | Shown locked on the map |
 | 13 | Punch clock on Home, with the time card | No, it says "Punch in" | No stamps |
-| 15 | First bonus stage. Stamps are kept at HQ, marked open at 16 | No, a stop halfway up the map | Shown locked on the map |
-| 22 | Coworker gauge and Staff | Yes | Hires wait and are named on the card |
+| 15 | First bonus stage with a stamp. Stamps are kept at HQ, marked open at 16 | No, a stop halfway up the map | Shown locked on the map |
+| 22 | Coworker gauge and Staff | Yes | The boss sheet gives the first day. The card puts the first hire on duty |
 | 31 | Today's goals | No, three ticks on the punch clock | No goals |
 | 37 | Case of the Week, at the top of Events | Yes | Nothing is collected, and ranks are paid as they are reached. On the map it only fills the slot above Play when nothing else waits. The save key is still `shredder` |
 | 45 | Today's File | No, a card on Events that says what it is | The row says when it opens |
@@ -81,7 +82,7 @@ Fold opens the last fold used. The row under the board switches to another. A se
 
 ## The path
 
-`stops.mjs` puts the side stops in order. A world is five levels, a bonus stage, five levels with the boss, then Payday, the coin stage. Payday starts after level 10 and the first bonus stage after level 15, because a boss has to open it. The welcome Payday has its place after level 5 and is never pushed. All of them stand on the map at full size, so there is no Payday list. `nextStop(save)` gives the next thing to play and `stopsFor(save, world)` lists a world. Every stop can be turned down with one tap, and never blocks the next level.
+`stops.mjs` puts the side stops in order. A world is five levels, a bonus stage, five levels with the boss, then Payday, the coin stage. Payday starts after level 10 and the numbered bonus stages after level 15, because a boss has to open them. After level 5 a new player finds the opening bonus stage (`opening-bonus.mjs`). Whoever already had Paydays keeps the welcome Payday there, and nobody gets both. All of them stand on the map at full size, so there is no Payday list. `nextStop(save)` gives the next thing to play and `stopsFor(save, world)` lists a world. Every stop can be turned down with one tap, and never blocks the next level.
 
 Early bonus stages only use rules their world has taught. `bonus-early.mjs` replaces the arrangements that came too soon, and `bonus-early-test.mjs` checks all of them. Stamps opens by itself at level 16, without a card.
 
@@ -119,6 +120,10 @@ Players who knew the busier office see one card about the change (`newsDue`).
 Each story has a source (`caseladder.mjs`): something a move already does, such as clearing flames or making Rockets. `collectItems` reads the frames of a finished move and never changes a board. Amounts are boards played times the source's measured rate, so every source takes as long. To retune, run `weekly-sim.mjs` and change `rate` or `RANKS`. Ranks may get easier, never harder, and a rank's gems may rise, never fall, because gems are worked out from old weeks again on every start. New sources go at the end of `SOURCES`.
 
 `save.benefits.case.weeks[week]` is `{n, p, r?, t, k, q}`: the source, the items found and the ranks paid. `n` and `p` are the items and steps of weeks played before the ladder. A week that was under way keeps its share of progress. Some weeks the ladder wears a shape (`caseshape.mjs`): an egg that hatches, or a castle or fountain built piece by piece. The week decides which and the rank decides how far, so nothing is saved for it. What the card last showed is a bookmark on this device, `unfolded-shape-v1`. Why it looks like this, and what a season could add, is in `weekly-event-design.md`.
+
+## Seasons
+
+From February 2027 each month has a name, a look on the map and a four-page story that opens with the weekly stories. It is not in the table, because it is no feature to learn: it has one card a month, at least six levels after any introduction, and only for somebody who has finished a weekly story or is past level 100. Nothing new is saved. See `seasons.md`.
 
 ## The weekly story, a page a day
 

@@ -41,7 +41,7 @@ for(const n of [1,2,11,41,66,131,2999,3001,3050]){const s=save(n);delete s.path;
 {const s=on(133);assert.equal(stopHere(s),null);assert.equal(skipStop(s),false)}
 // Payday follows the very first boss, and the first bonus stage comes halfway up world 2.
 {const s=on(11);s.schedule={open:{shuffle:3,tools:7}};assert.equal(id(nextStop(s)),'payday1');assert.ok(stopsFor(s,0).some(x=>id(x)==='payday-1'&&x.state==='skipped'));
- s.highest=6;for(const l of [6,7,8,9,10])delete s.stars[l];assert.equal(id(nextStop(s)),'level6');assert.ok(!stopsFor(s,0).some(x=>x.id===-1));assert.equal(stopsFor(s,0).at(-1).state,'locked');
+ s.highest=6;for(const l of [6,7,8,9,10])delete s.stars[l];assert.equal(id(nextStop(s)),'bonus10000000');assert.ok(!stopsFor(s,0).some(x=>x.id===-1));assert.equal(stopsFor(s,0).length,12);assert.equal(stopsFor(s,0).at(-1).state,'locked');
  const t=on(16);t.schedule={open:{shuffle:3,tools:7}};assert.equal(id(nextStop(t)),'bonus1')}
 // A finished world offers Payday: play and skip sit on the same page.
 {const s=on(11),h=worldScreen(s,0,{side:nextStop(s)});assert.match(h,/data-action="world-stage"/);assert.match(h,/data-action="path-later"/);assert.match(h,/Payday/);assert.doesNotMatch(h,/world-done|undefined/)}

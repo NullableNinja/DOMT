@@ -19,10 +19,12 @@ function startPortable(assets){
  }
  function moduleURL(path){
   if(urls.has(path))return urls.get(path);
-  const src=text(path).replace(/from '\.\/([\w-]+\.mjs)'/g,(_,dep)=>"from '"+moduleURL(dep)+"'");
+  // What the game fetches while it runs is built when it is asked for.
+  const src=text(path).replace(/from '\.\/([\w-]+\.mjs)'/g,(_,dep)=>"from '"+moduleURL(dep)+"'")
+   .replace(/import\('\.\/([\w-]+\.mjs)'\)/g,(_,dep)=>"import(window.DOMTModule('"+dep+"'))");
   return object(path,new Blob([src],{type:'text/javascript'}))
  }
- window.DOMTFiles=asset;
+ window.DOMTFiles=asset;window.DOMTText=text;window.DOMTModule=moduleURL;
  for(const marker of document.querySelectorAll('style[data-file]')){
   marker.textContent=text(marker.dataset.file).replace(/url\(["']?([\w.-]+)["']?\)/g,(_,img)=>'url('+asset(img)+')');
  }

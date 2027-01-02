@@ -1,4 +1,7 @@
-import {funFiles} from './fun-budgets.mjs';
+import {onVolume} from './volumes.mjs';
+// The lists come with the long file's own volume.
+let funFiles={};
+onVolume(v=>{if(v.rules?.funFiles)funFiles=v.rules.funFiles});
 // Different goals for the long file. The planner in long-file.mjs still chooses the shape, the
 // scenario and the rhythm. A level listed here changes what it asks for, using goals from the
 // levels before it: color orders, mail rules, plain clear-outs. A thousand switches over as a whole.

@@ -1,0 +1,54 @@
+/* Night Train marks. Night is indigo, things still to do are brass, rails are steel. */
+.train .punch-tab svg,.train .bed-tag svg,.train .way-chip svg{width:96%;height:96%}
+.train:is(.berth,.engine,.station) .punch-tab{width:60%;background:#fff4d5;border-radius:24%}
+/* Quiet cars: three carriages side by side. A quiet one has its lights out. */
+.cell .concept-mark.train.car{inset:-1px;z-index:3;border:0;border-radius:0;box-shadow:none}
+.cell .concept-mark.train.car:not(.hush){z-index:0}
+.cell .concept-mark.train.car.wall{border-left:3px solid #ffce4f}
+.cell .concept-mark.train.car.hush{background:#1b205a80}
+.cell .concept-mark.train.berth{border-width:3px;border-color:#ffce4f}
+.cell .concept-mark.train.berth.shh{border-color:#a9b4ec;border-style:dashed}
+.cell .concept-mark.train.berth.shh .punch-tab{filter:saturate(.45) brightness(.8)}
+.train .punch-tab.moon{left:50%;top:-6px;width:50%;transform:translateX(-50%);background:#232a66;border-color:#ffe394;border-radius:50%}
+/* Points: two tracks. Arrows show which match takes the train where. */
+.cell .concept-mark.train.rails,.cell .concept-mark.train.station{z-index:0;border:0;box-shadow:none;background:#8fa3d638}
+.train:is(.rails,.station) i{position:absolute;z-index:-1;top:calc(50% - 5px);height:10px;width:calc(50% + 3px);border-block:3px solid #d5def5;background:repeating-linear-gradient(90deg,#7c5638 0 4px,#0000 4px 9px)}
+.train .rail-l{left:-3px}.train .rail-r{right:-3px}
+.cell .concept-mark.train.engine{border:3px solid #2b56b8;box-shadow:0 0 0 1px #fff4d5,inset 0 0 0 1px #fff4d5}
+.train.engine.back .punch-tab svg{transform:scaleX(-1)}
+.cell .concept-mark.train.station{z-index:4;background:0;border:2px dashed #ffce4f}
+.cell .concept-mark.train.rails.ahead{z-index:4;background:0;border:2px solid #fff3a8b0}
+.cell .concept-mark.train.station.ahead{border:3px solid #ffce4f}
+.train .way-chip{position:absolute;right:-4px;bottom:-4px;display:grid;place-items:center;width:44%;min-width:17px;aspect-ratio:1;border:1px solid #2a1a3a;border-radius:24%;background:#fff3a8}
+/* Timetable: a stone platform that lights up while the train is in. */
+.cell .concept-mark.train.deck{inset:-1px;z-index:0;border:0;border-radius:0;box-shadow:none}
+.cell:has(>.train.deck){background:#6d7494;border-radius:0}
+.cell:has(>.train.deck.here){background:#e8b64a}
+.cell .concept-mark.train.deck:has(.bed-tag){z-index:5}
+.cell .concept-mark.train.deck.t{border-top:3px solid #c3cbe6}.cell .concept-mark.train.deck.b{border-bottom:3px solid #c3cbe6}
+.cell .concept-mark.train.deck.l{border-left:3px solid #c3cbe6}.cell .concept-mark.train.deck.r{border-right:3px solid #c3cbe6}
+.cell .concept-mark.train.deck.here:is(.t,.b,.l,.r){border-color:#fff3a8}
+.train .bed-tag{position:absolute;top:-36%;left:50%;display:flex;align-items:center;gap:3px;height:46%;min-height:21px;padding:0 6px 0 3px;transform:translateX(-50%);background:#fff4d5;border:1px solid #2a1a3a;border-radius:6px;box-shadow:0 1px 2px #28122d99}
+.train .bed-tag svg{width:auto;height:88%;aspect-ratio:1}
+.train .bed-tag b{color:#2a1a3a;font:900 clamp(13px,3.7vw,17px)/1 var(--title-font,system-ui);white-space:nowrap}
+.train.here .bed-tag{background:#ffce4f}
+/* Tunnel: dark where it could still be, light where it cannot. */
+.cell .concept-mark.train.dark{inset:-1px;z-index:3;border:0;border-radius:0;box-shadow:none;background:#120d2e7a}
+.cell .concept-mark.train.lit{inset:-1px;z-index:0;border:0;border-radius:0;box-shadow:none;background:#ffe98a4d}
+.cell .concept-mark.train.looked{inset:-1px;z-index:4;border:0;border-radius:0;box-shadow:none}
+.train.looked .punch-tab{top:1px;left:1px;border-radius:50%;color:#1d1230}
+.train.looked .hot{background:#ff9a7a}.train.looked .warm{background:#ffd75e}.train.looked .cold{background:#a9d4ff}
+/* On a board the badges sit in the corners, clear of the piece. Cards and lists keep the big ones. */
+.cell:has(>.train .bed-tag){z-index:8}
+.board .train:is(.berth,.engine,.station) .punch-tab{top:-5px;left:-5px;width:46%}
+.board .train .way-chip{right:-5px;bottom:-5px;width:36%;min-width:15px}
+/* The people of the train, in the pop-ups and beside the boss in a chapter's picture. */
+.pt-person img,.plate-guest img{display:block;width:100%;height:auto}
+.pt-clerk.pt-person{width:19%;left:54.5%;bottom:-2%}
+/* They keep between two hiding places, so no tab is ever covered. */
+html:not(.still) .pt-on .pt-clerk.pt-person{animation-name:ptPace}
+@keyframes ptPace{from{transform:translateX(-15%)}to{transform:translateX(15%)}}
+.story-scene:has(.plate-guest) .creature{left:12%}
+.plate-guest{position:absolute;right:13%;bottom:1%;height:88%;aspect-ratio:1;filter:drop-shadow(0 5px 6px #0a162f99)}
+.person-blueline{container-type:inline-size}
+.person-blueline b{position:absolute;left:41%;top:55.5%;width:35.5%;height:21%;display:grid;place-items:center;color:#2b56b8;font:900 8.2cqw/1 var(--title-font,system-ui);text-align:center}

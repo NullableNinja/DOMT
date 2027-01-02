@@ -9,7 +9,7 @@ import {boardRules,taughtBy} from '../dist/curriculum.mjs';
 import {policy} from '../play-policy.mjs';
 const out=new URL('../dist/today-table.mjs',import.meta.url),BASE=0xf8000000,GAMES=24;
 const old=existsSync(out)?await import(out):{LEVELS:null,TABLE:''};
-const known=new Set(taughtBy(20)),want=+process.argv[2]||400;
+const known=new Set([...taughtBy(20),'mailbox']),want=+process.argv[2]||400;
 const fits=b=>b.boss==null&&b.colors<=5&&[...boardRules(b)].every(r=>known.has(r));
 const LEVELS=old.LEVELS||Array.from({length:292},(_,i)=>i+9).filter(l=>l%10&&fits(makeLevel(l,BASE))).slice(0,36);
 if(LEVELS.length>36)throw Error('One character can only name 36 levels');

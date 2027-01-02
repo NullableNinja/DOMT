@@ -30,7 +30,7 @@ function paint(el,w){
  img.src=src;
 }
 
-export function mountMap(root,s,{draw,mate='',extras='',calm=false,onWorld}={}){
+export function mountMap(root,s,{draw,mate='',extras='',calm=false,decor='',onWorld}={}){
  live?.stop();
  const $=q=>root.querySelector(q),box=$('.mp'),hold=$('.mp-storeys'),roof=$('.mp-roof'),pip=$('.mp-pip'),ground=$('.mp-ground'),tower=$('.mp-tower'),back=$('.mp-back'),pill=$('.mp-where'),front=$('.hm-front');
  const place=placeOf(nextStop(s)),top=worldOf(s.highest),shown=new Map();
@@ -80,6 +80,7 @@ export function mountMap(root,s,{draw,mate='',extras='',calm=false,onWorld}={}){
   const ink=inkOf(w,pending?was:s.highest),t=document.createElement('template');
   t.innerHTML=storeyHTML(s,w,draw,{ink,extras:w===top?extras:''});
   const el=t.content.firstChild;
+  if(decor)el.querySelector('.mp-art').insertAdjacentHTML('beforeend',decor);
   if(pending&&fresh&&w===top)el.classList.add('folded');
   let after=null;for(const [k,x] of shown)if(k>w&&(!after||k<+after.dataset.world))after=x;
   hold.insertBefore(el,after);shown.set(w,el);paint(el,w);

@@ -41,6 +41,8 @@ That is 161,545 wins in 200,000 attempts. The four eras land within half a point
 
 Every case is also won by the built-in hints alone, with at least one move to spare.
 
+Openers and breathers, marked `gentle` in the table of cases, are meant to be generous. Do not trim their moves or enlarge their goals because a player with a coworker has moves to spare.
+
 A second group of 200 players the tuning never saw played 99 of the cases and won 81.2%, against 82.2% for the first group. Their lowest was 61.5%, at 3,219, a peak.
 
 Numbers for each case are in [fourth-thousand.csv](fourth-thousand.csv).

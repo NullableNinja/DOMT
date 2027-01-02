@@ -1,4 +1,5 @@
 import {bonusInfo} from './bonus.mjs';
+import {albumStamps} from './opening-bonus.mjs';
 import {gem} from './art.mjs';
 import {BOSSES,VOLUMES} from './office.mjs';
 import {storySoFar} from './redline-story.mjs';
@@ -13,7 +14,11 @@ const collectorGoals={40:[1300,1650],50:[2300,2650],60:[1950,2300],70:[1400,1650
  210:[1900,2500],220:[1200,1450],230:[1900,2300],240:[1300,1650],250:[1350,1600],
  260:[1700,2050],270:[1450,1850],280:[1400,1750],290:[1100,1350],300:[2350,2700],
  310:[1550,1800],320:[950,1200],330:[1550,2000],340:[1250,1450],350:[1300,1850],
- 360:[1850,2100],370:[1100,1400],380:[1200,1450],390:[1000,1350],400:[1250,1550]};
+ 360:[1850,2100],370:[1100,1400],380:[1200,1450],390:[1000,1350],400:[1250,1550],
+ 410:[1750,2450],420:[1750,2000],430:[1500,2150],440:[1100,1500],450:[1400,1750],
+ 460:[1650,2150],470:[1800,1950],480:[1950,2500],490:[1650,2350],500:[1500,1700],
+ 510:[1350,1750],520:[2000,2500],530:[1450,1600],540:[1650,1750],550:[1450,1800],
+ 560:[1850,2250],570:[1850,2100],580:[1650,1950],590:[1850,2300],600:[1700,2100]};
 function rank(n,score){
  return !score||!collectorGoals[n]?0:1+collectorGoals[n].filter(value=>score>=value).length;
 }
@@ -63,7 +68,7 @@ function volumePicker(filter,last){
 }
 // `top` is the album strip from collect.mjs: how to find stamps, how many, and the reward.
 export function collection(s,creature,filter=0,top=''){
- const stamps=Object.keys(s.stamps).length;
+ const stamps=albumStamps(s).length;
  const first=filter*5+1;
  const last=Math.max(VOLUMES.length-1,Math.floor((s.highest-1)/50));
  const won=rivals.filter(n=>s.stars[n*10]).length,story=storySoFar(s);
@@ -73,6 +78,6 @@ export function collection(s,creature,filter=0,top=''){
  const n=first+i,open=s.stars[10*n],won=s.stamps[n];return '<button class="sh-card '+(won?'':open?'unissued ready':'unissued')+'" data-action="stamp" data-id="'+n+'">'+stampArt(n,won)+'<b>'+bonusInfo(n).stamp+'</b><small>'+(s.pin===n?'Pinned':won?'Collected':open?'Play bonus':'Level '+n*10)+'</small></button>'
  }).join('')+(top?'':'<p class="sh-note">Win the bonus stages on the map to keep their stamps.</p>')+'</div>'+
  pair(plain('collection','Whole collection'),plain('journal','Storybook'))+
- '<article class="sh-card sh-finds sh-rival">'+creature(24)+'<h2>Redline’s reviews</h2><p>He tapes tiles along a diagonal. Match beside the tape before he comes back. '+won+' of '+rivals.length+' beaten.</p>'+(story?'<p><b>The story so far</b> '+story+'</p>':'')+'<button data-action="redline-file">Open Redline’s file</button><details><summary>Practice a review</summary><div>'+rivals.map(n=>'<button data-action="rival-practice" data-id="'+n*10+'" class="'+(s.stars[n*10]?'cleared':'')+'">'+(s.stars[n*10]?'✓ ':'')+n*10+'</button>').join('')+'</div></details></article></section>'
+ '<article class="sh-card sh-finds sh-rival">'+creature(24)+'<h2>Redline’s reviews</h2><p>He tapes pieces in a slanted line. Match beside the tape before he comes back. '+won+' of '+rivals.length+' beaten.</p>'+(story?'<p><b>The story so far</b> '+story+'</p>':'')+'<button data-action="redline-file">Open Redline’s file</button><details><summary>Practice a review</summary><div>'+rivals.map(n=>'<button data-action="rival-practice" data-id="'+n*10+'" class="'+(s.stars[n*10]?'cleared':'')+'">'+(s.stars[n*10]?'✓ ':'')+n*10+'</button>').join('')+'</div></details></article></section>'
 }
 

@@ -3,6 +3,7 @@ import {move,legalMoves,findMatches,bookFolds,makeLevel} from './dist/engine.mjs
 import {paydayBoard,paydayInfo,afterPaydayMove,filePayday,recoverPayday,COIN_CAP} from './dist/payday.mjs';
 
 import {init,prepBoard} from './dist/progress.mjs';
+import {AIR} from './dist/curriculum.mjs';
 import {encodeSave,readSave} from './dist/transfer.mjs';
 
 const copy=s=>JSON.parse(JSON.stringify(s));
@@ -77,6 +78,17 @@ function checkedMove(s,{a,b},reverse=false){
  return state;
 }
 
+// No sixth piece before its own level. A run that began with six colors, in a save from before this rule,
+// carries no mark and is replayed on the board it was played on.
+for(const chapter of [-1,1,2,3,4,5,6,7]){
+ const s=paydayBoard(chapter),early=s.level<AIR;
+ assert.equal(s.colors,early?5:6,'Payday '+chapter);if(early)assert.ok(s.tiles.every(t=>!t||t.c<5));
+ for(const six of [false,true]){
+  const first=paydayBoard(chapter,six),m=legalMoves(first).find(({a,b})=>a!==b),{state,frames}=move(first,m.a,m.b);
+  assert.ok(afterPaydayMove(first,state,frames));
+  assert.deepEqual(recoverPayday({payday:chapter,history:state.history,...(state.colors===5?{five:true}:{})}),state);
+ }
+}
 for(const chapter of [1,2,10,100,1001,10000000]){
  let s=paydayBoard(chapter);
  const normal=s.tiles.findIndex(t=>t&&!t.p);
@@ -148,7 +160,7 @@ active.journey.superConfetti=true;
 const encoded=JSON.parse(encodeSave(active));
 const fromData=o=>readSave(new Blob([JSON.stringify(o)]));
 const restored=await fromData(encoded);
-assert.deepEqual(encoded.payday,{payday:-1,history:[intro.history[0]],introduced:true});
+assert.deepEqual(encoded.payday,{payday:-1,history:[intro.history[0]],introduced:true,five:true});
 assert.deepEqual(restored.payday,intro);
 assert.equal(restored.journey.superConfetti,true);
 assert.ok(filePayday(restored,restored.payday));

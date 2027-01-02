@@ -10,7 +10,10 @@ import {nextStop,worldOf} from './stops.mjs';
 import {count} from './map.mjs';
 import {skipLine} from './side-stage.mjs';
 import {newPage} from './pages.mjs';
+import {coinNews} from './shopfront.mjs';
+import {wareArt} from './wares.mjs';
 import {itemArt} from './caseweek-ui.mjs';
+import {seasonPrompt} from './season-ui.mjs';
 import {mapShell} from './map-view.mjs';
 
 // The first three levels are only the office, Pip and Play.
@@ -30,11 +33,16 @@ export function nudges(save,draw=()=>''){
   const id=nextPayday(save);
   if(id!=null)out.push(due('payday',coinArt(),'Payday',paydayInfo(id).name+' · Half played','data-action="payday" data-id="'+id+'"'));
  }
+ const suit=coinNews(save);
+ if(suit)out.push(due('coins',wareArt(save,'outfit',suit,draw),'Coins buy outfits',suit.name+' for Pip · '+suit.cost,'data-action="window" data-id="outfits"'));
  const mail=isOpen(save,'mail')&&availableSecrets(save).filter(i=>!save.extras.read[i]).length;
  if(mail)out.push(due('mail',mailIcon,'Night Mail',(Object.keys(save.extras.read).length?'':'A small mystery. ')+mail+' letter'+(mail===1?'':'s')+' to open','data-action="mail"'));
  // Yesterday's work, out today. Only a Payday left half way comes first.
  const page=perks&&newPage(save);
  if(page)out.splice(out.findIndex(x=>x.includes('Half played'))+1,0,due('page',itemArt(page.id),'A new page','This week’s story: '+page.title,'data-action="events"'));
+ // The season's page comes after the week's own.
+ const thread=perks&&seasonPrompt(save);
+ if(thread)out.splice(page?out.findIndex(x=>x.includes('data-due="page"'))+1:0,0,due('season',thread.art,thread.name,'A new page to read','data-action="season" data-id="'+thread.index+'"'));
  return out;
 }
 const mapIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 7l4-4 4 4M8 17l4 4 4-4M12 3v18"/></svg>';

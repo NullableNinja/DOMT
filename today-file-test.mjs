@@ -27,7 +27,8 @@ const begin=(s,day)=>{const d=today(s,day),b=makeLevel(d.board,d.variant);b.part
 
 // The table: 400 days or more, every level within what level 20 knows, and no level twice in ten days.
 assert.ok(FILES>=400&&TABLE.length===2*FILES&&/^[0-9a-z]+$/.test(TABLE));
-{const known=new Set(taughtBy(20)),days=Math.min(FILES,+process.argv[2]||FILES);let low=99,high=0;
+// The table was made when level 18 still taught the mailbox. Published days keep it.
+{const known=new Set([...taughtBy(20),'mailbox']),days=Math.min(FILES,+process.argv[2]||FILES);let low=99,high=0;
  for(let k=0;k<FILES;k++){const f=fileOn(FIRST_FILE+k);assert.ok(LEVELS.includes(f.board)&&f.board<=300,'day '+k);for(let j=1;j<10&&j<=k;j++)assert.notEqual(fileOn(FIRST_FILE+k-j).board,f.board,'day '+k)}
  for(let k=0;k<days;k++){const b=fileBoard(FIRST_FILE+k);
   assert.ok(b.boss==null&&b.colors<=5&&[...boardRules(b)].every(r=>known.has(r)),'day '+k);
