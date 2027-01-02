@@ -7,6 +7,7 @@ import {levelTitle} from './objectives.mjs';
 import {place} from './pieces.mjs';
 import {FOLDS} from './engine.mjs';
 import {handOver} from './effects.mjs';
+import {clearStamp} from './last-stamp.mjs';
 import {dayLine} from './numbers.mjs';
 
 const svg=d=>'<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">'+d+'</svg>';
@@ -61,6 +62,8 @@ export function watchPage(){
 const $=q=>document.querySelector(q);
 export function mountWatch(){
  const w=now,root=$('.wt');if(!w||!root)return;
+ // The stamp of the win would be put back on the goals with every board.
+ clearStamp();
  root.addEventListener('click',e=>{
   const b=e.target.closest('[data-watch]');
   // The board and the goals are a picture here.
@@ -161,7 +164,7 @@ async function frames(id,s,x,speed){
 
 /* ---- Words and the strip ---- */
 function done(x,s){
- return x.k==='shuffle'?'Shuffle':x.k==='more'||x.k==='on'?'Five more moves':x.k==='skill'?'Coworker’s skill':x.k==='tool'?TOOL[x.id]:x.k==='fold'?FOLDS[x.id].name:x.a===x.b?'Power-up':'';
+ return x.k==='shuffle'?'Shuffle':x.k==='more'||x.k==='on'?'Five more moves':x.k==='skill'?'Coworker’s skill':x.k==='tool'?TOOL[x.id]:x.k==='fold'?FOLDS[x.id].name:x.a===x.b?'Power':'';
 }
 function line(){
  const w=now,n=w.actions.length,el=$('.wt-now');if(!el)return;
