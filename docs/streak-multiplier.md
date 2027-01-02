@@ -61,4 +61,16 @@ Ranks 1 to 24 are unchanged. Twelve more follow (`PLUS` in `caseladder.mjs`): 80
 
 **No new name anywhere.** In a week of the ladder the old number `n` was always 0. It now holds `16 x (items that came from the row) + (place in the race, once the week is over)`, see `noted` in `caseweek.mjs`. The place is also the mark that Monday's prize is paid. `n` only grows, so the cloud's rule for it already protects both. (The week of 28 December may still hold a number from the oldest rules; there it is 1,000 + the place.) The factor on a win sheet is worked out again from the row.
 
-Version 2.9.4 reads such a save, starts it and moves no coin (checked with its own code). Nothing has to be patched. Known effect of going back: 2.9.4 pays 60 coins for every eight levels' worth after rank 24, and it applies that to multiplied numbers too, so a player with a very long row gets extra coins that week.
+Version 2.9.4 reads such a save. `n` is at most 960,015 and 2.9.4 accepts up to 1,000,000.
+
+**What 2.9.4 pays too much.** It gives 60 coins for every eight levels' worth after rank 24 and applies that to multiplied numbers, for every week that holds them, past ones included, at the first start and once. Measured with its own code:
+
+| Week | Coins too many |
+| --- | --- |
+| Regular player | 0 |
+| Keen, middle week | 1,140 to 1,200 |
+| Keen, one week in ten | about 1,700 |
+| The very top, middle week | about 1,950 |
+| The very top, best of a hundred | about 3,000 |
+
+To avoid it the way back needs one rule in `pay` of `caseweek.mjs`: from rank 24 on, count `k - floor(n / 16)` instead of `k`, for weeks from 2975 on. Below rank 24 `k` stays as it is.
