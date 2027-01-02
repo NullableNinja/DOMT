@@ -157,9 +157,9 @@
 @media(max-height:520px) and (min-aspect-ratio:1/1){#modal .loss .dk-go{min-height:58px;font-size:23px}.dk-go.gift i{width:46px;height:46px}.dk-go.gift small{font-size:15px}.ls-quiet{margin:-4px 0}}
 
 /* ---- win-room.mjs: what a win sheet has room for ---- */
-/* The order of a win sheet. win-room.mjs numbers what comes besides the fixed parts: two places, one on small screens. */
-#modal .wr [data-place=more],#modal .wr [data-chip=over]{display:none}
-@media(max-width:350px),(max-aspect-ratio:1/1) and (max-height:700px),(min-aspect-ratio:1/1) and (max-height:520px){#modal .wr :is([data-place="2"],[data-chip=many]){display:none}}
+/* What a win sheet has no room for. win-room.mjs decides: two blocks under the picture at the most. */
+#modal .wr [data-out],#modal .wr [data-chip=over],#modal .wr-bare>:is(p,.creature,.sb-pip){display:none!important}
+@media(max-width:350px),(max-aspect-ratio:1/1) and (max-height:700px),(min-aspect-ratio:1/1) and (max-height:520px){#modal .wr [data-chip=many]{display:none}}
 /* The bar of the week: its line, and below it the bar over the whole width. */
 #modal .wr-week{display:grid;gap:3px;min-width:0;margin:0 0 11px;align-self:stretch}
 #modal .wr-line{display:block;margin:0;padding:0;font:700 16px/1.25 var(--copy-font);color:var(--dye,#2e1d2f);text-align:left;text-wrap:balance}#modal .wr-line .cw-of{display:inline;font-weight:800}
@@ -178,6 +178,7 @@
  #modal#modal .dk-end.win.wr:has(.pictured)>.dk-said{grid-area:2/1/5/2;align-self:center}
  #modal#modal .dk-end.win.wr:has(.pictured)>.st-row{grid-area:2/2}
  #modal#modal .dk-end.win.wr:has(.pictured)>[data-place="1"]{grid-area:3/2;align-self:center;justify-self:stretch}
+ #modal#modal .dk-end.win.wr.wr-norow:has(.pictured)>[data-place="1"]{grid-area:2/2}#modal#modal .dk-end.win.wr.wr-norow:has(.pictured)>[data-place="2"]{grid-area:3/2;align-self:center;justify-self:stretch}
  #modal#modal .dk-end.win.wr:has(.pictured)>.dk-actions{grid-area:4/2}
  #modal .wr-week{margin-bottom:9px}#modal .wr-line{font-size:15px;line-height:1.15}
 }
