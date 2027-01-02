@@ -349,6 +349,7 @@ function workForIt(pages,recipes){
    .map(r=>[r,ten.filter(n=>rulesOn(n).includes(r)).length*3+roll(l,r.length*7+r.charCodeAt(0))%3]).sort((a,b)=>a[1]-b[1])[0];
   if(more){p.set={...p.set,[more[0]]:Math.min(most[more[0]]||5,4)};if(goalsOf(p,recipes).length>3)delete p.set[more[0]]}
  }
+ for(const p of pages)for(const k in p)if(p[k]===undefined)delete p[k];
 }
 // How a level should end. In every ten some end on the last obstacle, some on the last piece and some on both
 // together, so that no ten feels the same all through. This is the share of won games that end on an obstacle.
