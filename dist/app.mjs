@@ -76,7 +76,7 @@ import {isMarked,lumpArt,markWindow,markSpoken,markIcon,markStrip} from './ruleb
 import {planView} from './roadmap.mjs';
 import {here} from './volumes.mjs';
 import {bigBoss} from './big-bosses.mjs';
-import {isLaterNote} from './from-later.mjs';
+import {isLaterNote,ageRules} from './from-later.mjs';
 import {slot,DEVICE} from './who.mjs';
 import {trials,tests,newTrial,filterTrials,testRoom,rows,createWaiting,pageLevel,linkLevel,EVERYTHING} from './waiting.mjs';
 import {orderFor,assignments,trackOrder} from './orders.mjs';
@@ -144,7 +144,8 @@ const cloudEnabled=document.documentElement.dataset.cloud==='enabled'&&!window.D
 // The public site has its own save codes and level totals. Copies and previews stay offline.
 const online=!cloudEnabled&&location.hostname===HOME&&!window.DOMTFiles;
 const codes=online?codeStore(KEY):null;
-const stats=online&&!navigator.webdriver?createStats({key:DEVICE,quiet:navigator.globalPrivacyControl===true||navigator.doNotTrack==='1'}):null;
+const age=ageRules(KEY);
+const stats=online&&!navigator.webdriver?createStats({key:DEVICE,may:age.mayCount,quiet:navigator.globalPrivacyControl===true||navigator.doNotTrack==='1'}):null;
 const daybook=stats?createTally({key:DEVICE,stats,today:dayIndex}):null;
 const sendTotals=createPost({stats,daybook});
 watchPieces();
@@ -187,6 +188,7 @@ function renderCloud(v){
 }
 function openCloud(){
  if(!cloud)return savePanel();
+ if(codes&&!cloud.view().linked&&!age.mayUseCloud())return toast('Cloud saves are taking a short break. Your game is safe on this device.');
  reviewChoice='';codeNote='';codeEntry=false;cloudPanel=true;
  modal('<div id="cloudRecord">'+syncScreen(cloud.view())+'</div>',true,'sync-dialog');
  if(cloud.view().linked)cloud.run('inspect')
@@ -237,7 +239,7 @@ async function codeAction(task,choice){
  return true
 }
 async function cloudAction(a,b){
- if(codes&&a==='cloud-begin'){openCloud();await codeAction('start');return}
+ if(codes&&a==='cloud-begin'){openCloud();if(age.mayUseCloud())await codeAction('start');return}
  if(!cloud||!cloudPanel||cloud.view().working)return;
  const task=a.slice(6),choice=reviewChoice;reviewChoice='';
  if(codes&&await codeAction(task,choice))return;
@@ -730,6 +732,7 @@ function leaveBoard(){
  if(kept)toast('Your board is saved.')
 }
 function offerSafe(){
+ if(!age.mayUseCloud())return;
  if(codes&&iosTab()){
   if(save.highest<4||codes.get()||cloud?.view().linked||!$('modal').hidden||!keptPlace.mayAsk())return;
   keptPlace.asked();codes.ask();modal(askCard(save,navigator.userAgent),true,'sync-dialog');return
@@ -2340,7 +2343,7 @@ document.addEventListener('click',e=>{let b=e.target.closest('[data-action]');if
   case 'help':help();break;
   case 'pause':openPause();break;
   case 'close':dismiss();break;
-  case 'pass-send':sendPass(b.dataset.link,toasts.now);break;
+  case 'pass-send':if(!age.mayShare()){toast('Sending levels is taking a short break.');break}sendPass(b.dataset.link,toasts.now);break;
   case 'pass-play':playPass(b.dataset.link);break;
   case 'pass-leave':save.mode='journey';persist();homeNews();break;
   case 'pass-start':save.mode='journey';playLevel(save.highest);break;

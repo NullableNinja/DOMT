@@ -12,7 +12,7 @@ export function tidyHearts(seen){let n=0;for(const k of Object.keys(seen))if(isH
 const hearts=s=>Object.keys(s.seen||{}).some(k=>okHeart(s,k));
 export const keepsLater=(a,b)=>(!hearts(a)||hearts(b))&&keepsCards(a,b);
 // Something 3.0 has introduced and nobody here knows, like its scrapbook. It stays written down.
-export const isLaterFeature=id=>['scrapbook'].includes(id);
+export const isLaterFeature=id=>['scrapbook','maker'].includes(id);
 // Card packs: save.cards = {at, base, opened, scraps:[got,spent], books:{id:{have,paid}}}, one digit for each card and
 // each prize. This version has no list of the cards, so it only checks that the record has its shape.
 const plain=x=>!!x&&typeof x==='object'&&Object.getPrototypeOf(x)===Object.prototype,int=(x,lo,hi)=>Number.isSafeInteger(x)&&x>=lo&&x<=hi;
@@ -37,3 +37,12 @@ export const isLaterTreasure=id=>typeof id==='string'&&/^c-[a-z]{1,20}$/.test(id
 // does not, so those extra items must not count here: 16 for each lie in `n`, from the week on in which 3.0 writes
 // them down. What was paid stays paid.
 export const bareCount=(week,w)=>week>=2975?Math.max(0,w.k-Math.floor((w.n||0)/16)):w.k;
+// 3.0 asks for an age group and keeps the answer beside the save: {group:'child'|'teen'|'grown', ok:['cloud','share'], ...}.
+// This version does not ask. It only reads that record, never changes it, and does no more than 3.0 would: nobody
+// is counted without an answer or as a child, and a child without a grown-up's yes starts no cloud save and sends no
+// link. Whoever was never asked plays as before.
+export function ageRules(key,storage=globalThis.localStorage){
+ let raw=null,d=null;try{raw=storage.getItem(key+'-age-v1');d=JSON.parse(raw)}catch{}
+ const asked=raw!==null&&raw!==undefined,group=['child','teen','grown'].includes(d?.group)?d.group:null,may=what=>!asked||!!group&&(group!=='child'||Array.isArray(d.ok)&&d.ok.includes(what));
+ return {mayCount:()=>!asked||group==='teen'||group==='grown',mayUseCloud:()=>may('cloud'),mayShare:()=>may('share')};
+}

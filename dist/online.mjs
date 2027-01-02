@@ -74,7 +74,7 @@ export function codeStore(key,storage=globalThis.localStorage){
 // leave a result out. It can never count one twice.
 const ENOUGH=4,BATCH=50,LIMIT=120,HOURLY=20,RETRY=10*60000;
 const refused=e=>e?.status>=400&&![408,502,504].includes(e.status)&&e.status<520;
-export function createStats({key,storage=globalThis.localStorage,send=call,version=VERSION,quiet=false,now=Date.now,online=()=>globalThis.navigator?.onLine!==false}){
+export function createStats({key,storage=globalThis.localStorage,send=call,version=VERSION,quiet=false,may=()=>true,now=Date.now,online=()=>globalThis.navigator?.onLine!==false}){
  const slot=key+'-stats-v1';
  const plain=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
  let sending=false,sure=false,wait=0,off=false;
@@ -82,7 +82,7 @@ export function createStats({key,storage=globalThis.localStorage,send=call,versi
  function read(){
   let d;try{d=JSON.parse(storage.getItem(slot))}catch{}
   if(!plain(d))d={};
-  return {on:off?false:typeof d.on==='boolean'?d.on:!quiet,at:plain(d.at)?d.at:{},queue:Array.isArray(d.queue)?d.queue.filter(plain).slice(-LIMIT):[],
+  return {on:off||!may()?false:typeof d.on==='boolean'?d.on:!quiet,at:plain(d.at)?d.at:{},queue:Array.isArray(d.queue)?d.queue.filter(plain).slice(-LIMIT):[],
    hour:Number.isSafeInteger(d.hour)?d.hour:0,sent:Number.isSafeInteger(d.sent)&&d.sent>0?d.sent:0}
  }
  const keep=d=>{d.queue=d.queue.slice(-LIMIT);try{storage.setItem(slot,JSON.stringify(d));return true}catch{return false}};
