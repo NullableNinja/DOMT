@@ -1,7 +1,7 @@
 // When each feature around the board arrives. Every badge, toast, tab and prompt asks isOpen().
 // Board rules and paper folds are taught by the levels and are not listed here.
 import {quietKey} from './labels.mjs';
-// The first hundred levels belong to the board. Twelve features open in them, four with a card. The drafting table says hello once, see offerTable in app.mjs.
+// The first hundred levels belong to the board. Eleven features open in them, four with a card.
 export const SCHEDULE=[
  ['shuffle',3,'Shuffle'],
  ['tools',7,'Desk tools'],
@@ -18,11 +18,11 @@ export const SCHEDULE=[
  // One small board a day. It uses only what levels 1 to 20 teach.
  ['file',45,'Today’s File'],
  ['streak',53,'Super Confetti'],
- // The drafting table at HQ. Opens quietly: older versions refuse a save with a mark they do not know.
- ['maker',60,'Your levels'],
  // One starting power-up. Hot cocoa is not in this list: the boss of level 80 brings the first cup.
  ['bring',102,'Bring along'],
  ['gold',108,'Golden Paper'],
+ // The drafting table at HQ. Opens quietly: older versions refuse a save with a mark they do not know.
+ ['maker',114,'Your levels'],
  ['seals',119,'Gold seals'],
  ['trips',122,'Courier trips'],
  ['mail',136,'Night Mail'],
@@ -35,7 +35,7 @@ export const RETIRED=['daily','races','events','shifts','games'];
 // Shuffle is a labelled button. The punch clock says "Punch in" and explains itself when tapped, and today's goals are
 // three ticks on it. Payday and the bonus stage, which wins a stamp, are stops on the path. Gold seals and Today's File say what they are.
 // Bring along has a small paper label on its button the first time.
-export const QUIET_START=['shuffle','payday','hq','card','stamps','goals','file','maker','bring','seals'];
+export const QUIET_START=['shuffle','payday','hq','card','stamps','goals','file','bring','maker','seals'];
 const BY_ID=Object.fromEntries(SCHEDULE.map(f=>[f.id,f]));
 // Levels between two introductions, even when one had to wait.
 export const GAP=6;
@@ -73,6 +73,8 @@ export function calmMoment(s){
 }
 // News about the office may come on any level that had no card yet.
 export const roomForNews=s=>!s.schedule||s.highest>lastIntro(s);
+// No card is due soon. The drafting table, which leaves no mark here, keeps its distance to the next one.
+export const clearAhead=s=>!waiting(s).some(f=>f.at-s.highest<GAP);
 // The feature whose turn has come, or null. At most one is ever due.
 export function dueIntro(s){const f=waiting(s)[0];return f&&s.highest>=f.at&&calmMoment(s)?f:null}
 // Older saves were given everything at once, so some of it was never explained (the mark is 0).

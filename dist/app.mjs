@@ -39,7 +39,7 @@ import {BACK,tabOf,thingsPage,staffDoors} from './places.mjs';
 import {punchClock,playClock} from './punch.mjs';
 import {todayPage} from './today-page.mjs';
 import {pageHead,plain,pair} from './sheets.mjs';
-import {calmMoment,prepSchedule,dueIntro,introduce,isOpen,opensText,closedFeature,lessonDue,hasCard,roomForNews} from './schedule.mjs';
+import {calmMoment,clearAhead,prepSchedule,dueIntro,introduce,isOpen,opensText,closedFeature,lessonDue,hasCard,roomForNews} from './schedule.mjs';
 import {introCard,laterCard,newsCard,lateIntro,firstDay,firstDayNote} from './intros.mjs';
 import {labelFor,showLabel,clearLabel,quietKey,QUIET} from './labels.mjs';
 import {observeStages,playStage} from './theater.mjs';
@@ -804,7 +804,7 @@ function offerNews(){
 }
 // The drafting table says hello once, when nothing else has a card to show.
 function offerTable(){
- if(!isOpen(save,'maker')||!isOpen(save,'hq')||tableDoor()||!calmMoment(save)||!$('modal').hidden||levelCard(save.highest))return false;
+ if(!isOpen(save,'maker')||!isOpen(save,'hq')||tableDoor()||!calmMoment(save)||!clearAhead(save)||!$('modal').hidden||levelCard(save.highest))return false;
  cardAt=save.highest;maker.go('intro');return true
 }
 function navigate(next){

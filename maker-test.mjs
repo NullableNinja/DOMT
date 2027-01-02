@@ -8,7 +8,7 @@ import {move,legalMoves,findMatches,OBSTACLES} from './dist/engine.mjs';
 import {readPass} from './dist/pass.mjs';
 import {encodeSave,readSave} from './dist/transfer.mjs';
 import {init} from './dist/progress.mjs';
-import {isOpen,prepSchedule,SCHEDULE} from './dist/schedule.mjs';
+import {isOpen,prepSchedule,clearAhead,introduce,SCHEDULE,QUIET_START,GAP} from './dist/schedule.mjs';
 import {casual} from './casual-player.mjs';
 let n=20270102;const rand=()=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return n/4294967296},rnd=k=>Math.floor(rand()*k);
 const veteran={highest:6000,seen:{}},beginner={highest:60,seen:{}};
@@ -116,6 +116,8 @@ eq(clean({v:1,own:[{code:code(1),m:-4,t:'9',evil:1}]}).own,[{code:code(1)}]);
  for(let k=0;k<20;k++)full.meet(writeLevel(wild(.9,7,9)),{maker:true,face:3,moves:7,seconds:48});
  const big=unpackShelf(packShelf(raw,full.data));eq([big.own.length,big.friends.length],[SHELF,20]);
 }
+{const s=init(defaults());s.schedule={open:{}};for(const f of SCHEDULE)if(!QUIET_START.includes(f.id)&&f.at<114){s.highest=f.at;introduce(s,f.id)}eq([114,116,117,121].map(n=>{s.highest=n;return clearAhead(s)}),[true,true,false,false]);
+ for(const f of SCHEDULE)if(!QUIET_START.includes(f.id))ok(Math.abs(f.at-114)>=GAP,f.id)}
 // ---- The opening leaves no mark in the save, because older versions refuse marks they do not know. ----
-{const s=init(defaults());s.highest=59;prepSchedule(s);ok(!isOpen(s,'maker'));s.highest=60;ok(isOpen(s,'maker'));const old={...init(defaults()),highest:200,schedule:undefined};prepSchedule(old);ok(!('maker' in old.schedule.open)&&isOpen(old,'maker'));ok(SCHEDULE.find(f=>f.id==='maker').at===60)}
+{const s=init(defaults());s.highest=113;prepSchedule(s);ok(!isOpen(s,'maker'));s.highest=114;ok(isOpen(s,'maker'));const old={...init(defaults()),highest:200,schedule:undefined};prepSchedule(old);ok(!('maker' in old.schedule.open)&&isOpen(old,'maker'));ok(SCHEDULE.find(f=>f.id==='maker').at===114)}
 console.log('Level maker: '+checks+' checks, '+played+' strange levels played, slowest move '+longest.toFixed(1)+' ms');

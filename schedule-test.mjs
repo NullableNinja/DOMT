@@ -68,8 +68,8 @@ for(const spaced of [false,true]){
  const {s,intros}=play(190,spaced);
  assert.deepEqual(intros.map(x=>x[0]),carded.map(f=>f.id),'every feature with a card arrives once, in order');
  assert.ok(ids.every(id=>isOpen(s,id)));
- // The first hundred levels stay calm: twelve features, five cards, far apart.
- assert.ok(SCHEDULE.filter(f=>f.at<=100).length<=12);const early=intros.filter(x=>x[1]<=100);assert.ok(early.length<=5);for(let i=1;i<early.length;i++)assert.ok(early[i][1]-early[i-1][1]>=10);
+ // The first hundred levels stay calm: eleven features, five cards, far apart.
+ assert.ok(SCHEDULE.filter(f=>f.at<=100).length<=11);const early=intros.filter(x=>x[1]<=100);assert.ok(early.length<=5);for(let i=1;i<early.length;i++)assert.ok(early[i][1]-early[i-1][1]>=10);
  for(const [i,[id,l]] of intros.entries()){
   assert.ok(calmLevel(l)&&makeLevel(l).boss===null,id+' at '+l);
   if(i)assert.ok(l-intros[i-1][1]>=GAP,id+' came '+(l-intros[i-1][1])+' levels after '+intros[i-1][0]);
@@ -92,7 +92,7 @@ for(const spaced of [false,true]){
  assert.equal(closedFeature(s,{action:'events'}),null);assert.equal(closedFeature(s,{action:'eb-open',view:'assist'}),null);
 }
 // Shuffle and Payday open at their level without a card, and nothing new goes into the save.
-{const s=load(base(2));s.schedule={open:{}};for(const [l,open] of [[2,[]],[3,['shuffle']],[11,['shuffle','payday','hq']],[13,['shuffle','payday','hq','card']],[16,['shuffle','payday','hq','card','stamps']],[31,['shuffle','payday','hq','card','stamps','goals']],[45,['shuffle','payday','hq','card','stamps','goals','file']],[60,["shuffle","payday","hq","card","stamps","goals","file","maker"]],[102,QUIET_START.filter(id=>id!=='seals')],[119,QUIET_START]]){s.highest=l;assert.deepEqual(QUIET_START.filter(id=>isOpen(s,id)),open)}
+{const s=load(base(2));s.schedule={open:{}};for(const [l,open] of [[2,[]],[3,['shuffle']],[11,['shuffle','payday','hq']],[13,['shuffle','payday','hq','card']],[16,['shuffle','payday','hq','card','stamps']],[31,['shuffle','payday','hq','card','stamps','goals']],[45,['shuffle','payday','hq','card','stamps','goals','file']],[102,QUIET_START.filter(id=>!['seals','maker'].includes(id))],[114,QUIET_START.filter(id=>id!=='seals')],[119,QUIET_START]]){s.highest=l;assert.deepEqual(QUIET_START.filter(id=>isOpen(s,id)),open)}
  assert.deepEqual(s.schedule,{open:{}});s.highest=8;assert.equal(opensText(s,'goals'),'Opens at level 31');assert.equal(opensText(s,'payday'),'Opens at level 11');assert.equal(opensAt(s,'shuffle'),null);}
 // Players part way through the earlier order keep everything they had, get the clock without a card, and wait their turn for the rest.
 {const old=[['shuffle',3],['tools',9],['staff',16],['payday',23],['shredder',29],['streak',36],['hq',43],['gold',49],['stamps',57],['seals',64],['trips',72],['mail',78],['daily',86],['races',93],['events',102],['shifts',109],['card',116],['games',123],['goals',129]];
@@ -114,7 +114,7 @@ for(const spaced of [false,true]){
 for(const level of [4,12,39,120,1500]){
  const old=load(base(level));delete old.schedule;const before=JSON.stringify(old);
  prepSchedule(old);// The drafting table is new for everybody and leaves no mark, so that older versions still read the save.
- assert.ok(ids.every(id=>late.has(id)||(id==='maker'?isOpen(old,id)===(level>=60):isOpen(old,id))),'level '+level);assert.ok(!('maker' in old.schedule.open));
+ assert.ok(ids.every(id=>late.has(id)||(id==='maker'?isOpen(old,id)===(level>=114):isOpen(old,id))),'level '+level);assert.ok(!('maker' in old.schedule.open));
  // Everyone meets the pets through their card: once, late, and never on top of another.
  assert.ok(!isOpen(old,'pets'));if(level<154)assert.equal(dueIntro(old),null);else{old.highest=level+2;assert.equal(dueIntro(old).id,'pets');old.highest=level;introduce(old,'pets');assert.equal(dueIntro(old),null)}
  const {schedule,...rest}=old;assert.equal(JSON.stringify(rest),before);
