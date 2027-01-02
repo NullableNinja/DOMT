@@ -691,7 +691,9 @@ function homeNews(){
  offerNews();cocoa.farewell()
 }
 function offerNews(){
- if(!offerWorld()&&!keptPlace.away&&!cupFirst()&&!offerIntro()&&!document.querySelector('.hm-recap')&&!offerFind())offerSafe();
+ if(offerWorld()||keptPlace.away||cupFirst())return;
+ // By way of the map, cards keep the same distance as from level to level.
+ if(save.highest>=cardAt+3&&!offerIntro()&&!document.querySelector('.hm-recap')&&!offerFind())offerSafe();
 }
 function navigate(next){
  tab=next;selected=booster=down=null;hints=[];closeModal();render();window.scrollTo(0,0)
@@ -2411,6 +2413,8 @@ if(tab==='map'&&!offerWorld()&&!keptPlace.away&&!offerIntro()&&!document.querySe
 const sayPlace=()=>{if(tab==='map'&&document.querySelector('.bm'))$('announcer').textContent=placeSays(save,keptPlace.away)};
 setTimeout(sayPlace,600);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&keptPlace.open()&&tab==='map'&&!busy&&$('modal').hidden){render();sayPlace()}});
+// A card that opens the day comes first. What was paid is told when it has been put away.
+if(eventNote&&!$('modal').hidden)toasts.hold();
 if(vault.message)toast(vault.message);else tellEvent();
 daybook?.visit(save.highest>1);daybook?.flush();
 {const note=repairNote(KEY,save.highest,tab==='map'&&$('modal').hidden&&!document.querySelector('.hm-recap')&&!$('toast').classList.contains('show'));if(note)toast(note)}

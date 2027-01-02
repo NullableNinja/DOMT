@@ -1,5 +1,6 @@
 // The win streak ladder: what each step brings, what a loss costs, and that nothing drifts.
 import assert from 'node:assert/strict';
+import {move as oneTap} from './dist/engine.mjs';
 import {STEPS,stepOf,powerAt,caughtAt,dealLadder,placePowers,straightWins,dropStep} from './dist/ladder.mjs';
 import {init,prepBoard,finishBoard} from './dist/progress.mjs';
 import {prepBenefits,openCase} from './dist/benefits.mjs';
@@ -75,5 +76,9 @@ for(const way of ['pay','saver']){
 // Files that could not have come from the game are refused.
 for(const bad of [s=>s.journey.streakStart=1,s=>s.journey.streakStart=false,s=>s.journey.lostCaught=2,s=>s.rewards={caught:9},s=>s.rewards={caught:-1}]){
  const s=fresh(147,{streak:4});deal(s);bad(s);await assert.rejects(trip(s))}
+// Linked clips are won by clearing two places in one move, so no gift may lie close enough to do that alone.
+{let seen=0,lucky=0;for(let l=1001;l<=3000;l++){const b=makeLevel(l);if(b.concept?.id!=='clips')continue;seen++;
+ for(const p of ['row','bomb']){const c=structuredClone(b),[i]=placePowers(c,[p]);assert.ok(b.concept.spots.every(j=>Math.abs(Math.floor(i/b.n)-Math.floor(j/b.n))>2));if(oneTap(c,i,i).state.status==='won')lucky++}}
+ assert.ok(seen>50&&lucky<seen/10,lucky+' of '+seen)}
 assert.equal(placePowers({...makeLevel(147),tiles:makeLevel(147).tiles.map(()=>null)},['row']),null);
 console.log('Streak ladder passed: 5 and 10 on levels 41-400, one step per loss, pay or saver restores all of it, and tools pay as before.');
