@@ -29,8 +29,8 @@ for(const [l,[row,first,third,end]] of Object.entries(old)){
  const save=init({version:2,mode:'journey',coins:180,highest:level,stars:Object.fromEntries(Array.from({length:level-1},(_,i)=>[i+1,2])),streak:0,boosts:{cut:0,cross:0,prism:0},companions:{0:1},equipped:0,
   settings:{theme:'dark',musicVolume:30,soundVolume:50},stamps:{},finds:{},seen:{},records:{},certified:{},journey:{...half,partner:0,charge:0,uses:0}});
  const back=(await readSave(new Blob([encodeSave(save)]))).journey,same=x=>JSON.parse(JSON.stringify(x));
- // The notes of the last move are for the eye only and are not saved.
- for(const k of Object.keys(same(half)))if(k!=='events')assert.deepEqual(back[k],same(half)[k],label+': '+k+' changed on its way through the save');
+ // The notes of the last move are for that move only. No version saves them.
+ for(const k of Object.keys(same(half)))if(!['events','changedHazards'].includes(k))assert.deepEqual(back[k],same(half)[k],label+': '+k+' changed on its way through the save');
  // What is asked is what was asked, whatever the level asks for today.
  assert.deepEqual(describeGoals(back).map(g=>[g.kind,g.total,remaining(g)]),half.goals.map(g=>[g.kind,g.total,g.total-g.done]),label);
  assert.equal(mark(on(G,half)),end,label+' ends differently');

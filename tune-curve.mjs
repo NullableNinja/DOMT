@@ -22,7 +22,7 @@ import {rocketSpoils} from './rocket-cost.mjs';
 
 const PIP=2,CAP=46,SPARE=1,budgets=[...first,...second],FLOOR=.58,LAST=SETTLED,debuts=Object.fromEntries(introductions);
 // Up to here the moves are fitted to a child (kid.mjs) and the endings are mended (tune-ending.mjs).
-export const FRIENDLY=+process.env.FRIENDLY||300;
+export const FRIENDLY=2000;
 // What a level should feel like: win rate, most moves left in a typical win (as a
 // share of the budget), and the budget to build it around.
 export function target(level,kind,quick=false){

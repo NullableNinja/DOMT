@@ -18,9 +18,8 @@ import {budgets as first} from './dist/curriculum-budgets.mjs';
 import {budgets as second} from './dist/curriculum-budgets-2.mjs';
 import {policy} from './play-policy.mjs';
 import {move} from './dist/engine.mjs';
-// The same wishes for every level this tool mends, see FRIENDLY in tune-curve.mjs.
-process.env.FRIENDLY??='2000';
-const {target,handy,hint}=await import('./tune-curve.mjs');
+
+import {target,handy,hint} from './tune-curve.mjs';
 import {watch,endingOf,STUCK,TAIL,DEAD} from './goal-pace.mjs';
 import {kidPlay,wonIn,KID} from './kid.mjs';
 import {withRocket} from './rocket-cost.mjs';
@@ -83,7 +82,7 @@ function refit(level){
 function mend(level){
  if(process.env.REFIT)return refit(level);
  const old=budgets[level-1],page=CAMPAIGN[level-1],quick=!!page.fastener,tough=['peak','hard'].includes(page.kind),aim=target(level,page.kind,quick),rule=debuts[level]||practice[level];
- const hope=tough?KID.tough:EASY.includes(page.kind)||quick?.8:page.kind==='climb'?.72:KID.ordinary+.01,least=KID.least[tough?'tough':'ordinary'];
+ const hope=tough?KID.tough:EASY.includes(page.kind)||quick?.8:page.kind==='climb'?.72:KID.ordinary+.01,least=!tough&&level>300?.7:KID.least[tough?'tough':'ordinary'];
  // The fewest moves that are enough for the child and for somebody without help. Never cut below the board of today
  // unless it has fewer colors or pieces.
  const look=(row,n,kidsN,from)=>{
@@ -111,10 +110,12 @@ function mend(level){
  if(lesson)goals(level,old,add,1);
  else{
  // Below forty children still learn that obstacles are there to be cleared.
- const stay=level>40&&!practice[level]&&open(level,old).goals.some(g=>g.kind==='obstacles'&&g.total>4)?{spare:true}:null;
- if(stay)add([seed,moves,colors,size,stay],.5,'some may stay');
- if(!good()&&colors>5)for(const k of [0,1,2,3,4,5]){add([seed+k,moves,5,size],1+k*.15,'five colors');if(stay)add([seed+k,moves,5,size,stay],1.4+k*.15,'five colors')}
- if(!good())for(const k of level>300?[1,2,3,4,5,6,7,8]:[1,2,3,4,5,6,7,8,9,10,11,12])for(const less of level>300?[0,-3]:[0,-3,-6])add([seed+k,moves,colors>5&&k%2?5:colors,Math.max(Math.min(-6,size),size+less),...(stay&&k%2?[stay]:[])],2+k*.1,less?'fewer pieces':'another deal');
+ // The card has one picture. Where a board mixes kinds, one of them is the job and the rest is only in the way.
+ const kinds=Object.entries(Object.groupBy(open(level,old).obstacles.filter(o=>o?.goal),o=>o.type)).map(([type,list])=>[type,list.length]).filter(([,n])=>n>1).sort((a,b)=>b[1]-a[1]).slice(0,2);
+ const mixed=kinds.length>1,stays=level>40&&!practice[level]?kinds.filter(([,n])=>mixed||n>4).map(([only,n])=>({...(n>4?{spare:true}:{}),...(mixed?{only}:{})})):[],stay=k=>stays[k%stays.length];
+ for(const s of stays)add([seed,moves,colors,size,s],.5,'some may stay');
+ if(!good()&&colors>5)for(const k of [0,1,2,3,4,5]){add([seed+k,moves,5,size],1+k*.15,'five colors');if(stays.length)add([seed+k,moves,5,size,stay(k)],1.4+k*.15,'five colors')}
+ if(!good())for(const k of level>300?[1,2,3,4,5,6,7,8]:[1,2,3,4,5,6,7,8,9,10,11,12])for(const less of level>300?[0,-3]:[0,-3,-6])add([seed+k,moves,colors>5&&k%2?5:colors,Math.max(Math.min(-6,size),size+less),...(stays.length&&k%2?[stay(k>>1)]:[])],2+k*.1,less?'fewer pieces':'another deal');
  // The early levels are played by everybody, so they get a second round.
  if(!good()&&level<=300)for(let k=13;k<30;k++)for(const less of [0,-4])add([seed+k,moves,5,Math.max(Math.min(-6,size),size+less)],2.5+k*.05,less?'fewer pieces':'another deal');
  // Two parcels and nothing else are down in five moves, or never. A color to collect gives every move a use, and

@@ -31,7 +31,8 @@ for(let level=1;level<=SETTLED;level++){
  const left=run.rows.filter(r=>r[0]).map(r=>run.moves-r[3]);
  stats.push({level,kind:page.kind,rules:[...boardRules(s)],moves:s.moves,win:left.length/run.rows.length,left:median(left),share:median(left)/run.moves,
   close:left.filter(n=>n<=3).length/left.length,seconds:median(run.rows.map(r=>r[2])),runs:run.rows.length,
-  ...(run.kid===undefined?{}:{kid:run.kid,...endingOf(run.rows.map(r=>r[5]))})});
+  // A clip or a ticket is not a number of pieces, so nobody can say what the last two are.
+  ...(run.kid===undefined?{}:{kid:run.kid,...page.fastener?{}:endingOf(run.rows.map(r=>r[5]))})});
 }
 // Bosses have their own player. `node tune-bosses.mjs report` writes their rows and times, so run it after this.
 writePace(1,PACE.map((n,k)=>k<SETTLED&&(k+1)%10?Math.round(stats[k].seconds):n));
@@ -45,8 +46,8 @@ const kinds=Object.entries({guided:'Guided lessons',debut:'First appearance',pra
  .map(([k,name])=>row(name,stats.filter(r=>r.kind===k&&!quick(r))));
 kinds.push(row('Clips, tickets, blots and pins',stats.filter(quick)));
 const toughOne=r=>['peak','hard'].includes(r.kind),ends=[[11,40],[41,100],[101,300],[301,500],[501,750],[751,1000],[1001,1250],[1251,1500],[1501,1750],[1751,2000]].map(([a,b])=>{
- const list=stats.slice(a-1,b).filter(r=>r.kid!==null&&r.kid!==undefined),of=(l,k)=>l.length?pct(mean(l.map(r=>r[k]))):'–';
- return list.length?'| '+[a+'–'+b,of(list.filter(r=>!toughOne(r)),'kid'),of(list.filter(toughOne),'kid'),pct(Math.min(...list.map(r=>r.kid))),of(list,'stuck'),of(list,'tail'),of(list,'dead'),list.filter(r=>r.stuck>STUCK||r.tail>TAIL).length].join(' | ')+' |':''}).filter(Boolean);
+ const list=stats.slice(a-1,b).filter(r=>r.kid!==null&&r.kid!==undefined),of=(l,k)=>l.length?pct(mean(l.map(r=>r[k]))):'–',pieces=list.filter(r=>!quick(r));
+ return list.length?'| '+[a+'–'+b,of(list.filter(r=>!toughOne(r)),'kid'),of(list.filter(toughOne),'kid'),pct(Math.min(...list.map(r=>r.kid))),of(pieces,'stuck'),of(pieces,'tail'),of(pieces,'dead'),list.filter(r=>r.stuck>STUCK||r.tail>TAIL).length].join(' | ')+' |':''}).filter(Boolean);
 const misses=stats.filter(r=>{const t=target(r.level,r.kind,quick(r));return r.win<t.low-.05||r.win>t.high+.05||r.share>t.left+.06});
 const ideas=[...introductions.map(([level,rule])=>[level,nameOf(rule),'Board rule',Object.entries(practice).filter(([,r])=>r===rule).map(([n])=>n).join(', ')]),
  ...volumeRules.filter(([n])=>n<=SETTLED).map(([level,id])=>[level,fasteners[id].name,'Quick puzzle',Object.entries(volumePractice).filter(([,r])=>r===id).map(([n])=>n).join(', ')]),
@@ -93,7 +94,7 @@ ${misses.length?misses.length+' levels are more than five points outside their p
 
 The child of \`kid.mjs\` looks less far, follows every seventh hint and taps the coworker's button almost anywhere. It should win three of four ordinary levels at the first try and three of five tough ones, and it decides how many moves a level gets.
 
-A game gets stuck when more than three moves in a row bring nothing with three pieces or fewer to go. At most one game in twenty should. Hardly more than one in twenty-five should need more than four moves for the last two pieces. A parcel on its way down counts as getting somewhere. \`tune-ending.mjs\` mends the boards that end worse.
+A game gets stuck when more than three moves in a row bring nothing with three pieces or fewer to go. At most one game in twenty should. Hardly more than one in twenty-five should need more than four moves for the last two pieces. A parcel on its way down counts as getting somewhere. Quick puzzles are left out of these columns. \`tune-ending.mjs\` mends the boards that end worse.
 
 | Levels | Child, ordinary | Child, tough | Lowest | Stuck near the end | Long on the last two | Moves without progress | Boards past a limit |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -101,7 +102,7 @@ ${ends.join('\n')}
 
 ## Levels set by hand
 
-Levels 21–300 keep the boards they were drawn with, except where a game too often hung on its last piece. \`tune-ending.mjs\` took the smallest change that helped: one obstacle in six may stay, five colors instead of six, another deal, fewer pieces, or one parcel and a color to collect in place of two parcels and nothing else. Its rows are in \`dist/curriculum-budgets.mjs\`, and \`REFIT=1\` fits only the moves. \`docs/careers.csv\` shows how the levels go with coworkers, equipment and streak powers. Goals set by hand are in \`amended\` in \`dist/curriculum.mjs\`.
+Levels 21–${SETTLED.toLocaleString('en-US')} keep the boards they were drawn with, except where a game too often hung on its last piece. \`tune-ending.mjs\` took the smallest change that helped: one obstacle in six may stay, five colors instead of six, another deal, fewer pieces, something more to collect, or one parcel in place of two. Where a board mixes kinds and only a part is asked for, one kind is the job and the rest is in the way. Its rows are in \`dist/curriculum-budgets.mjs\`, and \`REFIT=1\` fits only the moves. \`docs/careers.csv\` shows how the levels go with coworkers, equipment and streak powers. Goals set by hand are in \`amended\` in \`dist/curriculum.mjs\`.
 
 ## Tuning it again
 

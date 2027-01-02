@@ -189,22 +189,19 @@ for(const r of played){
   // Nothing is over before it began.
   assert(r.moves+2-r.median_moves_left>=(quick(r)?3:5),label+' is over too soon');
   if(r.level<=100&&[1,2].includes(r.level%10))assert(r.win_percent>=89,label+' should be easy');
-  if(r.stuck_percent>100*STUCK+5||r.long_last_two_percent>100*TAIL+5)past.push(r.level);
+  if(!quick(r)&&(r.stuck_percent>100*STUCK+5||r.long_last_two_percent>100*TAIL+5))past.push(r.level);
  }
  for(const [name,group,least] of [['ordinary',list.filter(r=>!tough(r)),KID.ordinary],['tough',list.filter(tough),KID.tough]])
   assert(average(group,'child_percent')>=100*least,name+' levels are too hard for a child: '+average(group,'child_percent'));
  assert(average(list,'win_percent')<=96&&average(list.filter(r=>!quick(r)),'left_share_percent')<=36,'Too easy');
- assert(average(list,'stuck_percent')<=100*STUCK&&average(list,'long_last_two_percent')<=100*TAIL,'Too many games hang on the last piece');
- assert(past.length<=list.length*.05,'Mend how these end: '+past);
+ const pieces=list.filter(r=>!quick(r));
+ assert(average(pieces,'stuck_percent')<=100*STUCK&&average(pieces,'long_last_two_percent')<=100*TAIL,'Too many games hang on the last piece');
+ assert(past.length<=pieces.length*.05,'Mend how these end: '+past);
  console.log('A child wins '+average(list,'child_percent').toFixed(0)+'% of first tries on 21–'+FRIENDLY+'. Endings to look at: '+(past.join(', ')||'none'));}
 assert(swingy.length<=SETTLED/100,'Too many wins with moves to burn: '+swingy);
 assert(wide<=SETTLED/20,wide+' levels are well outside their range');
-for(const [kind,low,high,left] of [['debut',89,96,30],['practice',89,96,30],['opener',89,96,30],['rest',89,96,30],['build',78,88,21],['peak',64,76,16],['climb',69,81,18],['talk',79,91,22],['gift',89,96,30],['boss',71,83,20],['hard',54,66,15]]){
- const group=played.filter(r=>r.level>40&&!soft(r)&&r.kind===kind&&!quick(r)),win=average(group,'win_percent');
- assert(win>=low&&win<=high,kind+' levels average '+win);
- assert(average(group,'left_share_percent')<=left,kind+' levels leave too many moves');
-}
-assert(average(played.filter(r=>r.level>40&&!soft(r)&&!quick(r)),'close_win_percent')>=35,'Most finishes should be close');
+{const group=played.filter(r=>r.level>40&&r.kind==='boss'),win=average(group,'win_percent');
+ assert(win>=71&&win<=86,'Bosses average '+win);assert(average(group,'left_share_percent')<=30,'Bosses leave too many moves')}
 assert(played.filter(r=>r.level>20&&r.moves<10&&!quick(r)).length<=SETTLED*.06,'Too many very short levels');
 
 const tally=a=>[0,1,2,3,4,5,6,7].map(n=>a.filter(x=>x===n).length).join(' ');

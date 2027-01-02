@@ -91,60 +91,64 @@ Levels up to 2,000 follow this plan. Levels 2,001–3,000 still have their older
 
 ## How it plays
 
-These numbers come from 444,800 simulated plays, 200 on each level. The player sees the board, makes some mistakes and starts with Pip’s two extra moves. It never uses tools, folds or staff skills, so real players have a little more help. `docs/learning-curve.csv` has every level.
+These numbers come from 446,600 simulated plays, 200 on each level. The player sees the board, makes some mistakes and starts with Pip’s two extra moves. It never uses tools, folds or staff skills, so real players have a little more help. `docs/learning-curve.csv` has every level.
 
 | Levels | Count | Wins | Lowest | Moves left | Share of budget | Wins with 3 or fewer left | Seconds |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | 1–10 | 10 | 96% | 91% | 4.4 | 33% | 39% | 38 |
-| 11–40 | 30 | 91% | 75% | 5.9 | 30% | 31% | 59 |
+| 11–40 | 30 | 91% | 75% | 5.6 | 28% | 32% | 59 |
 | 41–100 | 60 | 91% | 79% | 5.5 | 28% | 32% | 61 |
 | 101–300 | 200 | 89% | 71% | 5.0 | 26% | 36% | 64 |
-| 301–500 | 200 | 82% | 60% | 4.5 | 22% | 41% | 74 |
-| 501–700 | 200 | 82% | 60% | 4.8 | 22% | 39% | 78 |
-| 701–900 | 200 | 82% | 59% | 4.6 | 21% | 40% | 78 |
-| 901–1000 | 100 | 82% | 60% | 4.5 | 21% | 41% | 76 |
-| 1001–1250 | 250 | 83% | 57% | 4.6 | 26% | 39% | 68 |
-| 1251–1500 | 250 | 82% | 55% | 4.7 | 26% | 39% | 69 |
-| 1501–1750 | 250 | 82% | 60% | 5.0 | 26% | 37% | 68 |
-| 1751–2000 | 250 | 82% | 57% | 4.6 | 25% | 41% | 70 |
+| 301–500 | 200 | 89% | 67% | 5.7 | 27% | 33% | 68 |
+| 501–700 | 200 | 89% | 71% | 5.5 | 27% | 33% | 69 |
+| 701–900 | 200 | 89% | 71% | 5.5 | 26% | 31% | 70 |
+| 901–1000 | 100 | 89% | 65% | 5.6 | 26% | 32% | 70 |
+| 1001–1250 | 250 | 90% | 72% | 5.8 | 32% | 29% | 62 |
+| 1251–1500 | 250 | 90% | 70% | 6.3 | 32% | 28% | 63 |
+| 1501–1750 | 250 | 89% | 69% | 6.3 | 32% | 29% | 64 |
+| 1751–2000 | 250 | 90% | 69% | 5.9 | 31% | 30% | 61 |
 
 | Kind | Count | Wins | Lowest | Moves left | Share of budget | Wins with 3 or fewer left | Seconds |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Guided lessons | 5 | 98% | 96% | 4.4 | 31% | 35% | 42 |
-| First appearance | 39 | 91% | 84% | 5.2 | 29% | 35% | 57 |
-| Practice | 87 | 92% | 82% | 5.6 | 29% | 30% | 60 |
-| Openers | 99 | 92% | 85% | 5.8 | 28% | 28% | 65 |
-| Breathers | 98 | 92% | 86% | 5.0 | 28% | 33% | 59 |
-| Normal | 762 | 83% | 72% | 4.8 | 21% | 38% | 79 |
-| Peaks (slot 9) | 196 | 69% | 60% | 3.5 | 16% | 52% | 84 |
-| Showpieces | 18 | 83% | 74% | 5.6 | 25% | 32% | 80 |
-| Drawings | 100 | 83% | 75% | 4.9 | 22% | 38% | 77 |
-| Tougher ones | 83 | 74% | 66% | 3.9 | 18% | 47% | 86 |
-| Generous ones | 76 | 92% | 85% | 5.1 | 27% | 33% | 60 |
-| Hard files | 38 | 64% | 55% | 3.3 | 15% | 54% | 88 |
+| First appearance | 39 | 92% | 84% | 5.6 | 30% | 31% | 58 |
+| Practice | 87 | 93% | 85% | 5.7 | 29% | 31% | 59 |
+| Openers | 99 | 93% | 85% | 5.9 | 30% | 29% | 59 |
+| Breathers | 98 | 92% | 81% | 5.1 | 28% | 33% | 58 |
+| Normal | 762 | 91% | 77% | 6.2 | 28% | 28% | 71 |
+| Peaks (slot 9) | 196 | 81% | 65% | 4.4 | 21% | 43% | 76 |
+| Showpieces | 18 | 92% | 82% | 6.3 | 30% | 24% | 71 |
+| Drawings | 100 | 92% | 83% | 5.6 | 29% | 30% | 62 |
+| Tougher ones | 83 | 91% | 83% | 6.2 | 27% | 28% | 77 |
+| Generous ones | 76 | 92% | 83% | 5.5 | 28% | 33% | 58 |
+| Hard files | 38 | 80% | 71% | 4.5 | 21% | 42% | 80 |
 | Bosses | 200 | 79% | 67% | 3.7 | 20% | 49% | 74 |
-| Clips, tickets, blots and pins | 199 | 93% | 86% | 6.0 | 48% | 26% | 29 |
+| Clips, tickets, blots and pins | 199 | 96% | 87% | 8.1 | 55% | 13% | 29 |
 
-162 levels are more than five points outside their planned win range, or leave clearly more spare moves than planned. Two hundred plays can miss by three points through luck alone. Look at these first: 20 (85%, 3 left), 24 (99%, 15 left), 25 (99%, 10 left), 26 (88%, 5 left), 27 (100%, 12 left), 29 (98%, 12 left), 31 (98%, 7 left), 33 (92%, 7 left), 35 (92%, 5 left), 38 (92%, 9 left), 40 (86%, 3 left), 45 (98%, 12 left), 49 (87%, 9 left), 60 (89%, 4 left), 69 (90%, 4 left), 70 (86%, 4 left), 73 (98%, 11 left), 79 (93%, 5 left), 83 (98%, 10 left), 100 (84%, 4 left), 110 (86%, 4 left), 112 (84%, 3 left), 139 (100%, 11 left), 150 (88%, 4 left), 158 (100%, 12 left), 168 (79%, 4 left), 170 (80%, 4 left), 172 (85%, 2 left), 174 (86%, 2 left), 189 (98%, 8 left), 199 (91%, 5 left), 207 (87%, 5 left), 230 (77%, 3 left), 236 (84%, 5 left), 240 (87%, 4 left), 245 (100%, 14 left), 248 (100%, 9 left), 249 (96%, 9 left), 250 (80%, 4 left), 254 (99%, 11 left), 268 (77%, 3 left), 271 (85%, 3 left), 274 (86%, 3 left), 285 (98%, 11 left), 288 (79%, 4 left), 300 (85%, 5 left), 326 (65%, 3 left), 330 (75%, 4 left), 350 (74%, 6 left), 361 (93%, 13 left), 376 (67%, 3 left), 410 (76%, 5 left), 440 (91%, 7 left), 450 (85%, 4 left), 461 (88%, 14 left), 480 (86%, 7 left), 499 (60%, 6 left), 510 (81%, 5 left), 520 (78%, 4 left), 539 (64%, 4 left), 549 (68%, 5 left), 553 (82%, 11 left), 559 (66%, 4 left), 570 (79%, 4 left), 572 (82%, 7 left), 580 (81%, 5 left), 590 (78%, 5 left), 598 (81%, 5 left), 600 (88%, 6 left), 620 (74%, 4 left), 630 (83%, 3 left), 650 (77%, 5 left), 659 (80%, 3 left), 668 (78%, 5 left), 686 (79%, 6 left), 689 (72%, 3 left), 698 (74%, 13 left), 700 (84%, 4 left), 758 (77%, 6 left), 760 (79%, 3 left), 770 (80%, 4 left), 788 (86%, 6 left), 790 (82%, 4 left), 799 (71%, 4 left), 800 (80%, 5 left), 840 (84%, 4 left), 850 (80%, 5 left), 870 (87%, 5 left), 890 (82%, 3 left), 900 (83%, 5 left), 930 (77%, 5 left), 939 (63%, 5 left), 940 (79%, 5 left), 950 (83%, 8 left), 979 (67%, 4 left), 1000 (83%, 4 left), 1006 (73%, 4 left), 1014 (92%, 14 left), 1016 (79%, 4 left), 1030 (85%, 5 left), 1040 (82%, 5 left), 1060 (83%, 4 left), 1070 (88%, 5 left), 1100 (84%, 4 left), 1102 (85%, 12 left), 1110 (79%, 6 left), 1120 (80%, 3 left), 1148 (91%, 8 left), 1150 (84%, 5 left), 1160 (74%, 5 left), 1170 (81%, 4 left), 1190 (85%, 5 left), 1200 (78%, 4 left), 1219 (67%, 4 left), 1220 (86%, 5 left), 1230 (87%, 7 left), 1234 (88%, 4 left), 1250 (83%, 8 left), 1300 (80%, 5 left), 1320 (83%, 4 left), 1360 (84%, 4 left), 1399 (70%, 3 left), 1413 (82%, 6 left), 1458 (94%, 15 left), 1480 (76%, 4 left), 1500 (87%, 6 left), 1510 (80%, 5 left), 1511 (90%, 9 left), 1514 (81%, 5 left), 1516 (72%, 4 left), 1520 (80%, 5 left), 1530 (87%, 5 left), 1542 (72%, 6 left), 1550 (79%, 8 left), 1559 (66%, 7 left), 1569 (61%, 9 left), 1594 (83%, 5 left), 1598 (76%, 5 left), 1627 (95%, 14 left), 1664 (84%, 13 left), 1681 (91%, 10 left), 1682 (88%, 5 left), 1690 (81%, 5 left), 1693 (84%, 12 left), 1719 (69%, 2 left), 1726 (60%, 5 left), 1730 (76%, 5 left), 1754 (81%, 6 left), 1760 (79%, 5 left), 1809 (62%, 4 left), 1820 (72%, 4 left), 1823 (77%, 9 left), 1830 (87%, 4 left), 1839 (64%, 4 left), 1846 (68%, 7 left), 1850 (74%, 4 left), 1860 (76%, 4 left), 1888 (78%, 9 left), 1922 (82%, 12 left), 1940 (83%, 5 left), 1949 (63%, 4 left), 1963 (85%, 10 left).
+316 levels are more than five points outside their planned win range, or leave clearly more spare moves than planned. Two hundred plays can miss by three points through luck alone. Look at these first: 14 (100%, 6 left), 20 (85%, 3 left), 24 (99%, 15 left), 25 (99%, 10 left), 26 (88%, 5 left), 27 (100%, 12 left), 31 (98%, 7 left), 33 (92%, 7 left), 35 (92%, 5 left), 38 (92%, 9 left), 40 (86%, 3 left), 45 (98%, 12 left), 49 (87%, 9 left), 60 (89%, 4 left), 69 (90%, 4 left), 70 (86%, 4 left), 73 (98%, 11 left), 79 (93%, 5 left), 83 (98%, 10 left), 100 (84%, 4 left), 110 (86%, 4 left), 112 (84%, 3 left), 139 (100%, 11 left), 150 (88%, 4 left), 158 (100%, 12 left), 168 (79%, 4 left), 170 (80%, 4 left), 172 (85%, 2 left), 174 (86%, 2 left), 189 (98%, 8 left), 199 (91%, 5 left), 207 (87%, 5 left), 230 (77%, 3 left), 236 (84%, 5 left), 240 (87%, 4 left), 245 (100%, 14 left), 248 (100%, 9 left), 249 (96%, 9 left), 250 (80%, 4 left), 254 (99%, 11 left), 268 (77%, 3 left), 271 (85%, 3 left), 274 (86%, 3 left), 285 (98%, 11 left), 288 (79%, 4 left), 300 (85%, 5 left), 302 (99%, 12 left), 308 (99%, 20 left), 316 (98%, 10 left), 319 (99%, 11 left), 330 (75%, 4 left), 332 (99%, 8 left), 339 (90%, 6 left), 347 (81%, 4 left), 350 (74%, 6 left), 361 (100%, 23 left), 366 (100%, 15 left), 372 (99%, 20 left), 379 (98%, 14 left), 385 (100%, 8 left), 409 (90%, 7 left), 410 (76%, 5 left), 416 (98%, 11 left), 429 (86%, 3 left), 440 (91%, 7 left), 446 (98%, 7 left), 449 (68%, 3 left), 450 (85%, 4 left), 457 (86%, 4 left), 465 (99%, 12 left), 468 (100%, 19 left), 472 (96%, 12 left), 476 (87%, 5 left), 480 (86%, 7 left), 487 (82%, 3 left), 492 (100%, 15 left), 510 (81%, 5 left), 512 (100%, 14 left), 520 (78%, 4 left), 538 (86%, 3 left), 565 (97%, 8 left), 568 (100%, 9 left), 570 (79%, 4 left), 572 (97%, 12 left), 573 (100%, 11 left), 576 (97%, 9 left), 577 (85%, 3 left), 580 (81%, 5 left), 589 (94%, 5 left), 590 (78%, 5 left), 594 (97%, 7 left), 600 (88%, 6 left), 612 (100%, 8 left), 618 (94%, 6 left), 620 (74%, 4 left), 622 (100%, 14 left), 625 (98%, 15 left), 630 (83%, 3 left), 636 (99%, 20 left), 637 (85%, 3 left), 642 (85%, 4 left), 650 (77%, 5 left), 659 (87%, 5 left), 688 (99%, 9 left), 697 (86%, 4 left), 700 (84%, 4 left), 712 (98%, 14 left), 716 (99%, 12 left), 735 (97%, 7 left), 760 (79%, 3 left), 770 (80%, 4 left), 790 (82%, 4 left), 794 (93%, 7 left), 798 (97%, 7 left), 800 (80%, 5 left), 801 (85%, 4 left), 828 (99%, 14 left), 831 (87%, 6 left), 840 (84%, 4 left), 844 (97%, 6 left), 850 (80%, 5 left), 859 (92%, 4 left), 861 (98%, 10 left), 870 (87%, 5 left), 890 (82%, 3 left), 898 (98%, 10 left), 899 (91%, 6 left), 900 (83%, 5 left), 902 (99%, 16 left), 903 (100%, 6 left), 913 (100%, 16 left), 918 (99%, 26 left), 919 (95%, 8 left), 929 (65%, 2 left), 930 (77%, 5 left), 939 (91%, 3 left), 940 (79%, 5 left), 950 (83%, 8 left), 972 (100%, 8 left), 983 (96%, 6 left), 989 (94%, 5 left), 1000 (83%, 4 left), 1005 (100%, 19 left), 1006 (96%, 9 left), 1008 (87%, 3 left), 1014 (100%, 30 left), 1018 (97%, 15 left), 1021 (87%, 6 left), 1030 (85%, 5 left), 1040 (82%, 5 left), 1044 (85%, 3 left), 1054 (98%, 11 left), 1059 (91%, 4 left), 1060 (83%, 4 left), 1061 (100%, 9 left), 1070 (88%, 5 left), 1085 (90%, 7 left), 1086 (84%, 2 left), 1100 (84%, 4 left), 1106 (97%, 13 left), 1109 (97%, 9 left), 1110 (79%, 6 left), 1119 (92%, 6 left), 1120 (80%, 3 left), 1131 (98%, 10 left), 1137 (97%, 11 left), 1144 (95%, 6 left), 1150 (84%, 5 left), 1156 (94%, 5 left), 1160 (74%, 5 left), 1167 (96%, 8 left), 1170 (81%, 4 left), 1174 (96%, 5 left), 1176 (90%, 6 left), 1177 (97%, 10 left), 1181 (98%, 8 left), 1186 (94%, 5 left), 1187 (94%, 7 left), 1190 (85%, 5 left), 1193 (94%, 4 left), 1200 (78%, 4 left), 1203 (98%, 14 left), 1208 (97%, 12 left), 1212 (100%, 15 left), 1216 (99%, 14 left), 1218 (83%, 4 left), 1220 (86%, 5 left), 1221 (96%, 9 left), 1223 (95%, 7 left), 1229 (88%, 6 left), 1230 (87%, 7 left), 1233 (97%, 6 left), 1234 (96%, 6 left), 1241 (94%, 11 left), 1245 (97%, 8 left), 1246 (94%, 6 left), 1250 (83%, 8 left), 1257 (100%, 16 left), 1261 (98%, 11 left), 1264 (95%, 5 left), 1269 (93%, 6 left), 1276 (88%, 6 left), 1281 (96%, 13 left), 1282 (99%, 14 left), 1291 (99%, 14 left), 1293 (99%, 16 left), 1294 (96%, 8 left), 1295 (100%, 9 left), 1300 (80%, 5 left), 1301 (100%, 11 left), 1305 (97%, 8 left), 1320 (83%, 4 left), 1333 (79%, 4 left), 1334 (96%, 7 left), 1343 (95%, 6 left), 1357 (99%, 12 left), 1358 (84%, 5 left), 1360 (84%, 4 left), 1369 (91%, 6 left), 1371 (97%, 11 left), 1373 (97%, 6 left), 1381 (100%, 11 left), 1384 (95%, 7 left), 1401 (100%, 11 left), 1413 (99%, 14 left), 1434 (87%, 5 left), 1442 (99%, 14 left), 1444 (95%, 6 left), 1449 (93%, 9 left), 1451 (99%, 9 left), 1454 (96%, 15 left), 1458 (98%, 17 left), 1463 (100%, 12 left), 1467 (96%, 7 left), 1473 (99%, 16 left), 1477 (100%, 12 left), 1480 (76%, 4 left), 1491 (100%, 11 left), 1497 (98%, 15 left), 1500 (87%, 6 left), 1507 (99%, 8 left), 1510 (80%, 5 left), 1516 (98%, 6 left), 1520 (80%, 5 left), 1526 (92%, 5 left), 1530 (87%, 5 left), 1536 (84%, 3 left), 1537 (99%, 14 left), 1542 (79%, 5 left), 1550 (79%, 8 left), 1554 (98%, 9 left), 1556 (97%, 12 left), 1561 (95%, 12 left), 1567 (97%, 7 left), 1569 (92%, 10 left), 1571 (87%, 17 left), 1577 (95%, 11 left), 1586 (97%, 6 left), 1606 (94%, 4 left), 1608 (85%, 4 left), 1611 (94%, 10 left), 1613 (96%, 10 left), 1624 (98%, 10 left), 1637 (98%, 8 left), 1638 (85%, 4 left), 1641 (93%, 11 left), 1649 (69%, 3 left), 1652 (100%, 9 left), 1681 (100%, 17 left), 1683 (98%, 17 left), 1685 (99%, 14 left), 1686 (86%, 5 left), 1690 (81%, 5 left), 1693 (99%, 17 left), 1698 (95%, 6 left), 1711 (97%, 11 left), 1718 (90%, 7 left), 1724 (96%, 7 left), 1727 (98%, 11 left), 1730 (76%, 5 left), 1733 (96%, 8 left), 1734 (86%, 3 left), 1741 (99%, 11 left), 1749 (90%, 3 left), 1760 (79%, 5 left), 1781 (100%, 6 left), 1785 (93%, 6 left), 1805 (100%, 22 left), 1816 (95%, 10 left), 1818 (85%, 4 left), 1819 (91%, 8 left), 1820 (72%, 4 left), 1823 (100%, 17 left), 1824 (96%, 6 left), 1828 (99%, 11 left), 1830 (87%, 4 left), 1833 (98%, 13 left), 1834 (100%, 15 left), 1850 (74%, 4 left), 1857 (97%, 11 left), 1860 (76%, 4 left), 1872 (96%, 9 left), 1886 (95%, 9 left), 1887 (94%, 7 left), 1897 (99%, 11 left), 1915 (80%, 4 left), 1940 (83%, 5 left), 1944 (100%, 16 left), 1946 (99%, 10 left), 1951 (100%, 7 left), 1958 (97%, 12 left), 1965 (100%, 24 left), 1966 (94%, 11 left), 1978 (100%, 13 left), 1979 (90%, 5 left), 1984 (95%, 5 left).
 
 ## A child, and how the games end
 
 The child of `kid.mjs` looks less far, follows every seventh hint and taps the coworker's button almost anywhere. It should win three of four ordinary levels at the first try and three of five tough ones, and it decides how many moves a level gets.
 
-A game gets stuck when more than three moves in a row bring nothing with three pieces or fewer to go. At most one game in twenty should. Hardly more than one in twenty-five should need more than four moves for the last two pieces. A parcel on its way down counts as getting somewhere. `tune-ending.mjs` mends the boards that end worse.
+A game gets stuck when more than three moves in a row bring nothing with three pieces or fewer to go. At most one game in twenty should. Hardly more than one in twenty-five should need more than four moves for the last two pieces. A parcel on its way down counts as getting somewhere. Quick puzzles are left out of these columns. `tune-ending.mjs` mends the boards that end worse.
 
 | Levels | Child, ordinary | Child, tough | Lowest | Stuck near the end | Long on the last two | Moves without progress | Boards past a limit |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 11–40 | 78% | 65% | 56% | 4% | 5% | 24% | 11 |
+| 11–40 | 79% | 67% | 57% | 4% | 4% | 24% | 9 |
 | 41–100 | 78% | 62% | 58% | 2% | 2% | 23% | 8 |
 | 101–300 | 78% | 64% | 54% | 2% | 2% | 23% | 18 |
-| 1001–1250 | 70% | – | 70% | 1% | 1% | 12% | 0 |
-| 1501–1750 | 65% | – | 65% | 0% | 0% | 16% | 0 |
-| 1751–2000 | 68% | – | 68% | 30% | 53% | 46% | 1 |
+| 301–500 | 79% | 65% | 54% | 2% | 1% | 23% | 16 |
+| 501–750 | 78% | 64% | 53% | 2% | 2% | 24% | 24 |
+| 751–1000 | 79% | 64% | 51% | 2% | 1% | 24% | 19 |
+| 1001–1250 | 80% | 65% | 50% | 2% | 2% | 23% | 20 |
+| 1251–1500 | 81% | 64% | 56% | 2% | 2% | 23% | 21 |
+| 1501–1750 | 81% | 66% | 58% | 2% | 2% | 23% | 17 |
+| 1751–2000 | 80% | 64% | 52% | 2% | 2% | 24% | 26 |
 
 ## Levels set by hand
 
-Levels 21–300 keep the boards they were drawn with, except where a game too often hung on its last piece. `tune-ending.mjs` took the smallest change that helped: one obstacle in six may stay, five colors instead of six, another deal, fewer pieces, or one parcel and a color to collect in place of two parcels and nothing else. Its rows are in `dist/curriculum-budgets.mjs`, and `REFIT=1` fits only the moves. `docs/careers.csv` shows how the levels go with coworkers, equipment and streak powers. Goals set by hand are in `amended` in `dist/curriculum.mjs`.
+Levels 21–2,000 keep the boards they were drawn with, except where a game too often hung on its last piece. `tune-ending.mjs` took the smallest change that helped: one obstacle in six may stay, five colors instead of six, another deal, fewer pieces, something more to collect, or one parcel in place of two. Where a board mixes kinds and only a part is asked for, one kind is the job and the rest is in the way. Its rows are in `dist/curriculum-budgets.mjs`, and `REFIT=1` fits only the moves. `docs/careers.csv` shows how the levels go with coworkers, equipment and streak powers. Goals set by hand are in `amended` in `dist/curriculum.mjs`.
 
 ## Tuning it again
 

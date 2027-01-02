@@ -562,9 +562,10 @@ export function drawCurriculum({shapes,recipes,layouts,classic,budgets,boards:{t
   if(fast){chapter.scenes.add(sheet.recipe)}
   for(const r of all)lastRule[r]=level;
   if(late){for(const [i,r] of all.entries()){shown[r]=(shown[r]||0)+1;for(const x of all.slice(i+1)){const k=[r,x].sort();pairs[k]=(pairs[k]||0)+1}}previous=all}
-  drawn.push({...sheet});if(level<=300)fit(sheet,level,budgets[level-1]);
-  chapter.shapes.add(sheet.shape);lastShape[sheet.shape]=level;
-  done.add([sheet.recipe,sheet.shape,sheet.extra].join('/'));
+  // What comes later is planned around the sheet as it was drawn. A row that names another one changes only its own level.
+  const plan={...sheet};drawn.push(plan);if(level<=300)fit(sheet,level,budgets[level-1]);
+  chapter.shapes.add(plan.shape);lastShape[plan.shape]=level;
+  done.add([plan.recipe,plan.shape,plan.extra].join('/'));
   pages.push(sheet);
  }
  // A level keeps its plan unless its own row asks for the other one, with a fifth number.
