@@ -25,6 +25,7 @@ The source files are opaque 1024 × 1536 RGB PNGs. The road enters and leaves ea
 - [x] Floors 19–23 · Levels 181–230
 - [x] Floors 24–28 · Levels 231–280
 - [x] Floors 29–30 · Levels 281–300
+- [x] Print Shop, pages 301–305 · Press hall, type loft, drying lines, cellar and front shop take turns over levels 3,001–4,000
 
 ## Lost & Found · Levels 1–50
 
