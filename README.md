@@ -141,7 +141,7 @@ Run `node make-worker.mjs` after changing a served asset. This regenerates the i
 
 The public site (`nullableninja.github.io`) offers opt-in cloud saves and sends anonymous level totals. `data-cloud` stays `disabled` there: that switch belongs to the private preview's signed-in API.
 
-- `dist/online.mjs` holds the client, `cloud/public-schema.sql` the whole server (Supabase project `domt`). `cloud/0002-counters.sql` adds the daily counters. Test it with `cloud/counters-test.sql` on a throwaway database. The key in the client is public by design. It can only run the functions in those files.
+- `dist/online.mjs` holds the client, `cloud/public-schema.sql` the whole server (Supabase project `domt`). `cloud/0002-counters.sql` adds the daily counters. Test it with `cloud/counters-test.sql` on a throwaway database. `cloud/0003-comeback.sql` adds the names for coming back; test it with `cloud/comeback-test.sql`. The key in the client is public by design. It can only run the functions in those files.
 - A save belongs to a random 20-character code the player keeps. The server stores a hash of it and the last three copies. There is no account, name or email. Lost codes cannot be recovered.
 - Level totals count tries, wins, moves left and stars per level, week and version. They carry no player or device id. `dist/tally.mjs` adds two daily counters: a return bucket (first day, day 1, days 2–7, days 8–30, later) and features opened. The start day stays on the device. Players can turn all of it off in Settings, and browsers that ask not to be tracked start with it off.
 - [Pip's red pencil](docs/red-pencil.md) is the two-week routine for repairing the worst levels.
