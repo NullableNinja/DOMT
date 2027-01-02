@@ -39,7 +39,7 @@ The benchmark logs host execution time separately. Every stage’s first simulat
 
 ## With everything a player brings
 
-The numbers above are for the bare board with two extra moves. From level 60 at the latest, version 2.7 added so much on top that levels were hard to lose. Since January 2027 `dist/crew.mjs` holds one budget for all help: two extra moves, one coworker skill that takes a move and works once, and up to three starting powers. Office equipment and Pip's help come on top when a level is played again.
+The numbers above are for the bare board with two extra moves. From level 60 at the latest, version 2.7 added so much on top that levels were hard to lose. Since January 2027 `dist/crew.mjs` holds one budget for all help: two extra moves, one coworker skill that takes a move and works once, and two places for starting powers. Office equipment and Pip's help come on top when a level is played again.
 
 `sim/measure.mjs` plays careers with the real save code, 50 levels each from 61, 101, 301, 701, 1,501, 2,901 and 3,501, with streaks, equipment and all 24 coworkers. Full tables are in `sim/result.txt`.
 
@@ -57,6 +57,6 @@ Random legal swaps win 26.1% of first tries. A weak player passes 98.1% of level
 22 of 24 checks pass. The two misses are known and accepted:
 
 - First tries from level 61 are 92.3%, just over the limit of 92%.
-- Three starting powers together win 97.0%, over the limit of 96%. Someone who spends coins on three powers should nearly always win, so this is a question of price and not of strength.
+- Three starting powers together win 97.0%, over the limit of 96%. The game now has two places, so this cannot happen on a board any more.
 
 The skill strengths were chosen with the usual player. The random, weak, casual and careful players had no part in that. They are all simulations, so human results may differ.

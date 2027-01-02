@@ -75,7 +75,10 @@ export function createBring(g){
   },
   row:b=>bringRow(save(),b),
   // The first move is being played.
-  gone(){const el=document.querySelector('.br-chip');if(el){el.remove();if(told)seen()}}
+  gone(){const el=document.querySelector('.br-chip');if(!el)return;
+   // Hidden behind another tag all along, it has not been read. It comes back on the next level.
+   if(told&&el.querySelector('.br-tip')?.offsetWidth)seen();
+   el.remove()}
  };
  function seen(){told=false;(save().seen??={}).bring=true}
 }
