@@ -9,6 +9,7 @@ import {lineOf} from './caseweek-story.mjs';
 import {PAGES,pagesFound,foundIn,pagesOpen,pagesRead,pageDay,weekday,backIssues} from './pages.mjs';
 import {isOpen} from './schedule.mjs';
 import {coinArt} from './cashart.mjs';
+import {flat} from './flat.mjs';
 import {icon} from './book.mjs';
 import {pageHead} from './sheets.mjs';
 import {rosette} from './benefits-ui.mjs';
@@ -135,7 +136,7 @@ export function storyPart(s,draw,day=thisDay()){
 function prizePart(s,v){
  const cell=r=>{
   const p=prizeFor(s,v.t,v.week,r,v.w),got=r<=v.q,big=r===KEEP_RANK||r===GOLD_RANK;
-  return '<li class="'+(got?'got':r===v.q+1?'next':'')+(big?' big':'')+'"><b aria-hidden="true">'+r+'</b><span aria-hidden="true">'+prizeArt(s,v,p)+(p.coins||p.gems?'<em>'+(p.coins||p.gems)+'</em>':'')+'</span><small aria-hidden="true">'+(got?'✓':fmt(needOf(v.t,r)))+'</small><span class="sr-only">Rank '+r+': '+prizeName(p)+(got?', yours':', at '+fmt(needOf(v.t,r))+' '+v.story.many)+'</span></li>';
+  return '<li class="'+(got?'got':r===v.q+1?'next':'')+(big?' big':'')+'"><b aria-hidden="true">'+r+'</b><span aria-hidden="true">'+(p.coins?flat(coinArt()):prizeArt(s,v,p))+(p.coins||p.gems?'<em>'+(p.coins||p.gems)+'</em>':'')+'</span><small aria-hidden="true">'+(got?'✓':fmt(needOf(v.t,r)))+'</small><span class="sr-only">Rank '+r+': '+prizeName(p)+(got?', yours':', at '+fmt(needOf(v.t,r))+' '+v.story.many)+'</span></li>';
  };
  const last=!v.n&&lastWeek(s,v.week*7-3);
  return (v.shape?shapePanel(v.shape,v.q):'')+'<div class="cw-goal"><b class="cw-have">'+fmt(v.n)+(v.done?'':'<i> / '+fmt(v.need)+'</i>')+'</b><span class="cw-row">'+rail(s,v)+'</span><p>'+(v.q>=TOP?'<b>Every rank is yours.</b> ':'')+(v.done?'':'<b>'+many(v.story,v.need-v.n)+' more</b> for '+prizeName(v.prize)+'.')+'</p></div>'+

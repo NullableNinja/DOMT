@@ -62,6 +62,23 @@ html{--ink-figure:drop-shadow(1px 0 0 var(--ink-line)) drop-shadow(-1px 0 0 var(
 @media(min-aspect-ratio:1/1) and (max-height:520px){#modal .dialog:has(>.sk-card,>*>.sk-card)>.close{top:10px}}
 #modal .br-pick.on em{font-size:15px}
 .co-stage .co-steam{stroke:#b98a55}
+/* A link inside a settings note was a dark button with dark words. */
+#modal .setting small button{min-height:44px;padding:0 8px 0 0;border:0;background:none;box-shadow:none;color:var(--dye);font:inherit;font-weight:800;text-decoration:underline;text-underline-offset:3px}
+#modal .sh-sheet h3.pc-learn{margin-top:20px}
+/* The list of worlds cuts off what sticks out of a row, so the row leaves room for the line. */
+.mp-list section{margin-inline:-3px;padding-inline:3px}
+/* Level 6 of a world stands right above the bonus stamp: its Tough tag goes on top. The boss keeps its number when the next tile is beside it. */
+.mp-stop.bonus+.mp-stop.tough .tf-tag{top:-15px;bottom:auto}
+.mp-stop.boss{z-index:4}
+/* The tilted stamp leaves the prize line free, and buttons keep a gap below a thick edge. */
+#modal .dk-stamp{margin-bottom:18px}
+.tb-go+.tb-pair{margin-top:12px}
+@media(min-aspect-ratio:1/1) and (max-height:520px){
+ #modal .pp-detail>.primary{margin-bottom:8px!important}
+ .navigation button.fresh::after{top:1px;left:calc(50% + 23px)}
+ .cash-target .goal-title{text-align:center}
+ #app .dk .dk-special>.fair:first-child{padding:8px 10px;border-radius:10px;background:var(--sheet);color:var(--dye);box-shadow:0 0 0 var(--ink-w) var(--ink-line)}
+}
 
 /* ---- No soft shadows on the board: the line does their work, and phones draw 81 fewer ---- */
 #app .dk .board .cell :is(.piece,.gem:not(.special),.tile-art,.coin-piece,.clue-piece,.coin-on-board){filter:none!important}

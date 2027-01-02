@@ -52,6 +52,16 @@ export function startsWith(b){
 const row=(full,title,text)=>'<div class="co-row" role="status">'+cupArt(full)+'<span><b>'+title+'</b><small>'+text+'</small></span></div>';
 
 // Everything the game does with the cup. `g` lends the few things that belong to app.mjs.
+// A win sheet that is too tall stands its picture beside the words, and closes its ranks if that is
+// not enough. A closed case makes the picture of the boss smaller first. Nothing changes on a sheet
+// that fits, and the button to go on stays in view either way.
+export function fitWin(root){
+ const win=root.querySelector('.dk-end.win,.dk-closed');
+ if(!win)return;
+ const closed=win.matches('.dk-closed'),tall=()=>closed?win.getBoundingClientRect().height>innerHeight+1:win.offsetHeight+parseFloat(getComputedStyle(win).marginTop)>innerHeight-1;
+ win.classList.remove('co-tight','co-full');
+ for(const step of ['co-tight','co-full'])if(tall())win.classList.add(step);
+}
 export function createCocoa(g){
  const save=()=>g.save();
  let touched=performance.now(),last=touched,fresh=false,told=null,after=null;
@@ -98,9 +108,7 @@ export function createCocoa(g){
     // On its side a phone has no room for another row, so it shares the one with the small prizes.
     const beside=innerHeight<=520&&innerWidth>innerHeight&&root.querySelector('.win .dk-loot');
     if(beside)beside.insertAdjacentHTML('afterend',line);else (root.querySelector('.dk-actions')||root.querySelector('.dk-foot'))?.insertAdjacentHTML('beforebegin',line);
-    if(end)g.persist();
-    // A full sheet makes room by standing its picture beside the words. The Next button stays in view.
-    const win=root.querySelector('.win');win?.classList.toggle('co-tight',win.offsetHeight>innerHeight-85)}
+    if(end)g.persist()}
   },
   farewell(){const end=ending();if(end){g.persist();g.toast(end+' The cocoa is finished.')}}
  };
