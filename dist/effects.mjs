@@ -1,7 +1,7 @@
 // Rendering only. Consume resolved engine frames, without changing tiles or random seeds.
 import {materialTone} from './art.mjs';
 import {pieceBurst,BURST_MS} from './looks.mjs';
-import {impactPlan,AFTER,STEP,FUSE} from './impact.mjs';
+import {impactPlan,AFTER,STEP,FUSE,DELIVERY} from './impact.mjs';
 const paper=['#ff6858','#4bc2fe','#ffcc4b','#a3df50','#cf96ff','#fff0ce'];
 const cream='#fff0c2',gold='#ffbc45',rose='#fb6558',mint='#8be1c5';
 const bossPalette=['#ff7940','#f1bb70','#ce90ff','#b0ed87','#ff8298'];
@@ -257,7 +257,7 @@ function confettiLinks(f,p,targets,at,fuse,storm){
 }
 
 // The carrier and its parcel share the same route until release. Their timing
-// ends at the engine's payload launch, so the shot really leaves the target.
+// ends when the payload launches, see impact.mjs, so the shot really leaves the target.
 function specialDelivery(f,e,p,q,at){
   const start=f.point(e.cargoOrigin)||p,s=f.size;
   const dx=q.x-p.x,dy=q.y-p.y;
@@ -430,7 +430,11 @@ function launch(f,e,k,busy,at,fuse){
   }
   if(type==='plane'){
     const q=targets.at(-1)||p,carrier=e.combo==='airmail'||e.combo==='airburst';
-    if(carrier&&e.payload)return specialDelivery(f,e,p,q,at);
+    if(carrier&&e.payload){
+      const rate=f.time.rate;
+      f.time.rate*=DELIVERY/620;specialDelivery(f,e,p,q,at);f.time.rate=rate;
+      return;
+    }
     const duration=fuse+30;
     const dx=q.x-p.x,dy=q.y-p.y;
     const bend=(k%2?-1:1)*s;
@@ -624,7 +628,8 @@ function collect(f,frame,before){
     const old=before?.goals?.[index];
     const delta=old?g.done-old.done:Infinity;
     if(delta<=0)continue;
-    const goal=f.goals.find(q=>q.kind===g.kind)||f.goals[index];
+    // Two goals can be of one kind, so the goal in the same place comes first.
+    const goal=f.goals[index]?.kind===g.kind?f.goals[index]:f.goals.find(q=>q.kind===g.kind)||f.goals[index];
     if(!goal?.el)continue;
     let indices=[],art=goal.el.firstElementChild,color=gold;
     switch(g.kind){

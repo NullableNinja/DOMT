@@ -9,8 +9,8 @@ export const FUSE={row:70,col:70,bomb:240,dragon:240,prism:170,plane:330,crane:2
 // A power set off by another one is already burning.
 const SHORT={row:40,col:40,bomb:150,dragon:150,prism:120,plane:300};
 export const STEP={row:28,col:28,bomb:18,dragon:18,prism:12,crane:25,kite:18,fan:18};
-// A plane with a parcel hands it over where the engine fires the parcel.
-export const DELIVERY=620;
+// A plane with a parcel hands it over a little before the engine's own 620 ms.
+export const DELIVERY=540;
 // Pieces beside a starting plane are blown away by it.
 const TAKEOFF=70;
 // What the whole picture used to take. A long chain runs faster, so it always ends well before that.
@@ -46,7 +46,7 @@ export function impactPlan(frame,n=8,limit=Infinity){
  const waiting=[];
  events.forEach((e,k)=>{
   // Pairs and skills launch when the engine says. What a crane drops goes off where it lands.
-  if(k===0||e.combined||e.skill)fire(e,k&&events[0].type==='crane'?hits.get(e.i)??e.delay??0:e.delay||0,false);
+  if(k===0||e.combined||e.skill)fire(e,k&&parcel?DELIVERY:k&&events[0].type==='crane'?hits.get(e.i)??e.delay??0:e.delay||0,false);
   else waiting.push({e,k});
  });
  // Everything else goes off when something reaches it, the earliest first.

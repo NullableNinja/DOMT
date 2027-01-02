@@ -69,6 +69,8 @@ assert.equal(index.match(/data-tab="/g).length,5);assert.match(index,/data-tab="
 // Each page lights one tab.
 assert.match(index,/data-action="events" data-tab="daily">.*?<span>Events<\/span>/);assert.match(index,/data-tab="map">.*?<span>Map<\/span>/);
 for(const [page,view,tab] of [['play','','map'],['things','','hq'],['set','','hq'],['mail','','hq'],['benefits','wardrobe','hq'],['benefits','gold','hq'],['benefits','expeditions','companions'],['benefits','shredder','hq'],['benefits','assist',''],['train','','']])assert.equal(tabOf(page,view),tab,page+view);
+// Every tab of the bar lights up on its own page.
+for(const t of ['map','daily','hq','companions','pets'])assert.equal(tabOf(t),t);
 for(const v of routes)assert.ok(BACK[v]);
 // Doors open with the schedule. At every point along it, nothing that is open is out of reach.
 {const open={};
