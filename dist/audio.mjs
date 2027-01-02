@@ -116,7 +116,6 @@ export function createAudio(settings,report){
    case 'goal':play('stamp',.57,1.55);play('plink',.55,1.498,.16);break;
    case 'wind':case 'portal':play('flutter',.7,.84);break;
    case 'unfold':play('turn',.68,.82);break;
-   case 'tick':play('tap',chain%2?.8:.95,.35);break;
    case 'warning':play('stamp',.83,.75);break;
    case 'attack':play('stamp',.88,.65);play('tear',.86,.8,.1);break;
    case 'win':play('celebrate',.77);play('pop',.6,1,.48);break;

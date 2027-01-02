@@ -129,7 +129,7 @@ export function createPaper(canvas,{calm=false}={}){
    canvas.width=Math.round(WIDE*px);canvas.height=Math.round((HIGH+ROOM)*px);sprites=KINDS.map(k=>sprite(k,px));draw();
   },
   // Somebody pushes, sneezes or bumps into it. x is where, and how hard.
-  stir(x,power=1,reach=2){for(const b of all){const d=Math.abs(b.x-x);if(d<reach&&b.y<.5&&!b.out){const k=(1-d/reach)*power;b.py+=.16*k;b.px-=(b.x<x?-1:1)*.07*k}}wake()},
+  stir(x,power=1,reach=2){if(calm)return;for(const b of all){const d=Math.abs(b.x-x);if(d<reach&&b.y<.5&&!b.out){const k=(1-d/reach)*power;b.py+=.16*k;b.px-=(b.x<x?-1:1)*.07*k}}wake()},
   // The plug is out: everything runs off at once.
   release(){free=true;wake()},
   count:()=>all.length,inRoom,resting:()=>!frame,things:()=>all,stop(){dead=true;cancelAnimationFrame(frame);frame=0}

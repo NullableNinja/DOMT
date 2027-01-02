@@ -1,6 +1,7 @@
 // Rush Hour on screen: the clock, the counters, its cards, and the quick pace of its board. See rush.mjs for
 // the rules. app.mjs asks this module and keeps no time of its own.
 import {SECONDS,TENTHS,MOVES,PRIZES,isRush,clocked,cleared,stepsOf,stepsDone,themeOf,bestOf,resultOf,paid} from './rush.mjs';
+import {bonusInfo} from './bonus.mjs';
 import {coinArt} from './cashart.mjs';
 import {ICON,scraps} from './desk.mjs';
 import {outlined} from './outline.mjs';
@@ -108,20 +109,21 @@ export function rushIntro(s,save){
  const n=s.bonus,t=themeOf(n),clock=clocked(s),best=bestOf(save,n);
  if(s.turn)return title('Rush Hour · '+t.name,clock?minutes(secondsLeft(s))+' left':s.moves+(s.moves===1?' move left':' moves left'))+
   '<div class="ru-art">'+(clock?rushClock(s.moves/TENTHS):gem(t.c,t.falls[0]))+'</div><p>'+fmt(cleared(s))+' pieces cleared so far.</p><button class="primary" data-action="start-board">Keep going</button>';
- return title('Rush Hour',t.name)+'<div class="ru-art">'+(clock?rushClock():'<span class="ru-many">'+MOVES+'<small>moves</small></span>')+gem(t.c,t.falls[0])+'</div>'+
-  '<p>'+(clock?'Clear as much as you can in one minute.':'Clear as much as you can in '+MOVES+' moves.')+' '+t.desc+'</p>'+prizes(n,clock,best?.steps)+
+ return title('Rush Hour',t.name)+card('<div class="ru-art">'+(clock?rushClock():'<span class="ru-many">'+MOVES+'<small>moves</small></span>')+gem(t.c,t.falls[0])+'</div>'+
+  '<p>'+(clock?'Clear as much as you can in one minute.':'Clear as much as you can in '+MOVES+' moves.')+' '+t.desc+'</p>',prizes(n,clock,best?.steps)+
   (best?'<p class="ru-best">'+bestLine(best)+'</p>':'')+
   '<button class="primary" data-action="start-board">Start</button>'+(clock?'<p class="ru-small">The clock starts with your first swipe.</p>':'')+
-  '<button class="secondary" data-action="rush-clock">'+(clock?'No clock: play '+MOVES+' moves':'Play one minute with the clock')+'</button>';
+  '<button class="secondary" data-action="rush-clock">'+(clock?'No clock: play '+MOVES+' moves':'Play one minute with the clock')+'</button>');
 }
+const card=(left,right)=>'<div class="ru-card"><div>'+left+'</div><div>'+right+'</div></div>';
 export const bestLine=b=>'Your best: '+fmt(b.count)+' pieces'+(b.clock?'':' without the clock');
 export function rushResult(s,save,onward,practice=false){
  const n=s.bonus,r=resultOf(s),best=bestOf(save,n),up=r.steps<3?stepsOf(n,r.clock)[r.steps]-r.count:0;
- return '<div class="ru-end">'+scraps(28)+title((practice?'Practice · ':'')+'Rush Hour · '+themeOf(n).name,fmt(r.count)+' cleared!')+'<div class="ru-art">'+(r.clock?rushClock(1):gem(themeOf(n).c,themeOf(n).falls[0]))+'</div>'+prizes(n,r.clock,r.steps)+
-  (practice?'':s.reward?'<span class="dk-earned" aria-label="'+s.reward+' coins earned">'+ICON.coin+'<b data-count="'+s.reward+'">+'+s.reward+'</b></span>':'')+
-  '<p>'+(s.personalBest?'New best!':best&&!s.first&&!practice?bestLine(best):up?'Only '+fmt(up)+' more for the next prize.':'Every prize is yours.')+'</p>'+
+ const coins=!practice&&s.reward?'<span class="dk-earned" aria-label="'+s.reward+' coins earned">'+ICON.coin+'<b data-count="'+s.reward+'">+'+s.reward+'</b></span>':'';
+ return '<div class="ru-end">'+scraps(28)+title((practice?'Practice · ':'')+'Rush Hour · '+themeOf(n).name,fmt(r.count)+' cleared!')+card('<div class="ru-art">'+(r.clock?rushClock(1):gem(themeOf(n).c,themeOf(n).falls[0]))+coins+'</div>'+prizes(n,r.clock,r.steps)+
+  '<p>'+(s.first&&!practice?'New stamp: '+bonusInfo(n).stamp+'. ':'')+(s.personalBest?'New best!':best&&!s.first&&!practice?bestLine(best):up?'Only '+fmt(up)+' more for the next prize.':'Every prize is yours.')+'</p>',
   (practice?'<button class="primary" data-action="map">Back to the map</button>':onward?'<button class="primary" data-action="path-next">'+onward+'</button>':'<button class="primary" data-action="map">Back to the map</button>')+
-  '<span class="fs-gap"></span>'+(onward&&!practice?pair(plain('retry','Play again'),plain('map','Map')):plain('retry','Play again'))+'</div>';
+  '<span class="fs-gap"></span>'+(onward&&!practice?pair(plain('retry','Play again'),plain('map','Map')):plain('retry','Play again')))+'</div>';
 }
-export const clockRow=(calm,toggle)=>'<div class="setting"><span>Rush Hour clock<small>Off: the same stage with '+MOVES+' moves and the same prizes.</small></span>'+toggle('Rush Hour clock','rush-clock',wantsClock(calm))+'</div>';
+export const clockRow=(calm,toggle)=>'<div class="setting"><span>Stage clock<small>For Rush Hour and Rescue. Off: moves in place of time, and the same prizes.</small></span>'+toggle('Stage clock','rush-clock',wantsClock(calm))+'</div>';
 export {paid};

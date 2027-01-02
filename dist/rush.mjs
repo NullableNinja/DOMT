@@ -14,14 +14,14 @@ export const SECONDS=60,TENTHS=SECONDS*10,MOVES=20,CALM=9000+MOVES,FIRST=2,GOAL=
 // What falls in between the pieces, on every `every`th move, and the sheet it falls on.
 // `steps` are the pieces for the three prizes. rush-report.mjs measures them.
 export const THEMES=[
- {id:'coffee',name:'Coffee Run',desc:'Poppers fall in with the coffee.',shape:'coffee-mug',falls:['bomb'],every:4,c:3,steps:[150,240,500],calm:[150,200,260]},
- {id:'mail',name:'Mail Sorting',desc:'Every few swipes a plane brings more mail.',shape:'envelope',falls:['plane'],every:3,c:1,steps:[150,240,500],calm:[150,200,260]},
- {id:'storm',name:'Paper Storm',desc:'The window is open. Rockets blow in.',shape:'full-sheet',falls:['row','col'],every:3,c:2,steps:[150,240,500],calm:[150,200,260]},
- {id:'lunch',name:'Lunch Rush',desc:'Kites drop in on the lunch line.',shape:'lunch-pail',falls:['kite'],every:4,c:0,steps:[150,240,500],calm:[150,200,260]},
- {id:'party',name:'Office Party',desc:'Somebody brought Confetti Bombs.',shape:'gift-ribbon',falls:['prism'],every:7,c:4,steps:[150,240,500],calm:[150,200,260]}
+ {id:'coffee',name:'Coffee Run',desc:'Poppers fall in with the coffee.',shape:'coffee-mug',falls:['bomb'],every:4,c:3,steps:[160,260,600],calm:[150,240,340]},
+ {id:'mail',name:'Mail Sorting',desc:'Every few swipes a plane brings more mail.',shape:'envelope',falls:['plane'],every:3,c:1,steps:[160,250,550],calm:[150,240,330]},
+ {id:'storm',name:'Paper Storm',desc:'The window is open. Rockets blow in.',shape:'full-sheet',falls:['row','col'],every:3,c:2,steps:[180,300,700],calm:[170,270,390]},
+ {id:'lunch',name:'Lunch Rush',desc:'Kites drop in on the lunch line.',shape:'lunch-pail',falls:['kite'],every:4,c:0,steps:[210,320,800],calm:[190,290,450]},
+ {id:'party',name:'Office Party',desc:'Somebody brought Confetti Bombs.',shape:'gift-ribbon',falls:['prism'],every:7,c:4,steps:[210,310,670],calm:[170,260,330]}
 ];
 // What each step pays, one after the other.
-export const PRIZES=[30,20,20];
+export const PRIZES=[30,15,15];
 export const rushStage=n=>Number.isSafeInteger(n)&&n>=FIRST&&n<1000000&&n%2===0;
 export const themeOf=n=>THEMES[(n/2-1)%THEMES.length];
 export const rushInfo=n=>themeOf(n);
@@ -52,7 +52,8 @@ export function rushHere(save,n){
 export function rushBoard(n,{clock=true,seed}={}){
  if(!rushStage(n))throw RangeError('No rush hour here');
  const t=themeOf(n),s=makeLevel(n*10,seed??(Math.imul(n,60493)+977)>>>0,{shape:t.shape,recipe:'first',boss:false});
- withoutAir(s);const moves=clock?TENTHS:MOVES;
+ // Five colors at every height of the office: more falls into place, and the steps hold for every stage.
+ s.level=1;withoutAir(s);s.level=n*10;const moves=clock?TENTHS:MOVES;
  return Object.assign(s,{bonus:n,partner:0,charge:0,uses:0,moves,initialMoves:clock?TENTHS:CALM,goals:[{kind:'color',c:t.c,total:GOAL,done:0}]});
 }
 

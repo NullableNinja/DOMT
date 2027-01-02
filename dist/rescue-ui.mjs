@@ -134,7 +134,7 @@ export function rescueIntro(s){
  const t=sceneOf(s.bonus),clock=clocked(s);
  if(s.turn)return title('Rescue · '+t.name,t.friend+' is waiting')+face(s,'thoughtful')+'<p>'+roomLeft(s)+' to clear, '+(clock?minutes(s.moves)+' left.':s.moves+(s.moves===1?' move left.':' moves left.'))+'</p><button class="primary" data-action="start-board">Keep going</button>';
  return title('Rescue','Help '+t.friend+'!')+face(s,triesOf(s)?'embarrassed':'surprised')+'<p>'+t.stuck+' Clear pieces, and the paper runs off through the gaps.</p>'+(triesOf(s)?'<p class="rs-small">Head start: some of it is gone already.</p>':'')+
-  '<button class="primary" data-action="start-board">Start</button><p class="rs-small">'+(clock?'Three minutes. The clock waits for your first swipe.':BREATHS+' moves. A good match gives one back.')+'</p>'+
+  '<button class="primary" data-action="start-board">Start</button><p class="rs-small">'+(clock?'Three minutes until the cabinet rolls in. The clock waits for your first swipe.':BREATHS+' moves until the cabinet rolls in. A good match gives one back.')+'</p>'+
   '<button class="secondary" data-action="rush-clock">'+(clock?'Play without a clock':'Play with the clock')+'</button>';
 }
 export function rescueResult(s,save,onward,practice=false){
