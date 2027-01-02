@@ -90,7 +90,7 @@ else{
   const table=(name,groups)=>'| '+name+' | Count | Before | Now | Blocks | Ignores | Gap | Smallest gap | Marks blocked | Seconds before | Seconds |\n| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |\n'+
    groups.filter(([,l])=>l.length).map(([n,l])=>'| '+[n,l.length,avg(l,'before_percent')+'%',avg(l,'now_percent')+'%',avg(l,'block_percent')+'%',avg(l,'ignore_percent')+'%',avg(l,'gap'),Math.min(...l.map(r=>r.gap)),avg(l,'blocked_percent')+'%',avg(l,'seconds_before'),avg(l,'median_seconds')].join(' | ')+' |').join('\n');
   const band=(a,b)=>['Levels '+a.toLocaleString('en-US')+'–'+b.toLocaleString('en-US'),rows.filter(r=>r.level>=a&&r.level<=b)];
-  const text=table('Levels',[...[10,20,30,40,50].map(n=>['Level '+n,rows.filter(r=>r.level===n)]),band(60,300),band(301,1000),band(1001,2000),band(2001,3000),band(3001,4000),band(4001,5000),['All',rows]])+'\n\n'+
+  const text=table('Levels',[...[10,20,30,40,50].map(n=>['Level '+n,rows.filter(r=>r.level===n)]),band(60,300),band(301,1000),band(1001,2000),band(2001,3000),band(3001,4000),band(4001,5000),band(5001,6000),band(6001,7000),band(7001,8000),band(8001,9000),band(9001,10000),['All',rows]])+'\n\n'+
    table('Aims at',[...new Set(rows.map(r=>r.aims_at))].sort().map(k=>[k,rows.filter(r=>r.aims_at===k)]))+'\n\n'+
    rows.filter(r=>r.gap<15).length+' of '+rows.length+' bosses show a gap under 15 points. Two samples of '+RUNS+' plays differ by about four points through luck alone.';
   console.log(text);if(process.env.ROWS)console.log(rows.sort((a,b)=>a.gap-b.gap).map(r=>[r.level,r.boss,r.aims_at,r.hp,r.hp_added,r.moves,r.moves_added,r.before_percent,r.now_percent,r.gap,r.blocked_percent,r.blocked_by_luck_percent].join(' ')).slice(0,+process.env.ROWS).join('\n'));
