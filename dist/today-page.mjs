@@ -58,7 +58,7 @@ function ticket(s,x,label,now=''){
 function stampCard(s,draw,day){
  const v=cardView(s,day),list=upcoming(s,day),best=bestSoon(list),fresh=freshStamp();
  return '<article class="ev-card td-stamps"><div class="td-pip"><span aria-hidden="true">'+draw(0)+'</span><p>'+pipToday(s,day)+'</p></div>'+
-  '<ol class="td-days">'+ticket(s,list[0],'Today','now'+(v.stamped?' on':'')+(fresh?' fresh':''))+ticket(s,list[1],list[1].month===list[0].month?'Tomorrow':'New card')+ticket(s,best,'In '+best.away+' stamps')+'</ol>'+
+  '<ol class="td-days">'+ticket(s,list[0],'Today','now'+(v.stamped?' on':'')+(fresh?' fresh':''))+ticket(s,list[1],list[1].month===list[0].month?'Tomorrow':'New card')+ticket(s,best,'In '+(best.away+!v.stamped)+' stamps')+'</ol>'+
   ('<button class="ev-go '+(v.stamped?'plain':'red')+'" data-action="resume">Play level '+s.highest.toLocaleString('en-US')+'</button>')+monthCard(s,day,v)+'</article>';
 }
 // The whole month, folded away. Every slot shows what it pays.

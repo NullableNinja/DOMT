@@ -61,6 +61,8 @@ for(const s of players){
  assert.ok(wins>STICKERS);assert.equal(rows,3);assert.match(todayPage(s,draw,date(12,28)),/24 of 24[^]*The sheet is full/);
  // Cards from before the stickers never count, even when the clock goes back to them.
  const t=make(200,ALL);for(let d=1;d<=31;d++)finishLevel(t,win,0,dayIndex(new Date(2026,9,d)));assert.equal(stickerCount(t),0);assert.equal(t.boosts.prism,0);}
+// "In 7 stamps" counts the one for today until it is there.
+{const s=make(60,{tools:7,shredder:37});assert.match(todayPage(s,draw,date(1,6)),/In 7 stamps/);finishLevel(s,win,0,at(1,6));assert.match(todayPage(s,draw,date(1,6)),/In 6 stamps/);}
 // The Events tab: whoever had it keeps it, and a new player gets it with the first event.
 {for(const h of [13,20,36]){const s=make(h,{tools:7});assert.equal(s.schedule.open.events,2);assert.equal(closedFeature(s,{action:'events'}),null);assert.match(eventsPage(s,draw,date(1,6)),/Case of the Week<\/h3><p>Opens/);assert.deepEqual((await readSave(new Blob([encodeSave(s)]))).schedule,s.schedule)}
  const s=make(1,{});assert.equal(s.schedule.open.events,1);s.highest=20;prepSchedule(s);assert.equal(closedFeature(s,{action:'events'}).id,'shredder');assert.ok(!newsDue(s));s.schedule.open.shredder=37;assert.equal(closedFeature(s,{action:'events'}),null);
