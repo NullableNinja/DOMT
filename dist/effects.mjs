@@ -597,7 +597,8 @@ function collect(f,frame,before){
     const old=before?.goals?.[index];
     const delta=old?g.done-old.done:Infinity;
     if(delta<=0)continue;
-    const goal=f.goals.find(q=>q.kind===g.kind)||f.goals[index];
+    // Two goals can be of one kind, so the goal in the same place comes first.
+    const goal=f.goals[index]?.kind===g.kind?f.goals[index]:f.goals.find(q=>q.kind===g.kind)||f.goals[index];
     if(!goal?.el)continue;
     let indices=[],art=goal.el.firstElementChild,color=gold;
     switch(g.kind){

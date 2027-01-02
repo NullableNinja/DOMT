@@ -148,11 +148,19 @@ if(globalThis.DedicatedWorkerGlobalScope&&globalThis.name==='save-offline'){
  setInterval(()=>postMessage({alive:true}),3000);
  stage(n=>postMessage({n}),save).then(failed=>postMessage({failed}),()=>postMessage({failed:null}));
 }
+// Is the cache answering? Anything but silence counts as yes.
+const answers=()=>within(QUICK,caches.open(cacheID).then(c=>c.match(here))).then(()=>true,e=>e.message!=='no answer');
+// Does a worker own this game? Then its cache may be all there is to play from offline. No answer means hands off.
+const owned=()=>within(QUICK,navigator.serviceWorker.getRegistration(scope)).then(r=>!!(r?.active||r?.waiting||r?.installing),()=>true);
 // A lost cache cannot be read or mended, but it can be thrown away, and a new one of the same name works.
-const replaceLost=()=>within(QUICK,caches.open(cacheID).then(c=>c.match(here))).catch(()=>within(QUICK,caches.delete(cacheID)).catch(()=>{}));
+// One tab at a time, and each looks again when it is its turn: the tab before it may have put a new one there.
+async function replaceLost(){
+ if(await answers())return;
+ const replace=async()=>{if(!await answers()&&!await owned())await within(QUICK,caches.delete(cacheID)).catch(()=>{})};
+ await within(QUICK*6,navigator.locks?navigator.locks.request(prefix+'replace',replace):replace()).catch(()=>{});
+}
 export async function prepare(update){
- const existing=await within(QUICK,navigator.serviceWorker.getRegistration(scope)).catch(()=>null);
- if(!existing?.active&&!existing?.waiting&&!existing?.installing){
+ if(!await owned()){
   // Reclaim abandoned partial downloads only if no worker owns this game.
   await within(QUICK,(async()=>{
    for(const key of await caches.keys())if(key.startsWith(prefix)&&key!==cacheID)await caches.delete(key);
@@ -161,7 +169,7 @@ export async function prepare(update){
  }
  const failed=globalThis.Worker?await helper(update):null;
  if(failed!==null)return failed;
- if(!existing?.active)await replaceLost();
+ await replaceLost();
  return stage(update);
 }
 `);
