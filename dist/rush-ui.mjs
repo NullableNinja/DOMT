@@ -63,7 +63,10 @@ export function createRush(host){
   // Long chains are a present and take no time.
   hold(yes){if(held===yes)return;held=yes;if(on()&&clocked(host.state()))paint(host.state())},
   /* The board moves at nearly twice the pace, and a swipe that waits for it ends every wait at once. */
-  begin(){hurried=false},
+  begin(){hurried=false;waits.clear()},
+  hurried:()=>hurried,
+  // Resolves when somebody swipes on, for what waits for itself, like the first hit of a blast.
+  cut:()=>new Promise(done=>{if(hurried)done();else waits.add(done)}),
   hurry(){hurried=true;for(const go of waits)go();waits.clear()},
   sleep(ms,exact=false){
    const t=!host.motion()?Math.min(ms,20):hurried?0:exact?ms:ms*RATE;

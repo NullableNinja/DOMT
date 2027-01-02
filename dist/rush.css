@@ -21,7 +21,7 @@
 @keyframes ru-pop{0%{transform:scale(1.7)}100%{transform:none}}
 .dk.rush .cell.travels>.piece{transition-duration:.08s!important}
 /* One number to look at: pieces. The points of a level would be a second one. */
-.dk.rush :is(.dk-score,.pts){display:none}
+.dk.rush :is(.dk-score,.pts,.praise small){display:none}
 .dk.rush .dk-line{background:none;box-shadow:none}
 #modal .sh-sheet.rush-dialog{padding:18px 18px 20px}
 /* A clock that stands still shows no board to think about. */
@@ -37,7 +37,7 @@ body.covered .dk.rush.begun .board{visibility:hidden}
 .ru-prizes b{font:900 22px/1 var(--title-font);color:inherit}
 .ru-prizes small{grid-column:1/-1;text-align:center;font:800 13px/1.3 var(--copy-font);color:#6b4d2c}
 .ru-prizes .on{background:#cdeeda;box-shadow:0 3px 0 #58a981}
-#modal .ru-small{margin:12px 0 0;text-align:center;font-size:14px}
+#modal .sh-sheet .ru-small{margin:16px 0 0;text-align:center;font-size:14px}
 #modal .ru-best{margin:0 0 10px;font-weight:800}
 .ru-end{position:relative;text-align:center}.ru-end .dk-earned{display:inline-flex}
 @media(max-height:760px) and (max-aspect-ratio:1/1){

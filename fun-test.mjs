@@ -12,11 +12,11 @@ import {encodeSave,readSave} from './dist/transfer.mjs';
 import {describeGoals,scenarioName} from './dist/objectives.mjs';
 import {jobOf,clutter,variety} from './fun-levels.mjs';
 
-// Levels 1,001–3,000 are exactly as they were before 301–1,000 were dealt again. Bosses are compared by their plain sheet: the
+// Levels 2,001–3,000 are exactly as they were before the two thousands in front of them were dealt again. Bosses are compared by their plain sheet: the
 // marks, and the health and moves that go with them, come on top (tune-bosses.mjs).
 const plainSheet=n=>{const s=makeLevel(n,0,{tune:false});delete s.aims;return s};
 const digest=(from,to)=>{const h=createHash('sha256');for(let n=from;n<=to;n++)h.update(JSON.stringify(plainSheet(n)));return h.digest('hex')};
-assert.equal(digest(1001,3000),'36cdc1ca22fca1ef4593ab2a8eae74cfb9c9c605c54e20d656b573d4f7d4bbc4');
+assert.equal(digest(2001,3000),'2f94ddd1a81e97bf73ffb42539328de1d59b17f0a2a07b2d33d9cf550c137a12');
 // Variants, dailies and the board lab never see the color orders.
 assert.ok(!RECIPES.some(r=>r.id.startsWith('order-')));
 

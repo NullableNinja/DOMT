@@ -22,7 +22,7 @@ assert.deepEqual(now.groups.map(g=>[g.key,g.levels,g.starts]),[['peak 101–300'
 const about=plan(),peaks=now.types.find(t=>t.key==='peak 11–40');
 assert.ok(Math.abs(peaks.sim-(600*about(39).win+300*about(29).win)/900)<1e-9);assert.ok(Math.abs(peaks.win-240/900)<1e-9);assert.match(report(now),/peak 11–40 \|.*harder than planned/);
 assert.equal(now.types.find(t=>t.key==='peak 2001–3000').sim,about(2999).win);
-assert.equal(about(1500).win,null);assert.equal(about(1500).kind,'boss');assert.equal(spanOf(4000),'3001+');
+assert.equal(about(3500).win,null);assert.equal(about(3500).kind,'boss');assert.ok(about(1500).win>.5);assert.equal(spanOf(4000),'3001+');
 // Every shape the SQL editor may save.
 for(const x of [rows,[{levels:rows}],[{levels:JSON.stringify(rows)}],{levels:rows}])assert.equal(rowsOf(JSON.stringify(x)).length,rows.length);
 assert.deepEqual(rowsOf('[{"levels":null}]'),[]);assert.match(report(analyse([])),/Nothing to rank yet/);assert.match(report(analyse([row(5)])),/Nothing to rank yet/);

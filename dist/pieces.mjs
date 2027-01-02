@@ -64,11 +64,13 @@ const seen=(s,i)=>{const t=s?.tiles[i];return t?[t.c,t.p||'',t.cargo?1:0,t.gilde
 // Is the piece that belongs on space i still on its way, so that a finger there means another one?
 export const inAir=(shown,i,now)=>{const d=shown?.drops?.by.get(i);return !!d&&now-shown.at<d.near};
 const stirs=(f,i)=>!!(f.falling?.some(x=>x.i===i)||f.created?.includes(i)||f.kind==='clear'&&f.indices?.includes(i)||f.kind==='shuffle'||f.kind==='book');
-export function aheadFits(turn,shown,a,b,{was=shown.state,now=Infinity,legal=()=>true}={}){
+// `loose` is for a board against the clock: pieces may still fall or change on the way, as long as the same
+// two lie there again when it rests.
+export function aheadFits(turn,shown,a,b,{was=shown.state,now=Infinity,loose=false,legal=()=>true}={}){
  const at=turn.frames.findIndex(f=>f.state===shown.state),rest=turn.frames.slice(at+1);
  return [a,b].every(i=>{
   const face=seen(shown.state,i);
-  return face!==null&&seen(was,i)===face&&!inAir(shown,i,now)&&rest.every(f=>!stirs(f,i)&&seen(f.state,i)===face)&&seen(turn.next,i)===face;
+  return face!==null&&seen(was,i)===face&&(loose||!inAir(shown,i,now)&&rest.every(f=>!stirs(f,i)&&seen(f.state,i)===face))&&seen(turn.next,i)===face;
  })&&legal();
 }
 // A finger that came down while the last move still played, and swipes now that the board is free.

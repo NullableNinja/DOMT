@@ -132,6 +132,23 @@ export function hitMail(s,set,direct,chain){
  });
  return safe;
 }
+// Two letters never share a space, except in the tray, where both are filed. This one goes to the nearest free space above, or below if the lane is full.
+function makeRoom(s,k){
+ const c=s.concept,taken=i=>c.spots.some((j,o)=>o!==k&&!c.home[o]&&i===j);
+ if(c.home[k]||!taken(c.spots[k])||!above(s,c.spots[k]))return;
+ const top=laneTop(s,c.spots[k]);let i=c.spots[k];
+ while(i>=top&&taken(i))i-=s.n;
+ if(i<top)for(i=top;taken(i);)i+=s.n;
+ if(s.mask[i]&&above(s,i))c.spots[k]=i;
+}
+// Until version 2.9.3 a cascade could leave two letters on one space, and no copy of such a save could be made or
+// read. Takes them apart. The board may come from a file nobody has checked yet.
+export function mendMail(s){
+ const c=s.concept;
+ if(c?.id!=='letters'||!Number.isSafeInteger(s.n)||s.n<4||!Array.isArray(c.spots)||c.spots.length>3||!Array.isArray(c.home)||!Array.isArray(s.mask)||
+  !c.spots.every(i=>Number.isSafeInteger(i)&&i>=0&&s.mask[i]===true))return;
+ c.spots.forEach((_,k)=>makeRoom(s,k));
+}
 // Remember which piece each letter is riding before gravity moves it.
 export const riders=s=>s.concept?.id==='letters'?s.concept.spots.map(i=>s.tiles[i]):null;
 export function landMail(s,ride){
@@ -146,6 +163,9 @@ export function landMail(s,ride){
   while(c.spots.some((j,o)=>o!==k&&!c.home[o]&&i===j)&&s.mask[i+s.n])i+=s.n;
   c.spots[k]=i;note(s,[i],'Matched! Back to the top.');
  }
+ // A cascade may take the very piece under a letter. The letter waits where it is, unless another one just landed there.
+ const waits=k=>!ride[k]||!s.tiles.includes(ride[k]);
+ c.spots.map((_,k)=>k).sort((a,b)=>waits(b)-waits(a)).forEach(k=>makeRoom(s,k));
  const filed=c.spots.map((i,k)=>k).filter(k=>!c.home[k]&&!above(s,c.spots[k])&&!up.includes(k));
  for(const k of filed){c.home[k]=true;g.done++}
  if(filed.length)note(s,filed.map(k=>c.spots[k]),filed.length>1?plural(filed.length,'letter')+' filed!':'Letter filed!');

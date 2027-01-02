@@ -97,7 +97,7 @@ for(const clock of [true,false]){
  const untouched=save(36,{bonus:bonusBoard(3)});assert.ok(rescueHere(untouched,3));}
 /* On the way: offered after level 35, and never in the way. */
 {const s=save(36),x=nextStop(s);assert.equal(x.kind,'bonus');assert.equal(x.id,3);assert.ok(x.rescue&&!x.rush);assert.match(stageOffer(x),/Help Memo!/);assert.match(stopsHTML(s,3,()=>''),/RESCUE/);skipStop(s);assert.equal(nextStop(s).kind,'level');
- assert.ok(nextStop(save(26)).rush);assert.ok(!nextStop(save(16)).rush&&!nextStop(save(16)).rescue)}
+ assert.ok(nextStop(save(46)).rush);assert.ok(!nextStop(save(16)).rush&&!nextStop(save(16)).rescue)}
 assert.ok(stampArt(3,812).includes('postage'));
 for(const s of [rescueBoard(3),rescueBoard(3,{clock:false}),rescueBoard(3,{tries:1})]){assert.match(rescueIntro(s),/Help Memo!/);assert.match(roomMarkup(s),/rs-cabinet/)}
 
