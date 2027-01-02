@@ -159,3 +159,6 @@ html:not(.large) :is(.dk-open,.dk-shut){display:none}
 /* A swipe made while the board is still busy has been noted. The piece waits a little above the paper. */
 #app .dk .board .cell.noted>.piece{scale:1.12;translate:0 -4%;filter:drop-shadow(0 4px 3px #1c0d1899)}
 #app .dk .board .cell.noted{z-index:6}
+
+/* New pieces come in from behind the edge of the board, never over the goals. See fall.mjs. */
+#app .dk .board.fl-on{overflow:hidden;overflow:clip;overflow-clip-margin:3px}
