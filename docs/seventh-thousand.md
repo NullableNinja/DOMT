@@ -151,7 +151,7 @@ Boards where the obstacles always finish last felt worse to somebody who played 
 
 `MEND=6` cures a board in this order, and the first thing that helps wins:
 
-1. About one obstacle in six may stay (`spare`, an `s` after the number in `dist/draft-budgets.mjs`). Twelve on the board, and any ten will do.
+1. About one obstacle in six may stay (`spare`, an `s` after the number in `dist/draft-budgets.mjs`). Twelve on the board, and any ten will do. Only one kind is the job then (`only`, an `!` behind the kind). The rest is in the way and counts for nothing, because the card has one picture.
 2. Five colors instead of six.
 3. More pieces to collect, so that there is work left beside the last obstacle.
 4. More obstacles, or a second kind that goes quickly.
@@ -161,7 +161,7 @@ Deliveries need the whole fall of the board, so boards with them ask for more pi
 
 Six older rules did not care about a coworker's skill: roller, points, pulp, headline, timetable and plate. All 33 boards with them ask for a few obstacles too, so a skill always has something to do.
 
-The measures above are for the 696 plain cases. A rule's own goal is counted in drafts or notes, and each of those takes several moves, so the 204 quick puzzles are left out.
+The measures above are for the 696 plain cases. A rule's own goal is counted in drafts or notes, and each of those takes several moves, so the 204 quick puzzles are left out. A parcel that came lower counts as progress, as in `goal-pace.mjs`.
 
 ### Modes of the tuner
 
@@ -169,6 +169,7 @@ The measures above are for the 696 plain cases. A rule's own goal is counted in 
 | --- | --- |
 | `MOVES=n` | Keeps the deal and chooses the moves again, with new players |
 | `MEND=n` | Cures a dull ending, with up to n other deals |
+| `ONE=n` | Makes one kind of obstacle the job and chooses the moves again, with players from n on |
 | `FIX=1` | Puts a few obstacles beside an older rule |
 | `ENDS=n` | Plays the boards as they ship and measures the endings |
 | `PROOF=n` | Wins without help, with a coworker and a power, and with each power alone |
