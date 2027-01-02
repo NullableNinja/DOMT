@@ -38,12 +38,12 @@ const VERB={color:'Collect',obstacles:'Clear',seams:'Cut',restore:'Mend',cargo:'
 const due=(s,g)=>s.turn||g.kind==='boss'?remaining(g):g.total;
 const moves=n=>'in '+n+' move'+(n===1?'':'s');
 // A routine level opens on the board itself. One banner, no popup.
-export function openingCall(s,goals,goalArt,note=''){
+export function openingCall(s,goals,goalArt,note='',row=''){
  const todo=goals.filter(g=>remaining(g)>0),one=todo.length===1?todo[0]:null;
  const label=todo.map(g=>g.text).join(', ')+' '+moves(s.moves);
  const body=one?.kind==='concept'?'<span class="dk-call-art">'+goalArt(s,one)+'</span><span class="dk-call-copy"><b>'+one.text+'</b><b>'+moves(s.moves)+'</b></span>':one?'<span class="dk-call-art">'+goalArt(s,one)+'</span><span class="dk-call-copy"><b>'+(VERB[one.kind]||'Clear')+'</b><strong>'+due(s,one)+'</strong><b>'+(one.kind==='boss'?'HP ':'')+moves(s.moves)+'</b></span>':
   '<span class="dk-call-copy"><span class="dk-call-many">'+todo.map(g=>'<span><span class="dk-call-art">'+goalArt(s,g)+'</span><strong>'+due(s,g)+'</strong></span>').join('')+'</span><b>'+moves(s.moves)+'</b></span>';
- return '<button class="dk-call" data-action="start-board" aria-label="'+label+'. Start now"><span class="dk-call-sheet">'+body+'</span><span class="dk-call-tap">'+(note||'Tap to start now')+'</span></button>';
+ return '<button class="dk-call" data-action="start-board" aria-label="'+label+'. Start now">'+row+'<span class="dk-call-sheet">'+body+'</span><span class="dk-call-tap">'+(note||'Tap to start now')+'</span></button>';
 }
 const only=new Set(['laminate','glue','staple','ink','wax','slime','frost','crease','memo','payroll','spotlight','carbon','blackout','bubble','magnet','docket']);
 const beside=new Set(['tape','audit','elementseal','cabinet','archivebox','desk']);

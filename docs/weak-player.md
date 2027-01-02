@@ -20,4 +20,6 @@ Results are within three or four points, 800 to 1,200 careers each.
 
 **Tough files and twins (2.9.3).** A Tough file should be harder than the ordinary levels of its world. 59 and 129 were not, so they lost moves: 19 to 17 and 14 to 13. Two more off 129 would leave a player without powers below 50%. Full careers give the weaker player 77% and 82%, the weakest 61% and 63%. 43 was colors and tape like 42 and 44, and is now tape and two parcels. 48 asked for the same two colors as 46, and now wants one color and two parcels. They play at 89% and 88% for the weaker player.
 
-The table shows the levels as they are in 2.9.3.
+**The big bosses (after 2.9.3).** With characters of their own 50, 100, 150, 200, 250 and 300 are won at the first try by the weaker player in 75%, 85%, 72%, 81%, 82% and 82%, by the weakest in 63%, 65%, 48%, 62%, 60% and 58%. 100, 150 and 300 were the hard ones before, with 73%, 64% and 66%. See [big-bosses.md](big-bosses.md).
+
+The table shows the levels as they are in 2.9.3, with the big bosses of the release after it.

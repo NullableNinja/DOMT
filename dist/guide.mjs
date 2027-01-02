@@ -15,6 +15,7 @@ import {conceptLabel} from './futures.mjs';
 import {skillTold} from './crew.mjs';
 import {COMP,BOSSES} from './office.mjs';
 import {litTiles,ballArt} from './ball.mjs';
+import {shownRow} from './streak.mjs';
 import {MOVE_PACK} from './spend.mjs';
 import {marksOn} from './marks.mjs';
 import {markRow} from './boss-marks.mjs';
@@ -74,10 +75,11 @@ export function boardSheet(s,b){
 /* ---- The rest of the screen ---- */
 const badge=n=>n==='∞'?' Practice has no limit.':n===0?' You have none left.':' The number is how many you have.';
 // `tools` are the desk tools with their descriptions. Null when there is nothing to say.
-export const HOLDS='.sc-ball,.dk-mate,.dk-tool,.dk-hint:not(.dk-open,.dk-shut),.dk-more,.dk-purse,.cw-count,.pz-pal,.dk-score,.moves,.targets,.board-info';
+export const HOLDS='.sc-ball,.dk-top>.st-tag,.dk-mate,.dk-tool,.dk-hint:not(.dk-open,.dk-shut),.dk-more,.dk-purse,.cw-count,.pz-pal,.dk-score,.moves,.targets,.board-info';
 export function controlInfo(el,s,b,{tools=[],practice=false}={}){
  const is=x=>el.matches(x),a=el.dataset.action;
- if(is('.sc-ball')){const n=litTiles(s);return {name:'Win streak',text:n>=10?'Super Confetti is on. Keep winning new levels to keep it.':'The number is your wins in a row: 5 start you with a Rocket, 10 bring Super Confetti.',art:ballArt(n)}}
+ if(is('.sc-ball')){const n=litTiles(s);return {name:'Wins in a row',text:(shownRow(s)?'The number counts them. ':'')+'The lit tiles are your start: 5 bring a Rocket, 10 Super Confetti.',art:ballArt(n)}}
+ if(is('.st-tag'))return {name:'Wins in a row',text:'New levels you have won one after the other.'}
  if(is('.dk-mate')){
   return skillTold(b);
  }
@@ -91,7 +93,7 @@ export function controlInfo(el,s,b,{tools=[],practice=false}={}){
  if(is('.cw-count')){const v=caseView(s);return {name:cap(v.story.many),text:'Found on this level. This week you have '+v.n.toLocaleString('en-US')+(v.done?'.':' of '+v.need.toLocaleString('en-US')+' for the next prize.'),art:itemArt(v.story.id)}}
  if(is('.pz-pal')){const p=company(s);return p&&{name:p.name,text:friendship(s,p.id)+'. Keeps you company and never changes a level. Tap to say hello.'}}
  if(is('.dk-score'))return {name:'Score',text:'Bigger matches and chains score more. Your best one is kept.'};
- if(is('.moves'))return {name:'Moves',text:(b.free?'Your next '+(b.free>1?b.free+' moves are':'move is')+' free. ':'')+'Swaps you have left. Finish with some to spare for more stars.'};
+ if(is('.moves'))return {name:'Moves',text:(b.free?'Your next '+(b.free>1?b.free+' moves are':'move is')+' free. ':'')+'Swaps you have left. Finish with some to spare for more stars. The first time you win a level, each one also pays a coin.'};
  if(is('.targets'))return b.boss!==null?{name:BOSSES[b.boss].name,text:'Every piece you clear does damage. Next: '+attackText(b)}:{name:'Level goals',text:'Finish these before your moves run out. Tap for details.'};
  if(el.querySelector('.seal-line'))return {name:'Gold seal',text:'An extra goal. Skip it if you like, or win with it done for 20 coins.'};
  if(is('.board-info'))return {name:'This board',text:'Something here works differently. Tap to read how.'};

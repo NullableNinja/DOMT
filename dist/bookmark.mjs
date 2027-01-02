@@ -5,6 +5,7 @@
 //   {d: last day here, n: days here (2 is "more than one"), h: day the Next line was last shown,
 //    g: days away when a bookmark is waiting, a: times asked about Safari, ad: day it last asked}
 // If it is missing, broken or from the future, nothing shows and a fresh one is written.
+import {comma} from './numbers.mjs';
 import {storySoFar} from './redline-story.mjs';
 import {chaptersDone} from './progress.mjs';
 import {pageLine} from './book.mjs';
@@ -15,7 +16,7 @@ import {TEASERS} from './teasers.mjs';
 import {isOpen} from './schedule.mjs';
 
 export const AWAY=3,GREET=5,LONG=7,ASKS=2,REST=7;
-const count=n=>n.toLocaleString('en-US');
+const count=comma;
 const levels=n=>count(n)+(n===1?' level':' levels');
 const whole=(n,hi=1e6)=>Number.isSafeInteger(n)&&n>=0&&n<=hi;
 const valid=r=>!!r&&typeof r==='object'&&!Array.isArray(r)&&whole(r.d)&&r.d>0&&whole(r.n,2)&&r.n>0&&whole(r.h)&&whole(r.g)&&whole(r.a,ASKS)&&whole(r.ad);
