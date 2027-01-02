@@ -2,7 +2,7 @@
 // what is wrong with each: words under a button, things past the edge of the screen or out of their own
 // paper, things on top of each other. Also compares the tab bar and the top buttons between tabs.
 //
-//   node tools/check-dialogs.cjs                 everything (about ten minutes on a quiet machine)
+//   node tools/check-dialogs.cjs                 everything (about fifteen minutes on a quiet machine)
 //   node tools/check-dialogs.cjs --part 2/4      a quarter of it
 //   node tools/check-dialogs.cjs --only bring    groups or dialogs whose name has this in it
 //   ... --shots <folder>                         a picture of each fault
@@ -15,7 +15,7 @@ const fs=require('fs'),path=require('path'),http=require('http');
 let chromium;try{({chromium}=require('playwright'))}catch{({chromium}=require('/opt/node22/lib/node_modules/playwright'))}
 const arg=k=>{const i=process.argv.indexOf('--'+k);return i<0?null:process.argv[i+1]},has=k=>process.argv.includes('--'+k);
 const DIST=path.resolve(arg('dist')||path.join(__dirname,'../dist')),SHOTS=arg('shots'),THEME=arg('theme')||'dark';
-const SIZES=(arg('sizes')||'320x568,375x667,393x852,568x320,740x360,852x393').split(',').map(x=>x.split('x').map(Number));
+const SIZES=(arg('sizes')||'320x568,360x640,375x667,393x852,412x915,568x320,740x360,852x393,932x430').split(',').map(x=>x.split('x').map(Number));
 const TYPE={html:'text/html',css:'text/css',mjs:'text/javascript',js:'text/javascript',webp:'image/webp',png:'image/png',svg:'image/svg+xml',woff2:'font/woff2',webmanifest:'application/json'};
 
 // The page gets two things the game does not have: a way to run a line inside app.mjs, and a list of the
@@ -45,11 +45,11 @@ const LOOKS=[
  ['menus',136,{pets,coins:9000},[
   ['settings',act('settings')],['help',act('help')],['install','showInstall()'],['cloud','openCloud()'],['saves','savePanel()'],['lost-place','chooseCheckpoint()'],
   ['lost-place-2','chooseCheckpoint();$("resumeLevel").value=900;reviewLevel()'],['start-over',act('reset-confirm')],['safe-card','modal(safeCard(save),true,"sync-dialog")'],['ask-card','modal(askCard(save,navigator.userAgent),true,"sync-dialog")'],
-  ['restore','{pendingSave=null;const list=vault.copies();if(list.length)reviewCopy(0);else savePanel()}'],['import','savePanel();reviewSave(new Blob([JSON.stringify(save)]))',600],
+  ['restore','{pendingSave=null;const list=vault.copies();if(list.length)reviewCopy(0);else savePanel()}'],['import','savePanel();{const x=encodeSave(save);await reviewSave(new Blob([typeof x==="string"?x:JSON.stringify(x)]))}',600],
   ['stop-card',act('map-stop',{level:134})],['stop-boss',act('map-stop',{level:130})],['worlds',act('map-worlds')],['coming','modal(laterCard(save,(await __mod("schedule")).SCHEDULE.find(f=>f.id==="staff"),creature,""),false,"dk-dialog")'],
   ['jump','openJump()'],['mix','pairGuide()'],['field-guide','openRules()'],['field-guide-all','openRules(true)'],['plans',act('roadmap')],['ball','aboutStreak()'],['punch','openPunch()'],['cocoa','const {cupSheet}=await __mod("cocoa-ui");modal(cupSheet(save),true,"co-dialog")'],['cocoa-news','const {cupSheet}=await __mod("cocoa-ui");modal(cupSheet(save,true),false,"co-dialog")']]],
  ['staff',136,{pets,coins:9000},[
-  ['coworker',act('coworker',{id:2})],['coworker-locked',act('coworker',{id:20})],['coworker-pip',act('coworker',{id:0})],['gems',act('pets')+act('pet-gems')],['pet-story',act('pets')+act('pet',{id:'tack'})+act('pet-story',{page:0})]]],
+  ['coworker',act('coworker',{id:2})],['coworker-locked',act('coworker',{id:20})],['coworker-pip',act('coworker',{id:0})],['coworker-rank-20','save.companions[2]=20;'+act('coworker',{id:2})+'save.companions[2]=1;'],['coworker-rank-9','save.companions[1]=9;'+act('coworker',{id:1})+'save.companions[1]=2;'],['gems',act('pets')+act('pet-gems')],['pet-story',act('pets')+act('pet',{id:'tack'})+act('pet-story',{page:0})]]],
  ['shop',136,{pets,coins:9000},[
   ['ware-paper',act('window',{id:'papers'})+CARD(1)],['ware-tower','openWare("tower")'],['ware-tool',act('window',{id:'effects'})+CARD(1)],['ware-outfit',act('window',{id:'outfits'})+CARD(2)],['tools-on-board',level(136)+';busy=false;closeModal();openShop()']]],
  ['books',136,{pets,coins:9000},[
@@ -101,7 +101,7 @@ function audit(){
  const soft=(e,y=0)=>{if(y>fade())return true;for(let p=e;p&&p!==m;p=p.parentElement){const c=getComputedStyle(p);if(c.position==='sticky'&&/gradient/.test((p.matches('button')?'':c.backgroundImage)+(getComputedStyle(p,'::before').content!=='none'?getComputedStyle(p,'::before').backgroundImage:'')))return true}return false};
  const rollers=[m,...d.querySelectorAll('*'),d].filter(e=>/auto|scroll/.test(getComputedStyle(e).overflowY)&&e.scrollHeight>e.clientHeight+2&&e.clientHeight>40);
  const was=rollers.map(e=>e.scrollTop),places=rollers.length?[0,.5,1]:[0];
- const pics='.dk-star,.dk-tag,.goalicon,.tb-portrait,.pay-coin';
+ const pics='.dk-star,.dk-tag,.goalicon,.tb-portrait,.pay-coin,.rk-pin';
  for(const at of places){
   rollers.forEach(e=>e.scrollTop=(e.scrollHeight-e.clientHeight)*at);if(at===1)m.classList.remove('cut');
   for(const w of words)for(const r of lines(w)){
@@ -113,6 +113,8 @@ function audit(){
     if(!top||top.contains(w.e)||w.e.contains(top)||soft(top,y))continue;
     if(!m.contains(top)){say('under something else',w.t+'  <  '+name(top));continue}
     const b=top.closest('button,a')||top;if(b.contains(w.e))continue;
+    // The picture of a pet or a coworker stands in a square that is mostly clear.
+    const pal=top.closest('.creature,.pet')?.getBoundingClientRect();if(pal&&Math.min(x-pal.left,pal.right-x)<pal.width*.24)continue;
     // A see-through box on top of words hides nothing.
     const c=getComputedStyle(top);if(!b.matches('button,a')&&clear(c.backgroundColor)&&c.backgroundImage==='none'&&!top.closest('svg,img')&&!short(top.innerText||''))continue;
     // Cut by its own scrolling box: that is how scrolling looks.
@@ -120,6 +122,10 @@ function audit(){
     say(b.matches('button,a')?'under a button':'under something',w.t+'  <  '+name(b));
    }
   }
+  // Small notes that fly in over a result: they may cover the picture, not the words or the buttons.
+  if(at===0)for(const e of document.querySelectorAll('.fg-moment,.cw-moment')){const q=e.getBoundingClientRect();if(!shown(e))continue;const over=(r,t)=>{if(Math.min(r.right,q.right)-Math.max(r.left,q.left)>4&&Math.min(r.bottom,q.bottom)-Math.max(r.top,q.top)>4)say('under a flying note',t+'  <  '+name(e))};for(const w of words)for(const r of lines(w))over(r,w.t);for(const b of d.querySelectorAll('button'))if(shown(b))over(b.getBoundingClientRect(),name(b))}
+  // A picture or a little board belongs inside its paper.
+  if(at===0)for(const e of d.querySelectorAll('.dk-mini-board,.dk-steps,.dk-exhibit,.cl-case,.rk-ring,.rk-pin')){if(!shown(e))continue;const r=e.getBoundingClientRect(),q=e.closest('.dk-sheet')?.getBoundingClientRect();if(r.top<-1||r.left<-1||r.right>W+1)say('picture off the screen',name(e));else if(q&&(r.top<q.top-1||r.bottom>q.bottom+1))say('picture out of its paper',name(e))}
   if(at===0){
    for(const e of d.querySelectorAll(pics)){if(!shown(e))continue;const r=e.getBoundingClientRect(),x=(r.left+r.right)/2,y=(r.top+r.bottom)/2;if(y<0||y>H)continue;const top=document.elementFromPoint(x,y);if(top&&!e.contains(top)&&!top.contains(e)&&!soft(top,y)&&getComputedStyle(top).backgroundColor!=='rgba(0, 0, 0, 0)')say('picture covered','.'+e.className+'  <  '+name(top.closest('button')||top))}
    for(const e of d.querySelectorAll('button,a,input,select')){if(!shown(e))continue;const r=e.getBoundingClientRect();if(r.width<2)continue;if(r.right>W+1||r.left<-1)say('button off the screen',name(e))}
@@ -160,7 +166,7 @@ function frame(){
  await new Promise(ok=>server.listen(0,'127.0.0.1',ok));const URL='http://127.0.0.1:'+server.address().port+'/';
  const only=arg('only'),[k,of]=(arg('part')||'1/1').split('/').map(Number);
  let looks=LOOKS.map(x=>[...x]);
- if(only)looks=looks.map(([g,...x])=>[g,x[0],x[1],g.includes(only)?x[2]:x[2].filter(y=>y[0].includes(only)||y[2]==='same')]).filter(x=>x[3].length);
+ if(only)looks=looks.map(([g,...x])=>only.startsWith('feature-')?[g,x[0],x[1],x[2].filter(y=>y[0]==='features')]:[g,x[0],x[1],g.includes(only)?x[2]:x[2].filter((y,i,all)=>{const next=all.slice(i+1).findIndex(z=>z[2]!=='same'),own=all.slice(i,next<0?all.length:i+1+next);return y[0].includes(only)||y[2]==='same'&&own[0]===y&&(y[0].includes(only)||all.slice(i+1).some(z=>z[2]==='same'&&z[0].includes(only)))||y[2]!=='same'&&own.some(z=>z[0].includes(only))})]).filter(x=>x[3].some(y=>x[0].includes(only)||y[0].includes(only)||y[0]==='features'));
  else if(of>1)looks=looks.filter((x,i)=>i%of===k-1);
  if(SHOTS)fs.mkdirSync(SHOTS,{recursive:true});
  const b=await chromium.launch(),reached=new Set(),faults=new Map(),trouble=[];let count=0;
@@ -188,11 +194,11 @@ function frame(){
    try{
     if(how==='each-feature'){
      const ids=await p.evaluate(()=>__run('return (await __mod("schedule")).SCHEDULE.map(f=>f.id)'));
-     for(const id of ids){await p.evaluate(id=>__run('modal(introCard(save,(await __mod("schedule")).SCHEDULE.find(f=>f.id==="'+id+'"),creature,""),false,"dk-dialog")'),id);await look(p,'feature-'+id)}
+     for(const id of ids){if(only?.startsWith('feature-')&&only!=='feature-'+id)continue;await p.evaluate(id=>__run('modal(introCard(save,(await __mod("schedule")).SCHEDULE.find(f=>f.id==="'+id+'"),creature,""),false,"dk-dialog")'),id);await look(p,'feature-'+id)}
      continue;
     }
     if(how!=='same')await p.evaluate(()=>__run('busy=false;booster=null;returnBrief=backToResult=false;closeModal()'));
-    await p.evaluate(c=>__run(c),code);if(typeof how==='number')await p.waitForTimeout(how);
+    await p.evaluate(()=>document.querySelectorAll('.fg-moment,.cw-moment').forEach(e=>e.remove()));await p.evaluate(c=>__run(c),code);if(typeof how==='number')await p.waitForTimeout(how);
     if(!only||group.includes(only)||name.includes(only))await look(p,name);
    }catch(e){trouble.push(name+': '+e.message.split('\n')[0])}
   }

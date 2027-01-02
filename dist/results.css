@@ -137,3 +137,4 @@
 .large #modal .world-dialog{zoom:1}
 /* The pet stands beside the stamp, not on its last letter. */
 @media(max-aspect-ratio:1/1){#modal .dk-folder:has(>.pz-by)>.dk-stamp{width:min(300px,100% - 84px);align-self:flex-start}}
+@media(max-height:760px) and (max-aspect-ratio:1/1){#modal .dk-folder:has(>.pz-by)>.dk-stamp{padding:25px 4px 16px;font-size:calc(min(30px,8vw)/var(--z,1));white-space:nowrap}#modal .dk-folder:has(>.pz-by)>.dk-stamp br{display:none}}
