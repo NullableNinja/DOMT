@@ -1,6 +1,31 @@
 # The Night Train · Cases 4,001–5,000
 
-A hundred chapters, twenty new silhouettes and four rules about a train on no timetable. All 1,000 cases are measured and the volume is open.
+A hundred chapters, seventeen new silhouettes and four rules about a train on no timetable. All 1,000 cases are measured and the volume is open.
+
+## In short
+
+![Four typical boards: Quiet cars, Points, Timetable and Tunnel](night-train-boards.jpg)
+
+**The story.** The office has been coupled onto the back of a sleeper train, and nobody can say where it goes. Pip and the staff search it car by car, while Redline writes eleven letters to his old friend Blueline and cannot let go of them, so Pip secretly posts them. At 4,500 they reach the cab and find it empty, with a hundred-year-old note: “Back in five minutes. Just seeing a snail across.” The driver is Mr. Puffin, who has been running after his own train ever since, because it never occurred to him to fly. At 5,000 the train stops in a valley nobody has colored in, beside a great wheel that has stopped, and Blueline is on the platform with a sign that says “You’re late.”
+
+**New rules.** Quiet cars start at 4,001, Points at 4,251, Timetable at 4,501 and Tunnel at 4,751.
+
+**Bosses.** A hundred, one every ten levels, all from the cast players already know. Redline returns for 30 reviews, where he reads out his letters. The CEO waits at 4,500 and The Shredder at 5,000. They have 245 to 1,010 hit points and players win 80% of first tries.
+
+**Art still missing.** Each has a code-drawn stand-in, so nothing is broken without it. PNG, in `art-source/train/`. The names are set here; a small loader is still to be written when the first one arrives.
+
+| File | Pixels | Picture | Shown in |
+| --- | --- | --- | --- |
+| `room-junction.png` | 1400 × 700 | The Night Train from the side, engine and nine cars, at a switch | Volumes 86–88, 92, 93 |
+| `room-tunnel.png` | 1400 × 700 | The engine from the front in a tunnel, Smudge’s lantern on it | Volumes 96–99 |
+| `room-cab.png` | 1400 × 700 | The empty cab: seat, lever, tea, and a bare coat hook with the brake behind it | Volumes 90, 91, 95 |
+| `room-valley.png` | 1400 × 700 | The valley and the still wheel, nearly uncolored | Volume 100 |
+| `room-carriage.png` | 1400 × 700 | Our office as a railway car, with chimney, porch and window boxes | Chapters 401 and 500 |
+| `prop-coat.png` | 512 × 512, transparent | The driver’s big blue coat, to lift off the hook | Wherever the coat is a flap |
+| `passenger-awake.png` | 256 × 256, transparent | A head in a nightcap, clear at 24 pixels | Quiet cars boards |
+| `passenger-asleep.png` | 256 × 256, transparent | The same, eyes shut | Quiet cars boards |
+
+Rooms are opaque, and the bottom quarter is floor where characters stand. Three sounds are missing too, each under a second: `train-whistle.mp3`, `train-rails.mp3` and `train-brake.mp3`, in `dist/audio/`. The conductor, Mr. Puffin, Blueline and the five map pages are painted and in the game.
 
 ## The rules
 
@@ -69,6 +94,8 @@ The driver is a puffin called Mr. Puffin. It never occurred to him to fly. The c
 That table flatters the tuning, because the same attempts chose the moves. 200 players who had no say in it won 79.5%. 624 of 1,000 cases were inside their win range and 65 were more than five points outside. Seven cases have been dealt again since: 4,001, and six long boards of 39 to 57 moves that no deal could fix (4,088, 4,265, 4,543, 4,618, 4,886 and 4,978). Those six now have fewer blockers, five colors and 16 to 25 moves. On new players they win 76% to 90%. 4,543 (76.0%) and 4,618 (77.0%) came out just under their range in that check.
 
 **A second tuning that is not in the game.** 450 rows were settled again to sit nearer the middle of their range. Two checks on unseen players put 807 and then 773 of 1,000 inside the win range, with a mean of 81.5% and 11 cases more than five points outside in the second. Most of the other misses are moves left over: about 700 come within three points of that target. 200 players a case cannot tell much beyond 800 from luck. It was never played with coworkers, so the rows that were stay. It is on the branch `claude/train-sim-2` at 921f688.
+
+**Three sheets are copies.** Signal Lamp (from 4,301), Station Clock (4,551) and Platform Bench (4,601) have the same outline as Union Badge, Smudge’s Lantern and Wooden Type. They were planned as new ones. Their boards are measured, so they stay; `late-test.mjs` names them.
 
 Numbers for each case are in [fifth-thousand.csv](fifth-thousand.csv).
 

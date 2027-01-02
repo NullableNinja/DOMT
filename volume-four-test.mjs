@@ -53,7 +53,7 @@ const ready=pressPlans.every(row=>!row.endsWith(' -'));
   console.log(JSON.stringify({length:CAMPAIGN_LENGTH,shapes:SHAPES.length,chapters:CHAPTERS.length,volumes:VOLUMES.length,bonuses:CAMPAIGN_BONUSES,scenes:SCENES.length,hash:h.digest('hex'),finale:makeLevel(4000).finale}));`],{cwd:new URL('.',import.meta.url),encoding:'utf8'}));
  assert.equal(out.hash,open);
  if(!ready)assert.deepEqual({...out,hash:0},{length:3000,shapes:140,chapters:300,volumes:60,bonuses:300,scenes:116,hash:0,finale:false});
- else assert.equal(out.length,4000);
+ else assert.ok(out.length===4000||out.length===5000); // 5,000 once the Night Train is open too.
 }
 console.log('Cases 1–3,000 match the release. The volume is '+(ready?'open.':'closed to players.'));
 
@@ -149,7 +149,8 @@ for(const level of own('roller',8)){
 console.log('Four rules, their drills and tool interactions passed.');
 
 /* Every case in the plan, calibrated or not, can be dealt, saved and won. */
-assert.equal(CAMPAIGN_LENGTH,4000);assert.equal(pressPlans.length,1000);assert.equal(SHAPES.length,160);
+// Totals grow by a volume when the Night Train is open.
+const later=CAMPAIGN_LENGTH/1000-4;assert.ok(later===0||later===1);assert.equal(pressPlans.length,1000);assert.equal(SHAPES.length,160+20*later);
 const mix=c=>[c.recipe,c.shape,c.extra].join('/'),before=new Set(CAMPAIGN.slice(0,3000).map(mix));
 for(let k=3000;k<4000;k++){assert.ok(!before.has(mix(CAMPAIGN[k])),'A sheet, job and extra come back at '+(k+1));before.add(mix(CAMPAIGN[k]))}
 for(let k=3000;k<4000;k+=10)for(const f of ['shape','recipe'])assert.equal(new Set(CAMPAIGN.slice(k,k+10).map(c=>c[f])).size,10,'Repeated '+f+' at '+(k+1));
@@ -249,10 +250,10 @@ for(const level of [3001,3010,3030,3251,3501,3751,3999,4000]){
 console.log('Tampered boards are refused. Endless boards already in play finish unchanged, with level, stars and coins kept.');
 
 /* The story: 20 volumes, 100 chapters, 30 reviews and 100 bonus cases. */
-assert.equal(CHAPTERS.length,400);assert.equal(REGIONS.length,400);assert.equal(VOLUMES.length,80);
-assert.equal(new Set(REGIONS.map(r=>r.name)).size,400,'A chapter title repeats');
-assert.equal(new Set(VOLUMES).size,80,'A volume title repeats');
-const lines=CHAPTERS.slice(300).flatMap((c,k)=>[c.intro,c.third,c.sixth,c.face,c.end].map(text=>[text,301+k]));
+assert.equal(CHAPTERS.length,400+100*later);assert.equal(REGIONS.length,400+100*later);assert.equal(VOLUMES.length,80+20*later);
+assert.equal(new Set(REGIONS.map(r=>r.name)).size,REGIONS.length,'A chapter title repeats');
+assert.equal(new Set(VOLUMES).size,VOLUMES.length,'A volume title repeats');
+const lines=CHAPTERS.slice(300,400).flatMap((c,k)=>[c.intro,c.third,c.sixth,c.face,c.end].map(text=>[text,301+k]));
 assert.equal(new Set(lines.map(x=>x[0])).size,500,'A line repeats');
 for(const [text,chapter] of lines){
  assert.ok(text.length>=12&&text.length<=190,chapter+': '+text);
@@ -272,8 +273,8 @@ for(let i=300;i<400;i++){
  const html=stage(i,()=>'');
  assert.ok(html.includes(REGIONS[i].name));assert.doesNotMatch(html,/undefined|NaN/);seen.add(html.match(/--pt-dye:([^"]+)/)[1]);
 }
-assert.equal(seen.size,20);assert.equal(stage(400,()=>''),'');
-assert.equal(CAMPAIGN_BONUSES,400);
+assert.equal(seen.size,20);assert.equal(stage(REGIONS.length,()=>''),'');
+assert.equal(CAMPAIGN_BONUSES,400+100*later);
 const names=new Set(),save=init({highest:4001,stars:Object.fromEntries(Array.from({length:4000},(_,i)=>[i+1,1])),mode:'bonus',coins:0,stamps:{},boosts:{cut:0,cross:0,prism:0},companions:{0:1},equipped:0,settings:{theme:'dark',musicVolume:40,soundVolume:72}});
 today(save);
 for(let c=1;c<=400;c++){

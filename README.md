@@ -93,7 +93,7 @@ Swipe two neighbors or tap two regular tiles to swap. **Hold a tile and release*
 | 1,001–2,000 | Employee Zero, 100 chapters, 20 new shapes, four new rules, 100 bonus cases and a two-stage finale. |
 | 2,001–3,000 | The Mail Room, 100 chapters, 20 new shapes, four mail rules, 100 bonus cases and the CEO again. |
 | 3,001–4,000 | The Print Shop, 100 chapters, 20 new shapes, four printing rules, 100 bonus cases and a building that folds itself up. |
-| 4,001–5,000 | The Night Train, 100 chapters, 20 new shapes, four train rules, 100 bonus cases and a driver who is running to catch up. |
+| 4,001–5,000 | The Night Train, 100 chapters, 17 new shapes, four train rules, 100 bonus cases and a driver who is running to catch up. |
 | 5,001–10,000 | The long file. Fixed deals in waves of ten with a boss every ten cases and a bonus after each boss. |
 | 10,001 onward | Generated files continue in the same rhythm. |
 

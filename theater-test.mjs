@@ -88,7 +88,7 @@ for(const [i,{node,html,covers,buttons,rewind,note}] of all.entries()){
 }
 assert.equal(volumes.size,REGIONS.length/5);
 assert.equal(wins.size,REGIONS.length);
-assert.equal(props.size,REGIONS.length>300?28:20);
+assert.equal(props.size,REGIONS.length>400?37:REGIONS.length>300?28:20);
 // Offscreen pausing must not reset an open flap.
 const {node,buttons,covers}=all[0];
 document.querySelectorAll=()=>[node];
