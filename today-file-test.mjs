@@ -20,6 +20,8 @@ import {encodeSave,readSave} from './dist/transfer.mjs';
 const draw=i=>'['+i+']',clone=x=>JSON.parse(JSON.stringify(x)),DAY=FIRST_FILE+11;
 const save=(highest=60,x={})=>{const s=init({version:2,coins:0,highest,stars:Object.fromEntries(Array.from({length:highest-1},(_,i)=>[i+1,3])),streak:3,companions:{0:1,5:2},equipped:5,boosts:{cut:3,cross:3,prism:2},settings:{theme:'dark',music:true,sound:true,muted:false,musicVolume:40,soundVolume:72,motion:true,haptic:true},mode:'journey',journey:null,stamps:{},finds:{},seen:{},records:{},certified:{},schedule:{open:{}},...x});prepareExtras(s);prepSchedule(s);return s};
 const solve=b=>{while(b.status==='playing'){const m=suggest(b);b=move(b,m.a,m.b,{record:false}).state}return b};
+// Coins from files alone: a test save also collects medals, 30 each.
+const files=s=>s.coins-30*Object.keys(s.medals).length;
 // Starts the day's file the way the game does.
 const begin=(s,day)=>{const d=today(s,day),b=makeLevel(d.board,d.variant);b.partner=b.charge=b.uses=0;b.day=day;b.initialMoves=b.moves;s.mode='challenge';return s.challenge=b};
 
@@ -48,18 +50,18 @@ assert.ok(FILE_FOLDS.every(f=>['book','tear'].includes(f)));
 
 // The first win pays once. The best result stands. No run of days, and a missed day costs nothing.
 {const s=save(60);s.days={last:DAY-5,run:9,best:12};let b=solve(begin(s,DAY));b.moves=2;b.score=900;
- assert.match(fileCard(s,DAY),/80 coins/);assert.ok(finishBoard(s,b,DAY));assert.equal(b.reward,FILE_PAY);assert.equal(s.coins,80+30*b.medals.length);assert.ok(!finishBoard(s,b,DAY));
+ assert.match(fileCard(s,DAY),/80 coins/);assert.ok(finishBoard(s,b,DAY));assert.equal(b.reward,FILE_PAY);assert.equal(files(s),80);assert.ok(!finishBoard(s,b,DAY));
  assert.deepEqual([s.day.won,s.day.best,s.day.spare],[true,900,2]);assert.deepEqual([s.days.run,s.days.best,s.stats.dailies],[9,12,1]);
  const again=(moves,score)=>{const x=solve(begin(s,DAY));Object.assign(x,{moves,score});finishBoard(s,x,DAY);assert.equal(x.reward,0);return [s.day.spare,s.day.best,x.personalBest]};
  assert.deepEqual(again(1,5000),[2,900,false]);assert.deepEqual(again(2,950),[2,950,true]);assert.deepEqual(again(6,100),[6,100,true]);
- assert.equal(s.coins,80);assert.equal(s.stats.dailies,1);assert.equal(s.streak,3);assert.equal(s.highest,60);
+ assert.equal(files(s),80);assert.equal(s.stats.dailies,1);assert.equal(s.streak,3);assert.equal(s.highest,60);
  const lost=begin(s,DAY);lost.status='lost';finishBoard(s,lost,DAY);assert.equal(s.streak,3);assert.equal(s.day.spare,6);
  assert.match(fileCard(s,DAY),/6 moves to spare.*1 file solved.*Play again/s);assert.match(fileCard(s,DAY),/data-action="pass-send"/);assert.match(fileRow(s,DAY),/6 moves to spare/);
- assert.match(fileWin(s,{...b,medals:[]},'',''),/File 12, filed\..*2 moves to spare\. Your best today is 6/s);
+ assert.match(fileWin(s,{...b,medals:[],personalBest:false},'',''),/File 12, filed\..*2 moves to spare\. Your best today is 6/s);
  for(const h of [fileCard(s,DAY),fileRow(s,DAY),fileWin(s,b,'','')])assert.ok(!/undefined|NaN|null/.test(h));}
 // Midnight passes during a board: it may be finished, pays for its own day once, and leaves the new day alone.
 {const s=save(60);begin(s,DAY);const b=solve(s.challenge),next=clone(today(s,DAY+1));finishBoard(s,b,DAY+1);assert.equal(b.reward,80);assert.equal(s.days.last,DAY);
- assert.deepEqual({...s.day,wins:0},{...next,wins:0});const c=solve(begin(s,DAY+1));finishBoard(s,c,DAY+1);assert.equal(c.reward,80);assert.equal(s.coins,160);
+ assert.deepEqual({...s.day,wins:0},{...next,wins:0});const c=solve(begin(s,DAY+1));finishBoard(s,c,DAY+1);assert.equal(c.reward,80);assert.equal(files(s),160);
  // Already solved before midnight: no second prize. Two days late: nothing.
  const t=save(60);finishBoard(t,solve(begin(t,DAY)),DAY);const d=solve(begin(t,DAY));finishBoard(t,d,DAY+1);assert.equal(d.reward,0);
  const u=save(60),e=solve(begin(u,DAY));finishBoard(u,e,DAY+2);assert.equal(e.reward,0);assert.equal(u.coins,0);assert.ok(!u.day.won)}
@@ -78,7 +80,7 @@ assert.ok(FILE_FOLDS.every(f=>['book','tear'].includes(f)));
 // Excused days are bought back in full, once.
 {const s=save(120,{rewards:{helpers:{slip:[4,1],start:[2,0]}}});assert.match(refundSlips(s),/\+240 coins/);assert.equal(s.coins,240);assert.deepEqual(s.rewards.helpers.slip,[4,4]);assert.equal(refundSlips(s),'');assert.equal(s.coins,240);assert.equal(refundSlips(save(9)),'')}
 // The medal for three of them still comes, and wins from before count.
-{const s=save(60,{stats:{dailies:2},medals:{}});medals(s);finishBoard(s,solve(begin(s,DAY)),DAY);assert.ok(s.challenge.medals.includes('Morning editions')||s.stats.dailies===3)}
+{const s=save(60,{stats:{dailies:2},medals:{}});medals(s);const b=solve(begin(s,DAY));finishBoard(s,b,DAY);assert.ok(b.medals.includes('Morning editions'));assert.equal(s.stats.dailies,3)}
 
 // It opens at level 20 without a card: a row on the punch clock and a card on Events. Nothing asks for it.
 {const s=save(19,{schedule:{open:{card:13}}});assert.ok(!isOpen(s,'file'));assert.equal(closedFeature(s,{action:'start-daily'}).id,'file');s.highest=20;assert.ok(isOpen(s,'file'));assert.equal(closedFeature(s,{action:'start-daily'}),null);assert.notEqual(dueIntro(s)?.id,'file');assert.ok(!JSON.stringify(s.schedule).includes('file'));
@@ -101,7 +103,7 @@ assert.equal(tooEarly(good,DAY),'');assert.equal(tooEarly(good,DAY+300),'');asse
 // What a friend reads before, and both results after.
 {const s=save(60);assert.match(passOffer(s,good,draw,false,DAY),/Same file, same pieces\..*first win pays 80 coins/s);assert.match(passOffer(s,good,draw,false,DAY+4),/From Tuesday, January 12.*Just for fun/s);
  const young=save(1,{stars:{},schedule:{open:{}}}),offer=passOffer(young,good,draw,false,DAY);assert.match(offer,/Swap two neighbors/);assert.match(offer,/Just for fun/);
- const end=(spare,score,who=s,status='won')=>passResult(who,{...passBoard(good),moves:spare,score,status},draw);
+ const end=(spare,score,who=s,status='won')=>passResult({...who,mode:'trial'},{...passBoard(good),moves:spare,score,status},draw);
  assert.match(end(6,10),/You beat it!.*2 moves better/s);assert.match(end(1,99999),/not beaten.*3 moves short/s);assert.match(end(4,5000),/You beat it!.*790 more points/s);assert.match(end(4,4210),/perfect tie/);assert.match(end(0,1,s,'lost'),/Not filed/);
  assert.match(end(6,10),/Send one back/);assert.match(end(6,10,young),/class="dk-go" data-action="pass-start"><span>Start from level 1/);
  // Their own copy of today's file, met through a link, counts and compares.
