@@ -598,7 +598,7 @@ level,kind,rules,moves,plays,win_percent,median_moves_left,left_share_percent,cl
 597,rest,bubble,11,200,96.5,4,30.8,38.3,39.2
 598,show,glue memo bubble cache flap mailbox,17,200,81.0,5,26.3,40.1,82.0
 599,peak,glue memo bubble,16,200,72.0,3,16.7,56.3,81.0
-600,boss,memo mailbox frost,15,400,79.8,5,29.4,34.2,75.4
+600,boss,mailbox memo frost,15,400,81.0,5,29.4,42.6,74.8
 601,opener,slime,27,200,92.0,6,20.7,20.7,90.3
 602,build,ink current,19,200,86.5,4,19.0,45.7,88.3
 603,build,spotlight wind,22,200,81.5,5,20.8,32.5,88.0

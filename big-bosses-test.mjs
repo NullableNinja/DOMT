@@ -1,6 +1,7 @@
 // Each big boss has a character of his own, made from what a player knows. See dist/big-bosses.mjs.
 import assert from 'node:assert/strict';
 import {createToasts} from './dist/toasts.mjs';
+import {CAMPAIGN} from './dist/level-catalog.mjs';
 import {makeLevel,move,legalMoves,suggest,guardianClock,bookFolds,BOSSES} from './dist/engine.mjs';
 import {BIG,bigBoss,beatOf,throwsOf,marksOf,tacticOf} from './dist/big-bosses.mjs';
 import {STYLES,styleOf,openMarks,validAims} from './dist/boss-aim.mjs';
@@ -59,6 +60,9 @@ for(const level of levels){
 assert.equal(levels.filter(l=>BIG[l].throws.flat().includes('crate')).length,1);
 // All other bosses keep the beat and the ways they had.
 for(let l=10;l<=1200;l+=10)if(!BIG[l]){const s=makeLevel(l);assert.equal(bigBoss(s),null);assert.equal(beatOf(s),3);assert.equal(throwsOf(s),null)}
+// His board is not one of the nine before him, nor somebody else's page.
+for(const l of levels){const ten=CAMPAIGN.slice(l-10,l);assert.equal(new Set(ten.map(p=>p.shape)).size,10,l+' repeats a board of his ten');const own=CAMPAIGN[l-1],same=p=>[p.recipe,p.shape,p.extra].join('/')===[own.recipe,own.shape,own.extra].join('/');assert.equal(CAMPAIGN.slice(0,1000).filter(same).length,1,l+' is a page that exists')}
+
 /* ---- What changes at half health is heard out ---- */
 {
  const said=[],jobs=[];let now=0;
