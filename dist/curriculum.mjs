@@ -200,6 +200,9 @@ export function resize({draft,...page},size=0){
  }
  return edit;
 }
+// Past level 300 a parcel, a pocket or a few stitches can be all a board asks for, and it is over in five moves
+// or hangs on one lucky fall. Measured with tune-curve.mjs: these want a color as well.
+const colorToo=new Set([302,306,316,355,356,361,366,385,386,396,411,432,444,448,455,468,483,502,506,511,515,543,566,576,581,583,589,596,621,622,623,649,661,674,683,693,709,719,733,744,762,781,788,792,809,812,828,836,839,862,866,871,876,882,898,905,914,919,939,961,966,969,975,998]);
 // Explicit list of obstacles for the engine, dealt in turns.
 export function setList(set){
  const left={...set},list=[];
@@ -358,6 +361,7 @@ export function drawCurriculum({shapes,recipes,layouts,classic,filed=[],was=[],l
     if(tactic)sheet.tactic=tactic;
    }else{
     Object.assign(sheet,askFor(level,kind,types,land,all));
+    if(colorToo.has(level))sheet.collect=1;
     const many=sheet.collect;
     sheet.collection=(many>2?17:many>1?22:types.length||land.length?28:32)+Math.min(6,Math.floor(era*.7))-(level<=40?4:0)-(easy?4:0);
     const toys=['row','plane','bomb','prism',...Object.entries(giftLevels).filter(([n])=>n<level).map(([,p])=>p)];
