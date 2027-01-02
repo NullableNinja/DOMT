@@ -24,7 +24,7 @@ export function recapSlip(r,next=''){
 export function showRecap(root,r,{moving=true,next='',soon=false}={}){
  const tags=[...root.querySelectorAll('.mp-stop[data-level]')].filter(t=>+t.dataset.level>=r.from&&+t.dataset.level<r.from+r.won);
  tags.forEach((t,k)=>{t.classList.add('won');t.style.setProperty('--n',k)});
- root.querySelector('.hm-play')?.insertAdjacentHTML('beforebegin',recapSlip(r,next));
+ (root.querySelector('.hm-go')||root.querySelector('.hm-play'))?.insertAdjacentHTML('beforebegin',recapSlip(r,next));
  if(soon)root.querySelector('.hm-recap')?.classList.add('soon');
  root.querySelector('.hm')?.classList.add('recapping');
  return moving?tags.length:0;

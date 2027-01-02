@@ -13,7 +13,9 @@ import {prepRanks,worn,dyeOf,rankFace,rankLine,crewAction} from './ranks.mjs';
 import {dressedPip,wear,staffAction,resetStaffDemo,tickStaff} from './staffbenefits.mjs';
 import {weekAction,weekIntro,weekHUD,weekMeta,weekAnnouncement,weekResult,afterWeekMove,trackWeek,fileWeek} from './weekend.mjs';
 import {retired,closeDoors} from './retired.mjs';
-import {goalSlip,putAwaySlip} from './daygoals-ui.mjs';
+import {goalSlip} from './daygoals-ui.mjs';
+import {takeNews} from './daygoals.mjs';
+import {createLater} from './later.mjs';
 import {prepEvents,finishLevel,gamePays,gameCoins,GAME_PRIZES,finishGame,newsDue,errandsPaid} from './events.mjs';
 import {eventsPage} from './events-ui.mjs';
 import {mountGame,GAMES} from './minigames.mjs';
@@ -123,7 +125,7 @@ import {showTag,closeTag,tagOpen,tappedTag,bindTags,firstTime,landNote} from './
 import {openPages,readPages,readPage} from './pages.mjs';
 import {openSeasons,openingDue,opened,readSeason,giveKeepsakes} from './seasons.mjs';
 import {dressMap,seasonCard,seasonSheet} from './season-ui.mjs';
-import {playWeek,weekTag,rankMoment,showRank,caseNote,caseCounter,bumpCounter,caseLine,backPage,caseNewsCard} from './caseweek-ui.mjs';
+import {playWeek,weekTag,rankMoment,rankNews,showRank,caseNote,caseCounter,bumpCounter,caseLine,backPage,caseNewsCard} from './caseweek-ui.mjs';
 import {bossArt,hudPose,wasHit,flinch,strike,foil,rage,clearBoss,load as loadBoss} from './boss-art.mjs';
 import {bossLine,markArt,markLabel,marksSpoken,firstMark,markRow,explains,blockBeat,strikeNote,standClear,makeRoom} from './boss-marks.mjs';
 import {praise,showPraise,popPoints,settlePoints,clearPoints,sweepPoints,rollScore,scoreSlip} from './points.mjs';
@@ -551,7 +553,7 @@ const decided=()=>$('main')?.querySelector('.dk')?.classList.add('decided');
 const react=createReact(()=>save.settings,{sound});
 function syncMusic(){music.scene(tab==='play'&&state()?.boss!==null,tab==='play'&&state()?.status!=='playing',tab==='play'?regionNum(state().level)-1:tab==='map'?mapPage:regionNum(save.highest)-1)}
 function enterLevel(){
- returnBrief=false;putAwaySlip();closeModal();render();window.scrollTo(0,0);showGoals(true)
+ returnBrief=false;later.away();closeModal();render();window.scrollTo(0,0);showGoals(true)
 }
 function sleep(ms){return new Promise(r=>setTimeout(r,save.settings.motion?ms:Math.min(ms,20)))}
 // Messages wait while a result is on screen. See toasts.mjs.
@@ -560,7 +562,12 @@ const seatToast=()=>{const t=$('toast');seatNote(t);if(!t.classList.contains('on
 // On the map the clock itself says it, and better.
 // It finds its place with the next picture, when the board has been laid out anyway.
 let seating=0;
-const toasts=createToasts({show:msg=>{if(tab==='map'&&msg.startsWith('Clocked in')&&document.querySelector('.pc'))return;$('toast').textContent=msg;const mine=++seating;requestAnimationFrame(()=>{if(mine!==seating)return;seatToast();$('toast').classList.add('show')})},hide:()=>{seating++;$('toast').classList.remove('show')},covered:()=>busy||!$('modal').hidden,free:()=>!document.querySelector('.dk .mk-note')});
+const toasts=createToasts({show:msg=>{if(tab==='map'&&msg.startsWith('Clocked in')&&document.querySelector('.pc'))return;$('toast').textContent=msg;const mine=++seating;requestAnimationFrame(()=>{if(mine!==seating)return;seatToast();$('toast').classList.add('show')})},hide:()=>{seating++;$('toast').classList.remove('show')},covered:()=>busy||!$('modal').hidden,free:()=>!document.querySelector('.dk .mk-note')&&!later.up});
+// Good news comes after the win, the picture and Payday are put away, one at a time. See later.mjs.
+const onLevel=()=>save.mode==='journey'&&state()?.status==='playing',later=createLater({
+ stays:()=>$('modal').hidden&&!booster&&(tab!=='play'||onLevel()),
+ free:()=>!busy&&$('modal').hidden&&!toasts.up&&(tab!=='play'||onLevel()&&state().turn>0&&!booster&&!down&&!document.querySelector('#boardShell .pl,.dk .mk-note,.dk-call,.fo-tip')&&state().level+':'+state().turn),
+ show:x=>x.kind==='note'?(toasts.now(x.text),{el:{remove:()=>toasts.drop()},ms:toasts.lasts(x.text)}):x.kind==='goals'?goalSlip(x.list,{sound,buzz,motion:bossMotion()}):x.kind==='rank'?(sound('goal'),buzz([14,32,20]),rankMoment(save,x,{moving:bossMotion()})):(sound('unfold'),gemMoment(x.n,{moving:bossMotion()}))});
 const toast=msg=>toasts.toast(msg);keepSeated($('toast'));
 // The full boss figure where its art is ready, otherwise the staff portrait.
 const bossName=id=>id===24?'Redline':COMP[id]?.name||'';
@@ -1778,7 +1785,7 @@ async function attempt(a,b,tool=null){
   if(next.status!=='playing'){syncMusic();await sleep(280);busy=false;finalize(weekFiled)}
   else{
    const go=takeAhead(next);
-   busy=false;setTimeout(()=>$('mobileboost')&&updateBoost(),17);coach(next);tellGoals();react.rest(next,longest);
+   busy=false;setTimeout(()=>$('mobileboost')&&updateBoost(),17);coach(next);tellNews();react.rest(next,longest);
    // Somebody who already swiped on hears about new things at the next stop.
    if(go);
    else if(showMarks(s,next));
@@ -1887,24 +1894,20 @@ function finalize(weekFiled=false){
  // The sheet pays out one thing after the other. News of goals and ranks comes when it is done.
  const shown=filed?payoff.sheet($('modal'),{rank:!!$('modal').querySelector('.cw-row.up')}):null,cheers=()=>{if(party&&bossMotion()&&state()===s)celebrate(using(save,'show'))};
  if(filed&&!shown&&!(s.payday&&payoff.receipt($('modal'),()=>{sound('win');confetti()}))&&(deskResult(s)||s.payday))sound('win');
- const here=()=>tab!=='play'||state()===s&&!$('modal').hidden;
  // Somebody who is already on the next level hears it after the first move there.
- const news=()=>{if(!here())return;if(s.status==='won')tellRank(s,tellGoals());else tellGoals();tellGems()};
- if(shown?.end){setTimeout(news,shown.end);setTimeout(cheers,shown.burst)}else{news();cheers()}
+ tellNews(filed&&s.status==='won'?rankNews(save,s):null);
+ if(shown?.end)setTimeout(cheers,shown.burst);else cheers();
  tellEvent()
 }
-// Folded gems are worked out from the save, so news of them is only ever a difference.
-function tellGems(delay=900){
- const now=gemsEarned(save),got=now-gemsHad;gemsHad=now;
- if(got>0&&isOpen(save,'pets'))setTimeout(()=>{gemMoment(got,{moving:bossMotion()});sound('unfold');$('announcer').textContent='Plus '+got+' folded gems'},bossMotion()?delay:0);
+// Noted at once, said when there is room. Folded gems are worked out from the save, so news of them is only
+// ever a difference.
+function tellNews(rank){
+ const list=takeNews(),now=gemsEarned(save),got=now-gemsHad;gemsHad=now;
+ if(list.length)later.add({kind:'goals',list});
+ if(rank)later.add(rank);
+ if(got>0&&isOpen(save,'pets'))later.add({kind:'gems',n:got});
 }
-const tellGoals=()=>{const shown=goalSlip({sound,buzz,motion:bossMotion()});if(shown)tellGems(700);return shown};
-// One celebration at a time: a new rank waits for the goals, and a player who has moved on is left alone.
-function tellRank(b,wait){
- const show=()=>{if(!$('modal').hidden&&state()===b&&rankMoment(save,b,{moving:bossMotion()})){sound('goal');buzz([14,32,20])}};
- wait?setTimeout(show,wait+200):show();
-}
-function tellEvent(){if(eventNote)toast(eventNote);eventNote=''}
+function tellEvent(){if(eventNote)later.add({kind:'note',text:eventNote});eventNote=''}
 function confetti(){if(!bossMotion())return;for(let i=0;i<40;i++){let el=document.createElement('span');el.className='confetti';el.style.left=(Math.random()*100)+'vw';el.style.background=['#f0bc59','#e37e76','#71bc9e','#7ba7ce','#a884d4'][i%5];el.style.setProperty('--drift',(Math.random()*120-60)+'px');el.style.animationDelay=(Math.random()*.5)+'s';document.body.appendChild(el);setTimeout(()=>el.remove(),2600)}}
 function renderCompanions(){$('main').innerHTML=staffRoom(save,creature,BOOST,save.equipped===0?dressedPip(save,creature):'',staffDoors(save,creature))}
 function leaveRecords(){
@@ -2501,6 +2504,7 @@ function reviewLevel(){
 function acceptSave(){
  if(!pendingSave)return;
  if(!vault.replace(pendingSave)){saveWarning();savePanel();return}
+ later.clear();
  // A reset, imported file or recovery is a deliberate fork. Relink only by choice.
  cloud?.unlink();applyingCloud=true;
  if(location.hash)history.replaceState(null,'',location.href.split('#')[0]);
@@ -2608,5 +2612,5 @@ if(eventNote&&!$('modal').hidden)toasts.hold();
 if(vault.message)toast(vault.message);else tellEvent();
 daybook?.visit(save.highest>1);daybook?.flush();
 {const note=repairNote(KEY,save.highest,tab==='map'&&$('modal').hidden&&!document.querySelector('.hm-recap')&&!$('toast').classList.contains('show'));if(note)toast(note)}
-bootComplete=true;
+bootComplete=true;later.start();
 if(cloud&&!cloudPanel)cloud.run();

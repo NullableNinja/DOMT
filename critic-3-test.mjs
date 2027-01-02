@@ -68,3 +68,28 @@ for(const l of Object.keys(ORDER).map(Number)){
  if(nameOf(ORDER[l])!==was&&!(l===370))assert(!text.includes(was),l+' still talks of '+was);
 }
 console.log('bosses ok');
+
+/* ---- News that waits ---- */
+{
+ const {createLater,READ}=await import('./dist/later.mjs');
+ const disk=new Map(),store={getItem:k=>disk.get(k)??null,setItem:(k,v)=>disk.set(k,v),removeItem:k=>disk.delete(k)};
+ let now=0,jobs=[],screen='win',turn=1,seen=[],up=0,most=0;
+ const pause=(f,ms)=>jobs.push([now+ms,f]),run=ms=>{const end=now+ms;for(;;){jobs.sort((a,b)=>a[0]-b[0]);if(!jobs.length||jobs[0][0]>end)break;const [t,f]=jobs.shift();now=t;f()}now=end};
+ const make=()=>createLater({store,pause,clock:()=>now,stays:()=>screen!=='win',free:()=>screen==='map'||screen==='board'&&turn,
+  show:x=>{seen.push(x.kind+(x.n||x.q||''));up++;most=Math.max(most,up);return {el:{remove(){up--}},ms:2500}}});
+ let q=make();const goals={kind:'goals',list:[{i:0,text:'Win 2 levels',coins:30}]},rank={kind:'rank',q:5,week:40,prize:{tool:'cut'}};
+ q.add(goals);q.add(rank);q.add({kind:'gems',n:5});q.add({kind:'gems',n:3});q.add({kind:'gems',n:-1});q.add({kind:'rank',q:1,week:4,prize:{coins:3}});
+ run(60000);assert.deepEqual(seen,[],'nothing lies over the win');
+ // The page is opened again on the win. Everything is still there.
+ jobs=[];q=make();q.start();assert.equal(q.waiting,3);run(9000);assert.deepEqual(seen,[]);
+ screen='map';run(600);assert.deepEqual(seen,['goals']);
+ // A tap too soon: it was not read, so it comes back. So it does after a reload at that moment.
+ screen='win';run(1000);assert.equal(up,0);assert.equal(q.waiting,3);
+ screen='map';run(20000);assert.deepEqual(seen,['goals','goals','rank5','gems8']);assert.equal(most,1,'never two at once');assert.equal(up,0);assert.equal(disk.size,0);assert.equal(jobs.length,0,'nothing keeps looking');
+ // On a board one is enough for one move, and nothing comes before the first.
+ seen=[];screen='board';turn=false;q.add(goals);q.add(rank);run(9000);assert.deepEqual(seen,[]);turn='5:1';run(9000);assert.deepEqual(seen,['goals']);turn='5:2';run(9000);assert.deepEqual(seen,['goals','rank5']);assert(READ>1000);
+ disk.set('unfolded-news-v1','[{"kind":"gems","n":1e99},{"kind":"toString"},7,{"kind":"goals","list":[{}]}]');assert.equal(make().waiting,0);disk.set('unfolded-news-v1','{');assert.equal(make().waiting,0);
+}
+console.log('news ok');
+// The slip about a finished world goes above Play, also when the cup of cocoa stands beside Play.
+assert.match((await import('node:fs')).readFileSync('dist/recap.mjs','utf8'),/querySelector\('\.hm-go'\)\|\|root\.querySelector\('\.hm-play'\)/);

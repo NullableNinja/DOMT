@@ -178,18 +178,18 @@ export function caseShort(s,day=thisDay()){
 }
 
 /* ---- A new rank ---- */
-// A ticket along the top edge of the win sheet, with the prize beside it. It never takes a
-// tap. Gems have their own fold-up moment, so a rank that pays them leaves the drawing to that.
-export function rankMoment(s,b,{moving=true}={}){
- const v=caseReceipt(s,b);if(!v?.ranks.length)return false;
- const list=v.ranks.map(r=>prizeFor(s,v.t,v.week,r,v.w)),p=list.find(x=>x.keep)||list.find(x=>x.rose)||list.filter(x=>!x.gems).at(-1);
- // Coins are already in the total on the sheet.
- if(!p||p.coins)return false;
- document.querySelector('.cw-moment')?.remove();
- const el=document.createElement('div');el.className='cw-moment'+(moving?'':' calm')+(p.keep?' keep':'');el.setAttribute('aria-hidden','true');
- el.innerHTML='<span class="cw-name">Case of the Week</span><span class="cw-stub"><small>Rank</small><b>'+v.q+'</b></span><span class="cw-prize">'+prizeArt(s,v,p)+'</span>'+(p.keep?'<strong>'+prizeName(p)+'</strong>':p.coins?'<strong>+'+p.coins+'</strong>':'');
- document.body.append(el);setTimeout(()=>el.remove(),p.keep?3400:2300);
- return true;
+// A ticket along the top edge, with the prize beside it. It never takes a tap. Gems have their own
+// fold-up moment, and coins are already in the total on the sheet, so a rank of those needs no ticket.
+export function rankNews(s,b){
+ const v=caseReceipt(s,b);if(!v?.ranks.length)return null;
+ const list=v.ranks.map(r=>prizeFor(s,v.t,v.week,r,v.w)),prize=list.find(x=>x.keep)||list.find(x=>x.rose)||list.filter(x=>!x.gems).at(-1);
+ return prize&&!prize.coins?{kind:'rank',week:v.week,q:v.q,prize}:null;
+}
+export function rankMoment(s,{week,q,prize:p},{moving=true}={}){
+ const el=document.createElement('div');el.className='cw-moment'+(moving?'':' calm')+(p.keep?' keep':'');el.setAttribute('role','status');
+ el.innerHTML='<span class="cw-name">Case of the Week</span><span class="cw-stub"><small>Rank</small><b>'+q+'</b></span><span class="cw-prize" aria-hidden="true">'+prizeArt(s,{rose:s.benefits?.case?.weeks[week]?.r,week},p)+'</span>'+(p.keep?'<strong>'+prizeName(p)+'</strong>':'');
+ document.body.append(el);
+ return {el,ms:p.keep?3400:2300};
 }
 
 /* ---- Back issues, in the Storybook ---- */
