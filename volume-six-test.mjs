@@ -38,9 +38,10 @@ function play(s,a,b,options){
 const swaps=s=>legalMoves(s).filter(m=>m.a!==m.b);
 const own=(s,n)=>CAMPAIGN.flatMap((c,k)=>k>=5000&&c.fastener===s?[k+1]:[]).slice(0,n);
 
-/* Cases 1–3,000 are the released ones, with the volume open or closed. */
-const RELEASED='b39c451b7f558e932e44a9f0c708e8d820f2e94996d70e7a06b2ff203dfcec76';
-const hash=()=>{const h=createHash('sha256');for(let l=1;l<=3000;l++)h.update(JSON.stringify(makeLevel(l)));return h.digest('hex')};
+/* Bosses by their plain sheet: the marks come on top (tune-bosses.mjs).
+   Cases 301–3,000 are the released ones. */
+const RELEASED='6d07324fabacf52a6cbcbed2d5324dc6efb3a141afe87689416c748b993e0509';
+const hash=()=>{const h=createHash('sha256');for(let l=301;l<=3000;l++){const s=makeLevel(l,0,{tune:false});delete s.aims;h.update(JSON.stringify(s))}return h.digest('hex')};
 const open=hash();
 assert.equal(open,RELEASED,'A released case changed');
 // The long file deals these levels until the last budget is in. The Mill's own flag
@@ -52,7 +53,7 @@ const closed=flags=>JSON.parse(execFileSync(process.execPath,['--input-type=modu
   const {CHAPTERS}=await import('./dist/progress.mjs');const {VOLUMES}=await import('./dist/office.mjs');const {CAMPAIGN_BONUSES,bonusBoard}=await import('./dist/bonus.mjs');const {SCENES}=await import('./dist/redline-story.mjs');
   const {createHash}=await import('node:crypto');
   const hash=(from,to,f=makeLevel)=>{const h=createHash('sha256');for(let l=from;l<=to;l++)h.update(JSON.stringify(f(l)));return h.digest('hex')};
-  console.log(JSON.stringify({length:CAMPAIGN_LENGTH,chapters:CHAPTERS.length,volumes:VOLUMES.length,bonuses:CAMPAIGN_BONUSES,scenes:SCENES.some(x=>x.level>5000&&x.id[0]==='b'),old:hash(1,3000),press:hash(3001,4000),gap:hash(4001,5000),stamps:hash(401,500,bonusBoard),later:hash(6001,6100),finale:makeLevel(6000).finale}));`],{cwd:new URL('.',import.meta.url),encoding:'utf8'}));
+  console.log(JSON.stringify({length:CAMPAIGN_LENGTH,chapters:CHAPTERS.length,volumes:VOLUMES.length,bonuses:CAMPAIGN_BONUSES,scenes:SCENES.some(x=>x.level>5000&&x.id[0]==='b'),old:hash(301,3000,l=>{const s=makeLevel(l,0,{tune:false});delete s.aims;return s}),press:hash(3001,4000),gap:hash(4001,5000),stamps:hash(401,500,bonusBoard),later:hash(6001,6100),finale:makeLevel(6000).finale}));`],{cwd:new URL('.',import.meta.url),encoding:'utf8'}));
 const hashOf=(from,to,f=makeLevel)=>{const h=createHash('sha256');for(let l=from;l<=to;l++)h.update(JSON.stringify(f(l)));return h.digest('hex')};
 {
  const four=closed(['volumeFourPreview','volumeFivePreview']);
@@ -69,7 +70,7 @@ const hashOf=(from,to,f=makeLevel)=>{const h=createHash('sha256');for(let l=from
  assert.ok(alone.length===6000&&alone.finale&&alone.scenes,'The preview did not open');
  assert.equal(alone.old,RELEASED);
 }
-console.log('Cases 1–3,000 match the release, and 3,001–5,000 and 6,001 on are untouched. The volume is '+(ready?'open.':'closed to players.'));
+console.log('Cases 301–3,000 match the release, and 3,001–5,000 and 6,001 on are untouched. The volume is '+(ready?'open.':'closed to players.'));
 
 /* Each drill teaches its rule and ends in a win. */
 for(const [k,id] of ids.entries()){
@@ -241,6 +242,16 @@ console.log(wins+' cases won by hints through saves. '+tuned+' of 1,000 have a m
   }
  }
  assert.ok(placed>10&&copied>300&&used>500);
+ // Boximus, the Auditor and Karen have no blocker to hit on a reject board, so they approve two pieces.
+ const {skillOf}=await import('./dist/crew.mjs'),{COMP}=await import('./dist/office.mjs'),mender=COMP.findIndex(c=>c.tool==='mend');
+ for(const level of CAMPAIGN.flatMap((p,i)=>p.fastener==='rejects'?[i+1]:[])){
+  const s=Object.assign(makeLevel(level),{partner:mender,uses:0,charge:0,once:true}),i=s.mask.indexOf(true);
+  assert.match(skillOf(s).text,/two red-marked/);assert.equal(skillCells(s,'mend',i).length,2);
+  const r=move(s,i,i,{booster:'mend',record:false});
+  assert.ok(r.valid&&validMarks(r.state)&&r.state.goals[0].done>=2,'Mend on '+level);
+  assert.ok(r.state.moves===s.moves-1&&r.state.turn===s.turn);
+ }
+ assert.match(skillOf({...makeLevel(5510),partner:mender,once:true}).text,/blocker/);
  console.log('Skills, Carbon Copy and starting powers keep the marks whole.');
 }
 
@@ -334,7 +345,8 @@ if(process.argv[2]){
  const moved=JSON.parse(readFileSync(new URL('./mill-moves.json',import.meta.url),'utf8'));
  const cases=JSON.parse(readFileSync(process.argv[2])),groups={},wide=[];
  for(const item of cases){
-  assert.equal(item.moves,makeLevel(item.level).moves+2,'Stale run at '+item.level);assert.equal(item.rows.length,200);
+  // Bosses were played on their plain sheet, before tune-bosses.mjs adds the marks.
+  assert.equal(item.moves,makeLevel(item.level,0,{tune:false}).moves+2,'Stale run at '+item.level);assert.equal(item.rows.length,200);
   const kind=kindOf(item.level),at=summary(item.rows,item.moves);
   // These were set by 384 plays each with a coworker, so the players without one read low.
   if(item.level in moved)continue;

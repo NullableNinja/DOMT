@@ -9,21 +9,23 @@
 import {readFileSync,writeFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
 // Not objects, or already inside one: marks, stamps in text and glued-on scraps.
-const PLAIN=/\.pl\b|\.pc-ink|\.ba-mark|\.seal-fold|\.cl-set em|\.sb-seal|\.wc-strip|\.restoration b|\.mg-note-art|\.pm-flap|\.pz-duty|\.cell\b|\.mg-sheet|\.story-plate|\.rs-bubble/;
+const PLAIN=/\.pl\b|\.pc-ink|\.ba-mark|\.seal-fold|\.cl-set em|\.sb-seal|\.wc-strip|\.restoration b|\.mg-note-art|\.pm-flap|\.pz-with|\.cell\b|\.mg-sheet|\.story-plate|\.rs-bubble/;
 export function parts(value){
  const out=[];let deep=0,now='';
  for(const ch of value){if(ch==='(')deep++;if(ch===')')deep--;if(ch===','&&!deep){out.push(now.trim());now=''}else now+=ch}
  if(now.trim())out.push(now.trim());return out;
 }
 const HARD=/^(-?[\d.]+)(?:px)?\s+(-?[\d.]+)(?:px)?(?:\s+(-?[\d.]+)(?:px)?)?(?:\s+(-?[\d.]+)(?:px)?)?\s+\S/;
+// A wide band in the sheet's own color hides text that scrolls behind a button. The line goes inside it.
+const MASK=/^0 0 0 \d+px var\(--sheet\)$/;
 export function withLine(value){
  const important=/!important/.test(value)?'!important':'',list=parts(value.replace(/\s*!important/,''));
- const hard=list.map(x=>x.match(HARD)).filter((m,i)=>m&&!/^inset|inset$/.test(list[i])&&!Number(m[3]||0)&&!Number(m[1])).map(m=>({y:Number(m[2]),grow:Number(m[4]||0)}));
+ const hard=list.map(x=>MASK.test(x)?null:x.match(HARD)).filter((m,i)=>m&&!/^inset|inset$/.test(list[i])&&!Number(m[3]||0)&&!Number(m[1])).map(m=>({y:Number(m[2]),grow:Number(m[4]||0)}));
  const lips=hard.filter(h=>h.y);if(!lips.length)return null;
  const far=lips.sort((a,b)=>Math.abs(b.y)-Math.abs(a.y))[0],ring=Math.max(0,...hard.filter(h=>!h.y).map(h=>h.grow));
  const size=n=>n?'calc(var(--ink-w) + '+n+'px)':'var(--ink-w)';
  // Lines go after the paper, so the paper covers them, and before the soft shadow on the desk.
- let at=0;list.forEach((x,i)=>{if(!/^inset|inset$/.test(x)){const m=x.match(HARD);if(m&&!Number(m[3]||0))at=i+1}});
+ let at=0;list.forEach((x,i)=>{if(!/^inset|inset$/.test(x)&&!MASK.test(x)){const m=x.match(HARD);if(m&&!Number(m[3]||0))at=i+1}});
  list.splice(at,0,'0 0 0 '+size(ring)+' var(--ink-line)','0 '+far.y+'px 0 '+size(far.grow)+' var(--ink-line)');
  return list.join(',')+important;
 }

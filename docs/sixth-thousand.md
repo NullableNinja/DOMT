@@ -58,7 +58,7 @@ A separate run played 985 cases 48 times each with a coworker on duty: 86.6% on 
 
 ### Changed by hand
 
-Fifteen cases got a different goal, size, board or extra rule, in `mill-hand.json`, and were measured again with players from 500000 on. They have not been played with a coworker. Where several deals were tried, the best one was kept, so the two columns flatter it a little.
+Fifteen cases got a different goal, size, board or extra rule, in `mill-hand.json`, and were measured again with players from 500000 on. An independent run then played each of them 384 times with a coworker and accepted them. Where several deals were tried, the best one was kept, so the two columns flatter it a little.
 
 | Case | Kind | Win range | 200 new players | All 600 |
 | --- | --- | --- | ---: | ---: |
@@ -78,13 +78,19 @@ Fifteen cases got a different goal, size, board or extra rule, in `mill-hand.jso
 | 5,832 | regular | 78–88% | 80.5% | 79.7% |
 | 5,960 | boss | 72–82% | 81.5% | 77.3% |
 
-Eight cases have only a new number of moves, in `mill-moves.json`, each chosen from 384 plays with a coworker: 5,049, 5,269, 5,273, 5,489, 5,549, 5,563, 5,579 and 5,708. Players without a coworker's skill find the shortened ones much harder. Counted back from the old plays, 5,269 comes out at 41%, 5,049 at 46%, and 5,489 and 5,708 at 50%.
+Nine cases have another number of moves, in `mill-moves.json`, chosen from plays with a coworker: 5,049, 5,269, 5,273, 5,359, 5,489, 5,549, 5,563, 5,579 and 5,708. So 5,359 is shorter than in the table above. Without a coworker's skill the shortened ones are much harder. Counted back from the old plays, 5,269 comes out at 41%, 5,049 at 46%, 5,489 at 50%, 5,359 at 56% and 5,708 at 68%.
 
 ### Known misses
 
 - 5,178, 5,451 and 5,901 are three to six points harder than their range over 800 plays. They were left alone.
 - 5,491 and 5,421 are still a little hard for breathers.
 - 5,198 is generous with a coworker. Without one it wins 81%, so it was left alone.
+
+## Coworkers and bosses
+
+- Reject boards have no blockers, so there the skill of Boximus, the Auditor and Karen approves two red-marked pieces, and their card says so. All of them at once would finish up to half a board. The effect of this on the win rate has not been measured.
+- No skill, fold or starting power turns a red-marked piece into a power.
+- Bosses at 5,010–6,000 were measured on their plain sheet, without marked strikes. Until `tune-bosses.mjs` has fitted them they use its estimate for later bosses: about 14% more health and 22% fewer moves.
 
 ## How it opened
 

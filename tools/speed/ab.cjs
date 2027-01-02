@@ -1,0 +1,4 @@
+// Old and new by turns on the same machine. ab.cjs <old> <new> <rate> <reps>
+const {execFileSync}=require('child_process');const [,,a,b,rate,reps]=process.argv;const R={};
+for(let i=0;i<+reps;i++)for(const [n,d] of i%2?[['new',b],['old',a]]:[['old',a],['new',b]]){try{const o=execFileSync('node',[__dirname+'/perf.cjs',d,rate,'1'],{timeout:300000,stdio:['ignore','pipe','pipe']}).toString();for(const l of o.split('\n')){const m=l.match(/^(\S+)\s+(ready|script) /);if(m)((R[m[1]]??={})[n]??=[]).push(Object.fromEntries([...l.slice(15).matchAll(/(\w+) (\d+)/g)].map(x=>[x[1],+x[2]])))}}catch(e){console.log(n,'failed',(e.stdout||'').toString().slice(-400)||e.message.slice(0,100))}}
+const med=x=>x.slice().sort((p,q)=>p-q)[x.length>>1];console.log('x'+rate+', '+reps+' runs each, old -> new');for(const [k,v] of Object.entries(R))if(v.old&&v.new)console.log(k.padEnd(15),Object.keys(v.old[0]).map(f=>f+' '+med(v.old.map(x=>x[f]))+'>'+med(v.new.map(x=>x[f]))).join('  '));

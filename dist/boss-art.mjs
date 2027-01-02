@@ -34,14 +34,16 @@ export function bossArt(id,fallback,{pose='idle',set='combat',name='',state=load
  return '<span class="creature boss-art '+set+(state==='ready'?' on':'')+'" data-boss="'+id+'" data-file="'+f+'" data-pose="'+pose+'" role="img" aria-label="'+name+'">'+
   '<i style="background-image:url('+src(f)+')"></i>'+fallback+'</span>';
 }
-export const restPose=s=>s.boss==null?'idle':s.bossHP<=0?'defeated':s.phase===2?'rage':'idle';
+// With spaces marked he stands ready to throw.
+export const restPose=s=>s.boss==null?'idle':s.bossHP<=0?'defeated':s.aims?.some(a=>!a.blocked)?'windup':s.phase===2?'rage':'idle';
 export const wasHit=(before,after)=>before?.boss!=null&&after?.boss===before.boss&&after.bossHP<before.bossHP;
 
 // One boss acts at a time. Anything new, or leaving the board, clears the last act.
 let timers=[],moment=null,actor=null;
 const later=(fn,ms)=>timers.push(setTimeout(fn,ms));
 const show=pose=>{for(const el of document.querySelectorAll('.boss-hud .boss-art'))el.dataset.pose=pose};
-export function clearBoss(){timers.forEach(clearTimeout);timers=[];moment=null;actor?.remove();actor=null}
+export function clearBoss(){timers.forEach(clearTimeout);timers=[];moment=null;if(actor)drop(actor)}
+const drop=el=>{el.parentElement?.classList.remove('acting');el.remove();if(actor===el)actor=null};
 export const hudPose=s=>s.bossHP<=0?'defeated':moment||restPose(s);
 export function flinch(s,motion=true){
  // An attack in progress reads better than a flinch on top of it.
@@ -51,27 +53,36 @@ export function flinch(s,motion=true){
 }
 const WINDUP=170,STRIKE=430,GONE=680;
 const mark=(kind,color)=>'<span class="ba-mark '+kind+'" style="--hit:'+color+'">'+(kind==='slash'?'':Array.from({length:10},(_,k)=>'<i style="--k:'+k+'"></i>').join(''))+'</span>';
-// The whole boss leaps over the board. It covers the same 430 ms the game already waits.
-export function strike(s,id,figure,shell,root,motion=true){
+// The whole boss leaps over the board and `hit` moves the desk. It covers the same 430 ms the game already waits.
+export function strike(s,id,figure,shell,hit,motion=true,stand=''){
  if(!motion||!shell)return;
  clearBoss();
  const [kind,color]=ATTACKS[id]||['slam','#e0303c'],el=document.createElement('div');
- el.className='boss-actor';el.setAttribute('aria-hidden','true');el.innerHTML=mark(kind,color)+figure('windup');
- shell.append(el);actor=el;moment='windup';show('windup');
+ el.className='boss-actor'+stand;el.setAttribute('aria-hidden','true');el.innerHTML=mark(kind,color)+figure('windup');
+ shell.append(el);shell.classList.add('acting');actor=el;moment='windup';show('windup');
  later(()=>{
   moment='strike';show('strike');el.classList.add('hit');
   const art=el.querySelector('.boss-art');if(art)art.dataset.pose='strike';
-  const far=kind==='slam'?9:6;
-  root?.animate?.([0,1,-.8,.5,-.3,0].map(k=>({transform:'translate('+(kind==='slash'?k*far:0)+'px,'+(kind==='slash'?k*2:k*far)+'px)'})),{duration:300,easing:'ease-out'});
+  hit?.(kind);
  },WINDUP);
  later(()=>{moment=null;show(restPose(s));el.classList.add('leave')},STRIKE);
- later(()=>{if(actor===el)actor=null;el.remove()},GONE);
+ later(()=>{if(actor===el)drop(el)},GONE);
+}
+// Every hit was blocked: he leaps in, finds his paws empty and slinks off. Same 430 ms.
+export function foil(s,figure,shell,motion=true){
+ if(!motion||!shell)return;
+ clearBoss();
+ const el=document.createElement('div');el.className='boss-actor foiled';el.setAttribute('aria-hidden','true');el.innerHTML=figure('windup');
+ shell.append(el);shell.classList.add('acting');actor=el;moment='hurt';show('windup');
+ later(()=>{show('hurt');el.classList.add('hit');const art=el.querySelector('.boss-art');if(art)art.dataset.pose='hurt'},WINDUP);
+ later(()=>{moment=null;show(restPose(s));el.classList.add('leave')},STRIKE);
+ later(()=>{if(actor===el)drop(el)},GONE);
 }
 // Half health: the boss loses its temper over the board for the length of that pause.
 export function rage(figure,shell,motion=true){
  if(!motion||!shell)return;
  clearBoss();
  const el=document.createElement('div');el.className='boss-actor roar';el.setAttribute('aria-hidden','true');el.innerHTML=figure('rage');
- shell.append(el);actor=el;show('rage');
- later(()=>el.classList.add('leave'),760);later(()=>{if(actor===el)actor=null;el.remove()},1010);
+ shell.append(el);shell.classList.add('acting');actor=el;show('rage');
+ later(()=>el.classList.add('leave'),760);later(()=>{if(actor===el)drop(el)},1010);
 }

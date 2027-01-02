@@ -227,7 +227,7 @@ export function rivalHUD(s){
 export function rivalMeta(s){
  const r=rivalInfo(s.rival),gap=s.score-s.redScore;
  const status=s.score>=r.target?'Target reached!':!s.turn?'Ties favor you':gap===0?'Tied':fmt(Math.abs(gap))+(gap>0?' ahead':' behind');
- return '<button class="board-info" data-action="goals">'+(s.practiceRival?'Practice · ':'')+status+' · Goal '+fmt(r.target)+'<b class="info-icon" aria-hidden="true">i</b></button>';
+ return '<button class="board-info" data-action="goals"><span>'+(s.practiceRival?'Practice · ':'')+status+' · Goal '+fmt(r.target)+'</span><b class="info-icon" aria-hidden="true">i</b></button>';
 }
 export function rivalAnnouncement(s){
  return 'You have '+s.score+' points. Redline has '+s.redScore+'. Reach '+rivalInfo(s.rival).target+' to win. '+s.moves+(s.moves===1?' move left.':' moves left.');

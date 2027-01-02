@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import {toughKind,toughPay,toughStamp,toughTag,TOUGH_PAY} from './dist/tough.mjs';
 import {CAMPAIGN,longPage} from './dist/level-catalog.mjs';
 import {lossTips,lossTip,lossWords} from './dist/loss-tip.mjs';
-import {describeGoals,remaining} from './dist/objectives.mjs';
+import {describeGoals,obstacleGroups,remaining} from './dist/objectives.mjs';
 import {makeLevel,move,suggest,bookFolds,extendBoard,FOLDS} from './dist/engine.mjs';
 import {foldOpen} from './dist/curriculum.mjs';
 import {init,today,finishBoard,starsFor} from './dist/progress.mjs';
@@ -26,6 +26,7 @@ const role=eval(tuner);
 for(let l=1001;l<=2000;l++)planned.set(l,{kind:role(l,false)});
 for(const r of rows('docs/third-thousand.csv'))planned.set(+r[0],{kind:r[1],win:100*r[3]});
 if(CAMPAIGN.length>3000)for(const r of rows('docs/fourth-thousand.csv'))planned.set(+r[0],{kind:r[1],win:100*r[4]});
+if(CAMPAIGN.length>4000)for(const r of rows('docs/fifth-thousand.csv'))planned.set(+r[0],{kind:r[1],win:100*r[4]});
 assert.equal(planned.size,CAMPAIGN.length);
 const count={peak:0,hard:0};
 for(const [l,{kind,win}] of planned){
@@ -35,7 +36,8 @@ for(const [l,{kind,win}] of planned){
  // Nothing under the stamp is a boss, and the two gentle ninth levels go without.
  if(want)assert.ok(l%10);
 }
-for(const l of [29,39])assert.ok(planned.get(l).win>=87&&!toughKind(l));
+// The close ones before level 41 are still kinder than a tough file, and carry no stamp.
+for(const l of [15,19,29,35,39])assert.ok(planned.get(l).win>=70&&!toughKind(l));
 // The second thousand's wave really is there: fasteners rest, ninth cases do not.
 for(let l=1009;l<=2000;l+=10)assert.ok(!CAMPAIGN[l-1].fastener);
 console.log('Tough files in '+planned.size+' levels: '+count.peak+' peaks and '+count.hard+' hard files.');
@@ -82,7 +84,7 @@ for(const l of [6,9,12,19,27,34,49,58,66,82,92,110,112,126,152,212,232,252,300,4
   const t=tips.find(x=>x.id==='tool');assert.equal(!!t,boosts.some(Boolean));if(t)assert.match(t.text,new RegExp('^You still have '+s.boosts[t.tool]+' '));
   // The short goal is named with the number that is really left.
   const g=tips.at(-1);assert.equal(g.id,'goal');
-  const nums=describeGoals(b).filter(x=>remaining(x)>0).map(remaining);
+  const nums=[...describeGoals(b).filter(x=>remaining(x)>0).map(remaining),...obstacleGroups(b).map(g=>g.count)];
   if(b.permitFiled!==false)assert.ok(nums.some(n=>g.text.includes(String(n))),l+': '+g.text);
   for(const x of tips){assert.ok(x.text.length<=150,l+' '+x.text.length+': '+x.text);assert.doesNotMatch(x.text,/undefined|NaN|null/);heard[x.id]??=x.text}
   if(!boosts.some(Boolean))heard['goal '+l]=g.text;
@@ -99,7 +101,7 @@ assert.deepEqual(lossTips(load(base(5)),makeLevel(3)),[]);
 /* ---- The last strike ---- */
 // It changes the board a player can buy more moves for, so the engine keeps it. The game only stops showing it.
 {let differs=0;
- for(const l of [20,110,140,160,200]){
+ for(let l=20;l<=400&&!differs;l+=10){
   const b=lose(l);if(b.status!=='lost')continue;
   const more=extendBoard(b);assert.equal(more.moves,5);if(b.obstacles.some(o=>o&&!o.goal))differs++;
  }

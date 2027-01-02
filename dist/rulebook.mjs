@@ -3,6 +3,7 @@
 // calls. Every later volume is one entry in `volumes`, with the same calls by name.
 import {conceptRules as posted,mailRules,isMail,attachMail,startMail,swapMail,hitMail,riders as liftMail,landMail,advanceMail,mailAims,mailProgress,mailNoun,mailText,mailStatus,mailSpoken,mailMarks,mailIcon,mailWindow,validMail} from './mailroom.mjs';
 import * as press from './pressroom.mjs';
+import {trainBook} from './nighttrain.mjs';
 import {millBook,isMill,rollPath,slidesPulp} from './millroom.mjs';
 const {pressRules}=press;
 // `after` is the last level before the volume, where its rules may first appear.
@@ -10,6 +11,7 @@ const volumes=[
  {rules:pressRules,after:3000,attach:press.attachPress,settle:press.settlePress,start:press.startPress,hit:press.hitPress,advance:press.advancePress,stamp:press.stampPress,
   strip:press.pressStrip,aims:press.pressAims,progress:press.pressProgress,noun:press.pressNoun,text:press.pressText,status:press.pressStatus,spoken:press.pressSpoken,nudge:press.pressNudge,
   marks:press.pressMarks,icon:press.pressIcon,window:press.pressWindow,valid:press.validPress},
+ trainBook,
  millBook
 ];
 const owner=id=>volumes.find(v=>Object.hasOwn(v.rules,id)),bookOf=s=>s?.concept&&owner(s.concept.id);

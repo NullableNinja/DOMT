@@ -1,26 +1,31 @@
-// Pets. One on duty stands in for the coworker on duty: the coworker's job, a different face.
-// Nothing in here touches moves, charge, coins or skills, so a pet can never be stronger.
+// Pets. Staff help you, pets keep you company. A pet has a name, looks and habits. It has no job,
+// it never stands in for a coworker, and nothing in here touches moves, charge, coins or skills.
 // save.pets = {own:{id: gems paid, 0 for a deed}, looks:{id:[paper, pattern, charm, tag]}, wins:{id:n}, on:id}
-import {COMP} from './office.mjs';
+// on: the one that comes along to levels. wins: levels won together, which is all that friendship is.
 import {PAPERS,PATTERNS} from './recolour.mjs';
 import {CHARMS} from './pet-art.mjs';
-import {gems,keepsGems} from './gems.mjs';
+import {counts,gems,keepsGems} from './gems.mjs';
 import {isOpen} from './schedule.mjs';
+import {storyDone} from './caseweek.mjs';
 
 const stars=s=>Object.values(s.stars||{}).reduce((a,b)=>a+b,0);
-const stories=s=>Object.values(s.benefits?.case?.weeks||{}).filter(w=>w.n>=30).length;
+const perfect=s=>Object.values(s.stars||{}).filter(n=>n===3).length;
+const stories=s=>Object.values(s.benefits?.case?.weeks||{}).filter(storyDone).length;
 // Every trip ever finished, by any coworker. Kept since trips began and never cleared.
 const trips=s=>Object.values(s.benefits?.staff?.field||{}).reduce((a,b)=>a+b,0);
 export const PETS=[
- {id:'crumple',name:'Crumple',rank:'Rare',price:200,kind:'Hedgehog of rejected drafts',habit:'Finds an old joke after a win.',deed:{text:'Clear 5,000 pieces',of:5000,at:s=>s.stats?.clears||0}},
- {id:'snippet',name:'Snippet',rank:'Rare',price:200,kind:'Duckling of paper offcuts',habit:'Follows Pip on the map.',deed:{text:'Finish 4 weekly stories',of:4,at:stories}},
- {id:'tack',name:'Tack',rank:'Rare',price:200,kind:'Gecko of sticky notes',habit:'Walks around the edge of the board.',deed:{text:'Make 400 powers',of:400,at:s=>s.stats?.made||0}},
- {id:'inkling',name:'Inkling',rank:'Rare',price:200,kind:'Baby octopus of spilled ink',habit:'Leaves a tiny print when you win.',deed:{text:'Finish 10 courier trips',of:10,at:trips}},
- {id:'greg',name:'Greg',rank:'Absurd',price:900,kind:'Kraken in a coffee mug',habit:'Stamps your wins without being asked.',deed:{text:'Earn 1,500 stars',of:1500,at:stars}}
-];
-// One to dream about. There is no drawing yet, so it can be looked at and not owned.
-export const GOALS=[
- {id:'vellum',name:'Vellum',rank:'Mythic',price:700,kind:'Sky whale of tracing paper',deed:{text:'Beat level 500',of:1,at:s=>+!!s.stars?.[500]}}
+ {id:'crumple',name:'Crumple',price:200,kind:'Hedgehog of rejected drafts',habit:'Finds an old joke after a win.',deed:{text:'Clear 5,000 pieces',unit:'pieces',of:5000,at:s=>s.stats?.clears||0}},
+ {id:'snippet',name:'Snippet',price:200,kind:'Duckling of paper offcuts',habit:'Waddles after every move you make.',deed:{text:'Finish 4 weekly stories',unit:'weekly stories',of:4,at:stories}},
+ {id:'tack',name:'Tack',price:200,kind:'Gecko of sticky notes',habit:'Walks along the edge of the board.',deed:{text:'Make 400 powers',unit:'powers',of:400,at:s=>s.stats?.made||0}},
+ {id:'inkling',name:'Inkling',price:200,kind:'Baby octopus of spilled ink',habit:'Leaves a tiny print when you win.',deed:{text:'Finish 10 courier trips',unit:'courier trips',of:10,at:trips}},
+ {id:'quire',name:'Quire',price:400,kind:'Stag of fine writing paper',habit:'Reads you a line from an old chapter when you win.',deed:{text:'Beat 25 bosses',unit:'bosses',of:25,at:s=>counts(s).bosses}},
+ {id:'glimmer',name:'Glimmer',price:400,kind:'Anglerfish with a desk lamp',habit:'Leaves a light on beside the board.',deed:{text:'Get 3 stars on 250 levels',unit:'levels with 3 stars',of:250,at:perfect}},
+ {id:'tome',name:'Tome',price:400,kind:'Tortoise with a book for a shell',habit:'Marks the last piece of your picture.',deed:{text:'Mix 150 pairs of powers',unit:'pairs',of:150,at:s=>s.stats?.paired||0}},
+ {id:'mochi',name:'Mochi',price:400,kind:'Small yeti in a tissue box',habit:'Brings a tissue after every boss.',deed:{text:'Use coworker skills 300 times',unit:'skills',of:300,at:s=>s.stats?.skills||0}},
+ {id:'vellum',name:'Vellum',price:700,kind:'Sky whale of tracing paper',habit:'Drifts over the map and knows one note.',deed:{text:'Beat level 500',unit:'levels',of:500,at:s=>s.stars?.[500]?500:Math.min(499,Math.max(0,(s.highest||1)-1))}},
+ {id:'thunderclip',name:'Thunderclip',price:700,kind:'Storm dragon of paper clips',habit:'Rumbles when a long chain goes off.',deed:{text:'Finish 30 weekly stories',unit:'weekly stories',of:30,at:stories}},
+ {id:'greg',name:'Greg',price:900,kind:'Kraken in a coffee mug',habit:'Stamps your wins without being asked.',deed:{text:'Earn 1,500 stars',unit:'stars',of:1500,at:stars}},
+ {id:'ninethirty',name:'The Nine-Thirty',price:900,kind:'One meeting with three heads',habit:'Votes on every win. It is always two to one.',deed:{text:'Adopt 10 other pets',unit:'pets',of:10,at:s=>Object.keys(s.pets?.own||{}).filter(id=>id!=='ninethirty').length}}
 ];
 export const TAGS=['Quite Busy','On Break','Out of Office','Employee of the Day','Do Not Bend','First Draft','Reply All','Fully Booked','Handle With Care','Back in Five','Mostly Glue','Very Important'];
 const BY_ID=Object.fromEntries(PETS.map(p=>[p.id,p]));
@@ -30,9 +35,11 @@ export const owns=(s,id)=>Object.hasOwn(s.pets?.own||{},id);
 export const winsWith=(s,id)=>s.pets?.wins?.[id]||0;
 export const charmsOpen=(s,id)=>Math.min(CHARMS.length,Math.floor(winsWith(s,id)/WINS_PER_CHARM));
 export const deedOf=(s,p)=>{const n=Math.min(p.deed.of,p.deed.at(s));return {n,of:p.deed.of,done:n>=p.deed.of}};
-// The pet on duty, or null. Its job is whoever save.equipped says.
-export const onDuty=s=>{const id=s.pets?.on;return id&&owns(s,id)?petOf(id):null};
-export const trainer=s=>COMP[s.equipped]||COMP[0];
+// The pet that comes along, or null.
+export const company=s=>{const id=s.pets?.on;return id&&owns(s,id)?petOf(id):null};
+// What ten, forty and a hundred wins together make of you.
+const FRIENDS=[[100,'Best friend'],[40,'Close friend'],[10,'Good friend'],[0,'New friend']];
+export const friendship=(s,id)=>FRIENDS.find(([n])=>winsWith(s,id)>=n)[1];
 
 // The first time a pet is shown, its look is picked and kept. Papers and patterns can be changed
 // for nothing from then on, so the pick never costs or wins anything.
@@ -45,24 +52,25 @@ export function setLook(s,id,part,value){
  if(!petOf(id)||!Number.isInteger(part)||part<0||part>3||!Number.isInteger(value)||value<0||value>=LIMITS(s,id)[part])return false;
  lookOf(s,id)[part]=value;return true;
 }
-// Why a pet can or cannot come home: 'owned', 'deed' (free), 'gems' or 'short'.
+// Why a pet can or cannot be adopted: 'owned', 'deed' (free), 'gems' or 'short'.
 export const offer=(s,p)=>owns(s,p.id)?'owned':deedOf(s,p).done?'deed':gems(s)>=p.price?'gems':'short';
-// Takes the pet home once. A second tap finds it owned and takes nothing. A finished deed is
+// Adopts the pet once. A second tap finds it owned and takes nothing. A finished deed is
 // always free, whatever the button said.
 export function adopt(s,id){
  const p=petOf(id);if(!p||!s.pets)return null;
  const how=offer(s,p);if(how!=='deed'&&how!=='gems')return null;
- s.pets.own[id]=how==='gems'?p.price:0;
+ s.pets.own[id]=how==='gems'?p.price:0;s.pets.on=id;
  return how;
 }
-export function putOn(s,id,job=s.equipped){
- if(!owns(s,id)||!COMP[job]||!s.companions?.[job])return false;
- s.pets.on=id;s.equipped=job;return true;
+// One comes along, and the last one adopted does so at once.
+export function bring(s,id){
+ if(!owns(s,id))return false;
+ s.pets.on=id;return true;
 }
-export const takeOff=s=>{const was=!!s.pets?.on;if(was)delete s.pets.on;return was};
+export const stayHome=s=>{const was=!!s.pets?.on;if(was)delete s.pets.on;return was};
 // One more win together. Returns the charm it opened, if any.
 export function countWin(s){
- const p=onDuty(s);if(!p)return null;
+ const p=company(s);if(!p)return null;
  const before=charmsOpen(s,p.id);s.pets.wins[p.id]=Math.min(1e9,winsWith(s,p.id)+1);
  const now=charmsOpen(s,p.id);return now>before?now:null;
 }
@@ -105,3 +113,5 @@ export function keepsPets(a,b){
  return Object.entries(x.own).every(([id,v])=>y.own[id]===v)&&Object.keys(x.looks).every(id=>!!y.looks[id])&&Object.entries(x.wins).every(([id,n])=>(y.wins[id]||0)>=n);
 }
 export const petsOpen=s=>isOpen(s,'pets');
+// A dot on the tab: nobody has looked inside yet, or a pet is free to take. Every pet seen has a look.
+export const petsNew=s=>petsOpen(s)&&(Object.keys(s.pets?.looks||{}).length<2||PETS.some(p=>!owns(s,p.id)&&deedOf(s,p).done));

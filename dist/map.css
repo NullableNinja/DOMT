@@ -31,8 +31,10 @@ body[data-page=map] #main{min-height:0}
 .mp-road .paws{fill:#9a5a2b;opacity:.62}
 .painted .mp-stop{box-shadow:0 4px 0 #c9a765,0 9px 12px 1px #5b3a1f80}.painted .mp-stop.lock{box-shadow:0 3px 0 #a3895c,0 7px 10px #5b3a1f66}
 
-/* World signs hang on the ceiling beam below their storey. */
+/* World signs hang on the ceiling beam below their storey. One that would slide under the buttons at the
+   top or the bottom steps aside until there is room for all of it. */
 #app .mp-plate{position:absolute;z-index:4;left:50%;bottom:0;translate:calc(-50% + var(--w)*.055) 62%;width:max-content;max-width:86%;margin:0;padding:8px 18px 5px;border-radius:7px;background:var(--red);color:#fff;box-shadow:0 4px 0 var(--redd),0 8px 12px #0e071373;font:800 clamp(17px,calc(var(--w)*.05),23px)/1.05 var(--title-font)!important;text-align:center;letter-spacing:-.01em}
+.mp-plate{transition:opacity .18s}.mp-plate.away{opacity:0}
 .mp-plate small{display:block;margin-bottom:3px;color:#ffe3c9;font:800 14px/1 var(--copy-font);letter-spacing:0}
 
 /* ---- Stops ---- */
@@ -43,6 +45,8 @@ body[data-page=map] #main{min-height:0}
 .mp-stop small{display:block;margin-top:1px;font-size:12px;line-height:1;white-space:nowrap}.mp-stop small i,.mp-stars i{font-style:normal;color:#dcc596}.mp-stop small i.on,.mp-stars i.on{color:#c77a10}
 .mp-stop.lock{background:#dccba6;color:#5d4a42!important;box-shadow:0 3px 0 #a3895c,0 5px 7px #0e071359}
 .mp-stop.now{--z:clamp(60px,calc(var(--w)*.172),80px);z-index:3;background:#ffc531;box-shadow:0 5px 0 #b8741a,0 0 0 5px #fff8ea,0 12px 18px #0e071380}
+/* The large current tile may touch the bonus stop below it, but never its label. */
+.mp-stop.bonus:not(.now){z-index:4}
 .mp-stop.now b{font-size:29px}.mp-stop.now.d4 b{font-size:23px}.mp-stop.now.d5 b{font-size:18px}.mp-stop.now.d6 b{font-size:13px}
 .mp-stop.boss{--z:clamp(76px,calc(var(--w)*.235),108px);border-radius:18px;background:#0a746b;color:#2e1d2f!important;box-shadow:0 5px 0 #04453f,0 9px 14px #0e071373;padding:0}
 .mp-stop.boss.now{background:#ffc531;box-shadow:0 5px 0 #b8741a,0 0 0 5px #fff8ea,0 12px 18px #0e071380}.mp-stop.boss.lock{background:#6d6070;box-shadow:0 5px 0 #40364a,0 9px 14px #0e071359}
@@ -77,9 +81,9 @@ body[data-page=map] #main{min-height:0}
 .hm>.mp-where{position:absolute;z-index:6;left:max(14px,calc(50% - 266px));top:calc(66px + env(safe-area-inset-top));display:flex;align-items:center;gap:7px;min-height:44px;padding:4px 15px 2px 11px;border-radius:22px;background:#35273d;color:#fff8ea;box-shadow:0 3px 0 #140c19,inset 0 0 0 2px #ffffff24;font-size:16px}
 .mp-where i{font-style:normal}.mp-where b{font:800 17px/1 var(--title-font)}.mp-where svg{width:22px;height:22px;margin-top:-3px}
 [data-theme=light] .hm>.mp-where{background:#fff6e2;color:#2e1d2f;box-shadow:0 3px 0 #c9ac7d}
-.hm-front{position:absolute;z-index:6;left:0;right:0;bottom:0;display:grid;gap:12px;padding:34px max(14px,calc(50% - 226px)) 18px;background:linear-gradient(#1d122400,#1d1224c4 42%,#1d1224);pointer-events:none}
+.hm-front{position:absolute;z-index:6;left:0;right:0;bottom:0;display:grid;gap:12px;padding:34px max(14px,calc(50% - 226px)) 18px;background:linear-gradient(#1d122400,#1d1224e0 42%,#1d1224);pointer-events:none}
 .hm-front>*{pointer-events:auto}
-[data-theme=light] .hm-front{background:linear-gradient(#3a2a4000,#3a2a40c4 42%,#3a2a40)}
+[data-theme=light] .hm-front{background:linear-gradient(#3a2a4000,#3a2a40e0 42%,#3a2a40)}
 .hm .mp-back{position:absolute;right:max(14px,calc(50% - 226px));top:-22px;min-height:46px;padding:6px 18px 2px;border-radius:24px;background:var(--sun);color:#2e1d2f;box-shadow:0 4px 0 var(--sund),0 8px 12px #0e071373;font:800 17px/1 var(--title-font);transition:opacity .2s,transform .2s}
 .mp-back.off{opacity:0;transform:translateY(16px);pointer-events:none;visibility:hidden;transition:opacity .2s,transform .2s,visibility 0s .2s}
 .hm .hm-play{position:relative;overflow:hidden;width:100%;min-height:74px;padding:5px 12px 0;border-radius:14px;background:var(--red);color:#fff;box-shadow:0 5px 0 var(--redd),0 12px 20px #0e071380;font:800 clamp(23px,7.4vw,30px)/1 var(--title-font)}
@@ -149,4 +153,4 @@ body[data-page=map] #main{min-height:0}
 }
 
 /* On the first days the folded world's sign meets the sound button, so it stays short. */
-.first-days :is(.mp-plate .mp-wait,.mp-ground p){display:none}/* Lower than the others, so Pip on level 1 does not stand on it. */#app .first-days .mp-plate,.first-days #app .mp-plate{translate:-50% 88%}
+.first-days :is(.mp-plate .mp-wait,.mp-ground p){display:none}#app .first-days .mp-plate,.first-days #app .mp-plate{translate:-50% 62%}

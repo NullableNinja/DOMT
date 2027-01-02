@@ -173,7 +173,7 @@ html[data-theme=light] body.sh #app .topright>*{box-shadow:0 3px 0 #c9ac7d,0 0 0
 #modal .sh-sheet :is(.secondary,.ct-next){box-shadow:0 3px 0 var(--edge),0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line)}
 #modal .sh-sheet :is(.secondary,.ct-next):active{box-shadow:0 1px 0 var(--edge),0 0 0 var(--ink-w) var(--ink-line),0 1px 0 var(--ink-w) var(--ink-line)}
 #modal .sh-sheet .dangerbtn{box-shadow:none}
-#modal .sh-sheet .sh-stick{box-shadow:0 5px 0 var(--redd),0 0 0 14px var(--sheet),0 0 0 calc(var(--ink-w) + 14px) var(--ink-line),0 5px 0 var(--ink-w) var(--ink-line)}
+#modal .sh-sheet .sh-stick{box-shadow:0 5px 0 var(--redd),0 0 0 var(--ink-w) var(--ink-line),0 5px 0 var(--ink-w) var(--ink-line),0 0 0 14px var(--sheet)}
 #modal .toggle{box-shadow:none}
 :is(#app,#modal) .domt-install-link{box-shadow:0 4px 0 #04453f,0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line)}
 #modal .move-budget{box-shadow:0 3px 0 var(--sund),0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line)}
@@ -193,7 +193,7 @@ html[data-theme=light] body.sh #app .topright>*{box-shadow:0 3px 0 #c9ac7d,0 0 0
 #modal .ct-body .ct-price:disabled{box-shadow:inset 0 0 0 2px var(--edge)}
 #modal .rr-rule div{box-shadow:none}
 #modal .rr-brief>.rr-btn~.rr-options .rr-btn{box-shadow:0 3px 0 var(--edge),0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line)}
-#modal .rr-brief>.rr-btn:last-child{box-shadow:0 5px 0 var(--redd),0 0 0 9px var(--sheet),0 0 0 calc(var(--ink-w) + 9px) var(--ink-line),0 5px 0 var(--ink-w) var(--ink-line)}
+#modal .rr-brief>.rr-btn:last-child{box-shadow:0 5px 0 var(--redd),0 0 0 var(--ink-w) var(--ink-line),0 5px 0 var(--ink-w) var(--ink-line),0 0 0 9px var(--sheet)}
 #modal .sh-sheet:has(.ah-open){box-shadow:0 5px 0 var(--edge),0 0 0 var(--ink-w) var(--ink-line),0 5px 0 var(--ink-w) var(--ink-line),0 20px 34px #0e0713a6}
 #modal .ah-open .ah-art{box-shadow:0 5px 0 3px var(--edge),0 0 0 var(--ink-w) var(--ink-line),0 5px 0 calc(var(--ink-w) + 3px) var(--ink-line)}
 #modal .ah-gold{box-shadow:0 5px 0 var(--redd),0 0 0 var(--ink-w) var(--ink-line),0 5px 0 var(--ink-w) var(--ink-line)}
@@ -320,13 +320,16 @@ html[data-theme] .toast{box-shadow:0 4px 0 #cdb787,0 0 0 var(--ink-w) var(--ink-
 .mp-list i{box-shadow:0 0 0 2px #b8741a}
 #app .cw-say p{box-shadow:0 0 0 1.5px var(--edge)}
 .cw-say.told p{box-shadow:none}
-#app .cw-steps li{box-shadow:none}
-#app .cw-steps .next{box-shadow:inset 0 0 0 2px var(--sund)}
 #app .cw-pages li{box-shadow:none}
 .cw-pages i{box-shadow:inset 0 0 0 2px #a98a5c}
 .cw-pages .out i{box-shadow:none}
 .cw-pages .wait i{box-shadow:inset 0 0 0 2px #0a746b}
 .cw-issue{box-shadow:0 4px 0 var(--edge),0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line),0 10px 16px #0e071340}
+#app .cw-ranks li{box-shadow:none}
+#app .cw-ranks .next{box-shadow:inset 0 0 0 3px #d8343c}
+.cw-stub{box-shadow:0 4px 0 #8a1d2c,0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line),0 10px 18px #0e071380}
+.cw-moment strong{box-shadow:0 4px 0 #cdb787,0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line)}
+#app .sh-scene{box-shadow:inset 0 -18px 0 #2f4a6b}
 .bm{box-shadow:0 5px 0 var(--edge),0 0 0 var(--ink-w) var(--ink-line),0 5px 0 var(--ink-w) var(--ink-line),0 14px 22px #1207187a}
 .fo-stage .fo-lit{box-shadow:0 0 0 2px #ffd35c}
 .fo-hand{box-shadow:0 0 0 6px #ffffff45,0 0 0 7.500px #2e1d2f80}
@@ -357,29 +360,64 @@ html[data-theme] .toast{box-shadow:0 4px 0 #cdb787,0 0 0 var(--ink-w) var(--ink-
 .tf-tag{box-shadow:0 2px 0 #7d1716,0 0 0 var(--ink-w) var(--ink-line),0 2px 0 var(--ink-w) var(--ink-line)}
 #app .dk #boardNote .board-info{box-shadow:none}
 #app .dk .board .cell:focus-visible{box-shadow:0 0 0 5px #1a1120}
+.cell .concept-mark.train.car{box-shadow:none}
+.cell .concept-mark.train.rails,.cell .concept-mark.train.station{box-shadow:none}
+.cell .concept-mark.train.engine{box-shadow:0 0 0 1px #fff4d5,inset 0 0 0 1px #fff4d5}
+.cell .concept-mark.train.deck{box-shadow:none}
+.train .bed-tag{box-shadow:0 1px 2px #28122d99}
+.cell .concept-mark.train.dark{box-shadow:none}
+.cell .concept-mark.train.lit{box-shadow:none}
+.cell .concept-mark.train.looked{box-shadow:none}
+.cell .concept-mark.mill.channel,.cell .concept-mark.mill.spring{box-shadow:inset 0 3px 4px #2a1620b0}
+.cell .concept-mark.mill.wet{box-shadow:inset 0 2px 3px #0c4f86a0,inset 0 0 0 2px #8fdcff}
+.cell .concept-mark.mill.spring{box-shadow:none}
+.cell:has(>.mill.spring)::before{box-shadow:inset 0 0 0 2px #8fdcff}
+.cell .concept-mark.mill.wheel{box-shadow:0 0 0 1px #3a1b20,inset 0 0 0 1px #3a1b20}
+.cell .concept-mark.mill.reject{box-shadow:0 0 0 1px #fff4d5,inset 0 0 0 1px #fff4d5}
+.cell>.aimed{box-shadow:0 0 0 2px #ffd23f,0 0 14px 3px #ffd23f99,inset 0 0 12px #ffd23f80}
+.aim-drop{box-shadow:0 0 0 1px #2a1422}
+.aim-strip{box-shadow:0 0 0 1px #2a1422,0 3px 3px #1a0c1a80}
+.aim-note{box-shadow:0 3px 0 #96202d,0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line),0 7px 12px #0e071380}
+.aim-note.good{box-shadow:0 3px 0 #b8741a,0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line),0 7px 12px #0e071380}
 #app .fg-chip{box-shadow:0 3px 0 var(--keyd),0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line),inset 0 0 0 2px var(--keyline)}
 html[data-theme=light] #app .fg-chip{box-shadow:0 3px 0 #c9ac7d,0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line)}
 .fg-big{box-shadow:0 0 0 5px #4aa3ee,0 5px 0 5px #123f78,0 0 0 calc(var(--ink-w) + 5px) var(--ink-line),0 5px 0 calc(var(--ink-w) + 5px) var(--ink-line)}
 .fg-moment{box-shadow:0 4px 0 #cdb787,0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line),0 10px 20px #0e0713a6}
+.pz-room{box-shadow:0 0 0 4px #5b2f22,0 8px 0 #40201a,0 0 0 calc(var(--ink-w) + 4px) var(--ink-line),0 8px 0 var(--ink-w) var(--ink-line),0 16px 24px #0e071366}
+.pz-window{box-shadow:0 4px 0 #b07a3e,0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line),inset 0 3px 4px #0e071366}
+.pz-frame{box-shadow:0 4px 0 #b07a3e,0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line)}
+.pz-shelf::before{box-shadow:0 6px 7px -3px #5b2f1d66}
+.pz-floor>p{box-shadow:0 3px 0 var(--edge),0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line)}
+.pz-spot b{box-shadow:0 2px 0 #c9a765,0 0 0 var(--ink-w) var(--ink-line),0 2px 0 var(--ink-w) var(--ink-line)}
+.pz-spot em{box-shadow:0 2px 0 var(--sund),0 0 0 var(--ink-w) var(--ink-line),0 2px 0 var(--ink-w) var(--ink-line)}
 #app .pz-card{box-shadow:0 4px 0 var(--edge),0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line),0 12px 18px #0e071350}
-#app .pz-card:active,#app .pz-door:active{box-shadow:0 1px 0 var(--edge),0 0 0 var(--ink-w) var(--ink-line),0 1px 0 var(--ink-w) var(--ink-line)}
+#app .pz-card:active{box-shadow:0 1px 0 var(--edge),0 0 0 var(--ink-w) var(--ink-line),0 1px 0 var(--ink-w) var(--ink-line)}
 .pz-round{box-shadow:inset 0 0 0 4px #fff8e6}
-#app .pz-card.on{box-shadow:0 4px 0 var(--sund),0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line),0 12px 18px #0e071350}
-.pz-goal{box-shadow:0 4px 0 var(--keyd),0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line)}
-html[data-theme=light] .pz-goal{box-shadow:0 4px 0 #140c19,0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line)}
-#app .pz-door{box-shadow:0 4px 0 var(--edge),0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line),0 10px 16px #0e071340}
+#app .pz-fold{box-shadow:0 4px 0 var(--edge),0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line)}
+#app .pz-fold:active{box-shadow:0 1px 0 var(--edge),0 0 0 var(--ink-w) var(--ink-line),0 1px 0 var(--ink-w) var(--ink-line)}
 .pz-stage{box-shadow:0 4px 0 #04453f,0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line),0 12px 20px #0e071359}
 .pz-stage.own{box-shadow:0 4px 0 #5b2f05,0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line),0 12px 20px #0e071359}
 .pz-tag{box-shadow:0 3px 0 var(--edge),0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line)}
-.pz-duty{box-shadow:0 3px 0 var(--sund)}
+.pz-with{box-shadow:0 3px 0 var(--sund)}
 #app .pz-say{box-shadow:0 4px 0 #cdb787,0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line)}
 #app .pz-get .tb-go:disabled{box-shadow:inset 0 0 0 2px var(--edge)}
 #app .pz-ask .yes{box-shadow:0 3px 0 var(--redd),0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line)}
 #app .pz-row button{box-shadow:0 3px 0 var(--edge),0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line)}
 #app .pz-row button[aria-pressed=true]{box-shadow:0 0 0 3px var(--sheet),0 0 0 6px var(--red)}
 .pz-swatch{box-shadow:inset 0 0 0 2px #2e1d2f1f}
-#app .pz-crew button{box-shadow:0 3px 0 var(--edge),0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line)}
-#app .pz-crew button[aria-pressed=true]{box-shadow:0 3px 0 var(--sund),0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line)}
+#modal .pz-story .tb-plain{box-shadow:0 3px 0 var(--edge),0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line)}
+.pz-hi{box-shadow:0 4px 0 #cdb787,0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line),0 8px 14px #0e071380}
+.pz-pal:has([data-pet=glimmer])::after{box-shadow:0 -20px 30px 20px #ffcf6a5c}
+#app .se-on .mp-plate{box-shadow:0 4px 0 var(--se-edge),0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line),0 8px 12px #0e071373}
+#app .se-on .mp-pleats .mp-plate{box-shadow:0 4px 0 #2b1c33,0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line),0 8px 12px #0e071373}
+#modal .se-open>.dk-tab{box-shadow:0 4px 0 var(--se-edge),0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line)}
+#app .se-row{box-shadow:0 4px 0 var(--se-edge),0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line),0 9px 14px #0e071340}
+.se-dots i{box-shadow:inset 0 0 0 2px #ffffff8c}
+.se-dots i.on{box-shadow:none}
+#modal .se-sheet h2{box-shadow:0 4px 0 var(--se-edge),0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line)}
+#modal .se-sheet .cw-say p{box-shadow:0 0 0 1.5px var(--edge)}
+#modal .se-sheet .cw-say.told p{box-shadow:none}
+.se-shelf :is(button,.board)>span{box-shadow:0 5px 0 #6b3428,0 0 0 var(--ink-w) var(--ink-line),0 5px 0 var(--ink-w) var(--ink-line),0 12px 10px -2px #0e071359}
 .board .cell.sk-hit{box-shadow:inset 0 0 16px #3ee7aa}
 :is(#app .dk .dk-hud,.hud) .moves.sk-free{box-shadow:0 5px 0 #17503f,0 0 0 var(--ink-w) var(--ink-line),0 5px 0 var(--ink-w) var(--ink-line)}
 #app .co-cup{box-shadow:0 5px 0 #140c19,0 0 0 var(--ink-w) var(--ink-line),0 5px 0 var(--ink-w) var(--ink-line)}
@@ -389,3 +427,5 @@ html[data-theme=light] .pz-goal{box-shadow:0 4px 0 #140c19,0 0 0 var(--ink-w) va
 #modal .br-pick{box-shadow:0 4px 0 #cda35a,0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line)}
 #modal .br-pick.on{box-shadow:0 2px 0 #b8741a,0 0 0 var(--ink-w) var(--ink-line),0 2px 0 var(--ink-w) var(--ink-line),inset 0 0 0 3px #b8741a}
 .br-tip{box-shadow:0 3px 0 #cdb787,0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line),0 8px 14px #0e071380}
+.rx-sheet{box-shadow:0 2px 0 #cdb787,0 2px 0 var(--ink-w,1.5px) var(--ink-line,#1a1120),0 0 0 var(--ink-w,1.5px) var(--ink-line,#1a1120),0 0 0 var(--ink-w) var(--ink-line),0 2px 0 var(--ink-w) var(--ink-line)}
+.rx-ball{box-shadow:inset 0 -3px 4px #a3895c80}

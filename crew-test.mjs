@@ -12,7 +12,6 @@ import {prepareExtras} from './dist/overtime.mjs';
 import {prepSchedule} from './dist/schedule.mjs';
 import {encodeSave,readSave} from './dist/transfer.mjs';
 import {controlInfo} from './dist/guide.mjs';
-import {petName} from './dist/pets-ui.mjs';
 import {lossTips} from './dist/loss-tip.mjs';
 // Safes and memos hand back a move when they open.
 const gifts=b=>b.obstacles.filter(o=>['safe','memo'].includes(o?.type)).length;
@@ -20,7 +19,7 @@ const clone=x=>JSON.parse(JSON.stringify(x));
 const settings={theme:'dark',music:true,sound:true,muted:false,motion:true,haptic:true,training:true,hints:true,musicVolume:40,soundVolume:72};
 const all=n=>Object.fromEntries(Array.from({length:n},(_,i)=>[i+1,2]));
 function save(highest,partner=0){
- const s={version:2,mode:'journey',coins:500,highest,stars:all(highest-1),streak:0,companions:Object.fromEntries(COMP.filter(c=>c.unlock<highest).map(c=>[c.sprite,1])),equipped:0,boosts:{cut:0,cross:0,prism:0},settings:{...settings},seen:{},certified:{},finds:{},records:{},trial:null,journey:null};
+ const s={version:2,mode:'journey',coins:500,highest,stars:all(highest-1),streak:0,companions:{...Object.fromEntries(COMP.filter(c=>c.unlock<highest).map(c=>[c.sprite,1])),[partner]:1},equipped:0,boosts:{cut:0,cross:0,prism:0},settings:{...settings},seen:{},certified:{},finds:{},records:{},trial:null,journey:null};
  init(s);today(s);prepareExtras(s);prepBenefits(s);prepSchedule(s);if(s.companions[partner])s.equipped=partner;return s;
 }
 const deal=(s,l=s.highest,retry=false)=>{const b=onDuty(makeLevel(l),s.equipped);prepBoard(s,b);openCase(s,b,retry);return s.journey=b};
@@ -107,19 +106,17 @@ for(const c of COMP){
  assert.match(hold(),/^Vice’s skill\. .*Clear 28 pieces.*Takes 1 move, once per level/);b.charge=28;assert.match(hold(),/Ready/);
  b.uses=1;b.charge=0;assert.match(hold(),/Used/);delete b.once;assert.match(hold(),/one color\. Free\. Clear 59 pieces to fill the bar again/);
  b.free=2;assert.match(controlInfo({matches:x=>x==='.moves',dataset:{}},s,b,{}).text,/next 2 moves are free/)}
-// A pet has the job and the limits of the coworker who trained it, under its own name.
-{const s=save(701,22);s.pets={own:{tack:0},looks:{},wins:{},on:'tack'};const b=deal(s),name=petName(s),want=makeLevel(701).moves+2;
- assert.equal(name,'Tack');assert.equal(b.moves,want);assert.equal(b.once,true);assert.equal(skillOf(b).tool,COMP[22].tool);
- const button=mateButton(b,{art:'',name}),card=skillCard(b,'',name),page=staffRoom(s,draw,[],'','',name);
- assert.match(button,/aria-label="Tack · /);assert.match(card,/<small>Tack</);assert.match(page,/Trained by Vice[\s\S]*<h2>Tack</);
- for(const html of [card,page])assert.ok(html.includes(SKILLS[COMP[22].tool].text));
- assert.equal((await roundTrip(s)).pets.on,'tack')}
+// A pet keeps its coworker company. The seat, the name and the skill stay the coworker's.
+{const s=save(701,22);const plain=deal(s),t=save(701,22);t.pets={own:{tack:0},looks:{},wins:{},on:'tack'};const b=deal(t),name=COMP[22].name;
+ assert.equal(b.moves,plain.moves);assert.equal(b.once,true);assert.equal(skillOf(b).tool,COMP[22].tool);
+ for(const html of [mateButton(b,{art:''}),skillCard(b,''),staffRoom(t,draw,[])]){assert.ok(html.includes(name)&&html.includes(SKILLS[COMP[22].tool].text));assert.doesNotMatch(html,/Tack|[Tt]rained|Training/)}
+ assert.equal((await roundTrip(t)).pets.on,'tack')}
 // One letter for people who had coworkers before, with three tools, once.
 {const s=save(301,22);assert.ok(crewNewsDue(s));assert.match(crewNews(s,draw,''),/New tricks[\s\S]*tea trolley and corner desk/);
  assert.ok(crewGift(s));assert.ok(!crewGift(s));assert.deepEqual(s.boosts,{cut:1,cross:1,prism:1});deal(s);assert.equal((await roundTrip(s)).seen.crew,true);
  const fresh=save(5);assert.ok(!crewNewsDue(fresh))}
 
-// The boards themselves have not moved. Same fingerprint as version 2.7.
-const hash=createHash('sha256');for(let l=1;l<=3000;l++)hash.update(JSON.stringify(makeLevel(l)));
-assert.equal(hash.digest('hex').slice(0,16),'b39c451b7f558e93');
-console.log('Crew: 24 coworkers, 8 skills, the budget, saves, old boards and every text agree. Boards 1–3,000 unchanged.');
+// The boards past the newly dealt ones have not moved. Same fingerprint as version 2.7. Bosses by their plain sheet.
+const hash=createHash('sha256');for(let l=301;l<=3000;l++){const s=makeLevel(l,0,{tune:false});delete s.aims;hash.update(JSON.stringify(s))}
+assert.equal(hash.digest('hex').slice(0,16),'6d07324fabacf52a');
+console.log('Crew: 24 coworkers, 8 skills, the budget, saves, old boards and every text agree. Boards 301–3,000 unchanged.');

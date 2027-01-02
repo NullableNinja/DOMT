@@ -400,7 +400,7 @@ export const millPlans=[
  'storm ring - - 0 7 press+slime+elementseal 0 2 35 50 5 1 32',
  'watermark newsboy-cap portals address 3 0 - 12 0 0 50 5 20 16',
  'legal crescent portals - 0 8 memo+contract+lanyard 0 1 35 50 6 1 28',
- 'cashbox board-table portals - 0 8 crate+safe 0 2 24 50 6 3 15',
+ 'cashbox board-table portals - 0 8 crate+safe 0 2 24 50 6 3 13',
  'magnetic ink-bottle portals - 0 5 magnet+tape 715 0 0 50 5 40 27',
  // 5361–5370
  'millrun cable-tray current pulp 2 0 - 2 0 0 50 5 103 19',
@@ -784,7 +784,7 @@ export const millPlans=[
  'cashbox grand-sorting-hall restore - 0 7 safe+crate 0 1 54 50 5 41 20',
  'scorch mittens portals - 0 7 scorch+corrugated 0 1 33 50 6 101 20',
  'watermark file-folder restore lantern 4 0 - 5 0 0 50 5 2 26',
- 'audit letter-scale - - 0 8 safe+audit+receipt 0 1 23 50 6 2 8',
+ 'audit letter-scale - - 0 8 safe+audit+receipt 0 1 23 50 6 2 9',
  'shutters trolley restore - 0 8 shutter+corrugated+ink 0 1 43 50 6 107 24',
  'wind key-tag portals - 0 5 slime+ink 450 0 0 50 5 1 25',
  // 5711–5720

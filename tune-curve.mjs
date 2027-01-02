@@ -20,9 +20,16 @@ const PIP=2,CAP=46,SPARE=1,debuts=Object.fromEntries(introductions);
 export function target(level,kind){
  const easy=['debut','practice','rest','opener'].includes(kind);
  if(level<=10)return {low:.95,high:1,aim:.97,left:.40,moves:[11,17]};
- if(level<=40)return {low:.88,high:.95,aim:kind==='boss'?.90:.925,left:.30,moves:[14,21]};
+ // From the eleventh level on there is something to lose: two easy, a few normal, one close, then a breather.
+ if(level<=40){
+  const [low,high,left]={peak:[.74,.82,.13],boss:[.80,.88,.16],build:[.81,.88,.17]}[kind]||(easy?[.87,.93,.21]:[.81,.88,.17]);
+  return {low,high,aim:(low+high)/2,left,moves:[15,23]};
+ }
  if(easy)return {low:.90,high:.95,aim:.925,left:.30,moves:[15,25]};
- const [low,high,left]={peak:[.65,.75,.12],hard:[.55,.65,.10],boss:[.72,.82,.15]}[kind]||[.78,.88,.20];
+ // Fewer new rules means fewer gentle lessons, so the boards between them are a little kinder early on.
+ const plan=level<=100?{peak:[.68,.78,.14],boss:[.75,.85,.17],build:[.84,.92,.24]}:
+  {peak:[.65,.75,.12],hard:[.55,.65,.10],boss:[.72,.82,.15],build:level<=300?[.80,.89,.21]:[.78,.88,.20]};
+ const [low,high,left]=plan[kind]||plan.build;
  return {low,high,aim:(low+high)/2,left,moves:level<=100?[17,26]:[18,30]};
 }
 const median=a=>a.slice().sort((x,y)=>x-y)[Math.floor((a.length-1)/2)];
@@ -56,7 +63,7 @@ export function at(runs,moves){
   return {won:won&&(k<0||k===end),left:moves-spent[end],time:clock[k<0?end:k]};
  });
  const wins=rows.filter(r=>r.won).map(r=>r.left);
- return {win:wins.length/rows.length,left:wins.length?median(wins)/moves:0,used:wins.length?moves-median(wins):0,close:wins.filter(n=>n<=3).length/(wins.length||1),time:median(rows.map(r=>r.time))};
+ return {win:wins.length/rows.length,left:wins.length?median(wins)/moves:0,used:wins.length?moves-median(wins):0,close:wins.filter(n=>n<=3).length/(wins.length||1),early:wins.filter(n=>moves-n<6).length/(wins.length||1),time:median(rows.map(r=>r.time))};
 }
 // The built-in hint must finish, show a boss's second phase and earn any gold seal.
 function hint(opening){
@@ -89,7 +96,7 @@ function tune(level,runs,stream,tries,fixed){
    for(let moves=Math.max(8,need+SPARE+PIP);moves<=CAP-2;moves++){
     const now=at(games,moves);
     const miss=Math.max(0,aim.low+.01-now.win,now.win-aim.high+.01)*100+Math.abs(now.win-aim.aim)*10+Math.max(0,now.left-aim.left)*60
-     +(level>20?Math.max(0,8.5-now.used)*2.5:0)+Math.max(0,(level<=10?12:13)-moves)*.8+Math.max(0,now.time-115)*.3+(level>40?Math.max(0,.35-now.close)*8:0);
+     +(level>20?Math.max(0,8.5-now.used)*2.5:0)+Math.max(0,(level<=10?12:13)-moves)*.8+Math.max(0,now.time-115)*.3+(level>10?Math.max(0,.37-now.close)*(level>40?8:24)+Math.max(0,now.early-.04)*40:0);
     if(!pick||miss<pick.miss)pick={moves,miss,...now};
     if(now.win>aim.high+.06)break;
    }

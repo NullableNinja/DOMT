@@ -41,5 +41,5 @@ export function refusal(s,a,b){
  if(s.tiles[a].c===s.tiles[b].c&&s.tiles[a].c>=0)return {plain:true,at:[a,b],text:'Those two are the same. Try a different neighbor.'};
  if(s.tiles[a].pulp||s.tiles[b].pulp)return {at:[a,b],text:s.tiles[a].p||s.tiles[b].p?'Pulp won’t trade places with a power. Fire the power first.':'Pulp is done. Save your moves.'};
  const {count,c}=near(s,a,b);
- return {plain:true,at:[a,b],text:count===2?'So close! That lines up two '+pieces[c]+'. You need three.':'Nothing lines up there. '+(s.concept&&markNudge(s)||'You need three in a row.')};
+ return {plain:true,at:[a,b],text:count===2?'So close! That lines up two '+pieces[c]+'. You need three.':'Nothing lines up there. '+(markNudge(s)||'You need three in a row.')};
 }

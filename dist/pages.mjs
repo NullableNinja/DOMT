@@ -1,7 +1,7 @@
 // The weekly story comes out one page a day. Items, totals and prizes never wait. Only the
 // reading does: page one is out on Monday, page six on Saturday, and anyone who starts late reads
 // everything they have earned at once. Older stories stay in Back issues.
-import {caseView,storyAt,thisWeek,totalOf} from './caseweek.mjs';
+import {caseView,storyAt,thisWeek,storyOf} from './caseweek.mjs';
 import {STORIES} from './caseweek-story.mjs';
 import {isOpen} from './schedule.mjs';
 
@@ -55,7 +55,7 @@ export function newPage(s,day=dayOf()){
 export function backIssues(s,day=dayOf()){
  const now=thisWeek(day),best=new Map();
  for(const [k,w] of Object.entries(s.benefits?.case?.weeks||{}).sort((a,b)=>b[0]-a[0])){
-  const week=+k,pages=pagesFound(w.n,totalOf(week));if(week>=now||!pages)continue;
+  const week=+k,pages=pagesFound(...storyOf(w));if(week>=now||!pages)continue;
   const story=storyAt(week),old=best.get(story.id);
   if(old)old.pages=Math.max(old.pages,pages);else best.set(story.id,{story,week,pages});
  }

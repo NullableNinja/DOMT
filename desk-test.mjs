@@ -56,7 +56,8 @@ assert.doesNotMatch(bossWin({boss:{art:''},stars:3,coin:100,line:'',story:'',loo
 // Staff: every coworker has a badge and a card, and only hired ones can go on duty.
 {const s={...fresh(),companions:{0:1,1:2}},tools=['cut','cross','prism'].map(id=>({id,desc:'Clears paper.'}));
  const room=staffRoom(s,i=>'['+i+']',tools);
- assert.equal(room.match(/data-action="coworker"/g).length,COMP.length);
+ // The two who are here and the next three to join.
+ assert.equal(room.match(/data-action="coworker"/g).length,5);
  for(let i=0;i<COMP.length;i++){const card=staffCard(s,i,x=>'['+x+']',tools);assert.doesNotMatch(card+room,/undefined|NaN/);assert.equal(/data-action="equip"/.test(card),!!s.companions[i])}}
 // A finished trip outranks every other prompt.
 {const s={...fresh(),highest:47};Object.assign(s.benefits.staff,{trip:{start:1,crew:0,route:0}});

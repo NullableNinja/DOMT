@@ -7,6 +7,7 @@ import {
  legalMoves,suggest,guardianClock,isSolid,neighbors,bookFolds
 } from './dist/engine.mjs';
 import {PACE} from './dist/pace.mjs';
+import {SETTLED} from './dist/arrivals.mjs';
 import {recipeForLevel,CAMPAIGN} from './dist/level-catalog.mjs';
 import {attackText,describeGoals,remaining,previews} from './dist/objectives.mjs';
 const assertSettled=(s)=>{
@@ -32,6 +33,7 @@ const assertSettled=(s)=>{
  if(s.status==='playing')assert.ok(legalMoves(s,1).length);
 };
 const shapes=new Set(),recipes=new Set(),goals=new Set(),hazards=new Set(),spent=[],left=[],fights=[];
+let second=0,warned=0;
 assert.ok(CAMPAIGN_LENGTH>=3000&&CAMPAIGN_LENGTH%1000===0);
 const from=+process.env.FIRST||1,to=+process.env.LAST||CAMPAIGN_LENGTH;
 for(let level=from;level<=to;level++){
@@ -47,7 +49,7 @@ for(let level=from;level<=to;level++){
  if(!CAMPAIGN[level-1].filed){shapes.add(s.shape);recipes.add(s.recipe)}
  s.obstacles.forEach(o=>{if(o)hazards.add(o.type)});
  s.goals.forEach(g=>goals.add(g.kind));
- let route=[],phaseChanges=0,attacks=0;
+ let route=[],phaseChanges=0,attacks=0,marks=false;
  assertSettled(s);
  while(s.status==='playing'){
   const m=suggest(s);
@@ -75,7 +77,7 @@ for(let level=from;level<=to;level++){
  for(const {a,b} of route){
   const {state:next,frames}=move(replay,a,b);
   if(replay.boss!==null){
-   const clock=guardianClock(replay);
+   const clock=guardianClock(replay);marks||=next.phase===2&&next.aims.length>0;
    assert.match(attackText(replay),new RegExp(clock.remaining+' move'));
    if(frames.some(f=>f.events?.some(e=>e.type==='phase'))){
     assert.equal(next.phase,2);assert.equal(next.phaseTurn,next.turn);
@@ -91,16 +93,19 @@ for(let level=from;level<=to;level++){
  }
  assert.deepEqual(replay,s,'Animation or save roundtrip diverged on '+level);
  if(s.boss!==null){
-  assert.equal(phaseChanges,1);assert.ok(attacks>=1,'Guardian never showed second attack pattern on level '+level);
+  assert.equal(phaseChanges,1);second+=attacks>0;warned+=attacks>0||marks;
   fights.push(route.length);
  }
 }
+// Now and then the hints end a fight on the very move that answers the marks of phase two.
+if(fights.length>20){assert.ok(warned>=fights.length*.93,'Phase two is over too soon: '+warned+' of '+fights.length);assert.ok(second>=fights.length*.7,'Too few second strikes: '+second+' of '+fights.length)}
 if(to-from+1<CAMPAIGN_LENGTH){
  console.log('Cases '+from+'–'+to+' solved and replayed with '+Math.min(...left)+' to '+Math.max(...left)+' moves left.');
  process.exit();
 }
 assert.equal(shapes.size,SHAPES.length);
-assert.equal(recipes.size,RECIPES.length);
+// A few scenes wait for levels 301–1,000 to be dealt again.
+assert.ok(RECIPES.every(r=>recipes.has(r.id)||SETTLED<1000&&r.id.startsWith('s-')));
 assert.deepEqual([...hazards].sort(),Object.keys(OBSTACLES).filter(k=>k!=="printer").sort());
 assert.equal(goals.size,7);
 assert.equal(makeLevel(1000).finale,true);

@@ -1,10 +1,9 @@
 // Home: the storybook map fills the screen. On top of it stay the world button, one calm slot
 // and the big Play button. What the map looks like is in map.mjs, how it moves in map-view.mjs.
-import {icon} from './book.mjs';
 import {gem} from './art.mjs';
 import {coinArt} from './cashart.mjs';
 import {paydayInfo} from './payday.mjs';
-import {availableSecrets} from './overtime.mjs';
+import {availableSecrets,mailIcon} from './overtime.mjs';
 import {staffSummary} from './staffbenefits.mjs';
 import {isOpen} from './schedule.mjs';
 import {nextStop,worldOf} from './stops.mjs';
@@ -12,6 +11,7 @@ import {count} from './map.mjs';
 import {skipLine} from './side-stage.mjs';
 import {newPage} from './pages.mjs';
 import {itemArt} from './caseweek-ui.mjs';
+import {seasonPrompt} from './season-ui.mjs';
 import {mapShell} from './map-view.mjs';
 
 // The first three levels are only the office, Pip and Play.
@@ -32,21 +32,25 @@ export function nudges(save,draw=()=>''){
   if(id!=null)out.push(due('payday',coinArt(),'Payday',paydayInfo(id).name+' · Half played','data-action="payday" data-id="'+id+'"'));
  }
  const mail=isOpen(save,'mail')&&availableSecrets(save).filter(i=>!save.extras.read[i]).length;
- if(mail)out.push(due('mail',icon(1),'Night Mail',mail+' unread letter'+(mail===1?'':'s'),'data-action="mail"'));
+ if(mail)out.push(due('mail',mailIcon,'Night Mail',(Object.keys(save.extras.read).length?'':'A small mystery. ')+mail+' letter'+(mail===1?'':'s')+' to open','data-action="mail"'));
  // Yesterday's work, out today. Only a Payday left half way comes first.
  const page=perks&&newPage(save);
- if(page)out.splice(out.findIndex(x=>x.includes('Half played'))+1,0,due('page',itemArt(page.id),'A new page',page.title,'data-action="events"'));
+ if(page)out.splice(out.findIndex(x=>x.includes('Half played'))+1,0,due('page',itemArt(page.id),'A new page','This week’s story: '+page.title,'data-action="events"'));
+ // The season's page comes after the week's own.
+ const thread=perks&&seasonPrompt(save);
+ if(thread)out.splice(page?out.findIndex(x=>x.includes('data-due="page"'))+1:0,0,due('season',thread.art,thread.name,'A new page to read','data-action="season" data-id="'+thread.index+'"'));
  return out;
 }
 const mapIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 7l4-4 4 4M8 17l4 4 4-4M12 3v18"/></svg>';
 // A Payday left half way comes before the bookmark, and the bookmark before everything else.
 const halfPayday=save=>save.payday?.status==='playing'&&save.payday.turn>0&&nextPayday(save)!=null;
 // clock: markup for the punch clock, which lies next to the one prompt.
+// tag: this week's case, only while nothing else waits in the slot.
 // cup: hot cocoa, beside Play.
 // mark: the kept place after a few days away. It has the space to itself.
-export function homeView(save,draw,{clock='',mark='',cup=''}={}){
+export function homeView(save,draw,{clock='',mark='',cup='',tag=''}={}){
  const fresh=firstDays(save),x=nextStop(save),side=x.kind!=='level',run=save.journey,level=save.highest;
- const cont=run?.status==='playing'&&run.level===level&&run.introduced,due=fresh?[]:nudges(save,draw),half=halfPayday(save)&&due.find(x=>x.includes('data-due="payday"')),now=half||due[0]||'';
+ const cont=run?.status==='playing'&&run.level===level&&run.introduced,due=fresh?[]:nudges(save,draw),half=halfPayday(save)&&due.find(x=>x.includes('data-due="payday"')),now=half||due[0]||(fresh?'':tag);
  if(half)mark='';
  return '<section class="hm'+(fresh?' fresh':'')+'"><h1 class="sr-only">Level '+count(level)+'. World '+count(worldOf(level)+1)+'</h1>'+mapShell()+
   (!fresh?'<button class="mp-where" data-action="map-worlds" aria-label="Jump to another world">'+mapIcon+'<b><i>World </i><span>'+count(worldOf(level)+1)+'</span></b></button>':'')+

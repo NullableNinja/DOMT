@@ -45,10 +45,10 @@ function tile(key,at){
 // sheet: {main, second} average brightness, and pins with a patch for each cell.
 // from, to: do only these rows, so a phone can take a breath in between.
 export function recolour(px,parts,w,h,sheet,paper,pattern,out=new Uint8ClampedArray(px.length),from=0,to=h,right=w){
- const P=PAPERS[paper],A=ramp(P.main),B=ramp(P.second),print=tile('p'+paper,P.print),dots=tile('d'+pattern,PATTERNS[pattern].at),ink=hex(P.ink),second=sheet.patch==='second',mark=hex(second?P.main:P.mark),blush=sheet.blush&&hex(sheet.blush);
+ const P=PAPERS[paper],A=ramp(P.main),B=ramp(P.second),print=tile('p'+paper,P.print),dots=tile('d'+pattern,PATTERNS[pattern].at),ink=hex(P.ink),second=sheet.patch==='second',prop=sheet.patch==='prop',mark=hex(second?P.main:P.mark),blush=sheet.blush&&hex(sheet.blush),dye=hex(light(...hex(P.main))<light(...hex(P.second))?P.main:P.second);
  const cw=w/3,ch=h/2,zoom=384/cw,ka=256/sheet.main,kb=256/sheet.second;
  const spots=sheet.pins.map(({patch:p})=>{const t=p.turn*Math.PI/180;return {x:p.x/100*cw,y:p.y/100*ch,rx:p.rx/100*cw,ry:p.ry/100*ch,c:Math.cos(t),s:Math.sin(t)}});
- // The pattern sits in one patch a pose, on the body or, for a pet with a coloured belly, on that.
+ // The pattern sits in one patch a pose: on the body, on a coloured belly, or on a prop.
  const spot=(S,cx,cy,shift)=>{
   const dx=cx-S.x,dy=cy-S.y,q=dx*S.c+dy*S.s,z=dy*S.c-dx*S.s,e=(q/S.rx)**2+(z/S.ry)**2;
   return e<1?dots[wrap((z*zoom+shift*.12+960)|0,T)*T+wrap((q*zoom+shift*.12+960)|0,T)]/255*Math.min(1,(1-e)*3.2)*.92:0;
@@ -59,6 +59,8 @@ export function recolour(px,parts,w,h,sheet,paper,pattern,out=new Uint8ClampedAr
   for(let x=0;x<right;x++,i+=4){
    const a=px[i+3];out[i+3]=a;if(!a)continue;
    const r=px[i],g=px[i+1],b=px[i+2],m=parts[i]/255,n=parts[i+1]/255,keep=Math.max(0,1-m-n);
+   // On a prop, such as a box, the pattern is printed in the darker of the two colours.
+   if(prop&&keep>.5){const col=x/cw|0,k=.8*spot(spots[row+col],x-col*cw,cy,0),dim=.3+.7*Math.min(1,light(r,g,b)/225);if(k){out[i]=r+(dye[0]*dim-r)*k;out[i+1]=g+(dye[1]*dim-g)*k;out[i+2]=b+(dye[2]*dim-b)*k;continue}}
    if(keep>.99){out[i]=r;out[i+1]=g;out[i+2]=b;continue}
    const l=light(r,g,b),ia=Math.min(511,l*ka|0)*3,ib=Math.min(511,l*kb|0)*3;
    let R=A[ia],G=A[ia+1],L=A[ia+2],r2=B[ib],g2=B[ib+1],b2=B[ib+2];
@@ -68,7 +70,7 @@ export function recolour(px,parts,w,h,sheet,paper,pattern,out=new Uint8ClampedAr
     const shift=(l-sheet.main)*.09,dim=.55+.45*Math.min(1,l*ka/256);
     const u=(cx*zoom+shift)|0,v=(cy*zoom+shift*.6)|0,p=print[wrap(v,T)*T+wrap(u,T)]/255;
     if(p){R+=(ink[0]*dim-R)*p;G+=(ink[1]*dim-G)*p;L+=(ink[2]*dim-L)*p}
-    const k=second?0:spot(S,cx,cy,shift);
+    const k=second||prop?0:spot(S,cx,cy,shift);
     if(k){R+=(mark[0]*dim-R)*k;G+=(mark[1]*dim-G)*k;L+=(mark[2]*dim-L)*k}
     const c=parts[i+2]/255*.62;
     if(c&&blush){R+=(blush[0]*dim-R)*c;G+=(blush[1]*dim-G)*c;L+=(blush[2]*dim-L)*c}

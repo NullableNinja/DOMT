@@ -78,10 +78,12 @@ life.wake();seen.clear();while(!seen.size)run(100);on.pointerdown();assert.equal
 const {withLine,shadows,parts}=await import('./tools/edges.mjs');
 assert.equal(withLine('0 4px 0 var(--redd),0 9px 9px #0008'),'0 4px 0 var(--redd),0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line),0 9px 9px #0008');
 assert.equal(withLine('0 0 0 3px #fff,0 5px 0 3px #000'),'0 0 0 3px #fff,0 5px 0 3px #000,0 0 0 calc(var(--ink-w) + 3px) var(--ink-line),0 5px 0 calc(var(--ink-w) + 3px) var(--ink-line)');
+assert.equal(withLine('0 5px 0 red,0 0 0 14px var(--sheet)'),'0 5px 0 red,0 0 0 var(--ink-w) var(--ink-line),0 5px 0 var(--ink-w) var(--ink-line),0 0 0 14px var(--sheet)','a band that hides scrolling text is not an edge');
 for(const plain of ['none','inset 0 0 0 2px #fff','0 0 0 2px #fff','0 4px 9px #000'])assert.equal(withLine(plain),null,plain);
 assert.deepEqual(parts('0 1px 0 rgba(0,0,0,.5),inset 0 0 0 1px red'),['0 1px 0 rgba(0,0,0,.5)','inset 0 0 0 1px red']);
 assert.deepEqual(shadows('@font-face{a:b}@media(x){.a{color:red;box-shadow:0 1px 0 red}}@keyframes k{to{box-shadow:none}}.b{box-shadow:none}'),[{within:'@media(x)',head:'.a',value:'0 1px 0 red'},{within:'',head:'.b',value:'none'}]);
 const edges=read('edges.css');assert.equal((edges.match(/\{/g)||[]).length,(edges.match(/\}/g)||[]).length);
 for(const c of ['.dk-tool','.dk-hint','#app .dk .dk-hud .moves','#modal .dk-dialog .dk-go','#modal .sh-sheet'])assert(edges.includes('\n'+c+'{'),c);
-const order=[...read('index.html').matchAll(/href="([\w-]+\.css)/g)].map(m=>m[1]);assert.deepEqual(order.slice(-2),['edges.css','crisp.css'],'the line comes last');
+const order=[...read('index.html').matchAll(/href="([\w-]+\.css)/g)].map(m=>m[1]);// results.css only lays out the win and loss sheets, and it has to follow the sheets it changes.
+assert.deepEqual(order.slice(-3),['edges.css','crisp.css','results.css'],'the line comes last');
 console.log('crisp ok');

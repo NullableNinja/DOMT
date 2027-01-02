@@ -32,7 +32,7 @@ const sealArt=l=>'<span class="cl-seal"><b>✪</b><small>'+l+'</small></span>';
 const pipArt=(n,draw)=>'<span class="cl-pip">'+draw(0)+'<small>'+n+'</small></span>';
 // `ids` lists a whole set, or one volume of it. Volumes follow the 50 levels of a storybook volume.
 const SETS=[
- {id:'gold',name:'Golden Paper',feature:'gold',how:'Spot a piece with a gold star. Match it to keep it.',ids:()=>range(6),has:(s,i)=>s.benefits.gold[i]>0,
+ {id:'gold',name:'Golden Paper',feature:'gold',how:'Spot a shiny piece. Match it to keep it.',ids:()=>range(6),has:(s,i)=>s.benefits.gold[i]>0,
   name1:i=>'Golden '+COLORS[i],hint:()=>'Every fourth level starts with one',more:(s,i)=>s.benefits.gold[i]+' kept',art:i=>foil(i),pay:{prism:2},go:['eb-open','About Golden Paper','data-view="gold" data-demo="0"']},
  {id:'lost',name:'Lost property',feature:'hq',how:'Win levels to repair a floor, then tap the glowing spots at HQ.',ids:()=>range(18),has:(s,i)=>!!s.finds[Math.floor(i/3)+'-'+i%3],
   name1:i=>LOST[i],hint:(i,s)=>{const f=Math.floor(i/3),z=officeStatus(s,f);return !z.open?'Floor '+(f+1)+' · Level '+(f*50+1):z.stage>=i%3?'Ready on floor '+(f+1)+'!':'Floor '+(f+1)+' · '+(i%3*10-z.wins)+' more wins'},ready:(s,i)=>{const z=officeStatus(s,Math.floor(i/3));return z.open&&z.stage>=i%3},

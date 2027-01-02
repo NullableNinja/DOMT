@@ -5,20 +5,23 @@ Benefits, the Drawer and After Hours are gone. Everything in them moved to one o
 - **Map** is the storybook itself: levels, bonus stages, Paydays and Play.
 - **Events** is this week's story and what is new today.
 - **HQ** is everything you own. It has two sides, Rooms and My things.
-- **Staff** is people, pets and trips. Folded gems are shown only on the pet pages.
+- **Staff** is people and trips.
+- **Pets** is a room with the pets in it, and the ones still looking for a home. The tab appears with the pets card, at level 154. Folded gems are shown only here.
 - **Settings** is help, practice and the save.
 
 | Thing | Before | Now |
 | --- | --- | --- |
 | Employee of the Week, Redline’s Revenge, races, extra shifts, mini games | Benefits, Events, After Hours and Shifts | Retired. See feature-schedule.md. A run that was going waits under Events, Today |
 | Redline’s pins | Redline’s Revenge | HQ, My things, Collection |
-| Case of the Week | New, in place of the Shredder | Events, at the top. It runs on normal levels |
+| Case of the Week | In place of the Shredder. Now with a ladder of 24 ranks | Events, at the top, and in the one slot above Play when nothing else is there. It runs on normal levels |
 | Rosettes | Benefits, The Shredder | HQ, My things. The one you pick is worn on My badge |
 | Payday rooms | Drawer | On the map, right behind each boss. There is no list |
 | Punch clock and time card | Events | On the map, above Play. Events, Today opens the same card |
 | Today’s File | Took over from the Case of the Day | Events, Today |
 | Back issues, older weekly stories | New | Storybook, last page |
 | Today’s goals | New, in place of errands and weekly goals | Events, Today, and behind the punch clock |
+| Season of the month | New, from February 2027 | The look of the map, and a row in Events under the weekly story |
+| Past seasons | New | Storybook, last page, under the back issues |
 | Golden Paper | Benefits | HQ, My things, Collection |
 | Collection | Drawer | HQ, My things |
 | Storybook | Drawer, After Hours and HQ | HQ, My things. Before HQ opens, the world list on the map has it |

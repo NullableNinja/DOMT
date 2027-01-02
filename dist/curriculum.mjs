@@ -1,42 +1,27 @@
-// The learning curve for levels 1–1,000: what a player meets, when, and how boards mix it.
-// Change the tables below to move a rule, then run tune-curve.mjs and curve-test.mjs.
+// The learning curve: what each level up to 1,000 uses, and how boards mix it.
+// What is new and when lives in arrivals.mjs. After a change run tune-curve.mjs and curve-test.mjs.
 import {BOSSES} from './office.mjs';
+import {rules,foldLevels,giftLevels,AIR,terrain,clash,alike,brings,thrown,castOf,AWAY,formerRules,formerFolds,formerGifts,FORMER_AIR} from './arrivals.mjs';
+import {scenes} from './scenes.mjs';
 import {budgets} from './curriculum-budgets.mjs';
+export {foldLevels,giftLevels,AIR};
+export {SETTLED,castOf} from './arrivals.mjs';
 
-export const LAST=1000;
-// One new board rule at a time, easiest and most satisfying first. A rule is an
-// obstacle id, or one of cargo, seams, current, restore, portals and wind.
-export const introductions=[
- // Learn by breaking things. Five rules by level 40.
- [4,'crate'],[12,'bubble'],[18,'mailbox'],[24,'tape'],[33,'slime'],
- // Twelve by level 100.
- [42,'cargo'],[51,'safe'],[58,'seams'],[66,'copier'],[74,'ink'],[82,'cache'],[92,'frost'],
- // Twenty-two by level 300, in time for the CEO's wind and frost.
- [112,'flap'],[132,'spotlight'],[152,'current'],[172,'foil'],[192,'cabinet'],
- [212,'restore'],[234,'memo'],[252,'portals'],[272,'ribbon'],[292,'wind'],
- // About one every 22 levels from here. Plain breakables first.
- [314,'envelope'],[334,'payroll'],[354,'corrugated'],[374,'pod'],[394,'glue'],
- [414,'carbon'],[434,'laminate'],[454,'paperwork'],[474,'lanyard'],[494,'press'],
- // Rules with a direction, a timer or a twist.
- [513,'archivebox'],[534,'desk'],[554,'staple'],[574,'elementseal'],[594,'scorch'],
- [614,'wax'],[634,'cocoon'],[653,'contract'],[674,'shutter'],[694,'vault'],
- [713,'shredder'],[734,'crease'],[754,'clock'],[774,'docket'],[794,'blackout'],
- // The ones that need a second look.
- [814,'colorlock'],[842,'receipt'],[872,'overtime'],[903,'magnet'],[933,'audit']
-];
-// Folds are ideas too, so each gets a level without a new rule.
-export const foldLevels={book:5,tear:15,accordion:29,fusion:55,copy:78};
-// The table before the curve was spread out. Players keep what it already gave them.
-const firstFolds={book:5,copy:12,accordion:16,tear:19,fusion:24};
-// A kept fold is stored in save.seen as fold-<id>. fold-book also marks a save as checked.
+export const LAST=1000,introductions=rules;
+export const taughtBy=level=>rules.filter(([n])=>n<=level).map(([,rule])=>rule);
+// The key a rule has in save.seen.
+export const seenKey=rule=>rule==='flap'?'fold':rule;
+// Older saves keep what the game had already given them: folds by level, and rules from levels they won.
+// A kept fold is stored in save.seen as fold-<id>. fold-book and fold-pace mark a save as checked.
 export function keepFolds(save){
- const seen=save.seen??={};
- if(seen['fold-book'])return;
- seen['fold-book']=true;
- for(const [id,level] of Object.entries(firstFolds))if(save.highest>=level)seen['fold-'+id]=true;
-}
-export function foldOpen(id,level,seen){
- return level>=(seen?.['fold-'+id]?Math.min(firstFolds[id],foldLevels[id]):foldLevels[id]??5);
+ const seen=save.seen??={},keep=table=>{for(const [id,level] of Object.entries(table))if(save.highest>=level)seen['fold-'+id]=true};
+ if(!seen['fold-book']){keep(formerFolds[0]);seen['fold-book']=true}
+ if(seen['fold-pace'])return;
+ keep(formerFolds[1]);seen['fold-pace']=true;
+ const won=level=>save.stars?.[level]>0;
+ for(const [level,rule] of formerRules)if(won(level))seen[seenKey(rule)]=true;
+ for(const [level,power] of Object.entries(formerGifts))if(won(level))seen[power]=true;
+ if(won(FORMER_AIR))seen.air=true;
 }
 // How far a player has come with a fold, kept in save.seen: fold-<id>-met once its card has been
 // played past, -used once it has been folded, -skip once its guide was turned down.
@@ -47,15 +32,9 @@ export const markFold=(save,id,mark)=>{(save.seen??={})['fold-'+id+'-'+mark]=tru
 export function rememberFolds(save){
  for(const b of Object.values(save))if(b?.foldUsed===true&&Object.hasOwn(foldLevels,b.foldKind))markFold(save,b.foldKind,'used');
 }
+const earliest=id=>Math.min(foldLevels[id]??5,...formerFolds.map(t=>t[id]??5));
+export const foldOpen=(id,level,seen)=>level>=(seen?.['fold-'+id]?earliest(id):foldLevels[id]??5);
 export const newFold=(level,seen)=>Object.keys(foldLevels).find(id=>foldLevels[id]===level&&!foldMark(seen,id,'met')&&(id==='book'||!seen?.['fold-'+id]));
-// The sixth piece and the fancier gift powers have their own quiet levels.
-export const AIR=37;
-const firstGifts={9:'col',21:'kite',31:'fan',44:'stamp',63:'crane'};
-export {firstGifts as giftLevels};
-const limit=level=>level<=40?2:level<=100?3:4;
-const showpiece=level=>level>100&&level%50===48;
-// One hard file per fifty levels, with a breather right after it.
-const hardFile=level=>level>100&&level%50===26;
 
 // A board for each obstacle on its own. Older recipes cover the others.
 const soloBoards=[
@@ -102,40 +81,34 @@ const soloBoards=[
  ['audit','Surprise Audit','Match beside the notice, or use a power.']
 ];
 export const soloRecipes=soloBoards.map(([type,name,rule])=>['only-'+type,name,rule,['full-sheet','postcard','folio','corner-cut'],[type],'obstacles',24,4]);
-const solo={crate:'packing',slime:'droplets',ink:'blot',foil:'seal',flap:'unlock',cargo:'post',seams:'thread',
+// The plain board that teaches each rule.
+export const solo={crate:'packing',slime:'droplets',ink:'blot',foil:'seal',flap:'unlock',cargo:'post',seams:'thread',
  ...Object.fromEntries(['current','restore','portals','wind'].map(k=>[k,k])),...Object.fromEntries(soloBoards.map(([type])=>[type,'only-'+type]))};
 
-// Terrain is drawn by the recipe feature or by the page's extra.
-const terrain={flap:'fold',cargo:'cargo',seams:'seams',current:'current',restore:'restore',portals:'portals',wind:'wind'};
-const ruleOf={fold:['flap'],cargo:['cargo'],'cargo-seams':['cargo','seams'],seams:['seams'],current:['current'],restore:['restore'],portals:['portals'],wind:['wind']};
-// What a rule brings along. A press is also an ink board.
-const brings={press:['ink'],blackout:['ink'],shredder:['ribbon'],pod:['cargo']};
-// Rules that fight each other, or ask for the same kind of attention.
-const apart=[['cargo','wind','restore'],['cargo','current'],['cargo','portals'],['cargo','flap'],['pod','wind'],['pod','current'],['pod','portals'],['pod','flap'],['pod','restore'],
- ['portals','current','flap'],['foil','vault'],['colorlock','receipt','elementseal'],['press','blackout','shredder'],['clock','overtime','crease','shutter'],['tape','glue','staple','frost','lanyard']];
-const clash=(a,b)=>apart.some(g=>g.includes(a)&&g.includes(b));
+// Terrain is drawn by the recipe's feature or by the page's extra.
+export const ruleOf={fold:['flap'],cargo:['cargo'],'cargo-seams':['cargo','seams'],seams:['seams'],current:['current'],restore:['restore'],portals:['portals'],wind:['wind']};
 // Rough effort for one of each, and the most a board should hold.
-const effort={corrugated:3,cocoon:3,cabinet:2.5,ribbon:2,archivebox:3,desk:3,vault:4,foil:2.5,pod:3,colorlock:3,receipt:3,press:3,shredder:2,
+export const effort={corrugated:3,cocoon:3,cabinet:2.5,ribbon:2,archivebox:3,desk:3,vault:4,foil:2.5,pod:3,colorlock:3,receipt:3,press:3,shredder:2,
  crate:1,bubble:1,mailbox:1,tape:1,ink:1,glue:1,memo:1,payroll:1,spotlight:1,contract:1,scorch:1,blackout:1,clock:1.5};
-const most={foil:3,vault:2,press:2,shredder:2,blackout:2,colorlock:2,receipt:3,pod:2,mailbox:3,copier:2,magnet:3,audit:3,cache:3,spotlight:3,clock:3,overtime:3,cabinet:4,cocoon:3,archivebox:3,desk:3,memo:3,safe:3,carbon:4,scorch:4};
-const treats=['crate','bubble','mailbox','copier','safe','cache','spotlight','memo','payroll','carbon'];
-// Rules that leave room for a boss fight, and the ones a boss can throw.
-const arena=['crate','bubble','mailbox','slime','ink','copier','spotlight','memo','safe','cache','payroll','carbon','seams','current','portals','wind'];
-const thrown=['crate','slime','bubble','ink','ribbon','frost','glue','staple','wax','paperwork'];
+export const most={foil:3,vault:2,press:2,shredder:2,blackout:2,colorlock:2,receipt:3,pod:2,mailbox:3,copier:2,magnet:3,audit:3,cache:3,spotlight:3,clock:3,overtime:3,cabinet:4,cocoon:3,archivebox:3,desk:3,memo:3,safe:3,carbon:4,scorch:4};
+const treats=['bubble','mailbox','copier','safe','cache','spotlight','memo','payroll','crate'];
 // Split or cramped sheets make a poor classroom.
-const awkward=['shelves','quadrants','staff-lift','crown','bridge','arch','ribbon','hourglass'];
-// Fixed deals with a marked swipe. They teach the first powers.
-const guides={1:['pocket',23],2:['postcard',1863],6:['full-sheet',3835],7:['full-sheet',2512],8:['full-sheet',3]};
-const plainSheets=['full-sheet','postcard','folio','corner-cut','fold-margin'];
+export const awkward=['shelves','quadrants','staff-lift','crown','bridge','arch','ribbon','hourglass'];
+export const plainSheets=['full-sheet','postcard','folio','corner-cut','fold-margin'];
 
-const introduced=Object.fromEntries(introductions.map(([level,rule])=>[rule,level]));
-const debuts=Object.fromEntries(introductions);
+// The levels up to here were already one small step at a time, so they stay as they are.
+export const OPENING=10;
+const limit=level=>level<18?1:level<=100?2:3;
+const showpiece=level=>level>100&&level%50===48;
+// One hard file per fifty levels, with a breather right after it.
+const hardFile=level=>level>100&&level%50===26;
+const debuts=Object.fromEntries(rules),introduced=Object.fromEntries(rules.map(([n,r])=>[r,n]));
 // Two or three gentle boards follow each new rule before it joins bigger mixes.
 export const practice=(()=>{
  const days={},taken=level=>level%10===0||debuts[level]||days[level]||[1,2,3,6,7,8,AIR].includes(level)||
-  level!==5&&Object.values(foldLevels).includes(level)||firstGifts[level]&&level!==9||level%50===1||level%50===26||showpiece(level);
- for(const [i,[level,rule]] of introductions.entries()){
-  const next=introductions[i+1]?.[0]??Infinity,found=[];
+  level!==5&&Object.values(foldLevels).includes(level)||giftLevels[level]&&level!==9||level%50===1||level%50===26||showpiece(level);
+ for(const [i,[level,rule]] of rules.entries()){
+  const next=rules[i+1]?.[0]??Infinity,found=[];
   for(const gap of [2,4,1,6,3,5,7]){
    const day=level+gap;
    if(found.length<(level<40?2:3)&&day<next&&!taken(day)){days[day]=rule;found.push(day)}
@@ -143,8 +116,7 @@ export const practice=(()=>{
  }
  return days;
 })();
-const ready=Object.fromEntries(introductions.map(([level,rule])=>[rule,Math.max(level,...Object.entries(practice).filter(([,r])=>r===rule).map(([n])=>+n))]));
-export const taughtBy=level=>introductions.filter(([n])=>n<=level).map(([,rule])=>rule);
+const ready=Object.fromEntries(rules.map(([level,rule])=>[rule,Math.max(level,...Object.entries(practice).filter(([,r])=>r===rule).map(([n])=>+n))]));
 
 // Every rule a board asks the player to handle, including what its boss will add.
 export function boardRules(s){
@@ -166,39 +138,39 @@ export function bossPlan(index,finale,tactic){
  return {hazard:boss.hazard,late:boss.rival?boss.hazard:finale||boss.kind===3?'frost':boss.kind===4?'glue':boss.hazard,
   twist:boss.rival?'':finale?'reverse':['sideways','seams','reverse','belt',''][boss.kind],...tactic};
 }
-const bossRules=(index,finale,tactic)=>{
+export const bossRules=(index,finale,tactic)=>{
  const {hazard,late,twist}=bossPlan(index,finale,tactic);
  return [hazard,late,{sideways:'wind',reverse:'wind',seams:'seams'}[twist]].filter(Boolean);
 };
-// Early bosses only use rules the player has practiced.
+// A boss attacks only with practiced rules from its own cast. Redline always brings his tape.
 function tacticFor(level){
  const index=(level/10-1)%BOSSES.length,plan=bossPlan(index,level===300||level===LAST),boss=BOSSES[index];
  if(boss.rival)return null;
- const known=k=>!k||ready[k]<level,tactic={},spare=thrown.filter(known);
- if(!known(plan.hazard))tactic.hazard=spare[(level/10)%spare.length];
- const late=plan.late===plan.hazard?tactic.hazard:known(plan.late)?null:tactic.hazard||plan.hazard;
+ const here=castOf(level).filter(r=>ready[r]<level),spare=thrown.filter(r=>here.includes(r)),tactic={};
+ if(!here.includes(plan.hazard))tactic.hazard=spare[(level/10)%spare.length];
+ const own=tactic.hazard||plan.hazard,late=plan.late===plan.hazard?tactic.hazard:here.includes(plan.late)?null:spare.find(r=>r!==own)||own;
  if(late)tactic.late=late;
  const needs={sideways:'wind',reverse:'wind',seams:'seams'}[plan.twist];
- if(!known(needs))tactic.twist=needs==='wind'&&ready.seams<level&&limit(level)>3?'seams':'';
+ if(needs&&!here.includes(needs))tactic.twist='';
  return Object.keys(tactic).length?tactic:null;
 }
-function roll(level,k=0){
+export function roll(level,k=0){
  let x=(Math.imul(level,0x85ebca6b)+Math.imul(k+1,0x165667b1))>>>0;
  x=Math.imul(x^(x>>>16),0x45d9f3b);return (x^(x>>>16))>>>0;
 }
 // Share out the effort. Everyone gets one before anyone gets two.
-function stock(types,effortLeft){
+export function stock(types,effortLeft,full=6){
  const set=Object.fromEntries(types.map(k=>[k,1]));
  let left=effortLeft-types.reduce((n,k)=>n+(effort[k]||2),0);
  for(let k=0,quiet=0;types.length&&left>0&&quiet<types.length;k++){
   const type=types[k%types.length];
-  if(set[type]>=(most[type]||6)||left<(effort[type]||2)*.6){quiet++;continue}
+  if(set[type]>=(most[type]||full)||left<(effort[type]||2)*.6){quiet++;continue}
   quiet=0;set[type]++;left-=effort[type]||2;
  }
  return set;
 }
 // A sheet only has room for so many obstacles.
-function trim(set,room){
+export function trim(set,room){
  while(Object.values(set).reduce((a,b)=>a+b,0)>room)set[Object.keys(set).reduce((a,b)=>set[b]>set[a]?b:a)]--;
  return set;
 }
@@ -211,9 +183,10 @@ export function resize({draft,...page},size=0){
  if(page.collection)edit.collection=Math.max(8,Math.min(page.collect>1?42:54,page.collection+2*size));
  if(page.bossHP)edit.bossHP=Math.max(90,page.bossHP+18*size);
  if(page.set){
-  const set=edit.set={...page.set},types=Object.keys(set);
+  // Laid-out scenes have room for more of a kind.
+  const set=edit.set={...page.set},types=Object.keys(set),cap=page.pattern?9:6;
   for(let k=0;k<Math.trunc(Math.abs(size)/2);k++){
-   const full=Object.values(set).reduce((a,b)=>a+b,0)>=page.room,open=types.filter(t=>size>0?!full&&set[t]<(most[t]||6):set[t]>1);
+   const full=Object.values(set).reduce((a,b)=>a+b,0)>=page.room,open=types.filter(t=>size>0?!full&&set[t]<(most[t]||cap):set[t]>1);
    if(!open.length)break;
    const pick=open.reduce((a,b)=>(size>0?set[b]<set[a]:set[b]*(effort[b]||2)>set[a]*(effort[a]||2))?b:a);
    set[pick]+=Math.sign(size);
@@ -229,149 +202,161 @@ export function setList(set){
  return list;
 }
 
+
+// The rules a tuned page uses, read from its recipe and its obstacle list.
+export const pageRules=(page,recipe)=>[...new Set([...Object.keys(page.set||{}),...ruleOf[recipe.feature]||[],...ruleOf[page.extra]||[]].flatMap(r=>[r,...brings[r]||[]]))];
+
 // shapes: the 120 numbered cutouts. layouts: {level:shape} for first appearances.
-// filed: recipe/shape/extra combinations already used by levels 1,001–2,000. mailed: the same for 2,001–3,000.
-export function drawCurriculum({shapes,recipes,layouts,filed,mailed=[]}){
- const pages=[],lastRule={},lastShape={},lastRecipe={},done=new Set([...filed,...Object.values(guides).map(([shape])=>'first/'+shape+'/')]);
+// classic: the older pages for the same levels. filed: recipe/shape/extra combinations used elsewhere.
+export function drawCurriculum({shapes,recipes,layouts,classic,filed=[],last=LAST}){
+ const pages=[],lastRule={},lastShape={},lastScene={},done=new Set([...filed,...classic.slice(0,OPENING).map(p=>[p.recipe,p.shape,p.extra].join('/'))]);
  const sheets=shapes.slice(0,100),premiere=Object.fromEntries(Object.entries(layouts).filter(([n])=>n<=LAST).map(([n,id])=>[id,+n]));
- const space=s=>s.mask.filter(Boolean).length;
- const older=Object.values(recipes).filter(r=>!r.id.startsWith('only-')&&r.types.length>1);
- const closure=rules=>[...new Set(rules.flatMap(r=>[r,...brings[r]||[]]))];
- const recipeRules=r=>closure([...new Set(r.types),...ruleOf[r.feature]||[]]);
- let chapter;
+ const space=s=>s.mask.filter(Boolean).length,closure=list=>[...new Set(list.flatMap(r=>[r,...brings[r]||[]]))];
  const since=(rule,level)=>level-(lastRule[rule]??introduced[rule]);
- function chooseRules(level,count,pool,start=[],allowClash=false){
-  const picked=start.slice();
-  const due=pool.map(rule=>({rule,score:since(rule,level)*(treats.includes(rule)?1.15:1)+(since(rule,level)>42?60:0)+roll(level,rule.length*7+rule.charCodeAt(0)*31+rule.charCodeAt(1))%9}))
-   .sort((a,b)=>b.score-a.score);
-  for(const {rule} of due){
-   const all=closure([...picked,rule]);
-   if(picked.includes(rule)||all.length>count)continue;
-   if(all.some((a,i)=>all.slice(i+1).some(b=>allowClash&&!terrain[a]&&!terrain[b]?false:clash(a,b))))continue;
-   if(all.filter(r=>terrain[r]).length>2)continue;
-   picked.push(rule);
-   if(all.length===count)break;
-  }
-  return picked;
- }
- function fits(shape,rules,level,kind){
+ let chapter;
+ function fits(shape,list,level,kind){
   const room=space(shape),{id}=shape;
   if(premiere[id]>level)return false;
   if(kind==='debut'&&!plainSheets.includes(id))return false;
   if(kind==='boss'&&room<47||kind==='practice'&&(room<50||awkward.includes(id)))return false;
-  if(rules.length>2&&room<45||rules.length>4&&room<58)return false;
-  if(rules.includes('restore')&&['shelves','quadrants','staff-lift','crown'].includes(id))return false;
-  if(rules.some(r=>['cargo','pod'].includes(r))){
+  if(list.length>2&&room<45||list.length>4&&room<58)return false;
+  if(list.includes('restore')&&['shelves','quadrants','staff-lift','crown'].includes(id))return false;
+  if(list.some(r=>['cargo','pod'].includes(r))){
    // Parcels need two tall lanes.
    const lanes=Array.from({length:shape.n},(_,c)=>shape.rows.reduce((n,row)=>n+(row[c]==='1'),0)).filter(n=>n>=6);
    if(lanes.length<4||['shelves','quadrants'].includes(id))return false;
   }
   return true;
  }
- for(let level=1;level<=LAST;level++){
+ // Whoever has waited longest plays next, as long as they get along.
+ function choose(level,count,pool,start=[],land=2){
+  const picked=start.slice();
+  for(const {rule} of pool.map(rule=>({rule,score:since(rule,level)+roll(level,rule.length*7+rule.charCodeAt(0)*31+rule.charCodeAt(1))%5})).sort((a,b)=>b.score-a.score)){
+   const all=closure([...picked,rule]);
+   if(picked.includes(rule)||all.length>count)continue;
+   if(all.some((a,i)=>all.slice(i+1).some(b=>clash(a,b)||alike(a,b)))||all.filter(r=>terrain[r]).length>land)continue;
+   picked.push(rule);
+   if(all.length===count)break;
+  }
+  return picked;
+ }
+ // What a case asks for. Never the same job twice running, and the one that has waited longest goes first.
+ // A letter per goal: c1 to c3 colors, o obstacles, p parcels, m stitches.
+ const lastJob={c1o:9};
+ function askFor(level,kind,types,land,all){
+  const extra=(land.includes('cargo')||all.includes('pod')?'p':'')+(land.includes('seams')?'m':''),first=kind==='debut',easy=first||kind==='practice'||kind==='rest';
+  const fixed=extra.length+land.filter(r=>['flap','restore'].includes(r)).length,jobs=[];
+  const add=(colors,clear,wait=0)=>{if(colors+clear+fixed&&colors+clear+fixed<=3)jobs.push({colors,clear,key:(colors?'c'+colors:'')+(clear?'o':'')+extra,wait})};
+  if(types.length){
+   add(1,1);
+   if(!first&&!fixed)add(2,1);
+   // Nothing but clearing ends in a hunt for the last crate, so it is rare.
+   if(!first&&!fixed&&level>14&&!easy)add(0,1,22);
+   if(fixed)add(0,1);
+   // Obstacles in the way, colors on the order.
+   if(!first&&kind!=='practice'&&level>14){add(2,0,6);if(!fixed)add(3,0,6);if(level>40)add(1,0,6)}
+  }else{
+   if(!fixed||!first)add(2,0);
+   if(!fixed){add(3,0);if(level>14)add(1,0)}
+   else{add(1,0);if(!easy)add(0,0)}
+  }
+  const last=Math.max(0,...Object.values(lastJob)),score=j=>Math.min(30,level-(lastJob[j.key]??-30))-j.wait+roll(level,j.key.length*5+j.colors)%4-(lastJob[j.key]===last&&last?100:0);
+  // A first lesson always asks for one color and the newcomer, so the case before it does not.
+  const next=debuts[level+1]&&!terrain[debuts[level+1]];
+  const pick=jobs.filter((j,_,all)=>!(next&&j.key==='c1o'&&all.length>1)).sort((a,b)=>score(b)-score(a))[0];
+  lastJob[pick.key]=level;
+  return {collect:pick.colors,...types.length&&!pick.clear?{scenery:true}:{}};
+ }
+ for(let level=1;level<=last;level++){
   const unit=level%10||10,era=Math.min(9,Math.floor(level/100)),cap=limit(level);
-  if(unit===1)chapter={shapes:new Set(),recipes:new Set()};
+  if(unit===1)chapter={shapes:new Set(),scenes:new Set()};
   const boss=unit===10,debut=debuts[level],drill=practice[level],show=showpiece(level);
-  const kind=debut?'debut':drill?'practice':boss?'boss':show?'show':hardFile(level)?'hard':unit===7?'rest':unit===1?'opener':unit===9?'peak':'build';
-  const known=introductions.filter(([n,rule])=>n<level&&ready[rule]<level).map(([,rule])=>rule);
-  const quietFold=Object.values(foldLevels).includes(level)||level===AIR;
-  const guided=guides[level];
-  let sheet;
-  if(guided)sheet={recipe:'first',shape:guided[0],moves:17,amount:0,colors:5,extra:'',seed:guided[1],collection:level===1?16:24,kind:'guided'};
-  else{
-   const tactic=boss?tacticFor(level):null;
+  const kind=debut?'debut':drill?'practice':boss?'boss':show?'show':hardFile(level)?'hard':unit===7?'rest':unit===1?'opener':unit===9||unit===5&&level<=40?'peak':'build';
+  const quiet=Object.values(foldLevels).includes(level)||level===AIR||giftLevels[level];
+  let sheet,all=[];
+  if(level<=OPENING){
+   sheet={...classic[level-1]};all=pageRules(sheet,recipes[sheet.recipe]);
+  }else{
+   const known=castOf(level).filter(r=>ready[r]<level),tactic=boss?tacticFor(level):null;
    const mine=boss?closure(bossRules((level/10-1)%BOSSES.length,level===300||level===LAST,tactic)):[];
-   let rules=[],older1=null;
-   if(debut)rules=[debut];
-   else if(drill)rules=chooseRules(level,1+closure([drill]).length,known.filter(r=>level>60||!terrain[r]),[drill]);
-   else if(boss){
-    const pool=known.filter(r=>arena.includes(r)&&!mine.includes(r));
-    rules=chooseRules(level,Math.min(cap-mine.length,level<=100?1:2),pool);
-   }else if(kind==='rest')rules=Math.floor(level/10)%(level>100?3:2)===0?[]:chooseRules(level,1,known.filter(r=>treats.includes(r)));
-   else if(kind==='opener'&&level<=100&&Math.floor(level/10)%2)rules=[];
-   else{
-    const want=show?level<260?5:6:kind==='hard'?4:quietFold?1:level<=40?(unit===1||unit===8?1:2):
-     level<=100?({1:1,2:2,3:2,4:2,5:2,6:2,8:2,9:3}[unit]):({1:1+Number(era>3),2:2,3:3,4:2,5:3,6:3,8:3,9:4}[unit]);
-    const pool=show?known.filter(r=>introduced[r]<=level-80):level<9?[]:known;
-    // Later chapters borrow the older mixed assignments whenever every rule is familiar.
-    if(level>100&&want>2&&(show||roll(level,3)%3)){
-     const fit=older.filter(r=>{
-      const all=recipeRules(r);
-      return all.length<=want&&all.length>=(show?5:2)&&all.every(x=>pool.includes(x))&&!chapter.recipes.has(r.id)&&level-(lastRecipe[r.id]??-999)>60;
-     }).map(r=>{const all=recipeRules(r);return {r,score:all.reduce((n,x)=>n+since(x,level),0)/all.length+(lastRecipe[r.id]?0:40)+roll(level,r.id.length)%10}}).sort((a,b)=>b.score-a.score);
-     if(fit[0]&&fit[0].score>22)older1=fit[0].r;
-    }
-    rules=older1?recipeRules(older1):chooseRules(level,want,pool,[],show);
+   let list;
+   if(debut)list=[debut];
+   // The first practice is the rule alone. Later ones may bring one old friend.
+   else if(drill){
+    const friends=Number(level>40&&level-introduced[drill]>2);
+    list=choose(level,closure([drill]).length+friends,known.filter(r=>!terrain[r]||level>100),[drill]);
    }
-   const all=closure(rules),features=rules.filter(r=>terrain[r]),types=(older1?[...new Set(older1.types)]:rules.filter(r=>!terrain[r])).filter(r=>r!=='flap');
-   // The recipe names the board after the rule that matters most and is not taken this chapter.
-   const heads=older1?[older1.id]:rules.map(r=>({r,id:solo[r]})).sort((a,b)=>
-    (debut?0:chapter.recipes.has(a.id)-chapter.recipes.has(b.id))||(drill&&level>60?(a.r===drill)-(b.r===drill):0)||!!terrain[b.r]-!!terrain[a.r]||level-(lastRecipe[b.id]??-99)-(level-(lastRecipe[a.id]??-99))).map(x=>x.id);
-   if(!heads.length)heads.push('first');
+   else if(boss)list=choose(level,Math.max(0,cap-mine.length),known.filter(r=>!mine.some(m=>m===r||clash(r,m))&&!['cargo','pod','flap','restore'].includes(r)));
+   else if(kind==='rest')list=choose(level,Number(Math.floor(level/10)%3>0),known.filter(r=>treats.includes(r)));
+   else{
+    const want=show?castOf(level).length:kind==='hard'?3:quiet?1:level<=18?1:
+     level<=60?({1:0,5:2,9:2}[unit]??1):level<=100?({1:0,3:2,5:2,6:2,9:2}[unit]??1):({1:1,4:1,8:3,9:3}[unit]??2);
+    list=choose(level,want,known,[],show?1:2);
+   }
+   all=closure(list);
+   // The scene with the most of these rules names the board. Anything left over joins it.
+   const land=all.filter(r=>terrain[r]),plain=kind==='debut'||kind==='practice'&&all.length===closure([drill]).length&&!scenes.some(s=>s.rules.join()===drill&&!lastScene[s.id]);
+   const tale=s=>({id:s.id,pattern:s.pattern==='show'?['ring','twin','checker','corners'][Math.floor(level/50)%4]:s.pattern,rules:s.rules});
+   const options=plain?[{id:solo[debut||drill],rules:[debut||drill]}]:
+    scenes.filter(s=>(s.pattern==='show')===show&&s.rules.every(r=>all.includes(r))&&(s.rules.length||show||!all.length)).map(s=>{
+     const rest=land.filter(r=>!s.rules.includes(r));
+     if(rest.length>1)return null;
+     return {...tale(s),score:s.rules.length*40+(lastScene[s.id]?Math.min(120,level-lastScene[s.id]):170)-(chapter.scenes.has(s.id)?400:0)+roll(level,s.id.length+s.id.charCodeAt(3))%25};
+    }).filter(Boolean).sort((a,b)=>b.score-a.score);
+   if(!options.length)options.push({id:all.length?solo[all[0]]:'first',rules:all.slice(0,1)});
    let pick=null;
-   const pickSheet=(strict,names=heads)=>{
-    for(const id of names){
-     const mineFeature=older1?ruleOf[older1.feature]||[]:Object.keys(solo).filter(k=>solo[k]===id&&terrain[k]);
-     const rest=features.filter(f=>!mineFeature.includes(f));
-     if(rest.length>1)continue;
-     const extra=rest.length?terrain[rest[0]]:'';
-     const order=(premiere&&layouts[level]?[shapes.find(s=>s.id===layouts[level])]:sheets.filter(s=>fits(s,all,level,kind)))
-      .map(s=>({s,score:(level-(lastShape[s.id]??-60))+roll(level,s.id.length*13+s.id.charCodeAt(0))%14-(level<12&&!plainSheets.includes(s.id)?99:0)})).sort((a,b)=>b.score-a.score);
-     for(const {s} of order){
-      if(strict&&(chapter.shapes.has(s.id)||chapter.recipes.has(id)&&level>100))continue;
-      if(done.has([id,s.id,extra].join('/')))continue;
-      return {id,shape:s.id,extra};
-     }
+   for(const strict of [true,false]){
+    for(const o of options){
+     const rest=land.filter(r=>!o.rules.includes(r)),extra=rest.length?terrain[rest[0]]:'';
+     const order=(layouts[level]?[shapes.find(s=>s.id===layouts[level])]:sheets.filter(s=>fits(s,all,level,kind)))
+      .map(s=>({s,score:(level-(lastShape[s.id]??-60))+roll(level,s.id.length*13+s.id.charCodeAt(0))%14})).sort((a,b)=>b.score-a.score);
+     const found=order.find(({s})=>!(strict&&chapter.shapes.has(s.id))&&!done.has([o.id,s.id,extra].join('/')));
+     if(found){pick={...o,shape:found.s.id,extra};break}
     }
-   };
-   pick=pickSheet(true)||level>300&&pickSheet(true,['first',...mine.filter(r=>!terrain[r]).map(r=>solo[r])])||pickSheet(false);
-   if(!pick)throw Error('No layout for level '+level+' '+rules);
-   const narrow=space(shapes.find(s=>s.id===pick.shape))<52;
+    if(pick)break;
+   }
+   if(!pick)throw Error('No layout for level '+level+' '+list);
+   const types=all.filter(r=>!terrain[r]),narrow=space(shapes.find(s=>s.id===pick.shape))<52;
    const easy=['debut','practice','rest'].includes(kind);
-   const colors=level<AIR||easy||boss&&unit&&roll(level,5)%3||narrow||all.includes('cargo')||all.includes('restore')||level!==AIR&&roll(level,6)%2?5:6;
-   const work=({debut:7,practice:8,rest:7,opener:8,build:11,peak:13,show:16,hard:15,boss:6}[kind]+(easy?0:Math.min(3,era*.5)))-features.length*(easy?1:1.5);
+   const colors=level<AIR||easy||boss&&roll(level,5)%3||narrow||all.includes('cargo')||all.includes('restore')||level!==AIR&&roll(level,6)%2?5:6;
+   const work=({debut:7,practice:8,rest:7,opener:8,build:11,peak:13,show:16,hard:15,boss:6}[kind]+(easy?0:Math.min(3,era*.5)))-land.length*(easy?1:1.5);
    sheet={recipe:pick.id,shape:pick.shape,moves:24,amount:0,colors,extra:pick.extra,seed:0,kind};
+   if(pick.pattern)sheet.pattern=pick.pattern;
    if(types.length){
     sheet.room=Math.floor(space(shapes.find(s=>s.id===pick.shape))/4)-1;
-    sheet.set=trim(stock(types,Math.max(types.length,work)),sheet.room);sheet.amount=setList(sheet.set).length;
+    sheet.set=trim(stock(types,Math.max(types.length,work),sheet.pattern?9:6),sheet.room);sheet.amount=setList(sheet.set).length;
    }
    if(boss){
     sheet.bossHP=level===300?330:level===LAST?390:Math.min(330,({10:110,20:135,30:150,40:160,50:185}[level]||180+Math.floor(level/10)*3));
     if(tactic)sheet.tactic=tactic;
    }else{
-    const goals=(types.length?1:0)+features.filter(f=>['flap','cargo','seams','restore'].includes(f)).length+Number(rules.includes('pod')&&!features.includes('cargo'));
-    // A color order on nearly every board gives a case some length, so a lucky start cannot end it.
-    sheet.collect=level<11?goals?0:1+Number(level===3):!goals?2:goals>2?0:goals>1||easy?1:1+Number(roll(level,8)%3===0);
-    sheet.collection=(sheet.collect>1?22:28)+Math.min(6,Math.floor(era*.7))-(level<11?8:level<=40?4:0)-(easy?4:0);
-    const toys=['row','plane','bomb','prism',...Object.entries(firstGifts).filter(([n])=>n<level).map(([,p])=>p)];
-    const powerOnly=types.some(t=>t==='foil'||t==='vault');
-    if(firstGifts[level])sheet.giftPower=firstGifts[level];
-    else if(level===3)sheet.giftPower=null;
-    else if(powerOnly&&(easy||all.length>3))sheet.giftPower=debut?'row':'crane';
-    else if(kind==='rest'||kind==='show'||(unit===4||unit===8)&&!easy||level===15)sheet.giftPower=toys[(Math.floor(level/10)*3+unit)%toys.length];
+    Object.assign(sheet,askFor(level,kind,types,land,all));
+    const many=sheet.collect;
+    sheet.collection=(many>2?17:many>1?22:types.length||land.length?28:32)+Math.min(6,Math.floor(era*.7))-(level<=40?4:0)-(easy?4:0);
+    const toys=['row','plane','bomb','prism',...Object.entries(giftLevels).filter(([n])=>n<level).map(([,p])=>p)];
+    const powerOnly=types.some(t=>t==='foil'||t==='vault'),nth=(Math.floor(level/10)*3+unit)%toys.length;
+    if(giftLevels[level])sheet.giftPower=giftLevels[level];
+    else if(powerOnly&&(easy||all.length>2))sheet.giftPower=debut?'row':'plane';
+    else if(kind==='rest'||kind==='show'||(unit===4||unit===8)&&!easy)sheet.giftPower=toys[nth];
+    // A breather with nothing in the way starts with two powers to play with.
+    if(kind==='rest'&&!all.length)sheet.secondGift=toys[(nth+1+Math.floor(level/50)%2)%toys.length];
    }
-   for(const r of all)lastRule[r]=level;
+   lastScene[pick.id]=level;chapter.scenes.add(pick.id);
+   for(const r of mine)all.push(r);
   }
+  for(const r of all)lastRule[r]=level;
   const deal=budgets[level-1];
   if(deal){
    const [seed,moves,colors,size]=deal;
-   sheet.draft=Object.fromEntries(['set','collection','bossHP'].filter(k=>sheet[k]!=null).map(k=>[k,sheet[k]]));
-   Object.assign(sheet,{seed,moves,colors},resize(sheet,size));
+   if(level>OPENING){
+    sheet.draft=Object.fromEntries(['set','collection','bossHP'].filter(k=>sheet[k]!=null).map(k=>[k,sheet[k]]));
+    Object.assign(sheet,{seed,moves,colors},resize(sheet,size));
+   }
   }
   if(sheet.set)sheet.amount=setList(sheet.set).length;
-  chapter.shapes.add(sheet.shape);chapter.recipes.add(sheet.recipe);
-  lastShape[sheet.shape]=level;lastRecipe[sheet.recipe]=level;
+  chapter.shapes.add(sheet.shape);lastShape[sheet.shape]=level;
   done.add([sheet.recipe,sheet.shape,sheet.extra].join('/'));
   pages.push(sheet);
- }
- // The Mail Room already used some of these combinations. Cut those cases from another sheet.
- const taken=new Set([...done,...mailed]);
- for(const [i,p] of pages.entries()){
-  if(!mailed.includes([p.recipe,p.shape,p.extra].join('/')))continue;
-  const near=new Set(pages.slice(Math.max(0,i-12),i+13).map(q=>q.shape)),room=space(shapes.find(s=>s.id===p.shape));
-  const next=sheets.filter(s=>!near.has(s.id)&&!(premiere[s.id]>i+1)&&!taken.has([p.recipe,s.id,p.extra].join('/'))&&fits(s,ruleOf[recipes[p.recipe].feature]||[],i+1,p.kind)&&(!p.set||space(s)>=room))
-   .sort((a,b)=>Math.abs(space(a)-room)-Math.abs(space(b)-room))[0];
-  p.shape=next.id;taken.add([p.recipe,p.shape,p.extra].join('/'));
  }
  return pages;
 }

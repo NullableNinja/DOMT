@@ -3,10 +3,11 @@ import {validSchedule} from './schedule.mjs';
 import {validRewards} from './spend.mjs';
 import {validEvents} from './events.mjs';
 import {COIN_PIECES,COIN_WORTH,PURSE_CAP} from './coins.mjs';
-import {ITEMS} from './caseweek.mjs';
 import {MARK_KEYS,validTold} from './marks.mjs';
 import {validCocoa} from './cocoa.mjs';
 import {validBrought} from './bring.mjs';
+// clues counts what the Case of the Week found on this board. Stickers on tiles (at most three) only
+// come from saves older than the weekly ladder; prepCase takes them off.
 import {validPath} from './stops.mjs';
 import {validPets} from './pets.mjs';
 // Portable saves contain game data only. Never restore markup, authored copy,
@@ -24,14 +25,15 @@ import {isMarked,ruleStart,isLate,validMarks} from './rulebook.mjs';
 import {recoverPayday,COIN_CAP} from './payday.mjs';
 import {PACKS} from './soundpacks.mjs';
 import {TUNES} from './band.mjs';
+import {validAims} from './boss-aim.mjs';
 import {FOLD_MARKS} from './curriculum.mjs';
 import {FREE_MOVES,SHAPE_BY_ID,RECIPE_BY_ID,OBSTACLES,POWERS,FOLDS,legalMoves,findMatches,isSolid} from './engine.mjs';
 
 const MAX=4*1024*1024, LEVEL=100000000;
 const modes=['journey','replay','challenge','bonus',...Object.keys(SHIFTS)];
-const basics=['intro','socket','mix','cargo','current','wind','seams','portals','fold','restore','skill','boss','air','folds','shuffle','coins','bring','crew'];
+const basics=['intro','socket','mix','cargo','current','wind','seams','portals','fold','restore','skill','boss','marks','air','folds','shuffle','coins','bring','crew'];
 const lessons=[...Object.keys(POWERS),'slime','foil'];
-const learned=new Set([...basics,...MARK_KEYS,...lessons,...Object.keys(OBSTACLES),...Object.keys(FOLDS).flatMap(k=>['fold-'+k,...FOLD_MARKS.map(m=>'fold-'+k+'-'+m)])]);
+const learned=new Set([...basics,...MARK_KEYS,...lessons,...Object.keys(OBSTACLES),...Object.keys(FOLDS).flatMap(k=>['fold-'+k,...FOLD_MARKS.map(m=>'fold-'+k+'-'+m)]),'fold-pace']);
 const allowedStats='clears made fired paired bestChain score skills prisms dailies';
 const boardKeys='once free told brought cocoa cup clues purse streakStart lostCaught headStart lostStreak boughtMoves assisted concept superConfetti redline bonus schema level variant n rng colors mask tiles obstacles moves initialMoves goals score turn boss bossHP maxHP combo status shape recipe feature gravity seams portals current patches fold exits cargoStarts reserved phase phaseTurn finale permitFiled opening followUp partner charge uses introduced foldKind foldUsed shuffleUsed masteryCount masteryAward chargeBonus winBonus legacyRecruit day shift round bank seed jamRows rewarded reward personalBest first unlocked streakGift gift medals equipment stampBonus';
 const topKeys='cocoa pets path rewards schedule events benefits extras payday paydays stamps pin mastery version settings mode highest stars streak coins boosts companions equipped stats bests medals milestones days day seen certified finds records '+modes.join(' ');
@@ -66,7 +68,7 @@ const trueValue=v=>assert(v===true);
 const empty=()=>({});
 function board(b,mode){
  if(b===null)return;
- shape(b,boardKeys+' tactic');
+ shape(b,boardKeys+' tactic aims');
  if('assisted' in b){assert(mode==='journey'||mode==='replay');oneOf(b.assisted,[3,5])}
  if('boughtMoves' in b){assert(mode==='journey'||mode==='replay');oneOf(b.boughtMoves,[5,10,15])}
  if('headStart' in b)assert(b.headStart===true&&(mode==='journey'||mode==='replay'));
@@ -78,7 +80,7 @@ function board(b,mode){
  if('lostStreak' in b){assert(mode==='journey');int(b.lostStreak,1)}
  if('told' in b)assert((mode==='journey'||mode==='replay')&&validTold(b.told));
  if('purse' in b){assert((mode==='journey'||mode==='replay')&&b.purse%COIN_WORTH===0);int(b.purse,COIN_WORTH,PURSE_CAP)}
- if('clues' in b){assert(mode==='journey'||mode==='replay');int(b.clues,1,ITEMS)}
+ if('clues' in b){assert(mode==='journey'||mode==='replay');int(b.clues,1,1e6)}
  if('superConfetti' in b){assert(mode==='journey');bool(b.superConfetti)}
  assert(b.schema===2);
  int(b.level,1,LEVEL);int(b.variant,0,0xffffffff);int(b.rng,0,0xffffffff);
@@ -107,13 +109,14 @@ function board(b,mode){
  }else assert(!['shift','round','bank','seed','jamRows'].some(k=>k in b));
  if(b.boss!==null){
   int(b.boss,0,BOSSES.length-1);int(b.maxHP,1,100000);
+  if('aims' in b)assert(validAims(b));
   integers(b,'phase',1,2);integers(b,'phaseTurn',0,b.turn);
   if('tactic' in b){
    shape(b.tactic,'hazard late twist');
    for(const k of ['hazard','late'])if(k in b.tactic)known(b.tactic[k],OBSTACLES);
    if('twist' in b.tactic)oneOf(b.tactic.twist,['','sideways','seams','reverse','belt']);
   }
- }else assert(b.maxHP===0);
+ }else assert(b.maxHP===0&&!('aims' in b));
  int(b.bossHP,0,b.maxHP);
  const size=b.n*b.n,cell=i=>int(i,0,size-1);
  const grid=x=>{array(x);assert(x.length===size)};
@@ -140,7 +143,7 @@ function board(b,mode){
    else {int(t.c,0,b.colors-1);if(t.p!==null)power(t.p)}
   }
  }
- assert(b.tiles.filter(t=>t?.gilded).length<=1&&b.tiles.filter(t=>t?.coin).length<=COIN_PIECES-(b.purse||0)/COIN_WORTH&&b.tiles.filter(t=>t?.clue).length<=ITEMS-(b.clues||0));
+ assert(b.tiles.filter(t=>t?.gilded).length<=1&&b.tiles.filter(t=>t?.coin).length<=COIN_PIECES-(b.purse||0)/COIN_WORTH&&b.tiles.filter(t=>t?.clue).length<=3);
  if(b.fold!==null){
   shape(b.fold,'gate cells opened');cell(b.fold.gate);bool(b.fold.opened);
   array(b.fold.cells);b.fold.cells.forEach(cell);
@@ -231,9 +234,9 @@ function validate(s){
  shape(s.stats,allowedStats);for(const v of Object.values(s.stats))int(v);
  shape(s.boosts,'cut cross prism');for(const k of ['cut','cross','prism'])int(s.boosts[k]);
  const p=s.settings;
- shape(p,'theme music sound muted motion musicVolume soundVolume haptic training hints large soundPack musicPack');
+ shape(p,'theme music sound muted motion musicVolume soundVolume haptic training hints large soundPack musicPack shake');
  oneOf(p.theme,['light','dark']);int(p.musicVolume,0,100);int(p.soundVolume,0,100);
- if('soundPack' in p)known(p.soundPack,PACKS);if('musicPack' in p)known(p.musicPack,TUNES);
+ if('soundPack' in p)known(p.soundPack,PACKS);if('musicPack' in p)known(p.musicPack,TUNES);if('shake' in p)oneOf(p.shake,['gentle','off']);
  flags(p,'music sound muted motion haptic training hints large');
  shape(s.days,'last run best');int(s.days.last,-2,1000000);int(s.days.run);int(s.days.best);
  if(s.day){

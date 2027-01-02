@@ -30,7 +30,7 @@ function paint(el,w){
  img.src=src;
 }
 
-export function mountMap(root,s,{draw,mate='',extras='',calm=false,onWorld}={}){
+export function mountMap(root,s,{draw,mate='',extras='',calm=false,decor='',onWorld}={}){
  live?.stop();
  const $=q=>root.querySelector(q),box=$('.mp'),hold=$('.mp-storeys'),roof=$('.mp-roof'),pip=$('.mp-pip'),ground=$('.mp-ground'),tower=$('.mp-tower'),back=$('.mp-back'),pill=$('.mp-where'),front=$('.hm-front');
  const place=placeOf(nextStop(s)),top=worldOf(s.highest),shown=new Map();
@@ -69,6 +69,7 @@ export function mountMap(root,s,{draw,mate='',extras='',calm=false,onWorld}={}){
   const ink=inkOf(w,pending?was:s.highest),t=document.createElement('template');
   t.innerHTML=storeyHTML(s,w,draw,{ink,extras:w===top?extras:''});
   const el=t.content.firstChild;
+  if(decor)el.querySelector('.mp-art').insertAdjacentHTML('beforeend',decor);
   if(pending&&fresh&&w===top)el.classList.add('folded');
   let after=null;for(const [k,x] of shown)if(k>w&&(!after||k<+after.dataset.world))after=x;
   hold.insertBefore(el,after);shown.set(w,el);paint(el,w);
@@ -81,6 +82,10 @@ export function mountMap(root,s,{draw,mate='',extras='',calm=false,onWorld}={}){
   for(const [w,el] of shown)if((w<lo-1||w>hi+1)&&!el.contains(document.activeElement)){el.remove();shown.delete(w)}
   const mid=Math.max(base,Math.min(top,Math.floor(heightNow())));
   if(api.world!==mid){api.world=mid;if(pill)pill.querySelector('span').textContent=count(mid+1);clearTimeout(quiet);quiet=setTimeout(()=>{if(!off)onWorld?.(mid)},700)}
+  // A sign is shown whole or not at all. Its height is read once, when it first comes by.
+  const sign=(el,floor)=>{const x=el?.querySelector('.mp-plate');if(!x)return;const h=el.signH||=x.offsetHeight,y=floor-Y;x.classList.toggle('away',y-h*.38<P.top||y+h*.62>H-P.bottom+34)};
+  for(const [w,el] of shown)sign(el,roofH+n*S-(w-base)*S);
+  sign(roof.firstChild,roofH);
   const y=roofH+n*S-(heightOf(place)-base)*S-Y;
   back?.classList.toggle('off',y>P.top-20&&y<H-P.bottom+10);
   if(spare!=null)queue();

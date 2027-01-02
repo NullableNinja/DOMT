@@ -22,7 +22,7 @@ function checkOpening(s){
    assert.ok(s.mask[i]&&o.hp>0,where);
    if(o.color!=null)assert.ok(o.color>=0&&o.color<s.colors,where);
   }
-  if(!t?.cargo&&o?.type!=='pod')continue;
+  if(!t?.cargo&&o?.type!=='pod'||t?.pulp)continue; // Pulp is pressed on the spot, so it needs no exit.
   assert.equal(s.gravity.dir,'down',where);
   assert.ok(!s.gravity.rotates&&!s.portals.length&&!s.current.length,where);
   let j=i;

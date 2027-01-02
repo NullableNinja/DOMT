@@ -30,6 +30,13 @@ for(const path of ['', 'index.html?home=1','#install','#benefits/practice','mani
  if(path==='sw.js'||path==='api/cloud'||path.includes('../'))assert.equal(res,undefined);
  else assert.ok((await res)?.length,path);
 }
+// A page from another release gets its files from the network, never from this release.
+{const ask=async(v,network)=>{ctx.fetch=network;let res;handlers.fetch({request:new Request(scope+'progress.mjs?v='+v),respondWith:p=>res=p});return res};
+ const mine=readFileSync(new URL('./dist/sw.js',import.meta.url),'utf8').match(/const build='([a-f0-9]{10})'/)[1];
+ const none=()=>{throw new Error('unexpected network')},other=mine==='0123456789'?'9876543210':'0123456789',here=files.get(scope+'progress.mjs');
+ assert.equal(await ask(mine,none),here);assert.equal(await ask(other,async()=>'theirs'),'theirs');
+ assert.equal(await ask(other,async()=>{throw new Error('offline')}),here);ctx.fetch=none;
+ assert.ok(readFileSync(new URL('./dist/index.html',import.meta.url),'utf8').includes('app.mjs?v='+mine));}
 for(const [url,content] of files){
  if(!/\.(css|html|mjs)$/.test(url))continue;
  for(const m of content.toString().matchAll(/(?:from\s+['"]|(?:href|src)=['"]|url\(['"]?)(\.\/?[\w./-]+|[\w-]+\.(?:webp|svg|mjs|css|png|webmanifest))/g)){
@@ -72,3 +79,18 @@ assert.deepEqual(result,[files.size,files.size]);
 assert.equal(writes,1);
 await new Promise((resolve,reject)=>handlers.install({waitUntil:p=>p.then(resolve,reject)}));
 console.log('Resumed the missing asset in the game and installed without worker network requests.');
+
+// The download runs in a helper outside the page. Without one, or when it breaks off, the page does it.
+const through=async Worker=>{
+ const kept=new Map(),seen=[];let inPage=0;
+ const go=vm.runInNewContext(script+';prepare',{URL,Worker,navigator:{serviceWorker:{getRegistration:async()=>null}},fetch:async()=>{inPage++;return {ok:true,status:200}},
+  caches:{keys:async()=>[],delete:async()=>{},open:async()=>({match:async u=>kept.get(u),put:async(u,r)=>{kept.set(u,r)}})}});
+ return {failed:await go(n=>seen.push(n)),inPage,last:seen.at(-1)};
+};
+const acts=play=>class{constructor(url,o){assert.equal(url,scope+'download.mjs?v=5');assert.equal(o.type,'module');setTimeout(()=>play(this))}terminate(){this.ended=true}};
+const count=files.size;
+assert.deepEqual(await through(acts(w=>{w.onmessage({data:{n:7}});w.onmessage({data:{failed:''}})})),{failed:'',inPage:0,last:7});
+assert.deepEqual(await through(acts(w=>w.onmessage({data:{failed:'a.mp3 (HTTP 500)'}}))),{failed:'a.mp3 (HTTP 500)',inPage:0,last:undefined});
+for(const broken of [undefined,class{constructor(){throw new Error('no module workers')}},acts(w=>w.onerror()),acts(w=>w.onmessage({data:{failed:null}}))])
+ assert.deepEqual(await through(broken),{failed:'',inPage:count,last:count});
+console.log('The helper saves the offline copy, and the page takes over where there is none.');

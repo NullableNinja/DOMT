@@ -4,7 +4,7 @@
 // and it never hurries anyone. Say nothing about a rule the player has not met yet.
 import {BOSSES} from './office.mjs';
 import {CAMPAIGN_LENGTH} from './level-catalog.mjs';
-import {TOOL_WINS,chaptersDone} from './progress.mjs';
+import {toolFor,chaptersDone} from './progress.mjs';
 import {isOpen} from './schedule.mjs';
 import {toughPay} from './tough.mjs';
 import {nextStop} from './stops.mjs';
@@ -14,7 +14,7 @@ const TOOLS={cut:'Scissors',cross:'Crosscut',prism:'Confetti'};
 const toolIn=(s,wins)=>{
  if(s.highest>CAMPAIGN_LENGTH||!isOpen(s,'tools'))return '';
  const world=Math.floor((s.highest-1)/10),n=chaptersDone(s,world)+wins;
- return !s.milestones?.[world+'-'+n]&&TOOLS[TOOL_WINS[n]]||'';
+ return !s.milestones?.[world+'-'+n]&&TOOLS[toolFor(s.highest+wins-1,n)]||'';
 };
 const bossAt=level=>BOSSES[(level/10-1)%BOSSES.length].name;
 export const LINES=[

@@ -1,6 +1,8 @@
+import {staffLevels} from './arrivals.mjs';
 import {benefitsBooks,benefitsScenes} from './benefits-story.mjs';
 import {mailBooks,mailScenes} from './mail-story.mjs';
 import {pressBooks,pressScenes} from './press-story.mjs';
+import {trainBooks,trainScenes} from './train-story.mjs';
 import {millBooks,millScenes,quietBooks,quietScenes} from './mill-story.mjs';
 // One branch per fifty levels. A chapter is ten cases, ending in an intervention.
 // Art ids are stable save ids: v1 players keep their original six co-workers.
@@ -119,9 +121,10 @@ export const COMP=[
  ['Vice','Acting director','Honk','near',28],
  ['CEO','Executive cat','Executive order','pair',40,20]
 ].map(([name,title,skill,tool,cost,scraps=0],sprite)=>{
- const unlock=sprite?(BOSSES.findIndex(b=>b.recruit===sprite)+1)*10:0;
+ // first: the floor they work on. unlock: when they join, see arrivals.mjs.
+ const first=sprite?(BOSSES.findIndex(b=>b.recruit===sprite)+1)*10:0,unlock=staffLevels[sprite]||0;
  const desc=['Ready after '+cost+' pieces',scraps&&'+'+scraps+' coins per new win'].filter(Boolean).join(' · ');
- return {sprite,unlock,name,title,moves:2,skill,tool,cost,scraps,desc};
+ return {sprite,first,unlock,name,title,moves:2,skill,tool,cost,scraps,desc};
 });
 
 // The first six departments keep their save IDs, artwork, staff and equipment.
@@ -130,7 +133,7 @@ export const VOLUMES=[
  ...DEPARTMENTS.map(d=>d.name),
  'Rain Check','Small Change','Lunch Break','Sea of Paper','Low Battery','Last Call',
  'Cold Snap','Pay Day','Borrowed Time','Night Shift','Quiet Hours','The Seal',
- 'The Missing Day','Time Served',...benefitsBooks.map(([title])=>title),...mailBooks.map(([title])=>title),...pressBooks.map(([title])=>title)
+ 'The Missing Day','Time Served',...benefitsBooks.map(([title])=>title),...mailBooks.map(([title])=>title),...pressBooks.map(([title])=>title),...trainBooks.map(([title])=>title)
 ];
 VOLUMES.push(...quietBooks(100-VOLUMES.length),...millBooks.map(([title])=>title));
 export const NEW_CHAPTERS=[];
@@ -139,7 +142,7 @@ export function bossFor(s){
  const chapter=NEW_CHAPTERS[page-30];
  if(!boss||!chapter||page%30!==s.boss||s.shift||s.lab)return boss;
  const ability=s.finale&&[3000,6000].includes(s.level)?'Adds scorched paper. At half health, frost joins and gravity reverses. Clear the permit before the final hit.':
-  s.finale&&s.level===2000?'Adds ribbons. At half health, frost joins and gravity reverses.':s.finale?'Adds wax. At half health, frost joins and gravity reverses.':
+  s.finale&&[2000,5000].includes(s.level)?'Adds ribbons. At half health, frost joins and gravity reverses.':s.finale?'Adds wax. At half health, frost joins and gravity reverses.':
   s.boss===29?'Adds scorched paper. At half health, gravity turns sideways. Clear the permit before the final hit.':boss.ability;
  return {...boss,ability,intro:chapter.face.slice(1,-1),defeat:chapter.end,title:boss.rival?'Compliance hare · Review '+chapter.review:boss.title};
 }
@@ -232,7 +235,7 @@ const missingDay=[
  ['Time Served','Pip lays the original case on the Auditor’s desk.','The mouse has sent a postcard from the park.','It shows a tiny boat sailing under an umbrella.','One day paid. One day taken. Shall we close the book?','Case 1,000 filed. Thursday is back. Pip takes the afternoon off. At the second desk, a new folder opens by itself.']
 ];
 let reviews=BOSSES.filter(b=>b.rival).length;
-const volumes=[...benefitsScenes,...mailScenes,...pressScenes];
+const volumes=[...benefitsScenes,...mailScenes,...pressScenes,...trainScenes];
 volumes.push(...quietScenes(500-REGIONS.length-missingDay.length-volumes.length),...millScenes);
 for(const [name,intro,third,sixth,line,end] of missingDay.concat(volumes.map(c=>[c.name,c.intro,c.third,c.sixth,c.line,c.end]))){
  const page=REGIONS.length,d=DEPARTMENTS[Math.floor(page/5)%DEPARTMENTS.length];
