@@ -139,3 +139,14 @@ On the Free plan Supabase pauses a project that is not used for a while. Cloud s
 | `node tools/people-check.cjs dist <older dist>` | Profiles in a browser, with an older version on the same storage |
 | `psql -v ON_ERROR_STOP=1 -d domt_test -f cloud/accounts-test.sql` | The SQL, in a local Postgres |
 | `node tools/accounts-check.cjs dist` | The whole way in browsers against that Postgres. Mail and tokens are a stand-in, so **a real email has never been sent** |
+
+## Merging with `claude/first-start`
+
+Tried in a scratch clone with 6607b05: both browser checks pass afterwards. Generated files: take either side, then run `node make-worker.mjs`.
+
+- `app.mjs`, totals: keep `createAge({key:KEY})` and `may:age.mayCount`, but give `createStats` and `createTally` the key `DEVICE`.
+- `app.mjs`: `const ages=createAges({ask:then=>door.need('cloud',then)});`
+- `app.mjs`, settings: `syncButton()+who.row()+(pages?pages.row():'')+` in front of what follows there.
+- `app.mjs`, start: after `$('fold')?.remove();` put `who.button();const asking=!firstAsk&&!location.hash&&who.ask();`, and `!asking&&` at the front of the long condition before `offerSafe()`.
+- `index.html`, first script: keep the line for blocked storage and `saveKey`, then read theme and motion from `localStorage.getItem(saveKey)`. `people.css` goes in front of `edges.css`, wherever the style sheets are.
+- A child's answer calls `stats.set(false)`, which turns the totals off for the whole device. That errs on the quiet side. `may` alone would be enough.
