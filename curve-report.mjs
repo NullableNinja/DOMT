@@ -23,7 +23,7 @@ const stats=[],old=new Map(readFileSync('docs/learning-curve.csv','utf8').trim()
 for(let level=1;level<=SETTLED;level++){
  const run=plays.get(level),page=CAMPAIGN[level-1],s=makeLevel(level);
  if(!run){
-  const r=old.get(level);assert.equal(+r[3],s.moves,'Level '+level+' needs new plays');assert.equal(r[2],[...boardRules(s)].join(' '),'Level '+level+' needs new plays');
+  const r=old.get(level);assert(r,'Level '+level+' has no plays yet: merge the run that measured it, or play it');assert.equal(+r[3],s.moves,'Level '+level+' needs new plays');assert.equal(r[2],[...boardRules(s)].join(' '),'Level '+level+' needs new plays');
   stats.push({level,kind:r[1],rules:[...boardRules(s)],moves:+r[3],runs:+r[4],win:r[5]/100,left:+r[6],share:r[7]/100,close:r[8]/100,seconds:+r[9]});continue;
  }
  assert.equal(run.moves,s.moves+2,'Stale plays for level '+level);assert.equal(run.shape,s.shape);
