@@ -32,6 +32,7 @@
 @media(max-height:620px) and (max-aspect-ratio:1/1){
  .px-demo{grid-template-columns:auto auto;gap:14px;align-items:center;justify-content:center}.px-demo .dk-mini-wrap{width:122px}.px-demo .dk-mini-board{padding-bottom:14px}
  #modal .px-demo .dk-steps{flex-direction:column;align-items:flex-start;gap:12px}
+ #modal .px-demo~.dk-tally{gap:8px 10px;flex-wrap:nowrap}#modal .px-demo~.dk-tally .dk-tag b{font-size:26px}#modal .px-demo~.dk-tally .dk-goal{gap:5px}#modal .px-demo~.dk-tally .goalicon{width:28px;height:28px}
 }
 /* The sheet after the opening bonus stage: a box that laughs in place of the stars. */
 .dk-end.win.ob-win{padding-top:96px;margin-top:120px}
