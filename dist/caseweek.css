@@ -7,11 +7,11 @@
 .cw-line{display:flex;align-items:center;gap:10px;min-width:0;margin:0;text-align:left}
 #modal .cw-line{padding:7px 12px 7px 8px;border-radius:10px;background:var(--sheet2);color:var(--dye);font-size:15px;font-weight:700;line-height:1.25}
 .cw-line .cw-art{flex:none;width:32px;height:32px}.cw-line b{font-weight:900}
-.cw-line em{font-style:normal;font-weight:900;color:#08665f;white-space:nowrap}
+.cw-line em{font-style:normal;font-weight:900;color:#08665f}
 #modal .dk-folder .cw-line{background:#ffe5b5;position:relative;z-index:1;margin-top:8px}
 
 /* In place of the plain line beside the picture. */
-.cw-note>.cw-art{display:inline-block;width:24px;height:24px;margin:-4px 6px -5px 0}.cw-note em{font-style:normal;font-weight:900;color:#08665f;white-space:nowrap}.cw-note b{font-weight:900}
+.cw-note>.cw-art{display:inline-block;width:24px;height:24px;margin:-4px 6px -5px 0}.cw-note em{font-style:normal;font-weight:900;color:#08665f}.cw-note b{font-weight:900}
 @media(max-height:740px){#modal .dk-end .dk-said.pictured p:has(.cw-note){font-size:14px;line-height:1.2;text-wrap:wrap}.cw-note>.cw-art{width:20px;height:20px}}
 
 .cw-exhibit{display:block;width:112px;height:112px;transform:rotate(-7deg);filter:drop-shadow(0 4px 3px #2b12334d)}
