@@ -14,6 +14,15 @@ for(const highest of [52,151,320,1594]){
  // A small correction is no news, a bigger update is.
  assert(open('3.0.1').free());assert(!open('3.1').free());
 }
+// News may take the place of a board's note right after the update, and then on every second visit at most.
+{
+ const store=disk();let t=1;const open=()=>createVisit({version:'3.0',highest:1594,store,now:()=>t});
+ let v=open();assert(!v.over());v.played();assert(v.over());v.took(true);assert(!v.over());
+ v=open();assert(v.free()&&!v.over());v=open();assert(v.over());v.took();v=open();assert(v.over(),'an ordinary place costs nothing');v.took(true);
+ v.hidden();t+=5*3600000;v.back();assert(v.free()&&!v.over());v.hidden();t+=5*3600000;v.back();assert(v.over());
+ // What an earlier build of 3.0 wrote, and nonsense, still count as this version.
+ for(const x of ['3.0','3.0 x','3.0 9']){store.setItem('k',x);assert(!createVisit({version:'3.0',highest:50,store,key:'k'}).fresh)}
+}
 // Somebody new has had no update.
 {const store=disk();assert(createVisit({version:'3.0',highest:1,store}).free());assert(createVisit({version:'3.0',highest:9,store}).free())}
 // Without storage the game still speaks up after a level.
@@ -21,5 +30,5 @@ for(const highest of [52,151,320,1594]){
 // What opens at its own level keeps its level. What is older has to ask.
 for(const f of SCHEDULE){assert(!backlog(f,f.at)&&!backlog(f,f.at+10)&&backlog(f,f.at+11))}
 const app=readFileSync(new URL('./dist/app.mjs',import.meta.url),'utf8');
-for(const name of ['offerIntro','offerSeason','offerSafe']){const at=app.indexOf('function '+name+'('),body=app.slice(at,app.indexOf('\n}',at));assert(body.includes('sitting.free()')&&body.includes('sitting.took()'),name)}
+for(const name of ['offerIntro','offerSeason','offerSafe']){const at=app.indexOf('function '+name+'('),body=app.slice(at,app.indexOf('\n}',at));assert(body.includes('sitting.free()')&&body.match(/sitting\.took\(\)|newsShown\(\)/),name)}
 console.log('Visit passed: first a level, then one piece of news a visit.');

@@ -2,7 +2,8 @@
 // a machine or a clock paid. Nothing of it lies
 // over a win, a finished picture or Payday. It comes one at a time, on the map or after a move on the next level,
 // and a reload in between loses none of it. What is still unsaid stays on this device only, beside the save.
-const KEY='unfolded-news-v1';
+import {slot} from './people.mjs';
+const KEY=slot('unfolded-news-v1');
 // Up for less than this, nobody has read it, and it comes back. The gap keeps two of them apart.
 export const READ=1400,GAP=500;
 const whole=(n,top=1e6)=>Number.isSafeInteger(n)&&n>0&&n<=top,text=(x,n=160)=>typeof x==='string'&&x.length>0&&x.length<=n;

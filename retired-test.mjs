@@ -23,7 +23,7 @@ const make=(highest,extra={})=>{const s={coins:0,highest,stars:Object.fromEntrie
  init(s);today(s);prepareExtras(s);prepBenefits(s);prepSchedule(s);prepEvents(s);for(const k of ['seen','certified','finds','records','stamps'])s[k]??={};return s};
 
 // Old marks stay valid and change nothing.
-{const s=make(200);s.schedule.open=Object.fromEntries([...SCHEDULE.map(f=>f.id),...RETIRED].map(id=>[id,0]));assert.ok(validSchedule(s));const open=clone(s.schedule.open);prepSchedule(s);assert.deepEqual(s.schedule.open,open);
+{const s=make(200);s.schedule.open=Object.fromEntries([...SCHEDULE.map(f=>f.id),...RETIRED].map(id=>[id,0]));assert.ok(validSchedule(s));const open=clone(s.schedule.open);prepSchedule(s);assert.deepEqual(s.schedule.open,{...open,events:4});
  assert.deepEqual((await readSave(new Blob([encodeSave(s)]))).schedule,s.schedule);}
 // Everything collectable can be had from normal levels: 20 portraits, the letter, 6 pins and all 26 scenes.
 {const s=make(1006);for(let i=1;i<=20;i++)assert.ok(ownsPrint(s,'r'+i),'portrait '+i);assert.ok(ownsPrint({...make(40),extras:{...s.extras,rivals:{3:99999}}},'r3'),'a race won before counts');

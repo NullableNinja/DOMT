@@ -11,12 +11,13 @@ const fmt=n=>n.toLocaleString('en-US');
 const minutes=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 export const secondsLeft=s=>Math.ceil(s.moves/10);
 
-/* ---- With or without the clock. Kept on the device, like the volume of a radio, and not in the save. ---- */
-const KEY='domt-rush-clock';
-const stored=()=>{try{return localStorage.getItem(KEY)}catch{return null}};
+/* ---- With or without the clock. Kept beside the save of whoever plays, and not in it. ---- */
+let key='';
+export const clockFor=slot=>{key=slot+'-clock-v1'};
+const stored=()=>{try{return localStorage.getItem(key)}catch{return null}};
 // Calm mode starts without it until somebody chooses.
 export const wantsClock=calm=>{const v=stored();return v===null?!calm:v!=='off'};
-export const setClock=on=>{try{localStorage.setItem(KEY,on?'on':'off')}catch{}};
+export const setClock=on=>{try{localStorage.setItem(key,on?'on':'off')}catch{}};
 
 /* ---- The clock ---- */
 // The red paper disc is the time that is left. A circle drawn with a stroke as wide as itself is a pie.
