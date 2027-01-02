@@ -30,6 +30,12 @@ function sprite(k,px){
  }
  return c;
 }
+// Turned once and kept. Turning every picture in every frame is what a slow phone could not keep up with.
+const TURNS=32;
+function turned(s,k){
+ const c=document.createElement('canvas'),g=c.getContext('2d'),size=Math.ceil(s.width*1.16);c.width=c.height=size;
+ g.translate(size/2,size/2);g.rotate(k/TURNS*2*Math.PI);g.drawImage(s,-s.width/2,-s.height/2);return c;
+}
 export function createPaper(canvas,{calm=false}={}){
  const g=canvas.getContext('2d'),top=new Array(WIDE).fill(0);
  let all=[],px=0,sprites=[],frame=0,last=0,quiet=0,want=FULL,owed=0,free=false,turn=0,wait=0,dead=false,stepped=0;
@@ -94,8 +100,11 @@ export function createPaper(canvas,{calm=false}={}){
  const busyCount=()=>{const n=inRoom();return !free&&(n<want||n>want+3)||owed>0&&all.some(b=>b.y>HIGH-1)};
  function draw(){
   g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,canvas.width,canvas.height);
-  const turnTo=b=>{const s=sprites[b.k],c=Math.cos(b.a)*1,d=Math.sin(b.a);g.setTransform(c,d,-d,c,b.x*px,(b.y+ROOM)*px);g.drawImage(s,-s.width/2,-s.height/2)};
-  for(const b of all)turnTo(b);
+   for(const b of all){
+   if(b.y<-ROOM-1)continue;
+   const k=((Math.round(b.a/6.28319*TURNS)%TURNS)+TURNS)%TURNS,s=sprites[b.k],p=s.turns[k]??=turned(s.art,k);
+   g.drawImage(p,Math.round(b.x*px-p.width/2),Math.round((b.y+ROOM)*px-p.height/2));
+  }
  }
  function tick(now){
   frame=0;if(dead||!canvas.isConnected)return;
@@ -126,7 +135,7 @@ export function createPaper(canvas,{calm=false}={}){
   },
   size(space,ratio){
    const now=space*ratio;if(!now||Math.abs(now-px)<.01)return;px=now;
-   canvas.width=Math.round(WIDE*px);canvas.height=Math.round((HIGH+ROOM)*px);sprites=KINDS.map(k=>sprite(k,px));draw();
+   canvas.width=Math.round(WIDE*px);canvas.height=Math.round((HIGH+ROOM)*px);sprites=KINDS.map(k=>({art:sprite(k,px),turns:[]}));draw();
   },
   // Somebody pushes, sneezes or bumps into it. x is where, and how hard.
   stir(x,power=1,reach=2){if(calm)return;for(const b of all){const d=Math.abs(b.x-x);if(d<reach&&b.y<.5&&!b.out){const k=(1-d/reach)*power;b.py+=.16*k;b.px-=(b.x<x?-1:1)*.07*k}}wake()},

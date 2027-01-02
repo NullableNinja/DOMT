@@ -59,7 +59,7 @@ export function createRescue(host){
  // The cabinet stands in one of thirteen places. It rolls with a bump, and the friend notices.
  function roll(s,quiet=false){
   const n=nearness(s);if(n===near)return;
-  const was=near;near=n;shell?.style.setProperty('--near',n);shell?.classList.toggle('rs-close',n>=9);
+  const was=near;near=n;shell?.style.setProperty('--near',n);
   if(was<0||quiet)return;
   act('.rs-cabinet .rs-body',n>was?[{transform:'none'},{transform:'rotate(-3deg)',offset:.4},{transform:'rotate(1deg)',offset:.75},{transform:'none'}]:[{transform:'none'},{transform:'rotate(5deg)',offset:.4},{transform:'none'}],420);
   if(n>was){host.sound(n>=9?'warning':'roll');look(rest(s));paper?.stir(8-n*.2,.35,1.4)}
@@ -67,7 +67,7 @@ export function createRescue(host){
  const want=s=>s.status==='won'?0:Math.round(FULL*(1-s.goals[0].done/s.goals[0].total)**.9);
  function fit(){
   const b=shell?.querySelector('#board'),c=q('.rs-paper');if(!b||!c)return;
-  const w=c.clientWidth;if(w)paper.size(w/9,Math.min(2,devicePixelRatio||1));
+  const w=c.clientWidth;if(w)paper.size(w/9,Math.min(1.5,devicePixelRatio||1));
  }
  return {
   on,stop,tenths:()=>Math.ceil(left/100),
