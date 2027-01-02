@@ -1685,9 +1685,9 @@ function showTerrainEvents(events=[]){
  if(events.some(e=>e.type==='sentback')){comboText('Sent back!');sound('turn')}
  if(events.some(e=>e.type==='merge'))sound('match',2);
  if(events.some(e=>['draft','page'].includes(e.type)))sound('turn');
- const cheer=events.find(e=>['cheer','clean'].includes(e.type));if(cheer){comboText(cheer.detail);sound('goal');buzz([14,24,34])}
+ const cheer=events.find(e=>['cheer','clean'].includes(e.type));if(cheer){if(bossMotion())comboText(cheer.detail.replace('! +','!<br>+'));sound('goal');buzz([14,24,34])}
  if(!e)return;
- toast(e.detail);if(e.type==='phase'){comboText('Phase two!');sound('attack')}
+ toast(cheer&&!bossMotion()?cheer.detail:e.detail);if(e.type==='phase'){comboText('Phase two!');sound('attack')}
  if(e.type==='unfold'){comboText('Unfolded!');sound('unfold')}
  if(['wind','portal'].includes(e.type))sound(e.type);if(['press','seam','spread'].includes(e.type))sound('break');
  if(e.type==='mail')sound(e.shape?'trace':'match',3);

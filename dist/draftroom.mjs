@@ -199,15 +199,24 @@ function nearCorner(s){
 }
 // A page asks for a corner only when the board nearly has one. Otherwise Pip drew a column.
 const fitPage=(s,page)=>page.includes('*o')&&!shapesAhead(s).has('o')&&!nearCorner(s)?page.replace('*o','*c'):page;
-// A Rocket in a row that no long line crosses yet, where its blast drops one into reach.
-function setUp(s,k){
- const {n}=s;if(shapesAhead(s).has(k))return;
- const mid=(n-1)/2,spots=s.tiles.flatMap((t,i)=>loose(s,i)?[i]:[]).sort((a,b)=>Math.abs(a%n-mid)-Math.abs(b%n-mid)||b-a);
- const rows=new Set;
- for(const i of spots){
-  const y=row(n,i);if(rows.has(y)||y<2)continue;rows.add(y);
-  const tiles=s.tiles.map((t,j)=>row(n,j)>y?t:row(n,j)>0&&s.mask[j]&&s.mask[j-n]?s.tiles[j-n]:null);
-  if(shapesAhead({...s,tiles}).has(k)){s.tiles[i].p='row';return}
+// A Rocket with three of a color right above its row and the fourth right below. Fire it, they
+// drop, and one swap makes Pip's row of four.
+function setUp(s){
+ const {n}=s,all=s.tiles.flatMap((_,i)=>i),mid=(n-1)/2,spots=[];
+ const settled=tiles=>!shapesIn(n,all,i=>tiles[i]&&tiles[i].c>=0&&!tiles[i].p?tiles[i].c:-1-i).size;
+ for(let y=2;y<n-1;y++)for(let x=0;x<n-3;x++)for(const gap of [1,2])spots.push([y,x,gap]);
+ spots.sort((a,b)=>Math.abs(a[0]-5)+Math.abs(a[1]+1.5-mid)-Math.abs(b[0]-5)-Math.abs(b[1]+1.5-mid));
+ // Some boards have a row of four to begin with. Then the Rocket brings a second one.
+ const had=shapesAhead(s).has('R');
+ for(const [y,x,gap] of spots){
+  const three=[0,1,2,3].filter(k=>k!==gap).map(k=>(y-1)*n+x+k),below=(y+1)*n+x+gap,fire=y*n+x+gap,over=fire-n;
+  // Every column has to fall freely, so nothing may sit in it above the Rocket.
+  if(![...three,below,fire,over].every(i=>s.mask[i]&&loose(s,i))||![0,1,2,3].every(k=>loose(s,y*n+x+k)))continue;
+  for(let c=0;c<5;c++){
+   const tiles=s.tiles.map((t,i)=>three.includes(i)||i===below?{...t,c}:i===fire?{...t,p:'row'}:t);
+   if(tiles[over].c===c||!settled(tiles)||!had&&shapesAhead({...s,tiles}).has('R'))continue;
+   s.tiles=tiles;return;
+  }
  }
 }
 // At the start of a board, and again after every walk.
@@ -215,7 +224,7 @@ export function settleDrafts(s){
  const c=s.concept;
  if(c.id!=='behind'){
   c.page=fitPage(s,c.page);
-  if(now.setup){now.setup=false;setUp(s,onPage(c.page).find(p=>p.pip)?.k)}
+  if(now.setup){now.setup=false;setUp(s)}
   return;
  }
  if(now.next){c.spots=now.next;now.next=null}
@@ -318,7 +327,7 @@ export function draftStatus(s){
  const c=s.concept,{done,total}=s.goals[0],score=done+' / '+total;
  if(done===total)return {tracing:'Every shape traced!',behind:'All his notes!'}[c.id];
  if(s.status==='lost')return 'Out of moves · '+score;
- if(c.id==='tracing')return score+' · '+(c.draft>=0?'Same again!':onPage(c.page).some((p,k)=>p.pip&&!c.filed[k])?'Copy Pip’s':'Draft a shape');
+ if(c.id==='tracing')return score+' · '+(c.draft>=0?'Same again!':c.filed.every(Boolean)?'Page full!':onPage(c.page).some((p,k)=>p.pip&&!c.filed[k])?'Copy Pip’s':'Draft a shape');
  const n=reached(s).length;
  return score+' · '+(n?'He can reach '+n:c.spots.length?'He goes here':'Match nearby');
 }

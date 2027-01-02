@@ -106,6 +106,13 @@ for(const [id,level] of [['tracing',6001],['behind',6501]]){
  }
  assert.ok(drafted>300&&filed>200&&lost>50&&kept>100&&powers>50&&pages>10&&ahead>1000&&gifts>20&&cleans>20,[drafted,filed,lost,kept,powers,pages,ahead,gifts,cleans].join());
 }
+// The waiting Rocket really does set up Pip's row of four.
+for(let level=6251;level<=7000;level++)if(CAMPAIGN[level-1].tier===16&&CAMPAIGN[level-1].fastener==='tracing'){
+ const s=makeLevel(level),i=s.tiles.findIndex(t=>t?.p==='row');
+ assert.ok(i>=0,'No Rocket at '+level);assert.equal(s.concept.page,'cs*R');
+ const fired=play(s,i,i),drop=fired.frames.find(f=>f.kind==='fall').state;
+ assert.ok(shapesAhead(drop).has('R'),'The Rocket sets up nothing at '+level);
+}
 console.log('Tracing paper: drafts, copies, powers, tools, shuffles and hints.');
 
 /* A page behind: he goes where the board said he would, and nowhere else. */
