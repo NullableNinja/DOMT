@@ -15,7 +15,11 @@ export const concepts=[
  {id:'roller',level:3001,name:'Ink roller',tip:'Clear more on the left and the roller rolls left. Roll it onto the gold plate, then onto the next one.'},
  {id:'headline',level:3251,name:'Headline',tip:'Match three for the small letter. Match four for the capital, then fire the power you made for the gold one.'},
  {id:'lantern',level:3501,name:'Lantern',tip:'Match inside the light. Smudge walks along your match toward the lamp.'},
- {id:'plate',level:3751,name:'Letterpress',tip:'Gather four of one element on the plate. You can slide pieces across its edge without a match.'}
+ {id:'plate',level:3751,name:'Letterpress',tip:'Gather four of one element on the plate. You can slide pieces across its edge without a match.'},
+ {id:'quiet',level:4001,name:'Quiet cars',tip:'Clear a passenger’s space to tuck them in. That car then goes quiet, so play in another one next.'},
+ {id:'points',level:4251,name:'Points',tip:'Match sideways and the train stays on its track. Match up and down and it changes tracks. Stop at both stations.'},
+ {id:'timetable',level:4501,name:'Timetable',tip:'The train stops on every third move. Save your best match on the platform for it.'},
+ {id:'tunnel',level:4751,name:'Tunnel',tip:'Clear a dark space to look there. The number says how many steps away the lost thing is.'}
 ];
 
 const layouts={
@@ -24,7 +28,7 @@ const layouts={
  blot:{rows:['542215','421243','410145','303052','203343','020204'],spots:[20],route:[14,14,14]},
  pin:{rows:['542215','421243','410145','303052','203343','020204'],spots:[20,19,21,14,26],route:[14,8,14]}
 };
-// Mail and press boards carry their whole starting state and the first swipe.
+// Mail, press and train boards carry their whole starting state and the first swipe.
 const mail={
  address:{rows:layouts.blot.rows,start:[22,28],total:2,concept:{id:'address',spots:[7,28],ends:[19,16],from:[7,28],more:0}},
  postage:{rows:layouts.clips.rows,start:[8,14],total:2,concept:{id:'postage',spots:[14,21],fees:[4,6],paid:[false,false],count:0,hit:[],more:0}},
@@ -33,7 +37,11 @@ const mail={
  roller:{rows:['200110','320532','351013','532115','101535','145100'],start:[14,15],total:2,concept:{id:'roller',spots:[19,20,21,22],at:2,count:[0,0],rolled:true,plates:[0],more:1}},
  headline:{rows:['004054','354534','210303','152432','500120','050331'],start:[2,3],total:3,concept:{id:'headline',spots:[],words:'PIP',need:'012',last:-1}},
  lantern:{rows:['005344','510351','130235','351320','415045','223345'],start:[15,16],total:2,concept:{id:'lantern',spots:[20],reach:3,lamp:33,last:1}},
- plate:{rows:['115240','023155','350405','312433','225112','141102'],start:[9,15],total:2,concept:{id:'plate',spots:[14,15,16,20,21,22,26,27,28],need:4,want:0}}
+ plate:{rows:['115240','023155','350405','312433','225112','141102'],start:[9,15],total:2,concept:{id:'plate',spots:[14,15,16,20,21,22,26,27,28],need:4,want:0}},
+ quiet:{rows:['143531','215322','413242','435413','121522','515044'],start:[0,1],total:4,concept:{id:'quiet',spots:[13,15,22],quiet:[false,false,false],loud:[],more:1}},
+ points:{rows:['134505','310450','352143','410025','224302','055143'],start:[0,1],total:2,concept:{id:'points',spots:[12,13,14,15,16,17,18,19,20,21,22,23],at:0,way:1,rail:0,stops:[8,4],last:-1,more:0}},
+ timetable:{rows:['232530','544545','400132','145504','552311','501351'],start:[15,21],total:6,concept:{id:'timetable',spots:[19,20,21,22,25,26,27,28],wait:2,load:0}},
+ tunnel:{rows:['123200','413351','522040','521413','332025','345155'],start:[19,20],total:2,concept:{id:'tunnel',spots:[7,8,9,10,13,14,15,16,19,20,21,22,25,26,27,28],clue:Array(16).fill(0),hide:27}}
 };
 const swipe=a=>({a,b:a+6});
 export function futureBoard(id){

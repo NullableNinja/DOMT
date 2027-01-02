@@ -21,7 +21,7 @@ import {isFile} from './today-file.mjs';
 import {COMP,BOSSES,EQUIPMENT} from './office.mjs';
 import {skillOf} from './crew.mjs';
 import {SHIFTS,countFor} from './shifts.mjs';
-import {isMarked,isPress,validMarks} from './rulebook.mjs';
+import {isMarked,ruleStart,isLate,validMarks} from './rulebook.mjs';
 import {recoverPayday,COIN_CAP} from './payday.mjs';
 import {PACKS} from './soundpacks.mjs';
 import {TUNES} from './band.mjs';
@@ -172,9 +172,9 @@ function board(b,mode){
  if('concept' in b){
   const c=b.concept;
   assert(b.boss===null&&b.level>=1001&&b.level<=10000&&b.goals.length===1&&b.goals[0].kind==='concept');
-  // The Print Shop brings the mail rules back on its seventh cases.
-  // The long file's varied goals use the mail rules too.
-  if(isMarked(b))assert((isPress(b)?b.level>3000&&b.level<=4000:b.level>2000)&&validMarks(b));
+  // Later volumes bring older rules back on their seventh cases, and the long file's
+  // varied goals use the mail rules.
+  if(isMarked(b))assert(b.level>ruleStart(b)&&(!isLate(b)||b.level<=5000)&&validMarks(b));
   else{
    shape(c,'id spots inks single');oneOf(c.id,['clips','ticket','blot','pin']);bool(c.single);
    array(c.spots,5);c.spots.forEach(i=>{cell(i);assert(b.mask[i])});
@@ -194,7 +194,7 @@ function validate(s){
  dict(s.stars,id(1,LEVEL),v=>int(v,1,3));dict(s.bests,id(1,LEVEL),v=>int(v));
  dict(s.companions,id(0,COMP.length-1),v=>int(v,1));member(s.equipped);assert(s.companions[0]&&s.companions[s.equipped]);
  dict(s.medals,id(0,BADGES.length-1),trueValue);
- dict(s.milestones,k=>/^(?:[0-9]|[1-9][0-9]|[123][0-9]{2})-(?:3|6|10)$/.test(k),trueValue);
+ dict(s.milestones,k=>/^(?:[0-9]|[1-9][0-9]|[1-4][0-9]{2})-(?:3|6|10)$/.test(k),trueValue);
  if('mastery' in s)dict(s.mastery,id(1,10000),trueValue);
  dict(s.seen,k=>learned.has(k),trueValue);
  dict(s.certified,k=>lessons.includes(k),trueValue);

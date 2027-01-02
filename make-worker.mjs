@@ -9,9 +9,9 @@ const root=new URL('./dist/',import.meta.url);
 // An empty file first: the catalog then draws for itself, even after a merge garbled this one.
 writeFileSync(new URL('level-sheets.mjs',root),'export const readSheets=()=>null;\n');
 drawEdges(root);
-// Painted map pages are kept as the player climbs and pets as they are met, not downloaded all at
-// once. See keep() below. Pets still go into the standalone copy.
-const ONDEMAND=/^(map-\d+|pet-[a-z-]+)\.webp$/;
+// Painted map pages are kept as the player climbs, and pets and story people as they are met, not
+// downloaded all at once. See keep() below. Pets still go into the standalone copy.
+const ONDEMAND=/^(map-\d+|pet-[a-z-]+|story-[a-z]+-\d)\.webp$/;
 // Only other apps fetch the picture under a shared link. The game never shows it.
 const OUTSIDE=['link-card.jpg'];
 const paths=readdirSync(root,{recursive:true,withFileTypes:true}).filter(f=>f.isFile()&&!['.nojekyll','sw.js','download.mjs',...OUTSIDE].includes(f.name)&&!ONDEMAND.test(f.name)).map(f=>relative(fileURLToPath(root),f.parentPath+"/"+f.name).replaceAll("\\","/")).sort();
@@ -162,7 +162,7 @@ self.addEventListener('fetch',e=>{
  if(e.request.method!=='GET')return;
  const u=new URL(e.request.url);
  if(!u.href.startsWith(self.registration.scope))return;
- if(/\\/(map-\\d+|pet-[a-z-]+)\\.webp$/.test(u.pathname)){e.respondWith(keep(e.request,u));return}
+ if(/\\/(map-\\d+|pet-[a-z-]+|story-[a-z]+-\\d)\\.webp$/.test(u.pathname)){e.respondWith(keep(e.request,u));return}
  const label=u.searchParams.get('v');
  u.search='';u.hash='';
  if(u.href===self.registration.scope)u.pathname+='index.html';

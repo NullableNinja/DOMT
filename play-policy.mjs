@@ -4,6 +4,8 @@ import {legalMoves,isSolid} from './dist/engine.mjs';
 import {isMail,mailAims} from './dist/mailroom.mjs';
 import {openMarks} from './dist/boss-aim.mjs';
 import {isPress,wantedType,walk,litSpaces} from './dist/pressroom.mjs';
+import {isTrain} from './dist/nighttrain.mjs';
+import {trainValue} from './train-policy.mjs';
 function visibleMatch(s,i,color,omit,hits){
  const {n,tiles:t}=s;
  const eq=j=>j!==omit&&t[j]?.c===color&&t[j].p!=='prism';
@@ -54,7 +56,7 @@ function readBoard(s,blocks=false){
    value[i]-=12;
    for(let j=i+2*n;mask[j];j+=n)value[j]+=5;
   });
- }else if(s.concept&&!isPress(s)){
+ }else if(s.concept&&!isPress(s)&&!isTrain(s)){
   const {id,spots,inks}=s.concept,done=s.goals[0].done;
   const targets=id==="pin"?spots.slice(done%2?3:1,done%2?5:3):id==="ticket"?[spots[done]]:spots;
   for(const spot of targets)value[spot]+=id==="blot"&&inks.includes(tiles[spot]?.c)?3:14;
@@ -98,10 +100,10 @@ function pressValue(s,hits,type,colorAt){
  const now=c.spots.filter(i=>s.tiles[i]?.c===c.want).length;
  return 15*(plated(s,hits,colorAt)-now);
 }
-function valueOf(s,m,b){
+function valueOf(s,m,b,view){
  const {a,b:j}=m,{n,tiles:t}=s,p=t[a].p,q=t[j].p;
  const {value:v,close,color,gx}=b;
- const press=isPress(s)?(hits,type,at)=>pressValue(s,hits,type,at):()=>0;
+ const press=isPress(s)?(hits,type,at)=>pressValue(s,hits,type,at):isTrain(s)?(hits,type,at)=>trainValue(s,hits,type,m,at,view):()=>0;
  if(p&&q&&a!==j)return (p==='prism'||q==='prism'?55:32)+(s.concept?.id==='plate'?0:press([],2));
  if(p||q){
   const at=p?j:a,kind=p||q;
@@ -139,7 +141,10 @@ function valueOf(s,m,b){
  return score;
 }
 // Every second player answers a boss's marks. `blocks` makes one player always or never do it.
-export function policy(seed,{blocks=!!(Math.imul(seed>>>0,0x9e3779b1)>>>31)}={}){
+// `view` is for testing a rule: 'naive' wants the goal but ignores how the rule works, and
+// 'blind' ignores both. Pass it as text, or with `blocks` as {view,blocks}.
+export function policy(seed,how='fair'){
+ const {view='fair',blocks=!!(Math.imul(seed>>>0,0x9e3779b1)>>>31)}=typeof how==='string'?{view:how}:how;
  let n=seed>>>0;
  const rand=()=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return n/4294967296};
  const skill=rand(),lapse=.04+.16*skill;
@@ -158,7 +163,7 @@ export function policy(seed,{blocks=!!(Math.imul(seed>>>0,0x9e3779b1)>>>31)}={})
    let best,high=-Infinity;
    me.seen=[];
    for(const m of legal){
-    const worth=valueOf(s,m,info);
+    const worth=valueOf(s,m,info,view);
     if(m.a!==m.b)me.seen.push(worth);
     const score=worth*(.8+rand()*.4)+rand()*(1+skill*4);
     if(score>high){high=score;best=m}

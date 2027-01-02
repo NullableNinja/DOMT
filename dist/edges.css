@@ -360,6 +360,14 @@ html[data-theme] .toast{box-shadow:0 4px 0 #cdb787,0 0 0 var(--ink-w) var(--ink-
 .tf-tag{box-shadow:0 2px 0 #7d1716,0 0 0 var(--ink-w) var(--ink-line),0 2px 0 var(--ink-w) var(--ink-line)}
 #app .dk #boardNote .board-info{box-shadow:none}
 #app .dk .board .cell:focus-visible{box-shadow:0 0 0 5px #1a1120}
+.cell .concept-mark.train.car{box-shadow:none}
+.cell .concept-mark.train.rails,.cell .concept-mark.train.station{box-shadow:none}
+.cell .concept-mark.train.engine{box-shadow:0 0 0 1px #fff4d5,inset 0 0 0 1px #fff4d5}
+.cell .concept-mark.train.deck{box-shadow:none}
+.train .bed-tag{box-shadow:0 1px 2px #28122d99}
+.cell .concept-mark.train.dark{box-shadow:none}
+.cell .concept-mark.train.lit{box-shadow:none}
+.cell .concept-mark.train.looked{box-shadow:none}
 .cell>.aimed{box-shadow:0 0 0 2px #ffd23f,0 0 14px 3px #ffd23f99,inset 0 0 12px #ffd23f80}
 .aim-drop{box-shadow:0 0 0 1px #2a1422}
 .aim-strip{box-shadow:0 0 0 1px #2a1422,0 3px 3px #1a0c1a80}

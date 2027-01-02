@@ -1,9 +1,9 @@
 // Keeps each boss about as hard as it was before the marks, for a player who blocks half the time.
 //
-//   node tune-bosses.mjs                     fits every boss through 4,000 and writes dist/boss-budgets.mjs
+//   node tune-bosses.mjs                     fits every boss of the campaign and writes dist/boss-budgets.mjs
 //   node tune-bosses.mjs report              measures the shipped numbers, writes docs/bosses.csv and docs/bosses.md,
 //                                            and keeps the boss rows in the other tables and dist/pace.mjs current
-//   LEVELS=10,20,30 node tune-bosses.mjs     fits only these and keeps the rest
+//   LEVELS=10,20,30 node tune-bosses.mjs     fits only these and keeps the rest, also with report
 //   RUNS=200 WORKERS=4 node tune-bosses.mjs  plays per player and round, and threads
 //
 // Run it again after anything changes a boss level's sheet, its obstacles or the help players get.
@@ -18,6 +18,7 @@ import {SCHEDULE} from './dist/schedule.mjs';
 import {aim} from './sim/skill.mjs';
 import {bossTune} from './dist/boss-budgets.mjs';
 import {policy,actionTime} from './play-policy.mjs';
+import {CAMPAIGN_LENGTH} from './dist/level-catalog.mjs';
 import {PACE} from './dist/pace.mjs';
 import {writePace} from './report-pace.mjs';
 
@@ -55,7 +56,7 @@ function play({level,kind,tune,runs,from=0}){
 if(!isMainThread)parentPort.on('message',({id,job})=>parentPort.postMessage({id,out:play(job)}));
 else{
  const RUNS=+process.env.RUNS||200,report=process.argv[2]==='report';
- const levels=(process.env.LEVELS?.split(',').map(Number)||Array.from({length:400},(_,k)=>10*(k+1))).filter(n=>n%10===0);
+ const levels=(process.env.LEVELS?.split(',').map(Number)||Array.from({length:CAMPAIGN_LENGTH/10},(_,k)=>10*(k+1))).filter(n=>n%10===0);
  const pool=Array.from({length:+process.env.WORKERS||4},()=>new Worker(new URL(import.meta.url)));
  const waiting=new Map(),queue=[];let next=0;const idle=[...pool];
  const feed=()=>{while(idle.length&&queue.length){const w=idle.pop(),q=queue.shift();waiting.set(q.id,{...q,w});w.postMessage({id:q.id,job:q.job})}};
@@ -78,21 +79,25 @@ else{
     blocked_percent:pct(block.blocked/block.marks),blocked_by_luck_percent:pct(ignore.blocked/ignore.marks),
     turns:Math.round((block.turns+ignore.turns)/RUNS/2*10)/10,seconds_before:Math.round(mid(before.seconds)),median_seconds:Math.round(mid([...block.seconds,...ignore.seconds])),median_moves_left:mid([...block.left,...ignore.left])};
   }));
-  const keys=Object.keys(rows[0]);
+  // A report on some levels keeps the other rows from docs/bosses.csv. TRY=1 writes nothing.
+  const keys=Object.keys(rows[0]),write=!process.env.TRY;
+  if(write){const have=new Set(rows.map(r=>r.level)),[,...old]=readFileSync('docs/bosses.csv','utf8').trim().split('\n');
+   for(const line of old){const v=line.split(','),r=Object.fromEntries(keys.map((k,i)=>[k,Number.isNaN(+v[i])?v[i]:+v[i]]));if(!have.has(r.level))rows.push(r)}
+   rows.sort((a,b)=>a.level-b.level)}
   const avg=(list,k)=>(list.reduce((n,r)=>n+r[k],0)/list.length).toFixed(1);
   const table=(name,groups)=>'| '+name+' | Count | Before | Now | Blocks | Ignores | Gap | Smallest gap | Marks blocked | Seconds before | Seconds |\n| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |\n'+
    groups.filter(([,l])=>l.length).map(([n,l])=>'| '+[n,l.length,avg(l,'before_percent')+'%',avg(l,'now_percent')+'%',avg(l,'block_percent')+'%',avg(l,'ignore_percent')+'%',avg(l,'gap'),Math.min(...l.map(r=>r.gap)),avg(l,'blocked_percent')+'%',avg(l,'seconds_before'),avg(l,'median_seconds')].join(' | ')+' |').join('\n');
   const band=(a,b)=>['Levels '+a.toLocaleString('en-US')+'–'+b.toLocaleString('en-US'),rows.filter(r=>r.level>=a&&r.level<=b)];
-  const text=table('Levels',[...[10,20,30,40,50].map(n=>['Level '+n,rows.filter(r=>r.level===n)]),band(60,300),band(301,1000),band(1001,2000),band(2001,3000),band(3001,4000),['All',rows]])+'\n\n'+
+  const text=table('Levels',[...[10,20,30,40,50].map(n=>['Level '+n,rows.filter(r=>r.level===n)]),band(60,300),band(301,1000),band(1001,2000),band(2001,3000),band(3001,4000),band(4001,5000),['All',rows]])+'\n\n'+
    table('Aims at',[...new Set(rows.map(r=>r.aims_at))].sort().map(k=>[k,rows.filter(r=>r.aims_at===k)]))+'\n\n'+
    rows.filter(r=>r.gap<15).length+' of '+rows.length+' bosses show a gap under 15 points. Two samples of '+RUNS+' plays differ by about four points through luck alone.';
   console.log(text);if(process.env.ROWS)console.log(rows.sort((a,b)=>a.gap-b.gap).map(r=>[r.level,r.boss,r.aims_at,r.hp,r.hp_added,r.moves,r.moves_added,r.before_percent,r.now_percent,r.gap,r.blocked_percent,r.blocked_by_luck_percent].join(' ')).slice(0,+process.env.ROWS).join('\n'));
-  if(levels.length===400){
-   // The plans of levels 1–1,000 and 2,001–4,000 list every level. Only their boss rows change here.
+  if(write){
+   // The plans of levels 1–1,000 and 2,001–5,000 list every level. Only their boss rows change here.
    const patch=(file,change)=>{const [head,...lines]=readFileSync(file,'utf8').trim().split('\n'),names=head.split(',');
     writeFileSync(file,[head,...lines.map(line=>{const v=line.split(','),r=fresh.get(+v[0]);if(r)for(const [k,x] of Object.entries(change(r)))v[names.indexOf(k)]=x;return v.join(',')})].join('\n')+'\n')};
    patch('docs/learning-curve.csv',r=>({moves:r.moves,plays:RUNS*2,win_percent:(r.win*100).toFixed(1),median_moves_left:r.left,left_share_percent:(r.share*100).toFixed(1),close_win_percent:(r.close*100).toFixed(1),median_seconds:r.seconds.toFixed(1)}));
-   for(const file of ['docs/third-thousand.csv','docs/fourth-thousand.csv'])patch(file,r=>({moves:r.moves,win_rate:r.win.toFixed(3),median_left:r.share.toFixed(3),wins_with_3_or_fewer_left:r.close.toFixed(3),median_seconds:r.seconds.toFixed(2)}));
+   for(const file of ['docs/third-thousand.csv','docs/fourth-thousand.csv','docs/fifth-thousand.csv'])patch(file,r=>({moves:r.moves,win_rate:r.win.toFixed(3),median_left:r.share.toFixed(3),wins_with_3_or_fewer_left:r.close.toFixed(3),median_seconds:r.seconds.toFixed(2)}));
    writePace(1,PACE.map((n,k)=>fresh.has(k+1)?Math.round(fresh.get(k+1).seconds):n));
    writeFileSync('docs/bosses.csv',[keys.join(','),...rows.map(r=>keys.map(k=>r[k]).join(','))].join('\n')+'\n');
    const page=readFileSync('docs/bosses.md','utf8');
@@ -127,8 +132,8 @@ else{
   }));
   const old=(await import('./dist/boss-budgets.mjs')).tuned||{};
   const all={...old,...Object.fromEntries(Object.entries(found).map(([k,v])=>[k,v.slice(0,2)]))};
-  // Bosses past the last fitted level get the average of the last thousand, as shares of their sheet.
-  const last=Object.keys(all).filter(k=>k>3000).map(k=>{const s=makeLevel(+k,0,{tune:false});return [all[k][0]/s.maxHP,all[k][1]/s.moves]});
+  // Bosses past the last fitted level get the average of 3,001–4,000, whatever volume opens next, as shares of their sheet.
+  const last=Object.keys(all).filter(k=>k>3000&&k<=4000).map(k=>{const s=makeLevel(+k,0,{tune:false});return [all[k][0]/s.maxHP,all[k][1]/s.moves]});
   const share=last.length?[0,1].map(i=>+(last.reduce((n,v)=>n+v[i],0)/last.length).toFixed(3)):[0,0];
   const page=readFileSync('dist/boss-budgets.mjs','utf8');
   writeFileSync('dist/boss-budgets.mjs',page

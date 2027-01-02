@@ -8,6 +8,8 @@ import {mailCutouts,drawMail} from './mail-levels.mjs';
 import {readSheets} from './level-sheets.mjs';
 import {pressReady} from './press-budgets.mjs';
 import {pressCutouts,drawPress} from './press-levels.mjs';
+import {trainReady} from './train-budgets.mjs';
+import {trainCutouts,drawTrain} from './train-levels.mjs';
 // Layouts are original authored cut-paper silhouettes. Procedural recipes populate them.
 const make=(id,name,rows,description)=>({id,name,n:rows.length,rows,mask:rows.join('').split('').map(x=>x==='1'),description});
 export const SHAPES=[
@@ -133,6 +135,7 @@ SHAPES.push(...[
 ].map(row=>dieCut(...row)));
 SHAPES.push(...[...cutouts,...mailCutouts].map(row=>dieCut(...row)));
 if(pressReady)SHAPES.push(...pressCutouts.map(row=>dieCut(...row)));
+if(trainReady)SHAPES.push(...trainCutouts.map(row=>dieCut(...row)));
 // The long file's own cutouts stay out of the numbered catalog above.
 const LONG_BASE=SHAPES.slice(0,120);
 export const LONG_SHAPES=silhouettes.map(row=>dieCut(...row));
@@ -217,6 +220,8 @@ RECIPES.push(...[['mailroom','Mail round'],['practice','Practice round'],['secon
  recipe(id,name,'Help Pip move the mail across the sheet.',['parcel-tag'],[],'collect',24,0)));
 if(pressReady)RECIPES.push(...[['pressrun','Press run'],['proof','First proof'],['secondproof','Second proof'],['typeset','Typesetting']].map(([id,name])=>
  recipe(id,name,'Help Pip get the paper printed.',['front-page'],[],'collect',24,0)));
+if(trainReady)RECIPES.push(...[['nightrun','Night run'],['rehearsal','Dry run'],['secondrun','Second run'],['stopover','Stopover']].map(([id,name])=>
+ recipe(id,name,'Help Pip get the train through the night.',['sleeping-car'],[],'collect',24,0)));
 RECIPES.push(...[...soloRecipes,...sceneRecipes].map(row=>recipe(...row)));
 // Color orders only appear on the long file's own sheets, so the board lab leaves them out.
 export const RECIPE_BY_ID=Object.fromEntries([...RECIPES,...orderRecipes.map(([id,name,rule])=>recipe(id,name,rule,['full-sheet'],[],'collect',24,0))].map(o=>[o.id,o]));
@@ -531,6 +536,7 @@ if(ready){
  drawBenefits(CAMPAIGN,SHAPES,RECIPE_BY_ID,page,NEW_LAYOUTS);
  drawMail(CAMPAIGN,SHAPES,page,NEW_LAYOUTS);
  drawPress(CAMPAIGN,NEW_LAYOUTS,SHAPES);
+ drawTrain(CAMPAIGN,NEW_LAYOUTS,SHAPES);
 }
 export const CAMPAIGN_LENGTH=CAMPAIGN.length;
 // Tuned cases past the campaign. Variants and Overtime keep the older procedural stream.
