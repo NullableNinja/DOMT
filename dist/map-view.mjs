@@ -61,7 +61,8 @@ export function mountMap(root,s,{draw,mate='',extras='',stands=[],calm=false,dec
  // The scroll position is read once per scroll. Asking again in the middle of a build is slow.
  let Y=0;const heightNow=()=>base+(roofH+n*S-Y-eye())/S,goTo=y=>{box.scrollTop=Y=y};
  const clampTop=y=>Math.max(0,Math.min(roofH+n*S+groundH-H,y));
- const put=u=>{goTo(clampTop(scrollFor(u)));memory.u=heightNow();sync()};
+ // A jump scrolls after the floors are in, and the signs are read right after that. One layout for it all.
+ let jump=null;const put=u=>{jump=Y=clampTop(scrollFor(u));memory.u=heightNow();sync()};
  function stand(p){const a=pipAt(p);set(a.x,a.h,0,a.open)}
  const set=(x,h,hop=0,open)=>{if(open)pip.classList.toggle('west',open==='west');pip.style.transform='translate3d('+(x*W/100)+'px,'+(roofH+n*S-(h-base)*S-hop)+'px,0)'};
 
@@ -85,6 +86,7 @@ export function mountMap(root,s,{draw,mate='',extras='',stands=[],calm=false,dec
   for(const [w,el] of shown)if((w<lo-1||w>hi+1)&&!el.contains(document.activeElement)){el.remove();shown.delete(w)}
   const mid=Math.max(base,Math.min(top,Math.floor(heightNow())));
   if(api.world!==mid){api.world=mid;if(pill)pill.querySelector('span').textContent=count(mid+1);clearTimeout(quiet);quiet=setTimeout(()=>{if(!off)onWorld?.(mid)},700)}
+  if(jump!=null){box.scrollTop=jump;jump=null}
   // A sign is shown whole or not at all. Its height is read once, when it first comes by.
   const sign=(el,floor)=>{const x=el?.querySelector('.mp-plate');if(!x)return;const h=el.signH||=x.offsetHeight,y=floor-Y;x.classList.toggle('away',y-h*.38<P.top||y+h*.62>H-P.bottom+34)};
   for(const [w,el] of shown)sign(el,roofH+n*S-(w-base)*S);
