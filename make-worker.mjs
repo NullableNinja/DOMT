@@ -204,9 +204,10 @@ const helper=update=>new Promise(done=>{
 });
 if(globalThis.DedicatedWorkerGlobalScope&&globalThis.name==='save-offline'){
  onmessage=({data})=>{leaving=data==='pagehide'};
+ // Three times a second is enough for a progress line. Every message interrupts the game.
  // A large file on a slow line is not silence.
  setInterval(()=>postMessage({alive:true}),3000);
- stage(n=>postMessage({n})).then(failed=>postMessage({failed}),()=>postMessage({failed:null}));
+ let told=0;stage(n=>{const t=Date.now();if(n<paths.length&&t-told<300)return;told=t;postMessage({n})}).then(failed=>postMessage({failed}),()=>postMessage({failed:null}));
 }
 // Is the cache answering? Anything but silence counts as yes.
 const answers=()=>within(QUICK,caches.open(cacheID).then(c=>c.match(here))).then(()=>true,e=>e.message!=='no answer');

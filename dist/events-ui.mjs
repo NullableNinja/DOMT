@@ -1,5 +1,6 @@
 // The Events page and the time card. The Case of the Week is the headline. Below it: what is
 // new today.
+import {dayLine} from './numbers.mjs';
 import {today,dayIndex} from './progress.mjs';
 import {icon,worldStyle} from './book.mjs';
 import {gem} from './art.mjs';
@@ -64,6 +65,6 @@ export function eventsPage(s,draw,date=new Date()){
  const later=[['goals','Today’s goals',gem(3,'row')],['shredder','Case of the Week',icon(0)],['file','Today’s File',icon(1)]].find(([id])=>!isOpen(s,id));
  return '<section class="tb ev" style="'+worldStyle(0)+'"><header class="tb-head"><h1 class="tb-sign">Events</h1></header>'+
   (story?caseCard(s,draw,index)+seasonRow(s,index):'')+
-  (rows.length?'<h2 class="tb-label" id="ev-today">Today<span>'+date.toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'})+'</span></h2>'+rows.join(''):'')+
+  (rows.length?'<h2 class="tb-label" id="ev-today">Today<span>'+dayLine(date)+'</span></h2>'+rows.join(''):'')+
   (later?closed(s,...later):'')+'</section>';
 }
