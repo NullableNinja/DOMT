@@ -1427,16 +1427,18 @@ function renderBoard(s,frame=null,within,early=null){
 const aheadPlans=new WeakMap();
 function layAhead(frame,next,prior,hits){
  const s=next.state,shown=onBoard,board=$('board'),now=performance.now();
- setTimeout(()=>aheadPlans.set(next,fallPlan(next,frame.state,s,{chain:frame.chain})),50);
  if(!board||s.coinCells||s.fold||s.patches||isMarked(s)||next.events?.length)return;
  const due=frame.indices.filter(i=>s.tiles[i]&&!s.tiles[i].p&&!prior.obstacles[i]&&!s.obstacles[i]&&!frame.created?.includes(i)&&!next.created?.includes(i)).map(i=>[i,now+hits.wait(i)+137]).sort((a,b)=>a[1]-b[1]);
+ // A single Rocket is drawn at once. Only a big fall is worth the trouble.
+ if(due.length<16)return;
+ setTimeout(()=>aheadPlans.set(next,fallPlan(next,frame.state,s,{chain:frame.chain})),50);
  const step=()=>{
   if(onBoard!==shown||$('board')!==board)return;
   const t=performance.now(),some=[];while(due.length&&some.length<14&&due[0][1]<=t)some.push(due.shift()[0]);
   if(some.length){renderBoard(s,next,undefined,new Set(some));windFall(board,aheadPlans.get(next),s.n,some)}
   if(due.length)setTimeout(step,Math.max(17,due[0][1]-t));
  };
- if(due.length)setTimeout(step,Math.max(17,due[0][1]-now));
+ setTimeout(step,Math.max(17,due[0][1]-now));
 }
 function stir(s,frame){if(down?.early)for(const i of stirredBy(frame,s.tiles.length))down.stirred.add(i)}
 // One swipe made while a move still plays waits for its turn, the latest one. It is noted only if
