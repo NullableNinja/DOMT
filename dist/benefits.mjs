@@ -121,7 +121,7 @@ export function collectBenefits(s,next,frames){
  }
  return notes.join('  •  ');
 }
-export const assistName=n=>n===5?'+5 moves & a rocket':'+3 moves';
+export const assistName=n=>n===5?'+5 moves and a Rocket':'+3 moves';
 export const samples=[1001,1251,1501,1751,2000];
 export function benefitSample(id,level){
  let b;

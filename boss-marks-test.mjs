@@ -4,7 +4,7 @@ import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {makeLevel,move,legalMoves,suggest,extendBoard,guardianClock,copy,BOSSES,OBSTACLES} from './dist/engine.mjs';
 import {STYLES,styleOf,wordsFor,itemName,blockDamage,openMarks,validAims,chooseMarks,reachable} from './dist/boss-aim.mjs';
-import {bossLine,countdown,aimLine,markArt,markLabel,marksSpoken,firstMark,markRow} from './dist/boss-marks.mjs';
+import {bossLine,countdown,aimLine,markArt,markLabel,marksSpoken,firstMark,markRow,besideOf} from './dist/boss-marks.mjs';
 import {attackText,previews,describeGoals} from './dist/objectives.mjs';
 import {restPose} from './dist/boss-art.mjs';
 import {bossCard} from './dist/desk.mjs';
@@ -109,6 +109,12 @@ for(const level of campaign){
  assert.equal(firstMark(s,{marks:true}),null);assert.equal(firstMark(s,{}),Math.min(...s.aims.map(a=>a.i)));
  assert.equal(markRow(s,i).name,'Marked space');assert.match(markRow(s,i).text,/lands here after your next move/);assert.equal(markRow(s,i===0?1:0),null);assert.equal(spaceRows({seen:{},highest:10},s,i)[0].name,'Marked space');
  s.aims.forEach(a=>a.blocked=true);assert.match(countdown(s,1),/All blocked/);assert.equal(markArt(s,i),'')}
+
+// A boss's card explains the marks and nothing else: no permit, no health.
+{const s=makeLevel(50),card=bossCard({s,level:'',boss:BOSSES[4],art:'',attack:bossLine(s),goals:describeGoals(s),goalArt:()=>'',room:''});assert.equal(s.permitFiled,false);assert.match(card,/marked spaces/);assert.doesNotMatch(card,/[Pp]ermit to|HP|330/)}
+// The word beside a space never lies on the word over the board.
+for(let y=20;y<500;y+=3){const to=besideOf(y,18,230,290);assert(to+18<=230||to-18>=290,y+' '+to);if(y+18<=230||y-18>=290)assert.equal(to,y)}
+assert(besideOf(40,18,30,90)-18>=90,'no room above, so below');
 
 /* ---- Saves ---- */
 const newSave=extra=>init({version:2,mode:'journey',coins:180,highest:1,stars:{},streak:0,boosts:{cut:3,cross:2,prism:1},companions:{0:1},equipped:0,settings:{theme:'dark',musicVolume:30,soundVolume:50},stamps:{},finds:{},seen:{},records:{},certified:{},...extra});

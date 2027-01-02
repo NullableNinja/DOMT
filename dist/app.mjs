@@ -6,14 +6,14 @@ import {lossWords} from './loss-tip.mjs';
 import {toughStamp,stampCard} from './tough.mjs';
 import {createToasts,clearSpot} from './toasts.mjs';
 import {iosTab,installLink,installSheet,promptInstall,requestPersistence} from './install.mjs';
-import {prepBenefits,openCase,closeCase,collectBenefits,benefitSample,assistTier,hasDie} from './benefits.mjs';
+import {prepBenefits,openCase,closeCase,collectBenefits,benefitSample,hasDie} from './benefits.mjs';
 import {benefitsPage,assistance,demoReceipt,routes} from './benefits-ui.mjs';
 import {staffRoom,staffCard} from './staffroom.mjs';
 import {prepRanks,worn,dyeOf,rankFace,rankLine,crewAction} from './ranks.mjs';
 import {dressedPip,wear,staffAction,resetStaffDemo,tickStaff} from './staffbenefits.mjs';
 import {weekAction,weekIntro,weekHUD,weekMeta,weekAnnouncement,weekResult,afterWeekMove,trackWeek,fileWeek} from './weekend.mjs';
 import {retired,closeDoors} from './retired.mjs';
-import {goalSlip} from './daygoals-ui.mjs';
+import {goalSlip,putAwaySlip} from './daygoals-ui.mjs';
 import {prepEvents,finishLevel,gamePays,gameCoins,GAME_PRIZES,finishGame,newsDue,errandsPaid} from './events.mjs';
 import {eventsPage} from './events-ui.mjs';
 import {mountGame,GAMES} from './minigames.mjs';
@@ -23,7 +23,7 @@ import {VERSION,HOME,makeCode,cleanCode,showCode,codeExchange,codeStore,eraseCod
 import {prepPets,petsNew,countWin} from './pets.mjs';
 import {petsPage,petPage,petAction,petReact,petAfter,mapTrail,boardPal,boardWalk} from './pets-ui.mjs';
 import {earned as gemsEarned,gemMoment} from './gems.mjs';
-import {ICON,playDesk,tool,tally,openingCall,openingCard,bossCard,playDemo,winSheet,lossSheet,bossWin} from './desk.mjs';
+import {ICON,playDesk,tool,tally,openingCall,openingCard,bossCard,besides,playDemo,winSheet,lossSheet,bossWin} from './desk.mjs';
 import {homeView,firstDays} from './home.mjs';
 import {mountMap,mapNow,aimAt,forgetSpot} from './map-view.mjs';
 import {stopCard,worldsCard} from './map.mjs';
@@ -54,19 +54,19 @@ import {notesOf} from './payoff-sounds.mjs';
 import {fallOf,bossFall} from './boss-fall.mjs';
 import {glumMate} from './glum.mjs';
 import {seatNote,keepSeated} from './desk-note.mjs';
-import {createBookmark,placeMark,placeSays,askCard} from './bookmark.mjs';
+import {createBookmark,placeMark,placeSays,askCard,lastStamp} from './bookmark.mjs';
 import {dealLadder,dropStep,caughtAt,popStart,keepLongest} from './ladder.mjs';
 import {prepCocoa,keepStart} from './cocoa.mjs';
 import {createCocoa,cupButton,cupMark,cupArt,fitWin} from './cocoa-ui.mjs';
 import {ballButton,ballRow,aboutBall,litTiles} from './ball.mjs';
 import {albumPage,setPage,setTop,parseSet,itemTarget,itemCard,claimSet,ownedItems,queueFinds,nextFind,dropFind,foundCard,queueKept,newPortraits} from './collect.mjs';
-import {MOVE_PACK,movePrice,offersMoves,buyMoves,buy,use,using,paperOf,treasuresOut,ownMoves,floors,addFloor,saveFor} from './spend.mjs';
+import {MOVE_PACK,offersMoves,buyMoves,buy,use,using,paperOf,treasuresOut,ownMoves,floors,addFloor,saveFor} from './spend.mjs';
 import {findGood,TOOL_PRICES} from './catalog.mjs';
 import {wareCard,towerCard} from './wares.mjs';
 import {shopPage,thanks,visit,unseen,look,coinsTold} from './shopfront.mjs';
 import {prepBring,carryOver} from './bring.mjs';
 import {createBring} from './bring-ui.mjs';
-import {buyHelper,buyKit,rescueStreak,refundSlips,vend,lossHelp,streakNote} from './helpers.mjs';
+import {buyHelper,buyKit,rescueStreak,refundSlips,vend,lossOffers,streakNote} from './helpers.mjs';
 import {setEffect,celebrate,playPreviews} from './looks.mjs';
 import {deskTreasure} from './treasures.mjs';
 import {paydayIntro,paydayReceipt,shopContent} from './counter.mjs';
@@ -121,7 +121,7 @@ import {openSeasons,openingDue,opened,readSeason,giveKeepsakes} from './seasons.
 import {dressMap,seasonCard,seasonSheet} from './season-ui.mjs';
 import {playWeek,weekTag,rankMoment,showRank,caseNote,caseCounter,bumpCounter,caseLine,backPage,caseNewsCard} from './caseweek-ui.mjs';
 import {bossArt,hudPose,wasHit,flinch,strike,foil,rage,clearBoss,load as loadBoss} from './boss-art.mjs';
-import {bossLine,markArt,markLabel,marksSpoken,firstMark,markRow,explains,blockBeat,strikeNote,standClear} from './boss-marks.mjs';
+import {bossLine,markArt,markLabel,marksSpoken,firstMark,markRow,explains,blockBeat,strikeNote,standClear,makeRoom} from './boss-marks.mjs';
 import {praise,showPraise,popPoints,sweepPoints,rollScore,scoreSlip} from './points.mjs';
 import {playPowers,playFrame,handOver,comboName,getReady,spotOf} from './effects.mjs';
 import {openSkill} from './skill-open.mjs';
@@ -145,6 +145,7 @@ let codeEntry=false,codeNote='';
 const syncScreen=v=>codes?codeScreen(v,save,reviewChoice,{code:codes.get()&&showCode(codes.get()),entry:codeEntry,note:codeNote}):cloudScreen(v,save,reviewChoice);
 const defaults=()=>({coins:180,highest:1,stars:{},streak:0,companions:{0:1},equipped:0,boosts:{cut:2,cross:1,prism:1},settings:{theme:'dark',music:true,sound:true,muted:false,musicVolume:40,soundVolume:72,motion:!window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches,haptic:true,training:true},mode:'journey',journey:null,trial:null});
 let save=defaults();try{let s=vault.load();if(s&&s.highest>=1)save={...save,...s,settings:{...save.settings,...s.settings,...(s.settings?.sound===false&&s.settings?.music===undefined?{music:false}:{})},boosts:{...save.boosts,...s.boosts}}}catch{}
+keptPlace.since(lastStamp(save));
 let ebView='',ebDemo=false;
 let labRecipe='fold',labShape='fold-margin',labSeed=0,labView='scenarios';
 // Wins pile up between levels. Home adds them up when the player steps out.
@@ -546,7 +547,7 @@ const decided=()=>$('main')?.querySelector('.dk')?.classList.add('decided');
 const react=createReact(()=>save.settings,{sound});
 function syncMusic(){music.scene(tab==='play'&&state()?.boss!==null,tab==='play'&&state()?.status!=='playing',tab==='play'?regionNum(state().level)-1:tab==='map'?mapPage:regionNum(save.highest)-1)}
 function enterLevel(){
- returnBrief=false;closeModal();render();window.scrollTo(0,0);showGoals(true)
+ returnBrief=false;putAwaySlip();closeModal();render();window.scrollTo(0,0);showGoals(true)
 }
 function sleep(ms){return new Promise(r=>setTimeout(r,save.settings.motion?ms:Math.min(ms,20)))}
 // Messages wait while a result is on screen. See toasts.mjs.
@@ -567,8 +568,8 @@ function creature(i,extra=''){
  return '<span class="creature staff-sprite '+extra+'" data-sprite="'+i+'" style="--cx:'+(i%4)*100/3+'%;--cy:'+row*(i<16?100/3:100)+'%;--sheet:url('+(window.DOMTFiles?.(i<16?'staff.webp':'staff-b.webp')||(i<16?'staff.webp':'staff-b.webp'))+');--rows:'+(i<16?400:200)+'%" role="img" aria-label="'+COMP[i].name+'"></span>'
 }
 const waiting=createWaiting({say:toast,where:()=>tab});
-function begin(l,mode='journey',variant=0,options=null,assist=false){
- if(waiting.bring(l,()=>begin(l,mode,variant,options,assist)))return;
+function begin(l,mode='journey',variant=0,options=null){
+ if(waiting.bring(l,()=>begin(l,mode,variant,options)))return;
  if(mode==='journey'&&save.stars[l])mode='replay';
  save.mode=mode;ballBefore=null;
  let b=makeLevel(l,variant,options||{});
@@ -577,7 +578,8 @@ function begin(l,mode='journey',variant=0,options=null,assist=false){
  onDuty(b,mode==='challenge'?0:save.equipped);
  if(mode==='challenge'){b.day=today(save).id;save.day.attempts++}
  else prepBoard(save,b);
- openCase(save,b,assist);if(mode==='journey')keepStart(save.journey,b);if(['journey','replay'].includes(mode))carryOver(save,save[mode],b);
+ // Pip's gift after two losses comes with every new try, whichever button asked for it.
+ openCase(save,b,true);if(mode==='journey')keepStart(save.journey,b);if(['journey','replay'].includes(mode))carryOver(save,save[mode],b);
  b.initialMoves=b.moves;save[mode]=b;openBoard();
 }
 function openBoard(){
@@ -749,7 +751,7 @@ function initialize(){
  if(save.journey?.level===1&&!save.journey.turn&&!save.journey.score&&!save.journey.introduced&&!save.journey.opening)save.journey=null;
  if(!save.journey){
   const b=save.journey=makeLevel(save.highest);
-  onDuty(b,save.equipped);prepBoard(save,b);openCase(save,b)
+  onDuty(b,save.equipped);prepBoard(save,b);openCase(save,b,true)
  }
  if(save.mode==='journey'&&save.journey.status==='playing'&&save.stars[save.journey.level]){
   save.replay=save.journey;save.mode='replay';
@@ -832,11 +834,6 @@ function benefitAction(data){
  if(a==='eb-back'){
   const b=state();
   return b.weekEvent?navigate('events'):openBenefits(b.benefitDemo,ebDemo)
- }
- if(a==='eb-aid'){
-  const b=state();
-  if(tab==='play'&&save.mode==='journey'&&b.status==='lost'&&assistTier(save,b.level))begin(b.level,'journey',b.variant,null,true);
-  return
  }
  if(a.startsWith('week-'))return startWeek(data);
  if(a==='eb-open')return openBenefits(view,data.demo==='1');
@@ -1237,12 +1234,12 @@ function openLevel(s){
  // A review whose scene has been seen opens on the board like any other level.
  if(s.boss!==null&&!s.introduced&&(scene||!sceneOf(s))){
   const boss=bossFor(s);
-  for(const k of explains(s))opening.keys.add(k);
+  // The permit is told at the form itself, once the board is open. See tellPermit.
+  opening.keys.delete('permit');for(const k of explains(s))opening.keys.add(k);
   opening.shown=[...opening.keys];
   if(scene)openScene(scene,{level:levelTitle(s)+' · Boss',title:boss.name,go:'Face Redline',room,
-   rules:'<p class="dk-rule">'+(s.aims?bossLine(s):'Every piece you clear does damage. Match beside his red tape to free the tiles.')+'</p>'+tips.map(t=>'<p class="dk-tip">'+t+'</p>').join(''),facts:tally(s,goals,goalArt)});
+   rules:'<p class="dk-rule">'+(s.aims?bossLine(s):'Every piece you clear does damage. Match beside his red tape to free the tiles.')+'</p>'+tips.map(t=>'<p class="dk-tip">'+t+'</p>').join(''),facts:tally(s,besides(goals),goalArt)});
   else{
-   if(s.aims&&s.permitFiled===false)tips.unshift('<b>Permit to win</b> Match beside the form twice first.');
    if(boss.rival&&!s.aims)tips.unshift('Match beside the red tape before Redline marks the next row.');
    modal(bossCard({s,level:levelTitle(s)+' · Boss',boss,art:bossFigure(boss.sprite),attack:s.aims?bossLine(s):'Every piece you clear does damage. '+previews(s).join(' '),goals,goalArt,tips,room}),false,'brief-dialog dk-dialog');
   }
@@ -1296,7 +1293,7 @@ function startBoard(){
   for(const g of obstacleGroups(s))save.seen[g.type]=true;
  }
  metFold(save,s);
- persist();closeModal();setTimeout(()=>pointOut(s),bossMotion()?500:60);music.scene(s.boss!==null,false,regionNum(s.level)-1);if(fresh){popStart($('board'),s);cocoa.pop($('board'),s)}
+ persist();closeModal();setTimeout(()=>tellPermit(s)||pointOut(s),bossMotion()?500:60);music.scene(s.boss!==null,false,regionNum(s.level)-1);if(fresh){popStart($('board'),s);cocoa.pop($('board'),s)}
  if(s.lab&&!s.turn&&!s.practiceFold&&(!s.testId||coaching)){hints=[18,19];renderBoard(s)}
  coach(s);$('board')?.focus({preventScroll:true});
  if(s.practiceFold&&!s.foldUsed)chooseFold(s.practiceFold);
@@ -1326,7 +1323,7 @@ function showMarks(before,s){
 }
 function teachNew(s){
  if(!mayTeach(s))return pointOut(s);
- labelNew(s);if(standsAt(s)<=QUIET)return;
+ labelNew(s);if(standsAt(s)<=QUIET||tellPermit(s))return;
  // Rules left over from the opening wait for the next card. Only surprises interrupt play.
  const ids=encounterKeys(s).filter(k=>!save.seen[k]&&!quietKey(0,k)&&!opening.keys.has(k));
  if(!ids.length)return pointOut(s);
@@ -1334,6 +1331,15 @@ function teachNew(s){
  const shown=ids.slice(0,2);for(const k of shown)save.seen[k]=true;
  persist();
  modal('<h2>New on the board</h2>'+shown.map(k=>card(k)).join('')+'<p>Press and hold a tile to inspect it any time.</p><button class="primary" data-action="close">Got it</button><button class="text-btn" data-action="quiet">Hide future tips</button>');
+}
+// A boss who cannot lose until a form is filed: told when the first one lies there, and once more on any board where he
+// is down to his last point and the form is still open.
+let heldOn=null;
+function tellPermit(s){
+ if(s?.permitFiled!==false||!mayTeach(s))return false;
+ const last=s.bossHP===1&&heldOn!==s.level;
+ if(save.seen.permit&&!last||!tellQuietly(s,['permit']))return false;
+ if(last)heldOn=s.level;return true;
 }
 // In a boss fight a new obstacle says its rule in a callout, and play goes on under it.
 function tellQuietly(s,ids){
@@ -1561,7 +1567,7 @@ function tap(i){if(busy||state().status!=='playing')return;if(booster==='look'){
  if(s.tiles[i]?.cargo&&!s.tiles[i].pulp){toast('Clear spaces below the parcel to deliver it.');return}
  sound('ui');
  selected=selected===i?null:i;hints=[];renderBoard(s);coach(s)}
-function comboText(label,pair=''){if(!bossMotion()){toast(label);return}let overlay=$('overlay');if(overlay)overlay.innerHTML='<span class="combo-text'+pair+'">'+label+'</span>'}
+function comboText(label,pair=''){if(!bossMotion()){toast(label);return}let overlay=$('overlay');if(overlay)overlay.innerHTML='<span class="combo-text'+pair+'">'+label+'</span>';makeRoom($('boardShell'))}
 function combo(chain){if(chain>=3&&bossMotion()){let board=$('boardShell');board?.classList.remove('cascade-board');requestAnimationFrame(()=>board?.classList.add('cascade-board'));setTimeout(()=>board?.classList.remove('cascade-board'),600)}}
 async function animateSwap(a,b){let cells=[...$('board').querySelectorAll('.cell')],x=cells[a],y=cells[b];if(!x||!y)return;stopFall(x,y);let r1=x.getBoundingClientRect(),r2=y.getBoundingClientRect();let p=x.querySelector('.piece'),q=y.querySelector('.piece');if(p)p.style.transform='translate('+(r2.x-r1.x)+'px,'+(r2.y-r1.y)+'px)';if(q)q.style.transform='translate('+(r1.x-r2.x)+'px,'+(r1.y-r2.y)+'px)';x.classList.add('travels','leads');y.classList.add('travels');await sleep(145)}
 function chooseSkill(){
@@ -1857,7 +1863,9 @@ function finalize(weekFiled=false){
  // The sheet pays out one thing after the other. News of goals and ranks comes when it is done.
  const shown=filed?payoff.sheet($('modal'),{rank:!!$('modal').querySelector('.cw-row.up')}):null,cheers=()=>{if(party&&bossMotion()&&state()===s)celebrate(using(save,'show'))};
  if(filed&&!shown&&!(s.payday&&payoff.receipt($('modal'),()=>{sound('win');confetti()}))&&(deskResult(s)||s.payday))sound('win');
- const news=()=>{if(s.status==='won')tellRank(s,tellGoals());else tellGoals();tellGems()};
+ const here=()=>tab!=='play'||state()===s&&!$('modal').hidden;
+ // Somebody who is already on the next level hears it after the first move there.
+ const news=()=>{if(!here())return;if(s.status==='won')tellRank(s,tellGoals());else tellGoals();tellGems()};
  if(shown?.end){setTimeout(news,shown.end);setTimeout(cheers,shown.burst)}else{news();cheers()}
  tellEvent()
 }
@@ -1887,7 +1895,7 @@ function modal(markup,close=true,cls=''){
  const fresh=m.hidden;if(fresh)holdFocus();$('app').inert=true;m.hidden=false;document.body.classList.add('covered');
  m.innerHTML='<div class="dialog '+cls+(cls.includes('dk-dialog')?'':' sh-sheet'+(fresh?' sh-in':''))+'" role="dialog" aria-modal="true" aria-labelledby="modal-title">'+(close?'<button class="close" data-action="close" aria-label="Close">×</button>':'')+markup+'</div>';
  let heading=m.querySelector('h2');if(heading)heading.id='modal-title';
- m.querySelector('button:not(.sc-row),input')?.focus({preventScroll:true});
+ (m.querySelector('.loss .dk-go')||m.querySelector('button:not(.sc-row),input'))?.focus({preventScroll:true});
 }
 function closeModal(){
  leaveRecords();
@@ -1927,12 +1935,14 @@ function showResult(){
  // A closed case has news of its own, so a page of the weekly story stays unread for later.
  if(tale&&!closed)readPage(save,tale.page);
  const hire=s.unlocked!==undefined&&isOpen(save,'staff')?COMP[s.unlocked]:null;
- const earned=tale?tale.coins:(s.reward||0)+30*(s.medals?.length||0),mate=mateArt(s.partner||0),price=trial?null:movePrice(s),had=ballBefore??litTiles(save);
+ const earned=tale?tale.coins:(s.reward||0)+30*(s.medals?.length||0),mate=tale?.who==='R'?creature(24):mateArt(tale?.who==='P'?0:s.partner||0),had=ballBefore??litTiles(save);
  const map=day?{action:'map',label:'Home'}:trial||replay?{action:'resume',label:'Journey'}:{action:'map',label:'Map'};
  if(!win){
-  const taunt=s.boss==null?null:lossTalk(s);
+  const taunt=s.boss==null?null:lossTalk(s),help=lossOffers(save,s),gift=assistance(save,s);
   modal(lossSheet({title:'Out of moves'+(campaign||replay?toughStamp(s.level,true):''),left:describeGoals(s).filter(g=>remaining(g)>0).map(g=>({art:goalArt(s,g),n:remaining(g),label:g.kind==='boss'?'HP':counted(g.label,remaining(g))})),mate:sceneOf(s)?bossFigure(24,'smug','portrait'):taunt?bossFigure(bossFor(s).sprite,taunt.mood,'portrait'):glumMate(s.partner||0,creature,{dress:draw=>dressedPip(save,draw),name:bossName(s.partner||0)}),
-   line:lossWords(save,s,sceneOf(s)?.lose||taunt?.line),streak:streakNote(save,s),notes:caseLine(save,s,'short'),offers:lossHelp(save,s)+(trial||day?'':bring.row(s)),aid:save.mode==='journey'?assistance(save,s):'',more:day||!trial&&price===null?null:{label:'Keep going: +5 moves · '+(trial?'Free':price+' coins'),disabled:!trial&&save.coins<price},map}),false,'dk-dialog sheet');
+   line:lossWords(save,s,sceneOf(s)?.lose||taunt?.line),streak:streakNote(save,s),notes:caseLine(save,s,'short'),offers:help.front,gift:gift?{text:gift,art:dressedPip(save,creature)}:null,
+   more:trial?{label:'Keep going: +5 moves · Free'}:day||help.price===null?null:{label:(help.again?'':'Keep going: ')+'+5 moves · '+help.price+' coins',again:help.again},map,
+   aside:trial||day?null:help.later?{label:'More help',action:'more-help'}:bring.row(s)?{label:'Bring along',action:'bring'}:null}),false,'dk-dialog sheet');
   return;
  }
  if(campaign&&s.boss!==null){
@@ -2327,6 +2337,7 @@ document.addEventListener('click',e=>{let b=e.target.closest('[data-action]');if
   case 'world-stage':worldStage();break;
   case 'path-later':laterStop();break;
   case 'world-done':worldDone();break;
+  case 'more-help':{const s=state();if(s.status!=='lost')break;modal('<h2>More help</h2>'+lossOffers(save,s).later+bring.row(s)+'<button class="secondary" data-action="close">Back</button>');backToResult=true;break}
   case 'continue':{let s=state();if(s.rival||s.weekEvent||s.benefitDemo)break;if(save.mode==='challenge'||s.status!=='lost')break;const more=save.mode==='trial'?extendBoard(s):buyMoves(save,s,extendBoard);if(more){save[save.mode]=more;persist();closeModal();render()}else toast('Not enough coins. Retry the level for free.');break}
   case 'reset-confirm':modal('<h2>Start over?</h2><p><b>This clears level '+save.highest+' and '+save.coins+' coins.</b> Your current save will move to Recovery. Your new game will start at level 1.</p><button class="secondary" data-action="close">Cancel</button><button class="dangerbtn" data-action="reset">Reset everything</button>');break;
   case 'reset':pendingSave=defaults();acceptSave();break;

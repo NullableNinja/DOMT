@@ -36,6 +36,8 @@ export function tellWin(s,b){
   coins:(b.reward||0)+30*medals.length+(tale?.coins||0),line,
   // A page of the weekly story counts as read only where it was really shown.
   page:tale?.page?tale.told:-1,
+  // Whose words they are: R Redline, P Pip. Empty when nobody in particular speaks.
+  who:tale?.page?tale.who:'',
   loot:[b.equipment&&isOpen(s,'hq')?'New: '+b.equipment:'',...(tale?.keeps||[]).map(x=>'New: '+x),
    medals.length>1?medals.length+' new medals':medals.length?'Medal: '+medals[0]:'',toolWords(toolsWon(s,b,tale))].filter(Boolean)
  };

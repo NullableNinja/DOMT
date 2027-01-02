@@ -4,7 +4,7 @@
 // node caseweek-test.mjs [step] widens the sample.
 import assert from 'node:assert/strict';
 import {makeLevel,move,legalMoves,ideas,finale,CAMPAIGN_LENGTH,shuffleBoard,canShuffle,bookFolds} from './dist/engine.mjs';
-import {SOURCES,RANKS,TOP,needOf,ranksAt,sourceOf,spotsIn,keepId,extraGems,fromOld,STORY_RANK,GOLD_RANK,KEEP_RANK,KEEP_COINS,ROSE_COINS,EARLY_COINS} from './dist/caseladder.mjs';
+import {SOURCES,RANKS,TOP,needOf,ranksAt,sourceOf,spotsIn,keepId,extraGems,fromOld,STORY_RANK,GOLD_RANK,KEEP_RANK,KEEP_COINS,ROSE_COINS,EARLY_COINS,canFind} from './dist/caseladder.mjs';
 import {shapeKeep} from './dist/caseshape.mjs';
 import {earned,keepsGems} from './dist/gems.mjs';
 import {pagesFound} from './dist/pages.mjs';
@@ -12,7 +12,7 @@ import {TREASURES} from './dist/catalog.mjs';
 import {buy,onSale} from './dist/spend.mjs';
 import {collectItems,caseReceipt,caseView,prepCase,caseNews,caseNewsSeen,validCase,keepsCase,nextRose,hasRose,isTough,worth,storyAt,isRerun,thisWeek,storyOf,lastWeek,STEPS,LAST} from './dist/caseweek.mjs';
 import {STORIES,lineOf} from './dist/caseweek-story.mjs';
-import {ITEM_IDS,caseCard,caseLine,caseNote,caseCounter,caseNewsCard,weekTag} from './dist/caseweek-ui.mjs';
+import {ITEM_IDS,caseCard,caseLine,caseNote,caseCounter,caseNewsCard,weekTag,caseWin,pageTold} from './dist/caseweek-ui.mjs';
 import {eventsPage} from './dist/events-ui.mjs';
 import {prepBenefits,openCase,collectBenefits,validBenefits,keepsBenefits,hasDie,cycle} from './dist/benefits.mjs';
 import {init,prepBoard,finishBoard,today} from './dist/progress.mjs';
@@ -163,4 +163,17 @@ for(const [n,coins,cut,rose] of [[0,0,0,false],[1,15,1,true],[5,0,1,true],[13,0,
  const page=eventsPage(s,draw);assert.ok(page.indexOf('data-event="case"')<page.indexOf('id="ev-today"'));assert.doesNotMatch(page,/<details class="cw-extras|[Cc]ontest/);assert.ok((page.match(/ev-item later/g)||[]).length<=1);assert.ok((page.match(/ev-go red/g)||[]).length<=1);
  s.schedule.open={shuffle:3,tools:9,staff:16,payday:23,shredder:29};s.highest=40;const small=eventsPage(s,draw);assert.doesNotMatch(small,/ev-jump|ev-week|ev-month/);assert.match(small,/Today’s goals/);
 }
+// The note about the week waits for a board that has what the week asks for, whichever week it is.
+{const bare=makeLevel(41),full=makeLevel(47);assert(!bare.obstacles.some(Boolean)&&full.obstacles.some(Boolean));
+ for(let t=0;t<SOURCES.length;t++){
+  const x=SOURCES[t];assert.equal(canFind(t,full),true,x.id);assert.equal(canFind(t,bare),!x.broken,x.id);
+  if(x.c!==undefined)assert.equal(canFind(t,{...full,tiles:full.tiles.map(y=>y&&y.c===x.c?{...y,c:(x.c+1)%5}:y)}),false,x.id+' without its color');
+  const s=save(60);s.mode='journey';s.benefits.case.weeks[thisWeek()]={n:0,p:0,t,k:0,q:0};
+  assert.equal(!!caseNote(s,bare),!x.broken,x.id);assert.match(caseNote(s,full),new RegExp(x.do));assert.equal(caseNote(s,{...full,turn:1}),'')}
+}
+// A page on the win sheet says whose words it reads out, so the right face can stand beside them. News names the event.
+{const s=save(60);s.mode='journey';let pages=0;const b={...makeLevel(47),clues:6},sunday=thisWeek()*7+2;
+ for(let d=sunday;d<sunday+7;d++)for(let k=6;k<700;k++){s.benefits.case.weeks[thisWeek()]={n:0,p:0,t:9,k,q:ranksAt(9,k)};const v=caseReceipt(s,b,d);if(!v)continue;const w=caseWin(s,b,d),i=pageTold(s,b,d);
+  assert.equal(w.who,i<0?'':lineOf(v.story,i).who);if(i>=0)pages++;if(i>=0||v.ranks.length)assert.match(w.html,/Case of the Week/)}
+ assert(pages>0)}
 console.log('Twenty-four ranks paid once, half-finished weeks carried over, doubles on tough levels, 24 stories, hostile saves refused.');

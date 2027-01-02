@@ -65,6 +65,8 @@ export function spotsIn(t,tiles,f){
  if(x.made)return (f.created||[]).filter(i=>x.made.includes(f.state?.tiles[i]?.p));
  return (f.indices||[]).filter(i=>{const y=tiles?.[i];return !!y&&(x.fired?!!y.p:y.c===x.c&&y.p!=='prism')});
 }
+// Can the week's items be found on this board? A power can be folded anywhere. Obstacles and colors are there or not.
+export const canFind=(t,b)=>{const x=sourceAt(t);return x.broken?b.obstacles.some(Boolean):x.c===undefined||b.tiles.some(y=>y&&!y.cargo&&!y.pulp&&y.c===x.c)};
 // The two keepsakes of a source, as ids in the shop's treasure list.
 export const keepId=(t,gold)=>'k-'+sourceAt(t).keep[0]+(gold?'-gold':'');
 export const KEEPSAKES=SOURCES.flatMap(({keep:[id,name,note]})=>[{id:'k-'+id,name,note},{id:'k-'+id+'-gold',name:'Golden '+name[0].toLowerCase()+name.slice(1),note}]);

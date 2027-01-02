@@ -44,6 +44,8 @@ function openDay(s,day){
 // What was just met and not shown yet. The screen takes it when the board has settled.
 let news=[];
 export const takeNews=()=>{const list=news;news=[];return list};
+// Taken, but there was no time to read it.
+export const keepNews=list=>{news=[...list,...news]};
 export function countGoals(s,add,day){
  const t=openDay(s,day);if(!t)return;
  t.g.forEach((k,i)=>{if(add[k])t.n[i]=Math.min(t.m[i],t.n[i]+add[k])});
