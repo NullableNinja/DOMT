@@ -1,5 +1,7 @@
 # Coins in flight
 
+![From the stars to the sheet, a shower of 400, the slip after a level, and Payday](coins-in-flight.jpg)
+
 `coin-show.mjs` draws every coin that is earned or spent. One function, `showCoins({from, to, n, ...})`, for all places. `app.mjs` adds the sounds and the purse (`coinShow`, `toPurse`).
 
 - **Earning:** they burst out of the source, spin, and fly to the purse. The purse gives a little at each landing, the number climbs with them, each clink is higher than the last.
