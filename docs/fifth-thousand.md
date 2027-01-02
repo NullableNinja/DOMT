@@ -1,6 +1,6 @@
 # The Night Train · Cases 4,001–5,000
 
-A hundred chapters, twenty new silhouettes and four rules about a train on no timetable. It is closed: 200 players the tuning never saw won 79.5% against 80.7%, and 65 cases fell more than five points outside their range, the opening case among them. Those are being settled again (see below). Until then players keep the [long file](long-file.md) at 4,001–5,000, and the row for 4,001 in `dist/train-budgets.mjs` has a dash in place of its moves.
+A hundred chapters, twenty new silhouettes and four rules about a train on no timetable. All 1,000 cases are measured and the volume is open.
 
 ## The rules
 
@@ -41,23 +41,40 @@ Twenty volumes of five chapters in `dist/train-story.mjs`, thirty Redline review
 
 The driver is a puffin called Mr. Puffin. It never occurred to him to fly. The conductor, the driver and Blueline are painted, and load only on the page that shows them (`dist/train-cast.mjs`). Art still wanted is in [night-train-art.md](night-train-art.md).
 
-## First results, before the cases are settled again
+## How hard it is
 
-All 1,000 cases are measured, each with 200 attempts, Pip's two extra moves and no tools, folds, staff skills or shuffles. Targets are the ones in [volume four](fourth-thousand.md).
+**With a coworker.** 993 cases, 24 first tries each, with two extra moves and one skill a level, the rules players have:
+
+| | First tries won | Wanted |
+| --- | ---: | ---: |
+| All | 84.9% | 82–92% |
+| Hard files and peaks | 74.8% | 65–80% |
+| Bosses | 80.2% | 75–88% |
+| Openers, practice, breathers | 91.0% | |
+
+99.7% are won within three tries and nobody was stuck. Four cases were too hard and gained moves: 4,185 and 4,079 three each, 4,635 two, 4,509 one. On 576 new plays each they then won 60.6%, 75.0%, 58.3% and 58.2%. An earlier run read 4,079 about ten points lower at the same moves, for a reason not found yet.
+
+**The bare board.** 200 attempts each, two extra moves and no tools, folds, staff skills or shuffles. Targets are the ones in [volume four](fourth-thousand.md).
 
 | Kind | Cases | Wins | In the win range | Left | Wins with 3 or fewer left | Turns | Median seconds |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| First boards | 4 | 89.8% | 2 | 26.3% | 57.0% | 11.0 | 45 |
-| Openers, practice, breathers | 208 | 91.6% | 188 | 28.2% | 26.2% | 16.5 | 71 |
-| Regular | 568 | 80.8% | 554 | 19.5% | 39.2% | 20.0 | 88 |
-| Peak | 100 | 68.0% | 99 | 13.7% | 50.5% | 23.0 | 103 |
-| Hard file | 20 | 58.3% | 19 | 10.8% | 59.8% | 22.1 | 99 |
+| First boards | 4 | 91.5% | 3 | 29.2% | 50.5% | 11.0 | 45 |
+| Openers, practice, breathers | 208 | 91.6% | 187 | 28.2% | 26.2% | 16.3 | 71 |
+| Regular | 568 | 80.8% | 552 | 19.5% | 39.3% | 19.9 | 88 |
+| Peak | 100 | 68.2% | 97 | 13.8% | 50.2% | 23.0 | 103 |
+| Hard file | 20 | 59.5% | 18 | 11.4% | 57.6% | 22.2 | 99 |
 | Boss | 100 | 74.7% | 96 | 14.9% | 45.0% | 22.8 | 110 |
-| All | 1,000 | 80.7% | 958 | 20.1% | 38.0% | 19.9 | 89 |
+| All | 1,000 | 80.8% | 953 | 20.2% | 38.0% | 19.7 | 88 |
 
-The lowest case is 4,185, a hard file, at 54.0%. Each quarter of the volume wins 80.7% to 80.9%. Numbers for each case are in [fifth-thousand.csv](fifth-thousand.csv).
+That table flatters the tuning, because the same attempts chose the moves. 200 players who had no say in it won 79.5%. 624 of 1,000 cases were inside their win range and 65 were more than five points outside. Seven cases have been dealt again since: 4,001, and six long boards of 39 to 57 moves that no deal could fix (4,088, 4,265, 4,543, 4,618, 4,886 and 4,978). Those six now have fewer blockers, five colors and 16 to 25 moves. On new players they win 76% to 90%. 4,543 (76.0%) and 4,618 (77.0%) came out just under their range in that check.
+
+**A second tuning that is not in the game.** 450 rows were settled again to sit nearer the middle of their range. Two checks on unseen players put 807 and then 773 of 1,000 inside the win range, with a mean of 81.5% and 11 cases more than five points outside in the second. Most of the other misses are moves left over: about 700 come within three points of that target. 200 players a case cannot tell much beyond 800 from luck. It was never played with coworkers, so the rows that were stay. It is on the branch `claude/train-sim-2` at 921f688.
+
+Numbers for each case are in [fifth-thousand.csv](fifth-thousand.csv).
 
 **Bosses and the clock.** The calibrator used to call a case too long at 120 seconds. A boss is meant to take about 27 turns and a turn takes nearly five seconds, so the two aims fought each other: 22 bosses here run past it, 21 in the Mail Room and 17 in the Print Shop, and the median boss is the same in all three (about 115 seconds). Cutting hit points would make this volume's bosses shorter than the two before it. The limit for a boss is now 140 seconds. Two are over: 4,130 at 142 and 4,920 at 153.
+
+Some regular boards are long too. 4,373 and 4,856 take about 150 seconds, and 4,856 is won with many moves to spare.
 
 ## Opening the volume
 
@@ -80,6 +97,11 @@ node volume-five-test.mjs /tmp/train.json
 HOLD=100000 CHECKED=/tmp/check.jsonl node calibrate-train.mjs /tmp/train.jsonl
 node train-report.mjs /tmp/train.jsonl /tmp/train.json
 CHECK=300000 node calibrate-train.mjs /tmp/unseen.jsonl
+# With coworkers and skills, 50 cases from each start:
+OUT=out-train FROM=4001,4251,4501,4751,4951 node sim/measure.mjs run crew
+OUT=out-train node sim/measure.mjs read
 ```
+
+Players numbered up to 9,999 chose the moves. 50,000, 100,000, 200,000, 300,000, 400,000, 500,000 to 622,000 and 650,000 are used up. Start new checks at 700,000.
 
 `SAMPLE=1` limits any of them to a sample of about a hundred cases. Every finished case is appended at once, so a stopped run carries on where it was. `plan-train.mjs` lays the cases out again and keeps every row that has been measured.

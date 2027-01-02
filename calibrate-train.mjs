@@ -9,7 +9,7 @@
 // HOLD=100000 settles measured cases again so they hold up with new players. It aims at the middle
 // of each band, chooses the moves with 400 players, and accepts the case only if 200 more, who had
 // no say in that, still leave it inside. Otherwise it deals up to ten new boards. Every case gets
-// one new line, so a stopped run carries on. CHECKED=file skips cases an earlier check found safe.
+// one new line, so a stopped run carries on. DEALS=3 deals at most three boards. CHECKED=file skips cases an earlier check found safe.
 // CHECK=300000 plays the measured cases with 200 players numbered from 300000. Use a number once.
 import './train-preview.mjs';
 import {Worker,isMainThread,parentPort,workerData} from 'node:worker_threads';
@@ -157,7 +157,7 @@ function hold(old){
  const turns=aims[kind][4]*Math.min(1,limit(kind)*.9/old.time);
  const group=(b,first,n)=>Array.from({length:n},(_,k)=>play(b,level,first+k));
  let best=null,long=old.time>limit(kind);
- for(let deal=long?1:0;deal<=10&&!best?.held;deal++){
+ for(let deal=long?1:0;deal<=(+process.env.DEALS||10)&&!best?.held;deal++){
   Object.assign(page,old.page,{moves:CAP});
   if(deal){
    page.seed=from/1000+deal;

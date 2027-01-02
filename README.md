@@ -94,7 +94,7 @@ Swipe two neighbors or tap two regular tiles to swap. **Hold a tile and release*
 | 2,001–3,000 | The Mail Room, 100 chapters, 20 new shapes, four mail rules, 100 bonus cases and the CEO again. |
 | 3,001–4,000 | The Print Shop, 100 chapters, 20 new shapes, four printing rules, 100 bonus cases and a building that folds itself up. |
 | 4,001–5,000 | The Night Train, 100 chapters, 20 new shapes, four train rules, 100 bonus cases and a driver who is running to catch up. |
-| 4,001–10,000 | The long file. Fixed deals in waves of ten with a boss every ten cases and a bonus after each boss. |
+| 5,001–10,000 | The long file. Fixed deals in waves of ten with a boss every ten cases and a bonus after each boss. |
 | 10,001 onward | Generated files continue in the same rhythm. |
 
 The [learning curve](docs/learning-curve.md) lists every rule, where it first appears and how each level plays. To move a rule, edit `dist/curriculum.mjs`.
@@ -113,7 +113,7 @@ The [first 300](docs/balance.md) and [next 700](docs/late-balance.md) have 200 s
 
 ## Toward 10,000
 
-**Test room → 10K plan** lists 36 possible rules spaced 250 levels apart. Twelve are in the campaign. The [long file](docs/long-file.md) covers 4,001–10,000 with measured deals and familiar rules. Endless generation begins at 10,001. The 9,000 openings from 1,001 to 10,000 passed starting-state checks. `stretch-test.mjs` also plays hints through 180 sampled boards.
+**Test room → 10K plan** lists 36 possible rules spaced 250 levels apart. Sixteen are in the campaign. The [long file](docs/long-file.md) covers 5,001–10,000 with measured deals and familiar rules. Endless generation begins at 10,001. The 9,000 openings from 1,001 to 10,000 passed starting-state checks. `stretch-test.mjs` also plays hints through 180 sampled boards.
 
 ## Local development
 

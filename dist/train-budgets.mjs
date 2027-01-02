@@ -7,7 +7,7 @@
 import {pressReady} from './press-budgets.mjs';
 export const trainPlans=[
  // 4001–4010
- 'nightrun sleeping-car - quiet 0 0 - 8 0 0 50 5 21 -',
+ 'nightrun sleeping-car - quiet 0 0 - 8 0 0 50 5 204 13',
  'rehearsal tax-bracket - quiet 0 0 - 10 0 0 50 5 2 29',
  'creases umbrella-stand portals - 0 6 crease+ribbon 0 2 14 50 6 21 17',
  'secondrun late-edition - quiet 1 0 - 12 0 0 50 5 1 21',
@@ -92,7 +92,7 @@ export const trainPlans=[
  'wind type-case current - 0 7 ink+slime 0 2 35 50 6 0 28',
  'stopover top-bunk restore postage 2 0 - 20 0 0 50 5 24 22',
  'press server-rack portals - 0 8 crate+press 0 1 35 50 6 2 25',
- 'mailrun envelope portals - 0 8 receipt+lanyard+mailbox 0 1 46 50 6 3 28',
+ 'mailrun envelope portals - 0 8 receipt+lanyard+mailbox 0 1 46 50 6 3 31',
  'seams unclaimed-umbrella portals - 0 5 ribbon+staple 450 0 0 50 5 6 25',
  // 4081–4090
  'nightrun bookworm restore quiet 2 0 - 12 0 0 50 5 1 23',
@@ -102,7 +102,7 @@ export const trainPlans=[
  'strongroom alarm-clock wind - 0 7 vault+cache+safe 0 2 35 50 6 3 27',
  'papertrail top-bunk portals - 0 7 wax+paperwork+ink 0 1 70 50 5 1 19',
  'stopover turnpike current roller 2 0 - 8 0 0 50 5 0 24',
- 'walls paper-bug wind - 0 8 crate+corrugated 0 1 35 50 6 0 45',
+ 'walls paper-bug wind - 0 5 crate+corrugated 0 1 20 50 5 510 21',
  'mailrun binding-press - - 0 8 receipt+lanyard+mailbox 0 2 70 50 5 22 27',
  'workshop cloud-drive restore - 0 5 laminate+foil+cache 580 0 0 50 5 20 27',
  // 4091–4100
@@ -209,7 +209,7 @@ export const trainPlans=[
  'teatime masthead current - 0 6 bubble+laminate 0 2 64 50 5 0 16',
  'expense transit-pass portals - 0 6 safe+receipt 0 2 35 50 6 3 21',
  'pods ticket-punch - - 0 7 pod+cocoon+crate 0 1 10 50 6 22 34',
- 'network bridge current - 0 7 blackout+magnet 0 2 70 50 5 41 21',
+ 'network bridge current - 0 7 blackout+magnet 0 2 70 50 5 41 24',
  'late round-table - - 0 7 mailbox+clock+overtime 0 2 35 50 5 0 13',
  'stopover ink-bottle - express 4 0 - 15 0 0 50 5 0 20',
  'security pillar-box portals - 0 8 vault+desk+spotlight 0 2 35 50 6 2 22',
@@ -297,7 +297,7 @@ export const trainPlans=[
  'duplicate paper-lantern - - 0 6 copier+tape 0 2 35 50 6 0 30',
  'teatime inky-thumb portals - 0 6 bubble+laminate 0 2 39 50 6 21 20',
  'expense water-tower portals - 0 7 safe+receipt 0 2 70 50 5 22 13',
- 'pods butterfold - - 0 7 crate+pod+cocoon 0 1 10 50 6 20 47',
+ 'pods butterfold - - 0 5 crate+pod+cocoon 0 1 20 50 5 20 19',
  'network open-notebook wind - 0 7 memo+blackout 0 1 35 50 5 2 17',
  'stopover board-table current quiet 2 0 - 19 0 0 50 5 4 23',
  'late sorting-rack - - 0 8 overtime+mailbox+clock 0 2 24 50 6 1 17',
@@ -565,7 +565,7 @@ export const trainPlans=[
  'late turnpike current - 0 7 clock+overtime 0 1 70 50 5 0 18',
  'stopover cash-register - timetable 1 0 - 22 0 0 50 5 4 19',
  'security open-door portals - 0 8 vault+desk 0 2 10 50 6 23 31',
- 'news lost-mitten current - 0 8 copier 0 1 70 50 5 22 14',
+ 'news lost-mitten current - 0 8 copier 0 1 70 50 5 22 15',
  'storm turnstile - - 0 5 press+slime 450 0 0 50 5 0 24',
  // 4511–4520
  'nightrun pinwheel restore timetable 1 0 - 22 0 0 50 5 20 19',
@@ -603,7 +603,7 @@ export const trainPlans=[
  // 4541–4550
  'nightrun wooden-type restore timetable 1 0 - 14 0 0 50 5 0 10',
  'portals board-table - - 0 6 glue+envelope 0 2 70 50 5 2 16',
- 'shutters tall-stacks - - 0 6 ink+shutter 0 2 10 50 6 23 48',
+ 'shutters tall-stacks - - 0 4 ink+shutter 0 2 18 50 5 510 20',
  'payday podium current - 0 7 ink+payroll+receipt 0 1 35 50 6 0 20',
  'mixed empty-coat seams - 0 7 slime+envelope+foil 0 1 59 50 5 1 25',
  'current hour-wheel portals - 0 7 ribbon+slime 0 2 35 50 5 0 27',
@@ -685,7 +685,7 @@ export const trainPlans=[
  'appeal rain-hood - - 0 7 clock+paperwork+docket 0 2 48 50 5 20 21',
  'drawers platform-bench wind - 0 7 cabinet+archivebox+memo 0 1 10 50 6 44 26',
  'stopover postbag wind points 3 0 - 13 0 0 50 5 21 26',
- 'delivery arch - - 0 8 glue+crate 0 1 35 50 6 0 50',
+ 'delivery arch - - 0 5 glue+crate 0 1 38 50 5 0 25',
  'portals galley-tray - - 0 8 envelope+glue 0 1 47 50 6 40 29',
  'restore server-rack - - 0 5 slime+ink 450 0 0 50 5 3 27',
  // 4621–4630
@@ -704,7 +704,7 @@ export const trainPlans=[
  'shutters tax-bracket - - 0 6 shutter+corrugated 0 2 44 50 5 0 21',
  'wind mail-cart - - 0 6 ink+slime 0 2 22 50 6 0 29',
  'press platform-bench portals - 0 7 press+ink 0 1 50 50 6 0 22',
- 'mailrun blotter seams - 0 7 mailbox+receipt+lanyard 0 1 70 50 5 21 14',
+ 'mailrun blotter seams - 0 7 mailbox+receipt+lanyard 0 1 70 50 5 21 16',
  'auditwind chair-back - - 0 7 receipt+audit+bubble 0 2 35 50 5 0 22',
  'stopover notice-board - plate 3 0 - 9 0 0 50 5 5 20',
  'news card-index current - 0 8 copier+paperwork 0 1 58 50 6 0 22',
@@ -980,7 +980,7 @@ export const trainPlans=[
  'walls mail-sack current - 0 6 corrugated+crate 0 2 35 50 6 0 22',
  'mailrun ink-spill wind - 0 7 mailbox+receipt+lanyard 0 2 70 50 5 0 22',
  'timeclock key-tag restore - 0 7 clock+contract+bubble 0 1 70 50 5 21 24',
- 'creases paper-bug portals - 0 7 ribbon+slime+crease 0 2 35 50 6 0 57',
+ 'creases paper-bug portals - 0 4 ribbon+slime+crease 0 2 21 50 5 505 19',
  'stopover footbridge current plate 3 0 - 6 0 0 50 5 42 23',
  'spotlight toast-rack - - 0 8 lanyard+spotlight+clock 0 1 54 50 6 23 20',
  'meeting twin-hooks restore - 0 8 memo+staple 0 1 37 50 6 3 24',
@@ -1081,7 +1081,7 @@ export const trainPlans=[
  'teatime mail-cart restore - 0 7 laminate+slime+bubble 0 1 54 50 5 0 21',
  'expense cellar-hatch portals - 0 7 safe+receipt 0 2 35 50 6 0 27',
  'stopover end-of-the-line portals timetable 4 0 - 23 0 0 50 5 0 16',
- 'pods ticket - - 0 8 cocoon+crate+pod 0 1 21 50 6 23 39',
+ 'pods ticket - - 0 5 cocoon+crate+pod 0 1 40 50 5 562 16',
  'network corner-cut seams - 0 8 blackout+magnet 0 1 58 50 6 22 25',
  'restore lost-mitten seams - 0 5 ink+slime 550 0 0 50 5 4 25',
  // 4981–4990
