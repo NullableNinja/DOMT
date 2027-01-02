@@ -14,6 +14,15 @@ const visited=(s,id)=>['tools','papers','outfits'].includes(id)||!!s.rewards?.vi
 // The dot on the coin button: a shelf has opened since the last look at the front page.
 export const unseen=s=>isOpen(s,'tools')&&openShelves(s).length>(s.rewards?.shelves||3);
 export function look(s){if(unseen(s))(s.rewards??={}).shelves=openShelves(s).length}
+// What coins are for, said once on the map: when they first buy Pip an outfit, and until the shop has been
+// looked at. It makes room for the punch clock. The mark is the one a shelf leaves when it is opened.
+const TOLD=[7,12];
+export function coinNews(s){
+ if(!isOpen(s,'tools')||s.highest<TOLD[0]||s.highest>TOLD[1]||s.rewards?.visited?.outfits||Object.keys(s.rewards||{}).some(k=>['papers','outfits'].includes(k)))return null;
+ const x=stockOf(s,'outfits').map(([,x])=>x).filter(x=>x.cost).sort((a,b)=>a.cost-b.cost)[0];
+ return x&&s.coins>=x.cost?x:null;
+}
+export function coinsTold(s){if(s.rewards?.visited?.outfits)return false;((s.rewards??={}).visited??={}).outfits=true;return true}
 // Opening a shelf takes its "New" tag away. Returns true when there is something to save.
 export function visit(s,id){
  if(visited(s,id)||!shelfOpen(s,id))return false;

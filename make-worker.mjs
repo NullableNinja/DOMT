@@ -114,7 +114,9 @@ const lookAhead=`<script id="ahead">
  let saved='',far=link(location.hash);
  try{for(const k of ['','-recovery','-backup'])saved+=localStorage.getItem('unfolded-save-v1'+k)||''}catch{}
  // Copies lie inside other copies, so the quotes may have backslashes in front.
- for(const m of saved.matchAll(/(?:highest|level)\\\\*":(\\d+)/g))far=Math.max(far,+m[1]+60);
+ // The bonus stage after level 5 counts as the last one a save can hold. It is no level.
+ const joke=/bonus\\\\*":10000000\\b/.test(saved);
+ for(const m of saved.matchAll(/(?:highest|level)\\\\*":(\\d+)/g))if(!joke||m[1]!=='100000000')far=Math.max(far,+m[1]+60);
  const tests=saved.includes('testId')||/^#test/.test(location.hash);
  const to=tests?last:Math.min(last,Math.ceil(far/1000)),ahead=globalThis.volumesAhead={to,tests,link};
  if(!/^http/.test(location.protocol)||!document.querySelector('script[type=importmap]'))return; // The downloaded single file carries its own.

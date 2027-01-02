@@ -10,6 +10,8 @@ import {nextStop,worldOf} from './stops.mjs';
 import {count} from './map.mjs';
 import {skipLine} from './side-stage.mjs';
 import {newPage} from './pages.mjs';
+import {coinNews} from './shopfront.mjs';
+import {wareArt} from './wares.mjs';
 import {itemArt} from './caseweek-ui.mjs';
 import {seasonPrompt} from './season-ui.mjs';
 import {mapShell} from './map-view.mjs';
@@ -31,6 +33,8 @@ export function nudges(save,draw=()=>''){
   const id=nextPayday(save);
   if(id!=null)out.push(due('payday',coinArt(),'Payday',paydayInfo(id).name+' · Half played','data-action="payday" data-id="'+id+'"'));
  }
+ const suit=coinNews(save);
+ if(suit)out.push(due('coins',wareArt(save,'outfit',suit,draw),'Coins buy outfits',suit.name+' for Pip · '+suit.cost,'data-action="window" data-id="outfits"'));
  const mail=isOpen(save,'mail')&&availableSecrets(save).filter(i=>!save.extras.read[i]).length;
  if(mail)out.push(due('mail',mailIcon,'Night Mail',(Object.keys(save.extras.read).length?'':'A small mystery. ')+mail+' letter'+(mail===1?'':'s')+' to open','data-action="mail"'));
  // Yesterday's work, out today. Only a Payday left half way comes first.
