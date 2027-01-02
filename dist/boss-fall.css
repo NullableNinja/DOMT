@@ -1,0 +1,45 @@
+/* The moment a boss is beaten, over the board. See boss-fall.mjs. */
+.boss-fall{position:absolute;inset:0;z-index:12;border-radius:inherit}
+.bf-dim{position:absolute;inset:0;border-radius:inherit;background:radial-gradient(ellipse 75% 62% at 50% 56%,#120a1799,#120a1766 60%,#120a1733)}
+.bf-man{--size:min(86%,380px);position:absolute;left:50%;bottom:13%;width:var(--size);aspect-ratio:1;margin-left:calc(var(--size)/-2);pointer-events:none;perspective:700px}
+.bf-body{position:absolute;inset:0;transform-origin:50% 94%;filter:drop-shadow(0 10px 9px #0e0713a6)}
+#app .bf-body>.creature{position:absolute;inset:0;width:100%;height:100%;max-width:none;margin:0;animation:none}
+#app .bf-body>.boss-art>i{animation:none}
+.bf-stamp{position:absolute;left:50%;top:81%;z-index:2;padding:.22em .5em .08em;border:.13em solid #c22634;border-radius:.24em;background:#fff6e2f5;box-shadow:0 0 0 3px #fff6e2,0 7px 14px #0e071380;color:#c22634;font:800 clamp(38px,12.5vmin,60px)/1 var(--title-font);letter-spacing:.03em;text-transform:uppercase;white-space:nowrap;transform:translate(-50%,-50%) rotate(-7deg)}
+/* The staff picture has no beaten pose: it lies down, and the stamp lies across it. */
+.bf-man.plain .creature{transform-origin:50% 88%}
+.down .bf-man.plain .creature{rotate:calc(var(--side)*82deg);translate:calc(var(--side)*-26%) -17%;scale:.86}
+.bf-scraps{position:absolute;left:50%;top:84%}
+.bf-scraps i{position:absolute;width:20px;height:13px;margin:-6px -10px;background:var(--c);clip-path:polygon(0 12%,88% 0,100% 82%,14% 100%);opacity:0}
+.bf-scraps i:nth-child(3n){background:#fff2d4}.bf-scraps i:nth-child(3n+1){width:14px;height:17px}
+.bf-skip{position:absolute;inset:0;z-index:3;width:100%;height:100%;margin:0;padding:0;border:0;background:none;box-shadow:none}
+/* His card keeps the stamp while the spare moves go off, like any finished goal. */
+#app .dk .dk-hud:has(.ls-stamp) .boss-text{opacity:.22}
+@media(max-aspect-ratio:1/1){#app .dk .dk-hud:has(.boss-hud) .ls-stamp{left:69%}}
+@media(max-height:620px) and (max-aspect-ratio:1/1){#app .dk .dk-hud:has(.boss-hud) .ls-stamp{font-size:26px;border-width:3px}}
+.boss-fall:not(.still) .bf-dim{animation:bf-dim .2s ease-out both}
+.boss-fall:not(.still) .bf-body{animation:bf-reel .33s linear both}
+.boss-fall:not(.still) .bf-stamp{animation:bf-stamp .15s .18s cubic-bezier(.6,0,.95,.6) both}
+.boss-fall.down:not(.still) .bf-body{animation:bf-sit .62s linear both}
+.boss-fall.down:not(.still) .bf-stamp{animation:none}
+.boss-fall.down:not(.still) .bf-scraps i{animation:bf-fly .55s cubic-bezier(.1,.7,.4,1) both}
+.boss-fall.leave:not(.still) .bf-body{animation:bf-tip .24s cubic-bezier(.3,.1,.8,.6) both}
+.boss-fall.leave .bf-dim{opacity:0;transition:opacity .2s;animation:none!important}
+@keyframes bf-dim{from{opacity:0}}
+/* Out of his card, still reeling from the last hit. */
+@keyframes bf-reel{0%{opacity:0;transform:translateY(-62%) scale(.3)}
+ 30%{opacity:1;transform:translate(calc(var(--side)*5%),0) rotate(calc(var(--side)*10deg)) scale(1.05)}
+ 64%{transform:translate(calc(var(--side)*-7%),0) rotate(calc(var(--side)*-13deg))}
+ 100%{transform:translate(calc(var(--side)*2%),0) rotate(calc(var(--side)*4deg))}}
+@keyframes bf-stamp{from{opacity:0;transform:translate(-50%,-190%) rotate(12deg) scale(1.8)}45%{opacity:1}}
+/* Flat as a pancake, one bounce, and a slow wobble that settles. */
+@keyframes bf-sit{0%{transform:scale(1.24,.6);animation-timing-function:cubic-bezier(.2,.8,.4,1)}
+ 24%{transform:translateY(-9%) scale(.92,1.11) rotate(calc(var(--side)*-3deg));animation-timing-function:cubic-bezier(.6,0,.9,.6)}
+ 42%{transform:scale(1.09,.9);animation-timing-function:ease-out}
+ 58%{transform:rotate(calc(var(--side)*5deg));animation-timing-function:ease-in-out}
+ 79%{transform:rotate(calc(var(--side)*-3.5deg));animation-timing-function:ease-in-out}
+ 100%{transform:none}}
+/* Then over he goes, like a cardboard stand-up. */
+@keyframes bf-tip{0%{transform:none}25%{transform:rotateX(-9deg)}80%{opacity:1}100%{opacity:0;transform:rotateX(86deg)}}
+@keyframes bf-fly{0%{opacity:1;transform:rotate(calc(180deg + var(--k)*16.3deg)) translateX(30px)}70%{opacity:1}
+ 100%{opacity:0;transform:rotate(calc(180deg + var(--k)*16.3deg)) translateX(calc(150px + var(--k)*3px)) rotate(260deg)}}

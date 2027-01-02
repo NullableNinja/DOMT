@@ -298,6 +298,12 @@ export function createReact(settings,{sound=()=>{}}={}){
   act(mate(),'duck',560);pose(mate(),'startled',600);sway(.8);
  }
 
+ // A boss sits down hard. The last knock of a fight is never a tired one.
+ function fell(){
+  const size=amount();if(size)shake(plan('knock',{y:1,turn:.5,dip:.02,size,ms:340}),size+.6,380);
+  sway(1);dust(8);sheets(3,40);act(mate(),'hop',620,160);pose(mate(),'glad',1100);
+ }
+
  /* ---- Touch ---- */
  const to=(h,x,frame,ms)=>{const a=play(x,frame,{duration:ms,easing:'ease-out',fill:'forwards'});if(a)h.made=[...h.made.filter(b=>b.replaceState!=='removed'),a]};
  // Lets go of a lifted piece. Anything that explains a held piece can call this first.
@@ -376,7 +382,7 @@ export function createReact(settings,{sound=()=>{}}={}){
  });
  // Settings shows what each choice feels like.
  function nudge(){const m=plan('knock',{x:1,turn:1,size:amount(),ms:250}).field;if(amount())play(document.querySelector('#modal .dialog'),m.frames,m.options)}
- return {nudge,mount,refuse,blast,wave,rest,hud,stamp,strike,letGo,stop};
+ return {nudge,mount,refuse,blast,wave,rest,hud,stamp,strike,fell,letGo,stop};
 }
 
 /* ---- Settings ---- */
