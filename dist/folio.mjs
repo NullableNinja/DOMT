@@ -4,6 +4,7 @@ import {CHAPTERS,chaptersDone} from './progress.mjs';
 import {stampArt} from './album.mjs';
 import {worldStyle} from './book.mjs';
 import {isOpen} from './schedule.mjs';
+import {backButton} from './caseweek-ui.mjs';
 
 const beats=[[0,'intro'],[3,'third'],[6,'sixth'],[9,'face'],[10,'end']];
 const captions=['Pip and the twelve badges','Mail inside a parcel','Professor Hoot’s map','The desk with an appetite','A very unusual laundry day','The invoice tree'];
@@ -36,7 +37,7 @@ function leaf(s,i,demo,draw){
  const keepsakes=bound&&(postage||paid!=null)?'<div class="keepsakes">'+
   (postage?stampArt(chapter,postage):'')+
   (paid!=null?'<div class="pay-stub"><small>Payday &nbsp; / &nbsp; '+String(chapter).padStart(3,'0')+'</small><strong>+'+paid+' coins</strong><b>PAID</b></div>':'')+'</div>':'';
- const action=demo?'':bound?'<div class="leaf-actions"><button data-action="to-chapter" data-page="'+i+'">See the levels</button><button data-action="stamp" data-id="'+chapter+'">Stamp</button><button data-action="paydays">'+(s.paydays?.[chapter]!=null?'Paid ✓':'Payday')+'</button></div>':
+ const action=demo?'':bound?'<div class="leaf-actions"><button data-action="to-chapter" data-page="'+i+'">See the levels</button><button data-action="stamp" data-id="'+chapter+'">Stamp</button><button data-action="payday" data-id="'+chapter+'">'+(s.paydays?.[chapter]!=null?'Paid ✓':'Payday')+'</button></div>':
   '<button class="read-on" data-action="map-level" data-level="'+s.highest+'">Play level '+s.highest+'  ›</button>';
  return '<article class="story-leaf" id="leaf-'+i+'"><div class="page-ruler"><span>Chapter '+chapter+'</span>◆<span>'+n+' / 10 levels</span></div><h2>'+title+'</h2>'+(bound?stage(i,draw,!!s.extras?.found?.[chapter]):'')+'<div class="story-plate">'+scene+'</div>'+
   '<div class="letterpress">'+paragraphs+'</div>'+
@@ -63,5 +64,5 @@ export function storyScroll(s,demo,draw,shown=lastVolume(s)){
   '<div class="book-end"><small>'+(demo?'End of the sample':'The rest is under seal')+'</small>'+(demo?'Read your own story':last===CHAPTERS.length-1?'The ending opens after level '+(CHAPTERS.length*10).toLocaleString('en-US'):'Chapter '+(last+2)+' opens after level '+(last+1)*10)+'</div>';
  return '<section class="story-scroll"><div class="binding-tools"><button class="sh-back" data-action="'+(demo?'showtime':isOpen(s,'hq')?'things':'map')+'" aria-label="'+(demo?'Back to the pop-ups':isOpen(s,'hq')?'Back to My things':'Back to the map')+'"><span aria-hidden="true">‹</span></button>'+(last>=5?'<button class="shelf-toggle" data-action="shelf"><b>Storybook ▾</b><small>'+(1+lastVolume(s))+' volumes</small></button>':'<div><b>'+(demo?'Sample book':'Storybook')+'</b><small>'+(demo?'Sample progress only':last+1+(last?' chapters':' chapter')+' open')+'</small></div>')+'<button class="silk-tab" data-action="bookmark" aria-label="Go to latest chapter">Ch. '+(last+1)+' ↓</button></div>'+volumeBar(s,shown)+
  '<div class="book-scroll"><section class="binding" id="vol-'+shown+'"><div><small>Volume '+(shown+1)+' &nbsp; ✦ &nbsp; '+(from<30?'The Missing Office':from<100?'The Missing Thursday':from<200?'Employee Benefits':from<300?'The Mail Room':from<400?'The Print Shop':from<500?'The Long File':'The Mill')+'</small><h1>'+VOLUMES[shown]+'</h1></div></section>'+chapters.join('')+ending+
- '<div class="story-foot"><button data-action="showtime">Try the pop-ups</button><button data-action="book-start">↑ First page</button>'+(demo?'<button data-action="journal">My storybook</button>':'')+'</div></div></section>';
+ '<div class="story-foot"><button data-action="showtime">Try the pop-ups</button>'+(demo?'':backButton(s))+'<button data-action="book-start">↑ First page</button>'+(demo?'<button data-action="journal">My storybook</button>':'')+'</div></div></section>';
 }

@@ -12,8 +12,8 @@ export const bucketOf=days=>days<=0?'first':days===1?'day1':days<=7?'week':days<
 // A new name here also needs a row in private.tally_names (cloud/0002-counters.sql and later files).
 // The server skips a name it does not know and takes the rest of the batch.
 const USES={
- daily:'start-daily',events:'events',prize:'event-collect',clock:'punch',trips:'staff-send',
- race:'rival resume-rival',week:'week-start',game:'game',shift:'shift new-shift',payday:'payday',bonus:'bonus',
+ daily:'start-daily',events:'events',clock:'punch',trips:'staff-send',
+ payday:'payday',bonus:'bonus',
  shop:'shop window',hq:'hq',studio:'studio',staff:'companions',album:'album collection',story:'journal chapters shelf',
  mail:'mail',streak:'streak',tools:'boost',skill:'skill',fold:'book-fold',shuffle:'do-shuffle',
  moves:'buy-moves',headstart:'head-start head-retry',saver:'save-streak',practice:'jump testroom train',share:'pass-send',link:'pass-play'

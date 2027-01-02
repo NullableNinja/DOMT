@@ -68,11 +68,11 @@ export const POWER_RULES={
  crane:{make:'T with a 5-piece bar or 6+ in a line',rule:'Flies to three priority targets. Fires twice as many when paired with another crane.'}
 };
 export const FOLDS={
- book:{name:'Book Fold',rule:'Swap two mirrored tiles to match or fire a power.'},
- copy:{name:'Carbon Copy',rule:'Pick a power and its mirrored plain tile. Both keep the power.'},
- accordion:{name:'Accordion Fold',rule:'Pick a row. Fold it inward to crush the middle pair and match the squeezed pieces.'},
- tear:{name:'Tear Away',rule:'Pick a column to rip through. Any folded pocket opens too.'},
- fusion:{name:'Origami Fusion',rule:'Pick two powers anywhere. Fire their combination across the board.'}
+ book:{name:'Book Fold',rule:'Swap two pieces that mirror each other across the middle.'},
+ copy:{name:'Carbon Copy',rule:'Copy a power onto the piece that mirrors it.'},
+ accordion:{name:'Accordion Fold',rule:'Squeeze a row. The middle two pieces pop.'},
+ tear:{name:'Tear Away',rule:'Rip out a whole column. Free, once a level.'},
+ fusion:{name:'Origami Fusion',rule:'Combine two powers, however far apart they are.'}
 };
 import {BOSSES,REGIONS} from './office.mjs';
 export {BOSSES,REGIONS};

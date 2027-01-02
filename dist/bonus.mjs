@@ -1,4 +1,4 @@
-// Ten cases earn one optional intermission. Each layout has its own little
+// Every boss earns one optional bonus stage. Each layout has its own little
 // arrangement of props. Coordinates are row then column, both zero-based.
 // Every prop is part of the objective. All powers are free, already on the tray.
 import {makeLevel,OBSTACLES} from './engine.mjs';
@@ -9,6 +9,7 @@ import {pressCards,pressShapes} from './press-bonus.mjs';
 import {millScenes} from './mill-story.mjs';
 import {millCards,millShapes} from './mill-bonus.mjs';
 import {cutouts} from './benefits-levels.mjs';
+import {fitted,withoutAir} from './bonus-early.mjs';
 const cards=[
  // Lost & Found
  ['Express return','Rocket Post','Send the plane and rocket together to clear a whole line of seals.','plane','envelope','first',15,'plane33 row34','foil50 foil54 foil57','0:13'],
@@ -208,12 +209,12 @@ export const CAMPAIGN_BONUSES=cards.length+specials.length;
 
 function edition(chapter){
  if(!Number.isInteger(chapter)||chapter<1||chapter>10000000)throw RangeError('Chapter must correspond to a playable boss case.');
- if(specials[chapter-BONUS_COUNT-1])return {loop:0,i:chapter-1,card:specials[chapter-BONUS_COUNT-1]};
+ if(specials[chapter-BONUS_COUNT-1])return {loop:0,i:chapter-1,card:fitted(chapter,specials[chapter-BONUS_COUNT-1])};
  // Multiplying the cycle by 11 visits all 30 stage positions before repeating
  // their order. A new seed, revised goal and power variation distinguish editions.
  const loop=Math.floor((chapter-1)/cards.length);
  const i=(chapter-1+11*loop)%cards.length;
- return {loop,i,card:cards[i]};
+ return {loop,i,card:loop?cards[i]:fitted(chapter,cards[i])};
 }
 export function bonusInfo(chapter){
  const {loop,card:[name,stamp,desc,motif]}=edition(chapter);
@@ -237,6 +238,7 @@ export function bonusBoard(chapter){
  Object.assign(s,{bonus:chapter,partner:0,charge:0,uses:0,moves,initialMoves:moves});
  s.tiles=plain.tiles.map((t,j)=>!s.mask[j]||s.fold?.gate===j?null:s.tiles[j]?.cargo?s.tiles[j]:t);
  s.obstacles=s.obstacles.map((o,j)=>s.fold?.gate===j?o:null);
+ withoutAir(s);
  s.goals=s.goals.filter(g=>['seams','unfold','restore','cargo'].includes(g.kind));
  if(s.patches)s.goals.find(g=>g.kind==='restore').total=Math.min(19,12+Math.floor(i/4));
  const goal=(kind,total,fields={})=>s.goals.push({kind,total,done:0,...fields});

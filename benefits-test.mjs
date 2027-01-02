@@ -59,7 +59,7 @@ const b=s.benefits;
 b.shreds={4000:24,4001:25};
 const time=new Date(2027,2,12,0,1),after=new Date(2027,2,15,0,1);
 assert.equal(cycle(after)-cycle(time),1);assert(hasDie(b,4001%6)&&hasDie(b,4000%6)&&!hasDie(b,0));
-const real=deal(4);openCase(s,real);assert(real.tiles.some(t=>t?.gilded));
+s.seen={...s.seen,'mark-gold':true};const real=deal(4);openCase(s,real);assert(real.tiles.some(t=>t?.gilded));
 const sh=shuffleBoard(real);assert(sh.valid);assert.equal(sh.state.tiles.filter(t=>t?.gilded).length,1);
 const i=real.tiles.findIndex(t=>t?.gilded);
 const shot=move(real,i,i,{booster:'cut'});assert(shot.valid);

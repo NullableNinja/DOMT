@@ -38,7 +38,7 @@ console.log(games+' games and '+moves+' moves identical with and without coins. 
 assert.ok(mean>=8&&mean<=14);
 
 // Paid on the win, once. Nothing for a loss, a replay or levels before the first coins.
-const save=(level,x={})=>{const s={coins:100,highest:level,stars:Object.fromEntries(Array.from({length:level-1},(_,i)=>[i+1,3])),streak:0,companions:{0:1},equipped:0,boosts:{cut:3,cross:3,prism:2},settings:{theme:'dark',music:true,sound:true,motion:true,musicVolume:40,soundVolume:72,muted:false},mode:'journey',journey:null,trial:null,seen:{},...x};init(s);prepBenefits(s);return s};
+const save=(level,x={})=>{const s={coins:100,highest:level,stars:Object.fromEntries(Array.from({length:level-1},(_,i)=>[i+1,3])),streak:0,companions:{0:1},equipped:0,boosts:{cut:3,cross:3,prism:2},settings:{theme:'dark',music:true,sound:true,motion:true,musicVolume:40,soundVolume:72,muted:false},mode:'journey',journey:null,trial:null,seen:{'mark-gold':true,'mark-coin':true,'mark-item':true},...x};init(s);prepBenefits(s);return s};
 const deal=(s,level,mode='journey')=>{s.mode=mode;const b=makeLevel(level);b.partner=0;b.charge=b.uses=0;prepBoard(s,b);openCase(s,b);return s[mode]=b};
 const count=b=>b.tiles.filter(t=>t?.coin).length;
 {const s=save(FIRST_COINS-1);assert.equal(count(deal(s,FIRST_COINS-1)),0)}

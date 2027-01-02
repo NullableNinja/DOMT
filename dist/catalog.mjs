@@ -74,10 +74,11 @@ export const MONTHS=YEAR.map(([pid,pname,pnote,oid,oname,onote],i)=>({
 // Used up one at a time. At most nine of each in the desk.
 export const HELPERS=[
  ['start','Head start',60,'Adds a Rocket and a Popper.','Use it before your first move.'],
- ['saver','Streak saver',80,'Stops a loss from dropping your streak.','Once per level.'],
- ['slip','Excused day',80,'Keep your daily streak.','Covers one missed day.']
+ ['saver','Streak saver',80,'Stops a loss from dropping your streak.','Once per level.']
 ].map(([id,name,cost,does,when])=>({id,name,cost,does,when}));
 export const HELPER_MAX=9;
+// No longer sold. Saves still carry the count of what was bought and used.
+export const OLD_HELPERS={slip:80};
 // One of each tool, for a little less than buying them one by one.
 export const KIT={cost:145,tools:['cut','cross','prism']};
 // The tower has no top floor. Each one costs a bit more, up to a limit.

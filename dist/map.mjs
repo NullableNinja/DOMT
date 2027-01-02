@@ -7,18 +7,18 @@ import {describeGoals} from './objectives.mjs';
 import {makeLevel} from './engine.mjs';
 import {assignments,orderFor} from './orders.mjs';
 import {isOpen} from './schedule.mjs';
-import {stopsFor,nextStop,worldOf,WORLD,WORLDS,FLOOR} from './stops.mjs';
-import {icon} from './book.mjs';
-import {coinArt} from './cashart.mjs';
+import {stopsFor,nextStop,missed,worldOf,WORLD,WORLDS,FLOOR} from './stops.mjs';
+import {stageFace} from './side-stage.mjs';
 import {PAGES} from './map-art.mjs';
 export {worldOf};
 
 // Twelve places on a storey, bottom to top, in percent of its width and height. They sit on
 // the cream road, which is the same on every painting in art-source/map. A page can move its own in map-art.mjs.
-export const SLOTS=[[57,92.3],[71.5,88],[81,78.8],[67,70.6],[48.5,65.5],[33,60],[18,51],[33,43],[50,37.5],[70,32],[51.5,22.5],[22,14]];
-export const BONUS=5,BOSS=10,PAY=11;
+export const SLOTS=[[57,92.3],[71.5,88],[81,78.8],[67,70.6],[49.5,65.8],[31,60.7],[20.5,49.7],[35,42.3],[50,37.5],[70,32],[51.5,22.5],[22,14]];
+// Each storey has two side stages: halfway up, and behind the boss.
+export const HALF=5,BOSS=10,TOP=11;
 // Where Pip waits beside each place without covering the next one.
-const BESIDE=[[-19,-.5],[16,1],[-26,1],[18,0],[1,-11],[15,-7],[20,0],[-17,-4.5],[4,9.5],[17,-.5],[23,-2.5],[-3,11.5]];
+const BESIDE=[[-19,-.5],[16,1],[-26,1],[18,0],[1,-11],[15,-7],[20,0],[-17,-4.5],[4,9.5],[17,-.5],[23,-2.5],[-4,15.3]];
 const LINE=[[100,303],[100,288],[114,277],[143,262.5],[162,237],[134,213],[97,196.5],[66,180],[36,153],[66,129],[100,112.5],[139,96],[103,67.5],[44,42],[78,26],[95,16],[99,6],[99,-3]];
 const ROAD='M'+LINE.map(p=>p.join(' ')).join('L');
 // Pip's paw prints, left and right of the stitching, one path for every storey.
@@ -34,7 +34,7 @@ const PRINTS=(()=>{
  }
  return d;
 })();
-export const slotOf=x=>x.kind==='bonus'?BONUS:x.kind==='payday'?PAY:(k=>k<5?k:k+1)((x.id-1)%WORLD);
+export const slotOf=x=>x.kind!=='level'?x.after%WORLD?HALF:TOP:(k=>k<5?k:k+1)((x.id-1)%WORLD);
 // One number per place in the whole building: twelve to a storey.
 export const placeOf=x=>worldOf(x.kind==='level'?x.id:x.after)*SLOTS.length+slotOf(x);
 export const worldAt=place=>Math.floor(place/SLOTS.length);
@@ -44,17 +44,18 @@ export function spotOf(place){
 }
 // Height above the ground in storeys, for the scroller and for Pip's feet.
 export const heightOf=place=>worldAt(place)+1-spotOf(place)[1]/100;
+// open: the side of Pip away from the number, where a pet may stand.
 export function pipAt(place){
  const [x,y]=spotOf(place),[dx,dy]=BESIDE[place%SLOTS.length];
- return {x:Math.max(11,Math.min(89,x+dx)),h:worldAt(place)+1-(y+dy)/100};
+ return {x:Math.max(11,Math.min(89,x+dx)),h:worldAt(place)+1-(y+dy)/100,open:Math.abs(dx)<6?(x<50?'east':'west'):dx<0?'west':'east'};
 }
 
 // A world's own painting first. Later laps of the building deal the thirty floors again in a
 // new order. Each half of a lap keeps its own fifteen, so a floor never returns within fifteen.
-const LAP=30,HALF=15,STRIDE=[1,2,7,4,11,8,13,14];
+const LAP=30,SPLIT=15,STRIDE=[1,2,7,4,11,8,13,14];
 export function floorFor(w){
- const lap=Math.floor(w/LAP),i=w%LAP,half=i<HALF?0:HALF;
- return half+((i%HALF)*STRIDE[lap%STRIDE.length]+lap*4)%HALF;
+ const lap=Math.floor(w/LAP),i=w%LAP,half=i<SPLIT?0:SPLIT;
+ return half+((i%SPLIT)*STRIDE[lap%STRIDE.length]+lap*4)%SPLIT;
 }
 // Later campaign volumes have a building of their own: five pages, one for each world of a floor,
 // numbered from the first world. 301 to 305 are the Print Shop.
@@ -88,7 +89,7 @@ export const plate=w=>'<small>'+department(w)+(w<WORLDS?' · World '+count(w+1):
 const stars=n=>[1,2,3].map(i=>'<i'+(i<=n?' class="on"':'')+'>★</i>').join('');
 
 // The sentence a locked place answers with.
-export const whyLocked=x=>x.kind==='level'?'Level '+count(x.id)+' opens when you beat level '+count(x.id-1)+'.':(x.kind==='payday'?'Payday':'The bonus case')+' opens when you beat level '+count(x.after)+'.';
+export const whyLocked=x=>x.kind==='level'?'Level '+count(x.id)+' opens when you beat level '+count(x.id-1)+'.':(x.kind==='payday'?'Payday':'The bonus stage')+' opens when you beat level '+count(x.after)+'.';
 function levelStop(s,x,here,draw){
  const boss=x.boss?BOSSES[worldOf(x.id)%BOSSES.length]:null,open=x.state!=='locked',gold=x.id in assignments&&isOpen(s,'seals'),seal=gold&&s.mastery?.[x.id],hard=toughKind(x.id);
  const label='Level '+count(x.id)+(boss?', '+boss.name:'')+(hard?', tough file':'')+(x.stars?', '+x.stars+' star'+(x.stars===1?'':'s'):'')+(gold?seal?', gold seal earned':', optional gold seal':'')+(open?x.stars?'':', ready':', locked');
@@ -96,16 +97,16 @@ function levelStop(s,x,here,draw){
   attrs:'data-level="'+x.id+'" data-action="'+(!open?'map-locked':x.state==='done'?'map-stop':'map-level')+'"',
   html:(boss?draw(boss.sprite):'')+'<b>'+x.id+'</b>'+(x.stars?'<small>'+stars(x.stars)+'</small>':'')+toughTag(x.id)+(gold?'<em'+(seal?' class="earned"':'')+'>✪</em>':'')};
 }
-function sideStop(x,here){
- const pay=x.kind==='payday',say={ready:', ready',done:', done',skipped:', not played yet',locked:', locked'}[x.state];
- return {cls:'side '+(pay?'pay ':'bonus ')+(here?'now':x.state==='locked'?'lock':x.state==='done'?'done':'open'),label:(pay?'Payday':'Bonus case')+' after level '+count(x.after)+say,
-  attrs:'data-id="'+x.id+'" data-action="'+(x.state==='locked'?'map-locked':x.state==='ready'?'path-next':pay?x.state==='done'?'paydays':'payday':'stamp')+'"',
-  html:(pay?coinArt():icon(7))+(x.state==='done'?'<u class="tick">✓</u>':'')};
+function sideStop(s,x,here){
+ const pay=x.kind==='payday',won=x.state==='done',say={ready:', ready',done:pay?', paid '+count(s.paydays[x.id]||0)+' coins':', won',skipped:', not played yet',locked:', locked'}[x.state];
+ return {cls:'side '+(pay?'pay ':'bonus ')+(here?'now':x.state==='locked'?'lock':won?'done':'open'),label:(pay?'Payday':'Bonus stage')+' after level '+count(x.after)+say,
+  attrs:'data-id="'+x.id+'" data-action="'+(x.state==='locked'||won&&pay?'map-locked':x.state==='ready'?'path-next':won?'stamp':pay?'payday':'bonus')+'"'+(won&&pay?' data-why="This Payday paid '+count(s.paydays[x.id]||0)+' coins."':''),
+  html:stageFace(x)};
 }
 export function stopsHTML(s,w,draw){
  const due=placeOf(nextStop(s));
  return stopsFor(s,w).map(x=>{
-  const place=placeOf(x),[left,top]=spotOf(place),here=place===due,v=x.kind==='level'?levelStop(s,x,here,draw):sideStop(x,here);
+  const place=placeOf(x),[left,top]=spotOf(place),here=place===due,v=x.kind==='level'?levelStop(s,x,here,draw):sideStop(s,x,here);
   return '<button class="mp-stop '+v.cls+'" tabindex="'+(here?0:-1)+'" data-place="'+place+'" '+v.attrs+(x.state==='locked'?' data-why="'+whyLocked(x)+'"':'')+(here?' aria-current="step"':'')+' aria-label="'+v.label+'" style="left:'+left+'%;top:'+top+'%">'+v.html+'</button>';
  }).join('');
 }
@@ -138,9 +139,9 @@ export function worldsCard(s,at){
  for(let f=Math.floor(top/FLOOR);f>=0&&rows.length<220;f--){
   const from=f*FLOOR;
   rows.push('<section><h3>'+(from<WORLDS?department(from):'Endless')+'</h3><div>'+Array.from({length:FLOOR},(_,k)=>{
-   const w=from+k,open=w<=top;let n=0;for(let l=w*WORLD+1;l<=(w+1)*WORLD;l++)n+=s.stars[l]||0;
-   return '<button '+(open?'data-action="map-world" data-world="'+w+'"':'disabled')+(w===at?' aria-current="true"':'')+' aria-label="World '+count(w+1)+(open?', '+storeyName(w)+', '+n+' of 30 stars'+(w===here?', you are here':''):', still folded up')+'"><b>'+(w+1)+'</b><small>'+(open?'★'+n:'')+'</small></button>';
+   const w=from+k,open=w<=top,wait=open?missed(s,w):0;let n=0;for(let l=w*WORLD+1;l<=(w+1)*WORLD;l++)n+=s.stars[l]||0;
+   return '<button '+(open?'data-action="map-world" data-world="'+w+'"':'disabled')+(w===at?' aria-current="true"':'')+' aria-label="World '+count(w+1)+(open?', '+storeyName(w)+', '+n+' of 30 stars'+(wait?', '+wait+(wait===1?' side stage':' side stages')+' waiting':'')+(w===here?', you are here':''):', still folded up')+'"><b>'+(w+1)+'</b><small>'+(open?'★'+n:'')+'</small>'+(wait?'<i></i>':'')+'</button>';
   }).join('')+'</div></section>');
  }
- return '<div class="mp-worlds"><h2>Jump to a world</h2><form data-map-level><label for="mapLevel">Level number</label><input id="mapLevel" type="number" inputmode="numeric" min="1" max="'+s.highest+'" placeholder="1 to '+s.highest+'"><button class="tb-plain" type="submit">Go</button></form><div class="mp-list">'+rows.join('')+'</div>'+(isOpen(s,'hq')?'':'<button class="tb-plain wide" data-action="chapters">Read the storybook</button>')+'</div>';
+ return '<div class="mp-worlds"><h2>Jump to a world</h2><form data-map-level><label for="mapLevel">Level number</label><input id="mapLevel" type="number" inputmode="numeric" min="1" max="'+s.highest+'" placeholder="1 to '+s.highest+'"><button class="tb-plain" type="submit">Go</button></form><div class="mp-list">'+(rows.some(r=>r.includes('<i></i>'))?'<p class="mp-key"><i></i>A bonus stage or Payday is waiting</p>':'')+rows.join('')+'</div>'+(isOpen(s,'hq')?'':'<button class="tb-plain wide" data-action="chapters">Read the storybook</button>')+'</div>';
 }
