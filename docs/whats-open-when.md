@@ -35,7 +35,7 @@ The one exception to rule 1 is the age question. It has to come before anything 
 | 22 | Coworkers | Card | Here |
 | 28 | Card packs | Card | Here |
 | 31 | Today's goals | Three ticks on the punch clock | Here |
-| 35 | Rescue | A bonus stage, then every 40 levels | Here |
+| 35 | Rescue | A bonus stage of 70 seconds, then every 40 levels | Here |
 | 37 | Case of the Week | Card | Here |
 | 37 | Event bar | Part of the Case of the Week, no card | Here |
 | 45 | Rush Hour | A bonus stage, then after 65, 85 and so on | Here |
