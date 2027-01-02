@@ -1,6 +1,8 @@
 #!/bin/bash
-# Fits levels 301-1,000 from start to finish: moves, goals and deals, a check that no free power makes a
-# level harder, then the bosses, then fresh players who had no part in it and the floor of 55 in a hundred. Run from the repository root:
+# Fits levels 301-1,000 from start to finish: moves, goals and deals, then a space for a streak's free
+# Rocket where the middle of the board hurts, the bosses, and the floor: 55 in a hundred first tries for
+# somebody without a streak or a coworker. Players who had no part in it judge the result. Run from the
+# repository root:
 #   WORKERS=16 bash tune-middle.sh
 # Stop it at any time and run the same line again. Finished steps are skipped, and the long first one goes
 # on where it was. Everything it needs to remember is in sim/out/middle. Levels 1-300 and 1,001 up stay.
@@ -19,7 +21,7 @@ step 1-deals node tune-curve.mjs $FROM $TO
 step 2-again again
 # Picking the best of many deals flatters them, so the moves are set once more with other players.
 step 3-moves env STREAM=88001 RUNS=${REFIT:-300} node tune-curve.mjs refit $(seq $FROM $TO)
-step 4-powers node tune-repair.mjs powers $FROM $TO
+step 4-rocket node tune-repair.mjs rocket $FROM $TO
 step 5-bosses env LEVELS=$bosses node tune-bosses.mjs
 step 6-floor node tune-repair.mjs floor "$TUNE_DIR/judge.json" $FROM $TO
 step 7-report node curve-report.mjs "$TUNE_DIR/judge.json"
@@ -27,6 +29,7 @@ step 8-bosses env LEVELS=$bosses node tune-bosses.mjs report
 node make-worker.mjs
 echo "== checks $(date +%H:%M)"
 export TZ=America/Chicago
+node rocket-spot-test.mjs
 node power-test.mjs $FROM $TO
 node curve-test.mjs
 node tough-test.mjs
