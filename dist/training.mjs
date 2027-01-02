@@ -14,7 +14,7 @@ const basics={
  portals:['Foldgates','The entrance sends pieces to the exit with the same number. Clear below the exit to make space.'],
  fold:['Secret pocket','Match beside the gate twice or use Tear Away. A whole new section of the board unfolds.'],
  restore:['Spread the repair','Include a green space in a match to patch the other spaces in it.'],
- skill:['Call a coworker','Clear pieces to fill the gauge beside your coworker. When it is full, tap them and choose a spot. Their skill works once per level.'],
+ skill:['Call a coworker','Clear pieces to fill the gauge beside your coworker. When it is full, tap them and choose a spot. It takes one move and works once per level.'],
  boss:['Boss review','Every piece you clear deals damage. Powers hit harder. Watch the attack countdown. The boss changes tactics at half health.'],
  air:['Air joins the tray','The cream wind swirl is a sixth element. Match it like the others.'],
  folds:['One fold per board','Tap Folds. Preview a technique, then tap the marked pieces. It costs no moves and the boss clock stays still.']

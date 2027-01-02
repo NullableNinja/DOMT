@@ -58,7 +58,7 @@ for(const [l,pay] of [[48,0],[49,15],[126,25],[1029,25],[1039,15],[2035,25]]){
 
 /* ---- The tips ---- */
 function lose(l,seed=0){
- let b=Object.assign(makeLevel(l),{partner:seed%4?1:0,charge:0,uses:0});
+ let b=Object.assign(makeLevel(l),{partner:seed%4?1:0,charge:0,uses:0,once:true});
  // Play worse than the hint, so that boards really are lost.
  b.moves=b.initialMoves=Math.max(2,Math.floor(b.moves*.25));
  while(b.status==='playing'){const m=suggest(b);b=move(b,m.a,m.b,{record:false}).state}

@@ -12,6 +12,8 @@ import {prepareExtras} from './dist/overtime.mjs';
 import {prepSchedule} from './dist/schedule.mjs';
 import {encodeSave,readSave} from './dist/transfer.mjs';
 import {lossTips} from './dist/loss-tip.mjs';
+// Safes and memos hand back a move when they open.
+const gifts=b=>b.obstacles.filter(o=>['safe','memo'].includes(o?.type)).length;
 const clone=x=>JSON.parse(JSON.stringify(x));
 const settings={theme:'dark',music:true,sound:true,muted:false,motion:true,haptic:true,training:true,hints:true,musicVolume:40,soundVolume:72};
 const all=n=>Object.fromEntries(Array.from({length:n},(_,i)=>[i+1,2]));
@@ -59,7 +61,7 @@ for(const level of [64,110,200,305,480,710,1005,1260,1501,1720,2005,2210,2900,31
  if(at<0){assert.equal(c.tool,'mend',c.tool+' '+level);assert.ok(!b.obstacles.some(Boolean));assert.ok(skillAim(b).stuck);continue}
  const aim=skillAim(b,at);assert.ok(aimless(c.tool)||aim.confirm&&aim.cells.includes(at));assert.equal(aim.bad,'');
  const r=move(b,at,at,{booster:c.tool}),n=r.state;
- assert.ok(r.valid);assert.ok(n.moves>=b.moves);assert.equal(n.turn,b.turn);assert.ok(n.score>=b.score);
+ assert.ok(r.valid);assert.ok(n.status!=='playing'||n.moves===b.moves-1+gifts(b)-gifts(n),c.tool+' '+level);assert.equal(n.turn,b.turn);assert.ok(n.score>=b.score);
  assert.ok(!r.frames.some(f=>f.kind==='attack'));assert.equal(findMatches(n).length,0);
  const fired=s.stats.fired;recordMove(s,n,r.frames,true,c.tool);assert.ok(s.stats.fired>=fired);
  if(n.status!=='playing')continue;

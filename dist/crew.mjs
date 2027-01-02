@@ -4,8 +4,9 @@
 //
 // THE BUDGET FOR ONE LEVEL. Boards are measured with two extra moves and nothing else.
 //  1. Two extra moves. The same two whoever is on duty, pets included.
-//  2. One skill, once. Each is worth about one and a half moves to a good player. Charge only
-//     decides how early it is ready, so charge can be given away freely.
+//  2. One skill, once. It takes one of the moves and is worth about two, so a skill adds roughly
+//     one move for a good player. Charge only decides how early it is ready, which hardly changes
+//     who wins, so charge can be given away freely.
 //  3. Three places for starting powers, filled by a streak, a timed boost and what the player
 //     brought. At most one of each kind is free.
 //  4. Playing a level again adds the office equipment and Pip's help. That is for whoever lost.
@@ -43,10 +44,10 @@ export const SKILLS={
  lines:{art:['row',2],text:'Clears a whole row and a whole column.',when:'Good when blockers line up.'},
  near:{art:['prism',4],text:'Clears every piece of one color within two steps.',when:'Good when a color you need bunches up.'},
  mend:{art:['stamp',0],text:'Hits every blocker on the board once.',when:'Good on a board full of blockers.'},
- planes:{art:['plane',1],text:'Sends three paper planes to what the level still needs.',when:'Good for the last few.'},
- paint:{art:['fan',3],text:'Paints the pieces next to your tap the same color. They clear and leave a Popper.',when:'Good when a color runs short.'},
+ planes:{art:['plane',1],text:'Sends five paper planes to what the level still needs.',when:'Good for the last few.'},
+ paint:{art:['fan',3],text:'Paints the pieces next to your tap the same color, and they all clear together.',when:'Good when a color runs short.'},
  pair:{art:['col',4],text:'Folds two neighbors into a Rocket and a Popper. Swap them together for a barrage.',when:'Good early, with room to aim.'},
- pause:{art:['crane',5],text:'Stops the clock. Your next two moves are free, and bosses have to wait.',when:'Good just before a boss strikes, or at the very end.',},
+ pause:{art:['crane',5],text:'Stops the clock. Spend one move, get two free, and bosses have to wait.',when:'Good near the end, or when a boss is about to strike.'},
 };
 // These need no aim. The first tap on the board sends them off.
 export const aimless=kind=>['mend','planes','pause'].includes(kind);

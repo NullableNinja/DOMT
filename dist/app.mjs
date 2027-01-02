@@ -1355,7 +1355,7 @@ function aimSkill(i){
  const s=state(),aim=skillAim(s,i);
  if(aim.bad){toast(aim.bad);return}
  if(!aim.confirm||selected!==null&&skillAim(s,selected).cells.includes(i)){attempt(selected??i,selected??i,'skill');return}
- selected=i;renderBoard(s);sound('ui');$('boardstatus').textContent='Tap again to use it';
+ selected=i;renderBoard(s);sound('ui');$('boardstatus').textContent='Tap again. Takes 1 move.';
 }
 // The whole screen recoils along the swipe. A blocked piece hits harder.
 function jolt(s,a,b,hard){

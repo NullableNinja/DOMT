@@ -974,37 +974,36 @@ export function extendBoard(input){
  checkSwapBudget(s,null);return s;
 }
 
-// The once-a-level skills in crew.mjs. Cuts, lines and planes hit like a power. Paint makes a real
-// match. Powers that are put down and a stopped clock wait for the player, so nothing clears yet.
+// The once-a-level skills in crew.mjs. Cuts, lines and planes hit like a power. Paint makes one
+// big match. Powers that are put down and a stopped clock wait for the player, so nothing clears yet.
 const plainTile=(s,i)=>!!s.tiles[i]&&s.tiles[i].c>=0&&!s.tiles[i].p&&!s.tiles[i].cargo&&!locked(s,i)&&!(s.concept?.id==='letters'&&s.concept.spots.includes(i));
 export function skillCells(s,kind,i){
  if(!s.mask[i])return [];
  if(kind==='square')return area(s,i,1);
  if(kind==='lines')return [...new Set([...line(s,i,'row'),...line(s,i,'col')])];
- if(kind==='near'){const c=s.tiles[i]?.c;return c>=0?area(s,i,NEAR).filter(j=>s.tiles[j]?.c===c):[]}
+ if(kind==='near'){const c=s.tiles[i]?.c;return c>=0?area(s,i,2).filter(j=>s.tiles[j]?.c===c):[]}
  if(kind==='mend')return s.obstacles.flatMap((o,j)=>o?[j]:[]);
  if(kind==='paint')return plainTile(s,i)?[i,...neighbors(s,i).filter(j=>plainTile(s,j))]:[];
  if(kind==='pair')return plainTile(s,i)?[i,...neighbors(s,i).filter(j=>plainTile(s,j)).slice(-1)]:[];
  return [i];
 }
-export const FREE_MOVES=+(globalThis.FREE||2);
-const NEAR=+(globalThis.NEAR||2),PLANES=+(globalThis.PLANES||3),FREE=FREE_MOVES,PAIR=globalThis.PAIR||['row','bomb'];
+export const FREE_MOVES=2;
 function coworkerSkill(s,kind,a){
  const set=skillCells(s,kind,a),c=s.tiles[a]?.c??0,done={set,pow:true,initialFX:[],creations:[]};
  if(!set.length)return null;
  if(kind==='square')done.initialFX=[{i:a,type:'bomb',c,targets:set}];
- else if(kind==='lines')done.initialFX=['row','col'].map(type=>({i:a,type,c,targets:line(s,a,type)}));
+ else if(kind==='lines')done.initialFX=['row','col'].map(type=>({i:a,type,c,targets:set}));
  else if(kind==='near')done.initialFX=[{i:a,type:'prism',c,targets:set}];
  else if(kind==='mend')done.initialFX=set.map((i,k)=>({i,type:'cut',c:s.tiles[i]?.c??0,targets:[i],delay:Math.min(k*35,420)}));
- else if(kind==='planes'){done.set=flock(s,a,PLANES);done.initialFX=done.set.map((j,k)=>({i:a,type:'plane',c,targets:[j],delay:k*90}))}
+ else if(kind==='planes'){done.set=flock(s,a,5);done.initialFX=done.set.map((j,k)=>({i:a,type:'plane',c,targets:[j],delay:k*90}))}
  else if(kind==='paint'){
   for(const j of set)s.tiles[j].c=c;
   const groups=findMatches(s);if(!groups.length)return null;
-  Object.assign(done,groupsToResolution(s,groups,[a]),{pow:false});
+  Object.assign(done,groupsToResolution(s,groups,[a]),{pow:false,creations:[]});
  }else if(kind==='pair'){
   if(set.length<2)return null;
-  set.forEach((i,k)=>s.tiles[i].p=PAIR[k]);done.quiet=true;done.placed=set;
- }else if(kind==='pause'){s.free=FREE;done.quiet=true;done.placed=[]}
+  set.forEach((i,k)=>s.tiles[i].p=['row','bomb'][k]);done.quiet=true;done.placed=set;
+ }else if(kind==='pause'){s.free=FREE_MOVES;done.quiet=true;done.placed=[]}
  else return null;
  for(const fx of done.initialFX)fx.skill=true;
  return done;
@@ -1061,6 +1060,9 @@ export function move(input,a,b,{record=true,booster=null,book=false,measure=fals
  else if(booster==='prism'){set=powerCells(s,a,'prism',s.tiles[a].c);pow=true;initialFX.push({i:a,type:'prism',c:s.tiles[a]?.c??0,targets:set})}
  else if(booster){
   const hit=coworkerSkill(s,booster,a);if(!hit)return invalid();
+  // The skill takes one move but no turn, so nothing creeps and no boss strikes back.
+  if(hit.quiet&&s.moves<2)return invalid();
+  s.moves--;
   ({set,pow,initialFX,creations}=hit);
   if(hit.quiet){if(frames)frames.push({kind:'skill',skill:booster,a,created:hit.placed,events:[],state:frames.eventsOnly?undefined:clone(s)});return {valid:true,state:s,frames:frames||[]}}
  }
