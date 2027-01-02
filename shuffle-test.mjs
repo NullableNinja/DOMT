@@ -144,7 +144,7 @@ assert.deepEqual(restored,save);
 assert.ok(!canShuffle(restored.journey)&&!canShuffle(restored.replay));
 for(const edit of [
  s=>s.journey.shuffleUsed='yes',s=>s.bonus.shuffleUsed=true,s=>s.seen.shuffle=0,
- s=>s.milestones['600-3']=true,s=>s.milestones['99-7']=true,
+ s=>s.milestones['1000-3']=true,s=>s.milestones['99-7']=true,
  s=>s.mastery[10001]=true,s=>s.mastery[5]=0,s=>s.mastery=null,
  s=>s.bonus.masteryCount=4,s=>s.journey.masteryAward='yes',s=>s.journey.masteryCount=-1,
  s=>s.journey.masteryCount=1000001

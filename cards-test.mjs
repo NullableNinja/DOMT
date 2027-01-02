@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {BOOKS,SIZE,cardsOf,CARD_KEEPS} from './dist/card-data.mjs';
 import {PACK,ODDS,FIRST_LEVEL,record,welcome,welcomeDue,openPack,packs,pick,canPick,priceOf,scraps,has,countOf,isFull,running,setState,keepState,claim,validCards,keepsCards,prepCards,prizesReady} from './dist/cards.mjs';
-import {cardsTop,setSheet,pickSheet,packCard,packPrompt,cardsNote,cardFace,SHOW} from './dist/cards-ui.mjs';
+import {cardsTop,setSheet,pickSheet,packCard,packPrompt,cardsNote,cardFace,fetchFurniture,SHOW} from './dist/cards-ui.mjs';
 import {findGood,GOODS} from './dist/catalog.mjs';
 import {buy,validRewards,keepsRewards,onSale} from './dist/spend.mjs';
 import {treasureArt} from './dist/treasures.mjs';
@@ -25,6 +25,9 @@ const save=(highest=100,x={})=>{const s={coins:100,highest,stars:Object.fromEntr
  init(s);today(s);prepareExtras(s);prepBenefits(s);prepSchedule(s);prepEvents(s);return s};
 const climb=(s,to)=>{for(let l=s.highest;l<to;l++)s.stars[l]=3;s.highest=to};
 const week=(s,w,q)=>{s.benefits.case.weeks[w]={n:0,p:0,t:0,k:1e6,q}};
+
+// The furniture comes later than the start. Until then its place is empty and nothing breaks.
+assert.match(cardFace(cardsOf(BOOKS[0])[8],draw),/data-cut="cake:2"><\/span>/);await fetchFurniture();assert.match(cardFace(cardsOf(BOOKS[0])[8],draw),/data-cut="cake:2" style=.*<svg/);
 
 // The data. Ids are places in the list, so its size is part of every save.
 const office=BOOKS[0],all=cardsOf(office);

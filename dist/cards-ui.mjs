@@ -6,7 +6,6 @@ import {comma} from './numbers.mjs';
 import {bossArt} from './boss-art.mjs';
 import {coinArt} from './cashart.mjs';
 import {cupArt} from './cocoa-ui.mjs';
-import {colorsOf,cutout} from './cutouts.mjs';
 import {icon} from './book.mjs';
 import {lostArt} from './lostart.mjs';
 import {treasureArt,helperArt} from './treasures.mjs';
@@ -21,12 +20,21 @@ const many=(n,one,more=one+'s')=>comma(n)+' '+(n===1?one:more);
 const bar=(n,total)=>'<span class="cl-bar" aria-hidden="true"><i style="width:'+100*n/total+'%"></i></span>';
 
 /* ---- One card ---- */
+// The furniture of HQ is not part of the start (see hq-door.mjs). A card that shows some leaves its place open until it is here.
+let furniture=null,coming=null;
+const fill=el=>{const [id,colors]=el.dataset.cut.split(':');el.style.cssText=furniture.colorsOf(+colors);el.innerHTML=furniture.cutout(id)};
+const fetched=()=>import('./cutouts.mjs');
+export const fetchFurniture=()=>coming??=fetched().then(m=>{furniture=m;if(typeof document!=='undefined')document.querySelectorAll('.cp-cut:empty').forEach(fill)},()=>{coming=null});
+function cut(id,colors){
+ if(!furniture)fetchFurniture();
+ return '<span class="cp-cut" data-cut="'+id+':'+colors+'"'+(furniture?' style="'+furniture.colorsOf(+colors)+'">'+furniture.cutout(id):'>')+'</span>';
+}
 // kind:name, from art the game has. `img` is the place for a painted picture of its own.
 export function artOf(art,draw){
  const [kind,a,b]=art.split(':');
  return {
   ob:()=>guideIcon(a),tr:()=>treasureArt(a),lost:()=>lostArt(+a),help:()=>helperArt(a),cup:()=>cupArt(1),
-  cut:()=>'<span class="cp-cut" style="'+colorsOf(+b)+'">'+cutout(a)+'</span>',
+  cut:()=>cut(a,b),
   boss:()=>bossArt(+a,draw(+a),{pose:b}),img:()=>'<img src="'+(globalThis.window?.DOMTFiles?.(a)||a)+'" alt="">'
  }[kind]();
 }
@@ -106,7 +114,7 @@ export function createCards({save,draw,modal,closeModal,render,persist,sound,buz
  let told=false,asked=false,timers=[],last=null;
  const $=q=>document.querySelector('#modal '+q),stop=()=>{timers.forEach(clearTimeout);timers=[]};
  const at=(ms,f)=>timers.push(setTimeout(()=>{if($('.cp-open'))f()},ms));
- function show(first){stop();last=null;modal(packCard(first,running(save())),false,'dk-dialog cp-dialog');if(!moving())$('.cp-open').classList.add('calm');sound('turn')}
+ function show(first){stop();fetchFurniture();last=null;modal(packCard(first,running(save())),false,'dk-dialog cp-dialog');if(!moving())$('.cp-open').classList.add('calm');sound('turn')}
  function finish(){
   const root=$('.cp-open');if(!root||root.dataset.pack==='done')return;
   stop();root.dataset.pack='done';const left=packs(save()),{book,sets,done}=last;
