@@ -45,6 +45,38 @@ const cards=[
  ['To the rafters','Standing Ovation','Repair the podium and free the lights. Each one leaves a popper behind.',5,'podium','restore',21,'crane23 bomb54','spotlight31 spotlight47 spotlight65','5:14'],
  ['Everybody wins','CEO of Confetti','Combine the two Confetti Bombs to clear the floor. Finish off the glitter stuck in the corners.','prism','crown','first',21,'prism43 prism44 crane75','slime22 slime26 slime62 slime66','0:12 4:12']
 ];
+// The first thirty keep their names, stamps and sheets, but use only rules and powers the player
+// has met by then: [line, recipe, powers, props]. Later editions play the cards above.
+const early={
+ 1:['Send the plane and rocket together to clear a whole line of crates.','first','plane33 row34','crate50 crate54 crate57'],
+ 2:['Open the crates caught under the arch. Each plane finds one for you.','first','plane33 plane34','crate51 crate56 crate72'],
+ 3:['Collect moons from both shelves. Pop the bubbles on the way.','first','prism13','bubble52 bubble56'],
+ 4:['The soup is bubbling over. Burst it with a popper and a rocket.','first','bomb43 row44','bubble32 bubble35 bubble53'],
+ 5:['Match beside the mailboxes. Their rockets shake the missing pair loose.','first','col30 col51','mailbox32 mailbox61 bubble42'],
+ 6:['Somebody taped up the paper money. Peel it off and collect the leaves.','first','plane33 bomb55','tape26 tape62'],
+ 7:['The petty cash moved to cardboard. Break the four boxes around the counter.','first','bomb44 row45','crate22 crate26 crate62 crate66'],
+ 8:['Roll through the four corners. Bubbles pop their neighbors.','first','kite44 prism34','bubble22 bubble26 bubble62 bubble66'],
+ 9:['Three signatures, all under tape. Match beside each strip.','first','plane34 col57','tape22 tape44 tape64'],
+ 10:['Two spills and a pile of red receipts. Collecting red pays for everything.','first','prism44','slime23 slime65'],
+ 11:['Burst the linked bubbles to clear the break room in a chain reaction.','first','kite43','bubble33 bubble34 bubble35 bubble44 bubble54 bubble64'],
+ 12:['Copy the time card twice. Each copier gives you two planes.','first','plane53 fan54','copier32 copier66'],
+ 13:['There is tape in each corner of the card. Clear the middle first.','first','bomb44 fan45','tape22 tape26 tape62 tape66'],
+ 14:['Open both mailboxes to fire a row of rockets across the inbox.','first','plane44 plane45','mailbox20 mailbox68 crate26 crate63'],
+ 15:['Stay a little late. The copiers still have four planes in them.','first','kite41 bomb47','copier32 copier46'],
+ 16:['Break the boxes in the drawer. Your paper fan covers three rows.','first','fan43 plane44 kite54','crate31 crate47 crate55'],
+ 17:['The bookworm ate the margins. Somebody taped what is left. Collect the leaves.','first','bomb43 prism46','tape22 tape66'],
+ 18:['Ink on two rows. One good rocket wipes a whole row clean.','first','col34 row44','ink21 ink24 ink27 ink61 ink64 ink67'],
+ 19:['Pop the bubbles and deliver the chilled mail to the exits below.','delivery','col31 plane53 stamp34 col62','bubble33 bubble35'],
+ 20:['Tear every central stitch and peel off the last two strips.','seams','kite34 bomb36','tape23 tape67'],
+ 21:['The kite cuts both diagonals. Aim through clusters of ink.','first','kite44 plane54','ink22 ink26 ink62 ink66 bubble43 bubble45'],
+ 22:['Collect wind and water while you wait. The hold music has outlasted four supervisors.','first','fan44 prism24',''],
+ 23:['The islands have lost contact. Hit the copier twice and two planes cross the gaps.','first','plane22 plane66','copier12 ink57 ink75'],
+ 24:['Clear the two banks of crates. Each column rocket points straight at a bank.','first','col31 col37 fan54','crate11 crate17 crate21 crate27'],
+ 26:['Free the carpet. Peel the tape and start both copiers.','first','bomb34 bomb44','tape13 tape15 copier43 copier55'],
+ 27:['Lunch is over. Clear the boxes and the bubbly tea off the table.','first','stamp44 crane45','crate33 crate55 bubble35 bubble53'],
+ 28:['The heating broke, so court is brief. Ice takes two hits and ink takes one.','first','stamp34 fan65','frost22 frost63 ink44'],
+ 29:['Three safes up in the rafters. Each one you crack pays a move.','first','crane23 bomb54','safe31 safe47 safe65']
+};
 // Keep the original edition stable, including existing endless file seeds.
 export const BONUS_COUNT=cards.length;
 const specials=[
@@ -204,7 +236,8 @@ function edition(chapter){
  // their order. A new seed, revised goal and power variation distinguish editions.
  const loop=Math.floor((chapter-1)/cards.length);
  const i=(chapter-1+11*loop)%cards.length;
- return {loop,i,card:cards[i]};
+ const card=cards[i],swap=!loop&&early[chapter];
+ return {loop,i,card:swap?Object.assign(card.slice(),{2:swap[0],5:swap[1],7:swap[2],8:swap[3]}):card};
 }
 export function bonusInfo(chapter){
  const {loop,card:[name,stamp,desc,motif]}=edition(chapter);

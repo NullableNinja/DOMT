@@ -7,6 +7,7 @@ import {
  legalMoves,suggest,guardianClock,isSolid,neighbors,bookFolds
 } from './dist/engine.mjs';
 import {PACE} from './dist/pace.mjs';
+import {SETTLED} from './dist/arrivals.mjs';
 import {recipeForLevel} from './dist/level-catalog.mjs';
 import {attackText,describeGoals,remaining,previews} from './dist/objectives.mjs';
 const assertSettled=(s)=>{
@@ -99,7 +100,8 @@ if(to-from+1<CAMPAIGN_LENGTH){
  process.exit();
 }
 assert.equal(shapes.size,SHAPES.length);
-assert.equal(recipes.size,RECIPES.length);
+// Twelve scenes wait for levels 301–1,000 to be dealt again.
+assert.ok(RECIPES.every(r=>recipes.has(r.id)||SETTLED<1000&&r.id.startsWith('s-')));
 assert.deepEqual([...hazards].sort(),Object.keys(OBSTACLES).filter(k=>k!=="printer").sort());
 assert.equal(goals.size,7);
 assert.equal(makeLevel(1000).finale,true);

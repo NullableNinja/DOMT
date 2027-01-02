@@ -128,8 +128,8 @@ assert.deepEqual([grade(0)[1],grade(30)[1],grade(50)[1],grade(90)],[100,50,25,nu
 {for(const s of [base(1500),base(30)]){load(s,at(2027,1,4));assert.ok(['card','games','goals'].every(id=>isOpen(s,id)));assert.equal(dueIntro(s),null);assert.ok(newsDue(s));s.events.met=true;assert.ok(!newsDue(s))}
  const order=SCHEDULE.map(f=>f.id),mid=Object.fromEntries(SCHEDULE.filter(f=>!['card','games','goals','pets'].includes(f.id)).map(f=>[f.id,f.at]));
  const far=base(400);far.schedule={open:clone(mid)};load(far,at(2027,1,4));assert.ok(newsDue(far));
- const near=base(117);near.schedule={open:clone(mid)};load(near,at(2027,1,4));assert.ok(!newsDue(near));assert.ok(!isOpen(near,'games'));assert.equal(dueIntro(near).id,'card');
- assert.deepEqual(order.slice(-3),['games','goals','pets']);assert.ok(order.indexOf('card')<order.indexOf('staff'));
+ const near=base(143);near.schedule={open:clone(mid)};load(near,at(2027,1,4));assert.ok(!newsDue(near));assert.ok(!isOpen(near,'games'));assert.equal(dueIntro(near).id,'card');
+ assert.deepEqual(order.slice(-4),['goals','shifts','games','pets']);assert.ok(order.indexOf('card')<order.indexOf('staff'));
 }
 // The page: one red button, nothing that reads as loss or pressure, at any stage of the schedule.
 for(const open of [2,13,15,17,18,19])for(const d of [new Date(2027,0,6),new Date(2027,0,9)]){

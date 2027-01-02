@@ -59,6 +59,7 @@ import {bossFor,VOLUMES} from './office.mjs';
 import {canShuffle,shuffleBoard,finale as spareMoves} from './engine.mjs';
 import {PACE} from './pace.mjs';
 import {foldOpen,newFold} from './curriculum.mjs';
+import {returnNote} from './reunion.mjs';
 import {bonusBoard,bonusInfo} from './bonus.mjs';
 import {fileBonus,collection,stampDetail,stampGoal,stampArt,selectedStamp} from './album.mjs';
 import {COMP,DEPARTMENTS,departmentIndex,officeStatus} from './office.mjs';
@@ -1114,7 +1115,7 @@ function openLevel(s){
  }
  const fresh=[],journey=save.mode==='journey'&&!s.turn&&!s.introduced;
  // Things already on this board that the player should know before the first swipe.
- const notes=journey?[...(s.tiles.some(t=>t?.coin)&&!save.seen.coins?['<b>Coin pieces</b> Clear them, win the level, keep the coins.']:[]),...(s.assisted?['<b>Pip’s help</b> +'+s.assisted+' free moves'+(s.assisted===5?' and a Paper Rocket.':'.')]:[]),...(isOpen(save,'gold')&&s.tiles.some(t=>t?.gilded)?['<b>Golden Paper</b> Match the starred shape to keep it.']:[]),...[caseNote(save,s)].filter(Boolean)]:[];
+ const notes=journey?[...(s.tiles.some(t=>t?.coin)&&!save.seen.coins?['<b>Coin pieces</b> Clear them, win the level, keep the coins.']:[]),...(s.assisted?['<b>Pip’s help</b> +'+s.assisted+' free moves'+(s.assisted===5?' and a Paper Rocket.':'.')]:[]),...returnNote(s,save.seen),...(isOpen(save,'gold')&&s.tiles.some(t=>t?.gilded)?['<b>Golden Paper</b> Match the starred shape to keep it.']:[]),...[caseNote(save,s)].filter(Boolean)]:[];
  if(journey&&s.concept&&s.level<=CAMPAIGN_LENGTH&&s.level%250===1){const f=describeGoals(s)[0];fresh.push({id:'fastener',name:scenarioName(s),text:f.detail,art:fastenerArt(s)})}
  const technique=journey&&newFold(s.level,save.seen);
  if(technique)fresh.push({id:'folds',name:'New fold: '+FOLDS[technique].name,text:FOLDS[technique].rule,art:ICON.fold});

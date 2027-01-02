@@ -16,7 +16,8 @@ import {prepPath} from './dist/stops.mjs';
 import {toughPay,toughKind} from './dist/tough.mjs';
 import {describeGoals} from './dist/objectives.mjs';
 import {encodeSave,readSave} from './dist/transfer.mjs';
-const list=JSON.parse(gunzipSync(readFileSync(new URL('./docs/boards-in-play.json.gz',import.meta.url))));
+// docs/boards-early.json.gz holds boards from levels 15–300, made just before those levels were dealt again.
+const list=['boards-in-play','boards-early'].flatMap(f=>JSON.parse(gunzipSync(readFileSync(new URL('./docs/'+f+'.json.gz',import.meta.url)))));
 const print=s=>createHash('sha256').update(JSON.stringify(s,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.entries(v).sort(([a],[b])=>a<b?-1:1)):v)).digest('hex').slice(0,16);
 const open=level=>{const s=init({coins:50,highest:level,stars:Object.fromEntries(Array.from({length:level-1},(_,i)=>[i+1,3])),streak:0,companions:{0:1,1:1},equipped:0,boosts:{cut:3,cross:0,prism:0},
  settings:{theme:'dark',music:true,sound:true,muted:false,musicVolume:40,soundVolume:72,motion:true,haptic:true,training:true},mode:'journey',journey:null});
@@ -46,7 +47,7 @@ for(const {from,board,end} of list){
  if(CAMPAIGN_LENGTH>=4000&&level<=4000)assert.notEqual(print(makeLevel(level)),print({...board,moves:board.initialMoves}));
  count[from]=(count[from]||0)+1;if(level>4000)past.add(level);
 }
-assert.ok(count.endless>=35&&count['long file']>=35&&past.size>=4);
+assert.ok(count['first 300']>=40&&count.endless>=35&&count['long file']>=35&&past.size>=4);
 // The campaign comes first, and the long file carries on behind it.
 for(let level=3001;level<=10000;level++){
  const p=level<=CAMPAIGN_LENGTH?CAMPAIGN[level-1]:longPage(level),s=makeLevel(level);

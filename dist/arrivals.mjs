@@ -33,14 +33,14 @@ export const giftLevels={9:'col',74:'kite',123:'fan',184:'stamp',254:'crane'};
 export const AIR=52;
 // What bosses do. The first is a plain fight, and the others arrive with these reviews.
 export const bossMoves=[[10,'boss'],[30,'redline'],[50,'permit'],[80,'recolor']];
-// Features around the board. schedule.mjs lists them, and any level given here wins.
-export const featureLevels={shredder:33,streak:39,hq:46,gold:66,seals:78,trips:88,mail:98,daily:107,races:113,events:122,shifts:136,games:142};
+// Features around the board are listed in schedule.mjs. A level given here wins over the one there.
+export const featureLevels={shredder:33,streak:39,hq:46,gold:66,seals:78,trips:88,mail:98,daily:107,races:113,events:122,shifts:136,games:146};
 
 // Rules that look or play alike. Two of a family never arrive back to back or share a cast.
 export const families=[
  ['crate','corrugated','envelope'],['tape','glue','staple','frost','lanyard'],['slime','laminate','wax','crease'],
  ['ink','carbon','blackout','scorch'],['safe','cabinet','archivebox','desk','vault'],['memo','payroll','contract','docket'],
- ['receipt','audit','colorlock','elementseal'],['clock','overtime','shutter'],['cargo','pod'],['press','shredder']
+ ['receipt','audit','colorlock','elementseal'],['clock','overtime','shutter'],['press','shredder']
 ];
 export const alike=(a,b)=>a!==b&&families.some(f=>f.includes(a)&&f.includes(b));
 // Rules that change how pieces move. Two at once is plenty, and some pairs get in each other's way.
@@ -54,7 +54,7 @@ export const brings={press:['ink'],blackout:['ink'],shredder:['ribbon'],pod:['ca
 export const thrown=['crate','slime','bubble','ink','ribbon','frost','glue','staple','wax','paperwork'];
 
 // The cast: the few old rules that twenty levels may use, bosses included.
-export const STRETCH=20,AWAY=60;
+export const STRETCH=20,AWAY=40;
 export const castSize=level=>level<=80?4:level<=300?5:6;
 const casts=[];
 function cast(k){

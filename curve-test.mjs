@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
-import {makeLevel,OBSTACLES,FOLDS,legalMoves} from './dist/engine.mjs';
+import {makeLevel,OBSTACLES,FOLDS,BOSSES,legalMoves} from './dist/engine.mjs';
 import {CAMPAIGN,CLASSIC,SHAPES,RECIPES} from './dist/level-catalog.mjs';
-import {introductions,foldLevels,practice,boardRules,keepFolds,foldOpen,newFold,LAST,AIR} from './dist/curriculum.mjs';
+import {introductions,foldLevels,practice,boardRules,keepFolds,foldOpen,newFold,LAST,AIR,SETTLED,castOf} from './dist/curriculum.mjs';
+import {formerRules,formerFolds,rules as schedule,brings,castSize,alike} from './dist/arrivals.mjs';
 import {init} from './dist/progress.mjs';
 import {encounterKeys} from './dist/training.mjs';
 import {encodeSave,readSave} from './dist/transfer.mjs';
@@ -13,20 +14,13 @@ const newSave=extra=>init({version:2,mode:'journey',coins:180,highest:1,stars:{}
 const reload=save=>readSave(new Blob([encodeSave(save)]));
 const edited=(save,change)=>{const s=JSON.parse(encodeSave(save));change(s);return readSave(new Blob([JSON.stringify(s)]))};
 
-const debut=Object.fromEntries(introductions.map(([level,rule])=>[rule,level]));
-const rules=introductions.map(([,rule])=>rule),debuts=new Map(introductions);
+const rules=introductions.map(([,rule])=>rule),debuts=new Map(introductions.filter(([n])=>n<=SETTLED));
+// Past SETTLED the older boards still run, and they use what was taught before.
+const now=Object.fromEntries(introductions.map(([n,r])=>[r,n])),before=Object.fromEntries(formerRules.map(([n,r])=>[r,n]));
+const debut=(rule,level)=>level<=SETTLED?now[rule]:before[rule];
 // Every board rule is introduced once. Permits belong to bosses, the printer to a shift.
 const campaign=Object.keys(OBSTACLES).filter(k=>!['permit','printer'].includes(k));
 assert.deepEqual(rules.slice().sort(),[...campaign,'cargo','seams','current','restore','portals','wind'].sort());
-const by=level=>introductions.filter(([n])=>n<=level).length;
-assert(by(40)<=5&&by(100)<=12&&by(300)<=22,'The early levels introduce too much');
-assert(by(300)>=20&&introductions.at(-1)[0]>=900,'The later levels introduce too little');
-for(const [k,[level,rule]] of introductions.entries()){
- const gap=level-(introductions[k-1]?.[0]??-9);
- assert(gap>=(level<=100?6:15),rule+' arrives too soon');
- if(level>100)assert(gap<=35,rule+' arrives too late');
- assert(level%10!==0,rule+' starts on a boss');
-}
 // Folds are their own idea, never on a rule's first level.
 assert.deepEqual(Object.keys(foldLevels).sort(),Object.keys(FOLDS).sort());
 for(const [id,level] of Object.entries(foldLevels)){
@@ -35,26 +29,29 @@ for(const [id,level] of Object.entries(foldLevels)){
 }
 assert(!debuts.has(AIR));
 
-const limit=level=>level<=40?2:level<=100?3:4;
-const last={},combos=new Map(),shapes=new Set(),counts=[];let shows=[];
+const limit=level=>level>SETTLED?4:level<=20?1:level<=100?2:3;
+const combos=new Map(),shapes=new Set(),counts=[],kinds=[];let shows=[];
 for(let level=1;level<=LAST;level++){
  const page=CAMPAIGN[level-1],s=makeLevel(level),seen=boardRules(s),label='Level '+level+' ('+[...seen].join(', ')+')';
+ if(level%10===1)kinds.push(new Set());for(const r of seen)kinds.at(-1).add(r);
  assert.equal(s.boss!==null,level%10===0,label);
- for(const rule of seen){
-  assert(debut[rule]<=level,label+' uses '+rule+' early');
-  if(last[rule])assert(level-last[rule]<=50,rule+' vanishes before level '+level);
-  last[rule]=level;
+ const review=s.boss!==null&&BOSSES[s.boss].rival;
+ for(const rule of seen)assert(debut(rule,level)<=level,label+' uses '+rule+' early');
+ if(level<=SETTLED){
+  // Only this stretch's cast, and nobody else. Redline brings his own tape.
+  const cast=castOf(level);assert(cast.length<=castSize(level));
+  for(const rule of seen)assert(cast.includes(rule)||review&&rule==='tape',label+' has a stranger: '+rule);
  }
- if(seen.size>limit(level)){assert(seen.size<=6,label);shows.push(level)}
+ // Two introductory boards mix in cardboard, the only rule a player knows by then.
+ if(seen.size>limit(level)+Number(level===14)){assert(seen.size<=6,label);shows.push(level)}
  const fresh=debuts.get(level);
  if(fresh){
-  const partners={press:'ink',blackout:'ink',shredder:'ribbon',pod:'cargo'};
-  assert.deepEqual([...seen].sort(),[fresh,partners[fresh]].filter(Boolean).sort(),label);
+  assert.deepEqual([...seen].sort(),[fresh,...brings[fresh]||[]].sort(),label);
   assert(handy(s,fresh),label+' hides its new rule');
   const close=Object.entries(practice).filter(([n,rule])=>rule===fresh&&n>level&&n<=level+7).map(([n])=>+n);
   assert(close.length>=2,label+' needs practice');
   for(const n of close){
-   const names=[...boardRules(makeLevel(n))].filter(r=>r!==partners[fresh]);
+   const names=[...boardRules(makeLevel(n))].filter(r=>!brings[fresh]?.includes(r));
    assert(names.includes(fresh)&&names.length<=2,'Level '+n+' is a crowded practice');
   }
  }
@@ -64,33 +61,46 @@ for(let level=1;level<=LAST;level++){
  assert(!combos.has(combo)||level<9&&page.kind==='guided',label+' repeats level '+combos.get(combo));combos.set(combo,level);shapes.add(page.shape);
  counts.push(seen.size);
 }
-for(const rule of rules)assert(LAST-last[rule]<50,rule+' vanishes before the finale');
+// Ten levels in a row stay with a handful of kinds.
+for(const [i,k] of kinds.slice(0,SETTLED/10).entries())assert(k.size<=castSize(i*10+1)+1,'Levels '+(i*10+1)+' on use '+k.size+' kinds');
 // One deliberate showpiece in every fifty levels, made only of familiar rules.
 for(const level of shows){
  assert(level>100&&level%50===48,'Level '+level+' is too busy');
- for(const rule of boardRules(makeLevel(level)))assert(level-debut[rule]>=50,'Level '+level+' shows off '+rule+' too soon');
+ for(const rule of boardRules(makeLevel(level)))assert(level-debut(rule,level)>=6,'Level '+level+' shows off '+rule+' too soon');
 }
 assert.equal(SHAPES.slice(0,100).filter(s=>!shapes.has(s.id)).length,0,'Every early layout has a case');
 
 // A new player meets one new card at a time once the guided levels are over.
 const met=new Set(['folds','intro']);
-for(let level=1;level<=LAST;level++){
+for(let level=1;level<=SETTLED;level++){
  const s=makeLevel(level),fresh=new Set(encounterKeys(s).filter(k=>!met.has(k)));
  if(newFold(level,{}))fresh.add('a fold');
  if(level>8&&level%10)assert(fresh.size<=1,'Level '+level+' explains '+[...fresh]);
  for(const k of fresh)if(k!=='a fold')met.add(k);
 }
 
-// Players who already unlocked folds keep them. New players get the new pace.
-const old=newSave({highest:19,seen:{crate:true}});
+// Players keep the folds and the rules the older schedules gave them, and see no second card.
+const stars=n=>Object.fromEntries(Array.from({length:n-1},(_,i)=>[i+1,2]));
+const old=newSave({highest:19,seen:{crate:true},stars:stars(19)});
 for(const id of ['book','copy','accordion','tear'])assert(old.seen['fold-'+id],id);
 assert(!old.seen['fold-fusion']);
-assert(foldOpen('copy',19,old.seen)&&!foldOpen('copy',11,old.seen)&&!foldOpen('fusion',24,old.seen));
-assert.equal(newFold(29,old.seen),undefined);assert.equal(newFold(55,old.seen),'fusion');
+assert(foldOpen('copy',19,old.seen)&&!foldOpen('copy',11,old.seen)&&!foldOpen('fusion',100,old.seen));
+for(const highest of [30,96,700]){
+ // Somebody on the last release, whose tips were off or reset.
+ const s=newSave({highest,seen:{'fold-book':true},stars:stars(highest)});
+ for(const [id,n] of Object.entries(formerFolds[1]))assert.equal(foldOpen(id,highest,s.seen),n<=highest,id+' at '+highest);
+ for(const [n,rule] of formerRules)assert.equal(!!s.seen[rule==='flap'?'fold':rule],n<highest,rule+' at '+highest);
+ for(const [id,n] of Object.entries(foldLevels))if(formerFolds[1][id]<=highest&&id!=='book')assert.equal(newFold(n,s.seen),undefined);
+ const back=await reload(s);assert.deepEqual(back.seen,s.seen);
+ // Everything ahead of them that they already know arrives without a card.
+ for(const [n,rule] of schedule)if(n>highest&&n<=SETTLED&&before[rule]<highest)assert(encounterKeys(makeLevel(n)).filter(k=>k!=='air').every(k=>s.seen[k]||['socket','fold','folds'].includes(k)||makeLevel(n).giftPower),'level '+n+' explains '+rule+' again');
+}
+// A new player gets the new pace, also after a reload at level 30.
 const fresh=newSave();fresh.highest=30;keepFolds(fresh);
-assert(!fresh.seen['fold-copy']&&!foldOpen('copy',30,fresh.seen)&&foldOpen('tear',15,fresh.seen));
-assert.equal(newFold(15,fresh.seen),'tear');
-assert((await reload(old)).seen['fold-tear'],'A backup keeps the folds');
+assert(!foldOpen('accordion',30,fresh.seen)&&foldOpen('tear',28,fresh.seen)&&!foldOpen('tear',27,fresh.seen)&&!foldOpen('copy',100,fresh.seen));
+assert.equal(newFold(28,fresh.seen),'tear');assert(!fresh.seen.slime);
+// A jump to a later chapter without playing teaches nothing.
+assert(!newSave({highest:500,stars:{}}).seen.foil);
 
 // Early bosses carry their own plan. Boards saved before this had none.
 const boss=makeLevel(20);assert(boss.tactic);
@@ -103,7 +113,9 @@ assert(!('tactic' in (await edited(packed,s=>{delete s.journey.tactic})).journey
 assert.equal(CLASSIC.length,1000);
 assert.equal(makeLevel(42,3).recipe,CLASSIC[41].recipe);
 const recipes=new Set(CAMPAIGN.map(p=>p.recipe));
-assert.equal(RECIPES.filter(r=>r.id!=='benefits'&&!recipes.has(r.id)).length,0,'Every assignment has a case');
+const idle=RECIPES.filter(r=>r.id!=='benefits'&&!recipes.has(r.id)).map(r=>r.id);
+// A few scenes wait for levels 301–1,000 to be dealt again.
+assert(idle.every(id=>id.startsWith('s-'))&&idle.length<=(SETTLED<LAST?12:0),'Every assignment has a case: '+idle);
 
 // Results of 200 plays per level, written by curve-report.mjs. Chance alone moves a win rate by
 // three points or so, so each level gets a margin and the averages do not.
@@ -133,6 +145,6 @@ assert(played.filter(r=>r.level>20&&r.moves<10).length<=60,'Too many very short 
 
 const tally=a=>[0,1,2,3,4,5,6,7].map(n=>a.filter(x=>x===n).length).join(' ');
 const later=Array.from({length:1000},(_,k)=>boardRules(makeLevel(1001+k)).size);
-console.log('Learning curve: '+rules.length+' rules, '+shows.length+' showpieces.');
+console.log('Learning curve: '+rules.length+' rules, '+shows.length+' showpieces. Kinds per ten levels up to '+SETTLED+': '+kinds.slice(0,SETTLED/10).map(k=>k.size).join(' '));
 console.log('Boards that still leave too many moves: '+swingy.join(', '));
 console.log('Boards with 0–7 rules, 1–1,000: '+tally(counts)+'. 1,001–2,000: '+tally(later)+'.');

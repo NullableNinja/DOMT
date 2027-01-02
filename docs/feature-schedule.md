@@ -21,6 +21,8 @@ Ten or more features were open by level 6, and several cards carried two or thre
 
 ## After
 
+The levels were spread out again together with the board rules, so that the two never crowd each other. `featureLevels` in `dist/arrivals.mjs` wins over the level in `dist/schedule.mjs`. The whole plan is in `docs/arrivals.md`.
+
 | Level | Feature | Until then |
 |---|---|---|
 | 3 | Shuffle, no card. It is a labelled button | No button |
@@ -28,23 +30,23 @@ Ten or more features were open by level 6, and several cards carried two or thre
 | 13 | Punch clock on Home, with the time card | No stamps |
 | 19 | Coworker gauge and Staff | Hires wait and are named on the card |
 | 21 | Payday, no card. It is the next stop after the second boss | Rooms wait |
-| 29 | Case of the Week, at the top of Events | Nothing is collected. The save key is still `shredder` |
-| 36 | Super Confetti | Streak counts and the effect works, without labels |
-| 43 | HQ and Renovations | Repairs and coin finds wait |
-| 49 | Golden Paper | Kept quietly, count on the card |
+| 33 | Case of the Week, at the top of Events | Nothing is collected. The save key is still `shredder` |
+| 39 | Super Confetti | Streak counts and the effect works, without labels |
+| 46 | HQ and Renovations | Repairs and coin finds wait |
+| 66 | Golden Paper | Kept quietly, count on the card |
 | 57 | Bonus cases and stamps | Cases wait |
-| 64 | Gold seals | Pays quietly if earned, count on the card |
-| 72 | Trips, wardrobe, profile | Tiles say when they open |
-| 78 | After Hours, Night Mail, Misprints | Letters wait |
-| 86 | Case of the Day and errands | Tab says when it opens |
-| 93 | Redline's races | Tile says when it opens |
-| 102 | Weekly contests, under Weekly extras on Events | Tiles say when they open |
-| 109 | Extra shifts | Tab says when it opens |
-| 123 | Mini games | Row on Events says when it opens |
+| 78 | Gold seals | Pays quietly if earned, count on the card |
+| 88 | Trips, wardrobe, profile | Tiles say when they open |
+| 98 | After Hours, Night Mail, Misprints | Letters wait |
+| 107 | Case of the Day and errands | Tab says when it opens |
+| 113 | Redline's races | Tile says when it opens |
+| 122 | Weekly contests, under Weekly extras on Events | Tiles say when they open |
 | 129 | Weekly goals | Row on Events says when it opens |
+| 136 | Extra shifts | Tab says when it opens |
+| 146 | Mini games | Row on Events says when it opens |
 | 152 | Pets and folded gems. Every player gets this card once, however far along | No door on Staff. Gems are worked out from the save, so nothing is lost |
 
-Daily, races, events and shifts come last because their boards use rules from later levels. At level 24 a daily puzzle has 2.2 untaught rules on average, and 15% have none. At level 90 that is 0.75 and 62%. These figures use the campaign before its rules were spread out, so check them again after that change.
+Daily, races, events and shifts come last because their boards use rules from later levels. At level 24 a daily puzzle has 2.2 untaught rules on average, and 15% have none. At level 90 that is 0.75 and 62%. These figures use the campaign before its rules were spread out. Now a player with an untaught rule in the shared daily gets a fresh deal of a board from levels they have passed.
 
 ## How an introduction is timed
 
