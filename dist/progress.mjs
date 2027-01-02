@@ -12,6 +12,7 @@ import {NEW_CHAPTERS,BOSSES,COMP,officeStatus,EQUIPMENT} from './office.mjs';
 import {helpFor,onDuty,useSkill,chargeUp} from './crew.mjs';
 import {CLASSIC,CAMPAIGN_LENGTH} from './level-catalog.mjs';
 import {keepFolds,rememberFolds} from './curriculum.mjs';
+import {rankUp} from './ranks.mjs';
 import {makeLevel,suggest,move,bookFolds,REDEAL} from './engine.mjs';
 const memos=[
  ['Welcome to Lost & Found. Your first assignment is to find the rest of the office.','Pip dives into the returns bin and comes up wearing twelve identification badges.','Someone filed the fire exit under F. Something filed under F is smoking.'],
@@ -257,7 +258,7 @@ export function finishBoard(s,b,index=dayIndex()){
    s.highest=Math.max(s.highest,n+1);s.streak++;keepLongest(s);giveCup(s,b,index);countWin(s,b);
    if(b.boss!==null){
     b.unlocked=b.legacyRecruit||BOSSES[b.boss].recruit;
-    s.companions[b.unlocked]=(s.companions[b.unlocked]||0)+1;
+    s.companions[b.unlocked]=(s.companions[b.unlocked]||0)+1;rankUp(s,b.unlocked);
     if(b.legacyRecruit&&n<=CAMPAIGN_LENGTH)s.companions[BOSSES[(n/10-1)%BOSSES.length].recruit]??=1;
    }
    const run=straightWins(s);

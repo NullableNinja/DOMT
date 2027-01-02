@@ -57,3 +57,26 @@ Benefits, the Drawer and After Hours are gone. Everything in them moved to one o
 - A level is a level. “Filed” stays on the win screen only. The bonus stage and Today’s File keep their names.
 - Old links still work. `#benefits` and `#extras` open My things, and `#benefits/gold` and the like open that screen. Links to retired modes open Events.
 - To add something, give it a door in `dist/places.mjs` or a row in `dist/events-ui.mjs`, then a line here and in `places-test.mjs`.
+
+## Ranks you can see
+
+Beating the boss a coworker once was adds a rank. Every rank brings one small thing, never power. Each coworker is one row in `dist/ranks.mjs`, and `ranks-test.mjs` checks that none is missing.
+
+| Rank | Brings | Where |
+| ---: | --- | --- |
+| 2 | A line to say | The coworker's card |
+| 3 | A new color | Everywhere staff are drawn, and a choice on the card |
+| 4 | A pin | The portrait |
+| 5 | Three more lines | The card |
+| 6 | One more color | As rank 3 |
+| 7 | A bright portrait | On duty and on the card |
+| 8 | A gold frame | The portrait, and a gold badge in the list |
+| 9 and on | One more star | The frame |
+| 15, 25, 35 … | Another line, instead of the star | The card |
+| 20, 30, 40 … | Another pin, instead of the star | The portrait, the three newest |
+
+The Staff page says whose rank is next and at which level, the card what the last rank brought and what the next one brings, and the boss's sheet both in one line. A new color is put on when its rank is won. Coworkers ranked before this came out keep their first color until the player picks another. `save.crewLooks` holds the picked colors.
+
+## The title on My badge
+
+It is earned by playing and changes by itself: levels, bosses, wins in a row, weekly stories and pets each have a list in `dist/badge-titles.mjs`. The furthest one wins. It is worked out from the save, never stored, and it never goes down. The badge says what it was for, and the first choice under Job title says what comes next. Any other title a player picks stays.
