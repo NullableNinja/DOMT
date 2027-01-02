@@ -45,4 +45,4 @@ const HELP={
 export const helperArt=id=>HELP[id]?.()||'';
 export const coin=coinArt;
 // Stands in the newest storey of the map. Nothing when it is put away.
-export const deskTreasure=(id,n,note)=>id==='none'?'':'<button class="hm-treasure t-'+id+'" data-action="window" data-id="treasures" aria-label="'+note+', next to Pip. Change it in the shop">'+treasureArt(id,n)+'</button>';
+export const deskTreasure=(id,n,note,near=true)=>'<button class="hm-treasure t-'+id+'" data-action="window" data-id="treasures" aria-label="'+note+(near?', next to Pip':', on the map')+'. Change it in the shop">'+treasureArt(id,n)+'</button>';

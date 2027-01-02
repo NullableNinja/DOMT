@@ -3,10 +3,10 @@
    fit.mjs puts .cut on whatever scrolls for as long as more follows below. tools/check-dialogs.cjs checks every dialog. */
 /* ---- The soft edge ---- */
 #modal.cut:has(>.dk-dialog)::after{content:"";position:fixed;z-index:2;inset:auto 0 0;height:54px;background:linear-gradient(#1a112000,#1a1120e6 70%);pointer-events:none}
-#modal.cut:has(.dk-card>.dk-go,.rs-actions)::after{height:calc((116px + env(safe-area-inset-bottom))*var(--z,1));background:linear-gradient(#1a112000,#1a1120 34px)}
+#modal.cut:has(.dk-card>.dk-go,.rs-actions,.pc-sheet .ev-go)::after{height:calc((116px + env(safe-area-inset-bottom))*var(--z,1));background:linear-gradient(#1a112000,#1a1120 34px)}
 /* Results and full pages have a foot of their own. */
 #modal.cut:has(>.dk-dialog.sheet,>.dk-dialog.full)::after{content:none}
-@media(min-aspect-ratio:1/1) and (max-height:520px){#modal.cut:has(>.dk-dialog.sheet .dk-end)::after{content:"";height:34px}}
+@media(min-aspect-ratio:1/1) and (max-height:520px){#modal.cut:has(>.dk-dialog.sheet .dk-end)::after{content:"";height:22px}}
 #modal .sh-sheet.cut::after{content:"";display:block;position:sticky;z-index:2;bottom:-22px;height:46px;margin:-46px -18px 0;background:linear-gradient(#0000,var(--sheet) 75%);pointer-events:none}
 #modal .sh-sheet.cut:is(.counter-dialog,.rival-dialog,.brief-dialog)::after{bottom:0;margin-inline:0}
 #modal .sh-sheet.cut:has(>.sh-stick,.br-actions,.brief-actions,.rr-brief>.rr-btn:last-child)::after{content:none}
@@ -27,6 +27,16 @@ body[data-page=map] #app .topright>.currency{border:0}
 }
 #modal .sh-sheet.cut .rr-brief>.rr-btn:last-child::before{content:"";position:absolute;inset:auto -9px calc(100% + 8px);height:24px;background:linear-gradient(#ffeebf00,#ffeebf);pointer-events:none}
 .wc-foot::before{content:"";position:absolute;inset:auto 0 100%;height:20px;background:linear-gradient(#0000,#00000080);pointer-events:none}
+
+/* The way back to the levels stays in view on the punch clock, like on a level card. */
+#modal .pc-sheet .ev-go{position:sticky;bottom:14px;z-index:3}
+
+/* ---- A card just too tall for a tall phone ---- */
+@media(min-height:701px) and (max-aspect-ratio:1/1){
+ .dk-card.snug{gap:12px;padding-top:max(10px,env(safe-area-inset-top))}.dk-card.snug:not(.boss)>.dk-tab{margin-bottom:10px}
+ .snug>.dk-sheet{gap:10px;padding:16px 20px 14px}#modal .snug>.dk-sheet h2{font-size:28px}#modal .snug .dk-rule{font-size:17px;line-height:1.28}
+ .snug .dk-mini-wrap{width:min(170px,22svh)}.snug .dk-exhibit{min-height:110px}.snug .dk-tally{padding-top:10px}.snug .dk-suspect .creature{width:calc(25svh/var(--z,1));height:calc(25svh/var(--z,1))}
+}
 
 /* ---- Small phones, upright ---- */
 @media(max-height:700px) and (max-aspect-ratio:1/1){
@@ -62,8 +72,9 @@ body[data-page=map] #app .topright>.currency{border:0}
  .dk-card.boss:not(.rs-card)>.dk-suspect{grid-area:1/1/4/2;margin:34px 0 0}.dk-suspect .creature{width:calc(min(220px,58svh,30vw)/var(--z,1));height:calc(min(220px,58svh,30vw)/var(--z,1))}
  .dk-card.boss:not(.rs-card)>.dk-sheet{grid-area:1/2/3/3}.dk-card.boss:not(.rs-card)>.dk-go{grid-area:3/2}
  /* The picture is laid over the free side: a tall grid cell would add a gap for each row of words. */
- #modal .dk-card .dk-sheet:has(>:is(.dk-demo,.dk-exhibit,.cl-case):not(.fo-demo,.sk-trio,.px-demo)){min-height:150px;padding-left:calc(38% + 32px);align-content:center}.dk-sheet:has(>.dk-demo:not(.fo-demo,.px-demo)){min-height:calc(196px/var(--z,1))}
+ #modal .dk-card .dk-sheet:has(>:is(.dk-demo,.dk-exhibit,.cl-case):not(.fo-demo,.sk-trio,.px-demo)){min-height:150px;padding-left:calc(38% + 32px);align-content:center}#modal .dk-card .dk-sheet:has(>.dk-demo:not(.fo-demo,.px-demo)){min-height:224px}
  #modal .dk-card .dk-sheet>:is(.dk-demo,.dk-exhibit,.cl-case):not(.fo-demo,.sk-trio,.px-demo){position:absolute;left:14px;top:14px;bottom:14px;width:38%;height:auto;min-height:0;margin:0;align-content:center}
+ .in-card .dk-exhibit .folio-icon{font-size:calc(min(56px,8.4vw)/var(--z,1))}.in-card .dk-exhibit:not(.sk-trio){gap:10px}
  .dk-mini-wrap{width:calc(min(150px,36svh)/var(--z,1))}.dk-step{font-size:16px}.dk-step i{width:28px;height:28px;line-height:31px}.dk-steps{gap:6px 12px}
 }
 @media(min-aspect-ratio:1/1) and (max-height:345px){
@@ -72,7 +83,7 @@ body[data-page=map] #app .topright>.currency{border:0}
  #modal .dk-card .dk-go{bottom:6px;min-height:44px;font-size:20px;padding-top:4px}.dk-tally{padding-top:6px}.dk-tag b{font-size:20px}.dk-goal .goalicon{width:32px;height:32px}.dk-goal b{font-size:20px}
  .in-card .dk-exhibit.sk-trio .creature{width:58px}
  .dk-card.boss:not(.rs-card){grid-template-columns:minmax(0,.45fr) minmax(0,1fr);column-gap:12px}.dk-card>.dk-tab{font-size:17px}
- .dk-sheet:has(>.dk-demo:not(.fo-demo,.px-demo)){min-height:calc(160px/var(--z,1))}.dk-mini-wrap{width:calc(108px/var(--z,1))}.dk-demo{gap:8px}
+ #modal .dk-card .dk-sheet:has(>.dk-demo:not(.fo-demo,.px-demo)){min-height:calc(160px/var(--z,1))}.dk-mini-wrap{width:calc(108px/var(--z,1))}.dk-demo{gap:8px}
 }
 
 /* Bring along sideways: the picture beside the name, so that the button below stays in view. */
@@ -98,11 +109,18 @@ body[data-page=map] #app .topright>.currency{border:0}
 /* ---- Words with enough contrast ---- */
 .tb-duty>div>small{color:#fff3d6}
 .mp-stop:not(.boss) small i.on{color:#9a5a06}
-/* News of gems lands under the stars of a closed case, not on the middle one. */
-@media(max-aspect-ratio:1/1){body:has(.dk-closed) .fg-moment{top:min(33svh,230px)}}
-@media(min-aspect-ratio:1/1) and (max-height:520px){body:has(.dk-closed) .fg-moment{top:auto;bottom:8px;left:70%}}
+/* News of gems lands on the face of a beaten boss: no star, no word and no button is under it. */
+@media(max-aspect-ratio:1/1){body:has(.dk-closed) .fg-moment{top:max(96px,17svh)}.large body:has(.dk-closed) .fg-moment{top:max(78px,12.5svh)}}
+@media(min-aspect-ratio:1/1) and (max-height:520px){body:has(.dk-closed) .fg-moment{top:38svh;left:20vw}}
 /* ---- The smallest phones on their side: three tools in a row, so that the fifth is not cut off ---- */
 @media(min-aspect-ratio:1/1) and (max-height:365px){html:not(.large) .dk .dk-kit:has(.with-more) .dk-tools{grid-template-columns:repeat(3,minmax(0,1fr))}.dk .dk-kit:has(.with-more) .dk-tool{min-width:0;padding-inline:2px}}
 @media(min-aspect-ratio:1/1) and (max-height:345px){#modal .dk-end.win:not(:has(.pictured)){gap:5px;margin-top:34px;padding:34px 16px 9px}#modal .dk-end.win:not(:has(.pictured)) h2{font-size:25px}.dk-end.win:not(:has(.pictured)) .dk-said .creature{width:44px;height:44px}}
 /* The line about the weekly story may take two lines where it is narrow. */
 @media(min-aspect-ratio:1/1) and (max-height:345px){#modal .cw-line.short>span{white-space:normal}}
+@media(max-width:700px) and (max-height:520px) and (min-aspect-ratio:1/1){#modal .cw-line.short>span{white-space:normal;line-height:1.12}}
+/* Three buttons under a result on a narrow phone. */
+@media(max-width:430px){#modal .dk-actions:has(.pf-send){gap:8px}#modal .dk-actions:has(.pf-send) .dk-go{min-width:0;padding-inline:9px;gap:7px;font-size:23px}#modal .dk-actions:has(.pf-send) .dk-plain{min-width:58px;padding-inline:8px}}
+@media(max-width:350px){#modal .dk-actions:has(.pf-send) .dk-go{font-size:20px}}
+/* A high rank: the gold frame stays below the top of the screen, and the pins leave the corner to the close button. */
+.tb-card .tb-portrait.gold{margin-top:-34px}
+@media(max-width:440px){.tb-card .tb-portrait>.rk-pin+.rk-pin{right:auto;left:-14px}.tb-card .tb-portrait>.rk-pin+.rk-pin+.rk-pin{right:auto;left:-2px}}

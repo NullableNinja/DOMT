@@ -63,7 +63,7 @@ export function createBring(g){
     if(!again)g.start();
     if(!spots){g.toast('No room on this board. Nothing was used.');return true}
     for(const i of spots)document.querySelector('#board [data-i="'+i+'"]')?.classList.add('gifted');
-    g.sound('goal');g.buzz(15);
+    g.sound('gift');g.buzz(15);
     if(s.coins<coins)document.getElementById('announcer').textContent=coins-s.coins+' coins spent.';
    }else return false;
    return true;
