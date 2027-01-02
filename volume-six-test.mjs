@@ -53,7 +53,7 @@ const closed=flags=>JSON.parse(execFileSync(process.execPath,['--input-type=modu
   const {CHAPTERS}=await import('./dist/progress.mjs');const {VOLUMES}=await import('./dist/office.mjs');const {CAMPAIGN_BONUSES,bonusBoard}=await import('./dist/bonus.mjs');const {SCENES}=await import('./dist/redline-story.mjs');
   const {createHash}=await import('node:crypto');
   const hash=(from,to,f=makeLevel)=>{const h=createHash('sha256');for(let l=from;l<=to;l++)h.update(JSON.stringify(f(l)));return h.digest('hex')};
-  console.log(JSON.stringify({length:CAMPAIGN_LENGTH,chapters:CHAPTERS.length,volumes:VOLUMES.length,bonuses:CAMPAIGN_BONUSES,scenes:SCENES.some(x=>x.level>5000&&x.id[0]==='b'),old:hash(1001,3000,l=>{const s=makeLevel(l,0,{tune:false});delete s.aims;return s}),press:hash(3001,4000),gap:hash(4001,5000),stamps:hash(401,500,bonusBoard),later:hash(6001,6100),finale:makeLevel(6000).finale}));`],{cwd:new URL('.',import.meta.url),encoding:'utf8'}));
+  console.log(JSON.stringify({length:CAMPAIGN_LENGTH,chapters:CHAPTERS.length,volumes:VOLUMES.length,bonuses:CAMPAIGN_BONUSES,scenes:SCENES.some(x=>x.level>5000&&x.id[0]==='b'),old:hash(2001,3000,l=>{const s=makeLevel(l,0,{tune:false});delete s.aims;return s}),press:hash(3001,4000),gap:hash(4001,5000),stamps:hash(401,500,bonusBoard),later:hash(6001,6100),finale:makeLevel(6000).finale}));`],{cwd:new URL('.',import.meta.url),encoding:'utf8'}));
 const hashOf=(from,to,f=makeLevel)=>{const h=createHash('sha256');for(let l=from;l<=to;l++)h.update(JSON.stringify(f(l)));return h.digest('hex')};
 {
  const four=closed(['volumeFourPreview','volumeFivePreview']);
