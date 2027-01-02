@@ -5,9 +5,10 @@ import {lineOf} from './caseweek-story.mjs';
 import {coinArt} from './cashart.mjs';
 import {icon} from './book.mjs';
 import {rosette} from './benefits-ui.mjs';
+import {INK,LINE} from './outline.mjs';
 
 // Stickers on a 32 x 32 sheet. A cut shape is [path, fill]. A wire is [path, color, width].
-// Each is drawn three times, so it keeps a cream edge and a dark line on any piece.
+// Each is drawn twice, so it carries the same dark line as the pieces.
 const ART={
  clip:[['M12 21V10a4 4 0 0 1 8 0v13a6.5 6.5 0 0 1-13 0V11','#4f86d9',3.4]],
  milk:[['M9 12h14v16H9z','#fffdf3'],['M9 12l4-7h6l4 7z','#4f86d9'],['M9 18h14v6H9z','#4f86d9']],
@@ -22,11 +23,10 @@ const ART={
  button:[['M16 4a12 12 0 1 1 0 24 12 12 0 0 1 0-24z','#7d68c9'],['M11 11h4v4h-4zM17 11h4v4h-4zM11 17h4v4h-4zM17 17h4v4h-4z','#fffdf3']],
  bell:[['M6 22q0-13 10-13t10 13z','#ffc531'],['M4 22h24v5H4z','#d8343c'],['M14 5h4v4h-4z','#d8343c']]
 };
-const DARK='#2e1d2f';
 const draw3=(list,edge)=>list.map(([d,c,w])=>w?'<path d="'+d+'" fill="none" stroke="'+(edge?edge[0]:c)+'" stroke-width="'+(w+(edge?edge[1]:0))+'"/>':'<path d="'+d+'" fill="'+(edge?edge[0]:c)+'"'+(edge?' stroke="'+edge[0]+'" stroke-width="'+edge[1]+'"':'')+'/>').join('');
 export function itemArt(id){
  const list=ART[id]||ART.clip;
- return '<svg class="cw-item" viewBox="-2 -2 36 36" aria-hidden="true" stroke-linejoin="round" stroke-linecap="round">'+draw3(list,['#fff8ea',7.5])+draw3(list,[DARK,3])+draw3(list)+'</svg>';
+ return '<svg class="cw-item" viewBox="-2 -2 36 36" aria-hidden="true" stroke-linejoin="round" stroke-linecap="round">'+draw3(list,[INK,LINE*1.5])+draw3(list)+'</svg>';
 }
 export const ITEM_IDS=Object.keys(ART);
 const many=(story,n)=>n+' '+(n===1?story.one:story.many);
