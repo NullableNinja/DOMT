@@ -8,9 +8,31 @@ export const PACKS={
  soft:{name:'Soft',note:'Quiet wooden taps.'}
 };
 export const packOf=settings=>Object.hasOwn(PACKS,settings.soundPack||'')?settings.soundPack:'paper';
-// Steps above the base note as a cascade grows. It tops out instead of getting shrill.
-export const CLIMB=[0,2,4,7,9,12,14,16];
-const climb=chain=>Math.pow(2,CLIMB[Math.max(1,Math.min(CLIMB.length,chain))-1]/12);
+// A chain climbs five notes at a time. Which five depends on the music, so a chain is always
+// part of the tune: open is C D E G A, bright swaps the C for a B. docs/sound.md has the list.
+const SCALES={open:[0,2,4,7,9],bright:[2,4,7,9,11]};
+// The note each pack's plink is made on. Paper's is measured from the recording.
+export const NOTE={paper:79,arcade:72,soft:67};
+// Short high notes lose strength. This many dB for each semitone keeps a long chain as strong as a short one.
+const LIFT={paper:.06,arcade:.17,soft:.22};
+export const STEPS=8;
+const OFFICE={meadow:'bright',sky:'bright',guardian:'bright'};
+export const keyOf=(style='',theme='')=>style==='office'&&OFFICE[theme]||'open';
+const rateOf=(pack,midi)=>Math.pow(2,(midi-NOTE[pack])/12);
+// It starts at the pack's own note, or the next one up that fits, and tops out instead of getting shrill.
+export function climb(pack,chain=1,key='open'){
+ let midi=NOTE[pack],n=Math.max(1,Math.min(STEPS,chain));
+ for(;;midi++)if(SCALES[key].includes(midi%12)&&!--n)return rateOf(pack,midi);
+}
+// The cues that play notes of the scale. G and D are in both, so those two never clash.
+function tuned(pack,kind,chain,key){
+ const plink=(volume,rate,delay=0)=>['plink',volume,rate,delay],G=rateOf(pack,pack==='paper'?79:67),D=G*Math.pow(2,7/12);
+ switch(kind){
+  case 'match':{const rate=climb(pack,chain,key);return [plink(.46*Math.pow(10,LIFT[pack]*12*Math.log2(rate)/20),rate),...pack==='paper'?[['tap',.26,1.2]]:[]]}
+  case 'resolve':return [plink(.24,2*climb(pack,1,key))];
+  case 'done':return [['stamp',.83,.8],plink(.4,G,.13),plink(.44,D,.22)];
+ }
+}
 
 // Arcade: rounded square waves, so it is playful without the sting.
 const chip=[[1,1],[3,.26],[5,.1],[7,.04]],round=[[1,1],[2,.22],[3,.08]];
@@ -79,10 +101,8 @@ const shared={
  wind:['flutter',.7],portal:['flutter',.7],unfold:['unfold',.68],warning:['warning',.8],
  attack:['attack',.88],win:['win',.77],loss:['loss',.77],shuffle:['shuffle',.64],break:['tear',.55]
 };
-export function packCue(pack,kind,chain=1){
- if(!VOICES[pack])return null;
- if(kind==='match')return [['plink',.46,climb(chain)]];
- return shared[kind]&&[shared[kind]];
+export function packCue(pack,kind,chain=1,key='open'){
+ return tuned(pack,kind,chain,key)||(VOICES[pack]&&shared[kind]?[shared[kind]]:null);
 }
 // Measured so every pack lands at the loudness of the Paper files. See docs/sound.md.
 export const TRIM={
