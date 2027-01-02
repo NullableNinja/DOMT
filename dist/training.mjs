@@ -100,3 +100,11 @@ export function combinationRule(pair){
  if(pair.includes('bomb'))return p===q?'Two poppers burst in overlapping seven-by-seven patches.':'The popper sends rockets through three rows and three columns.';
  return 'The rockets clear a row and a column through the landing tile.';
 }
+// Two powers and every obstacle for trying out one fold.
+export function foldingBoard(k,pair=['plane','row']){
+ const s=makeLevel(10,0,{shape:'full-sheet',recipe:'first',boss:true});
+ Object.assign(s,{lab:true,practiceFold:k,pair,partner:0,charge:0,uses:0,moves:99,initialMoves:99,maxHP:1200,bossHP:1200});
+ for(const [i,p] of [[18,pair[0]],[19,pair[1]],[29,'col'],[43,'plane'],[46,'prism'],[12,'stamp'],[36,'kite'],[53,'fan'],[56,'crane']])s.tiles[i].p=p;
+ for(const [i,type] of [[9,'slime'],[10,'slime'],...[41,45,47].map(i=>[i,'foil'])])s.obstacles[i]={type,hp:OBSTACLES[type].hp,goal:false};
+ return s;
+}

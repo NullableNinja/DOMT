@@ -22,6 +22,7 @@ import {COMP,BOSSES,EQUIPMENT} from './office.mjs';
 import {skillOf} from './crew.mjs';
 import {SHIFTS,countFor} from './shifts.mjs';
 import {isMarked,ruleStart,isLate,validMarks} from './rulebook.mjs';
+import {need} from './volumes.mjs';
 import {recoverPayday,COIN_CAP} from './payday.mjs';
 import {PACKS} from './soundpacks.mjs';
 import {TUNES} from './band.mjs';
@@ -283,10 +284,14 @@ export function exportSave(save){
  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
 }
 export async function readSave(file){
+ let away=false;
  try{
   assert(file&&file.size>0&&file.size<=MAX);
   const raw=await file.text();
   assert(raw.length<=MAX);
-  return validate(JSON.parse(raw));
- }catch{throw new Error('Choose an intact DOMT backup under 4 MB.')}
+  const s=JSON.parse(raw);
+  // Its boards can only be checked with the rules of their own volumes.
+  await need(Math.max(1,...[s?.highest,...modes.map(m=>s?.[m]?.level)].filter(Number.isSafeInteger))).catch(e=>{away=true;throw e});
+  return validate(s);
+ }catch{throw Object.assign(new Error(away?'This save needs levels that are not on this device yet. Connect to the internet and try again.':'Choose an intact DOMT backup under 4 MB.'),{away})}
 }

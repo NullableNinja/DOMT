@@ -68,14 +68,13 @@ import {setEffect,celebrate,playPreviews} from './looks.mjs';
 import {deskTreasure} from './treasures.mjs';
 import {paydayIntro,paydayReceipt,shopContent} from './counter.mjs';
 import {concepts,afterConceptMove,conceptHint,conceptStatus,conceptMarks,conceptLabel} from './futures.mjs';
-import {isMarked,markWindow,markSpoken,markIcon,markStrip} from './rulebook.mjs';
-import {lumpArt} from './millroom.mjs';
+import {isMarked,lumpArt,markWindow,markSpoken,markIcon,markStrip} from './rulebook.mjs';
 import {planView} from './roadmap.mjs';
-import {trials,tests,newTrial,filterTrials,testRoom,rows,foldingBoard} from './testroom.mjs';
+import {trials,tests,newTrial,filterTrials,testRoom,rows,createWaiting,pageLevel,linkLevel,EVERYTHING} from './waiting.mjs';
 import {orderFor,assignments,trackOrder} from './orders.mjs';
 import {bossFor,VOLUMES} from './office.mjs';
 import {canShuffle,shuffleBoard,finale as spareMoves} from './engine.mjs';
-import {PACE} from './pace.mjs';
+import {paceOf} from './level-numbers.mjs';
 import {foldOpen,newFold} from './curriculum.mjs';
 import {foldDemo,playFoldDemo,FOLD_ICON} from './fold-art.mjs';
 import {firstFold,foldIcon,foldWait,foldRule,foldAsk,foldConfirms,foldEnds,foldSwipe,foldSay,foldRow,paintFold,guideFold,openFold,skipFold,notedFold,metFold} from './folds.mjs';
@@ -85,7 +84,7 @@ import {fileBonus,collection,stampDetail,stampGoal,stampArt,selectedStamp} from 
 import {COMP,DEPARTMENTS,departmentIndex,officeStatus} from './office.mjs';
 import {POWER_RULES,FOLDS,foldTargets,powerLesson} from './engine.mjs';
 import {gem,obstacleMarkup,guideIcon} from './art.mjs';
-import {combinationBoard,combinationRule,lessons,lesson,card,encounterKeys,school,machines} from './training.mjs';
+import {foldingBoard,combinationBoard,combinationRule,lessons,lesson,card,encounterKeys,school,machines} from './training.mjs';
 import {SHIFTS,countFor,shiftBoard,afterShiftMove,advanceShift,fileShift,shiftMenu,shiftTitle} from './shifts.mjs';
 import {headquarters,hotspot} from './hq.mjs';
 import {readSave,exportSave,encodeSave} from './transfer.mjs';
@@ -271,7 +270,7 @@ window.addEventListener('storage',e=>{
 });
 function persist(){
  if(applyingCloud)return;
- const saved=vault.store(save);saveWarning();
+ const saved=vault.store(save);saveWarning();waiting.ahead(save.highest);
  if(saved&&bootComplete&&!cloudPanel&&(save.mode!=='trial'||tab!=='play'||(save.trial?.weekEvent&&!save.trial.practiceWeek)))cloud?.changed();
  if($('coins')){
  const account=$('coins');
@@ -334,6 +333,7 @@ const NOTES=KEY+'-notes';
 let coaching=true,notes={},group='All',query='',statusFilter='all',roomScroll=0,visibleTests=[],sequence=[];
 try{notes=JSON.parse(localStorage.getItem(NOTES))||{}}catch{}
 function openRoom(){
+ if(waiting.bringTests(openRoom))return;
  const back=tab==='play'&&!!state()?.testId;
  if(!back)roomScroll=0;
  navigate('testroom');if(back)window.scrollTo(0,roomScroll);
@@ -347,6 +347,7 @@ function renderRoom(){
  $('main').innerHTML=testRoom(group,statusFilter,notes,coaching);$('query').value=query;drawRows();
 }
 function launchTest(id,direct=false){
+ if(waiting.bringTests(()=>launchTest(id,direct)))return;
  if(!tests.has(id))return;
  if(tab==='testroom'&&!visibleTests.some(t=>t.id===id)){group=tests.get(id).group;query='';statusFilter='all';visibleTests=filterTrials(group,query,statusFilter,notes);window.scrollTo(0,0)}
  if(tab==='testroom'){roomScroll=window.scrollY;sequence=visibleTests.map(t=>t.id)}
@@ -549,7 +550,9 @@ function creature(i,extra=''){
  const row=Math.floor(i%16/4);
  return '<span class="creature staff-sprite '+extra+'" data-sprite="'+i+'" style="--cx:'+(i%4)*100/3+'%;--cy:'+row*(i<16?100/3:100)+'%;--sheet:url('+(window.DOMTFiles?.(i<16?'staff.webp':'staff-b.webp')||(i<16?'staff.webp':'staff-b.webp'))+');--rows:'+(i<16?400:200)+'%" role="img" aria-label="'+COMP[i].name+'"></span>'
 }
+const waiting=createWaiting({say:toast,where:()=>tab});
 function begin(l,mode='journey',variant=0,options=null,assist=false){
+ if(waiting.bring(l,()=>begin(l,mode,variant,options,assist)))return;
  if(mode==='journey'&&save.stars[l])mode='replay';
  save.mode=mode;ballBefore=null;
  let b=makeLevel(l,variant,options||{});
@@ -714,6 +717,7 @@ function offerNews(){
  if(save.highest>=cardAt+3&&!offerIntro()&&!document.querySelector('.hm-recap')&&!offerSeason()&&!offerFind())offerSafe();
 }
 function navigate(next){
+ if(waiting.bring(pageLevel(next,{volume,setId,theaterId,bookVolume}),()=>navigate(next)))return;
  tab=next;selected=booster=down=null;hints=[];closeModal();render();window.scrollTo(0,0)
 }
 function initialize(){
@@ -1189,7 +1193,7 @@ function showGoals(initial=false){
   if(technique)preview.unshift('New fold · '+FOLDS[technique].name+'. '+FOLDS[technique].rule);
  }
  const end=s.status!=='playing';
- const duration=(!s.turn&&!s.lesson&&!s.lab&&!s.shift&&!s.bonus&&!s.custom&&!s.day&&PACE[s.level-1])?' · Est. '+(Math.round(PACE[s.level-1]/5)*5)+'s':'';
+ const duration=(!s.turn&&!s.lesson&&!s.lab&&!s.shift&&!s.bonus&&!s.custom&&!s.day&&paceOf(s.level))?' · Est. '+(Math.round(paceOf(s.level)/5)*5)+'s':'';
  const extra=s.testId?'':s.combinationDemo?combinationRule(s.pair):s.lesson?(s.followUp!=null?'Tap the marked power.':'Follow the marked swipe. Hold a tile to inspect it.'):s.practiceFold?FOLDS[s.practiceFold].rule:s.lab&&s.pair?.includes('plane')&&s.pair.some(p=>['row','col'].includes(p))?'Swipe the plane into the rocket. It will carry it to a target and fire down the best line.':s.opening?.pair?'Swipe the Rocket into the Popper. Their barrage cuts three rows and three columns.':s.opening&&save.settings.hints!==false?'Swipe the marked '+COLORS[s.tiles[s.opening.a].c]+' '+(s.opening.b-s.opening.a===1?'right':'down')+' to make a '+POWERS[s.opening.power]+'.':s.lab?'Swipe the two marked powers together. Practice has unlimited tools.':'';
  modal('<div class="brief"><div style="'+worldStyle(regionNum(s.level)-1)+'" class="brief-hero'+(boss?' guardian':'')+'"><div class="brief-title"><span class="cut-ribbon">'+head+'</span><h2>'+title+'</h2><div class="move-budget"><b>'+s.moves+'</b> move'+(s.moves===1?'':'s')+(s.turn?' left':'')+duration+'</div></div>'+creature(boss?BOSSES[s.boss].sprite:(s.partner||0),'brief-friend')+'</div>'+
  '<div class="mission-content">'+(boss&&!s.lab?'<blockquote>“'+bossFor(s).intro+'”</blockquote>':'')+(s.shift?'<p>'+SHIFTS[s.shift].rule+'</p>':'')+(save.mode==='challenge'?'<p>'+(isFile(s,s.day)?'Everybody has this file today. No tools, one free fold.':save.day.bonus||'')+'</p>':'')+'<h3 class="mission-caption">Level goals</h3><ul class="missions">'+goals.map(g=>goalRow(s,g)).join('')+'</ul>'+
@@ -2242,6 +2246,7 @@ function playPass(link){
  save.trial=b;save.mode='trial';openBoard();
 }
 function openTestLink(){
+ if(waiting.bring(linkLevel(location.hash),openTestLink)||/^#test(?:$|\/)/.test(location.hash)&&waiting.bringTests(openTestLink))return false;
  if(location.hash.startsWith('#file/')){
   if(busy){setTimeout(openTestLink,200);return false}
   const link=location.hash,race=save.trial?.weekEvent&&!save.trial.practiceWeek&&save.trial.status==='playing';
@@ -2336,7 +2341,7 @@ async function reviewSave(file){
   const candidate=await readSave(file);if(!$('saveFile'))return;
   pendingSave=candidate;
   modal('<h2>Load this save?</h2><div class="sh-swap"><span>Now<b>Level '+save.highest+'</b></span><i aria-hidden="true">→</i><span>Imported<b>Level '+candidate.highest+'</b></span></div><p>This replaces the current game on this browser. Your current file will be kept as the previous backup.</p><button class="primary" data-action="accept-import">Use imported save</button><button class="secondary" data-action="saves">Cancel</button>')
- }catch{toast('Could not read that save. No changes made.')}
+ }catch(e){toast(e.away?e.message:'Could not read that save. No changes made.')}
 }
 function reviewCopy(index){
  const candidate=vault.read(index);
@@ -2347,6 +2352,7 @@ function reviewCopy(index){
  modal('<h2>Restore level '+candidate.highest+'?</h2><div class="sh-swap"><span>Now<b>Level '+save.highest+'</b>'+save.coins+' coins</span><i aria-hidden="true">→</i><span>Copy<b>Level '+candidate.highest+'</b>'+(candidate.coins??0)+' coins</span></div><p>This replaces the whole game. We keep a copy of your current save before restoring.</p><button class="primary" data-action="accept-import">Restore this copy</button><button class="secondary" data-action="saves">Cancel</button>')
 }
 function chooseCheckpoint(){
+ if(waiting.bring(EVERYTHING,chooseCheckpoint))return;
  pendingSave=null;
  const start=Math.min(10000,save.highest+1);
  modal('<h2>Find your place</h2><p>Use this only if no copy survived. Choose a familiar world or enter a level ahead of '+save.highest+'. You can play earlier levels to earn their rewards.</p>'+

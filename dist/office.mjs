@@ -1,9 +1,5 @@
 import {staffLevels} from './arrivals.mjs';
-import {benefitsBooks,benefitsScenes} from './benefits-story.mjs';
-import {mailBooks,mailScenes} from './mail-story.mjs';
-import {pressBooks,pressScenes} from './press-story.mjs';
-import {trainBooks,trainScenes} from './train-story.mjs';
-import {millBooks,millScenes,quietBooks,quietScenes} from './mill-story.mjs';
+import {onVolume,TITLES,CAMPAIGN_LENGTH} from './volumes.mjs';
 // One branch per fifty levels. A chapter is ten cases, ending in an intervention.
 // Art ids are stable save ids: v1 players keep their original six co-workers.
 export const DEPARTMENTS=[
@@ -133,9 +129,8 @@ export const VOLUMES=[
  ...DEPARTMENTS.map(d=>d.name),
  'Rain Check','Small Change','Lunch Break','Sea of Paper','Low Battery','Last Call',
  'Cold Snap','Pay Day','Borrowed Time','Night Shift','Quiet Hours','The Seal',
- 'The Missing Day','Time Served',...benefitsBooks.map(([title])=>title),...mailBooks.map(([title])=>title),...pressBooks.map(([title])=>title),...trainBooks.map(([title])=>title)
+ 'The Missing Day','Time Served',...TITLES
 ];
-VOLUMES.push(...quietBooks(100-VOLUMES.length),...millBooks.map(([title])=>title));
 export const NEW_CHAPTERS=[];
 export function bossFor(s){
  const boss=BOSSES[s.boss],page=Math.floor((s.level-1)/10);
@@ -235,12 +230,22 @@ const missingDay=[
  ['Time Served','Pip lays the original case on the Auditor’s desk.','The mouse has sent a postcard from the park.','It shows a tiny boat sailing under an umbrella.','One day paid. One day taken. Shall we close the book?','Case 1,000 filed. Thursday is back. Pip takes the afternoon off. At the second desk, a new folder opens by itself.']
 ];
 let reviews=BOSSES.filter(b=>b.rival).length;
-const volumes=[...benefitsScenes,...mailScenes,...pressScenes,...trainScenes];
-volumes.push(...quietScenes(500-REGIONS.length-missingDay.length-volumes.length),...millScenes);
-for(const [name,intro,third,sixth,line,end] of missingDay.concat(volumes.map(c=>[c.name,c.intro,c.third,c.sixth,c.line,c.end]))){
- const page=REGIONS.length,d=DEPARTMENTS[Math.floor(page/5)%DEPARTMENTS.length];
- const chapter={intro,third,sixth,face:'“'+line+'”',end};
+const chapterOf=([name,intro,third,sixth,line,end],page)=>{
+ const d=DEPARTMENTS[Math.floor(page/5)%DEPARTMENTS.length],chapter={intro,third,sixth,face:'“'+line+'”',end};
  if(BOSSES[page%BOSSES.length].rival)chapter.review=++reviews;
- NEW_CHAPTERS.push(chapter);
- REGIONS.push({...d,name,landmark:d.name+' · '+name,department:d.name,desc:intro});
+ return [chapter,{...d,name,landmark:d.name+' · '+name,department:d.name,desc:intro}];
+};
+for(const row of missingDay){
+ const [chapter,region]=chapterOf(row,REGIONS.length);
+ NEW_CHAPTERS.push(chapter);REGIONS.push(region);
 }
+// Chapters of a volume that is still on its way have a plain page, and get their words when it arrives.
+const FIRST_NEW=REGIONS.length-NEW_CHAPTERS.length;
+while(REGIONS.length<CAMPAIGN_LENGTH/10){
+ const page=REGIONS.length,d=DEPARTMENTS[Math.floor(page/5)%DEPARTMENTS.length],name='World '+(page+1);
+ REGIONS.push({...d,name,landmark:name,department:d.name,desc:''});NEW_CHAPTERS.push({intro:'',third:'',sixth:'',face:'',end:''});
+}
+onVolume(({n,scenes=[]})=>scenes.forEach((c,k)=>{
+ const page=(n-1)*100+k,[chapter,region]=chapterOf([c.name,c.intro,c.third,c.sixth,c.line,c.end],page);
+ Object.assign(NEW_CHAPTERS[page-FIRST_NEW],chapter);Object.assign(REGIONS[page],region);
+}));

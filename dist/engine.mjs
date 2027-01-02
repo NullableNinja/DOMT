@@ -4,9 +4,9 @@ import {isMarked,ruleBook,attachMarks,settleMarks,startMarks,swapMarks,hitMarks,
 import {bossPlan,setList} from './curriculum.mjs';
 import {arrange} from './scenes.mjs';
 import {chooseMarks,reachable,styleOf,blockDamage} from './boss-aim.mjs';
-import {bossTune} from './boss-budgets.mjs';
+import {bossTune} from './level-numbers.mjs';
 import {FILE_SEED,FILE_SHEETS} from './today-sheets.mjs';
-import {SHAPES,SHAPE_BY_ID,RECIPES,RECIPE_BY_ID,chooseRecipe,chooseShape,recipeForLevel,endlessPage,longPage,CAMPAIGN,CLASSIC,CAMPAIGN_LENGTH,onLongFile} from './level-catalog.mjs';
+import {SHAPES,SHAPE_BY_ID,RECIPES,RECIPE_BY_ID,chooseRecipe,chooseShape,mustBeHere,recipeForLevel,endlessPage,longPage,CAMPAIGN,CLASSIC,CAMPAIGN_LENGTH,onLongFile} from './level-catalog.mjs';
 export {SHAPES,RECIPES,SHAPE_BY_ID,RECIPE_BY_ID,CAMPAIGN_LENGTH};
 export const COLORS=['Flame','Water','Lightning','Earth','Spirit','Air'];
 export const OBSTACLES={
@@ -268,6 +268,7 @@ export function makeLevel(level,variant=0,options={}){
  let boss=options.boss===false||options.recipe?null:level%10===0?Math.floor(level/10-1)%BOSSES.length:null;
  if(options.boss===true)boss=Math.max(0,Math.floor(level/10-1))%BOSSES.length;
  const journey=!options.shape&&!options.recipe&&options.boss===undefined;
+ if(journey&&!options.overtime)mustBeHere(level);
  // Overtime still uses its own v2.0 recipe stream, including its seeded tutorial.
  const plan=journey&&onLongFile(level)&&!variant&&!options.overtime?longPage(level):null;
  const postgame=plan&&(plan.tuned||options.deal)?plan:(journey&&(onLongFile(level)||options.overtime)?endlessPage(level,variant):null);

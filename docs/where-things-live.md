@@ -59,3 +59,4 @@ Benefits, the Drawer and After Hours are gone. Everything in them moved to one o
 - A level is a level. “Filed” stays on the win screen only. The bonus stage and Today’s File keep their names.
 - Old links still work. `#benefits` and `#extras` open My things, and `#benefits/gold` and the like open that screen. Links to retired modes open Events.
 - To add something, give it a door in `dist/places.mjs` or a row in `dist/events-ui.mjs`, then a line here and in `places-test.mjs`.
+- What the browser loads at the start, and what it fetches later, is in [volumes.md](volumes.md).
