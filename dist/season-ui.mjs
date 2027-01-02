@@ -3,7 +3,7 @@
 import {lineOf} from './caseweek-story.mjs';
 import {treasureArt} from './treasures.mjs';
 import {scrap,garland} from './season-art.mjs';
-import {keepId} from './season-data.mjs';
+import {keepId,SEASONS} from './season-data.mjs';
 import {using} from './spend.mjs';
 import {PAGES,KEEP_AT,ALL_NEW,current,showing,shelf,steps,view,unread,newSeasonPage,seasonNow} from './seasons.mjs';
 

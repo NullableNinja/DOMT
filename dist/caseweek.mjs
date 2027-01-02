@@ -133,16 +133,19 @@ export const caseView=(s,day=localDay())=>{
   prize:done?null:prizeFor(s,x.t,week,q+1,x),done,rose:x.r,w:x,rerun:isRerun(week)};
 };
 export const counting=s=>['journey','replay'].includes(s.mode)&&!!s.benefits?.case&&isOpen(s,'shredder');
+// What this board found this week. A board left open over Sunday night carries last week's count,
+// and that must not be shown as this week's.
+export const foundHere=(s,b,day=localDay())=>Math.min(b.clues||0,Math.floor(caseView(s,day).n/worth(b)));
 // Counts what a move did, straight away, so a loss or a closed tab keeps it. `tiles` is the board
 // before the move. Each frame learns where its items came out and the running total for the
 // counter. Returns the prizes just paid.
 export function collectItems(s,tiles,b,frames,day=localDay()){
  if(!counting(s)||b.custom)return [];
  const week=thisWeek(day),t=caseView(s,day).t;
- let got=0;
+ let got=0,had=foundHere(s,b,day);
  for(const f of frames){
   const spots=spotsIn(t,tiles,f);
-  if(spots.length){got+=spots.length;b.clues=(b.clues||0)+spots.length;f.items=spots;f.itemCount=b.clues}
+  if(spots.length){got+=spots.length;b.clues=had+got;f.items=spots;f.itemCount=b.clues}
   tiles=f.state?.tiles||tiles;
  }
  if(!got)return [];
@@ -152,8 +155,8 @@ export function collectItems(s,tiles,b,frames,day=localDay()){
 }
 // What one finished board added, for its win or loss sheet. Null when it found nothing.
 export function caseReceipt(s,b,day=localDay()){
- if(!b.clues||!counting(s))return null;
- const v=caseView(s,day),found=b.clues*worth(b),before=Math.max(0,v.n-found),was=Math.min(v.q,ranksAt(v.t,before));
+ if(!counting(s)||!foundHere(s,b,day))return null;
+ const v=caseView(s,day),found=foundHere(s,b,day)*worth(b),before=Math.max(0,v.n-found),was=Math.min(v.q,ranksAt(v.t,before));
  return {...v,before,found,double:worth(b)===2,was,ranks:Array.from({length:v.q-was},(_,i)=>was+1+i)};
 }
 // The week before this one, for one line on Monday. Everything it reached was paid as it came.

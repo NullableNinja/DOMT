@@ -20,7 +20,7 @@ assert.deepEqual([...seen].sort(),['castle','dino','dragon','duck','fountain']);
 for(let w=FIRST_WEEK;w<FIRST_WEEK+15;w++){const x=shapeOf(w);if(!x)continue;
  if(!x.egg)assert.equal(x.parts.length,TOP,x.id);
  const art=Array.from({length:TOP+1},(_,q)=>shapeArt(x,q));
- art.forEach((a,q)=>{assert.ok(!/undefined|NaN|\bid=/.test(a),x.id+' '+q);assert.equal(a,shapeArt(x,q));assert.ok(a.length<30000);assert.ok(shapeSays(x,q).length<90);if(q){assert.notEqual(a,art[q-1],x.id+' rank '+q);assert.ok(shapeStep(x,q))}});
+ art.forEach((a,q)=>{assert.ok(!/undefined|NaN|\bid=/.test(a),x.id+' '+q);assert.equal(a,shapeArt(x,q));assert.ok(a.length<40000);assert.ok(shapeSays(x,q).length<90);if(q){assert.notEqual(a,art[q-1],x.id+' rank '+q);assert.ok(shapeStep(x,q))}});
  assert.equal(shapeArt(x,TOP+5),art[TOP]);assert.equal(shapeStep(x,TOP+1),'');assert.ok(!/undefined|NaN/.test(shapePanel(x,TOP+5)));
  const s={benefits:{case:{weeks:{},roses:0}}},p=prizeFor(s,0,w,KEEP_RANK);assert.equal(p.id,x.egg?'k-'+x.id:'k-sparks');
 }

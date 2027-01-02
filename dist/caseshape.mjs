@@ -101,7 +101,8 @@ const BUILDS={
 };
 function buildScene(kind,q){
  const parts=BUILDS[kind].parts;
- return parts.slice(0,Math.min(q,TOP)).map((art,i)=>'<g class="sh-new" data-r="'+(i+1)+'">'+art+'</g>').join('')+(q<TOP?'<g class="sh-ghost">'+parts[q]+'</g>':'');
+ // The whole thing shows faintly from the first day, so it is clear what it will be.
+ return (q<TOP?'<g class="sh-plan">'+parts.slice(0,15).join('')+'</g>':'')+parts.slice(0,Math.min(q,TOP)).map((art,i)=>'<g class="sh-new" data-r="'+(i+1)+'">'+art+'</g>').join('')+(q<TOP?'<g class="sh-ghost">'+parts[q]+'</g>':'');
 }
 
 /* ---- Which week wears what ---- */
@@ -121,7 +122,7 @@ export const HATCHED=ORDER.flatMap(id=>[{id:'k-'+id,name:EGGS[id].tag,note:EGGS[
 export const shapeKeep=(week,gold)=>{const x=shapeOf(week);return x?.egg?'k-'+x.id+(gold?'-gold':''):null};
 export const littleArt=id=>'<g transform="translate(50 80) scale(.62)">'+LITTLE[id]()+'</g>';
 // What one rank did, in a few words for the result sheet.
-export const shapeStep=(x,q)=>!x||q>TOP?'':x.egg?(q<KEEP_RANK?'The egg cracked':q===KEEP_RANK?'It hatched!':q===GOLD_RANK?'It has a crown now':'It grew'):q===TOP?'Finished!':'A new piece';
+export const shapeStep=(x,q)=>!x||q>TOP?'':x.egg?(q<KEEP_RANK?'The egg cracked.':q===KEEP_RANK?'It hatched!':q===GOLD_RANK?'It has a crown now.':'It grew.'):q===TOP?'Finished!':'A new piece.';
 export const shapeSays=(x,q)=>x.egg?q<1?x.intro:q<KEEP_RANK?(KEEP_RANK-q===1?'One more rank and it hatches.':KEEP_RANK-q+' more ranks and it hatches.'):q<TOP?'Every rank helps '+x.name+' grow.':'Fully grown. Mostly.':q<1?x.intro:q<TOP?q+' of '+TOP+' pieces of '+x.name+(q===1?' is up.':' are up.'):x.name[0].toUpperCase()+x.name.slice(1)+' is finished.';
 export const shapeArt=(x,q)=>'<svg class="sh-art'+(x.egg?' egg':'')+'" viewBox="0 0 320 192" aria-hidden="true">'+(x.egg?eggScene(x.id,q):buildScene(x.id,q))+'</svg>';
 export const shapePanel=(x,q)=>'<div class="sh-scene" data-shape="'+x.id+'">'+shapeArt(x,q)+'</div><p class="sh-says">'+shapeSays(x,q)+'</p>';

@@ -1,6 +1,6 @@
 // Everything the Case of the Week shows: the item art, the counter on the board, one line
 // on the result sheet and one card on the Events page. The rules are in caseweek.mjs.
-import {caseView,caseReceipt,counting,lastWeek,nextRose,prizeFor,prizeName,storyAt,thisWeek} from './caseweek.mjs';
+import {foundHere,caseView,caseReceipt,counting,lastWeek,nextRose,prizeFor,prizeName,storyAt,thisWeek} from './caseweek.mjs';
 import {shapePanel,shapeStep,playShape} from './caseshape.mjs';
 import {TOP,KEEP_RANK,GOLD_RANK,needOf,keepId} from './caseladder.mjs';
 import {treasureArt,helperArt} from './treasures.mjs';
@@ -76,7 +76,7 @@ export function caseNote(s,b){
  return counting(s)&&!b.custom&&!v.n&&!b.turn?'<b>'+v.source.do+'</b> to find '+v.story.many+' for the Case of the Week.':'';
 }
 // The counter stays hidden until this board's first item is found.
-export const caseCounter=(s,b)=>b.clues||counting(s)&&!b.custom?'<span class="cw-count" id="clues"'+(b.clues?'':' hidden')+' aria-label="'+many(caseView(s).story,b.clues||0)+' found">'+itemArt(caseView(s).story.id)+'<b>'+(b.clues||0)+'</b></span>':'';
+export const caseCounter=(s,b,n=foundHere(s,b))=>n||counting(s)&&!b.custom?'<span class="cw-count" id="clues"'+(n?'':' hidden')+' aria-label="'+many(caseView(s).story,n)+' found">'+itemArt(caseView(s).story.id)+'<b>'+n+'</b></span>':'';
 export function bumpCounter(el,n,s){
  if(!el)return;
  el.hidden=false;el.querySelector('b').textContent=n;el.setAttribute('aria-label',many(caseView(s).story,n)+' found');
@@ -103,7 +103,7 @@ export function pageTold(s,b,day){
 export function caseLine(s,b,how='',day){
  const v=caseReceipt(s,b,day);if(!v)return '';
  const told=pageTold(s,b,day),page=newPages(v).at(-1),up=v.ranks.length,paid=up?' <em>'+prizes(s,v)+'</em>':'';
- const words=told>=0?spoken(v.story,told):page!==undefined?atPrinter(page):'',step=up?shapeStep(v.shape,v.q):'',rank=up?'<b>Rank '+v.q+'!</b>'+(step?' '+step+'.':''):'';
+ const words=told>=0?spoken(v.story,told):page!==undefined?atPrinter(page):'',step=up?shapeStep(v.shape,v.q):'',rank=up?'<b>Rank '+v.q+'!</b>'+(step?' '+step:''):'';
  const art='<span class="cw-art" aria-hidden="true">'+itemArt(v.story.id)+'</span>',found='<b>+'+many(v.story,v.found)+'</b>';
  const says='<span class="sr-only"> '+toNext(v)+'.</span>';
  if(how==='short')return '<p class="cw-line short">'+art+'<span>'+(up?rank+paid:found+(v.done?'':' · '+fmt(v.n)+' of '+fmt(v.need)))+says+'</span>'+(v.done?'':'<span class="cw-next" aria-hidden="true">'+prizeArt(s,v,v.prize)+'</span>')+'</p>';
