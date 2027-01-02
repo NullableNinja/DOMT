@@ -1346,7 +1346,8 @@ function goalArt(s,g){
  const file=save.mode+s.level;
  if(type)lastGoalArt={file,type};else if(lastGoalArt?.file===file)type=lastGoalArt.type;
  switch(g.kind){
-  case 'concept':{const i=isMarked(s)?markIcon(s):s.concept.spots[0];return markStrip(s)||'<span class="cell fastener-art">'+(s.tiles[i]?.pulp?lumpArt(s.tiles[i].pulp):gem(s.tiles[i]?.c||0))+conceptMarks(s,i)+'</span>'}
+  // A row of tickets shows the next one to punch. The first has its tick while others are still open.
+  case 'concept':{const i=isMarked(s)?markIcon(s):s.concept.spots[s.concept.id==='ticket'?Math.min(g.done,g.total-1):0];return markStrip(s)||'<span class="cell fastener-art">'+(s.tiles[i]?.pulp?lumpArt(s.tiles[i].pulp):gem(s.tiles[i]?.c||0))+conceptMarks(s,i)+'</span>'}
   case 'mix':return gem(s.tiles[18]?.c||0,s.pair[0]);
   case 'fire':return gem(0,g.power);
   case 'color':return gem(g.c);

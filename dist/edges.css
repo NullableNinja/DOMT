@@ -528,6 +528,9 @@ body[data-page=map] #app .topright>.pp-me{box-shadow:0 3px 0 #140c19,0 0 0 2px #
 #modal .gr-two button:active{box-shadow:0 1px 0 var(--sund),0 0 0 var(--ink-w) var(--ink-line),0 1px 0 var(--ink-w) var(--ink-line)}
 #modal .gr-end{box-shadow:none}
 .gr-moon{box-shadow:inset -14px -6px 0 0 #ffe09a}
+@media(min-aspect-ratio:1/1) and (max-height:520px) and (max-width:735px){
+.dk .dk-crew.fo-say{box-shadow:0 3px 0 #cdb787,0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line)}
+}
 .cw-moment{box-shadow:0 0 0 var(--ink-w) var(--ink-line),0 4px 0 #cdb787,0 4px 0 var(--ink-w) var(--ink-line),0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line)}
 .cw-stub{box-shadow:none}
 .cw-moment strong{box-shadow:none}
