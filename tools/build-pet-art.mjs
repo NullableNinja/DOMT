@@ -50,6 +50,9 @@ for(const key of pick){
  write(parts,at('dist/pet-'+key+'-parts.webp'),'-alpha','off','-resize','576x384!','-strip','-define','webp:lossless=true','-define','webp:method=6');
  // The label in the address changes with the picture, so a phone fetches a redrawn pet once.
  sheets[key].v=createHash('sha256').update(readFileSync(at('dist/pet-'+key+'.webp'))).update(readFileSync(at('dist/pet-'+key+'-parts.webp'))).digest('hex').slice(0,8);
+ // The outline of the first pose, shown as a cut-out until the picture is there.
+ const cut=run(['-size',W+'x'+H,'-depth','8','rgba:-','-crop','384x384+0+0','+repage','-channel','RGB','-evaluate','set','0','+channel','-resize','72x72','-strip','-define','webp:alpha-quality=60','-quality','10','webp:-'],{input:Buffer.from(px.buffer)});
+ sheets[key].cut='data:image/webp;base64,'+cut.toString('base64');
  console.log(key+' · '+[key,key+'-parts'].map(f=>Math.round(statSync(at('dist/pet-'+f+'.webp')).size/1024)+' KB').join(' + ')+(info.main||info.pins?'':' · colours found: '+findHues(px).map(c=>c.map(v=>v.toFixed(2))).join(' and ')));
  const look=process.argv.indexOf('--look');
  if(look>0)PAPERS.forEach((p,i)=>write(recolour(px,parts,W,H,sheets[key],i,i%PATTERNS.length),process.argv[look+1]+'/'+key+'-'+p.name.replace(' ','-')+'.png'));

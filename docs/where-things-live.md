@@ -5,7 +5,8 @@ Benefits, the Drawer and After Hours are gone. Everything in them moved to one o
 - **Map** is the storybook itself: levels, bonus stages, Paydays and Play.
 - **Events** is this week's story and what is new today.
 - **HQ** is everything you own. It has two sides, Rooms and My things.
-- **Staff** is people, pets and trips. Folded gems are shown only on the pet pages.
+- **Staff** is people and trips.
+- **Pets** is a room with the pets in it, and the ones still looking for a home. The tab appears with the pets card, at level 154. Folded gems are shown only here.
 - **Settings** is help, practice and the save.
 
 | Thing | Before | Now |

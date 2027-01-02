@@ -39,7 +39,7 @@ Ten or more features were open by level 6, and several cards carried two or thre
 | 119 | Gold seals | No, the level card states the extra goal | Pays quietly if earned |
 | 122 | Trips, wardrobe, profile | Yes | Tiles say when they open |
 | 136 | Night Mail, Misprints | Yes | Letters wait |
-| 154 | Pets and folded gems. Every player gets this card once, however far along | Yes | No door on Staff. Gems are worked out from the save, so nothing is lost |
+| 154 | Pets and folded gems. Every player gets this card once, however far along | Yes | The Pets tab is not in the bar before this. Gems are worked out from the save, so nothing is lost |
 
 The first 100 levels have eleven features and five cards, 14 or more levels apart. After that a card comes every 14 levels or more, until pets. They used to have 15 features and 13 cards. Nobody loses a feature they already had: an opened one stays in `save.schedule.open`.
 

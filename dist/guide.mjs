@@ -1,6 +1,7 @@
 // What everything on the level screen is called and does, in one sentence each.
 // The callout, the press-and-hold tag and "What's on this board" all read from here.
 // tags.mjs puts it on screen.
+import {company,friendship} from './pets.mjs';
 import {isOpen} from './schedule.mjs';
 import {gem,guideIcon} from './art.mjs';
 import {coinArt} from './cashart.mjs';
@@ -75,13 +76,13 @@ export function boardSheet(s,b){
 /* ---- The rest of the screen ---- */
 const badge=n=>n==='∞'?' Practice has no limit.':n===0?' You have none left.':' The number is how many you have.';
 // `tools` are the desk tools with their descriptions. Null when there is nothing to say.
-export const HOLDS='.sc-ball,.dk-mate,.dk-tool,.dk-hint:not(.dk-open,.dk-shut),.dk-more,.dk-purse,.cw-count,.dk-score,.moves,.targets,.board-info';
-export function controlInfo(el,s,b,{tools=[],mate='',practice=false}={}){
+export const HOLDS='.sc-ball,.dk-mate,.dk-tool,.dk-hint:not(.dk-open,.dk-shut),.dk-more,.dk-purse,.cw-count,.pz-pal,.dk-score,.moves,.targets,.board-info';
+export function controlInfo(el,s,b,{tools=[],practice=false}={}){
  const is=x=>el.matches(x),a=el.dataset.action;
  if(is('.sc-ball')){const n=litTiles(s);return {name:'Win streak',text:n>=10?'Super Confetti is on. Keep winning new levels to keep it.':'The number is your wins in a row: 5 start you with a Rocket, 10 bring Super Confetti.',art:ballArt(n)}}
  if(is('.dk-mate')){
   const [name,id,need]=GIFTS[b.partner||0],tool=tools.find(x=>x.id===id);
-  return {name,text:(mate||COMP[b.partner||0].name)+'’s skill. Clear '+need+' pieces to fill the bar, then tap and pick a spot: '+(tool?.desc||'a free tool.').replace(/^./,c=>c.toLowerCase())};
+  return {name,text:COMP[b.partner||0].name+'’s skill. Clear '+need+' pieces to fill the bar, then tap and pick a spot: '+(tool?.desc||'a free tool.').replace(/^./,c=>c.toLowerCase())};
  }
  if(a==='boost'){const t=tools.find(x=>x.id===el.dataset.boost);return t&&{name:t.name,text:t.desc+' Costs no move.'+badge(practice?'∞':s.boosts[t.id]||0)}}
  if(a==='shuffle')return {name:'Shuffle',text:'Mixes up the loose pieces. Free, once a level.'};
@@ -91,6 +92,7 @@ export function controlInfo(el,s,b,{tools=[],mate='',practice=false}={}){
  if(a==='more-moves')return {name:'More moves',text:'Buys '+MOVE_PACK+' more moves for this level. The small number is the price.'};
  if(is('.dk-purse'))return {name:'Coins found',text:'From the coin pieces here. Win the level to keep them.',art:coinArt()};
  if(is('.cw-count')){const v=caseView(s);return {name:cap(v.story.many),text:'Found on this level. You have '+Math.min(v.n,v.total)+' of '+v.total+' for this week’s story.',art:itemArt(v.story.id)}}
+ if(is('.pz-pal')){const p=company(s);return p&&{name:p.name,text:friendship(s,p.id)+'. Keeps you company and never changes a level. Tap to say hello.'}}
  if(is('.dk-score'))return {name:'Score',text:'Bigger matches and chains score more. Your best one is kept.'};
  if(is('.moves'))return {name:'Moves',text:'Swaps you have left. Finish with some to spare for more stars.'};
  if(is('.targets'))return b.boss!==null?{name:BOSSES[b.boss].name,text:'Every piece you clear does damage. Next attack: '+attackText(b)}:{name:'Level goals',text:'Finish these before your moves run out. Tap for details.'};
