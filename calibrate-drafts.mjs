@@ -18,6 +18,7 @@
 // 50199 by the first check, 300000 to 300199 by the second. HOLD=n takes n to n+2199, and
 // 100000 and 500000 are used.
 // PLAIN=1 leaves out the boards with this volume’s own two rules, and PLAIN=0 plays only those.
+// Neither plays bosses. Those have bases already, and tune-bosses.mjs does the rest.
 // LIST=1 only says which cases a run would play.
 import './drafts-preview.mjs';
 import {Worker,isMainThread,parentPort,workerData} from 'node:worker_threads';
@@ -256,7 +257,7 @@ if(isMainThread&&/calibrate-drafts/.test(process.argv[1])){
  const sample=[...[0,250,500].flatMap(d=>[1,2,4,7,9,10].map(k=>6000+d+k)),
  ...Array.from({length:76},(_,k)=>6011+k*13)];
  const wanted=process.env.SAMPLE?[...new Set(sample)]:process.env.LEVELS?.split(',').map(Number)||Array.from({length:last-first+1},(_,k)=>+first+k);
- if(process.env.PLAIN)for(let k=wanted.length-1;k>=0;k--)if(['tracing','behind'].includes(CAMPAIGN[wanted[k]-1].fastener)===(process.env.PLAIN==='1'))wanted.splice(k,1);
+ if(process.env.PLAIN)for(let k=wanted.length-1;k>=0;k--)if(['tracing','behind'].includes(CAMPAIGN[wanted[k]-1].fastener)===(process.env.PLAIN==='1')||wanted[k]%10===0)wanted.splice(k,1);
  // Safe means inside the band for the check players alone, and well inside it for the tuning and check
  // players together. A case dealt again or given other moves since that check is not safe.
  const seen=new Map(process.env.CHECKED?readFileSync(process.env.CHECKED,'utf8').trim().split('\n').map(t=>JSON.parse(t)).map(r=>[r.level,r]):[]);
