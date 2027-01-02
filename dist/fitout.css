@@ -80,8 +80,7 @@
 .ft-shower i{position:absolute;top:0;width:8px;height:14px;opacity:0;clip-path:polygon(0 0,100% 20%,86% 100%,0 76%)}
 
 /* ---- The list of floors ---- */
-#modal .ft-dialog{display:flex;flex-direction:column;overflow:hidden}
-.ft-list{display:grid;gap:10px;min-height:0}.ft-list>div{display:grid;grid-auto-rows:max-content;gap:7px;max-height:min(62svh,520px);margin:0 -4px;padding:3px 4px 8px;overflow:auto;overscroll-behavior:contain}
+.ft-list{display:grid;gap:10px;min-height:0}.ft-list>div{display:grid;grid-auto-rows:max-content;gap:7px;margin:0 -4px;padding:3px 4px 8px}
 #modal .ft-list button{display:grid;grid-template-columns:38px minmax(0,1fr) auto;align-items:center;gap:8px;width:100%;height:auto;max-height:none;min-height:50px;margin:0;padding:7px 10px 6px 4px;border-radius:9px;background:var(--sheet2);color:var(--dye);box-shadow:none;text-align:left}
 #modal .ft-list [aria-current]{background:var(--sun)}
 .ft-list button>b{font:800 20px/1 var(--title-font);text-align:center}.ft-list button>span{font:800 16px/1.15 var(--copy-font)}.ft-list small{display:block;font:700 13px/1.2 var(--copy-font);color:var(--dye2)}
