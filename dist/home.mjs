@@ -20,6 +20,7 @@ import {nextSpot,canPay,spotState} from './fitout.mjs';
 import {spotFace} from './hq-door.mjs';
 import {rowTag} from './streak-ui.mjs';
 import {shownRow} from './streak.mjs';
+import {packPrompt} from './cards-ui.mjs';
 
 // The first three levels are only the office, Pip and Play.
 export const firstDays=save=>save.highest<4;
@@ -53,6 +54,9 @@ export function nudges(save,draw=()=>''){
  // The season's page comes after the week's own.
  const thread=perks&&seasonPrompt(save);
  if(thread)out.splice(page?out.findIndex(x=>x.includes('data-due="page"'))+1:0,0,due('season',thread.art,thread.name,'A new page to read','data-action="season" data-id="'+thread.index+'"'));
+ // A card pack can wait, so everything else comes first.
+ const pack=packPrompt(save);
+ if(pack)out.push(due('pack',pack.art,pack.name,pack.note,'data-action="cards-open"'));
  return out;
 }
 const mapIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 7l4-4 4 4M8 17l4 4 4-4M12 3v18"/></svg>';
@@ -68,8 +72,8 @@ export function homeView(save,draw,{clock='',mark='',cup='',tag=''}={}){
  if(half)mark='';
  return '<section class="hm'+(fresh?' fresh':'')+(!side&&shownRow(save)?' has-row':'')+'"><h1 class="sr-only">Level '+count(level)+'. World '+count(worldOf(level)+1)+'</h1>'+mapShell()+
   (!fresh?'<button class="mp-where" data-action="map-worlds" aria-label="Jump to another world">'+mapIcon+'<b><i>World </i><span>'+count(worldOf(level)+1)+'</span></b></button>':'')+
-  '<div class="hm-front"><button class="mp-back off" data-action="map-here">Back to '+(side?x.kind==='payday'?'Payday':'the bonus':count(level))+'</button>'+
+  '<div class="hm-front"><button class="mp-back off" data-action="map-here">Back to '+(side?x.kind==='payday'?'Payday':x.rush?'Rush Hour':'the bonus':count(level))+'</button>'+
   (level===1?'<p class="hm-note">Welcome to Lost &amp; Found. Help me find the rest of the office.</p>':'<div class="hm-slot">'+(mark||'<div data-slot="clock">'+clock+'</div>'+now)+'</div>')+
-  (cup?'<div class="hm-go">':'')+'<button class="hm-play" data-action="'+(side?'path-next':'map-level')+'" data-level="'+level+'"><span>'+(side?(x.playing?'Continue ':'Play ')+(x.kind==='payday'?'Payday':'bonus'):(cont?'Continue':'Play')+' level '+count(level))+'</span>'+(side?'':rowTag(save))+'</button>'+(cup?cup+'</div>':'')+skipLine(x)+
+  (cup?'<div class="hm-go">':'')+'<button class="hm-play" data-action="'+(side?'path-next':'map-level')+'" data-level="'+level+'"><span>'+(side?(x.playing?'Continue ':'Play ')+(x.kind==='payday'?'Payday':x.rush?'Rush Hour':'bonus'):(cont?'Continue':'Play')+' level '+count(level))+'</span>'+(side?'':rowTag(save))+'</button>'+(cup?cup+'</div>':'')+skipLine(x)+
   (fresh?'<p class="hm-hint">The rest of the office opens up as you go.</p>':'')+'</div></section>';
 }

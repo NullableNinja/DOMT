@@ -14,6 +14,8 @@ import {staffSummary,dressedPip} from './staffbenefits.mjs';
 import {rosette} from './benefits-ui.mjs';
 import {scrapNote} from './scrapbook.mjs';
 import {HEART} from './favorites.mjs';
+import {cardsNote} from './cards-ui.mjs';
+import {packs,prizesReady,countOf,shownBook} from './cards.mjs';
 
 // The tab that lights up for each page.
 const INSIDE={map:['play','today'],daily:['events'],hq:['things','scrapbook','pictures','medals','storybook','issues','showtime','collection','set','album','mail','prints'],companions:[],pets:['pet']};
@@ -36,7 +38,7 @@ export function thingsPage(s,draw){
   door(s,{action:'chapters',art:icon(0),name:'Storybook',note:'The story so far'})+
   door(s,{action:'pictures',art:icon(2),name:'Finished pictures',note:pictures?comma(pictures)+' finished':'Beat a boss to finish one'})+
   door(s,{action:'scrapbook',feature:'scrapbook',art:'<span class="fv-still">'+HEART+'</span>',name:'Scrapbook',note:scrapNote(s)})+
-  door(s,{action:'collection',feature:'gold',art:'<span class="eb-foil">'+gem(0)+'<i></i></span>',name:'Collection',note:reward?'Reward to collect!':comma(ownedItems(s).size)+' found',ready:!!reward})+
+  door(s,{action:'collection',feature:s.cards?'':'gold',art:'<span class="eb-foil">'+gem(0)+'<i></i></span>',name:'Collection',note:cardsNote(s)||(reward?'Reward to collect!':isOpen(s,'gold')?comma(ownedItems(s).size)+' found':countOf(s,shownBook(s).id)+' cards'),ready:!!(reward||packs(s)||prizesReady(s))})+
   door(s,{action:'album',feature:'stamps',art:stampArt(1,1),name:'Stamps',note:stamps+(stamps===1?' stamp':' stamps')})+
   door(s,{action:'eb-open',attrs:'data-view="shredder" data-demo="0"',feature:'shredder',art:rosette(s.benefits.pin??0),name:'Rosettes',note:of(dies.filter((_,i)=>hasDie(s.benefits,i)).length,dies.length)+' earned'})+
   door(s,{action:'eb-open',attrs:'data-view="wardrobe" data-demo="0"',feature:'trips',art:dressedPip(s,draw),name:'Pip’s wardrobe',note:staffSummary(s).wardrobe})+

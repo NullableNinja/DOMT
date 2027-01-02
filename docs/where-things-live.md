@@ -29,12 +29,14 @@ Benefits, the Drawer and After Hours are gone. Everything in them moved to one o
 | Season of the month | New, from February 2027 | The look of the map, and a row in Events under the weekly story |
 | Past seasons | New | Storybook, last page, under the back issues |
 | Golden Paper | Benefits | HQ, My things, Collection |
+| Card packs | New | HQ, My things, Collection, at the top. A waiting pack is also above Play |
 | Collection | Drawer | HQ, My things |
 | Storybook | Drawer, After Hours and HQ | HQ, My things. Before HQ opens, the world list on the map has it |
 | Sample pop-ups and sample book | After Hours | Storybook, last page |
 | Finished pictures | Could not be opened | HQ, My things |
 | Medals | Storybook and Collection | HQ, My things, Collection |
 | Bonus stages | Drawer | On the map, halfway up each world |
+| Rush Hour | New | On the map, in place of every second bonus stage from level 45 on. See rush-hour.md |
 | Stamps | Collection and links | HQ, My things |
 | Pip’s wardrobe | Benefits | HQ, My things |
 | Night Mail and its sample | After Hours | HQ, My things |

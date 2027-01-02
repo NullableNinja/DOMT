@@ -6,6 +6,7 @@ import {COIN_PIECES,COIN_WORTH,PURSE_CAP} from './coins.mjs';
 import {MARK_KEYS,validTold} from './marks.mjs';
 import {validCocoa} from './cocoa.mjs';
 import {validBrought} from './bring.mjs';
+import {validCards} from './cards.mjs';
 // clues counts what the Case of the Week found on this board. Stickers on tiles (at most three) only
 // come from saves older than the weekly ladder; prepCase takes them off.
 import {validPath} from './stops.mjs';
@@ -45,7 +46,7 @@ const boardKeys='once free told brought cocoa cup clues purse streakStart lostCa
 // One list for both questions: is this allowed, and has anybody here heard of it. See shelved.mjs.
 const TILE='c p cargo gilded coin clue pulp red',OBSTACLE='type hp goal color phase lastHit exit',TACTIC='hazard late twist',TWISTS=['','sideways','seams','reverse','belt'],
  GOALS=['concept','color','cargo','seams','restore','obstacles','unfold'],WAYS=['left','right','up','down'],BONUS=10000000;
-const topKeys='shelved fit crewLooks cocoa pets path rewards schedule events benefits extras payday paydays stamps pin mastery version settings mode highest stars streak longest coins boosts companions equipped stats bests medals milestones days day seen certified finds records '+modes.join(' ');
+const topKeys='cards shelved fit crewLooks cocoa pets path rewards schedule events benefits extras payday paydays stamps pin mastery version settings mode highest stars streak longest coins boosts companions equipped stats bests medals milestones days day seen certified finds records '+modes.join(' ');
 const assert=ok=>{if(!ok)throw new Error('This file is not a valid DOMT save.')};
 const isObject=x=>x!==null&&typeof x==='object'&&!Array.isArray(x)&&Object.getPrototypeOf(x)===Object.prototype;
 const int=(x,min=0,max=Number.MAX_SAFE_INTEGER)=>assert(Number.isSafeInteger(x)&&x>=min&&x<=max);
@@ -200,7 +201,7 @@ function board(b,mode){
  b.events=[];b.changedHazards=[];
 }
 function validate(s){
- shape(s,topKeys);assert(s.version===2);assert(validBenefits(s)&&validSchedule(s)&&validRewards(s)&&validEvents(s)&&validPath(s)&&validPets(s)&&validLooks(s)&&validCocoa(s)&&validFit(s)&&validShelved(s));
+ shape(s,topKeys);assert(s.version===2);assert(validBenefits(s)&&validSchedule(s)&&validRewards(s)&&validEvents(s)&&validPath(s)&&validPets(s)&&validLooks(s)&&validCocoa(s)&&validFit(s)&&validShelved(s)&&validCards(s));
  int(s.highest,1,LEVEL+1);int(s.coins);int(s.streak);if('longest' in s){int(s.longest,1);assert(s.longest>=s.streak)}oneOf(s.mode,[...modes,'payday']);
  dict(s.stars,id(1,LEVEL),v=>int(v,1,3));dict(s.bests,id(1,LEVEL),v=>int(v));
  dict(s.companions,id(0,COMP.length-1),v=>int(v,1));member(s.equipped);assert(s.companions[0]&&s.companions[s.equipped]);

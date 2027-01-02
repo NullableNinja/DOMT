@@ -31,4 +31,6 @@ for(const highest of [52,151,320,1594]){
 for(const f of SCHEDULE){assert(!backlog(f,f.at)&&!backlog(f,f.at+10)&&backlog(f,f.at+11))}
 const app=readFileSync(new URL('./dist/app.mjs',import.meta.url),'utf8');
 for(const name of ['offerIntro','offerSeason','offerSafe']){const at=app.indexOf('function '+name+'('),body=app.slice(at,app.indexOf('\n}',at));assert(body.includes('sitting.free()')&&body.match(/sitting\.took\(\)|newsShown\(\)/),name)}
+// The packs are the first new thing for an older player, and may take the place of a board's note.
+assert(/function offerIntro\(then=null\)\{\n if\(packsLate\(\)&&offerCards\(then\)\)return true;/.test(app)&&/offerCards=[^\n]*sitting\.free\(\)[^\n]*boardFirst\(save\.highest,packsLate\(\)\)[^\n]*newsShown\(\)/.test(app));
 console.log('Visit passed: first a level, then one piece of news a visit.');
