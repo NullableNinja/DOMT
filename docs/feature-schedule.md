@@ -57,6 +57,14 @@ Daily, races, events and shifts come last because their boards use rules from la
 - Free-retry help after two losses is the one exception. It is only a button on the loss sheet.
 - The install link stays in the Drawer and never prompts.
 
+## Folds
+
+The card of a new fold plays a small board (`fold-art.mjs`). `folds-test.mjs` replays each one on the engine. Then a label points at Fold, and the usual arrow marks the most useful fold on that board (`folds.mjs`). Skip ends it, and so do three moves of the player's own. Origami Fusion and Carbon Copy need powers, so their guide waits for a chance for up to four more levels.
+
+Fold opens the last fold used. The row under the board switches to another. A second tap anywhere on the column, row or mirror folds, and a long swipe does it in one go.
+
+`save.seen` holds three optional marks for each fold: `fold-<id>-met` (card played past, so a retry does not repeat it), `-used` and `-skip`. The unused-fold tip on a loss needs `-used`. Folds used before these marks existed are only known from boards still in the save. Older builds refuse to import a file with these marks.
+
 ## The path
 
 `stops.mjs` puts the side stops in order. The bonus case earned in the last world follows the fifth level of a world, and Payday follows the boss. `nextStop(save)` gives the next thing to play and `stopsFor(save, world)` lists a world. A stop is left out until its feature is open, can be turned down with one tap, and never blocks the next level.

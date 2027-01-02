@@ -7,7 +7,7 @@ import {countGoals} from './events.mjs';
 // Save data and rewards stay independent of the view and the animation loop.
 import {NEW_CHAPTERS,BOSSES,COMP,officeStatus,EQUIPMENT} from './office.mjs';
 import {CLASSIC,CAMPAIGN_LENGTH} from './level-catalog.mjs';
-import {keepFolds,taughtBy,boardRules} from './curriculum.mjs';
+import {keepFolds,rememberFolds,taughtBy,boardRules} from './curriculum.mjs';
 import {makeLevel,suggest,move,bookFolds,REDEAL} from './engine.mjs';
 const memos=[
  ['Welcome to Lost & Found. Your first assignment is to find the rest of the office.','Pip dives into the returns bin and comes up wearing twelve identification badges.','Someone filed the fire exit under F. Something filed under F is smoking.'],
@@ -67,7 +67,7 @@ export const dayIndex=(date=new Date())=>Date.UTC(date.getFullYear(),date.getMon
 export function init(s){
  s.paydays??={};s.streak??=0;
  const migrated=s.version===1||s.version==null&&s.highest>1;
- s.version=2;s.mastery??={};keepFolds(s);
+ s.version=2;s.mastery??={};keepFolds(s);rememberFolds(s);
  s.stats={clears:0,made:0,fired:0,paired:0,bestChain:0,score:0,skills:0,prisms:0,dailies:0,...s.stats};
  s.bests??={};s.medals??={};s.milestones??={};s.days??={last:-2,run:0,best:0};
  s.companions??={0:1};s.companions[0]??=1;
