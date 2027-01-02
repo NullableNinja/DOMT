@@ -2,6 +2,16 @@
 const fmt=n=>n.toLocaleString();
 export const gained=(frame,before)=>Math.max(0,(frame?.state?.score||0)-(before?.score||0));
 export const sizeOf=n=>n>=1500?'huge':n>=600?'big':n>=200?'good':'';
+// Slips and praise of the move before make room: for the next swipe, for a power that goes off,
+// and for a new slip or a new power in the same place.
+function sweep(el){
+ if(el.dataset.swept)return;el.dataset.swept=1;
+ const end=()=>el.remove(),fade=el.animate?.({opacity:0},{duration:110,easing:'ease-out',fill:'forwards'});
+ fade?fade.finished.then(end,end):end();
+}
+export function sweepPoints(shell,overlay=null){
+ for(const el of [...shell?.querySelectorAll('.pts')||[],...overlay?.children||[]])sweep(el);
+}
 export function popPoints(frame,before,shell,on=true){
  const n=gained(frame,before);if(!on||!n||!shell||!frame.indices?.length)return n;
  const box=shell.getBoundingClientRect();let x=0,y=0,k=0;
@@ -10,11 +20,21 @@ export function popPoints(frame,before,shell,on=true){
   if(r?.width){x+=r.left+r.width/2;y+=r.top+r.height/2;k++}
  }
  if(!k)return n;
+ x=x/k-box.left;y=y/k-box.top;
+ // A power that was just folded stays in sight: the slip sits above it, or below it at the top.
+ const made=(frame.created||[]).filter(i=>frame.state.tiles?.[i]?.p).map(i=>shell.querySelector('[data-i="'+i+'"]')?.getBoundingClientRect()).filter(r=>r?.width)
+  .map(r=>({x:r.left+r.width/2-box.left,y:r.top+r.height/2-box.top,w:r.width}));
+ const over=(a,b,r,tall)=>Math.abs(a-r.x)<r.w/2+38&&Math.abs(b-r.y)<r.w*tall;
+ for(const r of made)if(over(x,y,r,.9))y=r.y<r.w*1.5?r.y+r.w*1.1:r.y-r.w*.95;
  // Keep the slip inside the board, even for an edge match.
  const edge=52,el=document.createElement('span'),size=sizeOf(n);
  el.className='pts '+size;el.setAttribute('aria-hidden','true');el.innerHTML='+'+fmt(n)+(frame.chain>1?'<i>×'+frame.chain+'</i>':'');
- el.style.left=Math.max(edge,Math.min(box.width-edge,x/k-box.left))+'px';
- el.style.top=Math.max(30,Math.min(box.height-20,y/k-box.top))+'px';
+ x=Math.max(edge,Math.min(box.width-edge,x));y=Math.max(30,Math.min(box.height-20,y));
+ for(const old of shell.querySelectorAll('.pts')){
+  const a=parseFloat(old.style.left),b=parseFloat(old.style.top);
+  if(Math.abs(a-x)<96&&Math.abs(b-y)<52||made.some(r=>over(a,b,r,.9)))sweep(old);
+ }
+ el.style.left=x+'px';el.style.top=y+'px';
  el.style.setProperty('--tilt',(frame.indices[0]%2?-1:1)*(size?5:3)+'deg');
  shell.append(el);setTimeout(()=>el.remove(),1000);
  return n;
