@@ -74,10 +74,14 @@ export const titleSheet=l=>'<div class="dk-end pf mk-sheet-end"><h2>What is it c
 export const dropSheet=r=>'<div class="dk-end pf"><h2>Throw away '+titleOf(readLevel(r.code))+'?</h2><p class="pf-job">Links you have sent still work.</p><div class="dk-actions"><button class="dk-plain" data-mk="close">Keep it</button><button class="dk-go" data-mk="dropped" data-id="'+r.code+'"><span>Throw away</span></button></div></div>';
 export const introSheet=()=>'<div class="dk-end pf"><div class="mk-hello" aria-hidden="true">'+tableIcon()+'</div><h2>Draw your own level</h2><p class="pf-job">There is a drafting table at HQ now. Paint a board, beat it once, then send it to a friend.</p><div class="dk-actions"><button class="dk-plain" data-mk="close">Later</button><button class="dk-go" data-mk="intro"><span>Show me</span></button></div></div>';
 const who=(draw,face,name,a,b,best)=>'<span'+(best?' class="best"':'')+'><i>'+draw(face)+'</i><small>'+name+'</small><b>'+a+'</b><b>'+b+'</b></span>';
+// Two records, maybe from two games, so they never read like one.
+const bests=(m,t)=>'Best moves: '+m+'. Best time: '+time(t)+'.';
+// The words that go along with a link.
+export const sendText=(own,name,r)=>own?'I made a level: '+name+'. '+bests(r.m,r.t)+' Can you beat them?':'I played '+name+'. '+bests(r.m,r.t)+' Your turn.';
 // A friend's link. Nothing in it can be proved, so it only ever says what to beat.
 export function offerSheet(p,link,b,draw,{own,rules,fresh}){
- const c=p.card,name=titleOf(p.level),score=c&&moves(c.moves)+' and '+time(c.seconds);
- const head=own?c&&!c.maker?'A friend played your level: '+score+'.':'This one is yours.':c?c.maker?'A friend made this. Beat '+score+'.':'Beat '+score+'.':'A friend made you a level.';
+ const c=p.card,name=titleOf(p.level),score=c&&bests(c.moves,c.seconds);
+ const head=own?c&&!c.maker?'A friend played your level. '+score:'This one is yours.':c?c.maker?'A friend made this. '+score:score:'A friend made you a level.';
  return '<div class="dk-end pf"><div class="pf-who"><i>'+draw(c?.face??p.level.face)+'</i><h2>'+head+'</h2></div>'+
   '<div class="mk-offer">'+plan(p.level)+'<p><b>'+name+'</b>'+b.moves+' moves. '+describeGoals(b).map(g=>g.text).join(' · ')+(own?.m?'<br>Your best: '+moves(own.m)+' and '+time(own.t):'')+'</p></div>'+rulesMarkup(rules)+
   '<p class="pf-safe">'+(fresh?'Just for fun. Your own game starts at level 1, and it starts easy.':'Just for fun. Your own game stays exactly as it is.')+'</p>'+
@@ -98,7 +102,7 @@ export function friendSheet(s,p,you,r,draw,face,fresh){
  const line=!won?'No hurry. It waits for you.':!c?'They should hear about this.':a*b<0?a>0?'Fewer moves than theirs. They were faster.':'You were faster. They needed fewer moves.':a+b>0?'They should hear about this.':a||b?'So close to smug.':'Same moves, same time. Redline is checking both.';
  const again='<button class="'+(won?'dk-plain':'dk-go')+'" data-action="retry"><span>Try again</span></button>';
  return '<div class="dk-end pf"><h2>'+title+'</h2><p class="pf-day">'+name+'</p><div class="pf-two">'+
-  (c?who(draw,c.face,'Them',moves(c.moves),time(c.seconds),won&&a+b<0):who(draw,p.level.face,'Made by','a friend','',false))+who(draw,face,'You',won?moves(you.moves):'Not finished',won?time(you.seconds):'',won&&a+b>0)+'</div>'+
+  (c?who(draw,c.face,'Their bests',moves(c.moves),time(c.seconds),won&&a+b<0):who(draw,p.level.face,'Made by','a friend','',false))+who(draw,face,'You',won?moves(you.moves):'Not finished',won?time(you.seconds):'',won&&a+b>0)+'</div>'+
   '<p class="pf-job">'+line+'</p>'+(won&&r?.prize?prize('Your first friend’s level! The tape on your drafting table turned to gold.'):'')+
   '<div class="dk-actions">'+(won?again+'<button class="dk-go" data-mk="send" data-id="'+p.code+'"><span>Send one back</span></button>':'<button class="dk-plain" data-mk="home">Home</button>'+again)+'</div>'+
   (won||fresh?'<button class="dk-link" data-mk="'+(fresh?'begin':'home')+'">'+(fresh?'Start from level 1':'Back to my own game')+'</button>':'')+'</div>';

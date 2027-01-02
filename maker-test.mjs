@@ -5,6 +5,7 @@ import {newDraft,missing,stuck,madeBoard,surprise,paint,setJob,setColors,tray,ST
 import {games,sofa,feel,fitting,measure,visibleIdeas,GAMES} from './dist/maker-sim.mjs';
 import {clean,openShelf,packShelf,unpackShelf,joinShelf,SHELF,KEY} from './dist/maker-store.mjs';
 import {move,legalMoves,findMatches,OBSTACLES} from './dist/engine.mjs';
+import {offerSheet,friendSheet,sendText} from './dist/maker-ui.mjs';
 import {readPass} from './dist/pass.mjs';
 import {encodeSave,readSave} from './dist/transfer.mjs';
 import {init} from './dist/progress.mjs';
@@ -74,6 +75,18 @@ for(let k=0;k<250;k++){ // the strangest levels that pass the checks
  for(const me=sofa(k);s.status==='playing';){const at=performance.now(),m=me(s);assert.ok(m,'always a move');assert.ok(move(s,m.a,m.b,{inPlace:true}).valid);longest=Math.max(longest,performance.now()-at)}
 }
 ok(played>80,'enough strange levels, '+played);ok(longest<400,'no move takes long, '+longest);
+
+// ---- Best moves and best time may come from two games, so no text makes them one. ----
+{
+ const code=KEPT,at=(maker,own)=>{const link=madeLink(code,{maker,face:3,moves:7,seconds:48}),p=readMade(link);return offerSheet(p,link,madeBoard(p.level),()=>'',{own,rules:[],fresh:false})};
+ ok(at(true).includes('A friend made this. Best moves: 7. Best time: 0:48.'));ok(at(false).includes('<h2>Best moves: 7. Best time: 0:48.</h2>'));
+ ok(at(false,{m:9,t:60}).includes('A friend played your level. Best moves: 7. Best time: 0:48.'));
+ const p=readMade(madeLink(code,{maker:true,face:3,moves:7,seconds:48})),sheet=friendSheet({status:'won'},p,{moves:6,seconds:50},{m:6,t:50},()=>'',0,false);
+ ok(sheet.includes('<small>Their bests</small>')&&sheet.includes('<small>You</small>')&&!sheet.includes('>Them<'));
+ eq(sendText(true,'The Frozen Cookie',{m:7,t:48}),'I made a level: The Frozen Cookie. Best moves: 7. Best time: 0:48. Can you beat them?');
+ eq(sendText(false,'The Frozen Cookie',{m:7,t:48}),'I played The Frozen Cookie. Best moves: 7. Best time: 0:48. Your turn.');
+ for(const t of [at(true),at(false),sheet,sendText(true,'x',{m:7,t:48}),sendText(false,'x',{m:7,t:48})])ok(!/moves and \d/.test(t));
+}
 
 // ---- The gauge plays like the player the rest of the game is measured with. ----
 for(let k=0;k<30;k++){const s=madeBoard(surprise(k%2?veteran:beginner,rand)),a=sofa(k),b=casual(k);while(s.status==='playing'){const x=a(s);assert.deepEqual(x,b.choose(s));move(s,x.a,x.b,{inPlace:true,record:false})}}checks++;
