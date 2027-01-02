@@ -92,7 +92,7 @@ test('local dates, shared daily seeds and once-only errands survive rollover and
     assert.equal(dayIndex(new Date(+late+1)),dayIndex(date)+1);
   }
   // Anyone who has met every rule shares one case. daily-fit-test.mjs covers the rest.
-  const s=fresh({highest:1000}),other=fresh({highest:2400,companions:{0:1,5:1},equipped:5});
+  const s=fresh({highest:3000}),other=fresh({highest:3400,companions:{0:1,5:1},equipped:5});
   const seeds=new Set(),keys=new Set();
   for(let index=DAY;index<DAY+35;index++){
     const d=today(s,index);

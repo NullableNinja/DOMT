@@ -99,7 +99,7 @@ const stats=online&&!navigator.webdriver?createStats({key:KEY,quiet:navigator.gl
 const daybook=stats?createTally({key:KEY,stats,today:dayIndex}):null;
 let codeEntry=false,codeNote='';
 const syncScreen=v=>codes?codeScreen(v,save,reviewChoice,{code:codes.get()&&showCode(codes.get()),entry:codeEntry,note:codeNote}):cloudScreen(v,save,reviewChoice);
-const defaults=()=>({coins:180,highest:1,stars:{},streak:0,companions:{0:1},equipped:0,boosts:{cut:3,cross:3,prism:2},settings:{theme:'dark',music:true,sound:true,muted:false,musicVolume:40,soundVolume:72,motion:!window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches,haptic:true,training:true},mode:'journey',journey:null,trial:null});
+const defaults=()=>({coins:180,highest:1,stars:{},streak:0,companions:{0:1},equipped:0,boosts:{cut:2,cross:1,prism:1},settings:{theme:'dark',music:true,sound:true,muted:false,musicVolume:40,soundVolume:72,motion:!window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches,haptic:true,training:true},mode:'journey',journey:null,trial:null});
 let save=defaults();try{let s=vault.load();if(s&&s.highest>=1)save={...save,...s,settings:{...save.settings,...s.settings,...(s.settings?.sound===false&&s.settings?.music===undefined?{music:false}:{})},boosts:{...save.boosts,...s.boosts}}}catch{}
 let ebView='',ebDemo=false;
 let labRecipe='fold',labShape='fold-margin',labSeed=0,labView='scenarios';
@@ -624,7 +624,7 @@ function navigate(next){
 function initialize(){
  init(save);today(save);prepareExtras(save);prepBenefits(save);prepSchedule(save);prepPath(save);eventNote=[prepEvents(save),vend(save)].filter(Boolean).join(' · ');prepPets(save);gemsHad=gemsEarned(save);
  if(save.journey?.status==='playing'){
-  if(save.streak>=10&&!save.stars[save.journey.level])save.journey.superConfetti=true;
+  if(save.streak>=10&&isOpen(save,'streak')&&!save.stars[save.journey.level])save.journey.superConfetti=true;
   else delete save.journey.superConfetti;
  }
  if(save.day?.bonus)save.day.bonus=save.day.bonus.replace(' scraps',' coins');
@@ -2019,7 +2019,7 @@ document.addEventListener('click',e=>{let b=e.target.closest('[data-action]');if
    if(state().pass){playPass(state().pass);break}
    if(state().rival){launchRival(state().rival,state().practiceRival);break}
    if(save.mode==='journey'&&state().status==='playing'&&(state().turn||state().score||state().foldUsed||state().shuffleUsed)&&save.streak){
-    modal('<h2>Restart this level?</h2><p>Your win streak drops from '+save.streak+' to '+caughtAt(save.streak)+(save.streak>=10?', and Super Confetti switches off':'')+'. Leaving is safe. Your board waits for you.</p><button class="primary" data-action="close">Keep playing</button><button class="secondary" data-action="restart-streak">Restart anyway</button>');break
+    modal('<h2>Restart this level?</h2><p>Your win streak drops from '+save.streak+' to '+caughtAt(save.streak)+(save.streak>=10&&isOpen(save,'streak')?', and Super Confetti switches off':'')+'. Leaving is safe. Your board waits for you.</p><button class="primary" data-action="close">Keep playing</button><button class="secondary" data-action="restart-streak">Restart anyway</button>');break
    }
    if(state().payday&&!state().testId)break;
    if(state().testId)launchTest(state().testId);else if(state().bonus)playBonus(state().bonus,save.mode==='trial',true);else if(state().shift)launchShift(save.mode,'retry');else if(state().lesson)startLesson(state().lesson);else if(save.mode==='challenge')daily(true);else if(state().lab)beginLab(state().pair,state().practiceFold);else begin(state().level,save.mode,state().variant,state().labConfig||null);break;

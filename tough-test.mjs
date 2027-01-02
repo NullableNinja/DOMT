@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import {toughKind,toughPay,toughStamp,toughTag,TOUGH_PAY} from './dist/tough.mjs';
 import {CAMPAIGN,longPage} from './dist/level-catalog.mjs';
 import {lossTips,lossTip,lossWords} from './dist/loss-tip.mjs';
-import {describeGoals,remaining} from './dist/objectives.mjs';
+import {describeGoals,obstacleGroups,remaining} from './dist/objectives.mjs';
 import {makeLevel,move,suggest,bookFolds,extendBoard,FOLDS} from './dist/engine.mjs';
 import {foldOpen} from './dist/curriculum.mjs';
 import {init,today,finishBoard,starsFor} from './dist/progress.mjs';
@@ -79,7 +79,7 @@ for(const l of [6,9,12,19,27,34,49,58,66,82,92,110,112,126,152,212,232,252,300,4
   const t=tips.find(x=>x.id==='tool');assert.equal(!!t,boosts.some(Boolean));if(t)assert.match(t.text,new RegExp('^You still have '+s.boosts[t.tool]+' '));
   // The short goal is named with the number that is really left.
   const g=tips.at(-1);assert.equal(g.id,'goal');
-  const nums=describeGoals(b).filter(x=>remaining(x)>0).map(remaining);
+  const nums=[...describeGoals(b).filter(x=>remaining(x)>0).map(remaining),...obstacleGroups(b).map(g=>g.count)];
   if(b.permitFiled!==false)assert.ok(nums.some(n=>g.text.includes(String(n))),l+': '+g.text);
   for(const x of tips){assert.ok(x.text.length<=150,l+' '+x.text.length+': '+x.text);assert.doesNotMatch(x.text,/undefined|NaN|null/);heard[x.id]??=x.text}
   if(!boosts.some(Boolean))heard['goal '+l]=g.text;

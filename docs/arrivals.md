@@ -16,12 +16,13 @@ One plan for 10,000 levels. The table is `dist/arrivals.mjs`; the page at the en
 | 1,000 | 52 | 25 | about one in 54 levels |
 | 3,000 | 60 | 60 | 27 old rules and 8 of the volumes' own, about one in 57 |
 
-1. **One thing at a time.** A rule, a fold, a power, the sixth piece and a feature all count. None shares a level with another, and they get further apart as the game goes on.
+1. **One thing at a time.** A rule, a fold, a power, the sixth piece and a feature all count. Nothing with a card of its own shares a level with another, and they get further apart as the game goes on.
 2. **A small cast.** Every twenty levels has a cast: up to 4 kinds until level 80, 5 until 300, 6 after that. Every board in those levels, boss included, uses only the cast. Redline is the one exception. He brings his own tape.
 3. **Casts rotate.** The newcomer stays for two casts. Other places go to whoever has been away longest, so old rules come back like friends. After 40 levels away, a rule gets one line on the opening card.
 4. **Easiest first, twins apart.** Rules that look or play alike (tape and ice, cardboard and walls, slime and laminate) belong to a family. Two of a family never arrive back to back and never share a cast.
 5. **Fewer kinds per board.** One until level 20, two until 100, three until 1,000. One showpiece in fifty levels uses the whole cast.
 6. **Variety without new rules.** Scenes: a name, a small mix of known rules and a pattern to lay them out (a wall, a ring, corners, a puddle). The same four rules make a taped wall, a flooded floor or a mail room. Shapes, goals, free powers and boss attacks do the rest.
+7. **Something else to do every time.** No two cases in a row ask for the same mix of goals, and any ten levels after 60 ask for about seven different ones. Sometimes the obstacles are only in the way and the order is for colors. Cases with nothing but clearing are rare, because they end in a hunt for the last crate.
 
 ## Players who are already here
 

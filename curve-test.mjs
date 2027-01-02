@@ -29,21 +29,20 @@ for(const [id,level] of Object.entries(foldLevels)){
 }
 assert(!debuts.has(AIR));
 
-const limit=level=>level>SETTLED?4:level<=20?1:level<=100?2:3;
+const limit=level=>level>SETTLED?4:level<18?1:level<=100?2:3;
 const combos=new Map(),shapes=new Set(),counts=[],kinds=[];let shows=[];
 for(let level=1;level<=LAST;level++){
  const page=CAMPAIGN[level-1],s=makeLevel(level),seen=boardRules(s),label='Level '+level+' ('+[...seen].join(', ')+')';
  if(level%10===1)kinds.push(new Set());for(const r of seen)kinds.at(-1).add(r);
  assert.equal(s.boss!==null,level%10===0,label);
  const review=s.boss!==null&&BOSSES[s.boss].rival;
- for(const rule of seen)assert(debut(rule,level)<=level,label+' uses '+rule+' early');
+ for(const rule of seen)assert(debut(rule,level)<=level||review&&rule==='tape',label+' uses '+rule+' early');
  if(level<=SETTLED){
   // Only this stretch's cast, and nobody else. Redline brings his own tape.
   const cast=castOf(level);assert(cast.length<=castSize(level));
   for(const rule of seen)assert(cast.includes(rule)||review&&rule==='tape',label+' has a stranger: '+rule);
  }
- // Two introductory boards mix in cardboard, the only rule a player knows by then.
- if(seen.size>limit(level)+Number(level===14)){assert(seen.size<=6,label);shows.push(level)}
+ if(seen.size>limit(level)){assert(seen.size<=6,label);shows.push(level)}
  const fresh=debuts.get(level);
  if(fresh){
   assert.deepEqual([...seen].sort(),[fresh,...brings[fresh]||[]].sort(),label);
@@ -121,7 +120,7 @@ assert.equal(makeLevel(42,3).recipe,CLASSIC[41].recipe);
 const recipes=new Set(CAMPAIGN.map(p=>p.recipe));
 const idle=RECIPES.filter(r=>r.id!=='benefits'&&!recipes.has(r.id)).map(r=>r.id);
 // A few scenes wait for levels 301–1,000 to be dealt again.
-assert(idle.every(id=>id.startsWith('s-'))&&idle.length<=(SETTLED<LAST?12:0),'Every assignment has a case: '+idle);
+assert(idle.every(id=>id.startsWith('s-'))&&idle.length<=(SETTLED<LAST?18:0),'Every assignment has a case: '+idle);
 
 // Results of 200 plays per level, written by curve-report.mjs. Chance alone moves a win rate by
 // three points or so, so each level gets a margin and the averages do not.

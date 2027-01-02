@@ -88,8 +88,8 @@ export const awkward=['shelves','quadrants','staff-lift','crown','bridge','arch'
 export const plainSheets=['full-sheet','postcard','folio','corner-cut','fold-margin'];
 
 // The levels up to here were already one small step at a time, so they stay as they are.
-export const OPENING=14;
-const limit=level=>level<=20?1:level<=100?2:3;
+export const OPENING=10;
+const limit=level=>level<18?1:level<=100?2:3;
 const showpiece=level=>level>100&&level%50===48;
 // One hard file per fifty levels, with a breather right after it.
 const hardFile=level=>level>100&&level%50===26;
@@ -233,7 +233,7 @@ export function drawCurriculum({shapes,recipes,layouts,classic,filed=[],last=LAS
  }
  // What a case asks for. Never the same job twice running, and the one that has waited longest goes first.
  // A letter per goal: c1 to c3 colors, o obstacles, p parcels, m stitches.
- const lastJob={c2:11,c2o:13,c1o:14};
+ const lastJob={c1o:9};
  function askFor(level,kind,types,land,all){
   const extra=(land.includes('cargo')||all.includes('pod')?'p':'')+(land.includes('seams')?'m':''),first=kind==='debut',easy=first||kind==='practice'||kind==='rest';
   const fixed=extra.length+land.filter(r=>['flap','restore'].includes(r)).length,jobs=[];
@@ -242,13 +242,13 @@ export function drawCurriculum({shapes,recipes,layouts,classic,filed=[],last=LAS
    add(1,1);
    if(!first&&!fixed)add(2,1);
    // Nothing but clearing ends in a hunt for the last crate, so it is rare.
-   if(!first&&!fixed&&level>20&&!easy)add(0,1,22);
+   if(!first&&!fixed&&level>14&&!easy)add(0,1,22);
    if(fixed)add(0,1);
    // Obstacles in the way, colors on the order.
-   if(!first&&kind!=='practice'&&level>20){add(2,0,6);if(!fixed)add(3,0,6);if(level>40)add(1,0,6)}
+   if(!first&&kind!=='practice'&&level>14){add(2,0,6);if(!fixed)add(3,0,6);if(level>40)add(1,0,6)}
   }else{
    if(!fixed||!first)add(2,0);
-   if(!fixed){add(3,0);if(level>20)add(1,0)}
+   if(!fixed){add(3,0);if(level>14)add(1,0)}
    else{add(1,0);if(!easy)add(0,0)}
   }
   const last=Math.max(0,...Object.values(lastJob)),score=j=>Math.min(30,level-(lastJob[j.key]??-30))-j.wait+roll(level,j.key.length*5+j.colors)%4-(lastJob[j.key]===last&&last?100:0);
@@ -262,7 +262,7 @@ export function drawCurriculum({shapes,recipes,layouts,classic,filed=[],last=LAS
   const unit=level%10||10,era=Math.min(9,Math.floor(level/100)),cap=limit(level);
   if(unit===1)chapter={shapes:new Set(),scenes:new Set()};
   const boss=unit===10,debut=debuts[level],drill=practice[level],show=showpiece(level);
-  const kind=debut?'debut':drill?'practice':boss?'boss':show?'show':hardFile(level)?'hard':unit===7?'rest':unit===1?'opener':unit===9?'peak':'build';
+  const kind=debut?'debut':drill?'practice':boss?'boss':show?'show':hardFile(level)?'hard':unit===7?'rest':unit===1?'opener':unit===9||unit===5&&level<=40?'peak':'build';
   const quiet=Object.values(foldLevels).includes(level)||level===AIR||giftLevels[level];
   let sheet,all=[];
   if(level<=OPENING){
@@ -280,7 +280,7 @@ export function drawCurriculum({shapes,recipes,layouts,classic,filed=[],last=LAS
    else if(boss)list=choose(level,Math.max(0,cap-mine.length),known.filter(r=>!mine.some(m=>m===r||clash(r,m))&&!['cargo','pod','flap','restore'].includes(r)));
    else if(kind==='rest')list=choose(level,Number(Math.floor(level/10)%3>0),known.filter(r=>treats.includes(r)));
    else{
-    const want=show?castOf(level).length:kind==='hard'?3:quiet?1:level<=20?1:
+    const want=show?castOf(level).length:kind==='hard'?3:quiet?1:level<=18?1:
      level<=60?({1:0,5:2,9:2}[unit]??1):level<=100?({1:0,3:2,5:2,6:2,9:2}[unit]??1):({1:1,4:1,8:3,9:3}[unit]??2);
     list=choose(level,want,known,[],show?1:2);
    }

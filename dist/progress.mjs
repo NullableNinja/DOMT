@@ -3,6 +3,7 @@ import {ownMoves} from './spend.mjs';
 import {pursePay} from './coins.mjs';
 import {toughPay} from './tough.mjs';
 import {dropStep,straightWins} from './ladder.mjs';
+import {isOpen} from './schedule.mjs';
 import {countGoals} from './events.mjs';
 // Save data and rewards stay independent of the view and the animation loop.
 import {NEW_CHAPTERS,BOSSES,COMP,officeStatus,EQUIPMENT} from './office.mjs';
@@ -80,7 +81,7 @@ export function init(s){
  return s;
 }
 export function prepBoard(s,b){
- if(s.mode==='journey'&&s.streak>=10&&!s.stars[b.level])b.superConfetti=true;
+ if(s.mode==='journey'&&s.streak>=10&&isOpen(s,'streak')&&!s.stars[b.level])b.superConfetti=true;
  const member=COMP[b.partner]||COMP[0];
  const [key,roll,tea,cards,modem,desk]=EQUIPMENT.map((_,i)=>officeStatus(s,i).equipped);
  b.moves+=member.moves+Number(tea)+(desk&&b.boss!==null?2:0);
@@ -277,12 +278,14 @@ export function finishBoard(s,b,index=dayIndex()){
     if(b.legacyRecruit&&n<=CAMPAIGN_LENGTH)s.companions[BOSSES[(n/10-1)%BOSSES.length].recruit]??=1;
    }
    const run=straightWins(s);
-   if(run===10)s.boosts.prism++;
-   if(run%5===0){s.boosts.cut++;b.streakGift=true}
+   // The first thirty levels are won with the board, so the free tools start slowly.
+   const settling=n<=30;
+   if(run===10&&!settling)s.boosts.prism++;
+   if(run%(settling?10:5)===0){s.boosts.cut++;b.streakGift=true}
    if(n<=CAMPAIGN_LENGTH){
     if(n<=300&&n%50===0&&officeStatus(s,n/50-1).equipped)b.equipment=EQUIPMENT[n/50-1].name;
     let chapter=Math.floor((n-1)/10),progress=chaptersDone(s,chapter),gift=({3:'cut',6:'cross',10:'prism'})[progress],key=chapter+'-'+progress;
-    if(gift&&!s.milestones[key]){s.milestones[key]=true;s.boosts[gift]++;b.gift=gift}
+    if(gift&&!s.milestones[key]){s.milestones[key]=true;if(!settling||progress===10){s.boosts[gift]++;b.gift=gift}}
    }
   }
  }

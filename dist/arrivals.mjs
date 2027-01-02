@@ -5,10 +5,11 @@
 export const SETTLED=300;
 
 // Board rules, easiest to read first. A rule is an obstacle id, or one of cargo, seams, current, restore, portals and wind.
-// None may come earlier than in formerRules, or a player who is past its level would never have met it.
+// None may come earlier than in formerRules, or a player who is past its level would never have met it. Parcels
+// are the exception: they bring a second kind of goal early. Anyone past 24 gets the card with their first parcel.
 export const rules=[
  // Six by level 100.
- [4,'crate'],[12,'bubble'],[24,'tape'],[42,'mailbox'],[62,'slime'],[84,'cargo'],
+ [4,'crate'],[12,'bubble'],[24,'cargo'],[42,'tape'],[62,'mailbox'],[84,'slime'],
  // Twelve by 300.
  [112,'copier'],[142,'ink'],[172,'seams'],[204,'safe'],[236,'frost'],[272,'current'],
  // Twenty-five by 1,000.

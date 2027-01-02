@@ -52,7 +52,7 @@ const early={
  2:['Open the crates caught under the arch. Each plane finds one for you.','first','plane33 plane34','crate51 crate56 crate72'],
  3:['Collect moons from both shelves. Pop the bubbles on the way.','first','prism13','bubble52 bubble56'],
  4:['The soup is bubbling over. Burst it with a popper and a rocket.','first','bomb43 row44','bubble32 bubble35 bubble53'],
- 5:['Match beside the mailboxes. Their rockets shake the missing pair loose.','first','col30 col51','mailbox32 mailbox61 bubble42'],
+ 5:['The missing pair is taped to the fence. Peel it off and pop the bubbles.','first','col30 col51','tape32 tape61 bubble42'],
  6:['Somebody taped up the paper money. Peel it off and collect the leaves.','first','plane33 bomb55','tape26 tape62'],
  7:['The petty cash moved to cardboard. Break the four boxes around the counter.','first','bomb44 row45','crate22 crate26 crate62 crate66'],
  8:['Roll through the four corners. Bubbles pop their neighbors.','first','kite44 prism34','bubble22 bubble26 bubble62 bubble66'],

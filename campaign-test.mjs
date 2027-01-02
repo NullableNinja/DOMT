@@ -100,7 +100,7 @@ if(to-from+1<CAMPAIGN_LENGTH){
  process.exit();
 }
 assert.equal(shapes.size,SHAPES.length);
-// Twelve scenes wait for levels 301–1,000 to be dealt again.
+// A few scenes wait for levels 301–1,000 to be dealt again.
 assert.ok(RECIPES.every(r=>recipes.has(r.id)||SETTLED<1000&&r.id.startsWith('s-')));
 assert.deepEqual([...hazards].sort(),Object.keys(OBSTACLES).filter(k=>k!=="printer").sort());
 assert.equal(goals.size,7);

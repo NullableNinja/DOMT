@@ -1,7 +1,7 @@
 // Written by tune-curve.mjs. One row per level: [seed, moves, colors, size].
 export const budgets=[
  [23,13,5,2],[1863,14,5,0],[1,13,5,4],[11,11,5,14],[2,10,5,2],[3835,10,5,0],[2512,16,5,0],[3,9,5,4],[8,10,5,14],[4,10,5,0], // 1
- [0,11,5,0],[2,11,5,6],[0,11,5,0],[1,10,5,1],null,null,null,null,null,null, // 11
+ null,null,null,null,null,null,null,null,null,null, // 11
  null,null,null,null,null,null,null,null,null,null, // 21
  null,null,null,null,null,null,null,null,null,null, // 31
  null,null,null,null,null,null,null,null,null,null, // 41

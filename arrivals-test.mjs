@@ -17,7 +17,7 @@ for(let i=1;i<both.length;i++){
 // Nobody who is past a level has missed it.
 const before=Object.fromEntries(formerRules.map(([n,r])=>[r,n]));
 assert.deepEqual(rules.map(([,r])=>r).sort(),Object.keys(before).sort());
-for(const [n,r] of rules)assert.ok(n>=before[r]&&n%10,r);
+for(const [n,r] of rules)assert.ok((n>=before[r]||r==='cargo')&&n%10,r);
 for(const t of formerFolds.slice(1))for(const [id,n] of Object.entries(foldLevels))assert.ok(n>=t[id],id);
 for(const [n,p] of Object.entries(giftLevels))assert.ok(+n>=+Object.keys(formerGifts).find(k=>formerGifts[k]===p),p);
 assert.ok(AIR>=FORMER_AIR);
