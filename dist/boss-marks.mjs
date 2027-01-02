@@ -51,6 +51,17 @@ export function markArt(s,i){
 }
 
 /* ---- Blocked, and landed ---- */
+// A short word over the whole board, like "Approved!", and the word beside a space may come in the same move. The small
+// one makes room: above the large one if it fits there, otherwise below. Sizes are read without their animations.
+export function besideOf(y,half,top,bottom,roof=24){
+ if(y+half<=top||y-half>=bottom)return y;
+ return y<=(top+bottom)/2&&top-half>=roof?top-half:bottom+half;
+}
+export function makeRoom(shell){
+ const big=shell?.querySelector('#overlay .combo-text'),small=big&&shell.querySelectorAll('.aim-note');if(!small?.length)return;
+ const box=shell.getBoundingClientRect(),lay=big.offsetParent?.getBoundingClientRect()||box,top=lay.top-box.top+big.offsetTop,slack=big.offsetHeight*.35;
+ for(const el of small)el.style.top=besideOf(el.offsetTop,el.offsetHeight*.75,top-slack,top+big.offsetHeight+slack)+'px';
+}
 const note=(shell,i,text,cls='')=>{
  const cell=shell?.querySelector('[data-i="'+i+'"]')?.getBoundingClientRect();if(!cell)return;
  const box=shell.getBoundingClientRect(),el=document.createElement('span');
@@ -58,7 +69,7 @@ const note=(shell,i,text,cls='')=>{
  const w=el.offsetWidth/2+6;
  el.style.left=Math.max(w,Math.min(box.width-w,cell.left+cell.width/2-box.left))+'px';
  el.style.top=Math.max(24,cell.top-box.top-cell.height*.4)+'px';
- setTimeout(()=>el.remove(),1000);
+ makeRoom(shell);setTimeout(()=>el.remove(),1000);
 };
 // The boss's own crate bounces off the match and comes back to him. It plays over the clear, so a
 // blocked hit never makes the player wait.

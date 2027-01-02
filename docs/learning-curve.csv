@@ -41,7 +41,7 @@ level,kind,rules,moves,plays,win_percent,median_moves_left,left_share_percent,cl
 40,boss,crate bubble,11,400,86.3,3,23.1,67.5,50.3
 41,opener,,14,300,91.7,4,25.0,46.2,51.1
 42,debut,tape,20,300,92.3,7,31.8,17.0,67.4
-43,practice,tape cargo,18,300,90.3,8,40.0,17.3,54.7
+43,practice,tape cargo,15,300,92.0,7,41.2,17.8,44.7
 44,practice,tape,11,200,94.0,4,30.8,43.6,40.3
 45,build,crate cargo,30,300,83.3,9,28.1,12.0,99.6
 46,practice,tape bubble,20,300,91.0,6,27.3,24.2,71.2

@@ -3,7 +3,7 @@
 import {again} from './notice.mjs';
 import {foundHere,caseView,caseReceipt,counting,lastWeek,nextRose,prizeFor,prizeName,storyAt,thisWeek} from './caseweek.mjs';
 import {shapePanel,shapeStep,playShape} from './caseshape.mjs';
-import {TOP,KEEP_RANK,GOLD_RANK,needOf,keepId} from './caseladder.mjs';
+import {TOP,KEEP_RANK,GOLD_RANK,needOf,keepId,canFind} from './caseladder.mjs';
 import {treasureArt} from './treasures.mjs';
 import {gemArt} from './gems.mjs';
 import {lineOf} from './caseweek-story.mjs';
@@ -74,10 +74,10 @@ export function weekTag(s,day){
 }
 
 /* ---- On the board ---- */
-// Said once a week, on the opening banner of the first board that counts.
+// Said once a week, on the opening banner of the first board that has what the week asks for.
 export function caseNote(s,b){
  const v=caseView(s);
- return counting(s)&&!b.custom&&!v.n&&!b.turn?'<b>'+v.source.do+'</b> to find '+v.story.many+' for the Case of the Week.':'';
+ return counting(s)&&!b.custom&&!v.n&&!b.turn&&canFind(v.t,b)?'<b>'+v.source.do+'</b> to find '+v.story.many+' for the Case of the Week.':'';
 }
 // The counter stays hidden until this board's first item is found.
 export const caseCounter=(s,b,n=foundHere(s,b))=>n||counting(s)&&!b.custom?'<span class="cw-count" id="clues"'+(n?'':' hidden')+' aria-label="'+many(caseView(s).story,n)+' found">'+itemArt(caseView(s).story.id)+'<b>'+n+'</b></span>':'';
@@ -104,23 +104,26 @@ export function pageTold(s,b,day){
  const v=caseReceipt(s,b,day);if(!v)return -1;
  const open=pagesOpen(v,day);return newPages(v).filter(i=>i<open).at(-1)??-1;
 }
+// News of a page or a rank says whose it is. On a win sheet nothing else around it does.
+const from=v=>'<b class="cw-of">Case of the Week'+(v.ranks.length?' · Rank '+v.q+'!':'')+'</b> ';
 export function caseLine(s,b,how='',day){
  const v=caseReceipt(s,b,day);if(!v)return '';
  const told=pageTold(s,b,day),page=newPages(v).at(-1),up=v.ranks.length,paid=up?' <em>'+prizes(s,v)+'</em>':'';
- const words=told>=0?spoken(v.story,told):page!==undefined?atPrinter(page):'',step=up?shapeStep(v.shape,v.q):'',rank=up?'<b>Rank '+v.q+'!</b>'+(step?' '+step:''):'';
+ const words=told>=0?spoken(v.story,told):page!==undefined?atPrinter(page):'',step=up?shapeStep(v.shape,v.q):'';
  const art='<span class="cw-art" aria-hidden="true">'+itemArt(v.story.id)+'</span>',found='<b>+'+many(v.story,v.found)+'</b>';
  const says='<span class="sr-only"> '+toNext(v)+'.</span>';
- if(how==='short')return '<p class="cw-line short">'+art+'<span>'+(up?rank+paid:found+(v.done?'':' · '+fmt(v.n)+' of '+fmt(v.need)))+says+'</span>'+(v.done?'':'<span class="cw-next" aria-hidden="true">'+prizeArt(s,v,v.prize)+'</span>')+'</p>';
- const text=(words?words+(up?' <em>Rank '+v.q+'! '+prizes(s,v)+'</em>':''):up?rank+paid:found+(v.double?', counted double':''))+says,bar='<span class="cw-row'+(up?' up':'')+'">'+rail(s,v,v.before)+'</span>';
+ // A loss sheet has no room for a count. A new rank is worth its line.
+ if(how==='short')return up?'<p class="cw-line short two">'+art+'<span>'+from(v)+prizes(s,v)+says+'</span></p>':'';
+ const text=(words?from(v)+words+paid:up?from(v)+step+paid:found+(v.double?', counted double':''))+says,bar='<span class="cw-row'+(up?' up':'')+'">'+rail(s,v,v.before)+'</span>';
  return how===true?'<span class="cw-note">'+art+text+bar+'</span>':'<p class="cw-line'+(words||up?' told':'')+'">'+art+'<span>'+text+bar+'</span></p>';
 }
 // The same news for a win sheet, which adds coins and tools to its own totals. `page` is a page of
 // the story, `rank` a new rank, and with neither it only counts. Gems fold up on their own.
 export function caseWin(s,b,day){
  const v=caseReceipt(s,b,day);if(!v)return null;
- const told=pageTold(s,b,day),list=v.ranks.map(r=>prizeFor(s,v.t,v.week,r,v.w)),rank=list.length?'<b>Rank '+v.q+'!</b>':'',step=rank?shapeStep(v.shape,v.q):'';
- const words=told>=0?spoken(v.story,told)+(rank?' <em>Rank '+v.q+'!</em>':''):rank?rank+' '+(step||'Case of the Week.'):'<b>+'+many(v.story,v.found)+'</b>'+(v.double?', counted double':'');
- return {page:told>=0,told,rank:!!rank,coins:list.reduce((n,p)=>n+(p.coins||0),0),tools:list.flatMap(p=>p.tool?[p.tool]:[]),
+ const told=pageTold(s,b,day),list=v.ranks.map(r=>prizeFor(s,v.t,v.week,r,v.w)),rank=list.length>0,step=rank?shapeStep(v.shape,v.q):'';
+ const words=told>=0?from(v)+spoken(v.story,told):rank?from(v)+step:'<b>+'+many(v.story,v.found)+'</b>'+(v.double?', counted double':'');
+ return {page:told>=0,told,who:told>=0?lineOf(v.story,told).who:'',rank,coins:list.reduce((n,p)=>n+(p.coins||0),0),tools:list.flatMap(p=>p.tool?[p.tool]:[]),
   keeps:list.flatMap(p=>p.keep||p.rose?[prizeName(p).replace(/^an? /,'')]:[]),
   html:'<span class="cw-note"><span class="cw-art" aria-hidden="true">'+itemArt(v.story.id)+'</span>'+words+'<span class="sr-only"> '+toNext(v)+'.</span>'+(told>=0?'':'<span class="cw-row'+(rank?' up':'')+'">'+(rank?wonRail(s,v,list[0]):rail(s,v,v.before))+'</span>')+'</span>'};
 }
@@ -184,7 +187,7 @@ export function rankMoment(s,b,{moving=true}={}){
  if(!p||p.coins)return false;
  document.querySelector('.cw-moment')?.remove();
  const el=document.createElement('div');el.className='cw-moment'+(moving?'':' calm')+(p.keep?' keep':'');el.setAttribute('aria-hidden','true');
- el.innerHTML='<span class="cw-stub"><small>Rank</small><b>'+v.q+'</b></span><span class="cw-prize">'+prizeArt(s,v,p)+'</span>'+(p.keep?'<strong>'+prizeName(p)+'</strong>':p.coins?'<strong>+'+p.coins+'</strong>':'');
+ el.innerHTML='<span class="cw-name">Case of the Week</span><span class="cw-stub"><small>Rank</small><b>'+v.q+'</b></span><span class="cw-prize">'+prizeArt(s,v,p)+'</span>'+(p.keep?'<strong>'+prizeName(p)+'</strong>':p.coins?'<strong>+'+p.coins+'</strong>':'');
  document.body.append(el);setTimeout(()=>el.remove(),p.keep?3400:2300);
  return true;
 }

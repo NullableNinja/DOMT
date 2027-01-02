@@ -1,6 +1,6 @@
 // Today's goals: the card behind the punch clock, one line on the Events page, three ticks on the
 // clock itself, and the slip that drops in when a goal is met. The rules are in daygoals.mjs.
-import {goalView,takeNews,ALL} from './daygoals.mjs';
+import {goalView,takeNews,keepNews,ALL} from './daygoals.mjs';
 import {coinArt} from './cashart.mjs';
 import {gem} from './art.mjs';
 
@@ -23,11 +23,18 @@ export const goalWords=(s,day)=>{const v=goalView(s,day);return v?' '+v.goals.fi
 export const goalLine=(s,day)=>{const v=goalView(s,day);return v?v.all?'Today’s goals are all done.':'Today’s goals: '+v.goals.filter(g=>g.met).length+' of 3 done.':''};
 // The coins are already paid. This never takes a tap and is gone in three seconds.
 let slip=null;
+// The next level's goals are in the same place, so a slip never stays for them. One that was up too briefly to
+// read comes back after the first move.
+const READ=1400;
+export function putAwaySlip(now=performance.now()){
+ if(slip?.isConnected){slip.remove();if(now-slip.since<READ)keepNews(slip.list)}
+ slip=null;
+}
 // Returns how long it stays, in milliseconds, so that the next celebration can wait for it.
 export function goalSlip({sound,buzz,motion}){
  const list=takeNews();if(!list.length)return 0;
  slip?.remove();
- const el=slip=document.createElement('div');el.className='dg-slip'+(motion?'':' calm');el.setAttribute('role','status');
+ const el=slip=document.createElement('div');el.className='dg-slip'+(motion?'':' calm');el.setAttribute('role','status');el.list=list;el.since=performance.now();
  el.innerHTML='<small>'+(list.length>1?'Goals met':'Goal met')+'</small>'+list.map((g,k)=>'<p style="--k:'+k+'"'+(g.i===3?' class="all"':'')+'><i aria-hidden="true">✓</i><span>'+g.text+'</span><b>+'+g.coins+coinArt()+'</b></p>').join('');
  document.body.append(el);sound('gift');buzz([14,32,20]);
  // While a skill is being aimed its instructions have this spot, so the slip steps aside and comes back after.

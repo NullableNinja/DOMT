@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {CAMPAIGN_LENGTH} from './dist/level-catalog.mjs';
-import {createBookmark,nextLine,placeWords,placeMark,placeSays,warmUp,askCard} from './dist/bookmark.mjs';
+import {createBookmark,nextLine,placeWords,placeMark,placeSays,warmUp,askCard,newsFor,lastStamp,GREET} from './dist/bookmark.mjs';
 import {TEASERS} from './dist/teasers.mjs';
 import {SCENES} from './dist/redline-story.mjs';
 import {homeView} from './dist/home.mjs';
@@ -80,4 +80,16 @@ assert.match(askCard(at(24),ua+'Version/26.0 Mobile/15E148 Safari/604.1'),/<p>Sa
  const pic=meta('og:image'),home='https://nullableninja.github.io/DOMT/';assert.equal(pic,meta('twitter:image'));assert(pic.startsWith(home));const bytes=readFileSync('dist/'+pic.slice(home.length));assert(bytes.length<200000,'under 200 KB');assert.equal(bytes.readUInt16BE(0),0xffd8);
  let i=2;while(![0xc0,0xc2].includes(bytes[i+1]))i+=2+bytes.readUInt16BE(i+2);assert.deepEqual([bytes.readUInt16BE(i+7),bytes.readUInt16BE(i+5)],[1200,630]);
  assert(!sw.includes('link-card')&&!readFileSync('dist/download.mjs','utf8').includes('link-card'));assert(sw.includes('"bookmark.mjs"')&&sw.includes('"teasers.mjs"'))}
+// Five days away or more: one hello from whoever is on duty. It may name one new thing that matters in play.
+{const s=at(41);s.equipped=0;s.seen={marks:true};
+ assert.equal(GREET,5);for(const d of [3,4]){assert.equal(placeWords(s,d).hello,'');assert(!placeSays(s,d).includes('Welcome back'))}
+ for(const d of [5,6,30,400])for(const n of [2,9,12,41,147,300,1500]){const x=at(n);x.seen={marks:true};const w=placeWords(x,d),text=placeMark(x,d,draw)+placeSays(x,d);
+  assert(w.hello&&!w.fresh);assert.equal(text.split('Welcome back!').length,3);assert.doesNotMatch(w.hello,/day|miss|finally|coin|reward|gift|hurry/i);assert(text.includes(w.story))}
+ delete s.seen.marks;const w=placeWords(s,8);assert.match(w.fresh,/^Bosses show where they strike/);assert.match(placeMark(s,8,draw),/<b>New:<\/b> Bosses/);assert.equal(placeMark(s,8,draw).split('New:').length,2);
+ const early=at(8);early.seen={};assert.equal(newsFor(early),'','nobody hears about bosses before one');
+ const mate=at(147);mate.equipped=1;assert.equal(placeWords(mate,8).who,1)}
+// A player from before the note existed: the punch clock knows the last day. Only on the very first start, and never a guess.
+{const s=at(41),d=Math.round(Date.UTC(2026,11,20)/864e5);s.events={cards:{[2026*12+11]:{d:1<<19|1<<3,p:0},[2026*12+10]:{d:1<<29,p:0}}};assert.equal(lastStamp(s),d);s.events.cards={};assert.equal(lastStamp(s),0);
+ for(const [gap,shows] of [[0,0],[2,0],[3,3],[8,8]]){const w=world();const p=w.boot();p.since(20000-gap);assert.equal(p.away,shows);p.since(1);assert.equal(p.away,shows);const q=w.boot();q.since(1);assert.equal(q.away,shows,'a later start changes nothing')}
+ const w=world(),p=w.boot();p.since(0);assert.equal(p.away,0)}
 console.log('Kept place, line to leave on, warm-up, Safari note and link preview passed.');

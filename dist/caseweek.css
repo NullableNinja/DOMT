@@ -63,10 +63,10 @@ details[open]>summary::after{transform:translateY(4px) rotate(225deg)}
  #modal .loss .dk-left:has(.dk-goal:nth-child(3)) .dk-goal>span:last-child{display:contents}
  #modal .loss .dk-left:has(.dk-goal:nth-child(3)) .goalicon{width:30px;height:30px}
  #modal .loss .dk-left:has(.dk-goal:nth-child(3)) small{grid-column:1/-1;font-size:12px;line-height:1.15}
- #modal .loss:has(.eb-aid,.hp-offer){gap:7px}
- #modal .loss:has(.eb-aid,.hp-offer) .dk-said p{font-size:15px;line-height:1.25}
- #modal .loss:has(.eb-aid,.hp-offer) :is(.eb-aid,.hp-offer){min-height:0;padding-block:6px}
- #modal .loss:has(.eb-aid,.hp-offer) .dk-plain.wide{min-height:44px}
+ #modal .loss:has(.hp-offer){gap:7px}
+ #modal .loss:has(.hp-offer) .dk-said p{font-size:15px;line-height:1.25}
+ #modal .loss:has(.hp-offer) .hp-offer{min-height:0;padding-block:6px}
+ #modal .loss:has(.hp-offer) .dk-plain.wide{min-height:44px}
 }
 @media(min-width:380px){#modal .dk-hired:has(.boss-art)+.cw-line{margin-left:70px}}
 /* ---- The ladder ---- */

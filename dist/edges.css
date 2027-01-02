@@ -61,7 +61,6 @@ body:is([data-page=map],[data-page=daily],[data-page=hq],[data-page=companions],
 .wk-stub{box-shadow:0 3px 0 var(--redd),0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line)}
 .dialog .wk-poster{box-shadow:none}
 .dialog .wk-strip{box-shadow:0 2px 0 var(--edge),0 0 0 var(--ink-w) var(--ink-line),0 2px 0 var(--ink-w) var(--ink-line)}
-#modal .dk-end .eb-aid{box-shadow:0 4px 0 #04453f,0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line)}
 .domt-install-link{box-shadow:0 4px 0 #04453f,0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line)}
 body:not([data-page=map]) #app .navigation{box-shadow:0 -6px 16px #0e071359}
 body:not([data-page=map]) #app .navigation button{box-shadow:none}

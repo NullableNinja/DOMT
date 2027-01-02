@@ -1,7 +1,7 @@
 level,kind,moves,plays,first_try_percent,median_moves_left,over_five_tries_percent
 41,plain,14,84,98.8,4,0.0
 42,plain,20,84,97.6,7,0.0
-43,plain,18,84,85.7,11,0.0
+43,plain,15,84,97.6,9,0.0
 44,plain,11,84,97.6,5,0.0
 45,plain,30,84,88.1,12,0.0
 46,plain,20,84,92.9,6,0.0

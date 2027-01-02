@@ -39,9 +39,9 @@ function goldPage(b,demo){
 function helpPage(s,draw,demo){
  const h=s.benefits.help,offer=assistTier(s,s.highest);
  return '<div class="eb-scene">'+draw(0)+'<div><small>Notes from Pip</small><h2>“I found some spare moves.”</h2></div></div>'+
- '<p>After two losses on the same level, you can start a free retry with <b>3 extra moves</b>. After four, get <b>5 extra moves and a Paper Rocket</b>. You choose each time. A win clears the tally.</p>'+
- (demo?'':'<div class="eb-slip">Level '+s.highest+' · '+(h.level===s.highest?h.losses:0)+' losses<br>'+h.used+' assisted retries so far</div><button class="secondary" data-action="eb-toggle" aria-pressed="'+h.enabled+'">Free retry offers · '+(h.enabled?'On':'Off')+'</button>'+(offer&&s.journey?.status==='lost'?playButton:''))+
- demoButton('assist','Practice · Try the rocket retry')+'<p>The practice board starts with the full boost. Regular retries and paid continues are unchanged.</p>';
+ '<p>After two losses on the same level, every new try starts with <b>3 extra moves</b>. After four, it is <b>5 extra moves and a Paper Rocket</b>. All free. A win clears the tally.</p>'+
+ (demo?'':'<div class="eb-slip">Level '+s.highest+' · '+(h.level===s.highest?h.losses:0)+' losses<br>'+h.used+' assisted retries so far</div><button class="secondary" data-action="eb-toggle" aria-pressed="'+h.enabled+'">Pip’s help · '+(h.enabled?'On':'Off')+'</button>'+(offer&&s.journey?.status==='lost'?playButton:''))+
+ demoButton('assist','Practice · Try the rocket retry')+'<p>The practice board starts with the full boost. Moves for coins are unchanged.</p>';
 }
 function campaignPage(draw){
  return '<div class="eb-scene">'+draw(0)+'<div><small>Volumes 21–40</small><h2>Employee Zero</h2></div></div>'+
@@ -60,10 +60,10 @@ export function benefitsPage(s,draw,view,demo){
  '<section class="eb-main eb-detail">'+header(view,draw)+(view==='campaign'?campaignPage(draw):view==='shredder'?rosePage(s.benefits,demo):view==='gold'?goldPage(s.benefits,demo):helpPage(s,draw,demo))+'</section>';
  return '<div data-benefit="'+view+'">'+banner+content+'</div>';
 }
+// Pip's gift after two losses. It rides on the big button of the loss sheet.
 export function assistance(s,b){
- const n=assistTier(s,b.level);
- if(!n)return '';
- return '<button class="eb-aid" data-action="eb-aid">'+gem(0,n===5?'row':'plane')+'<span>Free retry · '+assistName(n)+'<small>Pip’s offer after '+s.benefits.help.losses+' losses</small></span></button>';
+ const n=s.mode==='journey'?assistTier(s,b.level):0;
+ return n?assistName(n):'';
 }
 export function demoReceipt(b){
  const mix=b.combinationDemo,id=b.benefitDemo;
