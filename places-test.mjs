@@ -11,6 +11,7 @@ import {prepEvents} from './dist/events.mjs';
 import {homeView} from './dist/home.mjs';
 import {storeyHTML,worldsCard,stopCard} from './dist/map.mjs';
 import {eventsPage} from './dist/events-ui.mjs';
+import {todayPage} from './dist/today-page.mjs';
 import {journal} from './dist/book.mjs';
 import {headquarters} from './dist/hq.mjs';
 import {thingsPage,staffDoors,tabOf,BACK} from './dist/places.mjs';
@@ -28,7 +29,7 @@ const from=app.indexOf('function settings('),settings=app.slice(from,app.indexOf
 // The pages a player can reach from the four tabs, the map and Settings.
 const pages=s=>({
  Map:homeView(s,draw)+storeyHTML(s,14,draw)+storeyHTML(s,Math.floor((s.highest-1)/10),draw)+worldsCard(s,0),
- Events:eventsPage(s,draw),HQ:headquarters(s,0,draw),'My things':thingsPage(s,draw),Staff:staffRoom(s,draw,tools,'',staffDoors(s,draw)),Settings:settings,
+ Today:todayPage(s,draw),Events:eventsPage(s,draw),HQ:headquarters(s,0,draw),'My things':thingsPage(s,draw),Staff:staffRoom(s,draw,tools,'',staffDoors(s,draw)),Settings:settings,
 });
 const inner=s=>({...Object.fromEntries(routes.filter(v=>!['employee','revenge'].includes(v)).map(v=>[v,benefitsPage(s,draw,v,false)])),collection:albumPage(s,draw),golden:setPage(s,'gold',draw),foil:itemCard(s,'gold-0',draw),mail:mailPage(s),prints:printsPage(s,draw),story:storyScroll(s,false,draw),popups:theaterSample(0,draw),pictures:journal(s,false),medals:journal(s,true),training:school(s,'lessons'),studio:studio(s,0,false,draw)});
 const has=(html,{action,view,id})=>id?html.includes('data-action="'+action+'" data-id="'+id+'"'):new RegExp('<button[^>]*data-action="'+action+'"'+(view?'[^>]*data-view="'+view+'"':'')).test(html)||html.includes("plain('"+action+"'")||html.includes("'"+action+"',")||action==='install'&&html.includes('installLink()');
@@ -41,9 +42,9 @@ const MOVED=[
  ['Stamps','Drawer',{action:'album'},'My things'],['Night Mail','After Hours',{action:'mail'},'My things'],['Finished pictures','',{action:'pictures'},'My things'],
  ['Renovate','After Hours',{action:'studio'},'HQ'],['Expeditions','Benefits',{action:'eb-open',view:'expeditions'},'Staff'],['My profile','Benefits',{action:'eb-open',view:'profile'},'Staff'],
  ['A helping hand','Benefits',{action:'eb-open',view:'assist'},'Settings'],['My save','Benefits',{action:'saves'},'Settings'],['Training','Drawer',{action:'train'},'Settings'],['Practice','Drawer',{action:'jump'},'Settings'],['Install','Both',{action:'install'},'Settings']];
-const prompts=new Set(['Night Mail']);// Home's one slot may also point at this.
+const prompts=new Set(['Night Mail']);// Home's one slot and the page for today may also point at this.
 for(const [name,,button,home] of MOVED){
- const found=Object.keys(now).filter(k=>has(now[k],button)&&!(k==='Map'&&prompts.has(name)));
+ const found=Object.keys(now).filter(k=>has(now[k],button)&&!(['Map','Today'].includes(k)&&prompts.has(name)));
  assert.deepEqual(found,[home],name+' has one place');
 }
 // Smaller things sit one tap inside the page they belong to.
@@ -68,7 +69,7 @@ for(const [k,html] of [...Object.entries(now),...Object.entries(deep)])assert.do
 assert.equal(index.match(/data-tab="/g).length,5);assert.match(index,/data-tab="pets" hidden>/);assert.match(app,/case '#race':case '#rivals':navigate\('events'\)/);
 // Each page lights one tab.
 assert.match(index,/data-action="events" data-tab="daily">.*?<span>Events<\/span>/);assert.match(index,/data-tab="map">.*?<span>Map<\/span>/);
-for(const [page,view,tab] of [['play','','map'],['things','','hq'],['set','','hq'],['mail','','hq'],['benefits','wardrobe','hq'],['benefits','gold','hq'],['benefits','expeditions','companions'],['benefits','shredder','hq'],['benefits','assist',''],['train','','']])assert.equal(tabOf(page,view),tab,page+view);
+for(const [page,view,tab] of [['play','','map'],['today','','map'],['things','','hq'],['set','','hq'],['mail','','hq'],['benefits','wardrobe','hq'],['benefits','gold','hq'],['benefits','expeditions','companions'],['benefits','shredder','hq'],['benefits','assist',''],['train','','']])assert.equal(tabOf(page,view),tab,page+view);
 // Every tab of the bar lights up on its own page.
 for(const t of ['map','daily','hq','companions','pets'])assert.equal(tabOf(t),t);
 for(const v of routes)assert.ok(BACK[v]);

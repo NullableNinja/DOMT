@@ -28,7 +28,8 @@ import {homeView,firstDays} from './home.mjs';
 import {mountMap,mapNow,aimAt,forgetSpot} from './map-view.mjs';
 import {stopCard,worldsCard} from './map.mjs';
 import {BACK,tabOf,thingsPage,staffDoors} from './places.mjs';
-import {punchClock,punchSheet,playClock} from './punch.mjs';
+import {punchClock,playClock} from './punch.mjs';
+import {todayPage} from './today-page.mjs';
 import {pageHead,plain,pair} from './sheets.mjs';
 import {prepSchedule,dueIntro,introduce,isOpen,opensText,closedFeature,lessonDue,hasCard,roomForNews} from './schedule.mjs';
 import {introCard,laterCard,newsCard,lateIntro} from './intros.mjs';
@@ -851,6 +852,7 @@ function render(){
  switch(tab){
  case 'benefits':renderBenefits();break;
  case 'events':$('main').innerHTML=eventsPage(save,creature);showRank();playWeek(document,save,{moving:bossMotion(),sound});readPages(save);break;
+ case 'today':$('main').innerHTML=todayPage(save,creature);break;
  case 'issues':$('main').innerHTML=backPage(save,creature);break;
  case 'game':renderGame();break;
  case 'things':$('main').innerHTML=thingsPage(save,creature);break;
@@ -915,7 +917,6 @@ function stampClock(){
  // The clock says it better than the message does.
  if(playClock($('main'),save,{sound,buzz,motion:save.settings.motion&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches}))if($('toast').textContent.startsWith('Clocked in'))$('toast').classList.remove('show');
 }
-const openPunch=()=>modal(punchSheet(save,creature),true,'dk-dialog pc-dialog');
 function foldButton(s){
  if(s.rival||s.weekEvent)return '';
  if(s.payday||s.demoType||s.concept&&s.custom||s.testId?.startsWith('staff-')||s.testId?.startsWith('tool-'))return '';
@@ -1994,7 +1995,7 @@ document.addEventListener('click',e=>{let b=e.target.closest('[data-action]');if
  if(a.startsWith('cloud-'))return cloudAction(a,b);
  switch(a){
   case 'events':navigate('events');break;
-  case 'punch':openPunch();break;
+  case 'punch':navigate('today');break;
   case 'game':if(Object.hasOwn(GAMES,b.dataset.id)){gameId=b.dataset.id;navigate('game')}break;
   case 'showtime':case 'turn-sample':
    theaterId=a==='showtime'?0:Number(b.dataset.id);navigate('showtime');sound('turn');break;
@@ -2292,7 +2293,7 @@ function openTestLink(){
 }
 setInterval(()=>{
  if(save.day?.id===dayIndex()||busy)return;
- today(save);eventNote=[prepEvents(save),vend(save)].filter(Boolean).join(' · ')||eventNote;persist();if(['daily','events'].includes(tab)||tab==='map'&&$('modal').hidden)render();if(tab!=='play')tellEvent();
+ today(save);eventNote=[prepEvents(save),vend(save)].filter(Boolean).join(' · ')||eventNote;persist();if(['daily','events','today'].includes(tab)||tab==='map'&&$('modal').hidden)render();if(tab!=='play')tellEvent();
 },15000);
 
 function launchShift(id,action='resume'){

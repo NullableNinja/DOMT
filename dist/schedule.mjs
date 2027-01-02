@@ -100,7 +100,7 @@ const ACTIONS={
 const OWNER=Object.fromEntries(Object.entries(ACTIONS).flatMap(([id,list])=>list.split(' ').map(a=>[a,id])));
 export const VIEWS={shredder:'shredder',gold:'gold',expeditions:'trips',wardrobe:'trips',profile:'trips'};
 // The Events tab opens with the first thing inside it.
-export const DATED=['card','goals','shredder','file'];
+export const DATED=['shredder'];
 export function closedFeature(s,{action,view}){
  if(action==='events')return DATED.some(id=>isOpen(s,id))?null:SCHEDULE.find(f=>DATED.includes(f.id));
  const id=action==='eb-open'?VIEWS[view]:Object.hasOwn(OWNER,action)?OWNER[action]:null;

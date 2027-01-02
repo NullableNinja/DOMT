@@ -31,7 +31,7 @@ Ten or more features were open by level 6, and several cards carried two or thre
 | 22 | Coworker gauge and Staff | Yes | Hires wait and are named on the card |
 | 31 | Today's goals | No, three ticks on the punch clock | No goals |
 | 37 | Case of the Week, at the top of Events | Yes | Nothing is collected, and ranks are paid as they are reached. On the map it only fills the slot above Play when nothing else waits. The save key is still `shredder` |
-| 45 | Today's File | No, a card on Events that says what it is | The row says when it opens |
+| 45 | Today's File | No, a card on the page for today that says what it is | The row says when it opens |
 | 53 | Super Confetti | Yes | Streak counts and the effect works, without labels |
 | 68 | HQ and Renovations | Yes | Repairs and coin finds wait |
 | 80 | First cup of hot cocoa, a gift from the boss. The next ones come at 100, 120 and so on | Yes, after the boss | The button beside Play is not there |
@@ -104,9 +104,9 @@ Press and hold anything on the level screen for its name and one sentence (`guid
 
 ## Events
 
-The Events page (`events-ui.mjs`) has the Case of the Week, then Today (goals, Today's File, the time card). Paydays stand on the map. Only the next closed feature is listed. Nothing on it has to be collected, so the tab has no dot.
+The Events page (`events-ui.mjs`) has the Case of the Week and a button to Today. Everything that is new each day is on one page behind the punch clock (`today-page.mjs`): the stamp with a peek at tomorrow's and the best one soon, the goals, Today's File, a pet at the door, letters and the next page. Paydays stand on the map. Only the next closed feature is listed. The Events tab opens with the Case of the Week.
 
-**Time card** (`events.mjs`). The first win of a local day stamps it and pays at once: 10 coins, or more at stamps 2, 7, 12, 18 and 24. Every prize is on the card in advance. Any days count.
+**Time card** (`events.mjs`). The first win of a local day stamps it and pays at once. `stamps.mjs` says what: a big prize at stamps 2, 7, 12, 18 and 24, and something small and different on most other days. A month is worth about 475 coins, as before. Every prize is on the card in advance. Any days count.
 
 **Today's goals** (`daygoals.mjs`). Three a day, chosen on the first visit from things normal levels do, and sized to the player. Each pays when it is met (30, 25 and 25 coins) and all three add 40. They replaced the errands and the weekly goals. Practice never counts.
 

@@ -159,8 +159,8 @@ for(const [n,coins,cut,rose] of [[0,0,0,false],[1,15,1,true],[5,0,1,true],[13,0,
  b.clues=needOf(t,1);s.benefits.case.weeks[real]=w(needOf(t,1),1);assert.match(caseLine(s,b),/Rank 1!.*\+30 coins/);
  for(const q of [...Array(TOP+1).keys(),TOP+1,TOP+9]){s.benefits.case.weeks[real]=w(q?needOf(t,q):0,q);const h=caseCard(s,draw,thisWeek()*7+2);assert.ok(!/undefined|NaN/.test(h));assert.equal(/Case closed/.test(h),q>=STORY_RANK);assert.equal((h.match(/class="got/g)||[]).length,Math.min(q,TOP+1));assert.equal(/Every rank is yours/.test(h),q>=TOP);assert.ok(!/undefined|NaN/.test(caseLine(s,b)+weekTag(s)))}
  assert.ok(ITEM_IDS.length);
- // One headline, with today below it. One closed feature at most is announced.
- const page=eventsPage(s,draw);assert.ok(page.indexOf('data-event="case"')<page.indexOf('id="ev-today"'));assert.doesNotMatch(page,/<details class="cw-extras|[Cc]ontest/);assert.ok((page.match(/ev-item later/g)||[]).length<=1);assert.ok((page.match(/ev-go red/g)||[]).length<=1);
- s.schedule.open={shuffle:3,tools:9,staff:16,payday:23,shredder:29};s.highest=40;const small=eventsPage(s,draw);assert.doesNotMatch(small,/ev-jump|ev-week|ev-month/);assert.match(small,/Today’s goals/);
+ // One headline, and the way to today below it. One closed feature at most is announced.
+ const page=eventsPage(s,draw);assert.ok(page.indexOf('data-event="case"')<page.indexOf('class="ev-today"'));assert.doesNotMatch(page,/<details class="cw-extras|[Cc]ontest/);assert.ok((page.match(/ev-item later/g)||[]).length<=1);assert.ok((page.match(/ev-go red/g)||[]).length<=1);
+ s.schedule.open={shuffle:3,tools:9,staff:16,payday:23,shredder:29};s.highest=40;const small=eventsPage(s,draw);assert.doesNotMatch(small,/ev-jump|ev-week|ev-month/);assert.match(small,/Today’s stamp, goals</);
 }
 console.log('Twenty-four ranks paid once, half-finished weeks carried over, doubles on tough levels, 24 stories, hostile saves refused.');
