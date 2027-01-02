@@ -1,3 +1,4 @@
+import {local,comma} from './numbers.mjs';
 import {readPass,passFor,passBoard,passTitle,passButton,passOffer,passResult,sendPass,tooEarly} from './pass.mjs';
 import {FILE_FOLDS,isFile,fileName,oldCase} from './today-file.mjs';
 import {fileWin} from './today-card.mjs';
@@ -289,8 +290,8 @@ function persist(){
  if(saved&&bootComplete&&!cloudPanel&&(save.mode!=='trial'||tab!=='play'||(save.trial?.weekEvent&&!save.trial.practiceWeek)))cloud?.changed();
  if($('coins')){
  const account=$('coins');
- account.textContent=(payoff.held()??save.coins).toLocaleString();
- account.parentElement.setAttribute('aria-label','Supply shop · '+save.coins.toLocaleString()+' coins')
+ account.textContent=local(payoff.held()??save.coins);
+ account.parentElement.setAttribute('aria-label','Supply shop · '+local(save.coins)+' coins')
  }
  return saved
 }
@@ -533,7 +534,7 @@ document.addEventListener('input',e=>{
 document.addEventListener('submit',e=>{
  if(!e.target.matches('[data-map-level]'))return;
  e.preventDefault();const l=Math.floor(+$('mapLevel').value);
- if(l>=1&&l<=save.highest){closeModal();mapNow()?.toLevel(l)}else toast('Pick a level from 1 to '+save.highest.toLocaleString('en-US')+'.')
+ if(l>=1&&l<=save.highest){closeModal();mapNow()?.toLevel(l)}else toast('Pick a level from 1 to '+comma(save.highest)+'.')
 });
 document.addEventListener('change',e=>{
  if(e.target.id==='stampVolume'){volume=Number(e.target.value);navigate('album')}
@@ -1035,7 +1036,7 @@ function renderPlay(){
  const kicker=s.weekEvent?(s.practiceWeek?'Practice':s.weekEvent==='employee'?'Employee of the Week':'Redline’s Revenge'):race?(s.practiceRival?'Practice race':'Redline’s race'):s.testId?'Test room':s.payday?'Payday':day?isFile(s,s.day)?'Today’s File':'Daily edition':s.pass?'From a friend':s.shift?'Overtime':s.bonus?'Bonus stage':s.lesson?'Training':test?'Practice':replay?'Replay':s.boss!==null?'Boss':'';
  $('main').innerHTML=playDesk({title,kicker,room:worldStyle(chapter-1),playing:s.status==='playing',
   board:'<div class="board-shell" id="boardShell"><div id="board" class="board" role="group" tabindex="-1" aria-label="Puzzle board, '+place.size(s)+'" aria-describedby="boardHelp"></div><p id="boardHelp" class="sr-only">'+BOARD_HELP+'</p><div id="overlay" class="board-overlay"></div>'+boardWalk(save,s)+'</div>',
-  extra:'<div class="dk-line"><span id="boardstatus"></span><span id="boardNote"></span>'+cupMark(save,s)+caseCounter(save,s)+purse(s)+boardPal(save,s)+'<span class="dk-score"><span>Score </span><b id="score">'+s.score.toLocaleString()+'</b></span></div>'+(s.testId?testBar(s):''),
+  extra:'<div class="dk-line"><span id="boardstatus"></span><span id="boardNote"></span>'+cupMark(save,s)+caseCounter(save,s)+purse(s)+boardPal(save,s)+'<span class="dk-score"><span>Score </span><b id="score">'+local(s.score)+'</b></span></div>'+(s.testId?testBar(s):''),
   ball:save.mode==='journey'?ballButton(save):'',
   tools:deskTools()});
  document.body.classList.toggle('aiming',booster==='skill');react.mount();renderHUD(s);renderBoard(s);bindBoard();coach(s)
@@ -1765,7 +1766,7 @@ async function attempt(a,b,tool=null){
    showPraise(cheer,scored,$('overlay'));if(cheer.tier>=3){if(!ending)sound('praise');buzz([12,24,18])}
    sting(close?'lift':'easy');rung=ending;
    if(show||close)await sleep(750);
-  }else if(cheer?.tier>=3)toast(cheer.word+' +'+scored.toLocaleString());
+  }else if(cheer?.tier>=3)toast(cheer.word+' +'+local(scored));
   // A long chain that did not win comes to rest on one quiet high note.
   if(longest>=4&&next.status==='playing'&&!(cheer?.tier>=3&&bossMotion()))sound('resolve');
   if(next.status!=='playing')pal(next.status==='won'?'win':'lose');else if(next.moves===3&&s.moves>3)pal('tight');
@@ -1829,7 +1830,7 @@ function bossDown(k,done){
 // The board is already won. Spare moves land as powers and go off on their own.
 async function playSpare(show,before,rung=false){
  const shell=$('boardShell'),board=$('board'),on=bossMotion();
- $('announcer').textContent='All goals done. '+show.moves+(show.moves===1?' spare move adds ':' spare moves add ')+show.bonus.toLocaleString()+' points.';
+ $('announcer').textContent='All goals done. '+show.moves+(show.moves===1?' spare move adds ':' spare moves add ')+local(show.bonus)+' points.';
  if(!on||!shell)return;
  let skip=false,wake;const skipped=new Promise(r=>{wake=r}),wait=ms=>skip?null:Promise.race([sleep(ms),skipped]);
  const cover=document.createElement('button');cover.className='pts-skip';cover.innerHTML='<span>Tap to skip</span>';
@@ -2226,7 +2227,7 @@ document.addEventListener('click',e=>{let b=e.target.closest('[data-action]');if
   case 'save-streak':if(rescueStreak(save,state())){persist();showResult();sound('win');buzz(20);toast('Streak saved. '+save.streak+' wins and counting.')}break;
   case 'more-moves':{
    const s=state(),price=offersMoves(save,s);if(price===null)break;
-   modal('<h2>'+MOVE_PACK+' more moves?</h2><p>'+price+' coins. You have '+save.coins.toLocaleString()+'.</p><p>Stars and spare-move points count only your own moves.</p><button class="primary" data-action="buy-moves">Add '+MOVE_PACK+' moves</button><button class="secondary" data-action="close">Not now</button>');break
+   modal('<h2>'+MOVE_PACK+' more moves?</h2><p>'+price+' coins. You have '+local(save.coins)+'.</p><p>Stars and spare-move points count only your own moves.</p><button class="primary" data-action="buy-moves">Add '+MOVE_PACK+' moves</button><button class="secondary" data-action="close">Not now</button>');break
   }
   case 'buy-moves':if(buyMoves(save,state())){persist();closeModal();render();sound('buy');buzz(15);toast('+'+MOVE_PACK+' moves')}break;
   case 'volume':volume=+b.dataset.id;navigate('album');break;
@@ -2589,7 +2590,7 @@ function bonusResult(s){
  }
  const n=s.bonus,info=bonusInfo(n),win=s.status==='won',onward=onPath(s)?stopName(nextStop(save)):'';
  modal('<h2><small>'+(s.previewBonus?'Practice':'Bonus')+' · '+bonusSpot(n)+'</small>'+(win?info.name:'Nearly filed!')+'</h2>'+
- (win?'<div class="stamp-full">'+stampArt(n,save.stamps[n])+'</div><p>'+(s.previewBonus?'Beat level '+n*10+' and play the bonus to keep this stamp.':s.reward?'New stamp: '+info.stamp+' · +50 coins':'Best score · '+save.stamps[n].toLocaleString())+'</p>':'<p>'+info.desc+'</p>')+
+ (win?'<div class="stamp-full">'+stampArt(n,save.stamps[n])+'</div><p>'+(s.previewBonus?'Beat level '+n*10+' and play the bonus to keep this stamp.':s.reward?'New stamp: '+info.stamp+' · +50 coins':'Best score · '+local(save.stamps[n]))+'</p>':'<p>'+info.desc+'</p>')+
  (win&&!s.previewBonus?stampGoal(save,n):'')+
  (win?(onward?'<button class="primary" data-action="path-next">'+onward+'</button><span class="fs-gap"></span>'+plain('map','Map'):'<button class="primary" data-action="map">Back to the map</button>'):
  '<button class="primary" data-action="retry">Try again</button>'+(onward?pair(plain('path-next',onward),plain('map','Map')):plain('map','Back to the map'))));
