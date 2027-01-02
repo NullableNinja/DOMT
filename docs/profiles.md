@@ -18,7 +18,7 @@ The sign-in for grown-ups is a second step, see [Part 2](#part-2-the-grown-up-ac
 | `unfolded-save-v1` | The first person. The save that was always there, never moved, renamed or copied |
 | `unfolded-save-v1` + `-recovery` `-backup` `-notes` `-sync-v1` `-code-v1` `-safe-v1` `-place-v1` `-repairs-v1` | The first person, as before |
 | `unfolded-save-v1~<id>` and the same endings | Everybody else. The id is 8 random characters |
-| `unfolded-news-v1` `unfolded-page-v1` `unfolded-season-v1` `unfolded-shape-v1` `unfolded-visit-v1` | The first person. For others with `~<id>` behind |
+| `unfolded-news-v1` `unfolded-page-v1` `unfolded-season-v1` `unfolded-shape-v1` `unfolded-visit-v1` `unfolded-makes-v1` `unfolded-games-v1` | The first person. For others with `~<id>` behind |
 | `unfolded-people-v1` | The device: `{v, on, seen, people: [{id, face, name, at, gone?}]}` |
 | `unfolded-save-v1-stats-v1` `unfolded-save-v1-tally-v1` | The device, as before. A family counts as one visitor, and a grown-up who turned the totals off has turned them off for everybody |
 
@@ -94,13 +94,14 @@ On a new phone everybody arrives after signing in. A game that has not finished 
 | A neighbor guesses a player's id | Every query is bound to the account. Tested |
 | The token of a deleted account or after signing out (valid up to an hour by itself) | Every call looks up the account and the sign-in first, so both end at once |
 | A token read once, used to set a password for later | Only a sign-in by code counts (`amr` in the token). Passwords, sign-up with a password and a renewed password sign-in open nothing. Tried against the real Auth server with `tools/auth-server-check.cjs` |
-| The same, to move the account to another address | "Secure email change" (on by default) needs a code from the old mailbox too. It has to stay on |
-| Somebody has the sign-in of a device | "Sign out on every device" ends all of them at once. If somebody set a password, it may ask for a new sign-in first |
+| The same, to move the account to another address | The template "Change email address" carries neither link nor code, and "Secure email change" stays on |
+| The same, to lock the owner out with a second factor | Multi-factor sign-in is off in the project |
+| Somebody has the sign-in of a device | "Sign out on every device" ends all of them at once and replaces any password with a random one nobody knows, so that nobody can throw the devices out again with it. It may ask for a new sign-in first. Deleting the account works only within ten minutes of signing in with a code |
 | A stolen sign-in that nobody notices | Supabase can only end sign-ins by age on the Pro plan. So the SQL does it: 90 days after signing in, every call answers "sign in again". The game stays on the device and a new code brings it back. To change it, change `90 days` in `private.family_owner()` |
 | Guessing codes | Wrong guesses never use a code up (tried). So 8 digits, 10 minutes, and the limit of Supabase per network address |
 | Flooding somebody with mail, or using up everybody's mails for the hour | **Partly open.** One a minute for each address and a limit for each network address, but 30 requests are enough for the default hourly limit of the project. Raise it to what the mail service allows. CAPTCHA would close it and needs work in the game first |
 | Finding out whether an address has an account | **Open, and Supabase's behavior.** Asked not to create an account, it answers differently for an address it does not know |
-| Filling the database | 6 players, 24 with removed ones, 12 MB for a household, 20 new games a day, and a stop in three steps as the database fills: new games at 420 MB, second and third copies at 440, everything at 470. Many accounts could still reach that; then nobody can add a new game until it is cleared |
+| Filling the database | 6 players, 24 with removed ones, 12 MB for a household, 20 new games a day, and a stop in three steps as the database fills: new games at 420 MB, second and third copies at 440, everything at 470. Many accounts could still reach that. Deleting rows does not make the file smaller: after clearing up, run `vacuum full` on `private.family_saves` in the SQL editor. Saves with a code have a stop for new codes only, not for codes that exist |
 | A nickname with code in it | Cleaned on the device, checked by the server, always shown as text |
 | Another page under `nullableninja.github.io` | **Open.** All pages of that address share one storage, so each of them could read the tokens. Put nothing there that you do not trust. An address of its own for the game closes this, but browsers would then start with empty storage, so it needs a plan for moving saves |
 | Somebody who has the device | Can play as anybody and, past the sum, open the account page. Deleting there cannot be undone |
@@ -119,24 +120,13 @@ This is not legal advice. Before the sign-in goes public, have somebody who know
 
 ## What the owner has to set up
 
-Nothing here has been applied. Menu names are from the Supabase documentation as read on 2 January 2027.
+Step by step in [sign-in-setup.md](sign-in-setup.md): the mail service, the settings in Supabase, the SQL. Nothing of it has been applied. What the settings are for:
 
-1. **A domain you can send mail from.** An address at `github.io` cannot send mail.
-2. **A mail service with SMTP.** Supabase names Resend, AWS SES, Postmark, SendGrid, ZeptoMail and Brevo. Add the SPF, DKIM and DMARC records it gives you to the domain. Turn click and open tracking off. Supabase's own mail service only writes to members of your team, so it is good for a first try with your own address and for nothing else.
-3. **Authentication > SMTP:** turn on custom SMTP with host, port, user, password, sender address (for example `no-reply@your-domain`) and sender name.
-4. **Authentication > Sign In / Providers > Email:** email on, **Confirm email** on, new sign-ups allowed, **Secure email change** on, code length **8**, code expiry **600** seconds. The game accepts 6 to 8 digits.
-5. **Authentication > Email Templates:** change **both** "Magic link or OTP" and "Confirm sign up". The second is what a new address gets. Use `{{ .Token }}` and take `{{ .ConfirmationURL }}` out, because mail scanners open links and use the code up:
-   ```html
-   <h2>Your code: {{ .Token }}</h2>
-   <p>Type it into the game to sign in. If you did not ask for it, ignore this email.</p>
-   ```
-   On the Free plan, projects created since 3 June 2026 can only change templates after step 3.
-6. **Authentication > URL Configuration:** Site URL `https://nullableninja.github.io/DOMT/`. No redirect addresses are needed.
-7. **Authentication > Rate Limits:** raise emails per hour to what the mail service can send. At the default of 30, one person can use up the hour for everybody.
-8. Leave **off:** anonymous sign-ins, phone, other providers, CAPTCHA (the game does not send a CAPTCHA token, so nobody could sign in).
-9. **SQL editor:** run `cloud/0004-accounts.sql` once. It needs `public-schema.sql`, which is live, and not `0002` or `0003`; those may come before, later or never. It stops with a message, and changes nothing, if something it needs is missing.
-10. **The privacy page** from above, and its link on the sign-in page (`start()` in `dist/family-ui.mjs`).
-11. Try it with `ACCOUNTS=true` on the real address with your own email: new address, known address, second device, delete. Then publish with the constant on.
+- Codes of 8 digits for 10 minutes, because wrong guesses do not use a code up.
+- No links in any template. Mail scanners open links.
+- "Change email address" says only that somebody tried. With Supabase's own text, a stolen token moves the account as soon as anything opens the link in the old mailbox, "Secure email change" or not. Tried: open with the standard text, closed with ours.
+- Multi-factor off. Otherwise a stolen token can add a second factor that the owner cannot remove. Tried: open as delivered, closed when off.
+- On the Free plan, projects created since 3 June 2026 can only change templates once custom SMTP is on. So SMTP comes first.
 
 **If Supabase pauses the project** (Free plan, about a week of little use; you get an email before), signing in and saving to the cloud stop. The game goes on, nobody is signed out, and what was played is saved after you press Resume in the dashboard. Save codes stop the same way.
 

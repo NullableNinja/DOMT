@@ -187,13 +187,15 @@ begin
  return json_build_object('revision', v_top + 1, 'savedAt', v_at);
 end $$;
 
--- The account, the address and every player in it, at once and for good.
+-- The account, the address and every player in it, at once and for good. Only within ten minutes of signing in, so
+-- that a device left lying around, or a token read somewhere, is not enough.
 create or replace function public.domt_family_delete() returns json
 language plpgsql security definer set search_path = '' as $$
 declare v_owner uuid := private.family_owner(); v_mail text;
 begin
  if v_owner is null then return json_build_object('error', 'login'); end if;
  if not private.family_allow(v_owner, 'delete', 20, 3600) then return json_build_object('error', 'busy'); end if;
+ if not exists (select from auth.sessions where id::text = (select auth.jwt())->>'session_id' and user_id = v_owner and created_at > now() - interval '10 minutes') then return json_build_object('error', 'fresh'); end if;
  select lower(email) into v_mail from auth.users where id = v_owner;
  -- The log of Supabase Auth names the address too.
  delete from auth.audit_log_entries where payload->>'actor_id' = v_owner::text or lower(payload->>'actor_username') = v_mail or payload->'traits'->>'user_id' = v_owner::text or lower(payload->'traits'->>'user_email') = v_mail;

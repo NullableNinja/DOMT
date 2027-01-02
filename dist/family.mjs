@@ -26,9 +26,9 @@ export const cleanPin=text=>{const s=String(text??'').replace(/\D/g,'');return s
 // Enough for a grown-up to know it again, too little for anybody else.
 export const shortMail=mail=>{const [a,b]=mail.split('@');return a.slice(0,1)+'•••@'+b};
 
-export async function knock(path,body,token){
+export async function knock(path,body,token,method='POST'){
  let r;
- try{r=await fetch(SITE+'auth/v1/'+path,{method:'POST',headers:heads(token),body:JSON.stringify(body||{}),credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(20000)})}catch{throw issue('offline')}
+ try{r=await fetch(SITE+'auth/v1/'+path,{method,headers:heads(token),body:JSON.stringify(body||{}),credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(20000)})}catch{throw issue('offline')}
  const data=await r.json().catch(()=>null);
  // Only a plain no is a no. A paused project or a wrong turn on the way is not.
  if(!r.ok)throw Object.assign(issue(r.status===429?'busy':[400,401,403,422].includes(r.status)?'refused':'offline',r.status),{why:words(data?.error_code||data?.code,60)});
@@ -89,7 +89,7 @@ export function createFamily({people,build,storage,knocking=knock,send=call,now=
   if(r?.error==='login'){change(d=>{d.access=d.refresh=''});throw issue('login')}
   return r
  }
- const sure=async(name,body)=>{const r=await ask(name,body);if(r?.error||!r)throw issue({full:'full',missing:'missing',left:'missing'}[r?.error]||'offline');return r};
+ const sure=async(name,body)=>{const r=await ask(name,body);if(r?.error||!r)throw issue({full:'full',missing:'missing',left:'missing',fresh:'fresh'}[r?.error]||'offline');return r};
  const exchangeFor=local=>talk(async()=>{
   const d=read(),person=d.links[local];
   if(!person)throw issue('account');
@@ -212,7 +212,14 @@ export function createFamily({people,build,storage,knocking=knock,send=call,now=
   // Every device, this one too. Only the server can do that, so nothing changes here until it has said yes.
   // It may no longer know this sign-in. Then a new one is needed first, and the page asks for it.
   async signOutAll(){
-   try{await knocking('logout?scope=global',{},await token())}
+   try{
+    const t=await token();
+    // Somebody who read a token once may have set a password, and could throw everybody out with it again and
+    // again. One that nobody knows takes its place. Signing in here never uses a password.
+    try{await knocking('user',{password:'Aa1!'+Array.from(crypto.getRandomValues(new Uint8Array(24)),n=>n.toString(16).padStart(2,'0')).join('')},t,'PUT')}
+    catch(e){if(e.code!=='refused'||[401,403].includes(e.status))throw e}
+    await knocking('logout?scope=global',{},t)
+   }
    catch(e){if(['refused','login'].includes(e.code)){change(d=>{d.access=d.refresh=''});throw issue('again')}throw e}
    change(d=>{d.access=''});return this.signOut()
   },

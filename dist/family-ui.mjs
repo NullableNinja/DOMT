@@ -3,7 +3,7 @@
 import {cleanMail,cleanPin,shortMail} from './family.mjs';
 import {called,esc} from './people-ui.mjs';
 import {plain} from './sheets.mjs';
-const went={offline:'Can’t reach the account right now. Nothing changed. Try again in a moment.',busy:'That’s enough tries for now. Wait a few minutes, then try again.',again:'To sign out everywhere, sign in once more and then choose it again.',known:'We can’t find a family account with that address. Start one on a grown-up’s own phone or tablet, then sign in here.',local:'This browser won’t keep the sign-in. Check that private browsing is off.',login:'Please sign in again.',full:'Six players is the most in one account.',missing:'That player is no longer in the account.'};
+const went={offline:'Can’t reach the account right now. Nothing changed. Try again in a moment.',busy:'That’s enough tries for now. Wait a few minutes, then try again.',again:'To sign out everywhere, sign in once more and then choose it again.',fresh:'To delete the account, sign in once more with a code. Then choose “Delete the account” again within ten minutes.',known:'We can’t find a family account with that address. Start one on a grown-up’s own phone or tablet, then sign in here.',local:'This browser won’t keep the sign-in. Check that private browsing is off.',login:'Please sign in again.',full:'Six players is the most in one account.',missing:'That player is no longer in the account.'};
 const level=n=>n>0?'Level '+Number(n).toLocaleString('en-US'):'New game';
 export function createFamilyPages({family,people,art,modal,toast,leave,joined,ages}){
  const $=id=>document.getElementById(id);
@@ -49,7 +49,7 @@ export function createFamilyPages({family,people,art,modal,toast,leave,joined,ag
   if(working)return;
   working=true;busy(text);
   try{await work();working=false;return true}
-  catch(e){working=false;if(on('busy')){if(['login','again'].includes(e.code)&&back!==pin)start(went[e.code]);else back(e.say||went[e.code]||went.offline)}return false}
+  catch(e){working=false;if(on('busy')){if(['login','again','fresh'].includes(e.code)&&back!==pin)start(went[e.code]);else back(e.say||went[e.code]||went.offline)}return false}
  }
  const home=()=>{if(on('busy')||on('account'))account();joined()};
  async function open(){

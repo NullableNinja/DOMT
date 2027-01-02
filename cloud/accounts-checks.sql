@@ -106,6 +106,8 @@ begin
 
  -- Delete everything.
  insert into auth.audit_log_entries(payload) values ('{"actor_id":"00000000-0000-0000-0000-00000000000a","actor_username":"a@example.com"}'), ('{"actor_id":"00000000-0000-0000-0000-000000000000","actor_username":"A@example.com"}'), ('{"actor_id":"00000000-0000-0000-0000-00000000000b","actor_username":"b@example.com"}');
+ update auth.sessions set created_at = now() - interval '11 minutes' where user_id::text like '%a'; set local role authenticated; assert public.domt_family_delete()->>'error' = 'fresh', 'An old sign-in deletes nothing'; assert json_array_length(public.domt_family()->'people') > 0;
+ reset role; update auth.sessions set created_at = now() where user_id::text like '%a';
  set local role authenticated; assert public.domt_family_delete()->>'ok' = 'true'; assert public.domt_family()->>'error' = 'login', 'The old token opens nothing'; assert public.domt_family_person('aaaaaaaa', 1)->>'error' = 'login'; reset role;
  assert (select count(*) from auth.audit_log_entries) = 1 and not exists (select from auth.audit_log_entries where payload::text ilike '%a@example.com%'), 'The log still names the address';
  assert (select count(*) from auth.users) = 1 and (select count(*) from auth.sessions) = 1;
