@@ -127,6 +127,7 @@ html[data-theme=light] #app .fg-chip{background:#fff6e2;color:#2e1d2f;box-shadow
 /* Glimmer's habit: a pool of warm light around her seat. */
 .pz-pal:has([data-pet=glimmer])::after{background:#ffd97a66;box-shadow:0 -20px 30px 20px #ffcf6a5c}
 #modal .pz-ribbon{position:absolute;z-index:4;width:5.4%;min-width:13px;filter:drop-shadow(0 2px 1px #0e071380);transform-origin:50% 0}
+.pz-tissue{position:absolute;left:-24px;bottom:-2px;width:34px;filter:drop-shadow(0 2px 1px #0e07134d);transform:rotate(-8deg)}
 @media(max-height:500px){.pz-stage{padding-top:44px}#app .pz-big{width:150px}.pz-stage::after{height:44px;left:30%;right:30%}}
 @media(max-width:350px){.pz-cards{gap:10px}.pz-card b{font-size:20px}#app .fg-chip{padding-inline:8px 11px;font-size:18px}}
 @media(prefers-reduced-motion:no-preference){
@@ -139,6 +140,7 @@ html[data-theme=light] #app .fg-chip{background:#fff6e2;color:#2e1d2f;box-shadow
  html:not(.still) body:not(.still) .pet[data-pose=asleep]>i{animation-duration:4.4s}
  html:not(.still) body:not(.still) .pet.on.hop>i{animation:pz-hop .55s cubic-bezier(.3,1.4,.5,1),pz-breathe 2.9s .55s ease-in-out infinite}
  html:not(.still) body:not(.still) .pz-ribbon{animation:pz-drop .45s 1.3s cubic-bezier(.3,1.5,.5,1) both}
+ html:not(.still) body:not(.still) .pz-tissue{animation:pz-offer .6s 1s cubic-bezier(.3,1.5,.5,1) both}
  html:not(.still) .pz-trail{animation:pz-waddle 1.1s ease-in-out infinite alternate;transform-origin:50% 95%}
  .pz-say{animation:pz-pop .22s cubic-bezier(.3,1.5,.5,1)}
  .fg-moment:not(.calm){animation:pz-slip .4s cubic-bezier(.3,1.4,.5,1) both,pz-tuck .35s 2.1s ease-in both}
@@ -162,3 +164,4 @@ html[data-theme=light] #app .fg-chip{background:#fff6e2;color:#2e1d2f;box-shadow
 @keyframes pz-arm{0%{opacity:1;transform:translateX(130px)}45%{opacity:1;transform:translate(0,-16px)}52%,62%{opacity:1;transform:none}99%{opacity:1}100%{opacity:0;transform:translate(130px,-10px)}}
 @keyframes pz-dab{from{opacity:0;transform:rotate(-14deg) scale(1.5)}}
 @keyframes pz-drop{from{opacity:0;transform:scaleY(.1)}}
+@keyframes pz-offer{from{opacity:0;transform:translate(26px,6px) rotate(30deg) scale(.4)}}

@@ -175,6 +175,8 @@ export function petAfter(s,root,won,charm){
  const p=company(s),end=root.querySelector('.dk-end'),said=end?.querySelector('.dk-said'),pic=end?.querySelector('.restoration'),spot=said||root.querySelector('.dk-folder .dk-hired');
  if(!p||!spot)return;
  (pic||said||root.querySelector('.dk-folder')).insertAdjacentHTML('beforeend','<span class="pz-by'+(pic?' on':'')+'">'+figure(s,p.id,{pose:won?'glad':'startled'})+'</span>');
+ // Mochi's habit: a tissue after a boss, whoever won.
+ if(p.id==='mochi'&&s.journey?.boss!=null)root.querySelector('.pz-by').insertAdjacentHTML('beforeend','<svg class="pz-tissue" viewBox="0 0 60 56" aria-hidden="true"><path d="M4 30 16 6l14 9L46 2l10 27-9 22-17-7-18 9z" fill="#d9e6ee"/><path d="M4 30 16 6l14 9-3 29-15 9z" fill="#fff"/><path d="m30 15 16-13 10 27-12-4z" fill="#f3fafd"/></svg>');
  if(!won)return;
  const say=line=>{const el=document.createElement('p');el.className='pz-after';el.textContent=line;spot.insertAdjacentElement('afterend',el);return el};
  const paper=PAPERS[lookOf(s,p.id)[0]],wins=winsWith(s,p.id);
