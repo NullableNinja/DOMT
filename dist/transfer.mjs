@@ -230,9 +230,9 @@ function validate(s){
  shape(s.stats,allowedStats);for(const v of Object.values(s.stats))int(v);
  shape(s.boosts,'cut cross prism');for(const k of ['cut','cross','prism'])int(s.boosts[k]);
  const p=s.settings;
- shape(p,'theme music sound muted motion musicVolume soundVolume haptic training hints large soundPack musicPack');
+ shape(p,'theme music sound muted motion musicVolume soundVolume haptic training hints large soundPack musicPack shake');
  oneOf(p.theme,['light','dark']);int(p.musicVolume,0,100);int(p.soundVolume,0,100);
- if('soundPack' in p)known(p.soundPack,PACKS);if('musicPack' in p)known(p.musicPack,TUNES);
+ if('soundPack' in p)known(p.soundPack,PACKS);if('musicPack' in p)known(p.musicPack,TUNES);if('shake' in p)oneOf(p.shake,['gentle','off']);
  flags(p,'music sound muted motion haptic training hints large');
  shape(s.days,'last run best');int(s.days.last,-2,1000000);int(s.days.run);int(s.days.best);
  if(s.day){

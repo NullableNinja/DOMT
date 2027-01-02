@@ -83,5 +83,6 @@ assert.deepEqual(parts('0 1px 0 rgba(0,0,0,.5),inset 0 0 0 1px red'),['0 1px 0 r
 assert.deepEqual(shadows('@font-face{a:b}@media(x){.a{color:red;box-shadow:0 1px 0 red}}@keyframes k{to{box-shadow:none}}.b{box-shadow:none}'),[{within:'@media(x)',head:'.a',value:'0 1px 0 red'},{within:'',head:'.b',value:'none'}]);
 const edges=read('edges.css');assert.equal((edges.match(/\{/g)||[]).length,(edges.match(/\}/g)||[]).length);
 for(const c of ['.dk-tool','.dk-hint','#app .dk .dk-hud .moves','#modal .dk-dialog .dk-go','#modal .sh-sheet'])assert(edges.includes('\n'+c+'{'),c);
-const order=[...read('index.html').matchAll(/href="([\w-]+\.css)/g)].map(m=>m[1]);assert.deepEqual(order.slice(-2),['edges.css','crisp.css'],'the line comes last');
+const order=[...read('index.html').matchAll(/href="([\w-]+\.css)/g)].map(m=>m[1]);// results.css only lays out the win and loss sheets, and it has to follow the sheets it changes.
+assert.deepEqual(order.slice(-3),['edges.css','crisp.css','results.css'],'the line comes last');
 console.log('crisp ok');

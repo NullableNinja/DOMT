@@ -18,6 +18,8 @@ const count=obj=>Object.keys(obj||{}).length;
 const pad=n=>String(n).padStart(2,'0');
 const series=(n,get)=>Array.from({length:n},(_,i)=>get(i+1));
 const link=(a,title,id='',style='ah-gold')=>'<button class="'+style+'" data-action="'+a+'" data-id="'+id+'">'+title+'</button>';
+// The envelope that stands for Night Mail wherever it is offered: posted after dark, sealed with a moon.
+export const mailIcon='<svg class="nm-icon" viewBox="0 0 48 48" aria-hidden="true"><path d="M4 12h40v28H4z" fill="#2e1d2f"/><path d="M6 11h36v27H6z" fill="#35507f"/><path d="M6 38 20 23h8l14 15z" fill="#2a3f68"/><path d="M6 11h36L24 28z" fill="#5f7fb5"/><circle cx="24" cy="25" r="8" fill="#d8343c"/><path d="M26.5 20a5.6 5.6 0 1 0 2.6 8.3A5 5 0 0 1 26.5 20z" fill="#fff2d4"/></svg>';
 const envelope=(i,extra='')=>'<span aria-hidden="true" class="ah-envelope '+extra+'"><b>'+pad(i)+'</b><i>✦</i></span>';
 export const mixes=['barrage','squadron','big-pop','confetti-storm'];
 export function collectMixes(s,board,frames){

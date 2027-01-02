@@ -2,7 +2,7 @@
 const L=require('./lib.cjs');const [,,root,rate='4',reps='3',only='']=process.argv;
 const med=a=>a.slice().sort((x,y)=>x-y)[a.length>>1];const R={};
 (async()=>{const w=await L.start({root});
-for(let r=0;r<+reps;r++){const p=await L.page(w,181,{noGoto:true});const cdp=await p.context().newCDPSession(p);await cdp.send('Performance.enable');await cdp.send('Emulation.setCPUThrottlingRate',{rate:+rate});
+for(let r=0;r<+reps;r++){const p=await L.page(w,181,{noGoto:true});p.setDefaultTimeout(40000);const cdp=await p.context().newCDPSession(p);await cdp.send('Performance.enable');await cdp.send('Emulation.setCPUThrottlingRate',{rate:+rate});
  await p.addInitScript(()=>{window.LT=[];try{new PerformanceObserver(l=>{for(const e of l.getEntries())LT.push([e.startTime,e.duration])}).observe({type:'longtask',buffered:true})}catch{}
   window.FR=[];let t=0;const f=n=>{if(t)FR.push(n-t);t=n;requestAnimationFrame(f)};requestAnimationFrame(f)});
  const met=async()=>Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map(m=>[m.name,m.value]));
@@ -14,7 +14,8 @@ for(let r=0;r<+reps;r++){const p=await L.page(w,181,{noGoto:true});const cdp=awa
  (R.startup??=[]).push({ready,fcp:lt.fcp||0,script:m.ScriptDuration*1e3,style:m.RecalcStyleDuration*1e3,layout:m.LayoutDuration*1e3,task:m.TaskDuration*1e3,long:lt.lt.length,longest:Math.max(0,...lt.lt),blocked:lt.lt.reduce((s,x)=>s+x-50,0)});
  await L.clear(p);await p.waitForTimeout(600);
  await measure('mapscroll',async()=>{for(let i=0;i<4;i++)await cdp.send('Input.synthesizeScrollGesture',{x:190,y:300,yDistance:i<3?1400:-1400,speed:3500,gestureSourceType:'touch'})});
- for(const t of ['daily','hq','companions','shifts','map'])await measure('tab-'+t,()=>p.locator('.navigation [data-tab='+t+']').tap(),500);
+ // Tabs that only one of the builds has are left out of the comparison by ab.cjs.
+ for(const t of await p.evaluate(()=>[...document.querySelectorAll('.navigation [data-tab]:not([hidden])')].map(b=>b.dataset.tab).filter(t=>t!=='map').concat('map')))await measure('tab-'+t,()=>p.locator('.navigation [data-tab='+t+']').tap(),500);
  await L.clear(p);
  await measure('openlevel',async()=>{await p.locator('.hm-play').tap();await p.waitForSelector('.cell:not(.hole)')},900);await L.clear(p);await p.waitForTimeout(900);
  await measure('onemove',()=>L.move(p),3000);
