@@ -212,13 +212,13 @@ export function petAfter(s,root,won,charm){
  if(!won)return;
  // A line that only counts gives its place to the pet. One thing to read at a time.
  const idle=said?.querySelector('p>.wt-idle');
- const say=(line,who='')=>{if(idle){idle.textContent=line;if(who)idle.prepend(Object.assign(document.createElement('b'),{textContent:who+' '}));return}const el=document.createElement('p');el.className='pz-after';el.textContent=line;spot.insertAdjacentElement('afterend',el);return el};
+ const say=(line,who='',news=false)=>{if(idle){idle.textContent=line;if(news)idle.dataset.news='';if(who)idle.prepend(Object.assign(document.createElement('b'),{textContent:who+' '}));return}const el=document.createElement('p');el.className='pz-after';el.textContent=line;if(news)el.dataset.news='';spot.insertAdjacentElement('afterend',el);return el};
  const paper=PAPERS[lookOf(s,p.id)[0]],wins=winsWith(s,p.id);
  if(p.id==='inkling'&&said)said.insertAdjacentHTML('beforeend',inkPrint(paper.second));
  if(p.id==='greg'&&said)(pic||said).insertAdjacentHTML('beforeend','<span class="pz-stamp'+(pic?'':' low')+'" aria-hidden="true"><i>'+STAMPS[wins%STAMPS.length]+'</i>'+arm(paper)+'</span>');
  // Tome's habit: a ribbon on the piece this win coloured in.
  const print=p.id==='tome'&&pic?.querySelector('.print'),n=print?print.querySelectorAll('.patch').length:0;
  if(n&&n<10){const k=ORDER[n-1];print.insertAdjacentHTML('beforeend','<svg class="pz-ribbon" viewBox="0 0 20 48" style="left:'+(k%5*20+11)+'%;top:'+(k>4?50:0)+'%" aria-hidden="true"><path d="M2 0h16v46l-8-9-8 9z" fill="'+paper.main+'"/><path d="M2 0h16v6H2z" fill="#0003"/><path d="M5 0h2v42l-2 2z" fill="#fff6"/></svg>')}
- if(charm)say(p.name+' found a charm: '+CHARMS[charm-1].name.toLowerCase()+'.');
+ if(charm)say(p.name+' found a charm: '+CHARMS[charm-1].name.toLowerCase()+'.','',true);
  else if(WORDS[p.id]&&idle){const line=WORDS[p.id](s,wins);say(line,line.startsWith('“')?p.name:'')}
 }
