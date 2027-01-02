@@ -1,7 +1,7 @@
 // The browser must resume Web Audio from a real user gesture, especially on phones.
 const fxFiles=['turn','tap','tear','snap','plink','pop','flutter','shuffle','stamp','celebrate'];
 const paths=Object.fromEntries([...fxFiles,'overtime','meadow','guardian','sky','ink','snow'].map(n=>[n,globalThis.DOMTFiles?.('audio/'+n+'.mp3')||new URL('./audio/'+n+'.mp3',import.meta.url)]));
-import {packCue,packOf,keyOf,TRIM,VOICES} from './soundpacks.mjs';
+import {packCue,packOf,keyOf,landing,TRIM,VOICES} from './soundpacks.mjs';
 import {RATE} from './synth.mjs';
 import {createBand,tuneOf} from './band.mjs';
 import {bornIn,shapeOf,shapeNotes,madeNotes,powerNotes,newsNotes,duckFor} from './bigsound.mjs';
@@ -127,6 +127,13 @@ export function createAudio(settings,report){
   cue('match',frame.chain);
   sing([...shapeNotes(pack,key,shapeOf(born),frame.chain),...madeNotes(pack,key,born)]);
  }
+ // `after` milliseconds from now. Waves that follow closely share a tap, so taps never pile up.
+ let landed=-1;
+ function land(count,after=0){
+  if(!ctx||!count)return;
+  const at=ctx.currentTime+after*.001;if(at-landed<.12)return;
+  landed=at;const [name,volume,rate]=landing(packOf(current()),count);play(name,volume,rate,after*.001);
+ }
  // `plan` says when each power lands. Without it the sounds keep their own times.
  function powers(events,motion,plan=null){
   sing(powerNotes(packOf(current()),scale(),events,plan,motion));
@@ -189,5 +196,5 @@ export function createAudio(settings,report){
  for(let event of ['pointerdown','keydown','click'])document.addEventListener(event,e=>{
   if(e.isTrusted&&(!ctx||ctx.state!=='running'))unlock();
  },true);
- return {unlock,preview,update,cue,match,powers,intensify,scene(boss,quiet=false,chapter=0){theme=boss?'guardian':['meadow','ink','sky','ink','sky','snow'][chapter%6]||'meadow';ducked=quiet;update()},pause(on){paused=on;endSample();update()}};
+ return {unlock,preview,update,cue,match,land,powers,intensify,scene(boss,quiet=false,chapter=0){theme=boss?'guardian':['meadow','ink','sky','ink','sky','snow'][chapter%6]||'meadow';ducked=quiet;update()},pause(on){paused=on;endSample();update()}};
 }

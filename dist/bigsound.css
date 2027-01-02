@@ -10,7 +10,9 @@
 @keyframes soOut{to{transform:translateX(104%)}}
 .still .so-wrap{display:none}
 @media(prefers-reduced-motion:reduce){.so-wrap{display:none}.dk-mate.so-empty .dk-gauge i{transition:none}}
-/* The dark tray under a power arrives with the power, not before it. */
-.board-shell .board .cell.special-slot.directional-fall{animation:bsTray .28s step-end both}
-@keyframes bsTray{from{background:var(--pp-cell,#47364f);border-color:#0000;box-shadow:none}}
-@media(prefers-reduced-motion:reduce){.board-shell .board .cell.special-slot.directional-fall{animation:none}}
+/* The dark tray under a power arrives with the power, not before it: until then the space keeps the color of its
+   neighbors. See playFall in fall.mjs. */
+.board .cell.special-slot{--tray:var(--pp-cell,#47364f)}
+.board .cell.special-slot:nth-child(even){--tray:var(--pp-cell2,#412f49)}
+html[data-paper]:not([data-paper=plum]) .board .cell.special-slot{--tray:color-mix(in srgb,var(--pp-cell) 90%,#fff)}
+html[data-paper]:not([data-paper=plum]) .board .cell.special-slot:nth-child(even){--tray:color-mix(in srgb,var(--pp-cell2) 90%,#fff)}

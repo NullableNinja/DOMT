@@ -36,6 +36,12 @@ function tuned(pack,kind,chain,key){
  }
 }
 
+// Pieces landing, one soft tap for a whole wave. More pieces sound heavier: a little louder and deeper.
+export function landing(pack,count){
+ const weight=Math.min(1,Math.max(0,count-3)/30);
+ return ['tap',.17+.17*weight,({paper:.86,arcade:.5,soft:.66}[pack])*(1-.22*weight)];
+}
+
 // Arcade: rounded square waves, so it is playful without the sting.
 const chip=[[1,1],[3,.26],[5,.1],[7,.04]],round=[[1,1],[2,.22],[3,.08]];
 const blip=(out,at,midi,seconds=.1,gain=1,fall=9)=>glide(out,at,seconds,hz(midi),hz(midi),chip,gain,{fall,release:.02});

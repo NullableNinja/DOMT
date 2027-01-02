@@ -2,6 +2,7 @@
 import {materialTone} from './art.mjs';
 import {pieceBurst,BURST_MS} from './looks.mjs';
 import {impactPlan,AFTER,STEP,FUSE,DELIVERY} from './impact.mjs';
+import {quick} from './fall.mjs';
 const paper=['#ff6858','#4bc2fe','#ffcc4b','#a3df50','#cf96ff','#fff0ce'];
 const cream='#fff0c2',gold='#ffbc45',rose='#fb6558',mint='#8be1c5';
 const bossPalette=['#ff7940','#f1bb70','#ce90ff','#b0ed87','#ff8298'];
@@ -706,7 +707,7 @@ function traceElement(f,p,k,rank){
 function matchBurst(f,frame,before,plan){
   const s=frame.state,removed=new Set(frame.removedObstacles||[]);
   const powers=(frame.created||[]).filter(i=>s.tiles[i]?.p);
-  const chain=Math.min(frame.chain||1,5);
+  const chain=Math.min(frame.chain||1,5),pace=quick(frame.chain);
   let rank=0;
   for(const i of frame.indices||[]){
     const p=f.point(i);if(!p)continue;
@@ -749,7 +750,7 @@ function matchBurst(f,frame,before,plan){
       {transform:'perspective(140px) rotateY(83deg) rotate(-22deg) scale(.6)',opacity:0},
       {offset:.43,transform:'perspective(140px) rotateY(-12deg) rotate(7deg) scale(1.12)',opacity:1},
       {transform:'perspective(140px) rotateY(0) scale(.876)',opacity:1}
-    ],130,25);
+    ],130*pace,25*pace);
   }
   f.time.shift=0;
 }
