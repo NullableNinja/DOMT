@@ -26,7 +26,8 @@ import {cloudScreen,codeScreen,safeCard,syncLabel} from './records.mjs';
 import {VERSION,HOME,makeCode,cleanCode,showCode,codeExchange,codeStore,eraseCode,createStats} from './online.mjs';
 import {prepPets,petsNew,countWin} from './pets.mjs';
 import {petsPage,petPage,petAction,petReact,petAfter,mapTrail,boardPal,boardWalk} from './pets-ui.mjs';
-import {earned as gemsEarned,gemMoment} from './gems.mjs';
+import {earned as gemsEarned,gemMoment,starSteps} from './gems.mjs';
+import {missingCard,starGain,starChip,starNews,starNewsSeen,starNewsCard,TOLD} from './missing.mjs';
 import {ICON,playDesk,tool,tally,openingCall,openingCard,bossCard,besides,playDemo,winSheet,lossSheet,bossWin} from './desk.mjs';
 import {homeView,firstDays} from './home.mjs';
 import {mountMap,mapNow,aimAt,forgetSpot} from './map-view.mjs';
@@ -648,13 +649,13 @@ const cupFirst=(then=null)=>!crewNewsDue(save)&&cocoa.offer(then);
 function offerIntro(then=null){
  // The letter about skills comes first: it changes the very next level. One card a level, whatever it is about.
  const free=$('modal').hidden||then,room=worldStyle(regionNum(save.highest)-1),crewLetter=free&&crewNewsDue(save),due=free&&!crewLetter?dueIntro(save):null,more=free&&!crewLetter&&!due&&roomForNews(save);
- const story=more&&caseNews(save),news=more&&!story&&newsDue(save),f=due||more&&!story&&!news&&lateIntro(save)||null;
- if(!crewLetter&&!story&&!news&&!f||levelCard(save.highest))return false;
- const card=crewLetter?crewNews(save,mateArt,room):story?caseNewsCard(save,room):news?newsCard(creature,room,newPortraits(save),errandsPaid()):introCard(save,f,mateArt,room);
+ const story=more&&caseNews(save),news=more&&!story&&newsDue(save),stars=more&&!story&&!news&&starNews(save),f=due||more&&!story&&!news&&!stars&&lateIntro(save)||null;
+ if(!crewLetter&&!story&&!news&&!stars&&!f||levelCard(save.highest))return false;
+ const card=crewLetter?crewNews(save,mateArt,room):story?caseNewsCard(save,room):news?newsCard(creature,room,newPortraits(save),errandsPaid()):stars?starNewsCard(save,room):introCard(save,f,mateArt,room);
  if(f?.id==='staff'){crewNewsSeen(save);firstDay(save)}
  // News takes its place among the introductions too, so the next card keeps its distance.
- if(crewLetter){crewGift(save);introduce(save,'staff')}else if(story){caseNewsSeen(save);introduce(save,'shredder')}else if(news){save.events.met=2;introduce(save,'goals')}
- else{introduce(save,f.id);prepEvents(save);queueKept(save,f.id);if(f.id==='streak')dealLadder(save,save.journey)}
+ if(crewLetter){crewGift(save);introduce(save,'staff')}else if(story){caseNewsSeen(save);introduce(save,'shredder')}else if(news){save.events.met=2;introduce(save,'goals')}else if(stars){starNewsSeen(save);introduce(save,'pets')}
+ else{introduce(save,f.id);prepEvents(save);queueKept(save,f.id);if(f.id==='pets')starNewsSeen(save);if(f.id==='streak')dealLadder(save,save.journey)}
  cardAt=save.highest;
  persist();render();afterIntro=then;
  modal(card,false,'dk-dialog');sound('turn');
@@ -1904,13 +1905,15 @@ async function playSpare(show,before,rung=false){
   if(!skip&&shell.isConnected){renderHUD(show.state);renderBoard(show.state);closeTotal(total,show.bonus);sound('goal');buzz([12,24,18]);await wait(beat.end)}
  }finally{cover.remove();total?.remove()}
 }
+// Gems from stars are told on the win sheet itself, so the news that follows leaves them out.
+let starGems=0;
 function finalize(weekFiled=false){
  const s=state();
  const file=s.weekEvent?fileWeek:s.rival?fileRival:save.mode==='trial'?finishBoard:s.payday?filePayday:s.bonus?fileBonus:s.shift?fileShift:finishBoard;
  if(save.mode==='journey')ballBefore=litTiles(save);
- let party=false,filed=false;
+ let party=false,filed=false;const starsWere=starSteps(save);starGems=0;
  if(weekFiled||file(save,s)){
-  closeCase(save,s);noteFinds();
+  closeCase(save,s);noteFinds();starGems=starGain(save,starsWere);
   // A lost bonus stage stays on the map and never stands in the way.
   if(s.bonus&&s.status==='lost'&&onPath(s))skipStop(save);
   // These two hand over their prize on their own result card.
@@ -1933,7 +1936,7 @@ function finalize(weekFiled=false){
 // Noted at once, said when there is room. Folded gems are worked out from the save, so news of them is only
 // ever a difference.
 function tellNews(rank){
- const list=takeNews(),now=gemsEarned(save),got=now-gemsHad;gemsHad=now;
+ const list=takeNews(),now=gemsEarned(save),got=now-gemsHad-starGems;gemsHad=now;
  if(list.length)later.add({kind:'goals',list});
  if(rank)later.add(rank);
  if(got>0&&isOpen(save,'pets'))later.add({kind:'gems',n:got});
@@ -1991,6 +1994,7 @@ function showResult(){
   return;
  }
  const stars=win?starsFor(s):0,page=Math.floor((s.level-1)/10),finale=campaign&&s.level===CAMPAIGN_LENGTH&&win,closed=campaign&&s.boss!==null&&s.first,tale=win&&!trial&&!day?tellWin(save,s):null;
+ if(tale&&starGems)tale.loot.unshift(starChip(starGems));
  // A closed case has news of its own, so a page of the weekly story stays unread for later.
  if(tale&&!closed)readPage(save,tale.page);
  const hire=s.unlocked!==undefined&&isOpen(save,'staff')?COMP[s.unlocked]:null;
@@ -2091,6 +2095,7 @@ function setMuted(){
  else p.muted=!p.muted;
  persist();music.unlock();soundButton();if(!p.muted)sound('ui');
 }
+function askReset(){modal('<h2>Start over?</h2><p><b>This clears level '+save.highest+' and '+save.coins+' coins.</b> Your current save will move to Recovery. Your new game will start at level 1.</p><button class="secondary" data-action="close">Cancel</button><button class="dangerbtn" data-action="reset">Reset everything</button>');}
 function toggle(name,key,value){
  return '<button class="toggle" role="switch" aria-label="'+name+'" aria-checked="'+value+'" data-action="'+key+'">'+(value?'On':'Off')+'</button>';
 }
@@ -2296,7 +2301,7 @@ document.addEventListener('click',e=>{let b=e.target.closest('[data-action]');if
   case 'resume-chapter':chooseCheckpoint();break;
   case 'review-level':reviewLevel();break;
   case 'accept-import':acceptSave();break;
-  case 'reset-tips':save.seen=Object.fromEntries(Object.entries(save.seen).filter(([k])=>k.startsWith('fold-')));save.settings.training=true;persist();settings();toast('First-time tips reset');break;
+  case 'reset-tips':save.seen=Object.fromEntries(Object.entries(save.seen).filter(([k])=>/^fold-/.test(k)||k===TOLD));save.settings.training=true;persist();settings();toast('First-time tips reset');break;
 
   case 'intro-done':introDone();break;
   case 'map':if(tab==='map'&&$('modal').hidden)mapNow()?.here();else homeNews();break;
@@ -2348,6 +2353,7 @@ document.addEventListener('click',e=>{let b=e.target.closest('[data-action]');if
   case 'map-locked':toast(b.dataset.why);break;
   case 'map-stop':modal(stopCard(save,+b.dataset.level,creature));break;
   case 'map-worlds':modal(worldsCard(save,mapPage),true,'worlds-dialog');$('modal').querySelector('[aria-current]')?.scrollIntoView({block:'center'});break;
+  case 'stars-left':modal(missingCard(save,mapNow()?.near??save.highest,+b.dataset.show||undefined),true,'worlds-dialog');break;
   case 'map-world':closeModal();mapNow()?.toWorld(+b.dataset.world);break;
   case 'boost':{let k=b.dataset.boost;if(restricted()||state().status!=='playing')return;if(save.mode!=='trial'&&save.boosts[k]<=0){openShop();return}booster=booster===k?null:k;selected=null;hints=[];renderBoard(state());updateBoost();if(booster)toast('Tap a piece to use '+BOOST.find(x=>x.id===k).name+(save.mode==='trial'?' (unlimited in practice).':'.'));break}
   case 'hint':takeHint();break;
@@ -2392,7 +2398,7 @@ document.addEventListener('click',e=>{let b=e.target.closest('[data-action]');if
   case 'world-done':worldDone();break;
   case 'more-help':{const s=state();if(s.status!=='lost')break;modal('<h2>More help</h2><div class="hp-more">'+lossOffers(save,s).later+bring.row(s)+'</div><button class="secondary" data-action="close">Back</button>');backToResult=true;break}
   case 'continue':{let s=state();if(s.rival||s.weekEvent||s.benefitDemo)break;if(save.mode==='challenge'||s.status!=='lost')break;const more=save.mode==='trial'?extendBoard(s):buyMoves(save,s,extendBoard);if(more){save[save.mode]=more;persist();closeModal();render()}else toast('Not enough coins. Retry the level for free.');break}
-  case 'reset-confirm':modal('<h2>Start over?</h2><p><b>This clears level '+save.highest+' and '+save.coins+' coins.</b> Your current save will move to Recovery. Your new game will start at level 1.</p><button class="secondary" data-action="close">Cancel</button><button class="dangerbtn" data-action="reset">Reset everything</button>');break;
+  case 'reset-confirm':askReset();break;
   case 'reset':pendingSave=defaults();acceptSave();break;
  }
 });

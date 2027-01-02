@@ -14,6 +14,7 @@ import {PAGES} from './map-art.mjs';
 import {LAP,floorFor,suite,pageFor} from './map-pages.mjs';
 import {whoAt} from './boss-order.mjs';
 import {mapPiece} from './hq-door.mjs';
+import {starHint,missingDoor} from './missing.mjs';
 export {worldOf,floorFor,pageFor};
 
 // Twelve places on a storey, bottom to top, in percent of its width and height. They sit on
@@ -116,7 +117,7 @@ export function roofHTML(w){
 export function stopCard(s,l,draw,action=''){
  const w=worldOf(l),b=makeLevel(l),boss=b.boss!=null?BOSSES[b.boss]:null,n=s.stars[l]||0,order=isOpen(s,'seals')?orderFor(b):null,best=s.bests?.[l];
  return '<div class="mp-card"><h2><small>'+storeyName(w)+'</small>Level '+count(l)+'</h2>'+(boss?'<div class="mp-who">'+draw(boss.sprite)+'<b>'+boss.name+'</b></div>':'')+
-  '<p class="mp-stars" role="img" aria-label="'+n+' of 3 stars">'+stars(n)+'</p>'+(best?'<p>Best score <b>'+best.toLocaleString('en-US')+'</b></p>':'')+
+  '<div class="mp-starline"><p class="mp-stars" role="img" aria-label="'+n+' of 3 stars">'+stars(n)+'</p>'+'</div>'+starHint(s,l)+(best?'<p>Best score <b>'+best.toLocaleString('en-US')+'</b></p>':'')+
   '<ul>'+describeGoals(b).map(g=>'<li>'+g.text+'</li>').join('')+'<li>'+b.moves+' moves</li></ul>'+
   (order?'<p class="mp-seal'+(s.mastery?.[l]?' earned':'')+'"><i aria-hidden="true">✪</i><span><b>Gold seal'+(s.mastery?.[l]?' earned':'')+'</b>'+order.text+'</span></p>':'')+
   '<button class="tb-go" data-action="map-level" data-level="'+l+'">'+(action||'Play again')+'</button></div>';
@@ -131,5 +132,5 @@ export function worldsCard(s,at){
    return '<button '+(open?'data-action="map-world" data-world="'+w+'"':'disabled')+(w===at?' aria-current="true"':'')+' aria-label="World '+count(w+1)+(open?', '+storeyName(w)+', '+n+' of 30 stars'+(wait?', '+wait+(wait===1?' side stage':' side stages')+' waiting':'')+(w===here?', you are here':''):', still folded up')+'"><b>'+(w+1)+'</b><small>'+(open?'★'+n:'')+'</small>'+(wait?'<i></i>':'')+'</button>';
   }).join('')+'</div></section>');
  }
- return '<div class="mp-worlds"><h2>Jump to a world</h2><form data-map-level><label for="mapLevel">Level number</label><input id="mapLevel" type="number" inputmode="numeric" min="1" max="'+s.highest+'" placeholder="1 to '+s.highest+'"><button class="tb-plain" type="submit">Go</button></form><div class="mp-list">'+(rows.some(r=>r.includes('<i></i>'))?'<p class="mp-key"><i></i>A bonus stage or Payday is waiting</p>':'')+rows.join('')+'</div>'+(isOpen(s,'hq')?'':'<button class="tb-plain wide" data-action="chapters">Read the storybook</button>')+'</div>';
+ return '<div class="mp-worlds"><h2>Jump to a world</h2><form data-map-level><label for="mapLevel">Level number</label><input id="mapLevel" type="number" inputmode="numeric" min="1" max="'+s.highest+'" placeholder="1 to '+s.highest+'"><button class="tb-plain" type="submit">Go</button></form>'+missingDoor(s)+'<div class="mp-list">'+(rows.some(r=>r.includes('<i></i>'))?'<p class="mp-key"><i></i>A bonus stage or Payday is waiting</p>':'')+rows.join('')+'</div>'+(isOpen(s,'hq')?'':'<button class="tb-plain wide" data-action="chapters">Read the storybook</button>')+'</div>';
 }

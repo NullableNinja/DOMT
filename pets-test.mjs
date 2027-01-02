@@ -23,11 +23,11 @@ const base=(highest=200,x={})=>{const s={coins:180,highest,stars:Object.fromEntr
  init(s);today(s);prepareExtras(s);prepBenefits(s);prepSchedule(s);for(const k of ['seen','certified','finds','records','stamps'])s[k]??={};s.schedule.open.pets=150;prepPets(s);return s};
 
 // Earning. Everything comes from records the save has always kept, so the past is paid.
-{const s=base(101);assert.equal(earned(s),10*3+10*8+2*20);
+{const s=base(101);assert.equal(earned(s),10*3+10*8+2*20+30*5);
  s.stats.dailies=4;s.events={weeks:{2900:{p:15},2901:{p:7}}};s.benefits.case={weeks:{2900:{n:30,p:6},2901:{n:18,p:4},2902:{n:17,p:3}}};
- assert.deepEqual(counts(s),{fives:10,bosses:10,fifties:2,half:2,story:1,ranks:0,daily:4,goals:1,days:0});assert.equal(earned(s),150+10+5+8+6);
- // Jumping ahead to a later level earns nothing for the levels in between, and a replay pays nothing.
- const j=base(101);j.highest=900;assert.equal(earned(j),150);j.stars[100]=1;assert.equal(earned(j),150);
+ assert.deepEqual(counts(s),{fives:10,bosses:10,fifties:2,stars:30,half:2,story:1,ranks:0,daily:4,goals:1,days:0});assert.equal(earned(s),300+10+5+8+6);
+ // Jumping ahead to a later level earns nothing for the levels in between, and a replay pays only for its stars.
+ const j=base(101);j.highest=900;assert.equal(earned(j),300);j.stars[100]=1;assert.equal(earned(j),295);
  assert.equal(earned({}),0);assert.ok(keepsGems(j,s)&&!keepsGems(s,j));
  // Retired ways are listed only for somebody they paid.
  assert.doesNotMatch(gemSheet(base(101)),/Weeks with every goal/);assert.match(gemSheet(s),/Weeks with every goal/);assert.match(gemSheet(base(101)),/Solve Today’s File/);}
@@ -156,8 +156,9 @@ const css=readFileSync('dist/pets.css','utf8');['50% 0','100% 0','0 100%','50% 1
 
 // Simulated players, 400 of each kind for a year from level 150. The daily part is being replaced, so
 // it is counted by itself: base is levels and weekly stories, daily is 2 for each day played.
+// Stars are dealt evenly from one to three, as fair play on levels 150 to 2,600 does (2.0 a win). Replays are left out.
 // 1.55 boards a win: some are lost and tough ones count twice (weekly-sim.mjs).
-const PROMISE={casual:[15,3,36,50],regular:[40,5,92,112],keen:[98,7,184,214]};
+const PROMISE={casual:[15,3,51,65],regular:[40,5,130,152],keen:[98,7,280,312]};
 let seed=7;const rnd=()=>{seed=Math.imul(seed^seed>>>15,seed|1);seed^=seed+Math.imul(seed^seed>>>7,seed|61);return((seed^seed>>>14)>>>0)/4294967296};
 for(const [name,[levels,days,low,high]] of Object.entries(PROMISE)){
  let total=0,daily=0;const weeks=52,players=400,first=[];

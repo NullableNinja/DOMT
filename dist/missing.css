@@ -1,0 +1,15 @@
+/* Stars still to be had: the hint on a level's sheet, the row in the world list and the list itself. */
+#modal .ms-hint{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;padding:9px 12px;border-radius:10px;background:var(--sheet2);font-size:16px;line-height:1.25}
+.ms-hint .fg,.ms .fg,.ms-door .fg{width:19px;height:19px;margin:0 4px 0 1px;vertical-align:-4px}.ms-gems{white-space:nowrap}
+#modal .ms-door{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;margin:0 0 14px;padding:8px 14px 8px 12px;border:0;border-radius:12px;background:#fffaf0;color:var(--dye);box-shadow:0 3px 0 var(--edge);text-align:left}
+#modal .ms-door:active{transform:translateY(2px);box-shadow:0 1px 0 var(--edge)}
+.ms-door>i{flex:none;font:900 34px/1 var(--copy-font);color:#e08a00}.ms-door>span{flex:1;min-width:0}.ms-door>em{font:800 24px/1 var(--title-font)}
+.ms-door b{display:block;font:800 18px/1.1 var(--title-font)}.ms-door small{display:block;margin-top:3px;font:700 15px/1.25 var(--copy-font);color:var(--dye2)}
+.ms-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:9px;padding-bottom:5px}
+#modal .ms-list button{display:grid;gap:3px;place-content:center;justify-items:center;min-width:0;min-height:58px;margin:0;padding:6px 2px 4px;border:0;border-radius:9px;background:#fffaf0;color:var(--dye);box-shadow:0 3px 0 var(--edge)}
+#modal .ms-list button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--edge)}
+.ms-list b{font:800 19px/1 var(--title-font)}.ms-list i{font:900 16px/1 var(--copy-font);color:#cdb787}.ms-list i.on{color:#e08a00}
+.ms-exhibit{display:flex;align-items:center;justify-content:center;gap:16px}.ms-exhibit i{font:900 76px/1 var(--copy-font);color:#e08a00}.ms-exhibit .fg{width:72px;height:72px}
+.dk-loot .fg,.wn-prize .fg{width:19px;height:19px;margin-right:4px;vertical-align:-4px}
+/* In the one row of a later level there is room for the gems only. */
+.wn-row .ms-for{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
