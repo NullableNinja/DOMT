@@ -26,7 +26,7 @@ export function dressMap(root,s,day){
 }
 
 /* ---- The opening, once ---- */
-export function openingCard(x,room){
+export function seasonCard(x,room){
  const back=x.run>0,own=x.pages;
  return '<div class="dk-card in-card se-open" data-intro="season" style="'+room+';'+seasonStyle(x)+'"><span class="dk-tab"><small>'+(back?'Back for ':'')+monthName(x.month)+'</small>'+x.name+'</span><div class="dk-sheet"><div class="dk-exhibit" aria-hidden="true">'+
   [0,1,2,3,4,5].map(()=>scrap(x)).join('')+'<span class="se-big">'+scrap(x)+'</span></div><h2>'+x.hook+'</h2>'+

@@ -73,7 +73,7 @@ S('camp','Camp Carpet','The bus never came, so the tents went up on the third fl
  'N:The fax machine has its own sleeping bag now. It does not hoot anymore.'),
 S('class','The Beginners’ Class','Redline is learning something new. He is not the best in the class.',
  ['#e9dcff','#5d3f9e','#382264','#291b45','across'],['Leaning crane','It looks as if it is about to say something.'],['note','pencil','hat','key'],
- [['M3 9l10 9 3 8 4-9z','#b9a4ea'],['M13 18L9 4l11 13z','#e6dafc'],['M20 17L30 6 16 26z','#9a80dc'],['M3 9l4-1 6 10z','#7d5fc9'],['M13 18l7-1-4 9z','#cdbbf4']],[
+ [['M21 18L31 6l-6 15z','#9a80dc'],['M11 20L3 6l11 13z','#b9a4ea'],['M3 6l-2.500 6.500L6 11z','#7d5fc9'],['M7 18h19l-8.500 9z','#cdbbf4'],['M17.500 27L26 18h-9z','#9a80dc'],['M12 19L18 2l5 17z','#ece3ff'],['M18 2l5 17h-5z','#b9a4ea']],[
  ['N:There is an evening class in room six. Paper folding, for beginners.','R:I am only here to inspect the chairs.','P:You’ve brought an apple.','R:The chairs may be hungry. Sit down. We are blocking the door.'],
  ['N:The teacher folds a crane. Pip folds a crane. Everybody folds a crane.','R:I have folded a rectangle.','P:That’s how it was when you got it.','R:Yes. I have kept it in excellent condition.'],
  ['N:In week two he makes a boat that was meant to be a hat.','R:I am good at things. I am known for it.','P:You’re good at things you’ve done a thousand times. You’ve done this three times!','R:Then I have nine hundred and ninety-seven to go. Pass the paper.'],

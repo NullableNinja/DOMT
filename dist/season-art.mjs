@@ -41,6 +41,6 @@ export const isSeasonKeep=id=>/^s-/.test(id)&&Object.hasOwn(BY_ID,id.slice(2).re
 export function seasonKeepArt(id){
  const gold=id.endsWith('-gold'),name=id.slice(2).replace('-gold',''),x=BY_ID[name];
  // The stand-in: the scrap cut out of card, held up by two folded feet.
- const body=ownDrawing(name)?KEEP[name]():all(['#8d7a93','37 72 45 72 42 84 34 84'],['#8d7a93','55 72 63 72 66 84 58 84'])+'<g transform="translate(8 1) scale(2.300)" stroke-linejoin="round" stroke-linecap="round">'+cutout(x.shape)+'</g>';
+ const body=ownDrawing(name)?KEEP[name]():all(['#8d7a93','40 52 47 52 42 84 34 84'],['#8d7a93','53 52 60 52 66 84 58 84'])+'<g transform="translate(8 1) scale(2.300)" stroke-linejoin="round" stroke-linecap="round">'+cutout(x.shape)+'</g>';
  return '<svg class="tr-art tr-keep tr-season'+(gold?' gold':'')+'" viewBox="0 0 100 100" aria-hidden="true" focusable="false">'+egg(50,97,40,3,'#140c1955')+stand(gold?BASE.gold:BASE.wood)+body+(gold?spark(50,91.500,4.500,'#fff8dc')+spark(12,18,6.500,'#ffd23f')+spark(90,70,5,'#fff2a8'):'')+'</svg>';
 }

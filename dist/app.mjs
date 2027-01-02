@@ -84,7 +84,7 @@ import {collectCoins,hasCoins} from './coins.mjs';
 import {collectItems,caseNews,caseNewsSeen} from './caseweek.mjs';
 import {openPages,readPages,readPage} from './pages.mjs';
 import {openSeasons,openingDue,opened,readSeason,giveKeepsakes} from './seasons.mjs';
-import {dressMap,openingCard,seasonSheet} from './season-ui.mjs';
+import {dressMap,seasonCard,seasonSheet} from './season-ui.mjs';
 import {weekTag,rankMoment,showRank,caseNote,caseCounter,bumpCounter,caseLine,pageTold,backPage,caseNewsCard} from './caseweek-ui.mjs';
 import {bossArt,hudPose,wasHit,flinch,strike,rage,clearBoss,load as loadBoss} from './boss-art.mjs';
 import {praise,showPraise,popPoints,rollScore,scoreSlip} from './points.mjs';
@@ -547,7 +547,7 @@ function offerIntro(then=null){
 function offerSeason(){
  const x=tab==='map'&&$('modal').hidden&&!levelCard(save.highest)?openingDue(save):null;if(!x)return false;
  afterIntro=()=>{opened(x.month);render()};
- modal(openingCard(x,worldStyle(regionNum(save.highest)-1)),false,'dk-dialog');sound('turn');
+ modal(seasonCard(x,worldStyle(regionNum(save.highest)-1)),false,'dk-dialog');sound('turn');
  return true;
 }
 /* ---- The way from one stop to the next. The order lives in stops.mjs. ---- */

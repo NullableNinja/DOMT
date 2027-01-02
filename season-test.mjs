@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import {SEASONS,START,SEASON_KEEPS,keepId} from './dist/season-data.mjs';
 import {PAGES,KEEP_AT,ALL_NEW,monthOf,monthOfWeek,seasonAt,seasonNow,daysLeft,steps,current,shelf,giveKeepsakes,useBookmarks,openSeasons,readSeason,unread,ready,openingDue,opened,showing,newSeasonPage} from './dist/seasons.mjs';
-import {openingCard,seasonRow,seasonSheet,seasonShelf,seasonOnCard,dressMap,seasonPrompt} from './dist/season-ui.mjs';
+import {seasonCard,seasonRow,seasonSheet,seasonShelf,seasonOnCard,dressMap,seasonPrompt} from './dist/season-ui.mjs';
 import {seasonKeepArt,scrap,garland} from './dist/season-art.mjs';
 import {STORIES} from './dist/caseweek-story.mjs';
 import {storyAt,thisWeek,validCase} from './dist/caseweek.mjs';
@@ -113,7 +113,7 @@ for(let n=0;n<=4;n++){const s=save(FEB.slice(0,n)),x=current(s,day(2027,2,20));a
  const far=save([],{highest:120});assert.ok(ready(far));}
 // Once a season, on every day it could be asked, for two years. Never in the last three days.
 {useBookmarks(memory());const s=save([FEB[0]]),cards=[];
- for(let d=day(2027,1,20);d<day(2029,3,20);d++){const x=openingDue(s,d);if(x){assert.ok(daysLeft(d)>=4);cards.push(x.id+x.run);opened(x.month);clean(openingCard(x,''))}}
+ for(let d=day(2027,1,20);d<day(2029,3,20);d++){const x=openingDue(s,d);if(x){assert.ok(daysLeft(d)>=4);cards.push(x.id+x.run);opened(x.month);clean(seasonCard(x,''))}}
  assert.deepEqual(cards,[...SEASONS.map(x=>x.id+0),'love1','luck1']);}
 // Away for months, then back in the last days: no card, the look simply follows. A clock that goes
 // back does not bring an old card again.
@@ -138,8 +138,8 @@ for(let i=0;i<24;i++)for(let n=0;n<=ALL_NEW;n++){
  useBookmarks(memory());const run=n>4?1:0,m=START+i+24*run,d=Date.UTC(Math.floor(m/12),m%12,18)/864e5,weeks=k=>Array.from({length:k},(_,j)=>thisWeek(Date.UTC(Math.floor((START+i)/12),(START+i)%12,8)/864e5)+j-1+0);
  const first=weeks(Math.min(n,4)).filter(w=>monthOfWeek(w)===START+i),s=save(first);for(let j=0;n>4&&j<n-4;j++){const w=thisWeek(Date.UTC(Math.floor(m/12),m%12,8)/864e5)+j-1;s.benefits.case.weeks[w]=done(w)}
  const x=current(s,d),h=clean(seasonSheet(s,i,draw,d));assert.equal((h.match(/class="se-page"/g)||[]).length,x.pages);assert.equal(h.includes(SEASONS[i].ps.slice(2)),x.extra);
- opened(m);clean(seasonRow(s,d));clean(openingCard(x,''));if(run)assert.match(openingCard(x,''),/Back for/);
- assert.ok(!/href|coins|buy|only|hurry|last chance|ends/i.test(openingCard(x,'').replace(x.hook,'')),'no pressure');
+ opened(m);clean(seasonRow(s,d));clean(seasonCard(x,''));if(run)assert.match(seasonCard(x,''),/Back for/);
+ assert.ok(!/href|coins|buy|only|hurry|last chance|ends/i.test(seasonCard(x,'').replace(x.hook,'')),'no pressure');
 }
 // The shelf and the pages around it.
 {useBookmarks(memory());const s=save([FEB[0],FEB[1],FEB[2],MAR[0]]),d=day(2027,4,7);opened(START+2);openSeasons(s);giveKeepsakes(s);
