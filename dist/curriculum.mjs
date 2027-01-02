@@ -130,8 +130,8 @@ const ready=Object.fromEntries(rules.map(([level,rule])=>{
  return [rule,level>300?last+(17-last%10)%10:last];
 }));
 // How much there is to do in a drawing. Bubbles take each other along, and a few kinds fall to matches beside them.
-const quickly={bubble:.3,mailbox:.5,paperwork:1,contract:1,tape:1,ribbon:1.5,pod:1};
-const lasting=set=>Object.entries(set).reduce((n,[type,k])=>n+k*(quickly[type]??effort[type]??2),0)>=18;
+const quickly={bubble:.3,mailbox:.5,paperwork:1,contract:1,ribbon:1.5,pod:1};
+const lasting=set=>Object.entries(set).reduce((n,[type,k])=>n+k*(quickly[type]??effort[type]??2),0)>=19;
 // From 1,001 on a volume's own rule opens every ten levels and has the seventh case, in turn with the older ones.
 // It gets two practices and a rest like everybody else, and only then something else on the same board.
 const BENEFITS=1001,MAIL=2001,own=volumeRules.map(([,r])=>r);
