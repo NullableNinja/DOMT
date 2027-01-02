@@ -216,8 +216,8 @@ export function createFamily({people,build,storage,knocking=knock,send=call,now=
     const t=await token();
     // Somebody who read a token once may have set a password, and could throw everybody out with it again and
     // again. One that nobody knows takes its place. Signing in here never uses a password.
-    try{await knocking('user',{password:'Aa1!'+Array.from(crypto.getRandomValues(new Uint8Array(24)),n=>n.toString(16).padStart(2,'0')).join('')},t,'PUT')}
-    catch(e){if(e.code!=='refused'||[401,403].includes(e.status))throw e}
+    // If the server refuses it, the old one still works. Then nobody is told that everybody is out.
+    await knocking('user',{password:'Aa1!'+Array.from(crypto.getRandomValues(new Uint8Array(24)),n=>n.toString(16).padStart(2,'0')).join('')},t,'PUT');
     await knocking('logout?scope=global',{},t)
    }
    catch(e){if(['refused','login'].includes(e.code)){change(d=>{d.access=d.refresh=''});throw issue('again')}throw e}

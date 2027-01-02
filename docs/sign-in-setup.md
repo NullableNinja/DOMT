@@ -19,7 +19,7 @@ Open [supabase.com/dashboard](https://supabase.com/dashboard), choose the projec
 7. **Email** > **SMTP settings**: turn on custom SMTP and fill in:
    sender email `no-reply@your-address`, sender name `Dept. of Matching Things`, host `smtp.resend.com`, port `465`, username `resend`, password: the key from step 6. Save.
 8. **Sign In / Providers**: allow new users to sign up. Turn **anonymous sign-ins** off and **manual linking** off.
-9. **Sign In / Providers** > **Email**: turn on **Email**, **Confirm email** and **Secure email change**. Set the code's expiry to `600` seconds and its length to `8`. Save.
+9. **Sign In / Providers** > **Email**: turn on **Email**, **Confirm email** and **Secure email change**. Set the code's expiry to `600` seconds and its length to `8`. Turn **Secure password change** off (it asks for a recent sign-in before a password is changed). Save.
 10. **Sign In / Providers**: every other way to sign in (phone, Google, Apple and so on) stays off.
 11. **Multi-Factor**: turn **everything** off, the authenticator app (TOTP) too. It is on when you start.
 12. **Attack Protection**: **CAPTCHA** stays off. The game cannot answer one yet.
@@ -34,13 +34,17 @@ Open [supabase.com/dashboard](https://supabase.com/dashboard), choose the projec
     ```html
     <p>Somebody tried to move your family account to another email address. That is not possible, and nothing has changed. If it was not you, open the game, go to Family account and choose "Sign out on every device".</p>
     ```
-18. Look at 15, 16 and 17 once more. There must be **no link** in any of them.
+    **Templates** > **Reset password**: the game never sends it, but it must not hold a link either. Subject `Nothing to do`, and paste:
+    ```html
+    <p>Somebody asked for a new password. The game has no passwords, so nothing has changed and there is nothing to do.</p>
+    ```
+18. Look at all four texts once more. There must be **no link** in any of them.
 
 ## 3. The database
 
 19. Click **SQL Editor** on the far left, then **New query**.
-20. Open [0004-accounts.sql](../cloud/0004-accounts.sql), copy **all** of it, paste it, and click **Run**.
-21. It should say **Success**. If it shows a red message, nothing was changed. Send us the message.
+20. Open [0004-accounts.sql](https://github.com/NullableNinja/DOMT/blob/claude/profiles/cloud/0004-accounts.sql), click the **Copy raw file** button (two small squares, top right of the text), paste it into the query, and click **Run**.
+21. Supabase may warn that the query is "destructive", because the word `delete` is in it. That is expected, so confirm. Then it should say **Success**. If it shows a red message, nothing was changed. Send us the message.
 
 ## 4. Before it goes live
 

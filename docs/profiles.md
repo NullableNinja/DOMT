@@ -125,6 +125,8 @@ Step by step in [sign-in-setup.md](sign-in-setup.md): the mail service, the sett
 - Codes of 8 digits for 10 minutes, because wrong guesses do not use a code up.
 - No links in any template. Mail scanners open links.
 - "Change email address" says only that somebody tried. With Supabase's own text, a stolen token moves the account as soon as anything opens the link in the old mailbox, "Secure email change" or not. Tried: open with the standard text, closed with ours.
+- "Secure password change" off. With it on, "Sign out on every device" cannot replace a thief's password from a sign-in older than a day. The game then asks for a new sign-in instead of saying that everybody is out.
+- "Reset password" has no link either. The game never uses it.
 - Multi-factor off. Otherwise a stolen token can add a second factor that the owner cannot remove. Tried: open as delivered, closed when off.
 - On the Free plan, projects created since 3 June 2026 can only change templates once custom SMTP is on. So SMTP comes first.
 
