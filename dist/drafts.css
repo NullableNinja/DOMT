@@ -38,6 +38,29 @@
  #modal .dk-card:has(.draft-page,.draft-fox) .dk-tag{padding:6px 6px 4px}#modal .dk-card:has(.draft-page,.draft-fox) .dk-tag b{font-size:26px}
  #modal .dk-card:has(.draft-page,.draft-fox) .dk-go{position:static;min-height:52px;font-size:22px}
 }
+@media(max-height:520px) and (min-aspect-ratio:1/1){
+ #modal .dialog.dk-dialog:has(.dk-exhibit :is(.draft-page,.draft-fox)){width:min(660px,94vw)}
+ .large #modal .dialog.dk-dialog:has(.dk-exhibit :is(.draft-page,.draft-fox)){zoom:1}
+ #modal .dk-card:has(.draft-page,.draft-fox){padding-block:8px;gap:10px}
+ #modal .dk-card:has(.draft-page,.draft-fox)>.dk-tab{margin-bottom:0}
+ #modal .dk-card:has(.draft-page,.draft-fox) .dk-card-art .creature{width:64px;height:64px}
+ #modal .dk-sheet:has(>.dk-exhibit :is(.draft-page,.draft-fox)){display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:8px 18px;padding:14px 18px 12px}
+ #modal .dk-sheet>.dk-exhibit:has(.draft-page,.draft-fox){grid-column:2;grid-row:1/span 4;min-height:0;padding:8px 0}
+ #modal .dk-sheet:has(>.dk-exhibit :is(.draft-page,.draft-fox))>:not(.dk-exhibit){grid-column:1}
+ #modal .dk-card:has(.draft-page,.draft-fox) h2{font-size:25px}
+ #modal .dk-card:has(.draft-page,.draft-fox) .dk-rule{margin-top:-4px;font-size:16px;line-height:1.25}
+ #modal .dk-card .dk-mini-wrap:has(>.draft-page){margin:0;width:200px}
+ #modal .dk-card .dk-mini-wrap.draft-lesson{margin:0;width:132px}
+ #modal .dk-card .dk-mini-wrap>.draft-page i{width:52px;height:52px}
+ #modal .dk-card:has(.draft-page,.draft-fox) .dk-go{position:static;min-height:50px;font-size:22px}
+}
+@media(max-height:340px) and (min-aspect-ratio:1/1){
+ #modal .dk-card:has(.draft-page,.draft-fox){padding-block:4px;gap:8px}
+ #modal .dk-sheet:has(>.dk-exhibit :is(.draft-page,.draft-fox)){gap:5px 16px;padding:9px 16px 7px}
+ #modal .dk-card:has(.draft-page,.draft-fox) :is(.dk-rule,.dk-rule *){font-size:15px;line-height:1.2}#modal .dk-card:has(.draft-page,.draft-fox) h2{font-size:22px}
+ #modal .dk-card:has(.draft-page,.draft-fox) .dk-tally{padding-top:6px}#modal .dk-card:has(.draft-page,.draft-fox) .dk-tag b{font-size:26px}
+ #modal .dk-card:has(.draft-page,.draft-fox) .dk-go{min-height:46px}
+}
 @media(max-width:350px){.large #modal .dialog.dk-dialog:has(.draft-page,.draft-fox){zoom:1.07}}
 /* He stands on the first print, a page behind, with the note in reach. */
 .draft-lesson>.draft-fox{z-index:3;inset:auto auto 30% -9%;width:44%;height:auto;aspect-ratio:1}

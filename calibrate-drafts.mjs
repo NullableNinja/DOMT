@@ -89,6 +89,8 @@ function feel(runs,moves){
  return {alive:Math.round(mid(wins.map(r=>r.busy))*100)/100,early:Math.round((rate(order.slice(-half))-rate(order.slice(0,half)))*100)/100};
 }
 // Wins for the player who does have a coworker and a streak, and the loss with one free power.
+// A boss is measured on its plain sheet. tune-bosses.mjs plays that sheet too, and adds its own numbers to it.
+const plain=level=>makeLevel(level,0,level%10?{}:{tune:false});
 function helped(b,level,moves,rate){
  const win=options=>{let n=0;for(let k=0;k<48;k++)n+=under(play(b,level,k+700,options),moves+PIP)[0];return n/48};
  const powers=level%10===0?[]:['row','bomb','prism'].map(power=>win({power}));
@@ -147,12 +149,12 @@ function calibrate(level){
  for(let seed=0;seed<16&&tries<12;seed++){
   Object.assign(page,{seed,moves:CAP,colors:seed>9&&page.fastener!=='tracing'?5:colors});
   for(let pass=0;pass<4;pass++){
-   const b=makeLevel(level),hint=hintRoute(copy(b));
+   const b=plain(level),hint=hintRoute(copy(b));
    if(hint===Infinity)break;
    tries++;
    const runs=Array.from({length:32},(_,k)=>play(b,level,k)),typical=mid(runs.map(r=>r.spent.length)),at=settle(runs,hint,kind);
    const how=at?feel(runs,at.moves):null;
-   if(at)found.push({cost:at.cost+seed*.1+Math.max(0,ALIVE-how.alive)*40,page:structuredClone(page),hint});
+   if(at)found.push({cost:at.cost+(kind==='boss'?Math.max(0,20-at.moves)*6:0)+seed*.1+Math.max(0,ALIVE-how.alive)*40,page:structuredClone(page),hint});
    if(found.some(f=>f.cost<2))break;
    const was=JSON.stringify(page);
    // The obstacles went too soon: more of those, and fewer pieces to count afterwards.
@@ -167,11 +169,11 @@ function calibrate(level){
  let best=null;
  for(const f of found.sort((a,b)=>a.cost-b.cost).slice(0,5)){
   Object.assign(page,f.page);
-  const b=makeLevel(level),runs=Array.from({length:RUNS},(_,k)=>play(b,level,k)),at=settle(runs,f.hint,kind);
+  const b=plain(level),runs=Array.from({length:RUNS},(_,k)=>play(b,level,k)),at=settle(runs,f.hint,kind);
   if(!at)continue;
-  const how={...feel(runs,at.moves),...helped(b,level,at.moves,at.rate)},cost=at.cost+flaw(how);
+  const how={...feel(runs,at.moves),...helped(b,level,at.moves,at.rate)},short=kind==='boss'?Math.max(0,20-at.moves)*6:0,cost=at.cost+flaw(how)+short;
   if(!best||cost<best.cost)best={level,kind,hint:f.hint,...at,...how,cost,page:{...structuredClone(page),moves:at.moves},rows:runs.map(r=>under(r,at.moves+PIP))};
-  if(!flaw(how)&&fits({...at,kind}))break;
+  if(!flaw(how)&&!short&&fits({...at,kind}))break;
  }
  return best||{level,failed:true};
 }
@@ -189,10 +191,10 @@ function repair(old){
  const first=+process.env.REPAIR;
  for(let seed=first;seed<first+5&&!fits(best);seed++){
   Object.assign(page,old.page,{seed,moves:CAP});
-  let b=makeLevel(level);
+  let b=plain(level);
   const typical=mid(Array.from({length:24},(_,k)=>play(b,level,k).spent.length));
   resize(page,level,Math.max(.5,Math.min(2,turns/typical)));
-  b=makeLevel(level);
+  b=plain(level);
   const hint=hintRoute(copy(b));
   if(hint===Infinity)continue;
   const runs=Array.from({length:RUNS},(_,k)=>play(b,level,k)),at=settle(runs,hint,kind);
@@ -219,9 +221,9 @@ function hold(old){
   Object.assign(page,old.page,{moves:CAP});
   if(deal){
    page.seed=from/1000+deal;
-   resize(page,level,Math.max(.5,Math.min(2,turns/mid(group(makeLevel(level),from+1000,24).map(r=>r.spent.length)))));
+   resize(page,level,Math.max(.5,Math.min(2,turns/mid(group(plain(level),from+1000,24).map(r=>r.spent.length)))));
   }
-  const b=makeLevel(level),hint=hintRoute(copy(b));
+  const b=plain(level),hint=hintRoute(copy(b));
   if(hint===Infinity)continue;
   // A glance first. Most deals that will not do show it in 60 games.
   const glance=group(b,from,60),quick=settle(glance,hint,kind,middle,60);
