@@ -84,7 +84,7 @@ for(const l of [15,29,55,78,112,300]){
 {const s=makeLevel(55),row=foldRow(s,kinds,'tear').join('');assert.equal(row.match(/data-action="pick-fold"/g).length,5);assert.match(row,/data-id="fusion"[^>]*aria-disabled/);assert.match(row,/data-action="book-fold"/);assert.match(foldSay(s,'tear'),/whole column/)}
 
 /* ---- The guide ---- */
-const fresh=(highest,seen={},settings={})=>{const s={highest,mode:'journey',stars:{},seen:{'fold-book':true,...seen},settings,coins:0,streak:0,companions:{0:1},equipped:0,boosts:{cut:0,cross:0,prism:0}};init(s);return s};
+const fresh=(highest,seen={},settings={})=>{const s={highest,mode:'journey',stars:{},seen:{'fold-book':true,'fold-pace':true,...seen},settings,coins:0,streak:0,companions:{0:1},equipped:0,boosts:{cut:0,cross:0,prism:0}};init(s);return s};
 const open=l=>Object.assign(makeLevel(l),{introduced:true});
 for(const [k,l] of Object.entries(foldLevels)){
  const s=fresh(l),b=open(l);assert.equal(newFold(l,s.seen),k);
@@ -102,10 +102,10 @@ for(const [k,l] of Object.entries(foldLevels)){
  metFold(s,b);assert.ok(foldMark(s.seen,k,'met'));assert.equal(newFold(l,s.seen),undefined);assert.equal(guideFor(s,b),k,'a retry may still guide the first fold');
 }
 // Fusion may wait a few levels for two powers, but only for players who met it here.
-{const b=open(57);b.tiles.forEach((t,i)=>{if(t&&!b.obstacles[i]&&!t.cargo&&b.tiles.filter(x=>x?.p).length<2)t.p='row'});
- const s=fresh(57);assert.equal(guideFor(s,b),null);markFold(s,'fusion','met');assert.equal(guideFor(s,b),'fusion');assert.equal(guideFor(s,{...b,level:61}),null)}
+{const at=foldLevels.fusion,b=open(at+2);b.tiles.forEach((t,i)=>{if(t&&!b.obstacles[i]&&!t.cargo&&b.tiles.filter(x=>x?.p).length<2)t.p='row'});
+ const s=fresh(at+2);assert.equal(guideFor(s,b),null);markFold(s,'fusion','met');assert.equal(guideFor(s,b),'fusion');assert.equal(guideFor(s,{...b,level:at+6}),null)}
 // Older players kept their folds from the first table and are not taught them again.
-{const s=fresh(29);s.seen={};keepFolds(s);for(const l of [15,29])assert.equal(guideFor(s,open(l)),null)}
+{const s=fresh(29);s.seen={};keepFolds(s);assert.equal(guideFor(s,open(foldLevels.tear)),null)}
 // A fold made anywhere is remembered, also from a board saved by an older version.
 globalThis.document??={querySelector:()=>null};
 {const s=fresh(5),b=open(5);notedFold(s,b,b,'book');assert.ok(foldMark(s.seen,'book','used'));assert.equal(guideFor(s,b),null);skipFold(s,b);assert.ok(!foldMark(s.seen,'book','skip'))}

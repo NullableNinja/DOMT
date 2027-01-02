@@ -50,7 +50,7 @@ for(let l=1;l<=CAMPAIGN_LENGTH;l++){
   assert.equal(auditor.moves,makeLevel(1010).moves+2);
  }
  if(l===300){
-  const late=board(s,310);
+  const was=s.equipped;s.equipped=23;const late=board(s,310);s.equipped=was;
   assert.equal(late.winBonus,30);assert.equal(late.chargeBonus,2);assert.equal(late.charge,8);
   assert.equal(late.moves,makeLevel(310).moves+2);
   assert.equal((await roundTrip(s)).highest,301);

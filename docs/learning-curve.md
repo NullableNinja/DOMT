@@ -85,14 +85,14 @@ Levels up to 300 follow this plan. Levels 301–1,000 still have their older boa
 
 ## How it plays
 
-These numbers come from 206,600 simulated plays, 200 on each level. The player sees the board, makes some mistakes and starts with Pip’s two extra moves. It never uses tools, folds or staff skills, so real players have a little more help. `docs/learning-curve.csv` has every level.
+These numbers come from 206,900 simulated plays, 200 on each level. The player sees the board, makes some mistakes and starts with Pip’s two extra moves. It never uses tools, folds or staff skills, so real players have a little more help. `docs/learning-curve.csv` has every level.
 
 | Levels | Count | Wins | Lowest | Moves left | Share of budget | Wins with 3 or fewer left | Seconds |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | 1–10 | 10 | 96% | 91% | 4.2 | 32% | 40% | 38 |
-| 11–40 | 30 | 84% | 67% | 4.4 | 23% | 42% | 67 |
-| 41–100 | 60 | 86% | 67% | 4.8 | 25% | 38% | 62 |
-| 101–300 | 200 | 83% | 53% | 4.5 | 23% | 41% | 70 |
+| 11–40 | 30 | 83% | 73% | 4.2 | 22% | 43% | 66 |
+| 41–100 | 60 | 86% | 65% | 4.9 | 25% | 39% | 64 |
+| 101–300 | 200 | 83% | 53% | 4.5 | 22% | 42% | 70 |
 | 301–500 | 200 | 83% | 57% | 4.7 | 23% | 39% | 74 |
 | 501–700 | 200 | 83% | 48% | 4.7 | 22% | 38% | 73 |
 | 701–900 | 200 | 82% | 57% | 4.8 | 22% | 38% | 76 |
@@ -102,16 +102,16 @@ These numbers come from 206,600 simulated plays, 200 on each level. The player s
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Guided lessons | 5 | 97% | 96% | 4.2 | 29% | 38% | 42 |
 | First appearance | 42 | 92% | 87% | 5.0 | 28% | 33% | 57 |
-| Practice | 123 | 92% | 85% | 5.3 | 28% | 31% | 60 |
+| Practice | 123 | 92% | 82% | 5.2 | 28% | 31% | 60 |
 | Openers | 99 | 91% | 84% | 5.9 | 27% | 27% | 68 |
 | Breathers | 82 | 92% | 86% | 4.9 | 27% | 34% | 60 |
-| Normal | 412 | 82% | 69% | 4.7 | 21% | 39% | 77 |
-| Peaks (slot 9) | 101 | 68% | 59% | 3.7 | 17% | 50% | 87 |
-| Showpieces | 18 | 79% | 72% | 5.9 | 24% | 31% | 89 |
+| Normal | 412 | 82% | 69% | 4.7 | 21% | 39% | 78 |
+| Peaks (slot 9) | 101 | 68% | 59% | 3.6 | 16% | 50% | 86 |
+| Showpieces | 18 | 79% | 72% | 6.1 | 24% | 31% | 90 |
 | Hard files | 18 | 58% | 48% | 2.8 | 14% | 60% | 83 |
 | Bosses | 100 | 78% | 63% | 3.3 | 18% | 56% | 72 |
 
-99 levels are more than five points outside their planned win range, or leave clearly more spare moves than planned. Two hundred plays can miss by three points through luck alone. Look at these first: 19 (78%, 5 left), 20 (86%, 5 left), 25 (85%, 8 left), 26 (84%, 4 left), 29 (67%, 5 left), 30 (86%, 4 left), 33 (80%, 8 left), 35 (75%, 6 left), 49 (67%, 7 left), 53 (84%, 10 left), 59 (72%, 4 left), 65 (69%, 11 left), 74 (93%, 5 left), 79 (71%, 5 left), 80 (68%, 2 left), 93 (81%, 8 left), 94 (79%, 3 left), 98 (75%, 7 left), 100 (68%, 2 left), 110 (85%, 4 left), 118 (82%, 6 left), 119 (72%, 4 left), 120 (65%, 2 left), 128 (75%, 3 left), 129 (71%, 3 left), 131 (91%, 9 left), 148 (84%, 12 left), 160 (87%, 3 left), 164 (86%, 3 left), 166 (88%, 4 left), 181 (89%, 7 left), 185 (85%, 12 left), 189 (68%, 9 left), 209 (74%, 3 left), 222 (77%, 8 left), 226 (56%, 3 left), 230 (72%, 3 left), 238 (93%, 14 left), 239 (64%, 3 left), 248 (81%, 4 left), 253 (84%, 4 left), 254 (82%, 8 left), 282 (79%, 6 left), 296 (80%, 8 left), 299 (59%, 2 left), 300 (79%, 4 left), 309 (63%, 4 left), 310 (77%, 4 left), 340 (79%, 4 left), 345 (79%, 11 left), 350 (83%, 7 left), 378 (88%, 11 left), 389 (75%, 5 left), 406 (82%, 5 left), 430 (84%, 4 left), 450 (90%, 5 left), 469 (62%, 7 left), 483 (86%, 6 left), 488 (82%, 6 left), 498 (72%, 4 left), 529 (71%, 6 left), 530 (79%, 4 left), 537 (94%, 5 left), 539 (72%, 6 left), 549 (66%, 4 left), 566 (87%, 7 left), 598 (83%, 6 left), 629 (60%, 7 left), 632 (83%, 5 left), 644 (72%, 6 left), 648 (79%, 13 left), 650 (81%, 6 left), 656 (83%, 4 left), 676 (48%, 3 left), 689 (64%, 6 left), 690 (79%, 3 left), 699 (68%, 4 left), 708 (78%, 5 left), 709 (67%, 4 left), 720 (88%, 3 left), 729 (72%, 5 left), 740 (63%, 2 left), 760 (77%, 5 left), 790 (80%, 4 left), 799 (70%, 4 left), 810 (71%, 4 left), 820 (78%, 4 left), 856 (79%, 13 left), 865 (77%, 6 left), 880 (85%, 5 left), 894 (69%, 5 left), 910 (85%, 4 left), 926 (52%, 4 left), 930 (81%, 4 left), 940 (76%, 4 left), 950 (79%, 6 left), 960 (66%, 3 left), 962 (81%, 5 left), 984 (85%, 4 left).
+98 levels are more than five points outside their planned win range, or leave clearly more spare moves than planned. Two hundred plays can miss by three points through luck alone. Look at these first: 19 (78%, 5 left), 20 (86%, 5 left), 25 (82%, 5 left), 26 (84%, 4 left), 29 (73%, 5 left), 30 (86%, 4 left), 33 (75%, 6 left), 35 (73%, 5 left), 49 (73%, 4 left), 53 (83%, 10 left), 59 (72%, 4 left), 65 (83%, 18 left), 74 (93%, 5 left), 79 (65%, 4 left), 80 (68%, 2 left), 94 (79%, 3 left), 98 (80%, 8 left), 100 (68%, 2 left), 110 (85%, 4 left), 118 (82%, 6 left), 119 (72%, 4 left), 120 (65%, 2 left), 128 (75%, 3 left), 129 (71%, 3 left), 131 (91%, 9 left), 148 (83%, 14 left), 160 (87%, 3 left), 164 (86%, 3 left), 166 (88%, 4 left), 181 (89%, 7 left), 185 (81%, 6 left), 189 (63%, 5 left), 209 (69%, 2 left), 222 (77%, 8 left), 226 (56%, 3 left), 230 (72%, 3 left), 238 (93%, 14 left), 239 (64%, 3 left), 248 (81%, 4 left), 253 (80%, 3 left), 254 (80%, 7 left), 282 (77%, 5 left), 296 (80%, 8 left), 299 (59%, 2 left), 300 (79%, 4 left), 309 (63%, 4 left), 310 (77%, 4 left), 340 (79%, 4 left), 345 (79%, 11 left), 350 (83%, 7 left), 378 (88%, 11 left), 389 (75%, 5 left), 406 (82%, 5 left), 430 (84%, 4 left), 450 (90%, 5 left), 469 (62%, 7 left), 483 (86%, 6 left), 488 (82%, 6 left), 498 (72%, 4 left), 529 (71%, 6 left), 530 (79%, 4 left), 537 (94%, 5 left), 539 (72%, 6 left), 549 (66%, 4 left), 566 (87%, 7 left), 598 (83%, 6 left), 629 (60%, 7 left), 632 (83%, 5 left), 644 (72%, 6 left), 648 (79%, 13 left), 650 (81%, 6 left), 656 (83%, 4 left), 676 (48%, 3 left), 689 (64%, 6 left), 690 (79%, 3 left), 699 (68%, 4 left), 708 (78%, 5 left), 709 (67%, 4 left), 720 (88%, 3 left), 729 (72%, 5 left), 740 (63%, 2 left), 760 (77%, 5 left), 790 (80%, 4 left), 799 (70%, 4 left), 810 (71%, 4 left), 820 (78%, 4 left), 856 (79%, 13 left), 865 (77%, 6 left), 880 (85%, 5 left), 894 (69%, 5 left), 910 (85%, 4 left), 926 (52%, 4 left), 930 (81%, 4 left), 940 (76%, 4 left), 950 (79%, 6 left), 960 (66%, 3 left), 962 (81%, 5 left), 984 (85%, 4 left).
 
 ## Tuning it again
 
