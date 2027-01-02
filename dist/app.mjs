@@ -96,7 +96,7 @@ import {POWER_RULES,FOLDS,foldTargets,powerLesson} from './engine.mjs';
 import {gem,obstacleMarkup,guideIcon} from './art.mjs';
 import {foldingBoard,combinationBoard,combinationRule,lessons,lesson,card,encounterKeys,school,machines} from './training.mjs';
 import {SHIFTS,countFor,shiftBoard,afterShiftMove,advanceShift,fileShift,shiftMenu,shiftTitle} from './shifts.mjs';
-import {headquarters,hotspot,openOffice,officeAct,officeFloor,worldSpot,floorsCard,swipeOffice,findReady} from './hq.mjs';
+import {headquarters,hotspot,openOffice,officeAct,officeFloor,worldSpot,floorsCard,swipeOffice,findReady,roomsAhead} from './hq-door.mjs';
 import {prepFit,fitAndKeep,visitOffice} from './fitout.mjs';
 import {readSave,exportSave,encodeSave} from './transfer.mjs';
 import {standing,recap,showRecap,openRecap,closeRecap} from './recap.mjs';
@@ -289,7 +289,7 @@ window.addEventListener('storage',e=>{
 });
 function persist(){
  if(applyingCloud)return;
- const saved=vault.store(save);saveWarning();waiting.ahead(save.highest);
+ const saved=vault.store(save);saveWarning();waiting.ahead(save.highest);roomsAhead(newRooms);
  if(saved&&bootComplete&&!cloudPanel&&(save.mode!=='trial'||tab!=='play'||(save.trial?.weekEvent&&!save.trial.practiceWeek)))cloud?.changed();
  if($('coins')){
  const account=$('coins');
@@ -412,8 +412,11 @@ let theaterId=0,mailDemo=false,printDemo=false,printSet='r';
 function showLetter(id){
  if(Number.isInteger(id)&&id>=1&&id<=12)modal(letterPage(save,id,mailDemo),true,'mail-dialog');
 }
-function showOffice(how={}){openOffice(save,how);visitOffice(save);navigate('hq')}
+function showOffice(how={}){
+ if(waiting.bringRooms(()=>showOffice(how)))return;
+ openOffice(save,how);visitOffice(save);navigate('hq')}
 function renderOffice(){
+ if(waiting.bringRooms(()=>{if(tab==='hq')renderOffice()}))return;
  $('main').innerHTML=headquarters(save,staffArt);
  swipeOffice($('main'),f=>officeTap({action:'ft-floor',id:f}));
 }
@@ -594,6 +597,8 @@ function creature(i,extra=''){
 // An answer to a tap on a result cannot wait for the result to go. The next world's name on the map comes with its volume.
 const waiting=createWaiting({say:msg=>toasts.now(msg),where:()=>tab+($('modal').hidden?'':$('modal').querySelector('h2')?.textContent),
  arrived:highest=>{if(highest%1000>980&&tab==='map'&&$('modal').hidden&&!busy)render()}});
+// A save from another phone can have a fitted office. Its pieces stand on the map.
+const newRooms=()=>{if(save.fit&&tab==='map'&&$('modal').hidden&&!busy)render()};
 function begin(l,mode='journey',variant=0,options=null){
  if(waiting.bring(l,()=>begin(l,mode,variant,options)))return;
  if(mode==='journey'&&save.stars[l])mode='replay';
@@ -2633,5 +2638,5 @@ if(eventNote&&!$('modal').hidden)toasts.hold();
 if(vault.message)toast(vault.message);else tellEvent();
 daybook?.visit(save.highest>1);daybook?.flush();
 {const note=repairNote(KEY,save.highest,tab==='map'&&$('modal').hidden&&!document.querySelector('.hm-recap')&&!$('toast').classList.contains('show'));if(note)toast(note)}
-bootComplete=true;later.start();
+bootComplete=true;later.start();roomsAhead(newRooms);
 if(cloud&&!cloudPanel)cloud.run();

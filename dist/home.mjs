@@ -17,7 +17,7 @@ import {seasonPrompt} from './season-ui.mjs';
 import {mapShell} from './map-view.mjs';
 import {icon} from './book.mjs';
 import {nextSpot,canPay,spotState} from './fitout.mjs';
-import {spotFace} from './hq.mjs';
+import {spotFace} from './hq-door.mjs';
 
 // The first three levels are only the office, Pip and Play.
 export const firstDays=save=>save.highest<4;

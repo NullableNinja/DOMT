@@ -3,6 +3,7 @@
 // play, and after the first visit all of them are kept for offline play. Practice, friends' links and the
 // sample pages can jump anywhere, and those ask here first.
 import {here,need,LAST,ON_ITS_WAY} from './volumes.mjs';
+import {roomsHere,fetchRooms} from './hq-door.mjs';
 export const EVERYTHING=LAST*1000;
 // The test room needs every rule there is, so it comes when somebody opens it, or at the start if a test
 // was left half played.
@@ -39,6 +40,7 @@ export function createWaiting({say,where,arrived=()=>{},pause=ms=>new Promise(r=
  };
  return {
   bring:(level,go)=>!here(level)&&wait(()=>need(level),go),
+  bringRooms:go=>!roomsHere()&&wait(fetchRooms,go),
   bringTests:go=>!tests.size&&wait(openTests,go),
   // The next volume, well before the player gets there. After a failure it rests for a minute.
   ahead(highest){

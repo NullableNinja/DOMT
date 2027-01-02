@@ -8,7 +8,8 @@
 // always were: save.extras.rooms = {floor: three digits}. An older version still reads those.
 import {worldOf} from './stops.mjs';
 import {dayIndex} from './progress.mjs';
-import {FLOORS} from './floors.mjs';
+// How many floors the building has.
+export const FLOORS=200;
 export const SPOTS=['Desk','Lights','Showpiece','Paint','Party'],PARTY=4;
 const FIRST=[200,300,450,600,800],LATER=[500,600,700,800,900],ALL=FLOORS*5;
 export const priceOf=w=>(w<5?FIRST:LATER)[w%5];

@@ -106,6 +106,9 @@ for(const [,n,files] of /^const RULES=\{(.*)\};$/m.exec(readFileSync(new URL('vo
  for(const file of code)for(const next of needs(file))if(!early.has(next))code.add(next);
  ruleCode[n==='[LAST]'?facts.last:n]=[...code];
 }
+// The rooms of HQ are for whoever can go there, see hq-door.mjs.
+const ROOMS_FROM=+/ROOMS_FROM=(\d+)/.exec(readFileSync(new URL('hq-door.mjs',root),'utf8'))[1],rooms=new Set(['hq.mjs']);
+for(const file of rooms)for(const next of needs(file))if(!early.has(next))rooms.add(next);
 const lookAhead=`<script id="ahead">
 (()=>{
  const last=${facts.last},code=${JSON.stringify(ruleCode)};
@@ -118,12 +121,14 @@ const lookAhead=`<script id="ahead">
  const joke=/bonus\\\\*":10000000\\b/.test(saved);
  for(const m of saved.matchAll(/(?:highest|level)\\\\*":(\\d+)/g))if(!joke||m[1]!=='100000000')far=Math.max(far,+m[1]);
  const tests=saved.includes('testId')||/^#test/.test(location.hash);
- const to=tests?last:Math.min(last,Math.ceil(far/1000)),ahead=globalThis.volumesAhead={to,tests,link};
+ const to=tests?last:Math.min(last,Math.ceil(far/1000)),ahead=globalThis.volumesAhead={to,tests,link,far},
+  soon=file=>{const l=document.createElement('link');l.rel='modulepreload';l.href=file+'?v=${build}';document.head.append(l)};
  if(!/^http/.test(location.protocol)||!document.querySelector('script[type=importmap]'))return; // The downloaded single file carries its own.
  for(let n=2;n<=to;n++){
   ahead[n]=fetch('volume-'+n+'.json?v=${build}').then(r=>r.ok?r.text():'').catch(()=>'');
-  for(const file of code[n]||[]){const l=document.createElement('link');l.rel='modulepreload';l.href=file+'?v=${build}';document.head.append(l)}
+  for(const file of code[n]||[])soon(file);
  }
+ if(far>=${ROOMS_FROM})for(const file of ${JSON.stringify([...rooms])})soon(file);
 })();
 </script>
 `;

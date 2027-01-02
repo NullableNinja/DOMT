@@ -13,7 +13,7 @@ import {stageFace} from './side-stage.mjs';
 import {PAGES} from './map-art.mjs';
 import {LAP,floorFor,suite,pageFor} from './map-pages.mjs';
 import {whoAt} from './boss-order.mjs';
-import {mapPiece} from './hq.mjs';
+import {mapPiece} from './hq-door.mjs';
 export {worldOf,floorFor,pageFor};
 
 // Twelve places on a storey, bottom to top, in percent of its width and height. They sit on
