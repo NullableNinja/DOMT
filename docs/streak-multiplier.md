@@ -2,6 +2,8 @@
 
 ![The bar, the multiplier and the race](streak-multiplier.jpg)
 
+Both belong to the Case of the Week and begin at level 148 (`OPENS` in `times.mjs`, see whats-open-when.md). Before it the week is exactly as it was. There is no card: the tag on the bar, and one line above Play the first time a row finds more, through `later.mjs`. In the week of the update that line is left out, because that week cannot remember it.
+
 ## The multiplier
 
 The row of wins (see [win-streak.md](win-streak.md)) multiplies what a new level finds for the weekly event.
@@ -35,7 +37,7 @@ Ranks 1 to 24 are unchanged. Twelve more follow (`PLUS` in `caseladder.mjs`): 80
 - **Nobody is last:** the last place belongs to the paper plant. It finds nothing. At the same number people stand before the office, and whoever plays before the others.
 - **First place** takes 19 to 22 levels' worth, which a casual player passes in most weeks with a few wins in a row.
 - **Monday's prize** goes by what was found: 10 coins for anything at all, then 20, 30, 40, 60, 80, 100 and 120 at ranks 1, 5, 8, 10, 14, 20 and 24. The place only brings a ribbon.
-- Paid at the first start of the new week. It is told once, through `later.mjs`, in the place of the prompts above Play, and stays as a line under the race all week.
+- Only for whoever has reached level 148. Paid at the first start of the new week. It is told once, through `later.mjs`, in the place of the prompts above Play, and stays as a line under the race all week.
 - The first race is the week of 28 December 2026, so the day of the update has one too.
 
 ### One line for whoever merges claude/profiles
@@ -55,11 +57,8 @@ Without it there is one player. Tried in a scratch merge with claude/profiles at
 
 | Player | Levels' worth found | Rank | Coins (average) | Extra, as a share of level coins | Gems | Keepsake | Golden keepsake | Place | First |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| child (6 wins, 68%) | 8 > 9 | 5 > 7 | 134 > 172, with Monday 207 | +13.6% | 5 > 7 | 1% > 11% | 0% > 0% | 3 | 2% |
+| child (6 wins, 68%) | 8 > 10 | 6 > 7 | 141 > 177, with Monday 213 | +13.4% | 5 > 7 | 3% > 12% | 0% > 0% | 3 | 1% |
 | casual (15 wins, 80%) | 17 > 29 | 11 > 14 | 294 > 362, with Monday 433 | +10.3% | 11 > 16 | 87% > 100% | 0% > 1% | 1 | 88% |
-| regular (40 wins, 86%) | 42 > 95 | 16 > 21 | 415 > 584, with Monday 682 | +7.4% | 21 > 32 | 100% > 100% | 0% > 90% | 1 | 100% |
-| keen (98 wins, 92%) | 117 > 364 | 22 > 32 | 600 > 1220, with Monday 1340 | +8.4% | 34 > 40 | 100% > 100% | 100% > 100% | 1 | 100% |
-| keen, at the very top (98 wins, 95%) | 138 > 487 | 23 > 34 | 609 > 1474, with Monday 1594 | +11.2% | 36 > 40 | 100% > 100% | 100% > 100% | 1 | 100% |
 
 - A level pays about 90 coins; the share is measured against that.
 - **More gems than before**, because the gem ranks are reached sooner. The most a week can pay is unchanged.

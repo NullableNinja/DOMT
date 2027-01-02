@@ -55,7 +55,7 @@ import {tellWin} from './telling.mjs';
 import {stampsFor,landStamp,keepStamp,clearStamp,closeCall,HOLD} from './last-stamp.mjs';
 import {LIMIT,pace,openTotal,setTotal,closeTotal} from './spare-show.mjs';
 import {playBar} from './event-bar.mjs';
-import {overWords,overSlip} from './race-ui.mjs';
+import {overWords,overSlip,firstWords,firstSlip} from './race-ui.mjs';
 import {showCoins,flyCoin,endCoins,coinsFly,keepGlint} from './coin-show.mjs';
 import {createPayoff,countUp,flyGifts} from './payoff.mjs';
 import {notesOf} from './payoff-sounds.mjs';
@@ -130,7 +130,7 @@ import {prepPath,nextStop,stopHere,skipStop,worldDue,worldSeen,finishesFloor,pay
 import {paydayCall} from './side-stage.mjs';
 import {worldScreen} from './world.mjs';
 import {collectCoins,hasCoins} from './coins.mjs';
-import {collectItems,weekOver,caseNews,caseNewsSeen} from './caseweek.mjs';
+import {collectItems,weekOver,firstTimes,caseNews,caseNewsSeen} from './caseweek.mjs';
 import {markDue,told,untold} from './marks.mjs';
 import {markInfo,spaceRows,boardSheet,controlInfo,coinNote,itemNote,HOLDS} from './guide.mjs';
 import {showTag,closeTag,tagOpen,tappedTag,bindTags,firstTime,landNote} from './tags.mjs';
@@ -623,7 +623,7 @@ const onLevel=()=>save.mode==='journey'&&state()?.status==='playing',later=creat
  stays:()=>$('modal').hidden&&!booster&&(tab!=='play'||onLevel()),
  // The slip about the last levels, today's stamp and a freshly fitted spot each have the screen to themselves first.
  free:()=>!busy&&!fromSpot&&$('modal').hidden&&!toasts.up&&!document.querySelector('.hm-recap,.pc.punching,.pc-say,.ft-shower')&&(tab!=='play'||onLevel()&&state().turn>0&&!booster&&!down&&!document.querySelector('#boardShell .pl,.dk .mk-note,.dk-call,.fo-tip')&&state().level+':'+state().turn),
- show:x=>x.kind==='race'&&overSlip(x)||(x.kind==='stamp'&&tab==='map'&&document.querySelector('.pc')?null:['note','stamp','race'].includes(x.kind)?(x.text??=overWords(x),toasts.now(x.text),{el:{remove:()=>toasts.drop()},ms:toasts.lasts(x.text)}):x.kind==='goals'?goalSlip(x.list,{sound,buzz,motion:bossMotion(),paid:toPurse}):x.kind==='rank'?(sound('goal'),buzz([14,32,20]),rankMoment(save,x,{moving:bossMotion()})):(sound('unfold'),gemMoment(x.n,{moving:bossMotion()})))});
+ show:x=>x.kind==='race'&&overSlip(x)||x.kind==='times'&&firstSlip(x)||(x.kind==='stamp'&&tab==='map'&&document.querySelector('.pc')?null:['note','stamp','race','times'].includes(x.kind)?(x.text??=x.kind==='race'?overWords(x):firstWords(x),toasts.now(x.text),{el:{remove:()=>toasts.drop()},ms:toasts.lasts(x.text)}):x.kind==='goals'?goalSlip(x.list,{sound,buzz,motion:bossMotion(),paid:toPurse}):x.kind==='rank'?(sound('goal'),buzz([14,32,20]),rankMoment(save,x,{moving:bossMotion()})):(sound('unfold'),gemMoment(x.n,{moving:bossMotion()})))});
 const toast=msg=>toasts.toast(msg);keepSeated($('toast'));
 // The full boss figure where its art is ready, otherwise the staff portrait.
 const bossName=id=>id===24?'Redline':COMP[id]?.name||'';
@@ -1953,7 +1953,7 @@ function finalize(weekFiled=false){
  const file=s.weekEvent?fileWeek:s.rival?fileRival:save.mode==='trial'?finishBoard:s.payday?filePayday:s.bonus?fileBonus:s.shift?fileShift:finishBoard;
  let party=false,filed=false;
  if(weekFiled||file(save,s)){
-  closeCase(save,s);if(s.status==='won'&&save.mode==='journey'){giveKeepsakes(save);noteGain(save,s)}noteFinds();
+  closeCase(save,s);if(s.status==='won'&&save.mode==='journey'){giveKeepsakes(save);noteGain(save,s);const times=firstTimes(save,s);if(times)later.add({kind:'times',times,row:inARow(save)})}noteFinds();
   // A lost bonus stage stays on the map and never stands in the way.
   if(s.bonus&&s.status==='lost'&&onPath(s))skipStop(save);
   // These two hand over their prize on their own result card.

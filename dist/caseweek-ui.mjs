@@ -6,7 +6,7 @@ import {foundHere,caseView,caseReceipt,counting,lastWeek,nextRose,prizeFor,prize
 import {shapePanel,shapeStep,playShape} from './caseshape.mjs';
 import {TOP,LAST_RANK,KEEP_RANK,GOLD_RANK,needOf,ranksAt,keepId,canFind} from './caseladder.mjs';
 import {eventBar,timeLeft} from './event-bar.mjs';
-import {timesNow} from './times.mjs';
+import {timesNow,timesOpen} from './times.mjs';
 import {timesTag,timesPart,timesWords} from './times-ui.mjs';
 import {racePart,lastRace} from './race-ui.mjs';
 import {treasureArt} from './treasures.mjs';
@@ -222,7 +222,7 @@ export function showRank(root=document){const t=root.querySelector('[data-track]
 export function caseCard(s,draw,day=thisDay()){
  const v=caseView(s,day),{story}=v,unread=pagesOpen(v,day)>pagesRead(v);
  return '<article class="ev-card cw-card" data-event="case"><header><div><small>Case of the Week'+(v.rerun?' · From the archive':'')+'</small><h3>'+story.title+'</h3></div><span class="cw-big" aria-hidden="true">'+itemArt(story.id)+'</span></header>'+
-  '<p class="cw-how"><b>'+v.source.do+'</b> to find '+story.many+'. Tough levels count double.</p>'+pageBar(s,v)+timesPart(s,story.many)+racePart(s,v,draw,itemArt(story.id))+lastRace(lastWeek(s,day))+
+  '<p class="cw-how"><b>'+v.source.do+'</b> to find '+story.many+'. Tough levels count double.</p>'+pageBar(s,v)+(timesOpen(s)?timesPart(s,story.many)+racePart(s,v,draw,itemArt(story.id))+lastRace(lastWeek(s,day)):'')+
   '<h4 class="cw-part">Prizes</h4>'+prizePart(s,v)+'<details class="cw-tell"'+(unread?' open':'')+'><summary>The story</summary>'+storyPart(s,draw,day)+'</details></article>';
 }
 // A few words for a small row somewhere else.

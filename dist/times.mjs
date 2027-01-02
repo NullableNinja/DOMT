@@ -3,9 +3,12 @@
 // it found, exactly as before, and nothing is ever taken away. Rules only, times-ui.mjs draws them.
 import {inARow} from './streak.mjs';
 import {sourceAt} from './caseladder.mjs';
+// From this level on there are the multiplier and the race: docs/whats-open-when.md. Before it the week is as it was.
+export const OPENS=148;
+export const timesOpen=s=>s.highest>=OPENS;
 export const TIMES=[[0,1],[3,2],[5,3],[10,5]];
 export const timesAt=n=>TIMES.filter(([at])=>n>=at).at(-1)[1];
-export const timesNow=s=>timesAt(inARow(s));
+export const timesNow=s=>timesOpen(s)?timesAt(inARow(s)):1;
 // Tough levels count double already. Together it is never more than this, and the row never adds more to one
 // level than so many everyday levels bring.
 export const MOST_TIMES=6,MOST_LEVELS=8;

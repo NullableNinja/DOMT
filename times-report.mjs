@@ -8,7 +8,7 @@ import {timesFor,timesAt} from './dist/times.mjs';
 import {office,mondayCoins} from './dist/race.mjs';
 const data=Object.entries(JSON.parse(fs.readFileSync(process.argv[2]))),WEEKS=2000,LEVEL=90;
 // [new levels a week, first tries won, levels they play at]
-const PLAYERS={child:[6,.68,30],casual:[15,.8,150],regular:[40,.86,700],keen:[98,.92,3000],'keen, at the very top':[98,.95,6000]};
+const PLAYERS={child:[6,.68,150],casual:[15,.8,150],regular:[40,.86,700],keen:[98,.92,3000],'keen, at the very top':[98,.95,6000]};
 let seed=11;const rnd=()=>(seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296,pick=a=>a[Math.floor(rnd()*a.length)];
 const sum=(r,k)=>{let n=0;for(let i=1;i<=r;i++)n+=rankPrize(i)[k]||0;return n};
 // The ladder before: 24 ranks, and then one for every eight boards.

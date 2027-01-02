@@ -2,12 +2,12 @@
 // what it found, nobody gets less than before, nobody is last, and Monday's prize knows no place.
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {TIMES,timesAt,timesFor,timesView,MOST_TIMES,MOST_LEVELS} from './dist/times.mjs';
+import {TIMES,OPENS,timesAt,timesFor,timesView,MOST_TIMES,MOST_LEVELS} from './dist/times.mjs';
 import {timesPart,timesTag} from './dist/times-ui.mjs';
 import {race,office,raceFamily,placeOf,ribbonOf,mondayCoins,foundIn,MONDAY,PLANT} from './dist/race.mjs';
 import {racePart,lastRace,overWords,placeWords} from './dist/race-ui.mjs';
 import {SOURCES,RANKS,PLUS,TOP,LAST_RANK,MOST,needOf,rankOf,ranksAt,rankPrize,thirdKeep,keepId,sourceOf} from './dist/caseladder.mjs';
-import {collectItems,timesItems,noted,caseReceipt,caseView,prepCase,weekOver,validCase,keepsCase,thisWeek,storyAt,lastWeek,isTough} from './dist/caseweek.mjs';
+import {collectItems,timesItems,noted,caseReceipt,caseView,prepCase,weekOver,firstTimes,validCase,keepsCase,thisWeek,storyAt,lastWeek,isTough} from './dist/caseweek.mjs';
 import {weekBar,barSteps,barGain,noteGain,caseWin,caseLine,caseCard} from './dist/caseweek-ui.mjs';
 import {shapeKeep} from './dist/caseshape.mjs';
 import {findGood} from './dist/catalog.mjs';
@@ -21,7 +21,7 @@ import {makeLevel} from './dist/engine.mjs';
 import {inARow} from './dist/streak.mjs';
 import {encodeSave,readSave} from './dist/transfer.mjs';
 const DAY=Date.UTC(2027,0,6)/864e5,WEEK=thisWeek(DAY),T=sourceOf(storyAt(WEEK)),clone=x=>JSON.parse(JSON.stringify(x));
-const save=(highest=147,x={})=>{const s={version:2,mode:'journey',coins:0,highest,stars:Object.fromEntries(Array.from({length:highest-1},(_,i)=>[i+1,2])),streak:0,companions:{0:1},equipped:0,boosts:{cut:0,cross:0,prism:0},settings:{},seen:{},journey:null,...x};init(s);today(s);prepareExtras(s);prepBenefits(s);prepSchedule(s);prepEvents(s,DAY);s.benefits.case={weeks:{},roses:0};weekOver();return s};
+const save=(highest=151,x={})=>{const s={version:2,mode:'journey',coins:0,highest,stars:Object.fromEntries(Array.from({length:highest-1},(_,i)=>[i+1,2])),streak:0,companions:{0:1},equipped:0,boosts:{cut:0,cross:0,prism:0},settings:{},seen:{},journey:null,...x};init(s);today(s);prepareExtras(s);prepBenefits(s);prepSchedule(s);prepEvents(s,DAY);s.benefits.case={weeks:{},roses:0};weekOver();return s};
 const clean=h=>{assert.doesNotMatch(h,/undefined|NaN|null|\[object/);return h};
 // A board that found n items, through the same door as a move.
 const find=(s,b,n,day=DAY)=>{const t=sourceOf(storyAt(thisWeek(day))),x=SOURCES[t],all=Array.from({length:n},(_,i)=>i);return collectItems(s,all.map(()=>({c:x.c??0,...(x.fired?{p:'row'}:{})})),b,[{kind:'clear',indices:all,created:all,removedObstacles:all,state:{tiles:all.map(()=>({c:0,p:x.made?.[0]||'row'}))}}],day)};
@@ -34,7 +34,7 @@ SOURCES.forEach((x,t)=>{for(const worth of [1,2])for(const times of [1,2,3,5])fo
 assert.equal(timesFor(0,10,2,5).all,6,'tough and a long row together');assert.equal(timesFor(0,10,2,2).all,4);
 
 /* ---- A whole row, through the real win ---- */
-{const s=save(131);let k=0;
+{const s=save(151);let k=0;
  for(let won=0;won<12;won++){const level=s.highest,w=isTough(level)?2:1,was=inARow(s);assert.equal(was,won);const b=play(s,'won',4,level);k+=4*w+timesFor(T,4,w,timesAt(was)).extra;
   assert.equal(foundIn(s,WEEK),k,'win '+(won+1));assert.equal(caseReceipt(s,b,DAY).times,timesAt(was)>1?timesFor(T,4,w,timesAt(was)).all:1,'the factor that stood on Play');
   const r=caseReceipt(s,b,DAY);assert.equal(r.before+r.found,r.n);assert.equal(r.here,4);assert.equal(finishBoard(s,b,DAY),false);assert.equal(foundIn(s,WEEK),k,'once');assert.ok(validCase(s.benefits))}
@@ -42,12 +42,17 @@ assert.equal(timesFor(0,10,2,5).all,6,'tough and a long row together');assert.eq
  const b=play(s,'lost',4);assert.equal(caseReceipt(s,b,DAY).times,1);k+=4*(isTough(s.highest)?2:1);assert.equal(foundIn(s,WEEK),k);assert.equal(timesView(s).times,1);
  const c=play(s,'won',4);assert.equal(caseReceipt(s,c,DAY).times,1);
  // Replays and practice are never multiplied.
- const r=save(131,{streak:20});for(const mode of ['replay','trial','challenge']){r.mode=mode;const x={level:20};assert.deepEqual(timesItems(r,{...x,clues:4},20,DAY),[])}}
+ const r=save(151,{streak:20});for(const mode of ['replay','trial','challenge']){r.mode=mode;const x={level:20};assert.deepEqual(timesItems(r,{...x,clues:4},20,DAY),[])}}
 // A board that lay open over Sunday night multiplies only what this week found.
-{const s=save(132,{streak:5}),b=Object.assign(makeLevel(132),{partner:0,charge:0,uses:0});s.journey=b;find(s,b,6);find(s,b,2,DAY+7);b.status='won';finishBoard(s,b,DAY+7);
+{const s=save(152,{streak:5}),b=Object.assign(makeLevel(152),{partner:0,charge:0,uses:0});s.journey=b;find(s,b,6);find(s,b,2,DAY+7);b.status='won';finishBoard(s,b,DAY+7);
  assert.equal(foundIn(s,WEEK),6);assert.equal(foundIn(s,WEEK+1),6);assert.equal(caseReceipt(s,b,DAY+7).found,6);assert.equal(b.clues,2)}
+// Before its level there is none of it, and the week is as it was.
+{const s=save(OPENS-1,{streak:12});assert.doesNotMatch(caseCard(s,()=>'',DAY),/class="tm"|class="rc"/);assert.doesNotMatch(weekBar(s,new Date(2027,0,6,12)),/wb-tag/);const b=play(s,'won',4);assert.equal(foundIn(s,WEEK),4*(isTough(OPENS-1)?2:1));assert.equal(caseReceipt(s,b,DAY).times,1);assert.match(caseCard(s,()=>'',DAY),/class="tm"/);
+ const early=save(60);early.benefits.case.weeks={[WEEK]:{n:0,p:0,t:T,k:needOf(T,5),q:5}};prepCase(early,cycle(),DAY+7);assert.equal(early.coins,0);assert.equal(weekOver(),null)}
+// The first time is told once.
+{const s=save(151,{streak:3}),a=play(s,'won',4);assert.equal(firstTimes(s,a,DAY),2);const b=play(s,'won',4);assert.equal(firstTimes(s,b,DAY),0);const c=play(s,'won',4,s.highest,DAY+7);assert.equal(firstTimes(s,c,DAY+7),0)}
 // Nothing found, nothing multiplied.
-{const s=save(132,{streak:12});assert.equal(caseReceipt(s,play(s,'won',0),DAY),null)}
+{const s=save(152,{streak:12});assert.equal(caseReceipt(s,play(s,'won',0),DAY),null)}
 
 /* ---- Nobody gets less than before ---- */
 {const coins=r=>rankPrize(r).coins||0;
@@ -58,10 +63,10 @@ assert.equal(timesFor(0,10,2,5).all,6,'tough and a long row together');assert.eq
  assert.ok(PLUS.every(([,p])=>Object.keys(p).every(k=>k==='coins'||k==='keep')),'coins and decorations only');assert.ok(PLUS.every(([,p])=>!p.coins||p.coins>=60&&p.coins<=200));
  for(let w=WEEK;w<WEEK+120;w++){const t=sourceOf(storyAt(w)),id=thirdKeep(t,w,!!shapeKeep(w,true));assert.ok(findGood('treasure',id)?.won);assert.notEqual(id,shapeKeep(w,true)||keepId(t,true),'not the golden one of the same week');assert.match(clean(treasureArt(id)),/<svg/)}}
 // The whole ladder, paid once each, with a row and without.
-{const s=save(200,{streak:30});let got=[];for(let i=0;i<400&&caseView(s,DAY).q<LAST_RANK+2;i++){const b={level:132,status:'won'};got.push(...find(s,b,SOURCES[T].rate),...timesItems(s,b,30,DAY))}
+{const s=save(200,{streak:30});let got=[];for(let i=0;i<400&&caseView(s,DAY).q<LAST_RANK+2;i++){const b={level:152,status:'won'};got.push(...find(s,b,SOURCES[T].rate),...timesItems(s,b,30,DAY))}
  assert.deepEqual(got.map(x=>x.rank),got.map((_,i)=>i+1));assert.ok(got.length>=LAST_RANK);assert.ok(s.rewards.treasures[thirdKeep(T,WEEK,!!shapeKeep(WEEK,true))]);assert.ok(validCase(s.benefits));clean(caseCard(s,()=>'',DAY));}
 // Far above rank 24 by playing alone: still every rank once, and a sheet shows only its own.
-{const s=save(200);let got=[];while(caseView(s,DAY).q<TOP+45){const b={level:132},n=find(s,b,Math.round(SOURCES[T].rate*1.5));got.push(...n);assert.deepEqual(caseReceipt(s,b,DAY).ranks,n.map(x=>x.rank));assert.ok(got.length<2000)}assert.deepEqual(got.map(x=>x.rank),got.map((_,i)=>i+1));clean(weekBar(s,new Date(2027,0,6,12)));clean(caseCard(s,()=>'',DAY))}
+{const s=save(200);let got=[];while(caseView(s,DAY).q<TOP+45){const b={level:152},n=find(s,b,Math.round(SOURCES[T].rate*1.5));got.push(...n);assert.deepEqual(caseReceipt(s,b,DAY).ranks,n.map(x=>x.rank));assert.ok(got.length<2000)}assert.deepEqual(got.map(x=>x.rank),got.map((_,i)=>i+1));clean(weekBar(s,new Date(2027,0,6,12)));clean(caseCard(s,()=>'',DAY))}
 
 /* ---- The race ---- */
 for(let w=WEEK;w<WEEK+60;w++){const t=sourceOf(storyAt(w)),rate=SOURCES[t].rate,o=office(w,t);
@@ -101,7 +106,7 @@ for(let n=1;n<=40;n++){const s=save();s.benefits.case.weeks={[WEEK]:{n,p:0}};pre
 for(const n of [0,1,17,35]){const s=save();s.benefits.case.weeks={[WEEK-1]:{n,p:0,t:5,k:9,q:2}};const w=s.benefits.case.weeks[WEEK-1];assert.equal(noted(WEEK-1,w).place,0);for(let i=0;i<3;i++)prepCase(s,cycle(),DAY);assert.equal(s.coins,mondayCoins(2));assert.ok(noted(WEEK-1,w).place>0);assert.ok(validCase(s.benefits));weekOver()}
 
 /* ---- What is said ---- */
-for(let n=0;n<14;n++){const s=save(147,{streak:n}),h=clean(timesPart(s,'keys')),t=timesAt(n);assert.equal(h.match(/aria-current/g).length,1);assert.match(h,new RegExp('class="t'+t+' on"'));assert.equal(h.match(/<li/g).length,TIMES.length);assert.doesNotMatch(h,/los[te]|sorry|oops|buy|coins/i);
+for(let n=0;n<14;n++){const s=save(151,{streak:n}),h=clean(timesPart(s,'keys')),t=timesAt(n);assert.equal(h.match(/aria-current/g).length,1);assert.match(h,new RegExp('class="t'+t+' on"'));assert.equal(h.match(/<li/g).length,TIMES.length);assert.doesNotMatch(h,/los[te]|sorry|oops|buy|coins/i);
  const bar=clean(weekBar(s,new Date(2027,0,6,12)));assert.equal(/wb-tag/.test(bar),t>1);if(t>1)assert.match(bar,new RegExp('>x'+t+'<'))}
 assert.equal(timesTag(1),'');
 // The jump of the number: once, for the level that was just won.

@@ -23,14 +23,13 @@ export function racePart(s,v,draw,item){
   '<li class="'+(x.me?'me':x.office?'office':'home')+'"><b class="rc-place">'+(x.place<=3?ribbonArt(x.place):x.place)+'</b><span class="rc-face" aria-hidden="true">'+(x.who===PLANT?plant:draw(x.who))+'</span><span class="rc-name"><b>'+name(x)+'</b>'+(note(x)?'<small>'+note(x)+'</small>':'')+'</span><span class="rc-n"><i aria-hidden="true">'+item+'</i>'+fmt(x.n)+'</span></li>').join('')+'</ol>'+
   '<p class="rc-prize"><i aria-hidden="true">'+coinArt()+'</i><span>'+(me.n?'<b>'+mondayCoins(v.q)+' coins for you on Monday.</b> ':'<b>Everybody who finds something gets coins on Monday.</b> ')+'The more you find, the more you get. The place only brings a ribbon.</span></p></section>';
 }
+// Said once, the first time a row of wins finds more. No card: one line in the same place.
+export const firstWords=x=>x.row+' wins in a row find x'+x.times+'. Keep the row going for more.';
 // Said once, when a new week has begun. On the map it takes the place of the prompts above Play, so the way
 // stays clear. Returns what later.mjs needs, or null where there is no such place.
 export const overWords=x=>'Last week: '+placeWords(x.place)+' place. '+x.coins+' coins for you.';
-export function overSlip(x,root=document.querySelector('.hm-slot')){
- if(!root)return null;
- const el=document.createElement('div');el.className='rc-over';el.setAttribute('role','status');
- el.innerHTML=ribbonArt(x.place)+'<span><b>Last week: '+placeWords(x.place)+' place</b><small>'+x.coins+' coins for what you found</small></span>';
- root.append(el);return {el,ms:4200};
-}
+const slip=html=>{const root=document.querySelector('.hm-slot');if(!root)return null;const el=document.createElement('div');el.className='rc-over';el.setAttribute('role','status');el.innerHTML=html;root.append(el);return {el,ms:4200}};
+export const firstSlip=x=>slip('<strong class="wb-tag">x'+x.times+'</strong><span><b>'+x.row+' wins in a row!</b><small>Now you find more in every new level</small></span>');
+export const overSlip=x=>slip(ribbonArt(x.place)+'<span><b>Last week: '+placeWords(x.place)+' place</b><small>'+x.coins+' coins for what you found</small></span>');
 // One line about the week before, all through this week.
 export const lastRace=w=>w?.place?'<p class="rc-last">'+ribbonArt(w.place)+'<span><b>Last week: '+placeWords(w.place)+' place</b>'+w.coins+' coins, and the ribbon is yours.</span></p>':'';

@@ -12,6 +12,7 @@ const KINDS={
  gems:x=>whole(x.n),
  stamp:x=>text(x.text),
  race:x=>whole(x.place,15)&&whole(x.coins,1000),
+ times:x=>whole(x.times,6)&&whole(x.row),
  note:x=>text(x.text,400)
 };
 const fits=x=>!!x&&Object.hasOwn(KINDS,x.kind)&&KINDS[x.kind](x);
