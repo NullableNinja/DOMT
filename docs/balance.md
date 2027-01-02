@@ -36,3 +36,27 @@ node campaign-test.mjs
 ```
 
 The benchmark logs host execution time separately. Every stage’s first simulated route is also replayed through full animation recording to check that event-only recording and normal play produce the same state and duration. The raw results include win status, elapsed turns, modeled seconds, net moves spent and a route fingerprint for each trial. See [the first 300 cases](balance.csv) and [the separate bonus-stage results](bonus.csv).
+
+## With everything a player brings
+
+The numbers above are for the bare board with two extra moves. From level 100 on, version 2.7 added so much on top that levels were hard to lose. Since January 2027 `dist/crew.mjs` holds one budget for all help: two extra moves, one coworker skill that takes a move and works once, and up to three starting powers. Office equipment and Pip's help come on top when a level is played again.
+
+`sim/measure.mjs` plays careers with the real save code, 50 levels each from 61, 101, 301, 701, 1,501, 2,901 and 3,501, with streaks, equipment and all 24 coworkers. Full tables are in `sim/result.txt`.
+
+| Player | Levels | First tries won | Tough files | Bosses | Wins with 3 or fewer moves left |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Usual player, version 2.7 | 6,900 | 99.2% | 99.2% | 100% | 2.1% |
+| Usual player, now | 13,800 | 87.4% | 77.3% | 81.5% | 25.8% |
+| Usual player who never uses a skill | 2,100 | 83.2% | 71.5% | 72.4% | 32.5% |
+| Usual player with a free Popper | 2,850 | 89.4% | 79.8% | 84.9% | 22.1% |
+| Usual player with Rocket, Popper and Super Confetti | 2,850 | 97.0% | 96.2% | 98.2% | 7.0% |
+| Careful player who tries every swap in their head | 950 | 96.9% | 96.2% | 96.8% | 10.0% |
+
+Random legal swaps win 26.1% of first tries. A weak player passes 98.1% of levels within three tries and was never stuck after eight.
+
+22 of 24 checks pass. The two misses are known and accepted:
+
+- First tries from level 61 are 92.3%, just over the limit of 92%.
+- Three starting powers together win 97.0%, over the limit of 96%. Someone who spends coins on three powers should nearly always win, so this is a question of price and not of strength.
+
+The skill strengths were chosen with the usual player. The random, weak, casual and careful players had no part in that. They are all simulations, so human results may differ.

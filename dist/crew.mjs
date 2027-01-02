@@ -11,7 +11,7 @@
 //     brought. At most one of each kind is free.
 //  4. Playing a level again adds the office equipment and Pip's help. That is for whoever lost.
 // Anything new takes a place under 2 or 3. It never adds moves to a first try.
-// crew-report.mjs measures all of this.
+// sim/measure.mjs measures all of this.
 import {COMP,EQUIPMENT,officeStatus} from './office.mjs';
 export const HELP={moves:2,uses:1,places:3};
 // Not a first try: the level is already beaten, or this player has just lost it.
@@ -42,7 +42,7 @@ export function chargeUp(b,pieces){if(!spent(b))b.charge=Math.min(skillOf(b).cos
 export const SKILLS={
  square:{art:['bomb',0],text:'Cuts out the piece you tap and all eight around it.',when:'Good in a crowded corner.'},
  lines:{art:['row',2],text:'Clears a whole row and a whole column.',when:'Good when blockers line up.'},
- near:{art:['prism',4],text:'Clears every piece of one color within two steps.',when:'Good when a color you need bunches up.'},
+ near:{art:['prism',4],text:'Clears every piece of the color you tap up to two spaces away, corners too.',when:'Good when a color you need bunches up.'},
  mend:{art:['stamp',0],text:'Hits every blocker on the board once.',when:'Good on a board full of blockers.'},
  planes:{art:['plane',1],text:'Sends five paper planes to what the level still needs.',when:'Good for the last few.'},
  paint:{art:['fan',3],text:'Paints the pieces next to your tap the same color, and they all clear together.',when:'Good when a color runs short.'},
