@@ -7,7 +7,7 @@
 .cp-art{position:relative;display:grid;place-items:center;overflow:hidden}
 .cp-art>*,.cp-cut>svg{display:block;width:78%!important;height:78%!important;max-width:none;margin:0!important;position:relative!important;inset:auto!important}
 .cp-art>.cp-cut{width:86%!important;height:86%!important}.cp-cut>svg{width:100%!important;height:100%!important;overflow:visible}
-.cp-art>.guide-art{width:92%!important;height:92%!important}
+.cp-art>.guide-art{width:84%!important;height:84%!important}
 .cp-art.k-boss>.creature{width:84%!important;height:auto!important;aspect-ratio:1}
 .cp-art>img{width:100%!important;height:100%!important;object-fit:cover}
 .cp-card .cp-art>*{max-height:100%}
@@ -46,10 +46,10 @@
  .cp-open:not(.calm)[data-pack=open] .cp-top{animation:cp-rip .38s cubic-bezier(.4,0,.8,.6) forwards;transform-box:fill-box;transform-origin:100% 100%}
  .cp-open:not(.calm)[data-pack=open] .cp-body{animation:cp-empty .3s .3s ease-in forwards}
  .cp-open:not(.calm)[data-pack=open] .cp-slot{perspective:700px;animation:cp-out .3s calc(.26s + var(--i)*.03s) cubic-bezier(.2,.9,.3,1) backwards}
- .cp-open:not(.calm)[data-pack=open] .cp-turn{animation:cp-turn .26s calc(.62s + var(--i)*.27s) ease-in-out backwards}
- .cp-open:not(.calm)[data-pack=open] .cp-new{animation:cp-stamp .2s calc(.84s + var(--i)*.27s) cubic-bezier(.3,1.4,.5,1) backwards}
- .cp-open:not(.calm)[data-pack=open] .cp-plus{animation:cp-stamp .24s 1.75s cubic-bezier(.3,1.4,.5,1) backwards}
- .cp-open:not(.calm)[data-pack=open] .double .cp-card{animation:cp-dull .3s 1.72s backwards}
+ .cp-open:not(.calm)[data-pack=open] .cp-turn{animation:cp-turn .26s calc(.62s + var(--i)*.23s) ease-in-out backwards}
+ .cp-open:not(.calm)[data-pack=open] .cp-new{animation:cp-stamp .2s calc(.84s + var(--i)*.23s) cubic-bezier(.3,1.4,.5,1) backwards}
+ .cp-open:not(.calm)[data-pack=open] .cp-plus{animation:cp-stamp .24s 1.58s cubic-bezier(.3,1.4,.5,1) backwards}
+ .cp-open:not(.calm)[data-pack=open] .double .cp-card{animation:cp-dull .3s 1.55s backwards}
  .cp-slip:not(.calm){animation:cp-slip .42s cubic-bezier(.2,1.25,.4,1) backwards}
 }
 .cp-open[data-pack=done] .cp-pack,.cp-open.calm:not([data-pack=closed]) .cp-pack{visibility:hidden}
@@ -76,7 +76,7 @@
 .cp-top header{display:flex;align-items:center;gap:14px}.cp-top header>div{flex:1;min-width:0;display:grid;gap:5px}
 .cp-mini{flex:none;width:62px}.cp-mini .cp-env{filter:none}.cp-mini .tr-art{width:66px;height:66px}
 #app .cp-top h2,#app .cp-about h2{font:800 24px/1.05 var(--title-font);color:var(--dye)}#app :is(.cp-top,.cp-about) p{color:var(--dye)}
-.cp-row{display:flex;align-items:center;justify-content:space-between;gap:10px}.cp-row .sh-plain{flex:none;width:auto;min-height:46px;padding-inline:16px}.cp-row .sh-plain:disabled{opacity:.6}
+.cp-row{display:flex;align-items:center;justify-content:space-between;gap:10px}#app .cp-row .sh-plain{flex:none;width:auto;min-height:46px;padding-inline:16px}.cp-row .sh-plain:disabled{opacity:.6}
 .cp-bits{display:flex;align-items:center;gap:6px;color:var(--dye)}.cp-bits b{font:800 21px/1 var(--title-font);padding-top:3px}
 .cp-prize{display:flex;align-items:center;gap:10px;color:var(--dye)}.cp-prize>:is(svg,.coin-art,.folio-icon){flex:none;width:36px;height:36px;font-size:34px}
 #app .cp-sets .cp-art{overflow:visible}
@@ -93,7 +93,8 @@
 .cp-won{justify-items:center;text-align:center}.cp-big .tr-art{width:170px;height:170px}
 /* ---- On the map ---- */
 .hm-due .cp-env{filter:none}
-.cp-slip{position:fixed;z-index:60;left:50%;top:calc(66px + env(safe-area-inset-top));margin-left:-112px;width:224px;min-height:74px;display:flex;align-items:center;gap:13px;padding:8px 14px;border:0;border-radius:12px;background:var(--sheet);color:var(--dye);box-shadow:0 0 0 2px var(--dye),0 4px 0 2px var(--edge),0 12px 22px #0e0713a6;text-align:left;cursor:pointer}
+body:not([data-page=map]) .cp-slip{display:none}
+.cp-slip{position:fixed;z-index:60;left:50%;top:calc(114px + env(safe-area-inset-top));margin-left:-112px;width:224px;min-height:74px;display:flex;align-items:center;gap:13px;padding:8px 14px;border:0;border-radius:12px;background:var(--sheet);color:var(--dye);box-shadow:0 0 0 2px var(--dye),0 4px 0 2px var(--edge),0 12px 22px #0e0713a6;text-align:left;cursor:pointer}
 .cp-slip .cp-env{flex:none;width:46px;filter:none}.cp-slip b{display:block;font:800 20px/1.1 var(--title-font)}.cp-slip small{font:800 15px/1.2 var(--copy-font);color:var(--dye2)}
 .cp-gain .cp-env{width:36px;filter:none}
 .still .cp-open *{animation:none!important}

@@ -73,7 +73,7 @@ import {wareCard,towerCard} from './wares.mjs';
 import {shopPage,thanks,visit,unseen,look,coinsTold} from './shopfront.mjs';
 import {prepBring,carryOver} from './bring.mjs';
 import {createBring} from './bring-ui.mjs';
-import {createCards,packSlip,cardsGain} from './cards-ui.mjs';
+import {createCards,cardsGain} from './cards-ui.mjs';
 import {prepCards} from './cards.mjs';
 import {buyHelper,buyKit,rescueStreak,refundSlips,vend,lossOffers,streakNote} from './helpers.mjs';
 import {setEffect,celebrate,playPreviews} from './looks.mjs';
@@ -600,7 +600,7 @@ const onLevel=()=>save.mode==='journey'&&state()?.status==='playing',later=creat
  stays:()=>$('modal').hidden&&!booster&&(tab!=='play'||onLevel()),
  // The slip about the last levels, today's stamp and a freshly fitted spot each have the screen to themselves first.
  free:()=>!busy&&!fromSpot&&$('modal').hidden&&!toasts.up&&!document.querySelector('.hm-recap,.pc.punching,.pc-say,.ft-shower')&&(tab!=='play'||onLevel()&&state().turn>0&&!booster&&!down&&!document.querySelector('#boardShell .pl,.dk .mk-note,.dk-call,.fo-tip')&&state().level+':'+state().turn),
- show:x=>x.kind==='stamp'&&tab==='map'&&document.querySelector('.pc')?null:['note','stamp'].includes(x.kind)?(toasts.now(x.text),{el:{remove:()=>toasts.drop()},ms:toasts.lasts(x.text)}):x.kind==='pack'?(tab==='map'?(sound('unfold'),packSlip(x.n,{moving:bossMotion()})):null):x.kind==='goals'?goalSlip(x.list,{sound,buzz,motion:bossMotion()}):x.kind==='rank'?(sound('goal'),buzz([14,32,20]),rankMoment(save,x,{moving:bossMotion()})):(sound('unfold'),gemMoment(x.n,{moving:bossMotion()}))});
+ show:x=>x.kind==='stamp'&&tab==='map'&&document.querySelector('.pc')?null:['note','stamp'].includes(x.kind)?(toasts.now(x.text),{el:{remove:()=>toasts.drop()},ms:toasts.lasts(x.text)}):x.kind==='pack'?cards.slip():x.kind==='goals'?goalSlip(x.list,{sound,buzz,motion:bossMotion()}):x.kind==='rank'?(sound('goal'),buzz([14,32,20]),rankMoment(save,x,{moving:bossMotion()})):(sound('unfold'),gemMoment(x.n,{moving:bossMotion()}))});
 const toast=msg=>toasts.toast(msg);keepSeated($('toast'));
 // The full boss figure where its art is ready, otherwise the staff portrait.
 const bossName=id=>id===24?'Redline':COMP[id]?.name||'';
@@ -961,7 +961,7 @@ function render(){
  case 'pet':$('main').innerHTML=petPage(save);break;
  case 'boardlab':renderBoardLab();break;
  case 'album':$('main').innerHTML=collection(save,creature,volume,isOpen(save,'gold')?setTop(save,'stamps-'+volume):'');break;
- case 'collection':$('main').innerHTML=albumPage(save,creature);break;
+ case 'collection':$('main').innerHTML=albumPage(save,creature);later.told('pack');break;
  case 'set':$('main').innerHTML=setPage(save,setId,creature);break;
  case 'window':if(coinsTold(save))persist();if(!shelfView)look(save);$('main').innerHTML=shopPage(save,creature,BOOST,icon,shelfView);playPreviews($('main'),save.settings.motion);break;
  case 'shifts':$('main').innerHTML=shiftMenu(save,creature);break;
@@ -987,7 +987,7 @@ function renderMap(){
  mountMap(root,save,{draw:creature,calm,decor:dressMap(root,save),mate:mapTrail(save)+dressedPip(save,creature),onWorld:w=>{mapPage=w;syncMusic()},
   extras:(wall?'<div class="hm-wall">'+wall+'</div>':''),
   stands:treasuresOut(save).map((id,k)=>deskTreasure(id,floors(save),id==='tower'?'Paper tower':findGood('treasure',id).name,!k))});
- mapPage=mapNow().world;
+ mapPage=mapNow().world;cards.tell();
  clearTimeout(recapTimer);clearTimeout(clockTimer);clockTimer=setTimeout(stampClock);
  const news=recap(save,lastSeen);lastSeen=standing(save);
  if(!news||!$('modal').hidden)return;

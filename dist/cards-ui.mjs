@@ -35,10 +35,10 @@ const starWords=n=>many(n,'star');
 export const cardFace=(c,draw,own=true)=>'<span class="cp-card s'+c.stars+(own?'':' none')+'" style="--cp:'+c.set.color+'"><span class="cp-art k-'+c.art.split(':')[0]+'" aria-hidden="true">'+artOf(c.art,draw)+'</span>'+stars(c.stars)+'<b>'+c.name+'</b></span>';
 
 /* ---- Opening ---- */
-// Milliseconds after the tap. Everything is over 2.1 seconds later, and any tap ends it at once.
-export const SHOW={tear:380,first:620,each:270,turn:260,scraps:1750,end:2100};
-export const packCard=first=>'<div class="dk-card cp-open" data-pack="closed"'+(first?' data-intro="cards"':'')+'><span class="dk-tab">'+(first?'<small>New collection</small>'+BOOKS[0].name:'Card pack')+'</span>'+
- '<h2>'+(first?'Your first card pack!':'A new card pack!')+'</h2><div class="cp-stage"><button class="cp-pack" data-action="cards-tear" aria-label="Open the card pack">'+packArt()+'</button><div class="cp-hand"></div></div>'+
+// Milliseconds after the tap. Everything is over 1.9 seconds later, and any tap ends it at once.
+export const SHOW={tear:380,first:620,each:230,turn:260,scraps:1580,end:1850};
+export const packCard=(first,name=BOOKS[0].name)=>'<div class="dk-card cp-open" data-pack="closed"'+(first?' data-intro="cards"':'')+'><span class="dk-tab">'+(first?'<small>New collection</small>':'')+name+'</span>'+
+ '<h2>'+(first?'Your first card pack!':'A card pack!')+'</h2><div class="cp-stage"><button class="cp-pack" data-action="cards-tear" aria-label="Open the card pack">'+packArt()+'</button><div class="cp-hand"></div></div>'+
  '<div class="cp-foot"><p class="cp-tap">Tap to open</p></div></div>';
 const faceUp=(g,i,draw)=>'<div class="cp-slot'+(g.fresh?' fresh':' double')+'" style="--i:'+i+'"><div class="cp-turn"><span class="cp-back" aria-hidden="true"></span>'+cardFace(g.card,draw)+'</div>'+
  (g.fresh?'<em class="cp-new">New</em>':'<em class="cp-plus">'+scrapArt()+'+'+g.scraps+'</em>')+'<span class="sr-only">'+g.card.name+', '+starWords(g.card.stars)+', '+(g.fresh?'new':'a double, '+many(g.scraps,'scrap'))+'</span></div>';
@@ -97,11 +97,13 @@ export function packSlip(n,{moving=true}={}){
 }
 
 /* ---- Doing it ---- */
+// After a finished world the map still moves, and a cup or a letter may come first. Those have the screen.
+const SETTLE=2200;
 export function createCards({save,draw,modal,closeModal,render,persist,sound,buzz,toast,moving,tab,done,later}){
- let told=false,timers=[],last=null;
+ let told=false,asked=false,timers=[],last=null;
  const $=q=>document.querySelector('#modal '+q),stop=()=>{timers.forEach(clearTimeout);timers=[]};
  const at=(ms,f)=>timers.push(setTimeout(()=>{if($('.cp-open'))f()},ms));
- function show(first){stop();last=null;modal(packCard(first),false,'dk-dialog cp-dialog');if(!moving())$('.cp-open').classList.add('calm');sound('turn')}
+ function show(first){stop();last=null;modal(packCard(first,running(save()).name),false,'dk-dialog cp-dialog');if(!moving())$('.cp-open').classList.add('calm');sound('turn')}
  function finish(){
   const root=$('.cp-open');if(!root||root.dataset.pack==='done')return;
   stop();root.dataset.pack='done';const left=packs(save()),{book,sets,done}=last;
@@ -128,8 +130,11 @@ export function createCards({save,draw,modal,closeModal,render,persist,sound,buz
  return {
   // The first one is a card of its own, between two levels. True when it is on the screen.
   offer(level,then){const s=save();if(!welcomeDue(s)||level())return false;welcome(s);persist();then?.();told=true;show(true);return true},
-  // Once a visit, when a pack is waiting and the place above Play is busy with something else.
-  tell(){const n=packs(save());if(!n||told||tab()!=='map')return;told=true;if(!document.querySelector('[data-due=pack]'))later().add({kind:'pack',n})},
+  // Once a visit, when a pack is waiting and the place above Play is busy with something else. It takes its turn
+  // in the news queue. On a board it is dropped, and the next map asks again.
+  // Something that covers it too soon only puts it off: later.mjs brings back what nobody could read.
+  tell(){const n=packs(save());if(n&&!told&&!asked){asked=true;setTimeout(()=>{const n=packs(save());if(n&&!told)later().add({kind:'pack',n})},SETTLE)}},
+  slip(){const n=packs(save());if(tab()!=='map'){asked=false;return null}if(!n||told||document.querySelector('[data-due=pack]'))return null;sound('unfold');return packSlip(n,{moving:moving()})},
   // A tap outside the buttons tears the paper or ends the show.
   tap(e){const root=e.target.closest?.('.cp-open');if(!root||e.target.closest('button:not(.cp-pack)'))return false;if(root.dataset.pack!=='done')tear();return true},
   close(){if(!$('.cp-open'))return false;if(last&&$('.cp-open').dataset.pack!=='done')finish();else leave();return true},

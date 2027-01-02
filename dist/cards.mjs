@@ -25,8 +25,12 @@ export const scrapsFor=c=>c.stars,priceOf=c=>c.stars*10;
 const KEPT=3;
 const dayMonth=(d=new Date())=>d.getFullYear()*12+d.getMonth();
 const bits=x=>[...x].filter(v=>v==='1').length;
-const CARDS=Object.fromEntries(BOOKS.map(b=>[b.id,cardsOf(b)]));
-export const cardsIn=id=>CARDS[id]||[];
+const lists=new Map();
+export function cardsIn(id){
+ const b=BOOKS.find(b=>b.id===id);if(!b)return [];
+ if(!lists.has(id))lists.set(id,cardsOf(b));
+ return lists.get(id);
+}
 
 /* ---- Where packs come from ---- */
 // A boss finishes the picture of its world, so the two are one moment and one pack. Every fifth also finishes a floor.
@@ -41,10 +45,10 @@ export const record=s=>WAYS.reduce((n,w)=>n+w.count(s),0);
 
 /* ---- The collection that is running ---- */
 const out=(b,month=dayMonth())=>b.from<=month;
-const mine=(s,id)=>s.cards?.books[id]||{have:'0'.repeat(CARDS[id].length),paid:'0'.repeat(CARDS[id].length/SIZE)};
+const mine=(s,id)=>s.cards?.books[id]||{have:'0'.repeat(cardsIn(id).length),paid:'0'.repeat(cardsIn(id).length/SIZE)};
 export const has=(s,id,n)=>mine(s,id).have[n]==='1';
 export const countOf=(s,id)=>bits(mine(s,id).have);
-export const isFull=(s,id)=>countOf(s,id)===CARDS[id].length;
+export const isFull=(s,id)=>countOf(s,id)===cardsIn(id).length;
 // The oldest one still unfinished, so nobody ever misses one. Null when everything that is out is finished.
 export const running=(s,month)=>s.cards?BOOKS.find(b=>out(b,month)&&!isFull(s,b.id))||null:null;
 // What the page shows: the running one, or else the newest that is finished.
@@ -74,7 +78,7 @@ export function openPack(s,{rnd=Math.random,month}={}){
  while(got.length<PACK){
   let roll=rnd()*ODDS.reduce((a,b)=>a+b),stars=1;
   for(const part of ODDS){if(roll<part)break;roll-=part;stars++}
-  const list=CARDS[book.id].filter(c=>c.stars===Math.min(stars,ODDS.length)&&!got.some(g=>g.card===c));
+  const list=cardsIn(book.id).filter(c=>c.stars===Math.min(stars,ODDS.length)&&!got.some(g=>g.card===c));
   got.push({card:list[Math.min(list.length-1,Math.floor(rnd()*list.length))]});
  }
  const before=full(own.have);
@@ -88,12 +92,12 @@ export function openPack(s,{rnd=Math.random,month}={}){
 const put=(x,n)=>x.slice(0,n)+'1'+x.slice(n+1);
 const full=have=>Array.from({length:have.length/SIZE},(_,k)=>k).filter(k=>!have.slice(k*SIZE,k*SIZE+SIZE).includes('0'));
 // Scraps buy any card that is missing, chosen by the player.
-export const canPick=(s,id,n)=>!!s.cards&&!!CARDS[id]?.[n]&&!!s.cards.books[id]&&!has(s,id,n)&&scraps(s)>=priceOf(CARDS[id][n]);
+export const canPick=(s,id,n)=>!!s.cards&&!!cardsIn(id)[n]&&!!s.cards.books[id]&&!has(s,id,n)&&scraps(s)>=priceOf(cardsIn(id)[n]);
 export function pick(s,id,n){
  if(!canPick(s,id,n))return null;
  const own=s.cards.books[id];
- s.cards.scraps[1]+=priceOf(CARDS[id][n]);own.have=put(own.have,n);
- return CARDS[id][n];
+ s.cards.scraps[1]+=priceOf(cardsIn(id)[n]);own.have=put(own.have,n);
+ return cardsIn(id)[n];
 }
 
 /* ---- Prizes ---- */
@@ -126,8 +130,8 @@ export function validCards(s){
   !Array.isArray(c.scraps)||c.scraps.length!==2||!int(c.scraps[0],0,c.opened*PACK*ODDS.length)||!int(c.scraps[1],0,c.scraps[0]))return false;
  let cards=0;
  for(const [id,b] of Object.entries(c.books)){
-  if(!Object.hasOwn(CARDS,id)||!plain(b)||Object.keys(b).sort().join()!=='have,paid'||typeof b.have!=='string'||typeof b.paid!=='string')return false;
-  if(!/^[01]+$/.test(b.have)||b.have.length!==CARDS[id].length||!/^[01]+$/.test(b.paid)||b.paid.length!==b.have.length/SIZE)return false;
+  if(!BOOKS.some(b=>b.id===id)||!plain(b)||Object.keys(b).sort().join()!=='have,paid'||typeof b.have!=='string'||typeof b.paid!=='string')return false;
+  if(!/^[01]+$/.test(b.have)||b.have.length!==cardsIn(id).length||!/^[01]+$/.test(b.paid)||b.paid.length!==b.have.length/SIZE)return false;
   if([...b.paid].some((v,k)=>v==='1'&&!full(b.have).includes(k)))return false;
   cards+=bits(b.have);
  }

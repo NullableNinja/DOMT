@@ -448,12 +448,12 @@ html[data-theme] #toast.on-desk{box-shadow:0 3px 0 #cdb787,0 0 0 var(--ink-w) va
 #app .td-row.hot{box-shadow:0 4px 0 var(--sund),0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line),0 10px 16px #0e071340}
 #app .td-row.later{box-shadow:0 3px 0 var(--edge),0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line)}
 #modal .rival-dialog>.primary:last-child{box-shadow:0 5px 0 var(--redd),0 0 0 var(--ink-w) var(--ink-line),0 5px 0 var(--ink-w) var(--ink-line),0 0 0 12px var(--sheet)}
-.cw-moment{box-shadow:0 0 0 var(--ink-w) var(--ink-line),0 4px 0 #cdb787,0 4px 0 var(--ink-w) var(--ink-line),0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line)}
-.cw-stub{box-shadow:none}
-.cw-moment strong{box-shadow:none}
 .cp-card{box-shadow:0 0 0 2px var(--dye),0 4px 0 2px var(--edge),0 0 0 calc(var(--ink-w) + 2px) var(--ink-line),0 4px 0 calc(var(--ink-w) + 2px) var(--ink-line),0 10px 16px #0e071359}
 .cp-card.none{box-shadow:0 0 0 2px #6b4a5799,0 3px 0 2px var(--edge),0 0 0 calc(var(--ink-w) + 2px) var(--ink-line),0 3px 0 calc(var(--ink-w) + 2px) var(--ink-line)}
 .cp-back{box-shadow:0 0 0 2px var(--dye),inset 0 0 0 7px #fff2d4}
 .cp-new{box-shadow:0 0 0 2px var(--dye),0 3px 0 2px var(--redd),0 0 0 calc(var(--ink-w) + 2px) var(--ink-line),0 3px 0 calc(var(--ink-w) + 2px) var(--ink-line)}
 .cp-plus{box-shadow:0 0 0 2px var(--dye)}
 .cp-slip{box-shadow:0 0 0 2px var(--dye),0 4px 0 2px var(--edge),0 0 0 calc(var(--ink-w) + 2px) var(--ink-line),0 4px 0 calc(var(--ink-w) + 2px) var(--ink-line),0 12px 22px #0e0713a6}
+.cw-moment{box-shadow:0 0 0 var(--ink-w) var(--ink-line),0 4px 0 #cdb787,0 4px 0 var(--ink-w) var(--ink-line),0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line)}
+.cw-stub{box-shadow:none}
+.cw-moment strong{box-shadow:none}

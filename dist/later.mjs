@@ -48,7 +48,7 @@ export function createLater({store,show,free,stays,pause=(f,ms)=>setTimeout(f,ms
   add(x){
    if(!fits(x))return;
    // The same kind again joins what is waiting, so a long absence is still one line.
-   const same=list.find(y=>y.kind===x.kind&&y!==up?.item&&(x.kind==='gems'||x.kind==='goals'&&y.list.length+x.list.length<=4||x.kind==='rank'&&y.week===x.week&&!y.prize.keep));
+   const same=list.find(y=>y.kind===x.kind&&y!==up?.item&&(x.kind==='gems'||x.kind==='pack'||x.kind==='goals'&&y.list.length+x.list.length<=4||x.kind==='rank'&&y.week===x.week&&!y.prize.keep));
    if(!same)list.push(x);else if(x.kind==='gems')same.n+=x.n;else if(x.kind==='goals')same.list.push(...x.list);else Object.assign(same,x);
    keep();watch();
   },
