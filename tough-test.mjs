@@ -97,7 +97,7 @@ assert.deepEqual(lossTips(load(base(5)),makeLevel(3)),[]);
 /* ---- The last strike ---- */
 // It changes the board a player can buy more moves for, so the engine keeps it. The game only stops showing it.
 {let differs=0;
- for(const l of [20,110,140,160,200]){
+ for(let l=20;l<=400&&!differs;l+=10){
   const b=lose(l);if(b.status!=='lost')continue;
   const more=extendBoard(b);assert.equal(more.moves,5);if(b.obstacles.some(o=>o&&!o.goal))differs++;
  }

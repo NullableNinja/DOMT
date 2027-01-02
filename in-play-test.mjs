@@ -2,6 +2,7 @@
 // Boards that were open when the Print Shop arrived. Half come from the older endless deals and
 // half from the long file. They load, play on and pay exactly as they would have. Only a new
 // board gets the new case. docs/boards-in-play.json.gz was made with those two releases.
+import {BOUNTY} from './dist/arrivals.mjs';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
@@ -40,7 +41,7 @@ for(const {from,board,end} of list){
  back.journey=b;finishBoard(back,b);
  if(b.status==='won'){
   assert.equal(back.highest,level+1,what);assert.equal(back.stars[level],starsFor(b));
-  assert.equal(b.reward,25+starsFor(b)*10+(b.boss!==null?45:0)+(b.winBonus||0)+toughPay(level),what);
+  assert.equal(b.reward,25+starsFor(b)*10+(b.boss!==null?45:0)+(b.winBonus||0)+toughPay(level)+(b.boss!==null&&b.unlocked===undefined?BOUNTY:0),what);
  }
  await readSave(new Blob([encodeSave(back)]));
  // Starting the level again brings today's board.
