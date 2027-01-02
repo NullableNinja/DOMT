@@ -11,9 +11,9 @@ const SEEN='air archivebox audit blackout bomb boss bubble cabinet cache carbon 
 // When things opened for people who played the busier office before this one.
 const OPENED={shuffle:3,tools:7,card:13,staff:19,payday:21,shredder:29,streak:36,hq:43,gold:49,stamps:57,seals:64,trips:72,mail:78,daily:86,races:93,events:102,shifts:109,games:123,goals:129};
 const MORE={
- 52:{coins:1250,streak:3,staff:[0,1,2,3,4],equipped:1,tools:[6,3,2],rooms:{0:'112'},fit:{spots:'0002'}},
- 151:{coins:13800,streak:6,staff:[0,1,2,3,4,5,6,7,8,9,10,11,19,20,21],equipped:11,tools:[48,18,18]},
- 1594:{coins:23800,streak:37,staff:[...Array(24).keys()],equipped:22,tools:[38,21,17]}
+ 52:{coins:1250,streak:3,staff:[0,1,2,3,4],equipped:1,tools:[6,3,2],medals:8,rooms:{0:'112'},fit:{spots:'0002'}},
+ 151:{coins:13800,streak:6,staff:[0,1,2,3,4,5,6,7,8,9,10,11,19,20,21],equipped:11,tools:[48,18,18],medals:12},
+ 1594:{coins:23800,streak:37,staff:[...Array(24).keys()],equipped:22,tools:[38,21,17],medals:16}
 };
 const to=(n,f,from=1)=>Object.fromEntries(Array.from({length:Math.max(0,n-from+1)},(_,i)=>f(i+from)));
 // An office like one that was really played: every level won, each Payday paid, all tips seen.
@@ -22,7 +22,7 @@ export function startSave(level){
  const wins=level-1,worlds=Math.floor(wins/10),[cut,cross,prism]=m.tools;
  return {version:2,mode:'journey',coins:m.coins,highest:level,stars:to(wins,l=>[l,l%5?3:2]),streak:m.streak,
   companions:Object.fromEntries(m.staff.map(i=>[i,level>1000?5+i%3:1])),equipped:m.equipped,boosts:{cut,cross,prism},journey:null,
-  bests:to(wins,l=>[l,3000+l%7*140+Math.min(l,900)]),medals:{},seen:Object.fromEntries(SEEN.map(k=>[k,true])),
+  bests:to(wins,l=>[l,3000+l%7*140+Math.min(l,900)]),medals:to(m.medals,i=>[i-1,true]),seen:Object.fromEntries(SEEN.map(k=>[k,true])),
   milestones:Object.fromEntries(Array.from({length:worlds},(_,w)=>[3,6,10].map(k=>[w+'-'+k,true])).flat()),
   stamps:to(worlds-1,w=>[w,5000],6),paydays:{...to(worlds,w=>[w,110]),'-1':100},
   stats:{clears:wins*160,made:wins*8,fired:wins*7,paired:wins*2,bestChain:8,score:wins*4000,skills:wins,prisms:wins,dailies:Math.min(40,Math.floor(wins/10))},

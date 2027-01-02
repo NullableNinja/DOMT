@@ -4,7 +4,7 @@ import {readFileSync,readdirSync} from 'node:fs';
 import {SPACE,SAVE,CHOSEN,STARTS,startSave,begin,sheet,previewRow} from './dist/preview.mjs';
 import {createVault} from './dist/safekeep.mjs';
 import {encodeSave,readSave} from './dist/transfer.mjs';
-import {init,today,dayIndex} from './dist/progress.mjs';
+import {BADGES,init,today,dayIndex} from './dist/progress.mjs';
 import {prepBenefits} from './dist/benefits.mjs';
 import {prepareExtras} from './dist/overtime.mjs';
 import {prepSchedule} from './dist/schedule.mjs';
@@ -28,6 +28,7 @@ for(const x of STARTS){
  assert.deepEqual([...box.m.keys()].filter(k=>k.startsWith(SPACE)).sort(),x.level>1?[SAVE,CHOSEN].sort():[CHOSEN]);
  if(x.level===1){assert.equal(startSave(1),null);continue}
  const vault=createVault(SAVE,'1',box),s=vault.load();assert.equal(vault.problem,'');assert.equal(s.highest,x.level);assert.equal(Object.keys(s.stars).length,x.level-1);assert.ok(s.coins>1000);
+ BADGES.forEach((b,i)=>assert.equal(!!s.medals[i],b[2](ready(s))>=b[3],'medal '+i+' is not handed out again at the first win'));
  const copy=await readSave(new Blob([encodeSave(ready(s))]));assert.equal(copy.highest,x.level);assert.equal(copy.coins,s.coins);assert.deepEqual(copy.schedule,s.schedule);
 }
 {const box=memory(real);assert.equal(begin('nobody',box),false);assert.deepEqual(Object.fromEntries(box.m),real)}
