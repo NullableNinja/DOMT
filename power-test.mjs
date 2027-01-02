@@ -25,9 +25,10 @@ const look=async(level,n,from)=>{
 // The check is about the Rocket, which comes uninvited, and about all three together. A stretch lists each one.
 const worst=r=>Math.max(r.cost[0],r.mean,...first?r.cost:[]);
 await Promise.all(Array.from({length:12},async()=>{for(let l;(l=todo.shift())!==undefined;){
- // A few plays clear most levels. The rest are played again, by others.
+ // A few plays clear most levels. The rest are played again by others, and 480 plays can still be four points off.
  if(worst(await look(l,48,4100001))<LIMIT-2)continue;
- const r=await look(l,480,5100001);if(worst(r)>LIMIT)bad.push(r);
+ if(worst(await look(l,480,5100001))<=LIMIT)continue;
+ const r=await look(l,1440,6100001);if(worst(r)>LIMIT)bad.push(r);
 }}));
 stop();
 bad.sort((a,b)=>worst(b)-worst(a));

@@ -66,16 +66,16 @@ level,kind,rules,moves,plays,win_percent,median_moves_left,left_share_percent,cl
 65,build,tape cargo,33,300,81.0,10,28.6,12.8,103.7
 66,practice,bubble mailbox,13,400,94.5,4,26.7,36.5,48.2
 67,rest,,25,200,94.0,7,25.9,18.6,81.0
-68,build,mailbox,17,200,89.5,4,21.1,34.6,66.1
+68,build,bubble,16,300,89.0,4,22.2,41.6,59.7
 69,peak,tape cargo,12,300,64.3,3,21.4,58.5,52.7
 70,boss,mailbox bubble,17,400,86.3,4,21.1,38.3,68.8
 71,opener,,18,200,96.0,6,30.0,16.7,55.1
-72,build,mailbox,11,200,91.0,3,23.1,56.6,43.8
+72,build,tape,14,300,89.3,3,18.8,57.5,55.3
 73,build,mailbox cargo,17,300,83.3,5,26.3,30.0,63.9
 74,build,tape,11,300,76.3,2,15.4,68.1,47.8
-75,build,bubble mailbox,22,300,78.0,4,16.7,44.0,82.7
-76,build,mailbox cargo,19,300,87.0,5,23.8,29.5,70.6
-77,rest,mailbox,15,200,92.0,4,23.5,45.1,56.5
+75,build,bubble,20,300,86.7,4,18.2,41.2,72.1
+76,build,cargo,15,300,82.7,4,23.5,40.7,59.3
+77,rest,bubble,17,300,92.7,6,31.6,24.5,56.2
 78,build,tape,21,200,88.5,5,21.7,32.2,73.8
 79,peak,bubble cargo,16,300,64.7,4,22.2,41.8,65.3
 80,boss,tape bubble,12,768,85.5,2,14.3,67.9,55.3
