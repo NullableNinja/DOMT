@@ -82,7 +82,8 @@ const template=readFileSync(new URL('index.html',root),'utf8')
  .replace(/<script type="importmap">.*?<\/script>\n/,'')
  .replace(/(?:<link rel="modulepreload"[^>]*>)+\n/,'')
  .replace(/<script id="ahead">.*?<\/script>\n/s,'')
- .replace(/(\.(?:mjs|css))\?v=[a-f0-9]+"/g,'$1"');
+ .replace(/(\.(?:mjs|css))\?v=[a-f0-9]+"/g,'$1"')
+ .replace(/(id="fold" data-files=")\d+/,(_,a)=>a+'0');
 const extras=readdirSync(root).filter(f=>ONDEMAND.test(f)).sort();
 const staticFiles=paths.filter(x=>x!=='index.html');
 const digest=createHash('sha256').update(template);
@@ -132,7 +133,9 @@ const lookAhead=`<script id="ahead">
 })();
 </script>
 `;
-const html=template.replace(/(\.(?:css|mjs))"/g,'$1?v='+build+'"')
+// The loading screen counts arrivals against this number: the modules read at the start and the style sheets.
+const atStart=early.size+[...template.matchAll(/<link rel="stylesheet"/g)].length;
+const html=template.replace(/(id="fold" data-files=")\d+/,(_,a)=>a+atStart).replace(/(\.(?:css|mjs))"/g,'$1?v='+build+'"')
  .replace('<script type="module"', '<script type="importmap">'+JSON.stringify({imports})+'</script>\n'+ahead+'\n'+lookAhead+'<script type="module"');
 writeFileSync(new URL('index.html',root),html);
 const version=createHash('sha256').update('resume-v1');
