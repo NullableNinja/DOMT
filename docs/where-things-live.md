@@ -34,6 +34,7 @@ Benefits, the Drawer and After Hours are gone. Everything in them moved to one o
 | Finished pictures | Could not be opened | HQ, My things |
 | Medals | Storybook and Collection | HQ, My things, Collection |
 | Bonus stages | Drawer | On the map, halfway up each world |
+| Rescue | New | On the map after levels 35, 75, 115, 155... See rescue.md |
 | Rush Hour | New | On the map, in place of every second bonus stage from level 45 on. See rush-hour.md |
 | Stamps | Collection and links | HQ, My things |
 | Pip’s wardrobe | Benefits | HQ, My things |

@@ -104,6 +104,8 @@ import {firstFold,foldIcon,foldWait,foldRule,foldAsk,foldConfirms,foldEnds,foldS
 import {returnNote} from './reunion.mjs';
 import {bonusBoard,bonusInfo} from './bonus.mjs';
 import {isRush,rushHere,rushBoard,rushInfo,afterRushMove,closeRush,fileRush} from './rush.mjs';
+import {isRescue,rescueHere,rescueBoard,sceneOf as rescueScene,afterRescueMove,fileRescue,timeUp,triesOf} from './rescue.mjs';
+import {createRescue,rescueHUD,rescueIntro,rescueResult,roomLeft} from './rescue-ui.mjs';
 import {createRush,rushHUD,rushIntro,rushResult,clockRow,clockFor,wantsClock,setClock} from './rush-ui.mjs';
 import {OPENING,bonusSpot,standsAt,pipJoins,pipSays} from './opening-bonus.mjs';
 import {openingWin} from './opening-win.mjs';
@@ -135,7 +137,7 @@ import {playFold} from './effects.mjs';
 import {COLORS,OBSTACLES,POWERS,BOSSES,REGIONS,makeLevel,move,legalMoves,suggest,ideas,bookFolds,foldMate,extendBoard,neighbors,isSolid,SHAPES,RECIPES,SHAPE_BY_ID,RECIPE_BY_ID,CAMPAIGN_LENGTH} from './engine.mjs';
 import {init,dayIndex,today,starsFor,recordMove,finishBoard} from './progress.mjs';
 import {icon,worldStyle,picture,journal,storyPage} from './book.mjs';
-import {prepPath,nextStop,stopHere,skipStop,worldDue,worldSeen,finishesFloor,paydayWorld} from './stops.mjs';
+import {goesOn,prepPath,nextStop,stopHere,skipStop,worldDue,worldSeen,finishesFloor,paydayWorld} from './stops.mjs';
 import {paydayCall} from './side-stage.mjs';
 import {worldScreen} from './world.mjs';
 import {collectCoins,hasCoins} from './coins.mjs';
@@ -667,6 +669,9 @@ function enterLevel(){
 }
 clockFor(KEY);
 const rush=createRush({state:()=>state(),busy:()=>busy,free:()=>tab==='play'&&$('modal').hidden,motion:()=>save.settings.motion,save:()=>persist(),away(){persist();if($('modal').hidden)openPause()},tick:()=>sound('ui'),over:()=>rushOver()});
+const RESCUE_SOUNDS={roll:['tap'],lift:['unfold'],flood:['shuffle'],sneeze:['wind'],warning:['warning'],goal:['goal'],break:['break']};
+const rescue=createRescue({state:()=>state(),busy:()=>busy,free:()=>tab==='play'&&$('modal').hidden,motion:()=>bossMotion(),tick:()=>sound('ui'),sound:k=>sound(...RESCUE_SOUNDS[k]),over:()=>rescueOver()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&tab==='play'&&isRescue(state())&&state().turn&&state().status==='playing'&&!busy){persist();if($('modal').hidden)openPause()}});
 function sleep(ms,exact){if(rush.on())return rush.sleep(ms,exact);return new Promise(r=>setTimeout(r,save.settings.motion?ms:Math.min(ms,20)))}
 // Messages wait while a result is on screen. See toasts.mjs.
 // On a board the message lies in the strip under it; anywhere else just above the buttons.
@@ -845,7 +850,7 @@ function laterStop(){
  closeModal();goOn();
 }
 // Labels for the buttons that lead on. onPath is false for rooms opened from a menu.
-const stopName=x=>x.kind==='payday'?'Payday':x.rush?'Rush Hour':x.kind==='bonus'?'Bonus':'Level '+x.id;
+const stopName=x=>x.kind==='payday'?'Payday':x.rush?'Rush Hour':x.rescue?'Rescue':x.kind==='bonus'?'Bonus':'Level '+x.id;
 const onPath=s=>{const x=stopHere(save);return !!x&&!s.previewBonus&&!s.testId&&(s.payday?x.kind==='payday':!!s.bonus&&x.kind==='bonus'&&x.id===s.bonus)};
 const waitsHere=s=>onPath(s)&&nextStop(save).kind!=='level';
 function introDone(){const then=afterIntro;afterIntro=null;closeModal();then?.()}
@@ -1204,14 +1209,15 @@ function boosterButtons(){
 function renderPlay(){
  const s=state(),test=save.mode==='trial',day=save.mode==='challenge',replay=save.mode==='replay',chapter=regionNum(s.level);
  const race=s.rival?rivalInfo(s.rival):null;
- const title=s.weekEvent?s.weekName:s.benefitDemo&&s.combinationDemo?'Break the seals':race?race.name:s.payday?paydayInfo(s.payday).name:s.testId?tests.get(s.testId).name:isRush(s)?rushInfo(s.bonus).name:s.bonus?bonusInfo(s.bonus).name:s.shift?shiftTitle(s):s.lesson?(POWERS[s.lesson]||OBSTACLES[s.lesson].name):day?isFile(s,s.day)?fileName(s.day):'Case of the Day':s.made?s.madeName:s.pass?passTitle(s):levelTitle(s);
- const kicker=s.weekEvent?(s.practiceWeek?'Practice':s.weekEvent==='employee'?'Employee of the Week':'Redline’s Revenge'):race?(s.practiceRival?'Practice race':'Redline’s race'):s.testId?'Test room':s.payday?'Payday':day?isFile(s,s.day)?'Today’s File':'Daily edition':s.made==='own'?'Your level':s.made||s.pass?'From a friend':s.shift?'Overtime':isRush(s)?'Rush Hour':s.bonus?'Bonus stage':s.lesson?'Training':test?'Practice':replay?'Replay':s.boss!==null?'Boss':'';
+ const title=s.weekEvent?s.weekName:s.benefitDemo&&s.combinationDemo?'Break the seals':race?race.name:s.payday?paydayInfo(s.payday).name:s.testId?tests.get(s.testId).name:isRush(s)?rushInfo(s.bonus).name:isRescue(s)?rescueScene(s.bonus).name:s.bonus?bonusInfo(s.bonus).name:s.shift?shiftTitle(s):s.lesson?(POWERS[s.lesson]||OBSTACLES[s.lesson].name):day?isFile(s,s.day)?fileName(s.day):'Case of the Day':s.made?s.madeName:s.pass?passTitle(s):levelTitle(s);
+ const kicker=s.weekEvent?(s.practiceWeek?'Practice':s.weekEvent==='employee'?'Employee of the Week':'Redline’s Revenge'):race?(s.practiceRival?'Practice race':'Redline’s race'):s.testId?'Test room':s.payday?'Payday':day?isFile(s,s.day)?'Today’s File':'Daily edition':s.made==='own'?'Your level':s.made||s.pass?'From a friend':s.shift?'Overtime':isRush(s)?'Rush Hour':isRescue(s)?'Rescue':s.bonus?'Bonus stage':s.lesson?'Training':test?'Practice':replay?'Replay':s.boss!==null?'Boss':'';
  $('main').innerHTML=playDesk({title,kicker,room:worldStyle(chapter-1),playing:s.status==='playing',
   board:'<div class="board-shell" id="boardShell"><div id="board" class="board" role="group" tabindex="-1" aria-label="Puzzle board, '+place.size(s)+'" aria-describedby="boardHelp"></div><p id="boardHelp" class="sr-only">'+BOARD_HELP+'</p><div id="overlay" class="board-overlay"></div>'+boardWalk(save,s)+'</div>',
   extra:'<div class="dk-line">'+madeClock(s)+'<span id="boardstatus"></span><span id="boardNote"></span>'+cupMark(save,s)+caseCounter(save,s)+purse(s)+boardPal(save,s)+'<span class="dk-score"><span>Score </span><b id="score">'+local(s.score)+'</b></span></div>'+(s.testId?testBar(s):''),
   ball:save.mode==='journey'?ballButton(save)||levelRow(save):'',
   tools:deskTools()});
  if(isRush(s)){$('main').querySelector('.dk').classList.add('rush',...(s.turn?['begun']:[]));rush.open(s)}
+ if(isRescue(s)){$('main').querySelector('.dk').classList.add('rescue',...(s.turn?['begun']:[]));rescue.open(s)}else rescue.stop();
  document.body.classList.toggle('aiming',booster==='skill');react.mount();renderHUD(s);renderBoard(s);bindBoard();coach(s)
 }
 // Companion and hint sit above one row of five tools.
@@ -1219,11 +1225,11 @@ function deskTools(){
  const s=state(),practice=save.mode==='trial',fair=restricted(),early=!practice&&!fair&&s.level<=4,has=id=>practice||isOpen(save,id);
  if(s.weekEvent||s.payday||s.combinationDemo||s.testId&&(fair||/^(staff|tool)-/.test(s.testId)))return '<div class="dk-special">'+boosterButtons()+'</div>';
  const id=mateOf(s);
- const mate=fair||early||!has('staff')?'<p class="dk-mate-note">'+creature(id)+'<span>'+(s.lesson?'Follow the marks':s.bonus===OPENING?'Pip lends a paw here':isRush(s)?'Every piece counts':fair?'No tools or extra moves':'Hold a tile to inspect it')+'</span></p>':
+ const mate=fair||early||!has('staff')?'<p class="dk-mate-note">'+creature(id)+'<span>'+(s.lesson?'Follow the marks':s.bonus===OPENING?'Pip lends a paw here':isRush(s)?'Every piece counts':isRescue(s)?'Every gap helps':fair?'No tools or extra moves':'Hold a tile to inspect it')+'</span></p>':
   mateButton(s,{art:mateArt(id),active:booster==='skill'});
  const row=[];
  if(shuffleControl(s)&&has('shuffle')&&(s.level>2||save.mode!=='journey'))row.push(tool({action:'shuffle',art:ICON.shuffle,name:'Shuffle',count:s.shuffleUsed?0:1,label:s.shuffleUsed?'Shuffle used':'Shuffle once for free',disabled:!canShuffle(s)}));
- if(!isRush(s)&&foldButton(s))row.push(tool({action:'book-fold',art:foldIcon(foldKinds(s)),name:booster==='book'?'Cancel':'Fold',count:s.foldUsed?0:1,label:booster==='book'?'Cancel fold':s.foldUsed?'Fold used':'Fold once for free',active:booster==='book',disabled:s.foldUsed||s.status!=='playing'}));
+ if(!isRush(s)&&!isRescue(s)&&foldButton(s))row.push(tool({action:'book-fold',art:foldIcon(foldKinds(s)),name:booster==='book'?'Cancel':'Fold',count:s.foldUsed?0:1,label:booster==='book'?'Cancel fold':s.foldUsed?'Fold used':'Fold once for free',active:booster==='book',disabled:s.foldUsed||s.status!=='playing'}));
  if(!fair&&!early&&has('tools'))BOOST.forEach((b,k)=>row.push(tool({action:'boost',attrs:'data-boost="'+b.id+'" title="'+b.desc+'"',art:icon(4+k),name:b.name,count:practice?'∞':save.boosts[b.id]||'+',label:b.name+', '+(practice?'unlimited in practice':save.boosts[b.id]?save.boosts[b.id]+' remaining':'none left, open the supply shop'),active:booster===b.id})));
  const folding=booster==='book'&&!busy&&foldButton(s);if(folding&&foldKinds(s).length>1)row.splice(0,row.length,...foldRow(s,foldKinds(s),foldKind));
  const price=has('tools')?offersMoves(save,s):null;
@@ -1370,6 +1376,7 @@ function showGoals(initial=false){
   const b=state();
   modal(rivalIntro(b,creature),true,'rival-dialog'+(b.status==='playing'?' brief-dialog':''));return
  }
+ if(isRescue(state())){modal(rescueIntro(state()),true,'rush-dialog rescue-dialog brief-dialog');$('modal').querySelector('.primary').focus({preventScroll:true});return}
  if(isRush(state())){modal(rushIntro(state(),save),true,'rush-dialog brief-dialog');$('modal').querySelector('.primary').focus({preventScroll:true});return}
  if(state().payday){
   const active=state().status==='playing';
@@ -1484,7 +1491,7 @@ function startBoard(){
   for(const g of obstacleGroups(s))save.seen[g.type]=true;
  }
  metFold(save,s);
- persist();closeModal();rush.resume(s);if(!first)setTimeout(()=>tellPermit(s)||pointOut(s),bossMotion()?500:60);music.scene(s.boss!==null,false,regionNum(s.level)-1);if(first)meetBoss(s);else if(fresh){popStart($('board'),s);cocoa.pop($('board'),s)}
+ persist();closeModal();rush.resume(s);rescue.resume(s);if(!first)setTimeout(()=>tellPermit(s)||pointOut(s),bossMotion()?500:60);music.scene(s.boss!==null,false,regionNum(s.level)-1);if(first)meetBoss(s);else if(fresh){popStart($('board'),s);cocoa.pop($('board'),s)}
  if(s.lab&&!s.turn&&!s.practiceFold&&(!s.testId||coaching)){hints=[18,19];renderBoard(s)}
  coach(s);$('board')?.focus({preventScroll:true});
  if(s.practiceFold&&!s.foldUsed)chooseFold(s.practiceFold);
@@ -1583,6 +1590,7 @@ function renderHUD(s){
   rollScore($('score'),s.score,bossMotion());
   renderMeta(s);return
  }
+ if(isRescue(s)){rescueHUD(hud,s);return}
  if(isRush(s)){rushHUD(hud,s);rollScore($('score'),s.score,bossMotion());return}
  if(s.payday){
   hud.innerHTML=coinHUD(s);rollScore($('score'),s.score,bossMotion());renderMeta(s);return
@@ -1625,6 +1633,7 @@ function announceGoals(before,after,frames=[],stamped=false){
   }
   return
  }
+ if(isRescue(after)){$('announcer').textContent=roomLeft(after)+' left to clear.';return}
  if(isRush(after)){$('announcer').textContent=after.goals[0].done+' cleared.';return}
  if(after.payday){$('announcer').textContent=after.loot+' coins collected. '+after.moves+(after.moves===1?' move left.':' moves left.');return}
  let previous=describeGoals(before),next=describeGoals(after);
@@ -1680,7 +1689,7 @@ function renderBoard(s,frame=null,within){
  const born=drops?bornOn(onBoard?.frame):[];
  onBoard={state:s,frame,at:performance.now(),drops};
  if(drops){playFall(board,drops,s.n,born);settlePoints($('boardShell'),drops,s.n,pitchOf());music.land(drops.list.length,drops.tap,running?.frames.at(-1)!==frame)}
- stir(s,frame);
+ stir(s,frame);if(isRescue(s))rescue.board(s);
 }
 function stir(s,frame){if(down?.early)for(const i of stirredBy(frame,s.tiles.length))down.stirred.add(i)}
 // One swipe made while a move still plays waits for its turn, the latest one. It is noted only if
@@ -1846,6 +1855,7 @@ async function attempt(a,b,tool=null){
  let goldSaid=false;const benefitNote=collectBenefits(save,next,res.frames);
  if(s.rival)afterRivalMove(s,next,res.frames,a,b);
  if(s.payday)afterPaydayMove(s,next,res.frames,a,b);
+ const saving=isRescue(s)?afterRescueMove(s,next,res.frames,rescue.tenths()):null;if(saving){$('main').querySelector('.dk').classList.add('begun');rescue.swipe()}
  const racing=isRush(s);let rushEnd=null;if(racing){afterRushMove(s,next,res.frames,rush.tenths());$('main').querySelector('.dk').classList.add('begun');rush.begin();rush.swipe();if(!next.moves)rushEnd=closeRush(next)}
  if(s.concept)afterConceptMove(s,next,res.frames);
  if(trial&&!s.payday&&!s.rival&&!s.weekEvent&&!s.benefitDemo)trackOrder(next,res.frames);
@@ -1948,12 +1958,13 @@ async function attempt(a,b,tool=null){
    }
    // Out of moves: the last strike still counts for a board that is bought more moves, but nobody has to watch it.
    if(frame.kind==='attack'&&next.status!=='lost'){const id=BOSSES[frame.state.boss].sprite,pose=p=>bossFigure(id,p);if(frame.foiled)foil(frame.state,pose,$('boardShell'),bossMotion());else{strike(frame.state,id,pose,$('boardShell'),react.strike,bossMotion(),standClear(frame.state,frame.indices));$('boardShell')?.classList.add('attackfx');pal('strike');sound('attack');strikeNote(frame,prior,$('boardShell'));if(next.status==='playing')say($('hud'),teaseFor(frame.state))}await sleep(430);$('boardShell')?.classList.remove('attackfx')}
-   if(frame.kind==='shuffle'){sound('shuffle');toast('No moves left. Reshuffling the paper!');await sleep(300)}
+   if(frame.kind==='rise')await sleep(rescue.rise());
+   if(frame.kind==='shuffle'){sound('shuffle');if(saving){rescue.shake();toast(rescueScene(s.bonus).friend+' gives it a shake!')}else toast('No moves left. Reshuffling the paper!');await sleep(300)}
   }
  }finally{
   endPace();clearPoints($('boardShell'));if(next.status!=='playing')decided();
   const scored=(show?next.score-show.bonus:next.score)-s.score,longest=Math.max(1,...res.frames.map(f=>f.kind==='clear'&&f.chain||1));
-  const cheer=praise(longest,scored),close=racing?null:closeCall(next);
+  const cheer=praise(longest,scored),close=racing||saving?null:closeCall(next);
   if(cheer&&bossMotion()){
    showPraise(cheer,scored,$('overlay'));if(cheer.tier>=3){if(!ending)sound('praise');buzz([12,24,18])}
    sting(close?'lift':'easy');rung=ending;
@@ -1965,8 +1976,9 @@ async function attempt(a,b,tool=null){
   if(close&&bossMotion()){comboText(close);sting(next.moves?'near':'last');rung=ending;await sleep(750);if($('overlay'))$('overlay').innerHTML=''}
   if(show)try{await playSpare(show,before,rung)}catch(e){console.error(e)}
   if(racing){rush.hold(false);if(!rushEnd&&rush.due()){rushEnd=closeRush(next);persist()}if(rushEnd)await playTime(rushEnd,before)}
+  if(saving){renderHUD(next);renderBoard(next);const said=rescue.news(saving,next);if(said)comboText(said);if(next.status!=='playing')await rescueEnd(next)}
   $('board')?.classList.remove('at-work');
-  landHits();renderHUD(show?show.state:next);renderBoard(show?show.state:rushEnd?rushEnd.board:next);announceGoals(s,next,res.frames,stamps.length>0);
+  landHits();renderHUD(show?show.state:next);if(!saving||next.status==='playing')renderBoard(show?show.state:rushEnd?rushEnd.board:next);announceGoals(s,next,res.frames,stamps.length>0);
   if(next.status!=='playing')toasts.hold();
   else if(next.moves<=5)loadBoss(next.partner||0,'portrait');
   if(benefitNote&&!goldSaid){toast(benefitNote);if(benefitNote.startsWith('Golden')){sound('gift');buzz([14,32,20])}}
@@ -1975,13 +1987,20 @@ async function attempt(a,b,tool=null){
    const go=takeAhead(next);
    busy=false;setTimeout(()=>$('mobileboost')&&updateBoost(),17);coach(next);tellNews();react.rest(next,longest);
    // Somebody who already swiped on hears about new things at the next stop.
-   if(go||racing);
+   if(go||racing||saving);
    else if(showMarks(s,next));
    else if(cheer&&bossMotion())setTimeout(()=>{if(!busy&&tab==='play'&&state()===next&&$('modal').hidden)teachNew(next)},800);else teachNew(next);
    if(!restricted()&&(trial||s.level>=5&&isOpen(save,'staff'))&&!ready(s)&&ready(next)){sound('ready');toast(COMP[mateOf(next)].name+' is ready! Tap '+gift.name+'.')}
    if(go)attempt(go.a,go.b);
   }
  }
+}
+// A rescue ends with its own little scene, before the card.
+async function rescueEnd(s){persist();toasts.drop();if(s.status==='won')await rescue.free(s,sleep);else await rescue.caught(sleep)}
+async function rescueOver(){
+ const s=state();if(!timeUp(s))return;
+ busy=true;booster=null;selected=null;hints=[];clearTimeout(idleTimer);down=null;decided();renderHUD(s);
+ try{await rescueEnd(s)}finally{busy=false;finalize()}
 }
 // Rush Hour is over while the board rests.
 async function rushOver(){
@@ -2082,7 +2101,7 @@ async function playSpare(show,before,rung=false){
 }
 function finalize(weekFiled=false){
  const s=state();
- const file=s.weekEvent?fileWeek:s.rival?fileRival:save.mode==='trial'?finishBoard:s.payday?filePayday:isRush(s)?fileRush:s.bonus?fileBonus:s.shift?fileShift:finishBoard;
+ const file=s.weekEvent?fileWeek:s.rival?fileRival:save.mode==='trial'?finishBoard:s.payday?filePayday:isRush(s)?fileRush:isRescue(s)?fileRescue:s.bonus?fileBonus:s.shift?fileShift:finishBoard;
  let party=false,filed=false;
  if(weekFiled||file(save,s)){
   closeCase(save,s);noteFinds();
@@ -2143,7 +2162,7 @@ function dismiss(){
  if($('modal').querySelector('.wc')){worldDone();return}
  if($('modal').querySelector('[data-found]')){findDone();return}
  if(backToResult){backToResult=false;showResult();return}
- let back=returnBrief;closeModal();rush.resume(state());if(back)showGoals(!state().introduced);else if(tab==='play')coach(state());
+ let back=returnBrief;closeModal();rush.resume(state());rescue.resume(state());if(back)showGoals(!state().introduced);else if(tab==='play')coach(state());
 }
 function showResult(){
  const s=state(),trial=save.mode==='trial',day=save.mode==='challenge',replay=save.mode==='replay',win=s.status==='won',campaign=!trial&&!day&&!replay;
@@ -2278,7 +2297,7 @@ function audioControls(name,key){
 }
 function settings(focus=null){
  const p=save.settings;
- modal('<h2>Settings</h2><section class="settings-panel sh-box">'+(p.muted?'<button class="secondary" data-action="unmute">Unmute all audio</button>':'')+audioControls('Music','music')+audioControls('Sound effects','sound')+'<div class="setting"><span>Dark mode</span>'+toggle('Dark mode','theme',p.theme==='dark')+'</div><div class="setting"><span>Large pieces and text<small>Bigger board and words. Small phones tuck the tools away.</small></span>'+toggle('Large pieces and text','large',p.large===true)+'</div><div class="setting"><span>Animations</span>'+toggle('Animations','motion',p.motion)+'</div>'+shakeRow(p)+(save.highest>45?clockRow(!bossMotion(),toggle):'')+'<div class="setting"><span>Move hints</span>'+toggle('Move hints','hints',p.hints!==false)+'</div><div class="setting"><span>First-time tips</span>'+toggle('First-time tips','training',p.training!==false)+'</div><div class="setting"><span>Haptics</span>'+toggle('Haptics','haptic',p.haptic!==false)+'</div>'+(save.highest>=4?'<div class="setting pc-help"><span>Pip’s help<small>Free extra moves after two losses on a level. <button data-action="eb-open" data-view="assist" data-demo="0">How it works</button></small></span>'+toggle('Pip’s help','pip-help',save.benefits.help.enabled)+'</div>':'')+(stats?'<div class="setting"><span>Share anonymous totals<small>Adds level results, features you open and roughly when you started to shared counts. No name or ID.</small></span>'+toggle('Share anonymous totals','stats',stats.on)+'</div>':'')+'</section><button class="secondary" data-action="saves">Save, recovery &amp; offline play</button>'+syncButton()+who.row()+(pages?pages.row():'')+installLink()+'<h3 class="pc-learn">Learn and practice</h3>'+pair(plain('help','How to play'),plain('train','Training'),plain('jump','Practice'))+'<button class="text-btn reset-link" data-action="reset-confirm">Reset progress</button><p class="version"><b>Version '+VERSION+'</b>'+(unsaved?'Saving unavailable':'Saved on this browser')+'</p><button class="primary sh-stick" data-action="close">Done</button>',true,'settings-dialog');
+ modal('<h2>Settings</h2><section class="settings-panel sh-box">'+(p.muted?'<button class="secondary" data-action="unmute">Unmute all audio</button>':'')+audioControls('Music','music')+audioControls('Sound effects','sound')+'<div class="setting"><span>Dark mode</span>'+toggle('Dark mode','theme',p.theme==='dark')+'</div><div class="setting"><span>Large pieces and text<small>Bigger board and words. Small phones tuck the tools away.</small></span>'+toggle('Large pieces and text','large',p.large===true)+'</div><div class="setting"><span>Animations</span>'+toggle('Animations','motion',p.motion)+'</div>'+shakeRow(p)+(save.highest>35?clockRow(!bossMotion(),toggle):'')+'<div class="setting"><span>Move hints</span>'+toggle('Move hints','hints',p.hints!==false)+'</div><div class="setting"><span>First-time tips</span>'+toggle('First-time tips','training',p.training!==false)+'</div><div class="setting"><span>Haptics</span>'+toggle('Haptics','haptic',p.haptic!==false)+'</div>'+(save.highest>=4?'<div class="setting pc-help"><span>Pip’s help<small>Free extra moves after two losses on a level. <button data-action="eb-open" data-view="assist" data-demo="0">How it works</button></small></span>'+toggle('Pip’s help','pip-help',save.benefits.help.enabled)+'</div>':'')+(stats?'<div class="setting"><span>Share anonymous totals<small>Adds level results, features you open and roughly when you started to shared counts. No name or ID.</small></span>'+toggle('Share anonymous totals','stats',stats.on)+'</div>':'')+'</section><button class="secondary" data-action="saves">Save, recovery &amp; offline play</button>'+syncButton()+who.row()+(pages?pages.row():'')+installLink()+'<h3 class="pc-learn">Learn and practice</h3>'+pair(plain('help','How to play'),plain('train','Training'),plain('jump','Practice'))+'<button class="text-btn reset-link" data-action="reset-confirm">Reset progress</button><p class="version"><b>Version '+VERSION+'</b>'+(unsaved?'Saving unavailable':'Saved on this browser')+'</p><button class="primary sh-stick" data-action="close">Done</button>',true,'settings-dialog');
  if(focus)$('modal').querySelector('[data-action="'+focus+'"]')?.focus({preventScroll:true});
 }
 document.addEventListener('input',e=>{
@@ -2297,6 +2316,7 @@ function pauseSheet(kicker,title,text,...rest){
  return '<h2><small>'+kicker+'</small>'+title+'</h2>'+(text?'<p>'+text+'</p>':'')+'<button class="primary" data-action="close">Resume</button>'+pair(...rest)
 }
 function openPause(){music.pause(true);
+ if(isRescue(state())){modal(pauseSheet('Rescue',rescueScene(state().bonus).name,roomLeft(state())+' to clear. Everything waits.',plain('retry','Restart'),plain('settings','Settings'),plain('map','Save and leave')));return}
  if(isRush(state())){modal(pauseSheet('Rush Hour',rushInfo(state().bonus).name,state().goals[0].done+' pieces cleared. The clock waits.',plain('retry','Restart'),plain('settings','Settings'),plain('map','Save and leave')));return}
  if(state().weekEvent||state().benefitDemo){
   const b=state();
@@ -2796,8 +2816,9 @@ if(supportsOffline){
 function playBonus(n,trial,restart=false){
  if(!trial&&!save.stars[n===OPENING?standsAt({bonus:n}):n*10])return;
  save.mode=trial?'trial':'bonus';
- if(!trial&&!restart&&save.bonus?.bonus===n&&save.bonus.status==='playing'){openBoard();return}
- const s=rushHere(save,n)?rushBoard(n,{clock:wantsClock(!bossMotion())}):bonusBoard(n);
+ if(!trial&&!restart&&goesOn(save,n)){openBoard();return}
+ const clock=wantsClock(!bossMotion()),old=save[save.mode],tries=restart&&isRescue(old)&&old.bonus===n?triesOf(old)+(old.status==='lost'?1:0):0;
+ const s=rescueHere(save,n)?rescueBoard(n,{clock,tries}):rushHere(save,n)?rushBoard(n,{clock:wantsClock(!bossMotion())}):bonusBoard(n);
  if(trial)s.previewBonus=true;
  save[save.mode]=s;openBoard();
 }
@@ -2805,9 +2826,14 @@ function playBonus(n,trial,restart=false){
 function flipClock(inSettings){
  const clock=!wantsClock(!bossMotion()),s=state();setClock(clock);
  if(isRush(s)&&!s.turn&&s.status==='playing'){const b=rushBoard(s.bonus,{clock});if(s.previewBonus)b.previewBonus=true;save[save.mode]=b;persist();render()}
+ if(isRescue(s)&&!s.turn&&s.status==='playing'){const b=rescueBoard(s.bonus,{clock,tries:triesOf(s)});if(s.previewBonus)b.previewBonus=true;save[save.mode]=b;persist();render()}
  if(inSettings)settings('rush-clock');else showGoals(true);
 }
 function bonusResult(s){
+ if(isRescue(s)){
+  modal(rescueResult(s,save,onPath(s)||s.status==='lost'&&stopHere(save)?.id===s.bonus&&!s.previewBonus?stopName(nextStop(save)):'',!!s.previewBonus),false,'rush-dialog rescue-dialog');
+  if(bossMotion()&&s.reward)countUp($('modal').querySelector('[data-count]'));return;
+ }
  if(isRush(s)){
   modal(rushResult(s,save,onPath(s)?stopName(nextStop(save)):'',!!s.previewBonus),false,'rush-dialog');
   if(bossMotion()&&s.reward)countUp($('modal').querySelector('[data-count]'));return;
