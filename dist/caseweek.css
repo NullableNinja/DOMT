@@ -76,7 +76,7 @@ details[open]>summary::after{transform:translateY(4px) rotate(225deg)}
 .cw-row{display:flex;align-items:center;gap:8px;margin-top:5px}
 /* The tag on the map: what is counted, how far, and what comes next. */
 /* On the map: the slot's own button, with the week's rail where the small print goes. */
-.hm .cw-tag{padding-right:10px}.cw-tag>span+span{flex:1;min-width:0}.cw-tag .cw-row{margin-top:3px}.cw-tag .cw-next,.cw-tag .cw-next>*{width:28px!important;height:28px!important;font-size:28px}
+.hm .cw-tag{padding-right:10px}.cw-tag>span+span{flex:1;min-width:0}.cw-tag .cw-row{margin-top:-4px}.cw-line:not(.short)>span:not(.cw-art){flex:1;min-width:0}.cw-tag .cw-next,.cw-tag .cw-next>*{width:28px!important;height:28px!important;font-size:28px}
 /* The card: one large line for now, one strip for the whole week. */
 #app .cw-card .cw-how{font-size:17px;font-weight:700;color:var(--dye)}.cw-how b{font-weight:900}
 .cw-goal{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:2px 14px;padding:10px 12px;border-radius:12px;background:#ffe09a;color:var(--dye)}
