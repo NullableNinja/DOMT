@@ -59,7 +59,7 @@ for(let n=1;n<=12;n++)for(const rest of [0,8,40]){
 const app=readFileSync('dist/app.mjs','utf8'),css=readFileSync('dist/payoff.css','utf8'),html=readFileSync('dist/index.html','utf8'),audio=readFileSync('dist/audio.mjs','utf8');
 assert(html.indexOf('payoff.css')>html.indexOf('desk.css')&&html.indexOf('payoff.css')<html.indexOf('edges.css'));
 assert(css.includes('.dk.decided .dk-more'));assert(readFileSync('dist/sw.js','utf8').includes('payoff-sounds.mjs'),'It works offline');
-assert(/function notes\(write\).*play\(\.\.\.note\)/.test(audio),'Notes go through the same door as every other sound, so mute and volume count');
+assert(/sing=notes=>\{for\(const note of notes\)play\(\.\.\.note\)\}/.test(audio)&&/notes=write=>sing\(/.test(audio),'Notes go through the same door as every other sound, so mute and volume count');
 assert(/if\(!\$\('modal'\)\.hidden\|\|document\.querySelector\('\.hm-recap'\)\)\{clockTimer=/.test(app),'The clock waits for the recap');
 assert(!/function countUp/.test(app));
 console.log('Payoff tests pass: notes in key for every pack, stars and coins in turn, darts on time, one sound at a time.');

@@ -129,12 +129,14 @@ export function createAudio(settings,report){
   cue('match',frame.chain);
   sing([...shapeNotes(pack,key,shapeOf(born),frame.chain),...madeNotes(pack,key,born)]);
  }
- // `after` milliseconds from now. Waves that follow closely share a tap, so taps never pile up.
+ // `after` milliseconds from now. Waves that follow closely share a tap, so taps never pile up. With
+ // `more` to come the next match sounds a moment later, so the landing steps back for it. The last
+ // landing, when the board comes to rest, is heard in full.
  let landed=-1;
- function land(count,after=0){
+ function land(count,after=0,more=false){
   if(!ctx||!count)return;
   const at=ctx.currentTime+after*.001;if(at-landed<.12)return;
-  landed=at;const [name,volume,rate]=landing(packOf(current()),count);play(name,volume,rate,after*.001);
+  landed=at;const [name,volume,rate]=landing(packOf(current()),count);play(name,more?volume*.55:volume,rate,after*.001);
  }
  // `plan` says when each power lands. Without it the sounds keep their own times.
  function powers(events,motion,plan=null){

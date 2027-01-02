@@ -1423,7 +1423,7 @@ function renderBoard(s,frame=null,within){
  setCursor(board,s,oldFocus);
  if(oldFocus!=null)board.children[+oldFocus]?.focus({preventScroll:true});
  onBoard={state:s,frame,at:performance.now(),drops};
- if(drops){playFall(board,drops,s.n);music.land(drops.list.length,drops.tap)}
+ if(drops){playFall(board,drops,s.n);music.land(drops.list.length,drops.tap,running?.frames.at(-1)!==frame)}
  if(down?.early)for(const i of stirredBy(frame,s.tiles.length))down.stirred.add(i);
 }
 // One swipe made while a move still plays waits for its turn, the latest one. It is noted only if

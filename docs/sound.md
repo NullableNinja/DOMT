@@ -14,7 +14,7 @@ Settings offers three sound packs (Paper, Arcade, Soft) and three music styles (
 - Choices are saved as optional `settings.soundPack` and `settings.musicPack`. Defaults have no entry, so existing saves stay the same.
 - A new cue in the `cue` switch of `audio.mjs` already works in every pack, because Arcade and Soft have a voice for each Paper file name. To give it its own sound, add a voice and a line in `shared`, then measure its Paper level for `sound-test.mjs`.
 - Tonal cues use C D E G A. Keep Lo-fi in C and Jazz in F so they agree.
-- Landing pieces make one soft tap per wave, in every pack: `landing()` in `soundpacks.mjs` gives the weight for the number of pieces, `land()` in `audio.mjs` plays it when half of them are down. Waves closer than 120 ms share a tap.
+- Landing pieces make one soft tap per wave, in every pack: `landing()` in `soundpacks.mjs` gives the weight for the number of pieces, `land()` in `audio.mjs` plays it when half of them are down. Waves closer than 120 ms share a tap. While a chain goes on the tap is about half as loud, because the next match starts within 60 ms of it.
 - A chain climbs one note of a five-note scale at a time, up to eight. Every pack starts on the note its own plink is made on: Paper G5 (measured from the file), Arcade C5, Soft G4.
 - The five notes follow the music. Three Office loops (`meadow`, `sky`, `guardian`) lean on B and hardly use C, so there the chain uses G A B D E. `ink`, `snow`, Lo-fi, Jazz and silence use C D E G A. `keyOf` in `soundpacks.mjs` decides. Give a new loop a line there.
 - High notes get a little more volume (`LIFT`), so a long chain does not fade.
