@@ -116,7 +116,7 @@ for(const c of COMP){
  assert.ok(crewGift(s));assert.ok(!crewGift(s));assert.deepEqual(s.boosts,{cut:1,cross:1,prism:1});deal(s);assert.equal((await roundTrip(s)).seen.crew,true);
  const fresh=save(5);assert.ok(!crewNewsDue(fresh))}
 
-// The boards past the newly dealt ones have not moved. Same fingerprint as before levels 301–2,000 were dealt again. Bosses by their plain sheet.
-const hash=createHash('sha256');for(let l=2001;l<=3000;l++){const s=makeLevel(l,0,{tune:false});delete s.aims;hash.update(JSON.stringify(s))}
-assert.equal(hash.digest('hex').slice(0,16),'2f94ddd1a81e97bf');
-console.log('Crew: 24 coworkers, 8 skills, the budget, saves, old boards and every text agree. Boards 2,001–3,000 unchanged.');
+// The boards past the newly dealt ones have not moved. Same fingerprint as before levels 301–3,000 were dealt again. Bosses by their plain sheet.
+const hash=createHash('sha256');for(let l=3001;l<=4000;l++){const s=makeLevel(l,0,{tune:false});delete s.aims;hash.update(JSON.stringify(s))}
+assert.equal(hash.digest('hex').slice(0,16),'3220c656f56d6e7c');
+console.log('Crew: 24 coworkers, 8 skills, the budget, saves, old boards and every text agree. Boards 3,001–4,000 unchanged.');

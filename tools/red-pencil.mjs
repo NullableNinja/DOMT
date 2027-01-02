@@ -31,7 +31,7 @@ export function plan(){
  const sim=new Map(),read=(file,rate,scale)=>{
   const [head,...lines]=readFileSync(new URL('../docs/'+file,import.meta.url),'utf8').trim().split('\n'),at=head.split(',');
   for(const line of lines){const c=line.split(','),n=+c[at.indexOf('level')];sim.set(n,{kind:c[at.indexOf('kind')],win:+c[at.indexOf(rate)]/scale})}};
- read('learning-curve.csv','win_percent',100);read('third-thousand.csv','win_rate',1);
+ read('learning-curve.csv','win_percent',100);
  return level=>({kind:sim.get(level)?.kind||CAMPAIGN[level-1]?.kind||(level%10===0?'boss':level%10===9?'peak':'normal'),win:sim.get(level)?.win??null});
 }
 const add=(into,row)=>{for(const f of FIELDS)into[f]=(into[f]||0)+row[f];return into};

@@ -107,10 +107,10 @@ Staff Meeting | All the old faces in one room. | | show
 Class Photo | You have met everyone here before. | | show
 `;
 export {sceneId} from './scene-rows.mjs';
-// {id, name, line, rules, pattern}. Volume 2 brings more of them, in later-scenes.mjs.
+// {id, name, line, rules, pattern}. Volumes 2 and 3 bring more, in later-scenes.mjs and mail-sheets.mjs.
 export const scenes=readScenes(rows);
 export const sceneRecipes=scenes.map(recipeRow);
-// The drawings of volume 2 come with it, and so does the one who knows where each of their pieces goes.
+// The drawings of volumes 2 and 3 come with them, and so does whoever knows where each of their pieces goes.
 const drawn=[];
 onVolume(v=>{if(v.rules?.drawn)drawn.push(v.rules.drawn)});
 

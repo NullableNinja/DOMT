@@ -1,8 +1,6 @@
-// The four Mail Room rules and all 1,000 of their cases. Run with
-// node mailroom-test.mjs. Optional argument is the JSON from
-// WORKERS=2 node balance-test.mjs 200 /tmp/mail.json 2001 3000
+// The four Mail Room rules and all 1,000 of their cases. Run with node mailroom-test.mjs.
+// How the levels play is checked in curve-test.mjs.
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
 import {CAMPAIGN,CAMPAIGN_LENGTH,SHAPES,NEW_LAYOUTS,endlessPage} from './dist/level-catalog.mjs';
 import {move,suggest,makeLevel,shuffleBoard,legalMoves,findMatches} from './dist/engine.mjs';
 import {mailRules,mailAims,mailMarks,mailSpoken,mailStatus,mailWindow,validMail} from './dist/mailroom.mjs';
@@ -11,8 +9,7 @@ import {drawMail} from './dist/mail-levels.mjs';
 import {futureBoard,conceptHint,conceptMarks,conceptStatus,afterConceptMove} from './dist/futures.mjs';
 import {describeGoals,scenarioName} from './dist/objectives.mjs';
 import {init,prepBoard,finishBoard} from './dist/progress.mjs';
-import {bands,kindOf,summary} from './calibrate-mail.mjs';
-import {PACE} from './dist/pace.mjs';
+import {volumeRule,volumeReady} from './dist/curriculum.mjs';
 import {readSave,encodeSave} from './dist/transfer.mjs';
 const ids=Object.keys(mailRules),key=x=>JSON.stringify(x);
 function play(s,a,b,options){
@@ -131,13 +128,13 @@ console.log('Four rules, their drills and tool interactions passed.');
 
 /* All 1,000 cases. */
 assert.ok(CAMPAIGN_LENGTH>=3000&&CAMPAIGN_LENGTH%1000===0);assert.equal(mailPlans.length,1000);
-// The sheets come from their own table, whatever happens to earlier chapters.
-const alone=[];
-drawMail(alone,SHAPES.slice(0,140),(recipe,shape,moves,amount,colors,extra,seed)=>({recipe,shape,moves,amount,colors,extra,seed}),{});
-assert.deepEqual(alone,CAMPAIGN.slice(2000,3000));
+// The first version's sheets are still drawn, because 301–2,000 were dealt around them. None of them is played.
+const former=[];
+drawMail(former,SHAPES.slice(0,140),(recipe,shape,moves,amount,colors,extra,seed)=>({recipe,shape,moves,amount,colors,extra,seed}),{});
+assert.equal(former.length,1000);
 // How many different things a board asks a player to read.
 function load(s){
- const kinds=new Set(s.obstacles.filter(Boolean).map(o=>o.type));
+ const kinds=new Set(s.obstacles.filter(o=>o&&o.type!=='flap').map(o=>o.type));
  const terrain=[s.gravity.rotates,s.portals.length,s.current.length,s.seams.length,s.patches,s.fold,s.concept,s.cargoStarts.length];
  return kinds.size+terrain.filter(Boolean).length;
 }
@@ -154,10 +151,12 @@ for(let level=2001;level<=3000;level++){
  openings.add(key([s.mask,s.tiles.map(t=>t?.c),s.obstacles,s.goals]));
  if(level%50===1)assert.equal(plan.shape,NEW_LAYOUTS[level]);
  const debut=Math.floor((level-2001)/10)%25===0;
- assert.equal(!!plan.fastener,slot===0||slot===6||debut&&(slot===1||slot===3));
- if(debut&&plan.fastener){assert.equal(plan.fastener,ids[Math.floor((level-2001)/250)]);assert.equal(plan.extra,'');assert.ok(plan.tier<2)}
- // A debut chapter stays at three rules and others at four. Volume finales may show off.
- assert.ok(load(s)<=(level%50===0?5:debut?3:4),'Too many rules at '+level);
+ assert.equal(plan.fastener||null,volumeRule(level));
+ if(plan.fastener)assert.ok(slot===0||slot===6||debut&&(slot===2||slot===4));
+ // Two practices and a rest, and only then does the mail share a board.
+ if(debut&&plan.fastener){assert.equal(plan.fastener,ids[Math.floor((level-2001)/250)]);assert.equal(plan.extra,'');assert.ok(plan.tier<2);assert.ok(level<volumeReady[plan.fastener])}
+ // Three rules at most, and a terrain of their own on top at the end of fifty levels.
+ assert.ok(load(s)<=(slot===9?5:3),'Too many rules at '+level+': '+load(s));
  assert.equal(s.boss!==null,slot===9);
  if(!plan.fastener)continue;
  const isNew=ids.includes(plan.fastener);
@@ -191,7 +190,7 @@ for(let level=2001;level<=3000;level++){
  assert.ok(finishBoard(profile,b));assert.ok(!finishBoard(profile,b));
  assert.equal((await roundtrip(profile)).journey.status,'won');wins++;
 }
-assert.equal(openings.size,1000,'Every deal is different');assert.equal(wins,208);
+assert.equal(openings.size,1000,'Every deal is different');assert.equal(wins,204);
 for(const [k,id] of ids.entries()){
  const debut=CAMPAIGN[2000+250*k];
  assert.equal(debut.fastener,id);assert.equal(debut.extra,'');assert.equal(debut.tier,0);
@@ -221,28 +220,4 @@ for(const level of [2001,2010,2251,2501,2751,2999,3000]){
 }
 const last=makeLevel(3000);
 assert.ok(last.finale&&makeLevel(2000).finale&&!makeLevel(2990).finale);
-console.log('1,000 distinct cases, '+mail+' mail boards, 208 rule boards won by hints with a move to spare, saves and old endless boards passed.');
-if(process.argv[2]){
- const cases=JSON.parse(readFileSync(process.argv[2]));
- let total=0,close=0;
- const groups={};
- assert.equal(cases.length,1000);
- for(const [i,item] of cases.entries()){
-  const level=2001+i,won=item.rows.filter(r=>r[0]).length;
-  assert.equal(item.level,level);assert.equal(item.moves,makeLevel(level).moves+2);assert.equal(item.rows.length,200);
-  assert.equal(PACE[level-1],Math.round(item.rows.map(r=>r[2]).sort((a,b)=>a-b)[99]),'Pace at '+level);
-  assert.ok(won>=100,'Review '+level);total+=won;
-  const kind=kindOf(level),at=summary(item.rows,item.moves);
-  assert.ok(at.rate>=bands[kind][1]-.07&&at.rate<=bands[kind][2]+.07,'Win rate at '+level);
-  assert.ok(at.left<=bands[kind][3]+.1,'Too many moves left at '+level);
-  (groups[kind]??=[]).push(at);close+=at.close*won;
- }
- // Single cases vary a little. Each kind of case has to land on target overall.
- for(const [kind,list] of Object.entries(groups)){
-  const mean=key=>list.reduce((n,x)=>n+x[key],0)/list.length,[,low,high,left]=bands[kind];
-  assert.ok(mean('rate')>=low&&mean('rate')<=high,kind+' win rate');
-  assert.ok(mean('left')<=left+.02,kind+' moves left');
- }
- assert.ok(close/total>=.35,'Close finishes');
- console.log(total+'/200000 simulated wins. Budgets and timing match the shipped deals.');
-}
+console.log('1,000 distinct cases, '+mail+' mail boards, 204 rule boards won by hints with a move to spare, saves and old endless boards passed.');

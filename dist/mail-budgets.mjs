@@ -1,4 +1,5 @@
-// Every Mail Room case, written out in full so edits elsewhere cannot move it.
+// The Mail Room's first 1,000 boards. Nobody plays them any more: 2,001–3,000 are dealt by curriculum.mjs. They stay
+// because 301–2,000 were dealt around them, and would move without them (see catalog-draw.mjs).
 // recipe shape extra rule tier amount types size collect collection cover colors seed moves
 // `size` is the mail total or a guardian's health. `collect` counts color goals of
 // `collection` pieces, `cover` is a percentage to restore and a dash means none.

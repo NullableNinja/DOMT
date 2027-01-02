@@ -1,6 +1,6 @@
 // node calibrate-press.mjs output.jsonl [first] [last]
 // Sizes the goals, deal and move budget of each Print Shop case for a close finish,
-// with the same players, targets and method as calibrate-mail.mjs. Finished levels are
+// with the same players, targets and method as the Mail Room had in its first version. Finished levels are
 // kept in the output file, one per line, so a run can stop and carry on.
 // press-report.mjs puts the numbers into dist/press-budgets.mjs.
 // SAMPLE=1 measures 100 cases: six from each debut chapter, then every thirteenth.
