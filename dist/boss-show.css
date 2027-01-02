@@ -1,0 +1,41 @@
+/* A boss makes his entrance. See boss-show.mjs. */
+/* ---- His card: he looks over its edge and holds on to it ---- */
+#modal .bs-card>.dk-tab{background:var(--who);box-shadow:0 4px 0 var(--whod),0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line)}
+#modal .bs-card>.dk-sheet{border:7px solid var(--who);border-top-width:13px;border-radius:12px;padding:24px 17px 13px;box-shadow:inset 0 0 0 2px #2a142233,0 5px 0 var(--whod),0 0 0 var(--ink-w) var(--ink-line),0 5px 0 var(--ink-w) var(--ink-line),0 16px 28px #0e071399}
+#modal .bs-card{--bs:min(272px,35svh);--hand:76px;--reach:calc(var(--bs)*.53)}
+/* Clipped below, or the card would count as too tall for the screen while he is still coming up. */
+#modal .bs-card>.dk-suspect{position:relative;overflow-y:clip;padding-top:16px;height:calc(var(--bs)*.93 + 16px);margin:-44px 0 -20px;pointer-events:none}
+.bs-lean{position:relative;width:var(--bs);height:var(--bs);margin:0 auto;transform-origin:50% 100%}
+#modal .dk-card.bs-card .bs-lean>.creature{width:100%;height:100%;margin:0}
+#modal .bs-lean>.boss-art>i{animation:none!important}
+.bs-lids{display:none;position:absolute;inset:-8%}.bs-lean>.boss-art.on+.bs-lids{display:block}
+.bs-lids>i{position:absolute;box-sizing:border-box;background:var(--lid);border-bottom:2.5px solid var(--lash,#1d1016);border-radius:12% 12% 48% 48%/6% 6% 80% 80%;transform:scaleY(0);transform-origin:50% 0}
+.bs-hand{position:absolute;z-index:2;top:calc(var(--hand)*-.47);width:var(--hand);height:calc(var(--hand)*.75);overflow:visible;filter:drop-shadow(0 4px 2px #2a142255);pointer-events:none}
+.bs-hand.l{left:calc(50% - var(--reach))}.bs-hand.r{right:calc(50% - var(--reach));scale:-1 1}
+.bs-ink{fill:none;stroke:var(--ink-line,#2a1422);stroke-width:5;stroke-linejoin:round}
+#modal .bs-card .bs-side{display:none}
+@media(max-height:700px) and (max-aspect-ratio:1/1){
+ #modal .bs-card{--bs:min(232px,33svh);--hand:58px}
+ #modal .bs-card>.dk-suspect{margin:-38px 0 -14px}
+ #modal .bs-card>.dk-sheet{border-width:10px 5px 5px;padding:18px 13px 9px}
+}
+/* Sideways: the level sign is the edge he leans over. */
+@media(min-aspect-ratio:1/1) and (max-height:520px){
+ #modal .bs-card:not(.rs-card){--bs:min(250px,64svh,31vw);--hand:58px}
+ #modal .bs-card:not(.rs-card)>.dk-suspect{grid-area:1/1/3/2;align-self:end;justify-self:center;width:var(--bs);margin:-16px 0 -22px;overflow:visible}
+ #modal .bs-card:not(.rs-card)>.dk-tab{grid-area:3/1;width:100%;text-align:center;align-self:center}
+ #modal .bs-card .bs-side{display:block;position:absolute;inset:auto 0 0;height:12px;z-index:3}
+ #modal .bs-card>.dk-sheet>.bs-hand{display:none}
+ #modal .bs-card>.dk-sheet{border-width:5px;padding:8px 14px 6px}
+}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.still) body:not(.still) .bs-lean{animation:bs-rise .5s cubic-bezier(.2,1.25,.4,1) .12s backwards,bs-look 5.2s ease-in-out 1s 3}
+ html:not(.still) body:not(.still) .bs-hand{animation:bs-grab .24s cubic-bezier(.2,1.6,.5,1) .1s backwards}
+ html:not(.still) body:not(.still) .bs-hand.r{animation-delay:.2s}
+ html:not(.still) body:not(.still) .bs-lids>i{animation:bs-blink 2.6s linear .9s 6}
+}
+@media(min-aspect-ratio:1/1) and (max-height:520px){html:not(.still) body:not(.still) .bs-lean{animation:bs-look 5.2s ease-in-out 1s 3}}
+@keyframes bs-rise{from{transform:translateY(62%) scale(.9)}}
+@keyframes bs-look{0%,100%{transform:none}28%,44%{transform:translateY(-1.5%) rotate(-3deg) scale(1.03)}68%,84%{transform:translateY(1%) rotate(2.4deg) scale(1.02)}}
+@keyframes bs-grab{from{transform:translateY(30px) scale(.8);opacity:0}}
+@keyframes bs-blink{0%,40%,47%,52%,59%,100%{transform:scaleY(0)}42%,45%,54%,57%{transform:scaleY(1)}}

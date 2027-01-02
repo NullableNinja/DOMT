@@ -1,6 +1,7 @@
 // The play screen, level openings and win screens. Pure markup: app.mjs owns state and actions.
 import {parcelFrames,parcelDemo} from './parcels.mjs';
 import {outlined} from './outline.mjs';
+import {leaning,hands,trimOf} from './boss-show.mjs';
 import {gem,obstacleMarkup} from './art.mjs';
 import {OBSTACLES} from './engine.mjs';
 import {progressOf,remaining} from './objectives.mjs';
@@ -120,7 +121,7 @@ export function openingCard({s,level,fresh,goals,goalArt,tips=[],mate,room}){
 // His health is on the bar above the board. The card has one thing to explain: the marks.
 export const besides=goals=>goals.filter(g=>g.kind!=='boss');
 export function bossCard({s,level,boss,art,attack,goals,goalArt,tips=[],room}){
- return '<div class="dk-card boss" style="'+room+'"><span class="dk-tab">'+level+'</span><div class="dk-suspect">'+art+'</div><div class="dk-sheet">'+
+ return '<div class="dk-card boss bs-card" style="'+room+';'+trimOf(boss.sprite)+'"><span class="dk-tab">'+level+'</span><div class="dk-suspect">'+leaning(boss.sprite,art)+'</div><div class="dk-sheet">'+hands(boss.sprite)+
   '<h2>'+boss.name+'</h2><p class="dk-quote">“'+boss.intro+'”</p><p class="dk-rule">'+attack+'</p>'+
   tips.map(t=>'<p class="dk-tip">'+t+'</p>').join('')+tally(s,besides(goals),goalArt)+'</div><button class="dk-go" data-action="start-board">Face '+boss.name+'</button></div>';
 }
