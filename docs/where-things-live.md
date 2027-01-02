@@ -48,7 +48,7 @@ Benefits, the Drawer and After Hours are gone. Everything in them moved to one o
 
 ## Rules
 
-- One prompt at a time above Play, next to the punch clock.
+- One prompt at a time above Play, next to the punch clock. After three or more days away the bookmark takes that whole place until a board is finished.
 - The Events tab opens with the first thing inside it. HQ, Staff and Shifts open on their own schedule.
 - Closed doors say which level opens them.
 - A level is a level. “Filed” stays on the win screen only. Bonus cases and the Case of the Day keep their names.
