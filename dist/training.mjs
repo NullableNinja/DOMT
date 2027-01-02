@@ -15,7 +15,7 @@ const basics={
  portals:['Foldgates','The entrance sends pieces to the exit with the same number. Clear below the exit to make space.'],
  fold:['Secret pocket','Match beside the gate twice or use Tear Away. A whole new section of the board unfolds.'],
  restore:['Spread the repair','Include a green space in a match to patch the other spaces in it.'],
- skill:['Call a coworker','Clear pieces to fill the staff gauge. When ready, tap the portrait and choose a target for a free tool.'],
+ skill:['Call a coworker','Clear pieces to fill the gauge beside your coworker. When it is full, tap them and choose a spot. It takes one move and works once per level.'],
  boss:['Boss review','Every piece you clear deals damage. Powers hit harder. Watch the attack countdown. The boss changes tactics at half health.'],
  air:['Air joins the tray','The cream wind swirl is a sixth element. Match it like the others.'],
  folds:['One free fold a level','Tap Fold, then the marked pieces. It costs no moves.']
@@ -63,15 +63,6 @@ export function encounterKeys(b){
  if(b.colors===6)out.push('air');
  if(b.level===11)out.push('skill');
  return [...new Set(out)]
-}
-export function lookAt(b,i,gold=true){
- const t=b.tiles[i],o=b.obstacles[i];
- return '<h2>On this space</h2>'+
- (gold&&t?.gilded?'<p><b>Golden Paper</b> · Match this '+COLORS[t.c]+' like any other. Clear it to collect the foil edition.</p>':'')+
- (o?card(o.type)+'<p>'+o.hp+' hit'+(o.hp===1?'':'s')+' left'+(o.color!=null?' · '+COLORS[o.color]:'')+'</p>':'')+
- (t?.cargo?card('cargo'):t?.p?card(t.p)+'<p>Tap to fire or swipe into another power. '+(t.p==='prism'?'Swap with an element to pick the color.':'The small '+COLORS[t.c]+' chip shows which element it can match.')+'</p>':t?'<div class="instruction"><span>'+gem(t.c)+'</span><div><b>'+COLORS[t.c]+'</b><small>Match 3 or more of this shape.</small></div></div>':'')+
- (b.current?.includes(i)?card('current'):'')+(b.seams?.some(e=>e.hp&&[e.a,e.b].includes(i))?card('seams'):'')+(b.portals?.some(p=>[p.from,p.to].includes(i))?card('portals'):'')+
- '<button class="primary" data-action="close">Got it</button>';
 }
 export function school(s,tab){
  const done=Object.keys(s.certified).length,next=lessons.find(p=>!s.certified[p])||lessons[0];

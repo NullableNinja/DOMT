@@ -1,0 +1,45 @@
+/* Marks on pieces, the tags that explain them and the labels where they land. See marks.mjs, guide.mjs and tags.mjs. */
+
+/* ---- Golden Paper: the piece lies on a sheet of gold paper with a folded corner. No star, that is the coin's. ---- */
+.eb-foil>i{z-index:-1;inset:0;border-radius:14%;background:linear-gradient(128deg,#8a4f0a,#c98a1e 24%,#a8660f 42%,#eab541 55%,#a5620d 66%,#7c4407);box-shadow:inset 0 0 0 1.5px #ffe48c,0 1px 2px #2b120080;clip-path:polygon(0 0,100% 0,100% 66%,66% 100%,0 100%)}
+.eb-foil>i:before{display:none}
+.eb-foil:after{content:"";position:absolute;z-index:3;right:0;bottom:0;width:35%;height:35%;pointer-events:none;background:linear-gradient(135deg,#fff6c9 8%,#ffd650 34%,#d98a17 49%);clip-path:polygon(0 100%,0 12%,12% 0,100% 0);filter:drop-shadow(-1px -1px 1px #4a210099)}
+.eb-foil>i:after{content:"";inset:0;width:auto;right:auto;bottom:auto;aspect-ratio:auto;position:absolute;clip-path:none;background:repeating-linear-gradient(128deg,#fff3b000 0 11%,#fff3b04d 12% 14%,#fff3b000 15% 24%)}
+.eb-foil>.gem{inset:4%;width:92%;height:92%;filter:drop-shadow(0 0 1px #2b0f00) drop-shadow(0 0 1px #2b0f00) drop-shadow(0 2px 1px #48220899)!important}
+/* The shape keeps its own color. Only a thin gleam crosses it. */
+.eb-foil>.gem:not(.special):before{filter:saturate(1.15) brightness(1.06)}
+.eb-foil>.gem:not(.special):after{opacity:.5;background:linear-gradient(123deg,transparent 44%,#fff3b0 48%,#ffffffb0 51%,transparent 55%)}
+/* On the board the sheet fills its square, whatever size the piece is. */
+#app .dk .board .cell .piece.eb-foil{aspect-ratio:auto}
+
+/* ---- Tags ---- */
+.dk>.mk-tag{position:absolute;z-index:40;width:max-content;max-width:min(300px,calc(100% - 16px));display:grid;gap:9px;padding:11px 14px 11px 11px;border-radius:9px;background:#fff6e2;color:#2e1d2f;box-shadow:0 3px 0 #cdb787,0 9px 18px #0e0713b3;font:700 16px/1.25 var(--copy-font);text-align:left;pointer-events:none;-webkit-user-select:none;user-select:none}
+.mk-tag::after{content:"";position:absolute;left:var(--tip,50%);bottom:-10px;width:18px;height:11px;margin-left:-9px;background:#cdb787;clip-path:polygon(0 0,100% 0,50% 100%)}
+.mk-tag.under::after{bottom:auto;top:-10px;background:#fff6e2;clip-path:polygon(50% 0,100% 100%,0 100%)}
+.mk-row{display:flex;align-items:center;gap:10px}
+.mk-row+.mk-row{padding-top:9px;border-top:2px dotted #cdb787}
+.mk-row b{font:800 17px/1.1 var(--title-font);color:#a81f1b}
+.mk-art{position:relative;flex:none;display:grid;place-items:center;width:38px;height:38px;font:400 30px/1 var(--copy-font);font-style:normal;color:#b0262f}
+.mk-art>:is(svg,.gem,.eb-foil,.guide-art,.tile-art){width:100%;height:100%;margin:0}
+.mk-art>.stitch-icon{width:18px;height:34px}.mk-art>.patch-icon{width:34px;height:34px}
+.mk-tag.callout{z-index:12}.callout .mk-art{width:44px;height:44px}
+.dk>.mk-ring{position:absolute;z-index:11;border-radius:12px;box-shadow:0 0 0 3px #fff6e2,0 0 0 6px #d8343c;pointer-events:none}
+.large .mk-tag{font-size:19px}.large .mk-row b{font-size:20px}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.still) .mk-tag{animation:mk-in .22s cubic-bezier(.2,1.4,.4,1) backwards}
+ html:not(.still) .mk-ring{animation:mk-ring 1.1s ease-in-out 3}
+}
+@keyframes mk-in{from{opacity:0;transform:scale(.9)}}
+@keyframes mk-ring{50%{box-shadow:0 0 0 5px #fff6e2,0 0 0 9px #d8343c}}
+/* Holding a control must not select its words or open the phone's own menu. */
+.dk{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+
+/* ---- Where it went ---- */
+.dk>.mk-note{position:absolute;z-index:13;width:max-content;max-width:calc(100% - 12px);padding:6px 11px 5px;border-radius:7px;background:#fff6e2;color:#2e1d2f;box-shadow:0 2px 0 #cdb787,0 5px 10px #0e071380;font:800 15px/1.1 var(--copy-font);white-space:nowrap;pointer-events:none}
+.coin-flight .eb-foil{width:100%;height:100%}
+
+/* ---- What's on this board ---- */
+.mk-list{margin-top:14px;text-align:left}
+#modal .mk-list h3{margin:0 0 2px;font:800 15px/1.2 var(--copy-font);color:var(--dye2);text-align:left}
+#modal .mk-list .instruction>.mk-art{width:54px;height:54px;font-size:44px}
+#modal .mk-tip{margin:12px 0;font-size:15px}

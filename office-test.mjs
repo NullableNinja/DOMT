@@ -13,7 +13,7 @@ const blob=raw=>new Blob([raw],{type:'application/json'});
 const roundTrip=s=>readSave(blob(encodeSave(s)));
 const day=21000,s=fresh();today(s,day);
 assert.equal(new Set(COMP.map(c=>c.unlock)).size,COMP.length);
-assert.equal(new Set(COMP.map(c=>JSON.stringify([c.tool,c.cost,c.charge,c.moves,c.scraps]))).size,COMP.length);
+assert.equal(new Set(COMP.map(c=>JSON.stringify([c.tool,c.cost,c.scraps]))).size,COMP.length);
 for(let l=1;l<=CAMPAIGN_LENGTH;l++){
  s.journey=board(s,l);s.journey.introduced=true;
  const copy=await roundTrip(s);
@@ -47,12 +47,12 @@ for(let l=1;l<=CAMPAIGN_LENGTH;l++){
  if(l===1000){
   const auditor=board(s,1010);
   assert.equal(auditor.winBonus,30);assert.equal(auditor.chargeBonus,2);assert.equal(auditor.charge,8);
-  assert.equal(auditor.moves,makeLevel(1010).moves+5);
+  assert.equal(auditor.moves,makeLevel(1010).moves+2);
  }
  if(l===300){
   const late=board(s,310);
-  assert.equal(late.winBonus,30);assert.equal(late.chargeBonus,2);assert.equal(late.charge,26);
-  assert.equal(late.moves,makeLevel(310).moves+7);
+  assert.equal(late.winBonus,30);assert.equal(late.chargeBonus,2);assert.equal(late.charge,8);
+  assert.equal(late.moves,makeLevel(310).moves+2);
   assert.equal((await roundTrip(s)).highest,301);
   assert.equal(Object.keys(s.companions).length,24);
  }
@@ -64,10 +64,10 @@ for(let l=1;l<=CAMPAIGN_LENGTH;l++){
 assert.equal(Object.keys(s.companions).length,24);
 assert.equal((await roundTrip(s)).highest,CAMPAIGN_LENGTH+1);
 const end=board(s,CAMPAIGN_LENGTH+10);
-// Every keepsake is owned by now, on top of whoever is at the desk.
+// Every keepsake is owned by now. The moves are the same for everybody on a first try.
 const mate=COMP[s.equipped];
-assert.equal(end.winBonus,mate.scraps+10);assert.equal(end.chargeBonus,2);assert.equal(end.charge,Math.min(mate.cost,mate.charge+8));
-assert.equal(end.moves,makeLevel(CAMPAIGN_LENGTH+10).moves+mate.moves+3);
+assert.equal(end.winBonus,mate.scraps+10);assert.equal(end.chargeBonus,2);assert.equal(end.charge,8);
+assert.equal(end.moves,makeLevel(CAMPAIGN_LENGTH+10).moves+2);
 for(const key of Object.keys(SHIFTS)){
  s.mode=key;let b=s[key]=shiftBoard(key);
  assert.deepEqual((await roundTrip(s))[key],b);

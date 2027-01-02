@@ -15,10 +15,10 @@ export const departmentIndex=level=>Math.floor((level-1)/50)%6;
 export const EQUIPMENT=[
  ['Brass key','Start with 3 skill charge.'],
  ['Receipt roll','Earn 10 extra coins for each new case.'],
- ['Tea trolley','Start every case with one extra move.'],
- ['Index cards','Gain 2 extra charge per clearing move.'],
+ ['Tea trolley','Play a level again and get one extra move.'],
+ ['Index cards','Gain 2 extra skill charge per clearing move.'],
  ['Turbo modem','Start with 5 more skill charge.'],
- ['Corner desk','Start boss cases with two extra moves.']
+ ['Corner desk','Face a boss again and get two extra moves.']
 ].map(([name,desc])=>({name,desc}));
 // Recomputed from first clears so imported progress and replaying never double-pay.
 export function officeStatus(save,i){
@@ -88,36 +88,39 @@ export const REGIONS=hearings.map(([,name],i)=>{
  const d=DEPARTMENTS[Math.floor(i/5)];
  return {...d,name,landmark:d.name+' · '+name,department:d.name};
 });
-// Unique active cost + starting perk combinations. 'scraps' applies on first wins.
+// The crew. Everyone brings the same two extra moves and a skill that works once a level, so nobody
+// is simply bigger: they differ in what the skill does, how soon it is ready and what they pay.
+// Three share each kind of skill. The quick one pays nothing, the slowest pays most.
+// [name, job, skill, kind (crew.mjs), pieces until ready, coins per first win]
 export const COMP=[
- ['Pip','Intake clerk',2,'Quick snip','cut',18],
- ['Emberfold','Fire warden',3,'Fire line','cross',42],
- ['Boximus','Parcel inspector',3,'Box cutter','cut',12],
- ['Professor Hoot','Night supervisor',3,'Moonburst','prism',55],
- ['Nibble','Hungry drawer',0,'Snack attack','prism',40,0,10],
- ['Sporelord','Growth specialist',4,'Wild growth','cross',50],
- ['Sock Collector','Pairing expert',2,'Double darn','cross',36,6],
- ['Pearl','Treasurer',1,'Petty cash','prism',46,0,15],
- ['Abacus','Senior counter',1,'Long division','cut',10,4],
- ['Auditor','Chief accountant',2,'Red pen','cross',44,0,20],
- ['Pep','Morale officer',3,'Pep rally','prism',51,8],
- ['Rota','Scheduler',5,'Short shift','cut',25],
- ['Karen','HR director',1,'Formal warning','cross',32,12],
- ['Tabby','File clerk',2,'Paper clip','cut',14,10],
- ['Dusty','Archive keeper',1,'Mothball','prism',37,4],
- ['Shredder','Records director',2,'Fine strips','cross',28,6],
- ['Byte','Bug collector',2,'Hot fix','cut',11,0,10],
- ['Ping','Switchboard operator',3,'Dial tone','prism',47,12],
- ['Eternal Ticket','IT director',4,'Escalate','cross',40,12],
- ['Stampede','Approval officer',1,'Official seal','cross',29,4,10],
- ['Memo','Courier',4,'Air drop','cut',16,12],
- ['Stapleton','Contractor',3,'Binding clause','cross',38,5],
- ['Vice','Acting director',5,'Honk','prism',59,14],
- ['CEO','Executive cat',4,'Executive order','prism',44,18,20]
-].map(([name,title,moves,skill,tool,cost,charge=0,scraps=0],sprite)=>{
+ ['Pip','Intake clerk','Quick snip','square',20],
+ ['Emberfold','Fire warden','Fire line','lines',34],
+ ['Boximus','Parcel inspector','Box cutter','mend',22],
+ ['Professor Hoot','Night supervisor','Moonburst','near',34],
+ ['Nibble','Hungry drawer','Snack attack','square',32,10],
+ ['Sporelord','Growth specialist','Wild growth','paint',32],
+ ['Sock Collector','Pairing expert','Double darn','paint',26],
+ ['Pearl','Treasurer','Petty cash','near',42,15],
+ ['Abacus','Senior counter','Long division','lines',28],
+ ['Auditor','Chief accountant','Red pen','mend',44,20],
+ ['Pep','Morale officer','Pep rally','paint',38,5],
+ ['Rota','Scheduler','Short shift','pause',25],
+ ['Karen','HR director','Formal warning','mend',30,5],
+ ['Tabby','File clerk','Paper clip','pair',22],
+ ['Dusty','Archive keeper','Mothball','pause',33,5],
+ ['Shredder','Records director','Fine strips','lines',22],
+ ['Byte','Bug collector','Hot fix','planes',36,10],
+ ['Ping','Switchboard operator','Dial tone','planes',30],
+ ['Eternal Ticket','IT director','On hold','pause',40,10],
+ ['Stampede','Approval officer','Official seal','square',26,10],
+ ['Memo','Courier','Air drop','planes',24],
+ ['Stapleton','Contractor','Binding clause','pair',30],
+ ['Vice','Acting director','Honk','near',28],
+ ['CEO','Executive cat','Executive order','pair',40,20]
+].map(([name,title,skill,tool,cost,scraps=0],sprite)=>{
  const unlock=sprite?(BOSSES.findIndex(b=>b.recruit===sprite)+1)*10:0;
- const desc=[moves&&'+'+moves+' moves',charge&&'+'+charge+' starting charge',scraps&&'+'+scraps+' coins per new win'].filter(Boolean).join(' · ');
- return {sprite,unlock,name,title,moves,skill,tool,cost,charge,scraps,desc};
+ const desc=['Ready after '+cost+' pieces',scraps&&'+'+scraps+' coins per new win'].filter(Boolean).join(' · ');
+ return {sprite,unlock,name,title,moves:2,skill,tool,cost,scraps,desc};
 });
 
 // The first six departments keep their save IDs, artwork, staff and equipment.

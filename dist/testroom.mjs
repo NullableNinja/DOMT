@@ -11,6 +11,7 @@ import {FOLD_ICON} from './fold-art.mjs';
 import {NEW_LAYOUTS,CAMPAIGN,CAMPAIGN_LENGTH} from './level-catalog.mjs';
 import {bossPlan} from './curriculum.mjs';
 import {COMP} from './office.mjs';
+import {SKILLS,onDuty} from './crew.mjs';
 import {orders,assignments} from './orders.mjs';
 
 export const trials=[];
@@ -23,7 +24,7 @@ const portrait=i=>draw=>draw(i);
 const shape=(id)=>()=>'<i class="cutout" style="--n:'+SHAPE_BY_ID[id].n+'">'+SHAPE_BY_ID[id].mask.map(x=>'<i class="'+(x?'tile':'')+'"></i>').join('')+'</i>';
 // Campaign spot checks use Pip and no equipment, matching the timing run.
 const board=n=>()=>{
- const s=makeLevel(n);s.moves+=COMP[0].moves;s.charge=COMP[0].charge;return s;
+ const s=makeLevel(n);s.moves+=COMP[0].moves;return s;
 };
 add('shuffle','Tools','Shuffle','Tap Shuffle below the board. Loose pieces move. Your moves, powers and obstacles stay put.',mark('⤨'),()=>{
  const s=makeLevel(15);const i=s.tiles.findIndex((t,i)=>t&&!t.p&&!t.cargo&&!s.obstacles[i]);s.tiles[i].p='plane';return s
@@ -77,8 +78,7 @@ for(const [number,id] of Object.entries(NEW_LAYOUTS)){
  add('layout-'+number,'Layouts',SHAPE_BY_ID[id].name,'Try the first case cut in this shape.',shape(id),board(+number),'Level '+number);
 }
 for(const [i,c] of COMP.entries()){
- const target={cut:'snip one tile',cross:'cut a row and column',prism:'clear an element'}[c.tool];
- add('staff-'+i,'Staff',c.name+' · '+c.skill,'Tap '+c.skill+' and choose a tile to '+target+'. Clear '+c.cost+' pieces to recharge.',portrait(i),()=>Object.assign(makeLevel(15),{partner:i,charge:c.cost}),c.title);
+ add('staff-'+i,'Staff',c.name+' · '+c.skill,'Tap '+c.skill+'. '+SKILLS[c.tool].text,portrait(i),()=>Object.assign(onDuty(makeLevel(15),i),{charge:c.cost}),c.title);
 }
 for(const n of [...BOSSES.map((_,i)=>(i+1)*10),1000,2000,3000,...(CAMPAIGN_LENGTH>=4000?[4000]:[])]){
  const index=(n/10-1)%BOSSES.length,boss=BOSSES[index],{tactic}=CAMPAIGN[n-1];

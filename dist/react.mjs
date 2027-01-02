@@ -356,6 +356,8 @@ export function createReact(settings,{sound=()=>{}}={}){
  on('pointerdown',e=>{
   if(e.isPrimary===false||e.button||!(e.target instanceof Element)||document.getElementById('modal')?.hidden===false)return;
   tap=null;letGo();
+  // A tap that puts a label away does nothing else.
+  if(document.querySelector('.mk-tag'))return;
   const cell=e.target.closest('#board .cell'),shell=e.target.closest('.dk .board-shell');
   if(shell){if(calm())return;if(cell)lift(cell,e);else if(!e.target.closest('button'))press(shell,e);return}
   const home=!!e.target.closest('.mp');

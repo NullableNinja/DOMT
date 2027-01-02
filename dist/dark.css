@@ -16,8 +16,8 @@ html[data-theme="dark"] {
   --muted: #d6c5b3;
   --underlay: #211d1f;
   --leaf: #a7e2b0;
-  --edge: inset 0 1px 0 #fff2dc0c;
-  --cut: 0 3px 0 #151214, 0 6px 13px #110d0e30, var(--edge);
+  --hair: inset 0 1px 0 #fff2dc0c;
+  --cut: 0 3px 0 #151214, 0 6px 13px #110d0e30, var(--hair);
   --cardstock: linear-gradient(148deg,#3b3536,#332e30 76%);
   --ribbon: linear-gradient(166deg,#c73535,#ad272a);
   --fibers: repeating-linear-gradient(8deg,transparent 0 2px,#fff2d603 2px 3px,transparent 3px 6px),
@@ -61,7 +61,7 @@ html[data-theme="dark"] {
 }
 [data-theme="dark"] .navigation {
   background: var(--fibers),#302b2d;
-  box-shadow: 0 -6px 24px #15101245, var(--edge);
+  box-shadow: 0 -6px 24px #15101245, var(--hair);
 }
 [data-theme="dark"] .navigation button {color: var(--muted)}
 [data-theme="dark"] .navigation button.active {
@@ -181,7 +181,7 @@ html[data-theme="dark"] {
   background:linear-gradient(155deg,#514747,#453c3d);
   border-color:#746362;
   color:var(--ink);
-  box-shadow:0 3px 0 #211c1e, var(--edge);
+  box-shadow:0 3px 0 #211c1e, var(--hair);
 }
 [data-theme="dark"] .primary {
   background: var(--ribbon);
@@ -200,7 +200,7 @@ html[data-theme="dark"] {
   background:linear-gradient(150deg,#484041,#3e3739);
   color:var(--ink);
   border-color: #645653;
-  box-shadow:0 3px 0 #231e20, var(--edge);
+  box-shadow:0 3px 0 #231e20, var(--hair);
 }
 [data-theme="dark"] .boost.active {
   background:#664629;
@@ -223,7 +223,7 @@ html[data-theme="dark"] {
   color:var(--ink);
   background:var(--fibers),linear-gradient(146deg,#40383a,#332e30);
   border-color:#736060;
-  box-shadow: 0 6px 0 #1d1619,0 18px 36px #100a0c66, var(--edge);
+  box-shadow: 0 6px 0 #1d1619,0 18px 36px #100a0c66, var(--hair);
 }
 [data-theme="dark"] .dialog :is(.setting,.shoprow,.rule-row) {border-color:var(--line)}
 [data-theme="dark"] .result-stars {color:#ffce66;text-shadow:0 3px 0 #ae6724}
