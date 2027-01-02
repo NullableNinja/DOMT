@@ -70,8 +70,8 @@ export function prizeFor(s,t,week,r,w={}){
 // Each rank is paid once, the moment it is reached.
 function pay(s,week,w){
  const out=[];
- // Past the ladder only what was found without a row of wins counts, see bareCount.
- while(w.q<MOST&&(w.q>=TOP?bareCount(week,w):w.k)>=needOf(w.t,w.q+1)){
+ // Only what was found without a row of wins counts, see bareCount. Ranks already reached stay.
+ while(w.q<MOST&&bareCount(week,w)>=needOf(w.t,w.q+1)){
   const r=w.q+1,prize=prizeFor(s,w.t,week,r,w);w.q=r;
   give(s,week,w,prize);out.push({...prize,rank:r});
  }

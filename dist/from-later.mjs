@@ -33,7 +33,7 @@ const CLOCKS=[600,9020,1800,9036];
 export const isRushHour=b=>b.bonus>0&&b.status==='playing'&&CLOCKS.includes(b.initialMoves);
 // What a finished collection leaves on the map. Nobody can draw it here, so the next treasure stands in its place.
 export const isLaterTreasure=id=>typeof id==='string'&&/^c-[a-z]{1,20}$/.test(id);
-// 3.0 counts a week's items several times for winning in a row, and has ranks of its own above the ladder for it. This
-// version pays a rank for every few items there, so those extra items must not count: 16 for each lie in `n`. From
-// the week on in which 3.0 writes them down.
+// 3.0 counts a week's items several times for winning in a row, and asks for more at many ranks in return. This version
+// does not, so those extra items must not count here: 16 for each lie in `n`, from the week on in which 3.0 writes
+// them down. What was paid stays paid.
 export const bareCount=(week,w)=>week>=2975?Math.max(0,w.k-Math.floor((w.n||0)/16)):w.k;

@@ -46,12 +46,14 @@ const copy=x=>structuredClone(x),round=async s=>readSave(new Blob([encodeSave(s)
  const quiet=at(60);quiet.bonus=Object.assign(bonusBoard(4),{partner:0});assert.ok(!setAside(quiet).shelved);
  s.stamps={4:2031201};s.bonus=null;assert.equal((await round(s)).stamps[4],2031201)}
 // A week in which wins in a row counted several times. `k` is what was found, 16 in `n` for each item that came from
-// the row. The ladder up to rank 24 is paid on everything, and after it only what was found without the row counts.
-{const at9=(w,week)=>{const s=at(700);prepSchedule(s);s.benefits={staff:1,case:{weeks:{[week]:w},roses:0}};return s};
+// the row. Only what was found without the row counts. Ranks that were reached stay.
+{const at9=(w,week)=>{const s=at(700);prepSchedule(s);s.benefits={staff:1,shreds:{},case:{weeks:{[week]:w},roses:0}};return s};
  const week=2980,day=Array.from({length:4e4},(_,d)=>d).find(d=>thisWeek(d)===week),t0=sourceOf(storyAt(week)),top=needOf(t0,24);
  const coins=(w,wk=week)=>{const s=at9({...fresh,...w,t:sourceOf(storyAt(wk))},wk),was=s.coins;prepCase(s,0,day+(wk-week)*7+7);return [s.coins-was,s.benefits.case.weeks[wk]?.q]};
  const fresh={n:0,p:0,k:0,q:24,t:t0};
  const many=top*4;assert.ok(coins({k:many})[0]>1000,'found one by one it is paid as ever');
  assert.equal(coins({k:many,n:16*(many-top)+3})[0],0,'nothing for what the row added');assert.equal(coins({k:many,n:16*(many-top)+3,q:36})[0],0);
+ // Further down the ladder too: twelve ranks reached, and found enough for twenty only because of the row.
+ {const need=r=>needOf(t0,r);assert.deepEqual(coins({q:12,k:need(20),n:16*(need(20)-need(12))}),[0,12]);assert.equal(coins({q:12,k:need(20),n:16*(need(20)-need(15))})[1],15);assert.equal(coins({q:12,k:need(20)})[1],20);assert.equal(coins({q:20,k:need(20),n:16*need(20)})[1],20)}
  assert.equal(bareCount(2974,{k:9,n:1003}),9);assert.equal(bareCount(2980,{k:9,n:0}),9);assert.equal(bareCount(2980,{k:9,n:16*4+15}),5);assert.equal(bareCount(2980,{k:9,n:960015}),0)}
 console.log('The way back from 3.0 keeps star notes, hearts, card packs and a Rush Hour half played.');
