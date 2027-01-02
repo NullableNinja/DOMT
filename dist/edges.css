@@ -326,6 +326,15 @@ html[data-theme] .toast{box-shadow:0 4px 0 #cdb787,0 0 0 var(--ink-w) var(--ink-
 @media(max-width:350px),(max-height:600px) and (max-aspect-ratio:1/1){
 .wb-time{box-shadow:0 2px 0 var(--wbd),0 0 0 var(--ink-w) var(--ink-line),0 2px 0 var(--ink-w) var(--ink-line)}
 }
+#app .tm-row li{box-shadow:0 3px 0 #a48c5f,0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line)}
+#app .tm-row .past{box-shadow:0 3px 0 #5f9470,0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line)}
+#app .tm-row .on{box-shadow:0 4px 0 #b97d0c,0 0 0 4px #fff2d4,0 0 0 calc(var(--ink-w) + 4px) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line)}
+#app .tm-row .on.t3{box-shadow:0 4px 0 #9c3610,0 0 0 4px #fff2d4,0 0 0 calc(var(--ink-w) + 4px) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line)}
+#app .tm-row .on.t5{box-shadow:0 4px 0 #a02a58,0 0 0 4px #fff2d4,0 0 0 calc(var(--ink-w) + 4px) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line)}
+#app .ev .rc-list li{box-shadow:none}
+#app .ev .rc-list .me{box-shadow:0 3px 0 #b97d0c,0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line)}
+.wb-gain b{box-shadow:0 2px 0 #cdb787,0 0 0 var(--ink-w) var(--ink-line),0 2px 0 var(--ink-w) var(--ink-line)}
+.rc-over{box-shadow:0 4px 0 #cdb787,0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line)}
 .bm{box-shadow:0 5px 0 var(--edge),0 0 0 var(--ink-w) var(--ink-line),0 5px 0 var(--ink-w) var(--ink-line),0 14px 22px #1207187a}
 .fo-stage .fo-lit{box-shadow:0 0 0 2px #ffd35c}
 .fo-hand{box-shadow:0 0 0 6px #ffffff45,0 0 0 7.500px #2e1d2f80}

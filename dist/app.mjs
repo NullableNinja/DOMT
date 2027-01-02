@@ -65,6 +65,8 @@ import {tellWin} from './telling.mjs';
 import {stampsFor,landStamp,keepStamp,clearStamp,closeCall,HOLD} from './last-stamp.mjs';
 import {LIMIT,pace,openTotal,setTotal,closeTotal} from './spare-show.mjs';
 import {playBar} from './event-bar.mjs';
+import {raceFamily} from './race.mjs';
+import {overWords,overSlip,firstWords,firstSlip} from './race-ui.mjs';
 import {showCoins,flyCoin,endCoins,coinsFly,keepGlint,createFountain,fountainOf,shareOut} from './coin-show.mjs';
 import {warmCoins} from './coin-face.mjs';
 import {createPayoff,countUp,flyGifts} from './payoff.mjs';
@@ -150,14 +152,14 @@ import {goesOn,prepPath,nextStop,stopHere,skipStop,worldDue,worldSeen,finishesFl
 import {paydayCall} from './side-stage.mjs';
 import {worldScreen} from './world.mjs';
 import {collectCoins,hasCoins} from './coins.mjs';
-import {collectItems,caseNews,caseNewsSeen} from './caseweek.mjs';
+import {collectItems,weekOver,firstTimes,caseNews,caseNewsSeen} from './caseweek.mjs';
 import {markDue,told,untold} from './marks.mjs';
 import {markInfo,spaceRows,boardSheet,controlInfo,coinNote,itemNote,HOLDS} from './guide.mjs';
 import {showTag,closeTag,tagOpen,tappedTag,bindTags,firstTime,landNote} from './tags.mjs';
 import {openPages,readPages,readPage} from './pages.mjs';
 import {openSeasons,openingDue,opened,readSeason,giveKeepsakes} from './seasons.mjs';
 import {dressMap,seasonCard,seasonSheet} from './season-ui.mjs';
-import {playWeek,weekBar,barSteps,barItem,rankMoment,rankNews,showRank,caseNote,caseCounter,bumpCounter,caseLine,backPage,caseNewsCard} from './caseweek-ui.mjs';
+import {playWeek,weekBar,barSteps,barGain,noteGain,barItem,rankMoment,rankNews,showRank,caseNote,caseCounter,bumpCounter,caseLine,backPage,caseNewsCard} from './caseweek-ui.mjs';
 import {bossArt,hudPose,wasHit,flinch,strike,foil,rage,clearBoss,load as loadBoss} from './boss-art.mjs';
 import {bossLine,markArt,markLabel,marksSpoken,firstMark,markRow,explains,blockBeat,strikeNote,standClear,makeRoom} from './boss-marks.mjs';
 import {praise,showPraise,popPoints,settlePoints,clearPoints,sweepPoints,rollScore,scoreSlip} from './points.mjs';
@@ -174,6 +176,8 @@ import {createFamilyPages} from './family-ui.mjs';
 import {createAges} from './family-ages.mjs';
 const $=id=>document.getElementById(id);
 people.tidy();
+// The week's race looks at the others on this device. It reads and never writes.
+raceFamily(look=>people.family(look));
 const KEY=people.key;
 const vault=createVault(KEY,'2.9.4');
 const cloudEnabled=document.documentElement.dataset.cloud==='enabled'&&!window.DOMTFiles;
@@ -701,7 +705,7 @@ const onLevel=()=>save.mode==='journey'&&state()?.status==='playing',later=creat
  stays:()=>$('modal').hidden&&!booster&&(tab!=='play'||onLevel()),
  // The slip about the last levels, today's stamp and a freshly fitted spot each have the screen to themselves first.
  free:()=>!busy&&!fromSpot&&!corner.resting&&$('modal').hidden&&!toasts.up&&!document.querySelector('.hm-recap,.pc.punching,.pc-say,.ft-shower')&&(tab!=='play'||onLevel()&&state().turn>0&&!booster&&!down&&!document.querySelector('#boardShell .pl,.dk .mk-note,.dk-call,.fo-tip')&&state().level+':'+state().turn),
- show:x=>x.kind==='stamp'&&tab==='map'&&document.querySelector('.pc')?null:['note','stamp'].includes(x.kind)?(toasts.now(x.text),{el:{remove:()=>toasts.drop()},ms:toasts.lasts(x.text)}):x.kind==='pack'?cards.slip():x.kind==='goals'?goalSlip(x.list,{sound,buzz,motion:bossMotion(),paid:toPurse}):x.kind==='rank'?(sound('goal'),buzz([14,32,20]),rankMoment(save,x,{moving:bossMotion()})):(sound('unfold'),gemMoment(x.n,{moving:bossMotion()}))});
+ show:x=>x.kind==='race'&&overSlip(x)||x.kind==='times'&&firstSlip(x)||(x.kind==='stamp'&&tab==='map'&&document.querySelector('.pc')?null:['note','stamp','race','times'].includes(x.kind)?(x.text??=x.kind==='race'?overWords(x):firstWords(x),toasts.now(x.text),{el:{remove:()=>toasts.drop()},ms:toasts.lasts(x.text)}):x.kind==='pack'?cards.slip():x.kind==='goals'?goalSlip(x.list,{sound,buzz,motion:bossMotion(),paid:toPurse}):x.kind==='rank'?(sound('goal'),buzz([14,32,20]),rankMoment(save,x,{moving:bossMotion()})):(sound('unfold'),gemMoment(x.n,{moving:bossMotion()})))});
 const toast=msg=>toasts.toast(msg);keepSeated($('toast'));
 // The full boss figure where its art is ready, otherwise the staff portrait.
 const bossName=id=>id===24?'Redline':COMP[id]?.name||'';
@@ -1080,7 +1084,7 @@ function render(){
  });
  switch(tab){
  case 'benefits':renderBenefits();break;
- case 'events':$('main').innerHTML=eventsPage(save,creature);later.told('rank');showRank();playWeek(document,save,{moving:bossMotion(),sound});readPages(save);break;
+ case 'events':$('main').innerHTML=eventsPage(save,creature);later.told('rank');later.told('race');showRank();playWeek(document,save,{moving:bossMotion(),sound});readPages(save);break;
  case 'today':$('main').innerHTML=todayPage(save,creature);later.told('goals');later.told('stamp');break;
  case 'issues':$('main').innerHTML=backPage(save,creature);break;
  case 'game':renderGame();break;
@@ -1129,11 +1133,11 @@ function renderMap(){
   stands:treasuresOut(save).map((id,k)=>deskTreasure(id,floors(save),id==='tower'?'Paper tower':findGood('treasure',id).name,!k))});
  mapPage=mapNow().world;cards.tell();
  clearTimeout(recapTimer);clearTimeout(clockTimer);clockTimer=setTimeout(stampClock);
- const news=recap(save,lastSeen),steps=barSteps(save);lastSeen=standing(save);
+ const news=recap(save,lastSeen),gain=barGain(save),steps=barSteps(save);lastSeen=standing(save);
  // What was found since comes in from where Pip stands, once he is there.
  owed=0;
  if($('modal').hidden&&bossMotion()){owed=steps.slice(0,-1).reduce((n,x)=>n+x.coins,0);if(owed&&!news)$('coins').textContent=local(save.coins-owed)}
- if($('modal').hidden)playBar($('main'),steps,{paid:(slot,x)=>{if(!x.coins)return;const was=save.coins-owed;owed=Math.max(0,owed-x.coins);coinShow(slot,document.querySelector('.topright .wallet-coin'),x.coins,{number:{el:$('coins'),from:was,to:()=>save.coins-owed}})},item:barItem(save),from:()=>document.querySelector('.mp-pip>span'),moving:bossMotion(),sound,tick:k=>payoff.sting('tick',k),buzz,start:f=>mapNow().settled(()=>setTimeout(f,news?650:120),60)});
+ if($('modal').hidden)playBar($('main'),steps,{paid:(slot,x)=>{if(!x.coins)return;const was=save.coins-owed;owed=Math.max(0,owed-x.coins);coinShow(slot,document.querySelector('.topright .wallet-coin'),x.coins,{number:{el:$('coins'),from:was,to:()=>save.coins-owed}})},item:barItem(save),gain,from:()=>document.querySelector('.mp-pip>span'),moving:bossMotion(),sound,tick:k=>payoff.sting('tick',k),buzz,start:f=>mapNow().settled(()=>setTimeout(f,news?650:120),60)});
  if(!news||!$('modal').hidden)return;
  const moving=save.settings.motion&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
  showRecap($('main'),news,{next:keptPlace.next(save),soon:moving});if(moving)payoff.hold($('coins'),save.coins-news.coins,()=>save.coins,()=>owed);
@@ -2128,7 +2132,7 @@ function finalize(weekFiled=false){
  const file=s.weekEvent?fileWeek:s.rival?fileRival:save.mode==='trial'?finishBoard:s.payday?filePayday:isRush(s)?fileRush:isRescue(s)?fileRescue:s.bonus?fileBonus:s.shift?fileShift:finishBoard;
  let party=false,filed=false;const starsWere=starSteps(save);starGems=0;
  if(weekFiled||file(save,s)){
-  onStage={s,losses:save.benefits?.help?.level===s.level?save.benefits.help.losses:0};closeCase(save,s);noteFinds();starGems=starGain(save,starsWere);
+  onStage={s,losses:save.benefits?.help?.level===s.level?save.benefits.help.losses:0};closeCase(save,s);if(s.status==='won'&&save.mode==='journey'){giveKeepsakes(save);noteGain(save,s);const times=firstTimes(save,s);if(times)later.add({kind:'times',times,row:inARow(save)})}noteFinds();starGems=starGain(save,starsWere);
   // A lost bonus stage stays on the map and never stands in the way.
   if(s.bonus&&s.status==='lost'&&onPath(s))skipStop(save);
   // These two hand over their prize on their own result card.
@@ -2161,7 +2165,7 @@ function tellNews(rank){
  if(rank)later.add(rank);
  if(got>0&&isOpen(save,'pets'))later.add({kind:'gems',n:got});
 }
-function tellEvent(){if(eventNote)later.add({kind:eventNote.startsWith('Clocked in')?'stamp':'note',text:eventNote});eventNote=''}
+function tellEvent(){const over=weekOver();if(over)later.add({kind:'race',place:over.place,coins:over.coins});if(eventNote)later.add({kind:eventNote.startsWith('Clocked in')?'stamp':'note',text:eventNote});eventNote=''}
 function confetti(){if(!bossMotion())return;for(let i=0;i<40;i++){let el=document.createElement('span');el.className='confetti';el.style.left=(Math.random()*100)+'vw';el.style.background=['#f0bc59','#e37e76','#71bc9e','#7ba7ce','#a884d4'][i%5];el.style.setProperty('--drift',(Math.random()*120-60)+'px');el.style.animationDelay=(Math.random()*.5)+'s';document.body.appendChild(el);setTimeout(()=>el.remove(),2600)}}
 function renderCompanions(){$('main').innerHTML=staffRoom(save,creature,BOOST,save.equipped===0?dressedPip(save,creature):'',staffDoors(save,creature))}
 function leaveRecords(){

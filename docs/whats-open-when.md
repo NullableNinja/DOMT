@@ -47,7 +47,7 @@ The one exception to rule 1 is the age question. It has to come before anything 
 | 128 | Today's File | A row on the Today page | Here, was 45 |
 | 136 | Night Mail | Card | Here |
 | 142 | Watch it again (playback) | A line on the result sheet, no card | Coming |
-| 148 | Multiplier and race | Part of the Case of the Week: the tag, and one line the first time | Coming |
+| 148 | Multiplier and race | Part of the Case of the Week: the tag, and one line the first time | Here |
 | 154 | Pets | Card | Here |
 | 154 | Gems for stars | Part of the Pets card. Whoever has the pets already gets one card with the total, as the one piece of news of a visit, before anything late | Here |
 | 160 | Scrapbook | A heart on the win sheet and a page at HQ, no card | Here |
