@@ -27,13 +27,14 @@ import {recoverPayday,COIN_CAP} from './payday.mjs';
 import {PACKS} from './soundpacks.mjs';
 import {TUNES} from './band.mjs';
 import {FOLD_MARKS} from './curriculum.mjs';
+import {soften} from './older.mjs';
 import {FREE_MOVES,SHAPE_BY_ID,RECIPE_BY_ID,OBSTACLES,POWERS,FOLDS,legalMoves,findMatches,isSolid} from './engine.mjs';
 
 const MAX=4*1024*1024, LEVEL=100000000;
 const modes=['journey','replay','challenge','bonus',...Object.keys(SHIFTS)];
 const basics=['intro','socket','mix','cargo','current','wind','seams','portals','fold','restore','skill','boss','air','folds','shuffle','coins','bring','crew'];
 const lessons=[...Object.keys(POWERS),'slime','foil'];
-const learned=new Set([...basics,...MARK_KEYS,...lessons,...Object.keys(OBSTACLES),...Object.keys(FOLDS).flatMap(k=>['fold-'+k,...FOLD_MARKS.map(m=>'fold-'+k+'-'+m)])]);
+const learned=new Set([...basics,...MARK_KEYS,...lessons,...Object.keys(OBSTACLES),...Object.keys(FOLDS).flatMap(k=>['fold-'+k,...FOLD_MARKS.map(m=>'fold-'+k+'-'+m)]),'fold-pace','marks']);
 const allowedStats='clears made fired paired bestChain score skills prisms dailies';
 const boardKeys='once free told brought cocoa cup clues purse streakStart lostCaught headStart lostStreak boughtMoves assisted concept superConfetti redline bonus schema level variant n rng colors mask tiles obstacles moves initialMoves goals score turn boss bossHP maxHP combo status shape recipe feature gravity seams portals current patches fold exits cargoStarts reserved phase phaseTurn finale permitFiled opening followUp partner charge uses introduced foldKind foldUsed shuffleUsed masteryCount masteryAward chargeBonus winBonus legacyRecruit day shift round bank seed jamRows rewarded reward personalBest first unlocked streakGift gift medals equipment stampBonus';
 const topKeys='crewLooks cocoa pets path rewards schedule events benefits extras payday paydays stamps pin mastery version settings mode highest stars streak longest coins boosts companions equipped stats bests medals milestones days day seen certified finds records '+modes.join(' ');
@@ -193,7 +194,7 @@ function validate(s){
  dict(s.stars,id(1,LEVEL),v=>int(v,1,3));dict(s.bests,id(1,LEVEL),v=>int(v));
  dict(s.companions,id(0,COMP.length-1),v=>int(v,1));member(s.equipped);assert(s.companions[0]&&s.companions[s.equipped]);
  dict(s.medals,id(0,BADGES.length-1),trueValue);
- dict(s.milestones,k=>/^(?:[0-9]|[1-9][0-9]|[123][0-9]{2})-(?:3|6|10)$/.test(k),trueValue);
+ dict(s.milestones,k=>/^(?:[0-9]|[1-9][0-9]|[1-5][0-9]{2})-(?:3|6|10)$/.test(k),trueValue);
  if('mastery' in s)dict(s.mastery,id(1,10000),trueValue);
  dict(s.seen,k=>learned.has(k),trueValue);
  dict(s.certified,k=>lessons.includes(k),trueValue);
@@ -252,7 +253,7 @@ function validate(s){
  return init(s);
 }
 export function encodeSave(save){
- const file=JSON.parse(JSON.stringify(save));
+ const file=soften(JSON.parse(JSON.stringify(save)));
  // Practice is a disposable sandbox. Campaign, dailies and all shifts continue.
  delete file.trial;
  if(file.mode==='trial')file.mode='journey';
@@ -285,6 +286,6 @@ export async function readSave(file){
   assert(file&&file.size>0&&file.size<=MAX);
   const raw=await file.text();
   assert(raw.length<=MAX);
-  return validate(JSON.parse(raw));
+  return validate(soften(JSON.parse(raw)));
  }catch{throw new Error('Choose an intact DOMT backup under 4 MB.')}
 }
