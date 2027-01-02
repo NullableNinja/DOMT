@@ -54,7 +54,9 @@ New kinds go at the end. Old numbers never change their meaning.
 
 ## From which level
 
-Every game is written down from level 1. The ways in open at level 142, without a card: `watch` in `dist/schedule.mjs`.
+Every game is written down from level 1. The ways in open at level 142, without a card: `watch` in `dist/schedule.mjs`. The name is never written into a save: 2.9.4 refuses a whole save that holds a feature it does not know.
+
+On a loss sheet it is the line “Watch again”. On a win sheet it is a play button on the picture, and after a boss one at the edge of his rosette.
 
 ## Where games are kept
 

@@ -50,8 +50,8 @@ export const calmLevel=n=>![0,1,5].includes(n%10);
 
 // The save marker is {open:{feature:level introduced}}. Zero means the player had it before the schedule.
 // A save without one follows the old rules: Shuffle from level 3 and the rest of the office from level 4.
-// Pets always come with their card. The scrapbook's name would make an older version refuse the whole backup.
-const UNWRITTEN=['pets','scrapbook','maker'];
+// Pets always come with their card. The names of the scrapbook, the drafting table and the last games would make an older version refuse the whole backup.
+const UNWRITTEN=['pets','scrapbook','maker','watch'];
 export function prepSchedule(s){
  if(s.schedule===undefined||!validSchedule(s))s.schedule={open:Object.fromEntries(SCHEDULE.filter(f=>!UNWRITTEN.includes(f.id)&&s.highest>=(f.id==='shuffle'?3:4)).map(f=>[f.id,0]))};
  const open=s.schedule.open;

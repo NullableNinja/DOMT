@@ -71,7 +71,7 @@ for(const text of old){
  assert.equal(g.r.list().length,1);assert.ok(replay(g.r.list()[0].text).ok);
 }
 // A merge can lose a line of app.mjs without a sound: every kind of action is written down, and every way in is there.
-{const app=readFileSync(new URL('dist/app.mjs',import.meta.url),'utf8'),n={note:4,act:1,button:1,picture:1,ahead:1,left:1,mount:1,page:2,shelf:1,clear:1};
+{const app=readFileSync(new URL('dist/app.mjs',import.meta.url),'utf8'),n={note:4,act:1,button:1,picture:2,ahead:1,left:1,mount:1,page:2,shelf:1,clear:1};
  for(const [k,v] of Object.entries(n))assert.equal(app.split('replays.'+k+'(').length-1,v,'app.mjs: replays.'+k)}
 // What is not written down.
 const b=makeLevel(5);for(const o of [{lesson:'row'},{testId:'x'},{lab:true},{fromGame:true},{shift:'rush'}])assert.equal(records('journey',{...b,...o}),false);
