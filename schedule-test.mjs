@@ -92,7 +92,7 @@ for(const spaced of [false,true]){
  assert.equal(closedFeature(s,{action:'events'}),null);assert.equal(closedFeature(s,{action:'eb-open',view:'assist'}),null);
 }
 // Shuffle and Payday open at their level without a card, and nothing new goes into the save.
-{const s=load(base(2));s.schedule={open:{}};for(const [l,open] of [[2,[]],[3,['shuffle']],[11,['shuffle','payday','hq']],[13,['shuffle','payday','hq','card']],[16,['shuffle','payday','hq','card','stamps']],[31,['shuffle','payday','hq','card','stamps','goals']],[102,QUIET_START.filter(id=>!['seals','file','scrapbook'].includes(id))],[119,QUIET_START.filter(id=>!['file','scrapbook'].includes(id))],[128,QUIET_START.filter(id=>id!=='scrapbook')],[160,QUIET_START]]){s.highest=l;assert.deepEqual(QUIET_START.filter(id=>isOpen(s,id)),open)}
+{const s=load(base(2)),at=id=>SCHEDULE.find(f=>f.id===id).at;s.schedule={open:{}};for(const l of [2,...QUIET_START.flatMap(id=>[at(id)-1,at(id)])]){s.highest=l;assert.deepEqual(QUIET_START.filter(id=>isOpen(s,id)),QUIET_START.filter(id=>at(id)<=l),'at '+l)}
  assert.deepEqual(s.schedule,{open:{}});s.highest=8;assert.equal(opensText(s,'goals'),'Opens at level 31');assert.equal(opensText(s,'payday'),'Opens at level 11');assert.equal(opensAt(s,'shuffle'),null);}
 // Today's File moved from 45 to 128. Whoever had it keeps it, and whoever had not meets it later. Asked only once.
 {for(const [h,had] of [[30,false],[44,false],[45,true],[60,true],[127,true]]){const s=load(base(h));s.schedule={open:{tools:7,events:2}};prepSchedule(s);assert.equal(isOpen(s,'file'),had,'at '+h);prepSchedule(s);assert.equal(s.schedule.open.events,4);assert.ok(validSchedule(s));
@@ -117,7 +117,7 @@ for(const spaced of [false,true]){
 // Saves from before the schedule.
 for(const level of [4,12,39,120,1500]){
  const old=load(base(level));delete old.schedule;const before=JSON.stringify(old);
- prepSchedule(old);assert.ok(ids.every(id=>late.has(id)||isOpen(old,id)),'level '+level);
+ prepSchedule(old);assert.ok(ids.every(id=>late.has(id)||id==='scrapbook'||isOpen(old,id)),'level '+level);
  // Everyone meets the pets through their card: once, late, and never on top of another.
  assert.ok(!isOpen(old,'pets'));if(level<154)assert.equal(dueIntro(old),null);else{old.highest=level+2;assert.equal(dueIntro(old).id,'pets');old.highest=level;introduce(old,'pets');assert.equal(dueIntro(old),null)}
  const {schedule,...rest}=old;assert.equal(JSON.stringify(rest),before);

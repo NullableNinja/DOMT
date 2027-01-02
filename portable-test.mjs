@@ -24,7 +24,7 @@ for(const file of Object.keys(assets).filter(p=>p.endsWith('webp')||p.endsWith('
 const {PAGES}=await import('./dist/map-art.mjs');
 assert.ok(Object.keys(PAGES).length>=29);
 for(const p of Object.values(PAGES))assert.ok(w.DOMTFiles(p.file),p.file+' is not in the downloaded game');
-assert.equal(w.DOMTFiles('map-999.webp'),'');assert.throws(()=>w.DOMTFiles('missing.mjs'));
+assert.equal(w.DOMTFiles('map-999.webp'),'');assert.throws(()=>w.DOMTFiles('no-such-file.mjs'));
 // What the game fetches while it runs: the volumes as text, and modules that are built when they are asked for.
 const late=()=>blobs.filter(b=>b.type==='text/javascript').map(b=>b.text());
 for(const source of await Promise.all(late()))for(const [,file] of source.matchAll(/import\(window\.DOMTModule\('([\w-]+\.mjs)'\)\)/g)){
