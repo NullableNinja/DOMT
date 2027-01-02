@@ -20,9 +20,9 @@ export const lasts=(frames,p=pace(frames))=>{
 };
 const fmt=n=>n.toLocaleString('en-US');
 // The slip at the top of the board that fills up while pieces go off.
-export function openTotal(shell,moves){
+export function openTotal(shell,moves,name=''){
  const el=document.createElement('div');el.className='sp-total';el.setAttribute('aria-hidden','true');
- el.innerHTML='<small>'+moves+' spare '+(moves===1?'move':'moves')+'</small><b>+0</b>';
+ el.innerHTML='<small>'+(name||moves+' spare '+(moves===1?'move':'moves'))+'</small><b>+0</b>';
  shell.append(el);return el;
 }
 export function setTotal(el,points){

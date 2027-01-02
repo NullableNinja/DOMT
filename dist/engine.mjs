@@ -93,6 +93,9 @@ export const isSolid=(s,i)=>!!(s.schema>=2&&OBSTACLES[s.obstacles?.[i]?.type]?.s
 const locked=(s,i)=>['glue','staple','frost','tape','lanyard'].includes(s.obstacles?.[i]?.type);
 const seamBetween=(s,a,b)=>s.seams?.some(e=>e.hp>0&&((e.a===a&&e.b===b)||(e.b===a&&e.a===b)));
 export const blockedSwap=(s,a,b)=>locked(s,a)||locked(s,b)||seamBetween(s,a,b);
+// Rescue (rescue.mjs): nothing falls in from above, and a space that ran empty closes for good.
+export const TIMED=1800,UNTIMED=9036;
+export const runsDry=s=>!!s?.bonus&&(s.initialMoves===TIMED||s.initialMoves===UNTIMED);
 const occupiable=(s,i)=>s.mask[i]&&!isSolid(s,i);
 const isColor=(s,i,c)=>c>=0&&i>=0&&s.mask[i]&&s.tiles[i]&&s.tiles[i].c===c&&s.tiles[i].p!=='prism';
 export function findMatches(s){
@@ -623,6 +626,7 @@ function refill(s,compressedRow,back=null){
  let falling=[],dir=s.gravity?.dir||'down',[dy,dx]={down:[1,0],up:[-1,0],left:[0,-1],right:[0,1]}[dir]||[1,0];
  for(let i=0;i<s.tiles.length;i++){
   if(!occupiable(s,i)){s.tiles[i]=null;continue}
+  if(!s.tiles[i]&&runsDry(s)){s.mask[i]=false;continue}
   if(!s.tiles[i]){s.tiles[i]=tile(s);falling.push({i,d:2,dr:2*dy,dc:2*dx});continue}
   let from=orig.get(s.tiles[i]);if(from===undefined)falling.push({i,d:2,dr:2*dy,dc:2*dx});else if(from!==i){let [ar,ac]=coords(s,from),[br,bc]=coords(s,i);falling.push({i,d:Math.max(Math.abs(br-ar),Math.abs(bc-ac)),dr:br-ar,dc:bc-ac})}
  }
@@ -938,6 +942,7 @@ function workMill(s,frames,encore){
  }
 }
 function finish(s,frames){
+ if(runsDry(s)){rise(s,frames);shake(s,frames);return}
  if(s.boss!==null?s.bossHP<=0:s.goals.every(g=>g.done>=g.total))s.status='won';
  else if(s.moves<=0||s.shift==='perfect'&&!s.tiles.some(t=>t?.p))s.status='lost';
  else checkSwapBudget(s,frames);
@@ -1058,6 +1063,34 @@ export function shuffleBoard(input){
  state.tiles=permutation.map(i=>state.tiles[i]);
  state.shuffleUsed=true;state.events=[];state.changedHazards=[];
  return {valid:true,state,permutation};
+}
+// The stack stands on a lift. When every column has run down by a piece, it comes up by a row, as long as
+// there are rows left under the floor. A column that is empty to the bottom stays open.
+// cargoStarts[0] is the number of those rows: a field that every version knows and none reads on such a board.
+function rise(s,frames){
+ const n=s.n,at=s.mask.length-n,top=2*n,lanes=Array.from({length:n},(_,c)=>c).filter(c=>s.mask[at+c]);
+ while(s.cargoStarts[0]>0&&lanes.length&&lanes.every(c=>!s.mask[top+c])){
+  s.cargoStarts[0]--;
+  for(let i=top;i<at;i++){s.tiles[i]=s.tiles[i+n];s.mask[i]=s.mask[i+n]}
+  for(const c of lanes){
+   s.tiles[at+c]={c:0,p:null};const from=Math.floor(rng(s)*s.colors);
+   for(let k=0;k<s.colors;k++){s.tiles[at+c].c=(from+k)%s.colors;if(!matchesAt(s,at+c))break}
+  }
+  if(frames)frames.push({kind:'rise',state:frames.eventsOnly?undefined:clone(s)});
+ }
+}
+// Out of matches on a board without refill: the same pieces in other places. If no order of them gives a
+// match, the lowest one becomes a power, so there is always a move.
+function shake(s,frames){
+ const cells=s.tiles.flatMap((t,i)=>t?[i]:[]);if(!cells.length||legalMoves(s,1).length)return;
+ const old=s.tiles;let found=false;
+ for(let k=0;k<80&&!found;k++){
+  const list=cells.map(i=>old[i]);for(let j=list.length-1;j>0;j--){const q=Math.floor(rng(s)*(j+1));[list[j],list[q]]=[list[q],list[j]]}
+  s.tiles=old.map(()=>null);cells.forEach((i,j)=>{s.tiles[i]=list[j]});
+  found=!findMatches(s).length&&legalMoves(s,4).length>=(k<40?4:1);
+ }
+ if(!found){s.tiles=old;s.tiles[cells.at(-1)].p='bomb'}
+ if(frames)frames.push({kind:'shuffle',state:frames.eventsOnly?undefined:clone(s)});
 }
 function checkSwapBudget(s,frames){
  // A continue must always restore a playable board, even on a last-turn dead end.

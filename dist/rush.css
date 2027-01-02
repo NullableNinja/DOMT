@@ -1,0 +1,57 @@
+/* Rush Hour: the clock on the goal card, its strip of prizes, and its cards. */
+#app .dk .dk-hud .ru-hud{display:contents}
+#app .dk .dk-hud .moves.ru-clock{display:block;width:100px;height:104px;left:2px;top:-22px;padding:0;background:none;box-shadow:none;transform:none}
+.ru-face{display:block;width:100%;height:100%;overflow:visible}
+#app .dk .dk-hud .moves.ru-clock b{position:absolute;left:0;right:0;top:54%;translate:0 -50%;text-align:center;font-size:40px;color:#3b1a22;font-variant-numeric:tabular-nums;text-shadow:0 0 3px #fff6e2,0 0 3px #fff6e2,0 0 3px #fff6e2}
+.ru-clock.last .ru-pie{stroke:#ff8a5c}
+.ru-clock.last .ru-face{animation:ru-beat 1s ease-in-out infinite;transform-origin:50% 55%}
+.ru-clock.held .ru-pie{stroke:#7fd1ae}
+@keyframes ru-beat{50%{transform:scale(1.045)}}
+#app .dk .dk-hud .targets:has(.ru-track){gap:0;padding:0 14px 0 6px}
+.ru-count{display:flex;align-items:baseline;gap:6px}
+.ru-count b{font:900 34px/1 var(--title-font);color:var(--dye);font-variant-numeric:tabular-nums}
+.ru-count small{font:800 15px/1 var(--copy-font);color:var(--dye2)}
+.ru-track{position:relative;display:block;width:100%;height:36px}
+.ru-track::before,.ru-track>i{content:"";position:absolute;left:0;top:9px;width:100%;height:10px;border-radius:5px;background:#d9c39a}
+.ru-track>i{background:#2f9e78;transform:scaleX(var(--at));transform-origin:0 50%;transition:transform .2s ease-out}
+.ru-step{position:absolute;left:calc(33.333% * var(--k));top:0;width:40px;translate:-50%;text-align:center}
+.ru-step .pay-coin{display:block;width:26px;height:27px;margin:0 auto;filter:grayscale(.85) brightness(1.1)}
+.ru-step.on .pay-coin{filter:none;animation:ru-pop .35s var(--pop,ease-out)}
+.ru-step small{display:block;font:800 12px/1 var(--copy-font);color:var(--dye2)}
+@keyframes ru-pop{0%{transform:scale(1.7)}100%{transform:none}}
+.dk.rush .cell.travels>.piece{transition-duration:.08s!important}
+/* One number to look at: pieces. The points of a level would be a second one. */
+.dk.rush :is(.dk-score,.pts-layer){display:none}
+#modal .sh-sheet.rush-dialog{padding:18px 18px 20px}
+/* A clock that stands still shows no board to think about. */
+body.covered .dk.rush.begun .board{visibility:hidden}
+.ru-art{display:flex;align-items:center;justify-content:center;gap:12px;height:132px;margin:4px 0 8px}
+.ru-art .ru-face{width:124px;height:129px;flex:none}
+.ru-art .gem{position:static;width:78px;height:78px;margin:0;rotate:8deg}
+.ru-many{display:grid;place-content:center;width:112px;height:112px;border-radius:12px;background:#ffc531;color:#3b2206;box-shadow:0 5px 0 #b8741a;font:900 58px/.9 var(--title-font);text-align:center;rotate:-4deg}
+.ru-many small{display:block;font:800 18px/1 var(--copy-font)}
+.ru-prizes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.ru-prizes>span{position:relative;display:grid;grid-template-columns:auto auto;justify-content:center;align-items:center;gap:0 4px;padding:9px 4px 8px;border-radius:10px;background:#fffaf0;color:#3b2206;box-shadow:0 3px 0 #c9a765}
+.ru-prizes .pay-coin{width:24px;height:25px;margin:0}
+.ru-prizes b{font:900 22px/1 var(--title-font);color:inherit}
+.ru-prizes small{grid-column:1/-1;text-align:center;font:800 13px/1.3 var(--copy-font);color:#6b4d2c}
+.ru-prizes .on{background:#cdeeda;box-shadow:0 3px 0 #58a981}
+#modal .ru-small{margin:6px 0 10px;font-size:14px}
+#modal .ru-best{margin:0 0 10px;font-weight:800}
+.ru-end{position:relative;text-align:center}.ru-end .dk-earned{display:inline-flex}
+@media(max-height:760px) and (max-aspect-ratio:1/1){
+ #app .dk .dk-hud .moves.ru-clock{width:82px;height:85px;top:-16px}
+ #app .dk .dk-hud .moves.ru-clock b{font-size:33px}
+ .ru-count b{font-size:26px}.ru-track{height:32px}
+ .ru-art{height:96px}.ru-art .ru-face{width:90px;height:94px}.ru-art .gem{width:60px;height:60px}.ru-many{width:88px;height:88px;font-size:44px}
+}
+@media(min-aspect-ratio:1/1){
+ #app .dk .dk-hud .moves.ru-clock{position:relative;left:auto;top:auto;width:118px;height:123px;margin:0 auto 6px;transform:none}
+ #app .dk .dk-hud .moves.ru-clock b{font-size:46px}
+}
+@media(min-aspect-ratio:1/1) and (max-height:520px){
+ #app .dk .dk-hud .moves.ru-clock{width:88px;height:91px}#app .dk .dk-hud .moves.ru-clock b{font-size:35px}
+ .ru-art{height:84px}.ru-art .ru-face{width:80px;height:83px}.ru-art .gem{width:54px;height:54px}.ru-many{width:78px;height:78px;font-size:40px}
+}
+:root.still .ru-clock.last .ru-face,:root.still .ru-step.on .pay-coin{animation:none}
+@media(prefers-reduced-motion:reduce){.ru-clock.last .ru-face,.ru-step.on .pay-coin{animation:none}}
