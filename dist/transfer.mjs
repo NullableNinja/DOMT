@@ -267,7 +267,7 @@ function validate(s){
 }
 // Boards from a later version lie on a shelf, see shelved.mjs. For a save the page opens, and for every file.
 const WORDS={board:new Set((boardKeys+' tactic aims events changedHazards spare').split(' ')),tile:new Set(TILE.split(' ')),obstacle:new Set(OBSTACLE.split(' ')),tactic:new Set(TACTIC.split(' ')),
- goals:new Set(GOALS),twists:new Set(TWISTS),ways:new Set(WAYS),shapes:SHAPE_BY_ID,recipes:RECIPE_BY_ID,powers:POWERS,obstacles:OBSTACLES,folds:FOLDS,rules:conceptRules,
+ goals:new Set(GOALS),practice:['race','mix','fire','coins'],twists:new Set(TWISTS),ways:new Set(WAYS),shapes:SHAPE_BY_ID,recipes:RECIPE_BY_ID,powers:POWERS,obstacles:OBSTACLES,folds:FOLDS,rules:conceptRules,
  length:CAMPAIGN_LENGTH,beyond:b=>b.goals.length!==1||isLate(b),bonus:BONUS,staff:COMP.length,bosses:BOSSES.length};
 const TOP=new Set(topKeys.split(' '));
 export const setAside=s=>shelve(s,{modes,keys:TOP,words:WORDS,ready:b=>here(b.level),fits:(b,mode)=>{try{board(structuredClone(b),mode);return true}catch{return false}}});

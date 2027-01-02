@@ -4,7 +4,7 @@
 // The level is dealt again as this version knows it. When a version that knows the board opens the save, it is
 // put back where it was, unless the player has moved on.
 // A damaged board is something else: nothing in it is new, it is only wrong, and it is refused as ever.
-import {isRushHour} from './from-later.mjs';
+import {isRushHour,isLaterPractice} from './from-later.mjs';
 const plain=x=>!!x&&typeof x==='object'&&!Array.isArray(x)&&Object.getPrototypeOf(x)===Object.prototype;
 const count=(x,lo=0,hi=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(x)&&x>=lo&&x<=hi;
 const word=x=>typeof x==='string'&&/^[\w-]{1,40}$/.test(x)&&!(x in {}),NAME=/^[a-z][A-Za-z]{0,23}$/;
@@ -29,7 +29,7 @@ export const validShelved=s=>!('shelved' in s)||plain(s.shelved)&&Object.keys(s.
 export function shelve(s,{modes,keys,words,fits,ready}){
  if(!plain(s))return s;
  // The mode is only unknown if there was a place for it. A bad word there is damage.
- const strange=typeof s.mode==='string'&&NAME.test(s.mode)&&!keys.has(s.mode)&&Object.hasOwn(s,s.mode)&&(s[s.mode]===null||isBoard(s[s.mode]));
+ const strange=s.mode!=='trial'&&typeof s.mode==='string'&&NAME.test(s.mode)&&!keys.has(s.mode)&&Object.hasOwn(s,s.mode)&&(s[s.mode]===null||isBoard(s[s.mode]));
  const shelf=plain(s.shelved)?s.shelved:{},news=b=>isBoard(b)&&ready(b)&&isNews(b,words);
  // A board that has found its version again.
  for(const [k,b] of Object.entries(shelf)){
@@ -40,13 +40,15 @@ export function shelve(s,{modes,keys,words,fits,ready}){
  }
  const put=(k,b)=>{if(small(b)&&(shelf[k]||Object.keys(shelf).length<MANY))shelf[k]=b};
  for(const k of modes)if(news(s[k])){if(!s[k].rewarded)put(k,s[k]);s[k]=null}
- // Practice is thrown away when it ends, so nothing of it is kept. It has names of its own that no file knows.
- if(isBoard(s.trial)&&ready(s.trial)&&isNews(s.trial,{...words,board:new Set(Object.keys(s.trial))}))s.trial=null;
+ // Practice is thrown away when it ends, so nothing of it is kept. It has names of its own that no file knows, and goals
+ // of its own: races and mixes. Without those a race half run would be gone after every start. A level somebody drew and
+ // a moment of an old game are only known to a later version.
+ if(isBoard(s.trial)&&ready(s.trial)&&(isLaterPractice(s.trial)||isNews(s.trial,{...words,goals:new Set([...words.goals,...words.practice||[]]),board:new Set(Object.keys(s.trial))})))s.trial=null;
  // A mode that does not exist here. An empty place for one holds nothing.
  for(const k of Object.keys(s))if(!keys.has(k)&&k!=='trial'&&k!=='shelved'&&NAME.test(k)){
   if(isBoard(s[k])){if(!s[k].rewarded)put(k,s[k]);delete s[k]}else if(s[k]===null)delete s[k];
  }
- if(strange||modes.includes(s.mode)&&!s[s.mode]&&shelf[s.mode])s.mode='journey';
+ if(strange||s.mode==='trial'&&!s.trial||modes.includes(s.mode)&&!s[s.mode]&&shelf[s.mode])s.mode='journey';
  if(Object.keys(shelf).length)s.shelved=shelf;else delete s.shelved;
  return s;
 }
