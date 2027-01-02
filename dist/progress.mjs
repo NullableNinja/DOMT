@@ -157,7 +157,8 @@ export function dailyConfig(index){
 export const redealSeed=(index,k)=>REDEAL+((Math.imul(index*31+k,0x9e3779b1)>>>5));
 // A player who has not met every rule in the shared case gets a fresh deal of a
 // board from levels they have passed. It is solved here first, without tools.
-export function dailyFor(s,index){
+// Solving takes a phone about a second, so the search stops for breath after every move.
+function* findDaily(s,index){
  const shared=dailyConfig(index),highest=Math.min(300,(s.highest||1)-1);
  const known=new Set([...taughtBy(s.highest||1),...Object.keys(s.seen||{})]);
  if(highest<20||[...boardRules(makeLevel(shared.board,shared.variant))].every(r=>known.has(r)))return shared;
@@ -170,18 +171,37 @@ export function dailyFor(s,index){
   while(b.status==='playing'){
    const m=suggest(b),r=m&&move(b,m.a,m.b,{record:false});
    if(!r?.valid)break;
-   b=r.state
+   b=r.state;yield
   }
   if(b.status==='won'&&b.moves>=3)return {...shared,board,variant}
  }
  return shared
+}
+export function dailyFor(s,index){
+ const search=findDaily(s,index);
+ for(;;){const {done,value}=search.next();if(done)return value}
+}
+const newDay=(s,index,found)=>s.day={id:index,...found,attempts:0,best:0,won:false,claimed:[],pieces:0,made:0,combo:0,wins:0,paired:0,fired:0};
+// Opens the day at once if that is quick. Otherwise it looks in small steps and calls `done`.
+// Anything that needs the day sooner calls today(), which gives the same case.
+export function todaySoon(s,done,index=dayIndex(),wait=(f,ms)=>setTimeout(f,ms)){
+ if(s.day?.id===index){today(s,index);return}
+ const search=findDaily(s,index),first=search.next();
+ if(first.done){newDay(s,index,first.value);return}
+ const step=()=>{
+  if(s.day?.id>=index)return;
+  const found=search.next();
+  if(!found.done){wait(step,30);return}
+  newDay(s,index,found.value);done()
+ };
+ wait(step,1500)
 }
 export function today(s,index=dayIndex()){
  if(s.day?.id===index){
   if(s.day.variant==null)Object.assign(s.day,{variant:0,subject:'A file from the old office arrived this morning.',bonus:'Win using a fold · +25 coins',stamped:false});
   return s.day;
  }
- return s.day={id:index,...dailyFor(s,index),attempts:0,best:0,won:false,claimed:[],pieces:0,made:0,combo:0,wins:0,paired:0,fired:0};
+ return newDay(s,index,dailyFor(s,index));
 }
 export function tasks(day){
  return [

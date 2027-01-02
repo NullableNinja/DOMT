@@ -71,7 +71,7 @@ import {frameBoard,setDrawer,step,place,setCursor,spoken,paintCells,layers,paceT
 import {prepBoard} from './progress.mjs';
 import {playFold} from './effects.mjs';
 import {COLORS,OBSTACLES,POWERS,BOSSES,REGIONS,makeLevel,move,legalMoves,suggest,ideas,bookFolds,foldMate,extendBoard,neighbors,isSolid,SHAPES,RECIPES,SHAPE_BY_ID,RECIPE_BY_ID,CAMPAIGN_LENGTH} from './engine.mjs';
-import {CHAPTERS,init,dayIndex,today,tasks,claim,starsFor,recordMove,finishBoard,GIFTS,MOVES,chaptersDone} from './progress.mjs';
+import {CHAPTERS,init,dayIndex,today,todaySoon,tasks,claim,starsFor,recordMove,finishBoard,GIFTS,MOVES,chaptersDone} from './progress.mjs';
 import {icon,worldStyle,pageLine,picture,journal,dailyView,storyPage} from './book.mjs';
 import {prepPath,nextStop,stopHere,skipStop,worldDue,worldSeen,finishesFloor} from './stops.mjs';
 import {worldScreen} from './world.mjs';
@@ -617,7 +617,7 @@ function navigate(next){
  tab=next;selected=booster=down=null;hints=[];closeModal();render();window.scrollTo(0,0)
 }
 function initialize(){
- init(save);today(save);prepareExtras(save);prepBenefits(save);prepSchedule(save);prepPath(save);eventNote=[prepEvents(save),vend(save)].filter(Boolean).join(' · ');
+ init(save);todaySoon(save,()=>persist());prepareExtras(save);prepBenefits(save);prepSchedule(save);prepPath(save);eventNote=[prepEvents(save),vend(save)].filter(Boolean).join(' · ');
  if(save.journey?.status==='playing'){
   if(save.streak>=10&&!save.stars[save.journey.level])save.journey.superConfetti=true;
   else delete save.journey.superConfetti;
@@ -665,7 +665,7 @@ function beginLab(pair=['plane','row'],technique=null){
  save.trial=s;selected=null;booster=null;hints=[];tab='play';persist();enterLevel();
 }
 let idleTimer;
-const flashable=()=>eventsReady(save)||isOpen(save,'daily')&&tasks(today(save)).some(([k,,m])=>save.day[k]>=m&&!save.day.claimed.includes(k));
+const flashable=()=>eventsReady(save)||isOpen(save,'daily')&&save.day?.id===dayIndex()&&tasks(save.day).some(([k,,m])=>save.day[k]>=m&&!save.day.claimed.includes(k));
 // The map and existing board UI communicate with the new desks through this
 // small adapter. See docs/employee-benefits-ui.md before moving UI surfaces.
 // Each screen goes back to the page that lists it. See places.mjs.
@@ -1571,14 +1571,14 @@ function modal(markup,close=true,cls=''){
  if(cls!=='sync-dialog')leaveRecords();
  let m=$('modal');
  if(cls!=='brief-dialog'&&m.querySelector('.brief-dialog'))returnBrief=true;
- const fresh=m.hidden;if(fresh)holdFocus();$('app').inert=true;m.hidden=false;
+ const fresh=m.hidden;if(fresh)holdFocus();$('app').inert=true;m.hidden=false;document.body.classList.add('covered');
  m.innerHTML='<div class="dialog '+cls+(cls.includes('dk-dialog')?'':' sh-sheet'+(fresh?' sh-in':''))+'" role="dialog" aria-modal="true" aria-labelledby="modal-title">'+(close?'<button class="close" data-action="close" aria-label="Close">×</button>':'')+markup+'</div>';
  let heading=m.querySelector('h2');if(heading)heading.id='modal-title';
  m.querySelector('button:not(.sc-row),input')?.focus({preventScroll:true});
 }
 function closeModal(){
  leaveRecords();
- let m=$('modal');m.hidden=true;m.innerHTML='';$('app').inert=false;giveFocusBack();music.pause(false);returnBrief=backToResult=false;
+ let m=$('modal');m.hidden=true;m.innerHTML='';$('app').inert=false;document.body.classList.remove('covered');giveFocusBack();music.pause(false);returnBrief=backToResult=false;
 }
 function dismiss(){
  if($('modal').querySelector('.brief-dialog')){startBoard();return}

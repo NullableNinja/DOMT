@@ -40,10 +40,12 @@ const build=digest.digest('hex').slice(0,10);
 const imports=Object.fromEntries(staticFiles.filter(x=>x.endsWith('.mjs')&&x!=='app.mjs')
  .map(x=>['./'+x,'./'+x+'?v='+build]));
 // Modules are found one layer at a time, five deep, and each layer costs a slow phone another
-// round trip. Naming them all lets them arrive together, before the big pictures.
-const early=new Set(['app.mjs']);
-for(const file of early)for(const [,next] of readFileSync(new URL(file,root),'utf8').matchAll(/^\s*(?:import|export)\b[^'"\n]*['"]\.\/([\w-]+\.mjs)['"]/gm))early.add(next);
-const ahead=[...early].map(x=>'<link rel="modulepreload" href="'+x+'?v='+build+'">').join('');
+// round trip. Name app.mjs and everything below its own imports. Naming all of them held up the
+// first paint.
+const needs=file=>[...readFileSync(new URL(file,root),'utf8').matchAll(/^\s*(?:import|export)\b[^'"\n]*['"]\.\/([\w-]+\.mjs)['"]/gm)].map(m=>m[1]);
+const near=new Set(needs('app.mjs')),early=new Set(['app.mjs',...near]);
+for(const file of early)for(const next of needs(file))early.add(next);
+const ahead=[...early].filter(x=>!near.has(x)).map(x=>'<link rel="modulepreload" href="'+x+'?v='+build+'">').join('');
 const html=template.replace(/(\.(?:css|mjs))"/g,'$1?v='+build+'"')
  .replace('<script type="module"', '<script type="importmap">'+JSON.stringify({imports})+'</script>\n'+ahead+'\n<script type="module"');
 writeFileSync(new URL('index.html',root),html);
