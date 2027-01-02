@@ -1,7 +1,7 @@
 // When each feature around the board arrives. Every badge, toast, tab and prompt asks isOpen().
 // Board rules and paper folds are taught by the levels and are not listed here.
 import {quietKey} from './labels.mjs';
-// The first hundred levels belong to the board. Eleven features open in them, four with a card.
+// The first hundred levels belong to the board. Twelve features open in them, four with a card. The drafting table says hello once, see offerTable in app.mjs.
 export const SCHEDULE=[
  ['shuffle',3,'Shuffle'],
  ['tools',7,'Desk tools'],
@@ -35,7 +35,7 @@ export const RETIRED=['daily','races','events','shifts','games'];
 // Shuffle is a labelled button. The punch clock says "Punch in" and explains itself when tapped, and today's goals are
 // three ticks on it. Payday and the bonus stage, which wins a stamp, are stops on the path. Gold seals and Today's File say what they are.
 // Bring along has a small paper label on its button the first time.
-export const QUIET_START=['shuffle','payday','hq','card','stamps','goals','file','bring','seals','maker'];
+export const QUIET_START=['shuffle','payday','hq','card','stamps','goals','file','maker','bring','seals'];
 const BY_ID=Object.fromEntries(SCHEDULE.map(f=>[f.id,f]));
 // Levels between two introductions, even when one had to wait.
 export const GAP=6;
