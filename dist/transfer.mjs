@@ -22,7 +22,7 @@ import {isFile} from './today-file.mjs';
 import {COMP,BOSSES,EQUIPMENT} from './office.mjs';
 import {skillOf} from './crew.mjs';
 import {SHIFTS,countFor} from './shifts.mjs';
-import {isMarked,ruleStart,isLate,validMarks} from './rulebook.mjs';
+import {isMarked,ruleStart,isLate,validMarks,mendMarks} from './rulebook.mjs';
 import {need} from './volumes.mjs';
 import {standsAt} from './opening-bonus.mjs';
 import {recoverPayday,COIN_CAP} from './payday.mjs';
@@ -264,6 +264,8 @@ function tidy(s){
  if(isObject(s?.seen))for(const k of Object.keys(s.seen))if(!learned.has(k))delete s.seen[k];
  for(const k of modes){
   const b=s?.[k];
+  // Two lost letters on one space, from before they kept apart.
+  if(isObject(b)&&isObject(b.concept))mendMarks(b);
   // Coins that went off in the show after a win are in the purse already. The pieces still wear theirs.
   if(isObject(b)&&b.status!=='playing'&&Array.isArray(b.tiles))for(const t of b.tiles)if(t)delete t.coin;
  }

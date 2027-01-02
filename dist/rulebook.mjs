@@ -60,4 +60,6 @@ export const markNudge=s=>bookOf(s)?.nudge?.(s)||'';
 export const ruleMarks=(s,i)=>(bookOf(s)?.marks||mail.mailMarks)(s,i);
 export const markIcon=s=>(bookOf(s)?.icon||mail.mailIcon)(s);
 export const markWindow=s=>(bookOf(s)?.window||mail.mailWindow)(s);
+// Puts right what an older version could leave on a saved board.
+export const mendMarks=b=>isMail(b)&&mail.mendMail?.(b);
 export const validMarks=b=>(bookOf(b)?.valid||mail.validMail)(b);
