@@ -1,8 +1,8 @@
 // The board fit, the large setting, and what a screen reader hears.
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {makeLevel} from './dist/engine.mjs';
-import {bounds,frameBoard,step,place,spoken,layers,stutters,swipeTo,SWIPE,drawKit} from './dist/pieces.mjs';
+import {makeLevel,move,legalMoves} from './dist/engine.mjs';
+import {bounds,frameBoard,step,place,spoken,layers,stutters,swipeTo,SWIPE,drawKit,aheadFits,afterFall} from './dist/pieces.mjs';
 import {readSave,encodeSave} from './dist/transfer.mjs';
 import {init,prepBoard,today} from './dist/progress.mjs';
 import {OBSTACLES} from './dist/engine.mjs';
@@ -78,6 +78,46 @@ assert(!stutters([]));assert(!stutters(Array(60).fill(17)));assert(!stutters([..
  drawKit(kit,'other',false);assert.equal(drawn,2);drawKit(null,'',true);
  const app=readFileSync('dist/app.mjs','utf8'),tools=app.slice(app.indexOf('function deskTools'),app.indexOf('const life=paperLife'));
  assert.doesNotMatch(tools,/disabled:busy|busy\?'disabled'/);}
+
+// A swipe made ahead: every one that is noted really plays, on the two pieces the player saw.
+{let noted=0,dropped=0;
+ for(const level of [12,45,104,140,300,777]){let s=makeLevel(level);
+  for(let turnNo=0;turnNo<4&&s.status==='playing';turnNo++){
+   const all=legalMoves(s);if(!all.length)break;const m=all[turnNo*5%all.length],r=move(s,m.a,m.b,{}),next=r.state,turn={frames:r.frames,next};if(!r.valid||next.status!=='playing')break;
+   const whole=JSON.stringify(next);
+   for(const shown of [{state:s},...r.frames.map(f=>({state:f.state,frame:f,at:0}))])for(let a=0;a<s.mask.length;a++)for(const b of [a+1,a+s.n]){
+    if(b>=s.mask.length||b===a+1&&b%s.n===0)continue;
+    const legal=()=>move(next,a,b,{}).valid,fits=aheadFits(turn,shown,a,b,{legal,now:500});
+    if(!fits){dropped++;continue}noted++;
+    const after=r.frames.slice(r.frames.findIndex(f=>f.state===shown.state)+1);
+    for(const i of [a,b]){assert.equal(shown.state.tiles[i].c,next.tiles[i].c);assert.equal(shown.state.tiles[i].p,next.tiles[i].p);
+     for(const f of after)assert.ok(!f.falling?.some(x=>x.i===i)&&!f.created?.includes(i)&&!(f.kind==='clear'&&f.indices.includes(i))&&f.state.tiles[i],'nothing moves it any more')}
+    assert.ok(legal());
+   }
+   assert.equal(JSON.stringify(next),whole,'asking changes nothing, not even the random order');s=next;
+  }}
+ assert.ok(noted>100&&dropped>noted,noted+' noted, '+dropped+' dropped');
+ const board=(c,o=[])=>({tiles:c.map(x=>x===null?null:{c:x}),obstacles:o}),was=board([1,2,3]),next=board([1,2,3]),shown={state:was};
+ const ask=(frames,end=next,more={})=>aheadFits({frames,next:end},shown,0,1,more);
+ assert.ok(ask([]));assert.ok(!ask([],next,{legal:()=>false}),'not a move');
+ assert.ok(!ask([{kind:'attack',state:board([1,2,3],[{type:'ink'}])}],board([1,2,3],[{type:'ink'}])),'the boss covered it');
+ assert.ok(ask([{kind:'attack',state:board([1,2,3],[,,{type:'ink'}])}],board([1,2,3],[,,{type:'ink'}])),'the boss hit something else');
+ for(const f of [{kind:'fall',falling:[{i:1}]},{kind:'fall',created:[0]},{kind:'clear',indices:[1]},{kind:'shuffle'},{kind:'book'}])assert.ok(!ask([{...f,state:next}]),'the same colour may come back, but it is not the same piece');
+ assert.ok(!ask([],next,{was:board([2,2,3])}),'another piece lay there when the finger came down');
+ assert.ok(!ask([],board([1,null,3])));
+ const late={state:was,frame:{falling:[{i:0}]},at:1000},fly=now=>aheadFits({frames:[late.frame],next},late,0,1,{now});late.frame.state=was;
+ assert.ok(!fly(1050)&&fly(1200),'still in the air, then landed');
+ // The last fall waits for its landing and no longer. Falls in the middle keep their pace.
+ assert.deepEqual([{created:[1]},{events:[{type:'mail'}]},{events:[{type:'unfold'}]},{}].map(f=>[afterFall(f),afterFall(f,true)]),[[350,280],[420,280],[420,420],[175,175]]);}
+
+// A redrawn tray leaves the keyboard on the same button.
+{const row=[['hint'],['boost','cut'],['boost','cross']],make=off=>row.map(([action,boost],k)=>({off:off===k,offsetWidth:40,dataset:{action,...(boost?{boost}:{})},focus(){globalThis.document.activeElement=this},removeAttribute(){},toggleAttribute(){}}));
+ let live=make();const kit={contains:x=>live.includes(x),set innerHTML(x){live=make(x==='gone'?2:-1);globalThis.document.activeElement=null},querySelectorAll:q=>q==='[data-busy]'?[]:live.filter(b=>!b.off)};
+ const had=globalThis.document;globalThis.document={activeElement:live[2]};
+ drawKit(kit,'again',false);assert.equal(document.activeElement,live[2]);
+ drawKit(kit,'gone',false);assert.equal(document.activeElement,live[0],'a used up button hands over');
+ document.activeElement={};drawKit(kit,'more',false);assert.equal(document.activeElement,null,'focus elsewhere is left alone');
+ if(had)globalThis.document=had;else delete globalThis.document;}
 
 // Both files ship and load last.
 const html=readFileSync('dist/index.html','utf8');
