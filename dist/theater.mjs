@@ -3,7 +3,8 @@ import {mailScenes} from './mail-story.mjs';
 import {pressBooks,pressScenes} from './press-story.mjs';
 import {pressRooms,pressProps,pressNames,pressSets,devil} from './press-scenes.mjs';
 import {trainBooks,trainScenes} from './train-story.mjs';
-import {trainRooms,trainProps,trainNames,trainSets,mole,puffin} from './train-scenes.mjs';
+import {trainRooms,trainProps,trainNames,trainSets} from './train-scenes.mjs';
+import {passer,guestOf} from './train-cast.mjs';
 import {mailRooms,mailProps,mailNames,mailSets,clerk} from './mail-scenes.mjs';
 // Pip's pocket theater. Each scene is a set of mechanical cardboard flaps.
 // Just the cast and caption are retained on distant pages of the long scroll.
@@ -251,7 +252,7 @@ function mount(node){
  const painted=mailRooms[room]||pressRooms[room]||trainRooms[room];
  if(painted)node.querySelector('.pt-backdrop').innerHTML=svg(350,175,painted());
  node.querySelector('.pt-curtains').innerHTML=wing+wing+badge;
- node.querySelector('.pt-fall').innerHTML=glints+({plane,snail:clerk,smudge:devil,mole,puffin}[detail]||'');
+ node.querySelector('.pt-fall').innerHTML=glints+(detail==='mole'||detail==='puffin'||i>399&&guestOf(i+1)?passer(i+1,detail):{plane,snail:clerk,smudge:devil}[detail]||'');
  node.querySelectorAll('.pt-cover').forEach((cover,k)=>{
   const key=propAt(i,k);
   cover.innerHTML=svg(100,100,props[key],'pt-'+key);

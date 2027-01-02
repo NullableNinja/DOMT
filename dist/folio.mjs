@@ -1,3 +1,4 @@
+import {plateGuest} from './train-cast.mjs';
 import {stage} from './theater.mjs';
 import {VOLUMES,REGIONS,BOSSES} from './office.mjs';
 import {CHAPTERS,chaptersDone} from './progress.mjs';
@@ -27,7 +28,7 @@ function leaf(s,i,demo,draw){
  const next=beats.find(([count])=>n<count)?.[0],bound=n===10;
  const title=REGIONS[i].name;
  const scene=i<6?'<div class="story-cut" role="img" aria-label="'+captions[i]+'" style="--x:'+i%2*100+'%;--y:'+Math.floor(i/2)*50+'%"></div>':
-  i<100&&i%5===0?volumeArt(i/5):'<div class="story-scene" style="'+worldStyle(i)+'"><div class="world"></div>'+draw(boss.sprite)+'</div>';
+  i<100&&i%5===0?volumeArt(i/5):'<div class="story-scene" style="'+worldStyle(i)+'"><div class="world"></div>'+draw(boss.sprite)+plateGuest(chapter)+'</div>';
  const paragraphs=beats.filter(([count])=>n>=count).map(([count,key])=>{
   if(key==='face')return '<blockquote>'+draw(boss.sprite)+'<div><b>'+boss.name+'</b>'+passage.face+'</div></blockquote>';
   return '<p class="beat-'+key+'">'+passage[key]+'</p>';

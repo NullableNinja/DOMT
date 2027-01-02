@@ -316,3 +316,15 @@ if(process.argv[2]){
  }
  console.log(cases.length+' measured cases match the shipped deals and land in range.');
 }
+
+/* The painted people: every picture a chapter names is on disk, and none is downloaded before it is shown. */
+{
+ const {guestOf,person,passer,plateGuest}=await import('./dist/train-cast.mjs');const {STORY_ART}=await import('./dist/story-art.mjs');const {paths}=await import('./dist/download.mjs');
+ const {existsSync}=await import('node:fs');
+ for(const [name,poses] of Object.entries(STORY_ART)){assert.equal(poses.length,6);poses.forEach((v,k)=>assert.ok(existsSync(new URL('./dist/story-'+name+'-'+(k+1)+'.webp',import.meta.url))))}
+ let guests=0;
+ for(let c=1;c<=500;c++){const g=guestOf(c);if(!g){assert.equal(plateGuest(c),'');continue}guests++;assert.ok(c>400&&STORY_ART[g[0]][g[1]-1]);assert.match(plateGuest(c),/alt="[^"]{9,}"/);assert.match(passer(c,'mole'),/loading="lazy"/)}
+ assert.equal(guests,17);assert.match(person(['blueline',2],'x'),/YOU’RE LATE/);
+ assert.ok(!paths.some(p=>/^story-\w+-\d/.test(p)));
+ console.log('17 chapters have a painted guest.');
+}

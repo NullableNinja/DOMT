@@ -1,5 +1,4 @@
-// Cut-paper scenery for the Night Train’s pop-ups: six views, nine covers, and two
-// people on their rounds. Flat facets, no gradients or document ids.
+// Cut-paper scenery for the Night Train’s pop-ups: six views and nine covers. Flat facets, no gradients or document ids.
 import {path,dot,box,line,put,repeat} from './mail-scenes.mjs';
 const gold='#f2ae32',light='#ffdf72',ivory='#fff1c6',cream='#f7e2b0',red='#c42027',brick='#8c1320',ink='#16183a',night='#232a5e',dusk='#3a4a8c',haze='#5f72b8',wood='#7a4630',plank='#9c6040',steel='#8d9ccc',slate='#3c466e';
 const stars=(n,w=346,h=60,y0=4)=>repeat(n,k=>dot((k*67)%w,(k*23)%h+y0,k%4?.9:1.5,ivory));
@@ -58,11 +57,6 @@ export const trainProps={
  envelopes:path('#c9a06a','12 30H84V82H12')+put(50,54,box(-38,-22,70,44,'#e4c48e',2),-8)+put(50,50,box(-36,-22,70,44,ivory,2)+path('#e9cf98','-36 -22 34 -22 -1 8')+line('#c9a06a',1.500,'-36 -22 -1 8 34 -22')+dot(-1,6,6,'#2b56b8')+line('#fff',2,'-4 6 -2 8.500 2.500 3'),4)
 };
 export const trainNames={berthlamp:'bedside lamp',toastrack:'toast rack',cap:'driver’s cap',timetable:'timetable',coat:'big blue coat',signal:'signal',pillow:'pillow',bell:'driver’s bell',envelopes:'bundle of letters'};
-const walker=body=>'<svg class="pt-clerk" aria-hidden="true" viewBox="0 0 76 44" xmlns="http://www.w3.org/2000/svg">'+body+'</svg>';
-// The conductor, going along the train with his ticket clipper.
-export const mole=walker(path('#3b3552','14 42Q8 20 26 14Q44 8 50 24Q54 36 50 42')+path('#2b56b8','16 42Q14 30 24 27H46Q52 34 50 42')+dot(33,33,1.5,light)+dot(33,38,1.5,light)+path('#e58a8f','49 19Q58 19 59 23Q56 28 48 26')+line('#2a2440',1.6,'40 19q3 2 6 0')+path(ink,'20 15Q34 2 47 12L46 16Q34 10 21 19')+box(26,4,17,8,'#2b56b8',2)+box(25,10,20,3,gold)+path('#e58a8f','50 31 58 29 57 35 51 36')+line(steel,3,'57 32 67 27M57 32 67 36')+box(66,28,8,8,cream,1));
-// Mr. Puffin, still running.
-export const puffin=walker(path('#1d1f3c','20 30Q14 10 32 7Q48 5 48 22Q48 36 34 37Q24 38 20 30')+path('#fff','30 34Q24 24 33 20Q45 18 45 26Q44 35 34 36')+dot(38,14,7,'#fff')+dot(40,13,2,ink)+path('#ee6a2a','44 10Q60 11 62 18Q54 24 44 20')+path(light,'44 10 49 10.500 49 20.500 44 20')+path('#1d1f3c','22 20 6 12 10 22 22 28')+line('#ee6a2a',3.5,'30 36 22 42 16 40M38 35 48 40 54 37')+repeat(3,k=>line('#ffffffa0',1.8,(2+k*3)+' '+(28+k*5)+'h8')));
 export const trainSets=[
  ['berths','#2c3f8c','berthlamp pillow clock','mole'],['berths','#7c2f4a','timetable books berthlamp','stars'],
  ['dining','#2f6a5a','toastrack bell parcel','plane'],['berths','#54408a','pillow envelopes berthlamp','mole'],

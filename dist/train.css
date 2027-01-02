@@ -42,3 +42,10 @@
 .cell:has(>.train .bed-tag){z-index:8}
 .board .train:is(.berth,.engine,.station) .punch-tab{top:-5px;left:-5px;width:46%}
 .board .train .way-chip{right:-5px;bottom:-5px;width:36%;min-width:15px}
+/* The people of the train, in the pop-ups and beside the boss in a chapter's picture. */
+.pt-person img,.plate-guest img{display:block;width:100%;height:auto}
+.pt-clerk.pt-person{width:21%;left:53%;bottom:-3%}
+.story-scene:has(.plate-guest) .creature{left:12%}
+.plate-guest{position:absolute;right:13%;bottom:1%;height:88%;aspect-ratio:1;filter:drop-shadow(0 5px 6px #0a162f99)}
+.person-blueline b{position:absolute;left:27%;top:53%;width:46%;height:17%;display:grid;place-items:center;color:#2b56b8;font:900 clamp(6px,2.6vw,14px)/1 var(--title-font,system-ui);white-space:nowrap}
+.pt-person.person-blueline b{font-size:5px}
