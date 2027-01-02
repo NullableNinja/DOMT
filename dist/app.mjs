@@ -91,8 +91,8 @@ import {standing,recap,showRecap,closeRecap} from './recap.mjs';
 import {refusal} from './refusal.mjs';
 import {notice,again} from './notice.mjs';
 import {createReact,shakeRow,pickShake} from './react.mjs';
-import {fallPlan,playFall,readyFall,stopFall,quick} from './fall.mjs';
-import {frameBoard,setDrawer,drawKit,swipeTo,SWIPE,aheadFits,stillThere,stirredBy,unsettled,afterFall,step,place,setCursor,spoken,paintCells,layers,paceTurn,holdFocus,giveFocusBack,BOARD_HELP} from './pieces.mjs';
+import {fallPlan,playFall,windFall,readyFall,stopFall,quick} from './fall.mjs';
+import {frameBoard,setDrawer,drawKit,swipeTo,SWIPE,aheadFits,stillThere,stirredBy,unsettled,afterFall,step,place,setCursor,spoken,paintCells,paintAhead,layers,paceTurn,holdFocus,giveFocusBack,BOARD_HELP} from './pieces.mjs';
 import {paperLife} from './paper-life.mjs';
 import {prepBoard} from './progress.mjs';
 import {onDuty,ready,spent,useSkill,chargeUp,skillOf} from './crew.mjs';
@@ -113,7 +113,7 @@ import {openPages,readPages,readPage} from './pages.mjs';
 import {playWeek,weekTag,rankMoment,showRank,caseNote,caseCounter,bumpCounter,caseLine,backPage,caseNewsCard} from './caseweek-ui.mjs';
 import {bossArt,hudPose,wasHit,flinch,strike,rage,clearBoss,load as loadBoss} from './boss-art.mjs';
 import {praise,showPraise,popPoints,sweepPoints,rollScore,scoreSlip} from './points.mjs';
-import {playPowers,playFrame,handOver,comboName,getReady,spotOf} from './effects.mjs';
+import {playPowers,playFrame,handOver,comboName,getReady,makeReady,spotOf} from './effects.mjs';
 import {openSkill} from './skill-open.mjs';
 import {impactPlan,AFTER} from './impact.mjs';
 import {createAudio} from './audio.mjs';
@@ -1376,7 +1376,8 @@ function announceGoals(before,after,frames=[],stamped=false){
  else if(before.moves>5&&after.moves<=5){sound('warning');toast('5 moves left')}
 }
 
-function renderBoard(s,frame=null,within){
+// `early`: only these spaces, out of sight, for a fall that is still to come. See layAhead.
+function renderBoard(s,frame=null,within,early=null){
  const oldFocus=document.activeElement?.closest?.('.cell')?.dataset.i;
  const planning=booster==='book'&&!busy,choices=planning?new Set(bookFolds(s,foldKind).flat()):null;
  const aiming=booster==='skill'&&!busy?skillAim(s,selected??undefined).cells:null;
@@ -1387,11 +1388,12 @@ function renderBoard(s,frame=null,within){
  const shown=frameBoard(board,$('boardShell'),s);
  $('boardShell')?.classList.toggle('shaped',s.mask.some(x=>!x)||s.n===9);
  // Worked out from the board on screen, which is the one just before the fall. See fall.mjs.
- const drops=frame?.falling?.length&&bossMotion()?fallPlan(frame,onBoard?.state,s,{chain:onBoard?.frame?.chain,within}):null;
+ const drops=!early&&frame?.falling?.length&&bossMotion()?aheadPlans.get(frame)||fallPlan(frame,onBoard?.state,s,{chain:onBoard?.frame?.chain,within}):null;
  let made=frame?.created||[],opened=new Set((frame?.events||[]).filter(e=>e.type==='unfold').flatMap(e=>e.indices)),affected=new Set((frame?.events||[]).flatMap(e=>e.indices));
  const arrow=(a,b)=>{let d=b-a;return d===1?'→':d===-1?'←':d>0?'↓':'↑'};
  const spot=place.within(s),moved=i=>made.includes(i)||opened.has(i)||affected.has(i);
- paintCells(board,s.mask.map((ok,i)=>{
+ const cells=s.mask.map((ok,i)=>{
+  if(early&&!early.has(i))return '';
   let t=s.tiles[i],o=s.obstacles[i],solid=isSolid(s,i),closed=!ok&&s.fold&&!s.fold.opened&&s.fold.cells.includes(i);
   let seam=(s.seams||[]).filter(e=>e.hp>0&&e.a===i),portal=(s.portals||[]).map((p,k)=>p.from===i?{kind:'in',k}:p.to===i?{kind:'out',k}:null).find(Boolean),ci=(s.current||[]).indexOf(i),flow=ci>=0,exit=(s.exits||[]).includes(i),restored=s.patches?.[i];
   let label=closed?'Folded hidden pocket':solid?OBSTACLES[o.type].name:t?(t.cargo?'Delivery parcel':t.p?POWERS[t.p]:COLORS[t.c]):'Empty';
@@ -1410,13 +1412,31 @@ function renderBoard(s,frame=null,within){
   let marks=(portal?'<span class="portal-label '+portal.kind+'">'+(portal.kind==='in'?'↪':'↳')+(portal.k+1)+'</span>':'')+(flow?'<span class="flow-arrow">'+arrow(i,s.current[(ci+1)%s.current.length])+'</span>':'')+(exit?'<span class="exit-mark">✉↓</span>':'')+seam.map(e=>'<span class="seam-mark '+(e.b-i===1?'seam-right':'seam-bottom')+'"></span>').join('');
   const ob=obstacleMarkup(s,i,o,solid);cls+=layers(ob)+(portal||flow||exit?' has-mark':'');
   return '<button class="'+cls+'" data-i="'+i+'" tabindex="-1" '+(!ok?'disabled':'aria-label="'+label+', '+spot(i)+'"'+(selected===i?' aria-pressed="true"':''))+(o?' title="'+OBSTACLES[o.type].rule+'"':'')+'>'+(closed?'<span class="paper-flap">⌑</span>':'')+piece+ob+marks+(value?'<span class="coin-on-board '+(value===3?'triple':'')+'">'+coin+(value===3?'<b>3</b>':'')+'</span>':'')+conceptMarks(s,i)+'</button>';
- }),moved);
+ });
+ if(early){paintAhead(board,cells,[...early]);return}
+ paintCells(board,cells,moved);
  paintFold($('boardShell'),board,s,planning?foldKind:null,selected);
  setCursor(board,s,oldFocus);
  if(oldFocus!=null)board.children[+oldFocus]?.focus({preventScroll:true});
  onBoard={state:s,frame,at:performance.now(),drops};
  if(drops){playFall(board,drops,s.n);music.land(drops.list.length,drops.tap)}
  stir(s,frame);
+}
+// A big fall brings forty new pieces at once. Those that come to lie where a piece has burst already are
+// put there while the blast still burns, a few per frame and unseen, and the fall only has to let go of them.
+const aheadPlans=new WeakMap();
+function layAhead(frame,next,prior,hits){
+ const s=next.state,shown=onBoard,board=$('board'),now=performance.now();
+ setTimeout(()=>aheadPlans.set(next,fallPlan(next,frame.state,s,{chain:frame.chain})),50);
+ if(!board||s.coinCells||s.fold||s.patches||isMarked(s)||next.events?.length)return;
+ const due=frame.indices.filter(i=>s.tiles[i]&&!s.tiles[i].p&&!prior.obstacles[i]&&!s.obstacles[i]&&!frame.created?.includes(i)&&!next.created?.includes(i)).map(i=>[i,now+hits.wait(i)+137]).sort((a,b)=>a[1]-b[1]);
+ const step=()=>{
+  if(onBoard!==shown||$('board')!==board)return;
+  const t=performance.now(),some=[];while(due.length&&some.length<14&&due[0][1]<=t)some.push(due.shift()[0]);
+  if(some.length){renderBoard(s,next,undefined,new Set(some));windFall(board,aheadPlans.get(next),s.n,some)}
+  if(due.length)setTimeout(step,Math.max(17,due[0][1]-t));
+ };
+ if(due.length)setTimeout(step,Math.max(17,due[0][1]-now));
 }
 function stir(s,frame){if(down?.early)for(const i of stirredBy(frame,s.tiles.length))down.stirred.add(i)}
 // One swipe made while a move still plays waits for its turn, the latest one. It is noted only if
@@ -1627,7 +1647,7 @@ async function attempt(a,b,tool=null){
     sound('swap');const over=animateSwap(a,b),next=res.frames[res.frames.indexOf(frame)+1];
     // The pieces are on their way, and there is time to work out the blast that follows.
     // The two change places a frame before it starts, when they have all but arrived.
-    if(next?.powerFX?.length){await sleep(50);plans.set(next,impactPlan(next,frame.state.n));await sleep(74);renderBoard(frame.state);await over}
+    if(next?.powerFX?.length){await sleep(50);plans.set(next,impactPlan(next,frame.state.n));if(bossMotion())makeReady(next.powerFX,gem);await sleep(74);renderBoard(frame.state);await over}
     else{await over;renderBoard(frame.state)}
     continue
    }
@@ -1637,28 +1657,31 @@ async function attempt(a,b,tool=null){
      if(frame.powerFX.some(e=>e.combined)){comboText(comboName(frame.powerFX),' pw-banner');pal('power');$('boardShell')?.classList.add('combo-board')}
      buzz(frame.powerFX.some(p=>p.combined)?[35,25,70]:30);const plan=plans.get(frame)||impactPlan(frame,prior.n);music.powers(frame.powerFX,bossMotion(),plan);
      // Back at the first hit. Each piece bursts at its own, and the board falls after the last.
-     sweepPoints($('boardShell'));{const going=playPowers(frame.powerFX,$('board'),$('boardShell'),gem,bossMotion(),plan);react.blast(frame,prior,plan);hits=frame.hits=await going}
+     sweepPoints($('boardShell'));{const going=playPowers(frame.powerFX,$('board'),$('boardShell'),gem,bossMotion(),plan);{const t=performance.now();setTimeout(()=>react.blast(frame,prior,plan,performance.now()-t),17)}hits=frame.hits=await going}
     }
+    // When the pieces above fall at once, the board with the holes would never be seen. The fall
+    // is still worked out from it.
+    const after=res.frames[res.frames.indexOf(frame)+1],straight=!done&&!frame.events?.length&&!wasHit(prior,frame.state)&&after?.kind==='fall';
     // What flies to the counters waits for its own piece to burst, so it is prepared after the burst has been drawn.
     const soon=(ms,go)=>setTimeout(()=>$('board')&&go(),hits?ms:16);
     if(frame.coinValue)soon(33,()=>flyCoins(frame));
     if(frame.purse)soon(33,()=>fillPurse(frame));if(frame.itemCount)soon(50,()=>fillItems(frame));if(frame.gilded&&benefitNote&&keepGold(frame,prior,benefitNote))goldSaid=true;
-    show();if(frame.indices.length)music.match(frame,prior);
+    show();if(straight&&hits)layAhead(frame,after,prior,hits);if(frame.indices.length)music.match(frame,prior);
     if(frame.removedObstacles?.length)sound('break');if(frame.chain>1&&!frame.encore){music.intensify(frame.chain);combo(frame.chain);if(frame.chain>2)pal('chain',frame.chain)}react.wave(frame);
     if(hits)await sleep(hits.wait());
     popPoints(frame,prior,$('boardShell'),bossMotion(),spotOf($('board'),$('boardShell')));
     // The counters a moment before the board, not both in one frame.
     const beat=bossMotion()?20:0;
     await sleep((hits?AFTER:160*quick(frame.chain))-beat);$('boardShell')?.classList.remove('combo-board');renderHUD(frame.state);if(beat)await sleep(beat);
-    // When the pieces above fall at once, the board with the holes would never be seen. The fall
-    // is still worked out from it.
-    const straight=!done&&!frame.events?.length&&!wasHit(prior,frame.state)&&res.frames[res.frames.indexOf(frame)+1]?.kind==='fall';
     if(straight){onBoard={state:frame.state,frame,at:performance.now()};stir(frame.state,frame)}else renderBoard(frame.state,frame);handOver($('boardShell'));if(done)await goalDone(done);showTerrainEvents(frame.events);
     if(wasHit(prior,frame.state))flinch(frame.state,bossMotion());
     if(frame.events?.some(e=>e.type==='unfold'))await sleep(480);continue
    }
    if(frame.kind==='mechanic'&&frame.events?.some(e=>e.type==='current'))await animateCurrent(frame.events.find(e=>e.type==='current').indices);
-   renderBoard(frame.state,frame);renderHUD(frame.state);show();if(done)await goalDone(done);showTerrainEvents(frame.events);
+   renderBoard(frame.state,frame);
+   // A plain fall changes nothing up there that could not wait for the next frame.
+   if(frame.kind==='fall'&&!done&&!frame.events?.length&&bossMotion())setTimeout(()=>{if(onBoard?.frame===frame)renderHUD(frame.state)},17);else renderHUD(frame.state);
+   show();if(done)await goalDone(done);showTerrainEvents(frame.events);
    if(frame.kind==='fall')await sleep(afterFall(frame,next.status==='playing'&&frame===res.frames.at(-1),onBoard.drops?.land));
    if(frame.kind==='mechanic'){
     const turned=frame.events?.some(e=>e.type==='phase');

@@ -141,7 +141,22 @@ function touched(board){
  return cell=>w.cells.has(cell);
 }
 const asWritten=src=>{const box=document.createElement('template');box.innerHTML=src;return box.content.firstElementChild.outerHTML};
+// Cells for a board that is still to come, in places that look empty until then. Their pieces stay unseen
+// until the board itself is painted.
+const unseen=new WeakMap();
+export function paintAhead(board,cells,list){
+ const old=drawn.get(board),all=board.children;if(!old||old.length!==cells.length||all.length!==cells.length)return;
+ const box=document.createElement('template');box.innerHTML=list.map(i=>cells[i]).join('');
+ const made=[...box.content.children],was=list.map(i=>all[i]),held=unseen.get(board)||[];
+ list.forEach((i,k)=>{
+  old[i]={src:cells[i],out:null,fresh:false};
+  const focus=document.activeElement===was[k];made[k].tabIndex=was[k].tabIndex;was[k].replaceWith(made[k]);if(focus)made[k].focus({preventScroll:true});
+ });
+ for(const el of made){const a=el.querySelector('.piece')?.animate([{opacity:0},{opacity:0}],{duration:1,fill:'both'});if(a)held.push(a)}
+ unseen.set(board,held);
+}
 export function paintCells(board,cells,fresh=()=>false){
+ for(const a of unseen.get(board)||[])a.cancel();unseen.delete(board);
  const old=drawn.get(board),all=board.children,keep=old&&old.length===cells.length&&all.length===cells.length;
  if(!keep){
   board.innerHTML=cells.join('');touched(board);

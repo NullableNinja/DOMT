@@ -89,30 +89,46 @@ function release(){clearTimeout(rest);for(const t of trays)clearTimeout(t);trays
 // A value that only has to stay put for a while. Finished at once, so it costs nothing per frame.
 const hold=(el,set)=>{const a=el.animate([set,set],{duration:1,fill:'both'});holds.push(a);return a};
 const GRAVITY='cubic-bezier(.333,0,.667,.333)';
+// Everything one piece does on its way down.
+function drop(board,plan,n,p,d,piece){
+ const cell=piece.parentElement,side=plan.dir==='left'||plan.dir==='right',way=plan.lift?-1:1;
+ const soft=Math.min(1,.55+d.rows*.15),long=1+.06*soft,flat=1-.1*soft,down=5*soft*way;
+ const squash=side?'translate('+down+'%,0) scale('+flat+','+long+')':'translate(0,'+down+'%) scale('+long+','+flat+')';
+ const whole=d.time+plan.settle;
+ const fall=piece.animate([
+  {transform:'translate('+(d.x*p).toFixed(1)+'px,'+(d.y*p).toFixed(1)+'px) scale('+(d.gate?.2:1)+')',easing:GRAVITY},
+  {transform:'translate(0,0) scale(1)',offset:d.time/whole,easing:'ease-out'},
+  {transform:squash,offset:(d.time+plan.settle*.4)/whole,easing:'ease-in-out'},
+  {transform:'translate(0,0) scale(1)'}
+ ],{duration:whole,delay:d.delay,fill:'backwards',id:'fall'});
+ // Cells lie in reading order. Against it, a piece would pass below its neighbors, so the order is turned around.
+ if(plan.lift||d.y>0||d.x>0)hold(cell,{zIndex:n+1-(side?d.i%n:Math.floor(d.i/n))});
+ if(d.under!==undefined){
+  const cut='-'+(d.under*p+3).toFixed(1)+'px',free='-999px';
+  hold(cell,{clipPath:'inset('+[['down',cut],['left',free],['up',cut],['right',free]].map(([k])=>k===plan.dir?cut:free).join(' ')+')'});
+ }
+ return fall;
+}
+// Pieces that are in their place already, unseen, get their fall ahead of time. It waits at its start,
+// and letting go of forty of them takes a third of the time that setting them up does.
+export function windFall(board,plan,n,list){
+ const p=plan&&typeof board?.animate==='function'?measure(board,n):0;if(!p)return;
+ const own=holds;holds=plan.holds??=[];plan.wound??=new Map();
+ for(const i of list){
+  const d=plan.by.get(i),piece=board.children[i]?.querySelector(':scope>.piece');if(!d||!piece)continue;
+  const fall=drop(board,plan,n,p,d,piece);fall.pause();plan.wound.set(piece,fall);
+ }
+ holds=own;
+}
 export function playFall(board,plan,n){
  release();if(!plan||typeof board?.animate!=='function')return;
  const p=measure(board,n);if(!p)return;
- board.classList.add('fl-on');
- const side=plan.dir==='left'||plan.dir==='right',way=plan.lift?-1:1;
+ board.classList.add('fl-on');holds.push(...plan.holds||[]);
  for(const d of plan.list){
   const cell=board.children[d.i],piece=cell?.querySelector(':scope>.piece');if(!piece)continue;
-  const soft=Math.min(1,.55+d.rows*.15),long=1+.06*soft,flat=1-.1*soft,down=5*soft*way;
-  const squash=side?'translate('+down+'%,0) scale('+flat+','+long+')':'translate(0,'+down+'%) scale('+long+','+flat+')';
-  const whole=d.time+plan.settle;
-  piece.animate([
-   {transform:'translate('+(d.x*p).toFixed(1)+'px,'+(d.y*p).toFixed(1)+'px) scale('+(d.gate?.2:1)+')',easing:GRAVITY},
-   {transform:'translate(0,0) scale(1)',offset:d.time/whole,easing:'ease-out'},
-   {transform:squash,offset:(d.time+plan.settle*.4)/whole,easing:'ease-in-out'},
-   {transform:'translate(0,0) scale(1)'}
-  ],{duration:whole,delay:d.delay,fill:'backwards',id:'fall'});
+  const wound=plan.wound?.get(piece);if(wound)wound.play();else drop(board,plan,n,p,d,piece);
   // The dark tray under a power arrives with the power, not before it.
   if(cell.classList.contains('special-slot')){const a=hold(cell,{background:'var(--pp-cell,#47364f)',borderColor:'#0000',boxShadow:'none'});trays.push(setTimeout(()=>a.cancel(),d.end))}
-  // Cells lie in reading order. Against it, a piece would pass below its neighbors, so the order is turned around.
-  if(plan.lift||d.y>0||d.x>0)hold(cell,{zIndex:n+1-(side?d.i%n:Math.floor(d.i/n))});
-  if(d.under!==undefined){
-   const cut='-'+(d.under*p+3).toFixed(1)+'px',free='-999px';
-   hold(cell,{clipPath:'inset('+[['down',cut],['left',free],['up',cut],['right',free]].map(([k])=>k===plan.dir?cut:free).join(' ')+')'});
-  }
  }
  rest=setTimeout(release,plan.land+plan.settle+60);
 }
