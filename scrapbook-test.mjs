@@ -20,6 +20,9 @@ assert.doesNotMatch(page,/undefined|NaN|null/);assert.equal(scrapNote(s),'2 favo
 for(const k of ['fav-0','fav-012','fav-400','fav--1','fav-1.5','fav-__proto__','fav-<b>'])assert.ok(!okFavorite(s,k),k);
 {const t={...s,seen:{'fav-9999':true,'fav-x':true,'fav-3':true}};tidyFavorites(t);assert.deepEqual(Object.keys(t.seen),['fav-3'])}
 assert.ok(keepsFavorites(s,{...s,seen:{'fav-7':true}}));assert.ok(!keepsFavorites(s,{...s,seen:{}}));assert.ok(keepsFavorites({seen:{}},{}));
+// Its name is never written down, not even for a save from before the schedule: older versions refuse it.
+{const {prepSchedule,isOpen}=await import('./dist/schedule.mjs');
+ for(const highest of [1,4,48,200,9000])for(const schedule of [undefined,{open:{}},{bad:1}]){const t={highest,stars:{},seen:{}};if(schedule)t.schedule=structuredClone(schedule);prepSchedule(t);assert.ok(!('scrapbook' in t.schedule.open),'level '+highest);assert.equal(isOpen(t,'scrapbook'),highest>=160)}}
 // The heart comes with the book, at level 160.
 assert.equal(levelHeart({...s,highest:159,seen:{},schedule:{open:{hq:1}}},3),'');assert.match(levelHeart({...s,highest:159,schedule:{open:{hq:1}}},3),/fv-heart/,'whoever has hearts keeps them');assert.match(levelHeart({...s,highest:160,seen:{},schedule:{open:{}}},3),/fv-heart/);assert.match(stopCard({...s,benefits:{}},12,()=>''),/fv-heart[^>]*aria-pressed="true" aria-label="Favorite level 12"/);
 assert.equal(tabOf('scrapbook'),'hq');
