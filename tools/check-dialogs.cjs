@@ -47,6 +47,8 @@ const pets={own:{tack:200,crumple:200},looks:{},wins:{tack:4},on:'tack'};
 // A dialog no button leads to any more, opened with the very words of app.mjs.
 const words=(said,b)=>{const line=source.split('\n').find(l=>l.includes(said))||'',from=line.indexOf("modal('<h2>"+said);return from<0?'throw new Error("gone from app.mjs")':'const b='+JSON.stringify(b)+';'+line.slice(from).replace(/break;.*$/,'')};
 const CARD=n=>'document.querySelectorAll("#main [data-action=ware]")['+n+'].click();';
+// The lines here go back to earlier levels by hand. The vault has to allow that, or its warning lies over the next sheets.
+const KEEP=fs.readFileSync(path.join(DIST,'safekeep.mjs'),'utf8').replace(/if\(!explicit&&level\(s\)<level\(old\)\)[^\n]*/,'');
 // [group, level, save, [[name, line to run], ...]]
 const LOOKS=[
  ['menus',136,{pets,coins:9000},[
@@ -91,7 +93,7 @@ const LOOKS=[
  ['lost',248,{coins:4100,streak:6,highest:248},[
   ['loss',level(248)+';'+end(false)],['loss-story',level(248)+';'+story(1,6)+end(false)],['loss-rank',level(248)+';'+story(0,99)+end(false)],['more-moves',level(248)+';'+end(false)+act('more-moves')],['loss-gift',level(248)+';save.benefits.help.level=248;save.benefits.help.losses=1;'+end(false)],['loss-gift-5',level(248)+';save.benefits.help.level=248;save.benefits.help.losses=4;'+end(false)],['loss-again',level(248)+';state().boughtMoves=5;'+end(false)],['loss-poor',level(248)+';save.coins=10;'+end(false)],['loss-more','save.coins=4100;save.streak=12;'+level(248)+';state().boughtMoves=10;'+end(false)+act('more-help')],['loss-boss','save.highest=250;'+level(250)+';'+end(false)],['bring-from-loss','save.highest=248;'+level(248)+';'+end(false)+'bring.act("bring",{})']]],
  ['won',98,{coins:4100,streak:9,pets:{...pets,wins:{tack:4}}},[
-  ['win',level(98)+';'+end(true)],['win-story','save.highest=98;'+level(98)+';'+story(1,20)+end(true)],['win-purse','save.highest=97;delete save.stars[97];'+level(97)+';'+end(true,'s.purse=12;')],['win-replay',level(92,'replay')+';'+end(true)],['win-practice',level(92,'trial')+';'+end(true)],['win-row-99','save.highest=99;save.streak=99;save.stats.row=99;'+level(99)+';'+end(true)],['win-row-gone','save.highest=98;delete save.stars[98];save.streak=0;'+level(98)+';'+end(true)]]],
+  ['win',level(98)+';'+end(true)],['win-bar','save.highest=98;'+level(98)+';'+story(2,3)+end(true)],['win-bar-full','save.highest=98;delete save.stars[98];'+level(98)+';'+story(2,40)+end(true)],['win-bar-late','save.highest=304;'+level(304)+';'+story(4,3)+end(true)+'save.highest=98;'],['win-story','save.highest=98;'+level(98)+';'+story(1,20)+end(true)],['win-purse','save.highest=97;delete save.stars[97];'+level(97)+';'+end(true,'s.purse=12;')],['win-replay',level(92,'replay')+';'+end(true)],['win-practice',level(92,'trial')+';'+end(true)],['win-row-99','save.highest=99;save.streak=99;save.stats.row=99;'+level(99)+';'+end(true)],['win-row-gone','save.highest=98;delete save.stars[98];save.streak=0;'+level(98)+';'+end(true)]]],
  ['won-boss',250,{coins:4100,streak:9,pets:{...pets,wins:{tack:9}}},[
   ['boss-win',level(250)+';'+story(0,99)+end(true,'s.purse=9;')],['world','save.journey.status="won";$("modal").hidden=true;offerWorld()','same'],['world-later',act('ft-later'),'same'],['boss-replay',level(240,'replay')+';'+end(true)]]],
  ['won-early',20,{coins:400,streak:5},[
@@ -204,7 +206,7 @@ function mapFrame(){
  return out;
 }
 (async()=>{
- const server=http.createServer((q,r)=>{const u=decodeURIComponent(q.url.split('?')[0].slice(1))||'index.html',send=(b)=>{r.writeHead(200,{'content-type':TYPE[u.split('.').pop()]||'text/plain','cache-control':'max-age=600'});r.end(b)};if(u==='app.mjs')return send(APP);fs.readFile(path.join(DIST,u),(e,b)=>{if(e){r.writeHead(404);return r.end()}send(b)})});
+ const server=http.createServer((q,r)=>{const u=decodeURIComponent(q.url.split('?')[0].slice(1))||'index.html',send=(b)=>{r.writeHead(200,{'content-type':TYPE[u.split('.').pop()]||'text/plain','cache-control':'max-age=600'});r.end(b)};if(u==='app.mjs')return send(APP);if(u==='safekeep.mjs')return send(KEEP);fs.readFile(path.join(DIST,u),(e,b)=>{if(e){r.writeHead(404);return r.end()}send(b)})});
  await new Promise(ok=>server.listen(0,'127.0.0.1',ok));const URL='http://127.0.0.1:'+server.address().port+'/';
  const only=arg('only'),[k,of]=(arg('part')||'1/1').split('/').map(Number);
  let looks=LOOKS.map(x=>[...x]);
