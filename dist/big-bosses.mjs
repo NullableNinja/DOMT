@@ -24,14 +24,16 @@ export const BIG={
   says:'He spits three rolls of bubble wrap down one column.',then:'He cuts the board in half. Match beside the stitches.',short:'Bubble wrap',
   sheet:{shape:'tall-stacks',bossHP:327,moves:16}},
  250:{throws:[all('ink',1),all('ink',2)],marks:['near'],beat:[1,1],twist:'',
-  says:'It never closes: one ink blot lands after every single move.',then:'Now two blots land after every move.',short:'Ink',
+  says:'It never closes: from your second move on, an ink blot lands after every move.',then:'Now two blots land after every move.',short:'Ink',
   sheet:{shape:'ticket',bossHP:420,moves:15}},
  300:{throws:[all('frost',2),all('frost',3)],marks:['row','corners','powers','column'],beat:[3,2],twist:'',
   says:'He borrows every trick in the building, so each frosty strike aims in a new way.',then:'Three cold paws at once.',short:'Frost',
   sheet:{shape:'crown',bossHP:460,moves:18}},
- 400:{throws:[all('frost',2),all('frost',2)],marks:['opposite'],beat:[3,2],twist:'',
-  says:'He books everything twice: frost in two opposite corners.',then:'Now he books every second move.',short:'Frost, twice',
-  sheet:{shape:'butterfold',recipe:'s-plane-spotting',extra:'',set:{copier:2,cache:2},bossHP:399,moves:17}},
+ 400:{throws:[all('frost',2),all('frost',2)],marks:['inner'],beat:[3,2],twist:'',
+  says:'He books everything twice: two frosty corners, and double damage if you block one.',then:'Now he books every second move.',short:'Frost, twice',
+  sheet:{shape:'butterfold',recipe:'s-plane-spotting',extra:'',set:{copier:2,cache:2},bossHP:450,moves:17},
+  // Fights from 2.9.4 had this much health. They go on as they began.
+  was:{hp:399,marks:['opposite'],says:'He books everything twice: frost in two opposite corners.'}},
  500:{throws:[all('crate',3),all('crate',3)],marks:['column'],beat:[4,3],twist:'',
   says:'He jams a column with three crates, but only every fourth move.',then:'Now the jam comes every third move.',short:'Paper jam',
   sheet:{shape:'binding-press',bossHP:520,moves:18}},
@@ -56,7 +58,7 @@ const half=s=>s.phase===2?1:0;
 export const tacticOf=p=>({hazard:p.throws[0][0],late:[...p.throws[1],...p.throws[0]].find(x=>x!==p.throws[0][0])||p.throws[0][0],twist:p.twist});
 export function bigBoss(s){
  const p=s.boss!=null&&s.aims?BIG[s.level]:null,t=s.tactic;if(!p||s.shape!==p.sheet.shape||!t)return null;
- const own=tacticOf(p);return own.hazard===t.hazard&&own.late===t.late&&own.twist===t.twist?p:null;
+ const own=tacticOf(p);return own.hazard===t.hazard&&own.late===t.late&&own.twist===t.twist?p.was?.hp===s.maxHP?{...p,...p.was}:p:null;
 }
 export const beatOf=s=>(bigBoss(s)?.beat||[3,2])[half(s)];
 // One thing for each mark of the next strike, or null for everybody else.

@@ -9,3 +9,16 @@ html[data-theme] #toast.on-desk{box-shadow:0 3px 0 #cdb787,0 8px 14px #0e071380}
 /* Nobody hops for joy over a lost level. One small sigh. */
 @media(prefers-reduced-motion:no-preference){html:not(.still) #modal .loss .dk-said>:is(.creature,.sb-pip){animation:gl-sigh .9s .9s ease-in-out;transform-origin:50% 95%}}
 @keyframes gl-sigh{35%{transform:scale(.97,1.05)}70%{transform:scale(1.04,.93)}}
+
+/* On the sign with the level, see quiet.mjs. */
+#toast.on-desk.small{padding:4px 9px 2px;font-size:13px;line-height:1.12;border-radius:7px}.large #toast.on-desk.small{font-size:14px}
+.dk>.mk-note.small{padding:4px 8px 2px;font-size:13px;white-space:normal;text-align:center}
+.dg-slip.on-sign{top:3px;min-width:0;padding:6px 12px}.dg-slip.on-sign small{display:none}.dg-slip.on-sign p{margin:0}
+.dg-slip.on-sign.small{padding:2px 9px;font-size:13px;line-height:1.1}.dg-slip.on-sign.small i{width:20px;height:20px}
+/* The news about packing stands beside its button, not on the score. */
+.br-tip{text-wrap:balance}
+@media(max-aspect-ratio:1/1){
+.br-tip{right:calc(100% + 13px);bottom:auto;top:50%;translate:0 -50%;max-width:min(210px,46vw)}
+.br-tip::after{right:-9px;bottom:calc(50% - 8px);width:10px;height:16px;clip-path:polygon(0 0,100% 50%,0 100%)}.br-tip::before{content:none}
+}
+@media(max-width:350px){.large .br-tip{max-width:112px;padding:6px 9px 4px;font-size:15px;line-height:1.1}}

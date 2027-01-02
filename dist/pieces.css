@@ -142,8 +142,9 @@ html:not(.large) :is(.dk-open,.dk-shut){display:none}
 @media(max-height:620px){.dk-hired .creature.boss-art{width:50px;height:50px}.dk-hired:has(.boss-art):not(:has(+.dk-story)){min-height:53px}}
 @media(min-aspect-ratio:1/1) and (max-height:520px){#app .dk .dk-hud .boss-title{white-space:normal;text-wrap:balance}}
 /* The map in large mode: bigger numbers, stars and signs. The road and the spacing stay. */
-.large .mp-stop:not(.now,.boss){--z:clamp(49px,calc(var(--w)*.14),66px)}
-.large .mp-stop:not(.now,.boss) b{font-size:23px}.large .mp-stop.d4:not(.now,.boss) b{font-size:20px}.large .mp-stop.d5:not(.now,.boss) b{font-size:17px}
+.large .mp-stop:not(.now,.boss,.side){--z:clamp(49px,calc(var(--w)*.14),66px)}
+.large .mp-stop:not(.now,.boss,.side) b{font-size:23px}.large .mp-stop.d4:not(.now,.boss) b{font-size:20px}.large .mp-stop.d5:not(.now,.boss) b{font-size:17px}
+.large .mp-stop.side .bs-name{font-size:16px}
 .large .mp-stop:not(.boss) small{font-size:14px}.large .mp-stop.boss b{font-size:20px}
 .large .mp-plate small,.large .mp-plate .mp-wait{font-size:16px}.large .mp-where b{font-size:20px}.large .hm .mp-back{font-size:20px}
 .large .hm-due b{font-size:20px}.large .hm-due small,.large .hm-hint{font-size:16px}.large .hm-slot .pc-slip b{font-size:17px}

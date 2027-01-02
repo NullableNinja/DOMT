@@ -16,6 +16,7 @@ import {trainPlans} from './dist/train-budgets.mjs';
 import {futureBoard,conceptHint,conceptStatus,afterConceptMove} from './dist/futures.mjs';
 import {describeGoals,scenarioName} from './dist/objectives.mjs';
 import {init,today,prepBoard,finishBoard,CHAPTERS} from './dist/progress.mjs';
+import {bossAt} from './dist/boss-order.mjs';
 import {BOSSES,REGIONS,VOLUMES,bossFor} from './dist/office.mjs';
 import {bands,summary} from './level-targets.mjs';
 import {kindOf} from './calibrate-train.mjs';
@@ -301,7 +302,7 @@ for(const [text,chapter] of lines){
 }
 for(let c=401;c<=500;c++){
  const level=c*10,s=makeLevel(level),boss=bossFor(s);
- assert.equal(boss.name,BOSSES[(c-1)%30].name);assert.equal(boss.defeat,CHAPTERS[c-1].end);
+ assert.equal(boss.name,BOSSES[bossAt(c*10)].name);assert.equal(boss.defeat,CHAPTERS[c-1].end);
  if(boss.rival)assert.ok(SCENES.some(x=>x.level===level&&boss.title.endsWith('Review '+x.title.match(/\d+/)[0])),'No review at '+level);
 }
 assert.ok(makeLevel(5000).finale&&!makeLevel(4990).finale);assert.match(CHAPTERS[449].end,/Case 4,500 filed/);assert.match(CHAPTERS[499].end,/Case 5,000 filed/);

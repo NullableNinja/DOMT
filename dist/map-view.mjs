@@ -32,7 +32,7 @@ function paint(el,w){
 
 export function mountMap(root,s,{draw,mate='',extras='',stands=[],calm=false,decor='',onWorld}={}){
  live?.stop();
- const $=q=>root.querySelector(q),box=$('.mp'),hold=$('.mp-storeys'),roof=$('.mp-roof'),pip=$('.mp-pip'),ground=$('.mp-ground'),tower=$('.mp-tower'),back=$('.mp-back'),pill=$('.mp-where'),front=$('.hm-front');
+ const $=q=>root.querySelector(q),box=$('.mp'),hold=$('.mp-storeys'),roof=$('.mp-roof'),pip=$('.mp-pip'),ground=$('.mp-ground'),tower=$('.mp-tower'),back=$('.mp-back'),pill=$('.mp-where'),bar=root.querySelector('.hm>.wb,.wb'),front=$('.hm-front');
  const place=placeOf(nextStop(s)),top=worldOf(s.highest),shown=new Map();
  let from=memory.place,was=memory.highest||s.highest;
  if(from==null||from>place||was>s.highest){from=place;was=s.highest}
@@ -50,10 +50,15 @@ export function mountMap(root,s,{draw,mate='',extras='',stands=[],calm=false,dec
  let H=0,P={top:0,bottom:0},pin=null;
  function layout(){
   const side=getComputedStyle(root).display==='grid';H=box.clientHeight;P={top:side?20:112,bottom:side?20:front.offsetHeight,bar:side?8:66};
-  pin=pill&&{right:pill.offsetLeft+pill.offsetWidth+4,bottom:pill.offsetTop+pill.offsetHeight+4};
+  // The bar of an event takes its own strip at the top.
+  if(bar){const low=(bar.offsetTop||0)+bar.offsetHeight+20;P.bar=low;P.top=Math.max(P.top,low)}
   // Edge to edge on every phone. On a wide screen the building is a column in the middle.
   W=box.clientWidth<=620&&H>=480||box.clientWidth<480?box.clientWidth:480;S=Math.round(W*1.5);
   roofH=Math.round(Math.max(230,H*.6));groundH=Math.max(70,P.bottom+44);
+  // The world button hangs on the left. Where a short screen has no room for it above the next stops, it goes
+  // to the other side if that is better.
+  const hang=east=>{root.classList.toggle('where-east',east);pin=pill&&{east,left:pill.offsetLeft-4,right:pill.offsetLeft+pill.offsetWidth+4,bottom:pill.offsetTop+pill.offsetHeight+4};return lack(place)};
+  const west=hang(false);if(pin&&west>0&&hang(true)>=west)hang(false);
   tower.style.cssText='--w:'+W+'px;--s:'+S+'px;--g:'+groundH+'px;--r:'+roofH+'px;--base:'+base+';width:'+W+'px;height:'+(roofH+n*S+groundH)+'px';
   stand(from);
  }
@@ -62,11 +67,15 @@ export function mountMap(root,s,{draw,mate='',extras='',stands=[],calm=false,dec
  const scrollFor=u=>roofH+n*S-(u-base)*S-eye();
  // Where the eye goes for the next stop: that one and the two after it stand clear of the buttons below
  // and of everything at the top, whatever shape the screen has.
- const view=p=>{
+ // `room` is how far the next stop can go down for it, and `lack` what is still missing then.
+ const wish=p=>{
   let need=0;const y=q=>eye()-(heightOf(q)-heightOf(p))*S,half=q=>{const k=q%PER;return k===BOSS?Math.max(76,Math.min(108,W*.235))/2+9:k===TOP||k===HALF?W*.11+4:(q===p?Math.max(60,Math.min(80,W*.172))+4:Math.max(45,Math.min(60,W*.128)))/2+6};
-  for(let q=p;q<p+3;q++){const left=SLOTS[q%PER][0]*W/100-half(q)<(pin?.right??0)-box.offsetLeft;need=Math.max(need,(left?pin.bottom:P.bar)+half(q)-y(q))}
-  return heightOf(p)+Math.min(need,H-P.bottom+14-half(p)-12-y(p))/S;
+  for(let q=p;q<p+3;q++){const x=SLOTS[q%PER][0]*W/100+box.offsetLeft,under=pin&&(pin.east?x+half(q)>pin.left:x-half(q)<pin.right);need=Math.max(need,(under?pin.bottom:P.bar)+half(q)-y(q))}
+   // Pip stands beside the stop and a little higher. He is no reason to hang the button elsewhere, only to look further up.
+  const a=pipAt(p),z=Math.max(70,Math.min(100,W*.215))/2,x=a.x*W/100+box.offsetLeft,under=pin&&(pin.east?x+z>pin.left:x-z<pin.right);
+  return {need,pip:(under?pin.bottom:P.bar)+z*.92-y(p)+(a.h-heightOf(p))*S,room:H-P.bottom+14-half(p)-12-y(p)};
  };
+ const lack=p=>{const {need,room}=wish(p);return need-room},view=p=>{const {need,pip,room}=wish(p);return heightOf(p)+Math.min(Math.max(need,pip),room)/S};
  // The scroll position is read once per scroll. Asking again in the middle of a build is slow.
  let Y=0;const heightNow=()=>base+(roofH+n*S-Y-eye())/S,goTo=y=>{box.scrollTop=Y=y};
  const clampTop=y=>Math.max(0,Math.min(roofH+n*S+groundH-H,y));
@@ -175,6 +184,8 @@ export function mountMap(root,s,{draw,mate='',extras='',stands=[],calm=false,dec
   e.preventDefault();focusPlace(...go);
  };
  const api=live={world:null,
+  // The level in the middle of the screen, or the next one while that is in view.
+  get near(){return api.world==null||api.world===worldAt(place)?s.highest:api.world*10+5},
   stop(){if(off)return;off=true;cancelAnimationFrame(run);cancelAnimationFrame(frame);clearTimeout(quiet);watch?.disconnect();size.disconnect();if(live===api)live=null},
   here(){scrollToU(view(place))},
   toWorld(w){w=Math.max(0,Math.min(top,w));const u=w===worldAt(place)?view(place):w+.45;if(w<base||w>=base+n){rebase(w);layout();put(u);return}scrollToU(u)},

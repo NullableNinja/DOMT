@@ -74,7 +74,7 @@ for(const skip of [false,true]){
   if(l>320&&l%10===1&&l%170>10){for(let k=l;k<l+10;k++)s.stars[k]=3;s.highest=l+10;l+=9;s.journey=null;continue}
   const line=nextLine(s),before={...s.boosts},stop=nextStop(s);s.journey=null;
   assert.equal(line==='',l===1,'Level '+l);assert(line.length<=52,line);
-  if(stop.kind==='bonus'){assert.match(line,/^Bonus case/);if(skip)skipStop(s);else(s.stamps??={})[stop.id]=1;const after=nextLine(s);assert(after&&after!==line);check(after)}
+  if(stop.kind==='bonus'){assert.match(line,stop.rush?/^Rush Hour next/:stop.rescue?/^Somebody needs/:/^Bonus case/);if(skip)skipStop(s);else(s.stamps??={})[stop.id]=1;const after=nextLine(s);assert(after&&after!==line);check(after)}
   else if(stop.kind==='payday'){assert.match(line,/^Payday next/);if(skip)skipStop(s);else s.paydays[stop.id]=0;check(nextLine(s))}
   else check(line);
   function check(line){
@@ -99,7 +99,7 @@ assert(!/free (S|C)/.test(nextLine(shut)));
 const twice=fresh();prepPath(twice);twice.highest=3;twice.stars={1:3,2:3};twice.milestones['0-3']=true;assert(!/Scissors/.test(nextLine(twice)));
 // Nothing hurries, and only the plain sentence is ever replaced.
 assert(!/only|hurry|don.t stop|last chance|\?/i.test([...used].join(' ')));
-assert.match(readFileSync(new URL('./dist/telling.mjs',import.meta.url),'utf8'),/tale\?idle\(tale\.html\):idle\(nextLine\(s\)\)/);
+assert.match(readFileSync(new URL('./dist/telling.mjs',import.meta.url),'utf8'),/tale&&!\(few&&tale\.rank\)\?idle\(tale\.html\):idle\(nextLine\(s\)\)/);
 console.log('What comes next held for',used.size,'kinds of line.');
 
 // The streak note: true of both choices, near the top, and never beside the price.

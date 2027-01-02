@@ -1,0 +1,19 @@
+/* Worlds past level 300: a picture cut from the map, and the six rooms in the light of their floor.
+   The values come from pictures.mjs and lights.mjs. */
+:root{--air-rain:repeating-linear-gradient(103deg,#dcecff00 0 15px,#dcecff2e 15px 16px,#dcecff00 16px 27px,#dcecff1f 27px 28px);
+ --air-snow:radial-gradient(circle at 20% 30%,#fff 0 1.8px,#fff0 2.4px) 0 0/89px 127px,radial-gradient(circle at 70% 60%,#ffffffb8 0 1.3px,#fff0 1.9px) 0 0/71px 97px,radial-gradient(circle at 45% 85%,#ffffff8f 0 2.3px,#fff0 3px) 0 0/137px 109px}
+/* ---- Pictures ---- */
+/* Behind the painting lies an office, for a phone without a network that never saw this floor. */
+:is(#app,#modal) .print.floor>.world{background:var(--pic) var(--left) calc((var(--mid) - var(--wide)*var(--h)/2)/(1440 - var(--wide)*var(--h))*100%)/var(--size) auto no-repeat,url(offices.webp) 0 0/auto 300%}
+.print[style*="--turn"]{scale:-1 1}
+/* Only the pieces that are done catch the light. The rest is still a gray print. */
+.print.relit>.world{--sheen:linear-gradient(var(--print-tone),var(--print-tone)),linear-gradient(var(--print-light),var(--print-light))}
+:is(#app,#modal) .print.relit>.world:not(.negative){background-blend-mode:color,multiply,normal,normal}
+:is(#app,#modal) .print.relit.floor>.world:not(.negative){background:var(--sheen),var(--pic) var(--left) calc((var(--mid) - var(--wide)*var(--h)/2)/(1440 - var(--wide)*var(--h))*100%)/var(--size) auto no-repeat,url(offices.webp) 0 0/auto 300%}
+:is(#app,#modal) .print.relit.story>.world:not(.negative){background:var(--sheen),url(worlds.webp) calc(var(--col)*100%) calc((var(--row)*66.667% + (66.667% - var(--h)*100%)*.62)/(2 - var(--h)))/200% auto no-repeat}
+:is(#app,#modal) .print.relit.office>.world:not(.negative){background:var(--sheen),url(offices.webp) calc((var(--col)*225%*var(--h) + (225%*var(--h) - 100%)/2)/(4.5*var(--h) - 1)) calc(var(--row)*50%)/auto 300% no-repeat}
+/* ---- Rooms ---- */
+[style*="--room-light"] :is(.dk-room,.hm-room,.dk-closed-room)::before,[style*="--room-light"]:is(.dk-room,.hm-room)::before{scale:var(--room-turn) 1;
+ background:linear-gradient(var(--room-tone),var(--room-tone)),linear-gradient(var(--room-light),var(--room-light)),url(offices.webp) var(--world-x) var(--world-y)/200% 300%;background-blend-mode:color,multiply,normal}
+[style*="--room-light"] :is(.dk-room,.hm-room,.dk-closed-room)::after,[style*="--room-light"]:is(.dk-room,.hm-room)::after{background:var(--room-air,none),var(--wash)}
+#modal [style*="--room-light"].brief-hero,#modal [style*="--room-light"].brief-hero.guardian{background:linear-gradient(100deg,#19152bfa,#21162dd4 50%,#1415281a),linear-gradient(var(--room-tone),var(--room-tone)),linear-gradient(var(--room-light),var(--room-light)),url(offices.webp) var(--world-x) var(--world-y)/205% 316%;background-blend-mode:normal,color,multiply,normal}

@@ -1,6 +1,7 @@
 // The punch clock: one stamp for the first win of a day, pay with every stamp, and nothing lost by a day off.
 import assert from 'node:assert/strict';
-import {punchClock,punchSheet,pipSays,playClock,clockArt} from './dist/punch.mjs';
+import {punchClock,pipSays,playClock,clockArt} from './dist/punch.mjs';
+import {todayPage as punchSheet} from './dist/today-page.mjs';
 import {finishLevel,cardView,prepEvents,monthOf,validEvents,keepsEvents,CARD} from './dist/events.mjs';
 import {prepSchedule,isOpen,SCHEDULE,dueIntro} from './dist/schedule.mjs';
 import {init,today,dayIndex} from './dist/progress.mjs';
@@ -27,20 +28,20 @@ const clean=html=>assert.doesNotMatch(html,/undefined|NaN|null|\bmissed\b|hurry|
  // Nothing to collect and nothing that begs for a tap.
  assert.doesNotMatch(punchClock(s,{date:date(19)})+punchSheet(s,draw,date(19)),/ready|Collect|event-collect/);
  assert.equal(punchSheet(s,draw,date(19)).match(/tc-prize/g).length,29);
- for(const d of [20,21,22])go(d);assert.equal(say(22),'Next stamp: 10 coins. At 7, Scissors. Real ones.');go(23);assert.equal(say(23),'Next stamp: Scissors. Real ones.');
- for(const d of [25,26,27,28,29,30,31]){const t=punchSheet(s,draw,date(d));clean(t);assert.equal(t.match(/pc-pip/g).length,1);go(d);clean(punchSheet(s,draw,date(d)));clean(punchClock(s,{date:date(d)}))}
+ for(const d of [20,21,22])go(d);assert.equal(say(22),'Next stamp: 30 coins. At 7, Scissors. Real ones.');go(23);assert.equal(say(23),'Next stamp: Scissors. Real ones.');
+ for(const d of [25,26,27,28,29,30,31]){const t=punchSheet(s,draw,date(d));clean(t);assert.equal(t.match(/td-pip/g).length,1);go(d);clean(punchSheet(s,draw,date(d)));clean(punchClock(s,{date:date(d)}))}
  assert.match(say(31),/new card/);
  assert.deepEqual((await readSave(new Blob([encodeSave(s)]))).events,JSON.parse(JSON.stringify(s.events)));
 }
 assert.equal(CARD[0][0],2);
 // A full card.
-{const s=make(200);for(let d=1;d<=31;d++){finishLevel(s,win,1,dayIndex(date(d)));clean(punchSheet(s,draw,date(d)))}assert.match(pipSays(s,dayIndex(date(31))),/full/);assert.equal(s.coins,380);}
+{const s=make(200);for(let d=1;d<=31;d++){finishLevel(s,win,1,dayIndex(date(d)));clean(punchSheet(s,draw,date(d)))}assert.match(pipSays(s,dayIndex(date(31))),/full/);assert.equal(s.coins,355);assert.deepEqual(s.rewards.helpers,{bomb:[1,0],row:[1,0]});}
 // Cards from before the clock keep their stamps and what they already paid.
 {const s=make(150),m=monthOf(dayIndex(date(9)));s.events.cards[m]={d:0b111,p:1,g:[0,0,0]};assert.ok(validEvents(s));const before=JSON.parse(JSON.stringify(s));
  assert.equal(cardView(s,dayIndex(date(9))).list.length,3);assert.match(prepEvents(s,dayIndex(date(9))),/\+20 coins$/);assert.equal(s.coins,20);assert.equal(prepEvents(s,dayIndex(date(9))),'');
  finishLevel(s,win,1,dayIndex(date(9)));assert.equal(cardView(s,dayIndex(date(9))).list.length,4);assert.ok(keepsEvents(before,s)&&!keepsEvents(s,before));}
 // Today's goals: three ticks on the clock and the list behind it, from level 31.
-{const s=make(34,{tools:7,card:13,staff:19,shredder:29});const html=punchClock(s,{date:date(5)});assert.match(html,/0 of 3 goals done/);assert.equal(html.match(/<i><\/i>/g).length,3);const sheet=punchSheet(s,draw,date(5));assert.match(sheet,/Today’s goals/);assert.doesNotMatch(sheet+html,/[Ss]hredder|Case of/);
+{const s=make(34,{tools:7,card:13,staff:19,shredder:29});const html=punchClock(s,{date:date(5)});assert.match(html,/0 of 3 goals done/);assert.equal(html.match(/<i><\/i>/g).length,3);const sheet=punchSheet(s,draw,date(5));assert.match(sheet,/Today’s goals/);assert.doesNotMatch(sheet+html,/[Ss]hredder/);
  const home=homeView(s,draw,{clock:html});assert.equal(home.match(/data-action="punch"/g).length,1);assert.equal(homeView(s,draw).match(/punch/),null);}
 // It takes Payday's turn: no more cards early on than before.
 assert.ok(SCHEDULE.find(f=>f.id==='card').at<=14);

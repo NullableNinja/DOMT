@@ -398,7 +398,7 @@ level,kind,rules,moves,plays,win_percent,median_moves_left,left_share_percent,cl
 397,rest,,13,200,89.5,4,26.7,37.4,48.5,88.0,0.0,0.0,13.3
 398,show,cache copier crate spotlight seams,16,200,91.5,5,27.8,27.3,57.0,85.0,5.0,5.0,14.3
 399,peak,crate copier current,14,200,74.0,3,18.8,54.7,67.0,58.0,0.0,0.0,11.5
-400,boss,cache copier frost,17,400,82.5,3,15.8,51.2,75.4,,,,
+400,boss,cache copier frost,17,400,89.5,5,26.3,23.2,66.0,,,,
 401,opener,frost,15,200,94.5,6,35.3,22.2,48.8,76.0,4.5,6.0,35.0
 402,build,mailbox bubble,15,200,95.0,4,23.5,30.5,56.6,84.0,0.0,0.0,12.1
 403,build,ink safe,22,200,90.5,6,25.0,27.1,85.3,76.0,2.0,2.0,16.7

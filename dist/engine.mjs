@@ -1,7 +1,7 @@
 import {attachFastener,hitFastener} from './fasteners.mjs';
 import {isMarked,ruleBook,attachMarks,settleMarks,startMarks,swapMarks,hitMarks,riders,landMarks,advanceMarks,stampMarks,workMarks,slidesIn,isMill,rollPath,markAims,markProgress,hintBoard} from './rulebook.mjs';
 // Pure deterministic puzzle engine. Browser-independent.
-import {bossPlan,setList} from './curriculum.mjs';
+import {recast,bossPlan,setList} from './curriculum.mjs';
 import {arrange} from './scenes.mjs';
 import {chooseMarks,reachable,styleFor,blockDamage} from './boss-aim.mjs';
 import {bigBoss,beatOf,throwsOf} from './big-bosses.mjs';
@@ -80,6 +80,7 @@ export const FOLDS={
  fusion:{name:'Origami Fusion',rule:'Combine two powers, however far apart they are.'}
 };
 import {BOSSES,REGIONS} from './office.mjs';
+import {bossAt,actsAs} from './boss-order.mjs';
 export {BOSSES,REGIONS};
 const clone=x=>JSON.parse(JSON.stringify(x));
 export const copy=clone;
@@ -93,6 +94,9 @@ export const isSolid=(s,i)=>!!(s.schema>=2&&OBSTACLES[s.obstacles?.[i]?.type]?.s
 const locked=(s,i)=>['glue','staple','frost','tape','lanyard'].includes(s.obstacles?.[i]?.type);
 const seamBetween=(s,a,b)=>s.seams?.some(e=>e.hp>0&&((e.a===a&&e.b===b)||(e.b===a&&e.a===b)));
 export const blockedSwap=(s,a,b)=>locked(s,a)||locked(s,b)||seamBetween(s,a,b);
+// Rescue (rescue.mjs): nothing falls in from above, and a space that ran empty closes for good.
+export const TIMED=1800,UNTIMED=9036;
+export const runsDry=s=>!!s?.bonus&&(s.initialMoves===TIMED||s.initialMoves===UNTIMED);
 const occupiable=(s,i)=>s.mask[i]&&!isSolid(s,i);
 const isColor=(s,i,c)=>c>=0&&i>=0&&s.mask[i]&&s.tiles[i]&&s.tiles[i].c===c&&s.tiles[i].p!=='prism';
 export function findMatches(s){
@@ -176,6 +180,8 @@ function freshBoard(s){
  if(i>=0&&!findMatches(s).length){s.tiles[i].p='plane';return}
  throw Error('Unable to generate board');
 }
+// Pieces for a board that somebody drew, see maker.mjs. Throws if it has no room for any.
+export function dealBoard(s){freshBoard(s);return s}
 const goal=(s,kind,total,extra={})=>{if(total>0)s.goals.push({kind,total,done:0,...extra})};
 const active=s=>s.mask.map((ok,i)=>ok?i:-1).filter(i=>i>=0);
 const reserve=(s,i)=>s.reserved.includes(i)||!!s.obstacles[i];
@@ -313,6 +319,7 @@ export function makeLevel(level,variant=0,options={}){
   s.moves=page?.moves||36;
   // Extra health and moves that keep each boss as hard as it was before the marks. See tune-bosses.mjs.
   if(s.aims&&options.tune!==false&&(!variant||variant>=REDEAL)){const [hp,more]=options.tune||bossTune(level,s.maxHP,s.moves);s.maxHP=s.bossHP=Math.max(40,s.maxHP+hp);s.moves+=more}
+  if(journey&&!options.deal&&!options.overtime)recast(s,bossAt(level));
  }
  else{
   let obstacleCount=s.obstacles.filter(o=>o?.goal).length;
@@ -342,6 +349,8 @@ export function makeLevel(level,variant=0,options={}){
   const spot=active(s).filter(i=>s.tiles[i]&&!s.tiles[i].cargo&&!s.tiles[i].p&&!s.obstacles[i]).sort((a,b)=>dist(a)-dist(b))[0];
   if(spot!=null)s.tiles[spot].p=gift;
  }
+ // The first swipe of level 2 makes an Airplane out of what the level asks for: Water and Flame trade places.
+ if(page&&variant===0&&level===2)for(const t of s.tiles)if(t?.c<2)t.c=1-t.c;
  if(page&&variant===0&&[1,2,6,7].includes(level))s.opening={
   1:{a:14,b:20,power:'row'},2:{a:36,b:37,power:'plane'},6:{a:27,b:35,power:'prism'},7:{a:16,b:17,power:'bomb'}
  }[level];
@@ -649,6 +658,7 @@ function refill(s,compressedRow,back=null){
  let falling=[],dir=s.gravity?.dir||'down',[dy,dx]={down:[1,0],up:[-1,0],left:[0,-1],right:[0,1]}[dir]||[1,0];
  for(let i=0;i<s.tiles.length;i++){
   if(!occupiable(s,i)){s.tiles[i]=null;continue}
+  if(!s.tiles[i]&&runsDry(s)){s.mask[i]=false;continue}
   if(!s.tiles[i]){s.tiles[i]=tile(s);falling.push({i,d:2,dr:2*dy,dc:2*dx});continue}
   let from=orig.get(s.tiles[i]);if(from===undefined)falling.push({i,d:2,dr:2*dy,dc:2*dx});else if(from!==i){let [ar,ac]=coords(s,from),[br,bc]=coords(s,i);falling.push({i,d:Math.max(Math.abs(br-ar),Math.abs(bc-ac)),dr:br-ar,dc:bc-ac})}
  }
@@ -777,7 +787,8 @@ function groupsToResolution(s,groups,prefer=[]){
 // resets, giving the player a full two moves to plan before the next strike.
 export function guardianClock(s){
  const period=beatOf(s),elapsed=Math.max(0,s.turn-(s.phaseTurn||0));
- return {period,remaining:period-elapsed%period};
+ // Who strikes after every move takes one breath at the start and at half health: nothing is marked yet.
+ return {period,remaining:period-elapsed%period+(period===1&&!elapsed?1:0)};
 }
 const plan=s=>bossPlan(s.boss,s.finale,s.tactic);
 const SIDEWAYS='Pieces start to fall sideways.',STITCHES='A row of stitches appears. Match beside it to open it.';
@@ -787,7 +798,7 @@ export function phaseRule(s){
  if(s.tactic){
   const {hazard,late,twist}=plan(s),name=OBSTACLES[late].name;
   return [{sideways:SIDEWAYS,seams:STITCHES,reverse:'Pieces fall the other way.',belt:s.current?.length?'The moving strip turns around.':''}[twist],
-   BOSSES[s.boss].kind===2&&!s.finale&&(s.aims?'Hits also change the color of some pieces.':'Two pieces change color each strike.'),late!==hazard&&name+' joins the attack.'].filter(Boolean).join(' ')||(s.aims?'Three spaces are marked at a time.':'Each strike hits three spaces.');
+   BOSSES[actsAs(s)].kind===2&&!s.finale&&(s.aims?'Hits also change the color of some pieces.':'Two pieces change color each strike.'),late!==hazard&&name+' joins the attack.'].filter(Boolean).join(' ')||(s.aims?'Three spaces are marked at a time.':'Each strike hits three spaces.');
  }
  if(BOSSES[s.boss]?.rival)return s.aims?'Redline will tape three marked pieces at a time. Match one to stop it there.':'Redline tapes three pieces in a slanted line.';
  if(s.finale&&[2000,5000].includes(s.level))return 'Frost joins the ribbons, and pieces fall the other way.';
@@ -798,7 +809,7 @@ export function phaseRule(s){
   s.aims?'Pieces fall the other way, and hits change the color of some.':'Pieces fall the other way, and two change color each strike.',
   s.current?.length?'The moving strip turns around, and frost arrives.':'Frost joins the attack.',
   'Sticky glue joins the attack.'
- ][BOSSES[s.boss].kind];
+ ][BOSSES[actsAs(s)].kind];
 }
 function enterPhase(s,frames){
  if(s.boss===null||s.phase===2||s.bossHP<=0||s.bossHP>s.maxHP/2)return;
@@ -864,7 +875,7 @@ function landStrike(s,frames){
  if(boss.rival)s.redline=(s.redline||0)+1;
  // Some strikes splash. A neighbor of the hit changes color.
  const splashed=[];
- if(!boss.rival&&boss.kind===2)for(const i of landed.slice(0,s.phase===2?2:1)){
+ if(!boss.rival&&BOSSES[actsAs(s)].kind===2)for(const i of landed.slice(0,s.phase===2?2:1)){
   const near=neighbors(s,i).filter(j=>s.tiles[j]&&!s.tiles[j].p&&!s.tiles[j].cargo&&!landed.includes(j)&&!splashed.includes(j));
   if(!near.length)continue;
   const j=pick(s,near);splashed.push(j);
@@ -904,7 +915,7 @@ function bossAttack(s,frames){
   if(isSolid(s,i))s.tiles[i]=null;
   spawned.push(i);
  }
- if(BOSSES[s.boss].kind===2){
+ if(BOSSES[actsAs(s)].kind===2){
   let choices=s.tiles.map((t,i)=>t&&!t.p&&!t.cargo?i:-1).filter(i=>i>=0);
   for(let k=0;k<(fierce?2:1)&&choices.length;k++){
    let i=pick(s,choices);choices.splice(choices.indexOf(i),1);
@@ -965,6 +976,7 @@ function workMill(s,frames,encore){
  }
 }
 function finish(s,frames){
+ if(runsDry(s)){rise(s,frames);shake(s,frames);return}
  if(s.boss!==null?s.bossHP<=0:s.goals.every(g=>g.done>=g.total))s.status='won';
  else if(s.moves<=0||s.shift==='perfect'&&!s.tiles.some(t=>t?.p))s.status='lost';
  else checkSwapBudget(s,frames);
@@ -1085,6 +1097,34 @@ export function shuffleBoard(input){
  state.tiles=permutation.map(i=>state.tiles[i]);
  state.shuffleUsed=true;state.events=[];state.changedHazards=[];
  return {valid:true,state,permutation};
+}
+// The stack stands on a lift. When every column has run down by a piece, it comes up by a row, as long as
+// there are rows left under the floor. A column that is empty to the bottom stays open.
+// cargoStarts[0] is the number of those rows: a field that every version knows and none reads on such a board.
+function rise(s,frames){
+ const n=s.n,at=s.mask.length-n,top=2*n,lanes=Array.from({length:n},(_,c)=>c).filter(c=>s.mask[at+c]);
+ while(s.cargoStarts[0]>0&&lanes.length&&lanes.every(c=>!s.mask[top+c])){
+  s.cargoStarts[0]--;
+  for(let i=top;i<at;i++){s.tiles[i]=s.tiles[i+n];s.mask[i]=s.mask[i+n]}
+  for(const c of lanes){
+   s.tiles[at+c]={c:0,p:null};const from=Math.floor(rng(s)*s.colors);
+   for(let k=0;k<s.colors;k++){s.tiles[at+c].c=(from+k)%s.colors;if(!matchesAt(s,at+c))break}
+  }
+  if(frames)frames.push({kind:'rise',state:frames.eventsOnly?undefined:clone(s)});
+ }
+}
+// Out of matches on a board without refill: the same pieces in other places. If no order of them gives a
+// match, the lowest one becomes a power, so there is always a move.
+function shake(s,frames){
+ const cells=s.tiles.flatMap((t,i)=>t?[i]:[]);if(!cells.length||legalMoves(s,1).length)return;
+ const old=s.tiles;let found=false;
+ for(let k=0;k<80&&!found;k++){
+  const list=cells.map(i=>old[i]);for(let j=list.length-1;j>0;j--){const q=Math.floor(rng(s)*(j+1));[list[j],list[q]]=[list[q],list[j]]}
+  s.tiles=old.map(()=>null);cells.forEach((i,j)=>{s.tiles[i]=list[j]});
+  found=!findMatches(s).length&&legalMoves(s,4).length>=(k<40?4:1);
+ }
+ if(!found){s.tiles=old;s.tiles[cells.at(-1)].p='bomb'}
+ if(frames)frames.push({kind:'shuffle',state:frames.eventsOnly?undefined:clone(s)});
 }
 function checkSwapBudget(s,frames){
  // A continue must always restore a playable board, even on a last-turn dead end.

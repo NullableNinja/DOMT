@@ -1,5 +1,6 @@
 // A hit on a boss is felt when the pieces reach him, not before: his health, his flinch and the number
 // wait for the first one. Only what is shown waits. The fight itself has long been decided.
+import {knockOff,hush,HARD} from './boss-show.mjs';
 // When the pieces leave after the burst and how long they fly, in milliseconds. effects.mjs flies them.
 export const LATE=17,LEAVE=26,FLY=240;
 export const arrival=(wait=0)=>LATE+LEAVE+FLY+wait;
@@ -29,6 +30,15 @@ export function landHits(){
 // Whatever is still on its way no longer counts: the board shows the truth.
 export function clearHits(){for(const t of timers)clearTimeout(t);timers.clear();held=null}
 
+// Which way a wave from these spaces pushes him: a direction, mostly sideways enough to be seen.
+export function wayOf(face,board,indices,n){
+ if(!indices?.length||!n)return {x:-1,y:0};
+ const mean=f=>indices.reduce((a,i)=>a+f(i),0)/indices.length,x=board.left+(mean(i=>i%n)+.5)/n*board.width,y=board.top+(mean(i=>Math.floor(i/n))+.5)/n*board.height;
+ const dx=(face.left+face.width/2-x)*1.6,dy=face.top+face.height/2-y,long=Math.hypot(dx,dy)||1;
+ return {x:dx/long,y:dy/long};
+}
+// The one blow that takes him below half his health.
+export const halves=hit=>hit.from>hit.max/2&&hit.to<=hit.max/2&&hit.to>0;
 const FACE='.boss-hud .boss-art,.boss-hud .creature';
 // While he reels the picture of him stays the same element, so nothing that moves starts again.
 export function fillHud(hud,html){
@@ -49,6 +59,7 @@ let number=null;
 export function showHit(hud,hit,motion=true){
  const box=hud?.querySelector('.boss-hud'),face=hud?.querySelector(FACE),root=hud?.closest('.dk');if(!box||!root)return;
  fillBar(hud,hit.to,hit.max);
+ hush();
  const at=(face||box).getBoundingClientRect(),desk=root.getBoundingClientRect(),f=hit.force;
  number?.remove();
  const el=number=document.createElement('b');el.className='bh-num';el.setAttribute('aria-hidden','true');el.textContent='−'+hit.damage;
@@ -57,8 +68,9 @@ export function showHit(hud,hit,motion=true){
  if(!motion||!el.animate)return;
  const top=1.15+.45*f;
  el.animate([{transform:'translate(-50%,-50%) scale(.5)',opacity:0},{transform:'translate(-50%,-56%) scale('+top+') rotate(-5deg)',opacity:1,offset:.14},{transform:'translate(-50%,-56%) scale(1) rotate(-3deg)',opacity:1,offset:.3},{transform:'translate(-50%,-62%) scale(1) rotate(-3deg)',opacity:1,offset:.78},{transform:'translate(-50%,-110%) scale(.9) rotate(-3deg)',opacity:0}],{duration:740,easing:'ease-out',fill:'both'});
- const k=.45+.55*f;
- face?.animate([{transform:'none'},{transform:'translate('+(-9*k)+'px,'+(2*k)+'px) rotate('+(-16*k)+'deg) scale('+(1+.12*k)+','+(1-.16*k)+')',offset:.2},{transform:'translate('+(6*k)+'px,0) rotate('+(8*k)+'deg)',offset:.5},{transform:'translate('+(-3*k)+'px,0) rotate('+(-3*k)+'deg)',offset:.75},{transform:'none'}],{duration:300+120*f,easing:'ease-out'});
+ const k=.45+.55*f,board=root.querySelector('#board')?.getBoundingClientRect(),w=board?wayOf(at,board,hit.spaces,hit.n):{x:-1,y:0},t=(x,y,r,s='')=>({transform:'translate('+(x*w.x*k)+'px,'+(y*w.y*k)+'px) rotate('+(r*w.x*k)+'deg)'+s});
+ if(hit.to>0&&(f>=HARD||halves(hit)))knockOff(face,root,w,halves(hit));
+ face?.animate([{transform:'none'},{...t(11,8,18,' scale('+(1+.12*k)+','+(1-.16*k)+')'),offset:.2},{...t(-6,-3,-8),offset:.5},{...t(3,1,3),offset:.75},{transform:'none'}],{duration:300+120*f,easing:'ease-out'});
  const bar=box.querySelector('.hpbar'),fill=bar?.querySelector('div');if(!fill)return;
  const pct=hp=>100*hp/hit.max;
  // What was lost stays pale for a moment, then it is gone.

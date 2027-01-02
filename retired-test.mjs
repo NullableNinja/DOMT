@@ -8,7 +8,7 @@ import {SCENES,sceneById,talkCard,fileEntries,redlineFile,markScene} from './dis
 import {rivalBoard,rivalInfo,afterRivalMove,fileRival,rivalResult} from './dist/rival.mjs';
 import {shiftBoard,fileShift} from './dist/shifts.mjs';
 import {countGoals} from './dist/daygoals.mjs';
-import {eventsPage} from './dist/events-ui.mjs';
+import {todayPage} from './dist/today-page.mjs';
 import {prepEvents,weekOf} from './dist/events.mjs';
 import {prepSchedule,validSchedule,SCHEDULE,RETIRED,dueIntro,introduce} from './dist/schedule.mjs';
 import {newsCard} from './dist/intros.mjs';
@@ -23,7 +23,7 @@ const make=(highest,extra={})=>{const s={coins:0,highest,stars:Object.fromEntrie
  init(s);today(s);prepareExtras(s);prepBenefits(s);prepSchedule(s);prepEvents(s);for(const k of ['seen','certified','finds','records','stamps'])s[k]??={};return s};
 
 // Old marks stay valid and change nothing.
-{const s=make(200);s.schedule.open=Object.fromEntries([...SCHEDULE.map(f=>f.id),...RETIRED].map(id=>[id,0]));assert.ok(validSchedule(s));const open=clone(s.schedule.open);prepSchedule(s);assert.deepEqual(s.schedule.open,open);
+{const s=make(200);s.schedule.open=Object.fromEntries([...SCHEDULE.map(f=>f.id),...RETIRED].map(id=>[id,0]));assert.ok(validSchedule(s));const open=clone(s.schedule.open);prepSchedule(s);assert.deepEqual(s.schedule.open,{...open,events:4});
  assert.deepEqual((await readSave(new Blob([encodeSave(s)]))).schedule,s.schedule);}
 // Everything collectable can be had from normal levels: 20 portraits, the letter, 6 pins and all 26 scenes.
 {const s=make(1006);for(let i=1;i<=20;i++)assert.ok(ownsPrint(s,'r'+i),'portrait '+i);assert.ok(ownsPrint({...make(40),extras:{...s.extras,rivals:{3:99999}}},'r3'),'a race won before counts');
@@ -51,9 +51,9 @@ const make=(highest,extra={})=>{const s={coins:0,highest,stars:Object.fromEntrie
 {const s=make(200),b=(action,x={})=>({action,...x});
  for(const x of [b('game',{id:'rush'}),b('rivals'),b('rival',{id:'2'}),b('quick-race'),b('resume-rival'),b('shifts'),b('shift',{id:'rush'}),b('new-shift'),b('shift-reset'),b('week-start',{view:'employee'}),b('week-view'),b('week-resume',{view:'revenge'}),b('eb-open',{view:'employee'}),b('eb-open',{view:'revenge'})])assert.ok(retired(s,x),x.action);
  for(const x of [b('map'),b('events'),b('paydays'),b('eb-open',{view:'gold'}),b('jump'),b('boardlab'),b('start-daily')])assert.ok(!retired(s,x),x.action);
- assert.deepEqual(unfinished(s),[]);assert.doesNotMatch(eventsPage(s,draw),/unfinished/);
+ assert.deepEqual(unfinished(s),[]);assert.doesNotMatch(todayPage(s,draw),/unfinished/);
  // A shift part way through: one row, and it goes away when it is over.
- s.rush=shiftBoard('rush',2,3,0);assert.ok(!retired(s,b('shift',{id:'rush'})));assert.ok(retired(s,b('shift',{id:'jam'})));const html=eventsPage(s,draw);assert.match(html,/Finish it/);assert.ok((html.match(/ev-go red/g)||[]).length<=1);
+ s.rush=shiftBoard('rush',2,3,0);assert.ok(!retired(s,b('shift',{id:'rush'})));assert.ok(retired(s,b('shift',{id:'jam'})));const html=todayPage(s,draw);assert.match(html,/in the middle of this/);assert.ok((html.match(/ev-go red/g)||[]).length<=1);
  s.rush.status='lost';fileShift(s,s.rush);assert.ok(retired(s,b('shift',{id:'rush'})));assert.deepEqual(unfinished(s),[]);
  s.jam=shiftBoard('jam',1,0,0);assert.deepEqual(unfinished(s),[],'a shift that was only opened is not a run');
 }

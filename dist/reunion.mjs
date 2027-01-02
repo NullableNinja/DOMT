@@ -34,7 +34,7 @@ export function returnNote(s,seen){
  if(s.boss!==null||s.custom||s.variant||!CAMPAIGN[s.level-1])return [];
  const back=[...boardRules(s)].filter(r=>seen[seenKey(r)]).map(r=>({r,n:away(s.level,r)})).filter(x=>x.n>=AWAY).sort((a,b)=>b.n-a.n)[0];
  // Obstacles that nobody asked for. Worth saying the first few times.
- if(!back)return s.level<=40&&s.obstacles.some(Boolean)&&!s.obstacles.some(o=>o?.goal)?['<b>Colors only today</b> You can leave the obstacles alone.']:[];
+ if(!back)return s.level<=40&&s.obstacles.some(Boolean)&&!s.obstacles.some(o=>o?.goal)?['<b>Colors only today.</b> You can leave the obstacles alone.']:[];
  const [title,rule]=lesson(seenKey(back.r)),own=LINES[back.r],[name,text]=Array.isArray(own)?own:[title,own||rule.match(/^.*?[.!?](?= |$)/)[0]];
  return ['<b>'+name+' again</b> '+text];
 }

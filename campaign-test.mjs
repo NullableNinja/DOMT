@@ -87,7 +87,7 @@ for(let level=from;level<=to;level++){
    if(frames.some(f=>f.events?.some(e=>e.type==='phase'))){
     assert.equal(next.phase,2);assert.equal(next.phaseTurn,next.turn);
     assert.ok(next.bossHP<=next.maxHP/2);
-    assert.equal(guardianClock(next).remaining,beatOf(next));phaseChanges++;
+    assert.equal(guardianClock(next).remaining,Math.max(2,beatOf(next)));phaseChanges++;
    }
    if(frames.some(f=>f.kind==='attack')){
     assert.equal(clock.remaining,1);

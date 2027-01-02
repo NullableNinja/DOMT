@@ -115,9 +115,9 @@ For the release after 2.9.3, in `dist/big-bosses.mjs`. There is no new rule and 
 | 100 | The Auditor | He strikes through a row with slime, every second move. | 2 slime | 2 | 3 slime | 2 | a row | 372 | 16 | double-page | 84% |
 | 150 | Karen | She locks your power-ups away with tape, because now is not the time. | 2 tape | 3 | 3 tape | 2 | power-ups | 497 | 17 | keyhole | 88% |
 | 200 | The Shredder | He spits three rolls of bubble wrap down one column. | 3 bubble wrap | 3 | 3 bubble wrap, stitches | 2 | a column | 327 | 16 | tall-stacks | 78% |
-| 250 | The Eternal Ticket | It never closes: one ink blot lands after every single move. | 1 ink | 1 | 2 ink | 1 | side by side | 420 | 15 | ticket | 80% |
+| 250 | The Eternal Ticket | It never closes: from your second move on, an ink blot lands after every move. | 1 ink | 1 | 2 ink | 1 | side by side | 420 | 15 | ticket | 80% |
 | 300 | The CEO | He borrows every trick in the building, so each frosty strike aims in a new way. | 2 frost | 3 | 3 frost | 2 | a row, then corners, then power-ups, then a column | 460 | 18 | crown | 85% |
-| 400 | The Auditor | He books everything twice: frost in two opposite corners. | 2 frost | 3 | 2 frost | 2 | opposite corners | 399 | 17 | butterfold | 82% |
+| 400 | The Auditor | He books everything twice: two frosty corners, and double damage if you block one. | 2 frost | 3 | 2 frost | 2 | a step in from two opposite corners | 450 | 17 | butterfold | 90% |
 | 500 | The Shredder | He jams a column with three crates, but only every fourth move. | 3 crates | 4 | 3 crates | 3 | a column | 520 | 18 | binding-press | 80% |
 | 600 | The CEO | He naps for three moves, then drops frost around your power-ups. | 3 frost | 4 | 3 frost | 2 | power-ups | 576 | 17 | chair-back | 88% |
 | 700 | The Auditor | He glues your pieces down, row by row. | 2 glue | 3 | 3 glue, falls sideways | 2 | a row | 322 | 16 | ring | 84% |
@@ -144,10 +144,12 @@ Each was played through in the browser at 393 x 852 by a script that blocks mark
 | 200 | Three in a column looks heavy, and one good match takes it away. The stitches at half health are the real turn of the fight. |
 | 250 | Pressure, not mopping: there is always one mark to think about, and one to three blots lay about. Two at a time after half health stays readable. |
 | 300 | The most varied. You look for the marks anew each time, and frost piles up to seven before the second half loosens it. |
-| 400 | The calmest. Corners are hard to reach, so only a third of the marks get blocked and much of the frost simply arrives. The least eventful of the thirteen. |
+| 400 | Changed after 2.9.4, where much of the frost simply arrived. One move, two marks: you choose a corner, and the one you block hurts him twice as much as a corner does elsewhere. It pays to plan for it now. |
 | 500 | The best rhythm: three moves to prepare, then a whole jam to stop. A jam that lands is gone two moves later. |
 | 600 | Slow, then furious. The nap is a gift to prepare in, and after half health the frost comes about as fast as you can clear it. Played three times and won with none, three and six moves left. |
 | 700 | Quiet and sticky, then the board tips over and every plan is new. The closest win: one move left. |
 | 800 | Things fall up, and that stays odd to the end in a good way. Stains grew to seven because looking for matches takes the attention. |
 | 900 | Quick and hot. Embers stay few if you block and spread if you do not. Power-ups become bait. |
 | 1,000 | Feels like a finale: two kinds of trouble, a new place each time. Paperwork beside ink asks for a choice at every strike. |
+
+**400 after 2.9.4.** First tries in full careers: 88% with 450 health (672 careers; 79% with 502, 94% with 410). Wins with one move or none left fell from 20% to about 9%. A step further in alone helps little: 38% of the marks are blocked instead of 33%, because one move rarely reaches both. The double damage is what makes blocking worth a plan. A fight begun in 2.9.4 has 399 health and goes on as it began.

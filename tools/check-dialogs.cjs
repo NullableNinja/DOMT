@@ -6,6 +6,7 @@
 //   node tools/check-dialogs.cjs --part 2/4      a quarter of it
 //   node tools/check-dialogs.cjs --only bring    groups or dialogs whose name has this in it
 //   node tools/check-dialogs.cjs --only map      the map: what is next stands clear, and the painting has no gap
+//   ... --top                                    on a small phone, does each sheet open at its top, also after a long one?
 //   ... --shots <folder>                         a picture of each fault
 //   ... --every                                  a picture of every dialog at every size
 //   ... --theme light   --dist <folder>   --sizes 320x568,852x393
@@ -41,10 +42,14 @@ const level=(n,mode='journey')=>'begin('+n+',"'+mode+'")';
 const first=(n,known='{}')=>'busy=false;closeModal();save.highest='+n+';save.seen='+known+';save.stars={};if(save.extras)save.extras.redline={};save.journey=null;'+level(n);
 const end=(won,more='')=>'{const s=state();busy=false;if('+won+'){for(const g of s.goals||[])g.done=g.total;if(s.boss!=null)s.bossHP=0;s.obstacles=s.obstacles.map(()=>null);s.moves=5;s.score=12480}else s.moves=0;s.turn=9;s.introduced=true;s.status=('+won+')?"won":"lost";'+more+'finalize()}';
 const story=(q,clues)=>'{const {thisWeek,caseView}=await __mod("caseweek"),wk=thisWeek(),t=caseView(save).t;save.benefits.case.weeks[wk]={n:0,p:0,t,k:'+clues+',q:'+q+'};state().clues='+clues+'}';
+// Hot cocoa that is still warm.
+const WARM='save.cocoa={got:3,used:2,left:540000,day:0,run:0};';
 const pets={own:{tack:200,crumple:200},looks:{},wins:{tack:4},on:'tack'};
 // A dialog no button leads to any more, opened with the very words of app.mjs.
 const words=(said,b)=>{const line=source.split('\n').find(l=>l.includes(said))||'',from=line.indexOf("modal('<h2>"+said);return from<0?'throw new Error("gone from app.mjs")':'const b='+JSON.stringify(b)+';'+line.slice(from).replace(/break;.*$/,'')};
 const CARD=n=>'document.querySelectorAll("#main [data-action=ware]")['+n+'].click();';
+// The lines here go back to earlier levels by hand. The vault has to allow that, or its warning lies over the next sheets.
+const KEEP=fs.readFileSync(path.join(DIST,'safekeep.mjs'),'utf8').replace(/if\(!explicit&&level\(s\)<level\(old\)\)[^\n]*/,'');
 // [group, level, save, [[name, line to run], ...]]
 const LOOKS=[
  ['menus',136,{pets,coins:9000},[
@@ -52,14 +57,14 @@ const LOOKS=[
   ['lost-place-2','chooseCheckpoint();$("resumeLevel").value=900;reviewLevel()'],['start-over',act('reset-confirm')],['safe-card','modal(safeCard(save),true,"sync-dialog")'],['ask-card','modal(askCard(save,navigator.userAgent),true,"sync-dialog")'],
   ['restore','{pendingSave=null;const list=vault.copies();if(list.length)reviewCopy(0);else savePanel()}'],['import','savePanel();{const x=encodeSave(save);await reviewSave(new Blob([typeof x==="string"?x:JSON.stringify(x)]))}',600],
   ['stop-card',act('map-stop',{level:134})],['stop-boss',act('map-stop',{level:130})],['worlds',act('map-worlds')],['coming','modal(laterCard(save,(await __mod("schedule")).SCHEDULE.find(f=>f.id==="staff"),creature,""),false,"dk-dialog")'],
-  ['jump','openJump()'],['mix','pairGuide()'],['field-guide','openRules()'],['field-guide-all','openRules(true)'],['plans',act('roadmap')],['ball','aboutStreak()'],['punch','openPunch()'],['cocoa','const {cupSheet}=await __mod("cocoa-ui");modal(cupSheet(save),true,"co-dialog")'],['cocoa-news','const {cupSheet}=await __mod("cocoa-ui");modal(cupSheet(save,true),false,"co-dialog")']]],
+  ['jump','openJump()'],['mix','pairGuide()'],['field-guide','openRules()'],['field-guide-all','openRules(true)'],['plans',act('roadmap')],['ball','aboutStreak()'],['row-long','save.streak=99;save.stats.row=400;aboutStreak()'],['cocoa','const {cupSheet}=await __mod("cocoa-ui");modal(cupSheet(save),true,"co-dialog")'],['cocoa-news','const {cupSheet}=await __mod("cocoa-ui");modal(cupSheet(save,true),false,"co-dialog")']]],
  ['staff',136,{pets,coins:9000},[
   ['coworker',act('coworker',{id:2})],['coworker-locked',act('coworker',{id:20})],['coworker-pip',act('coworker',{id:0})],['coworker-rank-20','save.companions[2]=20;'+act('coworker',{id:2})+'save.companions[2]=1;'],['coworker-rank-9','save.companions[1]=9;'+act('coworker',{id:1})+'save.companions[1]=2;'],['gems',act('pets')+act('pet-gems')],['pet-story',act('pets')+act('pet',{id:'tack'})+act('pet-story',{page:0})]]],
  ['shop',136,{pets,coins:9000},[
   ['ware-paper',act('window',{id:'papers'})+CARD(1)],['ware-tower','openWare("tower")'],['ware-tool',act('window',{id:'effects'})+CARD(1)],['ware-outfit',act('window',{id:'outfits'})+CARD(2)],['tools-on-board',level(136)+';busy=false;closeModal();openShop()']]],
  ['books',136,{pets,coins:9000},[
   ['letter',act('mail')+'showLetter(1)'],['print','modal(printDetails(save,printIds[0],creature,true),true,"print-dialog")'],['print-closed','modal(printDetails(save,printIds.at(-1),creature,false),true,"print-dialog")'],['shelf',act('shelf')],['item',act('collection')+'openSet("toys");{const b=document.querySelector("#main [data-action=item]");b&&b.click()}'],
-  ['stamp',act('album')+act('stamp',{id:3})],['stamp-empty',act('album')+act('stamp',{id:60})],['redline-file',act('redline-file')],['hq-find',act('hq')+act('inspect-room',{id:1})],['story-page',act('story-page',{page:12})],
+  ['stamp',act('album')+act('stamp',{id:3})],['stamp-empty',act('album')+act('stamp',{id:60})],['redline-file',act('redline-file')],['hq-find','save.extras.rooms={0:"111"};'+act('ft-goto',{id:0})+act('inspect-room',{id:1})],['hq-floors',act('hq')+act('ft-floors')],['story-page',act('story-page',{page:12})],
   ['find-2','offerFind(null,"stamps-2","+15 coins")||modal(foundCard(save,"stamps-2",creature,"+15 coins"),false,"dk-dialog")'],['talk','const {SCENES}=await __mod("redline-story");modal(talkCard(SCENES[0],{art:{pip:dressedPip(save,creature),redline:bossFigure(24,"smug","portrait")},key:"stamps-2",set:"stamps"}),false,"dk-dialog")']]],
  ['news',96,{seen:{}},[
   ['skills-letter','modal(crewNews(save,creature,""),false,"dk-dialog")'],['story-news','modal(caseNewsCard(save,""),false,"dk-dialog")'],['errands-news','modal(newsCard(creature,"",newPortraits(save),errandsPaid()),false,"dk-dialog")'],
@@ -73,9 +78,11 @@ const LOOKS=[
   ['payday-card','launchPayday(3);closeModal();showGoals()'],['payday-pause','closeModal();openPause()','same'],['payday-done',end(true,'s.loot=96;'),'same'],['race','launchRival(1,true)'],['race-pause','closeModal();busy=false;openPause()','same'],['race-won',end(true),'same'],['race-lost','launchRival(2,true);'+end(false)],
   ['bonus-won','playBonus(4,false);'+end(true)],['bonus-lost','playBonus(5,false);'+end(false)],['shift','launchShift("rush")'],['shift-won','launchShift("rush","new");'+end(true,'s.score??=0;')],['shift-lost','launchShift("overtime","new");'+end(false)],['lesson','startLesson("plane")'],['lesson-won',end(true),'same'],['lesson-lost','startLesson("row");'+end(false)],
   ['test-room','await (await __mod("waiting")).openTests();launchTest("payday",true);closeModal();rateTrial(state())'],['daily-won','daily();'+end(true)],['daily-lost','save.challenge=null;daily();'+end(false)]]],
+ ['sides',136,{},[
+  ['rescue','playBonus(3,false)'],['rescue-pause','playBonus(3,false);closeModal();openPause()'],['rescue-won','playBonus(3,false);'+end(true)],['rescue-lost','playBonus(3,false);'+end(false)],['rush','playBonus(4,false)'],['rush-pause','playBonus(4,false);closeModal();openPause()'],['stars-left',act('stars-left',{near:100})]]],
  ['rare',136,{coins:9000,settings:{training:true}},[
   ['new-on-board',level(136)+';busy=false;closeModal();save.settings.training=true;save.seen={};opening.keys=new Set;teachNew(state())'],['new-on-board-2',level(96)+';busy=false;closeModal();save.seen={};opening.keys=new Set;teachNew(state())'],
-  ['new-shift',words('Restart this shift?',{dataset:{id:'rush'}})],['more-moves-early','save.highest=136;'+level(136)+';busy=false;closeModal();{const s=state();s.turn=9;s.moves=4;s.introduced=true}'+act('more-moves')],
+  ['new-shift',words('Restart this shift?',{dataset:{id:'rush'}})],['more-moves-early','save.highest=136;'+level(136)+';busy=false;closeModal();{const s=state();s.turn=9;s.moves=4;s.introduced=true;for(const g of s.goals)g.done=g.total-2}'+act('more-moves')],['found','busy=false;closeModal();save.medals={...save.medals,0:true};save.rewards={...save.rewards,waiting:["medals-0"]};offerFind()'],
   ['mix-done','beginLab(["plane","row"]);closeModal();busy=false;{const s=state();s.status="won";s.combo=3;s.demonstrated={name:"Special delivery",pieces:34,seals:3}}showResult()'],
   ['practice-done','startSample("gold",96);closeModal();busy=false;state().status="won";state().sampleReceipt={foil:[1,2]};showResult()'],['practice-pause','startSample("gold",96);closeModal();busy=false;openPause()'],
   ['week-start','ebDemo=false;ebView="revenge";startWeek({action:"week-start",view:"revenge",stage:0,practice:0});if($("modal").hidden)showGoals(true)'],['week-goals','closeModal();busy=false;save.extras.redline={w0:true};state().introduced=true;showGoals()','same'],['week-pause','closeModal();busy=false;openPause()','same'],['week-lost','closeModal();state().status="lost";showResult()','same'],
@@ -89,11 +96,17 @@ const LOOKS=[
  ['lost',248,{coins:4100,streak:6,highest:248},[
   ['loss',level(248)+';'+end(false)],['loss-story',level(248)+';'+story(1,6)+end(false)],['loss-rank',level(248)+';'+story(0,99)+end(false)],['more-moves',level(248)+';'+end(false)+act('more-moves')],['loss-gift',level(248)+';save.benefits.help.level=248;save.benefits.help.losses=1;'+end(false)],['loss-gift-5',level(248)+';save.benefits.help.level=248;save.benefits.help.losses=4;'+end(false)],['loss-again',level(248)+';state().boughtMoves=5;'+end(false)],['loss-poor',level(248)+';save.coins=10;'+end(false)],['loss-more','save.coins=4100;save.streak=12;'+level(248)+';state().boughtMoves=10;'+end(false)+act('more-help')],['loss-boss','save.highest=250;'+level(250)+';'+end(false)],['bring-from-loss','save.highest=248;'+level(248)+';'+end(false)+'bring.act("bring",{})']]],
  ['won',98,{coins:4100,streak:9,pets:{...pets,wins:{tack:4}}},[
-  ['win',level(98)+';'+end(true)],['win-story','save.highest=98;'+level(98)+';'+story(1,20)+end(true)],['win-purse','save.highest=97;delete save.stars[97];'+level(97)+';'+end(true,'s.purse=12;')],['win-replay',level(92,'replay')+';'+end(true)],['win-practice',level(92,'trial')+';'+end(true)]]],
+  ['win',level(98)+';'+end(true)],['win-bar','save.highest=98;'+level(98)+';'+story(2,3)+end(true)],['win-bar-full','save.highest=98;delete save.stars[98];'+level(98)+';'+story(2,40)+end(true)],['win-bar-late','save.highest=304;'+level(304)+';'+story(4,3)+end(true)+'save.highest=98;'],['win-story','save.highest=98;'+level(98)+';'+story(1,20)+end(true)],['win-purse','save.highest=97;delete save.stars[97];'+level(97)+';'+end(true,'s.purse=12;')],['win-replay',level(92,'replay')+';'+end(true)],['win-practice',level(92,'trial')+';'+end(true)],['win-row-99','save.highest=99;save.streak=99;save.stats.row=99;'+level(99)+';'+end(true)],['win-row-gone','save.highest=98;delete save.stars[98];save.streak=0;'+level(98)+';'+end(true)]]],
  ['won-boss',250,{coins:4100,streak:9,pets:{...pets,wins:{tack:9}}},[
-  ['boss-win',level(250)+';'+story(0,99)+end(true,'s.purse=9;')],['world','save.journey.status="won";$("modal").hidden=true;offerWorld()','same'],['boss-replay',level(240,'replay')+';'+end(true)]]],
+  ['boss-win',level(250)+';'+story(0,99)+end(true,'s.purse=9;')],['world','save.journey.status="won";$("modal").hidden=true;offerWorld()','same'],['world-later',act('ft-later'),'same'],['boss-replay',level(240,'replay')+';'+end(true)]]],
  ['won-early',20,{coins:400,streak:5},[
-  ['boss-win-20',level(20)+';'+end(true)],['world-2','$("modal").hidden=true;offerWorld()','same'],['win-first','save.highest=3;save.stars={1:3,2:3};'+level(3)+';'+end(true)]]],
+  ['boss-win-20',level(20)+';'+end(true)],['world-2','$("modal").hidden=true;offerWorld()','same'],['world-2-later',act('ft-later'),'same'],['win-first','save.highest=3;save.stars={1:3,2:3};'+level(3)+';'+end(true)]]],
+ // Above level 100 the ball, the cup and the prizes share one row.
+ ['won-late',304,{coins:4100,streak:9,pets:{...pets,wins:{tack:9}}},[
+  ['win-row',level(304)+';'+end(true)],['win-row-prizes','save.highest=307;'+level(307)+';'+story(1,20)+end(true,'s.streakGift=true;s.gift="cross";')],['boss-row','save.highest=310;'+level(310)+';'+story(0,99)+end(true,'s.streakGift=true;')],
+  // Everything at once: a long row with its gift, a warm cup, a gift from the story and medals.
+  ...[[317,9],[318,24],[319,49],[321,99]].map(([l,n])=>['win-full-'+(n+1),'save.highest='+l+';save.streak='+n+';'+WARM+level(l)+';'+story(1,20)+end(true,'s.streakGift=true;s.gift="cross";s.purse=12;')]),
+  ...[[340,9],[350,49],[370,99]].map(([l,n])=>['boss-full-'+(n+1),'save.highest='+l+';save.streak='+n+';'+WARM+level(l)+';'+story(0,99)+end(true,'s.streakGift=true;')])]],
  ['pass',60,{},[
   ['case-offer','{const s=begin(58,"replay");}'+end(true)+'{const link=passFor(save,state());window.__pass=link;modal(passOffer(save,link,creature,null),false,"dk-dialog sheet")}'],['case-played','playPass(window.__pass);closeModal();'+end(true)+'','same']]],
 ];
@@ -196,7 +209,7 @@ function mapFrame(){
  return out;
 }
 (async()=>{
- const server=http.createServer((q,r)=>{const u=decodeURIComponent(q.url.split('?')[0].slice(1))||'index.html',send=(b)=>{r.writeHead(200,{'content-type':TYPE[u.split('.').pop()]||'text/plain','cache-control':'max-age=600'});r.end(b)};if(u==='app.mjs')return send(APP);fs.readFile(path.join(DIST,u),(e,b)=>{if(e){r.writeHead(404);return r.end()}send(b)})});
+ const server=http.createServer((q,r)=>{const u=decodeURIComponent(q.url.split('?')[0].slice(1))||'index.html',send=(b)=>{r.writeHead(200,{'content-type':TYPE[u.split('.').pop()]||'text/plain','cache-control':'max-age=600'});r.end(b)};if(u==='app.mjs')return send(APP);if(u==='safekeep.mjs')return send(KEEP);fs.readFile(path.join(DIST,u),(e,b)=>{if(e){r.writeHead(404);return r.end()}send(b)})});
  await new Promise(ok=>server.listen(0,'127.0.0.1',ok));const URL='http://127.0.0.1:'+server.address().port+'/';
  const only=arg('only'),[k,of]=(arg('part')||'1/1').split('/').map(Number);
  let looks=LOOKS.map(x=>[...x]);
@@ -206,26 +219,36 @@ function mapFrame(){
  const b=await chromium.launch(),reached=new Set(),faults=new Map(),trouble=[];let count=0;
  const open=async(n,save)=>{
   const c=await b.newContext({viewport:{width:393,height:852},deviceScaleFactor:1,serviceWorkers:'block',bypassCSP:true,reducedMotion:'reduce',timezoneId:'America/Chicago'});
-  await c.addInitScript(s=>{localStorage['unfolded-save-v1']??=JSON.stringify(s)},saveAt(n,save));
+  await c.addInitScript(s=>{localStorage['unfolded-save-v1']??=JSON.stringify(s);localStorage['unfolded-save-v1-age-v1']??='{"group":"grown","by":"self","terms":"2027-01","ok":[],"met":"2027-01"}'},saveAt(n,save));
   const p=await c.newPage();p.setDefaultTimeout(40000);p.on('pageerror',e=>trouble.push('page: '+e.message));
   await p.goto(URL,{waitUntil:'domcontentloaded'});await p.waitForFunction(()=>window.__run&&document.querySelector('.hm-play'));await p.waitForTimeout(500);
   await p.evaluate(()=>{__run('closeModal()')}).catch(()=>{});return p;
  };
- const look=async(p,name)=>{
+ const atTop=async(p,name)=>{
+  await p.waitForTimeout(450);count++;
+  const r=await p.evaluate(()=>{const m=document.querySelector('#modal'),d=m.querySelector('.dialog');if(!d||m.hidden||d.querySelector('[data-long]'))return null;const t=d.querySelector('h2')?.getBoundingClientRect();return [Math.round(m.scrollTop),Math.round(d.scrollTop),t&&t.height>2?Math.round(t.top):0]});
+  if(!r)trouble.push(name+': no dialog opened');else if(r[0]||r[1]||r[2]<0){faults.set(name+'|opens rolled down|'+r.join(' '),['320x568']);if(SHOTS)await p.screenshot({path:path.join(SHOTS,name+'-top.png')})}
+ };
+ const measure=async(p,name)=>{
   await p.waitForTimeout(250);if(await p.evaluate(()=>document.querySelector('#modal').hidden)){trouble.push(name+': no dialog opened');return}
   count++;
   // The gem news is gone after two seconds. It is put back for every size.
   const note=await p.evaluate(()=>document.querySelector('.fg-moment')?.outerHTML||'');
   for(const [w,h] of SIZES){await p.setViewportSize({width:w,height:h});for(const large of [false,true]){
    await p.evaluate(([l,note])=>{document.documentElement.classList.toggle('large',l);dispatchEvent(new Event('resize'));if(note){document.querySelector('.fg-moment')?.remove();document.body.insertAdjacentHTML('beforeend',note)}},[large,note]);await p.waitForTimeout(90);
-   const tag=w+'x'+h+(large?' Large':''),list=await p.evaluate(audit);
+   const tag=w+'x'+h+(large?' Large':''),first=await p.evaluate(audit);let list=first;
+   // A busy machine lays the page out late. Only what is still wrong half a second later is a fault.
+   if(first.length){await p.waitForTimeout(500);const again=await p.evaluate(audit);list=again.filter(([k,t])=>first.some(([j,u])=>j===k&&u===t))}
    for(const [kind,t] of list){const key=name+'|'+kind+'|'+t;if(!faults.has(key))faults.set(key,[]);faults.get(key).push(tag)}
    if(SHOTS&&(list.length||has('every')))await p.screenshot({path:path.join(SHOTS,name+'-'+tag.replace(' ','-')+'.png')});
   }}
   await p.setViewportSize({width:393,height:852});await p.evaluate(()=>document.documentElement.classList.remove('large'));
  };
+ // Each one is opened over a long sheet that was read to its end, which is how somebody gets from one to the next.
+ const LONG=`busy=false;booster=null;returnBrief=backToResult=false;closeModal();modal('<h2>Long</h2><div data-long style="height:3000px"></div>',false,'dk-dialog');$('modal').scrollTop=2000`;
+ const look=has('top')?atTop:measure;
  for(const [group,n,save,list] of looks){
-  const p=await open(n,save);
+  const p=await open(n,save);if(has('top'))await p.setViewportSize({width:320,height:568});
   for(const [name,code,how] of list){
    try{
     if(how==='each-feature'){
@@ -246,7 +269,8 @@ function mapFrame(){
      if(quiet.length)process.stderr.write('(no card for '+quiet.join(', ')+') ');
      continue;
     }
-    if(how!=='same')await p.evaluate(()=>__run('busy=false;booster=null;returnBrief=backToResult=false;closeModal()'));
+    if(how!=='same'&&has('top')&&!/click|dismiss/.test(code))await p.evaluate(c=>__run(c),LONG);
+    else if(how!=='same')await p.evaluate(()=>__run('busy=false;booster=null;returnBrief=backToResult=false;closeModal()'));
     await p.evaluate(()=>document.querySelectorAll('.fg-moment,.cw-moment').forEach(e=>e.remove()));await p.evaluate(c=>__run(c),code);if(typeof how==='number')await p.waitForTimeout(how);
     if(!only||group.includes(only)||name.includes(only))await look(p,name);
    }catch(e){trouble.push(name+': '+e.message.split('\n')[0])}

@@ -1,0 +1,47 @@
+/* Who's playing? */
+#modal .pp-dialog.sh-sheet{width:min(100%,420px)}
+.pp-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px;margin:4px 0 2px}
+.pp-grid:is(.n5,.n6){grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 10px}
+#modal .pp-card{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;margin:0;padding:10px 6px 10px;border:0;border-radius:12px;background:#fffaf0;box-shadow:0 4px 0 var(--edge);color:var(--dye);font:800 19px/1.15 var(--title-font);cursor:pointer}
+#modal .pp-card:active{transform:translateY(3px);box-shadow:0 1px 0 var(--edge)}
+#modal .pp-card.on{background:var(--sun);box-shadow:0 4px 0 var(--sund)}
+.pp-card b{max-width:100%;font:inherit;overflow-wrap:anywhere}
+.pp-face{display:block;position:relative;flex:none;width:104px;height:104px;font-style:normal}
+.pp-face>.creature{position:absolute;inset:0;width:100%!important;height:100%!important;margin:0!important}
+.pp-grid:is(.n5,.n6) .pp-face{width:84px;height:84px}
+.pp-grid:is(.n5,.n6) .pp-card{font-size:16px}
+.pp-add .pp-face{display:grid;place-items:center;color:var(--dye2);font:800 54px/1 var(--title-font)}
+#modal .pp-card.pp-add{background:none;box-shadow:inset 0 0 0 3px var(--edge)}
+.pp-faces{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#modal .pp-pick{display:grid;place-items:center;min-width:0;min-height:72px;margin:0;padding:5px;border:0;border-radius:12px;background:#fffaf0;box-shadow:0 3px 0 var(--edge);cursor:pointer}
+.pp-pick .pp-face{width:min(100%,66px);height:auto;aspect-ratio:1}
+#modal .pp-pick[aria-checked=true]{background:var(--sun);box-shadow:0 3px 0 var(--sund),0 0 0 3px var(--dye)}
+#modal .pp-pick:disabled{background:none;box-shadow:none;cursor:default}.pp-pick:disabled .pp-face{opacity:.28}
+#modal .sh-sheet .pp-small{margin:8px 0 12px;text-align:center;font-size:15px;color:var(--dye2)}
+.pp-rows{display:grid;gap:10px;margin-bottom:16px}
+.pp-row{display:grid;grid-template-columns:56px minmax(0,1fr) auto;align-items:center;gap:4px 10px;padding:8px;border-radius:12px;background:#fffaf0;color:var(--dye)}
+.pp-row .pp-face{width:56px;height:56px}.pp-face.away{opacity:.5}
+.pp-row b{font:800 18px/1.15 var(--title-font);overflow-wrap:anywhere}.pp-row small{display:block;font:700 15px/1.25 var(--copy-font);color:var(--dye2)}
+.pp-row>span{display:flex;gap:6px}
+#modal .pp-do{min-height:44px;margin:0;padding:4px 10px;border:0;border-radius:10px;background:var(--sheet2);color:var(--dye);box-shadow:0 3px 0 var(--edge);font:800 15px/1.1 var(--copy-font)}
+.pp-one{display:grid;place-items:center;margin-bottom:8px}
+#modal .sh-sheet .pp-set{display:flex;align-items:center;justify-content:center;gap:10px}
+.pp-set .pp-face{width:40px;height:40px}.pp-set small{display:block;font:700 15px/1.2 var(--copy-font);color:var(--dye2)}.pp-set>span{text-align:left}
+/* On the map, in the top row. Nothing of the map ever gets there, at any level and on any screen. */
+.pp-me{display:none}
+body[data-page=map] #app .topright>.pp-me{display:grid;place-items:center;flex:none;width:46px;height:46px;min-height:46px;margin:0;padding:0;border:0;border-radius:50%;background:#fff2d4;box-shadow:0 3px 0 #140c19,0 0 0 2px #140c19;cursor:pointer}
+.pp-me .pp-face{width:40px;height:40px}
+body[data-page=map] #app .topright:has(>.pp-me){gap:6px}
+/* Too narrow for five: sound on and off is in Settings, and on every other page. */
+@media(max-width:374px),(min-aspect-ratio:1/1) and (max-width:700px) and (max-height:520px){body[data-page=map] #app .topright:has(>.pp-me)>.quick-audio{display:none}}
+@media(max-width:360px){.pp-row{grid-template-columns:48px minmax(0,1fr)}.pp-row .pp-face{width:48px;height:48px}.pp-row>span{grid-column:1/-1}.pp-row>span>*{flex:1}.pp-face{width:88px;height:88px}.pp-grid:is(.n5,.n6) .pp-face{width:70px;height:70px}.pp-grid{gap:10px}#modal .pp-grid:is(.n5,.n6) .pp-card{padding-inline:3px;font-size:14px}}
+@media(max-height:500px){.pp-grid,.pp-grid:is(.n5,.n6){grid-template-columns:repeat(6,minmax(0,1fr))}#modal .pp-grid .pp-card{font-size:15px}.pp-face{width:76px;height:76px}.pp-faces{grid-template-columns:repeat(6,minmax(0,1fr))}#modal .pp-dialog.sh-sheet{width:min(100%,620px)}}
+#modal .pp-dialog :is(.primary,.dangerbtn)+.sh-plain{margin-top:12px}
+.pp-gap{display:block;height:12px}
+/* For the grown-up */
+#modal .sh-sheet .fa-note{margin:0 0 10px;color:#b0262f;font-weight:800}.fa-note:empty{display:none}
+#modal .sh-sheet .fa-pin{min-height:60px;text-align:center;font:800 30px/1 var(--title-font);letter-spacing:.2em}
+.fa-who select{grid-column:1/-1}
+#modal .sh-sheet .fa-check{display:flex;align-items:flex-start;gap:12px;min-height:44px;margin:14px 0;font-size:16px}
+#modal .sh-sheet .fa-check input{flex:none;width:26px;min-height:26px;height:26px;margin:0;padding:0;accent-color:#0a746b}
+.fa-check small{display:block;margin-top:2px;font:600 15px/1.3 var(--copy-font);color:var(--dye2)}

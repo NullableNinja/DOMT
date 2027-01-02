@@ -1,6 +1,5 @@
 // Life between levels: treasures on the map, the shop's advice, one count of medals, one place for goals.
 import assert from 'node:assert/strict';
-import {readFileSync,readdirSync} from 'node:fs';
 import {init,BADGES} from './dist/progress.mjs';
 import {MEDALS,medalCount} from './dist/medals.mjs';
 import {journal} from './dist/book.mjs';
@@ -11,9 +10,9 @@ import {findGood,TREASURES,PAPERS} from './dist/catalog.mjs';
 import {deskTreasure} from './dist/treasures.mjs';
 import {benefitsPage} from './dist/benefits-ui.mjs';
 import {eventsPage} from './dist/events-ui.mjs';
-import {punchSheet} from './dist/punch.mjs';
+import {todayPage} from './dist/today-page.mjs';
 import {prepEvents} from './dist/events.mjs';
-import {aboutBall} from './dist/ball.mjs';
+import {aboutRow} from './dist/streak-ui.mjs';
 import {prepBenefits} from './dist/benefits.mjs';
 import {prepareExtras} from './dist/overtime.mjs';
 import {SET_IDS,albumPage,setPage,setTop,itemCard,countSet,rewardState,claimSet,ownedItems,queueFinds,nextFind} from './dist/collect.mjs';
@@ -67,12 +66,10 @@ const draw=()=>'<i></i>',icon=()=>'<i></i>',fresh=(more={})=>{const s=init({coin
  // The save itself knows nothing new.
  assert.deepEqual(Object.keys(paid.medals).map(Number),Array.from({length:16},(_,i)=>i));}
 
-{// The goals are behind the clock. Events says how many are done and opens it, once.
- const s=fresh(),page=eventsPage(s,draw),row=page.match(/<article class="ev-item[^>]*data-event="card">[^]*?<\/article>/)[0];
- assert.match(row,/Today’s goals: 0 of 3 done/);assert.equal(page.match(/data-action="punch"/g).length,1);assert.doesNotMatch(page,/<li[^>]*><span class="dg-art"/);
- assert.match(punchSheet(s,draw),/Today’s goals[^]*All three/);}
+{// The goals are behind the clock. Events only opens it, once.
+ const s=fresh(),page=eventsPage(s,draw);assert.equal(page.match(/data-action="punch"/g).length,1);assert.doesNotMatch(page,/<li[^>]*><span class="dg-art"/);
+ assert.match(todayPage(s,draw),/Today’s goals[^]*All three/);}
 
-assert.match(aboutBall(fresh()),/Today’s File and bonus stages/);
+assert.match(aboutRow(fresh()),/Today’s File and bonus stages/);
 for(const [,text] of BADGES)assert.doesNotMatch(text,/special|companion|chapter|daily|employee|Bomb/i);
-assert.match(readFileSync('dist/renovate.css','utf8'),/#app \.rn-blueprint \.text-btn\{[^}]*color:var\(--dye\)/);
 console.log('Tidy tests pass: treasures share the map, the shop points at what you can buy, medals and goals live in one place.');

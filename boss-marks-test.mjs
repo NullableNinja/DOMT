@@ -1,4 +1,5 @@
 // Bosses mark their targets one move ahead. Clearing a piece on a mark blocks that hit.
+import {actsAs} from './dist/boss-order.mjs';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
@@ -32,7 +33,7 @@ for(const level of campaign)for(const blocksToo of [true,false]){
   const strike=r.frames.find(f=>f.kind==='attack');
   if(strike){
    strikes++;assert.equal(clock.remaining,1);assert.ok(s.aims.length);
-   const splash=BOSSES[s.boss].kind===2&&!BOSSES[s.boss].rival;
+   const splash=BOSSES[actsAs(s)].kind===2&&!BOSSES[s.boss].rival;
    if(strike.foiled){foils++;assert.deepEqual(strike.indices,[]);assert.equal(blocked.size,marks.length)}
    const open=marks.filter(i=>!blocked.has(i));
    if(!splash)for(const i of strike.indices)assert.ok(open.includes(i),label+' hit a space nobody was shown');
@@ -107,7 +108,7 @@ assert.equal(bossLine(makeLevel(30)),'Every match hurts him. Match on the marked
 assert.match(bossLine(makeLevel(70)),/hurts her.*block her /);assert.match(bossLine(makeLevel(550)),/hurts it.*block its /);assert.match(bossLine(makeLevel(110)),/hurts them.*block their /);
 assert.equal(wordsFor(12).them,'her');
 for(const level of campaign){
- const s=makeLevel(level);assert.match(attackText(s),new RegExp(' in '+beatOf(s)+' moves?\\b'));assert.doesNotMatch([bossLine(s),aimLine(s),...previews(s),describeGoals(s)[0].detail].join(' '),/undefined|NaN|strikes\./);
+ const s=makeLevel(level);assert.match(attackText(s),new RegExp(' in '+Math.max(2,beatOf(s))+' moves?\\b'));assert.doesNotMatch([bossLine(s),aimLine(s),...previews(s),describeGoals(s)[0].detail].join(' '),/undefined|NaN|strikes\./);
  assert.ok(itemName(s.tactic?.hazard||BOSSES[s.boss].hazard)!=='strikes',level+' throws something without a name');
 }
 {const s=marked(10);assert.match(countdown(s,1),/^Crates in 1 move\. Block them!$/);assert.match(attackText(s),/1 move/);
@@ -119,7 +120,7 @@ for(const level of campaign){
  s.aims.forEach(a=>a.blocked=true);assert.match(countdown(s,1),/All blocked/);assert.equal(markArt(s,i),'')}
 
 // A boss's card explains the marks and nothing else: no permit, no health.
-{const s=makeLevel(350),card=bossCard({s,level:'',boss:BOSSES[4],art:'',attack:bossLine(s),goals:describeGoals(s),goalArt:()=>'',room:''});assert.equal(s.permitFiled,false);assert.match(card,/marked spaces/);assert.doesNotMatch(card,/[Pp]ermit to|HP|418/)}
+{const s=makeLevel(350),card=bossCard({s,level:'',boss:BOSSES[4],art:'',attack:bossLine(s),goals:describeGoals(s),goalArt:()=>'',room:''});assert.equal(s.permitFiled,false);assert.match(card,/marked spaces/);assert.doesNotMatch(card,/[Pp]ermit to/);assert.equal(card.match(/HP/g).length,1,'his health stands beside the moves, once')}
 // The word beside a space never lies on the word over the board.
 for(let y=20;y<500;y+=3){const to=besideOf(y,18,230,290);assert(to+18<=230||to-18>=290,y+' '+to);if(y+18<=230||y-18>=290)assert.equal(to,y)}
 assert(besideOf(40,18,30,90)-18>=90,'no room above, so below');

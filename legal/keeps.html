@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>What the game keeps · Dept. of Matching Things</title>
+<link rel="stylesheet" href="legal.css">
+<script>try{if(JSON.parse(localStorage.getItem('unfolded-save-v1'))?.settings?.theme==='light')document.documentElement.dataset.theme='light'}catch{}</script>
+</head>
+<body>
+<nav aria-label="Pages"><a href="./" id="back">← Back to the game</a></nav>
+<main>
+<h1>What the game keeps</h1>
+<!--include kids-->
+<p>This is about the free game in your browser, as it works today. It has no ads, sells nothing, and has no chat.</p>
+
+<!--include facts-->
+</main>
+<script>
+// Opened from the game this page has a tab of its own. Back closes it, so the game is not open twice.
+// A downloaded copy of the game shows this page without an address, so it has nothing to link to.
+if(!/^http/.test(location.protocol))document.querySelector('nav').remove();
+else document.getElementById('back').addEventListener('click',e=>{if(history.length===1){e.preventDefault();close();setTimeout(()=>{location.href='./'},300)}});
+</script>
+</body></html>

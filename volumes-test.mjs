@@ -123,4 +123,12 @@ assert.equal(ahead({'unfolded-save-v1-recovery':JSON.stringify({kind:1,best:{raw
 const reads=f=>[...readFileSync(new URL('dist/'+f,import.meta.url),'utf8').matchAll(/^\s*(?:import|export)\b[^'"\n]*['"]\.\/([\w-]+\.mjs)['"]/gm)].map(m=>m[1]);
 const start=new Set(['app.mjs']);for(const f of start)for(const x of reads(f))start.add(x);
 assert.deepEqual([...start].filter(f=>/^(?:mail|press|train|mill|endless|fun)-(?:budgets|story|redline|scenes|bonus)|^(?:mailroom|pressroom|nighttrain|millroom|volume-source|catalog-draw|testroom)\.mjs/.test(f)),[]);
+// 9. The rooms of HQ come with the start for whoever is near the end of world 1, and later for somebody new.
+// They are in the offline copy, and nothing behind that door leads back to it, or the start would wait for ever.
+const ROOMS=['cutouts.mjs','floors.mjs','hq.mjs','rooms.mjs'],wants=(...x)=>ahead(...x).heads.map(h=>h.split('?')[0]).filter(f=>ROOMS.includes(f)).sort();
+assert.deepEqual([...start].filter(f=>ROOMS.includes(f)),[]);assert.deepEqual(wants({}),[]);assert.deepEqual(wants(at(8)),[]);assert.deepEqual(wants(at(9)),ROOMS);assert.deepEqual(wants(at(1594)),ROOMS);
+{const {paths}=await import('./dist/download.mjs');for(const f of ROOMS)assert.ok(paths.includes(f),f);
+ const behind=new Set(['hq.mjs']);for(const f of behind)for(const x of reads(f))behind.add(x);for(const f of ['hq-door.mjs','waiting.mjs','app.mjs'])assert.ok(!behind.has(f),f)}
+{globalThis.volumesAhead={far:1};const door=await import('./dist/hq-door.mjs?new');assert.ok(!door.roomsHere());assert.deepEqual([door.spotFace(0),door.mapPiece({},0),door.worldSpot({},0),door.spotOffer(0)],['','',-1,'']);
+ await door.fetchRooms();assert.ok(door.roomsHere()&&door.spotFace(0));delete globalThis.volumesAhead}
 console.log('Volumes passed: '+(LAST-1)+' volumes match their source. A new player loads '+start.size+' modules.');

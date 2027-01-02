@@ -11,3 +11,6 @@
  html:not(.still) #modal .dk-hired[style]{animation:dk-fade .25s var(--come) backwards}
  html:not(.still) body:not(.still) .hm-recap.soon{animation:none}
 }
+/* A button that spends coins takes no tap in the first half second of its page, and shows it, see purse-guard.mjs. */
+.purse-wait :is([data-action=ft-fit],[data-action=buy],[data-action=buy-ware],[data-action=buy-helper],[data-action=buy-kit],[data-action=add-floor],[data-action=buy-moves],[data-action=continue],[data-action=save-streak],[data-action=bring-go]):not(:disabled){opacity:.45;animation:purse-in .55s ease-in both}
+@keyframes purse-in{0%,25%{opacity:.35}100%{opacity:1}}

@@ -4,6 +4,7 @@
 import {caseView,storyAt,thisWeek,storyOf} from './caseweek.mjs';
 import {STORIES} from './caseweek-story.mjs';
 import {isOpen} from './schedule.mjs';
+import {slot} from './people.mjs';
 
 const DAYS=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
 export const PAGES=6;
@@ -18,7 +19,7 @@ export const pageDay=i=>DAYS[i];
 // How far somebody has read, kept on this device only: {week, page}. It is a bookmark, not
 // progress, so losing it costs nothing. Without one (the day this arrived, or storage switched
 // off) everything already earned counts as read and stays readable.
-const KEY='unfolded-page-v1';
+const KEY=slot('unfolded-page-v1');
 let store,mark;
 function load(){
  if(mark!==undefined)return mark;

@@ -1,4 +1,4 @@
-// How Today's File looks: a card for Events, and a few words.
+// How Today's File looks: a card for today's page, and a few words.
 import {starsFor} from './progress.mjs';
 import {coinArt} from './cashart.mjs';
 import {winSheet} from './desk.mjs';
@@ -25,9 +25,9 @@ const solvedText=n=>n?'<p class="tf-count">'+n.toLocaleString('en-US')+(n===1?' 
 // One card that fits on any page.
 export function fileCard(s,day){
  const v=fileView(s,day),b=fileBoard(day),old=oldCase(s,day);
- const line=old?'You have a daily puzzle half done. Finish that first.':v.won?'<b class="tf-stars" aria-label="'+v.stars+' of 3 stars">'+starText(v.stars)+'</b> '+toSpare(v.spare)+'.':v.going?'Half done. '+v.going.moves+(v.going.moves===1?' move':' moves')+' left.':'One small puzzle. Everybody gets the same one.';
- return '<article class="ev-card tf-card" data-event="file"><div class="tf-look">'+thumb(b)+'</div><div class="tf-text"><small>'+fileName(day)+'</small><h3>Today’s File</h3><p>'+line+'</p>'+
-  (v.won||old?'':'<p class="tf-pay">'+coinArt()+'<span><b>'+FILE_PAY+' coins</b> for solving it</span></p>')+solvedText(v.solved)+'</div>'+
+ const line=old?'You have a daily puzzle half done. Finish that first.':v.won?'<b class="tf-stars" aria-label="'+v.stars+' of 3 stars">'+starText(v.stars)+'</b> '+toSpare(v.spare)+'.':v.going?'Half done. '+v.going.moves+(v.going.moves===1?' move':' moves')+' left.':v.solved?'':'One small puzzle. Everybody gets the same one.';
+ return '<article class="ev-card tf-card'+(v.won?' won':'')+'" data-event="file"><div class="tf-look">'+thumb(b)+'</div><div class="tf-text"><small>'+fileName(day)+'</small><h3>Today’s File</h3>'+(line?'<p>'+line+'</p>':'')+
+  (v.won||old?'':'<p class="tf-pay">'+coinArt()+'<span><b>'+FILE_PAY+' coins</b></span></p>')+(v.won?solvedText(v.solved):'')+'</div>'+
   '<div class="tf-do">'+(v.won?passButton(myLink(s,v)):'')+'<button class="ev-go plain" data-action="start-daily">'+(old||v.going?'Continue':v.won?'Play again':'Play')+'</button></div></article>';
 }
 // After a win. Going on is the big button, and another go or a friend are there for who wants them.

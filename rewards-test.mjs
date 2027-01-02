@@ -8,8 +8,9 @@ import {prepareExtras} from './dist/overtime.mjs';
 import {prepSchedule,isOpen,closedFeature} from './dist/schedule.mjs';
 import {makeLevel,extendBoard,finale,legalMoves,move} from './dist/engine.mjs';
 import {encodeSave,readSave} from './dist/transfer.mjs';
-import {ballArt,ballButton,ballRow,caughtRow,keepRow,aboutBall} from './dist/ball.mjs';
-import {SET_IDS,albumPage,setPage,setTop,parseSet,countSet,rewardState,claimSet,rewardsReady,ownedItems,queueFinds,nextFind,dropFind,foundCard,itemTarget,itemCard} from './dist/collect.mjs';
+import {ballArt,ballButton,ballRow,caughtRow,keepRow} from './dist/ball.mjs';
+import {aboutRow} from './dist/streak-ui.mjs';
+import {SET_IDS,albumPage,setPage,setTop,parseSet,countSet,rewardState,claimSet,rewardsReady,ownedItems,queueFinds,nextFind,dropFind,foundCard,itemTarget,itemCard,findsUnseen,seeSet,medalSaid,medalsTold} from './dist/collect.mjs';
 import {LOST,lostArt} from './dist/lostart.mjs';
 import {PAPERS,OUTFITS,MOVE_PRICES,movePrice,offersMoves,buyMoves,buy,usePaper,paperOf,owns,ownMoves,validRewards,keepsRewards} from './dist/spend.mjs';
 import {waresPage,wareCard} from './dist/wares.mjs';
@@ -29,9 +30,9 @@ assert.equal((ballArt(7,6).match(/fresh/g)||[]).length,1);
 assert.match(ballArt(10),/sc-art on/);assert.doesNotMatch(ballArt(9),/sc-rays/);
 {const early=fresh(5,{streak:4,schedule:{open:{}}}),s=fresh(147,{streak:4});
  assert.ok(!isOpen(early,'streak'));assert.equal(ballButton(early)+ballRow(early,3)+caughtRow(early,{lostStreak:3})+keepRow(early,{lostStreak:3}),'');
- assert.match(ballButton(s),/data-action="streak"[^>]*4 of 10/);assert.match(ballRow(s,3),/4 of 10/);assert.match(ballRow(s,3),/ fresh/);
+ assert.match(ballButton(s),/data-action="streak"[^>]*4 of 10 tiles lit/);assert.match(ballRow(s,3),/4 of 10 lit/);assert.match(ballRow(s,3),/ fresh/);
  s.streak=10;assert.match(ballRow(s,9),/It’s on!/);s.streak=14;assert.match(ballRow(s,13),/Still on!/);assert.match(ballButton(s),/Super Confetti is on/);
- s.streak=5;assert.match(caughtRow(s,{lostStreak:12}),/Pip caught it at 5[^]*start with a Rocket/);assert.equal(caughtRow(s,{}),'');clean(aboutBall(s));}
+ s.streak=5;assert.match(caughtRow(s,{lostStreak:12}),/Pip caught it at 5[^]*start with a Rocket/);assert.equal(caughtRow(s,{}),'');clean(aboutRow(s));}
 
 // Extra moves: 40, 80, 160, then no more. A board keeps them through a move and a saved file.
 {const s=fresh(60,{coins:1000});let b=s.journey;
@@ -95,6 +96,20 @@ assert.equal(closedFeature(fresh(5,{schedule:{open:{}}}),{action:'collection'})?
  assert.deepEqual(s.rewards.waiting,['gold-5','medals-4']);assert.deepEqual((await roundtrip(s)).rewards.waiting,s.rewards.waiting);
  assert.match(foundCard(s,'gold-5',draw),/You found this![^]*6 of 6[^]*Set finished!/);assert.ok(claimSet(s,'gold'));
  dropFind(s,'gold-5');assert.equal(nextFind(s),'medals-4');dropFind(s,'medals-4');assert.equal(s.rewards.waiting,undefined);}
+// Finds that wait are a dot in their place. Opening their set is looking, and takes nothing away.
+{const s=fresh(300);s.stamps={...s.stamps,1:900,12:900};s.medals={...s.medals,1:true,4:true};s.rewards={...s.rewards,waiting:['medals-1','stamps-12','medals-4','stamps-1','gold-77']};
+ const owned=[...ownedItems(s)],coins=s.coins,boosts=JSON.stringify(s.boosts);assert.equal(findsUnseen(s),4);
+ const tile=(id,html=albumPage(s,draw))=>html.split('<button').find(x=>x.includes('data-id="'+id));
+ assert.match(tile('medals'),/cl-dot/);assert.match(tile('stamps-0')||tile('stamps-'),/cl-dot|Reward!/);assert.doesNotMatch(tile('gold'),/cl-dot/);
+ seeSet(s,'medals');assert.deepEqual(s.rewards.waiting,['stamps-12','stamps-1','gold-77']);assert.doesNotMatch(tile('medals'),/cl-dot/);
+ seeSet(s,'stamps-0');assert.deepEqual(s.rewards.waiting,['stamps-12','gold-77']);seeSet(s,'stamps-2');assert.equal(findsUnseen(s),0);assert.equal(nextFind(s),null,'nothing is shown a second time');
+ assert.deepEqual([...ownedItems(s)],owned);assert.equal(s.coins,coins);assert.equal(JSON.stringify(s.boosts),boosts);assert.ok(validRewards(s));
+ const q=queueFinds(s,new Set(owned));assert.equal(nextFind(s),null);assert.equal(q.size,owned.length)}
+// A medal told on the win sheet is not told again, one without room there waits.
+{const s=fresh(300),names=['First fold'],i=(await import('./dist/medals.mjs')).MEDALS.findIndex(m=>m[0]===names[0]);s.rewards={...s.rewards,waiting:['medals-'+i,'medals-'+(i+1)]};
+ const chip=(text,shown)=>({textContent:text,getClientRects:()=>shown?[1]:[]}),sheet=(...x)=>({querySelectorAll:()=>x});
+ assert.ok(medalSaid(sheet(chip('+1',true),chip('4 new medals',true))));assert.ok(!medalSaid(sheet(chip('4 new medals',false),chip('+1',true))));assert.ok(!medalSaid(sheet()));
+ medalsTold(s,names);assert.deepEqual(s.rewards.waiting,['medals-'+(i+1)]);assert.ok(s.medals)}
 // Features nobody has met stay quiet.
 {const s=fresh(12,{schedule:{open:{}}}),seen=ownedItems(s);s.medals={...s.medals,0:true};queueFinds(s,seen);assert.equal(s.rewards,undefined);assert.equal(dies.length,6)}
 // A win with bought moves files one star and still counts toward the ball.

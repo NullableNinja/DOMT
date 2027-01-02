@@ -1,8 +1,9 @@
 // A browser, a second device and a revisioned cloud. All identities and
 // snapshots in this test are synthetic. Exercise the production sync client.
+import {welcome,prepCards} from './dist/cards.mjs';
 import assert from 'node:assert/strict';
 import {createSync} from './dist/cloud.mjs';
-import {encodeSave} from './dist/transfer.mjs';
+import {encodeSave,readSave} from './dist/transfer.mjs';
 import {init,prepBoard,today} from './dist/progress.mjs';
 import {makeLevel} from './dist/engine.mjs';
 import {prepareExtras} from './dist/overtime.mjs';
@@ -147,13 +148,17 @@ assert.equal(broken.save.highest,1);assert.equal(broken.replaced,0);
 console.log('Cloud client passed opt-in, second device, restart, auto-sync, divergence, stale tab, historical recovery, account changes, local failures and invalid data checks.');
 
 // A device at the same level must preserve achievements from a newer build.
-const separate=remote(),first=device(separate,profile(32,500));
-first.save.extras.rooms[0]='111';first.save.extras.rivals[1]=800;first.save.fit={spots:'0001',day:20824};first.save.stats.row=12;
+const separate=remote(),first=device(separate,profile(62,500));
+first.save.extras.rooms[0]='111';first.save.extras.rivals[1]=800;first.save.fit={spots:'0001'};first.save.stats.row=12;
+// Two collections of cards, the second from a later version.
+welcome(first.save);Object.assign(first.save.cards,{opened:1});first.save.cards.books.office.have='11'+'0'.repeat(38);first.save.cards.books.away={have:'11'+'0'.repeat(38),paid:'0'.repeat(8)};
+{const two=structuredClone(first.save.cards);prepCards(first.save);assert.deepEqual(first.save.cards,two,'kept at the start');assert.deepEqual((await readSave(new Blob([encodeSave(first.save)]))).cards,two,'kept in a backup')}
 await link(first,'push');
-for(const field of ['rooms','rivals','fit','row']){
+for(const field of ['rooms','rivals','fit','row','cards']){
  const behind=device(separate);await link(behind);
  if(field==='rooms')behind.save.extras.rooms[0]='010';
  else if(field==='fit')delete behind.save.fit;
+ else if(field==='cards'){assert.deepEqual(behind.save.cards,first.save.cards,'kept online');delete behind.save.cards.books.away}
  else if(field==='row')behind.save.stats.row=11;
  else behind.save.extras.rivals[1]=100;
  await behind.sync.run();behind.check('conflict');

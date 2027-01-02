@@ -87,7 +87,7 @@ export function newRules(save,b){
 }
 
 
-const rulesMarkup=rules=>{const shown=rules.slice(0,2);return shown.length?'<div class="pf-rules">'+shown.map(k=>k==='intro'?'<p>Swap two neighbors. Line up three of the same shape.</p>':card(k,true)).join('')+(rules.length>2?'<p>'+(rules.length-2)+' more '+(rules.length===3?'rule':'rules')+' on this board. Hold a piece to read about it.</p>':'')+'</div>':''};
+export const rulesMarkup=rules=>{const shown=rules.slice(0,2);return shown.length?'<div class="pf-rules">'+shown.map(k=>k==='intro'?'<p>Swap two neighbors. Line up three of the same shape.</p>':card(k,true)).join('')+(rules.length>2?'<p>'+(rules.length-2)+' more '+(rules.length===3?'rule':'rules')+' on this board. Hold a piece to read about it.</p>':'')+'</div>':''};
 // A file from a day that has not come yet, for this clock. A friend further east can be a day ahead.
 export const tooEarly=(link,day)=>{const p=readPass(link);return !p?.file||p.day<=day?'':p.day===day+1?'That is tomorrow’s file. It opens here at midnight, and your link will still work.':'That file is not out yet. Keep the link for '+fileDate(p.day)+'.'};
 const mine=(save,draw,p,you)=>side(draw,p.face,'Them',toSpare(p.spare),!!you&&beats(p,you))+side(draw,save.equipped||0,'You',you?toSpare(you.spare):'Not filed',!!you&&beats(you,p));
@@ -134,11 +134,10 @@ export function passResult(save,b,draw,link=b.pass){
 }
 
 // The phone's own share sheet if it has one, otherwise the clipboard, otherwise the plain link.
-export async function sendPass(link,say,env=globalThis){
- if(!readPass(link))return;
- const here=env.location,base=/^https?:$/.test(here.protocol)?here.origin+here.pathname:'https://nullableninja.github.io/DOMT/';
- const url=base+link,text=passText(link);
+export async function shareLink(text,link,say,env=globalThis){
+ const here=env.location,base=/^https?:$/.test(here.protocol)?here.origin+here.pathname:'https://nullableninja.github.io/DOMT/',url=base+link;
  if(env.navigator.share)try{await env.navigator.share({text,url});return}catch(e){if(e?.name==='AbortError')return}
  try{await env.navigator.clipboard.writeText(text+'\n'+url);say('Link copied. Paste it to a friend.')}
  catch{env.prompt?.('Copy this link for a friend',url)}
 }
+export async function sendPass(link,say,env=globalThis){if(readPass(link))return shareLink(passText(link),link,say,env)}

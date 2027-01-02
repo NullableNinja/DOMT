@@ -17,7 +17,7 @@ Case of the Week keeps its story and gains a ladder. Each week the story's item 
 | The keepsake sits at rank 10 of 24 | Others keep the good prize for the end, where few arrive |
 | Tough levels count double | Every Royal event does it, and it was our rule already |
 | Paid the moment it is earned | Royal Pass adds unclaimed prizes for you. Here there is never one to add |
-| No multiplier, draw, ranking or second clock | These are the squeezes we leave out |
+| No draw, strangers or second clock | These are the squeezes we leave out. Since 3.0 wins in a row multiply, and there is a race at home: [streak-multiplier.md](streak-multiplier.md) |
 
 ## Sources
 
@@ -54,7 +54,7 @@ Amounts are boards multiplied by that rate, so a Rocket week is as long as a fla
 - Somebody who owns the keepsake gets 200 coins for that rank. With all six rosettes, rank 14 pays 150.
 - Until pets open, a gem rank also pays 50 coins, because the player has not met gems yet.
 
-- After rank 24 every eight boards more pay 60 coins, until Sunday night, so there is always a next prize.
+- After rank 24 there are twelve more and then always one more, until Sunday night. See [streak-multiplier.md](streak-multiplier.md).
 
 ## What a week brings
 
@@ -149,3 +149,20 @@ Two drawings, a palette and 150 words is my estimate of the whole load, small en
 **Ready for it now.** Each week's record keeps its source, its count and its rank for good. A season only has to add up the weeks of its month, including months that are already over, so it needs no change to a save.
 
 **Decided since:** seasons start in February and 24 of them take turns. They are built separately, so this section is the starting point and not the final list.
+
+## The bar on the map
+
+`event-bar.mjs` draws it and knows nothing about the event, `caseweek-ui.mjs` fills it. The item on the left, the count in the middle, the next prize with its number on the right, the time left on a tab. No sentence. A tap opens Events.
+
+- **The count starts again with each prize** (3/6, then 0/8), and the Events card counts the same way.
+- **The frame has the color of the week's source.** See `DYES`.
+- **Time left is calm:** whole days, hours only on Sunday. Never red, never blinking.
+- **After a level** the items fly from Pip into the left end and the bar fills with soft ticks. A full one has its moment: one light runs over it, the prize glows and throws a few sparks, "+40" rises from it and its coins fly to the purse, which climbs only then. After that the next prize slides in with its own count. What the map last showed is not saved, so after a fresh start the bar just stands there. In calm mode it always does.
+- **No event, or not open yet:** no bar and no gap.
+- **On the win sheet** a small one takes the place of the old rail, with what the level brought. A page of the story still comes before it.
+- The map knows where the bar and the world button are and keeps the next three stops clear of them (`map-view.mjs`). Where a short screen has no room for that, the world button hangs on the right instead.
+- At 320 by 568 it is about 52 pixels high with everything that hangs over. Sideways it stands over the map in the left column.
+
+**For something that makes the collecting count more:** `weekBar(s, now, {tag: 'x3'})` puts a short word on the item, and `playBar(root, steps, {gain: '+9'})` says what the items are worth as they arrive. What they are worth belongs in `collectItems()`.
+
+A new event needs: an item, a count and a goal, a prize with its number, an end, and two colors.

@@ -12,6 +12,16 @@
 @media(max-height:480px){.dk-mate .sk-done{font-size:13px;margin-top:2px}}
 @media(prefers-reduced-motion:reduce){.board .cell.sk-hit .piece{animation:none}}
 .still .board .cell.sk-hit .piece{animation:none}
+/* Nothing there counts: dashes instead of the bright frame, and the line under the board says so.
+   It borrows the whole line for a moment, and what stands there keeps its place. */
+.board.sk-idle .cell.sk-hit{outline:2px dashed #cbbfd0;box-shadow:none}.board.sk-idle .cell.sk-hit .piece{animation:none}
+#app .dk .board.sk-idle .cell.selected{outline:3px dashed #ff9d8c}
+.sk-waste{color:#ffaa9b}[data-theme=light] .sk-waste{color:#a81c28}
+@media(max-aspect-ratio:1/1){
+ .dk-line:has(.sk-waste){position:relative;z-index:2}.dk-line:has(.sk-waste)>*{visibility:hidden}
+ #app .dk .dk-line>#boardstatus:has(.sk-waste){visibility:visible;position:absolute;inset:0;width:auto;display:grid;place-items:center;overflow:visible;white-space:nowrap}
+ .sk-waste{font-size:min(1em,calc((100vw - 20px)/21.4))}
+}
 /* A phone held sideways: portrait on the left, words and button on the right. */
 @media(min-aspect-ratio:1/1) and (max-height:520px){
  #modal .dialog.dk-dialog:has(.sk-card){width:min(560px,94vw)}

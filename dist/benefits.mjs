@@ -112,7 +112,8 @@ export function collectBenefits(s,next,frames){
    if(n===1||n===5||n===12){
     const pay=n===1?5:n===5?15:30;s.coins+=pay;
     if(loud('gold'))notes.push('Golden '+COLORS[c]+' · +'+pay+' coins');
-   }else if(loud('gold'))notes.push('Golden '+COLORS[c]+' × '+n);
+   }
+   // One more of a color that is already kept needs no words. The piece flies to the score.
   }
  }
  if(!foil.length&&next.level>=4&&next.status==='playing'&&next.turn>0&&frames.some(f=>f.kind==='clear')){
