@@ -18,6 +18,7 @@ import {retired,closeDoors} from './retired.mjs';
 import {goalSlip} from './daygoals-ui.mjs';
 import {takeNews} from './daygoals.mjs';
 import {createLater} from './later.mjs';
+import {createVisit,backlog} from './visit.mjs';
 import {createGuard} from './purse-guard.mjs';
 import {calm,oneRow} from './win-row.mjs';
 import {prepEvents,finishLevel,gamePays,gameCoins,GAME_PRIZES,finishGame,newsDue,errandsPaid} from './events.mjs';
@@ -145,20 +146,29 @@ import {impactPlan,AFTER} from './impact.mjs';
 import {createAudio} from './audio.mjs';
 import {soundPicker,pickSound} from './sound-picker.mjs';
 import {levelTitle,scenarioName,boardName,progressOf,remaining,counted,describeGoals,obstacleGroups,kindsLeft,previews,attackText} from './objectives.mjs';
+import {people,FIRST as DEVICE} from './people.mjs';
+import {createWho,called,esc} from './people-ui.mjs';
+import {ACCOUNTS,createFamily} from './family.mjs';
+import {createFamilyPages} from './family-ui.mjs';
+import {createAges} from './family-ages.mjs';
 const $=id=>document.getElementById(id);
-const KEY='unfolded-save-v1';
+people.tidy();
+const KEY=people.key;
 const vault=createVault(KEY,'2.9.4');
 const cloudEnabled=document.documentElement.dataset.cloud==='enabled'&&!window.DOMTFiles;
 // The public site has its own save codes and level totals. Copies and previews stay offline.
 const online=!cloudEnabled&&location.hostname===HOME&&!window.DOMTFiles;
 const codes=online?codeStore(KEY):null;
-const stats=online&&!navigator.webdriver?createStats({key:KEY,quiet:navigator.globalPrivacyControl===true||navigator.doNotTrack==='1'}):null;
-const daybook=stats?createTally({key:KEY,stats,today:dayIndex}):null;
+const stats=online&&!navigator.webdriver?createStats({key:DEVICE,quiet:navigator.globalPrivacyControl===true||navigator.doNotTrack==='1'}):null;
+const daybook=stats?createTally({key:DEVICE,stats,today:dayIndex}):null;
 const sendTotals=createPost({stats,daybook});
 watchPieces();
 const keptPlace=createBookmark({key:KEY,today:dayIndex,asked:!!codes?.asked});keptPlace.open();
 let codeEntry=false,codeNote='';
-const syncScreen=v=>codes?codeScreen(v,save,reviewChoice,{code:codes.get()&&showCode(codes.get()),entry:codeEntry,note:codeNote}):cloudScreen(v,save,reviewChoice);
+// The grown-up's account, once there is a server for it. A player in it syncs there instead of with a code.
+const ages=createAges();
+const family=online&&ACCOUNTS?createFamily({people,ages,build:VERSION,drop:()=>cloud?.unlink()}):null;
+const syncScreen=v=>codes?codeScreen(v,save,reviewChoice,{family:!!family?.has(people.on),code:codes.get()&&showCode(codes.get()),entry:codeEntry,note:codeNote}):cloudScreen(v,save,reviewChoice);
 const defaults=()=>({coins:180,highest:1,stars:{},streak:0,companions:{0:1},equipped:0,boosts:{cut:2,cross:1,prism:1},settings:{theme:'dark',music:true,sound:true,muted:false,musicVolume:40,soundVolume:72,motion:!window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches,haptic:true,training:true},mode:'journey',journey:null,trial:null});
 let save=defaults();try{let s=vault.load();if(s&&s.highest>=1)save={...save,...s,settings:{...save.settings,...s.settings,...(s.settings?.sound===false&&s.settings?.music===undefined?{music:false}:{})},boosts:{...save.boosts,...s.boosts}}}catch{}
 // A board from a later version would stop the page. It is put away whole, and the level is dealt again.
@@ -260,10 +270,21 @@ async function cloudAction(a,b){
  if(task==='sync')return cloud.run();
  if(task==='inspect')return cloud.run('inspect')
 }
+const byCodeOrFamily=code=>x=>family?.has(people.on)?family.exchange(x):code(x);
+// Everybody in the account is on this device, and whoever plays here is saved. A real choice is left to the player.
+async function meetFamily(){
+ if(!family?.signedIn||!cloud)return;
+ try{await family.look()}catch{return}
+ who.button();await greetFamily()
+}
+async function greetFamily(){
+ if(cloudPanel||!syncAllowed()||!await family.greet(cloud,save)||cloudPanel)return;
+ toast('Two different saves · Review in Settings');document.querySelector('.topright [data-action="settings"]')?.classList.add('sync-alert')
+}
 function setupCloud(){
  if(!cloudEnabled&&!online)return;
  cloud=createSync({
-  ...(codes?{request:codeExchange(codes.get),wait:30000,idle:()=>!busy}:{}),
+  ...(codes?{request:byCodeOrFamily(codeExchange(codes.get)),wait:30000,idle:()=>!busy}:{}),
   key:KEY,available:syncAllowed,notify:renderCloud,snapshot:()=>encodeSave(save),
   safeToApply:()=>tab==='map'&&!busy&&!document.hidden&&$('modal').hidden,
   replace:candidate=>{
@@ -280,6 +301,27 @@ function setupCloud(){
  setInterval(()=>{if(tab==='map')check()},90000)
 }
 
+// Somebody else plays next. Their game starts the way any game starts, and this one stays as it is.
+const pages=family&&createFamilyPages({family,people,ages,art:creature,modal,toast:x=>toast(x),leave(){who.button()},joined(){who.button();greetFamily()}});
+const who=createWho({people,art:creature,modal,toast:x=>toast(x),changed:id=>family?.changed(id),kept:()=>tab==='play'&&state()?.status==='playing'&&state().turn>0,
+ close(first){closeModal();if(first&&tab==='map')offerNews()},
+ async settle(){
+  if(busy||applyingCloud)return false;
+  // Another tab may hold this save. Then it is that tab that keeps it.
+  if(!vault.stale&&!persist()){saveWarning();savePanel();return false}
+  // A linked save gets a moment to go out. What does not make it goes out when its player is back.
+  if(cloud?.view().linked&&cloud.view().stage==='pending')await Promise.race([cloud.run(),sleep(2500)]);
+  return !applyingCloud
+ },
+ started(){
+  applyingCloud=true;
+  if(location.hash)history.replaceState(null,'',location.href.split('#')[0]);
+  location.reload()
+ }});
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden)people.rest();
+ else if(!busy&&$('modal').hidden&&!$('app').inert)who.ask()
+});
 function saveWarning(){
  unsaved=!!vault.problem;
  let banner=$('saveWarning');
@@ -595,7 +637,7 @@ const seatToast=()=>{const t=$('toast');seatNote(t);if(!t.classList.contains('on
 // On the map the clock itself says it, and better.
 // It finds its place with the next picture, when the board has been laid out anyway.
 let seating=0;
-const toasts=createToasts({show:msg=>{$('toast').textContent=msg;const mine=++seating;requestAnimationFrame(()=>{if(mine!==seating)return;seatToast();$('toast').classList.add('show')})},hide:()=>{seating++;$('toast').classList.remove('show')},covered:()=>busy||!$('modal').hidden,free:()=>!document.querySelector('.dk .mk-note')&&!later.up});
+const toasts=createToasts({show:msg=>{$('toast').textContent=msg;const mine=++seating;requestAnimationFrame(()=>{if(mine!==seating)return;seatToast();$('toast').classList.add('show')})},hide:()=>{seating++;$('toast').classList.remove('show')},covered:()=>busy||!$('modal').hidden,free:()=>!document.querySelector('.dk .mk-note')&&!later.up,clear:()=>{document.querySelectorAll('.dk .mk-note').forEach(x=>x.remove());later.away()}});
 // Good news comes after the win, the picture and Payday are put away, one at a time. See later.mjs.
 // Between a finished world and the map there may be a visit to the office.
 const payGuard=createGuard();
@@ -657,6 +699,7 @@ function daily(retry=false){
  else begin(d.board,'challenge',d.variant);
 }
 // A new feature introduces itself on Home or after a win, never on top of a level card.
+const sitting=createVisit({version:VERSION,highest:save.highest});
 let afterIntro=null;
 function levelCard(l){
  // Its volume is still on its way, and so is its card.
@@ -664,26 +707,35 @@ function levelCard(l){
  const b=makeLevel(l);
  return hasCard(save,b,encounterKeys(b),!!newFold(l,save.seen));
 }
+// For an older player news may now and then take the place of the board's note, never of a boss, a fold or a world's
+// first card. The note then comes with the next board that has the same thing. See visit.mjs.
+let noteOff=0;
+function boardFirst(l,late){
+ if(!levelCard(l))return false;
+ return !late||!here(l)||!sitting.over()||hasCard(save,makeLevel(l),[],!!newFold(l,save.seen))
+}
+function newsShown(){const l=save.highest,instead=here(l)&&levelCard(l);cardAt=l;if(instead)noteOff=l;sitting.took(instead)}
 // The cup waits for the letter about skills.
-const cupFirst=(then=null)=>!crewNewsDue(save)&&cocoa.offer(then);
+const cupFirst=(then=null)=>!(crewNewsDue(save)&&sitting.free())&&cocoa.offer(then);
 function offerIntro(then=null){
  // The letter about skills comes first: it changes the very next level. One card a level, whatever it is about.
- const free=$('modal').hidden||then,room=worldStyle(regionNum(save.highest)-1),crewLetter=free&&crewNewsDue(save),due=free&&!crewLetter?dueIntro(save):null,more=free&&!crewLetter&&!due&&roomForNews(save);
+ const free=$('modal').hidden||then,room=worldStyle(regionNum(save.highest)-1),turn=sitting.free(),crewLetter=free&&turn&&crewNewsDue(save),next=free&&!crewLetter?dueIntro(save):null,due=next&&(turn||!sitting.fresh&&!backlog(next,save.highest))?next:null,more=free&&turn&&!crewLetter&&!due&&roomForNews(save);
  const story=more&&caseNews(save),news=more&&!story&&newsDue(save),f=due||more&&!story&&!news&&lateIntro(save)||null;
- if(!crewLetter&&!story&&!news&&!f||levelCard(save.highest))return false;
+ if(!crewLetter&&!story&&!news&&!f||boardFirst(save.highest,!due||backlog(due,save.highest)))return false;
  const card=crewLetter?crewNews(save,mateArt,room):story?caseNewsCard(save,room):news?newsCard(creature,room,newPortraits(save),errandsPaid()):introCard(save,f,mateArt,room);
  if(f?.id==='staff'){crewNewsSeen(save);firstDay(save)}
  // News takes its place among the introductions too, so the next card keeps its distance.
  if(crewLetter){crewGift(save);introduce(save,'staff')}else if(story){caseNewsSeen(save);introduce(save,'shredder')}else if(news){save.events.met=2;introduce(save,'goals')}
  else{introduce(save,f.id);prepEvents(save);queueKept(save,f.id);if(f.id==='streak')dealLadder(save,save.journey)}
- cardAt=save.highest;
+ newsShown();
  persist();render();afterIntro=then;
  modal(card,false,'dk-dialog');sound('turn');
  return true;
 }
 // A new season, once and only on the map. The look arrives when the card is closed.
 function offerSeason(){
- const x=tab==='map'&&$('modal').hidden&&!levelCard(save.highest)?openingDue(save):null;if(!x)return false;
+ const x=tab==='map'&&$('modal').hidden&&sitting.free()&&!levelCard(save.highest)?openingDue(save):null;if(!x)return false;
+ sitting.took();
  afterIntro=()=>{opened(x.month);render()};
  cardAt=save.highest;
  modal(seasonCard(x,worldStyle(regionNum(save.highest)-1)),false,'dk-dialog');sound('turn');
@@ -778,12 +830,13 @@ function leaveBoard(){
  if(kept)toast('Your board is saved.')
 }
 function offerSafe(){
+ if(!sitting.free())return;
  if(codes&&iosTab()){
   if(save.highest<4||codes.get()||cloud?.view().linked||!$('modal').hidden||!keptPlace.mayAsk())return;
-  keptPlace.asked();codes.ask();modal(askCard(save,navigator.userAgent),true,'sync-dialog');return
+  sitting.took();keptPlace.asked();codes.ask();modal(askCard(save,navigator.userAgent),true,'sync-dialog');return
  }
  if(!codes||codes.asked||save.highest<12||cloud?.view().linked||!$('modal').hidden)return;
- codes.ask();modal(safeCard(save),true,'sync-dialog')
+ sitting.took();codes.ask();modal(safeCard(save),true,'sync-dialog')
 }
 // Home shows one thing at a time: the recap, then a new feature, then a find.
 function homeNews(){
@@ -1318,7 +1371,7 @@ function openLevel(s){
  const technique=journey&&newFold(s.level,save.seen);
  if(technique)fresh.push({id:'folds',name:'New fold: '+FOLDS[technique].name,text:FOLDS[technique].rule,art:FOLD_ICON[technique],demo:foldDemo(technique)});
  if(s.level>1&&!s.introduced&&save.settings.training!==false){
-  const keys=[...opening.keys].filter(k=>lessonDue(save,k)&&!quietKey(s.level,k)&&!(technique&&k==='folds'));
+  const keys=s.level===noteOff&&journey?[]:[...opening.keys].filter(k=>lessonDue(save,k)&&!quietKey(s.level,k)&&!(technique&&k==='folds'));
   keys.sort((a,b)=>Object.hasOwn(OBSTACLES,b)-Object.hasOwn(OBSTACLES,a));
   for(const k of keys){const [name,text,art]=lesson(k);fresh.push({id:k,name,text,art:{seams:'<span class="stitch-icon"></span>',restore:'<span class="patch-icon"></span>',cargo:sprite(11),wind:ICON.turn,current:ICON.belt,portals:'↪',fold:ICON.fold}[k]||art})}
  }
@@ -1947,7 +2000,7 @@ function finalize(weekFiled=false){
   if(s.bonus)dropFind(save,'stamps-'+s.bonus);
   if(s.rival)dropFind(save,'races-'+s.rival);
   if(!s.testId&&s.lesson&&s.status==='won')save.certified[s.lesson]=true;
-  if(bootComplete&&(save.mode!=='trial'||s.pass||s.rival||s.weekEvent)){keptPlace.done();daybook?.finished()}
+  if(bootComplete&&(save.mode!=='trial'||s.pass||s.rival||s.weekEvent)){keptPlace.done();sitting.played();daybook?.finished()}
   persist();
   if(s.status==='won'){filed=true;if(!deskResult(s)&&!s.payday){sound('win');confetti()}party=!s.testId}else sound('loss')
  }
@@ -2131,7 +2184,7 @@ function audioControls(name,key){
 }
 function settings(focus=null){
  const p=save.settings;
- modal('<h2>Settings</h2><section class="settings-panel sh-box">'+(p.muted?'<button class="secondary" data-action="unmute">Unmute all audio</button>':'')+audioControls('Music','music')+audioControls('Sound effects','sound')+'<div class="setting"><span>Dark mode</span>'+toggle('Dark mode','theme',p.theme==='dark')+'</div><div class="setting"><span>Large pieces and text<small>Bigger board and words. Small phones tuck the tools away.</small></span>'+toggle('Large pieces and text','large',p.large===true)+'</div><div class="setting"><span>Animations</span>'+toggle('Animations','motion',p.motion)+'</div>'+shakeRow(p)+'<div class="setting"><span>Move hints</span>'+toggle('Move hints','hints',p.hints!==false)+'</div><div class="setting"><span>First-time tips</span>'+toggle('First-time tips','training',p.training!==false)+'</div><div class="setting"><span>Haptics</span>'+toggle('Haptics','haptic',p.haptic!==false)+'</div>'+(save.highest>=4?'<div class="setting pc-help"><span>Pip’s help<small>Free extra moves after two losses on a level. <button data-action="eb-open" data-view="assist" data-demo="0">How it works</button></small></span>'+toggle('Pip’s help','pip-help',save.benefits.help.enabled)+'</div>':'')+(stats?'<div class="setting"><span>Share anonymous totals<small>Adds level results, features you open and roughly when you started to shared counts. No name or ID.</small></span>'+toggle('Share anonymous totals','stats',stats.on)+'</div>':'')+'</section><button class="secondary" data-action="saves">Save, recovery &amp; offline play</button>'+syncButton()+installLink()+'<h3 class="pc-learn">Learn and practice</h3>'+pair(plain('help','How to play'),plain('train','Training'),plain('jump','Practice'))+'<button class="text-btn reset-link" data-action="reset-confirm">Reset progress</button><p class="version"><b>Version '+VERSION+'</b>'+(unsaved?'Saving unavailable':'Saved on this browser')+'</p><button class="primary sh-stick" data-action="close">Done</button>',true,'settings-dialog');
+ modal('<h2>Settings</h2><section class="settings-panel sh-box">'+(p.muted?'<button class="secondary" data-action="unmute">Unmute all audio</button>':'')+audioControls('Music','music')+audioControls('Sound effects','sound')+'<div class="setting"><span>Dark mode</span>'+toggle('Dark mode','theme',p.theme==='dark')+'</div><div class="setting"><span>Large pieces and text<small>Bigger board and words. Small phones tuck the tools away.</small></span>'+toggle('Large pieces and text','large',p.large===true)+'</div><div class="setting"><span>Animations</span>'+toggle('Animations','motion',p.motion)+'</div>'+shakeRow(p)+'<div class="setting"><span>Move hints</span>'+toggle('Move hints','hints',p.hints!==false)+'</div><div class="setting"><span>First-time tips</span>'+toggle('First-time tips','training',p.training!==false)+'</div><div class="setting"><span>Haptics</span>'+toggle('Haptics','haptic',p.haptic!==false)+'</div>'+(save.highest>=4?'<div class="setting pc-help"><span>Pip’s help<small>Free extra moves after two losses on a level. <button data-action="eb-open" data-view="assist" data-demo="0">How it works</button></small></span>'+toggle('Pip’s help','pip-help',save.benefits.help.enabled)+'</div>':'')+(stats?'<div class="setting"><span>Share anonymous totals<small>Adds level results, features you open and roughly when you started to shared counts. No name or ID.</small></span>'+toggle('Share anonymous totals','stats',stats.on)+'</div>':'')+'</section><button class="secondary" data-action="saves">Save, recovery &amp; offline play</button>'+syncButton()+who.row()+(pages?pages.row():'')+installLink()+'<h3 class="pc-learn">Learn and practice</h3>'+pair(plain('help','How to play'),plain('train','Training'),plain('jump','Practice'))+'<button class="text-btn reset-link" data-action="reset-confirm">Reset progress</button><p class="version"><b>Version '+VERSION+'</b>'+(unsaved?'Saving unavailable':'Saved on this browser')+'</p><button class="primary sh-stick" data-action="close">Done</button>',true,'settings-dialog');
  if(focus)$('modal').querySelector('[data-action="'+focus+'"]')?.focus({preventScroll:true});
 }
 document.addEventListener('input',e=>{
@@ -2171,7 +2224,7 @@ document.addEventListener('click',e=>{let b=e.target.closest('[data-action]');if
  if(!['sound','music','mute','unmute','start-board','sound-pick'].includes(a))sound('ui');
  if(booster==='book'&&!['rate','book-fold','pick-fold','settings','mute','close','hints','theme','motion','music','sound','unmute','sound-pick'].includes(a)&&tab==='play'){booster=null;selected=null;renderBoard(state());updateBoost();coach(state())}
  if(retired(save,b.dataset)){navigate('events');return}
- if(cocoa.act(a)||bring.act(a,b.dataset))return;
+ if(cocoa.act(a)||bring.act(a,b.dataset)||pages?.act(a,b.dataset)||who.act(a,b.dataset))return;
  const closed=closedFeature(save,b.dataset);
  if(closed){modal(laterCard(save,closed,creature,worldStyle(regionNum(save.highest)-1)),false,'dk-dialog');return}
  daybook?.tap(b.dataset,save.highest>1);
@@ -2530,7 +2583,7 @@ async function reviewSave(file){
  try{
   const candidate=await readSave(file);if(!$('saveFile'))return;
   pendingSave=candidate;
-  modal('<h2>Load this save?</h2><div class="sh-swap"><span>Now<b>Level '+save.highest+'</b></span><i aria-hidden="true">→</i><span>Imported<b>Level '+candidate.highest+'</b></span></div><p>This replaces the current game on this browser. Your current file will be kept as the previous backup.</p><button class="primary" data-action="accept-import">Use imported save</button><button class="secondary" data-action="saves">Cancel</button>')
+  modal('<h2>Load this save'+(people.several?' for '+esc(called(people.me)):'')+'?</h2><div class="sh-swap"><span>Now<b>Level '+save.highest+'</b></span><i aria-hidden="true">→</i><span>Imported<b>Level '+candidate.highest+'</b></span></div><p>This replaces the current game on this browser. Your current file will be kept as the previous backup.</p><button class="primary" data-action="accept-import">Use imported save</button><button class="secondary" data-action="saves">Cancel</button>')
  }catch(e){toast(e.away?e.message:'Could not read that save. No changes made.')}
 }
 function reviewCopy(index){
@@ -2657,12 +2710,14 @@ function bonusResult(s){
 
 setupCloud();
 if(!openTestLink())render();
+who.button();const asking=!location.hash&&who.ask();
 window.addEventListener('hashchange',openTestLink);
 for(const key of ['journey','challenge','replay','trial','bonus','payday',...Object.keys(SHIFTS)]){const b=save[key];if(b&&b.status!=='playing'&&!b.rewarded){save.mode=key;tab='play';finalize();break}}
-if(tab==='map'&&!offerWorld()&&!keptPlace.away&&!offerIntro()&&!document.querySelector('.hm-recap')&&!offerSeason()&&!offerFind()&&iosTab())offerSafe();
+if(!asking&&tab==='map'&&!offerWorld()&&!keptPlace.away&&!offerIntro()&&!document.querySelector('.hm-recap')&&!offerSeason()&&!offerFind()&&iosTab())offerSafe();
 // After some days away the bookmark is read out once. A tab left open can come back days later too.
 const sayPlace=()=>{if(tab==='map'&&document.querySelector('.bm'))$('announcer').textContent=placeSays(save,keptPlace.away)};
 setTimeout(sayPlace,600);
+document.addEventListener('visibilitychange',()=>document.hidden?sitting.hidden():sitting.back());
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&keptPlace.open()&&tab==='map'&&!busy&&$('modal').hidden){render();sayPlace()}});
 // A card that opens the day comes first. What was paid is told when it has been put away.
 if(eventNote&&!$('modal').hidden)toasts.hold();
@@ -2671,3 +2726,4 @@ daybook?.visit(save.highest>1);daybook?.flush();
 {const note=repairNote(KEY,save.highest,tab==='map'&&$('modal').hidden&&!document.querySelector('.hm-recap')&&!$('toast').classList.contains('show'));if(note)toast(note)}
 bootComplete=true;later.start();roomsAhead(newRooms);
 if(cloud&&!cloudPanel)cloud.run();
+meetFamily();
