@@ -13,7 +13,7 @@ import {createVault} from './dist/safekeep.mjs';
 const LATER=JSON.parse(readFileSync(new URL('./later-boards.json',import.meta.url),'utf8')),copy=x=>structuredClone(x);
 const at=(highest,x={})=>({...init({version:2,coins:900,highest,stars:Object.fromEntries(Array.from({length:highest-1},(_,i)=>[i+1,3])),streak:7,companions:{0:1,1:2},equipped:1,boosts:{cut:2,cross:1,prism:1},
  settings:{theme:'dark',music:true,sound:true,muted:false,musicVolume:40,soundVolume:72,motion:true,haptic:true,training:true},mode:'journey',journey:null}),...x});
-const read=text=>readSave(new Blob([text])),refused=s=>{assert.throws(()=>encodeSave(s));return assert.rejects(read(written(s)))};
+const read=text=>readSave(new Blob([text])),refused=(s,why)=>{assert.throws(()=>encodeSave(s),Error,why);return assert.rejects(read(written(s)))};
 // The file as the later version writes it: its own encodeSave, which lets the board through as it is.
 const written=s=>{const own=structuredClone(s),put={};for(const k of ['journey','bonus','sprint','shelved'])if(own[k]){put[k]=own[k];for(const x of ['events','changedHazards','spare'])delete put[k][x];if(k in {sprint:1,shelved:1})delete own[k];else own[k]=null}
  const mode=own.mode;own.mode='journey';return JSON.stringify({...JSON.parse(encodeSave(own)),...put,mode})};
@@ -42,7 +42,7 @@ encodeSave(plain());assert.ok(!('shelved' in setAside(plain())));
 assert.ok((await read(written(plain()))).journey);
 for(const [what,f] of Object.entries({
  shape:b=>{b.shape='moon-base'},recipe:b=>{b.recipe='firsttry'},obstacle:b=>{const i=b.obstacles.findIndex(o=>o);if(i<0){const k=b.tiles.findIndex(t=>t);b.obstacles[k]={type:'fog',hp:1,goal:false}}else b.obstacles[i].type='fog'},power:b=>{b.tiles.find(t=>t&&!t.cargo).p='comet'},
- piece:b=>{b.tiles.find(t=>t).note=true},field:b=>{b.clock=90},goal:b=>{b.goals.push({kind:'beat',total:3,done:0})},rule:b=>{b.concept={id:'tracing',spots:[1]}},coworker:b=>{b.partner=77},schema:b=>{b.schema=3}})){
+ piece:b=>{b.tiles.find(t=>t).note=true},field:b=>{b.clock=90},goal:b=>{b.goals.push({kind:'beat',total:3,done:0})},rule:b=>{b.concept={id:'tracing',spots:[1]}},coworker:b=>{b.partner=77},schema:b=>{b.schema=3},tactic:b=>{b.tactic={hazard:'fog',late:'ink',twist:''}}})){
  const s=plain();f(s.journey);const set=setAside(copy(s));assert.equal(set.journey,null,what);assert.equal(set.shelved.journey.level,34);
  const back=await read(written(s));assert.equal(back.journey,null,what);assert.ok(back.shelved.journey,what);assert.ok(encodeSave(set).includes('"shelved"'),what)}
 {const s=plain(),b={...copy(s.journey),clock:90};s.sprint=b;s.mode='sprint';const set=setAside(copy(s));assert.equal(set.mode,'journey');assert.ok(!('sprint' in set));assert.deepEqual(set.shelved.sprint,b);assert.deepEqual(set.journey,s.journey);
@@ -56,10 +56,14 @@ for(const [what,f] of Object.entries({
 {const s=plain();s.trial={...makeLevel(50),testId:'plane',lab:true,custom:true};assert.ok(setAside(copy(s)).trial);s.trial.concept={id:'behind'};const set=setAside(copy(s));assert.equal(set.trial,null);assert.ok(!('shelved' in set))}
 // Damage is no news: refused as ever, and not put on the shelf.
 for(const f of [b=>{b.moves=-1},b=>{b.tiles.pop()},b=>{b.score='many'},b=>{b.goals[0].done=b.goals[0].total+5},b=>{b.mask[0]=3},b=>{b.colors=40},b=>{b.status='paused'},b=>{b.tiles.find(t=>t).c=55},b=>{b.shape='<b>x</b>'},b=>{b.schema=1}]){
- const s=plain();f(s.journey);assert.ok(!('shelved' in setAside(copy(s))),String(f));await refused(s)}
+ const s=plain();f(s.journey);assert.ok(!('shelved' in setAside(copy(s))),String(f));await refused(s,String(f))}
 // The cloud asks before a board on the shelf would go.
 {const b=LATER.tracing,a={highest:6001,shelved:{journey:b}};assert.ok(keepsShelf(a,a));assert.ok(!keepsShelf(a,{highest:6001,journey:null}));assert.ok(keepsShelf(a,{highest:6001,journey:b}));assert.ok(keepsShelf(a,{highest:6002,journey:null}));assert.ok(keepsShelf({highest:1},a));
  const c={highest:9,bonus:null,shelved:{sprint:b,bonus:b}};assert.ok(!keepsShelf(c,{highest:9,bonus:null,sprint:null}));assert.ok(keepsShelf(c,{highest:9,bonus:b,sprint:null}))}
+// A boss with half a plan is damaged, one with a whole new plan is news. And no name from the language itself is a rule.
+{const boss=()=>{const s=at(20);s.journey=makeLevel(20);prepBoard(s,s.journey);s.journey.partner=0;return s};
+ const a=boss();a.journey.tactic={hazard:'fog'};await refused(a);const c=boss();c.journey.tactic={hazard:'fog',late:'ink',twist:''};assert.ok(setAside(c).shelved);
+ const d=plain();d.journey.concept={id:'constructor'};await refused(d)}
 // Nobody can use the shelf to carry other things.
 for(const shelved of [{journey:{a:1}},{'<b>':LATER.tracing},{journey:{...LATER.tracing,more:'x'.repeat(70000)}}])await refused({...plain(),shelved});
 // Every board of this version is at home, bosses and bonus stages too.

@@ -1,3 +1,4 @@
+import {local,comma} from './numbers.mjs';
 import {readPass,passFor,passBoard,passTitle,passButton,passOffer,passResult,sendPass,tooEarly} from './pass.mjs';
 import {FILE_FOLDS,isFile,fileName,oldCase} from './today-file.mjs';
 import {fileWin} from './today-card.mjs';
@@ -81,6 +82,7 @@ import {concepts,afterConceptMove,conceptHint,conceptStatus,conceptMarks,concept
 import {isMarked,lumpArt,markWindow,markSpoken,markIcon,markStrip} from './rulebook.mjs';
 import {planView} from './roadmap.mjs';
 import {here} from './volumes.mjs';
+import {bigBoss} from './big-bosses.mjs';
 import {trials,tests,newTrial,filterTrials,testRoom,rows,createWaiting,pageLevel,linkLevel,EVERYTHING} from './waiting.mjs';
 import {orderFor,assignments,trackOrder} from './orders.mjs';
 import {bossFor,VOLUMES} from './office.mjs';
@@ -109,12 +111,13 @@ import {createReact,shakeRow,pickShake} from './react.mjs';
 import {fallPlan,playFall,readyFall,stopFall,quick,early,pitchOf} from './fall.mjs';
 import {openThrough,handOn} from './call.mjs';
 import {STEPS,bornOn,topGrade,seatBanner} from './births.mjs';
-import {expectHit,clearHits,shownHP,showHit,fillHud} from './boss-hit.mjs';
+import {expectHit,clearHits,landHits,shownHP,showHit,fillHud} from './boss-hit.mjs';
 import {frameBoard,setDrawer,drawKit,swipeTo,SWIPE,aheadFits,stillThere,stirredBy,unsettled,afterFall,step,place,setCursor,spoken,paintCells,layers,paceTurn,holdFocus,giveFocusBack,BOARD_HELP} from './pieces.mjs';
 import {paperLife} from './paper-life.mjs';
 import {watchFit} from './fit.mjs';
 import {prepBoard} from './progress.mjs';
 import {onDuty,ready,spent,useSkill,chargeUp,skillOf} from './crew.mjs';
+import {mateOf} from './boss-order.mjs';
 import {mateButton,skillCard,skillAim,skillSays,skillHush,crewNews,crewNewsDue,crewNewsSeen,crewGift} from './crew-ui.mjs';
 import {playFold} from './effects.mjs';
 import {COLORS,OBSTACLES,POWERS,BOSSES,REGIONS,makeLevel,move,legalMoves,suggest,ideas,bookFolds,foldMate,extendBoard,neighbors,isSolid,SHAPES,RECIPES,SHAPE_BY_ID,RECIPE_BY_ID,CAMPAIGN_LENGTH} from './engine.mjs';
@@ -143,7 +146,7 @@ import {soundPicker,pickSound} from './sound-picker.mjs';
 import {levelTitle,scenarioName,boardName,progressOf,remaining,counted,describeGoals,obstacleGroups,kindsLeft,previews,attackText} from './objectives.mjs';
 const $=id=>document.getElementById(id);
 const KEY='unfolded-save-v1';
-const vault=createVault(KEY,'2.9.3');
+const vault=createVault(KEY,'2.9.4');
 const cloudEnabled=document.documentElement.dataset.cloud==='enabled'&&!window.DOMTFiles;
 // The public site has its own save codes and level totals. Copies and previews stay offline.
 const online=!cloudEnabled&&location.hostname===HOME&&!window.DOMTFiles;
@@ -298,8 +301,8 @@ function persist(){
  if(saved&&bootComplete&&!cloudPanel&&(save.mode!=='trial'||tab!=='play'||(save.trial?.weekEvent&&!save.trial.practiceWeek)))cloud?.changed();
  if($('coins')){
  const account=$('coins');
- account.textContent=(payoff.held()??save.coins).toLocaleString();
- account.parentElement.setAttribute('aria-label','Supply shop · '+save.coins.toLocaleString()+' coins')
+ account.textContent=local(payoff.held()??save.coins);
+ account.parentElement.setAttribute('aria-label','Supply shop · '+local(save.coins)+' coins')
  }
  return saved
 }
@@ -563,7 +566,7 @@ document.addEventListener('input',e=>{
 document.addEventListener('submit',e=>{
  if(!e.target.matches('[data-map-level]'))return;
  e.preventDefault();const l=Math.floor(+$('mapLevel').value);
- if(l>=1&&l<=save.highest){closeModal();mapNow()?.toLevel(l)}else toast('Pick a level from 1 to '+save.highest.toLocaleString('en-US')+'.')
+ if(l>=1&&l<=save.highest){closeModal();mapNow()?.toLevel(l)}else toast('Pick a level from 1 to '+comma(save.highest)+'.')
 });
 document.addEventListener('change',e=>{
  if(e.target.id==='stampVolume'){volume=Number(e.target.value);navigate('album')}
@@ -1062,7 +1065,7 @@ async function foldMotion(a,b){
  await anim.finished.catch(()=>{});paper.remove();sound('unfold');
 }
 
-const skillButton=b=>restricted()?'':mateButton(b,{art:mateArt(b.partner||0),active:booster==='skill'});
+const skillButton=b=>restricted()?'':mateButton(b,{art:mateArt(mateOf(b)),active:booster==='skill'});
 function boosterButtons(){
  let daily=restricted(),practice=save.mode==='trial';
  if(state().weekEvent)return '<span class="fair">Same board · No tools</span><button class="secondary small-btn" data-action="goals">Rules</button>';
@@ -1086,7 +1089,7 @@ function renderPlay(){
  const kicker=s.weekEvent?(s.practiceWeek?'Practice':s.weekEvent==='employee'?'Employee of the Week':'Redline’s Revenge'):race?(s.practiceRival?'Practice race':'Redline’s race'):s.testId?'Test room':s.payday?'Payday':day?isFile(s,s.day)?'Today’s File':'Daily edition':s.pass?'From a friend':s.shift?'Overtime':s.bonus?'Bonus stage':s.lesson?'Training':test?'Practice':replay?'Replay':s.boss!==null?'Boss':'';
  $('main').innerHTML=playDesk({title,kicker,room:worldStyle(chapter-1),playing:s.status==='playing',
   board:'<div class="board-shell" id="boardShell"><div id="board" class="board" role="group" tabindex="-1" aria-label="Puzzle board, '+place.size(s)+'" aria-describedby="boardHelp"></div><p id="boardHelp" class="sr-only">'+BOARD_HELP+'</p><div id="overlay" class="board-overlay"></div>'+boardWalk(save,s)+'</div>',
-  extra:'<div class="dk-line"><span id="boardstatus"></span><span id="boardNote"></span>'+cupMark(save,s)+caseCounter(save,s)+purse(s)+boardPal(save,s)+'<span class="dk-score"><span>Score </span><b id="score">'+s.score.toLocaleString()+'</b></span></div>'+(s.testId?testBar(s):''),
+  extra:'<div class="dk-line"><span id="boardstatus"></span><span id="boardNote"></span>'+cupMark(save,s)+caseCounter(save,s)+purse(s)+boardPal(save,s)+'<span class="dk-score"><span>Score </span><b id="score">'+local(s.score)+'</b></span></div>'+(s.testId?testBar(s):''),
   ball:save.mode==='journey'?ballButton(save)||levelRow(save):'',
   tools:deskTools()});
  document.body.classList.toggle('aiming',booster==='skill');react.mount();renderHUD(s);renderBoard(s);bindBoard();coach(s)
@@ -1095,7 +1098,7 @@ function renderPlay(){
 function deskTools(){
  const s=state(),practice=save.mode==='trial',fair=restricted(),early=!practice&&!fair&&s.level<=4,has=id=>practice||isOpen(save,id);
  if(s.weekEvent||s.payday||s.combinationDemo||s.testId&&(fair||/^(staff|tool)-/.test(s.testId)))return '<div class="dk-special">'+boosterButtons()+'</div>';
- const id=s.partner||0;
+ const id=mateOf(s);
  const mate=fair||early||!has('staff')?'<p class="dk-mate-note">'+creature(id)+'<span>'+(s.lesson?'Follow the marks':s.bonus===OPENING?'Pip lends a paw here':fair?'No tools or extra moves':'Hold a tile to inspect it')+'</span></p>':
   mateButton(s,{art:mateArt(id),active:booster==='skill'});
  const row=[];
@@ -1274,7 +1277,7 @@ function showGoals(initial=false){
  const end=s.status!=='playing';
  const duration=(!s.turn&&!s.lesson&&!s.lab&&!s.shift&&!s.bonus&&!s.custom&&!s.day&&paceOf(s.level))?' · Est. '+(Math.round(paceOf(s.level)/5)*5)+'s':'';
  const extra=s.testId?'':s.combinationDemo?combinationRule(s.pair):s.lesson?(s.followUp!=null?'Tap the marked power.':'Follow the marked swipe. Hold a tile to inspect it.'):s.practiceFold?FOLDS[s.practiceFold].rule:s.lab&&s.pair?.includes('plane')&&s.pair.some(p=>['row','col'].includes(p))?'Swipe the plane into the rocket. It will carry it to a target and fire down the best line.':s.opening?.pair?'Swipe the Rocket into the Popper. Their barrage cuts three rows and three columns.':s.opening&&save.settings.hints!==false?'Swipe the marked '+COLORS[s.tiles[s.opening.a].c]+' '+(s.opening.b-s.opening.a===1?'right':'down')+' to make a '+POWERS[s.opening.power]+'.':s.lab?'Swipe the two marked powers together. Practice has unlimited tools.':'';
- modal('<div class="brief"><div style="'+worldStyle(regionNum(s.level)-1)+'" class="brief-hero'+(boss?' guardian':'')+'"><div class="brief-title"><span class="cut-ribbon">'+head+'</span><h2>'+title+'</h2><div class="move-budget"><b>'+s.moves+'</b> move'+(s.moves===1?'':'s')+(s.turn?' left':'')+duration+'</div></div>'+creature(boss?BOSSES[s.boss].sprite:(s.partner||0),'brief-friend')+'</div>'+
+ modal('<div class="brief"><div style="'+worldStyle(regionNum(s.level)-1)+'" class="brief-hero'+(boss?' guardian':'')+'"><div class="brief-title"><span class="cut-ribbon">'+head+'</span><h2>'+title+'</h2><div class="move-budget"><b>'+s.moves+'</b> move'+(s.moves===1?'':'s')+(s.turn?' left':'')+duration+'</div></div>'+creature(boss?BOSSES[s.boss].sprite:mateOf(s),'brief-friend')+'</div>'+
  '<div class="mission-content">'+(boss&&!s.lab?'<blockquote>“'+bossFor(s).intro+'”</blockquote>':'')+(s.shift?'<p>'+SHIFTS[s.shift].rule+'</p>':'')+(save.mode==='challenge'?'<p>'+(isFile(s,s.day)?'Everybody has this file today. No tools, one free fold.':save.day.bonus||'')+'</p>':'')+'<h3 class="mission-caption">Level goals</h3><ul class="missions">'+goals.map(g=>goalRow(s,g)).join('')+'</ul>'+
  (preview.length||extra?'<div class="brief-tips">'+[...preview,...(extra?[extra]:[])].map(x=>'<p>'+x+'</p>').join('')+'</div>':'')+
  (save.mode==='journey'&&save.streak>0&&isOpen(save,'streak')?ballRow(save,litTiles(save)):'')+trainingPreview(s,initial)+(actionTest?'':obstacleList(s))+'</div>'+
@@ -1289,7 +1292,7 @@ function openLevel(s){
  opening={keys:new Set(encounterKeys(s)),shown:null,then:null};
  if(s.bonus&&!s.testId&&save.mode==='bonus'&&s.status==='playing'){callOut(s,openingCall(s,describeGoals(s),goalArt,'<b>'+bonusInfo(s.bonus).name+'</b> '+bonusInfo(s.bonus).desc),true);return true}
  if(!s.pass&&!['journey','replay'].includes(save.mode)||s.custom||s.lab||s.lesson||s.shift||s.bonus||s.testId||s.status!=='playing')return false;
- const goals=describeGoals(s),order=sealFor(s),room=worldStyle(regionNum(s.level)-1),mate=mateArt(s.partner||0);
+ const goals=describeGoals(s),order=sealFor(s),room=worldStyle(regionNum(s.level)-1),mate=mateArt(mateOf(s));
  const tips=order&&!save.mastery?.[s.level]?['<b>Optional gold seal</b> '+order.text+' and win. +20 coins.']:[];
  const scene=sceneToShow(save,s);
  // A review whose scene has been seen opens on the board like any other level.
@@ -1647,7 +1650,7 @@ async function animateSwap(a,b){let cells=[...$('board').querySelectorAll('.cell
 function chooseSkill(){
  const s=state();
  if(s.rival||s.weekEvent||save.mode==='challenge'||s.status!=='playing')return;
- if(!ready(s)){modal(skillCard(s,mateArt(s.partner||0)),true,'dk-dialog');return}
+ if(!ready(s)){modal(skillCard(s,mateArt(mateOf(s))),true,'dk-dialog');return}
  const aim=skillAim(s);
  if(booster!=='skill'&&aim.stuck){toast(aim.start);return}
  booster=booster==='skill'?null:'skill';selected=null;hints=[];renderBoard(s);updateBoost();
@@ -1753,7 +1756,7 @@ async function attempt(a,b,tool=null){
  $('board')?.classList.add('at-work');
  let before=s;const plans=new Map(),endPace=paceTurn(),stamps=[...stampsFor(s,res.frames,next),...fallOf(s,res.frames,next)];
  try{
-  if(skill)await openSkill({board:s,art:mateArt(s.partner||0),dye:dyeOf(save,s.partner||0),at:a,shell:$('boardShell'),button:document.querySelector('.dk-mate'),on:bossMotion(),sound,wait:sleep});
+  if(skill)await openSkill({board:s,art:mateArt(mateOf(s)),dye:dyeOf(save,mateOf(s)),at:a,shell:$('boardShell'),button:document.querySelector('.dk-mate'),on:bossMotion(),sound,wait:sleep});
   for(let frame of res.frames){
    let prior=before;before=frame.state;const done=stamps.find(x=>res.frames[x.frame]===frame);
    let hits=null;const show=()=>playFrame(frame,$('board'),$('boardShell'),gem,bossMotion(),prior,hits);
@@ -1819,14 +1822,14 @@ async function attempt(a,b,tool=null){
    showPraise(cheer,scored,$('overlay'));if(cheer.tier>=3){if(!ending)sound('praise');buzz([12,24,18])}
    sting(close?'lift':'easy');rung=ending;
    if(show||close)await sleep(750);
-  }else if(cheer?.tier>=3)toast(cheer.word+' +'+scored.toLocaleString());
+  }else if(cheer?.tier>=3)toast(cheer.word+' +'+local(scored));
   // A long chain that did not win comes to rest on one quiet high note.
   if(longest>=4&&next.status==='playing'&&!(cheer?.tier>=3&&bossMotion()))sound('resolve');
   if(next.status!=='playing')pal(next.status==='won'?'win':'lose');else if(next.moves===3&&s.moves>3)pal('tight');
   if(close&&bossMotion()){comboText(close);sting(next.moves?'near':'last');rung=ending;await sleep(750);if($('overlay'))$('overlay').innerHTML=''}
   if(show)try{await playSpare(show,before,rung)}catch(e){console.error(e)}
   $('board')?.classList.remove('at-work');
-  clearHits();renderHUD(show?show.state:next);renderBoard(show?show.state:next);announceGoals(s,next,res.frames,stamps.length>0);
+  landHits();renderHUD(show?show.state:next);renderBoard(show?show.state:next);announceGoals(s,next,res.frames,stamps.length>0);
   if(next.status!=='playing')toasts.hold();
   else if(next.moves<=5)loadBoss(next.partner||0,'portrait');
   if(benefitNote&&!goldSaid){toast(benefitNote);if(benefitNote.startsWith('Golden')){sound('gift');buzz([14,32,20])}}
@@ -1838,7 +1841,7 @@ async function attempt(a,b,tool=null){
    if(go);
    else if(showMarks(s,next));
    else if(cheer&&bossMotion())setTimeout(()=>{if(!busy&&tab==='play'&&state()===next&&$('modal').hidden)teachNew(next)},800);else teachNew(next);
-   if(!restricted()&&(trial||s.level>=5&&isOpen(save,'staff'))&&!ready(s)&&ready(next)){sound('ready');toast(COMP[next.partner||0].name+' is ready! Tap '+gift.name+'.')}
+   if(!restricted()&&(trial||s.level>=5&&isOpen(save,'staff'))&&!ready(s)&&ready(next)){sound('ready');toast(COMP[mateOf(next)].name+' is ready! Tap '+gift.name+'.')}
    if(go)attempt(go.a,go.b);
   }
  }
@@ -1853,7 +1856,7 @@ function showTerrainEvents(events=[]){
  if(events.some(e=>e.type==='sentback')){comboText('Sent back!');sound('turn')}
  if(events.some(e=>e.type==='merge'))sound('match',2);
  if(!e)return;
- toast(e.detail);if(e.type==='phase'){comboText('Phase two!');sound('attack')}
+ toasts.toast(e.detail,e.type==='phase');if(e.type==='phase'){comboText(bigBoss(state())?.shout||'Phase two!');sound('attack')}
  if(e.type==='unfold'){comboText('Unfolded!');sound('unfold')}
  if(['wind','portal'].includes(e.type))sound(e.type);if(['press','seam','spread'].includes(e.type))sound('break');
  if(e.type==='mail')sound('match',3);
@@ -1883,7 +1886,7 @@ function bossDown(k,done){
 // The board is already won. Spare moves land as powers and go off on their own.
 async function playSpare(show,before,rung=false){
  const shell=$('boardShell'),board=$('board'),on=bossMotion(),pay=sparePay(save,state());spareCoins=0;
- $('announcer').textContent='All goals done. '+show.moves+(show.moves===1?' spare move adds ':' spare moves add ')+show.bonus.toLocaleString()+' points'+(pay?' and '+pay+(pay===1?' coin':' coins'):'')+'.';
+ $('announcer').textContent='All goals done. '+show.moves+(show.moves===1?' spare move adds ':' spare moves add ')+local(show.bonus)+' points'+(pay?' and '+pay+(pay===1?' coin':' coins'):'')+'.';
  if(!on||!shell){addSpare(pay);return}
  let skip=false,wake;const skipped=new Promise(r=>{wake=r}),wait=ms=>skip?null:Promise.race([sleep(ms),skipped]);
  const cover=document.createElement('button');cover.className='pts-skip';cover.innerHTML='<span>Tap to skip</span>';
@@ -1994,7 +1997,7 @@ function showResult(){
  if(s.rival){modal(closeDoors(save,rivalResult(save,s,creature)),true,'rival-dialog');return}
  if(s.testId){rateTrial(s);return}
  if(day&&versus&&isFile(s,s.day)&&readPass(versus).day===s.day){modal(passResult(save,s,creature,versus),false,'dk-dialog sheet');$('modal').querySelector('.dk-go').focus({preventScroll:true});return}
- if(day&&win&&isFile(s,s.day)){modal(fileWin(save,s,mateArt(s.partner||0),scoreSlip({...s,personalBest:s.personalBest&&!s.reward})),false,'dk-dialog sheet');$('modal').querySelector('.win .dk-go')?.insertAdjacentHTML('beforebegin',passButton(passFor(save,s)));if(bossMotion()&&s.reward)countUp($('modal').querySelector('[data-count]'));return}
+ if(day&&win&&isFile(s,s.day)){modal(fileWin(save,s,mateArt(mateOf(s)),scoreSlip({...s,personalBest:s.personalBest&&!s.reward})),false,'dk-dialog sheet');$('modal').querySelector('.win .dk-go')?.insertAdjacentHTML('beforebegin',passButton(passFor(save,s)));if(bossMotion()&&s.reward)countUp($('modal').querySelector('[data-count]'));return}
  if(s.pass){modal(passResult(save,s,creature),false,'dk-dialog sheet');$('modal').querySelector('.dk-go').focus({preventScroll:true});return}
  if(s.payday){modal(paydayReceipt(save,s,onPath(s)?stopName(nextStop(save)):''),true,'counter-dialog');return}
  if(s.bonus){bonusResult(s);return}
@@ -2011,11 +2014,11 @@ function showResult(){
  // A closed case has news of its own, so a page of the weekly story stays unread for later.
  if(tale&&!closed)readPage(save,tale.page);
  const hire=s.unlocked!==undefined&&isOpen(save,'staff')?COMP[s.unlocked]:null;
- const earned=tale?tale.coins:(s.reward||0)+30*(s.medals?.length||0),mate=tale?.who==='R'||tale?.boss!=null?creature(tale.boss??24):mateArt(tale?.who==='P'?0:s.partner||0);
+ const earned=tale?tale.coins:(s.reward||0)+30*(s.medals?.length||0),mate=tale?.who==='R'||tale?.boss!=null?creature(tale.boss??24):mateArt(tale?.who==='P'?0:mateOf(s));
  const map=day?{action:'map',label:'Home'}:trial||replay?{action:'resume',label:'Journey'}:{action:'map',label:'Map'};
  if(!win){
   const taunt=s.boss==null?null:lossTalk(s),help=lossOffers(save,s),gift=assistance(save,s);
-  modal(lossSheet({title:'Out of moves'+(campaign||replay?toughStamp(s.level,true):''),left:describeGoals(s).filter(g=>remaining(g)>0).map(g=>({art:goalArt(s,g),n:remaining(g),label:g.kind==='boss'?'HP':counted(g.label,remaining(g))})),mate:sceneOf(s)?bossFigure(24,'smug','portrait'):taunt?bossFigure(bossFor(s).sprite,taunt.mood,'portrait'):glumMate(s.partner||0,creature,{dress:draw=>dressedPip(save,draw),name:bossName(s.partner||0)}),
+  modal(lossSheet({title:'Out of moves'+(campaign||replay?toughStamp(s.level,true):''),left:describeGoals(s).filter(g=>remaining(g)>0).map(g=>({art:goalArt(s,g),n:remaining(g),label:g.kind==='boss'?'HP':counted(g.label,remaining(g))})),mate:sceneOf(s)?bossFigure(24,'smug','portrait'):taunt?bossFigure(bossFor(s).sprite,taunt.mood,'portrait'):glumMate(mateOf(s),creature,{dress:draw=>dressedPip(save,draw),name:bossName(mateOf(s))}),
    line:lossWords(save,s,loseLine(sceneOf(s),save.benefits?.help?.level===s.level?save.benefits.help.losses:1)||taunt?.line),streak:streakNote(save,s),notes:caseLine(save,s,'short'),offers:help.front,gift:gift?{text:gift,art:dressedPip(save,creature)}:null,
    more:trial?{label:'Keep going: +5 moves · Free'}:day||help.price===null?null:{label:(help.again?'':'Keep going: ')+'+5 moves · '+help.price+'&nbsp;coins',again:help.again},map,
    aside:trial||day?null:help.later?{label:'More help',action:'more-help'}:bring.row(s)?{label:'Bring along',action:'bring'}:null}),false,'dk-dialog sheet');
@@ -2267,7 +2270,7 @@ document.addEventListener('click',e=>{let b=e.target.closest('[data-action]');if
   case 'save-streak':if(rescueStreak(save,state())){persist();showResult();sound('win');buzz(20);toast(inARow(save)>=SHOWN?'Saved! '+inARow(save)+' in a row and counting.':'Saved! Your tiles stay lit.')}break;
   case 'more-moves':{
    const s=state(),price=offersMoves(save,s);if(price===null)break;
-   modal('<h2>'+MOVE_PACK+' more moves?</h2><p>'+price+' coins. You have '+save.coins.toLocaleString()+'.</p><p>Stars and spare-move points count only your own moves.</p><button class="primary" data-action="buy-moves">Add '+MOVE_PACK+' moves</button><button class="secondary" data-action="close">Not now</button>');break
+   modal('<h2>'+MOVE_PACK+' more moves?</h2><p>'+price+' coins. You have '+local(save.coins)+'.</p><p>Stars and spare-move points count only your own moves.</p><button class="primary" data-action="buy-moves">Add '+MOVE_PACK+' moves</button><button class="secondary" data-action="close">Not now</button>');break
   }
   case 'buy-moves':if(buyMoves(save,state())){persist();closeModal();render();sound('buy');buzz(15);toast('+'+MOVE_PACK+' moves')}break;
   case 'volume':volume=+b.dataset.id;navigate('album');break;
@@ -2635,7 +2638,7 @@ function bonusResult(s){
  }
  const n=s.bonus,info=bonusInfo(n),win=s.status==='won',onward=onPath(s)?stopName(nextStop(save)):'';
  modal('<h2><small>'+(s.previewBonus?'Practice':'Bonus')+' · '+bonusSpot(n)+'</small>'+(win?info.name:'Nearly filed!')+'</h2>'+
- (win?'<div class="stamp-full">'+stampArt(n,save.stamps[n])+'</div><p>'+(s.previewBonus?'Beat level '+n*10+' and play the bonus to keep this stamp.':s.reward?'New stamp: '+info.stamp+' · +50 coins':'Best score · '+save.stamps[n].toLocaleString())+'</p>':'<p>'+info.desc+'</p>')+
+ (win?'<div class="stamp-full">'+stampArt(n,save.stamps[n])+'</div><p>'+(s.previewBonus?'Beat level '+n*10+' and play the bonus to keep this stamp.':s.reward?'New stamp: '+info.stamp+' · +50 coins':'Best score · '+local(save.stamps[n]))+'</p>':'<p>'+info.desc+'</p>')+
  (win&&!s.previewBonus?stampGoal(save,n):'')+
  (win?(onward?'<button class="primary" data-action="path-next">'+onward+'</button><span class="fs-gap"></span>'+plain('map','Map'):'<button class="primary" data-action="map">Back to the map</button>'):
  '<button class="primary" data-action="retry">Try again</button>'+(onward?pair(plain('path-next',onward),plain('map','Map')):plain('map','Back to the map'))));

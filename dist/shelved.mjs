@@ -6,7 +6,7 @@
 // A damaged board is something else: nothing in it is new, it is only wrong, and it is refused as ever.
 const plain=x=>!!x&&typeof x==='object'&&!Array.isArray(x)&&Object.getPrototypeOf(x)===Object.prototype;
 const count=(x,lo=0,hi=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(x)&&x>=lo&&x<=hi;
-const word=x=>typeof x==='string'&&/^[\w-]{1,40}$/.test(x),NAME=/^[a-z][A-Za-z]{0,23}$/;
+const word=x=>typeof x==='string'&&/^[\w-]{1,40}$/.test(x)&&!(x in {}),NAME=/^[a-z][A-Za-z]{0,23}$/;
 const MANY=12,LARGE=60000;
 // What every board has had since the first one, whatever its rule. Enough to know it for a board.
 export const isBoard=b=>plain(b)&&count(b.schema,2,99)&&count(b.level,1,1e9)&&count(b.n,3,20)&&count(b.moves,0,10000)&&count(b.score)&&count(b.turn)&&
@@ -18,7 +18,7 @@ export function isNews(b,w){
  const odd=(x,list)=>word(x)&&!(list instanceof Set?list.has(x):Object.hasOwn(list,x)),more=(x,list)=>plain(x)&&Object.keys(x).some(k=>NAME.test(k)&&!list.has(k));
  return b.schema>2||more(b,w.board)||odd(b.shape,w.shapes)||odd(b.recipe,w.recipes)||b.tiles.some(t=>more(t,w.tile)||odd(t?.p,w.powers))||b.obstacles.some(o=>more(o,w.obstacle)||odd(o?.type,w.obstacles))||
   b.goals.some(g=>odd(g.kind,w.goals))||b.concept!=null&&(odd(b.concept.id,w.rules)||b.level>w.length&&w.beyond(b))||
-  b.bonus>w.bonus||b.partner>=w.staff||b.boss>=w.bosses||odd(b.foldKind,w.folds)||plain(b.tactic)&&(more(b.tactic,w.tactic)||['hazard','late'].some(k=>odd(b.tactic[k],w.obstacles))||odd(b.tactic.twist,w.twists))||plain(b.gravity)&&odd(b.gravity.dir,w.ways);
+  b.bonus>w.bonus||b.partner>=w.staff||b.boss>=w.bosses||odd(b.foldKind,w.folds)||plain(b.tactic)&&['hazard','late','twist'].every(k=>typeof b.tactic[k]==='string')&&(more(b.tactic,w.tactic)||['hazard','late'].some(k=>odd(b.tactic[k],w.obstacles))||odd(b.tactic.twist,w.twists))||plain(b.gravity)&&odd(b.gravity.dir,w.ways);
 }
 const small=b=>JSON.stringify(b).length<=LARGE;
 export const validShelved=s=>!('shelved' in s)||plain(s.shelved)&&Object.keys(s.shelved).length<=MANY&&Object.entries(s.shelved).every(([k,b])=>NAME.test(k)&&isBoard(b)&&small(b));

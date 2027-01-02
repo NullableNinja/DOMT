@@ -6,7 +6,7 @@ export const arrival=(wait=0)=>LATE+LEAVE+FLY+wait;
 // 0 to 1. A plain three is a tap, a tenth of his health in one wave is as hard as it gets.
 export const force=(damage,max)=>Math.min(1,Math.sqrt(Math.max(0,damage)/Math.max(1,max)*10));
 export const sizeOfHit=f=>Math.round(24+30*f);
-let held=null;const timers=new Set();
+let held=null;const timers=new Map();
 // What the bar says while pieces are still in the air.
 export function shownHP(s){
  if(held&&!timers.size&&s.bossHP<=held.hp)held=null;
@@ -18,7 +18,13 @@ export function expectHit(before,after,ms,land){
   timers.delete(t);if(!held)return;held.hp=Math.min(held.hp,after.bossHP);
   land({damage:from-after.bossHP,from,to:after.bossHP,max:held.max,force:force(from-after.bossHP,held.max)});
  },ms);
- timers.add(t);
+ timers.set(t,{from,after,land});
+}
+// The move is over. What is still in the air lands now, in one hit, so the numbers add up to what he lost.
+export function landHits(){
+ if(!held||!timers.size){clearHits();return}
+ const rest=[...timers.values()],{max}=held,from=rest[0].from,{after,land}=rest.at(-1),damage=from-after.bossHP;
+ clearHits();if(damage>0)land({damage,from,to:after.bossHP,max,force:force(damage,max)});
 }
 // Whatever is still on its way no longer counts: the board shows the truth.
 export function clearHits(){for(const t of timers)clearTimeout(t);timers.clear();held=null}

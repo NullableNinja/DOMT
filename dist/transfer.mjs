@@ -22,7 +22,7 @@ import {isFile} from './today-file.mjs';
 import {COMP,BOSSES,EQUIPMENT} from './office.mjs';
 import {skillOf} from './crew.mjs';
 import {SHIFTS,countFor} from './shifts.mjs';
-import {conceptRules,isMarked,ruleStart,isLate,validMarks} from './rulebook.mjs';
+import {conceptRules,isMarked,ruleStart,isLate,validMarks,mendMarks} from './rulebook.mjs';
 import {need,here,CAMPAIGN_LENGTH} from './volumes.mjs';
 import {shelve,validShelved} from './shelved.mjs';
 import {standsAt} from './opening-bonus.mjs';
@@ -240,6 +240,8 @@ function validate(s){
   shape(r,'wins best score');int(r.wins);int(r.best);int(r.score);
  });
  shape(s.stats,allowedStats);for(const v of Object.values(s.stats))int(v);
+ // The best row of wins, see streak.mjs.
+ int(s.stats.row??0,0,1e6);
  shape(s.boosts,'cut cross prism');for(const k of ['cut','cross','prism'])int(s.boosts[k]);
  const p=s.settings;
  shape(p,'theme music sound muted motion musicVolume soundVolume haptic training hints large soundPack musicPack shake');
@@ -275,6 +277,8 @@ function tidy(s){
  if(isObject(s?.seen))for(const k of Object.keys(s.seen))if(!learned.has(k))delete s.seen[k];
  for(const k of modes){
   const b=s?.[k];
+  // Two lost letters on one space, from before they kept apart.
+  if(isObject(b)&&isObject(b.concept))mendMarks(b);
   // Coins that went off in the show after a win are in the purse already. The pieces still wear theirs.
   if(isObject(b)&&b.status!=='playing'&&Array.isArray(b.tiles))for(const t of b.tiles)if(t)delete t.coin;
  }
