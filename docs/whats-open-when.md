@@ -32,7 +32,7 @@ The one exception to rule 1 is the age question. It has to come before anything 
 | 22 | Coworkers | Card | Here |
 | 28 | Card packs | Card | Here |
 | 31 | Today's goals | Three ticks on the punch clock | Here |
-| 35 | Rescue | A bonus stage, then every 40 levels | Coming |
+| 35 | Rescue | A bonus stage, then every 40 levels | Here |
 | 37 | Case of the Week | Card | Here |
 | 37 | Event bar | Part of the Case of the Week, no card | Here |
 | 45 | Rush Hour | A bonus stage, then after 65, 85 and so on | Here |
@@ -40,7 +40,7 @@ The one exception to rule 1 is the age question. It has to come before anything 
 | 80 | Hot cocoa | A gift from the boss of level 80 | Here |
 | 102 | Bring along | A label on its button, once | Here |
 | 108 | Golden Paper | Card | Here |
-| 114 | Your levels (level maker) | One card at HQ | Coming |
+| 114 | Your levels (level maker) | One card at HQ | Here |
 | 119 | Gold seals | They say what they are | Here |
 | 122 | Courier trips | Card | Here |
 | 128 | Today's File | A row on the Today page | Here, was 45 |
