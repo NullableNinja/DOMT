@@ -14,24 +14,30 @@ export function findHues(px){
  const top=[...bins.values()].filter(b=>Math.hypot(...plane([b.l/b.n,b.a/b.n,b.b/b.n]))>.03).sort((a,b)=>b.n-a.n).map(b=>[b.l/b.n,b.a/b.n,b.b/b.n]);
  return [top[0],top.find(c=>far(plane(c),plane(top[0]))>.11)];
 }
-export function findParts(px,w,h,{main,second,keep=[],reach=.09,blush,cheeks=[],bare=[],solid}={}){
+export function findParts(px,w,h,{main,second,keep=[],reach=.09,blush,cheeks=[],bare=[],off=[],area,belly,dark,lean=1,floor=[1,.5],firm,solid}={}){
  const auto=main&&second?null:findHues(px),ref=[main?colourOf(main):auto[0],second?colourOf(second):auto[1]],[A,B]=ref.map(plane),K=[[0,.008],...keep.map(k=>plane(colourOf(k)))];
- const M=new Float32Array(w*h),N=new Float32Array(w*h),reachA=Math.min(reach,far(A,B)*.6);
+ const M=new Float32Array(w*h),N=new Float32Array(w*h),reachA=belly?reach:Math.min(reach,far(A,B)*.6),inside=belly&&new Uint8Array(w*h);
+ if(belly)spot(belly,p=>{inside[p]=1});
  for(let p=0,i=0;p<w*h;p++,i+=4){
   if(px[i+3]<8)continue;const c=lab(px[i],px[i+1],px[i+2]);
-  const q=plane(c),a=far(q,A),b=far(q,B),k=Math.min(...K.map(x=>far(q,x))),k2=Math.min(...K.slice(1).map(x=>far(q,x)),B[1]<-.05?9:far(q,K[0]));
+  const q=plane(c),a=far(q,A),b=far(q,B),k=lean*Math.min(...K.map(x=>far(q,x))),k2=lean*Math.min(...K.slice(1).map(x=>far(q,x)),B[1]<-.05?9:far(q,K[0]));
   // Blushes and other soft mixtures fade out instead of breaking up into speckles.
   const ramp=(v,lo,hi)=>Math.max(0,Math.min(1,(v-lo)/(hi-lo))),fit=(d,l,k,reach=reachA)=>ramp(reach-d,0,reach*.35)*ramp(k/(d+k+1e-6),.36,.64)*ramp(c[0],l*.45,l*.62);
   // Deep folds lose their colour, so a dark cool pixel still counts as a cool second part.
-  if(a<b)M[p]=fit(a,ref[0][0],k);else N[p]=c[0]<.34&&B[1]<-.05?ramp(-q[1],.015,.045):fit(b,ref[1][0]*.5,k2,B[1]<-.05?reachA*1.7:reachA);
+  if(a<b||dark||inside&&!inside[p])M[p]=fit(a,ref[0][0]*floor[0],k);else N[p]=c[0]<.34&&B[1]<-.05?ramp(-q[1],.015,.045):fit(b,ref[1][0]*floor[1],k2,B[1]<-.05?reachA*1.7:reachA);
  }
- // Places a colour alone cannot settle, as [x, y, rx, ry] in percent of each pose.
- const spot=(list,each)=>list.forEach((L,cell)=>L.forEach(([x,y,rx,ry])=>{
-  const W=w/3,H=h/2,cx=(cell%3+x/100)*W,cy=(Math.floor(cell/3)+y/100)*H,RX=rx/100*W,RY=ry/100*H;
-  for(let j=Math.ceil(cy-RY);j<=cy+RY;j++)for(let i=Math.ceil(cx-RX);i<=cx+RX;i++){const e=Math.hypot((i-cx)/RX,(j-cy)/RY);if(e<1)each(j*w+i,e)}
- }));
+ // Places a colour alone cannot settle, as [x, y, rx, ry] in percent of each pose, and a turn.
+ function spot(list,each){list.forEach((L,cell)=>L.forEach(([x,y,rx,ry,turn=0])=>{
+  const W=w/3,H=h/2,cx=(cell%3+x/100)*W,cy=(Math.floor(cell/3)+y/100)*H,RX=rx/100*W,RY=ry/100*H,c=Math.cos(turn*Math.PI/180),s=Math.sin(turn*Math.PI/180),R=Math.max(RX,RY);
+  for(let j=Math.ceil(cy-R);j<=cy+R;j++)for(let i=Math.ceil(cx-R);i<=cx+R;i++){const u=i-cx,v=j-cy,e=Math.hypot((u*c+v*s)/RX,(v*c-u*s)/RY);if(e<1)each(j*w+i,e)}
+ }))}
  // bare: a tongue or a painted cheek in the second colour's own hue stays as drawn.
  spot(bare,p=>{N[p]=0});
+ // off: nothing changes here. area: the body is only here. belly: the second colour is only here. dark: the second colour is grey card, so
+ // it is found by where it is and how dark it is.
+ spot(off,p=>{M[p]=N[p]=0});
+ if(area){const yes=new Uint8Array(w*h);spot(area,p=>{yes[p]=1});for(let p=0;p<w*h;p++)if(!yes[p])M[p]=0}
+ if(dark)spot(dark,p=>{const i=p*4;if(px[i+3]<8)return;const c=lab(px[i],px[i+1],px[i+2]);if(c[0]<.66&&far(plane(c),B)<.075&&far(plane(c),A)>.05){M[p]=0;N[p]=1}});
  if(solid){const no=new Uint8Array(w*h);spot(solid,p=>{no[p]=1});fillSeams(px,M,N,w,h,ref[0][0]*.68,no)}
  for(const F of [M,N]){tidy(F,w,h);blur(F,w,h)}
  // A soft blush is paper with pink rubbed in: the paper changes and the pink goes back on top.
@@ -40,7 +46,7 @@ export function findParts(px,w,h,{main,second,keep=[],reach=.09,blush,cheeks=[],
   const P=plane(colourOf(blush)),d=[P[0]-A[0],P[1]-A[1]],len=d[0]**2+d[1]**2;
   spot(cheeks,(p,e)=>{
    const i=p*4,c=lab(px[i],px[i+1],px[i+2]),q=plane(c),t=((q[0]-A[0])*d[0]+(q[1]-A[1])*d[1])/len,off=Math.hypot(q[0]-A[0]-d[0]*t,q[1]-A[1]-d[1]*t);
-   if(c[0]<ref[0][0]*.62||off>.07||N[p]>.5&&far(q,B)<.03)return;
+   if(c[0]<ref[0][0]*.62||off>.07||!firm&&N[p]>.5&&far(q,B)<.03)return;
    N[p]=0;M[p]=1;C[p]=Math.max(0,Math.min(1,t*1.1-.08))*Math.min(1,(1-e)*3);
   });
   blur(C,w,h);
