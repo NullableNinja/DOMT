@@ -201,10 +201,6 @@ html[data-theme=light] body.sh #app .topright>*{box-shadow:0 3px 0 #c9ac7d,0 0 0
 #app .dk .testbar button:last-child{box-shadow:0 3px 0 var(--sund),0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line)}
 html[data-theme] .toast{box-shadow:0 4px 0 #cdb787,0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line),0 12px 22px #0e0713a6}
 #saveWarning{box-shadow:0 4px 0 #4f0d18,0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line),0 10px 20px #0e0713a6}
-.pts{box-shadow:0 3px 0 #c9a876,0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line),0 6px 12px #0e071366}
-.pts.good{box-shadow:0 3px 0 #c98908,0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line),0 6px 12px #0e071366}
-.pts.big{box-shadow:0 4px 0 #96202d,0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line),0 8px 16px #0e071380}
-.pts.huge{box-shadow:0 0 0 3px #ffc531,0 6px 0 3px #96202d,0 0 0 calc(var(--ink-w) + 3px) var(--ink-line),0 6px 0 calc(var(--ink-w) + 3px) var(--ink-line),0 12px 22px #0e071380}
 .praise small{box-shadow:0 3px 0 #c9a876,0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line)}
 .sp-total{box-shadow:0 4px 0 #c9a876,0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line),0 10px 20px #0e071380}
 #app .dk .dk-hud .ls-stamp{box-shadow:0 0 0 2px #fff6e2}

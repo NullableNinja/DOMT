@@ -4,7 +4,6 @@ import {readFileSync} from 'node:fs';
 import {PACKS,NOTE,packCue,degree,climb} from './dist/soundpacks.mjs';
 import {bornIn,shapeOf,shapeNotes,madeNotes,powerNotes,newsNotes,duckFor,inKey} from './dist/bigsound.mjs';
 import {impactPlan} from './dist/impact.mjs';
-import {beside} from './dist/points.mjs';
 import {skillStrip,drain,paperOf} from './dist/skill-open.mjs';
 import {makeLevel,move} from './dist/engine.mjs';
 import {COMP} from './dist/office.mjs';
@@ -94,13 +93,6 @@ clock+=9;begun.length=0;music.cue('ui');music.cue('ui');await settle();assert.eq
 clock+=9;begun.length=0;for(let k=1;k<5;k++){music.match({...waves.three,chain:k},null);music.cue('coin',3);await settle();clock+=.45}
 const pay=begun.length;assert(pay<=16);assert(!begun.some(x=>x.name==='stamp'));
 
-// Slips stand beside a match and cover neither the burst nor the new power.
-const w=43,at=(r,c)=>({x:c*w+w/2,y:r*w+w/2,w}),field={width:9*w,height:9*w};
-for(const [name,cells] of Object.entries({row:[1,2,3].map(c=>at(4,c)),top:[1,2,3].map(c=>at(0,c)),col:[3,4,5,6].map(r=>at(r,8)),corner:[at(4,1),at(4,2),at(4,3),at(5,3),at(6,3)],tall:[0,1,2,3,4].map(r=>at(r,0))})){
- const s=beside(cells,cells.slice(-1),field);
- assert(s.x>=40&&s.x<=field.width-40&&s.y>=15&&s.y<=field.height-15,name);
- for(const c of cells)assert(Math.abs(s.x-c.x)>=40+w/2-2||Math.abs(s.y-c.y)>=15+w/2-5,name+' covers a piece');
-}
 // One opening for all the coworkers, in their own color, and the bar empties with it.
 assert(COMP.every((_,i)=>/^#\w{6}$/.test(paperOf(i))));
 const nine={n:9,mask:Array(81).fill(1),obstacles:[],partner:1,once:true},strip=skillStrip(nine,'<i>face</i>',0,'hue-rotate(200deg)');

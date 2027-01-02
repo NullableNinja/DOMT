@@ -2,6 +2,8 @@
 import {materialTone} from './art.mjs';
 import {pieceBurst,BURST_MS} from './looks.mjs';
 import {impactPlan,AFTER,STEP,FUSE,DELIVERY} from './impact.mjs';
+import {STEPS,gradeOf} from './births.mjs';
+import {LEAVE,FLY,arrival,force} from './boss-hit.mjs';
 import {quick} from './fall.mjs';
 const paper=['#ff6858','#4bc2fe','#ffcc4b','#a3df50','#cf96ff','#fff0ce'];
 const cream='#fff0c2',gold='#ffbc45',rose='#fb6558',mint='#8be1c5';
@@ -683,7 +685,9 @@ function collect(f,frame,before){
   const s=frame.state,cleared=frame.indices||[],events=frame.events||[];
   const cellsFor=type=>events.filter(e=>e.type===type).flatMap(e=>e.indices);
   function send(indices,goal,markup,color=gold,isBoss=false){
-    const targets=sample(indices.map(f.point).filter(Boolean),isBoss?3:4);
+    // A harder hit on a boss throws more.
+    const might=isBoss?force((before?.bossHP??s.bossHP)-s.bossHP,s.maxHP):0,long=isBoss?FLY:300;
+    const targets=sample(indices.map(f.point).filter(Boolean),isBoss?3+Math.round(3*might):4);
     if(!targets.length||!goal)return;
     const wait=p=>f.wait(+p.el.dataset.i),first=Math.min(...targets.map(wait));
     targets.forEach((p,j)=>{
@@ -691,23 +695,18 @@ function collect(f,frame,before){
       const item=(typeof markup==='function'?markup(p):markup)||p.el.querySelector('.piece>.gem')||(tile?f.gem(tile.c):null);
       f.time.shift=wait(p);
       const el=f.sticker(p,f.size*(isBoss ? .54 : .71),item);
-      flight(f,el,p,goal,{at:26+j*29,duration:300,dx:(p.x>f.w*.5?-1:1)*f.size*(.37+j*.22),dy:-f.size*.5,tilt:j%2?38:-38,color});
+      flight(f,el,p,goal,{at:LEAVE+j*(isBoss?18:29),duration:long,dx:(p.x>f.w*.5?-1:1)*f.size*(.37+j*.22),dy:-f.size*.5,tilt:j%2?38:-38,color});
     });
     f.time.shift=first;
-    f.ring(goal,goal.size*.69,276,color,217);
-    f.scatter(goal,8,goal.size*.78,280,[color,cream],215);
+    f.ring(goal,goal.size*(.69+.35*might),long-24,color,217);
+    f.scatter(goal,8+Math.round(16*might),goal.size*(.78+.5*might),long-20,[color,cream],215+Math.round(120*might));
     f.time.shift=0;
   }
   if(s.boss!=null&&frame.kind==='clear'&&f.boss){
     const damage=(before?.bossHP??s.bossHP)-s.bossHP;
     if(damage>0){
+      // The number, the flinch and the bar belong to the landing. See boss-hit.mjs.
       send(cleared,f.boss,null,rose,true);
-      f.time.shift=Math.min(...cleared.map(f.wait),f.wait());
-      const p={x:f.boss.x+f.boss.size*.48,y:f.boss.y+f.boss.size*.11};
-      const el=f.sticker(p,f.boss.size,'','pf-score');
-      if(el)el.textContent='−'+damage;
-      f.tween(el,[{transform:'scale(.6)',opacity:0},{offset:.33,transform:'translateY(-20%) scale(1.14)',opacity:1},{transform:'translateY(-65%) scale(.9)',opacity:0}],405,224);
-      f.time.shift=0;
     }
     return;
   }
@@ -735,6 +734,8 @@ function collect(f,frame,before){
   }
 }
 
+// How long after a wave has burst its first piece reaches the boss.
+export const reaches=(frame,hits)=>arrival(hits&&frame.indices?.length?Math.min(...sample(frame.indices,3).map(i=>hits.wait(i))):0);
 // Ordinary matches carry their own crease language. Large blasts already own
 // the whole stage, so keep extra element ribbons to a few cells per wave.
 function traceElement(f,p,k,rank){
@@ -798,7 +799,7 @@ function matchBurst(f,frame,before,plan){
     const tile=before?.tiles?.[i],color=paper[tile?.c]||cream;
     const piece=p.el.querySelector('.piece');
     const join=powers.find(k=>s.tiles[k].c===tile?.c&&Math.abs(k%s.n-i%s.n)+Math.abs(Math.floor(k/s.n)-Math.floor(i/s.n))<5);
-    const q=f.point(join);
+    const q=f.point(join),born=STEPS[gradeOf(s.tiles[join]?.p)];
     f.time.shift=f.wait(i);
     // A fired power has left already. A struck piece goes at once, a matched one folds away.
     if(plan?.fired.has(i));
@@ -809,7 +810,7 @@ function matchBurst(f,frame,before,plan){
     ],140);
     else f.tween(piece,[
       {transform:'scale(1) rotate(0deg)',opacity:1},
-      {offset:.3,transform:'scale(1.12,.94) rotate(-5deg)',opacity:1},
+      {offset:.3,transform:q?'scale('+born.swell+','+(1.9-.84*born.swell).toFixed(2)+') rotate(-7deg)':'scale(1.12,.94) rotate(-5deg)',opacity:1},
       {transform:q?transform(q.x-p.x,q.y-p.y,52,.17):'perspective(100px) rotateY(78deg) rotate(-20deg) scale(.45)',opacity:0}
     ],182,0,'ease-in');
     if(!q&&!tile?.p&&frame.indices.length<=9&&rank<5)traceElement(f,p,tile?.c,rank++);
@@ -826,14 +827,17 @@ function matchBurst(f,frame,before,plan){
   for(const i of powers){
     const p=f.point(i);if(!p)continue;
     f.time.shift=f.wait(i);
-    f.ring(p,f.size*.94,60,gold,260);
-    f.scatter(p,12,f.size*1.18,80,[cream,gold,rose],385);
+    // Four, a corner and five: every step has more paper, more rings and a harder snap. See births.mjs.
+    const born=STEPS[Math.max(1,gradeOf(s.tiles[i].p))];
+    for(let k=0;k<born.rings;k++)f.ring(p,f.size*(.94+.5*k),60+k*34,k===1?cream:gold,260+k*40);
+    if(born.rays)creasedBlast(f,p,f.size*born.rays,70,born.knock>.5?'#fd87bd':gold);
+    f.scatter(p,born.scraps,f.size*born.far,80,born.knock>.5?paper:[cream,gold,rose],385+born.scraps*4);
     // One power, one picture: this one stands still and whole until the board draws the real one. See handOver.
     const folded=f.sticker(p,f.size*1.21,f.gem(s.tiles[i].c,s.tiles[i].p),'pf-born');
     f.tween(folded,[
       {transform:'perspective(140px) rotateY(83deg) rotate(-22deg) scale(.6)',opacity:0},
-      {offset:.43,transform:'perspective(140px) rotateY(-12deg) rotate(7deg) scale(1.12)',opacity:1},
-      {transform:'perspective(140px) rotateY(0) scale(.876)',opacity:1}
+      {offset:.5,transform:'perspective(140px) rotateY(-12deg) rotate(7deg) scale('+(.93*born.pop).toFixed(3)+')',opacity:1},
+      {transform:'perspective(140px) rotateY(0) scale('+(.876*born.rest).toFixed(3)+')',opacity:1}
     ],130*pace,25*pace);
   }
   f.time.shift=0;
