@@ -29,8 +29,9 @@ step 8-bosses env LEVELS=$bosses node tune-bosses.mjs report
 node make-worker.mjs
 echo "== checks $(date +%H:%M)"
 export TZ=America/Chicago
-node rocket-spot-test.mjs
-node power-test.mjs $FROM $TO
-node curve-test.mjs
-node tough-test.mjs
-echo 'Done. Commit what changed in dist and docs.'
+red=
+check(){ echo "-- $*"; "$@" || red="$red $2"; }
+check node rocket-spot-test.mjs
+check node power-test.mjs $FROM $TO
+for t in curve tough late boss-marks in-play; do check node $t-test.mjs; done
+echo "Done $(date +%H:%M). ${red:+Red:$red. }Commit what changed in dist and docs."
