@@ -23,7 +23,8 @@ export const PETS=[
  {id:'mochi',name:'Mochi',price:400,kind:'Small yeti in a tissue box',habit:'Brings a tissue after every boss.',deed:{text:'Use coworker skills 300 times',unit:'skills',of:300,at:s=>s.stats?.skills||0}},
  {id:'vellum',name:'Vellum',price:700,kind:'Sky whale of tracing paper',habit:'Drifts over the map and knows one note.',deed:{text:'Beat level 500',unit:'levels',of:500,at:s=>s.stars?.[500]?500:Math.min(499,Math.max(0,(s.highest||1)-1))}},
  {id:'thunderclip',name:'Thunderclip',price:700,kind:'Storm dragon of paper clips',habit:'Rumbles when a long chain goes off.',deed:{text:'Finish 30 weekly stories',unit:'weekly stories',of:30,at:stories}},
- {id:'greg',name:'Greg',price:900,kind:'Kraken in a coffee mug',habit:'Stamps your wins without being asked.',deed:{text:'Earn 1,500 stars',unit:'stars',of:1500,at:stars}}
+ {id:'greg',name:'Greg',price:900,kind:'Kraken in a coffee mug',habit:'Stamps your wins without being asked.',deed:{text:'Earn 1,500 stars',unit:'stars',of:1500,at:stars}},
+ {id:'ninethirty',name:'The Nine-Thirty',price:900,kind:'One meeting with three heads',habit:'Votes on every win. It is always two to one.',deed:{text:'Adopt 10 other pets',unit:'pets',of:10,at:s=>Object.keys(s.pets?.own||{}).filter(id=>id!=='ninethirty').length}}
 ];
 export const TAGS=['Quite Busy','On Break','Out of Office','Employee of the Day','Do Not Bend','First Draft','Reply All','Fully Booked','Handle With Care','Back in Five','Mostly Glue','Very Important'];
 const BY_ID=Object.fromEntries(PETS.map(p=>[p.id,p]));

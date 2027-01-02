@@ -4,7 +4,7 @@ import {PAPERS,PATTERNS} from './recolour.mjs';
 import {CHARMS,petFigure,charmIcon,setPose} from './pet-art.mjs';
 import {gemArt,gemChip,gemSheet,gemCount,gems} from './gems.mjs';
 import {PETS,TAGS,WINS_PER_CHARM,petOf,lookOf,setLook,owns,offer,deedOf,adopt,company,friendship,bring,stayHome,winsWith,charmsOpen} from './pets.mjs';
-import {LINES,STORIES,HELLO,jokeFor} from './pet-story.mjs';
+import {LINES,STORIES,HELLO,CUTS,jokeFor,voteFor} from './pet-story.mjs';
 import {CHAPTERS} from './progress.mjs';
 
 const n3=n=>n.toLocaleString('en-US');
@@ -126,7 +126,7 @@ export function petPage(s){
 }
 function storyCard(s,p,n=0){
  const {title,pages}=STORIES[p.id],last=pages.length-1,turn=(to,text)=>'<button class="tb-plain" data-action="pet-story" data-page="'+to+'">'+text+'</button>';
- return '<article class="tb-card pz-story"><div class="tb-portrait">'+figure(s,p.id,{pose:n?'glad':'asleep'})+'</div><h2>'+title+'</h2>'+(last?'<small class="pz-page">Page '+(n+1)+' of '+(last+1)+'</small>':'')+pages[n].map(x=>'<p>'+x+'</p>').join('')+
+ return '<article class="tb-card pz-story"><div class="tb-portrait">'+figure(s,p.id,{pose:n?'glad':'asleep'})+'</div><h2>'+title+'</h2>'+(last?'<small class="pz-page">Page '+(n+1)+' of '+(last+1)+'</small>':'')+pages[n].map(x=>'<p>'+x+'</p>').join('')+(n===1&&p.id!=='ninethirty'&&company(s)?.id==='ninethirty'?'<p class="pz-cut">'+CUTS[p.name.length%CUTS.length]+'</p>':'')+
   (last?'<div class="tb-pair'+(n?'':' pz-single')+'">'+(n?turn(n-1,'Back'):'')+(n<last?turn(n+1,'Turn the page'):'<button class="tb-plain" data-action="close">The end</button>')+'</div>':'')+'</article>';
 }
 
@@ -173,9 +173,10 @@ const inkPrint=c=>'<svg class="pz-print" viewBox="0 0 70 54" aria-hidden="true">
 const ORDER=[5,0,6,1,7,2,8,3,9,4];
 const STAMPS=['FINE.','SEEN IT','GOOD ENOUGH','OK THEN','STILL HERE','NOT BAD','SURE'];
 const arm=p=>'<svg class="pz-arm" viewBox="0 0 150 90" aria-hidden="true"><path d="M150 18C104 6 62 12 42 48l24 12c14-26 44-26 84-10z" fill="'+p.main+'"/><path d="M150 50C110 34 80 34 66 60l-9-5c17-30 50-34 93-16z" fill="#00000026"/>'+[[136,40],[116,34],[97,32],[80,38],[67,49]].map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="5.5" fill="'+p.second+'"/>').join('')+'<path d="M36 46l34 15-6 13-34-15z" fill="#7a3f22"/><path d="M28 58l40 18-4 9-40-18z" fill="#b32a3b"/></svg>';
-// Habits that are a line to read: Crumple's old joke, and something Quire kept from a finished chapter.
+// Habits that are a line to read: Crumple's old joke, a line Quire kept from a finished chapter, and
+// a vote from The Nine-Thirty.
 const passage=(s,n)=>{const done=Math.max(1,Math.min(CHAPTERS.length,Math.floor((s.highest-1)/10))),i=n*7%done,{intro,third}=CHAPTERS[i];return 'From chapter '+(i+1)+': “'+(intro.length<=third.length?intro:third).replace(/“|”/g,c=>c==='“'?'‘':'’')+'”'};
-export const WORDS={crumple:(s,n)=>'“'+jokeFor(n)+'”',quire:passage};
+export const WORDS={crumple:(s,n)=>'“'+jokeFor(n)+'”',quire:passage,ninethirty:(s,n)=>voteFor(n)};
 // Once a sheet is up, the pet is on it: on the corner of the picture, or at the end of the words.
 // After a win comes the news of a charm, or else the pet's own habit.
 export function petAfter(s,root,won,charm){
