@@ -63,7 +63,7 @@ import {seatNote,keepSeated} from './desk-note.mjs';
 import {createBookmark,placeMark,placeSays,askCard,lastStamp} from './bookmark.mjs';
 import {dealLadder,dropStep,popStart,keepLongest} from './ladder.mjs';
 import {prepCocoa,keepStart} from './cocoa.mjs';
-import {stageWin,winCall} from './sticks.mjs';
+import {stageWin,stageLoss,winCall,hangCall,liftCall,hangCard} from './sticks.mjs';
 import {spareMoves as leftOver} from './spare-coins.mjs';
 import {createCocoa,cupButton,cupMark,cupArt,fitWin} from './cocoa-ui.mjs';
 import {ballButton,ballRow,litTiles} from './ball.mjs';
@@ -1327,7 +1327,7 @@ function openLevel(s){
   const shown=fresh.slice(0,2);opening.shown=shown.map(x=>x.id);
   const alone=technique&&goals.length>1;if(alone)opening.then=()=>callOut(s,openingCall(s,goals,goalArt));
   modal(openingCard({s,level:levelTitle(s),fresh:shown,goals:alone?[]:goals,goalArt,tips:technique?[]:[...tips,...notes].slice(0,2),mate,room}),false,'brief-dialog dk-dialog');
-  playDemo($('modal'),bossMotion());playFoldDemo($('modal'),bossMotion());$('modal').querySelector('.dk-go')?.focus({preventScroll:true});
+  hangCard($('modal'),{moving:bossMotion()});playDemo($('modal'),bossMotion());playFoldDemo($('modal'),bossMotion());$('modal').querySelector('.dk-go')?.focus({preventScroll:true});
   return true;
  }
  opening.shown=s.level===1&&!s.pass?[...opening.keys]:[];
@@ -1338,7 +1338,7 @@ function openLevel(s){
 function callOut(s,markup,slow){
  const desk=$('main').querySelector('.dk');
  desk.insertAdjacentHTML('beforeend',markup);notice(desk,'call',true);cocoa.banner(desk,s);
- const call=desk.querySelector('.dk-call');call.focus({preventScroll:true});
+ const call=desk.querySelector('.dk-call');hangCall(call,{moving:bossMotion()});call.focus({preventScroll:true});
  openThrough(call,$('board'),{start:startBoard,through(cell,seen,e){handOn(cell,e);if(down)down.seen=seen}});
  setTimeout(()=>{if(call.isConnected&&$('modal').hidden&&state()===s)startBoard()},slow?4200:2600);
 }
@@ -1353,7 +1353,7 @@ function startBoard(){
  if(opening.then){const then=opening.then;opening.then=null;closeModal();then();return}
  let s=state(),fresh=!s.introduced;const shown=opening.shown;opening.shown=null;
  if(opening.scene){markScene(save,opening.scene);opening.scene=null}
- $('main').querySelector('.dk-call')?.remove();notice($('main').querySelector('.dk'),'call',false);
+ liftCall($('main').querySelector('.dk-call'),{moving:bossMotion()});notice($('main').querySelector('.dk'),'call',false);
  if(fresh){s.introduced=true;sound('turn')}
  if(shown){for(const k of shown)save.seen[k]=true}
  else if(!s.payday&&save.mode!=='trial'&&save.settings.training!==false&&!s.lab&&!s.lesson){
@@ -2019,11 +2019,14 @@ function showResult(){
  const earned=tale?tale.coins:(s.reward||0)+30*(s.medals?.length||0),mate=tale?.who==='R'||tale?.boss!=null?creature(tale.boss??24):mateArt(tale?.who==='P'?0:mateOf(s));
  const map=day?{action:'map',label:'Home'}:trial||replay?{action:'resume',label:'Journey'}:{action:'map',label:'Map'};
  if(!win){
+  const glum=glumMate(mateOf(s),creature,{dress:draw=>dressedPip(save,draw),name:bossName(mateOf(s))}),sad=onStage?.s===s;onStage=null;
   const taunt=s.boss==null?null:lossTalk(s),help=lossOffers(save,s),gift=assistance(save,s);
-  modal(lossSheet({title:'Out of moves'+(campaign||replay?toughStamp(s.level,true):''),left:describeGoals(s).filter(g=>remaining(g)>0).map(g=>({art:goalArt(s,g),n:remaining(g),label:g.kind==='boss'?'HP':counted(g.label,remaining(g))})),mate:sceneOf(s)?bossFigure(24,'smug','portrait'):taunt?bossFigure(bossFor(s).sprite,taunt.mood,'portrait'):glumMate(mateOf(s),creature,{dress:draw=>dressedPip(save,draw),name:bossName(mateOf(s))}),
+  modal(lossSheet({title:'Out of moves'+(campaign||replay?toughStamp(s.level,true):''),left:describeGoals(s).filter(g=>remaining(g)>0).map(g=>({art:goalArt(s,g),n:remaining(g),label:g.kind==='boss'?'HP':counted(g.label,remaining(g))})),mate:sceneOf(s)?bossFigure(24,'smug','portrait'):taunt?bossFigure(bossFor(s).sprite,taunt.mood,'portrait'):glum,
    line:lossWords(save,s,loseLine(sceneOf(s),save.benefits?.help?.level===s.level?save.benefits.help.losses:1)||taunt?.line),streak:streakNote(save,s),notes:caseLine(save,s,'short'),offers:help.front,gift:gift?{text:gift,art:dressedPip(save,creature)}:null,
    more:trial?{label:'Keep going: +5 moves · Free'}:day||help.price===null?null:{label:(help.again?'':'Keep going: ')+'+5 moves · '+help.price+'&nbsp;coins',again:help.again},map,
    aside:trial||day?null:help.later?{label:'More help',action:'more-help'}:bring.row(s)?{label:'Bring along',action:'bring'}:null}),false,'dk-dialog sheet');
+  // The boss has the word after a lost boss level. Otherwise the coworker looks over the edge of the sheet.
+  if(!taunt&&!sceneOf(s))queueMicrotask(()=>stageLoss($('modal'),{art:glum,fresh:sad,moving:bossMotion()}));
   return;
  }
  if(campaign&&s.boss!==null){

@@ -15,7 +15,7 @@ assert.ok(!JSON.stringify(Array.from({length:60},(_,i)=>winCall({first:true,row:
 const html=stick('<span class="creature"></span>');assert.equal(html.match(/class="creature"/g).length,2,'a front and a back');assert.match(html,/aria-hidden="true"/);
 // A figure that plays into a list, without a browser.
 const acts=[];globalThis.addEventListener=()=>{};
-const el=name=>({name,parts:{},removed:false,remove(){this.removed=true},querySelector(q){return this.parts[q]??=el(q)},animate(frames,o){acts.push({name,frames,o});return {finished:new Promise(()=>{}),finish(){}}}});
+const el=name=>({name,parts:{},removed:false,remove(){this.removed=true},querySelector(q){return this.parts[q]??=el(q)},animate(frames,o={}){acts.push({name,frames,o});return {finished:new Promise(()=>{}),finish(){}}}});
 for(const act of ['up','cheer','peep']){
  acts.length=0;const ms=onStick(el('pup'),{act,at:200});
  assert.ok(ms<=1700,act+' is over soon: '+ms);
@@ -30,4 +30,11 @@ const p=el('pup');offStick(p,{moving:false});assert.ok(p.removed);
 // Nothing of it catches a tap, and nothing of it runs in a loop.
 const css=readFileSync(new URL('./dist/sticks.css',import.meta.url),'utf8');
 assert.match(css,/\.sg-stage\{[^}]*pointer-events:none/);assert.doesNotMatch(css,/infinite|@keyframes/);
+// What is pulled up again is out of the way at once.
+const {liftCall}=await import('./dist/sticks.mjs');
+const kids=[],host={append:x=>kids.push(x)},card=el('card'),call={gone:false,parentElement:host,remove(){this.gone=true},querySelector:q=>q==='.sg-card'?card:el(q)};
+globalThis.document={createElement:()=>({setAttribute(){},append(){},remove(){}})};
+liftCall(call,{moving:true});assert.ok(call.gone&&kids.length===1);assert.ok(acts.at(-1).o.duration<=250);
+call.gone=false;kids.length=0;liftCall(call,{moving:false});assert.ok(call.gone&&!kids.length,'calm mode just puts it away');
+assert.match(css,/\.sg-ghost\{[^}]*pointer-events:none/);
 console.log('sticks and string: ok');

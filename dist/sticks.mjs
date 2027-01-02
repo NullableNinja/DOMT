@@ -20,7 +20,7 @@ const fade=(el,at=0)=>play(el,[{opacity:0},{opacity:1}],{duration:180,delay:at})
 /* ---- On a stick ---- */
 // `art` is any figure of the game. The back is the same outline in plain cardboard, with a pencil mark and the
 // tape that holds the stick. Size: --sg, the width of the figure.
-const MARK='<svg class="sg-mark" viewBox="0 0 100 100" aria-hidden="true"><path d="M39 53h22v9H39zM39 70h22v9H39z" fill="#fff2d4" opacity=".85"/><path d="M27 42q3 7 6 9 5-13 13-20M62 37q9-4 13 1M63 43q7-3 11 0" fill="none" stroke="#4d463f" stroke-width="2.2" stroke-linecap="round"/></svg>';
+const MARK='<svg class="sg-mark" viewBox="0 0 100 100" aria-hidden="true"><path d="M32 84h36v8H32z" fill="#fff2d4" opacity=".85"/><path d="M27 42q3 7 6 9 5-13 13-20M62 37q9-4 13 1M63 43q7-3 11 0" fill="none" stroke="#4d463f" stroke-width="2.2" stroke-linecap="round"/></svg>';
 export const stick=(art,{kind='pencil',cls=''}={})=>'<div class="sg-pup'+(cls?' '+cls:'')+'" aria-hidden="true"><div class="sg-tilt"><div class="sg-back">'+art+MARK+'</div><i class="sg-stick '+kind+'"></i><div class="sg-front">'+art+'</div></div></div>';
 // Turns to its back and round again. Front and back change places while the cut-out is seen from its edge.
 const turned=(pup,at,ms)=>{
@@ -67,22 +67,20 @@ export function winCall({first,losses=0,row=0,spare=0,bought=0,best=false,replay
  if(spare>1)return 'With '+spare+' moves to spare!';
  return spare===1?'With a move to spare!':'Just made it!';
 }
-const LEAST=70,MOST=176;
+const LEAST=56,MOST=150;
 const TWINE=d=>'<path d="'+d+'" stroke="#1d1220" stroke-width="5"/><path d="'+d+'" stroke="#e9d3a4" stroke-width="2.6"/><path d="'+d+'" stroke="#d7434c" stroke-width="2.6" stroke-dasharray="3 6" stroke-linecap="butt"/>';
 // The twine from side to side, tied round the pencil, and where the stars hang from it.
 function garland(stage,end,wide){
- const low=wideScreen(),knot=low?-48:-62,side=low?-64:-90,mid=wide/2,sag=8,y=x=>{const t=x<mid?x/mid:(wide-x)/mid;return side+(knot-side)*t+sag*4*t*(1-t)};
+ const low=wideScreen(),knot=low?-48:-57,side=low?-64:-84,mid=wide/2,sag=8,y=x=>{const t=x<mid?x/mid:(wide-x)/mid;return side+(knot-side)*t+sag*4*t*(1-t)};
  const half=(a,b)=>'M'+a+' '+side+'Q'+(a+b)/2+' '+((side+knot)/2+sag*2)+' '+b+' '+knot;
  stage.querySelector('.sg-twine').innerHTML='<svg width="'+wide+'" height="100" viewBox="0 -100 '+wide+' 100" fill="none" stroke-linecap="round">'+TWINE(half(-2,mid))+TWINE(half(wide+2,mid))+'<path d="M'+(mid-3)+' '+knot+'q-13 3-11 13M'+(mid+3)+' '+knot+'q12 2 12 11" stroke="#1d1220" stroke-width="4.6"/><path d="M'+(mid-3)+' '+knot+'q-13 3-11 13M'+(mid+3)+' '+knot+'q12 2 12 11" stroke="#e9d3a4" stroke-width="2.3"/><ellipse cx="'+mid+'" cy="'+knot+'" rx="9" ry="5.5" fill="#e9d3a4" stroke="#1d1220" stroke-width="1.5"/></svg>';
  const row=end.querySelector('.dk-stars');
  for(const star of row.children){
-  const x=row.offsetLeft+star.offsetLeft+star.offsetWidth/2,top=row.offsetTop+star.offsetTop+(star.matches('.s2')?LOW:HIGH)+star.offsetWidth*.03;
+  const x=row.offsetLeft+star.offsetLeft+star.offsetWidth/2,top=row.offsetTop+star.offsetTop+(low?-6:4)+star.offsetWidth*.03;
   let line=star.querySelector('.sg-line');if(!line){line=document.createElement('i');line.className='sg-line';star.prepend(line)}
   const long=Math.max(6,top-y(x)+star.offsetWidth*.06);line.style.height=long+'px';star.style.transformOrigin='50% '+-(long-star.offsetWidth*.09).toFixed(1)+'px';
  }
 }
-// How far the stars stand from where desk.css puts them: the middle one hangs lowest.
-const LOW=-6,HIGH=-6;
 // A phone held sideways: little room above the sheet. As in desk.css.
 const wideScreen=()=>innerHeight<=520&&innerWidth>=innerHeight;
 function mount(root,cls,inside){
@@ -93,9 +91,9 @@ function mount(root,cls,inside){
   if(!stage.isConnected){removeEventListener('resize',later);return false}
   stage.hidden=false;end.classList.add('sg-on');
   // Where the sheet comes to rest. It may still be on its way up, which offsetTop does not see.
-  const room=box.offsetTop+end.offsetTop,foot=cls==='win'?wideScreen()?58:78:0,size=Math.min(MOST,Math.floor(room-foot-(wideScreen()?3:8)));
+  const room=box.offsetTop+end.offsetTop,foot=cls==='win'?wideScreen()?76:Math.max(98,Math.min(116,Math.round(room*.48))):Math.max(0,Math.min(60,room-112)),size=Math.min(MOST,Math.floor(room-foot-(wideScreen()?3:8)));
   const fits=size>=LEAST;stage.hidden=!fits;end.classList.toggle('sg-on',fits);if(!fits)return false;
-  stage.style.cssText='top:'+end.offsetTop+'px;left:'+end.offsetLeft+'px;width:'+end.offsetWidth+'px;--sg:'+size+'px;--sg-foot:'+foot+'px';
+  stage.style.cssText='top:'+end.offsetTop+'px;left:'+end.offsetLeft+'px;width:'+end.offsetWidth+'px;--sg:'+size+'px;--sg-foot:'+foot+'px;--sg-room:'+room+'px';
   if(cls==='win')garland(stage,end,end.offsetWidth);
   return true;
  },later=()=>requestAnimationFrame(lay);
@@ -106,10 +104,11 @@ function mount(root,cls,inside){
 // gives up its place there.
 export function stageWin(root,{art,say='',own=true,fresh=true,moving=true}){
  if(own)root.querySelector('.dk-end')?.classList.add('sg-own');
- const m=mount(root,'win',stick(art)+'<div class="sg-twine"></div>'+(say?'<b class="sg-say">'+say+'</b>':''));if(!m)return 0;
+ const m=mount(root,'win','<i class="sg-dark"></i>'+stick(art)+'<div class="sg-twine"></div>'+(say?'<b class="sg-say">'+say+'</b>':''));if(!m)return 0;
  if(!m.fits||!fresh)return 0;
  const {stage,end}=m,pup=stage.querySelector('.sg-pup'),words=stage.querySelector('.sg-say');
  if(!moving){fade(stage);return 180}
+ fade(stage.querySelector('.sg-dark'));
  play(stage.querySelector('.sg-twine'),[{opacity:0,translate:'0 -26px'},{opacity:1,translate:'0 0'}],{duration:260,delay:120,easing:'ease-out'});
  [...end.querySelectorAll('.dk-star')].forEach((x,k)=>swing(x,{at:500+k*230,deg:k===1?-7:7,ms:760}));
  if(words)play(words,[{opacity:0,scale:.5,rotate:'-12deg'},{opacity:1,scale:1.08,offset:.6},{opacity:1,scale:1,rotate:'0deg'}],{duration:260,delay:620,easing:'ease-out'});
@@ -120,4 +119,56 @@ export function stageLoss(root,{art,fresh=true,moving=true}){
  root.querySelector('.dk-end')?.classList.add('sg-own');
  const m=mount(root,'loss',stick(art));if(!m)return 0;
  return m.fits&&fresh?onStick(m.stage.querySelector('.sg-pup'),{act:'peep',at:260,moving}):0;
+}
+
+/* ---- The goals of a level hang over the board ---- */
+// They come out from under the moves card, like a sign let down on two strings. Below the perforated line is the
+// stub: what the level starts with, and the tip. Only places change, the words and the button are those of desk.mjs.
+const CLIP='<i class="sg-hook"></i>';
+export function hangCall(call,{moving=true}={}){
+ const sheet=call?.querySelector('.dk-call-sheet'),desk=call?.parentElement;if(!sheet||call.classList.contains('sg-call'))return;
+ const rail=document.createElement('span'),card=document.createElement('span'),stub=document.createElement('span');
+ rail.className='sg-rail';card.className='sg-card';stub.className='sg-stub';card.innerHTML=CLIP+CLIP;
+ for(const q of ['.co-with','.dk-call-tap']){const x=call.querySelector(q);if(x)stub.append(x)}
+ const tag=call.querySelector(':scope>.st-tag');card.append(sheet,stub);if(tag)card.append(tag);rail.append(card);call.append(rail);call.classList.add('sg-call');
+ const lay=()=>{
+  if(!call.isConnected){removeEventListener('resize',lay);return}
+  const at=(desk.querySelector('#board')||desk).getBoundingClientRect(),hud=desk.querySelector('#hud')?.getBoundingClientRect(),mid=at.left+at.width/2;
+  // Under the goals at the top. Held sideways those are beside the board, and the strings come from the edge of the screen.
+  const from=hud&&hud.left<mid&&hud.right>mid&&hud.bottom<at.bottom?hud.bottom-3:0,tall=card.offsetHeight,string=Math.max(18,Math.min(at.top+at.height/2-from-tall/2,innerHeight-from-tall-10));
+  rail.style.cssText='top:'+from+'px;left:'+(mid-innerWidth/2)+'px;--sg-string:'+Math.round(string)+'px';
+ };
+ lay();addEventListener('resize',lay);
+ if(!moving){fade(card);return}
+ play(card,[{translate:'0 calc(-100% - var(--sg-string) - 12px)',easing:'cubic-bezier(.3,.2,.3,1)'},{translate:'0 11px',offset:.62,easing:'ease-in-out'},{translate:'0 -4px',offset:.82,easing:'ease-in-out'},{translate:'0 0'}],{duration:420});
+ swing(card,{at:190,deg:2.4,ms:600});
+}
+// Pulled up again. The card itself is gone at once, so the board is free: what goes up is only its picture.
+export function liftCall(call,{moving=true}={}){
+ const card=call?.querySelector('.sg-card');if(!card){call?.remove();return}
+ const host=call.parentElement;call.remove();if(!moving||!card.animate||!host)return;
+ const ghost=document.createElement('div');ghost.className='sg-ghost';ghost.setAttribute('aria-hidden','true');ghost.append(call.querySelector('.sg-rail'));host.append(ghost);
+ const end=()=>ghost.remove(),a=card.animate([{translate:'0 0'},{translate:'0 9px',offset:.25,easing:'ease-in'},{translate:'0 calc(-100% - var(--sg-string) - 12px)'}],{duration:230,fill:'forwards'});a.finished.then(end,end);
+}
+
+/* ---- The card that explains something new: one string and a bulldog clip ---- */
+// Its button stays where it is from the first moment. Only the paper above it comes down.
+export function hangCard(root,{moving=true}={}){
+ const card=root.querySelector('.dk-card:not(.boss)'),sheet=card?.querySelector('.dk-sheet');if(!sheet||sheet.querySelector('.sg-clip'))return;
+ const tab=card.querySelector('.dk-tab'),art=card.querySelector('.dk-card-art>*');
+ card.classList.add('sg-hung');sheet.insertAdjacentHTML('afterbegin','<i class="sg-clip" aria-hidden="true"><svg viewBox="0 0 56 40"><path d="M21 15V9a7 7 0 0 1 14 0v6" fill="none" stroke="#1d1220" stroke-width="6.5"/><path d="M21 15V9a7 7 0 0 1 14 0v6" fill="none" stroke="#c9d0d5" stroke-width="3.2"/><path d="M10 15h36l6 20q0 3-3 3H7q-3 0-3-3z" fill="#3b4750" stroke="#1d1220" stroke-width="2.4" stroke-linejoin="round"/><path d="M12 18h32l1.400 5H10.600z" fill="#66757f"/></svg></i>');
+ const clip=sheet.firstElementChild,lay=()=>{
+  if(!clip.isConnected){removeEventListener('resize',lay);return}
+  const at=card.offsetTop+card.offsetParent.offsetTop+sheet.offsetTop,wide=sheet.offsetWidth,left=sheet.offsetLeft;
+  // Between the name of the level and the coworker.
+  const a=tab?tab.offsetLeft+tab.offsetWidth-left:0,box=art?.parentElement,b=box?box.offsetLeft-left:wide,x=Math.round((a+b)/2),free=b-a>=30;
+  clip.style.cssText='left:'+(free?x:wide/2)+'px;--sg-string:'+(free?Math.max(0,at):0)+'px';clip.hidden=b-a<62;
+  for(const e of [sheet,tab,box])if(e)e.style.transformOrigin=(left+(free?x:wide/2)-e.offsetLeft)+'px '+(sheet.offsetTop-at-e.offsetTop)+'px';
+ };
+ lay();addEventListener('resize',lay);
+ for(const e of [sheet,tab,art?.parentElement])if(e){
+  if(!moving){fade(e);continue}
+  play(e,[{translate:'0 -115vh',easing:'cubic-bezier(.3,.2,.3,1)'},{translate:'0 10px',offset:.66,easing:'ease-in-out'},{translate:'0 0'}],{duration:400});
+  swing(e,{at:200,deg:1.6,ms:600});
+ }
 }
