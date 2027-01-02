@@ -10,7 +10,7 @@ import {itemArt} from './caseweek-ui.mjs';
 import {caseView,isTough} from './caseweek.mjs';
 import {describeGoals,scenarioName,attackText} from './objectives.mjs';
 import {conceptLabel} from './futures.mjs';
-import {GIFTS} from './progress.mjs';
+import {skillTold} from './crew.mjs';
 import {COMP,BOSSES} from './office.mjs';
 import {litTiles,ballArt} from './ball.mjs';
 import {MOVE_PACK} from './spend.mjs';
@@ -80,8 +80,7 @@ export function controlInfo(el,s,b,{tools=[],mate='',practice=false}={}){
  const is=x=>el.matches(x),a=el.dataset.action;
  if(is('.sc-ball')){const n=litTiles(s);return {name:'Win streak',text:n>=10?'Super Confetti is on. Keep winning new levels to keep it.':'The number is your wins in a row: 5 start you with a Rocket, 10 bring Super Confetti.',art:ballArt(n)}}
  if(is('.dk-mate')){
-  const [name,id,need]=GIFTS[b.partner||0],tool=tools.find(x=>x.id===id);
-  return {name,text:(mate||COMP[b.partner||0].name)+'’s skill. Clear '+need+' pieces to fill the bar, then tap and pick a spot: '+(tool?.desc||'a free tool.').replace(/^./,c=>c.toLowerCase())};
+  return skillTold(b,mate);
  }
  if(a==='boost'){const t=tools.find(x=>x.id===el.dataset.boost);return t&&{name:t.name,text:t.desc+' Costs no move.'+badge(practice?'∞':s.boosts[t.id]||0)}}
  if(a==='shuffle')return {name:'Shuffle',text:'Mixes up the loose pieces. Free, once a level.'};
@@ -92,7 +91,7 @@ export function controlInfo(el,s,b,{tools=[],mate='',practice=false}={}){
  if(is('.dk-purse'))return {name:'Coins found',text:'From the coin pieces here. Win the level to keep them.',art:coinArt()};
  if(is('.cw-count')){const v=caseView(s);return {name:cap(v.story.many),text:'Found on this level. You have '+Math.min(v.n,v.total)+' of '+v.total+' for this week’s story.',art:itemArt(v.story.id)}}
  if(is('.dk-score'))return {name:'Score',text:'Bigger matches and chains score more. Your best one is kept.'};
- if(is('.moves'))return {name:'Moves',text:'Swaps you have left. Finish with some to spare for more stars.'};
+ if(is('.moves'))return {name:'Moves',text:(b.free?'Your next '+(b.free>1?b.free+' moves are':'move is')+' free. ':'')+'Swaps you have left. Finish with some to spare for more stars.'};
  if(is('.targets'))return b.boss!==null?{name:BOSSES[b.boss].name,text:'Every piece you clear does damage. Next attack: '+attackText(b)}:{name:'Level goals',text:'Finish these before your moves run out. Tap for details.'};
  if(el.querySelector('.seal-line'))return {name:'Gold seal',text:'An extra goal. Skip it if you like, or win with it done for 20 coins.'};
  if(is('.board-info'))return {name:'This board',text:'Something here works differently. Tap to read how.'};

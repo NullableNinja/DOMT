@@ -19,7 +19,7 @@ const CARDS={
  shuffle:{text:'Stuck? Tap Shuffle under the board to mix the loose pieces once per level, no moves spent.',art:()=>ICON.shuffle},
  tools:{text:'Three tools now sit under the board, and using one never costs a move.',art:()=>icon(4)+icon(5)+icon(6),
   label:'In your desk',kept:s=>list(count(s.boosts.cut,'Scissors','Scissors'),count(s.boosts.cross,'Crosscut'),count(s.boosts.prism,'Confetti','Confetti'))},
- staff:{text:'Clear pieces to charge the coworker beside your board, then tap them for a free hand.',art:(s,draw)=>draw(hired(s)[0]??0),
+ staff:{text:'Clear pieces to charge the coworker beside your board. Their skill takes one move and works once per level, so pick your moment.',art:(s,draw)=>draw(hired(s)[0]??0),
   label:'Now on the Staff tab',kept:s=>hired(s).map(i=>COMP[i].name).join(' · ')},
  // Opens quietly, so only its closed door ever shows this.
  file:{text:'One small puzzle a day, the same one for everybody.',art:()=>icon(0)},
