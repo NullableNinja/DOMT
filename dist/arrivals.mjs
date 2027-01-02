@@ -25,7 +25,11 @@ export const rules=[
 export const volumeRules=[
  [1001,'clips'],[1251,'ticket'],[1501,'blot'],[1751,'pin'],
  [2001,'address'],[2251,'postage'],[2501,'express'],[2751,'letters'],
- [3001,'roller'],[3251,'headline'],[3501,'lantern'],[3751,'letterpress']
+ [3001,'roller'],[3251,'headline'],[3501,'lantern'],[3751,'letterpress'],
+ [4001,'quiet'],[4251,'points'],[4501,'timetable'],[4751,'tunnel'],
+ [5001,'sluice'],[5251,'pulp'],[5501,'rejects'],
+ // Two in a thousand levels from here on. 6,251 brings a new side of the first one.
+ [6001,'tracing'],[6501,'behind']
 ];
 // Folds, and the level that starts with each of the fancier powers, have quiet levels of their own.
 export const foldLevels={book:5,tear:28,accordion:94,fusion:156,copy:218};
@@ -39,7 +43,7 @@ export const bossMoves=[[10,'boss'],[30,'redline'],[50,'permit'],[80,'recolor']]
 export const staffLevels={1:10,3:30,5:60,9:100,13:160,18:250,4:340,20:440,19:560,10:710,22:890,15:1100,12:1350,11:1620,14:1970,21:2380,8:2780,
  16:3210,7:3970,2:6020,17:7120,6:8150,23:9900};
 // One colleague from each later volume. Places only. Nobody here can be hired yet.
-export const laterStaff=[[3500,'Smudge'],[4250,'The conductor'],[4750,'Mr. Puffin'],[5500,'Blueline'],[6500,'volume seven'],[7500,'volume eight'],[8500,'volume nine'],[9500,'volume ten']];
+export const laterStaff=[[3500,'Smudge'],[4250,'The conductor'],[4750,'Mr. Puffin'],[5500,'Blueline'],[6500,'Scribble'],[7500,'volume eight'],[8500,'volume nine'],[9500,'volume ten']];
 // What a boss pays when nobody joins and nobody gains a rank.
 export const BOUNTY=30;
 // Features around the board are in schedule.mjs. Rules, folds and powers stay off their levels. arrivals-test.mjs checks it.

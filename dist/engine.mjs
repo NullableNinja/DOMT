@@ -292,7 +292,7 @@ export function makeLevel(level,variant=0,options={}){
   // Campaign bosses mark their targets. Boards without `aims` keep the older, unmarked strikes. So do the
   // trial deals of the tuning scripts: they fit the plain sheet, and tune-bosses.mjs adds the marks after.
   if(page&&!options.deal)s.aims=[];
-  s.phase=1;s.phaseTurn=0;s.finale=!!(page&&!postgame&&[300,1000,2000,3000,4000,5000,6000].includes(level));
+  s.phase=1;s.phaseTurn=0;s.finale=!!(page&&!postgame&&[300,1000,2000,3000,4000,5000,6000,7000].includes(level));
   if(page?.tactic)s.tactic={...page.tactic};
   s.maxHP=s.bossHP=page?.bossHP||[135,165,195,220,245,325][level/10-1]||150+Math.min(155,Math.floor(level/10)*15);
   if(BOSSES[boss].permit){

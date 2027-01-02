@@ -4,6 +4,7 @@ import {mailBooks,mailScenes} from './mail-story.mjs';
 import {pressBooks,pressScenes} from './press-story.mjs';
 import {trainBooks,trainScenes} from './train-story.mjs';
 import {millBooks,millScenes,quietBooks,quietScenes} from './mill-story.mjs';
+import {draftBooks,draftScenes} from './draft-story.mjs';
 // One branch per fifty levels. A chapter is ten cases, ending in an intervention.
 // Art ids are stable save ids: v1 players keep their original six co-workers.
 export const DEPARTMENTS=[
@@ -135,7 +136,7 @@ export const VOLUMES=[
  'Cold Snap','Pay Day','Borrowed Time','Night Shift','Quiet Hours','The Seal',
  'The Missing Day','Time Served',...benefitsBooks.map(([title])=>title),...mailBooks.map(([title])=>title),...pressBooks.map(([title])=>title),...trainBooks.map(([title])=>title)
 ];
-VOLUMES.push(...quietBooks(100-VOLUMES.length),...millBooks.map(([title])=>title));
+VOLUMES.push(...quietBooks(100-VOLUMES.length),...millBooks.map(([title])=>title),...draftBooks.map(([title])=>title));
 export const NEW_CHAPTERS=[];
 export function bossFor(s){
  const boss=BOSSES[s.boss],page=Math.floor((s.level-1)/10);
@@ -236,7 +237,7 @@ const missingDay=[
 ];
 let reviews=BOSSES.filter(b=>b.rival).length;
 const volumes=[...benefitsScenes,...mailScenes,...pressScenes,...trainScenes];
-volumes.push(...quietScenes(500-REGIONS.length-missingDay.length-volumes.length),...millScenes);
+volumes.push(...quietScenes(500-REGIONS.length-missingDay.length-volumes.length),...millScenes,...draftScenes);
 for(const [name,intro,third,sixth,line,end] of missingDay.concat(volumes.map(c=>[c.name,c.intro,c.third,c.sixth,c.line,c.end]))){
  const page=REGIONS.length,d=DEPARTMENTS[Math.floor(page/5)%DEPARTMENTS.length];
  const chapter={intro,third,sixth,face:'“'+line+'”',end};

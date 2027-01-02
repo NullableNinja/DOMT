@@ -6,7 +6,8 @@ import {pinsWon} from './pins.mjs';
 import {pressReviews} from './press-redline.mjs';
 import {trainReviews} from './train-redline.mjs';
 import {millReviews} from './mill-redline.mjs';
-export const ACTS=['The correction officer','The independent inspector','A day at the park','The letter','The column','Eleven letters','The river','Races','Weekends'];
+import {draftReviews} from './draft-redline.mjs';
+export const ACTS=['The correction officer','The independent inspector','A day at the park','The letter','The column','Eleven letters','The river','First drafts','Races','Weekends'];
 // The mill’s reviews start at 151 whether or not the volume before it has shipped.
 // Races and weekends stand apart from the story and come last.
 const ASIDE=ACTS.indexOf('Races');
@@ -417,7 +418,7 @@ const WEEKENDS=[
 const split=s=>s.split('|').map((text,i)=>({who:i%2?'pip':'redline',text}));
 const entry=(id,act,level,title,[before,after,lose,recap])=>({id,act,level,title,before:split(before),after:split(after),lose,recap});
 export const SCENES=[
- ...[...REVIEWS,...pressReviews,...trainReviews,...millReviews].map(([level,...rest],i)=>entry('b'+level,level<=300?0:level<=1000?1:level<=2000?2:level<=3000?3:level<=4000?4:level<=5000?5:6,level,'Review '+(level>5000?151+i-REVIEWS.length-pressReviews.length-trainReviews.length:i+1),rest)),
+ ...[...REVIEWS,...pressReviews,...trainReviews,...millReviews,...draftReviews].map(([level,...rest],i)=>entry('b'+level,level<=300?0:level<=1000?1:level<=2000?2:level<=3000?3:level<=4000?4:level<=5000?5:level<=6000?6:7,level,'Review '+(level>5000?151+i-REVIEWS.length-pressReviews.length-trainReviews.length:i+1),rest)),
  ...RACES.map((rest,i)=>entry('r'+(i+1),ASIDE,5+i*50,'Race '+(i+1),rest)),
  ...WEEKENDS.map((rest,i)=>entry('w'+i,ASIDE+1,0,'Weekend '+(i+1),rest))
 ];
