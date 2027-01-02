@@ -1347,14 +1347,17 @@ function chooseSkill(){
  const s=state();
  if(s.rival||s.weekEvent||save.mode==='challenge'||s.status!=='playing')return;
  if(!ready(s)){modal(skillCard(s,creature),true,'dk-dialog');return}
+ const aim=skillAim(s);
+ if(booster!=='skill'&&aim.stuck){toast(aim.start);return}
  booster=booster==='skill'?null:'skill';selected=null;hints=[];renderBoard(s);updateBoost();
- if(booster){const aim=skillAim(s);toast(aim.start);$('boardstatus').textContent=aim.status;if(aim.stuck)booster=null}
+ if(booster){toast(aim.start);$('boardstatus').textContent=aim.status}
 }
-// The first tap shows what will be hit. The second one does it. Old boards fire at once.
+// The first tap shows what will be hit, a second tap on the same piece does it, any other piece
+// moves the aim. Old boards fire at once.
 function aimSkill(i){
  const s=state(),aim=skillAim(s,i);
  if(aim.bad){toast(aim.bad);return}
- if(!aim.confirm||selected!==null&&skillAim(s,selected).cells.includes(i)){attempt(selected??i,selected??i,'skill');return}
+ if(!aim.confirm||selected===i){attempt(i,i,'skill');return}
  selected=i;renderBoard(s);sound('ui');$('boardstatus').textContent='Tap again. Takes 1 move.';
 }
 // The whole screen recoils along the swipe. A blocked piece hits harder.
