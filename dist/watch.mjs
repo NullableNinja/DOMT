@@ -1,7 +1,7 @@
 // Watch it again: a finished game on the same desk, drawn by the same code, with Pip next to it. Loaded only when
 // somebody opens it. app.mjs hands over what it draws with as `g`. The game is in replay.mjs, what Pip thinks in coach.mjs.
 import {replay,act} from './replay.mjs';
-import {createCoach,triedText} from './coach.mjs';
+import {createCoach,triedText,lineEnd,helpedMost} from './coach.mjs';
 import {ICON} from './desk.mjs';
 import {levelTitle} from './objectives.mjs';
 import {place} from './pieces.mjs';
@@ -221,20 +221,19 @@ function think(){
 function chart(c){
  if(!c.chance)return '<p class="wt-wait">Pip is still working this out…</p>';
  // A line that lies on the floor tells nobody anything. It ends where the game was decided.
- let n=c.chance.length-1;const low=c.chance.map(v=>v>=.05).lastIndexOf(true)+1,cut=low>1&&n-low>=2;if(cut)n=low;
- const W=300,H=96,x=i=>8+i/n*(W-16),y=v=>8+(1-v)*(H-16),pts=c.chance.slice(0,n+1).map((v,i)=>x(i).toFixed(1)+' '+y(v).toFixed(1));
+ const cut=lineEnd(c.chance),n=cut??c.chance.length-1,W=300,H=96,x=i=>8+i/n*(W-16),y=v=>8+(1-v)*(H-16),pts=c.chance.slice(0,n+1).map((v,i)=>x(i).toFixed(1)+' '+y(v).toFixed(1));
  const v=c.chance,part=(a,b)=>{const p=v.slice(a,b);return p.reduce((m,u)=>m+u,0)/Math.max(1,p.length)},say=u=>u>.66?'good':u>.33?'even':'slim',k=Math.max(1,Math.round(n/3));
  const told='The chance started '+say(part(0,k))+', was '+say(part(k,2*k))+' in the middle and '+say(part(2*k,n))+' near the end.';
  return '<figure class="wt-chart"><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+told+'"><path class="half" d="M8 '+H/2+'H'+(W-8)+'"/><path class="area" d="M8 '+(H-8)+'L'+pts.join('L')+'L'+(W-8)+' '+(H-8)+'z"/><path class="line" d="M'+pts.join('L')+'"/>'+
   c.tips.filter(t=>t.at<=n).map(t=>'<circle class="tip" cx="'+x(t.at).toFixed(1)+'" cy="'+y(v[t.at]).toFixed(1)+'" r="6"/>').join('')+'</svg><figcaption><span>Start</span><span>'+(cut?'Move '+n:'End')+'</span></figcaption></figure>'+
-  '<p class="wt-small">'+(c.tips.length?'Higher is better. '+(c.tips.length===1?'The yellow dot is Pip’s tip.':'The yellow dots are Pip’s tips.'):'Higher is better.')+' It is a guess: Pip played on from here and there and counted the wins.</p>';
+  '<p class="wt-small">'+(c.tips.length?'Higher is better. '+(c.tips.length===1?'The yellow dot is Pip’s tip.':'The yellow dots are Pip’s tips.'):'Higher is better.')+' It is a guess: Pip played on from here and there and counted the wins.'+(c.done?cut?' The line stops at move '+cut+', where the game was as good as decided.':'':' He is still counting, so it may move a little.')+'</p>';
 }
 function howItWent(){
- const w=now,{coach:c,g}=w,end=w.states.at(-1),won=end.status==='won',k=c.count;
+ const w=now,{coach:c,g}=w,end=w.states.at(-1),won=end.status==='won',k=c.count,helped=c.did?helpedMost(c.did,c.chance&&lineEnd(c.chance)):[];
  const left=won?[]:g.missing(end);
  return '<div class="wt-stats"><h2>How it went</h2>'+
   (c.sure?'':'<section><h3>Chance to win</h3>'+chart(c)+'</section>')+
-  (c.helped?.length?'<section><h3>Moves that helped most</h3><ul class="wt-moves">'+c.helped.map(m=>'<li><b>'+(m.at+1)+'</b><span>'+m.say+'</span></li>').join('')+'</ul></section>':'')+
+  (helped.length?'<section><h3>Moves that helped most</h3><ul class="wt-moves">'+helped.map(m=>'<li><b>'+(m.at+1)+'</b><span>'+m.say+'</span></li>').join('')+'</ul></section>':'')+
   (k?.made?'<section><h3>Power-ups</h3><p class="wt-fact"><b>'+k.made+'</b> made'+(won||!k.left?'':', <b>'+k.left+'</b> still on the board at the end')+'.</p></section>':'')+
   (left.length?'<section><h3>Still to go</h3><div class="wt-left">'+left.map(x=>'<span class="dk-goal"><span class="goalicon">'+x.art+'</span><span><b>'+x.n+'</b><small>'+x.label+'</small></span></span>').join('')+'</div></section>':'')+
   '<button class="primary sh-stick" data-action="close">Done</button></div>';

@@ -119,10 +119,26 @@ function didText(s,next){
  return 'Moved the goal along';
 }
 
+// The line ends at the move after which it stayed on the floor: from there on the game was decided, and a flat line
+// tells nobody anything. Counted in moves, like everything else on that card. null when it runs to the last move.
+export const FLOOR=.05;
+export function lineEnd(chance){
+ const last=chance.length-1,end=chance.map(v=>v>=FLOOR).lastIndexOf(true)+1;
+ return end>1&&last-end>=2?end:null;
+}
+// The moves that helped most, in the order they were played. Only as far as the line goes, so that the card tells one
+// story. There is always something that went well, if only a big clear.
+export function helpedMost(did,end=null){
+ const inside=end===null?did:did.filter(x=>x.at<end),from=inside.length?inside:did;
+ const best=from.filter(x=>x.share>0).sort((a,b)=>b.share-a.share).slice(0,3),big=[...from].sort((a,b)=>b.size-a.size)[0];
+ if(!best.length&&big?.size)best.push({...big,say:'Cleared '+big.size+' pieces'});
+ return best.sort((a,b)=>a.at-b.at);
+}
+
 /* ---- The work, in small pieces ---- */
 export function createCoach(game,{seed=0x2f6e2b1,line=LINE,probe=PROBE,proof=PROOF,tips=TIPS}={}){
  const {actions,states}=game;
- const c={chance:null,tips:[],count:null,helped:null,done:false,games:0,part:0,step:null},raw=[];
+ const c={chance:null,tips:[],count:null,did:null,done:false,games:0,part:0,step:null},raw=[];
  const near=i=>{
   const s=states[i];if(s.status!=='playing')return s.status==='won'?1:0;
   // Between two boards that were tried, and a little of the neighbors: a line, not a saw.
@@ -140,11 +156,7 @@ export function createCoach(game,{seed=0x2f6e2b1,line=LINE,probe=PROBE,proof=PRO
    if(['swap','tool','skill','fold'].includes(x.k))did.push({at:i,share:share(states[i],states[i+1]),size:r.frames.reduce((n,f)=>n+(f.kind==='clear'?f.indices.length:0),0),say:didText(states[i],states[i+1])});
   }
   c.count={made,left:end.tiles.filter(t=>t?.p).length,won:end.status==='won'};
-  // There is always something that went well, if only a big clear.
-  c.helped=did.filter(x=>x.share>0).sort((a,b)=>b.share-a.share).slice(0,3);
-  const big=did.sort((a,b)=>b.size-a.size)[0];
-  if(!c.helped.length&&big?.size)c.helped.push({...big,say:'Cleared '+big.size+' pieces'});
-  c.helped.sort((a,b)=>a.at-b.at);yield;
+  c.did=did;yield;
   };
   // A Payday and Pip's first bonus stage can not be lost, so there is nothing to work out.
   if(end.payday||end.bonus===OPENING){yield* facts();c.sure=true;c.done=true;return}
