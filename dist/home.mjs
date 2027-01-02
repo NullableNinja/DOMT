@@ -13,6 +13,8 @@ import {newPage} from './pages.mjs';
 import {itemArt} from './caseweek-ui.mjs';
 import {seasonPrompt} from './season-ui.mjs';
 import {mapShell} from './map-view.mjs';
+import {icon} from './book.mjs';
+import {nextSpot,canPay,floorsToDo} from './fitout.mjs';
 
 // The first three levels are only the office, Pip and Play.
 export const firstDays=save=>save.highest<4;
@@ -33,6 +35,11 @@ export function nudges(save,draw=()=>''){
  }
  const mail=isOpen(save,'mail')&&availableSecrets(save).filter(i=>!save.extras.read[i]).length;
  if(mail)out.push(due('mail',mailIcon,'Night Mail',(Object.keys(save.extras.read).length?'':'A small mystery. ')+mail+' letter'+(mail===1?'':'s')+' to open','data-action="mail"'));
+ // Only until the page has been opened once. After that, finished worlds lead there.
+ if(perks&&!save.fit&&save.highest>20&&isOpen(save,'hq')){
+  const w=nextSpot(save),n=w<0||!canPay(save,w)?0:floorsToDo(save).length;
+  if(n)out.unshift(due('fit',icon(2),'Fit out the office',n===1?'A bare spot is waiting':count(n)+' floors have bare spots','data-action="hq"'));
+ }
  // Yesterday's work, out today. Only a Payday left half way comes first.
  const page=perks&&newPage(save);
  if(page)out.splice(out.findIndex(x=>x.includes('Half played'))+1,0,due('page',itemArt(page.id),'A new page','This week’s story: '+page.title,'data-action="events"'));

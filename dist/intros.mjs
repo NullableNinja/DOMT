@@ -6,7 +6,7 @@ import {gem} from './art.mjs';
 import {coinArt} from './cashart.mjs';
 import {ballArt,litTiles} from './ball.mjs';
 import {caseExhibit} from './caseweek-ui.mjs';
-import {COMP,officeStatus} from './office.mjs';
+import {COMP} from './office.mjs';
 import {onDuty,skillOf} from './crew.mjs';
 import {availableSecrets,mailArt} from './overtime.mjs';
 import {opensAt,opensText,SCHEDULE,calmMoment,untold} from './schedule.mjs';
@@ -36,8 +36,8 @@ const CARDS={
  shredder:{text:'Every week there is something new to find, on any level. It wins prizes.',art:caseExhibit},
  streak:{text:'Win new levels in a row to light it.<span class="sl-intro"><b>5</b>Levels start with a Rocket<b>10</b>Plus, Confetti bursts twice</span>Lose at 10 and Pip catches it at 5.',art:s=>ballArt(litTiles(s)||4,0),label:'Already lit',kept:s=>count(litTiles(s),'tile')},
  bring:{text:'Before your first move, put a power-up of your own on the board.',art:()=>gem(0,'row')+gem(1,'bomb')},
- hq:{text:'Your wins have been repairing the office, so stop by the HQ tab to look around and decorate.',art:()=>icon(2),
-  label:'Repaired so far',kept:s=>count([0,1,2,3,4,5].reduce((n,i)=>n+officeStatus(s,i).stage,0),'corner')},
+ // Opens quietly: the first finished world leads there by itself.
+ hq:{text:'Every world you finish leaves a bare spot in the office. Coins fill it.',art:()=>icon(2)},
  gold:{text:'Match the piece on shiny gold paper to keep it. Everything you find goes in your Collection at HQ.',art:()=>'<span class="eb-foil">'+gem(0)+'<i></i></span>',
   label:'Pip kept these for you',kept:s=>count(s.benefits.gold.reduce((a,b)=>a+b,0),'gold sheet')},
  stamps:{text:'Every world has a bonus stage halfway up, with a stamp to win. Stamps are kept here.',art:()=>icon(7),label:'Ready for you',kept:s=>count(bosses(s).filter(n=>!s.stamps[n]).length,'stage')},

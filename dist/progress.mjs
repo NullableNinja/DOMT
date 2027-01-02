@@ -189,7 +189,7 @@ export const BADGES=[
  ['A new volume','Beat level 100',s=>+!!s.stars[100],1],
  ['All hands','Recruit all 24 employees',s=>Object.keys(s.companions).length,24],
  ['Signed and filed','Defeat the CEO',s=>+!!s.stars[300],1],
- ['Office manager','Restore six departments',s=>EQUIPMENT.filter((_,i)=>officeStatus(s,i).equipped).length,6],
+ ['Office manager','Win every level on floors 1 to 6',s=>EQUIPMENT.filter((_,i)=>officeStatus(s,i).equipped).length,6],
  ['Gold standard','Earn 600 stars',totalStars,600]
 ];
 export function medals(s){
