@@ -68,11 +68,11 @@ Tried with the code from just before this branch (2250666), by reading and writi
 ```js
 function readsCards(x){const n=v=>Number.isSafeInteger(v)&&v>=0;
  return x===undefined||isObject(x)&&Object.keys(x).sort().join()==='at,base,books,opened,scraps'&&n(x.at)&&n(x.base)&&n(x.opened)&&
-  Array.isArray(x.scraps)&&x.scraps.length===2&&x.scraps.every(n)&&x.scraps[1]<=x.scraps[0]&&isObject(x.books)&&Object.keys(x.books).every(k=>k==='office')&&
+  Array.isArray(x.scraps)&&x.scraps.length===2&&x.scraps.every(n)&&x.scraps[1]<=x.scraps[0]&&isObject(x.books)&&Object.keys(x.books).every(k=>/^[a-z]{2,20}$/.test(k))&&
   Object.values(x.books).every(b=>isObject(b)&&Object.keys(b).sort().join()==='have,paid'&&/^[01]{40}$/.test(b.have)&&/^[01]{8}$/.test(b.paid))}
 ```
 
-3. In `dist/catalog.mjs`, in the list of treasures, next to `...HATCHED`: `{id:'c-office',name:'Golden card box',note:'All forty.'}`. Without a drawing it shows as an empty stand.
+3. In `dist/catalog.mjs`, in the list of treasures, next to `...HATCHED`: `{id:'c-office',name:'Golden card box',note:'All forty.'}` and `{id:'c-away',name:'Golden suitcase',note:'It packed itself.'}`. Without a drawing it shows as an empty stand.
 4. In `canAdvance` in `dist/cloud.mjs`:
 
 ```js
@@ -84,7 +84,7 @@ if(a.cards&&!(b.cards&&b.cards.opened>=a.cards.opened&&b.cards.scraps.every((n,i
 
 ## A new collection
 
-Add a row to `BOOKS` in `card-data.mjs` with the month it starts, counted as in seasons. Add its keepsake drawing in `card-art.mjs`. Never move or remove a card: its place is its id in the save. Nothing closes: a player finishes the older one first, and brings at most three unopened packs along. It needs its own line in an older version's `readsCards`.
+Add a row to `BOOKS` in `card-data.mjs` with the month it starts, counted as in seasons. Add its keepsake drawing in `card-art.mjs`. Never move or remove a card: its place is its id in the save. Nothing closes: a player finishes the older one first, and brings at most three unopened packs along. Version 3.0 keeps collections it does not know, in the save, in backups and in the cloud. A new keepsake id must be in the treasure list of the version before; `c-away` for the second one already is.
 
 ## Art that would help
 
