@@ -7,6 +7,7 @@ import {bonusInfo,bonusBoard,CAMPAIGN_BONUSES} from './bonus.mjs';
 import {paydayBoard} from './payday.mjs';
 import {shiftBoard,SHIFTS} from './shifts.mjs';
 import {gem,guideIcon} from './art.mjs';
+import {FOLD_ICON} from './fold-art.mjs';
 import {NEW_LAYOUTS,CAMPAIGN,CAMPAIGN_LENGTH} from './level-catalog.mjs';
 import {bossPlan} from './curriculum.mjs';
 import {COMP} from './office.mjs';
@@ -63,7 +64,7 @@ export function foldingBoard(k,pair=['plane','row']){
  for(const [i,type] of [[9,'slime'],[10,'slime'],...[41,45,47].map(i=>[i,'foil'])])s.obstacles[i]={type,hp:OBSTACLES[type].hp,goal:false};
  return s;
 }
-for(const [k,o] of Object.entries(FOLDS))add('fold-'+k,'Folds',o.name,o.rule,mark('◩'),()=>foldingBoard(k));
+for(const [k,o] of Object.entries(FOLDS))add('fold-'+k,'Folds',o.name,o.rule,()=>FOLD_ICON[k],()=>foldingBoard(k));
 for(const a of powers)for(const b of powers){
  const pair=[a,b];
  add('mix-'+a+'-'+b,'Mixes',title(a)+' + '+title(b),combinationRule(pair),()=>gem(0,a)+gem(1,b),()=>combinationBoard(pair));

@@ -22,7 +22,7 @@ export function skillCard(b,art,name){
 }
 // What a tap on space i would do. `cells` light up, `confirm` asks for a second tap.
 export function skillAim(b,i){
- const k=skillOf(b),out={cells:[],confirm:false,bad:'',stuck:false,start:k.name+' · '+k.text+(!k.once?'':aimless(k.tool)?' Takes 1 move. Tap the board.':' Takes 1 move. Tap a piece to aim.'),status:k.name+' · '+(k.once&&!aimless(k.tool)?'Tap to aim':'Tap the board')};
+ const k=skillOf(b),out={cells:[],confirm:false,bad:'',stuck:false,start:k.name+' · '+k.text+(!k.once?'':aimless(k.tool)?' Takes 1 move. Tap the board.':' Takes 1 move. Tap a piece to aim.'),status:k.once&&!aimless(k.tool)?'Tap to aim':'Tap the board'};
  if(!k.once)return {...out,start:k.name+' · '+k.text+' Tap a target.',status:k.name};
  if(k.tool==='mend'){
   out.cells=skillCells(b,'mend',b.mask.indexOf(true));

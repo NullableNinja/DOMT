@@ -11,6 +11,7 @@ import {prepBenefits,openCase,closeCase} from './dist/benefits.mjs';
 import {prepareExtras} from './dist/overtime.mjs';
 import {prepSchedule} from './dist/schedule.mjs';
 import {encodeSave,readSave} from './dist/transfer.mjs';
+import {controlInfo} from './dist/guide.mjs';
 import {petName} from './dist/pets-ui.mjs';
 import {lossTips} from './dist/loss-tip.mjs';
 // Safes and memos hand back a move when they open.
@@ -101,6 +102,11 @@ for(const c of COMP){
  b.uses=1;b.charge=0;assert.match(mateButton(b,{art:''}),/Back next level/);
  b.status='lost';b.moves=0;assert.ok(!lossTips(s,b).some(t=>t.id==='skill'));
 }
+// Press and hold tells the same rule as the card, for new boards and for old ones.
+{const s=save(701,22),b=deal(s),el={matches:x=>x==='.dk-mate',dataset:{}},hold=()=>controlInfo(el,s,b,{}).text;
+ assert.match(hold(),/^Vice’s skill\. .*Clear 28 pieces.*Takes 1 move, once per level/);b.charge=28;assert.match(hold(),/Ready/);
+ b.uses=1;b.charge=0;assert.match(hold(),/Used/);delete b.once;assert.match(hold(),/one color\. Free\. Clear 59 pieces to fill the bar again/);
+ b.free=2;assert.match(controlInfo({matches:x=>x==='.moves',dataset:{}},s,b,{}).text,/next 2 moves are free/)}
 // A pet has the job and the limits of the coworker who trained it, under its own name.
 {const s=save(701,22);s.pets={own:{tack:0},looks:{},wins:{},on:'tack'};const b=deal(s),name=petName(s),want=makeLevel(701).moves+2;
  assert.equal(name,'Tack');assert.equal(b.moves,want);assert.equal(b.once,true);assert.equal(skillOf(b).tool,COMP[22].tool);
