@@ -9,7 +9,7 @@ import {iosTab,installLink,installSheet,promptInstall,requestPersistence} from '
 import {prepBenefits,openCase,closeCase,collectBenefits,benefitSample,assistTier,hasDie} from './benefits.mjs';
 import {benefitsPage,assistance,demoReceipt,routes} from './benefits-ui.mjs';
 import {staffRoom,staffCard} from './staffroom.mjs';
-import {prepRanks,worn,rankFace,rankLine,crewAction} from './ranks.mjs';
+import {prepRanks,worn,dyeOf,rankFace,rankLine,crewAction} from './ranks.mjs';
 import {dressedPip,wear,staffAction,resetStaffDemo,tickStaff} from './staffbenefits.mjs';
 import {weekAction,weekIntro,weekHUD,weekMeta,weekAnnouncement,weekResult,afterWeekMove,trackWeek,fileWeek} from './weekend.mjs';
 import {retired,closeDoors} from './retired.mjs';
@@ -1623,7 +1623,7 @@ async function attempt(a,b,tool=null){
  let rung=false;const ending=next.status==='won'&&deskResult(next),sting=kind=>{if(ending)payoff.sting(kind)};
  let before=s;const endPace=paceTurn(),stamps=[...stampsFor(s,res.frames,next),...fallOf(s,res.frames,next)];
  try{
-  if(skill)await openSkill({board:s,art:mateArt(s.partner||0),at:a,shell:$('boardShell'),button:document.querySelector('.dk-mate'),on:bossMotion(),sound,wait:sleep});
+  if(skill)await openSkill({board:s,art:mateArt(s.partner||0),dye:dyeOf(save,s.partner||0),at:a,shell:$('boardShell'),button:document.querySelector('.dk-mate'),on:bossMotion(),sound,wait:sleep});
   for(let frame of res.frames){
    let prior=before;before=frame.state;const done=stamps.find(x=>res.frames[x.frame]===frame);
    let hits=null;const show=()=>playFrame(frame,$('board'),$('boardShell'),gem,bossMotion(),prior,hits);

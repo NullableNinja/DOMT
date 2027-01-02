@@ -403,7 +403,6 @@ html[data-theme=light] #app .fg-chip{box-shadow:0 3px 0 #c9ac7d,0 0 0 var(--ink-
 .pz-pal:has([data-pet=glimmer])::after{box-shadow:0 -20px 30px 20px #ffcf6a5c}
 .board .cell.sk-hit{box-shadow:inset 0 0 16px #3ee7aa}
 :is(#app .dk .dk-hud,.hud) .moves.sk-free{box-shadow:0 5px 0 #17503f,0 0 0 var(--ink-w) var(--ink-line),0 5px 0 var(--ink-w) var(--ink-line)}
-.so-strip{box-shadow:0 3px 0 #0004,0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line),0 7px 14px #0e071366}
 #app .co-cup{box-shadow:0 5px 0 #140c19,0 0 0 var(--ink-w) var(--ink-line),0 5px 0 var(--ink-w) var(--ink-line)}
 #app .co-cup.on{box-shadow:0 5px 0 #04453f,0 0 0 var(--ink-w) var(--ink-line),0 5px 0 var(--ink-w) var(--ink-line)}
 #app .co-cup:active{box-shadow:0 2px 0 #140c19,0 0 0 var(--ink-w) var(--ink-line),0 2px 0 var(--ink-w) var(--ink-line)}

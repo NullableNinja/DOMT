@@ -1,13 +1,19 @@
 /* The opening of a coworker's skill, and a new power that falls: see skill-open.mjs and effects.mjs. */
 .so-wrap{position:absolute;inset:0;z-index:12;overflow:hidden;border-radius:inherit;pointer-events:none}
-.so-strip{position:absolute;left:0;right:0;top:4%;height:clamp(44px,13%,56px);display:flex;align-items:center;gap:10px;padding:0 14px 0 8px;color:#fff6e2;background:var(--so);box-shadow:0 3px 0 #0004,0 7px 14px #0e071366;clip-path:polygon(0 8%,100% 0,98.6% 30%,100% 62%,98.8% 100%,0 92%);animation:soIn .2s cubic-bezier(.2,.8,.3,1) both,soOut .22s .28s ease-in forwards}
-.so-strip.low{top:auto;bottom:4%}
-.so-face{flex:none;width:clamp(40px,13vw,56px);height:100%;display:grid;place-items:center}
-.so-face>*{width:100%!important;height:auto!important;max-height:100%;aspect-ratio:1}
-.so-strip b{font:800 clamp(20px,6vw,28px)/1 var(--title-font);white-space:nowrap}
+.so-strip{--tilt:-2.2deg;position:absolute;left:2.5%;right:2.5%;top:5.5%;height:clamp(44px,13%,58px);display:flex;align-items:center;gap:8px;padding:0 20px 0 12px;rotate:var(--tilt);animation:soIn .2s linear both,soOut .22s .31s linear forwards}
+.so-strip.low{top:auto;bottom:5.5%}
+.so-strip>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 5px 4px #0e071370)}
+.so-strip path{vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.so-edge{fill:var(--ink-line);stroke:var(--ink-line);stroke-width:3px;transform:translateY(2px)}
+.so-fiber{fill:#fff3df;stroke:var(--ink-line);stroke-width:1px}
+.so-ink{fill:var(--so);filter:var(--so-dye,none)}
+/* The picture stands a little higher than the paper. */
+.so-face{position:relative;flex:none;width:clamp(50px,15vw,68px);height:120%;margin-top:-10%;align-self:flex-end;display:grid;place-items:end center}
+.so-face>*{width:100%!important;height:auto!important;max-height:100%;aspect-ratio:1;filter:var(--ink-figure)}
+.so-strip b{position:relative;color:#fff6e2;font:800 clamp(21px,6.4vw,30px)/1 var(--title-font);white-space:nowrap;paint-order:stroke;-webkit-text-stroke:3.5px var(--ink-line)}
+@keyframes soIn{0%{transform:translate(-106%,46%) rotate(-9deg);animation-timing-function:cubic-bezier(.2,.6,.5,1)}72%{transform:translate(2.2%,-5%) rotate(1.6deg);animation-timing-function:ease-in-out}100%{transform:none}}
+@keyframes soOut{0%{transform:none;animation-timing-function:ease-in-out}24%{transform:translate(-2%,3%) rotate(-1deg);animation-timing-function:cubic-bezier(.5,0,.8,.5)}100%{transform:translate(108%,-52%) rotate(9deg)}}
 .dk-mate.so-empty .dk-gauge i{transition:transform .22s ease-in}
-@keyframes soIn{from{transform:translateX(-104%)}}
-@keyframes soOut{to{transform:translateX(104%)}}
 .still .so-wrap{display:none}
 @media(prefers-reduced-motion:reduce){.so-wrap{display:none}.dk-mate.so-empty .dk-gauge i{transition:none}}
 /* The dark tray under a power arrives with the power, not before it: until then the space keeps the color of its

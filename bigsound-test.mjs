@@ -5,7 +5,7 @@ import {PACKS,NOTE,packCue,degree,climb} from './dist/soundpacks.mjs';
 import {bornIn,shapeOf,shapeNotes,madeNotes,powerNotes,newsNotes,duckFor,inKey} from './dist/bigsound.mjs';
 import {impactPlan} from './dist/impact.mjs';
 import {beside} from './dist/points.mjs';
-import {skillStrip,drain,tintOf} from './dist/skill-open.mjs';
+import {skillStrip,drain,paperOf} from './dist/skill-open.mjs';
 import {makeLevel,move} from './dist/engine.mjs';
 import {COMP} from './dist/office.mjs';
 const SCALE={open:[0,2,4,7,9],bright:[2,4,7,9,11]},packs=Object.keys(PACKS),keys=['open','bright'],text=n=>n.map(x=>x.join()).join(' ');
@@ -102,8 +102,12 @@ for(const [name,cells] of Object.entries({row:[1,2,3].map(c=>at(4,c)),top:[1,2,3
  for(const c of cells)assert(Math.abs(s.x-c.x)>=40+w/2-2||Math.abs(s.y-c.y)>=15+w/2-5,name+' covers a piece');
 }
 // One opening for all the coworkers, in their own color, and the bar empties with it.
-assert(COMP.every((_,i)=>/^#\w{6}$/.test(tintOf(i))));
-const strip=skillStrip({n:9,partner:1,once:true},'<i>face</i>',0);assert.match(strip,/Fire line/);assert.match(strip,/low/);assert(!/ low/.test(skillStrip({n:9,partner:1,once:true},'',80)));
+assert(COMP.every((_,i)=>/^#\w{6}$/.test(paperOf(i))));
+const nine={n:9,mask:Array(81).fill(1),obstacles:[],partner:1,once:true},strip=skillStrip(nine,'<i>face</i>',0,'hue-rotate(200deg)');
+assert.match(strip,/Fire line/);assert.match(strip,/so-strip low/);assert.match(strip,/--so:#c62828;--so-dye:hue-rotate\(200deg\)/);assert(!/strip low|so-dye/.test(skillStrip(nine,'',80)));
+// Light letters can be read on every coworker's paper.
+const light=c=>{const [r,g,b]=[1,3,5].map(k=>parseInt(c.slice(k,k+2),16)/255).map(v=>v<.04045?v/12.92:((v+.055)/1.055)**2.4);return .2126*r+.7152*g+.0722*b};
+for(const i of COMP.keys())assert((light('#fff6e2')+.05)/(light(paperOf(i))+.05)>3.5,COMP[i].name);
 const part={style:{}},label={textContent:''},classes=new Set(['dk-mate','full','active']);
 drain({classList:{remove:(...c)=>c.forEach(x=>classes.delete(x)),add:c=>classes.add(c)},querySelector:q=>q==='b'?label:part},{partner:1,once:true});
 assert.equal(part.style.transform,'scaleX(0)');assert.equal(label.textContent,'Fire line');assert(!classes.has('full'));
