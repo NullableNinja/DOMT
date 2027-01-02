@@ -6,13 +6,14 @@ import {need,ON_ITS_WAY} from './volumes.mjs';
 import {remaining,counted,describeGoals} from './objectives.mjs';
 import {pageHead} from './sheets.mjs';
 import {door} from './places.mjs';
+import {isOpen} from './schedule.mjs';
 
 const copy=x=>JSON.parse(JSON.stringify(x));
 let room=null;const fetchRoom=()=>import('./watch.mjs').then(m=>room=m);
 // g: what the desk draws with and what the page can do. See createWatch() in app.mjs.
 export function createDoor(g,version,save){
  const book=createRecorder({version,key:keyBeside(save)});
- let back=null,moment=null,asked=0;
+ let back=null,moment=null,asked=0;const due=()=>isOpen(g.save(),'watch');
  async function open(game,from){
   const id=++asked;
   try{await Promise.all([fetchRoom(),need(Math.max(1,levelOfBase(readGame(game.text).base)))])}catch{g.say(ON_ITS_WAY.replace('Your level','This game'));return}
@@ -31,14 +32,21 @@ export function createDoor(g,version,save){
  return {
   note:(...x)=>book.note(...x),clear:()=>book.clear(),
   // The button on a result. Nothing is shown when there is nothing to watch.
-  button:(mode,s)=>book.of(mode,s)?'<button class="dk-link wt-link" data-action="watch" data-id="'+book.of(mode,s).id+'">Watch again</button>':'',
+  button:(mode,s)=>due()&&book.of(mode,s)?'<button class="dk-link wt-link" data-action="watch" data-id="'+book.of(mode,s).id+'">Watch again</button>':'',
+  // While a loss is on the screen Pip starts to look, so that his first tip is there in time. He stops when the
+  // sheet goes: whoever plays on needs the phone for that.
+  ahead(mode,s){
+   const x=due()&&s.status==='lost'&&book.of(mode,s);if(!x)return;
+   const id=asked,still=()=>id===asked&&g.where()==='play'&&!!document.querySelector('#modal .loss [data-action=watch][data-id="'+x.id+'"]');
+   setTimeout(()=>{if(still())fetchRoom().then(()=>{if(still())room.thinkAhead(x.text,still)},()=>{})},700);
+  },
   // On a win sheet it is behind the picture, so the sheet does not get longer.
   picture(root,mode,s){
-   const pic=root.querySelector('.pictured .restoration'),x=pic&&book.of(mode,s);if(!x)return;
+   const pic=root.querySelector('.pictured .restoration'),x=pic&&due()&&book.of(mode,s);if(!x)return;
    const b=document.createElement('button');b.className='restoration wt-pic';b.dataset.action='watch';b.dataset.id=x.id;b.setAttribute('aria-label','Watch this game again');
    b.innerHTML=pic.innerHTML+'<i aria-hidden="true">▶</i>';pic.replaceWith(b);
   },
-  shelf:s=>door(s,{action:'games',art:'<span class="wt-door">▶</span>',name:'Your last games',note:book.list().length?'Watch '+(book.list().length===1?'it':'them')+' again':'Nothing here yet'}),
+  shelf:s=>door(s,{action:'games',feature:'watch',art:'<span class="wt-door">▶</span>',name:'Your last games',note:book.list().length?'Watch '+(book.list().length===1?'it':'them')+' again':'Nothing here yet'}),
   // True when the button was one of ours.
   act(a,data){
    if(a==='watch'){const x=book.find(data.id);if(x)open(x,g.where());else g.say('This game is not here any more.');return true}

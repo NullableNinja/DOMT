@@ -11,10 +11,11 @@ import {OPENING} from './opening-bonus.mjs';
 
 export const TIPS=3,LINE=16,PROBE=12,PROOF=120;
 // How much better a move must do in the proof before Pip says anything: twice the noise, and worth telling.
-export const MARGIN=.13;
+// A move with a reason that can be seen is worth telling a little sooner than one without.
+export const MARGIN=.1,BLIND=.13;
 const mix=(a,b)=>{let h=Math.imul(a^0x9e3779b9,0x85ebca6b)^Math.imul(b+0x7f4a7c15,0xc2b2ae35);h^=h>>>15;return h>>>0};
 // Is the second number really bigger? A share can look certain in a few games, so it counts two more on each side.
-const clear=(a,b,n,times)=>{const p=(a+2)/(n+4),q=(b+2)/(n+4);return (b-a)/n>=MARGIN&&b-a>=times*n*Math.sqrt((p*(1-p)+q*(1-q))/n)};
+const clear=(a,b,n,times,margin)=>{const p=(a+2)/(n+4),q=(b+2)/(n+4);return (b-a)/n>=margin&&b-a>=times*n*Math.sqrt((p*(1-p)+q*(1-q))/n)};
 const same=(x,y)=>x.k===y.k&&(x.a===y.a&&x.b===y.b||x.a===y.b&&x.b===y.a);
 // One game played on from this board, with other pieces to come. Gives true if it is won. It stops for breath
 // after every move, so that a slow phone never holds up the picture.
@@ -45,6 +46,8 @@ export function* others(s,x){
 /* ---- Words ---- */
 const WORDS=['no','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve'],words=t=>t.replace(/^\d+/,n=>WORDS[n]||n);
 const list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a.at(-1);
+// What is said when nothing can be seen.
+const NO_REASON='worked out better when I tried it.';
 const most=o=>Object.entries(o).sort((a,b)=>b[1]-a[1]).slice(0,2);
 // What a move does before anything new falls in. Only that was there to be seen.
 export function effectOf(s,x){
@@ -72,7 +75,7 @@ const sum=o=>Object.values(o).reduce((a,b)=>a+b,0),pieces=e=>e.colors.reduce((n,
 const broken=o=>'taken '+list(most(o).map(([t,n])=>words(manyOf(t,n)))),picked=c=>'collected '+list(c.slice(0,2).map(([c,n])=>words(n+' '+COLORS[c]+' piece'+(n===1?'':'s'))));
 // Only what this move does better than the one that was played is a reason to name it.
 export function sayOf(s,x,played=null){
- const e=effectOf(s,x),was=played&&effectOf(s,played)||{broke:{},hit:{},colors:[],other:[],damage:0,marks:0,kept:[],power:''},plain='worked out better when I tried it.';
+ const e=effectOf(s,x),was=played&&effectOf(s,played)||{broke:{},hit:{},colors:[],other:[],damage:0,marks:0,kept:[],power:''},plain=NO_REASON;
  if(!e)return 'Here! This move '+plain;
  const who=e.power==='both'?'These two powers together':e.power?'This '+POWERS[e.power]:'This swap';
  if(e.wins)return 'Here! '+who+' would have finished it.';
@@ -127,6 +130,8 @@ export function createCoach(game,{seed=0x2f6e2b1,line=LINE,probe=PROBE,proof=PRO
   return pts.reduce((n,[v,w])=>n+v*w,0)/pts.reduce((n,[,w])=>n+w,0);
  };
  function* work(){
+  const end=states.at(-1);
+  const facts=function*(){
   // What certainly happened.
   const did=[];let made=0;
   for(const [i,x] of actions.entries()){
@@ -134,15 +139,15 @@ export function createCoach(game,{seed=0x2f6e2b1,line=LINE,probe=PROBE,proof=PRO
    for(const f of r.frames)made+=(f.created||[]).filter(j=>f.state?.tiles[j]?.p).length;
    if(['swap','tool','skill','fold'].includes(x.k))did.push({at:i,share:share(states[i],states[i+1]),size:r.frames.reduce((n,f)=>n+(f.kind==='clear'?f.indices.length:0),0),say:didText(states[i],states[i+1])});
   }
-  const end=states.at(-1);
   c.count={made,left:end.tiles.filter(t=>t?.p).length,won:end.status==='won'};
   // There is always something that went well, if only a big clear.
   c.helped=did.filter(x=>x.share>0).sort((a,b)=>b.share-a.share).slice(0,3);
   const big=did.sort((a,b)=>b.size-a.size)[0];
   if(!c.helped.length&&big?.size)c.helped.push({...big,say:'Cleared '+big.size+' pieces'});
   c.helped.sort((a,b)=>a.at-b.at);yield;
+  };
   // A Payday and Pip's first bonus stage can not be lost, so there is nothing to work out.
-  if(end.payday||end.bonus===OPENING){c.sure=true;c.done=true;return}
+  if(end.payday||end.bonus===OPENING){yield* facts();c.sure=true;c.done=true;return}
   // The line, roughly: half the games at every second board. That is enough to know where to look, and the tips
   // should be there while the game is still being watched. The rest of the line comes last.
   const open=states.flatMap((s,i)=>s.status==='playing'?[i]:[]),rough=line>>1;
@@ -154,33 +159,43 @@ export function createCoach(game,{seed=0x2f6e2b1,line=LINE,probe=PROBE,proof=PRO
    c.chance=states.map((_,i)=>near(i));
   };
   const some=open.filter((i,k)=>k%2===0||k===open.length-1);
-  yield* draw(some,0,rough);yield;
+  yield* draw(some,0,rough);yield* facts();
   // The moments where something else might have done better, the biggest drops first.
-  const ch=c.chance,drop=i=>ch[i]-ch[i+1],at=actions.flatMap((x,i)=>turn(states[i],x)&&ch[i]>=.08&&ch[i+1]<.97?[i]:[]).sort((i,j)=>drop(j)-drop(i)).slice(0,10);
-  for(const [done,i] of at.entries()){
-   if(c.tips.length>=tips)break;
-   c.part=.2+.7*done/at.length;
-   // Two tips about one moment would be nagging.
-   if(c.tips.some(t=>Math.abs(t.at-i)<2))continue;
-   const tries=yield* others(states[i],actions[i]);yield;
-   const rate=function*(x){let n=0;for(let k=0;k<probe;k++){n+=yield* playOn(states[i],mix(seed+901+k,i),x);c.games++}return n/probe};
-   const mine=yield* rate(actions[i]);let best=null;
-   for(const x of tries){const v=yield* rate(x);if(!best||v>best.v)best={x,v}}
-   if(!best||best.v-mine<.12)continue;
-   // The best of a few tries is often just luck. So both moves are played again with pieces nobody has looked at.
+  const ch=c.chance,drop=i=>ch[i]-ch[i+1],at=actions.flatMap((x,i)=>turn(states[i],x)&&ch[i]>=.08&&ch[i+1]<.97?[i]:[]).sort((i,j)=>drop(j)-drop(i)).slice(0,10),blind=[];
+  // Plays both moves again with pieces nobody has looked at: the best of a few tries is often just luck.
+  const prove=function*(i,x,margin){
    let yours=0,better=0,n=0;
    while(n<proof){
-    const s=mix(seed+50021+n,i);yours+=yield* playOn(states[i],s,actions[i]);better+=yield* playOn(states[i],s,best.x);n++;c.games+=2;
+    const s=mix(seed+50021+n,i);yours+=yield* playOn(states[i],s,actions[i]);better+=yield* playOn(states[i],s,x);n++;c.games+=2;
     // No need to go on with what will not be told.
-    if(n===proof/3&&better-yours<n*.06)break;
+    if(n===proof/3&&better-yours<n*.05)return null;
     // And none to go on with what is plain already. Sooner means surer: more than three times the noise.
-    if(n%20===0&&n>=40&&n<proof&&clear(yours,better,n,3.3))break;
+    if(n%10===0&&n>=30&&n<proof&&clear(yours,better,n,3.3,margin))break;
    }
-   if(clear(yours,better,n,n===proof?2:3.3)){
-    const then=followOf(states[i],best.x,states[i+1]);let say=sayOf(states[i],best.x,actions[i]);
-    if(then&&say.includes('worked out'))say=say.replace('Here! This','Watch what happens with this').replace('Here! These','Watch what happens with these').replace(/ worked out.*/,'!');
-    c.tips.push({at:i,x:best.x,yours,better,n,say,then});c.tips.sort((a,b)=>a.at-b.at);
-   }
+   return clear(yours,better,n,n===proof?2:3.3,margin)?{at:i,x,yours,better,n}:null;
+  };
+  // Two tips about one moment would be nagging.
+  const tell=t=>{c.tips.push(t);c.tips.sort((a,b)=>a.at-b.at)},taken=i=>c.tips.some(t=>Math.abs(t.at-i)<2);
+  for(const [done,i] of at.entries()){
+   if(c.tips.length>=tips)break;
+   c.part=.2+.7*done/at.length;if(taken(i))continue;
+   const tries=[];for(const x of yield* others(states[i],actions[i])){tries.push({x,say:sayOf(states[i],x,actions[i])});yield}
+   const rate=function*(x){let n=0;for(let k=0;k<probe;k++){n+=yield* playOn(states[i],mix(seed+901+k,i),x);c.games++}return n/probe};
+   const mine=yield* rate(actions[i]);for(const y of tries)y.v=yield* rate(y.x);
+   tries.sort((a,b)=>b.v-a.v);
+   // A move that shows why it is better comes first, even if another one did a little better still.
+   const seen=tries.find(y=>!y.say.includes(NO_REASON)&&y.v-mine>=.08),best=tries[0];
+   const t=seen&&(yield* prove(i,seen.x,MARGIN));
+   if(t)tell({...t,say:seen.say,then:followOf(states[i],seen.x,states[i+1])});
+   else if(best&&best!==seen&&best.v-mine>=.12&&best.say.includes(NO_REASON))blind.push({i,...best,gain:best.v-mine});
+  }
+  // Nothing of that kind in the whole game: then one without, and the board shows what follows.
+  blind.sort((a,b)=>b.gain-a.gain);
+  for(const {i,x,say} of blind.slice(0,4)){
+   if(c.tips.length)break;
+   const t=yield* prove(i,x,BLIND);if(!t)continue;
+   const then=followOf(states[i],x,states[i+1]);
+   tell({...t,say:then?say.replace('Here! This','Watch what happens with this').replace('Here! These','Watch what happens with these').replace(' '+NO_REASON,'!'):say,then});
   }
   yield* draw(some,rough,line);if(open.length<=18)yield* draw(open.filter(i=>!some.includes(i)),0,line);
   c.part=1;c.done=true;

@@ -833,7 +833,7 @@ watchFit($('modal'),()=>fitWin($('modal')));
 const cocoa=createCocoa({save:()=>save,state:()=>state(),persist:()=>persist(),modal:(...x)=>modal(...x),close:()=>closeModal(),refresh:()=>{if(tab==='map')render()},
  sound:x=>sound(x),buzz:x=>buzz(x),toast:x=>toast(x),playing:()=>tab==='play'&&$('modal').hidden});
 // Watch it again: every game is written down, see watch-door.mjs. This is what the player page draws with.
-const replays=createDoor({board:(s,f=null)=>renderBoard(s,f),hud:s=>renderHUD(s),swap:(a,b)=>animateSwap(a,b),sound:x=>sound(x),motion:()=>bossMotion(),
+const replays=createDoor({save:()=>save,board:(s,f=null)=>renderBoard(s,f),hud:s=>renderHUD(s),swap:(a,b)=>animateSwap(a,b),sound:x=>sound(x),motion:()=>bossMotion(),
  match:(f,was)=>music.match(f,was),frame:(f,was)=>playFrame(f,$('board'),$('boardShell'),gem,bossMotion(),was,null),
  powers:f=>playPowers(f.powerFX,$('board'),$('boardShell'),gem,bossMotion(),impactPlan(f,f.state.n)),
  room:s=>worldStyle(regionNum(s.level)-1),pip:()=>dressedPip(save,creature),goalArt:(s,x)=>goalArt(s,x),modal:(...x)=>modal(...x),say:x=>toast(x),
@@ -2041,7 +2041,7 @@ function showResult(){
   modal(lossSheet({title:'Out of moves'+(campaign||replay?toughStamp(s.level,true):''),left:describeGoals(s).filter(g=>remaining(g)>0).map(g=>({art:goalArt(s,g),n:remaining(g),label:g.kind==='boss'?'HP':counted(g.label,remaining(g))})),mate:sceneOf(s)?bossFigure(24,'smug','portrait'):taunt?bossFigure(bossFor(s).sprite,taunt.mood,'portrait'):glumMate(mateOf(s),creature,{dress:draw=>dressedPip(save,draw),name:bossName(mateOf(s))}),
    line:lossWords(save,s,loseLine(sceneOf(s),save.benefits?.help?.level===s.level?save.benefits.help.losses:1)||taunt?.line),streak:streakNote(save,s),notes:caseLine(save,s,'short'),offers:help.front,gift:gift?{text:gift,art:dressedPip(save,creature)}:null,
    more:trial?{label:'Keep going: +5 moves · Free'}:day||help.price===null?null:{label:(help.again?'':'Keep going: ')+'+5 moves · '+help.price+'&nbsp;coins',again:help.again},map,
-   aside:trial||day?null:help.later?{label:'More help',action:'more-help'}:bring.row(s)?{label:'Bring along',action:'bring'}:null,again:replays.button(save.mode,s)}),false,'dk-dialog sheet');
+   aside:trial||day?null:help.later?{label:'More help',action:'more-help'}:bring.row(s)?{label:'Bring along',action:'bring'}:null,again:replays.button(save.mode,s)}),false,'dk-dialog sheet');replays.ahead(save.mode,s);
   return;
  }
  if(campaign&&s.boss!==null){
@@ -2180,9 +2180,10 @@ document.addEventListener('click',e=>{let b=e.target.closest('[data-action]');if
  if(!['sound','music','mute','unmute','start-board','sound-pick'].includes(a))sound('ui');
  if(booster==='book'&&!['rate','book-fold','pick-fold','settings','mute','close','hints','theme','motion','music','sound','unmute','sound-pick'].includes(a)&&tab==='play'){booster=null;selected=null;renderBoard(state());updateBoost();coach(state())}
  if(retired(save,b.dataset)){navigate('events');return}
- if(cocoa.act(a)||bring.act(a,b.dataset)||replays.act(a,b.dataset))return;
+ if(cocoa.act(a)||bring.act(a,b.dataset))return;
  const closed=closedFeature(save,b.dataset);
  if(closed){modal(laterCard(save,closed,creature,worldStyle(regionNum(save.highest)-1)),false,'dk-dialog');return}
+ if(replays.act(a,b.dataset))return;
  daybook?.tap(b.dataset,save.highest>1);
  if(a==='benefits'||a.startsWith('eb-')||a.startsWith('week-')||a.startsWith('staff-')||a.startsWith('install'))return benefitAction(b.dataset);
  if(a==='cloud')return openCloud();

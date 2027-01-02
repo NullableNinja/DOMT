@@ -25,7 +25,7 @@ for(const level of [58,90,410,1230,2330,3500]){
   assert.ok(move(s,t.x.a,t.x.b).valid);assert.ok(t.better/t.n-t.yours/t.n>=MARGIN);
   assert.match(t.say,/^(Here! [^!]+\.|Watch what happens with th(is|ese) [^!]+!)$/);if(t.say.startsWith('Watch')){shown++;assert.match(t.then,/^See\? It [a-z][^?!]+\.$/)}assert.ok(t.say.length<100,t.say);assert.ok(triedText(t).includes(' '+t.better+'.'));
   const e=effectOf(s,t.x),hit=/hit the boss for (\d+)/.exec(t.say);if(hit)assert.equal(+hit[1],e.damage);
-  if(t.say.includes('worked out'))plain++;
+  if(/worked out|^Watch/.test(t.say)){plain++;assert.equal(c.tips.length,1,'One without a reason, and only if there is no other')}
   // Another 60 games each, from other numbers.
   let a=0,b=0;for(let k=0;k<60;k++){a+=finish(playOn(s,9e6+k*31,g.actions[t.at]));b+=finish(playOn(s,9e6+k*31,t.x))}
   held+=b>a;

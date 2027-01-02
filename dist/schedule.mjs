@@ -24,6 +24,8 @@ export const SCHEDULE=[
  // One small board a day. It opened at 45 once: whoever had it by then keeps it, see prepSchedule().
  ['file',128,'Today’s File'],
  ['mail',136,'Night Mail'],
+ // Every game is written down from the first one on. From here the results and My things have a way to see it.
+ ['watch',142,'Your last games'],
  // Always with its card, however far along the player already is.
  ['pets',154,'Pets']
 ].map(([id,at,name])=>({id,at,name}));
@@ -32,8 +34,9 @@ export const RETIRED=['daily','races','events','shifts','games'];
 // These explain themselves, so they open at their level without a card of their own.
 // Shuffle is a labelled button. The punch clock says "Punch in" and explains itself when tapped, and today's goals are
 // three ticks on it. Payday and the bonus stage, which wins a stamp, are stops on the path. Gold seals and Today's File say what they are.
+// Watching a game again is one more line on a result.
 // Bring along has a small paper label on its button the first time.
-export const QUIET_START=['shuffle','payday','hq','card','stamps','goals','file','bring','seals'];
+export const QUIET_START=['shuffle','payday','hq','card','stamps','goals','file','bring','seals','watch'];
 const FILE_ONCE=45;
 const BY_ID=Object.fromEntries(SCHEDULE.map(f=>[f.id,f]));
 // Levels between two introductions, even when one had to wait.
@@ -104,7 +107,7 @@ const ACTIONS={
  tools:'shop buy window ware tower',staff:'companions coworker equip',payday:'paydays payday try-payday',gold:'collection set item claim-set',streak:'streak',
  hq:'hq things pictures inspect-room find studio ft-world ft-goto ft-floors ft-fit',stamps:'album volume stamp pin stamp-practice',
  mail:'mail mail-demo letter stamp-letter prints sample-prints print-view',file:'start-daily',
- card:'event-card punch',pets:'pets pet'
+ card:'event-card punch',pets:'pets pet',watch:'games'
 };
 const OWNER=Object.fromEntries(Object.entries(ACTIONS).flatMap(([id,list])=>list.split(' ').map(a=>[a,id])));
 export const VIEWS={shredder:'shredder',gold:'gold',expeditions:'trips',wardrobe:'trips',profile:'trips'};

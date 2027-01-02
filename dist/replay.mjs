@@ -13,7 +13,7 @@ const copy=x=>JSON.parse(JSON.stringify(x));
 // Coins, clues and gold are keepsakes that ride along. They never change how a board plays (see KEEP in
 // millroom.mjs), and they depend on the save, so a recording leaves them out. So do prizes and notes.
 const RIDES=['coin','clue','gilded'],NOTES=['purse','clues','rewarded','reward','introduced','winBonus','personalBest','history','demoMove',
- 'events','changedHazards','lostStreak','lostCaught','brought','cocoa','headStart','streakStart','assisted','attempts','pass','followUp','masteryCount','first','gift','medals','unlocked','fromGame'];
+ 'events','changedHazards','lostStreak','lostCaught','brought','cocoa','headStart','streakStart','assisted','attempts','pass','followUp','masteryCount','first','gift','medals','unlocked','equipment','cup','told','masteryAward','stampBonus','streakGift','fromGame'];
 export function core(s){
  const b=copy(s);for(const k of NOTES)delete b[k];
  for(const t of b.tiles)if(t)for(const k of RIDES)delete t[k];

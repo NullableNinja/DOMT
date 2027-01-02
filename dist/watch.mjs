@@ -21,11 +21,31 @@ const rest=ms=>new Promise(r=>setTimeout(r,ms));
 let now=null;
 export const watching=()=>!!now;
 export function stopWatch(){if(!now)return;now.gone=true;now.turn++;clearTimeout(now.timer);now=null}
+// A game Pip has already begun to look at, before anybody asked for it. Only ever the last one.
+let ready=null;
+// Pip thinks in slices. While pieces move they are short and only in the gaps the browser has to spare. While the
+// board rests they are longer, but still shorter than a finger notices, and the next one follows at once.
+const IN_MOTION=6,AT_REST=24;
+const later=(f,moving)=>moving&&globalThis.requestIdleCallback?requestIdleCallback(f,{timeout:120}):setTimeout(f,4);
+function slice(coach,ms){
+ const end=performance.now()+ms;
+ try{while(!coach.step()&&performance.now()<end);}catch(e){console.error(e);coach.done=true}
+}
+export function thinkAhead(text,still){
+ if(now||ready?.text===text&&ready.coach.done)return;
+ if(ready?.text!==text){const r=replay(text);if(!r.ok)return;ready={text,r,coach:createCoach(r)}}
+ const {coach}=ready;
+ later(function go(){
+  if(now||ready?.coach!==coach||!still())return;
+  if(document.hidden){setTimeout(()=>later(go),1000);return}
+  slice(coach,AT_REST);if(!coach.done)later(go);
+ });
+}
 // Opens a recording. Gives what to say when it cannot be shown.
 export function openWatch(text,g){
- const r=replay(text);if(!r.ok)return r.why==='changed'?CHANGED:'This game can’t be read any more.';
- stopWatch();
- now={...r,g,at:0,playing:false,speed:1,turn:0,coach:createCoach(r),tip:null,told:new Set(),seen:new Set(),shown:new Set(),demo:false,timer:0,gone:false,calm:!g.motion()};
+ const was=ready?.text===text?ready:null,r=was?.r||replay(text);if(!r.ok)return r.why==='changed'?CHANGED:'This game can’t be read any more.';
+ stopWatch();ready={text,r,coach:was?.coach||createCoach(r)};
+ now={...r,g,at:0,playing:false,speed:1,turn:0,coach:ready.coach,tip:null,told:new Set(),seen:new Set(),shown:new Set(),demo:false,moving:0,timer:0,gone:false,calm:!g.motion()};
  return '';
 }
 const nameOf=s=>s.bonus||s.payday||s.day!=null?now.g.title(s):levelTitle(s);
@@ -119,7 +139,8 @@ async function demo(){
  handOver($('#boardShell'));w.g.board(r.state);w.g.hud(r.state);await rest(w.calm?2000:1400);if(!alive(id))return;
  w.demo=false;show(t.at);
 }
-async function animate(id,s,x,speed){
+async function animate(...x){const w=now;w.moving++;try{await frames(...x)}finally{w.moving--}}
+async function frames(id,s,x,speed){
  const w=now,{g}=w,r=act(s,x,{record:true}),wait=ms=>rest(ms/speed);
  if(x.k!=='swap'){point(x);await wait(420)}
  if(alive(id)&&!w.calm&&speed<4&&r){
@@ -181,19 +202,19 @@ const back=w.shown.has(t.at)&&t.then;
 
 /* ---- Pip thinks in the gaps ---- */
 function think(){
- const w=now,later=globalThis.requestIdleCallback||(f=>setTimeout(()=>f(null),24));
- const go=idle=>{
+ const w=now;
+ const go=()=>{
   if(now!==w||w.gone||!$('.wt'))return;
   if(document.hidden){setTimeout(()=>later(go),1000);return}
-  const c=w.coach,had=c.tips.length,line=!!c.chance,end=performance.now()+Math.max(4,Math.min(w.playing?12:16,idle?.timeRemaining?.()??8));
-  try{while(!c.step()&&performance.now()<end);}catch(e){console.error(e);c.done=true}
+  const c=w.coach,had=c.tips.length,line=!!c.chance;
+  slice(c,w.moving?IN_MOTION:AT_REST);
   if(c.tips.length!==had){strip();mind();if(!w.playing&&!w.tip&&tipAt(w.at))show(w.at)}
   // The open card learns what is new without losing its place.
   if(c.done||!line&&c.chance){const card=$('.wt-stats'),y=$('.wt-dialog')?.scrollTop;if(card){const on=card.contains(document.activeElement);card.outerHTML=howItWent();$('.wt-stats h2').id='modal-title';if(y)$('.wt-dialog').scrollTop=y;if(on)$('.wt-stats .primary').focus({preventScroll:true})}}
   if(c.done){mind();return}
-  later(go);
+  later(go,w.moving);
  };
- later(go,{timeout:400});
+ later(go);
 }
 
 /* ---- How it went ---- */
