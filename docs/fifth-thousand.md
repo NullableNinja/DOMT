@@ -41,7 +41,21 @@ Twenty volumes of five chapters in `dist/train-story.mjs`, thirty Redline review
 
 The driver is a puffin called Mr. Puffin. It never occurred to him to fly. Art that would help is in [night-train-art.md](night-train-art.md).
 
-<!-- results -->
+## First pass
+
+All 1,000 cases have been dealt and measured once, each with 200 attempts, Pip's two extra moves and no tools, folds, staff skills or shuffles. Targets are the ones in [volume four](fourth-thousand.md).
+
+| Kind | Cases | Wins | In the win range | Left | Wins with 3 or fewer left | Turns | Median seconds |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| First boards | 4 | 91.1% | 3 | 29.9% | 51.3% | 10.7 | 46 |
+| Openers, practice, breathers | 208 | 91.1% | 158 | 29.5% | 26.3% | 16.2 | 70 |
+| Regular | 568 | 80.3% | 486 | 20.3% | 38.2% | 20.2 | 88 |
+| Peak | 100 | 67.2% | 76 | 15.3% | 49.9% | 22.1 | 98 |
+| Hard file | 20 | 59.4% | 16 | 12.0% | 62.8% | 19.5 | 88 |
+| Boss | 100 | 74.3% | 81 | 15.6% | 44.6% | 22.3 | 107 |
+| All | 1,000 | 80.3% | 820 | 21.1% | 37.4% | 19.7 | 88 |
+
+The 180 misses are mostly close (the lowest case wins 53.0%). They need the `REPAIR` pass before their numbers go into `dist/train-budgets.mjs`, because that file opens the volume the moment its last row is filled. The pass starts from `docs/fifth-thousand-first-pass.jsonl.gz`.
 
 ## Opening the volume
 
@@ -56,7 +70,7 @@ Saves gain no new fields. A board's own `concept` carries the rule, and `validTr
 ## Reproduce
 
 ```sh
-node calibrate-train.mjs /tmp/train.jsonl
+gunzip -c docs/fifth-thousand-first-pass.jsonl.gz > /tmp/train.jsonl
 REPAIR=20 node calibrate-train.mjs /tmp/train.jsonl
 node train-report.mjs /tmp/train.jsonl /tmp/train.json
 node volume-five-test.mjs /tmp/train.json
