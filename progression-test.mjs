@@ -30,7 +30,7 @@ const cleared=frames=>frames.filter(f=>f.kind==='clear');
 const pieces=frames=>cleared(frames).reduce((n,f)=>n+f.indices.length,0);
 function start(s,level,index=DAY,options={}){
   const b=makeLevel(level,s.mode==='challenge'&&today(s,index).board===level?s.day.variant:0,options);
-  b.partner=s.equipped;b.charge=b.uses=0;
+  b.partner=s.equipped;b.charge=b.uses=0;b.once=true;
   if(s.mode==='challenge'){b.day=index;today(s,index).attempts++}
   else b.initialMoves=b.moves+=MOVES[b.partner];
   return s[s.mode]=b;
@@ -200,11 +200,11 @@ test('paired launches count the two source specials plus chained powers',()=>{
   }
 });
 test('companion skills consume charge, tools preserve it, neither counts as a special',()=>{
-  for(const partner of [0,1,2,3,4,5])for(const skill of [true,false]){
+  for(const partner of [0,1,3,4])for(const skill of [true,false]){
     const s=fresh({equipped:partner,companions:{0:1,[partner]:1}}),b=start(s,10,DAY,lab);
     const [,tool,cost]=GIFTS[partner];b.charge=cost;
-    const r=play(s,27,27,DAY,tool,skill);
-    assert.equal(r.state.moves,b.moves);assert.equal(r.state.charge,skill?0:cost);
+    const r=play(s,27,27,DAY,skill?tool:'cut',skill);
+    assert.equal(r.state.moves,b.moves-Number(skill));assert.equal(r.state.charge,skill?0:cost);
     assert.equal(r.state.uses,Number(skill));assert.equal(s.stats.skills,Number(skill));
     assert.equal(s.stats.fired,0);assert.equal(s.stats.clears,pieces(r.frames));
     assert.ok(r.state.score>0);

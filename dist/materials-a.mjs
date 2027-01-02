@@ -17,7 +17,7 @@ export const MATERIALS_A={
   (n>1?shape('M1 16Q1 1 16 1h68q15 0 15 15v36q-1 9-7 9t-7-9V29q-1-8-7-9t-9 1-8 2-7-6-9-5-9 5-8 4-8-2-8 7v26q0 8-7 8t-7-8z','#8fe03c','#2c5a1c')+line('M14 11q4-3 14-3','#eaffb8',5):'')],
  // A clear pouch with a badge slot. The second layer is already peeling.
  laminate:n=>['<rect x="3" y="3" width="94" height="94" rx="12" fill="#a9dbe833"/>',
-  n>1?'<rect x="4" y="4" width="92" height="92" rx="12" fill="none" stroke="#c9f4ff" stroke-width="8"/>'+line('M39 15h22','#c9f4ff',13)+line('M41 15h18','#47364f',6)+shape('M12 62L62 12h16L12 78z','#ffffff73')+shape('M12 86L86 12v7L19 86z','#ffffff73'):
+  n>1?'<rect x="4" y="4" width="92" height="92" rx="12" fill="none" stroke="#c9f4ff" stroke-width="8"/>'+line('M39 15h22','#c9f4ff',13)+line('M41 15h18','#54435f',6)+shape('M12 62L62 12h16L12 78z','#ffffff73')+shape('M12 86L86 12v7L19 86z','#ffffff73'):
    line('M52 4H16A12 12 0 0 0 4 16V84a12 12 0 0 0 12 12H84a12 12 0 0 0 12-12V50','#c9f4ff',8)+shape('M52 4q16 18 8 38 20-10 36 8z','#effcff','#5c93a8',2.5)],
  // White glue straight from the bottle, stretched over the piece.
  glue:()=>[shape('M10 24Q6 5 27 8q12-8 28-3 18-4 24 9 20 2 17 20 6 12-1 25 4 17-11 22-4 16-23 12-15 8-28 0-20 5-23-11Q0 76 5 59-2 43 10 24z','#fffaf0','#8b7c88')+shape('M24 27q25-12 48 1 12 22-1 45-22 13-46 0-12-23-1-46z','#cdbfcf'),
@@ -52,7 +52,7 @@ export const MATERIALS_A={
  // Tractor-feed copies: the purple sheet first, then the torn copy below.
  carbon:n=>[n>1?shape('M2 3h96v94H2z','#f7f3ff','#35286e')+shape('M18 3h80v52Q70 58 67 97H18z','#5546b8','#35286e',2)+shape('M98 55Q74 52 67 97 78 78 98 55z','#b4a8f5','#35286e',2)+line('M27 14h60','#a99df0',5)+line('M81 89h10','#5546b8',5):
    shape('M2 3h72l-6 10 8 10-8 11 8 11-8 11 8 11-8 11 7 10-5 8H2z','#f7f3ff','#35286e')+shape('M26 26h35v50H26z','#cfc6e4')+line('M18 5v90','#a99df0',3)+line('M27 15h32M27 86h32','#5546b8',6),
-  [13,31,50,69,87].map(y=>dot(10,y,4,'#47364f')).join('')],
+  [13,31,50,69,87].map(y=>dot(10,y,4,'#54435f')).join('')],
  // An in-tray, full then nearly empty.
  paperwork:n=>[(n>1?turn(-9,page('#d9cfc4','#584a5a'))+turn(8,page('#fff','#584a5a'))+shape('M17 10h66v80H17z','#fbf3e4','#584a5a',2.5)+line('M25 20h50','#93879a',4):turn(-14,shape('M15 32h68v60H15z','#fbf3e4','#584a5a',2.5)+line('M23 42h50','#93879a',4)))+shape('M27 33h46v50H27z','#cbbfc0'),
   shape('M1 66h10v14h78V66h10v27q0 6-6 6H7q-6 0-6-6z','#7c8ba6','#2b3348')+line('M15 90h70','#c7d2e4',4)],

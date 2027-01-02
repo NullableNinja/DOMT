@@ -16,7 +16,7 @@ const USES={
  payday:'payday',bonus:'bonus',
  shop:'shop window',hq:'hq',studio:'studio',staff:'companions',album:'album collection',story:'journal chapters shelf',
  mail:'mail',streak:'streak',tools:'boost',skill:'skill',fold:'book-fold',shuffle:'do-shuffle',
- moves:'buy-moves',headstart:'head-start head-retry',saver:'save-streak',practice:'jump testroom train',share:'pass-send',link:'pass-play'
+ moves:'buy-moves',headstart:'bring-go',saver:'save-streak',practice:'jump testroom train',share:'pass-send',link:'pass-play'
 };
 const OWNER=Object.fromEntries(Object.entries(USES).flatMap(([name,list])=>list.split(' ').map(a=>[a,name])));
 export const FEATURES=Object.keys(USES);

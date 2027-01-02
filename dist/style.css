@@ -101,7 +101,7 @@
 .board-shell.shaped .cell:not(.hole):not(.folded-cell){box-shadow:0 2px 0 #244d42,inset 0 1px 0 #92b3a066}
 .board-shell.shaped .cell.special-slot{box-shadow:0 3px 0 #ad7637,0 0 0 1px #8c682d}
 .board-shell .cell.hole{visibility:hidden}
-.tile-art{display:block;position:relative;width:100%;height:100%;background-image:url(obstacles.webp);background-repeat:no-repeat;background-size:400% 300%;background-position:var(--sx) var(--sy);filter:drop-shadow(0 2px 1px #172c2355)}
+.tile-art{display:block;position:relative;width:100%;height:100%;background-image:url(board-pieces.webp);background-repeat:no-repeat;background-size:400% 200%;background-position:var(--sx) var(--sy);filter:drop-shadow(0 2px 1px #172c2355)}
 .solid-cell{background:#836c4c!important;border-color:#514b37!important;box-shadow:inset 0 0 6px #604f3690!important}
 .solid-cell::after{border:none}
 .obstacle.solid-obstacle{border:0!important;inset:1px;background:none!important;box-shadow:none!important;opacity:1;z-index:2;display:grid;place-items:center;border-radius:5px}
