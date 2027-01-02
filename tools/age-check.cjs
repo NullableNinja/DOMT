@@ -53,6 +53,16 @@ const cases=KIDS?everybodyAChild:{
   await p.evaluate(()=>dispatchEvent(new Event('pagehide')));await p.waitForTimeout(300);assert.equal(w.sent.length,0);
   await p.goto(w.url+'?2');await p.waitForSelector('.hm-play');assert.equal(await step(p),null);await p.click('.pp-me');const l=p.waitForEvent('load');await p.click('.pp-card[data-id=first]');await l;await p.waitForSelector('.hm-play');await L.clear(p);await p.click('[data-action=settings]');
   assert.equal(await p.locator('[data-action=stats]').count(),1,'the grown-up has the switch');assert.equal(await p.getAttribute('[data-action=stats]','aria-checked'),'false','and it went off for the device');return p},
+ async 'two people, one loading screen each'(w){let open;w.hold=u=>/\/app\.mjs/.test(u)?gate:0;let gate;
+  const visit=async on=>{gate=new Promise(r=>open=r);const p=await L.page(w,40,{human:true,noAge:true,noGoto:true,w:320,h:568,theme:'dark'});
+   await p.addInitScript(on=>{const s=JSON.parse(localStorage['unfolded-save-v1']);s.seen={plane:true};localStorage['unfolded-save-v1']=JSON.stringify(s);localStorage['unfolded-save-v1~abcdefgh']??=JSON.stringify({highest:1,settings:{theme:'light'}});
+    localStorage['unfolded-people-v1']??=JSON.stringify({v:1,on,seen:Date.now(),people:[{id:'first',face:0,name:'Big',at:0},{id:'abcdefgh',face:3,name:'Small',at:Date.now()}]})},on);
+   await p.goto(w.url,{waitUntil:'commit'});await p.waitForSelector('#fold.up');await shot(p,'load-'+on);
+   return [p,await p.evaluate(()=>[document.documentElement.dataset.theme,document.querySelector('.fold-name').textContent,getComputedStyle(document.querySelector('.fold-pip')).display!=='none'])]};
+  const [a,first]=await visit('first');assert.deepEqual(first,['dark','Paper Airplane',false]);open();await a.waitForSelector('.hm-play');
+  const [p,second]=await visit('abcdefgh');assert.deepEqual(second,['light','',true],'the new player has a look of their own');open();
+  await p.waitForSelector('.ag');await p.waitForTimeout(400);await shot(p,'second-age');const d=await p.evaluate(()=>{const x=document.querySelector('.age-dialog');return x.scrollHeight-x.clientHeight});assert.ok(d<=1,'it fits: '+d);
+  await p.click('[data-id=other]');await p.waitForSelector('.pp-card[data-id=first]');await shot(p,'second-other');const l=p.waitForEvent('load');await p.click('.pp-card[data-id=first]');await l;await p.waitForSelector('.hm-play');return p},
  async 'pages, offline'(w){const p=await fresh(w,{sw:true});await p.waitForSelector('.ag');await p.waitForFunction(()=>navigator.serviceWorker.controller,null,{timeout:45000});w.down=true;
   for(const f of A?['privacy','terms']:['keeps']){await p.goto(w.url+f+'.html');assert.match(await p.textContent('h1'),/Privacy|Terms|keeps/);assert.equal(await p.evaluate(()=>getComputedStyle(document.querySelector('h1')).backgroundColor),'rgb(216, 52, 60)','its style is there')}w.down=false;return p}
 };

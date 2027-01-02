@@ -2710,6 +2710,7 @@ setupCloud();
 // The age question: once for everybody, and before the first level for somebody new. A friend's link waits for it.
 const newHere=save.highest===1&&!Object.keys(save.stars).length&&!save.journey?.turn;
 const door=lazyDoor({age,load:()=>import('./age-door.mjs'),box:$('modal'),modal,close:closeModal,say:toast,pip:()=>mateArt(0),
+ other:()=>people.several&&(()=>who.act('who',{})),
  play:()=>{if(!openTestLink())playLevel(save.highest)},
  answered:()=>{if(!age.countsAtFirst()){stats?.set(false);daybook?.clear()}else{daybook?.visit(save.highest>1);sendTotals()}}});
 // Only somebody with a question waiting pays for it: everybody else starts without that file.

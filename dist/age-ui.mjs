@@ -9,7 +9,8 @@ const pad=(task,label,last)=>'<div class="ag-pad" role="group" aria-label="'+lab
 const slip=name=>'<output class="ag-slip" id="ageSlip" aria-live="polite" aria-label="'+name+'"><i aria-hidden="true"></i></output>';
 const sheet=(step,pip,title,rest)=>'<div class="ag" data-step="'+step+'"><div class="ag-head"><span class="ag-pip" aria-hidden="true">'+pip+'</span><h2>'+title+'</h2></div>'+rest+'</div>';
 
-export const askAge=pip=>sheet('age',pip,'How old are you?',slip('Your age')+'<p class="ag-note" id="ageNote" role="status"></p>'+pad('age','Your age in years','Next')+(APPROVED?'':'<p class="ag-by ag-keeps">'+pages+'</p>'));
+// `other`: several people share the device, and a wrong face is quickly tapped.
+export const askAge=(pip,other=false)=>sheet('age',pip,'How old are you?',slip('Your age')+'<p class="ag-note" id="ageNote" role="status"></p>'+pad('age','Your age in years','Next')+(other?button('other','Somebody else is playing','text-btn'):'')+(APPROVED?'':'<p class="ag-by ag-keeps">'+pages+'</p>'));
 // `play` is what the button says: where the tap leads.
 export const askAgree=(pip,play)=>sheet('agree',pip,'Nice to meet you!','<p class="ag-by">By playing you agree to the '+pages+'.</p>'+button('agree',play));
 export const askGrownUp=(pip,play)=>sheet('grownup',pip,'Fetch a <span>grown-up!</span>','<p class="ag-big">Somebody big has to read this bit with you.</p>'+

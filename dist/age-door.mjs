@@ -8,8 +8,9 @@ import {newSum} from './gate.mjs';
 const WHY={cloud:'A cloud save keeps a copy of this game on a computer far away. It holds the game and no name.',
  share:'This makes a link with a level and a score in it, to send to somebody you know.',
  change:'The age group decides what is switched on.'};
+// `other()` gives the way to the other players, if there are any.
 // `box` is the dialog layer. `play` starts the first level. `answered` hears about a new age group.
-export function createDoor({age,box,modal,close,pip,play,answered,say=()=>{}}){
+export function createDoor({age,box,modal,close,pip,play,answered,other=null,say=()=>{}}){
  let step='',fresh=false,pad=null,sum=null,next=null,held=null,why='';
  const label=()=>fresh?'Play':'Carry on';
  function show(name,markup){
@@ -27,7 +28,7 @@ export function createDoor({age,box,modal,close,pip,play,answered,say=()=>{}}){
   if(back){box.replaceChildren(...back);box.querySelector('button')?.focus({preventScroll:true})}else close();
   then?.()
  }
- const question=()=>show('age',askAge(pip()));
+ const question=()=>show('age',askAge(pip(),fresh&&!!other?.()));
  const agreement=()=>age.ageGroup()==='child'?show('grownup',askGrownUp(pip(),fresh?'Play anyway':'Carry on')):show('agree',askAgree(pip(),label()));
  const grownUps=(reason,then)=>{why=reason;next=then;sum=newSum();show('sum',askSum(pip(),sum,WHY[reason]))};
  // After the last question: on to the level, or to what was asked for.
@@ -59,6 +60,7 @@ export function createDoor({age,box,modal,close,pip,play,answered,say=()=>{}}){
   if(!step)return;
   if(/^(?:n\d|back)$/.test(id))return pad?.press(id);
   if(id==='age'&&step==='age'){const n=pad.age();if(n===null)return;age.answer(n);answered(age.ageGroup());return age.approved?agreement():done()}
+  if(id==='other'&&step==='age'){const go=other();return leave(go)}
   if(id==='agree'&&step==='agree'){age.agree();return done()}
   if(id==='adult'&&step==='grownup'){age.agree('adult');return done()}
   if(id==='later'&&step==='grownup'){next=null;return done()}
