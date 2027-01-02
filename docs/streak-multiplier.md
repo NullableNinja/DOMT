@@ -40,16 +40,9 @@ Ranks 1 to 24 are unchanged. Twelve more follow (`PLUS` in `caseladder.mjs`): 80
 - Only for whoever has reached level 148. Paid at the first start of the new week. It is told once, through `later.mjs`, in the place of the prompts above Play, and stays as a line under the race all week.
 - The first race is the week of 28 December 2026, so the day of the update has one too.
 
-### One line for whoever merges claude/profiles
+### The family
 
-In `dist/app.mjs`, right after `people.tidy();` and before the save is loaded:
-
-```js
-import {raceFamily} from './race.mjs';
-raceFamily(look=>people.family(look));
-```
-
-Without it there is one player. Tried in a scratch merge with claude/profiles at 41c66d4: three people, own numbers, no face twice.
+`app.mjs` gives the race `people.family(look)` from `people.mjs` once, right after `people.tidy()` and before a save is loaded (`raceFamily`). It reads the other saves on this device and writes nothing. Somebody without a nickname goes by the name of the face, with "Plays here" under it. An office character whose face is taken is replaced by another.
 
 ## What a week brings
 
