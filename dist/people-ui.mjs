@@ -35,7 +35,7 @@ export function createWho({people,art,modal,close,settle,toast,started}){
    '<button class="pp-do" data-action="who-edit" data-id="'+p.id+'" aria-label="Change '+esc(called(p))+'">Change</button>'+
    (list.length>1?'<button class="pp-do" data-action="who-remove" data-id="'+p.id+'" aria-label="Remove '+esc(called(p))+'">Remove</button>':'')+'</span></div>').join('')+'</div>'+
    (gone.length?'<h3>Removed</h3><div class="pp-rows">'+gone.map(p=>'<div class="pp-row">'+face(p,' away')+'<b>'+esc(called(p))+'<small>Kept for '+days(Math.max(1,Math.ceil((p.gone+KEEP-now)/864e5)))+'</small></b><span><button class="pp-do" data-action="who-back" data-id="'+p.id+'" aria-label="Bring '+esc(called(p))+' back">Bring back</button></span></div>').join('')+'</div>':'')+
-   plain('who','Back'),true,'pp-dialog')
+   (list.length<MOST&&list.length<2?plain('who-add','Add another player')+'<i class="pp-gap"></i>':'')+plain(list.length>1?'who':'settings','Back'),true,'pp-dialog')
  }
  function remove(id,sure){
   const p=find(id);if(!p)return manage();
@@ -85,7 +85,7 @@ export function createWho({people,art,modal,close,settle,toast,started}){
   },
   // The face on the map. Only where there is a choice.
   button(){document.querySelector('.pp-me')?.remove();if(people.several)document.querySelector('.topbar')?.append(make())},
-  row:()=>'<button class="secondary pp-set" data-action="'+(people.several?'who':'who-add')+'">'+(people.several?face(people.me)+'<span>Who’s playing? <small>'+esc(called(people.me))+'</small></span>':'Add another player')+'</button>'
+  row:()=>'<button class="secondary pp-set" data-action="'+(people.several?'who':people.gone.length?'who-list':'who-add')+'">'+(people.several?face(people.me)+'<span>Who’s playing? <small>'+esc(called(people.me))+'</small></span>':people.gone.length?'Players':'Add another player')+'</button>'
  };
  function make(){
   const b=document.createElement('button'),p=people.me;

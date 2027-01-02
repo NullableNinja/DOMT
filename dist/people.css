@@ -32,4 +32,6 @@
 body[data-page=map] #app .pp-me{display:grid;place-items:center;position:absolute;right:14px;top:66px;width:48px;height:48px;min-height:0;margin:0;padding:0;border:0;border-radius:50%;background:#fff2d4;box-shadow:0 3px 0 #140c19,0 0 0 2px #140c19;cursor:pointer}
 .pp-me .pp-face{width:42px;height:42px}
 @media(max-width:360px){.pp-row{grid-template-columns:48px minmax(0,1fr)}.pp-row .pp-face{width:48px;height:48px}.pp-row>span{grid-column:1/-1}.pp-row>span>*{flex:1}.pp-face{width:88px;height:88px}.pp-grid:is(.n5,.n6) .pp-face{width:70px;height:70px}.pp-grid{gap:10px}#modal .pp-grid:is(.n5,.n6) .pp-card{padding-inline:3px;font-size:14px}}
-@media(max-height:500px){.pp-grid,.pp-grid:is(.n5,.n6){grid-template-columns:repeat(auto-fit,minmax(92px,1fr))}.pp-face{width:76px;height:76px}.pp-faces{grid-template-columns:repeat(6,minmax(0,1fr))}#modal .pp-dialog.sh-sheet{width:min(100%,620px)}}
+@media(max-height:500px){.pp-grid,.pp-grid:is(.n5,.n6){grid-template-columns:repeat(6,minmax(0,1fr))}#modal .pp-grid .pp-card{font-size:15px}.pp-face{width:76px;height:76px}.pp-faces{grid-template-columns:repeat(6,minmax(0,1fr))}#modal .pp-dialog.sh-sheet{width:min(100%,620px)}}
+#modal .pp-dialog .primary+.sh-plain{margin-top:12px}
+.pp-gap{display:block;height:12px}
