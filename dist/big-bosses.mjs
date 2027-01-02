@@ -24,7 +24,7 @@ export const BIG={
   says:'He spits three rolls of bubble wrap down one column.',then:'He cuts the board in half. Match beside the stitches.',short:'Bubble wrap',
   sheet:{shape:'tall-stacks',bossHP:327,moves:16}},
  250:{throws:[all('ink',1),all('ink',2)],marks:['near'],beat:[1,1],twist:'',
-  says:'It never closes: one ink blot lands after every single move.',then:'Now two blots land after every move.',short:'Ink',
+  says:'It never closes: from your second move on, an ink blot lands after every move.',then:'Now two blots land after every move.',short:'Ink',
   sheet:{shape:'ticket',bossHP:420,moves:15}},
  300:{throws:[all('frost',2),all('frost',3)],marks:['row','corners','powers','column'],beat:[3,2],twist:'',
   says:'He borrows every trick in the building, so each frosty strike aims in a new way.',then:'Three cold paws at once.',short:'Frost',
