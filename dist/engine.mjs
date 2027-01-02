@@ -224,7 +224,7 @@ function setupFeature(s,feature,parcels){
  if(feature==='restore')addRestore(s);
 }
 function placeObstacles(s,recipe,page){
- let all=active(s),count=Math.min(recipe.amount+(page?0:Math.min(3,Math.floor(s.level/30))),Math.floor(all.length*.25)),types=recipe.types;
+ let all=active(s),count=Math.min(recipe.amount+(page?0:Math.min(3,Math.floor(s.level/30))),Math.floor(all.length*(page?.ends==='obstacles'?.32:.25))),types=recipe.types;
  if(!count||!types.length)return;
  const mid=(s.n-1)/2,anchor=pick(s,all);
  for(let j=0;j<count;j++){

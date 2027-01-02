@@ -35,7 +35,7 @@ if(what==='rocket'){
  }
  console.log(bad.length?'The Rocket still hurts on: '+bad.join(' '):'The Rocket costs no level more than ten points.');
 }else if(what==='floor'){
- const [file,from,to]=rest,LOW=55,rate=r=>100*r.rows.filter(x=>x[0]).length/r.rows.length;
+ const [file,from,to]=rest,LOW=from>2000?68:55,rate=r=>100*r.rows.filter(x=>x[0]).length/r.rows.length;
  const load=f=>JSON.parse(readFileSync(f,'utf8'));
  if(!env.KEEP)run(['balance-test.mjs',env.PLAYS||'200',file,from,to],{},true);
  const all=new Map(load(file).map(r=>[r.level,r])),low=()=>[...all.values()].filter(r=>r.level>20&&rate(r)<LOW).map(r=>r.level);
