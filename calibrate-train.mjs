@@ -110,9 +110,10 @@ function calibrate(level){
  return {level,kind,hint:best.hint,...at,page,rows:runs.map(r=>under(r,at.moves+PIP))};
 }
 // Close enough to ship. Half a move of slack keeps repairs to the clear misses.
+// A boss takes about 27 turns of nearly five seconds, as in the Mail Room and the Print Shop, so it gets a longer limit.
 function fits({kind,rate,left,time}){
  const [,low,high,leftMax]=bands[kind];
- return rate>=low&&rate<=high&&left<=leftMax+.03&&time<=120;
+ return rate>=low&&rate<=high&&left<=leftMax+.03&&time<=(kind==='boss'?140:120);
 }
 // Full-length attempts on a few more deals, keeping the closest one.
 function repair(old){
