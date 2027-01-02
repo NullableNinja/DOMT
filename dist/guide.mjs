@@ -42,7 +42,7 @@ export function spaceRows(s,b,i,{hints=[],gold=isOpen(s,'gold')}={}){
  if(t?.gilded&&gold)out.push({...markInfo(s,b,'gold'),art:goldArt(t.c)});
  if(o){const x=from(o.type);out.push({...x,text:x.text+' '+(o.hp>1?o.hp+' hits left.':'')+(o.color!=null?' Needs '+COLORS[o.color]+'.':'')})}
  if(t?.cargo)out.push(from('cargo'));
- else if(t?.p){const x=from(t.p);out.push({...x,text:(t.p==='prism'?'':'Tap to fire. ')+x.text.replace(/^[^.]*\. /,'')})}
+ else if(t?.p){const x=from(t.p);out.push({...x,text:(t.p==='prism'?'':'Tap to fire. ')+x.text.replace(/^[^.]*\. /,'')+(t.p==='prism'?'':' The small shape is what it also matches: '+COLORS[t.c]+'.')})}
  if(b.coinCells?.[i])out.push({name:'Gold spot',text:'Clear this space for '+many(b.coinCells[i],'coin')+'.',art:coinArt()});
  if(b.concept&&conceptLabel(b,i))out.push({name:scenarioName(b),text:describeGoals(b)[0].detail,art:'✎'});
  if(b.exits?.includes(i))out.push(SPACE.exit);
