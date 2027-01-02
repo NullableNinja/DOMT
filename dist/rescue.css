@@ -8,6 +8,7 @@
 .rs-room{position:absolute;z-index:0;left:0;right:0;bottom:calc(100% - var(--rim));height:calc(var(--room)*var(--p));border-radius:16px 16px 0 0;overflow:hidden;background:#8a4a44;box-shadow:0 0 0 1.5px var(--ink-line)}
 .rs-wall{position:absolute;inset:0;width:100%;height:100%}
 .rs-floor{position:absolute;left:0;right:0;bottom:0;height:calc(.2*var(--p));background:#dba162;border-top:1.5px solid var(--ink-line)}
+.rs-in-wash .rs-floor{background:#b9c8cb}.rs-in-wash .rs-stool{background:linear-gradient(#e0b27a 24%,#b8854a 24%)}
 .rs-stool{position:absolute;left:calc(2.35*var(--p));bottom:calc(.2*var(--p));width:calc(2.1*var(--p));height:calc(.55*var(--p));background:linear-gradient(#e9b879 24%,#c98d4f 24%);border:1.5px solid var(--ink-line);border-bottom:0;border-radius:3px 3px 0 0}
 .rs-paper{position:absolute;z-index:1;left:var(--rim);top:calc(-1*var(--room)*var(--p) + var(--rim));width:calc(9*var(--p));height:calc((7 + var(--room))*var(--p));margin-left:calc(var(--gap)/-2);margin-top:calc(var(--gap)/-2);pointer-events:none}
 .rs-friend{position:absolute;left:calc(3.4*var(--p) - var(--memo)*var(--p)/2);bottom:calc(.6*var(--p));width:calc(var(--memo)*var(--p));height:calc(var(--memo)*var(--p))}

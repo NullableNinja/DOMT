@@ -22,7 +22,16 @@ const wall='<svg class="rs-wall" viewBox="0 0 900 400" preserveAspectRatio="none
  '<path d="M206 48h500v202H206z" fill="#b9783f"/><path d="M206 48h500v10H206z" fill="#dba162"/>'+Array.from({length:18},(_,i)=>cubby(220+i%6*80,66+Math.floor(i/6)*60,i*7+3)).join('')+
  '<path d="M740 60h120v110H740z" fill="#f4dfae"/><path d="M752 72h96v86h-96z" fill="#29506b"/><path d="M796 72h8v86h-8zM752 111h96v8h-96z" fill="#f4dfae"/><circle cx="826" cy="92" r="10" fill="#fff3c4"/>'+
  outlined('<path d="M62 0h108v46H62z" fill="#d99a2b"/><path d="M48 40h136v24H48z" fill="#ffc531"/><path d="M62 0h22v40H62z" fill="#f3bb4c"/>',3)+'<text x="116" y="59" text-anchor="middle" font-size="21" font-weight="900" fill="#3b2206" font-family="inherit">MAIL</text></svg>';
-export const roomMarkup=s=>'<div class="rs-room" aria-hidden="true">'+wall+'<div class="rs-floor"></div><div class="rs-stool"></div><div class="rs-friend"><div class="rs-body">'+friend(s,'idle')+'</div></div><div class="rs-cabinet"><div class="rs-body">'+cabinet+'</div></div><div class="rs-lamp"></div></div><canvas class="rs-paper" aria-hidden="true"></canvas>';
+const drum=(x,k)=>'<path d="M'+x+' 150h96v170h-96z" fill="#e8ecec"/><path d="M'+x+' 150h96v26h-96z" fill="#b9c8cb"/><circle cx="'+(x+48)+'" cy="240" r="34" fill="#8aa3a9"/><circle cx="'+(x+48)+'" cy="240" r="25" fill="#315b6b"/><path d="M'+(x+26)+' 246q12-12 22 0t22 0v8q-22 18-44 0z" fill="'+k+'"/><circle cx="'+(x+80)+'" cy="163" r="6" fill="#ffc531"/>';
+const sock=(x,c,d)=>'<path d="M'+x+' 62h24v40l18 14q6 12-8 14h-22q-12-2-12-16z" fill="'+c+'"/><path d="M'+x+' 62h24v11h-24zM'+x+' 84h24v8h-24z" fill="'+d+'"/>';
+const washWall='<svg class="rs-wall" viewBox="0 0 900 400" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0h900v400H0z" fill="#3d7f86"/><path d="M0 200h900v200H0z" fill="#2f6a72"/><path d="'+Array.from({length:9},(_,i)=>'M'+(i*100+50)+' 200v200').join('')+'M0 260h900M0 320h900" stroke="#3d7f86" stroke-width="5"/><path d="M0 194h900v12H0z" fill="#f4dfae"/>'+
+ '<path d="M200 50Q450 84 720 46" fill="none" stroke="#f4dfae" stroke-width="5"/>'+sock(250,'#f36f8f','#ffe1e6')+sock(335,'#ffc531','#dca032')+sock(600,'#b184e8','#f0e4ff')+drum(470,'#f3b0a2')+drum(590,'#9fdcc0')+
+ '<path d="M750 60h104v104H750z" fill="#f4dfae"/><circle cx="802" cy="112" r="40" fill="#23485a"/><circle cx="802" cy="112" r="40" fill="none" stroke="#dba162" stroke-width="9"/><circle cx="814" cy="98" r="9" fill="#fff3c4"/>'+
+ outlined('<path d="M74 0h84v40H74z" fill="#8fa5ab"/><path d="M58 36h116v26H58z" fill="#c9d6d8"/><path d="M74 0h20v36H74z" fill="#c9d6d8"/>',3)+'<text x="116" y="57" text-anchor="middle" font-size="22" font-weight="900" fill="#1f3a44" font-family="inherit">SOAP</text></svg>';
+// Everybody knows a washing machine that walks while it spins.
+const washer='<svg viewBox="-16 -62 182 382" aria-hidden="true">'+outlined('<path d="M20 30h54v-44h-10v-16H30v16H20z" fill="#f36f8f"/><path d="M26 4h42v16H26z" fill="#fff3d6"/><path d="M96 30q-4-22 14-24 4-16 20-10 18-2 16 16 8 8-2 18z" fill="#fffdf6"/><path d="M0 28h160v262H0z" fill="#eef1ef"/><path d="M0 28h160v56H0z" fill="#c4d2d4"/><path d="M0 268h160v22H0z" fill="#a9bbbe"/><path d="M14 42h56v26H14z" fill="#8fa5ab"/><circle cx="98" cy="56" r="12" fill="#ffc531"/><circle cx="134" cy="56" r="12" fill="#d8323a"/><circle cx="80" cy="176" r="62" fill="#8fa5ab"/><circle cx="80" cy="176" r="48" fill="#2b5566"/><path d="M12 290h30v20H12zM118 290h30v20h-30z" fill="#2c2733"/>',2)+'<path d="M34 186q22-20 46 0t46 0q-4 36-46 38-40-2-46-38z" fill="#8fd6ea"/><path d="M56 190l24-22 12 14-20 24z" fill="#f36f8f"/><path d="M86 200l30-10 4 14-28 12z" fill="#ffc531"/><circle cx="62" cy="158" r="8" fill="#fff"/><circle cx="96" cy="154" r="5" fill="#fff"/></svg>';
+const ROOMS={mail:{wall,threat:cabinet},wash:{wall:washWall,threat:washer}};
+export const roomMarkup=s=>'<div class="rs-room rs-in-'+sceneOf(s.bonus).id+'" aria-hidden="true">'+ROOMS[sceneOf(s.bonus).id].wall+'<div class="rs-floor"></div><div class="rs-stool"></div><div class="rs-friend"><div class="rs-body">'+friend(s,'idle')+'</div></div><div class="rs-cabinet"><div class="rs-body">'+ROOMS[sceneOf(s.bonus).id].threat+'</div></div><div class="rs-lamp"></div></div><canvas class="rs-paper" aria-hidden="true"></canvas>';
 
 /* ---- The room in play ---- */
 // host: {state, busy, free, motion, save, away, tick, over, sound}
@@ -79,7 +88,7 @@ export function createRescue(host){
    stop();paper?.stop();watch?.disconnect();clearTimeout(back);shell=document.getElementById('boardShell');if(!shell)return;
    load(sceneOf(s.bonus).who);load(sceneOf(s.bonus).who,'portrait');
    shell.insertAdjacentHTML('afterbegin',roomMarkup(s));left=s.moves*100;said=-1;near=-1;pose='idle';ended=s.status!=='playing';bored=0;
-   paper=createPaper(q('.rs-paper'),{calm:!host.motion(),room:parseFloat(getComputedStyle(shell).getPropertyValue('--room'))||4});paper.set(s.mask,want(s));paper.settle();roll(s,true);look(s.status==='won'?'idle':rest(s));
+   paper=createPaper(q('.rs-paper'),{set:sceneOf(s.bonus).id,calm:!host.motion(),room:parseFloat(getComputedStyle(shell).getPropertyValue('--room'))||4});paper.set(s.mask,want(s));paper.settle();roll(s,true);look(s.status==='won'?'idle':rest(s));
    if(s.status==='won'){shell.classList.add('rs-free')}
    watch=new ResizeObserver(fit);watch.observe(shell);requestAnimationFrame(fit);
   },
@@ -124,7 +133,7 @@ export function createRescue(host){
 
 /* ---- The card over the board ---- */
 export function rescueHUD(hud,s){
- const clock=clocked(s),part=s.goals[0].done/s.goals[0].total,left=roomLeft(s),name=sceneOf(s.bonus).friend;let root=hud.querySelector('.rs-hud');
+ const clock=clocked(s),part=s.goals[0].done/s.goals[0].total,left=roomLeft(s),free=sceneOf(s.bonus).free;let root=hud.querySelector('.rs-hud');
  if(!root||root.dataset.n!==s.bonus+'-'+clock){
   hud.innerHTML='<div class="rs-hud" data-n="'+s.bonus+'-'+clock+'">'+(clock?'<div class="moves ru-clock rs-clock" role="timer" aria-label="Time left">'+rushClock(s.moves/TENTHS)+'<b></b></div>':'<div class="moves rs-moves"><span>MOVES</span><b></b></div>')+
    '<button class="targets" data-action="goals" aria-label="What to do"><span class="rs-todo"><b></b><small>to clear</small></span><span class="rs-bar"><i></i></span></button></div>';
@@ -132,7 +141,7 @@ export function rescueHUD(hud,s){
  }
  const b=root.querySelector('.moves b'),text=clock?minutes(s.moves):String(s.moves);if(b.textContent!==text){b.textContent=text;root.querySelector('.ru-pie')?.setAttribute('stroke-dasharray',(AROUND*s.moves/TENTHS).toFixed(2)+' 200')}
  root.querySelector('.moves').classList.toggle('danger',!clock&&s.moves<=6);
- const n=root.querySelector('.rs-todo b'),t=left?String(left):name+' is free!';if(n.textContent!==t)n.textContent=t;
+ const n=root.querySelector('.rs-todo b'),t=left?String(left):free;if(n.textContent!==t)n.textContent=t;
  root.querySelector('.rs-todo small').hidden=!left;root.querySelector('.rs-bar').style.setProperty('--at',part.toFixed(3));
 }
 
@@ -142,14 +151,14 @@ const face=(s,mood)=>'<div class="rs-face">'+friend(s,mood,'portrait')+'</div>';
 export function rescueIntro(s){
  const t=sceneOf(s.bonus),clock=clocked(s);
  if(s.turn)return title('Rescue · '+t.name,t.friend+' is waiting')+face(s,'thoughtful')+'<p>'+roomLeft(s)+' to clear, '+(clock?minutes(s.moves)+' left.':s.moves+(s.moves===1?' move left.':' moves left.'))+'</p><button class="primary" data-action="start-board">Keep going</button>';
- return title('Rescue','Help '+t.friend+'!')+face(s,triesOf(s)?'embarrassed':'surprised')+'<p>'+t.stuck+' Make matches to let the paper run out.</p>'+(triesOf(s)?'<p class="rs-small">Head start: some of it is gone already.</p>':'')+
+ return title('Rescue','Help '+t.help+'!')+face(s,triesOf(s)?'embarrassed':'surprised')+'<p>'+t.stuck+' Make matches to let '+t.runs+' run out.</p>'+(triesOf(s)?'<p class="rs-small">Head start: some of it is gone already.</p>':'')+
   '<button class="primary" data-action="start-board">Start</button><p class="rs-small">'+(clock?'Three minutes, from your first swipe.':BREATHS+' moves. A good match gives one back.')+'</p>'+
   '<button class="secondary" data-action="rush-clock">'+(clock?'Play without a clock':'Play with the clock')+'</button>';
 }
 export function rescueResult(s,save,onward,practice=false){
  const t=sceneOf(s.bonus),won=s.status==='won',on=onward?'<button class="primary" data-action="path-next">'+onward+'</button>':'<button class="primary" data-action="map">Back to the map</button>';
  if(!won)return title('Rescue','So close!')+face(s,'embarrassed')+'<p>'+t.friend+' is fine. Just a little flat.</p><button class="primary" data-action="retry">Once more, with a head start</button><span class="fs-gap"></span>'+(onward&&!practice?pair(plain('path-next',onward),plain('map','Map')):plain('map','Back to the map'));
- return '<div class="ru-end">'+scraps(28)+title((practice?'Practice · ':'')+'Rescue',t.friend+' is free!')+face(s,['embarrassed','happy','smug'][pride(s)])+'<p class="rs-says">'+lineOf(s)+'</p><p class="rs-small">'+(clocked(s)?minutes(s.moves)+' to spare. ':s.moves+(s.moves===1?' move to spare. ':' moves to spare. '))+['Phew!','Nicely done.','He is telling everybody.'][pride(s)]+'</p>'+
+ return '<div class="ru-end">'+scraps(28)+title((practice?'Practice · ':'')+'Rescue',t.free)+face(s,['embarrassed','happy','smug'][pride(s)])+'<p class="rs-says">'+lineOf(s)+'</p><p class="rs-small">'+(clocked(s)?minutes(s.moves)+' to spare. ':s.moves+(s.moves===1?' move to spare. ':' moves to spare. '))+['Phew!','Nicely done.','He is telling everybody.'][pride(s)]+'</p>'+
   (practice||!s.reward?'':'<span class="dk-earned" aria-label="'+s.reward+' coins earned">'+ICON.coin+'<b data-count="'+s.reward+'">+'+s.reward+'</b></span>')+
   (practice?'<button class="primary" data-action="map">Back to the map</button>':on)+'<span class="fs-gap"></span>'+(onward&&!practice?pair(plain('retry','Play again'),plain('map','Map')):plain('retry','Play again'))+'</div>';
 }

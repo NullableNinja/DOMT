@@ -27,7 +27,7 @@ export function stageFace(x){
 // Under "World complete". Yes goes straight to the board, no goes to the map.
 export function stageOffer(x){
  const payday=x.kind==='payday';
- return '<div class="bs-offer">'+picture(x)+'<p><small>'+(payday?'Payday':x.rush?'Rush Hour':x.rescue?'Rescue':'Bonus stage')+'</small><b>'+(payday?'The coin stage':x.rush?rushInfo(x.id).name:x.rescue?'Help '+sceneOf(x.id).friend+'!':bonusInfo(x.id).name)+'</b></p>'+pay(x)+'</div>'+
+ return '<div class="bs-offer">'+picture(x)+'<p><small>'+(payday?'Payday':x.rush?'Rush Hour':x.rescue?'Rescue':'Bonus stage')+'</small><b>'+(payday?'The coin stage':x.rush?rushInfo(x.id).name:x.rescue?'Help '+sceneOf(x.id).help+'!':bonusInfo(x.id).name)+'</b></p>'+pay(x)+'</div>'+
   '<div class="bs-go"><button class="bs-skip" data-action="path-later">Skip</button><button class="dk-go" data-action="world-stage"><span>Play '+(payday?'Payday':x.rush?'Rush Hour':x.rescue?'the rescue':'bonus')+'</span></button></div>';
 }
 export const skipLine=x=>x.kind==='level'?'':'<button class="bs-pass" data-action="path-later">Skip to level '+(x.after+1).toLocaleString('en-US')+'</button>';

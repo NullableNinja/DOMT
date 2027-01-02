@@ -6,17 +6,27 @@ export const WIDE=9,HIGH=7,ROOM=4,FULL=50;
 const SMALL=.84,SHADE='#2a2230a8';
 const GRAVITY=30,ROUNDS=4,CHUTE=1.15;
 // Radius, and how it is drawn. Flat things are as round as the rest to each other.
-const KINDS=[
+const MAIL=[
  {r:.36,ball:['#fff3d6','#e6cfa0','#fffaf0']},{r:.42,parcel:['#c98d4f','#a66d35','#e9b879','#d8323a']},
  {r:.38,letter:['#fff8e8','#e3cfa6','#d8323a']},{r:.3,ball:['#9fdcc0','#66b292','#c9f2de']},
  {r:.36,ball:['#ffd06a','#dca032','#ffe6a6']},{r:.42,parcel:['#5aa6c9','#3a7f9f','#8fcbe4','#fff3d6']},
  {r:.38,letter:['#ffd9dc','#e9a4ab','#7d1a24']},{r:.32,ball:['#fff3d6','#e6cfa0','#fffaf0']}
 ];
+// Foam and what was in the wash. The same sizes in the same order, so both rooms pour alike.
+const WASH=[{r:.36,foam:'#f7fdff'},{r:.42,foam:'#e6f6fb'},{r:.38,sock:['#f36f8f','#ffe1e6']},{r:.3,foam:'#ffffff'},{r:.36,foam:'#e0f3fa'},{r:.42,foam:'#f7fdff'},{r:.38,sock:['#ffc531','#fff3d6']},{r:.32,sock:['#9a6fd6','#f0e4ff']}];
+const SETS={mail:MAIL,wash:WASH};
 function sprite(k,px){
  const c=document.createElement('canvas'),size=Math.ceil(px*k.r*2.5),g=c.getContext('2d');c.width=c.height=size;
  g.translate(size/2,size/2);g.scale(px*k.r,px*k.r);g.lineJoin='round';const line=.095/k.r*.4;
  const shape=(pts,fill,ink)=>{g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();if(ink){g.strokeStyle=INK;g.lineWidth=line*2;g.stroke()}g.fillStyle=fill;g.fill()};
- if(k.ball){
+ if(k.foam){
+  g.beginPath();g.arc(0,0,1,0,7);g.strokeStyle=INK;g.lineWidth=line*2;g.stroke();g.fillStyle=k.foam;g.fill();
+  g.save();g.clip();g.fillStyle='#a9d9e8';g.beginPath();g.arc(0,0,1.1,0,7);g.arc(-.16,-.2,.98,0,7,true);g.fill();g.restore();
+  g.fillStyle='#fff';g.beginPath();g.arc(-.4,-.42,.2,0,7);g.fill();g.strokeStyle='#c3e6f0';g.lineWidth=.09;g.beginPath();g.arc(.2,.16,.34,0,7);g.stroke();
+ }else if(k.sock){
+  const leg=[[-.62,-1],[.08,-1],[.08,.1],[.86,.42],[.98,.78],[.7,1],[-.3,1],[-.62,.66]];shape(leg,k.sock[0],true);
+  shape([[-.62,-1],[.08,-1],[.08,-.68],[-.62,-.68]],k.sock[1]);shape([[-.62,-.4],[.08,-.4],[.08,-.14],[-.62,-.14]],k.sock[1]);shape([[.62,.32],[.86,.42],[.98,.78],[.7,1],[.5,1]],k.sock[1]);
+ }else if(k.ball){
   const n=9,ring=Array.from({length:n},(_,i)=>{const a=i/n*Math.PI*2,r=i%2?.9:1.03;return [Math.cos(a)*r,Math.sin(a)*r]}),mid=[-.12,-.18];
   shape(ring,k.ball[0],true);
   for(let i=0;i<n;i++)shape([ring[i],ring[(i+1)%n],mid],i>=0&&i<4?k.ball[1]:i%3===1?k.ball[2]:k.ball[0]);
@@ -37,7 +47,8 @@ function turned(s,k){
  const c=document.createElement('canvas'),g=c.getContext('2d'),size=Math.ceil(s.width*1.16);c.width=c.height=size;
  g.translate(size/2,size/2);g.rotate(k/TURNS*2*Math.PI);g.drawImage(s,-s.width/2,-s.height/2);return c;
 }
-export function createPaper(canvas,{calm=false,room=ROOM}={}){
+export function createPaper(canvas,{calm=false,room=ROOM,set='mail'}={}){
+ const KINDS=SETS[set];
  const g=canvas.getContext('2d'),top=new Array(WIDE).fill(0);
  let all=[],px=0,sprites=[],frame=0,last=0,quiet=0,want=FULL,owed=0,free=false,turn=0,wait=0,dead=false,stepped=0;
  const add=(x,y,vx=0,vy=0)=>{const k=turn++*5%KINDS.length;all.push({x,y,px:x-vx,py:y-vy,r:KINDS[k].r,k,a:(turn*2.4)%6.28,out:0})};
