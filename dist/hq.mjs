@@ -65,7 +65,7 @@ export function headquarters(s,draw,today=dayIndex()){
  const pin=before||fresh?-1:[0,1,2].find(k=>findReady(s,f,k))??-1,plan=floorPlan(f);
  return '<section class="tb tb-hq'+(small?' small':'')+'"><h1 class="sr-only">Headquarters</h1>'+(isOpen(s,'stamps')?hqTabs('hq'):'')+
  '<div class="ft-frame" data-floor="'+f+'">'+scene.replace(/<\/div>$/,(pin>=0?'<button class="ft-pin p'+pin+(plan.flip?' flip':'')+'" data-action="inspect-room" data-id="'+pin+'" aria-label="Something turned up behind the '+SPOTS[pin].toLowerCase()+'"><b>!</b></button>':'')+'</div>')+(fresh?shower():'')+
-  (trying&&!before&&have.some(Boolean)||before?'<span class="ft-flag">'+(before?'Before':'Preview')+'</span>':'')+'</div>'+
+  (trying||before?'<span class="ft-flag">'+(before?'Before':'Preview')+'</span>':'')+'</div>'+
  '<div class="ft-bar">'+(floors>1?'<button data-action="ft-floor" data-id="'+(f-1)+'" aria-label="Floor below"'+(f?'':' disabled')+'>‹</button>':'')+
   (floors>1?'<button class="ft-name" data-action="ft-floors" aria-label="Floor '+(f+1)+', '+floorName(f)+'. All floors">':'<p class="ft-name">')+'<small>Floor '+count(f+1)+(small?'':' · '+tierOf(s,f)+' of 5')+'</small><b'+(floorName(f).length>16?' class="long"':floorName(f).length>12?' class="mid"':'')+'>'+floorName(f)+'</b>'+(floors>1?'</button>':'</p>')+
   (have.some(Boolean)?'<button class="ft-see" data-action="ft-before" aria-pressed="'+before+'" aria-label="'+(before?'See it now':'See original')+'">'+eye+'<span>'+(before?'See it now':'See original')+'</span></button>':'')+
