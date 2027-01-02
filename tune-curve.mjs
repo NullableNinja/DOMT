@@ -3,6 +3,7 @@
 // node tune-curve.mjs retune 12 40 373   deal those levels again with fresh players
 // node tune-curve.mjs refit [levels]     keep each deal and fit only its moves, with fresh players
 // Each deal is played with a streak's free Rocket too (rocket-cost.mjs). Run tune-rocket.mjs afterwards.
+// Past level 300 the obstacles have to last: most of a won game, and as often as not to its end (goal-pace.mjs).
 // Past level 300 nobody without a streak or a coworker may win less than FLOOR.
 // Progress lives in TUNE_DIR, one line per level, so a stopped run can continue.
 import {Worker,isMainThread,parentPort,workerData} from 'node:worker_threads';
@@ -19,6 +20,7 @@ import {SETTLED} from './dist/arrivals.mjs';
 import {orderFor,trackOrder} from './dist/orders.mjs';
 import {policy,actionTime} from './play-policy.mjs';
 import {rocketSpoils} from './rocket-cost.mjs';
+import {watch,paceOf,jobOf,ENOUGH} from './goal-pace.mjs';
 
 const PIP=2,CAP=46,SPARE=1,budgets=[...first,...second],FLOOR=.58,LAST=SETTLED,debuts=Object.fromEntries(introductions);
 // What a level should feel like: win rate, most moves left in a typical win (as a
@@ -60,23 +62,23 @@ export function handy(s,rule){
 }
 // Play with a high limit once, then read off the result for every smaller budget.
 function play(opening,seed){
- const s=copy(opening),bot=policy(seed),spent=[],clock=[];let time=0;
+ const s=copy(opening),bot=policy(seed),spent=[],clock=[],seen=watch(s);let time=0;
  while(s.status==='playing'){
   const follow=s.opening?.power,m=bot.choose(s);time+=bot.wait(s,m);
   const r=move(s,m.a,m.b,{record:false,measure:true,inPlace:true});
   if(!r.valid)throw Error('Invalid move on '+s.level);
   if(follow&&s.tiles[m.b]?.p===follow)s.followUp=m.b;
-  time+=actionTime(m,r);spent.push(s.initialMoves-s.moves);clock.push(time);
+  time+=actionTime(m,r);spent.push(s.initialMoves-s.moves);clock.push(time);seen.step(s);
  }
- return {won:s.status==='won',spent,clock};
+ return {won:s.status==='won',spent,clock,ends:seen.end()};
 }
 export function at(runs,moves){
  const rows=runs.map(({won,spent,clock})=>{
   const end=spent.length-1,k=spent.findIndex(n=>n>=moves);
   return {won:won&&(k<0||k===end),left:moves-spent[end],time:clock[k<0?end:k]};
  });
- const wins=rows.filter(r=>r.won).map(r=>r.left);
- return {win:wins.length/rows.length,left:wins.length?median(wins)/moves:0,used:wins.length?moves-median(wins):0,close:wins.filter(n=>n<=3).length/(wins.length||1),early:wins.filter(n=>moves-n<6).length/(wins.length||1),time:median(rows.map(r=>r.time))};
+ const wins=rows.filter(r=>r.won).map(r=>r.left),{obstacles,last}=paceOf(runs.filter((_,i)=>rows[i].won).map(r=>r.ends));
+ return {obstacles,last,win:wins.length/rows.length,left:wins.length?median(wins)/moves:0,used:wins.length?moves-median(wins):0,close:wins.filter(n=>n<=3).length/(wins.length||1),early:wins.filter(n=>moves-n<6).length/(wins.length||1),time:median(rows.map(r=>r.time))};
 }
 // The built-in hint must finish, show a boss's second phase and earn any gold seal.
 function hint(opening){
@@ -95,9 +97,10 @@ function tune(level,runs,stream,tries,fixed){
  const aim=target(level,page.kind,!!page.fastener),rule=debuts[level]||practice[level],guided=page.kind==='guided';
  const seedOf=k=>Math.imul(2654435761,k+stream)^Math.imul(374761393,level);
  let best=null,size=fixed?.[3]||0,looks=0;
+ const last=level>300&&!page.fastener&&jobOf(makeLevel(level))==='both';const clear=level>300&&!page.fastener&&jobOf(makeLevel(level))==='obstacles';let work=fixed?.[4]??(last?1:0);
  // The first lessons are fixed deals with a marked swipe. Only their length changes.
  for(let seed=fixed?.[0]??(guided?page.seed:0);looks<tries&&(guided||fixed||seed<900);seed+=guided?0:1){
-  const deal={seed,colors:page.colors,...resize(page,size)},board=makeLevel(level,0,{deal});
+  const deal={seed,colors:page.colors,...resize(page,size,work)},board=makeLevel(level,0,{deal});
   board.moves=board.initialMoves=CAP;
   if(level>4&&!bookFolds(board).length||!handy(board,rule)){if(guided)break;continue}
   const need=hint(board);
@@ -110,7 +113,7 @@ function tune(level,runs,stream,tries,fixed){
     const now=at(games,moves);
     const miss=Math.max(0,aim.low+.01-now.win,now.win-aim.high+.01)*100+Math.abs(now.win-aim.aim)*10+Math.max(0,now.left-aim.left)*60
      +(aim.quick?Math.max(0,4-now.used)*2.5+Math.max(0,9-moves)*.8:(level>20?Math.max(0,8.5-now.used)*2.5:0)+Math.max(0,(level<=10?12:13)-moves)*.8)+Math.max(0,now.time-115)*.3+(level>10&&!aim.quick?Math.max(0,.37-now.close)*(level>40?8:24)+Math.max(0,now.early-.04)*40:0)
-     +(level>300?Math.max(0,FLOOR-now.win)*300:0);
+     +(level>300?Math.max(0,FLOOR-now.win)*300:0)+(level>300&&!aim.quick?Math.max(0,13-now.used)*1.1:0)+(last?Math.max(0,ENOUGH+.05-now.obstacles)*30+Math.max(0,.5-now.last)*8:0);
     if(!pick||miss<pick.miss)pick={moves,miss,...now};
     if(now.win>aim.high+.06)break;
    }
@@ -124,13 +127,17 @@ function tune(level,runs,stream,tries,fixed){
    pick.spoils=rocketSpoils(board,(b,plain)=>at(plain?games:games.map((_,k)=>play(b,seedOf(k))),pick.moves).win);
    pick.miss+=pick.spoils;
   }
-  if(!best||pick.miss<best.miss)best={level,kind:page.kind,deal:[seed,pick.moves-PIP,page.colors,size],win:pick.win,left:pick.left,close:pick.close,used:pick.used,time:pick.time,miss:pick.miss,spoils:pick.spoils||0,spare:pick.moves-PIP-need,n:games.length,looks};
+  if(!best||pick.miss<best.miss)best={level,kind:page.kind,deal:[seed,pick.moves-PIP,page.colors,size,...work?[work]:[]],win:pick.win,obstacles:pick.obstacles,last:pick.last,left:pick.left,close:pick.close,used:pick.used,time:pick.time,miss:pick.miss,spoils:pick.spoils||0,spare:pick.moves-PIP-need,n:games.length,looks};
   if(fixed||best.miss<1.2+looks*.06)break;
   // Longer cases first. More to do also makes a result depend less on luck.
   const [short,long]=aim.moves,step=pick.miss===99||pick.moves>long||pick.time>112?-2:pick.moves<short?Math.min(6,Math.max(1,Math.round((short+2-pick.moves)*.8))):pick.left>aim.left&&pick.moves<long-1?1:0;
   // A quick puzzle has nothing to add or take away.
   const next=aim.quick?0:Math.max(-6,Math.min(14,size+step));
   if(guided&&next===size)break;
+  // Nothing but clearing, and over too soon.
+  if(clear&&pick.moves<short&&size>6)work=Math.min(3,work+1);
+  // The obstacles went too soon: fewer pieces, more obstacles, further out.
+  if(last&&pick.miss<99)work=pick.obstacles<ENOUGH||pick.last<.35?Math.min(3,work+1):pick.last>.8&&work>1?work-1:work;
   size=next;
  }
  if(best)best.looks=looks;
@@ -165,7 +172,7 @@ else if(isMainThread&&process.argv[1]===fileURLToPath(import.meta.url)){
   const lines=[];
   for(let k=t*1000+1;k<=t*1000+1000;k+=10)lines.push(' '+Array.from({length:10},(_,i)=>JSON.stringify(rows.get(k+i)?.deal||budgets[k+i-1]||null)+',').join('')+' // '+k);
   const name='curriculum-budgets'+(t?'-'+(t+1):'')+'.mjs';
-  writeFileSync(process.env.OUT||new URL('./dist/'+name,import.meta.url),'// Written by tune-curve.mjs. One row per level'+(t?' from '+(t*1000+1).toLocaleString('en-US'):'')+': [seed, moves, colors, size].\nexport const budgets=[\n'+lines.join('\n')+'\n];\n');
+  writeFileSync(process.env.OUT||new URL('./dist/'+name,import.meta.url),'// Written by tune-curve.mjs. One row per level'+(t?' from '+(t*1000+1).toLocaleString('en-US'):'')+': [seed, moves, colors, size, work].\nexport const budgets=[\n'+lines.join('\n')+'\n];\n');
  }
  const odd=[...rows.values()].filter(r=>r.failed||r.miss>4);
  console.log('Far from target:',odd.map(r=>r.level+(r.failed?' none':' '+(r.win*100).toFixed(0)+'%/'+(r.left*100).toFixed(0)+'%')).join(', ')||'none');

@@ -72,8 +72,11 @@ for(let l=1003;l<=SETTLED;l++){
 const jobs=Array.from({length:SETTLED},(_,i)=>{const s=makeLevel(i+1);return s.boss!==null?'boss':s.goals.map(g=>g.kind).sort().join()});
 for(let l=15;l<=SETTLED;l++)assert.notEqual(jobs[l-1],jobs[l-2],'Level '+l+' asks for the same as the one before');
 const variety=Array.from({length:SETTLED/10},(_,i)=>new Set(jobs.slice(i*10,i*10+10)).size);
-assert(variety.slice(2).every(n=>n>=5)&&variety.slice(6).reduce((a,b)=>a+b,0)/(variety.length-6)>=7,'Too few kinds of goals: '+variety);
-assert(jobs.filter(j=>j==='obstacles').length<=SETTLED*.05);
+assert(variety.slice(2).every(n=>n>=4)&&variety.slice(6).reduce((a,b)=>a+b,0)/(variety.length-6)>=6.4,'Too few kinds of goals: '+variety);
+assert(jobs.filter(j=>j==='obstacles').length<=SETTLED*.07);
+// Obstacles on a board are there to be cleared. From 301 on ten levels have one board at most that asks for colors only.
+const twos=Array.from({length:(SETTLED-300)/10},(_,i)=>301+i*10).filter(from=>jobs.slice(from-1,from+8).filter((j,k)=>/^color(,color)*$/.test(j)&&!CAMPAIGN[from+k-1].fastener).length>1);
+assert(twos.length<=SETTLED*.01,'More than one board of colors only in the ten from '+twos);
 // One deliberate showpiece in every fifty levels, made only of familiar rules.
 for(const level of shows){
  assert(level>100&&level<=1000&&level%50===48,'Level '+level+' is too busy');

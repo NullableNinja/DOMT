@@ -204,20 +204,24 @@ export function trim(set,room){
  while(Object.values(set).reduce((a,b)=>a+b,0)>room)set[Object.keys(set).reduce((a,b)=>set[b]>set[a]?b:a)]--;
  return set;
 }
+// Obstacles that fall to the first cascades were only an opening act. `work` from 1 to 3 asks for fewer pieces,
+// makes room for more obstacles and puts them where a match seldom comes by. See goal-pace.mjs.
+const PIECES=[1,.67,.5,.36],plenty={mailbox:6,foil:5,cache:5,spotlight:5,cabinet:6,cocoon:5,carbon:7,scorch:7,colorlock:4,receipt:5,press:4,archivebox:4,desk:4,vault:3,copier:3,magnet:4};
 // A few more or a few fewer of everything. The tuning script uses this to fit a page to its moves.
-export function resize({draft,...page},size=0){
+export function resize({draft,...page},size=0,work=0){
  // Always start from the planned amounts, never from an earlier resize.
  const edit={...draft};Object.assign(page,draft);
  if(edit.set)edit.amount=setList(edit.set).length;
- if(!size)return edit;
- if(page.collection)edit.collection=Math.max(8,Math.min(page.collect>1?42:54,page.collection+2*size));
+ if(!size&&!work)return edit;
+ if(page.collection)edit.collection=Math.max(8,Math.min(page.collect>1?42:54,Math.round((page.collection+(work?1:2)*size)*PIECES[work])));
+ if(work)edit.away=work;
  if(page.bossHP)edit.bossHP=Math.max(90,page.bossHP+18*size);
  // A drawing keeps every obstacle.
  if(page.set&&!page.pattern?.startsWith('b-')){
   // Laid-out scenes have room for more of a kind.
-  const set=edit.set={...page.set},types=Object.keys(set),cap=page.pattern?9:6;
-  for(let k=0;k<Math.trunc(Math.abs(size)/2);k++){
-   const full=Object.values(set).reduce((a,b)=>a+b,0)>=page.room,open=types.filter(t=>size>0?!full&&set[t]<(most[t]||cap):set[t]>1);
+  const set=edit.set={...page.set},types=Object.keys(set),cap=work?12:page.pattern?9:6,limit=t=>work>1&&plenty[t]||most[t]||cap;
+  for(let k=0;k<Math.trunc(Math.abs(size)/(work?1:2));k++){
+   const full=Object.values(set).reduce((a,b)=>a+b,0)>=page.room*(work>1?1.3:1),open=types.filter(t=>size>0?!full&&set[t]<limit(t):set[t]>1);
    if(!open.length)break;
    const pick=open.reduce((a,b)=>(size>0?set[b]<set[a]:set[b]*(effort[b]||2)>set[a]*(effort[a]||2))?b:a);
    set[pick]+=Math.sign(size);
@@ -285,6 +289,58 @@ const middle=[30,31,32,39,40,41,48,49,50];
 const early=new Set(`s-stock-room/cliffs/ s-chain-of-pops/butterfold/ s-stock-room/bridge/ s-express-lift/double-page/ s-moving-day/keyhole/ s-stock-room/blotter/ s-plane-spotting/islets/ s-express-tubes/tall-stacks/ s-box-seat/board-table/ s-express-tubes/folio/ s-popcorn/cliffs/ s-rocket-row/pocket/ s-marked-bills/bookworm/ s-coffee-ring/dust-jacket/ s-box-seat/cable-tray/ s-frosted-window/butterfold/ s-chain-of-pops/quadrants/ s-do-not-cross/punch-card/ s-double-sided/arch/ s-box-seat/crescent/ s-ink-stream/envelope/ s-bubble-bath/mouse-pad/ s-popcorn/hourglass/ s-popcorn/tall-stacks/ s-wrapped-twice/coin-slot/ s-fragile/cable-tray/ s-low-tide/letterhead/ s-split-seam/shelves/ s-corner-office/shore/ s-soggy-boxes/outbox/ s-cold-front/blotter/ s-bubble-bath/bridge/ s-night-deposit/card-index/ s-bubble-bath/crown/ s-chain-of-pops/time-card/ s-corner-office/book-stand/ s-double-sided/power-plug/ s-night-deposit/binding-press/ s-split-seam/ticket/ s-plane-spotting/bridge/ s-stock-room/book-stand/ s-rocket-row/hourglass/ s-low-tide/crown/ s-merry-go-round/tall-stacks/`.split(' '));
 // The same for 1,001–2,000.
 const earlyToo=`s-split-seam/return-chute/ s-express-lift/diamond/ s-damp-cuffs/bean-bag/ s-air-post/binding-press/ s-bubble-bath/key-tag/ s-dirty-money/server-rack/ s-plane-spotting/arrowhead/ s-print-room/heartfold/ s-petty-copies/bank-vault/ first/folio/ s-wrapped-twice/water-cooler/ s-express-lift/key-tag/`.split(' ');
+
+// The measured deal of a level: its seed, moves and colors, how much there is to do and how hard it is to reach.
+function fit(sheet,level,deal){
+ if(deal&&level>OPENING){
+  const [seed,moves,colors,size,work]=deal;
+  sheet.draft=Object.fromEntries(['set','collection','bossHP'].filter(k=>sheet[k]!=null).map(k=>[k,sheet[k]]));
+  Object.assign(sheet,{seed,moves,colors},resize(sheet,size,work),amended[level]);
+ }
+ if(sheet.set)sheet.amount=setList(sheet.set).length;
+}
+// What a planned board asks for, in the words the engine uses.
+const asks={fold:['unfold'],cargo:['cargo'],'cargo-seams':['cargo','seams'],seams:['seams'],restore:['restore']};
+const goalsOf=(p,recipes)=>[...Array(p.collect||0).fill('color'),...p.set&&!p.scenery?['obstacles']:[],...new Set([...asks[recipes[p.recipe].feature]||[],...asks[p.extra]||[],...p.set?.pod?['cargo']:[]])].sort();
+// Obstacles on a board are there to be cleared. From 301 on ten levels have one board at most that asks for
+// colors only. On the others the obstacles in the way become part of the job, and now and then all of it.
+function workForIt(pages,recipes){
+ const plain=p=>p.kind!=='boss'&&!p.fastener,goals=l=>pages[l-1]?plain(pages[l-1])?goalsOf(pages[l-1],recipes):[pages[l-1].kind+(pages[l-1].fastener||'')]:[];
+ const look=l=>goals(l).join()+'|'+Object.keys(pages[l-1].set||{}).sort().join(),lastClear=l=>{for(let n=l-1;n>l-16;n--)if(goals(n).join()==='obstacles')return l-n;return 16};
+ // Nothing but clearing ends in a hunt for the last crate. One level in twenty does.
+ const cleared=l=>{let n=0;for(let k=1;k<l;k++)if(goals(k).join()==='obstacles')n++;return n};
+ const mixed=l=>{const g=goals(l);return pages[l-1]&&pages[l-1].kind!=='debut'&&g.includes('color')&&g.includes('obstacles')&&g.every(k=>['color','obstacles'].includes(k))};
+ for(let from=301;from<=pages.length;from+=10){
+  const ten=Array.from({length:9},(_,k)=>from+k),only=ten.filter(l=>plain(pages[l-1])&&goals(l).every(k=>k==='color')),keep=only.find(l=>!pages[l-1].set);
+  for(const l of only){
+   const p=pages[l-1],was={collect:p.collect,scenery:p.scenery,set:p.set,room:p.room};if(l===keep)continue;
+   // A breather with nothing on it, next to another one. It gets something light to clear.
+   const sets=p.set?[p.set]:castOf(l).filter(r=>treats.includes(r)&&ready[r]<l).map(r=>({[r]:Math.min(most[r]||6,6)}));
+   const easy=['rest','gift','opener','practice','debut'].includes(p.kind);let best=null;
+   for(const set of sets)for(const collect of [0,1,2]){
+    Object.assign(p,{collect,scenery:false,set,room:p.room||10});const g=goals(l).join();
+    if(!g.includes('obstacles')||goals(l).length>3||g===goals(l-1).join()||g===goals(l+1).join())continue;
+    const three=[l-2,l-1,l].some(s=>[s,s+1,s+2].every(mixed));if(three&&l>1000)continue;
+    const near=lastClear(l)<3||[1,2].some(k=>goals(l+k).join()==='obstacles');if(!collect&&(near||['debut','practice'].includes(p.kind)))continue;
+    const twins=ten.filter(n=>n!==l&&look(n)===look(l)).length,same=ten.filter(n=>n!==l&&goals(n).join()===g).length,score=twins*10+same*4+(three?6:0)+(easy&&!collect?60:0)+(collect?collect:cleared(l)>=l*.05?14:lastClear(l)<16?7:l%3*2);
+    if(!best||score<best.score)best={collect,set,score};
+   }
+   Object.assign(p,was,best?{collect:best.collect,set:best.set,scenery:false,room:p.room||10}:{});
+  }
+ }
+ // Mailboxes and bubbles go by the handful, and two safes are not a day's work. One sturdier kind from the same
+ // cast joins them, where the board still has a place for a rule.
+ for(let l=301;l<=pages.length;l++){
+  const p=pages[l-1];if(!plain(p)||['debut','practice','rest'].includes(p.kind)||p.pattern?.startsWith('b-')||!goals(l).includes('obstacles')||worth(p.set,p.room)>=16)continue;
+  const ten=Array.from({length:9},(_,k)=>l-l%10+1+k),rulesOn=n=>[...Object.keys(pages[n-1].set||{}),...ruleOf[recipes[pages[n-1].recipe].feature]||[],...ruleOf[pages[n-1].extra]||[]],here=rulesOn(l);if(here.length>=3)continue;
+  const pair=(a,b)=>ten.filter(n=>n!==l&&plain(pages[n-1])&&rulesOn(n).includes(a)&&rulesOn(n).includes(b)).length;
+  const more=castOf(l).filter(r=>!terrain[r]&&r!=='pod'&&r!=='cache'&&!brings[r]&&(effort[r]||2)*(most[r]||6)>=6&&!['foil','vault'].includes(r)&&!here.includes(r)&&ready[r]<l&&!here.some(h=>clash(h,r)||alike(h,r))&&here.every(h=>pair(h,r)<2)&&worth({[r]:9},12)>=6)
+   .map(r=>[r,ten.filter(n=>rulesOn(n).includes(r)).length*3+roll(l,r.length*7+r.charCodeAt(0))%3]).sort((a,b)=>a[1]-b[1])[0];
+  if(more){p.set={...p.set,[more[0]]:Math.min(most[more[0]]||5,4)};if(goalsOf(p,recipes).length>3)delete p.set[more[0]]}
+ }
+}
+// The most work these kinds can be on a board with this much room.
+const worth=(set,room)=>{const types=Object.keys(set);return types.reduce((n,t)=>n+Math.min(plenty[t]||most[t]||12,room/types.length)*(quickly[t]??effort[t]??2),0)};
 
 // shapes: the 120 numbered cutouts. layouts: {level:shape} for first appearances.
 // classic: the older pages for the same levels. filed: recipe/shape/extra combinations used elsewhere.
@@ -487,18 +543,12 @@ export function drawCurriculum({shapes,recipes,layouts,classic,budgets,boards:{t
   if(fast){chapter.scenes.add(sheet.recipe)}
   for(const r of all)lastRule[r]=level;
   if(late){for(const [i,r] of all.entries()){shown[r]=(shown[r]||0)+1;for(const x of all.slice(i+1)){const k=[r,x].sort();pairs[k]=(pairs[k]||0)+1}}previous=all}
-  const deal=budgets[level-1];
-  if(deal){
-   const [seed,moves,colors,size]=deal;
-   if(level>OPENING){
-    sheet.draft=Object.fromEntries(['set','collection','bossHP'].filter(k=>sheet[k]!=null).map(k=>[k,sheet[k]]));
-    Object.assign(sheet,{seed,moves,colors},resize(sheet,size),amended[level]);
-   }
-  }
-  if(sheet.set)sheet.amount=setList(sheet.set).length;
+  if(level<=300)fit(sheet,level,budgets[level-1]);
   chapter.shapes.add(sheet.shape);lastShape[sheet.shape]=level;
   done.add([sheet.recipe,sheet.shape,sheet.extra].join('/'));
   pages.push(sheet);
  }
+ workForIt(pages,recipes);
+ for(let level=301;level<=last;level++)fit(pages[level-1],level,budgets[level-1]);
  return pages;
 }

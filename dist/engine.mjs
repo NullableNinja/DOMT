@@ -247,6 +247,8 @@ function placeObstacles(s,recipe,page){
    if(recipe.id==='windows')v+=(4-neighbors(s,i).length)*1.4;
    if(recipe.id==='workshop'||recipe.id==='foil')v-=Math.abs(r-mid)*.35+Math.abs(c-mid)*.35;
    if(page?.pattern)v+=arrange(page.pattern,r,c,s.n,type);
+   // Where matches seldom come by: at the rim, in corners and beside holes.
+   if(page?.away)v+=page.away*((4-neighbors(s,i).length)*.9+Math.max(Math.abs(r-mid),Math.abs(c-mid))*.25);
    return {i,v};
   }).sort((a,b)=>b.v-a.v);
   let i=scored[0].i,extra={};
