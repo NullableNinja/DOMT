@@ -30,7 +30,7 @@ The one exception to rule 1 is the age question. It has to come before anything 
 | 13 | Punch clock | A button on the map | Here |
 | 16 | Stamps | A page that fills itself | Here |
 | 22 | Coworkers | Card | Here |
-| 28 | Card packs | Card | Coming |
+| 28 | Card packs | Card | Here |
 | 31 | Today's goals | Three ticks on the punch clock | Here |
 | 35 | Rescue | A bonus stage, then every 40 levels | Coming |
 | 37 | Case of the Week | Card | Here |

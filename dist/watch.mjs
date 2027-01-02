@@ -227,7 +227,7 @@ function chart(c){
  const told='The chance started '+say(part(0,k))+', was '+say(part(k,2*k))+' in the middle and '+say(part(2*k,n))+' near the end.';
  return '<figure class="wt-chart"><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+told+'"><path class="half" d="M8 '+H/2+'H'+(W-8)+'"/><path class="area" d="M8 '+(H-8)+'L'+pts.join('L')+'L'+(W-8)+' '+(H-8)+'z"/><path class="line" d="M'+pts.join('L')+'"/>'+
   c.tips.filter(t=>t.at<=n).map(t=>'<circle class="tip" cx="'+x(t.at).toFixed(1)+'" cy="'+y(v[t.at]).toFixed(1)+'" r="6"/>').join('')+'</svg><figcaption><span>Start</span><span>'+(cut?'Move '+n:'End')+'</span></figcaption></figure>'+
-  '<p class="wt-small">'+(c.tips.length?'Higher is better. The yellow dots are Pip’s tips.':'Higher is better.')+' It is a guess: Pip played on from here and there and counted the wins.</p>';
+  '<p class="wt-small">'+(c.tips.length?'Higher is better. '+(c.tips.length===1?'The yellow dot is Pip’s tip.':'The yellow dots are Pip’s tips.'):'Higher is better.')+' It is a guess: Pip played on from here and there and counted the wins.</p>';
 }
 function howItWent(){
  const w=now,{coach:c,g}=w,end=w.states.at(-1),won=end.status==='won',k=c.count;

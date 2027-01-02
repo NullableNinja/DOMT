@@ -58,7 +58,7 @@ Every game is written down from level 1. The ways in open at level 142, without 
 
 ## Where games are kept
 
-`localStorage`, key `unfolded-games-v1`: `{games, drafts}`. Where several people share a device, `keyBeside()` in `recorder.mjs` takes over whatever stands behind the name of the save, so each has a list of their own. A draft is a game that is not over. At most 20 recent and 20 kept games, about 10 KB. Not in the save, the save file or the cloud. If there is no room, the recent games go first, then writing stops. Starting over clears it. A game that did not start on this device, or was changed by another tab, is not written down.
+`localStorage`, key `unfolded-games-v1`: `{games, drafts}`. Where several people share a device, each has a list of their own: `slot()` in `people.mjs` names it. A draft is a game that is not over. At most 20 recent and 20 kept games, about 10 KB. Not in the save, the save file or the cloud. If there is no room, the recent games go first, then writing stops. Starting over clears it. A game that did not start on this device, or was changed by another tab, is not written down.
 
 Not written down: lessons, practice, the test room and the mini stages.
 

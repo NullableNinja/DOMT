@@ -1,6 +1,6 @@
 // The way to "Watch it again". Writing down is always on and small; the player and Pip's thinking are fetched
 // when somebody opens a game. app.mjs calls note() after every action and act() for every button.
-import {createRecorder,keyBeside} from './recorder.mjs';
+import {createRecorder} from './recorder.mjs';
 import {levelOfBase,readGame,core} from './replay.mjs';
 import {need,ON_ITS_WAY} from './volumes.mjs';
 import {remaining,counted,describeGoals} from './objectives.mjs';
@@ -11,8 +11,8 @@ import {isOpen} from './schedule.mjs';
 const copy=x=>JSON.parse(JSON.stringify(x));
 let room=null;const fetchRoom=()=>import('./watch.mjs').then(m=>room=m);
 // g: what the desk draws with and what the page can do. See createWatch() in app.mjs.
-export function createDoor(g,version,save){
- const book=createRecorder({version,key:keyBeside(save)});
+export function createDoor(g,version){
+ const book=createRecorder({version});
  let back=null,moment=null,asked=0;const due=()=>isOpen(g.save(),'watch');
  async function open(game,from){
   const id=++asked;

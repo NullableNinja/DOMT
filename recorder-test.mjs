@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import {makeLevel,legalMoves,extendBoard} from './dist/engine.mjs';
 import {onDuty} from './dist/crew.mjs';
-import {createRecorder,KEY,RECENT,KEPT,records,keyBeside} from './dist/recorder.mjs';
+import {createRecorder,KEY,RECENT,KEPT,records} from './dist/recorder.mjs';
 import {act,replay} from './dist/replay.mjs';
 const disk=(max=Infinity)=>{const m=new Map();return {m,getItem:k=>m.get(k)??null,setItem(k,v){if(v.length>max)throw Error('full');m.set(k,v)},removeItem:k=>m.delete(k)}};
 const copy=x=>JSON.parse(JSON.stringify(x));
@@ -46,8 +46,7 @@ function play(r,level,{mode='journey',stop=99,reopen=null}={}){
  assert.equal(r.list().length,0);
 }
 // Two people on one phone each have their own list.
-assert.equal(keyBeside('unfolded-save-v1'),KEY);assert.equal(keyBeside('unfolded-save-v1~k3f09xqa'),KEY+'~k3f09xqa');
-{const d=disk(),a=make(d),b=make(d,{key:keyBeside('unfolded-save-v1~k3f09xqa')});play(a,15);assert.equal(a.list().length,1);assert.equal(b.list().length,0);b.clear();assert.equal(make(d).list().length,1)}
+{const d=disk(),a=make(d),b=make(d,{key:KEY+'~k3f09xqa'});play(a,15);assert.equal(a.list().length,1);assert.equal(b.list().length,0);b.clear();assert.equal(make(d).list().length,1)}
 // No room, no storage and rubbish in it never reach the game.
 for(const d of [disk(40),{getItem(){throw Error()},setItem(){throw Error()},removeItem(){throw Error()}}]){const r=make(d);play(r,15);play(r,16);r.clear()}
 for(const text of ['','null','[]','{"games":5}','{"games":[{"id":1}],"drafts":{"journey":{"id":"x"}}}','{"games":[null],"drafts":null}']){const d=disk();d.m.set(KEY,text);const r=make(d);assert.deepEqual(r.list(),[]);play(r,15);assert.equal(r.list().length,1)}

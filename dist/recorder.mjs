@@ -1,8 +1,9 @@
 // Writes down every game while it is played. A few letters per move, kept on this device only and outside the
 // save: if it is lost, nothing else is. The last 20 games stay, and the ones the player keeps.
+import {slot} from './people.mjs';
 import {headOf,textOf,packActions,printOf,readGame} from './replay.mjs';
-// One key for each person: whatever stands behind the name of the save stands behind this one too.
-export const KEY='unfolded-games-v1',keyBeside=save=>save.replace('unfolded-save-v1',KEY),RECENT=20,KEPT=20;
+// Everybody who plays on this device has a list of their own, see people.mjs.
+export const KEY=slot('unfolded-games-v1'),RECENT=20,KEPT=20;
 const HEAD=1200,MODES=['journey','replay','challenge','bonus','payday','trial'];
 const whole=n=>Number.isSafeInteger(n)&&n>=0;
 // Practice, lessons and samples are not written down. A friend's board is.
