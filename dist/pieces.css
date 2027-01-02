@@ -155,3 +155,7 @@ html:not(.large) :is(.dk-open,.dk-shut){display:none}
 
 /* A move is playing: the tools keep their look but do not give under a finger. */
 .dk-kit [data-busy]{pointer-events:none}
+
+/* A swipe made while the board is still busy has been noted. The piece waits a little above the paper. */
+#app .dk .board .cell.noted>.piece{scale:1.12;translate:0 -4%;filter:drop-shadow(0 4px 3px #1c0d1899)}
+#app .dk .board .cell.noted{z-index:6}
