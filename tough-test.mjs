@@ -7,6 +7,7 @@ import {lossTips,lossTip,lossWords} from './dist/loss-tip.mjs';
 import {describeGoals,obstacleGroups,remaining} from './dist/objectives.mjs';
 import {makeLevel,move,suggest,bookFolds,extendBoard,FOLDS} from './dist/engine.mjs';
 import {foldOpen} from './dist/curriculum.mjs';
+import {SETTLED} from './dist/arrivals.mjs';
 import {init,today,finishBoard,starsFor} from './dist/progress.mjs';
 import {prepareExtras} from './dist/overtime.mjs';
 import {prepBenefits} from './dist/benefits.mjs';
@@ -19,11 +20,8 @@ import {encodeSave,readSave} from './dist/transfer.mjs';
 /* ---- The plan ---- */
 const rows=file=>readFileSync(file,'utf8').trim().split('\n').slice(1).map(r=>r.split(','));
 const planned=new Map();
-for(const r of rows('docs/learning-curve.csv'))planned.set(+r[0],{kind:r[1],win:+r[5]});
-// The wave of the second thousand, from tune-levels.mjs: role(level) for anything that is not a rest.
-const tuner=readFileSync('tune-levels.mjs','utf8').match(/export const role=(.*);/)[1];
-const role=eval(tuner);
-for(let l=1001;l<=2000;l++)planned.set(l,{kind:role(l,false)});
+for(let l=1;l<=SETTLED;l++)planned.set(l,{kind:CAMPAIGN[l-1].kind});
+for(const r of rows('docs/learning-curve.csv')){assert.equal(r[1],planned.get(+r[0]).kind);planned.set(+r[0],{kind:r[1],win:+r[5]})}
 for(const r of rows('docs/third-thousand.csv'))planned.set(+r[0],{kind:r[1],win:100*r[3]});
 if(CAMPAIGN.length>3000)for(const r of rows('docs/fourth-thousand.csv'))planned.set(+r[0],{kind:r[1],win:100*r[4]});
 if(CAMPAIGN.length>4000)for(const r of rows('docs/fifth-thousand.csv'))planned.set(+r[0],{kind:r[1],win:100*r[4]});
@@ -39,7 +37,7 @@ for(const [l,{kind,win}] of planned){
 }
 // The close ones before level 41 are still kinder than a tough file, and carry no stamp.
 for(const l of [15,19,29,35,39])assert.ok(planned.get(l).win>=70&&!toughKind(l));
-// The second thousand's wave really is there: fasteners rest, ninth cases do not.
+// Nobody is rushed on a quick puzzle: fasteners rest, ninth cases do not.
 for(let l=1009;l<=2000;l+=10)assert.ok(!CAMPAIGN[l-1].fastener);
 console.log('Tough files in '+planned.size+' levels: '+count.peak+' peaks and '+count.hard+' hard files.');
 // The long file is marked as soon as a page is tuned and never before.
@@ -52,7 +50,7 @@ const base=highest=>({coins:0,highest,stars:Object.fromEntries(Array.from({lengt
  settings:{theme:'dark',music:true,sound:true,muted:false,musicVolume:40,soundVolume:72,motion:true,haptic:true,training:true},mode:'journey',journey:null});
 const load=s=>{init(s);today(s);prepareExtras(s);prepBenefits(s);prepSchedule(s);for(const k of ['seen','certified','finds','records','stamps'])s[k]??={};return s};
 const win=b=>{for(const g of b.goals)g.done=g.total;return Object.assign(b,{status:'won',bossHP:0,turn:5,introduced:true,partner:0,charge:0,uses:0})};
-for(const [l,pay] of [[48,0],[49,15],[126,25],[1029,25],[1039,15],[2035,25]]){
+for(const [l,pay] of [[48,0],[49,15],[126,25],[1026,25],[1039,15],[2035,25]]){
  const s=load(base(l)),b=s.journey=win(makeLevel(l));finishBoard(s,b);
  assert.equal(b.reward,25+starsFor(b)*10+(b.winBonus||0)+pay,'level '+l);
  assert.equal((await readSave(new Blob([encodeSave(s)]))).coins,s.coins);

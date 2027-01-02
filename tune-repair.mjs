@@ -28,9 +28,9 @@ if(what==='rocket'){
  for(let k=0,bad=low();k<ROUNDS&&bad.length;k++,bad=low()){
   console.log('Under '+LOW+'%, one more move: '+bad.join(' '));
   for(const level of bad){
-   const boss=level%10===0,page=boss?'dist/boss-budgets.mjs':'dist/curriculum-budgets.mjs';let text=readFileSync(page,'utf8');
+   const boss=level%10===0,at=Math.floor((level-1)/1000),page=boss?'dist/boss-budgets.mjs':'dist/curriculum-budgets'+(at?'-'+(at+1):'')+'.mjs';let text=readFileSync(page,'utf8');
    if(boss)text=text.replace(new RegExp('(^|[,\\n])('+level+':\\[-?\\d+,)(-?\\d+)'),(_,a,b,n)=>a+b+(+n+1));
-   else{let n=0;const at=text.indexOf('budgets=[')+9;text=text.slice(0,at)+text.slice(at).replace(/\[(-?\d+),(\d+)/g,(t,seed,moves)=>++n===level?'['+seed+','+(+moves+1):t)}
+   else{let n=0;const from=text.indexOf('budgets=[')+9;text=text.slice(0,from)+text.slice(from).replace(/\[(-?\d+),(\d+)/g,(t,seed,moves)=>++n===level-at*1000?'['+seed+','+(+moves+1):t)}
    writeFileSync(page,text);
   }
   const part=DIR+'/floor.json';run(['balance-test.mjs',env.PLAYS||'200',part],{LEVELS:bad.join()},true);

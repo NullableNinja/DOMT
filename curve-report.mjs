@@ -1,4 +1,4 @@
-// node balance-test.mjs 200 /tmp/curve.json 1 1000
+// node balance-test.mjs 200 /tmp/curve.json 1 2000
 // node curve-report.mjs /tmp/curve.json [rerun.json ...]
 // Writes docs/learning-curve.md and docs/learning-curve.csv from real plays.
 // Levels with no new plays keep their row in the CSV, as long as the board still has the same moves.
@@ -6,7 +6,7 @@ import {readFileSync,writeFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import {CAMPAIGN} from './dist/level-catalog.mjs';
 import {makeLevel,OBSTACLES,FOLDS} from './dist/engine.mjs';
-import {introductions,foldLevels,practice,boardRules,LAST,SETTLED} from './dist/curriculum.mjs';
+import {introductions,foldLevels,practice,boardRules,SETTLED} from './dist/curriculum.mjs';
 import {target} from './tune-curve.mjs';
 import {PACE} from './dist/pace.mjs';
 import {writePace} from './report-pace.mjs';
@@ -17,7 +17,7 @@ const pct=x=>(x*100).toFixed(0)+'%';
 const terrain={cargo:'Parcels',seams:'Stitched seams',current:'Moving paper strip',restore:'Repairs',portals:'Foldgates',wind:'Turning gravity'};
 const nameOf=rule=>rule==='flap'?'Secret pocket':terrain[rule]||OBSTACLES[rule].name;
 const stats=[],old=new Map(readFileSync('docs/learning-curve.csv','utf8').trim().split('\n').slice(1).map(l=>l.split(',')).map(r=>[+r[0],r]));
-for(let level=1;level<=LAST;level++){
+for(let level=1;level<=SETTLED;level++){
  const run=plays.get(level),page=CAMPAIGN[level-1],s=makeLevel(level);
  if(!run){
   const r=old.get(level);assert.equal(+r[3],s.moves,'Level '+level+' needs new plays');assert.equal(r[2],[...boardRules(s)].join(' '),'Level '+level+' needs new plays');
@@ -29,19 +29,21 @@ for(let level=1;level<=LAST;level++){
   close:left.filter(n=>n<=3).length/left.length,seconds:median(run.rows.map(r=>r[2])),runs:run.rows.length});
 }
 // Bosses have their own player. `node tune-bosses.mjs report` writes their rows and times, so run it after this.
-writePace(1,PACE.map((n,k)=>k<LAST&&(k+1)%10?Math.round(stats[k].seconds):n));
+writePace(1,PACE.map((n,k)=>k<SETTLED&&(k+1)%10?Math.round(stats[k].seconds):n));
 writeFileSync('docs/learning-curve.csv','level,kind,rules,moves,plays,win_percent,median_moves_left,left_share_percent,close_win_percent,median_seconds\n'+
  stats.map(r=>[r.level,r.kind,r.rules.join(' '),r.moves,r.runs,(r.win*100).toFixed(1),r.left,(r.share*100).toFixed(1),(r.close*100).toFixed(1),r.seconds.toFixed(1)].join(',')).join('\n')+'\n');
+const quick=r=>!!CAMPAIGN[r.level-1].fastener;
 const row=(name,a)=>'| '+[name,a.length,pct(mean(a.map(r=>r.win))),pct(Math.min(...a.map(r=>r.win))),mean(a.map(r=>r.left)).toFixed(1),pct(mean(a.map(r=>r.share))),pct(mean(a.map(r=>r.close))),mean(a.map(r=>r.seconds)).toFixed(0)].join(' | ')+' |';
 const head='| Levels | Count | Wins | Lowest | Moves left | Share of budget | Wins with 3 or fewer left | Seconds |\n| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |\n';
-const spans=[[1,10],[11,40],[41,100],[101,300],[301,500],[501,700],[701,900],[901,1000]].map(([a,b])=>row(a+'–'+b,stats.slice(a-1,b)));
-const kinds=Object.entries({guided:'Guided lessons',debut:'First appearance',practice:'Practice',opener:'Openers',rest:'Breathers',build:'Normal',peak:'Peaks (slot 9)',show:'Showpieces',hard:'Hard files',boss:'Bosses'})
- .map(([k,name])=>row(name,stats.filter(r=>r.kind===k)));
-const misses=stats.filter(r=>{const t=target(r.level,r.kind);return r.win<t.low-.05||r.win>t.high+.05||r.share>t.left+.06});
+const spans=[[1,10],[11,40],[41,100],[101,300],[301,500],[501,700],[701,900],[901,1000],[1001,1250],[1251,1500],[1501,1750],[1751,2000]].map(([a,b])=>row(a+'–'+b,stats.slice(a-1,b)));
+const kinds=Object.entries({guided:'Guided lessons',debut:'First appearance',practice:'Practice',opener:'Openers',rest:'Breathers',build:'Normal',peak:'Peaks (slot 9)',show:'Showpieces',talk:'Drawings',climb:'Tougher ones',gift:'Generous ones',hard:'Hard files',boss:'Bosses'})
+ .map(([k,name])=>row(name,stats.filter(r=>r.kind===k&&!quick(r)));
+kinds.push(row('Clips, tickets, blots and pins',stats.filter(quick)));
+const misses=stats.filter(r=>{const t=target(r.level,r.kind,quick(r));return r.win<t.low-.05||r.win>t.high+.05||r.share>t.left+.06});
 const ideas=[...introductions.map(([level,rule])=>[level,nameOf(rule),'Board rule',Object.entries(practice).filter(([,r])=>r===rule).map(([n])=>n).join(', ')]),
  ...Object.entries(foldLevels).map(([id,level])=>[level,FOLDS[id].name,'Free fold',''])].sort((a,b)=>a[0]-b[0]);
 const tally=(a,b)=>{const n=stats.slice(a-1,b).map(r=>r.rules.length);return '| '+[a+'–'+b,(mean(n)).toFixed(1),Math.max(...n)].join(' | ')+' |'};
-writeFileSync('docs/learning-curve.md',`# The learning curve for levels 1–1,000
+writeFileSync('docs/learning-curve.md',`# The learning curve for levels 1–${SETTLED.toLocaleString('en-US')}
 
 Each new rule gets a level to itself. Two or three gentle boards use it right after, with at most one familiar rule. Then it joins the mix. The order and the reasons are in \`docs/arrivals.md\`, and the table is \`dist/arrivals.mjs\`.
 
@@ -49,11 +51,12 @@ Each new rule gets a level to itself. Two or three gentle boards use it right af
 - One rule on a board through level 17, two through level 100, and three after that.
 - One showpiece in every fifty levels (148, 198, 248…) uses the whole cast.
 - One hard file in every fifty levels (126, 176, 226…) is followed by a breather.
+- From 1,001 on a board has a drawing of its own once in ten levels, and twice in ten a clip, ticket, blot or pin board gives a short break.
 - Every twenty levels has a cast of four to six rules. Nothing else turns up, bosses included.
 - A rule that stays away for 40 levels comes back with a one-line reminder.
 - Players who unlocked a fold or met a rule under an older table keep it.
 
-Levels up to ${SETTLED.toLocaleString('en-US')} follow this plan. ${SETTLED<LAST?'Levels '+(SETTLED+1)+'–'+LAST.toLocaleString('en-US')+' still have their older boards, with up to four rules each, and use rules this table only teaches later. They come next.':''}
+Levels up to ${SETTLED.toLocaleString('en-US')} follow this plan. Levels ${(SETTLED+1).toLocaleString('en-US')}–3,000 still have their older boards, with up to four rules each. They come next.
 
 ## What arrives when
 
@@ -65,7 +68,7 @@ ${ideas.map(r=>'| '+r.join(' | ')+' |').join('\n')}
 
 | Levels | Average | Most |
 | --- | ---: | ---: |
-${[[1,20],[21,100],[101,300],[301,1000]].map(x=>tally(...x)).join('\n')}
+${[[1,20],[21,100],[101,300],[301,1000],[1001,2000]].map(x=>tally(...x)).join('\n')}
 
 ## How it plays
 
@@ -85,7 +88,7 @@ About thirty levels from 49 to 289 got their moves or goals from full careers, w
 
 \`\`\`sh
 TUNE_DIR=/tmp/curve WORKERS=2 node tune-curve.mjs        # picks a deal, goal size and move budget for each level
-node balance-test.mjs 200 /tmp/curve.json 1 1000       # plays every level 200 times
+node balance-test.mjs 200 /tmp/curve.json 1 2000       # plays every level 200 times
 node curve-report.mjs /tmp/curve.json                  # writes this page
 node curve-test.mjs                                    # checks the limits above
 \`\`\`
