@@ -1,6 +1,6 @@
 // The one page for today, behind the punch clock on the map: today's stamp with a peek at tomorrow's,
 // the goals, Today's File, who is at the door and what opens next. Events keeps the week.
-// Everything here is only read and drawn. The rules are in events.mjs, stamps.mjs, daygoals.mjs,
+// Nothing here pays or counts. The rules are in events.mjs, stamps.mjs, daygoals.mjs,
 // today-file.mjs, pets.mjs and pages.mjs.
 import {dayIndex} from './progress.mjs';
 import {icon,worldStyle} from './book.mjs';
