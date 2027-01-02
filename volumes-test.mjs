@@ -13,7 +13,7 @@ const source=await load('');
 // A second copy of every module, each importing second copies, as a browser would see them.
 registerHooks({resolve(specifier,context,next){
  const r=next(specifier,context);
- const mark=/\?(?:browser|late)$/.exec(context.parentURL||'')?.[0];
+ const mark=/\?(?:browser|late|wait)$/.exec(context.parentURL||'')?.[0];
  if(mark&&r.url.startsWith('file:')&&!r.url.includes('?'))r.url+=mark;
  return r;
 }});
@@ -83,6 +83,18 @@ await assert.rejects(late.readSave(new Blob([raw.replace('"moves":','"moves":-')
 const fresh=await import('./dist/volumes.mjs?other');
 globalThis.fetch=async url=>({ok:true,text:async()=>readFileSync(new URL('dist/volume-2.json',import.meta.url),'utf8').replace(/"of":"\w+"/,'"of":"0000000000"')});
 await assert.rejects(fresh.need(1500),e=>e.stale===true&&e instanceof SyntaxError);assert.ok(!fresh.here(1500));
+// Waiting: go at once if all is here, later if not, and not at all once the player has gone elsewhere.
+globalThis.fetch=async url=>({ok:true,text:async()=>readFileSync(new URL('dist/'+new URL(url).pathname.split('/').pop(),import.meta.url),'utf8')});
+const wait=await import('./dist/waiting.mjs?wait'),near=await import('./dist/volumes.mjs?wait'),said=[];let place='map',went=0;
+const {bring,bringTests,ahead:next}=wait.createWaiting({say:x=>said.push(x),where:()=>place});
+assert.equal(bring(1000,()=>went++),false);next(940);assert.equal(went,0);
+assert.equal(bring(1500,()=>went++),true);assert.equal(went,0);await near.need(1500);await new Promise(setImmediate);assert.equal(went,1);assert.equal(bring(1500,()=>went++),false);
+assert.equal(bring(2500,()=>went++),true);place='hq';await near.need(2500);await new Promise(setImmediate);assert.equal(went,1);
+next(2941);await new Promise(r=>setTimeout(r,300));assert.ok(near.here(3001)&&!near.here(4001));
+assert.ok(!wait.tests.size&&bringTests(()=>went++));await wait.openTests();await new Promise(setImmediate);assert.equal(went,2);assert.ok(wait.tests.size>900);assert.equal(bringTests(()=>0),false);
+assert.deepEqual(said,[]);
+const at0={volume:20,setId:'stamps-19',theaterId:150,bookVolume:3};
+assert.deepEqual(['map','album','set','showtime','storybook'].map(p=>wait.pageLevel(p,at0)),[1,1050,1000,1510,200]);assert.equal(wait.pageLevel('set',{...at0,setId:'medals'}),50);
 // 7. The start asks for what the save needs, and nothing for a new player.
 const page=readFileSync(new URL('dist/index.html',import.meta.url),'utf8'),script=/<script id="ahead">\n([\s\S]*?)<\/script>/.exec(page)[1];
 const ahead=(store,hash='')=>{
