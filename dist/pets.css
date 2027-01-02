@@ -97,9 +97,12 @@ html[data-theme=light] #app .fg-chip{background:#fff6e2;color:#2e1d2f;box-shadow
 
 /* ---- In play ---- */
 .one>i{background-size:100% 100%!important;background-position:0 0!important}
-/* Tack keeps to the frame. He is half on it, half off, and the pieces under him stay playable. */
-.board-shell>.pz-walk{position:absolute;z-index:6;left:22%;top:0;width:30px;height:30px;margin:-22px 0 0 -15px;pointer-events:none}#app .pz-walk .pet{display:block;width:100%;height:100%;margin:0}
-#app .pz-walk>button{position:absolute;left:-8px;right:-8px;top:-9px;height:22px;padding:0;border:0;background:none;pointer-events:auto}
+/* Tack walks along the top of the frame, feet on the edge and clear of the pieces. */
+.board-shell>.pz-walk{position:absolute;z-index:6;left:22%;bottom:calc(100% - 3px);width:36px;height:36px;margin-left:-18px}#app .pz-walk .pet{display:block;width:100%;height:100%;margin:0}
+#app .pz-walk>button{position:absolute;inset:-4px -5px 0;padding:0;border:0;background:none}
+@media(min-height:740px) and (max-aspect-ratio:1/1){#app .dk:has(.pz-walk) .pz-pal{display:none}}
+@media(max-height:739.9px),(min-aspect-ratio:1/1){.board-shell>.pz-walk{display:none}}
+:is(.pz-pal,.pz-by,.pz-trail)>.pet{filter:var(--ink-figure)}
 /* Everyone else sits in the strip between the board and the score, and is as tall as the gap. */
 #app .pz-pal{--size:56px;position:relative;z-index:3;flex:none;width:var(--size);height:24px;margin:0 2px 0 auto;padding:0;border:0;background:none;transform:translateX(var(--go,0));transition:transform .7s cubic-bezier(.4,0,.3,1)}
 .pz-pal~.dk-score{margin-left:0}.pz-pal::after{content:"";position:absolute;left:12%;right:12%;bottom:-3px;height:7px;border-radius:50%;background:#0e07134d;z-index:-1}
@@ -108,8 +111,8 @@ html[data-theme=light] #app .fg-chip{background:#fff6e2;color:#2e1d2f;box-shadow
 @media(max-height:800px){#app .pz-pal{--size:46px}}@media(max-height:700px){#app .pz-pal{--size:38px}}@media(max-height:620px){#app .pz-pal{--size:34px;height:20px}}
 @media(min-aspect-ratio:1/1){#app .pz-pal{--size:44px;height:44px;margin:0}}
 .pz-hi{position:absolute;z-index:8;right:8px;bottom:12px;width:max-content;max-width:min(270px,80%);margin:0;padding:10px 15px 8px;border-radius:14px;background:#fff8ea;color:#2e1d2f;box-shadow:0 4px 0 #cdb787,0 8px 14px #0e071380;font-size:16px;font-weight:800;line-height:1.25;text-align:center;text-wrap:balance;pointer-events:none}
-.pz-hi::after{content:"";position:absolute;left:var(--tip,50%);bottom:-11px;margin-left:-9px;border:9px solid #0000;border-top:12px solid #fff8ea;border-bottom:0;filter:drop-shadow(0 3px 0 #cdb787)}.board-shell:has(>.pz-walk)>.pz-hi::after{display:none}@media(min-aspect-ratio:1/1){.pz-hi::after{display:none}}
-.board-shell:has(>.pz-walk)>.pz-hi{bottom:auto;top:12px;right:auto;left:50%;translate:-50% 0}
+.pz-hi::after{content:"";position:absolute;left:var(--tip,50%);bottom:-11px;margin-left:-9px;border:9px solid #0000;border-top:12px solid #fff8ea;border-bottom:0;filter:drop-shadow(0 3px 0 #cdb787)}.pz-hi.top::after{display:none}@media(min-aspect-ratio:1/1){.pz-hi::after{display:none}}
+.pz-hi.top{bottom:auto;top:12px;right:auto;left:50%;translate:-50% 0}
 .dk-said:has(>.pz-print,>.pz-stamp,>.pz-by){position:relative}
 .pz-print{position:absolute;right:2px;top:calc(100% - 4px);width:60px;opacity:.55;transform:rotate(-14deg);pointer-events:none}
 .pz-by{position:absolute;z-index:2;right:-2px;bottom:-4px;width:58px;height:58px}#modal .pz-by .pet{display:block;width:100%;height:100%;margin:0}
@@ -134,7 +137,7 @@ html[data-theme=light] #app .fg-chip{background:#fff6e2;color:#2e1d2f;box-shadow
 @media(max-height:500px){.pz-stage{padding-top:44px}#app .pz-big{width:150px}.pz-stage::after{height:44px;left:30%;right:30%}}
 @media(max-width:350px){.pz-cards{gap:10px}.pz-card b{font-size:20px}#app .fg-chip{padding-inline:8px 11px;font-size:18px}}
 @media(prefers-reduced-motion:no-preference){
- html:not(.still) .board-shell>.pz-walk{animation:pz-lap 64s linear infinite}
+ html:not(.still) .board-shell>.pz-walk{animation:pz-lap 52s linear infinite}
  html:not(.still) body:not(.still) .pz-walk .pet.on>i{animation:pz-step .42s steps(2,jump-none) infinite alternate}
  html:not(.still) body:not(.still) .pz-stamp i{animation:pz-thud .22s 1.45s cubic-bezier(.3,1.6,.5,1) both}
  html:not(.still) body:not(.still) .pz-arm{animation:pz-arm 1.5s .7s ease-in-out both}
@@ -163,8 +166,8 @@ html[data-theme=light] #app .fg-chip{background:#fff6e2;color:#2e1d2f;box-shadow
 @keyframes pz-tuck{to{opacity:0;transform:translate(-50%,-70px) scale(.8)}}
 @keyframes fg-fold{to{opacity:0;transform:scale(.35) rotate(20deg)}}
 @keyframes fg-open{from{opacity:0;transform:scale(.2) rotate(-60deg)}}
-/* Once around: along the top, down the side, back along the bottom, up again, with a turn at each corner. */
-@keyframes pz-lap{0%{left:10px;top:0;transform:none}22%{left:calc(100% - 10px);top:0;transform:none}25%{left:100%;top:10px;transform:rotate(90deg) translateY(6px)}47%{left:100%;top:calc(100% - 10px);transform:rotate(90deg) translateY(6px)}50%{left:calc(100% - 10px);top:100%;transform:rotate(180deg) translateY(-14px)}72%{left:10px;top:100%;transform:rotate(180deg) translateY(-14px)}75%{left:0;top:calc(100% - 10px);transform:rotate(270deg) translateY(6px)}97%{left:0;top:10px;transform:rotate(270deg) translateY(6px)}100%{left:10px;top:0;transform:rotate(360deg)}}
+/* To the far corner, turn around, and back. */
+@keyframes pz-lap{0%,49%{scale:1}50%,99%{scale:-1 1}0%,100%{left:26px}49.5%{left:calc(100% - 26px)}}
 @keyframes pz-step{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
 @keyframes pz-thud{from{opacity:0;transform:rotate(-9deg) scale(1.7)}}
 @keyframes pz-arm{0%{opacity:1;transform:translateX(130px)}45%{opacity:1;transform:translate(0,-16px)}52%,62%{opacity:1;transform:none}99%{opacity:1}100%{opacity:0;transform:translate(130px,-10px)}}

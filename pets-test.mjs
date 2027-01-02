@@ -103,7 +103,7 @@ const adoptFree=(s,id)=>{s.pets.own[id]=0;lookOf(s,id)};
  for(const p of PETS){assert.ok(all.includes(p.kind)||p.price>200);adoptFree(s,p.id)}
  all=(all+petsPage(s)).replace(/data:image[^)]*/g,'');assert.doesNotMatch(all,/undefined|NaN|\bbuy\b|coming soon|\$|£|€|your Crumple|this is your|on duty|\brank\b|trained|\bjob\b|\bskill\b/i);
  for(let n=0;n<=PETS.length;n++){const t=base(200);for(const p of PETS.slice(0,n))adoptFree(t,p.id);for(const on of [null,...PETS.slice(0,n)]){if(on)bring(t,on.id);const html=petsPage(t);assert.equal((html.match(/class="pz-spot/g)||[]).length,n,'everyone at home is in the room once');assert.equal((html.match(/With you/g)||[]).length,on?1:0)}}
- bring(s,'tack');assert.match(boardWalk(s,{status:'playing'}),/^<span class="pz-walk">.*data-action="pet-hi"/);assert.equal(boardPal(s,{status:'playing'}),'');bring(s,'crumple');assert.equal(boardWalk(s,null),'');
+ bring(s,'tack');assert.match(boardWalk(s,{status:'playing'}),/^<span class="pz-walk">.*data-action="pet-hi"/);assert.match(boardPal(s,{status:'playing'}),/data-pet="tack"/,'a seat for short screens');bring(s,'crumple');assert.equal(boardWalk(s,null),'');
  delete s.schedule.open.pets;s.pets.own={};delete s.pets.on;assert.ok(!isOpen(s,'pets'));s.pets.own={crumple:0};prepPets(s);assert.ok(isOpen(s,'pets'),'an owner can always reach the pet');}
 // Quire only ever reads from a chapter that is finished, in one short line.
 for(const h of [11,154,500,1500])for(let n=0;n<160;n++){const line=WORDS.quire({highest:h},n),at=+line.match(/^From chapter (\d+): “.+”$/)[1];assert.ok(at*10<h||at===1);assert.ok(line.length<125&&!/undefined/.test(line),line)}

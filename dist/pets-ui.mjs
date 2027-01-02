@@ -17,18 +17,19 @@ export const mapTrail=s=>{const p=company(s);return p?'<span class="pz-trail'+(p
 const hi=p=>'data-action="pet-hi" aria-label="'+p.name+'. Say hello"';
 const mood=b=>b?.status==='won'?'glad':b?.status==='lost'?'startled':'idle';
 // It sits in the strip between the board and the score, where nothing else is.
-export const boardPal=(s,b)=>{const p=company(s);return p&&p.id!=='tack'?'<button class="pz-pal" '+hi(p)+'>'+figure(s,p.id,{pose:mood(b)})+'</button>':''};
-// Tack's habit: a slow lap of the board's frame instead, upside down and all. Only the half of him
-// that is off the board can be tapped.
+export const boardPal=(s,b)=>{const p=company(s);return p?'<button class="pz-pal" '+hi(p)+'>'+figure(s,p.id,{pose:mood(b)})+'</button>':''};
+// Tack's habit: back and forth along the top edge of the board. Where nothing is free above the board,
+// on short and sideways screens, pets.css gives him the seat in the strip instead.
 export const boardWalk=(s,b)=>{const p=company(s);return p?.id==='tack'?'<span class="pz-walk">'+figure(s,'tack',{pose:mood(b)})+'<button '+hi(p)+'></button></span>':''};
+const seatOf=root=>[...root.querySelectorAll('.pz-pal,.pz-walk')].find(x=>x.getClientRects().length);
 const MOODS={chain:['glad',1500],power:['trick',1600],strike:['startled',1400],tight:['startled',1800],close:['glad',3000],win:['glad',3000],lose:['startled',3000]};
 let calmer=0,hushed=0;
 const settle=(el,ms)=>{clearTimeout(calmer);calmer=setTimeout(()=>{if(el.isConnected)setPose(el,'idle')},ms)};
 const hop=(el,moving)=>{el.classList.remove('hop');if(moving){void el.offsetWidth;el.classList.add('hop')}};
 // What just happened on the board, told to whoever is watching.
 export function petReact(root,kind,{moving=true,x=0}={}){
- const el=root.querySelector(':is(.pz-pal,.pz-walk)>.pet');if(!el)return;
- if(kind==='move'){if(moving&&el.dataset.pet==='snippet')waddle(el.parentNode,x);return}
+ const el=seatOf(root)?.querySelector('.pet');if(!el)return;
+ if(kind==='move'){if(moving&&['snippet','tack'].includes(el.dataset.pet)&&el.parentNode.matches('.pz-pal'))waddle(el.parentNode,x);return}
  // Thunderclip's habit. Four in a row is a long chain.
  if(kind==='chain'&&x>3&&el.dataset.pet==='thunderclip')rumble(el.parentNode);
  const [pose,ms]=MOODS[kind];setPose(el,pose);hop(el,moving);settle(el,ms);
@@ -51,9 +52,9 @@ function waddle(pal,x){
 let last=-1;
 const lineOf=id=>{const lines=LINES[id];last=(last+1+Math.floor(Math.random()*(lines.length-1)))%lines.length;return lines[last]};
 function greet(s,root,moving){
- const p=company(s),seat=root.querySelector('.pz-pal,.pz-walk'),el=seat?.querySelector('.pet');if(!el)return;
+ const p=company(s),seat=seatOf(root),el=seat?.querySelector('.pet');if(!el)return;
  root.querySelector('.pz-hi')?.remove();clearTimeout(hushed);
- const say=document.createElement('p');say.className='pz-hi';say.setAttribute('role','status');say.textContent=lineOf(p.id);
+ const say=document.createElement('p');say.className='pz-hi'+(seat.matches('.pz-walk')?' top':'');say.setAttribute('role','status');say.textContent=lineOf(p.id);
  const shell=root.querySelector('#boardShell')||seat;shell.append(say);
  {const a=seat.getBoundingClientRect(),b=say.getBoundingClientRect();say.style.setProperty('--tip',Math.max(20,Math.min(b.width-20,a.left+a.width/2-b.left)).toFixed(0)+'px')}
  setPose(el,last%3?'ready':'trick');hop(el,moving);settle(el,3600);hushed=setTimeout(()=>say.remove(),3600);

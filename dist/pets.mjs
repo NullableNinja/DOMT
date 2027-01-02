@@ -15,7 +15,7 @@ const trips=s=>Object.values(s.benefits?.staff?.field||{}).reduce((a,b)=>a+b,0);
 export const PETS=[
  {id:'crumple',name:'Crumple',price:200,kind:'Hedgehog of rejected drafts',habit:'Finds an old joke after a win.',deed:{text:'Clear 5,000 pieces',unit:'pieces',of:5000,at:s=>s.stats?.clears||0}},
  {id:'snippet',name:'Snippet',price:200,kind:'Duckling of paper offcuts',habit:'Waddles after every move you make.',deed:{text:'Finish 4 weekly stories',unit:'weekly stories',of:4,at:stories}},
- {id:'tack',name:'Tack',price:200,kind:'Gecko of sticky notes',habit:'Walks around the edge of the board.',deed:{text:'Make 400 powers',unit:'powers',of:400,at:s=>s.stats?.made||0}},
+ {id:'tack',name:'Tack',price:200,kind:'Gecko of sticky notes',habit:'Walks along the edge of the board.',deed:{text:'Make 400 powers',unit:'powers',of:400,at:s=>s.stats?.made||0}},
  {id:'inkling',name:'Inkling',price:200,kind:'Baby octopus of spilled ink',habit:'Leaves a tiny print when you win.',deed:{text:'Finish 10 courier trips',unit:'courier trips',of:10,at:trips}},
  {id:'quire',name:'Quire',price:400,kind:'Stag of fine writing paper',habit:'Reads you a line from an old chapter when you win.',deed:{text:'Beat 25 bosses',unit:'bosses',of:25,at:s=>counts(s).bosses}},
  {id:'glimmer',name:'Glimmer',price:400,kind:'Anglerfish with a desk lamp',habit:'Leaves a light on beside the board.',deed:{text:'Get 3 stars on 250 levels',unit:'levels',of:250,at:perfect}},
