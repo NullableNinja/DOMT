@@ -268,8 +268,11 @@ function validate(s){
  return init(s);
 }
 // Boards from a later version lie on a shelf, see shelved.mjs. For a save the page opens, and for every file.
+// What only practice boards have: a race, a mix, a power to fire, coins to collect, and the sheet of a level somebody
+// drew. No file holds such a board, so it is no news there only.
+const TRIAL={goals:new Set([...GOALS,'race','mix','fire','coins']),shapes:{...SHAPE_BY_ID,drawn:true},recipes:{...RECIPE_BY_ID,drawn:true}};
 const WORDS={board:new Set((boardKeys+' tactic aims events changedHazards spare').split(' ')),tile:new Set(TILE.split(' ')),obstacle:new Set(OBSTACLE.split(' ')),tactic:new Set(TACTIC.split(' ')),
- goals:new Set(GOALS),twists:new Set(TWISTS),ways:new Set(WAYS),shapes:SHAPE_BY_ID,recipes:RECIPE_BY_ID,powers:POWERS,obstacles:OBSTACLES,folds:FOLDS,rules:conceptRules,
+ goals:new Set(GOALS),trial:TRIAL,twists:new Set(TWISTS),ways:new Set(WAYS),shapes:SHAPE_BY_ID,recipes:RECIPE_BY_ID,powers:POWERS,obstacles:OBSTACLES,folds:FOLDS,rules:conceptRules,
  length:CAMPAIGN_LENGTH,beyond:b=>b.goals.length!==1||isLate(b),bonus:BONUS,staff:COMP.length,bosses:BOSSES.length};
 const TOP=new Set(topKeys.split(' '));
 export const setAside=s=>shelve(s,{modes,keys:TOP,words:WORDS,ready:b=>here(b.level),fits:(b,mode)=>{try{board(structuredClone(b),mode);return true}catch{return false}}});
