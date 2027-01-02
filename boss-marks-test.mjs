@@ -89,6 +89,13 @@ function marked(level,phase=1){
  assert.equal(new Set(pick('row').map(row)).size,1);assert.equal(new Set(pick('column').map(col)).size,1);assert.equal(new Set(pick('diagonal').map(i=>row(i)+col(i))).size,1);
  assert.equal(new Set(pick('color').map(i=>s.tiles[i].c)).size,1)}
 
+// Every set can be answered when any free space can, also when that space is far from every corner.
+{const s=marked(20),n=s.n,free=s.tiles.flatMap((t,i)=>t?[i]:[]),off=(a,b)=>Math.abs(a%n-b%n)+Math.abs(Math.floor(a/n)-Math.floor(b/n));
+ for(const style of Object.keys(STYLES))for(const only of free){const a=chooseMarks(s,style,3,free,new Set([only]),1);assert.equal(new Set(a).size,3);assert.ok(a.includes(only),style+' left out '+only)}
+ // The one that gives way goes to the nearest space of its own corner.
+ const ends=[0,n-1,n*(n-1),n*n-1],open=free.filter(i=>ends.every(e=>off(i,e)>4)),before=chooseMarks(s,'corners',3,free,new Set(),1),after=chooseMarks(s,'corners',3,free,new Set(open),1);
+ assert.ok(open.length>1);assert.deepEqual(after.slice(0,2),before.slice(0,2));assert.ok(open.includes(after[2]));assert.equal(off(after[2],before[2]),Math.min(...open.map(i=>off(i,before[2]))))}
+
 /* ---- Words ---- */
 const ids=new Set(BOSSES.map(b=>b.sprite));
 for(const id of ids)assert.ok(STYLES[styleOf(id)]);

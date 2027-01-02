@@ -8,7 +8,7 @@ level,kind,rules,moves,plays,win_percent,median_moves_left,left_share_percent,cl
 7,guided,,16,200,98.0,5,27.8,35.7,56.1
 8,guided,,9,200,98.0,4,36.4,36.2,31.0
 9,practice,crate,10,200,95.0,5,41.7,19.5,27.9
-10,boss,crate,8,768,94.3,2,20.0,95.2,35.3
+10,boss,crate,8,400,94.0,3,30.0,95.7,35.1
 11,opener,crate,14,300,95.0,5,31.3,31.2,47.3
 12,debut,bubble,14,300,93.3,5,31.3,26.8,48.6
 13,build,crate,14,300,89.7,4,25.0,42.8,50.0
@@ -18,7 +18,7 @@ level,kind,rules,moves,plays,win_percent,median_moves_left,left_share_percent,cl
 17,rest,bubble,13,300,94.0,4,26.7,42.2,47.4
 18,build,crate,11,300,89.7,4,30.8,35.3,35.9
 19,peak,bubble crate,17,300,78.7,3,15.8,51.3,69.3
-20,boss,bubble crate,9,768,86.3,3,27.3,55.5,41.5
+20,boss,bubble crate,9,400,84.5,3,27.3,54.1,41.4
 21,opener,,21,300,94.0,6,26.1,22.0,70.5
 22,build,crate,23,300,94.7,6,24.0,28.5,77.4
 23,build,crate,17,300,95.7,5,26.3,27.2,59.6
@@ -28,17 +28,17 @@ level,kind,rules,moves,plays,win_percent,median_moves_left,left_share_percent,cl
 27,practice,cargo,21,300,91.3,6,26.1,19.7,72.4
 28,build,crate,23,300,89.0,6,24.0,27.7,73.4
 29,peak,bubble cargo,19,300,81.7,7,33.3,19.2,62.3
-30,boss,crate tape,12,768,89.1,3,21.4,51.2,50.7
+30,boss,crate tape,12,400,89.5,3,21.4,51.1,50.9
 31,opener,,17,300,96.3,6,31.6,20.1,57.9
 32,build,bubble,20,300,94.0,5,22.7,28.7,68.1
 33,build,cargo,18,300,80.3,8,40.0,18.3,58.0
 34,build,bubble,21,300,94.7,6,26.1,28.9,73.0
-35,peak,crate cargo,13,300,82.0,6,40.0,24.0,48.1
+35,peak,crate cargo,15,300,87.0,7,41.2,13.4,48.1
 36,build,crate,28,300,93.7,7,23.3,17.8,101.8
 37,rest,,14,300,98.0,5,31.3,27.6,47.3
 38,build,cargo,22,300,91.7,6,25.0,23.3,79.1
 39,peak,crate bubble,23,300,92.3,6,24.0,28.5,78.6
-40,boss,crate bubble,11,768,86.1,3,23.1,66.1,50.0
+40,boss,crate bubble,11,400,86.3,3,23.1,67.5,50.3
 41,opener,,14,300,91.7,4,25.0,46.2,51.1
 42,debut,tape,20,300,92.3,7,31.8,17.0,67.4
 43,practice,tape,16,300,91.7,5,27.8,27.3,54.2
@@ -48,7 +48,7 @@ level,kind,rules,moves,plays,win_percent,median_moves_left,left_share_percent,cl
 47,rest,bubble,17,200,92.5,6,31.6,28.6,58.8
 48,build,cargo,16,200,87.5,4,22.2,39.4,60.3
 49,peak,crate cargo,19,300,81.7,6,28.6,23.7,63.0
-50,boss,bubble crate,14,768,85.4,4,25.0,46.5,59.3
+50,boss,bubble crate,14,400,85.8,4,25.0,46.1,59.2
 51,opener,,18,200,95.5,6,30.0,25.7,59.8
 52,build,tape,16,300,89.7,5,27.8,36.8,55.4
 53,build,cargo,14,300,82.0,7,43.8,19.5,40.1
@@ -78,7 +78,7 @@ level,kind,rules,moves,plays,win_percent,median_moves_left,left_share_percent,cl
 77,rest,bubble,17,300,92.7,6,31.6,24.5,56.2
 78,build,tape,21,200,88.5,5,21.7,32.2,73.8
 79,peak,bubble cargo,16,300,64.7,4,22.2,41.8,65.3
-80,boss,tape bubble,12,768,85.5,2,14.3,67.9,55.3
+80,boss,tape bubble,12,400,86.0,2,14.3,70.6,55.8
 81,opener,,14,200,93.5,4,25.0,46.0,52.5
 82,build,crate,21,400,91.0,6,26.1,27.2,71.2
 83,build,mailbox cargo,17,200,86.5,5,26.3,38.7,64.0
@@ -158,7 +158,7 @@ level,kind,rules,moves,plays,win_percent,median_moves_left,left_share_percent,cl
 157,rest,,13,200,94.0,4,26.7,42.6,49.9
 158,build,tape ink cargo,17,200,83.5,4,21.1,47.3,69.9
 159,peak,tape crate ink,18,200,68.0,3,15.0,66.2,76.7
-160,boss,slime crate tape,9,768,76.3,2,18.2,82.8,45.2
+160,boss,slime crate tape,9,400,75.5,2,18.2,80.5,45.2
 161,opener,copier,17,200,94.0,4,21.1,34.6,58.2
 162,build,bubble mailbox,24,200,81.5,5,19.2,31.9,91.7
 163,build,ink copier,14,200,84.5,3,18.8,56.2,59.1
@@ -168,7 +168,7 @@ level,kind,rules,moves,plays,win_percent,median_moves_left,left_share_percent,cl
 167,rest,copier,17,200,93.5,5,26.3,33.7,62.1
 168,build,ink mailbox bubble,18,200,79.0,4,20.0,43.7,67.3
 169,peak,ink bubble mailbox,25,300,62.0,3,11.1,54.3,107.3
-170,boss,copier bubble ink,17,400,79.8,3,15.8,50.5,70.8
+170,boss,copier bubble ink,17,400,80.3,4,21.1,49.2,70.7
 171,opener,bubble,19,200,91.0,6,28.6,20.9,62.3
 172,debut,seams,10,200,93.0,3,25.0,60.2,39.6
 173,practice,seams,16,200,88.5,4,22.2,46.3,63.3
@@ -268,7 +268,7 @@ level,kind,rules,moves,plays,win_percent,median_moves_left,left_share_percent,cl
 267,rest,copier,16,200,97.5,5,27.8,36.9,53.3
 268,build,slime tape seams,16,300,88.3,6,33.3,26.4,55.2
 269,peak,slime copier seams,13,200,72.0,2,13.3,66.0,57.1
-270,boss,tape slime seams,20,400,79.0,4,18.2,42.4,81.2
+270,boss,tape slime seams,20,400,79.0,4,18.2,42.1,81.0
 271,opener,copier,14,200,89.5,4,25.0,42.5,53.6
 272,debut,current,11,200,91.5,4,30.8,48.1,51.2
 273,practice,current,10,200,94.0,3,25.0,56.9,43.7
@@ -299,703 +299,703 @@ level,kind,rules,moves,plays,win_percent,median_moves_left,left_share_percent,cl
 298,show,safe ink frost crate current,28,200,86.0,7,23.3,22.1,115.0
 299,peak,frost ink current,9,300,59.3,2,18.2,84.3,49.3
 300,boss,safe crate frost,17,400,81.3,4,21.1,42.8,83.3
-301,opener,memo,24,200,92.5,7,26.9,20.0,90.4
-302,build,ink current,20,200,80.0,4,18.2,43.1,89.9
-303,build,ribbon spotlight cargo,17,200,83.5,4,21.1,37.7,66.9
-304,build,mailbox portals,12,200,91.0,3,21.4,51.1,57.3
-305,build,tape copier seams,31,200,77.5,6,18.2,28.4,109.8
-306,build,crate foil cabinet,21,200,75.0,4,17.4,49.3,79.2
-307,rest,,14,200,96.5,5,31.3,32.6,50.5
-308,build,safe frost wind,28,200,80.0,5,16.7,33.8,106.5
-309,peak,cache memo flap restore,12,600,65.0,4,28.6,40.8,60.3
-310,boss,ink bubble slime wind,14,400,85.5,4,25.0,49.1,62.4
-311,opener,current,17,200,94.0,4,21.1,38.8,70.2
-312,build,spotlight slime,19,200,85.5,4,19.0,40.4,74.6
-313,build,ribbon copier wind,23,200,87.5,5,20.0,35.4,83.3
-314,debut,envelope,13,200,94.0,5,33.3,33.0,44.6
-315,practice,envelope portals,13,200,92.0,3,20.0,50.0,48.7
-316,practice,envelope mailbox,14,200,92.0,5,31.3,28.8,48.6
-317,rest,memo,16,200,90.5,5,27.8,33.7,77.6
-318,practice,envelope cargo,10,200,89.5,4,33.3,41.9,36.3
-319,peak,cabinet foil safe seams,21,200,63.5,4,17.4,44.9,99.0
-320,boss,cache current crate seams,14,400,74.3,3,18.8,64.3,76.9
-321,opener,crate,13,600,89.8,5,33.3,35.8,46.5
-322,build,tape flap,19,200,80.0,4,19.0,45.6,76.2
-323,build,slime envelope flap,20,200,73.5,4,18.2,40.8,76.3
-324,build,frost spotlight,18,200,81.0,4,20.0,44.4,71.3
-325,build,ink bubble restore,11,200,83.5,3,23.1,74.9,45.5
-326,hard,ribbon mailbox copier portals,25,200,65.0,4,14.8,43.1,101.4
-327,rest,crate,15,200,92.0,4,23.5,38.0,54.5
-328,build,cache memo wind,29,200,79.0,7,22.6,22.2,117.2
-329,peak,tape foil seams current,21,200,67.0,3,13.0,56.0,100.5
-330,boss,safe slime tape,15,400,75.0,4,23.5,46.3,77.2
-331,opener,cabinet,26,200,95.0,9,32.1,15.8,73.4
-332,build,bubble cargo,15,600,77.7,4,23.5,38.2,58.3
-333,build,mailbox spotlight copier,15,200,81.0,4,23.5,46.3,65.0
-334,debut,payroll,14,200,93.0,5,31.3,31.7,49.8
-335,practice,ink payroll,17,200,90.5,5,26.3,28.2,56.8
-336,practice,envelope payroll,15,200,93.5,5,29.4,20.9,50.1
-337,rest,,15,200,91.0,4,23.5,46.2,56.8
-338,practice,payroll flap,18,200,91.0,6,30.0,22.5,61.0
-339,peak,frost cache current restore,13,200,69.5,2,13.3,59.7,71.8
-340,boss,crate memo ribbon frost,17,400,84.0,5,26.3,35.7,79.4
-341,opener,tape,17,200,90.0,5,26.3,22.8,58.7
-342,build,ribbon wind,13,200,84.0,3,20.0,62.5,56.0
-343,build,bubble copier portals,28,200,80.0,6,20.0,23.1,106.9
-344,build,foil safe,21,200,84.5,5,21.7,37.3,89.2
-345,build,mailbox seams cargo,28,600,77.5,11,36.7,12.3,95.3
-346,build,slime cabinet ink,17,200,85.0,4,21.1,49.4,66.5
-347,rest,spotlight,23,200,88.5,7,28.0,24.3,85.6
-348,show,memo cache tape frost crate flap,27,200,80.5,7,24.1,19.9,100.5
-349,peak,bubble payroll current restore,19,200,68.5,2,9.5,67.9,101.2
-350,boss,ink wind ribbon,22,400,82.5,7,29.2,19.1,78.8
-351,opener,envelope,21,200,87.5,6,26.1,30.3,71.7
-352,build,safe copier,24,200,85.0,5,19.2,35.3,98.2
-353,build,ribbon mailbox cargo,28,200,78.5,6,20.0,29.3,108.1
-354,debut,corrugated,26,200,88.5,6,21.4,23.2,92.7
-355,practice,corrugated portals,13,200,88.5,4,26.7,42.9,62.3
-356,practice,corrugated memo,15,200,94.0,5,29.4,32.4,59.0
-357,rest,cache,14,200,94.5,5,31.3,32.3,51.4
-358,practice,corrugated seams,17,200,92.0,6,31.6,27.2,57.0
-359,peak,foil spotlight payroll slime,28,200,67.0,4,13.3,44.0,105.4
-360,boss,crate ink tape,18,400,85.8,4,20.0,39.4,68.4
-361,opener,bubble,16,200,94.5,6,33.3,28.0,55.1
-362,build,tape current,13,200,74.0,2,13.3,70.3,67.4
-363,build,cache foil corrugated,20,200,81.5,4,18.2,38.7,78.4
-364,build,frost restore,13,200,80.5,3,20.0,56.5,51.8
-365,build,crate corrugated,32,200,80.5,6,17.6,29.8,110.8
-366,build,mailbox cabinet flap,20,200,90.0,5,22.7,36.7,76.3
-367,rest,,16,200,91.5,5,27.8,36.1,58.4
-368,build,ribbon safe wind,23,600,89.2,5,20.0,28.8,97.7
-369,peak,envelope copier seams portals,19,200,68.0,3,14.3,50.7,79.2
-370,boss,slime spotlight crate seams,14,400,88.0,4,25.0,40.6,59.5
-371,opener,memo,26,200,94.0,6,21.4,19.7,93.4
-372,build,payroll cargo,24,200,73.5,5,19.2,25.2,92.0
-373,build,cache crate foil,27,200,82.0,5,17.2,30.5,97.1
-374,debut,pod cargo,21,200,91.0,8,34.8,18.1,69.4
-375,practice,pod cargo ink,22,200,94.0,6,25.0,21.3,74.6
-376,hard,tape bubble mailbox current,21,600,55.7,3,13.0,62.3,99.8
-377,practice,corrugated pod cargo,11,200,89.0,4,30.8,47.2,41.0
-378,practice,frost pod cargo,23,600,91.7,10,40.0,10.4,67.5
-379,peak,copier cabinet safe restore,11,200,65.5,2,15.4,71.8,62.9
-380,boss,slime memo ink wind,13,400,80.0,3,20.0,61.9,73.4
-381,opener,wind,18,200,88.5,5,25.0,31.1,64.0
-382,build,envelope flap,18,200,83.5,4,20.0,41.9,70.1
-383,build,ribbon payroll seams,17,200,78.5,3,15.8,50.3,70.3
-384,build,crate portals,26,200,90.5,6,21.4,30.9,97.5
-385,build,cache spotlight foil,29,200,84.0,6,19.4,28.0,101.4
-386,build,bubble copier mailbox,16,200,81.0,3,16.7,53.1,63.4
-387,rest,safe,10,200,90.5,3,25.0,53.0,49.9
-388,build,tape ink current,21,200,81.5,4,17.4,42.9,95.8
-389,peak,corrugated memo pod cargo,22,600,73.8,5,20.8,34.5,96.7
-390,boss,payroll wind tape,17,400,76.0,4,21.1,40.5,71.6
-391,opener,slime,29,200,91.5,10,32.3,10.9,87.3
-392,build,cabinet envelope,21,200,78.0,5,21.7,31.4,78.0
-393,build,frost ribbon restore,20,200,83.0,4,18.2,39.2,75.8
-394,debut,glue,17,200,89.0,4,21.1,45.5,65.4
-395,practice,bubble glue,23,200,92.5,7,28.0,22.2,79.7
-396,practice,glue crate,19,200,93.5,5,23.8,28.3,70.3
-397,practice,glue flap,19,200,93.0,5,23.8,28.0,66.5
-398,show,safe spotlight mailbox ink cache seams,27,200,79.0,4,13.8,46.2,116.6
-399,peak,crate glue cargo,23,200,60.0,4,16.0,36.7,98.5
-400,boss,copier portals frost glue,13,400,79.8,3,20.0,58.6,62.9
-401,opener,tape memo,22,200,89.0,6,25.0,24.2,86.3
-402,build,payroll current,12,200,88.0,3,21.4,52.8,62.7
-403,build,foil pod cargo,23,200,73.5,5,20.0,41.5,94.6
-404,build,bubble ribbon,21,200,78.0,4,17.4,37.8,85.7
-405,build,slime cabinet corrugated,15,600,82.5,4,23.5,46.9,60.4
-406,build,mailbox frost wind,17,600,82.5,4,21.1,34.3,67.8
-407,rest,spotlight,18,200,86.5,4,20.0,35.8,69.0
-408,build,envelope safe restore,15,200,77.5,4,23.5,48.4,71.7
-409,peak,ink cache crate copier,29,200,66.5,5,16.1,36.1,113.7
-410,boss,seams portals bubble wind,21,400,79.8,4,17.4,42.3,87.3
-411,opener,payroll flap,25,600,91.2,7,25.9,17.6,79.8
-412,build,bubble memo,26,200,79.5,6,21.4,22.6,107.8
-413,build,glue slime cargo,22,200,80.0,6,25.0,26.3,80.3
-414,debut,carbon,14,200,92.5,5,31.3,26.5,48.8
-415,practice,carbon current,14,200,89.5,4,25.0,38.5,68.5
-416,practice,carbon tape,17,200,89.5,5,26.3,29.6,61.5
-417,rest,mailbox,14,200,95.0,5,31.3,33.7,52.5
-418,practice,carbon foil,15,200,93.0,4,23.5,39.2,54.1
-419,peak,cabinet frost safe wind,19,200,63.0,3,14.3,54.8,96.7
-420,boss,crate cache tape,18,400,89.8,5,25.0,33.4,72.3
-421,opener,pod cargo,15,200,88.0,4,23.5,38.1,57.6
-422,build,ribbon spotlight,19,200,84.0,4,19.0,37.5,74.9
-423,build,payroll carbon,23,200,89.0,5,20.0,28.7,88.9
-424,build,corrugated ink,20,200,81.5,5,22.7,37.4,75.5
-425,build,envelope memo copier,22,200,86.0,5,20.8,34.3,91.0
-426,hard,glue bubble flap restore,8,200,57.5,1,10.0,95.7,38.6
-427,rest,,12,200,93.5,4,28.6,40.1,45.8
-428,build,cache seams current,12,200,76.5,3,21.4,62.7,57.3
-429,peak,tape slime mailbox portals,19,200,62.5,3,14.3,51.2,88.3
-430,boss,safe crate ink wind,15,400,86.0,4,23.5,40.1,73.7
-431,opener,ribbon wind,20,200,98.0,5,22.7,29.1,69.4
-432,build,spotlight payroll,22,200,83.0,5,20.8,35.5,80.7
-433,build,cabinet frost foil,21,200,79.5,4,17.4,39.6,85.6
-434,debut,laminate,15,200,95.5,6,35.3,25.1,51.9
-435,practice,laminate cargo,18,200,92.0,6,30.0,22.8,61.5
-436,practice,laminate carbon,14,200,89.0,5,31.3,34.8,50.8
-437,rest,memo,21,200,92.5,7,30.4,18.4,86.1
-438,practice,laminate ink,18,200,93.0,6,30.0,18.8,58.6
-439,peak,slime laminate,20,200,66.5,3,13.6,54.1,84.6
-440,boss,crate safe glue frost,20,400,78.8,4,18.2,44.8,87.2
-441,opener,pod cargo,15,200,86.5,6,35.3,21.4,51.2
-442,build,corrugated envelope,25,200,84.5,5,18.5,37.3,88.4
-443,build,bubble laminate slime,33,200,80.0,7,20.0,20.0,115.4
-444,build,copier cache,11,200,87.5,2,15.4,68.6,46.3
-445,build,cache foil laminate,23,200,74.5,6,24.0,26.2,89.3
-446,build,mailbox flap restore,6,200,73.0,2,25.0,83.6,29.6
-447,rest,spotlight,24,200,93.0,7,26.9,20.4,83.3
-448,show,frost ribbon tape payroll portals wind,24,200,78.0,6,23.1,32.1,88.7
-449,peak,cabinet glue seams current,18,200,70.5,3,15.0,62.4,89.6
-450,boss,memo carbon ribbon glue,17,400,87.5,6,31.6,26.6,76.7
-451,opener,crate cargo,18,200,86.0,6,30.0,28.5,63.6
-452,build,ink envelope,17,200,84.0,4,21.1,44.0,67.2
-453,build,pod cargo safe,11,200,84.5,3,23.1,63.3,53.4
-454,debut,paperwork,18,200,92.5,5,25.0,30.3,64.4
-455,practice,copier paperwork,13,200,94.5,4,26.7,49.2,48.7
-456,practice,paperwork bubble,12,200,87.0,4,28.6,43.7,44.3
-457,rest,,20,200,95.0,6,27.3,21.6,63.2
-458,practice,mailbox paperwork,11,200,85.0,4,30.8,47.6,42.9
-459,peak,paperwork ribbon tape,22,200,68.5,3,12.5,58.4,85.8
-460,boss,cache portals tape,16,400,87.8,4,22.2,39.9,68.3
-461,opener,frost slime,20,200,97.0,7,31.8,16.5,60.4
-462,build,corrugated flap,28,200,74.5,6,20.0,30.2,102.5
-463,build,foil spotlight restore,18,200,89.5,5,25.0,40.2,67.9
-464,build,laminate payroll,22,200,80.0,5,20.8,28.1,88.6
-465,build,memo cabinet wind,17,200,81.5,4,21.1,49.1,79.4
-466,build,glue carbon safe,18,200,80.5,4,20.0,43.5,85.0
-467,rest,crate,19,200,92.0,5,23.8,27.7,64.5
-468,build,envelope ink current,12,200,81.5,3,21.4,64.4,62.7
-469,peak,bubble pod cargo seams,27,600,65.0,7,24.1,22.8,106.3
-470,boss,cache mailbox crate seams,16,400,77.5,3,16.7,54.2,71.9
-471,opener,copier paperwork,22,200,91.5,6,25.0,27.9,70.4
-472,build,slime tape,17,200,84.5,4,21.1,38.5,62.7
-473,build,ribbon foil flap,27,200,78.5,5,17.2,32.5,101.6
-474,debut,lanyard,17,200,90.5,5,26.3,39.8,63.1
-475,practice,lanyard memo,24,200,94.5,7,26.9,18.5,84.1
-476,hard,payroll crate spotlight portals,12,200,64.0,2,14.3,68.0,66.0
-477,practice,cabinet lanyard,23,200,93.0,7,28.0,16.7,69.8
-478,practice,lanyard safe,15,200,93.0,6,35.3,19.9,55.8
-479,peak,lanyard memo mailbox cargo,20,200,60.5,3,13.6,57.9,99.1
-480,boss,carbon copier ink wind,15,400,72.0,3,17.6,67.0,70.5
-481,opener,corrugated restore,14,200,90.0,4,25.0,37.2,52.0
-482,build,frost wind,28,200,73.5,6,20.0,23.8,104.6
-483,build,memo lanyard seams,21,600,86.5,6,26.1,24.7,87.6
-484,build,cache current,11,200,80.5,2,15.4,72.7,60.3
-485,build,bubble glue envelope,28,200,88.0,6,20.0,26.1,99.2
-486,build,laminate slime ink,20,200,78.0,4,18.2,37.8,81.2
-487,rest,,13,200,95.0,4,26.7,46.8,45.8
-488,build,paperwork pod cargo,20,600,80.5,5,22.7,32.9,75.7
-489,peak,crate spotlight tape foil,22,200,67.5,4,16.7,45.9,87.1
-490,boss,carbon mailbox tape,13,400,76.5,3,20.0,64.7,60.8
-491,opener,ribbon portals,21,200,95.0,7,30.4,16.8,79.3
-492,build,payroll flap,14,200,79.5,3,18.8,64.8,57.2
-493,build,corrugated safe seams,15,200,80.5,4,23.5,42.9,71.9
-494,debut,press ink,14,200,95.5,4,25.0,40.3,51.9
-495,practice,press ink cabinet,18,200,87.5,5,25.0,36.0,68.1
-496,practice,press ink frost,13,200,93.5,4,26.7,36.9,49.0
-497,practice,press ink copier,21,200,95.5,7,30.4,16.8,67.3
-498,show,cache envelope bubble memo crate restore,13,600,74.0,3,20.0,51.8,60.5
-499,peak,crate ink press,32,200,68.5,5,14.7,38.7,118.8
-500,boss,current wind ribbon glue,14,400,82.3,3,18.8,58.7,72.7
-501,opener,lanyard slime,23,200,95.0,6,24.0,31.1,77.0
-502,build,foil glue,18,200,82.5,4,20.0,38.2,67.0
-503,build,tape paperwork laminate,14,200,77.5,3,18.8,51.0,56.9
-504,build,spotlight mailbox,23,200,74.5,5,20.0,36.2,88.2
-505,build,carbon ribbon cargo,22,200,80.5,5,20.8,37.9,82.5
-506,build,payroll pod cargo,17,200,89.0,3,15.8,52.2,66.3
-507,rest,safe,16,200,94.0,6,33.3,20.2,64.8
-508,build,corrugated seams portals,23,200,78.0,5,20.0,37.2,99.2
-509,peak,frost memo envelope flap,27,200,63.0,5,17.2,33.3,115.3
-510,boss,bubble cache ink wind,14,400,73.8,2,12.5,67.8,66.4
-511,opener,cabinet copier,13,200,89.5,4,26.7,40.8,47.0
-512,build,current restore,13,200,88.5,3,20.0,55.4,64.2
-513,debut,archivebox,18,200,89.0,7,35.0,22.5,59.9
-514,practice,crate archivebox,23,200,92.5,8,32.0,16.2,74.8
-515,practice,archivebox wind,19,200,91.0,5,23.8,26.4,68.0
-516,build,ink tape slime,14,200,81.5,4,25.0,44.8,55.0
-517,practice,glue archivebox,20,200,91.0,6,27.3,18.7,64.2
-518,build,paperwork mailbox lanyard,17,200,76.5,4,21.1,41.2,70.4
-519,peak,payroll foil press ink,20,200,71.5,3,13.6,53.8,86.4
-520,boss,spotlight carbon tape,16,400,83.5,4,22.2,47.6,73.0
-521,opener,pod cargo,22,200,89.0,7,29.2,16.3,73.9
-522,build,laminate safe,14,200,81.0,4,25.0,42.6,64.5
-523,build,ribbon memo seams,29,200,83.5,5,16.1,38.9,118.8
-524,build,cache flap,21,200,84.0,5,21.7,36.9,80.0
-525,build,corrugated bubble portals,13,200,80.0,3,20.0,56.3,54.4
-526,hard,copier crate frost cabinet,15,200,63.0,2,11.8,69.8,69.3
-527,rest,carbon,14,200,89.5,5,31.3,29.6,53.7
-528,build,slime envelope restore,17,200,76.0,3,15.8,50.7,68.0
-529,peak,memo cabinet bubble archivebox,30,600,69.0,6,18.8,26.8,115.5
-530,boss,mailbox current ink wind,16,400,82.0,4,22.2,47.0,80.3
-531,opener,glue wind,23,200,94.0,6,24.0,21.3,82.8
-532,build,tape foil,21,200,82.0,5,21.7,35.4,74.0
-533,build,paperwork payroll cargo,22,200,81.0,5,20.8,29.0,82.4
-534,debut,desk,18,200,94.5,6,30.0,20.6,61.0
-535,practice,desk lanyard,17,200,91.0,6,31.6,24.2,57.0
-536,practice,desk spotlight,17,200,93.5,5,26.3,29.9,59.4
-537,rest,safe,11,600,93.8,4,30.8,33.0,54.5
-538,practice,desk seams,17,200,93.5,5,26.3,28.9,59.3
-539,peak,laminate cache press ink,26,600,70.8,6,21.4,32.7,101.3
-540,boss,carbon crate glue frost,15,400,91.0,4,23.5,48.9,64.0
-541,opener,pod cargo,15,200,87.0,4,23.5,29.9,57.2
-542,build,copier portals,10,200,79.0,2,16.7,84.8,47.4
-543,build,slime envelope flap,29,200,79.5,7,22.6,21.4,97.3
-544,build,ribbon corrugated,18,200,76.0,4,20.0,41.4,68.2
-545,build,bubble archivebox frost,32,200,84.0,6,17.6,26.8,111.9
-546,build,memo current restore,12,200,78.0,3,21.4,53.2,75.5
-547,rest,,14,200,89.5,4,25.0,40.8,50.9
-548,show,glue payroll safe cabinet mailbox wind,26,200,81.0,6,21.4,24.1,101.8
-549,peak,glue memo desk bubble,20,600,68.5,4,18.2,41.1,93.5
-550,boss,spotlight seams paperwork glue,18,400,71.8,4,20.0,43.2,81.5
-551,opener,tape foil,29,200,98.0,9,29.0,13.8,87.0
-552,build,lanyard cache,27,200,77.5,5,17.2,31.6,98.6
-553,build,laminate slime paperwork,23,200,85.5,5,20.0,40.4,85.6
-554,debut,staple,19,200,93.5,5,23.8,25.1,66.1
-555,practice,staple crate,11,200,87.0,4,30.8,39.7,38.0
-556,practice,carbon staple,12,600,90.0,5,35.7,32.6,44.6
-557,rest,copier,11,200,93.0,3,23.1,60.8,45.7
-558,practice,staple ink,16,200,94.0,5,27.8,30.3,52.6
-559,peak,ribbon staple seams,25,600,65.3,4,14.8,49.2,93.5
-560,boss,spotlight portals tape,18,400,84.7,4,20.0,41.9,75.3
-561,opener,press ink,12,200,91.0,4,28.6,44.0,45.1
-562,build,safe cargo,19,200,74.5,5,23.8,40.3,76.3
-563,build,pod cargo corrugated,16,200,79.0,4,22.2,34.2,59.5
-564,build,archivebox flap,31,200,83.0,6,18.2,24.7,111.2
-565,build,frost mailbox payroll,18,200,74.5,4,20.0,46.3,74.0
-566,build,frost glue staple,23,600,83.8,7,28.0,18.7,79.9
-567,rest,bubble,14,200,92.0,5,31.3,31.5,51.0
-568,build,staple memo,25,200,85.5,7,25.9,23.4,91.9
-569,peak,envelope cabinet current wind,14,200,70.0,2,12.5,74.3,67.8
-570,boss,cache carbon crate seams,18,400,81.7,4,20.0,46.5,80.1
-571,opener,lanyard desk,15,200,86.0,5,29.4,27.9,51.0
-572,build,foil restore,20,200,90.0,5,22.7,33.3,74.6
-573,build,tape laminate paperwork,20,200,74.0,4,18.2,43.2,75.3
-574,debut,elementseal,18,200,91.5,6,30.0,18.0,60.7
-575,practice,elementseal crate,19,200,93.5,6,28.6,17.6,62.5
-576,hard,spotlight slime safe seams,18,200,50.0,3,15.0,56.0,86.5
-577,practice,elementseal copier,14,200,92.5,5,31.3,33.0,49.3
-578,practice,ink elementseal,11,200,90.0,4,30.8,40.6,40.0
-579,peak,payroll ribbon mailbox portals,20,200,67.0,3,13.6,53.7,85.4
-580,boss,bubble memo ink wind,13,400,76.0,3,20.0,63.5,73.5
-581,opener,archivebox corrugated,13,200,92.5,4,26.7,35.7,45.4
-582,build,pod cargo,21,200,73.0,4,17.4,38.4,83.4
-583,build,press ink flap,19,200,83.0,4,19.0,42.2,74.2
-584,build,glue carbon,19,200,83.0,5,23.8,37.3,70.3
-585,build,frost current wind,25,200,80.0,6,22.2,26.9,105.1
-586,build,paperwork staple cache,23,600,81.2,6,24.0,26.1,82.9
-587,rest,spotlight,11,200,88.5,4,30.8,47.5,42.5
-588,build,tape desk cabinet,18,200,74.5,4,20.0,49.7,73.8
-589,peak,crate envelope lanyard restore,20,200,69.5,3,13.6,54.7,81.7
-590,boss,safe copier tape,21,400,86.0,5,21.7,38.1,83.6
-591,opener,slime foil,25,200,96.5,7,25.9,22.8,79.9
-592,build,laminate portals,23,200,79.0,5,20.0,29.7,93.2
-593,build,elementseal mailbox seams,18,200,90.0,4,20.0,46.1,66.5
-594,debut,scorch,14,200,86.5,4,25.0,38.2,51.8
-595,practice,ribbon scorch,16,200,91.5,4,22.2,38.8,58.0
-596,practice,scorch flap,15,200,88.0,4,23.5,37.5,56.4
-597,practice,payroll scorch,13,200,91.5,4,26.7,39.9,48.7
-598,show,archivebox carbon pod cargo bubble memo,21,600,83.3,6,26.1,26.4,91.0
-599,peak,foil corrugated scorch,18,200,65.5,3,15.0,58.8,75.7
-600,boss,ink current scorch wind,12,400,73.0,2,14.3,80.8,70.0
-601,opener,press ink,26,200,95.5,8,28.6,12.0,81.1
-602,build,frost spotlight,13,200,80.0,3,20.0,52.5,56.0
-603,build,cabinet glue wind,12,200,74.5,3,21.4,53.7,52.1
-604,build,cache paperwork,20,200,77.0,4,18.2,37.7,74.1
-605,build,desk envelope restore,17,200,82.5,4,21.1,43.0,65.2
-606,build,crate safe staple,20,600,81.0,5,22.7,34.4,88.9
-607,rest,,13,200,93.5,3,20.0,51.9,48.7
-608,build,tape slime mailbox,22,200,80.0,5,20.8,33.1,79.8
-609,peak,memo lanyard seams,18,200,63.5,3,15.0,64.6,85.6
-610,boss,copier portals scorch wind,15,400,76.3,3,17.6,63.0,70.1
-611,opener,payroll cargo,15,200,86.5,5,29.4,26.0,54.6
-612,build,laminate bubble,12,200,73.5,2,14.3,70.7,53.5
-613,build,elementseal ribbon flap,30,200,80.0,6,18.8,25.6,105.5
-614,debut,wax,20,200,90.0,6,27.3,20.6,70.8
-615,practice,wax current,16,200,93.0,4,22.2,32.8,70.7
-616,practice,carbon wax,25,200,94.5,8,29.6,10.6,75.7
-617,rest,cache,25,200,94.0,6,22.2,23.9,88.5
-618,practice,wax spotlight,23,200,95.5,7,28.0,15.2,79.1
-619,peak,archivebox memo ink wax,18,200,72.0,3,15.0,51.4,79.5
-620,boss,safe wind crate seams,14,400,77.0,3,18.8,51.0,74.2
-621,opener,corrugated scorch,20,200,93.0,6,27.3,20.4,66.8
-622,build,glue foil,25,200,81.5,5,18.5,31.9,91.6
-623,build,wax ink paperwork,21,200,76.5,4,17.4,46.4,79.4
-624,build,pod cargo,22,200,81.0,5,20.8,34.6,81.6
-625,build,cabinet frost restore,20,200,77.5,4,18.2,44.5,80.7
-626,hard,crate slime press ink,17,200,54.0,3,15.8,54.6,73.1
-627,rest,mailbox,23,200,94.0,7,28.0,19.1,78.9
-628,build,envelope desk seams,30,200,86.5,7,21.9,19.7,98.2
-629,peak,ink wax laminate,27,600,66.0,6,20.7,29.3,103.0
-630,boss,bubble copier tape,13,400,79.8,3,20.0,60.8,60.5
-631,opener,payroll lanyard,14,200,94.0,4,25.0,33.0,51.2
-632,build,carbon staple,17,600,80.3,5,26.3,32.2,63.8
-633,build,tape ribbon paperwork,18,200,77.5,4,20.0,42.6,71.7
-634,debut,cocoon,12,600,92.2,4,28.6,42.0,44.7
-635,practice,cocoon portals,18,200,90.5,5,25.0,31.5,70.0
-636,practice,elementseal cocoon,21,200,94.0,8,34.8,19.1,67.6
-637,rest,,15,200,92.0,5,29.4,35.9,55.9
-638,practice,cocoon flap,12,200,96.5,4,28.6,44.0,43.6
-639,peak,cocoon crate pod cargo,23,600,65.3,5,20.0,38.5,93.7
-640,boss,cache current glue frost,10,400,78.5,2,16.7,91.7,56.4
-641,opener,spotlight safe,18,200,89.5,5,25.0,31.3,77.2
-642,build,memo wind,19,200,88.0,5,23.8,38.6,81.7
-643,build,glue staple frost,20,200,84.0,5,22.7,33.9,76.6
-644,build,foil archivebox,28,600,76.3,6,20.0,33.4,102.3
-645,build,cabinet mailbox corrugated,33,200,84.5,8,22.9,15.4,108.8
-646,build,slime laminate,15,600,79.7,4,23.5,49.4,60.0
-647,rest,copier,21,200,90.5,6,26.1,21.0,74.8
-648,show,envelope glue staple seams cargo,34,600,81.2,13,36.1,9.9,103.9
-649,peak,bubble scorch payroll restore,21,200,77.0,3,13.0,50.0,82.2
-650,boss,carbon portals ribbon glue,22,400,86.3,7,29.2,17.4,78.7
-651,opener,press ink,25,200,92.5,6,22.2,26.5,83.7
-652,build,wax desk,21,200,81.0,5,21.7,27.8,78.8
-653,debut,contract,14,200,93.0,4,25.0,39.8,51.2
-654,practice,contract lanyard,19,200,95.0,7,33.3,21.1,56.9
-655,practice,ribbon contract,16,200,88.5,5,27.8,28.8,57.1
-656,build,paperwork cache tape,13,600,83.2,3,20.0,50.9,56.6
-657,practice,contract safe,16,200,93.0,5,27.8,34.9,69.5
-658,build,memo contract lanyard,14,200,78.5,3,18.8,50.3,67.8
-659,peak,crate laminate elementseal current,17,200,73.5,3,15.8,55.8,85.8
-660,boss,spotlight wind tape,15,400,75.0,3,17.6,61.7,69.3
-661,opener,pod cargo,28,200,95.5,8,26.7,12.0,90.2
-662,build,cocoon flap,25,200,83.5,6,22.2,30.5,89.8
-663,build,foil scorch corrugated,11,200,77.5,3,23.1,55.5,46.7
-664,build,bubble mailbox,15,200,79.5,3,17.6,51.6,59.0
-665,build,copier frost slime,12,200,83.0,3,21.4,57.2,50.8
-666,build,payroll carbon,16,200,84.5,4,22.2,49.7,65.5
-667,rest,,17,200,86.0,5,26.3,37.2,66.6
-668,build,staple ribbon seams,22,200,77.0,5,20.8,27.9,87.3
-669,peak,envelope archivebox cabinet restore,19,200,71.5,3,14.3,50.3,77.3
-670,boss,ink portals crate seams,15,400,78.8,3,17.6,53.0,68.4
-671,opener,press ink,21,200,89.0,5,21.7,33.1,74.8
-672,build,cache glue,22,200,80.0,5,20.8,31.3,75.8
-673,build,crate safe,15,200,78.0,4,23.5,39.7,70.3
-674,debut,shutter,15,600,96.2,5,29.4,24.8,53.0
-675,practice,desk shutter,23,200,91.5,6,24.0,25.7,80.4
-676,hard,elementseal laminate memo tape,24,600,54.3,3,11.5,53.1,110.2
-677,practice,shutter wax,18,200,95.5,6,30.0,24.1,62.6
-678,practice,contract shutter,21,200,90.0,6,26.1,23.9,75.4
-679,peak,shutter corrugated ink,21,200,69.5,3,13.0,59.0,89.3
-680,boss,payroll spotlight ink wind,18,400,75.0,3,15.0,51.0,80.5
-681,opener,paperwork wind,29,200,90.5,7,22.6,20.4,95.5
-682,build,lanyard bubble,23,200,86.5,5,20.0,38.7,84.0
-683,build,cocoon mailbox current,21,200,85.5,5,21.7,37.4,89.1
-684,build,slime flap,28,200,79.5,5,16.7,29.6,101.1
-685,build,copier carbon cargo,13,200,83.5,3,20.0,55.7,56.6
-686,build,scorch foil ribbon,27,200,78.5,5,17.2,36.9,96.9
-687,rest,cache,17,200,94.5,5,26.3,30.2,60.6
-688,build,staple memo,26,200,84.0,6,21.4,28.6,100.9
-689,peak,pod cargo archivebox seams,26,600,63.2,6,21.4,29.3,103.5
-690,boss,safe portals tape,12,400,78.8,3,21.4,58.1,81.5
-691,opener,envelope frost,18,200,88.5,7,35.0,19.8,62.5
-692,build,glue restore,22,200,84.5,5,20.8,27.8,80.3
-693,build,crate press ink,14,200,82.5,3,18.8,58.2,56.8
-694,debut,vault,14,200,94.5,4,25.0,39.2,50.8
-695,practice,cabinet vault,12,200,92.5,5,35.7,38.9,42.6
-696,practice,laminate vault,13,200,90.0,4,26.7,48.9,50.9
-697,practice,tape vault,19,200,89.5,5,23.8,29.6,69.3
-698,show,elementseal slime press ink wind,23,200,77.5,5,20.0,34.8,88.9
-699,peak,vault spotlight desk safe,16,600,67.0,3,16.7,53.2,85.1
-700,boss,payroll mailbox wax glue,16,400,81.8,3,16.7,52.0,71.1
-701,opener,wax corrugated,27,200,91.5,7,24.1,18.0,86.8
-702,build,contract paperwork,22,200,87.5,5,20.8,33.7,81.0
-703,build,bubble carbon flap,25,200,90.0,6,22.2,24.4,88.3
-704,build,lanyard current,26,200,82.0,5,17.9,32.9,112.5
-705,build,memo shutter copier,20,200,80.0,5,22.7,33.8,92.9
-706,build,scorch foil cocoon,16,200,88.0,4,22.2,42.0,63.0
-707,rest,cache,11,200,89.0,3,23.1,51.1,45.9
-708,build,glue crate cargo,17,600,78.7,4,21.1,37.7,66.1
-709,peak,vault laminate cache safe,20,600,66.3,4,18.2,44.7,93.9
-710,boss,seams portals bubble wind,21,400,82.8,5,21.7,33.5,82.7
-711,opener,ribbon staple,22,200,92.0,6,25.0,22.8,75.7
-712,build,archivebox frost,25,200,81.0,6,22.2,27.2,88.5
-713,debut,shredder ribbon,14,200,92.0,3,18.8,50.0,54.1
-714,practice,shredder ribbon envelope,13,200,91.0,4,26.7,40.7,45.7
-715,practice,tape shredder ribbon,23,200,87.0,6,24.0,20.7,82.4
-716,build,payroll pod cargo,26,200,82.5,6,21.4,25.5,94.1
-717,practice,shredder ribbon restore,17,200,89.5,5,26.3,32.4,61.5
-718,build,spotlight cabinet elementseal,15,200,81.0,4,23.5,42.0,57.8
-719,peak,paperwork ink wax,27,200,76.0,4,13.8,42.1,101.1
-720,boss,slime wind tape,15,400,85.0,4,23.5,42.1,64.0
-721,opener,press ink,28,200,95.0,8,26.7,16.3,88.8
-722,build,desk mailbox,19,200,76.0,5,23.8,37.5,73.5
-723,build,corrugated foil cache,24,200,81.5,5,19.2,39.3,88.2
-724,build,copier lanyard,32,200,79.5,5,14.7,32.7,115.2
-725,build,carbon contract bubble,21,200,84.0,4,17.4,41.7,79.8
-726,hard,staple frost glue,19,200,57.5,3,14.3,62.6,85.5
-727,rest,,11,200,95.5,4,30.8,38.7,39.6
-728,build,lanyard memo seams,17,200,75.5,4,21.1,43.0,81.0
-729,peak,scorch crate shutter flap,25,600,72.3,4,14.8,37.8,98.8
-730,boss,safe current ink wind,10,400,72.5,2,16.7,79.0,69.7
-731,opener,laminate vault,27,200,92.0,7,24.1,20.7,90.0
-732,build,cocoon portals,18,200,79.5,4,20.0,46.5,72.7
-733,build,envelope payroll spotlight,28,200,73.5,5,16.7,34.0,102.3
-734,debut,crease,19,200,91.5,7,33.3,20.2,59.6
-735,practice,archivebox crease,22,200,89.0,7,29.2,19.1,73.3
-736,practice,crease tape,16,200,90.5,4,22.2,43.1,57.9
-737,rest,copier,14,200,96.0,4,25.0,38.5,50.9
-738,practice,crease cargo,21,600,88.2,8,34.8,13.8,66.8
-739,peak,ribbon crease slime,32,200,71.0,5,14.7,35.2,119.2
-740,boss,carbon mailbox glue frost,13,400,79.5,2,13.3,68.2,64.1
-741,opener,cache restore,14,200,93.0,5,31.3,33.3,48.3
-742,build,pod cargo,19,200,77.5,4,19.0,40.0,73.4
-743,build,laminate ink wax,14,200,77.5,4,25.0,47.1,57.4
-744,build,corrugated bubble,15,200,79.5,3,17.6,53.5,62.4
-745,build,shredder ribbon cabinet,21,200,85.0,5,21.7,37.6,78.0
-746,build,elementseal press ink,28,200,79.5,6,20.0,29.6,99.6
-747,rest,safe,21,200,96.0,7,30.4,18.8,82.3
-748,show,lanyard frost memo contract current,19,200,74.5,5,23.8,36.9,96.0
-749,peak,slime envelope flap,16,200,62.5,2,11.1,65.6,71.5
-750,boss,crate wind ribbon glue,19,400,80.5,5,23.8,31.7,75.7
-751,opener,desk paperwork,20,200,90.5,7,31.8,17.7,62.9
-752,build,foil shutter,22,200,82.5,5,20.8,38.2,90.8
-753,build,carbon payroll,22,200,85.5,6,25.0,24.6,82.8
-754,debut,clock,13,200,92.5,4,26.7,43.8,49.0
-755,practice,clock glue,21,600,88.3,6,26.1,24.2,74.9
-756,practice,clock seams,23,200,94.0,6,24.0,26.1,82.6
-757,rest,,14,200,93.0,4,25.0,36.0,49.9
-758,practice,clock scorch,15,200,95.5,5,29.4,31.9,52.6
-759,peak,lanyard spotlight clock current,14,200,65.0,2,12.5,74.6,74.4
-760,boss,mailbox portals tape,21,400,84.3,5,21.7,31.8,82.1
-761,opener,cocoon staple,20,200,87.0,6,27.3,23.0,67.8
-762,build,archivebox copier,13,200,82.0,3,20.0,65.9,54.3
-763,build,bubble clock contract,30,200,80.5,7,21.9,26.7,107.9
-764,build,tape vault,19,200,84.0,4,19.0,42.9,73.5
-765,build,laminate cache foil,30,200,76.5,5,15.6,34.6,112.1
-766,build,crate corrugated,18,200,78.5,4,20.0,40.1,70.0
-767,rest,safe,19,200,91.5,6,28.6,27.9,77.3
-768,build,memo staple,25,200,85.0,6,22.2,26.5,92.9
-769,peak,crease ink wax restore,23,200,76.0,4,16.0,41.4,95.6
-770,boss,payroll wind crate seams,18,400,76.0,3,15.0,55.6,80.2
-771,opener,pod cargo,24,200,93.0,8,30.8,9.1,72.3
-772,build,elementseal ribbon,31,600,83.3,7,21.2,20.0,103.5
-773,build,laminate slime,13,200,80.5,2,13.3,71.4,54.5
-774,debut,docket,20,200,93.5,6,27.3,28.9,68.3
-775,practice,frost docket,20,200,95.5,6,27.3,22.5,65.5
-776,hard,bubble memo glue desk,23,600,61.0,4,16.0,43.7,102.3
-777,practice,docket cabinet,17,200,95.5,6,31.6,21.5,57.6
-778,practice,docket flap,20,200,95.5,6,27.3,24.1,67.8
-779,peak,docket clock paperwork,12,200,66.5,2,14.3,75.9,53.5
-780,boss,spotlight carbon ink wind,16,400,77.5,3,16.7,57.7,74.9
-781,opener,press ink,37,200,89.0,9,23.1,14.0,115.6
-782,build,shredder ribbon,24,200,78.5,5,19.2,38.9,88.4
-783,build,shutter mailbox envelope,15,200,83.5,4,23.5,46.7,60.9
-784,build,copier seams,27,200,82.5,5,17.2,33.3,100.5
-785,build,lanyard scorch current,12,200,82.5,3,21.4,66.7,66.2
-786,build,corrugated foil cache,18,200,82.0,4,20.0,43.9,72.9
-787,rest,,15,200,94.0,4,23.5,35.6,52.4
-788,build,crate safe,16,600,81.0,4,22.2,39.5,74.3
-789,peak,payroll cocoon vault portals,18,600,70.5,3,15.0,56.0,81.3
-790,boss,slime wind tape,17,400,80.5,4,21.1,41.3,73.5
-791,opener,contract archivebox,35,200,95.5,10,27.0,13.6,110.6
-792,build,tape cargo,21,200,83.5,5,21.7,22.2,77.4
-793,build,glue frost staple,22,200,83.5,6,25.0,24.6,80.1
-794,debut,blackout ink,18,200,92.0,5,25.0,31.5,66.8
-795,practice,blackout ink wax,17,200,87.0,5,26.3,27.6,61.0
-796,practice,blackout ink restore,18,200,92.0,6,30.0,23.4,63.9
-797,practice,memo blackout ink,18,200,92.5,7,35.0,21.6,72.7
-798,show,ink bubble paperwork shredder ribbon,27,200,76.5,5,17.2,33.3,101.9
-799,peak,pod cargo crease laminate,19,600,67.2,4,19.0,44.7,80.3
-800,boss,carbon mailbox ribbon glue,14,400,81.8,3,18.8,52.0,63.9
-801,opener,spotlight elementseal,20,200,85.0,6,27.3,23.5,69.7
-802,build,clock desk,20,200,80.0,4,18.2,38.8,73.5
-803,build,ink memo blackout,25,200,78.5,6,22.2,29.9,105.8
-804,build,cabinet flap,24,200,79.0,4,15.4,40.5,93.2
-805,build,corrugated scorch foil,31,200,78.0,6,18.2,28.8,109.8
-806,build,shutter docket copier,16,200,78.0,3,16.7,55.8,67.5
-807,rest,cache,14,200,97.0,4,25.0,37.1,51.6
-808,build,crate seams current,14,200,79.0,3,18.8,51.9,68.1
-809,peak,tape copier blackout ink,26,200,72.5,4,14.3,49.0,101.2
-810,boss,safe blackout ink wind,17,400,76.8,4,21.1,42.7,78.3
-811,opener,press ink,14,200,88.5,4,25.0,36.7,49.5
-812,build,envelope portals,22,200,83.5,5,20.8,34.7,80.0
-813,build,payroll vault wind,30,200,74.0,6,18.8,25.0,106.3
-814,debut,colorlock,12,200,87.0,4,28.6,31.6,44.1
-815,practice,contract colorlock,13,200,95.5,5,33.3,37.2,44.1
-816,practice,colorlock slime,15,200,89.0,4,23.5,40.4,55.2
-817,rest,,13,200,92.5,5,33.3,36.8,46.6
-818,practice,colorlock lanyard,12,200,86.5,4,28.6,45.7,44.9
-819,peak,glue archivebox cocoon bubble,22,200,67.0,4,16.7,47.0,89.9
-820,boss,carbon memo tape,15,400,82.0,4,23.5,43.0,72.9
-821,opener,staple wax,16,200,90.0,5,27.8,28.9,53.5
-822,build,frost spotlight,25,200,75.5,6,22.2,22.5,92.4
-823,build,elementseal colorlock,18,200,83.5,4,20.0,37.7,69.6
-824,build,shredder ribbon,17,200,77.5,4,21.1,43.2,66.0
-825,build,envelope colorlock corrugated,23,200,78.5,6,24.0,26.1,79.4
-826,hard,laminate cache foil,18,200,62.5,3,15.0,56.8,76.9
-827,rest,mailbox,24,200,88.0,6,23.1,33.0,86.9
-828,build,crate glue cargo,16,200,73.5,4,22.2,35.4,61.7
-829,peak,spotlight desk vault safe,25,200,64.0,4,14.8,39.8,102.4
-830,boss,copier current ink wind,14,400,84.3,2,12.5,72.7,77.2
-831,opener,paperwork crease,30,200,92.0,9,28.1,12.0,87.2
-832,build,pod cargo,17,200,81.5,4,21.1,41.7,67.0
-833,build,docket clock restore,19,200,77.5,4,19.0,45.2,71.0
-834,build,cabinet flap,20,200,83.0,4,18.2,41.0,78.2
-835,build,shutter scorch wind,26,200,78.0,6,21.4,26.3,100.0
-836,build,memo lanyard seams,22,200,80.5,5,20.8,29.2,90.8
-837,rest,payroll,29,200,93.5,9,29.0,15.5,92.7
-838,build,crate ink press,23,200,84.0,5,20.0,32.1,86.2
-839,peak,laminate bubble slime,19,200,61.0,3,14.3,58.2,82.4
-840,boss,carbon portals glue frost,14,400,77.5,3,18.8,59.4,67.4
-841,opener,tape contract,18,600,91.5,7,35.0,21.3,59.0
-842,debut,receipt,11,200,87.5,4,30.8,36.6,42.2
-843,practice,receipt frost,14,200,92.0,5,31.3,28.3,46.9
-844,practice,receipt staple,15,200,89.0,6,35.3,27.0,51.6
-845,build,archivebox blackout ink,27,200,79.5,6,20.7,24.5,95.5
-846,practice,receipt cocoon,16,200,90.5,5,27.8,35.9,57.8
-847,rest,,11,200,93.0,3,23.1,51.1,41.1
-848,show,ink paperwork shredder ribbon copier restore,17,200,80.5,4,21.1,46.0,71.1
-849,peak,envelope cache safe wax,17,200,68.5,3,15.8,56.2,76.8
-850,boss,spotlight current frost glue,14,400,79.0,3,18.8,65.5,75.3
-851,opener,elementseal mailbox,19,200,92.5,5,23.8,30.8,67.1
-852,build,corrugated colorlock,24,200,82.5,4,15.4,48.5,91.7
-853,build,receipt ink payroll,18,200,81.5,4,20.0,47.2,70.7
-854,build,desk vault,18,600,84.7,5,25.0,33.1,68.4
-855,build,lanyard receipt mailbox,18,200,86.0,4,20.0,44.8,73.5
-856,build,glue foil cargo,35,600,79.0,12,32.4,12.2,112.5
-857,rest,crate,10,600,91.2,4,33.3,45.3,37.3
-858,build,receipt safe,28,200,78.5,6,20.0,30.6,110.4
-859,peak,bubble contract clock,26,200,65.5,5,17.9,41.2,100.5
-860,boss,carbon wind tape,14,400,75.3,3,18.8,56.5,61.9
-861,opener,pod cargo,15,200,87.0,5,29.4,37.9,55.3
-862,build,shutter flap,26,200,89.0,6,21.4,26.4,96.5
-863,build,slime crease ribbon,20,200,76.5,4,18.2,37.3,74.1
-864,build,docket scorch,15,200,80.0,4,23.5,45.0,58.7
-865,build,memo laminate seams,18,600,81.3,5,25.0,32.8,81.2
-866,build,cabinet frost portals,17,200,79.0,4,21.1,46.8,66.3
-867,rest,copier,13,200,89.0,4,26.7,36.0,46.8
-868,build,tape press ink,21,200,77.0,4,17.4,38.3,83.1
-869,peak,archivebox staple current restore,20,200,69.5,3,13.6,58.3,96.7
-870,boss,payroll cache crate seams,15,400,83.8,3,17.6,55.5,68.1
-871,opener,paperwork elementseal,28,200,95.0,8,26.7,13.2,86.3
-872,debut,overtime,14,200,92.5,5,31.3,30.3,49.4
-873,practice,spotlight overtime,21,200,91.5,6,26.1,19.1,69.3
-874,practice,overtime cocoon,19,200,95.5,6,28.6,17.8,64.4
-875,build,crate corrugated,18,200,90.0,4,20.0,48.3,67.9
-876,hard,envelope wax blackout ink,26,200,61.0,4,14.3,38.5,101.6
-877,rest,,12,200,90.5,4,28.6,40.9,45.6
-878,practice,colorlock overtime,13,200,92.0,5,33.3,33.2,47.9
-879,peak,mailbox shredder ribbon foil,27,200,66.0,4,13.8,44.7,105.1
-880,boss,safe bubble ink wind,17,400,87.0,5,26.3,34.2,75.8
-881,opener,lanyard vault,22,200,90.5,7,29.2,21.0,76.3
-882,build,contract glue,27,200,86.0,6,20.7,32.6,92.7
-883,build,mailbox clock overtime,19,200,83.0,5,23.8,36.1,70.5
-884,build,desk carbon,27,200,83.5,6,20.7,25.7,97.7
-885,build,slime laminate,12,200,84.5,3,21.4,55.0,49.4
-886,build,blackout ink memo,28,200,77.0,4,13.3,44.2,114.2
-887,rest,copier,16,200,89.0,5,27.8,27.5,57.1
-888,build,ribbon staple seams,25,200,78.5,6,22.2,24.8,87.4
-889,peak,crate pod cargo cocoon,21,200,68.5,3,13.0,51.8,88.9
-890,boss,portals wind tape,18,400,77.3,4,20.0,43.7,79.7
-891,opener,shutter receipt,19,200,95.0,6,28.6,28.9,69.9
-892,build,cabinet flap,19,200,82.5,4,19.0,43.0,73.1
-893,build,crease press ink,17,200,85.0,4,21.1,47.6,69.6
-894,build,docket scorch,26,600,74.2,5,17.9,37.8,95.7
-895,build,foil corrugated cache,34,200,85.5,6,16.7,28.7,118.2
-896,build,colorlock elementseal,31,200,83.5,8,24.2,20.4,104.1
-897,rest,payroll,12,200,87.0,4,28.6,48.9,46.4
-898,show,clock bubble tape spotlight seams,24,200,83.5,5,19.2,28.1,84.2
-899,peak,paperwork frost archivebox current,22,200,75.5,4,16.7,45.7,94.8
-900,boss,carbon safe scorch wind,18,400,86.0,5,25.0,38.1,72.7
-901,opener,wax restore,24,200,96.5,7,26.9,22.3,80.8
-902,build,envelope mailbox,24,200,76.5,4,15.4,42.5,91.5
-903,debut,magnet,13,200,92.5,4,26.7,42.2,48.0
-904,practice,magnet lanyard,17,200,94.5,6,31.6,20.6,58.9
-905,practice,vault magnet,19,200,93.5,6,28.6,26.7,64.0
-906,build,staple memo,24,200,84.5,6,23.1,28.4,102.5
-907,practice,magnet glue,14,200,89.5,5,31.3,29.1,51.4
-908,build,bubble laminate slime,14,200,81.5,4,25.0,45.4,56.3
-909,peak,tape ink magnet wind,15,200,60.0,3,17.6,60.8,68.5
-910,boss,crate copier scorch wind,15,400,89.5,4,23.5,40.2,62.5
-911,opener,shredder ribbon,19,200,89.5,4,19.0,38.0,69.4
-912,build,overtime desk,26,200,83.5,5,17.9,31.7,93.6
-913,build,corrugated scorch foil,18,200,86.5,3,15.0,50.9,69.6
-914,build,contract cargo,24,200,77.5,6,23.1,27.7,90.0
-915,build,blackout ink portals,18,200,78.0,4,20.0,45.5,78.0
-916,build,clock paperwork docket,29,200,82.5,6,19.4,27.3,104.0
-917,rest,safe,21,200,93.0,6,26.1,23.1,82.9
-918,build,carbon payroll,25,200,85.0,6,22.2,31.2,96.9
-919,peak,receipt shutter cabinet cocoon,23,200,67.0,3,12.0,53.0,92.4
-920,boss,spotlight cache crate seams,20,400,81.8,4,18.2,37.9,82.5
-921,opener,pod cargo,18,200,94.5,6,30.0,19.0,59.4
-922,build,colorlock flap,18,200,79.0,4,20.0,46.8,65.9
-923,build,press ink archivebox,17,200,78.5,4,21.1,43.9,65.6
-924,build,crease elementseal,28,200,80.0,6,20.0,28.1,105.8
-925,build,mailbox wax seams,18,200,77.0,4,20.0,35.1,70.5
-926,hard,glue staple frost,22,600,53.3,4,16.7,42.8,87.5
-927,rest,memo,19,200,91.5,6,28.6,24.0,79.8
-928,build,bubble clock contract,22,200,81.0,5,20.8,37.0,84.6
-929,peak,slime envelope flap,18,200,75.5,3,15.0,53.0,77.2
-930,boss,current wind tape,17,400,81.3,3,15.8,52.3,88.5
-931,opener,vault restore,12,200,85.0,4,28.6,43.5,48.7
-932,build,lanyard laminate,30,200,80.0,8,25.0,20.0,102.1
-933,debut,audit,19,200,93.5,7,33.3,19.3,64.5
-934,practice,audit crate,20,200,89.0,6,27.3,24.2,68.6
-935,practice,copier audit,19,200,92.0,5,23.8,33.2,70.7
-936,build,tape magnet overtime,23,200,77.5,5,20.0,31.6,85.3
-937,practice,audit corrugated,13,200,93.5,4,26.7,44.9,46.3
-938,build,audit receipt safe,17,200,77.5,4,21.1,43.2,79.7
-939,peak,ribbon crease slime,22,200,62.0,4,16.7,48.4,90.4
-940,boss,cache payroll glue frost,17,400,75.3,3,15.8,51.5,74.3
-941,opener,shredder ribbon,18,200,91.0,5,25.0,36.3,63.8
-942,build,desk scorch,27,200,76.0,6,20.7,29.6,98.2
-943,build,wax paperwork ink,14,600,79.5,4,25.0,47.4,58.3
-944,build,carbon portals,28,200,84.5,6,20.0,20.1,99.8
-945,build,crate glue cargo,23,200,81.0,5,20.0,37.7,92.5
-946,build,spotlight cabinet foil,19,200,81.0,4,19.0,37.7,69.5
-947,rest,mailbox,16,200,91.0,5,27.8,25.8,58.4
-948,show,slime envelope foil cache shutter colorlock,18,200,76.5,5,25.0,34.6,73.0
-949,peak,ink memo blackout,26,600,73.2,5,17.9,37.6,108.3
-950,boss,bubble seams ribbon glue,22,400,77.8,6,25.0,20.3,81.0
-951,opener,docket cocoon,21,200,94.5,7,30.4,14.8,69.6
-952,build,pod cargo,22,200,73.0,4,16.7,40.4,89.3
-953,build,receipt safe,23,200,83.0,5,20.0,34.9,97.3
-954,build,staple elementseal,18,200,78.0,4,20.0,41.7,71.4
-955,build,memo contract lanyard,28,200,83.5,6,20.0,31.1,110.8
-956,build,clock mailbox overtime,17,200,84.0,4,21.1,42.9,67.0
-957,rest,payroll,16,200,92.0,5,27.8,27.2,58.5
-958,build,ink crate press,20,200,87.5,5,22.7,32.6,73.0
-959,peak,frost copier archivebox flap,27,200,65.5,4,13.8,46.6,103.2
-960,boss,current wind tape,17,400,68.3,3,15.8,57.1,82.3
-961,opener,laminate restore,22,200,89.0,5,20.8,32.0,78.0
-962,build,corrugated vault,17,600,80.5,4,21.1,38.1,65.1
-963,build,tape ribbon paperwork,27,200,82.5,6,20.7,33.3,93.9
-964,build,carbon magnet,22,200,81.0,5,20.8,33.3,87.0
-965,build,crease wax desk,30,200,77.5,5,15.6,28.4,107.5
-966,build,audit spotlight portals,12,200,83.0,3,21.4,50.0,58.3
-967,rest,,21,200,92.0,6,26.1,26.6,70.4
-968,build,shredder ribbon scorch,20,200,78.0,3,13.6,53.2,79.3
-969,peak,memo glue desk bubble,25,200,70.5,4,14.8,41.8,108.8
-970,boss,cache slime crate seams,16,400,77.0,3,16.7,64.3,72.7
-971,opener,cabinet envelope,15,200,92.5,4,23.5,37.8,57.1
-972,build,foil cocoon,21,200,76.0,5,21.7,35.5,77.8
-973,build,shutter docket colorlock,26,200,81.0,5,17.9,36.4,94.2
-974,build,safe cargo,24,200,83.5,5,19.2,32.3,101.3
-975,build,receipt ink payroll,17,200,83.5,4,21.1,49.7,70.3
-976,hard,clock lanyard spotlight current,12,200,60.0,2,14.3,82.5,65.7
-977,rest,crate,14,200,93.0,4,25.0,40.9,51.9
-978,build,blackout ink mailbox,17,200,77.0,4,21.1,48.7,70.6
-979,peak,staple ribbon seams,28,200,68.5,4,13.3,40.9,109.2
-980,boss,carbon copier ink wind,16,400,71.0,2,11.1,67.3,78.2
-981,opener,overtime contract,26,200,94.0,7,25.0,14.9,83.3
-982,build,pod cargo,18,200,75.5,4,20.0,43.0,69.2
-983,build,archivebox elementseal flap,22,200,75.5,5,20.8,37.1,81.3
-984,build,press ink,13,600,84.7,3,20.0,51.0,53.4
-985,build,laminate foil cache,15,200,90.5,4,23.5,46.4,59.1
-986,build,magnet frost wind,12,200,76.0,3,21.4,53.9,54.5
-987,rest,memo,25,200,94.0,8,29.6,18.1,95.5
-988,build,crease corrugated restore,23,200,82.0,5,20.0,31.7,88.9
-989,peak,vault spotlight desk safe,18,600,66.8,3,15.0,52.9,77.3
-990,boss,bubble slime tape,18,400,81.0,4,20.0,43.2,72.9
-991,opener,wax tape,18,200,91.5,6,30.0,16.9,61.0
-992,build,paperwork portals,11,200,85.0,3,23.1,60.0,46.7
-993,build,audit envelope glue,19,200,83.0,4,19.0,41.6,69.5
-994,build,shredder ribbon,17,200,84.0,4,21.1,42.3,64.6
-995,build,payroll carbon,23,200,84.5,5,20.0,32.0,83.3
-996,build,scorch crate colorlock,21,200,80.5,4,17.4,46.0,80.7
-997,rest,,13,200,93.5,3,20.0,53.5,49.1
-998,show,magnet memo blackout ink portals,16,600,75.5,4,22.2,42.6,85.0
-999,peak,clock bubble contract,19,200,64.5,3,14.3,61.2,74.6
-1000,boss,mailbox wax frost wind,17,400,84.5,4,21.1,50.0,74.6
+301,opener,bubble,12,200,95.5,4,28.6,48.2,43.8
+302,build,mailbox cargo,21,200,83.5,5,21.7,30.5,81.6
+303,build,slime copier,19,200,85.0,4,19.0,44.7,77.9
+304,build,seams,13,200,92.0,3,20.0,50.0,49.1
+305,build,mailbox bubble,18,200,82.5,4,20.0,46.1,68.2
+306,build,mailbox seams,26,200,80.5,6,21.4,29.8,91.6
+307,rest,,11,200,89.5,3,23.1,52.5,43.9
+308,build,slime copier cargo,19,200,81.0,5,23.8,31.5,70.8
+309,peak,mailbox bubble seams,15,200,65.0,2,11.8,73.1,64.0
+310,boss,copier slime bubble,15,400,75.8,3,17.6,60.1,65.5
+311,opener,cargo,24,200,91.5,8,30.8,10.9,76.4
+312,build,mailbox cargo,18,200,82.0,4,20.0,32.3,68.1
+313,build,copier seams,24,200,88.5,5,19.2,30.5,85.1
+314,build,bubble,14,200,83.5,4,25.0,47.3,58.8
+315,build,slime copier,28,200,74.0,4,13.3,49.3,107.4
+316,build,mailbox cargo,16,200,79.5,4,22.2,38.4,65.8
+317,rest,bubble,19,200,88.0,5,23.8,26.7,67.4
+318,build,copier mailbox seams,17,200,76.5,3,15.8,51.6,73.1
+319,peak,bubble slime cargo,15,200,63.0,3,17.6,56.3,69.7
+320,boss,mailbox slime seams,16,400,67.3,3,16.7,59.5,69.7
+321,opener,crate,18,200,95.5,5,25.0,26.2,60.0
+322,debut,spotlight,10,200,94.5,4,33.3,48.7,39.3
+323,practice,spotlight,23,200,92.5,6,24.0,23.2,78.1
+324,practice,spotlight,18,200,90.0,6,30.0,29.4,65.2
+325,build,tape ink,28,200,80.0,5,16.7,28.1,97.9
+326,hard,safe crate current,11,200,64.5,3,23.1,58.9,65.8
+327,rest,crate,27,200,96.5,7,24.1,15.5,89.9
+328,build,crate spotlight tape,25,200,81.5,6,22.2,33.7,92.3
+329,peak,ink spotlight current,22,200,64.0,4,16.7,44.5,98.5
+330,boss,safe crate tape,17,400,74.5,4,21.1,43.3,86.7
+331,opener,current,19,200,93.0,5,23.8,30.1,76.4
+332,build,safe spotlight,19,200,83.5,4,19.0,40.1,81.2
+333,build,ink spotlight,12,200,74.5,2,14.3,75.8,52.1
+334,build,current,12,200,79.5,3,21.4,59.1,61.8
+335,build,crate tape,24,200,83.0,4,15.4,38.0,87.9
+336,build,ink safe,15,200,79.5,4,23.5,45.3,69.8
+337,rest,,16,200,92.0,5,27.8,35.3,55.7
+338,build,spotlight tape current,12,200,85.5,3,21.4,57.9,60.7
+339,peak,spotlight crate safe,23,200,63.5,3,12.0,56.7,108.7
+340,boss,current crate ink,13,400,75.3,2,13.3,71.8,73.5
+341,opener,frost,20,200,90.5,6,27.3,22.7,64.0
+342,build,copier mailbox,17,200,82.0,3,15.8,56.1,73.3
+343,build,bubble seams,11,200,76.0,3,23.1,52.6,42.9
+344,build,spotlight,14,200,76.0,3,18.8,60.5,56.5
+345,build,frost mailbox,18,200,87.0,4,20.0,42.0,70.9
+346,build,spotlight copier,17,200,77.5,3,15.8,56.1,72.0
+347,rest,bubble,20,200,88.0,5,22.7,33.0,75.1
+348,show,frost bubble spotlight copier mailbox seams,21,200,82.5,5,21.7,30.9,77.3
+349,peak,bubble mailbox seams,24,200,73.0,4,15.4,43.8,91.2
+350,boss,spotlight frost bubble,19,400,74.3,6,28.6,27.6,75.5
+351,opener,copier,19,200,92.0,5,23.8,36.4,66.5
+352,build,mailbox seams,21,200,84.0,5,21.7,36.3,80.5
+353,build,spotlight frost,15,200,74.5,3,17.6,57.7,59.2
+354,build,mailbox,21,200,77.0,5,21.7,29.9,73.5
+355,build,bubble copier,26,200,77.0,6,21.4,26.6,93.4
+356,build,mailbox seams,23,200,80.5,5,20.0,37.9,86.7
+357,rest,copier,16,200,90.5,6,33.3,23.8,56.4
+358,build,spotlight frost bubble,18,200,80.5,5,25.0,37.3,70.2
+359,peak,bubble mailbox frost,17,200,68.5,3,15.8,56.9,74.6
+360,boss,copier seams tape,20,400,79.8,4,18.2,40.1,79.9
+361,opener,cargo,30,200,92.5,13,40.6,7.0,84.1
+362,build,slime safe,17,200,77.5,4,21.1,38.7,74.9
+363,build,tape ink,23,200,82.0,5,20.0,33.5,89.5
+364,build,slime,22,200,74.5,4,16.7,45.0,91.3
+365,build,tape safe,22,200,76.5,5,20.8,32.0,89.8
+366,build,ink cargo,22,200,80.0,5,20.8,31.9,87.4
+367,rest,,14,200,96.5,5,31.3,30.6,49.7
+368,build,safe ink slime,14,200,82.5,4,25.0,47.9,68.3
+369,peak,slime tape cargo,20,200,62.0,3,13.6,55.6,89.2
+370,boss,slime safe ink,14,400,77.5,3,18.8,50.3,71.5
+371,opener,tape,18,200,90.0,5,25.0,28.9,64.3
+372,build,slime cargo,23,200,84.5,6,24.0,23.1,83.7
+373,build,tape slime,21,200,85.0,5,21.7,39.4,75.6
+374,debut,cache,12,200,89.0,4,28.6,47.8,48.4
+375,practice,cache,14,200,98.0,5,31.3,26.5,46.5
+376,hard,safe ink slime,15,200,66.5,3,17.6,64.7,77.0
+377,rest,safe,19,200,90.5,6,28.6,25.4,74.0
+378,practice,cache cargo,24,200,89.0,8,30.8,15.2,79.8
+379,peak,slime tape cargo,29,200,61.5,4,12.9,39.8,117.2
+380,boss,tape safe ink,17,400,75.5,3,15.8,55.0,85.2
+381,opener,crate,23,200,89.5,5,20.0,36.9,80.0
+382,build,spotlight current,14,200,88.5,3,18.8,54.8,68.5
+383,build,copier seams,14,200,83.0,4,25.0,39.8,54.4
+384,build,spotlight,26,200,87.5,5,17.9,36.0,94.7
+385,build,crate current,15,200,76.5,4,23.5,49.7,68.9
+386,build,spotlight seams,24,200,84.5,5,19.2,37.9,88.5
+387,rest,crate,19,200,93.0,5,23.8,24.2,65.1
+388,build,copier cache spotlight,20,200,82.0,5,22.7,35.4,73.5
+389,peak,copier seams current,14,200,68.0,2,12.5,66.9,76.1
+390,boss,crate cache tape,17,400,76.0,3,15.8,53.9,76.5
+391,opener,current,16,200,93.5,4,22.2,41.7,70.8
+392,build,cache copier,12,200,81.0,3,21.4,54.9,51.9
+393,build,crate seams,22,200,76.0,4,16.7,42.8,83.1
+394,build,spotlight,23,200,77.5,4,16.0,41.3,85.9
+395,build,cache copier,13,200,75.5,3,20.0,57.6,54.6
+396,build,seams current,26,200,83.0,5,17.9,34.9,111.9
+397,rest,,13,200,89.5,4,26.7,37.4,48.5
+398,show,cache copier crate spotlight seams,14,200,82.5,4,25.0,46.1,56.8
+399,peak,crate copier current,21,200,66.0,4,17.4,45.5,95.6
+400,boss,seams current crate,18,400,81.5,3,15.0,50.6,80.9
+401,opener,frost,23,200,92.5,7,28.0,15.1,74.0
+402,build,mailbox bubble,14,200,91.0,4,25.0,47.8,56.6
+403,build,ink safe,21,200,86.5,5,21.7,35.8,85.3
+404,build,slime,24,200,86.0,5,19.2,36.6,86.7
+405,build,frost bubble,15,200,83.5,4,23.5,44.9,60.3
+406,build,ink slime,17,200,81.0,4,21.1,35.8,67.3
+407,rest,safe,15,200,92.0,4,23.5,36.4,61.1
+408,build,bubble mailbox frost,33,200,79.5,6,17.1,29.6,114.7
+409,peak,safe slime frost,22,200,68.5,4,16.7,41.6,95.3
+410,boss,ink frost bubble,21,400,76.3,5,21.7,36.1,82.4
+411,opener,frost,21,200,92.0,6,26.1,17.4,68.4
+412,build,slime mailbox,23,200,87.0,6,24.0,29.3,80.6
+413,build,bubble safe,23,200,85.0,6,24.0,28.8,86.9
+414,build,frost,15,200,77.5,3,17.6,58.7,62.4
+415,build,ink mailbox,12,200,83.5,3,21.4,55.1,49.0
+416,build,frost slime,14,200,82.5,3,18.8,50.9,51.8
+417,rest,mailbox,13,200,93.0,4,26.7,45.2,50.4
+418,build,ink safe bubble,21,200,73.5,5,21.7,29.9,88.3
+419,peak,frost mailbox slime,18,200,61.0,3,15.0,54.9,79.6
+420,boss,slime bubble tape,13,400,72.5,3,20.0,64.1,61.6
+421,opener,spotlight,12,200,90.5,4,28.6,44.2,46.6
+422,build,cache seams,11,200,79.5,3,23.1,56.0,46.8
+423,build,tape crate,18,200,83.0,4,20.0,41.6,70.2
+424,build,crate,15,200,81.0,4,23.5,48.1,59.3
+425,build,spotlight crate,16,200,83.0,3,16.7,51.8,61.7
+426,hard,spotlight tape seams,22,200,63.0,3,12.5,57.1,96.2
+427,rest,,17,200,91.5,5,26.3,36.6,60.8
+428,debut,flap,21,200,89.5,7,30.4,22.9,72.8
+429,practice,flap,11,200,93.5,3,23.1,50.3,41.6
+430,boss,tape cache crate,15,400,73.3,2,11.8,70.6,72.1
+431,opener,seams,13,200,89.5,3,20.0,57.5,49.4
+432,practice,spotlight flap,16,200,96.5,5,27.8,26.9,58.1
+433,build,crate tape,19,200,83.0,5,23.8,38.6,74.4
+434,build,cache,20,200,86.5,5,22.7,35.8,72.8
+435,build,tape seams,26,200,80.5,5,17.9,31.7,93.5
+436,build,cache spotlight,18,200,78.0,3,15.0,51.9,75.6
+437,rest,crate,15,200,91.0,5,29.4,32.4,54.8
+438,build,tape flap seams,10,200,82.5,3,25.0,55.2,40.8
+439,peak,tape spotlight cache,15,200,66.5,2,11.8,73.7,70.3
+440,boss,spotlight cache crate,23,400,90.5,7,28.0,22.4,81.4
+441,opener,copier,21,200,88.5,7,30.4,14.1,66.4
+442,build,safe ink,19,200,86.5,4,19.0,41.6,84.5
+443,build,slime frost,27,200,85.0,7,24.1,20.0,92.5
+444,build,flap,18,200,81.0,4,20.0,42.6,69.0
+445,build,slime copier,25,200,80.5,5,18.5,31.7,95.0
+446,build,frost safe,20,200,79.5,5,22.7,34.0,79.8
+447,rest,safe,22,200,92.0,7,29.2,15.8,86.3
+448,show,safe frost slime copier ink flap,18,200,76.5,5,25.0,33.3,79.1
+449,peak,frost slime flap,14,200,61.0,2,12.5,73.0,66.6
+450,boss,copier slime ink,15,400,85.0,4,23.5,42.6,66.5
+451,opener,frost,17,200,91.0,6,31.6,24.2,58.3
+452,build,ink safe,18,200,76.5,5,25.0,35.3,82.1
+453,build,slime flap,29,200,84.5,5,16.1,34.9,106.2
+454,build,copier,23,200,87.5,6,24.0,27.4,81.3
+455,build,safe flap,25,200,80.5,6,22.2,32.9,99.2
+456,build,slime ink,19,200,84.0,4,19.0,38.1,76.4
+457,rest,,17,200,95.0,6,31.6,23.7,58.1
+458,build,frost copier safe,22,200,84.5,5,20.8,31.4,85.5
+459,peak,safe ink flap,25,200,65.0,4,14.8,45.4,108.0
+460,boss,copier ink tape,15,400,78.3,3,17.6,52.4,70.1
+461,opener,cargo,36,200,88.0,14,36.8,7.4,99.5
+462,build,bubble mailbox,13,200,81.5,2,13.3,63.8,54.2
+463,build,crate spotlight,25,200,73.0,4,14.8,39.7,99.0
+464,build,spotlight,17,200,89.0,4,21.1,41.0,67.5
+465,build,bubble cargo,17,200,84.0,4,21.1,45.2,69.0
+466,build,tape mailbox,14,200,84.5,3,18.8,51.5,55.5
+467,rest,crate,11,200,94.0,4,30.8,44.1,41.3
+468,build,bubble spotlight cargo,17,200,80.5,4,21.1,45.3,68.1
+469,peak,crate tape mailbox,21,200,61.5,3,13.0,52.0,81.0
+470,boss,bubble tape crate,16,400,76.0,3,16.7,55.9,71.7
+471,opener,spotlight,14,200,93.0,5,31.3,26.3,48.5
+472,build,tape cargo,28,200,80.5,5,16.7,36.6,109.7
+473,build,bubble crate,17,200,85.0,3,15.8,52.4,71.8
+474,build,spotlight,18,200,84.5,5,25.0,36.1,67.6
+475,build,tape mailbox,21,200,79.0,5,21.7,35.4,78.4
+476,hard,crate bubble cargo,24,200,68.0,3,11.5,52.2,98.3
+477,rest,spotlight,19,200,90.5,5,23.8,27.6,67.2
+478,build,bubble tape crate,23,200,82.0,5,20.0,38.4,85.4
+479,peak,bubble mailbox cargo,10,200,66.5,2,16.7,85.7,47.6
+480,boss,tape spotlight crate,21,400,86.3,7,30.4,21.4,76.5
+481,opener,current,17,200,94.0,5,26.3,33.0,73.9
+482,debut,memo,22,200,90.0,6,25.0,25.0,92.4
+483,build,cache seams,29,200,83.5,7,22.6,22.8,103.6
+484,practice,memo,18,200,89.5,6,30.0,25.7,73.5
+485,build,frost ink,11,200,84.5,3,23.1,58.6,43.0
+486,practice,cache memo,22,200,92.5,7,29.2,21.1,88.9
+487,rest,,12,200,95.0,5,35.7,31.1,41.4
+488,build,frost ink current,23,200,83.5,5,20.0,34.7,100.5
+489,peak,memo seams current,19,200,71.0,3,14.3,57.7,99.0
+490,boss,cache seams tape,16,400,80.0,3,16.7,52.8,69.8
+491,opener,current,22,200,89.5,5,20.8,27.4,88.3
+492,build,frost cache,30,200,81.0,7,21.9,19.1,102.2
+493,build,memo seams,22,200,82.5,5,20.8,30.3,88.8
+494,build,current,12,200,75.0,3,21.4,62.0,65.7
+495,build,ink frost,32,200,76.5,8,23.5,20.9,108.0
+496,build,memo seams,23,200,78.5,5,20.0,35.0,96.8
+497,rest,cache,20,200,93.5,6,27.3,25.7,72.2
+498,show,ink memo cache frost current,19,200,77.5,5,23.8,29.7,100.5
+499,peak,frost seams current,23,200,60.0,6,24.0,29.2,98.4
+500,boss,current ink frost,18,400,76.3,3,15.0,57.7,86.6
+501,opener,slime,16,200,92.0,5,27.8,31.0,52.9
+502,build,safe flap,18,200,80.5,5,25.0,37.3,83.6
+503,build,spotlight copier,26,200,83.0,5,17.9,35.5,98.5
+504,build,memo,24,200,74.0,5,19.2,30.4,99.1
+505,build,slime safe,20,200,82.5,5,22.7,33.3,88.1
+506,build,safe flap,18,200,75.0,5,25.0,38.7,86.3
+507,rest,copier,13,200,91.5,4,26.7,46.4,51.0
+508,build,safe slime spotlight,25,200,81.5,5,18.5,33.7,104.7
+509,peak,memo copier flap,21,200,62.5,3,13.0,52.8,96.8
+510,boss,memo copier slime,17,400,80.5,5,26.3,32.6,82.8
+511,opener,flap,24,200,89.5,7,26.9,18.4,77.4
+512,build,safe spotlight,21,200,80.5,5,21.7,34.8,92.1
+513,build,slime copier,25,200,82.5,5,18.5,29.7,95.5
+514,build,memo,21,200,80.5,4,17.4,42.2,90.4
+515,build,copier flap,21,200,78.5,4,17.4,45.9,85.8
+516,build,slime safe,18,200,83.5,4,20.0,47.3,81.1
+517,rest,,10,200,89.0,3,25.0,59.0,38.6
+518,build,slime spotlight flap,12,200,73.5,3,21.4,57.8,56.5
+519,peak,spotlight memo safe,15,200,65.0,3,17.6,51.5,92.0
+520,boss,memo copier tape,15,400,77.8,4,23.5,44.4,83.4
+521,opener,bubble,24,200,91.5,7,26.9,26.2,79.6
+522,build,crate mailbox,26,200,78.5,5,17.9,35.0,95.7
+523,build,cache tape,23,200,77.0,5,20.0,34.4,89.5
+524,build,crate,12,200,81.0,3,21.4,54.3,50.0
+525,build,tape bubble,20,200,76.0,5,22.7,35.5,80.9
+526,hard,crate bubble mailbox,21,200,70.5,3,13.0,53.2,89.2
+527,rest,cache,15,200,93.0,4,23.5,37.1,51.6
+528,build,mailbox crate bubble,16,200,80.0,4,22.2,41.3,60.9
+529,peak,tape cache crate,22,200,64.5,3,12.5,62.0,87.5
+530,boss,crate cache bubble,14,400,74.5,3,18.8,67.1,68.0
+531,opener,mailbox,25,200,94.5,9,33.3,16.9,76.8
+532,build,bubble crate,24,200,83.5,5,19.2,30.5,89.7
+533,build,cache tape,14,200,86.5,3,18.8,56.6,57.1
+534,debut,wind,10,200,88.5,3,25.0,64.4,42.0
+535,build,bubble mailbox,12,200,81.5,3,21.4,52.1,51.8
+536,practice,wind,15,200,98.0,5,29.4,30.6,52.9
+537,rest,crate,19,200,94.5,7,33.3,20.1,59.0
+538,practice,tape wind,13,200,92.5,4,26.7,47.6,50.4
+539,peak,crate cache mailbox,19,200,63.5,4,19.0,49.6,83.1
+540,boss,tape crate bubble,13,400,72.5,2,13.3,73.1,63.1
+541,opener,current,16,200,92.0,4,22.2,38.0,66.3
+542,build,frost ink,23,200,82.5,6,24.0,22.4,85.4
+543,build,slime memo,23,200,76.5,5,20.0,39.2,104.0
+544,build,current,13,200,82.0,3,20.0,51.8,64.4
+545,build,ink slime,27,200,79.0,5,17.2,29.1,97.3
+546,build,ink frost,22,200,82.5,5,20.8,35.8,86.7
+547,rest,,19,200,93.0,5,23.8,32.3,66.7
+548,show,frost slime memo ink wind,28,200,79.5,7,23.3,22.0,112.6
+549,peak,frost slime current,19,200,67.5,5,23.8,39.3,98.3
+550,boss,wind ink slime,18,400,77.5,3,15.0,51.3,78.8
+551,opener,frost,25,200,95.5,7,25.9,16.2,79.5
+552,build,slime memo,21,200,76.5,4,17.4,43.1,89.8
+553,build,frost wind,33,200,81.5,11,31.4,9.8,106.4
+554,build,current,13,200,88.5,3,20.0,63.8,61.3
+555,build,ink slime,30,200,79.5,6,18.8,27.7,104.5
+556,build,frost current,16,200,80.0,2,11.1,65.0,73.3
+557,rest,memo,21,200,92.5,8,34.8,20.0,79.2
+558,build,slime ink current,21,200,79.0,4,17.4,37.3,92.7
+559,peak,frost memo wind,20,200,65.5,4,18.2,43.5,99.8
+560,boss,memo wind tape,18,400,79.8,4,20.0,39.8,87.5
+561,opener,cargo,18,200,94.0,6,30.0,21.3,58.5
+562,build,safe seams,22,200,83.5,6,25.0,31.1,93.9
+563,build,spotlight copier,20,200,91.5,5,22.7,32.8,71.7
+564,build,crate,27,200,83.0,6,20.7,27.7,92.6
+565,build,copier cargo,11,200,80.0,3,23.1,51.9,44.7
+566,build,safe seams,25,200,79.5,6,22.2,29.6,106.7
+567,rest,spotlight,22,200,94.5,6,25.0,20.1,80.0
+568,build,copier crate cargo,13,200,86.5,3,20.0,63.0,55.8
+569,peak,spotlight copier seams,24,200,67.0,4,15.4,45.5,92.4
+570,boss,safe crate seams,16,400,78.5,4,22.2,49.4,81.0
+571,opener,spotlight,13,200,95.5,4,26.7,33.0,46.6
+572,build,spotlight cargo,22,200,81.5,7,29.2,24.5,81.4
+573,build,seams cargo,27,200,75.5,6,20.7,25.2,99.3
+574,build,crate,24,200,80.0,5,19.2,38.8,87.8
+575,build,copier spotlight,28,200,82.0,7,23.3,20.1,93.8
+576,hard,safe spotlight cargo,19,200,66.0,3,14.3,50.8,93.0
+577,rest,,17,200,90.5,5,26.3,31.5,61.4
+578,build,crate seams cargo,10,200,80.5,3,25.0,62.1,37.0
+579,peak,spotlight safe copier,26,200,67.0,4,14.3,41.0,110.8
+580,boss,spotlight seams crate,19,400,81.3,5,23.8,31.1,76.8
+581,opener,flap,12,200,89.0,4,28.6,37.1,46.8
+582,build,mailbox bubble,23,200,80.5,5,20.0,35.4,88.4
+583,build,memo cache,16,200,74.5,4,22.2,38.9,78.2
+584,build,flap,19,200,83.5,4,19.0,42.5,70.8
+585,build,cache mailbox,21,200,82.0,5,21.7,32.3,77.4
+586,debut,glue,13,200,92.0,5,33.3,28.8,43.1
+587,rest,bubble,23,200,92.0,6,24.0,22.8,80.2
+588,practice,glue,15,200,98.0,5,29.4,29.1,51.7
+589,peak,mailbox memo flap,25,200,70.5,4,14.8,42.6,108.5
+590,boss,mailbox cache tape,21,400,77.8,5,21.7,34.7,82.7
+591,opener,bubble,28,200,95.0,9,30.0,13.2,83.5
+592,practice,bubble glue,13,200,94.0,4,26.7,37.8,46.9
+593,build,cache flap,27,200,77.0,5,17.2,37.0,100.2
+594,build,memo,27,200,84.5,7,24.1,21.9,105.3
+595,build,bubble mailbox,20,200,74.5,5,22.7,36.2,81.7
+596,build,cache flap,22,200,82.0,4,16.7,47.0,85.7
+597,rest,bubble,11,200,96.5,4,30.8,38.3,39.2
+598,show,glue memo bubble cache flap mailbox,17,200,81.0,5,26.3,40.1,82.0
+599,peak,glue memo bubble,16,200,72.0,3,16.7,56.3,81.0
+600,boss,glue mailbox bubble,15,400,72.8,3,17.6,56.0,69.9
+601,opener,slime,27,200,92.0,6,20.7,20.7,90.3
+602,build,ink current,19,200,86.5,4,19.0,45.7,88.3
+603,build,spotlight wind,22,200,81.5,5,20.8,32.5,88.0
+604,build,glue,15,200,74.0,4,23.5,35.1,59.1
+605,build,ink slime,15,200,85.0,4,23.5,48.2,59.4
+606,build,current wind,14,200,87.0,3,18.8,55.7,66.6
+607,rest,,20,200,90.0,6,27.3,26.1,73.4
+608,build,glue spotlight ink,20,200,78.5,5,22.7,35.7,77.3
+609,peak,ink slime wind,23,200,73.5,4,16.0,45.6,89.6
+610,boss,current ink wind,9,400,77.8,2,18.2,80.1,52.8
+611,opener,glue,20,200,91.0,5,22.7,33.5,74.8
+612,build,ink spotlight,12,200,82.5,3,21.4,69.7,52.4
+613,build,slime wind,32,200,85.0,6,17.6,24.1,110.2
+614,build,wind,28,200,79.0,5,16.7,34.2,103.8
+615,build,glue current,17,200,85.0,4,21.1,38.2,72.3
+616,build,ink slime,27,200,81.0,6,20.7,27.8,97.1
+617,rest,spotlight,19,200,92.0,5,23.8,33.2,66.3
+618,build,ink glue wind,27,200,79.0,7,24.1,26.6,99.0
+619,peak,ink current wind,19,200,62.5,3,14.3,61.6,95.5
+620,boss,slime spotlight glue,17,400,73.8,4,21.1,49.2,74.4
+621,opener,frost,23,200,95.5,7,28.0,11.5,73.3
+622,build,safe cargo,25,200,76.5,4,14.8,39.9,111.3
+623,build,copier seams,27,200,83.0,5,17.2,32.5,99.3
+624,build,frost,16,200,76.5,3,16.7,51.0,63.2
+625,build,seams cargo,24,200,86.5,6,23.1,22.5,87.3
+626,hard,copier frost safe,16,200,69.0,3,16.7,60.1,80.6
+627,rest,safe,18,200,91.5,6,30.0,24.6,73.9
+628,build,frost seams cargo,31,200,82.5,8,24.2,20.6,106.0
+629,peak,copier frost safe,19,200,70.0,3,14.3,57.9,89.0
+630,boss,copier seams tape,12,400,82.8,3,21.4,53.8,55.5
+631,opener,cargo,13,200,92.5,4,26.7,38.4,46.9
+632,build,frost seams,25,200,80.0,6,22.2,27.5,95.0
+633,build,copier cargo,22,200,88.5,6,25.0,26.6,84.9
+634,build,frost,21,200,83.5,5,21.7,32.9,81.5
+635,build,safe seams,26,200,79.0,6,21.4,34.2,102.8
+636,build,frost cargo,29,200,84.0,8,25.8,16.1,98.0
+637,rest,,12,200,91.0,4,28.6,45.6,45.5
+638,debut,foil,16,200,91.0,5,27.8,33.5,59.4
+639,practice,foil,14,200,92.0,4,25.0,37.5,49.9
+640,boss,copier seams frost,14,400,70.5,2,12.5,73.0,65.2
+641,opener,crate,16,200,89.0,6,33.3,27.0,53.8
+642,practice,foil mailbox,14,200,91.5,5,31.3,32.8,49.2
+643,build,cache memo,14,200,83.5,4,25.0,44.3,66.8
+644,build,tape,32,200,80.0,6,17.6,28.7,111.5
+645,build,crate memo,26,200,80.5,4,14.3,44.1,106.9
+646,build,mailbox memo,19,200,75.0,4,19.0,38.7,88.1
+647,rest,cache,19,200,87.5,5,23.8,30.9,70.1
+648,show,mailbox memo crate tape foil cache,15,200,85.0,3,17.6,50.0,69.4
+649,peak,tape mailbox cache,12,200,60.0,2,14.3,63.3,57.1
+650,boss,mailbox cache crate,18,400,77.3,5,25.0,24.9,71.3
+651,opener,foil,35,200,91.5,9,24.3,13.7,111.2
+652,build,crate mailbox,18,200,85.0,4,20.0,49.4,73.1
+653,build,tape memo,19,200,77.5,5,23.8,32.3,78.4
+654,build,cache,27,200,81.0,6,20.7,27.2,98.3
+655,build,tape foil,20,200,78.0,4,18.2,38.5,75.9
+656,build,crate mailbox,22,200,83.5,5,20.8,31.1,84.2
+657,rest,cache,16,200,91.5,5,27.8,35.5,58.0
+658,build,tape memo foil,30,200,82.5,7,21.9,26.7,118.5
+659,peak,crate cache mailbox,12,200,79.5,3,21.4,67.3,55.6
+660,boss,crate memo tape,20,400,71.0,4,18.2,36.6,94.2
+661,opener,flap,20,200,96.0,6,27.3,24.5,70.1
+662,build,glue bubble,25,200,81.0,6,22.2,33.3,89.7
+663,build,slime wind,19,200,88.0,5,23.8,37.5,72.9
+664,build,ink,22,200,84.0,4,16.7,42.3,86.6
+665,build,flap wind,15,200,88.0,4,23.5,44.3,58.8
+666,build,bubble glue,20,200,89.5,5,22.7,27.9,71.4
+667,rest,,27,200,93.5,7,24.1,24.1,88.8
+668,build,ink slime flap,17,200,77.5,5,26.3,35.5,66.1
+669,peak,bubble flap wind,22,200,60.0,4,16.7,44.2,88.3
+670,boss,ink bubble glue,22,400,80.8,5,20.8,32.5,83.3
+671,opener,glue,14,200,89.5,5,31.3,25.1,46.7
+672,build,slime glue,26,200,84.0,5,17.9,28.6,94.4
+673,build,bubble ink,14,200,85.0,4,25.0,48.2,56.6
+674,build,flap,23,200,75.5,5,20.0,32.5,82.8
+675,build,bubble wind,17,200,74.0,3,15.8,51.4,75.3
+676,hard,glue ink flap,12,200,61.0,2,14.3,75.4,55.2
+677,rest,bubble,13,200,96.5,5,33.3,39.9,43.0
+678,build,bubble slime wind,22,200,75.5,5,20.8,29.1,78.6
+679,peak,bubble ink glue,25,200,66.0,3,11.1,51.5,97.9
+680,boss,bubble ink wind,13,400,71.8,2,13.3,70.4,62.9
+681,opener,current,23,200,88.5,5,20.0,26.0,87.7
+682,build,spotlight safe,21,200,78.5,5,21.7,24.8,88.2
+683,build,frost seams,21,200,82.0,5,21.7,34.8,82.9
+684,build,safe,29,200,73.5,6,19.4,27.9,118.2
+685,build,seams current,21,200,85.0,5,21.7,35.3,90.3
+686,build,frost spotlight,21,200,78.5,6,26.1,32.5,77.7
+687,rest,safe,11,200,90.5,4,30.8,45.9,52.3
+688,build,frost seams current,31,200,76.5,7,21.2,21.6,119.0
+689,peak,spotlight seams current,13,200,71.5,3,20.0,64.3,65.4
+690,boss,spotlight current tape,13,400,82.0,3,20.0,67.4,72.9
+691,opener,frost,17,200,91.0,5,26.3,22.5,58.4
+692,debut,corrugated,10,200,87.5,3,25.0,72.6,40.0
+693,build,seams current,14,200,80.5,2,12.5,72.7,72.5
+694,practice,corrugated,16,200,91.0,5,27.8,27.5,54.5
+695,build,safe current,23,200,79.5,6,24.0,28.9,108.6
+696,practice,corrugated frost,15,200,87.5,6,35.3,26.9,52.8
+697,rest,,15,200,90.5,5,29.4,35.9,57.0
+698,show,safe spotlight frost corrugated seams,35,200,73.5,13,35.1,11.6,115.5
+699,peak,safe frost current,16,200,78.5,3,16.7,52.9,93.7
+700,boss,corrugated spotlight frost,14,400,79.3,3,18.8,53.3,64.9
+701,opener,cargo,20,200,90.5,7,31.8,18.8,66.7
+702,build,foil copier,14,200,88.0,3,18.8,64.2,57.9
+703,build,memo ink,23,200,85.0,6,24.0,25.9,94.4
+704,build,corrugated,27,200,75.0,5,17.2,27.3,95.1
+705,build,copier cargo,16,200,83.0,4,22.2,41.6,65.1
+706,build,ink foil,12,200,76.5,3,21.4,50.3,48.9
+707,rest,memo,21,200,90.5,6,26.1,23.2,90.4
+708,build,corrugated copier ink,17,200,87.0,4,21.1,42.5,71.3
+709,peak,ink foil cargo,22,200,64.5,4,16.7,44.2,92.3
+710,boss,corrugated copier ink,20,400,77.8,4,18.2,41.8,80.3
+711,opener,corrugated,15,200,92.0,4,23.5,41.8,54.4
+712,build,memo cargo,21,200,81.0,5,21.7,29.6,91.5
+713,build,ink foil,17,200,79.5,3,15.8,51.6,70.4
+714,build,copier,12,200,75.5,3,21.4,62.3,52.7
+715,build,corrugated memo,30,200,84.0,6,18.8,29.2,115.9
+716,build,foil cargo,18,200,77.5,5,25.0,34.8,71.1
+717,rest,copier,16,200,91.0,5,27.8,34.6,61.9
+718,build,corrugated ink foil,18,200,80.5,4,20.0,37.9,70.3
+719,peak,ink memo cargo,21,200,63.5,4,17.4,40.9,100.6
+720,boss,foil corrugated tape,15,400,81.5,3,17.6,50.9,67.4
+721,opener,cache,27,200,90.5,7,24.1,21.5,94.5
+722,build,crate mailbox,18,200,80.0,4,20.0,42.5,71.6
+723,build,bubble wind,22,200,88.5,5,20.8,34.5,80.3
+724,build,cache,18,200,85.0,4,20.0,44.1,67.7
+725,build,crate tape,18,200,83.5,4,20.0,46.1,72.8
+726,hard,cache mailbox wind,17,200,64.5,3,15.8,56.6,78.3
+727,rest,,19,200,94.5,7,33.3,18.5,61.8
+728,build,crate tape bubble,17,200,83.5,4,21.1,41.9,66.2
+729,peak,crate mailbox cache,20,200,68.5,3,13.6,50.4,81.0
+730,boss,crate bubble wind,18,400,80.0,4,20.0,43.1,78.1
+731,opener,crate,15,200,94.0,5,29.4,27.1,50.8
+732,build,tape cache,15,200,82.5,3,17.6,59.4,60.6
+733,build,crate mailbox,21,200,84.0,5,21.7,34.5,76.9
+734,build,bubble,15,200,84.5,4,23.5,46.2,60.5
+735,build,cache wind,12,200,83.0,3,21.4,53.0,50.1
+736,build,tape crate,31,200,81.0,7,21.2,26.5,109.8
+737,rest,mailbox,15,200,86.0,5,29.4,32.0,53.7
+738,build,bubble crate wind,31,200,83.5,6,18.2,34.7,117.2
+739,peak,tape cache wind,16,200,68.5,2,11.1,69.3,69.7
+740,boss,mailbox crate bubble,15,400,80.8,2,11.8,66.6,68.7
+741,opener,slime,21,200,91.5,6,26.1,21.3,68.1
+742,build,glue seams,18,200,82.0,5,25.0,34.1,62.6
+743,build,safe spotlight,21,200,76.5,5,21.7,32.0,93.5
+744,build,seams,20,200,90.0,5,22.7,27.8,71.2
+745,build,glue slime,21,200,79.5,5,21.7,31.4,74.6
+746,debut,portals,19,200,94.0,6,28.6,22.9,82.7
+747,rest,spotlight,14,200,88.5,4,25.0,33.9,53.6
+748,show,safe slime spotlight glue seams,26,200,79.5,6,21.4,27.0,104.9
+749,practice,slime portals,13,200,94.0,5,33.3,29.8,47.1
+750,boss,safe seams glue,19,400,78.8,4,19.0,40.3,78.7
+751,opener,spotlight,19,200,92.0,6,28.6,27.2,67.4
+752,practice,slime portals,18,200,94.0,6,30.0,22.9,73.1
+753,build,glue spotlight,21,200,76.0,4,17.4,42.8,87.3
+754,build,safe,13,200,81.0,3,20.0,50.6,66.2
+755,build,spotlight seams,33,200,89.5,7,20.0,16.8,109.9
+756,build,glue slime,27,200,87.5,6,20.7,29.1,91.7
+757,rest,,36,200,97.0,9,23.7,18.0,114.8
+758,build,safe spotlight portals,20,200,76.5,6,27.3,27.5,88.6
+759,peak,slime glue seams,19,200,65.5,3,14.3,58.0,81.8
+760,boss,safe portals tape,12,400,79.0,3,21.4,52.2,83.5
+761,opener,frost,39,200,91.5,13,31.7,6.0,114.1
+762,build,memo copier,15,200,82.0,4,23.5,47.0,74.8
+763,build,foil corrugated,30,200,82.0,7,21.9,31.1,102.2
+764,build,portals,19,200,81.5,4,19.0,39.3,74.1
+765,build,frost memo,28,200,75.5,5,16.7,35.8,115.3
+766,build,frost foil,23,200,84.5,5,20.0,37.9,83.5
+767,rest,copier,15,200,95.0,4,23.5,40.5,54.4
+768,build,memo corrugated frost,22,200,84.0,5,20.8,33.3,86.2
+769,peak,foil copier portals,21,200,68.0,4,17.4,44.1,83.6
+770,boss,corrugated memo frost,17,400,80.0,4,21.1,39.7,86.4
+771,opener,memo,16,200,87.5,5,27.8,30.3,66.8
+772,build,foil portals,28,200,78.5,5,16.7,33.8,106.4
+773,build,frost corrugated,19,200,87.5,4,19.0,44.6,69.9
+774,build,copier,33,200,81.5,7,20.0,24.5,114.2
+775,build,foil memo,23,200,82.0,6,24.0,32.3,92.8
+776,hard,frost copier portals,22,200,60.0,3,12.5,56.7,85.3
+777,rest,memo,16,200,88.5,4,22.2,37.9,71.2
+778,build,foil frost corrugated,21,200,76.5,5,21.7,32.0,83.8
+779,peak,frost copier portals,16,200,68.5,3,16.7,54.0,82.8
+780,boss,foil corrugated frost,17,400,71.2,3,15.8,55.1,75.3
+781,opener,flap,22,200,96.5,7,29.2,19.7,71.0
+782,build,ink cache,30,200,77.5,5,15.6,30.3,110.2
+783,build,mailbox wind,18,200,83.5,4,20.0,44.3,74.2
+784,build,bubble,33,200,82.5,7,20.0,20.6,112.4
+785,build,flap wind,12,200,86.0,3,21.4,61.0,52.2
+786,build,ink cache,14,200,82.5,3,18.8,60.0,59.5
+787,rest,,15,200,89.0,5,29.4,32.0,54.3
+788,build,bubble flap wind,21,200,85.5,6,26.1,31.6,79.1
+789,peak,ink mailbox flap,15,200,62.5,2,11.8,76.8,68.7
+790,boss,cache mailbox tape,17,400,81.8,4,21.1,43.4,77.7
+791,opener,wind,24,200,93.0,5,19.2,29.6,84.0
+792,build,bubble flap,11,200,75.0,3,23.1,68.0,48.2
+793,build,ink cache,18,200,81.5,4,20.0,47.9,73.0
+794,build,wind,18,200,83.0,4,20.0,45.8,68.4
+795,build,ink mailbox,32,200,84.5,6,17.6,27.2,110.4
+796,build,ink cache,21,200,80.0,5,21.7,41.9,82.9
+797,rest,bubble,17,200,94.0,6,31.6,20.7,57.9
+798,show,ink mailbox bubble cache flap,11,200,79.5,3,23.1,56.0,46.0
+799,peak,cache flap wind,18,200,71.0,4,20.0,45.8,74.7
+800,boss,cache bubble ink,17,400,70.0,4,21.1,47.9,76.4
+801,opener,current,18,200,89.0,5,25.0,31.5,73.6
+802,debut,ribbon,16,200,89.0,5,27.8,31.5,57.0
+803,build,crate slime,25,200,84.5,5,18.5,34.3,93.8
+804,practice,ribbon,19,200,89.5,5,23.8,24.6,65.2
+805,build,tape seams,24,200,74.5,5,19.2,40.3,89.7
+806,practice,crate ribbon,20,200,92.0,5,22.7,29.3,71.7
+807,rest,crate,13,200,91.0,4,26.7,39.6,48.5
+808,build,slime ribbon current,16,200,86.5,4,22.2,45.7,76.8
+809,peak,crate tape seams,20,200,69.0,3,13.6,59.4,82.4
+810,boss,ribbon seams crate,17,400,71.3,3,15.8,55.4,73.4
+811,opener,slime,17,200,89.5,5,26.3,33.5,61.6
+812,build,seams current,15,200,73.5,3,17.6,59.2,76.4
+813,build,tape crate,15,200,81.0,4,23.5,45.7,62.8
+814,build,ribbon,19,200,85.0,4,19.0,38.2,71.6
+815,build,slime crate,21,200,80.5,5,21.7,34.2,77.3
+816,build,tape seams,23,200,83.5,4,16.0,40.7,84.4
+817,rest,,22,200,93.5,6,25.0,22.5,74.9
+818,build,ribbon slime current,19,200,79.0,4,19.0,43.0,84.5
+819,peak,crate seams current,24,200,71.0,4,15.4,45.1,108.7
+820,boss,crate seams tape,18,400,76.3,4,20.0,44.3,78.9
+821,opener,cargo,24,200,91.5,9,34.6,8.2,71.8
+822,build,spotlight glue,26,200,79.5,5,17.9,37.7,101.1
+823,build,safe foil,22,200,80.5,5,20.8,37.9,97.7
+824,build,ribbon,24,200,80.5,6,23.1,30.4,88.5
+825,build,glue spotlight,25,200,82.5,6,22.2,28.5,88.9
+826,hard,glue safe cargo,28,200,59.0,5,16.7,37.3,122.0
+827,rest,spotlight,18,200,92.0,6,30.0,27.7,63.8
+828,build,foil ribbon cargo,17,200,77.5,4,21.1,36.8,66.2
+829,peak,glue safe cargo,22,200,63.0,4,16.7,39.7,99.6
+830,boss,ribbon spotlight glue,18,400,76.8,3,15.0,58.0,80.1
+831,opener,foil,23,200,86.5,6,24.0,29.5,78.9
+832,build,spotlight cargo,20,200,76.5,5,22.7,39.2,82.0
+833,build,glue ribbon,29,200,87.0,6,19.4,27.6,99.0
+834,build,safe,21,200,80.0,5,21.7,40.0,90.3
+835,build,spotlight cargo,16,200,77.5,4,22.2,38.7,67.7
+836,build,foil ribbon,25,200,77.0,5,18.5,37.0,93.5
+837,rest,safe,16,200,92.0,6,33.3,20.1,62.2
+838,build,ribbon spotlight glue,11,200,75.5,2,15.4,75.5,51.8
+839,peak,spotlight foil cargo,23,200,62.0,4,16.0,49.2,96.1
+840,boss,safe glue ribbon,16,400,84.3,4,22.2,39.5,76.9
+841,opener,memo,17,200,94.0,5,26.3,23.9,69.0
+842,build,corrugated portals,20,200,82.5,4,18.2,44.8,82.1
+843,build,frost copier,10,200,85.0,2,16.7,78.8,43.9
+844,build,portals,23,200,83.5,5,20.0,39.5,85.8
+845,build,corrugated frost,30,200,83.0,6,18.8,31.9,104.3
+846,build,memo copier,23,200,79.5,6,24.0,28.3,95.8
+847,rest,,14,200,88.5,4,25.0,41.2,51.4
+848,show,frost corrugated copier memo portals,22,200,80.5,5,20.8,31.7,98.7
+849,peak,copier frost corrugated,20,200,61.5,3,13.6,61.0,82.6
+850,boss,memo copier frost,16,400,79.5,5,27.8,37.7,83.6
+851,opener,corrugated,15,200,92.5,4,23.5,37.3,52.3
+852,build,copier frost,17,200,74.0,4,21.1,41.9,66.5
+853,build,frost portals,19,200,78.5,4,19.0,46.5,83.8
+854,build,memo,20,200,74.5,3,13.6,51.0,86.9
+855,build,corrugated portals,11,200,83.5,2,15.4,73.1,52.9
+856,debut,scorch,12,200,88.0,3,21.4,51.1,47.6
+857,rest,copier,14,200,88.0,4,25.0,42.0,54.0
+858,practice,scorch,20,200,96.5,7,31.8,17.1,60.9
+859,peak,memo frost corrugated,24,200,66.5,4,15.4,40.6,97.1
+860,boss,copier portals tape,16,400,76.8,3,16.7,54.1,76.2
+861,opener,mailbox,27,200,86.5,6,20.7,22.5,91.1
+862,practice,scorch flap,10,200,91.0,4,33.3,44.0,38.5
+863,build,cache wind,28,200,86.0,5,16.7,28.5,101.7
+864,build,bubble,22,200,78.0,4,16.7,41.7,84.7
+865,build,mailbox flap,16,200,77.5,4,22.2,44.5,68.4
+866,build,cache flap,16,200,78.5,3,16.7,57.3,68.4
+867,rest,bubble,13,200,91.0,4,26.7,42.3,46.1
+868,build,cache scorch wind,14,200,77.0,4,25.0,46.8,57.0
+869,peak,bubble mailbox flap,24,200,63.0,4,15.4,46.0,95.2
+870,boss,scorch cache bubble,21,400,86.8,5,21.7,37.2,82.5
+871,opener,flap,27,200,93.5,9,31.0,12.8,82.7
+872,build,mailbox wind,24,200,77.0,5,19.2,39.6,98.8
+873,build,cache bubble,23,200,85.5,6,24.0,33.9,83.0
+874,build,flap,22,200,83.5,5,20.8,37.7,84.6
+875,build,scorch wind,11,200,78.0,2,15.4,66.0,51.3
+876,hard,bubble mailbox flap,22,200,60.0,3,12.5,58.3,87.4
+877,rest,,14,200,93.5,5,31.3,29.4,47.9
+878,build,cache flap wind,24,200,89.5,5,19.2,27.4,88.1
+879,peak,scorch mailbox bubble,23,200,67.0,3,12.0,50.7,89.1
+880,boss,cache bubble wind,13,400,79.3,3,20.0,59.9,63.4
+881,opener,ink,13,200,96.0,4,26.7,38.5,47.1
+882,build,seams current,29,200,82.0,5,16.1,32.9,117.4
+883,build,slime crate,21,200,87.5,5,21.7,34.9,73.2
+884,build,tape,22,200,82.0,5,20.8,40.9,89.4
+885,build,ink current,17,200,79.5,4,21.1,41.5,77.5
+886,build,ink slime,27,200,78.0,5,17.2,32.7,106.0
+887,rest,crate,14,200,88.0,4,25.0,45.5,55.2
+888,build,tape seams current,18,200,85.0,3,15.0,51.8,82.9
+889,peak,ink crate slime,20,200,61.0,3,13.6,61.5,85.9
+890,boss,seams current tape,11,400,82.0,3,23.1,67.7,60.4
+891,opener,current,12,200,92.5,3,21.4,55.7,55.8
+892,build,tape slime,19,200,84.0,5,23.8,29.8,70.1
+893,build,crate ink,26,200,82.5,5,17.9,35.8,96.5
+894,build,seams,17,200,82.0,3,15.8,56.1,67.8
+895,build,tape slime,22,200,75.0,5,20.8,23.3,80.3
+896,build,ink current,19,200,79.5,4,19.0,45.9,88.4
+897,rest,crate,14,200,92.5,5,31.3,35.1,49.5
+898,show,crate slime ink tape seams,32,200,80.5,6,17.6,26.1,114.9
+899,peak,slime ink current,21,200,74.0,4,17.4,45.3,95.7
+900,boss,ink tape crate,20,400,77.5,4,18.2,40.0,78.1
+901,opener,spotlight,22,200,93.0,7,29.2,19.4,75.4
+902,build,foil cargo,26,200,75.5,7,25.0,21.2,93.6
+903,build,glue ribbon,27,200,78.5,7,24.1,24.2,92.7
+904,build,ribbon,19,200,90.0,5,23.8,30.6,67.3
+905,build,spotlight cargo,22,200,80.0,5,20.8,34.4,85.0
+906,build,ribbon foil,19,200,81.0,4,19.0,41.4,73.5
+907,rest,,16,200,92.5,5,27.8,33.5,57.5
+908,debut,envelope,14,200,94.5,5,31.3,31.7,49.8
+909,practice,envelope,16,200,88.0,5,27.8,40.3,58.9
+910,boss,spotlight ribbon glue,15,400,73.3,3,17.6,61.8,70.8
+911,opener,cargo,21,200,93.5,7,30.4,19.3,70.0
+912,practice,envelope foil,16,200,90.5,5,27.8,26.5,56.9
+913,build,ribbon cargo,21,200,84.0,4,17.4,42.9,81.8
+914,build,glue,13,200,81.0,3,20.0,56.2,54.0
+915,build,glue spotlight,26,200,86.0,5,17.9,29.1,90.3
+916,build,foil ribbon,17,200,75.0,4,21.1,46.7,70.2
+917,rest,spotlight,23,200,90.5,7,28.0,19.3,75.0
+918,build,envelope glue cargo,15,200,77.5,3,17.6,50.3,60.1
+919,peak,spotlight foil cargo,18,200,67.0,3,15.0,60.4,79.0
+920,boss,envelope glue ribbon,20,400,72.5,4,18.2,41.4,82.0
+921,opener,safe,18,200,91.0,6,30.0,23.1,74.4
+922,build,frost copier,25,200,81.0,5,18.5,32.1,89.6
+923,build,memo portals,11,200,83.5,3,23.1,51.5,70.8
+924,build,envelope,19,200,84.5,4,19.0,38.5,70.0
+925,build,frost portals,22,200,77.5,5,20.8,30.3,86.0
+926,hard,copier envelope safe,22,200,60.0,3,12.5,58.3,100.1
+927,rest,safe,16,200,88.5,6,33.3,23.7,66.8
+928,build,frost copier memo,14,200,79.0,4,25.0,49.4,71.2
+929,peak,memo envelope portals,13,200,65.5,2,13.3,67.2,82.1
+930,boss,envelope safe tape,20,400,76.8,5,22.7,39.4,91.1
+931,opener,memo,20,200,92.0,6,27.3,29.9,83.7
+932,build,frost envelope,28,200,84.0,5,16.7,31.0,103.2
+933,build,safe portals,24,200,80.0,5,19.2,31.3,98.1
+934,build,copier,24,200,85.5,5,19.2,39.2,87.7
+935,build,envelope memo,22,200,86.0,5,20.8,36.6,88.4
+936,build,envelope portals,19,200,86.5,4,19.0,49.1,75.4
+937,rest,,18,200,89.0,5,25.0,34.3,66.1
+938,build,frost copier portals,22,200,76.5,4,16.7,42.5,88.5
+939,peak,memo safe envelope,21,200,63.0,5,21.7,27.8,101.2
+940,boss,memo portals frost,19,400,78.5,5,23.8,35.7,86.4
+941,opener,corrugated,17,200,94.0,6,31.6,27.7,57.8
+942,build,cache scorch,29,200,84.0,6,19.4,30.4,107.3
+943,build,bubble wind,23,200,80.5,6,24.0,34.2,86.3
+944,build,corrugated,18,200,75.5,4,20.0,47.7,69.3
+945,build,scorch bubble,28,200,77.5,5,16.7,36.8,101.9
+946,build,cache wind,22,200,84.5,5,20.8,38.5,83.5
+947,rest,bubble,14,200,93.0,4,25.0,38.2,54.4
+948,show,bubble corrugated scorch cache wind,22,200,83.5,5,20.8,35.9,85.2
+949,peak,bubble corrugated wind,19,200,60.5,2,9.5,71.9,79.3
+950,boss,scorch cache bubble,23,400,82.8,8,32.0,20.2,81.6
+951,opener,bubble,13,200,94.0,4,26.7,39.4,48.1
+952,build,corrugated cache,23,200,87.0,5,20.0,32.8,81.9
+953,build,scorch wind,24,200,82.5,4,15.4,43.0,88.8
+954,build,corrugated,21,200,85.5,5,21.7,38.0,75.8
+955,build,bubble wind,10,200,83.0,2,16.7,68.7,44.8
+956,debut,paperwork,15,200,90.5,5,29.4,34.3,56.7
+957,rest,cache,13,200,90.5,5,33.3,28.2,45.7
+958,practice,paperwork,12,200,95.0,4,28.6,36.8,43.0
+959,peak,scorch bubble corrugated,21,200,68.5,3,13.0,54.7,83.2
+960,boss,corrugated wind tape,15,400,83.3,3,17.6,56.2,67.3
+961,opener,flap,17,200,92.5,5,26.3,27.0,57.4
+962,practice,paperwork mailbox,11,200,91.5,3,23.1,50.3,44.0
+963,build,slime seams,32,200,76.0,5,14.7,25.7,110.5
+964,build,ink,24,200,82.5,5,19.2,34.5,87.4
+965,build,flap seams,22,200,84.5,4,16.7,45.0,80.4
+966,build,mailbox flap,19,200,81.0,4,19.0,42.6,75.2
+967,rest,,14,200,89.5,4,25.0,40.2,56.1
+968,build,paperwork slime flap,29,200,79.0,5,16.1,32.9,104.6
+969,peak,ink mailbox seams,21,200,68.5,4,17.4,49.6,90.1
+970,boss,mailbox ink seams,13,400,80.0,2,13.3,70.6,60.8
+971,opener,flap,17,200,90.0,5,26.3,31.7,62.1
+972,build,paperwork slime,30,200,85.0,7,21.9,22.4,106.1
+973,build,mailbox seams,27,200,80.5,5,17.2,37.3,96.1
+974,build,paperwork,18,200,84.0,4,20.0,46.4,71.3
+975,build,ink flap,18,200,80.5,4,20.0,39.8,74.1
+976,hard,slime ink mailbox,24,200,61.0,4,15.4,45.1,97.3
+977,rest,mailbox,11,200,90.5,4,30.8,41.4,41.6
+978,build,paperwork slime seams,19,200,85.5,4,19.0,42.1,73.6
+979,peak,ink paperwork flap,18,200,66.5,4,20.0,48.9,78.5
+980,boss,mailbox seams ink,12,400,74.5,2,14.3,75.5,58.2
+981,opener,current,27,200,96.0,7,24.1,14.1,100.4
+982,build,spotlight crate,24,200,83.5,6,23.1,27.5,86.3
+983,build,foil ribbon,30,200,84.0,5,15.6,32.1,108.7
+984,build,tape,12,200,80.5,3,21.4,58.4,50.8
+985,build,crate foil,32,200,84.0,5,14.7,32.1,114.3
+986,build,ribbon current,18,200,86.5,4,20.0,42.2,80.6
+987,rest,spotlight,11,200,91.0,3,23.1,55.5,48.6
+988,build,foil tape crate,18,200,81.0,4,20.0,38.9,68.0
+989,peak,tape ribbon current,13,200,69.5,2,13.3,80.6,69.3
+990,boss,ribbon current tape,16,400,77.5,3,16.7,56.5,79.4
+991,opener,current,15,200,94.5,4,23.5,41.3,68.9
+992,build,crate spotlight,12,200,80.5,3,21.4,64.6,50.1
+993,build,foil tape,19,200,81.0,5,23.8,34.0,71.8
+994,build,current,13,200,83.0,3,20.0,56.0,66.7
+995,build,ribbon tape,30,200,82.0,8,25.0,19.5,99.1
+996,build,crate current,10,200,85.0,2,16.7,65.9,49.9
+997,rest,,15,200,93.5,5,29.4,33.7,54.2
+998,show,spotlight foil tape ribbon crate current,12,200,84.0,3,21.4,51.2,61.3
+999,peak,foil tape spotlight,17,200,73.0,3,15.8,54.8,71.9
+1000,boss,current crate ribbon,12,400,74.0,2,14.3,74.7,68.4

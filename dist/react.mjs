@@ -310,10 +310,10 @@ export function createReact(settings,{sound=()=>{}}={}){
  const to=(h,x,frame,ms)=>{const a=play(x,frame,{duration:ms,easing:'ease-out',fill:'forwards'});if(a)h.made=[...h.made.filter(b=>b.replaceState!=='removed'),a]};
  // Lets go of a lifted piece. Anything that explains a held piece can call this first.
  // A swap that starts under the finger gives its own pace, so the piece only ever moves onward.
- function letGo(ms=120,easing='ease-out'){
+ function letGo(ms=120,easing='ease-out',up=1){
   const h=hold;hold=null;if(!h)return;
   clearTimeout(h.clock);cancelAnimationFrame(h.frame);
-  const back=[h.piece,...h.near.map(p=>p.x)].map(x=>play(x,{translate:'0px 0px',scale:'1'},{duration:ms,easing,fill:'forwards'}));
+  const back=[h.piece,...h.near.map(p=>p.x)].map((x,k)=>play(x,{translate:'0px 0px',scale:String(k?1:up)},{duration:ms,easing,fill:'forwards'}));
   const drop=()=>{for(const a of [...h.made,...back])a?.cancel()};
   back[0]?back[0].finished.then(drop,drop):drop();
  }

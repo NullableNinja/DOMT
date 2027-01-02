@@ -2,6 +2,7 @@ import {conceptRules,isMarked,markText,markNoun} from './rulebook.mjs';
 import {bossPlan} from './curriculum.mjs';
 import {countdown,bossLine,aimLine} from './boss-marks.mjs';
 import {blockDamage} from './boss-aim.mjs';
+import {OPENING} from './opening-bonus.mjs';
 import {makeLevel,guardianClock,phaseRule,BOSSES,POWERS,POWER_RULES,COLORS,OBSTACLES,RECIPE_BY_ID,SHAPE_BY_ID} from './engine.mjs';
 
 export const progressOf=g=>Math.min(g.total,Math.max(0,g.done||0));
@@ -25,6 +26,8 @@ export function onlyKind(s){
  const g=s.goals.find(x=>x.kind==='obstacles');if(!g)return;
  const key=[s.level,s.variant,s.shape,s.recipe,s.bonus,g.total,s.initialMoves].join(),left=goalKinds(s);
  if(!g.done)known={key,kinds:left};
+ // Every box of the opening bonus stage is a crate.
+ else if(s.bonus===OPENING)known={key,kinds:left.length?left:['crate']};
  else if(known.key!==key){
   const b=makeLevel(s.level,s.variant||0),h=b.goals.find(x=>x.kind==='obstacles');
   known={key,kinds:b.shape===s.shape&&h?.total===g.total&&left.every(k=>goalKinds(b).includes(k))?goalKinds(b):[]};

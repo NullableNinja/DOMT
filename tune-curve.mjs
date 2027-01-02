@@ -12,13 +12,15 @@ import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {makeLevel,move,copy,suggest,bookFolds,legalMoves} from './dist/engine.mjs';
 import {CAMPAIGN} from './dist/level-catalog.mjs';
-import {resize,practice,introductions,budgets} from './dist/curriculum.mjs';
+import {resize,practice,introductions} from './dist/curriculum.mjs';
+import {budgets as first} from './dist/curriculum-budgets.mjs';
+import {budgets as second} from './dist/curriculum-budgets-2.mjs';
 import {SETTLED} from './dist/arrivals.mjs';
 import {orderFor,trackOrder} from './dist/orders.mjs';
 import {policy,actionTime} from './play-policy.mjs';
 import {rocketSpoils} from './rocket-cost.mjs';
 
-const PIP=2,CAP=46,SPARE=1,FLOOR=.58,LAST=SETTLED,debuts=Object.fromEntries(introductions);
+const PIP=2,CAP=46,SPARE=1,budgets=[...first,...second],FLOOR=.58,LAST=SETTLED,debuts=Object.fromEntries(introductions);
 // What a level should feel like: win rate, most moves left in a typical win (as a
 // share of the budget), and the budget to build it around.
 export function target(level,kind,quick=false){

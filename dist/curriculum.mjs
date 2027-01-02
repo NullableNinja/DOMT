@@ -2,16 +2,12 @@
 // What is new and when lives in arrivals.mjs. After a change run tune-curve.mjs and curve-test.mjs.
 import {BOSSES} from './office.mjs';
 import {rules,volumeRules,foldLevels,giftLevels,AIR,terrain,clash,alike,brings,thrown,castOf,AWAY,formerRules,formerFolds,formerGifts,FORMER_AIR} from './arrivals.mjs';
-import {scenes,laterScenes} from './scenes.mjs';
-import {talkers,cellsOf} from './benefits-boards.mjs';
-import {budgets as firstBudgets} from './curriculum-budgets.mjs';
-import {budgets as secondBudgets} from './curriculum-budgets-2.mjs';
+import {scenes} from './scenes.mjs';
 export {foldLevels,giftLevels,AIR};
 export {SETTLED,castOf} from './arrivals.mjs';
 
 export const LAST=1000,introductions=rules;
 // One file of measured deals for each thousand, so that one can be fitted without touching the other.
-export const budgets=[...firstBudgets,...secondBudgets];
 // Somebody else signs these off: a boss with a second wind.
 const finale=level=>[300,1000,2000,3000].includes(level);
 export const taughtBy=level=>rules.filter(([n])=>n<=level).map(([,rule])=>rule);
@@ -230,6 +226,11 @@ export function resize({draft,...page},size=0){
  }
  return edit;
 }
+// Past level 300 a parcel, a pocket or a few stitches can be all a board asks for, and it is over in five moves
+// or hangs on one lucky fall. Measured with tune-curve.mjs: these want a color as well.
+const colorToo=new Set([302,306,316,355,356,361,366,385,386,396,411,432,444,448,455,468,483,502,506,511,515,543,566,576,581,583,589,596,621,622,623,649,661,674,683,693,709,719,733,744,762,781,788,792,809,812,828,836,839,862,866,871,876,882,898,905,914,919,939,961,966,969,975,998]);
+// Where one color would repeat the goals of the level before or after: two colors, or the obstacles only in the way.
+const colorsToo={411:{collect:2},733:{collect:3,scenery:true},762:{collect:2,scenery:true},788:{collect:2,scenery:true},836:{collect:2},866:{collect:2,scenery:true},919:{collect:2,scenery:true},939:{collect:2}};
 // Explicit list of obstacles for the engine, dealt in turns.
 export function setList(set){
  const left={...set},list=[];
@@ -279,7 +280,6 @@ export const talkerOn=level=>{const c=Math.floor((level-BENEFITS)/10);return BEN
 // cast still feel different.
 const leadOn=(level,known)=>known.filter((_,i)=>i%2===Math.floor((level-1)/10)%2);
 const middle=[30,31,32,39,40,41,48,49,50];
-const holds=(s,t)=>{const cells=cellsOf(t.picture);return s.n===9&&cells.length<=Math.floor(s.mask.filter(Boolean).length*.25)&&cells.every(i=>s.mask[i])};
 
 // Boards of 1–300 that 301–1,000 would otherwise deal again. A fixed list, for the same reason as the clean memory at 301.
 const early=new Set(`s-stock-room/cliffs/ s-chain-of-pops/butterfold/ s-stock-room/bridge/ s-express-lift/double-page/ s-moving-day/keyhole/ s-stock-room/blotter/ s-plane-spotting/islets/ s-express-tubes/tall-stacks/ s-box-seat/board-table/ s-express-tubes/folio/ s-popcorn/cliffs/ s-rocket-row/pocket/ s-marked-bills/bookworm/ s-coffee-ring/dust-jacket/ s-box-seat/cable-tray/ s-frosted-window/butterfold/ s-chain-of-pops/quadrants/ s-do-not-cross/punch-card/ s-double-sided/arch/ s-box-seat/crescent/ s-ink-stream/envelope/ s-bubble-bath/mouse-pad/ s-popcorn/hourglass/ s-popcorn/tall-stacks/ s-wrapped-twice/coin-slot/ s-fragile/cable-tray/ s-low-tide/letterhead/ s-split-seam/shelves/ s-corner-office/shore/ s-soggy-boxes/outbox/ s-cold-front/blotter/ s-bubble-bath/bridge/ s-night-deposit/card-index/ s-bubble-bath/crown/ s-chain-of-pops/time-card/ s-corner-office/book-stand/ s-double-sided/power-plug/ s-night-deposit/binding-press/ s-split-seam/ticket/ s-plane-spotting/bridge/ s-stock-room/book-stand/ s-rocket-row/hourglass/ s-low-tide/crown/ s-merry-go-round/tall-stacks/`.split(' '));
@@ -288,7 +288,9 @@ const earlyToo=`s-split-seam/return-chute/ s-express-lift/diamond/ s-damp-cuffs/
 
 // shapes: the 120 numbered cutouts. layouts: {level:shape} for first appearances.
 // classic: the older pages for the same levels. filed: recipe/shape/extra combinations used elsewhere.
-export function drawCurriculum({shapes,recipes,layouts,classic,filed=[],was=[],later=[],beyond=[],last=LAST}){
+// budgets: one row per level from 1 on. boards: the drawings and scenes that volume 2 brings, from benefits-boards.mjs.
+export function drawCurriculum({shapes,recipes,layouts,classic,budgets,boards:{talkers=[],laterScenes=[],cellsOf}={},filed=[],was=[],later=[],beyond=[],last=LAST}){
+ const holds=(s,t)=>{const cells=cellsOf(t.picture);return s.n===9&&cells.length<=Math.floor(s.mask.filter(Boolean).length*.25)&&cells.every(i=>s.mask[i])};
  // Levels 1–300 were dealt around the boards that used to follow them, and stay exactly as they were.
  // later: the boards of 3,001–6,000, which were there before 301–1,000 were dealt again. Newer ones step aside themselves.
  const before=new Set(was),ahead=new Set(later),pages=[],lastRule={},lastShape={},lastScene={},done=new Set([...filed,...classic.slice(0,OPENING).map(p=>[p.recipe,p.shape,p.extra].join('/'))]);
@@ -465,6 +467,7 @@ export function drawCurriculum({shapes,recipes,layouts,classic,filed=[],was=[],l
     if(tactic)sheet.tactic=tactic;
    }else{
     Object.assign(sheet,askFor(level,kind,types,land,all,sheet.set));
+    if(colorToo.has(level))Object.assign(sheet,{collect:1},colorsToo[level]);
     const many=sheet.collect;
     sheet.collection=(many>2?17:many>1?22:types.length||land.length?28:32)+Math.min(6,Math.floor(era*.7))-(level<=40?4:0)-(easy?4:0);
     const toys=['row','plane','bomb','prism',...Object.entries(giftLevels).filter(([n])=>n<level).map(([,p])=>p)];

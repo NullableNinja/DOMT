@@ -25,11 +25,18 @@ const {PAGES}=await import('./dist/map-art.mjs');
 assert.ok(Object.keys(PAGES).length>=29);
 for(const p of Object.values(PAGES))assert.ok(w.DOMTFiles(p.file),p.file+' is not in the downloaded game');
 assert.equal(w.DOMTFiles('map-999.webp'),'');assert.throws(()=>w.DOMTFiles('missing.mjs'));
+// What the game fetches while it runs: the volumes as text, and modules that are built when they are asked for.
+const late=()=>blobs.filter(b=>b.type==='text/javascript').map(b=>b.text());
+for(const source of await Promise.all(late()))for(const [,file] of source.matchAll(/import\(window\.DOMTModule\('([\w-]+\.mjs)'\)\)/g)){
+ if(['portable.mjs','volume-source.mjs','catalog-draw.mjs'].includes(file))assert.ok(!Object.hasOwn(assets,file)); // Never asked for in there.
+ else assert.match(w.DOMTModule(file),/^blob:/);
+}
+for(const file of Object.keys(assets).filter(p=>p.endsWith('.json')))assert.deepEqual(JSON.parse(w.DOMTText(file)),JSON.parse(get(file)));
 const modules=blobs.filter(b=>b.type==='text/javascript');
 assert.equal(modules.length,Object.keys(assets).filter(path=>path.endsWith('.mjs')).length);
 for(const obj of modules){
  const source=await obj.text();
- assert.doesNotMatch(source,/from '\.\//);
+ assert.doesNotMatch(source,/(?:from |import\()'\.\//);
  for(const [,id] of source.matchAll(/from 'blob:(\d+)'/g))assert.equal(blobs[id-1].type,'text/javascript');
 }
 console.log('Standalone file rebuilt all '+modules.length+' modules and '+style.length+' stylesheets. Artwork and audio match the deployed assets.');

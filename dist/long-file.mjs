@@ -1,5 +1,8 @@
-import {longBudgets} from './endless-budgets.mjs';
+import {onVolume} from './volumes.mjs';
 import {funDeal} from './fun-file.mjs';
+// The measured deals come with the long file's own volume.
+let longBudgets=()=>{throw new Error('The long file has not arrived yet.')};
+onVolume(v=>{if(v.rules?.longBudgets)longBudgets=v.rules.longBudgets});
 // The long file plans cases 3,001–10,000 a chapter at a time from familiar rules.
 // Each chapter runs as a wave: a gentle start, a build, a short rest, a climb and a boss.
 // One climb in five ends with a hard file.

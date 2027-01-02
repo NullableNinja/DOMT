@@ -2,6 +2,9 @@
 // chapter's story. Each has a name, one line, a picture and what its letters a, b and c are made of.
 // The name decides the id, so a board that has shipped keeps its name. benefits-boards-test.mjs checks that
 // every drawing arrives on its level exactly as it stands here.
+import {laterScenes} from './later-scenes.mjs';
+import {recipeRow} from './scene-rows.mjs';
+export {laterScenes};
 const art=text=>Object.fromEntries(text.trim().split('\n').map(line=>{const [id,...rows]=line.trim().split(/\s+/);return [id,rows]}));
 // Rows of nine from the top. Rows that are left out at the bottom are empty.
 export const pictures=art(`
@@ -184,6 +187,8 @@ export const talkers=rows.map(([name,line,picture,list,extra=''])=>{
  for(const [k,rule] of rules.entries())set[rule]=(set[rule]||0)+[...cells].filter(c=>c==='abc'[k]).length;
  return {id:idOf(name),name,line,picture,rules:[...new Set(rules)],set,extra,materials:rules};
 });
+// Everything above plus the later scenes, as entries for RECIPES.
+export const boardRecipes=()=>[...laterScenes.map(recipeRow),...talkerRecipes];
 export const talkerRecipes=talkers.map(({id,name,line,rules})=>[id,name,line,['folio'],rules,'obstacles',24,4]);
 const byId=Object.fromEntries(talkers.map(t=>[t.id,t]));
 // Spaces a picture needs, and how much it wants a kind of obstacle on one of them.
