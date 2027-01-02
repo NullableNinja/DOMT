@@ -12,7 +12,7 @@ const ASIDE=ACTS.indexOf('Races');
 // [level, before, after a win, after a loss, story so far]
 const REVIEWS=[
  // Cases 1-300. He is guarding the CEO's door and cannot say so.
- [30,'I am Redline. I correct mistakes. Your margins are crooked.|So’s your ear. I’m Pip. I reopen lost cases.|Then stop. I have taped up your professor until you do.|I’ll just have to untape him.',
+ [30,'I am Redline. I correct mistakes. Stop now, or your professor stays taped up.|I’m Pip. I’ll just have to untape him. Your ear is crooked, by the way.',
   'Take the owl. Keep your pencil. I am starting a file on you.|Is it a nice file?|It has one page. The page is cross.',
   'Again? I will wait. I brought a chair, and a small chair for my pencil.',
   'Redline the compliance hare wants Pip to stop reopening cases. He taped up Professor Hoot and started a file.'],

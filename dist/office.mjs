@@ -80,7 +80,7 @@ export const BOSSES=hearings.map(([sprite,,name,title,hazard,intro,defeat],i)=>{
  const kind=i===29?0:i%5,permit=i===4||i===29;
  const ability='Adds '+fieldNames[hazard]+'. At half health, '+(i===29?'frost joins and gravity reverses.':phase[kind].toLowerCase())+(permit?' Clear the permit before the final hit.':'');
  const rival=redlineCases.indexOf((i+1)*10);
- if(rival>=0)return {sprite:24,recruit:sprite,rival:true,name:'Redline',title:'Compliance hare · Review '+(rival+1),hazard:'tape',intro:objections[rival],defeat:rival===8?'Redline hands over the key and a spare eraser. “Tell the cat I resigned.”':name+' is free of the red tape. '+defeat,ability:'Red tape sweeps diagonally. Match beside tape to release the tiles. At half health, each strike locks up to three tiles.',kind,permit};
+ if(rival>=0)return {sprite:24,recruit:sprite,rival:true,name:'Redline',title:'Compliance hare · Review '+(rival+1),hazard:'tape',intro:objections[rival],defeat:rival===8?'Redline hands over the key and a spare eraser. “Tell the cat I resigned.”':name+' is free of the red tape. '+defeat,ability:'Throws red tape in a slanted line. Match beside it to free the pieces. At half health, three pieces at a time.',kind,permit};
  return {sprite,recruit:sprite,name,title,hazard,intro,defeat,ability,kind,permit};
 });
 export const REGIONS=hearings.map(([,name],i)=>{

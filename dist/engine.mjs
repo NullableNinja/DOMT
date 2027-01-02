@@ -749,22 +749,22 @@ export function guardianClock(s){
  return {period,remaining:period-elapsed%period};
 }
 const plan=s=>bossPlan(s.boss,s.finale,s.tactic);
+const SIDEWAYS='Pieces start to fall sideways.',STITCHES='A row of stitches appears. Match beside it to open it.';
 export function phaseRule(s){
  // Early bosses swap in rules the player has already practiced.
  if(s.tactic){
   const {hazard,late,twist}=plan(s),name=OBSTACLES[late].name;
-  return [{sideways:'A second wind turns the board sideways.',seams:'A new line of stitches closes across the board.',
-   reverse:'The wind reverses.',belt:s.current?.length?'The paper strip reverses.':''}[twist],
-   BOSSES[s.boss].kind===2&&!s.finale&&(s.aims?'Hits splash new colors.':'Two pieces change color each strike.'),late!==hazard&&name+' joins the attack.'].filter(Boolean).join(' ')||(s.aims?'Three marks at a time.':'Each strike hits three spaces.');
+  return [{sideways:SIDEWAYS,seams:STITCHES,reverse:'Pieces fall the other way.',belt:s.current?.length?'The moving strip turns around.':''}[twist],
+   BOSSES[s.boss].kind===2&&!s.finale&&(s.aims?'Hits also change the color of some pieces.':'Two pieces change color each strike.'),late!==hazard&&name+' joins the attack.'].filter(Boolean).join(' ')||(s.aims?'Three spaces are marked at a time.':'Each strike hits three spaces.');
  }
- if(BOSSES[s.boss]?.rival)return 'Redline locks three tiles along the next diagonal.';
- if(s.finale&&[2000,5000].includes(s.level))return 'Frost joins the ribbons and the wind reverses.';
- if(s.finale&&[1000,4000].includes(s.level))return 'Frost joins the wax and the wind reverses.';
- return s.finale?'Frost joins the fire and the wind reverses.':[
-  'A second wind turns the board sideways.',
-  'A new line of stitches closes across the board.',
-  s.aims?'The wind reverses and hits splash new colors.':'The wind reverses and two pieces change color each strike.',
-  s.current?.length?'The paper strip reverses and frost arrives.':'Frost joins the attack.',
+ if(BOSSES[s.boss]?.rival)return s.aims?'Redline will tape three marked pieces at a time. Match one to stop it there.':'Redline tapes three pieces in a slanted line.';
+ if(s.finale&&[2000,5000].includes(s.level))return 'Frost joins the ribbons, and pieces fall the other way.';
+ if(s.finale&&[1000,4000].includes(s.level))return 'Frost joins the wax, and pieces fall the other way.';
+ return s.finale?'Frost joins the fire, and pieces fall the other way.':[
+  SIDEWAYS,
+  STITCHES,
+  s.aims?'Pieces fall the other way, and hits change the color of some.':'Pieces fall the other way, and two change color each strike.',
+  s.current?.length?'The moving strip turns around, and frost arrives.':'Frost joins the attack.',
   'Sticky glue joins the attack.'
  ][BOSSES[s.boss].kind];
 }

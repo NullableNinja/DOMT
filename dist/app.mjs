@@ -117,7 +117,7 @@ import {openSeasons,openingDue,opened,readSeason,giveKeepsakes} from './seasons.
 import {dressMap,seasonCard,seasonSheet} from './season-ui.mjs';
 import {playWeek,weekTag,rankMoment,showRank,caseNote,caseCounter,bumpCounter,caseLine,backPage,caseNewsCard} from './caseweek-ui.mjs';
 import {bossArt,hudPose,wasHit,flinch,strike,foil,rage,clearBoss,load as loadBoss} from './boss-art.mjs';
-import {bossLine,markArt,markLabel,marksSpoken,firstMark,markRow,blockBeat,strikeNote,standClear} from './boss-marks.mjs';
+import {bossLine,markArt,markLabel,marksSpoken,firstMark,markRow,explains,blockBeat,strikeNote,standClear} from './boss-marks.mjs';
 import {praise,showPraise,popPoints,sweepPoints,rollScore,scoreSlip} from './points.mjs';
 import {playPowers,playFrame,comboName} from './effects.mjs';
 import {impactPlan,AFTER} from './impact.mjs';
@@ -126,7 +126,7 @@ import {soundPicker,pickSound} from './sound-picker.mjs';
 import {levelTitle,scenarioName,boardName,progressOf,remaining,counted,describeGoals,obstacleGroups,previews,attackText} from './objectives.mjs';
 const $=id=>document.getElementById(id);
 const KEY='unfolded-save-v1';
-const vault=createVault(KEY,'2.8.4');
+const vault=createVault(KEY,'2.9');
 const cloudEnabled=document.documentElement.dataset.cloud==='enabled'&&!window.DOMTFiles;
 // The public site has its own save codes and level totals. Copies and previews stay offline.
 const online=!cloudEnabled&&location.hostname===HOME&&!window.DOMTFiles;
@@ -1222,6 +1222,7 @@ function openLevel(s){
  // A review whose scene has been seen opens on the board like any other level.
  if(s.boss!==null&&!s.introduced&&(scene||!sceneOf(s))){
   const boss=bossFor(s);
+  for(const k of explains(s))opening.keys.add(k);
   opening.shown=[...opening.keys];
   if(scene)openScene(scene,{level:levelTitle(s)+' · Boss',title:boss.name,go:'Face Redline',room,
    rules:'<p class="dk-rule">'+(s.aims?bossLine(s):'Every piece you clear does damage. Match beside his red tape to free the tiles.')+'</p>'+tips.map(t=>'<p class="dk-tip">'+t+'</p>').join(''),facts:tally(s,goals,goalArt)});
@@ -1314,15 +1315,23 @@ function teachNew(s){
  // Rules left over from the opening wait for the next card. Only surprises interrupt play.
  const ids=encounterKeys(s).filter(k=>!save.seen[k]&&!quietKey(0,k)&&!opening.keys.has(k));
  if(!ids.length)return pointOut(s);
+ if(s.boss!==null)return tellQuietly(s,ids)||pointOut(s);
  const shown=ids.slice(0,2);for(const k of shown)save.seen[k]=true;
  persist();
  modal('<h2>New on the board</h2>'+shown.map(k=>card(k)).join('')+'<p>Press and hold a tile to inspect it any time.</p><button class="primary" data-action="close">Got it</button><button class="text-btn" data-action="quiet">Hide future tips</button>');
+}
+// In a boss fight a new obstacle says its rule in a callout, and play goes on under it.
+function tellQuietly(s,ids){
+ if(busy||booster||tagOpen()||tab!=='play'||s!==state())return false;
+ const o=s.obstacles.findIndex(o=>o&&ids.includes(o.type)),k=o<0?ids[0]:s.obstacles[o].type,i=o>=0?o:k==='seams'?s.seams.find(e=>e.hp>0)?.a:s.mask.indexOf(true),[name,text,art]=lesson(k);
+ if(!showTag($('board').children[i],[{name,text,art}],{callout:true,gone:ms=>{if(ms<1200&&!hurried.has(k)){hurried.add(k);delete save.seen[k];persist()}}}))return false;
+ save.seen[k]=true;persist();$('announcer').textContent+=' '+name+'. '+text;return true;
 }
 // The first time a kind of mark is on the board, one callout points at the very piece. Play goes on under it.
 // A power's own label goes first. Then this waits for the next move. Played past too fast to read, it comes back once.
 const hurried=new Set();
 function pointOut(s){
- if(busy||tab!=='play'||s!==state()||!$('modal').hidden||tagOpen()||$('boardShell')?.querySelector('.pl')||$('main').querySelector('.dk-call'))return;
+ if(busy||booster||tab!=='play'||s!==state()||!$('modal').hidden||tagOpen()||$('boardShell')?.querySelector('.pl')||$('main').querySelector('.dk-call'))return;
  const due=markDue(save,s);if(!due)return;
  const info=markInfo(save,s,due.kind);
  if(!showTag($('board').children[due.i],[info],{callout:true,gone:ms=>{if(ms<1200&&!hurried.has(due.kind)){hurried.add(due.kind);untold(save,due.kind);persist()}}}))return;

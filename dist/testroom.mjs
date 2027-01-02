@@ -76,7 +76,7 @@ for(const [i,c] of COMP.entries()){
 for(const n of [...BOSSES.map((_,i)=>(i+1)*10),1000,2000,3000,...[4000,5000,6000].filter(n=>n<=CAMPAIGN_LENGTH)]){
  const index=(n/10-1)%BOSSES.length,boss=BOSSES[index],{tactic}=CAMPAIGN[n-1];
  const swapped=tactic&&'Strikes with '+OBSTACLES[bossPlan(index,n===300,tactic).hazard].name.toLowerCase()+' every three moves. At half health: '+phaseRule({boss:index,finale:n===300,tactic});
- add('boss-'+n,'Bosses',boss.name,n===3000||n===6000?'The CEO hears one last case. Clear the permit. At half health the wind reverses and frost joins the scorched paper.':n===2000||n===5000?'The Shredder adds ribbons. At half health the wind reverses and frost joins the fight.':n===1000||n===4000?'Wax seals arrive every three moves. At half health the wind reverses and frost joins the fight.':(swapped||boss.ability)+' Match on a marked space to block that hit.',portrait(boss.sprite),board(n),'Level '+n);
+ add('boss-'+n,'Bosses',boss.name,n===3000||n===6000?'The CEO hears one last case. Clear the permit. At half health pieces fall the other way and frost joins the scorched paper.':n===2000||n===5000?'The Shredder adds ribbons. At half health pieces fall the other way and frost joins the fight.':n===1000||n===4000?'Wax seals arrive every three moves. At half health pieces fall the other way and frost joins the fight.':(swapped||boss.ability)+' Match on a marked space to block that hit.',portrait(boss.sprite),board(n),'Level '+n);
 }
 for(let n=1;n<=CAMPAIGN_BONUSES;n++){
  const bonus=bonusInfo(n);
