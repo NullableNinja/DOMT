@@ -36,6 +36,7 @@ import {paydayBoard,paydayInfo,COIN_CAP,afterPaydayMove,filePayday} from './payd
 import {coinArt} from './cashart.mjs';
 import {createTally} from './tally.mjs';
 import {repairNote} from './repairs.mjs';
+import {nextLine} from './next-line.mjs';
 import {stampsFor,landStamp,keepStamp,clearStamp,closeCall,HOLD} from './last-stamp.mjs';
 import {LIMIT,pace,openTotal,setTotal,closeTotal} from './spare-show.mjs';
 import {dealLadder,dropStep,caughtAt,straightWins,popStart} from './ladder.mjs';
@@ -1646,7 +1647,7 @@ function showResult(){
   return;
  }
  const again=day||s.lab||replay,plainLine=summary==='One more piece of the office restored.';
- modal(winSheet({title:trial?'Practice, filed.':day?'Hot off the press!':replay&&s.personalBest?'New best!':'Level '+s.level+', filed.',stars,coin:earned,mate,line:plainLine&&caseLine(save,s,true)||summary,loot:goodies,notes:(plainLine?'':caseLine(save,s))+scoreSlip(s)+(campaign&&s.first?ballRow(save,had):''),
+ modal(winSheet({title:trial?'Practice, filed.':day?'Hot off the press!':replay&&s.personalBest?'New best!':'Level '+s.level+', filed.',stars,coin:earned,mate,line:plainLine&&(caseLine(save,s,true)||campaign&&s.first&&nextLine(save))||summary,loot:goodies,notes:(plainLine?'':caseLine(save,s))+scoreSlip(s)+(campaign&&s.first?ballRow(save,had):''),
   main:{action:again?'retry':'next',label:again?'Play again':s.custom?'Another seed':campaign?stopName(nextStop(save)):'Level '+(s.level+1)},map,picture:campaign&&s.first?picture(save,s):''}),false,'dk-dialog sheet');
  $('modal').querySelector('.win .dk-go')?.insertAdjacentHTML('beforebegin',passButton(passFor(save,s)));
  if(bossMotion()&&earned)countUp($('modal').querySelector('[data-count]'));

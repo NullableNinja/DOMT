@@ -4,6 +4,11 @@ import {readFileSync} from 'node:fs';
 import {makeLevel,move,suggest,finale} from './dist/engine.mjs';
 import {LIMIT,pace,lasts} from './dist/spare-show.mjs';
 import {PRAISE} from './dist/points.mjs';
+import {nextLine} from './dist/next-line.mjs';
+import {init,prepBoard,finishBoard,TOOL_WINS} from './dist/progress.mjs';
+import {prepPath,nextStop,skipStop} from './dist/stops.mjs';
+import {bossFor} from './dist/office.mjs';
+import {toughPay} from './dist/tough.mjs';
 import {stampsFor,closeCall} from './dist/last-stamp.mjs';
 const app=readFileSync(new URL('dist/app.mjs',import.meta.url),'utf8');
 export const play=(l,stop=s=>false)=>{let s=makeLevel(l),prior,frames;while(s.status==='playing'&&!stop(s)){const m=suggest(s),r=move(s,m.a,m.b);prior=s;frames=r.frames;s=r.state}return {s,prior,frames}};
@@ -52,3 +57,40 @@ for(let l=1;l<=700;l+=l<80?3:31){
  }
 }
 assert(stamps>30);console.log(stamps,'finished goals stamped in their own frame.');
+
+// What comes next is true. Win level after level and check each promise against what then happens.
+const day=new Date('2026-03-02T12:00:00'),tools={Scissors:'cut',Crosscut:'cross',Confetti:'prism'},used=new Set();
+const fresh=()=>init({coins:0,highest:1,stars:{},streak:0,companions:{0:1},equipped:0,boosts:{cut:0,cross:0,prism:0},mode:'journey'});
+const win=(s,level=s.highest)=>{const b=makeLevel(level);prepBoard(s,b);b.status='won';s.journey=b;s.mode='journey';assert(finishBoard(s,b,day));return b};
+for(const skip of [false,true]){
+ const s=fresh();prepPath(s);
+ for(let l=1;l<=3000;l++){
+  if(l>320&&l%10===1&&l%170>10){for(let k=l;k<l+10;k++)s.stars[k]=3;s.highest=l+10;l+=9;s.journey=null;continue}
+  const line=nextLine(s),before={...s.boosts},stop=nextStop(s);s.journey=null;
+  assert.equal(line==='',l===1,'Level '+l);assert(line.length<=52,line);
+  if(stop.kind==='bonus'){assert.match(line,/^Bonus case/);if(skip)skipStop(s);else(s.stamps??={})[stop.id]=1;const after=nextLine(s);assert(after&&after!==line);check(after)}
+  else if(stop.kind==='payday'){assert.match(line,/^Payday next/);if(skip)skipStop(s);else s.paydays[stop.id]=0;check(nextLine(s))}
+  else check(line);
+  function check(line){
+   used.add(line.replace(/\d+/g,'#').replace(/^.* is /,'X is ').replace(/free \w+/,'free T'));
+   const tool=line.match(/^Next win: free (\w+)/)?.[1],two=line.match(/^Two more wins bring free (\w+)/)?.[1],tough=line.match(/pays \+(\d+)/)?.[1];
+   const door=line.match(/^(.*) is behind/)?.[1],later=line.match(/^(.*) is waiting at level (\d+)/);
+   if(door||later){const b=makeLevel(later?+later[2]:l);assert.equal(bossFor(b)?.name,(later||[0,door])[1],'Level '+l)}
+   if(/Three more/.test(line))assert.equal(l%10,8);
+   if(two)assert.equal(TOOL_WINS[l%10+1],tools[two]);
+   if(tough)assert.equal(toughPay(l),+tough);
+   const b=win(s);assert(b.first);
+   if(tool){assert.equal(b.gift,tools[tool]);assert(s.boosts[b.gift]>before[b.gift])}
+  }
+ }
+ assert.equal(nextLine(s),'');
+}
+used.delete('');assert.equal(used.size,6,[...used].join(' | '));
+// No tool is promised before tools open, or twice.
+const shut=fresh();prepPath(shut);shut.schedule={from:1,open:{},seen:{}};shut.highest=6;for(let l=1;l<6;l++)shut.stars[l]=3;
+assert(!/free (S|C)/.test(nextLine(shut)));
+const twice=fresh();prepPath(twice);twice.highest=3;twice.stars={1:3,2:3};twice.milestones['0-3']=true;assert(!/Scissors/.test(nextLine(twice)));
+// Nothing hurries, and only the plain sentence is ever replaced.
+assert(!/only|hurry|don.t stop|last chance|\?/i.test([...used].join(' ')));
+assert.match(app,/line:plainLine&&\(caseLine\(save,s,true\)\|\|campaign&&s\.first&&nextLine\(save\)\)\|\|summary/);
+console.log('What comes next held for',used.size,'kinds of line.');
