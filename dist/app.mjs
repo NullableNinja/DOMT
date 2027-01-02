@@ -47,6 +47,9 @@ import {repairNote} from './repairs.mjs';
 import {nextLine} from './next-line.mjs';
 import {stampsFor,landStamp,keepStamp,clearStamp,closeCall,HOLD} from './last-stamp.mjs';
 import {LIMIT,pace,openTotal,setTotal,closeTotal} from './spare-show.mjs';
+import {fallOf,bossFall} from './boss-fall.mjs';
+import {glumMate} from './glum.mjs';
+import {seatNote,keepSeated} from './desk-note.mjs';
 import {createBookmark,placeMark,placeSays,askCard} from './bookmark.mjs';
 import {dealLadder,dropStep,caughtAt,straightWins,popStart} from './ladder.mjs';
 import {prepCocoa,keepStart} from './cocoa.mjs';
@@ -526,8 +529,8 @@ function enterLevel(){
 }
 function sleep(ms){return new Promise(r=>setTimeout(r,save.settings.motion?ms:Math.min(ms,20)))}
 // Messages wait while a result is on screen. See toasts.mjs.
-const toasts=createToasts({show:msg=>{$('toast').textContent=msg;$('toast').classList.add('show')},hide:()=>$('toast').classList.remove('show'),covered:()=>busy||!$('modal').hidden});
-const toast=msg=>toasts.toast(msg);
+const toasts=createToasts({show:msg=>{$('toast').textContent=msg;$('toast').classList.add('show');seatNote($('toast'))},hide:()=>$('toast').classList.remove('show'),covered:()=>busy||!$('modal').hidden});
+const toast=msg=>toasts.toast(msg);keepSeated($('toast'));
 // The full boss figure where its art is ready, otherwise the staff portrait.
 const bossName=id=>id===24?'Redline':COMP[id]?.name||'';
 const bossFigure=(id,pose='idle',set='combat')=>bossArt(id,creature(id),{pose,set,name:bossName(id)});
@@ -1253,7 +1256,7 @@ function startBoard(){
  coach(s);$('board')?.focus({preventScroll:true});
  if(s.practiceFold&&!s.foldUsed)chooseFold(s.practiceFold);
  else if(shown){if(s.boss===null)labelNew(s);return}
- else if(!s.weekEvent&&!s.benefitDemo&&s.boss!==null&&fresh&&!s.lab&&!s.testId)bossScene(s,false);
+ else if(!s.weekEvent&&!s.benefitDemo&&s.boss!==null&&fresh&&!s.lab&&!s.testId)bossScene(s);
  else if(fresh&&save.settings.training!==false&&!s.lesson&&!s.lab)teachNew(s);
 }
 const mayTeach=s=>s&&!s.payday&&save.mode!=='trial'&&s.status==='playing'&&!s.lesson&&!s.lab&&save.settings.training!==false&&$('modal').hidden;
@@ -1288,18 +1291,20 @@ function pointOut(s){
  told(save,s,due.kind);persist();$('announcer').textContent+=' '+info.name+'. '+info.text;
 }
 const bossMotion=()=>save.settings.motion&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-function bossScene(s,win){
+function bossScene(s){
  const boss=bossFor(s);
- buzz(win?[30,35,65]:[80,50,40]);sound(win?'goal':'attack');
+ buzz([80,50,40]);sound('attack');
  if(!bossMotion())return;
- const el=document.createElement('div');el.className='showdown '+(win?'filed':'');
- el.innerHTML='<div>'+bossFigure(boss.sprite,win?'embarrassed':'smug','portrait')+'<section><small>'+(win?'Case closed':boss.title)+'</small><b>'+boss.name+'</b><span>'+(win?boss.defeat:'“'+boss.intro+'”')+'</span></section></div>';
+ const el=document.createElement('div');el.className='showdown';
+ el.innerHTML='<div>'+bossFigure(boss.sprite,'smug','portrait')+'<section><small>'+boss.title+'</small><b>'+boss.name+'</b><span>“'+boss.intro+'”</span></section></div>';
  $('boardShell')?.append(el);
  window.setTimeout(()=>el.remove(),1750);
 }
 
 function renderHUD(s){
  let hud=$('hud');if(!hud)return;
+ // The spare moves are spent. They stay in the save, for the stars.
+ if(s.status==='won'&&s.spare)s={...s,moves:0};
  if(s.weekEvent){
   hud.innerHTML=weekHUD(s);
   rollScore($('score'),s.score,bossMotion());
@@ -1571,7 +1576,7 @@ async function attempt(a,b,tool=null){
  // closed mid-animation must never lose both the run and the earned prize.
  const weekFiled=next.weekEvent&&next.status!=='playing'&&fileWeek(save,next);
  persist();
- let before=s;const endPace=paceTurn(),stamps=stampsFor(s,res.frames,next);
+ let before=s;const endPace=paceTurn(),stamps=[...stampsFor(s,res.frames,next),...fallOf(s,res.frames,next)];
  try{
   for(let frame of res.frames){
    let prior=before;before=frame.state;const done=stamps.find(x=>res.frames[x.frame]===frame);
@@ -1621,8 +1626,9 @@ async function attempt(a,b,tool=null){
   if(show)try{await playSpare(show,before)}catch(e){console.error(e)}
   renderHUD(show?show.state:next);renderBoard(show?show.state:next);announceGoals(s,next,res.frames,stamps.length>0);
   if(next.status!=='playing')toasts.hold();
+  else if(next.moves<=5)loadBoss(next.partner||0,'portrait');
   if(benefitNote&&!goldSaid){toast(benefitNote);if(benefitNote.startsWith('Golden')){sound('goal');buzz([14,32,20])}}
-  if(next.status!=='playing'){if(!next.weekEvent&&!next.benefitDemo&&next.status==='won'&&next.boss!==null&&!next.lab&&!next.testId&&save.mode!=='journey'){bossScene(next,true);await sleep(1580)}syncMusic();await sleep(280);busy=false;finalize(weekFiled)}
+  if(next.status!=='playing'){syncMusic();await sleep(280);busy=false;finalize(weekFiled)}
   else{
    busy=false;updateBoost();coach(next);tellGoals();react.rest(next,longest);
    if(cheer&&bossMotion())setTimeout(()=>{if(!busy&&tab==='play'&&state()===next&&$('modal').hidden)teachNew(next)},1250);else teachNew(next);
@@ -1651,10 +1657,16 @@ async function animateCurrent(path=[]){
 }
 // A goal is finished: it lights up, and the winning one is stamped while everything waits.
 async function goalDone(done){
+ if(done.boss!==undefined)return bossDown(done.boss,done);
  const on=bossMotion();landStamp($('hud'),done,on);react.stamp(done.last);
  if(!done.last){sound('goal');buzz(20);return}
  sound('done');buzz([20,30,45]);
  if(on){const shell=$('boardShell');shell?.classList.add('ls-thump');await sleep(HOLD);shell?.classList.remove('ls-thump')}
+}
+// The last hit on a boss. See boss-fall.mjs.
+function bossDown(k,done){
+ const id=BOSSES[k].sprite,on=bossMotion();
+ return bossFall({id,shell:$('boardShell'),motion:on,figure:pose=>bossFigure(id,pose),hit(){sound('done');buzz([35,30,70]);react.fell()},after(){if($('hud')?.querySelector('.boss-hud'))landStamp($('hud'),done,on)}});
 }
 // The board is already won. Spare moves land as powers and go off on their own.
 async function playSpare(show,before){
@@ -1777,7 +1789,7 @@ function showResult(){
  const map=day?{action:'map',label:'Home'}:trial||replay?{action:'resume',label:'Journey'}:{action:'map',label:'Map'};
  if(!win){
   const taunt=s.boss==null?null:lossTalk(s);
-  modal(lossSheet({title:'Out of moves'+(campaign||replay?toughStamp(s.level,true):''),left:describeGoals(s).filter(g=>remaining(g)>0).map(g=>({art:goalArt(s,g),n:remaining(g),label:g.kind==='boss'?'HP':counted(g.label,remaining(g))})),mate:sceneOf(s)?bossFigure(24,'smug','portrait'):taunt?bossFigure(bossFor(s).sprite,taunt.mood,'portrait'):mate,
+  modal(lossSheet({title:'Out of moves'+(campaign||replay?toughStamp(s.level,true):''),left:describeGoals(s).filter(g=>remaining(g)>0).map(g=>({art:goalArt(s,g),n:remaining(g),label:g.kind==='boss'?'HP':counted(g.label,remaining(g))})),mate:sceneOf(s)?bossFigure(24,'smug','portrait'):taunt?bossFigure(bossFor(s).sprite,taunt.mood,'portrait'):glumMate(s.partner||0,creature,{dress:draw=>dressedPip(save,draw),name:bossName(s.partner||0)}),
    line:lossWords(save,s,sceneOf(s)?.lose||taunt?.line),streak:streakNote(save,s),notes:caseLine(save,s,'short'),offers:lossHelp(save,s)+(trial||day?'':bring.row(s)),aid:save.mode==='journey'?assistance(save,s):'',more:day||!trial&&price===null?null:{label:'Keep going: +5 moves · '+(trial?'Free':price+' coins'),disabled:!trial&&save.coins<price},map}),false,'dk-dialog sheet');
   return;
  }
