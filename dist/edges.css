@@ -446,3 +446,7 @@ html[data-theme] #toast.on-desk{box-shadow:0 3px 0 #cdb787,0 0 0 var(--ink-w) va
 .cw-moment{box-shadow:0 0 0 var(--ink-w) var(--ink-line),0 4px 0 #cdb787,0 4px 0 var(--ink-w) var(--ink-line),0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line)}
 .cw-stub{box-shadow:none}
 .cw-moment strong{box-shadow:none}
+#app .dk .dk-hud .moves.ru-clock{box-shadow:none}
+.ru-many{box-shadow:0 5px 0 #b8741a,0 0 0 var(--ink-w) var(--ink-line),0 5px 0 var(--ink-w) var(--ink-line)}
+.ru-prizes>span{box-shadow:0 3px 0 #c9a765,0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line)}
+.ru-prizes .on{box-shadow:0 3px 0 #58a981,0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line)}
