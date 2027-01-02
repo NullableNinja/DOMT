@@ -23,7 +23,9 @@ for(const [k,t] of talkers.entries()){
  const cells=cellsOf(t.picture);
  assert.deepEqual(s.obstacles.flatMap((o,i)=>o?[i]:[]),cells,label);
  for(const i of cells)assert.equal(s.obstacles[i].type,t.materials['abc'.indexOf(pictures[t.picture][Math.floor(i/9)][i%9])],label);
- assert.ok(s.goals.some(g=>g.kind==='obstacles'&&g.total===cells.length),label);
+ // All of it is the job, or all of one material, and now and then one in six may stay. Three are only in the way.
+ if(!page.scenery){const job=s.obstacles.filter(o=>o?.goal).length;assert.equal(job,page.only?cells.filter(i=>s.obstacles[i].type===page.only).length:cells.length,label);
+  assert.ok(s.goals.some(g=>g.kind==='obstacles'&&g.total===job-(page.spare?Math.round(job/6):0)),label)}
 }
 // Every volume opens with its own rule, practices it twice, rests, and only then mixes it.
 const quick=CAMPAIGN.slice(1000,2000).filter(p=>p.fastener);
