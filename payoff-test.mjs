@@ -60,6 +60,6 @@ const app=readFileSync('dist/app.mjs','utf8'),css=readFileSync('dist/payoff.css'
 assert(html.indexOf('payoff.css')>html.indexOf('desk.css')&&html.indexOf('payoff.css')<html.indexOf('edges.css'));
 assert(css.includes('.dk.decided .dk-more'));assert(readFileSync('dist/sw.js','utf8').includes('payoff-sounds.mjs'),'It works offline');
 assert(/sing=notes=>\{for\(const note of notes\)play\(\.\.\.note\)\}/.test(audio)&&/notes=write=>sing\(/.test(audio),'Notes go through the same door as every other sound, so mute and volume count');
-assert(/if\(!\$\('modal'\)\.hidden\|\|document\.querySelector\('\.hm-recap'\)\)\{clockTimer=/.test(app),'The clock waits for the recap');
+assert(/if\(!\$\('modal'\)\.hidden\|\|document\.querySelector\('\.hm-recap'\)\|\|later\.up\|\|toasts\.up\)\{clockTimer=/.test(app),'The clock waits for the recap');
 assert(!/function countUp/.test(app));
 console.log('Payoff tests pass: notes in key for every pack, stars and coins in turn, darts on time, one sound at a time.');
