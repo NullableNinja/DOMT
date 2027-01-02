@@ -16,6 +16,7 @@ import {COMP,BOSSES} from './office.mjs';
 import {litTiles,ballArt} from './ball.mjs';
 import {MOVE_PACK} from './spend.mjs';
 import {marksOn} from './marks.mjs';
+import {markRow} from './boss-marks.mjs';
 
 const cap=x=>x[0].toUpperCase()+x.slice(1),many=(n,one,more=one+'s')=>n+' '+(n===1?one:more);
 const goldArt=c=>'<span class="eb-foil">'+gem(c)+'<i></i></span>';
@@ -38,6 +39,7 @@ const from=k=>{const [name,text,art]=lesson(k);return {name,text,art}};
 export function spaceRows(s,b,i,{hints=[],gold=isOpen(s,'gold')}={}){
  const t=b.tiles[i],o=b.obstacles[i],out=[];
  if(hints.includes(i))out.push({name:'Hint',text:hints[0]===hints[1]?'The yellow outline is a good move. Tap it.':'The yellow outline is a good move. Swap the two.',art:'✧'});
+ if(b.aims?.length)out.push(markRow(b,i));
  if(t?.coin)out.push(markInfo(s,b,'coin'));
  if(t?.clue)out.push(markInfo(s,b,'item'));
  if(t?.gilded&&gold)out.push({...markInfo(s,b,'gold'),art:goldArt(t.c)});
@@ -94,7 +96,7 @@ export function controlInfo(el,s,b,{tools=[],practice=false}={}){
  if(is('.pz-pal')){const p=company(s);return p&&{name:p.name,text:friendship(s,p.id)+'. Keeps you company and never changes a level. Tap to say hello.'}}
  if(is('.dk-score'))return {name:'Score',text:'Bigger matches and chains score more. Your best one is kept.'};
  if(is('.moves'))return {name:'Moves',text:(b.free?'Your next '+(b.free>1?b.free+' moves are':'move is')+' free. ':'')+'Swaps you have left. Finish with some to spare for more stars.'};
- if(is('.targets'))return b.boss!==null?{name:BOSSES[b.boss].name,text:'Every piece you clear does damage. Next attack: '+attackText(b)}:{name:'Level goals',text:'Finish these before your moves run out. Tap for details.'};
+ if(is('.targets'))return b.boss!==null?{name:BOSSES[b.boss].name,text:'Every piece you clear does damage. Next: '+attackText(b)}:{name:'Level goals',text:'Finish these before your moves run out. Tap for details.'};
  if(el.querySelector('.seal-line'))return {name:'Gold seal',text:'An extra goal. Skip it if you like, or win with it done for 20 coins.'};
  if(is('.board-info'))return {name:'This board',text:'Something here works differently. Tap to read how.'};
  return null;

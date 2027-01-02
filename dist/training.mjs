@@ -16,7 +16,7 @@ const basics={
  fold:['Secret pocket','Match beside the gate twice or use Tear Away. A whole new section of the board unfolds.'],
  restore:['Spread the repair','Include a green space in a match to patch the other spaces in it.'],
  skill:['Call a coworker','Clear pieces to fill the gauge beside your coworker. When it is full, tap them and choose a spot. It takes one move and works once per level.'],
- boss:['Boss review','Every piece you clear deals damage. Powers hit harder. Watch the attack countdown. The boss changes tactics at half health.'],
+ boss:['Boss review','Every piece you clear deals damage. One move before a strike, the boss marks the spaces. Clear a piece on one to block that hit.'],
  air:['Air joins the tray','The cream wind swirl is a sixth element. Match it like the others.'],
  folds:['One free fold a level','Tap Fold, then the marked pieces. It costs no moves.']
 };

@@ -24,12 +24,13 @@ import {isMarked,isPress,validMarks} from './rulebook.mjs';
 import {recoverPayday,COIN_CAP} from './payday.mjs';
 import {PACKS} from './soundpacks.mjs';
 import {TUNES} from './band.mjs';
+import {validAims} from './boss-aim.mjs';
 import {FOLD_MARKS} from './curriculum.mjs';
 import {FREE_MOVES,SHAPE_BY_ID,RECIPE_BY_ID,OBSTACLES,POWERS,FOLDS,legalMoves,findMatches,isSolid} from './engine.mjs';
 
 const MAX=4*1024*1024, LEVEL=100000000;
 const modes=['journey','replay','challenge','bonus',...Object.keys(SHIFTS)];
-const basics=['intro','socket','mix','cargo','current','wind','seams','portals','fold','restore','skill','boss','air','folds','shuffle','coins','bring','crew'];
+const basics=['intro','socket','mix','cargo','current','wind','seams','portals','fold','restore','skill','boss','marks','air','folds','shuffle','coins','bring','crew'];
 const lessons=[...Object.keys(POWERS),'slime','foil'];
 const learned=new Set([...basics,...MARK_KEYS,...lessons,...Object.keys(OBSTACLES),...Object.keys(FOLDS).flatMap(k=>['fold-'+k,...FOLD_MARKS.map(m=>'fold-'+k+'-'+m)]),'fold-pace']);
 const allowedStats='clears made fired paired bestChain score skills prisms dailies';
@@ -66,7 +67,7 @@ const trueValue=v=>assert(v===true);
 const empty=()=>({});
 function board(b,mode){
  if(b===null)return;
- shape(b,boardKeys+' tactic');
+ shape(b,boardKeys+' tactic aims');
  if('assisted' in b){assert(mode==='journey'||mode==='replay');oneOf(b.assisted,[3,5])}
  if('boughtMoves' in b){assert(mode==='journey'||mode==='replay');oneOf(b.boughtMoves,[5,10,15])}
  if('headStart' in b)assert(b.headStart===true&&(mode==='journey'||mode==='replay'));
@@ -107,13 +108,14 @@ function board(b,mode){
  }else assert(!['shift','round','bank','seed','jamRows'].some(k=>k in b));
  if(b.boss!==null){
   int(b.boss,0,BOSSES.length-1);int(b.maxHP,1,100000);
+  if('aims' in b)assert(validAims(b));
   integers(b,'phase',1,2);integers(b,'phaseTurn',0,b.turn);
   if('tactic' in b){
    shape(b.tactic,'hazard late twist');
    for(const k of ['hazard','late'])if(k in b.tactic)known(b.tactic[k],OBSTACLES);
    if('twist' in b.tactic)oneOf(b.tactic.twist,['','sideways','seams','reverse','belt']);
   }
- }else assert(b.maxHP===0);
+ }else assert(b.maxHP===0&&!('aims' in b));
  int(b.bossHP,0,b.maxHP);
  const size=b.n*b.n,cell=i=>int(i,0,size-1);
  const grid=x=>{array(x);assert(x.length===size)};

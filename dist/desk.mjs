@@ -115,7 +115,7 @@ export function openingCard({s,level,fresh,goals,goalArt,tips=[],mate,room}){
 }
 export function bossCard({s,level,boss,art,attack,goals,goalArt,tips=[],room}){
  return '<div class="dk-card boss" style="'+room+'"><span class="dk-tab">'+level+'</span><div class="dk-suspect">'+art+'</div><div class="dk-sheet">'+
-  '<h2>'+boss.name+'</h2><p class="dk-quote">“'+boss.intro+'”</p><p class="dk-rule">Every piece you clear does damage. '+attack+'</p>'+
+  '<h2>'+boss.name+'</h2><p class="dk-quote">“'+boss.intro+'”</p><p class="dk-rule">'+attack+'</p>'+
   tips.map(t=>'<p class="dk-tip">'+t+'</p>').join('')+tally(s,goals,goalArt)+'</div><button class="dk-go" data-action="start-board">Face '+boss.name+'</button></div>';
 }
 
