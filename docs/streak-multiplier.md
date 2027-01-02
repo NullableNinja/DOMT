@@ -83,3 +83,5 @@ Version 2.9.4 reads such a save. `n` is at most 960,015 and 2.9.4 accepts up to 
 (Measured before ranks 11 to 23 became longer. Since then 2.9.4 would also pay some of those ranks early, gems and the golden keepsake included.)
 
 To avoid all of it the way back needs one rule in `pay` of `caseweek.mjs`: for weeks from 2975 on, count `k - floor(n / 16)` instead of `k`, at every rank. Ranks that were reached with a row are already paid and stay.
+
+The branch claude/rollback-300 has this rule. Its author must be told if the 16 in `noted` or week 2975 ever changes.

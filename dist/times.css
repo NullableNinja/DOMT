@@ -49,5 +49,7 @@ html[data-theme=light]{--ev-under:#eed9b3e6}
 @media(max-width:350px),(max-height:600px) and (max-aspect-ratio:1/1){.ev{--ev-nav:72px}#app .ev-play .ev-go{min-height:48px;font-size:19px}}
 @media(min-aspect-ratio:1/1) and (max-height:520px){.ev{--ev-nav:62px}.ev-play::before{display:none}#app .ev-play .ev-go{width:230px;min-height:48px;float:right}.ev-play{display:flow-root}}
 .hm>.wb .wb-tag{top:auto;right:-4px;bottom:-4px;rotate:-5deg}
-@media(max-width:350px){#modal .wb.small:has(em>.wb-tag) .wb-trough b{display:none}}
+/* Where the bar is short, the number that was found and its factor are enough. */
+#modal .cw-row:has(.wb-tag){display:block;width:100%;container-type:inline-size}
+@container (max-width:200px){#modal .wb.small:has(em>.wb-tag) .wb-trough b{display:none}}
 .rc-over .wb-tag{position:static;font-size:30px;padding:8px 11px 4px;rotate:-5deg}
