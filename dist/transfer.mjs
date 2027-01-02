@@ -28,7 +28,7 @@ import {shelve,validShelved} from './shelved.mjs';
 import {standsAt} from './opening-bonus.mjs';
 import {recoverPayday,COIN_CAP} from './payday.mjs';
 import {okFavorite,tidyFavorites} from './favorites.mjs';
-import {TOLD,LINE} from './missing.mjs';
+import {TOLD,LINE} from './stars-left.mjs';
 import {PACKS} from './soundpacks.mjs';
 import {TUNES} from './band.mjs';
 import {validAims} from './boss-aim.mjs';

@@ -29,7 +29,7 @@ import {VERSION,HOME,makeCode,cleanCode,showCode,codeExchange,codeStore,eraseCod
 import {prepPets,petsNew,countWin} from './pets.mjs';
 import {petsPage,petPage,petAction,petReact,petAfter,mapTrail,boardPal,boardWalk} from './pets-ui.mjs';
 import {earned as gemsEarned,gemMoment,starSteps} from './gems.mjs';
-import {missingCard,moreOnWin,starGain,starChip,starNews,starNewsSeen,starNewsCard,TOLD,LINE} from './missing.mjs';
+import {missingCard,moreOnWin,starGain,starChip,starNews,starNewsSeen,starNewsCard,TOLD,LINE} from './stars-left.mjs';
 import {ICON,playDesk,tool,tally,openingCall,openingCard,bossCard,besides,playDemo,winSheet,lossSheet,bossWin} from './desk.mjs';
 import {homeView,firstDays} from './home.mjs';
 import {mountMap,mapNow,aimAt,forgetSpot} from './map-view.mjs';

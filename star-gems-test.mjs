@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import {pathToFileURL} from 'node:url';
 import {WAYS,earned,gems,spent,starsOf,starSteps,toStep,keepsGems,gemSheet,STEP,STEP_GEMS} from './dist/gems.mjs';
-import {missingStars,missingCard,missingDoor,starHint,starGain,starNews,starNewsSeen,starNewsCard,TOLD} from './dist/missing.mjs';
+import {missingStars,missingCard,missingDoor,starHint,starGain,starNews,starNewsSeen,starNewsCard,TOLD} from './dist/stars-left.mjs';
 import {init,today,finishBoard} from './dist/progress.mjs';
 import {prepareExtras} from './dist/overtime.mjs';import {prepBenefits} from './dist/benefits.mjs';import {prepSchedule} from './dist/schedule.mjs';
 import {prepPath} from './dist/stops.mjs';import {prepEvents} from './dist/events.mjs';import {prepPets,adopt,validPets} from './dist/pets.mjs';

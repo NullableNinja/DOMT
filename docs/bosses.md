@@ -18,7 +18,7 @@ The rule never changes, so a boss's character is in where he aims. `dist/boss-ai
 | A power-up and the pieces around it | Nibble, Karen, The CEO |
 | The next diagonal | Redline |
 
-The big bosses, 50 to 300 by fifties and every hundredth up to 1,000, have a character of their own: `dist/big-bosses.mjs` and [big-bosses.md](big-bosses.md). They may aim another way than the same boss does elsewhere, throw two things at once, and keep another beat. The Auditor at 400 aims at two opposite corners.
+The big bosses, 50 to 300 by fifties and every hundredth up to 1,000, have a character of their own: `dist/big-bosses.mjs` and [big-bosses.md](big-bosses.md). They may aim another way than the same boss does elsewhere, throw two things at once, and keep another beat. The Auditor at 400 aims a step in from two opposite corners, and a blocked mark hurts him twice as much there.
 
 - At least one mark can always be answered with a swap that is on the board, unless nothing open can be cleared at all.
 - A power-up can be marked, but a crate never crushes one. Bosses who throw crates at power-ups box them in.
@@ -55,7 +55,7 @@ Everybody plays like the usual player of `sim/measure.mjs`: two extra moves, and
 | Level 40 | 1 | 89.0% | 86.3% | 94.0% | 78.5% | 15.5 | 15.5 | 65.0% | 64.0 | 50.0 |
 | Level 50 | 1 | 52.5% | 81.3% | 92.0% | 70.5% | 21.5 | 21.5 | 71.1% | 80.0 | 72.0 |
 | Levels 60–300 | 25 | 68.3% | 80.7% | 93.0% | 68.3% | 24.7 | 10 | 55.3% | 80.7 | 67.8 |
-| Levels 301–1,000 | 70 | 75.5% | 78.3% | 92.6% | 63.9% | 28.7 | 8 | 55.0% | 93.2 | 75.2 |
+| Levels 301–1,000 | 70 | 75.2% | 78.4% | 92.7% | 64.0% | 28.7 | 8 | 55.1% | 93.2 | 75.1 |
 | Levels 1,001–2,000 | 100 | 79.2% | 78.7% | 93.0% | 64.4% | 28.6 | 12 | 53.9% | 94.5 | 75.6 |
 | Levels 2,001–3,000 | 100 | 76.4% | 78.3% | 93.1% | 63.5% | 29.6 | 7 | 54.7% | 109.3 | 85.5 |
 | Levels 3,001–4,000 | 100 | 76.3% | 78.8% | 94.1% | 63.4% | 30.6 | 12 | 55.3% | 111.9 | 86.5 |
@@ -73,8 +73,8 @@ Everybody plays like the usual player of `sim/measure.mjs`: two extra moves, and
 | column | 165 | 77.1% | 78.6% | 92.5% | 64.6% | 27.9 | 3.5 | 61.4% | 102.5 | 83.3 |
 | corners | 129 | 78.0% | 79.1% | 92.0% | 66.2% | 25.7 | 9.5 | 38.8% | 107.6 | 86.2 |
 | diagonal | 300 | 77.9% | 78.6% | 92.9% | 64.3% | 28.6 | 8 | 44.1% | 105.7 | 82.4 |
+| inner | 1 | 37.0% | 89.5% | 99.0% | 80.0% | 19.0 | 19 | 37.7% | 83.0 | 66.0 |
 | near | 101 | 77.6% | 79.7% | 97.5% | 61.8% | 35.6 | 10 | 72.2% | 102.0 | 77.4 |
-| opposite | 1 | 61.0% | 82.5% | 92.5% | 72.5% | 20.0 | 20 | 32.8% | 81.0 | 75.0 |
 | powers | 99 | 75.3% | 79.8% | 94.3% | 65.3% | 29.0 | 10 | 65.5% | 103.7 | 79.7 |
 | row | 102 | 76.5% | 78.7% | 94.1% | 63.4% | 30.7 | 14.5 | 61.8% | 105.7 | 82.8 |
 | row+column+corners | 1 | 35.5% | 83.0% | 92.0% | 74.0% | 18.0 | 18 | 56.8% | 97.0 | 84.0 |

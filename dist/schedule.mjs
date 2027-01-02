@@ -24,10 +24,10 @@ export const SCHEDULE=[
  // One small board a day. It opened at 45 once: whoever had it by then keeps it, see prepSchedule().
  ['file',128,'Today’s File'],
  ['mail',136,'Night Mail'],
- // The heart and the page it fills. Never written to the save, like every quiet start.
- ['scrapbook',148,'Scrapbook'],
  // Always with its card, however far along the player already is.
- ['pets',154,'Pets']
+ ['pets',154,'Pets'],
+ // The heart and the page it fills. Never written to the save, like every quiet start.
+ ['scrapbook',160,'Scrapbook']
 ].map(([id,at,name])=>({id,at,name}));
 // Modes that have left the menus. Saves keep their marks, so one could return where it was.
 export const RETIRED=['daily','races','events','shifts','games'];

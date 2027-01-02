@@ -32,8 +32,8 @@ The one exception to rule 1 is the age question. It has to come before anything 
 | 22 | Coworkers | Card | Here |
 | 28 | Card packs | Card | Coming |
 | 31 | Today's goals | Three ticks on the punch clock | Here |
-| 37 | Case of the Week | Card | Here |
 | 35 | Rescue | A bonus stage, then every 40 levels | Coming |
+| 37 | Case of the Week | Card | Here |
 | 37 | Event bar | Part of the Case of the Week, no card | Coming |
 | 45 | Rush Hour | A bonus stage, then after 65, 85 and so on | Coming |
 | 53 | Super Confetti and the win streak | Card | Here |
@@ -47,10 +47,9 @@ The one exception to rule 1 is the age question. It has to come before anything 
 | 136 | Night Mail | Card | Here |
 | 142 | Watch it again (playback) | A line on the result sheet, no card | Coming |
 | 148 | Multiplier and race | Part of the Case of the Week: the tag, and one line the first time | Coming |
-| 11 | Missing stars | A row behind the world button, and one line on the first win that leaves some behind, later only on a sheet without other news | Here |
-| 148 | Scrapbook | A heart on the win sheet and a page at HQ, no card | Here |
 | 154 | Pets | Card | Here |
 | 154 | Gems for stars | Part of the Pets card. Whoever has the pets already gets one card with the total, as the one piece of news of a visit, before anything late | Here |
+| 160 | Scrapbook | A heart on the win sheet and a page at HQ, no card | Here |
 
 The eleven before level 100: Shuffle, tools, Payday, HQ, punch clock, stamps, coworkers, card packs, goals, Case of the Week, Super Confetti.
 

@@ -20,8 +20,8 @@ assert.doesNotMatch(page,/undefined|NaN|null/);assert.equal(scrapNote(s),'2 favo
 for(const k of ['fav-0','fav-012','fav-400','fav--1','fav-1.5','fav-__proto__','fav-<b>'])assert.ok(!okFavorite(s,k),k);
 {const t={...s,seen:{'fav-9999':true,'fav-x':true,'fav-3':true}};tidyFavorites(t);assert.deepEqual(Object.keys(t.seen),['fav-3'])}
 assert.ok(keepsFavorites(s,{...s,seen:{'fav-7':true}}));assert.ok(!keepsFavorites(s,{...s,seen:{}}));assert.ok(keepsFavorites({seen:{}},{}));
-// The heart comes with the book, at level 148.
-assert.equal(levelHeart({...s,highest:147,seen:{},schedule:{open:{hq:1}}},3),'');assert.match(levelHeart({...s,highest:147,schedule:{open:{hq:1}}},3),/fv-heart/,'whoever has hearts keeps them');assert.match(levelHeart({...s,highest:148,seen:{},schedule:{open:{}}},3),/fv-heart/);assert.match(stopCard({...s,benefits:{}},12,()=>''),/fv-heart[^>]*aria-pressed="true" aria-label="Favorite level 12"/);
+// The heart comes with the book, at level 160.
+assert.equal(levelHeart({...s,highest:159,seen:{},schedule:{open:{hq:1}}},3),'');assert.match(levelHeart({...s,highest:159,schedule:{open:{hq:1}}},3),/fv-heart/,'whoever has hearts keeps them');assert.match(levelHeart({...s,highest:160,seen:{},schedule:{open:{}}},3),/fv-heart/);assert.match(stopCard({...s,benefits:{}},12,()=>''),/fv-heart[^>]*aria-pressed="true" aria-label="Favorite level 12"/);
 assert.equal(tabOf('scrapbook'),'hq');
 assert.match(readFileSync('dist/places.mjs','utf8'),/action:'scrapbook'/);assert.ok(thingsPage);
 // A full book in a backup, at level 10,000 with every star. Older versions get a file they can read: give their dist

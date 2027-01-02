@@ -15,7 +15,7 @@ import {PAGES} from './map-art.mjs';
 import {LAP,floorFor,suite,pageFor} from './map-pages.mjs';
 import {whoAt} from './boss-order.mjs';
 import {mapPiece} from './hq-door.mjs';
-import {starHint,missingDoor} from './missing.mjs';
+import {starHint,missingDoor} from './stars-left.mjs';
 import {levelHeart} from './favorites.mjs';
 export {worldOf,floorFor,pageFor};
 
