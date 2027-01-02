@@ -1,6 +1,7 @@
 // The win streak ladder. Two steps, and a loss takes one of them instead of everything.
 // Pure rules only. ball.mjs draws it, progress.mjs counts it, benefits.mjs deals it.
 import {isOpen} from './schedule.mjs';
+import {HELP} from './crew.mjs';
 // Wins in a row, and the one power each new level then starts with. At 10 the Super Confetti
 // joins the Rocket. ladder-report.mjs measures each step. Every one must win more than the last.
 export const STEPS=[[5,'row'],[10,'row']];
@@ -60,10 +61,10 @@ export function popStart(board,b){
  if(b.streakStart&&!b.turn)b.tiles.forEach((t,i)=>{if(t?.p==='row')board?.querySelector('[data-i="'+i+'"]')?.classList.add('gifted')});
 }
 /* ---- Everything a level can start with ---- */
-// All limits are here, for a later budget of help to take over. Free gifts do not add up: a cup of
+// How many places there are is part of the budget in crew.mjs. Free gifts do not add up: a cup of
 // cocoa turns a free Rocket into UPGRADE and only brings its own Popper when there is none. What
 // is free takes a place from what a player may bring. boost-report.mjs measures the fullest boards.
-export const PLACES=2,UPGRADE='kite';
+export const PLACES=HELP.places,UPGRADE='kite';
 export function roomFor(b){
  const free=Math.min(1,startPowers(b).length)+(b.superConfetti?1:0);
  return Math.max(0,PLACES-free-broughtTo(b).length);

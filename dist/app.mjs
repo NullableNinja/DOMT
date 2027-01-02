@@ -19,8 +19,8 @@ import {mountGame,GAMES} from './minigames.mjs';
 import {createSync} from './cloud.mjs';
 import {cloudScreen,codeScreen,safeCard,syncLabel} from './records.mjs';
 import {VERSION,HOME,makeCode,cleanCode,showCode,codeExchange,codeStore,eraseCode,createStats} from './online.mjs';
-import {prepPets,countWin,takeOff} from './pets.mjs';
-import {petsPage,petPage,petAction,petMate,petName,petAfter,mapTrail,boardWalk} from './pets-ui.mjs';
+import {prepPets,countWin} from './pets.mjs';
+import {petsPage,petPage,petAction,petReact,petAfter,mapTrail,boardPal,boardWalk} from './pets-ui.mjs';
 import {earned as gemsEarned,gemMoment} from './gems.mjs';
 import {ICON,playDesk,tool,tally,openingCall,openingCard,bossCard,playDemo,winSheet,lossSheet,bossWin} from './desk.mjs';
 import {homeView,firstDays} from './home.mjs';
@@ -408,7 +408,8 @@ function drawBall(){
  bar.querySelector('.sc-ball')?.remove();
  bar.querySelector('.quick-audio')?.insertAdjacentHTML('beforebegin',ballButton(save));
 }
-const mateArt=i=>petMate(save,state())||(+i===0?dressedPip(save,creature):creature(i));
+const mateArt=i=>+i===0?dressedPip(save,creature):creature(i);
+const pal=(kind,x)=>petReact($('main'),kind,{moving:bossMotion(),x});
 
 /* ---- Collection ---- */
 // One find at a time, only between levels. `then` carries on with what the player asked for.
@@ -570,6 +571,8 @@ function levelCard(l){
  const b=makeLevel(l);
  return hasCard(save,b,encounterKeys(b),!!newFold(l,save.seen));
 }
+// One card between two levels. The cup waits for a letter, and nothing follows the cup.
+const cupFirst=(then=null)=>!crewNewsDue(save)&&cocoa.offer(then);
 function offerIntro(then=null){
  // The letter about skills comes first: it changes the very next level. One card a level, whatever it is about.
  const free=$('modal').hidden||then,room=worldStyle(regionNum(save.highest)-1),crewLetter=free&&crewNewsDue(save),due=free&&!crewLetter?dueIntro(save):null,more=free&&!crewLetter&&!due&&roomForNews(save);
@@ -615,9 +618,9 @@ function worldStage(){
  worldSeen(save);persist();closeModal();openStop();
 }
 // Everything between a finished stop and the next one, one thing at a time.
-function goOn(found=false){
- const more=()=>goOn(found);
- if(offerWorld(more)||cocoa.offer(more)||offerIntro(more))return;
+function goOn(found=false,told=false){
+ const more=()=>goOn(found,told);
+ if(offerWorld(more)||!told&&cupFirst(openStop)||offerIntro(()=>goOn(found,true)))return;
  if(!found&&!levelCard(save.highest)&&offerFind(()=>goOn(true)))return;
  openStop();
 }
@@ -677,7 +680,7 @@ function homeNews(){
  offerNews();cocoa.farewell()
 }
 function offerNews(){
- if(!offerWorld()&&!keptPlace.away&&!cocoa.offer()&&!offerIntro()&&!document.querySelector('.hm-recap')&&!offerFind())offerSafe();
+ if(!offerWorld()&&!keptPlace.away&&!cupFirst()&&!offerIntro()&&!document.querySelector('.hm-recap')&&!offerFind())offerSafe();
 }
 function navigate(next){
  tab=next;selected=booster=down=null;hints=[];closeModal();render();window.scrollTo(0,0)
@@ -816,6 +819,7 @@ function render(){
   home.innerHTML='<span class="bookmark"></span><span class="brandword">Dept. of<span>Matching Things</span></span>';
  }
  document.querySelectorAll('[data-tab]').forEach(b=>{
+  if(b.dataset.tab==='pets')b.hidden=!isOpen(save,'pets');
   const t=b.dataset.tab,active=t===tabOf(tab,ebView);
   b.classList.toggle('active',active);
   if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
@@ -841,7 +845,7 @@ function render(){
  case 'medals':case 'pictures':$('main').innerHTML=journal(save,tab==='medals');break;
  case 'companions':renderCompanions();break;
  case 'pets':$('main').innerHTML=petsPage(save);break;
- case 'pet':$('main').innerHTML=petPage(save,creature);break;
+ case 'pet':$('main').innerHTML=petPage(save);break;
  case 'boardlab':renderBoardLab();break;
  case 'album':$('main').innerHTML=collection(save,creature,volume,isOpen(save,'gold')?setTop(save,'stamps-'+volume):'');break;
  case 'collection':$('main').innerHTML=albumPage(save,creature);break;
@@ -944,7 +948,7 @@ async function foldMotion(a,b){
  await anim.finished.catch(()=>{});paper.remove();sound('unfold');
 }
 
-const skillButton=b=>restricted()?'':mateButton(b,{name:petName(save),art:mateArt(b.partner||0),active:booster==='skill',busy});
+const skillButton=b=>restricted()?'':mateButton(b,{art:mateArt(b.partner||0),active:booster==='skill',busy});
 function boosterButtons(){
  let daily=restricted(),practice=save.mode==='trial';
  if(state().weekEvent)return '<span class="fair">Same board · No tools</span><button class="secondary small-btn" data-action="goals">Rules</button>';
@@ -967,8 +971,8 @@ function renderPlay(){
  const title=s.weekEvent?s.weekName:s.benefitDemo&&s.combinationDemo?'Break the seals':race?race.name:s.payday?paydayInfo(s.payday).name:s.testId?tests.get(s.testId).name:s.bonus?bonusInfo(s.bonus).name:s.shift?shiftTitle(s):s.lesson?(POWERS[s.lesson]||OBSTACLES[s.lesson].name):day?isFile(s,s.day)?fileName(s.day):'Case of the Day':s.pass?passTitle(s):levelTitle(s);
  const kicker=s.weekEvent?(s.practiceWeek?'Practice':s.weekEvent==='employee'?'Employee of the Week':'Redline’s Revenge'):race?(s.practiceRival?'Practice race':'Redline’s race'):s.testId?'Test room':s.payday?'Payday':day?isFile(s,s.day)?'Today’s File':'Daily edition':s.pass?'From a friend':s.shift?'Overtime':s.bonus?'Bonus stage':s.lesson?'Training':test?'Practice':replay?'Replay':s.boss!==null?'Boss':'';
  $('main').innerHTML=playDesk({title,kicker,room:worldStyle(chapter-1),playing:s.status==='playing',
-  board:'<div class="board-shell" id="boardShell"><div id="board" class="board" role="group" tabindex="-1" aria-label="Puzzle board, '+place.size(s)+'" aria-describedby="boardHelp"></div><p id="boardHelp" class="sr-only">'+BOARD_HELP+'</p><div id="overlay" class="board-overlay"></div>'+boardWalk(save)+'</div>',
-  extra:'<div class="dk-line"><span id="boardstatus"></span><span id="boardNote"></span>'+cupMark(save,s)+caseCounter(save,s)+purse(s)+'<span class="dk-score"><span>Score </span><b id="score">'+s.score.toLocaleString()+'</b></span></div>'+(s.testId?testBar(s):''),
+  board:'<div class="board-shell" id="boardShell"><div id="board" class="board" role="group" tabindex="-1" aria-label="Puzzle board, '+place.size(s)+'" aria-describedby="boardHelp"></div><p id="boardHelp" class="sr-only">'+BOARD_HELP+'</p><div id="overlay" class="board-overlay"></div>'+boardWalk(save,s)+'</div>',
+  extra:'<div class="dk-line"><span id="boardstatus"></span><span id="boardNote"></span>'+cupMark(save,s)+caseCounter(save,s)+purse(s)+boardPal(save,s)+'<span class="dk-score"><span>Score </span><b id="score">'+s.score.toLocaleString()+'</b></span></div>'+(s.testId?testBar(s):''),
   ball:save.mode==='journey'?ballButton(save):'',
   tools:deskTools()});
  renderHUD(s);renderBoard(s);bindBoard();coach(s)
@@ -979,7 +983,7 @@ function deskTools(){
  if(s.weekEvent||s.payday||s.combinationDemo||s.testId&&(fair||/^(staff|tool)-/.test(s.testId)))return '<div class="dk-special">'+boosterButtons()+'</div>';
  const id=s.partner||0;
  const mate=fair||early||!has('staff')?'<p class="dk-mate-note">'+creature(id)+'<span>'+(s.lesson?'Follow the marks':fair?'No tools or extra moves':'Hold a tile to inspect it')+'</span></p>':
-  mateButton(s,{name:petName(save),art:mateArt(id),active:booster==='skill',busy});
+  mateButton(s,{art:mateArt(id),active:booster==='skill',busy});
  const row=[];
  if(shuffleControl(s)&&has('shuffle')&&(s.level>2||save.mode!=='journey'))row.push(tool({action:'shuffle',art:ICON.shuffle,name:'Shuffle',count:s.shuffleUsed?0:1,label:s.shuffleUsed?'Shuffle used':'Shuffle once for free',disabled:busy||!canShuffle(s)}));
  if(foldButton(s))row.push(tool({action:'book-fold',art:foldIcon(foldKinds(s)),name:booster==='book'?'Cancel':'Fold',count:s.foldUsed?0:1,label:booster==='book'?'Cancel fold':s.foldUsed?'Fold used':'Fold once for free',active:booster==='book',disabled:busy||s.foldUsed||s.status!=='playing'}));
@@ -1426,7 +1430,7 @@ function inspect(i){
  const rows=spaceRows(save,state(),i,{hints:hints.length?hints:nudged,gold:save.mode==='trial'||isOpen(save,'gold')});
  if(showTag($('board').children[i],rows))$('announcer').textContent=rows.map(x=>x.name+'. '+x.text).join(' ');
 }
-bindTags({selector:HOLDS,buzz,ready:()=>!busy&&$('modal').hidden,info:el=>controlInfo(el,save,state(),{tools:BOOST,mate:petName(save),practice:save.mode==='trial'})});
+bindTags({selector:HOLDS,buzz,ready:()=>!busy&&$('modal').hidden,info:el=>controlInfo(el,save,state(),{tools:BOOST,practice:save.mode==='trial'})});
 // The way to inspect a piece without holding it: ask first, then tap.
 function startLook(){
  if($('modal').querySelector('.brief-dialog'))startBoard();else closeModal();
@@ -1451,7 +1455,7 @@ async function animateSwap(a,b){let cells=[...$('board').querySelectorAll('.cell
 function chooseSkill(){
  const s=state();
  if(s.rival||s.weekEvent||save.mode==='challenge'||s.status!=='playing')return;
- if(!ready(s)){modal(skillCard(s,mateArt(s.partner||0),petName(save)),true,'dk-dialog');return}
+ if(!ready(s)){modal(skillCard(s,mateArt(s.partner||0)),true,'dk-dialog');return}
  const aim=skillAim(s);
  if(booster!=='skill'&&aim.stuck){toast(aim.start);return}
  booster=booster==='skill'?null:'skill';selected=null;hints=[];renderBoard(s);updateBoost();
@@ -1532,7 +1536,7 @@ async function attempt(a,b,tool=null){
   const jam=afterShiftMove(s,next);
   if(jam.length)res.frames.push({kind:'mechanic',indices:jam,events:[{type:'jam',indices:jam,detail:'Printer jam!'}],state:next});
  }
- buzz(book?[18,22,36]:14);
+ buzz(book?[18,22,36]:14);{const c=$('board')?.querySelector('[data-i="'+b+'"]')?.getBoundingClientRect();if(c)pal('move',c.left+c.width/2)}
  if(!s.lesson)delete next.followUp;
  if(!s.lesson&&s.opening?.power&&next.tiles[s.opening.b]?.p===s.opening.power)next.followUp=s.opening.b;
  if(!trial&&!s.shift&&!s.bonus&&!s.payday)recordMove(save,next,res.frames,skill,tool);
@@ -1564,13 +1568,13 @@ async function attempt(a,b,tool=null){
    if(frame.kind==='clear'){
     if(frame.encore){if(trial||isOpen(save,'streak'))comboText('Super Confetti!');sound('unfold');await sleep(240)}
     if(frame.powerFX?.length){
-     if(frame.powerFX.some(e=>e.combined)){comboText(comboName(frame.powerFX));$('boardShell')?.classList.add('combo-board')}
+     if(frame.powerFX.some(e=>e.combined)){comboText(comboName(frame.powerFX));pal('power');$('boardShell')?.classList.add('combo-board')}
      buzz(frame.powerFX.some(p=>p.combined)?[35,25,70]:30);music.powers(frame.powerFX,bossMotion());await playPowers(frame.powerFX,$('board'),$('boardShell'),gem,bossMotion());$('boardShell')?.classList.remove('combo-board')
     }
     if(frame.coinValue)flyCoins(frame);
     if(frame.purse)fillPurse(frame);if(frame.clueCount)fillItems(frame);if(frame.gilded&&benefitNote&&keepGold(frame,prior,benefitNote))goldSaid=true;
     show();if(frame.indices.length)sound('match',frame.chain);
-    if(frame.removedObstacles?.length)sound('break');if(frame.chain>1&&!frame.encore){music.intensify(frame.chain);combo(frame.chain)}
+    if(frame.removedObstacles?.length)sound('break');if(frame.chain>1&&!frame.encore){music.intensify(frame.chain);combo(frame.chain);if(frame.chain>2)pal('chain')}
     popPoints(frame,prior,$('boardShell'),bossMotion());
     await sleep(200);renderHUD(frame.state);renderBoard(frame.state,frame);if(done)await goalDone(done);showTerrainEvents(frame.events);
     if(wasHit(prior,frame.state))flinch(frame.state,bossMotion());
@@ -1585,7 +1589,7 @@ async function attempt(a,b,tool=null){
     await sleep(turned?800:250)
    }
    // Out of moves: the last strike still counts for a board that is bought more moves, but nobody has to watch it.
-   if(frame.kind==='attack'&&next.status!=='lost'){const id=BOSSES[frame.state.boss].sprite;strike(frame.state,id,pose=>bossFigure(id,pose),$('boardShell'),$('main').querySelector('.dk'),bossMotion());$('boardShell')?.classList.add('attackfx');sound('attack');toast(BOSSES[frame.state.boss].name+' strikes!');await sleep(430);$('boardShell')?.classList.remove('attackfx')}
+   if(frame.kind==='attack'&&next.status!=='lost'){const id=BOSSES[frame.state.boss].sprite;strike(frame.state,id,pose=>bossFigure(id,pose),$('boardShell'),$('main').querySelector('.dk'),bossMotion());$('boardShell')?.classList.add('attackfx');pal('strike');sound('attack');toast(BOSSES[frame.state.boss].name+' strikes!');await sleep(430);$('boardShell')?.classList.remove('attackfx')}
    if(frame.kind==='shuffle'){sound('shuffle');toast('No moves left. Reshuffling the paper!');await sleep(300)}
   }
  }finally{
@@ -1598,6 +1602,7 @@ async function attempt(a,b,tool=null){
   }else if(cheer?.tier>=3)toast(cheer.word+' +'+scored.toLocaleString());
   // A long chain that did not win comes to rest on one quiet high note.
   if(longest>=4&&next.status==='playing')sound('resolve');
+  if(next.status!=='playing')pal(next.status==='won'?'win':'lose');else if(next.moves===3&&s.moves>3)pal('tight');
   if(close&&bossMotion()){comboText(close);await sleep(750);if($('overlay'))$('overlay').innerHTML=''}
   if(show)try{await playSpare(show,before)}catch(e){console.error(e)}
   renderHUD(show?show.state:next);renderBoard(show?show.state:next);announceGoals(s,next,res.frames,stamps.length>0);
@@ -1607,7 +1612,7 @@ async function attempt(a,b,tool=null){
   else{
    busy=false;updateBoost();coach(next);tellGoals();
    if(cheer&&bossMotion())setTimeout(()=>{if(!busy&&tab==='play'&&state()===next&&$('modal').hidden)teachNew(next)},1250);else teachNew(next);
-   if(!restricted()&&(trial||s.level>=5&&isOpen(save,'staff'))&&!ready(s)&&ready(next)){sound('goal');toast((petName(save)||COMP[next.partner||0].name)+' is ready! Tap '+gift.name+'.')}
+   if(!restricted()&&(trial||s.level>=5&&isOpen(save,'staff'))&&!ready(s)&&ready(next)){sound('goal');toast(COMP[next.partner||0].name+' is ready! Tap '+gift.name+'.')}
   }
  }
 }
@@ -1695,7 +1700,7 @@ function tellGems(delay=900){
 const tellGoals=()=>{if(goalSlip({sound,buzz,motion:bossMotion()}))tellGems(700)};
 function tellEvent(){if(eventNote)toast(eventNote);eventNote=''}
 function confetti(){if(!bossMotion())return;for(let i=0;i<40;i++){let el=document.createElement('span');el.className='confetti';el.style.left=(Math.random()*100)+'vw';el.style.background=['#f0bc59','#e37e76','#71bc9e','#7ba7ce','#a884d4'][i%5];el.style.setProperty('--drift',(Math.random()*120-60)+'px');el.style.animationDelay=(Math.random()*.5)+'s';document.body.appendChild(el);setTimeout(()=>el.remove(),2600)}}
-function renderCompanions(){$('main').innerHTML=staffRoom(save,creature,BOOST,petMate(save)||(save.equipped===0?dressedPip(save,creature):''),staffDoors(save,creature),petName(save))}
+function renderCompanions(){$('main').innerHTML=staffRoom(save,creature,BOOST,save.equipped===0?dressedPip(save,creature):'',staffDoors(save,creature))}
 function leaveRecords(){
  if(!cloudPanel)return;
  cloudPanel=false;reviewChoice='';cloud?.release()
@@ -2131,10 +2136,10 @@ document.addEventListener('click',e=>{let b=e.target.closest('[data-action]');if
   case 'pass-leave':save.mode='journey';persist();homeNews();break;
   case 'pass-start':save.mode='journey';playLevel(save.highest);break;
   case 'result':finalize();break;
-  case 'pets':case 'pet':case 'pet-gems':case 'pet-tap':case 'pet-look':case 'pet-part':case 'pet-ask':case 'pet-no':case 'pet-get':case 'pet-on':case 'pet-job':case 'pet-off':case 'pet-story':
+  case 'pets':case 'pet':case 'pet-gems':case 'pet-tap':case 'pet-look':case 'pet-part':case 'pet-ask':case 'pet-no':case 'pet-get':case 'pet-on':case 'pet-off':case 'pet-hi':case 'pet-story':
    petAction(a,b,{save,root:$('main'),navigate,render,persist,modal,toast,sound,buzz,moving:bossMotion()});break;
-  case 'coworker':if(COMP[+b.dataset.id])modal(staffCard(save,+b.dataset.id,creature,BOOST,petName(save)),true,'dk-dialog staff-dialog');break;
-  case 'equip':{let i=+b.dataset.id;if(save.companions[i]){save.equipped=i;takeOff(save);persist();closeModal();navigate('companions');toast(COMP[i].name+' starts on your next new level.')}break}
+  case 'coworker':if(COMP[+b.dataset.id])modal(staffCard(save,+b.dataset.id,creature,BOOST),true,'dk-dialog staff-dialog');break;
+  case 'equip':{let i=+b.dataset.id;if(save.companions[i]){save.equipped=i;persist();closeModal();navigate('companions');toast(COMP[i].name+' starts on your next new level.')}break}
   case 'restart-streak':if(save.mode==='journey'&&state().status==='playing'){dropStep(save);begin(state().level)}break;
   case 'retry':if(state().weekEvent){const w=state();startWeek({action:'week-start',view:w.weekEvent,stage:w.weekStage,practice:Number(w.practiceWeek)});break}
    if(state().benefitDemo){startSample(state().benefitDemo,state().level);break}

@@ -45,6 +45,8 @@ body[data-page=map] #main{min-height:0}
 .mp-stop small{display:block;margin-top:1px;font-size:12px;line-height:1;white-space:nowrap}.mp-stop small i,.mp-stars i{font-style:normal;color:#dcc596}.mp-stop small i.on,.mp-stars i.on{color:#c77a10}
 .mp-stop.lock{background:#dccba6;color:#5d4a42!important;box-shadow:0 3px 0 #a3895c,0 5px 7px #0e071359}
 .mp-stop.now{--z:clamp(60px,calc(var(--w)*.172),80px);z-index:3;background:#ffc531;box-shadow:0 5px 0 #b8741a,0 0 0 5px #fff8ea,0 12px 18px #0e071380}
+/* The large current tile may touch the bonus stop below it, but never its label. */
+.mp-stop.bonus:not(.now){z-index:4}
 .mp-stop.now b{font-size:29px}.mp-stop.now.d4 b{font-size:23px}.mp-stop.now.d5 b{font-size:18px}.mp-stop.now.d6 b{font-size:13px}
 .mp-stop.boss{--z:clamp(76px,calc(var(--w)*.235),108px);border-radius:18px;background:#0a746b;color:#2e1d2f!important;box-shadow:0 5px 0 #04453f,0 9px 14px #0e071373;padding:0}
 .mp-stop.boss.now{background:#ffc531;box-shadow:0 5px 0 #b8741a,0 0 0 5px #fff8ea,0 12px 18px #0e071380}.mp-stop.boss.lock{background:#6d6070;box-shadow:0 5px 0 #40364a,0 9px 14px #0e071359}

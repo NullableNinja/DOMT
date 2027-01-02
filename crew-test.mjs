@@ -12,7 +12,6 @@ import {prepareExtras} from './dist/overtime.mjs';
 import {prepSchedule} from './dist/schedule.mjs';
 import {encodeSave,readSave} from './dist/transfer.mjs';
 import {controlInfo} from './dist/guide.mjs';
-import {petName} from './dist/pets-ui.mjs';
 import {lossTips} from './dist/loss-tip.mjs';
 // Safes and memos hand back a move when they open.
 const gifts=b=>b.obstacles.filter(o=>['safe','memo'].includes(o?.type)).length;
@@ -107,13 +106,11 @@ for(const c of COMP){
  assert.match(hold(),/^Vice’s skill\. .*Clear 28 pieces.*Takes 1 move, once per level/);b.charge=28;assert.match(hold(),/Ready/);
  b.uses=1;b.charge=0;assert.match(hold(),/Used/);delete b.once;assert.match(hold(),/one color\. Free\. Clear 59 pieces to fill the bar again/);
  b.free=2;assert.match(controlInfo({matches:x=>x==='.moves',dataset:{}},s,b,{}).text,/next 2 moves are free/)}
-// A pet has the job and the limits of the coworker who trained it, under its own name.
-{const s=save(701,22);s.pets={own:{tack:0},looks:{},wins:{},on:'tack'};const b=deal(s),name=petName(s),want=makeLevel(701).moves+2;
- assert.equal(name,'Tack');assert.equal(b.moves,want);assert.equal(b.once,true);assert.equal(skillOf(b).tool,COMP[22].tool);
- const button=mateButton(b,{art:'',name}),card=skillCard(b,'',name),page=staffRoom(s,draw,[],'','',name);
- assert.match(button,/aria-label="Tack · /);assert.match(card,/<small>Tack</);assert.match(page,/Trained by Vice[\s\S]*<h2>Tack</);
- for(const html of [card,page])assert.ok(html.includes(SKILLS[COMP[22].tool].text));
- assert.equal((await roundTrip(s)).pets.on,'tack')}
+// A pet keeps its coworker company. The seat, the name and the skill stay the coworker's.
+{const s=save(701,22);const plain=deal(s),t=save(701,22);t.pets={own:{tack:0},looks:{},wins:{},on:'tack'};const b=deal(t),name=COMP[22].name;
+ assert.equal(b.moves,plain.moves);assert.equal(b.once,true);assert.equal(skillOf(b).tool,COMP[22].tool);
+ for(const html of [mateButton(b,{art:''}),skillCard(b,''),staffRoom(t,draw,[])]){assert.ok(html.includes(name)&&html.includes(SKILLS[COMP[22].tool].text));assert.doesNotMatch(html,/Tack|[Tt]rained|Training/)}
+ assert.equal((await roundTrip(t)).pets.on,'tack')}
 // One letter for people who had coworkers before, with three tools, once.
 {const s=save(301,22);assert.ok(crewNewsDue(s));assert.match(crewNews(s,draw,''),/New tricks[\s\S]*tea trolley and corner desk/);
  assert.ok(crewGift(s));assert.ok(!crewGift(s));assert.deepEqual(s.boosts,{cut:1,cross:1,prism:1});deal(s);assert.equal((await roundTrip(s)).seen.crew,true);
