@@ -39,7 +39,7 @@ The benchmark logs host execution time separately. Every stage’s first simulat
 
 ## With everything a player brings
 
-The numbers above are for the bare board with two extra moves. From level 100 on, version 2.7 added so much on top that levels were hard to lose. Since January 2027 `dist/crew.mjs` holds one budget for all help: two extra moves, one coworker skill that takes a move and works once, and up to three starting powers. Office equipment and Pip's help come on top when a level is played again.
+The numbers above are for the bare board with two extra moves. From level 60 at the latest, version 2.7 added so much on top that levels were hard to lose. Since January 2027 `dist/crew.mjs` holds one budget for all help: two extra moves, one coworker skill that takes a move and works once, and up to three starting powers. Office equipment and Pip's help come on top when a level is played again.
 
 `sim/measure.mjs` plays careers with the real save code, 50 levels each from 61, 101, 301, 701, 1,501, 2,901 and 3,501, with streaks, equipment and all 24 coworkers. Full tables are in `sim/result.txt`.
 
