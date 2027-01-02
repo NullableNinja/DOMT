@@ -127,7 +127,8 @@ const ready=Object.fromEntries(rules.map(([level,rule])=>{
 }));
 // How much there is to do in a drawing. Bubbles take each other along, and a few kinds fall to matches beside them.
 const quickly={bubble:.3,mailbox:.5,paperwork:1,contract:1,ribbon:1.5,pod:1};
-const lasting=set=>Object.entries(set).reduce((n,[type,k])=>n+k*(quickly[type]??effort[type]??2),0)>=19;
+// Nineteen was a little low: from 2,001 on it takes two more.
+const lasting=(set,level)=>Object.entries(set).reduce((n,[type,k])=>n+k*(quickly[type]??effort[type]??2),0)>=(level<MAIL?19:21);
 // From 1,001 on a volume's own rule opens every ten levels and has the seventh case, in turn with the older ones.
 // It gets two practices and a rest like everybody else, and only then something else on the same board.
 const BENEFITS=1001,MAIL=2001,PRESS=3001,own=volumeRules.map(([,r])=>r);
@@ -160,7 +161,7 @@ export const volumeRule=level=>{
 const byMail=r=>volumeStart[r]>=MAIL;
 // How tricky the marks are, from 0 on the first board to 4, and how much mail there is to send.
 const mailTier=(r,level)=>{const at=level-volumeStart[r];return !at?0:volumePractice[level]||at<50?1:at<100?2:at<150?3:2+Math.floor(level/10)%3};
-const mailSize={address:[6,7,7,6,5],postage:[9,12,15,16,17],express:[6,8,11,12,12],letters:[4,5,5,6,6]};
+const mailSize={address:[6,7,7,6,5],postage:[8,10,12,13,14],express:[6,8,11,12,12],letters:[4,5,5,6,6]};
 
 // Every rule a board asks the player to handle, including what its boss will add.
 export function boardRules(s){
@@ -374,12 +375,12 @@ export function drawCurriculum({shapes,recipes,layouts,classic,budgets,boards=[]
   const fixed=extra.length+land.filter(r=>['flap','restore'].includes(r)).length,jobs=[];
   const add=(colors,clear,wait=0)=>{if(colors+clear+fixed&&colors+clear+fixed<=3)jobs.push({colors,clear,key:(colors?'c'+colors:'')+(clear?'o':'')+extra,wait})};
   // A drawing is there to be cleared. One that is gone in six moves asks for some pieces as well.
-  if(kind==='talk'){add(1,1);add(2,1);if(lasting(set))add(0,1)}
+  if(kind==='talk'){add(1,1);add(2,1);if(lasting(set,level))add(0,1)}
   else if(types.length){
    add(1,1);
    if(!first&&!fixed)add(2,1);
    // Nothing but clearing ends in a hunt for the last crate, so it is rare.
-   if(!first&&!fixed&&level>14&&!easy)add(0,1,22);
+   if(!first&&!fixed&&level>14&&!easy&&(level<MAIL||lasting(set,level)))add(0,1,22);
    if(fixed&&level<BENEFITS)add(0,1);
    // Obstacles in the way, colors on the order.
    if(!first&&kind!=='practice'&&level>14){add(2,0,6);if(!fixed)add(3,0,6);if(level>40)add(1,0,6)}

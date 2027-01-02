@@ -110,7 +110,7 @@ function tune(level,runs,stream,tries,fixed){
    for(let moves=Math.max(8,need+SPARE+PIP);moves<=CAP-2;moves++){
     const now=at(games,moves);
     const miss=Math.max(0,aim.low+.01-now.win,now.win-aim.high+.01)*100+Math.abs(now.win-aim.aim)*10+Math.max(0,now.left-aim.left)*60
-     +(aim.quick?Math.max(0,4-now.used)*2.5+Math.max(0,9-moves)*.8:(level>20?Math.max(0,8.5-now.used)*2.5:0)+Math.max(0,(level<=10?12:13)-moves)*.8)+Math.max(0,now.time-115)*.3+(level>10&&!aim.quick?Math.max(0,.37-now.close)*(level>40?8:24)+Math.max(0,now.early-.04)*40:0)
+     +(aim.quick?Math.max(0,4-now.used)*2.5+Math.max(0,9-moves)*.8+(page.size?Math.max(0,moves-22)*.3:0):(level>20?Math.max(0,8.5-now.used)*2.5:0)+Math.max(0,(level<=10?12:13)-moves)*.8)+Math.max(0,now.time-115)*.3+(level>10&&!aim.quick?Math.max(0,.37-now.close)*(level>40?8:24)+Math.max(0,now.early-.04)*40:0)
      +(level>300?Math.max(0,FLOOR-now.win)*300:0);
     if(!pick||miss<pick.miss)pick={moves,miss,...now};
     if(now.win>aim.high+.06)break;

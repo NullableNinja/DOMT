@@ -12,7 +12,8 @@ const LINES={
  elementseal:'Match its element beside it, or hit it with a power-up.',copier:'Match beside it twice for two planes.',glue:'Match on it to free the piece.',restore:['Repairs','Match through the green to spread it.'],portals:['Foldgates','Pieces fall in one gate and out of the other.'],
  flap:'Match beside the gate twice to open it.',lanyard:'Match on or beside it twice.',staple:'Match on it twice.',press:'Match beside it three times before it stamps more ink.',
  clock:'Match on or beside it before it gains a layer.',scorch:'Match on or beside it before it spreads.',overtime:'Match on it twice within three moves.',blackout:'Match on it before it stains the row.',
- crease:'Match on it twice before it folds back.',shutter:'Match beside it twice while it is open.',shredder:'Match beside it twice before it drops more scraps.',magnet:'Match on it twice. It pulls in its own color.'
+ crease:'Match on it twice before it folds back.',shutter:'Match beside it twice while it is open.',shredder:'Match beside it twice before it drops more scraps.',magnet:'Match on it twice. It pulls in its own color.',
+ receipt:'Collect seven of its color, or hit it with a power.'
 };
 const meets=(level,rule)=>{
  const p=CAMPAIGN[level-1];

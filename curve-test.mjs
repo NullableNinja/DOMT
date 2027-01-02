@@ -96,7 +96,7 @@ const old=newSave({highest:19,seen:{crate:true},stars:stars(19)});
 for(const id of ['book','copy','accordion','tear'])assert(old.seen['fold-'+id],id);
 assert(!old.seen['fold-fusion']);
 assert(foldOpen('copy',19,old.seen)&&!foldOpen('copy',11,old.seen)&&!foldOpen('fusion',100,old.seen));
-for(const highest of [30,96,700,1300,1600]){
+for(const highest of [30,96,700,1300,1600,2100,2600]){
  // Somebody on the last release, whose tips were off or reset.
  const s=newSave({highest,seen:{'fold-book':true},stars:stars(highest)});
  for(const [id,n] of Object.entries(formerFolds[1]))assert.equal(foldOpen(id,highest,s.seen),n<=highest,id+' at '+highest);
@@ -104,7 +104,7 @@ for(const highest of [30,96,700,1300,1600]){
  for(const [id,n] of Object.entries(foldLevels))if(formerFolds[1][id]<=highest&&id!=='book')assert.equal(newFold(n,s.seen),undefined);
  const back=await reload(s);assert.deepEqual(back.seen,s.seen);
  // Everything ahead of them that they already know arrives without a card.
- for(const [n,rule] of schedule)if(n>highest&&n<=SETTLED&&before[rule]<highest)assert(encounterKeys(makeLevel(n)).filter(k=>k!=='air').every(k=>s.seen[k]||['socket','fold','folds'].includes(k)||makeLevel(n).giftPower),'level '+n+' explains '+rule+' again');
+ for(const [n,rule] of schedule)if(n>highest&&n<=SETTLED&&before[rule]<highest)assert(encounterKeys(makeLevel(n)).filter(k=>k!=='air').every(k=>s.seen[k]||['socket','fold','folds','row'].includes(k)||makeLevel(n).giftPower),'level '+n+' explains '+rule+' again');
 }
 // A new player gets the new pace, also after a reload at level 30.
 const fresh=newSave();fresh.highest=30;keepFolds(fresh);
