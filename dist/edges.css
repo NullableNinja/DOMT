@@ -438,6 +438,11 @@ html[data-theme=light] #app .fg-chip{box-shadow:0 3px 0 #c9ac7d,0 0 0 var(--ink-
 #app .co-cup.on{box-shadow:0 5px 0 #04453f,0 0 0 var(--ink-w) var(--ink-line),0 5px 0 var(--ink-w) var(--ink-line)}
 #app .co-cup:active{box-shadow:0 2px 0 #140c19,0 0 0 var(--ink-w) var(--ink-line),0 2px 0 var(--ink-w) var(--ink-line)}
 .co-with{box-shadow:0 3px 0 #cdb787,0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line),0 8px 14px #0e071380}
+.ag-slip{box-shadow:inset 0 0 0 2px var(--edge),0 3px 0 var(--edge),0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line)}
+.ag-pad button{box-shadow:0 4px 0 var(--edge),0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line)}
+.ag-pad button:active{box-shadow:0 1px 0 var(--edge),0 0 0 var(--ink-w) var(--ink-line),0 1px 0 var(--ink-w) var(--ink-line)}
+.ag-pad .ag-ok{box-shadow:0 4px 0 var(--redd),0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line)}
+.ag-pad .ag-ok[aria-disabled=true]{box-shadow:0 4px 0 var(--edge),0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line)}
 #modal .br-pick{box-shadow:0 4px 0 #cda35a,0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line)}
 #modal .br-pick.on{box-shadow:0 2px 0 #b8741a,0 0 0 var(--ink-w) var(--ink-line),0 2px 0 var(--ink-w) var(--ink-line),inset 0 0 0 3px #b8741a}
 .br-tip{box-shadow:0 3px 0 #cdb787,0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line),0 8px 14px #0e071380}

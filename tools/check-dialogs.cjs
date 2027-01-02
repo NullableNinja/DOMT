@@ -216,7 +216,7 @@ function mapFrame(){
  const b=await chromium.launch(),reached=new Set(),faults=new Map(),trouble=[];let count=0;
  const open=async(n,save)=>{
   const c=await b.newContext({viewport:{width:393,height:852},deviceScaleFactor:1,serviceWorkers:'block',bypassCSP:true,reducedMotion:'reduce',timezoneId:'America/Chicago'});
-  await c.addInitScript(s=>{localStorage['unfolded-save-v1']??=JSON.stringify(s)},saveAt(n,save));
+  await c.addInitScript(s=>{localStorage['unfolded-save-v1']??=JSON.stringify(s);localStorage['unfolded-save-v1-age-v1']??='{"group":"grown","by":"self","terms":"2027-01","ok":[],"met":"2027-01"}'},saveAt(n,save));
   const p=await c.newPage();p.setDefaultTimeout(40000);p.on('pageerror',e=>trouble.push('page: '+e.message));
   await p.goto(URL,{waitUntil:'domcontentloaded'});await p.waitForFunction(()=>window.__run&&document.querySelector('.hm-play'));await p.waitForTimeout(500);
   await p.evaluate(()=>{__run('closeModal()')}).catch(()=>{});return p;
