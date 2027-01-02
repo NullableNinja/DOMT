@@ -113,9 +113,7 @@ const edits=[
  x=>x.journey.tiles.pop(),
  x=>x.journey.tiles[0].p='constructor',
  x=>x.journey.tiles[0].c='<bad>',
- x=>x.journey.goals[0].kind='unknown',
  x=>x.journey.goals[0].total=-1,
- x=>x.journey.obstacles[1]={type:'invalid',hp:1,goal:true},
  x=>x.journey.events=[{detail:'not imported'}],
  x=>x.journey.portals.push({from:1,to:-1}),
  x=>x.journey.status='won',
@@ -128,6 +126,11 @@ const edits=[
 for(const edit of edits){
  const input=JSON.parse(valid);edit(input);
  await assert.rejects(()=>readSave(blob(JSON.stringify(input))),/intact/,String(edit));
+}
+// A word nobody here knows can come from a later version. The save opens, and that board stays closed, see shelved.mjs.
+for(const edit of [x=>x.journey.obstacles[1]={type:'invalid',hp:1,goal:true},x=>x.journey.goals[0].kind='unknown']){
+ const input=JSON.parse(valid);edit(input);const back=await readSave(blob(JSON.stringify(input)));
+ assert.equal(back.journey,null);assert.deepEqual(back.shelved.journey.level,input.journey.level);assert.equal(back.coins,input.coins);
 }
 // A note nobody knows, whatever it says, is left out and the rest of the save comes in.
 {const input=JSON.parse(valid);input.seen['<bad>']=true;assert.ok(!('<bad>' in (await readSave(blob(JSON.stringify(input)))).seen))}
