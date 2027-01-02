@@ -64,6 +64,7 @@ for(const f of [b=>{b.moves=-1},b=>{b.tiles.pop()},b=>{b.score='many'},b=>{b.goa
 {const boss=()=>{const s=at(20);s.journey=makeLevel(20);prepBoard(s,s.journey);s.journey.partner=0;return s};
  const a=boss();a.journey.tactic={hazard:'fog'};await refused(a);const c=boss();c.journey.tactic={hazard:'fog',late:'ink',twist:''};assert.ok(setAside(c).shelved);
  const d=plain();d.journey.concept={id:'constructor'};await refused(d)}
+{const s=plain();for(const mode of ['__proto__','nowhere','settings',7])assert.equal(setAside({...copy(s),mode}).mode,mode)}
 // Nobody can use the shelf to carry other things.
 for(const shelved of [{journey:{a:1}},{'<b>':LATER.tracing},{journey:{...LATER.tracing,more:'x'.repeat(70000)}}])await refused({...plain(),shelved});
 // Every board of this version is at home, bosses and bonus stages too.

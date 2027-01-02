@@ -5,7 +5,7 @@
 import {dayIndex} from './progress.mjs';
 import {icon,worldStyle} from './book.mjs';
 import {coinArt} from './cashart.mjs';
-import {isOpen,opensText} from './schedule.mjs';
+import {isOpen,opensText,opensAt} from './schedule.mjs';
 import {cardView,freshStamp,prizeText,monthOf,days,stickerCount,nthAt} from './events.mjs';
 import {prizeFor,worth,isBig,isSticker,pictureOf,STICKERS,ROW} from './stamps.mjs';
 import {MONTHS,monthSeal} from './events-ui.mjs';
@@ -101,8 +101,8 @@ function letterRow(s){
 const first=x=>x.hot&&['pet','page'].includes(x.id),list=rows=>rows.length?'<div class="td-rows">'+rows.map(row).join('')+'</div>':'';
 export function todayPage(s,draw,date=new Date()){
  const day=dayIndex(date),rows=[...unfinished(s,day).map(([name,attrs])=>({id:'unfinished',art:icon(0),name,note:'You were in the middle of this.',attrs,hot:true})),petRow(s,day),letterRow(s),pageRow(s,day)].filter(Boolean).sort((a,b)=>b.hot-a.hot);
- // Only the next thing to open is announced.
- const later=[['goals','Today’s goals',0],['file','Today’s File',1]].find(([id])=>!isOpen(s,id));
+ // Only the next thing to open is announced, and only when it is not far off.
+ const later=[['goals','Today’s goals',0],['file','Today’s File',1]].find(([id])=>!isOpen(s,id)&&(opensAt(s,id)??0)<=s.highest+20);
  return '<section class="sh-page ev td" style="'+worldStyle(0)+'">'+pageHead('Today',{small:date.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})})+
   (isOpen(s,'card')?stampCard(s,draw,day):'')+list(rows.filter(first))+goalsCard(s,draw,day)+(isOpen(s,'file')?fileCard(s,day):'')+list(rows.filter(x=>!first(x)))+
   (later?row({id:'later',art:icon(later[2]),name:later[1],note:opensText(s,later[0])}):'')+'</section>';
