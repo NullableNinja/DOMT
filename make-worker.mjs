@@ -26,7 +26,7 @@ Object.keys(links).forEach(visit);
 const template=readFileSync(new URL('index.html',root),'utf8')
  .replace(/<script type="importmap">.*?<\/script>\n/,'')
  .replace(/(\.(?:mjs|css))\?v=[a-f0-9]+"/g,'$1"');
-const extras=readdirSync(root).filter(f=>/^pet-.*\.webp$/.test(f)).sort();
+const extras=readdirSync(root).filter(f=>ONDEMAND.test(f)).sort();
 const staticFiles=paths.filter(x=>x!=='index.html');
 const digest=createHash('sha256').update(template);
 for(const file of staticFiles)digest.update(file).update(readFileSync(new URL(file,root)));
