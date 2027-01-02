@@ -8,6 +8,8 @@ export const levelTitle=s=>s.lesson?'Training':s.lab?'Power lab':s.custom?'Board
 export const scenarioName=s=>s.concept?conceptRules[s.concept.id].name:s.lesson?POWERS[s.lesson]||OBSTACLES[s.lesson].name:s.lab?'Power practice':s.boss!==null?BOSSES[s.boss].name:RECIPE_BY_ID[s.recipe]?.name||'The First Fold';
 export const boardName=s=>SHAPE_BY_ID[s.shape]?.name||'Classic board';
 const names={seams:'Stitches',restore:'Restore',cargo:'Parcels',unfold:'Gate',obstacles:'Obstacles'};
+// A goal's name next to a number.
+export const counted=(label,n)=>n===1&&({Stitches:'Stitch',Parcels:'Parcel',Obstacles:'Obstacle'})[label]||label;
 const plural=(n,word)=>n+' '+word+(n===1?'':word==='stitch'?'es':'s');
 export function describeGoals(s){
  if(s.boss!==null)return [{kind:'boss',total:s.maxHP,done:s.maxHP-s.bossHP,label:BOSSES[s.boss].name,
