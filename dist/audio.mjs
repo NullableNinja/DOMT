@@ -83,6 +83,8 @@ export function createAudio(settings,report){
    src.onended=()=>{src.disconnect();vol.disconnect()};
   });
  }
+ // Notes written elsewhere, for this pack and in the key of the music. See payoff-sounds.mjs.
+ function notes(write){for(const note of write(packOf(current()),musicOn()?keyOf(tuneOf(current()),theme):'open'))play(...note)}
  function cue(kind,chain=1){
   const own=packCue(packOf(current()),kind,chain,musicOn()?keyOf(tuneOf(current()),theme):'open');
   if(own){for(const note of own)play(...note);return}
@@ -171,5 +173,5 @@ export function createAudio(settings,report){
  for(let event of ['pointerdown','keydown','click'])document.addEventListener(event,e=>{
   if(e.isTrusted&&(!ctx||ctx.state!=='running'))unlock();
  },true);
- return {unlock,preview,update,cue,powers,intensify,scene(boss,quiet=false,chapter=0){theme=boss?'guardian':['meadow','ink','sky','ink','sky','snow'][chapter%6]||'meadow';ducked=quiet;update()},pause(on){paused=on;endSample();update()}};
+ return {unlock,preview,update,cue,notes,powers,intensify,scene(boss,quiet=false,chapter=0){theme=boss?'guardian':['meadow','ink','sky','ink','sky','snow'][chapter%6]||'meadow';ducked=quiet;update()},pause(on){paused=on;endSample();update()}};
 }

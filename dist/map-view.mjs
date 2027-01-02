@@ -100,7 +100,7 @@ export function mountMap(root,s,{draw,mate='',extras='',calm=false,onWorld}={}){
   for(const [w,el] of shown){el.classList.remove('folded','unfold');el.style.setProperty('--ink',inkEdge(inkOf(w,s.highest)))}
   root.classList.remove('walking');roof.classList.remove('low','rise');topOff(top);
   stand(place);remember();
-  for(const f of later.splice(0))api.settled(f);
+  for(const [f,rest] of later.splice(0))api.settled(f,rest);
  }
  const remember=()=>{Object.assign(memory,{place,highest:s.highest,top})};
  const skip=()=>{if(pending&&document.getElementById('modal')?.hidden!==false)finish()};
@@ -160,7 +160,7 @@ export function mountMap(root,s,{draw,mate='',extras='',calm=false,onWorld}={}){
   toWorld(w){w=Math.max(0,Math.min(top,w));const u=w===worldAt(place)?heightOf(place):w+.45;if(w<base||w>=base+n){rebase(w);layout();put(u);return}scrollToU(u)},
   toLevel(l){const p=placeOf({kind:'level',id:l}),w=worldAt(p);if(w<base){rebase(w);layout()}put(heightOf(p));focusPlace(p,1)},
   // Runs f once the new floor is open and Pip has arrived, if the map is still there.
-  settled(f){if(pending)later.push(f);else setTimeout(()=>{if(!off)f()},450)},
+  settled(f,rest=450){if(pending)later.push([f,rest]);else setTimeout(()=>{if(!off)f()},rest)},
   skip};
  // A phone turned on its side, or a keyboard sliding in, keeps the same spot in view.
  let first=true;const size=new ResizeObserver(()=>{if(off||first){first=false;return}const u=memory.u;finish();layout();if(u!=null)put(u)});
