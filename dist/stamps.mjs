@@ -3,7 +3,7 @@
 // The five big prizes stay where they were, because saves remember each of them by its place.
 // Only things that exist already: coins, tools, Rockets and Poppers from the desk, wins with a pet,
 // and little pictures that stay on the card. Never gems.
-import {TOOL_PRICES,HELPERS,HELPER_MAX} from './catalog.mjs';
+import {TOOL_PRICES,HELPERS,HELPER_MAX,FIRST_MONTH} from './catalog.mjs';
 import {isOpen} from './schedule.mjs';
 
 export const SMALL={coins:10};
@@ -17,9 +17,10 @@ const desk=(s,id)=>{const [got,used]=s.rewards?.helpers?.[id]||[0,0];return got-
 // The plan for one place on the card, the same for everybody.
 export const stampPrize=at=>CARD.find(([n])=>n===at)?.[1]||DAYS[at-1]||SMALL;
 // What this player gets there. Nobody is handed a thing they have not met or cannot hold: then it is coins.
-export function prizeFor(s,at){
+// `nth`: which sticker it would be, counted over all cards.
+export function prizeFor(s,at,nth=0){
  const p=stampPrize(at);
- return p.help&&!has(s,p.help)?{coins:HELPERS.find(h=>h.id===p.help).cost}:p.treat&&!has(s,'treat')?SMALL:p;
+ return p.sticker&&nth&&nth<=STICKERS&&nth%ROW===0?{...p,tool:'prism'}:p.help&&!has(s,p.help)?{coins:HELPERS.find(h=>h.id===p.help).cost}:p.treat&&!has(s,'treat')?SMALL:p;
 }
 // Shop value in coins. A sticker and a treat are not for sale and count as nothing.
 export const worth=p=>(p.coins||0)+(p.tool?TOOL_PRICES[p.tool]:0)+(p.help?HELPERS.find(h=>h.id===p.help).cost:0);
@@ -32,8 +33,11 @@ export function givePrize(s,p){
 }
 
 /* ---- Stickers ---- */
-// Which picture a sticker shows follows from its month and place, so nothing is stored for it.
-// A card holds eight, and three months in a row show all twenty-four.
-const PLACES=DAYS.flatMap((p,i)=>p===sticker?[i+1]:[]);
-export const STICKERS=24;
-export const stickerAt=(month,at)=>{const k=PLACES.indexOf(at);return k<0?-1:(month*8+k)%STICKERS};
+// The next new picture each time, whatever the month, so nobody has to be there on a certain day.
+// A sheet has three rows of eight. A full row brings one Confetti, once, and the full sheet a stamp
+// on the badge. How many there are is counted from the cards, so nothing new is stored. Cards from
+// before START never count: set it to the month this goes live, so no row fills up before it can pay.
+export const STICKERS=24,ROW=8,START=FIRST_MONTH;
+export const isSticker=at=>DAYS[at-1]===sticker;
+export const stickersIn=n=>DAYS.slice(0,n).filter(p=>p===sticker).length;
+export const pictureOf=nth=>(nth+STICKERS-1)%STICKERS;

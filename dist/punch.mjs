@@ -2,7 +2,6 @@
 // punchClock() is a button that can hang anywhere. Behind it is the page for today, see today-page.mjs.
 // The rules and the save live in events.mjs.
 import {cardView,freshStamp,prizeText,monthOf,days} from './events.mjs';
-import {prizeFor} from './stamps.mjs';
 import {company} from './pets.mjs';
 import {isOpen} from './schedule.mjs';
 import {clockArt} from './clockart.mjs';
@@ -12,7 +11,7 @@ import {dayIndex} from './progress.mjs';
 
 // What Pip says about the next stamp. Any days count, so nothing here counts down.
 const WORDS={cut:'Scissors. Real ones.',cross:'a Crosscut. Mind your sleeves.',prism:'Confetti.',row:'a Rocket. Point it away from me.',bomb:'a Popper. Earplugs, everyone.'};
-const prizeWords=(s,p)=>p.seal?'the month seal!':p.tool||p.help?WORDS[p.tool||p.help]:p.sticker?'a sticker!':p.treat?'a treat for '+company(s).name+'.':prizeText(p)+'.';
+const prizeWords=(s,p)=>p.seal?'the month seal!':p.sticker?p.tool?'the last sticker of a row!':'a sticker!':p.tool||p.help?WORDS[p.tool||p.help]:p.treat?'a treat for '+company(s).name+'.':prizeText(p)+'.';
 export function pipSays(s,day=dayIndex()){
  const v=cardView(s,day),n=v.list.length;
  if(!v.next)return 'The card is full. Even the clock is impressed.';
@@ -32,7 +31,7 @@ export function punchClock(s,{date=new Date()}={}){
 export function playClock(root,s,{sound,buzz,motion}){
  const clock=root.querySelector('.pc');if(!clock||!freshStamp('clock'))return false;
  const say=document.createElement('span');say.className='pc-say';say.setAttribute('role','status');say.textContent=pipSays(s);
- const coins=prizeFor(s,cardView(s).list.length).coins,pay=document.createElement('span');pay.className='pc-pay';pay.setAttribute('aria-hidden','true');pay.textContent=coins?'+'+coins:'';
+ const coins=cardView(s).prizes[cardView(s).list.length-1].coins,pay=document.createElement('span');pay.className='pc-pay';pay.setAttribute('aria-hidden','true');pay.textContent=coins?'+'+coins:'';
  const land=()=>{if(!clock.isConnected)return;sound('warning');buzz([26]);clock.after(say);if(coins&&motion){clock.after(pay);setTimeout(()=>pay.remove(),1500)}setTimeout(()=>say.remove(),6000)};
  if(motion){clock.classList.add('punching');setTimeout(land,520)}else land();
  return true;

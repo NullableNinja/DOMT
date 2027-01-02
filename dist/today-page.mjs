@@ -6,8 +6,8 @@ import {dayIndex} from './progress.mjs';
 import {icon,worldStyle} from './book.mjs';
 import {coinArt} from './cashart.mjs';
 import {isOpen,opensText} from './schedule.mjs';
-import {cardView,freshStamp,prizeText,monthOf,days,stickersFound} from './events.mjs';
-import {stampPrize,prizeFor,worth,isBig,stickerAt,STICKERS} from './stamps.mjs';
+import {cardView,freshStamp,prizeText,monthOf,days,stickerCount,nthAt} from './events.mjs';
+import {prizeFor,worth,isBig,isSticker,pictureOf,STICKERS,ROW} from './stamps.mjs';
 import {MONTHS,monthSeal} from './events-ui.mjs';
 import {goalView} from './daygoals.mjs';
 import {goalsCard} from './daygoals-ui.mjs';
@@ -24,19 +24,19 @@ import {availableSecrets,mailIcon} from './overtime.mjs';
 import {pageHead} from './sheets.mjs';
 
 const toolIcon={cut:4,cross:5,prism:6},toolName={cut:'Scissors',cross:'Crosscut',prism:'Confetti'},helpName={row:'Rocket',bomb:'Popper'};
-const sticker=(month,at)=>itemArt(ITEM_IDS[stickerAt(month,at)]);
-function prizeArt(s,p,month,at){
- return p.seal?monthSeal(month):p.sticker?'<span class="td-sticker">'+sticker(month,at)+'</span>':p.treat?'<span class="td-pet">'+figure(s,company(s).id,{mini:true})+'</span>':p.tool?icon(toolIcon[p.tool]):p.help?helperArt(p.help):coinArt();
+const sticker=nth=>itemArt(ITEM_IDS[pictureOf(nth)]);
+function prizeArt(s,p,month,nth){
+ return p.seal?monthSeal(month):p.sticker?'<span class="td-sticker">'+sticker(nth)+'</span>':p.treat?'<span class="td-pet">'+figure(s,company(s).id,{mini:true})+'</span>':p.tool?icon(toolIcon[p.tool]):p.help?helperArt(p.help):coinArt();
 }
 const short=(s,p)=>p.seal?'Month seal':p.sticker?'Sticker':p.treat?'Pet treat':p.tool?toolName[p.tool]:p.help?helpName[p.help]:p.coins+' coins';
 
 // What the next days bring for somebody who wins once on each of them, today first. Days off move
 // it all along and lose nothing, because stamps follow the count and not the date.
 export function upcoming(s,day=dayIndex(),n=7){
- const v=cardView(s,day),out=[];let month=monthOf(day),at=v.list.length+(v.stamped?0:1);
+ const v=cardView(s,day),out=[];let month=monthOf(day),at=v.list.length+(v.stamped?0:1),nth=nthAt(s,day,at);
  for(let k=0;k<n;k++){
-  if(k){const m=monthOf(day+k);at=m===month?at+1:1;month=m}
-  out.push({away:k,at,month,prize:prizeFor(s,at)});
+  if(k){const m=monthOf(day+k);at=m===month?at+1:1;month=m;if(isSticker(at))nth++}
+  out.push({away:k,at,month,nth,prize:prizeFor(s,at,nth)});
  }
  return out;
 }
@@ -53,27 +53,28 @@ export function pipToday(s,day=dayIndex()){
 }
 function ticket(s,x,label,now=''){
  const p=x.prize;
- return '<li class="'+now+(isBig(x.at)?' big':'')+'"><small>'+label+'</small><span class="td-art" aria-hidden="true">'+prizeArt(s,p,x.month,x.at)+(now.includes('on')?'<i class="td-ink">✓</i>':'')+'</span><b>'+short(s,p)+'</b><em>'+(now.includes('on')?'Yours':(p.sticker||p.treat||p.seal)&&p.coins?'+ '+p.coins+' coins':'')+'</em></li>';
+ return '<li class="'+now+(isBig(x.at)?' big':'')+'"><small>'+label+'</small><span class="td-art" aria-hidden="true">'+prizeArt(s,p,x.month,x.nth)+(now.includes('on')?'<i class="td-ink">✓</i>':'')+'</span><b>'+short(s,p)+'</b><em>'+(now.includes('on')?'Yours':p.sticker&&p.tool?'+ '+toolName[p.tool]:(p.sticker||p.treat||p.seal)&&p.coins?'+ '+p.coins+' coins':'')+'</em></li>';
 }
 function stampCard(s,draw,day){
  const v=cardView(s,day),list=upcoming(s,day),best=bestSoon(list),fresh=freshStamp();
  return '<article class="ev-card td-stamps"><div class="td-pip"><span aria-hidden="true">'+draw(0)+'</span><p>'+pipToday(s,day)+'</p></div>'+
   '<ol class="td-days">'+ticket(s,list[0],'Today','now'+(v.stamped?' on':'')+(fresh?' fresh':''))+ticket(s,list[1],list[1].month===list[0].month?'Tomorrow':'New card')+ticket(s,best,'In '+best.away+' stamps')+'</ol>'+
-  (v.stamped?'':'<button class="ev-go red" data-action="resume">Play level '+s.highest.toLocaleString('en-US')+'</button>')+monthCard(s,day,v)+'</article>';
+  ('<button class="ev-go '+(v.stamped?'plain':'red')+'" data-action="resume">Play level '+s.highest.toLocaleString('en-US')+'</button>')+monthCard(s,day,v)+'</article>';
 }
 // The whole month, folded away. Every slot shows what it pays.
 function monthCard(s,day,v){
- const month=monthOf(day),n=v.list.length,name=MONTHS[month%12],found=stickersFound(s,day);
+ const month=monthOf(day),n=v.list.length,name=MONTHS[month%12],found=Math.min(STICKERS,stickerCount(s));
  const slots=v.prizes.map((p,i)=>{
-  const at=i+1,stamp=v.list[i],pic=stickerAt(month,at)>=0;
+  const at=i+1,stamp=v.list[i],pic=isSticker(at),nth=nthAt(s,day,at);
   return '<li class="'+(stamp?'on':'')+(isBig(at)?' big':'')+(i===n&&!v.stamped?' next':'')+'">'+
-   (stamp?pic?'<span class="td-stuck" aria-hidden="true" style="--r:'+((stamp*37)%22-11)+'deg">'+sticker(month,at)+'</span>':'<span class="ev-stamp" aria-hidden="true" style="--r:'+((stamp*37)%22-11)+'deg"><b>'+stamp+'</b></span>':
-    '<span class="tc-prize" aria-hidden="true">'+prizeArt(s,p,month,at)+(p.coins&&!p.seal&&!p.sticker&&!p.treat?'<b>'+p.coins+'</b>':'')+'</span>')+
+   (stamp?pic?'<span class="td-stuck" aria-hidden="true" style="--r:'+((stamp*37)%22-11)+'deg">'+sticker(nth)+'</span>':'<span class="ev-stamp" aria-hidden="true" style="--r:'+((stamp*37)%22-11)+'deg"><b>'+stamp+'</b></span>':
+    '<span class="tc-prize" aria-hidden="true">'+prizeArt(s,p,month,nth)+(p.coins&&!p.seal&&!p.sticker&&!p.treat?'<b>'+p.coins+'</b>':'')+'</span>')+
    '<span class="sr-only">Stamp '+at+': '+(stamp?name+' '+stamp+', paid':prizeText(p))+'</span></li>';
  }).join('');
  return '<details class="td-month tc"><summary><span>'+name+' card</span><b>'+days(n)+'</b></summary><ol>'+slots+'</ol>'+
   '<p class="ev-fine">Every stamp pays. Any days count, and days off cost nothing.</p>'+
-  '<h4>Stickers<span>'+found.size+' of '+STICKERS+'</span></h4><div class="td-sheet" role="img" aria-label="'+found.size+' of '+STICKERS+' stickers found">'+ITEM_IDS.slice(0,STICKERS).map((id,i)=>'<i class="'+(found.has(i)?'':'no')+'">'+(found.has(i)?itemArt(id):'')+'</i>').join('')+'</div></details>';
+  '<h4>Stickers<span>'+found+' of '+STICKERS+'</span></h4><div class="td-sheet" role="img" aria-label="'+found+' of '+STICKERS+' stickers found">'+ITEM_IDS.slice(0,STICKERS).map((id,i)=>'<i class="'+(i<found?'':'no')+'">'+(i<found?itemArt(id):'')+'</i>'+((i+1)%ROW?'':'<em class="'+(i<found?'got':'')+'">'+(i<found?'✓':icon(toolIcon.prism))+'</em>')).join('')+'</div>'+
+  '<p class="ev-fine">'+(found<STICKERS?'A full row brings 1 Confetti, and a full sheet puts a stamp on your badge. Take as long as you like.':'The sheet is full. Its stamp is on your badge.')+'</p></details>';
 }
 // One slim row: a picture, a few words and where it leads.
 const row=({id,art,name,note,attrs='',hot=false})=>'<'+(attrs?'button':'div')+' class="td-row'+(hot?' hot':'')+(attrs?'':' later')+'" data-today="'+id+'" '+attrs+'><span class="td-pic" aria-hidden="true">'+art+'</span><span><b>'+name+'</b><small>'+note+'</small></span>'+(attrs?'<i aria-hidden="true">›</i>':'')+'</'+(attrs?'button':'div')+'>';

@@ -3,6 +3,8 @@
 import {DEPARTMENTS,COMP} from './office.mjs';
 import {worldStyle} from './book.mjs';
 import {MEDALS,medalCount} from './medals.mjs';
+import {stickerCount} from './events.mjs';
+import {STICKERS} from './stamps.mjs';
 import {tinyBall} from './ball.mjs';
 import {longestStreak} from './ladder.mjs';
 import {earnedTitle,nextTitle} from './badge-titles.mjs';
@@ -267,6 +269,8 @@ function wardrobe(s,p,draw){
  row(false)+row(true)+'<button class="sb-gold" data-action="window" data-id="outfits">Buy more outfits</button>'
 }
 
+// A full sheet of stickers leaves its stamp on the badge for good.
+const SHEET='<span class="sb-sheet" role="img" aria-label="Stamp for a full sheet of stickers"><svg viewBox="0 0 60 60" aria-hidden="true"><g fill="none" stroke="#b3212c"><circle cx="30" cy="30" r="27" stroke-width="3"/><circle cx="30" cy="30" r="21.5" stroke-width="1.5"/></g><path d="M30 12l5 10.500 11.500 1.500-8.400 8 2.100 11.500L30 38l-10.200 5.500 2.100-11.500-8.400-8L25 22.500z" fill="#b3212c"/></svg></span>';
 function profile(s,p,draw,demo,pin){
  const soon=nextTitle(s),c=colors[p.color],stats=s.stats||{};
  const numbers=[
@@ -279,7 +283,7 @@ function profile(s,p,draw,demo,pin){
  const won=medalCount(s),count='<b>'+won+' of '+MEDALS.length+' medals</b>';
  return '<div class="sb-id" style="--sb-dark:'+c[1]+';--sb-light:'+c[2]+'"><div class="sb-idline">Dept. of Matching Things</div>'+
  '<div class="sb-idbody"><div class="sb-photo">'+people(p,draw,p.badge)+pin+'</div><div><small>'+(p.title?'Employee badge':earnedTitle(s).why)+'</small><strong>'+titleOf(s,p)+'</strong>'+
- '<b>Level '+s.highest+' · '+won+' medals</b><div class="sb-code" aria-hidden="true"></div></div></div></div>'+
+ '<b>Level '+s.highest+' · '+won+' medals</b><div class="sb-code" aria-hidden="true"></div></div>'+(!demo&&stickerCount(s)>=STICKERS?SHEET:'')+'</div></div>'+
  '<div class="sb-paints" role="group" aria-label="Badge color">'+colors.map(([name,dark,light],i)=>
  '<button '+label(i,'color')+' aria-label="'+name+'" aria-pressed="'+(p.color===i)+'" style="--sb-dark:'+dark+';--sb-light:'+light+'">'+(p.color===i?'✓':'')+'</button>').join('')+'</div>'+
  '<h2>Portrait</h2>'+portraits(s,p,draw,true)+'<h2>Job title</h2><div class="sb-grid sb-titles">'+titles.map(([name,goal,met],i)=>

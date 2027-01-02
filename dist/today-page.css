@@ -33,8 +33,8 @@
 .td-month .tc-prize :is(.td-sticker,.td-pet){width:34px;height:34px}.td-month .tc-prize svg{display:block;margin:0}#app .td-month .tc-prize .td-sticker svg{width:32px;height:32px}.td-month .tc-prize>svg{width:30px;height:30px}
 .td-stuck{display:grid;place-items:center;width:88%;rotate:var(--r)}.td-stuck svg{width:100%;height:100%;filter:drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 1.5px #fff) drop-shadow(0 2px 1px #0005)}
 #app .td-month h4{display:flex;justify-content:space-between;margin:16px 14px 8px;font:800 17px/1 var(--title-font);color:var(--dye)}.td-month h4 span{font:800 16px/1 var(--copy-font);color:var(--dye2)}
-.td-sheet{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin:0 14px 16px}
-.td-sheet i{display:grid;place-items:center;aspect-ratio:1}.td-sheet svg{width:100%;height:100%}.td-sheet .no{border:2px dashed #a98f62;border-radius:50%}
+.td-sheet{display:grid;grid-template-columns:repeat(8,minmax(0,1fr)) 30px;align-items:center;gap:6px;margin:0 14px}.td-month>.ev-fine:last-child{margin-bottom:16px!important}
+.td-sheet i{display:grid;place-items:center;aspect-ratio:1}.td-sheet svg{width:100%;height:100%}.td-sheet em{display:grid;place-items:center;width:30px;height:30px;font:900 15px/1 var(--copy-font);font-style:normal}.td-sheet em .folio-icon{font-size:28px}.td-sheet .got{border-radius:50%;background:#1f7a46;color:#fff}.td-sheet .no{border:2px dashed #a98f62;border-radius:50%}
 
 /* ---- Slim rows ---- */
 .td-rows{display:grid;gap:10px}
@@ -52,3 +52,6 @@
 
 @media(max-width:350px){#app .td .ev-card{padding:10px 10px 12px}.td-month{margin-inline:-10px}#app .td-days{gap:6px}#app .td-days b{font-size:15px}#app .td-days .now b{font-size:17px}.td-sheet{gap:4px}#app .td-pip p{font-size:16px}}
 @media(prefers-reduced-motion:no-preference){html:not(.still) .td-days .fresh .td-ink{animation:pc-ink .3s .35s cubic-bezier(.2,1.6,.4,1) backwards}}
+
+/* On My badge: the stamp for a full sheet. */
+.sb-idbody{position:relative}.sb-sheet{position:absolute;right:8px;bottom:6px;width:52px;height:52px;rotate:-14deg;opacity:.9}.sb-sheet svg{display:block;width:100%;height:100%}.sb-idbody:has(.sb-sheet) .sb-code{width:58%}

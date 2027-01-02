@@ -104,9 +104,9 @@ Press and hold anything on the level screen for its name and one sentence (`guid
 
 ## Events
 
-The Events page (`events-ui.mjs`) has the Case of the Week and a button to Today. Everything that is new each day is on one page behind the punch clock (`today-page.mjs`): the stamp with a peek at tomorrow's and the best one soon, the goals, Today's File, a pet at the door, letters and the next page. Paydays stand on the map. Only the next closed feature is listed. The Events tab opens with the Case of the Week.
+The Events page (`events-ui.mjs`) has the Case of the Week and a button to Today. Everything that is new each day is on one page behind the punch clock (`today-page.mjs`): the stamp with a peek at tomorrow's and the best one soon, the goals, Today's File, a pet at the door, letters and the next page. Paydays stand on the map. Only the next closed feature is listed. The Events tab opens with the Case of the Week for new players, and stays for saves that had it from level 13 (`schedule.open.events`: 1 new, 2 had it).
 
-**Time card** (`events.mjs`). The first win of a local day stamps it and pays at once. `stamps.mjs` says what: a big prize at stamps 2, 7, 12, 18 and 24, and something small and different on most other days. A month is worth about 475 coins, as before. Every prize is on the card in advance. Any days count.
+**Time card** (`events.mjs`). The first win of a local day stamps it and pays at once. `stamps.mjs` says what: a big prize at stamps 2, 7, 12, 18 and 24, and something small and different on most other days. A month is worth about 475 coins, as before. Stickers come in the same order for everybody. Each of the three rows of eight brings one Confetti, once, and a full sheet leaves a stamp on My badge. Every prize is on the card in advance. Any days count.
 
 **Today's goals** (`daygoals.mjs`). Three a day, chosen on the first visit from things normal levels do, and sized to the player. Each pays when it is met (30, 25 and 25 coins) and all three add 40. They replaced the errands and the weekly goals. Practice never counts.
 

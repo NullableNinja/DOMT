@@ -74,7 +74,7 @@ for(const [page,view,tab] of [['play','','map'],['today','','map'],['things','',
 for(const t of ['map','daily','hq','companions','pets'])assert.equal(tabOf(t),t);
 for(const v of routes)assert.ok(BACK[v]);
 // Doors open with the schedule. At every point along it, nothing that is open is out of reach.
-{const open={};
+{const open={events:1};
  for(const f of SCHEDULE){
   const before=at(f.at,{...open});
   if(DATED.includes(f.id)&&DATED.every(id=>!isOpen(before,id)))assert.equal(closedFeature(before,{action:'events'}).id,f.id);
