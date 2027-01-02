@@ -90,7 +90,7 @@ for(const spaced of [false,true]){
  assert.equal(closedFeature(s,{action:'events'}),null);assert.equal(closedFeature(s,{action:'eb-open',view:'assist'}),null);
 }
 // Shuffle and Payday open at their level without a card, and nothing new goes into the save.
-{const s=load(base(2));s.schedule={open:{}};for(const [l,open] of [[2,[]],[3,['shuffle']],[11,['shuffle','payday']],[13,['shuffle','payday','card']],[16,['shuffle','payday','card','stamps']],[31,['shuffle','payday','card','stamps','goals']],[141,QUIET_START]]){s.highest=l;assert.deepEqual(QUIET_START.filter(id=>isOpen(s,id)),open)}
+{const s=load(base(2));s.schedule={open:{}};for(const [l,open] of [[2,[]],[3,['shuffle']],[11,['shuffle','payday']],[13,['shuffle','payday','card']],[16,['shuffle','payday','card','stamps']],[31,['shuffle','payday','card','stamps','goals']],[45,['shuffle','payday','card','stamps','goals','file']],[119,QUIET_START]]){s.highest=l;assert.deepEqual(QUIET_START.filter(id=>isOpen(s,id)),open)}
  assert.deepEqual(s.schedule,{open:{}});s.highest=8;assert.equal(opensText(s,'goals'),'Opens at level 31');assert.equal(opensText(s,'payday'),'Opens at level 11');assert.equal(opensAt(s,'shuffle'),null);}
 // Players part way through the earlier order keep everything they had, get the clock without a card, and wait their turn for the rest.
 {const old=[['shuffle',3],['tools',9],['staff',16],['payday',23],['shredder',29],['streak',36],['hq',43],['gold',49],['stamps',57],['seals',64],['trips',72],['mail',78],['daily',86],['races',93],['events',102],['shifts',109],['card',116],['games',123],['goals',129]];

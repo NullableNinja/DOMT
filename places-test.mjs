@@ -11,7 +11,7 @@ import {prepEvents} from './dist/events.mjs';
 import {homeView} from './dist/home.mjs';
 import {storeyHTML,worldsCard,stopCard} from './dist/map.mjs';
 import {eventsPage} from './dist/events-ui.mjs';
-import {dailyView,journal} from './dist/book.mjs';
+import {journal} from './dist/book.mjs';
 import {headquarters} from './dist/hq.mjs';
 import {thingsPage,staffDoors,tabOf,BACK} from './dist/places.mjs';
 import {staffRoom} from './dist/staffroom.mjs';
@@ -30,7 +30,7 @@ const pages=s=>({
  Map:homeView(s,draw)+storeyHTML(s,14,draw)+storeyHTML(s,Math.floor((s.highest-1)/10),draw)+worldsCard(s,0),
  Events:eventsPage(s,draw),HQ:headquarters(s,0,draw),'My things':thingsPage(s,draw),Staff:staffRoom(s,draw,tools,'',staffDoors(s,draw)),Settings:settings,
 });
-const inner=s=>({...Object.fromEntries(routes.filter(v=>!['employee','revenge'].includes(v)).map(v=>[v,benefitsPage(s,draw,v,false)])),daily:dailyView(s),collection:albumPage(s,draw),golden:setPage(s,'gold',draw),foil:itemCard(s,'gold-0',draw),mail:mailPage(s),prints:printsPage(s,draw),story:storyScroll(s,false,draw),popups:theaterSample(0,draw),pictures:journal(s,false),medals:journal(s,true),training:school(s,'lessons'),studio:studio(s,0,false,draw)});
+const inner=s=>({...Object.fromEntries(routes.filter(v=>!['employee','revenge'].includes(v)).map(v=>[v,benefitsPage(s,draw,v,false)])),collection:albumPage(s,draw),golden:setPage(s,'gold',draw),foil:itemCard(s,'gold-0',draw),mail:mailPage(s),prints:printsPage(s,draw),story:storyScroll(s,false,draw),popups:theaterSample(0,draw),pictures:journal(s,false),medals:journal(s,true),training:school(s,'lessons'),studio:studio(s,0,false,draw)});
 const has=(html,{action,view,id})=>id?html.includes('data-action="'+action+'" data-id="'+id+'"'):new RegExp('<button[^>]*data-action="'+action+'"'+(view?'[^>]*data-view="'+view+'"':'')).test(html)||html.includes("plain('"+action+"'")||html.includes("'"+action+"',")||action==='install'&&html.includes('installLink()');
 
 const s=at(160),now=pages(s),deep=inner(s);
@@ -76,7 +76,7 @@ for(const v of routes)assert.ok(BACK[v]);
   const before=at(f.at,{...open});
   if(DATED.includes(f.id)&&DATED.every(id=>!isOpen(before,id)))assert.equal(closedFeature(before,{action:'events'}).id,f.id);
   open[f.id]=f.at;const t=at(f.at,{...open}),p=pages(t),all=Object.entries(p).filter(([k])=>k==='Events'?!closedFeature(t,{action:'events'}):!['HQ','My things'].includes(k)||isOpen(t,'hq')).map(x=>x[1]).join('');
-  for(const [id,button] of Object.entries({gold:{action:'collection'},stamps:{action:'album'},trips:{action:'eb-open',view:'expeditions'},mail:{action:'mail'},daily:{action:'start-daily'}}))if(isOpen(t,id)&&(id!=='stamps'||isOpen(t,'hq')))assert.ok(has(all,button),id+' at level '+f.at);// Until HQ opens, a won bonus stage on the map shows its stamp.
+  for(const [id,button] of Object.entries({gold:{action:'collection'},stamps:{action:'album'},trips:{action:'eb-open',view:'expeditions'},mail:{action:'mail'},file:{action:'start-daily'}}))if(isOpen(t,id)&&(id!=='stamps'||isOpen(t,'hq')))assert.ok(has(all,button),id+' at level '+f.at);// Until HQ opens, a won bonus stage on the map shows its stamp.
   if(isOpen(t,'payday'))assert.match(storeyHTML(t,0,draw),/data-action="(payday|path-next)"[^]*PAYDAY/);
   if(isOpen(t,'shredder'))assert.match(p.Events,/Case of the Week/);
   if(isOpen(t,'hq'))assert.ok(has(all,{action:'eb-open',view:'shredder'}),'rosettes at level '+f.at);

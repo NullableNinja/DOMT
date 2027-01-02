@@ -1,9 +1,7 @@
 import {assignments} from './orders.mjs';
-import {slipOffer} from './helpers.mjs';
 import {DEPARTMENTS,VOLUMES} from './office.mjs';
-import {REGIONS,BOSSES,makeLevel} from './engine.mjs';
-import {CHAPTERS,chaptersDone,totalStars,today,BADGES,dayIndex} from './progress.mjs';
-import {describeGoals,scenarioName,boardName} from './objectives.mjs';
+import {REGIONS,BOSSES} from './engine.mjs';
+import {CHAPTERS,chaptersDone,totalStars,BADGES} from './progress.mjs';
 import {pageHead} from './sheets.mjs';
 export const icon=i=>'<i aria-hidden="true" class="folio-icon i'+i+'"></i>';
 export const worldStyle=page=>{
@@ -64,18 +62,4 @@ export function storyPage(s,i){
  [[0,'intro'],[3,'third'],[6,'sixth'],[9,'face'],[10,'end']].filter(([at])=>at<=n).map(([,key])=>'<p>'+chapter[key]+'</p>').join('')+
  '<div class="gift-line">'+[3,6,10].map((at,k)=>'<span class="'+(n>=at?'obtained':'')+'">'+icon(4+k)+' '+(n>=at?'✓':at+' wins')+'</span>').join('')+'</div>'+
  '<button class="primary" data-action="to-chapter" data-page="'+i+'">View chapter</button>';
-}
-// A wall calendar: what today pays, then today's case.
-export function dailyView(s){
- const d=today(s),b=makeLevel(d.board,d.variant),canContinue=s.challenge?.status==='playing'&&s.challenge.day===d.id;
- const date=new Date(),part=o=>date.toLocaleDateString('en-US',o),live=s.days.last>=dayIndex()-1?s.days.run:0;
- const step=s.days.last===d.id?s.days.run:s.days.last===d.id-1?s.days.run+1:1,now=Math.min(step,5);
- const pay=[1,2,3,4,5].map(k=>{const done=k<now||k===now&&d.won;return '<li class="'+(done?'done':k===now?'now':'')+'"'+(k===now?' aria-current="step"':'')+'><small>'+(k===5?'Day 5+':'Day '+k)+'</small><b>'+(done?'✓':70+k*10)+'</b></li>'}).join('');
- return '<section class="tb tb-daily" style="'+worldStyle(Math.floor((d.board-1)/10))+'"><div class="hm-room" aria-hidden="true"></div>'+
- '<header class="tb-wall"><div class="tb-cal"><span>'+part({month:'long'})+'</span><b>'+date.getDate()+'</b><small>'+part({weekday:'long'})+'</small></div><div class="tb-hello"><h1 class="tb-sign">Case of the Day</h1><p>'+(live?live+' day streak':'Win today to start a streak')+'</p></div></header>'+
- '<ol class="tb-pay" aria-label="Coins for each day in a row">'+pay+'</ol>'+slipOffer(s)+
- '<article class="tb-sheet tb-case"><div class="tb-moves"><b>'+b.moves+'</b>moves</div><h2>'+d.subject+'</h2><ul>'+describeGoals(b).map(o=>'<li>'+o.text+'</li>').join('')+'</ul>'+
- '<p class="tb-small">'+(d.won?'Best score · '+d.best.toLocaleString():'One free fold. No tools or staff.')+'</p><p class="tb-bonus'+(d.stamped?' got':'')+'">'+(d.stamped?'✓ ':'Bonus · ')+d.bonus+'</p>'+
- '<button class="tb-go" data-action="start-daily">'+(canContinue?'Continue daily':d.won?'Beat your score':'Play daily puzzle')+'</button></article>'+
- '<p class="tb-foot">Best streak '+s.days.best+' · Daily wins '+s.stats.dailies+'</p></section>';
 }

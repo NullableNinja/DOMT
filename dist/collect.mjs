@@ -104,6 +104,15 @@ export function queueFinds(s,before,now=ownedItems(s)){
  if(fresh.length){const r=s.rewards??={};r.waiting=[...(r.waiting||[]),...fresh.filter(k=>!r.waiting?.includes(k))].slice(-12)}
  return now;
 }
+// What was earned before its page opened, shown once it does: Redline's portraits and pins with
+// Golden Paper, misprinted badges with Night Mail. They come one at a time, between levels.
+const KEPT={gold:['races','pins'],mail:['badges']};
+export function queueKept(s,feature){
+ const keys=(KEPT[feature]||[]).flatMap(id=>ownedIn(s,BY_ID[id]).filter(i=>!(BY_ID[id].talk&&s.extras?.redline?.[BY_ID[id].talk(i)])).map(i=>itemKey(BY_ID[id],i)));
+ if(keys.length){const r=s.rewards??={};r.waiting=[...new Set([...(r.waiting||[]),...keys])].slice(-12)}
+}
+// Portraits that came with beaten levels instead of races, for players who were far along already.
+export const newPortraits=s=>isOpen(s,'gold')?range(20,1).filter(i=>ownsPrint(s,'r'+i)&&!(s.extras?.rivals?.[i]>0)).length:0;
 export function dropFind(s,key){
  const r=s.rewards;if(!r?.waiting)return;
  r.waiting=r.waiting.filter(k=>k!==key);if(!r.waiting.length)delete r.waiting;

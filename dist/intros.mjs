@@ -21,6 +21,8 @@ const CARDS={
   label:'In your desk',kept:s=>list(count(s.boosts.cut,'Scissors','Scissors'),count(s.boosts.cross,'Crosscut'),count(s.boosts.prism,'Confetti','Confetti'))},
  staff:{text:'Clear pieces to charge the coworker beside your board, then tap them for a free hand.',art:(s,draw)=>draw(hired(s)[0]??0),
   label:'Now on the Staff tab',kept:s=>hired(s).map(i=>COMP[i].name).join(' · ')},
+ // Opens quietly, so only its closed door ever shows this.
+ file:{text:'One small puzzle a day, the same one for everybody.',art:()=>icon(0)},
  payday:{text:'Six moves, no goals, just coins. A Payday follows every boss on the map.',art:()=>coinArt(),
   label:'Ready for you',kept:s=>count(1+bosses(s).filter(n=>s.paydays[n]==null).length,'room')},
  shredder:{text:'A small story runs every week. Clear the pieces that carry its item, on any level, and read it on the Events tab.',art:caseExhibit},
@@ -33,7 +35,6 @@ const CARDS={
  seals:{text:'Levels marked with a gold seal have an extra goal, and it is always optional.',art:()=>'<b class="in-seal">✪</b>',label:'Already earned',kept:s=>count(Object.keys(s.mastery||{}).length,'seal')},
  trips:{text:'Send a coworker on a trip from the Staff tab and they come back with a prize.',art:(s,draw)=>draw(hired(s).at(-1)??0)},
  mail:{text:'Strange letters arrive after closing. Read them at HQ, under My things.',art:()=>'<span class="in-mail">'+mailArt(1)+'</span>',label:'Waiting for you',kept:s=>count(availableSecrets(s).filter(i=>!s.extras.read[i]).length,'letter')},
- daily:{text:'The Events tab has a new puzzle every day.',art:()=>icon(1)},
  card:{text:'Your first win each day stamps your card, and every stamp pays. Missing a day costs nothing.',art:()=>clockArt()},
  goals:{text:'Three small goals a day, met by playing your usual levels. Each one pays on the spot.',art:()=>icon(7)},
  pets:{text:'A pet can now do a coworker’s job on the Staff tab, and folded gems from your wins bring one home.',art:s=>introArt(s),label:'Folded gems so far',kept:s=>gems(s).toLocaleString('en-US')}
@@ -47,9 +48,10 @@ export function introCard(s,f,draw,room){
   (kept?'<p class="in-kept"><small>'+c.label+'</small><b>'+kept+'</b></p>':'')+'</div><button class="dk-go" data-action="intro-done">Got it</button></div>';
 }
 // For players who knew the busier office.
-export function newsCard(draw,room){
+export function newsCard(draw,room,portraits=0){
  return '<div class="dk-card in-card" data-intro="news" style="'+room+'"><span class="dk-tab">News at the office</span><div class="dk-sheet"><h2>Less paperwork</h2>'+
-  '<div class="dk-exhibit" aria-hidden="true">'+clockArt()+'</div><p class="dk-rule">Just play your levels. Three small goals a day pay on the spot, and so does every stamp on your time card. Both are in the punch clock.</p></div><button class="dk-go" data-action="intro-done">Got it</button></div>';
+  '<div class="dk-exhibit" aria-hidden="true">'+clockArt()+'</div><p class="dk-rule">Just play your levels. Three small goals a day pay on the spot, and so does every stamp on your time card. Both are in the punch clock.</p>'+
+  (portraits?'<p class="in-kept"><small>New in your Collection</small><b>'+count(portraits,'Redline portrait')+'</b></p>':'')+'</div><button class="dk-go" data-action="intro-done">Got it</button></div>';
 }
 export function laterCard(s,f,draw,room){
  return '<div class="dk-card in-card later" style="'+room+'"><span class="dk-tab">'+opensText(s,f.id)+'</span><div class="dk-sheet"><h2>'+f.name+'</h2>'+

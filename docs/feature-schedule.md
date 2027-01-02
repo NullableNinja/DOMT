@@ -31,18 +31,20 @@ Ten or more features were open by level 6, and several cards carried two or thre
 | 22 | Coworker gauge and Staff | Yes | Hires wait and are named on the card |
 | 31 | Today's goals | No, three ticks on the punch clock | No goals |
 | 37 | Case of the Week, at the top of Events | Yes | Nothing is collected. The save key is still `shredder` |
+| 45 | Today's File | No, a card on Events that says what it is | The row says when it opens |
 | 53 | Super Confetti | Yes | Streak counts and the effect works, without labels |
 | 68 | HQ and Renovations | Yes | Repairs and coin finds wait |
 | 108 | Golden Paper | Yes | Kept quietly, count on the card |
 | 119 | Gold seals | No, the level card states the extra goal | Pays quietly if earned |
 | 122 | Trips, wardrobe, profile | Yes | Tiles say when they open |
 | 136 | Night Mail, Misprints | Yes | Letters wait |
-| 141 | Case of the Day | No, a row on Events | The row says when it opens |
 | 154 | Pets and folded gems. Every player gets this card once, however far along | Yes | No door on Staff. Gems are worked out from the save, so nothing is lost |
 
-The first 100 levels have nine features and five cards, 12 or more levels apart. They used to have 15 features and 13 cards. Nobody loses a feature they already had: an opened one stays in `save.schedule.open`.
+The first 100 levels have ten features and five cards, 12 or more levels apart. They used to have 15 features and 13 cards. Nobody loses a feature they already had: an opened one stays in `save.schedule.open`.
 
-Retired: Redline's races (93), the two weekly contests (102), extra shifts (109) and mini games (123). `RETIRED` in `schedule.mjs` keeps their marks valid in saves. `retired.mjs` sends every old door and link to Events, and shows a run that was already going once, under Today, until it is finished. To bring one back, give it a row in `SCHEDULE`, its card in `intros.mjs` and its actions in `ACTIONS`, and drop it from `retired.mjs`.
+Today's File can come early because its boards only use what levels 1 to 20 teach.
+
+Retired: errands (86), Redline's races (93), the two weekly contests (102), extra shifts (109) and mini games (123). `RETIRED` in `schedule.mjs` keeps their marks valid in saves. `retired.mjs` sends every old door and link to Events, and shows a run that was already going once, under Today, until it is finished. To bring one back, give it a row in `SCHEDULE`, its card in `intros.mjs` and its actions in `ACTIONS`, and drop it from `retired.mjs`.
 
 What they gave is still there:
 
@@ -77,7 +79,7 @@ Coin pieces (`coins.mjs`) start at level 26 with one line on the opening card. U
 
 ## Events
 
-The Events page (`events-ui.mjs`) has the Case of the Week, then Today (goals, the Case of the Day, the time card). Paydays stand on the map. Only the next closed feature is listed. Nothing on it has to be collected, so the tab has no dot.
+The Events page (`events-ui.mjs`) has the Case of the Week, then Today (goals, Today's File, the time card). Paydays stand on the map. Only the next closed feature is listed. Nothing on it has to be collected, so the tab has no dot.
 
 **Time card** (`events.mjs`). The first win of a local day stamps it and pays at once: 10 coins, or more at stamps 2, 7, 12, 18 and 24. Every prize is on the card in advance. Any days count.
 
@@ -86,6 +88,21 @@ The Events page (`events-ui.mjs`) has the Case of the Week, then Today (goals, t
 `save.events = {cards, weeks, best, met, today, done}` is optional. Cards are filed by local month and never removed, so a clock that moves finds its old card and each prize is paid once. `card.t` counts the stamps paid, and is missing on months that ended under the older rules. `today` is the current set and `done` marks the dates each goal paid, by month. `weeks` is only kept for what it paid. The first start after the change pays finished errands, every weekly goal that had been started, and this month's stamps.
 
 Players who knew the busier office see one card about the change (`newsDue`).
+
+## The weekly story, a page a day
+
+Items, totals and prizes are paid at once. Only the reading waits: page one is out on Monday and page six on Saturday (`pages.mjs`). Somebody who starts late reads everything they have earned. How far they have read is a bookmark on this device, `unfolded-page-v1` = `{week, page}`, and never part of the save. Home says "A new page" when one comes out. Finished weeks stay in Back issues, worked out from `save.benefits.case.weeks`, so nothing new is saved. New stories go at the end of `caseweek-story.mjs`.
+
+## Today's File
+
+One small board for each local date, the same for everybody. `today-table.mjs` holds the level and deal for each day and `tools/today-file.mjs` makes it. File 1 is 1 January 2027, and there are 400. After the last one the table starts again, so add more before February 2028: `node tools/today-file.mjs 800`. Never change a day that is already in it, or links sent for that day stop matching.
+
+- The first win pays 80 coins. Another go is free, and the best result stands: moves to spare, then points. There is no run of days, and no goal asks for it.
+- No coworker, tools, rank or equipment, and only the two folds taught by level 20.
+- `save.day` keeps its shape and gains `spare`. The board in it is checked against the table every time.
+- A file begun before midnight can be finished and pays for its own day.
+- It replaced the Case of the Day. One that was half played on the day of the update can be finished for its old prize. Wins count toward Morning editions as before, and unused Excused days are bought back for 80 coins each.
+- A link is `#file/t<day>/<score>/<moves to spare>/<coworker>`. Links to past days are practice, and the older `c` and `d` links still open.
 
 ## Saves
 

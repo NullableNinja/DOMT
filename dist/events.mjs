@@ -13,7 +13,7 @@ const has=(mask,bit)=>Math.floor(mask/bit)%2===1;
 const bits=mask=>{let n=0;for(;mask>=1;mask=Math.floor(mask/2))n+=mask%2;return n};
 
 // Anyone who met one of these knew the busier office.
-const OLD=['daily',...RETIRED];
+const OLD=RETIRED;
 export const TOOLS={cut:'Scissors',cross:'Crosscut',prism:'Confetti'};
 // Every stamp pays. These five pay more, and every other stamp pays SMALL.
 // Older cards paid only these, so each keeps its own bit in the save.

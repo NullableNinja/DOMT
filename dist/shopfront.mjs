@@ -30,7 +30,7 @@ function saving(s,draw){
 // The picture on a shelf is the next thing to get there, or the one in use when it is all bought.
 function face(s,id,draw,icon){
  if(id==='tools')return '<span class="sf-tools" aria-hidden="true">'+icon(4)+icon(5)+icon(6)+'</span>';
- if(id==='helpers')return '<span class="sf-tools two" aria-hidden="true">'+helperArt('saver')+helperArt('slip')+'</span>';
+ if(id==='helpers')return '<span class="sf-tools two" aria-hidden="true">'+helperArt('start')+helperArt('saver')+'</span>';
  const list=stockOf(s,id).filter(([,x])=>x.cost),[kind,x]=list.find(([k,x])=>!owns(s,k,x.id))||list.find(([k,x])=>using(s,k)===x.id)||list.at(-1);
  return wareArt(s,kind,x,draw);
 }
@@ -63,13 +63,13 @@ const kit=s=>counter({art:helperArt('kit'),name:'Desk kit',text:'One of each too
 function toolsPage(s,BOOST,icon){
  return '<section class="sh-page sf">'+pageHead('Tools',{small:'Never cost a move',back:'shop',label:'Back to the shop'})+
   '<ul class="sf-list">'+BOOST.map((b,k)=>counter({art:icon(4+k),name:b.name,text:b.desc,have:s.boosts[b.id],action:'buy',data:'data-boost="'+b.id+'"',cost:b.cost,coins:s.coins})).join('')+kit(s)+'</ul>'+
-  '<p class="sh-note">They wait under the board. Not used in the Daily.</p></section>';
+  '<p class="sh-note">They wait under the board. Not used in Today’s File.</p></section>';
 }
 function helpersPage(s){
- const ready=h=>h.id==='start'||h.id==='saver'&&isOpen(s,'streak')||h.id==='slip'&&isOpen(s,'daily');
+ const ready=h=>h.id==='start'||h.id==='saver'&&isOpen(s,'streak');
  return '<section class="sh-page sf">'+pageHead('Helpers',{small:'Each works once',back:'shop',label:'Back to the shop'})+
   '<ul class="sf-list">'+HELPERS.filter(h=>ready(h)||inDesk(s,h.id)).map(h=>counter({art:helperArt(h.id),name:h.name,text:'<strong>'+h.does+'</strong> '+h.when,have:inDesk(s,h.id),action:'buy-helper',data:'data-id="'+h.id+'"',cost:h.cost,coins:s.coins,full:inDesk(s,h.id)>=HELPER_MAX})).join('')+'</ul>'+
-  '<p class="sh-note">You never need one to win. None of them work in the Daily puzzle itself.</p></section>';
+  '<p class="sh-note">You never need one to win. None of them work in Today’s File.</p></section>';
 }
 // What was just bought, in a few words.
 export const thanks=(kind,x)=>({paper:'New paper on your desk.',outfit:'Looking sharp, Pip.',effect:x.name+' on your next match.',show:x.name+' after your next win.',treasure:x.name+' stands next to Pip now.',upgrade:x.name+' installed.'})[kind];

@@ -8,6 +8,7 @@ import {clockArt} from './clockart.mjs';
 export {clockArt};
 import {goalsCard,goalTicks,goalWords} from './daygoals-ui.mjs';
 import {dayIndex} from './progress.mjs';
+import {fileRow} from './today-card.mjs';
 
 // What Pip says about the next stamp. Any days count, so nothing here counts down.
 const WORDS={cut:'Scissors. Real ones.',cross:'a Crosscut. Mind your sleeves.',prism:'Confetti.'};

@@ -16,7 +16,8 @@ Benefits, the Drawer and After Hours are gone. Everything in them moved to one o
 | Rosettes | Benefits, The Shredder | HQ, My things. The one you pick is worn on My badge |
 | Payday rooms | Drawer | On the map, right behind each boss. There is no list |
 | Punch clock and time card | Events | On the map, above Play. Events, Today opens the same card |
-| Case of the Day | Daily tab | Events, Today |
+| Today’s File | Took over from the Case of the Day | Events, Today |
+| Back issues, older weekly stories | New | Storybook, last page |
 | Today’s goals | New, in place of errands and weekly goals | Events, Today, and behind the punch clock |
 | Golden Paper | Benefits | HQ, My things, Collection |
 | Collection | Drawer | HQ, My things |
@@ -50,6 +51,6 @@ Benefits, the Drawer and After Hours are gone. Everything in them moved to one o
 - One prompt at a time above Play, next to the punch clock.
 - The Events tab opens with the first thing inside it. HQ and Staff open on their own schedule.
 - Closed doors say which level opens them.
-- A level is a level. “Filed” stays on the win screen only. The bonus stage and the Case of the Day keep their names.
+- A level is a level. “Filed” stays on the win screen only. The bonus stage and Today’s File keep their names.
 - Old links still work. `#benefits` and `#extras` open My things, and `#benefits/gold` and the like open that screen. Links to retired modes open Events.
 - To add something, give it a door in `dist/places.mjs` or a row in `dist/events-ui.mjs`, then a line here and in `places-test.mjs`.

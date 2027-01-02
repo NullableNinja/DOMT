@@ -11,22 +11,23 @@ export const SCHEDULE=[
  ['goals',31,'Today’s goals'],
  // The Shredder's old place and its old save key. It opens the Case of the Week.
  ['shredder',37,'Case of the Week'],
+ // One small board a day. It uses only what levels 1 to 20 teach.
+ ['file',45,'Today’s File'],
  ['streak',53,'Super Confetti'],
  ['hq',68,'Headquarters'],
  ['gold',108,'Golden Paper'],
  ['seals',119,'Gold seals'],
  ['trips',122,'Courier trips'],
  ['mail',136,'Night Mail'],
- ['daily',141,'Case of the Day'],
  // Always with its card, however far along the player already is.
  ['pets',154,'Pets']
 ].map(([id,at,name])=>({id,at,name}));
 // Modes that have left the menus. Saves keep their marks, so one could return where it was.
-export const RETIRED=['races','events','shifts','games'];
+export const RETIRED=['daily','races','events','shifts','games'];
 // These explain themselves, so they open at their level without a card of their own.
 // Shuffle is a labelled button. The punch clock says "Punch in" and explains itself when tapped, and today's goals are
-// three ticks on it. Payday and the bonus stage, which wins a stamp, are stops on the path. Gold seals and the Case of the Day say what they are.
-export const QUIET_START=['shuffle','payday','card','stamps','goals','seals','daily'];
+// three ticks on it. Payday and the bonus stage, which wins a stamp, are stops on the path. Gold seals and Today's File say what they are.
+export const QUIET_START=['shuffle','payday','card','stamps','goals','file','seals'];
 const BY_ID=Object.fromEntries(SCHEDULE.map(f=>[f.id,f]));
 // Levels between two introductions, even when one had to wait.
 export const GAP=6;
@@ -37,6 +38,10 @@ export const calmLevel=n=>![0,1,5].includes(n%10);
 // A save without one follows the old rules: Shuffle from level 3 and the rest of the office from level 4.
 export function prepSchedule(s){
  if(s.schedule===undefined||!validSchedule(s))s.schedule={open:Object.fromEntries(SCHEDULE.filter(f=>f.id!=='pets'&&s.highest>=(f.id==='shuffle'?3:4)).map(f=>[f.id,0]))};
+ const open=s.schedule.open;
+ // Errands came with the old daily puzzle, and Today's File took its place for whoever had it.
+ if(s.highest>=4&&open.file===0)open.daily??=0;
+ if(open.daily!==undefined)open.file??=open.daily;
 }
 const plain=x=>!!x&&typeof x==='object'&&Object.getPrototypeOf(x)===Object.prototype;
 export function validSchedule(s){
@@ -79,13 +84,13 @@ export const hasCard=(s,b,keys,newFold=false)=>b.boss!==null||newFold||!!b.conce
 const ACTIONS={
  tools:'shop buy window ware tower',staff:'companions coworker equip',payday:'paydays payday try-payday',gold:'collection set item claim-set',streak:'streak',
  hq:'hq things pictures floor inspect-room find studio studio-demo',stamps:'album volume stamp pin bonus stamp-practice',
- mail:'mail mail-demo letter stamp-letter prints sample-prints print-view',daily:'daily start-daily',
+ mail:'mail mail-demo letter stamp-letter prints sample-prints print-view',file:'start-daily',
  card:'event-card punch',pets:'pets pet'
 };
 const OWNER=Object.fromEntries(Object.entries(ACTIONS).flatMap(([id,list])=>list.split(' ').map(a=>[a,id])));
 export const VIEWS={shredder:'shredder',gold:'gold',expeditions:'trips',wardrobe:'trips',profile:'trips'};
 // The Events tab opens with the first thing inside it.
-export const DATED=['card','goals','shredder','daily'];
+export const DATED=['card','goals','shredder','file'];
 export function closedFeature(s,{action,view}){
  if(action==='events')return DATED.some(id=>isOpen(s,id))?null:SCHEDULE.find(f=>DATED.includes(f.id));
  const id=action==='eb-open'?VIEWS[view]:Object.hasOwn(OWNER,action)?OWNER[action]:null;

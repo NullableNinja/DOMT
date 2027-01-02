@@ -12,6 +12,7 @@ import {clockArt} from './clockart.mjs';
 import {goalsCard} from './daygoals-ui.mjs';
 import {caseCard} from './caseweek-ui.mjs';
 import {caseView} from './caseweek.mjs';
+import {fileCard} from './today-card.mjs';
 
 export const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const toolIcon={cut:4,cross:5,prism:6};
@@ -48,21 +49,18 @@ export function timeCard(s,draw,tone,date){
 }
 // Short on purpose: this week's story and what is new today. One button is red.
 export function eventsPage(s,draw,date=new Date()){
- const index=dayIndex(date),day=isOpen(s,'daily')?today(s,index):null,card=isOpen(s,'card')?cardView(s,index):null;
- const resume=s.challenge?.status==='playing'&&s.challenge.day===index,story=isOpen(s,'shredder');
+ const index=dayIndex(date),card=isOpen(s,'card')?cardView(s,index):null,story=isOpen(s,'shredder');
  let red=story&&!caseView(s,index).done;
  const tone=open=>open&&!red?(red=true,'red'):open?'':'plain';
  const rows=[
   goalsCard(s,draw,index,true),
   ...unfinished(s,index).map(([name,attrs])=>item({id:'unfinished',art:icon(0),name,line:'You were in the middle of this.',button:go('Finish it',attrs,tone(true))})),
-  day?item({id:'daily',art:icon(1),name:'Case of the Day',line:day.won?'Solved. Best score '+day.best.toLocaleString()+'.':'One new puzzle, one free fold.',done:day.won,
-   prize:chip({coins:70+10*Math.min(5,s.days.last===index-1?s.days.run+1:s.days.last===index?s.days.run:1)},day.won?'Paid ✓':''),
-   button:go(day.won?'Open':resume?'Continue':'Play',day.won?'data-action="daily"':'data-action="start-daily"',tone(!day.won))}):'',
+  isOpen(s,'file')?fileCard(s,index):'',
   card?item({id:'card',art:'<span class="tc-clock">'+clockArt(date)+'</span>',name:'Time card',line:days(card.list.length)+' this month.'+(card.stamped?' Stamped today.':card.next?' Today’s stamp: '+prizeText(card.next)+'.':''),done:card.stamped,
    button:go('Open','data-action="punch"',tone(!card.stamped&&!goalView(s,index)))}):''
  ].filter(Boolean);
  // Only the next thing to open is announced. A page of closed doors helps nobody.
- const later=[['goals','Today’s goals',gem(3,'row')],['shredder','Case of the Week',icon(0)],['daily','Case of the Day',icon(1)]].find(([id])=>!isOpen(s,id));
+ const later=[['goals','Today’s goals',gem(3,'row')],['shredder','Case of the Week',icon(0)],['file','Today’s File',icon(1)]].find(([id])=>!isOpen(s,id));
  return '<section class="tb ev" style="'+worldStyle(0)+'"><header class="tb-head"><h1 class="tb-sign">Events</h1></header>'+
   (story?caseCard(s,draw,index):'')+
   (rows.length?'<h2 class="tb-label" id="ev-today">Today<span>'+date.toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'})+'</span></h2>'+rows.join(''):'')+

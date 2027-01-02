@@ -16,7 +16,7 @@ export const WAYS=[
  {id:'story',gems:5,name:'Case of the Week, all 30 items',count:s=>story(s,30)},
  // events.done only ever gains dates, so a full day is never taken back.
  {id:'days',gems:1,name:'A day with all three goals done',count:fullDays},
- {id:'daily',gems:2,name:'Case of the Day wins',count:s=>s.stats?.dailies||0},
+ {id:'daily',gems:2,name:'Solve Today’s File',count:s=>s.stats?.dailies||0},
  // Bit 8 is the prize for all three goals. It is paid once a week and never cleared.
  {id:'goals',gems:6,name:'Weeks with every goal done',past:true,count:s=>Object.values(s.events?.weeks||{}).filter(w=>w.p>=8).length}
 ];

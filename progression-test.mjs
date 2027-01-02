@@ -14,7 +14,7 @@ import {prepareExtras} from './dist/overtime.mjs';
 import {prepBenefits} from './dist/benefits.mjs';
 import {prepSchedule} from './dist/schedule.mjs';
 import {prepPath} from './dist/stops.mjs';
-import {dailyView,journal,pageLine,picture,storyPage,worldStyle} from './dist/book.mjs';
+import {journal,pageLine,picture,storyPage,worldStyle} from './dist/book.mjs';
 
 const DAY=21000;
 const fresh=(overrides={})=>init({
@@ -91,7 +91,7 @@ test('local dates, shared daily seeds and once-only errands survive rollover and
     assert.equal(dayIndex(late),dayIndex(date));
     assert.equal(dayIndex(new Date(+late+1)),dayIndex(date)+1);
   }
-  // Anyone who has met every rule shares one case. daily-fit-test.mjs covers the rest.
+  // Everybody shares one file. today-file-test.mjs covers the rest.
   const s=fresh({highest:1000}),other=fresh({highest:2400,companions:{0:1,5:1},equipped:5});
   const seeds=new Set();
   for(let index=DAY;index<DAY+35;index++){
@@ -101,59 +101,33 @@ test('local dates, shared daily seeds and once-only errands survive rollover and
     assert.strictEqual(today(s,index),d);
     assert.deepEqual(d.claimed,[]);assert.equal(d.wins,0);
   }
-  assert.equal(seeds.size,35);
+  assert.ok(seeds.size>=20);assert.equal(keys.size,5);
 });
 
-test('daily wins, replays, streak cap and a skipped day leave the journey untouched',()=>{
+test('daily files and a skipped day leave the journey untouched',()=>{
   const s=fresh({streak:8,highest:9,stars:starsThrough(8)});
   start(s,9);s.mode='challenge';
   const journey=structuredClone(s.journey),oldStars={...s.stars},inventory={...s.boosts};
   for(const offset of [0,1,2,3,4,5,7]){
-    const index=DAY+offset,d=today(s,index),run=offset===7?1:offset+1;
+    const index=DAY+offset,d=today(s,index);
     const b=start(s,d.board,index);
     assert.equal(b.initialMoves,makeLevel(d.board,d.variant).moves);
     solve(s,index);
     const won=finishOnce(s,index);
     assert.equal(won.charge,0);assert.ok(won.personalBest);assert.ok(d.won);
-    assert.equal(d.best,won.score);assert.equal(s.days.run,run);
-    assert.equal(won.reward,70+10*Math.min(5,run));
+    assert.equal(d.best,won.score);assert.equal(won.reward,80);
     if(!offset){
-      const retry=start(s,d.board,index);
-      assert.deepEqual(retry,b);
+      assert.deepEqual(start(s,d.board,index),b);
       solve(s,index);
       const replay=finishOnce(s,index);
       assert.equal(replay.reward,0);assert.equal(replay.personalBest,false);
       assert.equal(s.stats.dailies,1);assert.equal(d.attempts,2);
     }
   }
-  assert.equal(s.days.best,6);assert.equal(s.stats.dailies,7);
+  assert.equal(s.stats.dailies,7);
   assert.deepEqual(s.journey,journey);assert.deepEqual(s.stars,oldStars);
   assert.deepEqual(s.companions,{0:1});assert.deepEqual(s.boosts,inventory);
   assert.equal(s.highest,9);assert.equal(s.streak,8);assert.deepEqual(s.bests,{});
-});
-
-test('expired shared puzzle cannot advance the next edition or its errands',()=>{
-  const s=fresh({mode:'challenge'});
-  start(s,today(s,DAY).board,DAY);
-  const tomorrow=structuredClone(today(s,DAY+1));
-  solve(s,DAY+1);
-  assert.equal(finishOnce(s,DAY+1).reward,0);
-  assert.deepEqual(s.day,tomorrow);assert.equal(s.stats.dailies,0);
-});
-
-test('daily view changes its action based on puzzle date, progress and reward',()=>{
-  const s=fresh({mode:'challenge'});
-  assert.match(dailyView(s),/Play daily puzzle/);
-  const d=today(s);
-  start(s,d.board,d.id);
-  assert.match(dailyView(s),/Continue daily/);
-  s.challenge.day--;
-  assert.doesNotMatch(dailyView(s),/Continue daily/);
-  s.challenge.day=d.id;
-  solve(s,d.id);finishOnce(s,d.id);
-  assert.match(dailyView(s),/Beat your score/);
-  assert.ok(dailyView(s).includes(d.best.toLocaleString()));
-  assert.doesNotMatch(dailyView(s),/errand|claim/i);
 });
 
 test('practice grants no progress and only journey losses reset the win streak',()=>{

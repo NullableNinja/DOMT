@@ -10,6 +10,8 @@ import {isOpen} from './schedule.mjs';
 import {nextStop,worldOf} from './stops.mjs';
 import {count} from './map.mjs';
 import {skipLine} from './side-stage.mjs';
+import {newPage} from './pages.mjs';
+import {itemArt} from './caseweek-ui.mjs';
 import {mapShell} from './map-view.mjs';
 
 // The first three levels are only the office, Pip and Play.
@@ -31,6 +33,9 @@ export function nudges(save,draw=()=>''){
  }
  const mail=isOpen(save,'mail')&&availableSecrets(save).filter(i=>!save.extras.read[i]).length;
  if(mail)out.push(due('mail',icon(1),'Night Mail',mail+' unread letter'+(mail===1?'':'s'),'data-action="mail"'));
+ // Yesterday's work, out today. Only a Payday left half way comes first.
+ const page=perks&&newPage(save);
+ if(page)out.splice(out.findIndex(x=>x.includes('Half played'))+1,0,due('page',itemArt(page.id),'A new page',page.title,'data-action="events"'));
  return out;
 }
 const mapIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 7l4-4 4 4M8 17l4 4 4-4M12 3v18"/></svg>';

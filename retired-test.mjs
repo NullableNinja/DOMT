@@ -3,14 +3,15 @@ import assert from 'node:assert/strict';
 import {retired,unfinished,closeDoors} from './dist/retired.mjs';
 import {ownsPrint,secretAt,availableSecrets,prepareExtras} from './dist/overtime.mjs';
 import {pinsWon,pinNext} from './dist/pins.mjs';
-import {ownedItems,queueFinds,nextFind,foundCard,SET_IDS,countSet,claimSet} from './dist/collect.mjs';
+import {ownedItems,queueFinds,nextFind,foundCard,SET_IDS,countSet,claimSet,queueKept,newPortraits} from './dist/collect.mjs';
 import {SCENES,sceneById,talkCard,fileEntries,redlineFile,markScene} from './dist/redline-story.mjs';
 import {rivalBoard,rivalInfo,afterRivalMove,fileRival,rivalResult} from './dist/rival.mjs';
 import {shiftBoard,fileShift} from './dist/shifts.mjs';
 import {countGoals} from './dist/daygoals.mjs';
 import {eventsPage} from './dist/events-ui.mjs';
 import {prepEvents,weekOf} from './dist/events.mjs';
-import {prepSchedule,validSchedule,SCHEDULE,RETIRED} from './dist/schedule.mjs';
+import {prepSchedule,validSchedule,SCHEDULE,RETIRED,dueIntro,introduce} from './dist/schedule.mjs';
+import {newsCard} from './dist/intros.mjs';
 import {init,today,dayIndex} from './dist/progress.mjs';
 import {prepBenefits} from './dist/benefits.mjs';
 import {weekAction,trackWeek,afterWeekMove} from './dist/weekend.mjs';
@@ -42,6 +43,10 @@ const make=(highest,extra={})=>{const s={coins:0,highest,stars:Object.fromEntrie
  markScene(s,'r1');html=foundCard(s,'races-1',draw);assert.doesNotMatch(html,/found-talk/);assert.ok((await readSave(new Blob([encodeSave(s)]))).rewards.waiting.includes('races-1'));
  const t=make(300);t.rewards={waiting:['pins-0'],sets:{pins:true}};assert.ok(SET_IDS.includes('pins'));assert.deepEqual((await readSave(new Blob([encodeSave(t)]))).rewards,t.rewards);
 }
+// Won before the Collection opened: kept, then shown one by one when it does. Veterans hear about theirs once.
+{const s=make(109);s.schedule={open:{shuffle:3,tools:7,staff:22,shredder:37,streak:53,hq:68}};assert.deepEqual([...queueFinds(s,new Set())].filter(k=>k.startsWith('races')),['races-1','races-2']);assert.ok(!s.rewards?.waiting);
+ assert.equal(dueIntro(s).id,'gold');introduce(s,'gold');markScene(s,'r1');queueKept(s,'gold');assert.deepEqual(s.rewards.waiting,['races-2']);assert.ok((await readSave(new Blob([encodeSave(s)]))).rewards.waiting);
+ const t=make(1500);t.extras.rivals[1]=500;assert.equal(newPortraits(t),19);assert.match(newsCard(draw,'',19),/19 Redline portraits/);assert.doesNotMatch(newsCard(draw,''),/portrait/)}
 // Doors. Without a run going, every old button leads to Events.
 {const s=make(200),b=(action,x={})=>({action,...x});
  for(const x of [b('game',{id:'rush'}),b('rivals'),b('rival',{id:'2'}),b('quick-race'),b('resume-rival'),b('shifts'),b('shift',{id:'rush'}),b('new-shift'),b('shift-reset'),b('week-start',{view:'employee'}),b('week-view'),b('week-resume',{view:'revenge'}),b('eb-open',{view:'employee'}),b('eb-open',{view:'revenge'})])assert.ok(retired(s,x),x.action);
