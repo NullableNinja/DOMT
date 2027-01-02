@@ -37,7 +37,7 @@ export const BIG={
   sheet:{shape:'binding-press',bossHP:520,moves:18}},
  600:{throws:[all('frost',3),all('frost',3)],marks:['powers'],beat:[4,2],twist:'',
   says:'He naps for three moves, then drops frost around your power-ups.',then:'He is awake, and cross. Frost every second move!',short:'Frost',
-  sheet:{shape:'chair-back',set:{mailbox:3,memo:3},bossHP:576,moves:15}},
+  sheet:{shape:'chair-back',set:{mailbox:3,memo:3},bossHP:576,moves:17}},
  700:{throws:[all('glue',2),all('glue',3)],marks:['row'],beat:[3,2],twist:'sideways',
   says:'He glues your pieces down, row by row.',then:'The board goes round. Pieces fall sideways!',shout:'Sideways!',short:'Glue',
   sheet:{shape:'ring',recipe:'only-spotlight',extra:'',set:{spotlight:3},bossHP:322,moves:16}},

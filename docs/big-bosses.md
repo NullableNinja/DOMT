@@ -119,7 +119,7 @@ For the release after 2.9.3, in `dist/big-bosses.mjs`. There is no new rule and 
 | 300 | The CEO | He borrows every trick in the building, so each frosty strike aims in a new way. | 2 frost | 3 | 3 frost | 2 | a row, then corners, then power-ups, then a column | 460 | 18 | crown | 85% |
 | 400 | The Auditor | He books everything twice: frost in two opposite corners. | 2 frost | 3 | 2 frost | 2 | opposite corners | 399 | 17 | butterfold | 82% |
 | 500 | The Shredder | He jams a column with three crates, but only every fourth move. | 3 crates | 4 | 3 crates | 3 | a column | 520 | 18 | binding-press | 80% |
-| 600 | The CEO | He naps for three moves, then drops frost around your power-ups. | 3 frost | 4 | 3 frost | 2 | power-ups | 576 | 15 | chair-back | 81% |
+| 600 | The CEO | He naps for three moves, then drops frost around your power-ups. | 3 frost | 4 | 3 frost | 2 | power-ups | 576 | 17 | chair-back | 88% |
 | 700 | The Auditor | He glues your pieces down, row by row. | 2 glue | 3 | 3 glue, falls sideways | 2 | a row | 322 | 16 | ring | 84% |
 | 800 | The Shredder | He drips coffee down one column, and it stains like ink. | 2 ink | 3 | 3 ink, falls up | 2 | a column | 328 | 19 | staff-lift | 80% |
 | 900 | The CEO | He plays with fire around your power-ups, and embers spread. | 2 embers | 3 | 3 embers | 2 | power-ups | 385 | 19 | red-carpet | 83% |
