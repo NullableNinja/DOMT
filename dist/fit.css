@@ -1,0 +1,101 @@
+/* Dialogs on small phones, on phones held sideways, and with large text.
+   The rule: a button never stands on the words of its own card. What does not fit is under a soft edge, and it scrolls.
+   fit.mjs puts .cut on whatever scrolls for as long as more follows below. tools/check-dialogs.cjs checks every dialog. */
+/* ---- The soft edge ---- */
+#modal.cut:has(>.dk-dialog)::after{content:"";position:fixed;z-index:2;inset:auto 0 0;height:54px;background:linear-gradient(#1a112000,#1a1120e6 70%);pointer-events:none}
+#modal.cut:has(.dk-card>.dk-go,.rs-actions)::after{height:calc((116px + env(safe-area-inset-bottom))*var(--z,1));background:linear-gradient(#1a112000,#1a1120 34px)}
+/* Results and full pages have a foot of their own. */
+#modal.cut:has(>.dk-dialog:is(.sheet,.full))::after{content:none}
+@media(min-aspect-ratio:1/1) and (max-height:520px){#modal.cut:has(.dk-end)::after{content:"";height:34px}}
+#modal .sh-sheet.cut::after{content:"";display:block;position:sticky;z-index:2;bottom:-22px;height:46px;margin:-46px -18px 0;background:linear-gradient(#0000,var(--sheet) 75%);pointer-events:none}
+#modal .sh-sheet.cut:is(.counter-dialog,.rival-dialog,.brief-dialog)::after{bottom:0;margin-inline:0}
+#modal .sh-sheet.cut:has(>.sh-stick,.br-actions,.brief-actions,.rr-brief>.rr-btn:last-child)::after{content:none}
+#modal .sh-sheet.cut>.sh-stick::before{content:"";position:absolute;inset:auto -14px calc(100% + 13px);height:24px;background:linear-gradient(#0000,var(--sheet));pointer-events:none}
+#modal .sh-sheet.cut .brief-actions::before{content:"";position:absolute;inset:auto 0 100%;height:24px;background:linear-gradient(#0000,var(--paper));pointer-events:none}
+
+.large #modal .dialog{--z:1.14}
+
+/* ---- The tab bar and the top buttons stand still from tab to tab ---- */
+body:is([data-page=map],[data-page=hq],[data-page=companions],[data-page=shifts],[data-page=benefits]) #app .topbar{height:auto}
+body[data-page=map] #app .topright>.currency{border:0}
+@media(max-height:720px) and (max-aspect-ratio:1/1){
+ body.sh #app .navigation button{min-height:52px;font-size:13px}body.sh #app .navigation button.active{min-height:58px}body.sh #app .navigation .folio-icon{font-size:28px}
+}
+@media(min-aspect-ratio:1/1) and (max-height:520px){
+ body.sh #app .topbar{width:330px;left:auto;right:0;padding:8px 14px 0 8px}
+ body.sh #app .navigation button{min-height:44px;flex-direction:row;gap:4px}body.sh #app .navigation button.active{min-height:48px}body.sh #app .navigation .folio-icon{font-size:26px}
+}
+#modal .sh-sheet.cut .rr-brief>.rr-btn:last-child::before{content:"";position:absolute;inset:auto -9px calc(100% + 8px);height:24px;background:linear-gradient(#ffeebf00,#ffeebf);pointer-events:none}
+.wc-foot::before{content:"";position:absolute;inset:auto 0 100%;height:20px;background:linear-gradient(#0000,#00000080);pointer-events:none}
+
+/* ---- Small phones, upright ---- */
+@media(max-height:700px) and (max-aspect-ratio:1/1){
+ .dk-card{gap:12px;padding-top:max(10px,env(safe-area-inset-top))}.dk-card:not(.boss)>.dk-tab{margin-bottom:12px}
+ .dk-sheet{gap:10px;padding:16px 18px 14px}#modal .dk-sheet h2{font-size:27px}
+ #modal .dk-rule{font-size:17px;line-height:1.28;margin-top:-4px}#modal .dk-quote{font-size:17px;line-height:1.25}
+ .dk-tally{padding-top:10px}.dk-mini-wrap{width:min(190px,26svh)}.dk-exhibit{min-height:110px}
+ .dk-suspect{margin:-30px 0 -38px}.dk-suspect .creature{width:calc(27svh/var(--z,1));height:calc(27svh/var(--z,1))}
+ .dk-card-art .creature{width:92px;height:92px}
+ #modal .dk-card .dk-go{bottom:10px;min-height:56px}
+}
+@media(max-height:620px) and (max-aspect-ratio:1/1){
+ .dk-card{gap:9px;padding:8px 10px 10px}.dk-card:not(.boss)>.dk-tab{margin-bottom:4px}.dk-card-art{top:0;right:18px}.dk-card-art .creature{width:72px;height:72px}
+ .dk-sheet{gap:8px;padding:13px 15px 12px}#modal .dk-sheet h2{font-size:25px}#modal .dk-rule,#modal .dk-quote{font-size:16px}
+ .dk-tag b{font-size:26px}.dk-tag{padding-block:7px 5px}.dk-mini-wrap{width:min(150px,24svh)}
+ .dk-step{font-size:17px}.dk-step i{width:30px;height:30px;line-height:33px}
+}
+
+/* ---- Sideways: the picture on the left, the words on the right ---- */
+@media(min-aspect-ratio:1/1) and (max-height:520px){
+ #modal .dialog.dk-dialog:has(>.dk-card){width:min(calc(100% - 16px),720px)}
+ .dk-card{gap:8px;padding:max(8px,env(safe-area-inset-top)) 6px 10px}
+ .dk-card:not(.boss)>.dk-tab{margin-bottom:0}.dk-card-art{top:0;right:20px}.dk-card-art .creature{width:60px;height:60px}
+ .dk-sheet{gap:8px;padding:12px 18px 11px}#modal .dk-sheet h2{font-size:25px}
+ #modal .dk-rule,#modal .dk-quote{margin-top:0;font-size:16px;line-height:1.25}#modal .dk-tip,#modal .dk-also p{font-size:15px;line-height:1.22}
+ #modal .dk-card .dk-go{bottom:8px;min-height:50px;font-size:22px}
+ .dk-tally{padding-top:8px;gap:6px 14px}.dk-tag{padding:5px 6px 3px}.dk-tag b{font-size:24px}
+ .dk-also>span{width:40px;height:40px;font-size:24px}
+ .dk-card.boss:not(.rs-card){grid-template-columns:minmax(0,.6fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:8px 16px;align-items:center}
+ .dk-card.boss:not(.rs-card)>.dk-tab{grid-area:1/1;align-self:start;max-width:100%}
+ .dk-card.boss:not(.rs-card)>.dk-suspect{grid-area:1/1/4/2;margin:34px 0 0}.dk-suspect .creature{width:calc(min(220px,58svh,30vw)/var(--z,1));height:calc(min(220px,58svh,30vw)/var(--z,1))}
+ .dk-card.boss:not(.rs-card)>.dk-sheet{grid-area:1/2/3/3}.dk-card.boss:not(.rs-card)>.dk-go{grid-area:3/2}
+ /* The picture is laid over the free side: a tall grid cell would add a gap for each row of words. */
+ #modal .dk-card .dk-sheet:has(>:is(.dk-demo,.dk-exhibit,.cl-case):not(.fo-demo,.sk-trio)){min-height:150px;padding-left:calc(38% + 32px);align-content:center}.dk-sheet:has(>.dk-demo:not(.fo-demo)){min-height:calc(196px/var(--z,1))}
+ #modal .dk-card .dk-sheet>:is(.dk-demo,.dk-exhibit,.cl-case):not(.fo-demo,.sk-trio){position:absolute;left:14px;top:14px;bottom:14px;width:38%;height:auto;min-height:0;margin:0;align-content:center}
+ .dk-mini-wrap{width:calc(min(150px,36svh)/var(--z,1))}.dk-step{font-size:16px}.dk-step i{width:28px;height:28px;line-height:31px}.dk-steps{gap:6px 12px}
+}
+@media(min-aspect-ratio:1/1) and (max-height:345px){
+ .dk-card{gap:6px;padding-block:6px 8px}.dk-sheet{gap:6px;padding:9px 16px 8px}#modal .dk-sheet h2{font-size:22px}
+ #modal .dk-rule,#modal .dk-quote{font-size:15px;line-height:1.2}#modal .dk-tip,#modal .dk-also p{font-size:14px;line-height:1.2}
+ #modal .dk-card .dk-go{bottom:6px;min-height:44px;font-size:20px;padding-top:4px}.dk-tally{padding-top:6px}.dk-tag b{font-size:20px}.dk-goal .goalicon{width:32px;height:32px}.dk-goal b{font-size:20px}
+ .in-card .dk-exhibit.sk-trio .creature{width:58px}
+ .dk-card.boss:not(.rs-card){grid-template-columns:minmax(0,.45fr) minmax(0,1fr);column-gap:12px}.dk-card>.dk-tab{font-size:17px}
+ .dk-sheet:has(>.dk-demo:not(.fo-demo)){min-height:calc(160px/var(--z,1))}.dk-mini-wrap{width:calc(108px/var(--z,1))}.dk-demo{gap:8px}
+}
+
+/* Bring along sideways: the picture beside the name, so that the button below stays in view. */
+@media(min-aspect-ratio:1/1) and (max-height:520px){
+ #modal .br-dialog{padding-block:12px 14px}#modal .br-head h2{padding-block:7px 4px;font-size:21px}#modal .br-dialog>.close{top:8px}
+ #modal .br-pick{grid-template:auto auto auto/34px minmax(0,1fr);justify-items:start;gap:0 8px;padding:5px 8px;text-align:left}#modal .br-pick .gem{grid-row:1/3;width:34px;height:34px}#modal .br-pick small{grid-column:2}#modal .br-pick em{grid-column:1/3;justify-self:stretch;margin-top:4px;min-height:25px}
+}
+/* ---- Bring along with large text: a row for each power-up, so that no word leaves its paper ---- */
+.large .br-head{flex-wrap:wrap;gap:6px;padding-right:50px}.large .br-purse{white-space:nowrap}.large #modal .br-head h2{font-size:18px;padding-inline:9px}.large .br-purse{gap:3px;font-size:15px}.large .br-purse .pay-coin{width:17px;height:17px}
+@media(max-aspect-ratio:1/1) and (max-width:480px){
+ .large .br-list{grid-template-columns:minmax(0,1fr)}
+ .large #modal .br-pick{grid-template:auto auto/42px minmax(0,1fr) auto;justify-items:start;align-items:center;align-content:center;gap:0 10px;min-height:54px;padding:5px 10px;text-align:left}
+ .large #modal .br-pick .gem{grid-row:1/3;width:40px;height:40px}.large #modal .br-pick b{align-self:end}.large #modal .br-pick small{grid-column:2;align-self:start}.large #modal .br-pick em{grid-area:1/3/3/4;margin:0}
+}
+/* The buttons of a result share one row, and the main one may take two lines. In one line it left the screen. */
+@media(max-width:350px){.large .in-card .dk-exhibit.sk-trio .creature{width:70px}}
+@media(max-width:400px) and (max-aspect-ratio:1/1){
+ .large #modal .dk-actions{gap:8px}.large #modal .dk-actions .dk-go{min-width:0;padding-inline:10px;font-size:22px}.large #modal .dk-actions .dk-plain{min-width:60px;padding-inline:8px}
+ .large .bookcase{grid-template-columns:repeat(2,minmax(0,1fr))}.large .bookcase>button{min-width:0;padding-inline:6px}.large .bookcase b{font-size:14px}
+}
+@media(max-width:350px){.large #modal .dk-actions .dk-go{font-size:20px;white-space:normal}.large #modal .brief-title h2{padding-inline:10px;font-size:21px}}
+
+/* ---- Words with enough contrast ---- */
+.tb-duty>div>small{color:#fff3d6}
+.mp-stop:not(.boss) small i.on{color:#9a5a06}
+/* News of gems lands under the stars of a closed case, not on the middle one. */
+@media(max-aspect-ratio:1/1){body:has(.dk-closed) .fg-moment{top:min(33svh,230px)}}
+@media(min-aspect-ratio:1/1) and (max-height:520px){body:has(.dk-closed) .fg-moment{top:auto;bottom:8px;left:70%}}
