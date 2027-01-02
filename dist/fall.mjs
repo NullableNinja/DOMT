@@ -80,10 +80,10 @@ function measure(board,n){
  }
  return pitch;
 }
-let holds=[],rest=0;
-function release(){clearTimeout(rest);for(const a of holds)a.cancel();holds=[];document.querySelector('.board.fl-on')?.classList.remove('fl-on')}
+let holds=[],trays=[],rest=0;
+function release(){clearTimeout(rest);for(const t of trays)clearTimeout(t);trays=[];for(const a of holds)a.cancel();holds=[];document.querySelector('.board.fl-on')?.classList.remove('fl-on')}
 // A value that only has to stay put for a while. Finished at once, so it costs nothing per frame.
-const hold=(el,set)=>holds.push(el.animate([set,set],{duration:1,fill:'both'}));
+const hold=(el,set)=>{const a=el.animate([set,set],{duration:1,fill:'both'});holds.push(a);return a};
 const GRAVITY='cubic-bezier(.333,0,.667,.333)';
 export function playFall(board,plan,n){
  release();if(!plan||typeof board?.animate!=='function')return;
@@ -101,6 +101,8 @@ export function playFall(board,plan,n){
    {transform:squash,offset:(d.time+plan.settle*.4)/whole,easing:'ease-in-out'},
    {transform:'translate(0,0) scale(1)'}
   ],{duration:whole,delay:d.delay,fill:'backwards',id:'fall'});
+  // The dark tray under a power arrives with the power, not before it.
+  if(cell.classList.contains('special-slot')){const a=hold(cell,{background:'var(--pp-cell,#47364f)',borderColor:'#0000',boxShadow:'none'});trays.push(setTimeout(()=>a.cancel(),d.end))}
   // Cells lie in reading order. Against it, a piece would pass below its neighbors, so the order is turned around.
   if(plan.lift||d.y>0||d.x>0)hold(cell,{zIndex:n+1-(side?d.i%n:Math.floor(d.i/n))});
   if(d.under!==undefined){

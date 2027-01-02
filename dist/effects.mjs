@@ -301,7 +301,9 @@ function dart(f,p,type,at,fuse){
       {transform:transform(0,0,angle,.84),opacity:1},
       {offset:go*.6,transform:transform(-ux*s*.16,-uy*s*.16,angle,1.1),opacity:1},
       {offset:go,transform:transform(0,0,angle,1.04),opacity:1},
-      {transform:transform(ux*away,uy*away,angle,1),opacity:1}
+      {offset:(fuse+length/speed)/time,transform:transform(ux*length,uy*length,angle,1),opacity:1},
+      // Past the edge it is gone, and does not wait there for the others.
+      {transform:transform(ux*away,uy*away,angle,1),opacity:0}
     ],time,at);
     const flight=(length+tail)/speed;
     f.draw(at+fuse,flight,(c,t)=>{
@@ -823,17 +825,20 @@ function matchBurst(f,frame,before,plan){
   for(const i of powers){
     const p=f.point(i);if(!p)continue;
     f.time.shift=f.wait(i);
-    f.ring(p,f.size*.94,146,gold,360);
-    f.scatter(p,12,f.size*1.18,156,[cream,gold,rose],385);
-    const folded=f.sticker(p,f.size*1.21,f.gem(s.tiles[i].c,s.tiles[i].p));
+    f.ring(p,f.size*.94,60,gold,260);
+    f.scatter(p,12,f.size*1.18,80,[cream,gold,rose],385);
+    // One power, one picture: this one stands still and whole until the board draws the real one. See handOver.
+    const folded=f.sticker(p,f.size*1.21,f.gem(s.tiles[i].c,s.tiles[i].p),'pf-born');
     f.tween(folded,[
       {transform:'perspective(140px) rotateY(83deg) rotate(-22deg) scale(.6)',opacity:0},
       {offset:.43,transform:'perspective(140px) rotateY(-12deg) rotate(7deg) scale(1.12)',opacity:1},
-      {transform:'perspective(140px) rotateY(0) scale(.86)',opacity:0}
-    ],252,98);
+      {transform:'perspective(140px) rotateY(0) scale(.876)',opacity:1}
+    ],130,25);
   }
   f.time.shift=0;
 }
+// The board has just drawn the new powers itself, so their pictures go in the same moment.
+export const handOver=shell=>{for(const el of shell?.querySelectorAll('.pf-born')||[])el.remove()};
 function attack(f,frame){
   const s=frame.state,from=f.boss||{x:f.center.x,y:f.top};
   const color=bossPalette[s.boss%bossPalette.length]||rose;

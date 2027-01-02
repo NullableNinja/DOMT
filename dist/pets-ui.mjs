@@ -184,7 +184,7 @@ export function petAction(a,b,{save,root,navigate,render,persist,modal,toast,sou
   render();act('glad',HELLO[here][0],3600);sound('win');buzz([20,30,50]);
   window.scrollTo({top:0,behavior:moving?'smooth':'auto'});return;
  }
- if(a==='pet-on'){if(bring(save,here)){again();act('ready',HELLO[here][1],2600);sound('goal');toast(p.name+' comes along to your levels.')}return}
+ if(a==='pet-on'){if(bring(save,here)){again();act('ready',HELLO[here][1],2600);sound('gift');toast(p.name+' comes along to your levels.')}return}
  if(a==='pet-off'){if(stayHome(save)){again();act('asleep',HELLO[here][2],2600);toast(p.name+' stays home for now.')}return}
  if(a==='pet-story'&&owns(save,here)){modal(storyCard(save,p,+b.dataset.page||0),true,'dk-dialog staff-dialog');return}
 }

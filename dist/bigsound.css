@@ -1,0 +1,12 @@
+/* The opening of a coworker's skill, and a new power that falls: see skill-open.mjs and effects.mjs. */
+.so-wrap{position:absolute;inset:0;z-index:12;overflow:hidden;border-radius:inherit;pointer-events:none}
+.so-strip{position:absolute;left:0;right:0;top:4%;height:clamp(44px,13%,56px);display:flex;align-items:center;gap:10px;padding:0 14px 0 8px;color:#fff6e2;background:var(--so);box-shadow:0 3px 0 #0004,0 7px 14px #0e071366;clip-path:polygon(0 8%,100% 0,98.6% 30%,100% 62%,98.8% 100%,0 92%);animation:soIn .2s cubic-bezier(.2,.8,.3,1) both,soOut .22s .28s ease-in forwards}
+.so-strip.low{top:auto;bottom:4%}
+.so-face{flex:none;width:clamp(40px,13vw,56px);height:100%;display:grid;place-items:center}
+.so-face>*{width:100%!important;height:auto!important;max-height:100%;aspect-ratio:1}
+.so-strip b{font:800 clamp(20px,6vw,28px)/1 var(--title-font);white-space:nowrap}
+.dk-mate.so-empty .dk-gauge i{transition:transform .22s ease-in}
+@keyframes soIn{from{transform:translateX(-104%)}}
+@keyframes soOut{to{transform:translateX(104%)}}
+.still .so-wrap{display:none}
+@media(prefers-reduced-motion:reduce){.so-wrap{display:none}.dk-mate.so-empty .dk-gauge i{transition:none}}
