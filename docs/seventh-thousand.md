@@ -10,13 +10,13 @@ To look at it early, set `volumeFourPreview`, `volumeFivePreview`, `volumeSixPre
 | --- | --- | --- |
 | 6,001 | Tracing paper | Make a match, then make the same shape again with your next match, in any color. |
 | 6,251 | Pip's own drafts | No new rule. One shape on each page is already drawn, with ears on, and needs making only once. |
-| 6,501 | A page behind | Scribble walks over the spaces of your match before this one, and picks up the notes on or beside them. |
+| 6,501 | A page behind | Scribble follows one match behind. He clears his path and picks up the notes beside it. |
 
 Two rules in a thousand levels, where the plan had three. Between them come old goals, new sheets and mixes, always inside the cast for those twenty levels (`docs/arrivals.md`).
 
-**Tracing paper.** A bigger match covers a smaller shape. Any other match replaces the draft or rubs it out. Powers leave it alone. Tools and folds can help and never rub it out. It survives a shuffle and a saved game.
+**Tracing paper.** A bigger match covers a smaller shape. Any other match replaces the draft or rubs it out, except that Pip’s shape can be copied in between. A page finished without losing a draft is a clean page, worth two moves. Powers leave a draft alone. Tools and folds can help and never rub it out. It survives a shuffle and a saved game.
 
-**A page behind.** Paw prints show where he goes before you move. He lifts plain pieces there, and never a power, an obstacle or anything stuck down. Only he and aimed tools pick up notes.
+**A page behind.** Paw prints show where he goes before you move. He lifts plain pieces there, and never a power, an obstacle or anything stuck down. Only he and aimed tools pick up notes. Two or more in one walk are worth a move, and a note that the player drops in front of him gets a cheer.
 
 ### Tried and left out
 
@@ -26,11 +26,36 @@ These were played on real boards first. *Quiet please* (stay under seven pieces)
 
 - **Powers leave no trail.** When their blasts counted, a player who ignored the rule needed 10 moves and one who followed it needed 9.
 - **Pages of two shapes first.** Three shapes that all need making twice usually take 8 moves, but 21 to 28 for one game in ten. Pages with three shapes are normal from 6,251, where Pip has done one.
-- **Long rows and corners belong to Pip.** They are easy to make once and very hard to make twice running. Narrow sheets have none.
+- **Long rows and corners belong to Pip.** They are easy to make once and very hard to make twice running. Narrow sheets have none, and a corner is only asked for when the board nearly has one.
 
-### What is not proven
+### Changed after a critic played it
 
-Ignoring either rule costs two to three times the moves, so the rules matter. But a simulated player who wants the goal and does not plan the second half does about as well as one who plans. Whether planning feels rewarding is a question for people.
+A person who had read nothing understood both rules on the first move. These things changed:
+
+- A row next to a column traces itself, so after the first ten boards those pages are gone. Twin squares took their place.
+- “+1” looked like a third shape. It says “Page 1 of 2” now, and a full page is put away in plain sight.
+- A shape is stamped where it was made and flies to the page. Notes fly to Scribble.
+- Traced shapes are blue ink. Green belongs to restored paper.
+- Pip gets a card at 6,251. A page that has his row of four never asks for a row of three as well.
+- The goal line stays on one line, so the board never jumps.
+- Nothing else is explained on the boards that open a rule.
+
+### Boards with an idea of their own
+
+| Tier | Board |
+| --- | --- |
+| Tracing 14 | A narrow sheet. Columns come easily and rows do not. |
+| Tracing 15 | A wall down the middle, and two squares to make. |
+| Tracing 16 | A Rocket is waiting. Fire it, and the pieces for Pip’s row of four drop into place. |
+| Behind 5 | The notes lie on a high shelf and have to be dropped onto the path. |
+| Behind 6 | Two notes with three spaces between them. One match gets both. |
+| Behind 7 | Two halves. The next note is always on the other side. |
+
+`RULES=1 node plan-drafts.mjs` lays out the boards with these two rules again and leaves the other 879 alone.
+
+### Does planning pay?
+
+Ignoring either rule costs two to three times the moves. The simulated player used for the move numbers wins about as often whether it plans the second half or not. The critic’s own simulation looked one move further and won 77 of 78 games on four boards, so a person who plans should be well rewarded.
 
 ## The story
 

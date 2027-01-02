@@ -29,7 +29,7 @@
 @media(max-width:350px){#app .dk .dk-hud .targets>:is(.draft-page,.draft-fox)+b{font-size:18px}}
 /* On the goal sheet there is room for the shape at work, and its words stand beside it. */
 .missions .draft-page{justify-content:center}
-.missions .draft-page b,.missions .draft-page i:not(:first-of-type){display:none}
+.missions .draft-page b,.missions .draft-page:not(:has(.now)) i:not(:first-of-type),.missions .draft-page:has(.now) i:not(.now){display:none}
 .draft-stamp{position:fixed;z-index:70;pointer-events:none;will-change:transform}
 .draft-stamp i{position:absolute;box-sizing:border-box;border:3px dashed #fff4d5;border-radius:24%;background:#5c6b8699;box-shadow:0 0 0 1.500px #3a1b20}
 .draft-stamp.filed i{border-style:solid;background:#2c4fa3b3}
