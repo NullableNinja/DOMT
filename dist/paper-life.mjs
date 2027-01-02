@@ -35,7 +35,7 @@ export function paperLife({board,quiet}){
  let timer=0,awake=0,last=-1,cells=0,low=()=>false,acts=[];
  if(typeof document==='undefined')return {wake(){},calm(){}};
  try{navigator.getBattery?.().then(b=>{low=()=>!b.charging&&b.level<=.2},()=>{})}catch{}
- const root=document.documentElement,still=window.matchMedia('(prefers-reduced-motion:reduce)');
+ const root=document.documentElement,still=matchMedia('(prefers-reduced-motion:reduce)');
  const allowed=()=>!still.matches&&!root.classList.contains('still')&&!root.classList.contains('easy')&&!low();
  const calm=()=>{for(const end of acts.splice(0))end()};
  function act(el,cls,html,time){

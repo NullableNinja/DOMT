@@ -11,6 +11,7 @@ for(const key of ['coins'])node(key).parentElement=node('parent')
 globalThis.localStorage={getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,String(v)),removeItem:k=>storage.delete(k)}
 globalThis.document={documentElement:node('html'),body:node('body'),getElementById:node,querySelector:node,querySelectorAll:()=>[],createElement:node,addEventListener:(name,fn)=>clicks[name]=fn}
 globalThis.window={scrollTo:noop,addEventListener:noop,matchMedia:()=>({matches:false})}
+globalThis.matchMedia=window.matchMedia;
 globalThis.history={replaceState:noop}
 globalThis.location={hash:'#recover',href:'https://example.org/#recover',reload:noop}
 globalThis.setTimeout=globalThis.setInterval=noop
