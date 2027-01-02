@@ -122,7 +122,7 @@ for(let n=0;n<=4;n++){const s=save(FEB.slice(0,n)),x=current(s,day(2027,2,20));a
  assert.equal(openingDue(s,late),null);assert.equal(showing(s,late).id,'drip');assert.ok(openingDue(s,day(2027,5,3)));assert.equal(openingDue(s,day(2027,2,3)),null);}
 // No storage at all: still one card for each visit, and nothing breaks.
 {const broken={getItem(){throw Error('off')},setItem(){throw Error('off')}};useBookmarks(broken);const s=save([FEB[0]]),d=day(2027,2,10);openSeasons(s);assert.ok(openingDue(s,d));opened(START);assert.equal(openingDue(s,d),null);
- for(const bad of ['{','[]','null','{"met":"x","read":[1]}','{"met":[1e9,-1,"a",24325],"read":{"love":99,"evil":1}}']){useBookmarks(memory({'unfolded-season-v1':bad}));openSeasons(s);openingDue(s,d);assert.ok(Array.isArray([...'x']))}}
+ for(const bad of ['{','[]','null','{"met":"x","read":[1]}','{"met":[1e9,-1,"a",24325],"read":{"love":99,"evil":1}}']){useBookmarks(memory({'unfolded-preview-season-v1':bad}));openSeasons(s);openingDue(s,d);assert.ok(Array.isArray([...'x']))}}
 
 // Reading. A new page is offered on Home until it was opened, and a page from last Sunday still is on Monday.
 {const store=memory();useBookmarks(store);const s=save();openSeasons(s);opened(START);const d=day(2027,2,6);assert.equal(newSeasonPage(s,d),null);

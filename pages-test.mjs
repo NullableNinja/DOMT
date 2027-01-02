@@ -54,7 +54,7 @@ const find=(s,b,n,day)=>{const x=SOURCES[T(W)],all=Array.from({length:n},(_,i)=>
  s.benefits.case.weeks[W+1]=pages(1,W+1);assert.ok(newPage(s,MONDAY+7));assert.equal(pagesRead(caseView(s,MONDAY+7)),0);}
 // Broken, missing or forbidden storage reads as "everything is read".
 for(const bad of ['{','null','{"week":-1,"page":2}','{"week":"x","page":2}','{"week":2900,"page":99}'])
- {usePages(memory({'unfolded-page-v1':bad}));const s=save(4);openPages(s,MONDAY);assert.equal(pagesOpen(caseView(s,MONDAY),MONDAY),4)}
+ {usePages(memory({'unfolded-preview-page-v1':bad}));const s=save(4);openPages(s,MONDAY);assert.equal(pagesOpen(caseView(s,MONDAY),MONDAY),4)}
 {usePages({getItem(){throw 1},setItem(){throw 1}});const s=save(4);openPages(s,MONDAY);assert.equal(pagesOpen(caseView(s,MONDAY),MONDAY),4);assert.equal(newPage(s,MONDAY),null)}
 // Closed until its feature opens.
 {usePages(memory());const s=save(3);openPages(save(),MONDAY);delete s.schedule.open.shredder;s.highest=20;assert.equal(newPage(s,MONDAY),null)}

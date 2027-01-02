@@ -30,7 +30,7 @@ FIXED[FIRST_WEEK+1]='fountain';FIXED[FIRST_WEEK+2]=null;assert.equal(id(FIRST_WE
 // The bookmark: plays what is new, once, and never throws over broken storage.
 {const m=new Map(),store={getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v)},el={innerHTML:'',isConnected:false,classList:{toggle(){},remove(){}},querySelector:()=>null},root={querySelector:()=>el},w=FIRST_WEEK;
  assert.equal(playShape(root,w,4,{store}),4);assert.equal(playShape(root,w,4,{store}),0);assert.equal(playShape(root,w,7,{store}),3);assert.equal(playShape(root,w,9,{store,moving:false}),0);assert.equal(playShape(root,w,9,{store}),0);
- assert.equal(playShape(root,w+1,2,{store}),2);assert.equal(playShape(root,w+4,2,{store}),0);m.set('unfolded-shape-v1','{');assert.equal(usedShapes(store).read(),null);
+ assert.equal(playShape(root,w+1,2,{store}),2);assert.equal(playShape(root,w+4,2,{store}),0);m.set('unfolded-preview-shape-v1','{');assert.equal(usedShapes(store).read(),null);
  const bad={getItem(){throw 1},setItem(){throw 1}};assert.equal(playShape(root,w,1,{store:bad}),1)}
 shapeKeep(FIRST_WEEK);
 console.log('Five shapes, every rank visible, nothing saved, no luck.');

@@ -102,7 +102,7 @@ const ahead=(store,hash='')=>{
  new Function('localStorage','location','document','fetch','globalThis',script)({getItem:k=>store[k]??null},{protocol:'https:',hash},{querySelector:()=>1,createElement:()=>({}),head:{append:l=>heads.push(l.href)}},async u=>{got.push(u.split('?')[0]);return {ok:true,text:async()=>''}},g);
  return {...g.volumesAhead,got,heads};
 };
-const at=(highest,more={})=>({'unfolded-save-v1':JSON.stringify({highest,...more})});
+const at=(highest,more={})=>({'unfolded-preview-save-v1':JSON.stringify({highest,...more})});
 assert.equal(ahead({}).to,1);assert.deepEqual(ahead({}).got,[]);assert.equal(ahead(at(940)).to,1);assert.equal(ahead(at(941)).to,2);
 assert.equal(ahead(at(5300)).to,6);assert.equal(ahead(at(5300)).got.length,5);assert.ok(ahead(at(5300)).heads.some(h=>h.startsWith('millroom.mjs?v=')));
 assert.equal(ahead(at(30,{trial:{level:4200}})).to,5);assert.equal(ahead(at(1e7)).to,LAST);assert.equal(ahead({},'#file/c/5300/4210/7').to,6);assert.equal(ahead({},'#test/pulp').to,LAST);
@@ -111,7 +111,7 @@ assert.ok(ahead(at(5,{trial:{testId:'payday',level:10}})).tests);
 assert.equal(ahead(at(6,{bonus:source.bonus.bonusBoard(10000000)})).to,1);assert.equal(ahead(at(6,{trial:{level:1e8}})).to,LAST);
 assert.equal(print(phone.bonus.bonusBoard(10000000)),print(source.bonus.bonusBoard(10000000)));
 // The newest progress may lie in the recovery copies, one string inside another.
-assert.equal(ahead({'unfolded-save-v1-recovery':JSON.stringify({kind:1,best:{raw:JSON.stringify({highest:3990})}})}).to,5);
+assert.equal(ahead({'unfolded-preview-save-v1-recovery':JSON.stringify({kind:1,best:{raw:JSON.stringify({highest:3990})}})}).to,5);
 // 8. What the start loads does not grow with the levels: nothing that belongs to a volume is among it.
 const reads=f=>[...readFileSync(new URL('dist/'+f,import.meta.url),'utf8').matchAll(/^\s*(?:import|export)\b[^'"\n]*['"]\.\/([\w-]+\.mjs)['"]/gm)].map(m=>m[1]);
 const start=new Set(['app.mjs']);for(const f of start)for(const x of reads(f))start.add(x);
