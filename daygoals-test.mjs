@@ -61,7 +61,7 @@ assert.equal(goalView(make(30,D,{tools:7}),D),null);
 {const b=makeLevel(40),m=suggest(b),r=move(b,m.a,m.b),t=tallyMove(b,r.frames);assert.ok(t.pieces>=3);assert.ok([0,1,2,3,4].reduce((n,c)=>n+t['color'+c],0)<=t.pieces);assert.ok([0,1,2,3,4].some(c=>t['color'+c]>=3)||b.tiles[m.a].c===5||b.tiles[m.b].c===5);assert.equal(tallyMove(null,r.frames).pieces,t.pieces);}
 // The changeover pays finished errands once, today's or an earlier day's.
 {for(const late of [0,1,9]){const s=make(200);delete s.events;s.day={id:D,board:5,variant:0,subject:'',bonus:'',stamped:false,attempts:0,best:0,won:false,claimed:['pieces'],pieces:80,made:9,fired:9,paired:0,combo:5,wins:2};s.coins=0;
-  today(s,D+late);const note=prepEvents(s,D+late);assert.equal(s.coins,65);assert.equal(note,late?'':'Prizes paid · +65 coins');prepEvents(s,D+late);today(s,D+late+1);prepEvents(s,D+late+1);assert.equal(s.coins,65);}}
+  today(s,D+late);const note=prepEvents(s,D+late);assert.equal(s.coins,65);assert.equal(note,'Your finished errands paid 65 coins');prepEvents(s,D+late);today(s,D+late+1);prepEvents(s,D+late+1);assert.equal(s.coins,65);}}
 // Saves.
 {const s=make(200);delete s.note;countGoals(s,{...all,wins:0,spare:0,stars:0},D);const back=await readSave(new Blob([encodeSave(s)]));assert.deepEqual(back.events,clone(s.events));
  const more=clone(s);countGoals(more,all,D);assert.ok(keepsEvents(s,more)&&!keepsEvents(more,s));const gone=clone(s);delete gone.events.done;assert.ok(!keepsEvents(s,gone));

@@ -1,0 +1,15 @@
+/* Win and loss sheets on small and sideways phones: every choice in view, and no prize without its amount. */
+.dk-loot span:has(>b){display:inline-flex;gap:.3em;min-width:0;white-space:nowrap}
+.dk-loot span>i{min-width:0;overflow:hidden;text-overflow:ellipsis}.dk-loot span>b{flex:none}
+@media(max-width:350px){#modal .pictured~.dk-loot{flex-wrap:wrap}}
+@media(max-height:620px) and (max-aspect-ratio:1/1){
+ #modal .dk-end.loss{gap:8px;padding-top:16px;padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+}
+@media(max-height:520px) and (min-aspect-ratio:1/1){
+ #modal .dialog.dk-dialog.sheet:has(.dk-end){width:min(100% - 20px,800px)}
+ #modal .dk-end.loss{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:18px;align-items:center;padding:14px 16px 16px}
+ .loss>:is(.dk-told,.dk-choose){display:grid;gap:9px;min-width:0}
+ #modal .loss .dk-end-head h2{font-size:27px}#modal .loss .dk-said p{font-size:15px;line-height:1.25}
+ #modal .dk-choose :is(.hp-offer,.eb-aid,.sc-row){min-height:46px;padding-block:4px}#modal .dk-choose .dk-plain.wide{min-height:46px}
+ #modal .loss .dk-choose .dk-actions{position:static}
+}

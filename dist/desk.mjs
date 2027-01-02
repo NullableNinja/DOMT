@@ -1,4 +1,5 @@
 // The play screen, level openings and win screens. Pure markup: app.mjs owns state and actions.
+import {outlined} from './outline.mjs';
 import {gem,obstacleMarkup} from './art.mjs';
 import {OBSTACLES} from './engine.mjs';
 import {progressOf,remaining} from './objectives.mjs';
@@ -14,10 +15,10 @@ export const ICON={
  shuffle:svg(34,ink('M4 10h6c8 0 7 14 15 14h4M4 24h6c3 0 5-2 6-5M19 14c1-2 3-4 6-4h4M25 5l5 5-5 5M25 19l5 5-5 5','#5fe3d4')),
  fold:svg(34,'<path d="M3 8l14 4v17L3 25z" fill="#fff2d4"/><path d="M31 8l-14 4v17l14-4z" fill="#e3c993"/><path d="M17 12v17" stroke="#8f6c3c" stroke-width="1.6" stroke-dasharray="3 2"/>'),
  next:'<svg width="22" height="24" viewBox="0 0 22 24" aria-hidden="true">'+ink('M5 3l12 9L5 21','currentColor',5)+'</svg>',
- coin:'<svg class="dk-coin" viewBox="0 0 40 42" aria-hidden="true"><circle cx="20" cy="22.5" r="18" fill="#b8741a"/><circle cx="20" cy="19" r="18" fill="#ffc531"/><circle cx="20" cy="19" r="12.5" fill="none" stroke="#b8741a" stroke-width="2" stroke-dasharray="4 3"/><path d="M20 12.5l2 4.3 4.6.6-3.4 3.2.9 4.6-4.1-2.3-4.1 2.3.9-4.6-3.4-3.2 4.6-.6z" fill="#b8741a"/></svg>'
+ coin:'<svg class="dk-coin" viewBox="-1 -1 42 44" aria-hidden="true">'+outlined('<circle cx="20" cy="22.5" r="18" fill="#b8741a"/><circle cx="20" cy="19" r="18" fill="#ffc531"/><circle cx="20" cy="19" r="12.5" fill="none" stroke="#b8741a" stroke-width="2" stroke-dasharray="4 3"/><path d="M20 12.5l2 4.3 4.6.6-3.4 3.2.9 4.6-4.1-2.3-4.1 2.3.9-4.6-3.4-3.2 4.6-.6z" fill="#b8741a"/>',1.6)+'</svg>'
 };
 const P='M50 8l12.6 26.6 29 3.7-21.3 20 5.5 28.9L50 73 24.2 87.2l5.5-28.9-21.3-20 29-3.7z';
-const star=(on,i)=>'<span class="dk-star s'+i+'"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="'+P+'" fill="#dcc596" stroke="#dcc596" stroke-width="10" stroke-linejoin="round"/></svg>'+(on?'<svg class="dk-lit" viewBox="0 0 100 100" aria-hidden="true"><path d="'+P+'" transform="translate(0 6)" fill="#b8741a" stroke="#b8741a" stroke-width="12" stroke-linejoin="round"/><path d="'+P+'" fill="#ffc531" stroke="#ffc531" stroke-width="12" stroke-linejoin="round"/><path d="M50 12v42L30 84M50 54l38-14M50 54l21 28M50 54L12 40" fill="none" stroke="#e59f1c" stroke-width="2.5" stroke-linecap="round"/></svg>':'')+'</span>';
+const star=(on,i)=>'<span class="dk-star s'+i+'"><svg viewBox="0 0 100 100" aria-hidden="true">'+outlined('<path d="'+P+'" fill="#dcc596" stroke="#dcc596" stroke-width="10" stroke-linejoin="round"/>',1.7)+'</svg>'+(on?'<svg class="dk-lit" viewBox="0 0 100 100" aria-hidden="true">'+outlined('<path d="'+P+'" transform="translate(0 6)" fill="#b8741a" stroke="#b8741a" stroke-width="12" stroke-linejoin="round"/><path d="'+P+'" fill="#ffc531" stroke="#ffc531" stroke-width="12" stroke-linejoin="round"/><path d="M50 12v42L30 84M50 54l38-14M50 54l21 28M50 54L12 40" fill="none" stroke="#e59f1c" stroke-width="2.5" stroke-linecap="round"/>',1.7)+'</svg>':'')+'</span>';
 export const starRow=n=>'<div class="dk-stars" role="img" aria-label="'+n+' of 3 stars">'+[1,2,3].map(i=>star(i<=n,i)).join('')+'</div>';
 
 export function playDesk({title,kicker='',room,playing,meta='',board,tools,extra='',ball=''}){
@@ -120,7 +121,7 @@ export function bossCard({s,level,boss,art,attack,goals,goalArt,tips=[],room}){
 
 /* ---- Endings ---- */
 const coins=n=>n?'<span class="dk-earned" aria-label="'+n+' coins earned">'+ICON.coin+'<b data-count="'+n+'">+'+n+'</b></span>':'';
-const chips=(list,max=2)=>list.length?'<div class="dk-loot">'+(list.length>max+1?[...list.slice(0,max),'+'+(list.length-max)+' more']:list).map(x=>'<span>'+x+'</span>').join('')+'</div>':'';
+const chips=(list,max=2)=>list.length?'<div class="dk-loot">'+(list.length>max+1?[...list.slice(0,max),'+'+(list.length-max)+' more']:list).map(x=>'<span>'+x.replace(/^(.+) · (\+\d.*)$/,'<i>$1</i> <b>$2</b>')+'</span>').join('')+'</div>':'';
 export const scraps=n=>'<span class="dk-scraps" aria-hidden="true">'+Array.from({length:n},(_,i)=>{const a=i*2.399,q=90+(i*53%130);return '<i style="--x:'+Math.round(Math.cos(a)*q)+'px;--y:'+Math.round(Math.sin(a)*q-60)+'px;--r:'+(i*97%360)+'deg;--c:'+i%6+'" class="k'+i%6+'"></i>'}).join('')+'</span>';
 // A first win shows the world's picture with its new piece instead of a plain line.
 export function winSheet({title,stars,coin,mate,line,loot,main,map,notes='',picture=''}){
@@ -128,11 +129,12 @@ export function winSheet({title,stars,coin,mate,line,loot,main,map,notes='',pict
   (picture?'<div class="dk-said pictured">'+picture+mate+'<p>'+line+'</p></div>':'<div class="dk-said">'+mate+'<p>'+line+'</p></div>')+chips(loot)+notes+
   '<div class="dk-actions"><button class="dk-plain" data-action="'+map.action+'">'+map.label+'</button><button class="dk-go'+(main.label.length>9?' long':'')+'" data-action="'+main.action+'"><span>'+main.label+'</span>'+ICON.next+'</button></div></div>';
 }
-export function lossSheet({title,left,mate,line,more,map,aid='',notes='',streak=''}){
- return '<div class="dk-end loss"><div class="dk-end-head"><h2>'+title+'</h2></div><div class="dk-said">'+mate+'<p>'+line+'</p></div>'+streak+
-  '<div class="dk-left">'+left.map(g=>'<span class="dk-goal"><span class="goalicon">'+g.art+'</span><span><b>'+g.n+'</b><small>'+g.label+' left</small></span></span>').join('')+'</div>'+notes+aid+
+// What happened, then what can be done about it. On a phone held sideways the two stand side by side.
+export function lossSheet({title,left,mate,line,more,map,aid='',notes='',offers='',streak=''}){
+ return '<div class="dk-end loss"><div class="dk-told"><div class="dk-end-head"><h2>'+title+'</h2></div><div class="dk-said">'+mate+'<p>'+line+'</p></div>'+streak+
+  '<div class="dk-left">'+left.map(g=>'<span class="dk-goal"><span class="goalicon">'+g.art+'</span><span><b>'+g.n+'</b><small>'+g.label+' left</small></span></span>').join('')+'</div>'+notes+'</div><div class="dk-choose">'+offers+aid+
   (more?'<button class="dk-plain wide" data-action="continue" '+(more.disabled?'disabled':'')+'>'+more.label+'</button>':'')+
-  '<div class="dk-actions"><button class="dk-plain" data-action="'+map.action+'">'+map.label+'</button><button class="dk-go" data-action="retry"><span>Try again, free</span></button></div></div>';
+  '<div class="dk-actions"><button class="dk-plain" data-action="'+map.action+'">'+map.label+'</button><button class="dk-go" data-action="retry"><span>Try again, free</span></button></div></div></div>';
 }
 const point=(r,a)=>(200+r*Math.sin(a*Math.PI/180)).toFixed(1)+' '+(200-r*Math.cos(a*Math.PI/180)).toFixed(1);
 const pleats=(R,n,a,b)=>'<circle cx="200" cy="200" r="'+(R-10)+'" fill="'+b+'"/>'+Array.from({length:n},(_,i)=>{const w=360/n,at=i*w;return '<path d="M200 200L'+point(R-9,at)+'L'+point(R,at+w/2)+'z" fill="'+a+'"/><path d="M200 200L'+point(R,at+w/2)+'L'+point(R-9,at+w)+'z" fill="'+b+'"/>'}).join('');

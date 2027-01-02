@@ -17,6 +17,8 @@ export const SCHEDULE=[
  ['file',45,'Today’s File'],
  ['streak',53,'Super Confetti'],
  ['hq',68,'Headquarters'],
+ // One starting power-up. Hot cocoa is not in this list: the boss of level 80 brings the first cup.
+ ['bring',102,'Bring along'],
  ['gold',108,'Golden Paper'],
  ['seals',119,'Gold seals'],
  ['trips',122,'Courier trips'],
@@ -29,7 +31,8 @@ export const RETIRED=['daily','races','events','shifts','games'];
 // These explain themselves, so they open at their level without a card of their own.
 // Shuffle is a labelled button. The punch clock says "Punch in" and explains itself when tapped, and today's goals are
 // three ticks on it. Payday and the bonus stage, which wins a stamp, are stops on the path. Gold seals and Today's File say what they are.
-export const QUIET_START=['shuffle','payday','card','stamps','goals','file','seals'];
+// Bring along has a small paper label on its button the first time.
+export const QUIET_START=['shuffle','payday','card','stamps','goals','file','bring','seals'];
 const BY_ID=Object.fromEntries(SCHEDULE.map(f=>[f.id,f]));
 // Levels between two introductions, even when one had to wait.
 export const GAP=6;
@@ -61,6 +64,8 @@ export function calmMoment(s){
  const n=s.highest,b=s.journey;
  return !!s.schedule&&n>=lastIntro(s)+GAP&&calmLevel(n)&&!(b?.level===n&&(b.introduced||b.turn||b.status!=='playing'));
 }
+// News about the office may come on any level that had no card yet.
+export const roomForNews=s=>!s.schedule||s.highest>lastIntro(s);
 // The feature whose turn has come, or null. At most one is ever due.
 export function dueIntro(s){const f=waiting(s)[0];return f&&s.highest>=f.at&&calmMoment(s)?f:null}
 // Older saves were given everything at once, so some of it was never explained (the mark is 0).

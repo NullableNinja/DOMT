@@ -12,6 +12,7 @@ import {prepareExtras} from './dist/overtime.mjs';
 import {homeView,nudges} from './dist/home.mjs';
 import {storeyHTML} from './dist/map.mjs';
 import {thingsPage,staffDoors} from './dist/places.mjs';
+import {FIRST} from './dist/cocoa.mjs';
 import {encodeSave,readSave} from './dist/transfer.mjs';
 import {createVault} from './dist/safekeep.mjs';
 
@@ -74,6 +75,7 @@ for(const spaced of [false,true]){
   if(i)assert.ok(l-intros[i-1][1]>=GAP,id+' came '+(l-intros[i-1][1])+' levels after '+intros[i-1][0]);
  }
  assert.equal(dueIntro(s),null);
+ for(const [id,l] of intros)assert.ok(Math.abs(l-FIRST)>=GAP,'the first cocoa keeps its distance from '+id);
  console.log((spaced?'A rule every six levels':'This campaign')+' · '+intros.map(x=>x.join(' ')).join(' · '));
  if(spaced)for(const [id,l] of intros)assert.ok(l<=SCHEDULE.find(f=>f.id===id).at+6,id+' waited until '+l);
 }
@@ -90,7 +92,7 @@ for(const spaced of [false,true]){
  assert.equal(closedFeature(s,{action:'events'}),null);assert.equal(closedFeature(s,{action:'eb-open',view:'assist'}),null);
 }
 // Shuffle and Payday open at their level without a card, and nothing new goes into the save.
-{const s=load(base(2));s.schedule={open:{}};for(const [l,open] of [[2,[]],[3,['shuffle']],[11,['shuffle','payday']],[13,['shuffle','payday','card']],[16,['shuffle','payday','card','stamps']],[31,['shuffle','payday','card','stamps','goals']],[45,['shuffle','payday','card','stamps','goals','file']],[119,QUIET_START]]){s.highest=l;assert.deepEqual(QUIET_START.filter(id=>isOpen(s,id)),open)}
+{const s=load(base(2));s.schedule={open:{}};for(const [l,open] of [[2,[]],[3,['shuffle']],[11,['shuffle','payday']],[13,['shuffle','payday','card']],[16,['shuffle','payday','card','stamps']],[31,['shuffle','payday','card','stamps','goals']],[45,['shuffle','payday','card','stamps','goals','file']],[102,QUIET_START.filter(id=>id!=='seals')],[119,QUIET_START]]){s.highest=l;assert.deepEqual(QUIET_START.filter(id=>isOpen(s,id)),open)}
  assert.deepEqual(s.schedule,{open:{}});s.highest=8;assert.equal(opensText(s,'goals'),'Opens at level 31');assert.equal(opensText(s,'payday'),'Opens at level 11');assert.equal(opensAt(s,'shuffle'),null);}
 // Players part way through the earlier order keep everything they had, get the clock without a card, and wait their turn for the rest.
 {const old=[['shuffle',3],['tools',9],['staff',16],['payday',23],['shredder',29],['streak',36],['hq',43],['gold',49],['stamps',57],['seals',64],['trips',72],['mail',78],['daily',86],['races',93],['events',102],['shifts',109],['card',116],['games',123],['goals',129]];

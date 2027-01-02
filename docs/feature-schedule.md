@@ -34,7 +34,8 @@ Ten or more features were open by level 6, and several cards carried two or thre
 | 45 | Today's File | No, a card on Events that says what it is | The row says when it opens |
 | 53 | Super Confetti | Yes | Streak counts and the effect works, without labels |
 | 68 | HQ and Renovations | Yes | Repairs and coin finds wait |
-| 83 | Hot cocoa, when `claude/rush` comes in. Halfway between HQ and Golden Paper | Yes | Not built here yet |
+| 80 | First cup of hot cocoa, a gift from the boss. The next ones come at 100, 120 and so on | Yes, after the boss | The button beside Play is not there |
+| 102 | Bring along | No, a paper label on its button, once | No button and no shop rows. Owned Head starts can be used before |
 | 108 | Golden Paper | Yes | Kept quietly, count on the card |
 | 119 | Gold seals | No, the level card states the extra goal | Pays quietly if earned |
 | 122 | Trips, wardrobe, profile | Yes | Tiles say when they open |
