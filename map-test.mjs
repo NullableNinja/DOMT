@@ -108,3 +108,16 @@ if(WORLDS>=500){const own=Object.fromEntries([...Array.from({length:30},(_,i)=>i
 if(WORLDS>=600){const own=Object.fromEntries([...Array.from({length:30},(_,i)=>i+1),501,502,503,504,505].map(n=>[n,n]));
  for(let w=500;w<600;w++)assert.equal(pageFor(w,own),501+w%5);assert.equal(pageFor(600,own),floorFor(600)+1);
  for(const page of [501,502,503,504,505])assert.ok(existsSync('dist/map-'+page+'.webp'))}
+// The map comes to rest. Floors beside the visible ones follow one per frame, and then nothing runs until
+// somebody scrolls. It once asked for another frame for ever, which kept the phone busy and warm.
+{const frames=[],built=[],timers=[];
+ const node=(more={})=>({style:{setProperty(){},cssText:''},dataset:{},classList:{add(){},remove(){},toggle(){},replace(){},contains:()=>false},clientHeight:700,clientWidth:393,offsetHeight:60,offsetWidth:200,scrollTop:0,isConnected:true,
+  querySelector(){return node()},querySelectorAll:()=>[],contains:()=>false,addEventListener(){},insertAdjacentHTML(){},insertBefore(el){built.push(el)},append(){},remove(){},get firstChild(){return node()},get content(){return {firstChild:node()}},...more});
+ const world={document:{createElement:()=>node(),getElementById:()=>null,querySelector:()=>null,querySelectorAll:()=>[],activeElement:null,documentElement:node(),body:node()},window:{matchMedia:()=>({matches:false}),devicePixelRatio:2,DOMTFiles:()=>''},
+  getComputedStyle:()=>({display:'block'}),requestAnimationFrame:f=>frames.push(f),cancelAnimationFrame(){},setTimeout:f=>timers.push(f),clearTimeout(){},Image:class{},ResizeObserver:class{observe(){}disconnect(){}}},old={};
+ for(const k in world){old[k]=Object.getOwnPropertyDescriptor(globalThis,k);Object.defineProperty(globalThis,k,{value:world[k],configurable:true,writable:true})}
+ try{const {mountMap}=await import('./dist/map-view.mjs'),s=at(300);
+  const map=mountMap(node(),s,{draw,calm:true});const first=built.length;let n=0;while(frames.length&&n<40){n++;const was=built.length;for(const f of frames.splice(0))f(n*16);assert.ok(built.length-was<=1,'never more than one floor in a frame')}
+  assert.ok(n<10,'the map still asks for frames after '+n);assert.ok(first>=1&&built.length>first,'the neighbor is there before anybody scrolls');map.stop();
+ }finally{for(const k in world)old[k]?Object.defineProperty(globalThis,k,old[k]):delete globalThis[k]}
+}
