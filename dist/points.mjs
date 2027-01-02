@@ -27,7 +27,8 @@ export function rollScore(el,to,on=true){
  el.dataset.to=to;el.closest('.dk-score')?.classList.add('bump');
  const start=performance.now(),tick=now=>{
   if(!el.isConnected||el.dataset.to!==String(to))return;
-  const t=Math.min(1,(now-start)/380),v=Math.round(from+(to-from)*(1-(1-t)**3));
+  // The first frame can carry a time from just before the start. It must not count below zero.
+  const t=Math.min(1,Math.max(0,now-start)/380),v=Math.round(from+(to-from)*(1-(1-t)**3));
   rolling.set(el,v);
   // New digits in the same text node. A new node would restyle the whole line every frame.
   if(el.firstChild)el.firstChild.data=fmt(v);else el.textContent=fmt(v);
