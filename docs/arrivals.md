@@ -78,6 +78,7 @@ Written by `node arrivals-report.mjs`.
 | 9 | Free rocket | power |
 | 10 | The first boss | boss |
 | 11 | Payday | feature |
+| 11 | Headquarters | feature |
 | 12 | Bubble wrap | rule |
 | 13 | Punch clock | feature |
 | 16 | Stamps | feature |
@@ -93,7 +94,6 @@ Written by `node arrivals-report.mjs`.
 | 53 | Super Confetti | feature |
 | 58 | Sixth piece | piece |
 | 62 | Pneumatic mailbox | rule |
-| 68 | Headquarters | feature |
 | 74 | Free kite | power |
 | 80 | Color changes | boss |
 | 84 | Paper slime | rule |

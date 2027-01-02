@@ -80,14 +80,6 @@ body:is([data-page=daily],[data-page=hq],[data-page=companions],[data-page=shift
 .tb-pay .now{box-shadow:0 3px 0 var(--sund),0 0 0 3px #fff2d4,0 0 0 calc(var(--ink-w) + 3px) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line)}
 .tb-moves{box-shadow:0 4px 0 var(--sund),0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line)}
 .tb-coin{box-shadow:0 2px 0 #b8741a,0 0 0 var(--ink-w) var(--ink-line),0 2px 0 var(--ink-w) var(--ink-line)}
-.tb-lift{box-shadow:0 4px 0 #35161d,0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line),inset 0 0 0 2.5px #c67a58}
-#app .tb-lift button{box-shadow:0 3px 0 #6f342f,0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line)}
-#app .tb-lift .on{box-shadow:0 1px 0 var(--sund),0 0 0 3px #fff2d4,0 0 0 calc(var(--ink-w) + 3px) var(--ink-line),0 1px 0 var(--ink-w) var(--ink-line)}
-#app .tb-hq .office-view{box-shadow:0 4px 0 var(--edge),0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line),0 14px 22px #0e071366}
-#app .tb-hq .office-view .pin{box-shadow:0 3px 0 var(--edge),0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line),0 5px 8px #0e071380}
-#app .tb-hq .office-view .pin.gift{box-shadow:0 3px 0 var(--sund),0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line),0 5px 8px #0e071380}
-.tb-gear{box-shadow:0 4px 0 #140c19,0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line)}
-.tb-gear.on{box-shadow:0 4px 0 #04453f,0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line)}
 .tb-duty{box-shadow:0 4px 0 #04453f,0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line),0 12px 20px #0e071359}
 .tb-portrait{box-shadow:0 0 0 5px var(--sun),0 5px 0 5px var(--sund),0 0 0 calc(var(--ink-w) + 5px) var(--ink-line),0 5px 0 calc(var(--ink-w) + 5px) var(--ink-line)}
 #app .tb-badge.on{box-shadow:0 4px 0 var(--sund),0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line)}

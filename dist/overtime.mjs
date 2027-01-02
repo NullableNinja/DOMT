@@ -6,7 +6,7 @@ import {stage} from './theater.mjs';
 import {VOLUMES,REGIONS,DEPARTMENTS} from './office.mjs';
 import {rivalInfo,rivalWon} from './rival.mjs';
 import {REVIEW_LEVELS,portraitAt} from './redline-story.mjs';
-import {roomCount,roomTier} from './renovate.mjs';
+import {oldCount as roomCount,oldTier as roomTier} from './fitout.mjs';
 import {stampArt} from './album.mjs';
 import {pageHead,plain,pair} from './sheets.mjs';
 
@@ -39,7 +39,7 @@ const tales=[
  ['Escape Clause','Mix a Rocket with a Popper.',s=>s.extras.mixes.barrage,
  'The noise in the mailroom gave the chair its chance. It rolled down the hall, towing eleven years of receipts.',
  'Pip went after it. On the third landing he found a little wheel, still turning.'],
- ['The Only Witness','Install your first HQ renovation.',s=>roomCount(s)>0,
+ ['The Only Witness','Fill your first bare spot at HQ.',s=>roomCount(s)>0,
  'The lamp had seen everything. It had also seen nothing. Its pull cord had been within easy reach of the suspect.',
  'Pip put the wheel in its pool of light. On the axle, in tiny brass letters, was the word “Nights.”'],
  ['Return Flights','Mix two Paper Airplanes.',s=>s.extras.mixes.squadron,
@@ -60,7 +60,7 @@ const tales=[
  ['A Standing Ovation','Mix two Confetti Bombs.',s=>s.extras.mixes['confetti-storm'],
  'At nine the next morning every chair in the Department rolled into the boardroom. The directors had to stand.',
  'The vote took seven minutes. The minutes took seven hours. In the end the porter got his leave, and the chairs got their own union.'],
- ['Terms of Employment','Finish all three projects on one HQ floor.',s=>DEPARTMENTS.some((_,i)=>roomTier(s,i)===3),
+ ['Terms of Employment','Fill the first three spots of any floor up to 6.',s=>DEPARTMENTS.some((_,i)=>roomTier(s,i)===3),
  'Pip shook the chair’s arm. “What will you do with your back pay?”',
  '“A ramp,” the chair wrote. Then, after some thought, “And a cushion for the lift button.”'],
  ['The First Morning','Stamp the other eleven letters.',s=>series(11,i=>s.extras.read[i]).every(Boolean),
@@ -94,7 +94,7 @@ export function printInfo(id){
  const type=r?'Rival portrait':h?'Holographic stamp':'Incorrect ID';
  const sub=r?VOLUMES[i-1]:h?'Night Mail':m[2];
  const detail=r?rivalInfo(i).quote:h?'The postmark only appears when the light hits the paper.':m[3];
- const how=r?'Beat level '+portraitAt(i)+'.':h?'Open and stamp Night Mail '+pad(i)+'.':'Install one renovation in '+DEPARTMENTS[i-1].name+'.';
+ const how=r?'Beat level '+portraitAt(i)+'.':h?'Open and stamp Night Mail '+pad(i)+'.':'Fill a bare spot in '+DEPARTMENTS[i-1].name+'.';
  return {i,t,title,type,sub,detail,how}
 }
 function redPortrait(i){
@@ -124,7 +124,7 @@ export function printsPage(s,draw,seriesId='r',demo=false){
  const received=printIds.filter(id=>ownsPrint(s,id)),list=printIds.filter(id=>id[0]===seriesId);
  return '<section class="sh-page ah">'+head('Misprints',demo?'Sample · No rewards':received.length+' / '+printIds.length+' collected')+
  '<div class="ah-filter">'+['Portraits','Foil stamps','Staff IDs'].map((label,k)=>'<button aria-pressed="'+('rhe'[k]===seriesId)+'" data-action="print-filter" data-id="'+'rhe'[k]+'">'+label+'</button>').join('')+'</div>'+
- '<p class="ah-guide">'+(demo?'Tap a sample to inspect its artwork.':({r:'Redline leaves a portrait behind every 50 levels, from level 55.',h:'Stamp letters in Night Mail to reveal the foil artwork.',e:'Renovate a department to uncover a faulty employee badge.'})[seriesId])+'</p>'+
+ '<p class="ah-guide">'+(demo?'Tap a sample to inspect its artwork.':({r:'Redline leaves a portrait behind every 50 levels, from level 55.',h:'Stamp letters in Night Mail to reveal the foil artwork.',e:'Fit out a floor at HQ to uncover a faulty employee badge.'})[seriesId])+'</p>'+
  '<div class="ah-prints">'+list.map(id=>{
   const has=demo||ownsPrint(s,id),i=+id.slice(1);
   return '<button data-action="print-view" data-id="'+id+'" aria-label="'+(has?printInfo(id).title:'Locked '+printInfo(id).type+' '+i)+'">'+(has?printArt(id,draw):'<span class="ah-reverse"><b>✦</b><strong>'+pad(i)+'</strong><small>Under seal</small></span>')+'</button>'
@@ -134,7 +134,7 @@ export function printDetails(s,id,draw,demo=false){
  const {t,i,type,title,sub,detail,how}=printInfo(id),has=ownsPrint(s,id);
  return '<div class="ah-detail"><small>'+(demo?'Sample · ':'')+type+' &nbsp; '+pad(i)+'</small><h2>'+(has||demo?title:'Under seal')+'</h2>'+
  (has||demo?'<button class="ah-inspect" data-action="shine" aria-label="Tilt the print">'+printArt(id,draw)+'</button><h3>'+sub+'</h3><p>'+detail+'</p>':'<p>'+how+'</p>')+
- (demo?'':has?link('print-pin',s.extras.display===id?'Take off the map':'Pin on the map',id):link(t==='r'?'map':t==='h'?'mail':'studio',t==='r'?'Back to the map':t==='h'?'Night Mail':'Renovate HQ',i-1))+
+ (demo?'':has?link('print-pin',s.extras.display===id?'Take off the map':'Pin on the map',id):link(t==='r'?'map':t==='h'?'mail':'studio',t==='r'?'Back to the map':t==='h'?'Night Mail':'Fit out HQ',i-1))+
  link(demo?'sample-prints':'prints','Browse Misprints',t,'ah-plain')+'</div>'
 }
 export function mailPage(s,demo=false){
@@ -151,7 +151,7 @@ export function mailPage(s,demo=false){
 export function letterPage(s,id,demo=false){
  const [title,clue,,start,end]=tales[id-1],open=demo||secretAt(s,id),read=!!s.extras.read[id];
  if(!open)return '<div class="ah-detail">'+envelope(id)+'<h2>Sealed letter '+pad(id)+'</h2><p>'+clue+'</p><p>Practice and sample runs keep your letters unchanged.</p>'+
- (id===2?link('paydays','Find a Payday'):id===7?link('journal','Open storybook'):id===8?link('album','Collect stamps'):id===4||id===11?link('studio','Renovate HQ',0):id===12?link('close','Find the missing letters'):link('map','Back to the map'))+'</div>';
+ (id===2?link('paydays','Find a Payday'):id===7?link('journal','Open storybook'):id===8?link('album','Collect stamps'):id===4||id===11?link('studio','Fit out HQ',0):id===12?link('close','Find the missing letters'):link('map','Back to the map'))+'</div>';
  return '<div class="ah-open"><small>'+(demo?'Sample · ':'')+'Night Mail &nbsp; '+pad(id)+' / 12</small><h2>'+title+'</h2>'+mailArt(id)+'<p>'+start+'</p><p>'+end+'</p>'+
  (demo?'':read?link('print-view','View foil stamp','h'+id):link('stamp-letter','Stamp this letter',id))+
  '<div class="ah-letter-nav">'+(id>1?link('letter','‹ Previous',id-1,'ah-plain'):'')+link('close','Letters','','ah-plain')+(id<12&&(demo||secretAt(s,id+1))?link('letter','Next ›',id+1,'ah-plain'):'')+'</div></div>'
