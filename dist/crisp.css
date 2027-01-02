@@ -75,7 +75,7 @@ html{--ink-figure:drop-shadow(1px 0 0 var(--ink-line)) drop-shadow(-1px 0 0 var(
 .tb-go+.tb-pair{margin-top:12px}
 @media(min-aspect-ratio:1/1) and (max-height:520px){
  #modal .pp-detail>.primary{margin-bottom:8px!important}
- .navigation button.fresh::after{top:1px;left:calc(50% + 16px)}
+ .navigation button.fresh::after{top:1px;left:calc(50% + 23px)}
  .cash-target .goal-title{text-align:center}
  #app .dk .dk-special>.fair:first-child{padding:8px 10px;border-radius:10px;background:var(--sheet);color:var(--dye);box-shadow:0 0 0 var(--ink-w) var(--ink-line)}
 }
