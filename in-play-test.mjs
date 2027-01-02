@@ -51,7 +51,7 @@ assert.ok(count.endless>=35&&count['long file']>=35&&past.size>=4);
 for(let level=3001;level<=10000;level++){
  const p=level<=CAMPAIGN_LENGTH?CAMPAIGN[level-1]:longPage(level),s=makeLevel(level);
  if(level>CAMPAIGN_LENGTH&&!p.tuned){assert.equal(s.shape,endlessPage(level).shape);continue}
- assert.equal(s.shape,p.shape,'level '+level);assert.equal(s.recipe,p.recipe);assert.equal(s.moves,p.moves);
+ assert.equal(s.shape,p.shape,'level '+level);assert.equal(s.recipe,p.recipe);assert.equal(s.boss===null?s.moves:makeLevel(level,0,{tune:false}).moves,p.moves);
  if(level>CAMPAIGN_LENGTH)assert.equal(toughKind(level),['peak','hard'].includes(p.part)?p.part:null);
 }
 console.log(Object.entries(count).map(([k,n])=>n+' '+k).join(' and ')+' boards played on unchanged. The campaign runs to '+CAMPAIGN_LENGTH+' and the long file from there.');

@@ -12,8 +12,10 @@ import {encodeSave,readSave} from './dist/transfer.mjs';
 import {describeGoals,scenarioName} from './dist/objectives.mjs';
 import {jobOf,clutter,variety} from './fun-levels.mjs';
 
-// Levels 1–3,000 are exactly as they were in version 2.7.
-const digest=(from,to)=>{const h=createHash('sha256');for(let n=from;n<=to;n++)h.update(JSON.stringify(makeLevel(n)));return h.digest('hex')};
+// Levels 1–3,000 are exactly as they were in version 2.7. Bosses are compared by their plain sheet: the
+// marks, and the health and moves that go with them, come on top (tune-bosses.mjs).
+const plainSheet=n=>{const s=makeLevel(n,0,{tune:false});delete s.aims;return s};
+const digest=(from,to)=>{const h=createHash('sha256');for(let n=from;n<=to;n++)h.update(JSON.stringify(plainSheet(n)));return h.digest('hex')};
 assert.equal(digest(1,3000),'b39c451b7f558e932e44a9f0c708e8d820f2e94996d70e7a06b2ff203dfcec76');
 // Variants, dailies and the board lab never see the color orders.
 assert.ok(!RECIPES.some(r=>r.id.startsWith('order-')));
@@ -36,7 +38,7 @@ for(const start of blocks){
   if(!deal)continue;
   changed++;
   assert.ok(s.moves>=6&&s.moves<=46&&bookFolds(s).length,'No opening fold on '+level);
-  assert.equal(s.moves,deal.moves);
+  assert.equal(s.boss===null?s.moves:plainSheet(level).moves,deal.moves);
   const text=describeGoals(s);assert.ok(text.every(g=>g.total>0&&g.text)&&scenarioName(s));
   assert.equal(s.obstacles.some(Boolean)&&!s.goals.some(g=>g.kind==='obstacles')&&!s.concept&&s.boss===null&&s.obstacles.some(o=>o&&o.type!=='flap'),false,'Obstacles nobody asks for on '+level);
   if(level%9===0){

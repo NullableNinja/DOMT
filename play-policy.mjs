@@ -143,22 +143,22 @@ export function policy(seed,{blocks=!!(Math.imul(seed>>>0,0x9e3779b1)>>>31)}={})
  let n=seed>>>0;
  const rand=()=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return n/4294967296};
  const skill=rand(),lapse=.04+.16*skill;
- return {
+ const player={
   // How good each swap looked on the last turn, or null if the player did not really look.
   seen:null,
   choose(s){
-   this.seen=null;
+   player.seen=null;
    if(s.opening)return {a:s.opening.a,b:s.opening.b};
    if(s.followUp!=null&&s.tiles[s.followUp]?.p)return {a:s.followUp,b:s.followUp};
    const legal=legalMoves(s);if(!legal.length)throw Error('No legal actions '+s.level+' turn '+s.turn);
-   if(legal.length===1)this.seen=[1];
+   if(legal.length===1)player.seen=[1];
    if(legal.length===1||rand()<lapse)return legal[Math.floor(rand()*legal.length)];
    const info=readBoard(s,blocks);
    let best,high=-Infinity;
-   this.seen=[];
+   player.seen=[];
    for(const m of legal){
     const worth=valueOf(s,m,info);
-    if(m.a!==m.b)this.seen.push(worth);
+    if(m.a!==m.b)player.seen.push(worth);
     const score=worth*(.8+rand()*.4)+rand()*(1+skill*4);
     if(score>high){high=score;best=m}
    }
@@ -168,6 +168,7 @@ export function policy(seed,{blocks=!!(Math.imul(seed>>>0,0x9e3779b1)>>>31)}={})
    return (s.opening||s.followUp!=null?1.6:1.75+skill*.9)+(m.a===m.b ? .35 : .8)*rand()+rand()*.85;
   }
  };
+ return player;
 }
 // Modeled seconds at default motion. These are animation and decision estimates,
 // not wall-clock speeds or measurements from real people.
