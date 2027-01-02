@@ -131,7 +131,7 @@ body[data-page=game] #app :is(.topbar,.navigation){display:none!important}
 @keyframes pa-spin{to{transform:rotate(360deg)}}
 @keyframes pa-wind{0%{transform:translateX(calc(var(--d)*-60px));opacity:0}50%{opacity:1}100%{transform:translateX(calc(var(--d)*60px));opacity:0}}
 /* Over a result sheet the note sits at the top, clear of the buttons. */
-body:has(#modal :is(.dk-dialog.sheet,.dk-closed)) .toast{bottom:auto;top:calc(16px + env(safe-area-inset-top))}
+#modal:has(.dk-dialog.sheet,.dk-closed)~.toast{bottom:auto;top:calc(16px + env(safe-area-inset-top))}
 .still .ev *{animation:none!important}
 
 .tc-clock .pc-art{width:60px;height:58px}

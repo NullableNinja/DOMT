@@ -41,20 +41,24 @@ import {createVault} from './safekeep.mjs';
 import {storyScroll,latestLeaf,bookSample,shelf} from './folio.mjs';
 import {paydayBoard,paydayInfo,COIN_CAP,afterPaydayMove,filePayday} from './payday.mjs';
 import {coinArt} from './cashart.mjs';
-import {createTally} from './tally.mjs';
+import {createTally,createPost} from './tally.mjs';
 import {repairNote} from './repairs.mjs';
 import {nextLine} from './next-line.mjs';
 import {stampsFor,landStamp,keepStamp,clearStamp,closeCall,HOLD} from './last-stamp.mjs';
 import {LIMIT,pace,openTotal,setTotal,closeTotal} from './spare-show.mjs';
 import {createBookmark,placeMark,placeSays,askCard} from './bookmark.mjs';
 import {dealLadder,dropStep,caughtAt,straightWins,popStart} from './ladder.mjs';
+import {prepCocoa,keepStart} from './cocoa.mjs';
+import {createCocoa,cupButton,cupMark,cupArt} from './cocoa-ui.mjs';
 import {ballButton,ballRow,aboutBall,litTiles} from './ball.mjs';
 import {albumPage,setPage,setTop,parseSet,itemTarget,itemCard,claimSet,ownedItems,queueFinds,nextFind,dropFind,foundCard,queueKept,newPortraits} from './collect.mjs';
 import {MOVE_PACK,movePrice,offersMoves,buyMoves,buy,use,using,paperOf,ownMoves,floors,addFloor,saveFor} from './spend.mjs';
-import {findGood} from './catalog.mjs';
+import {findGood,TOOL_PRICES} from './catalog.mjs';
 import {wareCard,towerCard} from './wares.mjs';
 import {shopPage,thanks,visit,unseen,look} from './shopfront.mjs';
-import {buyHelper,buyKit,headStart,canStart,rescueStreak,refundSlips,vend,startChip,offerStart,lossHelp,streakNote} from './helpers.mjs';
+import {prepBring,carryOver} from './bring.mjs';
+import {createBring} from './bring-ui.mjs';
+import {buyHelper,buyKit,rescueStreak,refundSlips,vend,lossHelp,streakNote} from './helpers.mjs';
 import {setEffect,celebrate,playPreviews} from './looks.mjs';
 import {deskTreasure} from './treasures.mjs';
 import {paydayIntro,paydayReceipt,shopContent} from './counter.mjs';
@@ -81,10 +85,13 @@ import {readSave,exportSave,encodeSave} from './transfer.mjs';
 import {standing,recap,showRecap,closeRecap} from './recap.mjs';
 import {refusal} from './refusal.mjs';
 import {frameBoard,setDrawer,step,place,setCursor,spoken,paintCells,layers,paceTurn,holdFocus,giveFocusBack,BOARD_HELP} from './pieces.mjs';
+import {paperLife} from './paper-life.mjs';
 import {prepBoard} from './progress.mjs';
+import {onDuty,ready,spent,useSkill,chargeUp,skillOf} from './crew.mjs';
+import {mateButton,skillCard,skillAim,crewNews,crewNewsDue,crewNewsSeen,crewGift} from './crew-ui.mjs';
 import {playFold} from './effects.mjs';
 import {COLORS,OBSTACLES,POWERS,BOSSES,REGIONS,makeLevel,move,legalMoves,suggest,ideas,bookFolds,foldMate,extendBoard,neighbors,isSolid,SHAPES,RECIPES,SHAPE_BY_ID,RECIPE_BY_ID,CAMPAIGN_LENGTH} from './engine.mjs';
-import {CHAPTERS,init,dayIndex,today,starsFor,recordMove,finishBoard,GIFTS,MOVES,chaptersDone} from './progress.mjs';
+import {CHAPTERS,init,dayIndex,today,starsFor,recordMove,finishBoard,chaptersDone} from './progress.mjs';
 import {icon,worldStyle,pageLine,picture,journal,storyPage} from './book.mjs';
 import {prepPath,nextStop,stopHere,skipStop,worldDue,worldSeen,finishesFloor,paydayWorld} from './stops.mjs';
 import {paydayCall} from './side-stage.mjs';
@@ -111,6 +118,7 @@ const online=!cloudEnabled&&location.hostname===HOME&&!window.DOMTFiles;
 const codes=online?codeStore(KEY):null;
 const stats=online&&!navigator.webdriver?createStats({key:KEY,quiet:navigator.globalPrivacyControl===true||navigator.doNotTrack==='1'}):null;
 const daybook=stats?createTally({key:KEY,stats,today:dayIndex}):null;
+const sendTotals=createPost({stats,daybook});
 const keptPlace=createBookmark({key:KEY,today:dayIndex,asked:!!codes?.asked});keptPlace.open();
 let codeEntry=false,codeNote='';
 const syncScreen=v=>codes?codeScreen(v,save,reviewChoice,{code:codes.get()&&showCode(codes.get()),entry:codeEntry,note:codeNote}):cloudScreen(v,save,reviewChoice);
@@ -502,7 +510,7 @@ document.addEventListener('change',e=>{
  if(e.target.id==='review'){statusFilter=e.target.value;drawRows()}
 });
 
-const BOOST=[{id:'cut',icon:'✂',name:'Scissors',desc:'Clear one tile and damage its obstacle.',cost:35},{id:'cross',icon:'✚',name:'Crosscut',desc:'Clear an entire row and column.',cost:60},{id:'prism',icon:'✦',name:'Confetti',desc:'Clear every piece of the selected color.',cost:75}];
+const BOOST=[{id:'cut',icon:'✂',name:'Scissors',desc:'Clear one tile and damage its obstacle.',cost:TOOL_PRICES.cut},{id:'cross',icon:'✚',name:'Crosscut',desc:'Clear an entire row and column.',cost:TOOL_PRICES.cross},{id:'prism',icon:'✦',name:'Confetti',desc:'Clear every piece of the selected color.',cost:TOOL_PRICES.prism}];
 
 const music=createAudio(()=>save.settings,msg=>toast(msg));
 const sound=(kind='match',chain=1)=>music.cue(kind,chain);
@@ -528,13 +536,15 @@ function begin(l,mode='journey',variant=0,options=null,assist=false){
  save.mode=mode;ballBefore=null;
  let b=makeLevel(l,variant,options||{});
  if(options){b.custom=true;b.labConfig=options}
- b.partner=save.equipped;b.charge=0;b.uses=0;
- if(mode==='challenge'){b.partner=0;b.day=today(save).id;save.day.attempts++}
+ // Today's File is the same for everybody, so nobody brings a coworker to it.
+ onDuty(b,mode==='challenge'?0:save.equipped);
+ if(mode==='challenge'){b.day=today(save).id;save.day.attempts++}
  else prepBoard(save,b);
- openCase(save,b,assist);
+ openCase(save,b,assist);if(mode==='journey')keepStart(save.journey,b);if(['journey','replay'].includes(mode))carryOver(save,save[mode],b);
  b.initialMoves=b.moves;save[mode]=b;openBoard();
 }
 function openBoard(){
+ cocoa.serve(state());
  clearBoss();clearStamp();if(state()?.boss!=null)loadBoss(BOSSES[state().boss].sprite);
  $('announcer').textContent='';
  selected=booster=down=null;hints=[];tab='play';persist();enterLevel();
@@ -562,10 +572,12 @@ function levelCard(l){
  return hasCard(save,b,encounterKeys(b),!!newFold(l,save.seen));
 }
 function offerIntro(then=null){
- const free=$('modal').hidden||then,f=free?dueIntro(save):null,story=free&&!f&&caseNews(save),news=story||free&&!f&&newsDue(save),room=worldStyle(regionNum(save.highest)-1);
+ // The letter about skills comes first: it changes the very next level. One card a level.
+ const free=$('modal').hidden||then,crewLetter=free&&crewNewsDue(save),f=free&&!crewLetter?dueIntro(save):null,story=free&&!crewLetter&&!f&&caseNews(save),news=story||crewLetter||free&&!f&&newsDue(save),room=worldStyle(regionNum(save.highest)-1);
  if(!f&&!news||levelCard(save.highest))return false;
- const card=story?caseNewsCard(save,room):news?newsCard(creature,room,newPortraits(save)):introCard(save,f,creature,room);
- if(story)caseNewsSeen(save);else if(news)save.events.met=2;else{introduce(save,f.id);prepEvents(save);queueKept(save,f.id);if(f.id==='streak')dealLadder(save,save.journey)}
+ const card=crewLetter?crewNews(save,creature,room):story?caseNewsCard(save,room):news?newsCard(creature,room,newPortraits(save)):introCard(save,f,creature,room);
+ if(f?.id==='staff')crewNewsSeen(save);
+ if(crewLetter)crewGift(save);else if(story)caseNewsSeen(save);else if(news)save.events.met=2;else{introduce(save,f.id);prepEvents(save);queueKept(save,f.id);if(f.id==='streak')dealLadder(save,save.journey)}
  persist();render();afterIntro=then;
  modal(card,false,'dk-dialog');sound('turn');
  return true;
@@ -580,7 +592,7 @@ function offerWorld(then=null){
  const b=save.journey,won=b?.level===(i+1)*10&&b.status==='won'?b:null;
  const gift=BOOST.findIndex(t=>t.id===won?.gift),hire=won?.unlocked;
  const gains=[hire!==undefined&&isOpen(save,'staff')?{art:creature(hire),text:COMP[hire].name+(save.companions[hire]>1?' · Rank '+save.companions[hire]:' joined you')}:null,
-  gift>=0&&isOpen(save,'tools')?{art:icon(4+gift),text:'+1 '+BOOST[gift].name}:null,won?.reward?{art:coin,text:'+'+won.reward+' coins'}:null].filter(Boolean);
+  gift>=0&&isOpen(save,'tools')?{art:icon(4+gift),text:'+1 '+BOOST[gift].name}:null,won?.cup?{art:cupArt(1,false),text:'Hot cocoa'}:null,won?.reward?{art:coin,text:'+'+won.reward+' coins'}:null].filter(Boolean);
  const x=nextStop(save);
  modal(worldScreen(save,i,{gains,side:x.kind!=='level'&&x.after===(i+1)*10?x:null}),false,'dk-dialog full world-dialog');
  const root=$('modal').querySelector('.wc'),calm=!bossMotion();
@@ -591,17 +603,19 @@ function offerWorld(then=null){
  return true;
 }
 function worldDone(){
+ if(save.journey?.cup)cocoa.given();
  worldSeen(save);lastSeen=standing(save);persist();closeModal();headHome();
  // News waits until the floor is open.
  mapNow()?.settled(()=>{if(tab==='map'&&$('modal').hidden)offerNews()});
 }
 function worldStage(){
+ if(save.journey?.cup)cocoa.given();
  worldSeen(save);persist();closeModal();openStop();
 }
 // Everything between a finished stop and the next one, one thing at a time.
 function goOn(found=false){
  const more=()=>goOn(found);
- if(offerWorld(more)||offerIntro(more))return;
+ if(offerWorld(more)||cocoa.offer(more)||offerIntro(more))return;
  if(!found&&!levelCard(save.highest)&&offerFind(()=>goOn(true)))return;
  openStop();
 }
@@ -657,17 +671,17 @@ function offerSafe(){
 function homeNews(){
  if(worldDue(save)>=0)lastSeen=standing(save);
  headHome();
- stats?.flush();daybook?.flush();if(codes&&cloud?.view().stage==='pending')cloud.run();
- offerNews()
+ sendTotals();if(codes&&cloud?.view().stage==='pending')cloud.run();
+ offerNews();cocoa.farewell()
 }
 function offerNews(){
- if(!offerWorld()&&!keptPlace.away&&!offerIntro()&&!document.querySelector('.hm-recap')&&!offerFind())offerSafe();
+ if(!offerWorld()&&!keptPlace.away&&!cocoa.offer()&&!offerIntro()&&!document.querySelector('.hm-recap')&&!offerFind())offerSafe();
 }
 function navigate(next){
  tab=next;selected=booster=down=null;hints=[];closeModal();render();window.scrollTo(0,0)
 }
 function initialize(){
- init(save);today(save);prepareExtras(save);prepBenefits(save);openPages(save);prepSchedule(save);prepPath(save);eventNote=[prepEvents(save),vend(save),refundSlips(save)].filter(Boolean).join(' · ');prepPets(save);gemsHad=gemsEarned(save);
+ init(save);today(save);prepareExtras(save);prepBenefits(save);openPages(save);prepSchedule(save);prepPath(save);prepCocoa(save);prepBring(save);eventNote=[prepEvents(save),vend(save),refundSlips(save)].filter(Boolean).join(' · ');prepPets(save);gemsHad=gemsEarned(save);
  if(save.journey?.status==='playing'){
   if(save.streak>=10&&!save.stars[save.journey.level])save.journey.superConfetti=true;
   else delete save.journey.superConfetti;
@@ -679,7 +693,7 @@ function initialize(){
  if(save.journey?.level===1&&!save.journey.turn&&!save.journey.score&&!save.journey.introduced&&!save.journey.opening)save.journey=null;
  if(!save.journey){
   const b=save.journey=makeLevel(save.highest);
-  b.partner=save.equipped;b.charge=b.uses=0;prepBoard(save,b);openCase(save,b)
+  onDuty(b,save.equipped);prepBoard(save,b);openCase(save,b)
  }
  if(save.mode==='journey'&&save.journey.status==='playing'&&save.stars[save.journey.level]){
   save.replay=save.journey;save.mode='replay';
@@ -687,6 +701,12 @@ function initialize(){
  if(!save[save.mode])save.mode='journey';persist();
 }
 initialize();
+// Hot cocoa: the cup beside Play. See cocoa.mjs.
+const cocoa=createCocoa({save:()=>save,state:()=>state(),persist:()=>persist(),modal:(...x)=>modal(...x),close:()=>closeModal(),refresh:()=>{if(tab==='map')render()},
+ sound:x=>sound(x),buzz:x=>buzz(x),toast:x=>toast(x),playing:()=>tab==='play'&&$('modal').hidden});
+// Bring along: power-ups of the player's own, before the first move. See bring.mjs.
+const bring=createBring({save:()=>save,state:()=>state(),persist:()=>persist(),start:()=>state().introduced?closeModal():startBoard(),retry:()=>begin(state().level,save.mode,state().variant),
+ over:(html,cls,result)=>{modal(html,true,cls);backToResult=result},redraw:()=>{renderBoard(state());updateBoost();cocoa.banner($('main'),state())},sound:x=>sound(x),buzz:x=>buzz(x),toast:x=>toast(x)});
 let owned=ownedItems(save);
 // Rivalry uses the disposable trial slot. Only a verified best score can
 // escape it. Locked rounds always open in practice, even through deep links.
@@ -708,10 +728,10 @@ function beginLab(pair=['plane','row'],technique=null){
  save.mode='trial';
  if(!technique){
   const s=save.trial=combinationBoard(pair);
-  s.partner=save.equipped;s.charge=s.uses=0;
+  onDuty(s,save.equipped);
   openBoard();return;
  }
- const s=foldingBoard(technique,pair);s.partner=save.equipped;
+ const s=onDuty(foldingBoard(technique,pair),save.equipped);
  save.trial=s;selected=null;booster=null;hints=[];tab='play';persist();enterLevel();
 }
 let idleTimer;
@@ -844,7 +864,7 @@ function renderMap(){
  const wall=(save.extras.display?pinnedPrint(save,creature):'')+(save.pin?'<button class="desk-pin" data-action="album" aria-label="Pinned stamp">'+selectedStamp(save)+'</button>':'');
  const prize=using(save,'treasure'),calm=!bossMotion();
  document.body.classList.toggle('first-days',firstDays(save));
- $('main').innerHTML=homeView(save,creature,{clock:punchClock(save),mark:placeMark(save,keptPlace.away,creature)});
+ $('main').innerHTML=homeView(save,creature,{clock:punchClock(save),cup:cupButton(save),mark:placeMark(save,keptPlace.away,creature)});
  const root=$('main').firstChild;if(!root)return;
  mountMap(root,save,{draw:creature,calm,mate:mapTrail(save)+dressedPip(save,creature),onWorld:w=>{mapPage=w;syncMusic()},
   extras:(wall?'<div class="hm-wall">'+wall+'</div>':'')+deskTreasure(prize,floors(save),prize==='tower'?'Paper tower':findGood('treasure',prize)?.name)});
@@ -923,11 +943,7 @@ async function foldMotion(a,b){
  await anim.finished.catch(()=>{});paper.remove();sound('unfold');
 }
 
-function skillButton(b){
- if(restricted())return '';
- const id=b.partner||0,[name,tool,need]=GIFTS[id],have=b.charge||0,full=have>=need,desc=BOOST.find(x=>x.id===tool).desc;
- return '<button class="skill '+(full?'charged ':'')+(booster==='skill'?'active':'')+'" data-action="skill" aria-label="'+COMP[id].name+' · '+name+' · '+have+' of '+need+' · '+desc+'" '+(busy?'disabled':'')+'>'+creature(id)+'<span><b>'+name+'</b><small>'+(full?'Ready! Tap to aim':have+'/'+need+' pieces')+'</small><span class="gauge"><i style="width:'+Math.min(100,have/need*100)+'%"></i></span></span>'+icon(BOOST.findIndex(x=>x.id===tool)+4)+'</button>';
-}
+const skillButton=b=>restricted()?'':mateButton(b,{art:mateArt(b.partner||0),active:booster==='skill',busy});
 function boosterButtons(){
  let daily=restricted(),practice=save.mode==='trial';
  if(state().weekEvent)return '<span class="fair">Same board · No tools</span><button class="secondary small-btn" data-action="goals">Rules</button>';
@@ -951,7 +967,7 @@ function renderPlay(){
  const kicker=s.weekEvent?(s.practiceWeek?'Practice':s.weekEvent==='employee'?'Employee of the Week':'Redline’s Revenge'):race?(s.practiceRival?'Practice race':'Redline’s race'):s.testId?'Test room':s.payday?'Payday':day?isFile(s,s.day)?'Today’s File':'Daily edition':s.pass?'From a friend':s.shift?'Overtime':s.bonus?'Bonus stage':s.lesson?'Training':test?'Practice':replay?'Replay':s.boss!==null?'Boss':'';
  $('main').innerHTML=playDesk({title,kicker,room:worldStyle(chapter-1),playing:s.status==='playing',
   board:'<div class="board-shell" id="boardShell"><div id="board" class="board" role="group" tabindex="-1" aria-label="Puzzle board, '+place.size(s)+'" aria-describedby="boardHelp"></div><p id="boardHelp" class="sr-only">'+BOARD_HELP+'</p><div id="overlay" class="board-overlay"></div>'+boardWalk(save,s)+'</div>',
-  extra:'<div class="dk-line"><span id="boardstatus"></span><span id="boardNote"></span>'+caseCounter(save,s)+purse(s)+boardPal(save,s)+'<span class="dk-score"><span>Score </span><b id="score">'+s.score.toLocaleString()+'</b></span></div>'+(s.testId?testBar(s):''),
+  extra:'<div class="dk-line"><span id="boardstatus"></span><span id="boardNote"></span>'+cupMark(save,s)+caseCounter(save,s)+purse(s)+boardPal(save,s)+'<span class="dk-score"><span>Score </span><b id="score">'+s.score.toLocaleString()+'</b></span></div>'+(s.testId?testBar(s):''),
   ball:save.mode==='journey'?ballButton(save):'',
   tools:deskTools()});
  renderHUD(s);renderBoard(s);bindBoard();coach(s)
@@ -960,19 +976,20 @@ function renderPlay(){
 function deskTools(){
  const s=state(),practice=save.mode==='trial',fair=restricted(),early=!practice&&!fair&&s.level<=4,has=id=>practice||isOpen(save,id);
  if(s.weekEvent||s.payday||s.combinationDemo||s.testId&&(fair||/^(staff|tool)-/.test(s.testId)))return '<div class="dk-special">'+boosterButtons()+'</div>';
- const id=s.partner||0,[name,gift,need]=GIFTS[id],have=s.charge||0,full=have>=need;
+ const id=s.partner||0;
  const mate=fair||early||!has('staff')?'<p class="dk-mate-note">'+creature(id)+'<span>'+(s.lesson?'Follow the marks':fair?'No tools or extra moves':'Hold a tile to inspect it')+'</span></p>':
-  '<button class="dk-mate'+(full?' full':'')+(booster==='skill'?' active':'')+'" data-action="skill" aria-label="'+COMP[id].name+' · '+name+' · '+have+' of '+need+' · '+BOOST.find(x=>x.id===gift).desc+'" '+(busy?'disabled':'')+'>'+mateArt(id)+'<span><b>'+(full?name+' ready!':name)+'</b><span class="dk-gauge"><i style="transform:scaleX('+Math.min(1,have/need)+')"></i></span></span></button>';
+  mateButton(s,{art:mateArt(id),active:booster==='skill',busy});
  const row=[];
  if(shuffleControl(s)&&has('shuffle')&&(s.level>2||save.mode!=='journey'))row.push(tool({action:'shuffle',art:ICON.shuffle,name:'Shuffle',count:s.shuffleUsed?0:1,label:s.shuffleUsed?'Shuffle used':'Shuffle once for free',disabled:busy||!canShuffle(s)}));
  if(foldButton(s))row.push(tool({action:'book-fold',art:foldIcon(foldKinds(s)),name:booster==='book'?'Cancel':'Fold',count:s.foldUsed?0:1,label:booster==='book'?'Cancel fold':s.foldUsed?'Fold used':'Fold once for free',active:booster==='book',disabled:busy||s.foldUsed||s.status!=='playing'}));
  if(!fair&&!early&&has('tools'))BOOST.forEach((b,k)=>row.push(tool({action:'boost',attrs:'data-boost="'+b.id+'" title="'+b.desc+'"',art:icon(4+k),name:['Snip','Cross','Confetti'][k],count:practice?'∞':save.boosts[b.id]||'+',label:b.name+', '+(practice?'unlimited in practice':save.boosts[b.id]?save.boosts[b.id]+' remaining':'none left, open the supply shop'),active:booster===b.id,disabled:busy})));
  const folding=booster==='book'&&!busy&&foldButton(s);if(folding&&foldKinds(s).length>1)row.splice(0,row.length,...foldRow(s,foldKinds(s),foldKind));
  const price=has('tools')?offersMoves(save,s):null;
- const more=price===null?startChip(save,s,busy):'<button class="dk-more" data-action="more-moves" aria-label="'+MOVE_PACK+' more moves for '+price+' coins" '+(busy?'disabled':'')+'><b>+'+MOVE_PACK+'</b><small>'+coin+price+'</small></button>';
+ const more=price===null?bring.chip(s,busy):'<button class="dk-more" data-action="more-moves" aria-label="'+MOVE_PACK+' more moves for '+price+' coins" '+(busy?'disabled':'')+'><b>+'+MOVE_PACK+'</b><small>'+coin+price+'</small></button>';
  return (folding?foldSay(s,foldKind):'<div class="dk-crew'+(more?' with-more':'')+'">'+mate+more+'<button class="dk-hint" data-action="hint" '+(busy?'disabled':'')+'>Hint</button>'+(row.length?'<button class="dk-hint dk-open" data-action="tool-drawer" data-open="1" '+(busy?'disabled':'')+'>Tools</button>':'')+'</div>')+(row.length?'<div class="dk-tools">'+row.join('')+'<button class="dk-hint dk-shut" data-action="tool-drawer" data-open="0" '+(busy?'disabled':'')+'>Done</button></div>':'');
 }
 // Hints walk through several useful moves before coming back to the first.
+const life=paperLife({board:()=>$('board'),quiet:()=>tab==='play'&&!busy&&!down&&!hints.length&&selected===null&&!booster&&$('modal').hidden&&state().status==='playing'});
 let thinking={};
 function nextIdea(s){
  if(thinking.s!==s)thinking={s,list:conceptHint(s)?[conceptHint(s)]:ideas(s),at:0};
@@ -983,6 +1000,7 @@ function coach(s){
  for(const el of document.querySelectorAll('#board .teacher,#board .lesson-end,#board .quiet-hint'))el.classList.remove('teacher','lesson-end','quiet-hint');
  if(tab!=='play'||s.status!=='playing'||busy||selected!==null||booster)return;
  if(guideFold(save,s,$('main').querySelector('.dk'))){$('boardstatus').textContent='';return}
+ life.wake();
  const help=s.testId?coaching:s.lesson||save.settings.hints!==false;
  // Veterans know how to swipe. The line then makes room for what the board is doing.
  let message=s.shift==='perfect'?'Tap a power or pair two':save.highest>5?'':'Swipe or tap neighbors';
@@ -1070,7 +1088,7 @@ function goalArt(s,g){
   case 'color':return gem(g.c);
   case 'boss':return bossFigure(BOSSES[s.boss].sprite,s.status==='won'?'defeated':'idle');
   case 'cargo':return sprite(11);
-  case 'unfold':return sprite(4);
+  case 'unfold':return sprite(10);
   case 'seams':return '<span class="stitch-icon" aria-hidden="true"></span>';
   case 'restore':return '<span class="patch-icon" aria-hidden="true"></span>';
   case 'obstacles':return type?guideIcon(type,OBSTACLES[type]):'';
@@ -1114,7 +1132,7 @@ function showGoals(initial=false){
   if(initial&&active&&!state().testId){callOut(state(),paydayCall(state()),true);return}
   modal(paydayIntro(state(),{later:active&&waitsHere(state())}),true,'counter-dialog'+(active?' brief-dialog':''));return
  }
- if(initial&&openLevel(state())){offerStart($('modal'),save,state());if(state().level)stampCard($('modal').hidden?$('main'):$('modal'),state().level,!!save.stars[state().level]);return}
+ if(initial&&openLevel(state())){if(state().level)stampCard($('modal').hidden?$('main'):$('modal'),state().level,!!save.stars[state().level]);return}
  const s=state(),boss=s.boss!==null,advance=initial&&!s.introduced,trial=save.mode==='trial';
  const title=s.testId?tests.get(s.testId).name:s.bonus?bonusInfo(s.bonus).name:s.lesson?(POWERS[s.lesson]||OBSTACLES[s.lesson].name):s.shift?SHIFTS[s.shift].name:s.lab?'Power practice':boss?BOSSES[s.boss].name:scenarioName(s);
  const head=s.testId?'Test room':s.bonus?'Bonus · After level '+(s.bonus*10+5):s.lesson?'Training':s.shift?shiftTitle(s):save.mode==='challenge'?fileName(s.day):s.custom?boardName(s):levelTitle(s);
@@ -1190,7 +1208,7 @@ function openLevel(s){
 // The goals cross the board for a moment, then play starts.
 function callOut(s,markup,slow){
  const desk=$('main').querySelector('.dk');
- desk.insertAdjacentHTML('beforeend',markup);
+ desk.insertAdjacentHTML('beforeend',markup);cocoa.banner(desk,s);
  const call=desk.querySelector('.dk-call');call.focus({preventScroll:true});
  setTimeout(()=>{if(call.isConnected&&$('modal').hidden&&state()===s)startBoard()},slow?4200:2600);
 }
@@ -1214,7 +1232,7 @@ function startBoard(){
   for(const g of obstacleGroups(s))save.seen[g.type]=true;
  }
  metFold(save,s);
- persist();closeModal();setTimeout(()=>pointOut(s),bossMotion()?500:60);music.scene(s.boss!==null,false,regionNum(s.level)-1);if(fresh)popStart($('board'),s);
+ persist();closeModal();setTimeout(()=>pointOut(s),bossMotion()?500:60);music.scene(s.boss!==null,false,regionNum(s.level)-1);if(fresh){popStart($('board'),s);cocoa.pop($('board'),s)}
  if(s.lab&&!s.turn&&!s.practiceFold&&(!s.testId||coaching)){hints=[18,19];renderBoard(s)}
  coach(s);$('board')?.focus({preventScroll:true});
  if(s.practiceFold&&!s.foldUsed)chooseFold(s.practiceFold);
@@ -1281,7 +1299,7 @@ function renderHUD(s){
  }
  let boss=s.boss!==null,gs=describeGoals(s);const was=hud.querySelector('.moves b')?.textContent;
  if(s.concept){
-  hud.innerHTML='<div class="moves"><span>MOVES</span><b>'+s.moves+'</b></div><button class="targets" data-action="goals"><div class="goal-title">'+(s.testId?'Prototype goal':'Level goal')+'</div>'+markStrip(s)+'<b>'+conceptStatus(s)+'</b></button>';
+  hud.innerHTML='<div class="moves'+(s.free?' sk-free':'')+'"><span>'+(s.free?'FREE · '+s.free:'MOVES')+'</span><b>'+s.moves+'</b></div><button class="targets" data-action="goals"><div class="goal-title">'+(s.testId?'Prototype goal':'Level goal')+'</div>'+markStrip(s)+'<b>'+conceptStatus(s)+'</b></button>';
   rollScore($('score'),s.score,bossMotion());renderMeta(s);return;
  }
  if(s.testId&&(s.testId.startsWith('staff-')||s.testId.startsWith('tool-')||s.testId==='shuffle')){
@@ -1300,7 +1318,7 @@ function renderHUD(s){
  }
  const status=g=>remaining(g)?progressOf(g)+'<span class="goal-total"> / '+g.total+'</span>':'✓';
  const summary=gs.map(g=>g.label+' '+remaining(g)+' left').join(', ');
- hud.innerHTML='<div class="moves '+(s.moves<=5?'danger':'')+'"><span>MOVES</span><b>'+s.moves+'</b></div><button class="targets" data-action="goals" aria-label="Review goals. '+summary+'"><div class="goal-title">'+(boss?'Defeat the boss':'Level goals')+'</div>'+(boss?'<div class="boss-hud">'+bossFigure(BOSSES[s.boss].sprite,hudPose(s))+'<div class="boss-text"><div class="boss-title">'+BOSSES[s.boss].name+'</div><div class="hpbar" role="progressbar" aria-label="Boss health" aria-valuenow="'+s.bossHP+'" aria-valuemax="'+s.maxHP+'"><div style="width:'+(100*s.bossHP/s.maxHP)+'%"></div><span>'+s.bossHP+' / '+s.maxHP+' HP</span></div><div class="boss-caption">'+attackText(s)+'</div></div></div>':'<div class="goals count-'+gs.length+(gs.some(g=>g.total>99)?' long':'')+'">'+gs.map(g=>'<div data-goal-kind="'+g.kind+'" class="goal goal-v2 '+(remaining(g)===0?'met':'')+'"><span class="goalicon">'+goalArt(s,g)+'</span><span><b class="'+(remaining(g)===0?'done':'')+'">'+status(g)+'</b><small>'+g.label+'</small><span class="meter"><i style="width:'+(100*progressOf(g)/g.total)+'%"></i></span></span></div>').join('')+'</div>')+'</button>';
+ hud.innerHTML='<div class="moves '+(s.free?'sk-free':s.moves<=5?'danger':'')+'"><span>'+(s.free?'FREE · '+s.free:'MOVES')+'</span><b>'+s.moves+'</b></div><button class="targets" data-action="goals" aria-label="Review goals. '+summary+'"><div class="goal-title">'+(boss?'Defeat the boss':'Level goals')+'</div>'+(boss?'<div class="boss-hud">'+bossFigure(BOSSES[s.boss].sprite,hudPose(s))+'<div class="boss-text"><div class="boss-title">'+BOSSES[s.boss].name+'</div><div class="hpbar" role="progressbar" aria-label="Boss health" aria-valuenow="'+s.bossHP+'" aria-valuemax="'+s.maxHP+'"><div style="width:'+(100*s.bossHP/s.maxHP)+'%"></div><span>'+s.bossHP+' / '+s.maxHP+' HP</span></div><div class="boss-caption">'+attackText(s)+'</div></div></div>':'<div class="goals count-'+gs.length+(gs.some(g=>g.total>99)?' long':'')+'">'+gs.map(g=>'<div data-goal-kind="'+g.kind+'" class="goal goal-v2 '+(remaining(g)===0?'met':'')+'"><span class="goalicon">'+goalArt(s,g)+'</span><span><b class="'+(remaining(g)===0?'done':'')+'">'+status(g)+'</b><small>'+g.label+'</small><span class="meter"><i style="width:'+(100*progressOf(g)/g.total)+'%"></i></span></span></div>').join('')+'</div>')+'</button>';
  rollScore($('score'),s.score,bossMotion());renderMeta(s);if(!s.testId&&s.shift==='jam')$('main').querySelector('.dk-tab>span').textContent=shiftTitle(s);
  keepStamp(hud);
  if(was!==undefined&&was!==String(s.moves)&&bossMotion())hud.querySelector('.moves')?.classList.add('tick');
@@ -1330,6 +1348,7 @@ function announceGoals(before,after,frames=[],stamped=false){
 function renderBoard(s,frame=null){
  const oldFocus=document.activeElement?.closest?.('.cell')?.dataset.i;
  const planning=booster==='book'&&!busy,choices=planning?new Set(bookFolds(s,foldKind).flat()):null;
+ const aiming=booster==='skill'&&!busy?skillAim(s,selected??undefined).cells:null;
  let board=$('board');if(!board)return;
  const targets=planning&&selected!==null?foldTargets(s,foldKind,selected):[];
  board.dataset.technique=planning?foldKind:'';
@@ -1353,7 +1372,7 @@ function renderBoard(s,frame=null){
   const value=s.coinCells?.[i];
   if(value)label+=', '+value+(value===3?' coins':' coin');
   if(isMarked(s)&&ok){const extra=conceptLabel(s,i);if(extra)label+='. '+extra}
-  let cls=['cell',planning?(targets.includes(i)?'mirror':choices.has(i)?(selected===i?'origin':'foldable'):'dim'):'',!ok&&!closed?'hole':'',shown(i)?'':'cropped',closed?'folded-cell':'',solid?'solid-cell':'',t?.p?'special-slot':'',selected===i?'selected':'',hints.includes(i)?'hint':'',booster&&!planning?'boosttarget':'',f?'directional-fall':'',made.includes(i)?'born':'',opened.has(i)?'newly-unfolded':'',affected.has(i)?'terrain-pulse':'',flow?'flow-cell':'',portal?'portal-'+portal.kind:'',exit?'exit-cell':'',restored?'restored-cell':''].filter(Boolean).join(' ');
+  let cls=['cell',planning?(targets.includes(i)?'mirror':choices.has(i)?(selected===i?'origin':'foldable'):'dim'):'',!ok&&!closed?'hole':'',shown(i)?'':'cropped',closed?'folded-cell':'',solid?'solid-cell':'',t?.p?'special-slot':'',selected===i?'selected':'',hints.includes(i)?'hint':'',booster&&!planning?'boosttarget':'',aiming?.includes(i)?'sk-hit':'',f?'directional-fall':'',made.includes(i)?'born':'',opened.has(i)?'newly-unfolded':'',affected.has(i)?'terrain-pulse':'',flow?'flow-cell':'',portal?'portal-'+portal.kind:'',exit?'exit-cell':'',restored?'restored-cell':''].filter(Boolean).join(' ');
   let piece=t?'<span class="piece'+(gold?' eb-foil':'')+'" '+(f?'style="--drop-x:'+Math.max(-3,Math.min(3,f.dc??0))+';--drop-y:'+Math.max(-3,Math.min(3,f.dr??f.d??1))+'"':'')+'>'+(t.cargo?sprite(11,'cargo-art'):gem(t.c,t.p))+(gold?'<i></i>':'')+(t.coin?'<span class="coin-piece">'+coin+'</span>':'')+(t.clue?pieceItem(save):'')+'</span>':'';
   let marks=(portal?'<span class="portal-label '+portal.kind+'">'+(portal.kind==='in'?'↪':'↳')+(portal.k+1)+'</span>':'')+(flow?'<span class="flow-arrow">'+arrow(i,s.current[(ci+1)%s.current.length])+'</span>':'')+(exit?'<span class="exit-mark">✉↓</span>':'')+seam.map(e=>'<span class="seam-mark '+(e.b-i===1?'seam-right':'seam-bottom')+'"></span>').join('');
   const ob=obstacleMarkup(s,i,o,solid);cls+=layers(ob)+(portal||flow||exit?' has-mark':'');
@@ -1414,7 +1433,7 @@ function startLook(){
  $('boardstatus').textContent='Tap any piece to look closer';$('announcer').textContent='Tap any piece to look closer.';
  $('board').querySelector('.cell[tabindex="0"]')?.focus({preventScroll:true});
 }
-function tap(i){if(busy||state().status!=='playing')return;if(booster==='look'){booster=null;renderBoard(state());coach(state());inspect(i);return}if(booster==='book'){previewFold(i);return}if(booster){attempt(i,i,booster);return}let s=state();if(isSolid(s,i)){selected=null;renderBoard(s);toast(OBSTACLES[s.obstacles[i].type].rule);return}if(selected!==null&&selected!==i&&neighbors(s,selected).includes(i)){attempt(selected,i);return}
+function tap(i){if(busy||state().status!=='playing')return;if(booster==='look'){booster=null;renderBoard(state());coach(state());inspect(i);return}if(booster==='book'){previewFold(i);return}if(booster==='skill'){aimSkill(i);return}if(booster){attempt(i,i,booster);return}let s=state();if(isSolid(s,i)){selected=null;renderBoard(s);toast(OBSTACLES[s.obstacles[i].type].rule);return}if(selected!==null&&selected!==i&&neighbors(s,selected).includes(i)){attempt(selected,i);return}
  if(s.combinationDemo){
   if(i!==18&&i!==19){toast('Use the two marked powers.');return}
   selected=selected===i?null:i;renderBoard(s);coach(s);
@@ -1429,15 +1448,22 @@ function comboText(label){if(!bossMotion()){toast(label);return}let overlay=$('o
 function combo(chain){if(chain>=3&&bossMotion()){let board=$('boardShell');board?.classList.remove('cascade-board');requestAnimationFrame(()=>board?.classList.add('cascade-board'));setTimeout(()=>board?.classList.remove('cascade-board'),600)}}
 async function animateSwap(a,b){let cells=[...$('board').querySelectorAll('.cell')],x=cells[a],y=cells[b];if(!x||!y)return;let r1=x.getBoundingClientRect(),r2=y.getBoundingClientRect();let p=x.querySelector('.piece'),q=y.querySelector('.piece');if(p)p.style.transform='translate('+(r2.x-r1.x)+'px,'+(r2.y-r1.y)+'px)';if(q)q.style.transform='translate('+(r1.x-r2.x)+'px,'+(r1.y-r2.y)+'px)';x.style.zIndex=4;y.style.zIndex=4;await sleep(145)}
 function chooseSkill(){
- if(state().rival||state().weekEvent)return;
- let s=state(),i=s.partner||0,[name,id,need]=GIFTS[i],tool=BOOST.find(x=>x.id===id);
- if(save.mode==='challenge'||s.status!=='playing')return;
- if(s.charge<need){
-  modal('<span class="eyebrow">'+COMP[i].name+' · Companion skill</span><h2>'+name+'</h2>'+mateArt(i)+'<p>'+tool.desc+' Use it for free once charged. Every piece you clear without tools fills the meter, including cascades.</p><div class="gauge"><i style="width:'+100*s.charge/need+'%"></i></div><p>'+s.charge+' / '+need+' pieces</p><button class="primary" data-action="close">Back to puzzle</button>');
-  return
- }
+ const s=state();
+ if(s.rival||s.weekEvent||save.mode==='challenge'||s.status!=='playing')return;
+ if(!ready(s)){modal(skillCard(s,mateArt(s.partner||0)),true,'dk-dialog');return}
+ const aim=skillAim(s);
+ if(booster!=='skill'&&aim.stuck){toast(aim.start);return}
  booster=booster==='skill'?null:'skill';selected=null;hints=[];renderBoard(s);updateBoost();
- if(booster)toast(name+' · '+tool.desc+' Tap a target.');
+ if(booster){toast(aim.start);$('boardstatus').textContent=aim.status}
+}
+// The first tap shows what will be hit, a second tap on the same piece does it, any other piece
+// moves the aim. Old boards fire at once.
+function aimSkill(i){
+ toasts.drop();
+ const s=state(),aim=skillAim(s,i);
+ if(aim.bad){toast(aim.bad);return}
+ if(!aim.confirm||selected===i){attempt(i,i,'skill');return}
+ selected=i;renderBoard(s);sound('ui');$('boardstatus').textContent='Tap again · 1 move';
 }
 // The whole screen recoils along the swipe. A blocked piece hits harder.
 function jolt(s,a,b,hard){
@@ -1451,7 +1477,7 @@ let misses=0;
 async function attempt(a,b,tool=null){
  if(busy||state().status!=='playing')return;
  const book=tool==='book'?foldKind:false;if(book)tool=null;
- let s=state(),trial=save.mode==='trial',skill=tool==='skill',gift=GIFTS[s.partner||0];
+ let s=state(),trial=save.mode==='trial',skill=tool==='skill',gift=skillOf(s);
  if((s.rival||s.weekEvent)&&(tool||book))return;
  if(s.payday&&(tool||book))return;
  // A file begun before midnight may be finished. It pays for its own day.
@@ -1463,7 +1489,7 @@ async function attempt(a,b,tool=null){
   selected=null;renderBoard(s);coach(s);toast('Use the two marked powers.');return;
  }
  if(tool&&restricted())return;
- if(skill){if(s.charge<gift[2])return;tool=gift[1]}
+ if(skill){if(!ready(s))return;tool=gift.tool}
  if(tool&&!skill&&!trial&&save.boosts[tool]<=0){openShop();return}
  clearTimeout(idleTimer);hints=[];selected=null;busy=true;updateBoost();clearLabel($('boardShell'));closeTag();
  const res=move(s,a,b,{booster:tool,book});
@@ -1479,7 +1505,7 @@ async function attempt(a,b,tool=null){
   if(why){toast(why.text);return}
   toast(s.lesson?'Follow the marks. No move spent.':s.shift==='perfect'?'Tap a power or swipe two together.':tool?'Choose an element to target.':'That swap needs to create a match.');return
  }
- misses=0;
+ misses=0;bring.gone();
  if(book)booster=null;
  if(tool||book)setDrawer($('mobileboost'),false);
  if(tool){if(!trial&&!skill)save.boosts[tool]--;booster=null}
@@ -1509,8 +1535,8 @@ async function attempt(a,b,tool=null){
  if(!s.lesson)delete next.followUp;
  if(!s.lesson&&s.opening?.power&&next.tiles[s.opening.b]?.p===s.opening.power)next.followUp=s.opening.b;
  if(!trial&&!s.shift&&!s.bonus&&!s.payday)recordMove(save,next,res.frames,skill,tool);
- else if(skill)next.charge=0;
- else if(!tool&&!s.payday&&!s.rival&&!s.weekEvent)next.charge=Math.min(gift[2],(next.charge||0)+res.frames.reduce((n,f)=>n+(f.indices?.length||0),0));
+ else if(skill)useSkill(next);
+ else if(!tool&&!s.payday&&!s.rival&&!s.weekEvent)chargeUp(next,res.frames.reduce((n,f)=>n+(f.indices?.length||0),0));
  // Everyday wins turn spare moves into points. They are saved with the win,
  // so closing the game during the show loses nothing.
  const show=deskResult(next)&&!next.concept?spareMoves(next):null;
@@ -1519,7 +1545,7 @@ async function attempt(a,b,tool=null){
  collectCoins(next,all);collectItems(save,next,all);
  if(show){next.spare={moves:show.moves,bonus:show.bonus};next.score=show.score}
  save[save.mode]=next;
- if(!next.testId)stats?.move(save.mode,save.mode==='challenge'?'d'+next.day:next.level,s,next,{left:ownMoves(next),stars:next.status==='won'?starsFor(next):0});
+ if(!next.testId&&stats?.move(save.mode,save.mode==='challenge'?'d'+next.day:next.level,s,next,{left:ownMoves(next),stars:next.status==='won'?starsFor(next):0}))sendTotals();
  if(next.status==='won'&&save.mode!=='trial')charmFound=countWin(save);
  if(next.status!=='playing')eventNote=finishLevel(save,next,next.status==='won'?starsFor(next):0);
  // File a weekly result and consume its transcript in the same save. A tab
@@ -1532,6 +1558,7 @@ async function attempt(a,b,tool=null){
    let prior=before;before=frame.state;const done=stamps.find(x=>res.frames[x.frame]===frame);
    const show=()=>playFrame(frame,$('board'),$('boardShell'),gem,bossMotion(),prior);
    if(frame.kind==='book'){if(book==='book')await foldMotion(a,b);else{sound('turn');await playFold(book,frame,$('board'),$('boardShell'),gem,bossMotion());sound('unfold')}renderBoard(frame.state);continue}
+   if(frame.kind==='skill'){comboText(frame.skill==='pause'?'Clock stopped!':'Two for you!');sound('goal');buzz([14,30,20]);renderBoard(frame.state,frame);renderHUD(frame.state);await sleep(bossMotion()?560:60);continue}
    if(frame.kind==='swap'){sound('swap');await animateSwap(a,b);renderBoard(frame.state);continue}
    if(frame.kind==='clear'){
     if(frame.encore){if(trial||isOpen(save,'streak'))comboText('Super Confetti!');sound('unfold');await sleep(240)}
@@ -1580,7 +1607,7 @@ async function attempt(a,b,tool=null){
   else{
    busy=false;updateBoost();coach(next);tellGoals();
    if(cheer&&bossMotion())setTimeout(()=>{if(!busy&&tab==='play'&&state()===next&&$('modal').hidden)teachNew(next)},1250);else teachNew(next);
-   if(!restricted()&&(trial||s.level>=5&&isOpen(save,'staff'))&&s.charge<gift[2]&&next.charge>=gift[2]){sound('goal');toast(COMP[next.partner||0].name+' is ready! Tap '+gift[0]+'.')}
+   if(!restricted()&&(trial||s.level>=5&&isOpen(save,'staff'))&&!ready(s)&&ready(next)){sound('goal');toast(COMP[next.partner||0].name+' is ready! Tap '+gift.name+'.')}
   }
  }
 }
@@ -1677,14 +1704,14 @@ function modal(markup,close=true,cls=''){
  if(cls!=='sync-dialog')leaveRecords();
  let m=$('modal');
  if(cls!=='brief-dialog'&&m.querySelector('.brief-dialog'))returnBrief=true;
- const fresh=m.hidden;if(fresh)holdFocus();$('app').inert=true;m.hidden=false;
+ const fresh=m.hidden;if(fresh)holdFocus();$('app').inert=true;m.hidden=false;document.body.classList.add('covered');
  m.innerHTML='<div class="dialog '+cls+(cls.includes('dk-dialog')?'':' sh-sheet'+(fresh?' sh-in':''))+'" role="dialog" aria-modal="true" aria-labelledby="modal-title">'+(close?'<button class="close" data-action="close" aria-label="Close">×</button>':'')+markup+'</div>';
  let heading=m.querySelector('h2');if(heading)heading.id='modal-title';
  m.querySelector('button:not(.sc-row),input')?.focus({preventScroll:true});
 }
 function closeModal(){
  leaveRecords();
- let m=$('modal');m.hidden=true;m.innerHTML='';$('app').inert=false;giveFocusBack();music.pause(false);returnBrief=backToResult=false;
+ let m=$('modal');m.hidden=true;m.innerHTML='';$('app').inert=false;document.body.classList.remove('covered');giveFocusBack();music.pause(false);returnBrief=backToResult=false;
 }
 function dismiss(){
  if($('modal').querySelector('.brief-dialog')){startBoard();return}
@@ -1727,7 +1754,7 @@ function showResult(){
  if(!win){
   const taunt=s.boss==null?null:lossTalk(s);
   modal(lossSheet({title:'Out of moves'+(campaign||replay?toughStamp(s.level,true):''),left:describeGoals(s).filter(g=>remaining(g)>0).map(g=>({art:goalArt(s,g),n:remaining(g),label:g.kind==='boss'?'HP':counted(g.label,remaining(g))})),mate:sceneOf(s)?bossFigure(24,'smug','portrait'):taunt?bossFigure(bossFor(s).sprite,taunt.mood,'portrait'):mate,
-   line:lossWords(save,s,sceneOf(s)?.lose||taunt?.line),streak:streakNote(save,s),notes:caseLine(save,s,'short')+lossHelp(save,s),aid:save.mode==='journey'?assistance(save,s):'',more:day||!trial&&price===null?null:{label:'Keep going: +5 moves · '+(trial?'Free':price+' coins'),disabled:!trial&&save.coins<price},map}),false,'dk-dialog sheet');
+   line:lossWords(save,s,sceneOf(s)?.lose||taunt?.line),streak:streakNote(save,s),notes:caseLine(save,s,'short')+lossHelp(save,s)+(trial||day?'':bring.row(s)),aid:save.mode==='journey'?assistance(save,s):'',more:day||!trial&&price===null?null:{label:'Keep going: +5 moves · '+(trial?'Free':price+' coins'),disabled:!trial&&save.coins<price},map}),false,'dk-dialog sheet');
   return;
  }
  if(campaign&&s.boss!==null){
@@ -1736,7 +1763,7 @@ function showResult(){
    story:s.first?'':summary,score:caseLine(save,s)+'<div class="sc-beside">'+scoreSlip(s)+(s.first?ballRow(save,had):'')+'</div>',loot:goodies.filter(x=>!hire||!x.startsWith(hire.name)),
    // The world's own page comes next, and Payday starts from there. Nothing here needs choosing.
    payday:null,stamp:null,
-   main:{action:'next',label:worldDue(save)>=0?'See the picture':stopName(nextStop(save))},map:{action:'map',label:'Map'},room:worldStyle(page),after:sceneOf(s)?epilogue(sceneOf(s)):''}),false,'dk-dialog full');
+   main:{action:'next',label:worldDue(save)>=0?'See the picture':stopName(nextStop(save))},map:{action:'map',label:'Map'},room:worldStyle(page),after:sceneOf(s)?epilogue(sceneOf(s)):''}),false,'dk-dialog full');cocoa.result($('modal'),s);
   return;
  }
  // A side stage that comes next can be passed by right here.
@@ -1744,7 +1771,7 @@ function showResult(){
  const again=day||s.lab||replay,plainLine=summary==='One more piece of the office restored.';
  modal(winSheet({title:trial?'Practice, filed.':day?'Hot off the press!':replay&&s.personalBest?'New best!':'Level '+s.level+', filed.',stars,coin:earned,mate,line:plainLine&&(caseLine(save,s,true)||campaign&&s.first&&nextLine(save))||summary,loot:goodies,notes:(plainLine?'':caseLine(save,s))+scoreSlip(s)+(campaign&&s.first?ballRow(save,had):''),
   main:{action:again?'retry':'next',label:again?'Play again':s.custom?'Another seed':campaign?stopName(nextStop(save)):'Level '+(s.level+1)},map,picture:campaign&&s.first?picture(save,s):''}),false,'dk-dialog sheet');
- $('modal').querySelector('.win .dk-go')?.insertAdjacentHTML('beforebegin',passButton(passFor(save,s)));
+ $('modal').querySelector('.win .dk-go')?.insertAdjacentHTML('beforebegin',passButton(passFor(save,s)));if(campaign)cocoa.result($('modal'),s);
  if(bossMotion()&&earned)countUp($('modal').querySelector('[data-count]'));
 }
 // Everyday and boss results have their own paper confetti.
@@ -1881,6 +1908,7 @@ document.addEventListener('click',e=>{let b=e.target.closest('[data-action]');if
   return
  }
  if(retired(save,b.dataset)){navigate('events');return}
+ if(cocoa.act(a)||bring.act(a,b.dataset))return;
  const closed=closedFeature(save,b.dataset);
  if(closed){modal(laterCard(save,closed,creature,worldStyle(regionNum(save.highest)-1)),false,'dk-dialog');return}
  daybook?.tap(b.dataset,save.highest>1);
@@ -1987,17 +2015,6 @@ document.addEventListener('click',e=>{let b=e.target.closest('[data-action]');if
   case 'add-floor':if(addFloor(save)){persist();redrawShop();openWare('tower');sound('win');buzz(15)}break;
   case 'buy-helper':if(buyHelper(save,b.dataset.id)){persist();redrawShop();sound('goal');buzz(15)}break;
   case 'buy-kit':if(buyKit(save)){persist();redrawShop();sound('goal');buzz(15);toast('+1 Scissors, Crosscut and Confetti')}break;
-  case 'head-start':{
-   const spots=headStart(save,state());if(!spots){toast('No room for it on this board. Yours to keep.');break}
-   persist();renderBoard(state());updateBoost();b.closest('.hp-offer')?.remove();sound('goal');buzz(15);
-   for(const i of spots)$('board').querySelector('[data-i="'+i+'"]')?.classList.add('gifted');
-   toast('Head start! A Rocket and a Popper are on the board.');break
-  }
-  case 'head-retry':{
-   const l=state().level,mode=save.mode;if(state().status!=='lost')break;
-   begin(l,mode,state().variant);if(canStart(save,state())&&headStart(save,state())){persist();renderBoard(state());updateBoost();$('modal').querySelector('.hp-offer')?.remove()}
-   break
-  }
   case 'save-streak':if(rescueStreak(save,state())){persist();showResult();sound('win');buzz(20);toast('Streak saved. '+save.streak+' wins and counting.')}break;
   case 'more-moves':{
    const s=state(),price=offersMoves(save,s);if(price===null)break;
@@ -2064,7 +2081,10 @@ document.addEventListener('click',e=>{let b=e.target.closest('[data-action]');if
   case 'hints':save.settings.hints=save.settings.hints===false;persist();settings('hints');break;
   case 'jump':openJump();break;
   case 'goals':showGoals();break;
-  case 'start-board':startBoard();break;
+  case 'start-board':startBoard();
+   // The banner covers the desk. A tap on Bring along underneath still counts.
+   if(b.matches('.dk-call')&&$('modal').hidden&&document.elementsFromPoint(e.clientX,e.clientY).some(x=>x.matches('.br-chip')))bring.act('bring');
+   break;
   case 'mute':setMuted();break;
   case 'unmute':setMuted();settings();break;
   case 'sound-pick':pickSound(b,save.settings,music,persist);break;
@@ -2336,7 +2356,9 @@ async function installOffline(){
 }
 if(supportsOffline){
  navigator.serviceWorker.addEventListener('controllerchange',()=>{updateWaiting=false;checkOffline()});
- installOffline();
+ // The offline copy is twelve megabytes. Let the screen and its pictures have the line first.
+ const later=()=>setTimeout(installOffline,4000);
+ if(document.readyState==='complete')later();else window.addEventListener('load',later,{once:true});
 }else offlineError=window.isSecureContext?'This browser does not support offline play. Open the game directly in Chrome or Safari.':'Offline play requires a secure connection. Open the HTTPS game link.';
 
 function playBonus(n,trial,restart=false){

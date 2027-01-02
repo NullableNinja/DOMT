@@ -5,7 +5,7 @@ import {ordinary,hasUpgrade,movePrice} from './spend.mjs';
 import {isOpen} from './schedule.mjs';
 import {coinArt} from './cashart.mjs';
 import {ballRow,keepRow,caughtRow,litTiles} from './ball.mjs';
-import {placePowers,restoreStreak} from './ladder.mjs';
+import {restoreStreak} from './ladder.mjs';
 import {helperArt} from './treasures.mjs';
 
 const find=id=>HELPERS.find(h=>h.id===id);
@@ -30,19 +30,6 @@ export function buyKit(s){
  if(!(s.coins>=KIT.cost))return false;
  s.coins-=KIT.cost;for(const k of KIT.tools)s.boosts[k]++;
  return true;
-}
-
-/* ---- Head start ---- */
-// Before the first move of an everyday level, once per board. With the one power a streak can
-// bring, a board never starts with more than three of them.
-export const canStart=(s,b)=>!!b&&ordinary(s,b)&&b.status==='playing'&&!b.turn&&!b.headStart&&inDesk(s,'start')>0;
-export function headStart(s,b){
- if(!canStart(s,b))return null;
- const spots=placePowers(b,['row','bomb']);
- if(!spots)return null;
- spend(s,'start');
- b.headStart=true;
- return spots;
 }
 
 /* ---- Streak saver ---- */
@@ -76,13 +63,6 @@ export function vend(s,week=weekNow()){
 /* ---- Buttons ---- */
 const cost=(s,id)=>inDesk(s,id)>0?'<em>×'+inDesk(s,id)+'</em>':'<em class="buy">'+coinArt()+find(id).cost+'</em>';
 const offer=(s,id,action,title,text)=>'<button class="hp-offer" data-action="'+action+'">'+helperArt(id)+'<span><b>'+title+'</b><small>'+text+'</small></span>'+cost(s,id)+'</button>';
-// In the tray, in the corner the extra moves use later in the level.
-export const startChip=(s,b,busy)=>canStart(s,b)?'<button class="dk-more hp-chip" data-action="head-start" aria-label="Use a Head start. '+inDesk(s,'start')+' left" '+(busy?'disabled':'')+'>'+helperArt('start')+'<small>×'+inDesk(s,'start')+'</small></button>':'';
-// On a level card, above Play.
-export function offerStart(root,s,b){
- if(!canStart(s,b)||root.querySelector('.hp-offer'))return;
- root.querySelector('.dk-card .dk-go')?.insertAdjacentHTML('beforebegin',offer(s,'start','head-start','Head start','Add a Rocket and a Popper'));
-}
 // On a loss sheet: the streak comes first, then the next try. One streak message at a time.
 // Going on for coins keeps the streak too, so the saver is offered when it is already in the
 // desk, when it is the cheaper way, or when going on is out of reach.
@@ -95,5 +75,4 @@ function streakHelp(s,b){
 }
 // The quiet line near the top of the sheet: the streak is still there to keep.
 export const streakNote=(s,b)=>s.mode==='journey'&&b.lostStreak&&!streakHelp(s,b)?keepRow(s,b):'';
-export const lossHelp=(s,b)=>(s.mode==='journey'?streakHelp(s,b):'')+
- (ordinary(s,b)&&inDesk(s,'start')>0?offer(s,'start','head-retry','Retry with a Head start','Starts with a Rocket and a Popper'):'');
+export const lossHelp=(s,b)=>s.mode==='journey'?streakHelp(s,b):'';

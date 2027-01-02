@@ -12,6 +12,8 @@ function startPortable(assets){
  }
  function asset(path){
   if(urls.has(path))return urls.get(path);
+  // A picture that was not packed must never stop the game. Callers have a stand-in.
+  if(path.endsWith('.webp')&&!Object.hasOwn(assets,path))return '';
   const type={mp3:'audio/mpeg',svg:'image/svg+xml',webp:'image/webp',png:'image/png',woff2:'font/woff2'}[path.split('.').pop()];
   return object(path,new Blob([bytes(path)],{type}))
  }
