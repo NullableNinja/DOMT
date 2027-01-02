@@ -1,4 +1,4 @@
-# Star gems and the scrapbook
+# Star gems, the scrapbook and the grown-ups' corner
 
 ## Star gems
 
@@ -12,6 +12,19 @@ Every 10 stars are 5 Folded Gems. They are worked out from the stars in the save
 ## Scrapbook
 
 A heart on the win sheet and on a finished level's sheet, from level 11, when HQ opens. Up to 200, newest first. `scrapCard()` in `scrapbook.mjs` draws one card from plain values and knows nothing about the campaign, so own levels can use it with their own picture, button and heart.
+
+## Grown-ups' corner
+
+Settings, behind a multiplication (6 to 9 times 12 to 19, a new one after a wrong answer).
+
+- **Play time a day:** off, or 15, 30, 45, 60, 90 minutes. Only time with the game in front and a touch in the last two minutes counts. Nothing is counted while it is off.
+- **The reminder** comes before a new board, or on the map after one. Never on a board that has begun, and a half played one can always be finished. Two equal buttons. Ten more minutes count from the tap.
+- **After Stop for today** the map is quiet: no cards, no news. Play brings the reminder again.
+- **Ask a grown-up to go on** puts the sum before the ten minutes. Without it this is a reminder and no lock.
+- **Lock Reset progress** puts the sum before "Start over?". Importing a save and the recovery copies are not locked; both keep a copy of the current game.
+- **The clock:** time is measured by a clock nobody can set. The day is the local day. Days that turn out not to have come yet are added to today, so turning the clock forward and back wins nothing. Somebody who leaves it a day ahead does get a fresh day.
+
+Rules: `playtime.mjs`. Screens: `corner.mjs`, `corner.css`. It lives in `localStorage` under `unfolded-playtime-v1`, outside the save. `keyFor(profile)` is the only place with that name: with profiles, pass the profile to `createPlaytime({key:keyFor(id)})`.
 
 ## Save fields and the way back
 
