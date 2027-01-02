@@ -111,7 +111,7 @@ Each has a **habit** that changes nothing about the board. Names were checked ag
 | Pet | Look and character | Habit | Gems | Or earn it |
 | --- | --- | --- | ---: | --- |
 | **Crumple** · Rare | Hedgehog of rejected drafts. Relentlessly hopeful | Smooths out an old joke after a win | 200 | Clear 5,000 pieces |
-| **Tack** · Rare | Gecko of sticky notes. Very attached | Walks around the board's frame | 200 | Make 400 powers |
+| **Tack** · Rare | Gecko of sticky notes. Very attached | Walks around the edge of the board | 200 | Make 400 powers |
 | **Inkling** · Rare | Baby octopus of spilled ink. Helps, sadly | Leaves a tiny print on the win slip | 200 | Finish 10 courier trips |
 | **Snippet** · Rare | Duckling of paper offcuts. Thinks Pip is its mother | Follows Pip on the map | 200 | Finish 4 weekly stories |
 | **Quire** · Legendary | Stag of writing paper, antlers full of bookmarks. Solemn | Recalls a page you have read | 400 | Beat 25 bosses |
@@ -123,7 +123,7 @@ Each has a **habit** that changes nothing about the board. Names were checked ag
 | **Greg** · Absurd | Kraken living in one coffee mug. Just here for the break room | A tentacle stamps the win slip | 900 | Earn 1,500 stars |
 | **The Nine-Thirty** · Absurd | One meeting with three heads: agenda, snacks, on mute | The heads vote on your win. Always two to one | 900 | Own any 10 other pets |
 
-Show all 12 from the start. You always choose which one. No eggs, draws, duplicates or "only today". Start with **Crumple, Snippet, Vellum and Greg**: two easy to earn, two to dream about.
+Show all 12 from the start. You always choose which one. No eggs, draws, duplicates or "only today". Built so far: **Crumple, Snippet, Tack, Inkling and Greg**. Vellum waits on the folding table until there is a drawing.
 
 ## 3. A different one for every friend
 
@@ -289,7 +289,7 @@ About 12,500 monthly app players clear $500 in the middle case. Generous earning
 | --- | --- | --- |
 | **Now 1** | Crumple: face separate from job, and the recolouring test | Yes |
 | **Now 2** | Gems worked out from progress, the pet page, Snippet | Yes. Milestones matter after the office is finished |
-| **Now 3** | Vellum and Greg, then two pets at a time | Yes |
+| **Now 3** | Built: Tack, Inkling and Greg. Next: Vellum, then two pets at a time | Yes |
 | **Now 4** | Gem prices beside coin prices, and the limits per board | Yes |
 | **At 10,000 stable levels** | Apps, ratings and legal review. Then the wallet and its tests | Apps yes, wallet no |
 | **App launch** | Free, gems still earned only. Watch for a month | Yes |

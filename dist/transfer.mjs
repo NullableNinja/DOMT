@@ -13,6 +13,7 @@ import {rivalOpen} from './rival.mjs';
 import {sceneKey} from './redline-story.mjs';
 import {mixes,ownsPrint,secretAt} from './overtime.mjs';
 import {init,BADGES,CHAPTERS,dailyConfig} from './progress.mjs';
+import {isFile} from './today-file.mjs';
 import {COMP,BOSSES,EQUIPMENT} from './office.mjs';
 import {SHIFTS,countFor} from './shifts.mjs';
 import {isMarked,isPress,validMarks} from './rulebook.mjs';
@@ -159,7 +160,8 @@ function board(b,mode){
   const c=b.concept;
   assert(b.boss===null&&b.level>=1001&&b.level<=10000&&b.goals.length===1&&b.goals[0].kind==='concept');
   // The Print Shop brings the mail rules back on its seventh cases.
-  if(isMarked(b))assert(b.level>(isPress(b)?3000:2000)&&b.level<=4000&&validMarks(b));
+  // The long file's varied goals use the mail rules too.
+  if(isMarked(b))assert((isPress(b)?b.level>3000&&b.level<=4000:b.level>2000)&&validMarks(b));
   else{
    shape(c,'id spots inks single');oneOf(c.id,['clips','ticket','blot','pin']);bool(c.single);
    array(c.spots,5);c.spots.forEach(i=>{cell(i);assert(b.mask[i])});
@@ -224,13 +226,14 @@ function validate(s){
  shape(s.days,'last run best');int(s.days.last,-2,1000000);int(s.days.run);int(s.days.best);
  if(s.day){
   const d=s.day;
-  shape(d,'id board variant attempts best won claimed pieces made combo wins paired fired stamped');
+  shape(d,'id board variant spare attempts best won claimed pieces made combo wins paired fired stamped');
   int(d.id,1,1000000);int(d.board,1,300);int(d.variant,0,0xffffffff);
   for(const key of ['attempts','best','pieces','made','combo','wins','paired','fired'])int(d[key]);
   bool(d.won);bool(d.stamped);array(d.claimed,5);
   d.claimed.forEach(k=>oneOf(k,['pieces','made','fired','wins','combo']));
-  const {subject,bonus}=dailyConfig(d.id);
-  Object.assign(d,{subject,bonus});
+  if('spare' in d)int(d.spare,0,99);
+  // Only a puzzle from before Today's File has words of its own.
+  if(!isFile(d,d.id)){const {subject,bonus}=dailyConfig(d.id);Object.assign(d,{subject,bonus})}
  }
  for(const mode of modes)if(mode in s)board(s[mode],mode);
  if(s.journey)assert(s.journey.level<=s.highest);

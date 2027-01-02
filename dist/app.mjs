@@ -1,22 +1,26 @@
-import {readPass,passFor,passBoard,passTitle,passButton,passOffer,passResult,sendPass} from './pass.mjs';
+import {readPass,passFor,passBoard,passTitle,passButton,passOffer,passResult,sendPass,tooEarly} from './pass.mjs';
+import {FILE_FOLDS,isFile,fileName,oldCase} from './today-file.mjs';
+import {fileWin} from './today-card.mjs';
 import {lossTalk} from './boss-talk.mjs';
 import {lossWords} from './loss-tip.mjs';
 import {toughPay,toughStamp,stampCard} from './tough.mjs';
 import {createToasts} from './toasts.mjs';
-import {installLink,installSheet,promptInstall,requestPersistence} from './install.mjs';
+import {iosTab,installLink,installSheet,promptInstall,requestPersistence} from './install.mjs';
 import {prepBenefits,openCase,closeCase,collectBenefits,benefitSample,assistTier,hasDie} from './benefits.mjs';
 import {benefitsPage,assistance,demoReceipt,routes} from './benefits-ui.mjs';
 import {staffRoom,staffCard} from './staffroom.mjs';
 import {dressedPip,wear,staffAction,resetStaffDemo,tickStaff} from './staffbenefits.mjs';
 import {weekAction,weekIntro,weekHUD,weekMeta,weekAnnouncement,weekResult,afterWeekMove,trackWeek,fileWeek} from './weekend.mjs';
-import {prepEvents,finishLevel,collect,eventsReady,gamePays,gameCoins,GAME_PRIZES,finishGame,newsDue} from './events.mjs';
+import {retired,closeDoors} from './retired.mjs';
+import {goalSlip} from './daygoals-ui.mjs';
+import {prepEvents,finishLevel,gamePays,gameCoins,GAME_PRIZES,finishGame,newsDue} from './events.mjs';
 import {eventsPage} from './events-ui.mjs';
 import {mountGame,GAMES} from './minigames.mjs';
 import {createSync} from './cloud.mjs';
 import {cloudScreen,codeScreen,safeCard,syncLabel} from './records.mjs';
 import {VERSION,HOME,makeCode,cleanCode,showCode,codeExchange,codeStore,eraseCode,createStats} from './online.mjs';
 import {prepPets,countWin,takeOff} from './pets.mjs';
-import {petsPage,petPage,petAction,petMate,petName,petAfter,mapTrail} from './pets-ui.mjs';
+import {petsPage,petPage,petAction,petMate,petName,petAfter,mapTrail,boardWalk} from './pets-ui.mjs';
 import {earned as gemsEarned,gemMoment} from './gems.mjs';
 import {ICON,playDesk,tool,tally,openingCall,openingCard,bossCard,playDemo,winSheet,lossSheet,bossWin} from './desk.mjs';
 import {homeView,firstDays} from './home.mjs';
@@ -31,7 +35,7 @@ import {labelFor,showLabel,clearLabel,quietKey,QUIET} from './labels.mjs';
 import {observeStages,playStage} from './theater.mjs';
 import {studio,renovate,resetStudio} from './renovate.mjs';
 import {prepareExtras,availableSecrets,stampSecret,collectMixes,printIds,pinPrint,pinnedPrint,theaterSample,printsPage,printDetails,mailPage,letterPage} from './overtime.mjs';
-import {sceneOf,sceneToShow,markScene,lastTime,sceneCard,playScene,epilogue,redlineFile} from './redline-story.mjs';
+import {sceneOf,sceneToShow,markScene,lastTime,sceneCard,talkCard,sceneById,playScene,epilogue,redlineFile} from './redline-story.mjs';
 import {rivalInfo,rivalOpen,rivalWon,rivalBoard,afterRivalMove,fileRival,rivalMenu,rivalIntro,rivalHUD,rivalMeta,rivalAnnouncement,rivalResult} from './rival.mjs';
 import {createVault} from './safekeep.mjs';
 import {storyScroll,latestLeaf,bookSample,shelf} from './folio.mjs';
@@ -42,17 +46,18 @@ import {repairNote} from './repairs.mjs';
 import {nextLine} from './next-line.mjs';
 import {stampsFor,landStamp,keepStamp,clearStamp,closeCall,HOLD} from './last-stamp.mjs';
 import {LIMIT,pace,openTotal,setTotal,closeTotal} from './spare-show.mjs';
+import {createBookmark,placeMark,placeSays,askCard} from './bookmark.mjs';
 import {dealLadder,dropStep,caughtAt,straightWins,popStart} from './ladder.mjs';
 import {ballButton,ballRow,aboutBall,litTiles} from './ball.mjs';
-import {albumPage,setPage,setTop,parseSet,itemTarget,itemCard,claimSet,ownedItems,queueFinds,nextFind,dropFind,foundCard} from './collect.mjs';
+import {albumPage,setPage,setTop,parseSet,itemTarget,itemCard,claimSet,ownedItems,queueFinds,nextFind,dropFind,foundCard,queueKept,newPortraits} from './collect.mjs';
 import {MOVE_PACK,movePrice,offersMoves,buyMoves,buy,use,using,paperOf,ownMoves,floors,addFloor,saveFor} from './spend.mjs';
 import {findGood} from './catalog.mjs';
 import {wareCard,towerCard} from './wares.mjs';
 import {shopPage,thanks,visit,unseen,look} from './shopfront.mjs';
-import {buyHelper,buyKit,headStart,canStart,rescueStreak,excuseDay,vend,startChip,offerStart,lossHelp,streakNote} from './helpers.mjs';
+import {buyHelper,buyKit,headStart,canStart,rescueStreak,refundSlips,vend,startChip,offerStart,lossHelp,streakNote} from './helpers.mjs';
 import {setEffect,celebrate,playPreviews} from './looks.mjs';
 import {deskTreasure} from './treasures.mjs';
-import {paydayDesk,paydayIntro,paydayReceipt,shopContent} from './counter.mjs';
+import {paydayIntro,paydayReceipt,shopContent} from './counter.mjs';
 import {concepts,afterConceptMove,conceptHint,conceptStatus,conceptMarks,conceptLabel} from './futures.mjs';
 import {isMarked,markWindow,markSpoken,markIcon,markStrip} from './rulebook.mjs';
 import {planView} from './roadmap.mjs';
@@ -78,13 +83,15 @@ import {paperLife} from './paper-life.mjs';
 import {prepBoard} from './progress.mjs';
 import {playFold} from './effects.mjs';
 import {COLORS,OBSTACLES,POWERS,BOSSES,REGIONS,makeLevel,move,legalMoves,suggest,ideas,bookFolds,foldMate,extendBoard,neighbors,isSolid,SHAPES,RECIPES,SHAPE_BY_ID,RECIPE_BY_ID,CAMPAIGN_LENGTH} from './engine.mjs';
-import {CHAPTERS,init,dayIndex,today,tasks,claim,starsFor,recordMove,finishBoard,GIFTS,MOVES,chaptersDone} from './progress.mjs';
-import {icon,worldStyle,pageLine,picture,journal,dailyView,storyPage} from './book.mjs';
-import {prepPath,nextStop,stopHere,skipStop,worldDue,worldSeen,finishesFloor} from './stops.mjs';
+import {CHAPTERS,init,dayIndex,today,starsFor,recordMove,finishBoard,GIFTS,MOVES,chaptersDone} from './progress.mjs';
+import {icon,worldStyle,pageLine,picture,journal,storyPage} from './book.mjs';
+import {prepPath,nextStop,stopHere,skipStop,worldDue,worldSeen,finishesFloor,paydayWorld} from './stops.mjs';
+import {paydayCall} from './side-stage.mjs';
 import {worldScreen} from './world.mjs';
 import {collectCoins,hasCoins} from './coins.mjs';
 import {collectItems,caseNews,caseNewsSeen} from './caseweek.mjs';
-import {pieceItem,pieceLabel,caseNote,caseCounter,bumpCounter,caseLine,caseNewsCard} from './caseweek-ui.mjs';
+import {openPages,readPages,readPage} from './pages.mjs';
+import {pieceItem,pieceLabel,caseNote,caseCounter,bumpCounter,caseLine,pageTold,backPage,caseNewsCard} from './caseweek-ui.mjs';
 import {bossArt,hudPose,wasHit,flinch,strike,rage,clearBoss,load as loadBoss} from './boss-art.mjs';
 import {praise,showPraise,popPoints,rollScore,scoreSlip} from './points.mjs';
 import {playPowers,playFrame,comboName} from './effects.mjs';
@@ -100,6 +107,7 @@ const online=!cloudEnabled&&location.hostname===HOME&&!window.DOMTFiles;
 const codes=online?codeStore(KEY):null;
 const stats=online&&!navigator.webdriver?createStats({key:KEY,quiet:navigator.globalPrivacyControl===true||navigator.doNotTrack==='1'}):null;
 const daybook=stats?createTally({key:KEY,stats,today:dayIndex}):null;
+const keptPlace=createBookmark({key:KEY,today:dayIndex,asked:!!codes?.asked});keptPlace.open();
 let codeEntry=false,codeNote='';
 const syncScreen=v=>codes?codeScreen(v,save,reviewChoice,{code:codes.get()&&showCode(codes.get()),entry:codeEntry,note:codeNote}):cloudScreen(v,save,reviewChoice);
 const defaults=()=>({coins:180,highest:1,stars:{},streak:0,companions:{0:1},equipped:0,boosts:{cut:3,cross:3,prism:2},settings:{theme:'dark',music:true,sound:true,muted:false,musicVolume:40,soundVolume:72,motion:!window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches,haptic:true,training:true},mode:'journey',journey:null,trial:null});
@@ -259,7 +267,7 @@ const symbols={
 };
 function symbol(id){return '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="'+(id==='pause'?5:2.7)+'"><path d="'+symbols[id]+'"/></svg>'}
 function shuffleControl(s){
- if(s.lab||s.custom||s.combinationDemo||s.shift||s.bonus||s.lesson||s.day!=null||s.status!=='playing')return '';
+ if(s.lab||s.custom||s.combinationDemo||s.shift||s.bonus||s.lesson||s.day!=null||s.pass?.startsWith('#file/t')||s.status!=='playing')return '';
  const locked=s.opening||s.followUp!=null;
  return '<button class="shuffle" data-action="shuffle" '+(busy||!canShuffle(s)?'disabled':'')+' aria-label="'+(s.shuffleUsed?'Shuffle used':locked?'Shuffle opens after the guided move':'Shuffle once for free')+'">'+symbol('shuffle')+(s.shuffleUsed?'Used':'Shuffle'+(locked?'':' · 1'))+'</button>';
 }
@@ -416,10 +424,17 @@ function openSet(key){
  if(p.id==='stamps'){volume=p.v;navigate('album');return}
  setId=p.key;navigate('set');
 }
-function openPaydays(){modal(paydayDesk(save),true,'counter-dialog')}
+// Every room stands on the map, so anything that asks for Payday goes to the newest one waiting.
+function openPaydays(){
+ const w=paydayWorld(save);
+ if(w>=0)aimAt(w);
+ headHome();toast(w<0?'Every Payday is paid. Beat the next boss for another.':'Tap Payday to play it.');
+}
 function launchPayday(n){
- if(!Number.isSafeInteger(n)||!(n===-1||n>0&&save.stars[n*10])||save.paydays[n]!=null)return openPaydays();
- if(save.payday?.status==='playing'&&save.payday.payday!==n&&save.payday.turn)return openPaydays();
+ if(!Number.isSafeInteger(n)||!(n===-1||n>0&&save.stars[n*10]))return openPaydays();
+ if(save.paydays[n]!=null){toast('This Payday paid '+save.paydays[n]+' coins.');return}
+ // Only one room can be half played. It goes first.
+ if(save.payday?.status==='playing'&&save.payday.payday!==n&&save.payday.turn){n=save.payday.payday;toast('First finish '+paydayInfo(n).name+'.')}
  if(save.payday?.payday!==n||save.payday.status!=='playing')save.payday=paydayBoard(n);
  save.mode='payday';openBoard()
 }
@@ -501,7 +516,7 @@ function begin(l,mode='journey',variant=0,options=null,assist=false){
  let b=makeLevel(l,variant,options||{});
  if(options){b.custom=true;b.labConfig=options}
  b.partner=save.equipped;b.charge=0;b.uses=0;
- if(mode==='challenge'){b.day=today(save).id;save.day.attempts++}
+ if(mode==='challenge'){b.partner=0;b.day=today(save).id;save.day.attempts++}
  else prepBoard(save,b);
  openCase(save,b,assist);
  b.initialMoves=b.moves;save[mode]=b;openBoard();
@@ -520,8 +535,10 @@ function playLevel(l){
   save.mode=mode;tab='play';closeModal();render();showResult();
  }else begin(l,mode);
 }
+// Today's File. `versus` is a friend's link to this same file, until the tab is closed.
+let versus='';
 function daily(retry=false){
- const d=today(save);
+ const d=today(save);if(retry&&versus&&readPass(versus).day!==d.id)versus='';
  if(!retry&&save.challenge?.day===d.id&&save.challenge.status==='playing'){save.mode='challenge';openBoard()}
  else begin(d.board,'challenge',d.variant);
 }
@@ -534,8 +551,8 @@ function levelCard(l){
 function offerIntro(then=null){
  const free=$('modal').hidden||then,f=free?dueIntro(save):null,story=free&&!f&&caseNews(save),news=story||free&&!f&&newsDue(save),room=worldStyle(regionNum(save.highest)-1);
  if(!f&&!news||levelCard(save.highest))return false;
- const card=story?caseNewsCard(save,room):news?newsCard(creature,room):introCard(save,f,creature,room);
- if(story)caseNewsSeen(save);else if(news)save.events.met=true;else{introduce(save,f.id);prepEvents(save);if(f.id==='streak')dealLadder(save,save.journey)}
+ const card=story?caseNewsCard(save,room):news?newsCard(creature,room,newPortraits(save)):introCard(save,f,creature,room);
+ if(story)caseNewsSeen(save);else if(news)save.events.met=2;else{introduce(save,f.id);prepEvents(save);queueKept(save,f.id);if(f.id==='streak')dealLadder(save,save.journey)}
  persist();render();afterIntro=then;
  modal(card,false,'dk-dialog');sound('turn');
  return true;
@@ -543,7 +560,7 @@ function offerIntro(then=null){
 /* ---- The way from one stop to the next. The order lives in stops.mjs. ---- */
 // World complete. It is marked as seen when its button is pressed, so closing the
 // app in the middle shows it once more and nothing else is lost.
-// It always leads to the map, where the next floor unfolds.
+// It leads to Payday right away, or to the map, where the next floor unfolds.
 function offerWorld(then=null){
  const i=worldDue(save);
  if(i<0||!$('modal').hidden&&!then)return false;
@@ -551,7 +568,8 @@ function offerWorld(then=null){
  const gift=BOOST.findIndex(t=>t.id===won?.gift),hire=won?.unlocked;
  const gains=[hire!==undefined&&isOpen(save,'staff')?{art:creature(hire),text:COMP[hire].name+(save.companions[hire]>1?' · Rank '+save.companions[hire]:' joined you')}:null,
   gift>=0&&isOpen(save,'tools')?{art:icon(4+gift),text:'+1 '+BOOST[gift].name}:null,won?.reward?{art:coin,text:'+'+won.reward+' coins'}:null].filter(Boolean);
- modal(worldScreen(save,i,{gains}),false,'dk-dialog full world-dialog');
+ const x=nextStop(save);
+ modal(worldScreen(save,i,{gains,side:x.kind!=='level'&&x.after===(i+1)*10?x:null}),false,'dk-dialog full world-dialog');
  const root=$('modal').querySelector('.wc'),calm=!bossMotion();
  // Tapping the picture finishes the show at once.
  root.addEventListener('click',e=>{if(!e.target.closest('button'))root.classList.add('rush')});
@@ -563,6 +581,9 @@ function worldDone(){
  worldSeen(save);lastSeen=standing(save);persist();closeModal();headHome();
  // News waits until the floor is open.
  mapNow()?.settled(()=>{if(tab==='map'&&$('modal').hidden)offerNews()});
+}
+function worldStage(){
+ worldSeen(save);persist();closeModal();openStop();
 }
 // Everything between a finished stop and the next one, one thing at a time.
 function goOn(found=false){
@@ -582,10 +603,14 @@ function laterStop(){
  const p=save.payday;
  skipStop(save);
  if(save.mode==='payday'&&p?.status==='playing'&&!p.turn)save.payday=null;
- save.mode='journey';persist();closeModal();goOn();
+ save.mode='journey';persist();
+ // Turned down on the map or under a finished world. Pip walks on, and the level waits for a tap.
+ if($('modal').querySelector('.wc')){worldDone();return}
+ if(tab==='map'){headHome();return}
+ closeModal();goOn();
 }
 // Labels for the buttons that lead on. onPath is false for rooms opened from a menu.
-const stopName=x=>x.kind==='payday'?'Payday':x.kind==='bonus'?'Bonus case':'Level '+x.id;
+const stopName=x=>x.kind==='payday'?'Payday':x.kind==='bonus'?'Bonus':'Level '+x.id;
 const onPath=s=>{const x=stopHere(save);return !!x&&!s.previewBonus&&!s.testId&&(s.payday?x.kind==='payday':!!s.bonus&&x.kind==='bonus'&&x.id===s.bonus)};
 const waitsHere=s=>onPath(s)&&nextStop(save).kind!=='level';
 function introDone(){const then=afterIntro;afterIntro=null;closeModal();then?.()}
@@ -608,6 +633,10 @@ function leaveBoard(){
  if(kept)toast('Your board is saved.')
 }
 function offerSafe(){
+ if(codes&&iosTab()){
+  if(save.highest<4||codes.get()||cloud?.view().linked||!$('modal').hidden||!keptPlace.mayAsk())return;
+  keptPlace.asked();codes.ask();modal(askCard(save,navigator.userAgent),true,'sync-dialog');return
+ }
  if(!codes||codes.asked||save.highest<12||cloud?.view().linked||!$('modal').hidden)return;
  codes.ask();modal(safeCard(save),true,'sync-dialog')
 }
@@ -619,13 +648,13 @@ function homeNews(){
  offerNews()
 }
 function offerNews(){
- if(!offerWorld()&&!offerIntro()&&!document.querySelector('.hm-recap')&&!offerFind())offerSafe();
+ if(!offerWorld()&&!keptPlace.away&&!offerIntro()&&!document.querySelector('.hm-recap')&&!offerFind())offerSafe();
 }
 function navigate(next){
  tab=next;selected=booster=down=null;hints=[];closeModal();render();window.scrollTo(0,0)
 }
 function initialize(){
- init(save);today(save);prepareExtras(save);prepBenefits(save);prepSchedule(save);prepPath(save);eventNote=[prepEvents(save),vend(save)].filter(Boolean).join(' · ');prepPets(save);gemsHad=gemsEarned(save);
+ init(save);today(save);prepareExtras(save);prepBenefits(save);openPages(save);prepSchedule(save);prepPath(save);eventNote=[prepEvents(save),vend(save),refundSlips(save)].filter(Boolean).join(' · ');prepPets(save);gemsHad=gemsEarned(save);
  if(save.journey?.status==='playing'){
   if(save.streak>=10&&!save.stars[save.journey.level])save.journey.superConfetti=true;
   else delete save.journey.superConfetti;
@@ -673,7 +702,6 @@ function beginLab(pair=['plane','row'],technique=null){
  save.trial=s;selected=null;booster=null;hints=[];tab='play';persist();enterLevel();
 }
 let idleTimer;
-const flashable=()=>eventsReady(save)||isOpen(save,'daily')&&tasks(today(save)).some(([k,,m])=>save.day[k]>=m&&!save.day.claimed.includes(k));
 // The map and existing board UI communicate with the new desks through this
 // small adapter. See docs/employee-benefits-ui.md before moving UI surfaces.
 // Each screen goes back to the page that lists it. See places.mjs.
@@ -713,7 +741,7 @@ function benefitAction(data){
  }
  if(a==='eb-back'){
   const b=state();
-  return openBenefits(b.weekEvent||b.benefitDemo,b.weekEvent?!!b.practiceWeek:ebDemo)
+  return b.weekEvent?navigate('events'):openBenefits(b.benefitDemo,ebDemo)
  }
  if(a==='eb-aid'){
   const b=state();
@@ -746,7 +774,7 @@ function render(){
  clearTimeout(idleTimer);setAppearance();syncMusic();
  document.body.dataset.page=tab==='things'?'hq':tab;
  if(tab!=='map')mapNow()?.stop();
- document.body.classList.toggle('sh',!['map','play','daily','hq','companions','shifts','benefits','things'].includes(tab));
+ document.body.classList.toggle('sh',!['map','play','daily','hq','companions','benefits','things'].includes(tab));
  if(tab!=='map'){
   const home=document.querySelector('.brand');
   home.dataset.action='map';home.setAttribute('aria-label','Dept. of Matching Things home');
@@ -759,11 +787,11 @@ function render(){
   const closed=closedFeature(save,{action:t==='daily'?'events':b.dataset.action}),name=b.querySelector('span');
   b.classList.toggle('later',!!closed);b.querySelector('em')?.remove();b.removeAttribute('aria-label');
   if(closed){const when=opensText(save,closed.id);b.setAttribute('aria-label',name.textContent+'. '+when);name.insertAdjacentHTML('afterend','<em aria-hidden="true">'+when.replace('Opens at level','Level').replace('Opens soon','Soon')+'</em>')}
-  if(t==='daily')b.classList.toggle('has-gift',!closed&&flashable());
  });
  switch(tab){
  case 'benefits':renderBenefits();break;
- case 'events':$('main').innerHTML=eventsPage(save,creature);break;
+ case 'events':$('main').innerHTML=eventsPage(save,creature);readPages(save);break;
+ case 'issues':$('main').innerHTML=backPage(save,creature);break;
  case 'game':renderGame();break;
  case 'things':$('main').innerHTML=thingsPage(save,creature);break;
  case 'showtime':$('main').innerHTML=theaterSample(theaterId,creature);break;
@@ -776,7 +804,6 @@ function render(){
  case 'map':renderMap();break;
  case 'storybook':$('main').innerHTML=storyScroll(bookSave(),sampleBook,creature,bookVolume);break;
  case 'medals':case 'pictures':$('main').innerHTML=journal(save,tab==='medals');break;
- case 'daily':$('main').innerHTML=dailyView(save);break;
  case 'companions':renderCompanions();break;
  case 'pets':$('main').innerHTML=petsPage(save);break;
  case 'pet':$('main').innerHTML=petPage(save,creature);break;
@@ -803,7 +830,7 @@ function renderMap(){
  const wall=(save.extras.display?pinnedPrint(save,creature):'')+(save.pin?'<button class="desk-pin" data-action="album" aria-label="Pinned stamp">'+selectedStamp(save)+'</button>':'');
  const prize=using(save,'treasure'),calm=!bossMotion();
  document.body.classList.toggle('first-days',firstDays(save));
- $('main').innerHTML=homeView(save,creature,{clock:punchClock(save)});
+ $('main').innerHTML=homeView(save,creature,{clock:punchClock(save),mark:placeMark(save,keptPlace.away,creature)});
  const root=$('main').firstChild;if(!root)return;
  mountMap(root,save,{draw:creature,calm,mate:mapTrail(save)+dressedPip(save,creature),onWorld:w=>{mapPage=w;syncMusic()},
   extras:(wall?'<div class="hm-wall">'+wall+'</div>':'')+deskTreasure(prize,floors(save),prize==='tower'?'Paper tower':findGood('treasure',prize)?.name)});
@@ -813,7 +840,9 @@ function renderMap(){
  const news=recap(save,lastSeen);lastSeen=standing(save);
  if(!news||!$('modal').hidden)return;
  const moving=save.settings.motion&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
- showRecap($('main'),news);
+ showRecap($('main'),news,{next:keptPlace.next(save)});
+ // A new feature's card can take the recap away at once. Then the line waits for the next one.
+ setTimeout(()=>{if(document.querySelector('.hm-next'))keptPlace.said()},1200);
  if(moving)for(let k=0;k<Math.min(news.won,10);k++)setTimeout(()=>{if(tab==='map'&&document.querySelector('.hm-recap'))sound('goal')},450+k*220);
  recapTimer=setTimeout(closeRecap,9000);
 }
@@ -835,6 +864,8 @@ function foldButton(s){
 function allowTechnique(s,id){
  // A quiet start. Practice and special modes are free to experiment.
  if(s.testId&&s.practiceFold)return s.practiceFold===id;
+ // Everybody gets the same folds on a daily file, whatever they have met.
+ if(s.pass?.startsWith('#file/t')||s.day!=null&&isFile(s,s.day))return FILE_FOLDS.includes(id);
  return s.lab||s.custom||s.shift||s.bonus||s.day!=null||foldOpen(id,s.level,save.seen)
 }
 function toggleFold(){
@@ -901,10 +932,10 @@ function boosterButtons(){
 function renderPlay(){
  const s=state(),test=save.mode==='trial',day=save.mode==='challenge',replay=save.mode==='replay',chapter=regionNum(s.level);
  const race=s.rival?rivalInfo(s.rival):null;
- const title=s.weekEvent?s.weekName:s.benefitDemo&&s.combinationDemo?'Break the seals':race?race.name:s.payday?paydayInfo(s.payday).name:s.testId?tests.get(s.testId).name:s.bonus?bonusInfo(s.bonus).name:s.shift?shiftTitle(s):s.lesson?(POWERS[s.lesson]||OBSTACLES[s.lesson].name):day?'Case of the Day':s.pass?passTitle(s):levelTitle(s);
- const kicker=s.weekEvent?(s.practiceWeek?'Practice':s.weekEvent==='employee'?'Employee of the Week':'Redline’s Revenge'):race?(s.practiceRival?'Practice race':'Redline’s race'):s.testId?'Test room':s.payday?'Payday':day?'Daily edition':s.pass?'From a friend':s.shift?'Overtime':s.bonus?'Bonus case':s.lesson?'Training':test?'Practice':replay?'Replay':s.boss!==null?'Boss':'';
+ const title=s.weekEvent?s.weekName:s.benefitDemo&&s.combinationDemo?'Break the seals':race?race.name:s.payday?paydayInfo(s.payday).name:s.testId?tests.get(s.testId).name:s.bonus?bonusInfo(s.bonus).name:s.shift?shiftTitle(s):s.lesson?(POWERS[s.lesson]||OBSTACLES[s.lesson].name):day?isFile(s,s.day)?fileName(s.day):'Case of the Day':s.pass?passTitle(s):levelTitle(s);
+ const kicker=s.weekEvent?(s.practiceWeek?'Practice':s.weekEvent==='employee'?'Employee of the Week':'Redline’s Revenge'):race?(s.practiceRival?'Practice race':'Redline’s race'):s.testId?'Test room':s.payday?'Payday':day?isFile(s,s.day)?'Today’s File':'Daily edition':s.pass?'From a friend':s.shift?'Overtime':s.bonus?'Bonus stage':s.lesson?'Training':test?'Practice':replay?'Replay':s.boss!==null?'Boss':'';
  $('main').innerHTML=playDesk({title,kicker,room:worldStyle(chapter-1),playing:s.status==='playing',
-  board:'<div class="board-shell" id="boardShell"><div id="board" class="board" role="group" tabindex="-1" aria-label="Puzzle board, '+place.size(s)+'" aria-describedby="boardHelp"></div><p id="boardHelp" class="sr-only">'+BOARD_HELP+'</p><div id="overlay" class="board-overlay"></div></div>',
+  board:'<div class="board-shell" id="boardShell"><div id="board" class="board" role="group" tabindex="-1" aria-label="Puzzle board, '+place.size(s)+'" aria-describedby="boardHelp"></div><p id="boardHelp" class="sr-only">'+BOARD_HELP+'</p><div id="overlay" class="board-overlay"></div>'+boardWalk(save)+'</div>',
   extra:'<div class="dk-line"><span id="boardstatus"></span><span id="boardNote"></span>'+caseCounter(save,s)+purse(s)+'<span class="dk-score"><span>Score </span><b id="score">'+s.score.toLocaleString()+'</b></span></div>'+(s.testId?testBar(s):''),
   ball:save.mode==='journey'?ballButton(save):'',
   tools:deskTools()});
@@ -975,7 +1006,7 @@ function coach(s){
 }
 const GRAVITY_ICON={down:'↓',up:'↑',left:'←',right:'→'};
 function sprite(i,cls=''){return '<span class="tile-art '+cls+'" style="--sx:'+((i%4)*100/3)+'%;--sy:'+Math.floor(i/4)*50+'%" aria-hidden="true"></span>'}
-function terrainName(s){return s.bonus?'Bonus · World '+s.bonus:s.shift==='jam'?'Paper Jam':s.shift==='perfect'?'Clear the seals':scenarioName(s)}
+function terrainName(s){return s.bonus?'Bonus · After level '+(s.bonus*10+5):s.shift==='jam'?'Paper Jam':s.shift==='perfect'?'Clear the seals':scenarioName(s)}
 function featureLabel(s){
  if(s.shift==='jam')return 'Printer advances in '+(3-s.turn%3);
  if(s.gravity?.rotates)return 'Gravity '+GRAVITY_ICON[s.gravity.dir]+' · shifts in '+(3-s.turn%3);
@@ -1065,12 +1096,13 @@ function showGoals(initial=false){
  }
  if(state().payday){
   const active=state().status==='playing';
+  if(initial&&active&&!state().testId){callOut(state(),paydayCall(state()),true);return}
   modal(paydayIntro(state(),{later:active&&waitsHere(state())}),true,'counter-dialog'+(active?' brief-dialog':''));return
  }
  if(initial&&openLevel(state())){offerStart($('modal'),save,state());if(state().level)stampCard($('modal').hidden?$('main'):$('modal'),state().level,!!save.stars[state().level]);return}
  const s=state(),boss=s.boss!==null,advance=initial&&!s.introduced,trial=save.mode==='trial';
  const title=s.testId?tests.get(s.testId).name:s.bonus?bonusInfo(s.bonus).name:s.lesson?(POWERS[s.lesson]||OBSTACLES[s.lesson].name):s.shift?SHIFTS[s.shift].name:s.lab?'Power practice':boss?BOSSES[s.boss].name:scenarioName(s);
- const head=s.testId?'Test room':s.bonus?'Bonus · World '+s.bonus:s.lesson?'Training':s.shift?shiftTitle(s):save.mode==='challenge'?'Daily edition':s.custom?boardName(s):levelTitle(s);
+ const head=s.testId?'Test room':s.bonus?'Bonus · After level '+(s.bonus*10+5):s.lesson?'Training':s.shift?shiftTitle(s):save.mode==='challenge'?fileName(s.day):s.custom?boardName(s):levelTitle(s);
  const actionTest=s.testId&&(s.testId.startsWith('staff-')||s.testId.startsWith('tool-')||s.testId==='shuffle');
  const preview=s.lab||s.testId?[]:previews(s),goals=actionTest?[{kind:'action',text:tests.get(s.testId).name,detail:tests.get(s.testId).tip,total:1,done:s.shuffleUsed||s.status==='won'?1:0}]:s.testId&&s.practiceFold?[{kind:'fold',text:FOLDS[s.practiceFold].name,detail:'Choose a marked piece, then confirm its partner.',total:1,done:Number(!!s.foldUsed)}]:describeGoals(s);
  if(s.benefitDemo)preview.unshift(s.combinationDemo?'Swipe the two Confetti Bombs together. Find the starred piece and smash all three seals. Practice only.':'Practice copy · Your case and rewards are safe.');
@@ -1090,7 +1122,7 @@ function showGoals(initial=false){
  const duration=(!s.turn&&!s.lesson&&!s.lab&&!s.shift&&!s.bonus&&!s.custom&&!s.day&&PACE[s.level-1])?' · Est. '+(Math.round(PACE[s.level-1]/5)*5)+'s':'';
  const extra=s.testId?'':s.combinationDemo?combinationRule(s.pair):s.lesson?(s.followUp!=null?'Tap the marked power.':'Follow the marked swipe. Hold a tile to inspect it.'):s.practiceFold?FOLDS[s.practiceFold].rule:s.lab&&s.pair?.includes('plane')&&s.pair.some(p=>['row','col'].includes(p))?'Swipe the plane into the rocket. It will carry it to a target and fire down the best line.':s.opening?.pair?'Swipe the Rocket into the Popper. Their barrage cuts three rows and three columns.':s.opening&&save.settings.hints!==false?'Swipe the marked '+COLORS[s.tiles[s.opening.a].c]+' '+(s.opening.b-s.opening.a===1?'right':'down')+' to make a '+POWERS[s.opening.power]+'.':s.lab?'Swipe the two marked powers together. Practice has unlimited tools.':'';
  modal('<div class="brief"><div style="'+worldStyle(regionNum(s.level)-1)+'" class="brief-hero'+(boss?' guardian':'')+'"><div class="brief-title"><span class="cut-ribbon">'+head+'</span><h2>'+title+'</h2><div class="move-budget"><b>'+s.moves+'</b> move'+(s.moves===1?'':'s')+(s.turn?' left':'')+duration+'</div></div>'+creature(boss?BOSSES[s.boss].sprite:(s.partner||0),'brief-friend')+'</div>'+
- '<div class="mission-content">'+(boss&&!s.lab?'<blockquote>“'+bossFor(s).intro+'”</blockquote>':'')+(s.shift?'<p>'+SHIFTS[s.shift].rule+'</p>':'')+(save.mode==='challenge'?'<p>'+today(save).subject+'<br>'+save.day.bonus+'</p>':'')+'<h3 class="mission-caption">Level goals</h3><ul class="missions">'+goals.map(g=>goalRow(s,g)).join('')+'</ul>'+
+ '<div class="mission-content">'+(boss&&!s.lab?'<blockquote>“'+bossFor(s).intro+'”</blockquote>':'')+(s.shift?'<p>'+SHIFTS[s.shift].rule+'</p>':'')+(save.mode==='challenge'?'<p>'+(isFile(s,s.day)?'Everybody has this file today. No tools, one free fold.':save.day.bonus||'')+'</p>':'')+'<h3 class="mission-caption">Level goals</h3><ul class="missions">'+goals.map(g=>goalRow(s,g)).join('')+'</ul>'+
  (preview.length||extra?'<div class="brief-tips">'+[...preview,...(extra?[extra]:[])].map(x=>'<p>'+x+'</p>').join('')+'</div>':'')+
  (save.mode==='journey'&&save.streak>0&&isOpen(save,'streak')?ballRow(save,litTiles(save)):'')+trainingPreview(s,initial)+(actionTest?'':obstacleList(s))+'</div>'+
  '<div class="brief-actions"><button class="primary" data-action="'+(end?'result':'start-board')+'">'+(end?'Results':advance?(s.practiceFold?'Try '+FOLDS[s.practiceFold].name:s.lab?'Try the pair':boss?'Face '+BOSSES[s.boss].name:'Play'):'Back to puzzle')+'</button>'+(waitsHere(s)?'<button class="secondary" data-action="path-later">Maybe later</button>':'')+
@@ -1102,6 +1134,7 @@ function showGoals(initial=false){
 let opening={keys:new Set(),shown:null};
 function openLevel(s){
  opening={keys:new Set(encounterKeys(s)),shown:null};
+ if(s.bonus&&!s.testId&&save.mode==='bonus'&&s.status==='playing'){callOut(s,openingCall(s,describeGoals(s),goalArt,'<b>'+bonusInfo(s.bonus).name+'</b> '+bonusInfo(s.bonus).desc),true);return true}
  if(!s.pass&&!['journey','replay'].includes(save.mode)||s.custom||s.lab||s.lesson||s.shift||s.bonus||s.testId||s.status!=='playing')return false;
  const goals=describeGoals(s),order=sealFor(s),room=worldStyle(regionNum(s.level)-1),mate=mateArt(s.partner||0);
  const tips=order&&!save.mastery?.[s.level]?['<b>Optional gold seal</b> '+order.text+' and win. +20 coins.']:[];
@@ -1136,11 +1169,15 @@ function openLevel(s){
   return true;
  }
  opening.shown=s.level===1&&!s.pass?[...opening.keys]:[];
- const desk=$('main').querySelector('.dk');
- desk.insertAdjacentHTML('beforeend',openingCall(s,goals,goalArt,notes[0]||(s.concept?goals[0].detail:'')));
- const call=desk.querySelector('.dk-call');call.focus({preventScroll:true});
- setTimeout(()=>{if(call.isConnected&&$('modal').hidden&&state()===s)startBoard()},notes.length||s.concept?4200:2600);
+ callOut(s,openingCall(s,goals,goalArt,notes[0]||(s.concept?goals[0].detail:'')),notes.length||s.concept);
  return true;
+}
+// The goals cross the board for a moment, then play starts.
+function callOut(s,markup,slow){
+ const desk=$('main').querySelector('.dk');
+ desk.insertAdjacentHTML('beforeend',markup);
+ const call=desk.querySelector('.dk-call');call.focus({preventScroll:true});
+ setTimeout(()=>{if(call.isConnected&&$('modal').hidden&&state()===s)startBoard()},slow?4200:2600);
 }
 function trainingPreview(s,initial){
  if(!initial||s.lab||save.settings.training===false&&!s.lesson)return '';
@@ -1384,7 +1421,8 @@ async function attempt(a,b,tool=null){
  let s=state(),trial=save.mode==='trial',skill=tool==='skill',gift=GIFTS[s.partner||0];
  if((s.rival||s.weekEvent)&&(tool||book))return;
  if(s.payday&&(tool||book))return;
- if(save.mode==='challenge'&&s.day!==dayIndex()){navigate('daily');toast('A new daily edition is ready.');return}
+ // A file begun before midnight may be finished. It pays for its own day.
+ if(save.mode==='challenge'&&s.day!==dayIndex()&&!(isFile(s,s.day)&&s.day===dayIndex()-1)){navigate('events');toast('That puzzle has ended. Today’s File is ready.');return}
  if(s.testId?.startsWith('staff-')&&!skill){toast('Try your companion’s charged skill.');return}
  if(s.testId?.startsWith('tool-')&&(skill||'tool-'+tool!==s.testId)){toast('Choose '+tests.get(s.testId).name+' below the board.');return}
  if(s.testId&&s.practiceFold&&book!==s.practiceFold){toast('Select '+FOLDS[s.practiceFold].name+' in Folds.');return}
@@ -1506,7 +1544,7 @@ async function attempt(a,b,tool=null){
   if(benefitNote){toast(benefitNote);if(benefitNote.startsWith('Golden')){sound('goal');buzz([14,32,20])}}
   if(next.status!=='playing'){if(!next.weekEvent&&!next.benefitDemo&&next.status==='won'&&next.boss!==null&&!next.lab&&!next.testId&&save.mode!=='journey'){bossScene(next,true);await sleep(1580)}syncMusic();await sleep(280);busy=false;finalize(weekFiled)}
   else{
-   busy=false;updateBoost();coach(next);
+   busy=false;updateBoost();coach(next);tellGoals();
    if(cheer&&bossMotion())setTimeout(()=>{if(!busy&&tab==='play'&&state()===next&&$('modal').hidden)teachNew(next)},1250);else teachNew(next);
    if(!restricted()&&(trial||s.level>=5&&isOpen(save,'staff'))&&s.charge<gift[2]&&next.charge>=gift[2]){sound('goal');toast((petName(save)||COMP[next.partner||0].name)+' is ready! Tap '+gift[0]+'.')}
   }
@@ -1576,22 +1614,24 @@ function finalize(weekFiled=false){
  let party=false;
  if(weekFiled||file(save,s)){
   closeCase(save,s);noteFinds();
-  // A lost bonus case stays in the stamp album and never stands in the way.
+  // A lost bonus stage stays on the map and never stands in the way.
   if(s.bonus&&s.status==='lost'&&onPath(s))skipStop(save);
   // These two hand over their prize on their own result card.
   if(s.bonus)dropFind(save,'stamps-'+s.bonus);
   if(s.rival)dropFind(save,'races-'+s.rival);
   if(!s.testId&&s.lesson&&s.status==='won')save.certified[s.lesson]=true;
+  if(bootComplete&&(save.mode!=='trial'||s.pass||s.rival||s.weekEvent)){keptPlace.done();daybook?.finished()}
   persist();
   if(s.status==='won'){sound('win');if(!deskResult(s))confetti();party=!s.testId}else sound('loss')
  }
- render();showResult();petAfter(save,$('modal'),s.status==='won'&&save.mode!=='trial',charmFound);charmFound=null;tellGems();tellEvent();if(party&&bossMotion())celebrate(using(save,'show'))
+ render();showResult();petAfter(save,$('modal'),s.status==='won'&&save.mode!=='trial',charmFound);charmFound=null;tellGoals();tellGems();tellEvent();if(party&&bossMotion())celebrate(using(save,'show'))
 }
 // Folded gems are worked out from the save, so news of them is only ever a difference.
 function tellGems(delay=900){
  const now=gemsEarned(save),got=now-gemsHad;gemsHad=now;
  if(got>0&&isOpen(save,'pets'))setTimeout(()=>{gemMoment(got,{moving:bossMotion()});sound('unfold');$('announcer').textContent='Plus '+got+' folded gems'},bossMotion()?delay:0);
 }
+const tellGoals=()=>{if(goalSlip({sound,buzz,motion:bossMotion()}))tellGems(700)};
 function tellEvent(){if(eventNote)toast(eventNote);eventNote=''}
 function confetti(){if(!bossMotion())return;for(let i=0;i<40;i++){let el=document.createElement('span');el.className='confetti';el.style.left=(Math.random()*100)+'vw';el.style.background=['#f0bc59','#e37e76','#71bc9e','#7ba7ce','#a884d4'][i%5];el.style.setProperty('--drift',(Math.random()*120-60)+'px');el.style.animationDelay=(Math.random()*.5)+'s';document.body.appendChild(el);setTimeout(()=>el.remove(),2600)}}
 function renderCompanions(){$('main').innerHTML=staffRoom(save,creature,BOOST,petMate(save)||(save.equipped===0?dressedPip(save,creature):''),staffDoors(save,creature),petName(save))}
@@ -1624,10 +1664,12 @@ function showResult(){
  const s=state(),trial=save.mode==='trial',day=save.mode==='challenge',replay=save.mode==='replay',win=s.status==='won',campaign=!trial&&!day&&!replay;
  if(s.status==='playing')return;
  toasts.hold();
- if(s.weekEvent){modal(weekResult(save,s,creature),true,'rival-dialog');return}
+ if(s.weekEvent){modal(closeDoors(save,weekResult(save,s,creature)),true,'rival-dialog');return}
  if(s.benefitDemo){modal(demoReceipt(s),true,'reward-dialog');return}
- if(s.rival){modal(rivalResult(save,s,creature),true,'rival-dialog');return}
+ if(s.rival){modal(closeDoors(save,rivalResult(save,s,creature)),true,'rival-dialog');return}
  if(s.testId){rateTrial(s);return}
+ if(day&&versus&&isFile(s,s.day)&&readPass(versus).day===s.day){modal(passResult(save,s,creature,versus),false,'dk-dialog sheet');$('modal').querySelector('.dk-go').focus({preventScroll:true});return}
+ if(day&&win&&isFile(s,s.day)){modal(fileWin(save,s,mateArt(s.partner||0),scoreSlip({...s,personalBest:s.personalBest&&!s.reward})),false,'dk-dialog sheet');$('modal').querySelector('.win .dk-go')?.insertAdjacentHTML('beforebegin',passButton(passFor(save,s)));if(bossMotion()&&s.reward)countUp($('modal').querySelector('[data-count]'));return}
  if(s.pass){modal(passResult(save,s,creature),false,'dk-dialog sheet');$('modal').querySelector('.dk-go').focus({preventScroll:true});return}
  if(s.payday){modal(paydayReceipt(save,s,onPath(s)?stopName(nextStop(save)):''),true,'counter-dialog');return}
  if(s.bonus){bonusResult(s);return}
@@ -1640,13 +1682,14 @@ function showResult(){
     '<button class="primary" data-action="pairs">Try another pair</button>'+pair(plain('retry','Replay this pair'),plain('map','Map'))+'</div>');
   return;
  }
+ if(win)readPage(save,pageTold(save,s));
  const stars=win?starsFor(s):0,page=Math.floor((s.level-1)/10),finale=campaign&&s.level===CAMPAIGN_LENGTH&&win,finished=win&&campaign&&s.level%10===0;
- const summary=win?(trial?'Practice complete. Your journey is saved.':day?s.day!==dayIndex()?'This edition has ended. A new puzzle is ready.':s.reward?'The edition is in print! You’ve won '+save.days.run+' '+(save.days.run===1?'day':'days')+' in a row.':'Your best score today is '+save.day.best.toLocaleString()+'.':replay?'Best score · '+save.bests[s.level]?.toLocaleString()+' · '+save.stars[s.level]+' stars':finished&&page<REGIONS.length?CHAPTERS[page].end:s.level>REGIONS.length*10?'One more page in your endless volume.':((s.gift||s.level%10===9)?pageLine(page,chaptersDone(save,page)):'One more piece of the office restored.')):'';
+ const summary=win?(trial?'Practice complete. Your journey is saved.':day?'The very last Case of the Day is solved. Today’s File takes over from here.':replay?'Best score · '+save.bests[s.level]?.toLocaleString()+' · '+save.stars[s.level]+' stars':finished&&page<REGIONS.length?CHAPTERS[page].end:s.level>REGIONS.length*10?'One more page in your endless volume.':((s.gift||s.level%10===9)?pageLine(page,chaptersDone(save,page)):'One more piece of the office restored.')):'';
  // Loot from a feature nobody has met yet is banked now and shown on that feature's card.
  const on=id=>isOpen(save,id),hire=s.unlocked!==undefined&&on('staff')?COMP[s.unlocked]:null;
  const goodies=[s.first&&campaign&&toughPay(s.level)?'Tough file · +'+toughPay(s.level)+' coins':null,s.masteryAward&&on('seals')?'Gold seal · +20 coins':null,s.equipment&&on('hq')?'Equipment · '+s.equipment:null,s.stampBonus?'Fold bonus · +25 coins':null,hire?hire.name+(save.companions[s.unlocked]>1?' · Rank '+save.companions[s.unlocked]:' joined you'):null,s.streakGift&&on('tools')?straightWins(save)+' straight wins · +1 Scissors':null,s.first&&campaign&&straightWins(save)===10&&on('tools')?'+1 Confetti':null,win&&campaign&&s.purse?'Coin pieces · +'+s.purse:null,s.gift&&on('tools')?'+1 '+BOOST.find(x=>x.id===s.gift).name:null,...(s.medals||[]).map(v=>v+' · +30 ✦')].filter(Boolean);
  const earned=trial?0:(s.reward||0)+30*(s.medals?.length||0),mate=mateArt(s.partner||0),price=trial?null:movePrice(s),had=ballBefore??litTiles(save);
- const map=day?{action:'daily',label:'Daily'}:trial||replay?{action:'resume',label:'Journey'}:{action:'map',label:'Map'};
+ const map=day?{action:'map',label:'Home'}:trial||replay?{action:'resume',label:'Journey'}:{action:'map',label:'Map'};
  if(!win){
   const taunt=s.boss==null?null:lossTalk(s);
   modal(lossSheet({title:'Out of moves'+(campaign||replay?toughStamp(s.level,true):''),left:describeGoals(s).filter(g=>remaining(g)>0).map(g=>({art:goalArt(s,g),n:remaining(g),label:g.kind==='boss'?'HP':counted(g.label,remaining(g))})),mate:sceneOf(s)?bossFigure(24,'smug','portrait'):taunt?bossFigure(bossFor(s).sprite,taunt.mood,'portrait'):mate,
@@ -1657,11 +1700,13 @@ function showResult(){
   const boss=bossFor(s),chapter=page+1;
   modal(bossWin({boss:{art:bossFigure(boss.sprite,'defeated')},stars,coin:earned,line:finale?'Delivered!':s.level===2000&&s.first?'Leave approved!':hire?bossFigure(s.unlocked,'happy','portrait')+hire.name+(save.companions[s.unlocked]>1?' reaches rank '+save.companions[s.unlocked]+'!':' is hired!'):'World '+chapter+' is complete!',
    story:s.first?'':summary,score:caseLine(save,s)+'<div class="sc-beside">'+scoreSlip(s)+(s.first?ballRow(save,had):'')+'</div>',loot:goodies.filter(x=>!hire||!x.startsWith(hire.name)),
-   // The world's own page comes next, then Payday. Nothing here needs choosing.
+   // The world's own page comes next, and Payday starts from there. Nothing here needs choosing.
    payday:null,stamp:null,
    main:{action:'next',label:worldDue(save)>=0?'See the picture':stopName(nextStop(save))},map:{action:'map',label:'Map'},room:worldStyle(page),after:sceneOf(s)?epilogue(sceneOf(s)):''}),false,'dk-dialog full');
   return;
  }
+ // A side stage that comes next can be passed by right here.
+ if(campaign&&nextStop(save).kind!=='level')Object.assign(map,{action:'path-later',label:'Skip'});
  const again=day||s.lab||replay,plainLine=summary==='One more piece of the office restored.';
  modal(winSheet({title:trial?'Practice, filed.':day?'Hot off the press!':replay&&s.personalBest?'New best!':'Level '+s.level+', filed.',stars,coin:earned,mate,line:plainLine&&(caseLine(save,s,true)||campaign&&s.first&&nextLine(save))||summary,loot:goodies,notes:(plainLine?'':caseLine(save,s))+scoreSlip(s)+(campaign&&s.first?ballRow(save,had):''),
   main:{action:again?'retry':'next',label:again?'Play again':s.custom?'Another seed':campaign?stopName(nextStop(save)):'Level '+(s.level+1)},map,picture:campaign&&s.first?picture(save,s):''}),false,'dk-dialog sheet');
@@ -1779,13 +1824,13 @@ function openPause(){music.pause(true);
  }
  if(state().rival){
   const b=state();
-  modal(pauseSheet(b.practiceRival?'Practice race':'Redline’s race',rivalInfo(b.rival).name,rivalAnnouncement(b),plain('retry','Restart'),plain('settings','Settings'),plain('rivals','All races')));
+  modal(pauseSheet(b.practiceRival?'Practice race':'Redline’s race',rivalInfo(b.rival).name,rivalAnnouncement(b),plain('retry','Restart'),plain('settings','Settings'),plain('events','Events')));
   return
  }
  if(state().payday&&!state().testId){modal(pauseSheet('Payday',state().loot+' coins collected','Your moves are saved. Finish this room to bank the coins.',plain('settings','Settings'),plain('map','Save and leave')));return}
- modal(pauseSheet(save.mode==='challenge'?'Daily edition':state().pass?passTitle(state()):levelTitle(state()),'Take a breath','',plain('retry','Restart level'),plain('settings','Settings'),plain('rules','Field guide'),plain('look','Look at a piece'),...(restricted()||save.mode!=='trial'&&(state().level<5||!isOpen(save,'tools'))?[]:[plain('shop','Supply shop')]),leaveButton(state())))}
+ modal(pauseSheet(save.mode==='challenge'?isFile(state(),state().day)?fileName(state().day):'Daily edition':state().pass?passTitle(state()):levelTitle(state()),'Take a breath','',plain('retry','Restart level'),plain('settings','Settings'),plain('rules','Field guide'),plain('look','Look at a piece'),...(restricted()||save.mode!=='trial'&&(state().level<5||!isOpen(save,'tools'))?[]:[plain('shop','Supply shop')]),leaveButton(state())))}
 function leaveButton(s){
- const [action,label]=s.pass?['map','Home']:s.testId?['testroom','All tests']:s.bonus?['album','Stamp album']:s.shift?['shifts','All shifts']:s.lesson?['train','Training']:save.mode==='challenge'?['daily','Daily edition']:save.mode==='trial'?['jump','Choose another level']:['map','Home'];
+ const [action,label]=s.pass?['map','Home']:s.testId?['testroom','All tests']:s.bonus?['map','Map']:s.shift?['events','Events']:s.lesson?['train','Training']:save.mode==='challenge'?['map','Home']:save.mode==='trial'?['jump','Choose another level']:['map','Home'];
  return plain(action,label);
 }
 document.addEventListener('click',e=>{let b=e.target.closest('[data-action]');if(!b||b.disabled)return;let a=b.dataset.action;if(busy&&!['close','mute'].includes(a)){if(a==='leave'){b.classList.add('on');leaveSoon()}return}
@@ -1801,6 +1846,7 @@ document.addEventListener('click',e=>{let b=e.target.closest('[data-action]');if
   if(result.changed&&!studioDemo){noteFinds();persist();findSoon('badges-'+(studioDept+1))}
   return
  }
+ if(retired(save,b.dataset)){navigate('events');return}
  const closed=closedFeature(save,b.dataset);
  if(closed){modal(laterCard(save,closed,creature,worldStyle(regionNum(save.highest)-1)),false,'dk-dialog');return}
  daybook?.tap(b.dataset,save.highest>1);
@@ -1809,9 +1855,7 @@ document.addEventListener('click',e=>{let b=e.target.closest('[data-action]');if
  if(a.startsWith('cloud-'))return cloudAction(a,b);
  switch(a){
   case 'events':navigate('events');break;
-  case 'event-jump':if($('ev-week')&&b.dataset.id==='week')$('ev-week').open=true;$('ev-'+b.dataset.id)?.scrollIntoView({behavior:save.settings.motion?'smooth':'instant'});break;
   case 'punch':openPunch();break;
-  case 'event-collect':{const atClock=!!b.closest('.pc-sheet'),got=collect(save,b.dataset.id);render();tellGems(300);if(atClock)openPunch();if(got){sound('goal');buzz([14,32,20]);toast(got);findSoon(save.rewards?.waiting?.find(k=>k.startsWith('months-')))}break}
   case 'game':if(Object.hasOwn(GAMES,b.dataset.id)){gameId=b.dataset.id;navigate('game')}break;
   case 'showtime':case 'turn-sample':
    theaterId=a==='showtime'?0:Number(b.dataset.id);navigate('showtime');sound('turn');break;
@@ -1833,7 +1877,7 @@ document.addEventListener('click',e=>{let b=e.target.closest('[data-action]');if
    break
   }
   case 'prints':case 'sample-prints':
-   if(a==='prints'&&isOpen(save,'gold')){openSet({r:'races',h:'letters',e:'badges'}[b.dataset.id]||(isOpen(save,'races')?'races':'badges'));break}
+   if(a==='prints'&&isOpen(save,'gold')){openSet({r:'races',h:'letters',e:'badges'}[b.dataset.id]||'races');break}
    printSet=['r','h','e'].includes(b.dataset.id)?b.dataset.id:'r';printDemo=a==='sample-prints';navigate('prints');break;
   case 'print-filter':if(tab==='prints'){printSet=b.dataset.id;navigate('prints')}break;
   case 'print-view':if(printIds.includes(b.dataset.id))modal(printDetails(save,b.dataset.id,creature,tab==='prints'&&printDemo),true,'print-dialog');break;
@@ -1856,6 +1900,8 @@ document.addEventListener('click',e=>{let b=e.target.closest('[data-action]');if
   case 'next-test':nextTest();break;
   case 'chapters':browseChapters(mapPage);break;
   case 'journal':browseChapters();break;
+  case 'back-issues':navigate('issues');break;
+  case 'storybook':navigate('storybook');break;
   case 'read-new':{
    const id=+b.dataset.page;
    browseChapters(id);
@@ -1890,6 +1936,7 @@ document.addEventListener('click',e=>{let b=e.target.closest('[data-action]');if
   }
   case 'claim-set':{const won=claimSet(save,b.dataset.id);if(won){persist();render();sound('goal');buzz(20);toast('Set finished · +'+won)}break}
   case 'found-done':findDone(b.dataset.id);break;
+  case 'found-talk':{const scene=sceneById(b.dataset.id),key=$('modal').querySelector('[data-found]')?.dataset.found;if(!scene||!key)break;markScene(save,scene.id);persist();modal(talkCard(scene,{art:{pip:dressedPip(save,creature),redline:bossFigure(24,'smug','portrait')},key,set:b.dataset.set}),false,'dk-dialog');playScene($('modal'));break}
   case 'window':shelfView=b.dataset.id||'papers';visit(save,shelfView);navigate('window');break;
   case 'ware':openWare(b.dataset.kind,b.dataset.id);break;
   case 'tower':openWare('tower');break;
@@ -1918,7 +1965,6 @@ document.addEventListener('click',e=>{let b=e.target.closest('[data-action]');if
    break
   }
   case 'save-streak':if(rescueStreak(save,state())){persist();showResult();sound('win');buzz(20);toast('Streak saved. '+save.streak+' wins and counting.')}break;
-  case 'excuse-day':if(excuseDay(save,today(save).id)){persist();render();sound('goal');buzz(15);toast('Excused. Your daily streak is safe.')}break;
   case 'more-moves':{
    const s=state(),price=offersMoves(save,s);if(price===null)break;
    modal('<h2>'+MOVE_PACK+' more moves?</h2><p>'+price+' coins. You have '+save.coins.toLocaleString()+'.</p><p>Stars and spare-move points count only your own moves.</p><button class="primary" data-action="buy-moves">Add '+MOVE_PACK+' moves</button><button class="secondary" data-action="close">Not now</button>');break
@@ -1969,10 +2015,10 @@ document.addEventListener('click',e=>{let b=e.target.closest('[data-action]');if
   case 'leave':leaveBoard();break;
   case 'stats':stats?.set(!stats.on);if(stats?.on)daybook.visit(save.highest>1);else daybook?.clear();settings('stats');break;
   case 'medals':if(isOpen(save,'gold'))openSet('medals');else navigate(a);break;
-  case 'play':case 'companions':case 'daily':navigate(a);break;
+  case 'play':case 'companions':navigate(a);break;
+  case 'daily':navigate('events');break;
   case 'current-page':homeNews();break;
-  case 'start-daily':daily();break;
-  case 'claim':{let reward=claim(save,b.dataset.key);render();if(reward){sound('goal');toast('+'+reward+' coins')}break}
+  case 'start-daily':versus='';daily();break;
   case 'story-page':modal(storyPage(save,+b.dataset.page));break;
   case 'to-chapter':aimAt(+b.dataset.page);navigate('map');break;
   case 'pairs':pairGuide();break;
@@ -2004,6 +2050,7 @@ document.addEventListener('click',e=>{let b=e.target.closest('[data-action]');if
   }
   case 'resume':playLevel(save.highest);break;
   case 'map-level':playLevel(+b.dataset.level);break;
+  case 'place-close':keptPlace.done();render();break;
   case 'recap-close':clearTimeout(recapTimer);closeRecap();if(!offerFind())offerSafe();break;
   case 'map-here':mapNow()?.here();break;
   case 'map-locked':toast(b.dataset.why);break;
@@ -2045,7 +2092,8 @@ document.addEventListener('click',e=>{let b=e.target.closest('[data-action]');if
   case 'next':if(state().rival||state().weekEvent||state().benefitDemo)break;if(state().custom)begin(state().level,save.mode,state().variant+1,state().labConfig);else{
    if(save.mode==='journey'&&state().level+1===save.highest)goOn();else begin(state().level+1,save.mode);
   }break;
-  case 'path-next':goOn(tab==='map');break;
+  case 'path-next':goOn(tab==='map'||!!(state()?.bonus||state()?.payday));break;
+  case 'world-stage':worldStage();break;
   case 'path-later':laterStop();break;
   case 'world-done':worldDone();break;
   case 'continue':{let s=state();if(s.rival||s.weekEvent||s.benefitDemo)break;if(save.mode==='challenge'||s.status!=='lost')break;const more=save.mode==='trial'?extendBoard(s):buyMoves(save,s,extendBoard);if(more){save[save.mode]=more;persist();closeModal();render()}else toast('Not enough coins. Retry the level for free.');break}
@@ -2056,7 +2104,9 @@ document.addEventListener('click',e=>{let b=e.target.closest('[data-action]');if
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='saveCode'){e.target.closest('.sync-dialog').querySelector('[data-action="cloud-use"]').click();return}if(e.key==='Escape'&&!$('modal').hidden)dismiss()});
 // A case sent by a friend. Its board lives in the practice slot and never counts.
 function playPass(link){
- const b=passBoard(link);if(!b)return;
+ const b=passBoard(link),p=readPass(link);if(!b)return;
+ // Today's own file, so it is played for real and pays once.
+ if(p.file&&p.day===dayIndex()&&isOpen(save,'file')&&!oldCase(save,p.day)){versus=link;daily();return}
  save.trial=b;save.mode='trial';openBoard();
 }
 function openTestLink(){
@@ -2066,13 +2116,15 @@ function openTestLink(){
   // Gone from the address at once, so a reload does not ask again.
   history.replaceState(null,'',location.href.split('#')[0]);
   headHome();
-  if(readPass(link)){modal(passOffer(save,link,creature,race),false,'dk-dialog sheet');$('modal').querySelector('.dk-go').focus({preventScroll:true})}
+  const early=tooEarly(link,dayIndex());
+  if(early)toast(early);
+  else if(readPass(link)){modal(passOffer(save,link,creature,race),false,'dk-dialog sheet');$('modal').querySelector('.dk-go').focus({preventScroll:true})}
   else toast('That link is damaged. Ask for a fresh one.');
   return true
  }
  if(!busy&&/^#benefits(?:\/|$)/.test(location.hash)){
   const [,view,mode]=location.hash.split('/');
-  openBenefits(view,view==='practice'||mode==='practice');return true
+  if(retired(save,{action:'eb-open',view}))navigate('events');else openBenefits(view,view==='practice'||mode==='practice');return true
  }
  if(!busy&&location.hash==='#install'){headHome();showInstall();return true}
  if(!busy)switch(location.hash){
@@ -2081,8 +2133,8 @@ function openTestLink(){
   case '#extras':navigate('things');return true;
   case '#collection':navigate('collection');return true;
   case '#theater':theaterId=0;navigate('showtime');return true;
-  case '#race':launchRival(1,true);return true;
-  case '#rivals':navigate('rivals');return true;
+  // These modes have left the menus. Their old links lead to Events.
+  case '#race':case '#rivals':navigate('events');return true;
   case '#studio-demo':openStudio(true);return true;
   case '#mail-demo':mailDemo=true;navigate('mail');return true;
   case '#misprints':printDemo=true;printSet='r';navigate('prints');return true;
@@ -2117,10 +2169,10 @@ function launchShift(id,action='resume'){
 }
 function shiftResult(s){
  const won=s.status==='won',more=won&&s.round<countFor(s.shift),rec=save.records[s.shift],name=SHIFTS[s.shift].name;
- modal('<h2><small>'+name+' · '+shiftTitle(s)+'</small>'+(more?'Filed!':won?'Shift complete!':s.shift==='jam'?'Paper jam!':'Out of moves')+'</h2>'+
+ modal(closeDoors(save,'<h2><small>'+name+' · '+shiftTitle(s)+'</small>'+(more?'Filed!':won?'Shift complete!':s.shift==='jam'?'Paper jam!':'Out of moves')+'</h2>'+
  (s.boss!=null&&won?'<div class="sh-guest">'+creature(BOSSES[s.boss].sprite)+'<p>'+BOSSES[s.boss].defeat+'</p></div>':'<div class="sh-guest">'+creature(SHIFTS[s.shift].sprite)+'<p>'+(won?'Right on time.':'The pile will still be here tomorrow.')+'</p></div>')+
  '<p>'+ (won&&more&&['rush','overtime'].includes(s.shift)?Math.min(s.shift==='rush'?5:6,s.moves)+' spare moves carry over. ':!won&&s.shift==='overtime'?'Your run ended on file '+s.round+'. ':'')+'Best run · '+(rec?.best||0)+' cleared</p>'+
- '<button class="primary" data-action="'+(!won&&!['rush','overtime'].includes(s.shift)?'retry':'shift')+'" data-id="'+s.shift+'">'+(more?'Continue · '+(s.round+1):!won&&!['rush','overtime'].includes(s.shift)?'Retry':'New run')+'</button><button class="secondary" data-action="shifts">Other shifts</button>')
+ '<button class="primary" data-action="'+(!won&&!['rush','overtime'].includes(s.shift)?'retry':'shift')+'" data-id="'+s.shift+'">'+(more?'Continue · '+(s.round+1):!won&&!['rush','overtime'].includes(s.shift)?'Retry':'New run')+'</button><button class="secondary" data-action="shifts">Other shifts</button>'))
 }
 function startLesson(id){
  const b=powerLesson(id);b.partner=b.charge=b.uses=0;
@@ -2194,9 +2246,9 @@ function installerURL(){
 async function downloadCopy(button){
  button.disabled=true;
  try{
-  const {paths}=await import(installerURL());
+  const {paths,extras}=await import(installerURL());
   const {downloadGame}=await import('./portable.mjs');
-  await downloadGame(paths,n=>button.textContent='Packing game · '+n+' files');
+  await downloadGame([...paths,...extras],n=>button.textContent='Packing game · '+n+' files');
   button.textContent='Download again';
  }catch{button.textContent='Download interrupted · Retry'}
  finally{button.disabled=false}
@@ -2261,18 +2313,22 @@ function playBonus(n,trial,restart=false){
 }
 function bonusResult(s){
  const n=s.bonus,info=bonusInfo(n),win=s.status==='won',onward=onPath(s)?stopName(nextStop(save)):'';
- modal('<h2><small>'+(s.previewBonus?'Practice':'Bonus')+' · World '+n+'</small>'+(win?info.stamp:'Nearly filed!')+'</h2>'+
+ modal('<h2><small>'+(s.previewBonus?'Practice':'Bonus')+' · After level '+(n*10+5)+'</small>'+(win?info.stamp:'Nearly filed!')+'</h2>'+
  (win?'<div class="stamp-full">'+stampArt(n,save.stamps[n])+'</div><p>'+(s.previewBonus?'Beat level '+n*10+' and play the bonus to keep this stamp.':s.reward?'Stamp collected · +50 coins':'Best score · '+save.stamps[n].toLocaleString())+'</p>':'<p>'+info.desc+'</p>')+
  (win&&!s.previewBonus?stampGoal(save,n):'')+
- (win?(onward?'<button class="primary" data-action="path-next">'+onward+'</button>'+pair(plain('album','Stamp book'),plain('map','Home')):'<button class="primary" data-action="map">Back to the map</button><button class="secondary" data-action="album">Open stamp book</button>'):
- '<button class="primary" data-action="retry">Try again</button>'+(onward?pair(plain('path-next',onward),plain('map','Home')):pair(plain('album','Stamp book'),plain('map','Back to the map')))));
+ (win?(onward?'<button class="primary" data-action="path-next">'+onward+'</button>'+plain('map','Map'):'<button class="primary" data-action="map">Back to the map</button>'):
+ '<button class="primary" data-action="retry">Try again</button>'+(onward?pair(plain('path-next',onward),plain('map','Map')):plain('map','Back to the map'))));
 }
 
 setupCloud();
 if(!openTestLink())render();
 window.addEventListener('hashchange',openTestLink);
 for(const key of ['journey','challenge','replay','trial','bonus','payday',...Object.keys(SHIFTS)]){const b=save[key];if(b&&b.status!=='playing'&&!b.rewarded){save.mode=key;tab='play';finalize();break}}
-if(tab==='map'&&!offerWorld()&&!offerIntro()&&!document.querySelector('.hm-recap'))offerFind();
+if(tab==='map'&&!offerWorld()&&!keptPlace.away&&!offerIntro()&&!document.querySelector('.hm-recap')&&!offerFind()&&iosTab())offerSafe();
+// After some days away the bookmark is read out once. A tab left open can come back days later too.
+const sayPlace=()=>{if(tab==='map'&&document.querySelector('.bm'))$('announcer').textContent=placeSays(save,keptPlace.away)};
+setTimeout(sayPlace,600);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&keptPlace.open()&&tab==='map'&&!busy&&$('modal').hidden){render();sayPlace()}});
 if(vault.message)toast(vault.message);else tellEvent();
 daybook?.visit(save.highest>1);daybook?.flush();
 {const note=repairNote(KEY,save.highest,tab==='map'&&$('modal').hidden&&!document.querySelector('.hm-recap')&&!$('toast').classList.contains('show'));if(note)toast(note)}

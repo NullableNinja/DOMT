@@ -69,7 +69,7 @@ body:not([data-page=map]) #app .navigation button{box-shadow:none}
 html[data-theme=light] body:is([data-page=daily],[data-page=hq],[data-page=companions],[data-page=shifts],[data-page=benefits]) #app .topright>*{box-shadow:0 3px 0 #c9ac7d,0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line)}
 body:is([data-page=daily],[data-page=hq],[data-page=companions],[data-page=shifts],[data-page=benefits]) #app .topbar{box-shadow:none}
 #app .tb .tb-sign{box-shadow:0 4px 0 var(--redd),0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line),0 10px 16px #0e071359}
-.tb-sheet,.tb-errand,.tb-badge{box-shadow:0 4px 0 var(--edge),0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line),0 10px 16px #0e071340}
+.tb-sheet,.tb-badge{box-shadow:0 4px 0 var(--edge),0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line),0 10px 16px #0e071340}
 :is(#app,#modal) .tb-go{box-shadow:0 5px 0 var(--redd),0 0 0 var(--ink-w) var(--ink-line),0 5px 0 var(--ink-w) var(--ink-line)}
 :is(#app,#modal) .tb-go:active{box-shadow:0 1px 0 var(--redd),0 0 0 var(--ink-w) var(--ink-line),0 1px 0 var(--ink-w) var(--ink-line)}
 #modal .tb-go:disabled{box-shadow:none}
@@ -80,7 +80,6 @@ body:is([data-page=daily],[data-page=hq],[data-page=companions],[data-page=shift
 .tb-pay .done{box-shadow:0 3px 0 var(--edge),0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line)}
 .tb-pay .now{box-shadow:0 3px 0 var(--sund),0 0 0 3px #fff2d4,0 0 0 calc(var(--ink-w) + 3px) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line)}
 .tb-moves{box-shadow:0 4px 0 var(--sund),0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line)}
-#app .tb-errand.ready button{box-shadow:0 4px 0 var(--redd),0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line)}
 .tb-coin{box-shadow:0 2px 0 #b8741a,0 0 0 var(--ink-w) var(--ink-line),0 2px 0 var(--ink-w) var(--ink-line)}
 .tb-lift{box-shadow:0 4px 0 #35161d,0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line),inset 0 0 0 2.5px #c67a58}
 #app .tb-lift button{box-shadow:0 3px 0 #6f342f,0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line)}
@@ -236,12 +235,9 @@ html[data-theme] .toast{box-shadow:0 4px 0 #cdb787,0 0 0 var(--ink-w) var(--ink-
 #app .ev-go.plain{box-shadow:0 3px 0 var(--edge),0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line)}
 #app .ev-go:active{box-shadow:0 1px 0 var(--sund),0 0 0 var(--ink-w) var(--ink-line),0 1px 0 var(--ink-w) var(--ink-line)}
 #app .ev-item.later{box-shadow:0 3px 0 var(--edge),0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line)}
-#app .ev-jump button{box-shadow:0 3px 0 var(--keyd),0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line)}
-#app .ev-jump .ready{box-shadow:0 3px 0 var(--sund),0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line)}
 .ev-card ol li{box-shadow:inset 0 0 0 1.5px var(--edge)}
 .ev-card .gift:not(.on){box-shadow:inset 0 0 0 2px var(--sund)}
 .ev-card ol .next{box-shadow:inset 0 0 0 2.5px var(--red)}
-#app .ev-seals{box-shadow:0 4px 0 #04453f,0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line)}
 #app .mg-bar .dk-round{box-shadow:0 3px 0 #140c19,0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line),inset 0 0 0 2px #ffffff1f}
 #app .mg-score{box-shadow:0 4px 0 #b8741a,0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line)}
 .mg-pop{box-shadow:0 3px 0 #cdb787,0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line)}
@@ -296,11 +292,6 @@ html[data-theme] .toast{box-shadow:0 4px 0 #cdb787,0 0 0 var(--ink-w) var(--ink-
 .mp-stop.boss.now{box-shadow:0 5px 0 #b8741a,0 0 0 5px #fff8ea,0 0 0 calc(var(--ink-w) + 5px) var(--ink-line),0 5px 0 var(--ink-w) var(--ink-line),0 12px 18px #0e071380}
 .mp-stop.boss.lock{box-shadow:0 5px 0 #40364a,0 0 0 var(--ink-w) var(--ink-line),0 5px 0 var(--ink-w) var(--ink-line),0 9px 14px #0e071359}
 .mp-stop.boss b{box-shadow:0 2px 0 #c9a765,0 0 0 var(--ink-w) var(--ink-line),0 2px 0 var(--ink-w) var(--ink-line)}
-.mp-stop.side{box-shadow:0 4px 0 #4a2c80,0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line),0 7px 9px #0e071370}
-.mp-stop.pay{box-shadow:0 4px 0 #04453f,0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line),0 7px 9px #0e071370}
-.mp-stop.side.lock{box-shadow:0 3px 0 #6d6070,0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line)}
-.mp-stop.side.now{box-shadow:0 5px 0 #4a2c80,0 0 0 5px #fff8ea,0 0 0 calc(var(--ink-w) + 5px) var(--ink-line),0 5px 0 var(--ink-w) var(--ink-line),0 12px 18px #0e071380}
-.mp-stop.pay.now{box-shadow:0 5px 0 #04453f,0 0 0 5px #fff8ea,0 0 0 calc(var(--ink-w) + 5px) var(--ink-line),0 5px 0 var(--ink-w) var(--ink-line),0 12px 18px #0e071380}
 .mp-stop.lock .tf-tag{box-shadow:0 2px 0 #5e3236,0 0 0 var(--ink-w) var(--ink-line),0 2px 0 var(--ink-w) var(--ink-line)}
 #app .mp-pleats .mp-plate{box-shadow:0 4px 0 #2b1c33,0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line),0 8px 12px #0e071373}
 .hm>.mp-where{box-shadow:0 3px 0 #140c19,0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line),inset 0 0 0 2px #ffffff24}
@@ -316,18 +307,41 @@ html[data-theme] .toast{box-shadow:0 4px 0 #cdb787,0 0 0 var(--ink-w) var(--ink-
 #modal .mp-list button{box-shadow:0 3px 0 var(--edge),0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line)}
 #modal .mp-list button:disabled{box-shadow:none}
 #modal .mp-list [aria-current]{box-shadow:0 3px 0 var(--sund),0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line)}
+.bs-pay{box-shadow:0 2px 0 #c9a765,0 0 0 var(--ink-w) var(--ink-line),0 2px 0 var(--ink-w) var(--ink-line)}
+.mp-stop.side{box-shadow:none!important}
+.mp-stop.side.pay{box-shadow:inset 0 0 0 3px #ffc531,0 4px 0 #04453f,0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line)!important}
+.mp-stop.side .bs-name{box-shadow:0 2px 0 var(--redd),0 0 0 var(--ink-w) var(--ink-line),0 2px 0 var(--ink-w) var(--ink-line)}
+.mp-stop.pay .bs-name{box-shadow:0 2px 0 #b8741a,0 0 0 var(--ink-w) var(--ink-line),0 2px 0 var(--ink-w) var(--ink-line)}
+.mp-stop.pay.now{box-shadow:inset 0 0 0 3px #ffc531,0 5px 0 #04453f,0 0 0 5px #fff8ea,0 0 0 calc(var(--ink-w) + 5px) var(--ink-line),0 5px 0 var(--ink-w) var(--ink-line)!important}
+.mp-stop.pay.lock{box-shadow:inset 0 0 0 3px #b9a88a,0 4px 0 #40364a,0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line)!important}
+.mp-stop.side.lock .bs-name{box-shadow:0 2px 0 #40364a,0 0 0 var(--ink-w) var(--ink-line),0 2px 0 var(--ink-w) var(--ink-line)}
+.mp-stop .bs-mark{box-shadow:0 2px 3px #0e071380}
+#modal .bs-skip{box-shadow:0 4px 0 var(--edge),0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line)}
+.mp-list i{box-shadow:0 0 0 2px #b8741a}
 #app .cw-say p{box-shadow:0 0 0 1.5px var(--edge)}
 .cw-say.told p{box-shadow:none}
 #app .cw-steps li{box-shadow:none}
 #app .cw-steps .next{box-shadow:inset 0 0 0 2px var(--sund)}
-#app .cw-extras summary{box-shadow:0 3px 0 var(--keyd),0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line)}
+#app .cw-pages li{box-shadow:none}
+.cw-pages i{box-shadow:inset 0 0 0 2px #a98a5c}
+.cw-pages .out i{box-shadow:none}
+.cw-pages .wait i{box-shadow:inset 0 0 0 2px #0a746b}
+.cw-issue{box-shadow:0 4px 0 var(--edge),0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line),0 10px 16px #0e071340}
+.bm{box-shadow:0 5px 0 var(--edge),0 0 0 var(--ink-w) var(--ink-line),0 5px 0 var(--ink-w) var(--ink-line),0 14px 22px #1207187a}
 #modal .pf-rules .instruction{box-shadow:none}
+.ev-card.tc .big{box-shadow:inset 0 0 0 2px var(--sund)}
+.ev-card.tc .next{box-shadow:inset 0 0 0 2.5px var(--red)}
+.pc-pay{box-shadow:0 3px 0 #b8741a,0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line)}
+#app .dg-moves,#modal .dg-moves{box-shadow:0 3px 0 #04453f,0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line)}
+.dg-ticks i{box-shadow:inset 0 0 0 2px #8b7447}
+.dg-ticks .on{box-shadow:none}
+.dg-slip{box-shadow:0 4px 0 #cdb787,0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line),0 12px 22px #0e0713a6}
 .pc-slip{box-shadow:inset 0 5px 4px -3px #2e1d2f66,0 3px 0 #cdb787,0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line)}
 .pc-ink{box-shadow:0 2px 0 #0e4727}
-.pc-fed{box-shadow:0 0 0 2px #fff6e2}
 .pc-say{box-shadow:0 4px 0 #cdb787,0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line),0 9px 14px #0e071380}
 #modal .pc-sheet .ev-go{box-shadow:0 4px 0 var(--redd),0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line)}
-#modal .pc-case{box-shadow:0 4px 0 var(--edge),0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line)}
+.tf-look{box-shadow:0 2px 0 var(--edge),0 0 0 1.5px var(--edge),0 0 0 calc(var(--ink-w) + 1.5px) var(--ink-line),0 2px 0 var(--ink-w) var(--ink-line)}
+#app .tf-do .pf-send{box-shadow:0 3px 0 var(--edge),0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line)}
 .pl{box-shadow:0 3px 0 #cdb787,0 7px 12px #0e071380}
 .tf-tag{box-shadow:0 2px 0 #7d1716,0 0 0 var(--ink-w) var(--ink-line),0 2px 0 var(--ink-w) var(--ink-line)}
 #app .dk #boardNote .board-info{box-shadow:none}
