@@ -18,12 +18,12 @@ Notes for the owner and a lawyer. This is not legal advice. The texts in `legal/
 2. The sum for grown-ups is an adult-level task as Apple describes it. It is **not** one of the COPPA methods for verifiable parental consent. Is it enough for a friend's link and a cloud save without a name?
 3. A child without a grown-up can play on with everything that sends something switched off. Nobody has agreed to the terms then. Is that acceptable?
 4. “By playing you agree” above a Play button for 13 and over: is it enough, and can a 13 to 17 year old agree to terms in each country?
-5. Anonymous totals for 16 and over start switched on. In the UK the new exception for statistics asks for clear information and a simple way to object. In the EU, national rules on reading from and writing to a device may ask for consent first. Should they start off for everybody in the EU?
+5. Anonymous totals for 18 and over start switched on. In the UK the new exception for statistics asks for clear information and a simple way to object. In the EU, national rules on reading from and writing to a device may ask for consent first. Should they start off for everybody in the EU?
 6. Legal bases, transfer to the United States, contracts with Supabase and GitHub, and whether an EU or UK representative is needed.
 7. Liability, governing law, and the sentence about consumer rights.
 8. New app store and state laws (Texas, Utah, Louisiana, California, Alabama) for the later iOS and Android app.
 9. Gems for money would need a new version of both pages, and another look at all of this. “The game is free and has no ads” in the text for grown-ups (`askGrownUp` in `dist/age-ui.mjs`), “sells nothing” in the privacy policy and “What it costs” in the terms all have to change in that release.
-10. Without approved pages (`APPROVED` is `false`) the game still asks an age and, from 16, counts anonymous totals as it did before. “What the game keeps” tells players so, but names no operator and no contact, which COPPA and the GDPR both want. How long is that acceptable?
+10. Without approved pages (`APPROVED` is `false`) the game still asks an age and, from 18, counts anonymous totals as it did before. “What the game keeps” tells players so, but names no operator and no contact, which COPPA and the GDPR both want. How long is that acceptable?
 11. The family account: is a code by email from somebody who says they are 16 or over enough as a parent's consent for their children's saves? `docs/profiles.md` lists what else is open there.
 
 ## Why these ages
@@ -36,13 +36,13 @@ Notes for the owner and a lawyer. This is not legal advice. The texts in `legal/
 | FTC, [22 December 2026](https://www.ftc.gov/news-events/news/press-releases/2026/12/ftc-warns-four-companies-about-compliance-childrens-privacy-law) | Warning letters about exactly these two: the internal operations notice and the storage period | How urgent question 4 is |
 | FTC, [COPPA questions and answers](https://www.ftc.gov/business-guidance/resources/complying-coppa-frequently-asked-questions) | Do not let a child go back and change the answer. Do not shut children out | The pad is gone after Next, also after a reload. Play goes on |
 | GDPR, [article 8](https://gdpr-info.eu/art-8-gdpr/) | Own consent from 16. Countries may go down to 13 | 16 |
-| UK, ICO [children's code](https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/childrens-information/childrens-code-guidance-and-resources/age-appropriate-design-a-code-of-practice-for-online-services/) | For everybody under 18: strong privacy from the start, text that fits the age, no nudging. A typed-in age can be enough where the risk is low | Totals off for 13 to 15, children's summary, grown-up's button not pushed |
+| UK, ICO [children's code](https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/childrens-information/childrens-code-guidance-and-resources/age-appropriate-design-a-code-of-practice-for-online-services/) | For everybody under 18: strong privacy from the start, text that fits the age, no nudging. A typed-in age can be enough where the risk is low | Totals off for 13 to 17, children's summary, grown-up's button not pushed |
 | UK, ICO [exceptions for storage](https://ico.org.uk/for-organisations/direct-marketing-and-privacy-and-electronic-communications/guidance-on-the-use-of-storage-and-access-technologies/what-are-the-exceptions/) | Statistics without consent, with clear information and a simple way to object | Lawyer's question 5 |
 | Apple, [apps for kids](https://developer.apple.com/app-store/kids-apps/), [guidelines 1.3](https://developer.apple.com/app-store/review/guidelines/) | Links out and purchases only behind an “adult-level task” | The sum for grown-ups |
 | Apple, [age assurance](https://developer.apple.com/support/age-assurance) | The system can tell an app an age range. Texas since 4 June 2026, California since 1 January 2027 | Later app: may replace the question |
 | Google Play, [Families](https://support.google.com/googleplay/android-developer/answer/9893335?hl=en), [target audience](https://support.google.com/googleplay/android-developer/answer/9867159?hl=en) | Mixed audience needs a neutral age screen. A preset age is the bad example | The empty slip |
 
-The ICO code covers everybody under 18. 16 and 17 year olds are in the group “16 and over” here, and their totals start on, because today's behavior was to stay for that group. **That does not fit “strong privacy from the start” well.** Setting `GROWN` to 18 in `dist/age.mjs` fixes it, at the price of fewer totals. The names of the groups in `dist/age-ui.mjs` and both pages have to change with it.
+The ICO code covers everybody under 18. 16 and 17 year olds are in the group “16 and over”, but their totals start off (`ADULT` in `dist/age.mjs`). This is the careful choice until the owner decides. That somebody is 16 or 17 is not kept: only the switch is set.
 
 ### Ages for own consent in the EU
 
