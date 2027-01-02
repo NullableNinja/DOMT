@@ -27,6 +27,7 @@ The one exception to rule 1 is the age question. It has to come before anything 
 | 3 | Shuffle | A labeled button | Here |
 | 7 | Desk tools | Card | Here |
 | 11 | Payday, Headquarters | A stop on the path, and "World complete" leads to the first bare spot | Here |
+| 11 | Missing stars | A row behind the world button, and one line on the first win that leaves some behind, later only on a sheet without other news | Here |
 | 13 | Punch clock | A button on the map | Here |
 | 16 | Stamps | A page that fills itself | Here |
 | 22 | Coworkers | Card | Here |
