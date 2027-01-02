@@ -52,7 +52,7 @@ const titles=[
  ['New hire','First day',()=>true],['Filing ninja','First day',()=>true],
  ['Field agent','Finish 1 trip',(_,p)=>total(p)>0],
  ['Matchmaker','Mix 5 pairs',s=>s.stats?.paired>=5],
- ['Confetti chief','Make 5 Confetti Bombs',s=>s.stats?.prisms>=5],
+ ['Confetti chief','Make 5 Confetti',s=>s.stats?.prisms>=5],
  ['Chief envoy','Promote a chief envoy',(_,p)=>Object.values(p.field).some(v=>v>=10)],
  ['Branch manager','Clear level 50',s=>!!s.stars?.[50]],
  ['Top cat','Clear level 300',s=>!!s.stars?.[300]]
@@ -262,7 +262,7 @@ function wardrobe(s,p,draw){
   return choice(i,part,active,open,preview,u[+hat],active?'Wearing':open?'Wear':u[2])
  }).join('')+'</div>';
  return '<div class="sb-tailor"><div class="sb-mirror">'+avatar(draw,p)+'</div><div><small>Pip’s look</small><h2>'+uniforms[p.suit][0]+'</h2>'+
- '<strong>'+uniforms[p.hat][1]+'</strong><p>'+(s.equipped?'Equip Pip in Staff to see this on the map.':'Pip wears this on the map.')+'</p></div></div>'+
+ '<strong>'+uniforms[p.hat][1]+'</strong><p>Pip wears this on the map.</p></div></div>'+
  '<p class="sb-note"><b>'+seasonNames[which]+' set</b> · '+(p.seasons&1<<which?'Yours to wear all year.':'Finish a trip this season to keep both pieces.')+'</p>'+
  row(false)+row(true)+'<button class="sb-gold" data-action="window" data-id="outfits">Buy more outfits</button>'
 }
@@ -272,16 +272,11 @@ function profile(s,p,draw,demo,pin){
  const numbers=[
   [Object.values(s.stars).filter(Boolean).length,'Levels won'],
   [Object.values(s.stars).reduce((a,b)=>a+b,0),'Stars'],
-  [s.streak,'Win streak'],[longestStreak(s),'Longest streak'],[stats.made,'Specials'],[stats.bestChain,'Best chain'],[stats.clears,'Tiles cleared'],
-  [Object.keys(s.companions).length,'Employees'],[total(p),'Trips'],[Object.keys(medals).length,'Medals']
+  [s.streak,'Win streak'],[longestStreak(s),'Longest streak'],[stats.made,'Powers made'],[stats.bestChain,'Best chain'],[stats.clears,'Tiles cleared'],
+  [Object.keys(s.companions).length,'Coworkers'],[total(p),'Trips']
  ];
- const feats=[
-  ...BADGES.map(([name,goal],id)=>[name,goal,!!medals[id]]),
-  ['Keys to the office','Finish a first trip',total(p)>0],
-  ['Career courier','Promote one chief envoy',titles[5][2](s,p)],
-  ['All-weather fox','Collect all four seasonal looks',p.seasons===15]
- ];
- const done=feats.filter(f=>f[2]).length;
+ // The list of medals is in one place, with their pictures. Here is only how many.
+ const won=Object.keys(medals).length,count='<b>'+won+' of '+BADGES.length+' medals</b>';
  return '<div class="sb-id" style="--sb-dark:'+c[1]+';--sb-light:'+c[2]+'"><div class="sb-idline">Dept. of Matching Things</div>'+
  '<div class="sb-idbody"><div class="sb-photo">'+people(p,draw,p.badge)+pin+'</div><div><small>'+(p.title?'Employee badge':earnedTitle(s).why)+'</small><strong>'+titleOf(s,p)+'</strong>'+
  '<b>Level '+s.highest+' · '+Object.keys(medals).length+' medals</b><div class="sb-code" aria-hidden="true"></div></div></div></div>'+
@@ -290,8 +285,7 @@ function profile(s,p,draw,demo,pin){
  '<h2>Portrait</h2>'+portraits(s,p,draw,true)+'<h2>Job title</h2><div class="sb-grid sb-titles">'+titles.map(([name,goal,met],i)=>
  i?choice(i,'title',i===p.title,met(s,p),'',name,met(s,p)?'':goal):choice(0,'title',!p.title,true,'',earnedTitle(s).name,soon?'Next: '+soon.name+', '+soon.want:'')).join('')+'</div>'+
  '<h2>Career stats</h2><div class="sb-ledger">'+numbers.map(([n,k])=>'<div><b>'+(n||0).toLocaleString()+'</b><small>'+k+'</small></div>').join('')+'</div>'+
- '<h2>Achievements · '+done+'/'+feats.length+'</h2><ol class="sb-feats">'+feats.map(([name,goal,complete])=>
- '<li><span class="sb-seal '+(complete?'sb-got':'')+'" aria-label="'+(complete?'Earned':'Locked')+'">'+(complete?'★':'◇')+'</span><div><b>'+name+'</b><small>'+goal+'</small></div></li>').join('')+'</ol>'
+ '<h2>Medals</h2>'+(demo?'<p class="sb-medals">'+count+'</p>':'<button class="sb-medals" data-action="medals">'+count+'<span>See them ›</span></button>')
 }
 
 function updateButton(s,p,demo,ms){

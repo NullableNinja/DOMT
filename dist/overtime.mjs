@@ -50,7 +50,7 @@ const tales=[
  ['Floor Thirteen and a Half','Find Pip in a completed pop-up.',s=>count(s.extras.found)>0,
  'Pip stepped into the lift. One of the buttons was asleep. He pressed it gently.',
  'The doors opened between floors. A narrow streak of red paint led down the long hall to Night Reception.'],
- ['The Night Porter','Collect three chapter stamps.',s=>count(s.stamps)>=3,
+ ['The Night Porter','Collect three stamps.',s=>count(s.stamps)>=3,
  'The chair was holding a sleeping mouse. His feet were bandaged. A time card beside him said he had been on duty since Tuesday.',
  '“Which Tuesday?” whispered Pip. The chair put one wooden arm across the little mouse and pointed to the year.'],
  ['Under Review','Mix two Paper Poppers.',s=>s.extras.mixes['big-pop'],

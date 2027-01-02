@@ -57,7 +57,7 @@ import {prepCocoa,keepStart} from './cocoa.mjs';
 import {createCocoa,cupButton,cupMark,cupArt,fitWin} from './cocoa-ui.mjs';
 import {ballButton,ballRow,aboutBall,litTiles} from './ball.mjs';
 import {albumPage,setPage,setTop,parseSet,itemTarget,itemCard,claimSet,ownedItems,queueFinds,nextFind,dropFind,foundCard,queueKept,newPortraits} from './collect.mjs';
-import {MOVE_PACK,movePrice,offersMoves,buyMoves,buy,use,using,paperOf,ownMoves,floors,addFloor,saveFor} from './spend.mjs';
+import {MOVE_PACK,movePrice,offersMoves,buyMoves,buy,use,using,paperOf,treasuresOut,ownMoves,floors,addFloor,saveFor} from './spend.mjs';
 import {findGood,TOOL_PRICES} from './catalog.mjs';
 import {wareCard,towerCard} from './wares.mjs';
 import {shopPage,thanks,visit,unseen,look} from './shopfront.mjs';
@@ -886,14 +886,15 @@ function renderGame(){
   pays:()=>gamePays(save),tier:()=>GAME_PRIZES.indexOf(gameCoins(save)),best:id=>save.events.best[id]||0,finish:(id,score,tier)=>{const r=finishGame(save,id,score,tier);persist();return r}});
 }
 function renderMap(){
- // A pinned stamp or print and a bought treasure stand in the newest storey, next to Pip.
+ // A pinned stamp or print hangs in the newest storey. Treasures stand one to a storey, the newest next to Pip.
  const wall=(save.extras.display?pinnedPrint(save,creature):'')+(save.pin?'<button class="desk-pin" data-action="album" aria-label="Pinned stamp">'+selectedStamp(save)+'</button>':'');
- const prize=using(save,'treasure'),calm=!bossMotion();
+ const calm=!bossMotion();
  document.body.classList.toggle('first-days',firstDays(save));
  $('main').innerHTML=homeView(save,creature,{clock:punchClock(save),cup:cupButton(save),tag:weekTag(save),mark:placeMark(save,keptPlace.away,creature)});
  const root=$('main').firstChild;if(!root)return;
  mountMap(root,save,{draw:creature,calm,mate:mapTrail(save)+dressedPip(save,creature),onWorld:w=>{mapPage=w;syncMusic()},
-  extras:(wall?'<div class="hm-wall">'+wall+'</div>':'')+deskTreasure(prize,floors(save),prize==='tower'?'Paper tower':findGood('treasure',prize)?.name)});
+  extras:(wall?'<div class="hm-wall">'+wall+'</div>':''),
+  stands:treasuresOut(save).map((id,k)=>deskTreasure(id,floors(save),id==='tower'?'Paper tower':findGood('treasure',id).name,!k))});
  mapPage=mapNow().world;
  stampClock();
  clearTimeout(recapTimer);
@@ -1533,7 +1534,7 @@ async function attempt(a,b,tool=null){
  if(s.payday&&(tool||book))return;
  // A file begun before midnight may be finished. It pays for its own day.
  if(save.mode==='challenge'&&s.day!==dayIndex()&&!(isFile(s,s.day)&&s.day===dayIndex()-1)){navigate('events');toast('That puzzle has ended. Today’s File is ready.');return}
- if(s.testId?.startsWith('staff-')&&!skill){toast('Try your companion’s charged skill.');return}
+ if(s.testId?.startsWith('staff-')&&!skill){toast('Try your coworker’s charged skill.');return}
  if(s.testId?.startsWith('tool-')&&(skill||'tool-'+tool!==s.testId)){toast('Choose '+tests.get(s.testId).name+' below the board.');return}
  if(s.testId&&s.practiceFold&&book!==s.practiceFold){toast('Select '+FOLDS[s.practiceFold].name+' in Folds.');return}
  if(s.combinationDemo&&!((a===18&&b===19)||(a===19&&b===18))){
@@ -1949,7 +1950,7 @@ document.addEventListener('input',e=>{
  $('out-'+k).value=v+'%';persist();music.unlock();soundButton();
 });
 document.addEventListener('change',e=>{if(e.target.dataset.volume==='sound')sound('match')});
-function takeHint(){if(busy||state().status!=='playing')return;booster=null;selected=null;let s=state();let hint=nextIdea(s)||legalMoves(s)[0];if(hint){hints=[hint.a,hint.b];renderBoard(s);let cell=$('board').children[hint.a];if(hint.a!==hint.b){cell.classList.add('teacher');cell.dataset.arrow=hint.b-hint.a===1?'→':'↓'}updateBoost();toast(hint.a===hint.b?'Tap this special to fire it.':'Try swapping the outlined pieces.')}else toast('No legal move found.')}
+function takeHint(){if(busy||state().status!=='playing')return;booster=null;selected=null;let s=state();let hint=nextIdea(s)||legalMoves(s)[0];if(hint){hints=[hint.a,hint.b];renderBoard(s);let cell=$('board').children[hint.a];if(hint.a!==hint.b){cell.classList.add('teacher');cell.dataset.arrow=hint.b-hint.a===1?'→':'↓'}updateBoost();toast(hint.a===hint.b?'Tap this power to set it off.':'Try swapping the outlined pieces.')}else toast('No legal move found.')}
 function pauseSheet(kicker,title,text,...rest){
  return '<h2><small>'+kicker+'</small>'+title+'</h2>'+(text?'<p>'+text+'</p>':'')+'<button class="primary" data-action="close">Resume</button>'+pair(...rest)
 }
@@ -2316,7 +2317,7 @@ function lessonResult(s){
  const n=lessons.indexOf(s.lesson)+1,won=s.status==='won';
  modal('<h2><small>Lesson '+n+' of '+lessons.length+'</small>'+(won?'Signed off!':'Try again')+'</h2>'+card(s.lesson)+
  (won&&n<lessons.length?'<button class="primary" data-action="lesson" data-id="'+lessons[n]+'">Next lesson</button>':'')+
- (won?pair(plain('retry','Repeat lesson'),plain('train','Training')):'<button class="primary" data-action="retry">Repeat lesson</button>'+pair(plain('train','Training')))+'<button class="text-btn" data-action="resume">Return to cases</button>')
+ (won?pair(plain('retry','Repeat lesson'),plain('train','Training')):'<button class="primary" data-action="retry">Repeat lesson</button>'+pair(plain('train','Training')))+'<button class="text-btn" data-action="resume">Back to your level</button>')
 }
 function savePanel(){
  pendingSave=null;
