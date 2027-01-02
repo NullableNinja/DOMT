@@ -3,6 +3,7 @@ import {readPass,passFor,passBoard,passTitle,passButton,passOffer,passResult,sen
 import {FILE_FOLDS,isFile,fileName,oldCase} from './today-file.mjs';
 import {fileWin} from './today-card.mjs';
 import {lossTalk} from './boss-talk.mjs';
+import {meets,meeting,teaseFor,say,sulk,hush} from './boss-show.mjs';
 import {lossWords} from './loss-tip.mjs';
 import {toughStamp,stampCard} from './tough.mjs';
 import {createToasts,clearSpot} from './toasts.mjs';
@@ -111,7 +112,7 @@ import {createReact,shakeRow,pickShake} from './react.mjs';
 import {fallPlan,playFall,readyFall,stopFall,quick,early,pitchOf} from './fall.mjs';
 import {openThrough,handOn} from './call.mjs';
 import {STEPS,bornOn,topGrade,seatBanner} from './births.mjs';
-import {expectHit,clearHits,landHits,shownHP,showHit,fillHud} from './boss-hit.mjs';
+import {expectHit,clearHits,landHits,shownHP,showHit,fillHud,halves} from './boss-hit.mjs';
 import {frameBoard,setDrawer,drawKit,swipeTo,SWIPE,aheadFits,stillThere,stirredBy,unsettled,afterFall,step,place,setCursor,spoken,paintCells,layers,paceTurn,holdFocus,giveFocusBack,BOARD_HELP} from './pieces.mjs';
 import {paperLife} from './paper-life.mjs';
 import {watchFit} from './fit.mjs';
@@ -635,7 +636,7 @@ function begin(l,mode='journey',variant=0,options=null){
 }
 function openBoard(){
  cocoa.serve(state());
- clearBoss();clearStamp();if(state()?.boss!=null)loadBoss(BOSSES[state().boss].sprite);
+ clearBoss();clearStamp();hush();if(state()?.boss!=null)loadBoss(BOSSES[state().boss].sprite);
  $('announcer').textContent='';
  selected=booster=down=null;hints=[];tab='play';persist();enterLevel();
 }
@@ -1305,7 +1306,7 @@ function openLevel(s){
    rules:'<p class="dk-rule">'+(s.aims?bossLine(s):'Every piece you clear does damage. Match beside his red tape to free the tiles.')+'</p>'+tips.map(t=>'<p class="dk-tip">'+t+'</p>').join(''),facts:tally(s,besides(goals),goalArt)});
   else{
    if(boss.rival&&!s.aims)tips.unshift('Match beside the red tape before Redline marks the next row.');
-   modal(bossCard({s,level:levelTitle(s)+' · Boss',boss,art:bossFigure(boss.sprite,'smug','portrait'),attack:s.aims?bossLine(s):'Every piece you clear does damage. '+previews(s).join(' '),goals,goalArt,tips,room}),false,'brief-dialog dk-dialog');
+   modal(bossCard({s,level:levelTitle(s)+' · Boss',boss:meets(save,s)?{...boss,intro:''}:boss,art:bossFigure(boss.sprite,'smug','portrait'),attack:s.aims?bossLine(s):'Every piece you clear does damage. '+previews(s).join(' '),goals,goalArt,tips,room}),false,'brief-dialog dk-dialog');
   }
   return true;
  }
@@ -1352,6 +1353,7 @@ function startBoard(){
  let s=state(),fresh=!s.introduced;const shown=opening.shown;opening.shown=null;
  if(opening.scene){markScene(save,opening.scene);opening.scene=null}
  $('main').querySelector('.dk-call')?.remove();notice($('main').querySelector('.dk'),'call',false);
+ const first=fresh&&meets(save,s);
  if(fresh){s.introduced=true;sound('turn')}
  if(shown){for(const k of shown)save.seen[k]=true}
  else if(!s.payday&&save.mode!=='trial'&&save.settings.training!==false&&!s.lab&&!s.lesson){
@@ -1361,7 +1363,7 @@ function startBoard(){
   for(const g of obstacleGroups(s))save.seen[g.type]=true;
  }
  metFold(save,s);
- persist();closeModal();setTimeout(()=>tellPermit(s)||pointOut(s),bossMotion()?500:60);music.scene(s.boss!==null,false,regionNum(s.level)-1);if(fresh){popStart($('board'),s);cocoa.pop($('board'),s)}
+ persist();closeModal();if(!first)setTimeout(()=>tellPermit(s)||pointOut(s),bossMotion()?500:60);music.scene(s.boss!==null,false,regionNum(s.level)-1);if(first)meetBoss(s);else if(fresh){popStart($('board'),s);cocoa.pop($('board'),s)}
  if(s.lab&&!s.turn&&!s.practiceFold&&(!s.testId||coaching)){hints=[18,19];renderBoard(s)}
  coach(s);$('board')?.focus({preventScroll:true});
  if(s.practiceFold&&!s.foldUsed)chooseFold(s.practiceFold);
@@ -1427,6 +1429,15 @@ function pointOut(s){
  told(save,s,due.kind);persist();$('announcer').textContent+=' '+info.name+'. '+info.text;
 }
 const bossMotion=()=>save.settings.motion&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+// The two meet on a torn sheet. The board waits below it, and what belongs to its start follows.
+function meetBoss(s){
+ const b=bossFor(s),who=mateOf(s);
+ $('announcer').textContent=b.name+' against '+COMP[who].name+'.';
+ meeting({s,root:$('main').querySelector('.dk'),motion:bossMotion(),boss:{id:b.sprite,name:b.name,art:bossFigure(b.sprite,'windup')},mate:{name:COMP[who].name,art:mateArt(who)},thump(){sound('attack');buzz([60,30,40])}}).then(()=>{
+  if(state()!==s||tab!=='play')return;
+  popStart($('board'),s);cocoa.pop($('board'),s);$('board')?.focus({preventScroll:true});setTimeout(()=>tellPermit(s)||pointOut(s),60);
+ });
+}
 function bossScene(s){
  const boss=bossFor(s);
  buzz([80,50,40]);sound('attack');
@@ -1785,7 +1796,7 @@ async function attempt(a,b,tool=null){
     show();if(frame.indices.length)music.match(frame,prior);
     // A boss feels it when the pieces land, and so does his health. See boss-hit.mjs.
     if(wasHit(prior,frame.state)){
-     const on=bossMotion(),land=hit=>{if(!$('hud'))return;if(hit.to<=0)renderHUD(frame.state);else flinch(frame.state,on);showHit($('hud'),hit,on)};
+     const on=bossMotion(),land=hit=>{if(!$('hud'))return;if(hit.to<=0)renderHUD(frame.state);else flinch(frame.state,on,...halves(hit)?['rage',760]:['hurt',hit.force>.7?600:420]);showHit($('hud'),{...hit,spaces:frame.indices,n:frame.state.n},on)};
      expectHit(prior,frame.state,on?reaches(frame,hits):0,land);
     }
     const fold=STEPS[topGrade(frame)].knock;if(fold)react.fold(fold);
@@ -1799,7 +1810,7 @@ async function attempt(a,b,tool=null){
     // is still worked out from it.
     const straight=!done&&!frame.events?.length&&!wasHit(prior,frame.state)&&res.frames[res.frames.indexOf(frame)+1]?.kind==='fall';
     if(straight){onBoard={state:frame.state,frame,at:performance.now()};stir(frame.state,frame)}else renderBoard(frame.state,frame);handOver($('boardShell'));if(hits)onBoard.free=i=>Math.max(0,hits.at(i)+AFTER-(performance.now()-hits.t0));if(done)await goalDone(done);showTerrainEvents(frame.events);
-    if(blockBeat(frame,prior,$('boardShell'),bossMotion())){sound('break');sound('match',4);buzz([14,24,34])}
+    if(blockBeat(frame,prior,$('boardShell'),bossMotion())){sound('break');sound('match',4);buzz([14,24,34]);setTimeout(()=>{if(state()===next&&next.status==='playing'){flinch(frame.state,bossMotion(),'rage',640);sulk($('hud'),bossMotion())}},430)}
     if(frame.events?.some(e=>e.type==='unfold'))await sleep(480);continue
    }
    if(frame.kind==='mechanic'&&frame.events?.some(e=>e.type==='current'))await animateCurrent(frame.events.find(e=>e.type==='current').indices);
@@ -1811,7 +1822,7 @@ async function attempt(a,b,tool=null){
     await sleep(turned?800:frame.events?.some(e=>e.water)?900:250)
    }
    // Out of moves: the last strike still counts for a board that is bought more moves, but nobody has to watch it.
-   if(frame.kind==='attack'&&next.status!=='lost'){const id=BOSSES[frame.state.boss].sprite,pose=p=>bossFigure(id,p);if(frame.foiled)foil(frame.state,pose,$('boardShell'),bossMotion());else{strike(frame.state,id,pose,$('boardShell'),react.strike,bossMotion(),standClear(frame.state,frame.indices));$('boardShell')?.classList.add('attackfx');pal('strike');sound('attack');strikeNote(frame,prior,$('boardShell'))}await sleep(430);$('boardShell')?.classList.remove('attackfx')}
+   if(frame.kind==='attack'&&next.status!=='lost'){const id=BOSSES[frame.state.boss].sprite,pose=p=>bossFigure(id,p);if(frame.foiled)foil(frame.state,pose,$('boardShell'),bossMotion());else{strike(frame.state,id,pose,$('boardShell'),react.strike,bossMotion(),standClear(frame.state,frame.indices));$('boardShell')?.classList.add('attackfx');pal('strike');sound('attack');strikeNote(frame,prior,$('boardShell'));if(next.status==='playing')say($('hud'),teaseFor(frame.state))}await sleep(430);$('boardShell')?.classList.remove('attackfx')}
    if(frame.kind==='shuffle'){sound('shuffle');toast('No moves left. Reshuffling the paper!');await sleep(300)}
   }
  }finally{

@@ -438,6 +438,10 @@ html[data-theme=light] #app .fg-chip{box-shadow:0 3px 0 #c9ac7d,0 0 0 var(--ink-
 .bf-skip{box-shadow:none}
 #modal .bs-card>.dk-tab{box-shadow:0 4px 0 var(--whod),0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line),0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line)}
 #modal .bs-card>.dk-sheet{box-shadow:inset 0 0 0 2px #2a142233,0 5px 0 var(--whod),0 0 0 var(--ink-w) var(--ink-line),0 5px 0 var(--ink-w) var(--ink-line),0 0 0 var(--ink-w) var(--ink-line),0 5px 0 var(--ink-w) var(--ink-line),0 16px 28px #0e071399}
+.bm-name{box-shadow:0 5px 0 #cdb58a,0 0 0 var(--ink-w) var(--ink-line),0 5px 0 var(--ink-w) var(--ink-line)}
+.bm-stamp{box-shadow:0 0 0 4px #fff6e2,0 9px 16px #0e071399}
+.dk>.bs-say{box-shadow:0 0 0 2px #2a1422,0 4px 0 2px #2a142255,0 0 0 calc(var(--ink-w) + 2px) var(--ink-line),0 4px 0 calc(var(--ink-w) + 2px) var(--ink-line)}
+.dk>.bs-page{box-shadow:0 0 0 1px #2a142299}
 html[data-theme] #toast.on-desk{box-shadow:0 3px 0 #cdb787,0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line),0 8px 14px #0e071380}
 #app .td-days li{box-shadow:inset 0 0 0 1.5px var(--edge)}
 #app .td-days .now{box-shadow:inset 0 0 0 2.5px var(--red)}
