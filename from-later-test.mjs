@@ -3,11 +3,13 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {init} from './dist/progress.mjs';
 import {encodeSave,readSave,setAside} from './dist/transfer.mjs';
-import {keepsLater,isLaterNote} from './dist/from-later.mjs';
+import {keepsLater,isLaterNote,bareCount} from './dist/from-later.mjs';
 import {prepSchedule,dueIntro} from './dist/schedule.mjs';
 import {bonusBoard} from './dist/bonus.mjs';
 import {treasuresOut} from './dist/spend.mjs';
 import {GOODS} from './dist/catalog.mjs';
+import {prepCase,thisWeek,storyAt} from './dist/caseweek.mjs';
+import {needOf,sourceOf} from './dist/caseladder.mjs';
 import {createVault} from './dist/safekeep.mjs';
 const at=highest=>init({version:2,coins:900,highest,stars:Object.fromEntries(Array.from({length:highest-1},(_,i)=>[i+1,3])),streak:7,companions:{0:1,1:2},equipped:1,boosts:{cut:2,cross:1,prism:1},
  settings:{theme:'dark',music:true,sound:true,muted:false,musicVolume:40,soundVolume:72,motion:true,haptic:true,training:true},mode:'journey',journey:null});
@@ -40,6 +42,16 @@ const copy=x=>structuredClone(x),round=async s=>readSave(new Blob([encodeSave(s)
 // A Rush Hour half played waits on the shelf. The way home is the same call in 3.0, which knows the stage.
 {const s=at(60),b=bonusBoard(4);Object.assign(b,{moves:412,initialMoves:600,partner:0,goals:[{kind:'color',c:1,total:10000,done:83}]});s.bonus=copy(b);s.mode='bonus';
  const page=setAside(copy(s));assert.equal(page.bonus,null);assert.equal(page.mode,'journey');assert.equal(page.shelved.bonus.moves,412);const back=await round(s);assert.equal(back.shelved.bonus.goals[0].done,83);assert.equal((await round(back)).shelved.bonus.moves,412);
+ for(const n of [9020,1800,9036]){const r=copy(s);r.bonus.initialMoves=n;assert.ok(setAside(r).shelved.bonus,String(n))}
  const quiet=at(60);quiet.bonus=Object.assign(bonusBoard(4),{partner:0});assert.ok(!setAside(quiet).shelved);
  s.stamps={4:2031201};s.bonus=null;assert.equal((await round(s)).stamps[4],2031201)}
+// A week in which wins in a row counted several times. `k` is what was found, 16 in `n` for each item that came from
+// the row. The ladder up to rank 24 is paid on everything, and after it only what was found without the row counts.
+{const at9=(w,week)=>{const s=at(700);prepSchedule(s);s.benefits={staff:1,case:{weeks:{[week]:w},roses:0}};return s};
+ const week=2980,day=Array.from({length:4e4},(_,d)=>d).find(d=>thisWeek(d)===week),t0=sourceOf(storyAt(week)),top=needOf(t0,24);
+ const coins=(w,wk=week)=>{const s=at9({...fresh,...w,t:sourceOf(storyAt(wk))},wk),was=s.coins;prepCase(s,0,day+(wk-week)*7+7);return [s.coins-was,s.benefits.case.weeks[wk]?.q]};
+ const fresh={n:0,p:0,k:0,q:24,t:t0};
+ const many=top*4;assert.ok(coins({k:many})[0]>1000,'found one by one it is paid as ever');
+ assert.equal(coins({k:many,n:16*(many-top)+3})[0],0,'nothing for what the row added');assert.equal(coins({k:many,n:16*(many-top)+3,q:36})[0],0);
+ assert.equal(bareCount(2974,{k:9,n:1003}),9);assert.equal(bareCount(2980,{k:9,n:0}),9);assert.equal(bareCount(2980,{k:9,n:16*4+15}),5);assert.equal(bareCount(2980,{k:9,n:960015}),0)}
 console.log('The way back from 3.0 keeps star notes, hearts, card packs and a Rush Hour half played.');

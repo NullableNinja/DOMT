@@ -27,8 +27,13 @@ const covers=(a,b)=>[...a].every((v,i)=>v==='0'||b?.[i]==='1');
 function keepsCards({cards:x},{cards:y}){
  return !x||!!y&&y.opened>=x.opened&&y.base>=x.base&&y.scraps.every((n,i)=>n>=x.scraps[i])&&Object.entries(x.books).every(([id,own])=>covers(own.have,y.books[id]?.have)&&covers(own.paid,y.books[id]?.paid));
 }
-// Rush Hour uses a bonus board with a clock for its moves and a goal nobody can reach here. Half played it waits on
-// the shelf, and the quiet stage is dealt instead. A finished one is only a result and stays.
-export const isRushHour=b=>b.bonus>0&&b.status==='playing'&&(b.initialMoves===600||b.initialMoves===9020)&&b.goals.length===1&&b.goals[0].total===10000;
+// Rush Hour and Rescue use a bonus board with a clock for its moves, or a number that says there is none. Half played
+// they wait on the shelf, and the quiet stage is dealt instead. A finished one is only a result and stays.
+const CLOCKS=[600,9020,1800,9036];
+export const isRushHour=b=>b.bonus>0&&b.status==='playing'&&CLOCKS.includes(b.initialMoves);
 // What a finished collection leaves on the map. Nobody can draw it here, so the next treasure stands in its place.
 export const isLaterTreasure=id=>typeof id==='string'&&/^c-[a-z]{1,20}$/.test(id);
+// 3.0 counts a week's items several times for winning in a row, and has ranks of its own above the ladder for it. This
+// version pays a rank for every few items there, so those extra items must not count: 16 for each lie in `n`. From
+// the week on in which 3.0 writes them down.
+export const bareCount=(week,w)=>week>=2975?Math.max(0,w.k-Math.floor((w.n||0)/16)):w.k;

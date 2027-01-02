@@ -20,7 +20,7 @@ const raw=encodeSave(save);
 const decode=s=>readSave(new Blob([s]));
 const storage=new Map(),disk={getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)};
 const app=readFileSync('dist/app.mjs','utf8');
-const key=app.match(/const KEY='([^']+)'/)[1],build=app.match(/createVault\(KEY,'([^']+)'/)[1];
+const key=(await import('./dist/who.mjs')).DEVICE,build=app.match(/createVault\(KEY,'([^']+)'/)[1];
 assert.ok(readFileSync('dist/index.html','utf8').includes(key));
 for(const prior of ['2.3','2.4']){
  storage.clear();

@@ -3,6 +3,7 @@
 // every new or replayed level: candles from flames, sticky notes from Rockets. It is yours win or
 // lose, and it climbs a ladder of ranks (caseladder.mjs). This only reads what a move did, so a
 // board plays out the same with or without it. See caseweek-test.mjs.
+import {bareCount} from './from-later.mjs';
 import {isOpen} from './schedule.mjs';
 import {weekOf} from './events.mjs';
 import {toughKind} from './tough.mjs';
@@ -69,7 +70,8 @@ export function prizeFor(s,t,week,r,w={}){
 // Each rank is paid once, the moment it is reached.
 function pay(s,week,w){
  const out=[];
- while(w.q<MOST&&w.k>=needOf(w.t,w.q+1)){
+ // Past the ladder only what was found without a row of wins counts, see bareCount.
+ while(w.q<MOST&&(w.q>=TOP?bareCount(week,w):w.k)>=needOf(w.t,w.q+1)){
   const r=w.q+1,prize=prizeFor(s,w.t,week,r,w);w.q=r;
   give(s,week,w,prize);out.push({...prize,rank:r});
  }
