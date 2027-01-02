@@ -8,15 +8,16 @@ const within=(ms,job)=>{let t;return Promise.race([job,new Promise((_,no)=>{t=se
 const QUICK=6000,SLOW=120000;
 // One file at a time, and none once the tab is closing: a cache is lost when a tab goes away in the
 // middle of a write. The body is a blob, which the browser holds itself, so most writes outlive the tab.
+let leaving=false;
+globalThis.addEventListener?.('pagehide',()=>{leaving=true});globalThis.addEventListener?.('pageshow',()=>{leaving=false});
 const writer=cache=>{
- let last=Promise.resolve(),leaving=false;
- globalThis.addEventListener?.('pagehide',()=>{leaving=true});globalThis.addEventListener?.('pageshow',()=>{leaving=false});
+ let last=Promise.resolve();
  return (url,body,init)=>last=last.catch(()=>{}).then(()=>{if(leaving)throw new Error('leaving');return cache.put(url,new Response(body,init))});
 };
 // Saves every file that is not in the cache yet. Stopping halfway is fine, the next visit goes on from there.
-async function stage(update,save=null){
+async function stage(update){
  const cache=await within(QUICK,caches.open(cacheID));
- save??=writer(cache);
+ const save=writer(cache);
  const pending=paths.slice();
  let n=0,failed='';
  // In the page the player comes first: every new file waits for a spare moment, but never longer than a
@@ -51,30 +52,23 @@ async function stage(update,save=null){
  await Promise.all(Array.from({length:5},some));
  return failed;
 }
-// Fetching three hundred files is what the game would notice, so a helper outside the page does that.
-// Writing stays with the page: a helper that is ended in the middle of a write is how a cache gets lost.
-// null means there is no such helper here, it broke off or it fell silent.
+// Three hundred files pass through whoever saves them, and the game would notice, so a helper outside the
+// page does it. null means there is no such helper here, it broke off or it fell silent.
 const helper=update=>new Promise(done=>{
  let worker,watch;
- const end=x=>{clearTimeout(watch);worker?.terminate();done(x)};
+ const tell=e=>worker?.postMessage(e.type);
+ const end=x=>{clearTimeout(watch);globalThis.removeEventListener?.('pagehide',tell);globalThis.removeEventListener?.('pageshow',tell);worker?.terminate();done(x)};
  const news=()=>{clearTimeout(watch);watch=setTimeout(end,10000,null)};
- const save=caches.open(cacheID).then(writer);
  try{worker=new Worker(here,{type:'module',name:'save-offline'})}catch{return end(null)}
- worker.onmessage=async({data})=>{
-  news();
-  if('n' in data)update(data.n,paths.length);else if('failed' in data)end(data.failed);
-  else if(data.url)try{await (await save)(data.url,data.body,data.init);worker.postMessage({url:data.url})}
-   catch(e){worker.postMessage({url:data.url,error:e.name})}
- };
- worker.onerror=worker.onmessageerror=()=>end(null);news();
+ worker.onmessage=({data})=>{news();if('n' in data)update(data.n,paths.length);else if('failed' in data)end(data.failed)};
+ worker.onerror=worker.onmessageerror=()=>end(null);
+ globalThis.addEventListener?.('pagehide',tell);globalThis.addEventListener?.('pageshow',tell);news();
 });
 if(globalThis.DedicatedWorkerGlobalScope&&globalThis.name==='save-offline'){
- const waiting=new Map();
- onmessage=({data})=>{const [ok,no]=waiting.get(data.url)||[];waiting.delete(data.url);data.error?no?.(Object.assign(new Error(data.error),{name:data.error})):ok?.()};
- const save=(url,body,init)=>new Promise((ok,no)=>{waiting.set(url,[ok,no]);postMessage({url,body,init})});
+ onmessage=({data})=>{leaving=data==='pagehide'};
  // A large file on a slow line is not silence.
  setInterval(()=>postMessage({alive:true}),3000);
- stage(n=>postMessage({n}),save).then(failed=>postMessage({failed}),()=>postMessage({failed:null}));
+ stage(n=>postMessage({n})).then(failed=>postMessage({failed}),()=>postMessage({failed:null}));
 }
 // Is the cache answering? Anything but silence counts as yes.
 const answers=()=>within(QUICK,caches.open(cacheID).then(c=>c.match(here))).then(()=>true,e=>e.message!=='no answer');
