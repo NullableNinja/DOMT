@@ -1,8 +1,9 @@
-import {paths} from './dist/download.mjs';
+import {paths as listed,extras} from './dist/download.mjs';
 import {portableHTML} from './dist/portable.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
+const paths=[...listed,...extras];assert.ok(extras.length>=10&&!extras.some(f=>listed.includes(f)));
 const get=path=>readFileSync(new URL('dist/'+path,import.meta.url));
 const assets=Object.fromEntries(paths.filter(p=>!['index.html','manifest.webmanifest','phone-preview.html','portable.mjs'].includes(p)).map(p=>[p,get(p).toString('base64')]));
 const html=portableHTML(get('index.html').toString(),assets);

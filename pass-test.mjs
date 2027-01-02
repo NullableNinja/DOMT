@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readPass,writePass,passFor,passBoard,passOffer,passResult,passText,passButton,newRules,sendPass,isNew} from './dist/pass.mjs';
-import {makeLevel,suggest,move} from './dist/engine.mjs';
-import {init,finishBoard,dailyFor,dailyConfig,today} from './dist/progress.mjs';
+import {makeLevel,suggest,move,REDEAL} from './dist/engine.mjs';
+import {init,finishBoard,dailyConfig,today} from './dist/progress.mjs';
 import {encodeSave} from './dist/transfer.mjs';
 import {COMP} from './dist/office.mjs';
 
@@ -33,11 +33,12 @@ assert.equal(passFor(s,won),good);assert.match(passText(good),/4,210 on level 62
 for(const no of [{status:'lost'},{status:'playing'},{score:0},{variant:4},{custom:true},{lab:true},{level:9}])assert.equal(passFor(s,{...won,...no}),null);
 for(const mode of ['trial','bonus','payday','rush']){s.mode=mode;assert.equal(passFor(s,won),null,mode)}
 s.mode='challenge';
-for(const [who,name] of [[veteran(900),'shared'],[veteran(60),'redeal']])for(const day of [20820,20830,20841,20910]){
- const d=dailyFor(who,day),b={...makeLevel(d.board,d.variant),day,status:'won',score:900},link=passFor({...who,mode:'challenge'},b);
- assert(link,name+' '+day);same(passBoard(link),makeLevel(d.board,d.variant));
- if(name==='shared')assert.match(link,/\.0\//);
- assert.equal(passBoard(link).moves,b.moves);
+// Case of the Day links from before Today's File: the shared board, and a redeal made for one player.
+for(const day of [20820,20830,20841,20910]){
+ const d=dailyConfig(day),b={...makeLevel(d.board,d.variant),day,status:'won',score:900},link=passFor({...veteran(900),mode:'challenge'},b);
+ assert.match(link,/\.0\//);same(passBoard(link),makeLevel(d.board,d.variant));assert.equal(passBoard(link).moves,b.moves);
+ const old=readPass('#file/d'+day+'.5/47/900/0');assert.ok(old.variant>=REDEAL);
+ const again=passFor({...veteran(60),mode:'challenge'},{...makeLevel(47,old.variant),day,status:'won',score:900});assert.match(again,/\.5\/47\//);same(passBoard(again),makeLevel(47,old.variant));
 }
 
 // A played pass pays nothing, and the rest of the save does not notice.
@@ -57,11 +58,12 @@ for(const link of [good,'#file/c/14/200/3','#file/c/33/900000/3','#file/c/10/100
 }
 assert(wins>1);
 const end=(score,status='won')=>passResult(veteran(90),{...passBoard(good),score,status},draw);
-assert.match(end(5000),/You beat it.*790 points clear/s);assert.match(end(4210),/perfect tie/);assert.match(end(4000),/210 points short/);assert.match(end(9999,'lost'),/Not filed/);
+assert.match(end(5000),/You beat it.*790 points clear/s);assert.match(end(4210),/perfect tie/);assert.match(end(4000),/210 points short/);assert.match(end(9999,'lost'),/Not finished/);
 
 // A newcomer hears about swapping first, and never more than two rules.
 const offer=passOffer(fresh(),good,draw);
-assert(offer.includes('Pearl’s colleague scored 4,210 on level 62. Beat that.'));assert.match(offer,/Swap two neighbors/);assert((offer.match(/class="instruction/g)||[]).length<=1);
+assert(offer.includes('A friend scored 4,210 on level 62. Can you beat it?'));assert.match(offer,/Swap two neighbors/);assert((offer.match(/class="instruction/g)||[]).length<=1);
+assert(offer.includes('data-action="pass-start"')&&!offer.includes('pass-leave'));assert(passOffer(veteran(90),good,draw).includes('pass-leave'));
 assert.equal(newRules(veteran(3000),makeLevel(62)).length,0);assert(!passOffer(veteran(3000),good,draw).includes('pf-rules'));
 assert.equal(passButton(null),'');assert(passButton(good).includes('aria-label="Pass this file along"'));
 

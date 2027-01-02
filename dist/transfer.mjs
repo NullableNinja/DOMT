@@ -4,6 +4,7 @@ import {validRewards} from './spend.mjs';
 import {validEvents} from './events.mjs';
 import {COIN_PIECES,COIN_WORTH,PURSE_CAP} from './coins.mjs';
 import {ITEMS} from './caseweek.mjs';
+import {MARK_KEYS,validTold} from './marks.mjs';
 import {validPath} from './stops.mjs';
 import {validPets} from './pets.mjs';
 // Portable saves contain game data only. Never restore markup, authored copy,
@@ -13,21 +14,23 @@ import {rivalOpen} from './rival.mjs';
 import {sceneKey} from './redline-story.mjs';
 import {mixes,ownsPrint,secretAt} from './overtime.mjs';
 import {init,BADGES,CHAPTERS,dailyConfig} from './progress.mjs';
+import {isFile} from './today-file.mjs';
 import {COMP,BOSSES,EQUIPMENT} from './office.mjs';
 import {SHIFTS,countFor} from './shifts.mjs';
 import {isMarked,isPress,validMarks} from './rulebook.mjs';
 import {recoverPayday,COIN_CAP} from './payday.mjs';
 import {PACKS} from './soundpacks.mjs';
 import {TUNES} from './band.mjs';
+import {FOLD_MARKS} from './curriculum.mjs';
 import {SHAPE_BY_ID,RECIPE_BY_ID,OBSTACLES,POWERS,FOLDS,legalMoves,findMatches,isSolid} from './engine.mjs';
 
 const MAX=4*1024*1024, LEVEL=100000000;
 const modes=['journey','replay','challenge','bonus',...Object.keys(SHIFTS)];
 const basics=['intro','socket','mix','cargo','current','wind','seams','portals','fold','restore','skill','boss','air','folds','shuffle','coins'];
 const lessons=[...Object.keys(POWERS),'slime','foil'];
-const learned=new Set([...basics,...lessons,...Object.keys(OBSTACLES),...Object.keys(FOLDS).map(k=>'fold-'+k)]);
+const learned=new Set([...basics,...MARK_KEYS,...lessons,...Object.keys(OBSTACLES),...Object.keys(FOLDS).flatMap(k=>['fold-'+k,...FOLD_MARKS.map(m=>'fold-'+k+'-'+m)])]);
 const allowedStats='clears made fired paired bestChain score skills prisms dailies';
-const boardKeys='clues purse streakStart lostCaught headStart lostStreak boughtMoves assisted concept superConfetti redline bonus schema level variant n rng colors mask tiles obstacles moves initialMoves goals score turn boss bossHP maxHP combo status shape recipe feature gravity seams portals current patches fold exits cargoStarts reserved phase phaseTurn finale permitFiled opening followUp partner charge uses introduced foldKind foldUsed shuffleUsed masteryCount masteryAward chargeBonus winBonus legacyRecruit day shift round bank seed jamRows rewarded reward personalBest first unlocked streakGift gift medals equipment stampBonus';
+const boardKeys='told clues purse streakStart lostCaught headStart lostStreak boughtMoves assisted concept superConfetti redline bonus schema level variant n rng colors mask tiles obstacles moves initialMoves goals score turn boss bossHP maxHP combo status shape recipe feature gravity seams portals current patches fold exits cargoStarts reserved phase phaseTurn finale permitFiled opening followUp partner charge uses introduced foldKind foldUsed shuffleUsed masteryCount masteryAward chargeBonus winBonus legacyRecruit day shift round bank seed jamRows rewarded reward personalBest first unlocked streakGift gift medals equipment stampBonus';
 const topKeys='pets path rewards schedule events benefits extras payday paydays stamps pin mastery version settings mode highest stars streak coins boosts companions equipped stats bests medals milestones days day seen certified finds records '+modes.join(' ');
 const assert=ok=>{if(!ok)throw new Error('This file is not a valid DOMT save.')};
 const isObject=x=>x!==null&&typeof x==='object'&&!Array.isArray(x)&&Object.getPrototypeOf(x)===Object.prototype;
@@ -67,6 +70,7 @@ function board(b,mode){
  if('streakStart' in b)assert(b.streakStart===true&&(mode==='journey'||mode==='replay'));
  if('lostCaught' in b){assert('lostStreak' in b);int(b.lostCaught,1,b.lostStreak)}
  if('lostStreak' in b){assert(mode==='journey');int(b.lostStreak,1)}
+ if('told' in b)assert((mode==='journey'||mode==='replay')&&validTold(b.told));
  if('purse' in b){assert((mode==='journey'||mode==='replay')&&b.purse%COIN_WORTH===0);int(b.purse,COIN_WORTH,PURSE_CAP)}
  if('clues' in b){assert(mode==='journey'||mode==='replay');int(b.clues,1,ITEMS)}
  if('superConfetti' in b){assert(mode==='journey');bool(b.superConfetti)}
@@ -159,7 +163,8 @@ function board(b,mode){
   const c=b.concept;
   assert(b.boss===null&&b.level>=1001&&b.level<=10000&&b.goals.length===1&&b.goals[0].kind==='concept');
   // The Print Shop brings the mail rules back on its seventh cases.
-  if(isMarked(b))assert(b.level>(isPress(b)?3000:2000)&&b.level<=4000&&validMarks(b));
+  // The long file's varied goals use the mail rules too.
+  if(isMarked(b))assert((isPress(b)?b.level>3000&&b.level<=4000:b.level>2000)&&validMarks(b));
   else{
    shape(c,'id spots inks single');oneOf(c.id,['clips','ticket','blot','pin']);bool(c.single);
    array(c.spots,5);c.spots.forEach(i=>{cell(i);assert(b.mask[i])});
@@ -224,13 +229,14 @@ function validate(s){
  shape(s.days,'last run best');int(s.days.last,-2,1000000);int(s.days.run);int(s.days.best);
  if(s.day){
   const d=s.day;
-  shape(d,'id board variant attempts best won claimed pieces made combo wins paired fired stamped');
+  shape(d,'id board variant spare attempts best won claimed pieces made combo wins paired fired stamped');
   int(d.id,1,1000000);int(d.board,1,300);int(d.variant,0,0xffffffff);
   for(const key of ['attempts','best','pieces','made','combo','wins','paired','fired'])int(d[key]);
   bool(d.won);bool(d.stamped);array(d.claimed,5);
   d.claimed.forEach(k=>oneOf(k,['pieces','made','fired','wins','combo']));
-  const {subject,bonus}=dailyConfig(d.id);
-  Object.assign(d,{subject,bonus});
+  if('spare' in d)int(d.spare,0,99);
+  // Only a puzzle from before Today's File has words of its own.
+  if(!isFile(d,d.id)){const {subject,bonus}=dailyConfig(d.id);Object.assign(d,{subject,bonus})}
  }
  for(const mode of modes)if(mode in s)board(s[mode],mode);
  if(s.journey)assert(s.journey.level<=s.highest);

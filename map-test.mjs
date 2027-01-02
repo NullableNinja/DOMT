@@ -20,7 +20,7 @@ const at=(highest,x={})=>{const s={coins:0,highest,stars:{},streak:0,companions:
 for(const width of [320,393,480]){
  const px=SLOTS.map(([x,y])=>[x*width/100,y*width*1.5/100]),size=Math.max(45,Math.min(60,width*.128)),boss=Math.max(76,Math.min(108,width*.235));
  for(let a=0;a<12;a++){assert.ok(px[a][0]>=size/2&&px[a][0]<=width-size/2);
-  for(let b=a+1;b<12;b++){const need=((a===10?boss:size)+(b===10?boss:size))/2;assert.ok(Math.abs(px[a][0]-px[b][0])>=need-2||Math.abs(px[a][1]-px[b][1])>=need-2,width+': '+a+' meets '+b)}}
+  for(let b=a+1;b<12;b++){const of=k=>k===10?boss:k===5||k===11?Math.max(62,Math.min(94,width*.2)):size,need=(of(a)+of(b))/2;assert.ok(Math.abs(px[a][0]-px[b][0])>=need-2||Math.abs(px[a][1]-px[b][1])>=need-2,width+': '+a+' meets '+b)}}
 }
 // Every stop has the painted cream road under its middle and both its sides. Needs ImageMagick.
 try{
@@ -45,7 +45,8 @@ for(const highest of [1,37,147,2999,3458]){
  assert.equal((html.match(/data-why="Level 149 opens when you beat level 148\."/g)||[]).length,1);
  assert.match(html,/class="mp-pic grey"/);assert.doesNotMatch(full,/grey|map-locked/);
  assert.equal((html.match(/tabindex="0"/g)||[]).length,1);assert.equal((full.match(/tabindex="0"/g)||[]).length,0);
- assert.match(html,/aria-label="Level 150, Karen, locked"/);assert.match(html,/class="mp-stop side bonus/);assert.match(html,/class="mp-stop side pay lock"/);
+ assert.match(html,/aria-label="Level 150, Karen, locked"/);assert.match(html,/class="mp-stop side bonus open"[^>]*data-id="14" data-action="bonus"/);assert.match(html,/class="mp-stop side pay lock"/);assert.match(html,/BONUS/);assert.match(full,/class="mp-stop side pay open"[^>]*data-id="14" data-action="payday"[^]*PAYDAY/);
+ {const won=structuredClone(s);won.stamps={14:900};won.paydays={14:88};assert.match(storeyHTML(won,14,draw),/class="mp-stop side bonus done"[^>]*data-action="stamp"[^]*WON/);assert.match(storeyHTML(won,13,draw),/This Payday paid 88 coins[^]*PAID/)}
  assert.match(storeyHTML(s,14,draw),/class="mp-stop tough lock[^>]*aria-label="Level 149, tough file, locked"/);
  assert.match(roofHTML(14),/Beat level 150 to unfold/);assert.match(roofHTML(WORLDS-1),/Volume 1</);assert.equal(storeyName(WORLDS+46),'Volume 47');
  assert.equal(whyLocked({kind:'payday',after:150}),'Payday opens when you beat level 150.');
@@ -53,8 +54,8 @@ for(const highest of [1,37,147,2999,3458]){
  const list=worldsCard(s,12);assert.equal((list.match(/data-action="map-world"/g)||[]).length,15);assert.match(list,/data-world="12" aria-current="true"/);assert.match(list,/you are here/);
  assert.ok(worldsCard(at(99999),0).length<400000)}
 // A side stop that is waiting takes Pip and the Play button.
-{const s=at(146);s.path={from:100,skip:0,world:14};s.stamps={};const x=nextStop(s);assert.equal(x.kind,'bonus');
- assert.match(storeyHTML(s,14,draw),/class="mp-stop side bonus now"[^>]*data-action="path-next"/);assert.match(homeView(s,draw),/Play bonus case/)}
+{const s=at(151);s.path={from:100,skip:0,world:14};s.paydays={};const x=nextStop(s);assert.equal(x.kind,'payday');
+ assert.match(storeyHTML(s,14,draw),/class="mp-stop side pay now"[^>]*data-action="path-next"/);assert.match(homeView(s,draw),/Play Payday/);assert.match(homeView(s,draw),/Skip to level 151/)}
 // Every world has a picture. Own page, then the same room, then the same department.
 {const pages=Object.fromEntries([1,2,7,31].map(n=>[n,{file:'map-'+n}]));
  assert.equal(pageFor(0,pages).file,'map-1');assert.equal(pageFor(30,pages).file,'map-31');

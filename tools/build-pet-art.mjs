@@ -1,17 +1,21 @@
 // node tools/build-pet-art.mjs   (needs ImageMagick) then node make-worker.mjs
 // Turns each pet's 1536 x 1024 sheet into game files: dist/pet-<key>.webp, its colour parts in
 // dist/pet-<key>-parts.webp, and dist/pet-sheets.mjs.
-// A finished drawing goes in as art-source/pets/<key>.png and replaces the one cut in code.
+// A drawing goes in as art-source/pets/<key>.png, and its key in KEYS below.
 // Optional helpers beside it: <key>-parts.png (red body, green second colour) if the parts
 // were painted by hand, and <key>.json with {"main":"#..","second":"#..","keep":["#.."],"pins":[...]}.
+// <key>.json may also hold, per pose and as [x, y, rx, ry]: "cheeks" with a "blush" colour, where pink is
+// rubbed into the paper, and "bare", where the second colour's hue is a tongue or painted cheek to
+// leave alone. "solid" turns on crease filling for a yellow or orange body and marks its beak. "patch":"second" puts the pattern on the second colour, such as a pale belly.
 // Without them the two colours are found here, and hats and patches use pins guessed from the outline.
 // Each pin is in percent of its cell. Look at the result before shipping it: --look writes a picture.
 import {execFileSync} from 'node:child_process';
+import {createHash} from 'node:crypto';
 import {existsSync,readFileSync,writeFileSync,statSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {findParts,findHues} from './pet-parts.mjs';
 import {recolour,light,PAPERS,PATTERNS} from '../dist/recolour.mjs';
-const at=p=>fileURLToPath(new URL('../'+p,import.meta.url)),KEYS=['crumple','snippet'],W=1152,H=768;
+const at=p=>fileURLToPath(new URL('../'+p,import.meta.url)),KEYS=['crumple','snippet','tack','inkling','greg'],W=1152,H=768;
 let im='magick';try{execFileSync(im,['-version'],{stdio:'ignore'})}catch{im='convert'}
 const run=(a,o={})=>execFileSync(im,a,{maxBuffer:1e8,...o});
 const pixels=f=>new Uint8ClampedArray(run([f,'-resize',W+'x'+H+'!','-depth','8','rgba:-']));
@@ -31,15 +35,17 @@ function guess(px){
 }
 const sheets={};
 for(const key of KEYS){
- const final=existsSync(at('art-source/pets/'+key+'.png')),name='art-source/pets/'+key+(final?'':'-code'),src=at(name+'.png');
+ const name='art-source/pets/'+key,src=at(name+'.png');
  check(src);const px=pixels(src),own=existsSync(at(name+'.json'))?JSON.parse(readFileSync(at(name+'.json'))):{},info=Array.isArray(own)?{pins:own}:own;
  const parts=existsSync(at(name+'-parts.png'))?pixels(at(name+'-parts.png')):findParts(px,W,H,info);
  // Where nothing is drawn, carry the nearest part outward so soft edges do not pick up a dark line.
  const level=k=>{let a=0,n=0;for(let i=0;i<px.length;i+=4)if(parts[i+k]>200&&px[i+3]>250){a+=light(px[i],px[i+1],px[i+2]);n++}if(n<4000)throw new Error(key+': the '+(k?'second':'main')+' colour was not found. Name it in '+name+'.json');return +(a/n).toFixed(1)};
- sheets[key]={main:level(0),second:level(1),pins:info.pins||guess(px)};
+ sheets[key]={main:level(0),second:level(1),pins:info.pins||guess(px),...(info.blush&&{blush:info.blush}),...(info.patch&&{patch:info.patch})};
  run([src,'-resize',W+'x'+H+'!','-strip','-define','webp:method=6','-define','webp:alpha-quality=92','-quality','84',at('dist/pet-'+key+'.webp')]);
  write(parts,at('dist/pet-'+key+'-parts.webp'),'-alpha','off','-resize','576x384!','-strip','-define','webp:lossless=true','-define','webp:method=6');
- console.log(key+(final?', finished drawing':', drawn in code')+' · '+[key,key+'-parts'].map(f=>Math.round(statSync(at('dist/pet-'+f+'.webp')).size/1024)+' KB').join(' + ')+(info.main||info.pins?'':' · colours found: '+findHues(px).map(c=>c.map(v=>v.toFixed(2))).join(' and ')));
+ // The label in the address changes with the picture, so a phone fetches a redrawn pet once.
+ sheets[key].v=createHash('sha256').update(readFileSync(at('dist/pet-'+key+'.webp'))).update(readFileSync(at('dist/pet-'+key+'-parts.webp'))).digest('hex').slice(0,8);
+ console.log(key+' · '+[key,key+'-parts'].map(f=>Math.round(statSync(at('dist/pet-'+f+'.webp')).size/1024)+' KB').join(' + ')+(info.main||info.pins?'':' · colours found: '+findHues(px).map(c=>c.map(v=>v.toFixed(2))).join(' and ')));
  const look=process.argv.indexOf('--look');
  if(look>0)PAPERS.forEach((p,i)=>write(recolour(px,parts,W,H,sheets[key],i,i%PATTERNS.length),process.argv[look+1]+'/'+key+'-'+p.name.replace(' ','-')+'.png'));
 }

@@ -71,7 +71,7 @@ const said={...notes,
  compare:'Choose the one to keep.',
 };
 const keepsake=code=>'<section class="sh-box sync-code"><h3>Your save code</h3><output aria-label="Save code">'+code.split('-').map(x=>'<span>'+x+'</span>').join('<i>-</i>')+'</output>'+
- '<p>Keep this somewhere safe. It’s the only way to get your game back on another phone. Anyone with it can open your save.</p>'+
+ '<p>Keep this somewhere safe. It’s the only way to get your game back on another phone, or if this browser loses it. Anyone with it can open your save.</p>'+
  '<div class="sh-pair">'+button('copy','Copy code')+button('share','Send to myself')+'</div></section>';
 export function codeScreen(v,s,confirm='',{code=null,entry=false,note=''}={}){
  const {stage,head,pick,linked,working}=v,copy=pick||head,signed=!!head&&['conflict','compare','synced'].includes(stage);
