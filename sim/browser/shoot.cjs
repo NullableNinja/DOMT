@@ -8,8 +8,8 @@ for(const v of views)for(const th of themes){const [w,h]=V[v];
  const comp=Object.fromEntries(COMP.filter(c=>c.unlock<700).map(c=>[c.sprite,1]));
  const kinds=[...new Map(COMP.map(c=>[c.tool,c.sprite]))];
  const only=process.argv[4];
- {const stars={...base.stars,700:3,701:3,702:3},p=await L.open(b,700,{w,h,patch:{journey:null,mode:'journey',highest:703,stars,companions:comp,equipped:22,seen:{...base.seen,crew:undefined},settings:{...base.settings,theme:th}}});await p.waitForTimeout(3500);await L.shot(p,v+'-'+th+'-letter');console.log(v,th,'letter:',(await L.txt(p)).slice(0,330));await p.context().close()}
- for(const [k,sp] of (only?kinds.filter(([k])=>only.split(',').includes(k)):v==='p393'&&th==='dark'?kinds:kinds.slice(0,2))){
+ {const stars={...base.stars,700:3,701:3,702:3},p=await L.open(b,700,{w,h,patch:{journey:null,mode:'journey',highest:703,stars,companions:comp,equipped:22,seen:{...base.seen,crew:undefined},settings:{...base.settings,theme:th}}});await p.waitForTimeout(3500);for(let i=0;i<5&&!(await L.txt(p)).includes('New tricks');i++){console.log(v,th,'first:',(await L.txt(p)).slice(0,60));await p.locator('#modal button').last().click({timeout:3000}).catch(()=>{});await p.waitForTimeout(1800)}await L.shot(p,v+'-'+th+'-letter');console.log(v,th,'letter:',(await L.txt(p)).slice(0,330));await p.context().close()}
+ for(const [k,sp] of (only==='letter'?[]:only?kinds.filter(([k])=>only.split(',').includes(k)):v==='p393'&&th==='dark'?kinds:kinds.slice(0,2))){
   const p=await L.open(b,700,{w,h,patch:{journey:null,mode:'journey',companions:comp,equipped:sp,seen:{...base.seen,crew:k==='square'?undefined:true},settings:{...base.settings,theme:th,motion:true}}});
   const n=v+'-'+th+'-'+k,shot=x=>L.shot(p,n+'-'+x),T={timeout:4000};
   try{
