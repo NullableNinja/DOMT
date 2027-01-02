@@ -122,6 +122,9 @@ const idle=RECIPES.filter(r=>r.id!=='benefits'&&!recipes.has(r.id)).map(r=>r.id)
 // A few scenes wait for levels 301–1,000 to be dealt again.
 assert(idle.every(id=>id.startsWith('s-'))&&idle.length<=(SETTLED<LAST?18:0),'Every assignment has a case: '+idle);
 
+// Nobody who has just learned to swipe gets three orders at once.
+for(let l=1;l<16;l++)assert(makeLevel(l).goals.length<=2,'Level '+l+' asks for three things');
+
 // Results of 200 plays per level, written by curve-report.mjs. Chance alone moves a win rate by
 // three points or so, so each level gets a margin and the averages do not.
 const lines=readFileSync(new URL('./docs/learning-curve.csv',import.meta.url),'utf8').trim().split('\n'),fields=lines[0].split(',');
@@ -150,6 +153,8 @@ for(const r of played){
  if(byCareer.has(r.level))continue;
  assert(r.win_percent>=50,label);
  assert(r.win_percent>=aim.low*100-9&&r.win_percent<=aim.high*100+9,label);
+ // After a boss two easy ones, up to level 100. The ramp of 11-19 has its own numbers.
+ if(r.level>10&&r.level<=100&&[1,2].includes(r.level%10))assert(r.win_percent>=89,label+' should be easy');
  // A few boards win in bursts. No budget gives them both a fair win rate and a close finish.
  if(r.left_share_percent>spare(r)+12)swingy.push(r.level);
  if(r.win_percent<aim.low*100-5||r.win_percent>aim.high*100+5||r.left_share_percent>spare(r)+6)wide++;

@@ -2413,8 +2413,8 @@ function playBonus(n,trial,restart=false){
 }
 function bonusResult(s){
  const n=s.bonus,info=bonusInfo(n),win=s.status==='won',onward=onPath(s)?stopName(nextStop(save)):'';
- modal('<h2><small>'+(s.previewBonus?'Practice':'Bonus')+' · After level '+(n*10+5)+'</small>'+(win?info.stamp:'Nearly filed!')+'</h2>'+
- (win?'<div class="stamp-full">'+stampArt(n,save.stamps[n])+'</div><p>'+(s.previewBonus?'Beat level '+n*10+' and play the bonus to keep this stamp.':s.reward?'Stamp collected · +50 coins':'Best score · '+save.stamps[n].toLocaleString())+'</p>':'<p>'+info.desc+'</p>')+
+ modal('<h2><small>'+(s.previewBonus?'Practice':'Bonus')+' · After level '+(n*10+5)+'</small>'+(win?info.name:'Nearly filed!')+'</h2>'+
+ (win?'<div class="stamp-full">'+stampArt(n,save.stamps[n])+'</div><p>'+(s.previewBonus?'Beat level '+n*10+' and play the bonus to keep this stamp.':s.reward?'New stamp: '+info.stamp+' · +50 coins':'Best score · '+save.stamps[n].toLocaleString())+'</p>':'<p>'+info.desc+'</p>')+
  (win&&!s.previewBonus?stampGoal(save,n):'')+
  (win?(onward?'<button class="primary" data-action="path-next">'+onward+'</button>'+plain('map','Map'):'<button class="primary" data-action="map">Back to the map</button>'):
  '<button class="primary" data-action="retry">Try again</button>'+(onward?pair(plain('path-next',onward),plain('map','Map')):plain('map','Back to the map'))));

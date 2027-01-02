@@ -95,7 +95,7 @@ for(const id of ids)assert.ok(STYLES[styleOf(id)]);
 assert.ok(new Set([...ids].map(styleOf)).size>=6,'Bosses should differ');
 assert.notEqual(styleOf(BOSSES[0].sprite),styleOf(BOSSES[1].sprite),'The first two bosses should not feel the same');
 assert.equal(bossLine(makeLevel(10)),'Every match hurts him. Match on the marked spaces to block his crates.');
-assert.equal(bossLine(makeLevel(30)),'Every match hurts him. Match on the marked spaces to block his red tape.');
+assert.equal(bossLine(makeLevel(30)),'Every match hurts him. Match on the marked spaces to block his red tape. Tape holds a piece in place. Match beside it to free it.');
 assert.match(bossLine(makeLevel(70)),/hurts her.*block her /);assert.match(bossLine(makeLevel(250)),/hurts it.*block its /);assert.match(bossLine(makeLevel(110)),/hurts them.*block their /);
 assert.equal(wordsFor(12).them,'her');
 for(const level of campaign){
