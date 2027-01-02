@@ -211,13 +211,19 @@ export function setList(set){
 // Goals set by hand, on top of the plan. Nothing but clearing wins in bursts or is over too soon, so these
 // levels want a color as well, or more of it. Level 53 has one parcel instead of two.
 // Levels 11-19 are a ramp: one or two goals and obstacles that last, and 19 is the first close one.
-const amended={11:{collection:20,collect:1,set:{crate:9}},12:{collection:24,set:{bubble:6}},13:{collect:2,collection:18,scenery:true,set:{crate:12}},
+// After the mailbox's own lessons, five levels of 61-80 let it rest and use its neighbors instead.
+const rested={68:{recipe:'s-popcorn',pattern:'twin',set:{bubble:9},collection:34},72:{recipe:'s-wrapped-twice',pattern:'ring',set:{tape:8},collection:26},
+ 75:{set:{bubble:10},collection:32},76:{set:null,scenery:false,amount:0,collection:32},77:{recipe:'s-bubble-bath',pattern:'core',set:{bubble:9},collection:28}};
+const amended={...rested,11:{collection:20,collect:1,set:{crate:9}},12:{collection:24,set:{bubble:6}},13:{collect:2,collection:18,scenery:true,set:{crate:12}},
  14:{collection:30,set:{bubble:9},pattern:'checker'},15:{kind:'build',collect:2,collection:22,scenery:true,set:{crate:9}},16:{collection:18,set:{bubble:9}},
  17:{collection:20,set:{bubble:12}},18:{set:{crate:11}},19:{collection:28,set:{crate:7,bubble:6}},
- 52:{collect:1,collection:26},82:{collection:36},53:{parcels:1},65:{collect:1,collection:40},75:{collection:36},96:{collection:30},94:{collect:1,collection:36},98:{collect:1,collection:40},119:{collection:30},122:{collect:1,collection:36},164:{collection:52},185:{collect:1,collection:40},189:{collect:1,collection:40},191:{collect:2,collection:22},
+ 52:{collect:1,collection:26},82:{collection:36},53:{parcels:1},65:{collect:1,collection:40},96:{collection:30},94:{collect:1,collection:36},98:{collect:1,collection:40},119:{collection:30},122:{collect:1,collection:36},164:{collection:52},185:{collect:1,collection:40},189:{collect:1,collection:40},191:{collect:2,collection:22},
  209:{collect:1,collection:32},214:{collection:35},253:{collect:1,collection:32},268:{collect:1,collection:46}};
 // The rules a tuned page uses, read from its recipe and its obstacle list.
 export const pageRules=(page,recipe)=>[...new Set([...Object.keys(page.set||{}),...ruleOf[recipe.feature]||[],...ruleOf[page.extra]||[]].flatMap(r=>[r,...brings[r]||[]]))];
+
+// Boards of 1–300 that 301–1,000 would otherwise deal again. A fixed list, for the same reason as the clean memory at 301.
+const early=new Set(`s-stock-room/cliffs/ s-chain-of-pops/butterfold/ s-stock-room/bridge/ s-express-lift/double-page/ s-moving-day/keyhole/ s-stock-room/blotter/ s-plane-spotting/islets/ s-express-tubes/tall-stacks/ s-box-seat/board-table/ s-express-tubes/folio/ s-popcorn/cliffs/ s-rocket-row/pocket/ s-marked-bills/bookworm/ s-coffee-ring/dust-jacket/ s-box-seat/cable-tray/ s-frosted-window/butterfold/ s-chain-of-pops/quadrants/ s-do-not-cross/punch-card/ s-double-sided/arch/ s-box-seat/crescent/ s-ink-stream/envelope/ s-bubble-bath/mouse-pad/ s-popcorn/hourglass/ s-popcorn/tall-stacks/ s-wrapped-twice/coin-slot/ s-fragile/cable-tray/ s-low-tide/letterhead/ s-split-seam/shelves/ s-corner-office/shore/ s-soggy-boxes/outbox/ s-cold-front/blotter/ s-bubble-bath/bridge/ s-night-deposit/card-index/ s-bubble-bath/crown/ s-chain-of-pops/time-card/ s-corner-office/book-stand/ s-double-sided/power-plug/ s-night-deposit/binding-press/ s-split-seam/ticket/ s-plane-spotting/bridge/ s-stock-room/book-stand/ s-rocket-row/hourglass/ s-low-tide/crown/ s-merry-go-round/tall-stacks/`.split(' '));
 
 // shapes: the 120 numbered cutouts. layouts: {level:shape} for first appearances.
 // classic: the older pages for the same levels. filed: recipe/shape/extra combinations used elsewhere.
@@ -283,6 +289,11 @@ export function drawCurriculum({shapes,recipes,layouts,classic,filed=[],was=[],l
   return {collect:pick.colors,...types.length&&!pick.clear?{scenery:true}:{}};
  }
  for(let level=1;level<=last;level++){
+  // 301 starts with a clean memory. What changes in 1–300 later never moves a measured board past it.
+  if(level===301){
+   for(const o of [lastRule,lastShape,lastScene,lastJob])for(const k in o)delete o[k];
+   for(const p of pages)done.delete([p.recipe,p.shape,p.extra].join('/'));
+  }
   const unit=level%10||10,era=Math.min(9,Math.floor(level/100)),cap=limit(level);
   if(unit===1)chapter={shapes:new Set(),scenes:new Set()};
   const boss=unit===10,debut=debuts[level],drill=practice[level],show=showpiece(level);
@@ -326,7 +337,7 @@ export function drawCurriculum({shapes,recipes,layouts,classic,filed=[],was=[],l
      const own=o.rules.filter(r=>terrain[r]).slice(1),rest=[...level>300?own:[],...land.filter(r=>!o.rules.includes(r))],extra=rest.length?terrain[rest[0]]:'';
      const order=(layouts[level]?[shapes.find(s=>s.id===layouts[level])]:sheets.filter(s=>fits(s,all,level,kind)))
       .map(s=>({s,score:(level-(lastShape[s.id]??-60))+roll(level,s.id.length*13+s.id.charCodeAt(0))%14})).sort((a,b)=>b.score-a.score);
-     const found=order.find(({s})=>!(strict&&chapter.shapes.has(s.id))&&!done.has([o.id,s.id,extra].join('/'))&&!(level<=300?before:ahead).has([o.id,s.id,extra].join('/')));
+     const found=order.find(({s})=>!(strict&&chapter.shapes.has(s.id))&&!done.has([o.id,s.id,extra].join('/'))&&!(level<=300?before:ahead).has([o.id,s.id,extra].join('/'))&&!(level>300&&early.has([o.id,s.id,extra].join('/'))));
      if(found){pick={...o,shape:found.s.id,extra};break}
     }
     if(pick)break;
