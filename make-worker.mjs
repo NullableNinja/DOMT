@@ -4,8 +4,8 @@ import {relative} from "node:path";
 import {fileURLToPath} from "node:url";
 import {createHash} from 'node:crypto';
 const root=new URL('./dist/',import.meta.url);
-// Painted map pages are kept as the player climbs, not downloaded all at once. See keep() below.
-const ONDEMAND=/^map-\d+\.webp$/;
+// Painted map pages and story people are kept as the player meets them, not downloaded all at once. See keep() below.
+const ONDEMAND=/^(map-\d+|story-[a-z]+-\d)\.webp$/;
 const paths=readdirSync(root,{recursive:true,withFileTypes:true}).filter(f=>f.isFile()&&!['.nojekyll','sw.js','download.mjs'].includes(f.name)&&!ONDEMAND.test(f.name)).map(f=>relative(fileURLToPath(root),f.parentPath+"/"+f.name).replaceAll("\\","/")).sort();
 // Content-aware URLs keep imports consistent while older HTTP caches expire.
 // The worker uses the same immutable game resources without the URL labels.
@@ -112,7 +112,7 @@ self.addEventListener('fetch',e=>{
  if(e.request.method!=='GET')return;
  const u=new URL(e.request.url);
  if(!u.href.startsWith(self.registration.scope))return;
- if(/\\/map-\\d+\\.webp$/.test(u.pathname)){e.respondWith(keep(e.request,u));return}
+ if(/\\/(map-\\d+|story-[a-z]+-\\d)\\.webp$/.test(u.pathname)){e.respondWith(keep(e.request,u));return}
  u.search='';u.hash='';
  if(u.href===self.registration.scope)u.pathname+='index.html';
  if(!urls.has(u.href))return;

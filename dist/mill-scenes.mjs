@@ -1,5 +1,6 @@
 // Cut-paper scenery for the Mill’s pop-ups: five places, eight covers and a duck.
 // Flat facets, no gradients or document ids.
+import {STORY_ART} from './story-art.mjs';
 import {path,dot,box,line,put,repeat} from './mail-scenes.mjs';
 const gold='#f2ae32',light='#ffdf72',ivory='#fff1c6',cream='#f7e2b0',pulp='#f6ead0',red='#d3222b',brick='#8c1320',blue='#2f6fd0',dark='#23382f',moss='#3f6b4a',leaf='#5f9460',wet='#2c8fb8',pale='#a9dcec',wood='#8a5a34',plank='#b57c48';
 const wheel=(r,turn=0)=>put(0,0,dot(0,0,r,dark)+dot(0,0,r*.9,plank)+dot(0,0,r*.72,dark)+dot(0,0,r*.64,'#c9dcc2')+repeat(8,k=>put(0,0,box(-r*.05,-r*1.1,r*.1,r*1.1,wood)+box(-r*.16,-r*1.14,r*.32,r*.16,plank),k*45))+dot(0,0,r*.16,dark)+dot(0,0,r*.08,gold),turn);
@@ -46,6 +47,14 @@ export const millNames={ladle:'big ladle',bucket:'bucket with a frog in it',ream
 // A duck in a small gray mitten, on her way to the front of the line.
 export const duck='<svg class="pt-clerk" aria-hidden="true" viewBox="0 0 76 44" xmlns="http://www.w3.org/2000/svg">'+
  path('#e0662a','28 38 36 38 38 43 26 43')+path(dark,'8 20Q4 40 32 40T56 20Q58 6 44 5Q32 5 34 19Q20 24 8 20')+path('#fffaf0','11 22Q9 37 32 37T53 20Q55 9 44 8Q36 8 37 21Q22 27 11 22')+path('#e6dcc0','18 26Q28 24 36 28Q30 35 20 33')+path('#e0662a','54 13 66 16 54 20')+dot(47,13,1.900,dark)+path('#8d939c','30 20Q42 26 54 20L54 25Q42 31 29 25')+path(wet,'0 39Q12 35 24 39T48 39T76 38V44H0')+line(pale,1.300,'4 41q8-3 16 0t16 0t16 0')+'</svg>';
+// Blueline stands in the chapters that mention her. Poses: 1 waiting, 2 holding a blank
+// sheet, 3 marking, 4 surprised, 5 smiling, 6 asleep. Chapter numbers count from 501.
+const poses={502:2,505:2,506:3,507:1,509:5,512:1,513:4,515:3,516:3,518:6,525:1,527:3,529:5,530:1,532:5,536:3,539:5,540:3,543:5,551:4,552:1,554:5,559:5,562:3,569:4,572:1,582:5,592:1,599:2};
+// `left` moves her to the other gap, when Pip’s tail shows in her own.
+export const blueline=(chapter,left=false)=>{
+ const k=poses[chapter];
+ return k?'<i class="mill-blueline'+(k===6?' asleep':left?' left':'')+'" style="background-image:url(./story-blueline-'+k+'.webp?v='+STORY_ART.blueline[k-1]+')"></i>':'';
+};
 export const millSets=[
  ['millyard','#2f6a5a','wellies clock bucket','rain'],['gatehouse','#3f6fae','puzzle kettle files','plane'],
  ['millyard','#a8642e','ladle bucket duckling','duck'],['gatehouse','#8a3a52','yesstamp till ream','coins'],

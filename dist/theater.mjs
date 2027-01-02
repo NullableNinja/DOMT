@@ -3,7 +3,7 @@ import {mailScenes} from './mail-story.mjs';
 import {pressBooks,pressScenes} from './press-story.mjs';
 import {pressRooms,pressProps,pressNames,pressSets,devil} from './press-scenes.mjs';
 import {millBooks,millScenes,quietScenes} from './mill-story.mjs';
-import {millRooms,millProps,millNames,millSets,duck} from './mill-scenes.mjs';
+import {millRooms,millProps,millNames,millSets,duck,blueline} from './mill-scenes.mjs';
 import {mailRooms,mailProps,mailNames,mailSets,clerk} from './mail-scenes.mjs';
 // Pip's pocket theater. Each scene is a set of mechanical cardboard flaps.
 // Just the cast and caption are retained on distant pages of the long scroll.
@@ -252,7 +252,7 @@ function mount(node){
  const i=chapterOf(node);
  const [room,,,detail]=sets[volumeOf(i)];
  const painted=mailRooms[room]||pressRooms[room]||millRooms[room];
- if(painted)node.querySelector('.pt-backdrop').innerHTML=svg(350,175,painted());
+ if(painted)node.querySelector('.pt-backdrop').innerHTML=svg(350,175,painted())+blueline(i+1,target(i)===1);
  node.querySelector('.pt-curtains').innerHTML=wing+wing+badge;
  node.querySelector('.pt-fall').innerHTML=glints+({plane,snail:clerk,smudge:devil,duck}[detail]||'');
  node.querySelectorAll('.pt-cover').forEach((cover,k)=>{

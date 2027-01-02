@@ -30,3 +30,9 @@
 .mill.reject .punch-tab{width:40%;border-color:#8f1219}
 .still .mill *,.still .mill-lump{animation:none!important}
 @media (prefers-reduced-motion:reduce){.mill *,.mill-lump{animation:none!important}}
+
+/* Blueline stands behind the hiding places and looks over them, clear of the backdrop's shade.
+   Asleep, she lies on top of the first one. Her picture loads with the scene. */
+.mill-blueline{position:absolute;z-index:1;left:41%;bottom:14%;height:82%;aspect-ratio:1;background-size:contain;background-repeat:no-repeat;filter:drop-shadow(0 3px 2px #1a0e1a80)}
+.mill-blueline.left{left:14%}
+.mill-blueline.asleep{left:9%;bottom:40%;height:58%}

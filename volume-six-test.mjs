@@ -6,7 +6,7 @@ import './mill-preview.mjs';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
-import {readFileSync} from 'node:fs';
+import {existsSync,readFileSync} from 'node:fs';
 import {CAMPAIGN,CAMPAIGN_LENGTH,SHAPES,NEW_LAYOUTS,endlessPage,longPage,onLongFile} from './dist/level-catalog.mjs';
 import {move,suggest,makeLevel,shuffleBoard,legalMoves,findMatches} from './dist/engine.mjs';
 import {plateReady} from './dist/pressroom.mjs';
@@ -295,6 +295,12 @@ for(let c=1;c<=600;c++){
  assert.equal(b.status,'won','Hints on bonus '+c);assert.ok(fileBonus(save,b));
 }
 assert.equal(names.size,100);assert.equal(Object.keys((await roundtrip(save)).stamps).length,100);
+{ // Blueline stands on stage in every chapter that mentions her, and in no other.
+ const {blueline}=await import('./dist/mill-scenes.mjs'),{millScenes}=await import('./dist/mill-story.mjs'),{STORY_ART}=await import('./dist/story-art.mjs');
+ millScenes.forEach((c,k)=>assert.equal(!!blueline(501+k),/Blueline/.test(Object.values(c).join(' ')),'Blueline in '+c.name));
+ for(let k=1;k<=6;k++)assert.ok(existsSync('dist/story-blueline-'+k+'.webp')&&STORY_ART.blueline[k-1]);
+ for(const f of ['sw.js','download.mjs'])assert.ok(!readFileSync('dist/'+f,'utf8').includes('"story-blueline'),'Her pictures should load with a scene, not with the game');
+}
 console.log('100 chapters, 30 reviews, 20 stage sets and 100 bonus cases passed.');
 
 if(process.argv[2]){
