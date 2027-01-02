@@ -106,4 +106,5 @@ export function createPeople({storage,now=Date.now}={}){
 }
 // The one this page runs with. Modules with a small memory of their own ask it for their key.
 export const people=createPeople();
-export const slot=name=>people.slot(name);
+// With an id: the same memory of somebody in particular.
+export const slot=(name,id)=>id?name+tail(id):people.slot(name);

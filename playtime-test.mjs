@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createPlaytime,keyFor,clean,settle,fresh,LIMITS} from './dist/playtime.mjs';
-import {restWords,restCard,endCard,cornerCard,createCorner} from './dist/corner.mjs';
+import {restWords,restCard,endCard,cornerCard,createCorner,firstFor} from './dist/corner.mjs';
 import {newSum,gateCard,createGate,ALL} from './dist/gate.mjs';
 const disk=(x={})=>({x,getItem:k=>x[k]??null,setItem(k,v){x[k]=v},removeItem(k){delete x[k]}});
 const world=(store=disk(),key=keyFor())=>{const w={t:0,day:100,front:true,store};w.time=createPlaytime({store,key,now:()=>w.t,today:()=>w.day,visible:()=>w.front});
@@ -51,6 +51,23 @@ for(const f of ['app.mjs','corner.mjs','transfer.mjs','cloud.mjs'])assert.ok(!re
  assert.ok(g.answer(' '+right()+' '));assert.equal(in_,1);assert.ok(!g.answer(1));
  // Sixteen or over: their own settings are open, but a promise to ask somebody else stays one.
  old=true;g.ask(()=>in_++,{own:true});assert.equal(in_,2);g.ask(()=>in_++,{});assert.equal(in_,2)}
+// Whose limit it is. Three players on one device, and each record under its own name.
+{const ben='benbenbe',mia='miamiami',who=[{id:'first',name:'Mum',face:'',group:'grown'},{id:mia,name:'Mia',face:'',group:'teen'},{id:ben,name:'Ben',face:'',group:'child'}];
+ assert.equal(firstFor(who,'first',true),ben,'a grown-up comes for the child');assert.equal(firstFor(who.slice(0,2),'first',true),mia);assert.equal(firstFor(who.slice(0,1),'first',true),'first');assert.equal(firstFor(who,mia,false),mia,'anybody else starts with themselves');
+ assert.deepEqual(['first',ben].map(id=>keyFor(id)),['unfolded-playtime-v1','unfolded-playtime-v1~'+ben]);
+ const store=disk({'unfolded-save-v1':'mum','unfolded-save-v1~benbenbe':'ben','unfolded-save-v1~benbenbe-sync-v1':'note'}),before={...store.x},worlds=Object.fromEntries(who.map(p=>[p.id,world(store,keyFor(p.id))])),shown=[];
+ const had=globalThis.document;globalThis.document={addEventListener(){},querySelector:()=>({focus(){},scrollTop:0}),getElementById:()=>null};const every=globalThis.setInterval;globalThis.setInterval=()=>0;
+ let old=true;const c=createCorner({time:worlds.first.time,modal:x=>shown.push(x),close(){},pip:()=>'',home(){},reset(){},grown:()=>old,me:'first',who:()=>who,timeOf:id=>worlds[id].time});
+ c.act('gr-open',{});assert.match(shown.at(-1),/Play time for Ben/);assert.match(shown.at(-1),/data-id="benbenbe" aria-pressed="true"/);
+ c.act('gr-limit',{id:'15'});c.act('gr-lock',{});assert.match(shown.at(-1),/Play time for Ben/,'stays with Ben');assert.equal(worlds[ben].time.view().limit,15);assert.equal(worlds[ben].time.view().lock,true);assert.equal(worlds.first.time.view().limit,0);assert.equal(worlds.first.time.view().lock,false);
+ assert.deepEqual(Object.keys(store.x).filter(k=>store.x[k]!==before[k]),['unfolded-playtime-v1~benbenbe'],'one key and nothing of his game');
+ c.act('gr-who',{id:'first'});assert.match(shown.at(-1),/Play time for Mum/);c.act('gr-limit',{id:'60'});assert.equal(worlds.first.time.view().limit,60);assert.equal(worlds[ben].time.view().limit,15);
+ worlds[ben].run(900);assert.ok(worlds[ben].time.due(),'it counts for Ben');assert.ok(!worlds.first.time.due());assert.ok(!worlds[mia].time.due());
+ // The same gate as ever: nobody under 16 sees a face before the sum.
+ old=false;const n=shown.length;c.act('gr-open',{});assert.match(shown.at(-1),/data-gate/);assert.doesNotMatch(shown.at(-1),/gr-who/);assert.equal(shown.length,n+1);
+ globalThis.setInterval=every;if(had)globalThis.document=had;else delete globalThis.document;
+ // One player alone sees what was always there.
+ const alone=cornerCard({limit:0,used:0},[who[0]],'first');assert.equal(alone,cornerCard({limit:0,used:0}));assert.match(alone,/>Play time a day</);assert.doesNotMatch(alone,/gr-who|Mum/)}
 // Every new board passes the reminder, and a board that is half played does not.
 {const app=readFileSync('dist/app.mjs','utf8');assert.match(app,/function openBoard\(\)\{[^}]*!state\(\)\.turn&&state\(\)\.status==='playing'&&corner\.rest\(openBoard\)/);assert.match(app,/function goOn\(found=false\)\{\n if\(corner\.rest/)}
 assert.match(readFileSync('dist/app.mjs','utf8'),/function dismiss\(\)\{\n if\([^\n]*data-rest[^\n]*return;[^]{0,200}data-gate\] \[type=button\]/);
