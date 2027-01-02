@@ -130,13 +130,18 @@ const lookAhead=`<script id="ahead">
   for(const file of code[n]||[])soon(file);
  }
  if(far>=${ROOMS_FROM})for(const file of ${JSON.stringify([...rooms])})soon(file);
+ // Whoever has not been asked for an age yet will be in a moment, see age.mjs.
+ let asked='';try{asked=localStorage.getItem('unfolded-save-v1-age-v1')||''}catch{}
+ if(!asked.includes('"met":"'))for(const file of ['age-door.mjs','age-ui.mjs'])soon(file);
 })();
 </script>
 `;
 // The loading screen counts arrivals against this number: the modules read at the start and the style sheets.
 const atStart=early.size+[...template.matchAll(/<link rel="stylesheet"/g)].length;
 const html=template.replace(/(id="fold" data-files=")\d+/,(_,a)=>a+atStart).replace(/(\.(?:css|mjs))"/g,'$1?v='+build+'"')
- .replace('<script type="module"', '<script type="importmap">'+JSON.stringify({imports})+'</script>\n'+ahead+'\n'+lookAhead+'<script type="module"');
+ // Right after the loading screen, before the style sheets: a page stops reading at each of those.
+ .replace('</script>\n<link rel="stylesheet"',()=>'</script>\n<script type="importmap">'+JSON.stringify({imports})+'</script>\n'+ahead+'\n'+lookAhead+'<link rel="stylesheet"');
+if(!html.includes('<script id="ahead">'))throw Error('No place for the import map in index.html');
 writeFileSync(new URL('index.html',root),html);
 const version=createHash('sha256').update('resume-v1');
 for(const file of paths)version.update(file).update(readFileSync(new URL(file,root)));

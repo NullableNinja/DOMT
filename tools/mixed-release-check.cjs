@@ -7,7 +7,7 @@ const s=http.createServer((q,r)=>{let u=q.url.split('?')[0];if(stop)return q.soc
  fs.readFile(root+u,(e,d)=>{if(e){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':T[u.split('.').pop()]||'text/plain'});r.end(d)})}).listen(0,async()=>{
  const b=await chromium.launch(),c=await b.newContext({viewport:{width:393,height:852}}),p=await c.newPage();p.on('pageerror',e=>log.push('error: '+e.message.slice(0,90)));
  const save={coins:777,highest:AT,stars:Object.fromEntries(Array.from({length:AT-1},(_,i)=>[i+1,3])),streak:2,companions:{0:1},equipped:0,boosts:{cut:1,cross:1,prism:1},settings:{theme:'dark',music:false,sound:false,motion:true},mode:'journey',journey:null,trial:null,seen:{}};
- await p.addInitScript(([K,v])=>{if(!localStorage[K])localStorage[K]=JSON.stringify(v)},[K,save]);
+ await p.addInitScript(([K,v])=>{if(!localStorage[K])localStorage[K]=JSON.stringify(v);localStorage['unfolded-save-v1-age-v1']??='{"group":"grown","by":"self","terms":"2027-01","ok":[],"met":"2027-01"}'},[K,save]);
  const url='http://localhost:'+s.address().port;await p.goto(url);let ok=true;
  const play=p.locator('.hm-play').first();await play.waitFor({timeout:20000}).catch(()=>ok=false);
  const kept=await p.evaluate(K=>{const v=JSON.parse(localStorage[K]);return [v.highest,v.coins].join()},K);

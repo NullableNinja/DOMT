@@ -1,8 +1,7 @@
 // The first questions: how old are you, and is this all right? One sheet, two steps.
 // The first step gives nothing away. It says the same to everybody, has no starting value and no hint.
 // Once the answer is in, the pad is gone, so nobody can try another number to see what it does.
-import {validAge} from './age.mjs';
-const pages='<a href="./terms.html" data-age-page="terms.html" target="_blank" rel="noopener">Terms of use</a> and <a href="./privacy.html" data-age-page="privacy.html" target="_blank" rel="noopener">Privacy policy</a>';
+import {validAge,pages} from './age.mjs';
 const button=(task,text,cls='primary')=>'<button type="button" class="'+cls+'" data-action="age" data-id="'+task+'">'+text+'</button>';
 const pad=(task,label,last)=>'<div class="ag-pad" role="group" aria-label="'+label+'">'+[1,2,3,4,5,6,7,8,9].map(n=>'<button type="button" data-action="age" data-id="n'+n+'">'+n+'</button>').join('')+
  '<button type="button" class="ag-back" data-action="age" data-id="back" aria-label="Delete">⌫</button><button type="button" data-action="age" data-id="n0">0</button>'+
@@ -39,4 +38,3 @@ const NAMES={child:'Under 13',teen:'13 to 15',grown:'16 and over'};
 export const askAbout=(pip,group,agreed)=>sheet('about',pip,'Age and privacy','<section class="sh-box"><p><b>Age group: '+(NAMES[group]||'not asked yet')+'</b><br>'+
  (agreed?group==='child'?'A grown-up has agreed to the two pages.':'You have agreed to the two pages.':'Nobody has agreed to the two pages yet.')+' We keep the group, never your age.</p></section>'+
  (group&&!agreed?button('finish',group==='child'?'A grown-up is here':'Read and agree'):'')+button('change',group?'Change age group':'Tell us your age',group&&!agreed||group?'secondary':'primary')+'<p class="ag-by">'+pages+'</p>');
-export const pageLinks='<p class="ag-links">'+pages.replace(' and ','')+'</p>';

@@ -44,10 +44,25 @@ export function createAge({key,who='',storage=globalThis.localStorage,terms=TERM
   // Whether the totals start switched on. Under 16 they wait until somebody turns them on.
   countsAtFirst:()=>read().group==='grown',
   met:()=>read().met===terms,
+  // Nothing to ask at the start.
+  settled(){const d=read();return d.terms===terms||d.met===terms&&(!d.group||d.group==='child'||d.by!==null)},
   meet(){return keep({...read(),met:terms})},
   // A new answer starts over: nothing agreed, nothing opened.
   answer(age){if(!validAge(age))return null;const group=groupOf(age);keep({...read(),group,by:null,terms:null,ok:[]});return group},
   agree(by='self'){const d=read();if(!d.group||d.group==='child'&&by!=='adult')return false;return keep({...d,by,terms})},
   open(what){const d=read();if(!child()||!OPENS.includes(what))return false;return keep({...d,ok:[...new Set([...d.ok,what])]})}
  }
+}
+export const pages='<a href="./terms.html" data-age-page="terms.html" target="_blank" rel="noopener">Terms of use</a> and <a href="./privacy.html" data-age-page="privacy.html" target="_blank" rel="noopener">Privacy policy</a>';
+export const pageLinks='<p class="ag-links">'+pages.replace(' and ','')+'</p>';
+// The two pages are files of their own. A downloaded single file carries them inside.
+export function openPacked(e){
+ const a=e.target.closest?.('a[data-age-page]');if(!a||!globalThis.DOMTText)return;
+ e.preventDefault();globalThis.open(URL.createObjectURL(new Blob([globalThis.DOMTText(a.dataset.agePage).replace(/<link rel="stylesheet"[^>]*>/,()=>'<style>'+globalThis.DOMTText('legal.css')+'</style>')],{type:'text/html'})),'_blank')
+}
+// The questions live in a file of their own, read when somebody needs them: see age-door.mjs for what these do.
+export function lazyDoor({load,...o}){
+ let door=null;const ready=async()=>door??=(await load()).createDoor(o),later=f=>door?f():ready().then(f).catch(()=>o.say?.('That needs the internet once. Try again in a moment.'));
+ return {ready,offer:x=>!!door?.offer(x),act:id=>door?.act(id),dismiss:()=>!!door?.dismiss(),key:e=>!!door?.key(e),about:()=>later(()=>door.about()),
+  need:(what,then)=>(what==='cloud'?o.age.mayUseCloud():o.age.mayShare())?then():later(()=>door.need(what,then))}
 }

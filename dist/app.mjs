@@ -47,9 +47,7 @@ import {storyScroll,latestLeaf,bookSample,shelf} from './folio.mjs';
 import {paydayBoard,paydayInfo,COIN_CAP,afterPaydayMove,filePayday} from './payday.mjs';
 import {coinArt} from './cashart.mjs';
 import {createTally,createPost} from './tally.mjs';
-import {createAge} from './age.mjs';
-import {createDoor,openPacked} from './age-door.mjs';
-import {pageLinks} from './age-ui.mjs';
+import {createAge,lazyDoor,pageLinks,openPacked} from './age.mjs';
 import {watchPieces} from './piece-sheet.mjs';
 import {repairNote} from './repairs.mjs';
 import {exitMark} from './parcels.mjs';
@@ -2639,9 +2637,11 @@ function bonusResult(s){
 setupCloud();
 // The age question: once for everybody, and before the first level for somebody new. A friend's link waits for it.
 const newHere=save.highest===1&&!Object.keys(save.stars).length&&!save.journey?.turn;
-const door=createDoor({age,box:$('modal'),modal,close:closeModal,pip:()=>mateArt(0),
+const door=lazyDoor({age,load:()=>import('./age-door.mjs'),box:$('modal'),modal,close:closeModal,say:toast,pip:()=>mateArt(0),
  play:()=>{if(!openTestLink())playLevel(save.highest)},
  answered:()=>{if(!age.countsAtFirst()){stats?.set(false);daybook?.clear()}else{daybook?.visit(save.highest>1);sendTotals()}}});
+// Only somebody with a question waiting pays for it: everybody else starts without that file.
+if(!age.settled())await door.ready().catch(()=>{});
 const firstAsk=newHere&&(render(),door.offer({fresh:true}));
 if(!firstAsk&&!openTestLink())render();
 $('fold')?.remove();

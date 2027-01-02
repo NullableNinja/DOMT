@@ -79,8 +79,3 @@ export function createDoor({age,box,modal,close,pip,play,answered,say=()=>{}}){
  }
  return {offer,need,about,act,dismiss,key,get open(){return !!step}}
 }
-// The two pages are files of their own. A downloaded single file carries them inside.
-export function openPacked(e){
- const a=e.target.closest?.('a[data-age-page]');if(!a||!globalThis.DOMTText)return;
- e.preventDefault();globalThis.open(URL.createObjectURL(new Blob([globalThis.DOMTText(a.dataset.agePage)],{type:'text/html'})),'_blank')
-}

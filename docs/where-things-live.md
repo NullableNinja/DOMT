@@ -45,6 +45,7 @@ Benefits, the Drawer and After Hours are gone. Everything in them moved to one o
 | Practice, with Mix powers and Board studio | Drawer, Settings and Shifts | Settings |
 | My save | Benefits and Settings | Settings |
 | Install | Benefits, Drawer and Settings | Settings |
+| Age and privacy, with the privacy policy and the terms | New | Settings. The age is asked once: before the first level, or on the map for whoever already plays |
 | Win streak | Drawer and the ball | The ball in the top bar |
 | Head start | Shop, and a button on the board | Bring along: a button on the board before the first move, on level cards and on the loss sheet |
 | Hot cocoa | New | On the map, beside Play, only when there is a cup |
