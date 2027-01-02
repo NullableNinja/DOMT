@@ -6,7 +6,7 @@ level,kind,rules,moves,plays,win_percent,median_moves_left,left_share_percent,cl
 5,practice,crate,10,200,99.0,5,41.7,27.3,29.3,78.0,34.5,57.0,40.0
 6,guided,,10,200,98.5,3,25.0,51.8,34.3,84.0,0.0,0.0,34.3
 7,guided,,16,200,98.0,5,27.8,35.7,56.1,90.0,0.0,0.0,42.7
-8,guided,,9,200,98.0,4,36.4,36.2,31.0,72.0,0.0,0.0,30.0
+8,guided,,10,200,99.5,5,41.7,24.6,31.0,83.0,0.0,0.0,30.0
 9,practice,crate,10,200,95.0,5,41.7,19.5,27.9,88.0,13.0,20.5,41.5
 10,boss,crate,8,400,94.0,3,30.0,95.7,35.1,,,,
 11,opener,crate,14,200,95.0,5,31.3,32.6,47.4,83.0,1.5,1.5,25.5
@@ -1232,7 +1232,7 @@ level,kind,rules,moves,plays,win_percent,median_moves_left,left_share_percent,cl
 1231,opener,paperwork,14,200,94.5,8,50.0,9.5,34.5,,,,
 1232,talk,payroll,24,200,80.5,5,19.2,32.9,88.4,,,,
 1233,build,paperwork portals wind,26,200,81.0,5,17.9,32.1,101.7,,,,
-1234,climb,payroll ink corrugated,13,200,78.5,3,20.0,67.5,54.0,,,,
+1234,climb,payroll ink corrugated,15,200,88.0,4,23.5,37.5,54.7,70.0,0.5,1.0,12.3
 1235,build,ink wind,17,200,79.5,4,21.1,43.4,69.9,,,,
 1236,gift,portals,18,200,89.5,6,30.0,29.1,73.3,,,,
 1237,rest,paperwork,9,200,95.0,5,45.5,19.5,24.1,,,,
@@ -1775,7 +1775,7 @@ level,kind,rules,moves,plays,win_percent,median_moves_left,left_share_percent,cl
 1774,climb,envelope lanyard current,27,200,70.5,4,13.8,44.0,123.0,,,,
 1775,build,paperwork laminate,26,200,83.5,5,17.9,36.5,95.6,,,,
 1776,hard,envelope desk,31,200,61.0,5,15.2,31.1,117.0,,,,
-1777,rest,paperwork,7,200,88.5,4,44.4,48.6,24.7,,,,
+1777,rest,paperwork,9,200,94.5,5,45.5,17.5,24.7,68.0,29.5,52.5,45.8
 1778,build,laminate lanyard,15,200,88.0,4,23.5,42.0,54.1,,,,
 1779,peak,paperwork current,19,200,61.0,2,9.5,69.7,91.9,,,,
 1780,boss,desk envelope paperwork,13,400,77.5,3,20.0,66.1,62.4,,,,
