@@ -239,11 +239,16 @@ function mend(level){
  const page=CAMPAIGN[level-1],own=structuredClone(starts.get(level)||page),kind=kindOf(level),turns=aims[kind][4],found=[],seen=new Set();
  const cast=castOf(level),others=quickly.filter(t=>cast.includes(t)&&!own.types.includes(t)).slice(0,4),extra=Math.max(1,own.collect);
  // A second kind that goes quickly makes room for the slow one.
- const casts=[own.types,...others.flatMap(t=>[[own.types[0],t],[...own.types.slice(0,2),t]])];
+ // A pod brings a delivery of its own, and its last trip down is a wait. Those boards get something else.
+ const stay=own.types.filter(t=>t!=='pod'),first=stay.length?stay:[others[0]];
+ const casts=[first,...others.flatMap(t=>[[first[0],t],[...first.slice(0,2),t]])].map(l=>[...new Set(l)]),dull=first.length<own.types.length;
  const size=by=>Math.max(8,Math.min(70,Math.round((own.collect?own.collection:20)*by)));
  const steps=[{spare:own.amount>2},{spare:own.amount>2,colors:5},{spare:own.amount>2,colors:5,collect:extra,collection:size(1.25)},{spare:true,colors:5,collect:extra,collection:size(1.1),amount:Math.min(14,own.amount+3)}];
  if(own.amount>7)steps.push({spare:true,colors:5,collect:extra,collection:size(1),amount:Math.round(own.amount*.7)});
  if(extra<2)steps.push({spare:own.amount>2,colors:5,collect:2,collection:size(.9)});
+ // A delivery needs the whole fall of the board. With more pieces to collect it arrives while there is still work.
+ Object.assign(page,structuredClone(own));
+ if(plain(level).cargoStarts.length){const few=Math.max(4,Math.round(own.amount*.6));steps.splice(1,steps.length,...[[2,24],[2,32],[1,45],[3,20],[2,40]].flatMap(([collect,collection])=>collect>2?[{spare:true,colors:5,collect:2,collection:28,amount:3}]:[{spare:true,colors:5,collect,collection,amount:few}]))}
  const good=()=>found.some(f=>f.cost<3);
  const trial=change=>{
   Object.assign(page,structuredClone(own),{moves:CAP,spare:false},change);
@@ -259,7 +264,7 @@ function mend(level){
    if(page.collect&&page.collection!==most)page.collection=most;else page.amount=Math.max(3,Math.min(14,Math.round(page.amount*by)));
   }
  };
- for(const [k,step] of steps.entries()){trial({...step,late:k*.2});delete page.late;if(good())break}
+ for(const [k,step] of steps.entries()){trial({...step,types:dull?casts[1+k%(casts.length-1)]:own.types,late:k*.2});delete page.late;if(good())break}
  for(let k=0;k<(+process.env.MEND||6)&&!good();k++){const step=steps[1+k%(steps.length-1)];trial({...step,types:casts[k%casts.length],seed:FROM+60+k,late:1.5+k*.1});delete page.late}
  return choose(level,kind,found);
 }
@@ -366,13 +371,13 @@ function hold(old){
 }
 function again(old){
  const {level,kind}=old,page=CAMPAIGN[level-1],start=+process.env.MOVES;Object.assign(page,old.page,{moves:CAP});
- const b=plain(level),runs=Array.from({length:+process.env.GAMES||600},(_,k)=>play(b,level,k+start)),[target,low]=aims[kind];let best=null;
- for(let moves=Math.max(8,old.hint+1);moves<=CAP-PIP;moves++){
+ const b=plain(level),runs=Array.from({length:+process.env.GAMES||600},(_,k)=>play(b,level,k+start)),[target,low]=aims[kind],hint=hintRoute(copy(b)),swift=hintRoute.turns;let best=null;
+ for(let moves=Math.max(8,hint+1);moves<=CAP-PIP;moves++){
   const at=summary(runs.map(r=>under(r,moves+PIP)),moves+PIP),off=Math.abs(at.rate-target)+Math.max(0,at.left-.4)*(at.rate>low?2:0);
   if(!best||off<best.off)best={moves,off,...at};
  }
- const {off,...at}=best;hintRoute(copy(b));const swift=hintRoute.turns;
- return {...old,...at,...ending(runs,at.moves),...helped(b,level,at.moves,at.rate),swift,page:{...page,moves:at.moves},was:old.moves,rows:runs.slice(0,RUNS).map(r=>under(r,at.moves+PIP))};
+ const {off,...at}=best;
+ return {...old,...at,hint,...ending(runs,at.moves),...helped(b,level,at.moves,at.rate),swift,page:{...page,moves:at.moves},was:old.moves,rows:runs.slice(0,RUNS).map(r=>under(r,at.moves+PIP))};
 }
 function proof(level){
  const b=makeLevel(level),from=+process.env.PROOF,win=(options,n=600)=>{let w=0;for(let k=0;k<n;k++)w+=play(b,level,k+from,options).won;return Math.round(1000*w/n)/10};
@@ -381,7 +386,7 @@ function proof(level){
 }
 function endings(level){
  const b=plain(level),runs=Array.from({length:+process.env.GAMES||100},(_,k)=>play(b,level,k+(+process.env.ENDS)));
- const e=ends(runs,b.moves);return {level,kind:kindOf(level),moves:b.moves,...e,colors:b.colors,goals:b.goals.map(g=>g.kind+' '+g.total)};
+ const e=ends(runs,b.moves),hint=hintRoute(copy(b));return {level,kind:kindOf(level),moves:b.moves,hint,swift:hintRoute.turns,...summary(runs.map(r=>under(r,b.moves+PIP)),b.moves+PIP),...e,colors:b.colors,goals:b.goals.map(g=>g.kind+' '+g.total)};
 }
 function check(level){
  const start=+process.env.CHECK>1?+process.env.CHECK:50000;
