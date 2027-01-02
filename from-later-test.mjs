@@ -31,12 +31,12 @@ const copy=x=>structuredClone(x),round=async s=>readSave(new Blob([encodeSave(s)
  const none=at(400);assert.ok(keepsLater(none,none)&&keepsLater(none,s)&&keepsLater(s,s)&&!keepsLater(s,none));
  assert.ok(isLaterNote('fav-7')&&isLaterNote('star-gems')&&!isLaterNote('slime'));
  assert.match(readFileSync(new URL('./dist/app.mjs',import.meta.url),'utf8'),/reset-tips':save\.seen=[^;]*isLaterNote/);
- // The number is higher than that of 3.0, or the phone would take this version for the older one. The server takes
+ // The number is higher than that of 3.0.2, or the phone would take this version for the older one. The server takes
  // three numbers at most. And the version after it, 3.1, is newer than this one.
  const disk=new Map(),box={getItem:k=>disk.get(k)??null,setItem:(k,v)=>disk.set(k,v),removeItem:k=>disk.delete(k)},build=/createVault\(KEY,'([\d.]+)'\)/.exec(readFileSync(new URL('./dist/app.mjs',import.meta.url),'utf8'))[1];
- s.seen={'fav-7':true};disk.set('k',JSON.stringify(s));assert.match(build,/^\d+\.\d+(\.\d+)?$/);assert.equal(VERSION,build);const later=createVault('k','3.0',box),x=later.load();x.coins++;assert.ok(later.store(x));
+ s.seen={'fav-7':true};disk.set('k',JSON.stringify(s));assert.match(build,/^\d+\.\d+(\.\d+)?$/);assert.equal(VERSION,build);const later=createVault('k','3.0.2',box),x=later.load();x.coins++;assert.ok(later.store(x));
  const here=createVault('k',build,box),y=here.load();y.coins++;assert.ok(here.store(y),here.message);assert.equal(JSON.parse(disk.get('k')).coins,902);assert.ok(JSON.parse(disk.get('k')).seen['fav-7']);
- const stale=createVault('k','3.0',box),o=stale.load();o.coins=1;assert.ok(!stale.store(o),'3.0 may not write over it');
+ const stale=createVault('k','3.0.2',box),o=stale.load();o.coins=1;assert.ok(!stale.store(o),'3.0.2 may not write over it');
  const next=createVault('k','3.1',box),z=next.load();z.coins++;assert.ok(next.store(z),next.message);assert.equal(JSON.parse(disk.get('k')).coins,903);const back=createVault('k',build,box),w=back.load();w.coins=2;assert.ok(!back.store(w),'nor this one over 3.1');assert.equal(JSON.parse(disk.get('k')).coins,903)}
 // What 3.0 has introduced stays written down. Any other strange name is still damage.
 {const s=at(160);prepSchedule(s);s.schedule.open.scrapbook=0;s.schedule.open.maker=0;assert.equal((await round(s)).schedule.open.scrapbook,0);prepSchedule(s);assert.equal(s.schedule.open.scrapbook,0);assert.ok(!dueIntro(s)||dueIntro(s).id!=='scrapbook');

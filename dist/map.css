@@ -101,6 +101,8 @@ body[data-page=map] #main{min-height:0}
 .hm .hm-due{display:flex;align-items:center;gap:11px;flex:1;min-width:0;width:100%;min-height:54px;padding:6px 14px 6px 10px;border-radius:12px;background:var(--sheet);color:var(--dye);box-shadow:0 4px 0 var(--edge),0 10px 16px #0e071366;text-align:left}
 .hm-due>.art{flex:none;display:grid;place-items:center;width:42px;height:42px;font-size:38px}.hm-due>.art>*{width:40px!important;height:40px!important;margin:0!important}
 .hm-due b{display:block;font:800 18px/1.1 var(--title-font)}.hm-due small{display:block;font-size:14px;line-height:1.15;font-weight:700;color:var(--dye2)}.hm-due>i{margin-left:auto;font:800 24px/1 var(--title-font);font-style:normal}
+/* A new version is ready: the same slip, with what a press does written on it. */
+.up-note em{display:inline-block;margin-top:4px;padding:6px 14px 4px;border-radius:8px;background:#1b7f79;color:#fff;font:800 16px/1 var(--title-font)}.hm-slot:has(.pc) .up-note>.art{display:none}.hm .hm-slot:has(.pc) .up-note{padding-left:14px}#modal .up-row .secondary{flex:none;width:auto;margin:6px 0;padding-inline:22px}
 .hm-note{margin:0;padding:11px 16px;border-radius:8px;background:var(--sheet);color:var(--dye);box-shadow:0 4px 0 var(--edge);font-weight:800;text-align:center}
 .hm .hm-wall{position:absolute;z-index:1;right:3.4%;top:55%;width:66px;height:84px;rotate:4deg}.hm-wall>*{position:absolute!important;inset:0 auto auto 0!important;transform:none!important}
 #app .mp-storey .hm-treasure{position:absolute;z-index:1;left:4%;right:auto;top:auto;bottom:6%;width:calc(var(--w)*.19);height:calc(var(--w)*.19)}

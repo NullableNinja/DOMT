@@ -55,6 +55,7 @@ import {notesOf} from './payoff-sounds.mjs';
 import {fallOf,bossFall} from './boss-fall.mjs';
 import {glumMate} from './glum.mjs';
 import {seatNote,keepSeated} from './desk-note.mjs';
+import {createUpdates,mapNote,settingsRow} from './updates.mjs';
 import {createBookmark,placeMark,placeSays,askCard,lastStamp} from './bookmark.mjs';
 import {dealLadder,dropStep,caughtAt,popStart,keepLongest} from './ladder.mjs';
 import {prepCocoa,keepStart} from './cocoa.mjs';
@@ -139,7 +140,7 @@ import {soundPicker,pickSound} from './sound-picker.mjs';
 import {levelTitle,scenarioName,boardName,progressOf,remaining,counted,describeGoals,obstacleGroups,previews,attackText} from './objectives.mjs';
 const $=id=>document.getElementById(id);
 const KEY=slot(DEVICE);
-const vault=createVault(KEY,'3.0.1');
+const vault=createVault(KEY,'3.0.3');
 const cloudEnabled=document.documentElement.dataset.cloud==='enabled'&&!window.DOMTFiles;
 // The public site has its own save codes and level totals. Copies and previews stay offline.
 const online=!cloudEnabled&&location.hostname===HOME&&!window.DOMTFiles;
@@ -301,6 +302,12 @@ function persist(){
  }
  return saved
 }
+// A new version: see updates.mjs. A tab that another one has overtaken has nothing of its own to save.
+const supportsOffline=!window.DOMTFiles&&window.isSecureContext&&!!navigator.serviceWorker;
+const updates=createUpdates({sw:supportsOffline?navigator.serviceWorker:null,keep:()=>vault.stale||!!persist(),quiet:()=>bootComplete&&tab==='map'&&!busy&&$('modal').hidden,
+ place:()=>({tab,world:tab==='map'&&mapNow()?.near!==save.highest?mapPage:null}),
+ changed(){checkOffline();if($('updateRow'))$('updateRow').innerHTML=settingsRow(updates.ready);if(updates.ready&&tab==='map')mapNote($('main'))}});
+setInterval(()=>updates.pulse(),600000);
 function region(l){return REGIONS[Math.floor((l-1)/10)%(l>REGIONS.length*10?BOSSES.length:REGIONS.length)]}
 function regionNum(l){if(l===OPENING*10)return 1;return Math.floor((l-1)/10)+1}
 let volume=Math.min(5,departmentIndex(save.highest)),floor=departmentIndex(save.highest),course='lessons',foldKind='book',pendingSave=null;
@@ -941,7 +948,7 @@ function renderMap(){
  mountMap(root,save,{draw:creature,calm,decor:dressMap(root,save),mate:mapTrail(save)+dressedPip(save,creature),onWorld:w=>{mapPage=w;syncMusic()},
   extras:(wall?'<div class="hm-wall">'+wall+'</div>':''),
   stands:treasuresOut(save).map((id,k)=>deskTreasure(id,floors(save),id==='tower'?'Paper tower':findGood('treasure',id).name,!k))});
- mapPage=mapNow().world;
+ mapPage=mapNow().world;if(updates.ready)mapNote($('main'));
  clearTimeout(recapTimer);clearTimeout(clockTimer);clockTimer=setTimeout(stampClock);
  const news=recap(save,lastSeen);lastSeen=standing(save);
  if(!news||!$('modal').hidden)return;
@@ -2074,7 +2081,7 @@ function audioControls(name,key){
 }
 function settings(focus=null){
  const p=save.settings;
- modal('<h2>Settings</h2><section class="settings-panel sh-box">'+(p.muted?'<button class="secondary" data-action="unmute">Unmute all audio</button>':'')+audioControls('Music','music')+audioControls('Sound effects','sound')+'<div class="setting"><span>Dark mode</span>'+toggle('Dark mode','theme',p.theme==='dark')+'</div><div class="setting"><span>Large pieces and text<small>Bigger board and words. Small phones tuck the tools away.</small></span>'+toggle('Large pieces and text','large',p.large===true)+'</div><div class="setting"><span>Animations</span>'+toggle('Animations','motion',p.motion)+'</div>'+shakeRow(p)+'<div class="setting"><span>Move hints</span>'+toggle('Move hints','hints',p.hints!==false)+'</div><div class="setting"><span>First-time tips</span>'+toggle('First-time tips','training',p.training!==false)+'</div><div class="setting"><span>Haptics</span>'+toggle('Haptics','haptic',p.haptic!==false)+'</div>'+(save.highest>=4?'<div class="setting pc-help"><span>Pip’s help<small>Free extra moves after two losses on a level. <button data-action="eb-open" data-view="assist" data-demo="0">How it works</button></small></span>'+toggle('Pip’s help','pip-help',save.benefits.help.enabled)+'</div>':'')+(stats?'<div class="setting"><span>Share anonymous totals<small>Adds level results, features you open and roughly when you started to shared counts. No name or ID.</small></span>'+toggle('Share anonymous totals','stats',stats.on)+'</div>':'')+'</section><button class="secondary" data-action="saves">Save, recovery &amp; offline play</button>'+syncButton()+installLink()+'<h3 class="pc-learn">Learn and practice</h3>'+pair(plain('help','How to play'),plain('train','Training'),plain('jump','Practice'))+'<button class="text-btn reset-link" data-action="reset-confirm">Reset progress</button><p class="version"><b>Version '+VERSION+'</b>'+(unsaved?'Saving unavailable':'Saved on this browser')+'</p><button class="primary sh-stick" data-action="close">Done</button>',true,'settings-dialog');
+ modal('<h2>Settings</h2><section class="settings-panel sh-box">'+(p.muted?'<button class="secondary" data-action="unmute">Unmute all audio</button>':'')+audioControls('Music','music')+audioControls('Sound effects','sound')+'<div class="setting"><span>Dark mode</span>'+toggle('Dark mode','theme',p.theme==='dark')+'</div><div class="setting"><span>Large pieces and text<small>Bigger board and words. Small phones tuck the tools away.</small></span>'+toggle('Large pieces and text','large',p.large===true)+'</div><div class="setting"><span>Animations</span>'+toggle('Animations','motion',p.motion)+'</div>'+shakeRow(p)+'<div class="setting"><span>Move hints</span>'+toggle('Move hints','hints',p.hints!==false)+'</div><div class="setting"><span>First-time tips</span>'+toggle('First-time tips','training',p.training!==false)+'</div><div class="setting"><span>Haptics</span>'+toggle('Haptics','haptic',p.haptic!==false)+'</div>'+(save.highest>=4?'<div class="setting pc-help"><span>Pip’s help<small>Free extra moves after two losses on a level. <button data-action="eb-open" data-view="assist" data-demo="0">How it works</button></small></span>'+toggle('Pip’s help','pip-help',save.benefits.help.enabled)+'</div>':'')+(stats?'<div class="setting"><span>Share anonymous totals<small>Adds level results, features you open and roughly when you started to shared counts. No name or ID.</small></span>'+toggle('Share anonymous totals','stats',stats.on)+'</div>':'')+'</section><button class="secondary" data-action="saves">Save, recovery &amp; offline play</button>'+syncButton()+installLink()+'<h3 class="pc-learn">Learn and practice</h3>'+pair(plain('help','How to play'),plain('train','Training'),plain('jump','Practice'))+'<button class="text-btn reset-link" data-action="reset-confirm">Reset progress</button><p class="version"><b>Version '+VERSION+'</b>'+(unsaved?'Saving unavailable':'Saved on this browser')+'</p><div id="updateRow">'+settingsRow(updates.ready)+'</div><button class="primary sh-stick" data-action="close">Done</button>',true,'settings-dialog');
  if(focus)$('modal').querySelector('[data-action="'+focus+'"]')?.focus({preventScroll:true});
 }
 document.addEventListener('input',e=>{
@@ -2273,6 +2280,7 @@ document.addEventListener('click',e=>{let b=e.target.closest('[data-action]');if
   case 'import':$('saveFile').click();break;
   case 'backup':reviewCopy(+b.dataset.id);break;
   case 'reload-save':location.reload();break;
+  case 'update':if(!busy)updates.press().then(ok=>{if(!ok)saveWarning()});break;
   case 'resume-chapter':chooseCheckpoint();break;
   case 'review-level':reviewLevel();break;
   case 'accept-import':acceptSave();break;
@@ -2530,17 +2538,16 @@ async function downloadCopy(button){
  }catch{button.textContent='Download interrupted · Retry'}
  finally{button.disabled=false}
 }
-let offlineError='',downloadProgress='',updateWaiting=false;
-const supportsOffline=!window.DOMTFiles&&window.isSecureContext&&!!navigator.serviceWorker;
+let offlineError='',downloadProgress='';
 function checkOffline(){
  const line=$('offlineStatus');if(!line)return;
  if(window.DOMTFiles){line.textContent='You are playing a standalone copy. Save progress here or export it to another device.';$('offlineRetry').remove();return}
  const ready=!!navigator.serviceWorker?.controller;
- line.textContent=updateWaiting?'Update downloaded. Close all game tabs and reopen to play the new version.':
+ line.textContent=updates.ready?'New version ready. Reload the page or press Update in Settings.':updates.state==='deaf'?'Update downloaded. Close all game tabs and reopen to play the new version.':
   ready?'Ready on this device. Reopen this address in the same browser.'+(offlineError?' The last update could not download.':''):
   offlineError||downloadProgress||'Keep this page open online while the game downloads its first local copy.';
- $('offlineRetry').style.display=supportsOffline&&offlineError&&!updateWaiting?'':'none';
- $('offlineRetry').hidden=!(supportsOffline&&offlineError&&!updateWaiting);
+ $('offlineRetry').style.display=supportsOffline&&offlineError&&!updates.state?'':'none';
+ $('offlineRetry').hidden=!(supportsOffline&&offlineError&&!updates.state);
 }
 async function installOffline(){
  offlineError='';checkOffline();
@@ -2561,14 +2568,11 @@ async function installOffline(){
    const worker=r.installing;if(!worker)return;
    const update=()=>{
     if(worker.state==='redundant')offlineError=failed.includes('QuotaExceededError')?'This browser has too little offline storage. You can download the game as an HTML file instead.':failed?'Offline download incomplete · '+failed+'. Check your connection and retry.':'The offline copy could not activate. Reopen online or retry.';
-    if(worker.state==='installed'&&navigator.serviceWorker.controller)updateWaiting=true;
-    if(worker.state==='activated')updateWaiting=false;
     checkOffline()
    };
    worker.addEventListener('statechange',update);update();
   };
-  updateWaiting=!!r.waiting&&!!navigator.serviceWorker.controller;
-  r.addEventListener('updatefound',watch);watch();checkOffline()
+  r.addEventListener('updatefound',watch);watch();updates.on(r);checkOffline()
  }catch(error){
   offlineError=error.name==='SecurityError'?'Offline play is blocked in this browser. Open the game directly in a regular browser window.':
    'This browser could not start the offline download ('+error.name+'). Online play is available.';
@@ -2576,7 +2580,7 @@ async function installOffline(){
  }
 }
 if(supportsOffline){
- navigator.serviceWorker.addEventListener('controllerchange',()=>{updateWaiting=false;checkOffline()});
+ navigator.serviceWorker.addEventListener('controllerchange',()=>checkOffline());
  // The offline copy is twelve megabytes. Let the screen and its pictures have the line first.
  const later=()=>setTimeout(installOffline,4000);
  if(document.readyState==='complete')later();else window.addEventListener('load',later,{once:true});
@@ -2604,6 +2608,8 @@ function bonusResult(s){
 }
 
 setupCloud();
+const cameBack=!location.hash&&updates.back();
+if(cameBack&&cameBack.tab!=='play')tab=cameBack.tab;
 if(!openTestLink())render();
 window.addEventListener('hashchange',openTestLink);
 for(const key of ['journey','challenge','replay','trial','bonus','payday',...Object.keys(SHIFTS)]){const b=save[key];if(b&&b.status!=='playing'&&!b.rewarded){save.mode=key;tab='play';finalize();break}}
@@ -2618,4 +2624,10 @@ if(vault.message)toast(vault.message);else tellEvent();
 daybook?.visit(save.highest>1);daybook?.flush();
 {const note=repairNote(KEY,save.highest,tab==='map'&&$('modal').hidden&&!document.querySelector('.hm-recap')&&!$('toast').classList.contains('show'));if(note)toast(note)}
 bootComplete=true;
+// An update loaded the page again: the player goes on where they were.
+if(cameBack&&$('modal').hidden){
+ if(cameBack.tab==='play'&&state()?.status==='playing')openBoard();
+ else if(cameBack.world!=null&&tab==='map')mapNow()?.toWorld(cameBack.world);
+ if(cameBack.updated&&!$('toast').classList.contains('show'))toast('Updated to version '+VERSION+'.');
+}
 if(cloud&&!cloudPanel)cloud.run();

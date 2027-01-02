@@ -262,9 +262,56 @@ self.addEventListener('install',e=>e.waitUntil((async()=>{
  await Promise.all(Array.from({length:5},download));
 })()));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
- await Promise.all((await caches.keys()).filter(k=>k.startsWith(prefix)&&k!==cacheID).map(k=>caches.delete(k)));
+ const old=(await names()).filter(k=>k!==cacheID);
+ // Open tabs are in the middle of an older release and will ask for more of it. Its files stay until they are gone.
+ if(old.length&&(await windows()).length)await note(RETIRED,old);
+ else await Promise.all(old.map(k=>caches.delete(k)));
  await self.clients.claim();
 })()));
+// Taking over. This worker never does it by itself: it waits until every tab is closed, or until a page says so.
+//  build      which release is this?
+//  take-over  do not wait for the other tabs
+//  alone      a page has started. If it is the only one, the files of older releases can go.
+const scope=self.registration.scope,RETIRED=scope+'retired',TRIED=scope+'at-the-door';
+const names=async()=>(await caches.keys()).filter(k=>k.startsWith(prefix));
+const windows=()=>self.clients.matchAll({type:'window',includeUncontrolled:true});
+const note=async(url,x)=>(await caches.open(cacheID)).put(url,new Response(JSON.stringify(x)));
+const read=async url=>{const r=await(await caches.open(cacheID)).match(url);return r?r.json():null};
+self.addEventListener('message',e=>{
+ const what=e.data?.domt;
+ if(what==='build'||what==='take-over')e.ports[0]?.postMessage(build);
+ if(what==='take-over')e.waitUntil(self.skipWaiting());
+ if(what==='alone')e.waitUntil((async()=>{
+  const old=await read(RETIRED);
+  // A release on its way may be filling a cache that was given up before. Then this waits for the next start.
+  if(!old||self.registration.installing||self.registration.waiting||(await windows()).length>1)return;
+  await Promise.all(old.filter(k=>k!==cacheID).map(k=>caches.delete(k)));
+  await(await caches.open(cacheID)).delete(RETIRED);
+ })().catch(()=>{}));
+});
+// The cache of the release with this label, for a tab that was open before the take-over.
+const shelves=new Map();
+const shelfOf=label=>{
+ if(!shelves.has(label))shelves.set(label,(async()=>{
+  for(const k of await names())if(k!==cacheID){
+   const c=await caches.open(k),page=await c.match(scope+'index.html');
+   if(page&&(await page.text()).includes('app.mjs?v='+label+'"'))return c;
+  }
+ })().catch(()=>{}));
+ return shelves.get(label);
+};
+// At the door. A newer release is waiting and somebody starts or refreshes the game: this page lets it in and
+// loads once more, before the game has loaded anything. Once an hour for the same release, and written down
+// before the page goes out, so there is no loop even if the newer one never answers.
+const DOOR=${JSON.stringify(readFileSync(new URL('loading/door.html',import.meta.url),'utf8').trim())};
+async function atTheDoor(){
+ try{
+  const now=Date.now(),all=(await names()).sort().join(),was=await read(TRIED);
+  if(was&&was.all===all&&now>=was.t&&now-was.t<3600000)return;
+  await note(TRIED,{t:now,all});
+  return new Response(DOOR,{headers:{'content-type':'text/html; charset=utf-8','cache-control':'no-store'}});
+ }catch{}
+}
 // Map pages and pets have a cache of their own that outlives a release. The label in the address
 // changes with the picture, so a repainted page replaces the old one. A page that is not
 // here and cannot be fetched fails, and the map shows its stand-in room.
@@ -294,14 +341,22 @@ self.addEventListener('fetch',e=>{
  if(u.href===self.registration.scope)u.pathname+='index.html';
  if(!urls.has(u.href))return;
  // A page from another release asks with its own label. Two releases must never mix in one page,
- // so that page is served from the network, and from here only when there is no network.
+ // so that page is served from what its own release left here, then from the network, and from this
+ // release only when there is neither.
  if(/^[a-f0-9]{10}$/.test(label)&&label!==build){
-  e.respondWith(fetch(e.request).catch(async error=>{
-   const hit=await(await caches.open(cacheID)).match(u.href);if(hit)return hit;throw error;
-  }));
+  e.respondWith((async()=>{
+   const own=await(await shelfOf(label))?.match(u.href);if(own)return own;
+   try{return await fetch(e.request)}catch(error){
+    const hit=await(await caches.open(cacheID)).match(u.href);if(hit)return hit;throw error;
+   }
+  })());
   return
  }
- e.respondWith(caches.open(cacheID).then(async c=>(await c.match(u.href))||fetch(e.request)));
+ const mine=()=>caches.open(cacheID).then(async c=>(await c.match(u.href))||fetch(e.request));
+ if(self.registration.waiting&&e.request.mode==='navigate'&&e.request.destination==='document'&&u.pathname.endsWith('/index.html')){
+  e.respondWith(atTheDoor().then(page=>page||mine()));return
+ }
+ e.respondWith(mine());
 });
 `);
 console.log('Offline edition',tag,paths.length,'resources');
