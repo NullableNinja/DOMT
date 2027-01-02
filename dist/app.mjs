@@ -617,8 +617,9 @@ function rewardCard(pay){
  // Measured before anything is added, so the page is laid out once.
  const cell=$('board').querySelector('.cell')?.getBoundingClientRect().width||40;
  $('hud').classList.add('paying');
- const el=document.createElement('div');el.className='cs-reward';el.setAttribute('aria-hidden','true');el.style.cssText='left:'+at.left+'px;top:'+at.top+'px;width:'+at.width+'px;height:'+at.height+'px';
- el.innerHTML='Reward<span>'+coin+'</span><b>0</b>';document.body.append(el);el.animate([{transform:'perspective(600px) rotateX(-92deg)'},{transform:'perspective(600px) rotateX(12deg)',offset:.7},{transform:'none'}],{duration:340,easing:'ease-out'});
+ const el=document.createElement('div');el.className='cs-reward'+(at.width<210?' slim':'');el.setAttribute('aria-hidden','true');el.style.cssText='left:'+at.left+'px;top:'+at.top+'px;width:'+at.width+'px;height:'+at.height+'px';
+ // The number has its full width from the start, so the coin keeps its place while others fly to it.
+ el.innerHTML='Reward<span>'+coin+'</span><b'+(at.width<210?' style="min-width:'+String(pay).length+'ch"':'')+'>0</b>';document.body.append(el);el.animate([{transform:'perspective(600px) rotateX(-92deg)'},{transform:'perspective(600px) rotateX(12deg)',offset:.7},{transform:'none'}],{duration:340,easing:'ease-out'});
  const fountain=createFountain({card:el,icon:el.querySelector('span'),number:el.querySelector('b'),pay,size:Math.round(Math.min(58,Math.max(34,cell*1.05))),clink:k=>payoff.sting('clink',k),buzz});
  return {el,fountain};
 }

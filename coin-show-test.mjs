@@ -45,3 +45,6 @@ for(const f of readdirSync(new URL('./dist/',import.meta.url)))if(/\.mjs$/.test(
 // The glint asks for the purse each time, because the page is drawn anew. tools/rest-check.cjs watches it in the browser.
 assert.ok(/keepGlint\(purseButton,/.test(readFileSync(new URL('./dist/app.mjs',import.meta.url),'utf8')));
 console.log('Coins passed: 1 to '+MOST+' of them, '+LONGEST+' ms at most, and the number is right after any tap.');
+
+// Beside the board the card is narrow. There it has two rows, see docs/coins-in-flight.md.
+{const {readFileSync}=await import('node:fs');assert.match(readFileSync('dist/app.mjs','utf8'),/at\.width<210\?' slim':''/);assert.match(readFileSync('dist/pay.css','utf8'),/\.cs-reward\.slim\{flex-wrap:wrap/)}

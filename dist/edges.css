@@ -17,7 +17,7 @@
 .dk-mate.full{box-shadow:0 4px 0 var(--redd),0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line)}
 .dk-hint{box-shadow:0 4px 0 var(--keyd),0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line),inset 0 0 0 1.5px var(--keyline)}
 .dk-tool{box-shadow:0 4px 0 var(--keyd),0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line),inset 0 0 0 1.5px var(--keyline)}
-.dk :is(.dk-tool,.dk-hint,.dk-round):active:not(:disabled){box-shadow:0 1px 0 var(--keyd),0 0 0 var(--ink-w) var(--ink-line),0 1px 0 var(--ink-w) var(--ink-line)}
+.dk :is(.dk-tool,.dk-hint,.dk-round):active:not(:disabled),.dk .dk-top .on{box-shadow:0 1px 0 var(--keyd),0 0 0 var(--ink-w) var(--ink-line),0 1px 0 var(--ink-w) var(--ink-line)}
 #app .dk .dk-special :is(button){box-shadow:0 4px 0 var(--keyd),0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line),inset 0 0 0 1.5px var(--keyline)}
 .dk-call-sheet{box-shadow:0 4px 0 var(--edge),0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line),0 16px 30px #0e071399}
 #modal .dialog.dk-dialog{box-shadow:none}
