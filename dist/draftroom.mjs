@@ -247,7 +247,7 @@ export function draftStatus(s){
  if(s.status==='lost')return 'Out of moves · '+score;
  if(c.id==='tracing')return score+' · '+(c.draft>=0?'Same again!':onPage(c.page).some((p,k)=>p.pip&&!c.filed[k])?'Copy Pip’s':'Draft a shape');
  const n=reached(s).length;
- return score+' · '+(n?'He can reach '+n:c.spots.length?'He goes here next':'Match by a note');
+ return score+' · '+(n?'He can reach '+n:c.spots.length?'He goes here':'Match nearby');
 }
 const place=(s,i)=>'row '+(row(s.n,i)+1)+', column '+(i%s.n+1);
 // Spoken after every move.
