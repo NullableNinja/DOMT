@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {RATE} from './dist/synth.mjs';
-import {PACKS,VOICES,TRIM,CLIMB,packCue,packOf} from './dist/soundpacks.mjs';
+import {PACKS,VOICES,TRIM,NOTE,STEPS,climb,keyOf,packCue,packOf} from './dist/soundpacks.mjs';
 import {TUNES,SCORE,compose,makeSample,levelOf,chordAt,samplesFor,tuneOf} from './dist/band.mjs';
 import {soundPicker,pickSound} from './dist/sound-picker.mjs';
 import {init} from './dist/progress.mjs';
@@ -21,7 +21,7 @@ const rms=x=>db(x.reduce((a,v)=>a+v*v,0)/x.length);
 function loudest(x,n=RATE*.1){let sum=0,top=0;for(let i=0;i<x.length;i++){sum+=x[i]**2;if(i>=n)sum-=x[i-n]**2;top=Math.max(top,sum/n)}return db(top)}
 
 // Loudest 100 ms of each Paper cue, measured from the recorded files as the game plays them.
-const PAPER={ui:-37.4,turn:-28.5,swap:-37.1,invalid:-24.2,match:-15.3,break:-30,goal:-14,wind:-18.4,portal:-18.4,unfold:-24.9,warning:-20.9,attack:-19,win:-12.5,loss:-20.9,shuffle:-22.5};
+const PAPER={ui:-37.4,turn:-28.5,swap:-37.1,invalid:-24.2,match:-15.3,break:-30,goal:-14,wind:-18.4,portal:-18.4,unfold:-24.9,warning:-20.9,attack:-19,win:-12.5,loss:-20.9,shuffle:-22.5,resolve:-21.5,done:-14.1};
 const files=readFileSync(new URL('dist/audio.mjs',import.meta.url),'utf8');
 for(const [,kind] of files.slice(files.indexOf(' function cue(')).matchAll(/case '(\w+)'/g))assert(kind in PAPER,'Measure the new cue '+kind);
 const paperVoices=files.match(/fxFiles=\[(.*?)\]/)[1].match(/\w+/g);
@@ -37,18 +37,36 @@ for(const pack of Object.keys(VOICES)){
   assert(TRIM[pack][name]>0&&TRIM[pack][name]*peak(x)*.95<1.2,pack+' '+name+' level');
  }
  for(const [kind,target] of Object.entries(PAPER)){
-  const [[name,volume,rate=1]]=packCue(pack,kind);
-  const level=loudest(ear(made[pack+name]))+20*Math.log10(volume*TRIM[pack][name]);
-  assert(rate===1&&Math.abs(level-target)<2,pack+' '+kind+' is '+(level-target).toFixed(1)+' dB from Paper');
-  assert(volume*TRIM[pack][name]*peak(made[pack+name])<1,pack+' '+kind+' clips');
+  // Every note of the cue, added up the way the browser does.
+  const notes=packCue(pack,kind),x=new Float32Array(2*RATE);
+  for(const [name,volume,rate=1,delay=0] of notes){
+   const v=made[pack+name],at=Math.round(delay*RATE);
+   for(let i=0;i*rate<v.length-1&&at+i<x.length;i++){const p=i*rate,k=p|0;x[at+i]+=volume*TRIM[pack][name]*(v[k]+(v[k+1]-v[k])*(p-k))}
+  }
+  const level=loudest(ear(x));
+  assert(Math.abs(level-target)<2,pack+' '+kind+' is '+(level-target).toFixed(1)+' dB from Paper');
+  assert(peak(x)<1,pack+' '+kind+' clips');
  }
- // Cascades climb a pentatonic scale, then hold.
- const rates=[1,2,3,4,5,6,7,8].map(n=>packCue(pack,'match',n)[0][2]);
- assert(rates.every((r,i)=>!i||r>rates[i-1]));assert.equal(packCue(pack,'match',40)[0][2],rates[7]);
- assert(CLIMB.every(n=>[0,2,4,7,9].includes(n%12)));
  assert(made[pack+'plink'].length/RATE<.45);
 }
-assert.equal(packCue('paper','match'),null);
+assert.equal(packCue('paper','ui'),null);
+// A chain climbs a scale, then holds. In every pack, and in tune with whatever music is on.
+const notesIn={open:[0,2,4,7,9],bright:[2,4,7,9,11]};
+for(const pack of Object.keys(PACKS))for(const key of ['open','bright']){
+ const midi=Array.from({length:STEPS},(_,k)=>NOTE[pack]+12*Math.log2(climb(pack,k+1,key)));
+ for(const [k,m] of midi.entries()){
+  assert(Math.abs(m-Math.round(m))<1e-9&&notesIn[key].includes(Math.round(m)%12),pack+' '+key+' step '+(k+1));
+  // The next note of the scale each time: never the same, never a skip.
+  if(k)assert(m-midi[k-1]>1.5&&m-midi[k-1]<3.5,pack+' '+key+' leaps');
+  assert.equal(packCue(pack,'match',k+1,key)[0][2],climb(pack,k+1,key));
+ }
+ assert(midi[0]-NOTE[pack]<3&&midi[STEPS-1]<=96,pack+' stays in a kind range');
+ assert.equal(climb(pack,40,key),climb(pack,STEPS,key));assert.equal(climb(pack,0,key),climb(pack,1,key));
+ for(const kind of ['done','resolve'])for(const [name,,rate] of packCue(pack,kind,1,key))
+  if(name==='plink')assert(notesIn[key].includes(Math.round(NOTE[pack]+12*Math.log2(rate))%12),pack+' '+kind+' note');
+}
+for(const theme of ['meadow','sky','guardian'])assert.equal(keyOf('office',theme),'bright');
+for(const [style,theme] of [['office','ink'],['office','snow'],['lofi','meadow'],['jazz/boss','guardian'],[]])assert.equal(keyOf(style,theme),'open');
 
 const C=[0,2,4,5,7,9,11],outside={lofi:[8,1],jazz:[10,1,8,6]};
 for(const style of Object.keys(SCORE)){
