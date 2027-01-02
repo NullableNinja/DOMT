@@ -88,7 +88,7 @@ import {createCocoa,cupButton,cupMark,cupArt,fitWin} from './cocoa-ui.mjs';
 import {ballButton,ballRow,litTiles} from './ball.mjs';
 import {winRow,rowTag,levelRow,aboutRow} from './streak-ui.mjs';
 import {inARow,SHOWN} from './streak.mjs';
-import {albumPage,setPage,setTop,parseSet,itemTarget,itemCard,claimSet,ownedItems,queueFinds,nextFind,dropFind,foundCard,queueKept,newPortraits} from './collect.mjs';
+import {albumPage,setPage,setTop,parseSet,itemTarget,itemCard,claimSet,ownedItems,queueFinds,nextFind,dropFind,seeSet,foundCard,queueKept,newPortraits} from './collect.mjs';
 import {MOVE_PACK,offersMoves,buyMoves,buy,use,using,paperOf,treasuresOut,ownMoves,floors,addFloor,saveFor} from './spend.mjs';
 import {findGood,TOOL_PRICES} from './catalog.mjs';
 import {wareCard,towerCard} from './wares.mjs';
@@ -547,6 +547,13 @@ function offerFind(then=null,key=nextFind(save),note=''){
  afterFind=then;modal(foundCard(save,key,creature,note),false,'dk-dialog');sound('gift');
  return true;
 }
+// A find that has waited, at most one a visit: never when the game opens, never beside something new, and not while
+// anything new still waits for its own visit. (The drafting table does not count: far along it may wait for weeks.) The others lie in the Collection with a dot. See whats-open-when.md.
+const newsOwed=()=>packsLate()||crewNewsDue(save)||caseNews(save)||newsDue(save)||starNews(save)||!!lateIntro(save)||!!openingDue(save)||SCHEDULE.some(f=>save.highest>=f.at&&!isOpen(save,f.id));
+function offerKept(then=null){
+ if(!sitting.quiet()||newsOwed()||!offerFind(then))return false;
+ sitting.took();return true
+}
 function findDone(set){
  const then=afterFind,key=$('modal').querySelector('[data-found]')?.dataset.found;
  afterFind=null;dropFind(save,key);
@@ -853,7 +860,7 @@ function goOn(found=false){
  // One card at most between two levels. Whatever else is due waits for the next win.
  // After an update several can be due at once, so two levels without any follow each one.
  // A cup helps levels only, so it never stands before Payday or the bonus.
- if(nextStop(save).kind==='level'&&cupFirst(openStop)||save.highest>=cardAt+3&&(offerIntro(openStop)||offerCards(openStop)||!found&&!levelCard(save.highest)&&offerFind(openStop)))return;
+ if(nextStop(save).kind==='level'&&cupFirst(openStop)||save.highest>=cardAt+3&&(offerIntro(openStop)||offerCards(openStop)||!found&&!levelCard(save.highest)&&offerKept(openStop)))return;
  openStop();
 }
 function openStop(){
@@ -921,7 +928,7 @@ function offerNews(){
  if(door.offer()){askedAge();return}
  if(offerWorld()||keptPlace.away||enough||nextStop(save).kind==='level'&&cupFirst())return;
  // By way of the map, cards keep the same distance as from level to level.
- if(save.highest>=cardAt+3&&!offerIntro()&&!offerTable()&&!document.querySelector('.hm-recap')&&!offerCards()&&!offerSeason()&&!offerFind())offerSafe();
+ if(save.highest>=cardAt+3&&!offerIntro()&&!offerTable()&&!document.querySelector('.hm-recap')&&!offerCards()&&!offerSeason()&&!offerKept())offerSafe();
 }
 // The drafting table says hello once, when nothing else has a card to show.
 function offerTable(){
@@ -1123,9 +1130,9 @@ function render(){
  case 'pet':$('main').innerHTML=petPage(save);break;
  case 'boardlab':renderBoardLab();break;
  case 'makes':case 'draft':if(!maker.app)$('main').innerHTML='';maker.go('page',tab);break;
- case 'album':$('main').innerHTML=collection(save,creature,volume,isOpen(save,'gold')?setTop(save,'stamps-'+volume):'');break;
+ case 'album':seeSet(save,'stamps-'+volume);$('main').innerHTML=collection(save,creature,volume,isOpen(save,'gold')?setTop(save,'stamps-'+volume):'');break;
  case 'collection':$('main').innerHTML=albumPage(save,creature);later.told('pack');break;
- case 'set':$('main').innerHTML=setPage(save,setId,creature);break;
+ case 'set':seeSet(save,setId);$('main').innerHTML=setPage(save,setId,creature);break;
  case 'window':if(coinsTold(save))persist();if(!shelfView)look(save);$('main').innerHTML=shopPage(save,creature,BOOST,icon,shelfView);playPreviews($('main'),save.settings.motion);break;
  case 'shifts':$('main').innerHTML=shiftMenu(save,creature);break;
  case 'hq':renderOffice();break;
@@ -2622,7 +2629,7 @@ document.addEventListener('click',e=>{if(cards.tap(e))return;let b=e.target.clos
   case 'resume':playLevel(save.highest);break;
   case 'map-level':playLevel(+b.dataset.level);break;
   case 'place-close':keptPlace.done();render();break;
-  case 'recap-close':clearTimeout(recapTimer);closeRecap();if(!offerFind())offerSafe();break;
+  case 'recap-close':clearTimeout(recapTimer);closeRecap();if(!offerKept())offerSafe();break;
   case 'map-here':mapNow()?.here();break;
   case 'map-locked':toast(b.dataset.why);break;
   case 'map-stop':modal(stopCard(save,+b.dataset.level,creature));break;
@@ -2950,7 +2957,7 @@ $('fold')?.remove();
 who.button();const asking=!firstAsk&&!location.hash&&who.ask();
 window.addEventListener('hashchange',openTestLink);
 for(const key of ['journey','challenge','replay','trial','bonus','payday',...Object.keys(SHIFTS)]){const b=save[key];if(b&&b.status!=='playing'&&!b.rewarded){save.mode=key;tab='play';finalize();break}}
-if(!asking&&tab==='map'&&!firstAsk&&!(door.offer()&&(askedAge(),true))&&!offerWorld()&&!keptPlace.away&&!offerIntro()&&!offerTable()&&!document.querySelector('.hm-recap')&&!offerCards()&&!offerSeason()&&!offerFind()&&iosTab())offerSafe();
+if(!asking&&tab==='map'&&!firstAsk&&!(door.offer()&&(askedAge(),true))&&!offerWorld()&&!keptPlace.away&&!offerIntro()&&!offerTable()&&!document.querySelector('.hm-recap')&&!offerCards()&&!offerSeason()&&iosTab())offerSafe();
 // After some days away the bookmark is read out once. A tab left open can come back days later too.
 const sayPlace=()=>{if(tab==='map'&&document.querySelector('.bm'))$('announcer').textContent=placeSays(save,keptPlace.away)};
 setTimeout(sayPlace,600);

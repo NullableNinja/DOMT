@@ -132,3 +132,5 @@ html[data-theme=light] [data-sheet=blueprint],html[data-theme=light][data-paper=
 html[data-theme=light] [data-sheet=party],html[data-theme=light][data-paper=party] .dk{--pp-ground:#fbdde6}
 html[data-theme=light] [data-sheet=news],html[data-theme=light][data-paper=news] .dk{--pp-ground:#e9e4d8;--pp-print:repeating-linear-gradient(0deg,#26262a17 0 2px,transparent 2px 9px),repeating-linear-gradient(90deg,var(--pp-ground) 0 10px,transparent 10px 96px)}
 html[data-theme=light] [data-sheet=gold],html[data-theme=light][data-paper=gold] .dk{--pp-ground:#f6e0a6;--pp-print:repeating-linear-gradient(45deg,#b8741a2e 0 1.5px,transparent 1.5px 20px),repeating-linear-gradient(-45deg,#b8741a2e 0 1.5px,transparent 1.5px 20px)}
+/* Something new lies in here. Small, because nobody has to do anything about it. */
+.cl-set .cl-dot,.dr.dot::after{content:"";position:absolute;right:9px;top:9px;width:10px;height:10px;border-radius:50%;background:var(--red)}

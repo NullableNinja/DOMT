@@ -13,6 +13,8 @@ One table for everything that introduces itself. Board rules and folds are taugh
 
 `dist/visit.mjs` holds rules 1 to 3. Every card asks `sitting.free()` first and calls `sitting.took()` when it is shown. Slips that only say what was earned (a goal met, a stamp, gems) are not introductions. They take turns in `dist/later.mjs`.
 
+An old find ("You found this!", a medal or a stamp from weeks ago) is not even news. It comes only after a level, at most one a visit, never on a visit that has shown something new and not while anything new still waits. The others lie in the Collection: its door and their set have a small dot until somebody opens the set. The list holds the newest 12, as before; whatever falls off it is in the Collection all the same.
+
 The one exception to rule 1 is the age question. It has to come before anything else, so it stands alone: on that visit it is the only thing before the first level.
 
 ## By level
