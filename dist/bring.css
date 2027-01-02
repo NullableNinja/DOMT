@@ -2,7 +2,8 @@
 .br-bag{display:block}
 #modal .br-dialog{width:min(100% - 20px,420px)}
 .br-sheet{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;text-align:center}
-main:has(.dk-call) .br-tip{visibility:hidden}
+/* One paper tag at a time. This one waits for the opening banner, a mark, a new power or a fold. */
+main:has(:is(.dk-call,.mk-tag.callout,.pl,.fo-tip)) .br-tip{display:none}
 .br-head{display:flex;align-items:center;gap:12px;padding-right:54px}
 #modal .br-head h2{margin:0;text-align:left;white-space:nowrap}
 .br-purse{display:flex;align-items:center;gap:5px;margin-left:auto;font:800 17px/1 var(--title-font)}.br-purse .pay-coin,.br-sheet em .pay-coin,.br-go .pay-coin{width:20px;height:20px}
@@ -36,5 +37,5 @@ main:has(.dk-call) .br-tip{visibility:hidden}
 @media(max-width:350px){#modal .br-head h2{font-size:18px;padding-inline:9px}.br-head{gap:5px;padding-right:50px}.br-purse{font-size:15px}#modal .br-pick em{font-size:13px;padding:0 5px}#modal .br-dialog{padding-inline:12px}.br-sheet{gap:9px}.br-places{padding:7px;gap:6px}.br-places :is(.gem,li>span){width:42px;height:42px}#modal .br-pick{min-height:124px;padding-top:7px}.br-pick .gem{width:40px;height:40px}#modal .br-pick b{font-size:16px}.br-chip .br-bag{width:26px;height:26px}}
 @media(max-height:520px) and (min-aspect-ratio:1/1){.br-sheet{gap:7px}.br-places{padding:5px}.br-places li{grid-template-columns:auto auto;align-items:center;padding:3px}.br-places :is(.gem,li>span){width:34px;height:34px}#modal .br-pick{min-height:0;padding:6px}.br-pick .gem{width:36px;height:36px}#modal .br-sheet>.br-go{min-height:48px}#modal .br-dialog{width:min(100% - 40px,560px)}}
 @media(prefers-reduced-motion:no-preference){html:not(.still) .br-tip{animation:pl-in .34s .5s cubic-bezier(.2,1.5,.4,1) backwards}html:not(.still) .br-places .mine .gem{animation:gifted .3s cubic-bezier(.3,1.6,.5,1)}}
-/* On its side a phone is too low for the whole loss sheet. The two big buttons stay in view. */
-@media(max-height:520px) and (min-aspect-ratio:1/1){.dk-end.loss:has(.br-row) .dk-actions{position:sticky;bottom:10px;z-index:2}.hp-offer.br-row{min-height:46px;padding-block:5px}.br-row small{display:none}.br-row .br-bag{width:32px;height:32px}}
+/* On its side a phone is too low for the whole loss sheet. The two offers share a line, and the two big buttons stay in view. */
+@media(max-height:520px) and (min-aspect-ratio:1/1){#modal .dk-end.loss:has(.br-row+.wide){grid-template-columns:repeat(2,minmax(0,1fr))}.dk-end.loss:has(.br-row+.wide)>*{grid-column:1/-1}#modal .dk-end.loss>.br-row:has(+.wide){grid-column:1}#modal .dk-end.loss>.br-row+.wide{grid-column:2;margin:0;font-size:17px;padding-inline:8px}.dk-end.loss:has(.br-row) .dk-actions{position:sticky;bottom:10px;z-index:2}#modal .hp-offer.br-row{min-height:46px;padding-block:5px;margin:0}.br-row small{display:none}.br-row .br-bag{width:32px;height:32px}}

@@ -7,13 +7,14 @@
 //  2. One skill, once. It takes one of the moves and is worth about two, so a skill adds roughly
 //     one move for a good player. Charge only decides how early it is ready, which hardly changes
 //     who wins, so charge can be given away freely.
-//  3. Two places for starting powers, PLACES in ladder.mjs. A streak or a cup of cocoa fills one,
-//     never both, and the player may bring the rest. Super Confetti takes a place too.
+//  3. Two places for starting powers. A streak and hot cocoa share one, Super Confetti takes one,
+//     and what is left is for what the player brings. Three at once won 97% of first tries.
+//     roomFor() in ladder.mjs counts them.
 //  4. Playing a level again adds the office equipment and Pip's help. That is for whoever lost.
 // Anything new takes a place under 2 or 3. It never adds moves to a first try.
 // sim/measure.mjs measures all of this.
 import {COMP,EQUIPMENT,officeStatus} from './office.mjs';
-export const HELP={moves:2,uses:1};
+export const HELP={moves:2,uses:1,places:2};
 // Not a first try: the level is already beaten, or this player has just lost it.
 const again=(s,b)=>!!s.stars[b.level]||s.benefits?.help.level===b.level&&s.benefits.help.losses>0;
 export function helpFor(s,b){

@@ -570,6 +570,8 @@ function levelCard(l){
  const b=makeLevel(l);
  return hasCard(save,b,encounterKeys(b),!!newFold(l,save.seen));
 }
+// One card between two levels. The cup waits for a letter, and nothing follows the cup.
+const cupFirst=(then=null)=>!crewNewsDue(save)&&cocoa.offer(then);
 function offerIntro(then=null){
  // The letter about skills comes first: it changes the very next level. One card a level.
  const free=$('modal').hidden||then,crewLetter=free&&crewNewsDue(save),f=free&&!crewLetter?dueIntro(save):null,story=free&&!crewLetter&&!f&&caseNews(save),news=story||crewLetter||free&&!f&&newsDue(save),room=worldStyle(regionNum(save.highest)-1);
@@ -612,9 +614,9 @@ function worldStage(){
  worldSeen(save);persist();closeModal();openStop();
 }
 // Everything between a finished stop and the next one, one thing at a time.
-function goOn(found=false){
- const more=()=>goOn(found);
- if(offerWorld(more)||cocoa.offer(more)||offerIntro(more))return;
+function goOn(found=false,told=false){
+ const more=()=>goOn(found,told);
+ if(offerWorld(more)||!told&&cupFirst(openStop)||offerIntro(()=>goOn(found,true)))return;
  if(!found&&!levelCard(save.highest)&&offerFind(()=>goOn(true)))return;
  openStop();
 }
@@ -674,7 +676,7 @@ function homeNews(){
  offerNews();cocoa.farewell()
 }
 function offerNews(){
- if(!offerWorld()&&!keptPlace.away&&!cocoa.offer()&&!offerIntro()&&!document.querySelector('.hm-recap')&&!offerFind())offerSafe();
+ if(!offerWorld()&&!keptPlace.away&&!cupFirst()&&!offerIntro()&&!document.querySelector('.hm-recap')&&!offerFind())offerSafe();
 }
 function navigate(next){
  tab=next;selected=booster=down=null;hints=[];closeModal();render();window.scrollTo(0,0)
