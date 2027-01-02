@@ -22,6 +22,8 @@ import {kindOf} from './calibrate-train.mjs';
 import {readSave,encodeSave} from './dist/transfer.mjs';
 import {bonusBoard,bonusInfo,CAMPAIGN_BONUSES} from './dist/bonus.mjs';
 import {fileBonus} from './dist/album.mjs';
+import {COMP} from './dist/office.mjs';
+import {SKILLS,skillOf,onDuty,useSkill} from './dist/crew.mjs';
 import {SCENES,ACTS} from './dist/redline-story.mjs';
 import {stage,observeStages} from './dist/theater.mjs';
 import {storyScroll} from './dist/folio.mjs';
@@ -222,6 +224,28 @@ for(let level=4001;level<=5000;level++){
 }
 assert.equal(openings.size,1000,'Every deal is different');
 console.log(wins+' cases won by hints through saves. '+tuned+' of 1,000 have a measured budget.');
+
+/* Coworkers: every skill works beside every train rule. It takes a move but no turn, so the train stands still. */
+{
+ const still=(a,b)=>{const c=a.concept,d=b.concept;if(!left(b))return;if(c.id==='quiet')assert.deepEqual(d.quiet,c.quiet);if(c.id==='points')assert.deepEqual([d.at,d.way,d.rail],[c.at,c.way,c.rail]);if(c.id==='timetable')assert.equal(d.wait,c.wait)};
+ let used=0,freed=0;
+ for(const id of ids)for(const level of own(id,6))for(const kind of Object.keys(SKILLS)){
+  profile.highest=level;profile.equipped=COMP.find(c=>c.tool===kind).sprite;profile.companions[profile.equipped]=1;
+  let b=profile.journey=prepBoard(profile,onDuty(makeLevel(level),profile.equipped));
+  for(let k=0;k<2&&b.status==='playing';k++){const m=suggest(b);b=move(b,m.a,m.b,{record:false}).state}
+  if(b.status!=='playing')continue;
+  const at=b.tiles.findIndex((_,i)=>move(b,i,i,{booster:skillOf(b).tool,record:false}).valid);
+  if(at<0){assert.equal(kind,'mend');continue}
+  let n=move(b,at,at,{booster:kind,record:false}).state;
+  useSkill(n);assert.equal(n.turn,b.turn);still(b,n);assert.ok(validMarks(n),kind+' at '+level);used++;
+  if(n.status!=='playing')continue;
+  profile.journey=n;assert.deepEqual((await roundtrip(profile)).journey.concept,n.concept,kind+' at '+level);
+  while(n.free){const m=suggest(n),q=move(n,m.a,m.b,{record:false}).state;still(n,q);assert.ok(validMarks(q));n=q;freed++;if(n.status!=='playing')break;profile.journey=n;await roundtrip(profile)}
+  if(n.status==='playing'){const m=suggest(n);assert.ok(validMarks(move(n,m.a,m.b,{record:false}).state))}
+ }
+ assert.ok(used>150&&freed>=40,used+' skills, '+freed+' free moves');
+ profile.equipped=0;console.log(used+' coworker skills used on train boards. The train waits for them.');
+}
 
 /* A tampered board is refused. */
 const bad=async(level,change)=>{

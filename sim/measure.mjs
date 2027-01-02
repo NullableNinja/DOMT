@@ -4,13 +4,14 @@
 //   node sim/measure.mjs read                     prints the tables and what passes
 // Writes sim/out/SET.jsonl, one line for each level played. Stop it at any time and run the same
 // command again: finished careers are skipped, a career that was cut off is played again.
-// SCALE=2 doubles the careers. The set "before" needs the 2.7 game in sim/live:
+// SCALE=2 doubles the careers. FROM=4001,4501 starts them at other levels; use an OUT folder of its own.
+// The set "before" needs the 2.7 game in sim/live:
 //   mkdir -p sim/live && git archive 5bd3bf4 dist play-policy.mjs | tar x -C sim/live
 import {readFileSync,existsSync,mkdirSync,openSync,writeSync} from 'node:fs';
 import {Worker,isMainThread,parentPort} from 'node:worker_threads';
 import {availableParallelism} from 'node:os';
-const HERE=new URL('.',import.meta.url),OUT=new URL('out/',HERE),LEN=50;
-const FROM=[61,101,301,701,1501,2901,3501],scale=+(process.env.SCALE||1);
+const HERE=new URL('.',import.meta.url),OUT=new URL((process.env.OUT||'out')+'/',HERE),LEN=50;
+const FROM=process.env.FROM?.split(',').map(Number)||[61,101,301,701,1501,2901,3501],scale=+(process.env.SCALE||1);
 const UNLOCK=[0,10,20,30,40,60,50,70,80,100,110,120,150,160,170,200,210,220,250,130,140,90,290,300];
 const each=(names,from,runs,extra)=>names.flatMap(staff=>from.filter(f=>UNLOCK[staff]<f).flatMap(f=>
  Array.from({length:runs*scale},(_,run)=>({staff,from:f,run,...extra}))));
