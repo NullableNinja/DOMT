@@ -17,6 +17,8 @@ Levels 300 to 420: the same within half a point for each.
 
 ## A coin for every spare move
 
+![A coin flies from every dart to the purse, and the sheet adds them up](spare-coins.jpg)
+
 - One coin for each move that is left with the **first** win of a level. Bosses too.
 - Only the player's own moves (`spare-coins.mjs`): not bought ones (+5) and not the ones Pip lends after losses (+3, +5). Moves a coworker brings count, as they do for stars.
 - No cap. The seeded player of the report has about five left.
