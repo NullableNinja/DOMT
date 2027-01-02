@@ -6,7 +6,7 @@ The sign-in for grown-ups is a second step, see [Part 2](#part-2-the-grown-up-ac
 ## What a player sees
 
 - **Alone:** one row in Settings, "Add another player". Nothing else, and nothing is written.
-- **Two or more:** the face of whoever plays sits on the map under the gear. Tap it, tap another face: switched.
+- **Two or more:** the face of whoever plays sits in the top row of the map. Where that row is too narrow for five buttons, the one for sound makes room on the map; it stays in Settings and on the other pages. Tap it, tap another face: switched.
 - The game asks "Who's playing?" by itself when nobody has played for 20 minutes (`AGAIN` in `dist/people.mjs`), at the start or when it comes back to the front. Never during a move.
 - Twelve faces, each taken by one person only, so that somebody who cannot read still finds their own. A nickname is optional. Without one, the name of the face is shown.
 - Removing asks twice. The game stays on the device for 30 days and comes back under "Change or remove". After that it is deleted at the next start.
