@@ -417,6 +417,7 @@ const pal=(kind,x)=>petReact($('main'),kind,{moving:bossMotion(),x});
 let afterFind=null;
 function offerFind(then=null,key=nextFind(save),note=''){
  if(!key||!isOpen(save,'gold')||!$('modal').hidden&&!then)return false;
+ cardAt=save.highest;
  afterFind=then;modal(foundCard(save,key,creature,note),false,'dk-dialog');sound('goal');
  return true;
 }
@@ -586,6 +587,7 @@ function offerIntro(then=null){
  // News takes its place among the introductions too, so the next card keeps its distance.
  if(crewLetter){crewGift(save);introduce(save,'staff')}else if(story){caseNewsSeen(save);introduce(save,'shredder')}else if(news){save.events.met=2;introduce(save,'goals')}
  else{introduce(save,f.id);prepEvents(save);queueKept(save,f.id);if(f.id==='streak')dealLadder(save,save.journey)}
+ cardAt=save.highest;
  persist();render();afterIntro=then;
  modal(card,false,'dk-dialog');sound('turn');
  return true;
@@ -621,10 +623,12 @@ function worldStage(){
  worldSeen(save);persist();closeModal();openStop();
 }
 // Everything between a finished stop and the next one, one thing at a time.
+let cardAt=-3; // The level before which the last card was shown, in this visit.
 function goOn(found=false){
  if(offerWorld(()=>goOn(found)))return;
  // One card at most between two levels. Whatever else is due waits for the next win.
- if(cupFirst(openStop)||offerIntro(openStop)||!found&&!levelCard(save.highest)&&offerFind(openStop))return;
+ // After an update several can be due at once, so two levels without any follow each one.
+ if(cupFirst(openStop)||save.highest>=cardAt+3&&(offerIntro(openStop)||!found&&!levelCard(save.highest)&&offerFind(openStop)))return;
  openStop();
 }
 function openStop(){
