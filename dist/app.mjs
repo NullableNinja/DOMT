@@ -30,7 +30,7 @@ import {BACK,tabOf,thingsPage,staffDoors} from './places.mjs';
 import {punchClock,punchSheet,playClock} from './punch.mjs';
 import {pageHead,plain,pair} from './sheets.mjs';
 import {prepSchedule,dueIntro,introduce,isOpen,opensText,closedFeature,lessonDue,hasCard,roomForNews} from './schedule.mjs';
-import {introCard,laterCard,newsCard,lateIntro} from './intros.mjs';
+import {introCard,laterCard,newsCard,lateIntro,firstDay,firstDayNote} from './intros.mjs';
 import {labelFor,showLabel,clearLabel,quietKey,QUIET} from './labels.mjs';
 import {observeStages,playStage} from './theater.mjs';
 import {studio,renovate,resetStudio} from './renovate.mjs';
@@ -45,6 +45,8 @@ import {createTally,createPost} from './tally.mjs';
 import {watchPieces} from './piece-sheet.mjs';
 import {repairNote} from './repairs.mjs';
 import {nextLine} from './next-line.mjs';
+import {joinPrizes} from './prizes.mjs';
+import {exitMark} from './parcels.mjs';
 import {stampsFor,landStamp,keepStamp,clearStamp,closeCall,HOLD} from './last-stamp.mjs';
 import {LIMIT,pace,openTotal,setTotal,closeTotal} from './spare-show.mjs';
 import {createBookmark,placeMark,placeSays,askCard} from './bookmark.mjs';
@@ -588,8 +590,8 @@ function offerIntro(then=null){
  const free=$('modal').hidden||then,room=worldStyle(regionNum(save.highest)-1),crewLetter=free&&crewNewsDue(save),due=free&&!crewLetter?dueIntro(save):null,more=free&&!crewLetter&&!due&&roomForNews(save);
  const story=more&&caseNews(save),news=more&&!story&&newsDue(save),f=due||more&&!story&&!news&&lateIntro(save)||null;
  if(!crewLetter&&!story&&!news&&!f||levelCard(save.highest))return false;
- const card=crewLetter?crewNews(save,creature,room):story?caseNewsCard(save,room):news?newsCard(creature,room,newPortraits(save),errandsPaid()):introCard(save,f,creature,room);
- if(f?.id==='staff')crewNewsSeen(save);
+ const card=crewLetter?crewNews(save,mateArt,room):story?caseNewsCard(save,room):news?newsCard(creature,room,newPortraits(save),errandsPaid()):introCard(save,f,mateArt,room);
+ if(f?.id==='staff'){crewNewsSeen(save);firstDay(save)}
  // News takes its place among the introductions too, so the next card keeps its distance.
  if(crewLetter){crewGift(save);introduce(save,'staff')}else if(story){caseNewsSeen(save);introduce(save,'shredder')}else if(news){save.events.met=2;introduce(save,'goals')}
  else{introduce(save,f.id);prepEvents(save);queueKept(save,f.id);if(f.id==='streak')dealLadder(save,save.journey)}
@@ -615,7 +617,7 @@ function offerWorld(then=null){
  if(i<0||!$('modal').hidden&&!then)return false;
  const b=save.journey,won=b?.level===(i+1)*10&&b.status==='won'?b:null;
  const gift=BOOST.findIndex(t=>t.id===won?.gift),hire=won?.unlocked;
- const gains=[hire!==undefined&&isOpen(save,'staff')?{art:creature(hire),text:COMP[hire].name+(save.companions[hire]>1?' · Rank '+save.companions[hire]:' joined you')}:null,
+ const gains=[hire!==undefined&&isOpen(save,'staff')?{art:creature(hire),text:COMP[hire].name+(save.companions[hire]>1?' · Rank '+save.companions[hire]:' joined you')}:hire!==undefined?{art:creature(hire),text:COMP[hire].name+'. '+firstDayNote(save)}:null,
   gift>=0&&isOpen(save,'tools')?{art:icon(4+gift),text:'+1 '+BOOST[gift].name}:null,won?.cup?{art:cupArt(1,false),text:'Hot cocoa'}:null,won?.reward?{art:coin,text:'+'+won.reward+' coins'}:null].filter(Boolean);
  const x=nextStop(save);
  modal(worldScreen(save,i,{gains,side:x.kind!=='level'&&x.after===(i+1)*10?x:null}),false,'dk-dialog full world-dialog');
@@ -1010,7 +1012,7 @@ function deskTools(){
  const row=[];
  if(shuffleControl(s)&&has('shuffle')&&(s.level>2||save.mode!=='journey'))row.push(tool({action:'shuffle',art:ICON.shuffle,name:'Shuffle',count:s.shuffleUsed?0:1,label:s.shuffleUsed?'Shuffle used':'Shuffle once for free',disabled:!canShuffle(s)}));
  if(foldButton(s))row.push(tool({action:'book-fold',art:foldIcon(foldKinds(s)),name:booster==='book'?'Cancel':'Fold',count:s.foldUsed?0:1,label:booster==='book'?'Cancel fold':s.foldUsed?'Fold used':'Fold once for free',active:booster==='book',disabled:s.foldUsed||s.status!=='playing'}));
- if(!fair&&!early&&has('tools'))BOOST.forEach((b,k)=>row.push(tool({action:'boost',attrs:'data-boost="'+b.id+'" title="'+b.desc+'"',art:icon(4+k),name:['Snip','Cross','Confetti'][k],count:practice?'∞':save.boosts[b.id]||'+',label:b.name+', '+(practice?'unlimited in practice':save.boosts[b.id]?save.boosts[b.id]+' remaining':'none left, open the supply shop'),active:booster===b.id})));
+ if(!fair&&!early&&has('tools'))BOOST.forEach((b,k)=>row.push(tool({action:'boost',attrs:'data-boost="'+b.id+'" title="'+b.desc+'"',art:icon(4+k),name:b.name,count:practice?'∞':save.boosts[b.id]||'+',label:b.name+', '+(practice?'unlimited in practice':save.boosts[b.id]?save.boosts[b.id]+' remaining':'none left, open the supply shop'),active:booster===b.id})));
  const folding=booster==='book'&&!busy&&foldButton(s);if(folding&&foldKinds(s).length>1)row.splice(0,row.length,...foldRow(s,foldKinds(s),foldKind));
  const price=has('tools')?offersMoves(save,s):null;
  const more=price===null?bring.chip(s):'<button class="dk-more" data-action="more-moves" aria-label="'+MOVE_PACK+' more moves for '+price+' coins"><b>+'+MOVE_PACK+'</b><small>'+coin+price+'</small></button>';
@@ -1413,7 +1415,7 @@ function renderBoard(s,frame=null){
   if(isMarked(s)&&ok){const extra=conceptLabel(s,i);if(extra)label+='. '+extra}
   let cls=['cell',planning?(targets.includes(i)?'mirror':choices.has(i)?(selected===i?'origin':'foldable'):'dim'):'',!ok&&!closed?'hole':'',shown(i)?'':'cropped',closed?'folded-cell':'',solid?'solid-cell':'',t?.p?'special-slot':'',selected===i?'selected':'',hints.includes(i)?'hint':'',booster&&!planning?'boosttarget':'',aiming?.includes(i)?'sk-hit':'',f?'directional-fall':'',f&&((f.dr??f.d??1)<0||f.dr===0&&f.dc<0)?'travels':'',made.includes(i)?'born':'',opened.has(i)?'newly-unfolded':'',affected.has(i)?'terrain-pulse':'',flow?'flow-cell':'',portal?'portal-'+portal.kind:'',exit?'exit-cell':'',restored?'restored-cell':''].filter(Boolean).join(' ');
   let piece=t?'<span class="piece'+(gold?' eb-foil':'')+'" '+(f?'style="--drop-x:'+Math.max(-3,Math.min(3,f.dc??0))+';--drop-y:'+Math.max(-3,Math.min(3,f.dr??f.d??1))+'"':'')+'>'+(t.cargo?sprite(11,'cargo-art'):gem(t.c,t.p))+(gold?'<i></i>':'')+(t.coin?'<span class="coin-piece">'+coin+'</span>':'')+'</span>':'';
-  let marks=(portal?'<span class="portal-label '+portal.kind+'">'+(portal.kind==='in'?'↪':'↳')+(portal.k+1)+'</span>':'')+(flow?'<span class="flow-arrow">'+arrow(i,s.current[(ci+1)%s.current.length])+'</span>':'')+(exit?'<span class="exit-mark">✉↓</span>':'')+seam.map(e=>'<span class="seam-mark '+(e.b-i===1?'seam-right':'seam-bottom')+'"></span>').join('');
+  let marks=(portal?'<span class="portal-label '+portal.kind+'">'+(portal.kind==='in'?'↪':'↳')+(portal.k+1)+'</span>':'')+(flow?'<span class="flow-arrow">'+arrow(i,s.current[(ci+1)%s.current.length])+'</span>':'')+(exit?exitMark:'')+seam.map(e=>'<span class="seam-mark '+(e.b-i===1?'seam-right':'seam-bottom')+'"></span>').join('');
   const ob=obstacleMarkup(s,i,o,solid);cls+=layers(ob)+(portal||flow||exit?' has-mark':'');
   return '<button class="'+cls+'" data-i="'+i+'" tabindex="-1" '+(!ok?'disabled':'aria-label="'+label+', '+spot(i)+'"'+(selected===i?' aria-pressed="true"':''))+(o?' title="'+OBSTACLES[o.type].rule+'"':'')+'>'+(closed?'<span class="paper-flap">⌑</span>':'')+piece+ob+marks+(value?'<span class="coin-on-board '+(value===3?'triple':'')+'">'+coin+(value===3?'<b>3</b>':'')+'</span>':'')+conceptMarks(s,i)+(s.aims?.length?markArt(s,i):'')+'</button>';
  }),moved);
@@ -1808,8 +1810,8 @@ function showResult(){
  }
  if(campaign&&s.boss!==null){
   const boss=bossFor(s),chapter=page+1;
-  modal(bossWin({boss:{art:bossFigure(boss.sprite,'defeated')},stars,coin:earned,line:finale?s.level===5000?'Last stop!':'Delivered!':s.level===2000&&s.first?'Leave approved!':hire?bossFigure(s.unlocked,'happy','portrait')+hire.name+(save.companions[s.unlocked]>1?' reaches rank '+save.companions[s.unlocked]+'!':' is hired!'):'World '+chapter+' is complete!',
-   story:s.first?'':summary,score:caseLine(save,s)+'<div class="sc-beside">'+scoreSlip(s)+(s.first?ballRow(save,had):'')+'</div>',loot:goodies.filter(x=>!hire||!x.startsWith(hire.name)),
+  modal(bossWin({boss:{art:bossFigure(boss.sprite,'defeated')},stars,coin:earned,line:finale?s.level===5000?'Last stop!':'Delivered!':s.level===2000&&s.first?'Leave approved!':hire?bossFigure(s.unlocked,'happy','portrait')+hire.name+(save.companions[s.unlocked]>1?' reaches rank '+save.companions[s.unlocked]+'!':' is hired!'):s.unlocked!==undefined?bossFigure(s.unlocked,'happy','portrait')+COMP[s.unlocked].name+' is hired! '+firstDayNote(save):'World '+chapter+' is complete!',
+   story:s.first?'':summary,score:caseLine(save,s)+'<div class="sc-beside">'+scoreSlip(s)+(s.first?ballRow(save,had):'')+'</div>',loot:joinPrizes(goodies.filter(x=>!hire||!x.startsWith(hire.name))),
    // The world's own page comes next, and Payday starts from there. Nothing here needs choosing.
    payday:null,stamp:null,
    main:{action:'next',label:worldDue(save)>=0?'See the picture':stopName(nextStop(save))},map:{action:'map',label:'Map'},room:worldStyle(page),after:sceneOf(s)?epilogue(sceneOf(s)):''}),false,'dk-dialog full');cocoa.result($('modal'),s);
@@ -1818,7 +1820,7 @@ function showResult(){
  // A side stage that comes next can be passed by right here.
  if(campaign&&nextStop(save).kind!=='level')Object.assign(map,{action:'path-later',label:'Skip'});
  const again=day||s.lab||replay,plainLine=summary==='One more piece of the office restored.';
- modal(winSheet({title:trial?'Practice, filed.':day?'Hot off the press!':replay&&s.personalBest?'New best!':'Level '+s.level+', filed.',stars,coin:earned,mate,line:plainLine&&(caseLine(save,s,true)||campaign&&s.first&&nextLine(save))||summary,loot:goodies,notes:(plainLine?'':caseLine(save,s))+scoreSlip(s)+(campaign&&s.first?ballRow(save,had):''),
+ modal(winSheet({title:trial?'Practice, filed.':day?'Hot off the press!':replay&&s.personalBest?'New best!':'Level '+s.level+', filed.',stars,coin:earned,mate,line:plainLine&&(caseLine(save,s,true)||campaign&&s.first&&nextLine(save))||summary,loot:joinPrizes(goodies),notes:(plainLine?'':caseLine(save,s))+scoreSlip(s)+(campaign&&s.first?ballRow(save,had):''),
   main:{action:again?'retry':'next',label:again?'Play again':s.custom?'Another seed':campaign?stopName(nextStop(save)):'Level '+(s.level+1)},map,picture:campaign&&s.first?picture(save,s):''}),false,'dk-dialog sheet');
  $('modal').querySelector('.win .dk-go')?.insertAdjacentHTML('beforebegin',passButton(passFor(save,s)));if(campaign)cocoa.result($('modal'),s);
  if(bossMotion()&&earned)countUp($('modal').querySelector('[data-count]'));
@@ -2425,7 +2427,7 @@ function bonusResult(s){
  modal('<h2><small>'+(s.previewBonus?'Practice':'Bonus')+' · After level '+(n*10+5)+'</small>'+(win?info.name:'Nearly filed!')+'</h2>'+
  (win?'<div class="stamp-full">'+stampArt(n,save.stamps[n])+'</div><p>'+(s.previewBonus?'Beat level '+n*10+' and play the bonus to keep this stamp.':s.reward?'New stamp: '+info.stamp+' · +50 coins':'Best score · '+save.stamps[n].toLocaleString())+'</p>':'<p>'+info.desc+'</p>')+
  (win&&!s.previewBonus?stampGoal(save,n):'')+
- (win?(onward?'<button class="primary" data-action="path-next">'+onward+'</button>'+plain('map','Map'):'<button class="primary" data-action="map">Back to the map</button>'):
+ (win?(onward?'<button class="primary" data-action="path-next">'+onward+'</button><span class="fs-gap"></span>'+plain('map','Map'):'<button class="primary" data-action="map">Back to the map</button>'):
  '<button class="primary" data-action="retry">Try again</button>'+(onward?pair(plain('path-next',onward),plain('map','Map')):plain('map','Back to the map'))));
 }
 

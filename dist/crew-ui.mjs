@@ -42,7 +42,7 @@ export const crewNewsDue=s=>!s.seen?.crew&&isOpen(s,'staff')&&Object.keys(s.comp
 export const crewNewsSeen=s=>{(s.seen??={}).crew=true};
 export function crewGift(s){if(!crewNewsDue(s))return false;crewNewsSeen(s);for(const k of ['cut','cross','prism'])s.boosts[k]++;return true}
 export function crewNews(s,creature,room){
- const team=Object.keys(s.companions).map(Number).filter(i=>i),mine=s.equipped||team.at(-1),c=COMP[mine],gear=[[2,'tea trolley'],[5,'corner desk']].filter(([i])=>officeStatus(s,i).equipped).map(([,n])=>n);
+ const team=Object.keys(s.companions).map(Number).filter(i=>i),mine=s.equipped,c=COMP[mine],gear=[[2,'tea trolley'],[5,'corner desk']].filter(([i])=>officeStatus(s,i).equipped).map(([,n])=>n);
  return '<div class="dk-card in-card" data-intro="news" style="'+room+'"><span class="dk-tab">New at the office</span><div class="dk-sheet"><h2>New tricks</h2>'+
   '<div class="dk-exhibit sk-trio" aria-hidden="true">'+[...new Set([mine,...team.toReversed()])].slice(0,3).map(i=>creature(i)).join('')+'</div>'+
   '<p class="dk-rule">Every coworker has a new skill. It takes one move and works once per level. Everyone brings '+HELP.moves+' extra moves.'+(gear.length?' Your '+gear.join(' and ')+' now help'+(gear.length>1?'':'s')+' only when you play a level again.':'')+'</p>'+
