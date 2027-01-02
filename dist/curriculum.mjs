@@ -228,9 +228,9 @@ export function resize({draft,...page},size=0){
 }
 // Past level 300 a parcel, a pocket or a few stitches can be all a board asks for, and it is over in five moves
 // or hangs on one lucky fall. Measured with tune-curve.mjs: these want a color as well.
-const colorToo=new Set([302,306,316,355,356,361,366,385,386,396,411,432,444,448,455,468,483,502,506,511,515,543,566,576,581,583,589,596,621,622,623,649,661,674,683,693,709,719,733,744,762,781,788,792,809,812,828,836,839,862,866,871,876,882,898,905,914,919,939,961,966,969,975,998]);
+const colorToo=new Set([302,306,316,355,356,361,366,385,386,396,411,432,444,448,455,468,483,502,506,511,515,543,566,576,581,583,589,596,621,622,623,649,661,674,683,693,709,719,733,744,762,781,788,792,809,812,828,836,839,862,866,871,876,882,898,905,914,919,939,961,966,969,975,998,1085,1154,1198,1246,1285,1298,1322,1375,1405,1483,1634,1648,1904,1979]);
 // Where one color would repeat the goals of the level before or after: two colors, or the obstacles only in the way.
-const colorsToo={411:{collect:2},733:{collect:3,scenery:true},762:{collect:2,scenery:true},788:{collect:2,scenery:true},836:{collect:2},866:{collect:2,scenery:true},919:{collect:2,scenery:true},939:{collect:2}};
+const colorsToo={411:{collect:2},733:{collect:3,scenery:true},762:{collect:2,scenery:true},788:{collect:2,scenery:true},836:{collect:2},866:{collect:2,scenery:true},919:{collect:2,scenery:true},939:{collect:2},1285:{collect:1,scenery:true},1375:{collect:1,scenery:true},1405:{collect:1,scenery:true},1648:{collect:2},1904:{collect:2}};
 // Explicit list of obstacles for the engine, dealt in turns.
 export function setList(set){
  const left={...set},list=[];
