@@ -53,7 +53,7 @@ for(const k of ['clearRect','moveTo','lineTo','rotate','translate','scale','fill
 }
 function node(i=0,side=40){
   return {
-    style:{},dataset:{i},isConnected:true,closest(){return null},
+    style:{},dataset:{i},classList:{remove(){}},isConnected:true,closest(){return null},
     getBoundingClientRect(){return {width:side,height:side,left:i%8*40,top:Math.floor(i/8)*40}},
     getContext(){return ctx},
     setAttribute(){},appendChild(){},prepend(){},

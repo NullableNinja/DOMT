@@ -111,6 +111,16 @@ export function caseLine(s,b,how='',day){
  const text=(words?words+(up?' <em>Rank '+v.q+'! '+prizes(s,v)+'</em>':''):up?rank+paid:found+(v.double?', counted double':''))+says,bar='<span class="cw-row'+(up?' up':'')+'">'+rail(s,v,v.before)+'</span>';
  return how===true?'<span class="cw-note">'+art+text+bar+'</span>':'<p class="cw-line'+(words||up?' told':'')+'">'+art+'<span>'+text+bar+'</span></p>';
 }
+// The same news for a win sheet, which adds coins and tools to its own totals. `page` is a page of
+// the story, `rank` a new rank, and with neither it only counts. Gems fold up on their own.
+export function caseWin(s,b,day){
+ const v=caseReceipt(s,b,day);if(!v)return null;
+ const told=pageTold(s,b,day),list=v.ranks.map(r=>prizeFor(s,v.t,v.week,r,v.w)),rank=list.length?'<b>Rank '+v.q+'!</b>':'',step=rank?shapeStep(v.shape,v.q):'';
+ const words=told>=0?spoken(v.story,told)+(rank?' <em>Rank '+v.q+'!</em>':''):rank?rank+' '+(step||'Case of the Week.'):'<b>+'+many(v.story,v.found)+'</b>'+(v.double?', counted double':'');
+ return {page:told>=0,told,rank:!!rank,coins:list.reduce((n,p)=>n+(p.coins||0),0),tools:list.flatMap(p=>p.tool?[p.tool]:[]),
+  keeps:list.flatMap(p=>p.keep||p.rose?[prizeName(p).replace(/^an? /,'')]:[]),
+  html:'<span class="cw-note"><span class="cw-art" aria-hidden="true">'+itemArt(v.story.id)+'</span>'+words+'<span class="sr-only"> '+toNext(v)+'.</span>'+(told>=0?'':'<span class="cw-row'+(rank?' up':'')+'">'+rail(s,v,v.before)+'</span>')+'</span>'};
+}
 /* ---- Events page ---- */
 function bubble(story,i,draw,now=false){
  const l=lineOf(story,i);
@@ -162,12 +172,13 @@ export function caseShort(s,day=thisDay()){
 }
 
 /* ---- A new rank ---- */
-// A ticket is stamped over the win or loss sheet and the prize comes out of it. It never takes a
+// A ticket along the top edge of the win sheet, with the prize beside it. It never takes a
 // tap. Gems have their own fold-up moment, so a rank that pays them leaves the drawing to that.
 export function rankMoment(s,b,{moving=true}={}){
  const v=caseReceipt(s,b);if(!v?.ranks.length)return false;
  const list=v.ranks.map(r=>prizeFor(s,v.t,v.week,r,v.w)),p=list.find(x=>x.keep)||list.find(x=>x.rose)||list.filter(x=>!x.gems).at(-1);
- if(!p)return false;
+ // Coins are already in the total on the sheet.
+ if(!p||p.coins)return false;
  document.querySelector('.cw-moment')?.remove();
  const el=document.createElement('div');el.className='cw-moment'+(moving?'':' calm')+(p.keep?' keep':'');el.setAttribute('aria-hidden','true');
  el.innerHTML='<span class="cw-stub"><small>Rank</small><b>'+v.q+'</b></span><span class="cw-prize">'+prizeArt(s,v,p)+'</span>'+(p.keep?'<strong>'+prizeName(p)+'</strong>':p.coins?'<strong>+'+p.coins+'</strong>':'');

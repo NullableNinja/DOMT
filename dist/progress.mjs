@@ -3,7 +3,7 @@ import {ownMoves} from './spend.mjs';
 import {pursePay} from './coins.mjs';
 import {toughPay} from './tough.mjs';
 import {BOUNTY} from './arrivals.mjs';
-import {dropStep,straightWins} from './ladder.mjs';
+import {dropStep,straightWins,keepLongest} from './ladder.mjs';
 import {payErrands} from './events.mjs';
 import {countGoals,tallyMove} from './daygoals.mjs';
 import {FILE_PAY,fileOn,isFile,oldCase,beats} from './today-file.mjs';
@@ -259,7 +259,7 @@ export function finishBoard(s,b,index=dayIndex()){
    s.mastery[n]=true;b.masteryAward=true;b.reward+=20;
   }
   if(b.first){
-   s.highest=Math.max(s.highest,n+1);s.streak++;giveCup(s,b,index);countWin(s,b);
+   s.highest=Math.max(s.highest,n+1);s.streak++;keepLongest(s);giveCup(s,b,index);countWin(s,b);
    if(b.boss!==null){
     // They join at their own level, gain a rank if they are already here, and otherwise leave a bounty.
     const who=b.legacyRecruit||BOSSES[b.boss].recruit;
