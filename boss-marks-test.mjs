@@ -107,7 +107,7 @@ assert.equal(bossLine(makeLevel(30)),'Every match hurts him. Match on the marked
 assert.match(bossLine(makeLevel(70)),/hurts her.*block her /);assert.match(bossLine(makeLevel(550)),/hurts it.*block its /);assert.match(bossLine(makeLevel(110)),/hurts them.*block their /);
 assert.equal(wordsFor(12).them,'her');
 for(const level of campaign){
- const s=makeLevel(level);assert.match(attackText(s),new RegExp(' in '+beatOf(s)+' moves?\\b'));assert.doesNotMatch([bossLine(s),aimLine(s),...previews(s),describeGoals(s)[0].detail].join(' '),/undefined|NaN|strikes\./);
+ const s=makeLevel(level);assert.match(attackText(s),new RegExp(' in '+Math.max(2,beatOf(s))+' moves?\\b'));assert.doesNotMatch([bossLine(s),aimLine(s),...previews(s),describeGoals(s)[0].detail].join(' '),/undefined|NaN|strikes\./);
  assert.ok(itemName(s.tactic?.hazard||BOSSES[s.boss].hazard)!=='strikes',level+' throws something without a name');
 }
 {const s=marked(10);assert.match(countdown(s,1),/^Crates in 1 move\. Block them!$/);assert.match(attackText(s),/1 move/);

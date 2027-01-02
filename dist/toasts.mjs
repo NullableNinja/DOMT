@@ -5,14 +5,15 @@ export function clearSpot(el,root=document){
  if(innerWidth<innerHeight&&first<innerHeight)el.style.setProperty('--clear',Math.round(innerHeight-first+10)+'px');else el.style.removeProperty('--clear');
 }
 // Small messages. While a result is on screen they wait, and at most one is shown afterwards.
-export function createToasts({show,hide,covered,free=()=>true,wait=(f,ms)=>setTimeout(f,ms)}){
+export function createToasts({show,hide,covered,free=()=>true,clear=()=>{},wait=(f,ms)=>setTimeout(f,ms)}){
  let holding=false,kept='',timer=null,watching=false;
  // Something else is being said under the board. This is next, unless something newer comes up.
  let turn=0;
- // Some news is heard out, like what a boss does from half health on. What comes up meanwhile is said after it.
+ // Some news is heard out, like what a boss does from half health on. What comes up meanwhile is said after it,
+ // and small slips that are in its way go.
  let firm=false,after='';
  const calm=()=>{firm=false;after=''};
- const say=msg=>{kept='';clearTimeout(timer);const mine=++turn,go=()=>{if(mine!==turn)return;if(!free()){wait(go,90);return}show(msg);timer=wait(()=>{hide();firm=false;const m=after;after='';if(m)say(m)},Math.max(2100,msg.length*48))};go()};
+ const say=msg=>{kept='';clearTimeout(timer);const mine=++turn,go=()=>{if(mine!==turn)return;if(firm)clear();else if(!free()){wait(go,90);return}show(msg);timer=wait(()=>{hide();firm=false;const m=after;after='';if(m)say(m)},Math.max(2100,msg.length*48))};go()};
  // Looks again until the way is clear. The newest message is the one worth reading.
  function watch(){
   if(watching)return;watching=true;
