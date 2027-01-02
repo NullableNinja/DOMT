@@ -125,7 +125,7 @@ const lookAhead=`<script id="ahead">
  // A friend's file names its level. The test room and the sample pages show everything.
  const link=h=>/^#(?:test|theater|book-demo)/.test(h)?last*1000:+(/^#file\\/c\\/(\\d{1,5})\\//.exec(h)||[])[1]||1;
  let saved='',far=link(location.hash);
- try{for(const k of ['','-recovery','-backup'])saved+=localStorage.getItem('unfolded-save-v1'+k)||''}catch{}
+ try{for(const k of ['','-recovery','-backup'])saved+=localStorage.getItem((typeof saveKey==='string'?saveKey:'unfolded-save-v1')+k)||''}catch{}
  // Copies lie inside other copies, so the quotes may have backslashes in front.
  // The bonus stage after level 5 counts as the last one a save can hold. It is no level.
  const joke=/bonus\\\\*":10000000\\b/.test(saved);
@@ -140,7 +140,7 @@ const lookAhead=`<script id="ahead">
  }
  if(far>=${ROOMS_FROM})for(const file of ${JSON.stringify([...rooms])})soon(file);
  // Whoever has not been asked for an age yet will be in a moment, see age.mjs.
- let asked='';try{asked=localStorage.getItem('unfolded-save-v1-age-v1')||''}catch{}
+ let asked='';try{asked=localStorage.getItem((typeof saveKey==='string'?saveKey:'unfolded-save-v1')+'-age-v1')||''}catch{}
  if(!asked.includes('"met":"'))for(const file of ['age-door.mjs','age-ui.mjs'])soon(file);
 })();
 </script>

@@ -80,6 +80,6 @@ export function openPacked(e){
 // The questions live in a file of their own, read when somebody needs them: see age-door.mjs for what these do.
 export function lazyDoor({load,...o}){
  let door=null;const ready=async()=>door??=(await load()).createDoor(o),later=f=>door?f():ready().then(f).catch(()=>o.say?.('That needs the internet once. Try again in a moment.'));
- return {ready,offer:x=>!!door?.offer(x),act:id=>door?.act(id),dismiss:()=>!!door?.dismiss(),key:e=>!!door?.key(e),about:()=>later(()=>door.about()),
+ return {ready,offer:x=>!!door?.offer(x),act:id=>door?.act(id),dismiss:()=>!!door?.dismiss(),key:e=>!!door?.key(e),about:()=>later(()=>door.about()),known:then=>o.age.ageGroup()?then():later(()=>door.known(then)),
   need:(what,then)=>(what==='cloud'?o.age.mayUseCloud():o.age.mayShare())?then():later(()=>door.need(what,then))}
 }

@@ -1,6 +1,7 @@
 // Who sees the first questions, when, and what happens next. The wording is in age-ui.mjs, the rules in age.mjs.
 //   offer({fresh})     by itself: a new player before the first level, everybody else once, on the map.
 //   need(what,then)    before a friend's link or a save code. Runs `then` at once if the player may.
+//   known(then)        before an email sign-in: makes sure there is an answer, and the caller looks at it.
 //   about()            from Settings.
 import {askAge,askAgree,askGrownUp,askSum,askAbout,createPad,keyFor} from './age-ui.mjs';
 import {newSum} from './gate.mjs';
@@ -50,6 +51,8 @@ export function createDoor({age,box,modal,close,pip,play,answered,say=()=>{}}){
   if(!age.ageGroup()){next=again;question();return}
   grownUps(what,then)
  }
+ // Only the age, for somebody who has not been asked. `then` runs whatever the answer is.
+ function known(then){if(age.ageGroup())return then();begin();next=then;question()}
  function about(){begin();show('about',askAbout(pip(),age.ageGroup(),{agreed:!!age.agreed(),open:!!age.ageGroup()&&!age.current(),fixed:age.fixed}))}
  const change=()=>{if(age.ageGroup()==='grown'||!age.ageGroup()){next=null;question()}else grownUps('change',null)};
  function act(id){
@@ -76,5 +79,5 @@ export function createDoor({age,box,modal,close,pip,play,answered,say=()=>{}}){
   if(e.key==='Enter'&&!e.target.closest?.('button,a')){e.preventDefault();act(step);return true}
   return false
  }
- return {offer,need,about,act,dismiss,key,get open(){return !!step}}
+ return {offer,need,known,about,act,dismiss,key,get open(){return !!step}}
 }

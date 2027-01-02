@@ -28,7 +28,7 @@ To publish them: fill every `<mark>`, take out the line with DRAFT in both files
 | `mayCount()`, `countsAtFirst()` | Totals at all, totals switched on from the start |
 | `agreed()`, `current()` | The agreed version, and whether it is today's |
 
-Before something a child cannot open alone: `door.need('share',()=>…)` or `door.need('cloud',()=>…)`. It runs at once for whoever may. Otherwise it asks, puts back the sheet that was open, and then runs. A new kind needs a name in `OPENS` (`age.mjs`) and a sentence in `WHY` (`age-door.mjs`).
+Before something a child cannot open alone: `door.need('share',()=>…)` or `door.need('cloud',()=>…)`. It runs at once for whoever may. Otherwise it asks, puts back the sheet that was open, and then runs. `door.known(then)` only makes sure that somebody has answered; the email sign-in uses it and then looks at the group itself. A new kind needs a name in `OPENS` (`age.mjs`) and a sentence in `WHY` (`age-door.mjs`).
 
 To show both pages again after a change: a new `TERMS` in `age.mjs` and the same version in both texts. Everybody sees it once, on the map. `age-test.mjs` compares them. A child without a grown-up is asked to fetch one again after a week, never sooner.
 
@@ -53,14 +53,14 @@ Two things had cost time and are gone: a screen that was there but invisible (it
 
 ## Merging the 3.0 branches
 
-Tried on 2 January 2027 with star-gems (cf02d90), level-maker (0f56ce3) and profiles (04cc6ed), in that order. The build runs, and the page brings their paragraphs by itself. Only the merge was tried, not the merged game. Generated files: either side, then `node make-worker.mjs`. By hand, all in `app.mjs`:
+Profiles are merged here, with `claude/next-30`. For star-gems (cf02d90) and level-maker (0f56ce3) only the merge itself was tried, not the merged game. The build runs, and the page brings their paragraphs by itself. Generated files: either side, then `node make-worker.mjs`. By hand, all in `app.mjs`:
 
 - `dismiss()`: `if(door.dismiss())return;` first, then the two lines of the corner.
 - Settings: `syncButton()`, the rows of the others, `Age and privacy` and `pageLinks`.
 - `pass-send`: keep the line with `door.need('share',…)` and add the two of the maker. `askGrownUp=then=>door.need('share',then)`.
 - The long condition before `offerSafe()`: `!firstAsk&&!asking&&!(door.offer()&&(sitting.took(),true))&&` in front, then theirs.
 - `createCorner({…,grown:()=>age.ageGroup()==='grown'})`.
-- Profiles: see the end of `profiles.md`. The first script of `index.html` has to keep `globalThis.foldMet=g?.seen` with the save of whoever plays.
+- The first script of `index.html` has to keep `globalThis.foldMet=g?.seen`, from the save of whoever plays.
 
 ## Checks
 
