@@ -1,6 +1,7 @@
 // The four Mail Room rules and all 1,000 of their cases. Run with node mailroom-test.mjs.
 // How the levels play is checked in curve-test.mjs.
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import {CAMPAIGN,CAMPAIGN_LENGTH,SHAPES,NEW_LAYOUTS,endlessPage} from './dist/level-catalog.mjs';
 import {move,suggest,makeLevel,shuffleBoard,legalMoves,findMatches} from './dist/engine.mjs';
 import {landMail,riders,mailRules,mailAims,mailMarks,mailSpoken,mailStatus,mailWindow,validMail} from './dist/mailroom.mjs';
