@@ -68,9 +68,9 @@ else{
  const ask=job=>new Promise(ok=>{queue.push({id:next++,job,ok});feed()});
  const mid=a=>a.length?a.slice().sort((x,y)=>x-y)[a.length>>1]:0,pct=x=>Math.round(x*1000)/10;
  // Early bosses stay friendly. Later ones stay where they were, inside the range meant for bosses.
- // First Drafts never had unmarked bosses, so its own aim is the average of the Mill.
+ // First Drafts never had unmarked bosses, so it has an aim of its own. A streak and a full crew add about four points.
  const drafted=level=>draftsReady&&level>6000&&level<=7000;
- const aimFor=(level,before)=>drafted(level)?.78:level===10?.92:level<=40?.86:Math.min(.86,Math.max(.76,before));
+ const aimFor=(level,before)=>drafted(level)?.84:level===10?.92:level<=40?.86:Math.min(.86,Math.max(.76,before));
 
  if(report){
   const fresh=new Map();
