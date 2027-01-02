@@ -137,7 +137,7 @@ assert.match(app,/schedule:undefined/,'picking a later chapter keeps the whole o
 // Older saves had everything switched on and nothing explained. What Home offers them gets its card once,
 // one at a time and six levels apart. Anybody who opened a letter or heard of it before is left alone.
 {const s=load(base(96));assert.equal(dueIntro(s),null);assert.equal(s.schedule.open.mail,0);
- assert.match(nudges(s).join(''),/Night Mail.*A small mystery by mail\. \d+ letters to open/s);assert.match(nudges(s).join(''),/nm-icon/);
+ assert.match(nudges(s).join(''),/Night Mail.*A small mystery\. \d+ letters to open/s);assert.match(nudges(s).join(''),/nm-icon/);
  const f=lateIntro(s);assert.equal(f.id,'mail');assert.match(introCard(s,f,draw,''),/In case you missed it.*Night Mail/s);
  assert.equal(lateIntro({...s,highest:95}),null);assert.equal(lateIntro({...s,highest:100}),null);
  introduce(s,'goals');assert.equal(lateIntro(s),null,'not on the level of another card');for(let l=97;l<102;l++)assert.equal(lateIntro({...s,highest:l}),null);
