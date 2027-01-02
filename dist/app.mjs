@@ -569,7 +569,7 @@ function levelCard(l){
  const b=makeLevel(l);
  return hasCard(save,b,encounterKeys(b),!!newFold(l,save.seen));
 }
-// One card between two levels. The cup waits for a letter, and nothing follows the cup.
+// The cup waits for the letter about skills.
 const cupFirst=(then=null)=>!crewNewsDue(save)&&cocoa.offer(then);
 function offerIntro(then=null){
  // The letter about skills comes first: it changes the very next level. One card a level.
@@ -613,9 +613,9 @@ function worldStage(){
  worldSeen(save);persist();closeModal();openStop();
 }
 // Everything between a finished stop and the next one, one thing at a time.
-function goOn(found=false,told=false){
- const more=()=>goOn(found,told);
- if(offerWorld(more)||!told&&cupFirst(openStop)||offerIntro(()=>goOn(found,true)))return;
+function goOn(found=false){
+ // One card at most between two levels. Whatever else is due waits for the next win.
+ if(offerWorld(()=>goOn(found))||cupFirst(openStop)||offerIntro(openStop))return;
  if(!found&&!levelCard(save.highest)&&offerFind(()=>goOn(true)))return;
  openStop();
 }
