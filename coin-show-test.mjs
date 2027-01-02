@@ -1,7 +1,8 @@
 // Coins in flight: how many, how long, and that the number is always right in the end.
 import assert from 'node:assert/strict';
 import {readFileSync,readdirSync} from 'node:fs';
-import {coinPlan,stepAt,showCoins,endCoins,coinsFly,MOST,LONGEST,SPENT} from './dist/coin-show.mjs';
+import {stripArt,viewOf,VIEWS} from './dist/coin-face.mjs';
+import {createFountain,fountainOf,coinPlan,stepAt,showCoins,endCoins,coinsFly,MOST,LONGEST,SPENT} from './dist/coin-show.mjs';
 import {notesOf} from './dist/payoff-sounds.mjs';
 /* ---- The plan ---- */
 let last=0;
@@ -31,8 +32,12 @@ try{
  for(const x of [{moving:false},{n:0},{to:null},{from:el({getBoundingClientRect:()=>({left:0,top:0,width:0,height:0})})}]){num.textContent='';assert.equal(showCoins({from:el(),to:el(),n:30,number:{el:num,from:1,to:31},...x}),0);assert.equal(num.textContent,'31');assert.ok(!coinsFly())}
  // A wait before it counts in, and a purse that left the page is left alone.
  time=0;const gone=el();showCoins({from:el(),to:el(),n:30,at:300,number:{el:gone,from:0,to:30}});gone.isConnected=false;gone.textContent='x';run();assert.equal(gone.textContent,'x');endCoins();
+ // The fountain: the sum climbs to the pay and not past it, and ends right when it is cut short.
+ for(const cut of [false,true])for(const pay of [1,3,7,15,40]){time=0;const n=el(),f=createFountain({card:el(),icon:el(),number:n,pay}),all=[];assert.equal(n.textContent,'0');f.burst([{x:5,y:5,wait:0},{x:60,y:5,wait:90}],Math.ceil(fountainOf(pay)/2));f.burst([{x:9,y:9}],99);assert.equal(f.left,0);
+  const until=cut?760:1e9;for(;;){const next=[...timers].sort((a,b)=>a[1][0]-b[1][0])[0];if(!next||next[1][0]>until)break;timers.delete(next[0]);time=next[1][0];next[1][1]();all.push(+n.textContent)}assert.ok(all.every((x,i)=>x<=pay&&(!i||x>=all[i-1])));if(!cut)assert.equal(all.at(-1),pay);f.end();assert.equal(n.textContent,String(pay));assert.equal(timers.size,0);assert.equal(live(),0);f.burst([{x:1,y:1}],3);assert.equal(live(),0)}
 }finally{for(const k in keep)keep[k]?Object.defineProperty(globalThis,k,keep[k]):delete globalThis[k]}
 /* ---- Sound and looks ---- */
+assert.equal(new Set(Array.from({length:VIEWS},(_,k)=>viewOf(k))).size,VIEWS);assert.ok(!/NaN|undefined/.test(stripArt()));
 for(const pack of ['paper','arcade','soft'])for(const key of ['open','bright'])for(let k=1;k<=10;k++)assert.ok(notesOf('clink',pack,key,k/10)[0][2]>notesOf('clink',pack,key,(k-1)/10)[0][2]);
 const src=readFileSync(new URL('./dist/coin-show.mjs',import.meta.url),'utf8');assert.ok(!/requestAnimationFrame|setInterval|\.coins\b/.test(src),'no frames of its own, and no money');assert.ok(!/(left|top|width|height|filter|box-shadow):[^;'"]*\}/.test(src.match(/animate\(\[[^\]]*\]/g).join()),'only movement, turning and fading');
 // One module for all of them.

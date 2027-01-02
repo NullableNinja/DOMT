@@ -6,7 +6,8 @@ import {prepBenefits} from './dist/benefits.mjs';
 import {prepareExtras} from './dist/overtime.mjs';
 import {prepSchedule} from './dist/schedule.mjs';
 import {makeLevel,finale,move,suggest} from './dist/engine.mjs';
-import {spareMoves,sparePay,coinsOf,spareWords} from './dist/spare-coins.mjs';
+import {fountainOf,shareOut} from './dist/coin-show.mjs';
+import {spareMoves,sparePay,spareWords} from './dist/spare-coins.mjs';
 import {tellWin} from './dist/telling.mjs';
 import {notesOf} from './dist/payoff-sounds.mjs';
 const fresh=(highest=34)=>{const s={version:2,mode:'journey',coins:0,highest,stars:Object.fromEntries(Array.from({length:highest-1},(_,i)=>[i+1,2])),streak:0,companions:{0:1},equipped:0,boosts:{cut:0,cross:0,prism:0},settings:{theme:'dark',music:true,sound:true,muted:false,musicVolume:40,soundVolume:72,motion:true},seen:{}};init(s);prepareExtras(s);prepBenefits(s);prepSchedule(s);return s};
@@ -18,12 +19,13 @@ for(const [x,own] of [[{moves:0},0],[{moves:1},1],[{moves:7},7],[{moves:15},15],
  const had=s.coins;assert.equal(finishBoard(s,b),false);assert.equal(s.coins,had);s.mode='replay';const r=makeLevel(34);Object.assign(r,{partner:0,status:'won',moves:9});s.replay=r;assert.equal(sparePay(s,r),0);finishBoard(s,r);assert.ok(r.reward<=20);}
 // A lost board, practice, Today's File and the other modes pay none.
 {const s=fresh(),b={...makeLevel(34),moves:6};assert.equal(sparePay(s,{...b,status:'lost'}),0);assert.equal(sparePay(s,{...b,status:'playing'}),0);for(const mode of ['trial','replay','challenge','bonus','payday','shift']){s.mode=mode;assert.equal(sparePay(s,{...b,status:'won'}),0,mode)}}
-// The coins of the show are the coins of the win, whatever the number of darts.
-for(let count=1;count<=12;count++)for(let pay=0;pay<=30;pay++){const c=coinsOf(count,pay);assert.equal(c.length,count);assert.equal(c.reduce((a,b)=>a+b,0),pay,count+' darts, '+pay+' coins');assert.ok(c.slice(0,-1).every(x=>x===0||x===1))}
+// However many coins leap, and out of however many explosions: all of them leap, and the sum ends at the pay.
+for(let pay=0;pay<=40;pay++){const many=fountainOf(pay);assert.ok(many<=16&&(pay?many>=1:!many)&&(pay>3||many===pay));
+ for(const waves of [[1],[2,3,1],[0,4,0,2],[1,1,1,1,1,1,1,1],[7,0,0]]){const s=shareOut(many,waves);assert.equal(s.reduce((a,b)=>a+b,0),many);s.forEach((n,k)=>assert.ok(waves[k]||!n,'nothing leaps where nothing goes off'))}}
 // On real boards, and closing the game between the last swap and the show loses nothing.
 let seen=0;for(let l=31;l<=120&&seen<12;l+=4){const s=fresh(l);let b=makeLevel(l);Object.assign(b,{partner:0,charge:0,uses:0});prepBoard(s,b);while(b.status==='playing'){const m=suggest(b);b=move(b,m.a,m.b).state}
  if(b.status!=='won'||!b.moves)continue;seen++;s.journey=b;const pay=sparePay(s,b),show=finale(b);assert.equal(pay,b.moves);
- if(show)assert.equal(coinsOf(show.frames.filter(f=>f.kind==='gift').length,pay).reduce((a,c)=>a+c,0),pay);
+ if(show){const waves=show.frames.filter(f=>f.kind==='clear').map(f=>f.powerFX?.filter(x=>x.type!=='cut').length||0);assert.equal(shareOut(fountainOf(pay),waves).reduce((a,c)=>a+c,0),fountainOf(pay),'level '+l)}
  const back=JSON.parse(JSON.stringify(s));finishBoard(back,back.journey);finishBoard(s,b);assert.equal(back.coins,s.coins,'level '+l)}
 assert.ok(seen>=8);
 // Said on the sheet while there is room, and never in the crowded one.
