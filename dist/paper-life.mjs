@@ -27,7 +27,9 @@ export const obstacleMove=id=>Object.keys(KINDS).find(k=>KINDS[k].includes(id))|
 const FIRST=[1300,2100],GAP=[2400,4300],REST=45000;
 const between=([a,b])=>a+Math.random()*(b-a);
 const any=list=>list[Math.floor(Math.random()*list.length)];
-const MARKED='.hint,.quiet-hint,.teacher,.lesson-end,.selected,.inspecting,.refused,.boosttarget,.foldable,.dim';
+// A label that points at a piece, or a power being aimed, has the board to itself.
+const SPEAKING='.mk-tag,.mk-ring,.mk-note,.fo-tip,.dk-call,.dk-mate.active';
+const MARKED='.hint,.quiet-hint,.teacher,.lesson-end,.selected,.inspecting,.refused,.boosttarget,.foldable,.dim,.sk-hit';
 
 export function paperLife({board,quiet}){
  let timer=0,awake=0,last=-1,cells=0,low=()=>false,acts=[];
@@ -68,7 +70,7 @@ export function paperLife({board,quiet}){
   timer=0;
   if(document.hidden||Date.now()-awake>REST)return;
   const b=board();if(!b?.isConnected)return;
-  if(!acts.length&&allowed()&&quiet()&&!b.querySelector(MARKED)){
+  if(!acts.length&&allowed()&&quiet()&&!b.querySelector(MARKED)&&!document.querySelector(SPEAKING)){
    const one=play(b);if(one&&Math.random()<.25)play(b,one);
   }
   timer=setTimeout(tick,between(GAP));

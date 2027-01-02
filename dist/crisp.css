@@ -30,7 +30,11 @@ html:not([data-theme=light]){--key:#44354e}
 .sc-ball b{box-shadow:0 0 0 2px #fff2d4,0 0 0 calc(2px + var(--ink-w)) var(--ink-line)}
 .sc-ball.on b{box-shadow:0 0 0 2px #7a4608,0 0 0 calc(2px + var(--ink-w)) var(--ink-line)}
 /* A few single figures take the line from their own shape. Nothing that repeats down a list does. */
-:is(.dk-mate,.boss-hud,.dk-said,.sh-guest,.dk-card-art,.mp-pip)>.creature:not(.boss-art,.pet){filter:drop-shadow(1px 0 0 var(--ink-line)) drop-shadow(-1px 0 0 var(--ink-line)) drop-shadow(0 1px 0 var(--ink-line)) drop-shadow(0 -1px 0 var(--ink-line))}
+html{--ink-figure:drop-shadow(1px 0 0 var(--ink-line)) drop-shadow(-1px 0 0 var(--ink-line)) drop-shadow(0 1px 0 var(--ink-line)) drop-shadow(0 -1px 0 var(--ink-line))}
+:is(.dk-mate,.boss-hud,.dk-said,.sh-guest,.dk-card-art,.dk-suspect,.mp-pip,.bm-story i)>.creature{filter:var(--ink-figure)}
+.dk-mate.sk-used .creature{filter:saturate(.45) var(--ink-figure)}
+/* A piece on gold paper has its own line. Three soft shadows only blurred it. */
+.eb-foil>.gem{filter:none!important}
 /* The note under the board was pale on a pale desk in the light theme. */
 #app .dk #boardNote .board-info{color:var(--on)}
 
