@@ -231,6 +231,33 @@ export function drawCurriculum({shapes,recipes,layouts,classic,filed=[],last=LAS
   }
   return picked;
  }
+ // What a case asks for. Never the same job twice running, and the one that has waited longest goes first.
+ // A letter per goal: c1 to c3 colors, o obstacles, p parcels, m stitches.
+ const lastJob={c2:11,c2o:13,c1o:14};
+ function askFor(level,kind,types,land,all){
+  const extra=(land.includes('cargo')||all.includes('pod')?'p':'')+(land.includes('seams')?'m':''),first=kind==='debut',easy=first||kind==='practice'||kind==='rest';
+  const fixed=extra.length+land.filter(r=>['flap','restore'].includes(r)).length,jobs=[];
+  const add=(colors,clear,wait=0)=>{if(colors+clear+fixed&&colors+clear+fixed<=3)jobs.push({colors,clear,key:(colors?'c'+colors:'')+(clear?'o':'')+extra,wait})};
+  if(types.length){
+   add(1,1);
+   if(!first&&!fixed)add(2,1);
+   // Nothing but clearing ends in a hunt for the last crate, so it is rare.
+   if(!first&&!fixed&&level>20&&!easy)add(0,1,22);
+   if(fixed)add(0,1);
+   // Obstacles in the way, colors on the order.
+   if(!first&&kind!=='practice'&&level>20){add(2,0,6);if(!fixed)add(3,0,6);if(level>40)add(1,0,6)}
+  }else{
+   if(!fixed||!first)add(2,0);
+   if(!fixed){add(3,0);if(level>20)add(1,0)}
+   else{add(1,0);if(!easy)add(0,0)}
+  }
+  const last=Math.max(0,...Object.values(lastJob)),score=j=>Math.min(30,level-(lastJob[j.key]??-30))-j.wait+roll(level,j.key.length*5+j.colors)%4-(lastJob[j.key]===last&&last?100:0);
+  // A first lesson always asks for one color and the newcomer, so the case before it does not.
+  const next=debuts[level+1]&&!terrain[debuts[level+1]];
+  const pick=jobs.filter((j,_,all)=>!(next&&j.key==='c1o'&&all.length>1)).sort((a,b)=>score(b)-score(a))[0];
+  lastJob[pick.key]=level;
+  return {collect:pick.colors,...types.length&&!pick.clear?{scenery:true}:{}};
+ }
  for(let level=1;level<=last;level++){
   const unit=level%10||10,era=Math.min(9,Math.floor(level/100)),cap=limit(level);
   if(unit===1)chapter={shapes:new Set(),scenes:new Set()};
@@ -294,10 +321,9 @@ export function drawCurriculum({shapes,recipes,layouts,classic,filed=[],last=LAS
     sheet.bossHP=level===300?330:level===LAST?390:Math.min(330,({10:110,20:135,30:150,40:160,50:185}[level]||180+Math.floor(level/10)*3));
     if(tactic)sheet.tactic=tactic;
    }else{
-    const goals=(types.length?1:0)+land.filter(f=>['flap','cargo','seams','restore'].includes(f)).length+Number(all.includes('pod')&&!land.includes('cargo'));
-    // A color order on nearly every board gives a case some length, so a lucky start cannot end it.
-    sheet.collect=!goals?2+Number(level>20&&!easy&&roll(level,9)%2):goals>2?0:goals>1||easy?1:1+Number(roll(level,8)%3===0);
-    sheet.collection=(sheet.collect>2?17:sheet.collect>1?22:28)+Math.min(6,Math.floor(era*.7))-(level<=40?4:0)-(easy?4:0);
+    Object.assign(sheet,askFor(level,kind,types,land,all));
+    const many=sheet.collect;
+    sheet.collection=(many>2?17:many>1?22:types.length||land.length?28:32)+Math.min(6,Math.floor(era*.7))-(level<=40?4:0)-(easy?4:0);
     const toys=['row','plane','bomb','prism',...Object.entries(giftLevels).filter(([n])=>n<level).map(([,p])=>p)];
     const powerOnly=types.some(t=>t==='foil'||t==='vault'),nth=(Math.floor(level/10)*3+unit)%toys.length;
     if(giftLevels[level])sheet.giftPower=giftLevels[level];

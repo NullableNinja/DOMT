@@ -63,6 +63,12 @@ for(let level=1;level<=LAST;level++){
 }
 // Ten levels in a row stay with a handful of kinds.
 for(const [i,k] of kinds.slice(0,SETTLED/10).entries())assert(k.size<=castSize(i*10+1)+1,'Levels '+(i*10+1)+' on use '+k.size+' kinds');
+// Something else to do every time: never the same goals twice running, and plenty of kinds in any ten levels.
+const jobs=Array.from({length:SETTLED},(_,i)=>{const s=makeLevel(i+1);return s.boss!==null?'boss':s.goals.map(g=>g.kind).sort().join()});
+for(let l=15;l<=SETTLED;l++)assert.notEqual(jobs[l-1],jobs[l-2],'Level '+l+' asks for the same as the one before');
+const variety=Array.from({length:SETTLED/10},(_,i)=>new Set(jobs.slice(i*10,i*10+10)).size);
+assert(variety.slice(2).every(n=>n>=5)&&variety.slice(6).reduce((a,b)=>a+b,0)/(variety.length-6)>=7,'Too few kinds of goals: '+variety);
+assert(jobs.filter(j=>j==='obstacles').length<=SETTLED*.05);
 // One deliberate showpiece in every fifty levels, made only of familiar rules.
 for(const level of shows){
  assert(level>100&&level%50===48,'Level '+level+' is too busy');

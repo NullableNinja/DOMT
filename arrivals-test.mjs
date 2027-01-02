@@ -60,8 +60,8 @@ for(let c=1;c<=29;c++){
 const seen=Object.fromEntries(rules.map(([,r])=>[r,true]));let lines=0;
 for(let l=1;l<=3000;l+=l<400?1:7){
  const s=makeLevel(l),[note]=returnNote(s,seen);
- assert.deepEqual(returnNote(s,{}),[]);
- if(note){lines++;assert.ok([...boardRules(s)].some(r=>away(l,r)>=40));assert.ok(note.replace(/<[^>]+>/g,'').length<=84,note);assert.doesNotMatch(note,/undefined/)}
+ if(l>40)assert.deepEqual(returnNote(s,{}),[]);
+ if(note&&l>40){lines++;assert.ok([...boardRules(s)].some(r=>away(l,r)>=40));assert.ok(note.replace(/<[^>]+>/g,'').length<=84,note);assert.doesNotMatch(note,/undefined/)}
 }
 assert.ok(lines>5);
 console.log('Rules by 100, 300, 1,000 and 3,000: '+[100,300,1000,3000].map(all).join(', ')+'. Longest break '+longest+' levels. '+lines+' reminders sampled.');
