@@ -67,6 +67,8 @@
 #modal .wt-pic{position:absolute;inset:0;z-index:1;width:auto;min-height:0;margin:0;padding:0;border:0;border-radius:12px;background:none;box-shadow:none;cursor:pointer}
 #modal .wt-boss{inset:38% 10px auto auto;z-index:6;width:48px;height:48px;border-radius:50%}.wt-boss>i{inset:2px!important;width:44px!important;height:44px!important;font-size:18px!important;background:#2e1d2f!important;box-shadow:0 0 0 2px #fff8ea}
 .wt-pic>i{position:absolute;right:8px;top:8px;z-index:2;display:grid;place-items:center;width:34px;height:34px;padding-left:2px;border-radius:50%;background:#2e1d2fd9;color:#fff8ea;font:normal 15px/1 var(--copy-font)}
+/* On a small phone on its side the boss fills his half. There the button goes to the lower edge, clear of his face. */
+@media(min-aspect-ratio:1/1) and (max-height:520px) and (max-width:735px){#modal .wt-boss{inset:auto 1px 23% auto}}
 /* Your last games. */
 .wt-door{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:var(--red);color:#fff;font-size:19px;padding-left:3px}
 #app .wt-games .wt-head{font:800 20px/1.1 var(--title-font)}
