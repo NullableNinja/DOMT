@@ -8,7 +8,8 @@ import {benefitsBonus,mailBonus} from './mail-bonus.mjs';
 import {benefitsReviews,mailReviews} from './redline-reviews.mjs';
 import {mailCutouts} from './mail-levels.mjs';
 import {mailBooks,mailScenes} from './mail-story.mjs';
-import * as mailRules from './mailroom.mjs';
+import * as mailroom from './mailroom.mjs';
+import * as mailBoards from './mail-boards.mjs';
 import * as mailArt from './mail-scenes.mjs';
 import {pressReady} from './press-budgets.mjs';
 import {pressCutouts} from './press-levels.mjs';
@@ -37,7 +38,7 @@ import {PACE} from './pace.mjs';
 import {tuned,later} from './boss-budgets.mjs';
 
 const recipes=(text,shape,list)=>list.map(([id,name])=>[id,name,text,shape]);
-const names=books=>books.map(([title])=>title);
+const mailRules={...mailroom,...mailBoards},names=books=>books.map(([title])=>title);
 // A volume whose turn has not come, in front of one that is open: plain chapters, and long-file boards.
 const quiet=n=>({n,cutouts:[],titles:quietBooks(20),scenes:quietScenes(100)});
 const written=[

@@ -3,9 +3,8 @@
 // The name decides the id, so a board that has shipped keeps its name. benefits-boards-test.mjs checks that
 // every drawing arrives on its level exactly as it stands here.
 import {laterScenes} from './later-scenes.mjs';
-import {recipeRow} from './scene-rows.mjs';
+import {art,readBoards} from './drawn-boards.mjs';
 export {laterScenes};
-const art=text=>Object.fromEntries(text.trim().split('\n').map(line=>{const [id,...rows]=line.trim().split(/\s+/);return [id,rows]}));
 // Rows of nine from the top. Rows that are left out at the bottom are empty.
 export const pictures=art(`
 folder     ......... .aaa..... .a..aaa.. .a....a.. .a.b..a.. .aaaaaa..
@@ -179,18 +178,5 @@ Ribbon Hunt | The strips are up in the tree. The trunk pays moves. | tree | ink 
 Big Signature | The building signs with its foot. This is only the pen. | pencil | ink memo
 One Last Look | The filing machine would like its glasses. | glasses | ink
 Happy Thursday | The Shredder folds his teeth into a smile. | smile | spotlight wax
-`.trim().split('\n').map(r=>r.split('|').map(x=>x.trim()));
-const idOf=name=>'b-'+name.toLowerCase().replace(/[^a-z]+/g,'-').replace(/-$/,'');
-// {id, name, line, picture, rules, set, extra}
-export const talkers=rows.map(([name,line,picture,list,extra=''])=>{
- const rules=list.split(' '),cells=pictures[picture].join(''),set={};
- for(const [k,rule] of rules.entries())set[rule]=(set[rule]||0)+[...cells].filter(c=>c==='abc'[k]).length;
- return {id:idOf(name),name,line,picture,rules:[...new Set(rules)],set,extra,materials:rules};
-});
-// Everything above plus the later scenes, as entries for RECIPES.
-export const boardRecipes=()=>[...laterScenes.map(recipeRow),...talkerRecipes];
-export const talkerRecipes=talkers.map(({id,name,line,rules})=>[id,name,line,['folio'],rules,'obstacles',24,4]);
-const byId=Object.fromEntries(talkers.map(t=>[t.id,t]));
-// Spaces a picture needs, and how much it wants a kind of obstacle on one of them.
-export const cellsOf=id=>pictures[id].flatMap((row,r)=>[...row].flatMap((c,x)=>c==='.'?[]:[r*9+x]));
-export const drawn=(id,r,c,type)=>{const t=byId[id],k='abc'.indexOf(pictures[t.picture][r]?.[c]);return k>=0&&t.materials[k]===type?100:k>=0?-50:0};
+`;
+export const {talkers,cellsOf,drawn,boardRecipes}=readBoards(rows,pictures,laterScenes);

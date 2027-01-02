@@ -130,23 +130,37 @@ const quickly={bubble:.3,mailbox:.5,paperwork:1,contract:1,ribbon:1.5,pod:1};
 const lasting=set=>Object.entries(set).reduce((n,[type,k])=>n+k*(quickly[type]??effort[type]??2),0)>=19;
 // From 1,001 on a volume's own rule opens every ten levels and has the seventh case, in turn with the older ones.
 // It gets two practices and a rest like everybody else, and only then something else on the same board.
-const BENEFITS=1001,MAIL=2001,own=volumeRules.map(([,r])=>r);
+const BENEFITS=1001,MAIL=2001,PRESS=3001,own=volumeRules.map(([,r])=>r);
 const turnOf=level=>{
+ if(level>=MAIL){
+  const at=level-MAIL,era=Math.floor(at/250),c=Math.floor(at/10);
+  if(level%10===1)return 4+era;
+  if(level%10!==7)return -1;
+  // Every third chapter somebody from the last volume drops by, more often while there is only one kind of mail.
+  const guest=era?c%3===2:c%2===1;
+  return guest?Math.floor(c/(era?3:2))%4:4+(c%3+Math.floor(c/3))%(era+1);
+ }
  const at=level-BENEFITS,era=Math.floor(at/250);
  return level%10===1?era:level%10===7?(Math.floor(at/50)+Math.floor(at/10)%5)%(era+1):-1;
 };
 const volumeStart=Object.fromEntries(volumeRules.map(([n,r])=>[r,n]));
 export const volumePractice={},volumeReady={};
-for(const [n,r] of volumeRules)if(n<MAIL){
+for(const [n,r] of volumeRules)if(n<PRESS){
+ // The mail has more to explain than a clip, so it practices in its first ten levels.
+ if(n>=MAIL){volumePractice[n+2]=volumePractice[n+4]=r;volumeReady[r]=n+6;continue}
  for(let l=n+1,found=0;found<2;l++)if(own[turnOf(l)]===r){volumePractice[l]=r;found++;}
  // The rest is the next seventh case.
  const last=Math.max(...Object.keys(volumePractice).filter(l=>volumePractice[l]===r).map(Number));
  volumeReady[r]=last+((17-last%10)%10||10);
 }
 export const volumeRule=level=>{
- const r=level>=BENEFITS&&level<MAIL?own[turnOf(level)]:null;
- return r&&level!==volumeReady[r]?r:null;
+ const r=level>=BENEFITS&&level<PRESS?volumePractice[level]||own[turnOf(level)]:null;
+ return r&&level!==volumeReady[r]&&!(level>=MAIL&&Object.values(volumeReady).includes(level))?r:null;
 };
+const byMail=r=>volumeStart[r]>=MAIL;
+// How tricky the marks are, from 0 on the first board to 4, and how much mail there is to send.
+const mailTier=(r,level)=>{const at=level-volumeStart[r];return !at?0:volumePractice[level]||at<50?1:at<100?2:at<150?3:2+Math.floor(level/10)%3};
+const mailSize={address:[6,7,7,6,5],postage:[9,12,15,16,17],express:[6,8,11,12,12],letters:[4,5,5,6,6]};
 
 // Every rule a board asks the player to handle, including what its boss will add.
 export function boardRules(s){
@@ -211,6 +225,7 @@ export function resize({draft,...page},size=0){
  if(edit.set)edit.amount=setList(edit.set).length;
  if(!size)return edit;
  if(page.collection)edit.collection=Math.max(8,Math.min(page.collect>1?42:54,page.collection+2*size));
+ if(page.size)edit.size=Math.max(2,Math.min(22,page.size+Math.round(size*({letters:.4,address:.6}[page.fastener]||1))));
  if(page.bossHP)edit.bossHP=Math.max(90,page.bossHP+18*size);
  // A drawing keeps every obstacle.
  if(page.set&&!page.pattern?.startsWith('b-')){
@@ -263,13 +278,13 @@ const partsOf=(()=>{
   const from=BENEFITS+c*10,at=n=>from+n-1,parts={1:'opener',7:'rest',9:'peak',10:'boss'};
   for(const [i,n] of SLOTS.entries())parts[n]=PARTS[c%3][i];
   if(at(6)%50===26)parts[6]='hard';
-  const fixed=n=>!!debuts[at(n)]||!!practice[at(n)]||hardFile(at(n));
+  const fixed=n=>!!debuts[at(n)]||!!practice[at(n)]||!!volumePractice[at(n)]||hardFile(at(n));
   // The drawing keeps clear of lessons. The fifth of fifty closes on it.
   const now=SLOTS.find(n=>parts[n]==='talk'),want=c%5===4?8:now,spot=[want,now,4,6,3,8,2,5].find(n=>n&&!fixed(n));
   if(now&&now!==spot)parts[now]=parts[spot]==='talk'?'build':parts[spot]==='hard'?'build':parts[spot];
   parts[spot]='talk';
   for(const n of SLOTS){if(debuts[at(n)])parts[n]='debut';else if(practice[at(n)])parts[n]='practice'}
-  for(const n of [1,7]){const r=volumeRule(at(n));if(volumeStart[r]===at(n))parts[n]='debut';else if(volumePractice[at(n)])parts[n]='practice'}
+  for(const n of [1,3,5,7]){const r=volumeRule(at(n));if(!r)continue;if(volumeStart[r]===at(n))parts[n]='debut';else if(volumePractice[at(n)])parts[n]='practice'}
   memo.set(c,parts);return parts;
  };
 })();
@@ -285,12 +300,16 @@ const middle=[30,31,32,39,40,41,48,49,50];
 const early=new Set(`s-stock-room/cliffs/ s-chain-of-pops/butterfold/ s-stock-room/bridge/ s-express-lift/double-page/ s-moving-day/keyhole/ s-stock-room/blotter/ s-plane-spotting/islets/ s-express-tubes/tall-stacks/ s-box-seat/board-table/ s-express-tubes/folio/ s-popcorn/cliffs/ s-rocket-row/pocket/ s-marked-bills/bookworm/ s-coffee-ring/dust-jacket/ s-box-seat/cable-tray/ s-frosted-window/butterfold/ s-chain-of-pops/quadrants/ s-do-not-cross/punch-card/ s-double-sided/arch/ s-box-seat/crescent/ s-ink-stream/envelope/ s-bubble-bath/mouse-pad/ s-popcorn/hourglass/ s-popcorn/tall-stacks/ s-wrapped-twice/coin-slot/ s-fragile/cable-tray/ s-low-tide/letterhead/ s-split-seam/shelves/ s-corner-office/shore/ s-soggy-boxes/outbox/ s-cold-front/blotter/ s-bubble-bath/bridge/ s-night-deposit/card-index/ s-bubble-bath/crown/ s-chain-of-pops/time-card/ s-corner-office/book-stand/ s-double-sided/power-plug/ s-night-deposit/binding-press/ s-split-seam/ticket/ s-plane-spotting/bridge/ s-stock-room/book-stand/ s-rocket-row/hourglass/ s-low-tide/crown/ s-merry-go-round/tall-stacks/`.split(' '));
 // The same for 1,001–2,000.
 const earlyToo=`s-split-seam/return-chute/ s-express-lift/diamond/ s-damp-cuffs/bean-bag/ s-air-post/binding-press/ s-bubble-bath/key-tag/ s-dirty-money/server-rack/ s-plane-spotting/arrowhead/ s-print-room/heartfold/ s-petty-copies/bank-vault/ first/folio/ s-wrapped-twice/water-cooler/ s-express-lift/key-tag/`.split(' ');
+// And for 2,001–3,000.
+const earlyMail=``.split(' ');
 
 // shapes: the 120 numbered cutouts. layouts: {level:shape} for first appearances.
 // classic: the older pages for the same levels. filed: recipe/shape/extra combinations used elsewhere.
-// budgets: one row per level from 1 on. boards: the drawings and scenes that volume 2 brings, from benefits-boards.mjs.
-export function drawCurriculum({shapes,recipes,layouts,classic,budgets,boards:{talkers=[],laterScenes=[],cellsOf}={},filed=[],was=[],later=[],beyond=[],last=LAST}){
- const holds=(s,t)=>{const cells=cellsOf(t.picture);return s.n===9&&cells.length<=Math.floor(s.mask.filter(Boolean).length*.25)&&cells.every(i=>s.mask[i])};
+// budgets: one row per level from 1 on. boards: the drawings and scenes that volumes 2 and 3 bring, from
+// benefits-boards.mjs and mail-boards.mjs.
+export function drawCurriculum({shapes,recipes,layouts,classic,budgets,boards=[],filed=[],was=[],later=[],beyond=[],last=LAST}){
+ const talkers=boards.flatMap(b=>b.talkers),scenesFor=level=>level<BENEFITS?scenes:[...scenes,...boards.slice(0,Math.floor((level-1)/1000)).flatMap(b=>b.laterScenes)];
+ const holds=(s,t)=>{const {cells}=t;return s.n===9&&cells.length<=Math.floor(s.mask.filter(Boolean).length*.25)&&cells.every(i=>s.mask[i])};
  // Levels 1–300 were dealt around the boards that used to follow them, and stay exactly as they were.
  // later: the boards of 3,001–6,000, which were there before 301–1,000 were dealt again. Newer ones step aside themselves.
  const before=new Set(was),ahead=new Set(later),pages=[],lastRule={},lastShape={},lastScene={},done=new Set([...filed,...classic.slice(0,OPENING).map(p=>[p.recipe,p.shape,p.extra].join('/'))]);
@@ -326,15 +345,16 @@ export function drawCurriculum({shapes,recipes,layouts,classic,budgets,boards:{t
  }
  // From 1,001 on every mix a cast allows is weighed. This stretch's leads count for more, whoever was away a while
  // too, and a pair that already shared a board in these ten levels counts for much less.
- let pairs,shown,previous=[];
+ let pairs,shown,previous=[],cleared=[];
  function mix(level,count,known,land){
-  const lead=leadOn(level,known);let best=[],top=-Infinity;
+  // From 2,001 on it also keeps away from what the level before had to clear, and from what the next one is about.
+  const lead=leadOn(level,known),near=level<MAIL?[]:[...cleared,...closure([talkerOn(level+1)===level+1?talkers[Math.floor((level+1-BENEFITS)/10)].rules:[],debuts[level+1]||[],practice[level+1]||[]].flat())];let best=[],top=-Infinity;
   for(let bits=1;bits<1<<known.length;bits++){
    const set=known.filter((_,i)=>bits>>i&1),all=closure(set);
    if(all.length>count||set.some(r=>set.some(x=>brings[x]?.includes(r)))||all.filter(r=>terrain[r]).length>land||all.some((a,i)=>all.slice(i+1).some(b=>clash(a,b)||alike(a,b)&&!brings[a]?.includes(b)&&!brings[b]?.includes(a))))continue;
    let score=all.length*9+roll(level,bits)%6;
    for(const [i,r] of all.entries()){
-    score+=Math.min(20,since(r,level))*.4+lead.includes(r)*5-(shown[r]||0)*3-previous.includes(r)*3;
+    score+=Math.min(20,since(r,level))*.4+lead.includes(r)*5-(shown[r]||0)*3-previous.includes(r)*3-near.includes(r)*9;
     for(const x of all.slice(i+1))score-=(pairs[[r,x].sort()]||0)*9;
    }
    if(score>top){top=score;best=set}
@@ -369,11 +389,12 @@ export function drawCurriculum({shapes,recipes,layouts,classic,budgets,boards:{t
    else{add(1,0);if(!easy&&level<BENEFITS)add(0,0)}
   }
   if(!jobs.length)add(1,0);
-  const last=Math.max(0,...Object.values(lastJob)),score=j=>Math.min(30,level-(lastJob[j.key]??-30))-j.wait+roll(level,j.key.length*5+j.colors)%4-(lastJob[j.key]===last&&last?100:0)-(level>=BENEFITS&&families[level-1]===family(j)&&(families[level-2]===family(j)||talkerOn(level+1)===level+1||practice[level+1])?60:0);
+  const last=Math.max(0,...Object.values(lastJob)),score=j=>Math.min(30,level-(lastJob[j.key]??-30))-j.wait+roll(level,j.key.length*5+j.colors)%4-(lastJob[j.key]===last&&last?100:0)-(level>=BENEFITS&&families[level-1]===family(j)&&(families[level-2]===family(j)||talkerOn(level+1)===level+1||practice[level+1])?60:0)
+   -(level>=MAIL&&j.clear&&types.some(r=>cleared.includes(r))?70:0);
   // A first lesson always asks for one color and the newcomer, so the case before it does not.
   const next=debuts[level+1]&&!terrain[debuts[level+1]];
   const pick=jobs.filter((j,_,all)=>!(next&&j.key==='c1o'&&all.length>1)).sort((a,b)=>score(b)-score(a))[0];
-  lastJob[pick.key]=level;families[level]=family(pick);
+  lastJob[pick.key]=level;families[level]=family(pick);cleared=pick.clear?types:[];
   return {collect:pick.colors,...types.length&&!pick.clear?{scenery:true}:{}};
  }
  for(let level=1;level<=last;level++){
@@ -387,7 +408,12 @@ export function drawCurriculum({shapes,recipes,layouts,classic,budgets,boards:{t
    for(const o of [lastRule,lastShape,lastScene,lastJob])for(const k in o)delete o[k];
    done.clear();for(const k of [...beyond,...earlyToo,...pages.slice(300).map(p=>[p.recipe,p.shape,p.extra].join('/'))])done.add(k);
   }
+  if(level===MAIL){
+   for(const o of [lastRule,lastShape,lastScene,lastJob])for(const k in o)delete o[k];
+   done.clear();for(const k of [...earlyMail,...pages.slice(300).map(p=>[p.recipe,p.shape,p.extra].join('/'))])done.add(k);
+  }
   const unit=level%10||10,era=Math.min(9,Math.floor(level/100)),cap=limit(level),late=level>=BENEFITS,fast=volumeRule(level),talker=late&&talkerOn(level)===level?talkers[Math.floor((level-BENEFITS)/10)]:null;
+  if(unit>9||fast)cleared=[];
   if(unit===1){chapter={shapes:new Set(),scenes:new Set()};pairs={};shown={}}
   const boss=unit===10,debut=debuts[level],drill=practice[level],show=!late&&showpiece(level);
   const kind=late?partOn(level):debut?'debut':drill?'practice':boss?'boss':show?'show':hardFile(level)?'hard':unit===7?'rest':unit===1?'opener':unit===9||unit===5&&level<=40?'peak':'build';
@@ -397,20 +423,22 @@ export function drawCurriculum({shapes,recipes,layouts,classic,budgets,boards:{t
    sheet={...classic[level-1]};all=pageRules(sheet,recipes[sheet.recipe]);
   }else if(fast){
    // A short puzzle with one goal. Once the rule is familiar, terrain or a few soft obstacles join it.
-   const mixed=volumeReady[fast]<level,known=castOf(level).filter(r=>ready[r]<level),turn=roll(level,3)%3;
-   const lands=known.filter(r=>['wind','current','seams','portals'].includes(r)),soft=known.filter(r=>['bubble','crate','tape','ink','slime','paperwork','payroll','glue','wax','ribbon'].includes(r));
+   const mixed=volumeReady[fast]<level,mail=byMail(fast),card=mail?volumePractice[level]?'practice':'mailroom':'benefits',known=castOf(level).filter(r=>ready[r]<level),turn=roll(level,3)%3;
+   // A lost letter needs its column for itself. Mail has longer ways than a clip, so nothing may lie on them either.
+   const lands=known.filter(r=>(fast==='letters'?['seams']:['wind','current','seams','portals']).includes(r)),soft=mail?[]:known.filter(r=>['bubble','crate','tape','ink','slime','paperwork','payroll','glue','wax','ribbon'].includes(r));
    const pool=!mixed||!turn?[]:turn===1&&lands.length?lands:soft.length?soft:lands,guest=pool.sort((a,b)=>since(b,level)-since(a,level))[0];
    all=guest?closure([guest]):[];
-   const extra=terrain[guest]||'',cards=guest&&!extra?[solo[guest]]:unit===1?['first','benefits']:['benefits','first'];
+   const extra=terrain[guest]||'',cards=guest&&!extra?[solo[guest]]:unit===1?['first',card]:[card,'first'];
    const order=(layouts[level]?[shapes.find(s=>s.id===layouts[level])]:sheetsFor(level).filter(s=>fits(s,all,level,kind)&&s.n===9&&middle.every(i=>s.mask[i])))
     .map(s=>({s,score:(level-(lastShape[s.id]??-60))+roll(level,s.id.length*13+s.id.charCodeAt(0))%14})).sort((a,b)=>b.score-a.score);
    let recipe,found;
    for(recipe of cards)if(found=order.find(({s})=>!chapter.shapes.has(s.id)&&!done.has([recipe,s.id,extra].join('/'))))break;
    if(!found)throw Error('No sheet for level '+level);
    sheet={recipe,shape:found.s.id,moves:12,amount:0,colors:5,extra,seed:0,kind,fastener:fast};
+   if(mail){const tier=mailTier(fast,level);Object.assign(sheet,{tier,size:mailSize[fast][tier]})}
    if(guest&&!extra)Object.assign(sheet,{set:{[guest]:6},amount:6,scenery:true});
    // Not a Popper or a Rocket beside the clips. One tap would finish the whole level.
-   if(mixed&&!guest)sheet.giftPower=(fast==='clips'?['plane','col','kite','fan']:['row','plane','bomb','col','kite','fan'])[Math.floor(level/10)%(fast==='clips'?4:6)];
+   if(mixed&&!guest&&!mail)sheet.giftPower=(fast==='clips'?['plane','col','kite','fan']:['row','plane','bomb','col','kite','fan'])[Math.floor(level/10)%(fast==='clips'?4:6)];
   }else{
    const known=castOf(level).filter(r=>ready[r]<level),tactic=boss?tacticFor(level):null;
    const mine=boss?closure(bossRules((level/10-1)%BOSSES.length,finale(level),tactic)):[];
@@ -435,7 +463,7 @@ export function drawCurriculum({shapes,recipes,layouts,classic,budgets,boards:{t
    const land=all.filter(r=>terrain[r]),plain=kind==='debut'||kind==='practice'&&all.length===closure([drill]).length&&!scenes.some(s=>s.rules.join()===drill&&!lastScene[s.id]);
    const tale=s=>({id:s.id,pattern:s.pattern==='show'?['ring','twin','checker','corners'][Math.floor(level/50)%4]:s.pattern,rules:s.rules});
    const options=talker?[{id:talker.id,pattern:talker.id,rules:talker.rules}]:plain?[{id:solo[debut||drill],rules:[debut||drill]}]:
-    (late?[...scenes,...laterScenes]:scenes).filter(s=>(s.pattern==='show')===show&&s.rules.every(r=>all.includes(r))&&(s.rules.length||show||!all.length)).map(s=>{
+    scenesFor(level).filter(s=>(s.pattern==='show')===show&&s.rules.every(r=>all.includes(r))&&(s.rules.length||show||!all.length)).map(s=>{
      const rest=land.filter(r=>!s.rules.includes(r));
      if(rest.length>1)return null;
      return {...tale(s),score:s.rules.length*40+(lastScene[s.id]?Math.min(120,level-lastScene[s.id]):170)-(chapter.scenes.has(s.id)?400:0)+roll(level,s.id.length+s.id.charCodeAt(3))%25};
@@ -466,7 +494,7 @@ export function drawCurriculum({shapes,recipes,layouts,classic,budgets,boards:{t
     sheet.set=trim(stock(types,Math.max(types.length,work),sheet.pattern?9:6),sheet.room);sheet.amount=setList(sheet.set).length;
    }
    if(boss){
-    sheet.bossHP=level===2000?430:late?330+Math.floor((level-BENEFITS)/100)*3:level===300?330:level===LAST?390:Math.min(330,({10:110,20:135,30:150,40:160,50:185}[level]||180+Math.floor(level/10)*3));
+    sheet.bossHP=level===3000?460:level===2000?430:late?330+Math.floor((level-BENEFITS)/100)*3:level===300?330:level===LAST?390:Math.min(330,({10:110,20:135,30:150,40:160,50:185}[level]||180+Math.floor(level/10)*3));
     if(tactic)sheet.tactic=tactic;
    }else{
     Object.assign(sheet,askFor(level,kind,types,land,all,sheet.set));
@@ -491,7 +519,7 @@ export function drawCurriculum({shapes,recipes,layouts,classic,budgets,boards:{t
   if(deal){
    const [seed,moves,colors,size]=deal;
    if(level>OPENING){
-    sheet.draft=Object.fromEntries(['set','collection','bossHP'].filter(k=>sheet[k]!=null).map(k=>[k,sheet[k]]));
+    sheet.draft=Object.fromEntries(['set','collection','bossHP','size'].filter(k=>sheet[k]!=null).map(k=>[k,sheet[k]]));
     Object.assign(sheet,{seed,moves,colors},resize(sheet,size),amended[level]);
    }
   }

@@ -111,12 +111,12 @@ export {sceneId} from './scene-rows.mjs';
 export const scenes=readScenes(rows);
 export const sceneRecipes=scenes.map(recipeRow);
 // The drawings of volume 2 come with it, and so does the one who knows where each of their pieces goes.
-let drawn=null;
-onVolume(v=>{if(v.rules?.drawn)drawn=v.rules.drawn});
+const drawn=[];
+onVolume(v=>{if(v.rules?.drawn)drawn.push(v.rules.drawn)});
 
 // Where a pattern wants its obstacles. Bigger is better. The engine adds a little chance on top.
 export function arrange(pattern,r,c,n,type){
- if(pattern.startsWith('b-'))return drawn(pattern,r,c,type);
+ if(pattern.startsWith('b-')){for(const f of drawn){const n=f(pattern,r,c,type);if(n!==null)return n}return 0}
  const m=(n-1)/2,y=Math.abs(r-m),x=Math.abs(c-m),far=Math.max(x,y);
  switch(pattern){
   case 'wall':return -3*y;

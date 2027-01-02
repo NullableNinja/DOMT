@@ -9,7 +9,9 @@ import {drawCurriculum,SETTLED} from './curriculum.mjs';
 import {drawClassic} from './curve-classic.mjs';
 import {budgets as first} from './curriculum-budgets.mjs';
 import {budgets as second} from './curriculum-budgets-2.mjs';
-import * as boards from './benefits-boards.mjs';
+import {budgets as third} from './curriculum-budgets-3.mjs';
+import * as benefitsBoards from './benefits-boards.mjs';
+import * as mailBoards from './mail-boards.mjs';
 // What level-catalog.mjs already knows comes as arguments, so the two files never wait for each other.
 export function drawSheets({SHAPES,SHAPE_BY_ID,RECIPE_BY_ID,page,gifts,roll,longPage}){
 const CAMPAIGN=[
@@ -337,7 +339,7 @@ const combos=(from,to)=>CAMPAIGN.slice(from,to).map(c=>[c.recipe,c.shape,c.extra
 const classic=drawClassic({shapes:SHAPES,recipes:RECIPE_BY_ID,layouts:NEW_LAYOUTS,filed:combos(1000,2000),mailed:combos(2000,3000)});
 const key=c=>[c.recipe,c.shape,c.extra].join('/');
 // 1,001–2,000 steps around the boards the volumes after it have today, not around what may replace them.
-CAMPAIGN.splice(0,SETTLED,...drawCurriculum({shapes:SHAPES,recipes:RECIPE_BY_ID,layouts:NEW_LAYOUTS,classic,budgets:[...first,...second],boards,last:SETTLED,
+CAMPAIGN.splice(0,SETTLED,...drawCurriculum({shapes:SHAPES,recipes:RECIPE_BY_ID,layouts:NEW_LAYOUTS,classic,budgets:[...first,...second,...third],boards:[benefitsBoards,mailBoards],last:SETTLED,
  filed:combos(1000,3000),was:classic.slice(300).map(key),later:combos(3000,6000),beyond:combos(2000,6000)}));
 return {campaign:CAMPAIGN,classic:CLASSIC,layouts:NEW_LAYOUTS};
 }
