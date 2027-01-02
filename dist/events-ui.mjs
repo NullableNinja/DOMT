@@ -10,6 +10,7 @@ import {cardView,goalView,seals,freshStamp,prizeText,CARD,ALL_THREE,GAME_PRIZES,
 import {GAMES} from './minigames.mjs';
 import {caseCard} from './caseweek-ui.mjs';
 import {caseView} from './caseweek.mjs';
+import {seasonRow,seasonOnCard} from './season-ui.mjs';
 import {fileCard} from './today-card.mjs';
 import {paydayInfo} from './payday.mjs';
 import {rivalInfo,rivalOpen,rivalWon} from './rival.mjs';
@@ -49,7 +50,7 @@ export function timeCard(s,draw,tone,date){
    '<span class="sr-only">'+(stamp?'Stamped '+short+' '+stamp+'. ':'')+(prize?'Prize at '+at+' days: '+prizeText(prize)+(paid?', collected':''):'')+'</span></li>';
  }).join('');
  const line=v.stamped?'Stamped for today. ':'Win any level to stamp today. ';
- return '<article class="ev-card"><header><h3>'+MONTHS[month%12]+' time card</h3><b>'+days(n)+'</b></header><ol>'+slots+'</ol>'+
+ return '<article class="ev-card"><header><h3>'+MONTHS[month%12]+' time card'+seasonOnCard(s,month,day)+'</h3><b>'+days(n)+'</b></header><ol>'+slots+'</ol>'+
   '<p>'+line+(v.ready?'A prize is ready!':v.next?days(v.next[0]-n)+' more for '+(v.next[1].seal?'the month seal':prizeText(v.next[1]))+'.':'Your card is full. Lovely work.')+'</p>'+
   (v.ready?go('Collect','data-action="event-collect" data-id="card"',tone):v.stamped?'':go('Play level '+s.highest,'data-action="resume"',tone))+
   '<p class="ev-fine">Any days count. A new card starts next month.</p></article>';
@@ -104,7 +105,7 @@ export function eventsPage(s,draw,date=new Date()){
  // Only the next thing to open is announced. A page of closed doors helps nobody.
  const later=[['daily','Errands',icon(0)],['events','Weekly contests',draw(24)],['card','Time card',icon(1)],['games','Mini games',gem(1,'plane')],['goals','Weekly goals',icon(7)]].find(([id])=>!isOpen(s,id));
  return '<section class="tb ev" style="'+worldStyle(0)+'"><header class="tb-head"><h1 class="tb-sign">Events</h1></header>'+
-  (isOpen(s,'shredder')?caseCard(s,draw,index,ready?'':'red'):'')+
+  (isOpen(s,'shredder')?caseCard(s,draw,index,ready?'':'red')+seasonRow(s,index):'')+
   ([day,extras,card].filter(Boolean).length>1?'<nav class="ev-jump" aria-label="Jump to">'+[...(day?[['today','Today',todayDone+' of '+todayAll+' done',list.errands.ready]]:[]),...(extras?[['week','Extras',goals?met+' of 3 goals':'2 contests',list.goals.ready]]:[]),...(card?[['month','Month',days(card.list.length),list.card.ready]]:[])]
    .map(([id,name,note,ready])=>'<button data-action="event-jump" data-id="'+id+'"'+(ready?' class="ready"':'')+'><b>'+name+'</b><small>'+(ready?'Prize ready!':note)+'</small></button>').join('')+'</nav>':'')+
   (todayRows.length?'<h2 class="tb-label" id="ev-today">Today<span>'+date.toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'})+'</span></h2>'+todayRows.join(''):'')+
