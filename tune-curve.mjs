@@ -22,6 +22,7 @@ import {policy,actionTime} from './play-policy.mjs';
 import {rocketSpoils} from './rocket-cost.mjs';
 import {remaining} from './dist/objectives.mjs';
 import {missing,counts,endOf,sumUp,DRY,LINGER,WASTE} from './end-game.mjs';
+import {kidPlay,wonIn,KID} from './kid.mjs';
 
 const PIP=2,CAP=46,SPARE=1,budgets=[...first,...second,...third],FLOOR=.58,LAST=SETTLED,debuts=Object.fromEntries(introductions);
 // What a level should feel like: win rate, most moves left in a typical win (as a
@@ -118,7 +119,8 @@ function tune(level,runs,stream,tries,fixed){
  const page=CAMPAIGN[level-1];
  const aim=target(level,page.kind,!!page.fastener),rule=debuts[level]||practice[level],guided=page.kind==='guided';
  const seedOf=k=>Math.imul(2654435761,k+stream)^Math.imul(374761393,level);
- let best=null,size=fixed?.[3]||0,looks=0;
+ const tough=['peak','hard'].includes(page.kind),hope=page.kind==='boss'?.5:tough?KID.tough:aim.quick?.66:page.kind==='climb'?.71:KID.ordinary,least=page.kind==='boss'?.5:KID.least[tough?'tough':'ordinary'];
+ const liked=[];let best=null,size=fixed?.[3]||0,looks=0;
  // The first lessons are fixed deals with a marked swipe. Only their length changes.
  for(let seed=fixed?.[0]??(guided?page.seed:0);looks<tries&&(guided||fixed||seed<900);seed+=guided?0:1){
   // Five colors help a goal more often than six. Every second deal tries them.
@@ -128,7 +130,9 @@ function tune(level,runs,stream,tries,fixed){
   const need=hint(board),piled=page.ends&&board.goals.some(g=>g.kind==='obstacles');
   if(need===Infinity){if(guided)break;continue}
   looks++;
-  const games=[],extend=n=>{while(games.length<n)games.push(play(board,seedOf(games.length)))};
+  let games=[],kids=[],from=0;
+  const watchKid=n=>{while(level>2000&&kids.length<n)kids.push(kidPlay(board,seedOf(from+kids.length+7000),kids.length))};
+  const extend=n=>{while(games.length<n)games.push(play(board,seedOf(from+games.length)))};
   const choose=()=>{
    let pick=null;
    for(let moves=Math.max(8,need+SPARE+PIP);moves<=CAP-2;moves++){
@@ -146,20 +150,23 @@ function tune(level,runs,stream,tries,fixed){
    if(aim.quick)miss+=Math.max(0,now.blink-.12)*20+Math.max(0,4-need)*1.5;
    // A good player has six turns on any other board as well.
    else if(level>2000)miss+=Math.max(0,6-need)*2+Math.max(0,now.left-.4)*60;
+   // A child should win three ordinary boards of four at the first try, and no board may shut one out.
+   if(kids.length){now.kid=kids.filter(g=>wonIn(g,moves)).length/kids.length;miss+=Math.max(0,hope+.01-now.kid)*60+Math.max(0,least+.03-now.kid)*150}
    if(!pick||miss<pick.miss)pick={moves,miss,...now};
-    if(now.win>aim.high+.06)break;
+    if(now.win>aim.high+(level>2000?.1:.06))break;
    }
    return pick||{moves:CAP,miss:99,win:0,left:0,used:CAP,close:0,time:0};
   };
-  extend(fixed?runs:runs/5);
+  extend(fixed?runs:runs/5);if(fixed)watchKid(200);
   let pick=choose();
-  if(pick.miss<(best?Math.min(best.miss+2,9):9)){extend(runs/2);pick=choose();if(pick.miss<(best?.miss??9)){extend(runs);pick=choose()}}
+  if(pick.miss<(best?Math.min(best.miss+2,9):9)){extend(runs/2);watchKid(Math.min(50,runs/2));pick=choose();if(pick.miss<(best?.miss??9)){extend(runs);watchKid(Math.min(120,runs));pick=choose()}}
   // The free Rocket of a streak must not spoil the deal. That counts as much as a win rate out of range.
   if(level>20&&!fixed&&(!best||pick.miss<best.miss)){
    pick.spoils=rocketSpoils(board,(b,plain)=>at(plain?games:games.map((_,k)=>play(b,seedOf(k))),pick.moves).win);
    pick.miss+=pick.spoils;
   }
-  if(!best||pick.miss<best.miss)best={level,kind:page.kind,deal:[seed,pick.moves-PIP,deal.colors,size],win:pick.win,left:pick.left,close:pick.close,used:pick.used,time:pick.time,miss:pick.miss,...pick.last===undefined?{}:{ends:page.ends,last:pick.last,cleared:pick.cleared,hunt:pick.hunt,stuck:pick.stuck},spoils:pick.spoils||0,spare:pick.moves-PIP-need,n:games.length,looks};
+  const sized=size,row=pick=>({level,kind:page.kind,deal:[seed,pick.moves-PIP,deal.colors,sized],win:pick.win,left:pick.left,close:pick.close,used:pick.used,time:pick.time,kid:pick.kid,dry:pick.dry,linger:pick.linger,waste:pick.waste,miss:pick.miss,...pick.last===undefined?{}:{ends:page.ends,last:pick.last,cleared:pick.cleared,hunt:pick.hunt,stuck:pick.stuck},spoils:pick.spoils||0,spare:pick.moves-PIP-need,n:games.length,looks});
+  if(!best||pick.miss<best.miss){const spoils=pick.spoils||0;best=row(pick);if(level>2000&&!fixed)liked.push(()=>{games=[];kids=[];from=50000;extend(250);watchKid(150);const again=choose();again.spoils=spoils;again.miss+=spoils;return row(again)})}
   if(fixed||best.miss<1.2+looks*.06)break;
   // Longer cases first. More to do also makes a result depend less on luck.
   const [short,long]=aim.moves,step=pick.miss===99||pick.moves>long||pick.time>112?-2:pick.moves<short?Math.min(6,Math.max(1,Math.round((short+2-pick.moves)*.8))):pick.left>aim.left&&pick.moves<long-1?1:0;
@@ -169,6 +176,8 @@ function tune(level,runs,stream,tries,fixed){
   // Fewer than planned, and the last of them is a long hunt.
   size=page.ends==='obstacles'?Math.max(-2,next):next;
  }
+ // The best of many deals is partly the luckiest. The last three favorites meet fresh players, and those decide.
+ if(liked.length)best=liked.slice(-3).map(f=>f()).reduce((a,b)=>b.miss<a.miss?b:a);
  if(best)best.looks=looks;
  return best||{level,kind:page.kind,failed:true};
 }

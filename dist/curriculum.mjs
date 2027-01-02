@@ -132,15 +132,22 @@ const lasting=(set,level)=>Object.entries(set).reduce((n,[type,k])=>n+k*(quickly
 // How long each kind really holds out, measured from 2,001 on. One match is soon made, and a tape goes with its neighbors.
 const holds={corrugated:3,desk:3,cocoon:3,vault:3,foil:2.5,cabinet:2.5,archivebox:2.5,ribbon:1.5,slime:1.5,elementseal:1.5,carbon:1.5,magnet:1.5,glue:1,payroll:1,memo:1,safe:1,pod:1,
  crate:.9,contract:.8,ink:.8,paperwork:.8,cache:.8,spotlight:.8,scorch:.7,clock:.5,copier:.5,tape:.4,mailbox:.4,bubble:.3};
-const load=set=>Object.entries(set||{}).reduce((n,[t,k])=>n+k*(holds[t]??2),0),WORK=14,RIM=12,DRAWN=17,BARE=20;
+const load=set=>Object.entries(set||{}).reduce((n,[t,k])=>n+k*(holds[t]??2),0),WORK=14,RIM=12,DRAWN=17,BARE=20,CHOICE=9;
 // The most work these kinds can be on one board. Two vaults or three mailboxes are soon gone.
 const holdsOut=types=>load(Object.fromEntries(types.filter(t=>!terrain[t]).map(t=>[t,most[t]||9])));
 // At the rim and in the corners fewer matches come by, so there even a soft kind lasts.
 const outside=['edges','corners','low','high','diagonal'];
 // These want two matches right on them. There the last one would wait for luck, so they stay near the middle.
 const lingers=['slime','laminate','wax','crease','frost','staple','docket'];
+// Three matches from just the right side. As part of the goal they are always the last, so on a board without a choice
+// another kind takes their place. Their own lessons keep them.
+const stubborn=['desk','archivebox'];
+// Tuned twice, and still one obstacle that nobody could reach. These boards clear everything on the way.
+const noChoice=new Set([2013,2045,2082]);
 // Foil and vaults fall only to powers. Waiting for one is no way to end a board.
-const canLast=(set,pattern)=>!!set&&!set.foil&&!set.vault&&load(set)>=(pattern?.startsWith('b-')?DRAWN:outside.includes(pattern)||!pattern&&!Object.keys(set).some(t=>lingers.includes(t))?RIM:WORK);
+// Nor do more than half of them want two matches right on them: that is waiting as well.
+const sticky=set=>lingers.reduce((n,t)=>n+(set[t]||0),0)*2>setList(set).length;
+const canLast=(set,pattern)=>!!set&&!set.foil&&!set.vault&&!sticky(set)&&load(set)>=(pattern?.startsWith('b-')?DRAWN:outside.includes(pattern)||!pattern&&!Object.keys(set).some(t=>lingers.includes(t))?RIM:WORK);
 // From 1,001 on a volume's own rule opens every ten levels and has the seventh case, in turn with the older ones.
 // It gets two practices and a rest like everybody else, and only then something else on the same board.
 const BENEFITS=1001,MAIL=2001,PRESS=3001,own=volumeRules.map(([,r])=>r);
@@ -261,9 +268,9 @@ export function resize({draft,...page},size=0){
 }
 // Past level 300 a parcel, a pocket or a few stitches can be all a board asks for, and it is over in five moves
 // or hangs on one lucky fall. Measured with tune-curve.mjs: these want a color as well.
-const colorToo=new Set([302,306,316,355,356,361,366,385,386,396,411,432,444,448,455,468,483,502,506,511,515,543,566,576,581,583,589,596,621,622,623,649,661,674,683,693,709,719,733,744,762,781,788,792,809,812,828,836,839,862,866,871,876,882,898,905,914,919,939,961,966,969,975,998,1085,1154,1198,1246,1285,1298,1322,1375,1405,1483,1634,1648,1904,1979]);
+const colorToo=new Set([2099,2414,2815,302,306,316,355,356,361,366,385,386,396,411,432,444,448,455,468,483,502,506,511,515,543,566,576,581,583,589,596,621,622,623,649,661,674,683,693,709,719,733,744,762,781,788,792,809,812,828,836,839,862,866,871,876,882,898,905,914,919,939,961,966,969,975,998,1085,1154,1198,1246,1285,1298,1322,1375,1405,1483,1634,1648,1904,1979]);
 // Where one color would repeat the goals of the level before or after: two colors, or the obstacles only in the way.
-const colorsToo={411:{collect:2},733:{collect:3,scenery:true},762:{collect:2,scenery:true},788:{collect:2,scenery:true},836:{collect:2},866:{collect:2,scenery:true},919:{collect:2,scenery:true},939:{collect:2},1285:{collect:1,scenery:true},1375:{collect:1,scenery:true},1405:{collect:1,scenery:true},1648:{collect:2},1904:{collect:2}};
+const colorsToo={2099:{collect:2,scenery:true,ends:undefined,spare:undefined},2414:{collect:0,ends:'obstacles',spare:true},2815:{collect:2,scenery:true,ends:undefined,spare:undefined},411:{collect:2},733:{collect:3,scenery:true},762:{collect:2,scenery:true},788:{collect:2,scenery:true},836:{collect:2},866:{collect:2,scenery:true},919:{collect:2,scenery:true},939:{collect:2},1285:{collect:1,scenery:true},1375:{collect:1,scenery:true},1405:{collect:1,scenery:true},1648:{collect:2},1904:{collect:2}};
 // Explicit list of obstacles for the engine, dealt in turns.
 export function setList(set){
  const left={...set},list=[];
@@ -278,7 +285,10 @@ export function setList(set){
 // After the mailbox's own lessons, five levels of 61-80 let it rest and use its neighbors instead.
 const rested={68:{recipe:'s-popcorn',pattern:'twin',set:{bubble:9},collection:34},72:{recipe:'s-wrapped-twice',pattern:'ring',set:{tape:8},collection:26},
  75:{set:{bubble:10},collection:32},76:{set:null,scenery:false,amount:0,collection:32},77:{recipe:'s-bubble-bath',pattern:'core',set:{bubble:9},collection:28}};
-const amended={...rested,11:{collection:20,collect:1,set:{crate:9}},12:{collection:24,set:{bubble:6}},13:{collect:2,collection:18,scenery:true,set:{crate:12}},
+const amended={...rested,
+ // In these shapes hardly a match reaches the rim, so the obstacles lie where the matches are.
+ 2013:{pattern:'wall'},2045:{pattern:'high'},2082:{pattern:'wall'},
+ 11:{collection:20,collect:1,set:{crate:9}},12:{collection:24,set:{bubble:6}},13:{collect:2,collection:18,scenery:true,set:{crate:12}},
  14:{collection:30,set:{bubble:9},pattern:'checker'},15:{kind:'build',collect:2,collection:22,scenery:true,set:{crate:9}},16:{collection:18,set:{bubble:9}},
  17:{collection:20,set:{bubble:12}},18:{set:{crate:11}},19:{collection:28,set:{crate:7,bubble:6}},
  52:{collect:1,collection:26},82:{collection:36},53:{parcels:1},65:{collect:1,collection:40},96:{collection:30},94:{collect:1,collection:36},98:{collect:1,collection:40},119:{collection:30},122:{collect:1,collection:36},164:{collection:52},185:{collect:1,collection:40},189:{collect:1,collection:40},191:{collect:2,collection:22},
@@ -319,7 +329,7 @@ const early=new Set(`s-stock-room/cliffs/ s-chain-of-pops/butterfold/ s-stock-ro
 // The same for 1,001–2,000.
 const earlyToo=`s-split-seam/return-chute/ s-express-lift/diamond/ s-damp-cuffs/bean-bag/ s-air-post/binding-press/ s-bubble-bath/key-tag/ s-dirty-money/server-rack/ s-plane-spotting/arrowhead/ s-print-room/heartfold/ s-petty-copies/bank-vault/ first/folio/ s-wrapped-twice/water-cooler/ s-express-lift/key-tag/`.split(' ');
 // And for 2,001–3,000.
-const earlyMail=`first/folio/ s-chain-of-pops/arch/ s-popcorn/quadrants/ s-loose-ends-only/coat-rack/ s-chain-of-pops/return-chute/ s-loose-ends-only/credit-slip/ s-air-post/cooling-fan/ s-leaky-pen/staff-lift/ s-corner-office/ticket/`.split(' ');
+const earlyMail=`s-frozen-goods/cooling-fan/ s-conveyor-lunch/bank-vault/ s-chain-of-pops/hourglass/ s-express-tubes/butterfold/ first/folio/ s-chain-of-pops/arch/ s-popcorn/quadrants/ s-loose-ends-only/coat-rack/ s-chain-of-pops/return-chute/ s-loose-ends-only/credit-slip/ s-air-post/cooling-fan/ s-leaky-pen/staff-lift/ s-corner-office/ticket/`.split(' ');
 
 // shapes: the 120 numbered cutouts. layouts: {level:shape} for first appearances.
 // classic: the older pages for the same levels. filed: recipe/shape/extra combinations used elsewhere.
@@ -327,7 +337,9 @@ const earlyMail=`first/folio/ s-chain-of-pops/arch/ s-popcorn/quadrants/ s-loose
 // benefits-boards.mjs and mail-boards.mjs.
 export function drawCurriculum({shapes,recipes,layouts,classic,budgets,boards=[],filed=[],was=[],later=[],beyond=[],last=LAST}){
  const talkers=boards.flatMap(b=>b.talkers),scenesFor=level=>level<BENEFITS?scenes:[...scenes,...boards.slice(0,Math.floor((level-1)/1000)).flatMap(b=>b.laterScenes)];
- const holds=(s,t)=>{const {cells}=t;return s.n===9&&cells.length<=Math.floor(s.mask.filter(Boolean).length*.25)&&cells.every(i=>s.mask[i])};
+ // Nothing is ever put on a space with fewer than two neighbors, so a drawing may not need one.
+ const besides=(s,i)=>[i%9>0&&s.mask[i-1],i%9<8&&s.mask[i+1],s.mask[i-9],s.mask[i+9]].filter(Boolean).length;
+ const holds=(s,t)=>{const {cells}=t;return s.n===9&&cells.length<=Math.floor(s.mask.filter(Boolean).length*.25)&&cells.every(i=>s.mask[i]&&besides(s,i)>1)};
  // Levels 1–300 were dealt around the boards that used to follow them, and stay exactly as they were.
  // later: the boards of 3,001–6,000, which were there before 301–1,000 were dealt again. Newer ones step aside themselves.
  const before=new Set(was),ahead=new Set(later),pages=[],lastRule={},lastShape={},lastScene={},done=new Set([...filed,...classic.slice(0,OPENING).map(p=>[p.recipe,p.shape,p.extra].join('/'))]);
@@ -390,11 +402,13 @@ export function drawCurriculum({shapes,recipes,layouts,classic,budgets,boards=[]
  // From 2,001 on obstacles are there to be worked on. At most one board in ten asks for colors alone, and half of
  // those with obstacles end on them: see docs/what-falls-last.md. `stays` says whether this board
  // can, and `alone` whether its obstacles are enough without anything to collect.
- let plainAt=-99;const endings=[];
- function askFor(level,kind,types,land,all,set,stays,alone){
+ let plainAt=-99,spareAt=-9;const endings=[];
+ function askFor(level,kind,types,land,all,set,stays,alone,free=true){
   const extra=(land.includes('cargo')||all.includes('pod')?'p':'')+(land.includes('seams')?'m':''),first=kind==='debut',easy=first||['practice','rest','gift'].includes(kind);
   const fixed=extra.length+land.filter(r=>['flap','restore'].includes(r)).length,jobs=[];
   const add=(colors,clear,wait=0)=>{if(colors+clear+fixed&&colors+clear+fixed<=3)jobs.push({colors,clear,key:(colors?'c'+colors:'')+(clear?'o':'')+extra,wait})};
+  // Two boards of pieces and obstacles in a row: now it has to be something else, even if that is not quite by the rules.
+  const third=level>=MAIL&&families[level-1]==='co'&&families[level-2]==='co';if(third&&stays)alone=true;
   // A drawing is there to be cleared. One that is gone in six moves asks for some pieces as well.
   if(kind==='talk'){add(1,1);add(2,1);if(level<MAIL?lasting(set,level):stays&&alone)add(0,1,level<MAIL?0:chapter.bare*12)}
   else if(types.length){
@@ -406,14 +420,17 @@ export function drawCurriculum({shapes,recipes,layouts,classic,budgets,boards=[]
    else if(!first&&!fixed&&stays&&alone)add(0,1,(easy?10:0)+chapter.bare*25);
    if(fixed&&level<BENEFITS)add(0,1);
    // Obstacles in the way, colors on the order.
-   if(!first&&kind!=='practice'&&level>14&&(level<MAIL||fixed||level-plainAt>=10)){add(2,0,6);if(!fixed)add(3,0,6);if(level>40)add(1,0,6)}
+   if(!first&&kind!=='practice'&&level>14&&(level<MAIL||fixed||third||!chapter.plain&&level-plainAt>=5)){
+    // From 2,001 on it is saved for the place where it breaks up a row of pieces and obstacles.
+    const wait=level<MAIL||fixed?6:chapter.plain?130:45;add(2,0,wait);if(!fixed)add(3,0,wait);if(level>40)add(1,0,wait);
+   }
   }else{
    if(!fixed||!first)add(2,0);
    if(!fixed){add(3,0);if(level>14)add(1,0)}
    else{add(1,0);if(!easy&&level<BENEFITS)add(0,0)}
   }
   if(!jobs.length)add(1,0);
-  const last=Math.max(0,...Object.values(lastJob)),score=j=>Math.min(30,level-(lastJob[j.key]??-30))-j.wait+roll(level,j.key.length*5+j.colors)%4-(lastJob[j.key]===last&&last?100:0)-(level>=BENEFITS&&families[level-1]===family(j)&&(families[level-2]===family(j)||talkerOn(level+1)===level+1||practice[level+1])?60:0)
+  const last=Math.max(0,...Object.values(lastJob)),score=j=>Math.min(30,level-(lastJob[j.key]??-30))-j.wait+roll(level,j.key.length*5+j.colors)%4-(lastJob[j.key]===last&&last?100:0)-(level>=BENEFITS&&families[level-1]===family(j)&&(families[level-2]===family(j)||talkerOn(level+1)===level+1||practice[level+1])?level<MAIL?60:300:0)
    -(level>=MAIL&&j.clear&&types.some(r=>cleared.includes(r))?70:0)
    // A drawing right before a lesson has little choice, so the level before it does not collect and clear as well.
    -(level>=MAIL&&j.clear&&talkerOn(level+1)===level+1&&debuts[level+2]?60:0);
@@ -423,11 +440,11 @@ export function drawCurriculum({shapes,recipes,layouts,classic,budgets,boards=[]
   lastJob[pick.key]=level;families[level]=family(pick);cleared=pick.clear?types:[];
   const ask={collect:pick.colors,...types.length&&!pick.clear?{scenery:true}:{}};
   if(level<MAIL)return ask;
-  if(!pick.clear){if(!fixed&&!extra)plainAt=level;return ask}
+  if(!pick.clear){if(!fixed&&!extra){plainAt=level;chapter.plain=1}return ask}
   // Obstacles alone always end on them. The rest takes turns, and the first of ten is now this and now that.
   // Never three of pieces and obstacles in a row with the same end.
   const turn=endings[level-1]===endings[level-2]?endings[level-1]:0,less=chapter.work*2<chapter.cleared+1+(Math.floor(level/10)%2);
-  const ends=!pick.colors||!first&&stays&&(turn?turn==='colors':less)?'obstacles':'colors';
+  const ends=!pick.colors||!first&&stays&&free&&(turn?turn==='colors':less)?'obstacles':'colors';
   endings[level]=ends;
   chapter.cleared++;if(!pick.colors)chapter.bare++;if(ends==='obstacles')chapter.work++;
   return {...ask,ends};
@@ -449,7 +466,7 @@ export function drawCurriculum({shapes,recipes,layouts,classic,budgets,boards=[]
   }
   const unit=level%10||10,era=Math.min(9,Math.floor(level/100)),cap=limit(level),late=level>=BENEFITS,fast=volumeRule(level),talker=late&&talkerOn(level)===level?talkers[Math.floor((level-BENEFITS)/10)]:null;
   if(unit>9||fast)cleared=[];
-  if(unit===1){chapter={shapes:new Set(),scenes:new Set(),cleared:0,work:0,bare:0};pairs={};shown={}}
+  if(unit===1){chapter={shapes:new Set(),scenes:new Set(),cleared:0,work:0,bare:0,spare:0};pairs={};shown={}}
   const boss=unit===10,debut=debuts[level],drill=practice[level],show=!late&&showpiece(level);
   const kind=late?partOn(level):debut?'debut':drill?'practice':boss?'boss':show?'show':hardFile(level)?'hard':unit===7?'rest':unit===1?'opener':unit===9||unit===5&&level<=40?'peak':'build';
   const quiet=Object.values(foldLevels).includes(level)||level===AIR||giftLevels[level];
@@ -534,10 +551,19 @@ export function drawCurriculum({shapes,recipes,layouts,classic,budgets,boards=[]
    }else{
     const wide=Math.floor(space(shapes.find(s=>s.id===pick.shape))*.32)-1;
     const heavy=level<MAIL||talker?sheet.set:types.length?trim(stock(types,Math.max(types.length,work*(easy?2:1.8)),14),wide):null;
-    Object.assign(sheet,askFor(level,kind,types,land,all,sheet.set,canLast(heavy,pick.pattern),load(heavy)>=BARE));
+    // A few may stay on three boards in ten at most, never on two in a row, and only where there is something to
+    // choose from. Only such a board may end on its obstacles. The third is for one that asks for nothing else.
+    const choice=chapter.spare<3&&spareAt!==level-1&&!noChoice.has(level)&&setList((talker?sheet.set:heavy)||{}).length>=CHOICE;
+    Object.assign(sheet,askFor(level,kind,types,land,all,sheet.set,choice&&canLast(heavy,pick.pattern),load(heavy)>=BARE,chapter.spare<2||chapter.bare>0));
     if(sheet.ends==='obstacles'&&!talker)Object.assign(sheet,{set:heavy,room:wide});
     // Where obstacles fall last, or wait in a corner or for a power, a few of them may stay.
-    if(sheet.ends==='obstacles'||sheet.ends&&types.some(t=>['foil','vault','desk','archivebox'].includes(t)||outside.includes(sheet.pattern)&&lingers.includes(t)))sheet.spare=true;
+    if(choice&&(sheet.ends==='obstacles'||chapter.spare<2&&setList(sheet.set||{}).length>=CHOICE&&sheet.ends&&types.some(t=>['foil','vault','desk','archivebox'].includes(t)||outside.includes(sheet.pattern)&&lingers.includes(t)))){sheet.spare=true;spareAt=level;chapter.spare++}
+    if(sheet.ends&&!talker&&!debut&&!drill){
+     const rest=types.filter(t=>!stubborn.includes(t));
+     if(!sheet.spare&&rest.length&&rest.length<types.length)sheet.set=trim(stock(rest,Math.max(rest.length,work),sheet.pattern?9:6),sheet.room);
+     // Two matches right on them, and hardly any come by: not at the rim.
+     if(outside.includes(sheet.pattern)&&Object.keys(sheet.set).some(t=>lingers.includes(t)))sheet.pattern='core';
+    }
     if(colorToo.has(level))Object.assign(sheet,{collect:1},colorsToo[level]);
     const many=sheet.collect;
     if(sheet.ends==='obstacles'){

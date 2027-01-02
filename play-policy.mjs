@@ -1,6 +1,6 @@
 // A deliberately fallible match-three player. The policy sees only the current
 // board. It never executes candidate moves or peeks at the random refill stream.
-import {legalMoves,isSolid,blockedSwap} from './dist/engine.mjs';
+import {legalMoves,isSolid,blockedSwap,suggest} from './dist/engine.mjs';
 import {isMail,mailAims} from './dist/mailroom.mjs';
 import {openMarks} from './dist/boss-aim.mjs';
 import {isPress,wantedType,walk,litSpaces} from './dist/pressroom.mjs';
@@ -206,6 +206,24 @@ export function policy(seed,how='fair'){
    return (s.opening||s.followUp!=null?1.6:1.75+skill*.9)+(m.a===m.b ? .35 : .8)*rand()+rand()*.85;
   }
  };
+ return me;
+}
+
+// A child, or somebody half asleep. Takes a match that catches the eye, a little sooner when it is a wanted color
+// or beside something to clear. Never plans, sees a power-up every third time, and when nothing comes to mind,
+// waits until the hint shows one. Boss marks mean nothing to this player.
+export function child(seed){
+ let n=(seed^0x2f6e2b1)>>>0;const rand=()=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return n/4294967296};
+ const me={choose(s){
+  if(s.opening)return {a:s.opening.a,b:s.opening.b};
+  const legal=legalMoves(s);if(!legal.length)throw Error('No legal actions '+s.level+' turn '+s.turn);
+  if(rand()<.15)return suggest(s);
+  const taps=legal.filter(m=>m.a===m.b),swaps=legal.filter(m=>m.a!==m.b);
+  if(taps.length&&(!swaps.length||rand()<.35))return taps[Math.floor(rand()*taps.length)];
+  const info=readBoard(s),weight=swaps.map(m=>1+Math.max(0,Math.min(2,valueOf(s,m,info,'naive')*.1)));
+  let at=rand()*weight.reduce((a,b)=>a+b,0);for(const [i,w] of weight.entries())if((at-=w)<0)return swaps[i];
+  return swaps.at(-1);
+ },wait:()=>2.2+rand()*2.5};
  return me;
 }
 

@@ -24,7 +24,11 @@ const assertSettled=(s)=>{
  for(const g of goals){
   let outstanding=remaining(g);
   if(g.kind==='boss')assert.equal(outstanding,s.bossHP);
-  if(g.kind==='obstacles')assert.equal(outstanding,s.obstacles.filter(o=>o?.goal).length);
+  // A page with spare holds a few more than it asks for, and nobody wants them once the goal is met.
+  if(g.kind==='obstacles'){
+   const more=s.obstacles.filter(o=>o?.goal).length-outstanding;
+   assert.ok(more===0||outstanding&&more>0&&more<=4&&CAMPAIGN[s.level-1].spare,'Level '+s.level+' holds '+more+' more');
+  }
   if(g.kind==='unfold')assert.equal(outstanding,Number(!s.fold.opened));
   if(g.kind==='cargo')assert.equal(outstanding,s.tiles.filter(t=>t?.cargo).length+s.obstacles.filter(o=>o?.type==='pod').length);
   if(g.kind==='restore')assert.equal(outstanding,Math.max(0,g.total-s.patches.filter(Boolean).length));
