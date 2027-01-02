@@ -30,7 +30,7 @@ Each rule starts on a quiet board and has three practice boards in the same chap
 
 ## The story
 
-`dist/mill-story.mjs` has 20 volumes of five chapters. The train stops beside a still wheel, and Blueline is waiting. 5,001–5,250 is the dry valley, 5,251–5,500 goes from the pulp vat up to the dam, 5,501–5,750 is Redline learning to write YES, and 5,751–6,000 brings the dam down and the river home. Case 5,500 is the turn and case 6,000 the ending. `dist/mill-redline.mjs` has his 30 reviews, numbered 151–180. Pop-ups are drawn in `dist/mill-scenes.mjs`, and the 100 bonus cases are in `dist/mill-bonus.mjs`. Art that would improve any of it is listed in [mill-art.md](mill-art.md).
+`dist/mill-story.mjs` has 20 volumes of five chapters. The train stops beside a still wheel, and Blueline is waiting. 5,001–5,250 is the dry valley, 5,251–5,500 goes from the pulp vat up to the dam, 5,501–5,750 is Redline learning to write YES, and 5,751–6,000 brings the dam down and the river home. Case 5,500 is the turn and case 6,000 the ending. `dist/mill-redline.mjs` has his 30 reviews, numbered 151–180. Pop-ups are drawn in `dist/mill-scenes.mjs`, and the 100 bonus cases are in `dist/mill-bonus.mjs`. Blueline is painted. She stands in the 29 chapters that mention her, and each pose loads with its scene. Art that would improve any of it is listed in [mill-art.md](mill-art.md).
 
 ## With and without the Night Train
 
@@ -38,11 +38,27 @@ The campaign is a list, so case 5,001 needs 5,000 cases in front of it. If a vol
 
 Joining the two branches touches the same lines in 14 files. Every one is a list that needs both entries.
 
-SAMPLE_RESULTS
+## First results, before the cases are settled again
+
+All 1,000 cases have been measured with 200 attempts each, Pip's two extra moves and no tools, folds, staff skills or shuffles. Two repair passes followed. Targets are the ones in [volume four](fourth-thousand.md).
+
+| Kind | Cases | Wins | In the win range | Left | Wins with 3 or fewer left | Turns | Median seconds |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| First boards | 3 | 90.7% | 2 | 30.5% | 32.9% | 12.0 | 52 |
+| Openers, practice, breathers | 206 | 91.2% | 185 | 28.7% | 25.5% | 16.0 | 70 |
+| Regular | 571 | 80.8% | 552 | 19.5% | 39.3% | 19.9 | 88 |
+| Peak | 100 | 68.3% | 96 | 14.1% | 50.6% | 22.6 | 100 |
+| Hard file | 20 | 57.8% | 18 | 11.1% | 58.2% | 22.3 | 98 |
+| Boss | 100 | 74.7% | 100 | 14.6% | 45.6% | 23.3 | 111 |
+| All | 1,000 | 80.7% | 953 | 20.2% | 37.9% | 19.7 | 89 |
+
+**These numbers are not good enough to open the volume.** 885 cases meet every target here, but only 472 still do with 200 players the tuning never saw. Those players won 79.5%, and 88 cases fell more than five points outside their range. The tuning chose each budget on the same games it was judged by. `HOLD` in `calibrate-mill.mjs` settles the 636 doubtful cases again, aiming at the middle of each range and asking 200 other players to agree. Until that is done every row in `dist/mill-budgets.mjs` keeps its dash.
 
 ## Opening the volume
 
 `millReady` in `dist/mill-budgets.mjs` is true once no row ends in a dash and the Print Shop is open. Setting `globalThis.volumeFourPreview` and `globalThis.volumeSixPreview` to true before the modules load opens it for tests and previews, and `mill-preview.mjs` does that.
+
+After the last budget is in, run `node tools/build-map-art.mjs` and `node make-worker.mjs`. That brings in the Mill's five map pages (501–505), which then come round for all its hundred worlds. They wait in `art-source/map` until then, because a page in `dist` shows at its world even while the volume is closed.
 
 When it opens:
 
@@ -55,9 +71,15 @@ When it opens:
 ```sh
 node calibrate-mill.mjs /tmp/mill.jsonl
 REPAIR=20 node calibrate-mill.mjs /tmp/mill.jsonl
+REPAIR=40 node calibrate-mill.mjs /tmp/mill.jsonl
 node mill-report.mjs /tmp/mill.jsonl /tmp/mill.json
 node volume-six-test.mjs /tmp/mill.json
-CHECK=1 node calibrate-mill.mjs /tmp/unseen.jsonl
+CHECK=50000 node calibrate-mill.mjs /tmp/check.jsonl
+HOLD=100000 CHECKED=/tmp/check.jsonl node calibrate-mill.mjs /tmp/mill.jsonl
+node mill-report.mjs /tmp/mill.jsonl /tmp/mill.json
+CHECK=300000 node calibrate-mill.mjs /tmp/unseen.jsonl
 ```
+
+A check plays the budgets in `dist/mill-budgets.mjs`, so the report always comes first.
 
 `SAMPLE=1` limits any of them to the sample. `plan-mill.mjs` lays the cases out again and keeps every row that has been measured.
