@@ -40,6 +40,15 @@
 .dk-crew.with-more{gap:8px}.with-more .dk-hint{width:64px}
 @media(max-height:740px) and (max-width:700px){.dk-more{min-height:46px}.dk-more b{font-size:18px}}
 @media(max-width:350px){#app .dk-crew.with-more{grid-template-columns:minmax(0,1fr) 58px 54px;gap:6px}.dk-more{width:58px;min-height:50px}.with-more .dk-hint{width:54px}.with-more .dk-mate .creature,.with-more .dk-mate .sb-pip{width:36px;height:36px}}
+/* Upright, with "+5" beside it: "ready!" says what the full bar says, and the words need its place. */
+@media(max-aspect-ratio:1/1){.with-more>.dk-mate.full .dk-gauge{display:none}}
+/* Large text on a phone under 800px keeps the tools behind a button, so four of them share this row. */
+@media(max-aspect-ratio:1/1) and (max-width:430px) and (max-height:799.9px){
+ .large #app .dk .dk-crew.with-more{display:grid;grid-template-columns:minmax(0,1fr) 58px minmax(54px,auto) minmax(54px,auto);gap:6px}
+ .large .dk .dk-crew.with-more>:is(.dk-more,.dk-hint,.dk-open){width:auto;min-width:0;padding-inline:5px;font-size:16px}
+ .large .dk .dk-crew.with-more>.dk-mate{gap:5px;padding-right:6px}.large .dk .with-more>.dk-mate b{font-size:16px;line-height:1.05}.large .dk .with-more>.dk-mate :is(.creature,.sb-pip){width:38px;height:38px}
+}
+@media(max-aspect-ratio:1/1) and (max-width:350px) and (max-height:799.9px){.large .dk .with-more>.dk-mate :is(.creature,.sb-pip){display:none}.large .dk .dk-crew.with-more>.dk-mate{padding-left:9px}.large .dk .with-more>.dk-mate b{font-size:15px}}
 .dk-mate .sb-pip{width:66px;height:66px;flex:none;margin:-2px 0 -4px}
 
 #app .dk-more :is(b,small){color:#fff8ea}

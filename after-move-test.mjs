@@ -18,3 +18,7 @@ assert.match(app,/if\(afterMove\.ask\(a\)\)b\.classList\.add\('on'\);return\}/);
 assert.match(app,/heading\?\.textContent!==told\)m\.scrollTop=0/);
 assert.doesNotMatch(app,/case 'map-worlds':.*scrollIntoView/);
 console.log('after-move: ok');
+// Side stages are no level numbers: in large text their signs grow a little and their pictures do not shrink.
+assert(!/\.large \.mp-stop:not\(\.now,\.boss\)(?:\{| b)/.test(readFileSync('dist/pieces.css','utf8')));
+// "+5" beside the coworker: the words get the place of the full bar.
+assert.match(readFileSync('dist/rewards.css','utf8'),/max-aspect-ratio:1\/1\)\{\.with-more>\.dk-mate\.full \.dk-gauge\{display:none\}/);
