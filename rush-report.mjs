@@ -18,9 +18,9 @@ const at=(a,q)=>a[Math.floor((a.length-1)*q)];
 const only=process.argv[3];
 for(const [k,t] of THEMES.entries()){
  if(only&&only!==t.id)continue;
- const n=2*k+2+10*(+process.argv[4]||0);console.log('\n'+t.name+' '+stepsOf(n).join(' / ')+', without the clock '+stepsOf(n,false).join(' / '));
+ const n=2*k+2+10*(+process.argv[4]||(k?0:1));console.log('\n'+t.name+' '+stepsOf(n).join(' / ')+', without the clock '+stepsOf(n,false).join(' / '));
  for(const [who,every,keen] of PLAYERS)for(const clock of [true,false]){
   const g=Array.from({length:games},()=>game(n,every,keen,clock)),a=g.map(x=>x.total).sort((x,y)=>x-y),avg=f=>g.reduce((v,x)=>v+f(x),0)/games;
-  console.log(who.padEnd(9)+(clock?'clock   ':'20 moves'),'moves',avg(x=>x.turns).toFixed(0).padStart(3),'pieces',[.03,.1,.25,.4,.5,.75,.9].map(q=>String(at(a,q)).padStart(4)).join(''),' steps',[1,2,3].map(j=>(100*a.filter(x=>stepsDone(n,x,clock)>=j).length/games).toFixed(0).padStart(4)+'%').join(''),' coins',avg(x=>paid(stepsDone(n,x.total,clock))).toFixed(0));
+  console.log(who.padEnd(9)+(clock?'clock   ':'20 moves'),'moves',avg(x=>x.turns).toFixed(0).padStart(3),'pieces',[.03,.1,.25,.4,.5,.6,.67,.75,.9].map(q=>String(at(a,q)).padStart(4)).join(''),' steps',[1,2,3].map(j=>(100*a.filter(x=>stepsDone(n,x,clock)>=j).length/games).toFixed(0).padStart(4)+'%').join(''),' coins',avg(x=>paid(stepsDone(n,x.total,clock))).toFixed(0));
  }
 }

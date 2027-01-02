@@ -2,7 +2,7 @@
 
 ![Start card, Mail Sorting, Paper Storm in the light theme, a result; below 320x568, sideways, and the start in calm mode](rush-hour.jpg)
 
-One minute, no move limit, every piece counts. It takes the place of every second bonus stage, from level 25 on: after 25, 45, 65, 85 and so on. After 15, 35, 55 the quiet bonus stage stays as it was.
+One minute, no move limit, every piece counts. It takes the place of every second bonus stage, from level 45 on: after 45, 65, 85 and so on. `dist/stage-kinds.mjs` has the table. After 15, 25, 35 and 55 the quiet bonus stage stays as it was.
 
 | | |
 | --- | --- |
@@ -26,11 +26,11 @@ They take turns. Each has its own sheet, and its own power falls in every few mo
 
 | After level | Theme | Falls in | Steps with the clock | Steps with 20 moves |
 | --- | --- | --- | --- | --- |
-| 25, 125 … | Coffee Run | Popper, every 4th move | 160, 260, 600 | 150, 240, 340 |
-| 45, 145 … | Mail Sorting | Airplane, every 3rd | 160, 250, 550 | 150, 240, 330 |
-| 65, 165 … | Paper Storm | Rocket, every 3rd | 180, 300, 700 | 170, 270, 390 |
-| 85, 185 … | Lunch Rush | Kite, every 4th | 210, 320, 800 | 190, 290, 450 |
-| 105, 205 … | Office Party | Confetti Bomb, every 7th | 210, 310, 670 | 170, 260, 330 |
+| 45, 145 … | Mail Sorting | Airplane, every 3rd move | 160, 250, 340 | 150, 240, 330 |
+| 65, 165 … | Paper Storm | Rocket, every 3rd | 180, 300, 400 | 170, 270, 390 |
+| 85, 185 … | Lunch Rush | Kite, every 4th | 210, 320, 430 | 190, 290, 450 |
+| 105, 205 … | Office Party | Confetti Bomb, every 7th | 210, 310, 390 | 170, 260, 330 |
+| 125, 225 … | Coffee Run | Popper, every 4th | 160, 260, 370 | 150, 240, 340 |
 
 ## Prizes
 
@@ -40,13 +40,13 @@ Simulated, 100 games for each row and theme. A child swipes every 3 seconds, ord
 
 | Player | First step | Second | Third | Coins |
 | --- | --- | --- | --- | --- |
-| Child, clock | 99 to 100% | 81 to 84% | 0 to 1% | 42 to 43 |
+| Child, clock | 99 to 100% | about 80% | about 33% | 47 |
 | Child, 20 moves | 96 to 100% | 73 to 85% | 25 to 39% | 45 to 47 |
-| Ordinary, clock | 100% | 100% | 98 to 99% | 60 |
+| Ordinary, clock | 100% | 100% | 100% | 60 |
 | Ordinary, 20 moves | 100% | 93 to 100% | 68 to 81% | 54 to 57 |
 | Quick, clock | 100% | 100% | 100% | 60 |
 
-This child sees the best move one time in ten. One who swipes anything that matches gets the first step at least 95% of the time and the second about half the time.
+This child sees the best move one time in ten. One who swipes anything that matches gets the first step at least 95% of the time the second about half the time, and the third about one time in ten.
 
 ## Without the clock
 
@@ -54,15 +54,15 @@ The same stage with 20 moves and the same prizes. The switch is on the start car
 
 ## The pace
 
-`createRush().sleep` runs everything on this board at 0.55 of its time, falls take 130 ms at most and a blast 240. A swipe while the board still moves ends all waiting at once. If its two pieces have settled, it is the next move. If not, the board is ready for the next try.
+`createRush().sleep` runs everything on this board at 0.55 of its time, falls take 130 ms at most and a blast 240. A swipe while the board still moves ends all waiting at once. It is the next move if the same two pieces lie there when the board rests, even while they still fall. If others lie there, it would be a move nobody meant, and the board is ready for the next try.
 
 Measured in the browser on Coffee Run, one game each, on a desktop-class machine. A minute here is a real one. In the stage there are a few more moves, because long chains stop the clock.
 
 | Player | Moves a minute | Moves in the stage | Waits for the board: half under, nine in ten under | The stage lasts |
 | --- | --- | --- | --- | --- |
-| Child | 21 | 22 | 4 ms, 7 ms | 64 s |
-| Ordinary | 37 | 44 | 6 ms, 26 ms | 72 s |
-| Quick | 67 | 81 | 47 ms, 263 ms | 73 s |
+| Child | 20 | 21 | 5 ms, 10 ms | 64 s |
+| Ordinary | 37 | 41 | 5 ms, 18 ms | 67 s |
+| Quick | 67 | 78 | 40 ms, 132 ms | 70 s |
 
 The quiet stage takes 69 moves a minute at most, this one over 200. With the processor slowed down four times Paper Storm runs at 57 frames a second on average, and 4 of 1,247 frames took longer than 34 ms. The quiet stage on the same machine: 55, and 19 of 1,169.
 

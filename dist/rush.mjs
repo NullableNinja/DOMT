@@ -1,4 +1,4 @@
-// Rush Hour: in every second ten from the third on, the bonus stage is a race with a paper clock.
+// Rush Hour: in every second ten from the fifth on, the bonus stage is a race with a paper clock.
 // Sixty seconds, no move limit, every piece counts. Or 20 moves without a clock, for the same prizes.
 // It cannot be lost. Rules only, no markup and no clock in here. docs/rush-hour.md tells the whole story.
 //
@@ -10,19 +10,20 @@
 //                  in 1, and the score of a quiet stage in 0 or 5.
 import {makeLevel,move,finale} from './engine.mjs';
 import {withoutAir} from './bonus-early.mjs';
-export const SECONDS=60,TENTHS=SECONDS*10,MOVES=20,CALM=9000+MOVES,FIRST=2,GOAL=10000;
+import {kindAt} from './stage-kinds.mjs';
+export const SECONDS=60,TENTHS=SECONDS*10,MOVES=20,CALM=9000+MOVES,GOAL=10000;
 // What falls in between the pieces, on every `every`th move, and the sheet it falls on.
 // `steps` are the pieces for the three prizes. rush-report.mjs measures them.
 export const THEMES=[
- {id:'coffee',name:'Coffee Run',desc:'Poppers fall in with the coffee.',shape:'coffee-mug',falls:['bomb'],every:4,c:3,steps:[160,260,600],calm:[150,240,340]},
- {id:'mail',name:'Mail Sorting',desc:'Every few swipes a plane brings more mail.',shape:'envelope',falls:['plane'],every:3,c:1,steps:[160,250,550],calm:[150,240,330]},
- {id:'storm',name:'Paper Storm',desc:'The window is open. Rockets blow in.',shape:'full-sheet',falls:['row','col'],every:3,c:2,steps:[180,300,700],calm:[170,270,390]},
- {id:'lunch',name:'Lunch Rush',desc:'Kites drop in on the lunch line.',shape:'lunch-pail',falls:['kite'],every:4,c:0,steps:[210,320,800],calm:[190,290,450]},
- {id:'party',name:'Office Party',desc:'Somebody brought Confetti Bombs.',shape:'gift-ribbon',falls:['prism'],every:7,c:4,steps:[210,310,670],calm:[170,260,330]}
+ {id:'coffee',name:'Coffee Run',desc:'Poppers fall in with the coffee.',shape:'coffee-mug',falls:['bomb'],every:4,c:3,steps:[160,260,370],calm:[150,240,340]},
+ {id:'mail',name:'Mail Sorting',desc:'Every few swipes a plane brings more mail.',shape:'envelope',falls:['plane'],every:3,c:1,steps:[160,250,340],calm:[150,240,330]},
+ {id:'storm',name:'Paper Storm',desc:'The window is open. Rockets blow in.',shape:'full-sheet',falls:['row','col'],every:3,c:2,steps:[180,300,400],calm:[170,270,390]},
+ {id:'lunch',name:'Lunch Rush',desc:'Kites drop in on the lunch line.',shape:'lunch-pail',falls:['kite'],every:4,c:0,steps:[210,320,430],calm:[190,290,450]},
+ {id:'party',name:'Office Party',desc:'Somebody brought Confetti Bombs.',shape:'gift-ribbon',falls:['prism'],every:7,c:4,steps:[210,310,390],calm:[170,260,330]}
 ];
 // What each step pays, one after the other.
 export const PRIZES=[30,15,15];
-export const rushStage=n=>Number.isSafeInteger(n)&&n>=FIRST&&n<1000000&&n%2===0;
+export const rushStage=n=>Number.isSafeInteger(n)&&n<1000000&&kindAt(n)==='rush';
 export const themeOf=n=>THEMES[(n/2-1)%THEMES.length];
 export const rushInfo=n=>themeOf(n);
 

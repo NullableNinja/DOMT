@@ -31,22 +31,22 @@ Ten or more features were open by level 6, and several cards carried two or thre
 | 13 | Punch clock on Home, with the time card | No, it says "Punch in" | No stamps |
 | 15 | First bonus stage with a stamp. Stamps are kept at HQ, marked open at 16 | No, a stop halfway up the map | Shown locked on the map |
 | 22 | Coworker gauge and Staff | Yes | The boss sheet gives the first day. The card puts the first hire on duty |
-| 25 | Rush Hour in place of every second bonus stage: one minute, or 20 moves without the clock | No, its start card says it in one sentence | The quiet bonus stage |
 | 31 | Today's goals | No, three ticks on the punch clock | No goals |
 | 37 | Case of the Week, at the top of Events | Yes | Nothing is collected, and ranks are paid as they are reached. On the map it only fills the slot above Play when nothing else waits. The save key is still `shredder` |
-| 45 | Today's File | No, a card on the page for today that says what it is | The row says when it opens |
+| 45 | Rush Hour in place of every second bonus stage: one minute, or 20 moves without the clock | No, its start card says it in one sentence | The quiet bonus stage |
 | 53 | Super Confetti, and with it the gifts for wins in a row | Yes | The count shows from three wins in a row, with its paper chain and nothing to tap. The effect works, without labels. See `win-streak.md` |
 | 80 | First cup of hot cocoa, a gift from the boss. The next ones come at 100, 120 and so on | Yes, after the boss | The button beside Play is not there |
 | 102 | Bring along | No, a paper label on its button, once | No button and no shop rows. Owned Head starts can be used before |
 | 108 | Golden Paper | Yes | Kept quietly, count on the card |
 | 119 | Gold seals | No, the level card states the extra goal | Pays quietly if earned |
 | 122 | Trips, wardrobe, profile | Yes | Tiles say when they open |
+| 128 | Today's File. At 45 before version 3.0, and whoever had it then keeps it | No, a card on the page for today that says what it is | The page for today names it from level 108 |
 | 136 | Night Mail, Misprints | Yes | Letters wait |
 | 154 | Pets and folded gems. Every player gets this card once, however far along | Yes | The Pets tab is not in the bar before this. Gems are worked out from the save, so nothing is lost |
 
 The first 100 levels have eleven features and four cards, 15 or more levels apart. After that a card comes every 14 levels or more, until pets. They used to have 15 features and 13 cards. Nobody loses a feature they already had: an opened one stays in `save.schedule.open`.
 
-Today's File can come early because its boards only use what levels 1 to 20 teach.
+The boards of Today's File only use what levels 1 to 20 teach. What opens when, with everything new in 3.0, is in [whats-open-when.md](whats-open-when.md).
 
 Nothing worth seeing is given silently. Each card lists what was kept. Redline's portraits and pins earned before Golden Paper, and misprinted badges earned before Night Mail, are shown one at a time once their page opens (`queueKept` in `collect.mjs`). Night Mail's card counts its waiting letters, and Home points to them.
 
