@@ -13,7 +13,7 @@ The code is `dist/sticks.mjs` and `dist/sticks.css`. (`theater.mjs` is something
 | Win sheet | The upper edge of the sheet is the front of the stage. The player's coworker jumps up behind it on a pencil, nods to both sides, shows the cardboard back once and stands. The stars hang on a twine tied to the pencil and swing as they light up |
 | Goals of a level, bonus stage, Payday | The card comes down on two strings from under the moves card, swings out within 0.8 seconds and is pulled up as play starts. Below the perforated line is the stub: tough file, what the level starts with, the tip |
 | A card with a new rule | One string and a clip. Play stands still from the first moment, only the paper comes down |
-| Out of moves | The coworker looks over the edge first, then comes up with a thoughtful face |
+| Out of moves | The coworker looks over the edge first, then comes up with a shy face: it happens to all of us |
 
 The coworker beside the words on the sheet is gone when the same one stands on the stage. When Redline, Pip or a boss says the line, their picture stays there, because the words are theirs. A closed boss case and the face-off before a boss are untouched: they belong to the boss show.
 

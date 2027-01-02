@@ -5,7 +5,7 @@ import {fallOf,fallArt,bossFall,HIT,TIP,GONE,STILL} from './dist/boss-fall.mjs';
 import {stampsFor} from './dist/last-stamp.mjs';
 import {bossArt,hasSheet} from './dist/boss-art.mjs';
 import {BOSSES,COMP} from './dist/office.mjs';
-import {glumMate,hasFace,downcast} from './dist/glum.mjs';
+import {glumMate,hasFace,downcast,kindMood} from './dist/glum.mjs';
 import {seat} from './dist/desk-note.mjs';
 import {makeLevel,move,suggest} from './dist/engine.mjs';
 import {weekAction} from './dist/weekend.mjs';
@@ -73,7 +73,7 @@ assert.doesNotMatch(read('boss-fall.mjs')+read('glum.mjs')+read('desk-note.mjs')
 const draw=i=>'<span class="creature staff-sprite" data-sprite="'+i+'"></span>';
 for(let id=0;id<COMP.length;id++){
  const art=glumMate(id,draw,{dress:d=>'<span class="sb-pip">'+d(0)+'<svg></svg></span>',name:COMP[id][0]});
- assert.ok(hasFace(id),'coworker '+id);assert.notEqual(art,draw(id));assert.match(art,hasSheet(id)?/data-pose="thoughtful"/:/gl-patch/);assert.ok(!/undefined|NaN/.test(art));
+ assert.ok(hasFace(id),'coworker '+id);assert.notEqual(art,draw(id));assert.match(art,hasSheet(id)?new RegExp('data-pose="'+kindMood(id)+'"'):/gl-patch/);assert.ok(!/undefined|NaN/.test(art));
 }
 assert.match(glumMate(0,draw,{dress:d=>'<b>'+d(0)+'</b>'}),/^<b><span class="creature gl-face.*gl-patch.*<\/svg><\/span><\/b>$/,'his hat still goes on top');
 assert.equal(downcast(1,draw),draw(1));
