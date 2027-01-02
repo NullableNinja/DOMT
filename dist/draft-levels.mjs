@@ -26,7 +26,14 @@ export const draftCutouts=[
  ['Spiral stairs','tnv999wom','Two hundred steps, and then the same ones down.']
 ];
 // A board with an older rule and obstacles asks for both, so a skill or a power always has something to do.
-export const readPlan=(row,k)=>{const page=readSheet(row,k,6001);return page.fastener&&page.types.length?{...page,also:true}:page};
+// An s after the number of obstacles means that about one in six of them may stay.
+export function readPlan(row,k){
+ const parts=row.split(' '),spare=parts[5].endsWith('s');if(spare)parts[5]=parts[5].slice(0,-1);
+ const page=readSheet(parts.join(' '),k,6001);
+ if(page.fastener&&page.types.length)page.also=true;
+ if(spare)page.spare=true;
+ return page;
+}
 // The volume needs 6,000 cases in front of it. Where an earlier volume has not shipped
 // yet, its levels keep the long file’s own sheets, board for board.
 export function drawDrafts(campaign,debuts,shapes,longPage){
