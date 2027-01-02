@@ -8,7 +8,7 @@
 /* On the map. Both are about as big as a boss, so nobody takes them for a badge. */
 .mp-stop.side{--z:clamp(62px,calc(var(--w)*.2),94px);padding:0;border-radius:6px;background:none;box-shadow:none!important;rotate:-4deg;filter:drop-shadow(0 4px 0 #c9a765) drop-shadow(0 7px 6px #0e071380)}
 .mp-stop.side.pay{border-radius:16px;background:#0a746b;box-shadow:inset 0 0 0 3px #ffc531,0 4px 0 #04453f!important;rotate:3deg;filter:drop-shadow(0 7px 6px #0e071380)}
-.bs-till{display:block;width:84%;aspect-ratio:1;margin:auto}.bs-till>svg{display:block;width:100%;height:100%}
+.bs-till{display:block;width:84%;aspect-ratio:1;margin:auto}.bs-till>img{display:block;width:100%;height:100%}
 .mp-stop.side .bs-name{position:absolute;left:50%;top:-10px;translate:-50%;padding:5px 8px 2px;border-radius:6px;background:var(--red);color:#fff;box-shadow:0 2px 0 var(--redd);font:900 14px/1 var(--title-font)}
 .mp-stop.pay .bs-name{background:#ffc531;color:#3b2206;box-shadow:0 2px 0 #b8741a}
 .mp-stop.side .bs-pay{position:absolute;left:50%;bottom:-9px;translate:-50%;font-size:14px}.bs-pay i{font:800 12px/1 var(--copy-font);white-space:pre}
@@ -37,3 +37,6 @@
  #modal .wc:has(.bs-offer) :is(.wc-strip,.wc-way){display:none}
  #modal .wc:has(.bs-offer) .wc-foot{gap:8px;padding-block:10px}.bs-offer :is(.bs-stamp,.bs-till){width:46px}
 }
+/* Powers shown as small pictures outside play hold still. A part that moves inside a drawing makes the
+   browser lay out the page again on every frame, also while the map scrolls. */
+:is(.mp,.ev,.tb) .die,:is(.mp,.ev,.tb) .die *{animation:none!important}

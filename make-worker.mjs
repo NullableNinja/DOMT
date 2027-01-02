@@ -86,8 +86,11 @@ export async function prepare(update){
  const cache=await caches.open(cacheID);
  const pending=paths.slice();
  let n=0,failed='';
+ // The player comes first: every file waits for a spare moment, but never longer than a second and a half.
+ const spare=()=>new Promise(go=>globalThis.requestIdleCallback?requestIdleCallback(go,{timeout:1500}):go());
  async function stage(){
   while(pending.length){
+   await spare();if(!pending.length)break;
    const path=pending.shift(),url=scope+path;
    if(!await cache.match(url)){
     for(let i=0;i<2;i++){
