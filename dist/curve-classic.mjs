@@ -58,7 +58,7 @@ export function drawClassic({shapes,recipes,layouts,filed,mailed=[]}){
  const pages=[],lastRule={},lastShape={},lastRecipe={},done=new Set([...filed,...Object.values(guides).map(([shape])=>'first/'+shape+'/')]);
  const sheets=shapes.slice(0,100),premiere=Object.fromEntries(Object.entries(layouts).filter(([n])=>n<=LAST).map(([n,id])=>[id,+n]));
  const space=s=>s.mask.filter(Boolean).length;
- const older=Object.values(recipes).filter(r=>!r.id.startsWith('only-')&&!r.id.startsWith('s-')&&r.types.length>1);
+ const older=Object.values(recipes).filter(r=>!r.id.startsWith('only-')&&!/^[sb]-/.test(r.id)&&r.types.length>1);
  const closure=rules=>[...new Set(rules.flatMap(r=>[r,...brings[r]||[]]))];
  const recipeRules=r=>closure([...new Set(r.types),...ruleOf[r.feature]||[]]);
  let chapter;

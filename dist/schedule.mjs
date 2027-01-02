@@ -1,7 +1,7 @@
 // When each feature around the board arrives. Every badge, toast, tab and prompt asks isOpen().
 // Board rules and paper folds are taught by the levels and are not listed here.
 import {quietKey} from './labels.mjs';
-// The first hundred levels belong to the board. Eleven features open in them, four with a card.
+// The first hundred levels belong to the board. At most eleven features open in them, see docs/whats-open-when.md.
 export const SCHEDULE=[
  ['shuffle',3,'Shuffle'],
  ['tools',7,'Desk tools'],
@@ -15,14 +15,14 @@ export const SCHEDULE=[
  ['goals',31,'Today’s goals'],
  // The Shredder's old place and its old save key. It opens the Case of the Week.
  ['shredder',37,'Case of the Week'],
- // One small board a day. It uses only what levels 1 to 20 teach.
- ['file',45,'Today’s File'],
  ['streak',53,'Super Confetti'],
  // One starting power-up. Hot cocoa is not in this list: the boss of level 80 brings the first cup.
  ['bring',102,'Bring along'],
  ['gold',108,'Golden Paper'],
  ['seals',119,'Gold seals'],
  ['trips',122,'Courier trips'],
+ // One small board a day. It opened at 45 once: whoever had it by then keeps it, see prepSchedule().
+ ['file',128,'Today’s File'],
  ['mail',136,'Night Mail'],
  // Always with its card, however far along the player already is.
  ['pets',154,'Pets']
@@ -34,6 +34,7 @@ export const RETIRED=['daily','races','events','shifts','games'];
 // three ticks on it. Payday and the bonus stage, which wins a stamp, are stops on the path. Gold seals and Today's File say what they are.
 // Bring along has a small paper label on its button the first time.
 export const QUIET_START=['shuffle','payday','hq','card','stamps','goals','file','bring','seals'];
+const FILE_ONCE=45;
 const BY_ID=Object.fromEntries(SCHEDULE.map(f=>[f.id,f]));
 // Levels between two introductions, even when one had to wait.
 export const GAP=6;
@@ -52,6 +53,9 @@ export function prepSchedule(s){
  // everybody else (1) it opens with its first event. The mark is set once, at the first start.
  // Older saves have another number here, from the busier office. They keep the tab too.
  open.events??=s.highest>=BY_ID.card.at||open.shredder!==undefined?2:1;
+ // Today's File moved from level 45 to past 100. Nothing that was open closes again, so the first start after
+ // that writes it down for everybody who had it. Two more on the mark above says that this has been done.
+ if(open.events<3){if(s.highest>=FILE_ONCE)open.file??=FILE_ONCE;open.events+=2}
 }
 const plain=x=>!!x&&typeof x==='object'&&Object.getPrototypeOf(x)===Object.prototype;
 export function validSchedule(s){
@@ -108,7 +112,7 @@ export const VIEWS={shredder:'shredder',gold:'gold',expeditions:'trips',wardrobe
 // The Events tab opens with the first thing inside it.
 export const DATED=['shredder'];
 export function closedFeature(s,{action,view}){
- if(action==='events')return DATED.some(id=>isOpen(s,id))||(s.schedule?.open.events??1)!==1?null:SCHEDULE.find(f=>DATED.includes(f.id));
+ if(action==='events')return DATED.some(id=>isOpen(s,id))||![1,3].includes(s.schedule?.open.events??1)?null:SCHEDULE.find(f=>DATED.includes(f.id));
  // The card packs live in the Collection too, and come long before Golden Paper.
  if(action==='collection'&&s.cards)return null;
  const id=action==='eb-open'?VIEWS[view]:Object.hasOwn(OWNER,action)?OWNER[action]:null;

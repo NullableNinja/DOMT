@@ -4,11 +4,12 @@
 // art names a drawing the game already has (see artOf in cards-ui.mjs). For a painted picture later, put
 // `img:file.webp` there and the file in dist/. Nothing else has to change. docs/card-packs.md lists what would help.
 //
+// color: the sun rays behind an opening pack. White words lie on it, so keep it dark enough.
 // from: the month a collection starts in, counted from year 0 as in the shop and in seasons. 0 is at once.
 // A collection never closes. The next one starts for a player when it is out and the one before is finished.
 const sets=rows=>rows.map(([id,name,color,pay,...cards])=>({id,name,color,pay,cards}));
 export const BOOKS=[
- {id:'office',name:'Office Supplies',from:0,keep:{id:'c-office',name:'Golden card box',note:'All forty. In order. Somebody checked.'},sets:sets([
+ {id:'office',name:'Office Supplies',color:'#1f5f8b',from:0,keep:{id:'c-office',name:'Golden card box',note:'All forty. In order. Somebody checked.'},sets:sets([
   ['drawer','Top Drawer','#d8343c',{coins:50},
    ['Yellow Note',1,'ob:memo','It says: see other note.'],
    ['Ball of Tape',1,'tr:k-tape','It started as one small repair.'],

@@ -36,7 +36,7 @@ for(const c of all){assert.ok(c.name.length<=20&&c.line.length>5&&c.line.length<
 // The promise. Nothing sells a pack: no shop has one, the rules take only scraps, and the words say so.
 for(const g of Object.values(GOODS))for(const x of g.list)assert.ok(!/\bpack\b|\bcards?\b(?! box)/i.test(x.name)&&!CARD_KEEPS.some(k=>k.id===x.id&&onSale(x)),x.name);
 {const code=fs.readFileSync('dist/cards.mjs','utf8').replace(/^\s*\/\/.*$/gm,'');assert.ok(!/coins\s*-=|gems/.test(code),'packs never cost coins or gems');
- const s=save();s.coins=1e9;assert.equal(buy(s,'treasure','c-office'),false);welcome(s);openPack(s,{rnd});const words=(cardsTop(s,draw)+packCard(true)+packCard(false)+pickSheet(s,draw)).replace(/<[^>]+>/g,' ');
+ const s=save();s.coins=1e9;assert.equal(buy(s,'treasure','c-office'),false);welcome(s);openPack(s,{rnd});assert.match(packCard(true),/--ray:#[0-9a-f]{6}/);const words=(cardsTop(s,draw)+packCard(true)+packCard(false)+pickSheet(s,draw)).replace(/<[^>]+>/g,' ');
  assert.match(words,/never for sale/);assert.ok(!/\b(buy|shop|price|gems|offer|hurry|only today|last chance)\b/i.test(words));
  assert.match(words,new RegExp('about '+ODDS[0]+' have one star, '+ODDS[1]+' have two and '+ODDS[2]+' has three'))}
 

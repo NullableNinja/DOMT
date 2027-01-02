@@ -10,6 +10,7 @@ import {PACE} from './dist/pace.mjs';
 import {SETTLED} from './dist/arrivals.mjs';
 import {introductions} from './dist/curriculum.mjs';
 import {recipeForLevel,CAMPAIGN} from './dist/level-catalog.mjs';
+import {beatOf} from './dist/big-bosses.mjs';
 import {attackText,describeGoals,remaining,previews} from './dist/objectives.mjs';
 const assertSettled=(s)=>{
  assert.equal(findMatches(s).length,0,'Outstanding match on level '+s.level);
@@ -83,7 +84,7 @@ for(let level=from;level<=to;level++){
    if(frames.some(f=>f.events?.some(e=>e.type==='phase'))){
     assert.equal(next.phase,2);assert.equal(next.phaseTurn,next.turn);
     assert.ok(next.bossHP<=next.maxHP/2);
-    assert.equal(guardianClock(next).remaining,2);phaseChanges++;
+    assert.equal(guardianClock(next).remaining,Math.max(2,beatOf(next)));phaseChanges++;
    }
    if(frames.some(f=>f.kind==='attack')){
     assert.equal(clock.remaining,1);

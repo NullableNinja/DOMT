@@ -6,6 +6,7 @@ A longer game must not make the first start longer. Levels 1–1,000 are part of
 | --- | --- | --- |
 | Level sheets, silhouettes, recipes, chapters, reviews, bonus stages, pop-up sets, pace, boss tuning | The budget, story and level files, listed in `dist/volume-source.mjs` | `dist/volume-N.json`, written by `make-worker.mjs` |
 | The rules of its boards | `dist/millroom.mjs` and so on | Fetched together with the volume, see `RULES` in `dist/volumes.mjs` |
+| The drawings and scenes of 1,001–2,000 | `dist/benefits-boards.mjs`, `dist/later-scenes.mjs` | The same way, with volume 2 |
 | The scenery of its pop-ups | `dist/mill-scenes.mjs` and so on | Fetched when a pop-up is in sight, see `SCENERY` |
 
 Titles, the number of levels and the number of chapters are small and are there from the start, in `dist/volume-index.mjs`.

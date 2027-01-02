@@ -1,5 +1,7 @@
 # Employee Benefits · Cases 1,001–2,000
 
+> These levels were dealt again to the schedule in [arrivals](arrivals.md). The plan and the boards are in [1,001–3,000](plan-1001-3000.md), and the results of 200 plays per level go into [learning-curve.csv](learning-curve.csv). Everything below describes the boards before that. Saves that hold one of them play it to the end, and it still counts as a source: `drawClassic` and the volumes deal those boards first, so that the new ones never repeat them.
+
 These cases were retuned for closer finishes. The simulation won 160,235 of 200,000 attempts (80.1%), down from 89.9%. An attempt took 16 turns on average. The median modeled duration was 71.8 seconds and the 90th percentile was 108.6 seconds.
 
 | Cases | First rule | Wins in 50,000 | Win rate | Median seconds |

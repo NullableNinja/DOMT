@@ -4,7 +4,10 @@ const p=(fill,d,extra='')=>'<path fill="'+fill+'" d="M'+d+'Z" '+extra+'/>';
 const all=(...cuts)=>cuts.map(([c,d])=>p(c,d)).join('');
 const dot=(x,y,r,c)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/>';
 const ink='#2e1d2f',TEAR='0 46 10 52 22 44 34 53 46 45 58 54 70 46 82 54 94 45 106 53 118 45 130 54 142 46 154 53 160 47';
-const fox='<g transform="translate(80 118)">'+p('#fff2d4','-33 -33 33 -35 35 33 -34 34')+p('#e3c993','-34 34 35 33 34 38 -33 39')+all(['#e5672c','-24 -12 -18 -27 -8 -17 8 -17 18 -27 24 -12 14 8 0 20 -14 8'],['#ff8a3c','-24 -12 -18 -27 -8 -17 0 -17 0 20 -14 8'],['#fff8ea','-18 -2 -6 2 0 12 6 2 18 -2 8 12 0 20 -8 12'],[ink,'-4 11 4 11 0 17'])+dot(-9,-4,2.8,ink)+dot(9,-4,2.8,ink)+'</g>';
+const face=all(['#e5672c','-24 -12 -18 -27 -8 -17 8 -17 18 -27 24 -12 14 8 0 20 -14 8'],['#ff8a3c','-24 -12 -18 -27 -8 -17 0 -17 0 20 -14 8'],['#fff8ea','-18 -2 -6 2 0 12 6 2 18 -2 8 12 0 20 -8 12'],[ink,'-4 11 4 11 0 17'])+dot(-9,-4,2.8,ink)+dot(9,-4,2.8,ink);
+const fox='<g transform="translate(80 118)">'+p('#fff2d4','-33 -33 33 -35 35 33 -34 34')+p('#e3c993','-34 34 35 33 34 38 -33 39')+face+'</g>';
+// Pip, folded, on the back of every card.
+export const backArt=()=>'<svg viewBox="-40 -40 80 80" aria-hidden="true" focusable="false"><circle r="37" fill="#2e1d2f"/><circle r="34" fill="#fff2d4"/><g transform="translate(0 2)">'+face+'</g></svg>';
 // Two parts, so the top can come off.
 export const packArt=()=>'<svg class="cp-env" viewBox="-8 -8 176 216" aria-hidden="true" focusable="false"><g class="cp-body" stroke-linejoin="round">'+
  '<path d="M'+TEAR+' 158 200 2 200Z" fill="'+ink+'" stroke="'+ink+'" stroke-width="7"/>'+p('#c98d42',TEAR+' 158 200 2 200')+p('#e0a95c',TEAR.split(' ').slice(0,20).join(' ')+' 92 200 2 200')+

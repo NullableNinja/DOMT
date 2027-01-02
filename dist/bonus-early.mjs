@@ -79,7 +79,26 @@ export const EARLY={
  95:{desc:'The stand is dark. Use the cranes on hard-to-reach lamps.',recipe:'first'},
  96:{desc:'Time turns the board. Clear the handle with the vertical rocket and put out the two scorch marks.',props:'scorch32 scorch36 foil64 foil84'},
  98:{desc:'Open all three letters before the alarm rings. Memos refund one move each.',props:'envelope12 envelope16 memo42 memo46 envelope64'},
- 99:{desc:'Use the gates to reach the other side of the dial. Three pieces are glued in place.',props:'glue14 glue42 glue74'}
+ 99:{desc:'Use the gates to reach the other side of the dial. Three pieces are glued in place.',props:'glue14 glue42 glue74'},
+ // From here on each world has its own extra on the picnic blanket, always one it has taught.
+ 104:{desc:'Somebody is missing on the list. Clear the two stacks of paperwork and collect leaves.',recipe:'first',props:'paperwork32 paperwork36'},
+ 105:{desc:'Cut the stitches and open both letters for the very first employee.',props:'envelope34 envelope54'},
+ 109:{desc:'Cut the stitches and keep the scorch away from the exit.',props:'scorch34 scorch54'},
+ 113:{desc:'Cut the stitches and melt the ice. Sugar cubes look just like it.',props:'frost34 frost54 frost32 frost36'},
+ 117:{desc:'Cut the stitches and pop the soup bubbles.',props:'bubble34 bubble54 bubble52 bubble56'},
+ 121:{desc:'Cut the stitches and wipe up what the boots brought in.',props:'slime34 slime54'},
+ 130:{desc:'Cut the stitches and cash both pay stubs. The change is exact.',props:'payroll34 payroll54'},
+ 134:{desc:'Cut the stitches and break the old attic cartons.',props:'corrugated34 corrugated54'},
+ 138:{desc:'Cut the stitches and dry the puddles on the platform.',props:'ink34 ink54 ink52 ink56'},
+ 142:{desc:'Cut the stitches and clear the crates off the plank.',props:'crate34 crate54 crate32 crate36'},
+ 146:{desc:'Cut the stitches and untie both bows. Somebody is asleep.',props:'ribbon34 ribbon54'},
+ 155:{desc:'Cut the stitches and empty the flower boxes. Mind the sprouts.',props:'crate34 crate54 crate52 crate56'},
+ 159:{desc:'Cut the stitches and see what is in the parcels. Everybody brought something.',props:'cache34 cache54'},
+ 163:{desc:'Cut the stitches and put out the scorch before it finds the dry grass.',props:'scorch34 scorch54 scorch52'},
+ 167:{desc:'Cut the stitches and work through both piles. The list keeps growing.',props:'paperwork34 paperwork54'},
+ 171:{desc:'Cut the stitches and crack both safes. Each one pays a move.',props:'safe34 safe54'},
+ 180:{desc:'Cut the stitches and peel the laminate before it blows away.',props:'laminate34 laminate54'},
+ 184:{desc:'Cut the stitches and unpack the travel desk, drawer by drawer.',props:'cabinet34 cabinet54'}
 };
 const AT=['name','stamp','desc','motif','shape','recipe','moves','powers','props','collection'];
 export const fitted=(chapter,card)=>EARLY[chapter]?AT.map((k,i)=>EARLY[chapter][k]??card[i]):card;

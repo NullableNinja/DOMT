@@ -1,7 +1,11 @@
 /* Card packs: the cards, the opening, the top of the Collection and the slip on the map. */
 .cp-card{position:relative;display:flex;flex-direction:column;align-items:center;gap:calc(var(--cw)*.035);width:var(--cw,132px);height:calc(var(--cw,132px)*1.34);padding:calc(var(--cw)*.055);border-radius:calc(var(--cw)*.08);background:var(--sheet);box-shadow:0 0 0 2px var(--dye),0 4px 0 2px var(--edge),0 10px 16px #0e071359;color:var(--dye);text-align:center}
 .cp-card .cp-art{flex:1;min-height:0;width:100%;border-radius:calc(var(--cw)*.05);background:linear-gradient(#ffffff2e,#ffffff00 46%),var(--cp)}
-.cp-card.s3{background:linear-gradient(135deg,#ffe79a,#ffc531 42%,#fff0ab 56%,#e59f1c)}
+/* Three stars: an edge of gold foil, bigger stars and light around it. */
+.cp-card.s3{overflow:hidden;background:conic-gradient(from 20deg,#fff6c8,#ffc531,#ff9f6b,#ffe79a,#fff6c8,#e59f1c,#ffd75e,#ffb0c8,#ffe79a,#ffc531,#fff6c8)}
+.cp-card.s3:not(.none){box-shadow:0 0 0 2px var(--dye),0 0 0 4px #ffe79a,0 5px 0 4px #b8741a,0 0 22px 5px #ffd75e99}.cp-card.s3 .cp-stars svg{width:calc(var(--cw)*.23);height:calc(var(--cw)*.23)}
+.cp-card.s3.none{background:linear-gradient(135deg,#e9d9a4,#cfae5e)}
+.cp-card.s3>b{align-self:stretch;border-radius:calc(var(--cw)*.05);background:#fff8eae6}
 .cp-card>b{display:grid;place-items:center;min-height:calc(var(--cw)*.27);font:800 calc(var(--cw)*.118)/1.08 var(--title-font);color:var(--dye)}
 .cp-stars{display:flex;justify-content:center;margin-top:calc(var(--cw)*-.13);position:relative;z-index:1}.cp-stars svg{width:calc(var(--cw)*.19);height:calc(var(--cw)*.19)}
 .cp-art{position:relative;display:grid;place-items:center;overflow:hidden}
@@ -12,11 +16,16 @@
 .cp-art>img{width:100%!important;height:100%!important;object-fit:cover}
 .cp-card .cp-art>*{max-height:100%}
 /* The circle of light keeps dark things apart from a dark card. */
-.cp-card .cp-art::before{content:'';position:absolute;inset:6% 4%;border-radius:50%;background:radial-gradient(#fff8eacc,#fff8ea00 68%)}
+.cp-card .cp-art::before{content:'';position:absolute;inset:5%;border-radius:50%;background:radial-gradient(#fff8eadb,#fff8ea00 69%)}
+/* One frame, one light and one dark edge for every drawing, whoever drew it. */
+.cp-card .cp-art::after{content:'';position:absolute;z-index:1;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 2px var(--dye),inset 0 0 0 calc(2px + var(--cw)*.022) #fff8ea8c;pointer-events:none}
+.cp-card .cp-art:is(.k-lost,.k-tr,.k-help,.k-cut)>*{filter:drop-shadow(1.3px 0 0 var(--dye)) drop-shadow(-1.3px 0 0 var(--dye)) drop-shadow(0 1.3px 0 var(--dye)) drop-shadow(0 -1.3px 0 var(--dye))}
+.cp-card .cp-art:is(.k-lost,.k-tr,.k-help)>*{width:68%!important;height:68%!important}.cp-card .cp-art.k-cut>.cp-cut{width:74%!important;height:74%!important}.cp-card .cp-art.k-cup>*{width:66%!important;height:66%!important}.cp-card .cp-art>.guide-art{width:76%!important;height:76%!important}
 .cp-card.none{background:var(--sheet2);box-shadow:0 0 0 2px #6b4a5799,0 3px 0 2px var(--edge)}
 .cp-card.none .cp-art{background:#8d7a93}.cp-card.none .cp-art>*{filter:brightness(0) opacity(.42)}.cp-card.none .cp-art::before{display:none}
 /* ---- The opening ---- */
-#modal:has(.cp-open){background:radial-gradient(circle at 50% 46%,#5a3550f2,#1a1120f5 70%)}
+#modal:has(.cp-open){background:#1a1120;overflow:hidden auto}
+.cp-open::before{content:'';position:fixed;z-index:-1;left:50%;top:46%;width:240vmax;height:240vmax;margin:-120vmax;background:radial-gradient(circle,#fff8ea3d,#fff8ea00 17%,#12081a00 24%,#12081a8c 46%),repeating-conic-gradient(color-mix(in srgb,var(--ray) 90%,#fff8ea) 0 7.5deg,var(--ray) 7.5deg 15deg)}
 #modal .dialog.cp-dialog{width:min(100%,430px)}
 .cp-open{--h:calc(100svh/var(--z,1));--v:calc(1vw/var(--z,1));--cw:min(146px,39*var(--v),calc((var(--h) - 236px)/2.95));min-height:var(--h);align-content:center;justify-items:center;gap:10px;touch-action:manipulation;cursor:pointer}
 .cp-open>.dk-tab{justify-self:center;margin:0;text-align:center}
@@ -29,8 +38,13 @@
 .cp-open:not([data-pack=closed]) .cp-pack{pointer-events:none;outline:0!important}#modal .cp-pack:focus-visible{outline-width:2px;border-radius:20px}
 .cp-open[data-pack=closed] .cp-hand{display:none}.cp-open[data-pack=done]{cursor:auto}
 .cp-slot{position:relative}.cp-turn{position:relative;transform-style:preserve-3d}
-.cp-back{position:absolute;inset:0;border-radius:calc(var(--cw)*.08);background:repeating-linear-gradient(45deg,#d8343c 0 9px,#c22a33 9px 18px);box-shadow:0 0 0 2px var(--dye),inset 0 0 0 7px #fff2d4;backface-visibility:hidden;transform:rotateY(180deg)}
-.cp-turn .cp-card{backface-visibility:hidden}
+.cp-back{position:absolute;inset:0;border-radius:calc(var(--cw)*.08);display:grid;place-items:center;background:repeating-linear-gradient(45deg,#d8343c 0 9px,#c22a33 9px 18px);box-shadow:0 0 0 2px var(--dye),inset 0 0 0 7px #fff2d4;backface-visibility:hidden;transform:rotateY(180deg)}
+.cp-turn .cp-card{backface-visibility:hidden}.cp-back svg{width:58%;height:auto}.cp-turn{display:block}
+#modal .cp-slot{display:block;margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer}
+/* The funny line, over the lower half of a card that was tapped. */
+.cp-line{position:absolute;z-index:2;left:4%;right:4%;bottom:3.5%;min-height:52%;display:none;place-items:center;padding:8px 7px;border-radius:calc(var(--cw)*.05);background:#fff8ea;color:var(--dye);font:800 calc(var(--cw)*.106)/1.2 var(--copy-font);box-shadow:0 0 0 2px var(--dye)}
+.cp-slot.told .cp-line{display:grid}.cp-slot.told .cp-card{filter:none!important}
+.cp-bitsfall{position:absolute!important;left:12%;right:12%;top:24%;height:0;opacity:0}.cp-bitsfall i{position:absolute;width:13px;height:9px;clip-path:polygon(0 20%,60% 0,100% 55%,42% 100%)}
 .cp-slot em{position:absolute;z-index:2;right:-9px;top:-10px;font-style:normal;font-weight:800;line-height:1}
 .cp-new{padding:8px 10px 5px;border-radius:7px;background:var(--red);color:#fff;font-family:var(--title-font);font-size:17px;box-shadow:0 0 0 2px var(--dye),0 3px 0 2px var(--redd);transform:rotate(9deg)}
 .cp-plus{display:flex;align-items:center;gap:3px;padding:4px 9px 3px 5px;border-radius:17px;background:#fff8ea;color:var(--dye);font-family:var(--title-font);font-size:17px;box-shadow:0 0 0 2px var(--dye)}
@@ -43,26 +57,33 @@
  .cp-open:not(.calm)[data-pack=closed] .cp-pack{animation:cp-drop .36s cubic-bezier(.2,1.2,.4,1) backwards}
  .cp-open:not(.calm)[data-pack=closed] .cp-env{animation:cp-nudge 1.9s .7s ease-in-out infinite}
  .cp-open:not(.calm)[data-pack=closed] .cp-tap{animation:cp-tap 1.3s ease-in-out infinite alternate}
- .cp-open:not(.calm)[data-pack=open] .cp-top{animation:cp-rip .38s cubic-bezier(.4,0,.8,.6) forwards;transform-box:fill-box;transform-origin:100% 100%}
+ .cp-open:not(.calm)[data-pack=open] .cp-top{animation:cp-rip .8s cubic-bezier(.45,0,.75,.7) forwards;transform-box:fill-box;transform-origin:100% 100%}
  .cp-open:not(.calm)[data-pack=open] .cp-body{animation:cp-empty .3s .3s ease-in forwards}
  .cp-open:not(.calm)[data-pack=open] .cp-slot{perspective:700px;animation:cp-out .3s calc(.26s + var(--i)*.03s) cubic-bezier(.2,.9,.3,1) backwards}
  .cp-open:not(.calm)[data-pack=open] .cp-turn{animation:cp-turn .26s calc(.62s + var(--i)*.23s) ease-in-out backwards}
  .cp-open:not(.calm)[data-pack=open] .cp-new{animation:cp-stamp .2s calc(.84s + var(--i)*.23s) cubic-bezier(.3,1.4,.5,1) backwards}
  .cp-open:not(.calm)[data-pack=open] .cp-plus{animation:cp-stamp .24s 1.58s cubic-bezier(.3,1.4,.5,1) backwards}
  .cp-open:not(.calm)[data-pack=open] .double .cp-card{animation:cp-dull .3s 1.55s backwards}
+ .cp-open:not(.calm)::before{animation:cp-rays 90s linear infinite}
+ .cp-open:not(.calm)[data-pack=open] .cp-bitsfall{opacity:1}.cp-open:not(.calm)[data-pack=open] .cp-bitsfall i{animation:cp-fall .95s var(--d) cubic-bezier(.3,.1,.7,1) both}
+ .cp-open:not(.calm) .rare .cp-card::after{content:'';position:absolute;z-index:3;inset:-20%;background:linear-gradient(115deg,#fff0 42%,#fffffff2 50%,#fff0 58%);transform:translateX(-120%);animation:cp-glint .62s calc(.84s + var(--i)*.23s) ease-in-out both;pointer-events:none}
  .cp-slip:not(.calm){animation:cp-slip .42s cubic-bezier(.2,1.25,.4,1) backwards}
 }
 .cp-open[data-pack=done] .cp-pack,.cp-open.calm:not([data-pack=closed]) .cp-pack{visibility:hidden}
 @keyframes cp-drop{0%{transform:translateY(-75vh) rotate(-14deg)}}
 @keyframes cp-nudge{0%,62%,100%{transform:none}70%{transform:rotate(-3deg) scale(1.02)}78%{transform:rotate(3deg) scale(1.02)}86%{transform:rotate(-2deg)}}
 @keyframes cp-tap{0%{opacity:.72}}
-@keyframes cp-rip{30%{transform:translate(4px,-8px) rotate(5deg)}100%{transform:translate(60%,-70px) rotate(48deg);opacity:0}}
+@keyframes cp-rip{34%{transform:translate(6px,-12px) rotate(9deg);opacity:1}100%{transform:translate(46%,330px) rotate(96deg);opacity:.2}}
+@keyframes cp-fall{0%{opacity:1;transform:translateY(-6px)}80%{opacity:1}100%{opacity:0;transform:translate(14px,360px) rotate(var(--r))}}
+@keyframes cp-glint{100%{transform:translateX(120%)}}
+@keyframes cp-rays{100%{transform:rotate(360deg)}}
 @keyframes cp-empty{100%{transform:translateY(40px) scale(.9);opacity:0}}
 @keyframes cp-out{0%{opacity:0;transform:translateY(40px) scale(.45)}}
 @keyframes cp-turn{0%{transform:rotateY(180deg)}60%{transform:rotateY(30deg) scale(1.05)}}
 @keyframes cp-stamp{0%{opacity:0;transform:scale(2.1) rotate(-12deg)}}
 @keyframes cp-dull{0%{filter:none}}
 @keyframes cp-slip{0%{transform:translateY(-130%)}}
+@media(min-width:390px) and (min-height:700px) and (max-aspect-ratio:1/1){.cp-open{--cw:min(174px,43.5*var(--v),calc((var(--h) - 236px)/2.95));padding-inline:8px}.cp-hand{gap:16px 13px}#modal .cp-pack{width:calc(var(--cw)*1.8)}}
 @media(max-height:640px) and (max-aspect-ratio:1/1){.cp-open{gap:6px;--cw:min(132px,39*var(--v),calc((var(--h) - 214px)/2.9))}#modal .cp-open h2{font-size:24px}.cp-foot{gap:6px;min-height:94px}#modal .cp-tap{font-size:17px}#modal .dk-dialog .cp-go .dk-go,#modal .cp-go .dk-plain{min-height:54px}}
 @media(min-aspect-ratio:1/1) and (max-height:560px){
  #modal .dialog.cp-dialog{width:min(100%,720px)}

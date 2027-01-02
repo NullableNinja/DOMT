@@ -12,7 +12,7 @@ Forty cards about the office, in eight sets of five. A pack holds four. Playing 
 
 | Question | Answer |
 | --- | --- |
-| When does it start? | At the first quiet moment from level 28: on the map or between two levels. Coworkers arrive at 22 and introductions keep six levels apart, so 20 was not free. Later introductions keep their distance from it too |
+| When does it start? | At the first quiet moment from level 28: on the map or between two levels. After an update never before the first level, and it counts as that visit's one piece of news (`visit.mjs`). Coworkers arrive at 22 and introductions keep six levels apart, so 20 was not free. Later introductions keep their distance from it too |
 | What earns a pack? | A new boss with its finished picture (one moment, so one pack). Every 50th level: one more. Rank 8 of the week, which finishes the story. Rank 24, the last one |
 | Why rank 8 as well? | About 146 boards in a week lead to rank 24. A regular player would never get a pack from the week |
 | What about bosses beaten before? | They pay nothing, so nobody is flooded with packs |
@@ -43,7 +43,7 @@ It assumes every pack is opened and the scraps are saved for the dearest missing
 - **News queue:** if that place is taken, a slip falls in once a visit, only on the map.
 - **The finished picture** says "Card pack" beside what else the boss brought.
 
-Apart from the welcome, a pack opens only when the player taps it. So it never comes between a win and the next level. The cards are saved before the paper moves. The opening takes 1.9 seconds after the tap. Any tap or key ends it. In calm mode the cards are simply there.
+Apart from the welcome, a pack opens only when the player taps it. So it never comes between a win and the next level. The cards are saved before the paper moves. The opening takes 1.9 seconds after the tap. Any tap or key ends it. Three-star cards turn last, with a foil edge and one glint. A tap on an open card shows its funny line; in the Collection the line stands beside the card. In calm mode the cards are simply there and the sun rays stand still.
 
 ## The save
 

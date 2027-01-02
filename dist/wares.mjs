@@ -1,5 +1,6 @@
 // Shelves of things to keep: papers, outfits, effects, parties, treasures, upgrades and the months.
 // Markup only; spend.mjs holds the rules and looks.mjs plays the moving previews.
+import {comma} from './numbers.mjs';
 import {PAPERS,OUTFITS,GOODS,MONTHS,SHELVES,STARTING,findGood,floorPrice} from './catalog.mjs';
 import {owns,using,onSale,monthNow,floors,goalOf,treasuresOut} from './spend.mjs';
 import {pipIn,wears} from './staffbenefits.mjs';
@@ -7,7 +8,7 @@ import {gem,obstacleMarkup} from './art.mjs';
 import {coinArt} from './cashart.mjs';
 import {pageHead} from './sheets.mjs';
 import {treasureArt,helperArt} from './treasures.mjs';
-export const fmt=n=>n.toLocaleString('en-US');
+export const fmt=comma;
 // Real pieces and obstacles on the real paper, so the sample is honest.
 const PIECES=[[0],[1],[2],[3],[4],[5],[0,'row'],[1],[4,'prism'],[2],[5],[3,'bomb']],SHOWN={1:'ink',7:'frost',9:'staple'};
 export const paperSample=id=>'<span class="pp-sample" data-sheet="'+id+'" aria-hidden="true"><span class="pp-board">'+PIECES.map(([c,p],i)=>'<span class="dk-mini cell'+(p?' pp-power':'')+'"><span class="piece">'+gem(c,p)+'</span>'+(SHOWN[i]?obstacleMarkup({boss:null,turn:0},0,{type:SHOWN[i],hp:1,goal:true},false):'')+'</span>').join('')+'</span></span>';

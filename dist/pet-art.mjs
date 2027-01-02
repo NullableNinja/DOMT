@@ -9,11 +9,13 @@ const keyOf=(id,look)=>id+'-'+look[0]+'-'+look[1];
 
 /* ---- Recolouring. One look at a time, and the last few stay in memory. ---- */
 const ready=new Map(),busy=new Map(),sources=new Map(),latest=new Map(),KEEP=14,STEP=64;
-const picture=f=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no('missing');i.src=f});
+// Unpacked before anybody draws with it, or the first drawing would have to wait for that.
+const breath=()=>new Promise(ok=>setTimeout(ok));
+const picture=f=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>i.decode?i.decode().then(()=>ok(i),()=>ok(i)):ok(i);i.onerror=()=>no('missing');i.src=f});
 function pixels(img,w,h){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0,w,h);return x.getImageData(0,0,w,h)}
 function source(id){
  if(!sources.has(id)){
-  const job=Promise.all([picture(src(id)),picture(src(id,'-parts'))]).then(([a,b])=>{const w=a.naturalWidth,h=a.naturalHeight;return {px:pixels(a,w,h),parts:pixels(b,w,h),w,h}});
+  const job=Promise.all([picture(src(id)),picture(src(id,'-parts'))]).then(async([a,b])=>{const w=a.naturalWidth,h=a.naturalHeight,px=pixels(a,w,h);await breath();return {px,parts:pixels(b,w,h),w,h}});
   job.catch(()=>sources.delete(id));sources.set(id,job);
   while(sources.size>2)sources.delete(sources.keys().next().value);
  }
@@ -24,15 +26,22 @@ function show(key,url){for(const el of document.querySelectorAll('.pet[data-key=
 // they need no download and no turn.
 const TINY=80,small=new Map();let strips;
 const own=f=>globalThis.window?.DOMTFiles?.(f)||f;
-async function sketch(id,look,key){
+let sketches=Promise.resolve();
+function sketch(id,look,key){
  if(small.has(key)||typeof document==='undefined')return;
- small.set(key,'');
+ small.set(key,'');look=[...look];
+ // One after the other and in small steps, so the page they belong to is there first.
+ sketches=sketches.then(breath).then(()=>draw(id,look,key));
+}
+async function draw(id,look,key){
  try{
   const sheets=await (strips??=Promise.all([picture(own('petlets.webp')),picture(own('petlets-parts.webp'))]));
   const c=document.createElement('canvas'),x=c.getContext('2d',{willReadFrequently:true}),at=-TINY*Object.keys(SHEETS).indexOf(id);c.width=c.height=TINY;
   const [px,parts]=sheets.map(img=>{x.clearRect(0,0,TINY,TINY);x.drawImage(img,at,0);return x.getImageData(0,0,TINY,TINY).data});
   const wide=d=>{const out=new Uint8ClampedArray(TINY*TINY*24);for(let y=0;y<TINY;y++)out.set(d.subarray(y*TINY*4,(y+1)*TINY*4),y*TINY*12);return out};
-  const big=recolour(wide(px),wide(parts),TINY*3,TINY*2,SHEETS[id],look[0],look[1],undefined,0,TINY,TINY),out=x.createImageData(TINY,TINY);
+  await breath();
+  const from=wide(px),by=wide(parts),big=new Uint8ClampedArray(from.length),out=x.createImageData(TINY,TINY);
+  for(let y=0;y<TINY;y+=TINY/2){recolour(from,by,TINY*3,TINY*2,SHEETS[id],look[0],look[1],big,y,y+TINY/2,TINY);await breath()}
   for(let y=0;y<TINY;y++)out.data.set(big.subarray(y*TINY*12,y*TINY*12+TINY*4),y*TINY*4);
   x.putImageData(out,0,0);small.set(key,c.toDataURL());
   for(const el of document.querySelectorAll('.pet[data-pet="'+id+'"]:not(.on)'))if(el.dataset.key.startsWith(key))el.style.setProperty('--small','url("'+small.get(key)+'")');
@@ -46,7 +55,7 @@ async function paint(id,look,key,one){
  try{
   const {px,parts,w,h}=await source(id),c=document.createElement('canvas'),W=one?w/3:w,H=one?h/2:h;c.width=W;c.height=H;
   const x=c.getContext('2d'),out=x.createImageData(w,h);
-  for(let y=0;y<H;y+=STEP){recolour(px.data,parts.data,w,h,SHEETS[id],look[0],look[1],out.data,y,Math.min(H,y+STEP),W);await new Promise(ok=>setTimeout(ok))}
+  for(let y=0;y<H;y+=STEP){recolour(px.data,parts.data,w,h,SHEETS[id],look[0],look[1],out.data,y,Math.min(H,y+STEP),W);await breath()}
   x.putImageData(out,0,0);
   const blob=await new Promise(ok=>c.toBlob(ok));ready.set(key,URL.createObjectURL(blob));
  }catch(e){
