@@ -357,11 +357,11 @@ html[data-theme] .toast{box-shadow:0 4px 0 #cdb787,0 0 0 var(--ink-w) var(--ink-
 .tf-tag{box-shadow:0 2px 0 #7d1716,0 0 0 var(--ink-w) var(--ink-line),0 2px 0 var(--ink-w) var(--ink-line)}
 #app .dk #boardNote .board-info{box-shadow:none}
 #app .dk .board .cell:focus-visible{box-shadow:0 0 0 5px #1a1120}
-.cell>.bm{box-shadow:0 0 0 2px #ffd23f,0 0 14px 3px #ffd23f99,inset 0 0 12px #ffd23f80}
-.bm-drop{box-shadow:0 0 0 1px #2a1422}
-.bm-strip{box-shadow:0 0 0 1px #2a1422,0 3px 3px #1a0c1a80}
-.bm-note{box-shadow:0 3px 0 #96202d,0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line),0 7px 12px #0e071380}
-.bm-note.good{box-shadow:0 3px 0 #b8741a,0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line),0 7px 12px #0e071380}
+.cell>.aimed{box-shadow:0 0 0 2px #ffd23f,0 0 14px 3px #ffd23f99,inset 0 0 12px #ffd23f80}
+.aim-drop{box-shadow:0 0 0 1px #2a1422}
+.aim-strip{box-shadow:0 0 0 1px #2a1422,0 3px 3px #1a0c1a80}
+.aim-note{box-shadow:0 3px 0 #96202d,0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line),0 7px 12px #0e071380}
+.aim-note.good{box-shadow:0 3px 0 #b8741a,0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line),0 7px 12px #0e071380}
 #app .fg-chip{box-shadow:0 3px 0 var(--keyd),0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line),inset 0 0 0 2px var(--keyline)}
 html[data-theme=light] #app .fg-chip{box-shadow:0 3px 0 #c9ac7d,0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line)}
 .fg-big{box-shadow:0 0 0 5px #4aa3ee,0 5px 0 5px #123f78,0 0 0 calc(var(--ink-w) + 5px) var(--ink-line),0 5px 0 calc(var(--ink-w) + 5px) var(--ink-line)}

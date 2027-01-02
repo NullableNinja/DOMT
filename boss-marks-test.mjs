@@ -105,7 +105,7 @@ for(const level of campaign){
 {const s=marked(10);assert.match(countdown(s,1),/^Crates in 1 move\. Block them!$/);assert.match(attackText(s),/1 move/);
  const i=s.aims[0].i,card=bossCard({s,level:'',boss:BOSSES[0],art:'',attack:bossLine(s),goals:[],goalArt:()=>'',room:''});
  assert.equal(card.split('Every match hurts him').length,2);
- assert.match(markArt(s,i),/bm fall/);assert.equal(markArt(s,i===0?1:0),'');assert.match(markLabel(s,i),/Crate lands here/);assert.match(marksSpoken(s,[],()=>'row 1 column 1'),/Marked for the next strike/);
+ assert.match(markArt(s,i),/aimed fall/);assert.equal(markArt(s,i===0?1:0),'');assert.match(markLabel(s,i),/A crate lands here/);assert.match(marksSpoken(s,[],()=>'row 1 column 1'),/Marked for the next strike/);
  assert.equal(firstMark(s,{marks:true}),null);assert.equal(firstMark(s,{}),Math.min(...s.aims.map(a=>a.i)));
  assert.equal(markRow(s,i).name,'Marked space');assert.match(markRow(s,i).text,/lands here after your next move/);assert.equal(markRow(s,i===0?1:0),null);assert.equal(spaceRows({seen:{},highest:10},s,i)[0].name,'Marked space');
  s.aims.forEach(a=>a.blocked=true);assert.match(countdown(s,1),/All blocked/);assert.equal(markArt(s,i),'')}

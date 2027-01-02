@@ -9,9 +9,12 @@
 import {readFileSync,existsSync,mkdirSync,openSync,writeSync} from 'node:fs';
 import {Worker,isMainThread,parentPort} from 'node:worker_threads';
 import {availableParallelism} from 'node:os';
+import {aim} from './skill.mjs';
+import {COMP} from '../dist/office.mjs';
 const HERE=new URL('.',import.meta.url),OUT=new URL('out/',HERE),LEN=50;
 const FROM=[61,101,301,701,1501,2901,3501],scale=+(process.env.SCALE||1);
-const UNLOCK=[0,10,20,30,40,60,50,70,80,100,110,120,150,160,170,200,210,220,250,130,140,90,290,300];
+// Everybody is measured from the first stretch after they join.
+const UNLOCK=COMP.map(c=>c.unlock);
 const each=(names,from,runs,extra)=>names.flatMap(staff=>from.filter(f=>UNLOCK[staff]<f).flatMap(f=>
  Array.from({length:runs*scale},(_,run)=>({staff,from:f,run,...extra}))));
 const everyone=UNLOCK.map((_,i)=>i);
@@ -38,36 +41,6 @@ async function game(old){
  for(const f of ['dist/engine.mjs','dist/progress.mjs','dist/benefits.mjs','dist/overtime.mjs','dist/schedule.mjs','dist/tough.mjs','dist/ladder.mjs','play-policy.mjs'])Object.assign(g,await import(R+f));
  if(!old){for(const f of ['crew','cocoa','bring'])Object.assign(g,await import(R+'dist/'+f+'.mjs').catch(()=>({})))}
  return games[+!!old]=g;
-}
-const wants=(s,c)=>s.goals.some(g=>g.kind==='color'&&g.c===c&&g.done<g.total);
-function worth(s,i){
- if(i<0||!s.mask[i])return 0;const o=s.obstacles[i],t=s.tiles[i];
- let v=.25+(o?.type==='permit'?9:o?.goal?4.5:o?1:0);
- if(t){if(wants(s,t.c))v+=1.65;if(t.p)v+=3;if(s.boss!==null)v+=.6}
- if(s.patches&&!s.patches[i])v+=1;
- for(const e of s.seams||[])if(e.hp>0&&(e.a===i||e.b===i))v+=2;
- return v;
-}
-// Where a player would use the skill, from what is on the board only.
-function aim(G,s,tool){
- let best=-1,at=-1;
- for(let i=0;i<s.tiles.length;i++){
-  const t=s.tiles[i];let v=0;if(!s.mask[i])continue;
-  if(['cut','cross','prism'].includes(tool)){
-   if(!t||t.cargo||t.c<0)continue;
-   if(tool==='cut')v=worth(s,i);
-   else if(tool==='cross')for(let k=0;k<s.n;k++)v+=worth(s,i-i%s.n+k)+worth(s,i%s.n+k*s.n);
-   else s.tiles.forEach((x,j)=>{if(x?.c===t.c)v+=worth(s,j)});
-  }else{
-   const cells=G.skillCells(s,tool,i);if(!cells.length)continue;
-   if(tool==='paint'){if(cells.length<3)continue;v=5+cells.length*((wants(s,t.c)?1.9:.3)+(s.boss!==null?.6:0));for(const j of new Set(cells.flatMap(j=>[j,...G.neighbors(s,j)])))if(s.obstacles[j])v+=worth(s,j)*.8}
-   else if(tool==='pair'){if(cells.length<2)continue;v=6;for(const j of cells)for(const k of [j,...G.neighbors(s,j)])v+=worth(s,k)}
-   else if(tool==='planes'||tool==='pause')v=10;
-   else for(const j of cells)v+=worth(s,j);
-  }
-  if(v>best){best=v;at=i}
- }
- return at;
 }
 // usual: the seeded, fallible player the boards are measured with. weak: the same, with every third
 // move random. random: any legal swap. careful: tries each swap on a copy with other refills and
@@ -148,7 +121,7 @@ function sum(list){
 }
 const line=(name,x)=>name.padEnd(34)+String(x.n).padStart(6)+' '+[x.first,x.tough,x.boss,x.close,x.three].map(show).join('  ')+'  '+String(x.p90).padStart(3)+String(x.stuck).padStart(6);
 async function read(){
- const {COMP}=await import('../dist/office.mjs'),all=Object.keys(SETS).flatMap(set=>[...rows(set).values()].flatMap(m=>[...m.values()].map(r=>{const [name,bot,staff,from]=r.id.split('|');return {...r,name,bot,staff:+staff,from:+from}})));
+ const all=Object.keys(SETS).flatMap(set=>[...rows(set).values()].flatMap(m=>[...m.values()].map(r=>{const [name,bot,staff,from]=r.id.split('|');return {...r,name,bot,staff:+staff,from:+from}})));
  const head='\n'+''.padEnd(34)+'levels  first  tough   boss  close  in 3   90% stuck',group=(list,key)=>Map.groupBy(list,key);
  const checks=[],check=(name,x,lo,hi)=>checks.push((x>=lo&&x<=hi?'pass ':'MISS ')+name+': '+show(x).trim()+' (wanted '+lo+' to '+hi+')');
  for(const [who,list] of group(all,r=>r.name+' · '+r.bot)){

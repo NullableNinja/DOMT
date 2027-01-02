@@ -10,28 +10,41 @@
 // "Before" is played here too, on the same sheet with unmarked strikes, so nothing goes stale.
 import {Worker,isMainThread,parentPort} from 'node:worker_threads';
 import {readFileSync,writeFileSync} from 'node:fs';
-import {makeLevel,move,copy,BOSSES} from './dist/engine.mjs';
-import {styleOf} from './dist/boss-aim.mjs';
+import {makeLevel,move,copy,skillCells,neighbors,BOSSES} from './dist/engine.mjs';
+import {styleOf,openMarks} from './dist/boss-aim.mjs';
+import {COMP} from './dist/office.mjs';
+import {HELP,skillOf,ready,useSkill,chargeUp} from './dist/crew.mjs';
+import {SCHEDULE} from './dist/schedule.mjs';
+import {aim} from './sim/skill.mjs';
 import {bossTune} from './dist/boss-budgets.mjs';
 import {policy,actionTime} from './play-policy.mjs';
 import {PACE} from './dist/pace.mjs';
 import {writePace} from './report-pace.mjs';
 
-const START=2;// Pip's two moves, as in every other benchmark.
+const START=HELP.moves;
+// The usual player of sim/measure.mjs: two extra moves, and a coworker's skill used once, as soon as it is
+// ready. Plays take turns with everybody hired by then. Before the staff room opens there is no skill.
+const STAFF=SCHEDULE.find(f=>f.id==='staff').at,crewAt=level=>level<STAFF?[]:COMP.filter(c=>c.sprite===0||c.unlock<level).map(c=>c.sprite);
 // kind: before (unmarked strikes, untuned), block or ignore.
 function play({level,kind,tune,runs,from=0}){
- const b=makeLevel(level,0,{tune:kind==='before'?false:tune});
+ const b=makeLevel(level,0,{tune:kind==='before'?false:tune}),crew=crewAt(level);
  if(kind==='before')delete b.aims;
  b.moves+=START;b.initialMoves=b.moves;
  const out={wins:0,turns:0,seconds:[],left:[],marks:0,blocked:0};
  for(let k=from;k<from+runs;k++){
-  const s=copy(b),bot=policy(Math.imul(2654435761,k+10001)^Math.imul(374761393,level),{blocks:kind==='block'});
+  const s=Object.assign(copy(b),{partner:crew.length?crew[k%crew.length]:0,charge:0,uses:0,once:true}),bot=policy(Math.imul(2654435761,k+10001)^Math.imul(374761393,level),{blocks:kind==='block'});
   let time=0;
   while(s.status==='playing'){
-   const m=bot.choose(s),marks=s.aims?.length||0;
-   time+=bot.wait(s,m);
-   const r=move(s,m.a,m.b,{record:false,measure:true,inPlace:true});
-   time+=actionTime(m,r);out.marks+=marks;
+   const marks=s.aims?.length||0;let m,r;
+   if(crew.length&&ready(s)){
+    const {tool}=skillOf(s),i=aim({skillCells,neighbors},s,tool,kind==='block'?openMarks(s).map(a=>a.i):[]);
+    if(i>=0){m={a:i,b:i};r=move(s,i,i,{booster:tool,record:false,measure:true,inPlace:true});if(r.valid)useSkill(s);else r=null}
+   }
+   if(!r){
+    m=bot.choose(s);r=move(s,m.a,m.b,{record:false,measure:true,inPlace:true});
+    chargeUp(s,r.frames.reduce((n,f)=>n+(f.kind==='clear'?f.indices.length:0),0));out.marks+=marks;
+   }
+   time+=bot.wait(s,m)+actionTime(m,r);
    for(const f of r.frames)for(const e of f.events||[])if(e.type==='block')out.blocked+=e.indices.length;
   }
   out.turns+=s.turn;out.seconds.push(time);
@@ -50,7 +63,7 @@ else{
  const ask=job=>new Promise(ok=>{queue.push({id:next++,job,ok});feed()});
  const mid=a=>a.length?a.slice().sort((x,y)=>x-y)[a.length>>1]:0,pct=x=>Math.round(x*1000)/10;
  // Early bosses stay friendly. Later ones stay where they were, inside the range meant for bosses.
- const aimFor=(level,before)=>level===10?.92:level<=40?.85:Math.min(.86,Math.max(.72,before));
+ const aimFor=(level,before)=>level===10?.92:level<=40?.86:Math.min(.86,Math.max(.76,before));
 
  if(report){
   const fresh=new Map();
@@ -94,7 +107,8 @@ else{
     const seen=[];
     const rate=async add=>{
      const two=await Promise.all(['block','ignore'].map(kind=>ask({level,kind,tune:[add,-fewer],runs:RUNS})));
-     const r=(two[0].wins+two[1].wins)/RUNS/2;seen.push([add,r]);return r;
+     // The first bosses also have to be kind to somebody who misses the idea.
+     const r=Math.min((two[0].wins+two[1].wins)/RUNS/2,level<=40?two[1].wins/RUNS+.11:1);seen.push([add,r]);return r;
     };
     // More health always means fewer wins, so close in from both sides, then read the answer off the line
     // through the nearest plays. One noisy round cannot decide it.
