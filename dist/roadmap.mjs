@@ -1,5 +1,5 @@
 import {CAMPAIGN_LENGTH} from './level-catalog.mjs';
-// The first twelve milestones are in the campaign. Future ideas are listed separately.
+// The first sixteen milestones and the mill are in the campaign. Future ideas are listed separately.
 // Every 250 cases reserve one unfamiliar rule, with a quiet teaching board.
 export const roadmap=[
  ['Paper fasteners',
@@ -17,16 +17,16 @@ export const roadmap=[
   ['Headline','Set the next letter with the size of your match. Three is small, four is a capital.'],
   ['Lantern','Match beside Smudge’s light and she walks to the matched space nearest the lamp.'],
   ['Letterpress','Gather four of one element on the plate. Swaps across its edge are always allowed.']],
- ['The bindery',
-  ['Perforation','Run a tear from one edge to a marked notch.'],
-  ['Spiral binding','Unwind the page one ring at a time.'],
-  ['Bookmark','Mark one row to protect it from the next refill.'],
-  ['Hard cover','Open two clasps before folding the center.']],
- ['Desk weather',
-  ['Paper boat','Move the boat along a growing ink stream.'],
-  ['Damp page','Dry a wet fold before trying to use it.'],
-  ['Draft strip','Aim a breeze through a single lane.'],
-  ['Desk lamp','Turn a paper dial to change the patch of light.']],
+ ['Night train',
+  ['Quiet cars','Tuck in every passenger. The car you just matched in sleeps for a move.'],
+  ['Points','The train stays on its track after a sideways match and changes tracks after an up-and-down one.'],
+  ['Timetable','The train stops on every third move. Only then can you load the platform.'],
+  ['Tunnel','Clear a dark space to learn how far away the lost thing is.']],
+ ['The mill',
+  ['Sluice','Every space you clear becomes a channel. Lead the water to the wheel.'],
+  ['Pulp','Push lumps together until there is enough for a sheet.'],
+  ['Rejects','Match four or more to approve a red-marked piece. Three sends it back.'],
+  ['High water','All three mill rules at once, and everything learned on the way there.']],
  ['The records annex',
   ['Index tabs','Collect one file from each marked column.'],
   ['Redaction','Expose a word by clearing the spaces under its bar.'],

@@ -14,6 +14,15 @@ const visited=(s,id)=>['tools','papers','outfits'].includes(id)||!!s.rewards?.vi
 // The dot on the coin button: a shelf has opened since the last look at the front page.
 export const unseen=s=>isOpen(s,'tools')&&openShelves(s).length>(s.rewards?.shelves||3);
 export function look(s){if(unseen(s))(s.rewards??={}).shelves=openShelves(s).length}
+// What coins are for, said once on the map: when they first buy Pip an outfit, and until the shop has been
+// looked at. It makes room for the punch clock. The mark is the one a shelf leaves when it is opened.
+const TOLD=[7,12];
+export function coinNews(s){
+ if(!isOpen(s,'tools')||s.highest<TOLD[0]||s.highest>TOLD[1]||s.rewards?.visited?.outfits||Object.keys(s.rewards||{}).some(k=>['papers','outfits'].includes(k)))return null;
+ const x=stockOf(s,'outfits').map(([,x])=>x).filter(x=>x.cost).sort((a,b)=>a.cost-b.cost)[0];
+ return x&&s.coins>=x.cost?x:null;
+}
+export function coinsTold(s){if(s.rewards?.visited?.outfits)return false;((s.rewards??={}).visited??={}).outfits=true;return true}
 // Opening a shelf takes its "New" tag away. Returns true when there is something to save.
 export function visit(s,id){
  if(visited(s,id)||!shelfOpen(s,id))return false;
@@ -21,11 +30,13 @@ export function visit(s,id){
 }
 // Everything still to buy on open shelves, cheapest first.
 const wanted=s=>openShelves(s).flatMap(x=>stockOf(s,x.id)).filter(([k,x])=>!owns(s,k,x.id)).sort((a,b)=>a[1].cost-b[1].cost);
+// What the player is saving for comes first. Otherwise the nicest thing they can pay for right now,
+// and only when there is none, the cheapest one to save for.
 function saving(s,draw){
- const goal=goalOf(s),near=wanted(s).find(([,x])=>x.cost>s.coins),[kind,x]=goal?[goal.kind,goal.x]:near||[];
+ const goal=goalOf(s),list=wanted(s),near=list.filter(([,x])=>x.cost<=s.coins).at(-1)||list[0],[kind,x]=goal?[goal.kind,goal.x]:near||[];
  if(!x)return '';
  const ready=s.coins>=x.cost;
- return '<button class="sh-card sf-goal'+(ready?' ready':'')+'" data-action="ware" data-kind="'+kind+'" data-id="'+x.id+'"><span><small>'+(ready?'You can get it now!':goal?'Saving for':'Next up')+'</small><b>'+x.name+'</b><span class="pp-bar"><i style="width:'+Math.min(100,s.coins/x.cost*100)+'%"></i></span></span><em>'+(ready?'Look':fmt(x.cost-s.coins)+' to go')+'</em></button>';
+ return '<button class="sh-card sf-goal'+(ready?' ready':'')+'" data-action="ware" data-kind="'+kind+'" data-id="'+x.id+'"><span><small>'+(goal?ready?'You can get it now!':'Saving for':'Next up')+'</small><b>'+x.name+'</b>'+(ready?price(x.cost):'<span class="pp-bar"><i style="width:'+Math.min(100,s.coins/x.cost*100)+'%"></i></span>')+'</span><em>'+(ready?'Look':fmt(x.cost-s.coins)+' to go')+'</em></button>';
 }
 // The picture on a shelf is the next thing to get there, or the one in use when it is all bought.
 function face(s,id,draw,icon){

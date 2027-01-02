@@ -1,8 +1,10 @@
 // Run with node theater-test.mjs. Use a minimal DOM fixture so the production
+import {CAMPAIGN} from './dist/level-catalog.mjs';
 // animation hooks can be exercised on an offline machine without a browser.
 import assert from 'node:assert/strict';
 import {stage,playStage,observeStages} from './dist/theater.mjs';
 import {COMP,REGIONS} from './dist/office.mjs';
+import {CHAPTERS} from './dist/progress.mjs';
 import {readFileSync} from 'node:fs';
 const actor=i=>{
  assert.ok(COMP[i]||i===24);
@@ -86,9 +88,10 @@ for(const [i,{node,html,covers,buttons,rewind,note}] of all.entries()){
    props.add(c.innerHTML);
  });
 }
-assert.equal(volumes.size,REGIONS.length/5);
-assert.equal(wins.size,REGIONS.length);
-assert.equal(props.size,REGIONS.length>300?28:20);
+// A volume that is still on the long file borrows its curtains.
+assert.equal(volumes.size,REGIONS.filter((_,i)=>i%5===0&&!CAMPAIGN[i*10].filed).length);
+assert.equal(wins.size,new Set(CHAPTERS.map(c=>c.intro)).size);
+assert.equal(props.size,REGIONS.length>500?45:REGIONS.length>400?37:REGIONS.length>300?28:20);
 // Offscreen pausing must not reset an open flap.
 const {node,buttons,covers}=all[0];
 document.querySelectorAll=()=>[node];

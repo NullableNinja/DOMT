@@ -3,6 +3,7 @@
 import {coinArt} from './cashart.mjs';
 import {gem} from './art.mjs';
 import {isKeepsake,keepsakeArt} from './keepsakes.mjs';
+import {isSeasonKeep,seasonKeepArt} from './season-art.mjs';
 const svg=(body,cls='')=>'<svg class="tr-art '+cls+'" viewBox="0 0 100 100" aria-hidden="true" focusable="false">'+body+'</svg>';
 const p=(fill,d,extra='')=>'<path fill="'+fill+'" d="M'+d+'Z" '+extra+'/>';
 const all=(...cuts)=>cuts.map(([c,d])=>p(c,d)).join('');
@@ -30,7 +31,7 @@ function tower(n){
  const top=94-h*shown;
  return svg(shadow+rows+line('50 '+top+'V'+(top-20),'#8a95a8',2.6)+p('#fff2d4','51 '+(top-20)+' 79 '+(top-18)+' 79 '+(top-4)+' 51 '+(top-6))+'<text x="65" y="'+(top-7.6)+'" text-anchor="middle" font-size="'+(n>999?8.5:n>99?10:11.5)+'" font-weight="900" fill="#2e1d2f" font-family="Nunito,sans-serif">'+n+'</text>');
 }
-export const treasureArt=(id,n=1)=>id==='tower'?tower(n):isKeepsake(id)?keepsakeArt(id):(ART[id]||ART.none)();
+export const treasureArt=(id,n=1)=>id==='tower'?tower(n):isKeepsake(id)?keepsakeArt(id):isSeasonKeep(id)?seasonKeepArt(id):(ART[id]||ART.none)();
 
 const HELP={
  row:()=>'<span class="tr-pair one" aria-hidden="true">'+gem(0,'row')+'</span>',
@@ -44,4 +45,4 @@ const HELP={
 export const helperArt=id=>HELP[id]?.()||'';
 export const coin=coinArt;
 // Stands in the newest storey of the map. Nothing when it is put away.
-export const deskTreasure=(id,n,note)=>id==='none'?'':'<button class="hm-treasure t-'+id+'" data-action="window" data-id="treasures" aria-label="'+note+', next to Pip. Change it in the shop">'+treasureArt(id,n)+'</button>';
+export const deskTreasure=(id,n,note,near=true)=>'<button class="hm-treasure t-'+id+'" data-action="window" data-id="treasures" aria-label="'+note+(near?', next to Pip':', on the map')+'. Change it in the shop">'+treasureArt(id,n)+'</button>';

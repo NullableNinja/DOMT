@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {SCENES,ACTS,sceneById,sceneOf,sceneToShow,metRedline,markScene,sceneKey,lastTime,sceneCard,epilogue,redlineFile,fileEntries,storySoFar} from './dist/redline-story.mjs';
+import {CAMPAIGN} from './dist/level-catalog.mjs';
 import {BOSSES} from './dist/office.mjs';
 import {makeLevel,CAMPAIGN_LENGTH} from './dist/engine.mjs';
 import {rivalBoard,rivalInfo,rivalResult} from './dist/rival.mjs';
@@ -11,8 +12,8 @@ import {init} from './dist/progress.mjs';
 
 // Every review through level 3,000, every race and every weekend roster has a scene.
 const levels=[];
-for(let n=10;n<=CAMPAIGN_LENGTH;n+=10)if(BOSSES[(n/10-1)%BOSSES.length].rival)levels.push(n);
-assert.equal(levels.length,CAMPAIGN_LENGTH*.03);
+for(let n=10;n<=CAMPAIGN_LENGTH;n+=10)if(BOSSES[(n/10-1)%BOSSES.length].rival&&!CAMPAIGN[n-1].filed)levels.push(n);
+assert.equal(levels.length,CAMPAIGN.filter(c=>!c.filed).length*.03);
 assert.deepEqual(SCENES.filter(x=>x.id[0]==='b').map(x=>x.level),levels);
 for(let id=1;id<=20;id++)assert.equal(sceneById('r'+id).level,rivalInfo(id).level);
 for(let w=0;w<12;w++)assert.ok(sceneOf({weekEvent:'revenge',weekId:w,weekStage:0}));
@@ -29,6 +30,7 @@ for(const x of SCENES){
  for(const text of [...x.before,...x.after].map(l=>l.text).concat(x.lose)){
   assert.ok(text.length&&text.length<=80,x.id+' '+text.length+': '+text);
   assert.ok(!/['"<>&]|—|\.\.\./.test(text),x.id+' typography: '+text);
+  // On the Night Train a line may run longer, and a short reply may come back after a long ride.
   if(text.length>12)once(text,x.id);
  }
  // Twenty characters a second is ordinary silent reading, so ten seconds at most.

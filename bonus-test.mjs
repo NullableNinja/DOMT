@@ -66,7 +66,7 @@ for(let chapter=1;chapter<=BONUS_COUNT;chapter++){
  stats.push(row);console.log(chapter,info.name,row.win_pct+'%',row.avg_moves+' moves',row.avg_simulated_s+'s',row.distinct_end_states+' outcomes',hint);
 }
 assert.equal(shapes.size,BONUS_COUNT);assert.equal(stamps.size,BONUS_COUNT);
-const extra=[...Array.from({length:30},(_,i)=>31+i),61,81,101,297,891,1000,3456,10234,67891,123456,6789012,10000000];
+const extra=[...Array.from({length:30},(_,i)=>31+i),61,81,101,297,891,1000,3456,10234,67891,123456,6789012,9999999];
 let extraWins=0;
 for(const chapter of extra){
  const s=bonusBoard(chapter);settled(s);

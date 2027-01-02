@@ -8,6 +8,7 @@ import {makeLevel} from './engine.mjs';
 import {assignments,orderFor} from './orders.mjs';
 import {isOpen} from './schedule.mjs';
 import {stopsFor,nextStop,missed,worldOf,WORLD,WORLDS,FLOOR} from './stops.mjs';
+import {OPENING} from './opening-bonus.mjs';
 import {stageFace} from './side-stage.mjs';
 import {PAGES} from './map-art.mjs';
 export {worldOf};
@@ -57,15 +58,19 @@ export function floorFor(w){
  const lap=Math.floor(w/LAP),i=w%LAP,half=i<SPLIT?0:SPLIT;
  return half+((i%SPLIT)*STRIDE[lap%STRIDE.length]+lap*4)%SPLIT;
 }
+// Later campaign volumes have a building of their own: five pages, one for each world of a floor,
+// numbered from the first world. 301 to 305 are the Print Shop.
+const suite=(w,pages)=>w>=300&&w<WORLDS?pages[Math.floor(w/100)*100+w%FLOOR+1]:null;
 export function pageFor(w,pages=PAGES){
+ const house=pages[w+1]||suite(w,pages);if(house)return house;
  if(pages[w+1]||pages[floorFor(w)+1])return pages[w+1]||pages[floorFor(w)+1];
  const all=Object.keys(pages).map(Number),floor=Math.floor(w%LAP/FLOOR),near=all.filter(n=>Math.floor((n-1)%LAP/FLOOR)===floor);
  return near.length?pages[near[w%near.length]]:null;
 }
 // Past the painted building each volume has its own hour of the day. The light fades in from
-// the storey below, so no edge shows where two volumes meet.
+// the storey below, so no edge shows where two volumes meet. A new building opens in plain daylight.
 const LIGHT=['#ffe2b8','#ffc9cf','#c3c6ff','#bfeee0','#ffd69a','#e3c4ff','#b9dcff'];
-const light=w=>w<LAP?'#ffffff':LIGHT[Math.floor((w-LAP)/FLOOR)%LIGHT.length];
+const light=w=>w<LAP||w%100<FLOOR&&suite(w,PAGES)?'#ffffff':LIGHT[Math.floor((w-LAP)/FLOOR)%LIGHT.length];
 export const lightOf=w=>light(w)===(w?light(w-1):'#ffffff')?light(w)==='#ffffff'?'':'linear-gradient('+light(w)+','+light(w)+')':'linear-gradient(0deg,'+(w?light(w-1):'#ffffff')+','+light(w)+' 45%)';
 // Five different crops of each of the six stand-in rooms.
 const CROP=[3,18,32.5,10.5,25];
@@ -96,7 +101,7 @@ function levelStop(s,x,here,draw){
 function sideStop(s,x,here){
  const pay=x.kind==='payday',won=x.state==='done',say={ready:', ready',done:pay?', paid '+count(s.paydays[x.id]||0)+' coins':', won',skipped:', not played yet',locked:', locked'}[x.state];
  return {cls:'side '+(pay?'pay ':'bonus ')+(here?'now':x.state==='locked'?'lock':won?'done':'open'),label:(pay?'Payday':'Bonus stage')+' after level '+count(x.after)+say,
-  attrs:'data-id="'+x.id+'" data-action="'+(x.state==='locked'||won&&pay?'map-locked':x.state==='ready'?'path-next':won?'stamp':pay?'payday':'bonus')+'"'+(won&&pay?' data-why="This Payday paid '+count(s.paydays[x.id]||0)+' coins."':''),
+  attrs:'data-id="'+x.id+'" data-action="'+(x.state==='locked'||won&&pay?'map-locked':x.state==='ready'?'path-next':won&&x.id!==OPENING?'stamp':pay?'payday':'bonus')+'"'+(won&&pay?' data-why="This Payday paid '+count(s.paydays[x.id]||0)+' coins."':''),
   html:stageFace(x)};
 }
 export function stopsHTML(s,w,draw){

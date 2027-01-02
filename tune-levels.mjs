@@ -6,6 +6,8 @@
 // replace any part of the default target, or {"12":{"part":"hard"}} to pick another row.
 // Every level is scored on its win rate and on how close the wins are. Collections and
 // boss health grow when a page can be won too quickly (see AIMS and missOf).
+// Each deal is played with a streak's free Rocket too, and counts the points that costs (rocket-cost.mjs).
+// Run tune-rocket.mjs after it.
 // Defaults to the long file. Progress is kept in TUNE_DIR, one line per finished
 // level, so a stopped run picks up where it left off. WORKERS sets the thread
 // count and RUNS the players per level in the verify step.
@@ -29,6 +31,7 @@ import {benefitsBudgets} from './dist/benefits-budgets.mjs';
 import {LONG_START,LONG_END,rulesOn} from './dist/long-file.mjs';
 import {longBudgets} from './dist/endless-budgets.mjs';
 import {policy,actionTime} from './play-policy.mjs';
+import {rocketSpoils} from './rocket-cost.mjs';
 
 const PIP=2,CAP=60,SPARE=1,LOW=6;
 // Streams of simulated players. Budgets never see the players that check them.
@@ -189,10 +192,15 @@ function tuneLevel(level,runs,stream,edit=null,limit=16,later=0){
   if(pick.miss<=(best||n<4?10:30)&&(!best||pick.miss<best.miss+5)){
    extend(runs>>1);pick=choose();
    if(!best||pick.miss<Math.max(6,best.miss+2)){extend(runs);pick=choose()}
+   // Good for a plain player is not enough. The free Rocket of a streak must not spoil the deal.
+   if(level>20&&(!best||pick.miss<best.miss)){
+    pick.spoils=rocketSpoils(board,(b,plain)=>summarize(plain?games:games.map((_,k)=>play(b,seedOf(level,k,stream))),pick.moves).win);
+    pick.miss+=pick.spoils;
+   }
    if(!best||pick.miss<best.miss){
     const need=hintNeed(open(level,deal,CAP));
     if(pick.moves-PIP-need>=SPARE){
-     best={level,part,deal:[seed,pick.moves-PIP,colors],win:pick.win,left:pick.left,close:pick.close,early:pick.early,time:pick.time,miss:pick.miss,spare:pick.moves-PIP-need,tried:n+1,mark:markOf(open(level,deal,pick.moves-PIP)),...Object.keys(change).length?{edit:change}:{}};
+     best={level,part,deal:[seed,pick.moves-PIP,colors],win:pick.win,left:pick.left,close:pick.close,early:pick.early,time:pick.time,miss:pick.miss,spoils:pick.spoils||0,spare:pick.moves-PIP-need,tried:n+1,mark:markOf(open(level,deal,pick.moves-PIP)),...Object.keys(change).length?{edit:change}:{}};
      if(pick.miss<1)break;
     }
    }
@@ -367,7 +375,7 @@ ${lines.join('\n')}
    const now=latest.get(level);
    // A deal nobody has checked yet still gets its turn.
    if(now.deal&&!checks.has(level+'/'+now.mark))continue;
-   const miss=r=>{const c=checks.get(level+'/'+r.mark);return !c?1e6:(c.spare<SPARE||c.wins/c.runs<.5?1e5:0)+missOf({...c,win:c.wins/c.runs},c.budget,aimFor(level,r.part,pageOf(level)),level)};
+   const miss=r=>{const c=checks.get(level+'/'+r.mark);return !c?1e6:(c.spare<SPARE||c.wins/c.runs<.5?1e5:0)+missOf({...c,win:c.wins/c.runs},c.budget,aimFor(level,r.part,pageOf(level)),level)+(r.spoils||0)};
    const best=list.reduce((a,b)=>miss(b)<miss(a)?b:a);
    if(best.mark!==now.mark){appendFileSync(files.tune,JSON.stringify(best)+'\n');moved++}
   }

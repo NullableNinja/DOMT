@@ -1,5 +1,5 @@
 // Say why a swap was refused, and which space is to blame.
-import {isPress,pressNudge} from './rulebook.mjs';
+import {markNudge} from './rulebook.mjs';
 import {OBSTACLES,isSolid,neighbors,findMatches} from './engine.mjs';
 const pieces=['flames','drops','bolts','leaves','moons','swirls'];
 const held={
@@ -33,12 +33,13 @@ export function refusal(s,a,b){
  if(a===b||!neighbors(s,a).includes(b)||!s.mask[a]||!s.mask[b])return null;
  for(const i of [a,b]){
   if(isSolid(s,i)){const o=OBSTACLES[s.obstacles[i].type];return {at:[i],text:o.name+' won’t budge. '+o.rule}}
-  if(s.tiles[i]?.cargo)return {at:[i],text:'Parcels only fall. Clear the pieces below it.'};
+  if(s.tiles[i]?.cargo&&!s.tiles[i].pulp)return {at:[i],text:'Parcels only fall. Clear the pieces below it.'};
  }
  for(const i of [a,b]){const text=held[s.obstacles[i]?.type];if(text)return {at:[i],text}}
  if(s.seams?.some(e=>e.hp>0&&(e.a===a&&e.b===b||e.a===b&&e.b===a)))return {at:[a,b],text:'There’s a stitch between these two. Match a piece on either side to cut it.'};
  if(!s.tiles[a]||!s.tiles[b])return null;
  if(s.tiles[a].c===s.tiles[b].c&&s.tiles[a].c>=0)return {plain:true,at:[a,b],text:'Those two are the same. Try a different neighbor.'};
+ if(s.tiles[a].pulp||s.tiles[b].pulp)return {at:[a,b],text:s.tiles[a].p||s.tiles[b].p?'Pulp won’t trade places with a power. Fire the power first.':'Pulp is done. Save your moves.'};
  const {count,c}=near(s,a,b);
- return {plain:true,at:[a,b],text:count===2?'So close! That lines up two '+pieces[c]+'. You need three.':'Nothing lines up there. '+(isPress(s)&&pressNudge(s)||'You need three in a row.')};
+ return {plain:true,at:[a,b],text:count===2?'So close! That lines up two '+pieces[c]+'. You need three.':'Nothing lines up there. '+(markNudge(s)||'You need three in a row.')};
 }

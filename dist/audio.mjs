@@ -102,6 +102,8 @@ export function createAudio(settings,report){
  }
  const scale=()=>musicOn()?keyOf(tuneOf(current()),theme):'open';
  const sing=notes=>{for(const note of notes)play(...note)};
+ // Notes written elsewhere, for this pack and in the key of the music. See payoff-sounds.mjs.
+ const notes=write=>sing(write(packOf(current()),scale()));
  function cue(kind,chain=1){
   const pack=packOf(current()),own=newsNotes(pack,scale(),kind,chain)||packCue(pack,kind,chain,scale());
   if(own){sing(own);return}
@@ -121,18 +123,20 @@ export function createAudio(settings,report){
    case 'shuffle':play('shuffle',.64);break;
   }
  }
- // `after` milliseconds from now. Waves that follow closely share a tap, so taps never pile up.
- let landed=-1;
- function land(count,after=0){
-  if(!ctx||!count)return;
-  const at=ctx.currentTime+after*.001;if(at-landed<.12)return;
-  landed=at;const [name,volume,rate]=landing(packOf(current()),count);play(name,volume,rate,after*.001);
- }
  // A match by its size, and the power it folded. Pieces a power blew up keep the plain note.
  function match(frame,before){
   const pack=packOf(current()),key=scale(),born=bornIn(frame,before);
   cue('match',frame.chain);
   sing([...shapeNotes(pack,key,shapeOf(born),frame.chain),...madeNotes(pack,key,born)]);
+ }
+ // `after` milliseconds from now. Waves that follow closely share a tap, so taps never pile up. With
+ // `more` to come the next match sounds a moment later, so the landing steps back for it. The last
+ // landing, when the board comes to rest, is heard in full.
+ let landed=-1;
+ function land(count,after=0,more=false){
+  if(!ctx||!count)return;
+  const at=ctx.currentTime+after*.001;if(at-landed<.12)return;
+  landed=at;const [name,volume,rate]=landing(packOf(current()),count);play(name,more?volume*.55:volume,rate,after*.001);
  }
  // `plan` says when each power lands. Without it the sounds keep their own times.
  function powers(events,motion,plan=null){
@@ -196,5 +200,5 @@ export function createAudio(settings,report){
  for(let event of ['pointerdown','keydown','click'])document.addEventListener(event,e=>{
   if(e.isTrusted&&(!ctx||ctx.state!=='running'))unlock();
  },true);
- return {unlock,preview,update,cue,match,land,powers,intensify,scene(boss,quiet=false,chapter=0){theme=boss?'guardian':['meadow','ink','sky','ink','sky','snow'][chapter%6]||'meadow';ducked=quiet;update()},pause(on){paused=on;endSample();update()}};
+ return {unlock,preview,update,cue,match,land,notes,powers,intensify,scene(boss,quiet=false,chapter=0){theme=boss?'guardian':['meadow','ink','sky','ink','sky','snow'][chapter%6]||'meadow';ducked=quiet;update()},pause(on){paused=on;endSample();update()}};
 }

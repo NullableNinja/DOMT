@@ -30,7 +30,7 @@ function paint(el,w){
  img.src=src;
 }
 
-export function mountMap(root,s,{draw,mate='',extras='',calm=false,onWorld}={}){
+export function mountMap(root,s,{draw,mate='',extras='',stands=[],calm=false,decor='',onWorld}={}){
  live?.stop();
  const $=q=>root.querySelector(q),box=$('.mp'),hold=$('.mp-storeys'),roof=$('.mp-roof'),pip=$('.mp-pip'),ground=$('.mp-ground'),tower=$('.mp-tower'),back=$('.mp-back'),pill=$('.mp-where'),front=$('.hm-front');
  const place=placeOf(nextStop(s)),top=worldOf(s.highest),shown=new Map();
@@ -67,8 +67,9 @@ export function mountMap(root,s,{draw,mate='',extras='',calm=false,onWorld}={}){
 
  function build(w){
   const ink=inkOf(w,pending?was:s.highest),t=document.createElement('template');
-  t.innerHTML=storeyHTML(s,w,draw,{ink,extras:w===top?extras:''});
+  t.innerHTML=storeyHTML(s,w,draw,{ink,extras:(w===top?extras:'')+(stands[top-w]||'')});
   const el=t.content.firstChild;
+  if(decor)el.querySelector('.mp-art').insertAdjacentHTML('beforeend',decor);
   if(pending&&fresh&&w===top)el.classList.add('folded');
   let after=null;for(const [k,x] of shown)if(k>w&&(!after||k<+after.dataset.world))after=x;
   hold.insertBefore(el,after);shown.set(w,el);paint(el,w);
@@ -100,7 +101,7 @@ export function mountMap(root,s,{draw,mate='',extras='',calm=false,onWorld}={}){
   for(const [w,el] of shown){el.classList.remove('folded','unfold');el.style.setProperty('--ink',inkEdge(inkOf(w,s.highest)))}
   root.classList.remove('walking');roof.classList.remove('low','rise');topOff(top);
   stand(place);remember();
-  for(const f of later.splice(0))api.settled(f);
+  for(const [f,rest] of later.splice(0))api.settled(f,rest);
  }
  const remember=()=>{Object.assign(memory,{place,highest:s.highest,top})};
  const skip=()=>{if(pending&&document.getElementById('modal')?.hidden!==false)finish()};
@@ -160,7 +161,7 @@ export function mountMap(root,s,{draw,mate='',extras='',calm=false,onWorld}={}){
   toWorld(w){w=Math.max(0,Math.min(top,w));const u=w===worldAt(place)?heightOf(place):w+.45;if(w<base||w>=base+n){rebase(w);layout();put(u);return}scrollToU(u)},
   toLevel(l){const p=placeOf({kind:'level',id:l}),w=worldAt(p);if(w<base){rebase(w);layout()}put(heightOf(p));focusPlace(p,1)},
   // Runs f once the new floor is open and Pip has arrived, if the map is still there.
-  settled(f){if(pending)later.push(f);else setTimeout(()=>{if(!off)f()},450)},
+  settled(f,rest=450){if(pending)later.push([f,rest]);else setTimeout(()=>{if(!off)f()},rest)},
   skip};
  // A phone turned on its side, or a keyboard sliding in, keeps the same spot in view.
  let first=true;const size=new ResizeObserver(()=>{if(off||first){first=false;return}const u=memory.u;finish();layout();if(u!=null)put(u)});

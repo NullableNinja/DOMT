@@ -1,6 +1,5 @@
-import {benefitsBooks,benefitsScenes} from './benefits-story.mjs';
-import {mailBooks,mailScenes} from './mail-story.mjs';
-import {pressBooks,pressScenes} from './press-story.mjs';
+import {staffLevels} from './arrivals.mjs';
+import {onVolume,TITLES,CAMPAIGN_LENGTH} from './volumes.mjs';
 // One branch per fifty levels. A chapter is ten cases, ending in an intervention.
 // Art ids are stable save ids: v1 players keep their original six co-workers.
 export const DEPARTMENTS=[
@@ -81,7 +80,7 @@ export const BOSSES=hearings.map(([sprite,,name,title,hazard,intro,defeat],i)=>{
  const kind=i===29?0:i%5,permit=i===4||i===29;
  const ability='Adds '+fieldNames[hazard]+'. At half health, '+(i===29?'frost joins and gravity reverses.':phase[kind].toLowerCase())+(permit?' Clear the permit before the final hit.':'');
  const rival=redlineCases.indexOf((i+1)*10);
- if(rival>=0)return {sprite:24,recruit:sprite,rival:true,name:'Redline',title:'Compliance hare · Review '+(rival+1),hazard:'tape',intro:objections[rival],defeat:rival===8?'Redline hands over the key and a spare eraser. “Tell the cat I resigned.”':name+' is free of the red tape. '+defeat,ability:'Red tape sweeps diagonally. Match beside tape to release the tiles. At half health, each strike locks up to three tiles.',kind,permit};
+ if(rival>=0)return {sprite:24,recruit:sprite,rival:true,name:'Redline',title:'Compliance hare · Review '+(rival+1),hazard:'tape',intro:objections[rival],defeat:rival===8?'Redline hands over the key and a spare eraser. “Tell the cat I resigned.”':name+' is free of the red tape. '+defeat,ability:'Throws red tape in a slanted line. Match beside it to free the pieces. At half health, three pieces at a time.',kind,permit};
  return {sprite,recruit:sprite,name,title,hazard,intro,defeat,ability,kind,permit};
 });
 export const REGIONS=hearings.map(([,name],i)=>{
@@ -118,9 +117,10 @@ export const COMP=[
  ['Vice','Acting director','Honk','near',28],
  ['CEO','Executive cat','Executive order','pair',40,20]
 ].map(([name,title,skill,tool,cost,scraps=0],sprite)=>{
- const unlock=sprite?(BOSSES.findIndex(b=>b.recruit===sprite)+1)*10:0;
+ // first: the floor they work on. unlock: when they join, see arrivals.mjs.
+ const first=sprite?(BOSSES.findIndex(b=>b.recruit===sprite)+1)*10:0,unlock=staffLevels[sprite]||0;
  const desc=['Ready after '+cost+' pieces',scraps&&'+'+scraps+' coins per new win'].filter(Boolean).join(' · ');
- return {sprite,unlock,name,title,moves:2,skill,tool,cost,scraps,desc};
+ return {sprite,first,unlock,name,title,moves:2,skill,tool,cost,scraps,desc};
 });
 
 // The first six departments keep their save IDs, artwork, staff and equipment.
@@ -129,15 +129,15 @@ export const VOLUMES=[
  ...DEPARTMENTS.map(d=>d.name),
  'Rain Check','Small Change','Lunch Break','Sea of Paper','Low Battery','Last Call',
  'Cold Snap','Pay Day','Borrowed Time','Night Shift','Quiet Hours','The Seal',
- 'The Missing Day','Time Served',...benefitsBooks.map(([title])=>title),...mailBooks.map(([title])=>title),...pressBooks.map(([title])=>title)
+ 'The Missing Day','Time Served',...TITLES
 ];
 export const NEW_CHAPTERS=[];
 export function bossFor(s){
  const boss=BOSSES[s.boss],page=Math.floor((s.level-1)/10);
  const chapter=NEW_CHAPTERS[page-30];
  if(!boss||!chapter||page%30!==s.boss||s.shift||s.lab)return boss;
- const ability=s.finale&&s.level===3000?'Adds scorched paper. At half health, frost joins and gravity reverses. Clear the permit before the final hit.':
-  s.finale&&s.level===2000?'Adds ribbons. At half health, frost joins and gravity reverses.':s.finale?'Adds wax. At half health, frost joins and gravity reverses.':
+ const ability=s.finale&&[3000,6000].includes(s.level)?'Adds scorched paper. At half health, frost joins and gravity reverses. Clear the permit before the final hit.':
+  s.finale&&[2000,5000].includes(s.level)?'Adds ribbons. At half health, frost joins and gravity reverses.':s.finale?'Adds wax. At half health, frost joins and gravity reverses.':
   s.boss===29?'Adds scorched paper. At half health, gravity turns sideways. Clear the permit before the final hit.':boss.ability;
  return {...boss,ability,intro:chapter.face.slice(1,-1),defeat:chapter.end,title:boss.rival?'Compliance hare · Review '+chapter.review:boss.title};
 }
@@ -230,10 +230,22 @@ const missingDay=[
  ['Time Served','Pip lays the original case on the Auditor’s desk.','The mouse has sent a postcard from the park.','It shows a tiny boat sailing under an umbrella.','One day paid. One day taken. Shall we close the book?','Case 1,000 filed. Thursday is back. Pip takes the afternoon off. At the second desk, a new folder opens by itself.']
 ];
 let reviews=BOSSES.filter(b=>b.rival).length;
-for(const [name,intro,third,sixth,line,end] of missingDay.concat([...benefitsScenes,...mailScenes,...pressScenes].map(c=>[c.name,c.intro,c.third,c.sixth,c.line,c.end]))){
- const page=REGIONS.length,d=DEPARTMENTS[Math.floor(page/5)%DEPARTMENTS.length];
- const chapter={intro,third,sixth,face:'“'+line+'”',end};
+const chapterOf=([name,intro,third,sixth,line,end],page)=>{
+ const d=DEPARTMENTS[Math.floor(page/5)%DEPARTMENTS.length],chapter={intro,third,sixth,face:'“'+line+'”',end};
  if(BOSSES[page%BOSSES.length].rival)chapter.review=++reviews;
- NEW_CHAPTERS.push(chapter);
- REGIONS.push({...d,name,landmark:d.name+' · '+name,department:d.name,desc:intro});
+ return [chapter,{...d,name,landmark:d.name+' · '+name,department:d.name,desc:intro}];
+};
+for(const row of missingDay){
+ const [chapter,region]=chapterOf(row,REGIONS.length);
+ NEW_CHAPTERS.push(chapter);REGIONS.push(region);
 }
+// Chapters of a volume that is still on its way have a plain page, and get their words when it arrives.
+const FIRST_NEW=REGIONS.length-NEW_CHAPTERS.length;
+while(REGIONS.length<CAMPAIGN_LENGTH/10){
+ const page=REGIONS.length,d=DEPARTMENTS[Math.floor(page/5)%DEPARTMENTS.length],name='World '+(page+1);
+ REGIONS.push({...d,name,landmark:name,department:d.name,desc:''});NEW_CHAPTERS.push({intro:'',third:'',sixth:'',face:'',end:''});
+}
+onVolume(({n,scenes=[]})=>scenes.forEach((c,k)=>{
+ const page=(n-1)*100+k,[chapter,region]=chapterOf([c.name,c.intro,c.third,c.sixth,c.line,c.end],page);
+ Object.assign(NEW_CHAPTERS[page-FIRST_NEW],chapter);Object.assign(REGIONS[page],region);
+}));

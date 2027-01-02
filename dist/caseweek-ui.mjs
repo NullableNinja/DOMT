@@ -15,6 +15,7 @@ import {icon} from './book.mjs';
 import {pageHead} from './sheets.mjs';
 import {rosette} from './benefits-ui.mjs';
 import {INK,LINE} from './outline.mjs';
+import {seasonShelf} from './season-ui.mjs';
 
 // Stickers on a 32 x 32 sheet. A cut shape is [path, fill]. A wire is [path, color, width].
 // Each is drawn twice, so it carries the same dark line as the pieces.
@@ -62,6 +63,8 @@ const fmt=n=>n.toLocaleString('en-US');
 const share=(v,n=v.n)=>v.done?100:Math.max(0,Math.min(100,100*(n-v.from)/(v.need-v.from)));
 // Filled from the last rank to the next, with that prize at the end. `was` is where it starts moving.
 const rail=(s,v,was)=>v.done?'<span class="cw-rail full"><i style="width:100%"></i></span>':'<span class="cw-rail" aria-hidden="true"><i style="--was:'+share(v,was??v.n).toFixed(1)+'%;width:'+share(v).toFixed(1)+'%"></i></span><span class="cw-next" aria-hidden="true">'+prizeArt(s,v,v.prize)+'</span>';
+// A rank was just won: the bar that led to it fills up and stays full, with its prize at the end.
+const wonRail=(s,v,p)=>{const r=v.was+1,from=v.was?needOf(v.t,v.was):0;return '<span class="cw-rail" aria-hidden="true"><i style="--was:'+Math.max(0,Math.min(100,100*(v.before-from)/(needOf(v.t,r)-from))).toFixed(1)+'%;width:100%"></i></span>'+(p?'<span class="cw-next" aria-hidden="true">'+prizeArt(s,v,p)+'</span>':'')};
 const toNext=v=>v.done?'Every prize is yours':many(v.story,v.need-v.n)+' more for '+prizeName(v.prize);
 // On the map it takes the slot above Play, and only when nothing else waits there (home.mjs).
 export function weekTag(s,day){
@@ -119,7 +122,7 @@ export function caseWin(s,b,day){
  const words=told>=0?spoken(v.story,told)+(rank?' <em>Rank '+v.q+'!</em>':''):rank?rank+' '+(step||'Case of the Week.'):'<b>+'+many(v.story,v.found)+'</b>'+(v.double?', counted double':'');
  return {page:told>=0,told,rank:!!rank,coins:list.reduce((n,p)=>n+(p.coins||0),0),tools:list.flatMap(p=>p.tool?[p.tool]:[]),
   keeps:list.flatMap(p=>p.keep||p.rose?[prizeName(p).replace(/^an? /,'')]:[]),
-  html:'<span class="cw-note"><span class="cw-art" aria-hidden="true">'+itemArt(v.story.id)+'</span>'+words+'<span class="sr-only"> '+toNext(v)+'.</span>'+(told>=0?'':'<span class="cw-row'+(rank?' up':'')+'">'+rail(s,v,v.before)+'</span>')+'</span>'};
+  html:'<span class="cw-note"><span class="cw-art" aria-hidden="true">'+itemArt(v.story.id)+'</span>'+words+'<span class="sr-only"> '+toNext(v)+'.</span>'+(told>=0?'':'<span class="cw-row'+(rank?' up':'')+'">'+(rank?wonRail(s,v,list[0]):rail(s,v,v.before))+'</span>')+'</span>'};
 }
 /* ---- Events page ---- */
 function bubble(story,i,draw,now=false){
@@ -191,7 +194,7 @@ export const backButton=s=>backIssues(s).length?'<button data-action="back-issue
 export function backPage(s,draw,day){
  return '<section class="sh-page cw-back">'+pageHead('Back issues',{small:'Weekly stories you have read',back:'storybook',label:'Back to the Storybook'})+
   (backIssues(s,day).map(({story,pages},i)=>'<details class="cw-issue"'+(i?'':' open')+'><summary><span class="cw-art" aria-hidden="true">'+itemArt(story.id)+'</span><span><b>'+story.title+'</b><small>'+(pages===PAGES?'Case closed':pages+' of '+PAGES+' pages')+'</small></span></summary>'+
-   '<p>'+story.intro+'</p><ul class="cw-tale">'+story.lines.slice(0,pages).map((_,k)=>bubble(story,k,draw)).join('')+'</ul>'+(pages<PAGES?'<p class="cw-later">The rest turns up when this story runs again.</p>':'')+'</details>').join('')||'<p class="sh-note">Nothing here yet.</p>')+'</section>';
+   '<p>'+story.intro+'</p><ul class="cw-tale">'+story.lines.slice(0,pages).map((_,k)=>bubble(story,k,draw)).join('')+'</ul>'+(pages<PAGES?'<p class="cw-later">The rest turns up when this story runs again.</p>':'')+'</details>').join('')||'<p class="sh-note">Nothing here yet.</p>')+seasonShelf(s,day)+'</section>';
 }
 
 /* ---- Cards on Home ---- */

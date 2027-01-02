@@ -41,7 +41,9 @@ None of the 24 rules repeats an obstacle, a paper fastener or a Mail Room rule. 
 
 **Look:** the lane scene and brass from the Mail Room, with ink blue, newsprint and lamp yellow. New cut-paper backdrops for the press hall, the type loft, the drying lines and the cellar.
 
-**Art wanted:** Smudge (idle, carrying a lantern, delighted, asleep). The Print Shop's face as a shop front. A hand press in two poses. The building half folded, for level 4,000.
+**Art in place:** Smudge in six poses, in the pop-up scenes. Five map pages that take turns over levels 3,001 to 4,000.
+
+**Art wanted:** The Print Shop's face as a shop front. A hand press in two poses. The building half folded, for level 4,000.
 
 | Rule | In one sentence | What you decide |
 | --- | --- | --- |
@@ -70,10 +72,10 @@ None of the 24 rules repeats an obstacle, a paper fastener or a Mail Room rule. 
 
 | Rule | In one sentence | What you decide |
 | --- | --- | --- |
-| Quiet cars | The sheet is three cars, and the one you just played in sleeps for a move. | Which part of the board to spend |
-| Points | The train goes straight on after a sideways match and turns after an up-and-down one. | Which way your match should lie |
+| Quiet cars | Clear a passenger’s space to tuck them in. The car you just matched in sleeps for a move. | Which part of the board to spend |
+| Points | The train stays on its track after a sideways match and changes tracks after an up-and-down one. | Which way your match should lie |
 | Timetable | The train stops every third move, and only then can you load the platform. | When to play your best move |
-| Tunnel | Pieces in the tunnel stay face down until you clear something beside them. | What is worth finding out |
+| Tunnel | Clear a dark space to learn how many steps away the lost thing is. | What is worth finding out |
 
 ## Volume 6 · The Mill
 

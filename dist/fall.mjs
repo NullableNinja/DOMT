@@ -31,9 +31,13 @@ function runs(s,dir){
  return out;
 }
 const alike=(a,b)=>!!a&&!!b&&a.c===b.c&&(a.p||'')===(b.p||'')&&!a.cargo===!b.cargo;
-// was: the board just before the fall. `within` squeezes the whole fall into a given time.
-export function fallPlan(frame,was,s,{chain=1,within=Infinity}={}){
- const n=s.n,dir=WAYS[s.gravity?.dir]?s.gravity.dir:'down',[dy,dx]=WAYS[dir],step=dy*n+dx,box=bounds(s),speed=quick(chain);
+// After a blast that takes a good part of the board, the fall starts this much before the last burst is
+// over. Each column still waits for its own last hit, so the board never stands empty.
+const EARLY=70,MANY=24;
+export const early=frame=>frame.indices?.length>=MANY?EARLY:0;
+// Which piece ends up where, and how far it has come.
+function ways(frame,was,s,dir){
+ const n=s.n,[dy,dx]=WAYS[dir],box=bounds(s);
  const falls=new Map((frame.falling||[]).map(f=>[f.i,f])),gates=(frame.events||[]).some(e=>e.type==='portal')?s.portals||[]:[],list=[];
  const edge=i=>({down:Math.floor(i/n)===box.top,up:Math.floor(i/n)===box.bottom,right:i%n===box.left,left:i%n===box.right})[dir];
  for(const {lane,cells} of runs(s,dir)){
@@ -58,9 +62,18 @@ export function fallPlan(frame,was,s,{chain=1,within=Infinity}={}){
  // A space that is held fast but empty gets its piece right there.
  const had=new Set(list.map(d=>d.i));
  for(const i of falls.keys())if(!had.has(i))list.push({i,x:0,y:0,rows:1,gate:true,held:true,order:0,lane:dy?i%n:Math.floor(i/n)});
+ return list;
+}
+// was: the board just before the fall. `within` squeezes the whole fall into a given time. `free` tells
+// how long from now a space still burns. `known` is an earlier plan of the same fall: the ways are the
+// same, only the times are worked out again.
+export function fallPlan(frame,was,s,{chain=1,within=Infinity,free=null,known=null}={}){
+ const n=s.n,dir=WAYS[s.gravity?.dir]?s.gravity.dir:'down',[dy,dx]=WAYS[dir],speed=quick(chain),list=known?known.list.map(d=>({...d})):ways(frame,was,s,dir);
  if(!list.length)return null;
  const first=Math.min(...list.map(d=>COLUMN[d.lane%COLUMN.length]));
- for(const d of list){d.delay=(COLUMN[d.lane%COLUMN.length]-first+Math.min(MOST,d.order*LATER))*speed;d.time=time(d.rows)*speed}
+ const waits=new Map();
+ if(free)for(let i=0;i<s.mask.length;i++)if(s.mask[i]&&!was?.tiles[i]){const lane=dy?i%n:Math.floor(i/n);waits.set(lane,Math.max(waits.get(lane)??0,free(i)))}
+ for(const d of list){d.delay=(COLUMN[d.lane%COLUMN.length]-first+Math.min(MOST,d.order*LATER))*speed+(waits.get(d.lane)??0);d.time=time(d.rows)*speed}
  const land=Math.max(...list.map(d=>d.delay+d.time)),squeeze=Math.min(1,within/land);
  for(const d of list){d.delay*=squeeze;d.time*=squeeze;
   // Close enough to its space to be the piece under a finger.
@@ -111,24 +124,26 @@ function drop(board,plan,n,p,d,piece){
 }
 // Pieces that are in their place already, unseen, get their fall ahead of time. It waits at its start,
 // and letting go of forty of them takes a third of the time that setting them up does.
-export function windFall(board,plan,n,list){
- const p=plan&&typeof board?.animate==='function'?measure(board,n):0;if(!p)return;
- const own=holds;holds=plan.holds??=[];plan.wound??=new Map();
+export function windFall(board,ready,n,list){
+ const plan=ready?.plan,p=plan&&typeof board?.animate==='function'?measure(board,n):0;if(!p)return;
+ const own=holds;holds=ready.holds;
  for(const i of list){
   const d=plan.by.get(i),piece=board.children[i]?.querySelector(':scope>.piece');if(!d||!piece)continue;
-  const fall=drop(board,plan,n,p,d,piece);fall.pause();plan.wound.set(piece,fall);
+  const fall=drop(board,plan,n,p,d,piece);fall.pause();ready.wound.set(piece,fall);
  }
  holds=own;
 }
-export function playFall(board,plan,n){
+export function playFall(board,plan,n,ready=null){
  release();if(!plan||typeof board?.animate!=='function')return;
  const p=measure(board,n);if(!p)return;
- board.classList.add('fl-on');holds.push(...plan.holds||[]);
+ board.classList.add('fl-on');if(ready)holds.push(...ready.holds);
  for(const d of plan.list){
   const cell=board.children[d.i],piece=cell?.querySelector(':scope>.piece');if(!piece)continue;
-  const wound=plan.wound?.get(piece);if(wound)wound.play();else drop(board,plan,n,p,d,piece);
-  // The dark tray under a power arrives with the power, not before it.
-  if(cell.classList.contains('special-slot')){const a=hold(cell,{background:'var(--pp-cell,#47364f)',borderColor:'#0000',boxShadow:'none'});trays.push(setTimeout(()=>a.cancel(),d.end))}
+  const wound=ready?.wound.get(piece);
+  // When it may start was settled only now: each column waits for its own last hit.
+  if(wound){wound.effect.updateTiming({delay:d.delay});wound.play()}else drop(board,plan,n,p,d,piece);
+  // The dark tray under a power arrives with the power, not before it. See --tray in bigsound.css.
+  if(cell.classList.contains('special-slot')){const a=hold(cell,{background:'var(--tray)',borderColor:'#0000',boxShadow:'none'});trays.push(setTimeout(()=>a.cancel(),d.end))}
  }
  rest=setTimeout(release,plan.land+plan.settle+60);
 }

@@ -1,7 +1,7 @@
 import {pageHead,plain,pair} from './sheets.mjs';
 import {concepts,futureBoard} from './futures.mjs';
 import {makeLevel,OBSTACLES,POWER_RULES,POWERS,FOLDS,BOSSES,powerLesson,phaseRule,SHAPE_BY_ID} from './engine.mjs';
-import {combinationBoard,combinationRule,lesson} from './training.mjs';
+import {combinationBoard,combinationRule,lesson,foldingBoard} from './training.mjs';
 import {obstacleDrill,terrainDrill} from './drills.mjs';
 import {bonusInfo,bonusBoard,CAMPAIGN_BONUSES} from './bonus.mjs';
 import {paydayBoard} from './payday.mjs';
@@ -41,7 +41,7 @@ add('payday','Bonuses','Payday','Mix the Popper and Rocket in the middle. Collec
  return Object.assign(s,{demoMove:{a,b:a+1}});
 },'Coin room');
 for(const {id,name,tip,level} of concepts){
- add('future-'+id,level>3000?'Press':level>2000?'Mail':'Fasteners',name,tip,mark({clips:'∞',ticket:'③',blot:'◒',pin:'↻',address:'➜',postage:'7',express:'⇄',letters:'⤓',roller:'▬',headline:'Aa',lantern:'☀',plate:'▦'}[id]),()=>futureBoard(id),'Level '+level)
+ add('future-'+id,level>5000?'Mill':level>4000?'Train':level>3000?'Press':level>2000?'Mail':'Fasteners',name,tip,mark({clips:'∞',ticket:'③',blot:'◒',pin:'↻',address:'➜',postage:'7',express:'⇄',letters:'⤓',roller:'▬',headline:'Aa',lantern:'☀',plate:'▦',quiet:'☾',points:'⇌',timetable:'⏱',tunnel:'◉',sluice:'≈',pulp:'●',rejects:'✗'}[id]),()=>futureBoard(id),'Level '+level)
 }
 for(const [tool,name,text] of [['cut','Scissors','Cut one tile or damage a layer.'],['cross','Crosscut','Cut a row and column together.'],['prism','Confetti','Clear every piece of a color.']]){
  add('tool-'+tool,'Tools',name,'Tap '+name+', then tap a tile. '+text,mark({cut:'✂',cross:'✚',prism:'✦'}[tool]),board(15));
@@ -56,13 +56,6 @@ for(const [k,o] of Object.entries(OBSTACLES)){
 for(const k of ['fold','seams','portals','wind','current','restore','cargo']){
  const [name,tip]=lesson(k);
  add('terrain-'+k,'Terrain',name,tip,mark(({fold:'◩',seams:'┆',portals:'∞',wind:'↻',current:'⟳',restore:'✜',cargo:'✉'})[k]),()=>terrainDrill(k))
-}
-export function foldingBoard(k,pair=['plane','row']){
- const s=makeLevel(10,0,{shape:'full-sheet',recipe:'first',boss:true});
- Object.assign(s,{lab:true,practiceFold:k,pair,partner:0,charge:0,uses:0,moves:99,initialMoves:99,maxHP:1200,bossHP:1200});
- for(const [i,p] of [[18,pair[0]],[19,pair[1]],[29,'col'],[43,'plane'],[46,'prism'],[12,'stamp'],[36,'kite'],[53,'fan'],[56,'crane']])s.tiles[i].p=p;
- for(const [i,type] of [[9,'slime'],[10,'slime'],...[41,45,47].map(i=>[i,'foil'])])s.obstacles[i]={type,hp:OBSTACLES[type].hp,goal:false};
- return s;
 }
 for(const [k,o] of Object.entries(FOLDS))add('fold-'+k,'Folds',o.name,o.rule,()=>FOLD_ICON[k],()=>foldingBoard(k));
 for(const a of powers)for(const b of powers){
@@ -80,17 +73,17 @@ for(const [number,id] of Object.entries(NEW_LAYOUTS)){
 for(const [i,c] of COMP.entries()){
  add('staff-'+i,'Staff',c.name+' · '+c.skill,'Tap '+c.skill+'. '+SKILLS[c.tool].text,portrait(i),()=>Object.assign(onDuty(makeLevel(15),i),{charge:c.cost}),c.title);
 }
-for(const n of [...BOSSES.map((_,i)=>(i+1)*10),1000,2000,3000,...(CAMPAIGN_LENGTH>=4000?[4000]:[])]){
+for(const n of [...BOSSES.map((_,i)=>(i+1)*10),1000,2000,3000,...[4000,5000,6000].filter(n=>n<=CAMPAIGN_LENGTH)]){
  const index=(n/10-1)%BOSSES.length,boss=BOSSES[index],{tactic}=CAMPAIGN[n-1];
  const swapped=tactic&&'Strikes with '+OBSTACLES[bossPlan(index,n===300,tactic).hazard].name.toLowerCase()+' every three moves. At half health: '+phaseRule({boss:index,finale:n===300,tactic});
- add('boss-'+n,'Bosses',boss.name,n===3000?'The CEO hears one last case. Clear the permit. At half health the wind reverses and frost joins the scorched paper.':n===2000?'The Shredder adds ribbons. At half health the wind reverses and frost joins the fight.':n===1000||n===4000?'Wax seals arrive every three moves. At half health the wind reverses and frost joins the fight.':swapped||boss.ability,portrait(boss.sprite),board(n),'Level '+n);
+ add('boss-'+n,'Bosses',boss.name,n===3000||n===6000?'The CEO hears one last case. Clear the permit. At half health pieces fall the other way and frost joins the scorched paper.':n===2000||n===5000?'The Shredder adds ribbons. At half health pieces fall the other way and frost joins the fight.':n===1000||n===4000?'Wax seals arrive every three moves. At half health pieces fall the other way and frost joins the fight.':(swapped||boss.ability)+' Match on a marked space to block that hit.',portrait(boss.sprite),board(n),'Level '+n);
 }
 for(let n=1;n<=CAMPAIGN_BONUSES;n++){
  const bonus=bonusInfo(n);
  add('bonus-'+n,'Bonuses',bonus.name,bonus.desc,mark('✦'),()=>Object.assign(bonusBoard(n),{previewBonus:true}),'Chapter '+n);
 }
 export const tests=new Map(trials.map(t=>[t.id,t]));
-export const categories=['All','Press','Mail','Fasteners','Obstacles','Powers','Mixes','Folds','Terrain','Tools','Staff','Seals','Layouts','Bosses','Bonuses','Shifts'];
+export const categories=['All','Mill','Train','Press','Mail','Fasteners','Obstacles','Powers','Mixes','Folds','Terrain','Tools','Staff','Seals','Layouts','Bosses','Bonuses','Shifts'];
 export function newTrial(id){
  const row=tests.get(id),s=row.build();
  s.testId=id;s.charge??=0;s.uses??=0;s.partner??=0;

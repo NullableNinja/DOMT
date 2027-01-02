@@ -68,7 +68,7 @@ function freeRetry(b,extra){
  b.assisted=extra;b.moves+=extra;b.initialMoves=b.moves;
  if(extra===5){
   // Never touch a marked tutorial swap or a suspended level.
-  const free=i=>b.tiles[i]&&!b.tiles[i].p&&!b.tiles[i].cargo&&!b.obstacles[i]&&
+  const free=i=>b.tiles[i]&&!b.tiles[i].p&&!b.tiles[i].cargo&&!b.tiles[i].red&&!b.obstacles[i]&&
    ![b.opening?.a,b.opening?.b].includes(i)&&!b.reserved.includes(i)&&!b.concept?.spots.includes(i);
   const center=(b.tiles.length-1)/2;
   const i=b.tiles.map((_,i)=>i).filter(free).sort((i,j)=>Math.abs(i-center)-Math.abs(j-center))[0];

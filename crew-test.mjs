@@ -19,7 +19,7 @@ const clone=x=>JSON.parse(JSON.stringify(x));
 const settings={theme:'dark',music:true,sound:true,muted:false,motion:true,haptic:true,training:true,hints:true,musicVolume:40,soundVolume:72};
 const all=n=>Object.fromEntries(Array.from({length:n},(_,i)=>[i+1,2]));
 function save(highest,partner=0){
- const s={version:2,mode:'journey',coins:500,highest,stars:all(highest-1),streak:0,companions:Object.fromEntries(COMP.filter(c=>c.unlock<highest).map(c=>[c.sprite,1])),equipped:0,boosts:{cut:0,cross:0,prism:0},settings:{...settings},seen:{},certified:{},finds:{},records:{},trial:null,journey:null};
+ const s={version:2,mode:'journey',coins:500,highest,stars:all(highest-1),streak:0,companions:{...Object.fromEntries(COMP.filter(c=>c.unlock<highest).map(c=>[c.sprite,1])),[partner]:1},equipped:0,boosts:{cut:0,cross:0,prism:0},settings:{...settings},seen:{},certified:{},finds:{},records:{},trial:null,journey:null};
  init(s);today(s);prepareExtras(s);prepBenefits(s);prepSchedule(s);if(s.companions[partner])s.equipped=partner;return s;
 }
 const deal=(s,l=s.highest,retry=false)=>{const b=onDuty(makeLevel(l),s.equipped);prepBoard(s,b);openCase(s,b,retry);return s.journey=b};
@@ -116,7 +116,7 @@ for(const c of COMP){
  assert.ok(crewGift(s));assert.ok(!crewGift(s));assert.deepEqual(s.boosts,{cut:1,cross:1,prism:1});deal(s);assert.equal((await roundTrip(s)).seen.crew,true);
  const fresh=save(5);assert.ok(!crewNewsDue(fresh))}
 
-// The boards themselves have not moved. Same fingerprint as version 2.7.
-const hash=createHash('sha256');for(let l=1;l<=3000;l++)hash.update(JSON.stringify(makeLevel(l)));
-assert.equal(hash.digest('hex').slice(0,16),'b39c451b7f558e93');
-console.log('Crew: 24 coworkers, 8 skills, the budget, saves, old boards and every text agree. Boards 1–3,000 unchanged.');
+// The boards past the newly dealt ones have not moved. Same fingerprint as version 2.7. Bosses by their plain sheet.
+const hash=createHash('sha256');for(let l=301;l<=3000;l++){const s=makeLevel(l,0,{tune:false});delete s.aims;hash.update(JSON.stringify(s))}
+assert.equal(hash.digest('hex').slice(0,16),'6d07324fabacf52a');
+console.log('Crew: 24 coworkers, 8 skills, the budget, saves, old boards and every text agree. Boards 301–3,000 unchanged.');

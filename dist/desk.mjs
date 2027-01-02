@@ -1,4 +1,5 @@
 // The play screen, level openings and win screens. Pure markup: app.mjs owns state and actions.
+import {parcelFrames,parcelDemo} from './parcels.mjs';
 import {outlined} from './outline.mjs';
 import {gem,obstacleMarkup} from './art.mjs';
 import {OBSTACLES} from './engine.mjs';
@@ -87,7 +88,7 @@ export function demoFrames(id){
 // Plays until its card closes. With motion off, show the board before and after.
 export function playDemo(root,motion){
  const stage=root.querySelector('.dk-demo'),id=stage?.dataset.ob;if(!id)return;
- const frames=demoFrames(id),grid=stage.querySelector('.dk-mini-board'),hand=stage.querySelector('.dk-hand');
+ const frames=id==='cargo'?parcelFrames():demoFrames(id),grid=stage.querySelector('.dk-mini-board'),hand=stage.querySelector('.dk-hand');
  const steps=[...root.querySelectorAll('.dk-step')];
  const show=f=>{
   grid.innerHTML=f.html;
@@ -102,6 +103,7 @@ export function playDemo(root,motion){
 }
 const WHERE={on:'On it',beside:'Beside it'};
 function demoMarkup(id){
+ if(id==='cargo')return parcelDemo();
  const plan=demoPlan(id);if(!plan)return '';
  const side=id==='desk'?'Above or below':id==='archivebox'?'Left or right':null;
  return '<div class="dk-demo" data-ob="'+id+'" aria-hidden="true"><div class="dk-mini-wrap"><div class="dk-mini-board"></div><span class="dk-hand"></span></div>'+
@@ -117,7 +119,7 @@ export function openingCard({s,level,fresh,goals,goalArt,tips=[],mate,room}){
 }
 export function bossCard({s,level,boss,art,attack,goals,goalArt,tips=[],room}){
  return '<div class="dk-card boss" style="'+room+'"><span class="dk-tab">'+level+'</span><div class="dk-suspect">'+art+'</div><div class="dk-sheet">'+
-  '<h2>'+boss.name+'</h2><p class="dk-quote">“'+boss.intro+'”</p><p class="dk-rule">Every piece you clear does damage. '+attack+'</p>'+
+  '<h2>'+boss.name+'</h2><p class="dk-quote">“'+boss.intro+'”</p><p class="dk-rule">'+attack+'</p>'+
   tips.map(t=>'<p class="dk-tip">'+t+'</p>').join('')+tally(s,goals,goalArt)+'</div><button class="dk-go" data-action="start-board">Face '+boss.name+'</button></div>';
 }
 
@@ -143,7 +145,7 @@ const pleats=(R,n,a,b)=>'<circle cx="200" cy="200" r="'+(R-10)+'" fill="'+b+'"/>
 const rosette='<svg class="dk-rosette" viewBox="0 0 400 400" aria-hidden="true">'+pleats(194,30,'#12b3a4','#08766f')+pleats(163,26,'#fff2d4','#ecd9b0')+'</svg>';
 export function bossWin({boss,stars,coin,line,story,score='',loot,payday,stamp,main,map,room,after=''}){
  return '<div class="dk-closed" style="'+room+'"><div class="dk-closed-room" aria-hidden="true"></div><div class="dk-closed-stage">'+rosette+'<div class="dk-closed-boss">'+boss.art+'</div><span class="dk-cannon" aria-hidden="true"></span><span class="dk-cannon r" aria-hidden="true"></span>'+scraps(34)+starRow(stars)+'</div>'+
-  '<div class="dk-folder"><h2 class="dk-stamp">Case <br>closed</h2><p class="dk-hired">'+(coin?'+'+coin+' coins. ':'')+line+'</p>'+(story?'<p class="dk-story">'+story+'</p>':'')+score+after+chips(loot)+
+  '<div class="dk-folder"><h2 class="dk-stamp">Case <br>closed</h2><p class="dk-hired">'+(coin?'<span><span data-count="'+coin+'">+'+coin+'</span> coins.</span> ':'')+line+'</p>'+(story?'<p class="dk-story">'+story+'</p>':'')+score+after+chips(loot)+
   (payday||stamp?'<div class="dk-extras">':'')+(payday?'<button class="dk-ticket" data-action="payday" data-id="'+payday.id+'"><span><b>Payday</b>'+payday.name+'</span><span><b>6</b>moves</span></button>':'')+
   (stamp?'<button class="dk-post" data-action="stamp" data-id="'+stamp.id+'" aria-label="Bonus. '+stamp.name+'">'+stamp.art+'<b>Bonus</b></button>':'')+(payday||stamp?'</div>':'')+
   '<div class="dk-foot"><button class="dk-go" data-action="'+main.action+'"><span>'+main.label+'</span></button><button class="dk-link" data-action="'+map.action+'">'+map.label+'</button></div></div></div>';

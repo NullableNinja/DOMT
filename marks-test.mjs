@@ -37,7 +37,9 @@ const all=Object.fromEntries(MARK_KEYS.map(k=>[k,true]));
  const again=await readSave(new Blob([encodeSave(back)]));assert.equal(again.journey.told,due.kind);assert.equal(again.seen[seenKey(due.kind)],true);assert.equal(markDue(again,again.journey),null,'not after a reload either');
  // Swept away before it could be read: the same one comes back, and no other.
  untold(again,due.kind);assert.equal(markDue(again,again.journey).kind,due.kind);
- for(const spoil of [f=>f.journey.told='<b>',f=>f.journey.told=true,f=>f.seen['mark-star']=true,f=>f.seen['mark-coin']='yes']){const f=JSON.parse(encodeSave(back));spoil(f);await assert.rejects(readSave(new Blob([JSON.stringify(f)])),spoil.toString())}
+ for(const spoil of [f=>f.journey.told='<b>',f=>f.journey.told=true,f=>f.seen['mark-coin']='yes']){const f=JSON.parse(encodeSave(back));spoil(f);await assert.rejects(readSave(new Blob([JSON.stringify(f)])),spoil.toString())}
+ // A mark nobody knows is left out. It never costs the player the whole file.
+ const f=JSON.parse(encodeSave(back));f.seen['mark-star']=true;const clean=await readSave(new Blob([JSON.stringify(f)]));assert.ok(!('mark-star' in clean.seen));assert.equal(clean.seen[seenKey(due.kind)],true);
 }
 // A new player: nothing on the first ten levels, coins at 26, and never two new kinds together.
 {const s=save(1),met=[];s.schedule={open:{}};
@@ -75,7 +77,7 @@ for(const [seen,level,ok] of [[all,41,true],[all,21,true],[{'mark-coin':true},21
  const gold=b.tiles.findIndex(t=>t?.gilded),coin=b.tiles.findIndex(t=>t?.coin);
  assert.equal(spaceRows(s,b,gold)[0].name,'Golden Paper');assert.equal(spaceRows(s,b,coin)[0].name,'Coin');assert.equal(spaceRows(s,b,gold,{hints:[gold,gold+1]})[0].name,'Hint');
  assert.notEqual(spaceRows(s,b,gold,{gold:false})[0].name,'Golden Paper');
- const list=boardList(s,b);assert.deepEqual(list.marks.map(x=>x.name),['Golden Paper','Coin']);assert.ok(list.obstacles.includes('crate')&&list.obstacles.includes('frost'));assert.deepEqual(list.powers,[]);
+ const list=boardList(s,b);assert.deepEqual(list.marks.map(x=>x.name),['Golden Paper','Coin']);{const on=[...new Set(b.obstacles.filter(Boolean).map(o=>o.type))];assert.ok(on.length&&on.every(k=>list.obstacles.includes(k)))};assert.deepEqual(list.powers,[]);
  assert.equal(coinNote(3),'+3 coins');assert.equal(coinNote(1),'+1 coin');
  const week=s.benefits.case.weeks;s.journey.level=97;for(const k of Object.keys(week))delete week[k];
  const {thisWeek}=await import('./dist/caseweek.mjs');week[thisWeek()]={n:0,p:0,t:0,k:3,q:0};assert.match(itemNote(s),/: 3 of \d+$/);

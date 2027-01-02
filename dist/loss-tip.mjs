@@ -6,10 +6,14 @@ import {ready} from './crew.mjs';
 import {foldOpen,foldMark} from './curriculum.mjs';
 import {isOpen} from './schedule.mjs';
 
+// Several ways to say the same true thing, one for each level in turn.
 const TOOL={
- cut:n=>'You still have '+n+' Scissors. Snipping costs no moves.',
- cross:n=>'You still have '+n+' Crosscut'+(n>1?'s':'')+'. One clears a row and a column, no move spent.',
- prism:n=>'You still have '+n+' Confetti. It clears every piece of one color, no move spent.'
+ cut:[n=>'You still have '+n+' Scissors. Snipping costs no moves.',n=>'Your Scissors are still in the drawer, all '+n+'. One snip, one piece gone, no move spent.',
+  n=>'One stubborn piece? You have '+n+' Scissors for that, and they work for free.',n=>n+' Scissors left. They take a single piece and never a move.'],
+ cross:[n=>'You still have '+n+' Crosscut'+(n>1?'s':'')+'. One clears a row and a column, no move spent.',n=>'A Crosscut takes a whole row and a whole column. You have '+n+' left.',
+  n=>n+' Crosscut'+(n>1?'s':'')+' never left the desk. Aim where a full row and column are in the way.',n=>'When it’s crowded, try a Crosscut. You have '+n+', and it costs no move.'],
+ prism:[n=>'You still have '+n+' Confetti. It clears every piece of one color, no move spent.',n=>'Short on one color? Tap it with Confetti and it all goes. You have '+n+'.',
+  n=>n+' Confetti left. Try it on the color that is everywhere.',n=>'Confetti works late too. One tap takes a whole color, and you have '+n+'.']
 };
 // Which tool suits what was missing.
 function bestTool(s,goal){
@@ -35,9 +39,11 @@ export function lossTips(s,b){
  if(!b.foldUsed&&Object.keys(FOLDS).some(k=>foldMark(s.seen,k,'used')&&(practice||b.day!=null||foldOpen(k,b.level,s.seen))&&bookFolds(board,k).length))out.push({id:'fold',text:'Your free fold was unused. It costs no moves.'});
  if(campaign&&b.level>4&&isOpen(s,'tools')){
   const goal=short.reduce((a,x)=>remaining(x)/x.total>remaining(a)/a.total?x:a),k=bestTool(s,goal),n=s.boosts?.[k];
-  if(k)out.push({id:'tool',tool:k,text:TOOL[k](n)});
+  if(k)out.push({id:'tool',tool:k,text:(n===1&&k==='cut'?TOOL.cut[[0,2,3][b.level%3]]:TOOL[k][b.level%TOOL[k].length])(n)});
  }
- out.push({id:'goal',text:capital(shortGoal(b,goals))});
+ // What was missing and which tool helps take turns to go first.
+ const goal={id:'goal',text:capital(shortGoal(b,goals))};
+ if(b.level%2&&out.at(-1)?.id==='tool')out.splice(-1,0,goal);else out.push(goal);
  return out;
 }
 // The best one first, then the next one if the same level is lost again.

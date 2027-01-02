@@ -1,7 +1,8 @@
 import {assignments} from './orders.mjs';
 import {DEPARTMENTS,VOLUMES} from './office.mjs';
 import {REGIONS,BOSSES} from './engine.mjs';
-import {CHAPTERS,chaptersDone,totalStars,BADGES} from './progress.mjs';
+import {CHAPTERS,chaptersDone,totalStars} from './progress.mjs';
+import {MEDALS,isTrip,hasMedal,medalCount,medalSteps} from './medals.mjs';
 import {pageHead} from './sheets.mjs';
 export const icon=i=>'<i aria-hidden="true" class="folio-icon i'+i+'"></i>';
 export const worldStyle=page=>{
@@ -41,9 +42,9 @@ export function picture(save,b){
 export const pageLine=(i,n)=>i>=REGIONS.length?'The next world is open. Beat the boss to unlock another bonus.':CHAPTERS[i][n>=10?'end':n===9?'face':n>=6?'sixth':n>=3?'third':'intro'];
 export function journal(s,awards){
  const restored=CHAPTERS.reduce((n,_,i)=>n+chaptersDone(s,i),0);
- if(awards)return '<section class="sh-page">'+pageHead('Medals',{small:Object.keys(s.medals).length+' of '+BADGES.length,back:'things',label:'Back to My things'})+
-  '<div class="sh-sums">'+[['Pieces cleared',s.stats.clears],['Powers made',s.stats.made],['Pairs mixed',s.stats.paired],['Best cascade',s.stats.bestChain+'×']].map(([name,value])=>'<div><b>'+value.toLocaleString()+'</b><small>'+name+'</small></div>').join('')+'</div><p class="sh-note">Each new medal pays 30 coins on its own.</p>'+
-  '<div class="sh-list">'+BADGES.map(([name,desc,value,n],i)=>'<article class="sh-card award '+(s.medals[i]?'earned':'')+'">'+icon(7)+'<span><b>'+name+'</b><small>'+desc+'</small></span><em>'+(s.medals[i]?'✓':Math.min(value(s),n)+'/'+n)+'</em></article>').join('')+'</div></section>';
+ if(awards)return '<section class="sh-page">'+pageHead('Medals',{small:medalCount(s)+' of '+MEDALS.length,back:'things',label:'Back to My things'})+
+  '<div class="sh-sums">'+[['Pieces cleared',s.stats.clears],['Powers made',s.stats.made],['Pairs mixed',s.stats.paired],['Best cascade',s.stats.bestChain+'×']].map(([name,value])=>'<div><b>'+value.toLocaleString()+'</b><small>'+name+'</small></div>').join('')+'</div><p class="sh-note">Each new medal pays 30 coins on its own. The three for trips are just for show.</p>'+
+  '<div class="sh-list">'+MEDALS.map(([name,desc],i)=>'<article class="sh-card award '+(hasMedal(s,i)?'earned':'')+'">'+icon(7)+'<span><b>'+name+'</b><small>'+desc+'</small></span><em>'+(hasMedal(s,i)?'✓':medalSteps(s,i).join('/'))+'</em></article>').join('')+'</div></section>';
  // Only volumes the player has reached. The newest one is open and comes first.
  const reached=Math.min(VOLUMES.length,Math.floor((s.highest-1)/50)+1),finished=CHAPTERS.filter((_,i)=>chaptersDone(s,i)===10).length;
  return '<section class="sh-page">'+pageHead('Finished pictures',{small:finished.toLocaleString('en-US')+' of '+CHAPTERS.length,back:'things',label:'Back to My things'})+'<p class="sh-note">Each win colors in a little more. '+restored.toLocaleString('en-US')+' levels won, '+totalStars(s).toLocaleString('en-US')+' stars.</p>'+

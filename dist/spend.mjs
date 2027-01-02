@@ -16,6 +16,12 @@ export const monthNow=(d=new Date())=>Math.max(FIRST_MONTH,d.getFullYear()*12+d.
 export const onSale=(x,now=monthNow())=>!x.at||x.at<=now;
 // The look in use: paper, effect, show or treasure.
 export const using=(s,kind)=>{const id=s.rewards?.[GOODS[kind].pick];return id&&(owns(s,kind,id)||kind==='treasure'&&id==='tower'&&floors(s))?id:STARTING[kind]};
+// The treasures on the map, nearest to Pip first: the chosen one, then the rest from new to old. 'none' puts them all away.
+export function treasuresOut(s){
+ const near=using(s,'treasure');if(near==='none')return [];
+ const all=[...floors(s)?['tower']:[],...Object.keys(s.rewards?.treasures||{}).filter(id=>owns(s,'treasure',id))];
+ return [near,...all.filter(id=>id!==near).reverse()];
+}
 export const paperOf=s=>using(s,'paper');
 export function buy(s,kind,id,now=monthNow()){
  const x=findGood(kind,id);
