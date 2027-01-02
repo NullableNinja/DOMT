@@ -9,6 +9,9 @@ import {init,prepBoard,finishBoard,TOOL_WINS} from './dist/progress.mjs';
 import {prepPath,nextStop,skipStop} from './dist/stops.mjs';
 import {bossFor} from './dist/office.mjs';
 import {toughPay} from './dist/tough.mjs';
+import {streakNote} from './dist/helpers.mjs';
+import {lossSheet} from './dist/desk.mjs';
+import {counted} from './dist/objectives.mjs';
 import {stampsFor,closeCall} from './dist/last-stamp.mjs';
 const app=readFileSync(new URL('dist/app.mjs',import.meta.url),'utf8');
 export const play=(l,stop=s=>false)=>{let s=makeLevel(l),prior,frames;while(s.status==='playing'&&!stop(s)){const m=suggest(s),r=move(s,m.a,m.b);prior=s;frames=r.frames;s=r.state}return {s,prior,frames}};
@@ -94,3 +97,11 @@ const twice=fresh();prepPath(twice);twice.highest=3;twice.stars={1:3,2:3};twice.
 assert(!/only|hurry|don.t stop|last chance|\?/i.test([...used].join(' ')));
 assert.match(app,/line:plainLine&&\(caseLine\(save,s,true\)\|\|campaign&&s\.first&&nextLine\(save\)\)\|\|summary/);
 console.log('What comes next held for',used.size,'kinds of line.');
+
+// The streak note: true of both choices, near the top, and never beside the price.
+const note=(lost,now)=>streakNote({...fresh(),streak:now,coins:900,highest:147},{...makeLevel(147),status:'lost',lostStreak:lost});
+assert.match(note(7,0),/Your 7 lit tiles can stay[^]*Add moves to keep them\. A fresh try starts over\./);
+assert.match(note(1,0),/Your lit tile can stay[^]*keep it/);assert.match(note(12,5),/stay on[^]*from 5/);assert.equal(note(0,0),'');
+const sheet=lossSheet({title:'t',left:[{art:'',n:1,label:counted('Parcels',1)}],mate:'',line:'l',streak:'STREAK',more:{label:'PRICE'},map:{}});
+assert(sheet.indexOf('STREAK')<sheet.indexOf('dk-left')&&sheet.indexOf('dk-left')<sheet.indexOf('PRICE'));assert.match(sheet,/Parcel left/);assert.equal(counted('Parcels',2),'Parcels');
+console.log('The streak note passes.');

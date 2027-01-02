@@ -46,7 +46,7 @@ import {MOVE_PACK,movePrice,offersMoves,buyMoves,buy,use,using,paperOf,ownMoves,
 import {findGood} from './catalog.mjs';
 import {wareCard,towerCard} from './wares.mjs';
 import {shopPage,thanks,visit,unseen,look} from './shopfront.mjs';
-import {buyHelper,buyKit,headStart,canStart,rescueStreak,excuseDay,vend,startChip,offerStart,lossHelp} from './helpers.mjs';
+import {buyHelper,buyKit,headStart,canStart,rescueStreak,excuseDay,vend,startChip,offerStart,lossHelp,streakNote} from './helpers.mjs';
 import {setEffect,celebrate,playPreviews} from './looks.mjs';
 import {deskTreasure} from './treasures.mjs';
 import {paydayDesk,paydayIntro,paydayReceipt,shopContent} from './counter.mjs';
@@ -86,7 +86,7 @@ import {praise,showPraise,popPoints,rollScore,scoreSlip} from './points.mjs';
 import {playPowers,playFrame,comboName} from './effects.mjs';
 import {createAudio} from './audio.mjs';
 import {soundPicker,pickSound} from './sound-picker.mjs';
-import {levelTitle,scenarioName,boardName,progressOf,remaining,describeGoals,obstacleGroups,previews,attackText} from './objectives.mjs';
+import {levelTitle,scenarioName,boardName,progressOf,remaining,counted,describeGoals,obstacleGroups,previews,attackText} from './objectives.mjs';
 const $=id=>document.getElementById(id);
 const KEY='unfolded-save-v1';
 const vault=createVault(KEY,'2.7');
@@ -1633,8 +1633,8 @@ function showResult(){
  const map=day?{action:'daily',label:'Daily'}:trial||replay?{action:'resume',label:'Journey'}:{action:'map',label:'Map'};
  if(!win){
   const taunt=s.boss==null?null:lossTalk(s);
-  modal(lossSheet({title:'Out of moves'+(campaign||replay?toughStamp(s.level,true):''),left:describeGoals(s).filter(g=>remaining(g)>0).map(g=>({art:goalArt(s,g),n:remaining(g),label:g.kind==='boss'?'HP':g.label})),mate:sceneOf(s)?bossFigure(24,'smug','portrait'):taunt?bossFigure(bossFor(s).sprite,taunt.mood,'portrait'):mate,
-   line:lossWords(save,s,sceneOf(s)?.lose||taunt?.line),notes:caseLine(save,s,'short')+lossHelp(save,s),aid:save.mode==='journey'?assistance(save,s):'',more:day||!trial&&price===null?null:{label:'Keep going: +5 moves · '+(trial?'Free':price+' coins'),disabled:!trial&&save.coins<price},map}),false,'dk-dialog sheet');
+  modal(lossSheet({title:'Out of moves'+(campaign||replay?toughStamp(s.level,true):''),left:describeGoals(s).filter(g=>remaining(g)>0).map(g=>({art:goalArt(s,g),n:remaining(g),label:g.kind==='boss'?'HP':counted(g.label,remaining(g))})),mate:sceneOf(s)?bossFigure(24,'smug','portrait'):taunt?bossFigure(bossFor(s).sprite,taunt.mood,'portrait'):mate,
+   line:lossWords(save,s,sceneOf(s)?.lose||taunt?.line),streak:streakNote(save,s),notes:caseLine(save,s,'short')+lossHelp(save,s),aid:save.mode==='journey'?assistance(save,s):'',more:day||!trial&&price===null?null:{label:'Keep going: +5 moves · '+(trial?'Free':price+' coins'),disabled:!trial&&save.coins<price},map}),false,'dk-dialog sheet');
   return;
  }
  if(campaign&&s.boss!==null){

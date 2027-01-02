@@ -196,3 +196,33 @@ Shared rules: no save fields, no changed boards or scores, no new dialogs. Put l
 **Done when** someone can hum the chain, and the biggest word in a level always follows a move the player made.
 
 **Counters.** `sit3` and `sit6` ÷ `sit1`. Sound alone is a small effect, so release it with Specs 1 and 2 and judge the three together.
+
+# As built
+
+The three specs are in. Where this differs from the plan above, this is the version in the game.
+
+- **The last stamp** is `dist/last-stamp.mjs`, styled in `dist/feel.css`. An ordinary goal pops in the frame it is finished, with one chime. The winning one gets the red stamp, the hold, and its own `done` cue, which plays the stamp and two notes of the scale. "Just in time!" and "One to spare!" show on their own. Moves bought with coins never count as close.
+- **What's next** is the `LINES` list in `dist/next-line.mjs`. Add one function to add a line, most special first. Rows 5 and 6 of the table changed: the tenth win brings free Confetti, so level 9 says that, and "Three more wins finish this picture" appears only before level 8.
+- **Chains in tune** follows the music, because three Office loops lean on B and hardly use C. The chain has eight steps of a five-note scale, each one step up. See `docs/sound.md`.
+- **The spare-move show** is `dist/spare-show.mjs`. Nothing is left out: it starts slow, speeds up, and is planned to fit 4.2 seconds. A slow phone stops at the limit and lands on the same total. A tap still skips it. It shows a counter, never a word of praise.
+- **The streak note** on the loss sheet sits under the coworker's tip, above the goals, away from the price. It says which tiles can stay lit, and what each choice does.
+
+## Ready lines for later work
+
+Nothing here is switched on. Add a line only in the version that ships the feature.
+
+- Folded Gems: `s=>s.highest%10===5?'Next win: 3 Folded Gems.':''`. Read the number from `WAYS` in `gems.mjs` instead of writing it out. A boss level can say its own number the same way.
+- Daily goals: read `goalView(s,day)`. If a goal that counts wins is exactly one short, say "One more win finishes a goal for today." Other goals depend on how a level is played, so do not promise them.
+
+## Sitting counters for the database
+
+Not built and not applied. The server drops names it does not know, so the names have to be in the database before the game sends them.
+
+| Kind | Name | One tick, at most once a day, when a player reaches |
+| --- | --- | --- |
+| `use` | `sit1` | 1 new win in a sitting |
+| `use` | `sit3` | 3 new wins |
+| `use` | `sit6` | 6 new wins |
+| `use` | `sit12` | 12 new wins |
+
+A sitting ends after 30 minutes without a finished level. Only first wins count. The running count lives in memory, not in the save. The rows to add to `private.tally_names`: `('use','sit1'), ('use','sit3'), ('use','sit6'), ('use','sit12')`. Each name fits the table's rule. Reading them: `sit3 ÷ sit1` is the share of sittings that reach a third win. A high `sit12` is not a goal; if it climbs while next-day visits fall, something is wrong.
