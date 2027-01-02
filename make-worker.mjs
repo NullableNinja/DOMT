@@ -282,15 +282,21 @@ self.addEventListener('install',e=>e.waitUntil((async()=>{
  };
  // A partial release cannot activate or replace a usable previous cache.
  await Promise.all(Array.from({length:5},download));
+ if(await silent().catch(()=>false))await self.skipWaiting();
 })()));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
  const old=(await names()).filter(k=>k!==cacheID);
  // Open tabs are in the middle of an older release and will ask for more of it. Its files stay until they are gone.
- if(old.length&&(await windows()).length)await note(RETIRED,old);
- else await Promise.all(old.map(k=>caches.delete(k)));
+ const open=old.length?await windows():[];
+ if(open.length){
+  // Who belongs to which release? Everybody to the last one, unless that one knew somebody from before.
+  const last=await before(old),known=last&&(await read(RETIRED,last))?.of||{},of={};
+  for(const {id} of open)if(known[id]||last)of[id]=known[id]||last;
+  seats=null;await note(RETIRED,{old,of});
+ }else await Promise.all(old.map(k=>caches.delete(k)));
  await self.clients.claim();
 })()));
-// Taking over. This worker never does it by itself: it waits until every tab is closed, or until a page says so.
+// Taking over. This worker waits until every tab is closed, or until a page says so. The one exception is silent().
 //  build      which release is this?
 //  take-over  do not wait for the other tabs
 //  alone      a page has started. If it is the only one, the files of older releases can go.
@@ -298,17 +304,50 @@ const scope=self.registration.scope,RETIRED=scope+'retired',TRIED=scope+'at-the-
 const names=async()=>(await caches.keys()).filter(k=>k.startsWith(prefix));
 const windows=()=>self.clients.matchAll({type:'window',includeUncontrolled:true});
 const note=async(url,x)=>(await caches.open(cacheID)).put(url,new Response(JSON.stringify(x)));
-const read=async url=>{const r=await(await caches.open(cacheID)).match(url);return r?r.json():null};
+const read=async(url,from=cacheID)=>{const r=await(await caches.open(from)).match(url);return r?r.json():null};
+// Is a whole release in this cache, or only what a broken download left? Its page names every module.
+const whole=async k=>{
+ const c=await caches.open(k),page=await(await c.match(scope+'index.html'))?.text(),map=/<script type="importmap">(.*?)<\\/script>/.exec(page||'');
+ if(!map)return false;
+ const here=new Set((await c.keys()).map(x=>x.url)),need=Object.keys(JSON.parse(map[1]).imports);
+ return need.length>0&&need.every(x=>here.has(new URL(x,scope).href));
+};
+// The release before this one. Null when that is not certain.
+async function before(others){
+ const good=[];for(const k of others)if(await whole(k))good.push(k);
+ const given=new Set();for(const k of good)for(const x of (await read(RETIRED,k))?.old||[])given.add(x);
+ const left=good.filter(k=>!given.has(k));
+ return left.length===1?left[0]:null;
+}
+// 3.0 and older never tell this worker anything, so their players would have to close every tab. Only there, and
+// only with the whole new release at hand, it takes over by itself. Open pages keep their own files, see below.
+async function silent(){
+ const old=self.registration.active;if(!old)return false;
+ const answer=new Promise(y=>{const c=new MessageChannel();c.port1.onmessage=()=>y(true);setTimeout(y,5000,false);old.postMessage({domt:'build'},[c.port2])});
+ if(await answer)return false;
+ const c=await caches.open(cacheID),here=new Set((await c.keys()).map(x=>x.url));
+ if(![...urls].every(x=>here.has(x)))return false;
+ const last=await before((await names()).filter(k=>k!==cacheID));
+ // From 3.0.2 on a release has this file. Then it was only slow to answer.
+ return !!last&&!await(await caches.open(last)).match(scope+'updates.mjs');
+}
+// The cache of the release an open page belongs to, for what it asks for without a label: pictures and sounds.
+let seats=null;
+const seatOf=async id=>{
+ if(!id)return null;
+ const k=(await(seats??=read(RETIRED).catch(()=>null)))?.of?.[id];
+ return k&&await caches.has(k)?caches.open(k):null;
+};
 self.addEventListener('message',e=>{
  const what=e.data?.domt;
  if(what==='build'||what==='take-over')e.ports[0]?.postMessage(build);
  if(what==='take-over')e.waitUntil(self.skipWaiting());
  if(what==='alone')e.waitUntil((async()=>{
-  const old=await read(RETIRED);
+  const old=(await read(RETIRED))?.old;
   // A release on its way may be filling a cache that was given up before. Then this waits for the next start.
   if(!old||self.registration.installing||self.registration.waiting||(await windows()).length>1)return;
   await Promise.all(old.filter(k=>k!==cacheID).map(k=>caches.delete(k)));
-  await(await caches.open(cacheID)).delete(RETIRED);
+  seats=null;await(await caches.open(cacheID)).delete(RETIRED);
  })().catch(()=>{}));
 });
 // The cache of the release with this label, for a tab that was open before the take-over.
@@ -357,17 +396,22 @@ self.addEventListener('fetch',e=>{
  if(e.request.method!=='GET')return;
  const u=new URL(e.request.url);
  if(!u.href.startsWith(self.registration.scope))return;
- if(/\\/(map-\\d+|pet-[a-z-]+|story-[a-z]+-\\d)\\.webp$/.test(u.pathname)){e.respondWith(keep(e.request,u));return}
+ const start=e.request.mode==='navigate';
+ const shared=/\\/(map-\\d+|pet-[a-z-]+|story-[a-z]+-\\d)\\.webp$/.test(u.pathname);
  const label=u.searchParams.get('v');
+ const asked=u.href;
  u.search='';u.hash='';
  if(u.href===self.registration.scope)u.pathname+='index.html';
- if(!urls.has(u.href))return;
+ // No label: a page of an older release still gets what its own release had under that name.
+ const own=async otherwise=>await(start?null:await seatOf(e.clientId).catch(()=>null))?.match(u.href)||otherwise();
+ if(shared){e.respondWith(own(()=>keep(e.request,new URL(asked))));return}
+ if(!urls.has(u.href)){if(!start&&e.clientId&&!u.pathname.endsWith('/sw.js'))e.respondWith(own(()=>fetch(e.request)));return}
  // A page from another release asks with its own label. Two releases must never mix in one page,
  // so that page is served from what its own release left here, then from the network, and from this
  // release only when there is neither.
  if(/^[a-f0-9]{10}$/.test(label)&&label!==build){
   e.respondWith((async()=>{
-   const own=await(await shelfOf(label))?.match(u.href);if(own)return own;
+   const left=await(await shelfOf(label))?.match(u.href);if(left)return left;
    try{return await fetch(e.request)}catch(error){
     const hit=await(await caches.open(cacheID)).match(u.href);if(hit)return hit;throw error;
    }
@@ -375,10 +419,10 @@ self.addEventListener('fetch',e=>{
   return
  }
  const mine=()=>caches.open(cacheID).then(async c=>(await c.match(u.href))||fetch(e.request));
- if(self.registration.waiting&&e.request.mode==='navigate'&&e.request.destination==='document'&&u.pathname.endsWith('/index.html')){
+ if(self.registration.waiting&&start&&e.request.destination==='document'&&u.pathname.endsWith('/index.html')){
   e.respondWith(atTheDoor().then(page=>page||mine()));return
  }
- e.respondWith(mine());
+ e.respondWith(own(mine));
 });
 `);
 console.log('Offline edition',tag,paths.length,'resources');

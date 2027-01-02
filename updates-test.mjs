@@ -8,21 +8,21 @@ const source=readFileSync('dist/sw.js','utf8'),scope='https://example.test/DOMT/
 function world({windows=1,waiting=null,old={}}={}){
  const on={},stores=new Map(Object.entries(old).map(([k,v])=>[k,new Map(Object.entries(v))])),did=[];
  const url=x=>typeof x==='string'?x:x.url;
- const ctx={URL,Set,Map,Request,Response,JSON,Promise,Date:class extends Date{static now(){return ctx.time}},time:1e12,console,setTimeout,
+ const ctx={URL,Set,Map,Request,MessageChannel,Response,JSON,Promise,Date:class extends Date{static now(){return ctx.time}},time:1e12,console,setTimeout:(f,ms,...a)=>setTimeout(f,ms/100,...a),
   fetch:async r=>{did.push('net '+url(r));if(ctx.offline)throw new Error('offline');return new Response('net')},
-  self:{registration:{scope,waiting,installing:null},clients:{claim:async()=>did.push('claim'),matchAll:async o=>{assert.equal(o.includeUncontrolled,true);return Array(ctx.windows).fill({})}},skipWaiting:async()=>did.push('skip'),addEventListener:(k,f)=>on[k]=f},
-  caches:{keys:async()=>[...stores.keys()],delete:async k=>stores.delete(k),open:async k=>{if(!stores.has(k))stores.set(k,new Map());const m=stores.get(k);return {match:async u=>m.has(url(u))?new Response(m.get(url(u))):undefined,put:async(u,r)=>{m.set(url(u),await r.text())},delete:async u=>m.delete(url(u)),keys:async()=>[...m.keys()].map(u=>({url:u}))}}}};
+  self:{registration:{scope,waiting,installing:null},clients:{claim:async()=>did.push('claim'),matchAll:async o=>{assert.equal(o.includeUncontrolled,true);return Array.from({length:ctx.windows},(_,i)=>({id:'w'+i}))}},skipWaiting:async()=>did.push('skip'),addEventListener:(k,f)=>on[k]=f},
+  caches:{has:async k=>stores.has(k),keys:async()=>[...stores.keys()],delete:async k=>stores.delete(k),open:async k=>{if(!stores.has(k))stores.set(k,new Map());const m=stores.get(k);return {match:async u=>m.has(url(u))?new Response(m.get(url(u))):undefined,put:async(u,r)=>{m.set(url(u),await r.text())},addAll:async list=>{for(const r of list){if(ctx.cut&&r.url.includes(ctx.cut))throw new Error('cut');m.set(url(r),'new '+url(r))}},delete:async u=>m.delete(url(u)),keys:async()=>[...m.keys()].map(u=>({url:u}))}}}};
  ctx.windows=windows;vm.runInNewContext(source,ctx);
  const id=vm.runInNewContext?[...source.matchAll(/cacheID=prefix\+'([a-f0-9]+)'/g)][0][1]:'';
  return {ctx,did,stores,mine:'domt-'+scope+'-'+id,build:/const build='([a-f0-9]{10})'/.exec(source)[1],
   life:k=>new Promise((y,n)=>on[k]({waitUntil:p=>p.then(y,n)})),
   async say(data){const got=[];let job;on.message({data,ports:[{postMessage:x=>got.push(x)}],waitUntil:p=>job=p});await job;return got},
-  async get(path,o={}){let r;on.fetch({request:{method:'GET',url:scope+path,mode:o.mode||'no-cors',destination:o.destination||''},respondWith:p=>r=p});return r===undefined?undefined:(await r).text()}}
+  async get(path,o={}){let r;on.fetch({request:{method:'GET',url:scope+path,mode:o.mode||'no-cors',destination:o.destination||''},clientId:o.from||'',respondWith:p=>r=p});return r===undefined?undefined:(await r).text()}}
 }
 const page=label=>'<script type="module" src="app.mjs?v='+label+'"></script>',OLD='0123456789',keep='domt-'+scope+'-old';
 {const w=world();
  // It waits by itself and goes only when told.
- assert.equal((source.match(/skipWaiting/g)||[]).length,1);
+ assert.equal((source.match(/skipWaiting/g)||[]).length,2);assert.match(source,/if\(await silent\(\).catch\(\(\)=>false\)\)await self\.skipWaiting/);
  assert.deepEqual(await w.say({domt:'build'}),[w.build]);assert.deepEqual(w.did,[]);
  for(const x of [null,'take-over',{type:'SKIP_WAITING'},{domt:'x'}])await w.say(x);assert.deepEqual(w.did,[]);
  assert.deepEqual(await w.say({domt:'take-over'}),[w.build]);assert.deepEqual(w.did,['skip'])}
@@ -39,6 +39,29 @@ const page=label=>'<script type="module" src="app.mjs?v='+label+'"></script>',OL
  w.ctx.self.registration.installing=null;
  // A cache that came later belongs to a release on its way.
  w.stores.set('domt-'+scope+'-next',new Map());await w.say({domt:'alone'});assert.ok(!w.stores.has(keep)&&w.stores.has('domt-'+scope+'-next'))}
+// The one exception. An older release gives no answer, and everything is there: then it goes by itself.
+const sheet=(label,...files)=>'<script type="importmap">'+JSON.stringify({imports:Object.fromEntries(files.map(f=>['./'+f,'./'+f+'?v='+label]))})+'</script>'+page(label),
+ shelf=(label,x={})=>({[scope+'index.html']:sheet(label,'app.mjs','progress.mjs'),[scope+'app.mjs']:'old app',[scope+'progress.mjs']:'old progress',[scope+'staff.webp']:'old staff',[scope+'gone.webp']:'only there',...x}),
+ quiet={postMessage(){}},install=async(o,f=()=>{})=>{const w=world(o);w.ctx.self.registration.active=o.active;f(w);await w.life('install').catch(e=>w.did.push(e.message));return w};
+{const w=await install({active:quiet,windows:2,old:{[keep]:shelf(OLD)}});assert.deepEqual(w.did,['skip']);
+ // And every page that is open keeps what its own release had, label or not, line or not.
+ await w.life('activate');w.ctx.offline=true;
+ for(const from of ['w0','w1'])for(const [f,x] of [['staff.webp','old staff'],['gone.webp','only there'],['progress.mjs?v='+OLD,'old progress'],['progress.mjs','old progress']])assert.equal(await w.get(f,{from}),x,f);
+ for(const from of ['','new'])assert.equal(await w.get('staff.webp',{from}),'new '+scope+'staff.webp');
+ assert.equal(await w.get('',{from:'w0',mode:'navigate',destination:'document'}),'new '+scope+'index.html');
+ // A release after that one: the first page still has its own, the page that came between has the one between.
+ const next=world({windows:2,old:Object.fromEntries([...w.stores].map(([k,m])=>[k.replace(w.mine,keep+'2'),Object.fromEntries(m)]))});
+ next.stores.get(keep+'2').set(scope+'index.html',sheet('1111111111','app.mjs','progress.mjs'));
+ next.ctx.self.clients.matchAll=async()=>[{id:'w0'},{id:'new'}];await next.life('activate');
+ assert.equal(await next.get('staff.webp',{from:'w0'}),'old staff');assert.equal(await next.get('staff.webp',{from:'new'}),'new '+scope+'staff.webp')}
+const no=async(why,o,f)=>assert.ok(!(await install(o,f)).did.includes('skip'),why),all={[keep]:shelf(OLD)};
+await no('first visit',{active:null,old:{}});
+await no('it answered',{active:{postMessage(d,p){p[0].postMessage('1111111111')}},old:all});
+await no('it has the page for it and was only slow',{active:quiet,old:{[keep]:shelf(OLD,{[scope+'updates.mjs']:''})}});
+await no('the download was cut off',{active:quiet,old:all},w=>w.ctx.cut='staff.webp');
+await no('no whole release to keep',{active:quiet,old:{[keep]:{[scope+'index.html']:sheet(OLD,'app.mjs')}}});
+await no('two it could be',{active:quiet,old:{...all,[keep+'b']:shelf('2222222222')}});
+await no('the question went wrong',{active:{postMessage(){throw new Error('x')}},old:all});
 // At the door: only a start of the game, only with somebody waiting, once an hour for one release.
 {const w=world({waiting:{}});w.stores.set(w.mine,new Map([[scope+'index.html','the game'],[scope+'progress.mjs','mine']]));
  const go=(p='',o={mode:'navigate',destination:'document'})=>w.get(p,o);

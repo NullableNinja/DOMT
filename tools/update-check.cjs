@@ -25,7 +25,8 @@ const again=async p=>{await p.reload().catch(()=>{});await open(p)};
 const loads=p=>{let n=0;p.on('framenavigated',f=>{if(f===p.mainFrame())n++});return ()=>{const x=n;n=0;return x}};
 const hide=(p,on)=>p.evaluate(on=>{Object.defineProperty(document,'hidden',{configurable:true,get:()=>on});Object.defineProperty(document,'visibilityState',{configurable:true,get:()=>on?'hidden':'visible'});document.dispatchEvent(new Event('visibilitychange'))},on).catch(()=>{});
 const caches_=p=>p.evaluate(async()=>(await caches.keys()).filter(k=>/^domt-https/.test(k)).length);
-const first=async(w,root,n=60)=>{w.root=root;w.down=false;w.delay=0;w.hold=null;const p=await L.page(w,n,{sw:true,motion:false});await L.clear(p);check('  first visit, offline copy stands',await installed(p));return p};
+const first=async(w,root,n=60)=>{w.root=root;w.fresh=true; // No other store than the worker's own, so a mix would show.
+ w.down=false;w.delay=0;w.hold=null;const p=await L.page(w,n,{sw:true,motion:false});await L.clear(p);check('  first visit, offline copy stands',await installed(p));return p};
 const half=async p=>{await L.play(p);for(let i=0;i<2;i++){await L.move(p);await sleep(1600)}};
 const PARTS={
  async 'a refresh brings it'(w){const p=await first(w,HERE),n=loads(p);await half(p);const was=await save(p);
@@ -68,12 +69,33 @@ const PARTS={
  async 'hourly'(w){const p=await first(w,HERE);await p.addInitScript(()=>{const t=Date.now;window.skip=0;Date.now=()=>t()+skip});await again(p);await sleep(5500);await p.evaluate(()=>{window.asked=0;const u=ServiceWorkerRegistration.prototype.update;ServiceWorkerRegistration.prototype.update=function(){asked++;return u.call(this)}});
   const back=async()=>{await hide(p,true);await hide(p,false);return p.evaluate(()=>asked)};check('back after a minute: no question',await back()===0);await p.evaluate(()=>{skip=3.7e6});check('back after an hour: one',await back()===1);check('and not a second',await back()===1);await p.context().close()},
 };
-// Releases that do not know the question, in both directions.
-for(const [name,root] of older)PARTS['with '+name]=async w=>{const p=await first(w,root),c=p.context();await half(p);const was=await save(p);w.root=HERE;await ask(p);await arrived(p);await again(p);console.log('     a refresh shows '+await version(p));
-  await p.close();await sleep(800);const q=await L.tab(c,w);await q.close();await sleep(1200);const r=await L.tab(c,w);check('all tabs closed: this version',await version(r)===mine);check('the save came along',await save(r)===was);await sleep(4500);
-  w.root=B;await ask(r);await arrived(r);await again(r);check('from there a refresh is enough',await version(r)==='3.9.1'&&await save(r)===was);
+// Releases that do not know the question. This one takes over by itself there, and every open page must keep its own release whole.
+const sha=b=>require('crypto').createHash('sha256').update(b).digest('hex');
+const files=root=>JSON.parse(/const assets=(\[[\s\S]*?\]);/.exec(fs.readFileSync(root+'/sw.js','utf8'))[1]);
+// Everything the page could ask for, by its bare name and with its label. What does not come from `root` is named.
+const strange=async(p,root)=>{const list=files(root),got=await p.evaluate(async list=>{const l=new URL(document.querySelector('script[type=module][src]').src).search,out={};
+  const hex=async r=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',await r.arrayBuffer()))].map(x=>x.toString(16).padStart(2,'0')).join('');
+  for(const f of list){out[f]=[];for(const u of /\.(mjs|css|json)$/.test(f)?[f,f+l]:[f])out[f].push(await fetch(u).then(hex,()=>'none'))}return out},list);
+ return list.filter(f=>got[f].some(x=>x!==sha(fs.readFileSync(path.join(root,f)))))};
+for(const [name,root] of older)PARTS['with '+name]=async w=>{const p=await first(w,root),c=p.context(),b=await L.tab(c,w);await L.clear(b);
+  await again(p);await half(p);const was=await save(p),v=await version(p),lp=loads(p),lb=loads(b);
+  const mixed=files(HERE).filter(f=>fs.existsSync(path.join(root,f))&&!fs.readFileSync(path.join(root,f)).equals(fs.readFileSync(path.join(HERE,f))));
+  w.root=HERE;await ask(p);check('it takes over by itself',await until(p,()=>navigator.serviceWorker.getRegistration().then(async r=>r.active?.state==='activated'&&!r.waiting&&!r.installing&&(await caches.keys()).filter(k=>/^domt-https/.test(k)).length===2)));
+  check('no page was loaded again',lp()===0&&lb()===0);check('nor when looked at again',await(async()=>{for(const x of [p,b]){await hide(x,true);await hide(x,false)}await sleep(1500);return lp()===0&&lb()===0})());
+  check('the board is as it was',await save(p)===was&&await p.locator('.cell:not(.hole)').count()>20);
+  for(const [down,say] of [[false,'with a line'],[true,'offline']]){w.down=down;for(const [x,who] of [[p,'the page in play'],[b,'the second tab']]){const odd=await strange(x,root);check(who+', '+say+': all '+files(root).length+' files are its own',!odd.length,odd.length?odd.length+' are not: '+odd.slice(0,8).join(' '):mixed.length+' differ in the new one')}}
+  const t0=JSON.parse(await save(p))[4];await L.move(p);let t1=t0;for(let k=0;k<20&&t1===t0;k++){await sleep(400);t1=JSON.parse(await save(p))[4]}await sleep(1500);check('a move offline',t1>t0);
+  // The browser puts the worker to sleep now and then. It has to know everybody again.
+  const cdp=await c.newCDPSession(p);await cdp.send('ServiceWorker.enable');await cdp.send('ServiceWorker.stopAllWorkers');await sleep(800);const odd=await strange(b,root);check('also after the worker was asleep',!odd.length,odd.slice(0,8).join(' '));w.down=false;
+  const now=await save(p);check('still '+v,await version(p)===v);await again(p);check('the first refresh brings this version',await version(p)===mine,await version(p));check('the save came along',await save(p)===now);
+  check('the second tab keeps its own',!(await strange(b,root)).length);await b.close();await again(p);await sleep(5500);check('alone: the old files are gone',await caches_(p)===1,await caches_(p));
+  w.root=B;await ask(p);await arrived(p);check('from here on it waits',await version(p)===mine);await again(p);check('and a refresh is enough',await version(p)==='3.9.1'&&await save(p)===now);
   // Now the way back is that older release, which does not answer.
-  w.root=root;await ask(r);await arrived(r);const n=loads(r);await sleep(3200);check('no button that could not work',await r.locator('.up-note').count()===0);let t=Date.now();await again(r);check('a start with a deaf one waiting: as today',await version(r)==='3.9.1'&&n()<=2,Date.now()-t+' ms');
-  t=Date.now();await again(r);check('and no wait the second time',n()===1,Date.now()-t+' ms');check('no errors',!r.err.length,r.err.join().slice(0,300));await c.close()};
+  w.root=root;await ask(p);await arrived(p);const n=loads(p);await sleep(3200);check('no button that could not work',await p.locator('.up-note').count()===0);await again(p);check('a start with a deaf one waiting: as today',await version(p)==='3.9.1'&&n()<=2);
+  await again(p);check('and no wait the second time',n()===1);const err=p.err.concat(b.err).filter(x=>!/ERR_FAILED|Failed to load/.test(x));check('no errors',!err.length,err.join().slice(0,300));await c.close()};
+// A tab of that release that is loading at the moment, and a download that breaks off.
+for(const [name,root] of older)PARTS['cut off after '+name]=async w=>{const p=await first(w,root);await half(p);const was=await save(p),v=await version(p);w.root=HERE;let n=0;w.hold=()=>{if(++n>200)w.down=true};await ask(p);await sleep(9000);
+  check('half a release never takes over',!(await p.evaluate(()=>navigator.serviceWorker.getRegistration().then(r=>!!r.installing||!!r.waiting))),n+' files sent');const odd=await strange(p,root);check('the page has its own files',!odd.length,odd.slice(0,6).join(' '));
+  w.hold=null;await again(p);check('offline it starts as it was',await version(p)===v&&await save(p)===was);w.down=false;await ask(p);await until(p,()=>navigator.serviceWorker.getRegistration().then(async r=>!r.installing&&!r.waiting&&(await caches.keys()).filter(k=>/^domt-https/.test(k)).length===2));await again(p);check('the rest arrives, then a refresh',await version(p)===mine&&await save(p)===was,await version(p));await p.context().close()};
 (async()=>{const w=await L.start({root:HERE});for(const [k,f] of Object.entries(PARTS)){if(only&&!k.includes(only))continue;console.log('-- '+k);try{await f(w)}catch(e){bad++;console.log('BAD  '+k+': '+e.message.slice(0,400))}for(const c of w.b.contexts())await c.close().catch(()=>{})}
  console.log(bad?bad+' bad':'ok');await w.b.close();process.exit(bad?1:0)})();
