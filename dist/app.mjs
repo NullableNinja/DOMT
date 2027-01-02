@@ -87,7 +87,7 @@ import {createCocoa,cupButton,cupMark,cupArt,fitWin} from './cocoa-ui.mjs';
 import {ballButton,ballRow,litTiles} from './ball.mjs';
 import {winRow,rowTag,levelRow,aboutRow} from './streak-ui.mjs';
 import {inARow,SHOWN} from './streak.mjs';
-import {albumPage,setPage,setTop,parseSet,itemTarget,itemCard,claimSet,ownedItems,queueFinds,nextFind,dropFind,seeSet,foundCard,queueKept,newPortraits} from './collect.mjs';
+import {albumPage,setPage,setTop,parseSet,itemTarget,itemCard,claimSet,ownedItems,queueFinds,nextFind,dropFind,seeSet,medalSaid,medalsTold,foundCard,queueKept,newPortraits} from './collect.mjs';
 import {MOVE_PACK,offersMoves,buyMoves,buy,use,using,paperOf,treasuresOut,ownMoves,floors,addFloor,saveFor} from './spend.mjs';
 import {findGood,TOOL_PRICES} from './catalog.mjs';
 import {wareCard,towerCard} from './wares.mjs';
@@ -2171,6 +2171,8 @@ function finalize(weekFiled=false){
  render();showResult();petAfter(save,$('modal'),s.status==='won'&&save.mode!=='trial',charmFound);
  // What the sheet has no room for is said on the next board.
  const unsaid=$('modal').querySelector('.wr')?roomOnWin($('modal')).hidden:[];if(unsaid.some(x=>x.querySelector('.fg')))starGems=0;
+ // A medal the sheet has told is no find any more. One without room waits for a quiet moment.
+ if(filed&&s.medals?.length&&medalSaid($('modal'))){medalsTold(save,s.medals);persist()}
  fitWin($('modal'));charmFound=null;
  // The sheet pays out one thing after the other. News of goals and ranks comes when it is done.
  const shown=filed?payoff.sheet($('modal'),{rank:!!$('modal').querySelector('.wr-week:not([data-out]) .cw-row.up')}):null,cheers=()=>{if(party&&bossMotion()&&state()===s)celebrate(using(save,'show'))};
