@@ -20,13 +20,15 @@ export const toughFor=kind=>['peak','hard','boss'].includes(kind);
 const STAFF=SCHEDULE.find(f=>f.id==='staff').at,crewAt=level=>level<STAFF?[]:COMP.filter(c=>c.sprite===0||c.unlock<level).map(c=>c.sprite);
 // One game on a board that already has its moves. `spent` is like in tune-curve.mjs: the moves used after each turn.
 export function kidPlay(opening,seed,k=0){
- const crew=crewAt(opening.level),s=Object.assign(copy(opening),{partner:crew.length?crew[k%crew.length]:0,charge:0,uses:0,once:true}),bot=child(seed),spent=[];
+ const crew=crewAt(opening.level),bot=child(seed),spent=[];
+ let s=Object.assign(copy(opening),{partner:crew.length?crew[k%crew.length]:0,charge:0,uses:0,once:true});
  let n=(seed^0x51ed27)>>>0;const rand=()=>(n=(Math.imul(n,1664525)+1013904223)>>>0)/4294967296;
  while(s.status==='playing'){
   let r=null;
   if(crew.length&&ready(s)){
    const i=rand()<.6?Math.floor(rand()*s.tiles.length):aim({skillCells,neighbors},s,skillOf(s).tool);
-   if(i>=0&&s.mask[i]){r=move(s,i,i,{booster:skillOf(s).tool,record:false,measure:true,inPlace:true});if(r.valid)useSkill(s);else r=null}
+   // Not in place: a skill tapped at the wrong spot is refused, and must leave the board alone.
+   if(i>=0&&s.mask[i]){r=move(s,i,i,{booster:skillOf(s).tool,record:false,measure:true});if(r.valid){s=r.state;useSkill(s)}else r=null}
   }
   if(!r){const m=bot.choose(s);r=move(s,m.a,m.b,{record:false,measure:true,inPlace:true});chargeUp(s,r.frames.reduce((n,f)=>n+(f.kind==='clear'?f.indices.length:0),0))}
   spent.push(s.initialMoves-s.moves);
