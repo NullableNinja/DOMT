@@ -41,7 +41,7 @@ export function fileBonus(save,s){
 export const selectedStamp=s=>s.pin&&s.stamps[s.pin]?stampArt(s.pin,s.stamps[s.pin]):'';
 export function stampDetail(s,n){
  const info=bonusInfo(n),owned=s.stamps[n],open=s.stars[n*10];
- return '<h2><small>Bonus · World '+n+'</small>'+info.name+'</h2><div class="stamp-full '+(owned?'':'unissued')+'">'+stampArt(n,owned)+'</div><h3>'+info.stamp+'</h3><p>'+info.desc+'</p><p>'+(owned?'Best score · '+owned.toLocaleString():'Earn this stamp and 50 coins on your first win.')+'</p>'+
+ return '<h2><small>Bonus · After level '+(n*10+5)+'</small>'+info.name+'</h2><div class="stamp-full '+(owned?'':'unissued')+'">'+stampArt(n,owned)+'</div><h3>'+info.stamp+'</h3><p>'+info.desc+'</p><p>'+(owned?'Best score · '+owned.toLocaleString():'Earn this stamp and 50 coins on your first win.')+'</p>'+
  stampGoal(s,n)+
  (open?'<button class="primary" data-action="bonus" data-id="'+n+'">'+(s.bonus?.bonus===n&&s.bonus.status==='playing'?'Resume':owned?'Play again':'Play bonus')+'</button>':'<p class="sh-locked">Defeat the boss at level '+n*10+' to open.</p>')+
  (owned?plain('pin',s.pin===n?'Take off the map':'Pin on the map',n):'')+

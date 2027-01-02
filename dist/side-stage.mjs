@@ -11,7 +11,7 @@ function picture(x){
  const {motif}=bonusInfo(x.id);
  return '<span class="bs-stamp" style="--tint:'+TINT[Math.floor((x.id-1)/5)%6]+'"><span>'+(typeof motif==='string'?gem(0,motif):gem(motif))+'</span></span>';
 }
-const pay=x=>'<span class="bs-pay">'+coinArt()+(x.kind==='payday'?'<i>to </i>'+COIN_CAP:STAMP)+'</span>';
+const pay=x=>'<span class="bs-pay">'+coinArt()+(x.kind==='payday'?'<i>to </i>'+COIN_CAP:'+'+STAMP)+'</span>';
 // The stop on the map. A played one carries a postmark in place of the reward.
 export function stageFace(x){
  return picture(x)+'<b class="bs-name">'+NAME[x.kind]+'</b>'+(x.state==='done'?'<u class="bs-mark">'+(x.kind==='payday'?'PAID':'WON')+'</u>':x.playing?'<span class="bs-pay">Half played</span>':pay(x));

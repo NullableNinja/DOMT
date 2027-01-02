@@ -18,7 +18,7 @@ export const SLOTS=[[57,92.3],[71.5,88],[81,78.8],[67,70.6],[49.5,65.8],[31,60.7
 // Each storey has two side stages: halfway up, and behind the boss.
 export const HALF=5,BOSS=10,TOP=11;
 // Where Pip waits beside each place without covering the next one.
-const BESIDE=[[-19,-.5],[16,1],[-26,1],[18,0],[1,-11],[15,-7],[-4,-15],[-17,-4.5],[4,9.5],[17,-.5],[23,-2.5],[-4,15.3]];
+const BESIDE=[[-19,-.5],[16,1],[-26,1],[18,0],[1,-11],[15,-7],[20,0],[-17,-4.5],[4,9.5],[17,-.5],[23,-2.5],[-4,15.3]];
 const LINE=[[100,303],[100,288],[114,277],[143,262.5],[162,237],[134,213],[97,196.5],[66,180],[36,153],[66,129],[100,112.5],[139,96],[103,67.5],[44,42],[78,26],[95,16],[99,6],[99,-3]];
 const ROAD='M'+LINE.map(p=>p.join(' ')).join('L');
 // Pip's paw prints, left and right of the stitching, one path for every storey.

@@ -914,7 +914,7 @@ function renderPlay(){
  const s=state(),test=save.mode==='trial',day=save.mode==='challenge',replay=save.mode==='replay',chapter=regionNum(s.level);
  const race=s.rival?rivalInfo(s.rival):null;
  const title=s.weekEvent?s.weekName:s.benefitDemo&&s.combinationDemo?'Break the seals':race?race.name:s.payday?paydayInfo(s.payday).name:s.testId?tests.get(s.testId).name:s.bonus?bonusInfo(s.bonus).name:s.shift?shiftTitle(s):s.lesson?(POWERS[s.lesson]||OBSTACLES[s.lesson].name):day?'Case of the Day':s.pass?passTitle(s):levelTitle(s);
- const kicker=s.weekEvent?(s.practiceWeek?'Practice':s.weekEvent==='employee'?'Employee of the Week':'Redline’s Revenge'):race?(s.practiceRival?'Practice race':'Redline’s race'):s.testId?'Test room':s.payday?'Payday':day?'Daily edition':s.pass?'From a friend':s.shift?'Overtime':s.bonus?'Bonus case':s.lesson?'Training':test?'Practice':replay?'Replay':s.boss!==null?'Boss':'';
+ const kicker=s.weekEvent?(s.practiceWeek?'Practice':s.weekEvent==='employee'?'Employee of the Week':'Redline’s Revenge'):race?(s.practiceRival?'Practice race':'Redline’s race'):s.testId?'Test room':s.payday?'Payday':day?'Daily edition':s.pass?'From a friend':s.shift?'Overtime':s.bonus?'Bonus stage':s.lesson?'Training':test?'Practice':replay?'Replay':s.boss!==null?'Boss':'';
  $('main').innerHTML=playDesk({title,kicker,room:worldStyle(chapter-1),playing:s.status==='playing',
   board:'<div class="board-shell" id="boardShell"><div id="board" class="board" role="group" tabindex="-1" aria-label="Puzzle board, '+place.size(s)+'" aria-describedby="boardHelp"></div><p id="boardHelp" class="sr-only">'+BOARD_HELP+'</p><div id="overlay" class="board-overlay"></div></div>',
   extra:'<div class="dk-line"><span id="boardstatus"></span><span id="boardNote"></span>'+caseCounter(save,s)+purse(s)+'<span class="dk-score"><span>Score </span><b id="score">'+s.score.toLocaleString()+'</b></span></div>'+(s.testId?testBar(s):''),
@@ -985,7 +985,7 @@ function coach(s){
 }
 const GRAVITY_ICON={down:'↓',up:'↑',left:'←',right:'→'};
 function sprite(i,cls=''){return '<span class="tile-art '+cls+'" style="--sx:'+((i%4)*100/3)+'%;--sy:'+Math.floor(i/4)*50+'%" aria-hidden="true"></span>'}
-function terrainName(s){return s.bonus?'Bonus · World '+s.bonus:s.shift==='jam'?'Paper Jam':s.shift==='perfect'?'Clear the seals':scenarioName(s)}
+function terrainName(s){return s.bonus?'Bonus · After level '+(s.bonus*10+5):s.shift==='jam'?'Paper Jam':s.shift==='perfect'?'Clear the seals':scenarioName(s)}
 function featureLabel(s){
  if(s.shift==='jam')return 'Printer advances in '+(3-s.turn%3);
  if(s.gravity?.rotates)return 'Gravity '+GRAVITY_ICON[s.gravity.dir]+' · shifts in '+(3-s.turn%3);
@@ -1081,7 +1081,7 @@ function showGoals(initial=false){
  if(initial&&openLevel(state())){offerStart($('modal'),save,state());if(state().level)stampCard($('modal').hidden?$('main'):$('modal'),state().level,!!save.stars[state().level]);return}
  const s=state(),boss=s.boss!==null,advance=initial&&!s.introduced,trial=save.mode==='trial';
  const title=s.testId?tests.get(s.testId).name:s.bonus?bonusInfo(s.bonus).name:s.lesson?(POWERS[s.lesson]||OBSTACLES[s.lesson].name):s.shift?SHIFTS[s.shift].name:s.lab?'Power practice':boss?BOSSES[s.boss].name:scenarioName(s);
- const head=s.testId?'Test room':s.bonus?'Bonus · World '+s.bonus:s.lesson?'Training':s.shift?shiftTitle(s):save.mode==='challenge'?'Daily edition':s.custom?boardName(s):levelTitle(s);
+ const head=s.testId?'Test room':s.bonus?'Bonus · After level '+(s.bonus*10+5):s.lesson?'Training':s.shift?shiftTitle(s):save.mode==='challenge'?'Daily edition':s.custom?boardName(s):levelTitle(s);
  const actionTest=s.testId&&(s.testId.startsWith('staff-')||s.testId.startsWith('tool-')||s.testId==='shuffle');
  const preview=s.lab||s.testId?[]:previews(s),goals=actionTest?[{kind:'action',text:tests.get(s.testId).name,detail:tests.get(s.testId).tip,total:1,done:s.shuffleUsed||s.status==='won'?1:0}]:s.testId&&s.practiceFold?[{kind:'fold',text:FOLDS[s.practiceFold].name,detail:'Choose a marked piece, then confirm its partner.',total:1,done:Number(!!s.foldUsed)}]:describeGoals(s);
  if(s.benefitDemo)preview.unshift(s.combinationDemo?'Swipe the two Confetti Bombs together. Find the starred piece and smash all three seals. Practice only.':'Practice copy · Your case and rewards are safe.');
@@ -2266,7 +2266,7 @@ function playBonus(n,trial,restart=false){
 }
 function bonusResult(s){
  const n=s.bonus,info=bonusInfo(n),win=s.status==='won',onward=onPath(s)?stopName(nextStop(save)):'';
- modal('<h2><small>'+(s.previewBonus?'Practice':'Bonus')+' · World '+n+'</small>'+(win?info.stamp:'Nearly filed!')+'</h2>'+
+ modal('<h2><small>'+(s.previewBonus?'Practice':'Bonus')+' · After level '+(n*10+5)+'</small>'+(win?info.stamp:'Nearly filed!')+'</h2>'+
  (win?'<div class="stamp-full">'+stampArt(n,save.stamps[n])+'</div><p>'+(s.previewBonus?'Beat level '+n*10+' and play the bonus to keep this stamp.':s.reward?'Stamp collected · +50 coins':'Best score · '+save.stamps[n].toLocaleString())+'</p>':'<p>'+info.desc+'</p>')+
  (win&&!s.previewBonus?stampGoal(save,n):'')+
  (win?(onward?'<button class="primary" data-action="path-next">'+onward+'</button>'+plain('map','Map'):'<button class="primary" data-action="map">Back to the map</button>'):

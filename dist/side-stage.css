@@ -3,7 +3,7 @@
 .bs-stamp>span{display:grid;place-items:center;width:100%;height:100%;background:radial-gradient(#fff3c34d,#0000 70%),var(--tint)}
 #app .bs-stamp .gem,#modal .bs-stamp .gem{position:static;width:78%;height:auto;aspect-ratio:1;transform:none;margin:0}
 .bs-pay{display:inline-flex;align-items:center;gap:3px;padding:3px 8px 2px 4px;border-radius:12px;background:#fff2d4;color:#6b3c05;font:900 15px/1 var(--title-font);box-shadow:0 2px 0 #c9a765}
-.bs-stamp~.bs-pay::before{content:"+";order:1;margin-right:-3px}.bs-pay .pay-coin{order:0;width:18px;height:18px;font-size:18px;margin:0}.bs-pay{white-space:nowrap}
+.bs-pay .pay-coin{width:18px;height:18px;font-size:18px;margin:0}.bs-pay{white-space:nowrap}
 
 /* On the map. Both are about as big as a boss, so nobody takes them for a badge. */
 .mp-stop.side{--z:clamp(62px,calc(var(--w)*.2),94px);padding:0;border-radius:6px;background:none;box-shadow:none!important;rotate:-4deg;filter:drop-shadow(0 4px 0 #c9a765) drop-shadow(0 7px 6px #0e071380)}
