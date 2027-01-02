@@ -13,7 +13,7 @@ import {staffSummary,dressedPip} from './staffbenefits.mjs';
 import {rosette} from './benefits-ui.mjs';
 
 // The tab that lights up for each page.
-const INSIDE={map:['play','today'],daily:['events'],hq:['things','pictures','medals','storybook','issues','showtime','collection','set','album','mail','prints','studio'],companions:[],pets:['pet']};
+const INSIDE={map:['play','today'],daily:['events'],hq:['things','pictures','medals','storybook','issues','showtime','collection','set','album','mail','prints'],companions:[],pets:['pet']};
 // Detail screens that once hung off the Benefits page. Each goes back to its new home.
 export const BACK={employee:'events',revenge:'events',shredder:'things',gold:'collection',expeditions:'companions',profile:'companions',wardrobe:'things',assist:'settings',campaign:'map'};
 const tabFor={events:'daily',collection:'hq',companions:'companions',things:'hq'};

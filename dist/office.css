@@ -53,10 +53,10 @@ html[data-theme=dark]{
 .hq .floor-tabs button{flex:1;background:var(--paper);border:1px solid var(--line);padding:8px 2px;border-radius:10px;color:var(--ink);font-weight:900;min-height:42px}
 .hq .floor-tabs .active{border-color:var(--accent);background:#8c3240;color:#fff7d8}
 .hq .floor-tabs small{display:block;font-size:11px;padding-top:3px}
-.office-view{overflow:hidden;position:relative;aspect-ratio:2.22;border-radius:17px;border:3px solid var(--frame);box-shadow:0 6px 0 var(--shadow);margin-bottom:20px}
-.office-view>.world{position:absolute;inset:0;aspect-ratio:auto;filter:saturate(.53) brightness(.79)}
-.office-view>.world.lit-room{filter:none;clip-path:inset(0 calc(100% - var(--restored)) 0 0)}
-.office-view .pin{position:absolute;transform:translate(-50%,-50%);font-weight:900;line-height:1;color:#422c2c;background:#ffe9b8;width:40px;aspect-ratio:1;border:2px solid white;border-radius:50%;font-size:23px;box-shadow:0 4px 6px #31142663;animation:callOut 2s ease-out infinite}
+
+
+
+
 @keyframes callOut{0%,66%{box-shadow:0 0 0 0 #ffe0ab70,0 4px 6px #31142663}100%{box-shadow:0 0 0 12px #ffe0ab00,0 4px 6px #31142663}}
 .resident{position:absolute;bottom:3%;left:24%;width:18%;background:none;padding:0;filter:drop-shadow(2px 4px 4px #180d19a8)}
 .resident .staff-sprite{width:100%}
@@ -113,7 +113,7 @@ html[data-theme=dark]{
  .hq .view-head,.wing .view-head{margin-bottom:6px}
  .hq .view-head h1,.wing .view-head h1{font-size:29px}
  .hq .view-head button{padding:8px 11px}
- .hq .office-view .pin{width:32px}
+ 
  .hq,.wing{margin-top:5px}
  .shift{grid-template-columns:68px 1fr;padding:15px}
  .shift h2{font-size:22px}
@@ -136,7 +136,7 @@ html[data-theme=dark]{
  .stage{min-height:375px}
  #app .stage .world{background-position:calc(var(--world-x)*.875 + 6.25%) var(--world-y)}
 }
-@media(prefers-reduced-motion:reduce){.staff-sprite,.staff-sprite:before,.office-view .pin{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.staff-sprite,.staff-sprite:before{animation:none!important}}
 .creature.staff-sprite.redline:before,.creature.staff-sprite.redline:after{background-size:100% 100%;background-repeat:no-repeat}
 #app .stage .place{transform:none}
 .stamps{display:grid;grid-template-columns:repeat(5,1fr);gap:9px}

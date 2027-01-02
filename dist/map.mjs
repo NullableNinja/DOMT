@@ -11,6 +11,7 @@ import {stopsFor,nextStop,missed,worldOf,WORLD,WORLDS,FLOOR} from './stops.mjs';
 import {OPENING} from './opening-bonus.mjs';
 import {stageFace} from './side-stage.mjs';
 import {PAGES} from './map-art.mjs';
+import {mapPiece} from './hq.mjs';
 export {worldOf};
 
 // Twelve places on a storey, bottom to top, in percent of its width and height. They sit on
@@ -116,7 +117,7 @@ const road=ink=>'<svg class="mp-road'+(ink?' mp-ink':'')+'" viewBox="0 0 200 300
 export function storeyHTML(s,w,draw,{ink=inkOf(w,s.highest),extras=''}={}){
  const full=ink<=-4;
  return '<section class="mp-storey'+(full?' full':'')+'" data-world="'+w+'" aria-label="World '+count(w+1)+', '+storeyName(w)+'" style="--k:'+w+';'+standIn(w)+';--ink:'+inkEdge(ink)+(lightOf(w)?';--light:'+lightOf(w):'')+'">'+
-  '<div class="mp-art" aria-hidden="true">'+(full?'':'<i class="mp-pic grey"></i>')+'<i class="mp-pic mp-ink"></i><i class="mp-frame"></i>'+(full?'':road(false))+road(true)+'</div>'+extras+
+  '<div class="mp-art" aria-hidden="true">'+(full?'':'<i class="mp-pic grey"></i>')+'<i class="mp-pic mp-ink"></i><i class="mp-frame"></i>'+(full?'':road(false))+road(true)+'</div>'+extras+mapPiece(s,w)+
   stopsHTML(s,w,draw)+'<h2 class="mp-plate">'+plate(w)+'</h2></section>';
 }
 // What waits above the newest storey: the next world, still folded flat.

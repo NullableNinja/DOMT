@@ -27,6 +27,7 @@ Ten or more features were open by level 6, and several cards carried two or thre
 | 5 | The opening bonus stage, for new players. Coins only, no stamp | No, a stop after level 5 | Shown locked on the map |
 | 7 | Tools and the shop | Yes, one row for each tool | Gifts go in the desk and are counted on the card |
 | 11 | Payday | No, the stop behind the first boss | Shown locked on the map |
+| 11 | HQ, with one bare spot for each finished world | No, "World complete" leads straight to it | The tab says when it opens |
 | 13 | Punch clock on Home, with the time card | No, it says "Punch in" | No stamps |
 | 15 | First bonus stage with a stamp. Stamps are kept at HQ, marked open at 16 | No, a stop halfway up the map | Shown locked on the map |
 | 22 | Coworker gauge and Staff | Yes | The boss sheet gives the first day. The card puts the first hire on duty |
@@ -34,7 +35,6 @@ Ten or more features were open by level 6, and several cards carried two or thre
 | 37 | Case of the Week, at the top of Events | Yes | Nothing is collected, and ranks are paid as they are reached. On the map it only fills the slot above Play when nothing else waits. The save key is still `shredder` |
 | 45 | Today's File | No, a card on the page for today that says what it is | The row says when it opens |
 | 53 | Super Confetti | Yes | Streak counts and the effect works, without labels |
-| 68 | HQ and Renovations | Yes | Repairs and coin finds wait |
 | 80 | First cup of hot cocoa, a gift from the boss. The next ones come at 100, 120 and so on | Yes, after the boss | The button beside Play is not there |
 | 102 | Bring along | No, a paper label on its button, once | No button and no shop rows. Owned Head starts can be used before |
 | 108 | Golden Paper | Yes | Kept quietly, count on the card |
@@ -43,7 +43,7 @@ Ten or more features were open by level 6, and several cards carried two or thre
 | 136 | Night Mail, Misprints | Yes | Letters wait |
 | 154 | Pets and folded gems. Every player gets this card once, however far along | Yes | The Pets tab is not in the bar before this. Gems are worked out from the save, so nothing is lost |
 
-The first 100 levels have eleven features and five cards, 14 or more levels apart. After that a card comes every 14 levels or more, until pets. They used to have 15 features and 13 cards. Nobody loses a feature they already had: an opened one stays in `save.schedule.open`.
+The first 100 levels have eleven features and four cards, 15 or more levels apart. After that a card comes every 14 levels or more, until pets. They used to have 15 features and 13 cards. Nobody loses a feature they already had: an opened one stays in `save.schedule.open`.
 
 Today's File can come early because its boards only use what levels 1 to 20 teach.
 

@@ -35,7 +35,6 @@ import {prepSchedule,dueIntro,introduce,isOpen,opensText,closedFeature,lessonDue
 import {introCard,laterCard,newsCard,lateIntro,firstDay,firstDayNote} from './intros.mjs';
 import {labelFor,showLabel,clearLabel,quietKey,QUIET} from './labels.mjs';
 import {observeStages,playStage} from './theater.mjs';
-import {studio,renovate,resetStudio} from './renovate.mjs';
 import {prepareExtras,availableSecrets,stampSecret,collectMixes,printIds,pinPrint,pinnedPrint,theaterSample,printsPage,printDetails,mailPage,letterPage} from './overtime.mjs';
 import {sceneOf,sceneToShow,markScene,lastTime,sceneCard,talkCard,sceneById,playScene,epilogue,redlineFile} from './redline-story.mjs';
 import {rivalInfo,rivalOpen,rivalWon,rivalBoard,afterRivalMove,fileRival,rivalMenu,rivalIntro,rivalHUD,rivalMeta,rivalAnnouncement,rivalResult} from './rival.mjs';
@@ -87,12 +86,13 @@ import {bonusBoard,bonusInfo} from './bonus.mjs';
 import {OPENING,bonusSpot,standsAt,pipJoins,pipSays} from './opening-bonus.mjs';
 import {openingWin} from './opening-win.mjs';
 import {fileBonus,collection,stampDetail,stampGoal,stampArt,selectedStamp} from './album.mjs';
-import {COMP,DEPARTMENTS,departmentIndex,officeStatus} from './office.mjs';
+import {COMP,departmentIndex} from './office.mjs';
 import {POWER_RULES,FOLDS,foldTargets,powerLesson} from './engine.mjs';
 import {gem,obstacleMarkup,guideIcon} from './art.mjs';
 import {foldingBoard,combinationBoard,combinationRule,lessons,lesson,card,encounterKeys,school,machines} from './training.mjs';
 import {SHIFTS,countFor,shiftBoard,afterShiftMove,advanceShift,fileShift,shiftMenu,shiftTitle} from './shifts.mjs';
-import {headquarters,hotspot} from './hq.mjs';
+import {headquarters,hotspot,openOffice,officeAct,officeFloor,worldSpot,floorsCard,swipeOffice,findReady} from './hq.mjs';
+import {prepFit,fitAndKeep,visitOffice} from './fitout.mjs';
 import {readSave,exportSave,encodeSave} from './transfer.mjs';
 import {standing,recap,showRecap,openRecap,closeRecap} from './recap.mjs';
 import {refusal} from './refusal.mjs';
@@ -291,7 +291,7 @@ function persist(){
 }
 function region(l){return REGIONS[Math.floor((l-1)/10)%(l>REGIONS.length*10?BOSSES.length:REGIONS.length)]}
 function regionNum(l){if(l===OPENING*10)return 1;return Math.floor((l-1)/10)+1}
-let volume=Math.min(5,departmentIndex(save.highest)),floor=departmentIndex(save.highest),course='lessons',foldKind='book',pendingSave=null;
+let volume=Math.min(5,departmentIndex(save.highest)),course='lessons',foldKind='book',pendingSave=null;
 const restricted=()=>!!state()?.pass||!!state()?.rival||!!state()?.weekEvent||!!state()?.payday||(!!state()?.concept&&!!state()?.custom)||!!state()?.demoType||!!state()?.combinationDemo||save.mode==='challenge'||!!state()?.shift||!!state()?.lesson||!!state()?.bonus;
 function buzz(pattern){if(save.settings.haptic!==false&&!document.hidden)try{navigator.vibrate?.(pattern)}catch{}}
 
@@ -399,14 +399,20 @@ function downloadNotes(){
  a.href=URL.createObjectURL(new Blob([JSON.stringify({edition:'DOMT 2.5',results},null,2)],{type:'application/json'}));
  a.download='DOMT-playtest.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
 }
-let theaterId=0,mailDemo=false,printDemo=false,printSet='r',studioDept=0,studioDemo=false,studioOrigin='hq';
+let theaterId=0,mailDemo=false,printDemo=false,printSet='r';
 function showLetter(id){
  if(Number.isInteger(id)&&id>=1&&id<=12)modal(letterPage(save,id,mailDemo),true,'mail-dialog');
 }
-function openStudio(sample,id){
- if(tab!=='studio')studioOrigin=['mail','prints','set'].includes(tab)?tab:'hq';
- studioDept=sample?0:/^[0-5]$/.test(id)?Number(id):departmentIndex(save.highest);
- studioDemo=sample;resetStudio();navigate('studio');
+function showOffice(how={}){openOffice(save,how);visitOffice(save);navigate('hq')}
+function renderOffice(){
+ $('main').innerHTML=headquarters(save,staffArt);
+ swipeOffice($('main'),f=>officeTap({action:'ft-floor',id:f}));
+}
+function officeTap(d){
+ const r=officeAct(save,d,persist);
+ renderOffice();
+ if(r.toast)toast(r.toast);
+ if(r.fitted){sound(r.sound);buzz(r.sound==='win'?[30,35,65]:15);noteFinds();persist();if(r.paid&&r.floor<6)findSoon('badges-'+(r.floor+1))}
 }
 document.addEventListener('change',e=>{
  if(e.target.id==='playbill'&&tab==='showtime'){theaterId=Number(e.target.value)*5;navigate('showtime');sound('turn')}
@@ -638,16 +644,18 @@ function offerSeason(){
 // World complete. It is marked as seen when its button is pressed, so closing the
 // app in the middle shows it once more and nothing else is lost.
 // It leads to Payday right away, or to the map, where the next floor unfolds.
-function offerWorld(then=null){
+// Its first offer is the bare spot this world left. Later brings what comes next, in the same place.
+function offerWorld(then=null,later=false){
  const i=worldDue(save);
- if(i<0||!$('modal').hidden&&!then)return false;
+ if(i<0||!$('modal').hidden&&!then&&!later)return false;
  const b=save.journey,won=b?.level===(i+1)*10&&b.status==='won'?b:null;
  const hire=won?.unlocked;
  const gains=[hire!==undefined&&isOpen(save,'staff')?{art:staffArt(hire),text:COMP[hire].name+(save.companions[hire]>1?' · Rank '+save.companions[hire]:' joined you')}:hire!==undefined?{art:creature(hire),text:COMP[hire].name+'. '+firstDayNote(save)}:null,
   won?.cup?{art:cupArt(1,false),text:'Hot cocoa'}:null].filter(Boolean);
  const x=nextStop(save);
- modal(worldScreen(save,i,{gains,side:x.kind!=='level'&&x.after===(i+1)*10?x:null}),false,'dk-dialog full world-dialog');
+ modal(worldScreen(save,i,{gains,spot:later||!isOpen(save,'hq')?-1:worldSpot(save,i),side:x.kind!=='level'&&x.after===(i+1)*10?x:null}),false,'dk-dialog full world-dialog');
  const root=$('modal').querySelector('.wc'),calm=!bossMotion();
+ if(later){root.classList.add('rush');return true}
  // Tapping the picture finishes the show at once.
  root.addEventListener('click',e=>{if(!e.target.closest('button'))root.classList.add('rush')});
  const at=(ms,f)=>setTimeout(()=>{if(root.isConnected&&!root.classList.contains('rush'))f()},calm?0:ms);
@@ -659,6 +667,16 @@ function worldDone(){
  worldSeen(save);lastSeen=standing(save);persist();closeModal();headHome();
  // News waits until the floor is open.
  mapNow()?.settled(()=>{if(tab==='map'&&$('modal').hidden)offerNews()});
+}
+// Bought right under the finished world. The room shows it, and its button leads back to the map.
+function spotBought(w){
+ const was=structuredClone(save.path);
+ worldSeen(save);
+ const got=fitAndKeep(save,w,1,persist);
+ if(!got||got.failed){save.path=was;toast(got?'That didn’t save, so nothing was bought.':'Not enough coins.');return}
+ if(save.journey?.cup)cocoa.given();
+ lastSeen=standing(save);noteFinds();closeModal();showOffice({w,from:'world',fresh:true});
+ sound('win');buzz([30,35,65]);if(w<30)findSoon('badges-'+(Math.floor(w/5)+1));
 }
 function worldStage(){
  if(save.journey?.cup)cocoa.given();
@@ -738,7 +756,7 @@ function navigate(next){
  tab=next;selected=booster=down=null;hints=[];closeModal();render();window.scrollTo(0,0)
 }
 function initialize(){
- init(save);today(save);prepareExtras(save);prepBenefits(save);openPages(save);openSeasons(save);giveKeepsakes(save);prepSchedule(save);prepPath(save);prepCocoa(save);prepBring(save);eventNote=[prepEvents(save),vend(save),refundSlips(save)].filter(Boolean).join(' · ');prepPets(save);prepRanks(save);keepLongest(save);gemsHad=gemsEarned(save);
+ init(save);today(save);prepareExtras(save);prepBenefits(save);openPages(save);openSeasons(save);giveKeepsakes(save);prepSchedule(save);prepPath(save);prepCocoa(save);prepBring(save);eventNote=[prepEvents(save),vend(save),refundSlips(save)].filter(Boolean).join(' · ');prepPets(save);prepFit(save);prepRanks(save);keepLongest(save);gemsHad=gemsEarned(save);
  if(save.journey?.status==='playing'){
   if(save.streak>=10&&isOpen(save,'streak')&&!save.stars[save.journey.level])save.journey.superConfetti=true;
   else delete save.journey.superConfetti;
@@ -890,7 +908,6 @@ function render(){
  case 'showtime':$('main').innerHTML=theaterSample(theaterId,creature);break;
  case 'mail':$('main').innerHTML=mailPage(save,mailDemo);break;
  case 'prints':$('main').innerHTML=printsPage(save,creature,printSet,printDemo);break;
- case 'studio':$('main').innerHTML=studio(save,studioDept,studioDemo,creature);break;
  case 'rivals':raceCourt();break;
  case 'testroom':renderRoom();break;
  case 'play':renderPlay();break;
@@ -906,7 +923,7 @@ function render(){
  case 'set':$('main').innerHTML=setPage(save,setId,creature);break;
  case 'window':if(coinsTold(save))persist();if(!shelfView)look(save);$('main').innerHTML=shopPage(save,creature,BOOST,icon,shelfView);playPreviews($('main'),save.settings.motion);break;
  case 'shifts':$('main').innerHTML=shiftMenu(save,creature);break;
- case 'hq':$('main').innerHTML=headquarters(save,floor,staffArt);break;
+ case 'hq':renderOffice();break;
  case 'train':$('main').innerHTML=school(save,course);break;
  }
  document.querySelector('.topright .currency')?.classList.toggle('has-new',unseen(save));
@@ -2070,16 +2087,6 @@ function leaveButton(s){
 document.addEventListener('click',e=>{let b=e.target.closest('[data-action]');if(!b||b.disabled)return;let a=b.dataset.action;if(busy&&!['close','mute'].includes(a)){if(a==='leave'){b.classList.add('on');leaveSoon()}return}
  if(!['sound','music','mute','unmute','start-board','sound-pick'].includes(a))sound('ui');
  if(booster==='book'&&!['rate','book-fold','pick-fold','settings','mute','close','hints','theme','motion','music','sound','unmute','sound-pick'].includes(a)&&tab==='play'){booster=null;selected=null;renderBoard(state());updateBoost();coach(state())}
- if(a.startsWith('ren-')&&a!=='ren-exit'&&tab==='studio'){
-  const result=renovate(save,studioDept,studioDemo,b.dataset);
-  if(studioDept!==result.dept)window.scrollTo(0,0);
-  studioDept=result.dept;
-  if(result.changed){persist();sound('unfold');buzz(15)}
-  $('main').innerHTML=studio(save,studioDept,studioDemo,creature);
-  if(result.toast)toast(result.toast);
-  if(result.changed&&!studioDemo){noteFinds();persist();findSoon('badges-'+(studioDept+1))}
-  return
- }
  if(retired(save,b.dataset)){navigate('events');return}
  if(cocoa.act(a)||bring.act(a,b.dataset))return;
  const closed=closedFeature(save,b.dataset);
@@ -2119,8 +2126,7 @@ document.addEventListener('click',e=>{let b=e.target.closest('[data-action]');if
   case 'print-view':if(printIds.includes(b.dataset.id))modal(printDetails(save,b.dataset.id,creature,tab==='prints'&&printDemo),true,'print-dialog');break;
   case 'shine':b.classList.toggle('shine');sound('unfold');break;
   case 'print-pin':if(!(tab==='prints'&&printDemo)&&pinPrint(save,b.dataset.id)){persist();headHome();toast(save.extras.display?'Pinned on the map.':'Pin removed.')}break;
-  case 'studio':case 'studio-demo':openStudio(a==='studio-demo',b.dataset.id);break;
-  case 'ren-exit':if(studioOrigin==='hq')floor=studioDept;navigate(studioOrigin);break;
+  case 'studio':showOffice(/^[0-5]$/.test(b.dataset.id)?{floor:+b.dataset.id}:{});break;
   case 'rivals':navigate('rivals');break;
   case 'quick-race':launchRival(1,true);break;
   case 'rival':launchRival(+b.dataset.id,b.dataset.practice==='1');break;
@@ -2203,12 +2209,16 @@ document.addEventListener('click',e=>{let b=e.target.closest('[data-action]');if
   case 'bonus':playBonus(+b.dataset.id,false);break;
   case 'stamp-practice':playBonus(+b.dataset.id,true);break;
   case 'things':case 'pictures':navigate(a);break;
-  case 'hq':floor=departmentIndex(save.highest);navigate('hq');break;
-  case 'floor':floor=+b.dataset.id;navigate('hq');break;
-  case 'inspect-room':modal(hotspot(save,floor,+b.dataset.id),true,'dk-dialog find-dialog');break;
+  case 'hq':showOffice();break;
+  case 'ft-floors':modal(floorsCard(save),true,'ft-dialog');break;
+  case 'ft-goto':closeModal();showOffice({floor:+b.dataset.id});break;
+  case 'ft-floor':case 'ft-spot':case 'ft-pick':case 'ft-before':case 'ft-fit':officeTap(b.dataset.action==='ft-fit'||b.dataset.id?{action:a,id:b.dataset.id}:{action:a});break;
+  case 'ft-world':spotBought(+b.dataset.id);break;
+  case 'ft-later':offerWorld(null,true);break;
+  case 'inspect-room':modal(hotspot(save,officeFloor(),+b.dataset.id),true,'dk-dialog find-dialog');break;
   case 'find':{
-   const n=+b.dataset.id,z=officeStatus(save,floor),key=floor+'-'+n,wait='lost-'+(floor*3+n);
-   if(z.open&&z.stage>=n&&!save.finds[key]){save.coins+=15;save.finds[key]=true;noteFinds();persist();closeModal();render();if(!offerFind(()=>{},save.rewards?.waiting?.includes(wait)?wait:null,'+15 coins')){sound('gift');toast('+15 coins')}}
+   const n=+b.dataset.id,floor=officeFloor(),key=floor+'-'+n,wait='lost-'+(floor*3+n);
+   if(findReady(save,floor,n)){save.coins+=15;save.finds[key]=true;noteFinds();persist();closeModal();render();if(!offerFind(()=>{},save.rewards?.waiting?.includes(wait)?wait:null,'+15 coins')){sound('gift');toast('+15 coins')}}
    break
   }
   case 'shifts':navigate('shifts');break;
@@ -2368,7 +2378,7 @@ function openTestLink(){
   case '#theater':theaterId=0;navigate('showtime');return true;
   // These modes have left the menus. Their old links lead to Events.
   case '#race':case '#rivals':navigate('events');return true;
-  case '#studio-demo':openStudio(true);return true;
+  case '#studio-demo':showOffice();return true;
   case '#mail-demo':mailDemo=true;navigate('mail');return true;
   case '#misprints':printDemo=true;printSet='r';navigate('prints');return true;
  }

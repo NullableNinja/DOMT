@@ -73,5 +73,4 @@ const draw=()=>'<i></i>',icon=()=>'<i></i>',fresh=(more={})=>{const s=init({coin
 
 assert.match(aboutBall(fresh()),/Today’s File and bonus stages/);
 for(const [,text] of BADGES)assert.doesNotMatch(text,/special|companion|chapter|daily|employee|Bomb/i);
-assert.match(readFileSync('dist/renovate.css','utf8'),/#app \.rn-blueprint \.text-btn\{[^}]*color:var\(--dye\)/);
 console.log('Tidy tests pass: treasures share the map, the shop points at what you can buy, medals and goals live in one place.');
