@@ -151,11 +151,12 @@ export function petAfter(s,root,won,charm){
  if(!p||!spot)return;
  (pic||said||root.querySelector('.dk-folder')).insertAdjacentHTML('beforeend','<span class="pz-by'+(pic?' on':'')+'">'+figure(s,p.id,{pose:won?'glad':'startled'})+'</span>');
  if(!won)return;
- const say=line=>{const el=document.createElement('p');el.className='pz-after';el.textContent=line;spot.insertAdjacentElement('afterend',el)};
+ const say=line=>{const el=document.createElement('p');el.className='pz-after';el.textContent=line;spot.insertAdjacentElement('afterend',el);return el};
  const paper=PAPERS[lookOf(s,p.id)[0]],wins=winsWith(s,p.id);
  if(p.id==='inkling'&&said)said.insertAdjacentHTML('beforeend',print(paper.second));
  if(p.id==='greg'&&said)(pic||said).insertAdjacentHTML('beforeend','<span class="pz-stamp'+(pic?'':' low')+'" aria-hidden="true"><i>'+STAMPS[wins%STAMPS.length]+'</i>'+arm(paper)+'</span>');
  if(charm)say(p.name+' found a charm: '+CHARMS[charm-1].name.toLowerCase()+'.');
  // One thing to read at a time: a page of the weekly story goes before a joke.
- else if(p.id==='crumple'&&said&&!said.querySelector('p em'))say('“'+jokeFor(wins)+'”');
+ // and a joke that would push the main button off the screen is kept for another day.
+ else if(p.id==='crumple'&&said&&!said.querySelector('p em')){const el=say('“'+jokeFor(wins)+'”');if(end.querySelector('.dk-actions')?.getBoundingClientRect().bottom>innerHeight)el.remove()}
 }

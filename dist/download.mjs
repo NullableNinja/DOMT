@@ -3,7 +3,7 @@ export const paths=["air.webp","album.mjs","app.mjs","art.mjs","audio.mjs","audi
 export const extras=["map-001.webp","map-002.webp","map-003.webp","map-004.webp","map-005.webp","map-006.webp","map-007.webp","map-008.webp","map-009.webp","map-010.webp","map-011.webp","map-012.webp","map-013.webp","map-014.webp","map-015.webp","map-016.webp","map-017.webp","map-018.webp","map-019.webp","map-020.webp","map-021.webp","map-022.webp","map-023.webp","map-024.webp","map-025.webp","map-026.webp","map-027.webp","map-028.webp","map-029.webp","map-030.webp","pet-crumple-parts.webp","pet-crumple.webp","pet-glimmer-parts.webp","pet-glimmer.webp","pet-greg-parts.webp","pet-greg.webp","pet-inkling-parts.webp","pet-inkling.webp","pet-mochi-parts.webp","pet-mochi.webp","pet-ninethirty-parts.webp","pet-ninethirty.webp","pet-quire-parts.webp","pet-quire.webp","pet-snippet-parts.webp","pet-snippet.webp","pet-tack-parts.webp","pet-tack.webp","pet-thunderclip-parts.webp","pet-thunderclip.webp","pet-tome-parts.webp","pet-tome.webp","pet-vellum-parts.webp","pet-vellum.webp"];
 export async function prepare(update){
  const scope=new URL('./',import.meta.url).href;
- const prefix='domt-'+scope+'-',cacheID=prefix+'58827d07a8bc4c';
+ const prefix='domt-'+scope+'-',cacheID=prefix+'9e7253bc781f3f';
  // Reclaim abandoned partial downloads only if no worker owns this game.
  const existing=await navigator.serviceWorker.getRegistration(scope);
  if(!existing?.active&&!existing?.waiting&&!existing?.installing){

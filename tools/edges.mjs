@@ -9,7 +9,7 @@
 import {readFileSync,writeFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
 // Not objects, or already inside one: marks, stamps in text and glued-on scraps.
-const PLAIN=/\.pl\b|\.pc-ink|\.ba-mark|\.seal-fold|\.cl-set em|\.sb-seal|\.wc-strip|\.restoration b|\.mg-note-art|\.pm-flap|\.pz-duty|\.cell\b|\.mg-sheet|\.story-plate|\.rs-bubble/;
+const PLAIN=/\.pl\b|\.pc-ink|\.ba-mark|\.seal-fold|\.cl-set em|\.sb-seal|\.wc-strip|\.restoration b|\.mg-note-art|\.pm-flap|\.pz-with|\.cell\b|\.mg-sheet|\.story-plate|\.rs-bubble/;
 export function parts(value){
  const out=[];let deep=0,now='';
  for(const ch of value){if(ch==='(')deep++;if(ch===')')deep--;if(ch===','&&!deep){out.push(now.trim());now=''}else now+=ch}
