@@ -252,7 +252,7 @@ function mount(node){
  const painted=mailRooms[room]||pressRooms[room]||trainRooms[room];
  if(painted)node.querySelector('.pt-backdrop').innerHTML=svg(350,175,painted());
  node.querySelector('.pt-curtains').innerHTML=wing+wing+badge;
- node.querySelector('.pt-fall').innerHTML=glints+(detail==='mole'||detail==='puffin'||i>399&&guestOf(i+1)?passer(i+1,detail):{plane,snail:clerk,smudge:devil}[detail]||'');
+ node.querySelector('.pt-fall').innerHTML=glints+(detail==='mole'||detail==='puffin'||i>399&&guestOf(i+1)?passer(i+1,detail):{plane,snail:clerk,smudge:devil(i)}[detail]||'');
  node.querySelectorAll('.pt-cover').forEach((cover,k)=>{
   const key=propAt(i,k);
   cover.innerHTML=svg(100,100,props[key],'pt-'+key);

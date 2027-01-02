@@ -23,6 +23,7 @@ import {bonusBoard,bonusInfo,CAMPAIGN_BONUSES} from './dist/bonus.mjs';
 import {fileBonus} from './dist/album.mjs';
 import {SCENES,ACTS} from './dist/redline-story.mjs';
 import {stage,observeStages} from './dist/theater.mjs';
+import {devil} from './dist/press-scenes.mjs';
 import {storyScroll} from './dist/folio.mjs';
 const ids=Object.keys(pressRules),key=x=>JSON.stringify(x);
 assert.deepEqual(ids,['roller','headline','lantern','plate']);
@@ -113,6 +114,10 @@ for(const level of own('roller',8)){
  assert.ok(right>20&&wrong>20,'The size of a match has to matter');
 }
 
+/* Every pose Smudge can take in the pop-ups is a place on her sheet. */
+{const css=readFileSync(new URL('./dist/theater.css',import.meta.url),'utf8'),seen=new Set();
+ for(let i=0;i<20;i++){const pose=devil(i).match(/pt-smudge (\w+)/)[1];seen.add(pose);assert.ok(css.includes('.pt-smudge.'+pose+'{--pose:'),pose)}
+ assert.equal(seen.size,4);assert.ok(css.includes('url(smudge.webp)'))}
 /* Lantern: Smudge only moves when the light is touched, and never further away. */
 {
  let still=0,walks=0;

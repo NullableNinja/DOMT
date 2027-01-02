@@ -41,7 +41,9 @@ None of the 24 rules repeats an obstacle, a paper fastener or a Mail Room rule. 
 
 **Look:** the lane scene and brass from the Mail Room, with ink blue, newsprint and lamp yellow. New cut-paper backdrops for the press hall, the type loft, the drying lines and the cellar.
 
-**Art wanted:** Smudge (idle, carrying a lantern, delighted, asleep). The Print Shop's face as a shop front. A hand press in two poses. The building half folded, for level 4,000.
+**Art in place:** Smudge in six poses, in the pop-up scenes. Five map pages that take turns over levels 3,001 to 4,000.
+
+**Art wanted:** The Print Shop's face as a shop front. A hand press in two poses. The building half folded, for level 4,000.
 
 | Rule | In one sentence | What you decide |
 | --- | --- | --- |
