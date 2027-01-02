@@ -17,7 +17,7 @@ const LINES={
 const meets=(level,rule)=>{
  const p=CAMPAIGN[level-1];
  return pageRules(p.set?p:{...p,set:Object.fromEntries((p.types||RECIPE_BY_ID[p.recipe].types).map(t=>[t,1]))},RECIPE_BY_ID[p.recipe]).includes(rule)||
-  level%10===0&&bossRules((level/10-1)%BOSSES.length,[300,1000,2000,3000,4000,5000].includes(level),p.tactic).includes(rule);
+  level%10===0&&bossRules((level/10-1)%BOSSES.length,[300,1000,2000,3000,4000,5000,6000].includes(level),p.tactic).includes(rule);
 };
 // Levels since the campaign last used this rule, or 0 if it never has.
 export function away(level,rule){

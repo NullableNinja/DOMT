@@ -5,7 +5,11 @@ import {pinsWon} from './pins.mjs';
 // pay off later. Read the recaps in order before changing one.
 import {pressReviews} from './press-redline.mjs';
 import {trainReviews} from './train-redline.mjs';
-export const ACTS=['The correction officer','The independent inspector','A day at the park','The letter','The column','Eleven letters','Races','Weekends'];
+import {millReviews} from './mill-redline.mjs';
+export const ACTS=['The correction officer','The independent inspector','A day at the park','The letter','The column','Eleven letters','The river','Races','Weekends'];
+// The mill’s reviews start at 151 whether or not the volume before it has shipped.
+// Races and weekends stand apart from the story and come last.
+const ASIDE=ACTS.indexOf('Races');
 
 // [level, before, after a win, after a loss, story so far]
 const REVIEWS=[
@@ -413,9 +417,9 @@ const WEEKENDS=[
 const split=s=>s.split('|').map((text,i)=>({who:i%2?'pip':'redline',text}));
 const entry=(id,act,level,title,[before,after,lose,recap])=>({id,act,level,title,before:split(before),after:split(after),lose,recap});
 export const SCENES=[
- ...[...REVIEWS,...pressReviews,...trainReviews].map(([level,...rest],i)=>entry('b'+level,level<=300?0:level<=1000?1:level<=2000?2:level<=3000?3:level<=4000?4:5,level,'Review '+(i+1),rest)),
- ...RACES.map((rest,i)=>entry('r'+(i+1),6,5+i*50,'Race '+(i+1),rest)),
- ...WEEKENDS.map((rest,i)=>entry('w'+i,7,0,'Weekend '+(i+1),rest))
+ ...[...REVIEWS,...pressReviews,...trainReviews,...millReviews].map(([level,...rest],i)=>entry('b'+level,level<=300?0:level<=1000?1:level<=2000?2:level<=3000?3:level<=4000?4:level<=5000?5:6,level,'Review '+(level>5000?151+i-REVIEWS.length-pressReviews.length-trainReviews.length:i+1),rest)),
+ ...RACES.map((rest,i)=>entry('r'+(i+1),ASIDE,5+i*50,'Race '+(i+1),rest)),
+ ...WEEKENDS.map((rest,i)=>entry('w'+i,ASIDE+1,0,'Weekend '+(i+1),rest))
 ];
 // Redline leaves portrait 1 after level 55, portrait 2 after 105, and so on.
 export const portraitAt=i=>i*50+5;
@@ -519,10 +523,10 @@ export const epilogue=scene=>'<div class="rs-after">'+scene.after.map(line=>'<p 
 /* ---- Redline’s file, opened from the Stamps page ---- */
 const beaten=(save,x)=>x.id[0]==='b'?!!save.stars?.[x.level]:x.id[0]==='r'?(save.extras?.rivals?.[x.id.slice(1)]??0)>0||!!save.stars?.[portraitAt(+x.id.slice(1))]||!!save.extras?.redline?.[x.id]:!!save.extras?.redline?.[x.id]||pinsWon(save).has(+x.id.slice(1));
 export const fileEntries=save=>SCENES.filter(x=>beaten(save,x));
-export const storySoFar=save=>fileEntries(save).filter(x=>x.act<6).at(-1)?.recap||'';
+export const storySoFar=save=>fileEntries(save).filter(x=>x.act<ASIDE).at(-1)?.recap||'';
 export function redlineFile(save,creature){
- const open=fileEntries(save),last=open.filter(x=>x.act<6).at(-1);
- const line=x=>'<details class="rs-entry"><summary><b>'+x.title+'</b><small>'+(x.act<6?'Level '+x.level.toLocaleString('en-US'):x.recap)+'</small></summary>'+(x.act<6?'<p>'+x.recap+'</p>':'')+
+ const open=fileEntries(save),last=open.filter(x=>x.act<ASIDE).at(-1);
+ const line=x=>'<details class="rs-entry"><summary><b>'+x.title+'</b><small>'+(x.act<ASIDE?'Level '+x.level.toLocaleString('en-US'):x.recap)+'</small></summary>'+(x.act<ASIDE?'<p>'+x.recap+'</p>':'')+
   '<div class="rs-after">'+[...x.before,...x.after].map(l=>'<p class="rs-said '+l.who+'">'+words(l)+'</p>').join('')+'</div></details>';
  return '<h2>Redline’s file</h2><div class="rs-sofar">'+creature(24)+'<div><h3>The story so far</h3><p>'+(last?last.recap:'Nothing on him yet. He turns up at level 30 with a lot of tape.')+'</p></div></div>'+
   ACTS.map((name,act)=>{

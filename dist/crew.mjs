@@ -31,7 +31,7 @@ const TOOLS={cut:{text:'Clears one tile and damages its blocker.'},cross:{text:'
 export function skillOf(b){
  const mate=COMP[b.partner]||COMP[0],id=mate.sprite;
  if(!b.once){const [tool,cost]=BEFORE[id];return {name:mate.skill,tool,cost,once:false,...TOOLS[tool]}}
- return {name:mate.skill,tool:mate.tool,cost:mate.cost,once:true,...SKILLS[mate.tool]};
+ return {name:mate.skill,tool:mate.tool,cost:mate.cost,once:true,...SKILLS[mate.tool],...(mate.tool==='mend'&&b.concept?.id==='rejects'&&!b.obstacles?.some(Boolean)?REJECTS:{})};
 }
 export const spent=b=>!!b.once&&b.uses>0;
 export const ready=b=>!spent(b)&&(b.charge||0)>=skillOf(b).cost;
@@ -50,6 +50,8 @@ export const SKILLS={
  pair:{art:['col',4],text:'Folds two neighbors into a Rocket and a Popper. Swap them together for a barrage.',when:'Good early, with room to aim.'},
  pause:{art:['crane',5],text:'Stops the clock. Spend one move, get two free, and bosses have to wait.',when:'Good near the end, or when a boss is about to strike.'},
 };
+// What Boximus, the Auditor and Karen do where there is nothing to unblock but plenty to approve.
+const REJECTS={text:'Approves two red-marked pieces.',when:'Good when a red piece has no neighbors of its color.'};
 // These need no aim. The first tap on the board sends them off.
 export const aimless=kind=>['mend','planes','pause'].includes(kind);
 // What pressing and holding the coworker says, with the rule that holds for this very board.

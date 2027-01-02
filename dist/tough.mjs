@@ -1,7 +1,7 @@
 // Tough files: the levels the campaign plans as hard ones. They say so, and the first win pays extra.
 // The plan is the source. Levels 1–1,000 and the long file name their parts on each page. The two
 // volumes between them follow a fixed wave, checked against the plan in tough-test.mjs.
-import {CAMPAIGN,longPage} from './level-catalog.mjs';
+import {longPage,CAMPAIGN,onLongFile} from './level-catalog.mjs';
 
 export const TOUGH_PAY={peak:15,hard:25};
 // Up to here every level is aimed at a 88% win rate or better, ninth ones too. A stamp would be a fib.
@@ -10,7 +10,7 @@ export function toughKind(level){
  if(!(level>GENTLE))return null;
  let kind;
  if(level<=1000)kind=CAMPAIGN[level-1].kind;
- else if(level<=CAMPAIGN.length)kind=level%50===(level<=2000?29:35)?'hard':level%10===9?'peak':'';
+ else if(!onLongFile(level))kind=level%50===(level<=2000?29:35)?'hard':level%10===9?'peak':'';
  // A page that is not tuned yet plays an older board nobody has measured.
  else{const page=longPage(level);kind=page?.tuned?page.part:''}
  return Object.hasOwn(TOUGH_PAY,kind||'')?kind:null;

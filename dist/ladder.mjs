@@ -33,7 +33,7 @@ export function restoreStreak(s,b){
 // and without drawing a random number. Never a guided swap, a marked tile, a parcel, gold paper
 // or anything under an obstacle. Kept apart, so a ready-made pair is never part of the deal.
 export function placePowers(b,powers){
- const free=b.tiles.flatMap((t,i)=>t&&t.c>=0&&!t.p&&!t.cargo&&!t.gilded&&!t.coin&&!b.obstacles[i]&&![b.opening?.a,b.opening?.b].includes(i)&&!b.reserved?.includes(i)&&!b.concept?.spots?.includes(i)?[i]:[]);
+ const free=b.tiles.flatMap((t,i)=>t&&t.c>=0&&!t.p&&!t.cargo&&!t.red&&!t.gilded&&!t.coin&&!b.obstacles[i]&&![b.opening?.a,b.opening?.b].includes(i)&&!b.reserved?.includes(i)&&!b.concept?.spots?.includes(i)?[i]:[]);
  const xy=i=>[i%b.n,Math.floor(i/b.n)],mid=(b.n-1)/2;
  // Linked clips open when one move clears both, so a power dealt beside them would be the whole level.
  const clips=b.concept?.id==='clips'?b.concept.spots.map(i=>xy(i)[1]):[];

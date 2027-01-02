@@ -25,7 +25,7 @@ for(const width of [320,393,480]){
 // Every stop has the painted cream road under its middle and both its sides. Needs ImageMagick.
 try{
  const row=(page,y)=>{const out=execFileSync('convert',['art-source/map/map-'+String(page).padStart(3,'0')+'.png','-crop','1024x1+0+'+Math.round(y*15.36),'-depth','8','rgb:-'],{stdio:['ignore','pipe','ignore']});return x=>{const i=Math.round(x*10.24)*3;return out[i]>225&&out[i+1]>205&&out[i+2]>170}};
- for(const page of [1,12,22,30,301,302,303,304,305,401,402,403,404,405])SLOTS.forEach(([x,y],k)=>{const cream=row(page,y);for(const d of [-5,0,5])assert.ok(cream(x+d),'page '+page+' place '+k+' at '+(x+d))});
+ for(const page of [1,12,22,30,301,302,303,304,305,401,402,403,404,405,501,502,503,504,505])SLOTS.forEach(([x,y],k)=>{const cream=row(page,y);for(const d of [-5,0,5])assert.ok(cream(x+d),'page '+page+' place '+k+' at '+(x+d))});
 }catch(e){if(e.code!=='ENOENT')throw e}
 // One number per place, always going up in playing order.
 for(const highest of [1,37,147,2999,3458]){
@@ -104,3 +104,7 @@ console.log('Storybook map: places, colour, storeys, painted pages and offline s
 if(WORLDS>=500){const own=Object.fromEntries([...Array.from({length:30},(_,i)=>i+1),401,402,403,404,405].map(n=>[n,n]));
  for(let w=400;w<500;w++)assert.equal(pageFor(w,own),401+w%5);assert.equal(pageFor(500,own),floorFor(500)+1);
  for(const page of [401,402,403,404,405])assert.ok(existsSync('dist/map-'+page+'.webp'))}
+// The Mill: yard, pulp room, drying loft, sluice, river bank. They are built when the volume opens.
+if(WORLDS>=600){const own=Object.fromEntries([...Array.from({length:30},(_,i)=>i+1),501,502,503,504,505].map(n=>[n,n]));
+ for(let w=500;w<600;w++)assert.equal(pageFor(w,own),501+w%5);assert.equal(pageFor(600,own),floorFor(600)+1);
+ for(const page of [501,502,503,504,505])assert.ok(existsSync('dist/map-'+page+'.webp'))}

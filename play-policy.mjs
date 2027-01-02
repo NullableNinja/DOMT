@@ -1,11 +1,12 @@
 // A deliberately fallible match-three player. The policy sees only the current
 // board. It never executes candidate moves or peeks at the random refill stream.
-import {legalMoves,isSolid} from './dist/engine.mjs';
+import {legalMoves,isSolid,blockedSwap} from './dist/engine.mjs';
 import {isMail,mailAims} from './dist/mailroom.mjs';
 import {openMarks} from './dist/boss-aim.mjs';
 import {isPress,wantedType,walk,litSpaces} from './dist/pressroom.mjs';
 import {isTrain} from './dist/nighttrain.mjs';
 import {trainValue} from './train-policy.mjs';
+import {isMill,digging,lumps,rollPath} from './dist/millroom.mjs';
 function visibleMatch(s,i,color,omit,hits){
  const {n,tiles:t}=s;
  const eq=j=>j!==omit&&t[j]?.c===color&&t[j].p!=='prism';
@@ -56,7 +57,7 @@ function readBoard(s,blocks=false){
    value[i]-=12;
    for(let j=i+2*n;mask[j];j+=n)value[j]+=5;
   });
- }else if(s.concept&&!isPress(s)&&!isTrain(s)){
+ }else if(s.concept&&!isPress(s)&&!isTrain(s)&&!isMill(s)){
   const {id,spots,inks}=s.concept,done=s.goals[0].done;
   const targets=id==="pin"?spots.slice(done%2?3:1,done%2?5:3):id==="ticket"?[spots[done]]:spots;
   for(const spot of targets)value[spot]+=id==="blot"&&inks.includes(tiles[spot]?.c)?3:14;
@@ -100,11 +101,41 @@ function pressValue(s,hits,type,colorAt){
  const now=c.spots.filter(i=>s.tiles[i]?.c===c.want).length;
  return 15*(plated(s,hits,colorAt)-now);
 }
+// The same for the Mill. Water wants the shortest route, lumps want company, and a
+// red mark wants four of a kind or a power.
+function millValue(s,hits,powered,colorAt,m){
+ const c=s.concept,g=s.goals[0],{n}=s;
+ if(g.done===g.total)return 0;
+ if(c.id==='sluice'){
+  const beside=[c.wheel-n,c.wheel+n,c.wheel%n?c.wheel-1:-1,c.wheel%n<n-1?c.wheel+1:-1];
+  const far=dug=>{const cost=digging(s,c.spots[0],dug);return Math.min(...beside.map(i=>cost[i]??Infinity))};
+  return 9*(far(c.dug)-far([...c.dug,...hits].filter(i=>i!==c.wheel)));
+ }
+ if(c.id==='rejects'){
+  let score=0;
+  for(const i of hits){
+   const from=i===m.a?m.b:i===m.b?m.a:i;
+   if(!s.tiles[from]?.red)continue;
+   const same=[...hits].filter(j=>colorAt(j)===colorAt(i)).length;
+   score+=powered||same>3?16:-5;
+  }
+  return score;
+ }
+ // Where the lumps will lie once the columns drop.
+ const pushed=s.tiles[m.a]?.pulp?[m.a,m.b]:s.tiles[m.b]?.pulp?[m.b,m.a]:[];
+ const gone=new Set(hits),on=lumps(s).map(i=>{
+  let at=i===pushed[0]?rollPath(s,...pushed,(x,y)=>!blockedSwap(s,x,y)).at(-1):i,down=0;
+  for(let j=at+n;j<s.mask.length&&s.mask[j];j+=n)down+=gone.has(j);
+  return at+down*n;
+ });
+ const near=list=>list.length<2?6:Math.min(...list.flatMap((a,k)=>list.slice(k+1).map(b=>Math.abs(a%n-b%n)+Math.abs(Math.floor(a/n)-Math.floor(b/n)))));
+ return 9*(near(lumps(s))-near(on));
+}
 function valueOf(s,m,b,view){
  const {a,b:j}=m,{n,tiles:t}=s,p=t[a].p,q=t[j].p;
  const {value:v,close,color,gx}=b;
- const press=isPress(s)?(hits,type,at)=>pressValue(s,hits,type,at):isTrain(s)?(hits,type,at)=>trainValue(s,hits,type,m,at,view):()=>0;
- if(p&&q&&a!==j)return (p==='prism'||q==='prism'?55:32)+(s.concept?.id==='plate'?0:press([],2));
+ const press=isPress(s)?(hits,type,at)=>pressValue(s,hits,type,at):isTrain(s)?(hits,type,at)=>trainValue(s,hits,type,m,at,view):isMill(s)&&view!=='blind'?(hits,type,at)=>millValue(s,hits,type===2,at,m):()=>0;
+ if(p&&q&&a!==j)return (p==='prism'||q==='prism'?55:32)+(s.concept?.id==='plate'||isMill(s)?0:press([],2));
  if(p||q){
   const at=p?j:a,kind=p||q;
   const bonus=i=>i>=0&&i<t.length&&s.mask[i]?(v[i]+close[i]*.36+(color[t[i]?.c]||0)+.58):0;
@@ -134,7 +165,7 @@ function valueOf(s,m,b,view){
   score+=1+color[c]+close[k]+(o?.type==='foil'||o?.type==='vault'?0:v[k]);
   if(s.patches?.[k])patch=true;
  }
- if(hits.size||s.concept?.id==='plate')score+=press(hits,hits.size>3?1:0,k=>t[k===a?j:k===j?a:k].c);
+ if(hits.size||['plate','pulp'].includes(s.concept?.id))score+=press(hits,hits.size>3?1:0,k=>t[k===a?j:k===j?a:k].c);
  if(patch)score+=7;
  const size=Math.max(first,second);
  if(size>=4)score+=(size===4?6:12)+(gx?4:0);
@@ -152,7 +183,8 @@ export function policy(seed,how='fair'){
  const me={
   // How good each swap looked on the last turn, or null if the player did not really look.
   seen:null,
-  choose(s){
+  // `blind` plays on without looking at the rule, to see whether the rule matters.
+  choose(s,blind=false){
    me.seen=null;
    if(s.opening)return {a:s.opening.a,b:s.opening.b};
    if(s.followUp!=null&&s.tiles[s.followUp]?.p)return {a:s.followUp,b:s.followUp};

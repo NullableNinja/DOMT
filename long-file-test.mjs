@@ -83,13 +83,13 @@ assert.ok(times[times.length>>1]<16);
 
 // Overtime, seeded variants and levels past 10,000 keep the stream they shipped
 // with. This digest was taken from the code before the long file existed. A seed on
-// levels 3,001–5,000 is a campaign page now, so those are left out.
+// levels 3,001–6,000 is a campaign page now, so those are left out.
 // Bosses are compared by their plain sheet, without the marks and what comes with them.
 const hash=createHash('sha256'),add=s=>{if(s.boss!==null){s=makeLevel(s.level,s.variant,{tune:false});delete s.aims}hash.update(JSON.stringify(s))};
-for(let level=3001;level<=10000;level+=13){if(level>5000)add(makeLevel(level,1+level%97));if(level%10)add(makeLevel(level,level%3,{overtime:true}))}
+for(let level=3001;level<=10000;level+=13){if(level>6000)add(makeLevel(level,1+level%97));if(level%10)add(makeLevel(level,level%3,{overtime:true}))}
 for(let level=10001;level<1e8;level=Math.floor(level*1.07)+1)add(makeLevel(level));
 for(let round=1;round<=300;round+=3)add(shiftBoard('overtime',round,2,round%2?0:4242));
-assert.equal(hash.digest('hex'),'a20fc6b3057a4cf21704afd222f425d94c0bdee3f645a9b55d338f12df85c49d');
+assert.equal(hash.digest('hex'),'67308ae337d057b6afff5a120db0d2402fa53189ffa2d9c5dcbcd1fec02bcb7d');
 
 // Saves from a fastener board deep in the file still travel.
 const save=init({highest:9000,stars:{},mode:'journey',coins:0,boosts:{cut:0,cross:0,prism:0},equipped:0,settings:{theme:'dark',musicVolume:40,soundVolume:72}});
