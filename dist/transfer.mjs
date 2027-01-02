@@ -22,18 +22,21 @@ import {isFile} from './today-file.mjs';
 import {COMP,BOSSES,EQUIPMENT} from './office.mjs';
 import {skillOf} from './crew.mjs';
 import {SHIFTS,countFor} from './shifts.mjs';
-import {isMarked,isPress,validMarks} from './rulebook.mjs';
+import {isMarked,ruleStart,isLate,validMarks} from './rulebook.mjs';
+import {need} from './volumes.mjs';
+import {standsAt} from './opening-bonus.mjs';
 import {recoverPayday,COIN_CAP} from './payday.mjs';
 import {PACKS} from './soundpacks.mjs';
 import {TUNES} from './band.mjs';
+import {validAims} from './boss-aim.mjs';
 import {FOLD_MARKS} from './curriculum.mjs';
 import {FREE_MOVES,SHAPE_BY_ID,RECIPE_BY_ID,OBSTACLES,POWERS,FOLDS,legalMoves,findMatches,isSolid} from './engine.mjs';
 
 const MAX=4*1024*1024, LEVEL=100000000;
 const modes=['journey','replay','challenge','bonus',...Object.keys(SHIFTS)];
-const basics=['intro','socket','mix','cargo','current','wind','seams','portals','fold','restore','skill','boss','air','folds','shuffle','coins','bring','crew'];
+const basics=['intro','socket','mix','cargo','current','wind','seams','portals','fold','restore','skill','boss','marks','air','folds','shuffle','coins','bring','crew'];
 const lessons=[...Object.keys(POWERS),'slime','foil'];
-const learned=new Set([...basics,...MARK_KEYS,...lessons,...Object.keys(OBSTACLES),...Object.keys(FOLDS).flatMap(k=>['fold-'+k,...FOLD_MARKS.map(m=>'fold-'+k+'-'+m)])]);
+const learned=new Set([...basics,...MARK_KEYS,...lessons,...Object.keys(OBSTACLES),...Object.keys(FOLDS).flatMap(k=>['fold-'+k,...FOLD_MARKS.map(m=>'fold-'+k+'-'+m)]),'fold-pace']);
 const allowedStats='clears made fired paired bestChain score skills prisms dailies';
 const boardKeys='once free told brought cocoa cup clues purse streakStart lostCaught headStart lostStreak boughtMoves assisted concept superConfetti redline bonus schema level variant n rng colors mask tiles obstacles moves initialMoves goals score turn boss bossHP maxHP combo status shape recipe feature gravity seams portals current patches fold exits cargoStarts reserved phase phaseTurn finale permitFiled opening followUp partner charge uses introduced foldKind foldUsed shuffleUsed masteryCount masteryAward chargeBonus winBonus legacyRecruit day shift round bank seed jamRows rewarded reward personalBest first unlocked streakGift gift medals equipment stampBonus';
 const topKeys='crewLooks cocoa pets path rewards schedule events benefits extras payday paydays stamps pin mastery version settings mode highest stars streak longest coins boosts companions equipped stats bests medals milestones days day seen certified finds records '+modes.join(' ');
@@ -68,7 +71,7 @@ const trueValue=v=>assert(v===true);
 const empty=()=>({});
 function board(b,mode){
  if(b===null)return;
- shape(b,boardKeys+' tactic');
+ shape(b,boardKeys+' tactic aims');
  if('assisted' in b){assert(mode==='journey'||mode==='replay');oneOf(b.assisted,[3,5])}
  if('boughtMoves' in b){assert(mode==='journey'||mode==='replay');oneOf(b.boughtMoves,[5,10,15])}
  if('headStart' in b)assert(b.headStart===true&&(mode==='journey'||mode==='replay'));
@@ -109,13 +112,14 @@ function board(b,mode){
  }else assert(!['shift','round','bank','seed','jamRows'].some(k=>k in b));
  if(b.boss!==null){
   int(b.boss,0,BOSSES.length-1);int(b.maxHP,1,100000);
+  if('aims' in b)assert(validAims(b));
   integers(b,'phase',1,2);integers(b,'phaseTurn',0,b.turn);
   if('tactic' in b){
    shape(b.tactic,'hazard late twist');
    for(const k of ['hazard','late'])if(k in b.tactic)known(b.tactic[k],OBSTACLES);
    if('twist' in b.tactic)oneOf(b.tactic.twist,['','sideways','seams','reverse','belt']);
   }
- }else assert(b.maxHP===0);
+ }else assert(b.maxHP===0&&!('aims' in b));
  int(b.bossHP,0,b.maxHP);
  const size=b.n*b.n,cell=i=>int(i,0,size-1);
  const grid=x=>{array(x);assert(x.length===size)};
@@ -132,7 +136,9 @@ function board(b,mode){
   }
   assert((t!==null)===(b.mask[i]&&!isSolid(b,i)));
   if(t!==null){
-   shape(t,'c p cargo gilded coin clue');flags(t,'cargo');
+   shape(t,'c p cargo gilded coin clue pulp red');flags(t,'cargo');
+   // Lumps and red marks belong to the Mill, which checks them itself.
+   if('pulp' in t||'red' in t)assert(!('pulp' in t&&'red' in t)&&b.concept?.id===('red' in t?'rejects':'pulp'));
    if('gilded' in t)assert((mode==='journey'||mode==='replay')&&t.gilded===true&&!t.cargo&&!t.p);
    if('coin' in t)assert((mode==='journey'||mode==='replay')&&t.coin===true&&!t.cargo);
    if('clue' in t)assert((mode==='journey'||mode==='replay')&&t.clue===true&&!t.cargo);
@@ -171,9 +177,9 @@ function board(b,mode){
  if('concept' in b){
   const c=b.concept;
   assert(b.boss===null&&b.level>=1001&&b.level<=10000&&b.goals.length===1&&b.goals[0].kind==='concept');
-  // The Print Shop brings the mail rules back on its seventh cases.
-  // The long file's varied goals use the mail rules too.
-  if(isMarked(b))assert((isPress(b)?b.level>3000&&b.level<=4000:b.level>2000)&&validMarks(b));
+  // Later volumes bring older rules back on their seventh cases, and the long file's varied
+  // goals use the mail rules. Only the volumes' own rules stop where the last volume ends.
+  if(isMarked(b))assert(b.level>ruleStart(b)&&(!isLate(b)||b.level<=6000)&&validMarks(b));
   else{
    shape(c,'id spots inks single');oneOf(c.id,['clips','ticket','blot','pin']);bool(c.single);
    array(c.spots,5);c.spots.forEach(i=>{cell(i);assert(b.mask[i])});
@@ -193,7 +199,7 @@ function validate(s){
  dict(s.stars,id(1,LEVEL),v=>int(v,1,3));dict(s.bests,id(1,LEVEL),v=>int(v));
  dict(s.companions,id(0,COMP.length-1),v=>int(v,1));member(s.equipped);assert(s.companions[0]&&s.companions[s.equipped]);
  dict(s.medals,id(0,BADGES.length-1),trueValue);
- dict(s.milestones,k=>/^(?:[0-9]|[1-9][0-9]|[123][0-9]{2})-(?:3|6|10)$/.test(k),trueValue);
+ dict(s.milestones,k=>/^(?:[0-9]|[1-9][0-9]|[1-5][0-9]{2})-(?:3|6|10)$/.test(k),trueValue);
  if('mastery' in s)dict(s.mastery,id(1,10000),trueValue);
  dict(s.seen,k=>learned.has(k),trueValue);
  dict(s.certified,k=>lessons.includes(k),trueValue);
@@ -203,7 +209,7 @@ function validate(s){
  if('paydays' in s)dict(s.paydays,open,v=>int(v,0,COIN_CAP));
  if(s.payday!=null){
   const p=s.payday;
-  shape(p,'payday history introduced');flags(p,'introduced');
+  shape(p,'payday history introduced five');flags(p,'introduced five');
   assert(Number.isInteger(p.payday)&&open(String(p.payday))&&!Object.hasOwn(s.paydays||{},p.payday));
   const active=recoverPayday(p);
   assert(active.status==='playing');
@@ -259,11 +265,11 @@ export function encodeSave(save){
  // A paid room is represented solely by its entry in paydays. Active rooms
  // travel as replayable moves, never as editable coin totals or board cells.
  if(file.payday){
-  const {payday,history,introduced}=file.payday;
+  const {payday,history,introduced,colors}=file.payday,five=colors===5?{five:true}:{};
   if(Object.hasOwn(file.paydays||{},payday)){
    file.payday=null;
    if(file.mode==='payday')file.mode='journey';
-  }else file.payday=introduced===undefined?{payday,history}:{payday,history,introduced};
+  }else file.payday=introduced===undefined?{payday,history,...five}:{payday,history,introduced,...five};
  }
  for(const k of ['seen','certified','finds','records'])file[k]??=empty();
  if(file.day){delete file.day.subject;delete file.day.bonus}
@@ -281,10 +287,14 @@ export function exportSave(save){
  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
 }
 export async function readSave(file){
+ let away=false;
  try{
   assert(file&&file.size>0&&file.size<=MAX);
   const raw=await file.text();
   assert(raw.length<=MAX);
-  return validate(JSON.parse(raw));
- }catch{throw new Error('Choose an intact DOMT backup under 4 MB.')}
+  const s=JSON.parse(raw);
+  // Its boards can only be checked with the rules of their own volumes.
+  await need(Math.max(1,...[s?.highest,...modes.map(m=>s?.[m]&&standsAt(s[m]))].filter(Number.isSafeInteger))).catch(e=>{away=true;throw e});
+  return validate(s);
+ }catch{throw Object.assign(new Error(away?'This save needs levels that are not on this device yet. Connect to the internet and try again.':'Choose an intact DOMT backup under 4 MB.'),{away})}
 }

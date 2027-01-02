@@ -1,5 +1,6 @@
 // All collectible rules are derived from existing achievements or stable ids.
 // No prices, prose, sprite URLs or generated markup are stored in a save.
+import {albumStamps} from './opening-bonus.mjs';
 import {isOpen,opensText} from './schedule.mjs';
 import {stage} from './theater.mjs';
 import {VOLUMES,REGIONS,DEPARTMENTS} from './office.mjs';
@@ -50,7 +51,7 @@ const tales=[
  ['Floor Thirteen and a Half','Find Pip in a completed pop-up.',s=>count(s.extras.found)>0,
  'Pip stepped into the lift. One of the buttons was asleep. He pressed it gently.',
  'The doors opened between floors. A narrow streak of red paint led down the long hall to Night Reception.'],
- ['The Night Porter','Collect three stamps.',s=>count(s.stamps)>=3,
+ ['The Night Porter','Collect three chapter stamps.',s=>albumStamps(s).length>=3,
  'The chair was holding a sleeping mouse. His feet were bandaged. A time card beside him said he had been on duty since Tuesday.',
  '“Which Tuesday?” whispered Pip. The chair put one wooden arm across the little mouse and pointed to the year.'],
  ['Under Review','Mix two Paper Poppers.',s=>s.extras.mixes['big-pop'],

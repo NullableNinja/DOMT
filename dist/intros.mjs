@@ -7,8 +7,9 @@ import {coinArt} from './cashart.mjs';
 import {ballArt,litTiles} from './ball.mjs';
 import {caseExhibit} from './caseweek-ui.mjs';
 import {COMP,officeStatus} from './office.mjs';
+import {onDuty,skillOf} from './crew.mjs';
 import {availableSecrets,mailArt} from './overtime.mjs';
-import {opensText,SCHEDULE,calmMoment,untold} from './schedule.mjs';
+import {opensAt,opensText,SCHEDULE,calmMoment,untold} from './schedule.mjs';
 import {newPage} from './pages.mjs';
 import {thisWeek} from './caseweek.mjs';
 import {clockArt} from './punch.mjs';
@@ -19,10 +20,15 @@ const list=(...x)=>x.filter(Boolean).join(' · ');
 const bosses=s=>Object.keys(s.stars).filter(l=>l%10===0).map(l=>l/10);
 const CARDS={
  shuffle:{text:'Stuck? Tap Shuffle under the board to mix the loose pieces once per level, no moves spent.',art:()=>ICON.shuffle},
- tools:{text:'Three tools now sit under the board, and using one never costs a move.',art:()=>icon(4)+icon(5)+icon(6),
+ tools:{text:'They sit under the board, and using one never costs a move.',art:()=>icon(4)+icon(5)+icon(6),rows:s=>[
+   [icon(4),'Scissors','Clears one piece, or one layer of an obstacle.',s.boosts.cut],
+   [icon(5),'Crosscut','Clears a whole row and a whole column.',s.boosts.cross],
+   [icon(6),'Confetti','Clears every piece of one color.',s.boosts.prism]],
   label:'In your desk',kept:s=>list(count(s.boosts.cut,'Scissors','Scissors'),count(s.boosts.cross,'Crosscut'),count(s.boosts.prism,'Confetti','Confetti'))},
- staff:{text:'Clear pieces to charge the coworker beside your board. Their skill takes one move and works once per level, so pick your moment.',art:(s,draw)=>draw(hired(s)[0]??0),
-  label:'Now on the Staff tab',kept:s=>hired(s).map(i=>COMP[i].name).join(' · ')},
+ // Whoever this card shows is the one who stands beside the board from now on.
+ staff:{text:s=>{const c=COMP[starter(s)];return c.name+' now works beside your board. Clear pieces to fill the bar, then tap. One move, once per level.'},
+  art:(s,draw)=>draw(starter(s)),label:s=>COMP[starter(s)].skill,kept:s=>skillOf({partner:starter(s),once:true}).text,
+  go:s=>starter(s)===s.equipped?'':'Put '+COMP[starter(s)].name+' on duty'},
  // Opens quietly, so only its closed door ever shows this.
  file:{text:'One small puzzle a day, the same one for everybody.',art:()=>icon(0)},
  payday:{text:'Six moves, no goals, just coins. A Payday follows every boss on the map.',art:()=>coinArt(),
@@ -50,12 +56,21 @@ const OFFERED={
 };
 export const lateIntro=s=>calmMoment(s)&&SCHEDULE.find(f=>OFFERED[f.id]&&untold(s,f.id)&&OFFERED[f.id](s))||null;
 const hired=s=>Object.keys(s.companions).map(Number).filter(i=>i);
+// The first day at work. Somebody picked earlier keeps the post, otherwise it goes to the first one hired.
+const starter=s=>s.equipped||hired(s)[0]||0;
+export function firstDay(s){
+ const who=starter(s),b=s.journey;s.equipped=who;
+ if(b?.level===s.highest&&b.status==='playing'&&!b.turn&&!b.introduced)onDuty(b,who);
+}
+// On the sheets of a boss who was hired before the Staff tab opens.
+export function firstDayNote(s){const n=opensAt(s,'staff');return n?'First day: level '+n+'.':'First day: soon.'}
 export const keptFor=(s,id)=>CARDS[id].kept?.(s)||'';
 export function introCard(s,f,draw,room){
- const c=CARDS[f.id],kept=keptFor(s,f.id);
+ const c=CARDS[f.id],kept=c.rows?'':keptFor(s,f.id),say=x=>typeof x==='function'?x(s):x,rows=c.rows?.(s);
  return '<div class="dk-card in-card" data-intro="'+f.id+'" style="'+room+'"><span class="dk-tab">'+(untold(s,f.id)?'In case you missed it':'New at the office')+'</span><div class="dk-sheet"><h2>'+f.name+'</h2>'+
-  '<div class="dk-exhibit" aria-hidden="true">'+c.art(s,draw)+'</div><p class="dk-rule">'+c.text+'</p>'+
-  (kept?'<p class="in-kept"><small>'+c.label+'</small><b>'+kept+'</b></p>':'')+'</div><button class="dk-go" data-action="intro-done">Got it</button></div>';
+  (rows?'':'<div class="dk-exhibit" aria-hidden="true">'+c.art(s,draw)+'</div>')+'<p class="dk-rule">'+say(c.text)+'</p>'+
+  (rows?'<ul class="in-rows">'+rows.map(([art,name,text,n])=>'<li><span aria-hidden="true">'+art+'</span><p><b>'+name+(n?' <i>'+n+'</i>':'')+'</b>'+text+'</p></li>').join('')+'</ul>':'')+
+  (kept?'<p class="in-kept"><small>'+say(c.label)+'</small><b>'+kept+'</b></p>':'')+'</div><button class="dk-go'+(c.go?.(s)?' long':'')+'" data-action="intro-done">'+(c.go?.(s)||'Got it')+'</button></div>';
 }
 // For players who knew the busier office.
 export function newsCard(draw,room,portraits=0,errands=0){

@@ -67,7 +67,7 @@ for(const t of trials){
  if(t.id==='shuffle')r=shuffleBoard(s);
  else if(t.group==='Staff'){
   const c=COMP[s.partner];assert.equal(s.charge,c.cost);
-  const i=s.tiles.findIndex(Boolean);r=move(s,i,i,{booster:c.tool});
+  const i=s.tiles.findIndex((t,i)=>t&&move(s,i,i,{booster:c.tool,record:false}).valid);r=move(s,i,i,{booster:c.tool});
  }else if(s.practiceFold){
   const [a,b]=bookFolds(s,s.practiceFold)[0];r=move(s,a,b,{book:s.practiceFold});
  }else{

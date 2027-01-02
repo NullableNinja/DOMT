@@ -1,7 +1,8 @@
 // node tools/build-map-art.mjs
-// Turns every painted storey in art-source/map/map-001.png and up into dist/map-001.webp,
+// Turns the painted storeys in art-source/map/map-001.png and up into dist/map-001.webp,
 // and lists them in dist/map-art.mjs. The number is the world the page belongs to. Worlds
-// without a page repeat one from the same department, or keep their stand-in room.
+// without a page repeat one from the same department, or keep their stand-in room. Pages for a
+// world past the campaign wait in art-source until its volume opens. Then run this again.
 // Needs ImageMagick. Run this after pulling new art, then node make-worker.mjs.
 //
 // A page whose road does not follow the layout guide can move its stops. Add it to
@@ -12,6 +13,7 @@ import {existsSync,readFileSync,writeFileSync,readdirSync,rmSync,statSync} from 
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {fileURLToPath,pathToFileURL} from 'node:url';
+import {WORLDS} from '../dist/stops.mjs';
 
 export function checkStops(all,names){
  for(const [page,moves] of Object.entries(all)){
@@ -22,7 +24,7 @@ export function checkStops(all,names){
 }
 export function build({source,dist,log=console.log}){
  const dir=fileURLToPath(source),out=fileURLToPath(dist);
- const names=existsSync(dir)?readdirSync(dir).filter(f=>/^map-\d{3,4}\.png$/.test(f)).map(f=>f.slice(0,-4)).sort():[];
+ const names=existsSync(dir)?readdirSync(dir).filter(f=>/^map-\d{3,4}\.png$/.test(f)&&+f.slice(4,-4)<=WORLDS).map(f=>f.slice(0,-4)).sort():[];
  const file=new URL('stops.json',source),stops=checkStops(existsSync(file)?JSON.parse(readFileSync(file,'utf8')):{},names);
  for(const f of readdirSync(out))if(/^map-\d+\.webp$/.test(f)&&!names.includes(f.slice(0,-5)))rmSync(new URL(f,dist));
  let im='magick';if(names.length)try{execFileSync(im,['-version'],{stdio:'ignore'})}catch{im='convert'}

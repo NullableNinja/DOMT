@@ -1,0 +1,17 @@
+{
+ "5197":{"size":8},
+ "5278":{"extra":"","amount":6,"collection":20,"colors":5},
+ "5285":{"collect":2,"collection":24,"colors":6},
+ "5359":{"collect":2,"collection":24,"colors":6},
+ "5409":{"amount":6,"collection":26,"colors":5},
+ "5421":{"extra":"seams","size":2},
+ "5441":{"size":3},
+ "5488":{"amount":7,"collection":20},
+ "5491":{"extra":"","tier":3,"size":2},
+ "5514":{"amount":6,"collection":26},
+ "5532":{"collection":23},
+ "5775":{"collection":25},
+ "5819":{"extra":"","collect":2,"collection":28,"colors":6},
+ "5832":{"extra":"","amount":6,"collection":26},
+ "5960":{"bossHP":400}
+}

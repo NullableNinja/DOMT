@@ -4,12 +4,12 @@
 // The boards are picked and tested by tools/today-file.mjs.
 import {LEVELS,TABLE} from './today-table.mjs';
 import {makeLevel} from './engine.mjs';
+import {FILE_SEED as BASE} from './today-sheets.mjs';
 
 // File 1 is Friday, 1 January 2027.
 export const FIRST_FILE=20819,FILES=TABLE.length/2,FILE_PAY=80;
 // The folds everybody has been taught by level 20.
 export const FILE_FOLDS=['book','tear'];
-const BASE=0xf8000000;
 // A date past the end of the table starts it again, and so does a clock set before the first file.
 export function fileOn(day){
  const slot=((day-FIRST_FILE)%FILES+FILES)%FILES;

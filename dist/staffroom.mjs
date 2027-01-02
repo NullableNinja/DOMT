@@ -9,8 +9,8 @@ export function staffRoom(save,creature,tools,mate='',doors=''){
  return '<section class="tb tb-staff"><header class="tb-head"><h1 class="tb-sign">Staff</h1></header>'+
  '<article class="tb-duty">'+framed(save,on,mate||wear(on))+'<div><small>On duty · '+'Rank '+save.companions[save.equipped]+'</small><h2>'+now.name+'</h2><p>'+now.desc+'</p></div>'+skill(now)+'</article>'+soonRow(save,creature)+doors+
  '<h2 class="tb-label">Hired <span>'+hired.length+' of '+COMP.length+'</span></h2><div class="tb-badges">'+hired.map(i=>'<button class="tb-badge'+(i===save.equipped?' on':'')+badgeClass(save,i)+'" data-action="coworker" data-id="'+i+'" aria-label="'+COMP[i].name+', rank '+save.companions[i]+(i===save.equipped?', on duty':'')+'">'+wear(i)+badgePin(save,i)+'<b>'+COMP[i].name+'</b><small>'+(i===save.equipped?'On duty':'Rank '+save.companions[i])+'</small></button>').join('')+'</div>'+
- (open.length?'<h2 class="tb-label">Still to hire</h2><div class="tb-badges open">'+open.map((i,k)=>'<button class="tb-badge'+(k?'':' soon')+'" data-action="coworker" data-id="'+i+'" aria-label="'+COMP[i].name+', beat level '+COMP[i].unlock+' to hire">'+creature(i)+'<small>Level '+COMP[i].unlock+'</small></button>').join('')+'</div>':'')+
- '<p class="tb-foot">'+crewFoot+' Beat a boss to hire a coworker. Each new win against them adds a rank, and every rank brings something small.</p></section>';
+ (open.length?'<h2 class="tb-label">Next to join</h2><div class="tb-badges open">'+open.slice(0,3).map((i,k)=>'<button class="tb-badge'+(k?'':' soon')+'" data-action="coworker" data-id="'+i+'" aria-label="'+COMP[i].name+', beat level '+COMP[i].unlock+' to hire">'+creature(i)+'<small>Level '+COMP[i].unlock+'</small></button>').join('')+'</div>':'')+
+ '<p class="tb-foot">'+crewFoot+' Some bosses join you after you beat them. When one comes back, a new win adds a rank, and every rank brings something small.</p></section>';
 }
 export function staffCard(save,i,creature,tools){
  const c=COMP[i],rank=save.companions[i],on=save.equipped===i;

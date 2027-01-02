@@ -40,6 +40,8 @@ Win counts for single levels in the 20-attempt pass are rough. The worst cases w
 
 Fastener boards are allowed 40% because a single short goal cannot be made longer.
 
+Rests and openers are meant to be generous. Do not trim their moves or enlarge their goals because a player with a coworker has moves to spare. `longPage(level).part` names them.
+
 ## Results
 
 100 attempts per level from players that had no part in choosing the deals, 700,000 in all. They won 561,295 (80.2%). Attempts took 18.4 turns on average. Left is the median share of moves left in wins. Close is the share of wins with three or fewer moves left.
@@ -98,3 +100,17 @@ ALL=1 node long-file-test.mjs checks.json
 ```
 
 Progress is saved after every level. Run the same command again to continue. The full run took about six and a half hours with three workers. `RUNS`, `PASSES` and `WORKERS` are explained at the top of the script.
+
+### The free Rocket
+
+Refills are fixed for each level, so the deal that suits a plain player best often wins by luck. A streak's free Rocket changes what falls next, and the luck is gone. So every tuner plays a candidate with the Rocket too, and points it costs count against the deal (`rocket-cost.mjs`).
+
+Where that is not enough, the Rocket starts on another space. `tune-rocket.mjs` finds the levels it costs more than seven points, tries twenty spaces and keeps the one nearest the middle that leaves the level as hard as it is without a Rocket. It writes `dist/rocket-spots.mjs` and `docs/rocket-spots.csv`. Bosses, other gifts and boards already dealt are not touched.
+
+```sh
+node tune-rocket.mjs 301 1000        # after dealing a stretch again
+LEVELS=27,49 node tune-rocket.mjs    # only these
+node power-test.mjs 301 1000         # lists what any single starting power still spoils
+```
+
+`rocket-spot-test.mjs` fails when a listed level was dealt again and its space has not been measured since.

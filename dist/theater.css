@@ -194,6 +194,11 @@
 .pt-petals i{clip-path:none;background:linear-gradient(60deg,#ff9597 40%,#fb5c5d 46%);border-radius:90% 0 90% 0}
 .pt-airmail{position:absolute;width:16%;left:70%;top:17%;filter:drop-shadow(1px 2px 2px #31142b66)}
 .pt-clerk{position:absolute;width:18%;left:57%;bottom:1%;z-index:1;filter:drop-shadow(0 2px 1px #31142b88)}
+.pt-clerk.pt-smudge{--pose:0% 0;pointer-events:none;left:54%;width:21%;aspect-ratio:1;bottom:-2%;background:url(smudge.webp) var(--pose)/300% 200% no-repeat}
+.pt-smudge.walks{--pose:50% 0}.pt-smudge.sets{--pose:100% 0}.pt-smudge.starts{--pose:0% 100%}.pt-smudge.sleeps{--pose:100% 100%}
+.pt-found .pt-smudge{--pose:50% 100%}
+html.still .pt-stage:not(.pt-found) .pt-smudge.walks{--pose:0% 0}
+@media (prefers-reduced-motion:reduce){.pt-stage:not(.pt-found) .pt-smudge.walks{--pose:0% 0}}
 .pt-hand{transform-origin:50px 43px;transform:rotate(115deg)}
 .pt-rail{
  position:relative;
@@ -259,6 +264,8 @@
  html:not(.still) .pt-on .pt-coins i{animation-duration:3.7s}
  html:not(.still) .pt-on .pt-airmail{animation:ptFlight 7.2s ease-in-out infinite}
  html:not(.still) .pt-on .pt-clerk{animation:ptCrawl 60s linear both}
+ html:not(.still) .pt-on .pt-smudge{animation:none}
+ html:not(.still) .pt-on:not(.pt-found) .pt-smudge.walks{animation:ptRounds 24s ease-in-out infinite alternate}
  html:not(.still) .pt-on .pt-hand{animation:ptTime 17s linear infinite}
  html:not(.still) .pt-on .pt-lantern{animation:ptLantern 3s ease-in-out infinite}
  html:not(.still) .pt-on.pt-found .pt-puppet[data-part="0"]:after{animation:ptGlow 1.5s ease-out infinite}
@@ -273,6 +280,7 @@
 @keyframes ptTug{0%,68%,87%,100%{transform:translateY(0)}78%{transform:translateY(-18%)}}
 @keyframes ptGlow{0%,100%{opacity:.38;transform:scale(.7) rotate(-10deg)}50%{opacity:1;transform:scale(1.06) rotate(23deg)}}
 @keyframes ptCrawl{from{transform:translateX(-35%)}to{transform:translateX(35%)}}
+@keyframes ptRounds{from{transform:translateX(-18%)}to{transform:translateX(18%)}}
 @keyframes ptTime{from{transform:rotate(115deg)}to{transform:rotate(475deg)}}
 @keyframes ptLantern{0%,100%{filter:drop-shadow(0 0 2px #ffc05680)}50%{filter:drop-shadow(0 0 6px #ffe575)}}
 @keyframes ptFloat{0%{opacity:0;transform:translate(-4px,-50px)}20%,70%{opacity:.85}90%,100%{opacity:0;transform:translate(15px,162px) rotateY(320deg)}}

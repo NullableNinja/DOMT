@@ -15,7 +15,7 @@ import {newsCard} from './dist/intros.mjs';
 import {init,today,dayIndex} from './dist/progress.mjs';
 import {prepBenefits} from './dist/benefits.mjs';
 import {weekAction,trackWeek,afterWeekMove} from './dist/weekend.mjs';
-import {suggest,move} from './dist/engine.mjs';
+import {suggest,move,CAMPAIGN_LENGTH} from './dist/engine.mjs';
 import {encodeSave,readSave} from './dist/transfer.mjs';
 const clone=x=>JSON.parse(JSON.stringify(x)),draw=i=>'['+i+']',day=dayIndex();
 const make=(highest,extra={})=>{const s={coins:0,highest,stars:Object.fromEntries(Array.from({length:highest-1},(_,i)=>[i+1,3])),streak:0,companions:{0:1,1:1},equipped:0,boosts:{cut:0,cross:0,prism:0},
@@ -34,7 +34,7 @@ const make=(highest,extra={})=>{const s={coins:0,highest,stars:Object.fromEntrie
  const p=make(300);p.benefits.week={[6*400+2]:{best:0,cleared:3}};prepEvents(p);assert.deepEqual([...pinsWon(p)],[2]);assert.equal(pinNext(p),0);
  let owned=ownedItems(p),seen=[];for(let d=0;d<30;d++){countGoals(p,all,day+d);owned=queueFinds(p,owned);if(p.rewards?.waiting){seen.push([d+1,p.rewards.waiting[0]]);p.rewards={}}}
  assert.deepEqual(seen,[[5,'pins-0'],[10,'pins-1'],[15,'pins-3'],[20,'pins-4'],[25,'pins-5']]);assert.equal(countSet(p,'pins').found,6);assert.equal(claimSet(p,'pins'),'1 Crosscut');
- const ids=fileEntries({...p,stars:make(4001).stars}).map(x=>x.id);assert.equal(ids.length,SCENES.length);assert.match(redlineFile(p,()=>''),/Weekends/);
+ const ids=fileEntries({...p,stars:make(CAMPAIGN_LENGTH+1).stars}).map(x=>x.id);assert.equal(ids.length,SCENES.length);assert.match(redlineFile(p,()=>''),/Weekends/);
 }
 // A find from Redline offers his scene once, then stays a plain find.
 {const s=make(56),now=ownedItems(s),before=new Set(now);before.delete('races-1');queueFinds(s,before,now);assert.equal(nextFind(s),'races-1');

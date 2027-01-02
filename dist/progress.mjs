@@ -2,11 +2,13 @@ import {orderFor,trackOrder} from './orders.mjs';
 import {ownMoves} from './spend.mjs';
 import {pursePay} from './coins.mjs';
 import {toughPay} from './tough.mjs';
+import {BOUNTY} from './arrivals.mjs';
 import {dropStep,straightWins,keepLongest} from './ladder.mjs';
 import {payErrands} from './events.mjs';
 import {countGoals,tallyMove} from './daygoals.mjs';
 import {FILE_PAY,fileOn,isFile,oldCase,beats} from './today-file.mjs';
 import {giveCup,countWin} from './cocoa.mjs';
+import {isOpen} from './schedule.mjs';
 // Save data and rewards stay independent of the view and the animation loop.
 import {NEW_CHAPTERS,BOSSES,COMP,officeStatus,EQUIPMENT} from './office.mjs';
 import {helpFor,onDuty,useSkill,chargeUp} from './crew.mjs';
@@ -66,6 +68,9 @@ export const GIFTS=COMP.map(c=>[c.skill,c.tool,c.cost]);
 export const MOVES=COMP.map(c=>c.moves);
 // The tool a world pays at its third, sixth and tenth win.
 export const TOOL_WINS={3:'cut',6:'cross',10:'prism'};
+// The first thirty levels are won with the board, so the free tools start slowly.
+const SETTLING=30;
+export const toolFor=(level,wins)=>level>SETTLING||wins===10?TOOL_WINS[wins]:undefined;
 export const chaptersDone=(s,id)=>Array.from({length:10},(_,n)=>s.stars[10*id+1+n]?1:0).reduce((a,b)=>a+b,0);
 export const totalStars=s=>Object.values(s.stars).reduce((a,b)=>a+b,0);
 export const dayIndex=(date=new Date())=>Date.UTC(date.getFullYear(),date.getMonth(),date.getDate())/86400000;
@@ -76,7 +81,7 @@ export function init(s){
  s.stats={clears:0,made:0,fired:0,paired:0,bestChain:0,score:0,skills:0,prisms:0,dailies:0,...s.stats};
  s.bests??={};s.medals??={};s.milestones??={};s.days??={last:-2,run:0,best:0};
  s.companions??={0:1};s.companions[0]??=1;
- if(migrated)for(const c of COMP)if(s.stars[c.unlock])s.companions[c.sprite]??=1;
+ if(migrated)for(const c of COMP)if(s.stars[c.first])s.companions[c.sprite]??=1;
  if(!s.companions[s.equipped])s.equipped=0;
  for(const key of ['journey','trial','challenge','replay']){
   const b=s[key];if(!b)continue;
@@ -87,7 +92,7 @@ export function init(s){
  return s;
 }
 export function prepBoard(s,b){
- if(s.mode==='journey'&&s.streak>=10&&!s.stars[b.level])b.superConfetti=true;
+ if(s.mode==='journey'&&s.streak>=10&&isOpen(s,'streak')&&!s.stars[b.level])b.superConfetti=true;
  const help=helpFor(s,onDuty(b,b.partner||0));
  b.moves+=help.moves+help.again;b.initialMoves=b.moves;
  b.charge=help.charge;b.chargeBonus=help.perMove;b.winBonus=help.coins;
@@ -257,17 +262,20 @@ export function finishBoard(s,b,index=dayIndex()){
   if(b.first){
    s.highest=Math.max(s.highest,n+1);s.streak++;keepLongest(s);giveCup(s,b,index);countWin(s,b);
    if(b.boss!==null){
-    b.unlocked=b.legacyRecruit||BOSSES[b.boss].recruit;
-    s.companions[b.unlocked]=(s.companions[b.unlocked]||0)+1;rankUp(s,b.unlocked);
+    // They join at their own level, gain a rank if they are already here, and otherwise leave a bounty.
+    const who=b.legacyRecruit||BOSSES[b.boss].recruit;
+    if(b.legacyRecruit||s.companions[who]||COMP[who].unlock===n){b.unlocked=who;s.companions[who]=(s.companions[who]||0)+1;rankUp(s,who)}
+    else b.reward+=BOUNTY;
     if(b.legacyRecruit&&n<=CAMPAIGN_LENGTH)s.companions[BOSSES[(n/10-1)%BOSSES.length].recruit]??=1;
    }
    const run=straightWins(s);
-   if(run===10)s.boosts.prism++;
-   if(run%5===0){s.boosts.cut++;b.streakGift=true}
+   const settling=n<=SETTLING;
+   if(run===10&&!settling)s.boosts.prism++;
+   if(run%(settling?10:5)===0){s.boosts.cut++;b.streakGift=true}
    if(n<=CAMPAIGN_LENGTH){
     if(n<=300&&n%50===0&&officeStatus(s,n/50-1).equipped)b.equipment=EQUIPMENT[n/50-1].name;
     let chapter=Math.floor((n-1)/10),progress=chaptersDone(s,chapter),gift=TOOL_WINS[progress],key=chapter+'-'+progress;
-    if(gift&&!s.milestones[key]){s.milestones[key]=true;s.boosts[gift]++;b.gift=gift}
+     if(gift&&!s.milestones[key]){s.milestones[key]=true;if(toolFor(n,progress)){s.boosts[gift]++;b.gift=gift}}
    }
   }
  }
