@@ -93,7 +93,7 @@ const total=prizes=>{
 export function prepEvents(s,day=localDay()){
  if(s.events===undefined||!validEvents(s))s.events={cards:{},weeks:{},best:{}};
  const e=s.events,paid=[],turn=e.done===undefined;
- if(turn){payErrands(s);if(!OLD.some(id=>s.schedule?.open[id]!==undefined&&!(id==='events'&&[1,2].includes(s.schedule.open[id]))))e.met=2}
+ if(turn){payErrands(s);if(!OLD.some(id=>s.schedule?.open[id]!==undefined&&!(id==='events'&&[1,2,3,4].includes(s.schedule.open[id]))))e.met=2}
  e.done??={};
  for(const [id,card] of Object.entries(e.cards))if(+id<=monthOf(day))paid.push(...payCard(s,card,+id,+id<monthOf(day)));
  for(const [id,week] of Object.entries(e.weeks))if(+id<=weekOf(day))paid.push(...payWeek(s,week,turn&&+id===weekOf(day)));

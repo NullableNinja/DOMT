@@ -17,6 +17,7 @@ import {retired,closeDoors} from './retired.mjs';
 import {goalSlip} from './daygoals-ui.mjs';
 import {takeNews} from './daygoals.mjs';
 import {createLater} from './later.mjs';
+import {createVisit,backlog} from './visit.mjs';
 import {createGuard} from './purse-guard.mjs';
 import {calm,oneRow} from './win-row.mjs';
 import {prepEvents,finishLevel,gamePays,gameCoins,GAME_PRIZES,finishGame,newsDue,errandsPaid} from './events.mjs';
@@ -599,7 +600,7 @@ const seatToast=()=>{const t=$('toast');seatNote(t);if(!t.classList.contains('on
 // On the map the clock itself says it, and better.
 // It finds its place with the next picture, when the board has been laid out anyway.
 let seating=0;
-const toasts=createToasts({show:msg=>{$('toast').textContent=msg;const mine=++seating;requestAnimationFrame(()=>{if(mine!==seating)return;seatToast();$('toast').classList.add('show')})},hide:()=>{seating++;$('toast').classList.remove('show')},covered:()=>busy||!$('modal').hidden,free:()=>!document.querySelector('.dk .mk-note')&&!later.up});
+const toasts=createToasts({show:msg=>{$('toast').textContent=msg;const mine=++seating;requestAnimationFrame(()=>{if(mine!==seating)return;seatToast();$('toast').classList.add('show')})},hide:()=>{seating++;$('toast').classList.remove('show')},covered:()=>busy||!$('modal').hidden,free:()=>!document.querySelector('.dk .mk-note')&&!later.up,clear:()=>{document.querySelectorAll('.dk .mk-note').forEach(x=>x.remove());later.away()}});
 // Good news comes after the win, the picture and Payday are put away, one at a time. See later.mjs.
 // Between a finished world and the map there may be a visit to the office.
 const payGuard=createGuard();
@@ -663,6 +664,7 @@ function daily(retry=false){
  else begin(d.board,'challenge',d.variant);
 }
 // A new feature introduces itself on Home or after a win, never on top of a level card.
+const sitting=createVisit({version:VERSION,highest:save.highest});
 let afterIntro=null;
 function levelCard(l){
  // Its volume is still on its way, and so is its card.
@@ -671,10 +673,10 @@ function levelCard(l){
  return hasCard(save,b,encounterKeys(b),!!newFold(l,save.seen));
 }
 // The cup waits for the letter about skills.
-const cupFirst=(then=null)=>!crewNewsDue(save)&&cocoa.offer(then);
+const cupFirst=(then=null)=>!(crewNewsDue(save)&&sitting.free())&&cocoa.offer(then);
 function offerIntro(then=null){
  // The letter about skills comes first: it changes the very next level. One card a level, whatever it is about.
- const free=$('modal').hidden||then,room=worldStyle(regionNum(save.highest)-1),crewLetter=free&&crewNewsDue(save),due=free&&!crewLetter?dueIntro(save):null,more=free&&!crewLetter&&!due&&roomForNews(save);
+ const free=$('modal').hidden||then,room=worldStyle(regionNum(save.highest)-1),turn=sitting.free(),crewLetter=free&&turn&&crewNewsDue(save),next=free&&!crewLetter?dueIntro(save):null,due=next&&(turn||!sitting.fresh&&!backlog(next,save.highest))?next:null,more=free&&turn&&!crewLetter&&!due&&roomForNews(save);
  const story=more&&caseNews(save),news=more&&!story&&newsDue(save),stars=more&&!story&&!news&&starNews(save),f=due||more&&!story&&!news&&!stars&&lateIntro(save)||null;
  if(!crewLetter&&!story&&!news&&!stars&&!f||levelCard(save.highest))return false;
  const card=crewLetter?crewNews(save,mateArt,room):story?caseNewsCard(save,room):news?newsCard(creature,room,newPortraits(save),errandsPaid()):stars?starNewsCard(save,room):introCard(save,f,mateArt,room);
@@ -682,14 +684,15 @@ function offerIntro(then=null){
  // News takes its place among the introductions too, so the next card keeps its distance.
  if(crewLetter){crewGift(save);introduce(save,'staff')}else if(story){caseNewsSeen(save);introduce(save,'shredder')}else if(news){save.events.met=2;introduce(save,'goals')}else if(stars){starNewsSeen(save);introduce(save,'pets')}
  else{introduce(save,f.id);prepEvents(save);queueKept(save,f.id);if(f.id==='pets')starNewsSeen(save);if(f.id==='streak')dealLadder(save,save.journey)}
- cardAt=save.highest;
+ cardAt=save.highest;sitting.took();
  persist();render();afterIntro=then;
  modal(card,false,'dk-dialog');sound('turn');
  return true;
 }
 // A new season, once and only on the map. The look arrives when the card is closed.
 function offerSeason(){
- const x=tab==='map'&&$('modal').hidden&&!levelCard(save.highest)?openingDue(save):null;if(!x)return false;
+ const x=tab==='map'&&$('modal').hidden&&sitting.free()&&!levelCard(save.highest)?openingDue(save):null;if(!x)return false;
+ sitting.took();
  afterIntro=()=>{opened(x.month);render()};
  cardAt=save.highest;
  modal(seasonCard(x,worldStyle(regionNum(save.highest)-1)),false,'dk-dialog');sound('turn');
@@ -785,12 +788,13 @@ function leaveBoard(){
  if(kept)toast('Your board is saved.')
 }
 function offerSafe(){
+ if(!sitting.free())return;
  if(codes&&iosTab()){
   if(save.highest<4||codes.get()||cloud?.view().linked||!$('modal').hidden||!keptPlace.mayAsk())return;
-  keptPlace.asked();codes.ask();modal(askCard(save,navigator.userAgent),true,'sync-dialog');return
+  sitting.took();keptPlace.asked();codes.ask();modal(askCard(save,navigator.userAgent),true,'sync-dialog');return
  }
  if(!codes||codes.asked||save.highest<12||cloud?.view().linked||!$('modal').hidden)return;
- codes.ask();modal(safeCard(save),true,'sync-dialog')
+ sitting.took();codes.ask();modal(safeCard(save),true,'sync-dialog')
 }
 // Home shows one thing at a time: the recap, then a new feature, then a find.
 function homeNews(){
@@ -1950,7 +1954,7 @@ function finalize(weekFiled=false){
   if(s.bonus)dropFind(save,'stamps-'+s.bonus);
   if(s.rival)dropFind(save,'races-'+s.rival);
   if(!s.testId&&s.lesson&&s.status==='won')save.certified[s.lesson]=true;
-  if(bootComplete&&(save.mode!=='trial'||s.pass||s.rival||s.weekEvent)){keptPlace.done();daybook?.finished()}
+  if(bootComplete&&(save.mode!=='trial'||s.pass||s.rival||s.weekEvent)){keptPlace.done();sitting.played();daybook?.finished()}
   persist();
   if(s.status==='won'){filed=true;if(!deskResult(s)&&!s.payday){sound('win');confetti()}party=!s.testId}else sound('loss')
  }
@@ -2674,6 +2678,7 @@ if(tab==='map'&&!offerWorld()&&!keptPlace.away&&!offerIntro()&&!document.querySe
 // After some days away the bookmark is read out once. A tab left open can come back days later too.
 const sayPlace=()=>{if(tab==='map'&&document.querySelector('.bm'))$('announcer').textContent=placeSays(save,keptPlace.away)};
 setTimeout(sayPlace,600);
+document.addEventListener('visibilitychange',()=>document.hidden?sitting.hidden():sitting.back());
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&keptPlace.open()&&tab==='map'&&!busy&&$('modal').hidden){render();sayPlace()}});
 // A card that opens the day comes first. What was paid is told when it has been put away.
 if(eventNote&&!$('modal').hidden)toasts.hold();

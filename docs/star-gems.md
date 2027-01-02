@@ -4,14 +4,14 @@
 
 Every 10 stars are 5 Folded Gems. They are worked out from the stars in the save (`WAYS` in `dist/gems.mjs`), so stars won long ago count. What it does to the pet prices is in [gems-and-pets.md](gems-and-pets.md).
 
-- **Told once**, in one card with the total, to players who already have the Pets tab. Everybody else meets it on the Pets card at level 154.
+- **Told once**, in one card with the total, to players who already have the Pets tab, after the first level of an update and as the one piece of news of that visit. Everybody else meets it on the Pets card at level 154.
 - **A finished level with a star missing** says so on its sheet: "2 more stars here. 4 to go for 5 gems". Before the Pets tab it says only the first half.
 - **The win sheet** has "+5 gems for 10 stars" only on the win that reaches a step. The news of gems afterwards leaves those out.
 - **Missing stars**, behind the world button on the map: finished levels with one or two stars, nearest first to the world the map shows. Levels that were skipped are not in it. A win that leaves stars behind has one line that leads there too, "2 more stars here", and closing the list comes back to the win. Code: `missing.mjs`, `missing.css`.
 
 ## Scrapbook
 
-A heart on the win sheet and on a finished level's sheet, from level 11, when HQ opens. Up to 200, newest first. The whole card plays the level; its heart takes it out. `scrapCard()` in `scrapbook.mjs` draws one card from plain values and knows nothing about the campaign, so own levels can use it with their own picture, button and heart.
+A heart on the win sheet and on a finished level's sheet, from level 148 (`scrapbook` in `schedule.mjs`, a quiet start that is never written to the save). Up to 200, newest first. The whole card plays the level; its heart takes it out. `scrapCard()` in `scrapbook.mjs` draws one card from plain values and knows nothing about the campaign, so own levels can use it with their own picture, button and heart.
 
 ## Grown-ups' corner
 
