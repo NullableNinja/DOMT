@@ -1,6 +1,6 @@
 # Rush Hour
 
-![The start card, the board and the result](rush-hour.jpg)
+![Start card, Mail Sorting, Paper Storm in the light theme, a result; below 320x568, sideways, and the start in calm mode](rush-hour.jpg)
 
 One minute, no move limit, every piece counts. It takes the place of every second bonus stage, from level 25 on: after 25, 45, 65, 85 and so on. After 15, 35, 55 the quiet bonus stage stays as it was.
 
@@ -55,6 +55,16 @@ The same stage with 20 moves and the same prizes. The switch is on the start car
 ## The pace
 
 `createRush().sleep` runs everything on this board at 0.55 of its time, falls take 130 ms at most and a blast 240. A swipe while the board still moves ends all waiting at once. If its two pieces have settled, it is the next move. If not, the board is ready for the next try.
+
+Measured in the browser on Coffee Run, one game each, on a desktop-class machine. A minute here is a real one. In the stage there are a few more moves, because long chains stop the clock.
+
+| Player | Moves a minute | Moves in the stage | Waits for the board: half under, nine in ten under | The stage lasts |
+| --- | --- | --- | --- | --- |
+| Child | 21 | 22 | 4 ms, 7 ms | 64 s |
+| Ordinary | 37 | 44 | 6 ms, 26 ms | 72 s |
+| Quick | 67 | 81 | 47 ms, 263 ms | 73 s |
+
+The quiet stage takes 69 moves a minute at most, this one over 200. With the processor slowed down four times Paper Storm runs at 57 frames a second on average, and 4 of 1,247 frames took longer than 34 ms. The quiet stage on the same machine: 55, and 19 of 1,169.
 
 ## The save
 

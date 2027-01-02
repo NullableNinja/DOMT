@@ -21,7 +21,7 @@
 @keyframes ru-pop{0%{transform:scale(1.7)}100%{transform:none}}
 .dk.rush .cell.travels>.piece{transition-duration:.08s!important}
 /* One number to look at: pieces. The points of a level would be a second one. */
-.dk.rush :is(.dk-score,.pts){display:none}
+.dk.rush :is(.dk-score,.pts,.praise small){display:none}
 .dk.rush .dk-line{background:none;box-shadow:none}
 #modal .sh-sheet.rush-dialog{padding:18px 18px 20px}
 /* A clock that stands still shows no board to think about. */
