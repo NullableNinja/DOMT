@@ -84,6 +84,7 @@ import {headquarters,hotspot} from './hq.mjs';
 import {readSave,exportSave,encodeSave} from './transfer.mjs';
 import {standing,recap,showRecap,closeRecap} from './recap.mjs';
 import {refusal} from './refusal.mjs';
+import {createReact,shakeRow,pickShake} from './react.mjs';
 import {frameBoard,setDrawer,step,place,setCursor,spoken,paintCells,layers,paceTurn,holdFocus,giveFocusBack,BOARD_HELP} from './pieces.mjs';
 import {paperLife} from './paper-life.mjs';
 import {prepBoard} from './progress.mjs';
@@ -515,6 +516,7 @@ const BOOST=[{id:'cut',icon:'✂',name:'Scissors',desc:'Clear one tile and damag
 
 const music=createAudio(()=>save.settings,msg=>toast(msg));
 const sound=(kind='match',chain=1)=>music.cue(kind,chain);
+const react=createReact(()=>save.settings,{sound});
 function syncMusic(){music.scene(tab==='play'&&state()?.boss!==null,tab==='play'&&state()?.status!=='playing',tab==='play'?regionNum(state().level)-1:tab==='map'?mapPage:regionNum(save.highest)-1)}
 function enterLevel(){
  returnBrief=false;closeModal();render();window.scrollTo(0,0);showGoals(true)
@@ -976,7 +978,7 @@ function renderPlay(){
   extra:'<div class="dk-line"><span id="boardstatus"></span><span id="boardNote"></span>'+cupMark(save,s)+caseCounter(save,s)+purse(s)+boardPal(save,s)+'<span class="dk-score"><span>Score </span><b id="score">'+s.score.toLocaleString()+'</b></span></div>'+(s.testId?testBar(s):''),
   ball:save.mode==='journey'?ballButton(save):'',
   tools:deskTools()});
- renderHUD(s);renderBoard(s);bindBoard();coach(s)
+ react.mount();renderHUD(s);renderBoard(s);bindBoard();coach(s)
 }
 // Companion and hint sit above one row of five tools.
 function deskTools(){
@@ -1326,7 +1328,7 @@ function renderHUD(s){
  const summary=gs.map(g=>g.label+' '+remaining(g)+' left').join(', ');
  hud.innerHTML='<div class="moves '+(s.free?'sk-free':s.moves<=5?'danger':'')+'"><span>'+(s.free?'FREE · '+s.free:'MOVES')+'</span><b>'+s.moves+'</b></div><button class="targets" data-action="goals" aria-label="Review goals. '+summary+'"><div class="goal-title">'+(boss?'Defeat the boss':'Level goals')+'</div>'+(boss?'<div class="boss-hud">'+bossFigure(BOSSES[s.boss].sprite,hudPose(s))+'<div class="boss-text"><div class="boss-title">'+BOSSES[s.boss].name+'</div><div class="hpbar" role="progressbar" aria-label="Boss health" aria-valuenow="'+s.bossHP+'" aria-valuemax="'+s.maxHP+'"><div style="width:'+(100*s.bossHP/s.maxHP)+'%"></div><span>'+s.bossHP+' / '+s.maxHP+' HP</span></div><div class="boss-caption">'+attackText(s)+'</div></div></div>':'<div class="goals count-'+gs.length+(gs.some(g=>g.total>99)?' long':'')+'">'+gs.map(g=>'<div data-goal-kind="'+g.kind+'" class="goal goal-v2 '+(remaining(g)===0?'met':'')+'"><span class="goalicon">'+goalArt(s,g)+'</span><span><b class="'+(remaining(g)===0?'done':'')+'">'+status(g)+'</b><small>'+g.label+'</small><span class="meter"><i style="width:'+(100*progressOf(g)/g.total)+'%"></i></span></span></div>').join('')+'</div>')+'</button>';
  rollScore($('score'),s.score,bossMotion());renderMeta(s);if(!s.testId&&s.shift==='jam')$('main').querySelector('.dk-tab>span').textContent=shiftTitle(s);
- keepStamp(hud);
+ keepStamp(hud);react.hud(s,gs);
  if(was!==undefined&&was!==String(s.moves)&&bossMotion())hud.querySelector('.moves')?.classList.add('tick');
 }
 function announceGoals(before,after,frames=[],stamped=false){
@@ -1471,14 +1473,8 @@ function aimSkill(i){
  if(!aim.confirm||selected===i){attempt(i,i,'skill');return}
  selected=i;renderBoard(s);sound('ui');$('boardstatus').textContent='Tap again · 1 move';
 }
-// The whole screen recoils along the swipe. A blocked piece hits harder.
-function jolt(s,a,b,hard){
- buzz(hard?[30,40,30]:[18,35,18]);
- if(!save.settings.motion||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
- const down=a!==b&&a%s.n===b%s.n,way=b<a?-1:1,far=hard?18:13;
- const at=k=>({transform:'translate'+(down?'Y':'X')+'('+way*far*k+'px) rotate('+(down?0:k*way*(hard?.7:.4))+'deg)'});
- $('main').querySelector('.dk')?.animate([at(0),{...at(1),offset:.1},{...at(-.75),offset:.26},at(.5),at(-.3),at(.15),at(0)],{duration:hard?440:360,easing:'ease-out'});
-}
+// The desk knocks once along the swipe and both pieces shake their heads. See react.mjs.
+function jolt(s,a,b,hard){buzz(hard?[30,40,30]:[18,35,18]);react.refuse(s,a,b,hard)}
 let misses=0;
 async function attempt(a,b,tool=null){
  if(busy||state().status!=='playing')return;
@@ -1497,21 +1493,21 @@ async function attempt(a,b,tool=null){
  if(tool&&restricted())return;
  if(skill){if(!ready(s))return;tool=gift.tool}
  if(tool&&!skill&&!trial&&save.boosts[tool]<=0){openShop();return}
- clearTimeout(idleTimer);hints=[];selected=null;busy=true;updateBoost();clearLabel($('boardShell'));closeTag();
+ clearTimeout(idleTimer);hints=[];selected=null;busy=true;clearLabel($('boardShell'));closeTag();
  const res=move(s,a,b,{booster:tool,book});
  if(!res.valid){
   const why=!s.lesson&&!tool&&!book&&s.shift!=='perfect'?refusal(s,a,b):null;
   sound('invalid');if(a!==b&&(!why||why.plain))await animateSwap(a,b);
-  renderBoard(s);jolt(s,a,b,why&&!why.plain);
+  renderBoard(s);
   for(const i of why?.at||[])$('board').querySelector('[data-i="'+i+'"]')?.classList.add(why.plain?'refused-pair':'refused');
-  await sleep(210);
-  busy=false;updateBoost();coach(s);
+  // The next swipe may start while the desk is still knocking.
+  busy=false;updateBoost();coach(s);jolt(s,a,b,why&&!why.plain);
   misses=why?.plain?misses+1:0;
   if(misses>=3){misses=0;takeHint();toast('Having trouble? Try the marked one.');return}
   if(why){toast(why.text);return}
   toast(s.lesson?'Follow the marks. No move spent.':s.shift==='perfect'?'Tap a power or swipe two together.':tool?'Choose an element to target.':'That swap needs to create a match.');return
  }
- misses=0;bring.gone();
+ updateBoost();misses=0;bring.gone();
  if(book)booster=null;
  if(tool||book)setDrawer($('mobileboost'),false);
  if(tool){if(!trial&&!skill)save.boosts[tool]--;booster=null}
@@ -1570,12 +1566,12 @@ async function attempt(a,b,tool=null){
     if(frame.encore){if(trial||isOpen(save,'streak'))comboText('Super Confetti!');sound('unfold');await sleep(240)}
     if(frame.powerFX?.length){
      if(frame.powerFX.some(e=>e.combined)){comboText(comboName(frame.powerFX));pal('power');$('boardShell')?.classList.add('combo-board')}
-     buzz(frame.powerFX.some(p=>p.combined)?[35,25,70]:30);music.powers(frame.powerFX,bossMotion());await playPowers(frame.powerFX,$('board'),$('boardShell'),gem,bossMotion());$('boardShell')?.classList.remove('combo-board')
+     buzz(frame.powerFX.some(p=>p.combined)?[35,25,70]:30);music.powers(frame.powerFX,bossMotion());react.blast(frame,prior);await playPowers(frame.powerFX,$('board'),$('boardShell'),gem,bossMotion());$('boardShell')?.classList.remove('combo-board')
     }
     if(frame.coinValue)flyCoins(frame);
     if(frame.purse)fillPurse(frame);if(frame.itemCount)fillItems(frame);if(frame.gilded&&benefitNote&&keepGold(frame,prior,benefitNote))goldSaid=true;
     show();if(frame.indices.length)sound('match',frame.chain);
-    if(frame.removedObstacles?.length)sound('break');if(frame.chain>1&&!frame.encore){music.intensify(frame.chain);combo(frame.chain);if(frame.chain>2)pal('chain')}
+    if(frame.removedObstacles?.length)sound('break');if(frame.chain>1&&!frame.encore){music.intensify(frame.chain);combo(frame.chain);if(frame.chain>2)pal('chain')}react.wave(frame);
     popPoints(frame,prior,$('boardShell'),bossMotion());
     await sleep(200);renderHUD(frame.state);renderBoard(frame.state,frame);if(done)await goalDone(done);showTerrainEvents(frame.events);
     if(wasHit(prior,frame.state))flinch(frame.state,bossMotion());
@@ -1590,7 +1586,7 @@ async function attempt(a,b,tool=null){
     await sleep(turned?800:250)
    }
    // Out of moves: the last strike still counts for a board that is bought more moves, but nobody has to watch it.
-   if(frame.kind==='attack'&&next.status!=='lost'){const id=BOSSES[frame.state.boss].sprite;strike(frame.state,id,pose=>bossFigure(id,pose),$('boardShell'),$('main').querySelector('.dk'),bossMotion());$('boardShell')?.classList.add('attackfx');pal('strike');sound('attack');toast(BOSSES[frame.state.boss].name+' strikes!');await sleep(430);$('boardShell')?.classList.remove('attackfx')}
+   if(frame.kind==='attack'&&next.status!=='lost'){const id=BOSSES[frame.state.boss].sprite;strike(frame.state,id,pose=>bossFigure(id,pose),$('boardShell'),react.strike,bossMotion());$('boardShell')?.classList.add('attackfx');pal('strike');sound('attack');toast(BOSSES[frame.state.boss].name+' strikes!');await sleep(430);$('boardShell')?.classList.remove('attackfx')}
    if(frame.kind==='shuffle'){sound('shuffle');toast('No moves left. Reshuffling the paper!');await sleep(300)}
   }
  }finally{
@@ -1611,7 +1607,7 @@ async function attempt(a,b,tool=null){
   if(benefitNote&&!goldSaid){toast(benefitNote);if(benefitNote.startsWith('Golden')){sound('goal');buzz([14,32,20])}}
   if(next.status!=='playing'){if(!next.weekEvent&&!next.benefitDemo&&next.status==='won'&&next.boss!==null&&!next.lab&&!next.testId&&save.mode!=='journey'){bossScene(next,true);await sleep(1580)}syncMusic();await sleep(280);busy=false;finalize(weekFiled)}
   else{
-   busy=false;updateBoost();coach(next);tellGoals();
+   busy=false;updateBoost();coach(next);tellGoals();react.rest(next,longest);
    if(cheer&&bossMotion())setTimeout(()=>{if(!busy&&tab==='play'&&state()===next&&$('modal').hidden)teachNew(next)},1250);else teachNew(next);
    if(!restricted()&&(trial||s.level>=5&&isOpen(save,'staff'))&&!ready(s)&&ready(next)){sound('goal');toast(COMP[next.partner||0].name+' is ready! Tap '+gift.name+'.')}
   }
@@ -1638,7 +1634,7 @@ async function animateCurrent(path=[]){
 }
 // A goal is finished: it lights up, and the winning one is stamped while everything waits.
 async function goalDone(done){
- const on=bossMotion();landStamp($('hud'),done,on);
+ const on=bossMotion();landStamp($('hud'),done,on);react.stamp(done.last);
  if(!done.last){sound('goal');buzz(20);return}
  sound('done');buzz([20,30,45]);
  if(on){const shell=$('boardShell');shell?.classList.add('ls-thump');await sleep(HOLD);shell?.classList.remove('ls-thump')}
@@ -1865,7 +1861,7 @@ function audioControls(name,key){
 }
 function settings(focus=null){
  const p=save.settings;
- modal('<h2>Settings</h2><section class="settings-panel sh-box">'+(p.muted?'<button class="secondary" data-action="unmute">Unmute all audio</button>':'')+audioControls('Music','music')+audioControls('Sound effects','sound')+'<div class="setting"><span>Dark mode</span>'+toggle('Dark mode','theme',p.theme==='dark')+'</div><div class="setting"><span>Large pieces and text<small>Bigger board and words. Small phones tuck the tools away.</small></span>'+toggle('Large pieces and text','large',p.large===true)+'</div><div class="setting"><span>Animations</span>'+toggle('Animations','motion',p.motion)+'</div><div class="setting"><span>Move hints</span>'+toggle('Move hints','hints',p.hints!==false)+'</div><div class="setting"><span>First-time tips</span>'+toggle('First-time tips','training',p.training!==false)+'</div><div class="setting"><span>Haptics</span>'+toggle('Haptics','haptic',p.haptic!==false)+'</div>'+(save.highest>=4?'<div class="setting pc-help"><span>Pip’s help<small>Free extra moves after two losses on a level. <button data-action="eb-open" data-view="assist" data-demo="0">How it works</button></small></span>'+toggle('Pip’s help','pip-help',save.benefits.help.enabled)+'</div>':'')+(stats?'<div class="setting"><span>Share anonymous totals<small>Adds level results, features you open and roughly when you started to shared counts. No name or ID.</small></span>'+toggle('Share anonymous totals','stats',stats.on)+'</div>':'')+'</section><button class="secondary" data-action="saves">Save, recovery &amp; offline play</button>'+syncButton()+installLink()+'<h3 class="pc-learn">Learn and practice</h3>'+pair(plain('help','How to play'),plain('train','Training'),plain('jump','Practice'))+'<button class="text-btn reset-link" data-action="reset-confirm">Reset progress</button><p class="version"><b>Version '+VERSION+'</b>'+(unsaved?'Saving unavailable':'Saved on this browser')+'</p><button class="primary sh-stick" data-action="close">Done</button>',true,'settings-dialog');
+ modal('<h2>Settings</h2><section class="settings-panel sh-box">'+(p.muted?'<button class="secondary" data-action="unmute">Unmute all audio</button>':'')+audioControls('Music','music')+audioControls('Sound effects','sound')+'<div class="setting"><span>Dark mode</span>'+toggle('Dark mode','theme',p.theme==='dark')+'</div><div class="setting"><span>Large pieces and text<small>Bigger board and words. Small phones tuck the tools away.</small></span>'+toggle('Large pieces and text','large',p.large===true)+'</div><div class="setting"><span>Animations</span>'+toggle('Animations','motion',p.motion)+'</div>'+shakeRow(p)+'<div class="setting"><span>Move hints</span>'+toggle('Move hints','hints',p.hints!==false)+'</div><div class="setting"><span>First-time tips</span>'+toggle('First-time tips','training',p.training!==false)+'</div><div class="setting"><span>Haptics</span>'+toggle('Haptics','haptic',p.haptic!==false)+'</div>'+(save.highest>=4?'<div class="setting pc-help"><span>Pip’s help<small>Free extra moves after two losses on a level. <button data-action="eb-open" data-view="assist" data-demo="0">How it works</button></small></span>'+toggle('Pip’s help','pip-help',save.benefits.help.enabled)+'</div>':'')+(stats?'<div class="setting"><span>Share anonymous totals<small>Adds level results, features you open and roughly when you started to shared counts. No name or ID.</small></span>'+toggle('Share anonymous totals','stats',stats.on)+'</div>':'')+'</section><button class="secondary" data-action="saves">Save, recovery &amp; offline play</button>'+syncButton()+installLink()+'<h3 class="pc-learn">Learn and practice</h3>'+pair(plain('help','How to play'),plain('train','Training'),plain('jump','Practice'))+'<button class="text-btn reset-link" data-action="reset-confirm">Reset progress</button><p class="version"><b>Version '+VERSION+'</b>'+(unsaved?'Saving unavailable':'Saved on this browser')+'</p><button class="primary sh-stick" data-action="close">Done</button>',true,'settings-dialog');
  if(focus)$('modal').querySelector('[data-action="'+focus+'"]')?.focus({preventScroll:true});
 }
 document.addEventListener('input',e=>{
@@ -2054,6 +2050,7 @@ document.addEventListener('click',e=>{let b=e.target.closest('[data-action]');if
   case 'pick-fold':chooseFold(b.dataset.id);break;
   case 'quiet':save.settings.training=false;persist();dismiss();break;
   case 'training':case 'haptic':save.settings[a]=save.settings[a]===false;persist();if(a==='haptic')buzz(30);settings(a);break;
+  case 'shake':pickShake(b,save.settings);persist();react.nudge();break;
   case 'pip-help':save.benefits.help.enabled=!save.benefits.help.enabled;persist();settings(a);break;
   case 'saves':savePanel();break;
   case 'retry-offline':installOffline();break;

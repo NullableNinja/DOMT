@@ -394,3 +394,5 @@ html[data-theme=light] #app .fg-chip{box-shadow:0 3px 0 #c9ac7d,0 0 0 var(--ink-
 #modal .br-pick{box-shadow:0 4px 0 #cda35a,0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line)}
 #modal .br-pick.on{box-shadow:0 2px 0 #b8741a,0 0 0 var(--ink-w) var(--ink-line),0 2px 0 var(--ink-w) var(--ink-line),inset 0 0 0 3px #b8741a}
 .br-tip{box-shadow:0 3px 0 #cdb787,0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line),0 8px 14px #0e071380}
+.rx-sheet{box-shadow:0 2px 0 #cdb787,0 2px 0 var(--ink-w,1.5px) var(--ink-line,#1a1120),0 0 0 var(--ink-w,1.5px) var(--ink-line,#1a1120),0 0 0 var(--ink-w) var(--ink-line),0 2px 0 var(--ink-w) var(--ink-line)}
+.rx-ball{box-shadow:inset 0 -3px 4px #a3895c80}
