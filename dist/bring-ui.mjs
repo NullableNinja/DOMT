@@ -30,7 +30,7 @@ export function bringSheet(s,b,picks=[]){
   (picks.length?'<button class="primary br-go" data-action="bring-go">Play'+(cost?'<span>'+coinArt()+cost+'</span>':'')+'</button>':'<button class="secondary br-go" data-action="close">Not this time</button>')+'</div>';
 }
 // In the crew row before the first move, in the corner the extra moves use later.
-export const bringChip=(s,b,busy,tip)=>canBring(s,b)&&canReach(s)?'<button class="dk-more br-chip" data-action="bring" aria-label="Bring a power-up along" '+(busy?'disabled':'')+'>'+bag+'<small>Bring</small>'+(tip?'<span class="br-tip">New: pack a power-up!</span>':'')+'</button>':'';
+export const bringChip=(s,b,tip)=>canBring(s,b)&&canReach(s)?'<button class="dk-more br-chip" data-action="bring" aria-label="Bring a power-up along">'+bag+'<small>Bring</small>'+(tip?'<span class="br-tip">New: pack a power-up!</span>':'')+'</button>':'';
 // On the loss sheet. Cards before a level do not have it: the button is right behind them.
 export const bringRow=(s,b)=>bringOpen(s)&&ordinary(s,b)&&canReach(s)&&roomFor(b)>0?'<button class="hp-offer br-row" data-action="bring">'+bag+'<span><b>Bring along</b><small>Start with a power-up</small></span><em>›</em></button>':'';
 
@@ -69,9 +69,9 @@ export function createBring(g){
    return true;
   },
   // The label stays until the tray is opened or the first move is made.
-  chip(b,busy){
+  chip(b){
    const s=save();
-   const html=bringChip(s,b,busy,!s.seen?.bring);if(html&&!s.seen?.bring)told=true;
+   const html=bringChip(s,b,!s.seen?.bring);if(html&&!s.seen?.bring)told=true;
    return html;
   },
   row:b=>bringRow(save(),b),
