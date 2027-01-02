@@ -92,6 +92,9 @@ console.log('bosses ok');
  seen=[];screen='win';q.add(goals);q.add({kind:'stamp',text:'Clocked in · 1 day · +10 coins'});q.add(rank);q.told('goals');q.told('stamp');assert.equal(make().waiting,1);screen='map';run(9000);assert.deepEqual(seen,['rank5']);assert.equal(up,0);
  disk.set('unfolded-news-v1','[{"kind":"gems","n":1e99},{"kind":"toString"},7,{"kind":"goals","list":[{}]}]');assert.equal(make().waiting,0);disk.set('unfolded-news-v1','{');assert.equal(make().waiting,0);
 }
+// A screen that has just come up sells nothing for half a second. Everything else can be tapped at once.
+{const {createGuard,WAIT}=await import('./dist/purse-guard.mjs');let now=0;const g=createGuard(()=>now),app=(await import('node:fs')).readFileSync('dist/app.mjs','utf8');assert(!g.holds('ft-fit'));g.shown();assert(g.holds('ft-fit')&&g.holds('continue')&&!g.holds('next')&&!g.holds('map'));now=WAIT;assert(!g.holds('ft-fit'));g.shown(true);assert(g.holds('map'));now+=WAIT;assert(!g.holds('map'));assert(WAIT>=500);
+ for(const a of ['ft-fit','buy','buy-ware','buy-helper','buy-kit','add-floor','buy-moves','continue','save-streak'])assert(app.includes("case '"+a+"'"),a)}
 console.log('news ok');
 // The slip about a finished world goes above Play, also when the cup of cocoa stands beside Play.
 assert.match((await import('node:fs')).readFileSync('dist/recap.mjs','utf8'),/querySelector\('\.hm-go'\)\|\|root\.querySelector\('\.hm-play'\)/);

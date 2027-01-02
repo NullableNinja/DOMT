@@ -108,7 +108,7 @@ export const spotFace=w=>{const f=Math.floor(w/5);return '<span class="ft-face" 
 export function spotOffer(w){
  const f=Math.floor(w/5),k=w%5,x=pieceInfo(f,k,1);
  return '<div class="bs-offer ft-offer" style="'+colorsOf(floorPlan(f).scheme)+'">'+pieceArt(f,k,1)+'<p><small>'+(k===PARTY?'Floor '+count(f+1)+' is ready':'World '+count(w+1)+' left a bare spot')+'</small><b>'+(k===PARTY?'Grand reopening':x.name)+'</b></p><span class="bs-pay">'+coinArt()+count(priceOf(w))+'</span></div>'+
-  '<div class="bs-go"><button class="bs-skip" data-action="ft-later">Later</button><button class="dk-go" data-action="ft-world" data-id="'+w+'"><span>'+(k===PARTY?'Cut the ribbon':'Fit it out')+'</span></button></div>';
+  '<div class="bs-go"><button class="bs-skip" data-action="ft-later">Later</button><button class="dk-go" data-action="ft-world" data-id="'+w+'"><span>'+(k===PARTY?'See the floor':'See the spot')+'</span></button></div>';
 }
 // On the map, every fitted world shows its piece.
 export function mapPiece(s,w){

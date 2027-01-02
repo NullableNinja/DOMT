@@ -95,7 +95,11 @@ for(const code of ['00000','11111','22222','10101','01210'])for(const f of [0,7,
  const src=readFileSync('./dist/app.mjs','utf8');for(const a of new Set([...(html+floorsCard(s,DAY)+headquarters(s,draw,DAY)+spotOffer(4)).matchAll(/data-action="([\w-]+)"/g)].map(m=>m[1])))assert.ok(src.includes("case '"+a+"'"),a)}
 // Under a finished world: its own spot, or the next one there are coins for, or nothing at all.
 {const s=make(21,300);assert.equal(worldSpot(s,1,DAY),1);s.coins=299;assert.equal(worldSpot(s,1,DAY),0);s.coins=199;assert.equal(worldSpot(s,1,DAY),-1);
- const html=worldScreen(s,1,{spot:1});assert.match(html,/data-action="ft-world" data-id="1"/);assert.equal((html.match(/class="dk-go"/g)||[]).length,1);assert.doesNotMatch(html,/world-done/);assert.match(worldScreen(s,1,{}),/world-done/);
+ const html=worldScreen(s,1,{spot:1});assert.match(html,/data-action="ft-world" data-id="1"/);assert.equal((html.match(/class="dk-go"/g)||[]).length,1);assert.doesNotMatch(html,/world-done/);
+ // The red button under the picture only leads there. Coins are spent in the office, with a tap of its own.
+ assert.match(html,/<span>See the spot<\/span>/);assert.doesNotMatch(html,/Fit it out/);s.coins=900;openOffice(s,{w:1,from:'world',today:DAY});let page=headquarters(s,draw,DAY);assert.match(page,/ft-fit" data-id="1-1"/);assert.equal(s.coins,900);
+ const t=structuredClone(s);officeAct(t,{action:'ft-fit',id:'1-1'},()=>true,DAY);page=headquarters(t,draw,DAY);assert.equal((page.match(/Back to the map/g)||[]).length,1);openOffice(s,{w:1,today:DAY});s.coins=199;
+assert.match(worldScreen(s,1,{}),/world-done/);
  assert.equal(mapPiece(s,0),'');s.coins=900;fitOut(s,0,1,DAY);assert.match(mapPiece(s,0),/mp-piece/)}
 // Somebody with many finished worlds is told what the page wants, until the first spot is filled.
 {const s=make(1594,9000);openOffice(s);assert.match(headquarters(s,()=>''),/left a bare spot\. Pick a look/);officeAct(s,{action:'ft-fit',id:standingOn(s)*5+'-1'},()=>true);assert.equal(s.coins,8500);assert.doesNotMatch(headquarters(s,()=>''),/Pick a look/)}

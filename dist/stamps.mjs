@@ -3,7 +3,7 @@
 // The five big prizes stay where they were, because saves remember each of them by its place.
 // Only things that exist already: coins, tools, Rockets and Poppers from the desk, wins with a pet,
 // and little pictures that stay on the card. Never gems.
-import {TOOL_PRICES,HELPERS,HELPER_MAX,FIRST_MONTH} from './catalog.mjs';
+import {TOOL_PRICES,HELPERS,HELPER_MAX} from './catalog.mjs';
 import {isOpen} from './schedule.mjs';
 
 export const SMALL={coins:10};
@@ -35,9 +35,10 @@ export function givePrize(s,p){
 /* ---- Stickers ---- */
 // The next new picture each time, whatever the month, so nobody has to be there on a certain day.
 // A sheet has three rows of eight. A full row brings one Confetti, once, and the full sheet a stamp
-// on the badge. How many there are is counted from the cards, so nothing new is stored. Cards from
-// before START never count: set it to the month this goes live, so no row fills up before it can pay.
-export const STICKERS=24,ROW=8,START=FIRST_MONTH;
+// on the badge. How many there are is counted from the cards, so nothing new is stored. Every
+// card from January 2027 on counts, for everybody, whenever they first see the sheet: somebody who
+// comes later finds the stickers of those stamps already there, and the next one is a new one.
+export const STICKERS=24,ROW=8,START=2027*12;
 export const isSticker=at=>DAYS[at-1]===sticker;
 export const stickersIn=n=>DAYS.slice(0,n).filter(p=>p===sticker).length;
 export const pictureOf=nth=>(nth+STICKERS-1)%STICKERS;

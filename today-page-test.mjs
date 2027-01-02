@@ -59,6 +59,10 @@ for(const s of players){
   const got=s.boosts.prism-had;rows+=got;if(x.prize.sticker){wins++;assert.equal(stickerCount(s),wins);assert.equal(x.nth,wins);assert.equal(got,+(wins<=STICKERS&&wins%ROW===0));if(wins<=STICKERS)seen.add(wins)}else assert.equal(got,0);
   const full=/sb-sheet/.test(benefitsPage(s,draw,'profile',false));assert.equal(full,wins>=STICKERS);const c=clone(s);prepEvents(s,day);prepEvents(s,at(1,2));assert.deepEqual(s.boosts,c.boosts)}
  assert.ok(wins>STICKERS);assert.equal(rows,3);assert.match(todayPage(s,draw,date(12,28)),/24 of 24[^]*The sheet is full/);
+ // Somebody who first sees the sheet in February, after twenty January stamps under the older rules: those stickers
+ // are there, the next one is new, and the first row still pays its Confetti once.
+ const late=make(200,ALL),jan=monthOf(at(1,1));late.events.cards[jan]={d:2**20-1,p:15,g:[0,0,0],t:20};const there=stickerCount(late);assert.ok(there>0&&there<ROW);assert.equal(upcoming(late,at(2,1)).find(x=>x.prize.sticker).nth,there+1);
+ for(let d=1;d<=28;d++){const was=stickerCount(late),had=late.boosts.prism;finishLevel(late,win,0,at(2,d));assert.equal(late.boosts.prism-had,+(was<ROW&&stickerCount(late)>=ROW))}assert.equal(late.boosts.prism,1);
  // Cards from before the stickers never count, even when the clock goes back to them.
  const t=make(200,ALL);for(let d=1;d<=31;d++)finishLevel(t,win,0,dayIndex(new Date(2026,9,d)));assert.equal(stickerCount(t),0);assert.equal(t.boosts.prism,0);}
 {const s=make(60,{tools:7});s.journey={level:60,status:'playing',introduced:true};assert.match(todayPage(s,draw,date(1,6)),/>Continue level 60</);s.journey.level=59;assert.match(todayPage(s,draw,date(1,6)),/>Play level 60</);}

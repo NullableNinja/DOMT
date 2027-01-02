@@ -16,6 +16,7 @@ import {retired,closeDoors} from './retired.mjs';
 import {goalSlip} from './daygoals-ui.mjs';
 import {takeNews} from './daygoals.mjs';
 import {createLater} from './later.mjs';
+import {createGuard} from './purse-guard.mjs';
 import {calm,oneRow} from './win-row.mjs';
 import {prepEvents,finishLevel,gamePays,gameCoins,GAME_PRIZES,finishGame,newsDue,errandsPaid} from './events.mjs';
 import {eventsPage} from './events-ui.mjs';
@@ -572,10 +573,13 @@ const seatToast=()=>{const t=$('toast');seatNote(t);if(!t.classList.contains('on
 let seating=0;
 const toasts=createToasts({show:msg=>{$('toast').textContent=msg;const mine=++seating;requestAnimationFrame(()=>{if(mine!==seating)return;seatToast();$('toast').classList.add('show')})},hide:()=>{seating++;$('toast').classList.remove('show')},covered:()=>busy||!$('modal').hidden,free:()=>!document.querySelector('.dk .mk-note')&&!later.up});
 // Good news comes after the win, the picture and Payday are put away, one at a time. See later.mjs.
+// Between a finished world and the map there may be a visit to the office.
+const payGuard=createGuard();
+let fromSpot=false;
 const onLevel=()=>save.mode==='journey'&&state()?.status==='playing',later=createLater({
  stays:()=>$('modal').hidden&&!booster&&(tab!=='play'||onLevel()),
  // The slip about the last levels, today's stamp and a freshly fitted spot each have the screen to themselves first.
- free:()=>!busy&&$('modal').hidden&&!toasts.up&&!document.querySelector('.hm-recap,.pc.punching,.pc-say,.ft-shower')&&(tab!=='play'||onLevel()&&state().turn>0&&!booster&&!down&&!document.querySelector('#boardShell .pl,.dk .mk-note,.dk-call,.fo-tip')&&state().level+':'+state().turn),
+ free:()=>!busy&&!fromSpot&&$('modal').hidden&&!toasts.up&&!document.querySelector('.hm-recap,.pc.punching,.pc-say,.ft-shower')&&(tab!=='play'||onLevel()&&state().turn>0&&!booster&&!down&&!document.querySelector('#boardShell .pl,.dk .mk-note,.dk-call,.fo-tip')&&state().level+':'+state().turn),
  show:x=>x.kind==='stamp'&&tab==='map'&&document.querySelector('.pc')?null:['note','stamp'].includes(x.kind)?(toasts.now(x.text),{el:{remove:()=>toasts.drop()},ms:toasts.lasts(x.text)}):x.kind==='goals'?goalSlip(x.list,{sound,buzz,motion:bossMotion()}):x.kind==='rank'?(sound('goal'),buzz([14,32,20]),rankMoment(save,x,{moving:bossMotion()})):(sound('unfold'),gemMoment(x.n,{moving:bossMotion()}))});
 const toast=msg=>toasts.toast(msg);keepSeated($('toast'));
 // The full boss figure where its art is ready, otherwise the staff portrait.
@@ -687,15 +691,10 @@ function worldDone(){
  // News waits until the floor is open.
  mapNow()?.settled(()=>{if(tab==='map'&&$('modal').hidden)offerNews()});
 }
-// Bought right under the finished world. The room shows it, and its button leads back to the map.
-function spotBought(w){
- const was=structuredClone(save.path);
- worldSeen(save);
- const got=fitAndKeep(save,w,1,persist);
- if(!got||got.failed){save.path=was;toast(got?'That didn’t save, so nothing was bought.':'Not enough coins.');return}
+// From the finished world to its bare spot. Nothing is bought on the way: the page has the price on its own button.
+function seeSpot(w){
  if(save.journey?.cup)cocoa.given();
- lastSeen=standing(save);noteFinds();closeModal();showOffice({w,from:'world',fresh:true});
- sound('win');buzz([30,35,65]);if(w<30)findSoon('badges-'+(Math.floor(w/5)+1));
+ worldSeen(save);lastSeen=standing(save);persist();closeModal();showOffice({w,from:'world'});fromSpot=true;payGuard.shown(true);
 }
 function worldStage(){
  if(save.journey?.cup)cocoa.given();
@@ -708,7 +707,8 @@ function goOn(found=false){
  if(nextStop(save).kind==='level'&&waiting.bring(save.highest,()=>goOn(found)))return;
  // One card at most between two levels. Whatever else is due waits for the next win.
  // After an update several can be due at once, so two levels without any follow each one.
- if(cupFirst(openStop)||save.highest>=cardAt+3&&(offerIntro(openStop)||!found&&!levelCard(save.highest)&&offerFind(openStop)))return;
+ // A cup helps levels only, so it never stands before Payday or the bonus.
+ if(nextStop(save).kind==='level'&&cupFirst(openStop)||save.highest>=cardAt+3&&(offerIntro(openStop)||!found&&!levelCard(save.highest)&&offerFind(openStop)))return;
  openStop();
 }
 function openStop(){
@@ -767,13 +767,15 @@ function homeNews(){
  offerNews();cocoa.farewell()
 }
 function offerNews(){
- if(offerWorld()||keptPlace.away||cupFirst())return;
+ // Somebody back from fitting out a spot has seen enough cards. The rest comes with the next level.
+ const enough=fromSpot;fromSpot=false;
+ if(offerWorld()||keptPlace.away||enough||nextStop(save).kind==='level'&&cupFirst())return;
  // By way of the map, cards keep the same distance as from level to level.
  if(save.highest>=cardAt+3&&!offerIntro()&&!document.querySelector('.hm-recap')&&!offerSeason()&&!offerFind())offerSafe();
 }
 function navigate(next){
  if(waiting.bring(pageLevel(next,{volume,setId,theaterId,bookVolume}),()=>navigate(next)))return;
- tab=next;selected=booster=down=null;hints=[];closeModal();render();window.scrollTo(0,0)
+ payGuard.shown();tab=next;selected=booster=down=null;hints=[];closeModal();render();window.scrollTo(0,0)
 }
 function initialize(){
  init(save);today(save);prepareExtras(save);prepBenefits(save);openPages(save);openSeasons(save);giveKeepsakes(save);prepSchedule(save);prepPath(save);prepCocoa(save);prepBring(save);eventNote=[prepEvents(save),vend(save),refundSlips(save)].filter(Boolean).join(' · ');prepPets(save);prepFit(save);prepRanks(save);keepLongest(save);gemsHad=gemsEarned(save);
@@ -1939,6 +1941,7 @@ function leaveRecords(){
  cloudPanel=false;reviewChoice='';cloud?.release()
 }
 function modal(markup,close=true,cls=''){
+ payGuard.shown();
  dropAhead();
  if(cls!=='sync-dialog')leaveRecords();
  let m=$('modal');
@@ -2128,6 +2131,7 @@ function leaveButton(s){
  return plain(action,label);
 }
 document.addEventListener('click',e=>{let b=e.target.closest('[data-action]');if(!b||b.disabled)return;let a=b.dataset.action;if(busy&&!['close','mute'].includes(a)){if(a==='leave'){b.classList.add('on');leaveSoon()}return}
+ if(payGuard.holds(a))return;
  if(!['sound','music','mute','unmute','start-board','sound-pick'].includes(a))sound('ui');
  if(booster==='book'&&!['rate','book-fold','pick-fold','settings','mute','close','hints','theme','motion','music','sound','unmute','sound-pick'].includes(a)&&tab==='play'){booster=null;selected=null;renderBoard(state());updateBoost();coach(state())}
  if(retired(save,b.dataset)){navigate('events');return}
@@ -2256,7 +2260,7 @@ document.addEventListener('click',e=>{let b=e.target.closest('[data-action]');if
   case 'ft-floors':modal(floorsCard(save),true,'ft-dialog');break;
   case 'ft-goto':closeModal();showOffice({floor:+b.dataset.id});break;
   case 'ft-floor':case 'ft-spot':case 'ft-pick':case 'ft-before':case 'ft-fit':officeTap(b.dataset.action==='ft-fit'||b.dataset.id?{action:a,id:b.dataset.id}:{action:a});break;
-  case 'ft-world':spotBought(+b.dataset.id);break;
+  case 'ft-world':seeSpot(+b.dataset.id);break;
   case 'ft-later':offerWorld(null,true);break;
   case 'inspect-room':modal(hotspot(save,officeFloor(),+b.dataset.id),true,'dk-dialog find-dialog');break;
   case 'find':{
