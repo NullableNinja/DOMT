@@ -6,7 +6,7 @@ import {TIMES,OPENS,timesAt,timesFor,timesView,MOST_TIMES,MOST_LEVELS} from './d
 import {timesPart,timesTag} from './dist/times-ui.mjs';
 import {race,office,raceFamily,placeOf,ribbonOf,mondayCoins,foundIn,MONDAY,PLANT} from './dist/race.mjs';
 import {racePart,lastRace,overWords,placeWords} from './dist/race-ui.mjs';
-import {SOURCES,RANKS,PLUS,TOP,LAST_RANK,MOST,needOf,rankOf,ranksAt,rankPrize,thirdKeep,keepId,sourceOf} from './dist/caseladder.mjs';
+import {SOURCES,RANKS,PLUS,TOP,LAST_RANK,MOST,needOf,ranksAt,rankPrize,thirdKeep,keepId,sourceOf} from './dist/caseladder.mjs';
 import {collectItems,timesItems,noted,caseReceipt,caseView,prepCase,weekOver,firstTimes,validCase,keepsCase,thisWeek,storyAt,lastWeek,isTough} from './dist/caseweek.mjs';
 import {weekBar,barSteps,barGain,noteGain,caseWin,caseLine,caseCard} from './dist/caseweek-ui.mjs';
 import {shapeKeep} from './dist/caseshape.mjs';
@@ -57,9 +57,13 @@ assert.equal(timesFor(0,10,2,5).all,6,'tough and a long row together');assert.eq
 /* ---- Nobody gets less than before ---- */
 {const coins=r=>rankPrize(r).coins||0;
  SOURCES.forEach((x,t)=>{const top=needOf(t,TOP),step=v=>{const g=v<40?1:v<150?5:10;return Math.max(1,Math.round(v/g)*g)},eight=step(8*x.rate);let was=0,now=0,a=0,c=0;
-  for(let n=0;n<=Math.round(1000*x.rate);n+=Math.max(1,Math.round(x.rate/4))){const old=n<top?RANKS.filter((_,i)=>n>=needOf(t,i+1)).length:Math.min(MOST,TOP+Math.floor((n-top)/eight)),q=rankOf(t,n,n);
+  for(let n=0;n<=Math.round(1000*x.rate);n+=Math.max(1,Math.round(x.rate/4))){const old=n<top?RANKS.filter((_,i)=>n>=needOf(t,i+1)).length:Math.min(MOST,TOP+Math.floor((n-top)/eight)),q=ranksAt(t,n);
    assert.ok(q>=old,x.id+' '+n);while(a<old)was+=++a>TOP?60:coins(a);while(c<q)now+=coins(++c);assert.ok(now>=was,x.id+' at '+n+' without any row')}
-  for(let r=1;r<LAST_RANK+5;r++){assert.ok(needOf(t,r+1)>needOf(t,r));assert.equal(ranksAt(t,needOf(t,r)),r);assert.equal(ranksAt(t,needOf(t,r)-1),r-1)}});
+  // With help: always climbing, never later than without it, and what is missing only ever shrinks.
+  for(const e of [0,1,5,20,60,300].map(k=>Math.round(k*x.rate))){
+   for(let r=1;r<LAST_RANK+5;r++){assert.ok(needOf(t,r+1,e)>needOf(t,r,e));assert.equal(ranksAt(t,needOf(t,r,e),e),r);assert.equal(ranksAt(t,needOf(t,r,e)-1,e),r-1);if(r<=10)assert.equal(needOf(t,r,e),needOf(t,r),'the first ten are the same for everybody')}
+   for(let bare=0;bare<300*x.rate;bare+=Math.ceil(7*x.rate)){const q=ranksAt(t,bare+e,e);assert.ok(q>=ranksAt(t,bare),'nobody gets less with a row');
+    for(const [b,more] of [[1,0],[3,6],[10,40]])assert.ok(needOf(t,q+1,e+more)-(bare+b+e+more)<needOf(t,q+1,e)-(bare+e),'what is missing shrinks')}}});
  assert.ok(PLUS.every(([,p])=>Object.keys(p).every(k=>k==='coins'||k==='keep')),'coins and decorations only');assert.ok(PLUS.every(([,p])=>!p.coins||p.coins>=60&&p.coins<=200));
  for(let w=WEEK;w<WEEK+120;w++){const t=sourceOf(storyAt(w)),id=thirdKeep(t,w,!!shapeKeep(w,true));assert.ok(findGood('treasure',id)?.won);assert.notEqual(id,shapeKeep(w,true)||keepId(t,true),'not the golden one of the same week');assert.match(clean(treasureArt(id)),/<svg/)}}
 // The whole ladder, paid once each, with a row and without.

@@ -45,8 +45,11 @@ export const LAST_RANK=TOP+PLUS.length;
 // And after that there is always one more, until Sunday night.
 export const MORE={boards:60,coins:60},MOST=999;
 export const rankPrize=r=>r>LAST_RANK?{coins:MORE.coins}:r>TOP?PLUS[r-TOP-1][1]:RANKS[r-1][1];
-// Before there were rows, every eight boards after rank 24 brought a rank. Whoever plays that much without
-// any row still gets each of them at the same time as before: see rankOf.
+// What a rank takes when a row of wins helps. Gems and the golden keepsake are meant to stay special, so from
+// rank 11 on the ladder is longer for multiplied items. Whoever gets there without a row still needs no more
+// than before, see needOf. Up to rank 10 and at rank 24 both are the same.
+const LONGER={11:17,12:28,13:30,14:33,15:37,16:72,17:94,18:95,19:96,20:97,21:104,22:114,23:130};
+// Before there were rows, every eight boards after rank 24 brought a rank.
 const OLD=8;
 // The story is complete here. The two weekly gem prizes promised in the gem list sit at ranks 5 and 8.
 export const STORY_RANK=8,KEEP_RANK=10,GOLD_RANK=20;
@@ -55,15 +58,20 @@ export const KEEP_COINS=200,ROSE_COINS=150;
 // Gems are counted from the start, but a player meets them with the pets. Until then the rank pays
 // coins as well, so no prize has a name nobody knows.
 export const EARLY_COINS=50;
-const NEED=SOURCES.map(x=>{let last=0;return [...RANKS,...PLUS].map(([levels])=>last=Math.max(last+1,nice(levels*x.rate)))});
+const ladder=(list,x)=>{let last=0;return list.map(levels=>last=Math.max(last+1,nice(levels*x.rate)))};
+const NEED=SOURCES.map(x=>ladder(RANKS.map(([levels])=>levels),x));
+const LONG=SOURCES.map(x=>ladder([...RANKS.map(([levels],i)=>LONGER[i+1]??levels),...PLUS.map(([levels])=>levels)],x));
 // Round numbers once they are large enough for it not to matter.
 function nice(n){const step=n<40?1:n<150?5:10;return Math.max(1,Math.round(n/step)*step)}
-// Items needed for rank r, from 1.
+// Items needed for rank r, from 1, when `extra` of them came from winning in a row. A rank is reached on the
+// longer ladder with everything, or on the old one with what was found without help, whichever is sooner.
+// So nobody needs more than before there were rows, and what is missing never grows.
 const row=t=>SOURCES[t]?t:0;
-export const needOf=(t,r)=>{const x=row(t);return r>LAST_RANK?NEED[x][LAST_RANK-1]+(r-LAST_RANK)*nice(MORE.boards*SOURCES[x].rate):NEED[x][r-1]};
-export const ranksAt=(t,n)=>n<needOf(t,LAST_RANK)?NEED[row(t)].filter(x=>n>=x).length:Math.min(MOST,LAST_RANK+Math.floor((n-needOf(t,LAST_RANK))/(needOf(t,LAST_RANK+1)-needOf(t,LAST_RANK))));
-// The rank for n items when `bare` of them were found without any help from a row.
-export const rankOf=(t,n,bare=n)=>{const top=needOf(t,TOP);return Math.max(ranksAt(t,n),bare<top?0:Math.min(MOST,TOP+Math.floor((bare-top)/nice(OLD*SOURCES[row(t)].rate))))};
+export const needOf=(t,r,extra=0)=>{
+ const x=row(t),rate=SOURCES[x].rate,long=r>LAST_RANK?LONG[x][LAST_RANK-1]+(r-LAST_RANK)*nice(MORE.boards*rate):LONG[x][r-1],old=r>TOP?NEED[x][TOP-1]+(r-TOP)*nice(OLD*rate):NEED[x][r-1];
+ return Math.min(long,old+extra);
+};
+export const ranksAt=(t,n,extra=0)=>{let r=0;while(r<MOST&&n>=needOf(t,r+1,extra))r++;return r};
 // The items an older week is worth here: it gave about three a level.
 export const fromOld=(t,n)=>{const r=RANKS.filter(([levels])=>n/3>=levels).length,part=Math.ceil(n/30*needOf(t,STORY_RANK));return {q:r,k:Math.max(r?needOf(t,r):0,Math.min(part,needOf(t,r+1)-1))}};
 // Gems in ranks that came after the first two promised prizes.

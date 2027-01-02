@@ -94,13 +94,13 @@ function pageBar(s,v){
 let told=null;
 export function barSteps(s,day){
  if(!open(s))return [];
- const v=caseView(s,day),was=told;told={week:v.week,n:v.n};
- if(!was||was.week!==v.week||was.n>=v.n||v.done||v.q>ranksAt(v.t,v.n))return [];
- const out=[];let n=was.n,r=ranksAt(v.t,n);
+ const v=caseView(s,day),was=told;told={week:v.week,n:v.n,extra:v.extra};
+ if(!was||was.week!==v.week||was.n>=v.n||v.done)return [];
+ const out=[];let n=was.n,r=ranksAt(v.t,n,was.extra),start=n-(r?needOf(v.t,r,was.extra):0);
  for(;;r++){
-  const from=r?needOf(v.t,r):0,need=needOf(v.t,r+1),p=prizeFor(s,v.t,v.week,r+1,v.w),to=Math.min(v.n,need);
-  out.push({from:n-from,to:to-from,goal:need-from,prize:prizeArt(s,v,p),amount:amountOf(p),coins:p.coins||0});
-  if(v.n<need)break;n=need;
+  const from=r?needOf(v.t,r,v.extra):0,need=needOf(v.t,r+1,v.extra),p=prizeFor(s,v.t,v.week,r+1,v.w),to=Math.min(v.n,need);
+  out.push({from:Math.min(start,to-from),to:to-from,goal:need-from,prize:prizeArt(s,v,p),amount:amountOf(p),coins:p.coins||0});
+  if(v.n<need)break;n=need;start=0;
  }
  // After a very long run only the last ones are played.
  return out.slice(-3);
@@ -116,8 +116,8 @@ export function barGain(s,day){
 export const barItem=s=>itemArt(caseView(s).story.id);
 // The small one. A prize that was just won stands at the end of a full bar.
 const smallBar=(s,v,p)=>{
- const r=p?v.was+1:0,from=p?v.was?needOf(v.t,v.was):0:v.from,need=p?needOf(v.t,r):v.need,goal=need-from,at=n=>Math.max(0,Math.min(goal,n-from));
- return eventBar({small:true,color:dye(v),item:itemArt(v.story.id),n:p?goal:at(v.n),was:at(v.before),goal,prize:prizeArt(s,v,p||v.prize),amount:amountOf(p||v.prize),plus:v.found,tag:timesTag(v.times),label:many(v.story,v.found)+' found'+(v.times>1?', times '+v.times+' for your row of wins':v.double?', counted double':'')+'. '+toNext(v)+'.'});
+ const r=p?v.was+1:0,from=p?v.was?needOf(v.t,v.was,v.extra):0:v.from,need=p?needOf(v.t,r,v.extra):v.need,goal=need-from,at=(n,x=v.extra)=>Math.max(0,Math.min(goal,n-(v.was?needOf(v.t,v.was,x):0)));
+ return eventBar({small:true,color:dye(v),item:itemArt(v.story.id),n:p?goal:at(v.n),was:at(v.before,v.extraBefore),goal,prize:prizeArt(s,v,p||v.prize),amount:amountOf(p||v.prize),plus:v.found,tag:timesTag(v.times),label:many(v.story,v.found)+' found'+(v.times>1?', times '+v.times+' for your row of wins':v.double?', counted double':'')+'. '+toNext(v)+'.'});
 };
 
 /* ---- On the board ---- */
@@ -203,7 +203,7 @@ const HIGH=20;
 // The ladder: the next prize large, then every rank in a strip that opens at the next one.
 function prizePart(s,v){
  // How many from one rank to the next, as the bar counts them.
- const more=r=>needOf(v.t,r)-(r>1?needOf(v.t,r-1):0);
+ const more=r=>needOf(v.t,r,v.extra)-(r>1?needOf(v.t,r-1,v.extra):0);
  const cell=r=>{
   const p=prizeFor(s,v.t,v.week,r,v.w),got=r<=v.q,big=r===KEEP_RANK||r===GOLD_RANK;
   return '<li class="'+(got?'got':r===v.q+1?'next':'')+(big?' big':'')+'"><b aria-hidden="true">'+r+'</b><span aria-hidden="true">'+(p.coins?flat(coinArt()):prizeArt(s,v,p))+(p.coins||p.gems?'<em>'+(p.coins||p.gems)+'</em>':'')+'</span><small aria-hidden="true">'+(got?'✓':fmt(more(r)))+'</small><span class="sr-only">Rank '+r+': '+prizeName(p)+(got?', yours':', '+fmt(more(r))+' '+v.story.many+(r>1?' after rank '+(r-1):''))+'</span></li>';

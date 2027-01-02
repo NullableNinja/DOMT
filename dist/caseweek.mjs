@@ -8,7 +8,7 @@ import {weekOf} from './events.mjs';
 import {toughKind} from './tough.mjs';
 import {STORIES} from './caseweek-story.mjs';
 import {shapeOf,shapeKeep,HATCHED} from './caseshape.mjs';
-import {FIRST_WEEK,RANKS,TOP,MOST,rankPrize,rankOf,thirdKeep,STORY_RANK,KEEP_RANK,GOLD_RANK,KEEP_COINS,EARLY_COINS,ROSE_COINS as NO_ROSE,KEEPSAKES,SOURCES,sourceAt,sourceOf,needOf,fromOld,keepId,spotsIn} from './caseladder.mjs';
+import {FIRST_WEEK,RANKS,TOP,MOST,rankPrize,ranksAt,thirdKeep,STORY_RANK,KEEP_RANK,GOLD_RANK,KEEP_COINS,EARLY_COINS,ROSE_COINS as NO_ROSE,KEEPSAKES,SOURCES,sourceAt,sourceOf,needOf,fromOld,keepId,spotsIn} from './caseladder.mjs';
 import {timesAt,timesFor,timesOpen,OPENS} from './times.mjs';
 import {inARow} from './streak.mjs';
 import {placeOf,mondayCoins} from './race.mjs';
@@ -46,7 +46,6 @@ export const worth=b=>isTough(b.level)?2:1;
 // thousand. Weeks before it have neither.
 const PLACES=15,MOST_EXTRA=6e4,BEGAN=FIRST-1,OVER=1000;
 export const noted=(week,w)=>week<FIRST?{extra:0,place:week===BEGAN&&w.n>OVER?Math.min(PLACES,w.n-OVER):0}:{extra:Math.floor(w.n/(PLACES+1)),place:w.n%(PLACES+1)};
-const bareOf=(week,w)=>Math.max(0,w.k-noted(week,w).extra);
 // An older number makes room for it: the next one that says nothing.
 const clear=w=>{w.n=Math.ceil(w.n/(PLACES+1))*(PLACES+1)};
 const plain=x=>!!x&&typeof x==='object'&&Object.getPrototypeOf(x)===Object.prototype;
@@ -82,7 +81,7 @@ export function prizeFor(s,t,week,r,w={}){
 // Each rank is paid once, the moment it is reached.
 function pay(s,week,w){
  const out=[];
- const reached=rankOf(w.t,w.k,bareOf(week,w));
+ const reached=ranksAt(w.t,w.k,noted(week,w).extra);
  while(w.q<reached){
   const r=w.q+1,prize=prizeFor(s,w.t,week,r,w);w.q=r;
   give(s,week,w,prize);out.push({...prize,rank:r});
@@ -151,7 +150,7 @@ export const storyHalf=w=>isNew(w)?w.q>=5:w.n>=18;
 export const caseView=(s,day=localDay())=>{
  const week=thisWeek(day),w=s.benefits?.case?.weeks[week],x=w&&isNew(w)?w:{...fresh(week),...(w?fromOld(sourceOf(storyAt(week)),w.n):{})};
  const q=x.q,done=q>=MOST;
- return {week,story:storyAt(week),t:x.t,source:sourceAt(x.t),shape:shapeOf(week),n:x.k,total:needOf(x.t,STORY_RANK),q,from:q?needOf(x.t,q):0,need:done?0:needOf(x.t,q+1),
+ return {week,story:storyAt(week),t:x.t,source:sourceAt(x.t),shape:shapeOf(week),n:x.k,total:needOf(x.t,STORY_RANK),q,extra:noted(week,x).extra,from:q?needOf(x.t,q,noted(week,x).extra):0,need:done?0:needOf(x.t,q+1,noted(week,x).extra),
   prize:done?null:prizeFor(s,x.t,week,q+1,x),done,rose:x.r,w:x,rerun:isRerun(week)};
 };
 export const counting=s=>['journey','replay'].includes(s.mode)&&!!s.benefits?.case&&isOpen(s,'shredder');
@@ -192,8 +191,8 @@ export function timesItems(s,b,row,day=localDay()){
 // What one finished board added, for its win or loss sheet. Null when it found nothing.
 export function caseReceipt(s,b,day=localDay()){
  if(!counting(s)||!foundHere(s,b,day))return null;
- const v=caseView(s,day),here=foundHere(s,b,day),told=helpedBy(s,b,v.t,here),help=v.week<FIRST||noted(v.week,v.w).extra>=told.extra?told:{all:1,extra:0},found=here*worth(b)+help.extra,before=Math.max(0,v.n-found),was=Math.min(v.q,rankOf(v.t,before,Math.max(0,bareOf(v.week,v.w)-here*worth(b))));
- return {...v,before,found,here,times:help.extra?help.all:1,double:!help.extra&&worth(b)===2,was,ranks:Array.from({length:v.q-was},(_,i)=>was+1+i)};
+ const v=caseView(s,day),here=foundHere(s,b,day),told=helpedBy(s,b,v.t,here),help=v.week<FIRST||noted(v.week,v.w).extra>=told.extra?told:{all:1,extra:0},found=here*worth(b)+help.extra,before=Math.max(0,v.n-found),was=Math.min(v.q,ranksAt(v.t,before,Math.max(0,v.extra-help.extra)));
+ return {...v,before,extraBefore:Math.max(0,v.extra-help.extra),found,here,times:help.extra?help.all:1,double:!help.extra&&worth(b)===2,was,ranks:Array.from({length:v.q-was},(_,i)=>was+1+i)};
 }
 // Did a row of wins help for the first time ever with this board? Known from the weeks themselves. In the week
 // the race began, which keeps no such number, nobody is told.
