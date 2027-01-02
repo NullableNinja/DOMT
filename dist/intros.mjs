@@ -13,6 +13,7 @@ import {opensAt,opensText,SCHEDULE,calmMoment,untold} from './schedule.mjs';
 import {newPage} from './pages.mjs';
 import {thisWeek} from './caseweek.mjs';
 import {clockArt} from './punch.mjs';
+import {tableIcon} from './maker-door.mjs';
 import {gems} from './gems.mjs';
 import {introArt} from './pets-ui.mjs';
 const count=(n,one,many=one+'s')=>n?n+' '+(n===1?one:many):'';
@@ -38,6 +39,7 @@ const CARDS={
  bring:{text:'Before your first move, put a power-up of your own on the board.',art:()=>gem(0,'row')+gem(1,'bomb')},
  // Opens quietly: the first finished world leads there by itself.
  hq:{text:'Every world you finish leaves a bare spot in the office. Coins fill it.',art:()=>icon(2)},
+ maker:{text:'Draw a level of your own at HQ, beat it once, then send it to a friend.',art:()=>tableIcon()},
  gold:{text:'Match the piece on shiny gold paper to keep it. Everything you find goes in your Collection at HQ.',art:()=>'<span class="eb-foil">'+gem(0)+'<i></i></span>',
   label:'Pip kept these for you',kept:s=>count(s.benefits.gold.reduce((a,b)=>a+b,0),'gold sheet')},
  stamps:{text:'Every world has a bonus stage halfway up, with a stamp to win. Stamps are kept here.',art:()=>icon(7),label:'Ready for you',kept:s=>count(bosses(s).filter(n=>!s.stamps[n]).length,'stage')},

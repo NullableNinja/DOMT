@@ -32,11 +32,12 @@ function reader(text){
  return {bits,get(n){if(at+n>bits.length)throw RangeError('short');let v=0;while(n--)v=v*2+bits[at++];return v},at:()=>at};
 }
 // Catches a link that lost its end or a letter on the way. It is no secret and proves nothing.
-function sum(bits){let h=2166136261;for(const b of bits)h=Math.imul(h^(b+7),16777619)>>>0;return (h^h>>>12^h>>>24)&4095}
+function sum(bits){let h=2166136261;for(const b of bits)h=Math.imul(h^(b+7),16777619)>>>0;return (h^h>>>15)&262143}
 
 // The level as the rest of the game sees it: n, mask, obstacles ({type,color?} or null), colors, moves, seed,
-// goals ([{c,total}]), face, title. True only if each part is within its limits.
-export function sound(l){
+// goals ([{c,total}]), face, title. True only if each part is within its limits. A drawing on the table may
+// still have nothing to do in it.
+export function formed(l){
  const size=l?.n*l?.n;
  if(!l||!SIZES.includes(l.n)||!Array.isArray(l.mask)||l.mask.length!==size||!l.mask.every(x=>typeof x==='boolean'))return false;
  if(!Array.isArray(l.obstacles)||l.obstacles.length!==size||!whole(l.colors,4,6)||!whole(l.moves,...MOVES)||!whole(l.seed,0,65535)||!whole(l.face,0,FACES-1))return false;
@@ -45,8 +46,9 @@ export function sound(l){
   !l.goals.every(g=>whole(g?.c,0,l.colors-1)&&whole(g.total,STEP,MOST)&&g.total%STEP===0))return false;
  const on=l.obstacles.filter(Boolean);
  return l.obstacles.every((o,i)=>o===null||l.mask[i]&&TYPES.includes(o?.type)&&(TINTED.includes(o.type)?whole(o.color,0,l.colors-1):o.color===undefined))&&
-  new Set(on.map(o=>o.type)).size<=KINDS&&on.filter(o=>o.color!==undefined).length<=TINTS&&(on.length>0||l.goals.length>0);
+  new Set(on.map(o=>o.type)).size<=KINDS&&on.filter(o=>o.color!==undefined).length<=TINTS;
 }
+export const sound=l=>formed(l)&&(l.goals.length>0||l.obstacles.some(Boolean));
 export function writeLevel(l){
  if(!sound(l))return null;
  const w=writer(),kinds=[...new Set(l.obstacles.filter(Boolean).map(o=>o.type))].sort((a,b)=>TYPES.indexOf(a)-TYPES.indexOf(b)),wide=bitsFor(kinds.length);
@@ -56,11 +58,11 @@ export function writeLevel(l){
  const cut=l.mask.includes(false);w.put(+cut,1);if(cut)for(const ok of l.mask)w.put(+ok,1);
  w.put(kinds.length,3);for(const k of kinds)w.put(TYPES.indexOf(k),6);
  l.obstacles.forEach((o,i)=>{if(!l.mask[i]||!wide)return;w.put(o?kinds.indexOf(o.type)+1:0,wide);if(o?.color!==undefined)w.put(o.color,3)});
- w.put(sum(w.bits),12);
+ w.put(sum(w.bits),18);
  return w.text();
 }
 // The longest level: 9 by 9, cut, seven kinds, twelve of them tinted, three goals.
-export const LONGEST=Math.ceil((3+2+2+6+16+5+5+5+2+GOALS*7+1+81+3+KINDS*6+81*3+TINTS*3+12)/6);
+export const LONGEST=Math.ceil((3+2+2+6+16+5+5+5+2+GOALS*7+1+81+3+KINDS*6+81*3+TINTS*3+18)/6);
 export function readLevel(text){
  if(typeof text!=='string'||text.length>LONGEST||!/^[\w-]{10,}$/.test(text))return null;
  try{

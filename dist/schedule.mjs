@@ -18,6 +18,8 @@ export const SCHEDULE=[
  // One small board a day. It uses only what levels 1 to 20 teach.
  ['file',45,'Today’s File'],
  ['streak',53,'Super Confetti'],
+ // The drafting table at HQ. Opens quietly: older versions refuse a save with a mark they do not know.
+ ['maker',60,'Your levels'],
  // One starting power-up. Hot cocoa is not in this list: the boss of level 80 brings the first cup.
  ['bring',102,'Bring along'],
  ['gold',108,'Golden Paper'],
@@ -33,7 +35,7 @@ export const RETIRED=['daily','races','events','shifts','games'];
 // Shuffle is a labelled button. The punch clock says "Punch in" and explains itself when tapped, and today's goals are
 // three ticks on it. Payday and the bonus stage, which wins a stamp, are stops on the path. Gold seals and Today's File say what they are.
 // Bring along has a small paper label on its button the first time.
-export const QUIET_START=['shuffle','payday','hq','card','stamps','goals','file','bring','seals'];
+export const QUIET_START=['shuffle','payday','hq','card','stamps','goals','file','bring','seals','maker'];
 const BY_ID=Object.fromEntries(SCHEDULE.map(f=>[f.id,f]));
 // Levels between two introductions, even when one had to wait.
 export const GAP=6;
@@ -43,7 +45,7 @@ export const calmLevel=n=>![0,1,5].includes(n%10);
 // The save marker is {open:{feature:level introduced}}. Zero means the player had it before the schedule.
 // A save without one follows the old rules: Shuffle from level 3 and the rest of the office from level 4.
 export function prepSchedule(s){
- if(s.schedule===undefined||!validSchedule(s))s.schedule={open:Object.fromEntries(SCHEDULE.filter(f=>f.id!=='pets'&&s.highest>=(f.id==='shuffle'?3:4)).map(f=>[f.id,0]))};
+ if(s.schedule===undefined||!validSchedule(s))s.schedule={open:Object.fromEntries(SCHEDULE.filter(f=>!['pets','maker'].includes(f.id)&&s.highest>=(f.id==='shuffle'?3:4)).map(f=>[f.id,0]))};
  const open=s.schedule.open;
  // Errands came with the old daily puzzle, and Today's File took its place for whoever had it.
  if(s.highest>=4&&open.file===0)open.daily??=0;
@@ -100,7 +102,7 @@ const ACTIONS={
  tools:'shop buy window ware tower',staff:'companions coworker equip',payday:'paydays payday try-payday',gold:'collection set item claim-set',streak:'streak',
  hq:'hq things pictures inspect-room find studio ft-world ft-goto ft-floors ft-fit',stamps:'album volume stamp pin stamp-practice',
  mail:'mail mail-demo letter stamp-letter prints sample-prints print-view',file:'start-daily',
- card:'event-card punch',pets:'pets pet'
+ card:'event-card punch',maker:'maker',pets:'pets pet'
 };
 const OWNER=Object.fromEntries(Object.entries(ACTIONS).flatMap(([id,list])=>list.split(' ').map(a=>[a,id])));
 export const VIEWS={shredder:'shredder',gold:'gold',expeditions:'trips',wardrobe:'trips',profile:'trips'};

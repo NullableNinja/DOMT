@@ -48,7 +48,7 @@ export function stuck(l){
 export function missing(l){
  const open=l.mask.filter((ok,i)=>ok&&!OBSTACLES[l.obstacles[i]?.type]?.solid).length;
  if(open<ROOM)return {text:'Too tight. Leave '+(ROOM-open)+' more open '+(ROOM-open===1?'space':'spaces')+'.',cells:[]};
- if(!l.goals.length&&!l.obstacles.some(Boolean))return {text:'Paint an obstacle, or pick a piece to collect.',cells:[],job:true};
+ if(!l.goals.length&&!l.obstacles.some(Boolean))return {text:'Paint an obstacle, or set a goal.',cells:[],job:true};
  const cells=stuck(l);
  if(cells.length)return {text:cells.length===1?'Nobody can reach this '+OBSTACLES[l.obstacles[cells[0]].type].name.toLowerCase()+'. Make some room.':'Nobody can reach these '+cells.length+' spaces. Make some room.',cells};
  if(!sound(l)||!madeBoard(l))return {text:'There is no first move. Leave a wider open patch.',cells:[]};

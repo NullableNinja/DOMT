@@ -294,8 +294,9 @@ export function encodeSave(save){
  const raw=JSON.stringify(file);
  assert(raw.length<=MAX);validate(file);return raw;
 }
-export function exportSave(save){
- const url=URL.createObjectURL(new Blob([encodeSave(save)],{type:'application/json'}));
+// `add` may put something in front of the save, see packShelf in maker-store.mjs.
+export function exportSave(save,add=raw=>raw){
+ const url=URL.createObjectURL(new Blob([add(encodeSave(save))],{type:'application/json'}));
  const a=document.createElement('a');a.href=url;a.download='DOMT-level-'+save.highest+'-'+new Date().toISOString().slice(0,10)+'.json';
  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
 }

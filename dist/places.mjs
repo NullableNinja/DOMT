@@ -11,9 +11,10 @@ import {ownedItems,rewardsReady} from './collect.mjs';
 import {availableSecrets,mailArt} from './overtime.mjs';
 import {staffSummary,dressedPip} from './staffbenefits.mjs';
 import {rosette} from './benefits-ui.mjs';
+import {tableIcon,tableDoor} from './maker-door.mjs';
 
 // The tab that lights up for each page.
-const INSIDE={map:['play','today'],daily:['events'],hq:['things','pictures','medals','storybook','issues','showtime','collection','set','album','mail','prints'],companions:[],pets:['pet']};
+const INSIDE={map:['play','today'],daily:['events'],hq:['things','pictures','medals','storybook','issues','showtime','collection','set','album','mail','prints','makes','draft'],companions:[],pets:['pet']};
 // Detail screens that once hung off the Benefits page. Each goes back to its new home.
 export const BACK={employee:'events',revenge:'events',shredder:'things',gold:'collection',expeditions:'companions',profile:'companions',wardrobe:'things',assist:'settings',campaign:'map'};
 const tabFor={events:'daily',collection:'hq',companions:'companions',things:'hq'};
@@ -31,6 +32,7 @@ export function thingsPage(s,draw){
  const pictures=Object.keys(s.stars).filter(l=>l%10===0&&s.stars[l]).length;
  return '<section class="tb tb-things"><header class="tb-head"><h1 class="tb-sign">Headquarters</h1></header>'+hqTabs('things')+'<div class="dr-grid">'+
   door(s,{action:'chapters',art:icon(0),name:'Storybook',note:'The story so far'})+
+  door(s,{action:'maker',feature:'maker',art:tableIcon(),name:'Your levels',note:'Draw one, send it',ready:!tableDoor()})+
   door(s,{action:'pictures',art:icon(2),name:'Finished pictures',note:pictures?pictures.toLocaleString('en-US')+' finished':'Beat a boss to finish one'})+
   door(s,{action:'collection',feature:'gold',art:'<span class="eb-foil">'+gem(0)+'<i></i></span>',name:'Collection',note:reward?'Reward to collect!':ownedItems(s).size.toLocaleString('en-US')+' found',ready:!!reward})+
   door(s,{action:'album',feature:'stamps',art:stampArt(1,1),name:'Stamps',note:stamps+(stamps===1?' stamp':' stamps')})+
