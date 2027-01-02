@@ -54,8 +54,8 @@ export function prepSchedule(s){
  // Older saves have another number here, from the busier office. They keep the tab too.
  open.events??=s.highest>=BY_ID.card.at||open.shredder!==undefined?2:1;
  // Today's File moved from level 45 to past 100. Nothing that was open closes again, so the first start after
- // that writes it down for everybody who had it. Two more on the mark above says that this has been done.
- if(open.events<3){if(s.highest>=FILE_ONCE)open.file??=FILE_ONCE;open.events+=2}
+ // that writes it down for everybody who had it, and the mark above becomes 3 or 4. An older number counts as 2.
+ if(![3,4].includes(open.events)){if(s.highest>=FILE_ONCE)open.file??=FILE_ONCE;open.events=open.events===1?3:4}
 }
 const plain=x=>!!x&&typeof x==='object'&&Object.getPrototypeOf(x)===Object.prototype;
 export function validSchedule(s){
@@ -66,7 +66,8 @@ export function validSchedule(s){
 const alone=(s,id)=>QUIET_START.includes(id)&&s.highest>=BY_ID[id].at;
 export const isOpen=(s,id)=>!s.schedule||Object.hasOwn(s.schedule.open,id)||alone(s,id);
 const waiting=s=>s.schedule?SCHEDULE.filter(f=>!isOpen(s,f.id)&&!QUIET_START.includes(f.id)):[];
-const lastIntro=s=>Math.max(-GAP,...Object.values(s.schedule.open).filter(Boolean));
+// The first card pack has a card of its own as well (cards.mjs), so the next introduction keeps its distance from it.
+const lastIntro=s=>Math.max(-GAP,s.cards?.at||0,...Object.values(s.schedule.open).filter(Boolean));
 // Room for a card: a calm level, not too soon after the last one, and no board begun. The gap
 // between two levels ends with the first swipe, or with the level's own card.
 export function calmMoment(s){
@@ -112,6 +113,8 @@ export const VIEWS={shredder:'shredder',gold:'gold',expeditions:'trips',wardrobe
 export const DATED=['shredder'];
 export function closedFeature(s,{action,view}){
  if(action==='events')return DATED.some(id=>isOpen(s,id))||![1,3].includes(s.schedule?.open.events??1)?null:SCHEDULE.find(f=>DATED.includes(f.id));
+ // The card packs live in the Collection too, and come long before Golden Paper.
+ if(action==='collection'&&s.cards)return null;
  const id=action==='eb-open'?VIEWS[view]:Object.hasOwn(OWNER,action)?OWNER[action]:null;
  return id&&!isOpen(s,id)?BY_ID[id]:null;
 }

@@ -78,7 +78,7 @@ export const plate=w=>'<small>'+department(w)+(w<WORLDS?' · World '+count(w+1):
 const stars=n=>[1,2,3].map(i=>'<i'+(i<=n?' class="on"':'')+'>★</i>').join('');
 
 // The sentence a locked place answers with.
-export const whyLocked=x=>x.kind==='level'?'Level '+count(x.id)+' opens when you beat level '+count(x.id-1)+'.':(x.kind==='payday'?'Payday':'The bonus stage')+' opens when you beat level '+count(x.after)+'.';
+export const whyLocked=x=>x.kind==='level'?'Level '+count(x.id)+' opens when you beat level '+count(x.id-1)+'.':(x.kind==='payday'?'Payday':x.rush?'Rush Hour':'The bonus stage')+' opens when you beat level '+count(x.after)+'.';
 function levelStop(s,x,here,draw){
  const boss=x.boss?BOSSES[whoAt(s,x.id)]:null,open=x.state!=='locked',gold=x.id in assignments&&isOpen(s,'seals'),seal=gold&&s.mastery?.[x.id],hard=toughKind(x.id);
  const label='Level '+count(x.id)+(boss?', '+boss.name:'')+(hard?', tough file':'')+(x.stars?', '+x.stars+' star'+(x.stars===1?'':'s'):'')+(gold?seal?', gold seal earned':', optional gold seal':'')+(open?x.stars?'':', ready':', locked');
@@ -87,8 +87,8 @@ function levelStop(s,x,here,draw){
   html:(boss?draw(boss.sprite):'')+'<b>'+x.id+'</b>'+(x.stars?'<small>'+stars(x.stars)+'</small>':'')+toughTag(x.id)+(gold?'<em'+(seal?' class="earned"':'')+'>✪</em>':'')};
 }
 function sideStop(s,x,here){
- const pay=x.kind==='payday',won=x.state==='done',say={ready:', ready',done:pay?', paid '+count(s.paydays[x.id]||0)+' coins':', won',skipped:', not played yet',locked:', locked'}[x.state];
- return {cls:'side '+(pay?'pay ':'bonus ')+(here?'now':x.state==='locked'?'lock':won?'done':'open'),label:(pay?'Payday':'Bonus stage')+' after level '+count(x.after)+say,
+ const pay=x.kind==='payday',won=x.state==='done',say={ready:', ready',done:pay?', paid '+count(s.paydays[x.id]||0)+' coins':x.rush?', done':', won',skipped:', not played yet',locked:', locked'}[x.state];
+ return {cls:'side '+(pay?'pay ':'bonus ')+(here?'now':x.state==='locked'?'lock':won?'done':'open'),label:(pay?'Payday':x.rush?'Rush Hour':'Bonus stage')+' after level '+count(x.after)+say,
   attrs:'data-id="'+x.id+'" data-action="'+(x.state==='locked'||won&&pay?'map-locked':x.state==='ready'?'path-next':won&&x.id!==OPENING?'stamp':pay?'payday':'bonus')+'"'+(won&&pay?' data-why="This Payday paid '+count(s.paydays[x.id]||0)+' coins."':''),
   html:stageFace(x)};
 }

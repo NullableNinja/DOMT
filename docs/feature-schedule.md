@@ -33,6 +33,7 @@ Ten or more features were open by level 6, and several cards carried two or thre
 | 22 | Coworker gauge and Staff | Yes | The boss sheet gives the first day. The card puts the first hire on duty |
 | 31 | Today's goals | No, three ticks on the punch clock | No goals |
 | 37 | Case of the Week, at the top of Events | Yes | Nothing is collected, and ranks are paid as they are reached. On the map it only fills the slot above Play when nothing else waits. The save key is still `shredder` |
+| 45 | Rush Hour in place of every second bonus stage: one minute, or 20 moves without the clock | No, its start card says it in one sentence | The quiet bonus stage |
 | 53 | Super Confetti, and with it the gifts for wins in a row | Yes | The count shows from three wins in a row, with its paper chain and nothing to tap. The effect works, without labels. See `win-streak.md` |
 | 80 | First cup of hot cocoa, a gift from the boss. The next ones come at 100, 120 and so on | Yes, after the boss | The button beside Play is not there |
 | 102 | Bring along | No, a paper label on its button, once | No button and no shop rows. Owned Head starts can be used before |
