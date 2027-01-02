@@ -1,6 +1,7 @@
 // What everything on the level screen is called and does, in one sentence each.
 // The callout, the press-and-hold tag and "What's on this board" all read from here.
 // tags.mjs puts it on screen.
+import {exitMark} from './parcels.mjs';
 import {company,friendship} from './pets.mjs';
 import {isOpen} from './schedule.mjs';
 import {gem,guideIcon} from './art.mjs';
@@ -29,7 +30,7 @@ export function markInfo(s,b,kind){
 }
 
 /* ---- One space on the board ---- */
-const SPACE={exit:{name:'Delivery exit',text:'Parcels leave here. Clear the pieces under one to bring it down.',art:'✉'}};
+const SPACE={exit:{name:'Delivery exit',text:'Parcels leave here. Clear the pieces under one to bring it down.',art:exitMark}};
 const from=k=>{const [name,text,art]=lesson(k);return {name,text,art}};
 // Most important first, and never more than three. A plain shape only speaks when nothing else does.
 export function spaceRows(s,b,i,{hints=[],gold=isOpen(s,'gold')}={}){

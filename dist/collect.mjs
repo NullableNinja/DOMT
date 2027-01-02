@@ -90,6 +90,8 @@ export function claimSet(s,key){
  const [x,v]=split(key);
  for(const [k,n] of Object.entries(x.pay))if(k==='coins')s.coins+=n;else s.boosts[k]+=n;
  ((s.rewards??={}).sets??={})[setKey(x,v)]=true;
+ // The set is closed, so nothing in it is news any more.
+ for(const k of s.rewards.waiting||[]){const [y,i]=split(k);if(y===x&&volumeOf(x,i)===(x.vol?v:undefined))dropFind(s,k)}
  return prize(x.pay);
 }
 // Volumes of a long set that hold an uncollected reward, oldest first.

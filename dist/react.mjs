@@ -60,7 +60,7 @@ const KIND={row:['row',150],col:['col',150],bomb:['pop',240],dragon:['pop',240],
  plane:['peck',450],crane:['peck',330],kite:['peck',210],fan:['peck',230],cut:['peck',110]};
 const RANK={jump:4,pop:3,row:2,col:2,peck:1};
 // The one push a whole blast gives. Rows and columns fired together make everything jump.
-export function forceOf(events,cleared,n){
+export function forceOf(events,cleared,n,plan=null){
  const list=(events||[]).filter(e=>KIND[e.type]);if(!list.length)return null;
  const kinds=new Set(list.map(e=>KIND[e.type][0])),lead=list.reduce((a,b)=>RANK[KIND[b.type][0]]>RANK[KIND[a.type][0]]?b:a);
  let [kind,at]=KIND[lead.type];
@@ -68,7 +68,9 @@ export function forceOf(events,cleared,n){
  const size=Math.min(1,.42+cleared/34+(list.some(e=>e.combined)?.25:0))*(kind==='peck'?.55:1);
  const hit=kind==='peck'&&lead.targets?.length?lead.targets.at(-1):lead.i;
  const ox=n>1?hit%n/(n-1)*2-1:0,oy=n>1?Math.floor(hit/n)/(n-1)*2-1:0;
- return {kind,size,at:at+(lead.delay||0),i:hit,ox,oy};
+ // With a plan the push lands on the first piece the power hits, and the edge moves on the last.
+ const when=plan?.of(lead);
+ return {kind,size,at:when?when.hit:at+(lead.delay||0),...(when?{edge:when.last}:{}),i:hit,ox,oy};
 }
 export function pushOf(f){
  const away=f.ox>0?-1:1;
@@ -180,7 +182,7 @@ export function createReact(settings,{sound=()=>{}}={}){
    const base=row?(side<0?180:0):side<0?-90:90,flap=(k%2?-1:1)*(16+k*5);
    throwPaper('rx-flap',root,'left:'+x+'px;top:'+y+'px',
     [{rotate:base+'deg',scale:'0 1'},{rotate:base+flap+'deg',scale:'1.15 1',offset:.28},{rotate:base-flap*.6+'deg',scale:'1 .8',offset:.55},{rotate:base+flap*.3+'deg',scale:'.7 1',offset:.8},{rotate:base+'deg',scale:'0 1'}],
-    {duration:430,delay:f.at+30+k*16,easing:'ease-out'});
+    {duration:430,delay:(f.edge??f.at+30)+k*16,easing:'ease-out'});
   }
  }
  // Sheets under the board: they hop out and slip back, or one goes for good.
@@ -234,8 +236,8 @@ export function createReact(settings,{sound=()=>{}}={}){
   const boss=chief();act(boss,'lean',640,40);pose(boss,'windup',640);
  }
  // Before the powers of one wave are shown. The push is timed to land with the blast.
- function blast(frame,s){
-  const f=forceOf(frame.powerFX,frame.indices?.length||0,s?.n||8);if(!f||!live()||calm())return;
+ function blast(frame,s,plan){
+  const f=forceOf(frame.powerFX,frame.indices?.length||0,s?.n||8,plan);if(!f||!live()||calm())return;
   const size=scale(f.size),moves=pushOf({...f,size});
   if(size){
    if(parts.field)parts.field.style.transformOrigin=f.kind==='pop'||f.kind==='peck'?(f.ox+1)*50+'% '+(f.oy+1)*50+'%':'';
@@ -298,13 +300,20 @@ export function createReact(settings,{sound=()=>{}}={}){
   act(mate(),'duck',560);pose(mate(),'startled',600);sway(.8);
  }
 
+ // A boss sits down hard. The last knock of a fight is never a tired one.
+ function fell(){
+  const size=amount();if(size)shake(plan('knock',{y:1,turn:.5,dip:.02,size,ms:340}),size+.6,380);
+  sway(1);dust(8);sheets(3,40);act(mate(),'hop',620,160);pose(mate(),'glad',1100);
+ }
+
  /* ---- Touch ---- */
  const to=(h,x,frame,ms)=>{const a=play(x,frame,{duration:ms,easing:'ease-out',fill:'forwards'});if(a)h.made=[...h.made.filter(b=>b.replaceState!=='removed'),a]};
  // Lets go of a lifted piece. Anything that explains a held piece can call this first.
- function letGo(){
+ // A swap that starts under the finger gives its own pace, so the piece only ever moves onward.
+ function letGo(ms=120,easing='ease-out'){
   const h=hold;hold=null;if(!h)return;
   clearTimeout(h.clock);cancelAnimationFrame(h.frame);
-  const back=[h.piece,...h.near.map(p=>p.x)].map(x=>play(x,{translate:'0px 0px',scale:'1'},{duration:120,easing:'ease-out',fill:'forwards'}));
+  const back=[h.piece,...h.near.map(p=>p.x)].map(x=>play(x,{translate:'0px 0px',scale:'1'},{duration:ms,easing,fill:'forwards'}));
   const drop=()=>{for(const a of [...h.made,...back])a?.cancel()};
   back[0]?back[0].finished.then(drop,drop):drop();
  }
@@ -316,7 +325,7 @@ export function createReact(settings,{sound=()=>{}}={}){
   hold={piece,near,x:e.clientX,y:e.clientY,id:e.pointerId,size,frame:0,made:[]};
   const h=hold;to(h,piece,{scale:'1.1'},90);to(h,cell,{zIndex:[6,6]},1);for(const p of near)to(h,p.x,{translate:p.dx*3.5+'% '+p.dy*3.5+'%'},110);
   // A piece that is only held goes back down, so a label can take over.
-  hold.clock=setTimeout(letGo,240);
+  hold.clock=setTimeout(()=>letGo(),240);
  }
  function drag(e){
   const h=hold;if(!h||h.id!==e.pointerId)return;
@@ -324,7 +333,7 @@ export function createReact(settings,{sound=()=>{}}={}){
   if(Math.hypot(h.mx,h.my)>6)clearTimeout(h.clock);
   h.frame||=requestAnimationFrame(()=>{
    h.frame=0;if(hold!==h)return;
-   const wide=Math.abs(h.mx)>=Math.abs(h.my),d=Math.max(-.34,Math.min(.34,(wide?h.mx:h.my)/h.size*.6))*100,at=v=>wide?v+'% 0%':'0% '+v+'%';
+   const wide=Math.abs(h.mx)>=Math.abs(h.my),d=Math.max(-.34,Math.min(.34,(wide?h.mx:h.my)/h.size*.85))*100,at=v=>wide?v+'% 0%':'0% '+v+'%';
    to(h,h.piece,{translate:at(d)},60);
    for(const p of h.near){const toward=(wide?p.dx:p.dy)*d>0;to(h,p.x,{translate:toward?at(-d*.55):p.dx*3.5+'% '+p.dy*3.5+'%'},60)}
   });
@@ -375,7 +384,7 @@ export function createReact(settings,{sound=()=>{}}={}){
  });
  // Settings shows what each choice feels like.
  function nudge(){const m=plan('knock',{x:1,turn:1,size:amount(),ms:250}).field;if(amount())play(document.querySelector('#modal .dialog'),m.frames,m.options)}
- return {nudge,mount,refuse,blast,wave,rest,hud,stamp,strike,letGo,stop};
+ return {nudge,mount,refuse,blast,wave,rest,hud,stamp,strike,fell,letGo,stop};
 }
 
 /* ---- Settings ---- */

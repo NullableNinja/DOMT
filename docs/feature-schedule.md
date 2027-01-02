@@ -24,11 +24,11 @@ Ten or more features were open by level 6, and several cards carried two or thre
 | Level | Feature | Card | Until then |
 |---|---|---|---|
 | 3 | Shuffle | No, a labelled button | No button |
-| 7 | Tools and the shop | Yes | Gifts go in the desk and are counted on the card |
+| 7 | Tools and the shop | Yes, one row for each tool | Gifts go in the desk and are counted on the card |
 | 11 | Payday | No, the stop behind the first boss | Shown locked on the map |
 | 13 | Punch clock on Home, with the time card | No, it says "Punch in" | No stamps |
 | 15 | First bonus stage. Stamps are kept at HQ, marked open at 16 | No, a stop halfway up the map | Shown locked on the map |
-| 22 | Coworker gauge and Staff | Yes | Hires wait and are named on the card |
+| 22 | Coworker gauge and Staff | Yes | The boss sheet gives the first day. The card puts the first hire on duty |
 | 31 | Today's goals | No, three ticks on the punch clock | No goals |
 | 37 | Case of the Week, at the top of Events | Yes | Nothing is collected, and ranks are paid as they are reached. On the map it only fills the slot above Play when nothing else waits. The save key is still `shredder` |
 | 45 | Today's File | No, a card on Events that says what it is | The row says when it opens |

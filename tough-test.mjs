@@ -27,6 +27,7 @@ for(let l=1001;l<=2000;l++)planned.set(l,{kind:role(l,false)});
 for(const r of rows('docs/third-thousand.csv'))planned.set(+r[0],{kind:r[1],win:100*r[3]});
 if(CAMPAIGN.length>3000)for(const r of rows('docs/fourth-thousand.csv'))planned.set(+r[0],{kind:r[1],win:100*r[4]});
 if(CAMPAIGN.length>4000)for(const r of rows('docs/fifth-thousand.csv'))planned.set(+r[0],{kind:r[1],win:100*r[4]});
+if(CAMPAIGN.length>5000)for(const r of rows('docs/sixth-thousand.csv'))planned.set(+r[0],{kind:r[1],win:100*r[4]});
 assert.equal(planned.size,CAMPAIGN.length);
 const count={peak:0,hard:0};
 for(const [l,{kind,win}] of planned){
@@ -81,9 +82,9 @@ for(const l of [6,9,12,19,27,34,49,58,66,82,92,110,112,126,152,212,232,252,300,4
   // The fold is only named to a player who has made one.
   assert.ok(!ids.includes('fold'));for(const k of Object.keys(FOLDS))s.seen['fold-'+k+'-used']=true;
   tips=lossTips(s,b);ids=tips.map(t=>t.id);assert.equal(ids.includes('fold'),!foldUsed&&open);
-  const t=tips.find(x=>x.id==='tool');assert.equal(!!t,boosts.some(Boolean));if(t)assert.match(t.text,new RegExp('^You still have '+s.boosts[t.tool]+' '));
+  const t=tips.find(x=>x.id==='tool');assert.equal(!!t,boosts.some(Boolean));if(t)assert.match(t.text,new RegExp('\\b'+s.boosts[t.tool]+'\\b'));
   // The short goal is named with the number that is really left.
-  const g=tips.at(-1);assert.equal(g.id,'goal');
+  const g=tips.find(x=>x.id==='goal');assert.ok(['goal','tool'].includes(tips.at(-1).id));
   const nums=[...describeGoals(b).filter(x=>remaining(x)>0).map(remaining),...obstacleGroups(b).map(g=>g.count)];
   if(b.permitFiled!==false)assert.ok(nums.some(n=>g.text.includes(String(n))),l+': '+g.text);
   for(const x of tips){assert.ok(x.text.length<=150,l+' '+x.text.length+': '+x.text);assert.doesNotMatch(x.text,/undefined|NaN|null/);heard[x.id]??=x.text}

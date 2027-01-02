@@ -1,4 +1,5 @@
 // The play screen, level openings and win screens. Pure markup: app.mjs owns state and actions.
+import {parcelFrames,parcelDemo} from './parcels.mjs';
 import {outlined} from './outline.mjs';
 import {gem,obstacleMarkup} from './art.mjs';
 import {OBSTACLES} from './engine.mjs';
@@ -33,13 +34,15 @@ export const tool=({action,art,name,count,label,attrs='',disabled=false,active=f
 
 /* ---- Openings ---- */
 const VERB={color:'Collect',obstacles:'Clear',seams:'Cut',restore:'Mend',cargo:'Deliver',unfold:'Open',fire:'Fire',boss:'Defeat'};
+// A goal that starts part way, like paper that is already mended, opens with the number on the bar.
+const due=(s,g)=>s.turn||g.kind==='boss'?remaining(g):g.total;
 const moves=n=>'in '+n+' move'+(n===1?'':'s');
 // A routine level opens on the board itself. One banner, no popup.
 export function openingCall(s,goals,goalArt,note=''){
  const todo=goals.filter(g=>remaining(g)>0),one=todo.length===1?todo[0]:null;
  const label=todo.map(g=>g.text).join(', ')+' '+moves(s.moves);
- const body=one?.kind==='concept'?'<span class="dk-call-art">'+goalArt(s,one)+'</span><span class="dk-call-copy"><b>'+one.text+'</b><b>'+moves(s.moves)+'</b></span>':one?'<span class="dk-call-art">'+goalArt(s,one)+'</span><span class="dk-call-copy"><b>'+(VERB[one.kind]||'Clear')+'</b><strong>'+remaining(one)+'</strong><b>'+(one.kind==='boss'?'HP ':'')+moves(s.moves)+'</b></span>':
-  '<span class="dk-call-copy"><span class="dk-call-many">'+todo.map(g=>'<span><span class="dk-call-art">'+goalArt(s,g)+'</span><strong>'+remaining(g)+'</strong></span>').join('')+'</span><b>'+moves(s.moves)+'</b></span>';
+ const body=one?.kind==='concept'?'<span class="dk-call-art">'+goalArt(s,one)+'</span><span class="dk-call-copy"><b>'+one.text+'</b><b>'+moves(s.moves)+'</b></span>':one?'<span class="dk-call-art">'+goalArt(s,one)+'</span><span class="dk-call-copy"><b>'+(VERB[one.kind]||'Clear')+'</b><strong>'+due(s,one)+'</strong><b>'+(one.kind==='boss'?'HP ':'')+moves(s.moves)+'</b></span>':
+  '<span class="dk-call-copy"><span class="dk-call-many">'+todo.map(g=>'<span><span class="dk-call-art">'+goalArt(s,g)+'</span><strong>'+due(s,g)+'</strong></span>').join('')+'</span><b>'+moves(s.moves)+'</b></span>';
  return '<button class="dk-call" data-action="start-board" aria-label="'+label+'. Start now"><span class="dk-call-sheet">'+body+'</span><span class="dk-call-tap">'+(note||'Tap to start now')+'</span></button>';
 }
 const only=new Set(['laminate','glue','staple','ink','wax','slime','frost','crease','memo','payroll','spotlight','carbon','blackout','bubble','magnet','docket']);
@@ -85,7 +88,7 @@ export function demoFrames(id){
 // Plays until its card closes. With motion off, show the board before and after.
 export function playDemo(root,motion){
  const stage=root.querySelector('.dk-demo'),id=stage?.dataset.ob;if(!id)return;
- const frames=demoFrames(id),grid=stage.querySelector('.dk-mini-board'),hand=stage.querySelector('.dk-hand');
+ const frames=id==='cargo'?parcelFrames():demoFrames(id),grid=stage.querySelector('.dk-mini-board'),hand=stage.querySelector('.dk-hand');
  const steps=[...root.querySelectorAll('.dk-step')];
  const show=f=>{
   grid.innerHTML=f.html;
@@ -100,12 +103,13 @@ export function playDemo(root,motion){
 }
 const WHERE={on:'On it',beside:'Beside it'};
 function demoMarkup(id){
+ if(id==='cargo')return parcelDemo();
  const plan=demoPlan(id);if(!plan)return '';
  const side=id==='desk'?'Above or below':id==='archivebox'?'Left or right':null;
  return '<div class="dk-demo" data-ob="'+id+'" aria-hidden="true"><div class="dk-mini-wrap"><div class="dk-mini-board"></div><span class="dk-hand"></span></div>'+
   '<div class="dk-steps">'+plan.map((p,i)=>'<span class="dk-step"><i>'+(i+1)+'</i>'+(plan.length>2?'':side||WHERE[p.at])+'</span>').join('')+'</div></div>';
 }
-export const tally=(s,goals,goalArt)=>'<div class="dk-tally"><span class="dk-tag"><b>'+s.moves+'</b>move'+(s.moves===1?'':'s')+'</span>'+goals.map(g=>'<span class="dk-goal"><span class="goalicon">'+goalArt(s,g)+'</span><span><b>'+remaining(g)+'</b><small>'+(g.kind==='boss'?'HP':g.label)+'</small></span></span>').join('')+'</div>';
+export const tally=(s,goals,goalArt)=>'<div class="dk-tally"><span class="dk-tag"><b>'+s.moves+'</b>move'+(s.moves===1?'':'s')+'</span>'+goals.map(g=>'<span class="dk-goal"><span class="goalicon">'+goalArt(s,g)+'</span><span><b>'+due(s,g)+'</b><small>'+(g.kind==='boss'?'HP':g.label)+'</small></span></span>').join('')+'</div>';
 export function openingCard({s,level,fresh,goals,goalArt,tips=[],mate,room}){
  const [first,...rest]=fresh;
  return '<div class="dk-card" style="'+room+'"><div class="dk-card-art" aria-hidden="true">'+mate+'</div><span class="dk-tab">'+level+'</span><div class="dk-sheet">'+

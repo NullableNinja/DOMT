@@ -21,8 +21,13 @@ export function target(level,kind){
  const easy=['debut','practice','rest','opener'].includes(kind);
  if(level<=10)return {low:.95,high:1,aim:.97,left:.40,moves:[11,17]};
  // From the eleventh level on there is something to lose: two easy, a few normal, one close, then a breather.
+ // A ramp for somebody who just learned to swipe: 19 is the first close one.
+ if(level<20){
+  const [low,high,left,moves]=level<=12?[.88,.97,.30,[11,15]]:level<19?[.85,.95,.30,[11,18]]:[.75,.86,.24,[15,20]];
+  return {low,high,aim:(low+high)/2,left,moves};
+ }
  if(level<=40){
-  const [low,high,left]={peak:[.74,.82,.13],boss:[.80,.88,.16],build:[.81,.88,.17]}[kind]||(easy?[.87,.93,.21]:[.81,.88,.17]);
+  const [low,high,left]={peak:[.80,.90,.20],boss:[.80,.88,.16],build:[.87,.95,.24]}[kind]||(easy?[.90,.98,.26]:[.87,.95,.24]);
   return {low,high,aim:(low+high)/2,left,moves:[15,23]};
  }
  if(easy)return {low:.90,high:.95,aim:.925,left:.30,moves:[15,25]};

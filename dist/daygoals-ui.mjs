@@ -24,12 +24,15 @@ export function goalTicks(s,day){
 export const goalWords=(s,day)=>{const v=goalView(s,day);return v?' '+v.goals.filter(g=>g.met).length+' of 3 goals done.':''};
 // The coins are already paid. This never takes a tap and is gone in three seconds.
 let slip=null;
+// Returns how long it stays, in milliseconds, so that the next celebration can wait for it.
 export function goalSlip({sound,buzz,motion}){
- const list=takeNews();if(!list.length)return false;
+ const list=takeNews();if(!list.length)return 0;
  slip?.remove();
  const el=slip=document.createElement('div');el.className='dg-slip'+(motion?'':' calm');el.setAttribute('role','status');
  el.innerHTML='<small>'+(list.length>1?'Goals met':'Goal met')+'</small>'+list.map((g,k)=>'<p style="--k:'+k+'"'+(g.i===3?' class="all"':'')+'><i aria-hidden="true">✓</i><span>'+g.text+'</span><b>+'+g.coins+coinArt()+'</b></p>').join('');
  document.body.append(el);sound('goal');buzz([14,32,20]);
- setTimeout(()=>el.remove(),2600+600*list.length);
- return true;
+ // While a skill is being aimed its instructions have this spot, so the slip steps aside and comes back after.
+ const stays=2600+600*list.length;let left=stays;
+ const tick=()=>{if(!el.isConnected)return;if(getComputedStyle(el).visibility!=='hidden')left-=200;if(left>0)setTimeout(tick,200);else el.remove()};setTimeout(tick,200);
+ return stays;
 }

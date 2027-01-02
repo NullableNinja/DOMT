@@ -2,12 +2,14 @@
 // code: streaks, equipment, coworkers, skills and Pip's help after losses.
 //   WORKERS=16 node sim/measure.mjs run crew      plays one set (crew, before, players, powers, help, all)
 //   node sim/measure.mjs read                     prints the tables and what passes
+//   OUT=out/early FROM=41,91,141,191,241,251 SCALE=14 node sim/measure.mjs run crew, then the same with `table`,
+//                                                 writes docs/careers.csv: first tries on each level from 41 to 300
 // Writes sim/out/SET.jsonl, one line for each level played. Stop it at any time and run the same
 // command again: finished careers are skipped, a career that was cut off is played again.
 // SCALE=2 doubles the careers. FROM=4001,4501 starts them at other levels; use an OUT folder of its own.
 // The set "before" needs the 2.7 game in sim/live:
 //   mkdir -p sim/live && git archive 5bd3bf4 dist play-policy.mjs | tar x -C sim/live
-import {readFileSync,existsSync,mkdirSync,openSync,writeSync} from 'node:fs';
+import {readFileSync,writeFileSync,existsSync,mkdirSync,openSync,writeSync} from 'node:fs';
 import {Worker,isMainThread,parentPort} from 'node:worker_threads';
 import {availableParallelism} from 'node:os';
 import {aim} from './skill.mjs';
@@ -144,10 +146,19 @@ async function read(){
  }
  console.log('\n'+(checks.join('\n')||'Nothing to check yet.'));
 }
+// First tries by level, for curve-test.mjs, and how many needed more than five tries (with or without skills). Each row names the moves it was played with, so an old row is noticed.
+async function table(){
+ const {makeLevel}=await import('../dist/engine.mjs'),by=new Map();
+ for(const m of rows('crew').values())for(const r of m.values())if(r.level>40&&r.level<=300)by.set(r.level,[...by.get(r.level)||[],r]);
+ const lines=[...by].sort((a,b)=>a[0]-b[0]).map(([level,all])=>{const l=all.filter(r=>!r.id.includes('never')),slow=all.filter(r=>r.tries>5||r.stuck).length,won=l.filter(r=>r.won).map(r=>r.left).sort((a,b)=>a-b);
+  return [level,l[0].kind,makeLevel(level).moves,l.length,pc(won.length,l.length).toFixed(1),won[won.length>>1]??0,pc(slow,all.length).toFixed(1)].join(',')});
+ writeFileSync(new URL('../docs/careers.csv',HERE),'level,kind,moves,plays,first_try_percent,median_moves_left,over_five_tries_percent\n'+lines.join('\n')+'\n');console.log(lines.length+' levels in docs/careers.csv');
+}
 if(!isMainThread)parentPort.on('message',async j=>{try{await career(j,row=>parentPort.postMessage({row}));parentPort.postMessage({})}catch(e){parentPort.postMessage({error:idOf(j)+' '+e.stack})}});
 else{
  const [what,set='all']=process.argv.slice(2);
  if(what==='run')for(const k of set==='all'?Object.keys(SETS):[set])await run(k);
  else if(what==='read')await read();
+ else if(what==='table')await table();
  else console.log('node sim/measure.mjs run [crew|before|players|powers|help|all]  or  node sim/measure.mjs read');
 }

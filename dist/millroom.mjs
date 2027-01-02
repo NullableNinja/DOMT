@@ -13,7 +13,16 @@ const plural=(n,word)=>n+' '+word+(n===1?'':'s');
 const row=(n,i)=>Math.floor(i/n);
 const beside=(n,i)=>[i-n,i+n,i%n?i-1:-1,i%n<n-1?i+1:-1].filter(j=>j>=0&&j<n*n);
 const gap=(n,a,b)=>Math.abs(a%n-b%n)+Math.abs(row(n,a)-row(n,b));
-const plain=t=>t&&!t.cargo&&!t.p&&!t.red&&!t.coin&&!t.clue&&!t.gilded;
+const plain=t=>t&&!t.cargo&&!t.p&&!t.red;
+// Coins, clues and gold are keepsakes, so they never decide where a lump lands: a board plays out the same
+// with or without them. The nearest free piece takes over what the lump would have covered.
+const KEEP=['coin','clue','gilded'];
+function handOn(s,i){
+ const old=s.tiles[i],kept=old?KEEP.filter(k=>old[k]!==undefined):[];if(!kept.length)return;
+ const far=j=>gap(s.n,i,j)+(old.gilded&&s.tiles[j].c!==old.c?99:0);
+ const j=s.tiles.flatMap((t,j)=>j!==i&&plain(t)&&!s.obstacles[j]&&!KEEP.some(k=>t[k]!==undefined)?[j]:[]).sort((a,b)=>far(a)-far(b)||a-b)[0];
+ if(j!==undefined)for(const k of kept)s.tiles[j][k]=old[k];
+}
 // The same draw every time for the same board, without touching the refill stream.
 function dice(s,salt){
  let x=Math.imul(s.level*61+s.variant*7+s.turn*131+s.goals[0].done*977+salt*17+5,2654435761)>>>0;
@@ -103,7 +112,7 @@ function supply(s,cells){
   free=free.filter(i=>room(i)===most);
   if(c.id==='pulp'&&most<2)return;
   const i=pickFrom(s,free,k+c.sent);
-  if(c.id==='pulp')s.tiles[i]={c:-1,p:null,cargo:true,pulp:1};
+  if(c.id==='pulp'){handOn(s,i);s.tiles[i]={c:-1,p:null,cargo:true,pulp:1}}
   else if(cells)s.tiles[i]={c:Math.floor(dice(s,k+c.sent+50)*s.colors),p:null,red:true};
   else s.tiles[i].red=true;
   c.sent++;on.push(i);

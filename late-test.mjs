@@ -8,14 +8,15 @@ assert.ok([3000,4000,5000,6000].includes(CAMPAIGN_LENGTH));
 assert.equal(SHAPES.length,CAMPAIGN_LENGTH/50+80);
 assert.equal(new Set(SHAPES.map(s=>s.id)).size,CAMPAIGN_LENGTH/50+80);
 assert.equal(Object.keys(NEW_LAYOUTS).length,CAMPAIGN_LENGTH/50+2);
+// Three Night Train sheets came out the same as older ones. Their boards are measured, so they stay.
+const twins=['signal-lamp','union-badge','station-clock','smudges-lantern','platform-bench','wooden-type'];
 for(const [level,id] of Object.entries(NEW_LAYOUTS)){
  assert.equal(CAMPAIGN.findIndex(c=>c.shape===id)+1,+level);
  const mask=SHAPES.find(s=>s.id===id);
  assert.equal(mask.mask.length,81);
  assert.equal(new Set(mask.rows.map(s=>s.length)).size,1);
  assert.ok(mask.rows.every(row=>/^[01]{9}$/.test(row)));
- // Three sheets of the Night Train share an older outline. Their boards are measured, so they stay.
- assert.equal(SHAPES.filter(s=>s.rows.join('')===mask.rows.join('')).length,['signal-lamp','station-clock','platform-bench','union-badge','smudges-lantern','wooden-type'].includes(id)?2:1);
+ assert.equal(SHAPES.filter(s=>s.rows.join('')===mask.rows.join('')).length,twins.includes(id)?2:1,id);
 }
 const profile=c=>[c.recipe,c.shape,c.extra].join('/');
 const previous=new Set(CAMPAIGN.slice(0,300).map(profile));

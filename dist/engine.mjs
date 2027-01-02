@@ -214,10 +214,10 @@ function addRestore(s){
  let all=active(s),m=Math.floor(s.n/2)*s.n+Math.floor(s.n/2),i=s.mask[m]?m:all[Math.floor(all.length/2)],seed=[i,...neighbors(s,i).slice(0,2)];
  s.patches=Array(s.n*s.n).fill(false);seed.forEach(j=>{s.patches[j]=true;s.reserved.push(j)});
 }
-function setupFeature(s,feature){
+function setupFeature(s,feature,parcels){
  if(feature==='seams'||feature==='cargo-seams')addSeams(s,Math.min(5,s.n-1));
  if(feature==='fold')addFold(s);
- if(feature==='cargo'||feature==='cargo-seams')addCargoSetup(s,s.n===6?1:2);
+ if(feature==='cargo'||feature==='cargo-seams')addCargoSetup(s,parcels||(s.n===6?1:2));
  if(feature==='portals')addPortals(s);
  if(feature==='current')addCurrent(s);
  if(feature==='wind')s.gravity={dir:['down','left','up','right'][s.variant%4],rotates:true};
@@ -285,7 +285,7 @@ export function makeLevel(level,variant=0,options={}){
  let feature=recipe.feature;
  // Boss recipes may alter terrain but never require noncombat objective completion.
  let n=shape.n,s={schema:2,level,variant,n,rng:(Math.imul(level,2654435761)+Math.imul(variant+(page?.seed||0),1717987))>>>0,colors:page?.colors||6,mask:[...shape.mask],tiles:[],obstacles:Array(n*n).fill(null),moves:recipe.moves,initialMoves:0,goals:[],score:0,turn:0,boss,bossHP:0,maxHP:0,combo:0,status:'playing',shape:shape.id,recipe:recipe.id,feature,gravity:{dir:'down',rotates:false},seams:[],portals:[],current:[],patches:null,fold:null,exits:[],cargoStarts:[],reserved:[],changedHazards:[],events:[]};
- setupFeature(s,feature);
+ setupFeature(s,feature,page?.parcels);
  if(page?.extra)setupFeature(s,page.extra);
  placeObstacles(s,recipe,page);
  if(boss!==null){

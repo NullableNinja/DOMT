@@ -1,6 +1,7 @@
 // Rendering only. Consume resolved engine frames, without changing tiles or random seeds.
 import {materialTone} from './art.mjs';
 import {pieceBurst,BURST_MS} from './looks.mjs';
+import {impactPlan,AFTER,STEP,FUSE,DELIVERY} from './impact.mjs';
 const paper=['#ff6858','#4bc2fe','#ffcc4b','#a3df50','#cf96ff','#fff0ce'];
 const cream='#fff0c2',gold='#ffbc45',rose='#fb6558',mint='#8be1c5';
 const bossPalette=['#ff7940','#f1bb70','#ce90ff','#b0ed87','#ff8298'];
@@ -53,7 +54,7 @@ function stage(board,shell,gem){
   };
   const cells=new Map(Array.from(board.querySelectorAll('.cell[data-i]'),el=>[+el.dataset.i,coords(el)]));
   // Corner cells may be cropped away, and a board may be taller than it is wide.
-  const point=i=>cells.get(i),size=[...cells.values()].find(c=>c.size)?.size||w/8;
+  const spaces=cells.size,point=i=>cells.get(i),size=[...cells.values()].find(c=>c.size)?.size||w/8;
   const top0=h-rect.height,center={x:w/2,y:h-rect.height/2};
   const goals=Array.from(hud?.querySelectorAll('.goals .goal')||[],el=>({...coords(el.querySelector('.goalicon')||el),kind:el.dataset.goalKind}));
   const boss=coords(hud?.querySelector('.boss-hud :is(.creature,.employee,.staff-art)')||hud?.querySelector('.boss-hud'));
@@ -61,16 +62,21 @@ function stage(board,shell,gem){
   const ctx=canvas.getContext('2d');
   const scale=Math.min(window.devicePixelRatio||1,document.documentElement?.classList?.contains('easy')?1:1.5);
   let end=0,count=0,bits=0;
-  const jobs=[],animations=[];
+  const jobs=[],animations=[],flying=new Set();
+  // `rate` runs the whole stage faster. `shift` starts everything that follows later.
+  const time={rate:1,shift:0};
+  const until=at=>{end=Math.max(end,at)};
   function draw(at,duration,fn){
-    if(!ctx||jobs.length>=150)return;
+    if(!ctx||jobs.length>=170)return;
+    at=at*time.rate+time.shift;duration*=time.rate;
     end=Math.max(end,at+duration);
     jobs.push({at,duration,fn});
   }
   function tween(el,frames,duration,delay=0,easing='linear'){
     if(!el?.animate)return;
+    duration*=time.rate;delay=delay*time.rate+time.shift;
     el.closest?.('.cell')?.setAttribute('data-fx','');
-    const anim=el.animate(frames,{duration,delay,easing,fill:'both'});
+    const anim=el.animate(frames,{duration,delay,easing,fill:flying.has(el)?'forwards':'both'});
     animations.push(anim);end=Math.max(end,duration+delay);
   }
   function sticker(p,width,markup,extra=''){
@@ -80,6 +86,8 @@ function stage(board,shell,gem){
     Object.assign(el.style,{left:p.x-width/2+'px',top:p.y-width/2+'px',width:width+'px',height:width+'px'});
     if(typeof markup==='string')el.innerHTML=markup;
     else if(markup)el.appendChild(markup.cloneNode(true));
+    // Nothing that flies shows before its turn.
+    el.style.opacity=0;flying.add(el);
     layer.appendChild(el);return el;
   }
   function scatter(p,n,radius,at=0,palette=paper,duration=430){
@@ -131,7 +139,7 @@ function stage(board,shell,gem){
       layer.prepend(canvas);ctx.scale(scale,scale);
     }
     const start=performance.now();
-    let raf,timer,done=false;
+    let raf,timer,done=false,clean=true;
     function dispose(){
       if(done)return;done=true;
       cancelAnimationFrame(raf);clearTimeout(timer);
@@ -142,10 +150,12 @@ function stage(board,shell,gem){
       const time=now-start;
       if(time>=end||!layer.isConnected||document.hidden){dispose();return}
       if(ctx&&jobs.length){
-        ctx.clearRect(0,0,w,h);
+        if(!clean)ctx.clearRect(0,0,w,h);
+        clean=true;
         for(const job of jobs){
           const t=(time-job.at)/job.duration;
           if(t<0||t>=1)continue;
+          clean=false;
           ctx.save();job.fn(ctx,t);ctx.restore();
         }
       }
@@ -154,7 +164,7 @@ function stage(board,shell,gem){
     timer=setTimeout(dispose,end+100);
     raf=requestAnimationFrame(step);
   }
-  return {layer,w,h,top:top0,size,center,goals,boss,point,draw,tween,sticker,scatter,ring,run,gem};
+  return {layer,w,h,top:top0,size,center,goals,boss,point,draw,tween,sticker,scatter,ring,run,gem,spaces,time,until,wait:()=>0};
 }
 
 // A stitched ribbon follows the same quadratic curve as the flying paper.
@@ -194,41 +204,45 @@ function creasedBlast(f,p,radius,at,color=gold){
     }
   });
 }
-function dart(f,p,type,at){
-  const row=type==='row',s=f.size;
+// Both rockets cross every space in the same time, so each piece bursts as the nose arrives.
+function dart(f,p,type,at,fuse){
+  const row=type==='row',s=f.size,speed=s/STEP[type],tail=s*2.6;
   for(const sign of [-1,1]){
     const length=row?(sign<0?p.x:f.w-p.x):(sign<0?p.y-f.top:f.h-p.y);
-    const dx=row?length*sign:0,dy=row?0:length*sign;
+    const ux=row?sign:0,uy=row?0:sign;
     const angle=(row?sign<0:sign>0)?180:0;
+    const away=length+s*.8,time=fuse+away/speed,go=fuse/time;
     const rocket=f.sticker(p,s*1.25,f.gem(0,type));
     f.tween(rocket,[
-      {transform:transform(0,0,angle,.3),opacity:0},
-      {offset:.24,transform:transform(0,0,angle,1.04),opacity:1},
-      {offset:.83,transform:transform(dx*.89,dy*.89,angle,1),opacity:1},
-      {transform:transform(dx*1.22,dy*1.22,angle,.8),opacity:0}
-    ],470,at);
-    f.draw(at+95,440,(c,t)=>{
-      c.translate(p.x,p.y);c.rotate(Math.atan2(dy,dx));
-      const len=Math.max(0,length*bounded(t*1.4)),thick=s*.21;
-      c.globalAlpha=bounded((1-t)*3);
-      const steps=Math.max(1,Math.ceil(len/(s*.15)));
+      {transform:transform(0,0,angle,.84),opacity:1},
+      {offset:go*.6,transform:transform(-ux*s*.16,-uy*s*.16,angle,1.1),opacity:1},
+      {offset:go,transform:transform(0,0,angle,1.04),opacity:1},
+      {transform:transform(ux*away,uy*away,angle,1),opacity:1}
+    ],time,at);
+    const flight=(length+tail)/speed;
+    f.draw(at+fuse,flight,(c,t)=>{
+      const head=Math.min(length,t*flight*speed),back=Math.min(length,Math.max(0,t*flight*speed-tail)),len=head-back,thick=s*.2;
+      if(len<1)return;
+      c.translate(p.x,p.y);c.rotate(Math.atan2(uy,ux));
+      c.globalAlpha=.92;
+      const steps=Math.max(2,Math.ceil(len/(s*.17)));
       for(const side of [-1,1]){
-        c.save();c.scale(1,side);c.beginPath();c.moveTo(0,0);
-        for(let k=0;k<=steps;k++)c.lineTo(k*len/steps,thick*(.7+.33*(k%2)));
-        c.lineTo(len,0);c.closePath();c.fillStyle=side>0?'#f7b23e':'#fff0b3';c.fill();
-        c.restore();
+        c.beginPath();c.moveTo(back,0);
+        for(let k=1;k<=steps;k++)c.lineTo(back+k*len/steps,side*thick*(.25+.75*k/steps)*(.7+.33*(k%2)));
+        c.lineTo(head,0);c.closePath();c.fillStyle=side>0?'#f7b23e':'#fff0b3';c.fill();
       }
-      c.setLineDash([7,5]);line(c,{x:0,y:0},{x:len,y:0},'#aa4527',1.5);
-      polygon(c,[len-s*.65,0,len+s*.1,-s*.12,len+s*.1,s*.12],'#fffbe4');
+      c.setLineDash([7,5]);line(c,{x:back,y:0},{x:head,y:0},'#aa4527',1.5);
     });
   }
 }
-function confettiLinks(f,p,targets,at,storm){
-  const chosen=sample(targets,storm?16:12);
+// Each streamer arrives when its piece bursts.
+function confettiLinks(f,p,targets,at,fuse,storm){
+  const chosen=sample(targets,storm?16:12),arrive=.46,long=310;
   for(const [i,q] of chosen.entries()){
     const color=paper[i%6],dx=(i%2?1:-1)*f.size*.6;
-    f.draw(at+120+i%5*22,330,(c,t)=>{
-      const fraction=out(t);
+    const hit=fuse+STEP.prism*Math.hypot(q.x-p.x,q.y-p.y)/f.size;
+    f.draw(at+Math.max(0,hit-long*arrive),long,(c,t)=>{
+      const fraction=bounded(t/arrive)**.8;
       c.globalAlpha=bounded((1-t)*2.1);c.lineCap='round';
       let prev=p;
       for(let k=1;k<=7;k++){
@@ -243,7 +257,7 @@ function confettiLinks(f,p,targets,at,storm){
 }
 
 // The carrier and its parcel share the same route until release. Their timing
-// ends at the engine's payload launch, so the shot really leaves the target.
+// ends when the payload launches, see impact.mjs, so the shot really leaves the target.
 function specialDelivery(f,e,p,q,at){
   const start=f.point(e.cargoOrigin)||p,s=f.size;
   const dx=q.x-p.x,dy=q.y-p.y;
@@ -254,10 +268,6 @@ function specialDelivery(f,e,p,q,at){
   const cargo=f.sticker(start,s,f.gem(e.c,e.payload));
   const samples=Array.from({length:28},(_,j)=>j/27);
   const path=t=>route(bounded((t-90)/360));
-  // Hide the sockets only while their originals are in flight.
-  for(const r of [p,start]){
-    f.tween(r.el?.querySelector('.piece'),[{opacity:1},{opacity:0,offset:.14},{opacity:0}],685,at);
-  }
   let heading=0;
   const planeFrames=samples.map(u=>{
     const t=u*650,a=path(t),b=path(t+14);
@@ -306,13 +316,12 @@ function specialDelivery(f,e,p,q,at){
   }
   f.scatter(p,9,s*.83,55+at,[mint,cream],290);
   f.ring(q,s*.79,at+550,mint,270);
-  return at+620;
 }
 
 function cutKite(f,p,targets,at){
   const s=f.size,tip=f.sticker(p,s*1.35,f.gem(0,'kite'));
   f.tween(tip,[
-    {opacity:0,transform:'rotate(-43deg) scale(.48)'},
+    {opacity:1,transform:'rotate(-43deg) scale(.74)'},
     {offset:.32,opacity:1,transform:'rotate(17deg) scale(1.15)'},
     {offset:.64,opacity:1,transform:'rotate(-5deg) scale(.9)'},
     {opacity:0,transform:'rotate(21deg) scale(1.36)'}
@@ -325,19 +334,19 @@ function cutKite(f,p,targets,at){
     if((rays.get(key)?.d||0)<d)rays.set(key,{d,q});
   }
   for(const {d,q} of rays.values()){
-    f.draw(at+150,360,(c,t)=>{
+    const long=STEP.kite*d/s+130,go=1-130/long;
+    f.draw(at+FUSE.kite,long,(c,t)=>{
       c.translate(p.x,p.y);c.rotate(Math.atan2(q.y-p.y,q.x-p.x));
       c.globalAlpha=bounded((1-t)*3);
-      const len=out(t)*(d+s*.48),tail=Math.max(0,len-s*1.8);
+      const len=bounded(t/go)*(d+s*.48),tail=Math.max(0,len-s*1.8);
       line(c,{x:0,y:0},{x:len,y:0},cream,s*.05);
       polygon(c,[tail,0,len,-s*.14,len+s*.15,0],mint);
       polygon(c,[tail,0,len,s*.14,len+s*.15,0],'#4ad6df');
       c.setLineDash([s*.08,s*.09]);
       line(c,{x:0,y:0},{x:len,y:0},'#35263d',1.4);
     });
-    f.scatter(q,5,s*.68,at+300,[mint,cream,'#ed5b9a'],290);
+    f.scatter(q,5,s*.68,at+FUSE.kite+STEP.kite*d/s,[mint,cream,'#ed5b9a'],290);
   }
-  return at+490;
 }
 function rubberStamp(f,p,targets,at){
   const s=f.size,handle=f.sticker(p,s*1.8,f.gem(0,'stamp'));
@@ -361,21 +370,22 @@ function rubberStamp(f,p,targets,at){
     }
   });
   for(const q of sample(targets,7))f.scatter(q,4,s*.68,at+205,[rose,cream],320);
-  return at+445;
 }
 function paperFan(f,p,targets,at){
   const s=f.size,fan=f.sticker(p,s*1.6,f.gem(0,'fan'));
   f.tween(fan,[
-    {opacity:0,transform:'scale(.21,.8) rotate(-40deg)'},
+    {opacity:1,transform:'scale(.6,.84) rotate(-40deg)'},
     {offset:.3,opacity:1,transform:'scale(1) rotate(-21deg)'},
     {offset:.67,opacity:1,transform:'rotate(22deg)'},
     {opacity:0,transform:'scale(.63) rotate(-32deg)'}
   ],385,at);
-  f.draw(at+84,390,(c,t)=>{
+  const wide=STEP.fan*Math.max(1,...targets.map(q=>Math.hypot(q.x-p.x,q.y-p.y)/s)),long=wide+170;
+  f.draw(at+FUSE.fan,long,(c,t)=>{
     c.globalAlpha=bounded((1-t)*3.1);c.lineCap='round';
     for(const [i,q] of targets.entries()){
-      const dx=q.x-p.x,dy=q.y-p.y,u=out(t),len=Math.hypot(dx,dy);
+      const dx=q.x-p.x,dy=q.y-p.y,len=Math.hypot(dx,dy);
       if(len<1)continue;
+      const u=bounded(t*long/(STEP.fan*len/s));
       c.save();c.translate(p.x,p.y);c.rotate(Math.atan2(dy,dx));
       const a=len*u,b=Math.max(0,a-s*(1.1+i%3*.2));
       c.lineWidth=s*.058;c.strokeStyle=i%2?cream:'#ff90c7';
@@ -385,75 +395,77 @@ function paperFan(f,p,targets,at){
       c.restore();
     }
   });
-  for(const q of sample(targets,6))f.scatter(q,4,s*.9,at+255,[cream,'#f6b0de',gold],340);
-  return at+445;
+  for(const q of sample(targets,6))f.scatter(q,4,s*.9,at+FUSE.fan+STEP.fan*Math.hypot(q.x-p.x,q.y-p.y)/s,[cream,'#f6b0de',gold],340);
 }
-function craneFlock(f,p,targets,at,compact){
+function craneFlock(f,p,targets,at,compact,fuse){
   const s=f.size;
   const spots=sample(targets,compact?3:6);
   for(const [j,q] of spots.entries()){
     const bird=f.sticker(p,s*(compact ? .87 : 1.12),f.gem(0,'crane'));
     if(bird?.firstElementChild&&q.x>p.x)bird.firstElementChild.style.transform='scaleX(-1)';
-    const delay=at+j*38;
-    flight(f,bird,p,q,{at:delay,duration:405,dy:-s*(.84+j*.12),dx:(j%2?-1:1)*s*.6,tilt:j%2?-32:32,color:'#ff9eac'});
-    f.ring(q,s*.68,delay+292,'#ff869f',245);
-    f.scatter(q,7,s*.89,delay+358,[cream,'#ef7686'],275);
+    const delay=at+targets.indexOf(q)*STEP.crane;
+    flight(f,bird,p,q,{at:delay,duration:fuse+20,dy:-s*(.84+j*.12),dx:(j%2?-1:1)*s*.6,tilt:j%2?-32:32,color:'#ff9eac'});
+    f.ring(q,s*.68,delay+fuse-60,'#ff869f',245);
+    f.scatter(q,7,s*.89,delay+fuse,[cream,'#ef7686'],275);
   }
-  return at+390+38*Math.max(spots.length-1,0);
 }
 
-function launch(f,e,k,busy){
+function launch(f,e,k,busy,at,fuse){
   const p=f.point(e.i);
-  if(!p)return 0;
+  if(!p)return;
   const targets=(e.targets||[]).map(f.point).filter(Boolean);
-  const s=f.size,at=e.delay??Math.min(k*55,230),n=busy?6:18;
+  const s=f.size,n=busy?6:18;
   const type=e.type==='dragon'?'bomb':e.type;
   if(type==='kite')return cutKite(f,p,targets,at);
   if(type==='stamp')return rubberStamp(f,p,targets,at);
   if(type==='fan')return paperFan(f,p,targets,at);
-  if(type==='crane')return craneFlock(f,p,targets,at,busy);
+  if(type==='crane')return craneFlock(f,p,targets,at,busy,fuse);
   if(type==='row'||type==='col'){
-    dart(f,p,type,at);
+    dart(f,p,type,at,fuse);
     for(const q of sample(targets,8)){
-      const t=Math.hypot(q.x-p.x,q.y-p.y)/f.w;
-      f.scatter(q,busy?1:3,s*.78,at+108+260*t,[gold,cream,rose],300);
+      const d=Math.hypot(q.x-p.x,q.y-p.y)/s;
+      f.scatter(q,busy?1:3,s*.78,at+fuse+STEP[type]*d,[gold,cream,rose],300);
     }
-    return at+482;
+    return;
   }
   if(type==='plane'){
     const q=targets.at(-1)||p,carrier=e.combo==='airmail'||e.combo==='airburst';
-    if(carrier&&e.payload)return specialDelivery(f,e,p,q,at);
-    const duration=carrier?435:busy?460:520;
+    if(carrier&&e.payload){
+      const rate=f.time.rate;
+      f.time.rate*=DELIVERY/620;specialDelivery(f,e,p,q,at);f.time.rate=rate;
+      return;
+    }
+    const duration=fuse+30;
     const dx=q.x-p.x,dy=q.y-p.y;
     const bend=(k%2?-1:1)*s;
     const airplane=f.sticker(p,s*1.54,f.gem(e.c,'plane'));
     flight(f,airplane,p,q,{at,duration,dx:Math.abs(dx)<Math.abs(dy)?bend:0,dy:Math.min(-s*.75,-Math.abs(dx)*.42),plane:true,color:mint});
-    f.ring(q,s*.54,at+duration-100,mint,235);
-    f.scatter(q,n,s*1.26,at+duration-45,[mint,cream,gold],345);
-    return at+duration+45;
+    f.ring(q,s*.54,at+fuse-55,mint,235);
+    f.scatter(q,n,s*1.26,at+fuse,[mint,cream,gold],345);
+    return;
   }
   if(type==='bomb'||type==='prism'){
     const prism=type==='prism',big=e.combo==='big-pop',storm=e.combo==='confetti-storm';
     const el=f.sticker(p,s*(big?1.8:1.42),f.gem(e.c,type));
-    const blast=at+(prism?180:240);
+    const blast=at+fuse,usual=FUSE[type];
     f.tween(el,prism?[
-      {transform:'rotate(-35deg) scale(.5)',opacity:0},
+      {transform:'rotate(-35deg) scale(.76)',opacity:1},
       {offset:.34,transform:'rotate(15deg) scale(1.33)',opacity:1},
       {offset:.6,transform:'rotate(120deg) scale(.97)',opacity:1},
       {transform:'rotate(300deg) scale(1.7)',opacity:0}
     ]:[
-      {transform:'rotate(-8deg) scale(.72)',opacity:0},
+      {transform:'rotate(-8deg) scale(.76)',opacity:1},
       {offset:.32,transform:'rotate(5deg) scale(.89,1.24)',opacity:1},
       {offset:.66,transform:'rotate(-3deg) scale(1.28,.4)',opacity:1},
       {offset:.85,transform:'rotate(4deg) scale(1.03,1.55)',opacity:.95},
       {transform:'scale(1.76,1.34)',opacity:0}
-    ],prism?310:349,at);
-    if(prism)confettiLinks(f,p,targets,at,storm);
+    ],(prism?310:349)*fuse/usual,at);
+    if(prism)confettiLinks(f,p,targets,at,fuse,storm);
     const radius=storm?f.w*.64:big?s*3.55:prism?s*2:s*1.59;
     creasedBlast(f,p,radius,blast,prism?'#fd87bd':gold);
     f.ring(p,radius,blast+30,prism?mint:cream);
     f.scatter(p,busy&&!prism?10:storm?56:38,radius*1.18,blast,paper,530);
-    return blast+330;
+    return;
   }
   // A scissors hit splits the surface along the chosen tile's diagonal.
   f.draw(at,290,(c,t)=>{
@@ -467,13 +479,16 @@ function launch(f,e,k,busy){
       c.beginPath();c.arc(-s*.29,0,s*.105,0,TAU);c.strokeStyle=rose;c.lineWidth=s*.07;c.stroke();c.restore();
     }
   });
-  f.scatter(p,8,s*.79,160,[cream,gold],310);return at+300;
+  f.scatter(p,8,s*.79,at+160,[cream,gold],310);
 }
-export async function playPowers(events,board,shell,gem,enabled=true){
+// Plays the powers and comes back when the first piece is hit, with the plan for all the others.
+// Hand that plan to playFrame, so every piece bursts when its own power arrives.
+export async function playPowers(events,board,shell,gem,enabled=true,plan=null){
   if(!events?.length||!allowed(board,shell,enabled))return;
   const f=stage(board,shell,gem);
-  let hold=0;
-  const hits=new Map(),combo=events.find(e=>e.combined)?.combo;
+  plan??=impactPlan({powerFX:events},Math.round(Math.sqrt(f.spaces))||8);
+  f.time.rate=plan.rate;
+  const combo=events.find(e=>e.combined)?.combo;
   if(combo){
     const p=f.point(events[0].i)||f.center;
     f.ring(p,f.size*1.22,0,gold,280);
@@ -485,25 +500,35 @@ export async function playPowers(events,board,shell,gem,enabled=true){
       }
     }
   }
-  // Show every impacted cell, sampling only the large duplicate launch animations.
-  const anchors=events[0].payload?2:1;
-  const launches=events.length>8?[...events.slice(0,anchors),...sample(events.slice(anchors),8-anchors)]:events;
-  launches.forEach((e,k)=>{hold=Math.max(hold,launch(f,e,k,events.length>3))});
-  for(const e of events){
-    const at=(e.delay||0)+(e.type==='plane'?400:e.type==='cut'?100:200);
-    for(const i of e.targets||[])hits.set(i,Math.min(hits.get(i)??Infinity,at));
+  // Show every impacted cell, sampling only the large duplicate launch animations. Rockets in
+  // one line look like one rocket, and every line needs its own.
+  const lanes=new Set(),apart=events.filter(e=>{
+    if(e.type!=='row'&&e.type!=='col')return true;
+    const lane=e.type+(e.targets?.[0]??e.i);return !lanes.has(lane)&&!!lanes.add(lane);
+  });
+  const anchors=apart[0].payload?2:1,most=apart.length-lanes.size>1?8:9;
+  const launches=apart.length>most?[...apart.slice(0,anchors),...sample(apart.slice(anchors),most-anchors)]:apart;
+  launches.forEach((e,k)=>launch(f,e,k,events.length>3,plan.launch(e),plan.fuse(e)));
+  f.time.rate=1;
+  // The power itself is what flies, so its space is empty from the start, socket and all.
+  for(const [i,at] of plan.fired){
+    const p=f.point(i),q=plan.partner?.i===i?f.point(plan.partner.to):null;
+    f.tween(p?.el.querySelector('.piece'),q?[{transform:'none',opacity:1},{offset:.7,opacity:1},{transform:transform(q.x-p.x,q.y-p.y,0,.8),opacity:0}]:[{opacity:1},{opacity:0}],q?90:45,at);
+    if(p)setTimeout(()=>p.el.classList.remove('special-slot'),at+45);
   }
-  for(const [i,at] of hits){
-    const p=f.point(i);if(!p)continue;
-    const delay=at+Math.min(125,Math.hypot(p.x-f.center.x,p.y-f.center.y)*.36);
-    f.draw(delay,190,(c,t)=>{
-      const r=f.size*(.23+.26*t);
-      c.globalAlpha=.72*Math.sin(t*Math.PI);c.translate(p.x,p.y);
-      c.strokeStyle=cream;c.lineWidth=2;c.strokeRect(-r,-r,2*r,2*r);
+  for(const [i,at] of plan.hits){
+    const p=f.point(i);if(!p||plan.fired.has(i))continue;
+    f.draw(at,170,(c,t)=>{
+      const r=f.size*(.3+.24*t);
+      c.globalAlpha=.8*(1-t);c.translate(p.x,p.y);
+      c.strokeStyle=cream;c.lineWidth=2.5*(1-t)+.5;c.strokeRect(-r,-r,2*r,2*r);
     });
   }
-  f.run();
-  if(hold)await new Promise(resolve=>setTimeout(resolve,Math.min(1270,hold)));
+  // The emptied spaces stay empty until the board is drawn again.
+  f.until(plan.last+AFTER+400);
+  f.run();plan.t0=performance.now();
+  await new Promise(resolve=>setTimeout(resolve,plan.first));
+  return plan;
 }
 
 const materials={
@@ -573,23 +598,29 @@ function collect(f,frame,before){
   function send(indices,goal,markup,color=gold,isBoss=false){
     const targets=sample(indices.map(f.point).filter(Boolean),isBoss?3:4);
     if(!targets.length||!goal)return;
+    const wait=p=>f.wait(+p.el.dataset.i),first=Math.min(...targets.map(wait));
     targets.forEach((p,j)=>{
       const tile=before?.tiles?.[+p.el.dataset.i];
       const item=(typeof markup==='function'?markup(p):markup)||p.el.querySelector('.piece>.gem')||(tile?f.gem(tile.c):null);
+      f.time.shift=wait(p);
       const el=f.sticker(p,f.size*(isBoss ? .54 : .71),item);
       flight(f,el,p,goal,{at:26+j*29,duration:300,dx:(p.x>f.w*.5?-1:1)*f.size*(.37+j*.22),dy:-f.size*.5,tilt:j%2?38:-38,color});
     });
+    f.time.shift=first;
     f.ring(goal,goal.size*.69,276,color,217);
     f.scatter(goal,8,goal.size*.78,280,[color,cream],215);
+    f.time.shift=0;
   }
   if(s.boss!=null&&frame.kind==='clear'&&f.boss){
     const damage=(before?.bossHP??s.bossHP)-s.bossHP;
     if(damage>0){
       send(cleared,f.boss,null,rose,true);
+      f.time.shift=Math.min(...cleared.map(f.wait),f.wait());
       const p={x:f.boss.x+f.boss.size*.48,y:f.boss.y+f.boss.size*.11};
       const el=f.sticker(p,f.boss.size,'','pf-score');
       if(el)el.textContent='−'+damage;
       f.tween(el,[{transform:'scale(.6)',opacity:0},{offset:.33,transform:'translateY(-20%) scale(1.14)',opacity:1},{transform:'translateY(-65%) scale(.9)',opacity:0}],405,224);
+      f.time.shift=0;
     }
     return;
   }
@@ -597,7 +628,8 @@ function collect(f,frame,before){
     const old=before?.goals?.[index];
     const delta=old?g.done-old.done:Infinity;
     if(delta<=0)continue;
-    const goal=f.goals.find(q=>q.kind===g.kind)||f.goals[index];
+    // Two goals can be of one kind, so the goal in the same place comes first.
+    const goal=f.goals[index]?.kind===g.kind?f.goals[index]:f.goals.find(q=>q.kind===g.kind)||f.goals[index];
     if(!goal?.el)continue;
     let indices=[],art=goal.el.firstElementChild,color=gold;
     switch(g.kind){
@@ -669,7 +701,7 @@ function traceElement(f,p,k,rank){
     }
   });
 }
-function matchBurst(f,frame,before){
+function matchBurst(f,frame,before,plan){
   const s=frame.state,removed=new Set(frame.removedObstacles||[]);
   const powers=(frame.created||[]).filter(i=>s.tiles[i]?.p);
   const chain=Math.min(frame.chain||1,5);
@@ -680,7 +712,15 @@ function matchBurst(f,frame,before){
     const piece=p.el.querySelector('.piece');
     const join=powers.find(k=>s.tiles[k].c===tile?.c&&Math.abs(k%s.n-i%s.n)+Math.abs(Math.floor(k/s.n)-Math.floor(i/s.n))<5);
     const q=f.point(join);
-    f.tween(piece,[
+    f.time.shift=f.wait(i);
+    // A fired power has left already. A struck piece goes at once, a matched one folds away.
+    if(plan?.fired.has(i));
+    else if(plan&&!q)f.tween(piece,[
+      {transform:'scale(1) rotate(0deg)',opacity:1},
+      {offset:.24,transform:'scale(1.16,1.1) rotate(-6deg)',opacity:1},
+      {transform:'rotate(-26deg) scale(.3)',opacity:0}
+    ],140);
+    else f.tween(piece,[
       {transform:'scale(1) rotate(0deg)',opacity:1},
       {offset:.3,transform:'scale(1.12,.94) rotate(-5deg)',opacity:1},
       {transform:q?transform(q.x-p.x,q.y-p.y,52,.17):'perspective(100px) rotateY(78deg) rotate(-20deg) scale(.45)',opacity:0}
@@ -694,10 +734,11 @@ function matchBurst(f,frame,before){
   const old=before?.obstacles||[];
   for(let i=0;i<old.length;i++){
     const o=old[i];
-    if(o&&(removed.has(i)||s.obstacles[i]?.hp<o.hp))hitObstacle(f,f.point(i),o,removed.has(i));
+    if(o&&(removed.has(i)||s.obstacles[i]?.hp<o.hp)){f.time.shift=f.wait(i);hitObstacle(f,f.point(i),o,removed.has(i))}
   }
   for(const i of powers){
     const p=f.point(i);if(!p)continue;
+    f.time.shift=f.wait(i);
     f.ring(p,f.size*.94,146,gold,360);
     f.scatter(p,12,f.size*1.18,156,[cream,gold,rose],385);
     const folded=f.sticker(p,f.size*1.21,f.gem(s.tiles[i].c,s.tiles[i].p));
@@ -707,6 +748,7 @@ function matchBurst(f,frame,before){
       {transform:'perspective(140px) rotateY(0) scale(.86)',opacity:0}
     ],252,98);
   }
+  f.time.shift=0;
 }
 function attack(f,frame){
   const s=frame.state,from=f.boss||{x:f.center.x,y:f.top};
@@ -729,6 +771,7 @@ function terrain(f,frame){
   const s=frame.state;
   for(const {type,indices} of frame.events||[]){
     const spots=indices.map(f.point).filter(Boolean);
+    f.time.shift=indices.length?f.wait(indices[0]):0;
     if(type==='extra-move'||type==='payroll'||type==='filed'){
       const p=spots[0];if(!p)continue;
       const label=f.sticker(p,f.size*1.3,'','pf-score pf-approved');
@@ -815,12 +858,13 @@ function terrain(f,frame){
     }
   }
 }
-export function playFrame(frame,board,shell,gem,enabled=true,before=null){
+export function playFrame(frame,board,shell,gem,enabled=true,before=null,plan=null){
   if(!allowed(board,shell,enabled)||!frame?.state)return;
   if(!frame.events?.length&&!['clear','attack','shuffle'].includes(frame.kind))return;
   const f=stage(board,shell,gem);
+  if(plan){f.wait=plan.wait;f.until(plan.wait()+AFTER+400)}
   if(frame.kind==='clear'||frame.kind==='fall')collect(f,frame,before);
-  if(frame.kind==='clear')matchBurst(f,frame,before);
+  if(frame.kind==='clear')matchBurst(f,frame,before,plan);
   if(frame.kind==='attack')attack(f,frame);
   if(frame.kind==='shuffle'){
     for(const i of frame.state.mask.keys()){

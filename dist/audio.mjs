@@ -104,19 +104,22 @@ export function createAudio(settings,report){
    case 'shuffle':play('shuffle',.64);break;
   }
  }
- function powers(events,motion){
+ // `plan` says when each power lands. Without it the sounds keep their own times.
+ function powers(events,motion,plan=null){
   let k=motion?1:0;
   for(let p of [...new Set(events.map(e=>e.type))].slice(0,3)){
-   const delay=(events.find(e=>e.type===p)?.delay||0)*.001*k;
-   if(p==='row'||p==='col'){play('flutter',.85,.78,delay+.06*k);play('tear',.62,1.35,delay+.14*k)}
-   if(p==='plane'){play('flutter',.9,.69);play('snap',.59,1.25,.4*k)}
-   if(p==='bomb'||p==='dragon'){play('shuffle',.54,1.8);play('pop',.9,.88,.26*k)}
-   if(p==='prism'){play('flutter',.66,1.25);play('pop',.85,1.07,.18*k);play('shuffle',.63,1.43,.42*k)}
-   if(p==='crane'||p==='kite') {play('flutter',.78,1.1);play('tear',.55,.8,.38*k)}
-   if(p==='fan'){for(let j=0;j<3;j++)play('turn',.4,1.18+.17*j,j*.115*k)}
-   if(p==='stamp')play('stamp',.94,.74,.24*k);
+   const first=events.find(e=>e.type===p),when=plan?.of(first),delay=(when?when.start:first.delay||0)*.001*k;
+   // The start of a power, its hit, and what follows the hit.
+   const go=when?delay:0,hit=(usual,after=0)=>when?when.hit*.001*k+after*k:usual*k;
+   if(p==='row'||p==='col'){play('flutter',.85,.78,delay+.06*k);play('tear',.62,1.35,when?hit():delay+.14*k)}
+   if(p==='plane'){play('flutter',.9,.69,go);play('snap',.59,1.25,hit(.4))}
+   if(p==='bomb'||p==='dragon'){play('shuffle',.54,1.8,go);play('pop',.9,.88,hit(.26))}
+   if(p==='prism'){play('flutter',.66,1.25,go);play('pop',.85,1.07,hit(.18));play('shuffle',.63,1.43,hit(.42,.2))}
+   if(p==='crane'||p==='kite') {play('flutter',.78,1.1,go);play('tear',.55,.8,hit(.38))}
+   if(p==='fan'){for(let j=0;j<3;j++)play('turn',.4,1.18+.17*j,go+j*.115*k)}
+   if(p==='stamp')play('stamp',.94,.74,hit(.24));
 
-   if(p==='cut')play('snap',.74,1.55);
+   if(p==='cut')play('snap',.74,1.55,go);
   }
   if(events.some(e=>e.combined))play('stamp',.68,.78,.18*k);
  }

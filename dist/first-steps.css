@@ -1,0 +1,30 @@
+/* The first thirty levels: the tools card, the parcel's way out and the first coworker. */
+.in-rows{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.in-rows li{display:flex;align-items:center;gap:12px;padding:8px 12px 8px 8px;border-radius:12px;background:var(--sheet2)}
+.in-rows li>span{flex:none;display:grid;place-items:center;width:58px;height:58px;border-radius:10px;background:#1a1120;font-size:44px}
+.in-rows li>span>*{width:46px;height:46px;margin:0;font-size:44px}
+.in-rows p{margin:0;font:600 15px/1.25 var(--copy-font)}
+.in-rows b{display:flex;align-items:center;gap:8px;font:800 19px/1.15 var(--title-font)}
+.in-rows b>i{min-width:22px;padding:3px 6px 1px;border-radius:11px;background:var(--sun,#ffc531);color:#2e1d2f;font:800 14px/1.2 var(--title-font);text-align:center}
+#modal .in-card .dk-go.long{font-size:clamp(20px,6vw,25px)}
+/* The way out is a slot in the edge of the board, below its space. */
+#app .dk .board .cell.exit-cell{border:0!important;background:linear-gradient(#0000 45%,#ffd45e73),var(--pp-cell,#47364f)!important}
+.px-slot{position:absolute;left:0;right:0;bottom:-27%;z-index:6;display:block;pointer-events:none}
+.px-slot svg{display:block;width:100%;height:auto}
+.mk-art .px-slot{position:static}
+.px-demo{isolation:isolate}.px-demo .dk-mini-board{padding-bottom:20px}
+.px-demo .dk-steps{display:flex;gap:6px 16px;justify-content:center;flex-wrap:wrap}
+.px-demo .dk-mini .cargo-art{display:block;width:100%;height:100%;animation:none}
+.px-demo .px-leave .piece{animation:px-leave .5s ease-in both}
+@keyframes px-leave{to{transform:translateY(62%) scale(.72,.2);opacity:.2}}
+.fs-gap{display:block;height:12px}
+/* Sideways, the picture stands beside the words. */
+@media(max-height:520px) and (min-aspect-ratio:1/1){
+ #modal .dialog.dk-dialog:has([data-intro=staff],[data-intro=tools],.px-demo){width:min(680px,94vw)}
+ .dk-sheet:has(>.px-demo),[data-intro=staff] .dk-sheet{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:10px 20px;align-items:center}
+ .dk-sheet>.px-demo,[data-intro=staff] .dk-exhibit{grid-column:2;grid-row:1/span 4}.dk-sheet:has(>.px-demo)>:not(.px-demo),[data-intro=staff] .dk-sheet>:not(.dk-exhibit){grid-column:1}
+ .px-demo .dk-mini-wrap{width:132px}.px-demo .dk-steps{gap:4px 10px}#modal .px-demo .dk-steps{gap:4px 8px}#modal .px-demo .dk-step{gap:5px;font-size:14px}
+ .in-rows{grid-template-columns:repeat(3,minmax(0,1fr))}.in-rows li{flex-direction:column;align-items:flex-start;gap:6px;padding:8px 10px}.in-rows li>span{width:46px;height:46px}.in-rows li>span>*{width:36px;height:36px;font-size:34px}
+}
+@media(max-height:620px) and (max-aspect-ratio:1/1){.in-rows{gap:7px}.in-rows li{padding-block:5px}.in-rows li>span{width:50px;height:50px}.px-demo{gap:8px}#modal .px-demo .dk-steps{gap:4px 8px}#modal .px-demo .dk-step{gap:5px;font-size:14px}}
+@media(max-height:620px){.px-demo .dk-step i{width:26px;height:26px;line-height:29px;font-size:14px}}
