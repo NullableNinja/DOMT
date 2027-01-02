@@ -50,7 +50,7 @@ import {LIMIT,pace,openTotal,setTotal,closeTotal} from './spare-show.mjs';
 import {createBookmark,placeMark,placeSays,askCard} from './bookmark.mjs';
 import {dealLadder,dropStep,caughtAt,straightWins,popStart} from './ladder.mjs';
 import {prepCocoa,keepStart} from './cocoa.mjs';
-import {createCocoa,cupButton,cupMark,cupArt} from './cocoa-ui.mjs';
+import {createCocoa,cupButton,cupMark,cupArt,fitWin} from './cocoa-ui.mjs';
 import {ballButton,ballRow,aboutBall,litTiles} from './ball.mjs';
 import {albumPage,setPage,setTop,parseSet,itemTarget,itemCard,claimSet,ownedItems,queueFinds,nextFind,dropFind,foundCard,queueKept,newPortraits} from './collect.mjs';
 import {MOVE_PACK,movePrice,offersMoves,buyMoves,buy,use,using,paperOf,ownMoves,floors,addFloor,saveFor} from './spend.mjs';
@@ -105,6 +105,8 @@ import {markDue,told,untold} from './marks.mjs';
 import {markInfo,spaceRows,boardSheet,controlInfo,coinNote,itemNote,HOLDS} from './guide.mjs';
 import {showTag,closeTag,tagOpen,tappedTag,bindTags,firstTime,landNote} from './tags.mjs';
 import {openPages,readPages,readPage} from './pages.mjs';
+import {openSeasons,openingDue,opened,readSeason,giveKeepsakes} from './seasons.mjs';
+import {dressMap,seasonCard,seasonSheet} from './season-ui.mjs';
 import {playWeek,weekTag,rankMoment,showRank,caseNote,caseCounter,bumpCounter,caseLine,pageTold,backPage,caseNewsCard} from './caseweek-ui.mjs';
 import {bossArt,hudPose,wasHit,flinch,strike,foil,rage,clearBoss,load as loadBoss} from './boss-art.mjs';
 import {bossLine,markArt,markLabel,marksSpoken,firstMark,markRow,blockBeat,strikeNote,standClear} from './boss-marks.mjs';
@@ -115,7 +117,7 @@ import {soundPicker,pickSound} from './sound-picker.mjs';
 import {levelTitle,scenarioName,boardName,progressOf,remaining,counted,describeGoals,obstacleGroups,previews,attackText} from './objectives.mjs';
 const $=id=>document.getElementById(id);
 const KEY='unfolded-save-v1';
-const vault=createVault(KEY,'2.8');
+const vault=createVault(KEY,'2.8.2');
 const cloudEnabled=document.documentElement.dataset.cloud==='enabled'&&!window.DOMTFiles;
 // The public site has its own save codes and level totals. Copies and previews stay offline.
 const online=!cloudEnabled&&location.hostname===HOME&&!window.DOMTFiles;
@@ -596,6 +598,14 @@ function offerIntro(then=null){
  modal(card,false,'dk-dialog');sound('turn');
  return true;
 }
+// A new season, once and only on the map. The look arrives when the card is closed.
+function offerSeason(){
+ const x=tab==='map'&&$('modal').hidden&&!levelCard(save.highest)?openingDue(save):null;if(!x)return false;
+ afterIntro=()=>{opened(x.month);render()};
+ cardAt=save.highest;
+ modal(seasonCard(x,worldStyle(regionNum(save.highest)-1)),false,'dk-dialog');sound('turn');
+ return true;
+}
 /* ---- The way from one stop to the next. The order lives in stops.mjs. ---- */
 // World complete. It is marked as seen when its button is pressed, so closing the
 // app in the middle shows it once more and nothing else is lost.
@@ -693,13 +703,13 @@ function homeNews(){
 function offerNews(){
  if(offerWorld()||keptPlace.away||cupFirst())return;
  // By way of the map, cards keep the same distance as from level to level.
- if(save.highest>=cardAt+3&&!offerIntro()&&!document.querySelector('.hm-recap')&&!offerFind())offerSafe();
+ if(save.highest>=cardAt+3&&!offerIntro()&&!document.querySelector('.hm-recap')&&!offerSeason()&&!offerFind())offerSafe();
 }
 function navigate(next){
  tab=next;selected=booster=down=null;hints=[];closeModal();render();window.scrollTo(0,0)
 }
 function initialize(){
- init(save);today(save);prepareExtras(save);prepBenefits(save);openPages(save);prepSchedule(save);prepPath(save);prepCocoa(save);prepBring(save);eventNote=[prepEvents(save),vend(save),refundSlips(save)].filter(Boolean).join(' · ');prepPets(save);gemsHad=gemsEarned(save);
+ init(save);today(save);prepareExtras(save);prepBenefits(save);openPages(save);openSeasons(save);giveKeepsakes(save);prepSchedule(save);prepPath(save);prepCocoa(save);prepBring(save);eventNote=[prepEvents(save),vend(save),refundSlips(save)].filter(Boolean).join(' · ');prepPets(save);gemsHad=gemsEarned(save);
  if(save.journey?.status==='playing'){
   if(save.streak>=10&&isOpen(save,'streak')&&!save.stars[save.journey.level])save.journey.superConfetti=true;
   else delete save.journey.superConfetti;
@@ -884,7 +894,7 @@ function renderMap(){
  document.body.classList.toggle('first-days',firstDays(save));
  $('main').innerHTML=homeView(save,creature,{clock:punchClock(save),cup:cupButton(save),tag:weekTag(save),mark:placeMark(save,keptPlace.away,creature)});
  const root=$('main').firstChild;if(!root)return;
- mountMap(root,save,{draw:creature,calm,mate:mapTrail(save)+dressedPip(save,creature),onWorld:w=>{mapPage=w;syncMusic()},
+ mountMap(root,save,{draw:creature,calm,decor:dressMap(root,save),mate:mapTrail(save)+dressedPip(save,creature),onWorld:w=>{mapPage=w;syncMusic()},
   extras:(wall?'<div class="hm-wall">'+wall+'</div>':'')+deskTreasure(prize,floors(save),prize==='tower'?'Paper tower':findGood('treasure',prize)?.name)});
  mapPage=mapNow().world;
  stampClock();
@@ -1565,7 +1575,7 @@ async function attempt(a,b,tool=null){
  const show=deskResult(next)&&!next.concept?spareMoves(next):null;
  // A coin piece that goes off in the show counts like any other.
  const all=[...res.frames,...(show?.frames||[])];
- collectCoins(next,all);collectItems(save,s.tiles,next,all);
+ collectCoins(next,all);if(collectItems(save,s.tiles,next,all).length)giveKeepsakes(save);
  if(show){next.spare={moves:show.moves,bonus:show.bonus};next.score=show.score}
  save[save.mode]=next;
  if(!next.testId&&stats?.move(save.mode,save.mode==='challenge'?'d'+next.day:next.level,s,next,{left:ownMoves(next),stars:next.status==='won'?starsFor(next):0}))sendTotals();
@@ -1710,14 +1720,19 @@ function finalize(weekFiled=false){
   persist();
   if(s.status==='won'){sound('win');if(!deskResult(s))confetti();party=!s.testId}else sound('loss')
  }
- render();showResult();petAfter(save,$('modal'),s.status==='won'&&save.mode!=='trial',charmFound);charmFound=null;tellGoals();if(rankMoment(save,s,{moving:bossMotion()})){sound('goal');buzz([14,32,20])}tellGems();tellEvent();if(party&&bossMotion())celebrate(using(save,'show'))
+ render();showResult();petAfter(save,$('modal'),s.status==='won'&&save.mode!=='trial',charmFound);fitWin($('modal'));charmFound=null;tellRank(s,tellGoals());tellGems();tellEvent();if(party&&bossMotion())celebrate(using(save,'show'))
 }
 // Folded gems are worked out from the save, so news of them is only ever a difference.
 function tellGems(delay=900){
  const now=gemsEarned(save),got=now-gemsHad;gemsHad=now;
  if(got>0&&isOpen(save,'pets'))setTimeout(()=>{gemMoment(got,{moving:bossMotion()});sound('unfold');$('announcer').textContent='Plus '+got+' folded gems'},bossMotion()?delay:0);
 }
-const tellGoals=()=>{if(goalSlip({sound,buzz,motion:bossMotion()}))tellGems(700)};
+const tellGoals=()=>{const shown=goalSlip({sound,buzz,motion:bossMotion()});if(shown)tellGems(700);return shown};
+// One celebration at a time: a new rank waits for the goals, and a player who has moved on is left alone.
+function tellRank(b,wait){
+ const show=()=>{if(!$('modal').hidden&&state()===b&&rankMoment(save,b,{moving:bossMotion()})){sound('goal');buzz([14,32,20])}};
+ wait?setTimeout(show,3400):show();
+}
 function tellEvent(){if(eventNote)toast(eventNote);eventNote=''}
 function confetti(){if(!bossMotion())return;for(let i=0;i<40;i++){let el=document.createElement('span');el.className='confetti';el.style.left=(Math.random()*100)+'vw';el.style.background=['#f0bc59','#e37e76','#71bc9e','#7ba7ce','#a884d4'][i%5];el.style.setProperty('--drift',(Math.random()*120-60)+'px');el.style.animationDelay=(Math.random()*.5)+'s';document.body.appendChild(el);setTimeout(()=>el.remove(),2600)}}
 function renderCompanions(){$('main').innerHTML=staffRoom(save,creature,BOOST,save.equipped===0?dressedPip(save,creature):'',staffDoors(save,creature))}
@@ -1784,7 +1799,7 @@ function showResult(){
  }
  if(campaign&&s.boss!==null){
   const boss=bossFor(s),chapter=page+1;
-  modal(bossWin({boss:{art:bossFigure(boss.sprite,'defeated')},stars,coin:earned,line:finale?'Delivered!':s.level===2000&&s.first?'Leave approved!':hire?bossFigure(s.unlocked,'happy','portrait')+hire.name+(save.companions[s.unlocked]>1?' reaches rank '+save.companions[s.unlocked]+'!':' is hired!'):'World '+chapter+' is complete!',
+  modal(bossWin({boss:{art:bossFigure(boss.sprite,'defeated')},stars,coin:earned,line:finale?s.level===5000?'Last stop!':'Delivered!':s.level===2000&&s.first?'Leave approved!':hire?bossFigure(s.unlocked,'happy','portrait')+hire.name+(save.companions[s.unlocked]>1?' reaches rank '+save.companions[s.unlocked]+'!':' is hired!'):'World '+chapter+' is complete!',
    story:s.first?'':summary,score:caseLine(save,s)+'<div class="sc-beside">'+scoreSlip(s)+(s.first?ballRow(save,had):'')+'</div>',loot:goodies.filter(x=>!hire||!x.startsWith(hire.name)),
    // The world's own page comes next, and Payday starts from there. Nothing here needs choosing.
    payday:null,stamp:null,
@@ -1943,6 +1958,7 @@ document.addEventListener('click',e=>{let b=e.target.closest('[data-action]');if
  switch(a){
   case 'events':navigate('events');break;
   case 'punch':openPunch();break;
+  case 'season':{const i=+b.dataset.id,sheet=seasonSheet(save,i,creature);readSeason(save,i);redrawShop();modal(sheet,true,'se-dialog');sound('turn');break}
   case 'game':if(Object.hasOwn(GAMES,b.dataset.id)){gameId=b.dataset.id;navigate('game')}break;
   case 'showtime':case 'turn-sample':
    theaterId=a==='showtime'?0:Number(b.dataset.id);navigate('showtime');sound('turn');break;
@@ -2408,7 +2424,7 @@ setupCloud();
 if(!openTestLink())render();
 window.addEventListener('hashchange',openTestLink);
 for(const key of ['journey','challenge','replay','trial','bonus','payday',...Object.keys(SHIFTS)]){const b=save[key];if(b&&b.status!=='playing'&&!b.rewarded){save.mode=key;tab='play';finalize();break}}
-if(tab==='map'&&!offerWorld()&&!keptPlace.away&&!offerIntro()&&!document.querySelector('.hm-recap')&&!offerFind()&&iosTab())offerSafe();
+if(tab==='map'&&!offerWorld()&&!keptPlace.away&&!offerIntro()&&!document.querySelector('.hm-recap')&&!offerSeason()&&!offerFind()&&iosTab())offerSafe();
 // After some days away the bookmark is read out once. A tab left open can come back days later too.
 const sayPlace=()=>{if(tab==='map'&&document.querySelector('.bm'))$('announcer').textContent=placeSays(save,keptPlace.away)};
 setTimeout(sayPlace,600);

@@ -16,7 +16,9 @@
 #boardstatus:empty,#boardstatus:not(:empty)~#boardNote,#boardNote:empty{display:none}
 #boardNote{min-width:0;flex:0 1 auto}
 #app .dk #boardNote .board-info{position:relative;display:flex;align-items:center;gap:6px;max-width:100%;min-height:24px;margin:0;padding:0;border:0;background:none;box-shadow:none;color:#fff2d4;font:800 14px/1.25 var(--copy-font);text-align:left}
-#app .dk #boardNote .board-info::after{content:"";position:absolute;inset:-8px -8px -14px}
+/* 44px for a finger: up to the edge of the board, never over its pieces. */
+#app .dk #boardNote .board-info{z-index:1}#app .dk #boardNote .board-info::after{content:"";position:absolute;inset:-16px -8px -14px}
+@media(max-height:620px) and (max-aspect-ratio:1/1){#app .dk #boardNote .board-info::after{top:-8px}}
 #app .dk #boardNote .info-icon{flex:none;margin:0}
 
 @media(max-height:760px) and (max-aspect-ratio:1/1){

@@ -9,10 +9,12 @@ import {lineOf} from './caseweek-story.mjs';
 import {PAGES,pagesFound,foundIn,pagesOpen,pagesRead,pageDay,weekday,backIssues} from './pages.mjs';
 import {isOpen} from './schedule.mjs';
 import {coinArt} from './cashart.mjs';
+import {flat} from './flat.mjs';
 import {icon} from './book.mjs';
 import {pageHead} from './sheets.mjs';
 import {rosette} from './benefits-ui.mjs';
 import {INK,LINE} from './outline.mjs';
+import {seasonShelf} from './season-ui.mjs';
 
 // Stickers on a 32 x 32 sheet. A cut shape is [path, fill]. A wire is [path, color, width].
 // Each is drawn twice, so it carries the same dark line as the pieces.
@@ -135,7 +137,7 @@ export function storyPart(s,draw,day=thisDay()){
 function prizePart(s,v){
  const cell=r=>{
   const p=prizeFor(s,v.t,v.week,r,v.w),got=r<=v.q,big=r===KEEP_RANK||r===GOLD_RANK;
-  return '<li class="'+(got?'got':r===v.q+1?'next':'')+(big?' big':'')+'"><b aria-hidden="true">'+r+'</b><span aria-hidden="true">'+prizeArt(s,v,p)+(p.coins||p.gems?'<em>'+(p.coins||p.gems)+'</em>':'')+'</span><small aria-hidden="true">'+(got?'✓':fmt(needOf(v.t,r)))+'</small><span class="sr-only">Rank '+r+': '+prizeName(p)+(got?', yours':', at '+fmt(needOf(v.t,r))+' '+v.story.many)+'</span></li>';
+  return '<li class="'+(got?'got':r===v.q+1?'next':'')+(big?' big':'')+'"><b aria-hidden="true">'+r+'</b><span aria-hidden="true">'+(p.coins?flat(coinArt()):prizeArt(s,v,p))+(p.coins||p.gems?'<em>'+(p.coins||p.gems)+'</em>':'')+'</span><small aria-hidden="true">'+(got?'✓':fmt(needOf(v.t,r)))+'</small><span class="sr-only">Rank '+r+': '+prizeName(p)+(got?', yours':', at '+fmt(needOf(v.t,r))+' '+v.story.many)+'</span></li>';
  };
  const last=!v.n&&lastWeek(s,v.week*7-3);
  return (v.shape?shapePanel(v.shape,v.q):'')+'<div class="cw-goal"><b class="cw-have">'+fmt(v.n)+(v.done?'':'<i> / '+fmt(v.need)+'</i>')+'</b><span class="cw-row">'+rail(s,v)+'</span><p>'+(v.q>=TOP?'<b>Every rank is yours.</b> ':'')+(v.done?'':'<b>'+many(v.story,v.need-v.n)+' more</b> for '+prizeName(v.prize)+'.')+'</p></div>'+
@@ -178,7 +180,7 @@ export const backButton=s=>backIssues(s).length?'<button data-action="back-issue
 export function backPage(s,draw,day){
  return '<section class="sh-page cw-back">'+pageHead('Back issues',{small:'Weekly stories you have read',back:'storybook',label:'Back to the Storybook'})+
   (backIssues(s,day).map(({story,pages},i)=>'<details class="cw-issue"'+(i?'':' open')+'><summary><span class="cw-art" aria-hidden="true">'+itemArt(story.id)+'</span><span><b>'+story.title+'</b><small>'+(pages===PAGES?'Case closed':pages+' of '+PAGES+' pages')+'</small></span></summary>'+
-   '<p>'+story.intro+'</p><ul class="cw-tale">'+story.lines.slice(0,pages).map((_,k)=>bubble(story,k,draw)).join('')+'</ul>'+(pages<PAGES?'<p class="cw-later">The rest turns up when this story runs again.</p>':'')+'</details>').join('')||'<p class="sh-note">Nothing here yet.</p>')+'</section>';
+   '<p>'+story.intro+'</p><ul class="cw-tale">'+story.lines.slice(0,pages).map((_,k)=>bubble(story,k,draw)).join('')+'</ul>'+(pages<PAGES?'<p class="cw-later">The rest turns up when this story runs again.</p>':'')+'</details>').join('')||'<p class="sh-note">Nothing here yet.</p>')+seasonShelf(s,day)+'</section>';
 }
 
 /* ---- Cards on Home ---- */

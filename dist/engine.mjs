@@ -1,5 +1,5 @@
 import {attachFastener,hitFastener} from './fasteners.mjs';
-import {isMarked,ruleBook,attachMarks,settleMarks,startMarks,swapMarks,hitMarks,riders,landMarks,advanceMarks,stampMarks,slidesIn,markAims,markProgress} from './rulebook.mjs';
+import {isMarked,ruleBook,attachMarks,settleMarks,startMarks,swapMarks,hitMarks,riders,landMarks,advanceMarks,stampMarks,slidesIn,markAims,markProgress,hintBoard} from './rulebook.mjs';
 // Pure deterministic puzzle engine. Browser-independent.
 import {bossPlan,setList} from './curriculum.mjs';
 import {arrange} from './scenes.mjs';
@@ -291,7 +291,7 @@ export function makeLevel(level,variant=0,options={}){
   // Campaign bosses mark their targets. Boards without `aims` keep the older, unmarked strikes. So do the
   // trial deals of the tuning scripts: they fit the plain sheet, and tune-bosses.mjs adds the marks after.
   if(page&&!options.deal)s.aims=[];
-  s.phase=1;s.phaseTurn=0;s.finale=!!(page&&!postgame&&[300,1000,2000,3000,4000].includes(level));
+  s.phase=1;s.phaseTurn=0;s.finale=!!(page&&!postgame&&[300,1000,2000,3000,4000,5000].includes(level));
   if(page?.tactic)s.tactic={...page.tactic};
   s.maxHP=s.bossHP=page?.bossHP||[135,165,195,220,245,325][level/10-1]||150+Math.min(155,Math.floor(level/10)*15);
   if(BOSSES[boss].permit){
@@ -757,7 +757,7 @@ export function phaseRule(s){
    BOSSES[s.boss].kind===2&&!s.finale&&(s.aims?'Hits splash new colors.':'Two pieces change color each strike.'),late!==hazard&&name+' joins the attack.'].filter(Boolean).join(' ')||(s.aims?'Three marks at a time.':'Each strike hits three spaces.');
  }
  if(BOSSES[s.boss]?.rival)return 'Redline locks three tiles along the next diagonal.';
- if(s.finale&&s.level===2000)return 'Frost joins the ribbons and the wind reverses.';
+ if(s.finale&&[2000,5000].includes(s.level))return 'Frost joins the ribbons and the wind reverses.';
  if(s.finale&&[1000,4000].includes(s.level))return 'Frost joins the wax and the wind reverses.';
  return s.finale?'Frost joins the fire and the wind reverses.':[
   'A second wind turns the board sideways.',
@@ -1106,7 +1106,7 @@ export function move(input,a,b,{record=true,booster=null,book=false,measure=fals
     (booster==='cut'&&s.tiles[a]?.cargo&&!s.obstacles[a])||(booster==='prism'&&(!s.tiles[a]||s.tiles[a].c<0))||
     (booster==='cut'&&s.concept?.id==='letters'&&s.concept.spots.some((i,k)=>i===a&&!s.concept.home[k])))return invalid();
  s.events=[];s.changedHazards=[];let set=[],creations=[],pow=false,slid=false,skip=new Set(),initialFX=[];
- if(isMarked(s))startMarks(s);
+ if(isMarked(s))startMarks(s,a,b??a,!!(booster||book));
  else if(s.concept)s.concept.single=false;
  if(book){
   s.foldUsed=true;s.foldKind=kind;delete s.opening;
@@ -1201,6 +1201,7 @@ export function ideas(s,count=4){
  }
  if(s.lesson&&s.followUp!=null&&s.tiles[s.followUp]?.p)return [{a:s.followUp,b:s.followUp}];
  if(s.opening&&(s.turn===0||s.lesson)){const first={a:s.opening.a,b:s.opening.b};if(count<2||s.lesson)return [first];chosen.push(first)}
+ s=hintBoard(s);
  const ranked=[];
  for(const m of legalMoves(s)){let r=move(s,m.a,m.b,{record:false});if(!r.valid)continue;let v=(r.state.score-s.score)*.1+(s.bossHP-r.state.bossHP)*6+(r.state.status==='won'?100000:0);
  for(let j=0;j<s.goals.length;j++)v+=(r.state.goals[j].done-s.goals[j].done)*(s.goals[j].kind==='obstacles'?45:s.goals[j].kind==='concept'?5000:20);

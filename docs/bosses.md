@@ -34,10 +34,10 @@ The rule never changes, so a boss's character is in where he aims. `dist/boss-ai
 The marks make a fight easier for everyone, so each boss gets a little more health and a smaller move budget. These sit in `dist/boss-budgets.mjs` as an addition to the level's own sheet.
 
 ```sh
-node tune-bosses.mjs                    # fits every boss through 4,000
+node tune-bosses.mjs                    # fits every boss of the campaign
 node make-worker.mjs
 node tune-bosses.mjs report             # measures again with other players and updates this page
-LEVELS=10,20,30 node tune-bosses.mjs    # fits only these
+LEVELS=10,20,30 node tune-bosses.mjs    # fits only these. Works with report too
 ```
 
 Run all three again after anything changes a boss level's sheet, its obstacles or what bosses throw. The script plays each boss without marks first and aims for that win rate, so there is no old target to go stale. It keeps every boss between 76% and 86%, and bosses up to level 40 near 86% with about 75% or more for somebody who ignores the marks. `tune-curve.mjs` and the other level scripts go on fitting the plain sheet, without marks. Run them first.
@@ -57,17 +57,18 @@ Everybody plays like the usual player of `sim/measure.mjs`: two extra moves, and
 | Levels 1,001–2,000 | 100 | 78.0% | 79.0% | 91.9% | 66.0% | 25.9 | 2 | 55.0% | 96.7 | 76.9 |
 | Levels 2,001–3,000 | 100 | 76.4% | 78.3% | 93.1% | 63.5% | 29.6 | 7 | 54.7% | 109.3 | 85.5 |
 | Levels 3,001–4,000 | 100 | 76.3% | 78.7% | 94.0% | 63.4% | 30.6 | 11.5 | 55.3% | 111.9 | 86.5 |
-| All | 400 | 77.4% | 79.1% | 93.0% | 65.2% | 27.7 | 2 | 55.0% | 101.3 | 80.0 |
+| Levels 4,001–5,000 | 100 | 76.2% | 77.8% | 92.9% | 62.8% | 30.1 | 3.5 | 54.4% | 110.8 | 86.4 |
+| All | 500 | 77.2% | 78.9% | 93.0% | 64.7% | 28.2 | 2 | 54.9% | 103.2 | 81.3 |
 
 | Aims at | Count | Before | Now | Blocks | Ignores | Gap | Smallest gap | Marks blocked | Seconds before | Seconds |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| color | 40 | 77.7% | 80.3% | 92.8% | 67.8% | 25.0 | 7 | 60.6% | 100.2 | 79.3 |
-| column | 66 | 77.0% | 78.0% | 92.0% | 64.1% | 27.9 | 2 | 62.2% | 100.2 | 81.9 |
-| corners | 53 | 77.8% | 79.3% | 91.6% | 67.0% | 24.6 | 10.5 | 38.8% | 100.6 | 81.6 |
-| diagonal | 120 | 77.8% | 78.9% | 92.3% | 65.5% | 26.8 | 10 | 44.2% | 102.8 | 80.2 |
-| near | 41 | 77.5% | 79.9% | 96.7% | 63.0% | 33.7 | 10 | 72.5% | 98.9 | 75.0 |
-| powers | 40 | 77.6% | 79.8% | 94.6% | 64.9% | 29.7 | 10 | 65.9% | 102.9 | 78.3 |
-| row | 40 | 75.9% | 78.7% | 93.3% | 64.0% | 29.3 | 13 | 62.7% | 102.0 | 81.6 |
+| color | 50 | 77.5% | 79.9% | 93.0% | 66.7% | 26.3 | 7 | 60.5% | 102.1 | 80.7 |
+| column | 83 | 76.5% | 77.9% | 91.9% | 63.9% | 28.1 | 2 | 62.3% | 102.1 | 83.1 |
+| corners | 67 | 77.3% | 79.0% | 91.5% | 66.5% | 25.0 | 10.5 | 38.7% | 103.8 | 83.8 |
+| diagonal | 150 | 77.5% | 78.5% | 92.3% | 64.8% | 27.5 | 9.5 | 44.2% | 104.6 | 81.5 |
+| near | 50 | 77.7% | 79.5% | 96.7% | 62.2% | 34.5 | 10 | 72.2% | 99.9 | 75.9 |
+| powers | 50 | 77.2% | 79.7% | 94.3% | 65.0% | 29.3 | 10 | 66.0% | 103.5 | 78.7 |
+| row | 50 | 76.3% | 78.9% | 93.6% | 64.1% | 29.5 | 13 | 62.4% | 104.3 | 82.7 |
 
-28 of 400 bosses show a gap under 15 points. Two samples of 200 plays differ by about four points through luck alone.
+31 of 500 bosses show a gap under 15 points. Two samples of 200 plays differ by about four points through luck alone.
 <!-- end -->

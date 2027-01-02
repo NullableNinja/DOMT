@@ -130,7 +130,7 @@ for(let level=2251;level<=3000;level++)if(CAMPAIGN[level-1].fastener==='postage'
 console.log('Four rules, their drills and tool interactions passed.');
 
 /* All 1,000 cases. */
-assert.ok([3000,4000].includes(CAMPAIGN_LENGTH));assert.equal(mailPlans.length,1000);
+assert.ok([3000,4000,5000].includes(CAMPAIGN_LENGTH));assert.equal(mailPlans.length,1000);
 // The sheets come from their own table, whatever happens to earlier chapters.
 const alone=[];
 drawMail(alone,SHAPES.slice(0,140),(recipe,shape,moves,amount,colors,extra,seed)=>({recipe,shape,moves,amount,colors,extra,seed}),{});

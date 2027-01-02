@@ -25,7 +25,7 @@ for(const width of [320,393,480]){
 // Every stop has the painted cream road under its middle and both its sides. Needs ImageMagick.
 try{
  const row=(page,y)=>{const out=execFileSync('convert',['art-source/map/map-'+String(page).padStart(3,'0')+'.png','-crop','1024x1+0+'+Math.round(y*15.36),'-depth','8','rgb:-'],{stdio:['ignore','pipe','ignore']});return x=>{const i=Math.round(x*10.24)*3;return out[i]>225&&out[i+1]>205&&out[i+2]>170}};
- for(const page of [1,12,22,30])SLOTS.forEach(([x,y],k)=>{const cream=row(page,y);for(const d of [-5,0,5])assert.ok(cream(x+d),'page '+page+' place '+k+' at '+(x+d))});
+ for(const page of [1,12,22,30,301,302,303,304,305,401,402,403,404,405])SLOTS.forEach(([x,y],k)=>{const cream=row(page,y);for(const d of [-5,0,5])assert.ok(cream(x+d),'page '+page+' place '+k+' at '+(x+d))});
 }catch(e){if(e.code!=='ENOENT')throw e}
 // One number per place, always going up in playing order.
 for(const highest of [1,37,147,2999,3458]){
@@ -60,6 +60,11 @@ for(const highest of [1,37,147,2999,3458]){
 {const pages=Object.fromEntries([1,2,7,31].map(n=>[n,{file:'map-'+n}]));
  assert.equal(pageFor(0,pages).file,'map-1');assert.equal(pageFor(30,pages).file,'map-31');
  assert.ok(['map-1','map-2','map-31'].includes(pageFor(3,pages).file));assert.equal(pageFor(8,pages).file,'map-7');assert.equal(pageFor(12,pages),null);
+ // The Print Shop has its own five, one for each world of a floor. Endless storeys go back to the thirty.
+ {const own=Object.fromEntries([...Array.from({length:30},(_,i)=>i+1),301,302,303,304,305,401].map(n=>[n,n]));
+  for(let w=300;w<400;w++)assert.equal(pageFor(w,own),301+w%5);assert.equal(pageFor(299,own),floorFor(299)+1);
+  if(WORLDS===400)for(const w of [401,404,405,500])assert.equal(pageFor(w,own),floorFor(w)+1);
+  assert.match(lightOf(300),/0deg,#(?!ffffff)[0-9a-f]+,#ffffff/);assert.equal(lightOf(301)+lightOf(304),'');assert.match(lightOf(305),/^linear-gradient\(0deg,#ffffff,/)}
  for(const w of [0,4,5,149,299,999])assert.match(standIn(w),/^--x:[\d.]+%;--y:(0|50|100)%$/);
  // With all thirty floors painted, one never comes back within fifteen and every lap has a new order.
  for(let w=0;w<30;w++)assert.equal(floorFor(w),w);
@@ -95,3 +100,7 @@ for(const highest of [1,37,147,2999,3458]){
  await new Promise(r=>handlers.activate({waitUntil:p=>p.then(r)}));assert.ok(stores['domt-map-'+scope],'the next release keeps the pages');
  assert.doesNotMatch(readFileSync('dist/sw.js','utf8'),/"map-\d+\.webp"/)}
 console.log('Storybook map: places, colour, storeys, painted pages and offline storage passed.');
+// The Night Train: platform, dining car, sleeping car, mail car, cab. They come round for all hundred worlds.
+if(WORLDS>=500){const own=Object.fromEntries([...Array.from({length:30},(_,i)=>i+1),401,402,403,404,405].map(n=>[n,n]));
+ for(let w=400;w<500;w++)assert.equal(pageFor(w,own),401+w%5);assert.equal(pageFor(500,own),floorFor(500)+1);
+ for(const page of [401,402,403,404,405])assert.ok(existsSync('dist/map-'+page+'.webp'))}

@@ -4,10 +4,11 @@ import {bonusInfo} from './bonus.mjs';
 import {paydayInfo,COIN_CAP} from './payday.mjs';
 import {gem} from './art.mjs';
 import {coinArt,tillArt} from './cashart.mjs';
+import {flat} from './flat.mjs';
 const TINT=['#257764','#9d4d15','#a03256','#703f83','#355792','#5d4762'];
 const NAME={bonus:'BONUS',payday:'PAYDAY'},STAMP=50;
 function picture(x){
- if(x.kind==='payday')return '<span class="bs-till">'+tillArt()+'</span>';
+ if(x.kind==='payday')return '<span class="bs-till">'+flat(tillArt())+'</span>';
  const {motif}=bonusInfo(x.id);
  return '<span class="bs-stamp" style="--tint:'+TINT[Math.floor((x.id-1)/5)%6]+'"><span>'+(typeof motif==='string'?gem(0,motif):gem(motif))+'</span></span>';
 }

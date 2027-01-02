@@ -1,3 +1,4 @@
+import {plateGuest} from './train-cast.mjs';
 import {stage} from './theater.mjs';
 import {VOLUMES,REGIONS,BOSSES} from './office.mjs';
 import {CHAPTERS,chaptersDone} from './progress.mjs';
@@ -28,7 +29,7 @@ function leaf(s,i,demo,draw){
  const next=beats.find(([count])=>n<count)?.[0],bound=n===10;
  const title=REGIONS[i].name;
  const scene=i<6?'<div class="story-cut" role="img" aria-label="'+captions[i]+'" style="--x:'+i%2*100+'%;--y:'+Math.floor(i/2)*50+'%"></div>':
-  i<100&&i%5===0?volumeArt(i/5):'<div class="story-scene" style="'+worldStyle(i)+'"><div class="world"></div>'+draw(boss.sprite)+'</div>';
+  i<100&&i%5===0?volumeArt(i/5):'<div class="story-scene" style="'+worldStyle(i)+'"><div class="world"></div>'+draw(boss.sprite)+plateGuest(chapter)+'</div>';
  const paragraphs=beats.filter(([count])=>n>=count).map(([count,key])=>{
   if(key==='face')return '<blockquote>'+draw(boss.sprite)+'<div><b>'+boss.name+'</b>'+passage.face+'</div></blockquote>';
   return '<p class="beat-'+key+'">'+passage[key]+'</p>';
@@ -63,6 +64,6 @@ export function storyScroll(s,demo,draw,shown=lastVolume(s)){
   complete?'<div class="book-end">The End<small>The doors are open. Your desk will be here tomorrow.</small></div>':
   '<div class="book-end"><small>'+(demo?'End of the sample':'The rest is under seal')+'</small>'+(demo?'Read your own story':last===CHAPTERS.length-1?'The ending opens after level '+(CHAPTERS.length*10).toLocaleString('en-US'):'Chapter '+(last+2)+' opens after level '+(last+1)*10)+'</div>';
  return '<section class="story-scroll"><div class="binding-tools"><button class="sh-back" data-action="'+(demo?'showtime':isOpen(s,'hq')?'things':'map')+'" aria-label="'+(demo?'Back to the pop-ups':isOpen(s,'hq')?'Back to My things':'Back to the map')+'"><span aria-hidden="true">‹</span></button>'+(last>=5?'<button class="shelf-toggle" data-action="shelf"><b>Storybook ▾</b><small>'+(1+lastVolume(s))+' volumes</small></button>':'<div><b>'+(demo?'Sample book':'Storybook')+'</b><small>'+(demo?'Sample progress only':last+1+(last?' chapters':' chapter')+' open')+'</small></div>')+'<button class="silk-tab" data-action="bookmark" aria-label="Go to latest chapter">Ch. '+(last+1)+' ↓</button></div>'+volumeBar(s,shown)+
- '<div class="book-scroll"><section class="binding" id="vol-'+shown+'"><div><small>Volume '+(shown+1)+' &nbsp; ✦ &nbsp; '+(from<30?'The Missing Office':from<100?'The Missing Thursday':from<200?'Employee Benefits':from<300?'The Mail Room':'The Print Shop')+'</small><h1>'+VOLUMES[shown]+'</h1></div></section>'+chapters.join('')+ending+
+ '<div class="book-scroll"><section class="binding" id="vol-'+shown+'"><div><small>Volume '+(shown+1)+' &nbsp; ✦ &nbsp; '+(from<30?'The Missing Office':from<100?'The Missing Thursday':from<200?'Employee Benefits':from<300?'The Mail Room':from<400?'The Print Shop':'The Night Train')+'</small><h1>'+VOLUMES[shown]+'</h1></div></section>'+chapters.join('')+ending+
  '<div class="story-foot"><button data-action="showtime">Try the pop-ups</button>'+(demo?'':backButton(s))+'<button data-action="book-start">↑ First page</button>'+(demo?'<button data-action="journal">My storybook</button>':'')+'</div></div></section>';
 }

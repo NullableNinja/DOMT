@@ -40,6 +40,8 @@ Win counts for single levels in the 20-attempt pass are rough. The worst cases w
 
 Fastener boards are allowed 40% because a single short goal cannot be made longer.
 
+Rests and openers are meant to be generous. Do not trim their moves or enlarge their goals because a player with a coworker has moves to spare. `longPage(level).part` names them.
+
 ## Results
 
 100 attempts per level from players that had no part in choosing the deals, 700,000 in all. They won 561,295 (80.2%). Attempts took 18.4 turns on average. Left is the median share of moves left in wins. Close is the share of wins with three or fewer moves left.

@@ -6,6 +6,8 @@ import {benefitsScenes} from './benefits-story.mjs';
 import {mailScenes} from './mail-story.mjs';
 import {pressScenes} from './press-story.mjs';
 import {pressCards,pressShapes} from './press-bonus.mjs';
+import {trainScenes} from './train-story.mjs';
+import {trainCards,trainShapes} from './train-bonus.mjs';
 import {cutouts} from './benefits-levels.mjs';
 import {fitted,withoutAir} from './bonus-early.mjs';
 const cards=[
@@ -195,6 +197,11 @@ for(const [k,scene] of pressScenes.entries()){
  const v=Math.floor(k/5),[motif,tip,recipe,powers,props]=pressCards[(k*3+v)%10];
  const mark=['kite',2,'bomb','row',0,'plane',5,'fan','stamp',1,'crane',3,'col','prism',4][(k*4+v+7*Math.floor(k/15))%15];
  specials.push(['Proof · '+scene.name,scene.name+' '+motif,tip,mark,pressShapes[v][k%5],recipe,24,powers,props,(v+2*k)%6+':'+(10+(k+v)%6)]);
+}
+for(const [k,scene] of trainScenes.entries()){
+ const v=Math.floor(k/5),[motif,tip,recipe,powers,props]=trainCards[(k*3+v)%10];
+ const mark=['row','kite',4,'crane','plane',1,'stamp',3,'bomb',0,'col','fan',5,'prism',2][(k*4+v+7*Math.floor(k/15))%15];
+ specials.push(['Ticket · '+scene.name,scene.name+' '+motif,tip,mark,trainShapes[v][k%5],recipe,24,powers,props,(v+2*k)%6+':'+(10+(k+v)%6)]);
 }
 export const CAMPAIGN_BONUSES=cards.length+specials.length;
 

@@ -47,6 +47,7 @@ function scene(i){
  return {node,html,covers,buttons,rewind:{closest:()=>node,hasAttribute:k=>k==='data-rewind'},note:parts.get('.pt-note')};
 }
 const all=Array.from({length:REGIONS.length},(_,i)=>scene(i));
+// A curtain color may come back a thousand levels later, never sooner.
 const wins=new Set(),volumes=new Set(),props=new Set();
 assert.equal(stage(-1,actor),'');
 assert.equal(stage(REGIONS.length,actor),'');
@@ -55,7 +56,7 @@ assert.equal(playStage({closest:()=>null}),0);
 assert.equal(all[0].buttons[1].puppet.dataset.part,'0');
 assert.equal(all[0].buttons[1].getAttribute('aria-label'),'Lift the stack of papers');
 for(const [i,{node,html,covers,buttons,rewind,note}] of all.entries()){
- if(i%5===0)volumes.add(html.match(/--pt-dye:([^"]+)/)[1]);
+ if(i%5===0)volumes.add(Math.floor(i/100)+html.match(/--pt-dye:([^"]+)/)[1]);
  const poses=new Set();
  for(let r=0;r<3;r++){
   const hit=buttons.find(b=>b.puppet.dataset.part==='0');
@@ -88,7 +89,7 @@ for(const [i,{node,html,covers,buttons,rewind,note}] of all.entries()){
 }
 assert.equal(volumes.size,REGIONS.length/5);
 assert.equal(wins.size,REGIONS.length);
-assert.equal(props.size,REGIONS.length>300?28:20);
+assert.equal(props.size,REGIONS.length>400?37:REGIONS.length>300?28:20);
 // Offscreen pausing must not reset an open flap.
 const {node,buttons,covers}=all[0];
 document.querySelectorAll=()=>[node];

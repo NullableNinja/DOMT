@@ -10,7 +10,7 @@ import {readFileSync} from 'node:fs';
 import {CAMPAIGN,CAMPAIGN_LENGTH,SHAPES,NEW_LAYOUTS,endlessPage} from './dist/level-catalog.mjs';
 import {move,suggest,makeLevel,shuffleBoard,legalMoves,findMatches} from './dist/engine.mjs';
 import {pressRules,walk,litSpaces,wantedType,plateReady} from './dist/pressroom.mjs';
-import {ruleBook,markAims,ruleMarks,markSpoken,markStatus,markWindow,markStrip,pressNudge,validMarks} from './dist/rulebook.mjs';
+import {ruleBook,markAims,ruleMarks,markSpoken,markStatus,markWindow,markStrip,markNudge as pressNudge,validMarks} from './dist/rulebook.mjs';
 import {pressPlans} from './dist/press-budgets.mjs';
 import {futureBoard,conceptHint,conceptStatus,afterConceptMove} from './dist/futures.mjs';
 import {describeGoals,scenarioName} from './dist/objectives.mjs';
@@ -23,6 +23,7 @@ import {bonusBoard,bonusInfo,CAMPAIGN_BONUSES} from './dist/bonus.mjs';
 import {fileBonus} from './dist/album.mjs';
 import {SCENES,ACTS} from './dist/redline-story.mjs';
 import {stage,observeStages} from './dist/theater.mjs';
+import {devil} from './dist/press-scenes.mjs';
 import {storyScroll} from './dist/folio.mjs';
 const ids=Object.keys(pressRules),key=x=>JSON.stringify(x);
 assert.deepEqual(ids,['roller','headline','lantern','plate']);
@@ -55,7 +56,7 @@ const ready=pressPlans.every(row=>!row.endsWith(' -'));
   console.log(JSON.stringify({length:CAMPAIGN_LENGTH,shapes:SHAPES.length,chapters:CHAPTERS.length,volumes:VOLUMES.length,bonuses:CAMPAIGN_BONUSES,scenes:SCENES.length,hash:h.digest('hex'),finale:makeLevel(4000).finale}));`],{cwd:new URL('.',import.meta.url),encoding:'utf8'}));
  assert.equal(out.hash,open);
  if(!ready)assert.deepEqual({...out,hash:0},{length:3000,shapes:140,chapters:300,volumes:60,bonuses:300,scenes:116,hash:0,finale:false});
- else assert.equal(out.length,4000);
+ else assert.ok(out.length>=4000);
 }
 console.log('Cases 1,001–3,000 match the release. The volume is '+(ready?'open.':'closed to players.'));
 
@@ -113,6 +114,10 @@ for(const level of own('roller',8)){
  assert.ok(right>20&&wrong>20,'The size of a match has to matter');
 }
 
+/* Every pose Smudge can take in the pop-ups is a place on her sheet. */
+{const css=readFileSync(new URL('./dist/theater.css',import.meta.url),'utf8'),seen=new Set();
+ for(let i=0;i<20;i++){const pose=devil(i).match(/pt-smudge (\w+)/)[1];seen.add(pose);assert.ok(css.includes('.pt-smudge.'+pose+'{--pose:'),pose)}
+ assert.equal(seen.size,4);assert.ok(css.includes('url(smudge.webp)'))}
 /* Lantern: Smudge only moves when the light is touched, and never further away. */
 {
  let still=0,walks=0;
@@ -151,7 +156,7 @@ for(const level of own('roller',8)){
 console.log('Four rules, their drills and tool interactions passed.');
 
 /* Every case in the plan, calibrated or not, can be dealt, saved and won. */
-assert.equal(CAMPAIGN_LENGTH,4000);assert.equal(pressPlans.length,1000);assert.equal(SHAPES.length,160);
+assert.ok(CAMPAIGN_LENGTH>=4000);assert.equal(pressPlans.length,1000);assert.equal(SHAPES.length,CAMPAIGN_LENGTH/50+80);
 const mix=c=>[c.recipe,c.shape,c.extra].join('/'),before=new Set(CAMPAIGN.slice(0,3000).map(mix));
 for(let k=3000;k<4000;k++){assert.ok(!before.has(mix(CAMPAIGN[k])),'A sheet, job and extra come back at '+(k+1));before.add(mix(CAMPAIGN[k]))}
 for(let k=3000;k<4000;k+=10)for(const f of ['shape','recipe'])assert.equal(new Set(CAMPAIGN.slice(k,k+10).map(c=>c[f])).size,10,'Repeated '+f+' at '+(k+1));
@@ -251,10 +256,10 @@ for(const level of [3001,3010,3030,3251,3501,3751,3999,4000]){
 console.log('Tampered boards are refused. Endless boards already in play finish unchanged, with level, stars and coins kept.');
 
 /* The story: 20 volumes, 100 chapters, 30 reviews and 100 bonus cases. */
-assert.equal(CHAPTERS.length,400);assert.equal(REGIONS.length,400);assert.equal(VOLUMES.length,80);
-assert.equal(new Set(REGIONS.map(r=>r.name)).size,400,'A chapter title repeats');
-assert.equal(new Set(VOLUMES).size,80,'A volume title repeats');
-const lines=CHAPTERS.slice(300).flatMap((c,k)=>[c.intro,c.third,c.sixth,c.face,c.end].map(text=>[text,301+k]));
+assert.equal(CHAPTERS.length,CAMPAIGN_LENGTH/10);assert.equal(REGIONS.length,CAMPAIGN_LENGTH/10);assert.equal(VOLUMES.length,CAMPAIGN_LENGTH/50);
+assert.equal(new Set(REGIONS.map(r=>r.name)).size,CAMPAIGN_LENGTH/10,'A chapter title repeats');
+assert.equal(new Set(VOLUMES).size,CAMPAIGN_LENGTH/50,'A volume title repeats');
+const lines=CHAPTERS.slice(300,400).flatMap((c,k)=>[c.intro,c.third,c.sixth,c.face,c.end].map(text=>[text,301+k]));
 assert.equal(new Set(lines.map(x=>x[0])).size,500,'A line repeats');
 for(const [text,chapter] of lines){
  assert.ok(text.length>=12&&text.length<=190,chapter+': '+text);
@@ -266,7 +271,7 @@ for(let c=301;c<=400;c++){
  if(boss.rival)assert.ok(SCENES.some(x=>x.level===level&&boss.title.endsWith('Review '+x.title.match(/\d+/)[0])),'No review at '+level);
 }
 assert.ok(makeLevel(4000).finale&&!makeLevel(3990).finale);assert.match(CHAPTERS[399].end,/Case 4,000 filed/);
-const reviews=SCENES.filter(x=>x.level>3000&&x.act===4);
+const reviews=SCENES.filter(x=>x.level>3000&&x.level<=4000&&x.act===4);
 assert.equal(reviews.length,30);assert.equal(ACTS[4],'The column');
 globalThis.document={createElement(){return {setAttribute(){}}}};
 const seen=new Set();
@@ -274,8 +279,8 @@ for(let i=300;i<400;i++){
  const html=stage(i,()=>'');
  assert.ok(html.includes(REGIONS[i].name));assert.doesNotMatch(html,/undefined|NaN/);seen.add(html.match(/--pt-dye:([^"]+)/)[1]);
 }
-assert.equal(seen.size,20);assert.equal(stage(400,()=>''),'');
-assert.equal(CAMPAIGN_BONUSES,400);
+assert.equal(seen.size,20);assert.equal(stage(CAMPAIGN_LENGTH/10,()=>''),'');
+assert.ok(CAMPAIGN_BONUSES>=400);
 const names=new Set(),save=init({highest:4001,stars:Object.fromEntries(Array.from({length:4000},(_,i)=>[i+1,1])),mode:'bonus',coins:0,stamps:{},boosts:{cut:0,cross:0,prism:0},companions:{0:1},equipped:0,settings:{theme:'dark',musicVolume:40,soundVolume:72}});
 today(save);
 for(let c=1;c<=400;c++){

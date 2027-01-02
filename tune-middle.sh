@@ -21,7 +21,7 @@ step 3-moves env STREAM=88001 RUNS=${REFIT:-300} node tune-curve.mjs refit $(seq
 step 4-bosses env LEVELS=$bosses node tune-bosses.mjs
 step 5-judge node balance-test.mjs ${PLAYS:-200} "$TUNE_DIR/judge.json" 301 1000
 step 6-report node curve-report.mjs "$TUNE_DIR/judge.json"
-step 7-bosses node tune-bosses.mjs report
+step 7-bosses env LEVELS=$bosses node tune-bosses.mjs report
 node make-worker.mjs
 export TZ=America/Chicago
 node curve-test.mjs

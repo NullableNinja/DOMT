@@ -34,7 +34,7 @@ const assertSettled=(s)=>{
 };
 const shapes=new Set(),recipes=new Set(),goals=new Set(),hazards=new Set(),spent=[],left=[],fights=[];
 let second=0,warned=0;
-assert.ok([3000,4000].includes(CAMPAIGN_LENGTH));
+assert.ok([3000,4000,5000].includes(CAMPAIGN_LENGTH));
 const from=+process.env.FIRST||1,to=+process.env.LAST||CAMPAIGN_LENGTH;
 for(let level=from;level<=to;level++){
  let s=makeLevel(level),plan=recipeForLevel(level);
