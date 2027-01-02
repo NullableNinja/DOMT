@@ -8,7 +8,9 @@ import {weekOf} from './events.mjs';
 import {toughKind} from './tough.mjs';
 import {STORIES} from './caseweek-story.mjs';
 import {shapeOf,shapeKeep,HATCHED} from './caseshape.mjs';
-import {FIRST_WEEK,RANKS,TOP,MOST,rankPrize,STORY_RANK,KEEP_RANK,GOLD_RANK,KEEP_COINS,EARLY_COINS,ROSE_COINS as NO_ROSE,KEEPSAKES,SOURCES,sourceAt,sourceOf,needOf,ranksAt,fromOld,keepId,spotsIn} from './caseladder.mjs';
+import {FIRST_WEEK,RANKS,TOP,MOST,rankPrize,rankOf,domeId,STORY_RANK,KEEP_RANK,GOLD_RANK,KEEP_COINS,EARLY_COINS,ROSE_COINS as NO_ROSE,KEEPSAKES,SOURCES,sourceAt,sourceOf,needOf,fromOld,keepId,spotsIn} from './caseladder.mjs';
+import {timesAt,timesFor,extraOf,MOST_TIMES} from './times.mjs';
+import {placeOf,mondayCoins} from './race.mjs';
 
 const localDay=(d=new Date())=>Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000;
 export const thisWeek=(day=localDay())=>weekOf(day);
@@ -29,8 +31,10 @@ export const prizeName=p=>p.coins?p.coins+' coins':p.tool?'1 '+TOOL[p.tool]:p.ge
 export const isTough=level=>!!toughKind(level);
 export const worth=b=>isTough(b.level)?2:1;
 
-// save.benefits.case = {weeks:{week:{n, p, r?, t?, k?, q?}}, roses, news}
+// save.benefits.case = {weeks:{week:{n, p, r?, t?, k?, q?, m?, e?}}, roses, news}
 // t: where the item came from that week, k: items found, q: ranks reached and paid, r: rosette paid.
+// m: how many of k came from winning in a row, left out while there are none. e: the place in the race when
+// the week was over. Once it is there, Monday's prize is paid.
 // n and p are the items and steps of a week from before the ladder, and 0 after it. A week that
 // was under way when the ladder arrived has both. Everything else is worked out from these, so a
 // month or a season can add up its weeks without a new field.
@@ -43,15 +47,15 @@ const ROSE_RANK=RANKS.findIndex(x=>x[1].rose)+1;
 export function validCase(b){
  const c=b.case;
  return c===undefined||plain(c)&&Object.keys(c).every(k=>['weeks','roses','news'].includes(k))&&int(c.roses,63)&&(c.news===undefined||int(c.news,7))&&
-  plain(c.weeks)&&Object.entries(c.weeks).every(([k,w])=>/^(0|[1-9][0-9]{0,5})$/.test(k)&&plain(w)&&Object.keys(w).every(k=>'nprtkq'.includes(k))&&
+  plain(c.weeks)&&Object.entries(c.weeks).every(([k,w])=>/^(0|[1-9][0-9]{0,5})$/.test(k)&&plain(w)&&Object.keys(w).every(k=>'nprtkqme'.includes(k))&&
    int(w.n,1e6)&&int(w.p,STEPS.length)&&(!w.p||w.n>=STEPS[w.p-1][0])&&
-   (isNew(w)?int(w.t,SOURCES.length-1)&&int(w.k,1e7)&&int(w.q,MOST)&&w.k>=w.q:w.t===undefined&&w.k===undefined)&&
+   (isNew(w)?int(w.t,SOURCES.length-1)&&int(w.k,1e7)&&int(w.q,MOST)&&w.k>=w.q&&(w.m===undefined||int(w.m,w.k)&&w.m>0)&&(w.e===undefined||int(w.e,20)&&w.e>0):['t','k','m','e'].every(x=>w[x]===undefined))&&
    (w.r===undefined||(w.p===STEPS.length||w.q>=ROSE_RANK)&&int(w.r,5)&&!!(c.roses&2**w.r)));
 }
 export function keepsCase(a,b){
  if(!a.case)return true;
  const now=b.case;
- return !!now&&(a.case.roses&now.roses)===a.case.roses&&Object.entries(a.case.weeks).every(([k,w])=>now.weeks[k]?.n>=w.n&&now.weeks[k].p>=w.p&&(!isNew(w)||now.weeks[k].k>=w.k&&now.weeks[k].q>=w.q));
+ return !!now&&(a.case.roses&now.roses)===a.case.roses&&Object.entries(a.case.weeks).every(([k,w])=>now.weeks[k]?.n>=w.n&&now.weeks[k].p>=w.p&&(!isNew(w)||now.weeks[k].k>=w.k&&now.weeks[k].q>=w.q&&(now.weeks[k].m||0)>=(w.m||0)&&(!w.e||!!now.weeks[k].e)));
 }
 const shredRose=(b,i)=>Object.entries(b.shreds).some(([k,n])=>+k%6===i&&n>=24);
 export const hasRose=(b,i)=>shredRose(b,i)||!!(b.case?.roses&2**i);
@@ -62,14 +66,15 @@ export const nextRose=(b,week=thisWeek())=>{for(let k=0;k<6;k++){const i=(week+k
 const owned=(s,id)=>!!s.rewards?.treasures?.[id];
 export function prizeFor(s,t,week,r,w={}){
  const p=rankPrize(r);
- if(p.keep){const gold=p.keep===2,id=shapeKeep(week,gold)||keepId(t,gold);return owned(s,id)&&!(w.q>=r)?{coins:KEEP_COINS}:{...p,id}}
+ if(p.keep){const gold=p.keep===2,id=p.keep===3?domeId(t):shapeKeep(week,gold)||keepId(t,gold);return owned(s,id)&&!(w.q>=r)?{coins:KEEP_COINS}:{...p,id}}
  if(p.rose)return w.r===undefined&&nextRose(s.benefits,week)<0||w.p>=STEPS.length?{coins:NO_ROSE}:p;
  return p.gems&&!isOpen(s,'pets')?{coins:EARLY_COINS}:p;
 }
 // Each rank is paid once, the moment it is reached.
 function pay(s,week,w){
  const out=[];
- while(w.q<MOST&&w.k>=needOf(w.t,w.q+1)){
+ const reached=rankOf(w.t,w.k,w.k-(w.m||0));
+ while(w.q<reached){
   const r=w.q+1,prize=prizeFor(s,w.t,week,r,w);w.q=r;
   give(s,week,w,prize);out.push({...prize,rank:r});
  }
@@ -89,6 +94,15 @@ function payOld(s,week,w){
   give(s,week,w,prize);
  }
 }
+// The week is over: its place is written down, and everybody who found something gets coins for how far they
+// came. Said once by weekOver.
+let over=null;
+function closeWeek(s,week,w){
+ if(w.e||!w.k)return;
+ w.e=placeOf(s,week,w.t);const coins=mondayCoins(w.q);s.coins+=coins;
+ if(!over||over.week<week)over={week,place:w.e,coins};
+}
+export const weekOver=()=>{const x=over;over=null;return x};
 // Runs at startup. The first time, the Shredder pays out everything on its current shelf
 // to anyone who had started it, so nobody is left with half a prize.
 export function prepCase(s,period,day=localDay()){
@@ -107,7 +121,7 @@ export function prepCase(s,period,day=localDay()){
  }
  // Steps are paid as they are reached. This covers a week that closed before it could be.
  const now=thisWeek(day);
- for(const [k,w] of Object.entries(b.case.weeks))if(!isNew(w))payOld(s,+k,w);else if(+k<now)pay(s,+k,w);
+ for(const [k,w] of Object.entries(b.case.weeks))if(!isNew(w))payOld(s,+k,w);else if(+k<now){pay(s,+k,w);closeWeek(s,+k,w)}
  // Half way through an older week: what was found becomes the same share of the new ladder. Ranks
  // it has already passed were paid as steps, so they are not paid again.
  const w=b.case.weeks[now];
@@ -134,7 +148,9 @@ export const caseView=(s,day=localDay())=>{
 export const counting=s=>['journey','replay'].includes(s.mode)&&!!s.benefits?.case&&isOpen(s,'shredder');
 // What this board found this week. A board left open over Sunday night carries last week's count,
 // and that must not be shown as this week's.
-export const foundHere=(s,b,day=localDay())=>Math.min(b.clues||0,Math.floor(caseView(s,day).n/worth(b)));
+export const foundHere=(s,b,day=localDay())=>{const t=caseView(s,day).t,n=caseView(s,day).n,x=worth(b);return b.times?Math.min(b.clues||0,n):Math.min(b.clues||0,Math.floor(n/x))};
+// All that a board brought, with what the row of wins made of it.
+const broughtBy=(b,t,n)=>n*worth(b)+(b.times?extraOf(t,n,worth(b),b.times):0);
 // Counts what a move did, straight away, so a loss or a closed tab keeps it. `tiles` is the board
 // before the move. Each frame learns where its items came out and the running total for the
 // counter. Returns the prizes just paid.
@@ -152,14 +168,25 @@ export function collectItems(s,tiles,b,frames,day=localDay()){
  w.k=Math.min(1e7,w.k+got*worth(b));
  return pay(s,week,w);
 }
+// A new level is won, and this is what the wins before it make of its items. `row` is the count that stood on Play.
+// The board remembers the factor, so that every sheet can say it. Returns the prizes just paid.
+export function timesItems(s,b,row,day=localDay()){
+ if(s.mode!=='journey'||!counting(s)||b.custom||b.times)return [];
+ const n=foundHere(s,b,day),week=thisWeek(day);if(!n||timesAt(row)<2)return [];
+ const w=weekIn(s,day),{all,extra}=timesFor(w.t,n,worth(b),timesAt(row));if(!extra)return [];
+ // What an open board found before Sunday night belongs to last week.
+ b.clues=n;b.times=Math.min(MOST_TIMES,all);
+ const k=Math.min(1e7,w.k+extra);if(k>w.k)w.m=(w.m||0)+k-w.k;w.k=k;
+ return pay(s,week,w);
+}
 // What one finished board added, for its win or loss sheet. Null when it found nothing.
 export function caseReceipt(s,b,day=localDay()){
  if(!counting(s)||!foundHere(s,b,day))return null;
- const v=caseView(s,day),found=foundHere(s,b,day)*worth(b),before=Math.max(0,v.n-found),was=Math.min(v.q,ranksAt(v.t,before));
- return {...v,before,found,double:worth(b)===2,was,ranks:Array.from({length:v.q-was},(_,i)=>was+1+i)};
+ const v=caseView(s,day),here=foundHere(s,b,day),found=broughtBy(b,v.t,here),before=Math.max(0,v.n-found),bare=v.n-(v.w.m||0),was=Math.min(v.q,rankOf(v.t,before,Math.max(0,bare-here*worth(b))));
+ return {...v,before,found,here,times:b.times||1,double:!b.times&&worth(b)===2,was,ranks:Array.from({length:v.q-was},(_,i)=>was+1+i)};
 }
 // The week before this one, for one line on Monday. Everything it reached was paid as it came.
 export function lastWeek(s,day=localDay()){
  const week=thisWeek(day)-1,w=s.benefits?.case?.weeks[week];
- return w&&isNew(w)&&w.q?{story:storyAt(week),q:w.q,n:w.k}:null;
+ return w&&isNew(w)&&w.k?{week,story:storyAt(week),q:w.q,n:w.k,...(w.e?{place:w.e,coins:mondayCoins(w.q)}:{})}:null;
 }

@@ -36,9 +36,18 @@ export const RANKS=[
 export const TOP=RANKS.length;
 // The week of Monday 4 January 2027, where the stories and the shapes start counting.
 export const FIRST_WEEK=2975;
-// After the last rank there is always one more: coins for every eight boards, until Sunday night.
-export const MORE={boards:8,coins:60},MOST=999;
-export const rankPrize=r=>r>TOP?{coins:MORE.coins}:RANKS[r-1][1];
+// Above it, for those who win many levels in a row (times.mjs): coins and one more decoration, never gems.
+export const PLUS=[
+ [160,{coins:60}],[178,{coins:80}],[200,{coins:80}],[226,{keep:3}],[240,{coins:80}],[270,{coins:100}],
+ [305,{coins:100}],[345,{coins:120}],[390,{coins:100}],[440,{coins:120}],[500,{coins:150}],[580,{coins:200}]
+];
+export const LAST_RANK=TOP+PLUS.length;
+// And after that there is always one more, until Sunday night.
+export const MORE={boards:60,coins:60},MOST=999;
+export const rankPrize=r=>r>LAST_RANK?{coins:MORE.coins}:r>TOP?PLUS[r-TOP-1][1]:RANKS[r-1][1];
+// Before there were rows, every eight boards after rank 24 brought a rank. Whoever plays that much without
+// any row still gets each of them at the same time as before: see rankOf.
+const OLD=8;
 // The story is complete here. The two weekly gem prizes promised in the gem list sit at ranks 5 and 8.
 export const STORY_RANK=8,KEEP_RANK=10,GOLD_RANK=20;
 // What a rank pays instead when its keepsake or the rosettes are already owned.
@@ -46,12 +55,15 @@ export const KEEP_COINS=200,ROSE_COINS=150;
 // Gems are counted from the start, but a player meets them with the pets. Until then the rank pays
 // coins as well, so no prize has a name nobody knows.
 export const EARLY_COINS=50;
-const NEED=SOURCES.map(x=>{let last=0;return RANKS.map(([levels])=>last=Math.max(last+1,nice(levels*x.rate)))});
+const NEED=SOURCES.map(x=>{let last=0;return [...RANKS,...PLUS].map(([levels])=>last=Math.max(last+1,nice(levels*x.rate)))});
 // Round numbers once they are large enough for it not to matter.
 function nice(n){const step=n<40?1:n<150?5:10;return Math.max(1,Math.round(n/step)*step)}
 // Items needed for rank r, from 1.
-export const needOf=(t,r)=>{const x=SOURCES[t]?t:0;return r>TOP?NEED[x][TOP-1]+(r-TOP)*nice(MORE.boards*SOURCES[x].rate):NEED[x][r-1]};
-export const ranksAt=(t,n)=>n<needOf(t,TOP)?NEED[SOURCES[t]?t:0].filter(x=>n>=x).length:Math.min(MOST,TOP+Math.floor((n-needOf(t,TOP))/(needOf(t,TOP+1)-needOf(t,TOP))));
+const row=t=>SOURCES[t]?t:0;
+export const needOf=(t,r)=>{const x=row(t);return r>LAST_RANK?NEED[x][LAST_RANK-1]+(r-LAST_RANK)*nice(MORE.boards*SOURCES[x].rate):NEED[x][r-1]};
+export const ranksAt=(t,n)=>n<needOf(t,LAST_RANK)?NEED[row(t)].filter(x=>n>=x).length:Math.min(MOST,LAST_RANK+Math.floor((n-needOf(t,LAST_RANK))/(needOf(t,LAST_RANK+1)-needOf(t,LAST_RANK))));
+// The rank for n items when `bare` of them were found without any help from a row.
+export const rankOf=(t,n,bare=n)=>{const top=needOf(t,TOP);return Math.max(ranksAt(t,n),bare<top?0:Math.min(MOST,TOP+Math.floor((bare-top)/nice(OLD*SOURCES[row(t)].rate))))};
 // The items an older week is worth here: it gave about three a level.
 export const fromOld=(t,n)=>{const r=RANKS.filter(([levels])=>n/3>=levels).length,part=Math.ceil(n/30*needOf(t,STORY_RANK));return {q:r,k:Math.max(r?needOf(t,r):0,Math.min(part,needOf(t,r+1)-1))}};
 // Gems in ranks that came after the first two promised prizes.
@@ -67,6 +79,8 @@ export function spotsIn(t,tiles,f){
 }
 // Can the week's items be found on this board? A power can be folded anywhere. Obstacles and colors are there or not.
 export const canFind=(t,b)=>{const x=sourceAt(t);return x.broken?b.obstacles.some(Boolean):x.c===undefined||b.tiles.some(y=>y&&!y.cargo&&!y.pulp&&y.c===x.c)};
-// The two keepsakes of a source, as ids in the shop's treasure list.
+// The keepsakes of a source, as ids in the shop's treasure list.
 export const keepId=(t,gold)=>'k-'+sourceAt(t).keep[0]+(gold?'-gold':'');
-export const KEEPSAKES=SOURCES.flatMap(({keep:[id,name,note]})=>[{id:'k-'+id,name,note},{id:'k-'+id+'-gold',name:'Golden '+name[0].toLowerCase()+name.slice(1),note}]);
+// The third one, high up on the ladder: the golden one under a glass dome.
+export const domeId=t=>'k-'+sourceAt(t).keep[0]+'-dome';
+export const KEEPSAKES=SOURCES.flatMap(({keep:[id,name,note]})=>[{id:'k-'+id,name,note},{id:'k-'+id+'-gold',name:'Golden '+name[0].toLowerCase()+name.slice(1),note},{id:'k-'+id+'-dome',name:name+' under glass',note:'Please look with your eyes.'}]);

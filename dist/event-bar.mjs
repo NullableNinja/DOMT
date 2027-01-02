@@ -6,11 +6,12 @@ const pct=(n,goal)=>Math.max(0,Math.min(100,100*n/Math.max(1,goal))).toFixed(1);
 const fmt=n=>n.toLocaleString('en-US');
 const CLOCK='<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="#fff2d4" stroke="currentColor" stroke-width="2"/><path d="M8 4.600V8l2.300 1.700" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round"/></svg>';
 // color: [frame, its edge]. item, prize: pictures. amount: "x1", or "50" for coins. plus: just found, on the small one.
+// tag: a small mark on the item, such as what it is multiplied with.
 // was: where the fill starts from. time: null where there is no room for it.
-export function eventBar({color,item,n,goal,prize,amount='',time='',label,small=false,was=n,plus=0,full=false,attrs=''}){
+export function eventBar({color,item,n,goal,prize,amount='',time='',label,small=false,was=n,plus=0,tag:mark='',full=false,attrs=''}){
  const tag=small?'span':'button';
  return '<'+tag+' class="wb'+(small?' small':'')+(full?' full':'')+'" '+(small?'role="img" ':'')+attrs+' style="--wb:'+color[0]+';--wbd:'+color[1]+'" aria-label="'+label+'">'+
-  '<span class="wb-item" aria-hidden="true">'+item+(plus?'<em>+'+fmt(plus)+'</em>':'')+'</span>'+
+  '<span class="wb-item" aria-hidden="true">'+item+(plus?'<em>+'+fmt(plus)+'</em>':'')+mark+'</span>'+
   '<span class="wb-trough cw-rail" aria-hidden="true"><i style="--was:'+pct(was,goal)+'%;--now:'+pct(n,goal)+'%"></i><b>'+(full?'Done':fmt(n)+'/'+fmt(goal))+'</b></span>'+
   (prize?'<span class="wb-prize" aria-hidden="true">'+prize+(amount?'<em>'+amount+'</em>':'')+'</span>':'')+
   (time?'<span class="wb-time" aria-hidden="true">'+CLOCK+time+'</span>':'')+'</'+tag+'>';
@@ -27,8 +28,9 @@ export function timeLeft(end,now=new Date()){
 const FILL=520,FLY=460;
 // steps: what the bar showed and shows now, one entry for each prize on the way: {from, to, goal, prize, amount}.
 // Each but the last ends full. Whatever happens, the bar ends as it was drawn.
+// gain: {found, tag, total} when what was found is multiplied first: the number jumps before the bar fills.
 // It stands at the old count from the start, and `start` is called when the way is clear.
-export function playBar(root,steps,{item,from=()=>null,start=f=>f(),moving=true,sound=()=>{},tick=()=>{},buzz=()=>{}}={}){
+export function playBar(root,steps,{item,from=()=>null,start=f=>f(),moving=true,sound=()=>{},tick=()=>{},buzz=()=>{},gain=null}={}){
  const el=root.querySelector('.wb:not(.small)');if(!el||!steps.length)return;
  const fill=el.querySelector('.wb-trough i'),text=el.querySelector('.wb-trough b'),slot=el.querySelector('.wb-prize'),left=el.querySelector('.wb-item'),end={now:fill.style.getPropertyValue('--now'),text:text.textContent,prize:slot?.innerHTML};
  if(!moving||!el.animate)return;
@@ -45,6 +47,7 @@ export function playBar(root,steps,{item,from=()=>null,start=f=>f(),moving=true,
   at(t+k*60+FLY,()=>{left.animate([{transform:'scale(1.16)'},{transform:'none'}],{duration:170,easing:'ease-out'});tick(k/many)});
  }
  t+=a?.width?FLY+40:0;
+ if(gain)t=multiply(el,gain,t,at,{sound,buzz,tick});
  steps.forEach((s,k)=>{
   const last=k===steps.length-1,ms=Math.max(240,Math.round(FILL/Math.sqrt(steps.length)));
   at(t,()=>{if(k)show(s);fill.style.setProperty('--now',pct(s.to,s.goal)+'%');
@@ -60,4 +63,15 @@ export function playBar(root,steps,{item,from=()=>null,start=f=>f(),moving=true,
  });
  at(t,()=>{fill.style.setProperty('--now',end.now);text.textContent=end.text;if(slot&&end.prize!==undefined&&slot.innerHTML!==end.prize)slot.innerHTML=end.prize});
  });
+}
+// "+50", a tag lands beside it, and it is "+150". Short, and gone before the bar is full.
+const COUNT=300,HOLD=420;
+function multiply(el,{found,tag,total},t,at,{sound,buzz,tick}){
+ let n,mark;
+ at(t,()=>{el.insertAdjacentHTML('beforeend','<span class="wb-gain" aria-hidden="true"><b>+'+fmt(found)+'</b></span>');n=el.querySelector('.wb-gain');n.animate([{transform:'translateY(12px) scale(.5)',opacity:0},{transform:'none',opacity:1}],{duration:160,easing:'ease-out'})});
+ at(t+260,()=>{n.insertAdjacentHTML('beforeend',tag);mark=n.lastElementChild;mark.animate([{transform:'scale(2.6) rotate(-16deg)',opacity:0},{transform:'scale(.92) rotate(3deg)',opacity:1,offset:.6},{transform:'none'}],{duration:240,easing:'ease-out'});sound('stamp');buzz(16)});
+ const from=t+520;for(let j=1;j<=8;j++)at(from+COUNT*j/8,()=>{n.firstElementChild.textContent='+'+fmt(Math.round(found+(total-found)*j/8));tick(j/8)});
+ at(from+COUNT,()=>n.firstElementChild.animate([{transform:'scale(1.3)'},{transform:'none'}],{duration:200,easing:'ease-out'}));
+ at(from+COUNT+HOLD,()=>{const x=n.animate([{opacity:1},{transform:'translateY(14px) scale(.7)',opacity:0}],{duration:200,fill:'forwards'});x.onfinish=x.oncancel=()=>n.remove()});
+ return from+COUNT+HOLD-120;
 }

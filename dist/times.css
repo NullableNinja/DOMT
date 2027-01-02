@@ -1,0 +1,35 @@
+/* Wins in a row multiply the weekly items, and the week's race. times-ui.mjs and race-ui.mjs. */
+.tm-tag{display:inline-block;padding:4px 7px 2px;border-radius:5px;background:#ffc531;color:#2e1d2f;font:800 17px/1 var(--title-font);font-style:normal;white-space:nowrap;box-shadow:0 2px 0 #b97d0c}
+.tm-tag.t3{background:#f0662a;color:#2e1d2f;box-shadow:0 2px 0 #9c3610}.tm-tag.t5{background:#c9235c;color:#fff8ea;box-shadow:0 2px 0 #7a1038}
+/* On the bar it stands where the small one says how many were found. */
+.wb .wb-item .tm-tag{position:absolute;left:58%;bottom:-5px;min-width:0;translate:-50% 0;rotate:-5deg;z-index:2}
+#app .ev .cw-card :is(.tm,.rc) h4{margin:0;font:800 20px/1.1 var(--title-font);color:var(--dye)}
+.tm{display:grid;gap:8px;padding:12px 12px 11px;border-radius:12px;background:#35273d;color:#fff8ea}
+#app .ev .cw-card .tm h4{color:#fff8ea}
+#app .ev .cw-card .tm>p{margin:0;color:#fff8ea;font-size:16px;line-height:1.3}
+#app .tm-row{position:relative;display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0;padding:8px 2px 4px;list-style:none}
+.tm-row::before{content:"";position:absolute;left:10px;right:10px;top:50%;height:3px;border-radius:2px;background:#7d6a88}
+#app .tm-row li{position:relative;flex:1 1 0;display:grid;justify-items:center;align-content:center;gap:3px;width:auto;height:62px;min-width:0;aspect-ratio:auto;padding:6px 2px 4px;border-radius:7px;background:#efe0bd;color:#2e1d2f;box-shadow:0 3px 0 #a48c5f}
+.tm-row b{font:800 25px/1 var(--title-font)}.tm-row small{font:800 14px/1 var(--copy-font);white-space:nowrap}
+#app .tm-row .past{background:#bfe3c8;box-shadow:0 3px 0 #5f9470}
+#app .tm-row .on{flex:1.55 1 0;height:92px;background:#ffc531;box-shadow:0 4px 0 #b97d0c,0 0 0 4px #fff2d4;rotate:-2deg}
+#app .tm-row .on.t3{background:#ff8a3c;box-shadow:0 4px 0 #9c3610,0 0 0 4px #fff2d4}#app .tm-row .on.t5{background:#ff7aa8;box-shadow:0 4px 0 #a02a58,0 0 0 4px #fff2d4}
+.tm-row .on b{font-size:48px}.tm-row .on small{font-size:15px}
+.rc{display:grid;gap:8px}
+#app .ev .cw-card .rc p{margin:0;font-size:16px;line-height:1.3;color:var(--dye)}#app .ev .cw-card .rc .rc-say:empty{display:none}
+#app .ev .rc-list{display:grid;grid-template-columns:minmax(0,1fr);gap:5px;margin:0;padding:0;list-style:none}
+#app .ev .rc-list li{display:grid;grid-template-columns:30px 44px minmax(0,1fr) auto;align-items:center;gap:8px;width:auto;height:auto;min-height:50px;aspect-ratio:auto;padding:3px 10px 3px 6px;border-radius:9px;background:var(--sheet2);color:#2e1d2f;box-shadow:none}
+#app .ev .rc-list .home{background:#cfe6f5}#app .ev .rc-list .me{background:#ffd766;box-shadow:0 3px 0 #b97d0c;min-height:58px}
+.rc-place{display:grid;place-items:center;font:800 20px/1 var(--title-font)}.rc-ribbon{display:block;width:30px;height:38px}
+.rc-face{display:grid;place-items:center;width:44px;height:44px}.rc-face .creature,.rc-face svg{width:44px;height:44px;margin:0}
+.rc-name{min-width:0;justify-self:stretch;text-align:left}.rc-name b{display:block;font:800 18px/1.1 var(--title-font);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rc-name small{display:block;font:700 14px/1.15 var(--copy-font);color:#54384a}
+.rc-n{display:flex;align-items:center;gap:5px;font:800 20px/1 var(--title-font);font-variant-numeric:tabular-nums}.rc-n i{width:22px;height:22px}
+#app .ev .cw-card .rc-prize,#app .ev .cw-card .rc-last{display:flex;align-items:center;gap:10px}.rc-prize i{flex:none;width:30px;height:30px;font-size:30px}.rc-prize i>*{width:30px;height:30px}
+.rc-last .rc-ribbon{flex:none;width:36px;height:45px}.rc-last b{display:block}
+@media(max-width:350px){.tm-row b{font-size:21px}.tm-row .on b{font-size:40px}#app .tm-row{gap:6px}#app .tm-row li{height:56px}#app .tm-row .on{height:82px}.tm-row small{font-size:13px}#app .ev .rc-list li{gap:6px;padding-right:7px}.rc-name b{font-size:16px}.rc-n{font-size:18px}
+ .wb:not(.small) .wb-item .tm-tag{font-size:14px;padding:3px 5px 1px}}
+#modal .wb.small .wb-item .tm-tag{left:62%}
+/* The number that was found, and then what the row makes of it. */
+.wb-gain{position:absolute;z-index:4;left:34px;top:-15px;display:flex;align-items:center;gap:6px;pointer-events:none}
+.wb-gain b{padding:5px 9px 2px;border-radius:5px;background:#fff6e2;color:#2e1d2f;font:800 21px/1 var(--title-font);box-shadow:0 2px 0 #cdb787}
+.wb-gain .tm-tag{font-size:24px;padding:6px 9px 3px}
