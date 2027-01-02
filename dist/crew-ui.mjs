@@ -50,9 +50,16 @@ export function skillAim(b,i){
  // A board with a secret is tried on its best guess, so that the answer gives nothing away.
  const good=helps(hintBoard(b),i,k.tool),aimed=!aimless(k.tool);
  if(good===null)return aimed?{...out,bad:{paint:'No room to paint there. Try another piece.',pair:'That one needs a plain neighbor. Try another piece.'}[k.tool]||'Tap a piece.'}:out;
- const warn=k.tool==='pair'||good?'':aimed?'Nothing you need is in there. Try another spot.':'Nothing it can reach counts right now. Better to wait.';
+ const warn=k.tool==='pair'||good?'':aimed?'Nothing you need there · tap again: 1 move':'Nothing useful in reach · tap again: 1 move';
  return aimed?{...out,cells:skillCells(b,k.tool,i),confirm:true,warn}:{...out,confirm:!!warn,warn};
 }
+// The line under the board while a skill is in hand. A waste is said aloud too, also twice in a row.
+export function skillSays(line,text,warn='',aloud=null){
+ if(line)line.innerHTML=text||warn?'<span class="sk-say'+(warn?' sk-waste':'')+'">'+(warn||text)+'</span>':'';
+ if(warn&&aloud)aloud.textContent=aloud.textContent===warn?warn+'\u00a0':warn;
+}
+// The skill was used or put away.
+export const skillHush=line=>{if(line?.querySelector('.sk-say'))line.textContent=''};
 // One line for a staff page or card.
 export const skillLine=(c,text)=>'<div class="tb-skill">'+'<span class="sk-art" aria-hidden="true">'+gem(text.art[1],text.art[0])+'</span>'+'<span><b>'+c.skill+'</b>'+text.text+' '+text.when+'</span></div>';
 export const crewFoot='Everyone brings '+HELP.moves+' extra moves and one skill per level. Using it takes 1 move.';

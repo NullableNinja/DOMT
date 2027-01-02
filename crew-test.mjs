@@ -5,7 +5,7 @@ import {makeLevel,move,legalMoves,skillCells,findMatches,guardianClock,FREE_MOVE
 import {init,prepBoard,recordMove,finishBoard,today} from './dist/progress.mjs';
 import {COMP,EQUIPMENT} from './dist/office.mjs';
 import {HELP,SKILLS,helpFor,onDuty,skillOf,ready,spent,aimless} from './dist/crew.mjs';
-import {skillAim,mateButton,skillCard,crewNews,crewNewsDue,crewGift} from './dist/crew-ui.mjs';
+import {skillAim,skillSays,skillHush,mateButton,skillCard,crewNews,crewNewsDue,crewGift} from './dist/crew-ui.mjs';
 import {staffRoom,staffCard} from './dist/staffroom.mjs';
 import {prepBenefits,openCase,closeCase} from './dist/benefits.mjs';
 import {prepareExtras} from './dist/overtime.mjs';
@@ -82,7 +82,7 @@ assert.ok(Object.keys(seen).length>100);
 // A skill costs a move, so a spot that brings nothing says so before the second tap. Every coworker,
 // on every kind of board, a few moves in, with the real move as the judge.
 const kindOf=b=>b.boss!==null?'boss':b.concept?'mark':b.goals.some(g=>g.kind==='cargo')?'parcels':b.goals.some(g=>g.kind==='seams')?'stitches':b.goals.some(g=>g.kind==='restore')?'restore':b.goals.some(g=>g.kind==='obstacles')?'blockers':'colors';
-const WASTE='Nothing you need is in there. Try another spot.',WAIT='Nothing it can reach counts right now. Better to wait.';
+const WASTE='Nothing you need there · tap again: 1 move',WAIT='Nothing useful in reach · tap again: 1 move';
 {const tally={},met={},table=[];
  for(let l=20;l<5000;l+=37){let b=makeLevel(l);for(let k=0;k<6&&b.status==='playing';k++){const m=legalMoves(b),x=m[k*7%m.length];b=move(b,x.a,x.b,{record:false}).state}
   const kind=kindOf(b);if(b.status!=='playing'||b.moves<2||(met[kind]=(met[kind]||0)+1)>(kind==='mark'?14:5))continue;table.push([kind,b])}
@@ -128,6 +128,13 @@ const WASTE='Nothing you need is in there. Try another spot.',WAIT='Nothing it c
  quiet('pair',()=>{});quiet('pause',()=>{});
  // A board from before the rules changed fires at once and costs nothing, so it is never warned.
  const old=clone(b);delete old.once;assert.ok(!use('near',old).warn)}
+
+// The line under the board says it, a screen reader hears it every time, and it leaves with the skill.
+{const line={innerHTML:'',set textContent(x){this.innerHTML=x},querySelector(){return /sk-say/.test(this.innerHTML)||null}},aloud={textContent:''};
+ skillSays(line,'Tap again · 1 move');assert.doesNotMatch(line.innerHTML,/sk-waste/);assert.equal(aloud.textContent,'');
+ skillSays(line,'Tap again · 1 move',WASTE,aloud);assert.ok(line.innerHTML.includes('sk-waste">'+WASTE));assert.equal(aloud.textContent,WASTE);
+ skillSays(line,'',WASTE,aloud);assert.notEqual(aloud.textContent,WASTE);assert.equal(aloud.textContent.trim(),WASTE);
+ skillHush(line);assert.equal(line.innerHTML,'');line.textContent='Tap the other power';skillHush(line);assert.equal(line.innerHTML,'Tap the other power')}
 
 // A board that was in play before keeps its old tool, price and refills.
 {const s=save(301,22);const b=s.journey=Object.assign(makeLevel(301),{partner:22,charge:59,uses:3});b.moves+=6;b.initialMoves=b.moves;
