@@ -130,6 +130,9 @@ html[data-theme=light] #app .fg-chip{background:#fff6e2;color:#2e1d2f;box-shadow
 .pz-by{position:absolute;z-index:2;right:-2px;bottom:-4px;width:58px;height:58px}#modal .pz-by .pet{display:block;width:100%;height:100%;margin:0}
 .pz-by.on{right:2px;bottom:1px;width:70px;height:70px;transform:rotate(.8deg)}.dk-said:has(>.pz-by){padding-right:62px}.dk-said:has(>.pz-by)>.pz-print{right:64px}
 .dk-folder>.pz-by{right:12px;bottom:auto;top:-44px}
+/* Sideways there is no edge to stand on, so he stays small and above the words. */
+@media(min-aspect-ratio:1/1){.dk-folder>.pz-by{right:10px;top:5px;width:40px;height:40px}}
+@media(min-aspect-ratio:1/1) and (max-height:345px){.dk-folder>.pz-by{display:none}}
 .pz-stamp{position:absolute;right:10px;top:12px;z-index:3;pointer-events:none}.pz-stamp.low{right:64px;top:auto;bottom:-14px}
 .pz-stamp i{display:block;padding:6px 9px 3px;border:3px solid #b3202f;border-radius:6px;color:#b3202f;background:#fff2d4cc;font:normal 800 17px/1 var(--title-font);letter-spacing:.5px;transform:rotate(-9deg);white-space:nowrap}
 .pz-arm{position:absolute;right:-64px;bottom:-16px;width:150px;opacity:0}

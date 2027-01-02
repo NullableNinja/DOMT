@@ -82,7 +82,7 @@ for(const spaced of [false,true]){
 
 // Honest labels: a feature never opens before the level its tab shows.
 {const s=load(base(4));s.schedule={open:{}};
- assert.equal(opensAt(s,'file'),45);assert.match(opensText(s,'file'),/^Opens at level \d+$/);
+ assert.equal(opensAt(s,'file'),128);assert.match(opensText(s,'file'),/^Opens at level \d+$/);
  assert.equal(closedFeature(s,{action:'hq'}).id,'hq');assert.equal(closedFeature(s,{action:'eb-open',view:'gold'}).id,'gold');
  assert.equal(closedFeature(s,{action:'settings'}),null);assert.equal(closedFeature(s,{action:'jump'}),null);
  const doors=thingsPage(s,draw)+staffDoors(s,draw);assert.equal(doors.match(/dr later/g).length,8);assert.match(doors,/Collection<\/b><small>Opens at level \d+</);
@@ -92,8 +92,12 @@ for(const spaced of [false,true]){
  assert.equal(closedFeature(s,{action:'events'}),null);assert.equal(closedFeature(s,{action:'eb-open',view:'assist'}),null);
 }
 // Shuffle and Payday open at their level without a card, and nothing new goes into the save.
-{const s=load(base(2));s.schedule={open:{}};for(const [l,open] of [[2,[]],[3,['shuffle']],[11,['shuffle','payday','hq']],[13,['shuffle','payday','hq','card']],[16,['shuffle','payday','hq','card','stamps']],[31,['shuffle','payday','hq','card','stamps','goals']],[45,['shuffle','payday','hq','card','stamps','goals','file']],[102,QUIET_START.filter(id=>!['seals','maker'].includes(id))],[114,QUIET_START.filter(id=>id!=='seals')],[119,QUIET_START]]){s.highest=l;assert.deepEqual(QUIET_START.filter(id=>isOpen(s,id)),open)}
+{const s=load(base(2)),at=id=>SCHEDULE.find(f=>f.id===id).at;s.schedule={open:{}};for(const l of [2,...QUIET_START.flatMap(id=>[at(id)-1,at(id)])]){s.highest=l;assert.deepEqual(QUIET_START.filter(id=>isOpen(s,id)),QUIET_START.filter(id=>at(id)<=l),'at '+l)}
  assert.deepEqual(s.schedule,{open:{}});s.highest=8;assert.equal(opensText(s,'goals'),'Opens at level 31');assert.equal(opensText(s,'payday'),'Opens at level 11');assert.equal(opensAt(s,'shuffle'),null);}
+// Today's File moved from 45 to 128. Whoever had it keeps it, and whoever had not meets it later. Asked only once.
+{for(const [h,had] of [[30,false],[44,false],[45,true],[60,true],[127,true]]){const s=load(base(h));s.schedule={open:{tools:7,events:2}};prepSchedule(s);assert.equal(isOpen(s,'file'),had,'at '+h);prepSchedule(s);assert.equal(s.schedule.open.events,4);assert.ok(validSchedule(s));
+  s.highest=Math.max(h,90);prepSchedule(s);assert.equal(isOpen(s,'file'),had);s.highest=128;assert.ok(isOpen(s,'file'))}
+ assert.ok(SCHEDULE.filter(f=>f.at<100).length<=10);}
 // Players part way through the earlier order keep everything they had, get the clock without a card, and wait their turn for the rest.
 {const old=[['shuffle',3],['tools',9],['staff',16],['payday',23],['shredder',29],['streak',36],['hq',43],['gold',49],['stamps',57],['seals',64],['trips',72],['mail',78],['daily',86],['races',93],['events',102],['shifts',109],['card',116],['games',123],['goals',129]];
  for(let n=1;n<old.length;n++){

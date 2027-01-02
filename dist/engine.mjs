@@ -758,7 +758,8 @@ function groupsToResolution(s,groups,prefer=[]){
 // resets, giving the player a full two moves to plan before the next strike.
 export function guardianClock(s){
  const period=beatOf(s),elapsed=Math.max(0,s.turn-(s.phaseTurn||0));
- return {period,remaining:period-elapsed%period};
+ // Who strikes after every move takes one breath at the start and at half health: nothing is marked yet.
+ return {period,remaining:period-elapsed%period+(period===1&&!elapsed?1:0)};
 }
 const plan=s=>bossPlan(s.boss,s.finale,s.tactic);
 const SIDEWAYS='Pieces start to fall sideways.',STITCHES='A row of stitches appears. Match beside it to open it.';
