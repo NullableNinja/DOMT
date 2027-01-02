@@ -68,6 +68,8 @@ export function winCall({first,losses=0,row=0,spare=0,bought=0,best=false,replay
  return spare===1?'With a move to spare!':'Just made it!';
 }
 const LEAST=56,MOST=150,AMPLE=184;
+// The words stand beside the figure and need this much of the width, on both sides so that it stays in the middle.
+const BESIDE=196;
 const TWINE=d=>'<path d="'+d+'" stroke="#1d1220" stroke-width="5"/><path d="'+d+'" stroke="#e9d3a4" stroke-width="2.6"/><path d="'+d+'" stroke="#d7434c" stroke-width="2.6" stroke-dasharray="3 6" stroke-linecap="butt"/>';
 // The twine from side to side, tied round the pencil, and where the stars hang from it.
 function garland(stage,end,wide){
@@ -93,7 +95,7 @@ function mount(root,cls,inside){
   stage.hidden=false;end.classList.add('sg-on');
   // Where the sheet comes to rest. It may still be on its way up, which offsetTop does not see.
   // Large text enlarges the whole dialog, so the screen is measured in its units.
-  const at=box.getBoundingClientRect(),room=Math.round((at.top+root.scrollTop)/(at.width/box.offsetWidth||1)+end.offsetTop),foot=cls==='win'?wideScreen()?76:Math.max(98,Math.min(116,Math.round(room*.48))):Math.max(0,Math.min(60,room-112)),size=Math.min(room>330?AMPLE:MOST,Math.floor(room-foot-(wideScreen()?3:8)));
+  const at=box.getBoundingClientRect(),room=Math.round((at.top+root.scrollTop)/(at.width/box.offsetWidth||1)+end.offsetTop),foot=cls==='win'?wideScreen()?76:Math.max(98,Math.min(116,Math.round(room*.48))):Math.max(0,Math.min(60,room-112)),size=Math.min(room>330?AMPLE:MOST,stage.querySelector('.sg-say')?end.offsetWidth-BESIDE:AMPLE,Math.floor(room-foot-(wideScreen()?3:8)));
   const fits=size>=LEAST;stage.hidden=!fits;end.classList.toggle('sg-on',fits);if(!fits)return false;
   stage.style.cssText='top:'+end.offsetTop+'px;left:'+end.offsetLeft+'px;width:'+end.offsetWidth+'px;--sg:'+size+'px;--sg-foot:'+foot+'px;--sg-room:'+room+'px';
   if(cls==='win')garland(stage,end,end.offsetWidth);
@@ -107,13 +109,17 @@ function mount(root,cls,inside){
  if(typeof ResizeObserver!=='undefined')new ResizeObserver((_,o)=>{if(!stage.isConnected)o.disconnect();else if(end.offsetHeight!==tall){tall=end.offsetHeight;later()}}).observe(end);
  return {stage,end,fits};
 }
+// The sum counts up from nothing. Its full width is kept free, or the sheet would grow in the middle of the show.
+// Called before the sheet is fitted to the screen.
+export function holdSum(root){
+ const sum=root.querySelector('.win .dk-end-head [data-count]');if(!sum)return;
+ const now=sum.textContent;sum.textContent='+'+(+sum.dataset.count).toLocaleString('en-US');const wide=sum.offsetWidth;sum.textContent=now;
+ sum.style.display='inline-block';sum.style.minWidth=wide+1+'px';
+}
 // The coworker celebrates, the stars hang on the twine. `own`: the figure beside the words is the same one, so it
 // gives up its place there.
 export function stageWin(root,{art,say='',own=true,fresh=true,moving=true}){
  if(own)root.querySelector('.dk-end')?.classList.add('sg-own');
- // The sum counts up from nothing. Its full width is kept free, or the sheet would grow in the middle of the show.
- const sum=root.querySelector('.win .dk-end-head [data-count]');
- if(sum){const now=sum.textContent;sum.textContent='+'+(+sum.dataset.count).toLocaleString('en-US');const wide=sum.offsetWidth;sum.textContent=now;sum.style.display='inline-block';sum.style.minWidth=wide+1+'px'}
  const m=mount(root,'win','<i class="sg-dark"></i>'+stick(art)+'<div class="sg-twine"></div>'+(say?'<b class="sg-say">'+say+'</b>':''));if(!m)return 0;
  if(!m.fits||!fresh)return 0;
  const {stage,end}=m,pup=stage.querySelector('.sg-pup'),words=stage.querySelector('.sg-say');

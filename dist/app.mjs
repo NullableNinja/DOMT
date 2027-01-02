@@ -77,7 +77,7 @@ import {dealLadder,dropStep,popStart,keepLongest} from './ladder.mjs';
 import {prepCocoa,keepStart} from './cocoa.mjs';
 import {createPlaytime} from './playtime.mjs';
 import {createCorner} from './corner.mjs';
-import {stageWin,stageLoss,winCall,hangCall,liftCall,hangCard} from './sticks.mjs';
+import {holdSum,stageWin,stageLoss,winCall,hangCall,liftCall,hangCard} from './sticks.mjs';
 import {spareMoves as leftOver} from './spare-coins.mjs';
 import {createCocoa,cupButton,cupMark,cupArt,fitWin} from './cocoa-ui.mjs';
 import {ballButton,ballRow,litTiles} from './ball.mjs';
@@ -2256,7 +2256,7 @@ function showResult(){
 // The player's own coworker comes up on a stick behind the sheet. Once everything on the sheet has its place.
 let onStage=null;
 function curtain(guest){
- const s=state(),now=onStage?.s===s?onStage:{losses:0},fresh=!!now.s;onStage=null;
+ const s=state(),now=onStage?.s===s?onStage:{losses:0},fresh=!!now.s;onStage=null;holdSum($('modal'));
  queueMicrotask(()=>stageWin($('modal'),{art:mateArt(mateOf(s)),own:!guest,fresh,moving:bossMotion(),
   say:fresh?winCall({first:s.first,losses:now.losses,row:inARow(save),spare:leftOver(s),bought:s.boughtMoves,best:s.personalBest,replay:save.mode!=='journey'}):''}));
 }
