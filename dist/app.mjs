@@ -81,6 +81,7 @@ import {readSave,exportSave,encodeSave} from './transfer.mjs';
 import {standing,recap,showRecap,closeRecap} from './recap.mjs';
 import {refusal} from './refusal.mjs';
 import {frameBoard,setDrawer,step,place,setCursor,spoken,paintCells,layers,paceTurn,holdFocus,giveFocusBack,BOARD_HELP} from './pieces.mjs';
+import {paperLife} from './paper-life.mjs';
 import {prepBoard} from './progress.mjs';
 import {playFold} from './effects.mjs';
 import {COLORS,OBSTACLES,POWERS,BOSSES,REGIONS,makeLevel,move,legalMoves,suggest,ideas,bookFolds,foldMate,extendBoard,neighbors,isSolid,SHAPES,RECIPES,SHAPE_BY_ID,RECIPE_BY_ID,CAMPAIGN_LENGTH} from './engine.mjs';
@@ -971,6 +972,7 @@ function deskTools(){
  return (folding?foldSay(s,foldKind):'<div class="dk-crew'+(more?' with-more':'')+'">'+mate+more+'<button class="dk-hint" data-action="hint" '+(busy?'disabled':'')+'>Hint</button>'+(row.length?'<button class="dk-hint dk-open" data-action="tool-drawer" data-open="1" '+(busy?'disabled':'')+'>Tools</button>':'')+'</div>')+(row.length?'<div class="dk-tools">'+row.join('')+'<button class="dk-hint dk-shut" data-action="tool-drawer" data-open="0" '+(busy?'disabled':'')+'>Done</button></div>':'');
 }
 // Hints walk through several useful moves before coming back to the first.
+const life=paperLife({board:()=>$('board'),quiet:()=>tab==='play'&&!busy&&!down&&!hints.length&&selected===null&&!booster&&$('modal').hidden&&state().status==='playing'});
 let thinking={};
 function nextIdea(s){
  if(thinking.s!==s)thinking={s,list:conceptHint(s)?[conceptHint(s)]:ideas(s),at:0};
@@ -981,6 +983,7 @@ function coach(s){
  for(const el of document.querySelectorAll('#board .teacher,#board .lesson-end,#board .quiet-hint'))el.classList.remove('teacher','lesson-end','quiet-hint');
  if(tab!=='play'||s.status!=='playing'||busy||selected!==null||booster)return;
  if(guideFold(save,s,$('main').querySelector('.dk'))){$('boardstatus').textContent='';return}
+ life.wake();
  const help=s.testId?coaching:s.lesson||save.settings.hints!==false;
  // Veterans know how to swipe. The line then makes room for what the board is doing.
  let message=s.shift==='perfect'?'Tap a power or pair two':save.highest>5?'':'Swipe or tap neighbors';
@@ -1068,7 +1071,7 @@ function goalArt(s,g){
   case 'color':return gem(g.c);
   case 'boss':return bossFigure(BOSSES[s.boss].sprite,s.status==='won'?'defeated':'idle');
   case 'cargo':return sprite(11);
-  case 'unfold':return sprite(4);
+  case 'unfold':return sprite(10);
   case 'seams':return '<span class="stitch-icon" aria-hidden="true"></span>';
   case 'restore':return '<span class="patch-icon" aria-hidden="true"></span>';
   case 'obstacles':return type?guideIcon(type,OBSTACLES[type]):'';

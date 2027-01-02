@@ -3,7 +3,9 @@ import {readdirSync,readFileSync,writeFileSync} from 'node:fs';
 import {relative} from "node:path";
 import {fileURLToPath} from "node:url";
 import {createHash} from 'node:crypto';
+import {build as drawEdges} from './tools/edges.mjs';
 const root=new URL('./dist/',import.meta.url);
+drawEdges(root);
 // Painted map pages are kept as the player climbs and pets as they are met, not downloaded all at
 // once. See keep() below. Pets still go into the standalone copy.
 const ONDEMAND=/^(map-\d+|pet-[a-z-]+)\.webp$/;
