@@ -1,5 +1,9 @@
 import assert from 'node:assert/strict';
-import {resetStudio,roomTier,roomCount,validRooms,roomDressing,renovate,studio} from './dist/renovate.mjs';
+import {validFit,keepsFit,resetStudio,roomTier,roomCount,validRooms,roomDressing,renovate,studio} from './dist/renovate.mjs';
+import {encodeSave,readSave} from './dist/transfer.mjs';
+import {createVault} from './dist/safekeep.mjs';
+import {init,today} from './dist/progress.mjs';
+import {prepareExtras} from './dist/overtime.mjs';
 
 const save=(wins=0,coins=180)=>({
  highest:wins+1,coins,stars:Object.fromEntries(Array.from({length:wins},(_,k)=>[k+1,k%3+1])),
@@ -81,3 +85,20 @@ assert.match(screen(sample,5,true),/0 of 18/);
 assert.match(screen(sample,5,false),/Open this floor/);
 assert.deepEqual(sample,before);
 console.log('Renovations passed all 36 design previews, 18 unlocks and purchases, free refits, before/after, save validation and isolated demo.');
+
+// Furniture from a newer office only travels along: known, checked, never changed, never lost.
+{
+ for(const fit of [undefined,{spots:''},{spots:'0001'},{spots:'00012000210001',day:20824},{spots:'0'.repeat(30)+'12'.repeat(285),day:20824}])assert.ok(validFit({fit}));
+ for(const fit of [null,[],'0001',7,{},{day:5},{spots:3},{spots:'0003'},{spots:'0001\n'},{spots:'<b>'},{spots:'1'.repeat(1001)},{spots:'1',day:0},{spots:'1',day:1.5},{spots:'1',day:'5'},{spots:'1',more:1}])assert.ok(!validFit({fit}),JSON.stringify(fit));
+ const s=init({highest:62,mode:'journey',coins:900,stars:Object.fromEntries(Array.from({length:61},(_,i)=>[i+1,3])),boosts:{cut:3,cross:2,prism:1},equipped:0,settings:{theme:'dark',musicVolume:30,soundVolume:50},stamps:{},finds:{},seen:{},records:{},certified:{}});
+ today(s);prepareExtras(s);s.extras.rooms[0]='112';
+ const plain=encodeSave(s);assert.ok(!plain.includes('"fit"'),'nobody gets the field from here');
+ s.fit={spots:'00012',day:20824};
+ const back=await readSave(new Blob([encodeSave(s)]));assert.deepEqual(back.fit,s.fit);assert.deepEqual(back.extras.rooms,s.extras.rooms);
+ for(const bad of [{spots:'9'},{spots:'1',x:1},null]){const file=JSON.parse(encodeSave(s));file.fit=bad;await assert.rejects(readSave(new Blob([JSON.stringify(file)])),/intact/)}
+ const disk=new Map(),box={getItem:k=>disk.get(k)??null,setItem:(k,v)=>disk.set(k,v),removeItem:k=>disk.delete(k)};
+ disk.set('k',JSON.stringify(s));const vault=createVault('k','9.0.1',box),kept=vault.load();kept.coins++;assert.ok(vault.store(kept));assert.deepEqual(JSON.parse(disk.get('k')).fit,s.fit);
+ assert.ok(keepsFit({},{})&&keepsFit({},s)&&keepsFit(s,s)&&keepsFit(s,{fit:{spots:'00021'}})&&keepsFit({fit:{spots:''}},{}));
+ assert.ok(!keepsFit(s,{})&&!keepsFit(s,{fit:{spots:'0001'}})&&!keepsFit(s,{fit:{spots:'00002'}}));
+}
+console.log('Furniture from a newer office is kept in the save, in backups and in the cloud.');

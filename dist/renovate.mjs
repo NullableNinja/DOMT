@@ -67,6 +67,16 @@ export function validRooms(data){
    ([key,value])=>/^[0-5]$/.test(key)&&typeof value==='string'&&/^[012]{3}$/.test(value)
   );
 }
+// A newer version may fit out the whole office and keep it in save.fit = {spots, day}: one digit for
+// each finished world, and the day a floor last reopened. Nothing here uses it or changes it. It only
+// travels along in backups and cloud copies, because somebody paid coins for it.
+export function validFit(s){
+ const x=s.fit;
+ return x===undefined||!!x&&typeof x==='object'&&!Array.isArray(x)&&Object.keys(x).every(k=>k==='spots'||k==='day')&&
+  typeof x.spots==='string'&&/^[012]{0,1000}$/.test(x.spots)&&(x.day===undefined||Number.isSafeInteger(x.day)&&x.day>0);
+}
+// No copy without the furniture may replace one that has it.
+export const keepsFit=(a,b)=>[...(a.fit?.spots||'')].every((v,w)=>v==='0'||(b.fit?.spots?.[w]||'0')!=='0');
 function choices(s,i){
  const code=s.extras?.rooms?.[i];
  return department(i)&&typeof code==='string'&&/^[012]{3}$/.test(code)?Array.from(code,Number):[0,0,0];
