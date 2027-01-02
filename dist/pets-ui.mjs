@@ -62,7 +62,7 @@ function greet(s,root,moving){
 
 /* ---- The Pets tab: a room with the pets in it, then the ones still looking for a home ---- */
 const bar=d=>'<span class="tb-bar"><i style="width:'+Math.round(d.n/d.of*100)+'%"></i></span>';
-const spot=(s,p,on)=>'<button class="pz-spot'+(on?' with':'')+'" data-action="pet" data-id="'+p.id+'" aria-label="'+p.name+(on?', comes along to levels':'')+'">'+figure(s,p.id,{still:true})+(on?'<em>With you</em>':'')+'<b>'+p.name+'</b></button>';
+const spot=(s,p,on)=>'<button class="pz-spot'+(on?' with':'')+'" data-action="pet" data-id="'+p.id+'" aria-label="'+p.name+(on?', comes along to levels':'')+'">'+figure(s,p.id,{still:true})+(on?'<em>With you</em>':'')+'<b>'+p.name.replace('Nine-Thirty','<span>Nine-Thirty</span>')+'</b></button>';
 // The one that comes along stands on the rug, two more beside it, and everyone else has a shelf.
 function room(s){
  const on=company(s),home=PETS.filter(p=>owns(s,p.id)&&p!==on),floor=home.splice(0,on?2:3),shelves=[];
