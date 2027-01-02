@@ -112,7 +112,7 @@ html[data-theme=light] #app .fg-chip{background:#fff6e2;color:#2e1d2f;box-shadow
 /* Tack walks along the top of the frame, feet on the edge and clear of the pieces. */
 .board-shell>.pz-walk{position:absolute;z-index:6;left:22%;bottom:calc(100% - 3px);width:36px;height:36px;margin-left:-18px}#app .pz-walk .pet{display:block;width:100%;height:100%;margin:0}
 #app .pz-walk>button{position:absolute;inset:-4px -5px 0;padding:0;border:0;background:none}
-@media(min-height:740px) and (max-aspect-ratio:1/1){#app .dk:has(.pz-walk) .pz-pal{display:none}}
+@media(min-height:740px) and (max-aspect-ratio:1/1){#app .dk.has-walk .pz-pal{display:none}}
 @media(max-height:739.9px),(min-aspect-ratio:1/1){.board-shell>.pz-walk{display:none}}
 :is(.pz-pal,.pz-by,.pz-trail)>.pet{filter:var(--ink-figure)}
 /* Everyone else sits in the strip between the board and the score, and is as tall as the gap. */

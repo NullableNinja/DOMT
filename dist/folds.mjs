@@ -1,5 +1,6 @@
 // Folds on the real board: which one opens first, what lights up, the first guided fold
 // and the row of folds under the board. Rules stay in engine.mjs, pictures in fold-art.mjs.
+import {notice} from './notice.mjs';
 import {FOLDS,bookFolds,foldTargets,foldMate,move} from './engine.mjs';
 import {foldLevels,foldMark,markFold,newFold} from './curriculum.mjs';
 import {FOLD_ICON} from './fold-art.mjs';
@@ -133,7 +134,7 @@ export function bestFold(s,k){
  return best;
 }
 globalThis.addEventListener?.('resize',()=>{const tip=document.querySelector('.fo-tip');if(tip)placeTip(tip.parentElement,tip)});
-export const clearFoldTip=()=>document.querySelector('.fo-tip')?.remove();
+export const clearFoldTip=(tip=document.querySelector('.fo-tip'))=>{notice(tip,'fold',false);tip?.remove()};
 // Called whenever the board comes to rest. True when the guide is on show.
 export function guideFold(save,s,desk){
  clearFoldTip();
@@ -145,13 +146,13 @@ export function guideFold(save,s,desk){
  if(document.documentElement.classList.contains('large'))desk.querySelector('.dk-kit')?.classList.add('tools-open');
  const tip=document.createElement('div');tip.className='fo-tip';
  tip.innerHTML='<p><b>'+FOLDS[k].name+'!</b> Tap Fold.</p><button data-action="fold-skip" aria-label="Skip the '+FOLDS[k].name+' tip">Skip</button>';
- desk.append(tip);placeTip(desk,tip);
+ desk.append(tip);notice(desk,'fold',true);placeTip(desk,tip);
  // The tray slides in when a board opens, so settle on the button once it has stopped.
  setTimeout(()=>tip.isConnected&&placeTip(desk,tip),480);
  return true;
 }
 function placeTip(desk,tip){
- const key=[...desk.querySelectorAll('[data-action="book-fold"]')].find(x=>x.offsetWidth);if(!key)return tip.remove();
+ const key=[...desk.querySelectorAll('[data-action="book-fold"]')].find(x=>x.offsetWidth);if(!key)return clearFoldTip(tip);
  const a=key.getBoundingClientRect(),d=desk.getBoundingClientRect(),w=tip.offsetWidth,middle=a.left+a.width/2-d.left,left=Math.max(6,Math.min(d.width-w-6,middle-w/2));
  tip.style.left=left+'px';tip.style.top=a.top-d.top-tip.offsetHeight-12+'px';tip.style.setProperty('--tip',Math.max(16,Math.min(w-16,middle-left))+'px');
 }

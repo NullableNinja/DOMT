@@ -38,15 +38,50 @@ function line(ctx,a,b,color,width=2){
   ctx.strokeStyle=color;ctx.lineWidth=width;
   ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
 }
+// One canvas for everything that is drawn over a board at a time. A power and the pieces it bursts
+// overlap, and every canvas is handed to the screen in full for every frame it changes.
+const sheets=new WeakMap();
+function paperFor(shell,layer,w,h){
+  const old=sheets.get(shell);
+  // A desk in the middle of a knock measures a few pixels more.
+  if(old&&Math.abs(old.w-w)<9&&Math.abs(old.h-h)<9&&old.host.isConnected)return old;
+  const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');if(!ctx)return null;
+  const scale=Math.min(window.devicePixelRatio||1,document.documentElement?.classList?.contains('easy')?1:1.5);
+  canvas.width=Math.ceil(w*scale);canvas.height=Math.ceil(h*scale);
+  layer.prepend(canvas);ctx.scale(scale,scale);
+  const acts=new Set();let drawn=-1,clean=true;
+  const sheet={w,h,host:layer,
+    join(act){acts.add(act)},
+    // True while somebody else still draws on it.
+    leave(act){
+      acts.delete(act);if(acts.size)return sheet.host===act.layer;
+      if(sheets.get(shell)===sheet)sheets.delete(shell);
+      if(sheet.host!==act.layer)sheet.host.remove();
+      return false;
+    },
+    draw(now){
+      if(now===drawn)return;drawn=now;
+      if(!clean)ctx.clearRect(0,0,w,h);
+      clean=true;
+      for(const act of acts)for(const job of act.jobs){
+        const t=(now-act.start-job.at)/job.duration;
+        if(t<0||t>=1)continue;
+        clean=false;
+        ctx.save();job.fn(ctx,t);ctx.restore();
+      }
+    }
+  };
+  sheets.set(shell,sheet);
+  return sheet;
+}
 // All measurements happen once. Flights remain aligned if the document scrolls.
 function stage(board,shell,gem){
   const hud=document.getElementById('hud');
   const rect=shell.getBoundingClientRect(),head=hud?.getBoundingClientRect();
   const top=Math.max(0,rect.top-(head?.top??rect.top));
-  const layer=document.createElement('div');
-  layer.className='pf-stage';layer.setAttribute('aria-hidden','true');
-  layer.style.top=-top+'px';shell.appendChild(layer);
-  const r=layer.getBoundingClientRect(),w=r.width,h=r.height;
+  // Everything is measured before anything is added. The other way round, the browser has to lay out
+  // the whole board on the spot, and that was the longest freeze of a blast.
+  const r={left:rect.left,top:rect.top-top},w=rect.width,h=rect.height+top;
   const coords=el=>{
     if(!el)return null;
     const b=el.getBoundingClientRect();
@@ -58,16 +93,16 @@ function stage(board,shell,gem){
   const top0=h-rect.height,center={x:w/2,y:h-rect.height/2};
   const goals=Array.from(hud?.querySelectorAll('.goals .goal')||[],el=>({...coords(el.querySelector('.goalicon')||el),kind:el.dataset.goalKind}));
   const boss=coords(hud?.querySelector('.boss-hud :is(.creature,.employee,.staff-art)')||hud?.querySelector('.boss-hud'));
-  const canvas=document.createElement('canvas');
-  const ctx=canvas.getContext('2d');
-  const scale=Math.min(window.devicePixelRatio||1,document.documentElement?.classList?.contains('easy')?1:1.5);
+  const layer=document.createElement('div');
+  layer.className='pf-stage';layer.setAttribute('aria-hidden','true');
+  layer.style.top=-top+'px';shell.appendChild(layer);
   let end=0,count=0,bits=0;
   const jobs=[],animations=[],flying=new Set();
   // `rate` runs the whole stage faster. `shift` starts everything that follows later.
   const time={rate:1,shift:0};
   const until=at=>{end=Math.max(end,at)};
   function draw(at,duration,fn){
-    if(!ctx||jobs.length>=170)return;
+    if(jobs.length>=170)return;
     at=at*time.rate+time.shift;duration*=time.rate;
     end=Math.max(end,at+duration);
     jobs.push({at,duration,fn});
@@ -131,36 +166,27 @@ function stage(board,shell,gem){
       }
     });
   }
-  // One canvas per overlapping frame, with a fixed upper bound on particles and DOM clones.
   function run(){
     if(!end||!w||!h){layer.remove();return}
-    if(jobs.length){
-      canvas.width=Math.ceil(w*scale);canvas.height=Math.ceil(h*scale);
-      layer.prepend(canvas);ctx.scale(scale,scale);
-    }
+    let raf,timer,done=false;
     const start=performance.now();
-    let raf,timer,done=false,clean=true;
+    const sheet=jobs.length?paperFor(shell,layer,w,h):null;
     function dispose(){
       if(done)return;done=true;
       cancelAnimationFrame(raf);clearTimeout(timer);
       for(const a of animations)a.cancel();
-      layer.remove();
+      for(const el of flying)el.remove();
+      // The drawing of a later stage may still be on this layer.
+      if(!sheet?.leave(act))layer.remove();
     }
+    const act={start,jobs,layer,dispose,end:start+end};
     function step(now){
-      const time=now-start;
-      if(time>=end||!layer.isConnected||document.hidden){dispose();return}
-      if(ctx&&jobs.length){
-        if(!clean)ctx.clearRect(0,0,w,h);
-        clean=true;
-        for(const job of jobs){
-          const t=(time-job.at)/job.duration;
-          if(t<0||t>=1)continue;
-          clean=false;
-          ctx.save();job.fn(ctx,t);ctx.restore();
-        }
-      }
+      if(now>=act.end||!layer.isConnected||document.hidden){dispose();return}
+      // Whoever comes first in a frame draws for all.
+      sheet?.draw(now);
       raf=requestAnimationFrame(step);
     }
+    sheet?.join(act);
     timer=setTimeout(dispose,end+100);
     raf=requestAnimationFrame(step);
   }

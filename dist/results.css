@@ -120,6 +120,6 @@
 /* Messages keep off the buttons, and news of a goal waits while a skill is being aimed. */
 @media(max-height:520px) and (min-aspect-ratio:1/1){.dk-folder>.pz-by{top:10px;right:14px}}
 @media(max-aspect-ratio:1/1){
- body:has(.dk-mate.active) .dg-slip{visibility:hidden}
+ body.aiming[data-page=play] .dg-slip{visibility:hidden}
  .toast{bottom:max(calc(96px + env(safe-area-inset-bottom)),var(--clear,0px))}
 }
