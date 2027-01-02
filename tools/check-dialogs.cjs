@@ -59,7 +59,7 @@ const LOOKS=[
   ['ware-paper',act('window',{id:'papers'})+CARD(1)],['ware-tower','openWare("tower")'],['ware-tool',act('window',{id:'effects'})+CARD(1)],['ware-outfit',act('window',{id:'outfits'})+CARD(2)],['tools-on-board',level(136)+';busy=false;closeModal();openShop()']]],
  ['books',136,{pets,coins:9000},[
   ['letter',act('mail')+'showLetter(1)'],['print','modal(printDetails(save,printIds[0],creature,true),true,"print-dialog")'],['print-closed','modal(printDetails(save,printIds.at(-1),creature,false),true,"print-dialog")'],['shelf',act('shelf')],['item',act('collection')+'openSet("toys");{const b=document.querySelector("#main [data-action=item]");b&&b.click()}'],
-  ['stamp',act('album')+act('stamp',{id:3})],['stamp-empty',act('album')+act('stamp',{id:60})],['redline-file',act('redline-file')],['hq-find',act('hq')+act('inspect-room',{id:1})],['story-page',act('story-page',{page:12})],
+  ['stamp',act('album')+act('stamp',{id:3})],['stamp-empty',act('album')+act('stamp',{id:60})],['redline-file',act('redline-file')],['hq-find','save.extras.rooms={0:"111"};'+act('ft-goto',{id:0})+act('inspect-room',{id:1})],['hq-floors',act('hq')+act('ft-floors')],['story-page',act('story-page',{page:12})],
   ['find-2','offerFind(null,"stamps-2","+15 coins")||modal(foundCard(save,"stamps-2",creature,"+15 coins"),false,"dk-dialog")'],['talk','const {SCENES}=await __mod("redline-story");modal(talkCard(SCENES[0],{art:{pip:dressedPip(save,creature),redline:bossFigure(24,"smug","portrait")},key:"stamps-2",set:"stamps"}),false,"dk-dialog")']]],
  ['news',96,{seen:{}},[
   ['skills-letter','modal(crewNews(save,creature,""),false,"dk-dialog")'],['story-news','modal(caseNewsCard(save,""),false,"dk-dialog")'],['errands-news','modal(newsCard(creature,"",newPortraits(save),errandsPaid()),false,"dk-dialog")'],
@@ -91,9 +91,9 @@ const LOOKS=[
  ['won',98,{coins:4100,streak:9,pets:{...pets,wins:{tack:4}}},[
   ['win',level(98)+';'+end(true)],['win-story','save.highest=98;'+level(98)+';'+story(1,20)+end(true)],['win-purse','save.highest=97;delete save.stars[97];'+level(97)+';'+end(true,'s.purse=12;')],['win-replay',level(92,'replay')+';'+end(true)],['win-practice',level(92,'trial')+';'+end(true)]]],
  ['won-boss',250,{coins:4100,streak:9,pets:{...pets,wins:{tack:9}}},[
-  ['boss-win',level(250)+';'+story(0,99)+end(true,'s.purse=9;')],['world','save.journey.status="won";$("modal").hidden=true;offerWorld()','same'],['boss-replay',level(240,'replay')+';'+end(true)]]],
+  ['boss-win',level(250)+';'+story(0,99)+end(true,'s.purse=9;')],['world','save.journey.status="won";$("modal").hidden=true;offerWorld()','same'],['world-later',act('ft-later'),'same'],['boss-replay',level(240,'replay')+';'+end(true)]]],
  ['won-early',20,{coins:400,streak:5},[
-  ['boss-win-20',level(20)+';'+end(true)],['world-2','$("modal").hidden=true;offerWorld()','same'],['win-first','save.highest=3;save.stars={1:3,2:3};'+level(3)+';'+end(true)]]],
+  ['boss-win-20',level(20)+';'+end(true)],['world-2','$("modal").hidden=true;offerWorld()','same'],['world-2-later',act('ft-later'),'same'],['win-first','save.highest=3;save.stars={1:3,2:3};'+level(3)+';'+end(true)]]],
  ['pass',60,{},[
   ['case-offer','{const s=begin(58,"replay");}'+end(true)+'{const link=passFor(save,state());window.__pass=link;modal(passOffer(save,link,creature,null),false,"dk-dialog sheet")}'],['case-played','playPass(window.__pass);closeModal();'+end(true)+'','same']]],
 ];

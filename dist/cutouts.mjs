@@ -1,13 +1,7 @@
-// The renovations are cosmetic. One saved digit per project records the chosen
-// cutout. Either paid variant can be fitted again without another coin charge.
-import {pageHead} from './sheets.mjs';
-import {DEPARTMENTS,officeStatus} from './office.mjs';
-import {coinArt} from './cashart.mjs';
-import {worldStyle} from './book.mjs';
-
-const costs=[65,120,200], milestones=[0,10,30];
-const projects=['Desk','Lighting','Showpiece'];
-const designs=[
+// The paper cutouts that furnish the offices, drawn in six colors that each floor picks.
+// Names and art only. Which floor gets which is in floors.mjs, and buying is in fitout.mjs.
+// For each of the first six floors: two for the desk, two for the lights, two showpieces.
+export const designs=[
  [
   ['Parcel express','The parcels are now delivering each other.','mail'],
   ['Tea for two','One cup for Pip. One for whoever owns this spoon.','tea'],
@@ -52,7 +46,7 @@ const designs=[
   ['CEO’s throne','Nobody sits here until the cat gets up.','throne']
  ]
 ];
-const schemes=[
+export const schemes=[
  ['#12827e','#4ad6ae','#184351','#ffc145','#b53938','#ff684d'],
  ['#b54030','#ff7960','#592431','#ffd14e','#17665a','#2ac199'],
  ['#ba3461','#ff8592','#6e2243','#ffd855','#148583','#66e2bc'],
@@ -60,84 +54,6 @@ const schemes=[
  ['#4654ad','#9c8cfa','#252044','#6aebca','#c83e87','#ff82bf'],
  ['#17624d','#30b094','#143a38','#ffc643','#952847','#e86165']
 ];
-const department=i=>Number.isInteger(i)&&i>=0&&i<6;
-export function validRooms(data){
- return !!data&&typeof data==='object'&&!Array.isArray(data)&&
-  [null,Object.prototype].includes(Object.getPrototypeOf(data))&&Object.entries(data).every(
-   ([key,value])=>/^[0-5]$/.test(key)&&typeof value==='string'&&/^[012]{3}$/.test(value)
-  );
-}
-// A newer version may fit out the whole office and keep it in save.fit = {spots, day}: one digit for
-// each finished world, and the day a floor last reopened. Nothing here uses it or changes it. It only
-// travels along in backups and cloud copies, because somebody paid coins for it.
-export function validFit(s){
- const x=s.fit;
- return x===undefined||!!x&&typeof x==='object'&&!Array.isArray(x)&&Object.keys(x).every(k=>k==='spots'||k==='day')&&
-  typeof x.spots==='string'&&/^[012]{0,1000}$/.test(x.spots)&&(x.day===undefined||Number.isSafeInteger(x.day)&&x.day>0);
-}
-// No copy without the furniture may replace one that has it.
-export const keepsFit=(a,b)=>[...(a.fit?.spots||'')].every((v,w)=>v==='0'||(b.fit?.spots?.[w]||'0')!=='0');
-function choices(s,i){
- const code=s.extras?.rooms?.[i];
- return department(i)&&typeof code==='string'&&/^[012]{3}$/.test(code)?Array.from(code,Number):[0,0,0];
-}
-export function roomTier(s,i){return choices(s,i).filter(Boolean).length}
-export function roomCount(s){return DEPARTMENTS.reduce((n,_,i)=>n+roomTier(s,i),0)}
-
-// Only the purchase below touches a real save. The sample has an isolated
-// notebook and never reads selections or balances from the player.
-let sample,focus;
-export function resetStudio(){sample={extras:{rooms:{}}};focus=null}
-resetStudio();
-function selectRoom(s,dept,demo){
- const owner=demo?sample:s;
- const installed=choices(owner,dept);
- const status=demo?{wins:50,open:true}:officeStatus(s,dept);
- if(!focus||focus.dept!==dept||focus.owner!==owner){
-  const slot=Math.max(0,installed.findIndex((v,k)=>!v&&canBuy(status,k)));
-  focus={owner,dept,slot,option:installed[slot]||1,before:false,fitted:false};
- }
- return {owner,installed,status};
-}
-function canBuy(status,k){return status.open&&status.wins>=milestones[k]}
-export function renovate(s,dept,demo,data){
- const result={dept,changed:false,toast:''};
- if(!department(dept)||!data)return result;
- const {owner,installed,status}=selectRoom(s,dept,demo);
- const k=focus.slot,current=installed[k],n=Number(data.id);
- switch(data.action){
-  case 'ren-floor':
-   if(department(n)){focus=null;result.dept=n}
-   break;
-  case 'ren-slot':
-   if([0,1,2].includes(n))focus={owner,dept,slot:n,option:installed[n]||1,before:false,fitted:false};
-   break;
-  case 'ren-pick':
-   if([1,2].includes(n))Object.assign(focus,{option:n,before:false,fitted:false});
-   break;
-  case 'ren-compare':
-   focus.before=!focus.before;focus.fitted=false;
-   break;
-  case 'ren-fit':{
-   // A stale purchase button must agree with the currently previewed design.
-   if(focus.before||!canBuy(status,k)||current===focus.option||
-      data.id!==[dept,k,focus.option].join('-'))break;
-   const cost=demo||current?0:costs[k];
-   if(!demo&&(!Number.isSafeInteger(s.coins)||s.coins<cost)){
-    result.toast='You need '+cost+' coins for this project.';break
-   }
-   installed[k]=focus.option;
-   owner.extras??={};owner.extras.rooms??={};
-   owner.extras.rooms[dept]=installed.join('');
-   if(!demo){s.coins-=cost;result.changed=true}
-   focus.fitted=true;
-   if(!current&&installed.every(Boolean))result.toast=DEPARTMENTS[dept].name+' fully renovated!';
-   break;
-  }
- }
- return result;
-}
-
 // Paper cutouts share a 100-unit square. Each layer has a lighter crease,
 // a darker reverse face, and a separate moving part where it makes sense.
 const A='var(--rn-a)',B='var(--rn-b)',C='var(--rn-c)',D='var(--rn-d)',E='var(--rn-e)',F='var(--rn-f)';
@@ -259,13 +175,19 @@ const lantern=line(D,2,'-7 -8 L-7 -14 Q0 -22 7 -14 L7 -8')+
  paper(light,'-4 6 Q-2 -6 2 -4 Q1 1 5 4 Q6 11 0 11 Q-4 11 -4 6')+
  pad(A,-13,12,26,4,2)+pad(B,-12,11,24,2)+pad(A,-12,-10,24,4,2);
 const charms={planes:plane,stars:star,moon,clock:dial,rainbow,lamps:lamp,pixel,sun,crystal,crane,tower,lantern};
-function lighting(id){
- const middle=charms[id]||star;
- return line(ink,2.2,'-5 3 Q62 64 130 4Q201 57 305 6')+line(lemon,1.5,'-5 1 Q62 62 130 2Q201 55 305 4')+
+// Three ways to hang it: one long garland, two swags, or pendants on a rail. The piece itself
+// hangs once and large. Its companion and the small ones are always something else.
+const HANG=[
+ {line:'-5 3 Q150 62 305 3',at:[[14,10],[44,20],[78,28],[112,32],[150,33],[188,32],[222,28],[256,20],[286,10]],big:[2,6]},
+ {line:'-5 3 Q62 64 130 4 Q201 57 305 6',at:[[15,17],[46,29],[73,31],[103,22],[135,4],[164,17],[199,26],[239,28],[278,17]],big:[2,6]},
+ {line:'-5 4 L305 4',at:[[18,4],[52,4],[86,4],[120,4],[150,4],[184,4],[218,4],[250,4],[282,4]],big:[1,7]}
+];
+export function lighting(id,mate='stars',how=1,right=false){
+ const h=HANG[how],[a,b]=right?h.big.slice().reverse():h.big,small=charms[mate]||star;
+ return line(ink,2.6,h.line)+line(how===2?gold:lemon,1.6,h.line.replace(/(-5|305) (\d)/g,(_,x,y)=>x+' '+(y-1)))+
  repeat(9,k=>{
-  const x=[15,46,73,103,135,164,199,239,278][k],y=[17,29,31,22,4,17,26,28,17][k];
-  const charm=k===2||k===6?middle:k%2===1?(id==='stars'?token:star):sparkle;
-  return at(x,y,1,0,moving('hang'+(k%3),line(cream,1,'0 0V12')+at(0,17,k===2||k===6?1.24:.72,0,charm)));
+  const [x,y]=h.at[k],main=k===a,drop=how===2?[14,20,10,18,8,18,10,20,14][k]:12;
+  return at(x,y,1,0,moving('hang'+k%3,line(cream,1,'0 0V'+drop)+at(0,drop+5,main?1.62:k===b?1.02:.62,0,main?charms[id]:k===b?small:k%2?star:sparkle)));
  });
 }
 const sock=paper(E,'-8 -14 H8 V8 Q4 21 -16 17 Q-24 15 -18 6 L-7 0')+
@@ -320,77 +242,15 @@ showpiece.capsule=base(14,82,72)+pad(C,24,16,52,65,5)+pad(B,28,18,44,61,5)+
  at(56,10,.56,10,dial)+at(72,73,1.23,0,dial)+rays;
 showpiece.royal=showpiece.train+at(68,13,.95,0,crown)+at(35,47,.91,0,star)+rays;
 showpiece.throne+=moving('rock',at(50,37,.63,0,crown));
-function cutout(id,k,thumb=false){
- const wide=k===1&&!thumb;
- const piece=wide?lighting(id):k===1?at(50,53,2.05,0,charms[id]):k===0?front[id]:showpiece[id];
- return '<svg aria-hidden="true" focusable="false" class="rn-art" viewBox="0 0 '+(wide?'300 80':'100 100')+'">'+piece+'</svg>';
-}
-function colors(i){return schemes[i].map((v,k)=>'--rn-'+('abcdef'[k])+':'+v).join(';')}
-function additions(i,plan,fresh=-1){
- return plan.map((selected,k)=>selected?'<div class="rn-prop rn-prop-'+k+(fresh===k?' rn-arrive':'')+'">'+
-  cutout(designs[i][2*k+selected-1][2],k)+'</div>':'').join('');
-}
-export function roomDressing(s,i){
- if(!department(i)||!roomTier(s,i))return '';
- return '<div class="rn-hq" aria-hidden="true" style="'+colors(i)+'">'+additions(i,choices(s,i))+'</div>';
-}
 
-const lock='<svg viewBox="0 0 20 22" width="14" height="15" aria-hidden="true"><path d="M5 11V7a5 5 0 0 1 10 0v4" fill="none" stroke="currentColor" stroke-width="3"/><rect x="2" y="9" width="16" height="12" rx="3" fill="currentColor"/><path fill="#372434" d="M8 12h4v6H8z"/></svg>';
-function installBurst(){
- return '<div class="rn-shower" aria-hidden="true">'+repeat(16,k=>
-  '<i style="left:'+(4+(k*37)%92)+'%;--l:'+(((k%5)-2)*9)+'px;--d:'+(k%6)*.055+'s;background:'+([D,F,B,cream][k%4])+'"></i>')+'</div>';
-}
-function stampButton(action,id,cls,content,description='',props=''){
- return '<button class="rn-'+cls+'" data-action="ren-'+action+'" data-id="'+id+'"'+
-  (description?' aria-label="'+description+'"':'')+' '+props+'>'+content+'</button>';
-}
-export function studio(s,dept,demo,draw){
- if(!department(dept))dept=0;
- const {installed,status,owner}=selectRoom(s,dept,demo);
- const {before,slot,option,fitted}=focus;
- const options=designs[dept].slice(2*slot,2*slot+2);
- const [name,quip]=options[option-1];
- const tier=roomTier(owner,dept);
- const can=canBuy(status,slot),paid=!!installed[slot];
- const same=installed[slot]===option;
- const plan=installed.slice();plan[slot]=option;
- const price=costs[slot],amount=demo?0:price-s.coins,winsLeft=milestones[slot]-status.wins;
- const isPreview=!before&&!same;
- const label=before?'Original':isPreview?'Preview':tier===3?'Complete':'Installed';
- const message=!status.open?'Open this floor at level '+(dept*50+1):!can?'Win '+winsLeft+' more level'+(winsLeft===1?'':'s')+' on this floor':
-  same?'Installed':demo?'Try this design':paid?'Switch design · Free':amount>0?'Need '+amount+' more coin'+(amount===1?'':'s'):'Install for '+coinArt()+price;
- const disabled=!can||before||same||!demo&&!paid&&amount>0;
- const next=installed.findIndex((v,k)=>!v&&canBuy(status,k));
- const projectButtons=projects.map((target,k)=>stampButton('slot',k,'project',
-  (installed[k]?'<i>✓</i>':!canBuy(status,k)?lock:'')+target,
-  target+(installed[k]?' installed':!canBuy(status,k)?' locked':''),'aria-pressed="'+(slot===k)+'"')).join('');
- const cards=options.map(([title,,art],n)=>stampButton('pick',n+1,'option',
-  cutout(art,slot,true)+'<span>'+title+'</span>'+(installed[slot]===n+1?'<i>✓</i>':''),
-  title+(installed[slot]===n+1?', installed':''),'aria-pressed="'+(option===n+1)+'"')).join('');
- return '<section class="sh-page rn-studio" style="'+colors(dept)+'">'+
-  pageHead(DEPARTMENTS[dept].name,{small:(demo?'Free sample':'Renovate')+' · Floor '+(dept+1),back:'ren-exit',id:dept,label:'Leave renovations',
-   aside:'<div class="sh-count" aria-label="'+roomCount(owner)+' of 18 projects installed">'+roomCount(owner)+'/18</div>'})+
-  '<div class="rn-canvas">'+
-  '<div class="rn-scene'+(before?' rn-before':'')+'" style="'+worldStyle(dept*5)+'">'+
-   '<div class="world"></div><div class="rn-bench"></div>'+
-   (!before?additions(dept,plan,fitted?slot:-1):'')+
-   '<div class="rn-foreman">'+draw([0,8,10,13,16,23][dept])+'</div>'+
-   (fitted?installBurst():'')+
-  '</div>'+
-  '<div class="rn-board">'+
-   stampButton('floor',(dept+5)%6,'arrow','‹','Previous department')+
-   '<span class="rn-title">'+label+'<small aria-label="'+tier+' of 3 projects installed">'+
-    repeat(3,k=>'<b class="'+(installed[k]?'rn-checked':'')+'">◆</b>')+'</small></span>'+
-   stampButton('compare',0,'compare',before?'Show design':'See original','','aria-pressed="'+before+'"')+
-   stampButton('floor',(dept+1)%6,'arrow','›','Next department')+
-  '</div></div>'+
-  '<div class="rn-blueprint">'+
-   '<div class="rn-tabs">'+projectButtons+'</div>'+
-   '<div class="rn-samples">'+cards+'</div>'+
-   '<div class="rn-talk" aria-live="polite"><strong>'+name+'</strong> · '+quip+'</div>'+
-   (before?stampButton('compare',0,'fit','Return to design'):
-    same&&next>=0?stampButton('slot',next,'fit','Next project · '+projects[next]+' ›'):
-    stampButton('fit',[dept,slot,option].join('-'),'fit',same?'✓ '+message:message,!disabled&&!demo&&!paid?'Install '+name+' for '+price+' coins':'',disabled?'disabled':''))+
-   '<div class="rn-help">'+(demo?'Try every floor here. Your real coins and rooms stay safe.':!can?'Preview either design while you wait.':paid?'You own both designs. Switch them anytime for free.':'Buy once to keep both designs. Switch anytime for free.')+'</div>'+(demo?'':'<button class="text-btn" data-action="studio-demo">Try a free sample</button>')+
-  '</div></section>';
-}
+// Paint comes in a pot. The brush lies across it.
+export const pot=c=>'<svg aria-hidden="true" focusable="false" class="ft-art" viewBox="0 0 100 100">'+
+ dot('#0002',50,92,34,5)+line('#8d93a5',3,'20 44 Q50 -6 80 44')+paper('#c9ccd8','18 42H82L76 92H24')+paper('#eef0f6','18 42H40L40 92H24')+paper('#9aa0b4','70 42H82L76 92H68')+
+ dot('#9aa0b4',50,42,32,9)+dot(c,50,42,29,7.5)+paper(c,'22 42H78V58Q74 68 69 58Q66 50 62 60Q60 76 53 74Q47 72 47 60Q42 50 37 58Q33 66 28 58Q22 54 22 42')+dot('#fff6',40,40,10,2)+
+ at(68,26,1,38,pad(brass,-4,-30,8,30,3)+pad(gold,-9,-2,18,8,2)+pad(cream,-9,6,18,10,1)+paper(c,'-9 12H9L7 24H-7'))+'</svg>';
+export const cutout=(id,cls='ft-art')=>'<svg aria-hidden="true" focusable="false" class="'+cls+'" viewBox="0 0 100 100">'+(front[id]||showpiece[id]||(charms[id]?at(50,53,2.05,0,charms[id]):''))+'</svg>';
+export const garland=(...x)=>'<svg aria-hidden="true" focusable="false" class="ft-art" viewBox="0 0 300 96">'+lighting(...x)+'</svg>';
+export const isCharm=id=>Object.hasOwn(charms,id);
+export const colorsOf=i=>schemes[i].map((v,k)=>'--rn-'+'abcdef'[k]+':'+v).join(';');
+// The shapes above, for the furniture in rooms.mjs.
+export const kit={paper,pad,dot,line,at,repeat,moving,rivet,star,token,sparkle,wheel,leaf,present,platter,mug,balloon,ink,cream,light,gold,lemon,brass,choc,front};

@@ -3,7 +3,8 @@
 import {dayIndex} from './progress.mjs';
 import {MEDALS,PAYING,isTrip,hasMedal,medalSteps} from './medals.mjs';
 import {COLORS,REGIONS} from './engine.mjs';
-import {DEPARTMENTS,VOLUMES,officeStatus} from './office.mjs';
+import {DEPARTMENTS,VOLUMES} from './office.mjs';
+import {SPOTS,designAt} from './fitout.mjs';
 import {bonusInfo} from './bonus.mjs';
 import {albumStamps} from './opening-bonus.mjs';
 import {stampArt} from './album.mjs';
@@ -36,9 +37,9 @@ const pipArt=(n,draw)=>'<span class="cl-pip">'+draw(0)+'<small>'+n+'</small></sp
 const SETS=[
  {id:'gold',name:'Golden Paper',feature:'gold',how:'Spot a shiny piece. Match it to keep it.',ids:()=>range(6),has:(s,i)=>s.benefits.gold[i]>0,
   name1:i=>'Golden '+COLORS[i],hint:()=>'Every fourth level starts with one',more:(s,i)=>s.benefits.gold[i]+' kept',art:i=>foil(i),pay:{prism:2},go:['eb-open','About Golden Paper','data-view="gold" data-demo="0"']},
- {id:'lost',name:'Lost property',feature:'hq',how:'Win levels to repair a floor, then tap the glowing spots at HQ.',ids:()=>range(18),has:(s,i)=>!!s.finds[Math.floor(i/3)+'-'+i%3],
-  name1:i=>LOST[i],hint:(i,s)=>{const f=Math.floor(i/3),z=officeStatus(s,f);return !z.open?'Floor '+(f+1)+' · Level '+(f*50+1):z.stage>=i%3?'Ready on floor '+(f+1)+'!':'Floor '+(f+1)+' · '+(i%3*10-z.wins)+' more wins'},ready:(s,i)=>{const z=officeStatus(s,Math.floor(i/3));return z.open&&z.stage>=i%3},
-  art:lostArt,pay:{coins:200},go:i=>['floor','Go to floor '+(Math.floor(i/3)+1),'data-id="'+Math.floor(i/3)+'"']},
+ {id:'lost',name:'Lost property',feature:'hq',how:'Fill the first three spots of a floor at HQ, and look behind them.',ids:()=>range(18),has:(s,i)=>!!s.finds[Math.floor(i/3)+'-'+i%3],
+  name1:i=>LOST[i],hint:(i,s)=>{const f=Math.floor(i/3);return designAt(s,f*5+i%3)?'Ready on floor '+(f+1)+'!':'Floor '+(f+1)+' · Behind the '+SPOTS[i%3].toLowerCase()},ready:(s,i)=>!!designAt(s,Math.floor(i/3)*5+i%3),
+  art:lostArt,pay:{coins:200},go:i=>['studio','Go to floor '+(Math.floor(i/3)+1),'data-id="'+Math.floor(i/3)+'"']},
  {id:'medals',name:'Medals',how:'Little goals you meet along the way.',ids:()=>range(MEDALS.length),has:hasMedal,
   // The reward never asks for the three from trips, which came later to this list.
   needs:()=>range(PAYING),ask:'All but the three trip medals',
@@ -56,8 +57,8 @@ const SETS=[
   name1:n=>MONTHS[n%12]+' '+Math.floor(n/12),hint:(n,s)=>cardView(s).list.length+' of '+CARD.at(-1)[0]+' days this month',ready:()=>true,art:n=>monthSeal(n),known:true,pay:{prism:3},go:['events','Open Events','']},
  {id:'letters',name:'Night Mail',feature:'mail',how:'Each letter has its own clue. Open it, then stamp it.',ids:()=>range(12,1),has:(s,i)=>!!s.extras.read[i],
   name1:i=>printInfo('h'+i).title,hint:(i,s)=>secretAt(s,i)?'Ready to stamp':'Sealed letter',ready:(s,i)=>secretAt(s,i),art:(i,d)=>printArt('h'+i,d),print:'h',pay:{coins:200},go:['mail','Open Night Mail','']},
- {id:'badges',name:'Wrong staff IDs',feature:'mail',how:'Renovate a floor at HQ and a misprinted badge turns up.',ids:()=>range(6,1),has:(s,i)=>ownsPrint(s,'e'+i),
-  name1:i=>printInfo('e'+i).title,hint:i=>'Renovate floor '+i,art:(i,d)=>printArt('e'+i,d),print:'e',pay:{coins:200},go:i=>['studio','Renovate '+DEPARTMENTS[i-1].name,'data-id="'+(i-1)+'"']},
+ {id:'badges',name:'Wrong staff IDs',feature:'mail',how:'Fit out one of the first six floors and a misprinted badge turns up.',ids:()=>range(6,1),has:(s,i)=>ownsPrint(s,'e'+i),
+  name1:i=>printInfo('e'+i).title,hint:i=>'Fit out floor '+i,art:(i,d)=>printArt('e'+i,d),print:'e',pay:{coins:200},go:i=>['studio','Fit out '+DEPARTMENTS[i-1].name,'data-id="'+(i-1)+'"']},
  {id:'races',name:'Redline portraits',feature:'gold',how:'Redline drops by every 50 levels, from level 55, and leaves a portrait.',ids:()=>range(20,1),has:(s,i)=>ownsPrint(s,'r'+i),
   name1:i=>printInfo('r'+i).title,hint:i=>'Beat level '+portraitAt(i),talk:i=>'r'+i,art:(i,d)=>printArt('r'+i,d),print:'r',pay:{coins:300}},
  {id:'pins',name:'Redline’s pins',feature:'goals',how:'Finish all three of today’s goals on any 5 days and Redline hands over a pin.',ids:()=>range(6),has:(s,i)=>pinsWon(s).has(i),

@@ -2,8 +2,8 @@ import {keepsBenefits} from './benefits.mjs';
 import {keepsRewards} from './spend.mjs';
 import {keepsEvents} from './events.mjs';
 import {keepsCocoa} from './cocoa.mjs';
-import {keepsFit} from './renovate.mjs';
 import {keepsPets} from './pets.mjs';
+import {keepsFit} from './fitout.mjs';
 // Opt-in sync. The cloud contains portable saves only. The local journal stays on
 // the phone. A fingerprint, not a second copy of the save, tracks the last sync.
 import {encodeSave,readSave} from './transfer.mjs';

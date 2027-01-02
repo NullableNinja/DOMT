@@ -13,7 +13,7 @@ import {validPets} from './pets.mjs';
 import {validLooks} from './ranks.mjs';
 // Portable saves contain game data only. Never restore markup, authored copy,
 // modal state, transient animation events or identifiers supplied by the file.
-import {validRooms,validFit} from './renovate.mjs';
+import {validRooms,validFit} from './fitout.mjs';
 import {rivalOpen} from './rival.mjs';
 import {sceneKey} from './redline-story.mjs';
 import {mixes,ownsPrint,secretAt} from './overtime.mjs';
