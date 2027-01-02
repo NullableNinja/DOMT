@@ -84,7 +84,8 @@ function garland(stage,end,wide){
 // A phone held sideways: little room above the sheet. As in desk.css.
 const wideScreen=()=>innerHeight<=520&&innerWidth>=innerHeight;
 function mount(root,cls,inside){
- const end=root.querySelector('.dk-end'),box=end?.parentElement;if(!end||box.querySelector('.sg-stage'))return null;
+ // Another sheet may have taken the place of the one that was meant.
+ const end=root.querySelector(cls==='win'?'.dk-end.win:has(.dk-stars)':'.dk-end.loss'),box=end?.parentElement;if(!end||box.querySelector('.sg-stage'))return null;
  const stage=document.createElement('div');stage.className='sg-stage '+cls;stage.setAttribute('aria-hidden','true');stage.innerHTML=inside;box.prepend(stage);
  // No room above the sheet, no stage: then everything is as it was before.
  const lay=()=>{

@@ -72,6 +72,7 @@
 #modal .sg-say[hidden]{display:none}
 /* A pet beside the words keeps the room it had. */
 #modal .sg-own .dk-said:has(>.pz-by:not(.on)){min-height:76px}@media(max-height:620px){#modal .sg-own .dk-said:has(>.pz-by:not(.on)){min-height:60px}}
-/* Three goals stand two by two beside the moves, so that none is left over on a line of its own. */
-@media(max-aspect-ratio:1/1){.sg-hung .dk-tally:has(>.dk-goal:nth-of-type(4)):not(:has(>.dk-goal:nth-of-type(6))){display:grid;grid-template-columns:auto auto auto;justify-content:start;gap:9px 20px}.sg-hung .dk-tally:has(>.dk-goal:nth-of-type(4)):not(:has(>.dk-goal:nth-of-type(6)))>.dk-tag{grid-row:1/3}}
-@media(max-width:350px){.sg-hung .dk-tally:has(>.dk-goal:nth-of-type(4)):not(:has(>.dk-goal:nth-of-type(6))){column-gap:12px}}
+/* Three goals stand two by two beside the moves, so that none is left over on a line of its own. The smallest phones
+   and large text have no room for that with the longest names. */
+@media(min-width:351px) and (max-aspect-ratio:1/1){html:not(.large) .sg-hung .dk-tally:has(>.dk-goal:nth-of-type(4)):not(:has(>.dk-goal:nth-of-type(6))){display:grid;grid-template-columns:auto auto auto;justify-content:start;gap:9px clamp(8px,5vw - 10px,20px)}html:not(.large) .sg-hung .dk-tally:has(>.dk-goal:nth-of-type(4)):not(:has(>.dk-goal:nth-of-type(6)))>.dk-tag{grid-row:1/3;min-width:66px}html:not(.large) .sg-hung .dk-tally:has(>.dk-goal:nth-of-type(4)):not(:has(>.dk-goal:nth-of-type(6)))>.dk-goal{gap:6px}}
+@media(max-width:400px){.sg-hung .dk-tally:has(>.dk-goal:nth-of-type(4)) .goalicon{width:32px;height:32px}}
