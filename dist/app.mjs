@@ -569,7 +569,7 @@ function syncMusic(){music.scene(tab==='play'&&state()?.boss!==null,tab==='play'
 function enterLevel(){
  returnBrief=false;later.away();closeModal();render();window.scrollTo(0,0);showGoals(true)
 }
-const rush=createRush({state:()=>state(),busy:()=>busy,free:()=>tab==='play'&&$('modal').hidden,motion:()=>save.settings.motion,save:()=>persist(),away(){persist();if($('modal').hidden)openPause()},tick:n=>sound('tick',n),over:()=>rushOver()});
+const rush=createRush({state:()=>state(),busy:()=>busy,free:()=>tab==='play'&&$('modal').hidden,motion:()=>save.settings.motion,save:()=>persist(),away(){persist();if($('modal').hidden)openPause()},tick:()=>sound('ui'),over:()=>rushOver()});
 function sleep(ms,exact){if(rush.on())return rush.sleep(ms,exact);return new Promise(r=>setTimeout(r,save.settings.motion?ms:Math.min(ms,20)))}
 // Messages wait while a result is on screen. See toasts.mjs.
 // On a board the message lies in the strip under it; anywhere else just above the buttons.
@@ -737,7 +737,7 @@ function laterStop(){
  closeModal();goOn();
 }
 // Labels for the buttons that lead on. onPath is false for rooms opened from a menu.
-const stopName=x=>x.kind==='payday'?'Payday':x.kind==='bonus'?'Bonus':'Level '+x.id;
+const stopName=x=>x.kind==='payday'?'Payday':x.rush?'Rush Hour':x.kind==='bonus'?'Bonus':'Level '+x.id;
 const onPath=s=>{const x=stopHere(save);return !!x&&!s.previewBonus&&!s.testId&&(s.payday?x.kind==='payday':!!s.bonus&&x.kind==='bonus'&&x.id===s.bonus)};
 const waitsHere=s=>onPath(s)&&nextStop(save).kind!=='level';
 function introDone(){const then=afterIntro;afterIntro=null;closeModal();then?.()}
@@ -1234,7 +1234,7 @@ function showGoals(initial=false){
   const b=state();
   modal(rivalIntro(b,creature),true,'rival-dialog'+(b.status==='playing'?' brief-dialog':''));return
  }
- if(isRush(state())){modal(rushIntro(state(),save),true,'rush-dialog brief-dialog');return}
+ if(isRush(state())){modal(rushIntro(state(),save),true,'rush-dialog brief-dialog');$('modal').querySelector('.primary').focus({preventScroll:true});return}
  if(state().payday){
   const active=state().status==='playing';
   if(initial&&active&&!state().testId){callOut(state(),paydayCall(state()),true);return}
@@ -1539,9 +1539,9 @@ function stir(s,frame){if(down?.early)for(const i of stirredBy(frame,s.tiles.len
 // One swipe made while a move still plays waits for its turn, the latest one. It is noted only if
 // nothing will touch its two pieces any more and it will be a real move. See aheadFits.
 function noteSwipe(a,b,was,stirred){
- dropAhead();const next=running?.next;
- if(b<0||stirred?.has(a)||stirred?.has(b)||booster||leaving||!$('modal').hidden||!running?.open||!aheadFits(running,onBoard,a,b,{was,now:performance.now(),legal:()=>move(next,a,b,{}).valid}))return false;
- ahead={a,b,on:next};if(rush.on())rush.hurry();$('board').children[a]?.classList.add('noted');buzz(8);return true;
+ dropAhead();const next=running?.next;const quick=rush.on();
+ if(b<0||stirred?.has(a)||stirred?.has(b)||booster||leaving||!$('modal').hidden||!running?.open||!aheadFits(running,onBoard,a,b,{was,now:performance.now(),legal:()=>move(next,a,b,{}).valid})){if(quick)rush.hurry();return false}
+ ahead={a,b,on:next};if(quick)rush.hurry();$('board').children[a]?.classList.add('noted');buzz(8);return true;
 }
 // The finger may have come down on a piece that has left since. Then the swipe is not for what lies there now.
 const meant=(d,to)=>(!d.seen||d.seen.has(to))&&(!d.early||stillThere(d.saw,state(),d.stirred,d.i,to));
