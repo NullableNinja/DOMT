@@ -21,3 +21,4 @@ html[data-theme] #toast.on-desk{box-shadow:0 3px 0 #cdb787,0 8px 14px #0e071380}
 .br-tip{right:calc(100% + 13px);bottom:auto;top:50%;translate:0 -50%;max-width:min(210px,46vw)}
 .br-tip::after{right:-9px;bottom:calc(50% - 8px);width:10px;height:16px;clip-path:polygon(0 0,100% 50%,0 100%)}.br-tip::before{content:none}
 }
+@media(max-width:350px){.large .br-tip{max-width:112px;padding:6px 9px 4px;font-size:15px;line-height:1.1}}

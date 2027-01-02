@@ -19,13 +19,16 @@ export function sign(dk=desk()){
  const rounds=[...dk.querySelectorAll('.dk-top .dk-round')].map(box).filter(Boolean).sort((a,b)=>a.left-b.left),tops=[...dk.querySelectorAll('.dk-hud .moves,.dk-hud .targets')].map(box).filter(Boolean);
  return signSpot({wide:innerWidth>=innerHeight,tab:box(dk.querySelector('.dk-top .dk-tab')),home:rounds[0],pause:rounds.at(-1),hud:tops.length?{top:Math.min(...tops.map(r=>r.top))}:null,width:innerWidth});
 }
-// Puts a fixed note on the sign. Words too many for it get smaller, never cut off.
+// Puts a fixed note on the sign. Words too many for it get smaller, never cut off. False when they still reach down to
+// the moves: then it belongs somewhere else.
 export function onSign(el,at=sign()){
  if(!at||at.right-at.left<90)return false;
  const room=at.bottom-at.top;
- el.style.maxWidth=Math.floor(at.right-at.left)+'px';el.classList.toggle('small',el.offsetHeight>room);
- el.style.left=(at.left+at.right)/2+'px';el.style.top=Math.max(2,at.top+(room-el.offsetHeight)/2)+'px';
- return true;
+ el.style.maxWidth=Math.floor(at.right-at.left)+'px';el.classList.remove('small');el.classList.toggle('small',el.offsetHeight>room);
+ el.style.left=(at.left+at.right)/2+'px';
+ // Too tall for the sign it grows upward, away from the moves.
+ const over=el.offsetHeight-room,top=Math.max(2,over>0?at.top-over:at.top-over/2);el.style.top=top+'px';
+ return top+el.offsetHeight<=at.bottom+4;
 }
 // What is being said right now. A new note asks here first.
 const SAYING='#toast.show,.dk>.mk-tag,.dk>.mk-note,.dk>.bs-say,.dg-slip,.fg-moment';

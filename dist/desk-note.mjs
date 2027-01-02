@@ -18,11 +18,18 @@ export function seatNote(el){
  const shell=box(dk.querySelector('.board-shell')),row=dk.querySelector('.dk-line'),line=box(row)||box(dk.querySelector('.dk-tray')),wide=innerWidth>=innerHeight;
  const hud=box(dk.querySelector('.dk-hud')),meta=box(dk.querySelector('.dk-meta'));
  if(!shell||!line||!hud)return;
+ // Sideways the score may stand under the goals. Then the free place ends there.
+ const foot=wide&&line.left<hud.right&&line.top>=hud.bottom?line.top:innerHeight;
  const side=wide?{left:hud.left,right:hud.right,bottom:Math.max(hud.bottom,meta?.bottom||0)}:null;
  el.classList.add('on-desk');
  el.style.maxWidth=(side?side.right-side.left-4:Math.min(innerWidth-20,440))+'px';
- const at=seat({view:{height:innerHeight},shell,line,side,note:{height:el.offsetHeight}});
- if(!at){if(!onSign(el))clear();return}
+ const at=seat({view:{height:foot},shell,line,side,note:{height:el.offsetHeight}});
+ if(!at){
+  // The longest news with large text has no free place at all. It lies on the lower edge of the board for a moment,
+  // where taps go through it.
+  if(!onSign(el)){el.style.maxWidth=Math.min(innerWidth-12,shell.right-shell.left)+'px';el.style.left=(shell.left+shell.right)/2+'px';el.style.top=shell.bottom-el.offsetHeight-FOOT+'px'}
+  return
+ }
  el.style.left=at.left+'px';el.style.top=at.top+'px';
 }
 // Turning the phone moves the strip.

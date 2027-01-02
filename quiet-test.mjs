@@ -7,7 +7,7 @@ import {bossLine} from './dist/boss-marks.mjs';
 import {attackText} from './dist/objectives.mjs';
 import {BOSSES} from './dist/office.mjs';
 import {createToasts} from './dist/toasts.mjs';
-import {clash,signSpot} from './dist/quiet.mjs';
+import {clash,onSign,signSpot} from './dist/quiet.mjs';
 import {seat} from './dist/desk-note.mjs';
 
 // ---- A boss does what his card says ----
@@ -76,6 +76,11 @@ const small=signSpot({wide:false,home:r(11,4,55,48),pause:r(268,4,312,48),hud:{t
 const side=signSpot({wide:true,tab:r(3,62,179,117)});assert.deepEqual(side,r(3,62,179,117));
 assert(clash(r(0,0,10,10),r(5,5,20,20))&&!clash(r(0,0,10,10),r(10,0,20,10)));
 assert.equal(seat({view:{height:320},shell:r(190,64,380,254),line:r(400,10,560,40),side:r(4,120,178,290),note:{height:30}}),null,'no room under the goals');
+// A note on the sign: one line in the middle, two upward, and too many go elsewhere.
+{const el=(h,small)=>({style:{},now:h,classList:{remove(){el_.now=h},toggle(_,on){if(on)el_.now=small}},get offsetHeight(){return this.now}});let el_;
+ const at={left:60,right:264,top:3,bottom:46},put=(h,small=h)=>{el_=el(h,small);return [onSign(el_,at),parseFloat(el_.style.top)]};
+ assert.deepEqual(put(25),[true,12]);assert.deepEqual(put(60,44),[true,2]);assert.equal(put(80,64)[0],false,'it would lie on the moves');
+ const low={left:3,right:179,top:62,bottom:117};el_=el(70,64);assert.equal(onSign(el_,low),true);assert.equal(parseFloat(el_.style.top)+64,117,'it grows upward, away from the moves');}
 const html=f=>readFileSync('dist/'+f,'utf8');
 assert.match(html('quiet.mjs'),/\.moves.*\.goals.*\.hpbar.*\.boss-caption.*\.dk-score/,'what is never covered');
 assert.doesNotMatch(html('quiet.mjs'),/localStorage|persist\(|await /,'a note changes nothing and keeps nobody waiting');
