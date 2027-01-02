@@ -28,8 +28,8 @@
 .draft-walker{position:absolute;left:0;top:0;z-index:12;pointer-events:none;will-change:transform}
 /* Where he walks next: a pencil line round the space and a paw in the corner, clear of the piece. */
 .cell .concept-mark.draft.steps{z-index:1;border:3px dotted #fff4d5;border-radius:26%;box-shadow:0 0 0 1px #3a1b20,inset 0 0 0 1px #3a1b2080}
-.cell:has(>.draft.steps){background:#b06a2c}
-.draft.steps .punch-tab{width:42%;min-width:15px;top:-4px;left:-4px;background:none;border:0;box-shadow:none}
+[data-sheet] #board .cell:has(>.draft.steps),#board .cell:has(>.draft.steps),.cell:has(>.draft.steps){background:#b06a2c!important}
+.draft.steps .punch-tab{width:50%;min-width:17px;top:-6px;left:-6px;background:none;border:0;box-shadow:none}
 .draft.steps .punch-tab svg{display:block;width:100%;height:100%}
 .still .draft-page .now{animation:none}
 @media (prefers-reduced-motion:reduce){.draft-page .now{animation:none}}

@@ -18,12 +18,12 @@ Seven volumes, each 1,000 levels. Level 3,000 ended with a neighbor saying yes a
 | 4. Tomorrow's Paper | 3,001–4,000 | The Print Shop, Ink Lane | Who is printing tomorrow's news? | 4 |
 | 5. The Night Train | 4,001–5,000 | A sleeper with no timetable | Who is driving? | 4 |
 | 6. The Mill | 5,001–6,000 | The end of the line | Who stopped the wheel? | 3 |
-| 7. First Drafts | 6,001–7,000 | A library in a lighthouse | Who took Pip's first draft? | 3 |
+| 7. First Drafts | 6,001–7,000 | A library in a lighthouse | Who took Pip's first draft? | 2 |
 | 8. Head Office | 7,001–8,000 | Above the clouds | Who sends the memos? | 3 |
 | 9. The Other Side | 8,001–9,000 | The back of the page | Who keeps taking our socks? | 4 |
 | 10. The First Fold | 9,001–10,000 | The margin, and past it | Who was the first to lose something? | 3 |
 
-None of the 24 rules repeats an obstacle, a paper fastener or a Mail Room rule. Each asks a question the board has not asked before. Volume four's rules are built and tested. The others are pitches, and every one should expect to lose an argument with a simulation.
+None of the 23 rules repeats an obstacle, a paper fastener or a Mail Room rule. Each asks a question the board has not asked before. Volume four's rules are built and tested. The others are pitches, and every one should expect to lose an argument with a simulation.
 
 ## Volume 4 · Tomorrow's Paper
 
@@ -121,9 +121,11 @@ None of the 24 rules repeats an obstacle, a paper fastener or a Mail Room rule. 
 
 | Rule | In one sentence | What you decide |
 | --- | --- | --- |
-| Quiet please | Clear more than six pieces in one move and a book goes back on the shelf. | When to hold back |
-| Tracing paper | Make the same shape of match twice running. | Whether you can do that again |
-| Sketch | An outline takes the color of the first piece you clear on it, and wants only that color afterward. | What to commit to |
+| Tracing paper, 6,001 | Make a match, then make the same shape again with your next match. | Which shape you can make twice |
+| Pip's own drafts, 6,251 | The same rule, and some shapes only need making once. | When to spend the hard one |
+| A page behind, 6,501 | Scribble walks where you were one move ago and picks up the notes beside his path. | Where to be one move from now |
+
+Built, with two new rules in a thousand levels. *Quiet please*, two orders of three and two kinds of sketching were tried on real boards first and left out: see [volume seven](seventh-thousand.md).
 
 ## Volume 8 · Head Office
 

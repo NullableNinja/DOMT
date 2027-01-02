@@ -17,6 +17,7 @@
 // run drafts-report.mjs first. Use a number once. Taken so far: 0 to 199 by the tuning, 50000 to
 // 50199 by the first check, 300000 to 300199 by the second. HOLD=n takes n to n+2199, and
 // 100000 and 500000 are used.
+// PLAIN=1 leaves out the boards with this volume’s own two rules, and PLAIN=0 plays only those.
 // LIST=1 only says which cases a run would play.
 import './drafts-preview.mjs';
 import {Worker,isMainThread,parentPort,workerData} from 'node:worker_threads';
@@ -25,6 +26,12 @@ import {CAMPAIGN} from './dist/level-catalog.mjs';
 import {makeLevel,move,copy,suggest,bookFolds,legalMoves} from './dist/engine.mjs';
 import {policy,actionTime} from './play-policy.mjs';
 import {bands,summary} from './level-targets.mjs';
+import {progress} from './fun-play.mjs';
+import {placePowers} from './dist/ladder.mjs';
+import {skillOf,ready,useSkill,chargeUp} from './dist/crew.mjs';
+import {skillCells,neighbors} from './dist/engine.mjs';
+import {COMP} from './dist/office.mjs';
+import {aim} from './sim/skill.mjs';
 import {plateReady} from './dist/pressroom.mjs';
 // A slightly longer peak or hard file is easier to cut close than a short one.
 // The first board of a rule wins itself, so it may have a few moves over.
@@ -40,15 +47,31 @@ export function kindOf(level){
  return slot===9?'boss':slot===8?'peak':k%50===34?'hard':'normal';
 }
 const mid=(list,q=.5)=>list.length?list.slice().sort((a,b)=>a-b)[Math.ceil(list.length*q)-1]:0;
-function play(opening,level,k){
+// `help` adds what most players have by now: a coworker whose skill is used once, as soon as it is
+// ready, and the free power of a streak. `power` is that free power alone.
+const crew=COMP.filter(c=>c.sprite===0||c.unlock<6000).map(c=>c.sprite);
+function play(opening,level,k,{help=false,power=null}={}){
  const s=copy(opening),bot=policy(Math.imul(2654435761,k+10001)^Math.imul(374761393,level)),spent=[],clock=[];
- let time=0;
+ if(power)placePowers(s,[power]);
+ if(help)Object.assign(s,{partner:crew[k%crew.length],charge:0,uses:0,once:true});
+ const job=s.goals.find(g=>g.kind==='obstacles');
+ let time=0,start=0,busy=0;
  while(s.status==='playing'){
-  const m=bot.choose(s);time+=bot.wait(s,m);
-  time+=actionTime(m,move(s,m.a,m.b,{record:false,measure:true,inPlace:true}));
+  let m,r;
+  if(help&&ready(s)){
+   const {tool}=skillOf(s),i=aim({skillCells,neighbors},s,tool,[]);
+   if(i>=0){m={a:i,b:i};r=move(s,i,i,{booster:tool,record:false,measure:true,inPlace:true});if(r.valid)useSkill(s);else r=null}
+  }
+  if(!r){
+   m=bot.choose(s);r=move(s,m.a,m.b,{record:false,measure:true,inPlace:true});
+   if(help)chargeUp(s,r.frames.reduce((n,f)=>n+(f.kind==='clear'?f.indices.length:0),0));
+  }
+  time+=bot.wait(s,m)+actionTime(m,r);
   spent.push(s.initialMoves-s.moves);clock.push(time);
+  if(spent.length===3)start=progress(s);
+  if(!job||s.goals.find(g=>g.kind==='obstacles').done<job.total)busy=spent.length;
  }
- return {won:s.status==='won',spent,clock};
+ return {won:s.status==='won',spent,clock,start:spent.length<3?1:start,busy:Math.min(1,(busy+1)/spent.length)};
 }
 // The same attempt with only `moves` to spend.
 function under(run,moves){
@@ -57,6 +80,22 @@ function under(run,moves){
  if(k<0)k=last;
  return [run.won&&k===last?1:0,k+1,Math.round(run.clock[k]*100)/100,run.spent[k]];
 }
+// How a board plays, past its win rate. `alive` is how far into a won game the last obstacle holds
+// out. `early` is how much a good first three moves are worth: wins in the better half after
+// three moves, less those in the other half. `harm` is what a free starting power costs.
+function feel(runs,moves){
+ const wins=runs.filter(r=>under(r,moves+PIP)[0]),order=runs.toSorted((a,b)=>a.start-b.start),half=order.length>>1;
+ const rate=list=>list.filter(r=>under(r,moves+PIP)[0]).length/(list.length||1);
+ return {alive:Math.round(mid(wins.map(r=>r.busy))*100)/100,early:Math.round((rate(order.slice(-half))-rate(order.slice(0,half)))*100)/100};
+}
+// Wins for the player who does have a coworker and a streak, and the loss with one free power.
+function helped(b,level,moves,rate){
+ const win=options=>{let n=0;for(let k=0;k<48;k++)n+=under(play(b,level,k+700,options),moves+PIP)[0];return n/48};
+ const powers=level%10===0?[]:['row','bomb','prism'].map(power=>win({power}));
+ return {help:win({help:true,power:['row','bomb','prism'][level%3]}),harm:powers.length?Math.round((rate-powers.reduce((a,b)=>a+b,0)/3)*100)/100:0};
+}
+const ALIVE=.62,EARLY=.34,HARM=.1;
+const flaw=f=>Math.max(0,ALIVE-f.alive)*40+Math.max(0,f.early-EARLY)*40+Math.max(0,(f.harm||0)-HARM)*80;
 // Storms drop ink only on some deals, which can add a rule too many.
 function crowded(s){
  const kinds=new Set(s.obstacles.filter(Boolean).map(o=>o.type)),k=s.level-6001;
@@ -104,28 +143,37 @@ const sizes={tracing:[1,6,2],behind:[3,16,6],quiet:[4,20,8],points:[2,14,6],time
 function calibrate(level){
  const page=CAMPAIGN[level-1],kind=kindOf(level),turns=aims[kind][4],colors=page.colors;
  if(page.fastener)page.size=sizes[page.fastener][2];
- let best=null,tries=0;
- for(let seed=0;seed<16&&tries<7;seed++){
+ const found=[];let tries=0;
+ for(let seed=0;seed<16&&tries<9;seed++){
   Object.assign(page,{seed,moves:CAP,colors:seed>9?5:colors});
-  for(let pass=0;pass<3;pass++){
+  for(let pass=0;pass<4;pass++){
    const b=makeLevel(level),hint=hintRoute(copy(b));
    if(hint===Infinity)break;
    tries++;
    const runs=Array.from({length:32},(_,k)=>play(b,level,k)),typical=mid(runs.map(r=>r.spent.length)),at=settle(runs,hint,kind);
-   if(at&&(!best||at.cost+seed*.1<best.cost))best={cost:at.cost+seed*.1,page:structuredClone(page),hint};
-   if(best?.cost<2||Math.abs(typical/turns-1)<.15)break;
+   const how=at?feel(runs,at.moves):null;
+   if(at)found.push({cost:at.cost+seed*.1+Math.max(0,ALIVE-how.alive)*40,page:structuredClone(page),hint});
+   if(found.some(f=>f.cost<2))break;
    const was=JSON.stringify(page);
-   resize(page,level,Math.max(.4,Math.min(2.5,turns/typical)));
+   // The obstacles went too soon: more of those, and fewer pieces to count afterwards.
+   if(how&&how.alive<ALIVE&&page.collect&&page.amount>0&&page.amount<14){page.amount=Math.min(14,page.amount+2);page.collection=Math.max(10,Math.round(page.collection*.8))}
+   else if(Math.abs(typical/turns-1)<.15)break;
+   else resize(page,level,Math.max(.4,Math.min(2.5,turns/typical)));
    if(JSON.stringify(page)===was)break;
   }
-  if(best?.cost<2.5)break;
+  if(found.filter(f=>f.cost<2.5).length>1)break;
  }
- if(!best)return {level,failed:true};
- Object.assign(page,best.page);
- const b=makeLevel(level),runs=Array.from({length:RUNS},(_,k)=>play(b,level,k)),at=settle(runs,best.hint,kind);
- if(!at)return {level,failed:true};
- page.moves=at.moves;
- return {level,kind,hint:best.hint,...at,page,rows:runs.map(r=>under(r,at.moves+PIP))};
+ // The best three get a full look with fresh players, and the first without a flaw is kept.
+ let best=null;
+ for(const f of found.sort((a,b)=>a.cost-b.cost).slice(0,3)){
+  Object.assign(page,f.page);
+  const b=makeLevel(level),runs=Array.from({length:RUNS},(_,k)=>play(b,level,k)),at=settle(runs,f.hint,kind);
+  if(!at)continue;
+  const how={...feel(runs,at.moves),...helped(b,level,at.moves,at.rate)},cost=at.cost+flaw(how);
+  if(!best||cost<best.cost)best={level,kind,hint:f.hint,...at,...how,cost,page:{...structuredClone(page),moves:at.moves},rows:runs.map(r=>under(r,at.moves+PIP))};
+  if(!flaw(how)&&fits({...at,kind}))break;
+ }
+ return best||{level,failed:true};
 }
 // A boss takes about 27 turns of nearly five seconds, so it gets a longer limit.
 const limit=kind=>kind==='boss'?140:120;
@@ -200,6 +248,7 @@ if(isMainThread&&/calibrate-drafts/.test(process.argv[1])){
  const sample=[...[0,250,500].flatMap(d=>[1,2,4,7,9,10].map(k=>6000+d+k)),
  ...Array.from({length:76},(_,k)=>6011+k*13)];
  const wanted=process.env.SAMPLE?[...new Set(sample)]:process.env.LEVELS?.split(',').map(Number)||Array.from({length:last-first+1},(_,k)=>+first+k);
+ if(process.env.PLAIN)for(let k=wanted.length-1;k>=0;k--)if(['tracing','behind'].includes(CAMPAIGN[wanted[k]-1].fastener)===(process.env.PLAIN==='1'))wanted.splice(k,1);
  // Safe means inside the band for the check players alone, and well inside it for the tuning and check
  // players together. A case dealt again or given other moves since that check is not safe.
  const seen=new Map(process.env.CHECKED?readFileSync(process.env.CHECKED,'utf8').trim().split('\n').map(t=>JSON.parse(t)).map(r=>[r.level,r]):[]);
