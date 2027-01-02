@@ -1,5 +1,6 @@
 // The Super Confetti ball. Ten mirror tiles, one for each new level won in a row.
 import {isOpen} from './schedule.mjs';
+import {shownRow,heatOf} from './streak.mjs';
 import {gem} from './art.mjs';
 import {STEPS,stepOf,longestStreak} from './ladder.mjs';
 const COLORS=['#ff5a52','#ffc531','#25c2b0','#f76fa0','#9a6bea','#ffc531','#4fb0f5','#ff5a52','#25c2b0','#f76fa0'];
@@ -29,7 +30,7 @@ const label=n=>n>=10?'Super Confetti is on':n+' of 10 wins in a row';
 export function ballButton(s){
  if(!isOpen(s,'streak'))return '';
  const n=litTiles(s);
- return '<button class="sc-ball'+(n>=10?' on':'')+'" data-action="streak" aria-label="Super Confetti ball. '+label(n)+'. Tap to see how it works">'+ballArt(n)+'<b aria-hidden="true">'+(n>=10?'On':n)+'</b></button>';
+ return '<button class="sc-ball'+(n>=10?' on':'')+'" data-action="streak" aria-label="Super Confetti ball. '+label(n)+'. Tap to see how it works">'+ballArt(n)+(shownRow(s)?'<b class="h'+heatOf(shownRow(s))+'" aria-hidden="true">'+shownRow(s)+'</b>':'')+'</button>';
 }
 // What the streak brings now, or how far the next step is.
 export function nextText(n){

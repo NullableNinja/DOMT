@@ -5,7 +5,7 @@ import {caseWin} from './caseweek-ui.mjs';
 import {nextLine} from './next-line.mjs';
 import {pageLine} from './book.mjs';
 import {CHAPTERS,chaptersDone} from './progress.mjs';
-import {straightWins} from './ladder.mjs';
+import {runPay} from './streak.mjs';
 import {isOpen} from './schedule.mjs';
 import {REGIONS} from './engine.mjs';
 
@@ -16,8 +16,8 @@ const TOOLS={cut:'Scissors',cross:'Crosscut',prism:'Confetti'};
 export function toolsWon(s,b,tale=caseWin(s,b)){
  const n={cut:0,cross:0,prism:0},fresh=b.first&&s.mode==='journey';
  if(isOpen(s,'tools')){
-  if(b.streakGift)n.cut++;
-  if(fresh&&straightWins(s)===10)n.prism++;
+  // Since the ball is there, the row of wins shows its own gift. Before that it is one of the tools.
+  if(fresh&&b.streakGift&&!isOpen(s,'streak')){const g=runPay(s,b.level);for(const k in n)n[k]+=g[k]}
   if(b.gift)n[b.gift]++;
  }
  for(const t of tale?.tools||[])n[t]++;

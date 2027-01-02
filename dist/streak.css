@@ -1,0 +1,16 @@
+/* Wins in a row: the tag, the row on a win sheet. See streak-ui.mjs. */
+.st-tag{display:inline-flex;align-items:center;gap:5px;padding:4px 10px 3px 6px;border-radius:5px;background:#fff2d4;color:#2e1d2f;font:800 16px/1.1 var(--title-font);white-space:nowrap;box-shadow:0 2px 0 #c9b283,0 0 0 var(--ink-w,1.5px) var(--ink-line,#1d1220)}
+.st-tag .st-two{flex:none;width:27px;height:18px;color:#e5484d}.st-tag b{font-size:20px;line-height:1}
+.st-tag.h1{background:#ffc531}.st-tag.h2{background:#e0346f;color:#fff8ea}.st-tag.h2 .st-two{color:#ffc531}.st-tag.h3{background:linear-gradient(100deg,#e5484d,#f08a1d 55%,#ffc531);color:#2e1d2f}.st-tag.h3 .st-two{color:#9a2b6b}
+/* On the corner of Play. */
+.hm .hm-play{overflow:visible}.hm-play>.st-tag{position:absolute;right:8px;top:-17px;transform:rotate(2deg)}.hm.has-row .hm-play{margin-top:13px}
+/* On the goals of a level. */
+.dk-call>.st-tag{align-self:center;margin:0 0 -26px;z-index:1;font-size:20px;padding:7px 14px 5px 9px;transform:rotate(-2.5deg)}.dk-call>.st-tag b{font-size:28px}.dk-call>.st-tag .st-two{width:34px;height:22px}
+/* The win sheet. */
+#modal .sc-row.st-row{min-height:80px;padding:31px 12px 7px 14px;background:#35273d;overflow:visible}
+#modal .st-row.h1{background:#8a4a12}#modal .st-row.h2{background:#7a1f43}#modal .st-row.h3{background:linear-gradient(100deg,#7a1f43,#a8331f 60%,#b8690f)}
+#modal .st-row .st-chain{position:absolute;left:0;top:-12px;width:100%;height:46px}
+#modal .st-row>span>b{font-size:20px;color:#fff8ea}#modal .st-row [data-row]{font-size:31px;line-height:1;color:var(--sun);display:inline-block}
+#modal .st-row small{color:#fff2d4}#modal .st-row .st-got{color:var(--sun)}
+.st-gift{display:flex;align-items:center;gap:6px;font-style:normal;flex:none}#modal .st-gift>i{width:auto;height:auto;border-radius:0;background:none;display:flex;align-items:center;gap:3px}#modal .st-gift>i>:first-child{display:block;flex:none;width:36px;height:36px;margin:0;font-size:36px;border-radius:0}.st-gift b{color:#fff8ea;font:800 17px/1 var(--title-font)}
+.st-best{position:absolute;right:10px;top:-14px;padding:5px 9px 3px;border-radius:4px;background:var(--red);color:#fff;font:800 14px/1 var(--title-font);transform:rotate(3deg)}

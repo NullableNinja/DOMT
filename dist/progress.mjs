@@ -3,7 +3,8 @@ import {ownMoves} from './spend.mjs';
 import {pursePay} from './coins.mjs';
 import {toughPay} from './tough.mjs';
 import {BOUNTY} from './arrivals.mjs';
-import {dropStep,straightWins,keepLongest} from './ladder.mjs';
+import {dropStep,keepLongest} from './ladder.mjs';
+import {runPay} from './streak.mjs';
 import {payErrands} from './events.mjs';
 import {countGoals,tallyMove} from './daygoals.mjs';
 import {FILE_PAY,fileOn,isFile,oldCase,beats} from './today-file.mjs';
@@ -268,10 +269,8 @@ export function finishBoard(s,b,index=dayIndex()){
     else b.reward+=BOUNTY;
     if(b.legacyRecruit&&n<=CAMPAIGN_LENGTH)s.companions[BOSSES[(n/10-1)%BOSSES.length].recruit]??=1;
    }
-   const run=straightWins(s);
-   const settling=n<=SETTLING;
-   if(run===10&&!settling)s.boosts.prism++;
-   if(run%(settling?10:5)===0){s.boosts.cut++;b.streakGift=true}
+   const row=runPay(s,n);b.reward+=row.coins;
+   for(const k of ['cut','cross','prism'])if(row[k]){s.boosts[k]+=row[k];b.streakGift=true}
    if(n<=CAMPAIGN_LENGTH){
     if(n<=300&&n%50===0&&officeStatus(s,n/50-1).equipped)b.equipment=EQUIPMENT[n/50-1].name;
     let chapter=Math.floor((n-1)/10),progress=chaptersDone(s,chapter),gift=TOOL_WINS[progress],key=chapter+'-'+progress;
