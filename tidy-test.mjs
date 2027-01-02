@@ -2,6 +2,8 @@
 import assert from 'node:assert/strict';
 import {readFileSync,readdirSync} from 'node:fs';
 import {init,BADGES} from './dist/progress.mjs';
+import {MEDALS,medalCount} from './dist/medals.mjs';
+import {journal} from './dist/book.mjs';
 import {treasuresOut,use,buy,validRewards} from './dist/spend.mjs';
 import {shopPage} from './dist/shopfront.mjs';
 import {wareCard,wareTile} from './dist/wares.mjs';
@@ -14,7 +16,7 @@ import {prepEvents} from './dist/events.mjs';
 import {aboutBall} from './dist/ball.mjs';
 import {prepBenefits} from './dist/benefits.mjs';
 import {prepareExtras} from './dist/overtime.mjs';
-import {SET_IDS,albumPage} from './dist/collect.mjs';
+import {SET_IDS,albumPage,setPage,setTop,itemCard,countSet,rewardState,claimSet,ownedItems,queueFinds,nextFind} from './dist/collect.mjs';
 const draw=()=>'<i></i>',icon=()=>'<i></i>',fresh=(more={})=>{const s=init({coins:180,highest:147,stars:{},streak:0,companions:{0:1,1:1},equipped:0,boosts:{cut:3,cross:3,prism:2},settings:{},mode:'journey',...more});prepareExtras(s);prepBenefits(s);prepEvents(s);for(const k of ['seen','certified','finds','records','stamps','medals'])s[k]??={};return s};
 
 {// Every treasure stays on the map, newest first. Choosing an old one brings it to the front.
@@ -42,9 +44,28 @@ const draw=()=>'<i></i>',icon=()=>'<i></i>',fresh=(more={})=>{const s=init({coin
 
 {// One name, one list, one count.
  const s=fresh();for(let i=0;i<7;i++)s.medals[i]=true;const badge=benefitsPage(s,draw,'profile',false);
- assert.match(badge,/data-action="medals"[^]*7 of 16 medals/);assert.doesNotMatch(badge,/Achievement/);for(const [name] of BADGES)assert(!badge.includes('<b>'+name+'</b>'));
- assert(SET_IDS.includes('medals'));assert.match(albumPage(s,draw),/7 of 16/);
+ assert.match(badge,/data-action="medals"[^]*7 of 19 medals/);assert.doesNotMatch(badge,/Achievement/);for(const [name] of BADGES)assert(!badge.includes('<b>'+name+'</b>'));
+ assert(SET_IDS.includes('medals'));assert.match(albumPage(s,draw),/7 of 19/);
  s.equipped=1;assert.match(benefitsPage(s,draw,'wardrobe',false),/Pip wears this on the map/);assert.doesNotMatch(benefitsPage(s,draw,'wardrobe',false),/Equip Pip/);}
+
+{// Nineteen medals. The three from trips were never stored, and whoever earned one has it.
+ assert.equal(MEDALS.length,19);assert.deepEqual(MEDALS.slice(16).map(m=>m[0]),['Keys to the office','Career courier','All-weather fox']);
+ const staff=(field,seasons)=>({crew:0,route:0,trip:null,last:null,field,seasons,suit:0,hat:0,badge:0,title:0,color:0}),open={gold:108,hq:68,trips:122,staff:22};
+ const all=more=>{const s=fresh({schedule:{open},...more});for(let i=0;i<16;i++)s.medals[i]=true;return s};
+ // All sixteen and the reward: nothing is taken back, and nothing is paid twice.
+ const paid=all({rewards:{sets:{medals:true}}}),tools=JSON.stringify(paid.boosts);assert.equal(rewardState(paid,'medals'),'paid');assert.match(setTop(paid,'medals'),/16 of 19 found[^]*✓ Set reward collected/);assert.equal(claimSet(paid,'medals'),'');assert.equal(JSON.stringify(paid.boosts),tools);
+ // All sixteen, not collected yet: the reward is ready without a single trip.
+ const ready=all();assert.equal(rewardState(ready,'medals'),'ready');assert.equal(claimSet(ready,'medals'),'3 Confetti');assert.equal(ready.boosts.prism,5);assert.equal(rewardState(ready,'medals'),'paid');
+ // The three alone: shown as found everywhere, and they do not count toward the reward.
+ const three=fresh({schedule:{open}});three.benefits.staff=staff({0:10},15);assert.equal(medalCount(three),3);assert.equal(countSet(three,'medals').found,3);assert.equal(rewardState(three,'medals'),'open');
+ for(const i of [16,17,18]){assert.match(setPage(three,'medals',draw),new RegExp(MEDALS[i][0]+', found'));assert.match(itemCard(three,'medals-'+i,draw),new RegExp(MEDALS[i][0]))}
+ assert.match(setTop(three,'medals'),/All but the three trip medals: <b>3 Confetti/);assert.match(benefitsPage(three,draw,'profile',false),/3 of 19 medals/);assert.match(journal(three,true),/3 of 19/);
+ for(let i=0;i<15;i++)three.medals[i]=true;assert.equal(rewardState(three,'medals'),'open','Fifteen and three are not the sixteen');
+ assert.equal(medalCount(fresh()),0);const some=fresh();some.benefits.staff=staff({0:4,1:5},7);assert.equal(medalCount(some),1);
+ // A first trip is news once, like any other find, and pays nothing.
+ const s=fresh({schedule:{open}});s.benefits.staff=staff({},0);const seen=ownedItems(s),had=s.coins;s.benefits.staff.field={0:1};queueFinds(s,seen);assert.equal(nextFind(s),'medals-16');assert.equal(s.coins,had);
+ // The save itself knows nothing new.
+ assert.deepEqual(Object.keys(paid.medals).map(Number),Array.from({length:16},(_,i)=>i));}
 
 {// The goals are behind the clock. Events says how many are done and opens it, once.
  const s=fresh(),page=eventsPage(s,draw),row=page.match(/<article class="ev-item[^>]*data-event="card">[^]*?<\/article>/)[0];

@@ -2,7 +2,7 @@
 // Only stable numeric IDs, timestamps and earned progress enter the save.
 import {DEPARTMENTS,COMP} from './office.mjs';
 import {worldStyle} from './book.mjs';
-import {BADGES} from './progress.mjs';
+import {MEDALS,medalCount} from './medals.mjs';
 import {tinyBall} from './ball.mjs';
 import {longestStreak} from './ladder.mjs';
 import {earnedTitle,nextTitle} from './badge-titles.mjs';
@@ -268,7 +268,7 @@ function wardrobe(s,p,draw){
 }
 
 function profile(s,p,draw,demo,pin){
- const soon=nextTitle(s),c=colors[p.color],stats=s.stats||{},medals=s.medals||{};
+ const soon=nextTitle(s),c=colors[p.color],stats=s.stats||{};
  const numbers=[
   [Object.values(s.stars).filter(Boolean).length,'Levels won'],
   [Object.values(s.stars).reduce((a,b)=>a+b,0),'Stars'],
@@ -276,10 +276,10 @@ function profile(s,p,draw,demo,pin){
   [Object.keys(s.companions).length,'Coworkers'],[total(p),'Trips']
  ];
  // The list of medals is in one place, with their pictures. Here is only how many.
- const won=Object.keys(medals).length,count='<b>'+won+' of '+BADGES.length+' medals</b>';
+ const won=medalCount(s),count='<b>'+won+' of '+MEDALS.length+' medals</b>';
  return '<div class="sb-id" style="--sb-dark:'+c[1]+';--sb-light:'+c[2]+'"><div class="sb-idline">Dept. of Matching Things</div>'+
  '<div class="sb-idbody"><div class="sb-photo">'+people(p,draw,p.badge)+pin+'</div><div><small>'+(p.title?'Employee badge':earnedTitle(s).why)+'</small><strong>'+titleOf(s,p)+'</strong>'+
- '<b>Level '+s.highest+' · '+Object.keys(medals).length+' medals</b><div class="sb-code" aria-hidden="true"></div></div></div></div>'+
+ '<b>Level '+s.highest+' · '+won+' medals</b><div class="sb-code" aria-hidden="true"></div></div></div></div>'+
  '<div class="sb-paints" role="group" aria-label="Badge color">'+colors.map(([name,dark,light],i)=>
  '<button '+label(i,'color')+' aria-label="'+name+'" aria-pressed="'+(p.color===i)+'" style="--sb-dark:'+dark+';--sb-light:'+light+'">'+(p.color===i?'✓':'')+'</button>').join('')+'</div>'+
  '<h2>Portrait</h2>'+portraits(s,p,draw,true)+'<h2>Job title</h2><div class="sb-grid sb-titles">'+titles.map(([name,goal,met],i)=>
