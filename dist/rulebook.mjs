@@ -14,7 +14,8 @@ const volumes=[];
 let mail={riders:()=>null,mailAims:()=>[],mailProgress:()=>0},press={},mill={};
 export const conceptRules={...fasteners},ruleBook={};
 onVolume(({n,rules})=>{
- if(!rules||rules.longBudgets)return;
+ // Volume 2 only brings drawings and scenes. Its rules are the first fasteners.
+ if(!rules||rules.longBudgets||n===2)return;
  if(n===3){mail=rules;Object.assign(conceptRules,mail.mailRules);Object.assign(ruleBook,mail.mailRules);return}
  if(n===4)press=rules;
  if(n===6)mill=rules;

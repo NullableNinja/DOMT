@@ -53,7 +53,7 @@ To add a volume, put its rules in `volumeRules` and ask `castOf(level)` which ol
 
 ## In three steps
 
-Each can be merged alone. Levels 1–300 come first, then 301–1,000, then 1,001–3,000. `SETTLED` in `dist/arrivals.mjs` says how far the new boards go. Past it the older boards carry on, and a rule the player has not met still gets its card the first time it appears. The first two steps are in ([301–1,000](plan-301-1000.md)). The third is planned ([1,001–3,000](plan-1001-3000.md)). Until it is built, a new player who passes level 1,000 meets seven older rules in ten levels.
+Each can be merged alone. Levels 1–300 come first, then 301–1,000, then 1,001–2,000, then 2,001–3,000. `SETTLED` in `dist/arrivals.mjs` says how far the new boards go. Past it the older boards carry on, and a rule the player has not met still gets its card the first time it appears. The first two steps are in ([301–1,000](plan-301-1000.md)). The third goes out in two halves ([1,001–3,000](plan-1001-3000.md)): 1,001–2,000 is built, 2,001–3,000 is not. Until it is, a new player who passes level 2,000 meets two new rules in ten levels and nine in a hundred. `newcomer-test.mjs` counts them.
 
 ## The page, as built
 

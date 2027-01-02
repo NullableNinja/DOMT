@@ -49,7 +49,7 @@ export const BIG={
   sheet:{shape:'red-carpet',bossHP:385,moves:19}},
  1000:{throws:[['ink','paperwork'],['ink','paperwork','ink']],marks:['row','column','corners'],beat:[3,2],twist:'',
   says:'He settles the whole book with ink and paperwork, in a new place every time.',then:'Now two blots for every sheet of paperwork.',short:'Ink and paperwork',
-  sheet:{shape:'folio',bossHP:631,moves:16}}
+  sheet:{shape:'book-stand',bossHP:565,moves:16}}
 };
 const half=s=>s.phase===2?1:0;
 // What a board carries of him. Told by it, a fight begun before he had his character keeps the old boss to the end.

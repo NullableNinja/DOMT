@@ -123,7 +123,7 @@ For the release after 2.9.3, in `dist/big-bosses.mjs`. There is no new rule and 
 | 700 | The Auditor | He glues your pieces down, row by row. | 2 glue | 3 | 3 glue, falls sideways | 2 | a row | 322 | 16 | ring | 84% |
 | 800 | The Shredder | He drips coffee down one column, and it stains like ink. | 2 ink | 3 | 3 ink, falls up | 2 | a column | 328 | 19 | staff-lift | 80% |
 | 900 | The CEO | He plays with fire around your power-ups, and embers spread. | 2 embers | 3 | 3 embers | 2 | power-ups | 385 | 19 | red-carpet | 83% |
-| 1,000 | The Auditor | He settles the whole book with ink and paperwork, in a new place every time. | 1 ink, 1 paperwork | 3 | 2 ink, 1 paperwork | 2 | a row, then a column, then corners | 631 | 16 | folio | 80% |
+| 1,000 | The Auditor | He settles the whole book with ink and paperwork, in a new place every time. | 1 ink, 1 paperwork | 3 | 2 ink, 1 paperwork | 2 | a row, then a column, then corners | 565 | 16 | book-stand | 83% |
 
 Health and moves are those of the sheet; a player brings two more moves. First tries are those of the player in the tables. Full careers give 81% to 89% for the six up to 300, see [careers.csv](careers.csv).
 
