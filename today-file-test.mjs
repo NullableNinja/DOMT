@@ -84,8 +84,8 @@ assert.ok(FILE_FOLDS.every(f=>['book','tear'].includes(f)));
 // The medal for three of them still comes, and wins from before count.
 {const s=save(60,{stats:{dailies:2},medals:{}});medals(s);finishBoard(s,solve(begin(s,DAY)),DAY);assert.equal(s.stats.dailies,3);assert.ok(s.medals[6])}
 
-// It opens at level 45 without a card of its own: one more card on the page for today. Nothing asks for it.
-{const s=save(44,{schedule:{open:{tools:7,staff:22,shredder:37}}});assert.ok(!isOpen(s,'file'));assert.equal(closedFeature(s,{action:'start-daily'}).id,'file');s.highest=45;assert.ok(isOpen(s,'file'));assert.equal(closedFeature(s,{action:'start-daily'}),null);assert.notEqual(dueIntro(s)?.id,'file');assert.ok(!JSON.stringify(s.schedule).includes('file'));
+// It opens at level 128 without a card of its own: one more card on the page for today. Nothing asks for it.
+{const s=save(127,{schedule:{open:{tools:7,staff:22,shredder:37,events:4}}});assert.ok(!isOpen(s,'file'));assert.equal(closedFeature(s,{action:'start-daily'}).id,'file');s.highest=128;assert.ok(isOpen(s,'file'));assert.equal(closedFeature(s,{action:'start-daily'}),null);assert.notEqual(dueIntro(s)?.id,'file');assert.ok(!JSON.stringify(s.schedule).includes('file'));
  prepEvents(s);today(s);assert.match(todayPage(s,draw),/tf-card/);assert.doesNotMatch(eventsPage(s,draw),/tf-card/);assert.doesNotMatch(eventsPage(s,draw),/Case of the Day/);
  for(let w=0;w<80;w++){const t=save(400);prepEvents(t,DAY+7*w);assert.ok(Object.values(t.events.weeks).every(x=>!x.g.includes('dailies')))}}
 // The result travels with the save. Bad ones are refused.
