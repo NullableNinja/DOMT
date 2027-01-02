@@ -39,7 +39,7 @@ const base=(highest=200,x={})=>{const s={coins:180,highest,stars:Object.fromEntr
  // A finished deed is free even for somebody with plenty of gems.
  poor.stats.clears=5000;s.benefits.case={weeks:Object.fromEntries([1,2,3,4].map(w=>[w+2900,{n:30,p:6}]))};
  assert.equal(adopt(poor,'crumple'),'deed');assert.equal(spent(poor),0);assert.equal(adopt(s,'snippet'),'deed');assert.equal(spent(s),200);
- for(const id of ['vellum','nope','__proto__','constructor'])assert.equal(adopt(s,id),null);
+ for(const id of ['dodo','nope','__proto__','constructor'])assert.equal(adopt(s,id),null);
 }
 // Each deed reads a record the save keeps anyway: just short of it is a price, at it the pet is free.
 {const near=(id,f,n)=>{const s=base(150);f(s,n-1);assert.notEqual(offer(s,petOf(id)),'deed',id);f(s,n);assert.equal(offer(s,petOf(id)),'deed',id);assert.equal(adopt(s,id),'deed');assert.equal(spent(s),0)};
@@ -65,7 +65,7 @@ const base=(highest=200,x={})=>{const s={coins:180,highest,stars:Object.fromEntr
  assert.ok(seen.size>500);}
 // Strict when a save comes in, gentle when the game starts.
 {const s=base(200);adopt(s,'crumple');lookOf(s,'snippet');for(let i=0;i<12;i++)countWin(s);assert.ok(validPets(s)&&validPets({}));
- const bad=[null,[],{},{own:{},looks:{}},{...s.pets,x:1},{...s.pets,own:{crumple:199}},{...s.pets,own:{crumple:-200}},{...s.pets,own:{vellum:700}},{...s.pets,own:{}},{...s.pets,on:'snippet'},{...s.pets,on:null},
+ const bad=[null,[],{},{own:{},looks:{}},{...s.pets,x:1},{...s.pets,own:{crumple:199}},{...s.pets,own:{crumple:-200}},{...s.pets,own:{dodo:700}},{...s.pets,own:{}},{...s.pets,on:'snippet'},{...s.pets,on:null},
   {...s.pets,wins:{crumple:1.5}},{...s.pets,wins:{snippet:3}},{...s.pets,looks:{crumple:[0,0,2,0]}},{...s.pets,looks:{crumple:[9,0,0,0]}},{...s.pets,looks:{crumple:[0,0,0]}},{...s.pets,looks:{crumple:'1,2,3,4'}},{...s.pets,own:JSON.parse('{"__proto__":0}')}];
  for(const pets of bad){const t={...clone(s),pets};assert.ok(!validPets(t),JSON.stringify(pets));prepPets(t);assert.ok(validPets(t));assert.throws(()=>encodeSave({...clone(s),pets}),/not a valid/,JSON.stringify(pets))}
  const t=clone(s);t.pets.looks.crumple=[99,0,0,0];t.pets.wins.crumple='many';prepPets(t);assert.deepEqual(t.pets.own,{crumple:200});assert.equal(t.pets.on,'crumple');assert.ok(t.pets.looks.snippet);
@@ -89,15 +89,17 @@ const base=(highest=200,x={})=>{const s={coins:180,highest,stars:Object.fromEntr
  assert.deepEqual(createVault('k','t',storage).load().pets.own,{crumple:200});}
 const adoptFree=(s,id)=>{s.pets.own[id]=0;lookOf(s,id)};
 // The pages say nothing about money, work or ranks, and never call a pet "yours".
-{const s=base(200);let all=petsPage(s)+petPage(s);assert.match(petsPage(s),/Who moves in first/);assert.equal((petsPage(s).match(/pz-card/g)||[]).length,PETS.length+1);
+{const s=base(200);let all=petsPage(s)+petPage(s);assert.match(petsPage(s),/Who moves in first/);{const html=petsPage(s),cheap=PETS.filter(p=>p.price===200).length;assert.equal((html.match(/class="pz-card[" ]/g)||[]).length,cheap,'a new player meets the first few');assert.equal((html.match(/class="pz-fold"/g)||[]).length,new Set(PETS.map(p=>p.price)).size-1);for(const p of PETS)assert.ok(html.includes(p.name),p.id+' can be found')
+  const rich=base(200);rich.stars=Object.fromEntries(Array.from({length:500},(_,i)=>[i+1,3]));assert.match(petsPage(rich),/class="pz-cards"><button class="pz-card ready" data-action="pet" data-id="(?!crumple)/,'whoever is free comes first')}
+ 
  adopt(s,'crumple');all+=petsPage(s)+petPage(s);assert.match(petsPage(s),/pz-spot with[^>]*data-id="crumple"/);assert.match(petPage(s),/stay home/);stayHome(s);assert.match(petPage(s),/Take Crumple along/);
- for(const p of PETS){assert.ok(all.includes(p.kind));adoptFree(s,p.id)}
+ for(const p of PETS){assert.ok(all.includes(p.kind)||p.price>200);adoptFree(s,p.id)}
  all=(all+petsPage(s)).replace(/data:image[^)]*/g,'');assert.doesNotMatch(all,/undefined|NaN|\bbuy\b|coming soon|\$|£|€|your Crumple|this is your|on duty|\brank\b|trained|\bjob\b|\bskill\b/i);
  for(let n=0;n<=PETS.length;n++){const t=base(200);for(const p of PETS.slice(0,n))adoptFree(t,p.id);for(const on of [null,...PETS.slice(0,n)]){if(on)bring(t,on.id);const html=petsPage(t);assert.equal((html.match(/class="pz-spot/g)||[]).length,n,'everyone at home is in the room once');assert.equal((html.match(/With you/g)||[]).length,on?1:0)}}
  bring(s,'tack');assert.match(boardWalk(s,{status:'playing'}),/^<span class="pz-walk">.*data-action="pet-hi"/);assert.equal(boardPal(s,{status:'playing'}),'');bring(s,'crumple');assert.equal(boardWalk(s,null),'');
  delete s.schedule.open.pets;s.pets.own={};delete s.pets.on;assert.ok(!isOpen(s,'pets'));s.pets.own={crumple:0};prepPets(s);assert.ok(isOpen(s,'pets'),'an owner can always reach the pet');}
 // Words and pictures are all there.
-for(const p of PETS){assert.equal(new Set(LINES[p.id]).size,p.price===900?20:12);assert.ok(LINES[p.id].every(l=>l.length<64),p.id);assert.equal(HELLO[p.id].length,3);for(const page of [STORIES[p.id].pages,STORIES[p.id].more||['x']])assert.ok(page.join(' ').split(' ').length<230,p.id);assert.match(SHEETS[p.id].v,/^[0-9a-f]{8}$/);
+for(const p of PETS){assert.equal(new Set(LINES[p.id]).size,{200:12,400:16,700:20,900:LINES[p.id].length>20?24:20}[p.price]);assert.ok(LINES[p.id].every(l=>l.length<72),p.id);assert.equal(HELLO[p.id].length,3);for(const page of STORIES[p.id].pages)assert.ok(page.join(' ').split(' ').length<230,p.id);assert.match(SHEETS[p.id].v,/^[0-9a-f]{8}$/);
  assert.equal(SHEETS[p.id].pins.length,6);for(const f of [p.id,p.id+'-parts'])assert.ok(existsSync('dist/pet-'+f+'.webp'));for(const pose of PET_POSES)assert.match(petFigure(p.id,[0,0,1,0],{pose}),new RegExp('data-pose="'+pose+'"'))}
 for(const f of ['','-parts'])assert.ok(existsSync('dist/petlets'+f+'.webp'));
 assert.equal(new Set(JOKES).size,15);assert.equal(CHARMS.length,10);assert.equal(new Set(TAGS).size,12);

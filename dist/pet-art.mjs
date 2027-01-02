@@ -86,9 +86,9 @@ const place=(id,charm,pose)=>{
  return p.size?'left:'+p.x+'%;top:'+p.y+'%;transform:rotate('+p.turn+'deg) scale('+p.size+')':'display:none';
 };
 export const charmIcon=i=>'<svg class="pet-trinket" viewBox="'+(CHARMS[i-1].view||(CHARMS[i-1].on==='head'?'-48 -74 96 96':'-48 -36 96 96'))+'" aria-hidden="true">'+CHARMS[i-1].art+'</svg>';
-// look: [paper, pattern, charm or 0, name tag]
-export function petFigure(id,look,{pose='idle',name='',extra='',still=false}={}){
- const full=keyOf(id,look),one=still&&!ready.has(full),key=one?full+'-one':full,url=prepare(id,look,key,one),charm=look[2];if(!url)sketch(id,[...look],full);
+// look: [paper, pattern, charm or 0, name tag]. mini: a tiny one that never asks for the real picture.
+export function petFigure(id,look,{pose='idle',name='',extra='',still=false,mini=false}={}){
+ const full=keyOf(id,look),one=still&&!ready.has(full),key=one?full+'-one':full,url=mini?'':prepare(id,look,key,one),charm=look[2];if(!url)sketch(id,[...look],full);
  return '<span class="creature pet '+(url?'on ':'')+(one&&!(url&&!url.startsWith('blob:'))?'one ':'')+extra+'" data-pet="'+id+'" data-key="'+key+'" data-pose="'+pose+'"'+(!url&&small.get(full)?' style="--small:url(&quot;'+small.get(full)+'&quot;)"':'')+' role="img" aria-label="'+name+'"><i'+(url?' style="background-image:url(&quot;'+url+'&quot;)"':'')+'>'+
   (charm?'<svg class="pet-charm" data-charm="'+charm+'" viewBox="-50 -50 100 100" style="'+place(id,charm,pose)+'" aria-hidden="true">'+CHARMS[charm-1].art+'</svg>':'')+'</i></span>';
 }

@@ -63,10 +63,24 @@ function room(s){
   shelves.map(row=>'<div class="pz-shelf">'+row.map(p=>spot(s,p)).join('')+'</div>').join('')+'</div>'+
   '<div class="pz-floor">'+(front.length?front.map(p=>spot(s,p,p===on)).join(''):'<p>The rug is ready.<br>Who moves in first?</p>')+'</div></div>';
 }
+const card=(s,p)=>{
+ const how=offer(s,p),d=deedOf(s,p);
+ return '<button class="pz-card'+(how==='deed'?' ready':'')+'" data-action="pet" data-id="'+p.id+'"><span class="pz-round" aria-hidden="true">'+figure(s,p.id,{still:true})+'</span><b>'+p.name+'</b><small>'+p.kind+'</small>'+
+  (how==='deed'?'<em>Ready to come home</em>':'<em class="pz-price">'+gemArt()+p.price+'</em><span class="pz-free"><strong>Or free by playing</strong>'+bar(d)+(d.n?n3(d.n)+' of '+n3(d.of)+' '+p.deed.unit:p.deed.text)+'</span>')+'</button>';
+};
+// Pets that are free to take come first, then the ones with the smallest price. The dearer ones wait
+// in a row for each price, so a new player meets a few at a time.
+const unfolded=new Set();
+function homeless(s){
+ const open=PETS.filter(p=>!owns(s,p.id)),free=open.filter(p=>deedOf(s,p).done),rest=open.filter(p=>!free.includes(p)),prices=[...new Set(rest.map(p=>p.price))],cards=list=>list.length?'<div class="pz-cards">'+list.map(p=>card(s,p)).join('')+'</div>':'';
+ const row=price=>{
+  const list=rest.filter(p=>p.price===price),on=unfolded.has(price);
+  return '<button class="pz-fold" data-action="pet-fold" data-id="'+price+'" aria-expanded="'+on+'"><span class="pz-faces" aria-hidden="true">'+list.map(p=>figure(s,p.id,{mini:true})).join('')+'</span><span><b>'+list.map(p=>p.name).join(', ').replace(/, ([^,]*)$/,' and $1')+'</b><em>'+gemArt()+price+(list.length>1?' each':'')+'</em></span></button>'+(on?cards(list):'');
+ };
+ return open.length?'<h2 class="tb-label">Looking for a home</h2>'+cards([...free,...rest.filter(p=>p.price===prices[0])])+prices.slice(1).map(row).join(''):'';
+}
 export function petsPage(s){
- const open=PETS.filter(p=>!owns(s,p.id));
- return '<section class="tb pz"><header class="tb-head pz-head"><h1 class="tb-sign">Pets</h1>'+gemChip(s)+'</header><p class="pz-lead">Staff help you. Pets keep you company.</p>'+room(s)+
-  (open.length?'<h2 class="tb-label">Looking for a home</h2><div class="pz-cards">'+open.map(p=>{const how=offer(s,p),d=deedOf(s,p);return '<button class="pz-card'+(how==='deed'?' ready':'')+'" data-action="pet" data-id="'+p.id+'"><span class="pz-round" aria-hidden="true">'+figure(s,p.id,{still:true})+'</span><b>'+p.name+'</b><small>'+p.kind+'</small>'+(how==='deed'?'<em>Ready to come home</em>':'<em class="pz-price">'+gemArt()+p.price+'</em><span class="pz-free"><strong>Or free by playing</strong>'+bar(d)+(d.n?n3(d.n)+' of '+n3(d.of)+' '+p.deed.unit:p.deed.text)+'</span>')+'</button>'}).join('')+'</div>':'')+'</section>';
+ return '<section class="tb pz"><header class="tb-head pz-head"><h1 class="tb-sign">Pets</h1>'+gemChip(s)+'</header><p class="pz-lead">Staff help you. Pets keep you company.</p>'+room(s)+homeless(s)+'</section>';
 }
 
 /* ---- One pet ---- */
@@ -102,7 +116,11 @@ export function petPage(s){
   '<div class="tb-pair pz-more'+(own?'':' one')+'"><button class="tb-plain" data-action="pet-look" aria-expanded="'+looking+'">'+(looking?'Done':'Change look')+'</button>'+(own?'<button class="tb-plain" data-action="pet-story">Read the story</button>':'')+'</div>'+
   (looking?looksBox(s,here):'')+'</section>';
 }
-const storyCard=(s,p,page=0)=>{const t=STORIES[p.id];return '<article class="tb-card pz-story"><div class="tb-portrait">'+figure(s,p.id,{pose:page?'glad':'asleep'})+'</div><h2>'+t.title+'</h2>'+(page?t.more:t.pages).map(x=>'<p>'+x+'</p>').join('')+(t.more?'<button class="tb-plain" data-action="pet-story" data-page="'+(page?0:1)+'">'+(page?'Back to page 1':'Turn the page')+'</button>':'')+'</article>'};
+function storyCard(s,p,n=0){
+ const {title,pages}=STORIES[p.id],last=pages.length-1,turn=(to,text)=>'<button class="tb-plain" data-action="pet-story" data-page="'+to+'">'+text+'</button>';
+ return '<article class="tb-card pz-story"><div class="tb-portrait">'+figure(s,p.id,{pose:n?'glad':'asleep'})+'</div><h2>'+title+'</h2>'+(last?'<small class="pz-page">Page '+(n+1)+' of '+(last+1)+'</small>':'')+pages[n].map(x=>'<p>'+x+'</p>').join('')+
+  (last?'<div class="tb-pair'+(n?'':' pz-single')+'">'+(n?turn(n-1,'Back'):'')+(n<last?turn(n+1,'Turn the page'):'<button class="tb-plain" data-action="close">The end</button>')+'</div>':'')+'</article>';
+}
 
 let hush=0;
 // Everything a tap on these pages can do. app.mjs hands over what it needs.
@@ -117,6 +135,7 @@ export function petAction(a,b,{save,root,navigate,render,persist,modal,toast,sou
  if(a==='pet-hi'){greet(save,root,moving);sound('turn');return}
  if(a==='pets'){navigate('pets');return}
  if(a==='pet'){if(petOf(id)){here=id;asking=0;looking=false;navigate('pet')}return}
+ if(a==='pet-fold'){const n=+id;if(!unfolded.delete(n))unfolded.add(n);render();root.querySelector('.pz-fold[data-id="'+n+'"]')?.focus({preventScroll:true});return}
  if(a==='pet-gems'){modal(gemSheet(save),true,'dk-dialog staff-dialog');return}
  if(a==='pet-tap'){const line=lineOf(here);act(last%3?'ready':'trick',line,4200);sound('turn');return}
  if(a==='pet-look'){looking=!looking;render();if(looking)root.querySelector('#petLooks')?.scrollIntoView({block:'nearest',behavior:moving?'smooth':'auto'});return}
@@ -135,7 +154,7 @@ export function petAction(a,b,{save,root,navigate,render,persist,modal,toast,sou
  }
  if(a==='pet-on'){if(bring(save,here)){again();act('ready',HELLO[here][1],2600);sound('goal');toast(p.name+' comes along to your levels.')}return}
  if(a==='pet-off'){if(stayHome(save)){again();act('asleep',HELLO[here][2],2600);toast(p.name+' stays home for now.')}return}
- if(a==='pet-story'&&owns(save,here))modal(storyCard(save,p,+b.dataset.page||0),true,'dk-dialog staff-dialog');
+ if(a==='pet-story'&&owns(save,here)){modal(storyCard(save,p,+b.dataset.page||0),true,'dk-dialog staff-dialog');return}
 }
 /* ---- After a board ---- */
 // Inkling's print: the underside of one arm, pressed down by somebody who was being careful.
