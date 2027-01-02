@@ -2,7 +2,8 @@
 // blocked and the words on the card. The rules are in engine.mjs and the aiming in boss-aim.mjs.
 import {guideIcon} from './art.mjs';
 import {BOSSES} from './office.mjs';
-import {STYLES,styleOf,wordsFor,itemName,blockDamage,openMarks} from './boss-aim.mjs';
+import {STYLES,styleFor,wordsFor,itemName,blockDamage,openMarks} from './boss-aim.mjs';
+import {bigBoss} from './big-bosses.mjs';
 import {bossPlan,taughtBy} from './curriculum.mjs';
 
 const sprite=s=>BOSSES[s.boss].sprite,main=s=>BOSSES[s.boss].rival?'tape':bossPlan(s.boss,s.finale,s.tactic).hazard;
@@ -10,7 +11,7 @@ const many=(n,word)=>n+' '+word+(n===1?'':'s'),cap=t=>t[0].toUpperCase()+t.slice
 
 /* ---- Words ---- */
 // The one line on every boss card.
-export const bossLine=s=>{const w=wordsFor(sprite(s));return 'Every match hurts '+w.them+'. Match on the marked spaces to block '+w.their+' '+itemName(main(s))+'.'+
+export const bossLine=s=>{const w=wordsFor(sprite(s)),big=bigBoss(s);if(big)return big.says;return 'Every match hurts '+w.them+'. Match on the marked spaces to block '+w.their+' '+itemName(main(s))+'.'+
  // Redline comes with tape twelve levels before it has a card of its own.
  (explains(s).length?' Tape holds a piece in place. Match beside it to free it.':'')};
 // What the boss's card has told about for good. No lesson repeats it. Everything else he throws gets a small
@@ -18,11 +19,11 @@ export const bossLine=s=>{const w=wordsFor(sprite(s));return 'Every match hurts 
 export function explains(s){return s.aims&&BOSSES[s.boss]?.rival&&!taughtBy(s.level).includes('tape')?['tape']:[]}
 // Under the health bar. `n` is the number of moves until the strike.
 export function countdown(s,n){
- const open=openMarks(s).length,item=cap(itemName(main(s)));
+ const open=openMarks(s).length,item=bigBoss(s)?.short||cap(itemName(main(s)));
  if(n===1&&s.aims.length)return open?item+' in 1 move'+(item.length>8?'!':/s$/.test(item)?'. Block them!':'. Block it!'):'All blocked! 1 move to go.';
  return item+' in '+many(n,'move');
 }
-export const aimLine=s=>{const w=wordsFor(sprite(s));return cap(w.they)+(w.they==='they'?' aim ':' aims ')+STYLES[styleOf(sprite(s))].says+'.'};
+export const aimLine=s=>{if(bigBoss(s))return 'Match on a marked space to block it.';const w=wordsFor(sprite(s));return cap(w.they)+(w.they==='they'?' aim ':' aims ')+STYLES[styleFor(s)].says+'.'};
 export const markFor=(s,i)=>s.boss==null?undefined:openMarks(s).find(a=>a.i===i);
 const ARTICLE={crate:'A ',ribbon:'A ',staple:'A ',blackout:'A ',scorch:'An '};
 const warning=(s,a)=>(ARTICLE[a.type]?ARTICLE[a.type]+itemName(a.type,true):cap(itemName(a.type,true)))+' lands here after your next move. Clear this piece to block it for '+blockDamage(s)+' extra damage.';

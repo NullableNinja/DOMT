@@ -8,7 +8,8 @@ import {prepareExtras} from './dist/overtime.mjs';
 import {prepSchedule,isOpen,closedFeature} from './dist/schedule.mjs';
 import {makeLevel,extendBoard,finale,legalMoves,move} from './dist/engine.mjs';
 import {encodeSave,readSave} from './dist/transfer.mjs';
-import {ballArt,ballButton,ballRow,caughtRow,keepRow,aboutBall} from './dist/ball.mjs';
+import {ballArt,ballButton,ballRow,caughtRow,keepRow} from './dist/ball.mjs';
+import {aboutRow} from './dist/streak-ui.mjs';
 import {SET_IDS,albumPage,setPage,setTop,parseSet,countSet,rewardState,claimSet,rewardsReady,ownedItems,queueFinds,nextFind,dropFind,foundCard,itemTarget,itemCard} from './dist/collect.mjs';
 import {LOST,lostArt} from './dist/lostart.mjs';
 import {PAPERS,OUTFITS,MOVE_PRICES,movePrice,offersMoves,buyMoves,buy,usePaper,paperOf,owns,ownMoves,validRewards,keepsRewards} from './dist/spend.mjs';
@@ -29,9 +30,9 @@ assert.equal((ballArt(7,6).match(/fresh/g)||[]).length,1);
 assert.match(ballArt(10),/sc-art on/);assert.doesNotMatch(ballArt(9),/sc-rays/);
 {const early=fresh(5,{streak:4,schedule:{open:{}}}),s=fresh(147,{streak:4});
  assert.ok(!isOpen(early,'streak'));assert.equal(ballButton(early)+ballRow(early,3)+caughtRow(early,{lostStreak:3})+keepRow(early,{lostStreak:3}),'');
- assert.match(ballButton(s),/data-action="streak"[^>]*4 of 10/);assert.match(ballRow(s,3),/4 of 10/);assert.match(ballRow(s,3),/ fresh/);
+ assert.match(ballButton(s),/data-action="streak"[^>]*4 of 10 tiles lit/);assert.match(ballRow(s,3),/4 of 10 lit/);assert.match(ballRow(s,3),/ fresh/);
  s.streak=10;assert.match(ballRow(s,9),/It’s on!/);s.streak=14;assert.match(ballRow(s,13),/Still on!/);assert.match(ballButton(s),/Super Confetti is on/);
- s.streak=5;assert.match(caughtRow(s,{lostStreak:12}),/Pip caught it at 5[^]*start with a Rocket/);assert.equal(caughtRow(s,{}),'');clean(aboutBall(s));}
+ s.streak=5;assert.match(caughtRow(s,{lostStreak:12}),/Pip caught it at 5[^]*start with a Rocket/);assert.equal(caughtRow(s,{}),'');clean(aboutRow(s));}
 
 // Extra moves: 40, 80, 160, then no more. A board keeps them through a move and a saved file.
 {const s=fresh(60,{coins:1000});let b=s.journey;

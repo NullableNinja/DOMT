@@ -46,6 +46,8 @@ assert.match(sample,/79 coins/);assert.match(sample,/postage/);
 assert.doesNotMatch(sample,/data-action="(?:map-level|stamp|payday|to-chapter)/);
 assert.match(sample,/Win level 16/);
 const profile=init({highest:10,stars:Object.fromEntries(Array.from({length:9},(_,i)=>[i+1,2])),streak:9,mode:'journey',coins:180,boosts:{cut:0,cross:0,prism:0},equipped:0,settings:{theme:'dark',musicVolume:40,soundVolume:72}});
+// Nobody has met the ball at level 10, so the count brings nothing of its own yet. See streak-test.mjs.
+profile.schedule={open:{shuffle:3}};
 const loadLevel=n=>prepBoard(profile,{...makeLevel(n),partner:0,charge:0,uses:0});
 const ten=profile.journey=loadLevel(10);
 assert.equal(ten.superConfetti,undefined);
@@ -53,6 +55,8 @@ ten.status='won';ten.bossHP=0;finishBoard(profile,ten);
 assert.equal(profile.boosts.prism,1); // The chapter reward. Streak gifts of this kind start after level 30.
 assert.equal(finishBoard(profile,ten),false);
 assert.equal(profile.streak,10);
+// From here on everything is open.
+delete profile.schedule;
 const eleven=profile.journey=loadLevel(11);
 assert.equal(eleven.superConfetti,true);
 assert.deepEqual(eleven.tiles,makeLevel(11).tiles);

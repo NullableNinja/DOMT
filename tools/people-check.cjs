@@ -4,6 +4,7 @@
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),assert=require('assert');
 const D=path.resolve(process.argv[2]||'dist'),OLD=process.argv.slice(3).map(x=>path.resolve(x)),K='unfolded-save-v1',L='unfolded-people-v1';
 const T={html:'text/html',css:'text/css',mjs:'text/javascript',js:'text/javascript',webp:'image/webp',png:'image/png',svg:'image/svg+xml',woff2:'font/woff2',mp3:'audio/mpeg',json:'application/json',webmanifest:'application/json'};
+const version=dir=>(fs.readFileSync(dir+'/online.mjs','utf8').match(/VERSION='([^']+)/)||[])[1];
 const saveAt=n=>({coins:1240,highest:n,stars:Object.fromEntries(Array.from({length:n-1},(_,i)=>[i+1,2])),streak:2,companions:{0:1,1:2},equipped:1,boosts:{cut:3,cross:3,prism:2},settings:{theme:'light',music:false,sound:false,motion:false,training:false},mode:'journey',journey:null,trial:null,seen:{}});
 (async()=>{
  const b=await chromium.launch();let root=D;const errors=[];
@@ -56,10 +57,13 @@ const saveAt=n=>({coins:1240,highest:n,stars:Object.fromEntries(Array.from({leng
  for(const old of OLD){
   const other=await others(),people=await disk(p,L);
   root=old;await start(p);await p.waitForTimeout(300);await same('in the older version');assert.equal(JSON.parse(await disk(p,K)).highest,45);assert.equal(await p.locator('.pp-me').count(),0);
-  await clear(p);await tap(p,'[data-action=settings]');await tap(p,'#modal [data-action=motion]');assert.equal(JSON.parse(await disk(p,K)).settings.motion,true,'The older version saves');await tap(p,'#modal [data-action=motion]');
+  await clear(p);await tap(p,'[data-action=settings]');await tap(p,'#modal [data-action=motion]');const wrote=JSON.parse(await disk(p,K)).settings.motion;
+  // safekeep.mjs lets a build write a save of its own version or older. A newer one it opens, and says it will not write.
+  if(version(old)===version(D)){assert.equal(wrote,true,'The same version saves');await tap(p,'#modal [data-action=motion]')}
+  else{assert.equal(wrote,false,'An older version does not write a newer save');assert.match(await p.locator('#saveWarning').innerText(),/newer version/)}
   assert.equal(await others(),other);assert.equal(JSON.parse(await disk(p,L)).people.length,JSON.parse(people).people.length);
   root=D;await start(p);await same('back in this version');assert.equal(await p.locator('.pp-me').count(),1);
-  say('an older version ('+(fs.readFileSync(old+'/online.mjs','utf8').match(/VERSION='([^']+)/)||[])[1]+', '+path.basename(path.dirname(old))+') plays the first save and leaves four others alone')
+  say('version '+version(old)+' ('+path.basename(path.dirname(old))+') opens the first game'+(version(old)===version(D)?' and saves it':', read only')+', and leaves four others alone')
  }
  await p.evaluate(([K,L])=>{const d=JSON.parse(localStorage[L]);d.people=d.people.filter(x=>!/^aaaaaaa/.test(x.id));localStorage[L]=JSON.stringify(d);for(const k of Object.keys(localStorage))if(k.includes('~aaaaaaa'))localStorage.removeItem(k)},[K,L]);await start(p);
  // 5. Reset touches one player. Removing asks twice and can be undone.

@@ -1,5 +1,6 @@
 import {BOSSES} from './office.mjs';
 import {bossPlan} from './curriculum.mjs';
+import {beatOf,throwsOf,marksOf} from './big-bosses.mjs';
 // Where each boss aims, and the words for it. Pure: the engine owns the rules.
 //
 // One move before a strike the boss marks its target spaces. Clearing a piece on a marked space
@@ -14,6 +15,7 @@ export const STYLES={
  row:{says:'along one row',worth:.045},
  column:{says:'down one column',worth:.04},
  corners:{says:'for the corners',worth:.06},
+ opposite:{says:'for two opposite corners',worth:.06},
  color:{says:'for the color you have most of',worth:.045},
  powers:{says:'for your power-ups',worth:.065},
  diagonal:{says:'in a slanted line',worth:.065}
@@ -27,6 +29,8 @@ const BOSS={
  19:['row',he],20:['corners',he],21:['near',he],23:['powers',he]
 };
 export const styleOf=sprite=>BOSS[sprite]?.[0]||'near';
+// How this fight's next strike aims. The big bosses have ways of their own.
+export const styleFor=s=>marksOf(s)||styleOf(BOSSES[s.boss]?.sprite);
 export const wordsFor=sprite=>{const [them,their,name]=BOSS[sprite]?.[1]||they;return {them,their,they:name}};
 // What lands, in the plural and for one.
 const ITEM={crate:['crates','crate'],slime:['slime','slime'],ink:['ink','ink'],glue:['glue','glue'],ribbon:['ribbons','ribbon'],wax:['wax','wax'],
@@ -35,7 +39,7 @@ const ITEM={crate:['crates','crate'],slime:['slime','slime'],ink:['ink','ink'],g
 export const itemName=(type,one=false)=>ITEM[type]?.[one?1:0]||'strikes';
 
 // How much one blocked hit hurts. It grows with the boss, so blocking matters as much at 3,000 as at 10.
-export const blockDamage=s=>Math.max(5,Math.round(s.maxHP*STYLES[styleOf(BOSSES[s.boss]?.sprite)].worth));
+export const blockDamage=s=>Math.max(5,Math.round(s.maxHP*STYLES[styleFor(s)].worth));
 export const openMarks=s=>(s.aims||[]).filter(a=>!a.blocked);
 
 // Spaces a plain swap can clear right now, plus power-ups, which clear with a tap.
@@ -75,7 +79,7 @@ export function chooseMarks(s,style,count,free,open,line=0){
   const good=lines.filter(l=>l.some(i=>open.has(i)));
   return lines.length?around(turn(good.length?good:lines)[0],gap):everywhere();
  }
- if(style==='corners'){
+ if(style==='corners'||style==='opposite'){
   const rows=free.map(row),cols=free.map(col),ends=[[Math.min(...rows),Math.min(...cols)],[Math.max(...rows),Math.max(...cols)],[Math.min(...rows),Math.max(...cols)],[Math.max(...rows),Math.min(...cols)]];
   const picked=[];
   // Opposite corners first. Each takes its nearest space, or one within a step that can be answered.
@@ -83,7 +87,8 @@ export function chooseMarks(s,style,count,free,open,line=0){
    const off=i=>Math.abs(row(i)-r)+Math.abs(col(i)-c),least=Math.min(...free.map(off));
    return free.filter(i=>off(i)<=least+2).sort((a,b)=>can(a)-can(b)||off(a)-off(b)||a-b);
   });
-  const order=turn([0,1,2,3]).sort((a,b)=>can(spots[a][0])-can(spots[b][0]));
+  const easier=(a,b)=>can(spots[a][0])-can(spots[b][0]),pairs=turn([[0,1],[2,3]]).sort((a,b)=>Math.min(...a.map(k=>can(spots[k][0])))-Math.min(...b.map(k=>can(spots[k][0]))));
+  const order=style==='opposite'?pairs.flat():turn([0,1,2,3]).sort(easier);
   for(const k of order){const i=spots[k].find(i=>!picked.includes(i));if(i!=null&&picked.length<count)picked.push(i)}
   // Nothing near a corner can be answered. The last mark moves to the nearest space that can.
   if(easy.length&&picked.length&&!picked.some(i=>open.has(i))){const last=picked.pop();picked.push(easy.slice().sort((a,b)=>gap(a,last)-gap(b,last)||a-b)[0])}
@@ -119,9 +124,9 @@ export function chooseMarks(s,style,count,free,open,line=0){
 // Marks in a saved game: at most three different open spaces, with what this boss really throws, and
 // only on the move before a strike.
 export function validAims(b){
- const a=b.aims;if(!Array.isArray(a)||a.length>(b.phase===2?3:2))return false;
+ const a=b.aims;if(!Array.isArray(a)||a.length>(throwsOf(b)?.length??(b.phase===2?3:2)))return false;
  if(!a.length)return true;
- const period=b.phase===2?2:3,boss=BOSSES[b.boss],{hazard,late}=bossPlan(b.boss,b.finale,b.tactic),kinds=boss.rival?['tape']:b.phase===2?[hazard,late]:[hazard];
+ const period=beatOf(b),boss=BOSSES[b.boss],{hazard,late}=bossPlan(b.boss,b.finale,b.tactic),kinds=throwsOf(b)||(boss.rival?['tape']:b.phase===2?[hazard,late]:[hazard]);
  return b.bossHP>0&&(b.turn-(b.phaseTurn||0))%period===period-1&&new Set(a.map(x=>x?.i)).size===a.length&&a.every(x=>
   x!==null&&typeof x==='object'&&Object.keys(x).every(k=>['i','type','blocked'].includes(k))&&Number.isInteger(x.i)&&x.i>=0&&x.i<b.n*b.n&&b.mask[x.i]===true&&
   kinds.includes(x.type)&&(!('blocked' in x)||x.blocked===true));

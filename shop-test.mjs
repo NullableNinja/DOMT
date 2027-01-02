@@ -64,7 +64,7 @@ const LAST=MONTHS.at(-1).at,css=readFileSync('dist/shop.css','utf8')+readFileSyn
  assert.equal(s.streak,5);assert.equal(b.lostStreak,12);assert.ok(canRescue(s,b));
  // Going on costs 40 and keeps the streak, so nobody is sold an 80 coin saver beside it. One in the desk is still offered.
  assert.equal(lossHelp(s,b),'');assert.match(streakNote(s,b),/Super Confetti can stay on[^]*A fresh try starts from 5/);
- b.boughtMoves=10;assert.match(lossHelp(s,b),/save-streak[^]*streak of 12/);assert.doesNotMatch(lossHelp(s,b)+streakNote(s,b),/can stay|caught/);delete b.boughtMoves;
+ b.boughtMoves=10;assert.match(lossHelp(s,b),/save-streak[^]*Keep your 12 in a row/);assert.doesNotMatch(lossHelp(s,b)+streakNote(s,b),/can stay|caught/);delete b.boughtMoves;
  s.rewards={helpers:{saver:[1,0]}};assert.match(lossHelp(s,b),/save-streak/);assert.doesNotMatch(lossHelp(s,b)+streakNote(s,b),/can stay|caught/);s.rewards={caught:5};
  s.coins=20;assert.match(lossHelp(s,b),/Pip caught it at 5/);assert.equal(streakNote(s,b),'');s.coins=80;assert.ok(validRewards(s));assert.equal((await roundtrip(s)).journey.lostStreak,12);
  assert.ok(rescueStreak(s,b));assert.equal(s.streak,12);assert.equal(s.coins,0);assert.deepEqual(s.rewards.helpers.saver,[1,1]);assert.ok(!rescueStreak(s,b));

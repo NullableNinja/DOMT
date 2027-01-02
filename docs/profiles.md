@@ -18,7 +18,7 @@ The sign-in for grown-ups is a second step, see [Part 2](#part-2-the-grown-up-ac
 | `unfolded-save-v1` | The first person. The save that was always there, never moved, renamed or copied |
 | `unfolded-save-v1` + `-recovery` `-backup` `-notes` `-sync-v1` `-code-v1` `-safe-v1` `-place-v1` `-repairs-v1` | The first person, as before |
 | `unfolded-save-v1~<id>` and the same endings | Everybody else. The id is 8 random characters |
-| `unfolded-news-v1` `unfolded-page-v1` `unfolded-season-v1` `unfolded-shape-v1` | The first person. For others with `~<id>` behind |
+| `unfolded-news-v1` `unfolded-page-v1` `unfolded-season-v1` `unfolded-shape-v1` `unfolded-visit-v1` | The first person. For others with `~<id>` behind |
 | `unfolded-people-v1` | The device: `{v, on, seen, people: [{id, face, name, at, gone?}]}` |
 | `unfolded-save-v1-stats-v1` `unfolded-save-v1-tally-v1` | The device, as before. A family counts as one visitor, and a grown-up who turned the totals off has turned them off for everybody |
 
@@ -32,7 +32,9 @@ New modules with a small memory of their own must ask for their key: `slot('unfo
 
 ## Way back to an older version
 
-An older version reads `unfolded-save-v1` only. It opens the first person's game exactly as it stands, half played board included. It does not show the others and does not touch their keys. Tried with 2.9.3 and five people. When the new version returns, everybody is there again. Checked in a browser with `node tools/people-check.cjs dist <older dist>`.
+An older version reads `unfolded-save-v1` only. It opens the first person's game exactly as it stands, half played board included. It does not show the others and does not touch their keys. Tried with 2.9.3 and five people.
+
+**It does not save, though.** That is the older rule of `safekeep.mjs` and has nothing to do with profiles: a version never writes a save that a newer version has kept. It opens the game, says "Another tab or newer version changed this save", and what is played there is lost. A way back for players therefore needs a build with a version number that is not lower. When the new version returns, everybody is there again. Checked in a browser with `node tools/people-check.cjs dist <older dist>`.
 
 If the first person was removed more than 30 days ago, an older version finds no save and starts a new game. The new version then lists that game as one more player.
 

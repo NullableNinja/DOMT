@@ -288,9 +288,12 @@ export const longPage=level=>(planner??=longPlanner([...SHAPES.slice(0,120),...L
 export const onLongFile=level=>level>CAMPAIGN_LENGTH||!!CAMPAIGN[level-1]?.filed;
 // A level whose volume is still on its way must never turn into some other board.
 export function mustBeHere(level){if(!here(level))throw new Error('Level '+level+' has not arrived yet.')}
-onVolume(({cutouts=[],recipes=[],sheets,layouts})=>{
+// Boards a volume brings beside its own rules go behind the scenes, and its own rules in front of the solo boards.
+let tail=soloRecipes.length+sceneRecipes.length;
+onVolume(({cutouts=[],recipes=[],sheets,layouts,rules})=>{
  for(const row of cutouts){const shape=dieCut(...row);SHAPES.push(shape);SHAPE_BY_ID[shape.id]=shape}
- RECIPES.splice(RECIPES.length-soloRecipes.length-sceneRecipes.length,0,...recipes.map(([id,name,text,shape])=>RECIPE_BY_ID[id]=recipe(id,name,text,[shape],[],'collect',24,0)));
+ RECIPES.splice(RECIPES.length-tail,0,...recipes.map(([id,name,text,shape])=>RECIPE_BY_ID[id]=recipe(id,name,text,[shape],[],'collect',24,0)));
+ for(const row of rules?.boardRecipes?.()||[]){RECIPES.push(RECIPE_BY_ID[row[0]]=recipe(...row));tail++}
  if(sheets){if(!CAMPAIGN.length)openFirst();CAMPAIGN.push(...openSheets(sheets));Object.assign(NEW_LAYOUTS,layouts)}
 });
 function openFirst(){

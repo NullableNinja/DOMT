@@ -13,7 +13,7 @@ const tail=id=>id===BASE?'':'~'+id;
 export const keyOf=id=>FIRST+tail(id);
 // What lies beside a save. The two totals belong to the device, not to a person, so they are not listed.
 const BESIDE=['','-recovery','-backup','-notes','-sync-v1','-code-v1','-safe-v1','-place-v1','-repairs-v1','-age-v1'];
-const LOOSE=['unfolded-news-v1','unfolded-page-v1','unfolded-season-v1','unfolded-shape-v1'];
+const LOOSE=['unfolded-news-v1','unfolded-page-v1','unfolded-season-v1','unfolded-shape-v1','unfolded-visit-v1'];
 const plain=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
 const time=n=>Number.isSafeInteger(n)&&n>0?n:0;
 // Letters of every language and emoji. No line breaks and nothing that turns the text around.
