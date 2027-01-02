@@ -91,7 +91,7 @@ const spread=(k,n,from,to)=>n<2?(from+to)/2:from+(to-from)*k/(n-1);
 
 export function createReact(settings,{sound=()=>{}}={}){
  const ease=createCalmer(),moving=new Set(),timers=new Set(),paper=new Set();
- let root=null,parts={},light=null,desk=null,strongest=0,shaking=[],until=0,cleared=0,seen=null,helped=false,hold=null,dent=null,turn=0,glow=0,cool=0;
+ let root=null,parts={},lights=[],desk=null,strongest=0,shaking=[],until=0,cleared=0,seen=null,helped=false,hold=null,dent=null,turn=0,glow=0,cool=0,stirred=0;
  const calm=()=>!settings().motion||matchMedia('(prefers-reduced-motion: reduce)').matches;
  const amount=()=>calm()?0:AMOUNT[shakeOf(settings())];
  const plainPhone=()=>document.documentElement.classList.contains('easy');
@@ -117,12 +117,13 @@ export function createReact(settings,{sound=()=>{}}={}){
   dent?.remove();shaking=[];until=0;hold=null;dent=null;glow=0;
  }
  // The whole desk makes one movement at a time. A stronger one takes over, a weaker one is let go.
- function shake(moves,size,ms){
+ // While a chain is still running only the parts in `only` move, to leave the phone its breath.
+ function shake(moves,size,ms,only=null){
   const k=amount(),now=performance.now();if(!k||!live())return false;
   if(now<until&&size<=strongest)return false;
   for(const a of shaking)a.cancel();
   strongest=size;until=now+ms;
-  shaking=Object.entries(moves).map(([name,m])=>play(parts[name],m.frames,m.options)).filter(Boolean);
+  shaking=Object.entries(moves).filter(([name])=>!only||only.includes(name)).map(([name,m])=>play(parts[name],m.frames,m.options)).filter(Boolean);
   return true;
  }
  const scale=size=>size*amount()*ease(performance.now());
@@ -133,33 +134,32 @@ export function createReact(settings,{sound=()=>{}}={}){
   const a=root.getBoundingClientRect(),b=root.querySelector('.board-shell').getBoundingClientRect();
   return desk={w:a.width,h:a.height,x:b.left-a.left,y:b.top-a.top,bw:b.width,bh:b.height};
  }
- addEventListener('resize',()=>{desk=null});
- document.addEventListener('visibilitychange',()=>{if(document.hidden){stop();light?.getAnimations().forEach(a=>a.cancel())}});
+ window.addEventListener('resize',()=>{desk=null});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){stop();for(const x of lights)x.getAnimations().forEach(a=>a.cancel())}});
 
  function mount(){
   const at=document.querySelector('#main>.dk');if(!at)return;
-  stop();root=at;desk=null;seen=null;helped=false;cleared=0;
+  stop();root=at;desk=null;seen=null;helped=false;cleared=stirred=0;
   document.documentElement.dataset.shake=shakeOf(settings());
   const q=s=>root.querySelector(s);
   parts={field:q('.dk-field'),hud:q('.dk-hud'),top:q('.dk-top'),line:q('.dk-line'),kit:q('.dk-kit'),room:q('.dk-room')};
   const back=document.createElement('div');back.className='rx-back';back.setAttribute('aria-hidden','true');
   const room=PICTURE[root.style.getPropertyValue('--world-x').trim()+','+root.style.getPropertyValue('--world-y').trim()];
   for(const [x,y,rx,ry,px,py] of HANGING[room]||[])el('rx-hang',parts.room,'clip-path:ellipse('+rx+'% '+ry+'% at '+x+'% '+y+'%);transform-origin:'+px+'% '+py+'%');
-  el('rx-beam',back);light=el('rx-warm',back);parts.room.after(back);parts.back=back;
+  lights=[el('rx-warm',back),el('rx-warm low',back)];parts.room.after(back);parts.back=back;
   const under=document.createElement('div');under.className='rx-under';under.setAttribute('aria-hidden','true');root.append(under);parts.under=under;
  }
 
  /* Light and air */
  function warm(to,ms=260){
-  if(to===glow||!light)return;glow=to;
-  play(light,{opacity:to},{duration:calm()?700:ms,easing:'ease-out',fill:'forwards'});
+  if(to===glow)return;glow=to;
+  for(const x of lights)play(x,{opacity:to},{duration:calm()?700:ms,easing:'ease-out',fill:'forwards'});
  }
  function sway(power){
   if(calm()||plainPhone()||!live())return;
   const a=1.6+2.4*power;
   root.querySelectorAll('.rx-hang').forEach((x,i)=>{const d=i%2?-a:a;
    play(x,[0,d,-d*.72,d*.45,-d*.22,0].map(v=>({rotate:v+'deg'})),{duration:1500+i*180,easing:'ease-in-out'})});
-  play(root.querySelector('.rx-beam'),[[0,0],[4.5,.7],[-3.6,.7],[2.2,.5],[-1,.25],[0,0]].map(([r,o])=>({rotate:r*power+'deg',opacity:o*power})),{duration:1700,easing:'ease-in-out'});
  }
  function dust(n){
   if(calm()||plainPhone()||!live())return;const b=box();
@@ -237,12 +237,12 @@ export function createReact(settings,{sound=()=>{}}={}){
   const size=scale(f.size),moves=pushOf({...f,size});
   if(size){
    if(parts.field)parts.field.style.transformOrigin=f.kind==='pop'||f.kind==='peck'?(f.ox+1)*50+'% '+(f.oy+1)*50+'%':'';
-   shake(moves,size,f.at+430);
+   shake(moves,size,f.at+430,f.kind==='peck'?['field']:['field','hud','kit']);
   }
   if(f.kind==='row'||f.kind==='col')ruffle(f,s);
   if(f.kind==='jump'){sheets(4,f.at);later(()=>act(mate(),'hop',520),f.at)}
   if(f.kind==='pop')later(()=>act(mate(),'duck',520),f.at);
-  if(f.size>=.7)later(()=>{sway(f.size);dust(Math.round(4+f.size*6))},f.at+60);
+  stirred=Math.max(stirred,f.size);
  }
  // Each wave of a chain. The third warms the light, the fifth rattles the tools.
  function wave(frame){
@@ -255,16 +255,18 @@ export function createReact(settings,{sound=()=>{}}={}){
  }
  // The move is over. A big one lands like a dropped stack, a huge one loses a sheet.
  function rest(s,chain){
-  const n=cleared;cleared=0;if(!live()||s.status!=='playing')return;
-  const big=chain>=5||n>=26,huge=chain>=8||n>=44;
+  const n=cleared,air=stirred;cleared=stirred=0;if(!live()||s.status!=='playing')return;
+  const big=chain>=5||n>=32,huge=chain>=8||n>=50;
   if(big&&!calm()){
    const size=scale(huge?1:.75);
    if(parts.field)parts.field.style.transformOrigin='';
    if(size)shake(plan('drop',{y:1,turn:.9,size,ms:440}),size,480);
-   sway(huge?1:.7);dust(huge?12:7);if(huge)slideOff();else sheets(3,90);
+   sway(huge?1:.7);dust(huge?10:6);if(huge)slideOff();else sheets(3,90);
    act(mate(),'hop',560,120);pose(mate(),'glad',900);
    const boss=chief();act(boss,'duck',760,60);pose(boss,'hurt',760);
   }
+  // A single strong blast still stirs the room.
+  else if(air>=.7){sway(air);dust(5)}
   if(s.moves>3)helped=false;
   else if(!helped&&s.moves>0){
    helped=true;if(calm())return;

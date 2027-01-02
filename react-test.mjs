@@ -80,7 +80,7 @@ for(const bad of ['full','wild',3,null,true]){let ok=false;try{await trip(fresh(
 
 // With nothing on screen every reaction is a quiet no-op, so a page without a board never breaks.
 const listeners=[];
-Object.assign(globalThis,{document:{hidden:false,documentElement:{dataset:{},classList:{contains:()=>false}},addEventListener:(...a)=>listeners.push(a),getElementById:()=>null,querySelector:()=>null},addEventListener:()=>{},matchMedia:()=>({matches:false})});
+Object.assign(globalThis,{document:{hidden:false,documentElement:{dataset:{},classList:{contains:()=>false}},addEventListener:(...a)=>listeners.push(a),getElementById:()=>null,querySelector:()=>null},window:{addEventListener:()=>{}},matchMedia:()=>({matches:false})});
 const r=createReact(()=>({motion:true})),s=makeLevel(3);
 r.mount();r.refuse(s,1,2,false);r.blast({powerFX:[{type:'row',i:3}],indices:[1]},s);r.wave({chain:6,indices:[1,2]});r.stamp(false);r.strike('slam');r.rest(s,9);r.letGo();r.stop();
 assert.ok(listeners.every(([type,,o])=>type==='click'||type==='visibilitychange'||o.passive),'touch is only ever watched, never held up');
