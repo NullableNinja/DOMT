@@ -148,7 +148,7 @@ level,kind,rules,moves,plays,win_percent,median_moves_left,left_share_percent,cl
 147,rest,crate,20,200,98.0,8,36.4,8.7,61.0,78.0,0.0,0.0,12.4
 148,show,tape crate slime ink cargo,15,200,85.0,4,23.5,33.5,53.1,83.0,6.0,3.0,25.3
 149,peak,ink crate cargo,21,200,86.5,5,21.7,33.5,77.8,60.0,2.5,3.0,18.8
-150,boss,tape,16,400,81.5,3,16.7,50.9,70.5,,,,
+150,boss,tape,17,400,88.0,4,21.1,41.5,70.5,,,,
 151,opener,ink,13,200,97.0,5,33.3,35.6,45.3,89.0,0.5,1.0,20.0
 152,build,tape cargo,27,200,95.0,9,31.0,8.9,85.8,77.0,6.0,5.5,21.6
 153,build,crate tape,19,200,88.5,6,28.6,28.2,64.5,78.0,3.0,3.5,20.9
@@ -1592,7 +1592,7 @@ level,kind,rules,moves,plays,win_percent,median_moves_left,left_share_percent,cl
 1591,opener,,13,200,89.5,6,40.0,14.5,36.5,,,,
 1592,build,memo carbon,19,200,84.0,5,23.8,31.5,84.3,,,,
 1593,build,wax foil portals,23,200,79.0,5,20.0,38.0,87.0,,,,
-1594,climb,foil carbon tape,17,200,68.0,3,15.8,55.9,71.3,,,,
+1594,climb,foil carbon tape,19,200,82.5,5,23.8,37.6,73.0,65.0,0.0,0.0,15.5
 1595,build,wax memo,23,200,81.0,5,20.0,34.6,97.3,,,,
 1596,gift,portals,17,200,95.0,5,26.3,24.7,61.3,,,,
 1597,rest,portals,7,200,94.5,4,44.4,42.3,24.0,,,,

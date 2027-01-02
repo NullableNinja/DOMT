@@ -19,7 +19,7 @@ export const BIG={
   sheet:{shape:'double-page',seed:3,bossHP:372,moves:16}},
  150:{throws:[all('tape',2),all('tape',3)],marks:['powers'],beat:[3,2],twist:'',
   says:'She locks your power-ups away with tape, because now is not the time.',then:'Now she locks three spaces at once.',short:'Tape',
-  sheet:{shape:'keyhole',recipe:'s-color-order',set:null,pattern:null,extra:'',bossHP:497,moves:16}},
+  sheet:{shape:'keyhole',recipe:'s-color-order',set:null,pattern:null,extra:'',bossHP:497,moves:17}},
  200:{throws:[all('bubble',3),all('bubble',3)],marks:['column'],beat:[3,2],twist:'seams',
   says:'He spits three rolls of bubble wrap down one column.',then:'He cuts the board in half. Match beside the stitches.',short:'Bubble wrap',
   sheet:{shape:'tall-stacks',bossHP:327,moves:16}},
