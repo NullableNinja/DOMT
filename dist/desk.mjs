@@ -108,7 +108,7 @@ export const tally=(s,goals,goalArt)=>'<div class="dk-tally"><span class="dk-tag
 export function openingCard({s,level,fresh,goals,goalArt,tips=[],mate,room}){
  const [first,...rest]=fresh;
  return '<div class="dk-card" style="'+room+'"><div class="dk-card-art" aria-hidden="true">'+mate+'</div><span class="dk-tab">'+level+'</span><div class="dk-sheet">'+
-  '<h2>'+first.name+'</h2><p class="dk-rule">'+first.text+'</p>'+(demoMarkup(first.id)||'<div class="dk-exhibit" aria-hidden="true">'+first.art+'</div>')+
+  '<h2>'+first.name+'</h2><p class="dk-rule">'+first.text+'</p>'+(first.demo||demoMarkup(first.id)||'<div class="dk-exhibit" aria-hidden="true">'+first.art+'</div>')+
   rest.map(x=>'<div class="dk-also"><span aria-hidden="true">'+x.art+'</span><p><b>'+x.name+'</b> '+x.text+'</p></div>').join('')+
   tips.map(t=>'<p class="dk-tip">'+t+'</p>').join('')+tally(s,goals,goalArt)+'</div><button class="dk-go" data-action="start-board">Play</button></div>';
 }
@@ -141,7 +141,7 @@ export function bossWin({boss,stars,coin,line,story,score='',loot,payday,stamp,m
  return '<div class="dk-closed" style="'+room+'"><div class="dk-closed-room" aria-hidden="true"></div><div class="dk-closed-stage">'+rosette+'<div class="dk-closed-boss">'+boss.art+'</div><span class="dk-cannon" aria-hidden="true"></span><span class="dk-cannon r" aria-hidden="true"></span>'+scraps(34)+starRow(stars)+'</div>'+
   '<div class="dk-folder"><h2 class="dk-stamp">Case <br>closed</h2><p class="dk-hired">'+(coin?'+'+coin+' coins. ':'')+line+'</p>'+(story?'<p class="dk-story">'+story+'</p>':'')+score+after+chips(loot)+
   (payday||stamp?'<div class="dk-extras">':'')+(payday?'<button class="dk-ticket" data-action="payday" data-id="'+payday.id+'"><span><b>Payday</b>'+payday.name+'</span><span><b>6</b>moves</span></button>':'')+
-  (stamp?'<button class="dk-post" data-action="stamp" data-id="'+stamp.id+'" aria-label="Bonus case. '+stamp.name+'">'+stamp.art+'<b>Bonus case</b></button>':'')+(payday||stamp?'</div>':'')+
+  (stamp?'<button class="dk-post" data-action="stamp" data-id="'+stamp.id+'" aria-label="Bonus. '+stamp.name+'">'+stamp.art+'<b>Bonus</b></button>':'')+(payday||stamp?'</div>':'')+
   '<div class="dk-foot"><button class="dk-go" data-action="'+main.action+'"><span>'+main.label+'</span></button><button class="dk-link" data-action="'+map.action+'">'+map.label+'</button></div></div></div>';
 }
 export {progressOf};

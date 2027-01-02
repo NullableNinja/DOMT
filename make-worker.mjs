@@ -10,6 +10,15 @@ const ONDEMAND=/^(map-\d+|pet-[a-z-]+)\.webp$/;
 // Only other apps fetch the picture under a shared link. The game never shows it.
 const OUTSIDE=['link-card.jpg'];
 const paths=readdirSync(root,{recursive:true,withFileTypes:true}).filter(f=>f.isFile()&&!['.nojekyll','sw.js','download.mjs',...OUTSIDE].includes(f.name)&&!ONDEMAND.test(f.name)).map(f=>relative(fileURLToPath(root),f.parentPath+"/"+f.name).replaceAll("\\","/")).sort();
+// The downloadable copy builds each module after the ones it imports, so a circle would never end.
+const links=Object.fromEntries(paths.filter(x=>x.endsWith('.mjs')).map(x=>[x,[...readFileSync(new URL(x,root),'utf8').matchAll(/from '\.\/([\w-]+\.mjs)'/g)].map(m=>m[1])]));
+const built=new Set(),trail=[];
+const visit=x=>{
+ if(built.has(x))return;
+ if(trail.includes(x))throw new Error('Import cycle in dist: '+[...trail.slice(trail.indexOf(x)),x].join(' > '));
+ trail.push(x);links[x]?.forEach(visit);trail.pop();built.add(x);
+};
+Object.keys(links).forEach(visit);
 // Content-aware URLs keep imports consistent while older HTTP caches expire.
 // The worker uses the same immutable game resources without the URL labels.
 const template=readFileSync(new URL('index.html',root),'utf8')

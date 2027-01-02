@@ -24,12 +24,12 @@ const base=(highest=200,x={})=>{const s={coins:180,highest,stars:Object.fromEntr
 // Earning. Everything comes from records the save has always kept, so the past is paid.
 {const s=base(101);assert.equal(earned(s),10*3+10*8+2*20);
  s.stats.dailies=4;s.events={weeks:{2900:{p:15},2901:{p:7}}};s.benefits.case={weeks:{2900:{n:30,p:6},2901:{n:18,p:4},2902:{n:17,p:3}}};
- assert.deepEqual(counts(s),{fives:10,bosses:10,fifties:2,half:2,story:1,daily:4,goals:1});assert.equal(earned(s),150+10+5+8+6);
+ assert.deepEqual(counts(s),{fives:10,bosses:10,fifties:2,half:2,story:1,daily:4,goals:1,days:0});assert.equal(earned(s),150+10+5+8+6);
  // Jumping ahead to a later level earns nothing for the levels in between, and a replay pays nothing.
  const j=base(101);j.highest=900;assert.equal(earned(j),150);j.stars[100]=1;assert.equal(earned(j),150);
  assert.equal(earned({}),0);assert.ok(keepsGems(j,s)&&!keepsGems(s,j));
  // Retired ways are listed only for somebody they paid.
- assert.doesNotMatch(gemSheet(base(101)),/Case of the Day/);assert.match(gemSheet(s),/Case of the Day wins/);}
+ assert.doesNotMatch(gemSheet(base(101)),/Weeks with every goal/);assert.match(gemSheet(s),/Weeks with every goal/);assert.match(gemSheet(base(101)),/Solve Today’s File/);}
 // Getting a pet. Once, at the shown price, whatever the finger does.
 {const s=base(200);const had=earned(s),c=PETS[0];assert.ok(had>=200);assert.equal(offer(s,c),'gems');
  const look=clone(lookOf(s,'crumple'));assert.equal(adopt(s,'crumple'),'gems');assert.deepEqual(s.pets.own,{crumple:200});assert.equal(gems(s),had-200);

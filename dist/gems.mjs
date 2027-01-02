@@ -3,11 +3,9 @@
 // bought (a pet keeps the price that was paid for it), so the two can never disagree.
 // Promise: these rates may go up but never down, or a spent balance could fall below zero.
 // Each way to earn: what it reads, and a name a player would use.
+import {fullDays} from './daygoals.mjs';
 const keys=(o,ok)=>Object.keys(o||{}).filter(ok).length;
 const story=(s,n)=>Object.values(s.benefits?.case?.weeks||{}).filter(w=>w.n>=n).length;
-// The daily part is this one line: point it at whatever today's goals leave in the save. It must
-// only ever grow. Gems never read a mode's own progress, so a mode can retire without touching them.
-const DAILY={id:'daily',gems:2,name:'Case of the Day wins',past:true,count:s=>s.stats?.dailies||0};
 // past: no longer a way to earn, so it is listed only for players it has already paid. Keep the
 // records it reads (stats.dailies, events.weeks) in the save, or their gems would be taken back.
 export const WAYS=[
@@ -16,7 +14,9 @@ export const WAYS=[
  {id:'fifties',gems:20,name:'Beat every 50th level, on top of the boss',count:s=>keys(s.stars,l=>l%50===0&&s.stars[l]>0)},
  {id:'half',gems:5,name:'Case of the Week, 18 items',count:s=>story(s,18)},
  {id:'story',gems:5,name:'Case of the Week, all 30 items',count:s=>story(s,30)},
- DAILY,
+ // events.done only ever gains dates, so a full day is never taken back.
+ {id:'days',gems:1,name:'A day with all three goals done',count:fullDays},
+ {id:'daily',gems:2,name:'Solve Today’s File',count:s=>s.stats?.dailies||0},
  // Bit 8 is the prize for all three goals. It is paid once a week and never cleared.
  {id:'goals',gems:6,name:'Weeks with every goal done',past:true,count:s=>Object.values(s.events?.weeks||{}).filter(w=>w.p>=8).length}
 ];

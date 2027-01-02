@@ -33,7 +33,7 @@
  .dk-said.pictured{grid-template-columns:150px minmax(0,1fr)}#modal .restoration{padding:4px}#modal .restoration b{font-size:14px;padding:5px 9px 2px;bottom:8px}.pictured .restoration{grid-column:auto}#modal .pictured>:is(.creature,.sb-pip){display:none}
 }
 
-/* A bonus case met on the way: Play and Maybe later stay in view on short screens. */
+/* A bonus stage met on the way: Play and Maybe later stay in view on short screens. */
 @media(max-height:620px){#modal .brief-actions:has([data-action=path-later]){position:sticky;bottom:0;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding-top:8px}.brief-actions:has([data-action=path-later])>button{margin:0!important}.brief-actions:has([data-action=path-later]) .brief-links{display:none}}
 @media(max-height:620px){#modal:has(.ct-later) :is(.ct-rules p,.ct-note){display:none}#modal .ct-body:has(.ct-later){gap:10px;padding-bottom:14px}}
 
