@@ -10,6 +10,8 @@ exports.start=async(o={})=>{const w={root:o.root||path.join(__dirname,'../../dis
   if(/supabase/.test((q.headers[':authority']||q.headers.host))){const h={'access-control-allow-origin':'*','access-control-allow-headers':'apikey,content-type','access-control-allow-methods':'POST','content-type':'application/json'};if(q.method==='OPTIONS'){w.pre++;r.writeHead(200,h);return r.end()}
    let b='';for await(const c of q)b+=c;w.sent.push({f:q.url.split('/').pop(),b:JSON.parse(b)});r.writeHead(200,h);const j=JSON.parse(b);return r.end(j.p_events===null?'{"error":"invalid"}':'{"ok":true}')}
   let u=decodeURIComponent(q.url.split('?')[0]).replace(/^\/DOMT/,'')||'/';if(u==='/')u='/index.html';if(w.delay)await new Promise(z=>setTimeout(z,w.delay));
+  // hold(path) says what to wait for before a file is sent, or 'missing'.
+  const held=w.hold?.(u);if(held==='missing'){r.writeHead(404);return r.end()}if(held)await held;
   fs.readFile(w.root+u,(e,d)=>{if(d&&/(mjs|css|html|js|svg|webmanifest)$/.test(u)){d=zlib.gzipSync(d)}w.hits.push([u,d?.length||0]);if(e){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':T[u.split('.').pop()]||'text/plain','cache-control':'max-age=600',...(/(mjs|css|html|js|svg|webmanifest)$/.test(u)?{'content-encoding':'gzip'}:{})});r.end(d)})}).listen(0);
  await new Promise(r=>srv.on('listening',r));const port=srv.address().port;
  const env={...process.env};for(const k of Object.keys(env))if(/proxy/i.test(k))delete env[k];
