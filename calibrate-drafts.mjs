@@ -6,6 +6,7 @@
 // SAMPLE=1 measures 100 cases: six from each debut chapter, then every thirteenth.
 // LEVELS=6001,5007 measures only those.
 // REPAIR=20 deals the misses again from seed 20 and adds a line for a closer deal.
+// SEED=16 starts the deals of a case there instead of at 0, for a case that found no good one.
 // HOLD=100000 settles measured cases again so they hold up with new players. It aims at the middle
 // of each band, chooses the moves with 400 players, and accepts the case only if 200 more, who had
 // no say in that, still leave it inside. Otherwise it deals up to ten new boards. Every case gets
@@ -17,6 +18,13 @@
 // run drafts-report.mjs first. Use a number once. Taken so far: 0 to 199 by the tuning, 50000 to
 // 50199 by the first check, 300000 to 300199 by the second. HOLD=n takes n to n+2199, and
 // 100000 and 500000 are used.
+// MOVES=800000, with LEVELS, keeps the deal and only chooses the moves again, with 600 players numbered from
+// there. The first look picks deals that were lucky for its own players, so new ones win about four
+// points less. Use it where CHECK is off the mark.
+// FIX=1, with LEVELS, tries other jobs on a sheet that no deal could save: fewer obstacles, and one or
+// two colors to collect as well. An older rule gets a color too, so that a coworker has something to do:
+// by themselves, lumps, columns and headlines do not care for a skill, and it still costs a move.
+// A color never repeats one of the level before or after, so put the other results in first.
 // PLAIN=1 leaves out the boards with this volume’s own two rules, and PLAIN=0 plays only those.
 // Neither plays bosses. Those have bases already, and tune-bosses.mjs does the rest.
 // LIST=1 only says which cases a run would play.
@@ -41,7 +49,7 @@ export const aims={...bands,rest:[.88,.85,.92,.30,15],first:[.97,.95,1,.40,9],pe
 // For HOLD: 200 players are off by three points either way, so a case near the edge of its band is
 // outside it half the time. The middle costs about three points more of the moves left over.
 const middle=Object.fromEntries(Object.entries(aims).map(([k,[,low,high,left,turns]])=>[k,[(low+high)/2,low,high,left+.03,turns]]));
-const CAP=70,PIP=2,RUNS=200;
+const CAP=70,PIP=2,RUNS=200,FROM=+process.env.SEED||0;
 export function kindOf(level){
  const k=level-6001,slot=k%10,rule=CAMPAIGN[level-1].fastener;
  if(k%250===0&&k<750)return 'first';
@@ -107,6 +115,9 @@ function helped(b,level,moves,rate){
 // A coworker and a free power together must never make a level harder. Two points are luck.
 const GUESTS=144,ALIVE=.62,EARLY=.34,HARM=.12,HELP=.02;
 const flaw=f=>Math.max(0,ALIVE-f.alive)*40+Math.max(0,f.early-EARLY)*40+Math.max(0,(f.harm||0)-HARM)*80+(f.help===undefined?0:Math.max(0,f.rate-f.help-HELP)*80);
+// Somebody who plans ahead clears a walk behind a page in half the moves of the table player. A deal where
+// the gap is wider is a stroll for them, so those cost more. The first board may be one.
+const stroll=(page,hint,moves)=>page.fastener==='behind'&&page.tier?Math.max(0,.47-hint/(moves+PIP))*80:0;
 // Storms drop ink only on some deals, which can add a rule too many.
 function crowded(s){
  const kinds=new Set(s.obstacles.filter(Boolean).map(o=>o.type)),k=s.level-6001;
@@ -151,11 +162,36 @@ function resize(page,level,factor){
 }
 // Fewest, most and where to start. Short words and single pages teach nothing.
 const sizes={tracing:[1,6,2],behind:[3,16,6],quiet:[4,20,8],points:[2,14,6],timetable:[6,40,14],tunnel:[2,12,4],sluice:[2,14,4],pulp:[2,16,4],rejects:[4,30,9],roller:[3,16,6],headline:[5,20,10],lantern:[2,14,5],plate:[5,16,7],address:[3,20,6],postage:[3,20,8],express:[3,20,6],letters:[3,20,4]};
+const colorsOf=level=>level<1?[]:makeLevel(level).goals.filter(g=>g.kind==='color').map(g=>g.c);
+function fix(level){
+ const page=CAMPAIGN[level-1],own=structuredClone(page),kind=kindOf(level),turns=aims[kind][4],beside=[...colorsOf(level-1),...colorsOf(level+1)],found=[];
+ const jobs=own.fastener?[[1,0,16,.8],[1,0,26,.6]]:[[1,7,30],[2,5,24],[2,8,30],[1,4,40]];
+ for(const [collect,amount,collection,part] of jobs)for(let seed=FROM,deals=0;seed<FROM+20&&deals<4;seed++){
+  Object.assign(page,structuredClone(own),{seed,moves:CAP,collect,collection,amount});if(part)page.size=Math.max(sizes[page.fastener][0],Math.round((page.size||sizes[page.fastener][2])*part));
+  let b=plain(level);
+  if(b.goals.length>3)break;
+  if(b.goals.some(g=>g.kind==='color'&&beside.includes(g.c)))continue;
+  deals++;
+  for(let pass=0;pass<3;pass++){
+   b=plain(level);const hint=hintRoute(copy(b));if(hint===Infinity)break;
+   const runs=Array.from({length:32},(_,k)=>play(b,level,k)),typical=mid(runs.map(r=>r.spent.length)),at=settle(runs,hint,kind);
+   if(at)found.push({cost:at.cost+odd(at)+Math.max(0,ALIVE-feel(runs,at.moves).alive)*40,page:structuredClone(page),hint});
+   const was=JSON.stringify(page);
+   if(Math.abs(typical/turns-1)<.2)break;
+   const by=Math.max(.4,Math.min(2.5,turns/typical));
+   if(page.fastener)page.collection=Math.max(8,Math.min(50,Math.round(page.collection*by)));
+   resize(page,level,by);if(JSON.stringify(page)===was)break;
+  }
+ }
+ return choose(level,kind,found);
+}
+// Too short to be a level, or too long for a pause.
+const odd=at=>Math.max(0,11-at.moves)*4+Math.max(0,at.time-110)*.4;
 function calibrate(level){
  const page=CAMPAIGN[level-1],kind=kindOf(level),turns=aims[kind][4],colors=page.colors;
  if(page.fastener)page.size=sizes[page.fastener][2];
  const found=[];let tries=0;
- for(let seed=0;seed<16&&tries<12;seed++){
+ for(let seed=FROM;seed<FROM+16&&tries<12;seed++){
   Object.assign(page,{seed,moves:CAP,colors:seed>9&&page.fastener!=='tracing'?5:colors});
   for(let pass=0;pass<4;pass++){
    const b=plain(level),hint=hintRoute(copy(b));
@@ -163,7 +199,7 @@ function calibrate(level){
    tries++;
    const runs=Array.from({length:32},(_,k)=>play(b,level,k)),typical=mid(runs.map(r=>r.spent.length)),at=settle(runs,hint,kind);
    const how=at?feel(runs,at.moves):null;
-   if(at)found.push({cost:at.cost+(kind==='boss'?Math.max(0,20-at.moves)*6:0)+seed*.1+Math.max(0,ALIVE-how.alive)*40,page:structuredClone(page),hint});
+   if(at)found.push({cost:at.cost+(kind==='boss'?Math.max(0,20-at.moves)*6:0)+(seed-FROM)*.1+Math.max(0,ALIVE-how.alive)*40+stroll(page,hint,at.moves),page:structuredClone(page),hint});
    if(found.some(f=>f.cost<2))break;
    const was=JSON.stringify(page);
    // The obstacles went too soon: more of those, and fewer pieces to count afterwards.
@@ -174,15 +210,18 @@ function calibrate(level){
   }
   if(found.filter(f=>f.cost<2.5).length>1)break;
  }
- // The best five get a full look with fresh players, and the first without a flaw is kept.
- let best=null;
+ return choose(level,kind,found);
+}
+// The best five get a full look with fresh players, and the first without a flaw is kept.
+function choose(level,kind,found){
+ const page=CAMPAIGN[level-1];let best=null;
  for(const f of found.sort((a,b)=>a.cost-b.cost).slice(0,5)){
   Object.assign(page,f.page);
   const b=plain(level),runs=Array.from({length:RUNS},(_,k)=>play(b,level,k)),at=settle(runs,f.hint,kind);
   if(!at)continue;
-  const how={rate:at.rate,...feel(runs,at.moves),...helped(b,level,at.moves,at.rate)},short=kind==='boss'?Math.max(0,20-at.moves)*6:0,cost=at.cost+flaw(how)+short;
+  const how={rate:at.rate,...feel(runs,at.moves),...helped(b,level,at.moves,at.rate)},short=kind==='boss'?Math.max(0,20-at.moves)*6:0,ease=stroll(f.page,f.hint,at.moves)+(process.env.FIX?odd(at):0),cost=at.cost+flaw(how)+short+ease;
   if(!best||cost<best.cost)best={level,kind,hint:f.hint,...at,...how,cost,page:{...structuredClone(page),moves:at.moves},rows:runs.map(r=>under(r,at.moves+PIP))};
-  if(!flaw(how)&&!short&&fits({...at,kind}))break;
+  if(!flaw(how)&&!short&&!ease&&fits({...at,kind}))break;
  }
  return best||{level,failed:true};
 }
@@ -245,6 +284,16 @@ function hold(old){
  }
  return best||{...old,held:false,from};
 }
+function again(old){
+ const {level,kind}=old,page=CAMPAIGN[level-1],start=+process.env.MOVES;Object.assign(page,old.page,{moves:CAP});
+ const b=plain(level),runs=Array.from({length:600},(_,k)=>play(b,level,k+start)),[aim,,,,]=aims[kind],target=kind==='normal'?.79:aim;let best=null;
+ for(let moves=Math.max(8,old.hint+1);moves<=CAP-PIP;moves++){
+  const at=summary(runs.map(r=>under(r,moves+PIP)),moves+PIP),off=Math.abs(at.rate-target);
+  if(!best||off<best.off)best={moves,off,...at};
+ }
+ const {off,...at}=best;
+ return {...old,...at,page:{...page,moves:at.moves},was:old.moves,rows:runs.slice(0,RUNS).map(r=>under(r,at.moves+PIP))};
+}
 function check(level){
  const start=+process.env.CHECK>1?+process.env.CHECK:50000;
  const b=makeLevel(level),moves=b.moves+PIP;
@@ -269,7 +318,7 @@ if(isMainThread&&/calibrate-drafts/.test(process.argv[1])){
   const [,low,high,left]=(bands[r.kind]?bands:aims)[r.kind],both=(r.rate+c.rate)/2;
   return c.rate>=low&&c.rate<=high&&both>=low+.02&&both<=high-.01&&c.left<=left+.03;
  };
- const todo=process.env.HOLD?wanted.map(n=>done.get(n)).filter(r=>r&&!r.failed&&r.from!==+process.env.HOLD&&!safe(r)):
+ const todo=process.env.MOVES?wanted.map(n=>done.get(n)).filter(r=>r&&!r.failed&&r.was===undefined):process.env.HOLD?wanted.map(n=>done.get(n)).filter(r=>r&&!r.failed&&r.from!==+process.env.HOLD&&!safe(r)):
   process.env.REPAIR?wanted.map(n=>done.get(n)).filter(r=>r&&!r.failed&&!fits(r)):wanted.filter(n=>!done.has(n));
  if(process.env.LIST)console.log(todo.length+' of '+wanted.length+' to play: '+todo.map(r=>r.level||r).join(' '));
  else await Promise.all(Array.from({length:workers},(_,i)=>new Promise((ok,fail)=>{
@@ -277,4 +326,4 @@ if(isMainThread&&/calibrate-drafts/.test(process.argv[1])){
   w.on('error',fail);w.on('exit',ok);
   w.on('message',r=>r&&appendFileSync(out,JSON.stringify(r)+'\n'));
  })));
-}else if(!isMainThread&&workerData)for(const level of workerData)parentPort.postMessage(process.env.HOLD?hold(level):process.env.CHECK?check(level):process.env.REPAIR?repair(level):calibrate(level));
+}else if(!isMainThread&&workerData)for(const level of workerData)parentPort.postMessage(process.env.MOVES?again(level):process.env.HOLD?hold(level):process.env.CHECK?check(level):process.env.FIX?fix(level):process.env.REPAIR?repair(level):calibrate(level));
