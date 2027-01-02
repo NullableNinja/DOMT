@@ -1,7 +1,8 @@
 // Writes down every game while it is played. A few letters per move, kept on this device only and outside the
 // save: if it is lost, nothing else is. The last 20 games stay, and the ones the player keeps.
 import {headOf,textOf,packActions,printOf,readGame} from './replay.mjs';
-export const KEY='unfolded-games-v1',RECENT=20,KEPT=20;
+// One key for each person: whatever stands behind the name of the save stands behind this one too.
+export const KEY='unfolded-games-v1',keyBeside=save=>save.replace('unfolded-save-v1',KEY),RECENT=20,KEPT=20;
 const HEAD=1200,MODES=['journey','replay','challenge','bonus','payday','trial'];
 const whole=n=>Number.isSafeInteger(n)&&n>=0;
 // Practice, lessons and samples are not written down. A friend's board is.
@@ -10,17 +11,17 @@ export const records=(mode,s)=>MODES.includes(mode)&&!!s&&(mode!=='trial'||!!s.p
 const mark=s=>[s.rng,s.turn,s.moves,s.score].join('.');
 const okGame=g=>g&&typeof g==='object'&&whole(g.id)&&whole(g.at)&&whole(g.level)&&MODES.includes(g.mode)&&typeof g.won==='boolean'&&!!readGame(g.text);
 const okDraft=d=>d&&typeof d==='object'&&whole(d.id)&&typeof d.head==='string'&&d.head.length<=HEAD&&typeof d.a==='string'&&d.a.length<1200&&typeof d.mark==='string';
-export function createRecorder({version,storage,now=Date.now}){
+export function createRecorder({version,storage,key=KEY,now=Date.now}){
  const disk=()=>storage||globalThis.localStorage;
  let games=[],drafts={},on=true;
  try{
-  const x=JSON.parse(disk().getItem(KEY));
+  const x=JSON.parse(disk().getItem(key));
   if(Array.isArray(x?.games))games=x.games.filter(okGame).slice(0,RECENT+KEPT);
   for(const m of MODES)if(okDraft(x?.drafts?.[m]))drafts[m]=x.drafts[m];
  }catch{}
- const write=()=>{try{disk().setItem(KEY,JSON.stringify({games,drafts}))}catch{
+ const write=()=>{try{disk().setItem(key,JSON.stringify({games,drafts}))}catch{
   // No room. The save comes first, so the recordings make themselves small.
-  games=games.filter(g=>g.kept);try{disk().setItem(KEY,JSON.stringify({games,drafts}))}catch{on=false}}};
+  games=games.filter(g=>g.kept);try{disk().setItem(key,JSON.stringify({games,drafts}))}catch{on=false}}};
  const trim=()=>{let n=0;games=games.filter(g=>g.kept||++n<=RECENT)};
  return {
   // After every action: the board before, the board after, and what was done. See act() in replay.mjs.
@@ -52,6 +53,6 @@ export function createRecorder({version,storage,now=Date.now}){
    if(yes&&!g.kept&&games.filter(g=>g.kept).length>=KEPT)return false;
    if(yes)g.kept=true;else delete g.kept;trim();write();return true},
   drop(id){games=games.filter(g=>g.id!==+id);write()},
-  clear(){games=[];drafts={};on=true;try{disk().removeItem(KEY)}catch{}},
+  clear(){games=[];drafts={};on=true;try{disk().removeItem(key)}catch{}},
  };
 }

@@ -1,5 +1,6 @@
 import {conceptRules,isMarked,markText,markNoun} from './rulebook.mjs';
 import {bossPlan} from './curriculum.mjs';
+import {bigBoss} from './big-bosses.mjs';
 import {countdown,bossLine,aimLine} from './boss-marks.mjs';
 import {blockDamage} from './boss-aim.mjs';
 import {OPENING} from './opening-bonus.mjs';
@@ -102,7 +103,7 @@ export function previews(s){
  if(s.permitFiled===false)a.push('File your permit to win. '+s.obstacles.find(o=>o?.type==='permit')?.hp+' hits left.');
  if(s.lab)a.push('You have unlimited tools. Your journey is safe.');
  if(!s.lab&&s.boss!==null&&s.status==='playing'){
-  if(s.aims)a.push(bossLine(s)+' '+aimLine(s),s.phase===2?'Strikes come every 2 moves now.':'At half health strikes come every 2 moves. '+phaseRule(s));
+  if(s.aims)a.push(bossLine(s)+' '+aimLine(s),bigBoss(s)?s.phase===2&&phaseRule(s):s.phase===2?'Strikes come every 2 moves now.':'At half health strikes come every 2 moves. '+phaseRule(s));
   else if(s.phase===2)a.push(attackText(s)+' Strikes repeat every 2 moves.');
   else a.push(attackText(s)+' At half health, attacks speed up to every 2 moves. '+phaseRule(s));
  }
@@ -113,5 +114,5 @@ export function previews(s){
  if(s.obstacles.some(o=>o?.type==='press'||o?.type==='scorch')&&s.boss===null)a.push('New ink or scorch marks with a dotted corner are optional.');
  if(s.obstacles.some(o=>o?.type==='foil'||o?.type==='vault'))a.push('Line up four pieces to make a rocket for power-only targets.');
  if(s.seams?.some(e=>e.hp>0)&&s.boss!==null)a.push('Match beside a stitched edge to open it for swaps.');
- return a;
+ return a.filter(Boolean);
 }

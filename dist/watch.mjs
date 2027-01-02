@@ -7,6 +7,7 @@ import {levelTitle} from './objectives.mjs';
 import {place} from './pieces.mjs';
 import {FOLDS} from './engine.mjs';
 import {handOver} from './effects.mjs';
+import {dayLine} from './numbers.mjs';
 
 const svg=d=>'<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">'+d+'</svg>';
 const PLAY=svg('<path d="M7 4.5v15a1 1 0 0 0 1.6.8l11-7.5a1 1 0 0 0 0-1.6l-11-7.5A1 1 0 0 0 7 4.5z"/>'),PAUSE=svg('<rect x="6" y="4" width="4.5" height="16" rx="1.5"/><rect x="13.5" y="4" width="4.5" height="16" rx="1.5"/>'),
@@ -24,7 +25,7 @@ export function stopWatch(){if(!now)return;now.gone=true;now.turn++;clearTimeout
 export function openWatch(text,g){
  const r=replay(text);if(!r.ok)return r.why==='changed'?CHANGED:'This game can’t be read any more.';
  stopWatch();
- now={...r,g,at:0,playing:false,speed:1,turn:0,coach:createCoach(r),tip:null,told:new Set(),seen:new Set(),timer:0,gone:false,calm:!g.motion()};
+ now={...r,g,at:0,playing:false,speed:1,turn:0,coach:createCoach(r),tip:null,told:new Set(),seen:new Set(),shown:new Set(),demo:false,timer:0,gone:false,calm:!g.motion()};
  return '';
 }
 const nameOf=s=>s.bonus||s.payday||s.day!=null?now.g.title(s):levelTitle(s);
@@ -58,7 +59,10 @@ export function mountWatch(){
 }
 function press(a){
  const w=now;if(!w)return;
- if(a==='play')w.playing?halt():play();
+ // Whatever is pressed while Pip shows his move, the game comes back first.
+ if(w.demo){halt();w.demo=false;show(w.at)}
+ if(a==='demo')demo();
+ else if(a==='play')w.playing?halt():play();
  else if(a==='back'){halt();show(Math.max(0,w.at-1))}
  else if(a==='fore'){halt();if(w.at<w.actions.length)forward(w.turn)}
  else if(a==='speed'){w.speed={1:2,2:4,4:1}[w.speed];keys()}
@@ -98,16 +102,33 @@ function point(x,cls='teacher'){
 }
 // One move, with the same frames as in the game. Faster speeds leave out the fireworks.
 async function forward(id){
- const w=now,{g}=w,i=w.at,s=w.states[i],x=w.actions[i],next=w.states[i+1],r=act(s,x,{record:true}),wait=ms=>rest(ms/w.speed);
+ const w=now,i=w.at;
  w.tip=null;tip();
+ await animate(id,w.states[i],w.actions[i],w.speed);
+ // Whoever pressed something else in the meantime decides what is shown.
+ if(!alive(id))return;
+ handOver($('#boardShell'));show(i+1);
+}
+// Pip's move, just once and on the real board, and then back to where the game was.
+async function demo(){
+ const w=now,t=w.tip;if(!t)return;
+ halt();const id=w.turn,s=w.states[t.at],r=act(s,t.x);if(!r)return;
+ w.demo=true;w.shown.add(t.at);$('.wt-tip').hidden=true;$('.wt').classList.remove('tipped');$('.wt-now').textContent='Watch what happens!';keys();
+ point(t.x);await rest(500);if(!alive(id))return;
+ await animate(id,s,t.x,1);if(!alive(id))return;
+ handOver($('#boardShell'));w.g.board(r.state);w.g.hud(r.state);await rest(w.calm?2000:1400);if(!alive(id))return;
+ w.demo=false;show(t.at);
+}
+async function animate(id,s,x,speed){
+ const w=now,{g}=w,r=act(s,x,{record:true}),wait=ms=>rest(ms/speed);
  if(x.k!=='swap'){point(x);await wait(420)}
- if(alive(id)&&!w.calm&&w.speed<4&&r){
+ if(alive(id)&&!w.calm&&speed<4&&r){
   let before=s;
   for(const f of r.frames){
    if(!alive(id))break;
    if(f.kind==='swap'){g.sound('swap');await g.swap(x.a,x.b);if(!alive(id))break;g.board(f.state);before=f.state;continue}
    if(f.kind==='clear'){
-    if(f.powerFX?.length&&w.speed===1){await g.powers(f);if(!alive(id))break}
+    if(f.powerFX?.length&&speed===1){await g.powers(f);if(!alive(id))break}
     g.frame(f,before);if(f.indices.length)g.match(f,before);await wait(170);if(!alive(id))break;
     g.hud(f.state);g.board(f.state,f);handOver($('#boardShell'));before=f.state;continue;
    }
@@ -115,9 +136,6 @@ async function forward(id){
    g.board(f.state,f);g.hud(f.state);before=f.state;await wait(f.kind==='fall'?240:f.kind==='attack'||f.events?.length?320:160);
   }
  }else if(alive(id)){if(x.k==='swap'){point(x);await wait(w.calm?500:260)}}
- // Whoever pressed something else in the meantime decides what is shown.
- if(!alive(id))return;
- handOver($('#boardShell'));show(i+1);
 }
 
 /* ---- Words and the strip ---- */
@@ -153,9 +171,12 @@ function tip(){
  const w=now,el=$('.wt-tip'),t=w.tip;if(!el)return;
  const was=!el.hidden;el.hidden=!t;$('.wt').classList.toggle('tipped',!!t);keys();
  if(!t){if(was)el.innerHTML='';return}
- el.innerHTML='<span class="wt-pip" aria-hidden="true">'+w.g.pip()+'</span><div><p><b>'+t.say+'</b></p><p class="wt-tried">'+triedText(t)+'</p></div>';
+const back=w.shown.has(t.at)&&t.then;
+ el.innerHTML='<span class="wt-pip" aria-hidden="true">'+w.g.pip()+'</span><div><p><b>'+(back||t.say)+'</b></p></div><button class="wt-demo" data-watch="demo" aria-label="Show this move'+(back?' again':'')+'">'+PLAY+'</button><p class="wt-tried">'+triedText(t)+'</p>';
  $('.wt-try').hidden=!w.g.canTry(w.states[t.at]);
- w.seen.add(t.at);mind();point(t.x);
+ w.seen.add(t.at);w.told.add(t.at);mind();point(t.x);
+ // What has no visible reason is shown without asking.
+ if(t.then&&t.say.startsWith('Watch')&&!w.shown.has(t.at)){clearTimeout(w.timer);w.timer=setTimeout(()=>{if(now===w&&w.tip===t&&!w.playing&&$('.wt')&&!$('.wt-stats'))demo()},1900)}
 }
 
 /* ---- Pip thinks in the gaps ---- */
@@ -178,11 +199,13 @@ function think(){
 /* ---- How it went ---- */
 function chart(c){
  if(!c.chance)return '<p class="wt-wait">Pip is still working this out…</p>';
- const n=c.chance.length-1,W=300,H=96,x=i=>8+i/n*(W-16),y=v=>8+(1-v)*(H-16),pts=c.chance.map((v,i)=>x(i).toFixed(1)+' '+y(v).toFixed(1));
+ // A line that lies on the floor tells nobody anything. It ends where the game was decided.
+ let n=c.chance.length-1;const low=c.chance.map(v=>v>=.05).lastIndexOf(true)+1,cut=low>1&&n-low>=2;if(cut)n=low;
+ const W=300,H=96,x=i=>8+i/n*(W-16),y=v=>8+(1-v)*(H-16),pts=c.chance.slice(0,n+1).map((v,i)=>x(i).toFixed(1)+' '+y(v).toFixed(1));
  const v=c.chance,part=(a,b)=>{const p=v.slice(a,b);return p.reduce((m,u)=>m+u,0)/Math.max(1,p.length)},say=u=>u>.66?'good':u>.33?'even':'slim',k=Math.max(1,Math.round(n/3));
  const told='The chance started '+say(part(0,k))+', was '+say(part(k,2*k))+' in the middle and '+say(part(2*k,n))+' near the end.';
  return '<figure class="wt-chart"><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+told+'"><path class="half" d="M8 '+H/2+'H'+(W-8)+'"/><path class="area" d="M8 '+(H-8)+'L'+pts.join('L')+'L'+(W-8)+' '+(H-8)+'z"/><path class="line" d="M'+pts.join('L')+'"/>'+
-  c.tips.map(t=>'<circle class="tip" cx="'+x(t.at).toFixed(1)+'" cy="'+y(v[t.at]).toFixed(1)+'" r="6"/>').join('')+'</svg><figcaption><span>Start</span><span>End</span></figcaption></figure>'+
+  c.tips.filter(t=>t.at<=n).map(t=>'<circle class="tip" cx="'+x(t.at).toFixed(1)+'" cy="'+y(v[t.at]).toFixed(1)+'" r="6"/>').join('')+'</svg><figcaption><span>Start</span><span>'+(cut?'Move '+n:'End')+'</span></figcaption></figure>'+
   '<p class="wt-small">'+(c.tips.length?'Higher is better. The yellow dots are Pip’s tips.':'Higher is better.')+' It is a guess: Pip played on from here and there and counted the wins.</p>';
 }
 function howItWent(){
@@ -191,13 +214,13 @@ function howItWent(){
  return '<div class="wt-stats"><h2>How it went</h2>'+
   (c.sure?'':'<section><h3>Chance to win</h3>'+chart(c)+'</section>')+
   (c.helped?.length?'<section><h3>Moves that helped most</h3><ul class="wt-moves">'+c.helped.map(m=>'<li><b>'+(m.at+1)+'</b><span>'+m.say+'</span></li>').join('')+'</ul></section>':'')+
-  (k?'<section><h3>Power-ups</h3><p class="wt-fact">'+(k.made?'<b>'+k.made+'</b> made':'None made this time')+(won||!k.left?'':', <b>'+k.left+'</b> still on the board at the end')+'.</p></section>':'')+
+  (k?.made?'<section><h3>Power-ups</h3><p class="wt-fact"><b>'+k.made+'</b> made'+(won||!k.left?'':', <b>'+k.left+'</b> still on the board at the end')+'.</p></section>':'')+
   (left.length?'<section><h3>Still to go</h3><div class="wt-left">'+left.map(x=>'<span class="dk-goal"><span class="goalicon">'+x.art+'</span><span><b>'+x.n+'</b><small>'+x.label+'</small></span></span>').join('')+'</div></section>':'')+
   '<button class="primary sh-stick" data-action="close">Done</button></div>';
 }
 
 /* ---- Your last games ---- */
-const day=(t,now=Date.now())=>{const d=x=>{const y=new Date(x);return new Date(y.getFullYear(),y.getMonth(),y.getDate()).getTime()},k=Math.round((d(now)-d(t))/864e5);return k<=0?'Today':k===1?'Yesterday':k<7?k+' days ago':new Date(t).toLocaleDateString('en-US',{month:'short',day:'numeric'})};
+const day=(t,now=Date.now())=>{const d=x=>{const y=new Date(x);return new Date(y.getFullYear(),y.getMonth(),y.getDate()).getTime()},k=Math.round((d(now)-d(t))/864e5);return k<=0?'Today':k===1?'Yesterday':k<7?k+' days ago':dayLine(new Date(t)).split(', ')[1]};
 const PIN=svg('<path d="M6 3.5h12a1 1 0 0 1 1 1V21l-7-4.6L5 21V4.500a1 1 0 0 1 1-1z"/>');
 export function gamesPage(list,{head,name}){
  const row=x=>'<li class="sh-card wt-row'+(x.won?' won':'')+'"><button class="wt-open" data-action="watch" data-id="'+x.id+'"><i aria-hidden="true">'+PLAY+'</i><span><b>'+name(x)+'</b><small>'+(x.won?'Won':'Out of moves')+' · '+day(x.at)+'</small></span></button><button class="wt-keep" data-action="watch-keep" data-id="'+x.id+'" aria-pressed="'+!!x.kept+'" aria-label="Keep '+name(x)+'">'+PIN+'<small>'+(x.kept?'Kept':'Keep')+'</small></button></li>';

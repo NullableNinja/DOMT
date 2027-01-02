@@ -17,11 +17,16 @@ function setStreak(s,n,caught){
  if(caught)(s.rewards??={}).caught=caught;else delete s.rewards?.caught;
 }
 export const straightWins=s=>s.streak-(s.rewards?.caught||0);
+// stats.row is the longest true row that is over. Before it was kept, the longest run the player was shown.
+export const oldBest=s=>s.stats?.row??Math.max(s.longest||0,0);
+export function closeRow(s,n){if(n>oldBest(s))(s.stats??={}).row=n}
 // The best run of wins so far. Saves from before it was kept begin with the run they are on.
 export const longestStreak=s=>Math.max(s.longest||0,s.streak||0);
 export const keepLongest=s=>{const n=longestStreak(s);if(n)s.longest=n};
 // A lost board keeps what it cost, so paying to go on or a Streak saver can give all of it back.
 export function dropStep(s,b){
+ // Without a board there is no way back, so the row is over at once. Otherwise see endRow in streak.mjs.
+ if(!b)closeRow(s,straightWins(s));
  if(!s.streak)return;
  if(b){b.lostStreak=s.streak;if(s.rewards?.caught)b.lostCaught=s.rewards.caught}
  const n=caughtAt(s.streak);setStreak(s,n,n);

@@ -90,6 +90,12 @@ export function sayOf(s,x,played=null){
  if(!did.length&&spent)return 'Here! This swap would have saved your '+POWERS[was.power]+' for later.';
  return did.length?'Here! '+who+' would have '+list(did.slice(0,2))+'.':'Here! '+who+' '+plain;
 }
+// Some moves are good for what comes after. Then the board shows it: the same pieces that fell in this game would
+// have fallen here. Only if that really did more than what was played, or there is nothing to look at.
+export function followOf(s,x,next){
+ const r=act(s,x);if(!r||share(s,r.state)<=share(s,next)+.005)return null;
+ const t=didText(s,r.state);return 'See? It '+t[0].toLowerCase()+t.slice(1)+'.';
+}
 // The same numbers, said as they are.
 export const triedText=t=>'Out of '+t.n+' tries, yours won '+t.yours+', this '+t.better+'.';
 
@@ -126,11 +132,15 @@ export function createCoach(game,{seed=0x2f6e2b1,line=LINE,probe=PROBE,proof=PRO
   for(const [i,x] of actions.entries()){
    const r=act(states[i],x,{record:true});yield;if(!r)continue;
    for(const f of r.frames)made+=(f.created||[]).filter(j=>f.state?.tiles[j]?.p).length;
-   if(['swap','tool','skill','fold'].includes(x.k))did.push({at:i,share:share(states[i],states[i+1]),say:didText(states[i],states[i+1])});
+   if(['swap','tool','skill','fold'].includes(x.k))did.push({at:i,share:share(states[i],states[i+1]),size:r.frames.reduce((n,f)=>n+(f.kind==='clear'?f.indices.length:0),0),say:didText(states[i],states[i+1])});
   }
   const end=states.at(-1);
   c.count={made,left:end.tiles.filter(t=>t?.p).length,won:end.status==='won'};
-  c.helped=did.filter(x=>x.share>.04).sort((a,b)=>b.share-a.share).slice(0,3).sort((a,b)=>a.at-b.at);yield;
+  // There is always something that went well, if only a big clear.
+  c.helped=did.filter(x=>x.share>0).sort((a,b)=>b.share-a.share).slice(0,3);
+  const big=did.sort((a,b)=>b.size-a.size)[0];
+  if(!c.helped.length&&big?.size)c.helped.push({...big,say:'Cleared '+big.size+' pieces'});
+  c.helped.sort((a,b)=>a.at-b.at);yield;
   // A Payday and Pip's first bonus stage can not be lost, so there is nothing to work out.
   if(end.payday||end.bonus===OPENING){c.sure=true;c.done=true;return}
   // The line, roughly: half the games at every second board. That is enough to know where to look, and the tips
@@ -167,7 +177,9 @@ export function createCoach(game,{seed=0x2f6e2b1,line=LINE,probe=PROBE,proof=PRO
     if(n%20===0&&n>=40&&n<proof&&clear(yours,better,n,3.3))break;
    }
    if(clear(yours,better,n,n===proof?2:3.3)){
-    c.tips.push({at:i,x:best.x,yours,better,n,say:sayOf(states[i],best.x,actions[i])});c.tips.sort((a,b)=>a.at-b.at);
+    const then=followOf(states[i],best.x,states[i+1]);let say=sayOf(states[i],best.x,actions[i]);
+    if(then&&say.includes('worked out'))say=say.replace('Here! This','Watch what happens with this').replace('Here! These','Watch what happens with these').replace(/ worked out.*/,'!');
+    c.tips.push({at:i,x:best.x,yours,better,n,say,then});c.tips.sort((a,b)=>a.at-b.at);
    }
   }
   yield* draw(some,rough,line);if(open.length<=18)yield* draw(open.filter(i=>!some.includes(i)),0,line);

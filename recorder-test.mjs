@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import {makeLevel,legalMoves,extendBoard} from './dist/engine.mjs';
 import {onDuty} from './dist/crew.mjs';
-import {createRecorder,KEY,RECENT,KEPT,records} from './dist/recorder.mjs';
+import {createRecorder,KEY,RECENT,KEPT,records,keyBeside} from './dist/recorder.mjs';
 import {act,replay} from './dist/replay.mjs';
 const disk=(max=Infinity)=>{const m=new Map();return {m,getItem:k=>m.get(k)??null,setItem(k,v){if(v.length>max)throw Error('full');m.set(k,v)},removeItem:k=>m.delete(k)}};
 const copy=x=>JSON.parse(JSON.stringify(x));
@@ -45,9 +45,30 @@ function play(r,level,{mode='journey',stop=99,reopen=null}={}){
  let t=act(s,x).state;while(t.status==='playing'){const m=legalMoves(t)[0],x={k:'swap',a:m.a,b:m.b},n=act(t,x).state;r.note('journey',t,n,x);t=n}
  assert.equal(r.list().length,0);
 }
+// Two people on one phone each have their own list.
+assert.equal(keyBeside('unfolded-save-v1'),KEY);assert.equal(keyBeside('unfolded-save-v1~k3f09xqa'),KEY+'~k3f09xqa');
+{const d=disk(),a=make(d),b=make(d,{key:keyBeside('unfolded-save-v1~k3f09xqa')});play(a,15);assert.equal(a.list().length,1);assert.equal(b.list().length,0);b.clear();assert.equal(make(d).list().length,1)}
 // No room, no storage and rubbish in it never reach the game.
 for(const d of [disk(40),{getItem(){throw Error()},setItem(){throw Error()},removeItem(){throw Error()}}]){const r=make(d);play(r,15);play(r,16);r.clear()}
 for(const text of ['','null','[]','{"games":5}','{"games":[{"id":1}],"drafts":{"journey":{"id":"x"}}}','{"games":[null],"drafts":null}']){const d=disk();d.m.set(KEY,text);const r=make(d);assert.deepEqual(r.list(),[]);play(r,15);assert.equal(r.list().length,1)}
+// A new release. Games written down by 2.9.3, before levels 250 and 1,148 were built anew: each one plays to its
+// own end or says that the level has changed. Nothing in between, and the number of the version alone changes nothing.
+const old=[
+ "g1!2.9.3!L62.0.1!m17!9f5b75!CnDMB5CKCODFCyC0DLCsCkBzBtCjC9BcC2!xel8p3",
+ "g1!2.9.3!L250.0.1!m17!zhiu2f!CnC2CuDIB-CKBoCnB7CDDKDVAyA5BtC5DA!1stnjjo",
+ "g1!2.9.3!L1148.0.1!m13!1es5vk1!BaC6B8AVB-DADNB2AADdCODjCv!2pw158",
+ "g1!2.9.3!L2330.0.1!m20!pgb85h!BUB6CFBrC1CtDYBzBmCtC9DWBsB-DPDWBUBSClBZ!e9fbug",
+ "g1!2.9.3!L4700.0.1!m20!1ly2r89!CjDEDOCFDWC3CXDAB2DMCQB1DjCSBzBjDgDdCbCBC5By!k0x2tj"
+];
+for(const text of old){
+ const d=disk();d.m.set(KEY,JSON.stringify({games:[{id:5,at:5,level:62,mode:'journey',won:false,text}],drafts:{}}));
+ const r=createRecorder({version:'3.0.0',storage:d});assert.equal(r.list().length,1);
+ const x=replay(r.list()[0].text);assert.ok(x.ok||x.why==='changed',text);if(/!L(250|1148)\./.test(text))assert.equal(x.why,'changed');
+}
+{ // A game begun in 2.9.4 and finished in 3.0 is one game.
+ const d=disk(),v=n=>createRecorder({version:n,storage:d,now:()=>++clock}),g=play(v('2.9.4'),90,{reopen:()=>v('3.0.0')});
+ assert.equal(g.r.list().length,1);assert.ok(replay(g.r.list()[0].text).ok);
+}
 // What is not written down.
 const b=makeLevel(5);for(const o of [{lesson:'row'},{testId:'x'},{lab:true},{fromGame:true},{shift:'rush'}])assert.equal(records('journey',{...b,...o}),false);
 assert.equal(records('trial',b),false);assert.ok(records('trial',{...b,pass:'#file/c/5/1/0'}));

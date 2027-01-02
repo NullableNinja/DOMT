@@ -1,8 +1,10 @@
 // What a win gives back, one thing at a time: stars, coins, the week's prize, paper confetti.
 // It plans when each part lands, so that the picture and its sound start together and two sounds
 // never start on top of each other. Everything is already paid and saved before any of this runs.
+import {comma} from './numbers.mjs';
 import {notesOf,AHEAD} from './payoff-sounds.mjs';
 import {shakeOf} from './react.mjs';
+import {showRow} from './streak-show.mjs';
 
 /* ---- Plans, in milliseconds after the sheet appears ---- */
 // A star is in place this long after its animation starts, and a slammed stamp this long. See desk.css.
@@ -28,7 +30,7 @@ export function dartPlan(n,intro,gap){
 
 /* ---- Numbers that count ---- */
 const counting=new WeakMap();
-const fmt=n=>n.toLocaleString('en-US');
+const fmt=comma;
 // Only the newest count on an element goes on. `text` writes the number its own way.
 export function countUp(el,{from=0,to=+el?.dataset.count,at=700,ms=COUNT,text=n=>'+'+fmt(n),done}={}){
  if(!el)return;
@@ -75,7 +77,7 @@ export async function flyGifts({count,intro,gap,wait,stopped,from,to,leave,land}
 export function createPayoff({play,settings,moving,buzz=()=>{}}){
  let last=-1e9,wallet=null;
  // Two parts that fall together make one sound.
- const sound=(kind,k,n)=>{const now=performance.now();if(now-last<50)return false;last=now;play(kind,k,n);return true};
+ const sound=(kind,k,n,paid)=>{const now=performance.now();if(now-last<50)return false;last=now;play(kind,k,n,paid);return true};
  const shake=el=>{
   const k={full:1,gentle:.5,off:0}[shakeOf(settings())];if(!k||!moving()||!el?.animate)return;
   el.animate([0,1,-.6,.3,0].map((v,i)=>({translate:(i%2?1:-1)*v*1.5*k+'px '+v*4*k+'px'})),{duration:230,easing:'ease-out'});
@@ -89,7 +91,7 @@ export function createPayoff({play,settings,moving,buzz=()=>{}}){
  }
  return {
   sting(kind){return sound(kind)},
-  gift(k,n){return sound('gift',k,n)},
+  gift(k,n,paid){return sound('gift',k,n,paid)},
   // A new result sheet with stars. Gives back when its show ends and when the confetti flies,
   // or null for a sheet of another kind.
   sheet(root,{rank=false}={}){
@@ -115,6 +117,8 @@ export function createPayoff({play,settings,moving,buzz=()=>{}}){
    if(up)up.style.animationDelay=p.bar+'ms';
    return p;
   },
+  // Wins in a row come first, big, and then settle into their row. See streak-show.mjs.
+  row(root,plan){return showRow(root,{plan,moving:moving(),sound,play,buzz,during})},
   // A receipt: the sum counts up, then `done`.
   receipt(root,done){
    const el=root.querySelector('.ct-paid [data-count]'),sum=root.querySelectorAll('.po-sum');if(!el)return false;

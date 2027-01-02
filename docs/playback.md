@@ -48,13 +48,13 @@ Seven parts with `!` between them. Only letters, digits and `. - _ ~ !`, so it f
 
 New kinds go at the end. Old numbers never change their meaning.
 
-**Print.** 32 bits over the sorted board without the keepsakes, in base 36. If the first print is different, the level has changed since. If the last one is different, the rules have. Both times `replay()` says `changed`, and the player reads that the game can't be shown any more.
+**Print.** 32 bits over the sorted board without the keepsakes, in base 36. If the first print is different, the level has changed since. If the last one is different, the rules have. The version in the head decides nothing. `recorder-test.mjs` holds games from 2.9.3: those on levels that were built anew since are declined, the others play. Both times `replay()` says `changed`, and the player reads that the game can't be shown any more.
 
 **Boards of friends.** A level from a level designer needs one new letter and a line in `dealt()`, with the level's own code behind it. Everything else stays. The text holds no name and nothing about the player. From somebody else it is untrusted: `replay()` only reads, limits the length and gives back `ok: false` for anything odd.
 
 ## Where games are kept
 
-`localStorage`, key `unfolded-games-v1`: `{games, drafts}`. A draft is a game that is not over. At most 20 recent and 20 kept games, about 10 KB. Not in the save, the save file or the cloud. If there is no room, the recent games go first, then writing stops. Starting over clears it. A game that did not start on this device, or was changed by another tab, is not written down.
+`localStorage`, key `unfolded-games-v1`: `{games, drafts}`. Where several people share a device, `keyBeside()` in `recorder.mjs` takes over whatever stands behind the name of the save, so each has a list of their own. A draft is a game that is not over. At most 20 recent and 20 kept games, about 10 KB. Not in the save, the save file or the cloud. If there is no room, the recent games go first, then writing stops. Starting over clears it. A game that did not start on this device, or was changed by another tab, is not written down.
 
 Not written down: lessons, practice, the test room and the mini stages.
 
@@ -64,10 +64,11 @@ Not written down: lessons, practice, the test room and the mini stages.
 - **A tip** needs more. The moves with the biggest drop after them are looked at, and up to four others are tried. The best one and the played one are then played again up to 120 times each, with pieces nobody has looked at. It stops sooner only when the answer is plain, at more than three times the noise. Pip speaks only when the other move wins at least 13 in 100 more often and the difference is twice the noise. At most three tips.
 - Both moves start from the board before the refill, and the refill is drawn anew. So bad luck is never called a mistake.
 - The sentence names only what the move does before anything new falls in, and only what it does better than the one that was played. The second line gives the numbers as they are.
-- “Moves that helped most” and the power-ups are counted, not guessed.
+- Some moves are good for what comes after. Then Pip says “Watch what happens with this swap!”, plays it once on the board, with the pieces that really would have fallen, and goes back. “See? It hit the boss for 31.” He only says this when it did more than the move that was played. The red button on his note shows any tip again.
+- “Moves that helped most” and the power-ups are counted, not guessed. Nothing that is zero is shown, and there is always at least one move that helped. The line ends at the move after which it stayed under 5 in 100.
 - Paydays and the first bonus stage can't be lost. They have no line and no tips.
 
-The work is done in slices of 12 to 16 ms while the page is idle: a rough line first, then the tips, then the rest of the line. All of it takes 2 to 6 seconds on a fast machine. With the processor slowed down six times, the first tip came after 24 to 34 seconds and all was done after 32 to 49. A tip that comes when its move has gone by lights up the button.
+The work is done in slices of 12 to 16 ms while the page is idle: a rough line first, then the tips, then the rest of the line. All of it takes 2 to 6 seconds on a fast machine. The player itself opens in about half a second. With the processor slowed down four times, the first tip came after 15 seconds, in the middle of the game. Slowed down six times it came after 24 to 34 seconds, often when the game was over. Leaving the player stops the work. A tip that comes when its move has gone by lights up the button.
 
 ## Try from here
 

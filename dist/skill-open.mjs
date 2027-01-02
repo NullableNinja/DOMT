@@ -1,6 +1,7 @@
 // A coworker's skill opens the same way for everyone: a torn strip of paper in their own color sweeps
 // over the board with their picture and the name of the skill, their bar runs empty, and then it happens.
 import {skillOf} from './crew.mjs';
+import {mateOf} from './boss-order.mjs';
 import {bounds} from './pieces.mjs';
 export const OPENING=200;
 // The color each coworker is made of, deep enough for light letters. The list goes by their number in office.mjs.
@@ -13,7 +14,7 @@ const SLIP='<svg viewBox="0 0 400 58" preserveAspectRatio="none" aria-hidden="tr
 // board from there, so the marked row stays in sight.
 export function skillStrip(b,art,at=0,dye=''){
  const {top,bottom}=bounds(b),low=Math.floor(at/b.n)<(top+bottom+1)/2;
- return '<span class="so-wrap" aria-hidden="true"><span class="so-strip'+(low?' low':'')+'" style="--so:'+paperOf(b.partner)+(dye?';--so-dye:'+dye:'')+'">'+SLIP+'<span class="so-face">'+art+'</span><b>'+skillOf(b).name+'</b></span></span>';
+ return '<span class="so-wrap" aria-hidden="true"><span class="so-strip'+(low?' low':'')+'" style="--so:'+paperOf(mateOf(b))+(dye?';--so-dye:'+dye:'')+'">'+SLIP+'<span class="so-face">'+art+'</span><b>'+skillOf(b).name+'</b></span></span>';
 }
 // The bar empties as the skill leaves, not once everything has landed.
 export function drain(button,b){

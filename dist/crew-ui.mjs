@@ -1,22 +1,23 @@
 // How a coworker's skill looks: the button beside the board, its card, its aim and the one letter
 // that tells earlier players what changed. The rules are in crew.mjs.
 import {COMP,officeStatus} from './office.mjs';
-import {HELP,skillOf,spent,ready,aimless} from './crew.mjs';
+import {HELP,skillOf,spent,ready,aimless,fillsIn} from './crew.mjs';
+import {mateOf} from './boss-order.mjs';
 import {skillCells,move} from './engine.mjs';
 import {hintBoard,isMarked,markProgress} from './rulebook.mjs';
 import {isOpen} from './schedule.mjs';
 import {gem} from './art.mjs';
 
 export function mateButton(b,{art,active}){
- const k=skillOf(b),mate=COMP[b.partner||0],have=Math.min(k.cost,b.charge||0),full=ready(b),used=spent(b);
+ const k=skillOf(b),mate=COMP[mateOf(b)],have=Math.min(k.cost,b.charge||0),full=ready(b),used=spent(b);
  const state=used?'used, back next level':full?'ready':have+' of '+k.cost+' pieces';
  return '<button class="dk-mate'+(full?' full':'')+(used?' sk-used':'')+(active?' active':'')+'" data-action="skill" aria-label="'+mate.name+' · '+k.name+' · '+state+' · '+k.text+'">'+art+
   '<span><b>'+(full?k.name+' ready!':k.name)+'</b>'+(used?'<small class="sk-done">Used. Back next level.</small>':'<span class="dk-gauge"><i style="transform:scaleX('+have/k.cost+')"></i></span>')+'</span></button>';
 }
 // Tapping the coworker while the skill is not ready.
 export function skillCard(b,art){
- const k=skillOf(b),mate=COMP[b.partner||0],have=b.charge||0;
- return '<div class="tb-card sk-card"><div class="tb-portrait">'+art+'</div><small>'+mate.name+'</small><h2>'+k.name+'</h2><p class="tb-perk">'+k.text+(k.when?' '+k.when:'')+'</p>'+
+ const k=skillOf(b),mate=COMP[mateOf(b)],have=b.charge||0;
+ return '<div class="tb-card sk-card"><div class="tb-portrait">'+art+'</div><small>'+(fillsIn(b)||mate.name)+'</small><h2>'+k.name+'</h2><p class="tb-perk">'+k.text+(k.when?' '+k.when:'')+'</p>'+
   (spent(b)?'<p class="tb-foot">Used on this level. Ready to charge again on the next one.</p>':
    '<div class="dk-gauge"><i style="transform:scaleX('+Math.min(1,have/k.cost)+')"></i></div><p class="tb-foot">'+have+' of '+k.cost+' pieces cleared. '+(k.once?'Works once per level and takes 1 move.':'Fills again after each use on this level.')+'</p>')+
   '<button class="tb-go" data-action="close">Back to the level</button></div>';

@@ -1,6 +1,7 @@
 // Scenes keep familiar rules fresh. Each is a name, one line, a few known rules and a way to lay them out.
 // The id in a save comes from the name, so add scenes freely but never rename one that has shipped.
-import {terrain} from './arrivals.mjs';
+import {readScenes,recipeRow} from './scene-rows.mjs';
+import {onVolume} from './volumes.mjs';
 const rows=`
 Loose Leaves | Collect the marked pieces. Nothing is in the way today. |
 Slow Monday | No obstacles. Just sort the pieces. |
@@ -104,17 +105,18 @@ The Whole Office | Everybody came to work today. | | show
 Grand Opening | A bit of everything you know. | | show
 Staff Meeting | All the old faces in one room. | | show
 Class Photo | You have met everyone here before. | | show
-`.trim().split('\n').map(r=>r.split('|').map(x=>x.trim()));
-export const sceneId=name=>'s-'+name.toLowerCase().replace(/[^a-z]+/g,'-');
-// {id, name, line, rules, pattern}
-export const scenes=rows.map(([name,line,list='',pattern=''])=>({id:sceneId(name),name,line,rules:list.split(' ').filter(Boolean),pattern}));
-export const sceneRecipes=scenes.map(({id,name,line,rules,pattern})=>{
- const land=rules.find(r=>terrain[r]);
- return [id,name,line,['full-sheet','folio','corner-cut','postcard'],rules.filter(r=>!terrain[r]),land?terrain[land]:rules.length||pattern==='show'?'obstacles':'collect',24,4];
-});
+`;
+export {sceneId} from './scene-rows.mjs';
+// {id, name, line, rules, pattern}. Volume 2 brings more of them, in later-scenes.mjs.
+export const scenes=readScenes(rows);
+export const sceneRecipes=scenes.map(recipeRow);
+// The drawings of volume 2 come with it, and so does the one who knows where each of their pieces goes.
+let drawn=null;
+onVolume(v=>{if(v.rules?.drawn)drawn=v.rules.drawn});
 
 // Where a pattern wants its obstacles. Bigger is better. The engine adds a little chance on top.
-export function arrange(pattern,r,c,n){
+export function arrange(pattern,r,c,n,type){
+ if(pattern.startsWith('b-'))return drawn(pattern,r,c,type);
  const m=(n-1)/2,y=Math.abs(r-m),x=Math.abs(c-m),far=Math.max(x,y);
  switch(pattern){
   case 'wall':return -3*y;
