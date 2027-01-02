@@ -2,9 +2,21 @@
 export const paths=["air.webp","album.mjs","app.mjs","art.mjs","audio.mjs","audio/celebrate.mp3","audio/flutter.mp3","audio/guardian.mp3","audio/ink.mp3","audio/meadow.mp3","audio/overtime.mp3","audio/plink.mp3","audio/pop.mp3","audio/shuffle.mp3","audio/sky.mp3","audio/snap.mp3","audio/snow.mp3","audio/stamp.mp3","audio/tap.mp3","audio/tear.mp3","audio/turn.mp3","ball.mjs","band.mjs","benefits-budgets.mjs","benefits-levels.mjs","benefits-story.mjs","benefits-ui.mjs","benefits.css","benefits.mjs","benefits.webp","board-pieces.webp","bonus-early.mjs","bonus.mjs","book.mjs","bookmark.css","bookmark.mjs","boss-abacus-portraits.webp","boss-abacus.webp","boss-art.css","boss-art.mjs","boss-auditor-portraits.webp","boss-auditor.webp","boss-boximus-portraits.webp","boss-boximus.webp","boss-byte-portraits.webp","boss-byte.webp","boss-ceo-portraits.webp","boss-ceo.webp","boss-dusty-portraits.webp","boss-dusty.webp","boss-emberfold-portraits.webp","boss-emberfold.webp","boss-hoot-portraits.webp","boss-hoot.webp","boss-karen-portraits.webp","boss-karen.webp","boss-memo-portraits.webp","boss-memo.webp","boss-nibble-portraits.webp","boss-nibble.webp","boss-pearl-portraits.webp","boss-pearl.webp","boss-pep-portraits.webp","boss-pep.webp","boss-redline-portraits.webp","boss-redline.webp","boss-sheets.mjs","boss-shredder-portraits.webp","boss-shredder.webp","boss-sock-portraits.webp","boss-sock.webp","boss-stampede-portraits.webp","boss-stampede.webp","boss-stapleton-portraits.webp","boss-stapleton.webp","boss-talk.mjs","boss-ticket-portraits.webp","boss-ticket.webp","bring-ui.mjs","bring.css","bring.mjs","caseladder.mjs","caseshape.mjs","caseweek-story.mjs","caseweek-ui.mjs","caseweek.css","caseweek.mjs","cashart.mjs","catalog.mjs","choreography.css","clockart.mjs","cloud.mjs","cocoa-ui.mjs","cocoa.css","cocoa.mjs","coins.mjs","collect.mjs","confetti-cannon.webp","counter.css","counter.mjs","creatures.webp","crew-ui.mjs","crew.css","crew.mjs","crisp.css","curriculum-budgets.mjs","curriculum.mjs","dark.css","daygoals-ui.mjs","daygoals.css","daygoals.mjs","desk.css","desk.mjs","domt.svg","drills.mjs","edges.css","effects.mjs","elemental-pieces.webp","endless-budgets.mjs","engine.mjs","errata.webp","events-ui.mjs","events.css","events.mjs","fasteners.mjs","feel.css","flat.mjs","fold-art.mjs","folds.css","folds.mjs","folio-icons.css","folio-icons.webp","folio.mjs","fonts-license.txt","fun-budgets.mjs","fun-file.mjs","futures.mjs","game-peel.mjs","game-plane.mjs","game-stamp.mjs","gems.mjs","goals.css","grandstander.woff2","guide.mjs","helpers.mjs","home.mjs","hq.mjs","icon-192.png","icon-512.png","index.html","install.css","install.mjs","intros.mjs","keepsakes.mjs","kinetic.css","labels.mjs","ladder.css","ladder.mjs","last-stamp.mjs","level-catalog.mjs","level-sheets.mjs","long-file.mjs","looks.mjs","loss-tip.mjs","lostart.mjs","mail-budgets.mjs","mail-levels.mjs","mail-scenes.mjs","mail-story.mjs","mailroom.mjs","manifest.webmanifest","map-art.mjs","map-view.mjs","map.css","map.mjs","marks.css","marks.mjs","materials-a.mjs","materials-b.mjs","materials.mjs","meadow.webp","minigames.mjs","monthly.mjs","next-line.mjs","night-shift.webp","nunito.woff2","objectives.mjs","office.css","office.mjs","offices.webp","online.mjs","orders.mjs","outline.mjs","overtime.css","overtime.mjs","pace.mjs","pages.mjs","paper-life.mjs","pass-link.mjs","pass.css","pass.mjs","path.css","pay.css","payday.mjs","perks.css","pet-art.mjs","pet-sheets.mjs","pet-story.mjs","petlets-parts.webp","petlets.webp","pets-ui.mjs","pets.css","pets.mjs","phone-preview.html","piece-sheet.mjs","pieces.css","pieces.mjs","pins.mjs","pip-stories.webp","pip-volumes.webp","places.css","places.mjs","points.css","points.mjs","portable.mjs","powers.webp","press-bonus.mjs","press-budgets.mjs","press-levels.mjs","press-redline.mjs","press-scenes.mjs","press-story.mjs","pressroom.mjs","progress.mjs","punch.css","punch.mjs","puzzle-pieces.webp","react.css","react.mjs","recap.css","recap.mjs","recolour.mjs","records.css","records.mjs","redline-story.mjs","redline.css","redline.webp","reference-pieces.css","refusal.mjs","release.css","renovate.css","renovate.mjs","repairs.mjs","results.css","retired.mjs","rewards.css","rival.css","rival.mjs","roadmap.mjs","rulebook.mjs","safekeep.mjs","schedule.css","schedule.mjs","sheets.css","sheets.mjs","shifts.mjs","shop.css","shopfront.mjs","side-stage.css","side-stage.mjs","sound-picker.mjs","sound.css","soundpacks.mjs","spare-show.mjs","spend.mjs","staff-b.webp","staff.webp","staffbenefits.css","staffbenefits.mjs","staffroom.mjs","start.css","stops.mjs","story.css","style.css","synth.mjs","tabs.css","tags.mjs","tally.mjs","teasers.mjs","testroom.mjs","theater.css","theater.mjs","toasts.mjs","today-card.mjs","today-file.mjs","today-table.mjs","today.css","tough.mjs","training.mjs","transfer.mjs","treasures.mjs","wares.mjs","weekend.css","weekend.mjs","world.mjs","worlds.webp"];
 export const extras=["map-001.webp","map-002.webp","map-003.webp","map-004.webp","map-005.webp","map-006.webp","map-007.webp","map-008.webp","map-009.webp","map-010.webp","map-011.webp","map-012.webp","map-013.webp","map-014.webp","map-015.webp","map-016.webp","map-017.webp","map-018.webp","map-019.webp","map-020.webp","map-021.webp","map-022.webp","map-023.webp","map-024.webp","map-025.webp","map-026.webp","map-027.webp","map-028.webp","map-029.webp","map-030.webp","pet-crumple-parts.webp","pet-crumple.webp","pet-glimmer-parts.webp","pet-glimmer.webp","pet-greg-parts.webp","pet-greg.webp","pet-inkling-parts.webp","pet-inkling.webp","pet-mochi-parts.webp","pet-mochi.webp","pet-ninethirty-parts.webp","pet-ninethirty.webp","pet-quire-parts.webp","pet-quire.webp","pet-snippet-parts.webp","pet-snippet.webp","pet-tack-parts.webp","pet-tack.webp","pet-thunderclip-parts.webp","pet-thunderclip.webp","pet-tome-parts.webp","pet-tome.webp","pet-vellum-parts.webp","pet-vellum.webp"];
 const here=import.meta.url,scope=new URL('./',here).href,prefix='domt-'+scope+'-',cacheID=prefix+'29bad70fa49f3d';
+// Nothing here may wait for ever. A browser can lose a cache that was being written when its tab closed:
+// every call on that cache then stays silent, in every tab, until the browser restarts.
+const within=(ms,job)=>{let t;return Promise.race([job,new Promise((_,no)=>{t=setTimeout(()=>no(new Error('no answer')),ms)})]).finally(()=>clearTimeout(t))};
+const QUICK=6000,SLOW=120000;
+// One file at a time, and none once the tab is closing: a cache is lost when a tab goes away in the
+// middle of a write. The body is a blob, which the browser holds itself, so most writes outlive the tab.
+const writer=cache=>{
+ let last=Promise.resolve(),leaving=false;
+ globalThis.addEventListener?.('pagehide',()=>{leaving=true});globalThis.addEventListener?.('pageshow',()=>{leaving=false});
+ return (url,body,init)=>last=last.catch(()=>{}).then(()=>{if(leaving)throw new Error('leaving');return cache.put(url,new Response(body,init))});
+};
 // Saves every file that is not in the cache yet. Stopping halfway is fine, the next visit goes on from there.
-async function stage(update){
- const cache=await caches.open(cacheID);
+async function stage(update,save=null){
+ const cache=await within(QUICK,caches.open(cacheID));
+ save??=writer(cache);
  const pending=paths.slice();
  let n=0,failed='';
  // In the page the player comes first: every new file waits for a spare moment, but never longer than a
@@ -13,15 +25,22 @@ async function stage(update){
  async function some(){
   while(pending.length){
    const path=pending.shift(),url=scope+path;
-   if(!await cache.match(url)){
+   if(!await within(QUICK,cache.match(url))){
     await spare();
     for(let i=0;i<2;i++){
+     let body,init;
      try{
-      const response=await fetch(url,{cache:'reload',priority:'low'});
+      const response=await within(SLOW,fetch(url,{cache:'reload',priority:'low'}));
       if(!response.ok||response.status===206)throw new Error('HTTP '+response.status);
-      await cache.put(url,response);
-      break;
+      // The file has to be here in full before it goes into the cache. A half-written one is how a cache gets lost.
+      body=await within(SLOW,response.blob());init={status:response.status,headers:[...response.headers]};
      }catch(e){
+      if(i)failed=path+' ('+(e.name==='Error'?e.message:e.name)+')';
+      continue;
+     }
+     try{await within(QUICK*3,save(url,body,init));break}
+     catch(e){
+      if(e.message==='no answer')throw e;
       if(i)failed=path+' ('+(e.name==='Error'?e.message:e.name)+')';
      }
     }
@@ -32,24 +51,52 @@ async function stage(update){
  await Promise.all(Array.from({length:5},some));
  return failed;
 }
-// Three hundred files pass through whoever saves them, so a helper outside the page does it and the
-// game never notices. null means there is no such helper here, or it broke off.
+// Fetching three hundred files is what the game would notice, so a helper outside the page does that.
+// Writing stays with the page: a helper that is ended in the middle of a write is how a cache gets lost.
+// null means there is no such helper here, it broke off or it fell silent.
 const helper=update=>new Promise(done=>{
- let worker;const end=x=>{worker?.terminate();done(x)};
+ let worker,watch;
+ const end=x=>{clearTimeout(watch);worker?.terminate();done(x)};
+ const news=()=>{clearTimeout(watch);watch=setTimeout(end,10000,null)};
+ const save=caches.open(cacheID).then(writer);
  try{worker=new Worker(here,{type:'module',name:'save-offline'})}catch{return end(null)}
- worker.onmessage=({data})=>'n' in data?update(data.n,paths.length):end(data.failed);
- worker.onerror=worker.onmessageerror=()=>end(null);
+ worker.onmessage=async({data})=>{
+  news();
+  if('n' in data)update(data.n,paths.length);else if('failed' in data)end(data.failed);
+  else if(data.url)try{await (await save)(data.url,data.body,data.init);worker.postMessage({url:data.url})}
+   catch(e){worker.postMessage({url:data.url,error:e.name})}
+ };
+ worker.onerror=worker.onmessageerror=()=>end(null);news();
 });
-if(globalThis.DedicatedWorkerGlobalScope&&globalThis.name==='save-offline')
- stage(n=>postMessage({n})).then(failed=>postMessage({failed}),()=>postMessage({failed:null}));
+if(globalThis.DedicatedWorkerGlobalScope&&globalThis.name==='save-offline'){
+ const waiting=new Map();
+ onmessage=({data})=>{const [ok,no]=waiting.get(data.url)||[];waiting.delete(data.url);data.error?no?.(Object.assign(new Error(data.error),{name:data.error})):ok?.()};
+ const save=(url,body,init)=>new Promise((ok,no)=>{waiting.set(url,[ok,no]);postMessage({url,body,init})});
+ // A large file on a slow line is not silence.
+ setInterval(()=>postMessage({alive:true}),3000);
+ stage(n=>postMessage({n}),save).then(failed=>postMessage({failed}),()=>postMessage({failed:null}));
+}
+// Is the cache answering? Anything but silence counts as yes.
+const answers=()=>within(QUICK,caches.open(cacheID).then(c=>c.match(here))).then(()=>true,e=>e.message!=='no answer');
+// Does a worker own this game? Then its cache may be all there is to play from offline. No answer means hands off.
+const owned=()=>within(QUICK,navigator.serviceWorker.getRegistration(scope)).then(r=>!!(r?.active||r?.waiting||r?.installing),()=>true);
+// A lost cache cannot be read or mended, but it can be thrown away, and a new one of the same name works.
+// One tab at a time, and each looks again when it is its turn: the tab before it may have put a new one there.
+async function replaceLost(){
+ if(await answers())return;
+ const replace=async()=>{if(!await answers()&&!await owned())await within(QUICK,caches.delete(cacheID)).catch(()=>{})};
+ await within(QUICK*6,navigator.locks?navigator.locks.request(prefix+'replace',replace):replace()).catch(()=>{});
+}
 export async function prepare(update){
- // Reclaim abandoned partial downloads only if no worker owns this game.
- const existing=await navigator.serviceWorker.getRegistration(scope);
- if(!existing?.active&&!existing?.waiting&&!existing?.installing){
-  for(const key of await caches.keys()){
-   if(key.startsWith(prefix)&&key!==cacheID)await caches.delete(key);
-  }
+ if(!await owned()){
+  // Reclaim abandoned partial downloads only if no worker owns this game.
+  await within(QUICK,(async()=>{
+   for(const key of await caches.keys())if(key.startsWith(prefix)&&key!==cacheID)await caches.delete(key);
+  })()).catch(()=>{});
+  await replaceLost();
  }
  const failed=globalThis.Worker?await helper(update):null;
- return failed??await stage(update);
+ if(failed!==null)return failed;
+ await replaceLost();
+ return stage(update);
 }
