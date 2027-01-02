@@ -16,6 +16,8 @@
 
 Results are within three or four points, 800 to 1,200 careers each.
 
-**What changed after this.** Level 152 got two more moves (15 to 17) and 248 one (12 to 13). The table shows both as they were before. Tried out with 500 careers each, first tries went from 62% to 70% and from 68% to 73%, for the weakest player from 43% to 53% and from 56% to 61%.
+**Kinder in 2.9.3.** Level 152 got two more moves (15 to 17) and 248 one (12 to 13). First tries went from 62% to 73% and from 68% to 74%, for the weakest player from 43% to 51% and from 56% to 60%.
 
-**Tough files and twins (2.9.3).** A Tough file should be harder than the ordinary levels of its world. 59 and 129 were not, so they lost moves: 19 to 17 and 14 to 13. Two more off 129 would leave a player without powers below 50%. Full careers give the weaker player 78% and 81%, the weakest 60% and 62%. 43 was colors and tape like 42 and 44, and is now tape and two parcels. 48 asked for the same two colors as 46, and now wants one color and two parcels. They play at 90% and 88% for the weaker player.
+**Tough files and twins (2.9.3).** A Tough file should be harder than the ordinary levels of its world. 59 and 129 were not, so they lost moves: 19 to 17 and 14 to 13. Two more off 129 would leave a player without powers below 50%. Full careers give the weaker player 77% and 82%, the weakest 61% and 63%. 43 was colors and tape like 42 and 44, and is now tape and two parcels. 48 asked for the same two colors as 46, and now wants one color and two parcels. They play at 89% and 88% for the weaker player.
+
+The table shows the levels as they are in 2.9.3.
