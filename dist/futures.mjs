@@ -22,7 +22,9 @@ export const concepts=[
  {id:'tunnel',level:4751,name:'Tunnel',tip:'Clear a dark space to look there. The number says how many steps away the lost thing is.'},
  {id:'sluice',level:5001,name:'Sluice',tip:'Every space you clear becomes a channel. Dig from the water drop to the wheel, one space beside the next.'},
  {id:'pulp',level:5251,name:'Pulp',tip:'Push a lump and it rolls until something stops it. Lumps that touch stick together. Press three into a sheet.'},
- {id:'rejects',level:5501,name:'Rejects',tip:'Match four or more to approve a red-marked piece. A power works too. A match of three sends it back to the top.'}
+ {id:'rejects',level:5501,name:'Rejects',tip:'Match four or more to approve a red-marked piece. A power works too. A match of three sends it back to the top.'},
+ {id:'tracing',level:6001,name:'Tracing paper',tip:'Make a match. Then make the same shape again with your next match, in any color.'},
+ {id:'behind',level:6501,name:'A page behind',tip:'Scribble walks over the spaces of your last match. Match beside a note, then make one more move and he picks it up.'}
 ];
 
 const layouts={
@@ -47,7 +49,9 @@ const mail={
  tunnel:{rows:['123200','413351','522040','521413','332025','345155'],start:[19,20],total:2,concept:{id:'tunnel',spots:[7,8,9,10,13,14,15,16,19,20,21,22,25,26,27,28],clue:Array(16).fill(0),hide:27}},
  sluice:{rows:['345101','140105','203351','440413','242533','304205'],start:[7,13],total:2,concept:{id:'sluice',spots:[13],dug:[],wheel:22,reach:3}},
  pulp:{rows:['543504','440515','p25p03','034255','3p00p3','342324'],start:[12,18],total:2,concept:{id:'pulp',spots:[],hold:4,need:3,sent:4}},
- rejects:{rows:['432423','243015','425321','151551','253210','110323'],start:[14,20],total:3,red:[14,27],concept:{id:'rejects',spots:[],hold:2,sent:2}}
+ rejects:{rows:['432423','243015','425321','151551','253210','110323'],start:[14,20],total:3,red:[14,27],concept:{id:'rejects',spots:[],hold:2,sent:2}},
+ tracing:{rows:['123402','430312','351551','431001','043214','512523'],start:[2,8],total:2,concept:{id:'tracing',spots:[],page:'rc',filed:[false,false],draft:-1,more:[]}},
+ behind:{rows:['033150','410532','41n315','240n21','012404','432554'],start:[19,25],total:2,concept:{id:'behind',spots:[],hold:2,sent:2}}
 };
 const swipe=a=>({a,b:a+6});
 export function futureBoard(id){
@@ -55,7 +59,7 @@ export function futureBoard(id){
  if(!spec)throw RangeError('Unknown concept');
  const post=mail[id],{rows,spots,route}=post||layouts[id];
  const s=makeLevel(3,8,{recipe:'first',shape:'pocket',boss:false});
- s.tiles=[...rows.join('')].map(c=>c==='p'?{c:-1,p:null,cargo:true,pulp:1}:{c:Number(c),p:null});
+ s.tiles=[...rows.join('')].map(c=>c==='p'?{c:-1,p:null,cargo:true,pulp:1}:c==='n'?{c:-1,p:null,cargo:true,note:true}:{c:Number(c),p:null});
  for(const i of post?.red||[])s.tiles[i].red=true;
  return Object.assign(s,{custom:true,level:spec.level,demoTip:spec.tip,demoMove:post?{a:post.start[0],b:post.start[1]}:swipe(route[0]),
   rng:3271498806,initialMoves:8,moves:8,partner:0,charge:0,uses:0,

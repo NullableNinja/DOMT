@@ -66,6 +66,7 @@ import {paydayIntro,paydayReceipt,shopContent} from './counter.mjs';
 import {concepts,afterConceptMove,conceptHint,conceptStatus,conceptMarks,conceptLabel} from './futures.mjs';
 import {isMarked,markWindow,markSpoken,markIcon,markStrip} from './rulebook.mjs';
 import {lumpArt} from './millroom.mjs';
+import {noteArt,playWalk} from './draftroom.mjs';
 import {planView} from './roadmap.mjs';
 import {trials,tests,newTrial,filterTrials,testRoom,rows,foldingBoard} from './testroom.mjs';
 import {orderFor,assignments,trackOrder} from './orders.mjs';
@@ -1068,7 +1069,7 @@ function coach(s){
 }
 const GRAVITY_ICON={down:'↓',up:'↑',left:'←',right:'→'};
 function sprite(i,cls=''){return '<span class="tile-art '+cls+'" style="--sx:'+((i%4)*100/3)+'%;--sy:'+Math.floor(i/4)*50+'%" aria-hidden="true"></span>'}
-const pieceArt=t=>t.pulp?lumpArt(t.pulp):t.cargo?sprite(11,'cargo-art'):gem(t.c,t.p);
+const pieceArt=t=>t.pulp?lumpArt(t.pulp):t.note?noteArt():t.cargo?sprite(11,'cargo-art'):gem(t.c,t.p);
 function terrainName(s){return s.bonus?'Bonus · After level '+(s.bonus*10+5):s.shift==='jam'?'Paper Jam':s.shift==='perfect'?'Clear the seals':scenarioName(s)}
 function featureLabel(s){
  if(s.shift==='jam')return 'Printer advances in '+(3-s.turn%3);
@@ -1103,6 +1104,7 @@ function renderMeta(s){
 }
 // The marked middle of the real board, so the lesson looks like what comes next.
 function fastenerArt(s){
+ if(s.concept.id==='tracing')return '<span class="dk-mini-wrap">'+markStrip(s)+'</span>';
  return '<span class="dk-mini-wrap"><span class="dk-mini-board">'+(isMarked(s)?markWindow(s):[30,31,32,39,40,41,48,49,50]).map(i=>'<span class="dk-mini cell">'+(s.tiles[i]?'<span class="piece">'+pieceArt(s.tiles[i])+'</span>':'')+conceptMarks(s,i)+'</span>').join('')+'</span></span>';
 }
 let lastGoalArt=null;
@@ -1401,7 +1403,7 @@ function renderBoard(s,frame=null){
  paintCells(board,s.mask.map((ok,i)=>{
   let t=s.tiles[i],o=s.obstacles[i],solid=isSolid(s,i),f=falling.get(i),closed=!ok&&s.fold&&!s.fold.opened&&s.fold.cells.includes(i);
   let seam=(s.seams||[]).filter(e=>e.hp>0&&e.a===i),portal=(s.portals||[]).map((p,k)=>p.from===i?{kind:'in',k}:p.to===i?{kind:'out',k}:null).find(Boolean),ci=(s.current||[]).indexOf(i),flow=ci>=0,exit=(s.exits||[]).includes(i),restored=s.patches?.[i];
-  let label=closed?'Folded hidden pocket':solid?OBSTACLES[o.type].name:t?(t.pulp?'Lump of pulp':t.cargo?'Delivery parcel':t.p?POWERS[t.p]:COLORS[t.c]):'Empty';
+  let label=closed?'Folded hidden pocket':solid?OBSTACLES[o.type].name:t?(t.pulp?'Lump of pulp':t.note?'Note':t.cargo?'Delivery parcel':t.p?POWERS[t.p]:COLORS[t.c]):'Empty';
   const gold=t?.gilded&&(save.mode==='trial'||isOpen(save,'gold'));
   if(gold)label='Golden Paper · '+label;
   if(t?.coin)label+=', carries a coin';
@@ -1482,7 +1484,7 @@ function tap(i){if(busy||state().status!=='playing')return;if(booster==='look'){
   return;
  }
  if(s.tiles[i]?.p){attempt(i,i);return}
- if(s.tiles[i]?.cargo&&!s.tiles[i].pulp){toast('Clear spaces below the parcel to deliver it.');return}
+ if(s.tiles[i]?.cargo&&!s.tiles[i].pulp){toast(s.tiles[i].note?'Only Scribble picks up notes. Match beside it.':'Clear spaces below the parcel to deliver it.');return}
  sound('ui');
  selected=selected===i?null:i;hints=[];renderBoard(s);coach(s)}
 function comboText(label){if(!bossMotion()){toast(label);return}let overlay=$('overlay');if(overlay)overlay.innerHTML='<span class="combo-text">'+label+'</span>'}
@@ -1612,6 +1614,7 @@ async function attempt(a,b,tool=null){
     if(frame.events?.some(e=>e.type==='unfold'))await sleep(480);continue
    }
    if(frame.kind==='mechanic'&&frame.events?.some(e=>e.type==='current'))await animateCurrent(frame.events.find(e=>e.type==='current').indices);
+   const walk=frame.events?.find(e=>e.type==='walk');if(walk)await playWalk(frame.state,walk.indices,$('board'),bossMotion(),sound);
    renderBoard(frame.state,frame);renderHUD(frame.state);show();if(done)await goalDone(done);showTerrainEvents(frame.events);
    if(frame.kind==='fall')await sleep(frame.events?.length?420:frame.created?.length?350:175);
    if(frame.kind==='mechanic'){
@@ -1655,6 +1658,7 @@ function showTerrainEvents(events=[]){
  let e=events.find(e=>e.type==='mail')||events.find(e=>['phase','unfold','delivery','wind','restore','portal','press','spread','seam','cache','cargo'].includes(e.type));
  if(events.some(e=>e.type==='sentback')){comboText('Sent back!');sound('turn')}
  if(events.some(e=>e.type==='merge'))sound('match',2);
+ if(events.some(e=>['draft','page'].includes(e.type)))sound('turn');
  if(!e)return;
  toast(e.detail);if(e.type==='phase'){comboText('Phase two!');sound('attack')}
  if(e.type==='unfold'){comboText('Unfolded!');sound('unfold')}

@@ -6,6 +6,8 @@ import {openMarks} from './dist/boss-aim.mjs';
 import {isPress,wantedType,walk,litSpaces} from './dist/pressroom.mjs';
 import {isTrain} from './dist/nighttrain.mjs';
 import {trainValue} from './train-policy.mjs';
+import {isDraft} from './dist/draftroom.mjs';
+import {draftValue} from './draft-policy.mjs';
 import {isMill,digging,lumps,rollPath} from './dist/millroom.mjs';
 function visibleMatch(s,i,color,omit,hits){
  const {n,tiles:t}=s;
@@ -32,7 +34,7 @@ function readBoard(s,blocks=false){
  for(let j=0;j<mask.length;j++){
   const tile=tiles[j],o=obs[j];
   if(tile?.p){value[j]+=2}
-  if(tile?.cargo)for(let i=j+n;mask[i];i+=n)value[i]+=3.7;
+  if(tile?.cargo&&!tile.note)for(let i=j+n;mask[i];i+=n)value[i]+=3.7;
   if(!o)continue;
   if(o.type==='colorlock'||o.type==='receipt')color[o.color]+=.85;
   const v=o.type==='permit'?10:o.type==='flap'?8:o.goal?4.4:1;
@@ -57,7 +59,7 @@ function readBoard(s,blocks=false){
    value[i]-=12;
    for(let j=i+2*n;mask[j];j+=n)value[j]+=5;
   });
- }else if(s.concept&&!isPress(s)&&!isTrain(s)&&!isMill(s)){
+ }else if(s.concept&&!isPress(s)&&!isTrain(s)&&!isMill(s)&&!isDraft(s)){
   const {id,spots,inks}=s.concept,done=s.goals[0].done;
   const targets=id==="pin"?spots.slice(done%2?3:1,done%2?5:3):id==="ticket"?[spots[done]]:spots;
   for(const spot of targets)value[spot]+=id==="blot"&&inks.includes(tiles[spot]?.c)?3:14;
@@ -134,7 +136,7 @@ function millValue(s,hits,powered,colorAt,m){
 function valueOf(s,m,b,view){
  const {a,b:j}=m,{n,tiles:t}=s,p=t[a].p,q=t[j].p;
  const {value:v,close,color,gx}=b;
- const press=isPress(s)?(hits,type,at)=>pressValue(s,hits,type,at):isTrain(s)?(hits,type,at)=>trainValue(s,hits,type,m,at,view):isMill(s)&&view!=='blind'?(hits,type,at)=>millValue(s,hits,type===2,at,m):()=>0;
+ const press=isPress(s)?(hits,type,at)=>pressValue(s,hits,type,at):isTrain(s)?(hits,type,at)=>trainValue(s,hits,type,m,at,view):isDraft(s)?(hits,type,at)=>draftValue(s,[...hits],type===2,at,m,view):isMill(s)&&view!=='blind'?(hits,type,at)=>millValue(s,hits,type===2,at,m):()=>0;
  if(p&&q&&a!==j)return (p==='prism'||q==='prism'?55:32)+(s.concept?.id==='plate'||isMill(s)?0:press([],2));
  if(p||q){
   const at=p?j:a,kind=p||q;

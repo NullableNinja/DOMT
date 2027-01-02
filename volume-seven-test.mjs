@@ -1,0 +1,168 @@
+// First Drafts: two rules, 1,000 cases and the gate that keeps them closed until every case has
+// a move budget. Run with node volume-seven-test.mjs. FAST=1 plays every seventh case.
+import './drafts-preview.mjs';
+import assert from 'node:assert/strict';
+import {CAMPAIGN,CAMPAIGN_LENGTH,SHAPES,NEW_LAYOUTS,onLongFile} from './dist/level-catalog.mjs';
+import {move,suggest,makeLevel,shuffleBoard,legalMoves,findMatches,bookFolds,skillCells,isSolid} from './dist/engine.mjs';
+import {draftRules,shapes,shapesIn,shapesAhead,tracePlan,onPage,notes,reached,walkOrder} from './dist/draftroom.mjs';
+import {ruleBook,markAims,ruleMarks,markSpoken,markStatus,markWindow,markStrip,markNudge,validMarks} from './dist/rulebook.mjs';
+import {draftPlans} from './dist/draft-budgets.mjs';
+import {castOf} from './dist/arrivals.mjs';
+import {futureBoard,conceptHint,conceptStatus,afterConceptMove} from './dist/futures.mjs';
+import {describeGoals,scenarioName} from './dist/objectives.mjs';
+import {init,prepBoard} from './dist/progress.mjs';
+import {readSave,encodeSave} from './dist/transfer.mjs';
+const ids=Object.keys(draftRules),key=x=>JSON.stringify(x);
+assert.deepEqual(ids,['tracing','behind']);
+function play(s,a,b,options){
+ const before=key(s),r=move(s,a,b,options);
+ assert.ok(r.valid,'Move '+a+' to '+b);
+ assert.equal(key(s),before,'Mutated the previous board');
+ if(r.frames.at(-1)?.state){assert.deepEqual(r.frames.at(-1).state.concept,r.state.concept);assert.deepEqual(r.frames.at(-1).state.goals,r.state.goals)}
+ assert.ok(validMarks(r.state),'Broken marks at '+s.level+': '+key(r.state.concept));
+ return r;
+}
+const swaps=s=>legalMoves(s).filter(m=>m.a!==m.b);
+const own=(id,n=99)=>CAMPAIGN.flatMap((c,k)=>k>=6000&&c.fastener===id?[k+1]:[]).slice(0,n);
+const deal=level=>{const s=makeLevel(level);s.moves=s.initialMoves=70;return s};
+
+/* Each drill teaches its rule and ends in a win. */
+for(const [id,level] of [['tracing',6001],['behind',6501]]){
+ let s=futureBoard(id);
+ assert.equal(s.level,level);assert.ok(validMarks(s));assert.equal(s.goals[0].done,0);assert.ok(!findMatches(s).length);
+ while(s.status==='playing'){
+  assert.ok(s.turn<6&&s.demoMove,id);assert.deepEqual(conceptHint(s),s.demoMove);
+  const {a,b}=s.demoMove,r=play(s,a,b);
+  delete r.state.demoMove;afterConceptMove(s,r.state,r.frames);s=r.state;
+ }
+ assert.equal(s.status,'won');assert.match(conceptStatus(s),/!$/);assert.equal(markSpoken(s),'');assert.equal(markNudge(s),'');
+}
+
+/* Shapes: what the swap makes is what the page counts. Nothing else. */
+{
+ const at=(list,n=5)=>[...shapesIn(n,list.map(([y,x])=>y*n+x),()=>0)].sort().join('');
+ assert.equal(at([[0,0],[0,1],[0,2]]),'r');assert.equal(at([[0,0],[1,0],[2,0]]),'c');assert.equal(at([[1,1],[1,2],[2,1],[2,2]]),'s');
+ assert.equal(at([[0,0],[0,1],[0,2],[0,3]]),'Rr');assert.equal(at([[0,1],[1,1],[2,1],[3,1]]),'Cc');assert.equal(at(shapes.o.cells),'cor');
+ assert.equal(at([[0,3],[0,4],[1,0]]),'','A row stops at the edge of the sheet');
+ for(const {cells,name} of Object.values(shapes)){assert.ok(name);assert.ok(cells.length>2&&cells.length<6)}
+ const c=(page,filed,draft)=>({page,filed,draft});
+ assert.deepEqual(tracePlan(c('rcs',[false,false,false],-1),new Set('r')),{draft:0});
+ assert.deepEqual(tracePlan(c('rcs',[false,false,false],0),new Set('r')),{file:0});
+ assert.deepEqual(tracePlan(c('rcs',[true,false,false],-1),new Set('r')),{},'Each shape counts once');
+ assert.deepEqual(tracePlan(c('rc*o',[false,false,false],0),new Set('rco')),{file:0},'A bigger match covers the small draft');
+ assert.deepEqual(tracePlan(c('rc*o',[false,false,false],-1),new Set('rco')),{file:2},'Pip’s needs one copy');
+}
+{
+ let drafted=0,filed=0,lost=0,kept=0,powers=0,pages=0,ahead=0;
+ for(const level of own('tracing',26)){
+  let s=deal(level),first=key([s.concept.page,s.concept.more]);
+  assert.equal(first,key([makeLevel(level).concept.page,makeLevel(level).concept.more]),'The same pages every time');
+  for(const p of [s.concept.page,...s.concept.more]){
+   const page=onPage(p),own=page.filter(x=>!x.pip).map(x=>x.k).join('');
+   assert.ok(page.length<=4&&!(page.length===4&&!page[3].pip)&&own.length<4,'A page asks for too much: '+p);
+   assert.ok(!(p.includes('R')&&p.includes('C')),'Two long shapes on one page');
+   assert.ok(!own.includes('o'),'Nobody has to make a corner twice');
+   if(level<6251)assert.ok(!p.includes('*'),'Pip is early at '+level);
+  }
+  while(s.status==='playing'){
+   for(const m of swaps(s)){
+    const plain=!s.tiles[m.a].p&&!s.tiles[m.b].p,r=play(s,m.a,m.b),c=s.concept,n=r.state.concept,up=r.state.goals[0].done-s.goals[0].done;
+    if(!plain){assert.ok(!up&&n.draft===c.draft,'A power touched the draft at '+level);powers++;continue}
+    assert.ok(up===0||up===1);
+    // One swap never makes a shape the hint could not see coming.
+    const t=structuredClone(s.tiles);[t[m.a],t[m.b]]=[t[m.b],t[m.a]];
+    const made=new Set(findMatches({...s,tiles:t}).flatMap(g=>[...shapesIn(s.n,g.cells,i=>t[i].c)]));
+    const seen=shapesAhead(s);for(const k of made)assert.ok(seen.has(k),k+' was hidden at '+level);ahead+=made.size;
+    if(up){filed++;assert.equal(n.draft,-1)}else if(n.draft>=0&&n.draft!==c.draft)drafted++;else if(c.draft>=0&&n.draft<0)lost++;
+    if(c.draft>=0&&made.has(onPage(c.page)[c.draft].k))assert.equal(up,1,'The same shape again has to count at '+level);
+    if(n.page!==c.page||n.more.length<c.more.length)pages++;
+   }
+   // Tools never rub a draft out.
+   if(s.concept.draft>=0){
+    const i=s.tiles.findIndex((x,k)=>x&&!x.p&&!x.cargo&&!s.obstacles[k]);
+    for(const tool of ['cut','cross','square','near','planes','paint']){const r=move(s,i,i,{booster:tool});if(r.valid&&r.state.goals[0].done===s.goals[0].done){assert.equal(r.state.concept.draft,s.concept.draft,tool+' rubbed out a draft');kept++}}
+    if(!s.obstacles.some(Boolean))assert.equal(play(s,i,i,{booster:'mend'}).state.goals[0].done,s.goals[0].done+1,'Mending finishes the draft');
+    const mixed=shuffleBoard(s);if(mixed.valid)assert.deepEqual(mixed.state.concept,s.concept,'A shuffle lost the draft');
+    for(const [a,b] of bookFolds(s).slice(0,4)){const r=play(s,a,b,{book:true});assert.ok(r.state.concept.draft>=0||r.state.goals[0].done>s.goals[0].done,'A fold lost the draft')}
+   }
+   const m=suggest(s);s=play(s,m.a,m.b).state;
+  }
+  assert.equal(s.status,'won','Hints finish '+level);
+ }
+ assert.ok(drafted>300&&filed>200&&lost>50&&kept>100&&powers>50&&pages>10&&ahead>1000,[drafted,filed,lost,kept,powers,pages,ahead].join());
+}
+console.log('Tracing paper: drafts, copies, powers, tools, shuffles and hints.');
+
+/* A page behind: he goes where the board said he would, and nowhere else. */
+{
+ let walks=0,caught=0,stepped=0,beside=0,carried=0;
+ const near=(s,list)=>{const all=new Set(list);for(const i of list)for(const j of [i-s.n,i+s.n,i%s.n?i-1:-1,i%s.n<s.n-1?i+1:-1])if(j>=0&&j<s.mask.length)all.add(j);return all};
+ for(const level of own('behind',20)){
+  let s=deal(level);
+  assert.deepEqual(s.concept.spots,[],'No trail before the first move');
+  assert.equal(notes(s).length,Math.min(s.concept.hold,s.goals[0].total));
+  while(s.status==='playing'){
+   for(const m of swaps(s)){
+    const plain=!s.tiles[m.a].p&&!s.tiles[m.b].p,r=play(s,m.a,m.b),walk=r.frames.findIndex(f=>f.events?.some(e=>e.type==='walk'));
+    const up=r.state.goals[0].done-s.goals[0].done;
+    if(walk<0){assert.equal(up,0,'A note left without him at '+level);continue}
+    walks++;caught+=up;
+    const said=s.concept.spots,before=r.frames[walk].state,clear=r.frames.slice(walk).find(f=>f.kind==='clear');
+    // The board showed this path before the player moved.
+    assert.deepEqual(r.frames[walk].events.find(e=>e.type==='walk').indices,said);
+    const got=notes(before).filter(i=>near(s,said).has(i));
+    assert.equal(Math.min(got.length,s.goals[0].total-s.goals[0].done),up);
+    // He lifts plain pieces on his path and the notes beside it. Powers and blockers stay.
+    for(const i of clear.indices)assert.ok((said.includes(i)&&!before.tiles[i].p&&!before.obstacles[i])||before.tiles[i].note&&near(s,said).has(i),'He took something at '+level+' '+i);
+    for(const i of said)if(before.tiles[i]?.p){stepped++;assert.ok(!clear.indices.includes(i),'He took a power')}
+    for(const i of said)if(before.obstacles[i]&&!isSolid(before,i))beside++;
+    if(up===0&&reached(s).length)carried++;
+    if(r.state.status==='playing')assert.ok(r.state.concept.spots.length<=10&&(!plain||r.state.concept.spots.length));
+   }
+   const i=notes(s)[0];
+   if(i!=null&&!s.obstacles[i])assert.equal(play(s,i,i,{booster:'cut'}).state.goals[0].done,s.goals[0].done+1,'Scissors reach a note');
+   if(i!=null&&!s.obstacles.some(Boolean)){const r=play(s,i,i,{booster:'mend'});assert.equal(r.state.goals[0].done-s.goals[0].done,Math.min(2,notes(s).length));assert.ok(skillCells(s,'mend',i).length<=2)}
+   const m=suggest(s);s=play(s,m.a,m.b).state;
+  }
+  assert.equal(s.status,'won','Hints finish '+level);assert.equal(notes(s).length>=0,true);
+ }
+ assert.ok(walks>300&&caught>200&&stepped>5&&carried>10,[walks,caught,stepped,beside,carried].join());
+ assert.deepEqual(walkOrder(9,[0,1,2,11,20]),[0,1,2,11,20]);assert.deepEqual(walkOrder(9,[]),[]);
+}
+console.log('A page behind: the trail is a promise, powers stay, and only he picks up notes.');
+
+/* Every case in the plan can be dealt and saved, and stays inside its cast. */
+assert.equal(CAMPAIGN_LENGTH,7000);assert.equal(draftPlans.length,1000);assert.equal(new Set(SHAPES.map(s=>s.id)).size,SHAPES.length);
+assert.ok(!onLongFile(6001)&&!onLongFile(7000)&&onLongFile(7001));
+const mix=c=>[c.recipe,c.shape,c.extra].join('/'),seen=new Set(CAMPAIGN.slice(0,6000).filter(c=>!c.filed).map(mix));
+for(let k=6000;k<7000;k++){assert.ok(!seen.has(mix(CAMPAIGN[k])),'A sheet, job and extra come back at '+(k+1));seen.add(mix(CAMPAIGN[k]))}
+for(let k=6000;k<7000;k+=10)for(const f of ['shape','recipe'])assert.equal(new Set(CAMPAIGN.slice(k,k+10).map(c=>c[f])).size,10,'Repeated '+f+' at '+(k+1));
+const profile=init({highest:1,stars:{},mode:'journey',coins:0,boosts:{cut:0,cross:0,prism:0},equipped:0,settings:{theme:'dark',musicVolume:40,soundVolume:72}});
+let wins=0,measured=0;
+for(let level=6001;level<=7000;level++){
+ const plan=CAMPAIGN[level-1],slot=(level-1)%10,s=makeLevel(level),cast=castOf(level),tuned=!draftPlans[level-6001].endsWith(' -');measured+=tuned;
+ const kinds=new Set(s.obstacles.filter(Boolean).map(o=>o.type)),isNew=ids.includes(plan.fastener);
+ const load=kinds.size+[s.gravity.rotates,s.portals.length,s.current.length,s.seams.length,s.patches,s.fold,s.concept,s.cargoStarts.length].filter(Boolean).length;
+ assert.ok(load<=(level%50===0?4:3),'Too many rules at '+level);assert.ok(s.goals.length<=3);assert.equal(s.boss!==null,slot===9);
+ if(slot!==9)for(const k of kinds)assert.ok(cast.includes(k),k+' is not in the cast at '+level);
+ if(level%50===1)assert.equal(plan.shape,NEW_LAYOUTS[level]);
+ if(isNew){
+  assert.ok(level>=(plan.fastener==='tracing'?6001:6501),'Early rule at '+level);
+  assert.ok(validMarks(s));assert.equal(scenarioName(s),ruleBook[plan.fastener].name);
+  for(const i of markAims(s))assert.ok(s.mask[i]);
+  assert.doesNotMatch(s.tiles.map((_,i)=>ruleMarks(s,i)).join('')+markStrip(s)+markStatus(s)+markSpoken(s)+markNudge(s)+describeGoals(s)[0].detail,/NaN|undefined/);
+  assert.ok(markWindow(s).every(i=>i>=0&&i<s.n*s.n));
+  // The draft and the trail come back from a save exactly as they were.
+  let b=s;for(let k=0;k<2;k++){const m=suggest(b);b=move(b,m.a,m.b).state}
+  if(b.status==='playing'){
+   profile.highest=level;profile.streak=0;profile.journey=prepBoard(profile,{...b,partner:0,uses:0});
+   const back=(await readSave(new Blob([encodeSave(profile)]))).journey;
+   assert.deepEqual(back.concept,b.concept);assert.deepEqual(suggest(back),suggest(b));
+   for(const spoil of [c=>{c.sent=-1;c.draft=9},c=>{c.spots=[81]},c=>{c.extra=1}]){const bad=structuredClone(b);spoil(bad.concept);assert.ok(!validMarks(bad),'A broken '+plan.fastener+' board was accepted')}
+  }
+ }
+ if(!tuned||process.env.FAST&&level%7)continue;
+ let b=s;while(b.status==='playing'){const m=suggest(b);b=move(b,m.a,m.b,{record:false}).state}
+ assert.equal(b.status,'won','Hints lose '+level);wins++;
+}
+console.log('1,000 cases dealt inside their casts. '+measured+' measured, '+wins+' won by hints.');

@@ -133,9 +133,10 @@ function board(b,mode){
   }
   assert((t!==null)===(b.mask[i]&&!isSolid(b,i)));
   if(t!==null){
-   shape(t,'c p cargo gilded coin clue pulp red');flags(t,'cargo');
+   shape(t,'c p cargo gilded coin clue pulp red note');flags(t,'cargo');
    // Lumps and red marks belong to the Mill, which checks them itself.
    if('pulp' in t||'red' in t)assert(!('pulp' in t&&'red' in t)&&b.concept?.id===('red' in t?'rejects':'pulp'));
+   if('note' in t)assert(b.concept?.id==='behind'&&!('pulp' in t||'red' in t));
    if('gilded' in t)assert((mode==='journey'||mode==='replay')&&t.gilded===true&&!t.cargo&&!t.p);
    if('coin' in t)assert((mode==='journey'||mode==='replay')&&t.coin===true&&!t.cargo);
    if('clue' in t)assert((mode==='journey'||mode==='replay')&&t.clue===true&&!t.cargo);
@@ -176,7 +177,7 @@ function board(b,mode){
   assert(b.boss===null&&b.level>=1001&&b.level<=10000&&b.goals.length===1&&b.goals[0].kind==='concept');
   // Later volumes bring older rules back on their seventh cases, and the long file's varied
   // goals use the mail rules. Only the volumes' own rules stop where the last volume ends.
-  if(isMarked(b))assert(b.level>ruleStart(b)&&(!isLate(b)||b.level<=6000)&&validMarks(b));
+  if(isMarked(b))assert(b.level>ruleStart(b)&&(!isLate(b)||b.level<=7000)&&validMarks(b));
   else{
    shape(c,'id spots inks single');oneOf(c.id,['clips','ticket','blot','pin']);bool(c.single);
    array(c.spots,5);c.spots.forEach(i=>{cell(i);assert(b.mask[i])});

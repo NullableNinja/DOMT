@@ -5,6 +5,7 @@ import {conceptRules as posted,mailRules,isMail,attachMail,startMail,swapMail,hi
 import * as press from './pressroom.mjs';
 import {trainBook} from './nighttrain.mjs';
 import {millBook,isMill,rollPath,slidesPulp} from './millroom.mjs';
+import {draftBook,isDraft} from './draftroom.mjs';
 const {pressRules}=press;
 // `after` is the last level before the volume, where its rules may first appear.
 const volumes=[
@@ -12,7 +13,8 @@ const volumes=[
   strip:press.pressStrip,aims:press.pressAims,progress:press.pressProgress,noun:press.pressNoun,text:press.pressText,status:press.pressStatus,spoken:press.pressSpoken,nudge:press.pressNudge,
   marks:press.pressMarks,icon:press.pressIcon,window:press.pressWindow,valid:press.validPress},
  trainBook,
- millBook
+ millBook,
+ draftBook
 ];
 const owner=id=>volumes.find(v=>Object.hasOwn(v.rules,id)),bookOf=s=>s?.concept&&owner(s.concept.id);
 export const conceptRules=Object.assign({},posted,...volumes.map(v=>v.rules));
@@ -21,11 +23,12 @@ export const isMarked=s=>isMail(s)||!!bookOf(s);
 export const isLate=s=>!!bookOf(s);
 // The first level that may carry this rule on a saved board.
 export const ruleStart=s=>bookOf(s)?.after??2000;
-export {isMill,rollPath};
+export {isMill,rollPath,isDraft};
 export const attachMarks=(s,id,tier,size)=>(owner(id)?.attach||attachMail)(s,id,tier,size);
 export const settleMarks=s=>bookOf(s)?.settle?.(s);
 // `b` is the space a power is fired from, and `tool` is true for anything that is not a move.
-export const startMarks=(s,a,b,tool)=>bookOf(s)?bookOf(s).start(s,a,b,tool):startMail(s);
+// `skill` names the tool or the coworker’s skill.
+export const startMarks=(s,a,b,tool,skill)=>bookOf(s)?bookOf(s).start(s,a,b,tool,skill):startMail(s);
 export const swapMarks=(s,a,b)=>isMail(s)&&swapMail(s,a,b);
 // Pieces a clear must leave alone, or null. Lost letters and rejects ask for it.
 export const hitMarks=(s,set,direct,chain)=>{const kept=(bookOf(s)?.hit||hitMail)(s,set,direct,chain);return isMail(s)||kept instanceof Set?kept:null};

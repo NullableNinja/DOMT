@@ -374,6 +374,8 @@ html[data-theme] .toast{box-shadow:0 4px 0 #cdb787,0 0 0 var(--ink-w) var(--ink-
 .cell:has(>.mill.spring)::before{box-shadow:inset 0 0 0 2px #8fdcff}
 .cell .concept-mark.mill.wheel{box-shadow:0 0 0 1px #3a1b20,inset 0 0 0 1px #3a1b20}
 .cell .concept-mark.mill.reject{box-shadow:0 0 0 1px #fff4d5,inset 0 0 0 1px #fff4d5}
+.cell .concept-mark.draft.steps{box-shadow:0 0 0 1px #3a1b20,inset 0 0 0 1px #3a1b2080}
+.draft.steps .punch-tab{box-shadow:none}
 .cell>.aimed{box-shadow:0 0 0 2px #ffd23f,0 0 14px 3px #ffd23f99,inset 0 0 12px #ffd23f80}
 .aim-drop{box-shadow:0 0 0 1px #2a1422}
 .aim-strip{box-shadow:0 0 0 1px #2a1422,0 3px 3px #1a0c1a80}

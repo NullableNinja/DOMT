@@ -1,5 +1,5 @@
 import {attachFastener,hitFastener} from './fasteners.mjs';
-import {isMarked,ruleBook,attachMarks,settleMarks,startMarks,swapMarks,hitMarks,riders,landMarks,advanceMarks,stampMarks,workMarks,slidesIn,isMill,rollPath,markAims,markProgress,hintBoard} from './rulebook.mjs';
+import {isMarked,ruleBook,attachMarks,settleMarks,startMarks,swapMarks,hitMarks,riders,landMarks,advanceMarks,stampMarks,workMarks,slidesIn,isMill,isDraft,rollPath,markAims,markProgress,hintBoard} from './rulebook.mjs';
 // Pure deterministic puzzle engine. Browser-independent.
 import {bossPlan,setList} from './curriculum.mjs';
 import {arrange} from './scenes.mjs';
@@ -914,6 +914,7 @@ function printPages(s,frames,encore){
  // The last frame is what the player sees next, so it carries the new count.
  const shown=frames?.at(-1)?.state?.concept;
  if(shown?.want!==undefined)shown.want=s.concept.want;
+ if(shown&&isDraft(s)){shown.spots=[...s.concept.spots];if(s.concept.sent)shown.sent=s.concept.sent}
 }
 // The Mill’s own work, once everything has landed: water reaches a wheel, or two
 // lumps that touch become one and leave a gap to fill.
@@ -1076,7 +1077,8 @@ export function skillCells(s,kind,i){
  if(kind==='lines')return [...new Set([...line(s,i,'row'),...line(s,i,'col')])];
  if(kind==='near'){const c=s.tiles[i]?.c;return c>=0?area(s,i,2).filter(j=>s.tiles[j]?.c===c):[]}
  // Reject boards have no blockers, so there it approves two red pieces, which is worth about the same.
- if(kind==='mend'){const all=s.obstacles.flatMap((o,j)=>o?[j]:[]);return all.length||s.concept?.id!=='rejects'?all:s.tiles.flatMap((t,j)=>t?.red?[j]:[]).slice(0,2)}
+ // First Drafts has the same: he fetches two notes, or finishes the shape you are tracing.
+ if(kind==='mend'){const all=s.obstacles.flatMap((o,j)=>o?[j]:[]),id=s.concept?.id;return all.length||!['rejects','tracing','behind'].includes(id)?all:id==='tracing'?[i]:s.tiles.flatMap((t,j)=>t?.red||t?.note?[j]:[]).slice(0,2)}
  if(kind==='paint')return plainTile(s,i)?[i,...neighbors(s,i).filter(j=>plainTile(s,j))]:[];
  // A rejected piece waits for its match, so it never turns into a power.
  if(kind==='pair'){const fit=j=>plainTile(s,j)&&!s.tiles[j].red;return fit(i)?[i,...neighbors(s,i).filter(fit).slice(-1)]:[]}
@@ -1121,10 +1123,10 @@ export function move(input,a,b,{record=true,booster=null,book=false,measure=fals
  let s=inPlace?input:clone(input),frames=record||measure?[]:null;
  if(measure)frames.eventsOnly=true;
  if(s.status!=='playing'||!s.mask[a]||(!s.tiles[a]&&!booster&&!book)||
-    (booster==='cut'&&s.tiles[a]?.cargo&&!s.obstacles[a])||(booster==='prism'&&(!s.tiles[a]||s.tiles[a].c<0))||
+    (booster==='cut'&&s.tiles[a]?.cargo&&!s.tiles[a].note&&!s.obstacles[a])||(booster==='prism'&&(!s.tiles[a]||s.tiles[a].c<0))||
     (booster==='cut'&&s.concept?.id==='letters'&&s.concept.spots.some((i,k)=>i===a&&!s.concept.home[k])))return invalid();
  s.events=[];s.changedHazards=[];let set=[],creations=[],pow=false,slid=false,skip=new Set(),initialFX=[];
- if(isMarked(s))startMarks(s,a,b??a,!!(booster||book));
+ if(isMarked(s))startMarks(s,a,b??a,!!(booster||book),booster);
  else if(s.concept)s.concept.single=false;
  if(book){
   s.foldUsed=true;s.foldKind=kind;delete s.opening;

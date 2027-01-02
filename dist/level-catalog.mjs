@@ -12,6 +12,8 @@ import {trainReady} from './train-budgets.mjs';
 import {trainCutouts,drawTrain} from './train-levels.mjs';
 import {millReady} from './mill-budgets.mjs';
 import {millCutouts,drawMill} from './mill-levels.mjs';
+import {draftsReady} from './draft-budgets.mjs';
+import {draftCutouts,drawDrafts} from './draft-levels.mjs';
 // Layouts are original authored cut-paper silhouettes. Procedural recipes populate them.
 const make=(id,name,rows,description)=>({id,name,n:rows.length,rows,mask:rows.join('').split('').map(x=>x==='1'),description});
 export const SHAPES=[
@@ -139,6 +141,7 @@ SHAPES.push(...[...cutouts,...mailCutouts].map(row=>dieCut(...row)));
 if(pressReady)SHAPES.push(...pressCutouts.map(row=>dieCut(...row)));
 if(trainReady)SHAPES.push(...trainCutouts.map(row=>dieCut(...row)));
 if(millReady)SHAPES.push(...millCutouts.map(row=>dieCut(...row)));
+if(draftsReady)SHAPES.push(...draftCutouts.map(row=>dieCut(...row)));
 // The long file's own cutouts stay out of the numbered catalog above.
 const LONG_BASE=SHAPES.slice(0,120);
 export const LONG_SHAPES=silhouettes.map(row=>dieCut(...row));
@@ -227,6 +230,8 @@ if(trainReady)RECIPES.push(...[['nightrun','Night run'],['rehearsal','Dry run'],
  recipe(id,name,'Help Pip get the train through the night.',['sleeping-car'],[],'collect',24,0)));
 if(millReady)RECIPES.push(...[['millrun','Mill run'],['firstdip','First dip'],['seconddip','Second dip'],['watermark','Watermark']].map(([id,name])=>
  recipe(id,name,'Help Pip get the wheel turning.',['water-wheel'],[],'collect',24,0)));
+if(draftsReady)RECIPES.push(...[['firsttry','First try'],['warmup','Warm-up'],['secondtry','Second try'],['faircopy','Fair copy']].map(([id,name])=>
+ recipe(id,name,'Help Pip look through the drawers.',['lighthouse'],[],'collect',24,0)));
 RECIPES.push(...[...soloRecipes,...sceneRecipes].map(row=>recipe(...row)));
 // Color orders only appear on the long file's own sheets, so the board lab leaves them out.
 export const RECIPE_BY_ID=Object.fromEntries([...RECIPES,...orderRecipes.map(([id,name,rule])=>recipe(id,name,rule,['full-sheet'],[],'collect',24,0))].map(o=>[o.id,o]));
@@ -545,7 +550,7 @@ if(ready){
 }
 // Tuned cases past the campaign. Variants and Overtime keep the older procedural stream.
 export const longPage=longPlanner([...LONG_BASE,...LONG_SHAPES],RECIPE_BY_ID,page);
-if(!ready)drawMill(CAMPAIGN,NEW_LAYOUTS,SHAPES,longPage);
+if(!ready){drawMill(CAMPAIGN,NEW_LAYOUTS,SHAPES,longPage);drawDrafts(CAMPAIGN,NEW_LAYOUTS,SHAPES,longPage)}
 export const CAMPAIGN_LENGTH=CAMPAIGN.length;
 // True where the long file deals: past the campaign, or in a gap one volume left open.
 export const onLongFile=level=>level>CAMPAIGN_LENGTH||!!CAMPAIGN[level-1]?.filed;

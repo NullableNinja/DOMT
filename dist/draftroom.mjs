@@ -1,0 +1,340 @@
+// First Drafts, cases 6,001–7,000. Two rules about doing a thing twice: you trace your own
+// last match, and somebody else walks over it. Same hooks as the Mill. Notes are marked on
+// the tiles themselves, so they ride along with every drop.
+export const draftRules={
+ tracing:{name:'Tracing paper',text:'Trace every shape',tip:'Make a match, then make the same shape again with your next match. Each shape counts once. A power can go in between.'},
+ behind:{name:'A page behind',text:'Pick up every note',tip:'After each move, Scribble walks over the spaces of your match before that. He picks up notes on his way or right beside it.'}
+};
+export const isDraft=s=>!!s?.concept&&Object.hasOwn(draftRules,s.concept.id);
+const left=s=>s.goals[0].total-s.goals[0].done;
+const note=(s,indices,detail)=>s.events.push({type:'mail',indices,detail});
+const plural=(n,word)=>n+' '+word+(n===1?'':'s');
+const row=(n,i)=>Math.floor(i/n);
+const beside=(n,i)=>[i-n,i+n,i%n?i-1:-1,i%n<n-1?i+1:-1].filter(j=>j>=0&&j<n*n);
+const gap=(n,a,b)=>Math.abs(a%n-b%n)+Math.abs(row(n,a)-row(n,b));
+// The same draw every time for the same board, without touching the refill stream.
+function dice(s,salt){
+ let x=Math.imul(s.level*67+s.variant*11+s.turn*139+s.goals[0].done*983+salt*19+3,2654435761)>>>0;
+ x=Math.imul(x^(x>>>15),0x45d9f3b)>>>0;
+ return ((x^(x>>>16))>>>0)/4294967296;
+}
+const pickFrom=(s,list,salt)=>list[Math.floor(dice(s,salt)*list.length)];
+// What the move in progress is doing. It is set by `startDrafts` and never saved.
+let now={at:[],tool:false,skill:null,cells:[],walking:false,next:null};
+
+/* ---- Tracing paper ---- */
+// Each shape has one letter: where its squares go, its name, and how hard it is to find.
+export const shapes={
+ r:{cells:[[0,0],[0,1],[0,2]],name:'row of three'},
+ c:{cells:[[0,0],[1,0],[2,0]],name:'column of three'},
+ s:{cells:[[0,0],[0,1],[1,0],[1,1]],name:'square'},
+ C:{cells:[[0,0],[1,0],[2,0],[3,0]],name:'column of four'},
+ R:{cells:[[0,0],[0,1],[0,2],[0,3]],name:'row of four'},
+ o:{cells:[[0,0],[1,0],[2,0],[2,1],[2,2]],name:'corner'}
+};
+const hard='rcsCRo';
+// A page is its letters. A star in front means that Pip already drew that one.
+export const onPage=page=>[...page.matchAll(/(\*?)([rcsCRo])/g)].map(([,star,k])=>({k,pip:!!star}));
+// Every shape that fits inside a match of these spaces. A long row covers a short one, so a
+// bigger match is never worse than the small one it holds.
+export function shapesIn(n,cells,colorAt){
+ const all=new Set(cells),found=new Set();
+ const run=(i,step)=>{
+  const c=colorAt(i),ok=j=>all.has(j)&&colorAt(j)===c&&(step>1||row(n,j)===row(n,i));
+  let size=1;
+  for(let j=i-step;ok(j);j-=step)size++;
+  for(let j=i+step;ok(j);j+=step)size++;
+  return size;
+ };
+ for(const i of all){
+  const h=run(i,1),v=run(i,n),c=colorAt(i);
+  if(h>2)found.add('r');if(h>3)found.add('R');
+  if(v>2)found.add('c');if(v>3)found.add('C');
+  if(h>2&&v>2)found.add('o');
+  if(i%n<n-1&&[i+1,i+n,i+n+1].every(j=>all.has(j)&&colorAt(j)===c))found.add('s');
+ }
+ return found;
+}
+const stuck=new Set(['glue','staple','frost','tape','lanyard']);
+// Shapes that one swap could make on this board. Enough for a hint to plan the copy.
+export function shapesAhead(s){
+ const {n,tiles:t}=s,found=new Set(),fit=i=>t[i]&&t[i].c>=0&&!t[i].p&&!t[i].cargo&&!stuck.has(s.obstacles[i]?.type);
+ const seam=(a,b)=>s.seams?.some(e=>e.hp>0&&(e.a===a&&e.b===b||e.a===b&&e.b===a));
+ for(let i=0;i<t.length;i++)if(fit(i))for(const j of [i%n<n-1?i+1:-1,i+n]){
+  if(j<0||j>=t.length||!fit(j)||t[i].c===t[j].c||seam(i,j))continue;
+  const at=k=>k===i?t[j].c:k===j?t[i].c:t[k]&&t[k].p!=='prism'?t[k].c:-1;
+  for(const k of [i,j]){
+   const c=at(k),x=k%n,eq=m=>m>=0&&m<t.length&&at(m)===c;
+   let a=0,b=0,u=0,d=0;
+   while(a<x&&eq(k-a-1))a++;while(x+b<n-1&&eq(k+b+1))b++;
+   while(eq(k-(u+1)*n))u++;while(eq(k+(d+1)*n))d++;
+   const h=a+b+1,v=u+d+1;
+   if(h>2)found.add('r');if(h>3)found.add('R');if(v>2)found.add('c');if(v>3)found.add('C');if(h>2&&v>2)found.add('o');
+   if((a&&u&&eq(k-n-1))||(a&&d&&eq(k+n-1))||(b&&u&&eq(k-n+1))||(b&&d&&eq(k+n+1)))found.add('s');
+  }
+ }
+ return found;
+}
+// What a match of these shapes does to the page: {file:k}, {draft:k} or nothing.
+export function tracePlan(c,found){
+ const page=onPage(c.page),open=page.flatMap((p,k)=>!c.filed[k]&&found.has(p.k)?[k]:[]);
+ if(c.draft>=0&&found.has(page[c.draft].k))return {file:c.draft};
+ const by=k=>hard.indexOf(page[k].k),best=list=>list.sort((a,b)=>by(b)-by(a))[0];
+ const pips=open.filter(k=>page[k].pip),own=open.filter(k=>!page[k].pip);
+ return pips.length?{file:best(pips)}:own.length?{draft:best(own)}:{};
+}
+function fileShape(s,k,cells){
+ const c=s.concept,g=s.goals[0];
+ c.filed[k]=true;c.draft=-1;g.done++;
+ note(s,cells,g.done===g.total?'Every shape traced!':c.filed.every(Boolean)?'Page full!':'A perfect copy!');
+}
+function trace(s,cells){
+ const c=s.concept,t=s.tiles,found=shapesIn(s.n,cells,i=>t[i]?.p==='prism'?-1:t[i]?.c??-1);
+ const {file,draft}=tracePlan(c,found);
+ if(file>=0)return fileShape(s,file,cells);
+ // A tool or a fold may help, but it never rubs out a draft.
+ if(now.tool&&c.draft>=0)return;
+ c.draft=draft??-1;
+ if(draft>=0)s.events.push({type:'draft',indices:cells,detail:'Now the same again'});
+}
+
+/* ---- A page behind ---- */
+export const notes=s=>s.tiles.flatMap((t,i)=>t?.note?[i]:[]);
+const wide=(s,list)=>{const all=new Set(list);for(const i of list)for(const j of beside(s.n,i))if(s.mask[j])all.add(j);return all};
+// Notes he reaches from these spaces.
+export const reached=(s,path=s.concept.spots)=>{const near=wide(s,path);return notes(s).filter(i=>near.has(i))};
+// He has short legs. After a big tool he keeps to the spaces nearest the notes.
+const LEGS=10;
+function shorten(s,path){
+ const on=notes(s),far=i=>Math.min(99,...on.map(j=>gap(s.n,i,j)));
+ return [...new Set(path)].filter(i=>s.mask[i]).sort((a,b)=>far(a)-far(b)||a-b).slice(0,LEGS).sort((a,b)=>a-b);
+}
+// He steps over powers and anything that is stuck down. Those belong to the player.
+const loose=(s,i)=>s.tiles[i]&&!s.tiles[i].p&&!s.tiles[i].cargo&&!s.obstacles[i];
+function supply(s,cells){
+ const c=s.concept,on=notes(s),want=Math.min(c.hold,left(s)),path=wide(s,now.next||c.spots),n=s.n;
+ for(let k=on.length;k<want;k++){
+  const free=cells?cells.filter(i=>!s.tiles[i]):s.tiles.flatMap((t,i)=>loose(s,i)&&!t.red&&!t.coin&&!t.clue&&!t.gilded&&row(n,i)>0&&row(n,i)<n-3?[i]:[]);
+  const room=i=>Math.min(3,...on.map(j=>gap(n,i,j)))-(path.has(i)?2:0),most=Math.max(...free.map(room));
+  if(!free.length||most<1)return;
+  const i=pickFrom(s,free.filter(i=>room(i)===most),k+c.sent);
+  s.tiles[i]={c:-1,p:null,cargo:true,note:true};
+  c.sent++;on.push(i);
+ }
+}
+
+/* ---- Setting the page ---- */
+// Pages for each tier. Three shapes at most, except for a rare fourth that Pip has drawn.
+// A corner or a long line is easy to make once and very hard to make twice running (one game
+// in ten took over 80 moves), so those belong to Pip. The long column in tier 3 is the exception.
+const books=[
+ ['rc'],
+ ['rcs','rc'],
+ ['rcs','rs','cs'],
+ ['rcs','rcC','rs'],
+ ['rcs*o','rcs','rc*R']
+];
+// From case 6,251 on, one shape of every page is already there. Tier 10 opens with the first two.
+const gifts=['rc*s','rc*R','rs*o','rc*o','cs*C'];
+// `tier` runs from 0 on the teaching board to 4 late in the volume. `size` counts pages, or notes.
+// Ten more on the tier means that Pip has been there first.
+export function attachDrafts(s,id,tier=0,size=0){
+ if(id==='tracing'){
+  const list=tier>=10?gifts.slice(0,tier-10+2):books[tier],from=tier>=10&&size<2||tier===1?0:Math.floor(dice(s,7)*list.length);
+  const pages=Array.from({length:Math.max(size,1)},(_,k)=>list[(from+k)%list.length]);
+  s.goals=[{kind:'concept',total:pages.reduce((n,p)=>n+onPage(p).length,0),done:0}];
+  s.concept={id,spots:[],page:pages[0],filed:onPage(pages[0]).map(()=>false),draft:-1,more:pages.slice(1)};
+  return;
+ }
+ s.goals=[{kind:'concept',total:Math.max(size,1),done:0}];
+ s.concept={id,spots:[],hold:[2,2,3,3,3][tier],sent:0};
+}
+// At the start of a board, and again after every walk.
+export function settleDrafts(s){
+ const c=s.concept;
+ if(c.id!=='behind')return;
+ if(now.next){c.spots=now.next;now.next=null}
+ now.walking=false;
+ if(left(s))supply(s);else c.spots=[];
+}
+
+/* ---- Playing a move ---- */
+export function startDrafts(s,a,b,tool,skill){now={at:[a,b],tool,skill,cells:[],walking:false,next:null}}
+export function hitDrafts(s,set,direct,chain){
+ const c=s.concept,g=s.goals[0];
+ if(g.done===g.total)return null;
+ if(c.id==='tracing'){
+  if(chain>1)return null;
+  if(direct.length)trace(s,[...direct]);
+  // The mending skill finishes the draft for you, or the easiest shape when there is none.
+  else if(now.skill==='mend'){
+   const page=onPage(c.page),k=c.draft>=0?c.draft:page.map((_,k)=>k).filter(k=>!c.filed[k]).sort((a,b)=>hard.indexOf(page[a].k)-hard.indexOf(page[b].k))[0];
+   if(k>=0)fileShape(s,k,[...set]);
+  }
+  return null;
+ }
+ // He follows matches. A power leaves no trail but its own space, or every blast would do his
+ // work and the rule would not matter. A tool counts, because the player aims it.
+ if(chain===1)now.cells=(direct.length?[...direct]:now.tool?[...set]:now.at).filter(i=>s.tiles[i]||s.mask[i]&&s.obstacles[i]);
+ // A note leaves with Scribble, or with a tool that the player aims at it.
+ if(!now.walking&&!(now.tool&&chain===1))return null;
+ const got=[...set].filter(i=>s.tiles[i]?.note);
+ // Only his own step counts. What a cascade sets off afterwards leaves the notes alone.
+ if(now.walking){c.spots=[];now.walking=false}
+ for(const i of got)delete s.tiles[i].cargo;
+ if(got.length){
+  g.done=Math.min(g.total,g.done+got.length);
+  note(s,got,g.done===g.total?'He has all his notes!':got.length>1?got.length+' notes!':'A note!');
+ }
+ return null;
+}
+export const liftDrafts=s=>s.concept.id==='behind'?[]:null;
+export function landDrafts(s){
+ if(s.concept.id==='behind'&&left(s))supply(s,s.mask.flatMap((ok,i)=>ok&&!s.tiles[i]&&!s.obstacles[i]?[i]:[]));
+}
+// Once everything has landed, Scribble walks. The spaces of the move that just ended are
+// where he goes next time, and the board shows them from now on.
+export function walkDrafts(s){
+ const c=s.concept;
+ if(c.id!=='behind'||!left(s))return null;
+ if(now.tool){if(now.cells.length)c.spots=shorten(s,[...c.spots,...now.cells]);return null}
+ const path=c.spots,steps=[...new Set([...path.filter(i=>loose(s,i)),...reached(s,path)])];
+ now.next=shorten(s,now.cells);
+ if(!steps.length){settleDrafts(s);return null}
+ now.walking=true;
+ s.events.push({type:'walk',indices:path,detail:''});
+ return steps;
+}
+// A full page turns once the player has seen it full.
+export function workDrafts(s){
+ const c=s.concept;
+ if(c.id!=='tracing'||!c.filed.every(Boolean)||!c.more.length)return null;
+ s.events.push({type:'page',indices:[],detail:'Next page'});
+ return {empty:[],again:false,then(){c.page=c.more.shift();c.filed=onPage(c.page).map(()=>false);c.draft=-1}};
+}
+
+/* ---- Help ---- */
+export function draftAims(s){
+ const c=s.concept;
+ if(!left(s)||c.id!=='behind')return [];
+ return [...wide(s,notes(s))].filter(i=>!s.tiles[i]?.cargo&&!c.spots.includes(i));
+}
+// How close the next piece of work is, one move ahead: a draft whose copy is on the board
+// is worth far more than one without, and so is a path that will reach a note.
+export function draftProgress(s){
+ const c=s.concept;
+ if(!left(s))return 0;
+ if(c.id==='behind'){
+  const on=notes(s),path=c.spots;
+  return 4*reached(s).length-(path.length?Math.min(...on.map(j=>Math.min(...path.map(i=>gap(s.n,i,j)))))/4:0);
+ }
+ const ahead=shapesAhead(s),page=onPage(c.page);
+ const gift=page.some((p,k)=>p.pip&&!c.filed[k]&&ahead.has(p.k))?1:0;
+ return gift+(c.draft<0?0:ahead.has(page[c.draft].k)?4:.5);
+}
+export const draftNoun=s=>({tracing:'Shape',behind:'Note'})[s.concept.id]+(left(s)===1?'':'s');
+export function draftText(s){
+ const n=s.goals[0].total;
+ return s.concept.id==='tracing'?'Trace '+plural(n,'shape'):'Pick up '+plural(n,'note');
+}
+export function draftStatus(s){
+ const c=s.concept,{done,total}=s.goals[0],score=done+' / '+total;
+ if(done===total)return {tracing:'Every shape traced!',behind:'All his notes!'}[c.id];
+ if(s.status==='lost')return 'Out of moves · '+score;
+ if(c.id==='tracing')return score+' · '+(c.draft>=0?'Same again!':onPage(c.page).some((p,k)=>p.pip&&!c.filed[k])?'Copy Pip’s':'Draft a shape');
+ const n=reached(s).length;
+ return score+' · '+(n?'He can reach '+n:c.spots.length?'He goes here next':'Match by a note');
+}
+const place=(s,i)=>'row '+(row(s.n,i)+1)+', column '+(i%s.n+1);
+// Spoken after every move.
+export function draftSpoken(s){
+ const c=s.concept;
+ if(!left(s))return '';
+ if(c.id==='tracing'){
+  const page=onPage(c.page),open=page.filter((p,k)=>!c.filed[k]&&k!==c.draft).map(p=>shapes[p.k].name+(p.pip?', drawn by Pip, make it once':''));
+  return (c.draft>=0?' Draft: '+shapes[page[c.draft].k].name+'. Make it again.':'')+(open.length?' Still to trace: '+open.join('; ')+'.':'');
+ }
+ return ' '+notes(s).map(i=>'Note at '+place(s,i)+'.').join(' ')+(c.spots.length?' Scribble walks '+plural(c.spots.length,'space')+' after your next move.':'');
+}
+export function draftNudge(s){
+ const c=s.concept;
+ if(!left(s))return '';
+ return c.id==='tracing'?c.draft>=0?'Look for another '+shapes[onPage(c.page)[c.draft].k].name+'.':'Look for a shape on the page.':'Look for a match right beside a note.';
+}
+
+/* ---- Pictures ---- */
+const svg=(body,box='0 0 24 24')=>'<svg viewBox="'+box+'" aria-hidden="true">'+body+'</svg>';
+const line='stroke="#3a1b20" stroke-linejoin="round" stroke-linecap="round"';
+// A pencil drawing of a fox: pale paper, crayon orange, enormous ears and one button eye.
+const scribbleBody='<path d="M6 41 20 58 11 62z" fill="#f79a4c" '+line+' stroke-width="2.400"/><path d="M19 30 5 3 31 20zM45 30 59 3 33 20z" fill="#fffaf0" '+line+' stroke-width="2.800"/><path d="M19 23 11 10 25 19zM45 23 53 10 39 19z" fill="#f79a4c"/><path d="M12 15l7 6M52 15l-7 6M10 10l5 5M54 10l-5 5" fill="none" '+line+' stroke-width="1.300"/><path d="M13 34Q16 19 32 19T51 34Q49 47 32 55 15 47 13 34z" fill="#fffaf0" '+line+' stroke-width="2.800"/><path d="M15 31q6 4 9 13l-5 1q-5-6-4-14zM49 31q-6 4-9 13l5 1q5-6 4-14z" fill="#f79a4c"/><path d="M17 34l6 8M19 31l6 9M47 34l-6 8" fill="none" '+line+' stroke-width="1.200"/><circle cx="24" cy="35" r="5" fill="#4aa3ff" '+line+' stroke-width="2"/><path d="M22.600 33.600h.1M25.400 33.600h.1M22.600 36.400h.1M25.400 36.400h.1" '+line+' stroke-width="1.700"/><path d="M37 35q3-4 6 0" fill="none" '+line+' stroke-width="2.600"/><path d="M29 45h6l-3 3.500z" fill="#3a1b20" '+line+' stroke-width="1.600"/><path d="M26 60q6-4 12 0" fill="none" '+line+' stroke-width="1.600"/>';
+export const scribbleArt=()=>'<span class="draft-fox" aria-hidden="true">'+svg(scribbleBody,'0 0 64 64')+'</span>';
+// A folded note with a dog-ear and his own paw on it.
+export const noteArt=()=>'<span class="draft-note" aria-hidden="true">'+svg('<g stroke-linejoin="round"><path d="M4 3.500 16.500 2.500 20.500 7 20 21 4.500 21.500z" fill="#fffaf0" stroke="#3a1b20" stroke-width="1.700"/><path d="M16.500 2.500 16.300 7.200 20.500 7z" fill="#f79a4c" stroke="#3a1b20" stroke-width="1.300"/><path d="M4.300 9 20.300 8.500" stroke="#c9b48e" stroke-width=".9"/></g><ellipse cx="12.200" cy="16.800" rx="3.400" ry="2.700" fill="#3a1b20"/><circle cx="8.200" cy="13.400" r="1.400" fill="#3a1b20"/><circle cx="11" cy="11.800" r="1.400" fill="#3a1b20"/><circle cx="14" cy="11.900" r="1.400" fill="#3a1b20"/><circle cx="16.600" cy="13.700" r="1.400" fill="#3a1b20"/>')+'</span>';
+const paw=svg('<g fill="#fff4d5" stroke="#3a1b20" stroke-width="1.700"><ellipse cx="12" cy="16" rx="5.600" ry="4.600"/><circle cx="4.800" cy="10.500" r="2.500"/><circle cx="9.400" cy="6" r="2.600"/><circle cx="14.800" cy="6" r="2.600"/><circle cx="19.200" cy="10.500" r="2.500"/></g>');
+const mark=(cls,label,body='')=>'<span role="img" aria-label="'+label+'" class="concept-mark draft '+cls+'">'+body+'</span>';
+// A shape drawn as real little squares.
+export function shapeArt(k){
+ const cells=shapes[k].cells,h=Math.max(...cells.map(c=>c[0]))+1,w=Math.max(...cells.map(c=>c[1]))+1;
+ const x0=(4-w)*3,y0=(4-h)*3;
+ return svg(cells.map(([y,x])=>'<rect x="'+(x0+x*6+.6)+'" y="'+(y0+y*6+.6)+'" width="4.800" height="4.800" rx="1"/>').join(''));
+}
+// The page itself, for the goal panel and the lesson card. Ears on a card mean that Pip drew it.
+export function draftStrip(s){
+ const c=s?.concept;
+ if(c?.id==='behind')return scribbleArt();
+ if(c?.id!=='tracing')return '';
+ const say={open:'to draft',draft:'drafted, make it again',pip:'drawn by Pip, make it once',filed:'traced'};
+ return '<span class="draft-page" role="img" aria-label="'+onPage(c.page).map((p,k)=>{const st=c.filed[k]?'filed':k===c.draft?'draft':p.pip?'pip':'open';return shapes[p.k].name+', '+say[st]}).join('. ')+'">'+
+  onPage(c.page).map((p,k)=>'<i class="'+(c.filed[k]?'filed':k===c.draft?'now':p.pip?'pip':'')+'">'+shapeArt(p.k)+'</i>').join('')+(c.more.length?'<b>+'+c.more.length+'</b>':'')+'</span>';
+}
+export function draftMarks(s,i){
+ if(s.concept?.id!=='behind'||!s.concept.spots.includes(i)||!left(s))return '';
+ return mark('steps','Scribble walks here next','<span class="punch-tab">'+paw+'</span>');
+}
+export const draftIcon=s=>Math.max(0,s.concept.id==='behind'?notes(s)[0]??0:0);
+// Nine spaces that show the whole rule on a lesson card.
+export function draftWindow(s){
+ const n=s.n,clamp=x=>Math.max(1,Math.min(n-2,x)),at=notes(s)[0]??n*n>>1,y=clamp(row(n,at)),x=clamp(at%n);
+ return [-1,0,1].flatMap(r=>[-1,0,1].map(k=>(y+r)*n+x+k));
+}
+// Scribble hops along his path, always to the nearest space he has not been to. His ears do
+// most of the work. Smudge glides with a lamp, so the two never look alike.
+export function walkOrder(n,path){
+ const rest=[...path],out=rest.splice(0,1);
+ while(rest.length){const from=out.at(-1);rest.sort((a,b)=>gap(n,from,a)-gap(n,from,b)||a-b);out.push(rest.shift())}
+ return out;
+}
+export async function playWalk(s,path,board,moving,sound){
+ if(!moving||!path.length||!board)return;
+ const cells=board.querySelectorAll('.cell'),fox=document.createElement('span'),order=walkOrder(s.n,path),beat=Math.max(70,Math.min(130,720/order.length));
+ fox.className='draft-walker';fox.innerHTML=scribbleArt();board.append(fox);
+ const at=i=>{const c=cells[i];return c?[c.offsetLeft+c.offsetWidth/2,c.offsetTop+c.offsetHeight/2,c.offsetWidth]:[0,0,0]};
+ const [x,y,size]=at(order[0]);fox.style.width=fox.style.height=size*1.15+'px';
+ const spot=([x,y],lift,tilt)=>'translate('+x+'px,'+y+'px) translate(-50%,-50%) translateY('+lift+'%) rotate('+tilt+'deg)';
+ const stops=[{transform:spot([x,y],-60,0),opacity:0}];
+ order.forEach((i,k)=>{const p=at(i),q=order[k+1]==null?p:at(order[k+1]);stops.push({transform:spot(p,0,k%2?7:-7),opacity:1},{transform:spot([(p[0]+q[0])/2,(p[1]+q[1])/2],-38,k%2?-4:4),opacity:1})});
+ stops.at(-1).opacity=0;
+ sound('paws');
+ try{await fox.animate(stops,{duration:beat*order.length+120,easing:'linear'}).finished}catch{}
+ fox.remove();
+}
+
+/* ---- Saved boards ---- */
+// True only for a state this module could have produced.
+export function validDrafts(b){
+ const c=b.concept,g=b.goals[0],size=b.n*b.n;
+ const int=(x,lo,hi)=>Number.isSafeInteger(x)&&x>=lo&&x<=hi;
+ const keys={tracing:'draft filed id more page spots',behind:'hold id sent spots'}[c?.id];
+ if(!keys||Object.keys(c).sort().join(' ')!==keys||!int(g.total,1,40)||!Array.isArray(c.spots))return false;
+ const marked=b.tiles.filter(t=>t&&'note' in t);
+ if(c.id==='behind')return int(c.hold,1,4)&&int(c.sent,0,100000)&&marked.length<=c.hold&&marked.every(t=>t.note===true&&t.cargo===true&&t.c===-1)&&
+  c.spots.length<=LEGS&&c.spots.every((i,k)=>int(i,0,size-1)&&b.mask[i]===true&&(!k||i>c.spots[k-1]));
+ const page=p=>typeof p==='string'&&/^(\*?[rcsCRo]){2,4}$/.test(p)&&new Set(onPage(p).map(x=>x.k)).size===onPage(p).length;
+ if(marked.length||c.spots.length||!page(c.page)||!Array.isArray(c.more)||c.more.length>12||!c.more.every(page))return false;
+ const now=onPage(c.page),later=c.more.reduce((n,p)=>n+onPage(p).length,0),done=Array.isArray(c.filed)?c.filed.filter(Boolean).length:-1;
+ return done>=0&&c.filed.length===now.length&&c.filed.every(x=>typeof x==='boolean')&&int(c.draft,-1,now.length-1)&&(c.draft<0||!c.filed[c.draft]&&!now[c.draft].pip)&&
+  g.total-g.done===now.length-done+later&&(done<now.length||g.done===g.total);
+}
+export const draftBook={rules:draftRules,after:6000,attach:attachDrafts,settle:settleDrafts,start:startDrafts,advance(){},hit:hitDrafts,lift:liftDrafts,land:landDrafts,stamp:walkDrafts,work:workDrafts,
+ strip:draftStrip,aims:draftAims,progress:draftProgress,noun:draftNoun,text:draftText,status:draftStatus,spoken:draftSpoken,nudge:draftNudge,
+ marks:draftMarks,icon:draftIcon,window:draftWindow,valid:validDrafts};
