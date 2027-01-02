@@ -3,10 +3,12 @@
 .se-scrap,.se-garland{display:block;width:100%;height:auto;overflow:visible}
 
 /* ---- Map ---- */
-.hm.se-on{--sky:color-mix(in srgb,var(--se-sky) 72%,#1d1224)}
+.hm.se-on{--sky:color-mix(in srgb,var(--se-sky) 72%,#1d1224);--se-tone:color-mix(in srgb,var(--se-sign) 42%,transparent)}
+/* The unfinished part of a storey is gray paper over this. */
+.se-on .mp-art{background:color-mix(in srgb,var(--se-light) 55%,color-mix(in srgb,var(--se-sign) 45%,#cdbb9a))}
 [data-theme=light] .hm.se-on{--sky:color-mix(in srgb,var(--se-sky) 55%,#6d5a80)}
-.se-on .mp-pic.mp-ink{background:linear-gradient(var(--se-light),var(--se-light)),url(offices.webp) var(--x) var(--y)/auto 300%;background-blend-mode:multiply,normal}
-.se-on .painted .mp-pic.mp-ink{background:linear-gradient(var(--se-light),var(--se-light)),var(--light,none),var(--art) center/100% 100%;background-blend-mode:multiply,multiply,normal}
+.se-on .mp-pic.mp-ink{background:linear-gradient(var(--se-tone),var(--se-tone)),linear-gradient(var(--se-light),var(--se-light)),url(offices.webp) var(--x) var(--y)/auto 300%;background-blend-mode:color,multiply,normal}
+.se-on .painted .mp-pic.mp-ink{background:linear-gradient(var(--se-tone),var(--se-tone)),linear-gradient(var(--se-light),var(--se-light)),var(--light,none),var(--art) center/100% 100%;background-blend-mode:color,multiply,multiply,normal}
 #app .se-on .mp-plate{background:var(--se-sign);box-shadow:0 4px 0 var(--se-edge),0 8px 12px #0e071373}
 #app .se-on .mp-pleats .mp-plate{background:color-mix(in srgb,var(--se-sign) 45%,#4a3a55);box-shadow:0 4px 0 #2b1c33,0 8px 12px #0e071373}
 .se-garland{position:absolute;left:0;top:2.2%}
@@ -39,9 +41,9 @@
 #app .se-card{display:block;margin-top:2px;font:800 15px/1.2 var(--copy-font);color:var(--dye2)}
 
 /* ---- The story sheet ---- */
-.se-sheet{display:grid;gap:14px;text-align:left}
-.se-sheet header{display:flex;align-items:center;gap:13px;padding-right:44px}.se-sheet header .se-art{width:64px;rotate:-6deg}
-#modal .se-sheet h2{margin:0;text-align:left;text-wrap:balance}#modal .se-sheet h2 small{display:block;margin-bottom:3px;color:var(--se-sign);font:800 15px/1 var(--copy-font)}
+.se-sheet{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;text-align:left}
+.se-sheet header{display:flex;align-items:center;gap:13px;padding-right:40px}.se-sheet header .se-art{width:64px;rotate:-6deg}
+#modal .se-sheet h2{min-width:0;margin:0;text-align:left;text-wrap:balance;background:var(--se-sign);box-shadow:0 4px 0 var(--se-edge)}#modal .se-sheet h2 small{display:block;margin-bottom:3px;color:#fff2d4;font:800 15px/1 var(--copy-font)}
 #modal .se-sheet p{margin:0;text-align:left}#modal .se-sheet .se-hook{font-size:17px;font-weight:700}
 .se-page{display:grid;gap:9px}#modal .se-page h3{margin:0;font:800 17px/1 var(--title-font);color:var(--se-sign)}.cw-more .se-page{margin-bottom:16px}
 #modal .se-sheet .cw-say .creature{width:50px;height:50px}#modal .se-sheet .cw-say p{position:relative;flex:1;padding:10px 13px 9px;border-radius:12px;background:#fffaf0;box-shadow:0 0 0 1.5px var(--edge);color:#2e1d2f;font-size:16px;font-weight:700;line-height:1.3}
@@ -54,7 +56,7 @@
 /* ---- Past seasons: keepsakes on wooden boards ---- */
 .se-shelf{margin-top:26px}.se-shelf h2{margin:0 0 14px;font:800 23px/1.1 var(--title-font)}
 .se-shelf ol{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 0;margin:0;padding:0;list-style:none}
-.se-shelf li{display:flex}
+.se-shelf li{display:flex}.se-shelf .board::before{content:"";align-self:flex-start;flex:1;aspect-ratio:1/.8;margin:0 -5px;border-bottom:9px solid #a35a45;box-shadow:0 5px 0 #6b3428}
 #app .se-shelf button{display:flex;flex-direction:column;align-items:center;width:100%;padding:0 5px 4px;border:0;background:none;color:inherit;font-family:inherit;text-align:center;cursor:pointer}
 .se-shelf button>span{display:block;padding:0 12% 3px;border-bottom:9px solid #a35a45;box-shadow:0 5px 0 #6b3428,0 12px 10px -2px #0e071359;margin:0 -5px;width:calc(100% + 10px)}
 .se-shelf .wait svg{opacity:.32}
@@ -62,7 +64,7 @@
 .se-shelf b{margin-top:14px;font:800 15px/1.15 var(--title-font);text-wrap:balance}.se-shelf button small{margin-top:3px;font:700 14px/1.1 var(--copy-font);opacity:.85}
 #app .se-shelf p{margin:16px 2px 0;font-size:16px;line-height:1.35;text-align:left}
 
-@media(max-width:350px){.se-row b{font-size:18px}.se-dots{display:none}.se-keep>span{width:78px}.se-art{width:46px}.se-shelf ol{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:350px){.se-row b{font-size:18px}.se-dots{display:none}.se-keep>span{width:78px}.se-art{width:46px}.se-shelf ol{grid-template-columns:repeat(2,minmax(0,1fr))}.se-shelf .board{display:none}}
 @media(max-height:640px){.se-open .dk-exhibit{min-height:128px}.se-open .dk-exhibit .se-big{width:88px}#modal .se-open .dk-sheet h2{font-size:22px}}
 @media(prefers-reduced-motion:no-preference){
  @keyframes se-settle{0%{transform:translateY(-70px) rotate(-30deg);opacity:0}100%{transform:none}}
