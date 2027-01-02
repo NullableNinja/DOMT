@@ -1,5 +1,4 @@
 // Written by tune-bosses.mjs. Extra [health, moves] per boss level, on top of the level's own sheet.
-import {draftsReady} from './draft-budgets.mjs';
 export const tuned={
 10:[2,-2],20:[-172,-8],30:[-96,-7],40:[14,-4],50:[73,-1],60:[5,-4],70:[40,-4],80:[43,1],90:[11,-3],100:[5,-4],
 110:[4,-4],120:[18,-4],130:[31,-2],140:[9,-3],150:[181,-5],160:[14,-2],170:[31,-2],180:[42,-3],190:[-8,-3],200:[29,-2],
@@ -104,11 +103,10 @@ export const tuned={
 
 };
 // Bosses past the last fitted level: shares of their health and moves.
-const later=[0.138,-0.222];
-// First Drafts has its own bosses. Until it opens, those levels keep the rows above.
+export const later=[0.138,-0.222];
+// First Drafts has its own bosses. Until it opens, those levels keep the rows above. See volume-source.mjs.
 export const draftTuned={
 6010:[-13,0],6020:[-18,0],6030:[-2,0],6040:[-45,0],6050:[-119,0],6060:[-139,0],6070:[-10,0],6080:[-3,0],6090:[6,0],6100:[29,0],
 
 };
-const mine=level=>draftsReady&&level>6000&&level<=7000?draftTuned:tuned;
-export const bossTune=(level,hp,moves)=>mine(level)[level]||[Math.round(hp*later[0]),Math.round(moves*later[1])];
+export const bossTune=(level,hp,moves)=>tuned[level]||[Math.round(hp*later[0]),Math.round(moves*later[1])];

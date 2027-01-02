@@ -3,6 +3,7 @@ import {makeLevel,move,legalMoves,suggest,COLORS} from './engine.mjs';
 import {isMarked,markProgress,markStatus,ruleMarks} from './rulebook.mjs';
 
 import {pinTips} from './fasteners.mjs';
+import {CAMPAIGN_LENGTH} from './volumes.mjs';
 export const concepts=[
  {id:'clips',level:1001,name:'Linked clips',tip:'Clear both clips in one move. Swap the flame and leaf to make two rows at once.'},
  {id:'ticket',level:1251,name:'Punch ticket',tip:'Match on 1, then 2, then 3. Only a direct match on the gold number punches the ticket.'},
@@ -25,7 +26,8 @@ export const concepts=[
  {id:'rejects',level:5501,name:'Rejects',tip:'Match four or more to approve a red-marked piece. A power works too. A match of three sends it back to the top.'},
  {id:'tracing',level:6001,name:'Tracing paper',tip:'Make a match. Then make the same shape again with your next match, in any color.'},
  {id:'behind',level:6501,name:'A page behind',tip:'Scribble walks over the spaces of your last match. Match beside a note, then make one more move and he picks it up.'}
-];
+// A volume that is not open yet keeps its rules to itself.
+].filter(c=>c.level<=CAMPAIGN_LENGTH);
 
 const layouts={
  clips:{rows:['145520','503535','330232','133002','154524','453115'],spots:[13,21],route:[14]},

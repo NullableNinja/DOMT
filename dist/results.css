@@ -123,3 +123,17 @@
  body:has(.dk-mate.active) .dg-slip{visibility:hidden}
  .toast{bottom:max(calc(96px + env(safe-area-inset-bottom)),var(--clear,0px))}
 }
+/* The smallest phone on its side: a closed case and a finished world keep their button on the screen. */
+@media(max-width:700px) and (max-height:520px) and (min-aspect-ratio:1/1){
+ .dk-closed>.dk-folder{flex:1 1 60%;min-width:0;padding-inline:14px}#modal .dk-folder>*{min-width:0;max-width:100%}.dk-closed-stage{min-width:0;flex:1 1 40%}
+ .dk-folder>.dk-loot{flex-wrap:wrap}#modal .dk-hired{font-size:18px}#modal .dk-foot>.dk-go{font-size:20px}
+ #modal .dk-stamp{right:calc(100% + 12px);bottom:10px;padding:21px 22px 14px;font-size:19px}
+ .dk-folder>.pz-by{top:2px;right:4px;width:40px;height:40px}
+}
+@media(max-height:345px) and (min-aspect-ratio:1/1){
+ .wc{padding-block:8px;gap:5px 16px}#modal .wc h2{font-size:23px}#modal .wc-story{font-size:14px;line-height:1.2}.wc-gains>span{min-height:28px;font-size:14px}
+ .wc-foot{gap:5px;padding:6px 10px 9px}.wc-next .print,.wc-next .pay-till{display:none}#modal .wc .dk-go{min-height:44px;font-size:19px}#modal .wc .dk-plain{min-height:44px}
+}
+.large #modal .world-dialog{zoom:1}
+/* The pet stands beside the stamp, not on its last letter. */
+@media(max-aspect-ratio:1/1){#modal .dk-folder:has(>.pz-by)>.dk-stamp{width:min(300px,100% - 84px);align-self:flex-start}}

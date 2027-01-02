@@ -1,7 +1,7 @@
 import {pageHead,plain,pair} from './sheets.mjs';
 import {concepts,futureBoard} from './futures.mjs';
 import {makeLevel,OBSTACLES,POWER_RULES,POWERS,FOLDS,BOSSES,powerLesson,phaseRule,SHAPE_BY_ID} from './engine.mjs';
-import {combinationBoard,combinationRule,lesson} from './training.mjs';
+import {combinationBoard,combinationRule,lesson,foldingBoard} from './training.mjs';
 import {obstacleDrill,terrainDrill} from './drills.mjs';
 import {bonusInfo,bonusBoard,CAMPAIGN_BONUSES} from './bonus.mjs';
 import {paydayBoard} from './payday.mjs';
@@ -57,13 +57,6 @@ for(const k of ['fold','seams','portals','wind','current','restore','cargo']){
  const [name,tip]=lesson(k);
  add('terrain-'+k,'Terrain',name,tip,mark(({fold:'◩',seams:'┆',portals:'∞',wind:'↻',current:'⟳',restore:'✜',cargo:'✉'})[k]),()=>terrainDrill(k))
 }
-export function foldingBoard(k,pair=['plane','row']){
- const s=makeLevel(10,0,{shape:'full-sheet',recipe:'first',boss:true});
- Object.assign(s,{lab:true,practiceFold:k,pair,partner:0,charge:0,uses:0,moves:99,initialMoves:99,maxHP:1200,bossHP:1200});
- for(const [i,p] of [[18,pair[0]],[19,pair[1]],[29,'col'],[43,'plane'],[46,'prism'],[12,'stamp'],[36,'kite'],[53,'fan'],[56,'crane']])s.tiles[i].p=p;
- for(const [i,type] of [[9,'slime'],[10,'slime'],...[41,45,47].map(i=>[i,'foil'])])s.obstacles[i]={type,hp:OBSTACLES[type].hp,goal:false};
- return s;
-}
 for(const [k,o] of Object.entries(FOLDS))add('fold-'+k,'Folds',o.name,o.rule,()=>FOLD_ICON[k],()=>foldingBoard(k));
 for(const a of powers)for(const b of powers){
  const pair=[a,b];
@@ -83,7 +76,7 @@ for(const [i,c] of COMP.entries()){
 for(const n of [...BOSSES.map((_,i)=>(i+1)*10),1000,2000,3000,...[4000,5000,6000,7000].filter(n=>n<=CAMPAIGN_LENGTH)]){
  const index=(n/10-1)%BOSSES.length,boss=BOSSES[index],{tactic}=CAMPAIGN[n-1];
  const swapped=tactic&&'Strikes with '+OBSTACLES[bossPlan(index,n===300,tactic).hazard].name.toLowerCase()+' every three moves. At half health: '+phaseRule({boss:index,finale:n===300,tactic});
- add('boss-'+n,'Bosses',boss.name,n===3000||n===6000?'The CEO hears one last case. Clear the permit. At half health the wind reverses and frost joins the scorched paper.':n===2000||n===5000?'The Shredder adds ribbons. At half health the wind reverses and frost joins the fight.':n===1000||n===4000||n===7000?'Wax seals arrive every three moves. At half health the wind reverses and frost joins the fight.':(swapped||boss.ability)+' Match on a marked space to block that hit.',portrait(boss.sprite),board(n),'Level '+n);
+ add('boss-'+n,'Bosses',boss.name,n===3000||n===6000?'The CEO hears one last case. Clear the permit. At half health pieces fall the other way and frost joins the scorched paper.':n===2000||n===5000?'The Shredder adds ribbons. At half health pieces fall the other way and frost joins the fight.':n===1000||n===4000||n===7000?'Wax seals arrive every three moves. At half health pieces fall the other way and frost joins the fight.':(swapped||boss.ability)+' Match on a marked space to block that hit.',portrait(boss.sprite),board(n),'Level '+n);
 }
 for(let n=1;n<=CAMPAIGN_BONUSES;n++){
  const bonus=bonusInfo(n);

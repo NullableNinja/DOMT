@@ -16,7 +16,7 @@ export const STYLES={
  corners:{says:'for the corners',worth:.06},
  color:{says:'for the color you have most of',worth:.045},
  powers:{says:'for your power-ups',worth:.065},
- diagonal:{says:'along a diagonal',worth:.065}
+ diagonal:{says:'in a slanted line',worth:.065}
 };
 // By figure, so a boss who returns under another title aims the same way. The pronouns are the
 // ones the stories use. Pep and Dusty never get one there.

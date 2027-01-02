@@ -1,4 +1,5 @@
 import {bonusInfo} from './bonus.mjs';
+import {albumStamps} from './opening-bonus.mjs';
 import {gem} from './art.mjs';
 import {BOSSES,VOLUMES} from './office.mjs';
 import {storySoFar} from './redline-story.mjs';
@@ -68,7 +69,7 @@ function volumePicker(filter,last){
 }
 // `top` is the album strip from collect.mjs: how to find stamps, how many, and the reward.
 export function collection(s,creature,filter=0,top=''){
- const stamps=Object.keys(s.stamps).length;
+ const stamps=albumStamps(s).length;
  const first=filter*5+1;
  const last=Math.max(VOLUMES.length-1,Math.floor((s.highest-1)/50));
  const won=rivals.filter(n=>s.stars[n*10]).length,story=storySoFar(s);
@@ -78,6 +79,6 @@ export function collection(s,creature,filter=0,top=''){
  const n=first+i,open=s.stars[10*n],won=s.stamps[n];return '<button class="sh-card '+(won?'':open?'unissued ready':'unissued')+'" data-action="stamp" data-id="'+n+'">'+stampArt(n,won)+'<b>'+bonusInfo(n).stamp+'</b><small>'+(s.pin===n?'Pinned':won?'Collected':open?'Play bonus':'Level '+n*10)+'</small></button>'
  }).join('')+(top?'':'<p class="sh-note">Win the bonus stages on the map to keep their stamps.</p>')+'</div>'+
  pair(plain('collection','Whole collection'),plain('journal','Storybook'))+
- '<article class="sh-card sh-finds sh-rival">'+creature(24)+'<h2>Redline’s reviews</h2><p>He tapes tiles along a diagonal. Match beside the tape before he comes back. '+won+' of '+rivals.length+' beaten.</p>'+(story?'<p><b>The story so far</b> '+story+'</p>':'')+'<button data-action="redline-file">Open Redline’s file</button><details><summary>Practice a review</summary><div>'+rivals.map(n=>'<button data-action="rival-practice" data-id="'+n*10+'" class="'+(s.stars[n*10]?'cleared':'')+'">'+(s.stars[n*10]?'✓ ':'')+n*10+'</button>').join('')+'</div></details></article></section>'
+ '<article class="sh-card sh-finds sh-rival">'+creature(24)+'<h2>Redline’s reviews</h2><p>He tapes pieces in a slanted line. Match beside the tape before he comes back. '+won+' of '+rivals.length+' beaten.</p>'+(story?'<p><b>The story so far</b> '+story+'</p>':'')+'<button data-action="redline-file">Open Redline’s file</button><details><summary>Practice a review</summary><div>'+rivals.map(n=>'<button data-action="rival-practice" data-id="'+n*10+'" class="'+(s.stars[n*10]?'cleared':'')+'">'+(s.stars[n*10]?'✓ ':'')+n*10+'</button>').join('')+'</div></details></article></section>'
 }
 

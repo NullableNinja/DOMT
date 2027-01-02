@@ -17,7 +17,7 @@ import {COMP} from './dist/office.mjs';
 import {HELP,skillOf,ready,useSkill,chargeUp} from './dist/crew.mjs';
 import {SCHEDULE} from './dist/schedule.mjs';
 import {aim} from './sim/skill.mjs';
-import {bossTune} from './dist/boss-budgets.mjs';
+import {bossTune} from './dist/level-numbers.mjs';
 import {draftsReady} from './dist/draft-budgets.mjs';
 import {policy,actionTime} from './play-policy.mjs';
 import {CAMPAIGN_LENGTH} from './dist/level-catalog.mjs';

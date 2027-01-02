@@ -14,6 +14,7 @@ import {NEW_CHAPTERS,BOSSES,COMP,officeStatus,EQUIPMENT} from './office.mjs';
 import {helpFor,onDuty,useSkill,chargeUp} from './crew.mjs';
 import {CLASSIC,CAMPAIGN_LENGTH} from './level-catalog.mjs';
 import {keepFolds,rememberFolds} from './curriculum.mjs';
+import {rankUp} from './ranks.mjs';
 import {makeLevel,suggest,move,bookFolds,REDEAL} from './engine.mjs';
 const memos=[
  ['Welcome to Lost & Found. Your first assignment is to find the rest of the office.','Pip dives into the returns bin and comes up wearing twelve identification badges.','Someone filed the fire exit under F. Something filed under F is smoking.'],
@@ -263,7 +264,7 @@ export function finishBoard(s,b,index=dayIndex()){
    if(b.boss!==null){
     // They join at their own level, gain a rank if they are already here, and otherwise leave a bounty.
     const who=b.legacyRecruit||BOSSES[b.boss].recruit;
-    if(b.legacyRecruit||s.companions[who]||COMP[who].unlock===n){b.unlocked=who;s.companions[who]=(s.companions[who]||0)+1}
+    if(b.legacyRecruit||s.companions[who]||COMP[who].unlock===n){b.unlocked=who;s.companions[who]=(s.companions[who]||0)+1;rankUp(s,who)}
     else b.reward+=BOUNTY;
     if(b.legacyRecruit&&n<=CAMPAIGN_LENGTH)s.companions[BOSSES[(n/10-1)%BOSSES.length].recruit]??=1;
    }

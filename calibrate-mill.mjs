@@ -25,6 +25,7 @@ import {CAMPAIGN} from './dist/level-catalog.mjs';
 import {makeLevel,move,copy,suggest,bookFolds,legalMoves} from './dist/engine.mjs';
 import {policy,actionTime} from './play-policy.mjs';
 import {bands,summary} from './level-targets.mjs';
+import {rocketSpoils} from './rocket-cost.mjs';
 import {plateReady} from './dist/pressroom.mjs';
 // A slightly longer peak or hard file is easier to cut close than a short one.
 const aims={...bands,peak:bands.peak.with(0,.66).with(4,28),hard:bands.hard.with(0,.575).with(4,29)};
@@ -91,6 +92,10 @@ function settle(runs,hint,kind,target=aims,pull=25){
  }
  return best;
 }
+// What the free Rocket of a streak spoils on this deal, in points of win rate. 200 players each way.
+function spoils(b,level,moves){
+ return rocketSpoils(b,s=>summary(Array.from({length:RUNS},(_,k)=>under(play(s,level,k+20000),moves+PIP)),moves+PIP).rate);
+}
 // Change how much there is to do. Color totals and boss health scale smoothly.
 function resize(page,level,factor){
  if(page.fastener){const [least,most]=sizes[page.fastener];page.size=Math.max(least,Math.min(most,Math.round(page.size*factor)))}
@@ -111,6 +116,7 @@ function calibrate(level){
    if(hint===Infinity)break;
    tries++;
    const runs=Array.from({length:32},(_,k)=>play(b,level,k)),typical=mid(runs.map(r=>r.spent.length)),at=settle(runs,hint,kind);
+   if(at&&(!best||at.cost+seed*.1<best.cost))at.cost+=spoils(b,level,at.moves);
    if(at&&(!best||at.cost+seed*.1<best.cost))best={cost:at.cost+seed*.1,page:structuredClone(page),hint};
    if(best?.cost<2||Math.abs(typical/turns-1)<.15)break;
    const was=JSON.stringify(page);
@@ -148,6 +154,8 @@ function repair(old){
   if(hint===Infinity)continue;
   const runs=Array.from({length:RUNS},(_,k)=>play(b,level,k)),at=settle(runs,hint,kind);
   if(!at||at.cost>=best.cost&&!(fits({...at,kind})&&!fits(best)))continue;
+  const lost=spoils(b,level,at.moves);at.cost+=lost;
+  if(lost>0&&at.cost>=best.cost)continue;
   best={level,kind,hint,...at,page:{...structuredClone(page),moves:at.moves},rows:runs.map(r=>under(r,at.moves+PIP))};
  }
  return best===old?null:best;
@@ -180,7 +188,7 @@ function hold(old){
   const runs=[...glance,...group(b,from+60,340)],at=settle(runs,hint,kind,middle,60);
   if(!at)continue;
   const rows=list=>list.map(r=>under(r,at.moves+PIP)),fresh=rows(group(b,from+2000,RUNS)),all=[...rows(runs),...fresh],both=summary(all,at.moves+PIP);
-  const cost=price(both,kind,middle,60),held=holds(both,summary(fresh,at.moves+PIP),kind);
+  const lost=spoils(b,level,at.moves),cost=price(both,kind,middle,60)+lost,held=!lost&&holds(both,summary(fresh,at.moves+PIP),kind);
   if(!best||held||cost<best.cost)best={level,kind,hint,moves:at.moves,...both,cost,held,deal,from,page:{...structuredClone(page),moves:at.moves},rows:fresh};
  }
  return best||{...old,held:false,from};
