@@ -56,15 +56,15 @@ b.codes.set(makeCode());await b.sync.run();assert.equal(b.sync.view().stage,'acc
  const beat=setInterval(()=>y.changed(),300);await new Promise(r=>setTimeout(r,1900));assert.equal(rows[k].length,1);
  busy=false;await new Promise(r=>setTimeout(r,1300));clearInterval(beat);assert.equal(rows[k].length,2);y.unlink()}
 // Level totals
-{const storage=memory(),out=[];let up=true;
- const st=createStats({key:'k',storage,send:async(n,b)=>{if(!up)throw new Error('offline');out.push(...b.p_events);return {ok:true}}});
+{const storage=memory(),out=[];let up=true,clock=0;
+ const st=createStats({key:'k',storage,now:()=>clock,online:()=>true,send:async(n,b)=>{if(!up)throw new Error('offline');out.push(...b.p_events||[]);return b.p_events?{ok:true}:{error:'invalid'}}});
  const board=(level,turn,status='playing')=>({level,turn,status,initialMoves:20,boughtMoves:0});
  st.move('journey',9,board(9,3),board(9,4,'won'),{left:3,stars:2});
  st.move('trial',9,board(9,0),board(9,1),{});
  st.move('journey',9,board(9,0),board(9,1),{});st.move('journey',9,board(9,5),board(9,6,'lost'),{left:0});
  st.move('journey',9,board(9,0),board(9,1),{});st.move('journey',9,board(9,5),board(9,6,'won'),{left:3,stars:2});
  st.move('journey',10,board(10,0),board(10,1),{});
- up=false;await st.flush();assert.equal(out.length,0);up=true;await st.flush();
+ up=false;await st.flush();assert.equal(out.length,0);up=true;clock+=11*60000;await st.flush();
  assert.deepEqual(out.map(e=>[e.l,e.e,e.first??e.tries??null]),[[9,'start',1],[9,'loss',null],[9,'start',0],[9,'win',2],[10,'start',1]]);
  assert.deepEqual([...new Set(out.flatMap(Object.keys))].sort(),['bought','e','first','given','l','left','m','stars','tries'],'Only level results are sent');
  await st.flush();assert.equal(out.length,5);
