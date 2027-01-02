@@ -16,7 +16,7 @@
 #boardstatus:empty,#boardstatus:not(:empty)~#boardNote,#boardNote:empty{display:none}
 #boardNote{min-width:0;flex:0 1 auto}
 #app .dk #boardNote .board-info{position:relative;display:flex;align-items:center;gap:6px;max-width:100%;min-height:24px;margin:0;padding:0;border:0;background:none;box-shadow:none;color:#fff2d4;font:800 14px/1.25 var(--copy-font);text-align:left}
-#app .dk #boardNote .board-info::after{content:"";position:absolute;inset:-4px -8px -16px}
+#app .dk #boardNote .board-info::after{content:"";position:absolute;inset:-8px -8px -14px}
 #app .dk #boardNote .info-icon{flex:none;margin:0}
 
 @media(max-height:760px) and (max-aspect-ratio:1/1){
@@ -123,7 +123,8 @@ html:not(.large) :is(.dk-open,.dk-shut){display:none}
 .large .pl{font-size:19px}.large .pl b{font-size:20px}
 
 /* The line under the board stays one row: the note gives way first, the counters never do. */
-#boardNote{flex:0 1 auto;overflow:hidden}#boardNote .board-info{min-width:0}
+/* The words shorten themselves. The line may not clip, or it would cut off the button's touch area. */
+#boardNote{flex:0 1 auto;min-width:0}#boardNote .board-info{min-width:0}
 #boardNote .board-info>:not(.info-icon){min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media(max-aspect-ratio:1/1){.dk-line .dk-score{white-space:pre}}
 @media(max-width:350px){.dk-line:has(.cw-count:not([hidden])) .dk-score>span{display:none}}

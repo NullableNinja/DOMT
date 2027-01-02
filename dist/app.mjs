@@ -13,7 +13,7 @@ import {dressedPip,wear,staffAction,resetStaffDemo,tickStaff} from './staffbenef
 import {weekAction,weekIntro,weekHUD,weekMeta,weekAnnouncement,weekResult,afterWeekMove,trackWeek,fileWeek} from './weekend.mjs';
 import {retired,closeDoors} from './retired.mjs';
 import {goalSlip} from './daygoals-ui.mjs';
-import {prepEvents,finishLevel,gamePays,gameCoins,GAME_PRIZES,finishGame,newsDue} from './events.mjs';
+import {prepEvents,finishLevel,gamePays,gameCoins,GAME_PRIZES,finishGame,newsDue,errandsPaid} from './events.mjs';
 import {eventsPage} from './events-ui.mjs';
 import {mountGame,GAMES} from './minigames.mjs';
 import {createSync} from './cloud.mjs';
@@ -29,8 +29,8 @@ import {stopCard,worldsCard} from './map.mjs';
 import {BACK,tabOf,thingsPage,staffDoors} from './places.mjs';
 import {punchClock,punchSheet,playClock} from './punch.mjs';
 import {pageHead,plain,pair} from './sheets.mjs';
-import {prepSchedule,dueIntro,introduce,isOpen,opensText,closedFeature,lessonDue,hasCard} from './schedule.mjs';
-import {introCard,laterCard,newsCard} from './intros.mjs';
+import {prepSchedule,dueIntro,introduce,isOpen,opensText,closedFeature,lessonDue,hasCard,roomForNews} from './schedule.mjs';
+import {introCard,laterCard,newsCard,lateIntro} from './intros.mjs';
 import {labelFor,showLabel,clearLabel,quietKey,QUIET} from './labels.mjs';
 import {observeStages,playStage} from './theater.mjs';
 import {studio,renovate,resetStudio} from './renovate.mjs';
@@ -574,12 +574,15 @@ function levelCard(l){
 // One card between two levels. The cup waits for a letter, and nothing follows the cup.
 const cupFirst=(then=null)=>!crewNewsDue(save)&&cocoa.offer(then);
 function offerIntro(then=null){
- // The letter about skills comes first: it changes the very next level. One card a level.
- const free=$('modal').hidden||then,crewLetter=free&&crewNewsDue(save),f=free&&!crewLetter?dueIntro(save):null,story=free&&!crewLetter&&!f&&caseNews(save),news=story||crewLetter||free&&!f&&newsDue(save),room=worldStyle(regionNum(save.highest)-1);
- if(!f&&!news||levelCard(save.highest))return false;
- const card=crewLetter?crewNews(save,creature,room):story?caseNewsCard(save,room):news?newsCard(creature,room,newPortraits(save)):introCard(save,f,creature,room);
+ // The letter about skills comes first: it changes the very next level. One card a level, whatever it is about.
+ const free=$('modal').hidden||then,room=worldStyle(regionNum(save.highest)-1),crewLetter=free&&crewNewsDue(save),due=free&&!crewLetter?dueIntro(save):null,more=free&&!crewLetter&&!due&&roomForNews(save);
+ const story=more&&caseNews(save),news=more&&!story&&newsDue(save),f=due||more&&!story&&!news&&lateIntro(save)||null;
+ if(!crewLetter&&!story&&!news&&!f||levelCard(save.highest))return false;
+ const card=crewLetter?crewNews(save,creature,room):story?caseNewsCard(save,room):news?newsCard(creature,room,newPortraits(save),errandsPaid()):introCard(save,f,creature,room);
  if(f?.id==='staff')crewNewsSeen(save);
- if(crewLetter)crewGift(save);else if(story)caseNewsSeen(save);else if(news)save.events.met=2;else{introduce(save,f.id);prepEvents(save);queueKept(save,f.id);if(f.id==='streak')dealLadder(save,save.journey)}
+ // News takes its place among the introductions too, so the next card keeps its distance.
+ if(crewLetter){crewGift(save);introduce(save,'staff')}else if(story){caseNewsSeen(save);introduce(save,'shredder')}else if(news){save.events.met=2;introduce(save,'goals')}
+ else{introduce(save,f.id);prepEvents(save);queueKept(save,f.id);if(f.id==='streak')dealLadder(save,save.journey)}
  persist();render();afterIntro=then;
  modal(card,false,'dk-dialog');sound('turn');
  return true;
@@ -1060,11 +1063,11 @@ function renderMeta(s){
  if(s.weekEvent){m.innerHTML=weekMeta(s);return}
  if(s.rival){m.innerHTML=rivalMeta(s);return}
  if(s.payday){
-  m.innerHTML='<button class="board-info" data-action="goals">'+coin+' Clear gold spots to earn 1 or 3 coins <b class="info-icon">i</b></button>';return
+  m.innerHTML='<button class="board-info" data-action="goals"><span>'+coin+' Clear gold spots to earn 1 or 3 coins</span> <b class="info-icon">i</b></button>';return
  }
  const order=sealFor(s),hot=s.superConfetti&&isOpen(save,'streak');
  const seal=order?'<b class="seal-line">✪ '+(s.masteryCount>=order.target?'Seal ready':order.text+' · '+(s.masteryCount||0)+'/'+order.target)+'</b>':'';
- const info=(text,cls='')=>'<button class="board-info'+cls+'" data-action="goals">'+text+'<b class="info-icon" aria-hidden="true">i</b></button>';
+ const info=(text,cls='')=>'<button class="board-info'+cls+'" data-action="goals"><span>'+text+'</span><b class="info-icon" aria-hidden="true">i</b></button>';
  // An optional seal and practice notes get a row. What the board itself shows shares the line with the score.
  const note=$('boardNote');if(note)note.innerHTML='';
  if(seal||s.testId||s.concept){m.innerHTML=info(seal||(s.concept&&!s.testId?scenarioName(s):coaching?s.demoTip||tests.get(s.testId).tip:'Tap to reveal the rule'),s.testId?' test-tip':'');return}
@@ -1757,7 +1760,7 @@ function showResult(){
  if(!win){
   const taunt=s.boss==null?null:lossTalk(s);
   modal(lossSheet({title:'Out of moves'+(campaign||replay?toughStamp(s.level,true):''),left:describeGoals(s).filter(g=>remaining(g)>0).map(g=>({art:goalArt(s,g),n:remaining(g),label:g.kind==='boss'?'HP':counted(g.label,remaining(g))})),mate:sceneOf(s)?bossFigure(24,'smug','portrait'):taunt?bossFigure(bossFor(s).sprite,taunt.mood,'portrait'):mate,
-   line:lossWords(save,s,sceneOf(s)?.lose||taunt?.line),streak:streakNote(save,s),notes:caseLine(save,s,'short')+lossHelp(save,s)+(trial||day?'':bring.row(s)),aid:save.mode==='journey'?assistance(save,s):'',more:day||!trial&&price===null?null:{label:'Keep going: +5 moves · '+(trial?'Free':price+' coins'),disabled:!trial&&save.coins<price},map}),false,'dk-dialog sheet');
+   line:lossWords(save,s,sceneOf(s)?.lose||taunt?.line),streak:streakNote(save,s),notes:caseLine(save,s,'short'),offers:lossHelp(save,s)+(trial||day?'':bring.row(s)),aid:save.mode==='journey'?assistance(save,s):'',more:day||!trial&&price===null?null:{label:'Keep going: +5 moves · '+(trial?'Free':price+' coins'),disabled:!trial&&save.coins<price},map}),false,'dk-dialog sheet');
   return;
  }
  if(campaign&&s.boss!==null){

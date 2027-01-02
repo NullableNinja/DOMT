@@ -1,10 +1,9 @@
 // Home: the storybook map fills the screen. On top of it stay the world button, one calm slot
 // and the big Play button. What the map looks like is in map.mjs, how it moves in map-view.mjs.
-import {icon} from './book.mjs';
 import {gem} from './art.mjs';
 import {coinArt} from './cashart.mjs';
 import {paydayInfo} from './payday.mjs';
-import {availableSecrets} from './overtime.mjs';
+import {availableSecrets,mailIcon} from './overtime.mjs';
 import {staffSummary} from './staffbenefits.mjs';
 import {isOpen} from './schedule.mjs';
 import {nextStop,worldOf} from './stops.mjs';
@@ -32,10 +31,10 @@ export function nudges(save,draw=()=>''){
   if(id!=null)out.push(due('payday',coinArt(),'Payday',paydayInfo(id).name+' · Half played','data-action="payday" data-id="'+id+'"'));
  }
  const mail=isOpen(save,'mail')&&availableSecrets(save).filter(i=>!save.extras.read[i]).length;
- if(mail)out.push(due('mail',icon(1),'Night Mail',mail+' unread letter'+(mail===1?'':'s'),'data-action="mail"'));
+ if(mail)out.push(due('mail',mailIcon,'Night Mail',(Object.keys(save.extras.read).length?'':'A small mystery by mail. ')+mail+' letter'+(mail===1?'':'s')+' to open','data-action="mail"'));
  // Yesterday's work, out today. Only a Payday left half way comes first.
  const page=perks&&newPage(save);
- if(page)out.splice(out.findIndex(x=>x.includes('Half played'))+1,0,due('page',itemArt(page.id),'A new page',page.title,'data-action="events"'));
+ if(page)out.splice(out.findIndex(x=>x.includes('Half played'))+1,0,due('page',itemArt(page.id),'A new page','This week’s story: '+page.title,'data-action="events"'));
  return out;
 }
 const mapIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 7l4-4 4 4M8 17l4 4 4-4M12 3v18"/></svg>';

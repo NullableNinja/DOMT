@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {SCHEDULE,GAP,VIEWS,prepSchedule,validSchedule,dueIntro,introduce,QUIET_START,isOpen,opensAt,opensText,hasCard,lessonDue,calmLevel,closedFeature} from './dist/schedule.mjs';
 import {foldLevels as foldTable} from './dist/curriculum.mjs';
-import {introCard,laterCard,keptFor} from './dist/intros.mjs';
+import {introCard,laterCard,keptFor,lateIntro} from './dist/intros.mjs';
 import {makeLevel,OBSTACLES} from './dist/engine.mjs';
 import {encounterKeys} from './dist/training.mjs';
 import {init,finishBoard,today} from './dist/progress.mjs';
@@ -134,4 +134,14 @@ for(const [level,open] of [[1,[]],[2,[]],[3,['shuffle']]]){const s=load(base(lev
 }
 const app=readFileSync('dist/app.mjs','utf8');
 assert.match(app,/schedule:undefined/,'picking a later chapter keeps the whole office open');
+// Older saves had everything switched on and nothing explained. What Home offers them gets its card once,
+// one at a time and six levels apart. Anybody who opened a letter or heard of it before is left alone.
+{const s=load(base(96));assert.equal(dueIntro(s),null);assert.equal(s.schedule.open.mail,0);
+ assert.match(nudges(s).join(''),/Night Mail.*A small mystery by mail\. \d+ letters to open/s);assert.match(nudges(s).join(''),/nm-icon/);
+ const f=lateIntro(s);assert.equal(f.id,'mail');assert.match(introCard(s,f,draw,''),/In case you missed it.*Night Mail/s);
+ assert.equal(lateIntro({...s,highest:95}),null);assert.equal(lateIntro({...s,highest:100}),null);
+ introduce(s,'goals');assert.equal(lateIntro(s),null,'not on the level of another card');for(let l=97;l<102;l++)assert.equal(lateIntro({...s,highest:l}),null);
+ s.highest=102;assert.equal(lateIntro(s).id,'mail');introduce(s,'mail');s.highest=112;assert.equal(lateIntro(s),null);assert.ok(validSchedule(s));
+ const knows=load(base(96));knows.extras.read[1]=true;assert.equal(lateIntro(knows),null);assert.doesNotMatch(nudges(knows).join(''),/small mystery/);
+ const young=load(base(96));young.schedule={open:{shuffle:3,tools:7,mail:80}};assert.equal(lateIntro(young),null);}
 console.log('One interruption at most between levels. Saves at 4, 12, 39, 120 and 1,500 keep every feature.');
