@@ -18,7 +18,7 @@
 /* ---- The opening ---- */
 #modal:has(.cp-open){background:radial-gradient(circle at 50% 46%,#5a3550f2,#1a1120f5 70%)}
 #modal .dialog.cp-dialog{width:min(100%,430px)}
-.cp-open{--cw:min(146px,39vw,calc((100svh - 236px)/2.95));min-height:100svh;align-content:center;justify-items:center;gap:10px;touch-action:manipulation;cursor:pointer}
+.cp-open{--h:calc(100svh/var(--z,1));--v:calc(1vw/var(--z,1));--cw:min(146px,39*var(--v),calc((var(--h) - 236px)/2.95));min-height:var(--h);align-content:center;justify-items:center;gap:10px;touch-action:manipulation;cursor:pointer}
 .cp-open>.dk-tab{justify-self:center;margin:0;text-align:center}
 #modal .cp-open h2{font:800 29px/1.05 var(--title-font);color:#fff8ea;text-align:center}
 .cp-stage{position:relative;display:grid;place-items:center;width:100%;min-height:calc(var(--cw)*2.9)}
@@ -63,10 +63,10 @@
 @keyframes cp-stamp{0%{opacity:0;transform:scale(2.1) rotate(-12deg)}}
 @keyframes cp-dull{0%{filter:none}}
 @keyframes cp-slip{0%{transform:translateY(-130%)}}
-@media(max-height:640px) and (max-aspect-ratio:1/1){.cp-open{gap:6px;--cw:min(132px,39vw,calc((100svh - 214px)/2.9))}#modal .cp-open h2{font-size:24px}.cp-foot{gap:6px;min-height:94px}#modal .cp-tap{font-size:17px}#modal .dk-dialog .cp-go .dk-go,#modal .cp-go .dk-plain{min-height:54px}}
+@media(max-height:640px) and (max-aspect-ratio:1/1){.cp-open{gap:6px;--cw:min(132px,39*var(--v),calc((var(--h) - 214px)/2.9))}#modal .cp-open h2{font-size:24px}.cp-foot{gap:6px;min-height:94px}#modal .cp-tap{font-size:17px}#modal .dk-dialog .cp-go .dk-go,#modal .cp-go .dk-plain{min-height:54px}}
 @media(min-aspect-ratio:1/1) and (max-height:560px){
  #modal .dialog.cp-dialog{width:min(100%,720px)}
- .cp-open{gap:6px;padding-block:8px;--cw:min(136px,21vw,calc((100svh - 176px)/1.4))}
+ .cp-open{gap:6px;padding-block:8px;--cw:min(136px,21*var(--v),calc((var(--h) - 176px)/1.4))}
  .cp-stage{min-height:calc(var(--cw)*1.42)}#modal .cp-pack{width:calc(var(--cw)*1.12)}
  .cp-hand{grid-template-columns:repeat(4,var(--cw));gap:16px}#modal .cp-open h2{font-size:22px}.cp-open>.dk-tab small{display:inline;margin-right:8px}
  .cp-foot{gap:5px;min-height:80px;max-width:430px}#modal .cp-tap{font-size:16px;min-height:20px}#modal .dk-dialog .cp-go .dk-go,#modal .cp-go .dk-plain{min-height:48px;font-size:20px}#modal .cp-go .dk-plain{font-size:16px}
