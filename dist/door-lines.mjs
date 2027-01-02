@@ -2,6 +2,7 @@
 // Three lines for each boss and a shared pool, dealt so that no two levels in a row sound alike.
 // Rules: short, kind, true enough to be a joke, and never a promise. {b} is the boss, {n} the level.
 import {BOSSES} from './office.mjs';
+import {bossAt} from './boss-order.mjs';
 
 const OWN={
  'Emberfold':['Emberfold brought marshmallows. Nobody asked.','Emberfold is trying to look cool. It isn’t working.','Emberfold tested the alarm. The alarm was asleep.'],
@@ -44,8 +45,9 @@ const SHARED=['{b} is waiting at level {n}.','{b} booked level {n} for a chat.',
  '{b} has seen your paperwork.','On level {n}, {b} just sneezed.','{b} has a very firm handshake.','{b} is pacing around level {n}.',
  '{b} is sharpening one pencil.','{b} dusted level {n} for you.','{b} practiced looking surprised.','{b} is sorting memos by smell.','{b} wrote your name down. Nicely.'];
 // Before level `next`. Early in a world three levels tell of this boss, the others draw from the pool.
-export function doorLine(next){
- const world=Math.ceil(next/10),n=world*10,at=(world-1)%BOSSES.length,name=BOSSES[at].name,own=OWN[name],step=next%10;
+// who: the place in BOSSES of whoever is there.
+export function doorLine(next,who=bossAt(Math.ceil(next/10)*10)){
+ const world=Math.ceil(next/10),n=world*10,at=who,name=BOSSES[at].name,own=OWN[name],step=next%10;
  const nth=BOSSES.slice(0,at).filter(b=>b.name===name).length,turn=[3,5,7].indexOf(step);
  const line=turn>=0?own[(nth*3+turn)%own.length]:SHARED[(world*7+step)%SHARED.length];
  return line.replace('{n}',n).replace('{b}',(_,i)=>i?name.replace(/^The /,'the '):name);

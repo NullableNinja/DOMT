@@ -1,6 +1,7 @@
 // The learning curve: what each level up to 1,000 uses, and how boards mix it.
 // What is new and when lives in arrivals.mjs. After a change run tune-curve.mjs and curve-test.mjs.
 import {BOSSES} from './office.mjs';
+import {seatOf} from './boss-order.mjs';
 import {rules,foldLevels,giftLevels,AIR,terrain,clash,alike,brings,thrown,castOf,AWAY,formerRules,formerFolds,formerGifts,FORMER_AIR} from './arrivals.mjs';
 import {scenes} from './scenes.mjs';
 export {foldLevels,giftLevels,AIR};
@@ -141,6 +142,12 @@ export function bossPlan(index,finale,tactic){
  const boss=BOSSES[index];
  return {hazard:boss.hazard,late:boss.rival?boss.hazard:finale||boss.kind===3?'frost':boss.kind===4?'glue':boss.hazard,
   twist:boss.rival?'':finale?'reverse':['sideways','seams','reverse','belt',''][boss.kind],...tactic};
+}
+// Puts somebody else in front of a board. Everything the board throws stays as the level has it.
+export function recast(s,who){
+ if(who===s.boss)return s;
+ const {hazard,late,twist}=bossPlan(seatOf(s.level),s.finale,s.tactic);
+ s.tactic={hazard,late,twist};s.boss=who;return s;
 }
 export const bossRules=(index,finale,tactic)=>{
  const {hazard,late,twist}=bossPlan(index,finale,tactic);

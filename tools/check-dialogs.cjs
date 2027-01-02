@@ -94,6 +94,9 @@ const LOOKS=[
   ['boss-win',level(250)+';'+story(0,99)+end(true,'s.purse=9;')],['world','save.journey.status="won";$("modal").hidden=true;offerWorld()','same'],['boss-replay',level(240,'replay')+';'+end(true)]]],
  ['won-early',20,{coins:400,streak:5},[
   ['boss-win-20',level(20)+';'+end(true)],['world-2','$("modal").hidden=true;offerWorld()','same'],['win-first','save.highest=3;save.stars={1:3,2:3};'+level(3)+';'+end(true)]]],
+ // Above level 100 the ball, the cup and the prizes share one row.
+ ['won-late',304,{coins:4100,streak:9,pets:{...pets,wins:{tack:9}}},[
+  ['win-row',level(304)+';'+end(true)],['win-row-prizes','save.highest=307;'+level(307)+';'+story(1,20)+end(true,'s.streakGift=true;s.gift="cross";')],['boss-row','save.highest=310;'+level(310)+';'+story(0,99)+end(true,'s.streakGift=true;')]]],
  ['pass',60,{},[
   ['case-offer','{const s=begin(58,"replay");}'+end(true)+'{const link=passFor(save,state());window.__pass=link;modal(passOffer(save,link,creature,null),false,"dk-dialog sheet")}'],['case-played','playPass(window.__pass);closeModal();'+end(true)+'','same']]],
 ];

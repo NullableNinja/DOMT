@@ -99,7 +99,7 @@ assert(!/free (S|C)/.test(nextLine(shut)));
 const twice=fresh();prepPath(twice);twice.highest=3;twice.stars={1:3,2:3};twice.milestones['0-3']=true;assert(!/Scissors/.test(nextLine(twice)));
 // Nothing hurries, and only the plain sentence is ever replaced.
 assert(!/only|hurry|don.t stop|last chance|\?/i.test([...used].join(' ')));
-assert.match(readFileSync(new URL('./dist/telling.mjs',import.meta.url),'utf8'),/tale\?idle\(tale\.html\):idle\(nextLine\(s\)\)/);
+assert.match(readFileSync(new URL('./dist/telling.mjs',import.meta.url),'utf8'),/tale&&!\(few&&tale\.rank\)\?idle\(tale\.html\):idle\(nextLine\(s\)\)/);
 console.log('What comes next held for',used.size,'kinds of line.');
 
 // The streak note: true of both choices, near the top, and never beside the price.

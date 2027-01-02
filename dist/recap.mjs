@@ -3,13 +3,14 @@ import {coinArt} from './cashart.mjs';
 import {slipRow} from './streak-ui.mjs';
 import {shownRow} from './streak.mjs';
 import {BOSSES} from './engine.mjs';
+import {bossAt} from './boss-order.mjs';
 import {isOpen} from './schedule.mjs';
 const stars=(s,from,to)=>{let n=0;for(let l=from;l<to;l++)n+=s.stars[l]||0;return n};
 export const standing=s=>({highest:s.highest,coins:s.coins});
 export function recap(s,before){
  const won=s.highest-before.highest;
  if(won<=0)return null;
- const end=s.highest-1,chapter=Math.floor(end/10),boss=chapter>Math.floor((before.highest-1)/10)?BOSSES[(chapter-1)%BOSSES.length]:null;
+ const end=s.highest-1,chapter=Math.floor(end/10),boss=chapter>Math.floor((before.highest-1)/10)?BOSSES[bossAt(chapter*10)]:null;
  return {won,from:before.highest,stars:stars(s,before.highest,s.highest),coins:Math.max(0,s.coins-before.coins),
   row:shownRow(s),open:isOpen(s,'streak'),chapter:boss?chapter:0,boss:boss?.name};
 }
@@ -24,7 +25,7 @@ export function recapSlip(r,next=''){
 export function showRecap(root,r,{moving=true,next='',soon=false}={}){
  const tags=[...root.querySelectorAll('.mp-stop[data-level]')].filter(t=>+t.dataset.level>=r.from&&+t.dataset.level<r.from+r.won);
  tags.forEach((t,k)=>{t.classList.add('won');t.style.setProperty('--n',k)});
- root.querySelector('.hm-play')?.insertAdjacentHTML('beforebegin',recapSlip(r,next));
+ (root.querySelector('.hm-go')||root.querySelector('.hm-play'))?.insertAdjacentHTML('beforebegin',recapSlip(r,next));
  if(soon)root.querySelector('.hm-recap')?.classList.add('soon');
  root.querySelector('.hm')?.classList.add('recapping');
  return moving?tags.length:0;

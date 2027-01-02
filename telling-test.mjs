@@ -49,6 +49,6 @@ assert.match(crewNews(save(60),()=>'',''),/Bosses now show where they will strik
 // The opening slip and the bar give the same number for paper that starts half mended.
 {const b=makeLevel(1595),g=describeGoals(b),r=g.find(x=>x.kind==='restore');assert.ok(r.done>0);assert.ok(openingCall(b,g,()=>'').includes('<strong>'+r.total+'</strong>'));}
 const app=readFileSync(new URL('./dist/app.mjs',import.meta.url),'utf8');
-assert.match(app,/status==='won'\)tellRank\(s,tellGoals\(\)\);else tellGoals\(\)/,'a loss never cheers');
+assert.match(app,/tellNews\(filed&&s\.status==='won'\?rankNews\(save,s\):null\)/,'a loss never cheers');
 for(const f of ['staffbenefits','places','home'])assert.doesNotMatch(readFileSync(new URL('./dist/'+f+'.mjs',import.meta.url),'utf8'),/'[^'\n]*\b[Ee]xpedition\b[^'\n]*'/);
 console.log('A win says one total, one line and one chip.');

@@ -1,4 +1,5 @@
 // Bosses mark their targets one move ahead. Clearing a piece on a mark blocks that hit.
+import {actsAs} from './dist/boss-order.mjs';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
@@ -31,7 +32,7 @@ for(const level of campaign)for(const blocksToo of [true,false]){
   const strike=r.frames.find(f=>f.kind==='attack');
   if(strike){
    strikes++;assert.equal(clock.remaining,1);assert.ok(s.aims.length);
-   const splash=BOSSES[s.boss].kind===2&&!BOSSES[s.boss].rival;
+   const splash=BOSSES[actsAs(s)].kind===2&&!BOSSES[s.boss].rival;
    if(strike.foiled){foils++;assert.deepEqual(strike.indices,[]);assert.equal(blocked.size,marks.length)}
    const open=marks.filter(i=>!blocked.has(i));
    if(!splash)for(const i of strike.indices)assert.ok(open.includes(i),label+' hit a space nobody was shown');

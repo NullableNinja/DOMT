@@ -1,3 +1,4 @@
+import {caseOf} from './boss-order.mjs';
 import {orderFor,trackOrder} from './orders.mjs';
 import {ownMoves} from './spend.mjs';
 import {pursePay} from './coins.mjs';
@@ -265,7 +266,7 @@ export function finishBoard(s,b,index=dayIndex()){
    s.highest=Math.max(s.highest,n+1);startRow(s);s.streak++;keepLongest(s);giveCup(s,b,index);countWin(s,b);
    if(b.boss!==null){
     // They join at their own level, gain a rank if they are already here, and otherwise leave a bounty.
-    const who=b.legacyRecruit||BOSSES[b.boss].recruit;
+    const who=b.legacyRecruit||BOSSES[caseOf(b)].recruit;
     if(b.legacyRecruit||s.companions[who]||COMP[who].unlock===n){b.unlocked=who;s.companions[who]=(s.companions[who]||0)+1;rankUp(s,who)}
     else b.reward+=BOUNTY;
     if(b.legacyRecruit&&n<=CAMPAIGN_LENGTH)s.companions[BOSSES[(n/10-1)%BOSSES.length].recruit]??=1;

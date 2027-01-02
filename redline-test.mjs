@@ -27,7 +27,7 @@ for(const x of SCENES){
  assert.ok(x.after.length>=1&&x.after.length<=3,x.id+' after');
  assert.ok(ACTS[x.act]);assert.ok(sceneKey(x.id));
  for(const part of [x.before,x.after])part.forEach((l,i)=>assert.equal(l.who,i%2?'pip':'redline'));
- for(const text of [...x.before,...x.after].map(l=>l.text).concat(x.lose)){
+ for(const text of [...x.before,...x.after].map(l=>l.text).concat(x.lose.split('|'))){
   assert.ok(text.length&&text.length<=80,x.id+' '+text.length+': '+text);
   assert.ok(!/['"<>&]|—|\.\.\./.test(text),x.id+' typography: '+text);
   // On the Night Train a line may run longer, and a short reply may come back after a long ride.

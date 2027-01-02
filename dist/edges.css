@@ -430,6 +430,7 @@ html[data-theme=light] #app .fg-chip{box-shadow:0 3px 0 #c9ac7d,0 0 0 var(--ink-
 .st-tag{box-shadow:0 2px 0 #c9b283,0 0 0 var(--ink-w) var(--ink-line),0 2px 0 var(--ink-w) var(--ink-line)}
 #modal .st-row{box-shadow:0 3px 0 #140c19,0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line)}
 .st-best{box-shadow:0 2px 0 var(--redd,#8d1a22),0 0 0 var(--ink-w) var(--ink-line),0 2px 0 var(--ink-w) var(--ink-line)}
+#modal .wn-chip{box-shadow:0 0 0 var(--ink-w) var(--ink-line)}
 #app .co-cup{box-shadow:0 5px 0 #140c19,0 0 0 var(--ink-w) var(--ink-line),0 5px 0 var(--ink-w) var(--ink-line)}
 #app .co-cup.on{box-shadow:0 5px 0 #04453f,0 0 0 var(--ink-w) var(--ink-line),0 5px 0 var(--ink-w) var(--ink-line)}
 #app .co-cup:active{box-shadow:0 2px 0 #140c19,0 0 0 var(--ink-w) var(--ink-line),0 2px 0 var(--ink-w) var(--ink-line)}

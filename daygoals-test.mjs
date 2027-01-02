@@ -1,8 +1,8 @@
 // Three goals a day from normal levels: possible for everyone, paid once and on the spot.
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {pickGoals,countGoals,goalView,takeNews,keepNews,fullDays,tallyMove,validGoals,keepsGoals,PAY,ALL} from './dist/daygoals.mjs';
-import {goalsCard,goalTicks,goalLine,goalSlip,putAwaySlip} from './dist/daygoals-ui.mjs';
+import {pickGoals,countGoals,goalView,takeNews,fullDays,tallyMove,validGoals,keepsGoals,PAY,ALL} from './dist/daygoals.mjs';
+import {goalsCard,goalTicks,goalLine,goalSlip} from './dist/daygoals-ui.mjs';
 import {prepEvents,finishLevel,validEvents,keepsEvents} from './dist/events.mjs';
 import {init,today,dayIndex,recordMove,finishBoard,starsFor} from './dist/progress.mjs';
 import {prepSchedule} from './dist/schedule.mjs';
@@ -67,12 +67,9 @@ assert.equal(goalView(make(30,D,{tools:7}),D),null);
 {const s=make(200);delete s.note;countGoals(s,{...all,wins:0,spare:0,stars:0},D);const back=await readSave(new Blob([encodeSave(s)]));assert.deepEqual(back.events,clone(s.events));
  const more=clone(s);countGoals(more,all,D);assert.ok(keepsEvents(s,more)&&!keepsEvents(more,s));const gone=clone(s);delete gone.events.done;assert.ok(!keepsEvents(s,gone));
  assert.ok(validGoals({}));assert.ok(!validGoals({today:{id:1}}));assert.ok(keepsGoals({},s.events));assert.ok(validEvents(s));}
-// The slip never lies over the next level's goals. Put away unread it comes back after the first move, read it does not.
-{takeNews();const up=new Set();globalThis.document={createElement:()=>({setAttribute(){},get isConnected(){return up.has(this)},remove(){up.delete(this)}}),body:{append:e=>up.add(e)}};globalThis.getComputedStyle=()=>({visibility:'visible'});
- const tell=()=>goalSlip({sound(){},buzz(){},motion:false}),list=[{i:0,text:'Win 2 levels',coins:30}];
- putAwaySlip();assert.equal(tell(),0);keepNews(list);assert(tell()>2000);assert.equal(up.size,1);
- putAwaySlip(performance.now()+300);assert.equal(up.size,0);assert(tell()>2000,'it was up too briefly');
- putAwaySlip(performance.now()+2000);assert.equal(up.size,0);assert.equal(tell(),0,'it was read');
- assert.match(readFileSync('dist/app.mjs','utf8'),/function enterLevel\(\)\{\n returnBrief=false;putAwaySlip\(\)/)}
+// The slip only draws. later.mjs says when it comes, see critic-3-test.mjs.
+{const up=new Set();globalThis.document={createElement:()=>({setAttribute(){}}),body:{append:e=>up.add(e)}};
+ const x=goalSlip([{i:0,text:'Win 2 levels',coins:30}],{sound(){},buzz(){},motion:false});assert(x.ms>2000&&up.has(x.el));assert.match(x.el.innerHTML,/Win 2 levels/);
+ assert.match(readFileSync('dist/app.mjs','utf8'),/function enterLevel\(\)\{\n returnBrief=false;later\.away\(\)/)}
 console.log('Goals: fresh each day, always possible, paid once and on the spot.');
 process.exit(0);

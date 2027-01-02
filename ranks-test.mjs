@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {CREW,brings,rankOf,looksOpen,linesOf,starsOf,pinsOf,SEASONED,validLooks,prepRanks,wearLook,rankUp,nextRank,soonest,worn,framed,sayBox,colorRow,rankNote,soonRow,rankLine} from './dist/ranks.mjs';
+import {bossAt} from './dist/boss-order.mjs';
 import {BOSSES,COMP} from './dist/office.mjs';
 import {CHARMS} from './dist/pet-art.mjs';
 import {staffRoom,staffCard} from './dist/staffroom.mjs';
@@ -38,13 +39,13 @@ assert.deepEqual([14,15,16,20,25,30].map(brings),['One more star','Another line'
  for(const crewLooks of [null,[],{1:2},{2:1},{7:0},{7:'2'},{0:1},{24:1},{'07':1},{x:1},JSON.parse('{"__proto__":1}')]){const t={...clone(s),crewLooks};assert.ok(!validLooks(t),JSON.stringify(crewLooks));assert.throws(()=>encodeSave(t),/not a valid/);prepRanks(t);assert.ok(validLooks(t))}
  const mixed={...clone(s),crewLooks:{7:1,2:1}};prepRanks(mixed);assert.deepEqual(mixed.crewLooks,{7:1});
  const old=clone(s);delete old.crewLooks;assert.equal((await readSave(new Blob([encodeSave(old)]))).crewLooks,undefined);}
-// The promised level is the one where it happens, for all thirty bosses in turn.
+// The promised level is the one where it happens, for every boss in turn.
 {const s=base(301,Object.fromEntries(all.map(i=>[i,2])));
- for(let l=310;l<=600;l+=10){s.highest=l-3;const next=soonest(s),i=BOSSES[(l/10-1)%BOSSES.length].recruit;assert.equal(next.level,l);assert.equal(next.i,i);assert.equal(nextRank(s,i).level,l);}
- for(const i of all){const x=nextRank(s,i);assert.ok(x.level>=s.highest&&x.level<s.highest+310);}
+ for(let l=310;l<=600;l+=10){s.highest=l-3;const next=soonest(s),i=BOSSES[bossAt(l)].recruit;assert.equal(next.level,l);assert.equal(next.i,i);assert.equal(nextRank(s,i).level,l);}
+ for(const i of all){const x=nextRank(s,i);assert.ok(x.level>=s.highest&&x.level<s.highest+400);}
  assert.equal(nextRank(s,0),null);assert.equal(soonest(base(5,{})),null,'somebody who is not here yet is no rank');}
 // Winning it really gives the rank, and nothing about the board knows.
-{const s=base(310,{1:2}),b=makeLevel(310),i=BOSSES[30%BOSSES.length].recruit;s.companions[i]=2;const twin=clone(s);twin.companions[i]=40;twin.crewLooks={[i]:2};
+{const s=base(310,{1:2}),b=makeLevel(310),i=BOSSES[bossAt(310)].recruit;s.companions[i]=2;const twin=clone(s);twin.companions[i]=40;twin.crewLooks={[i]:2};
  const play=t=>{const x=makeLevel(310);prepBoard(t,x);return JSON.stringify(x)};assert.equal(play(s),play(twin),'no power in a rank');
  b.status='won';b.score=5000;b.moves=3;finishBoard(s,b);assert.equal(rankOf(s,i),3);assert.equal(s.crewLooks[i],1);assert.match(rankLine(s,i),/reaches rank 3!.*A new color\. Next: a pin\./);}
 // The pages.

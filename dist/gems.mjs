@@ -43,9 +43,7 @@ export function gemSheet(s){
 // A square of blue paper folds itself into a gem above whatever is on screen, then tucks away.
 // It never takes a tap and it is gone in two seconds.
 export function gemMoment(n,{moving=true}={}){
- if(!(n>0))return;
- document.querySelector('.fg-moment')?.remove();
- const el=document.createElement('div');el.className='fg-moment'+(moving?'':' calm');el.setAttribute('aria-hidden','true');
- el.innerHTML='<span class="fg-paper"><i></i><i></i><i></i><i></i>'+gemArt()+'</span><b>+'+n.toLocaleString('en-US')+'</b>';
- document.body.append(el);setTimeout(()=>el.remove(),moving?2500:2000);
+ const el=document.createElement('div');el.className='fg-moment'+(moving?'':' calm');el.setAttribute('role','status');
+ el.innerHTML='<span class="fg-paper" aria-hidden="true"><i></i><i></i><i></i><i></i>'+gemArt()+'</span><b>+'+n.toLocaleString('en-US')+'<span class="sr-only"> folded gems</span></b>';
+ document.body.append(el);return {el,ms:moving?2500:2000};
 }

@@ -6,6 +6,7 @@ import {scraps} from './desk.mjs';
 import {stageOffer} from './side-stage.mjs';
 import {REGIONS,VOLUMES} from './office.mjs';
 import {CHAPTERS} from './progress.mjs';
+import {lookOf} from './lights.mjs';
 import {WORLDS,FLOOR,finishesFloor,starsIn} from './stops.mjs';
 const count=n=>n.toLocaleString('en-US');
 const star='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 6.4 7 .9-5.1 4.9 1.3 6.9L12 17.7l-6.2 3.4 1.3-6.9L2 9.3l7-.9z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>';
@@ -16,7 +17,8 @@ export function worldScreen(save,i,{gains=[],go='Continue',action='world-done',s
  const floor=Math.floor(i/FLOOR),big=finishesFloor(i),campaign=i<WORLDS,last=i===WORLDS-1,from=floor*FLOOR,stars=big?starsIn(save,from,FLOOR):starsIn(save,i),max=big?150:30;
  const next=campaign&&!last?REGIONS[i+1].name:'';
  const title=last?'Every world complete!':big?'Floor finished!':'World complete!';
- return '<div class="wc'+(big?' big':'')+'" data-world="'+i+'"><div class="wc-stage"><span class="wc-rays" aria-hidden="true"></span>'+
+ const look=big?null:lookOf(i);
+ return '<div class="wc'+(big?' big':'')+'"'+(look?' style="--wall:'+look.wall+';--wall2:'+look.edge+'"':'')+' data-world="'+i+'"><div class="wc-stage"><span class="wc-rays" aria-hidden="true"></span>'+
   '<header><small>'+(big?VOLUMES[floor]||'Endless':campaign?'World '+count(i+1):'Endless')+'</small><h2>'+title+'</h2></header>'+
   '<div class="wc-frame">'+pageImage(i,10,true)+'<b>'+worldName(i)+'</b></div>'+scraps(big?60:36)+'</div>'+
   (big?'<div class="wc-strip" aria-label="All five worlds of this floor">'+Array.from({length:FLOOR},(_,k)=>'<span style="--k:'+k+'">'+pageImage(from+k,10)+'</span>').join('')+'</div>':'')+

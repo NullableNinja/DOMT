@@ -81,6 +81,9 @@ export function obstacleGroups(s){
  }
  return [...groups.values()].map(({type,count,colors})=>({type,count,colors:[...colors],name:OBSTACLES[type].name,rule:OBSTACLES[type].rule}));
 }
+// What an obstacle goal still asks for, always in the same order, so that a picture never changes places.
+const PLACE=Object.keys(OBSTACLES);
+export const kindsLeft=s=>obstacleGroups(s).filter(g=>g.type!=='permit').sort((a,b)=>PLACE.indexOf(a.type)-PLACE.indexOf(b.type));
 export function attackText(s){
  if(s.boss===null)return '';
  if(s.bossHP<=0)return 'Guardian defeated';

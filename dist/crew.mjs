@@ -14,6 +14,8 @@
 // Anything new takes a place under 2 or 3. It never adds moves to a first try.
 // sim/measure.mjs measures all of this.
 import {COMP,EQUIPMENT,officeStatus} from './office.mjs';
+import {bossWith} from './boss-order.mjs';
+import {recast} from './curriculum.mjs';
 export const HELP={moves:2,uses:1,places:2};
 // Not a first try: the level is already beaten, or this player has just lost it.
 const again=(s,b)=>!!s.stars[b.level]||s.benefits?.help.level===b.level&&s.benefits.help.losses>0;
@@ -23,7 +25,11 @@ export function helpFor(s,b){
   charge:(key?3:0)+(modem?5:0),perMove:cards?2:0,coins:mate.scraps+(roll?10:0)};
 }
 // Puts a coworker on a board that has not been played yet.
-export function onDuty(b,partner){return Object.assign(b,{partner,charge:0,uses:0,once:true})}
+// If the boss is that same coworker, somebody else stands in for them.
+export function onDuty(b,partner){
+ Object.assign(b,{partner,charge:0,uses:0,once:true});
+ return recast(b,bossWith(b,partner));
+}
 // A board that was already in play when the rules changed has no `once`. It keeps the tool, the
 // price and the refills it started with until it is finished.
 const BEFORE='cut18 cross42 cut12 prism55 prism40 cross50 cross36 prism46 cut10 cross44 prism51 cut25 cross32 cut14 prism37 cross28 cut11 prism47 cross40 cross29 cut16 cross38 prism59 prism44'.split(' ').map(x=>[x.replace(/\d+/,''),+x.replace(/\D+/,'')]);
