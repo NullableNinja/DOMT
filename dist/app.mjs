@@ -2,7 +2,7 @@ import {local,comma} from './numbers.mjs';
 import {readPass,passFor,passBoard,passTitle,passButton,passOffer,passResult,sendPass,tooEarly} from './pass.mjs';
 import {shelfHere,packShelf,unpackShelf} from './maker-store.mjs';
 import {visibleIdeas} from './maker-sim.mjs';
-import {createDoor,isMade,madeClock,tableDoor} from './maker-door.mjs';
+import {createMakerDoor,isMade,madeClock,tableDoor} from './maker-door.mjs';
 import {FILE_FOLDS,isFile,fileName,oldCase} from './today-file.mjs';
 import {fileWin} from './today-card.mjs';
 import {lossTalk} from './boss-talk.mjs';
@@ -840,7 +840,9 @@ const cocoa=createCocoa({save:()=>save,state:()=>state(),persist:()=>persist(),m
 const bring=createBring({save:()=>save,state:()=>state(),persist:()=>persist(),start:()=>state().introduced?closeModal():startBoard(),retry:()=>begin(state().level,save.mode,state().variant),
  over:(html,cls,result)=>{modal(html,true,cls);backToResult=result},redraw:()=>{renderBoard(state());updateBoost();cocoa.banner($('main'),state())},sound:x=>sound(x),buzz:x=>buzz(x),toast:x=>toast(x)});
 // Levels that players draw. See maker-door.mjs and docs/level-maker.md.
-const maker=createDoor({save:()=>save,state:()=>save.mode==='trial'?save.trial:null,root:()=>$('main'),tab:()=>tab,busy:()=>busy,
+// Sending a made level asks here first. The age question takes this over: then=>door.need('share',then).
+const askGrownUp=then=>then();
+const maker=createMakerDoor({allow:then=>askGrownUp(then),save:()=>save,state:()=>save.mode==='trial'?save.trial:null,root:()=>$('main'),tab:()=>tab,busy:()=>busy,
  ready:()=>tab==='play'&&!busy&&!document.hidden&&$('modal').hidden&&!document.querySelector('.dk-call'),
  go:to=>navigate(to),home:()=>homeNews(),begin:()=>playLevel(save.highest),back:()=>{save.mode='journey';persist()},play:b=>{save.trial=b;save.mode='trial';openBoard()},
  modal:(...x)=>modal(...x),close:()=>{if(!$('modal').hidden)closeModal()},focus:()=>$('modal').querySelector('.dk-go')?.focus({preventScroll:true}),

@@ -9,7 +9,7 @@ const ICON='<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M6 12h46v40H6z"
 export const tableIcon=()=>ICON;
 // The door in HQ. `ready` until somebody has been there once.
 export const tableDoor=()=>{let been=false;try{been=JSON.parse(localStorage.getItem('unfolded-makes-v1'))?.told===true}catch{}return been};
-export function createDoor(env){
+export function createMakerDoor(env){
  let app=null,coming=null,before=0,quiet=false;
  const load=()=>coming??=import('./maker-app.mjs').then(m=>app=m.createMaker(env),e=>{coming=null;throw e});
  const go=(name,...a)=>{if(app){app[name](...a);return}if(quiet)return;quiet=true;load().then(()=>{quiet=false;app[name](...a)},()=>{quiet=false;env.toast('That needs the internet once. Try again when you are online.')})};

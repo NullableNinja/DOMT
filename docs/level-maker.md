@@ -24,6 +24,10 @@ HQ, My things, **Your levels**: a drafting table. Draw a board, beat it once, se
 
 Not paintable: folded gate, seed pod, permit, printer jam.
 
+## Asking a grown-up
+
+Every made link leaves through `askGrownUp(then)` in `app.mjs`. It says yes for now. With the age question it becomes `then=>door.need('share',then)`, and nothing else changes.
+
 ## Fair
 
 - The seed decides the board and the refills. No tools, folds, shuffle, coworker, streak or gifts.

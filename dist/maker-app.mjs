@@ -122,7 +122,7 @@ export function createMaker(env){
  function send(code){
   const own=shelf.own(code),r=own||shelf.friend(code);if(!r?.m)return;
   const l=readLevel(code),name=titleOf(l),score=r.m+(r.m===1?' move':' moves')+' and '+clockText(r.t*1000);
-  return shareLink(own?'I made a level: '+name+'. Beat '+score+'.':'I played '+name+' in '+score+'. Your turn.',madeLink(code,cardOf(r,!!own)),env.say);
+  env.allow(()=>shareLink(own?'I made a level: '+name+'. Beat '+score+'.':'I played '+name+' in '+score+'. Your turn.',madeLink(code,cardOf(r,!!own)),env.say));
  }
  const acts={
   leave(){env.go(shelf.data.own.length||shelf.data.friends.length?'makes':'things')},
