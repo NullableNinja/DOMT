@@ -5,6 +5,7 @@
 // Nothing here owns money. The sum is saved before, the number ends at what it is told, and any tap ends the show.
 // Each coin is two elements that only move, turn and fade, so the browser draws them without the page's help.
 import {coinArt} from './cashart.mjs';
+import {local} from './numbers.mjs';
 export const MOST=24,LONGEST=900,SPENT=380;
 // How many coins stand for n, when each leaves and lands, and whether the purse glows.
 export function coinPlan(n,spend=false){
@@ -37,7 +38,7 @@ let running=null;
 // at: wait this long first. Gives back when the last one has landed, in milliseconds, or 0 when nothing flies.
 export function showCoins({from,to,n,number=null,aim=null,at=0,spend=false,moving=true,clink=()=>{},buzz=()=>{}}){
  endCoins();
- const a=rectOf(from),b=rectOf(to),p=coinPlan(n,spend),sum=()=>typeof number.to==='function'?number.to():number.to,write=x=>{if(number?.el.isConnected)number.el.textContent=(number.text||(v=>v.toLocaleString('en-US')))(x)};
+ const a=rectOf(from),b=rectOf(to),p=coinPlan(n,spend),sum=()=>typeof number.to==='function'?number.to():number.to,write=x=>{if(number?.el.isConnected)number.el.textContent=(number.text||local)(x)};
  if(!moving||!p.many||!a?.width||!b?.width||!document.body.animate){if(number)write(sum());return 0}
  let [x0,y0]=middle(a),[x1,y1]=middle(b);const out=[],timers=[],purse=to?.animate?to:null,ms=at+p.lands.at(-1);let last=-1e9;
  const end=()=>{

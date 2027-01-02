@@ -1,9 +1,10 @@
 // The title My badge shows by itself, earned by what somebody did: levels, bosses, wins in a row, weekly
 // stories and pets. Worked out from the save each time, so there is nothing to store and nothing to lose.
 // Whoever picks another title on the badge keeps that one.
+import {comma} from './numbers.mjs';
 import {bestRow} from './streak.mjs';
 import {storyDone} from './caseweek.mjs';
-const n3=n=>n.toLocaleString('en-US');
+const n3=comma;
 // Every list goes up in the same steps, so a 4 among the pets is about as far along as a 4 among the
 // levels. The highest step wins, and on a draw the first list here: levels are what everybody has.
 export const TRACKS=[

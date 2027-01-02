@@ -2,6 +2,7 @@
 // brings one small thing to see or to read. It never touches moves, charge, coins or skills.
 // save.crewLooks = {coworker: 1 or 2}: the color a coworker wears. Nobody in it means the first color.
 // Everything about one coworker is one row in CREW, so a new coworker is one new row.
+import {comma} from './numbers.mjs';
 import {BOSSES,COMP} from './office.mjs';
 import {CHARMS,charmIcon} from './pet-art.mjs';
 import {bossAt} from './boss-order.mjs';
@@ -105,7 +106,7 @@ export const badgeClass=(s,i)=>CREW[i]&&rankOf(s,i)>7?' rk-goldcard':'';
 export const badgePin=(s,i)=>pinsOf(s,i).slice(-1).map(pinOf).join('');
 
 /* ---- What it says ---- */
-const num=n=>n.toLocaleString('en-US');
+const num=comma;
 let told=0;
 export function sayBox(s,i,next=false){
  const list=linesOf(s,i);if(!list.length)return '';

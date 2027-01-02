@@ -47,7 +47,7 @@ assert.doesNotMatch(scoreSlip({score:5,personalBest:true,first:true}),/New best/
 {const s=save(120);s.rewards={waiting:['medals-1','medals-2','gold-1']};s.benefits.gold[1]=1;assert.ok(claimSet(s,'medals'));assert.equal(nextFind(s),'gold-1');assert.deepEqual(s.rewards.waiting,['gold-1']);}
 assert.match(crewNews(save(60),()=>'',''),/Bosses now show where they will strike\. Match there to block it\. Trying again is always free\./);
 // The opening slip and the bar give the same number for paper that starts half mended.
-{const b=makeLevel(1595),g=describeGoals(b),r=g.find(x=>x.kind==='restore');assert.ok(r.done>0);assert.ok(openingCall(b,g,()=>'').includes('<strong>'+r.total+'</strong>'));}
+{let b,g,r;for(let l=3001;!(r?.done>0);l++){b=makeLevel(l);g=describeGoals(b);r=g.find(x=>x.kind==='restore')}assert.ok(openingCall(b,g,()=>'').includes('<strong>'+r.total+'</strong>'));}
 const app=readFileSync(new URL('./dist/app.mjs',import.meta.url),'utf8');
 assert.match(app,/tellNews\(filed&&s\.status==='won'\?rankNews\(save,s\):null\)/,'a loss never cheers');
 for(const f of ['staffbenefits','places','home'])assert.doesNotMatch(readFileSync(new URL('./dist/'+f+'.mjs',import.meta.url),'utf8'),/'[^'\n]*\b[Ee]xpedition\b[^'\n]*'/);

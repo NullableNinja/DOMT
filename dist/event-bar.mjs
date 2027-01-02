@@ -3,7 +3,7 @@
 // caseweek-ui.mjs fills it for the Case of the Week. It hangs under the top row of the map, and a small one
 // stands on the win sheet.
 const pct=(n,goal)=>Math.max(0,Math.min(100,100*n/Math.max(1,goal))).toFixed(1);
-const fmt=n=>n.toLocaleString('en-US');
+import {local as fmt} from './numbers.mjs';
 const CLOCK='<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="#fff2d4" stroke="currentColor" stroke-width="2"/><path d="M8 4.600V8l2.300 1.700" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round"/></svg>';
 // color: [frame, its edge]. item, prize: pictures. amount: "x1", or "50" for coins. plus: just found, on the small one.
 // was: where the fill starts from. time: null where there is no room for it.

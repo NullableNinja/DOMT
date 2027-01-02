@@ -1,6 +1,7 @@
 // What a win gives back, one thing at a time: stars, coins, the week's prize, paper confetti.
 // It plans when each part lands, so that the picture and its sound start together and two sounds
 // never start on top of each other. Everything is already paid and saved before any of this runs.
+import {comma} from './numbers.mjs';
 import {notesOf,AHEAD} from './payoff-sounds.mjs';
 import {shakeOf} from './react.mjs';
 import {showRow} from './streak-show.mjs';
@@ -29,7 +30,7 @@ export function dartPlan(n,intro,gap){
 
 /* ---- Numbers that count ---- */
 const counting=new WeakMap();
-const fmt=n=>n.toLocaleString('en-US');
+const fmt=comma;
 // Only the newest count on an element goes on. `text` writes the number its own way.
 export function countUp(el,{from=0,to=+el?.dataset.count,at=700,ms=COUNT,text=n=>'+'+fmt(n),done}={}){
  if(!el)return;

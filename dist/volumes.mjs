@@ -19,8 +19,8 @@ export const CAMPAIGN_LENGTH=facts.length,LAST=facts.last;
 // The titles are few and short, and the shelf and the album list them all.
 export const TITLES=facts.titles;
 
-// Code that a volume brings. The rules of its boards, and the scenery of its pop-ups, which is fetched on sight.
-const RULES={3:()=>import('./mailroom.mjs'),4:()=>import('./pressroom.mjs'),5:()=>import('./nighttrain.mjs'),6:()=>import('./millroom.mjs'),[LAST]:async()=>({...await import('./endless-budgets.mjs'),...await import('./fun-budgets.mjs')})};
+// Code that a volume brings. The rules of its boards or the drawings on them, and the scenery of its pop-ups, which is fetched on sight.
+const RULES={2:()=>import('./benefits-boards.mjs'),3:()=>import('./mailroom.mjs'),4:()=>import('./pressroom.mjs'),5:()=>import('./nighttrain.mjs'),6:()=>import('./millroom.mjs'),[LAST]:async()=>({...await import('./endless-budgets.mjs'),...await import('./fun-budgets.mjs')})};
 const SCENERY={3:()=>import('./mail-scenes.mjs'),4:()=>import('./press-scenes.mjs'),5:()=>import('./train-scenes.mjs'),6:()=>import('./mill-scenes.mjs')};
 
 export const ON_ITS_WAY='Your level is still on its way. Is the internet connected?';
