@@ -59,7 +59,7 @@
 @media(max-height:520px) and (min-aspect-ratio:1/1) and (max-width:700px){#modal .dk-end.win:has(.pictured){grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px;padding-inline:14px}#modal .dk-end.win:has(.pictured) h2{font-size:21px}}
 /* Upright and still too tall with the picture beside the words: every row closes up a little. fitWin() in cocoa-ui.mjs asks for it. */
 @media(max-aspect-ratio:1/1){
- #modal .dk-end.win.co-full{gap:8px;margin-top:62px;padding-top:54px;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+ #modal .dk-end.win.co-full{gap:8px;margin-top:62px;padding-top:54px;padding-bottom:calc(20px + env(safe-area-inset-bottom))}
  #modal .dk-end.win.co-full h2{font-size:clamp(20px,6.4vw,25px)}.co-full .dk-end-head{flex-wrap:nowrap;gap:6px}#modal .co-full .dk-earned{font-size:23px;gap:5px}.co-full .dk-coin{width:32px;height:34px}
  #modal .co-full>.pz-after{margin:0;padding:5px 10px 4px;font-size:15px;line-height:1.2}#modal .co-full>.cw-line{padding-block:4px;font-size:14px;line-height:1.2}
  .co-full .dk-loot{gap:5px}.co-full .dk-loot span{padding:4px 8px;font-size:13px}#modal .co-full>.pts-slip{margin:0}
@@ -71,7 +71,7 @@
 /* The smallest phones, held upright: a long level number keeps its line, and a page of the weekly story still leaves the buttons in view. */
 @media(max-height:620px) and (max-aspect-ratio:1/1){
  #modal .dk-end.win:has(.pictured) h2{font-size:20px}.dk-end.win:has(.pictured) .dk-end-head{gap:4px}.dk-end.win:has(.pictured) .dk-earned{font-size:21px}.dk-end.win:has(.pictured) .dk-coin{width:30px;height:32px}
- #modal .dk-end.win:has(.pictured):has(>.cw-line){gap:5px;margin-top:42px;padding-top:42px;padding-bottom:calc(13px + env(safe-area-inset-bottom))}
+ #modal .dk-end.win:has(.pictured):has(>.cw-line){gap:5px;margin-top:42px;padding-top:42px;padding-bottom:calc(18px + env(safe-area-inset-bottom))}
  .dk-end.win:has(.pictured):has(>.cw-line) :is(.dk-stars){top:-36px}.dk-end.win:has(>.cw-line) .dk-star{width:62px;height:62px}.dk-end.win:has(>.cw-line) .dk-star.s2{width:78px;height:78px}
  #modal .dk-end.win:has(>.cw-line) .dk-said.pictured p{font-size:14px;line-height:1.2}
  .dk-end.win:has(>.cw-line) .dk-loot span{padding:3px 6px}
