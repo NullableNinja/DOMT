@@ -199,7 +199,7 @@ for(let level=5001;level<=6000;level++){
  if(!plan.fastener&&!measured)continue;
  // A board nobody has measured yet gets room to finish. A measured one has to be won in time.
  if(!measured)s.moves=s.initialMoves=70;
- profile.highest=level;
+ profile.highest=level;profile.streak=0; // No Super Confetti: these are plain hints.
  let b=profile.journey=prepBoard(profile,{...s,partner:0,uses:0}),tried=false;
  while(b.status==='playing'){
   const m=suggest(b),raw=move(b,m.a,m.b,{record:false}),full=move(b,m.a,m.b);
@@ -211,7 +211,7 @@ for(let level=5001;level<=6000;level++){
    assert.deepEqual(suggest(copy),suggest(b));tried=true;
   }
  }
- assert.equal(b.status,'won','Hints on '+level+' '+plan.fastener+' '+b.goals[0].done);
+ assert.equal(b.status,'won','Hints on '+level+' '+plan.fastener+' '+(b.goals[0]?.done??'boss'));
  assert.ok(finishBoard(profile,b));assert.ok(!finishBoard(profile,b));
  assert.equal((await roundtrip(profile)).journey.status,'won');wins++;
 }

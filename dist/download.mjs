@@ -3,7 +3,7 @@ export const paths=["air.webp","album.mjs","app.mjs","art.mjs","audio.mjs","audi
 export const extras=["pet-crumple-parts.webp","pet-crumple.webp","pet-greg-parts.webp","pet-greg.webp","pet-inkling-parts.webp","pet-inkling.webp","pet-snippet-parts.webp","pet-snippet.webp","pet-tack-parts.webp","pet-tack.webp"];
 export async function prepare(update){
  const scope=new URL('./',import.meta.url).href;
- const prefix='domt-'+scope+'-',cacheID=prefix+'e95e8fe154e3be';
+ const prefix='domt-'+scope+'-',cacheID=prefix+'83f3c7f5e69c44';
  // Reclaim abandoned partial downloads only if no worker owns this game.
  const existing=await navigator.serviceWorker.getRegistration(scope);
  if(!existing?.active&&!existing?.waiting&&!existing?.installing){
