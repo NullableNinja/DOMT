@@ -193,3 +193,5 @@ html[data-theme=light] #app .fg-chip{background:#fff6e2;color:#2e1d2f;box-shadow
  .dk-line:has(.co-mark,.cw-count:not([hidden])):has(#boardNote>*){gap:7px}.dk-line:has(.co-mark,.cw-count:not([hidden])):has(#boardNote>*) .dk-score>span{display:none}
 }
 @media(min-aspect-ratio:1/1){.large #boardNote .board-info>:not(.info-icon){white-space:normal}}
+/* Sideways the tools stand under this box, so it may not grow a row for the pet. */
+@media(min-aspect-ratio:1/1) and (max-height:520px){#app .pz-pal{height:26px;--size:38px}#app .dk-line:has(.co-mark):has(.cw-count:not([hidden])) .pz-pal{display:none}.dk-line:has(.co-mark):has(.cw-count:not([hidden])){column-gap:6px}}
