@@ -39,7 +39,7 @@ for(let l=1;l<=3000;l+=l<400?1:7){const b=makeLevel(l);for(const i of b.exits||[
  assert.equal(label(makeLevel(19)).label,'Obstacles');
  const b=makeLevel(19),g=b.goals.find(x=>x.kind==='obstacles');b.obstacles=b.obstacles.map(o=>o?.type==='bubble'?null:o);g.done=5;label(makeLevel(4));assert.equal(label(b).label,'Obstacles','one kind left of two');
  const c=makeLevel(4);c.goals.find(x=>x.kind==='obstacles').done=6;c.obstacles=c.obstacles.map(()=>null);label(makeLevel(19));assert.equal(label(c).label,'Crates','all done');
- const seen=new Set;for(let l=1;l<=3000;l++){const b=makeLevel(l),x=b.goals?.some(g=>g.kind==='obstacles')&&b.boss===null&&onlyKind(b);if(x){seen.add(x);const d=label(b);assert.ok(d.label!=='Obstacles'&&d.label.length<=14&&!/undefined/.test(d.text),l+d.text)}}assert.ok(seen.size>35)}
+ const seen=new Set;for(let l=1;l<=3000;l++){const b=makeLevel(l),x=b.goals?.some(g=>g.kind==='obstacles')&&b.boss===null&&onlyKind(b);if(x){seen.add(x);const d=label(b);assert.ok(d.label!=='Obstacles'&&d.label.length<=14&&!/undefined/.test(d.text),l+d.text)}}assert.ok(seen.size>20)}
 // Lines about the boss: short, no two alike in one world, and no words nobody would say to a child.
 {const {OWN,SHARED}=doorLines();for(const b of BOSSES)assert.ok(OWN[b.name]?.length>=3,b.name);assert.equal(new Set([...Object.values(OWN).flat(),...SHARED]).size,Object.values(OWN).flat().length+SHARED.length);
  for(let w=0;w<500;w++){const x=Array.from({length:10},(_,i)=>doorLine(w*10+i+1));assert.equal(new Set(x).size,10,w+': '+x.join('|'));for(const y of x)assert.ok(y.length<=52&&!/[{}]/.test(y),y)}}

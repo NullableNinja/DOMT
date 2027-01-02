@@ -2,7 +2,7 @@
 // Why it looks like this: docs/arrivals.md. After a change run arrivals-test.mjs.
 
 // Levels up to here are dealt from this schedule. After it the older boards still run.
-export const SETTLED=300;
+export const SETTLED=1000;
 
 // Board rules, easiest to read first. A rule is an obstacle id, or one of cargo, seams, current, restore, portals and wind.
 // None may come earlier than in formerRules, or a player who is past its level would never have met it. Parcels

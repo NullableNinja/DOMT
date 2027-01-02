@@ -49,11 +49,11 @@ Each new rule gets a level to itself. Two or three gentle boards use it right af
 - One rule on a board through level 17, two through level 100, and three after that.
 - One showpiece in every fifty levels (148, 198, 248…) uses the whole cast.
 - One hard file in every fifty levels (126, 176, 226…) is followed by a breather.
-- Every twenty levels has a cast of four or five rules. Nothing else turns up, bosses included.
+- Every twenty levels has a cast of four to six rules. Nothing else turns up, bosses included.
 - A rule that stays away for 40 levels comes back with a one-line reminder.
 - Players who unlocked a fold or met a rule under an older table keep it.
 
-Levels up to ${SETTLED} follow this plan. ${SETTLED<LAST?'Levels '+(SETTLED+1)+'–'+LAST.toLocaleString('en-US')+' still have their older boards, with up to four rules each, and use rules this table only teaches later. They come next.':''}
+Levels up to ${SETTLED.toLocaleString('en-US')} follow this plan. ${SETTLED<LAST?'Levels '+(SETTLED+1)+'–'+LAST.toLocaleString('en-US')+' still have their older boards, with up to four rules each, and use rules this table only teaches later. They come next.':''}
 
 ## What arrives when
 

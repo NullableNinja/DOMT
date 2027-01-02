@@ -2,6 +2,7 @@
 // node tune-curve.mjs retune 12 40 373   deal those levels again with fresh players
 // node tune-curve.mjs refit [levels]     keep each deal and fit only its moves, with fresh players
 // Each deal is played with a streak's free Rocket too (rocket-cost.mjs). Run tune-rocket.mjs afterwards.
+// Past level 300 nobody without a streak or a coworker may win less than FLOOR.
 // Progress lives in TUNE_DIR, one line per level, so a stopped run can continue.
 import {Worker,isMainThread,parentPort,workerData} from 'node:worker_threads';
 import {appendFileSync,existsSync,mkdirSync,readFileSync,writeFileSync} from 'node:fs';
@@ -16,7 +17,7 @@ import {orderFor,trackOrder} from './dist/orders.mjs';
 import {policy,actionTime} from './play-policy.mjs';
 import {rocketSpoils} from './rocket-cost.mjs';
 
-const PIP=2,CAP=46,SPARE=1,debuts=Object.fromEntries(introductions);
+const PIP=2,CAP=46,SPARE=1,FLOOR=.58,debuts=Object.fromEntries(introductions);
 // What a level should feel like: win rate, most moves left in a typical win (as a
 // share of the budget), and the budget to build it around.
 export function target(level,kind){
@@ -35,7 +36,7 @@ export function target(level,kind){
  if(easy)return {low:.90,high:.95,aim:.925,left:.30,moves:[15,25]};
  // Fewer new rules means fewer gentle lessons, so the boards between them are a little kinder early on.
  const plan=level<=100?{peak:[.68,.78,.14],boss:[.75,.85,.17],build:[.84,.92,.24]}:
-  {peak:[.65,.75,.12],hard:[.55,.65,.10],boss:[.72,.82,.15],build:level<=300?[.80,.89,.21]:[.78,.88,.20]};
+  {peak:[.65,.75,.12],hard:level<=300?[.55,.65,.10]:[.58,.68,.11],boss:[.72,.82,.15],build:level<=300?[.80,.89,.21]:[.78,.88,.20]};
  const [low,high,left]=plan[kind]||plan.build;
  return {low,high,aim:(low+high)/2,left,moves:level<=100?[17,26]:[18,30]};
 }
@@ -103,7 +104,8 @@ function tune(level,runs,stream,tries,fixed){
    for(let moves=Math.max(8,need+SPARE+PIP);moves<=CAP-2;moves++){
     const now=at(games,moves);
     const miss=Math.max(0,aim.low+.01-now.win,now.win-aim.high+.01)*100+Math.abs(now.win-aim.aim)*10+Math.max(0,now.left-aim.left)*60
-     +(level>20?Math.max(0,8.5-now.used)*2.5:0)+Math.max(0,(level<=10?12:13)-moves)*.8+Math.max(0,now.time-115)*.3+(level>10?Math.max(0,.37-now.close)*(level>40?8:24)+Math.max(0,now.early-.04)*40:0);
+     +(level>20?Math.max(0,8.5-now.used)*2.5:0)+Math.max(0,(level<=10?12:13)-moves)*.8+Math.max(0,now.time-115)*.3+(level>10?Math.max(0,.37-now.close)*(level>40?8:24)+Math.max(0,now.early-.04)*40:0)
+     +(level>300?Math.max(0,FLOOR-now.win)*300:0);
     if(!pick||miss<pick.miss)pick={moves,miss,...now};
     if(now.win>aim.high+.06)break;
    }

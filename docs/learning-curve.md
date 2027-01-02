@@ -6,11 +6,11 @@ Each new rule gets a level to itself. Two or three gentle boards use it right af
 - One rule on a board through level 17, two through level 100, and three after that.
 - One showpiece in every fifty levels (148, 198, 248…) uses the whole cast.
 - One hard file in every fifty levels (126, 176, 226…) is followed by a breather.
-- Every twenty levels has a cast of four or five rules. Nothing else turns up, bosses included.
+- Every twenty levels has a cast of four to six rules. Nothing else turns up, bosses included.
 - A rule that stays away for 40 levels comes back with a one-line reminder.
 - Players who unlocked a fold or met a rule under an older table keep it.
 
-Levels up to 300 follow this plan. Levels 301–1,000 still have their older boards, with up to four rules each, and use rules this table only teaches later. They come next.
+Levels up to 1,000 follow this plan. 
 
 ## What arrives when
 
@@ -33,46 +33,46 @@ Levels up to 300 follow this plan. Levels 301–1,000 still have their older boa
 | 218 | Carbon Copy | Free fold |  |
 | 236 | Frozen paper | Board rule | 237, 238, 242 |
 | 272 | Moving paper strip | Board rule | 273, 274, 278 |
-| 322 | Desk lamp | Board rule | 323, 324, 328 |
-| 374 | Tool parcel | Board rule | 375, 377, 378 |
-| 428 | Secret pocket | Board rule | 429, 432, 434 |
-| 482 | Overdue memo | Board rule | 483, 484, 486 |
-| 534 | Turning gravity | Board rule | 535, 536, 538 |
-| 586 | Glue | Board rule | 587, 588, 592 |
-| 638 | Foil seal | Board rule | 639, 642, 644 |
-| 692 | Corrugated wall | Board rule | 693, 694, 696 |
-| 746 | Foldgates | Board rule | 747, 749, 752 |
-| 802 | Ribbon | Board rule | 803, 804, 806 |
-| 856 | Scorch | Board rule | 857, 858, 862 |
-| 908 | Sealed letter | Board rule | 909, 912, 914 |
-| 956 | Paperwork | Board rule | 957, 958, 962 |
-| 1064 | Repairs | Board rule | 1065, 1066, 1068 |
-| 1128 | Pay stub | Board rule | 1129, 1132, 1134 |
-| 1192 | Laminate | Board rule | 1193, 1194, 1196 |
-| 1304 | File cabinet | Board rule | 1305, 1306, 1308 |
-| 1358 | Carbon sheet | Board rule | 1359, 1362, 1364 |
-| 1408 | Security badge | Board rule | 1409, 1412, 1414 |
-| 1454 | Seed pod | Board rule | 1455, 1456, 1458 |
-| 1564 | Wax seal | Board rule | 1565, 1566, 1568 |
-| 1628 | Rolltop desk | Board rule | 1629, 1632, 1634 |
-| 1692 | Element seal | Board rule | 1693, 1694, 1696 |
-| 1804 | Ink press | Board rule | 1805, 1806, 1808 |
-| 1858 | Time clock | Board rule | 1859, 1862, 1864 |
-| 1908 | Binding contract | Board rule | 1909, 1912, 1914 |
-| 1954 | Side drawer | Board rule | 1955, 1956, 1958 |
-| 2064 | Staples | Board rule | 2065, 2066, 2068 |
-| 2128 | Double vault | Board rule | 2129, 2132, 2134 |
-| 2192 | Desk magnet | Board rule | 2193, 2194, 2196 |
-| 2304 | Stubborn crease | Board rule | 2305, 2306, 2308 |
-| 2358 | Itemized receipt | Board rule | 2359, 2362, 2364 |
-| 2408 | Cocoon | Board rule | 2409, 2412, 2414 |
-| 2454 | Redaction | Board rule | 2455, 2456, 2458 |
-| 2564 | Paper shutter | Board rule | 2565, 2566, 2568 |
-| 2628 | Court docket | Board rule | 2629, 2632, 2634 |
-| 2692 | Shredder | Board rule | 2693, 2694, 2696 |
-| 2804 | Chromatic lock | Board rule | 2805, 2806, 2808 |
-| 2868 | Unpaid overtime | Board rule | 2869, 2872, 2874 |
-| 2934 | Audit notice | Board rule | 2935, 2936, 2938 |
+| 322 | Desk lamp | Board rule | 323, 324 |
+| 374 | Tool parcel | Board rule | 375, 378 |
+| 428 | Secret pocket | Board rule | 429, 432 |
+| 482 | Overdue memo | Board rule | 484, 486 |
+| 534 | Turning gravity | Board rule | 536, 538 |
+| 586 | Glue | Board rule | 588, 592 |
+| 638 | Foil seal | Board rule | 639, 642 |
+| 692 | Corrugated wall | Board rule | 694, 696 |
+| 746 | Foldgates | Board rule | 749, 752 |
+| 802 | Ribbon | Board rule | 804, 806 |
+| 856 | Scorch | Board rule | 858, 862 |
+| 908 | Sealed letter | Board rule | 909, 912 |
+| 956 | Paperwork | Board rule | 958, 962 |
+| 1064 | Repairs | Board rule | 1066, 1068 |
+| 1128 | Pay stub | Board rule | 1129, 1132 |
+| 1192 | Laminate | Board rule | 1194, 1196 |
+| 1304 | File cabinet | Board rule | 1306, 1308 |
+| 1358 | Carbon sheet | Board rule | 1359, 1362 |
+| 1408 | Security badge | Board rule | 1409, 1412 |
+| 1454 | Seed pod | Board rule | 1456, 1458 |
+| 1564 | Wax seal | Board rule | 1566, 1568 |
+| 1628 | Rolltop desk | Board rule | 1629, 1632 |
+| 1692 | Element seal | Board rule | 1694, 1696 |
+| 1804 | Ink press | Board rule | 1806, 1808 |
+| 1858 | Time clock | Board rule | 1859, 1862 |
+| 1908 | Binding contract | Board rule | 1909, 1912 |
+| 1954 | Side drawer | Board rule | 1956, 1958 |
+| 2064 | Staples | Board rule | 2066, 2068 |
+| 2128 | Double vault | Board rule | 2129, 2132 |
+| 2192 | Desk magnet | Board rule | 2194, 2196 |
+| 2304 | Stubborn crease | Board rule | 2306, 2308 |
+| 2358 | Itemized receipt | Board rule | 2359, 2362 |
+| 2408 | Cocoon | Board rule | 2409, 2412 |
+| 2454 | Redaction | Board rule | 2456, 2458 |
+| 2564 | Paper shutter | Board rule | 2566, 2568 |
+| 2628 | Court docket | Board rule | 2629, 2632 |
+| 2692 | Shredder | Board rule | 2694, 2696 |
+| 2804 | Chromatic lock | Board rule | 2806, 2808 |
+| 2868 | Unpaid overtime | Board rule | 2869, 2872 |
+| 2934 | Audit notice | Board rule | 2936, 2938 |
 
 ## Rules on one board
 
@@ -81,37 +81,37 @@ Levels up to 300 follow this plan. Levels 301–1,000 still have their older boa
 | 1–20 | 0.8 | 2 |
 | 21–100 | 1.2 | 2 |
 | 101–300 | 1.9 | 5 |
-| 301–1000 | 2.5 | 6 |
+| 301–1000 | 2.0 | 6 |
 
 ## How it plays
 
-These numbers come from 259,176 simulated plays, 200 on each level. The player sees the board, makes some mistakes and starts with Pip’s two extra moves. It never uses tools, folds or staff skills, so real players have a little more help. `docs/learning-curve.csv` has every level.
+These numbers come from 232,600 simulated plays, 200 on each level. The player sees the board, makes some mistakes and starts with Pip’s two extra moves. It never uses tools, folds or staff skills, so real players have a little more help. `docs/learning-curve.csv` has every level.
 
 | Levels | Count | Wins | Lowest | Moves left | Share of budget | Wins with 3 or fewer left | Seconds |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1–10 | 10 | 96% | 91% | 4.2 | 32% | 40% | 38 |
-| 11–40 | 30 | 91% | 79% | 5.3 | 28% | 31% | 60 |
+| 1–10 | 10 | 96% | 91% | 4.3 | 33% | 40% | 38 |
+| 11–40 | 30 | 90% | 79% | 5.3 | 28% | 31% | 60 |
 | 41–100 | 60 | 86% | 61% | 4.9 | 25% | 37% | 64 |
 | 101–300 | 200 | 83% | 56% | 4.5 | 22% | 42% | 71 |
-| 301–500 | 200 | 83% | 56% | 4.7 | 23% | 39% | 74 |
-| 501–700 | 200 | 83% | 50% | 4.7 | 23% | 38% | 73 |
-| 701–900 | 200 | 83% | 57% | 4.8 | 22% | 37% | 76 |
-| 901–1000 | 100 | 82% | 53% | 4.6 | 21% | 39% | 77 |
+| 301–500 | 200 | 82% | 60% | 4.5 | 22% | 41% | 74 |
+| 501–700 | 200 | 82% | 60% | 4.7 | 22% | 39% | 78 |
+| 701–900 | 200 | 82% | 59% | 4.6 | 21% | 40% | 78 |
+| 901–1000 | 100 | 82% | 60% | 4.5 | 21% | 41% | 76 |
 
 | Kind | Count | Wins | Lowest | Moves left | Share of budget | Wins with 3 or fewer left | Seconds |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Guided lessons | 5 | 97% | 96% | 4.2 | 29% | 38% | 42 |
-| First appearance | 42 | 92% | 87% | 5.1 | 29% | 32% | 57 |
-| Practice | 123 | 92% | 85% | 5.3 | 28% | 31% | 60 |
-| Openers | 99 | 92% | 85% | 6.0 | 27% | 26% | 68 |
-| Breathers | 82 | 92% | 86% | 4.9 | 27% | 34% | 60 |
-| Normal | 413 | 82% | 67% | 4.7 | 21% | 39% | 78 |
-| Peaks (slot 9) | 100 | 68% | 57% | 3.6 | 16% | 50% | 86 |
-| Showpieces | 18 | 80% | 74% | 6.1 | 24% | 31% | 90 |
-| Hard files | 18 | 59% | 50% | 2.8 | 14% | 60% | 82 |
-| Bosses | 100 | 81% | 68% | 3.5 | 20% | 52% | 71 |
+| First appearance | 25 | 91% | 88% | 4.8 | 29% | 37% | 56 |
+| Practice | 59 | 92% | 88% | 5.1 | 28% | 32% | 58 |
+| Openers | 99 | 92% | 87% | 5.9 | 27% | 27% | 68 |
+| Breathers | 97 | 92% | 86% | 5.0 | 28% | 33% | 60 |
+| Normal | 483 | 82% | 67% | 4.6 | 21% | 39% | 79 |
+| Peaks (slot 9) | 96 | 67% | 57% | 3.4 | 16% | 53% | 83 |
+| Showpieces | 18 | 81% | 74% | 5.9 | 24% | 32% | 86 |
+| Hard files | 18 | 63% | 56% | 3.0 | 15% | 58% | 85 |
+| Bosses | 100 | 79% | 67% | 3.5 | 19% | 53% | 72 |
 
-97 levels are more than five points outside their planned win range, or leave clearly more spare moves than planned. Two hundred plays can miss by three points through luck alone. Look at these first: 20 (86%, 3 left), 29 (82%, 7 left), 33 (80%, 8 left), 35 (87%, 7 left), 40 (86%, 3 left), 43 (90%, 8 left), 49 (82%, 6 left), 50 (85%, 4 left), 53 (82%, 7 left), 55 (75%, 8 left), 58 (76%, 5 left), 59 (73%, 4 left), 60 (89%, 4 left), 69 (64%, 3 left), 74 (76%, 2 left), 79 (65%, 4 left), 89 (61%, 3 left), 98 (90%, 7 left), 109 (57%, 2 left), 110 (86%, 4 left), 118 (82%, 6 left), 128 (75%, 3 left), 129 (58%, 2 left), 131 (91%, 9 left), 148 (83%, 14 left), 152 (88%, 6 left), 154 (85%, 3 left), 166 (74%, 2 left), 181 (89%, 7 left), 185 (67%, 6 left), 222 (77%, 8 left), 223 (76%, 6 left), 226 (56%, 3 left), 230 (77%, 3 left), 235 (69%, 2 left), 238 (93%, 14 left), 239 (64%, 3 left), 240 (87%, 4 left), 248 (84%, 5 left), 254 (80%, 7 left), 256 (67%, 4 left), 266 (73%, 3 left), 268 (88%, 6 left), 276 (69%, 2 left), 282 (74%, 5 left), 289 (59%, 2 left), 296 (80%, 8 left), 299 (59%, 2 left), 300 (81%, 4 left), 309 (65%, 4 left), 310 (86%, 4 left), 330 (75%, 4 left), 340 (84%, 5 left), 345 (78%, 11 left), 350 (83%, 7 left), 370 (88%, 4 left), 378 (92%, 10 left), 389 (74%, 5 left), 390 (76%, 4 left), 420 (90%, 5 left), 430 (86%, 4 left), 450 (88%, 6 left), 460 (88%, 4 left), 469 (65%, 7 left), 483 (87%, 6 left), 520 (84%, 4 left), 529 (69%, 6 left), 530 (82%, 4 left), 539 (71%, 6 left), 540 (91%, 4 left), 549 (69%, 4 left), 566 (84%, 7 left), 590 (86%, 5 left), 598 (83%, 6 left), 629 (66%, 6 left), 632 (80%, 5 left), 639 (65%, 5 left), 648 (81%, 13 left), 650 (86%, 7 left), 689 (63%, 6 left), 690 (79%, 3 left), 709 (66%, 4 left), 710 (83%, 5 left), 720 (85%, 4 left), 750 (81%, 5 left), 760 (84%, 5 left), 790 (81%, 4 left), 799 (67%, 4 left), 810 (77%, 4 left), 820 (82%, 4 left), 856 (79%, 12 left), 880 (87%, 5 left), 900 (86%, 5 left), 910 (90%, 4 left), 926 (53%, 4 left), 950 (78%, 6 left), 1000 (85%, 4 left).
+96 levels are more than five points outside their planned win range, or leave clearly more spare moves than planned. Two hundred plays can miss by three points through luck alone. Look at these first: 20 (85%, 3 left), 29 (82%, 7 left), 33 (80%, 8 left), 35 (87%, 7 left), 40 (86%, 3 left), 43 (90%, 8 left), 49 (82%, 6 left), 50 (86%, 4 left), 53 (82%, 7 left), 55 (75%, 8 left), 58 (76%, 5 left), 59 (73%, 4 left), 60 (89%, 4 left), 69 (64%, 3 left), 74 (76%, 2 left), 79 (65%, 4 left), 89 (61%, 3 left), 98 (90%, 7 left), 109 (57%, 2 left), 110 (86%, 4 left), 118 (82%, 6 left), 128 (75%, 3 left), 129 (58%, 2 left), 131 (91%, 9 left), 148 (83%, 14 left), 152 (88%, 6 left), 154 (85%, 3 left), 166 (74%, 2 left), 170 (80%, 4 left), 181 (89%, 7 left), 185 (67%, 6 left), 222 (77%, 8 left), 223 (76%, 6 left), 226 (56%, 3 left), 230 (77%, 3 left), 235 (69%, 2 left), 238 (93%, 14 left), 239 (64%, 3 left), 240 (87%, 4 left), 248 (84%, 5 left), 254 (80%, 7 left), 256 (67%, 4 left), 266 (73%, 3 left), 268 (88%, 6 left), 276 (69%, 2 left), 282 (74%, 5 left), 289 (59%, 2 left), 296 (80%, 8 left), 299 (59%, 2 left), 300 (81%, 4 left), 326 (65%, 3 left), 330 (75%, 4 left), 350 (74%, 6 left), 361 (93%, 13 left), 376 (67%, 3 left), 410 (76%, 5 left), 440 (91%, 7 left), 450 (85%, 4 left), 461 (88%, 14 left), 480 (86%, 7 left), 499 (60%, 6 left), 510 (81%, 5 left), 520 (78%, 4 left), 539 (64%, 4 left), 549 (68%, 5 left), 553 (82%, 11 left), 559 (66%, 4 left), 570 (79%, 4 left), 572 (82%, 7 left), 580 (81%, 5 left), 590 (78%, 5 left), 598 (81%, 5 left), 620 (74%, 4 left), 630 (83%, 3 left), 650 (77%, 5 left), 659 (80%, 3 left), 668 (78%, 5 left), 686 (79%, 6 left), 689 (72%, 3 left), 698 (74%, 13 left), 758 (77%, 6 left), 760 (79%, 3 left), 770 (80%, 4 left), 788 (86%, 6 left), 790 (82%, 4 left), 799 (71%, 4 left), 800 (70%, 4 left), 840 (84%, 4 left), 850 (80%, 5 left), 870 (87%, 5 left), 890 (82%, 3 left), 930 (77%, 5 left), 939 (63%, 5 left), 940 (79%, 5 left), 950 (83%, 8 left), 979 (67%, 4 left).
 
 ## Levels set by hand
 
