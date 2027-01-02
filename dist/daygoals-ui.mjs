@@ -33,6 +33,6 @@ export function goalSlip({sound,buzz,motion}){
  document.body.append(el);sound('goal');buzz([14,32,20]);
  // While a skill is being aimed its instructions have this spot, so the slip steps aside and comes back after.
  const stays=2600+600*list.length;let left=stays;
- const tick=()=>{if(!el.isConnected)return;if(!document.querySelector('.dk-mate.active'))left-=200;if(left>0)setTimeout(tick,200);else el.remove()};setTimeout(tick,200);
+ const tick=()=>{if(!el.isConnected)return;if(getComputedStyle(el).visibility!=='hidden')left-=200;if(left>0)setTimeout(tick,200);else el.remove()};setTimeout(tick,200);
  return stays;
 }

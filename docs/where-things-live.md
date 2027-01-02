@@ -72,6 +72,8 @@ Beating the boss a coworker once was adds a rank. Every rank brings one small th
 | 7 | A bright portrait | On duty and on the card |
 | 8 | A gold frame | The portrait, and a gold badge in the list |
 | 9 and on | One more star | The frame |
+| 15, 25, 35 … | Another line, instead of the star | The card |
+| 20, 30, 40 … | Another pin, instead of the star | The portrait, the three newest |
 
 The Staff page says whose rank is next and at which level, the card what the last rank brought and what the next one brings, and the boss's sheet both in one line. A new color is put on when its rank is won. Coworkers ranked before this came out keep their first color until the player picks another. `save.crewLooks` holds the picked colors.
 

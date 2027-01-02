@@ -5,10 +5,14 @@
 import {BOSSES,COMP} from './office.mjs';
 import {CHARMS,charmIcon} from './pet-art.mjs';
 
-// What each rank brings. From 9 on it is another star, for as long as the office is open.
+// What each rank brings. From 9 on it is another star, and every fifth rank after 10 another line or
+// another pin in its place, for as long as the office is open.
 const LADDER={2:'A line to say',3:'A new color',4:'A pin',5:'More to say',6:'One more color',7:'A bright portrait',8:'A gold frame'};
 export const rankOf=(s,i)=>s.companions?.[i]||0;
-export const brings=n=>LADDER[n]||(n>8?'One more star':'');
+const big=n=>n>10&&n%5===0,late=n=>Math.max(0,Math.floor(n/5)-2); // 15 is the first, 20 the second, and so on.
+export const brings=n=>LADDER[n]||(n<9?'':!big(n)?'One more star':n%10?'Another line':'Another pin');
+export const starsOf=n=>Math.max(0,n-8-late(n));
+export const pinsOf=(s,i)=>{const n=rankOf(s,i);return !CREW[i]||n<4?[]:Array.from({length:Math.min(CHARMS.length,1+Math.floor(late(n)/2))},(_,k)=>(CREW[i][2]-1+k*3)%CHARMS.length+1)};
 export const looksOpen=(s,i)=>CREW[i]?rankOf(s,i)>=6?2:rankOf(s,i)>=3?1:0:0;
 
 const turn=(deg,sat=1)=>'hue-rotate('+deg+'deg)'+(sat===1?'':' saturate('+sat+')');
@@ -40,7 +44,11 @@ export const CREW={
  22:[dye(150),dye(300),6,'Honk. That was a motion, and it passed.',['I am acting. I am acting very well.','I had a good idea. Honk about it.','Every meeting needs one goose.']],
  23:[dye(80,1.5),dye(300,1.5),6,'You may go on. I was asleep anyway.',['I signed it with a paw. It is binding.','Your chair is warm. You are welcome.','I have decided. I have forgotten what.']]
 };
-export const linesOf=(s,i)=>{const c=CREW[i],n=rankOf(s,i);return !c||n<2?[]:n<5?[c[3]]:[c[3],...c[4]]};
+// What anybody says who has been here long enough. Each coworker starts somewhere else in the list.
+export const SEASONED=['We have been here a while, you and I.','I know which step creaks. I skip it for you.','I saved you the good chair.','Remember level one? We were so small.','I told the new pencil about you.','I water the plant for both of us now.',
+ 'Your coffee cup has its own shelf.','I still have your first paper clip.','Nobody folds a corner like you do.','I kept a cookie. Then I kept half.','If this gets hard, I am right here.','I like Mondays. Do not tell Monday.',
+ 'The printer asked about you. Kindly.','I wrote your name on the good tape.','You make the long hall feel short.','I practiced my high five at home.','We should get a bigger window.','I drew you on a sticky note. It is good.'];
+export const linesOf=(s,i)=>{const c=CREW[i],n=rankOf(s,i);return !c||n<2?[]:n<5?[c[3]]:[c[3],...c[4],...Array.from({length:Math.min(SEASONED.length,Math.ceil(late(n)/2))},(_,k)=>SEASONED[(i*7+k)%SEASONED.length])]};
 
 /* ---- The save ---- */
 const plain=x=>!!x&&typeof x==='object'&&Object.getPrototypeOf(x)===Object.prototype;
@@ -82,15 +90,15 @@ export const worn=(s,draw)=>(i,extra='')=>color(draw(i,extra),i,lookOn(s,i));
 const POINTS=Array.from({length:40},(_,k)=>{const a=k*Math.PI/20,r=k%2?61:66;return (r*Math.sin(a)).toFixed(1)+' '+(-r*Math.cos(a)).toFixed(1)}).join('L');
 const RING='<svg class="rk-ring" viewBox="-70 -70 140 140" aria-hidden="true"><path fill-rule="evenodd" d="M'+POINTS+'zM0-50a50 50 0 1 0 .1 0z" fill="#b8741a"/><path fill-rule="evenodd" d="M0-62a62 62 0 1 0 .1 0zM0-53a53 53 0 1 0 .1 0z" fill="#ffd75e"/><path d="M-56-26A62 62 0 0 1-8-61.500L-7-53A53 53 0 0 0-48-23zM59 19A62 62 0 0 1 30 54L26 46A53 53 0 0 0 50.500 16z" fill="#fff3b8"/></svg>';
 const BRIGHT=['#a8e0d6 #7fcabd','#ffc9b8 #f5a892','#c9d8ff #a5bcf3','#e2ccfa #c8a8ee','#d3ecaa #b4d881','#ffd9ea #f6b4d2'];
-const pinOf=i=>'<span class="rk-pin" title="'+CHARMS[CREW[i][2]-1].name+'">'+charmIcon(CREW[i][2])+'</span>';
+const pinOf=c=>'<span class="rk-pin" title="'+CHARMS[c-1].name+'">'+charmIcon(c)+'</span>';
 // The round portrait on the Staff page and its cards, with everything the rank has brought to it.
 export function framed(s,i,art){
  const n=rankOf(s,i),[a,b]=BRIGHT[i%6].split(' ');if(!CREW[i])return '<div class="tb-portrait">'+art+'</div>';
- return '<div class="tb-portrait rk'+(n>6?' bright':'')+(n>7?' gold':'')+'" style="--b1:'+a+';--b2:'+b+'">'+(n>7?RING:'')+art+(n>3?pinOf(i):'')+(n>8?'<b class="rk-stars">★ '+(n-8)+'</b>':'')+'</div>';
+ return '<div class="tb-portrait rk'+(n>6?' bright':'')+(n>7?' gold':'')+'" style="--b1:'+a+';--b2:'+b+'">'+(n>7?RING:'')+art+pinsOf(s,i).slice(-3).map(pinOf).join('')+(n>8?'<b class="rk-stars">★ '+starsOf(n)+'</b>':'')+'</div>';
 }
 // The same, small: what a badge in the list adds to itself.
 export const badgeClass=(s,i)=>CREW[i]&&rankOf(s,i)>7?' rk-goldcard':'';
-export const badgePin=(s,i)=>CREW[i]&&rankOf(s,i)>3?pinOf(i):'';
+export const badgePin=(s,i)=>pinsOf(s,i).slice(-1).map(pinOf).join('');
 
 /* ---- What it says ---- */
 const num=n=>n.toLocaleString('en-US');

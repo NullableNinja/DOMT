@@ -27,7 +27,7 @@ export function dropStep(s,b){
 }
 export function restoreStreak(s,b){
  if(!b.lostStreak)return;
- if(b.lostStreak>s.streak)setStreak(s,b.lostStreak,b.lostCaught);
+ if(b.lostStreak>s.streak){setStreak(s,b.lostStreak,b.lostCaught);keepLongest(s)}
  if(s.streak>=10)b.superConfetti=true;
  delete b.lostStreak;delete b.lostCaught;
 }

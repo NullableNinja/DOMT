@@ -189,7 +189,7 @@ function board(b,mode){
 }
 function validate(s){
  shape(s,topKeys);assert(s.version===2);assert(validBenefits(s)&&validSchedule(s)&&validRewards(s)&&validEvents(s)&&validPath(s)&&validPets(s)&&validLooks(s)&&validCocoa(s));
- int(s.highest,1,LEVEL+1);int(s.coins);int(s.streak);if('longest' in s)int(s.longest);oneOf(s.mode,[...modes,'payday']);
+ int(s.highest,1,LEVEL+1);int(s.coins);int(s.streak);if('longest' in s){int(s.longest,1);assert(s.longest>=s.streak)}oneOf(s.mode,[...modes,'payday']);
  dict(s.stars,id(1,LEVEL),v=>int(v,1,3));dict(s.bests,id(1,LEVEL),v=>int(v));
  dict(s.companions,id(0,COMP.length-1),v=>int(v,1));member(s.equipped);assert(s.companions[0]&&s.companions[s.equipped]);
  dict(s.medals,id(0,BADGES.length-1),trueValue);

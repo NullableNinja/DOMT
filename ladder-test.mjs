@@ -81,4 +81,13 @@ for(const bad of [s=>s.journey.streakStart=1,s=>s.journey.streakStart=false,s=>s
  for(const p of ['row','bomb']){const c=structuredClone(b),[i]=placePowers(c,[p]);assert.ok(b.concept.spots.every(j=>Math.abs(Math.floor(i/b.n)-Math.floor(j/b.n))>2));if(oneTap(c,i,i).state.status==='won')lucky++}}
  assert.ok(seen>50&&lucky<seen/10,lucky+' of '+seen)}
 assert.equal(placePowers({...makeLevel(147),tiles:makeLevel(147).tiles.map(()=>null)},['row']),null);
+// The longest streak travels with the save, a made-up one does not, and the cloud never lowers it unasked.
+{const {createSync}=await import('./dist/cloud.mjs'),s=fresh(147,{streak:12});deal(s);s.longest=s.streak+9;
+ assert.equal((await trip(s)).longest,s.longest);const raw=JSON.parse(encodeSave(s));
+ for(const bad of ['9',-1,0,1.5,null,1e30,...(s.streak?[s.streak-1]:[])])await assert.rejects(readSave(new Blob([JSON.stringify({...raw,longest:bad})])),/intact/);
+ const m={},storage={getItem:k=>m[k]??null,setItem:(k,v)=>{m[k]=String(v)},removeItem:k=>{delete m[k]}};
+ let server={revision:1,savedAt:5,save:raw,account:'a'},pulled=null;
+ const sync=createSync({key:'k',storage,snapshot:()=>encodeSave(s),available:()=>true,safeToApply:()=>true,notify(){},replace:x=>{pulled=x;return true},request:async({save})=>{if(save)server={revision:server.revision+1,savedAt:6,save,account:'a'};return structuredClone(server)}});
+ await sync.run('inspect');await sync.run('push');assert.equal(sync.view().stage,'synced');
+ server={...server,revision:server.revision+1,save:{...server.save,coins:server.save.coins+5,longest:s.longest-1}};await sync.run();assert.equal(pulled,null);assert.equal(sync.view().stage,'conflict');}
 console.log('Streak ladder passed: 5 and 10 on levels 41-400, one step per loss, pay or saver restores all of it, and tools pay as before.');

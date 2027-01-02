@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {CREW,brings,rankOf,looksOpen,linesOf,validLooks,prepRanks,wearLook,rankUp,nextRank,soonest,worn,framed,sayBox,colorRow,rankNote,soonRow,rankLine} from './dist/ranks.mjs';
+import {CREW,brings,rankOf,looksOpen,linesOf,starsOf,pinsOf,SEASONED,validLooks,prepRanks,wearLook,rankUp,nextRank,soonest,worn,framed,sayBox,colorRow,rankNote,soonRow,rankLine} from './dist/ranks.mjs';
 import {BOSSES,COMP} from './dist/office.mjs';
 import {CHARMS} from './dist/pet-art.mjs';
 import {staffRoom,staffCard} from './dist/staffroom.mjs';
@@ -22,7 +22,11 @@ const said=all.flatMap(i=>[CREW[i][3],...CREW[i][4]]);assert.equal(said.length,a
 for(const i of all){assert.notEqual(CREW[i][0],CREW[i][1]);assert.ok(CHARMS[CREW[i][2]-1]);}
 // Every rank from 2 to the last level brings something.
 for(let n=2;n<80;n++)assert.ok(brings(n));assert.equal(brings(1),'');
-{const s=base(100,{1:1});assert.deepEqual([1,2,4,5,40].map(n=>{s.companions[1]=n;return linesOf(s,1).length}),[0,1,1,4,4]);
+// Whatever a rank promises is really there on the day, all the way up, and nothing else changes.
+for(const i of all){const s=base(100,{[i]:1});let was=null;for(let n=1;n<=70;n++){s.companions[i]=n;const now={line:linesOf(s,i).length,pin:pinsOf(s,i).length,star:starsOf(n)},got=was?Object.keys(now).filter(k=>now[k]!==was[k]):[];
+ if(n>8){const want={'One more star':'star','Another line':'line','Another pin':'pin'}[brings(n)];assert.deepEqual(got,[want],i+' at '+n);assert.equal(now[want],was[want]+1)}was=now;assert.equal(new Set(linesOf(s,i)).size,now.line);assert.equal(new Set(pinsOf(s,i)).size,now.pin)}}
+assert.deepEqual([14,15,16,20,25,30].map(brings),['One more star','Another line','One more star','Another pin','Another line','Another pin']);assert.ok(SEASONED.every(l=>l.length<56&&!said.includes(l)));
+{const s=base(100,{1:1});assert.deepEqual([1,2,4,5,14].map(n=>{s.companions[1]=n;return linesOf(s,1).length}),[0,1,1,4,4]);
  assert.deepEqual([1,2,3,5,6,40].map(n=>{s.companions[1]=n;return looksOpen(s,1)}),[0,0,1,1,2,2]);
  s.companions[1]=1;assert.equal(sayBox(s,1)+colorRow(s,1,draw),'');assert.doesNotMatch(framed(s,1,''),/rk-pin|rk-ring|bright/);
  s.companions[1]=11;assert.match(framed(s,1,''),/bright gold.*rk-ring.*rk-pin.*★ 3/);assert.equal(looksOpen(s,0),0);assert.equal(framed(s,0,'x'),'<div class="tb-portrait">x</div>');}
