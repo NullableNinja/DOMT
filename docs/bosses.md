@@ -2,7 +2,7 @@
 
 One move before a strike, the boss marks the spaces he will hit: two at first, three after half health. Clear a piece on a marked space, in any way, and that hit is blocked. Each blocked hit also hurts him. Whatever is still marked lands exactly there. Nothing lands anywhere else, except that five bosses (80, 130, 180, 230, 280) splash a neighbor of the hit with a new color.
 
-That is the only rule. Every boss follows it, from level 10 to the end. The card says it in one line, and the first marks a player ever sees get a label.
+That is the only rule. Every boss follows it, from level 10 to the end. The card says it in one line, and the first mark a player ever sees gets a callout. Press and hold a marked space to read what lands there.
 
 ## Where they aim
 
@@ -40,9 +40,9 @@ node tune-bosses.mjs report             # measures again with other players and 
 LEVELS=10,20,30 node tune-bosses.mjs    # fits only these
 ```
 
-Run all three again after anything changes a boss level's sheet, its obstacles or what bosses throw. The script plays each boss without marks first and aims for that win rate, so there is no old target to go stale. `tune-curve.mjs` and the other level scripts go on fitting the plain sheet, without marks. Run them first.
+Run all three again after anything changes a boss level's sheet, its obstacles or what bosses throw. The script plays each boss without marks first and aims for that win rate, so there is no old target to go stale. It keeps every boss between 76% and 86%, and bosses up to level 40 near 86% with about 75% or more for somebody who ignores the marks. `tune-curve.mjs` and the other level scripts go on fitting the plain sheet, without marks. Run them first.
 
-Half the simulated players match on marks when they can. The other half never look at them. "Now" is the average of the two.
+Everybody plays like the usual player of `sim/measure.mjs`: two extra moves, and a coworker’s skill once, taking turns with everyone hired by that level. Before coworkers arrive at level 22 there is no skill. Half the players match on marks when they can. The other half never look at them. "Now" is the average of the two.
 
 <!-- measured -->
 | Levels | Count | Before | Now | Blocks | Ignores | Gap | Smallest gap | Marks blocked | Seconds before | Seconds |

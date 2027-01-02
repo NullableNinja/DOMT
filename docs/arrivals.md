@@ -64,10 +64,10 @@ Written by `node arrivals-report.mjs`.
 | 25 | 3 | 1 | 1 | 1 | 6 |
 | 50 | 4 | 2 | 1 | 3 | 9 |
 | 100 | 6 | 3 | 3 | 4 | 11 |
-| 200 | 9 | 4 | 5 | 4 | 16 |
-| 300 | 12 | 5 | 6 | 4 | 16 |
-| 1,000 | 25 | 5 | 6 | 4 | 16 |
-| 3,000 | 60 | 5 | 6 | 4 | 16 |
+| 200 | 9 | 4 | 5 | 4 | 17 |
+| 300 | 12 | 5 | 6 | 4 | 17 |
+| 1,000 | 25 | 5 | 6 | 4 | 17 |
+| 3,000 | 60 | 5 | 6 | 4 | 17 |
 
 | Level | New | Type |
 | ---: | --- | --- |
@@ -98,6 +98,7 @@ Written by `node arrivals-report.mjs`.
 | 80 | Color changes | boss |
 | 84 | Paper slime | rule |
 | 94 | Accordion Fold | fold |
+| 102 | Bring along | feature |
 | 108 | Golden Paper | feature |
 | 112 | Copy machine | rule |
 | 119 | Gold seals | feature |
