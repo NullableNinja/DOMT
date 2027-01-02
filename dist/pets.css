@@ -124,6 +124,8 @@ html[data-theme=light] #app .fg-chip{background:#fff6e2;color:#2e1d2f;box-shadow
 @media(max-height:740px){#modal .dk-end .pz-after{padding:5px 10px 4px;font-size:15px;line-height:1.2}}
 @media(max-height:600px){#modal .dk-end .pz-after{display:none}}
 @media(max-height:740px){.pz-by.on{width:52px;height:52px}#modal .pz-stamp i{font-size:14px;padding:4px 7px 2px;border-width:2px}.pz-stamp{right:6px;top:7px}}
+/* Glimmer's habit: a pool of warm light around her seat. */
+.pz-pal:has([data-pet=glimmer])::after{background:#ffd97a66;box-shadow:0 -20px 30px 20px #ffcf6a5c}
 @media(max-height:500px){.pz-stage{padding-top:44px}#app .pz-big{width:150px}.pz-stage::after{height:44px;left:30%;right:30%}}
 @media(max-width:350px){.pz-cards{gap:10px}.pz-card b{font-size:20px}#app .fg-chip{padding-inline:8px 11px;font-size:18px}}
 @media(prefers-reduced-motion:no-preference){

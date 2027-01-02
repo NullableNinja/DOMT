@@ -8,6 +8,7 @@ import {counts,gems,keepsGems} from './gems.mjs';
 import {isOpen} from './schedule.mjs';
 
 const stars=s=>Object.values(s.stars||{}).reduce((a,b)=>a+b,0);
+const perfect=s=>Object.values(s.stars||{}).filter(n=>n===3).length;
 const stories=s=>Object.values(s.benefits?.case?.weeks||{}).filter(w=>w.n>=30).length;
 // Every trip ever finished, by any coworker. Kept since trips began and never cleared.
 const trips=s=>Object.values(s.benefits?.staff?.field||{}).reduce((a,b)=>a+b,0);
@@ -17,6 +18,7 @@ export const PETS=[
  {id:'tack',name:'Tack',price:200,kind:'Gecko of sticky notes',habit:'Walks around the edge of the board.',deed:{text:'Make 400 powers',unit:'powers',of:400,at:s=>s.stats?.made||0}},
  {id:'inkling',name:'Inkling',price:200,kind:'Baby octopus of spilled ink',habit:'Leaves a tiny print when you win.',deed:{text:'Finish 10 courier trips',unit:'courier trips',of:10,at:trips}},
  {id:'quire',name:'Quire',price:400,kind:'Stag of fine writing paper',habit:'Reads you a line from an old chapter when you win.',deed:{text:'Beat 25 bosses',unit:'bosses',of:25,at:s=>counts(s).bosses}},
+ {id:'glimmer',name:'Glimmer',price:400,kind:'Anglerfish with a desk lamp',habit:'Leaves a light on beside the board.',deed:{text:'Get 3 stars on 250 levels',unit:'levels',of:250,at:perfect}},
  {id:'greg',name:'Greg',price:900,kind:'Kraken in a coffee mug',habit:'Stamps your wins without being asked.',deed:{text:'Earn 1,500 stars',unit:'stars',of:1500,at:stars}}
 ];
 export const TAGS=['Quite Busy','On Break','Out of Office','Employee of the Day','Do Not Bend','First Draft','Reply All','Fully Booked','Handle With Care','Back in Five','Mostly Glue','Very Important'];
