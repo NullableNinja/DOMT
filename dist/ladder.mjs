@@ -2,6 +2,7 @@
 // Pure rules only. ball.mjs draws it, progress.mjs counts it, benefits.mjs deals it.
 import {isOpen} from './schedule.mjs';
 import {HELP} from './crew.mjs';
+import {ROCKET_SPOTS} from './rocket-spots.mjs';
 // Wins in a row, and the one power each new level then starts with. At 10 the Super Confetti
 // joins the Rocket. ladder-report.mjs measures each step. Every one must win more than the last.
 export const STEPS=[[5,'row'],[10,'row']];
@@ -32,10 +33,14 @@ export function restoreStreak(s,b){
  delete b.lostStreak;delete b.lostCaught;
 }
 
+// A Rocket near the middle spoils the luck of some deals: it changes what falls next. tune-rocket.mjs
+// plays them and names a better space, for a Rocket that is alone on the level's own board.
+export const rocketSpot=(b,powers)=>powers.length===1&&powers[0]==='row'&&!b.variant&&!startPowers(b).length&&!broughtTo(b).length?ROCKET_SPOTS[b.level]:undefined;
 // Turn ordinary pieces near the middle of an unplayed board into powers, the same way every time
 // and without drawing a random number. Never a guided swap, a marked tile, a parcel, gold paper
 // or anything under an obstacle. Kept apart, so a ready-made pair is never part of the deal.
-export function placePowers(b,powers){
+// `named` is the space for a lone power, if it is free. Otherwise the nearest to the middle.
+export function placePowers(b,powers,named=rocketSpot(b,powers)){
  const free=b.tiles.flatMap((t,i)=>t&&t.c>=0&&!t.p&&!t.cargo&&!t.red&&!t.gilded&&!t.coin&&!b.obstacles[i]&&![b.opening?.a,b.opening?.b].includes(i)&&!b.reserved?.includes(i)&&!b.concept?.spots?.includes(i)?[i]:[]);
  const xy=i=>[i%b.n,Math.floor(i/b.n)],mid=(b.n-1)/2;
  // Linked clips open when one move clears both, so a power dealt beside them would be the whole level.
@@ -44,7 +49,7 @@ export function placePowers(b,powers){
  const spots=[],old=b.tiles.flatMap((t,i)=>t?.p?[i]:[]);
  powers.forEach((_,k)=>{
   const x=powers.length===1?mid:mid-1.5+3*k/(powers.length-1);
-  const i=free.filter(i=>clips.every(y=>Math.abs(xy(i)[1]-y)>2)&&[...spots,...old].every(j=>far(i,...xy(j))>1)).sort((i,j)=>far(i,x,mid)-far(j,x,mid)||i-j)[0];
+  const fit=free.filter(i=>clips.every(y=>Math.abs(xy(i)[1]-y)>2)&&[...spots,...old].every(j=>far(i,...xy(j))>1)).sort((i,j)=>far(i,x,mid)-far(j,x,mid)||i-j),i=powers.length===1&&fit.includes(named)?named:fit[0];
   if(i!==undefined)spots.push(i);
  });
  if(spots.length<powers.length)return null;

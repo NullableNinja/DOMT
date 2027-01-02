@@ -33,7 +33,7 @@ level,kind,rules,moves,plays,win_percent,median_moves_left,left_share_percent,cl
 32,build,bubble,20,300,94.0,5,22.7,28.7,68.1
 33,build,cargo,18,300,80.3,8,40.0,18.3,58.0
 34,build,bubble,21,300,94.7,6,26.1,28.9,73.0
-35,peak,crate cargo,13,300,82.0,6,40.0,24.0,48.1
+35,peak,crate cargo,15,300,87.0,7,41.2,13.4,48.1
 36,build,crate,28,300,93.7,7,23.3,17.8,101.8
 37,rest,,14,300,98.0,5,31.3,27.6,47.3
 38,build,cargo,22,300,91.7,6,25.0,23.3,79.1

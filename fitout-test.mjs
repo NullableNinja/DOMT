@@ -7,7 +7,7 @@ import {createSync} from './dist/cloud.mjs';
 import {createVault} from './dist/safekeep.mjs';
 import {FLOORS,floorPlan,pieceInfo,floorName,crewOf,PAINTS} from './dist/floors.mjs';
 import {roomScene,pieceArt} from './dist/rooms.mjs';
-import {priceOf,designAt,roomOf,tierOf,spotState,nextSpot,floorsToDo,floorsOpen,fitOut,fitAndKeep,validFit,validRooms,prepFit,keepsFit,worldsDone,visitOffice,oldCount} from './dist/fitout.mjs';
+import {priceOf,designAt,roomOf,tierOf,spotState,nextSpot,standingOn,floorsToDo,floorsOpen,fitOut,fitAndKeep,validFit,validRooms,prepFit,keepsFit,worldsDone,visitOffice,oldCount} from './dist/fitout.mjs';
 import {headquarters,openOffice,officeAct,worldSpot,spotOffer,floorsCard,mapPiece,hotspot,findReady,officeFloor} from './dist/hq.mjs';
 import {worldScreen} from './dist/world.mjs';
 import {isOpen} from './dist/schedule.mjs';
@@ -30,9 +30,11 @@ assert.deepEqual([0,1,2,3,4,5,6,7,8,9,14,999].map(priceOf),[200,300,450,600,800,
  assert.equal(spotState(s,9,DAY+1),'open');assert.equal(spotState(s,9,DAY-3),'open','a clock that was wrong never locks anybody out');assert.ok(fitOut(s,9,2,DAY+1));
  assert.deepEqual(floorsToDo(s),[]);assert.ok(validFit(s));assert.deepEqual((await round(s)).fit,s.fit);
 }
-// The next thing is always one there are coins for, if any is.
-{const s=make(1594,620);assert.equal(worldsDone(s),159);assert.equal(floorsToDo(s).length,32);assert.equal(nextSpot(s,DAY),0);fitOut(s,0,1,DAY);assert.equal(nextSpot(s,DAY),1);s.coins=120;assert.equal(nextSpot(s,DAY),1,'else the cheapest');
- s.coins=23000;let n=0,w,party=0;while((w=nextSpot(s,DAY))>=0&&s.coins>=priceOf(w)){assert.ok(fitOut(s,w,1,DAY));n++;party+=w%5===4}assert.equal(party,1);assert.ok(n>30);assert.ok(validFit(s));await round(s)}
+// The floor the player has got to comes first, then begun ones, then the bottom. What is offered can be paid, if anything can.
+{const s=make(1594,620);assert.equal(worldsDone(s),159);assert.equal(standingOn(s),31);assert.equal(floorsToDo(s).length,32);assert.equal(nextSpot(s,DAY),155);fitOut(s,155,1,DAY);assert.equal(nextSpot(s,DAY),0,'120 coins: the cheapest one open');
+ s.coins=620;assert.equal(nextSpot(s,DAY),156);assert.equal(nextSpot(s,DAY,3),15,'the floor on the screen goes first');s.coins=450;assert.equal(nextSpot(s,DAY),0,'too dear there, so the first one that is not');
+ s.coins=23000;for(const w of [156,157,158])fitOut(s,w,2,DAY);assert.equal(nextSpot(s,DAY),0);fitOut(s,40,1,DAY);assert.equal(nextSpot(s,DAY),41,'a begun floor before a bare one');
+ let n=0,w,party=0;while((w=nextSpot(s,DAY))>=0&&s.coins>=priceOf(w)){assert.ok(fitOut(s,w,1,DAY));n++;party+=w%5===4}assert.equal(party,1);assert.ok(n>25);assert.ok(validFit(s));await round(s)}
 // Saves that bought renovations: 0, 7 and 18 of them, by the old rules.
 for(const [n,rooms,level] of [[0,{},400],[7,{0:'121',1:'210',3:'001',4:'100'},301],[18,{0:'111',1:'222',2:'121',3:'212',4:'112',5:'221'},1594]]){
  const s=make(level,5000);s.extras.rooms=structuredClone(rooms);const raw=encodeSave(s),back=await readSave(new Blob([raw]));prepFit(back);
@@ -87,7 +89,8 @@ for(const code of ['00000','11111','22222','10101','01210'])for(const f of [0,7,
  const r=officeAct(s,{action:'ft-fit',id:'0-2'},store,DAY);assert.equal(r.paid,200);assert.equal(s.coins,60);html=headquarters(s,draw,DAY);assert.match(html,/ft-shower/);assert.match(html,/Every world you finish/);assert.match(html,/data-action="map"/);
  assert.ok(findReady(s,0,0));assert.doesNotMatch(html,/inspect-room/,'not on top of the big moment');openOffice(s,{w:0,today:DAY});assert.match(headquarters(s,draw,DAY),/inspect-room/);assert.match(hotspot(s,0,0),/15 coins/);s.finds['0-0']=true;assert.doesNotMatch(headquarters(s,draw,DAY),/inspect-room/);
  const bad=officeAct(make(11,260),{action:'ft-before'},store,DAY);assert.ok(bad.draw)}
-{const s=make(1594,23800);openOffice(s,{today:DAY});const html=headquarters(s,draw,DAY);assert.match(html,/Floor 1 · 0 of 5/);assert.match(html,/data-id="0-1"/);assert.match(floorsCard(s,DAY),/32 floors to fit out/);assert.match(floorsCard(s,DAY),/Brass key: Start with/);
+{const s=make(1594,23800);openOffice(s,{today:DAY});const html=headquarters(s,draw,DAY);assert.match(html,/Floor 32 · 0 of 5/);assert.match(html,/data-id="155-1"/);
+ {const list=floorsCard(s,DAY);assert.match(list,/All floors/);assert.match(list,/Brass key: Start with/);assert.ok(list.indexOf('You are here')<list.indexOf('>Next<')&&list.indexOf('>Next<')<list.indexOf('The other floors'));assert.equal((list.match(/ft-goto/g)||[]).length,32);assert.doesNotMatch(list,/to fit out/)}
  officeAct(s,{action:'ft-floor',id:31},()=>true,DAY);assert.equal(officeFloor(),31);officeAct(s,{action:'ft-floor',id:32},()=>true,DAY);assert.equal(officeFloor(),31);
  const src=readFileSync('./dist/app.mjs','utf8');for(const a of new Set([...(html+floorsCard(s,DAY)+headquarters(s,draw,DAY)+spotOffer(4)).matchAll(/data-action="([\w-]+)"/g)].map(m=>m[1])))assert.ok(src.includes("case '"+a+"'"),a)}
 // Under a finished world: its own spot, or the next one there are coins for, or nothing at all.

@@ -81,3 +81,14 @@ assert.ok(boards>430,boards+' boards');
  assert.match(bringChip(s,b,true),/br-tip/);assert.equal((bringChip(s,b,false)+bringRow(s,b)).match(/data-action="bring"/g).length,2);
  clean(shopPage(s,()=>'',['cut','cross','prism'].map(id=>({id,name:id,desc:'',cost:TOOL_PRICES[id]})),()=>'','helpers'));assert.ok(HELPERS.every(h=>h.id!=='start'));}
 console.log('Bring along passed: '+boards+' boards with two of them, prices '+BRING.map(priceOf).join(', ')+', never paid twice, never lost before a move.');
+// The game notes the card of a new rule as `fastener`. No note may ever keep a save from being copied.
+{const s=fresh(147,{}),b=deal(s);s.seen.fastener=true;s.seen['a-note-of-tomorrow']=true;s.seen.crate=true;
+ const back=await trip(s);assert.ok(back.seen.crate&&!('fastener' in back.seen)&&!('a-note-of-tomorrow' in back.seen));assert.ok(s.seen.fastener,'the save on the device keeps it');
+ const raw=JSON.parse(encodeSave(s));raw.seen.fastener=true;assert.equal((await readSave(new Blob([JSON.stringify(raw)]))).journey.level,b.level)}
+// Coins that go off in the show after a win are paid, and their pieces still stand on the saved board.
+{const s=fresh(147,{}),b=deal(s);for(const g of b.goals)g.done=g.total;b.introduced=true;end(s,'won');b.purse=12;
+ const worn=b.tiles.filter(t=>t&&!t.cargo&&!t.p).slice(0,3);for(const t of worn)t.coin=true;
+ const back=await trip(s);assert.equal(back.coins,s.coins);assert.equal(back.journey.purse,12);assert.ok(!back.journey.tiles.some(t=>t?.coin));assert.ok(worn.every(t=>t.coin))}
+// A win remembers what its spare moves were worth. That stays on the device: a file and the cloud must work right after a win.
+{const s=fresh(147,{}),b=deal(s);b.score=900;for(const g of b.goals)g.done=g.total;b.introduced=true;end(s,'won');b.spare={moves:3,bonus:900};
+ const back=await trip(s);assert.equal(back.journey.status,'won');assert.ok(!('spare' in back.journey));assert.deepEqual(s.journey.spare,{moves:3,bonus:900})}

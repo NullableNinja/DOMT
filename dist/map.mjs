@@ -8,6 +8,7 @@ import {makeLevel} from './engine.mjs';
 import {assignments,orderFor} from './orders.mjs';
 import {isOpen} from './schedule.mjs';
 import {stopsFor,nextStop,missed,worldOf,WORLD,WORLDS,FLOOR} from './stops.mjs';
+import {OPENING} from './opening-bonus.mjs';
 import {stageFace} from './side-stage.mjs';
 import {PAGES} from './map-art.mjs';
 import {mapPiece} from './hq.mjs';
@@ -101,7 +102,7 @@ function levelStop(s,x,here,draw){
 function sideStop(s,x,here){
  const pay=x.kind==='payday',won=x.state==='done',say={ready:', ready',done:pay?', paid '+count(s.paydays[x.id]||0)+' coins':', won',skipped:', not played yet',locked:', locked'}[x.state];
  return {cls:'side '+(pay?'pay ':'bonus ')+(here?'now':x.state==='locked'?'lock':won?'done':'open'),label:(pay?'Payday':'Bonus stage')+' after level '+count(x.after)+say,
-  attrs:'data-id="'+x.id+'" data-action="'+(x.state==='locked'||won&&pay?'map-locked':x.state==='ready'?'path-next':won?'stamp':pay?'payday':'bonus')+'"'+(won&&pay?' data-why="This Payday paid '+count(s.paydays[x.id]||0)+' coins."':''),
+  attrs:'data-id="'+x.id+'" data-action="'+(x.state==='locked'||won&&pay?'map-locked':x.state==='ready'?'path-next':won&&x.id!==OPENING?'stamp':pay?'payday':'bonus')+'"'+(won&&pay?' data-why="This Payday paid '+count(s.paydays[x.id]||0)+' coins."':''),
   html:stageFace(x)};
 }
 export function stopsHTML(s,w,draw){

@@ -125,6 +125,8 @@ globalThis.document??={querySelector:()=>null};
  for(const k of kinds)for(const m of FOLD_MARKS)markFold(s,k,m);
  Object.assign(s,{version:2,settings:{theme:'dark',musicVolume:30,soundVolume:50}});
  const text=encodeSave(s),read=x=>readSave(new Blob([x])),back=await read(text);assert.ok(kinds.every(k=>FOLD_MARKS.every(m=>foldMark(back.seen,k,m))));
- for(const bad of [{'fold-book-gone':true},{'fold-flap-used':true},{'fold-book-used':1}])await assert.rejects(read(JSON.stringify({...JSON.parse(text),seen:bad})))}
+ // A note nobody knows is left out, and the rest of the save stays. A known note with a wrong value is refused.
+ for(const odd of [{'fold-book-gone':true},{'fold-flap-used':true}])assert.ok(!(Object.keys(odd)[0] in (await read(JSON.stringify({...JSON.parse(text),seen:odd}))).seen));
+ for(const bad of [{'fold-book':1},{'fold-book-used':1}])await assert.rejects(read(JSON.stringify({...JSON.parse(text),seen:bad})))}
 const css=readFileSync('dist/folds.css','utf8');assert.match(css,/prefers-reduced-motion/);assert.match(readFileSync('dist/index.html','utf8'),/folds\.css/);
 console.log('Five demos match the engine. Guide, taps, swipes, marks and the loss tip passed.');

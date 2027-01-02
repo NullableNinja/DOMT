@@ -39,12 +39,14 @@ export function floorsOpen(s){
 }
 // Floors with something left to fill, lowest first.
 export const floorsToDo=s=>Array.from({length:floorsOpen(s)},(_,f)=>f).filter(f=>Array.from({length:5},(_,k)=>f*5+k).some(w=>w<worldsDone(s)&&!designAt(s,w)));
+// The floor the player has got to. The page opens there, not at the bottom of a long list.
+export const standingOn=s=>floorsOpen(s)-1;
 // What comes next: the first open spot the coins are enough for, else the cheapest open one.
-// Floors are filled from the bottom up. -1 when nothing is open.
-export function nextSpot(s,today=dayIndex(),from=0){
- let dear=-1;const top=worldsDone(s);
- for(let i=0;i<top;i++){
-  const w=(from+i)%top;
+// The floor that is on the screen goes first, then the one the player has got to, then floors
+// somebody has begun, and then from the bottom up. -1 when nothing is open.
+export function nextSpot(s,today=dayIndex(),floor=standingOn(s)){
+ const all=floorsToDo(s),begun=f=>tierOf(s,f)>0,order=new Set([floor,standingOn(s),...all.filter(begun),...all]);let dear=-1;
+ for(const f of order)for(let w=f*5;w<f*5+5;w++){
   if(spotState(s,w,today)!=='open')continue;
   if(priceOf(w)<=s.coins)return w;
   if(dear<0||priceOf(w)<priceOf(dear))dear=w;

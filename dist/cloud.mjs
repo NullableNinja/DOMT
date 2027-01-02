@@ -40,7 +40,7 @@ async function checked(record){
  }
  const raw=JSON.stringify(record.save);
  let local;
- try{local=await readSave(new Blob([raw]))}catch{throw issue('invalid')}
+ try{local=await readSave(new Blob([raw]))}catch(e){throw issue(e.away?'offline':'invalid')}
  return {...record,local,hash:await fingerprint(encodeSave(local))}
 }
 function canAdvance(a,b){

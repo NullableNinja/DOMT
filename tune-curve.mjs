@@ -1,6 +1,7 @@
 // node tune-curve.mjs [first] [last]     tune levels 1–1,000 and write dist/curriculum-budgets.mjs
 // node tune-curve.mjs retune 12 40 373   deal those levels again with fresh players
 // node tune-curve.mjs refit [levels]     keep each deal and fit only its moves, with fresh players
+// Each deal is played with a streak's free Rocket too (rocket-cost.mjs). Run tune-rocket.mjs afterwards.
 // Progress lives in TUNE_DIR, one line per level, so a stopped run can continue.
 import {Worker,isMainThread,parentPort,workerData} from 'node:worker_threads';
 import {appendFileSync,existsSync,mkdirSync,readFileSync,writeFileSync} from 'node:fs';
@@ -13,6 +14,7 @@ import {resize,practice,introductions,LAST} from './dist/curriculum.mjs';
 import {budgets} from './dist/curriculum-budgets.mjs';
 import {orderFor,trackOrder} from './dist/orders.mjs';
 import {policy,actionTime} from './play-policy.mjs';
+import {rocketSpoils} from './rocket-cost.mjs';
 
 const PIP=2,CAP=46,SPARE=1,debuts=Object.fromEntries(introductions);
 // What a level should feel like: win rate, most moves left in a typical win (as a
@@ -110,7 +112,12 @@ function tune(level,runs,stream,tries,fixed){
   extend(fixed?runs:runs/5);
   let pick=choose();
   if(pick.miss<(best?Math.min(best.miss+2,9):9)){extend(runs/2);pick=choose();if(pick.miss<(best?.miss??9)){extend(runs);pick=choose()}}
-  if(!best||pick.miss<best.miss)best={level,kind:page.kind,deal:[seed,pick.moves-PIP,page.colors,size],win:pick.win,left:pick.left,close:pick.close,used:pick.used,time:pick.time,miss:pick.miss,spare:pick.moves-PIP-need,n:games.length,looks};
+  // The free Rocket of a streak must not spoil the deal. That counts as much as a win rate out of range.
+  if(level>20&&!fixed&&(!best||pick.miss<best.miss)){
+   pick.spoils=rocketSpoils(board,(b,plain)=>at(plain?games:games.map((_,k)=>play(b,seedOf(k))),pick.moves).win);
+   pick.miss+=pick.spoils;
+  }
+  if(!best||pick.miss<best.miss)best={level,kind:page.kind,deal:[seed,pick.moves-PIP,page.colors,size],win:pick.win,left:pick.left,close:pick.close,used:pick.used,time:pick.time,miss:pick.miss,spoils:pick.spoils||0,spare:pick.moves-PIP-need,n:games.length,looks};
   if(fixed||best.miss<1.2+looks*.06)break;
   // Longer cases first. More to do also makes a result depend less on luck.
   const [short,long]=aim.moves,step=pick.miss===99||pick.moves>long||pick.time>112?-2:pick.moves<short?Math.min(6,Math.max(1,Math.round((short+2-pick.moves)*.8))):pick.left>aim.left&&pick.moves<long-1?1:0;

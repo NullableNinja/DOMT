@@ -5,6 +5,7 @@ import {COLORS,REGIONS} from './engine.mjs';
 import {DEPARTMENTS,VOLUMES} from './office.mjs';
 import {SPOTS,designAt} from './fitout.mjs';
 import {bonusInfo} from './bonus.mjs';
+import {albumStamps} from './opening-bonus.mjs';
 import {stampArt} from './album.mjs';
 import {dies,hasDie} from './benefits.mjs';
 import {nextRose} from './caseweek.mjs';
@@ -68,7 +69,7 @@ const lastVolume=s=>Math.max(VOLUMES.length-1,Math.floor((s.highest-1)/50));
 const volumes=(s,x)=>!x.vol?[undefined]:range(lastVolume(s)+1).filter(v=>x.ids(v).length);
 const setKey=(x,v)=>x.vol?x.id+'-'+v:x.id;
 const itemKey=(x,i)=>x.id+'-'+i;
-const keys={stamps:s=>s.stamps,seals:s=>s.mastery,pips:s=>s.extras.found};
+const keys={stamps:s=>Object.fromEntries(albumStamps(s).map(n=>[n,1])),seals:s=>s.mastery,pips:s=>s.extras.found};
 // Long sets count what is stored. Short ones check each item.
 const ownedIn=(s,x)=>x.vol?Object.keys(keys[x.id](s)||{}).map(Number).filter(i=>x.id!=='seals'||assignments[i]):(x.goal?x.ids(s):x.ids()).filter(i=>x.has(s,i));
 export const ownedItems=s=>new Set(SETS.flatMap(x=>ownedIn(s,x).map(i=>itemKey(x,i))));

@@ -8,7 +8,7 @@ import {dayIndex} from './progress.mjs';
 import {roomScene,pieceArt} from './rooms.mjs';
 import {colorsOf} from './cutouts.mjs';
 import {floorName,floorPlan,pieceInfo} from './floors.mjs';
-import {SPOTS,PARTY,priceOf,roomOf,tierOf,designAt,spotState,floorsOpen,floorsToDo,nextSpot,canPay,worldsDone,fitAndKeep} from './fitout.mjs';
+import {SPOTS,PARTY,priceOf,roomOf,tierOf,designAt,spotState,floorsOpen,floorsToDo,nextSpot,standingOn,canPay,worldsDone,fitAndKeep} from './fitout.mjs';
 const count=n=>n.toLocaleString('en-US');
 const finds=[
  ['A sock is ringing.','The brass key is under a missing key report.','8 unresolved socks. 9 signed confessions.'],
@@ -27,7 +27,7 @@ const todayOf=x=>x??dayIndex();
 export function openOffice(s,{w=null,floor=null,from='',fresh=false,today}={}){
  if(w===null){
   const n=nextSpot(s,todayOf(today)),here=Array.from({length:5},(_,k)=>(floor??-9)*5+k);
-  w=floor===null?n>=0?n:(floorsOpen(s)-1)*5:here.find(w=>spotState(s,w,todayOf(today))==='open')??here[0];
+  w=floor===null?n>=0?n:standingOn(s)*5:here.find(w=>spotState(s,w,todayOf(today))==='open')??here[0];
  }
  at={w,design:designAt(s,w)||1,before:false,fresh,from};
 }
@@ -43,7 +43,7 @@ function doNext(s,today){
   {text:count(price-s.coins)+' more coins',off:true};
  if(state==='done'&&designAt(s,w)!==design)return {action:'ft-fit',id:w+'-'+design,text:'Switch for free'};
  if(from)return {action:'map',text:'Back to the map'};
- const n=nextSpot(s,today,(Math.floor(w/5))*5);
+ const n=nextSpot(s,today,Math.floor(w/5));
  if(n>=0&&n!==w)return {action:'ft-spot',id:n,text:'Next: '+(Math.floor(n/5)===Math.floor(w/5)?SPOTS[n%5].toLowerCase():'floor '+(Math.floor(n/5)+1))};
  return {action:'map',text:'Back to the map'};
 }
@@ -113,11 +113,19 @@ export function mapPiece(s,w){
  const f=Math.floor(w/5);
  return '<i class="mp-piece k'+w%5+'" aria-hidden="true" style="'+colorsOf(floorPlan(f).scheme)+'">'+pieceArt(f,w%5,d)+'</i>';
 }
-// The short list behind the floor's name.
+// Behind the floor's name: where the player is, what is worth doing next, and below it all the others.
 export function floorsCard(s,today=dayIndex()){
- const here=officeFloor(),todo=floorsToDo(s),done=Array.from({length:floorsOpen(s)},(_,f)=>f).filter(f=>!todo.includes(f));
- const row=f=>{const gear=f<6?EQUIPMENT[f]:null;return '<button data-action="ft-goto" data-id="'+f+'"'+(f===here?' aria-current="true"':'')+' aria-label="Floor '+(f+1)+', '+floorName(f)+', '+tierOf(s,f)+' of 5 spots done"><b>'+count(f+1)+'</b><span>'+floorName(f)+(gear?'<small>'+gear.name+': '+(officeStatus(s,f).equipped?gear.desc:'yours after level '+(f*50+50))+'</small>':'')+'</span><i>'+roomOf(s,f).map((d,k)=>'<u class="'+(d?'on':spotState(s,f*5+k,today)==='open'?'open':'')+'"></u>').join('')+'</i></button>'};
- return '<div class="ft-list"><h2>'+(todo.length?todo.length===1?'One floor to fit out':count(todo.length)+' floors to fit out':'Every spot is filled')+'</h2><div>'+todo.map(row).join('')+(todo.length&&done.length?'<h3>Finished</h3>':'')+done.reverse().map(row).join('')+'</div></div>';
+ const here=officeFloor(),me=standingOn(s),n=nextSpot(s,today,me),top=[me],next=(f=>f===me?nextAfter(s,today,me):f)(n<0?me:Math.floor(n/5));
+ if(next>=0&&next!==me)top.push(next);
+ const todo=floorsToDo(s).filter(f=>!top.includes(f)),done=Array.from({length:floorsOpen(s)},(_,f)=>f).filter(f=>!top.includes(f)&&!todo.includes(f)).reverse();
+ const row=f=>{const gear=f<6?EQUIPMENT[f]:null,say=f===me?'You are here':f===next?'Next':'';return '<button data-action="ft-goto" data-id="'+f+'"'+(f===here?' aria-current="true"':'')+' aria-label="Floor '+(f+1)+', '+floorName(f)+', '+(say?say+', ':'')+tierOf(s,f)+' of 5 spots done"><b>'+count(f+1)+'</b><span>'+floorName(f)+(say?'<em>'+say+'</em>':'')+(gear?'<small>'+gear.name+': '+(officeStatus(s,f).equipped?gear.desc:'yours after level '+(f*50+50))+'</small>':'')+'</span><i>'+roomOf(s,f).map((d,k)=>'<u class="'+(d?'on':spotState(s,f*5+k,today)==='open'?'open':'')+'"></u>').join('')+'</i></button>'};
+ const rest=[...todo,...done];
+ return '<div class="ft-list"><h2>All floors</h2><div>'+top.map(row).join('')+(rest.length?'<h3>The other floors</h3>':'')+rest.map(row).join('')+'</div></div>';
+}
+// The next floor with something to do, leaving out the one named.
+function nextAfter(s,today,me){
+ const all=floorsToDo(s).filter(f=>f!==me&&[0,1,2,3,4].some(k=>spotState(s,f*5+k,today)==='open'));
+ return all.find(f=>tierOf(s,f)>0)??all[0]??-1;
 }
 export function hotspot(s,f,k){
  return '<div class="tb-find"><small>'+floorName(f)+'</small><h2>Behind the '+SPOTS[k].toLowerCase()+'</h2><p>'+finds[f][k]+'</p><button class="tb-go" data-action="find" data-id="'+k+'">Collect 15 coins</button></div>';

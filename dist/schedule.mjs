@@ -9,7 +9,7 @@ export const SCHEDULE=[
  // The first finished world leaves a bare spot there, and "World complete" leads straight to it.
  ['hq',11,'Headquarters'],
  ['card',13,'Punch clock'],
- // Where stamps are kept. Bonus stages need no feature to be open. The first follows level 15.
+ // Where stamps are kept. Bonus stages need no feature to be open. The first follows level 5 and has no stamp.
  ['stamps',16,'Stamps'],
  ['staff',22,'Coworkers'],
  ['goals',31,'Today’s goals'],
@@ -94,7 +94,7 @@ export const hasCard=(s,b,keys,newFold=false)=>b.boss!==null||newFold||!!b.conce
 // Which feature a button belongs to. Practice boards and test links stay free.
 const ACTIONS={
  tools:'shop buy window ware tower',staff:'companions coworker equip',payday:'paydays payday try-payday',gold:'collection set item claim-set',streak:'streak',
- hq:'hq things pictures inspect-room find studio ft-world ft-goto ft-floors ft-fit',stamps:'album volume stamp pin bonus stamp-practice',
+ hq:'hq things pictures inspect-room find studio ft-world ft-goto ft-floors ft-fit',stamps:'album volume stamp pin stamp-practice',
  mail:'mail mail-demo letter stamp-letter prints sample-prints print-view',file:'start-daily',
  card:'event-card punch',pets:'pets pet'
 };

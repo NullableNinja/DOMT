@@ -352,6 +352,17 @@ html[data-theme] .toast{box-shadow:0 4px 0 #cdb787,0 0 0 var(--ink-w) var(--ink-
 .tf-tag{box-shadow:0 2px 0 #7d1716,0 0 0 var(--ink-w) var(--ink-line),0 2px 0 var(--ink-w) var(--ink-line)}
 #app .dk #boardNote .board-info{box-shadow:none}
 #app .dk .board .cell:focus-visible{box-shadow:0 0 0 5px #1a1120}
+.tb-portrait.gold{box-shadow:none}
+.tb-portrait>.rk-pin{box-shadow:0 3px 0 #cdb787,0 0 0 2px #2b122e,0 0 0 calc(var(--ink-w) + 2px) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line)}
+.tb-portrait>.rk-stars{box-shadow:0 3px 0 #b8741a,0 0 0 2px #2b122e,0 0 0 calc(var(--ink-w) + 2px) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line)}
+#app .tb-badge .rk-pin{box-shadow:0 0 0 1.5px #2b122e}
+#app .rk-soon{box-shadow:0 4px 0 var(--edge),0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line)}
+#app .rk-soon:active{box-shadow:0 1px 0 var(--edge),0 0 0 var(--ink-w) var(--ink-line),0 1px 0 var(--ink-w) var(--ink-line)}
+#modal .tb-card .rk-say{box-shadow:0 3px 0 #cdb787,0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line)}
+#modal .rk-colors button{box-shadow:0 3px 0 var(--edge),0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line)}
+#modal .rk-colors button[aria-pressed=true]{box-shadow:0 0 0 3px var(--sheet),0 0 0 6px var(--red)}
+.rk-note .next{box-shadow:inset 0 0 0 2px var(--edge)}
+.dk-hired .boss-art.rk-goldface{box-shadow:0 0 0 3px #ffd75e,0 0 0 5px #b8741a}
 .cell .concept-mark.train.car{box-shadow:none}
 .cell .concept-mark.train.rails,.cell .concept-mark.train.station{box-shadow:none}
 .cell .concept-mark.train.engine{box-shadow:0 0 0 1px #fff4d5,inset 0 0 0 1px #fff4d5}
