@@ -21,6 +21,7 @@ const click=(action,id)=>clicks.click({target:{closest:()=>({dataset:{action,id}
 const game=()=>JSON.parse(localStorage.getItem(key))
 const current=()=>node('modal').innerHTML
 const load=async()=>{await import(entry+'?v='+Math.random());assert.match(current(),/Save &amp; recovery/)}
+storage.set('unfolded-preview-start','new') // In the preview a start was chosen before.
 await load()
 assert.equal(game().highest,1)
 click('resume-chapter')

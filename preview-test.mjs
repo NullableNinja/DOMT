@@ -17,8 +17,8 @@ const read=f=>readFileSync(new URL('dist/'+f,import.meta.url),'utf8');
 // Nobody reads or writes the names of the real game.
 for(const f of readdirSync(new URL('dist/',import.meta.url)).filter(f=>/\.(mjs|js|html)$/.test(f)))for(const m of read(f).matchAll(/unfolded-[a-z0-9-]+/g))assert.ok(m[0].startsWith(SPACE),f+' '+m[0]);
 const app=read('app.mjs');
-assert.match(app,/^import \{SAVE,choose,previewRow\} from '\.\/preview\.mjs';/,'the choice comes before the save is opened');
-assert.match(app,/const KEY=SAVE;/);assert.match(app,/const cloudEnabled=false;/);assert.match(app,/const online=false;/);assert.match(app,/<b>Preview · Version/);
+assert.match(app,/^import \{choose,previewRow\} from '\.\/preview\.mjs';/,'the choice comes before the save is opened');
+assert.ok(app.includes("const KEY='"+SAVE+"';"));assert.match(app,/const cloudEnabled=false;/);assert.match(app,/const online=false;/);assert.match(app,/<\/b>Preview · /);
 const page=read('index.html');assert.ok(!page.includes('rel="manifest"'),'it cannot be installed over the real game');assert.match(page,/data-cloud="disabled"/);assert.equal(page.split("'"+SAVE+"'").length,3);
 // A new start clears the preview and nothing else.
 const real={'unfolded-save-v1':'{"highest":77}','unfolded-save-v1-recovery':'x','unfolded-save-v1-code-v1':'y','unfolded-season-v1':'z','other':'1'};
