@@ -108,6 +108,8 @@ const adoptFree=(s,id)=>{s.pets.own[id]=0;lookOf(s,id)};
  delete s.schedule.open.pets;s.pets.own={};delete s.pets.on;assert.ok(!isOpen(s,'pets'));s.pets.own={crumple:0};prepPets(s);assert.ok(isOpen(s,'pets'),'an owner can always reach the pet');}
 // Quire only ever reads from a chapter that is finished, in one short line.
 for(const h of [11,154,500,1500])for(let n=0;n<160;n++){const line=WORDS.quire({highest:h},n),at=+line.match(/^From chapter (\d+): “.+”$/)[1];assert.ok(at*10<h||at===1);assert.ok(line.length<125&&!/undefined/.test(line),line)}
+// Every button on the pet pages is one the game listens to.
+{const s=base(200),app=readFileSync('dist/app.mjs','utf8');let all=petsPage(s)+petPage(s);adopt(s,'crumple');all+=petPage(s)+boardPal(s,null);for(const [,a] of all.matchAll(/data-action="([\w-]+)"/g))assert.ok(app.includes("case '"+a+"'"),a);}
 // Words and pictures are all there.
 for(const p of PETS){assert.equal(new Set(LINES[p.id]).size,{200:12,400:16,700:20,900:LINES[p.id].length>20?24:20}[p.price]);assert.ok(LINES[p.id].every(l=>l.length<72),p.id);assert.equal(HELLO[p.id].length,3);for(const page of STORIES[p.id].pages)assert.ok(page.join(' ').split(' ').length<230,p.id);assert.match(SHEETS[p.id].v,/^[0-9a-f]{8}$/);
  assert.equal(SHEETS[p.id].pins.length,6);for(const f of [p.id,p.id+'-parts'])assert.ok(existsSync('dist/pet-'+f+'.webp'));for(const pose of PET_POSES)assert.match(petFigure(p.id,[0,0,1,0],{pose}),new RegExp('data-pose="'+pose+'"'))}
