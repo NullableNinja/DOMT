@@ -24,5 +24,7 @@ export const toughStamp=(level,won=false)=>toughKind(level)?'<span class="tf-sta
 export const toughTag=level=>toughKind(level)?'<i class="tf-tag" aria-hidden="true">Tough</i>':'';
 export function stampCard(root,level,won){
  const sheet=root.querySelector('.dk-call-sheet,.dk-sheet');
- if(sheet&&!sheet.querySelector('.tf-stamp'))sheet.insertAdjacentHTML('afterbegin',toughStamp(level,won));
+ // The goals on their strings have a stub for it, see sticks.mjs.
+ const place=root.querySelector('.sg-stub')||sheet;
+ if(place&&!root.querySelector('.tf-stamp'))place.insertAdjacentHTML('afterbegin',toughStamp(level,won));
 }

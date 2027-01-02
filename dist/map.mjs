@@ -15,6 +15,8 @@ import {PAGES} from './map-art.mjs';
 import {LAP,floorFor,suite,pageFor} from './map-pages.mjs';
 import {whoAt} from './boss-order.mjs';
 import {mapPiece} from './hq-door.mjs';
+import {starHint,missingDoor} from './stars-left.mjs';
+import {levelHeart} from './favorites.mjs';
 export {worldOf,floorFor,pageFor};
 
 // Twelve places on a storey, bottom to top, in percent of its width and height. They sit on
@@ -78,7 +80,7 @@ export const plate=w=>'<small>'+department(w)+(w<WORLDS?' · World '+count(w+1):
 const stars=n=>[1,2,3].map(i=>'<i'+(i<=n?' class="on"':'')+'>★</i>').join('');
 
 // The sentence a locked place answers with.
-export const whyLocked=x=>x.kind==='level'?'Level '+count(x.id)+' opens when you beat level '+count(x.id-1)+'.':(x.kind==='payday'?'Payday':'The bonus stage')+' opens when you beat level '+count(x.after)+'.';
+export const whyLocked=x=>x.kind==='level'?'Level '+count(x.id)+' opens when you beat level '+count(x.id-1)+'.':(x.kind==='payday'?'Payday':x.rush?'Rush Hour':x.rescue?'The rescue':'The bonus stage')+' opens when you beat level '+count(x.after)+'.';
 function levelStop(s,x,here,draw){
  const boss=x.boss?BOSSES[whoAt(s,x.id)]:null,open=x.state!=='locked',gold=x.id in assignments&&isOpen(s,'seals'),seal=gold&&s.mastery?.[x.id],hard=toughKind(x.id);
  const label='Level '+count(x.id)+(boss?', '+boss.name:'')+(hard?', tough file':'')+(x.stars?', '+x.stars+' star'+(x.stars===1?'':'s'):'')+(gold?seal?', gold seal earned':', optional gold seal':'')+(open?x.stars?'':', ready':', locked');
@@ -87,8 +89,8 @@ function levelStop(s,x,here,draw){
   html:(boss?draw(boss.sprite):'')+'<b>'+x.id+'</b>'+(x.stars?'<small>'+stars(x.stars)+'</small>':'')+toughTag(x.id)+(gold?'<em'+(seal?' class="earned"':'')+'>✪</em>':'')};
 }
 function sideStop(s,x,here){
- const pay=x.kind==='payday',won=x.state==='done',say={ready:', ready',done:pay?', paid '+count(s.paydays[x.id]||0)+' coins':', won',skipped:', not played yet',locked:', locked'}[x.state];
- return {cls:'side '+(pay?'pay ':'bonus ')+(here?'now':x.state==='locked'?'lock':won?'done':'open'),label:(pay?'Payday':'Bonus stage')+' after level '+count(x.after)+say,
+ const pay=x.kind==='payday',won=x.state==='done',say={ready:', ready',done:pay?', paid '+count(s.paydays[x.id]||0)+' coins':x.rush?', done':', won',skipped:', not played yet',locked:', locked'}[x.state];
+ return {cls:'side '+(pay?'pay ':'bonus ')+(here?'now':x.state==='locked'?'lock':won?'done':'open'),label:(pay?'Payday':x.rush?'Rush Hour':x.rescue?'Rescue':'Bonus stage')+' after level '+count(x.after)+say,
   attrs:'data-id="'+x.id+'" data-action="'+(x.state==='locked'||won&&pay?'map-locked':x.state==='ready'?'path-next':won&&x.id!==OPENING?'stamp':pay?'payday':'bonus')+'"'+(won&&pay?' data-why="This Payday paid '+count(s.paydays[x.id]||0)+' coins."':''),
   html:stageFace(x)};
 }
@@ -117,7 +119,7 @@ export function roofHTML(w){
 export function stopCard(s,l,draw,action=''){
  const w=worldOf(l),b=makeLevel(l),boss=b.boss!=null?BOSSES[b.boss]:null,n=s.stars[l]||0,order=isOpen(s,'seals')?orderFor(b):null,best=s.bests?.[l];
  return '<div class="mp-card"><h2><small>'+storeyName(w)+'</small>Level '+count(l)+'</h2>'+(boss?'<div class="mp-who">'+draw(boss.sprite)+'<b>'+boss.name+'</b></div>':'')+
-  '<p class="mp-stars" role="img" aria-label="'+n+' of 3 stars">'+stars(n)+'</p>'+(best?'<p>Best score <b>'+best.toLocaleString('en-US')+'</b></p>':'')+
+  '<div class="mp-starline"><p class="mp-stars" role="img" aria-label="'+n+' of 3 stars">'+stars(n)+'</p>'+levelHeart(s,l)+'</div>'+starHint(s,l)+(best?'<p>Best score <b>'+best.toLocaleString('en-US')+'</b></p>':'')+
   '<ul>'+describeGoals(b).map(g=>'<li>'+g.text+'</li>').join('')+'<li>'+b.moves+' moves</li></ul>'+
   (order?'<p class="mp-seal'+(s.mastery?.[l]?' earned':'')+'"><i aria-hidden="true">✪</i><span><b>Gold seal'+(s.mastery?.[l]?' earned':'')+'</b>'+order.text+'</span></p>':'')+
   '<button class="tb-go" data-action="map-level" data-level="'+l+'">'+(action||'Play again')+'</button></div>';
@@ -132,5 +134,5 @@ export function worldsCard(s,at){
    return '<button '+(open?'data-action="map-world" data-world="'+w+'"':'disabled')+(w===at?' aria-current="true"':'')+' aria-label="World '+count(w+1)+(open?', '+storeyName(w)+', '+n+' of 30 stars'+(wait?', '+wait+(wait===1?' side stage':' side stages')+' waiting':'')+(w===here?', you are here':''):', still folded up')+'"><b>'+(w+1)+'</b><small>'+(open?'★'+n:'')+'</small>'+(wait?'<i></i>':'')+'</button>';
   }).join('')+'</div></section>');
  }
- return '<div class="mp-worlds"><h2>Jump to a world</h2><form data-map-level><label for="mapLevel">Level number</label><input id="mapLevel" type="number" inputmode="numeric" min="1" max="'+s.highest+'" placeholder="1 to '+s.highest+'"><button class="tb-plain" type="submit">Go</button></form><div class="mp-list">'+(rows.some(r=>r.includes('<i></i>'))?'<p class="mp-key"><i></i>A bonus stage or Payday is waiting</p>':'')+rows.join('')+'</div>'+(isOpen(s,'hq')?'':'<button class="tb-plain wide" data-action="chapters">Read the storybook</button>')+'</div>';
+ return '<div class="mp-worlds"><h2>Jump to a world</h2><form data-map-level><label for="mapLevel">Level number</label><input id="mapLevel" type="number" inputmode="numeric" min="1" max="'+s.highest+'" placeholder="1 to '+s.highest+'"><button class="tb-plain" type="submit">Go</button></form>'+missingDoor(s)+'<div class="mp-list">'+(rows.some(r=>r.includes('<i></i>'))?'<p class="mp-key"><i></i>A bonus stage or Payday is waiting</p>':'')+rows.join('')+'</div>'+(isOpen(s,'hq')?'':'<button class="tb-plain wide" data-action="chapters">Read the storybook</button>')+'</div>';
 }

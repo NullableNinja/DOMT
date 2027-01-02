@@ -28,6 +28,8 @@ import {need,here,CAMPAIGN_LENGTH} from './volumes.mjs';
 import {shelve,validShelved} from './shelved.mjs';
 import {standsAt} from './opening-bonus.mjs';
 import {recoverPayday,COIN_CAP} from './payday.mjs';
+import {okFavorite,tidyFavorites} from './favorites.mjs';
+import {TOLD,LINE} from './stars-left.mjs';
 import {PACKS} from './soundpacks.mjs';
 import {TUNES} from './band.mjs';
 import {validAims} from './boss-aim.mjs';
@@ -38,7 +40,7 @@ const MAX=4*1024*1024, LEVEL=100000000;
 const modes=['journey','replay','challenge','bonus',...Object.keys(SHIFTS)];
 const basics=['intro','socket','mix','cargo','current','wind','seams','portals','fold','restore','skill','boss','marks','air','folds','shuffle','coins','bring','crew'];
 const lessons=[...Object.keys(POWERS),'slime','foil'];
-const learned=new Set([...basics,...MARK_KEYS,...lessons,...Object.keys(OBSTACLES),...Object.keys(FOLDS).flatMap(k=>['fold-'+k,...FOLD_MARKS.map(m=>'fold-'+k+'-'+m)]),'fold-pace']);
+const learned=new Set([...basics,...MARK_KEYS,...lessons,...Object.keys(OBSTACLES),...Object.keys(FOLDS).flatMap(k=>['fold-'+k,...FOLD_MARKS.map(m=>'fold-'+k+'-'+m)]),'fold-pace',TOLD,LINE,'spare']);
 const allowedStats='clears made fired paired bestChain score skills prisms dailies row';
 const boardKeys='once free told brought cocoa cup clues purse streakStart lostCaught headStart lostStreak boughtMoves assisted concept superConfetti redline bonus schema level variant n rng colors mask tiles obstacles moves initialMoves goals score turn boss bossHP maxHP combo status shape recipe feature gravity seams portals current patches fold exits cargoStarts reserved phase phaseTurn finale permitFiled opening followUp partner charge uses introduced foldKind foldUsed shuffleUsed masteryCount masteryAward chargeBonus winBonus legacyRecruit day shift round bank seed jamRows rewarded reward personalBest first unlocked streakGift gift medals equipment stampBonus';
 // One list for both questions: is this allowed, and has anybody here heard of it. See shelved.mjs.
@@ -206,7 +208,7 @@ function validate(s){
  dict(s.medals,id(0,BADGES.length-1),trueValue);
  dict(s.milestones,k=>/^(?:0|[1-9][0-9]{0,2})-(?:3|6|10)$/.test(k),trueValue);
  if('mastery' in s)dict(s.mastery,id(1,10000),trueValue);
- dict(s.seen,k=>learned.has(k),trueValue);
+ dict(s.seen,k=>learned.has(k)||okFavorite(s,k),trueValue);
  dict(s.certified,k=>lessons.includes(k),trueValue);
  dict(s.finds,k=>/^[0-5]-[0-2]$/.test(k),trueValue);
  // A room is open after the corresponding boss. The sample needs no stars.
@@ -266,8 +268,11 @@ function validate(s){
  return init(s);
 }
 // Boards from a later version lie on a shelf, see shelved.mjs. For a save the page opens, and for every file.
+// What only practice boards have: a race, a mix, a power to fire, coins to collect, and the sheet of a level somebody
+// drew. No file holds such a board, so it is no news there only.
+const TRIAL={goals:new Set([...GOALS,'race','mix','fire','coins']),shapes:{...SHAPE_BY_ID,drawn:true},recipes:{...RECIPE_BY_ID,drawn:true}};
 const WORDS={board:new Set((boardKeys+' tactic aims events changedHazards spare').split(' ')),tile:new Set(TILE.split(' ')),obstacle:new Set(OBSTACLE.split(' ')),tactic:new Set(TACTIC.split(' ')),
- goals:new Set(GOALS),twists:new Set(TWISTS),ways:new Set(WAYS),shapes:SHAPE_BY_ID,recipes:RECIPE_BY_ID,powers:POWERS,obstacles:OBSTACLES,folds:FOLDS,rules:conceptRules,
+ goals:new Set(GOALS),trial:TRIAL,twists:new Set(TWISTS),ways:new Set(WAYS),shapes:SHAPE_BY_ID,recipes:RECIPE_BY_ID,powers:POWERS,obstacles:OBSTACLES,folds:FOLDS,rules:conceptRules,
  length:CAMPAIGN_LENGTH,beyond:b=>b.goals.length!==1||isLate(b),bonus:BONUS,staff:COMP.length,bosses:BOSSES.length};
 const TOP=new Set(topKeys.split(' '));
 export const setAside=s=>shelve(s,{modes,keys:TOP,words:WORDS,ready:b=>here(b.level),fits:(b,mode)=>{try{board(structuredClone(b),mode);return true}catch{return false}}});
@@ -275,7 +280,8 @@ export const setAside=s=>shelve(s,{modes,keys:TOP,words:WORDS,ready:b=>here(b.le
 // small mark can never again keep a player's whole save from being copied.
 function tidy(s){
  // Notes the game made for itself, like `fastener` for the card of a new rule.
- if(isObject(s?.seen))for(const k of Object.keys(s.seen))if(!learned.has(k))delete s.seen[k];
+ if(isObject(s?.seen))for(const k of Object.keys(s.seen))if(!learned.has(k)&&!okFavorite(s,k))delete s.seen[k];
+ if(isObject(s?.seen))tidyFavorites(s);
  for(const k of modes){
   const b=s?.[k];
   // Two lost letters on one space, from before they kept apart.
@@ -310,8 +316,9 @@ export function encodeSave(save){
  const raw=JSON.stringify(file);
  assert(raw.length<=MAX);validate(file);return raw;
 }
-export function exportSave(save){
- const url=URL.createObjectURL(new Blob([encodeSave(save)],{type:'application/json'}));
+// `add` may put something in front of the save, see packShelf in maker-store.mjs.
+export function exportSave(save,add=raw=>raw){
+ const url=URL.createObjectURL(new Blob([add(encodeSave(save))],{type:'application/json'}));
  const a=document.createElement('a');a.href=url;a.download='DOMT-level-'+save.highest+'-'+new Date().toISOString().slice(0,10)+'.json';
  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
 }

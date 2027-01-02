@@ -681,32 +681,58 @@ function hitObstacle(f,p,o,broken){
   }
   f.scatter(p,10,f.size*.89,24,palette,370);
 }
+// A shot at the boss: a dart folded from the paper of the piece, with two strips of it behind. It points up.
+const dartArt=c=>{const k=paper[c]||cream;return '<svg class="pf-dart" viewBox="0 0 44 72" aria-hidden="true"><path d="M13 32 9 69l7-6 6 8 6-8 7 6-4-37z" fill="'+k+'" stroke="#fff6e2" stroke-width="2" opacity=".72"/><path d="M22 2 42 44 22 35 2 44z" fill="'+k+'" stroke="#2a1422" stroke-width="5.5" stroke-linejoin="round" paint-order="stroke"/><path d="M22 2v33L2 44z" fill="#fff" opacity=".38"/><path d="M22 2v33l20 9z" fill="#2a1422" opacity=".16"/></svg>'};
+// How many of the cleared pieces are seen to fly. All of a three, four or five, more the harder it hits.
+export const shots=(n,might)=>Math.min(n,Math.max(5,3+Math.round(7*might)));
+// Every shot leaves its own space straight up its own column, turns in the gap above the board and comes at him from
+// below. So no paper flies over his health or the line that says what he does next.
+function volley(f,cleared,before,damage,max){
+  const goal=f.boss,might=force(damage,max),wait=i=>f.wait(i);
+  // The first to burst is always among them: the number over him comes with it. See reaches().
+  const order=[...cleared].filter(i=>f.point(i)).sort((a,b)=>wait(a)-wait(b)||b-a);
+  if(!order.length||!goal)return;
+  const first=wait(order[0]),list=[order[0],...sample(order.slice(1),shots(order.length,might)-1)];
+  list.forEach((i,j)=>{
+    const p=f.point(i),side=goal.x<0||goal.x>f.w,q={x:p.x,y:side?Math.min(goal.y,p.y-f.size*1.4):f.top-f.size*.1},r=side?q:{x:goal.x,y:f.top},to={x:goal.x+(j%3-1)*goal.size*.16,y:goal.y+(j%2?.1:-.06)*goal.size};
+    f.time.shift=wait(i);
+    const el=f.sticker(p,f.size*1.12,dartArt(before?.tiles?.[i]?.c),'pf-shot');
+    f.tween(el,Array.from({length:11},(_,k)=>{
+      const u=k/10,t=u**1.4,a=1-t,at=c=>a*a*a*p[c]+3*a*a*t*q[c]+3*a*t*t*r[c]+t*t*t*to[c],x=at('x'),y=at('y');
+      const go=c=>a*a*(q[c]-p[c])+2*a*t*(r[c]-q[c])+t*t*(to[c]-r[c]),dx=go('x'),dy=go('y');
+      return {transform:transform(x-p.x,y-p.y,deg(Math.atan2(dy,dx))+90,.7+.5*Math.sin(Math.PI*Math.min(1,u*1.2))-.2*t),opacity:u>.96?0:1};
+    }),FLY,LEAVE+j*13);
+  });
+  f.time.shift=first;
+  f.ring(goal,goal.size*(.69+.35*might),LEAVE+FLY-24,rose,217);
+  f.scatter(goal,8+Math.round(16*might),goal.size*(.78+.5*might),LEAVE+FLY-20,[...new Set(list.map(i=>paper[before?.tiles?.[i]?.c]||cream)),cream],215+Math.round(120*might));
+  f.time.shift=0;
+}
 function collect(f,frame,before){
   const s=frame.state,cleared=frame.indices||[],events=frame.events||[];
   const cellsFor=type=>events.filter(e=>e.type===type).flatMap(e=>e.indices);
-  function send(indices,goal,markup,color=gold,isBoss=false){
-    // A harder hit on a boss throws more.
-    const might=isBoss?force((before?.bossHP??s.bossHP)-s.bossHP,s.maxHP):0,long=isBoss?FLY:300;
-    const targets=sample(indices.map(f.point).filter(Boolean),isBoss?3+Math.round(3*might):4);
+  function send(indices,goal,markup,color=gold){
+    const long=300;
+    const targets=sample(indices.map(f.point).filter(Boolean),4);
     if(!targets.length||!goal)return;
     const wait=p=>f.wait(+p.el.dataset.i),first=Math.min(...targets.map(wait));
     targets.forEach((p,j)=>{
       const tile=before?.tiles?.[+p.el.dataset.i];
       const item=(typeof markup==='function'?markup(p):markup)||p.el.querySelector('.piece>.gem')||(tile?f.gem(tile.c):null);
       f.time.shift=wait(p);
-      const el=f.sticker(p,f.size*(isBoss ? .54 : .71),item);
-      flight(f,el,p,goal,{at:LEAVE+j*(isBoss?18:29),duration:long,dx:(p.x>f.w*.5?-1:1)*f.size*(.37+j*.22),dy:-f.size*.5,tilt:j%2?38:-38,color});
+      const el=f.sticker(p,f.size*.71,item);
+      flight(f,el,p,goal,{at:LEAVE+j*29,duration:long,dx:(p.x>f.w*.5?-1:1)*f.size*(.37+j*.22),dy:-f.size*.5,tilt:j%2?38:-38,color});
     });
     f.time.shift=first;
-    f.ring(goal,goal.size*(.69+.35*might),long-24,color,217);
-    f.scatter(goal,8+Math.round(16*might),goal.size*(.78+.5*might),long-20,[color,cream],215+Math.round(120*might));
+    f.ring(goal,goal.size*.69,long-24,color,217);
+    f.scatter(goal,8,goal.size*.78,long-20,[color,cream],215);
     f.time.shift=0;
   }
   if(s.boss!=null&&frame.kind==='clear'&&f.boss){
     const damage=(before?.bossHP??s.bossHP)-s.bossHP;
     if(damage>0){
       // The number, the flinch and the bar belong to the landing. See boss-hit.mjs.
-      send(cleared,f.boss,null,rose,true);
+      volley(f,cleared,before,damage,s.maxHP);
     }
     return;
   }
@@ -735,7 +761,7 @@ function collect(f,frame,before){
 }
 
 // How long after a wave has burst its first piece reaches the boss.
-export const reaches=(frame,hits)=>arrival(hits&&frame.indices?.length?Math.min(...sample(frame.indices,3).map(i=>hits.wait(i))):0);
+export const reaches=(frame,hits)=>arrival(hits&&frame.indices?.length?Math.min(...frame.indices.map(i=>hits.wait(i))):0);
 // Ordinary matches carry their own crease language. Large blasts already own
 // the whole stage, so keep extra element ribbons to a few cells per wave.
 function traceElement(f,p,k,rank){

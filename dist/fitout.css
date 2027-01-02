@@ -138,6 +138,7 @@
  #app .ft-picks button{min-height:46px;gap:5px;padding:2px 6px}.ft-picks .ft-art{width:38px;height:38px}
  .tb-hq:not(.small) .ft-picks+.ft-say,.ft-say:has(+.ft-say){display:none}
 }
+@media(max-height:600px) and (max-width:600px) and (orientation:portrait){.tb-hq.small .ft-stage{aspect-ratio:2.15}}
 @media(orientation:landscape) and (max-height:520px){
  #app .tb-hq,#app .tb-hq.small{max-width:900px;margin-inline:auto;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:8px 14px;align-content:start;align-items:start}
  #app .tb-hq>.sh-tabs{position:absolute;left:14px;top:calc(12px + env(safe-area-inset-top));width:min(50% - 24px,360px)}
@@ -146,6 +147,17 @@
  #app .ft-spots button{min-height:54px;padding:2px 0 3px;gap:2px}.ft-spots span{width:38px;height:36px}.ft-spots .ft-art{width:34px;height:34px}
  #app .ft-picks button{min-height:48px;padding-block:2px}.ft-picks .ft-art{width:38px;height:38px}
  .tb-hq:not(.small) .ft-picks+.ft-say{font-size:14px;letter-spacing:-.01em}
+}
+/* A phone on its side: the button stands above the tab bar, and the line about a piece gives way first. */
+@media(orientation:landscape) and (max-height:410px){
+ .tb-hq:not(.small) .ft-picks+.ft-say,.tb-hq .ft-say:has(+.ft-say){display:none}
+}
+@media(orientation:landscape) and (max-height:345px){
+ #app .tb-hq,#app .tb-hq.small{row-gap:6px;padding-top:calc(62px + env(safe-area-inset-top))}
+ #app .tb-hq .ft-bar>button,#app .ft-bar>.ft-name{min-height:40px;padding-block:2px 1px}.tb-hq .ft-card{gap:5px;padding:5px 8px 7px}
+ #app .ft-spots{grid-template-columns:repeat(5,auto);gap:2px}#app .ft-spots button{min-height:46px;font-size:11.5px;padding:1px 2px 2px;gap:1px}.ft-spots span{width:32px;height:29px}.ft-spots .ft-art{width:28px;height:28px}
+ #app .ft-picks button{min-height:44px}.ft-picks .ft-art{width:34px;height:34px}.ft-picks b{font-size:15px}
+ #app .tb-hq .ft-say{font-size:14px;line-height:1.2}#app .tb-hq .ft-card .tb-go{min-height:44px}
 }
 /* Wide and high enough: the room on the left, everything about it on the right, and no scrolling.
    The room grows with the height that is left between the top row and the tab bar. */

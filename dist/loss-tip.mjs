@@ -26,7 +26,7 @@ function shortGoal(b,goals){
  const open=goals.filter(g=>remaining(g)>0),g=open.reduce((a,x)=>remaining(x)/x.total>remaining(a)/a.total?x:a),n=remaining(g);
  if(g.kind==='boss')return b.permitFiled===false?'The permit never got filed. Match beside it to file it.':n+' HP to go. Firing powers does extra damage.';
  if(g.kind==='color')return open.length<goals.length?'Only '+g.label+' was short, by '+n+'.':goals.length>1?g.label+' was furthest off, by '+n+'.':n+' more '+g.label+' and it was yours.';
- if(g.kind==='obstacles'){const o=obstacleGroups(b)[0];if(o)return o.name+' in the way: '+o.count+'. '+o.rule}
+ if(g.kind==='obstacles'){const o=obstacleGroups(b)[0];if(o)return o.name+' in the way: '+Math.min(o.count,n)+'. '+o.rule}
  return g.label+': '+n+' to go. '+(g.detail||'');
 }
 // Every tip that is true for this board, best first. Each only names help the player could have used.

@@ -83,7 +83,7 @@ export function placeWords(save,away){
  const redline=storySoFar(save),page=worldOf(at);
  const story=redline?redline.replace(/^He /,'Redline ').replace(/^His /,'Redline’s '):pageLine(page,chaptersDone(save,page),save);
  const stop=nextStop(save),boss=at%WORLD===0,side=stop.kind!=='level';
- const next=side?'Next: '+(stop.kind==='payday'?'Payday':'the bonus case')+'. Then level '+count(at)+'.':
+ const next=side?'Next: '+(stop.kind==='payday'?'Payday':stop.rush?'Rush Hour':stop.rescue?'the rescue':'the bonus case')+'. Then level '+count(at)+'.':
   'Next: level '+count(at)+'. '+(boss?'It’s the boss.':'The boss is at '+count(Math.ceil(at/WORLD)*WORLD)+'.');
  const mate=isOpen(save,'staff')?save.equipped||0:0,hello=away>=GREET?HELLO[(at+mate)%HELLO.length]:'',fresh=hello?newsFor(save):'';
  return {who:hello?mate:redline?24:0,hello,fresh,story,next,warm:away>=LONG&&!side&&(boss||toughKind(at))?warmUp(save):0}

@@ -60,6 +60,8 @@ for(const g of Object.values(GOODS))for(const x of g.list)assert.ok(!/\bpack\b|\
 {const s=save(28);s.schedule.open={staff:22,tools:7};assert.ok(welcomeDue(s));s.schedule.open.staff=23;assert.ok(!welcomeDue(s));s.schedule.open.staff=22;welcome(s);assert.ok(!welcomeDue(s));
  climb(s,37);assert.equal(dueIntro(s)?.id,'shredder');const t=save(34);t.schedule.open={staff:22,tools:7};welcome(t);climb(t,34+GAP-2);assert.equal(dueIntro(t),null);climb(t,42);assert.equal(dueIntro(t)?.id,'shredder')}
 for(const n of [30,31,35])assert.ok(!welcomeDue(Object.assign(save(n),{schedule:{open:{}}})));
+// Far past it the welcome comes at the first chance, but never before a boss or over a board that has begun.
+for(const n of [51,151,155,1595])assert.ok(welcomeDue(Object.assign(save(n),{schedule:{open:{pets:n-1}}})));assert.ok(!welcomeDue(Object.assign(save(160),{schedule:{open:{}}})));assert.ok(!welcomeDue(Object.assign(save(151),{schedule:{open:{}},journey:{level:151,turn:1}})));
 
 // The luck is what the page says. Four different cards, and every card can come.
 {const s=save(200);welcome(s);const seen=Array(40).fill(0),byStars=[0,0,0];let n=0;

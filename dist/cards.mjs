@@ -48,6 +48,8 @@ const out=(b,month=dayMonth())=>b.from<=month;
 const mine=(s,id)=>s.cards?.books[id]||{have:'0'.repeat(cardsIn(id).length),paid:'0'.repeat(cardsIn(id).length/SIZE)};
 export const has=(s,id,n)=>mine(s,id).have[n]==='1';
 export const countOf=(s,id)=>bits(mine(s,id).have);
+// Of every collection in the save, also one from a later version: [found, all].
+export const allCards=s=>Object.values(s.cards?.books||{}).reduce(([n,of],b)=>[n+bits(b.have),of+b.have.length],[0,0]);
 export const isFull=(s,id)=>countOf(s,id)===cardsIn(id).length;
 // The oldest one still unfinished, so nobody ever misses one. Null when everything that is out is finished.
 export const running=(s,month)=>s.cards?BOOKS.find(b=>out(b,month)&&!isFull(s,b.id))||null:null;
@@ -58,7 +60,9 @@ export const packs=(s,month)=>running(s,month)?Math.max(0,1+record(s)-s.cards.ba
 export const scraps=s=>s.cards?s.cards.scraps[0]-s.cards.scraps[1]:0;
 
 // The first pack is a welcome. It keeps its distance from the introductions of schedule.mjs, and they keep theirs.
-export const welcomeDue=s=>!s.cards&&s.highest>=FIRST_LEVEL&&calmMoment(s);
+// Somebody far past that level gets them at the first chance: on any level but a boss, as long as its board is untouched.
+const late=s=>s.highest>FIRST_LEVEL+10&&s.highest%10!==0&&!(s.journey?.level===s.highest&&(s.journey.introduced||s.journey.turn));
+export const welcomeDue=s=>!s.cards&&s.highest>=FIRST_LEVEL&&(late(s)||calmMoment(s));
 export function welcome(s){if(!s.cards)s.cards={base:record(s),opened:0,at:s.highest,scraps:[0,0],books:{}};openBook(s);return s.cards}
 // A new collection starts with at most three packs from before it.
 // rest: packs that piled up while nothing was running. Packs won on the way to a finished collection all stay.

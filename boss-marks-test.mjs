@@ -120,7 +120,7 @@ for(const level of campaign){
  s.aims.forEach(a=>a.blocked=true);assert.match(countdown(s,1),/All blocked/);assert.equal(markArt(s,i),'')}
 
 // A boss's card explains the marks and nothing else: no permit, no health.
-{const s=makeLevel(350),card=bossCard({s,level:'',boss:BOSSES[4],art:'',attack:bossLine(s),goals:describeGoals(s),goalArt:()=>'',room:''});assert.equal(s.permitFiled,false);assert.match(card,/marked spaces/);assert.doesNotMatch(card,/[Pp]ermit to|HP|418/)}
+{const s=makeLevel(350),card=bossCard({s,level:'',boss:BOSSES[4],art:'',attack:bossLine(s),goals:describeGoals(s),goalArt:()=>'',room:''});assert.equal(s.permitFiled,false);assert.match(card,/marked spaces/);assert.doesNotMatch(card,/[Pp]ermit to/);assert.equal(card.match(/HP/g).length,1,'his health stands beside the moves, once')}
 // The word beside a space never lies on the word over the board.
 for(let y=20;y<500;y+=3){const to=besideOf(y,18,230,290);assert(to+18<=230||to-18>=290,y+' '+to);if(y+18<=230||y-18>=290)assert.equal(to,y)}
 assert(besideOf(40,18,30,90)-18>=90,'no room above, so below');

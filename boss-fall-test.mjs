@@ -5,7 +5,7 @@ import {fallOf,fallArt,bossFall,HIT,TIP,GONE,STILL} from './dist/boss-fall.mjs';
 import {stampsFor} from './dist/last-stamp.mjs';
 import {bossArt,hasSheet} from './dist/boss-art.mjs';
 import {BOSSES,COMP} from './dist/office.mjs';
-import {glumMate,hasFace,downcast} from './dist/glum.mjs';
+import {glumMate,hasFace,downcast,kindMood} from './dist/glum.mjs';
 import {seat} from './dist/desk-note.mjs';
 import {makeLevel,move,suggest} from './dist/engine.mjs';
 import {weekAction} from './dist/weekend.mjs';
@@ -73,7 +73,7 @@ assert.doesNotMatch(read('boss-fall.mjs')+read('glum.mjs')+read('desk-note.mjs')
 const draw=i=>'<span class="creature staff-sprite" data-sprite="'+i+'"></span>';
 for(let id=0;id<COMP.length;id++){
  const art=glumMate(id,draw,{dress:d=>'<span class="sb-pip">'+d(0)+'<svg></svg></span>',name:COMP[id][0]});
- assert.ok(hasFace(id),'coworker '+id);assert.notEqual(art,draw(id));assert.match(art,hasSheet(id)?/data-pose="thoughtful"/:/gl-patch/);assert.ok(!/undefined|NaN/.test(art));
+ assert.ok(hasFace(id),'coworker '+id);assert.notEqual(art,draw(id));assert.match(art,hasSheet(id)?new RegExp('data-pose="'+kindMood(id)+'"'):/gl-patch/);assert.ok(!/undefined|NaN/.test(art));
 }
 assert.match(glumMate(0,draw,{dress:d=>'<b>'+d(0)+'</b>'}),/^<b><span class="creature gl-face.*gl-patch.*<\/svg><\/span><\/b>$/,'his hat still goes on top');
 assert.equal(downcast(1,draw),draw(1));
@@ -85,10 +85,10 @@ for(const [name,h,shell,line,next,note,strip] of [
  ['320x568',568,r(5,116,315,426),r(12,433,308,457),r(8,459,312,563),26,false],['360x640',640,r(14,137,346,470),r(12,483,348,507),r(8,510,352,632),26,false],
  ['393x852',852,r(4,219,389,604),r(12,648,381,672),r(8,680,385,838),33,true],['412x915',915,r(4,235,408,639),r(12,711,400,735),r(8,743,404,901),33,true],
  ['393x852, two lines',852,r(4,219,389,604),r(12,648,381,672),r(8,680,385,838),51,false]]){
- const at=seat({view:{height:h},shell,line,next,side:null,note:{height:note}});
- assert.ok(at.top+note+3<=next.top,name+' clear of the buttons');assert.ok(at.top>=shell.bottom-4,name+' clear of the board');
- if(strip)assert.ok(at.top>shell.bottom&&at.top+note+3<line.top,name+' in the empty strip');
+ const at=seat({view:{height:h},shell,line,side:null,note:{height:note}});
+ // Without an empty strip it goes on the sign with the level, never on the score or the board. See quiet-test.mjs.
+ assert.equal(!!at,strip,name);if(at)assert.ok(at.top>shell.bottom&&at.top+note+3<line.top,name+' in the empty strip');
 }
 const wide=seat({view:{height:393},shell:r(241,9,616,384),line:r(640,33,844,69),next:r(636,77,848,362),side:{left:4,right:216,bottom:289},note:{height:51}});
 assert.ok(wide.top>289&&wide.top+51<393&&wide.left===110);
-console.log('Boss falls passed for',met.size,'bosses; faces for',COMP.length,'coworkers; messages clear of buttons on five screens.');
+console.log('Boss falls passed for',met.size,'bosses; faces for',COMP.length,'coworkers; messages clear of the score on five screens.');
