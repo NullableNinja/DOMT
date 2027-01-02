@@ -2,7 +2,8 @@
 
 Each new rule gets a level to itself. Two or three gentle boards use it right after, with at most one familiar rule. Then it joins the mix. The order and the reasons are in `docs/arrivals.md`, and the table is `dist/arrivals.mjs`.
 
-- One rule on a board through level 20, two through level 100, and three after that.
+- From level 11: two easy cases, a few normal ones, a close one and a breather.
+- One rule on a board through level 17, two through level 100, and three after that.
 - One showpiece in every fifty levels (148, 198, 248…) uses the whole cast.
 - One hard file in every fifty levels (126, 176, 226…) is followed by a breather.
 - Every twenty levels has a cast of four or five rules. Nothing else turns up, bosses included.
@@ -18,11 +19,11 @@ Levels up to 300 follow this plan. Levels 301–1,000 still have their older boa
 | 4 | Cardboard crate | Board rule | 5, 9 |
 | 5 | Book Fold | Free fold |  |
 | 12 | Bubble wrap | Board rule | 14, 16 |
-| 24 | Packing tape | Board rule | 25, 27 |
+| 24 | Parcels | Board rule | 25, 27 |
 | 28 | Tear Away | Free fold |  |
-| 42 | Pneumatic mailbox | Board rule | 43, 44, 46 |
-| 62 | Paper slime | Board rule | 63, 64, 66 |
-| 84 | Parcels | Board rule | 85, 86, 88 |
+| 42 | Packing tape | Board rule | 43, 44, 46 |
+| 62 | Pneumatic mailbox | Board rule | 63, 64, 66 |
+| 84 | Paper slime | Board rule | 85, 86, 88 |
 | 94 | Accordion Fold | Free fold |  |
 | 112 | Copy machine | Board rule | 113, 114, 116 |
 | 142 | Ink blot | Board rule | 143, 144, 146 |
@@ -77,7 +78,7 @@ Levels up to 300 follow this plan. Levels 301–1,000 still have their older boa
 
 | Levels | Average | Most |
 | --- | ---: | ---: |
-| 1–20 | 0.7 | 2 |
+| 1–20 | 0.8 | 2 |
 | 21–100 | 1.2 | 2 |
 | 101–300 | 1.9 | 5 |
 | 301–1000 | 2.5 | 6 |
@@ -89,9 +90,9 @@ These numbers come from 227,600 simulated plays, 200 on each level. The player s
 | Levels | Count | Wins | Lowest | Moves left | Share of budget | Wins with 3 or fewer left | Seconds |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | 1–10 | 10 | 97% | 91% | 4.3 | 32% | 37% | 39 |
-| 11–40 | 30 | 91% | 80% | 4.3 | 26% | 40% | 54 |
-| 41–100 | 60 | 80% | 61% | 4.5 | 22% | 43% | 68 |
-| 101–300 | 200 | 81% | 50% | 4.7 | 23% | 39% | 74 |
+| 11–40 | 30 | 83% | 71% | 4.7 | 24% | 40% | 68 |
+| 41–100 | 60 | 86% | 64% | 5.2 | 25% | 38% | 64 |
+| 101–300 | 200 | 83% | 53% | 4.8 | 23% | 39% | 72 |
 | 301–500 | 200 | 83% | 56% | 4.7 | 22% | 39% | 76 |
 | 501–700 | 200 | 83% | 50% | 4.7 | 22% | 38% | 75 |
 | 701–900 | 200 | 82% | 57% | 4.8 | 22% | 37% | 78 |
@@ -100,17 +101,17 @@ These numbers come from 227,600 simulated plays, 200 on each level. The player s
 | Kind | Count | Wins | Lowest | Moves left | Share of budget | Wins with 3 or fewer left | Seconds |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Guided lessons | 5 | 97% | 96% | 4.2 | 29% | 38% | 42 |
-| First appearance | 42 | 91% | 78% | 5.1 | 28% | 33% | 58 |
-| Practice | 123 | 91% | 80% | 5.3 | 29% | 31% | 59 |
-| Openers | 99 | 92% | 83% | 6.2 | 27% | 26% | 69 |
-| Breathers | 82 | 92% | 82% | 4.8 | 27% | 36% | 59 |
-| Normal | 414 | 81% | 65% | 4.6 | 21% | 39% | 78 |
-| Peaks (slot 9) | 99 | 68% | 53% | 3.7 | 17% | 49% | 87 |
-| Showpieces | 18 | 79% | 74% | 5.4 | 23% | 34% | 87 |
-| Hard files | 18 | 58% | 50% | 2.9 | 14% | 60% | 82 |
-| Bosses | 100 | 75% | 67% | 3.6 | 17% | 50% | 88 |
+| First appearance | 42 | 92% | 87% | 5.0 | 28% | 32% | 58 |
+| Practice | 123 | 92% | 83% | 5.3 | 28% | 31% | 59 |
+| Openers | 99 | 91% | 79% | 6.0 | 27% | 26% | 68 |
+| Breathers | 82 | 92% | 84% | 4.9 | 27% | 35% | 60 |
+| Normal | 412 | 82% | 72% | 4.7 | 21% | 39% | 78 |
+| Peaks (slot 9) | 101 | 69% | 60% | 3.8 | 17% | 49% | 87 |
+| Showpieces | 18 | 79% | 74% | 6.4 | 24% | 31% | 90 |
+| Hard files | 18 | 59% | 50% | 2.9 | 14% | 58% | 83 |
+| Bosses | 100 | 76% | 67% | 3.7 | 17% | 49% | 89 |
 
-76 levels are more than five points outside their planned win range, or leave clearly more spare moves than planned. Two hundred plays can miss by three points through luck alone. Look at these first: 32 (80%, 4 left), 41 (84%, 3 left), 47 (82%, 3 left), 52 (72%, 4 left), 54 (69%, 5 left), 60 (78%, 3 left), 63 (90%, 16 left), 66 (84%, 6 left), 75 (66%, 3 left), 78 (71%, 4 left), 79 (77%, 4 left), 83 (65%, 5 left), 84 (78%, 9 left), 85 (80%, 6 left), 86 (84%, 4 left), 93 (68%, 5 left), 95 (78%, 5 left), 101 (85%, 5 left), 109 (53%, 4 left), 111 (91%, 18 left), 131 (91%, 17 left), 139 (68%, 7 left), 140 (74%, 4 left), 149 (60%, 4 left), 156 (71%, 3 left), 159 (73%, 4 left), 162 (72%, 7 left), 169 (63%, 4 left), 176 (63%, 3 left), 188 (78%, 7 left), 189 (71%, 5 left), 193 (85%, 8 left), 196 (74%, 10 left), 199 (70%, 7 left), 203 (84%, 5 left), 209 (57%, 3 left), 214 (74%, 5 left), 216 (83%, 6 left), 218 (72%, 5 left), 219 (67%, 3 left), 222 (73%, 5 left), 226 (50%, 2 left), 237 (89%, 7 left), 239 (60%, 3 left), 241 (83%, 6 left), 243 (73%, 2 left), 245 (71%, 4 left), 248 (92%, 7 left), 249 (73%, 4 left), 262 (69%, 5 left), 268 (69%, 4 left), 283 (84%, 5 left), 285 (70%, 6 left), 289 (68%, 4 left), 299 (73%, 4 left), 300 (74%, 4 left), 309 (65%, 4 left), 345 (78%, 11 left), 378 (92%, 10 left), 389 (74%, 5 left), 469 (65%, 7 left), 483 (87%, 6 left), 529 (69%, 6 left), 539 (71%, 6 left), 549 (69%, 4 left), 566 (84%, 7 left), 598 (83%, 6 left), 629 (66%, 6 left), 632 (80%, 5 left), 639 (65%, 5 left), 648 (81%, 13 left), 689 (63%, 6 left), 709 (66%, 4 left), 799 (67%, 4 left), 856 (79%, 12 left), 926 (53%, 4 left).
+76 levels are more than five points outside their planned win range, or leave clearly more spare moves than planned. Two hundred plays can miss by three points through luck alone. Look at these first: 15 (84%, 5 left), 21 (79%, 4 left), 26 (83%, 4 left), 27 (89%, 7 left), 29 (79%, 13 left), 30 (81%, 5 left), 33 (84%, 6 left), 35 (75%, 7 left), 37 (84%, 6 left), 38 (80%, 5 left), 40 (92%, 5 left), 45 (83%, 9 left), 49 (75%, 4 left), 53 (82%, 14 left), 59 (72%, 4 left), 65 (78%, 19 left), 73 (85%, 7 left), 79 (80%, 6 left), 80 (69%, 2 left), 93 (81%, 9 left), 94 (78%, 2 left), 96 (78%, 3 left), 98 (86%, 8 left), 125 (74%, 5 left), 129 (71%, 3 left), 131 (93%, 13 left), 133 (85%, 7 left), 148 (84%, 19 left), 149 (62%, 5 left), 152 (73%, 3 left), 164 (91%, 4 left), 181 (88%, 9 left), 184 (74%, 8 left), 185 (77%, 10 left), 189 (71%, 8 left), 190 (80%, 4 left), 191 (94%, 5 left), 199 (69%, 6 left), 209 (65%, 2 left), 215 (75%, 6 left), 219 (75%, 3 left), 222 (82%, 8 left), 223 (80%, 6 left), 226 (60%, 3 left), 229 (73%, 4 left), 238 (94%, 10 left), 239 (69%, 4 left), 245 (85%, 6 left), 248 (87%, 6 left), 253 (91%, 4 left), 254 (72%, 7 left), 276 (66%, 4 left), 282 (76%, 5 left), 283 (86%, 6 left), 285 (85%, 9 left), 299 (60%, 5 left), 309 (65%, 4 left), 345 (78%, 11 left), 378 (92%, 10 left), 389 (74%, 5 left), 469 (65%, 7 left), 483 (87%, 6 left), 529 (69%, 6 left), 539 (71%, 6 left), 549 (69%, 4 left), 566 (84%, 7 left), 598 (83%, 6 left), 629 (66%, 6 left), 632 (80%, 5 left), 639 (65%, 5 left), 648 (81%, 13 left), 689 (63%, 6 left), 709 (66%, 4 left), 799 (67%, 4 left), 856 (79%, 12 left), 926 (53%, 4 left).
 
 ## Tuning it again
 
