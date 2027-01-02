@@ -4,7 +4,7 @@ import {onSign} from './quiet.mjs';
 const GAP=3,FOOT=4;
 // Plain numbers in, plain numbers out. All boxes are {left,top,right,bottom} on the screen. `line` is the score
 // line, `side` the goals of a wide screen. Null when there is no empty place: then the sign takes it.
-export function seat({view,shell,line:line||{top:shell.bottom},side,note}){
+export function seat({view,shell,line,side,note}){
  if(side)return view.height-side.bottom>=note.height+FOOT+GAP*3?{left:(side.left+side.right)/2,top:side.bottom+GAP*3}:null;
  const h=note.height+FOOT,room=line.top-shell.bottom;
  return room>=h+GAP?{left:(shell.left+shell.right)/2,top:shell.bottom+(room-h)/2+1}:null;
