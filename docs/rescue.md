@@ -15,10 +15,13 @@ The bonus stage after levels 35, 75, 115, 155 and so on. Memo, the mail bird, is
 
 ## Rules
 
-- **Nothing falls in from above.** The stack is nine wide and seven high. Six more rows wait under the floor: when every column has run down by one, a row comes up from below. A single stack of 63 was gone after 5 to 8 moves, far too short for three minutes.
+- **Nothing falls in from above.** The stack is nine wide and seven high. Six more rows wait under the floor: when every column has run down by one, a row comes up from below. A single stack of 63 was gone after 5 to 8 moves, over before anything can happen.
 - **104 to clear.** Every piece that leaves counts one. A column that is empty to the bottom is a drain: it stays open, and each one counts one more per move.
-- **Three minutes.** The clock starts with the first swipe and stands still while things fall, behind a card and in the background.
-- **The cabinet** has twelve steps. The first ones are quicker than the last. A match of four or more, or a chain, gives back three seconds, a big one six.
+- **Seventy seconds.** The clock starts with the first swipe and stands still while things fall, behind a card and in the background.
+- **Looking around is allowed.** After four seconds without a match the friend holds the cabinet, and the clock runs at a quarter of its speed until the next move. Its disc turns green meanwhile.
+- **A match gives time back,** the more the nearer the cabinet is. Plain, good (four or more, or a chain), big: 0, 1, 2 seconds until half time, growing to 4, 10, 14 at the last moment.
+- **The cabinet** has twelve steps. The first ones are quicker than the last.
+- **The last third** (23 seconds): the friend looks worried and braces himself more often, and the clock ticks softly every two seconds, in the last ten every second.
 - **No clock:** 36 moves, a step for every three, and a good match gives one back. It is the same switch as for Rush Hour, kept on the device for each player (`clockFor` in `rush-ui.mjs`).
 - **No match left:** Memo shakes the pile, for free. If no order of the pieces helps, one becomes a popper.
 - **Too late:** a bump, a sneeze, and "So close!". Nothing is lost. "Once more" starts with 18 cleared, the third time with 36. Going on is always possible.
@@ -31,17 +34,20 @@ The picture follows the count and never the other way round. The chute in the ce
 
 ## How hard it is
 
-`node rescue-report.mjs 200`. Seconds are thinking time for each move.
+`node rescue-report.mjs 300`. Seconds are what somebody takes to find a move, from half to one and a half times the number. Falling pieces cost nothing.
 
-| Player | Seconds a move | First try | Moves | Time left |
-| --- | ---: | ---: | ---: | ---: |
-| Child of six | 5 | 100% | 19.5 | 107 s |
-| Any move at all | 5 | 100% | 21.0 | 94 s |
-| Sofa | 3.5 | 100% | 17.1 | 150 s |
-| Ordinary | 2.5 | 100% | 17.1 | 163 s |
-| Child, very slow | 10 | 77% (95% at the second) | | |
+| Player | Seconds a move | First try | With a second | Left: one in ten, middle, nine in ten | No clock |
+| --- | ---: | ---: | ---: | --- | ---: |
+| Quick | 2 | 100% | 100% | 36, 46, 56 s | 100% |
+| Ordinary grown-up | 3 | 100% | 100% | 25, 31, 43 s | 100% |
+| Unhurried | 5 | 100% | 100% | 17, 24, 30 s | 100% |
+| Child of six that looks around | 8 | 93% | 100% | 6, 13, 21 s | 100% |
+| Any move at all | 5 | 100% | 100% | 11, 17, 24 s | 100% |
+| Very slow child | 12 | 44% | 81% | 6, 12, 19 s | 100% |
 
-These are simulated players. About three shakes happen in a game, mostly near the end.
+Nobody had less than 42 seconds within the first half minute of looking. These are simulated players.
+
+Why not simply a shorter clock: an ordinary player needs about 51 seconds for the 17 moves, the child about 156 for 19 or 20. At 1:30 with a little time back, the ordinary player still had 49 seconds left and the child won one game in ten or fewer. So the help depends on how near the cabinet is and how long somebody looks.
 
 ## The save
 
@@ -49,7 +55,7 @@ No new field. The board is stored as the bonus stage it replaces:
 
 | Field | Meaning here |
 | --- | --- |
-| `initialMoves` | 1800 with the clock, 9036 without. This is what makes it a Rescue |
+| `initialMoves` | 1800 with the clock, 9036 without. Only a mark: this is what makes it a Rescue, and the clock runs 70 seconds |
 | `moves` | Tenths of a second left, or moves left |
 | `mask` | A space that ran empty is no space any more |
 | `cargoStarts` | One number: rows still under the floor |

@@ -4,7 +4,7 @@
 // docs/rescue.md tells the whole story.
 //
 // It lives in the save of the bonus stage and needs no new field:
-//   initialMoves   1800 with the clock, 9036 without. The engine knows a board without refill by it.
+//   initialMoves   1800 with the clock, 9036 without. Only a mark: the engine knows a board without refill by it.
 //   moves          tenths of a second left, or the breaths left of 36
 //   mask           a space that has run empty is no space any more, so older versions read the board too
 //   variant        the seed, plus how many times the stage was lost before (the head start)
@@ -13,11 +13,21 @@
 //   stamps[n]      seconds left * 10 + 2. A quiet stage ends in 0 or 5, Rush Hour in 1.
 import {makeLevel,move,findMatches,legalMoves,runsDry,TIMED,UNTIMED} from './engine.mjs';
 import {kindAt} from './stage-kinds.mjs';
-export const TENTHS=TIMED,SECONDS=TIMED/10,BREATHS=UNTIMED-9000,STEPS=12;
+// initialMoves stays the mark of the stage. How long the clock runs is a number of its own.
+export const TENTHS=700,SECONDS=TENTHS/10,BREATHS=UNTIMED-9000,STEPS=12;
 export const COLS=9,ROWS=7,TOP=2,PIECES=COLS*ROWS;
 export const TOTAL=104,DRAIN=1,STOCK=6,COLORS=5,HEAD=[0,18,36],PRIZE=60;
-// What a good match gives back: three seconds, or one of the 36.
-export const RELIEF={clock:30,calm:1};
+// What a match gives back, in tenths: a plain one, a good one, a big one. First while the cabinet is far away,
+// then at the last moment. In between it grows from half time on. So a quick player is not handed time they do
+// not need, and a child that looks around is carried. Without the clock: moves.
+export const RELIEF={far:[0,10,20],near:[40,100,140],calm:[0,1,2]};
+export const reliefAt=(left,size)=>{const near=Math.max(0,1-left/(TENTHS/2));return Math.round(RELIEF.far[size]+(RELIEF.near[size]-RELIEF.far[size])*near)};
+// Whoever looks for a match longer than this gets help: the friend holds the cabinet, and the clock runs at a
+// quarter of its speed until the next move. In milliseconds.
+export const HOLD=4000,HELD=.25;
+export const passes=(still,gone)=>{const full=Math.max(0,Math.min(gone,HOLD-still));return full+(gone-full)*HELD};
+// The last third. The friend looks worried and the clock can be heard.
+export const tight=s=>s.moves<=limit(s)/3;
 export const SCENES=[
  {id:'mail',who:20,name:'Return to Sender',friend:'Memo',stuck:'Memo is stuck!',
   lines:['“Signed, sealed, delivered. Mostly delivered.”','“I told them: no more free samples.”','“That was 40 birthday cards. For Greg.”','“I found my lunch from March.”','“Next time I send an email.”']}
@@ -78,7 +88,7 @@ export function afterRescueMove(prev,next,frames,left=prev.moves){
  // Pieces that left for good. A row that comes up from below is no loss and no gain.
  let sum=from,open=opened(prev);
  for(const f of frames)if(f.state){const now=opened(f.state);if(f.kind!=='rise')sum+=now-open;open=now;f.state.goals[0].done=Math.min(TOTAL-1,sum)}
- const done=next.tiles.some(Boolean)?Math.min(TOTAL,sum+ran):TOTAL,relief=!good?0:(clock?RELIEF.clock:RELIEF.calm)*(big?2:1);
+ const done=next.tiles.some(Boolean)?Math.min(TOTAL,sum+ran):TOTAL,size=good?big?2:1:0,relief=clock?reliefAt(left,size):RELIEF.calm[size];
  next.goals[0].done=done;
  const moves=Math.min(limit(prev),Math.max(0,clock?left:prev.moves-1)+relief);
  for(const f of frames)if(f.state)f.state.moves=Math.max(1,moves);

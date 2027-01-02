@@ -1,6 +1,6 @@
 // Rescue on screen: the little room over the board, the friend in it, the cabinet that rolls nearer, the clock and
 // the cards. See rescue.mjs for the rules and rescue-paper.mjs for the loose paper.
-import {TENTHS,BREATHS,STEPS,TOTAL,PRIZE,isRescue,clocked,nearness,sceneOf,lineOf,triesOf,bestOf} from './rescue.mjs';
+import {TENTHS,SECONDS,HOLD,passes,tight,BREATHS,STEPS,TOTAL,PRIZE,isRescue,clocked,nearness,sceneOf,lineOf,triesOf,bestOf} from './rescue.mjs';
 import {createPaper,FULL} from './rescue-paper.mjs';
 import {rushClock} from './rush-ui.mjs';
 import {bossArt,load} from './boss-art.mjs';
@@ -9,8 +9,8 @@ import {ICON,scraps} from './desk.mjs';
 import {plain,pair} from './sheets.mjs';
 const minutes=t=>{const s=Math.ceil(t/10);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const AROUND=2*Math.PI*17;
-// How much time was left: 2 is more than half, 0 is the last moment.
-export const pride=s=>{const part=s.moves/(clocked(s)?TENTHS:BREATHS);return part>.5?2:part>.15?1:0};
+// How much time was left: 2 is two fifths or more, 0 is the last moment.
+export const pride=s=>{const part=s.moves/(clocked(s)?TENTHS:BREATHS);return part>.4?2:part>.15?1:0};
 export const roomLeft=s=>s.goals[0].total-s.goals[0].done;
 
 /* ---- Pictures ---- */
@@ -27,7 +27,7 @@ export const roomMarkup=s=>'<div class="rs-room" aria-hidden="true">'+wall+'<div
 /* ---- The room in play ---- */
 // host: {state, busy, free, motion, save, away, tick, over, sound}
 export function createRescue(host){
- let left=0,going=false,last=0,timer=0,said=-1,paper=null,shell=null,near=-1,pose='idle',back=0,bored=0,watch=null,ended=false;
+ let left=0,still=0,going=false,last=0,timer=0,said=-1,paper=null,shell=null,near=-1,pose='idle',back=0,bored=0,watch=null,ended=false;
  const on=()=>isRescue(host.state())&&host.state().status==='playing';
  const q=c=>shell?.querySelector(c);
  function step(now=performance.now()){
@@ -35,9 +35,11 @@ export function createRescue(host){
   if(!on()||!clocked(s)){stop();return}
   // It waits while things fall, behind a card, and in the background.
   if(!going||host.busy()||!host.free()||document.hidden)return;
-  left=Math.max(0,left-gone);s.moves=Math.max(1,Math.ceil(left/100));paint(s);roll(s);
-  const sec=Math.ceil(left/1000);if(sec!==said&&sec<=10&&sec>0){said=sec;host.tick(sec)}
-  bored+=gone;if(bored>6500)fidget();
+  const held=still>=HOLD;left=Math.max(0,left-passes(still,gone));still+=gone;
+  if(!held&&still>=HOLD)brace();
+  s.moves=Math.max(1,Math.ceil(left/100));paint(s);roll(s);
+  const sec=Math.ceil(left/1000);if(sec!==said&&sec>0){said=sec;if(sec<=10||tight(s)&&sec%2===0)host.tick(sec)}
+  bored+=gone;if(bored>(tight(s)?4200:6500))fidget();
   if(!left){stop();host.over()}
  }
  function stop(){clearInterval(timer);timer=0;going=false}
@@ -47,7 +49,9 @@ export function createRescue(host){
   const text=minutes(s.moves),b=el.querySelector('b');
   if(b.textContent!==text){b.textContent=text;el.classList.toggle('last',s.moves<=100);el.querySelector('.ru-pie').setAttribute('stroke-dasharray',(AROUND*s.moves/TENTHS).toFixed(2)+' 200')}
  }
- const rest=s=>{const n=nearness(s);return n>=10?'hurt':n>=7?'rage':'idle'};
+ const rest=s=>tight(s)?'hurt':'idle';
+ // He puts himself against it while somebody thinks.
+ const brace=()=>{bored=0;push();document.querySelector('.rs-clock')?.classList.add('held')};
  function look(to,ms=0){
   clearTimeout(back);const art=q('.rs-friend .boss-art');if(art&&pose!==to){pose=to;art.dataset.pose=to}
   if(ms)back=setTimeout(()=>{if(!ended&&on())look(rest(host.state()))},ms);
@@ -78,7 +82,7 @@ export function createRescue(host){
   open(s){
    stop();paper?.stop();watch?.disconnect();clearTimeout(back);shell=document.getElementById('boardShell');if(!shell)return;
    load(sceneOf(s.bonus).who);load(sceneOf(s.bonus).who,'portrait');
-   shell.insertAdjacentHTML('afterbegin',roomMarkup(s));left=s.moves*100;said=-1;near=-1;pose='idle';ended=s.status!=='playing';bored=0;
+   shell.insertAdjacentHTML('afterbegin',roomMarkup(s));left=s.moves*100;still=0;said=-1;near=-1;pose='idle';ended=s.status!=='playing';bored=0;
    paper=createPaper(q('.rs-paper'),{calm:!host.motion(),room:parseFloat(getComputedStyle(shell).getPropertyValue('--room'))||4});paper.set(s.mask,want(s));paper.settle();roll(s,true);look(s.status==='won'?'idle':rest(s));
    if(s.status==='won'){shell.classList.add('rs-free')}
    watch=new ResizeObserver(fit);watch.observe(shell);requestAnimationFrame(fit);
@@ -89,7 +93,7 @@ export function createRescue(host){
   swipe:run,
   // What the move did, as soon as its pieces lie still.
   news(x,s){
-   left=s.moves*100;bored=0;paper.set(s.mask,want(s),x.ran*2);paint(s);roll(s);
+   left=s.moves*100;still=0;bored=0;document.querySelector('.rs-clock')?.classList.remove('held');paper.set(s.mask,want(s),x.ran*2);paint(s);roll(s);
    if(s.status!=='playing')return '';
    if(x.channels>0){look('strike',1100);hop(24,480);host.sound('goal');return x.channels>1?'Two drains open!':'A drain is open!'}
    if(x.big){look('strike',1000);hop(26,500)}else if(x.good){look(turn++%2?'idle':'strike',900);hop(15)}
@@ -143,7 +147,7 @@ export function rescueIntro(s){
  const t=sceneOf(s.bonus),clock=clocked(s);
  if(s.turn)return title('Rescue · '+t.name,t.friend+' is waiting')+face(s,'thoughtful')+'<p>'+roomLeft(s)+' to clear, '+(clock?minutes(s.moves)+' left.':s.moves+(s.moves===1?' move left.':' moves left.'))+'</p><button class="primary" data-action="start-board">Keep going</button>';
  return title('Rescue','Help '+t.friend+'!')+face(s,triesOf(s)?'embarrassed':'surprised')+'<p>'+t.stuck+' Make matches to let the paper run out.</p>'+(triesOf(s)?'<p class="rs-small">Head start: some of it is gone already.</p>':'')+
-  '<button class="primary" data-action="start-board">Start</button><p class="rs-small">'+(clock?'Three minutes, from your first swipe.':BREATHS+' moves. A good match gives one back.')+'</p>'+
+  '<button class="primary" data-action="start-board">Start</button><p class="rs-small">'+(clock?SECONDS+' seconds, from your first swipe.':BREATHS+' moves. A good match gives one back.')+'</p>'+
   '<button class="secondary" data-action="rush-clock">'+(clock?'Play without a clock':'Play with the clock')+'</button>';
 }
 export function rescueResult(s,save,onward,practice=false){
