@@ -47,6 +47,10 @@ export function prepSchedule(s){
  // Errands came with the old daily puzzle, and Today's File took its place for whoever had it.
  if(s.highest>=4&&open.file===0)open.daily??=0;
  if(open.daily!==undefined)open.file??=open.daily;
+ // The Events tab used to open with the punch clock. Whoever had it by then keeps it (2). For
+ // everybody else (1) it opens with its first event. The mark is set once, at the first start.
+ // Older saves have another number here, from the busier office. They keep the tab too.
+ open.events??=s.highest>=BY_ID.card.at||open.shredder!==undefined?2:1;
 }
 const plain=x=>!!x&&typeof x==='object'&&Object.getPrototypeOf(x)===Object.prototype;
 export function validSchedule(s){
@@ -100,9 +104,9 @@ const ACTIONS={
 const OWNER=Object.fromEntries(Object.entries(ACTIONS).flatMap(([id,list])=>list.split(' ').map(a=>[a,id])));
 export const VIEWS={shredder:'shredder',gold:'gold',expeditions:'trips',wardrobe:'trips',profile:'trips'};
 // The Events tab opens with the first thing inside it.
-export const DATED=['card','goals','shredder','file'];
+export const DATED=['shredder'];
 export function closedFeature(s,{action,view}){
- if(action==='events')return DATED.some(id=>isOpen(s,id))?null:SCHEDULE.find(f=>DATED.includes(f.id));
+ if(action==='events')return DATED.some(id=>isOpen(s,id))||(s.schedule?.open.events??1)!==1?null:SCHEDULE.find(f=>DATED.includes(f.id));
  const id=action==='eb-open'?VIEWS[view]:Object.hasOwn(OWNER,action)?OWNER[action]:null;
  return id&&!isOpen(s,id)?BY_ID[id]:null;
 }

@@ -1,0 +1,57 @@
+/* The page for today. Colors come from the top of desk.css, the month's slots from daygoals.css. */
+#app .td{gap:11px}
+#app .td .ev-card{padding:10px 12px 12px}
+#app .td .ev-card>p{margin-top:10px}
+.td-pip{display:flex;align-items:center;gap:10px}
+.td-pip>span{flex:none;width:48px;height:48px}.td-pip .creature{width:48px;height:48px;margin:0}
+#app .td-pip p{flex:1;margin:0;font:800 17px/1.25 var(--copy-font);color:var(--dye);text-align:left;text-wrap:balance}
+
+/* ---- Three tickets: today, tomorrow, and the best one soon ---- */
+#app .td-days{display:grid;grid-template-columns:1.22fr 1fr 1fr;align-items:end;gap:8px;margin:10px 0 0;padding:0;list-style:none}
+#app .td-days li{display:grid;justify-items:center;align-content:start;gap:3px;min-height:104px;aspect-ratio:auto;padding:9px 4px 7px;border-radius:9px;background:var(--sheet2);box-shadow:inset 0 0 0 1.5px var(--edge);text-align:center;color:var(--dye)}
+#app .td-days .now{min-height:120px;background:#fffaf0;box-shadow:inset 0 0 0 2.5px var(--red)}
+#app .td-days .big{background:#ffe09a;box-shadow:inset 0 0 0 2px var(--sund)}#app .td-days .now.big{box-shadow:inset 0 0 0 2.5px var(--red)}
+#app .td-days .now.on{background:#e3f0d6;box-shadow:inset 0 0 0 2.5px #1f7a46}
+.td-days small{font:800 14px/1 var(--copy-font);color:var(--dye2)}.td-days .big small{color:#5b3410}
+#app .td-days b{font:800 16px/1.05 var(--title-font);color:var(--dye)}#app .td-days .now b{font-size:19px}
+#app .td-days em{font:800 13px/1 var(--copy-font);font-style:normal;color:#5b3410}#app .td-days .on em{color:#17613a}#app .td-days em:empty{display:none}
+.td-art{position:relative;display:grid;place-items:center;width:48px;height:48px;font-size:44px}
+.td-art>:is(.coin-art,svg),.td-art>.coin-art svg{width:42px;height:42px}.td-art>.ev-seal{width:50px;height:50px}
+.now .td-art{width:58px;height:58px;font-size:54px}.now .td-art>:is(.coin-art,svg),.now .td-art>.coin-art svg{width:52px;height:52px}
+:is(.td-art,.tc-prize) .tr-pair{display:grid;place-items:center;width:100%;height:100%}#app :is(.td-art,.tc-prize) .tr-pair .gem{position:relative;inset:auto;width:100%;height:100%;margin:0;transform:none}#app .tc-prize .tr-pair{width:32px;height:32px}.tr-pair .gem :is(.tap-tab,.origin-chip){display:none}
+.td-sticker,.td-pet{display:grid;place-items:center;width:100%;height:100%}.td-sticker svg{width:90%;height:90%;filter:drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 1.5px #fff) drop-shadow(0 2px 1px #0005)}.td-pet>*{width:100%;height:100%}
+.td-ink{position:absolute;right:-12px;bottom:-4px;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#1f7a46;color:#fff;font:900 16px/1 var(--copy-font);font-style:normal;box-shadow:0 0 0 2.5px #e3f0d6}
+#app .td .ev-card>.ev-go{margin-top:12px}
+
+/* ---- The month, folded away ---- */
+.td-month{margin:12px -12px -12px;border-top:2px dashed var(--edge)}
+.td-month summary{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 14px;list-style:none;cursor:pointer;font:800 17px/1 var(--title-font);color:var(--dye)}
+.td-month summary::-webkit-details-marker{display:none}
+.td-month summary span{flex:1;padding-top:3px}.td-month summary b{font:800 16px/1 var(--copy-font);color:var(--dye2)}
+.td-month summary:after{content:"";flex:none;width:9px;height:9px;margin:-4px 3px 0 2px;border:solid var(--dye2);border-width:0 3px 3px 0;transform:rotate(45deg)}.td-month[open]>summary:after{transform:translateY(4px) rotate(225deg)}
+#app .td-month ol{margin:2px 14px 0}#app .td-month .ev-fine{margin:12px 14px 0;font-size:15px;text-align:center;color:var(--dye2)}
+.td-month .tc-prize :is(.td-sticker,.td-pet){width:34px;height:34px}.td-month .tc-prize svg{display:block;margin:0}#app .td-month .tc-prize .td-sticker svg{width:32px;height:32px}.td-month .tc-prize>svg{width:30px;height:30px}
+.td-stuck{display:grid;place-items:center;width:88%;rotate:var(--r)}.td-stuck svg{width:100%;height:100%;filter:drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 1.5px #fff) drop-shadow(0 2px 1px #0005)}
+#app .td-month h4{display:flex;justify-content:space-between;margin:16px 14px 8px;font:800 17px/1 var(--title-font);color:var(--dye)}.td-month h4 span{font:800 16px/1 var(--copy-font);color:var(--dye2)}
+.td-sheet{display:grid;grid-template-columns:repeat(8,minmax(0,1fr)) 30px;align-items:center;gap:6px;margin:0 14px}.td-month>.ev-fine:last-child{margin-bottom:16px!important}
+.td-sheet i{display:grid;place-items:center;aspect-ratio:1}.td-sheet svg{width:100%;height:100%}.td-sheet em{display:grid;place-items:center;width:30px;height:30px;font:900 15px/1 var(--copy-font);font-style:normal}.td-sheet em .folio-icon{font-size:28px}.td-sheet .got{border-radius:50%;background:#1f7a46;color:#fff}.td-sheet .no{border:2px dashed #a98f62;border-radius:50%}
+
+/* ---- Slim rows ---- */
+.td-rows{display:grid;gap:10px}
+#app .td-row{display:grid;grid-template-columns:52px minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;min-height:64px;padding:6px 14px 6px 10px;border:0;border-radius:10px;background:var(--sheet);color:var(--dye);box-shadow:0 4px 0 var(--edge),0 10px 16px #0e071340;text-align:left}
+#app button.td-row:active{transform:translateY(3px);box-shadow:0 1px 0 var(--edge)}
+.td-pic{display:grid;place-items:center;width:52px;height:52px;font-size:44px}.td-pic>*{max-width:52px;max-height:52px}.td-pic>svg{width:46px;height:46px}
+#app .td-row b{display:block;font:800 18px/1.1 var(--title-font);color:var(--dye)}#app .td-row small{display:block;margin-top:2px;font:700 15px/1.2 var(--copy-font);color:var(--dye2)}
+.td-row>i{font:800 26px/1 var(--title-font);font-style:normal;color:var(--dye2)}
+#app .td-row.hot{background:#ffe09a;box-shadow:0 4px 0 var(--sund),0 10px 16px #0e071340}#app .td-row.hot small,.td-row.hot>i{color:#5b3410}
+#app .td-row.later{background:var(--sheet2);box-shadow:0 3px 0 var(--edge)}.td-row.later .td-pic{filter:grayscale(1);opacity:.55}
+
+/* On Events: the way to today. */
+#app .ev-today{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:6px 14px;border:0;border-radius:10px;background:var(--key);color:var(--on);font:800 17px/1.15 var(--title-font);text-align:left}
+.ev-today>:first-child{flex:none;width:40px;height:44px}.ev-today span:not(:first-child){flex:1}.ev-today i{font:800 24px/1 var(--title-font);font-style:normal}
+
+@media(max-width:350px){#app .td .ev-card{padding:10px 10px 12px}.td-month{margin-inline:-10px}#app .td-days{gap:6px}#app .td-days b{font-size:15px}#app .td-days .now b{font-size:17px}.td-sheet{gap:4px}#app .td-pip p{font-size:16px}}
+@media(prefers-reduced-motion:no-preference){html:not(.still) .td-days .fresh .td-ink{animation:pc-ink .3s .35s cubic-bezier(.2,1.6,.4,1) backwards}}
+
+/* On My badge: the stamp for a full sheet. */
+.sb-idbody{position:relative}.sb-sheet{position:absolute;right:8px;bottom:6px;width:52px;height:52px;rotate:-14deg;opacity:.9}.sb-sheet svg{display:block;width:100%;height:100%}.sb-idbody:has(.sb-sheet) .sb-code{width:58%}
