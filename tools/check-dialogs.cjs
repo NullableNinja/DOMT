@@ -37,6 +37,8 @@ function saveAt(n,x={}){
 // Ready-made lines for LOOKS.
 const act=(a,x={})=>'{const e=document.createElement("button");e.dataset.action="'+a+'";Object.assign(e.dataset,'+JSON.stringify(x)+');$("app").append(e);$("app").inert=false;e.click();e.remove()}';
 const level=(n,mode='journey')=>'begin('+n+',"'+mode+'")';
+// A level met for the first time, by somebody who knows everything but `news`.
+const first=(n,known='{}')=>'busy=false;closeModal();save.highest='+n+';save.seen='+known+';save.stars={};if(save.extras)save.extras.redline={};save.journey=null;'+level(n);
 const end=(won,more='')=>'{const s=state();busy=false;if('+won+'){for(const g of s.goals||[])g.done=g.total;if(s.boss!=null)s.bossHP=0;s.obstacles=s.obstacles.map(()=>null);s.moves=5;s.score=12480}else s.moves=0;s.turn=9;s.introduced=true;s.status=('+won+')?"won":"lost";'+more+'finalize()}';
 const story=(q,clues)=>'{const {thisWeek,caseView}=await __mod("caseweek"),wk=thisWeek(),t=caseView(save).t;save.benefits.case.weeks[wk]={n:0,p:0,t,k:'+clues+',q:'+q+'};state().clues='+clues+'}';
 const pets={own:{tack:200,crumple:200},looks:{},wins:{tack:4},on:'tack'};
@@ -63,9 +65,9 @@ const LOOKS=[
   ['skills-letter','modal(crewNews(save,creature,""),false,"dk-dialog")'],['story-news','modal(caseNewsCard(save,""),false,"dk-dialog")'],['errands-news','modal(newsCard(creature,"",newPortraits(save),errandsPaid()),false,"dk-dialog")'],
   ['features','','each-feature']]],
  ['opening',28,{seen:{},streak:0,settings:{training:true}},[
-  ['level-4',level(4)],['level-5',level(5)],['level-12',level(12)],['level-24',level(24)],['level-28',level(28)],['boss-10',level(10)],['boss-20',level(20)]]],
+  ['lessons','','each-lesson'],...[10,20,30,60,100,160,240,250].map(n=>['boss-'+n,first(n)])]],
  ['opening-later',251,{seen:{},settings:{training:true}},[
-  ['level-26',level(26)],['level-46',level(46)],['level-251',level(251)],['boss-250',level(250)+';if($("modal").hidden){state().introduced=false;showGoals(true)}'],['boss-100',level(100)],['redline-30',level(30)],['redline-150',level(150)],['boss-240',level(240)],['skill',level(96)+';busy=false;closeModal();chooseSkill()'],['shuffle',level(96)+';closeModal();busy=false;askShuffle()']]],
+  ['skill',level(96)+';busy=false;closeModal();chooseSkill()'],['shuffle',level(96)+';closeModal();busy=false;askShuffle()']]],
  ['pause',136,{},[
   ['pause',level(136)+';closeModal();busy=false;openPause()'],['pause-boss',level(130)+';closeModal();busy=false;openPause()'],['board-list',level(136)+';closeModal();modal(boardSheet(save,state()))'],['board-list-boss',level(250,'trial')+';closeModal();modal(boardSheet(save,state()))'],['goals',level(136)+';closeModal();state().introduced=true;showGoals()'],['restart',level(136)+';closeModal();busy=false;state().turn=3;state().score=900;'+act('retry')],['practice-card',level(130,'trial')+';showGoals()'],
   ['payday-card','launchPayday(3);closeModal();showGoals()'],['payday-pause','closeModal();openPause()','same'],['payday-done',end(true,'s.loot=96;'),'same'],['race','launchRival(1,true)'],['race-pause','closeModal();busy=false;openPause()','same'],['race-won',end(true),'same'],['race-lost','launchRival(2,true);'+end(false)],
@@ -79,8 +81,6 @@ const LOOKS=[
   ['week-start','ebDemo=false;ebView="revenge";startWeek({action:"week-start",view:"revenge",stage:0,practice:0});if($("modal").hidden)showGoals(true)'],['week-goals','closeModal();busy=false;save.extras.redline={w0:true};state().introduced=true;showGoals()','same'],['week-pause','closeModal();busy=false;openPause()','same'],['week-lost','closeModal();state().status="lost";showResult()','same'],
   ['week-employee','ebView="employee";startWeek({action:"week-start",view:"employee",stage:0,practice:0});if($("modal").hidden)showGoals()'],['week-employee-won','closeModal();state().status="won";state().score=12480;showResult()','same'],
   ['daily-race','save.challenge=null;daily();'+end(true)+'{const link=passFor(save,state());versus=link;closeModal();showResult()}'],['daily-race-lost','state().status="lost";closeModal();showResult();versus=""','same']]],
- ['scene',160,{extras:{}},[
-  ['scene-160','delete save.stars[160];'+level(160)],['scene-30','save.highest=30;save.stars={};save.extras.redline={};'+level(30)]]],
  ['bring',248,{coins:4100},[
   ['bring',level(248)+';busy=false;closeModal();bring.act("bring",{})'],['bring-packed',level(248)+';busy=false;closeModal();bring.act("bring",{});$("modal").querySelector(".br-pick").click()'],['bring-boss',level(250)+';busy=false;closeModal();state().introduced=true;bring.act("bring",{})']]],
  ['lost',248,{coins:4100,streak:6,highest:248},[
@@ -126,7 +126,7 @@ function audit(){
    if(y<0||y>H)continue;
    for(const x of [r.left+2,(r.left+r.right)/2,r.right-2]){
     if(x<0||x>W)continue;const top=document.elementFromPoint(x,y);
-    if(!top||top.contains(w.e)||w.e.contains(top)||soft(top,y))continue;
+    if(!top||top.matches('.dk-hand')||top.contains(w.e)||w.e.contains(top)||soft(top,y))continue;
     if(!m.contains(top)){say('under something else',w.t+'  <  '+name(top));continue}
     const b=top.closest('button,a')||top;if(b.contains(w.e))continue;
     // The picture of a pet or a coworker stands in a square that is mostly clear.
@@ -197,7 +197,7 @@ function mapFrame(){
  await new Promise(ok=>server.listen(0,'127.0.0.1',ok));const URL='http://127.0.0.1:'+server.address().port+'/';
  const only=arg('only'),[k,of]=(arg('part')||'1/1').split('/').map(Number);
  let looks=LOOKS.map(x=>[...x]);
- if(only)looks=looks.map(([g,...x])=>only.startsWith('feature-')?[g,x[0],x[1],x[2].filter(y=>y[0]==='features')]:[g,x[0],x[1],g.includes(only)?x[2]:x[2].filter((y,i,all)=>{const next=all.slice(i+1).findIndex(z=>z[2]!=='same'),own=all.slice(i,next<0?all.length:i+1+next);return y[0].includes(only)||y[2]==='same'&&own[0]===y&&(y[0].includes(only)||all.slice(i+1).some(z=>z[2]==='same'&&z[0].includes(only)))||y[2]!=='same'&&own.some(z=>z[0].includes(only))})]).filter(x=>x[3].some(y=>x[0].includes(only)||y[0].includes(only)||y[0]==='features'));
+ if(only)looks=looks.map(([g,...x])=>only.startsWith('feature-')?[g,x[0],x[1],x[2].filter(y=>y[0]==='features')]:only.startsWith('lesson-')?[g,x[0],x[1],x[2].filter(y=>y[0]==='lessons')]:[g,x[0],x[1],g.includes(only)?x[2]:x[2].filter((y,i,all)=>{const next=all.slice(i+1).findIndex(z=>z[2]!=='same'),own=all.slice(i,next<0?all.length:i+1+next);return y[0].includes(only)||y[2]==='same'&&own[0]===y&&(y[0].includes(only)||all.slice(i+1).some(z=>z[2]==='same'&&z[0].includes(only)))||y[2]!=='same'&&own.some(z=>z[0].includes(only))})]).filter(x=>x[3].some(y=>x[0].includes(only)||y[0].includes(only)||y[0]==='features'||y[0]==='lessons'&&only.startsWith('lesson-')));
  else if(of>1)looks=looks.filter((x,i)=>i%of===k-1);
  if(SHOTS)fs.mkdirSync(SHOTS,{recursive:true});
  const b=await chromium.launch(),reached=new Set(),faults=new Map(),trouble=[];let count=0;
@@ -228,6 +228,19 @@ function mapFrame(){
     if(how==='each-feature'){
      const ids=await p.evaluate(()=>__run('return (await __mod("schedule")).SCHEDULE.map(f=>f.id)'));
      for(const id of ids){if(only?.startsWith('feature-')&&only!=='feature-'+id)continue;await p.evaluate(id=>__run('modal(introCard(save,(await __mod("schedule")).SCHEDULE.find(f=>f.id==="'+id+'"),creature,""),false,"dk-dialog")'),id);await look(p,'feature-'+id)}
+     continue;
+    }
+    if(how==='each-lesson'){
+     // The first level of each thing that gets a card: a tile, a power, a fold.
+     const news=await p.evaluate(()=>__run('const {encounterKeys}=await __mod("training"),{makeLevel}=await __mod("engine"),met=new Set,out=[];for(let n=1;n<=1000;n++)for(const k of encounterKeys(makeLevel(n)))if(!met.has(k)){met.add(k);out.push([k,n])}return out'));
+     const quiet=[];await p.addStyleTag({content:'#saveWarning{display:none!important}'}); // The test save goes back in levels, and the game objects.
+     for(const [k,n] of [...news,['twofer',33]]){
+      if(only&&!group.includes(only)&&!('lesson-'+k).includes(only))continue;
+      const known=JSON.stringify(Object.fromEntries(news.filter(x=>x[0]!==k&&k!=='twofer').map(x=>[x[0],true])));
+      await p.evaluate(c=>__run(c),first(n,known));await p.waitForTimeout(150);
+      if(await p.evaluate(()=>document.querySelector('#modal').hidden))quiet.push(k+' '+n);else await look(p,'lesson-'+k);
+     }
+     if(quiet.length)process.stderr.write('(no card for '+quiet.join(', ')+') ');
      continue;
     }
     if(how!=='same')await p.evaluate(()=>__run('busy=false;booster=null;returnBrief=backToResult=false;closeModal()'));

@@ -84,6 +84,8 @@ body[data-page=map] #app .topright>.currency{border:0}
  .in-card .dk-exhibit.sk-trio .creature{width:58px}
  .dk-card.boss:not(.rs-card){grid-template-columns:minmax(0,.45fr) minmax(0,1fr);column-gap:12px}.dk-card>.dk-tab{font-size:17px}
  #modal .dk-card .dk-sheet:has(>.dk-demo:not(.fo-demo)){min-height:calc(160px/var(--z,1))}.dk-mini-wrap{width:calc(108px/var(--z,1))}.dk-demo{gap:8px}
+ /* Both steps in one row below the picture. With large text they take two, and the card grows with them. */
+ #modal .dk-card .dk-sheet .dk-steps{gap:4px}#modal .dk-card .dk-sheet .dk-step{gap:3px;font-size:13px}#modal .dk-card .dk-sheet .dk-step i{width:20px;height:20px;line-height:23px;font-size:13px}.large #modal .dk-card .dk-sheet:has(>.dk-demo:not(.fo-demo)){min-height:178px}
 }
 
 /* Bring along sideways: the picture beside the name, so that the button below stays in view. */
