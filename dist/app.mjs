@@ -3,8 +3,8 @@ import {FILE_FOLDS,isFile,fileName,oldCase} from './today-file.mjs';
 import {fileWin} from './today-card.mjs';
 import {lossTalk} from './boss-talk.mjs';
 import {lossWords} from './loss-tip.mjs';
-import {toughPay,toughStamp,stampCard} from './tough.mjs';
-import {createToasts} from './toasts.mjs';
+import {toughStamp,stampCard} from './tough.mjs';
+import {createToasts,clearSpot} from './toasts.mjs';
 import {iosTab,installLink,installSheet,promptInstall,requestPersistence} from './install.mjs';
 import {prepBenefits,openCase,closeCase,collectBenefits,benefitSample,assistTier,hasDie} from './benefits.mjs';
 import {benefitsPage,assistance,demoReceipt,routes} from './benefits-ui.mjs';
@@ -44,11 +44,11 @@ import {coinArt} from './cashart.mjs';
 import {createTally,createPost} from './tally.mjs';
 import {watchPieces} from './piece-sheet.mjs';
 import {repairNote} from './repairs.mjs';
-import {nextLine} from './next-line.mjs';
+import {tellWin} from './telling.mjs';
 import {stampsFor,landStamp,keepStamp,clearStamp,closeCall,HOLD} from './last-stamp.mjs';
 import {LIMIT,pace,openTotal,setTotal,closeTotal} from './spare-show.mjs';
 import {createBookmark,placeMark,placeSays,askCard} from './bookmark.mjs';
-import {dealLadder,dropStep,caughtAt,straightWins,popStart} from './ladder.mjs';
+import {dealLadder,dropStep,caughtAt,popStart,keepLongest} from './ladder.mjs';
 import {prepCocoa,keepStart} from './cocoa.mjs';
 import {createCocoa,cupButton,cupMark,cupArt,fitWin} from './cocoa-ui.mjs';
 import {ballButton,ballRow,aboutBall,litTiles} from './ball.mjs';
@@ -93,8 +93,8 @@ import {onDuty,ready,spent,useSkill,chargeUp,skillOf} from './crew.mjs';
 import {mateButton,skillCard,skillAim,crewNews,crewNewsDue,crewNewsSeen,crewGift} from './crew-ui.mjs';
 import {playFold} from './effects.mjs';
 import {COLORS,OBSTACLES,POWERS,BOSSES,REGIONS,makeLevel,move,legalMoves,suggest,ideas,bookFolds,foldMate,extendBoard,neighbors,isSolid,SHAPES,RECIPES,SHAPE_BY_ID,RECIPE_BY_ID,CAMPAIGN_LENGTH} from './engine.mjs';
-import {CHAPTERS,init,dayIndex,today,starsFor,recordMove,finishBoard,chaptersDone} from './progress.mjs';
-import {icon,worldStyle,pageLine,picture,journal,storyPage} from './book.mjs';
+import {init,dayIndex,today,starsFor,recordMove,finishBoard} from './progress.mjs';
+import {icon,worldStyle,picture,journal,storyPage} from './book.mjs';
 import {prepPath,nextStop,stopHere,skipStop,worldDue,worldSeen,finishesFloor,paydayWorld} from './stops.mjs';
 import {paydayCall} from './side-stage.mjs';
 import {worldScreen} from './world.mjs';
@@ -104,7 +104,7 @@ import {markDue,told,untold} from './marks.mjs';
 import {markInfo,spaceRows,boardSheet,controlInfo,coinNote,itemNote,HOLDS} from './guide.mjs';
 import {showTag,closeTag,tagOpen,tappedTag,bindTags,firstTime,landNote} from './tags.mjs';
 import {openPages,readPages,readPage} from './pages.mjs';
-import {playWeek,weekTag,rankMoment,showRank,caseNote,caseCounter,bumpCounter,caseLine,pageTold,backPage,caseNewsCard} from './caseweek-ui.mjs';
+import {playWeek,weekTag,rankMoment,showRank,caseNote,caseCounter,bumpCounter,caseLine,backPage,caseNewsCard} from './caseweek-ui.mjs';
 import {bossArt,hudPose,wasHit,flinch,strike,rage,clearBoss,load as loadBoss} from './boss-art.mjs';
 import {praise,showPraise,popPoints,rollScore,scoreSlip} from './points.mjs';
 import {playPowers,playFrame,comboName} from './effects.mjs';
@@ -526,7 +526,7 @@ function enterLevel(){
 }
 function sleep(ms){return new Promise(r=>setTimeout(r,save.settings.motion?ms:Math.min(ms,20)))}
 // Messages wait while a result is on screen. See toasts.mjs.
-const toasts=createToasts({show:msg=>{$('toast').textContent=msg;$('toast').classList.add('show')},hide:()=>$('toast').classList.remove('show'),covered:()=>busy||!$('modal').hidden});
+const toasts=createToasts({show:msg=>{$('toast').textContent=msg;clearSpot($('toast'));$('toast').classList.add('show')},hide:()=>$('toast').classList.remove('show'),covered:()=>busy||!$('modal').hidden});
 const toast=msg=>toasts.toast(msg);
 // The full boss figure where its art is ready, otherwise the staff portrait.
 const bossName=id=>id===24?'Redline':COMP[id]?.name||'';
@@ -602,9 +602,9 @@ function offerWorld(then=null){
  const i=worldDue(save);
  if(i<0||!$('modal').hidden&&!then)return false;
  const b=save.journey,won=b?.level===(i+1)*10&&b.status==='won'?b:null;
- const gift=BOOST.findIndex(t=>t.id===won?.gift),hire=won?.unlocked;
+ const hire=won?.unlocked;
  const gains=[hire!==undefined&&isOpen(save,'staff')?{art:creature(hire),text:COMP[hire].name+(save.companions[hire]>1?' · Rank '+save.companions[hire]:' joined you')}:null,
-  gift>=0&&isOpen(save,'tools')?{art:icon(4+gift),text:'+1 '+BOOST[gift].name}:null,won?.cup?{art:cupArt(1,false),text:'Hot cocoa'}:null,won?.reward?{art:coin,text:'+'+won.reward+' coins'}:null].filter(Boolean);
+  won?.cup?{art:cupArt(1,false),text:'Hot cocoa'}:null].filter(Boolean);
  const x=nextStop(save);
  modal(worldScreen(save,i,{gains,side:x.kind!=='level'&&x.after===(i+1)*10?x:null}),false,'dk-dialog full world-dialog');
  const root=$('modal').querySelector('.wc'),calm=!bossMotion();
@@ -697,7 +697,7 @@ function navigate(next){
  tab=next;selected=booster=down=null;hints=[];closeModal();render();window.scrollTo(0,0)
 }
 function initialize(){
- init(save);today(save);prepareExtras(save);prepBenefits(save);openPages(save);prepSchedule(save);prepPath(save);prepCocoa(save);prepBring(save);eventNote=[prepEvents(save),vend(save),refundSlips(save)].filter(Boolean).join(' · ');prepPets(save);gemsHad=gemsEarned(save);
+ init(save);today(save);prepareExtras(save);prepBenefits(save);openPages(save);prepSchedule(save);prepPath(save);prepCocoa(save);prepBring(save);eventNote=[prepEvents(save),vend(save),refundSlips(save)].filter(Boolean).join(' · ');prepPets(save);keepLongest(save);gemsHad=gemsEarned(save);
  if(save.journey?.status==='playing'){
   if(save.streak>=10&&!save.stars[save.journey.level])save.journey.superConfetti=true;
   else delete save.journey.superConfetti;
@@ -1695,7 +1695,7 @@ function finalize(weekFiled=false){
   persist();
   if(s.status==='won'){sound('win');if(!deskResult(s))confetti();party=!s.testId}else sound('loss')
  }
- render();showResult();petAfter(save,$('modal'),s.status==='won'&&save.mode!=='trial',charmFound);fitWin($('modal'));charmFound=null;tellRank(s,tellGoals());tellGems();tellEvent();if(party&&bossMotion())celebrate(using(save,'show'))
+ render();showResult();petAfter(save,$('modal'),s.status==='won'&&save.mode!=='trial',charmFound);fitWin($('modal'));charmFound=null;if(s.status==='won')tellRank(s,tellGoals());else tellGoals();tellGems();tellEvent();if(party&&bossMotion())celebrate(using(save,'show'))
 }
 // Folded gems are worked out from the save, so news of them is only ever a difference.
 function tellGems(delay=900){
@@ -1758,13 +1758,11 @@ function showResult(){
     '<button class="primary" data-action="pairs">Try another pair</button>'+pair(plain('retry','Replay this pair'),plain('map','Map'))+'</div>');
   return;
  }
- if(win)readPage(save,pageTold(save,s));
- const stars=win?starsFor(s):0,page=Math.floor((s.level-1)/10),finale=campaign&&s.level===CAMPAIGN_LENGTH&&win,finished=win&&campaign&&s.level%10===0;
- const summary=win?(trial?'Practice complete. Your journey is saved.':day?'The very last Case of the Day is solved. Today’s File takes over from here.':replay?'Best score · '+save.bests[s.level]?.toLocaleString()+' · '+save.stars[s.level]+' stars':finished&&page<REGIONS.length?CHAPTERS[page].end:s.level>REGIONS.length*10?'One more page in your endless volume.':((s.gift||s.level%10===9)?pageLine(page,chaptersDone(save,page)):'One more piece of the office restored.')):'';
- // Loot from a feature nobody has met yet is banked now and shown on that feature's card.
- const on=id=>isOpen(save,id),hire=s.unlocked!==undefined&&on('staff')?COMP[s.unlocked]:null;
- const goodies=[s.first&&campaign&&toughPay(s.level)?'Tough file · +'+toughPay(s.level)+' coins':null,s.masteryAward&&on('seals')?'Gold seal · +20 coins':null,s.equipment&&on('hq')?'Equipment · '+s.equipment:null,s.stampBonus?'Fold bonus · +25 coins':null,hire?hire.name+(save.companions[s.unlocked]>1?' · Rank '+save.companions[s.unlocked]:' joined you'):null,s.streakGift&&on('tools')?straightWins(save)+' straight wins · +1 Scissors':null,s.first&&campaign&&straightWins(save)===10&&on('tools')?'+1 Confetti':null,win&&campaign&&s.purse?'Coin pieces · +'+s.purse:null,s.gift&&on('tools')?'+1 '+BOOST.find(x=>x.id===s.gift).name:null,...(s.medals||[]).map(v=>v+' · +30 ✦')].filter(Boolean);
- const earned=trial?0:(s.reward||0)+30*(s.medals?.length||0),mate=mateArt(s.partner||0),price=trial?null:movePrice(s),had=ballBefore??litTiles(save);
+ const stars=win?starsFor(s):0,page=Math.floor((s.level-1)/10),finale=campaign&&s.level===CAMPAIGN_LENGTH&&win,closed=campaign&&s.boss!==null&&s.first,tale=win&&!trial&&!day?tellWin(save,s):null;
+ // A closed case has news of its own, so a page of the weekly story stays unread for later.
+ if(tale&&!closed)readPage(save,tale.page);
+ const hire=s.unlocked!==undefined&&isOpen(save,'staff')?COMP[s.unlocked]:null;
+ const earned=tale?tale.coins:(s.reward||0)+30*(s.medals?.length||0),mate=mateArt(s.partner||0),price=trial?null:movePrice(s),had=ballBefore??litTiles(save);
  const map=day?{action:'map',label:'Home'}:trial||replay?{action:'resume',label:'Journey'}:{action:'map',label:'Map'};
  if(!win){
   const taunt=s.boss==null?null:lossTalk(s);
@@ -1775,7 +1773,7 @@ function showResult(){
  if(campaign&&s.boss!==null){
   const boss=bossFor(s),chapter=page+1;
   modal(bossWin({boss:{art:bossFigure(boss.sprite,'defeated')},stars,coin:earned,line:finale?'Delivered!':s.level===2000&&s.first?'Leave approved!':hire?bossFigure(s.unlocked,'happy','portrait')+hire.name+(save.companions[s.unlocked]>1?' reaches rank '+save.companions[s.unlocked]+'!':' is hired!'):'World '+chapter+' is complete!',
-   story:s.first?'':summary,score:caseLine(save,s)+'<div class="sc-beside">'+scoreSlip(s)+(s.first?ballRow(save,had):'')+'</div>',loot:goodies.filter(x=>!hire||!x.startsWith(hire.name)),
+   story:s.first?'':tale.line,score:'<div class="sc-beside">'+(s.first?ballRow(save,had):scoreSlip(s))+'</div>',loot:tale.loot,
    // The world's own page comes next, and Payday starts from there. Nothing here needs choosing.
    payday:null,stamp:null,
    main:{action:'next',label:worldDue(save)>=0?'See the picture':stopName(nextStop(save))},map:{action:'map',label:'Map'},room:worldStyle(page),after:sceneOf(s)?epilogue(sceneOf(s)):''}),false,'dk-dialog full');cocoa.result($('modal'),s);
@@ -1783,8 +1781,8 @@ function showResult(){
  }
  // A side stage that comes next can be passed by right here.
  if(campaign&&nextStop(save).kind!=='level')Object.assign(map,{action:'path-later',label:'Skip'});
- const again=day||s.lab||replay,plainLine=summary==='One more piece of the office restored.';
- modal(winSheet({title:trial?'Practice, filed.':day?'Hot off the press!':replay&&s.personalBest?'New best!':'Level '+s.level+', filed.',stars,coin:earned,mate,line:plainLine&&(caseLine(save,s,true)||campaign&&s.first&&nextLine(save))||summary,loot:goodies,notes:(plainLine?'':caseLine(save,s))+scoreSlip(s)+(campaign&&s.first?ballRow(save,had):''),
+ const again=day||s.lab||replay;
+ modal(winSheet({title:trial?'Practice, filed.':day?'Hot off the press!':replay&&s.personalBest?'New best!':'Level '+s.level+', filed.',stars,coin:earned,mate,line:tale?tale.line:trial?'Practice complete. Your journey is saved.':'The very last Case of the Day is solved. Today’s File takes over from here.',loot:tale?tale.loot:[],notes:campaign&&s.first?ballRow(save,had):scoreSlip(s),
   main:{action:again?'retry':'next',label:again?'Play again':s.custom?'Another seed':campaign?stopName(nextStop(save)):'Level '+(s.level+1)},map,picture:campaign&&s.first?picture(save,s):''}),false,'dk-dialog sheet');
  $('modal').querySelector('.win .dk-go')?.insertAdjacentHTML('beforebegin',passButton(passFor(save,s)));if(campaign)cocoa.result($('modal'),s);
  if(bossMotion()&&earned)countUp($('modal').querySelector('[data-count]'));

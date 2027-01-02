@@ -400,3 +400,6 @@ html[data-theme=light] #app .fg-chip{box-shadow:0 3px 0 #c9ac7d,0 0 0 var(--ink-
 .br-tip{box-shadow:0 3px 0 #cdb787,0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line),0 8px 14px #0e071380}
 .rx-sheet{box-shadow:0 2px 0 #cdb787,0 2px 0 var(--ink-w,1.5px) var(--ink-line,#1a1120),0 0 0 var(--ink-w,1.5px) var(--ink-line,#1a1120),0 0 0 var(--ink-w) var(--ink-line),0 2px 0 var(--ink-w) var(--ink-line)}
 .rx-ball{box-shadow:inset 0 -3px 4px #a3895c80}
+.cw-moment{box-shadow:0 0 0 var(--ink-w) var(--ink-line),0 4px 0 #cdb787,0 4px 0 var(--ink-w) var(--ink-line),0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line)}
+.cw-stub{box-shadow:none}
+.cw-moment strong{box-shadow:none}

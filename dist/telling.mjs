@@ -1,0 +1,42 @@
+// What a win says out loud. Everything here is already paid and saved: this only decides how little
+// of it is worth a word. Coins of every kind become one number, tools one quiet chip, and the sheet
+// has one line to read. What is really new keeps its name.
+import {caseWin} from './caseweek-ui.mjs';
+import {nextLine} from './next-line.mjs';
+import {pageLine} from './book.mjs';
+import {CHAPTERS,chaptersDone} from './progress.mjs';
+import {straightWins} from './ladder.mjs';
+import {isOpen} from './schedule.mjs';
+import {REGIONS} from './engine.mjs';
+
+const TOOLS={cut:'Scissors',cross:'Crosscut',prism:'Confetti'};
+
+// The tools one win brought: {cut, cross, prism}. Those of a part of the office nobody has met yet
+// are banked quietly and told on its own card.
+export function toolsWon(s,b,tale=caseWin(s,b)){
+ const n={cut:0,cross:0,prism:0},fresh=b.first&&s.mode==='journey';
+ if(isOpen(s,'tools')){
+  if(b.streakGift)n.cut++;
+  if(fresh&&straightWins(s)===10)n.prism++;
+  if(b.gift)n[b.gift]++;
+ }
+ for(const t of tale?.tools||[])n[t]++;
+ return n;
+}
+const toolWords=n=>Object.keys(TOOLS).filter(k=>n[k]).map(k=>'+'+n[k]+' '+TOOLS[k]).join(', ');
+// idle: nothing happened that this line has to tell, so a pet may take its place.
+const idle=x=>'<span class="wt-idle">'+x+'</span>';
+export function tellWin(s,b){
+ const tale=caseWin(s,b),medals=b.medals||[],replay=s.mode==='replay',page=Math.floor((b.level-1)/10),stepped=b.level%10===0||b.gift;
+ const story=replay||b.level>REGIONS.length*10?'':b.level%10===0?CHAPTERS[page].end:stepped?pageLine(page,chaptersDone(s,page)):'';
+ const line=tale?.page?tale.html:story||tale?.rank&&tale.html||
+  (replay||!b.first?'Best score · '+(s.bests[b.level]||0).toLocaleString()+' · '+s.stars[b.level]+' stars':
+   tale?idle(tale.html):idle(nextLine(s)));
+ return {
+  coins:(b.reward||0)+30*medals.length+(tale?.coins||0),line,
+  // A page of the weekly story counts as read only where it was really shown.
+  page:tale?.page?tale.told:-1,
+  loot:[b.equipment&&isOpen(s,'hq')?'New: '+b.equipment:'',...(tale?.keeps||[]).map(x=>'New: '+x),
+   medals.length>1?medals.length+' new medals':medals.length?'Medal: '+medals[0]:'',toolWords(toolsWon(s,b,tale))].filter(Boolean)
+ };
+}
