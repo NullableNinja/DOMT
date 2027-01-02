@@ -2181,11 +2181,11 @@ function closeModal(){
  let m=$('modal');m.hidden=true;m.innerHTML='';$('app').inert=false;document.body.classList.remove('covered');giveFocusBack();music.pause(false);returnBrief=backToResult=false;
 }
 function dismiss(){
- if(door.dismiss())return;
  if($('modal').querySelector('[data-rest]'))return;
  // Away from the sum is back to where it was asked, never past it.
  {const back=$('modal').querySelector('[data-gate] [type=button]');if(back){back.click();return}}
  if($('modal').querySelector('.gr-end')){closeModal();return}
+ if(door.dismiss())return;
  if(cards.close())return;
  if($('modal').querySelector('.brief-dialog')){startBoard();return}
  if($('modal').querySelector('[data-intro]')){introDone();return}
