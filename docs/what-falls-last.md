@@ -13,11 +13,14 @@ crate nobody can reach is luck, not tension. So obstacles may run late only wher
    boards with pieces and obstacles, for never three of those follow each other.
 5. "Any 10 will do" stands on three boards in ten at most, never on two in a row, and only where nine obstacles or
    more lie about. Obstacles alone are asked for only on such a board.
+   There one kind is the job, and the picture on the card shows it. The other kinds are few and only in the way (`only`
+   on the page). That is how levels 21-300 do it, and `may-stay-test.mjs` checks every such board.
 6. A child (`kid.mjs`) wins 65 of 100 first tries on every ordinary board, 55 on a tough one and 50 at a boss.
    Moves that are added for this lengthen the end, so measure rules 1 and 2 again afterwards.
 
 `node end-game.mjs 2001 2100` measures the first three. A crate counts when it is gone, not when it is hit. Bosses and
-quick puzzles are left out: they have no last pieces.
+quick puzzles are left out: they have no last pieces. `LEVELS=2013,2045 SEED=7000000` measures single boards with
+players the tuner has not seen; `kid.mjs` takes the same two.
 
 ## How a board ends on its obstacles
 

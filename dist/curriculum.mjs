@@ -149,6 +149,14 @@ const noChoice=new Set([2013,2045,2082]);
 // Foil and vaults fall only to powers. Waiting for one is no way to end a board.
 // Nor do more than half of them want two matches right on them: that is waiting as well.
 const sticky=set=>lingers.reduce((n,t)=>n+(set[t]||0),0)*2>setList(set).length;
+// Where a few may stay, one kind is the job and the picture on the card shows it. Everything else is in the way.
+const leads=(t,n)=>(t==='slime'?-20:0)-(['foil','vault'].includes(t)||stubborn.includes(t)?12:0)-(lingers.includes(t)?5:0)-(holds[t]??2)+(most[t]?0:4)+n*.5;
+const leader=set=>Object.keys(set).reduce((a,b)=>leads(b,set[b])>leads(a,set[a])?b:a);
+function leadBy(set,lead){
+ const total=setList(set).length,others=Object.keys(set).filter(t=>t!==lead),few=others.length>1?2:total>13?4:3,out={};
+ for(const t of Object.keys(set))if(t!==lead)out[t]=Math.min(set[t],few);
+ return {[lead]:Math.min(14,total-setList(out).length),...out};
+}
 const canLast=(set,pattern)=>!!set&&!set.foil&&!set.vault&&!sticky(set)&&load(set)>=(pattern?.startsWith('b-')?DRAWN:outside.includes(pattern)||!pattern&&!Object.keys(set).some(t=>lingers.includes(t))?RIM:WORK);
 // From 1,001 on a volume's own rule opens every ten levels and has the seventh case, in turn with the older ones.
 // It gets two practices and a rest like everybody else, and only then something else on the same board.
@@ -266,13 +274,13 @@ export function resize({draft,...page},size=0,work=0){
  // A drawing keeps every obstacle.
  if(page.set&&!page.pattern?.startsWith('b-')){
   // Laid-out scenes have room for more of a kind.
-  const set=edit.set={...page.set},types=Object.keys(set),cap=work?12:page.pattern?9:6,limit=t=>work>1&&plenty[t]||most[t]||cap;
+  const set=edit.set={...page.set},types=Object.keys(set),cap=work?12:page.pattern?9:6,limit=t=>t===page.only?16:work>1&&plenty[t]||most[t]||cap;
   // Fewer than planned soon means three crates and a long wait for the last one.
   const steps=Math.trunc(Math.abs(size)/(work||last?1:2));
   for(let k=0;k<(page.ends&&size<0?Math.min(1,steps):steps);k++){
-   const full=Object.values(set).reduce((a,b)=>a+b,0)>=page.room*(work>1?1.3:1),open=types.filter(t=>size>0?!full&&set[t]<limit(t):set[t]>1);
+   const full=Object.values(set).reduce((a,b)=>a+b,0)>=page.room*(work>1?1.3:1),open=types.filter(t=>size>0?!full&&set[t]<limit(t)&&(!page.only||t===page.only):set[t]>1);
    if(!open.length)break;
-   const pick=open.reduce((a,b)=>(size>0?set[b]<set[a]:set[b]*(effort[b]||2)>set[a]*(effort[a]||2))?b:a);
+   const pick=open.includes(page.only)&&(size>0||set[page.only]>9)?page.only:open.reduce((a,b)=>(size>0?set[b]<set[a]:set[b]*(effort[b]||2)>set[a]*(effort[a]||2))?b:a);
    set[pick]+=Math.sign(size);
   }
   edit.amount=setList(set).length;
@@ -647,6 +655,7 @@ export function drawCurriculum({shapes,recipes,layouts,classic,budgets,boards=[]
      if(outside.includes(sheet.pattern)&&Object.keys(sheet.set).some(t=>lingers.includes(t)))sheet.pattern='core';
     }
     if(colorToo.has(level))Object.assign(sheet,{collect:1},colorsToo[level]);
+    if(sheet.spare&&Object.keys(sheet.set).length>1){sheet.only=leader(sheet.set);if(!talker)sheet.set=leadBy(sheet.set,sheet.only)}
     // A volume's file knows no empty fields.
     for(const k of ['ends','spare'])if(sheet[k]===undefined)delete sheet[k];
     const many=sheet.collect;

@@ -40,7 +40,7 @@ export const wonIn=({won,spent},moves)=>{const k=spent.findIndex(n=>n>=moves);re
 
 const own=process.argv[1]===fileURLToPath(import.meta.url);
 if(!isMainThread&&workerData?.kid)parentPort.on('message',({level,plays,extra})=>{
- const b=makeLevel(level);b.moves+=2+extra;b.initialMoves=b.moves;const seed=k=>Math.imul(2654435761,k+40001)^Math.imul(374761393,level),kids=[],plain=[];
+ const b=makeLevel(level);b.moves+=2+extra;b.initialMoves=b.moves;const seed=k=>Math.imul(2654435761,k+(+process.env.SEED||40001))^Math.imul(374761393,level),kids=[],plain=[];
  for(let k=0;k<plays;k++){
   kids.push(kidPlay(b,seed(k),k));
   const s=copy(b),bot=policy(seed(k)),spent=[];while(s.status==='playing'){const m=bot.choose(s);move(s,m.a,m.b,{record:false,measure:true,inPlace:true});spent.push(s.initialMoves-s.moves)}plain.push({won:s.status==='won',spent});
@@ -50,7 +50,7 @@ if(!isMainThread&&workerData?.kid)parentPort.on('message',({level,plays,extra})=
 });
 else if(own){
  const {CAMPAIGN}=await import('./dist/level-catalog.mjs');
- const [first=21,last=first]=process.argv.slice(2).map(Number),plays=+process.env.PLAYS||100,extra=+process.env.EXTRA||0,todo=Array.from({length:last-first+1},(_,k)=>first+k),rows=[];
+ const [first=21,last=first]=process.argv.slice(2).map(Number),plays=+process.env.PLAYS||100,extra=+process.env.EXTRA||0,todo=process.env.LEVELS?.split(',').map(Number)||Array.from({length:last-first+1},(_,k)=>first+k),rows=[];
  await Promise.all(Array.from({length:Math.min(+process.env.WORKERS||4,todo.length)},()=>new Promise((ok,fail)=>{
   const w=new Worker(new URL(import.meta.url),{workerData:{kid:true}}),next=()=>{const level=todo.shift();if(level===undefined){w.terminate();ok()}else w.postMessage({level,plays,extra})};
   w.on('error',fail);w.on('message',r=>{const p=CAMPAIGN[r.level-1];rows.push({...r,part:p?.fastener?'quick':r.level%10===0?'boss':toughFor(p?.kind||p?.part)?'tough':'ordinary'});next()});next();

@@ -1,6 +1,7 @@
 // The last few pieces. Close is fun when every move counts and dull when the board has nothing to offer.
 //   node end-game.mjs 2001 2100          plays a stretch and prints one row per level
 //   PLAYS=300 WORKERS=4 CSV=file ...     plays per level, threads, and the rows in a file
+//   LEVELS=2013,2045 SEED=7000000 ...    only these levels, and players who had no say so far
 import {Worker,isMainThread,parentPort,workerData} from 'node:worker_threads';
 import {writeFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
@@ -36,7 +37,7 @@ if(process.argv[1]===fileURLToPath(import.meta.url)||workerData?.ends){
   parentPort.on('message',({level,plays})=>{
    const b=makeLevel(level),ends=[],spare=[];b.moves+=2;b.initialMoves=b.moves;
    for(let k=0;k<plays;k++){
-    const s=copy(b),bot=policy(Math.imul(2654435761,k+90001)^Math.imul(374761393,level)),left=[missing(s)];
+    const s=copy(b),bot=policy(Math.imul(2654435761,k+(+process.env.SEED||90001))^Math.imul(374761393,level)),left=[missing(s)];
     while(s.status==='playing'){const m=bot.choose(s);move(s,m.a,m.b,{record:false,measure:true,inPlace:true});left.push(missing(s))}
     ends.push(endOf(left));if(s.status==='won')spare.push(s.moves/b.moves);
    }
@@ -45,7 +46,7 @@ if(process.argv[1]===fileURLToPath(import.meta.url)||workerData?.ends){
   });
  }else{
   const [first=21,last=first]=process.argv.slice(2).map(Number),plays=+process.env.PLAYS||200,todo=[],rows=[];
-  for(let l=first;l<=last;l++)if(counts(makeLevel(l)))todo.push(l);
+  for(const l of process.env.LEVELS?.split(',').map(Number)||Array.from({length:last-first+1},(_,k)=>first+k))if(counts(makeLevel(l)))todo.push(l);
   await Promise.all(Array.from({length:Math.min(+process.env.WORKERS||4,todo.length)},()=>new Promise((ok,fail)=>{
    const w=new Worker(new URL(import.meta.url),{workerData:{ends:true}}),next=()=>{const level=todo.shift();if(level)w.postMessage({level,plays});else{w.terminate();ok()}};
    w.on('error',fail);w.on('message',r=>{rows.push(r);next()});next();

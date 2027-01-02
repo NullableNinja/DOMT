@@ -27,7 +27,9 @@ for(const [k,t] of talkers.entries()){
  assert.deepEqual(s.obstacles.flatMap((o,i)=>o?[i]:[]),cells,label);
  for(const i of cells)assert.equal(s.obstacles[i].type,t.materials['abc'.indexOf(pictures[t.picture][Math.floor(i/9)][i%9])],label);
  assert.equal((k<100?mail:benefits).drawn?.(t.id)??null,null,label);
- assert.ok(s.goals.some(g=>g.kind==='obstacles'&&g.total===cells.length-mayStay(s)),label);
+ // Where a few may stay, one kind of the drawing is the job.
+ const asked=page.only?s.obstacles.filter(o=>o?.type===page.only).length:cells.length;
+ assert.ok(s.goals.some(g=>g.kind==='obstacles'&&g.total===asked-mayStay(s)),label);
  assert.equal(mayStay(s)>0,!!page.spare,label+' says how many may stay');
 }
 // Every volume opens with its own rule, practices it twice, rests, and only then mixes it.
