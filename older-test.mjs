@@ -38,6 +38,8 @@ for(const b of boards){
 assert.ok(parted>=8&&named>=8,parted+' '+named);
 // A board of this version is not touched, and damage stays damage.
 {const b=boards.find(b=>b.aims?.length),s=saveWith(b);for(const bad of [[{i:-1,type:'ink'}],[{i:0,type:'ink',x:1}],Array(4).fill({i:40,type:'ink'}),[null]]){const t=copy(s);t.journey.aims=bad;assert.deepEqual(older(t).journey.aims,bad);await assert.rejects(readSave(new Blob([file(t)])),/intact/)}
+ // Only those fights. A boss of this version with marks nobody throws here is a damaged file.
+ {const t=copy(s);t.journey.level=60;assert.deepEqual(older(t).journey.aims,s.journey.aims)}
  const t=copy(s);t.journey.recipe='<b>';assert.equal(older(t).journey.recipe,'<b>');
  const still=copy(s);still.journey.aims=[];const was=JSON.stringify(still);assert.equal(JSON.stringify(older(still)),was)}
 for(const x of [null,undefined,3,{},{journey:null}])assert.deepEqual(older(x),x);
