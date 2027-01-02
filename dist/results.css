@@ -168,6 +168,7 @@
 #modal .wr-week .wb.small .wb-trough{height:23px;margin:0 calc(var(--art) - 12px) 0 calc(var(--art) - 11px)}#modal .wr-week .wb.small .wb-trough b{font-size:17px;padding:4px 9px 1px}
 /* A picture without words below it. */
 #modal .dk-said.wr-bare{display:block}#modal .wr-bare .restoration{width:100%;max-width:none}
+@media(max-aspect-ratio:1/1) and (max-height:700px){#modal .wr-bare .restoration{width:74%;margin-inline:auto}}
 /* The heart lies in the corner of the picture, never beside words. */
 #modal .dk-end.win .restoration>.fv-heart{position:absolute;z-index:3;left:2px;top:2px;right:auto;bottom:auto;translate:none;filter:drop-shadow(0 2px 2px #0e071373)}
 /* Sideways: the picture on the left. On the right the row, one more thing and the buttons. */

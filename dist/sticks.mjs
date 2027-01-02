@@ -98,7 +98,7 @@ function mount(root,cls,inside){
   stage.style.cssText='top:'+end.offsetTop+'px;left:'+end.offsetLeft+'px;width:'+end.offsetWidth+'px;--sg:'+size+'px;--sg-foot:'+foot+'px;--sg-room:'+room+'px';
   if(cls==='win')garland(stage,end,end.offsetWidth);
   // The words stay on the screen and off the twine, or they stay away.
-  const words=stage.querySelector('.sg-say');if(words){const low=Math.min(foot+28,room-words.offsetHeight-8);words.style.bottom=low+'px';words.hidden=low<(wideScreen()?70:84)}
+  const words=stage.querySelector('.sg-say');if(words){words.hidden=false;const low=Math.min(foot+28,room-words.offsetHeight-8);words.style.bottom=low+'px';words.hidden=low<(wideScreen()?70:84)}
   return true;
  },later=()=>requestAnimationFrame(lay);
  addEventListener('resize',later);
