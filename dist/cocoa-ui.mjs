@@ -58,7 +58,9 @@ const row=(full,title,text)=>'<div class="co-row" role="status">'+cupArt(full)+'
 export function fitWin(root){
  const win=root.querySelector('.dk-end.win,.dk-closed');
  if(!win)return;
- const closed=win.matches('.dk-closed'),tall=()=>closed?win.getBoundingClientRect().height>innerHeight+1:win.offsetHeight+parseFloat(getComputedStyle(win).marginTop)>innerHeight-1;
+ // Large text enlarges the whole dialog, and its own measures do not show that.
+ const box=win.parentElement,zoom=box.getBoundingClientRect().width/box.offsetWidth||1;
+ const closed=win.matches('.dk-closed'),tall=()=>closed?win.getBoundingClientRect().height>innerHeight+1:(win.offsetHeight+parseFloat(getComputedStyle(win).marginTop))*zoom>innerHeight-1;
  win.classList.remove('co-tight','co-full');
  for(const step of ['co-tight','co-full'])if(tall())win.classList.add(step);
 }
