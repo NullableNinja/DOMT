@@ -78,7 +78,7 @@ Ten coins count as one gem when setting a price.
 
 ### Moving in
 
-A pet earned by a deed moves in on its own day, one a day, so nine waiting pets are nine welcomes and not one busy minute. The player picks who goes first; the note on the Pets tab says who is at the door or who comes tomorrow. Nothing runs out: days away cost nothing, there is no clock, and a wrong date on the phone never locks anybody out. Gems can bring a waiting pet in the same day, the page says first that waiting costs nothing. A pet let in for a deed joins the levels only if no other pet does. Saved as `pets.day` (last move-in for a deed) and `pets.next` (the pick).
+A pet earned by a deed moves in on its own day, one a day, so nine waiting pets are nine welcomes and not one busy minute. The player picks who goes first; the note on the Pets tab says who is at the door or who comes tomorrow. Nothing runs out: days away cost nothing, there is no clock, and a wrong date on the phone never locks anybody out. A pet that is earned is never for sale, not even to come sooner; gems are only for pets whose deed is not done. A pet let in for a deed joins the levels only if no other pet does. Saved as `pets.day` (last move-in for a deed) and `pets.next` (the pick).
 
 ### Keeping it fair
 

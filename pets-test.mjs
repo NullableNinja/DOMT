@@ -5,7 +5,7 @@ import {existsSync,readFileSync} from 'node:fs';
 import {SOURCES,ranksAt} from './dist/caseladder.mjs';
 import {WAYS,earned,spent,gems,counts,keepsGems,gemSheet} from './dist/gems.mjs';
 import {PETS,TAGS,petOf,owns,lookOf,setLook,offer,adopt,bring,stayHome,company,friendship,countWin,charmsOpen,validPets,prepPets,keepsPets,deedOf,waiting,doorOpen,nextUp,pickNext,petsNew} from './dist/pets.mjs';
-import {petsPage,petPage,mapTrail,boardPal,boardWalk,WORDS} from './dist/pets-ui.mjs';
+import {petsPage,petPage,petAction,mapTrail,boardPal,boardWalk,WORDS} from './dist/pets-ui.mjs';
 import {CHARMS,PET_POSES,petFigure} from './dist/pet-art.mjs';
 import {SHEETS} from './dist/pet-sheets.mjs';
 import {LINES,JOKES,STORIES,HELLO} from './dist/pet-story.mjs';
@@ -50,16 +50,20 @@ const base=(highest=200,x={})=>{const s={coins:180,highest,stars:Object.fromEntr
  assert.equal(adopt(s,'tack',at(D)),'deed');assert.equal(s.pets.on,'tack');assert.equal(s.pets.next,'vellum');assert.ok(!doorOpen(s,D));
  const same=clone(s.pets);for(const id of all)assert.equal(adopt(s,id,at(D)),null,'one a day');assert.deepEqual(s.pets,same);
  assert.equal(offer(s,petOf('vellum'),D),'soon');assert.equal(adopt(s,'vellum',at(D+1)),'deed');assert.equal(s.pets.on,'tack','a favourite stays');assert.equal(s.pets.next,undefined);
- // Gems never wait, and never use up the day.
- const had=gems(s);assert.ok(had>=400);assert.equal(adopt(s,'quire',{day:D+1,pay:true}),'gems');assert.equal(gems(s),had-400);assert.equal(s.pets.on,'quire');assert.equal(s.pets.day,D+1);
- assert.equal(adopt(s,'glimmer',{day:D+2,pay:true}),'deed','free today is free, whatever the button said');
+ // What is earned never costs a gem, however rich the player is. Gems still bring anybody else in, and do not use up the day.
+ assert.ok(gems(s)>=900);assert.equal(spent(s),0);assert.equal(adopt(s,'quire',at(D+1)),null);assert.equal(adopt(s,'quire',at(D+2)),'deed');
+ assert.equal(adopt(s,'snippet',at(D+2)),'gems');assert.equal(spent(s),200);assert.equal(s.pets.on,'snippet');assert.equal(s.pets.day,D+2);
  // A month away, or a clock set back a year: whoever waited is still there.
  const left=waiting(s).length;assert.ok(doorOpen(s,D+40)&&doorOpen(s,D-365));assert.equal(waiting(s).length,left);
  let days=0;for(let d=D+40;waiting(s).length;d++){assert.equal(adopt(s,nextUp(s).id,at(d)),'deed');days++}assert.equal(days,left);assert.equal(nextUp(s),null);assert.ok(validPets(s));
  const back=await readSave(new Blob([encodeSave(s)]));assert.deepEqual(back.pets,s.pets);}
+const openPage=(s,id,ask)=>{const o={save:s,root:{querySelector:()=>null,querySelectorAll:()=>[]},navigate(){},render(){}};petAction('pet',{dataset:{id}},o);if(ask)petAction('pet-ask',{dataset:{}},o);return petPage(s)};
 // What the page says about it.
 {const s=base(1604);s.stats.clears=9000;const today0=petsPage(s);assert.match(today0,/is at the door/);assert.match(today0,/data-action="pet-in"/);assert.ok(today0.indexOf('pz-door')<today0.indexOf('pz-room'));
- adopt(s,nextUp(s).id);const then=petsPage(s);assert.match(then,/comes tomorrow/);assert.doesNotMatch(then,/data-action="pet-in"|at the door|hurry|last chance|only today|left!/i);assert.ok(then.indexOf('pz-door')>then.indexOf('pz-room'));assert.ok(!petsNew(s)||Object.keys(s.pets.looks).length<2);}
+ adopt(s,nextUp(s).id);const then=petsPage(s);assert.match(then,/comes tomorrow/);assert.doesNotMatch(then,/data-action="pet-in"|at the door|hurry|last chance|only today|left!/i);assert.ok(then.indexOf('pz-door')>then.indexOf('pz-room'));
+ for(const ask of [0,1])for(const p of waiting(s)){const page=openPage(s,p.id,ask);assert.match(page,/You earned this one/);assert.doesNotMatch(page,/pet-ask|pet-get|Or today|Adopt [^<]* for/,p.id+' is earned, so no gem button')}
+ assert.match(openPage(s,'snippet'),/pet-ask/);assert.match(openPage(s,'snippet'),/Or free: /);openPage(s,'crumple');
+ assert.ok(!petsNew(s)||Object.keys(s.pets.looks).length<2);}
 // Each deed reads a record the save keeps anyway: just short of it is a price, at it the pet is free.
 {const near=(id,f,n)=>{const s=base(150);f(s,n-1);assert.notEqual(offer(s,petOf(id)),'deed',id);f(s,n);assert.equal(offer(s,petOf(id)),'deed',id);assert.equal(adopt(s,id),'deed');assert.equal(spent(s),0)};
  near('crumple',(s,n)=>{s.stats.clears=n},5000);near('tack',(s,n)=>{s.stats.made=n},400);

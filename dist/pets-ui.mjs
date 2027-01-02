@@ -120,14 +120,10 @@ function looksBox(s,id){
 }
 function getBox(s,p){
  const how=offer(s,p),d=deedOf(s,p),done='<p class="pz-way"><b>'+p.deed.text+'</b><small>Done</small></p>'+bar(d);
- if(how==='deed')return '<div class="tb-sheet pz-get">'+done+'<button class="tb-go" data-action="pet-in" data-id="'+p.id+'">Let '+p.name+' in</button><p class="tb-small">You earned it. No gems needed.</p></div>';
- const ask='<div class="pz-ask"><p>Adopt '+p.name+(how==='soon'?' today':'')+' for '+gemCount(p.price)+'?</p>'+(how==='soon'?'<p class="tb-small">No gems needed if you wait.</p>':'')+'<div class="tb-pair"><button class="tb-plain" data-action="pet-no">Not now</button><button class="tb-plain yes" data-action="pet-get" data-id="'+p.id+'">Yes, please</button></div></div>';
- // The day's door has been used. The free way is the big one, and gems are there for who wants to.
- if(how==='soon'){
-  const next=nextUp(s)===p;
-  return '<div class="tb-sheet pz-get">'+(asking?ask:done+(next?'<p class="pz-soon">'+p.name+' comes tomorrow</p>':'<button class="tb-go" data-action="pet-next" data-id="'+p.id+'">Let '+p.name+' go next</button>')+'<p class="tb-small">'+SLOW+'</p>'+
-   (gems(s)>=p.price?'<button class="tb-plain" data-action="pet-ask">Or today for '+gemArt()+p.price+'</button>':''))+'</div>';
- }
+ if(how==='deed')return '<div class="tb-sheet pz-get">'+done+'<button class="tb-go" data-action="pet-in" data-id="'+p.id+'">Let '+p.name+' in</button><p class="tb-small">You earned this one. It costs nothing.</p></div>';
+ const ask='<div class="pz-ask"><p>Adopt '+p.name+' for '+gemCount(p.price)+'?</p><div class="tb-pair"><button class="tb-plain" data-action="pet-no">Not now</button><button class="tb-plain yes" data-action="pet-get" data-id="'+p.id+'">Yes, please</button></div></div>';
+ // Earned, but somebody else moved in today. No gems here: what is earned is never for sale.
+ if(how==='soon')return '<div class="tb-sheet pz-get">'+done+(nextUp(s)===p?'<p class="pz-soon">'+p.name+' comes tomorrow</p>':'<button class="tb-go" data-action="pet-next" data-id="'+p.id+'">Let '+p.name+' go next</button>')+'<p class="tb-small">You earned this one. It costs nothing.</p><p class="tb-small">'+SLOW+'</p></div>';
  return '<div class="tb-sheet pz-get">'+(asking?ask:'<button class="tb-go" data-action="pet-ask" '+(how==='short'?'disabled':'')+'>Adopt for '+gemArt()+p.price+'</button>'+(how==='short'?'<p class="tb-small">You have '+n3(gems(s))+' so far.</p>':''))+'<p class="pz-way"><b>Or free: '+p.deed.text.toLowerCase()+'</b><small>'+n3(d.n)+' of '+n3(d.of)+'</small></p>'+bar(d)+'</div>';
 }
 // Right after a welcome, who the next one is.
@@ -181,7 +177,7 @@ export function petAction(a,b,{save,root,navigate,render,persist,modal,toast,sou
  if(a==='pet-get'){
   // The question has to be on screen for a moment first, so a double tap never answers it.
   if(!asking||Date.now()-asking<400)return;
-  const before=structuredClone(save.pets),how=adopt(save,here,{pay:true});asking=0;
+  const before=structuredClone(save.pets),how=adopt(save,here);asking=0;
   if(!how){render();return}
   // No save, no sale. Another tab may have spent the same gems a second ago.
   if(!persist()){save.pets=before;render();toast('That didn’t save, so nothing was spent. Reload and try again.');return}

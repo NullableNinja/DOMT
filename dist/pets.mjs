@@ -68,11 +68,10 @@ export function pickNext(s,id){
 // Why a pet can or cannot be adopted: 'owned', 'deed' (free, today), 'soon' (free, another day), 'gems' or 'short'.
 export const offer=(s,p,day=dayIndex())=>owns(s,p.id)?'owned':deedOf(s,p).done?doorOpen(s,day)?'deed':'soon':gems(s)>=p.price?'gems':'short';
 // Adopts the pet once. A second tap finds it owned and takes nothing. Whoever can move in today for a
-// deed is free, whatever the button said. Gems never wait for a day, but then the caller has to say `pay`.
-export function adopt(s,id,{day=dayIndex(),pay=false}={}){
+// deed is free, whatever the button said. A pet that is earned never takes gems, not even to come sooner.
+export function adopt(s,id,{day=dayIndex()}={}){
  const p=petOf(id);if(!p||!s.pets)return null;
- let how=offer(s,p,day);if(how==='soon'&&pay&&gems(s)>=p.price)how='gems';
- if(how!=='deed'&&how!=='gems')return null;
+ const how=offer(s,p,day);if(how!=='deed'&&how!=='gems')return null;
  s.pets.own[id]=how==='gems'?p.price:0;
  // A favourite is not sent home because somebody moved in.
  if(how==='deed'){s.pets.day=day;if(!company(s))s.pets.on=id}else s.pets.on=id;

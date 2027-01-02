@@ -67,8 +67,12 @@ html[data-theme=light] #app .fg-chip{background:#fff6e2;color:#2e1d2f;box-shadow
 #app .pz-guest .pz-round{width:88px}#app .pz-guest b{display:block;font:800 23px/1.08 var(--title-font);text-wrap:balance}#app .pz-guest small{display:block;margin-top:5px;font-size:15px;font-weight:700;line-height:1.2;color:var(--dye2)}
 #app .pz-door .tb-go{margin:0}#app .pz-door h3{margin:4px 0 -10px;font:800 18px/1.1 var(--title-font);color:var(--dye)}#app .pz-door .tb-small{margin:0;text-align:center;text-wrap:balance}
 #app .pz-door .pz-row{margin-inline:-14px;padding-inline:18px;scroll-padding:18px}#app .pz-row.pz-queue button{width:84px;height:88px;align-content:center;gap:4px;padding:4px}#app .pz-queue .pet{width:54px;height:54px;margin:0}
+/* Narrow phones: smaller faces, so the next one is half in sight and the row reads as a row. */
+@media(max-width:350px){#app .pz-row.pz-queue button{width:74px}}
+/* Sideways: the note is one line, and its button is on the screen. */
+@media(min-width:700px){#app .pz>.pz-fold{width:min(100%,640px)}#app .pz-door.here{grid-template-columns:minmax(0,1fr) auto;gap:10px 16px}#app .pz-door.here>*{grid-column:1/-1}#app .pz-door.here>.pz-guest{grid-column:1}#app .pz-door.here>.tb-go{grid-column:2;align-self:center;width:auto;padding-inline:26px}}
 .pz-queue small{max-width:76px;white-space:normal;text-align:center}
-#app .pz-soon{margin:0;text-align:center;font:800 22px/1.1 var(--title-font);color:var(--dye)}#app .pz-get .tb-plain .fg{width:24px;height:24px;margin:-4px 4px 0;vertical-align:middle}#app .pz-ask .tb-small{font:700 15px/1.25 var(--copy-font)}
+#app .pz-soon{margin:0;text-align:center;font:800 22px/1.1 var(--title-font);color:var(--dye)}
 #app .pz-after-in{margin:-6px 0 0;text-align:center;font-weight:800;color:var(--on2)}
 /* A row for each dearer price, shut until somebody is curious. */
 #app .pz-fold{display:grid;grid-template-columns:auto minmax(0,1fr) 20px;align-items:center;gap:12px;width:100%;min-height:76px;padding:10px 16px 8px 12px;border:0;border-radius:10px;background:var(--sheet);color:var(--dye);box-shadow:0 4px 0 var(--edge);text-align:left}
