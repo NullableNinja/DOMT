@@ -19,6 +19,7 @@ export const PETS=[
  {id:'inkling',name:'Inkling',price:200,kind:'Baby octopus of spilled ink',habit:'Leaves a tiny print when you win.',deed:{text:'Finish 10 courier trips',unit:'courier trips',of:10,at:trips}},
  {id:'quire',name:'Quire',price:400,kind:'Stag of fine writing paper',habit:'Reads you a line from an old chapter when you win.',deed:{text:'Beat 25 bosses',unit:'bosses',of:25,at:s=>counts(s).bosses}},
  {id:'glimmer',name:'Glimmer',price:400,kind:'Anglerfish with a desk lamp',habit:'Leaves a light on beside the board.',deed:{text:'Get 3 stars on 250 levels',unit:'levels',of:250,at:perfect}},
+ {id:'tome',name:'Tome',price:400,kind:'Tortoise with a book for a shell',habit:'Marks the last piece of your picture.',deed:{text:'Mix 150 pairs of powers',unit:'pairs',of:150,at:s=>s.stats?.paired||0}},
  {id:'greg',name:'Greg',price:900,kind:'Kraken in a coffee mug',habit:'Stamps your wins without being asked.',deed:{text:'Earn 1,500 stars',unit:'stars',of:1500,at:stars}}
 ];
 export const TAGS=['Quite Busy','On Break','Out of Office','Employee of the Day','Do Not Bend','First Draft','Reply All','Fully Booked','Handle With Care','Back in Five','Mostly Glue','Very Important'];

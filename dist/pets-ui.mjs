@@ -160,8 +160,10 @@ export function petAction(a,b,{save,root,navigate,render,persist,modal,toast,sou
 /* ---- After a board ---- */
 // Inkling's print: the underside of one arm, pressed down by somebody who was being careful.
 const CUPS=[[13,40,9.5],[31,33,8],[45,23,6.3],[54,12,4.6],[59,4,3]];
-const print=c=>'<svg class="pz-print" viewBox="0 0 70 54" aria-hidden="true"><g fill="none" stroke="'+c+'">'+CUPS.map(([x,y,r])=>'<circle cx="'+x+'" cy="'+y+'" r="'+(r*.68).toFixed(1)+'" stroke-width="'+(r*.62).toFixed(1)+'"/>').join('')+'</g></svg>';
+const inkPrint=c=>'<svg class="pz-print" viewBox="0 0 70 54" aria-hidden="true"><g fill="none" stroke="'+c+'">'+CUPS.map(([x,y,r])=>'<circle cx="'+x+'" cy="'+y+'" r="'+(r*.68).toFixed(1)+'" stroke-width="'+(r*.62).toFixed(1)+'"/>').join('')+'</g></svg>';
 // Greg's arm comes in from the side, brings down a stamp and leaves. He chooses the words.
+// The order in which book.mjs colours the ten pieces of a picture.
+const ORDER=[5,0,6,1,7,2,8,3,9,4];
 const STAMPS=['FINE.','SEEN IT','GOOD ENOUGH','OK THEN','STILL HERE','NOT BAD','SURE'];
 const arm=p=>'<svg class="pz-arm" viewBox="0 0 150 90" aria-hidden="true"><path d="M150 18C104 6 62 12 42 48l24 12c14-26 44-26 84-10z" fill="'+p.main+'"/><path d="M150 50C110 34 80 34 66 60l-9-5c17-30 50-34 93-16z" fill="#00000026"/>'+[[136,40],[116,34],[97,32],[80,38],[67,49]].map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="5.5" fill="'+p.second+'"/>').join('')+'<path d="M36 46l34 15-6 13-34-15z" fill="#7a3f22"/><path d="M28 58l40 18-4 9-40-18z" fill="#b32a3b"/></svg>';
 // Habits that are a line to read: Crumple's old joke, and something Quire kept from a finished chapter.
@@ -176,8 +178,11 @@ export function petAfter(s,root,won,charm){
  if(!won)return;
  const say=line=>{const el=document.createElement('p');el.className='pz-after';el.textContent=line;spot.insertAdjacentElement('afterend',el);return el};
  const paper=PAPERS[lookOf(s,p.id)[0]],wins=winsWith(s,p.id);
- if(p.id==='inkling'&&said)said.insertAdjacentHTML('beforeend',print(paper.second));
+ if(p.id==='inkling'&&said)said.insertAdjacentHTML('beforeend',inkPrint(paper.second));
  if(p.id==='greg'&&said)(pic||said).insertAdjacentHTML('beforeend','<span class="pz-stamp'+(pic?'':' low')+'" aria-hidden="true"><i>'+STAMPS[wins%STAMPS.length]+'</i>'+arm(paper)+'</span>');
+ // Tome's habit: a ribbon on the piece this win coloured in.
+ const print=p.id==='tome'&&pic?.querySelector('.print'),n=print?print.querySelectorAll('.patch').length:0;
+ if(n&&n<10){const k=ORDER[n-1];print.insertAdjacentHTML('beforeend','<svg class="pz-ribbon" viewBox="0 0 20 48" style="left:'+(k%5*20+11)+'%;top:'+(k>4?50:0)+'%" aria-hidden="true"><path d="M2 0h16v46l-8-9-8 9z" fill="'+paper.main+'"/><path d="M2 0h16v6H2z" fill="#0003"/><path d="M5 0h2v42l-2 2z" fill="#fff6"/></svg>')}
  if(charm)say(p.name+' found a charm: '+CHARMS[charm-1].name.toLowerCase()+'.');
  // One thing to read at a time: a page of the weekly story goes before a joke.
  // and a line that would push the main button off the screen is kept for another day.
