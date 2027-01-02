@@ -26,12 +26,12 @@ const all=Object.fromEntries(MARK_KEYS.map(k=>[k,true]));
   const due=markDue(s,b);assert.equal(due?.kind,fresh[0]);
   if(due){told(s,b,due.kind);order.push([level,due.kind]);assert.equal(markDue(s,b),null)}
  }
- assert.deepEqual(order,[[96,'gold'],[97,'coin'],[98,'item']]);
+ assert.deepEqual(order,[[96,'gold'],[97,'coin']]);
 }
-// A board he was half way through, dealt with all three, keeps them and explains one.
+// A board he was half way through, dealt with both, keeps them and explains one.
 {const s=save(97,{seen:{coins:true}}),b=makeLevel(97);b.partner=0;b.charge=b.uses=0;prepBoard(s,b);b.introduced=true;s.journey=b;
- const free=b.tiles.map((t,i)=>t&&t.c>=0&&!t.p&&!b.obstacles[i]?i:-1).filter(i=>i>=0);b.tiles[free[0]].coin=true;b.tiles[free[1]].clue=true;b.tiles[free[2]].gilded=true;
- const back=await readSave(new Blob([encodeSave(s)]));assert.equal(marksOn(back,back.journey).length,3);
+ const free=b.tiles.map((t,i)=>t&&t.c>=0&&!t.p&&!b.obstacles[i]?i:-1).filter(i=>i>=0);b.tiles[free[0]].coin=true;b.tiles[free[2]].gilded=true;
+ const back=await readSave(new Blob([encodeSave(s)]));assert.equal(marksOn(back,back.journey).length,2);
  const due=markDue(back,back.journey);told(back,back.journey,due.kind);
  assert.equal(markDue(back,back.journey),null);
  const again=await readSave(new Blob([encodeSave(back)]));assert.equal(again.journey.told,due.kind);assert.equal(again.seen[seenKey(due.kind)],true);assert.equal(markDue(again,again.journey),null,'not after a reload either');
@@ -48,12 +48,12 @@ const all=Object.fromEntries(MARK_KEYS.map(k=>[k,true]));
   if(due){met.push([level,due.kind]);told(s,b,due.kind)}
   s.stars[level]=3;
  }
- assert.deepEqual(met.map(x=>x[1]),['coin','item','gold']);assert.equal(met[0][0],26);assert.equal(met[1][0],37);
+ assert.deepEqual(met.map(x=>x[1]),['coin','gold']);assert.equal(met[0][0],26);
  console.log('A new player meets '+met.map(([l,k])=>k+' at '+l).join(', ')+'.');
 }
 // An old save on an early level, or a replay of one, stays quiet there.
 for(const level of [4,8]){const s=save(level);assert.deepEqual(marksOn(s,deal(s,level)),[])}
-{const s=save(60);assert.deepEqual(marksOn(s,deal(s,8,'replay')),[]);assert.deepEqual(marksOn(s,deal(s,20,'replay')),['item']);assert.equal(markDue(s,s.replay).kind,'item')}
+{const s=save(60);assert.deepEqual(marksOn(s,deal(s,8,'replay')),[]);assert.deepEqual(marksOn(s,deal(s,20,'replay')),[])}
 // Marks are paint: the board, its goals and its random number stay byte for byte.
 {let n=0;const kinds={};
  for(let level=1;level<=CAMPAIGN_LENGTH;level+=13){
@@ -64,7 +64,7 @@ for(const level of [4,8]){const s=save(level);assert.deepEqual(marksOn(s,deal(s,
  console.log(n+' deals identical under their marks. Together: '+Object.entries(kinds).map(([k,v])=>(k||'none')+' '+v).join(', ')+'.');
 }
 // Golden Paper that turns up during play waits for room, and for a player who knows it.
-for(const [seen,level,ok] of [[all,41,false],[all,21,true],[{'mark-item':true,'mark-coin':true},21,false]]){
+for(const [seen,level,ok] of [[all,41,true],[all,21,true],[{'mark-coin':true},21,false]]){
  const s=save(level,{seen:{...seen}}),b=deal(s,level);b.turn=1;assert.equal(mayFind(s,b),ok);
  for(let k=0;k<400;k++){b.rng=(b.rng+0x9e3779b1)>>>0;collectBenefits(s,b,[{kind:'clear',indices:[]}])}
  assert.equal(b.tiles.some(t=>t?.gilded),ok);assert.ok(marksOn(s,b).length<=MAX_KINDS);
@@ -78,7 +78,7 @@ for(const [seen,level,ok] of [[all,41,false],[all,21,true],[{'mark-item':true,'m
  const list=boardList(s,b);assert.deepEqual(list.marks.map(x=>x.name),['Golden Paper','Coin']);assert.ok(list.obstacles.includes('crate')&&list.obstacles.includes('frost'));assert.deepEqual(list.powers,[]);
  assert.equal(coinNote(3),'+3 coins');assert.equal(coinNote(1),'+1 coin');
  const week=s.benefits.case.weeks;s.journey.level=97;for(const k of Object.keys(week))delete week[k];
- const {thisWeek}=await import('./dist/caseweek.mjs');week[thisWeek()]={n:5,p:1};b.clues=2;assert.match(itemNote(s,b,1),/ 4 of 30$/);assert.match(itemNote(s,b,2),/ 5 of 30$/);week[thisWeek()]={n:31,p:6};assert.match(itemNote(s,b,2),/all 30 found$/);
+ const {thisWeek}=await import('./dist/caseweek.mjs');week[thisWeek()]={n:0,p:0,t:0,k:3,q:0};assert.match(itemNote(s),/: 3 of \d+$/);
 }
 let spaces=0;
 for(let level=1;level<=10000;level+=level<3000?29:173){const s=save(Math.min(level,200),{seen:{...all}}),b=makeLevel(level);

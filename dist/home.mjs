@@ -41,11 +41,12 @@ const mapIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 // A Payday left half way comes before the bookmark, and the bookmark before everything else.
 const halfPayday=save=>save.payday?.status==='playing'&&save.payday.turn>0&&nextPayday(save)!=null;
 // clock: markup for the punch clock, which lies next to the one prompt.
+// tag: this week's case, only while nothing else waits in the slot.
 // cup: hot cocoa, beside Play.
 // mark: the kept place after a few days away. It has the space to itself.
-export function homeView(save,draw,{clock='',mark='',cup=''}={}){
+export function homeView(save,draw,{clock='',mark='',cup='',tag=''}={}){
  const fresh=firstDays(save),x=nextStop(save),side=x.kind!=='level',run=save.journey,level=save.highest;
- const cont=run?.status==='playing'&&run.level===level&&run.introduced,due=fresh?[]:nudges(save,draw),half=halfPayday(save)&&due.find(x=>x.includes('data-due="payday"')),now=half||due[0]||'';
+ const cont=run?.status==='playing'&&run.level===level&&run.introduced,due=fresh?[]:nudges(save,draw),half=halfPayday(save)&&due.find(x=>x.includes('data-due="payday"')),now=half||due[0]||(fresh?'':tag);
  if(half)mark='';
  return '<section class="hm'+(fresh?' fresh':'')+'"><h1 class="sr-only">Level '+count(level)+'. World '+count(worldOf(level)+1)+'</h1>'+mapShell()+
   (!fresh?'<button class="mp-where" data-action="map-worlds" aria-label="Jump to another world">'+mapIcon+'<b><i>World </i><span>'+count(worldOf(level)+1)+'</span></b></button>':'')+

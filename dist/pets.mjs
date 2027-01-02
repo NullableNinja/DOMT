@@ -6,10 +6,11 @@ import {PAPERS,PATTERNS} from './recolour.mjs';
 import {CHARMS} from './pet-art.mjs';
 import {counts,gems,keepsGems} from './gems.mjs';
 import {isOpen} from './schedule.mjs';
+import {storyDone} from './caseweek.mjs';
 
 const stars=s=>Object.values(s.stars||{}).reduce((a,b)=>a+b,0);
 const perfect=s=>Object.values(s.stars||{}).filter(n=>n===3).length;
-const stories=s=>Object.values(s.benefits?.case?.weeks||{}).filter(w=>w.n>=30).length;
+const stories=s=>Object.values(s.benefits?.case?.weeks||{}).filter(storyDone).length;
 // Every trip ever finished, by any coworker. Kept since trips began and never cleared.
 const trips=s=>Object.values(s.benefits?.staff?.field||{}).reduce((a,b)=>a+b,0);
 export const PETS=[

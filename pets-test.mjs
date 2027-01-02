@@ -2,6 +2,7 @@
 // where they should. Ends with simulated players against the amounts promised in docs/gems-and-pets.md.
 import assert from 'node:assert/strict';
 import {existsSync,readFileSync} from 'node:fs';
+import {SOURCES,ranksAt} from './dist/caseladder.mjs';
 import {WAYS,earned,spent,gems,counts,keepsGems,gemSheet} from './dist/gems.mjs';
 import {PETS,TAGS,petOf,owns,lookOf,setLook,offer,adopt,bring,stayHome,company,friendship,countWin,charmsOpen,validPets,prepPets,keepsPets,deedOf} from './dist/pets.mjs';
 import {petsPage,petPage,mapTrail,boardPal,boardWalk,WORDS} from './dist/pets-ui.mjs';
@@ -24,7 +25,7 @@ const base=(highest=200,x={})=>{const s={coins:180,highest,stars:Object.fromEntr
 // Earning. Everything comes from records the save has always kept, so the past is paid.
 {const s=base(101);assert.equal(earned(s),10*3+10*8+2*20);
  s.stats.dailies=4;s.events={weeks:{2900:{p:15},2901:{p:7}}};s.benefits.case={weeks:{2900:{n:30,p:6},2901:{n:18,p:4},2902:{n:17,p:3}}};
- assert.deepEqual(counts(s),{fives:10,bosses:10,fifties:2,half:2,story:1,daily:4,goals:1,days:0});assert.equal(earned(s),150+10+5+8+6);
+ assert.deepEqual(counts(s),{fives:10,bosses:10,fifties:2,half:2,story:1,ranks:0,daily:4,goals:1,days:0});assert.equal(earned(s),150+10+5+8+6);
  // Jumping ahead to a later level earns nothing for the levels in between, and a replay pays nothing.
  const j=base(101);j.highest=900;assert.equal(earned(j),150);j.stars[100]=1;assert.equal(earned(j),150);
  assert.equal(earned({}),0);assert.ok(keepsGems(j,s)&&!keepsGems(s,j));
@@ -132,7 +133,8 @@ const css=readFileSync('dist/pets.css','utf8');['50% 0','100% 0','0 100%','50% 1
 
 // Simulated players, 400 of each kind for a year from level 150. The daily part is being replaced, so
 // it is counted by itself: base is levels and weekly stories, daily is 2 for each day played.
-const PROMISE={casual:[15,3,32,45],regular:[40,5,72,90],keen:[98,7,158,189]};
+// 1.55 boards a win: some are lost and tough ones count twice (weekly-sim.mjs).
+const PROMISE={casual:[15,3,36,50],regular:[40,5,92,112],keen:[98,7,184,214]};
 let seed=7;const rnd=()=>{seed=Math.imul(seed^seed>>>15,seed|1);seed^=seed+Math.imul(seed^seed>>>7,seed|61);return((seed^seed>>>14)>>>0)/4294967296};
 for(const [name,[levels,days,low,high]] of Object.entries(PROMISE)){
  let total=0,daily=0;const weeks=52,players=400,first=[];
@@ -140,7 +142,7 @@ for(const [name,[levels,days,low,high]] of Object.entries(PROMISE)){
   const s={highest:150,stars:{},benefits:{case:{weeks:{}}},stats:{dailies:0}};let got=0;
   for(let w=0;w<weeks;w++){
    const n=Math.round(levels*(.7+.6*rnd()));for(let i=0;i<n;i++)s.stars[s.highest++]=1+(rnd()*3|0);
-   s.benefits.case.weeks[w]={n:Math.min(30,Math.round(n*2.7))};for(let d=0;d<days;d++)if(rnd()<.9)s.stats.dailies++;
+   const t=w%SOURCES.length,k=Math.round(n*1.55*SOURCES[t].rate);s.benefits.case.weeks[w]={n:0,p:0,t,k,q:ranksAt(t,k)};for(let d=0;d<days;d++)if(rnd()<.9)s.stats.dailies++;
    if(earned(s)>=200&&!got)got=w+1;
   }
   const d=counts(s).daily*WAYS.find(x=>x.id==='daily').gems;total+=earned(s);daily+=d;first.push(got);

@@ -3,10 +3,11 @@ import {validSchedule} from './schedule.mjs';
 import {validRewards} from './spend.mjs';
 import {validEvents} from './events.mjs';
 import {COIN_PIECES,COIN_WORTH,PURSE_CAP} from './coins.mjs';
-import {ITEMS} from './caseweek.mjs';
 import {MARK_KEYS,validTold} from './marks.mjs';
 import {validCocoa} from './cocoa.mjs';
 import {validBrought} from './bring.mjs';
+// clues counts what the Case of the Week found on this board. Stickers on tiles (at most three) only
+// come from saves older than the weekly ladder; prepCase takes them off.
 import {validPath} from './stops.mjs';
 import {validPets} from './pets.mjs';
 // Portable saves contain game data only. Never restore markup, authored copy,
@@ -78,7 +79,7 @@ function board(b,mode){
  if('lostStreak' in b){assert(mode==='journey');int(b.lostStreak,1)}
  if('told' in b)assert((mode==='journey'||mode==='replay')&&validTold(b.told));
  if('purse' in b){assert((mode==='journey'||mode==='replay')&&b.purse%COIN_WORTH===0);int(b.purse,COIN_WORTH,PURSE_CAP)}
- if('clues' in b){assert(mode==='journey'||mode==='replay');int(b.clues,1,ITEMS)}
+ if('clues' in b){assert(mode==='journey'||mode==='replay');int(b.clues,1,1e6)}
  if('superConfetti' in b){assert(mode==='journey');bool(b.superConfetti)}
  assert(b.schema===2);
  int(b.level,1,LEVEL);int(b.variant,0,0xffffffff);int(b.rng,0,0xffffffff);
@@ -138,7 +139,7 @@ function board(b,mode){
    else {int(t.c,0,b.colors-1);if(t.p!==null)power(t.p)}
   }
  }
- assert(b.tiles.filter(t=>t?.gilded).length<=1&&b.tiles.filter(t=>t?.coin).length<=COIN_PIECES-(b.purse||0)/COIN_WORTH&&b.tiles.filter(t=>t?.clue).length<=ITEMS-(b.clues||0));
+ assert(b.tiles.filter(t=>t?.gilded).length<=1&&b.tiles.filter(t=>t?.coin).length<=COIN_PIECES-(b.purse||0)/COIN_WORTH&&b.tiles.filter(t=>t?.clue).length<=3);
  if(b.fold!==null){
   shape(b.fold,'gate cells opened');cell(b.fold.gate);bool(b.fold.opened);
   array(b.fold.cells);b.fold.cells.forEach(cell);
@@ -229,9 +230,9 @@ function validate(s){
  shape(s.stats,allowedStats);for(const v of Object.values(s.stats))int(v);
  shape(s.boosts,'cut cross prism');for(const k of ['cut','cross','prism'])int(s.boosts[k]);
  const p=s.settings;
- shape(p,'theme music sound muted motion musicVolume soundVolume haptic training hints large soundPack musicPack');
+ shape(p,'theme music sound muted motion musicVolume soundVolume haptic training hints large soundPack musicPack shake');
  oneOf(p.theme,['light','dark']);int(p.musicVolume,0,100);int(p.soundVolume,0,100);
- if('soundPack' in p)known(p.soundPack,PACKS);if('musicPack' in p)known(p.musicPack,TUNES);
+ if('soundPack' in p)known(p.soundPack,PACKS);if('musicPack' in p)known(p.musicPack,TUNES);if('shake' in p)oneOf(p.shake,['gentle','off']);
  flags(p,'music sound muted motion haptic training hints large');
  shape(s.days,'last run best');int(s.days.last,-2,1000000);int(s.days.run);int(s.days.best);
  if(s.day){
