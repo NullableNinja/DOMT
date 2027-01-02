@@ -26,7 +26,7 @@ export function goalSlip(list,{sound,buzz,motion,paid=()=>{}}){
  el.innerHTML='<small>'+(list.length>1?'Goals met':'Goal met')+'</small>'+list.map((g,k)=>'<p style="--k:'+k+'"'+(g.i===3?' class="all"':'')+'><i aria-hidden="true">✓</i><span>'+g.text+'</span><b>+'+g.coins+coinArt()+'</b></p>').join('');
  document.body.append(el);
  // During play it is one line on the sign with the level.
- if(document.querySelector('#main>.dk')&&sign()){if(list.length>1)el.innerHTML='<p><i aria-hidden="true">✓</i><span>'+list.length+' goals met</span><b>+'+list.reduce((n,g)=>n+g.coins,0)+coinArt()+'</b></p>';el.classList.add('on-sign');onSign(el)}
+ if(sign()){if(list.length>1)el.innerHTML='<p><i aria-hidden="true">✓</i><span>'+list.length+' goals met</span><b>+'+list.reduce((n,g)=>n+g.coins,0)+coinArt()+'</b></p>';el.classList.add('on-sign');onSign(el)}
  sound('gift');buzz([14,32,20]);if(motion)setTimeout(()=>{if(el.isConnected)paid(el,list.reduce((n,g)=>n+g.coins,0))},420);
  return {el,ms:2600+600*list.length};
 }

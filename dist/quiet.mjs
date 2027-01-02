@@ -4,7 +4,7 @@
 // The free places are the strip between the board and the score, the side under the goals when the phone is held
 // sideways, and the sign with the level at the top. That sign says nothing new during play, so it can spare itself.
 const box=x=>{const r=x?.getBoundingClientRect();return r?.width&&r.height?r:null};
-const desk=()=>document.querySelector('#main>.dk');
+const desk=()=>document.querySelector?.('#main>.dk')||null;
 export const KEPT='.dk-hud .moves,.dk-hud .goals,.dk-hud .cash-target,.dk-hud .hpbar,.dk-hud .boss-caption,.dk-score';
 export const clash=(a,b,slack=1)=>a.left<b.right-slack&&a.right>b.left+slack&&a.top<b.bottom-slack&&a.bottom>b.top+slack;
 export const covers=(el,root=desk())=>{const a=box(el);return !!a&&[...root?.querySelectorAll(KEPT)||[]].some(x=>{const b=box(x);return b&&clash(a,b)})};
