@@ -74,3 +74,7 @@ Beating the boss a coworker once was adds a rank. Every rank brings one small th
 | 9 and on | One more star | The frame |
 
 The Staff page says whose rank is next and at which level, the card what the last rank brought and what the next one brings, and the boss's sheet both in one line. A new color is put on when its rank is won. Coworkers ranked before this came out keep their first color until the player picks another. `save.crewLooks` holds the picked colors.
+
+## The title on My badge
+
+It is earned by playing and changes by itself: levels, bosses, wins in a row, weekly stories and pets each have a list in `dist/badge-titles.mjs`. The furthest one wins. It is worked out from the save, never stored, and it never goes down. The badge says what it was for, and the first choice under Job title says what comes next. Any other title a player picks stays.
