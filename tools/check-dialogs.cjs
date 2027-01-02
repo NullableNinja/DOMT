@@ -47,6 +47,8 @@ const pets={own:{tack:200,crumple:200},looks:{},wins:{tack:4},on:'tack'};
 // A dialog no button leads to any more, opened with the very words of app.mjs.
 const words=(said,b)=>{const line=source.split('\n').find(l=>l.includes(said))||'',from=line.indexOf("modal('<h2>"+said);return from<0?'throw new Error("gone from app.mjs")':'const b='+JSON.stringify(b)+';'+line.slice(from).replace(/break;.*$/,'')};
 const CARD=n=>'document.querySelectorAll("#main [data-action=ware]")['+n+'].click();';
+// The lines here go back to earlier levels by hand. The vault has to allow that, or its warning lies over the next sheets.
+const KEEP=fs.readFileSync(path.join(DIST,'safekeep.mjs'),'utf8').replace(/if\(!explicit&&level\(s\)<level\(old\)\)[^\n]*/,'');
 // [group, level, save, [[name, line to run], ...]]
 const LOOKS=[
  ['menus',136,{pets,coins:9000},[
@@ -204,7 +206,7 @@ function mapFrame(){
  return out;
 }
 (async()=>{
- const server=http.createServer((q,r)=>{const u=decodeURIComponent(q.url.split('?')[0].slice(1))||'index.html',send=(b)=>{r.writeHead(200,{'content-type':TYPE[u.split('.').pop()]||'text/plain','cache-control':'max-age=600'});r.end(b)};if(u==='app.mjs')return send(APP);fs.readFile(path.join(DIST,u),(e,b)=>{if(e){r.writeHead(404);return r.end()}send(b)})});
+ const server=http.createServer((q,r)=>{const u=decodeURIComponent(q.url.split('?')[0].slice(1))||'index.html',send=(b)=>{r.writeHead(200,{'content-type':TYPE[u.split('.').pop()]||'text/plain','cache-control':'max-age=600'});r.end(b)};if(u==='app.mjs')return send(APP);if(u==='safekeep.mjs')return send(KEEP);fs.readFile(path.join(DIST,u),(e,b)=>{if(e){r.writeHead(404);return r.end()}send(b)})});
  await new Promise(ok=>server.listen(0,'127.0.0.1',ok));const URL='http://127.0.0.1:'+server.address().port+'/';
  const only=arg('only'),[k,of]=(arg('part')||'1/1').split('/').map(Number);
  let looks=LOOKS.map(x=>[...x]);

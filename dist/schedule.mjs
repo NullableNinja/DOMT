@@ -54,8 +54,8 @@ export function prepSchedule(s){
  // Older saves have another number here, from the busier office. They keep the tab too.
  open.events??=s.highest>=BY_ID.card.at||open.shredder!==undefined?2:1;
  // Today's File moved from level 45 to past 100. Nothing that was open closes again, so the first start after
- // that writes it down for everybody who had it. Two more on the mark above says that this has been done.
- if(open.events<3){if(s.highest>=FILE_ONCE)open.file??=FILE_ONCE;open.events+=2}
+ // that writes it down for everybody who had it, and the mark above becomes 3 or 4. An older number counts as 2.
+ if(![3,4].includes(open.events)){if(s.highest>=FILE_ONCE)open.file??=FILE_ONCE;open.events=open.events===1?3:4}
 }
 const plain=x=>!!x&&typeof x==='object'&&Object.getPrototypeOf(x)===Object.prototype;
 export function validSchedule(s){
