@@ -4,8 +4,7 @@ import {writeLevel,readLevel,readMade,isNewer,madeLink,readCard,titleOf,FIRST,SE
 import {madeBoard,missing,paint,setJob,setMoves,setColors,setSheet,surprise,newDraft} from './maker.mjs';
 import {measure,feel,fitting} from './maker-sim.mjs';
 import {shelfHere} from './maker-store.mjs';
-import {clockText} from './maker-door.mjs';
-import {tablePage,cells,foot,shelfPage,tagline,titleSheet,dropSheet,offerSheet,ownSheet,friendSheet,introSheet,sheets} from './maker-ui.mjs';
+import {sendText,tablePage,cells,foot,shelfPage,tagline,titleSheet,dropSheet,offerSheet,ownSheet,friendSheet,introSheet,sheets} from './maker-ui.mjs';
 import {newRules,isNew,shareLink} from './pass.mjs';
 
 const PAST=40;
@@ -121,8 +120,8 @@ export function createMaker(env){
  }
  function send(code){
   const own=shelf.own(code),r=own||shelf.friend(code);if(!r?.m)return;
-  const l=readLevel(code),name=titleOf(l),score=r.m+(r.m===1?' move':' moves')+' and '+clockText(r.t*1000);
-  env.allow(()=>shareLink(own?'I made a level: '+name+'. Beat '+score+'.':'I played '+name+' in '+score+'. Your turn.',madeLink(code,cardOf(r,!!own)),env.say));
+  const l=readLevel(code),name=titleOf(l);
+  env.allow(()=>shareLink(sendText(!!own,name,r),madeLink(code,cardOf(r,!!own)),env.say));
  }
  const acts={
   leave(){env.go(shelf.data.own.length||shelf.data.friends.length?'makes':'things')},
