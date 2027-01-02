@@ -111,12 +111,17 @@ export const practice=(()=>{
   const next=rules[i+1]?.[0]??Infinity,found=[];
   for(const gap of [2,4,1,6,3,5,7]){
    const day=level+gap;
+   if(level>300&&(day%10===7||found.length>1))continue;
    if(found.length<(level<40?2:3)&&day<next&&!taken(day)){days[day]=rule;found.push(day)}
   }
  }
  return days;
 })();
-const ready=Object.fromEntries(rules.map(([level,rule])=>[rule,Math.max(level,...Object.entries(practice).filter(([,r])=>r===rule).map(([n])=>+n))]));
+// From here on a rule may be mixed. Past level 300 a breather comes first.
+const ready=Object.fromEntries(rules.map(([level,rule])=>{
+ const last=Math.max(level,...Object.entries(practice).filter(([,r])=>r===rule).map(([n])=>+n));
+ return [rule,level>300?last+(17-last%10)%10:last];
+}));
 
 // Every rule a board asks the player to handle, including what its boss will add.
 export function boardRules(s){
@@ -208,8 +213,9 @@ export const pageRules=(page,recipe)=>[...new Set([...Object.keys(page.set||{}),
 
 // shapes: the 120 numbered cutouts. layouts: {level:shape} for first appearances.
 // classic: the older pages for the same levels. filed: recipe/shape/extra combinations used elsewhere.
-export function drawCurriculum({shapes,recipes,layouts,classic,filed=[],last=LAST}){
- const pages=[],lastRule={},lastShape={},lastScene={},done=new Set([...filed,...classic.slice(0,OPENING).map(p=>[p.recipe,p.shape,p.extra].join('/'))]);
+export function drawCurriculum({shapes,recipes,layouts,classic,filed=[],was=[],last=LAST}){
+ // Levels 1–300 were dealt around the boards that used to follow them, and stay exactly as they were.
+ const before=new Set(was),pages=[],lastRule={},lastShape={},lastScene={},done=new Set([...filed,...classic.slice(0,OPENING).map(p=>[p.recipe,p.shape,p.extra].join('/'))]);
  const sheets=shapes.slice(0,100),premiere=Object.fromEntries(Object.entries(layouts).filter(([n])=>n<=LAST).map(([n,id])=>[id,+n]));
  const space=s=>s.mask.filter(Boolean).length,closure=list=>[...new Set(list.flatMap(r=>[r,...brings[r]||[]]))];
  const since=(rule,level)=>level-(lastRule[rule]??introduced[rule]);
@@ -307,10 +313,11 @@ export function drawCurriculum({shapes,recipes,layouts,classic,filed=[],last=LAS
    let pick=null;
    for(const strict of [true,false]){
     for(const o of options){
-     const rest=land.filter(r=>!o.rules.includes(r)),extra=rest.length?terrain[rest[0]]:'';
+     // A scene lays out its first terrain itself. A second one, its own or the board's, comes as the extra.
+     const own=o.rules.filter(r=>terrain[r]).slice(1),rest=[...level>300?own:[],...land.filter(r=>!o.rules.includes(r))],extra=rest.length?terrain[rest[0]]:'';
      const order=(layouts[level]?[shapes.find(s=>s.id===layouts[level])]:sheets.filter(s=>fits(s,all,level,kind)))
       .map(s=>({s,score:(level-(lastShape[s.id]??-60))+roll(level,s.id.length*13+s.id.charCodeAt(0))%14})).sort((a,b)=>b.score-a.score);
-     const found=order.find(({s})=>!(strict&&chapter.shapes.has(s.id))&&!done.has([o.id,s.id,extra].join('/')));
+     const found=order.find(({s})=>!(strict&&chapter.shapes.has(s.id))&&!done.has([o.id,s.id,extra].join('/'))&&!(level<=300&&before.has([o.id,s.id,extra].join('/'))));
      if(found){pick={...o,shape:found.s.id,extra};break}
     }
     if(pick)break;

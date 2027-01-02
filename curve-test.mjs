@@ -119,8 +119,9 @@ assert.equal(CLASSIC.length,1000);
 assert.equal(makeLevel(42,3).recipe,CLASSIC[41].recipe);
 const recipes=new Set(CAMPAIGN.map(p=>p.recipe));
 const idle=RECIPES.filter(r=>r.id!=='benefits'&&!recipes.has(r.id)).map(r=>r.id);
-// A few scenes wait for levels 301–1,000 to be dealt again.
-assert(idle.every(id=>id.startsWith('s-'))&&idle.length<=(SETTLED<LAST?18:0),'Every assignment has a case: '+idle);
+// The boards that teach a rule after SETTLED come with it, and a few spare scenes are kept for then.
+const waiting=new Set(introductions.filter(([n])=>n>SETTLED).map(([,rule])=>'only-'+rule));
+assert(idle.every(id=>waiting.has(id)||id.startsWith('s-'))&&idle.filter(id=>!waiting.has(id)).length<=3,'Every assignment has a case: '+idle);
 
 // Results of 200 plays per level, written by curve-report.mjs. Chance alone moves a win rate by
 // three points or so, so each level gets a margin and the averages do not.
