@@ -1,10 +1,10 @@
 # Open questions about age, privacy and terms
 
-Notes for the owner and a lawyer. This is not legal advice. `dist/privacy.html` and `dist/terms.html` are drafts until both have read them.
+Notes for the owner and a lawyer. This is not legal advice. The texts in `legal/` are drafts until both have read them. Until then `APPROVED` in `dist/age.mjs` stays `false`: the age question works, a page “What the game keeps” gives the facts, and nobody is asked to agree to anything.
 
 ## For the owner
 
-1. **Are children the main audience?** This decides the most. COPPA lets a game ask for an age and treat only the under-13s as children if it does *not* target children as its primary audience. If children are the main audience, every player has to be treated as under 13, whatever they type. The build assumes “everyone, children included”.
+1. **Audience: everyone, children included** (the owner's answer of 2 January 2027). COPPA calls this a mixed audience and lets such a game ask for an age. It is the FTC that decides in the end, by looking at the game: characters, art, music, who really plays. A paper fox and cartoon animals can count towards “children are the main audience”, and then everybody has to be treated as under 13. `ALL_CHILDREN` in `dist/age.mjs` does that with one word. **A lawyer should confirm the answer.**
 2. Who is the operator: a person or a company? Name, postal address, phone and email are needed. COPPA asks for all four in the notice. Use an address made for this, not a private one.
 3. Which country is the operator in, and which countries should the game be offered in?
 4. How long may an unused cloud save stay? Today there is no end. COPPA says children's personal information may not be kept indefinitely and wants a written period. Suggestion: delete a save nobody has opened for 24 months. That needs a small job in the database and is **not built**.
@@ -22,7 +22,9 @@ Notes for the owner and a lawyer. This is not legal advice. `dist/privacy.html` 
 6. Legal bases, transfer to the United States, contracts with Supabase and GitHub, and whether an EU or UK representative is needed.
 7. Liability, governing law, and the sentence about consumer rights.
 8. New app store and state laws (Texas, Utah, Louisiana, California, Alabama) for the later iOS and Android app.
-9. Gems for money would need a new version of both pages, and another look at all of this.
+9. Gems for money would need a new version of both pages, and another look at all of this. “The game is free and has no ads” in the text for grown-ups (`askGrownUp` in `dist/age-ui.mjs`), “sells nothing” in the privacy policy and “What it costs” in the terms all have to change in that release.
+10. Without approved pages (`APPROVED` is `false`) the game still asks an age and, from 16, counts anonymous totals as it did before. “What the game keeps” tells players so, but names no operator and no contact, which COPPA and the GDPR both want. How long is that acceptable?
+11. The family account: is a code by email from somebody who says they are 16 or over enough as a parent's consent for their children's saves? `docs/profiles.md` lists what else is open there.
 
 ## Why these ages
 

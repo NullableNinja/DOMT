@@ -12,7 +12,7 @@ import {benefitsPage} from './dist/benefits-ui.mjs';
 import {eventsPage} from './dist/events-ui.mjs';
 import {todayPage} from './dist/today-page.mjs';
 import {prepEvents} from './dist/events.mjs';
-import {aboutBall} from './dist/ball.mjs';
+import {aboutRow} from './dist/streak-ui.mjs';
 import {prepBenefits} from './dist/benefits.mjs';
 import {prepareExtras} from './dist/overtime.mjs';
 import {SET_IDS,albumPage,setPage,setTop,itemCard,countSet,rewardState,claimSet,ownedItems,queueFinds,nextFind} from './dist/collect.mjs';
@@ -70,6 +70,6 @@ const draw=()=>'<i></i>',icon=()=>'<i></i>',fresh=(more={})=>{const s=init({coin
  const s=fresh(),page=eventsPage(s,draw);assert.equal(page.match(/data-action="punch"/g).length,1);assert.doesNotMatch(page,/<li[^>]*><span class="dg-art"/);
  assert.match(todayPage(s,draw),/Today’s goals[^]*All three/);}
 
-assert.match(aboutBall(fresh()),/Today’s File and bonus stages/);
+assert.match(aboutRow(fresh()),/Today’s File and bonus stages/);
 for(const [,text] of BADGES)assert.doesNotMatch(text,/special|companion|chapter|daily|employee|Bomb/i);
 console.log('Tidy tests pass: treasures share the map, the shop points at what you can buy, medals and goals live in one place.');

@@ -37,7 +37,7 @@ export function mountMap(root,s,{draw,mate='',extras='',stands=[],calm=false,dec
  let from=memory.place,was=memory.highest||s.highest;
  if(from==null||from>place||was>s.highest){from=place;was=s.highest}
  const fresh=memory.top!=null&&top>memory.top; // A new storey has to unfold first.
- let pending=(from!==place||fresh)&&!calm,moved=calm&&from!==place,base=memory.base,n,S,W,roofH,groundH,frame=0,quiet=0,off=false,run=0;
+ let pending=(from!==place||fresh)&&!calm,moved=calm&&from!==place,base=memory.base,n,S,W,roofH,groundH,frame=0,quiet=0,ahead=0,turn=false,off=false,run=0;
  if(!pending){from=place;was=s.highest}
  pip.innerHTML='<span>'+mate+'</span>';
 
@@ -70,7 +70,8 @@ export function mountMap(root,s,{draw,mate='',extras='',stands=[],calm=false,dec
  // The scroll position is read once per scroll. Asking again in the middle of a build is slow.
  let Y=0;const heightNow=()=>base+(roofH+n*S-Y-eye())/S,goTo=y=>{box.scrollTop=Y=y};
  const clampTop=y=>Math.max(0,Math.min(roofH+n*S+groundH-H,y));
- const put=u=>{goTo(clampTop(scrollFor(u)));memory.u=heightNow();sync()};
+ // A jump scrolls after the floors are in, and the signs are read right after that. One layout for it all.
+ let jump=null;const put=u=>{jump=Y=clampTop(scrollFor(u));memory.u=heightNow();sync()};
  // Kept for a turn of the phone: whoever still looks at the next stop goes on looking at it.
  const aim=()=>{put(view(place));memory.rest=memory.u};
  function stand(p){const a=pipAt(p);set(a.x,a.h,0,a.open)}
@@ -89,22 +90,26 @@ export function mountMap(root,s,{draw,mate='',extras='',stands=[],calm=false,dec
   const hi=Math.min(top,Math.floor(base+(roofH+n*S-Y)/S)),lo=Math.max(base,Math.floor(base+(roofH+n*S-Y-H)/S));
   let busy=false;
   for(let w=lo;w<=hi;w++)if(!shown.has(w)){build(w);busy=true}
-  // The neighbors follow one per frame, so a fast flick never does all the work at once. Once both
-  // stand there is nothing left to do, and the map rests until somebody scrolls.
+  // The neighbors follow one at a time, after the picture is there, so a fast flick never does all the
+  // work at once. Once both stand there is nothing left to do, and the map rests until somebody scrolls.
   const next=()=>[hi+1,lo-1].find(w=>w>=base&&w<=top&&!shown.has(w));
-  if(!busy&&next()!=null)build(next());
+  if(turn&&!busy&&next()!=null)build(next());
+  turn=false;
   for(const [w,el] of shown)if((w<lo-1||w>hi+1)&&!el.contains(document.activeElement)){el.remove();shown.delete(w)}
   const mid=Math.max(base,Math.min(top,Math.floor(heightNow())));
   if(api.world!==mid){api.world=mid;if(pill)pill.querySelector('span').textContent=count(mid+1);clearTimeout(quiet);quiet=setTimeout(()=>{if(!off)onWorld?.(mid)},700)}
+  if(jump!=null){box.scrollTop=jump;jump=null}
   // A sign is shown whole or not at all. Its height is read once, when it first comes by.
   const sign=(el,floor)=>{const x=el?.querySelector('.mp-plate');if(!x)return;const h=el.signH||=x.offsetHeight,y=floor-Y;x.classList.toggle('away',y-h*.38<P.top||y+h*.62>H-P.bottom+34)};
   for(const [w,el] of shown)sign(el,roofH+n*S-(w-base)*S);
   sign(roof.firstChild,roofH);
   const y=roofH+n*S-(heightOf(place)-base)*S-Y;
   back?.classList.toggle('off',y>P.top-20&&y<H-P.bottom+10);
-  if(next()!=null)queue();
+  if(next()!=null)soon();
  }
  const queue=()=>{frame||=requestAnimationFrame(()=>{frame=0;if(!off&&root.isConnected)sync()})};
+ // Counted from the first picture on. On a slow phone a plain timer is over before anything can be seen.
+ const soon=()=>{if(!ahead)ahead=requestAnimationFrame(()=>{ahead=setTimeout(()=>{ahead=0;turn=true;queue()},60)})};
  const onScroll=()=>{Y=box.scrollTop;memory.u=heightNow();queue()};
 
  const later=[];

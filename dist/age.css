@@ -31,4 +31,5 @@
 /* The row in Settings, and the pages it leads to. */
 .ag-links{display:flex;flex-wrap:wrap;gap:0 18px;justify-content:center}
 #modal .ag-links a{display:inline-flex;align-items:center;min-height:44px;color:var(--dye);font:800 15px/1.2 var(--copy-font);text-underline-offset:3px}
+.ag-by.ag-keeps{margin:10px 0 -8px!important;font-size:16px}
 .ag-head h2 span{white-space:nowrap}

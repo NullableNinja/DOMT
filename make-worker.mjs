@@ -4,6 +4,7 @@ import {relative} from "node:path";
 import {fileURLToPath} from "node:url";
 import {createHash} from 'node:crypto';
 import {build as drawEdges} from './tools/edges.mjs';
+import {publish} from './legal/build.mjs';
 const root=new URL('./dist/',import.meta.url);
 // Everything that grows with the levels is written down ready to use, so a phone does not draw it at every
 // start: the first thousand levels in level-sheets.mjs, every later thousand in a volume of its own.
@@ -11,6 +12,8 @@ const root=new URL('./dist/',import.meta.url);
 writeFileSync(new URL('level-sheets.mjs',root),'export const readSheets=()=>null,openSheets=()=>[],first={};\n');
 writeFileSync(new URL('volume-index.mjs',root),'export const INDEX={};\n');
 drawEdges(root);
+// The privacy policy and the terms, or the page that stands in until they are approved.
+await publish(root);
 // Painted map pages are kept as the player climbs, and pets and story people as they are met, not
 // downloaded all at once. See keep() below. Pets still go into the standalone copy.
 const ONDEMAND=/^(map-\d+|pet-[a-z-]+|story-[a-z]+-\d)\.webp$/;
@@ -78,12 +81,18 @@ const visit=x=>{
 Object.keys(links).forEach(visit);
 // Content-aware URLs keep imports consistent while older HTTP caches expire.
 // The worker uses the same immutable game resources without the URL labels.
-const template=readFileSync(new URL('index.html',root),'utf8')
+const page=readFileSync(new URL('index.html',root),'utf8')
  .replace(/<script type="importmap">.*?<\/script>\n/,'')
  .replace(/(?:<link rel="modulepreload"[^>]*>)+\n/,'')
  .replace(/<script id="ahead">.*?<\/script>\n/s,'')
  .replace(/(\.(?:mjs|css))\?v=[a-f0-9]+"/g,'$1"')
- .replace(/(id="fold" data-files=")\d+/,(_,a)=>a+'0');
+ .replace(/<style id="foldStyle">.*?<\/style>\n/s,'').replace(/<div id="fold".*?<script id="foldScript">.*?<\/script>\n/s,'');
+// The loading screen is written in loading/ and put first on the page. A style sheet holds up everything below
+// it, so all of them go below the screen, in the order they stand in. In index.html they may stand anywhere.
+const part=name=>readFileSync(new URL('loading/'+name,import.meta.url),'utf8').trim(),styleSheets=[...page.matchAll(/<link rel="stylesheet" href="[^"]+">/g)].map(m=>m[0]);
+if(new Set(styleSheets).size!==styleSheets.length)throw Error('A style sheet stands twice in index.html');
+const template=page.replace(/<link rel="stylesheet" href="[^"]+">\n?/g,'').replace('</head>',()=>'<style id="foldStyle">\n'+part('screen.css')+'\n</style>\n</head>')
+ .replace(/<body>\n?/,()=>'<body>'+part('screen.html')+'\n<script id="foldScript">\n'+part('screen.js')+'\n</script>\n'+styleSheets.join('\n')+'\n');
 const extras=readdirSync(root).filter(f=>ONDEMAND.test(f)).sort();
 const staticFiles=paths.filter(x=>x!=='index.html');
 const digest=createHash('sha256').update(template);
@@ -217,9 +226,10 @@ const helper=update=>new Promise(done=>{
 });
 if(globalThis.DedicatedWorkerGlobalScope&&globalThis.name==='save-offline'){
  onmessage=({data})=>{leaving=data==='pagehide'};
+ // Three times a second is enough for a progress line. Every message interrupts the game.
  // A large file on a slow line is not silence.
  setInterval(()=>postMessage({alive:true}),3000);
- stage(n=>postMessage({n})).then(failed=>postMessage({failed}),()=>postMessage({failed:null}));
+ let told=0;stage(n=>{const t=Date.now();if(n<paths.length&&t-told<300)return;told=t;postMessage({n})}).then(failed=>postMessage({failed}),()=>postMessage({failed:null}));
 }
 // Is the cache answering? Anything but silence counts as yes.
 const answers=()=>within(QUICK,caches.open(cacheID).then(c=>c.match(here))).then(()=>true,e=>e.message!=='no answer');

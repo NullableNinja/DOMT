@@ -1,5 +1,6 @@
 // Everything the Case of the Week shows: the item art, the counter on the board, one line
 // on the result sheet and one card on the Events page. The rules are in caseweek.mjs.
+import {comma} from './numbers.mjs';
 import {again} from './notice.mjs';
 import {foundHere,caseView,caseReceipt,counting,lastWeek,nextRose,prizeFor,prizeName,storyAt,thisWeek} from './caseweek.mjs';
 import {shapePanel,shapeStep,playShape} from './caseshape.mjs';
@@ -52,14 +53,14 @@ export function itemArt(id){
 }
 export const ITEM_IDS=Object.keys(ART);
 const thisDay=(d=new Date())=>Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000;
-const many=(story,n)=>n.toLocaleString('en-US')+' '+(n===1?story.one:story.many);
+const many=(story,n)=>comma(n)+' '+(n===1?story.one:story.many);
 
 /* ---- The next prize, drawn the same way everywhere ---- */
 const toolIcon={cut:4,cross:5,prism:6};
 function prizeArt(s,v,p){
  return p.coins?coinArt():p.tool?icon(toolIcon[p.tool]):p.gems?gemArt():p.keep?treasureArt(p.id):rosette(Math.max(0,v.rose??nextRose(s.benefits,v.week)));
 }
-const fmt=n=>n.toLocaleString('en-US');
+const fmt=comma;
 const share=(v,n=v.n)=>v.done?100:Math.max(0,Math.min(100,100*(n-v.from)/(v.need-v.from)));
 // Filled from the last rank to the next, with that prize at the end. `was` is where it starts moving.
 const rail=(s,v,was)=>v.done?'<span class="cw-rail full"><i style="width:100%"></i></span>':'<span class="cw-rail" aria-hidden="true"><i style="--was:'+share(v,was??v.n).toFixed(1)+'%;width:'+share(v).toFixed(1)+'%"></i></span><span class="cw-next" aria-hidden="true">'+prizeArt(s,v,v.prize)+'</span>';

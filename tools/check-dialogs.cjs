@@ -41,6 +41,8 @@ const level=(n,mode='journey')=>'begin('+n+',"'+mode+'")';
 const first=(n,known='{}')=>'busy=false;closeModal();save.highest='+n+';save.seen='+known+';save.stars={};if(save.extras)save.extras.redline={};save.journey=null;'+level(n);
 const end=(won,more='')=>'{const s=state();busy=false;if('+won+'){for(const g of s.goals||[])g.done=g.total;if(s.boss!=null)s.bossHP=0;s.obstacles=s.obstacles.map(()=>null);s.moves=5;s.score=12480}else s.moves=0;s.turn=9;s.introduced=true;s.status=('+won+')?"won":"lost";'+more+'finalize()}';
 const story=(q,clues)=>'{const {thisWeek,caseView}=await __mod("caseweek"),wk=thisWeek(),t=caseView(save).t;save.benefits.case.weeks[wk]={n:0,p:0,t,k:'+clues+',q:'+q+'};state().clues='+clues+'}';
+// Hot cocoa that is still warm.
+const WARM='save.cocoa={got:3,used:2,left:540000,day:0,run:0};';
 const pets={own:{tack:200,crumple:200},looks:{},wins:{tack:4},on:'tack'};
 // A dialog no button leads to any more, opened with the very words of app.mjs.
 const words=(said,b)=>{const line=source.split('\n').find(l=>l.includes(said))||'',from=line.indexOf("modal('<h2>"+said);return from<0?'throw new Error("gone from app.mjs")':'const b='+JSON.stringify(b)+';'+line.slice(from).replace(/break;.*$/,'')};
@@ -52,7 +54,7 @@ const LOOKS=[
   ['lost-place-2','chooseCheckpoint();$("resumeLevel").value=900;reviewLevel()'],['start-over',act('reset-confirm')],['safe-card','modal(safeCard(save),true,"sync-dialog")'],['ask-card','modal(askCard(save,navigator.userAgent),true,"sync-dialog")'],
   ['restore','{pendingSave=null;const list=vault.copies();if(list.length)reviewCopy(0);else savePanel()}'],['import','savePanel();{const x=encodeSave(save);await reviewSave(new Blob([typeof x==="string"?x:JSON.stringify(x)]))}',600],
   ['stop-card',act('map-stop',{level:134})],['stop-boss',act('map-stop',{level:130})],['worlds',act('map-worlds')],['coming','modal(laterCard(save,(await __mod("schedule")).SCHEDULE.find(f=>f.id==="staff"),creature,""),false,"dk-dialog")'],
-  ['jump','openJump()'],['mix','pairGuide()'],['field-guide','openRules()'],['field-guide-all','openRules(true)'],['plans',act('roadmap')],['ball','aboutStreak()'],['cocoa','const {cupSheet}=await __mod("cocoa-ui");modal(cupSheet(save),true,"co-dialog")'],['cocoa-news','const {cupSheet}=await __mod("cocoa-ui");modal(cupSheet(save,true),false,"co-dialog")']]],
+  ['jump','openJump()'],['mix','pairGuide()'],['field-guide','openRules()'],['field-guide-all','openRules(true)'],['plans',act('roadmap')],['ball','aboutStreak()'],['row-long','save.streak=99;save.stats.row=400;aboutStreak()'],['cocoa','const {cupSheet}=await __mod("cocoa-ui");modal(cupSheet(save),true,"co-dialog")'],['cocoa-news','const {cupSheet}=await __mod("cocoa-ui");modal(cupSheet(save,true),false,"co-dialog")']]],
  ['staff',136,{pets,coins:9000},[
   ['coworker',act('coworker',{id:2})],['coworker-locked',act('coworker',{id:20})],['coworker-pip',act('coworker',{id:0})],['coworker-rank-20','save.companions[2]=20;'+act('coworker',{id:2})+'save.companions[2]=1;'],['coworker-rank-9','save.companions[1]=9;'+act('coworker',{id:1})+'save.companions[1]=2;'],['gems',act('pets')+act('pet-gems')],['pet-story',act('pets')+act('pet',{id:'tack'})+act('pet-story',{page:0})]]],
  ['shop',136,{pets,coins:9000},[
@@ -89,14 +91,17 @@ const LOOKS=[
  ['lost',248,{coins:4100,streak:6,highest:248},[
   ['loss',level(248)+';'+end(false)],['loss-story',level(248)+';'+story(1,6)+end(false)],['loss-rank',level(248)+';'+story(0,99)+end(false)],['more-moves',level(248)+';'+end(false)+act('more-moves')],['loss-gift',level(248)+';save.benefits.help.level=248;save.benefits.help.losses=1;'+end(false)],['loss-gift-5',level(248)+';save.benefits.help.level=248;save.benefits.help.losses=4;'+end(false)],['loss-again',level(248)+';state().boughtMoves=5;'+end(false)],['loss-poor',level(248)+';save.coins=10;'+end(false)],['loss-more','save.coins=4100;save.streak=12;'+level(248)+';state().boughtMoves=10;'+end(false)+act('more-help')],['loss-boss','save.highest=250;'+level(250)+';'+end(false)],['bring-from-loss','save.highest=248;'+level(248)+';'+end(false)+'bring.act("bring",{})']]],
  ['won',98,{coins:4100,streak:9,pets:{...pets,wins:{tack:4}}},[
-  ['win',level(98)+';'+end(true)],['win-story','save.highest=98;'+level(98)+';'+story(1,20)+end(true)],['win-purse','save.highest=97;delete save.stars[97];'+level(97)+';'+end(true,'s.purse=12;')],['win-replay',level(92,'replay')+';'+end(true)],['win-practice',level(92,'trial')+';'+end(true)]]],
+  ['win',level(98)+';'+end(true)],['win-story','save.highest=98;'+level(98)+';'+story(1,20)+end(true)],['win-purse','save.highest=97;delete save.stars[97];'+level(97)+';'+end(true,'s.purse=12;')],['win-replay',level(92,'replay')+';'+end(true)],['win-practice',level(92,'trial')+';'+end(true)],['win-row-99','save.highest=99;save.streak=99;save.stats.row=99;'+level(99)+';'+end(true)],['win-row-gone','save.highest=98;delete save.stars[98];save.streak=0;'+level(98)+';'+end(true)]]],
  ['won-boss',250,{coins:4100,streak:9,pets:{...pets,wins:{tack:9}}},[
   ['boss-win',level(250)+';'+story(0,99)+end(true,'s.purse=9;')],['world','save.journey.status="won";$("modal").hidden=true;offerWorld()','same'],['world-later',act('ft-later'),'same'],['boss-replay',level(240,'replay')+';'+end(true)]]],
  ['won-early',20,{coins:400,streak:5},[
   ['boss-win-20',level(20)+';'+end(true)],['world-2','$("modal").hidden=true;offerWorld()','same'],['world-2-later',act('ft-later'),'same'],['win-first','save.highest=3;save.stars={1:3,2:3};'+level(3)+';'+end(true)]]],
  // Above level 100 the ball, the cup and the prizes share one row.
  ['won-late',304,{coins:4100,streak:9,pets:{...pets,wins:{tack:9}}},[
-  ['win-row',level(304)+';'+end(true)],['win-row-prizes','save.highest=307;'+level(307)+';'+story(1,20)+end(true,'s.streakGift=true;s.gift="cross";')],['boss-row','save.highest=310;'+level(310)+';'+story(0,99)+end(true,'s.streakGift=true;')]]],
+  ['win-row',level(304)+';'+end(true)],['win-row-prizes','save.highest=307;'+level(307)+';'+story(1,20)+end(true,'s.streakGift=true;s.gift="cross";')],['boss-row','save.highest=310;'+level(310)+';'+story(0,99)+end(true,'s.streakGift=true;')],
+  // Everything at once: a long row with its gift, a warm cup, a gift from the story and medals.
+  ...[[317,9],[318,24],[319,49],[321,99]].map(([l,n])=>['win-full-'+(n+1),'save.highest='+l+';save.streak='+n+';'+WARM+level(l)+';'+story(1,20)+end(true,'s.streakGift=true;s.gift="cross";s.purse=12;')]),
+  ...[[340,9],[350,49],[370,99]].map(([l,n])=>['boss-full-'+(n+1),'save.highest='+l+';save.streak='+n+';'+WARM+level(l)+';'+story(0,99)+end(true,'s.streakGift=true;')])]],
  ['pass',60,{},[
   ['case-offer','{const s=begin(58,"replay");}'+end(true)+'{const link=passFor(save,state());window.__pass=link;modal(passOffer(save,link,creature,null),false,"dk-dialog sheet")}'],['case-played','playPass(window.__pass);closeModal();'+end(true)+'','same']]],
 ];

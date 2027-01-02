@@ -8,7 +8,7 @@
 <link rel="manifest" href="./manifest.webmanifest" crossorigin="use-credentials">
 <meta name="apple-mobile-web-app-title" content="DOMT">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="apple-touch-icon" href="./icon-192.png"><script>try{const s=JSON.parse(localStorage.getItem('unfolded-save-v1'))?.settings;if(s?.theme==='light')document.documentElement.dataset.theme='light';if(s?.motion===false)document.documentElement.dataset.calm=''}catch{}</script>
+<link rel="apple-touch-icon" href="./icon-192.png"><script>try{const g=JSON.parse(localStorage.getItem('unfolded-save-v1')),s=g?.settings;globalThis.foldMet=g?.seen;if(s?.theme==='light')document.documentElement.dataset.theme='light';if(s?.motion===false)document.documentElement.dataset.calm=''}catch{}</script>
 <link rel="preload" href="board-pieces.webp" as="image">
 <style id="foldStyle">
 /* The loading screen stands here in full, so it needs no other file. It is not there at all for the first 0.3 seconds. */
@@ -21,6 +21,15 @@ html{background:#241a2b}html[data-theme=light]{background:#f0dcb8}
 .fold-bar i{display:block;height:100%;border-radius:2px;background:#d8343c;transform:scaleX(0);transform-origin:0 0;will-change:transform}
 #fold button{min-height:52px;padding:4px 30px 0;border:0;border-radius:14px;background:#d8343c;color:#fff;box-shadow:0 5px 0 #9f1f2f;font:800 20px/1 Grandstander,ui-rounded,system-ui,sans-serif}
 #fold.stuck :is(.fold-bar,.fold-pip),#fold:not(.stuck,.slow) :is(button,.fold-why){display:none}
+/* How to make one of the powers this player has met: pieces, an arrow, what comes out. */
+#fold .fold-name{font:900 clamp(34px,10.5vw,54px)/1 Grandstander,ui-rounded,system-ui,sans-serif;text-wrap:balance}
+.fold-how{display:flex;align-items:center;gap:20px;margin:22px 0 26px}
+.fold-how svg{display:block;overflow:visible}
+.fold-how .fold-grid{display:grid;gap:5px}
+.fold-grid b{width:var(--c);height:var(--c);border-radius:7px;background:#ffffff17}[data-theme=light] .fold-grid b{background:#2e1d2f1f}.fold-grid b:empty{visibility:hidden}
+#fold:has(.fold-how>*) .fold-pip,#fold.stuck :is(.fold-name,.fold-how),.fold-how:empty,.fold-name:empty{display:none}
+@media(max-width:360px){.fold-how{gap:10px}.fold-how>svg{width:72px;height:72px}.fold-how>svg:nth-of-type(1){width:28px}}
+@media(max-height:480px){.fold-how{margin:6px 0 10px}}
 /* Flaps of paper, each on a layer of its own. They turn over the line they are folded on and keep moving while the game is being read. */
 .fold-pip{position:relative;width:200px;height:182px}
 .fold-pip i{position:absolute;inset:0}
@@ -35,32 +44,51 @@ html:not([data-calm]) .fold-pip .f-cheek{animation-name:f-cheek}html:not([data-c
 @keyframes f-face{0%,50%{transform:scale(0)}56%{transform:scale(1.15)}60%,70%{transform:scale(1)}72%{transform:scaleY(.1)}74%,85%{transform:scale(1)}92%,100%{transform:scale(0)}}
 </style>
 </head>
-<body><div id="fold" data-files="265" role="status">
+<body><div id="fold" data-files="275" role="status">
 <div class="fold-pip" aria-hidden="true"><i class="f-l"><i style="background:#e5532d;clip-path:polygon(36px 80px,42px 12px,92px 80px)"></i><i style="background:#5b2230;clip-path:polygon(47px 74px,50px 34px,76px 74px)"></i></i><i class="f-r"><i style="background:#c9431f;clip-path:polygon(164px 80px,158px 12px,108px 80px)"></i><i style="background:#5b2230;clip-path:polygon(153px 74px,150px 34px,124px 74px)"></i></i><i style="background:#f0703a;clip-path:polygon(36px 80px,164px 80px,100px 176px)"></i><i style="background:#e5532d;clip-path:polygon(100px 80px,164px 80px,100px 176px)"></i><i class="f-top"><i style="background:#ffb15e;clip-path:polygon(36px 80px,164px 80px,100px 30px)"></i></i><i class="f-cheek"><i style="background:#fff6e2;clip-path:polygon(36px 80px,100px 176px,88px 124px)"></i><i style="background:#ecd9b0;clip-path:polygon(164px 80px,100px 176px,112px 124px)"></i></i><i style="background:#7a2338;clip-path:polygon(88px 158px,112px 158px,100px 176px)"></i><i class="f-face" style="background:radial-gradient(circle at 77px 100px,#2e1d2f 7px,#0000 7.6px),radial-gradient(circle at 123px 100px,#2e1d2f 7px,#0000 7.6px)"></i></div>
+<p class="fold-name"></p><div class="fold-how"></div>
 <p class="fold-say">Folding the office open</p><div class="fold-bar" aria-hidden="true"><i></i></div><p class="fold-why"></p><button type="button">Try again</button></div>
 <script id="foldScript">
 // The bar counts the files of the game that have really arrived, and looks only while it can be seen. Nothing here waits, and app.mjs takes the screen away.
 (()=>{
  const fold=document.getElementById('fold'),bar=fold.querySelector('.fold-bar i'),all=+fold.dataset.files||1,$=c=>fold.querySelector('.fold-'+c);
  let n=0,last=0,clock;performance.setResourceTimingBufferSize?.(900);
+ // name | the pieces, row by row | color and corners of each facet. age-test.mjs plays every pattern in the real engine.
+ const HOW={
+  row:'Paper Rocket|1111|#c62a26 6,50 22,20 42,36 42,64 22,80|#f28a1e 24,34 72,34 72,66 24,66|#ffc531 38,34 49,34 43,66 32,66|#ffc531 58,34 69,34 63,66 52,66|#e5433f 72,20 99,50 72,50|#9f1f2f 72,50 99,50 72,80',
+  plane:'Paper Airplane|11/11|#ecd9b0 97,6 38,58 74,86|#1fa39a 97,6 38,58 42,92 52,68|#fff6e2 97,6 3,42 38,58',
+  bomb:'Paper Popper|111/010/010|#8c4bd6 14,12 86,12 76,34 24,34|#ffc531 24,34 76,34 71,50 76,68 24,68 29,50|#f28a1e 37,34 48,34 46,50 48,68 37,68 40,50|#f28a1e 62,34 72,34 68,50 72,68 62,68 60,50|#d8343c 24,68 76,68 86,90 14,90',
+  prism:'Confetti Bomb|11111|#ffc531 50,50 50,4 83,17|#8c4bd6 50,50 83,17 96,50|#3fb56b 50,50 96,50 83,83|#f28a1e 50,50 83,83 50,96|#d8343c 50,50 50,96 17,83|#1fa39a 50,50 17,83 4,50|#3d8fe0 50,50 4,50 17,17|#ff7cc0 50,50 17,17 50,4',
+  kite:'Cutting Kite|111/010/010/010|#ff7cc0 50,3 50,40 15,40|#1fa39a 50,3 85,40 50,40|#8c4bd6 15,40 50,40 50,84|#ffc531 50,40 85,40 50,84|#d8343c 50,84 36,98 64,98',
+  stamp:'Rubber Stamp|1111/1100|#c62a26 36,5 64,5 71,26 59,50 41,50 29,26|#e5635a 36,5 50,5 50,50 41,50 29,26|#f28a1e 20,50 80,50 93,73 7,73|#5b2f63 7,73 93,73 93,88 7,88',
+  fan:'Paper Fan|110/111|#8c4bd6 50,92 3,46 17,21|#ff7cc0 50,92 17,21 38,8|#ffc531 50,92 38,8 62,8|#f28a1e 50,92 62,8 83,21|#d8343c 50,92 83,21 97,46',
+  crane:'Origami Crane|11111/00100/00100|#e5433f 3,30 25,14 31,30|#ffd9cf 25,14 35,22 48,62 33,60|#f6b2a4 42,58 62,3 72,56|#e5635a 62,52 97,16 80,66|#fff6e2 33,60 72,52 94,66 50,95'
+ },DROP='#58b9f5 50,3 50,97 27,86 16,57|#2483d6 50,3 84,57 73,86 50,97';
+ const draw=(facets,size)=>'<svg width="'+size+'" height="'+size+'" viewBox="0 0 100 100" aria-hidden="true">'+facets.map(f=>{const i=f.indexOf(' ');return '<path fill="'+f.slice(0,i)+'" d="M'+f.slice(i+1)+'z"/>'}).join('')+'</svg>';
+ const how=()=>{
+  const met=Object.keys(HOW).filter(k=>globalThis.foldMet?.[k]);if(!met.length)return; // Nobody has met a power yet: Pip folds himself.
+  const [name,rows,...facets]=HOW[met[Math.random()*met.length|0]].split('|'),grid=rows.split('/');
+  $('name').textContent=name;$('say').textContent='Loading';
+  $('how').innerHTML='<div class="fold-grid" style="--c:min(40px,calc((100vw - '+(innerWidth<361?158:218)+'px)/'+grid[0].length+'));grid-template-columns:repeat('+grid[0].length+',auto)">'+grid.join('').replace(/./g,x=>x==='1'?'<b>'+draw(DROP.split('|'),'100%')+'</b>':'<b></b>')+'</div>'+draw(['currentColor 4,38 54,38 54,16 96,50 54,84 54,62 4,62'],38)+draw(facets,92);
+ };
  const look=()=>{
   if(!fold.isConnected)return stop();
   const now=performance.getEntriesByType('resource').filter(e=>/\.(?:mjs|css)(?:\?|$)/.test(e.name)).length;
   if(now>n){n=now;last=performance.now();fold.classList.remove('slow');bar.style.transform='scaleX('+Math.min(1,n/all)+')'}
   // Nothing new for twelve seconds: say so. It goes on by itself if the line comes back.
-  else if(performance.now()-last>12000)say('Folding the office open','This is slow. The connection may be weak. Your save is safe.','slow')
+  else if(performance.now()-last>12000)say('This is slow','The connection may be weak. Your save is safe.','slow')
  };
- const show=()=>{if(fold.isConnected){fold.classList.add('up');look();clock=setInterval(look,400)}},timer=setTimeout(show,300),stop=()=>{clearInterval(clock);clearTimeout(timer)};
+ const show=()=>{if(fold.isConnected){try{how()}catch{}fold.classList.add('up');look();clock=setInterval(look,400)}},timer=setTimeout(show,300),stop=()=>{clearInterval(clock);clearTimeout(timer)};
  const say=(title,text,how)=>{$('say').textContent=title;$('why').textContent=text;fold.classList.add('up',how)};
  fold.querySelector('button').onclick=()=>{try{sessionStorage.removeItem('domt-mended')}catch{}location.reload()};
  globalThis.foldFailed=()=>{if(fold.isConnected){stop();say('The office did not open','Some of the game has not arrived. Your save is safe. Check the connection and try again.','stuck')}};
 })();
 </script>
-<script type="importmap">{"imports":{"./age-door.mjs":"./age-door.mjs?v=a02bd24f02","./age-ui.mjs":"./age-ui.mjs?v=a02bd24f02","./age.mjs":"./age.mjs?v=a02bd24f02","./album.mjs":"./album.mjs?v=a02bd24f02","./arrivals.mjs":"./arrivals.mjs?v=a02bd24f02","./art.mjs":"./art.mjs?v=a02bd24f02","./audio.mjs":"./audio.mjs?v=a02bd24f02","./badge-titles.mjs":"./badge-titles.mjs?v=a02bd24f02","./ball.mjs":"./ball.mjs?v=a02bd24f02","./band.mjs":"./band.mjs?v=a02bd24f02","./benefits-ui.mjs":"./benefits-ui.mjs?v=a02bd24f02","./benefits.mjs":"./benefits.mjs?v=a02bd24f02","./bigsound.mjs":"./bigsound.mjs?v=a02bd24f02","./births.mjs":"./births.mjs?v=a02bd24f02","./bonus-early.mjs":"./bonus-early.mjs?v=a02bd24f02","./bonus.mjs":"./bonus.mjs?v=a02bd24f02","./book.mjs":"./book.mjs?v=a02bd24f02","./bookmark.mjs":"./bookmark.mjs?v=a02bd24f02","./boss-aim.mjs":"./boss-aim.mjs?v=a02bd24f02","./boss-art.mjs":"./boss-art.mjs?v=a02bd24f02","./boss-fall.mjs":"./boss-fall.mjs?v=a02bd24f02","./boss-hit.mjs":"./boss-hit.mjs?v=a02bd24f02","./boss-marks.mjs":"./boss-marks.mjs?v=a02bd24f02","./boss-order.mjs":"./boss-order.mjs?v=a02bd24f02","./boss-sheets.mjs":"./boss-sheets.mjs?v=a02bd24f02","./boss-talk.mjs":"./boss-talk.mjs?v=a02bd24f02","./bring-ui.mjs":"./bring-ui.mjs?v=a02bd24f02","./bring.mjs":"./bring.mjs?v=a02bd24f02","./call.mjs":"./call.mjs?v=a02bd24f02","./caseladder.mjs":"./caseladder.mjs?v=a02bd24f02","./caseshape.mjs":"./caseshape.mjs?v=a02bd24f02","./caseweek-story.mjs":"./caseweek-story.mjs?v=a02bd24f02","./caseweek-ui.mjs":"./caseweek-ui.mjs?v=a02bd24f02","./caseweek.mjs":"./caseweek.mjs?v=a02bd24f02","./cashart.mjs":"./cashart.mjs?v=a02bd24f02","./catalog.mjs":"./catalog.mjs?v=a02bd24f02","./clockart.mjs":"./clockart.mjs?v=a02bd24f02","./cloud.mjs":"./cloud.mjs?v=a02bd24f02","./cocoa-ui.mjs":"./cocoa-ui.mjs?v=a02bd24f02","./cocoa.mjs":"./cocoa.mjs?v=a02bd24f02","./coins.mjs":"./coins.mjs?v=a02bd24f02","./collect.mjs":"./collect.mjs?v=a02bd24f02","./counter.mjs":"./counter.mjs?v=a02bd24f02","./crew-ui.mjs":"./crew-ui.mjs?v=a02bd24f02","./crew.mjs":"./crew.mjs?v=a02bd24f02","./curriculum.mjs":"./curriculum.mjs?v=a02bd24f02","./cutouts.mjs":"./cutouts.mjs?v=a02bd24f02","./daygoals-ui.mjs":"./daygoals-ui.mjs?v=a02bd24f02","./daygoals.mjs":"./daygoals.mjs?v=a02bd24f02","./desk-note.mjs":"./desk-note.mjs?v=a02bd24f02","./desk.mjs":"./desk.mjs?v=a02bd24f02","./door-lines.mjs":"./door-lines.mjs?v=a02bd24f02","./drills.mjs":"./drills.mjs?v=a02bd24f02","./effects.mjs":"./effects.mjs?v=a02bd24f02","./endless-budgets.mjs":"./endless-budgets.mjs?v=a02bd24f02","./engine.mjs":"./engine.mjs?v=a02bd24f02","./events-ui.mjs":"./events-ui.mjs?v=a02bd24f02","./events.mjs":"./events.mjs?v=a02bd24f02","./fall.mjs":"./fall.mjs?v=a02bd24f02","./fasteners.mjs":"./fasteners.mjs?v=a02bd24f02","./fit.mjs":"./fit.mjs?v=a02bd24f02","./fitout.mjs":"./fitout.mjs?v=a02bd24f02","./flat.mjs":"./flat.mjs?v=a02bd24f02","./floors.mjs":"./floors.mjs?v=a02bd24f02","./fold-art.mjs":"./fold-art.mjs?v=a02bd24f02","./folds.mjs":"./folds.mjs?v=a02bd24f02","./folio.mjs":"./folio.mjs?v=a02bd24f02","./fun-budgets.mjs":"./fun-budgets.mjs?v=a02bd24f02","./fun-file.mjs":"./fun-file.mjs?v=a02bd24f02","./futures.mjs":"./futures.mjs?v=a02bd24f02","./game-peel.mjs":"./game-peel.mjs?v=a02bd24f02","./game-plane.mjs":"./game-plane.mjs?v=a02bd24f02","./game-stamp.mjs":"./game-stamp.mjs?v=a02bd24f02","./gems.mjs":"./gems.mjs?v=a02bd24f02","./glum.mjs":"./glum.mjs?v=a02bd24f02","./guide.mjs":"./guide.mjs?v=a02bd24f02","./helpers.mjs":"./helpers.mjs?v=a02bd24f02","./home.mjs":"./home.mjs?v=a02bd24f02","./hq-door.mjs":"./hq-door.mjs?v=a02bd24f02","./hq.mjs":"./hq.mjs?v=a02bd24f02","./impact.mjs":"./impact.mjs?v=a02bd24f02","./install.mjs":"./install.mjs?v=a02bd24f02","./intros.mjs":"./intros.mjs?v=a02bd24f02","./keepsakes.mjs":"./keepsakes.mjs?v=a02bd24f02","./labels.mjs":"./labels.mjs?v=a02bd24f02","./ladder.mjs":"./ladder.mjs?v=a02bd24f02","./last-stamp.mjs":"./last-stamp.mjs?v=a02bd24f02","./later.mjs":"./later.mjs?v=a02bd24f02","./level-catalog.mjs":"./level-catalog.mjs?v=a02bd24f02","./level-numbers.mjs":"./level-numbers.mjs?v=a02bd24f02","./level-sheets.mjs":"./level-sheets.mjs?v=a02bd24f02","./lights.mjs":"./lights.mjs?v=a02bd24f02","./long-file.mjs":"./long-file.mjs?v=a02bd24f02","./looks.mjs":"./looks.mjs?v=a02bd24f02","./loss-tip.mjs":"./loss-tip.mjs?v=a02bd24f02","./lostart.mjs":"./lostart.mjs?v=a02bd24f02","./mail-scenes.mjs":"./mail-scenes.mjs?v=a02bd24f02","./mailroom.mjs":"./mailroom.mjs?v=a02bd24f02","./map-art.mjs":"./map-art.mjs?v=a02bd24f02","./map-pages.mjs":"./map-pages.mjs?v=a02bd24f02","./map-view.mjs":"./map-view.mjs?v=a02bd24f02","./map.mjs":"./map.mjs?v=a02bd24f02","./marks.mjs":"./marks.mjs?v=a02bd24f02","./materials-a.mjs":"./materials-a.mjs?v=a02bd24f02","./materials-b.mjs":"./materials-b.mjs?v=a02bd24f02","./materials.mjs":"./materials.mjs?v=a02bd24f02","./medals.mjs":"./medals.mjs?v=a02bd24f02","./mill-scenes.mjs":"./mill-scenes.mjs?v=a02bd24f02","./millroom.mjs":"./millroom.mjs?v=a02bd24f02","./minigames.mjs":"./minigames.mjs?v=a02bd24f02","./monthly.mjs":"./monthly.mjs?v=a02bd24f02","./next-line.mjs":"./next-line.mjs?v=a02bd24f02","./nighttrain.mjs":"./nighttrain.mjs?v=a02bd24f02","./notice.mjs":"./notice.mjs?v=a02bd24f02","./objectives.mjs":"./objectives.mjs?v=a02bd24f02","./office.mjs":"./office.mjs?v=a02bd24f02","./online.mjs":"./online.mjs?v=a02bd24f02","./opening-bonus.mjs":"./opening-bonus.mjs?v=a02bd24f02","./opening-win.mjs":"./opening-win.mjs?v=a02bd24f02","./orders.mjs":"./orders.mjs?v=a02bd24f02","./outline.mjs":"./outline.mjs?v=a02bd24f02","./overtime.mjs":"./overtime.mjs?v=a02bd24f02","./pages.mjs":"./pages.mjs?v=a02bd24f02","./paper-life.mjs":"./paper-life.mjs?v=a02bd24f02","./parcels.mjs":"./parcels.mjs?v=a02bd24f02","./pass-link.mjs":"./pass-link.mjs?v=a02bd24f02","./pass.mjs":"./pass.mjs?v=a02bd24f02","./payday.mjs":"./payday.mjs?v=a02bd24f02","./payoff-sounds.mjs":"./payoff-sounds.mjs?v=a02bd24f02","./payoff.mjs":"./payoff.mjs?v=a02bd24f02","./pet-art.mjs":"./pet-art.mjs?v=a02bd24f02","./pet-sheets.mjs":"./pet-sheets.mjs?v=a02bd24f02","./pet-story.mjs":"./pet-story.mjs?v=a02bd24f02","./pets-ui.mjs":"./pets-ui.mjs?v=a02bd24f02","./pets.mjs":"./pets.mjs?v=a02bd24f02","./pictures.mjs":"./pictures.mjs?v=a02bd24f02","./piece-sheet.mjs":"./piece-sheet.mjs?v=a02bd24f02","./pieces.mjs":"./pieces.mjs?v=a02bd24f02","./pins.mjs":"./pins.mjs?v=a02bd24f02","./places.mjs":"./places.mjs?v=a02bd24f02","./points.mjs":"./points.mjs?v=a02bd24f02","./portable.mjs":"./portable.mjs?v=a02bd24f02","./press-scenes.mjs":"./press-scenes.mjs?v=a02bd24f02","./pressroom.mjs":"./pressroom.mjs?v=a02bd24f02","./progress.mjs":"./progress.mjs?v=a02bd24f02","./punch.mjs":"./punch.mjs?v=a02bd24f02","./purse-guard.mjs":"./purse-guard.mjs?v=a02bd24f02","./ranks.mjs":"./ranks.mjs?v=a02bd24f02","./react.mjs":"./react.mjs?v=a02bd24f02","./recap.mjs":"./recap.mjs?v=a02bd24f02","./recolour.mjs":"./recolour.mjs?v=a02bd24f02","./records.mjs":"./records.mjs?v=a02bd24f02","./redline-story.mjs":"./redline-story.mjs?v=a02bd24f02","./refusal.mjs":"./refusal.mjs?v=a02bd24f02","./repairs.mjs":"./repairs.mjs?v=a02bd24f02","./retired.mjs":"./retired.mjs?v=a02bd24f02","./reunion.mjs":"./reunion.mjs?v=a02bd24f02","./rival.mjs":"./rival.mjs?v=a02bd24f02","./roadmap.mjs":"./roadmap.mjs?v=a02bd24f02","./rocket-spots.mjs":"./rocket-spots.mjs?v=a02bd24f02","./rooms.mjs":"./rooms.mjs?v=a02bd24f02","./rulebook.mjs":"./rulebook.mjs?v=a02bd24f02","./safekeep.mjs":"./safekeep.mjs?v=a02bd24f02","./scenes.mjs":"./scenes.mjs?v=a02bd24f02","./schedule.mjs":"./schedule.mjs?v=a02bd24f02","./season-art.mjs":"./season-art.mjs?v=a02bd24f02","./season-data.mjs":"./season-data.mjs?v=a02bd24f02","./season-ui.mjs":"./season-ui.mjs?v=a02bd24f02","./seasons.mjs":"./seasons.mjs?v=a02bd24f02","./sheets.mjs":"./sheets.mjs?v=a02bd24f02","./shifts.mjs":"./shifts.mjs?v=a02bd24f02","./shopfront.mjs":"./shopfront.mjs?v=a02bd24f02","./side-stage.mjs":"./side-stage.mjs?v=a02bd24f02","./skill-open.mjs":"./skill-open.mjs?v=a02bd24f02","./sound-picker.mjs":"./sound-picker.mjs?v=a02bd24f02","./soundpacks.mjs":"./soundpacks.mjs?v=a02bd24f02","./spare-show.mjs":"./spare-show.mjs?v=a02bd24f02","./spend.mjs":"./spend.mjs?v=a02bd24f02","./staffbenefits.mjs":"./staffbenefits.mjs?v=a02bd24f02","./staffroom.mjs":"./staffroom.mjs?v=a02bd24f02","./stamps.mjs":"./stamps.mjs?v=a02bd24f02","./stops.mjs":"./stops.mjs?v=a02bd24f02","./story-art.mjs":"./story-art.mjs?v=a02bd24f02","./synth.mjs":"./synth.mjs?v=a02bd24f02","./tags.mjs":"./tags.mjs?v=a02bd24f02","./tally.mjs":"./tally.mjs?v=a02bd24f02","./teasers.mjs":"./teasers.mjs?v=a02bd24f02","./telling.mjs":"./telling.mjs?v=a02bd24f02","./testroom.mjs":"./testroom.mjs?v=a02bd24f02","./theater.mjs":"./theater.mjs?v=a02bd24f02","./toasts.mjs":"./toasts.mjs?v=a02bd24f02","./today-card.mjs":"./today-card.mjs?v=a02bd24f02","./today-file.mjs":"./today-file.mjs?v=a02bd24f02","./today-page.mjs":"./today-page.mjs?v=a02bd24f02","./today-sheets.mjs":"./today-sheets.mjs?v=a02bd24f02","./today-table.mjs":"./today-table.mjs?v=a02bd24f02","./tough.mjs":"./tough.mjs?v=a02bd24f02","./train-cast.mjs":"./train-cast.mjs?v=a02bd24f02","./train-scenes.mjs":"./train-scenes.mjs?v=a02bd24f02","./training.mjs":"./training.mjs?v=a02bd24f02","./transfer.mjs":"./transfer.mjs?v=a02bd24f02","./treasures.mjs":"./treasures.mjs?v=a02bd24f02","./volume-index.mjs":"./volume-index.mjs?v=a02bd24f02","./volumes.mjs":"./volumes.mjs?v=a02bd24f02","./waiting.mjs":"./waiting.mjs?v=a02bd24f02","./wares.mjs":"./wares.mjs?v=a02bd24f02","./weekend.mjs":"./weekend.mjs?v=a02bd24f02","./win-row.mjs":"./win-row.mjs?v=a02bd24f02","./world.mjs":"./world.mjs?v=a02bd24f02"}}</script>
-<link rel="modulepreload" href="app.mjs?v=a02bd24f02"><link rel="modulepreload" href="pass-link.mjs?v=a02bd24f02"><link rel="modulepreload" href="today-table.mjs?v=a02bd24f02"><link rel="modulepreload" href="today-sheets.mjs?v=a02bd24f02"><link rel="modulepreload" href="level-catalog.mjs?v=a02bd24f02"><link rel="modulepreload" href="fasteners.mjs?v=a02bd24f02"><link rel="modulepreload" href="pet-art.mjs?v=a02bd24f02"><link rel="modulepreload" href="boss-order.mjs?v=a02bd24f02"><link rel="modulepreload" href="medals.mjs?v=a02bd24f02"><link rel="modulepreload" href="stamps.mjs?v=a02bd24f02"><link rel="modulepreload" href="badge-titles.mjs?v=a02bd24f02"><link rel="modulepreload" href="monthly.mjs?v=a02bd24f02"><link rel="modulepreload" href="clockart.mjs?v=a02bd24f02"><link rel="modulepreload" href="game-stamp.mjs?v=a02bd24f02"><link rel="modulepreload" href="game-plane.mjs?v=a02bd24f02"><link rel="modulepreload" href="game-peel.mjs?v=a02bd24f02"><link rel="modulepreload" href="recolour.mjs?v=a02bd24f02"><link rel="modulepreload" href="pet-story.mjs?v=a02bd24f02"><link rel="modulepreload" href="caseladder.mjs?v=a02bd24f02"><link rel="modulepreload" href="outline.mjs?v=a02bd24f02"><link rel="modulepreload" href="map-art.mjs?v=a02bd24f02"><link rel="modulepreload" href="map-pages.mjs?v=a02bd24f02"><link rel="modulepreload" href="caseshape.mjs?v=a02bd24f02"><link rel="modulepreload" href="train-cast.mjs?v=a02bd24f02"><link rel="modulepreload" href="pins.mjs?v=a02bd24f02"><link rel="modulepreload" href="bonus-early.mjs?v=a02bd24f02"><link rel="modulepreload" href="next-line.mjs?v=a02bd24f02"><link rel="modulepreload" href="soundpacks.mjs?v=a02bd24f02"><link rel="modulepreload" href="teasers.mjs?v=a02bd24f02"><link rel="modulepreload" href="rocket-spots.mjs?v=a02bd24f02"><link rel="modulepreload" href="lostart.mjs?v=a02bd24f02"><link rel="modulepreload" href="season-data.mjs?v=a02bd24f02"><link rel="modulepreload" href="keepsakes.mjs?v=a02bd24f02"><link rel="modulepreload" href="season-art.mjs?v=a02bd24f02"><link rel="modulepreload" href="volume-index.mjs?v=a02bd24f02"><link rel="modulepreload" href="arrivals.mjs?v=a02bd24f02"><link rel="modulepreload" href="scenes.mjs?v=a02bd24f02"><link rel="modulepreload" href="boss-aim.mjs?v=a02bd24f02"><link rel="modulepreload" href="level-sheets.mjs?v=a02bd24f02"><link rel="modulepreload" href="materials.mjs?v=a02bd24f02"><link rel="modulepreload" href="band.mjs?v=a02bd24f02"><link rel="modulepreload" href="lights.mjs?v=a02bd24f02"><link rel="modulepreload" href="pictures.mjs?v=a02bd24f02"><link rel="modulepreload" href="flat.mjs?v=a02bd24f02"><link rel="modulepreload" href="caseweek-story.mjs?v=a02bd24f02"><link rel="modulepreload" href="boss-sheets.mjs?v=a02bd24f02"><link rel="modulepreload" href="synth.mjs?v=a02bd24f02"><link rel="modulepreload" href="bigsound.mjs?v=a02bd24f02"><link rel="modulepreload" href="long-file.mjs?v=a02bd24f02"><link rel="modulepreload" href="fun-file.mjs?v=a02bd24f02"><link rel="modulepreload" href="pet-sheets.mjs?v=a02bd24f02"><link rel="modulepreload" href="story-art.mjs?v=a02bd24f02"><link rel="modulepreload" href="door-lines.mjs?v=a02bd24f02"><link rel="modulepreload" href="materials-a.mjs?v=a02bd24f02"><link rel="modulepreload" href="materials-b.mjs?v=a02bd24f02">
+<script type="importmap">{"imports":{"./age-door.mjs":"./age-door.mjs?v=7c535e2821","./age-ui.mjs":"./age-ui.mjs?v=7c535e2821","./age.mjs":"./age.mjs?v=7c535e2821","./album.mjs":"./album.mjs?v=7c535e2821","./arrivals.mjs":"./arrivals.mjs?v=7c535e2821","./art.mjs":"./art.mjs?v=7c535e2821","./audio.mjs":"./audio.mjs?v=7c535e2821","./badge-titles.mjs":"./badge-titles.mjs?v=7c535e2821","./ball.mjs":"./ball.mjs?v=7c535e2821","./band.mjs":"./band.mjs?v=7c535e2821","./benefits-boards.mjs":"./benefits-boards.mjs?v=7c535e2821","./benefits-ui.mjs":"./benefits-ui.mjs?v=7c535e2821","./benefits.mjs":"./benefits.mjs?v=7c535e2821","./big-bosses.mjs":"./big-bosses.mjs?v=7c535e2821","./bigsound.mjs":"./bigsound.mjs?v=7c535e2821","./births.mjs":"./births.mjs?v=7c535e2821","./bonus-early.mjs":"./bonus-early.mjs?v=7c535e2821","./bonus.mjs":"./bonus.mjs?v=7c535e2821","./book.mjs":"./book.mjs?v=7c535e2821","./bookmark.mjs":"./bookmark.mjs?v=7c535e2821","./boss-aim.mjs":"./boss-aim.mjs?v=7c535e2821","./boss-art.mjs":"./boss-art.mjs?v=7c535e2821","./boss-fall.mjs":"./boss-fall.mjs?v=7c535e2821","./boss-hit.mjs":"./boss-hit.mjs?v=7c535e2821","./boss-marks.mjs":"./boss-marks.mjs?v=7c535e2821","./boss-order.mjs":"./boss-order.mjs?v=7c535e2821","./boss-sheets.mjs":"./boss-sheets.mjs?v=7c535e2821","./boss-talk.mjs":"./boss-talk.mjs?v=7c535e2821","./bring-ui.mjs":"./bring-ui.mjs?v=7c535e2821","./bring.mjs":"./bring.mjs?v=7c535e2821","./call.mjs":"./call.mjs?v=7c535e2821","./caseladder.mjs":"./caseladder.mjs?v=7c535e2821","./caseshape.mjs":"./caseshape.mjs?v=7c535e2821","./caseweek-story.mjs":"./caseweek-story.mjs?v=7c535e2821","./caseweek-ui.mjs":"./caseweek-ui.mjs?v=7c535e2821","./caseweek.mjs":"./caseweek.mjs?v=7c535e2821","./cashart.mjs":"./cashart.mjs?v=7c535e2821","./catalog.mjs":"./catalog.mjs?v=7c535e2821","./clockart.mjs":"./clockart.mjs?v=7c535e2821","./cloud.mjs":"./cloud.mjs?v=7c535e2821","./cocoa-ui.mjs":"./cocoa-ui.mjs?v=7c535e2821","./cocoa.mjs":"./cocoa.mjs?v=7c535e2821","./coins.mjs":"./coins.mjs?v=7c535e2821","./collect.mjs":"./collect.mjs?v=7c535e2821","./counter.mjs":"./counter.mjs?v=7c535e2821","./crew-ui.mjs":"./crew-ui.mjs?v=7c535e2821","./crew.mjs":"./crew.mjs?v=7c535e2821","./curriculum.mjs":"./curriculum.mjs?v=7c535e2821","./cutouts.mjs":"./cutouts.mjs?v=7c535e2821","./daygoals-ui.mjs":"./daygoals-ui.mjs?v=7c535e2821","./daygoals.mjs":"./daygoals.mjs?v=7c535e2821","./desk-note.mjs":"./desk-note.mjs?v=7c535e2821","./desk.mjs":"./desk.mjs?v=7c535e2821","./door-lines.mjs":"./door-lines.mjs?v=7c535e2821","./drills.mjs":"./drills.mjs?v=7c535e2821","./effects.mjs":"./effects.mjs?v=7c535e2821","./endless-budgets.mjs":"./endless-budgets.mjs?v=7c535e2821","./engine.mjs":"./engine.mjs?v=7c535e2821","./events-ui.mjs":"./events-ui.mjs?v=7c535e2821","./events.mjs":"./events.mjs?v=7c535e2821","./fall.mjs":"./fall.mjs?v=7c535e2821","./fasteners.mjs":"./fasteners.mjs?v=7c535e2821","./fit.mjs":"./fit.mjs?v=7c535e2821","./fitout.mjs":"./fitout.mjs?v=7c535e2821","./flat.mjs":"./flat.mjs?v=7c535e2821","./floors.mjs":"./floors.mjs?v=7c535e2821","./fold-art.mjs":"./fold-art.mjs?v=7c535e2821","./folds.mjs":"./folds.mjs?v=7c535e2821","./folio.mjs":"./folio.mjs?v=7c535e2821","./fun-budgets.mjs":"./fun-budgets.mjs?v=7c535e2821","./fun-file.mjs":"./fun-file.mjs?v=7c535e2821","./futures.mjs":"./futures.mjs?v=7c535e2821","./game-peel.mjs":"./game-peel.mjs?v=7c535e2821","./game-plane.mjs":"./game-plane.mjs?v=7c535e2821","./game-stamp.mjs":"./game-stamp.mjs?v=7c535e2821","./gate.mjs":"./gate.mjs?v=7c535e2821","./gems.mjs":"./gems.mjs?v=7c535e2821","./glum.mjs":"./glum.mjs?v=7c535e2821","./guide.mjs":"./guide.mjs?v=7c535e2821","./helpers.mjs":"./helpers.mjs?v=7c535e2821","./home.mjs":"./home.mjs?v=7c535e2821","./hq-door.mjs":"./hq-door.mjs?v=7c535e2821","./hq.mjs":"./hq.mjs?v=7c535e2821","./impact.mjs":"./impact.mjs?v=7c535e2821","./install.mjs":"./install.mjs?v=7c535e2821","./intros.mjs":"./intros.mjs?v=7c535e2821","./keepsakes.mjs":"./keepsakes.mjs?v=7c535e2821","./labels.mjs":"./labels.mjs?v=7c535e2821","./ladder.mjs":"./ladder.mjs?v=7c535e2821","./last-stamp.mjs":"./last-stamp.mjs?v=7c535e2821","./later-scenes.mjs":"./later-scenes.mjs?v=7c535e2821","./later.mjs":"./later.mjs?v=7c535e2821","./level-catalog.mjs":"./level-catalog.mjs?v=7c535e2821","./level-numbers.mjs":"./level-numbers.mjs?v=7c535e2821","./level-sheets.mjs":"./level-sheets.mjs?v=7c535e2821","./lights.mjs":"./lights.mjs?v=7c535e2821","./long-file.mjs":"./long-file.mjs?v=7c535e2821","./looks.mjs":"./looks.mjs?v=7c535e2821","./loss-tip.mjs":"./loss-tip.mjs?v=7c535e2821","./lostart.mjs":"./lostart.mjs?v=7c535e2821","./mail-scenes.mjs":"./mail-scenes.mjs?v=7c535e2821","./mailroom.mjs":"./mailroom.mjs?v=7c535e2821","./map-art.mjs":"./map-art.mjs?v=7c535e2821","./map-pages.mjs":"./map-pages.mjs?v=7c535e2821","./map-view.mjs":"./map-view.mjs?v=7c535e2821","./map.mjs":"./map.mjs?v=7c535e2821","./marks.mjs":"./marks.mjs?v=7c535e2821","./materials-a.mjs":"./materials-a.mjs?v=7c535e2821","./materials-b.mjs":"./materials-b.mjs?v=7c535e2821","./materials.mjs":"./materials.mjs?v=7c535e2821","./medals.mjs":"./medals.mjs?v=7c535e2821","./mill-scenes.mjs":"./mill-scenes.mjs?v=7c535e2821","./millroom.mjs":"./millroom.mjs?v=7c535e2821","./minigames.mjs":"./minigames.mjs?v=7c535e2821","./monthly.mjs":"./monthly.mjs?v=7c535e2821","./next-line.mjs":"./next-line.mjs?v=7c535e2821","./nighttrain.mjs":"./nighttrain.mjs?v=7c535e2821","./notice.mjs":"./notice.mjs?v=7c535e2821","./numbers.mjs":"./numbers.mjs?v=7c535e2821","./objectives.mjs":"./objectives.mjs?v=7c535e2821","./office.mjs":"./office.mjs?v=7c535e2821","./online.mjs":"./online.mjs?v=7c535e2821","./opening-bonus.mjs":"./opening-bonus.mjs?v=7c535e2821","./opening-win.mjs":"./opening-win.mjs?v=7c535e2821","./orders.mjs":"./orders.mjs?v=7c535e2821","./outline.mjs":"./outline.mjs?v=7c535e2821","./overtime.mjs":"./overtime.mjs?v=7c535e2821","./pages.mjs":"./pages.mjs?v=7c535e2821","./paper-life.mjs":"./paper-life.mjs?v=7c535e2821","./parcels.mjs":"./parcels.mjs?v=7c535e2821","./pass-link.mjs":"./pass-link.mjs?v=7c535e2821","./pass.mjs":"./pass.mjs?v=7c535e2821","./payday.mjs":"./payday.mjs?v=7c535e2821","./payoff-sounds.mjs":"./payoff-sounds.mjs?v=7c535e2821","./payoff.mjs":"./payoff.mjs?v=7c535e2821","./pet-art.mjs":"./pet-art.mjs?v=7c535e2821","./pet-sheets.mjs":"./pet-sheets.mjs?v=7c535e2821","./pet-story.mjs":"./pet-story.mjs?v=7c535e2821","./pets-ui.mjs":"./pets-ui.mjs?v=7c535e2821","./pets.mjs":"./pets.mjs?v=7c535e2821","./pictures.mjs":"./pictures.mjs?v=7c535e2821","./piece-sheet.mjs":"./piece-sheet.mjs?v=7c535e2821","./pieces.mjs":"./pieces.mjs?v=7c535e2821","./pins.mjs":"./pins.mjs?v=7c535e2821","./places.mjs":"./places.mjs?v=7c535e2821","./points.mjs":"./points.mjs?v=7c535e2821","./portable.mjs":"./portable.mjs?v=7c535e2821","./press-scenes.mjs":"./press-scenes.mjs?v=7c535e2821","./pressroom.mjs":"./pressroom.mjs?v=7c535e2821","./progress.mjs":"./progress.mjs?v=7c535e2821","./punch.mjs":"./punch.mjs?v=7c535e2821","./purse-guard.mjs":"./purse-guard.mjs?v=7c535e2821","./ranks.mjs":"./ranks.mjs?v=7c535e2821","./react.mjs":"./react.mjs?v=7c535e2821","./recap.mjs":"./recap.mjs?v=7c535e2821","./recolour.mjs":"./recolour.mjs?v=7c535e2821","./records.mjs":"./records.mjs?v=7c535e2821","./redline-story.mjs":"./redline-story.mjs?v=7c535e2821","./refusal.mjs":"./refusal.mjs?v=7c535e2821","./repairs.mjs":"./repairs.mjs?v=7c535e2821","./retired.mjs":"./retired.mjs?v=7c535e2821","./reunion.mjs":"./reunion.mjs?v=7c535e2821","./rival.mjs":"./rival.mjs?v=7c535e2821","./roadmap.mjs":"./roadmap.mjs?v=7c535e2821","./rocket-spots.mjs":"./rocket-spots.mjs?v=7c535e2821","./rooms.mjs":"./rooms.mjs?v=7c535e2821","./rulebook.mjs":"./rulebook.mjs?v=7c535e2821","./safekeep.mjs":"./safekeep.mjs?v=7c535e2821","./scene-rows.mjs":"./scene-rows.mjs?v=7c535e2821","./scenes.mjs":"./scenes.mjs?v=7c535e2821","./schedule.mjs":"./schedule.mjs?v=7c535e2821","./season-art.mjs":"./season-art.mjs?v=7c535e2821","./season-data.mjs":"./season-data.mjs?v=7c535e2821","./season-ui.mjs":"./season-ui.mjs?v=7c535e2821","./seasons.mjs":"./seasons.mjs?v=7c535e2821","./sheets.mjs":"./sheets.mjs?v=7c535e2821","./shelved.mjs":"./shelved.mjs?v=7c535e2821","./shifts.mjs":"./shifts.mjs?v=7c535e2821","./shopfront.mjs":"./shopfront.mjs?v=7c535e2821","./side-stage.mjs":"./side-stage.mjs?v=7c535e2821","./skill-open.mjs":"./skill-open.mjs?v=7c535e2821","./sound-picker.mjs":"./sound-picker.mjs?v=7c535e2821","./soundpacks.mjs":"./soundpacks.mjs?v=7c535e2821","./spare-coins.mjs":"./spare-coins.mjs?v=7c535e2821","./spare-show.mjs":"./spare-show.mjs?v=7c535e2821","./spend.mjs":"./spend.mjs?v=7c535e2821","./staffbenefits.mjs":"./staffbenefits.mjs?v=7c535e2821","./staffroom.mjs":"./staffroom.mjs?v=7c535e2821","./stamps.mjs":"./stamps.mjs?v=7c535e2821","./stops.mjs":"./stops.mjs?v=7c535e2821","./story-art.mjs":"./story-art.mjs?v=7c535e2821","./streak-show.mjs":"./streak-show.mjs?v=7c535e2821","./streak-ui.mjs":"./streak-ui.mjs?v=7c535e2821","./streak.mjs":"./streak.mjs?v=7c535e2821","./synth.mjs":"./synth.mjs?v=7c535e2821","./tags.mjs":"./tags.mjs?v=7c535e2821","./tally.mjs":"./tally.mjs?v=7c535e2821","./teasers.mjs":"./teasers.mjs?v=7c535e2821","./telling.mjs":"./telling.mjs?v=7c535e2821","./testroom.mjs":"./testroom.mjs?v=7c535e2821","./theater.mjs":"./theater.mjs?v=7c535e2821","./toasts.mjs":"./toasts.mjs?v=7c535e2821","./today-card.mjs":"./today-card.mjs?v=7c535e2821","./today-file.mjs":"./today-file.mjs?v=7c535e2821","./today-page.mjs":"./today-page.mjs?v=7c535e2821","./today-sheets.mjs":"./today-sheets.mjs?v=7c535e2821","./today-table.mjs":"./today-table.mjs?v=7c535e2821","./tough.mjs":"./tough.mjs?v=7c535e2821","./train-cast.mjs":"./train-cast.mjs?v=7c535e2821","./train-scenes.mjs":"./train-scenes.mjs?v=7c535e2821","./training.mjs":"./training.mjs?v=7c535e2821","./transfer.mjs":"./transfer.mjs?v=7c535e2821","./treasures.mjs":"./treasures.mjs?v=7c535e2821","./visit.mjs":"./visit.mjs?v=7c535e2821","./volume-index.mjs":"./volume-index.mjs?v=7c535e2821","./volumes.mjs":"./volumes.mjs?v=7c535e2821","./waiting.mjs":"./waiting.mjs?v=7c535e2821","./wares.mjs":"./wares.mjs?v=7c535e2821","./weekend.mjs":"./weekend.mjs?v=7c535e2821","./win-row.mjs":"./win-row.mjs?v=7c535e2821","./world.mjs":"./world.mjs?v=7c535e2821"}}</script>
+<link rel="modulepreload" href="app.mjs?v=7c535e2821"><link rel="modulepreload" href="pass-link.mjs?v=7c535e2821"><link rel="modulepreload" href="today-table.mjs?v=7c535e2821"><link rel="modulepreload" href="today-sheets.mjs?v=7c535e2821"><link rel="modulepreload" href="level-catalog.mjs?v=7c535e2821"><link rel="modulepreload" href="arrivals.mjs?v=7c535e2821"><link rel="modulepreload" href="fasteners.mjs?v=7c535e2821"><link rel="modulepreload" href="pet-art.mjs?v=7c535e2821"><link rel="modulepreload" href="medals.mjs?v=7c535e2821"><link rel="modulepreload" href="stamps.mjs?v=7c535e2821"><link rel="modulepreload" href="badge-titles.mjs?v=7c535e2821"><link rel="modulepreload" href="monthly.mjs?v=7c535e2821"><link rel="modulepreload" href="clockart.mjs?v=7c535e2821"><link rel="modulepreload" href="game-stamp.mjs?v=7c535e2821"><link rel="modulepreload" href="game-plane.mjs?v=7c535e2821"><link rel="modulepreload" href="game-peel.mjs?v=7c535e2821"><link rel="modulepreload" href="shelved.mjs?v=7c535e2821"><link rel="modulepreload" href="recolour.mjs?v=7c535e2821"><link rel="modulepreload" href="pet-story.mjs?v=7c535e2821"><link rel="modulepreload" href="caseladder.mjs?v=7c535e2821"><link rel="modulepreload" href="outline.mjs?v=7c535e2821"><link rel="modulepreload" href="map-art.mjs?v=7c535e2821"><link rel="modulepreload" href="map-pages.mjs?v=7c535e2821"><link rel="modulepreload" href="caseshape.mjs?v=7c535e2821"><link rel="modulepreload" href="train-cast.mjs?v=7c535e2821"><link rel="modulepreload" href="pins.mjs?v=7c535e2821"><link rel="modulepreload" href="bonus-early.mjs?v=7c535e2821"><link rel="modulepreload" href="next-line.mjs?v=7c535e2821"><link rel="modulepreload" href="streak-show.mjs?v=7c535e2821"><link rel="modulepreload" href="soundpacks.mjs?v=7c535e2821"><link rel="modulepreload" href="teasers.mjs?v=7c535e2821"><link rel="modulepreload" href="rocket-spots.mjs?v=7c535e2821"><link rel="modulepreload" href="lostart.mjs?v=7c535e2821"><link rel="modulepreload" href="season-data.mjs?v=7c535e2821"><link rel="modulepreload" href="keepsakes.mjs?v=7c535e2821"><link rel="modulepreload" href="season-art.mjs?v=7c535e2821"><link rel="modulepreload" href="volume-index.mjs?v=7c535e2821"><link rel="modulepreload" href="scenes.mjs?v=7c535e2821"><link rel="modulepreload" href="boss-aim.mjs?v=7c535e2821"><link rel="modulepreload" href="level-sheets.mjs?v=7c535e2821"><link rel="modulepreload" href="materials.mjs?v=7c535e2821"><link rel="modulepreload" href="band.mjs?v=7c535e2821"><link rel="modulepreload" href="lights.mjs?v=7c535e2821"><link rel="modulepreload" href="pictures.mjs?v=7c535e2821"><link rel="modulepreload" href="flat.mjs?v=7c535e2821"><link rel="modulepreload" href="caseweek-story.mjs?v=7c535e2821"><link rel="modulepreload" href="boss-sheets.mjs?v=7c535e2821"><link rel="modulepreload" href="synth.mjs?v=7c535e2821"><link rel="modulepreload" href="bigsound.mjs?v=7c535e2821"><link rel="modulepreload" href="long-file.mjs?v=7c535e2821"><link rel="modulepreload" href="fun-file.mjs?v=7c535e2821"><link rel="modulepreload" href="pet-sheets.mjs?v=7c535e2821"><link rel="modulepreload" href="story-art.mjs?v=7c535e2821"><link rel="modulepreload" href="door-lines.mjs?v=7c535e2821"><link rel="modulepreload" href="scene-rows.mjs?v=7c535e2821"><link rel="modulepreload" href="materials-a.mjs?v=7c535e2821"><link rel="modulepreload" href="materials-b.mjs?v=7c535e2821">
 <script id="ahead">
 (()=>{
- const last=7,code={"3":["mailroom.mjs"],"4":["pressroom.mjs"],"5":["nighttrain.mjs"],"6":["millroom.mjs"],"7":["endless-budgets.mjs","fun-budgets.mjs"]};
+ const last=7,code={"2":["benefits-boards.mjs","later-scenes.mjs"],"3":["mailroom.mjs"],"4":["pressroom.mjs"],"5":["nighttrain.mjs"],"6":["millroom.mjs"],"7":["endless-budgets.mjs","fun-budgets.mjs"]};
  // A friend's file names its level. The test room and the sample pages show everything.
  const link=h=>/^#(?:test|theater|book-demo)/.test(h)?last*1000:+(/^#file\/c\/(\d{1,5})\//.exec(h)||[])[1]||1;
  let saved='',far=link(location.hash);
@@ -71,10 +99,10 @@ html:not([data-calm]) .fold-pip .f-cheek{animation-name:f-cheek}html:not([data-c
  for(const m of saved.matchAll(/(?:highest|level)\\*":(\d+)/g))if(!joke||m[1]!=='100000000')far=Math.max(far,+m[1]);
  const tests=saved.includes('testId')||/^#test/.test(location.hash);
  const to=tests?last:Math.min(last,Math.ceil(far/1000)),ahead=globalThis.volumesAhead={to,tests,link,far},
-  soon=file=>{const l=document.createElement('link');l.rel='modulepreload';l.href=file+'?v=a02bd24f02';document.head.append(l)};
+  soon=file=>{const l=document.createElement('link');l.rel='modulepreload';l.href=file+'?v=7c535e2821';document.head.append(l)};
  if(!/^http/.test(location.protocol)||!document.querySelector('script[type=importmap]'))return; // The downloaded single file carries its own.
  for(let n=2;n<=to;n++){
-  ahead[n]=fetch('volume-'+n+'.json?v=a02bd24f02').then(r=>r.ok?r.text():'').catch(()=>'');
+  ahead[n]=fetch('volume-'+n+'.json?v=7c535e2821').then(r=>r.ok?r.text():'').catch(()=>'');
   for(const file of code[n]||[])soon(file);
  }
  if(far>=9)for(const file of ["hq.mjs","rooms.mjs","cutouts.mjs","floors.mjs"])soon(file);
@@ -83,88 +111,88 @@ html:not([data-calm]) .fold-pip .f-cheek{animation-name:f-cheek}html:not([data-c
  if(!asked.includes('"met":"'))for(const file of ['age-door.mjs','age-ui.mjs'])soon(file);
 })();
 </script>
-<link rel="stylesheet" href="style.css?v=a02bd24f02">
-<link rel="stylesheet" href="reference-pieces.css?v=a02bd24f02">
-<link rel="stylesheet" href="dark.css?v=a02bd24f02">
-<link rel="stylesheet" href="goals.css?v=a02bd24f02">
-<link rel="stylesheet" href="folio-icons.css?v=a02bd24f02">
-<link rel="stylesheet" href="release.css?v=a02bd24f02">
-<link rel="stylesheet" href="choreography.css?v=a02bd24f02">
-<link rel="stylesheet" href="office.css?v=a02bd24f02">
-<link rel="stylesheet" href="kinetic.css?v=a02bd24f02">
-<link rel="stylesheet" href="story.css?v=a02bd24f02">
-<link rel="stylesheet" href="counter.css?v=a02bd24f02">
-<link rel="stylesheet" href="pay.css?v=a02bd24f02">
-<link rel="stylesheet" href="rival.css?v=a02bd24f02">
-<link rel="stylesheet" href="theater.css?v=a02bd24f02">
-<link rel="stylesheet" href="fitout.css?v=a02bd24f02">
-<link rel="stylesheet" href="overtime.css?v=a02bd24f02">
-<link rel="stylesheet" href="records.css?v=a02bd24f02">
-<link rel="stylesheet" href="benefits.css?v=a02bd24f02">
-<link rel="stylesheet" href="weekend.css?v=a02bd24f02">
-<link rel="stylesheet" href="staffbenefits.css?v=a02bd24f02">
-<link rel="stylesheet" href="install.css?v=a02bd24f02">
-<link rel="stylesheet" href="desk.css?v=a02bd24f02">
-<link rel="stylesheet" href="perks.css?v=a02bd24f02">
-<link rel="stylesheet" href="schedule.css?v=a02bd24f02">
-<link rel="stylesheet" href="tabs.css?v=a02bd24f02">
-<link rel="stylesheet" href="sheets.css?v=a02bd24f02">
-<link rel="stylesheet" href="points.css?v=a02bd24f02">
-<link rel="stylesheet" href="feel.css?v=a02bd24f02">
-<link rel="stylesheet" href="sound.css?v=a02bd24f02">
-<link rel="stylesheet" href="recap.css?v=a02bd24f02">
-<link rel="stylesheet" href="redline.css?v=a02bd24f02">
-<link rel="stylesheet" href="rewards.css?v=a02bd24f02">
-<link rel="stylesheet" href="events.css?v=a02bd24f02">
-<link rel="stylesheet" href="boss-art.css?v=a02bd24f02">
-<link rel="stylesheet" href="shop.css?v=a02bd24f02">
-<link rel="stylesheet" href="path.css?v=a02bd24f02">
-<link rel="stylesheet" href="places.css?v=a02bd24f02">
-<link rel="stylesheet" href="ladder.css?v=a02bd24f02">
-<link rel="stylesheet" href="map.css?v=a02bd24f02">
-<link rel="stylesheet" href="side-stage.css?v=a02bd24f02">
-<link rel="stylesheet" href="caseweek.css?v=a02bd24f02">
-<link rel="stylesheet" href="bookmark.css?v=a02bd24f02">
-<link rel="stylesheet" href="folds.css?v=a02bd24f02">
-<link rel="stylesheet" href="marks.css?v=a02bd24f02">
-<link rel="stylesheet" href="pass.css?v=a02bd24f02">
-<link rel="stylesheet" href="daygoals.css?v=a02bd24f02">
-<link rel="stylesheet" href="punch.css?v=a02bd24f02">
-<link rel="stylesheet" href="today.css?v=a02bd24f02">
-<link rel="stylesheet" href="start.css?v=a02bd24f02">
-<link rel="stylesheet" href="pieces.css?v=a02bd24f02">
-<link rel="stylesheet" href="ranks.css?v=a02bd24f02">
-<link rel="stylesheet" href="train.css?v=a02bd24f02">
-<link rel="stylesheet" href="mill.css?v=a02bd24f02">
-<link rel="stylesheet" href="boss-marks.css?v=a02bd24f02">
-<link rel="stylesheet" href="pets.css?v=a02bd24f02">
-<link rel="stylesheet" href="season.css?v=a02bd24f02">
-<link rel="stylesheet" href="crew.css?v=a02bd24f02">
-<link rel="stylesheet" href="bigsound.css?v=a02bd24f02">
-<link rel="stylesheet" href="lights.css?v=a02bd24f02">
-<link rel="stylesheet" href="win-row.css?v=a02bd24f02">
-<link rel="stylesheet" href="cocoa.css?v=a02bd24f02">
-<link rel="stylesheet" href="age.css?v=a02bd24f02">
-<link rel="stylesheet" href="bring.css?v=a02bd24f02">
-<link rel="stylesheet" href="react.css?v=a02bd24f02">
-<link rel="stylesheet" href="landed.css?v=a02bd24f02">
-<link rel="stylesheet" href="first-steps.css?v=a02bd24f02">
-<link rel="stylesheet" href="boss-fall.css?v=a02bd24f02">
-<link rel="stylesheet" href="desk-note.css?v=a02bd24f02">
-<link rel="stylesheet" href="payoff.css?v=a02bd24f02">
-<link rel="stylesheet" href="today-page.css?v=a02bd24f02">
-<link rel="stylesheet" href="fit.css?v=a02bd24f02">
-<link rel="stylesheet" href="edges.css?v=a02bd24f02">
-<link rel="stylesheet" href="crisp.css?v=a02bd24f02">
-<link rel="stylesheet" href="results.css?v=a02bd24f02">
-
+<link rel="stylesheet" href="style.css?v=7c535e2821">
+<link rel="stylesheet" href="reference-pieces.css?v=7c535e2821">
+<link rel="stylesheet" href="dark.css?v=7c535e2821">
+<link rel="stylesheet" href="goals.css?v=7c535e2821">
+<link rel="stylesheet" href="folio-icons.css?v=7c535e2821">
+<link rel="stylesheet" href="release.css?v=7c535e2821">
+<link rel="stylesheet" href="choreography.css?v=7c535e2821">
+<link rel="stylesheet" href="office.css?v=7c535e2821">
+<link rel="stylesheet" href="kinetic.css?v=7c535e2821">
+<link rel="stylesheet" href="story.css?v=7c535e2821">
+<link rel="stylesheet" href="counter.css?v=7c535e2821">
+<link rel="stylesheet" href="pay.css?v=7c535e2821">
+<link rel="stylesheet" href="rival.css?v=7c535e2821">
+<link rel="stylesheet" href="theater.css?v=7c535e2821">
+<link rel="stylesheet" href="fitout.css?v=7c535e2821">
+<link rel="stylesheet" href="overtime.css?v=7c535e2821">
+<link rel="stylesheet" href="records.css?v=7c535e2821">
+<link rel="stylesheet" href="benefits.css?v=7c535e2821">
+<link rel="stylesheet" href="weekend.css?v=7c535e2821">
+<link rel="stylesheet" href="staffbenefits.css?v=7c535e2821">
+<link rel="stylesheet" href="install.css?v=7c535e2821">
+<link rel="stylesheet" href="desk.css?v=7c535e2821">
+<link rel="stylesheet" href="perks.css?v=7c535e2821">
+<link rel="stylesheet" href="schedule.css?v=7c535e2821">
+<link rel="stylesheet" href="tabs.css?v=7c535e2821">
+<link rel="stylesheet" href="sheets.css?v=7c535e2821">
+<link rel="stylesheet" href="points.css?v=7c535e2821">
+<link rel="stylesheet" href="feel.css?v=7c535e2821">
+<link rel="stylesheet" href="sound.css?v=7c535e2821">
+<link rel="stylesheet" href="recap.css?v=7c535e2821">
+<link rel="stylesheet" href="redline.css?v=7c535e2821">
+<link rel="stylesheet" href="rewards.css?v=7c535e2821">
+<link rel="stylesheet" href="events.css?v=7c535e2821">
+<link rel="stylesheet" href="boss-art.css?v=7c535e2821">
+<link rel="stylesheet" href="shop.css?v=7c535e2821">
+<link rel="stylesheet" href="path.css?v=7c535e2821">
+<link rel="stylesheet" href="places.css?v=7c535e2821">
+<link rel="stylesheet" href="ladder.css?v=7c535e2821">
+<link rel="stylesheet" href="map.css?v=7c535e2821">
+<link rel="stylesheet" href="side-stage.css?v=7c535e2821">
+<link rel="stylesheet" href="caseweek.css?v=7c535e2821">
+<link rel="stylesheet" href="bookmark.css?v=7c535e2821">
+<link rel="stylesheet" href="folds.css?v=7c535e2821">
+<link rel="stylesheet" href="marks.css?v=7c535e2821">
+<link rel="stylesheet" href="pass.css?v=7c535e2821">
+<link rel="stylesheet" href="daygoals.css?v=7c535e2821">
+<link rel="stylesheet" href="punch.css?v=7c535e2821">
+<link rel="stylesheet" href="today.css?v=7c535e2821">
+<link rel="stylesheet" href="start.css?v=7c535e2821">
+<link rel="stylesheet" href="pieces.css?v=7c535e2821">
+<link rel="stylesheet" href="ranks.css?v=7c535e2821">
+<link rel="stylesheet" href="train.css?v=7c535e2821">
+<link rel="stylesheet" href="mill.css?v=7c535e2821">
+<link rel="stylesheet" href="boss-marks.css?v=7c535e2821">
+<link rel="stylesheet" href="pets.css?v=7c535e2821">
+<link rel="stylesheet" href="season.css?v=7c535e2821">
+<link rel="stylesheet" href="crew.css?v=7c535e2821">
+<link rel="stylesheet" href="bigsound.css?v=7c535e2821">
+<link rel="stylesheet" href="lights.css?v=7c535e2821">
+<link rel="stylesheet" href="streak.css?v=7c535e2821">
+<link rel="stylesheet" href="win-row.css?v=7c535e2821">
+<link rel="stylesheet" href="cocoa.css?v=7c535e2821">
+<link rel="stylesheet" href="age.css?v=7c535e2821">
+<link rel="stylesheet" href="bring.css?v=7c535e2821">
+<link rel="stylesheet" href="react.css?v=7c535e2821">
+<link rel="stylesheet" href="landed.css?v=7c535e2821">
+<link rel="stylesheet" href="first-steps.css?v=7c535e2821">
+<link rel="stylesheet" href="boss-fall.css?v=7c535e2821">
+<link rel="stylesheet" href="desk-note.css?v=7c535e2821">
+<link rel="stylesheet" href="payoff.css?v=7c535e2821">
+<link rel="stylesheet" href="today-page.css?v=7c535e2821">
+<link rel="stylesheet" href="fit.css?v=7c535e2821">
+<link rel="stylesheet" href="edges.css?v=7c535e2821">
+<link rel="stylesheet" href="crisp.css?v=7c535e2821">
+<link rel="stylesheet" href="results.css?v=7c535e2821">
 <div id="app">
 <header class="topbar"><button class="brand" data-action="map" aria-label="Dept. of Matching Things home"><span class="bookmark"><i></i><i></i><i></i></span><span class="brandword">Dept. of<span>Matching Things</span></span></button><div class="topright"><button class="currency" data-action="shop" title="Supply shop"><span class="wallet-coin"></span><b id="coins">180</b><span class="shop-plus" aria-hidden="true">+</span></button><button type="button" class="iconbtn quick-audio" data-action="mute" aria-label="Mute audio"></button><button class="iconbtn" data-action="settings" aria-label="Settings">⚙</button></div></header>
 <main id="main"></main>
 <nav class="navigation" aria-label="Game navigation"><button data-action="map" data-tab="map"><i class="folio-icon i0" aria-hidden="true"></i><span>Map</span></button><button data-action="events" data-tab="daily"><i class="folio-icon i1" aria-hidden="true"></i><span>Events</span></button><button data-action="hq" data-tab="hq"><i class="folio-icon i2" aria-hidden="true"></i><span>HQ</span></button><button data-action="companions" data-tab="companions"><i class="folio-icon i3" aria-hidden="true"></i><span>Staff</span></button><button data-action="pets" data-tab="pets" hidden><svg class="folio-icon pz-tab" viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="24" cy="39" rx="20" ry="4" fill="#0e071366"/><path d="M9 20h30l6 17q.5 3-3 3H6q-3.5 0-3-3z" fill="#b3202f"/><path d="M9 20h19l-3 20H6q-3.5 0-3-3z" fill="#dc3b46"/><path d="M8 20l4-4h24l4 4-3 4H11z" fill="#8a1622"/><path d="M11 20q2-9 7-7 2-6 7-4 5-3 7 3 5-1 5 8-4 3-13 3t-13-3z" fill="#e9a23b"/><path d="M15 19q1-5 5-4 2-5 6-3 1 5-3 9z" fill="#ffcf6b"/><path d="M24 37.5C17 33 15.5 30 17 27.5c1.5-2.5 5.5-2 7 1 1.5-3 5.5-3.5 7-1 1.5 2.5 0 5.5-7 10z" fill="#fff2d4"/></svg><span>Pets</span></button></nav>
 </div>
 <div id="announcer" class="sr-only" aria-live="polite"></div><div id="modal" class="modal" hidden></div><div id="toast" class="toast" role="status" aria-live="polite"></div>
-<script type="module" src="app.mjs?v=a02bd24f02"></script>
+<script type="module" src="app.mjs?v=7c535e2821"></script>
 <script>
 // If the files of two releases ever meet, the game cannot start. Throw the stored game files away
 // (never the save) and load once more from the network. At most once per visit.

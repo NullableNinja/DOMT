@@ -5,13 +5,14 @@ import {STEPS,stepOf,powerAt,caughtAt,dealLadder,placePowers,straightWins,dropSt
 import {init,prepBoard,finishBoard} from './dist/progress.mjs';
 import {prepBenefits,openCase} from './dist/benefits.mjs';
 import {prepareExtras} from './dist/overtime.mjs';
-import {prepSchedule} from './dist/schedule.mjs';
+import {prepSchedule,isOpen} from './dist/schedule.mjs';
 import {makeLevel,move,suggest,extendBoard} from './dist/engine.mjs';
 import {encodeSave,readSave} from './dist/transfer.mjs';
 import {rescueStreak} from './dist/helpers.mjs';
 import {bringAlong,canBring} from './dist/bring.mjs';
 import {buyMoves} from './dist/spend.mjs';
 import {nextText} from './dist/ball.mjs';
+import {giftAt} from './dist/streak.mjs';
 const fresh=(highest=147,x={})=>{
  const s={version:2,mode:'journey',coins:180,highest,stars:Object.fromEntries(Array.from({length:highest-1},(_,i)=>[i+1,2])),streak:0,companions:{0:1},equipped:0,boosts:{cut:3,cross:3,prism:2},settings:{theme:'dark',music:true,sound:true,muted:false,musicVolume:40,soundVolume:72,motion:true},seen:{},...x};
  init(s);prepareExtras(s);prepBenefits(s);prepSchedule(s);return s;
@@ -52,14 +53,15 @@ for(let level=41;level<=400;level++){
  assert.equal(finishBoard(s,s.journey),false);await trip(s)}
 // A restart after a move costs the same step and leaves nothing on the board to buy back.
 {const s=fresh(147,{streak:7});dropStep(s);assert.equal(s.streak,0);s.streak=11;dropStep(s);assert.equal(s.streak,5);assert.equal(straightWins(s),0)}
-// Tools for 5 and 10 straight wins come exactly as often as before the ladder.
-{let seed=7;const rand=()=>(seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296;
- const s=fresh(147);s.boosts={cut:0,cross:0,prism:0};s.milestones=Object.fromEntries(Array.from({length:200},(_,c)=>[3,6,10].map(n=>[c+'-'+n,true])).flat());
- let run=0,cut=0,prism=0,drops=0;
- for(let k=0;k<400;k++){const b=deal(s),won=rand()<.84;
+// What a row brings, over 400 levels. Before the ball is introduced the quiet tools come exactly as they always
+// did; after it the gifts of streak.mjs take their place, each once in a row, caught ball or not.
+for(const open of [false,true]){let seed=7;const rand=()=>(seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296;
+ const s=fresh(147,open?{}:{schedule:{open:{shuffle:3}}});s.boosts={cut:0,cross:0,prism:0};s.milestones=Object.fromEntries(Array.from({length:200},(_,c)=>[3,6,10].map(n=>[c+'-'+n,true])).flat());
+ let run=0,cut=0,cross=0,prism=0,drops=0;
+ for(let k=0;k<400;k++){if(!open)delete s.schedule.open.streak;const b=deal(s),won=rand()<.84;
   end(s,won?'won':'lost');
-  if(won){run++;if(run%5===0)cut++;if(run===10)prism++}else{run=0;drops++}
-  assert.equal(straightWins(s),run);assert.equal(s.boosts.cut,cut);assert.equal(s.boosts.prism,prism)}
+  if(won){run++;const g=open?giftAt(run)||{}:{cut:run%5===0?1:0,prism:run===10?1:0};cut+=g.cut||0;cross+=g.cross||0;prism+=g.prism||0}else{run=0;drops++}
+  assert.equal(straightWins(s),run);assert.equal(isOpen(s,'streak'),open);assert.equal(s.boosts.cut,cut);assert.equal(s.boosts.cross,cross);assert.equal(s.boosts.prism,prism)}
  assert.ok(drops>30&&prism>2);deal(s);await trip(s)}
 // Paying to go on, or a Streak saver, gives back the streak and the place in the tool count.
 for(const way of ['pay','saver']){
@@ -90,4 +92,4 @@ assert.equal(placePowers({...makeLevel(147),tiles:makeLevel(147).tiles.map(()=>n
  const sync=createSync({key:'k',storage,snapshot:()=>encodeSave(s),available:()=>true,safeToApply:()=>true,notify(){},replace:x=>{pulled=x;return true},request:async({save})=>{if(save)server={revision:server.revision+1,savedAt:6,save,account:'a'};return structuredClone(server)}});
  await sync.run('inspect');await sync.run('push');assert.equal(sync.view().stage,'synced');
  server={...server,revision:server.revision+1,save:{...server.save,coins:server.save.coins+5,longest:s.longest-1}};await sync.run();assert.equal(pulled,null);assert.equal(sync.view().stage,'conflict');}
-console.log('Streak ladder passed: 5 and 10 on levels 41-400, one step per loss, pay or saver restores all of it, and tools pay as before.');
+console.log('Streak ladder passed: 5 and 10 on levels 41-400, one step per loss, pay or saver restores all of it, and tools pay as written.');

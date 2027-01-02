@@ -935,7 +935,8 @@ function terrain(f,frame){
       const color=type==='phase'?(bossPalette[s.boss%bossPalette.length]||rose):cream;
       if(type==='phase')f.ring(f.boss||f.center,f.size*1.47,0,color,410);
       const a={up:-Math.PI/2,down:Math.PI/2,left:Math.PI,right:0}[s.gravity?.dir]||0;
-      f.draw(0,410,(c,t)=>{
+      // A board that turns is worth a longer look.
+      f.draw(0,type==='phase'&&s.gravity?.rotates?640:410,(c,t)=>{
         c.translate(f.center.x,f.center.y);c.rotate(a);
         c.globalAlpha=.78*Math.sin(Math.PI*t);
         for(let k=-2;k<=2;k++){

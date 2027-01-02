@@ -2,8 +2,8 @@
 //   offer({fresh})     by itself: a new player before the first level, everybody else once, on the map.
 //   need(what,then)    before a friend's link or a save code. Runs `then` at once if the player may.
 //   about()            from Settings.
-import {askAge,askAgree,askGrownUp,askSum,askAbout,newSum,createPad,keyFor} from './age-ui.mjs';
-import {TERMS} from './age.mjs';
+import {askAge,askAgree,askGrownUp,askSum,askAbout,createPad,keyFor} from './age-ui.mjs';
+import {newSum} from './gate.mjs';
 const WHY={cloud:'A cloud save keeps a copy of this game on a computer far away. It holds the game and no name.',
  share:'This makes a link with a level and a score in it, to send to somebody you know.',
  change:'The age group decides what is switched on.'};
@@ -37,10 +37,9 @@ export function createDoor({age,box,modal,close,pip,play,answered,say=()=>{}}){
  }
  function offer(o={}){
   if(!box.hidden||step)return false;
-  const group=age.ageGroup();
-  if(o.fresh?group==='child'&&(age.met()||age.current())||age.current():age.met()||age.current())return false;
-  fresh=!!o.fresh;if(!fresh)age.meet();
-  if(group)agreement();else question();
+  const due=age.due(o);if(!due)return false;
+  fresh=!!o.fresh;if(!fresh||due==='grownup')age.meet();
+  if(due==='age')question();else agreement();
   return true
  }
  function need(what,then){
@@ -51,12 +50,12 @@ export function createDoor({age,box,modal,close,pip,play,answered,say=()=>{}}){
   if(!age.ageGroup()){next=again;question();return}
   grownUps(what,then)
  }
- function about(){begin();show('about',askAbout(pip(),age.ageGroup(),age.agreed()===TERMS))}
+ function about(){begin();show('about',askAbout(pip(),age.ageGroup(),{agreed:!!age.agreed(),open:!!age.ageGroup()&&!age.current(),fixed:age.fixed}))}
  const change=()=>{if(age.ageGroup()==='grown'||!age.ageGroup()){next=null;question()}else grownUps('change',null)};
  function act(id){
   if(!step)return;
   if(/^(?:n\d|back)$/.test(id))return pad?.press(id);
-  if(id==='age'&&step==='age'){const n=pad.age();if(n===null)return;age.answer(n);answered(age.ageGroup());return agreement()}
+  if(id==='age'&&step==='age'){const n=pad.age();if(n===null)return;age.answer(n);answered(age.ageGroup());return age.approved?agreement():done()}
   if(id==='agree'&&step==='agree'){age.agree();return done()}
   if(id==='adult'&&step==='grownup'){age.agree('adult');return done()}
   if(id==='later'&&step==='grownup'){next=null;return done()}

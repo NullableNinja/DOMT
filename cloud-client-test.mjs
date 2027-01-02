@@ -148,12 +148,13 @@ console.log('Cloud client passed opt-in, second device, restart, auto-sync, dive
 
 // A device at the same level must preserve achievements from a newer build.
 const separate=remote(),first=device(separate,profile(62,500));
-first.save.extras.rooms[0]='111';first.save.extras.rivals[1]=800;first.save.fit={spots:'0001'};
+first.save.extras.rooms[0]='111';first.save.extras.rivals[1]=800;first.save.fit={spots:'0001'};first.save.stats.row=12;
 await link(first,'push');
-for(const field of ['rooms','rivals','fit']){
+for(const field of ['rooms','rivals','fit','row']){
  const behind=device(separate);await link(behind);
  if(field==='rooms')behind.save.extras.rooms[0]='010';
  else if(field==='fit')delete behind.save.fit;
+ else if(field==='row')behind.save.stats.row=11;
  else behind.save.extras.rivals[1]=100;
  await behind.sync.run();behind.check('conflict');
  assert.equal(separate.records.length,1);
