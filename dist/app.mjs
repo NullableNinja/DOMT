@@ -98,7 +98,10 @@ import {standing,recap,showRecap,openRecap,closeRecap} from './recap.mjs';
 import {refusal} from './refusal.mjs';
 import {notice,again} from './notice.mjs';
 import {createReact,shakeRow,pickShake} from './react.mjs';
-import {fallPlan,playFall,readyFall,stopFall,quick,early} from './fall.mjs';
+import {fallPlan,playFall,readyFall,stopFall,quick,early,pitchOf} from './fall.mjs';
+import {openThrough,handOn} from './call.mjs';
+import {STEPS,bornOn,topGrade,seatBanner} from './births.mjs';
+import {expectHit,clearHits,shownHP,showHit,fillHud} from './boss-hit.mjs';
 import {frameBoard,setDrawer,drawKit,swipeTo,SWIPE,aheadFits,stillThere,stirredBy,unsettled,afterFall,step,place,setCursor,spoken,paintCells,layers,paceTurn,holdFocus,giveFocusBack,BOARD_HELP} from './pieces.mjs';
 import {paperLife} from './paper-life.mjs';
 import {watchFit} from './fit.mjs';
@@ -123,8 +126,8 @@ import {dressMap,seasonCard,seasonSheet} from './season-ui.mjs';
 import {playWeek,weekTag,rankMoment,showRank,caseNote,caseCounter,bumpCounter,caseLine,backPage,caseNewsCard} from './caseweek-ui.mjs';
 import {bossArt,hudPose,wasHit,flinch,strike,foil,rage,clearBoss,load as loadBoss} from './boss-art.mjs';
 import {bossLine,markArt,markLabel,marksSpoken,firstMark,markRow,explains,blockBeat,strikeNote,standClear,makeRoom} from './boss-marks.mjs';
-import {praise,showPraise,popPoints,sweepPoints,rollScore,scoreSlip} from './points.mjs';
-import {playPowers,playFrame,handOver,comboName,getReady,spotOf} from './effects.mjs';
+import {praise,showPraise,popPoints,settlePoints,clearPoints,sweepPoints,rollScore,scoreSlip} from './points.mjs';
+import {playPowers,playFrame,handOver,comboName,getReady,spotOf,reaches} from './effects.mjs';
 import {openSkill} from './skill-open.mjs';
 import {impactPlan,AFTER} from './impact.mjs';
 import {createAudio} from './audio.mjs';
@@ -557,7 +560,7 @@ const seatToast=()=>{const t=$('toast');seatNote(t);if(!t.classList.contains('on
 // On the map the clock itself says it, and better.
 // It finds its place with the next picture, when the board has been laid out anyway.
 let seating=0;
-const toasts=createToasts({show:msg=>{if(tab==='map'&&msg.startsWith('Clocked in')&&document.querySelector('.pc'))return;$('toast').textContent=msg;const mine=++seating;requestAnimationFrame(()=>{if(mine!==seating)return;seatToast();$('toast').classList.add('show')})},hide:()=>{seating++;$('toast').classList.remove('show')},covered:()=>busy||!$('modal').hidden});
+const toasts=createToasts({show:msg=>{if(tab==='map'&&msg.startsWith('Clocked in')&&document.querySelector('.pc'))return;$('toast').textContent=msg;const mine=++seating;requestAnimationFrame(()=>{if(mine!==seating)return;seatToast();$('toast').classList.add('show')})},hide:()=>{seating++;$('toast').classList.remove('show')},covered:()=>busy||!$('modal').hidden,free:()=>!document.querySelector('.dk .mk-note')});
 const toast=msg=>toasts.toast(msg);keepSeated($('toast'));
 // The full boss figure where its art is ready, otherwise the staff portrait.
 const bossName=id=>id===24?'Redline':COMP[id]?.name||'';
@@ -1277,6 +1280,7 @@ function callOut(s,markup,slow){
  const desk=$('main').querySelector('.dk');
  desk.insertAdjacentHTML('beforeend',markup);notice(desk,'call',true);cocoa.banner(desk,s);
  const call=desk.querySelector('.dk-call');call.focus({preventScroll:true});
+ openThrough(call,$('board'),{start:startBoard,through(cell,seen,e){handOn(cell,e);if(down)down.seen=seen}});
  setTimeout(()=>{if(call.isConnected&&$('modal').hidden&&state()===s)startBoard()},slow?4200:2600);
 }
 function trainingPreview(s,initial){
@@ -1358,7 +1362,7 @@ function tellQuietly(s,ids){
 // A power's own label goes first. Then this waits for the next move. Played past too fast to read, it comes back once.
 const hurried=new Set();
 function pointOut(s){
- if(busy||booster||tab!=='play'||s!==state()||!$('modal').hidden||tagOpen()||$('boardShell')?.querySelector('.pl')||$('main').querySelector('.dk-call'))return;
+ if(busy||booster||down||selected!==null||tab!=='play'||s!==state()||!$('modal').hidden||tagOpen()||$('boardShell')?.querySelector('.pl')||$('main').querySelector('.dk-call'))return;
  const due=markDue(save,s);if(!due)return;
  const info=markInfo(save,s,due.kind);
  if(!showTag($('board').children[due.i],[info],{callout:true,gone:ms=>{if(ms<1200&&!hurried.has(due.kind)){hurried.add(due.kind);untold(save,due.kind);persist()}}}))return;
@@ -1412,12 +1416,14 @@ function renderHUD(s){
   rollScore($('score'),s.score,bossMotion());renderMeta(s);return;
  }
  const status=g=>remaining(g)?progressOf(g)+'<span class="goal-total"> / '+g.total+'</span>':'✓';
- const summary=gs.map(g=>g.label+' '+remaining(g)+' left').join(', ');
- hud.innerHTML='<div class="moves '+(s.free?'sk-free':s.moves<=5?'danger':'')+'"><span>'+(s.free?'FREE · '+s.free:'MOVES')+'</span><b>'+s.moves+'</b></div><button class="targets" data-action="goals" aria-label="Review goals. '+summary+'"><div class="goal-title">'+(boss?'Defeat the boss':'Level goals')+'</div>'+(boss?'<div class="boss-hud">'+bossFigure(BOSSES[s.boss].sprite,hudPose(s))+'<div class="boss-text"><div class="boss-title">'+BOSSES[s.boss].name+'</div><div class="hpbar" role="progressbar" aria-label="Boss health" aria-valuenow="'+s.bossHP+'" aria-valuemax="'+s.maxHP+'"><div style="width:'+(100*s.bossHP/s.maxHP)+'%"></div><span>'+s.bossHP+' / '+s.maxHP+' HP</span></div><div class="boss-caption">'+attackText(s)+'</div></div></div>':'<div class="goals count-'+gs.length+(gs.some(g=>g.total>99)?' long':'')+'">'+gs.map(g=>'<div data-goal-kind="'+g.kind+'" class="goal goal-v2 '+(remaining(g)===0?'met':'')+'"><span class="goalicon">'+goalArt(s,g)+'</span><span><b class="'+(remaining(g)===0?'done':'')+'">'+status(g)+'</b><small>'+g.label+'</small><span class="meter"><i style="width:'+(100*progressOf(g)/g.total)+'%"></i></span></span></div>').join('')+'</div>')+'</button>';
+ const hp=boss?shownHP(s):0,summary=gs.map(g=>g.label+' '+remaining(g)+' left').join(', ');
+ fillHud(hud,'<div class="moves '+(s.free?'sk-free':s.moves<=5?'danger':'')+'"><span>'+(s.free?'FREE · '+s.free:'MOVES')+'</span><b>'+s.moves+'</b></div><button class="targets" data-action="goals" aria-label="Review goals. '+summary+'"><div class="goal-title">'+(boss?'Defeat the boss':'Level goals')+'</div>'+(boss?'<div class="boss-hud">'+bossFigure(BOSSES[s.boss].sprite,hudPose({...s,bossHP:hp}))+'<div class="boss-text"><div class="boss-title">'+BOSSES[s.boss].name+'</div><div class="hpbar" role="progressbar" aria-label="Boss health" aria-valuenow="'+hp+'" aria-valuemax="'+s.maxHP+'"><div style="width:'+(100*hp/s.maxHP)+'%"></div><span>'+hp+' / '+s.maxHP+' HP</span></div><div class="boss-caption">'+attackText(s)+'</div></div></div>':'<div class="goals count-'+gs.length+(gs.some(g=>g.total>99)?' long':'')+'">'+gs.map(g=>'<div data-goal-kind="'+g.kind+'" class="goal goal-v2 '+(remaining(g)===0?'met':'')+'"><span class="goalicon">'+goalArt(s,g)+'</span><span><b class="'+(remaining(g)===0?'done':'')+'">'+status(g)+'</b><small>'+g.label+'</small><span class="meter"><i style="width:'+(100*progressOf(g)/g.total)+'%"></i></span></span></div>').join('')+'</div>')+'</button>');
  rollScore($('score'),s.score,bossMotion());renderMeta(s);if(!s.testId&&s.shift==='jam')$('main').querySelector('.dk-tab>span').textContent=shiftTitle(s);
  keepStamp(hud);react.hud(s,gs);
  if(was!==undefined&&was!==String(s.moves)&&bossMotion())hud.querySelector('.moves')?.classList.add('tick');
 }
+// The message with the moves left is over with the next move: the counter has moved on.
+let movesSaid=false;
 function announceGoals(before,after,frames=[],stamped=false){
  if(after.weekEvent){$('announcer').textContent=weekAnnouncement(after);return}
  if(after.rival){
@@ -1437,7 +1443,7 @@ function announceGoals(before,after,frames=[],stamped=false){
  // Everyday goals lit up as they were met.
  if(after.status!=='playing')return;
  if(met.length&&!stamped){sound('goal');toast('✓ '+met.map(g=>g.label).join(' and ')+' complete')}
- else if(before.moves>5&&after.moves<=5){sound('warning');toast('5 moves left')}
+ else if(before.moves>5&&after.moves<=5){sound('warning');toast(after.moves+(after.moves===1?' move left':' moves left'));movesSaid=true}
 }
 
 function renderBoard(s,frame=null,within){
@@ -1479,8 +1485,9 @@ function renderBoard(s,frame=null,within){
  paintFold($('boardShell'),board,s,planning?foldKind:null,selected);
  setCursor(board,s,oldFocus);
  if(oldFocus!=null)board.children[+oldFocus]?.focus({preventScroll:true});
+ const born=drops?bornOn(onBoard?.frame):[];
  onBoard={state:s,frame,at:performance.now(),drops};
- if(drops){playFall(board,drops,s.n);music.land(drops.list.length,drops.tap,running?.frames.at(-1)!==frame)}
+ if(drops){playFall(board,drops,s.n,born);settlePoints($('boardShell'),drops,s.n,pitchOf());music.land(drops.list.length,drops.tap,running?.frames.at(-1)!==frame)}
  stir(s,frame);
 }
 function stir(s,frame){if(down?.early)for(const i of stirredBy(frame,s.tiles.length))down.stirred.add(i)}
@@ -1492,14 +1499,20 @@ function noteSwipe(a,b,was,stirred){
  ahead={a,b,on:next};$('board').children[a]?.classList.add('noted');buzz(8);return true;
 }
 // The finger may have come down on a piece that has left since. Then the swipe is not for what lies there now.
-const meant=(d,to)=>!d.early||stillThere(d.saw,state(),d.stirred,d.i,to);
+const meant=(d,to)=>(!d.seen||d.seen.has(to))&&(!d.early||stillThere(d.saw,state(),d.stirred,d.i,to));
+// A tap that came through the goal card picks a piece, but it may have been meant for the card. It fires
+// nothing, and the piece is let go again if nothing follows.
+function tapThrough(i){
+ const s=state(),t=s.tiles[i];if(booster||!t||t.p||t.cargo||isSolid(s,i)||s.combinationDemo)return;
+ tap(i);setTimeout(()=>{if(state()!==s||busy||tab!=='play')return;if(selected===i){selected=null;renderBoard(s);coach(s)}pointOut(s)},1600);
+}
 function dropAhead(){ahead=null;for(const el of document.querySelectorAll('#board .noted'))el.classList.remove('noted')}
 function takeAhead(s){
  const swipe=ahead;running=null;
  if(swipe&&swipe.on===s&&state()===s&&tab==='play'&&!booster&&!leaving&&$('modal').hidden){ahead=null;return swipe}
  dropAhead();return null;
 }
-function updateBoost(){drawKit($('mobileboost'),deskTools(),busy);document.body.classList.toggle('aiming',booster==='skill')}
+function updateBoost(){drawKit($('mobileboost'),deskTools(),busy);document.body.classList.toggle('aiming',booster==='skill');document.body.classList.toggle('in-hand',!!booster)}
 function bindBoard(){let board=$('board');if(!board)return;
  board.addEventListener('pointerdown',e=>{let cell=e.target.closest('.cell');if(e.isPrimary===false||e.button!==0||down||!cell||cell.disabled||state().status!=='playing')return;if(!busy){getReady(board,$('boardShell'));readyFall(board,state().n)}down={i:Number(cell.dataset.i),x:e.clientX,y:e.clientY,id:e.pointerId,tile:cell.offsetWidth,early:busy,saw:onBoard?.state,stirred:new Set(busy?unsettled(onBoard,state().tiles.length,performance.now()):[])};let held=down;
  down.clock=setTimeout(()=>{if(held!==down||busy||!$('modal').hidden||!board.isConnected)return;held.inspect=true;buzz(25);board.children[held.i]?.classList.add('inspecting');inspect(held.i)},450);
@@ -1529,7 +1542,7 @@ function bindBoard(){let board=$('board');if(!board)return;
  // A tap that began while the board was moving is not a pick: another piece may lie there now.
  if(busy||d.early||d.inspect||tappedTag())return;
  if(booster==='book'){const to=foldSwipe(s,foldKind,d.i,dx,dy,board.children[d.i].offsetWidth);if(to!==null){if(to>=0)attempt(d.i,to,'book');return}}
- tap(d.i);e.preventDefault()});
+ if(d.seen)tapThrough(d.i);else tap(d.i);e.preventDefault()});
  const cancel=e=>{if(down?.id===e.pointerId){release(down);down=null}};
  board.addEventListener('pointercancel',cancel);
  board.addEventListener('lostpointercapture',cancel);
@@ -1615,7 +1628,7 @@ async function attempt(a,b,tool=null){
  if(skill){if(!ready(s))return;tool=gift.tool}
  if(tool&&!skill&&!trial&&save.boosts[tool]<=0){openShop();return}
  clearTimeout(idleTimer);hints=[];selected=null;busy=true;clearLabel($('boardShell'));closeTag();sweepPoints($('boardShell'),$('overlay'));
- dropAhead();const res=move(s,a,b,{booster:tool,book});
+ dropAhead();if(movesSaid){movesSaid=false;toasts.drop()}clearHits();const res=move(s,a,b,{booster:tool,book});
  running={frames:res.valid?res.frames:[],next:res.valid?res.state:s,open:!book&&!s.lesson&&!s.combinationDemo};
  if(!res.valid){
   const why=!s.lesson&&!tool&&!book&&s.shift!=='perfect'?refusal(s,a,b):null;
@@ -1702,7 +1715,7 @@ async function attempt(a,b,tool=null){
    if(frame.kind==='clear'){
     if(frame.encore){if(trial||isOpen(save,'streak'))comboText('Super Confetti!');sound('unfold');await sleep(240)}
     if(frame.powerFX?.length){
-     if(frame.powerFX.some(e=>e.combined)){comboText(comboName(frame.powerFX),' pw-banner');pal('power');$('boardShell')?.classList.add('combo-board')}
+     if(frame.powerFX.some(e=>e.combined)){comboText(comboName(frame.powerFX),' pw-banner');seatBanner($('overlay'),$('board'),frame);makeRoom($('boardShell'));pal('power');$('boardShell')?.classList.add('combo-board')}
      buzz(frame.powerFX.some(p=>p.combined)?[35,25,70]:30);const plan=plans.get(frame)||impactPlan(frame,prior.n);music.powers(frame.powerFX,bossMotion(),plan);
      // Back at the first hit. Each piece bursts at its own, and the board falls after the last.
      sweepPoints($('boardShell'));{const going=playPowers(frame.powerFX,$('board'),$('boardShell'),gem,bossMotion(),plan);react.blast(frame,prior,plan);hits=frame.hits=await going}
@@ -1712,6 +1725,12 @@ async function attempt(a,b,tool=null){
     if(frame.coinValue)soon(33,()=>flyCoins(frame));
     if(frame.purse)soon(33,()=>fillPurse(frame));if(frame.itemCount)soon(50,()=>fillItems(frame));if(frame.gilded&&benefitNote&&keepGold(frame,prior,benefitNote))goldSaid=true;
     show();if(frame.indices.length)music.match(frame,prior);
+    // A boss feels it when the pieces land, and so does his health. See boss-hit.mjs.
+    if(wasHit(prior,frame.state)){
+     const on=bossMotion(),land=hit=>{if(!$('hud'))return;if(hit.to<=0)renderHUD(frame.state);else flinch(frame.state,on);showHit($('hud'),hit,on)};
+     expectHit(prior,frame.state,on?reaches(frame,hits):0,land);
+    }
+    const fold=STEPS[topGrade(frame)].knock;if(fold)react.fold(fold);
     if(frame.removedObstacles?.length)sound('break');if(frame.chain>1&&!frame.encore){music.intensify(frame.chain);combo(frame.chain);if(frame.chain>2)pal('chain',frame.chain)}react.wave(frame);
     if(hits)await sleep(hits.wait());
     popPoints(frame,prior,$('boardShell'),bossMotion(),spotOf($('board'),$('boardShell')));
@@ -1723,7 +1742,6 @@ async function attempt(a,b,tool=null){
     const straight=!done&&!frame.events?.length&&!wasHit(prior,frame.state)&&res.frames[res.frames.indexOf(frame)+1]?.kind==='fall';
     if(straight){onBoard={state:frame.state,frame,at:performance.now()};stir(frame.state,frame)}else renderBoard(frame.state,frame);handOver($('boardShell'));if(hits)onBoard.free=i=>Math.max(0,hits.at(i)+AFTER-(performance.now()-hits.t0));if(done)await goalDone(done);showTerrainEvents(frame.events);
     if(blockBeat(frame,prior,$('boardShell'),bossMotion())){sound('break');sound('match',4);buzz([14,24,34])}
-    if(wasHit(prior,frame.state))flinch(frame.state,bossMotion());
     if(frame.events?.some(e=>e.type==='unfold'))await sleep(480);continue
    }
    if(frame.kind==='mechanic'&&frame.events?.some(e=>e.type==='current'))await animateCurrent(frame.events.find(e=>e.type==='current').indices);
@@ -1739,7 +1757,7 @@ async function attempt(a,b,tool=null){
    if(frame.kind==='shuffle'){sound('shuffle');toast('No moves left. Reshuffling the paper!');await sleep(300)}
   }
  }finally{
-  endPace();if(next.status!=='playing')decided();
+  endPace();clearPoints($('boardShell'));if(next.status!=='playing')decided();
   const scored=(show?next.score-show.bonus:next.score)-s.score,longest=Math.max(1,...res.frames.map(f=>f.kind==='clear'&&f.chain||1));
   const cheer=praise(longest,scored),close=closeCall(next);
   if(cheer&&bossMotion()){
@@ -1753,7 +1771,7 @@ async function attempt(a,b,tool=null){
   if(close&&bossMotion()){comboText(close);sting(next.moves?'near':'last');rung=ending;await sleep(750);if($('overlay'))$('overlay').innerHTML=''}
   if(show)try{await playSpare(show,before,rung)}catch(e){console.error(e)}
   $('board')?.classList.remove('at-work');
-  renderHUD(show?show.state:next);renderBoard(show?show.state:next);announceGoals(s,next,res.frames,stamps.length>0);
+  clearHits();renderHUD(show?show.state:next);renderBoard(show?show.state:next);announceGoals(s,next,res.frames,stamps.length>0);
   if(next.status!=='playing')toasts.hold();
   else if(next.moves<=5)loadBoss(next.partner||0,'portrait');
   if(benefitNote&&!goldSaid){toast(benefitNote);if(benefitNote.startsWith('Golden')){sound('gift');buzz([14,32,20])}}
@@ -1764,7 +1782,7 @@ async function attempt(a,b,tool=null){
    // Somebody who already swiped on hears about new things at the next stop.
    if(go);
    else if(showMarks(s,next));
-   else if(cheer&&bossMotion())setTimeout(()=>{if(!busy&&tab==='play'&&state()===next&&$('modal').hidden)teachNew(next)},1250);else teachNew(next);
+   else if(cheer&&bossMotion())setTimeout(()=>{if(!busy&&tab==='play'&&state()===next&&$('modal').hidden)teachNew(next)},800);else teachNew(next);
    if(!restricted()&&(trial||s.level>=5&&isOpen(save,'staff'))&&!ready(s)&&ready(next)){sound('ready');toast(COMP[next.partner||0].name+' is ready! Tap '+gift.name+'.')}
    if(go)attempt(go.a,go.b);
   }
@@ -1827,7 +1845,7 @@ async function playSpare(show,before,rung=false){
    land(k){
     const f=gifts[k];renderHUD({...f.state,moves});renderBoard(f.state);
     board.querySelector('[data-i="'+f.i+'"]')?.classList.add('gifted');
-    popPoints({indices:[f.i],state:f.state},prior,shell);setTotal(total,f.state.score-from);payoff.gift(k,gifts.length);prior=f.state;
+    popPoints({indices:[f.i],state:f.state},prior,shell,true,null,{show:true});setTotal(total,f.state.score-from);payoff.gift(k,gifts.length);prior=f.state;
    }});
   for(const frame of show.frames){
    if(skip||!shell.isConnected||performance.now()>late)break;
@@ -1840,7 +1858,7 @@ async function playSpare(show,before,rung=false){
      buzz(30);music.powers(frame.powerFX,on,plan);frame.hits=plan;playPowers(frame.powerFX,board,shell,gem,on,plan);rest=share-plan.first;await wait(plan.first)
     }
     if(skip)break;
-    if(frame.purse)fillPurse(frame);if(frame.itemCount)fillItems(frame);playFrame(frame,board,shell,gem,on,prior,frame.hits);popPoints(frame,prior,shell);setTotal(total,frame.state.score-from);music.match(frame,prior);
+    if(frame.purse)fillPurse(frame);if(frame.itemCount)fillItems(frame);playFrame(frame,board,shell,gem,on,prior,frame.hits);popPoints(frame,prior,shell,true,null,{show:true});setTotal(total,frame.state.score-from);music.match(frame,prior);
     await wait(rest);renderHUD(frame.state);renderBoard(frame.state,frame);handOver(shell);
    }else{const ms=beat.fall(Math.max(0,wave));renderBoard(frame.state,frame,ms+beat.clear(wave+1)/2);renderHUD(frame.state);await wait(ms)}
    prior=frame.state;

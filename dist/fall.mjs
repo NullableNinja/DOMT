@@ -2,6 +2,7 @@
 // decided where everything ends up, and this changes none of it. Times in milliseconds.
 import {isSolid} from './engine.mjs';
 import {bounds} from './pieces.mjs';
+import {STEPS} from './births.mjs';
 
 // The same kinds the engine holds in place. Nothing falls through them.
 export const HELD=['glue','staple','frost','tape','lanyard'];
@@ -90,26 +91,31 @@ function measure(board,n){
  return pitch;
 }
 // A finger on a resting board: a good moment to measure.
+export const pitchOf=()=>pitch;
 export const readyFall=(board,n)=>{if(board?.children.length)measure(board,n)};
 let holds=[],trays=[],rest=0;
 function release(){clearTimeout(rest);for(const t of trays)clearTimeout(t);trays=[];for(const a of holds)a.cancel();holds=[];document.querySelector('.board.fl-on')?.classList.remove('fl-on')}
 // A value that only has to stay put for a while. Finished at once, so it costs nothing per frame.
 const hold=(el,set)=>{const a=el.animate([set,set],{duration:1,fill:'both'});holds.push(a);return a};
 const GRAVITY='cubic-bezier(.333,0,.667,.333)';
-export function playFall(board,plan,n){
+// `born` are the powers this wave has folded, [space, grade]. They come down with a bounce.
+export function playFall(board,plan,n,born=[]){
  release();if(!plan||typeof board?.animate!=='function')return;
  const p=measure(board,n);if(!p)return;
  board.classList.add('fl-on');
  const side=plan.dir==='left'||plan.dir==='right',way=plan.lift?-1:1;
+ const proud=new Map(born),still=new Map(born);let long0=plan.settle;
  for(const d of plan.list){
+  const from=d.fresh||d.gate?-1:d.i+Math.round(d.y)*n+Math.round(d.x),step=STEPS[proud.get(from)||0];still.delete(from);
   const cell=board.children[d.i],piece=cell?.querySelector(':scope>.piece');if(!piece)continue;
-  const soft=Math.min(1,.55+d.rows*.15),long=1+.06*soft,flat=1-.1*soft,down=5*soft*way;
+  const soft=Math.min(1,.55+d.rows*.15),long=1+.06*soft+step.bounce*.6,flat=1-.1*soft-step.bounce,down=5*soft*way*(1+step.bounce*4);
   const squash=side?'translate('+down+'%,0) scale('+flat+','+long+')':'translate(0,'+down+'%) scale('+long+','+flat+')';
-  const whole=d.time+plan.settle;
+  const settle=Math.max(plan.settle,step.settle),whole=d.time+settle;long0=Math.max(long0,settle);
   piece.animate([
-   {transform:'translate('+(d.x*p).toFixed(1)+'px,'+(d.y*p).toFixed(1)+'px) scale('+(d.gate?.2:1)+')',easing:GRAVITY},
-   {transform:'translate(0,0) scale(1)',offset:d.time/whole,easing:'ease-out'},
-   {transform:squash,offset:(d.time+plan.settle*.4)/whole,easing:'ease-in-out'},
+   {transform:'translate('+(d.x*p).toFixed(1)+'px,'+(d.y*p).toFixed(1)+'px) scale('+(d.gate?.2:step.rest)+')',easing:GRAVITY},
+   {transform:'translate(0,0) scale('+step.rest+')',offset:d.time/whole,easing:'ease-out'},
+   {transform:squash,offset:(d.time+settle*.36)/whole,easing:'ease-in-out'},
+   ...(step.bounce?[{transform:'translate(0,0) scale('+(1+step.bounce*.5)+')',offset:(d.time+settle*.7)/whole,easing:'ease-in-out'}]:[]),
    {transform:'translate(0,0) scale(1)'}
   ],{duration:whole,delay:d.delay,fill:'backwards',id:'fall'});
   // The dark tray under a power arrives with the power, not before it. See --tray in bigsound.css.
@@ -121,7 +127,9 @@ export function playFall(board,plan,n){
    hold(cell,{clipPath:'inset('+[['down',cut],['left',free],['up',cut],['right',free]].map(([k])=>k===plan.dir?cut:free).join(' ')+')'});
   }
  }
- rest=setTimeout(release,plan.land+plan.settle+60);
+ // One that has nowhere to fall bounces where it is.
+ for(const [i,g] of still){const s=STEPS[g];board.children[i]?.querySelector(':scope>.piece')?.animate([{transform:'scale('+s.rest+')'},{transform:'scale('+(1-s.bounce*.7)+')',offset:.35},{transform:'scale('+(1+s.bounce*.5)+')',offset:.68},{transform:'none'}],{duration:s.settle+90,easing:'ease-in-out',id:'fall'})}
+ rest=setTimeout(release,plan.land+long0+60);
 }
 // A piece that is picked up again has no time to settle.
 export function stopFall(...cells){for(const c of cells)for(const a of c?.querySelector(':scope>.piece')?.getAnimations?.()||[])if(a.id==='fall')a.cancel()}

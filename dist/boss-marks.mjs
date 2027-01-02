@@ -75,7 +75,7 @@ const note=(shell,i,text,cls='')=>{
 // blocked hit never makes the player wait.
 export function blockBeat(frame,prior,shell,on=true){
  const hit=frame.events?.find(e=>e.type==='block');if(!hit||!shell)return false;
- const damage=hit.indices.length*blockDamage(frame.state),types=new Map((prior?.aims||[]).map(a=>[a.i,a.type]));
+ const types=new Map((prior?.aims||[]).map(a=>[a.i,a.type]));
  note(shell,hit.indices[0],'Blocked!','good');
  if(!on||!shell.animate)return true;
  const face=()=>document.querySelector('.dk-hud .boss-art,.dk-hud .boss-hud .creature'),home=face()?.getBoundingClientRect();if(!home)return true;
@@ -92,11 +92,8 @@ export function blockBeat(frame,prior,shell,on=true){
   ],{duration:420,delay:k*70,fill:'both'}).finished.catch(()=>{}).finally(()=>el.remove());
  });
  setTimeout(()=>{
-  const hud=face()?.closest('.boss-hud');if(!hud)return;
-  const pow=document.createElement('span');pow.className='aim-pow';pow.setAttribute('aria-hidden','true');pow.innerHTML='<b>−'+damage+'</b>';
-  const at=face().getBoundingClientRect();pow.style.left=at.left+at.width/2+'px';pow.style.top=at.top+at.height/2+'px';
-  document.body.append(pow);setTimeout(()=>pow.remove(),650);
-  face().animate?.([{transform:'none'},{transform:'translateX(-9%) rotate(-12deg) scale(1.1,.86)'},{transform:'translateX(6%) rotate(8deg)'},{transform:'none'}],{duration:320,easing:'ease-out'});
+  // The number over him already counts this hit. See boss-hit.mjs.
+  face()?.animate?.([{transform:'none'},{transform:'translateX(-9%) rotate(-12deg) scale(1.1,.86)'},{transform:'translateX(6%) rotate(8deg)'},{transform:'none'}],{duration:320,easing:'ease-out'});
  },400);
  return true;
 }
