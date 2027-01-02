@@ -54,8 +54,10 @@ import {tellWin} from './telling.mjs';
 import {stampsFor,landStamp,keepStamp,clearStamp,closeCall,HOLD} from './last-stamp.mjs';
 import {LIMIT,pace,openTotal,setTotal,closeTotal} from './spare-show.mjs';
 import {playBar} from './event-bar.mjs';
+import {showCoins,flyCoin,endCoins,coinsFly,keepGlint} from './coin-show.mjs';
 import {createPayoff,countUp,flyGifts} from './payoff.mjs';
 import {notesOf} from './payoff-sounds.mjs';
+import {sparePay,coinsOf} from './spare-coins.mjs';
 import {fallOf,bossFall} from './boss-fall.mjs';
 import {glumMate} from './glum.mjs';
 import {seatNote,keepSeated} from './desk-note.mjs';
@@ -296,7 +298,7 @@ function persist(){
  if(saved&&bootComplete&&!cloudPanel&&(save.mode!=='trial'||tab!=='play'||(save.trial?.weekEvent&&!save.trial.practiceWeek)))cloud?.changed();
  if($('coins')){
  const account=$('coins');
- account.textContent=(payoff.held()??save.coins).toLocaleString();
+ if(!coinsFly()||payoff.held()!==undefined)account.textContent=(payoff.held()??save.coins).toLocaleString();
  account.parentElement.setAttribute('aria-label','Supply shop · '+save.coins.toLocaleString()+' coins')
  }
  return saved
@@ -506,6 +508,8 @@ function flyCoins(f,to='tally',spots=f.coinHits,art=coin,quiet=false){
  if(!dest)return;
  const hits=spots.slice(0,14).map(i=>$('board').children[i].getBoundingClientRect());
  hits.forEach((src,j)=>{
+  // A coin is a coin everywhere. Other small things keep their simple hop.
+  if(art===coin){flyCoin(src.x+src.width/2,src.y+src.height/2,dest.x+Math.min(12,dest.width/2),dest.y+dest.height/2,{ms:440,delay:(f.hits?.wait(spots[j])||0)+j*14,k:spots[j]+j,size:24,jump:26});return}
   const el=document.createElement('span');
   const x=src.x+src.width/2-11,y=src.y+src.height/2-11,dx=dest.x+dest.width/2-x-11,dy=dest.y-y;
   el.className='coin-flight';el.innerHTML=art;el.style.opacity=0;document.body.append(el);
@@ -519,11 +523,23 @@ function purse(s){
  if(s.benefitDemo||s.status!=='playing'&&!s.purse||!hasCoins(s))return '';
  return '<span class="dk-purse" id="purse" aria-label="'+(s.purse||0)+' coins found">'+coin+'<b>'+(s.purse||0)+'</b></span>';
 }
+// Coins for spare moves join the purse of the level, which appears with the first one if there was none.
+let spareCoins=0;
+function addSpare(worth,i,flying){
+ if(!worth)return;
+ // With large text the line may be folded away, and nothing under it may jump now.
+ if(!$('purse')&&document.querySelector('.dk-line')?.offsetHeight)document.querySelector('.dk-line .dk-score')?.insertAdjacentHTML('beforebegin','<span class="dk-purse" id="purse">'+coin+'<b>0</b></span>');
+ const el=$('purse'),b=el?.querySelector('b');if(!b)return;
+ if(flying)flyCoins({},'purse',Array(Math.min(3,worth)).fill(i),coin,true);
+ // Counted when it arrives, so that several can be on their way.
+ const show=()=>{spareCoins+=worth;b.textContent=+b.textContent+worth;el.setAttribute('aria-label',b.textContent+' coins found');again(el,'bump')};
+ flying?setTimeout(show,430):show();
+}
 function fillPurse(f){
  const slow=firstTime($('board'),'coin');
- flyCoins(f,'purse',f.coins,coin,!slow);landNote($('purse'),coinNote(f.purse-(+$('purse')?.querySelector('b').textContent||0)),{slow,kind:'coin'});
- const wait=bossMotion()?430+(f.hits?.wait(f.coins[0])||0):0,n=f.purse;
- setTimeout(()=>{const el=$('purse');if(!el)return;el.querySelector('b').textContent=n;el.setAttribute('aria-label',n+' coins found');again(el,'bump')},wait);
+ flyCoins(f,'purse',f.coins,coin,!slow);landNote($('purse'),coinNote(f.purse+spareCoins-(+$('purse')?.querySelector('b').textContent||0)),{slow,kind:'coin'});
+ const wait=bossMotion()?430+(f.hits?.wait(f.coins[0])||0):0;
+ setTimeout(()=>{const el=$('purse'),n=f.purse+spareCoins;if(!el)return;el.querySelector('b').textContent=n;el.setAttribute('aria-label',n+' coins found');again(el,'bump')},wait);
 }
 // Items of the Case of the Week fly to a counter that appears with the first one. A few are enough.
 function fillItems(f){
@@ -562,7 +578,20 @@ const BOOST=[{id:'cut',icon:'✂',name:'Scissors',desc:'Clear one tile and damag
 
 const music=createAudio(()=>save.settings,msg=>toast(msg));
 const sound=(kind='match',chain=1)=>music.cue(kind,chain);
-const payoff=createPayoff({play:(kind,k,n)=>music.notes((pack,key)=>notesOf(kind,pack,key,k,n)),settings:()=>save.settings,moving:()=>bossMotion(),buzz:ms=>buzz(ms)});
+const payoff=createPayoff({play:(kind,k,n,paid)=>music.notes((pack,key)=>notesOf(kind,pack,key,k,n,paid)),settings:()=>save.settings,moving:()=>bossMotion(),buzz:ms=>buzz(ms),rain:(from,to,n,at,aim)=>coinShow(from,to,n,{at,aim})});
+// Coins that are earned or spent, seen from every place: coin-show.mjs draws them, this knows the sounds and the purse.
+const coinShow=(from,to,n,x={})=>showCoins({from,to,n,moving:bossMotion(),buzz,clink:k=>payoff.sting('clink',k),...x});
+const purseButton=()=>document.querySelector('.topright .currency'),seen=el=>!!el?.getClientRects().length;
+function toPurse(from,n){
+ const b=purseButton(),el=$('coins');if(!(n>0)||!seen(b)||payoff.held()!==undefined)return;
+ coinShow(from,b.querySelector('.wallet-coin')||b,n,{number:{el,from:save.coins-n,to:()=>save.coins}});
+}
+// A tap that earned or cost coins. Measured before, because the page is often drawn anew. Loading another save is neither.
+{let was=null;
+ document.addEventListener('click',e=>{const b=e.target.closest?.('button,[data-action]');was=b&&seen(b)?{save,coins:save.coins,rect:b.getBoundingClientRect()}:null},true);
+ window.addEventListener('click',()=>{const x=was;was=null;if(!x||x.save!==save||tab==='play'||!bossMotion())return;const n=save.coins-x.coins,b=purseButton();
+  if(n>0&&n<=2000)toPurse(x.rect,n);else if(n<0&&seen(b))coinShow(b.querySelector('.wallet-coin')||b,x.rect,-n,{spend:true,number:{el:$('coins'),from:x.coins,to:()=>save.coins}})});
+}
 // Seen on the board: from here on no more moves can be bought.
 const decided=()=>$('main')?.querySelector('.dk')?.classList.add('decided');
 const react=createReact(()=>save.settings,{sound});
@@ -586,7 +615,7 @@ const onLevel=()=>save.mode==='journey'&&state()?.status==='playing',later=creat
  stays:()=>$('modal').hidden&&!booster&&(tab!=='play'||onLevel()),
  // The slip about the last levels, today's stamp and a freshly fitted spot each have the screen to themselves first.
  free:()=>!busy&&!fromSpot&&$('modal').hidden&&!toasts.up&&!document.querySelector('.hm-recap,.pc.punching,.pc-say,.ft-shower')&&(tab!=='play'||onLevel()&&state().turn>0&&!booster&&!down&&!document.querySelector('#boardShell .pl,.dk .mk-note,.dk-call,.fo-tip')&&state().level+':'+state().turn),
- show:x=>x.kind==='stamp'&&tab==='map'&&document.querySelector('.pc')?null:['note','stamp'].includes(x.kind)?(toasts.now(x.text),{el:{remove:()=>toasts.drop()},ms:toasts.lasts(x.text)}):x.kind==='goals'?goalSlip(x.list,{sound,buzz,motion:bossMotion()}):x.kind==='rank'?(sound('goal'),buzz([14,32,20]),rankMoment(save,x,{moving:bossMotion()})):(sound('unfold'),gemMoment(x.n,{moving:bossMotion()}))});
+ show:x=>x.kind==='stamp'&&tab==='map'&&document.querySelector('.pc')?null:['note','stamp'].includes(x.kind)?(toasts.now(x.text),{el:{remove:()=>toasts.drop()},ms:toasts.lasts(x.text)}):x.kind==='goals'?goalSlip(x.list,{sound,buzz,motion:bossMotion(),paid:toPurse}):x.kind==='rank'?(sound('goal'),buzz([14,32,20]),rankMoment(save,x,{moving:bossMotion()})):(sound('unfold'),gemMoment(x.n,{moving:bossMotion()}))});
 const toast=msg=>toasts.toast(msg);keepSeated($('toast'));
 // The full boss figure where its art is ready, otherwise the staff portrait.
 const bossName=id=>id===24?'Redline':COMP[id]?.name||'';
@@ -792,7 +821,7 @@ function initialize(){
   else delete save.journey.superConfetti;
  }
  if(save.day?.bonus)save.day.bonus=save.day.bonus.replace(' scraps',' coins');
- const wallet=document.querySelector('.currency .wallet-coin');if(wallet)wallet.innerHTML=coin;
+ const wallet=document.querySelector('.currency .wallet-coin');if(wallet){wallet.innerHTML=coin;keepGlint(purseButton(),()=>bossMotion()&&!document.hidden&&tab!=='play'&&$('modal').hidden&&!coinsFly()&&seen(purseButton()))}
  for(const k of ['seen','certified','finds','records','stamps'])save[k]??={};
  // A player who has never touched the old opening board gets the new lesson.
  if(save.journey?.level===1&&!save.journey.turn&&!save.journey.score&&!save.journey.introduced&&!save.journey.opening)save.journey=null;
@@ -980,7 +1009,7 @@ function renderMap(){
  showRecap($('main'),news,{next:keptPlace.next(save),soon:moving});if(moving)payoff.hold($('coins'),save.coins-news.coins,()=>save.coins);
  // Pip walks first. Then the slip comes in and its coins count up, here and in the purse.
  const open=()=>{
-  const slip=openRecap();if(moving)payoff.pour(slip?.querySelector('[data-count]'));
+  const slip=openRecap();if(moving){const n=slip?.querySelector('[data-count]');payoff.pour(n,n?.parentElement.querySelector('.pay-coin')||n,document.querySelector('.topright .wallet-coin'))}
   // A new feature's card can take the recap away at once. Then the line waits for the next one.
   setTimeout(()=>{if(document.querySelector('.hm-next'))keptPlace.said()},1200);
   recapTimer=setTimeout(closeRecap,9000);
@@ -994,7 +1023,7 @@ function stampClock(){
  clearTimeout(clockTimer);if(tab!=='map')return;
  if(!$('modal').hidden||document.querySelector('.hm-recap')||later.up||toasts.up){clockTimer=setTimeout(stampClock,500);return}
  // The clock tells it better than the line that was waiting.
- if(playClock($('main'),save,{sound,buzz,motion:save.settings.motion&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches}))later.told('stamp');
+ if(playClock($('main'),save,{sound,buzz,paid:toPurse,motion:save.settings.motion&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches}))later.told('stamp');
 }
 function foldButton(s){
  if(s.rival||s.weekEvent)return '';
@@ -1870,9 +1899,9 @@ function bossDown(k,done){
 }
 // The board is already won. Spare moves land as powers and go off on their own.
 async function playSpare(show,before,rung=false){
- const shell=$('boardShell'),board=$('board'),on=bossMotion();
- $('announcer').textContent='All goals done. '+show.moves+(show.moves===1?' spare move adds ':' spare moves add ')+show.bonus.toLocaleString()+' points.';
- if(!on||!shell)return;
+ const shell=$('boardShell'),board=$('board'),on=bossMotion(),pay=sparePay(save,state());spareCoins=0;
+ $('announcer').textContent='All goals done. '+show.moves+(show.moves===1?' spare move adds ':' spare moves add ')+show.bonus.toLocaleString()+' points'+(pay?' and '+pay+(pay===1?' coin':' coins'):'')+'.';
+ if(!on||!shell){addSpare(pay);return}
  let skip=false,wake;const skipped=new Promise(r=>{wake=r}),wait=ms=>skip?null:Promise.race([sleep(ms),skipped]);
  const cover=document.createElement('button');cover.className='pts-skip';cover.innerHTML='<span>Tap to skip</span>';
  cover.addEventListener('click',()=>{skip=true;wake()},{once:true});shell.append(cover);
@@ -1881,14 +1910,14 @@ async function playSpare(show,before,rung=false){
   if(!rung)payoff.sting('easy');total=openTotal(shell,show.moves);
   let prior=before,wave=-1,moves=before.moves;
   // Each spare move leaves the counter as a paper dart and turns into a power where it lands.
-  const gifts=show.frames.filter(f=>f.kind==='gift');
+  const gifts=show.frames.filter(f=>f.kind==='gift'),coins=coinsOf(gifts.length,pay);
   await flyGifts({count:gifts.length,intro:beat.intro,gap:beat.gift,wait,stopped:()=>skip||!shell.isConnected,
    from:()=>$('hud')?.querySelector('.moves'),to:k=>board.querySelector('[data-i="'+gifts[k].i+'"]'),
    leave(k){moves=gifts[k].state.moves;renderHUD({...prior,moves})},
    land(k){
     const f=gifts[k];renderHUD({...f.state,moves});renderBoard(f.state);
     board.querySelector('[data-i="'+f.i+'"]')?.classList.add('gifted');
-    popPoints({indices:[f.i],state:f.state},prior,shell,true,null,{show:true});setTotal(total,f.state.score-from);payoff.gift(k,gifts.length);prior=f.state;
+    popPoints({indices:[f.i],state:f.state},prior,shell,true,null,{show:true});setTotal(total,f.state.score-from);payoff.gift(k,gifts.length,coins[k]>0);addSpare(coins[k],f.i,true);prior=f.state;
    }});
   for(const frame of show.frames){
    if(skip||!shell.isConnected||performance.now()>late)break;
@@ -2074,7 +2103,7 @@ function matchGuide(){
  return '<p>Match three or more neighbors. Press and hold any tile to inspect it. Tap a power or swipe two together.</p>'+card('socket')+card('folds')+machines.map(k=>card(k)).join('')+pair(plain('pairs','Mix powers'),plain('train','Training'));
 }
 
-function help(){modal('<h2>How to play</h2><p><b>Finish every goal before you run out of moves.</b> Save 10% of your starting moves for two stars, or 25% for three. Spare moves also set off powers for bonus points.</p>'+matchGuide()+'<p>Tools cost no moves. Shuffle is free once per regular board, after any guided opening. Tap your goals to check progress. On a keyboard, hold Shift and press an arrow to swap the focused piece.</p><button class="primary sh-stick" data-action="close">Done</button>')}
+function help(){modal('<h2>How to play</h2><p><b>Finish every goal before you run out of moves.</b> Save 10% of your starting moves for two stars, or 25% for three. Spare moves also set off powers for bonus points, and each one pays a coin the first time you win a level.</p>'+matchGuide()+'<p>Tools cost no moves. Shuffle is free once per regular board, after any guided opening. Tap your goals to check progress. On a keyboard, hold Shift and press an arrow to swap the focused piece.</p><button class="primary sh-stick" data-action="close">Done</button>')}
 function soundButton(){
  const s=save.settings,muted=s.muted||(!(s.music&&s.musicVolume)&&!(s.sound&&s.soundVolume));
  const b=document.querySelector('.quick-audio');if(!b)return;
@@ -2619,14 +2648,15 @@ function playBonus(n,trial,restart=false){
 function bonusResult(s){
  if(s.bonus===OPENING&&s.status==='won'){
   modal(openingWin({mate:mateArt(0),coin:s.reward,onward:onPath(s)?stopName(nextStop(save)):'',best:save.stamps[OPENING]}),false,'dk-dialog sheet');
-  if(bossMotion()&&s.reward)countUp($('modal').querySelector('[data-count]'));return;
+  if(bossMotion()&&s.reward){const m=$('modal'),n=m.querySelector('[data-count]');countUp(n);coinShow(m.querySelector('.dk-stars,.creature')||n,m.querySelector('.dk-coin')||n,s.reward,{at:200})}return;
  }
  const n=s.bonus,info=bonusInfo(n),win=s.status==='won',onward=onPath(s)?stopName(nextStop(save)):'';
  modal('<h2><small>'+(s.previewBonus?'Practice':'Bonus')+' · '+bonusSpot(n)+'</small>'+(win?info.name:'Nearly filed!')+'</h2>'+
- (win?'<div class="stamp-full">'+stampArt(n,save.stamps[n])+'</div><p>'+(s.previewBonus?'Beat level '+n*10+' and play the bonus to keep this stamp.':s.reward?'New stamp: '+info.stamp+' · +50 coins':'Best score · '+save.stamps[n].toLocaleString())+'</p>':'<p>'+info.desc+'</p>')+
+ (win?'<div class="stamp-full">'+stampArt(n,save.stamps[n])+'</div><p>'+(s.previewBonus?'Beat level '+n*10+' and play the bonus to keep this stamp.':s.reward?'New stamp: '+info.stamp+' · <b class="bn-paid">+50 coins</b>':'Best score · '+save.stamps[n].toLocaleString())+'</p>':'<p>'+info.desc+'</p>')+
  (win&&!s.previewBonus?stampGoal(save,n):'')+
  (win?(onward?'<button class="primary" data-action="path-next">'+onward+'</button><span class="fs-gap"></span>'+plain('map','Map'):'<button class="primary" data-action="map">Back to the map</button>'):
  '<button class="primary" data-action="retry">Try again</button>'+(onward?pair(plain('path-next',onward),plain('map','Map')):plain('map','Back to the map'))));
+ const paid=$('modal').querySelector('.bn-paid');if(paid)coinShow($('modal').querySelector('.stamp-full'),paid,50,{at:350});
 }
 
 setupCloud();

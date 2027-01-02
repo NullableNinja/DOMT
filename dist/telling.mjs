@@ -7,6 +7,7 @@ import {nextLine} from './next-line.mjs';
 import {pageLine} from './book.mjs';
 import {CHAPTERS,chaptersDone} from './progress.mjs';
 import {runPay} from './streak.mjs';
+import {spareMoves,spareWords} from './spare-coins.mjs';
 import {isOpen} from './schedule.mjs';
 import {REGIONS,BOSSES} from './engine.mjs';
 import {whoAt} from './boss-order.mjs';
@@ -35,6 +36,10 @@ export function tellWin(s,b){
   (replay||!b.first?'Best score · '+(s.bests[b.level]||0).toLocaleString()+' · '+s.stars[b.level]+' stars':
    // A new rank comes as a ticket after this sheet, so it is not told twice.
    tale&&!(few&&tale.rank)?idle(tale.html):idle(nextLine(s)));
+ const loot=[b.equipment&&isOpen(s,'hq')?'New: '+b.equipment:'',...(few?[]:tale?.keeps||[]).map(x=>'New: '+x),
+   medals.length>1?medals.length+' new medals':medals.length?'Medal: '+medals[0]:'',toolWords(toolsWon(s,b,tale))].filter(Boolean),spare=spareMoves(b);
+ // Spare moves are named while there is nothing else to name, and while it is still news.
+ if(!few&&!loot.length&&spare&&b.first&&s.mode==='journey'&&b.boss===null)loot.push(spareWords(spare));
  return {
   coins:(b.reward||0)+30*medals.length+(tale?.coins||0),line,
   // A page of the weekly story counts as read only where it was really shown.
@@ -43,7 +48,6 @@ export function tellWin(s,b){
   who:tale?.page?tale.who:'',
   // The boss calls out after the ninth win of a world. That is their picture, not the coworker's.
   boss,
-  loot:[b.equipment&&isOpen(s,'hq')?'New: '+b.equipment:'',...(few?[]:tale?.keeps||[]).map(x=>'New: '+x),
-   medals.length>1?medals.length+' new medals':medals.length?'Medal: '+medals[0]:'',toolWords(toolsWon(s,b,tale))].filter(Boolean)
+  loot
  };
 }

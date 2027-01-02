@@ -20,9 +20,9 @@ export function goalTicks(s,day){
 }
 export const goalWords=(s,day)=>{const v=goalView(s,day);return v?' '+v.goals.filter(g=>g.met).length+' of 3 goals done.':''};
 // The coins are already paid. This never takes a tap. later.mjs says when it comes and when it goes.
-export function goalSlip(list,{sound,buzz,motion}){
+export function goalSlip(list,{sound,buzz,motion,paid=()=>{}}){
  const el=document.createElement('div');el.className='dg-slip'+(motion?'':' calm');el.setAttribute('role','status');
  el.innerHTML='<small>'+(list.length>1?'Goals met':'Goal met')+'</small>'+list.map((g,k)=>'<p style="--k:'+k+'"'+(g.i===3?' class="all"':'')+'><i aria-hidden="true">✓</i><span>'+g.text+'</span><b>+'+g.coins+coinArt()+'</b></p>').join('');
- document.body.append(el);sound('gift');buzz([14,32,20]);
+ document.body.append(el);sound('gift');buzz([14,32,20]);if(motion)setTimeout(()=>{if(el.isConnected)paid(el,list.reduce((n,g)=>n+g.coins,0))},420);
  return {el,ms:2600+600*list.length};
 }
