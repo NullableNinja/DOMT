@@ -42,4 +42,6 @@ for(const pack of ['paper','arcade','soft'])for(const key of ['open','bright'])f
 const src=readFileSync(new URL('./dist/coin-show.mjs',import.meta.url),'utf8');assert.ok(!/requestAnimationFrame|setInterval|\.coins\b/.test(src),'no frames of its own, and no money');assert.ok(!/(left|top|width|height|filter|box-shadow):[^;'"]*\}/.test(src.match(/animate\(\[[^\]]*\]/g).join()),'only movement, turning and fading');
 // One module for all of them.
 for(const f of readdirSync(new URL('./dist/',import.meta.url)))if(/\.mjs$/.test(f)&&f!=='coin-show.mjs'&&f!=='download.mjs')assert.ok(!/className='cs'/.test(readFileSync(new URL('./dist/'+f,import.meta.url),'utf8')),f);
+// The glint asks for the purse each time, because the page is drawn anew. tools/rest-check.cjs watches it in the browser.
+assert.ok(/keepGlint\(purseButton,/.test(readFileSync(new URL('./dist/app.mjs',import.meta.url),'utf8')));
 console.log('Coins passed: 1 to '+MOST+' of them, '+LONGEST+' ms at most, and the number is right after any tap.');

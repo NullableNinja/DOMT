@@ -1,5 +1,6 @@
 // The pages for the grown-up: signing in, who is in the account, nicknames, deleting. See family.mjs.
 // A sum stands in front, so that a child does not end up at a question for an email address.
+import {newSum} from './gate.mjs';
 import {cleanMail,cleanPin,shortMail} from './family.mjs';
 import {called,esc} from './people-ui.mjs';
 import {plain} from './sheets.mjs';
@@ -14,7 +15,7 @@ export function createFamilyPages({family,people,art,modal,toast,leave,joined,ag
  const face=p=>'<i class="pp-face" aria-hidden="true">'+art(p.face)+'</i>';
  const shown=p=>{const q=p.local&&people.list.find(x=>x.id===p.local);return called(q||{face:p.face,name:p.name})};
  function gate(text=''){
-  sum=[3+Math.floor(Math.random()*6),4+Math.floor(Math.random()*6)];
+  {const x=newSum();sum=[x.a,x.b]}
   page('For grown-ups',note(text)+'<label for="faSum">What is '+sum[0]+' × '+sum[1]+'?</label><input id="faSum" inputmode="numeric" autocomplete="off" maxlength="3"><button class="primary" data-action="fam-sum">Continue</button>'+plain('settings','Back'),'gate');$('faSum').focus()
  }
  function start(text=''){

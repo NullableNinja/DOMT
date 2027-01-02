@@ -31,7 +31,7 @@ Ten or more features were open by level 6, and several cards carried two or thre
 | 13 | Punch clock on Home, with the time card | No, it says "Punch in" | No stamps |
 | 15 | First bonus stage with a stamp. Stamps are kept at HQ, marked open at 16 | No, a stop halfway up the map | Shown locked on the map |
 | 22 | Coworker gauge and Staff | Yes | The boss sheet gives the first day. The card puts the first hire on duty |
-| 35 | Rescue in place of every fourth bonus stage: three minutes, or 36 moves without the clock | No, its start card says it in two sentences | The quiet bonus stage |
+| 35 | Rescue in place of every fourth bonus stage: seventy seconds, or 36 moves without the clock | No, its start card says it in two sentences | The quiet bonus stage |
 | 31 | Today's goals | No, three ticks on the punch clock | No goals |
 | 37 | Case of the Week, at the top of Events | Yes | Nothing is collected, and ranks are paid as they are reached. From then on its bar hangs under the top row of the map. The save key is still `shredder` |
 | 45 | Rush Hour in place of every second bonus stage: one minute, or 20 moves without the clock | No, its start card says it in one sentence | The quiet bonus stage |
@@ -149,3 +149,21 @@ One small board for each local date, the same for everybody. `today-table.mjs` h
 Run `node schedule-test.mjs` after changing the campaign. It prints where each introduction lands.
 
 Shop shelves open by level on their own, without an interruption: see shop.md.
+
+## Two devices: what may not vanish
+
+`canAdvance()` in `dist/cloud.mjs` lets a copy take the place of another by itself only if nothing a player owns gets less. Otherwise sync stops and asks, and the two slips of that question (`records.mjs`) show level, coins, stars, wins, stamps, cards, gems, gold pieces and trips. Everything new in 3.0, with the test in `two-devices-test.mjs`:
+
+| What | Where in the save | Rule |
+|---|---|---|
+| Cards, prizes of full sets, opened packs, scraps found and spent | `cards`, every collection, also one from a later version | `keepsCards` |
+| The prize of a full collection (`c-office`, `c-away`) | `rewards.treasures` | `keepsRewards` |
+| What the week found, paid ranks, what wins in a row added, the place in the race | `benefits.case.weeks[w]`: `k`, `q` and `n` | `keepsCase` |
+| The best result of a Rush Hour, a rescued friend | `stamps[n]` | The stamps: none missing, none lower. Each prize is paid against the stamp, so never twice |
+| Gems for stars | Nowhere. They are worked out from `stars`, less what the owned pets cost | The stars may not fall (`keepsGems`, and `stars` itself) and no pet may go (`keepsPets`), so no gem is paid twice or lost |
+| The best row of wins | `stats.row` | May not fall |
+| A board from a later version | `shelved` | `keepsShelf` |
+| Hearts in the scrapbook | `seen['fav-…']` | `keepsFavorites` asks before a scrapbook is emptied. Fewer hearts need no question: taking one out is the player's own choice, and sync by itself only follows a copy that came from this one |
+| The card about gems for stars and the line on the win sheet were shown | `seen['star-gems']`, `seen['star-line']` | None. At worst it is said once more |
+| When something opened | `schedule.open` | None, except for pets. It follows from the level, and nothing is paid for it |
+| Own levels, recorded games, minutes played, age answer, clock off, visits | Beside the save, for each player on this device | None. They never leave the device, so neither choice touches them |

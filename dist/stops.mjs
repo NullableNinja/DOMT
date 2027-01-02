@@ -6,8 +6,8 @@
 import {isOpen} from './schedule.mjs';
 import {CAMPAIGN_LENGTH} from './level-catalog.mjs';
 import {OPENING} from './opening-bonus.mjs';
-import {rushHere} from './rush.mjs';
-import {rescueHere} from './rescue.mjs';
+import {rushHere,isRush} from './rush.mjs';
+import {rescueHere,isRescue} from './rescue.mjs';
 export const WORLD=10,FLOOR=5,WORLDS=CAMPAIGN_LENGTH/WORLD;
 export const worldOf=level=>Math.floor((level-1)/WORLD);
 const finished=s=>worldOf(s.highest); // Worlds whose boss is beaten.
@@ -33,6 +33,8 @@ function afterFive(s){
  const welcome=s.paydays?.[-1]!=null||s.payday?.payday===-1&&begun(s.payday)||!(s.stamps?.[OPENING]||s.bonus?.bonus===OPENING&&begun(s.bonus))&&isOpen(s,'payday');
  return welcome?{kind:'payday',id:-1,after:5}:{kind:'bonus',id:OPENING,after:5};
 }
+// May the saved board of stage n go on? One that an older version opened without a move gives way to what stands there now.
+export const goesOn=(s,n)=>{const b=s.bonus;return b?.bonus===n&&b.status==='playing'&&(b.turn>0||isRush(b)===rushHere(s,n)&&isRescue(b)===rescueHere(s,n))};
 const sideAfter=(s,level)=>level===5?afterFive(s):level%WORLD===5?{kind:'bonus',id:worldOf(level),after:level,...(rushHere(s,worldOf(level))?{rush:true}:rescueHere(s,worldOf(level))?{rescue:true}:{})}:level>0&&level%WORLD===0?{kind:'payday',id:level/WORLD,after:level}:null;
 const done=(s,x)=>x.kind==='bonus'?!!s.stamps?.[x.id]:s.paydays?.[x.id]!=null;
 // Half played, so there is something to come back to.

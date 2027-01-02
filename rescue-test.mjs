@@ -1,7 +1,7 @@
 // Rescue: where it stands, its board that never refills, its count, the cabinet, its prize and its save.
 // OLD=/path/to/an/older/dist node rescue-test.mjs also asks that version to read the saves of this one.
 import assert from 'node:assert/strict';
-import {SCENES,sceneOf,TENTHS,BREATHS,STEPS,TOTAL,STOCK,HEAD,PRIZE,PIECES,rescueStage,rescueHere,rescueBoard,isRescue,clocked,nearness,triesOf,opened,stockOf,drains,bestOf,timeUp,fileRescue,playRescue,lineOf,afterRescueMove} from './dist/rescue.mjs';
+import {SCENES,sceneOf,TENTHS,RELIEF,reliefAt,passes,tight,BREATHS,STEPS,TOTAL,STOCK,HEAD,PRIZE,PIECES,rescueStage,rescueHere,rescueBoard,isRescue,clocked,nearness,triesOf,opened,stockOf,drains,bestOf,timeUp,fileRescue,playRescue,lineOf,afterRescueMove} from './dist/rescue.mjs';
 import {kindAt} from './dist/stage-kinds.mjs';
 import {rushStage} from './dist/rush.mjs';
 import {rescueIntro,rescueResult,roomMarkup} from './dist/rescue-ui.mjs';
@@ -46,7 +46,7 @@ for(let g=0;g<60;g++){
  const clock=g%2===0;let s=rescueBoard(3+g%5*4,{clock,tries:g%3,seed:g*911+5}),left=TENTHS;
  const first=JSON.stringify(s);
  while(s.status==='playing'){
-  const m=any(s),before=JSON.stringify(s),r=playRescue(s,m.a,m.b,clock?left-=30:undefined);assert.ok(r.valid);assert.equal(JSON.stringify(s),before);
+  const m=any(s),before=JSON.stringify(s),r=playRescue(s,m.a,m.b,clock?left=Math.max(1,left-30):undefined);assert.ok(r.valid);assert.equal(JSON.stringify(s),before);
   let was=s,sum=s.goals[0].done;
   for(const f of r.frames){
    const now=f.state.tiles.filter(Boolean).length,then=was.tiles.filter(Boolean).length;
@@ -74,7 +74,7 @@ assert.ok(shakes&&rises&&channels);
 
 /* The cabinet comes nearer with time, goes back after a good match, and arrives only when it is over. */
 {const s=rescueBoard(3);let last=0;for(let t=TENTHS;t>0;t--){s.moves=t;const n=nearness(s);assert.ok(n>=last&&n-last<=2&&n<STEPS);last=n}assert.equal(last,STEPS-1);
- s.moves=900;const near=nearness(s);let good=null;for(const m of legalMoves(s)){const r=playRescue(s,m.a,m.b,900);if(r.news.good){good=r;break}}assert.ok(good.state.moves>900&&nearness(good.state)<=near);
+ s.moves=300;const near=nearness(s);let good=null;for(const m of legalMoves(s)){const r=playRescue(s,m.a,m.b,300);if(r.news.good){good=r;break}}assert.ok(good.state.moves>300&&nearness(good.state)<=near);
  const c=rescueBoard(3,{clock:false});c.moves=BREATHS-3;assert.equal(nearness(c),1);c.moves=BREATHS-6;assert.equal(nearness(c),2);
  assert.equal(afterRescueMove(s,s,[]),null);
  assert.ok(timeUp(s));assert.equal(s.status,'lost');assert.equal(nearness(s),STEPS);assert.ok(!timeUp(s));
@@ -84,11 +84,11 @@ assert.ok(shakes&&rises&&channels);
 
 /* The prize: once, and the same for everybody. */
 for(const clock of [true,false]){
- const s=rescueBoard(3,{clock});Object.assign(s,{status:'won',moves:clock?812:20,turn:20});s.goals[0].done=TOTAL;
- const file=save(36,{mode:'bonus',bonus:s}),coins=file.coins;assert.ok(fileRescue(file,s));assert.equal(s.reward,PRIZE);assert.equal(file.coins,coins+PRIZE);assert.equal(bestOf(file,3).seconds,clock?81:100);assert.ok(!fileRescue(file,s));
+ const s=rescueBoard(3,{clock});Object.assign(s,{status:'won',moves:clock?412:20,turn:20});s.goals[0].done=TOTAL;
+ const file=save(36,{mode:'bonus',bonus:s}),coins=file.coins;assert.ok(fileRescue(file,s));assert.equal(s.reward,PRIZE);assert.equal(file.coins,coins+PRIZE);assert.equal(bestOf(file,3).seconds,clock?41:38);assert.ok(!fileRescue(file,s));
  const back=await round(file);assert.equal(back.stamps[3],file.stamps[3]);
- const again=rescueBoard(3);Object.assign(again,{status:'won',moves:1200});again.goals[0].done=TOTAL;assert.ok(fileRescue(file,again));assert.equal(again.reward,0);assert.equal(file.coins,coins+PRIZE);assert.equal(bestOf(file,3).seconds,120);
- assert.ok(rescueHere(file,3));assert.match(stampDetail(file,3),/120 seconds to spare/);assert.match(rescueResult(s,file,''),/Memo is free!/);
+ const again=rescueBoard(3);Object.assign(again,{status:'won',moves:600});again.goals[0].done=TOTAL;assert.ok(fileRescue(file,again));assert.equal(again.reward,0);assert.equal(file.coins,coins+PRIZE);assert.equal(bestOf(file,3).seconds,60);
+ assert.ok(rescueHere(file,3));assert.match(stampDetail(file,3),/60 seconds to spare/);assert.match(rescueResult(s,file,''),/Memo is free!/);
 }
 
 /* Who won the quiet stage keeps it, and one that is half played goes on. */
@@ -115,11 +115,23 @@ for(const t of SCENES)assert.equal(new Set(Array.from({length:10},(_,i)=>3+4*i).
  const asked=[...read('rescue-ui.mjs').matchAll(/host\.sound\(([^)]*)\)/g)].flatMap(m=>[...m[1].matchAll(/'(\w+)'/g)].map(x=>x[1]));assert.ok(asked.length>=7);
  for(const k of asked)assert.ok(names.has(k),'no sound for '+k)}
 
-/* A child of six gets there at the first or second try, and so does everybody else. */
-for(const [who,make,every] of PLAYERS)for(const clock of [true,false]){
- const games=Array.from({length:60},(_,k)=>game(make,every,k*7907+11,{clock})),won=games.filter(g=>g.won).length/games.length,turns=games.reduce((n,g)=>n+g.turns,0)/games.length;
- assert.ok(won>=.95,who+' '+won);assert.ok(turns>=12&&turns<=26,who+' '+turns);
-}
-// Even at ten seconds a move.
-{const slow=[0,1].map(tries=>Array.from({length:60},(_,k)=>game(PLAYERS[0][1],10,k*7907+11,{tries})).filter(g=>g.won).length/60);console.log('Ten seconds a move: first try',slow[0],'second',slow[1]);assert.ok(1-(1-slow[0])*(1-slow[1])>=.8)}
+/* Time given back: little while the cabinet is far, much at the last moment, and never more for a smaller match. */
+for(const size of [0,1,2]){let last=1e9;for(let left=0;left<=TENTHS;left+=10){const r=reliefAt(left,size);assert.ok(r<=last&&r>=0);if(size)assert.ok(r>=reliefAt(left,size-1));last=r}assert.equal(reliefAt(TENTHS,size),RELIEF.far[size]);assert.equal(reliefAt(0,size),RELIEF.near[size])}
+/* Whoever looks around for long is helped: after four seconds the clock runs at a quarter, however it is cut up. */
+assert.equal(passes(0,3000),3000);assert.equal(passes(0,8000),5000);assert.equal(passes(5000,4000),1000);
+{let sum=0;for(let t=0;t<9000;t+=100)sum+=passes(t,100);assert.equal(sum,passes(0,9000))}
+{const s=rescueBoard(3);assert.ok(!tight(s));s.moves=Math.floor(TENTHS/3);assert.ok(tight(s))}
+
+/* At human speeds: an ordinary player is free with 20 to 40 seconds left, a child of six at the first try nearly
+   always and at the second for sure, and nobody is in the last third within the first half minute. */
+const halfway=a=>a.sort((x,y)=>x-y)[a.length>>1],rows=rescueStages(PLAYERS);
+function rescueStages(list){const out={};for(const [who,make,every] of list)out[who]=[0,1].map(tries=>Array.from({length:100},(_,k)=>game(make,every,k*7907+11,{tries,n:k%2?7:3})));return out}
+const won=g=>g.filter(x=>x.won).length/g.length;
+for(const [who,[first,second]] of Object.entries(rows)){const a=won(first),turns=first.reduce((n,g)=>n+g.turns,0)/first.length;
+ console.log(who.padEnd(16),'first',a,'second',won(second),'left',halfway(first.filter(g=>g.won).map(g=>g.left))/10);
+ assert.ok(turns>=12&&turns<=26,who+' '+turns);assert.ok(first.every(g=>g.early>TENTHS/3),who+' is in danger too early')}
+{const left=halfway(rows.ordinary[0].map(g=>g.left))/10;assert.ok(left>=20&&left<=40,'ordinary '+left);assert.ok(won(rows.ordinary[0])>=.98&&won(rows.unhurried[0])>=.97)}
+{const [a,b]=rows['child of six'].map(won);assert.ok(a>=.85,'child '+a);assert.ok(1-(1-a)*(1-b)>=.97)}
+/* Without the clock it stays as gentle as it was. */
+for(const [who,make,every] of PLAYERS)assert.ok(Array.from({length:40},(_,k)=>game(make,every,k*7907+11,{clock:false})).every(g=>g.won),who);
 console.log('Rescue test passed: '+shakes+' shakes, '+rises+' rows from below'+(old?', read by the older version too':''));

@@ -85,7 +85,7 @@ for(const spaced of [false,true]){
  assert.equal(opensAt(s,'file'),128);assert.match(opensText(s,'file'),/^Opens at level \d+$/);
  assert.equal(closedFeature(s,{action:'hq'}).id,'hq');assert.equal(closedFeature(s,{action:'eb-open',view:'gold'}).id,'gold');
  assert.equal(closedFeature(s,{action:'settings'}),null);assert.equal(closedFeature(s,{action:'jump'}),null);
- const doors=thingsPage(s,draw)+staffDoors(s,draw);assert.equal(doors.match(/dr later/g).length,7);assert.match(doors,/Collection<\/b><small>Opens at level \d+</);
+ const doors=thingsPage(s,draw)+staffDoors(s,draw);assert.equal(doors.match(/dr later/g).length,9);assert.match(doors,/Collection<\/b><small>Opens at level \d+</);
  assert.ok(closedFeature(s,{action:'events'}));
  for(const f of SCHEDULE)assert.equal((laterCard(s,f,draw,'').match(/<button/g)||[]).length,1);
  s.schedule.open.shredder=37;s.highest=40;
@@ -119,7 +119,8 @@ for(const old of [0,19,102])for(const [h,had] of [[44,false],[96,true]]){const s
 // Saves from before the schedule.
 for(const level of [4,12,39,120,1500]){
  const old=load(base(level));delete old.schedule;const before=JSON.stringify(old);
- prepSchedule(old);assert.ok(ids.every(id=>late.has(id)||isOpen(old,id)),'level '+level);
+ prepSchedule(old);// The drafting table is new for everybody and leaves no mark, so that older versions still read the save.
+ assert.ok(ids.every(id=>late.has(id)||id==='scrapbook'||(id==='maker'?isOpen(old,id)===(level>=114):id==='watch'?isOpen(old,id)===(level>=142):isOpen(old,id))),'level '+level);assert.ok(!('maker' in old.schedule.open));
  // Everyone meets the pets through their card: once, late, and never on top of another.
  assert.ok(!isOpen(old,'pets'));if(level<154)assert.equal(dueIntro(old),null);else{old.highest=level+2;assert.equal(dueIntro(old).id,'pets');old.highest=level;introduce(old,'pets');assert.equal(dueIntro(old),null)}
  const {schedule,...rest}=old;assert.equal(JSON.stringify(rest),before);
@@ -151,3 +152,14 @@ assert.match(app,/schedule:undefined/,'picking a later chapter keeps the whole o
  const knows=load(base(96));knows.extras.read[1]=true;assert.equal(lateIntro(knows),null);assert.doesNotMatch(nudges(knows).join(''),/small mystery/);
  const young=load(base(96));young.schedule={open:{shuffle:3,tools:7,mail:80}};assert.equal(lateIntro(young),null);}
 console.log('One interruption at most between levels. Saves at 4, 12, 39, 120 and 1,500 keep every feature.');
+
+// A name that 2.9.4 does not know would make it refuse the whole save. What came after it is open by its level alone.
+{const KNOWN=new Set('shuffle tools payday hq card stamps staff goals shredder streak bring gold seals trips file mail pets daily races events shifts games'.split(' '));
+ for(const highest of [1,3,4,62,141,142,160,1500])for(const schedule of [undefined,{open:{}},{open:{shuffle:3,tools:7,events:3}}]){
+  const s=load({...base(highest),...(schedule?{schedule:JSON.parse(JSON.stringify(schedule))}:{})});
+  for(const s2 of [s,load(JSON.parse(JSON.stringify(s)))]){
+   for(const id of Object.keys(s2.schedule.open))assert.ok(KNOWN.has(id),id+' at '+highest);
+   // So an old save waits for 142 like everybody, and whoever is past it keeps the page on every start.
+   assert.equal(isOpen(s2,'watch'),highest>=142,'watch at '+highest);
+  }
+ }}

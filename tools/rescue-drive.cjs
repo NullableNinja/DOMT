@@ -6,7 +6,7 @@ exports.saveAt=(n,o={})=>{const stars={};for(let i=1;i<n;i++)stars[i]=i%4?3:2;re
 exports.open=async(b,o={})=>{
  const c=await b.newContext({viewport:{width:o.w||393,height:o.h||852},deviceScaleFactor:o.dpr||1,hasTouch:true,serviceWorkers:'block'});
  await c.route('http://x.test/**',r=>{const u=new URL(r.request().url()).pathname.slice(1)||'index.html';try{r.fulfill({body:fs.readFileSync(R+u),contentType:T[u.split('.').pop()]})}catch{r.fulfill({status:404,body:''})}});
- await c.addInitScript(([s,clock])=>{localStorage['unfolded-save-v1']??=JSON.stringify(s);if(clock===false)localStorage['unfolded-save-v1-clock-v1']='off'},[exports.saveAt(o.level||36,o),o.clock]);
+ await c.addInitScript(([s,clock])=>{localStorage['unfolded-save-v1-age-v1']??='{"group":"grown","by":"self","terms":"2027-01","ok":[],"met":"2027-01"}';localStorage['unfolded-save-v1']??=JSON.stringify(s);if(clock===false)localStorage['unfolded-save-v1-clock-v1']='off'},[exports.saveAt(o.level||36,o),o.clock]);
  const p=await c.newPage();p.setDefaultTimeout(9000);p.err=[];p.on('pageerror',e=>p.err.push(e.message));p.on('console',m=>m.type()==='error'&&p.err.push(m.text()));
  await p.goto('http://x.test/');await p.waitForTimeout(1200);return p};
 // Puts every greeting away and presses Play until the card of the stage is up.

@@ -12,6 +12,13 @@ const D=path.resolve(process.argv[2]||'dist'),O=path.resolve(process.argv[3]||'.
  await p.goto(pathToFileURL(file).href);
  const play=p.locator('.hm-play,.sm-play,[data-action=play]').first();await play.waitFor({timeout:25000});
  await p.screenshot({path:O+'/portable-1.png'});
+ // The first question is packed too, and so are the pages it leads to.
+ const ask=p.locator('.ag-ok');if(await ask.count()){
+  const read=async()=>{const [page]=await Promise.all([p.waitForEvent('popup'),p.locator('#modal a[data-age-page]').last().click()]);
+   await page.waitForSelector('h1');if(await page.evaluate(()=>getComputedStyle(document.querySelector('h1')).backgroundColor)!=='rgb(216, 52, 60)')errors.push('The page about privacy has lost its style');await page.close()};
+  const early=await p.locator('#modal a[data-age-page]').count();if(early)await read();
+  await p.click('[data-action=age][data-id=n9]');await ask.click();if(!early){await read();await p.click('[data-id=later]')}
+ }
  const close=async()=>{for(let i=0;i<6&&!await p.locator('#modal').isHidden();i++){await p.locator('#modal button').last().click().catch(()=>{});await p.waitForTimeout(400)}};
  await close();if(!await p.locator('#board .cell').count())await play.click();await p.waitForTimeout(900);await close();
  const cells=await p.locator('#board .cell').count();await p.screenshot({path:O+'/portable-2.png'});

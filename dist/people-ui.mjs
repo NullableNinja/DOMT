@@ -88,7 +88,7 @@ export function createWho({people,art,modal,close,settle,toast,started,changed=(
    return true
   },
   // The face on the map. Only where there is a choice.
-  button(){document.querySelector('.pp-me')?.remove();if(people.several)document.querySelector('.topbar')?.append(make())},
+  button(){document.querySelector('.pp-me')?.remove();if(people.several)document.querySelector('.topright .quick-audio')?.before(make())},
   row:()=>'<button class="secondary pp-set" data-action="'+(people.several?'who':people.gone.length?'who-list':'who-add')+'">'+(people.several?face(people.me)+'<span>Who’s playing? <small>'+esc(called(people.me))+'</small></span>':people.gone.length?'Players':'Add another player')+'</button>'
  };
  function make(){

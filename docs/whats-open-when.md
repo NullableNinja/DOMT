@@ -21,18 +21,19 @@ The one exception to rule 1 is the age question. It has to come before anything 
 
 | Level | What | How it shows | State |
 | ---: | --- | --- | --- |
-| 1 | Age question, terms | Once, before the first level | Coming |
-| 1 | Grown-ups' corner | A row in Settings, no card | Coming |
+| 1 | Age question, "What the game keeps" | Once: a new player before the first level, everybody else on the map | Here |
+| 1 | Grown-ups' corner | A row in Settings, no card | Here |
 | 1 | Who's playing? | A row in Settings. The face on the map only with two or more players | Here |
 | 3 | Shuffle | A labeled button | Here |
 | 7 | Desk tools | Card | Here |
 | 11 | Payday, Headquarters | A stop on the path, and "World complete" leads to the first bare spot | Here |
+| 11 | Missing stars | A row behind the world button, and one line on the first win that leaves some behind, later only on a sheet without other news | Here |
 | 13 | Punch clock | A button on the map | Here |
 | 16 | Stamps | A page that fills itself | Here |
 | 22 | Coworkers | Card | Here |
 | 28 | Card packs | Card | Here |
 | 31 | Today's goals | Three ticks on the punch clock | Here |
-| 35 | Rescue | A bonus stage, then every 40 levels | Coming |
+| 35 | Rescue | A bonus stage, then every 40 levels | Here |
 | 37 | Case of the Week | Card | Here |
 | 37 | Event bar | Part of the Case of the Week, no card | Here |
 | 45 | Rush Hour | A bonus stage, then after 65, 85 and so on | Here |
@@ -40,16 +41,16 @@ The one exception to rule 1 is the age question. It has to come before anything 
 | 80 | Hot cocoa | A gift from the boss of level 80 | Here |
 | 102 | Bring along | A label on its button, once | Here |
 | 108 | Golden Paper | Card | Here |
-| 114 | Your levels (level maker) | One card at HQ | Coming |
+| 114 | Your levels (level maker) | One card at HQ | Here |
 | 119 | Gold seals | They say what they are | Here |
 | 122 | Courier trips | Card | Here |
 | 128 | Today's File | A row on the Today page | Here, was 45 |
 | 136 | Night Mail | Card | Here |
-| 142 | Watch it again (playback) | A line on the result sheet, no card | Coming |
-| 148 | Multiplier and race | Part of the Case of the Week: the tag, and one line the first time | Coming |
+| 142 | Watch it again (playback) | A line on the result sheet and “Your last games” at HQ, no card | Here |
+| 148 | Multiplier and race | Part of the Case of the Week: the tag, and one line the first time | Here |
 | 154 | Pets | Card | Here |
-| 154 | Gems for stars | A row on the gem sheet, no card. Gems first mean something here | Coming |
-| 160 | Scrapbook | A page at HQ, no card | Coming |
+| 154 | Gems for stars | Part of the Pets card. Whoever has the pets already gets one card with the total, as the one piece of news of a visit, before anything late | Here |
+| 160 | Scrapbook | A heart on the win sheet and a page at HQ, no card | Here |
 
 The eleven before level 100: Shuffle, tools, Payday, HQ, punch clock, stamps, coworkers, card packs, goals, Case of the Week, Super Confetti.
 
@@ -65,14 +66,15 @@ For players who settled in 2.9.3. One line is one visit.
 | --- | --- | --- | --- | --- |
 | Before the first level | Age question | Age question | Age question | Age question |
 | At once, without a word | Event bar | Event bar | Event bar | Event bar |
-| Visit 1, after the level | Super Confetti, at its own level 53 | Card packs | Card packs | Card packs |
-| Visit 2 | Card packs | New tricks (coworkers) | New tricks | New tricks |
-| Visit 3 | | Your levels | Pets | Pets |
+| Visit 1, after the level | Card packs | Card packs | Card packs, unless the level ends a world | Card packs |
+| Visit 2 | | New tricks (coworkers) | Gems for stars | Gems for stars |
+| Visit 3 | | Your levels | New tricks | New tricks |
 | Visit 4 | | | Your levels | Your levels |
-| At its level | As in the table above | Pets 154 | | |
+| At its level | As in the table above, Super Confetti six levels after the packs | Pets 154 | | |
 
 - "New tricks" comes only to players who never had that letter, and brings its three tools with it.
-- Super Confetti at 53 is no backlog: somebody at 52 has just got there.
+- Super Confetti at 53 is no backlog: somebody at 52 has just got there. It keeps its six levels from the packs all the same.
+- The age question is no news. What comes after the level comes on the same visit.
 - Pets come before the level maker, because gems have been collected for a while by then.
 - Card packs come first, because everybody sees them after every level from then on.
 - Rescue and Rush Hour are met on the path: a player at 320 finds the next of each at 325 to 355, one at a time.
