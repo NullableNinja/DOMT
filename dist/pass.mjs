@@ -57,7 +57,7 @@ export function passBoard(link){
 
 const place=p=>p.day===null?'level '+fmt(p.level):'a Case of the Day';
 export const passTitle=b=>{const p=readPass(b.pass);return p?.day===null?'Level '+p.level:'Case of the Day'};
-export function passText(link){const p=readPass(link);return 'I scored '+fmt(p.score)+' on '+place(p)+' at My Dept. of Matching Things. Beat that.'}
+export function passText(link){const p=readPass(link);return 'I scored '+fmt(p.score)+' on '+place(p)+' at the Dept. of Matching Things. Your turn.'}
 export const isNew=save=>save.highest===1&&!save.stars?.[1];
 
 // Rules on this board that the player has not been taught yet.
@@ -70,27 +70,28 @@ const PLANE='<svg viewBox="0 0 32 32" aria-hidden="true"><path fill="none" strok
 export const passButton=link=>link?'<button class="dk-plain pf-send" data-action="pass-send" data-link="'+link+'" aria-label="Pass this file along">'+PLANE+'<small>Pass on</small></button>':'';
 
 export function passOffer(save,link,draw,racing=false){
- const p=readPass(link),b=passBoard(link),rules=newRules(save,b),shown=rules.slice(0,2);
- return '<div class="dk-end pf"><div class="pf-who"><i>'+draw(p.face)+'</i><h2>'+COMP[p.face].name+'’s colleague scored '+fmt(p.score)+' on '+place(p)+'. Beat that.</h2></div>'+
-  '<p class="pf-job"><b>'+b.moves+' moves.</b> '+describeGoals(b).map(g=>g.text).join(' · ')+'</p>'+
+ const p=readPass(link),b=passBoard(link),rules=newRules(save,b),fresh=isNew(save),shown=rules.slice(0,2);
+ return '<div class="dk-end pf"><div class="pf-who"><i>'+draw(p.face)+'</i><h2>A friend scored '+fmt(p.score)+' on '+place(p)+'. Can you beat it?</h2></div>'+
+  // The board says its goals in pictures a second later, which is enough on a first visit.
+  (fresh?'':'<p class="pf-job"><b>'+b.moves+' moves.</b> '+describeGoals(b).map(g=>g.text).join(' · ')+'</p>')+
   (shown.length?'<div class="pf-rules">'+shown.map(k=>k==='intro'?'<p>Swap two neighbors. Line up three of the same shape.</p>':card(k,true)).join('')+(rules.length>2?'<p>'+(rules.length-2)+' more '+(rules.length===3?'rule':'rules')+' on this board. Hold a piece to read about it.</p>':'')+'</div>':'')+
-  '<p class="pf-safe">'+(racing?'Just for fun, but a race you left halfway will start over.':'Just for fun. Your own game stays exactly as it is.')+'</p>'+
-  '<div class="dk-actions"><button class="dk-plain" data-action="pass-leave">Not now</button><button class="dk-go" data-action="pass-play" data-link="'+link+'"><span>Play this file</span></button></div></div>';
+  '<p class="pf-safe">'+(fresh?'Just for fun. Your own game starts at level 1, and it starts easy.':racing?'Just for fun, but a race you left halfway will start over.':'Just for fun. Your own game stays exactly as it is.')+'</p>'+
+  '<div class="dk-actions">'+(fresh?'<button class="dk-plain" data-action="pass-start">Level 1</button>':'<button class="dk-plain" data-action="pass-leave">Not now</button>')+'<button class="dk-go" data-action="pass-play" data-link="'+link+'"><span>Play</span></button></div></div>';
 }
 
 export function passResult(save,b,draw){
  const p=readPass(b.pass),won=b.status==='won',gap=b.score-p.score,fresh=isNew(save),back=passFor(save,b);
- const title=!won?'Out of moves':gap>0?'You beat it!':gap?'Filed, but not beaten':'A perfect tie';
- const line=!won?'Finish the file to put your score up against theirs.':gap>0?fmt(gap)+' points clear. They should hear about this.':gap?fmt(-gap)+' points short. Spare moves are worth a lot.':'The same score. Redline is checking both.';
+ const title=!won?'Out of moves':gap>0?'You beat it!':gap?'Finished, but not beaten':'A perfect tie';
+ const line=!won?'Finish the board to put your score up against theirs.':gap>0?fmt(gap)+' points clear. They should hear about this.':gap?fmt(-gap)+' points short. Spare moves are worth a lot.':'The same score. Redline is checking both.';
  const side=(face,name,score,best)=>'<span class="'+(best?'best':'')+'"><i>'+draw(face)+'</i><small>'+name+'</small><b>'+score+'</b></span>';
  const again='<button class="'+(won?'dk-plain':'dk-go')+'" data-action="retry"><span>Try again</span></button>';
  const send=back?'<button class="'+(fresh?'dk-plain wide':'dk-go')+'" data-action="pass-send" data-link="'+back+'"><span>Send one back</span></button>':'';
  const start='<button class="'+(won?'dk-go':'dk-plain wide')+'" data-action="pass-start"><span>Start from level 1</span></button>';
- return '<div class="dk-end pf"><h2>'+title+'</h2><div class="pf-two">'+side(p.face,'Them',fmt(p.score),won&&gap<0)+side(save.equipped||0,'You',won?fmt(b.score):'Not filed',won&&gap>0)+'</div>'+
-  '<p class="pf-job">'+line+(fresh?' There are thousands more files, and they start easy.':'')+'</p>'+
+ return '<div class="dk-end pf"><h2>'+title+'</h2><div class="pf-two">'+side(p.face,'Them',fmt(p.score),won&&gap<0)+side(save.equipped||0,'You',won?fmt(b.score):'Not finished',won&&gap>0)+'</div>'+
+  '<p class="pf-job">'+line+(fresh?' There are thousands more levels, and they start easy.':'')+'</p>'+
   (fresh?won?send:start:'')+
   '<div class="dk-actions">'+(won?again+(fresh?start:send):'<button class="dk-plain" data-action="pass-leave">Home</button>'+again)+'</div>'+
-  (won?'<button class="dk-link" data-action="pass-leave">'+(fresh?'Look around first':'Back to my own files')+'</button>':'')+'</div>';
+  (won?'<button class="dk-link" data-action="pass-leave">'+(fresh?'Look around first':'Back to my own game')+'</button>':'')+'</div>';
 }
 
 // The phone's own share sheet if it has one, otherwise the clipboard, otherwise the plain link.

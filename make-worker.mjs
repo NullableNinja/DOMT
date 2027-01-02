@@ -6,7 +6,9 @@ import {createHash} from 'node:crypto';
 const root=new URL('./dist/',import.meta.url);
 // Painted map pages are kept as the player climbs, not downloaded all at once. See keep() below.
 const ONDEMAND=/^map-\d+\.webp$/;
-const paths=readdirSync(root,{recursive:true,withFileTypes:true}).filter(f=>f.isFile()&&!['.nojekyll','sw.js','download.mjs'].includes(f.name)&&!ONDEMAND.test(f.name)).map(f=>relative(fileURLToPath(root),f.parentPath+"/"+f.name).replaceAll("\\","/")).sort();
+// Only other apps fetch the picture under a shared link. The game never shows it.
+const OUTSIDE=['link-card.jpg'];
+const paths=readdirSync(root,{recursive:true,withFileTypes:true}).filter(f=>f.isFile()&&!['.nojekyll','sw.js','download.mjs',...OUTSIDE].includes(f.name)&&!ONDEMAND.test(f.name)).map(f=>relative(fileURLToPath(root),f.parentPath+"/"+f.name).replaceAll("\\","/")).sort();
 // Content-aware URLs keep imports consistent while older HTTP caches expire.
 // The worker uses the same immutable game resources without the URL labels.
 const template=readFileSync(new URL('index.html',root),'utf8')
