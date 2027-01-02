@@ -105,7 +105,7 @@ for(const s of [rescueBoard(3),rescueBoard(3,{clock:false}),rescueBoard(3,{tries
 assert.deepEqual([3,7,11,15].map(n=>sceneOf(n).id),['mail','wash','mail','wash']);
 for(const t of SCENES)for(const k of ['name','friend','help','free','stuck','runs','cry','late'])assert.ok(t[k],t.id+' '+k);
 for(const t of SCENES)assert.equal(new Set(Array.from({length:10},(_,i)=>3+4*i).filter(n=>sceneOf(n)===t).map(n=>lineOf({bonus:n}))).size,5,t.id);
-{const s=rescueBoard(7);assert.match(rescueIntro(s),/Help the Sock Collector![^]*let the foam run out/);assert.match(roomMarkup(s),/rs-in-wash/);assert.doesNotMatch(roomMarkup(s)+rescueIntro(s),/undefined/);s.status='lost';assert.match(rescueResult(s,save(76),''),/Just a little dizzy/)}
+{const s=rescueBoard(7);assert.match(rescueIntro(s),/Help the Sock Collector![^]*let the foam run out/);assert.match(roomMarkup(s),/rs-in-wash/);assert.doesNotMatch(roomMarkup(s)+rescueIntro(s),/undefined/);s.status='lost';assert.match(rescueResult(s,save(76),''),/Just a little dizzy/);s.status='won';assert.match(rescueResult(s,save(76),''),/All clean![^]*Everybody will hear about this/)}
 
 /* Every sound it asks for is one the game can make. A wrong name is silent and says nothing. */
 {const {readFileSync}=await import('node:fs'),read=f=>readFileSync(new URL('./dist/'+f,import.meta.url),'utf8');
