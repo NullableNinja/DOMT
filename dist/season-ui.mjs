@@ -76,6 +76,6 @@ export function seasonShelf(s,day){
  if(!showing(s,day)&&!steps(s).some(Boolean))return '';
  const {list,next}=shelf(s,day);if(!list.length)return '';
  const item=x=>'<li><button data-action="season" data-id="'+x.index+'" aria-label="'+monthName(seasonMonth(x.index))+': '+x.name+', '+progress({...x,run:0})+'"><span class="'+(x.keepsake?'':'wait')+'" aria-hidden="true">'+treasureArt(keepId(x.id,x.gold))+'</span><b>'+x.name+'</b><small>'+(x.pages<PAGES?x.pages+' of '+PAGES+' pages':monthName(seasonMonth(x.index)))+'</small></button></li>';
- return '<section class="se-shelf"><h2>Past seasons</h2><ol>'+list.map(item).join('')+'<li class="board" aria-hidden="true"></li>'.repeat((3-list.length%3)%3)+'</ol>'+
+ return '<section class="se-shelf"><h2>Past seasons</h2><ol>'+list.map(item).join('')+('<li class="board" aria-hidden="true"><span>'+treasureArt(keepId(SEASONS[0].id))+'</span></li>').repeat((3-list.length%3)%3)+'</ol>'+
   (next?'<p>Nothing here closes. The next weekly story you finish also opens a page of <b>'+next.name+'</b>.</p>':'')+'</section>';
 }

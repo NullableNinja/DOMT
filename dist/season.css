@@ -56,9 +56,9 @@
 /* ---- Past seasons: keepsakes on wooden boards ---- */
 .se-shelf{margin-top:26px}.se-shelf h2{margin:0 0 14px;font:800 23px/1.1 var(--title-font)}
 .se-shelf ol{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 0;margin:0;padding:0;list-style:none}
-.se-shelf li{display:flex}.se-shelf .board::before{content:"";align-self:flex-start;flex:1;aspect-ratio:1/.8;margin:0 -5px;border-bottom:9px solid #a35a45;box-shadow:0 5px 0 #6b3428}
+.se-shelf li{display:flex}.se-shelf .board{align-items:flex-start;padding:0 5px}.se-shelf .board svg{visibility:hidden}
 #app .se-shelf button{display:flex;flex-direction:column;align-items:center;width:100%;padding:0 5px 4px;border:0;background:none;color:inherit;font-family:inherit;text-align:center;cursor:pointer}
-.se-shelf button>span{display:block;padding:0 12% 3px;border-bottom:9px solid #a35a45;box-shadow:0 5px 0 #6b3428,0 12px 10px -2px #0e071359;margin:0 -5px;width:calc(100% + 10px)}
+.se-shelf :is(button,.board)>span{display:block;padding:0 12% 3px;border-bottom:9px solid #a35a45;box-shadow:0 5px 0 #6b3428,0 12px 10px -2px #0e071359;margin:0 -5px;width:calc(100% + 10px)}
 .se-shelf .wait svg{opacity:.32}
 .se-shelf svg{display:block;width:100%;max-width:96px;height:auto;margin:auto}
 .se-shelf b{margin-top:14px;font:800 15px/1.15 var(--title-font);text-wrap:balance}.se-shelf button small{margin-top:3px;font:700 14px/1.1 var(--copy-font);opacity:.85}

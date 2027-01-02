@@ -82,6 +82,10 @@ Each story has a source (`caseladder.mjs`): something a move already does, such 
 
 `save.benefits.case.weeks[week]` is `{n, p, r?, t, k, q}`: the source, the items found and the ranks paid. `n` and `p` are the items and steps of weeks played before the ladder. A week that was under way keeps its share of progress. Some weeks the ladder wears a shape (`caseshape.mjs`): an egg that hatches, or a castle or fountain built piece by piece. The week decides which and the rank decides how far, so nothing is saved for it. What the card last showed is a bookmark on this device, `unfolded-shape-v1`. Why it looks like this, and what a season could add, is in `weekly-event-design.md`.
 
+## Seasons
+
+From February 2027 each month has a name, a look on the map and a four-page story that opens with the weekly stories. It is not in the table, because it is no feature to learn: it has one card a month, at least six levels after any introduction, and only for somebody who has finished a weekly story or is past level 100. Nothing new is saved. See `seasons.md`.
+
 ## The weekly story, a page a day
 
 Items, totals and prizes are paid at once. Only the reading waits: page one is out on Monday and page six on Saturday (`pages.mjs`). Somebody who starts late reads everything they have earned. Pages follow the first ten boards' worth of items, not the ranks. How far they have read is a bookmark on this device, `unfolded-page-v1` = `{week, page}`, and never part of the save. Home says "A new page" when one comes out. Finished weeks stay in Back issues, worked out from `save.benefits.case.weeks`, so nothing new is saved. New stories go at the end of `caseweek-story.mjs`.
