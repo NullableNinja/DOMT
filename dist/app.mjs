@@ -34,7 +34,7 @@ import {VERSION,HOME,makeCode,cleanCode,showCode,codeExchange,codeStore,eraseCod
 import {prepPets,petsNew,countWin} from './pets.mjs';
 import {petsPage,petPage,petAction,petReact,petAfter,mapTrail,boardPal,boardWalk} from './pets-ui.mjs';
 import {earned as gemsEarned,gemMoment,starSteps} from './gems.mjs';
-import {roomOnWin,saidLater} from './win-room.mjs';
+import {roomOnWin,saidLater,pageSaid} from './win-room.mjs';
 import {missingCard,moreOnWin,starGain,starChip,starNews,starNewsSeen,starNewsCard,TOLD,LINE} from './stars-left.mjs';
 import {ICON,playDesk,tool,tally,openingCall,openingCard,bossCard,besides,playDemo,winSheet,lossSheet,bossWin} from './desk.mjs';
 import {homeView,firstDays} from './home.mjs';
@@ -2169,7 +2169,7 @@ function finalize(weekFiled=false){
  const unsaid=$('modal').querySelector('.wr')?roomOnWin($('modal')).hidden:[];if(unsaid.some(x=>x.querySelector('.fg')))starGems=0;
  fitWin($('modal'));charmFound=null;
  // The sheet pays out one thing after the other. News of goals and ranks comes when it is done.
- const shown=filed?payoff.sheet($('modal'),{rank:!!$('modal').querySelector('.cw-row.up')}):null,cheers=()=>{if(party&&bossMotion()&&state()===s)celebrate(using(save,'show'))};
+ const shown=filed?payoff.sheet($('modal'),{rank:!!$('modal').querySelector('.wr-week:not([data-out]) .cw-row.up')}):null,cheers=()=>{if(party&&bossMotion()&&state()===s)celebrate(using(save,'show'))};
  if(filed&&!shown&&!(s.payday&&payoff.receipt($('modal'),()=>{sound('win');confetti()}))&&(deskResult(s)||s.payday))sound('win');
  // Somebody who is already on the next level hears it after the first move there.
  if(shown)payoff.row($('modal'),shown);
@@ -2248,7 +2248,8 @@ function showResult(){
  const stars=win?starsFor(s):0,page=Math.floor((s.level-1)/10),finale=campaign&&s.level===CAMPAIGN_LENGTH&&win,closed=campaign&&s.boss!==null&&s.first,tale=win&&!trial&&!day?tellWin(save,s):null;
  if(tale&&starGems)tale.loot.unshift(starChip(starGems));
  // A closed case has news of its own, so a page of the weekly story stays unread for later.
- if(tale&&!closed)readPage(save,tale.page);
+ // And so it does when the sheet has no room for it. That is settled at the end of this turn.
+ if(tale?.page>=0&&!closed)queueMicrotask(()=>{if(pageSaid($('modal')))readPage(save,tale.page)});
  const hire=s.unlocked!==undefined&&isOpen(save,'staff')?COMP[s.unlocked]:null;
  const earned=tale?tale.coins:(s.reward||0)+30*(s.medals?.length||0),mate=tale?.who==='R'||tale?.boss!=null?creature(tale.boss??24):mateArt(tale?.who==='P'?0:mateOf(s));
  const map=day?{action:'map',label:'Home'}:trial||replay?{action:'resume',label:'Journey'}:{action:'map',label:'Map'};
