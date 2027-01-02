@@ -1,0 +1,54 @@
+// The way to "Watch it again". Writing down is always on and small; the player and Pip's thinking are fetched
+// when somebody opens a game. app.mjs calls note() after every action and act() for every button.
+import {createRecorder} from './recorder.mjs';
+import {levelOfBase,readGame,core} from './replay.mjs';
+import {need,ON_ITS_WAY} from './volumes.mjs';
+import {remaining,counted,describeGoals} from './objectives.mjs';
+import {pageHead} from './sheets.mjs';
+import {door} from './places.mjs';
+
+const copy=x=>JSON.parse(JSON.stringify(x));
+let room=null;const fetchRoom=()=>import('./watch.mjs').then(m=>room=m);
+// g: what the desk draws with and what the page can do. See createWatch() in app.mjs.
+export function createDoor(g,version){
+ const book=createRecorder({version});
+ let back=null,moment=null,asked=0;
+ async function open(game,from){
+  const id=++asked;
+  try{await Promise.all([fetchRoom(),need(Math.max(1,levelOfBase(readGame(game.text).base)))])}catch{g.say(ON_ITS_WAY.replace('Your level','This game'));return}
+  // Somebody who has gone somewhere else meanwhile is left alone.
+  if(id!==asked||g.busy()||g.where()!==from)return;
+  const sorry=room.openWatch(game.text,host);if(sorry){g.say(sorry);return}
+  back=from;g.go('watch');
+ }
+ const host={...g,close(){room.stopWatch();back==='play'?g.result():g.go(back==='games'?'games':'map')},
+  missing:s=>describeGoals(s).filter(x=>remaining(x)>0).map(x=>({art:g.goalArt(s,x),n:remaining(x),label:x.kind==='boss'?'HP':counted(x.label,remaining(x))})),
+  // Today's File pays, and a Payday is over in six moves: no rehearsals for those.
+  canTry:s=>s.status==='playing'&&s.day==null&&!s.payday,
+  tryFrom(s){moment=copy(s);room.stopWatch();again()}};
+ // A practice board from that very moment. It lives where practice lives, so it pays nothing and touches nothing.
+ function again(){const b=core(moment);Object.assign(b,{introduced:true,fromGame:true,events:[],changedHazards:[]});delete b.bonus;g.practice(b)}
+ return {
+  note:(...x)=>book.note(...x),clear:()=>book.clear(),
+  // The button on a result. Nothing is shown when there is nothing to watch.
+  button:(mode,s)=>book.of(mode,s)?'<button class="dk-link wt-link" data-action="watch" data-id="'+book.of(mode,s).id+'">Watch it again</button>':'',
+  shelf:s=>door(s,{action:'games',art:'<span class="wt-door">▶</span>',name:'Your last games',note:book.list().length?'Watch '+(book.list().length===1?'it':'them')+' again':'Nothing here yet'}),
+  // True when the button was one of ours.
+  act(a,data){
+   if(a==='watch'){const x=book.find(data.id);if(x)open(x,g.where());else g.say('This game is not here any more.');return true}
+   if(a==='games'){g.go('games');return true}
+   if(a==='watch-keep'){const x=book.find(data.id);if(x&&!book.keep(x.id,!x.kept))g.say('You can keep 20 games. Let one go first.');g.redraw();return true}
+   if(a==='retry'&&g.fromGame()&&moment){again();return true}
+   return false;
+  },
+  page(tab){
+   if(tab==='games'){
+    if(!room){fetchRoom().then(()=>{if(g.where()==='games')g.redraw()},()=>g.say(ON_ITS_WAY.replace('Your level','This page')));return '<section class="sh-page">'+pageHead('Your last games',{back:'things',label:'Back to My things'})+'</section>'}
+    return room.gamesPage(book.list(),{head:pageHead('Your last games',{back:'things',label:'Back to My things'}),name:g.nameOf});
+   }
+   return room?.watching()?room.watchPage():'';
+  },
+  mount(){room?.mountWatch()},
+  left(){room?.stopWatch()},
+ };
+}
