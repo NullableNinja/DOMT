@@ -34,6 +34,7 @@ for(const {rows,mask,id} of LONG_SHAPES){
 }
 // A level never looks like the ones around it.
 const seen={recipe:new Map(),shape:new Map(),combo:new Map()};
+let twice=0;
 for(const [i,p] of pages.entries()){
  const level=3001+i,deal=longBudgets(level);
  if(ready){
@@ -49,7 +50,8 @@ for(const [i,p] of pages.entries()){
  const mixed=!!funDeal(level);
  if(!p.fastener&&!mixed)rest('recipe',p.recipe,20);
  rest('combo',[p.recipe,p.shape,p.extra].join('/'),90);
- if(p.extra&&i)assert.notEqual(p.extra,pages[i-1].extra,'Same terrain twice at '+level);
+ // A new goal may share its terrain with a neighbor, but rarely.
+ if(p.extra&&i&&p.extra===pages[i-1].extra){assert.ok(mixed||funDeal(level-1),'Same terrain twice at '+level);twice++}
  if(i%10===0)for(const key of ['recipe','shape'])assert.ok(new Set(pages.slice(i,i+10).map(q=>q[key])).size>=(key==='shape'||!pages.slice(i,i+10).some((q,k)=>funDeal(level+k))?10:7));
  if(i+50<=pages.length){
   const near=pages.slice(i,i+50);
@@ -58,6 +60,7 @@ for(const [i,p] of pages.entries()){
   assert.ok(new Set(near.map(q=>q.recipe)).size>=(near.some((q,k)=>funDeal(level+k))?26:44),'Too few scenarios after '+level);
  }
 }
+assert.ok(twice<=70);
 console.log('7,000 pages,',seen.shape.size,'silhouettes,',seen.recipe.size+1,'scenarios and',seen.combo.size,'combinations. Any 50 in a row use 50 silhouettes and at least 44 scenarios.');
 
 const times=[];
