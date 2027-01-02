@@ -2,7 +2,7 @@
 // Pure rules only. ball.mjs draws it, progress.mjs counts it, benefits.mjs deals it.
 import {isOpen} from './schedule.mjs';
 import {HELP} from './crew.mjs';
-import {ROCKET_SPOTS,POPPER_SPOTS} from './rocket-spots.mjs';
+import {ROCKET_SPOTS,POPPER_SPOTS,CONFETTI_SPOTS} from './rocket-spots.mjs';
 // Wins in a row, and the one power each new level then starts with. At 10 the Super Confetti
 // joins the Rocket. ladder-report.mjs measures each step. Every one must win more than the last.
 export const STEPS=[[5,'row'],[10,'row']];
@@ -33,9 +33,9 @@ export function restoreStreak(s,b){
  delete b.lostStreak;delete b.lostCaught;
 }
 
-// A Rocket or Popper near the middle spoils the luck of some deals: it changes what falls next.
+// A power near the middle spoils the luck of some deals: it changes what falls next.
 // tune-rocket.mjs plays them and names a better space, for one that is alone on the level's own board.
-const SPOTS={row:ROCKET_SPOTS,bomb:POPPER_SPOTS};
+const SPOTS={row:ROCKET_SPOTS,bomb:POPPER_SPOTS,prism:CONFETTI_SPOTS};
 export const namedSpot=(b,powers)=>powers.length===1&&!b.variant&&!startPowers(b).length&&!broughtTo(b).length?SPOTS[powers[0]]?.[b.level]:undefined;
 // Turn ordinary pieces near the middle of an unplayed board into powers, the same way every time
 // and without drawing a random number. Never a guided swap, a marked tile, a parcel, gold paper

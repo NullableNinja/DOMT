@@ -1,25 +1,26 @@
 // node rocket-spot-test.mjs
-// On some levels the free Rocket of a streak, or the Popper of a cup of cocoa, spoils a good deal when it lies
+// On some levels the free Rocket of a streak, the Popper of a cup of cocoa or a Super Confetti spoils a good deal when it lies
 // nearest the middle. Those levels name another free space in dist/rocket-spots.mjs. Nothing else about a
 // starting power may change.
 import assert from 'node:assert/strict';
 import {readFileSync,readdirSync} from 'node:fs';
 import {makeLevel,findMatches,legalMoves,move,suggest} from './dist/engine.mjs';
 import {placePowers,dealLadder,namedSpot} from './dist/ladder.mjs';
-import {ROCKET_SPOTS,POPPER_SPOTS} from './dist/rocket-spots.mjs';
+import {ROCKET_SPOTS,POPPER_SPOTS,CONFETTI_SPOTS} from './dist/rocket-spots.mjs';
 import {init,prepBoard} from './dist/progress.mjs';
 import {prepareExtras} from './dist/overtime.mjs';
 import {prepBenefits,openCase} from './dist/benefits.mjs';
 import {prepSchedule} from './dist/schedule.mjs';
 import {drink,serve} from './dist/cocoa.mjs';
+import {bringAlong} from './dist/bring.mjs';
 import {encodeSave,readSave} from './dist/transfer.mjs';
 import {boardMark,wins,laid} from './tune-rocket.mjs';
 import {rocketSpoils,rocketMiss,withRocket,ROOM} from './rocket-cost.mjs';
 
-const SPOTS={row:ROCKET_SPOTS,bomb:POPPER_SPOTS},levels=spots=>Object.keys(spots).map(Number),listed=levels(ROCKET_SPOTS),put=(b,powers,...named)=>{const c=structuredClone(b);return {at:placePowers(c,powers,...named),b:c}};
+const SPOTS={row:ROCKET_SPOTS,bomb:POPPER_SPOTS,prism:CONFETTI_SPOTS},levels=spots=>Object.keys(spots).map(Number),listed=levels(ROCKET_SPOTS),put=(b,powers,...named)=>{const c=structuredClone(b);return {at:placePowers(c,powers,...named),b:c}};
 assert.ok(listed.length>100&&levels(POPPER_SPOTS).length>10);
 
-// A lone Rocket or Popper goes to the named space, on the board as a player gets it: with coins and gold paper on it.
+// A lone power goes to the named space, on the board as a player gets it: with coins and gold paper on it.
 for(const [power,spots] of Object.entries(SPOTS))for(const l of levels(spots)){
  const b=laid(l),i=spots[l],{at,b:c}=put(b,[power]);
  assert.ok(l%10&&l>20,'Level '+l);assert.deepEqual(at,[i],'Level '+l);
@@ -32,13 +33,13 @@ for(const [power,spots] of Object.entries(SPOTS))for(const l of levels(spots)){
  const d=put(b,[power]).b;assert.equal(findMatches(d).length,0);assert.ok(legalMoves(d).length);
  if(b.concept?.id==='clips')for(const j of b.concept.spots)assert.ok(Math.abs(Math.floor(i/b.n)-Math.floor(j/b.n))>2,'Clip near '+l);
  // Other gifts and every set of two or three keep their places.
- for(const powers of [['prism'],['row','bomb'],['row','prism'],['row','bomb','prism']])assert.deepEqual(put(b,powers).at,put(b,powers,null).at,powers+' on '+l);
+ for(const powers of [['row','bomb'],['row','prism'],['row','bomb','prism']])assert.deepEqual(put(b,powers).at,put(b,powers,null).at,powers+' on '+l);
 }
 // Levels without an entry, bosses and other deals of a listed level are as they were.
 for(let l=21;l<=10000;l+=l%10===9?2:1){const b=makeLevel(l);for(const [power,spots] of Object.entries(SPOTS))if(!spots[l]){assert.equal(namedSpot(b,[power]),undefined);assert.deepEqual(put(b,[power]).at,put(b,[power],null).at,'Level '+l)}}
 for(const l of listed.slice(0,20))assert.equal(namedSpot(makeLevel(l,3),['row']),undefined);
 // A power that joins another gift keeps the usual place, and a taken space gives way to the nearest free one.
-for(const [power,spots] of Object.entries(SPOTS)){const b=makeLevel(levels(spots)[0]);assert.ok(namedSpot(b,[power])>=0);for(const more of [{cocoa:true},{streakStart:true},{brought:['prism']}])assert.equal(namedSpot({...b,...more},[power]),undefined)}
+for(const [power,spots] of Object.entries(SPOTS)){const b=makeLevel(levels(spots)[0]);assert.ok(namedSpot(b,[power])>=0);for(const more of [{cocoa:true},{streakStart:true},{brought:['row']}])assert.equal(namedSpot({...b,...more},[power]),undefined)}
 {const b=makeLevel(listed[0]),one=b.tiles.findIndex((t,i)=>t&&t.c>=0&&!t.p&&!b.obstacles[i]&&!b.concept?.spots?.includes(i)),c={...b,tiles:b.tiles.map((t,i)=>i===one?{...t}:t&&{...t,cargo:true})};assert.deepEqual(placePowers(c,['row']),[one])}
 
 // A board dealt before this rule keeps its Rocket where it lies: after a reload, and when it is opened again.
@@ -62,6 +63,11 @@ for(const l of levels(POPPER_SPOTS).filter((_,i)=>i%5===0)){
  const at=placePowers(old,['bomb'],null)[0];old.cocoa=true;s.journey=old;const was=structuredClone(old.tiles);assert.equal(serve(s,old),null);
  const back=(await readSave(new Blob([encodeSave(s)]))).journey;assert.deepEqual(back.tiles,was);assert.equal(back.tiles[at].p,'bomb');
 }
+// So does a Super Confetti that a player brings along.
+for(const l of levels(CONFETTI_SPOTS)){
+ const s=fresh(l),b=prepBoard(s,Object.assign(makeLevel(l),{partner:0,charge:0,uses:0}));openCase(s,b,false);s.journey=b;s.boosts.prism=1;
+ assert.deepEqual(bringAlong(s,b,['prism']),[CONFETTI_SPOTS[l]]);assert.equal(s.boosts.prism,0);
+}
 // Only a fresh deal puts powers down. Payday and event runs are rebuilt from their moves and never ask for a space.
 assert.deepEqual(readdirSync(new URL('./dist/',import.meta.url)).filter(f=>f.endsWith('.mjs')&&/\bplacePowers\(/.test(readFileSync(new URL('./dist/'+f,import.meta.url),'utf8'))),['bring.mjs','cocoa.mjs','ladder.mjs']);
 
@@ -81,4 +87,4 @@ assert.equal(rocketMiss(.9,.9),0);assert.equal(rocketMiss(.7,.9),0);assert.equal
  assert.ok(lost(1441)>20);assert.ok(lost(1442)<8);
  assert.equal(rocketSpoils({...b,tiles:b.tiles.map(t=>t&&{...t,cargo:true})},()=>assert.fail('No room, nothing to play')),0);}
 for(const tool of ['tune-levels','tune-curve','calibrate-mill','calibrate-train'])assert.match(readFileSync(new URL('./'+tool+'.mjs',import.meta.url),'utf8'),/rocketSpoils\(/,tool+' forgets the Rocket');
-console.log(listed.length+' levels name a better space for the free Rocket and '+levels(POPPER_SPOTS).length+' for a Popper. Other gifts, other levels and boards in play are as they were.');
+console.log(listed.length+' levels name a better space for the free Rocket and '+levels(POPPER_SPOTS).length+' for a Popper, '+levels(CONFETTI_SPOTS).length+' for a Super Confetti. Other gifts, other levels and boards in play are as they were.');
