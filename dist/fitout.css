@@ -155,3 +155,5 @@
  #app .tb-hq>.sh-tabs{grid-area:1/1/2/3;justify-self:center;width:360px}
  .tb-hq>.ft-frame{grid-area:2/1/4/2}.tb-hq>.ft-bar{grid-area:2/2/3/3}.tb-hq>.ft-card{grid-area:3/2/4/3}
 }
+/* A piece of furniture as the picture of a prompt on the map. */
+.ft-face{display:grid;place-items:center}.ft-face>*{width:100%;height:100%}

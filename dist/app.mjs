@@ -570,13 +570,13 @@ const seatToast=()=>{const t=$('toast');seatNote(t);if(!t.classList.contains('on
 // On the map the clock itself says it, and better.
 // It finds its place with the next picture, when the board has been laid out anyway.
 let seating=0;
-const toasts=createToasts({show:msg=>{if(tab==='map'&&msg.startsWith('Clocked in')&&document.querySelector('.pc'))return;$('toast').textContent=msg;const mine=++seating;requestAnimationFrame(()=>{if(mine!==seating)return;seatToast();$('toast').classList.add('show')})},hide:()=>{seating++;$('toast').classList.remove('show')},covered:()=>busy||!$('modal').hidden,free:()=>!document.querySelector('.dk .mk-note')&&!later.up});
+const toasts=createToasts({show:msg=>{$('toast').textContent=msg;const mine=++seating;requestAnimationFrame(()=>{if(mine!==seating)return;seatToast();$('toast').classList.add('show')})},hide:()=>{seating++;$('toast').classList.remove('show')},covered:()=>busy||!$('modal').hidden,free:()=>!document.querySelector('.dk .mk-note')&&!later.up});
 // Good news comes after the win, the picture and Payday are put away, one at a time. See later.mjs.
 const onLevel=()=>save.mode==='journey'&&state()?.status==='playing',later=createLater({
  stays:()=>$('modal').hidden&&!booster&&(tab!=='play'||onLevel()),
  // The slip about the last levels, today's stamp and a freshly fitted spot each have the screen to themselves first.
  free:()=>!busy&&$('modal').hidden&&!toasts.up&&!document.querySelector('.hm-recap,.pc.punching,.pc-say,.ft-shower')&&(tab!=='play'||onLevel()&&state().turn>0&&!booster&&!down&&!document.querySelector('#boardShell .pl,.dk .mk-note,.dk-call,.fo-tip')&&state().level+':'+state().turn),
- show:x=>x.kind==='note'?(toasts.now(x.text),{el:{remove:()=>toasts.drop()},ms:toasts.lasts(x.text)}):x.kind==='goals'?goalSlip(x.list,{sound,buzz,motion:bossMotion()}):x.kind==='rank'?(sound('goal'),buzz([14,32,20]),rankMoment(save,x,{moving:bossMotion()})):(sound('unfold'),gemMoment(x.n,{moving:bossMotion()}))});
+ show:x=>x.kind==='stamp'&&tab==='map'&&document.querySelector('.pc')?null:['note','stamp'].includes(x.kind)?(toasts.now(x.text),{el:{remove:()=>toasts.drop()},ms:toasts.lasts(x.text)}):x.kind==='goals'?goalSlip(x.list,{sound,buzz,motion:bossMotion()}):x.kind==='rank'?(sound('goal'),buzz([14,32,20]),rankMoment(save,x,{moving:bossMotion()})):(sound('unfold'),gemMoment(x.n,{moving:bossMotion()}))});
 const toast=msg=>toasts.toast(msg);keepSeated($('toast'));
 // The full boss figure where its art is ready, otherwise the staff portrait.
 const bossName=id=>id===24?'Redline':COMP[id]?.name||'';
@@ -916,7 +916,7 @@ function render(){
  switch(tab){
  case 'benefits':renderBenefits();break;
  case 'events':$('main').innerHTML=eventsPage(save,creature);later.told('rank');showRank();playWeek(document,save,{moving:bossMotion(),sound});readPages(save);break;
- case 'today':$('main').innerHTML=todayPage(save,creature);later.told('goals');break;
+ case 'today':$('main').innerHTML=todayPage(save,creature);later.told('goals');later.told('stamp');break;
  case 'issues':$('main').innerHTML=backPage(save,creature);break;
  case 'game':renderGame();break;
  case 'things':$('main').innerHTML=thingsPage(save,creature);break;
@@ -981,7 +981,8 @@ let clockTimer;
 function stampClock(){
  clearTimeout(clockTimer);if(tab!=='map')return;
  if(!$('modal').hidden||document.querySelector('.hm-recap')||later.up||toasts.up){clockTimer=setTimeout(stampClock,500);return}
- playClock($('main'),save,{sound,buzz,motion:save.settings.motion&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches});
+ // The clock tells it better than the line that was waiting.
+ if(playClock($('main'),save,{sound,buzz,motion:save.settings.motion&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches}))later.told('stamp');
 }
 function foldButton(s){
  if(s.rival||s.weekEvent)return '';
@@ -1930,7 +1931,7 @@ function tellNews(rank){
  if(rank)later.add(rank);
  if(got>0&&isOpen(save,'pets'))later.add({kind:'gems',n:got});
 }
-function tellEvent(){if(eventNote)later.add({kind:'note',text:eventNote});eventNote=''}
+function tellEvent(){if(eventNote)later.add({kind:eventNote.startsWith('Clocked in')?'stamp':'note',text:eventNote});eventNote=''}
 function confetti(){if(!bossMotion())return;for(let i=0;i<40;i++){let el=document.createElement('span');el.className='confetti';el.style.left=(Math.random()*100)+'vw';el.style.background=['#f0bc59','#e37e76','#71bc9e','#7ba7ce','#a884d4'][i%5];el.style.setProperty('--drift',(Math.random()*120-60)+'px');el.style.animationDelay=(Math.random()*.5)+'s';document.body.appendChild(el);setTimeout(()=>el.remove(),2600)}}
 function renderCompanions(){$('main').innerHTML=staffRoom(save,creature,BOOST,save.equipped===0?dressedPip(save,creature):'',staffDoors(save,creature))}
 function leaveRecords(){

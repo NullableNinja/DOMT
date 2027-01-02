@@ -1,4 +1,4 @@
-// Good news that waits its turn: goals met, a new rank in the Case of the Week, folded gems, and what
+// Good news that waits its turn: goals met, a new rank in the Case of the Week, folded gems, today's stamp and what
 // a machine or a clock paid. Nothing of it lies
 // over a win, a finished picture or Payday. It comes one at a time, on the map or after a move on the next level,
 // and a reload in between loses none of it. What is still unsaid stays on this device only, beside the save.
@@ -10,6 +10,7 @@ const KINDS={
  goals:x=>Array.isArray(x.list)&&x.list.length>0&&x.list.length<=8&&x.list.every(g=>g&&[0,1,2,3].includes(g.i)&&whole(g.coins)&&text(g.text)),
  rank:x=>whole(x.q,999)&&whole(x.week,1e5)&&!!x.prize&&typeof x.prize==='object'&&(x.prize.keep?text(x.prize.id,40):x.prize.rose?true:['cut','cross','prism'].includes(x.prize.tool)),
  gems:x=>whole(x.n),
+ stamp:x=>text(x.text),
  note:x=>text(x.text,400)
 };
 const fits=x=>!!x&&Object.hasOwn(KINDS,x.kind)&&KINDS[x.kind](x);

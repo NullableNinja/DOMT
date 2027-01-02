@@ -17,6 +17,7 @@ import {seasonPrompt} from './season-ui.mjs';
 import {mapShell} from './map-view.mjs';
 import {icon} from './book.mjs';
 import {nextSpot,canPay,spotState} from './fitout.mjs';
+import {spotFace} from './hq.mjs';
 
 // The first three levels are only the office, Pip and Play.
 export const firstDays=save=>save.highest<4;
@@ -42,7 +43,7 @@ export function nudges(save,draw=()=>''){
  // Only until the page has been opened once. After that, finished worlds lead there.
  if(perks&&!save.fit&&save.highest>20&&isOpen(save,'hq')){
   const w=nextSpot(save),f=Math.floor(w/5),n=w<0||!canPay(save,w)?0:[0,1,2,3,4].filter(k=>spotState(save,f*5+k)==='open').length;
-  if(n)out.unshift(due('fit',icon(2),'Fit out the office','Floor '+count(f+1)+' has '+(n===1?'a bare spot':n+' bare spots'),'data-action="hq"'));
+  if(n)out.unshift(due('fit',spotFace(w),'Fit out the office','Floor '+count(f+1)+' has '+(n===1?'a bare spot':n+' bare spots'),'data-action="hq"'));
  }
  // Yesterday's work, out today. Only a Payday left half way comes first.
  const page=perks&&newPage(save);

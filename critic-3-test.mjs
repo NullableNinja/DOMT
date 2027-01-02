@@ -88,6 +88,8 @@ console.log('bosses ok');
  screen='map';run(20000);assert.deepEqual(seen,['goals','goals','rank5','gems8']);assert.equal(most,1,'never two at once');assert.equal(up,0);assert.equal(disk.size,0);assert.equal(jobs.length,0,'nothing keeps looking');
  // On a board one is enough for one move, and nothing comes before the first.
  seen=[];screen='board';turn=false;q.add(goals);q.add(rank);run(9000);assert.deepEqual(seen,[]);turn='5:1';run(9000);assert.deepEqual(seen,['goals']);turn='5:2';run(9000);assert.deepEqual(seen,['goals','rank5']);assert(READ>1000);
+ // A page that shows it in full has been opened: the rest still comes.
+ seen=[];screen='win';q.add(goals);q.add({kind:'stamp',text:'Clocked in · 1 day · +10 coins'});q.add(rank);q.told('goals');q.told('stamp');assert.equal(make().waiting,1);screen='map';run(9000);assert.deepEqual(seen,['rank5']);assert.equal(up,0);
  disk.set('unfolded-news-v1','[{"kind":"gems","n":1e99},{"kind":"toString"},7,{"kind":"goals","list":[{}]}]');assert.equal(make().waiting,0);disk.set('unfolded-news-v1','{');assert.equal(make().waiting,0);
 }
 console.log('news ok');

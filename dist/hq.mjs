@@ -104,6 +104,7 @@ export function worldSpot(s,i,today=dayIndex()){
  const w=spotState(s,i,today)==='open'&&canPay(s,i)?i:nextSpot(s,today);
  return w>=0&&canPay(s,w)?w:-1;
 }
+export const spotFace=w=>{const f=Math.floor(w/5);return '<span class="ft-face" style="'+colorsOf(floorPlan(f).scheme)+'">'+pieceArt(f,w%5,1)+'</span>'};
 export function spotOffer(w){
  const f=Math.floor(w/5),k=w%5,x=pieceInfo(f,k,1);
  return '<div class="bs-offer ft-offer" style="'+colorsOf(floorPlan(f).scheme)+'">'+pieceArt(f,k,1)+'<p><small>'+(k===PARTY?'Floor '+count(f+1)+' is ready':'World '+count(w+1)+' left a bare spot')+'</small><b>'+(k===PARTY?'Grand reopening':x.name)+'</b></p><span class="bs-pay">'+coinArt()+count(priceOf(w))+'</span></div>'+
