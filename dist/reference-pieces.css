@@ -9,6 +9,8 @@
   display: block;
   position: absolute;
   inset: -5%;
+  clip-path: none;
+  transform: none;
   background: url("board-pieces.webp") var(--ref-at) / 400% 200% no-repeat;
 }
 .gem.c0 {--ref-at: 0 0}

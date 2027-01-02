@@ -68,7 +68,7 @@ export function paperLife({board,quiet}){
   timer=0;
   if(document.hidden||Date.now()-awake>REST)return;
   const b=board();if(!b?.isConnected)return;
-  if(allowed()&&quiet()&&!b.querySelector(MARKED)){
+  if(!acts.length&&allowed()&&quiet()&&!b.querySelector(MARKED)){
    const one=play(b);if(one&&Math.random()<.25)play(b,one);
   }
   timer=setTimeout(tick,between(GAP));

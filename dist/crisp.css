@@ -3,11 +3,11 @@
    edges.css adds it to every shape that has a thick paper edge. This file covers the rest. */
 
 /* ---- One line, one color, one width ---- */
-:root{--cut:#0d0a10;--cut-w:1.5px}
+:root{--ink-line:#0d0a10;--ink-w:1.5px}
 
 /* ---- Colours: one place for the plain board. A bought board paper replaces them. ---- */
 :root{
- --pp-mat:#35343b;--pp-frame:#35343b;--pp-rim:0 0 0 2px var(--cut),0 6px 0 #1b1a1f;
+ --pp-mat:#35343b;--pp-frame:#35343b;--pp-rim:0 0 0 2px var(--ink-line),0 6px 0 #1b1a1f;
  --pp-cell:#5b4a66;--pp-cell2:#54435f;
 }
 
@@ -21,18 +21,24 @@ html[data-paper]:not([data-paper=plum]) #app .dk .board .cell:nth-child(even):wh
 .fastener-art{background:var(--pp-cell)}
 
 /* A bought paper has a colored rim, so the line goes round that. */
-html[data-paper]:not([data-paper=plum]) #app .dk .board-shell{box-shadow:var(--pp-rim),0 0 0 calc(2px + var(--cut-w)) var(--cut),0 6px 0 var(--cut-w) var(--cut),0 16px 30px #0e071380}
+html[data-paper]:not([data-paper=plum]) #app .dk .board-shell{box-shadow:var(--pp-rim),0 0 0 calc(2px + var(--ink-w)) var(--ink-line),0 6px 0 var(--ink-w) var(--ink-line),0 16px 30px #0e071380}
 
 /* ---- Board screen ---- */
 /* Dark keys sat too close to the dark desk for a dark line to show. One step lighter does it. */
 html:not([data-theme=light]){--key:#44354e}
-.dk-num{box-shadow:0 0 0 var(--cut-w) var(--cut)}
-.sc-ball b{box-shadow:0 0 0 2px #fff2d4,0 0 0 calc(2px + var(--cut-w)) var(--cut)}
-.sc-ball.on b{box-shadow:0 0 0 2px #7a4608,0 0 0 calc(2px + var(--cut-w)) var(--cut)}
+.dk-num{box-shadow:0 0 0 var(--ink-w) var(--ink-line)}
+.sc-ball b{box-shadow:0 0 0 2px #fff2d4,0 0 0 calc(2px + var(--ink-w)) var(--ink-line)}
+.sc-ball.on b{box-shadow:0 0 0 2px #7a4608,0 0 0 calc(2px + var(--ink-w)) var(--ink-line)}
 /* A few single figures take the line from their own shape. Nothing that repeats down a list does. */
-.dk-mate .creature,.dk-hud .boss-hud .creature:not(.boss-art){filter:drop-shadow(1px 0 0 var(--cut)) drop-shadow(-1px 0 0 var(--cut)) drop-shadow(0 1px 0 var(--cut)) drop-shadow(0 -1px 0 var(--cut))}
+:is(.dk-mate,.boss-hud,.dk-said,.sh-guest,.dk-card-art)>.creature:not(.boss-art){filter:drop-shadow(1px 0 0 var(--ink-line)) drop-shadow(-1px 0 0 var(--ink-line)) drop-shadow(0 1px 0 var(--ink-line)) drop-shadow(0 -1px 0 var(--ink-line))}
 /* The note under the board was pale on a pale desk in the light theme. */
 #app .dk #boardNote .board-info{color:var(--on)}
+
+/* ---- Sheets over the board: won, lost, paused, boss ---- */
+#modal .dk-plain{box-shadow:0 0 0 var(--ink-w) var(--ink-line)}
+#modal .dk-actions .dk-plain{box-shadow:0 5px 0 var(--edge),0 0 0 var(--ink-w) var(--ink-line),0 5px 0 var(--ink-w) var(--ink-line)}
+#modal .dk-actions .dk-plain:active{transform:translateY(4px);box-shadow:0 1px 0 var(--edge),0 0 0 var(--ink-w) var(--ink-line),0 1px 0 var(--ink-w) var(--ink-line)}
+#modal :is(.sh-sheet>.close,.drawer .close){box-shadow:0 0 0 var(--ink-w) var(--ink-line)}
 
 /* ---- No soft shadows on the board: the line does their work, and phones draw 81 fewer ---- */
 #app .dk .board .cell :is(.piece,.gem:not(.special),.tile-art,.coin-piece,.clue-piece,.coin-on-board){filter:none!important}
@@ -48,7 +54,7 @@ html:not([data-theme=light]){--key:#44354e}
 .l-yellow{clip-path:polygon(55.5% 55%,52% 62%,44% 70%,38% 77%,41% 83%,47% 89%,56% 89%,62% 83%,64% 76%,63% 67%,60% 61%);transform-origin:50% 89%;animation:life-flame 1.5s .12s ease-in-out reverse}
 /* Drop: light runs over the front facet, then an echo of it. */
 .l-facet{background:linear-gradient(115deg,#fff0 20%,#fffffff0 50%,#fff0 80%);clip-path:polygon(50.5% 10%,34.5% 64%,50.5% 89.5%,67.5% 63%);opacity:0;animation:life-facet .8s ease-in-out}
-.l-facet.l-late{clip-path:polygon(50.5% 10%,67.5% 63%,80% 59%,78% 50%,70% 35%);animation:life-facet .7s .55s ease-in-out}
+.l-facet.l-late{clip-path:polygon(50.5% 10%,67.5% 62%,77.5% 57.5%,74.5% 49%,65% 34%);animation:life-facet .7s .55s ease-in-out}
 /* Bolt: two halves fold against each other, as if pinched. */
 .l-top{clip-path:polygon(0 0,100% 0,100% 47%,0 47%);transform-origin:50% 47%;animation:life-crinkle .76s ease-in-out}
 .l-foot{clip-path:polygon(0 46.5%,100% 46.5%,100% 100%,0 100%);transform-origin:50% 47%;animation:life-crinkle .76s ease-in-out}
