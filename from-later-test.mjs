@@ -15,6 +15,8 @@ import {makeLevel,move,suggest,BOSSES} from './dist/engine.mjs';
 import {bossPlan} from './dist/curriculum.mjs';
 import {blockDamage} from './dist/boss-aim.mjs';
 import {marksOf} from './dist/big-bosses.mjs';
+import {createHash} from 'node:crypto';
+import {describeGoals} from './dist/objectives.mjs';
 import {createVault} from './dist/safekeep.mjs';
 const at=highest=>init({version:2,coins:900,highest,stars:Object.fromEntries(Array.from({length:highest-1},(_,i)=>[i+1,3])),streak:7,companions:{0:1,1:2},equipped:1,boosts:{cut:2,cross:1,prism:1},
  settings:{theme:'dark',music:true,sound:true,muted:false,musicVolume:40,soundVolume:72,motion:true,haptic:true,training:true},mode:'journey',journey:null});
@@ -81,4 +83,10 @@ const copy=x=>structuredClone(x),round=async s=>readSave(new Blob([encodeSave(s)
   for(let k=0;k<40&&a.status==='playing';k++){const m=suggest(a);a=move(a,m.a,m.b).state;b=move(b,m.a,m.b).state;assert.deepEqual([b.tiles,b.bossHP,b.obstacles,b.moves],[a.tiles,a.bossHP,a.obstacles,a.moves],level+' at '+a.turn)}}}
 // 400 got a new rule. A fight that began with it keeps it, and one from here keeps its own.
 {const now=makeLevel(400),later={...makeLevel(400),maxHP:450,bossHP:450};assert.equal(blockDamage(now),24);assert.equal(blockDamage(later),54);assert.deepEqual([marksOf(now),marksOf(later)],['opposite','inner'])}
+// Levels of 3.0 may ask for fewer obstacles than they hold, or for one kind only. spare-boards.json has eight of them as
+// they are dealt there, the moves of a whole game and how it ended. Planes fly to other goals on such a board.
+for(const {board,moves,end} of JSON.parse(readFileSync(new URL('./spare-boards.json',import.meta.url),'utf8'))){
+ const s=at(board.level);s.journey=Object.assign(copy(board),{partner:0,charge:0,uses:0});const b=(await round(s)).journey;assert.deepEqual(b.goals,board.goals);assert.equal(describeGoals(b).length,board.goals.length);
+ let x=copy(board);for(const [a,c] of moves)x=move(x,a,c).state;
+ assert.equal(createHash('sha256').update(JSON.stringify([x.tiles,x.obstacles,x.goals,x.status,x.moves,x.score])).digest('hex').slice(0,16),end,'Level '+board.level)}
 console.log('The way back from 3.0 keeps star notes, hearts, card packs and a Rush Hour half played.');
