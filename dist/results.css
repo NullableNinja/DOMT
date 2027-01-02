@@ -117,5 +117,9 @@
 .cw-stub{padding:5px 11px 3px;box-shadow:none}.cw-stub small{font-size:16px}.cw-stub b{font-size:25px}
 .cw-prize,.cw-moment.keep .cw-prize{width:52px;height:52px;font-size:46px;filter:none}.cw-prize>*{width:48px!important;height:48px!important}.cw-moment.keep .cw-prize{width:72px;height:72px}.cw-moment.keep .cw-prize>*{width:72px!important;height:72px!important}
 .cw-moment strong{min-width:0;padding:0;border-radius:0;background:none;box-shadow:none;font-size:19px;white-space:normal}
-/* Messages keep off the buttons. */
-@media(max-aspect-ratio:1/1){.toast{bottom:max(calc(96px + env(safe-area-inset-bottom)),var(--clear,0px))}}
+/* Messages keep off the buttons, and news of a goal waits while a skill is being aimed. */
+@media(max-height:520px) and (min-aspect-ratio:1/1){.dk-folder>.pz-by{top:10px;right:14px}}
+@media(max-aspect-ratio:1/1){
+ body:has(.dk-mate.active) .dg-slip{visibility:hidden}
+ .toast{bottom:max(calc(96px + env(safe-area-inset-bottom)),var(--clear,0px))}
+}
