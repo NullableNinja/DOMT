@@ -1,5 +1,7 @@
 import {conceptRules,isMarked,markText,markNoun} from './rulebook.mjs';
 import {bossPlan} from './curriculum.mjs';
+import {countdown,bossLine,aimLine} from './boss-marks.mjs';
+import {blockDamage} from './boss-aim.mjs';
 import {guardianClock,phaseRule,BOSSES,POWERS,POWER_RULES,COLORS,OBSTACLES,RECIPE_BY_ID,SHAPE_BY_ID} from './engine.mjs';
 
 export const progressOf=g=>Math.min(g.total,Math.max(0,g.done||0));
@@ -13,7 +15,7 @@ export const counted=(label,n)=>n===1&&({Stitches:'Stitch',Parcels:'Parcel',Obst
 const plural=(n,word)=>n+' '+word+(n===1?'':word==='stitch'?'es':'s');
 export function describeGoals(s){
  if(s.boss!==null)return [{kind:'boss',total:s.maxHP,done:s.maxHP-s.bossHP,label:BOSSES[s.boss].name,
-  text:s.lab?'Practice on '+BOSSES[s.boss].name:'Defeat '+BOSSES[s.boss].name,detail:s.permitFiled===false?'Match beside the permit twice. Until it is filed, the boss keeps 1 HP.':'Each cleared piece deals 1 damage. Fire power-ups for bonus damage.'}];
+  text:s.lab?'Practice on '+BOSSES[s.boss].name:'Defeat '+BOSSES[s.boss].name,detail:s.permitFiled===false?'Match beside the permit twice. Until it is filed, the boss keeps 1 HP.':'Each cleared piece deals 1 damage. '+(s.aims?'A blocked hit deals '+blockDamage(s)+' more.':'Fire power-ups for bonus damage.')}];
  return s.goals.map(g=>{
   if(g.kind==='concept'){const f=conceptRules[s.concept.id];return {...g,label:isMarked(s)?markNoun(s):f.name,text:isMarked(s)?markText(s):f.text,detail:f.tip}}
   if(g.kind==='mix')return {...g,label:'Combination',text:POWERS[s.pair[0]]+' + '+POWERS[s.pair[1]],detail:'Swipe the marked powers together or tap them one at a time.'};
@@ -57,6 +59,7 @@ export function attackText(s){
  if(s.bossHP<=0)return 'Guardian defeated';
  if(s.status==='lost')return 'Out of moves';
  const {remaining:n}=guardianClock(s);
+ if(s.aims)return countdown(s,n);
  const boss=BOSSES[s.boss];
  const {hazard:own,late}=bossPlan(s.boss,s.finale,s.tactic),base=OBSTACLES[own].name;
  const hazard=boss.rival?'Red tape':base+(boss.kind===2?' + recolor':s.phase!==2||late===own?'':' + '+({frost:'frost',glue:'glue'}[late]||OBSTACLES[late].name.toLowerCase()));
@@ -67,7 +70,8 @@ export function previews(s){
  if(s.permitFiled===false)a.push('File your permit to win. '+s.obstacles.find(o=>o?.type==='permit')?.hp+' hits left.');
  if(s.lab)a.push('You have unlimited tools. Your journey is safe.');
  if(!s.lab&&s.boss!==null&&s.status==='playing'){
-  if(s.phase===2)a.push(attackText(s)+' Strikes repeat every 2 moves.');
+  if(s.aims)a.push(bossLine(s)+' '+aimLine(s),s.phase===2?'Strikes come every 2 moves now.':'At half health strikes come every 2 moves. '+phaseRule(s));
+  else if(s.phase===2)a.push(attackText(s)+' Strikes repeat every 2 moves.');
   else a.push(attackText(s)+' At half health, attacks speed up to every 2 moves. '+phaseRule(s));
  }
  if(s.gravity?.rotates)a.push('Pieces fall '+s.gravity.dir+'. Gravity turns in '+plural(3-s.turn%3,'move')+'.');

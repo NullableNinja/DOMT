@@ -2,6 +2,8 @@ import {attachFastener,hitFastener} from './fasteners.mjs';
 import {isMarked,ruleBook,attachMarks,settleMarks,startMarks,swapMarks,hitMarks,riders,landMarks,advanceMarks,stampMarks,slidesIn,markAims,markProgress} from './rulebook.mjs';
 // Pure deterministic puzzle engine. Browser-independent.
 import {bossPlan,setList} from './curriculum.mjs';
+import {chooseMarks,reachable,styleOf,blockDamage} from './boss-aim.mjs';
+import {bossTune} from './boss-budgets.mjs';
 import {SHAPES,SHAPE_BY_ID,RECIPES,RECIPE_BY_ID,chooseRecipe,chooseShape,recipeForLevel,endlessPage,longPage,CAMPAIGN,CLASSIC,CAMPAIGN_LENGTH} from './level-catalog.mjs';
 export {SHAPES,RECIPES,SHAPE_BY_ID,RECIPE_BY_ID,CAMPAIGN_LENGTH};
 export const COLORS=['Flame','Water','Lightning','Earth','Spirit','Air'];
@@ -283,6 +285,9 @@ export function makeLevel(level,variant=0,options={}){
  if(page?.extra)setupFeature(s,page.extra);
  placeObstacles(s,recipe,page);
  if(boss!==null){
+  // Campaign bosses mark their targets. Boards without `aims` keep the older, unmarked strikes. So do the
+  // trial deals of the tuning scripts: they fit the plain sheet, and tune-bosses.mjs adds the marks after.
+  if(page&&!options.deal)s.aims=[];
   s.phase=1;s.phaseTurn=0;s.finale=!!(page&&!postgame&&[300,1000,2000,3000,4000].includes(level));
   if(page?.tactic)s.tactic={...page.tactic};
   s.maxHP=s.bossHP=page?.bossHP||[135,165,195,220,245,325][level/10-1]||150+Math.min(155,Math.floor(level/10)*15);
@@ -293,6 +298,8 @@ export function makeLevel(level,variant=0,options={}){
    if(available.length&&put(s,available[0],'permit',false))s.permitFiled=false;
   }
   s.moves=page?.moves||36;
+  // Extra health and moves that keep each boss as hard as it was before the marks. See tune-bosses.mjs.
+  if(s.aims&&options.tune!==false&&(!variant||variant>=REDEAL)){const [hp,more]=options.tune||bossTune(level,s.maxHP,s.moves);s.maxHP=s.bossHP=Math.max(40,s.maxHP+hp);s.moves+=more}
  }
  else{
   let obstacleCount=s.obstacles.filter(o=>o?.goal).length;
@@ -667,7 +674,10 @@ function resolve(s,base,creations,frames,pow=false,skipPowers=new Set(),chain=1,
  for(let [i,t] of [...creations,...spawns])if(!isSolid(s,i)&&!s.tiles[i]?.cargo)s.tiles[i]=t;
  s.score+=cleared.length*10*chain+removedObstacles.length*25+powerCount*50;
  if(s.lesson&&[...used,...skipPowers].some(i=>lessonSources.includes(i)))addGoal(s,'fire');
- if(s.boss!==null)s.bossHP=Math.max(s.permitFiled===false?1:0,s.bossHP-cleared.length-powerCount*5-(pow?5:0));
+ if(s.boss!==null){
+  const blocked=blockMarks(s,cleared);
+  s.bossHP=Math.max(s.permitFiled===false?1:0,s.bossHP-cleared.length-powerCount*5-(pow?5:0)-blocked*blockDamage(s));
+ }
  s.combo=Math.max(s.combo,chain);
  // A payload must arrive before any power caught in its blast fires.
  if(initialFX[0]?.payload)for(const fx of powerFX)fx.delay??=710;
@@ -740,7 +750,7 @@ export function phaseRule(s){
   const {hazard,late,twist}=plan(s),name=OBSTACLES[late].name;
   return [{sideways:'A second wind turns the board sideways.',seams:'A new line of stitches closes across the board.',
    reverse:'The wind reverses.',belt:s.current?.length?'The paper strip reverses.':''}[twist],
-   BOSSES[s.boss].kind===2&&!s.finale&&'Two pieces change color each strike.',late!==hazard&&name+' joins the attack.'].filter(Boolean).join(' ')||'Each strike hits three spaces.';
+   BOSSES[s.boss].kind===2&&!s.finale&&(s.aims?'Hits splash new colors.':'Two pieces change color each strike.'),late!==hazard&&name+' joins the attack.'].filter(Boolean).join(' ')||(s.aims?'Three marks at a time.':'Each strike hits three spaces.');
  }
  if(BOSSES[s.boss]?.rival)return 'Redline locks three tiles along the next diagonal.';
  if(s.finale&&s.level===2000)return 'Frost joins the ribbons and the wind reverses.';
@@ -748,14 +758,14 @@ export function phaseRule(s){
  return s.finale?'Frost joins the fire and the wind reverses.':[
   'A second wind turns the board sideways.',
   'A new line of stitches closes across the board.',
-  'The wind reverses and two pieces change color each strike.',
+  s.aims?'The wind reverses and hits splash new colors.':'The wind reverses and two pieces change color each strike.',
   s.current?.length?'The paper strip reverses and frost arrives.':'Frost joins the attack.',
   'Sticky glue joins the attack.'
  ][BOSSES[s.boss].kind];
 }
 function enterPhase(s,frames){
  if(s.boss===null||s.phase===2||s.bossHP<=0||s.bossHP>s.maxHP/2)return;
- s.phase=2;s.phaseTurn=s.turn;
+ s.phase=2;s.phaseTurn=s.turn;if(s.aims)s.aims=[];
  let affected=[];
  const {twist}=plan(s);
  if(BOSSES[s.boss].rival){s.redline=(s.redline||0)+1}
@@ -779,10 +789,59 @@ function enterPhase(s,frames){
  recordEvent(s,'phase',affected,detail);
  if(frames)frames.push({kind:'mechanic',indices:affected,events:[s.events.at(-1)],state:frames.eventsOnly?undefined:clone(s)});
 }
+// Clearing a piece on a marked space blocks that hit. Returns how many were blocked.
+function blockMarks(s,cleared){
+ const hit=(s.aims||[]).filter(a=>!a.blocked&&cleared.includes(a.i));
+ if(!hit.length)return 0;
+ for(const a of hit)a.blocked=true;
+ recordEvent(s,'block',hit.map(a=>a.i),'Blocked! '+hit.length*blockDamage(s)+' extra damage.');
+ return hit.length;
+}
+const canTake=(s,i)=>!!s.tiles[i]&&!s.tiles[i].cargo&&!s.obstacles[i]&&!s.reserved?.includes(i);
+// One move before a strike the boss picks its spaces, in full view.
+function aimBoss(s){
+ if(!s.aims)return;
+ s.aims=[];
+ if(s.bossHP<=0||guardianClock(s).remaining!==1)return;
+ const boss=BOSSES[s.boss],{hazard,late}=plan(s),style=styleOf(boss.sprite);
+ // The same guard as ever against a forest of crates or locks on a long fight.
+ const room={},types=[];
+ for(let k=0;k<(s.phase===2?3:2);k++){
+  const type=boss.rival?'tape':k===2?late:hazard;
+  room[type]??=(['crate','glue','frost','staple','tape'].includes(type)?8:Infinity)-s.obstacles.filter(o=>o?.type===type).length;
+  if(room[type]-->0)types.push(type);
+ }
+ const free=active(s).filter(i=>canTake(s,i)&&(style==='powers'&&!OBSTACLES[types[0]]?.solid||!s.tiles[i].p));
+ chooseMarks(s,style,types.length,free,reachable(s,legalMoves(s)),s.redline||0).forEach((i,k)=>s.aims.push({i,type:types[k]}));
+}
+// Whatever is still marked lands exactly where it was marked. Nothing else does.
+function landStrike(s,frames){
+ const boss=BOSSES[s.boss],landed=[];
+ for(const {i,type,blocked} of s.aims){
+  // A crate cannot crush a power-up that fell into its shadow.
+  if(blocked||!canTake(s,i)||OBSTACLES[type].solid&&s.tiles[i].p)continue;
+  put(s,i,type,false);
+  if(isSolid(s,i))s.tiles[i]=null;
+  landed.push(i);
+ }
+ if(boss.rival)s.redline=(s.redline||0)+1;
+ // Some strikes splash. A neighbor of the hit changes color.
+ const splashed=[];
+ if(!boss.rival&&boss.kind===2)for(const i of landed.slice(0,s.phase===2?2:1)){
+  const near=neighbors(s,i).filter(j=>s.tiles[j]&&!s.tiles[j].p&&!s.tiles[j].cargo&&!landed.includes(j)&&!splashed.includes(j));
+  if(!near.length)continue;
+  const j=pick(s,near);splashed.push(j);
+  s.tiles[j].c=(s.tiles[j].c+1+Math.floor(rng(s)*(s.colors-1)))%s.colors;
+ }
+ const foiled=s.aims.length>0&&s.aims.every(a=>a.blocked);
+ s.aims=[];
+ if(frames&&(landed.length||foiled))frames.push({kind:'attack',indices:[...landed,...splashed],...(foiled?{foiled}:{}),state:frames.eventsOnly?undefined:clone(s)});
+}
 function bossAttack(s,frames){
  if(s.boss===null||s.bossHP<=0||s.turn===(s.phaseTurn||0))return;
  const {period,remaining}=guardianClock(s);
  if(remaining!==period)return;
+ if(s.aims){landStrike(s,frames);return}
  const boss=BOSSES[s.boss],fierce=s.phase===2,count=fierce?3:2,spawned=[];
  if(boss.rival){
   const line=s.redline||0,remaining=8-s.obstacles.filter(o=>o?.type==='tape').length;
@@ -1070,6 +1129,7 @@ export function move(input,a,b,{record=true,booster=null,book=false,measure=fals
   if(index!==-1)s.followUp=index;
  }
  finish(s,frames);
+ if(s.boss!==null&&s.aims){if(s.bossHP<=0)s.aims=[];else if(!booster&&!book)aimBoss(s)}
  return {valid:true,state:s,frames:frames||[]};
 }
 // Perfect Filing is deliberately tiny (at most three moves). A hint searches

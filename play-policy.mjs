@@ -2,6 +2,7 @@
 // board. It never executes candidate moves or peeks at the random refill stream.
 import {legalMoves,isSolid} from './dist/engine.mjs';
 import {isMail,mailAims} from './dist/mailroom.mjs';
+import {openMarks} from './dist/boss-aim.mjs';
 import {isPress,wantedType,walk,litSpaces} from './dist/pressroom.mjs';
 function visibleMatch(s,i,color,omit,hits){
  const {n,tiles:t}=s;
@@ -19,7 +20,7 @@ function visibleMatch(s,i,color,omit,hits){
  return hits.size-d;
 }
 const direct=new Set(['slime','laminate','ink','wax','crease','frost','staple','glue','receipt','carbon','memo','docket','spotlight','blackout','bubble','magnet','payroll']);
-function readBoard(s){
+function readBoard(s,blocks=false){
  const {tiles,obstacles:obs,n,mask}=s;
  const value=new Float32Array(mask.length),color=new Float32Array(6),close=new Float32Array(mask.length);
  
@@ -41,6 +42,8 @@ function readBoard(s){
   if(j+n<mask.length)close[j+n]+=.77*v;
  }
  for(const seam of s.seams||[])if(seam.hp){value[seam.a]+=3;value[seam.b]+=3}
+ // A boss's marked spaces. A player who blocks wants a match through as many as possible.
+ if(blocks)for(const {i} of openMarks(s))value[i]+=12;
  // Mail marks. The player aims at the glowing spaces and keeps a lost letter
  // out of ordinary matches. Nothing here looks past the visible board.
  if(isMail(s)){
@@ -135,7 +138,8 @@ function valueOf(s,m,b){
  if(size>=4)score+=(size===4?6:12)+(gx?4:0);
  return score;
 }
-export function policy(seed){
+// Every second player answers a boss's marks. `blocks` makes one player always or never do it.
+export function policy(seed,{blocks=!!(Math.imul(seed>>>0,0x9e3779b1)>>>31)}={}){
  let n=seed>>>0;
  const rand=()=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return n/4294967296};
  const skill=rand(),lapse=.04+.16*skill;
@@ -149,7 +153,7 @@ export function policy(seed){
    const legal=legalMoves(s);if(!legal.length)throw Error('No legal actions '+s.level+' turn '+s.turn);
    if(legal.length===1)this.seen=[1];
    if(legal.length===1||rand()<lapse)return legal[Math.floor(rand()*legal.length)];
-   const info=readBoard(s);
+   const info=readBoard(s,blocks);
    let best,high=-Infinity;
    this.seen=[];
    for(const m of legal){

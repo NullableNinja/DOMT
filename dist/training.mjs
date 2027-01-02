@@ -1,3 +1,4 @@
+import {markCard} from './boss-marks.mjs';
 import {pageHead,plain} from './sheets.mjs';
 import {makeLevel,COLORS,OBSTACLES,POWERS,FOLDS,POWER_RULES,BOSSES} from './engine.mjs';
 import {gem,guideIcon} from './art.mjs';
@@ -15,7 +16,7 @@ const basics={
  fold:['Secret pocket','Match beside the gate twice or use Tear Away. A whole new section of the board unfolds.'],
  restore:['Spread the repair','Include a green space in a match to patch the other spaces in it.'],
  skill:['Call a coworker','Clear pieces to fill the staff gauge. When ready, tap the portrait and choose a target for a free tool.'],
- boss:['Boss review','Every piece you clear deals damage. Powers hit harder. Watch the attack countdown. The boss changes tactics at half health.'],
+ boss:['Boss review','Every piece you clear deals damage. One move before a strike, the boss marks the spaces. Clear a piece on one to block that hit.'],
  air:['Air joins the tray','The cream wind swirl is a sixth element. Match it like the others.'],
  folds:['One fold per board','Tap Folds. Preview a technique, then tap the marked pieces. It costs no moves and the boss clock stays still.']
 };
@@ -65,7 +66,7 @@ export function encounterKeys(b){
 }
 export function lookAt(b,i,gold=true){
  const t=b.tiles[i],o=b.obstacles[i];
- return '<h2>On this space</h2>'+
+ return '<h2>On this space</h2>'+markCard(b,i)+
  (gold&&t?.gilded?'<p><b>Golden Paper</b> · Match this '+COLORS[t.c]+' like any other. Clear it to collect the foil edition.</p>':'')+
  (o?card(o.type)+'<p>'+o.hp+' hit'+(o.hp===1?'':'s')+' left'+(o.color!=null?' · '+COLORS[o.color]:'')+'</p>':'')+
  (t?.cargo?card('cargo'):t?.p?card(t.p)+'<p>Tap to fire or swipe into another power. '+(t.p==='prism'?'Swap with an element to pick the color.':'The small '+COLORS[t.c]+' chip shows which element it can match.')+'</p>':t?'<div class="instruction"><span>'+gem(t.c)+'</span><div><b>'+COLORS[t.c]+'</b><small>Match 3 or more of this shape.</small></div></div>':'')+
