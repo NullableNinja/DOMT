@@ -29,6 +29,7 @@ const full=()=>{
  s.rewards??={};s.rewards.treasures={...s.rewards.treasures,'c-office':true,'c-away':true};
  s.stamps[rush]=1004501;s.stats.row=31;
  (s.benefits.case??={roses:0,weeks:{}}).weeks[week]={n:0,p:0,t:0,k:40,q:3};
+ s.seen['fav-44']=s.seen['fav-120']=true;
  return s;
 };
 const LESS={
@@ -44,6 +45,7 @@ const LESS={
  'the prize of a later collection':s=>delete s.rewards.treasures['c-away'],
  'a better Rush Hour':s=>s.stamps[rush]=1003001,
  'a side stage':s=>delete s.stamps[rush],
+ 'every heart in the scrapbook':s=>{delete s.seen['fav-44'];delete s.seen['fav-120']},
  'the best row':s=>s.stats.row=30,
  'what the week found':s=>s.benefits.case.weeks[week].k=39,
  'a paid rank of the week':s=>s.benefits.case.weeks[week].q=2,
@@ -56,6 +58,9 @@ for(const [what,take] of Object.entries(LESS)){
 }
 // What the help of a row added to the week, and the place in the race, sit in n. See caseweek.mjs.
 {const x=full(),y=full();x.benefits.case.weeks[week].n=35;y.benefits.case.weeks[week].n=32;assert(!canAdvance(x,y)&&canAdvance(y,x),'row and place')}
+
+// One heart less is the player's own choice, and needs no question.
+{const b=full();delete b.seen['fav-44'];assert(canAdvance(a,b))}
 
 // The choice itself names what each side has.
 {const mine=full(),other=at(401),page=codeScreen({stage:'conflict',head:{revision:2,savedAt:1,save:other},linked:true},mine);

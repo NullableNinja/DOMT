@@ -18,7 +18,7 @@ The sign-in for grown-ups is a second step, see [Part 2](#part-2-the-grown-up-ac
 | `unfolded-save-v1` | The first person. The save that was always there, never moved, renamed or copied |
 | `unfolded-save-v1` + `-recovery` `-backup` `-notes` `-sync-v1` `-code-v1` `-safe-v1` `-place-v1` `-repairs-v1` | The first person, as before |
 | `unfolded-save-v1~<id>` and the same endings | Everybody else. The id is 8 random characters |
-| `unfolded-news-v1` `unfolded-page-v1` `unfolded-season-v1` `unfolded-shape-v1` `unfolded-visit-v1` `unfolded-makes-v1` `unfolded-games-v1` | The first person. For others with `~<id>` behind |
+| `unfolded-news-v1` `unfolded-page-v1` `unfolded-season-v1` `unfolded-shape-v1` `unfolded-visit-v1` `unfolded-makes-v1` `unfolded-games-v1` `unfolded-playtime-v1` | The first person. For others with `~<id>` behind |
 | `unfolded-people-v1` | The device: `{v, on, seen, people: [{id, face, name, at, gone?}]}` |
 | `unfolded-save-v1-stats-v1` `unfolded-save-v1-tally-v1` | The device, as before. A family counts as one visitor, and a grown-up who turned the totals off has turned them off for everybody |
 

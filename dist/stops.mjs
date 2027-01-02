@@ -1,12 +1,13 @@
 // The order of the campaign: five levels, a bonus stage, five more with the boss, then
-// Payday, the coin stage. Every second bonus stage is a Rush Hour (rush.mjs) and says so. No markup in here. Worlds count from 0. Bonus stages and Paydays
+// Payday, the coin stage. Every second bonus stage is a Rush Hour (rush.mjs) and says so, and every fourth a Rescue (stage-kinds.mjs). No markup in here. Worlds count from 0. Bonus stages and Paydays
 // keep their own numbers, which are the boss that opened them: bonus 1 comes after level 15.
 // Level 5 has no boss behind it. New players find the opening bonus stage there. Whoever had Paydays
 // before they met it finds the welcome Payday (-1) in that place, and nobody finds both.
 import {isOpen} from './schedule.mjs';
 import {CAMPAIGN_LENGTH} from './level-catalog.mjs';
 import {OPENING} from './opening-bonus.mjs';
-import {rushHere} from './rush.mjs';
+import {rushHere,isRush} from './rush.mjs';
+import {rescueHere,isRescue} from './rescue.mjs';
 export const WORLD=10,FLOOR=5,WORLDS=CAMPAIGN_LENGTH/WORLD;
 export const worldOf=level=>Math.floor((level-1)/WORLD);
 const finished=s=>worldOf(s.highest); // Worlds whose boss is beaten.
@@ -32,7 +33,9 @@ function afterFive(s){
  const welcome=s.paydays?.[-1]!=null||s.payday?.payday===-1&&begun(s.payday)||!(s.stamps?.[OPENING]||s.bonus?.bonus===OPENING&&begun(s.bonus))&&isOpen(s,'payday');
  return welcome?{kind:'payday',id:-1,after:5}:{kind:'bonus',id:OPENING,after:5};
 }
-const sideAfter=(s,level)=>level===5?afterFive(s):level%WORLD===5?{kind:'bonus',id:worldOf(level),after:level,...(rushHere(s,worldOf(level))?{rush:true}:{})}:level>0&&level%WORLD===0?{kind:'payday',id:level/WORLD,after:level}:null;
+// May the saved board of stage n go on? One that an older version opened without a move gives way to what stands there now.
+export const goesOn=(s,n)=>{const b=s.bonus;return b?.bonus===n&&b.status==='playing'&&(b.turn>0||isRush(b)===rushHere(s,n)&&isRescue(b)===rescueHere(s,n))};
+const sideAfter=(s,level)=>level===5?afterFive(s):level%WORLD===5?{kind:'bonus',id:worldOf(level),after:level,...(rushHere(s,worldOf(level))?{rush:true}:rescueHere(s,worldOf(level))?{rescue:true}:{})}:level>0&&level%WORLD===0?{kind:'payday',id:level/WORLD,after:level}:null;
 const done=(s,x)=>x.kind==='bonus'?!!s.stamps?.[x.id]:s.paydays?.[x.id]!=null;
 // Half played, so there is something to come back to.
 const playing=(s,x)=>{const b=s[x.kind];return b?.[x.kind]===x.id&&begun(b)};
