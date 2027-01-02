@@ -28,7 +28,7 @@ export const validShelved=s=>!('shelved' in s)||plain(s.shelved)&&Object.keys(s.
 export function shelve(s,{modes,keys,words,fits,ready}){
  if(!plain(s))return s;
  // The mode is only unknown if there was a place for it. A bad word there is damage.
- const strange=typeof s.mode==='string'&&(s.mode!=='trial'||s.trial===null)&&NAME.test(s.mode)&&!keys.has(s.mode)&&Object.hasOwn(s,s.mode)&&(s[s.mode]===null||isBoard(s[s.mode]));
+ const strange=typeof s.mode==='string'&&s.mode!=='trial'&&NAME.test(s.mode)&&!keys.has(s.mode)&&Object.hasOwn(s,s.mode)&&(s[s.mode]===null||isBoard(s[s.mode]));
  const shelf=plain(s.shelved)?s.shelved:{},news=b=>isBoard(b)&&ready(b)&&isNews(b,words);
  // A board that has found its version again.
  for(const [k,b] of Object.entries(shelf)){
@@ -41,12 +41,12 @@ export function shelve(s,{modes,keys,words,fits,ready}){
  for(const k of modes)if(news(s[k])){if(!s[k].rewarded)put(k,s[k]);s[k]=null}
  // Practice is thrown away when it ends, so nothing of it is kept.
  // It has names, jobs and sheets of its own that no file knows. every-slot-test.mjs deals one of each.
- if(isBoard(s.trial)&&ready(s.trial)&&isNews(s.trial,{...words,...words.trial,board:new Set(Object.keys(s.trial))})){s.trial=null;if(s.mode==='trial')s.mode='journey'}
+ if(isBoard(s.trial)&&ready(s.trial)&&isNews(s.trial,{...words,...words.trial,board:new Set(Object.keys(s.trial))}))s.trial=null;
  // A mode that does not exist here. An empty place for one holds nothing.
  for(const k of Object.keys(s))if(!keys.has(k)&&k!=='trial'&&k!=='shelved'&&NAME.test(k)){
   if(isBoard(s[k])){if(!s[k].rewarded)put(k,s[k]);delete s[k]}else if(s[k]===null)delete s[k];
  }
- if(strange||modes.includes(s.mode)&&!s[s.mode]&&shelf[s.mode])s.mode='journey';
+ if(strange||s.mode==='trial'&&!s.trial||modes.includes(s.mode)&&!s[s.mode]&&shelf[s.mode])s.mode='journey';
  if(Object.keys(shelf).length)s.shelved=shelf;else delete s.shelved;
  return s;
 }
