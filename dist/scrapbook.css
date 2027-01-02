@@ -14,16 +14,23 @@ html:not(.still) .fv-heart.pop svg{animation:fv-pop .35s var(--pop)}
 .mp-starline{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .sk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px 14px}
 @media(max-width:350px){.sk-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 10px}}
-#app .sk-card{position:relative;display:flex;flex-direction:column;gap:4px;min-width:0;padding:9px 9px 12px;border-radius:5px;background:#fffaf0;color:var(--dye);box-shadow:0 4px 0 var(--edge),0 8px 14px #0e071333;content-visibility:auto;contain-intrinsic-size:auto 262px}
+#app .sk-card{position:relative;display:flex;flex-direction:column;gap:4px;min-width:0;padding:9px 9px 12px;border-radius:5px;background:#fffaf0;color:var(--dye);box-shadow:0 4px 0 var(--edge),0 8px 14px #0e071333;content-visibility:auto;contain-intrinsic-size:auto 190px}
 .sk-photo{position:relative;overflow:hidden;border-radius:3px;background:var(--sheet2)}.sk-photo .print{width:100%;margin:0}
-#app .sk-card h2{margin-top:5px;padding-right:38px;font:800 20px/1.05 var(--title-font);color:var(--dye)}
+#app .sk-card h2{margin-top:5px;min-width:0;font:800 20px/1.05 var(--title-font);color:var(--dye)}
 #app .sk-small{font:700 14px/1.2 var(--copy-font);color:var(--dye2)}
 .sk-facts{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 8px;margin-top:auto;font:700 14px/1.3 var(--copy-font);color:var(--dye2)}.sk-facts b{color:var(--dye)}
 .sk-stars i{font:900 20px/1 var(--copy-font);color:#cdb787}.sk-stars i.on{color:#e08a00}
-#app .sk-go{width:100%;min-height:46px;margin-top:6px;padding:4px 6px 0;border:0;border-radius:12px;background:var(--red);color:#fff;box-shadow:0 4px 0 var(--redd);font:800 17px/1 var(--title-font)}
-#app .sk-go:active{transform:translateY(3px);box-shadow:0 1px 0 var(--redd)}
-#app .sk-head{position:relative}#app .sk-head .fv-heart{position:absolute;right:-7px;top:-4px}
+/* The title is the button, and it reaches over the whole card. The heart lies on top of it. */
+#app .sk-go{display:block;width:100%;min-height:0;margin:0;padding:0;border:0;background:none;box-shadow:none;color:inherit;font:inherit;text-align:left}#app .sk-go::after{content:"";position:absolute;inset:0;z-index:1;border-radius:5px}
+/* Every pressed button moves a little. This one must not, or it shrinks to its title in the middle of a tap. */
+#app .sk-go,#app .sk-go:is(:hover,:active){transform:none!important;filter:none!important;translate:none!important}
+#app .sk-go:focus-visible{outline:0}#app .sk-go:focus-visible::after{outline:3px solid var(--sun);outline-offset:3px}
+#app .sk-card:has(.sk-go:active){transform:translateY(3px);box-shadow:0 1px 0 var(--edge)}
+.sk-play{position:absolute;right:6px;bottom:6px;width:36px;height:36px}.sk-play circle{fill:#fffaf0;stroke:#2e1d2f;stroke-width:2}.sk-play path{fill:#2e1d2f}
+/* No position here: the button under it measures itself by the card. */
+.sk-head{display:flex;align-items:flex-start;justify-content:space-between}#app .sk-head .fv-heart{position:relative;z-index:2;margin:-4px -7px -24px 0}
 #app .sk-empty{display:grid;justify-items:center;gap:12px;padding:26px 20px;text-align:center}.sk-empty .fv-heart{width:84px;height:84px}.sk-empty .fv-heart svg{width:72px;height:72px}#app .sk-empty p{font-size:18px;color:var(--dye)}
 /* Where the picture stands beside the line, the heart lies on the picture's corner and the words keep their room. */
 @media(max-height:740px) and (max-aspect-ratio:1/1){#modal .win .dk-said.pictured:has(.fv-heart)>p{padding-right:0}#modal .win .dk-said.pictured .fv-heart{right:auto;left:calc(57.4% - 54px);top:0}}
 @media(max-width:350px){#app .sk-small{padding-right:30px}.sk-card .fv-heart svg{width:28px;height:28px}}
+@media(max-width:350px){#app .sk-card h2{font-size:18px;white-space:nowrap}#app .sk-head .fv-heart{margin-left:-16px}}

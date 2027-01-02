@@ -2,7 +2,8 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createPlaytime,keyFor,clean,settle,fresh,LIMITS} from './dist/playtime.mjs';
-import {restWords,restCard,gateCard,cornerCard,createCorner} from './dist/corner.mjs';
+import {restWords,restCard,endCard,cornerCard,createCorner} from './dist/corner.mjs';
+import {newSum,gateCard,createGate,ALL} from './dist/gate.mjs';
 const disk=(x={})=>({x,getItem:k=>x[k]??null,setItem(k,v){x[k]=v},removeItem(k){delete x[k]}});
 const world=(store=disk())=>{const w={t:0,day:100,front:true,store};w.time=createPlaytime({store,now:()=>w.t,today:()=>w.day,visible:()=>w.front});
  // Seconds with a tap every `tap` seconds, looked at every five.
@@ -33,13 +34,20 @@ for(const f of ['app.mjs','corner.mjs','transfer.mjs','cloud.mjs'])assert.ok(!re
 // The reminder: two buttons alike, no cross, and no word about what is missed.
 {const v={limit:60,extra:false},html=restCard(v,'');assert.equal((html.match(/<button/g)||[]).length,2);assert.match(html,/>Stop for today<.*>10 more minutes</);assert.match(html,/That’s the hour you picked/);
  for(const limit of LIMITS.slice(1))assert.doesNotMatch(restCard({limit},'')+cornerCard({limit,used:61,ask:false,lock:false}),/\b(streak|miss\w*|los[et]\w*|tomorrow|rewards?|undefined|NaN)\b/i);
- assert.match(cornerCard({limit:0,used:0}),/gr-ask" disabled/);assert.match(cornerCard({limit:15,used:61}),/<b>1 minute<\/b>/);assert.match(gateCard(7,14),/What is 7 × 14\?/)}
+ assert.match(cornerCard({limit:0,used:0}),/gr-ask" disabled/);assert.match(cornerCard({limit:15,used:61}),/<b>1 minute<\/b>/);assert.match(gateCard({a:14,b:7,text:'14 × 7'}),/What is 14 × 7\?/)}
 // What the buttons do. Without a document nothing is listened to, so only the plain paths are walked here.
 {const w=world(),shown=[];let home=0,went=0;const c=createCorner({time:w.time,modal:x=>shown.push(x),close(){},pip:()=>'',home:()=>home++,settings(){},reset(){}});
  assert.ok(!c.rest(()=>went++));w.time.setLimit(15);w.run(900);assert.ok(c.rest(()=>went++));assert.match(shown.at(-1),/15 minutes you picked/);assert.equal(went,0);
- c.act('gr-stop',{});assert.equal(home,1);assert.ok(c.resting);assert.equal(went,0);
+ c.act('gr-stop',{});assert.equal(home,1);assert.equal(shown.at(-1),endCard(''));assert.doesNotMatch(endCard(''),/play|level/i);assert.ok(c.resting);assert.equal(went,0);
  assert.ok(c.rest(()=>went++));c.act('gr-more',{});assert.equal(went,1);assert.ok(!c.resting);assert.ok(!c.rest(()=>{}));
  assert.ok(!c.act('reset-confirm',{}));assert.ok(!c.act('map',{}))}
+// The gate: two digits times one, 108 at most, none twice before all had their turn, and another one after a slip.
+{const seen=new Set();for(let i=0;i<ALL;i++){const x=newSum();assert.ok(x.a>10&&x.a<16&&x.b>2&&x.b<10&&x.answer===x.a*x.b&&x.answer<=108,x.text);seen.add(x.text)}assert.equal(seen.size,ALL);
+ const shown=[];let in_=0,old=false;const g=createGate({modal:x=>shown.push(x),grown:()=>old}),right=()=>{const [,a,b]=/(\d+) × (\d+)/.exec(shown.at(-1));return a*b};
+ g.ask(()=>in_++,{own:true});assert.ok(!g.answer(''));assert.equal(shown.length,1);const first=shown[0];assert.ok(!g.answer(right()+1));assert.equal(in_,0);assert.match(shown[1],/Not quite/);assert.notEqual(/\d+ × \d+/.exec(shown[1])[0],/\d+ × \d+/.exec(first)[0]);
+ assert.ok(g.answer(' '+right()+' '));assert.equal(in_,1);assert.ok(!g.answer(1));
+ // Sixteen or over: their own settings are open, but a promise to ask somebody else stays one.
+ old=true;g.ask(()=>in_++,{own:true});assert.equal(in_,2);g.ask(()=>in_++,{});assert.equal(in_,2)}
 // Every new board passes the reminder, and a board that is half played does not.
 {const app=readFileSync('dist/app.mjs','utf8');assert.match(app,/function openBoard\(\)\{[^}]*!state\(\)\.turn&&state\(\)\.status==='playing'&&corner\.rest\(openBoard\)/);assert.match(app,/function goOn\(found=false\)\{\n if\(corner\.rest/)}
 console.log('Play time passed.');

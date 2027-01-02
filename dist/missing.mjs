@@ -21,14 +21,20 @@ export function missingDoor(s){
  return n?'<button class="ms-door" data-action="stars-left"><i aria-hidden="true">★</i><span><b>Missing stars</b><small>On '+some(n,'level')+(gemsToo(s)?'. '+toGo(s):'')+'</small></span><em aria-hidden="true">›</em></button>':'';
 }
 const row=x=>'<button data-action="map-stop" data-level="'+x.level+'" aria-label="Level '+n3(x.level)+', '+x.stars+' of 3 stars"><b>'+x.level+'</b><small aria-hidden="true">'+[1,2,3].map(i=>'<i'+(i<=x.stars?' class="on"':'')+'>★</i>').join('')+'</small></button>';
-export function missingCard(s,near,show=PAGE){
+export function missingCard(s,near=s.highest,show=PAGE){
  const list=missingStars(s,near),more=list.length-show;
  return '<div class="ms"><h2>Missing stars</h2><p>'+(list.length?some(list.length,'level')+', nearest first.'+(gemsToo(s)?' '+toGo(s)+'.':''):'None. You have every star so far.')+'</p>'+
-  '<div class="ms-list">'+list.slice(0,show).map(row).join('')+'</div>'+(more>0?'<button class="secondary" data-action="stars-left" data-show="'+(show+PAGE)+'">Show more</button>':'')+'</div>';
+  '<div class="ms-list">'+list.slice(0,show).map(row).join('')+'</div>'+(more>0?'<button class="secondary" data-action="stars-left" data-near="'+near+'" data-show="'+(show+PAGE)+'">Show more</button>':'')+'</div>';
 }
 /* ---- On a win ---- */
 export const starGain=(s,before)=>gemsToo(s)?(starSteps(s)-before)*STEP_GEMS:0;
 export const starChip=n=>gemArt()+'+'+n+' gems<em class="ms-for"> for '+n3(n/STEP_GEMS*STEP)+' stars</em>';
+// On the sheet of a win that left stars behind, one line that leads to the list. Not before HQ: the first
+// worlds are for getting to know the game.
+export function moreOnWin(root,s,level){
+ const n=3-(s.stars?.[level]||3);if(!n||!isOpen(s,'hq'))return;
+ (root.querySelector('.dk-end.win .dk-actions')||root.querySelector('.dk-folder .dk-foot'))?.insertAdjacentHTML('beforebegin','<button class="ms-more" data-action="stars-left" data-near="'+level+'"><i aria-hidden="true">★</i>'+n+' more star'+(n===1?'':'s')+' here<span class="sr-only">. See every level with missing stars</span><em aria-hidden="true">›</em></button>');
+}
 /* ---- Told once ---- */
 export const starNews=s=>gemsToo(s)&&!s.seen?.[TOLD]&&starSteps(s)>0;
 export const starNewsSeen=s=>{(s.seen??={})[TOLD]=true};

@@ -9,7 +9,7 @@ const s={highest:400,stars:{},bests:{12:4321},seen:{crew:true},schedule:{open:{h
 assert.equal(toggleFavorite(s,400),null,'not won yet');assert.equal(toggleFavorite(s,12),'on');assert.equal(toggleFavorite(s,300),'on');assert.equal(toggleFavorite(s,7),'on');
 assert.deepEqual(favorites(s),[7,300,12]);assert.ok(isFavorite(s,12));assert.deepEqual(favorites(JSON.parse(JSON.stringify(s))),[7,300,12],'the order survives the save');
 assert.equal(toggleFavorite(s,300),'off');assert.deepEqual(favorites(s),[7,12]);assert.ok(s.seen.crew);
-const page=scrapbook(s);assert.equal((page.match(/<article/g)||[]).length,2);assert.match(page,/Level 12/);assert.match(page,/Best <b>4,321/);assert.match(page,/data-action="map-level" data-level="12"/);assert.match(page,/data-action="things"/);assert.equal((page.match(/aria-pressed="true"/g)||[]).length,2);
+const page=scrapbook(s);assert.equal((page.match(/<article/g)||[]).length,2);assert.match(page,/Level 12/);assert.match(page,/Best <b>4,321/);assert.match(page,/data-action="map-level" data-level="12"/);assert.match(page,/data-action="things"/);assert.match(scrapbook({...s,seen:{}}),/Tap the heart after a win/);assert.equal((page.match(/aria-pressed="true"/g)||[]).length,2);
 assert.doesNotMatch(page,/undefined|NaN|null/);assert.equal(scrapNote(s),'2 favorites');
 // Nothing but what is given: own levels have no world, no stars and a button of their own.
 {const own=scrapCard({title:'My level',art:'<i></i>',go:{action:'own-play',attrs:'data-id="a1"',label:'Play'}});assert.match(own,/data-action="own-play" data-id="a1"/);assert.doesNotMatch(own,/★|Best|undefined|null|fv-heart/)}
@@ -24,4 +24,15 @@ assert.ok(keepsFavorites(s,{...s,seen:{'fav-7':true}}));assert.ok(!keepsFavorite
 assert.equal(levelHeart({...s,highest:5,schedule:{open:{}}},3),'');assert.match(stopCard({...s,benefits:{}},12,()=>''),/fv-heart[^>]*aria-pressed="true" aria-label="Favorite level 12"/);
 assert.equal(tabOf('scrapbook'),'hq');
 assert.match(readFileSync('dist/places.mjs','utf8'),/action:'scrapbook'/);assert.ok(thingsPage);
+// A full book in a backup, at level 10,000 with every star. Older versions get a file they can read: give their dist
+// folders, node scrapbook-test.mjs /path/one/dist /path/two/dist
+{const {init,today}=await import('./dist/progress.mjs'),{encodeSave,readSave}=await import('./dist/transfer.mjs');
+ const t={coins:5,highest:9990,stars:{},bests:{},streak:0,companions:{0:1},equipped:0,boosts:{cut:1,cross:1,prism:1},settings:{theme:'dark',music:true,sound:true,muted:false,motion:true,haptic:true,training:true,musicVolume:40,soundVolume:70},mode:'journey',journey:null};
+ for(let l=1;l<9990;l++){t.stars[l]=1+l%3;t.bests[l]=99999}init(t);today(t);for(const k of ['seen','certified','finds','records','stamps'])t[k]??={};
+ const plain=encodeSave(t).length;for(let l=9790;l<9990;l++)toggleFavorite(t,l);assert.equal(favorites(t).length,200);
+ const raw=encodeSave(t);assert.ok(raw.length-plain<200*20,'hearts take '+(raw.length-plain));assert.ok(raw.length<1024*1024,'far under the limit of 4 MB: '+raw.length);
+ assert.deepEqual(favorites(await readSave(new Blob([raw]))),favorites(t));
+ const {resolve}=await import('node:path'),{pathToFileURL}=await import('node:url');
+ for(const dir of process.argv.slice(2)){const old=await import(pathToFileURL(resolve(dir,'transfer.mjs')));const r=await old.readSave(new Blob([raw]));assert.equal(Object.keys(r.stars).length,9989);assert.ok(!Object.keys(r.seen).some(k=>k.startsWith('fav-')));assert.ok(old.encodeSave(t));console.log('200 favorites: read by '+dir)}
+ console.log('200 favorites: '+(raw.length-plain)+' bytes of '+raw.length+'.')}
 console.log('Scrapbook passed.');
