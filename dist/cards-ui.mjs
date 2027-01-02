@@ -11,7 +11,7 @@ import {lostArt} from './lostart.mjs';
 import {treasureArt,helperArt} from './treasures.mjs';
 import {packArt,scrapArt,backArt} from './card-art.mjs';
 import {BOOKS,SIZE} from './card-data.mjs';
-import {PACK,ODDS,WAYS,cardsIn,has,countOf,isFull,running,shownBook,packs,scraps,welcomeDue,welcome,openPack,canPick,pick,priceOf,setCount,setState,keepState,prizesReady,claim} from './cards.mjs';
+import {PACK,ODDS,WAYS,cardsIn,has,countOf,isFull,running,shownBook,packs,scraps,welcomeDue,welcome,openPack,canPick,pick,priceOf,setCount,setState,keepState,prizesReady,bookReady,startedBooks,claim} from './cards.mjs';
 
 const TOOLS={cut:['Scissors',4],cross:['Crosscut',5],prism:['Confetti',6]};
 const payName=pay=>Object.entries(pay).map(([k,n])=>k==='coins'?n+' coins':n+' '+TOOLS[k][0]).join(' + ');
@@ -20,21 +20,31 @@ const many=(n,one,more=one+'s')=>comma(n)+' '+(n===1?one:more);
 const bar=(n,total)=>'<span class="cl-bar" aria-hidden="true"><i style="width:'+100*n/total+'%"></i></span>';
 
 /* ---- One card ---- */
-// The furniture of HQ is not part of the start (see hq-door.mjs). A card that shows some leaves its place open until it is here.
-let furniture=null,coming=null;
-const fill=el=>{const [id,colors]=el.dataset.cut.split(':');el.style.cssText=furniture.colorsOf(+colors);el.innerHTML=furniture.cutout(id)};
-const fetched=()=>import('./cutouts.mjs');
-export const fetchFurniture=()=>coming??=fetched().then(m=>{furniture=m;if(typeof document!=='undefined')document.querySelectorAll('.cp-cut:empty').forEach(fill)},()=>{coming=null});
+// The furniture of HQ is not part of the start (see hq-door.mjs), and neither are the drawings of later collections.
+// A card that shows one leaves its place open until it is here.
+let furniture=null,drawings=null,coming=null;
+const fill=el=>{const [id,colors]=el.dataset.cut.split(':');if(colors)el.style.cssText=furniture.colorsOf(+colors);el.innerHTML=colors?furniture.cutout(id):drawings.drawing(id)};
+const fetched=()=>Promise.all([import('./cutouts.mjs'),import('./card-draw.mjs')]);
+export const fetchFurniture=()=>coming??=fetched().then(([a,b])=>{furniture=a;drawings=b;if(typeof document!=='undefined')document.querySelectorAll('.cp-cut:empty').forEach(fill)},()=>{coming=null});
+const drawn=id=>{if(!drawings)fetchFurniture();return '<span class="cp-cut" data-cut="'+id+'">'+(drawings?drawings.drawing(id):'')+'</span>'};
+// Paintings the game has: [file, columns, rows, shape of one]. A card shows the middle of it, or `at` percent from the left.
+const SHEETS={worlds:['worlds.webp',2,3,1.5,{0:34}],volumes:['pip-volumes.webp',3,6,3,{6:44,17:50}],night:['night-shift.webp',3,4,2,{}]};
+function painting(sheet,k){
+ const [file,w,h,shape,middle]=SHEETS[sheet],src=globalThis.window?.DOMTFiles?.(file)||file;
+ return '<span class="cp-pic" style="--a:'+shape+';--m:'+(middle[k]??50)+'%"><i style="background:url('+src+') '+(k%w)*100/(w-1)+'% '+Math.floor(k/w)*100/(h-1)+'%/'+w*100+'% '+h*100+'%"></i></span>';
+}
 function cut(id,colors){
  if(!furniture)fetchFurniture();
  return '<span class="cp-cut" data-cut="'+id+':'+colors+'"'+(furniture?' style="'+furniture.colorsOf(+colors)+'">'+furniture.cutout(id):'>')+'</span>';
 }
 // kind:name, from art the game has. `img` is the place for a painted picture of its own.
 export function artOf(art,draw){
- const [kind,a,b]=art.split(':');
+ const [kind,a,b,c]=art.split(':');
  return {
   ob:()=>guideIcon(a),tr:()=>treasureArt(a),lost:()=>lostArt(+a),help:()=>helperArt(a),cup:()=>cupArt(1),
-  cut:()=>cut(a,b),
+  cut:()=>cut(a,b),draw:()=>drawn(a),pic:()=>painting(a,+b),
+  // A holiday photo: somebody from the office in front of a painted place.
+  photo:()=>'<span class="cp-photo">'+painting('worlds',+a)+bossArt(+b,draw(+b),{pose:c})+'</span>',
   boss:()=>bossArt(+a,draw(+a),{pose:b}),img:()=>'<img src="'+(globalThis.window?.DOMTFiles?.(a)||a)+'" alt="">'
  }[kind]();
 }
@@ -48,7 +58,7 @@ export const cardFace=(c,draw,own=true)=>'<span class="cp-card s'+c.stars+(own?'
 const BITS=[[12,-70,60,'#f0c27c'],[24,120,140,'#d79a4c'],[37,-150,90,'#fff2d4'],[48,80,200,'#f0c27c'],[60,-110,120,'#d8343c'],[71,160,170,'#d79a4c'],[83,-60,240,'#f0c27c'],[92,130,210,'#fff2d4']].map(([x,r,d,c])=>'<i style="left:'+x+'%;--r:'+r+'deg;--d:'+d+'ms;background:'+c+'"></i>').join('');
 // Milliseconds after the tap. Everything is over 1.9 seconds later, and any tap ends it at once.
 export const SHOW={tear:380,first:620,each:230,turn:260,scraps:1580,end:1850};
-export const packCard=(first,{name,color}=BOOKS[0])=>'<div class="dk-card cp-open" style="--ray:'+color+'" data-pack="closed"'+(first?' data-intro="cards"':'')+'><span class="dk-tab">'+(first?'<small>New collection</small>':'')+name+'</span>'+
+export const packCard=(first,{name,color}=BOOKS[0],fresh=first)=>'<div class="dk-card cp-open" style="--ray:'+color+'" data-pack="closed"'+(first?' data-intro="cards"':'')+'><span class="dk-tab">'+(fresh?'<small>New collection</small>':'')+name+'</span>'+
  '<h2>'+(first?'Your first card pack!':'A card pack!')+'</h2><div class="cp-stage"><button class="cp-pack" data-action="cards-tear" aria-label="Open the card pack">'+packArt()+'</button><div class="cp-bitsfall" aria-hidden="true">'+BITS+'</div><div class="cp-hand"></div></div>'+
  '<div class="cp-foot"><p class="cp-tap">Tap to open</p></div></div>';
 const faceUp=(g,i,draw)=>'<button class="cp-slot'+(g.fresh?' fresh':' double')+(g.card.stars===3?' rare':'')+'" data-action="cards-line" style="--i:'+i+'"><span class="cp-turn"><span class="cp-back" aria-hidden="true">'+backArt()+'</span>'+cardFace(g.card,draw)+'<span class="cp-line">'+g.card.line+'</span></span>'+
@@ -60,14 +70,15 @@ const sayPack=got=>{
 };
 
 /* ---- The top of the Collection ---- */
-export function cardsTop(s,draw,month){
+export function cardsTop(s,draw,month,view){
  if(!s.cards)return '';
- const b=shownBook(s,month),all=cardsIn(b.id),n=countOf(s,b.id),wait=packs(s,month),bits=scraps(s),keep=keepState(s,b),can=all.some(c=>canPick(s,b.id,c.n)),full=isFull(s,b.id);
- return '<article class="sh-card cp-top"><header><span class="cp-mini" aria-hidden="true">'+(full?treasureArt(b.keep.id):packArt())+'</span><div><h2>'+b.name+'</h2><p>'+n+' of '+all.length+' cards</p>'+bar(n,all.length)+'</div></header>'+
+ const started=startedBooks(s),b=started.find(b=>b.id===view)||shownBook(s,month),all=cardsIn(b.id),n=countOf(s,b.id),wait=running(s,month)===b?packs(s,month):0,bits=scraps(s),keep=keepState(s,b),can=all.some(c=>canPick(s,b.id,c.n)),full=isFull(s,b.id),busy=!!running(s,month);
+ // Every collection that has begun stays here. The running one is open first.
+ return (started.length>1?'<div class="sh-tabs cp-books">'+started.map(x=>'<button data-action="cards-book" data-id="'+x.id+'" aria-pressed="'+(x===b)+'">'+x.name+(x!==b&&bookReady(s,x)?'<i class="cp-dot"></i><span class="sr-only">, a prize is waiting</span>':'')+'</button>').join('')+'</div>':'')+'<article class="sh-card cp-top"><header><span class="cp-mini" aria-hidden="true">'+(full?treasureArt(b.keep.id):packArt())+'</span><div><h2>'+b.name+'</h2><p>'+n+' of '+all.length+' cards</p>'+bar(n,all.length)+'</div></header>'+
   (wait?'<button class="tb-go" data-action="cards-open">Open a pack'+(wait>1?' · '+wait:'')+'</button>':'')+
   (keep==='ready'?'<button class="tb-go" data-action="cards-claim" data-id="'+b.id+'" data-set="keep">Collect the '+b.keep.name.toLowerCase()+'</button>':'')+
   '<div class="cp-row"><span class="cp-bits">'+scrapArt()+'<b>'+bits+'</b> paper '+(bits===1?'scrap':'scraps')+'</span>'+(full?'':'<button class="sh-plain" data-action="cards-pick"'+(can?'':' disabled')+'>Choose a card</button>')+'</div>'+
-  (full?'<p class="cp-prize">'+(keep==='paid'?'✓ The '+b.keep.name.toLowerCase()+' is yours. ':'')+'The next collection comes with a later season.</p>':'<p class="cp-prize">'+treasureArt(b.keep.id)+'<span>All '+all.length+' cards: <b>'+b.keep.name+'</b> for the office</span></p>')+'</article>'+
+  (full?'<p class="cp-prize">'+(keep==='paid'?'✓ The '+b.keep.name.toLowerCase()+' is yours. ':'')+(busy?'':'The next collection comes with a later season.')+'</p>':'<p class="cp-prize">'+treasureArt(b.keep.id)+'<span>All '+all.length+' cards: <b>'+b.keep.name+'</b> for the office</span></p>')+'</article>'+
   '<div class="cl-sets cp-sets">'+b.sets.map((x,k)=>{const c=setCount(s,b.id,k),state=setState(s,b.id,k),face=all.slice(k*SIZE,k*SIZE+SIZE),top=face.filter(y=>has(s,b.id,y.n)&&!y.art.startsWith('boss')).at(-1)||face[0];
    return '<button class="sh-card cl-set'+(c?'':' none')+(state==='ready'?' ready':'')+'" data-action="cards-set" data-id="'+b.id+'" data-set="'+k+'"><span class="cl-art cp-art k-'+top.art.split(':')[0]+'" aria-hidden="true">'+artOf(top.art,draw)+'</span><b>'+x.name+'</b><small>'+(state==='paid'?'✓ Finished':c+' of '+SIZE)+'</small>'+bar(c,SIZE)+(state==='ready'?'<em>Prize!</em>':'')+'</button>'}).join('')+'</div>'+
   aboutCards();
@@ -111,10 +122,10 @@ export function packSlip(n,{moving=true}={}){
 // After a finished world the map still moves, and a cup or a letter may come first. Those have the screen.
 const SETTLE=2200;
 export function createCards({save,draw,modal,closeModal,render,persist,sound,buzz,toast,moving,tab,done,later}){
- let told=false,asked=false,timers=[],last=null;
+ let told=false,asked=false,view,timers=[],last=null;
  const $=q=>document.querySelector('#modal '+q),stop=()=>{timers.forEach(clearTimeout);timers=[]};
  const at=(ms,f)=>timers.push(setTimeout(()=>{if($('.cp-open'))f()},ms));
- function show(first){stop();fetchFurniture();last=null;modal(packCard(first,running(save())),false,'dk-dialog cp-dialog');if(!moving())$('.cp-open').classList.add('calm');sound('turn')}
+ function show(first){stop();fetchFurniture();last=null;const book=running(save());modal(packCard(first,book,!countOf(save(),book.id)),false,'dk-dialog cp-dialog');if(!moving())$('.cp-open').classList.add('calm');sound('turn')}
  function finish(){
   const root=$('.cp-open');if(!root||root.dataset.pack==='done')return;
   stop();root.dataset.pack='done';const left=packs(save()),{book,sets,done}=last;
@@ -150,6 +161,7 @@ export function createCards({save,draw,modal,closeModal,render,persist,sound,buz
   slip(){const n=packs(save());if(tab()!=='map'){asked=false;return null}if(!n||told||document.querySelector('[data-due=pack]'))return null;sound('unfold');return packSlip(n,{moving:moving()})},
   // A tap outside the buttons tears the paper or ends the show.
   tap(e){const root=e.target.closest?.('.cp-open');if(!root||e.target.closest(root.dataset.pack==='done'?'button':'button:not(.cp-pack,.cp-slot)'))return false;if(root.dataset.pack!=='done')tear();return true},
+  get view(){return view},
   close(){if(!$('.cp-open'))return false;if(last&&$('.cp-open').dataset.pack!=='done')finish();else leave();return true},
   act(a,d,b){
    const s=save();
@@ -157,13 +169,14 @@ export function createCards({save,draw,modal,closeModal,render,persist,sound,buz
    else if(a==='cards-tear')return true; // tap() has done it.
    // A card that is tapped tells its line, and a second tap puts it away.
    else if(a==='cards-line'){for(const x of document.querySelectorAll('#modal .cp-slot'))x.classList.toggle('told',x===b&&!x.classList.contains('told'))}
+   else if(a==='cards-book'){view=d.id;render()}
    else if(a==='cards-next')show(false);
    else if(a==='cards-done')leave();
    else if(a==='cards-set')sheet(setSheet(s,d.id,+d.set,draw));
    else if(a==='cards-prize'){const first=!!$('[data-intro]');stop();if(first)done();if(d.set==='keep'){const won=claim(s,d.id,'keep');persist();if(won)sheet(keepSheet(won.keep))}else sheet(setSheet(s,d.id,+d.set,draw));if(tab()!=='play')render()}
    else if(a==='cards-pick')sheet(pickSheet(s,draw));
    else if(a==='cards-take'){
-    const c=pick(s,d.id,+d.card);if(!c)return true;
+    const c=pick(s,d.id,+d.card);if(!c)return true;view=d.id;
     persist();render();sound('goal');buzz(20);sheet(setSheet(s,d.id,Math.floor(c.n/SIZE),draw,c.n));document.querySelector('#modal .now')?.scrollIntoView({block:'nearest'});
    }else if(a==='cards-claim'){
     const won=claim(s,d.id,d.set==='keep'?'keep':+d.set);if(!won)return true;

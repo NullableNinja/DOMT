@@ -23,6 +23,14 @@
 .cp-card .cp-art:is(.k-lost,.k-tr,.k-help)>*{width:68%!important;height:68%!important}.cp-card .cp-art.k-cut>.cp-cut{width:74%!important;height:74%!important}.cp-card .cp-art.k-cup>*{width:66%!important;height:66%!important}.cp-card .cp-art>.guide-art{width:76%!important;height:76%!important}
 .cp-card.none{background:var(--sheet2);box-shadow:0 0 0 2px #6b4a5799,0 3px 0 2px var(--edge)}
 .cp-card.none .cp-art{background:#8d7a93}.cp-card.none .cp-art>*{filter:brightness(0) opacity(.42)}.cp-card.none .cp-art::before{display:none}
+/* Paintings fill the frame, and a coworker stands in front of them. */
+.cp-art>:is(.cp-pic,.cp-photo){width:100%!important;height:100%!important;overflow:hidden;border-radius:inherit}
+.cp-photo>.cp-pic{position:absolute;inset:0;overflow:hidden}.cp-pic>i{position:absolute;top:-4%;left:var(--m);height:116%;aspect-ratio:var(--a);transform:translateX(calc(var(--m)*-1))}
+.cp-card .cp-photo>.creature{position:absolute!important;left:15%;right:15%;bottom:3%;width:70%!important;height:auto!important;aspect-ratio:1;margin:0!important;filter:drop-shadow(0 3px 2px #140c1999)}
+.cp-card .cp-art:is(.k-pic,.k-photo)::before{display:none}
+.cp-card .cp-art.k-draw>.cp-cut{width:70%!important;height:70%!important;filter:drop-shadow(1.3px 0 0 var(--dye)) drop-shadow(-1.3px 0 0 var(--dye)) drop-shadow(0 1.3px 0 var(--dye)) drop-shadow(0 -1.3px 0 var(--dye))}
+#app .cp-sets .cp-art:is(.k-pic,.k-photo){overflow:hidden;border-radius:8px}
+#app .cp-books button{position:relative}.cp-dot{position:absolute;right:5px;top:5px;width:11px;height:11px;border-radius:50%;background:var(--red);box-shadow:0 0 0 2px #fff8ea}
 /* ---- The opening ---- */
 #modal:has(.cp-open){background:#1a1120;overflow:hidden auto}
 .cp-open::before{content:'';position:fixed;z-index:-1;left:50%;top:46%;width:240vmax;height:240vmax;margin:-120vmax;background:radial-gradient(circle,#fff8ea3d,#fff8ea00 17%,#12081a00 24%,#12081a8c 46%),repeating-conic-gradient(color-mix(in srgb,var(--ray) 90%,#fff8ea) 0 7.5deg,var(--ray) 7.5deg 15deg)}

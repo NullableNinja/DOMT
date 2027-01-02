@@ -18,6 +18,9 @@ import {prepBenefits} from './dist/benefits.mjs';
 import {prepEvents} from './dist/events.mjs';
 import {encodeSave,readSave} from './dist/transfer.mjs';
 import {weeksFor} from './cards-report.mjs';
+import {DRAWN,drawing} from './dist/card-draw.mjs';
+// It is January 2027 in here, whenever this runs. The second collection comes in February.
+const Real=Date,JAN=2027*12,FEB=JAN+1;globalThis.Date=class extends Real{constructor(...a){a.length?super(...a):super(2027,0,10)}};
 const clone=x=>JSON.parse(JSON.stringify(x)),draw=i=>'['+i+']';
 const clean=h=>{assert.ok(!/undefined|NaN|null|\[object/.test(h),h.match(/.{0,60}(undefined|NaN|null|\[object).{0,40}/)?.[0]);return h};
 let seed=5;const rnd=()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296};
@@ -30,11 +33,17 @@ const week=(s,w,q)=>{s.benefits.case.weeks[w]={n:0,p:0,t:0,k:1e6,q}};
 assert.match(cardFace(cardsOf(BOOKS[0])[8],draw),/data-cut="cake:2"><\/span>/);await fetchFurniture();assert.match(cardFace(cardsOf(BOOKS[0])[8],draw),/data-cut="cake:2" style=.*<svg/);
 
 // The data. Ids are places in the list, so its size is part of every save.
-const office=BOOKS[0],all=cardsOf(office);
-assert.equal(all.length,40);assert.equal(office.sets.length,8);assert.equal(new Set(all.map(c=>c.name)).size,40);assert.equal(new Set(all.map(c=>c.art)).size,40);
-assert.deepEqual([1,2,3].map(n=>all.filter(c=>c.stars===n).length),[16,16,8]);
-for(const x of office.sets)assert.equal(x.cards.length,SIZE);
-for(const c of all){assert.ok(c.name.length<=20&&c.line.length>5&&c.line.length<=50,c.name);assert.ok(!/['"]/.test(c.name+c.line),c.name);clean(cardFace(c,draw));if(c.art.startsWith('ob:'))assert.ok(Object.hasOwn(OBSTACLES,c.art.slice(3)),c.art)}
+const office=BOOKS[0],away=BOOKS[1],all=cardsOf(office);
+assert.deepEqual(BOOKS.map(b=>[b.id,b.from]),[['office',0],['away',FEB]]);
+const every=BOOKS.flatMap(cardsOf);assert.equal(new Set(every.map(c=>c.name)).size,80);assert.equal(new Set(every.map(c=>c.art)).size,80);assert.equal(new Set(every.map(c=>c.line)).size,80);
+const light=h=>{const v=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(c=>c<=.03928?c/12.92:((c+.055)/1.055)**2.4);return .2126*v[0]+.7152*v[1]+.0722*v[2]};
+for(const book of BOOKS){const list=cardsOf(book);
+ assert.equal(list.length,40);assert.equal(book.sets.length,8);assert.deepEqual([1,2,3].map(n=>list.filter(c=>c.stars===n).length),[16,16,8]);
+ // White words on the rays.
+ assert.ok(1.05/(light(book.color)+.05)>=4.5,book.id);assert.equal(book.sets.reduce((n,x)=>n+(x.pay.coins||0),0),260);
+ for(const x of book.sets)assert.equal(x.cards.length,SIZE);
+ for(const c of list){assert.ok(c.name.length<=22&&c.line.length>5&&c.line.length<=50,c.name+' '+c.line.length);assert.ok(!/['"]/.test(c.name+c.line),c.name);clean(cardFace(c,draw));if(c.art.startsWith('ob:'))assert.ok(Object.hasOwn(OBSTACLES,c.art.slice(3)),c.art);if(c.art.startsWith('draw:'))assert.ok(DRAWN.includes(c.art.slice(5)),c.art);if(/^(pic|photo):/.test(c.art))assert.match(cardFace(c,draw),/\.webp/)}}
+assert.deepEqual(DRAWN.filter(id=>!every.some(c=>c.art==='draw:'+id)),[]);for(const id of DRAWN)clean(drawing(id));
 
 // The promise. Nothing sells a pack: no shop has one, the rules take only scraps, and the words say so.
 for(const g of Object.values(GOODS))for(const x of g.list)assert.ok(!/\bpack\b|\bcards?\b(?! box)/i.test(x.name)&&!CARD_KEEPS.some(k=>k.id===x.id&&onSale(x)),x.name);
@@ -79,18 +88,29 @@ for(const n of [30,31,35])assert.ok(!welcomeDue(Object.assign(save(n),{schedule:
  const t=clone(s);delete t.cards;assert.ok(!keepsCards(s,t)&&keepsCards(t,s))}
 
 // A collection this version has never heard of: kept whole at the start, in a file and by the cloud.
-{const s=save(200);welcome(s);s.cards.base=0;s.cards.opened=18;s.cards.books.office.have='1'.repeat(40);s.cards.books.away={have:'11110'.repeat(4)+'0'.repeat(20),paid:'0'.repeat(8)};s.rewards={treasures:{'c-office':true,'c-away':true}};
+{const s=save(200);welcome(s);s.cards.base=0;s.cards.opened=18;s.cards.books.office.have='1'.repeat(40);s.cards.books.unheard={have:'11110'.repeat(4)+'0'.repeat(20),paid:'0'.repeat(8)};s.rewards={treasures:{'c-office':true,'c-away':true}};
  const was=clone(s.cards);prepCards(s);assert.deepEqual(s.cards,was);const back=await readSave(new Blob([encodeSave(s)]));assert.deepEqual(back.cards,was);assert.ok(back.rewards.treasures['c-away']);
- const less=clone(s);delete less.cards.books.away;assert.ok(!keepsCards(s,less));clean(cardsTop(s,draw));assert.equal(packs(s),0);clean(treasureArt('c-away'))}
+ const less=clone(s);delete less.cards.books.unheard;assert.ok(!keepsCards(s,less));clean(cardsTop(s,draw));assert.equal(packs(s),0);clean(treasureArt('c-away'))}
 
-// A later collection: at most three packs wait for it, and the old one stays.
-{const s=save(200),from=2100*12;welcome(s);s.cards.base=0;s.cards.opened=12;s.cards.books.office.have='1'.repeat(40);assert.ok(validCards(s));
- BOOKS.push({...office,id:'second',from,keep:{...office.keep,id:'c-second'}});
- prepCards(s,from-1);assert.equal(running(s,from-1),null);assert.equal(packs(s,from-1),0);assert.deepEqual(Object.keys(s.cards.books),['office']);
- climb(s,401);const before=clone(s);prepCards(s,from);assert.equal(running(s,from).id,'second');assert.equal(packs(s,from),3);assert.equal(countOf(s,'office'),40);assert.ok(validCards(s)&&keepsCards(before,s));
- const again=clone(s);prepCards(s,from);assert.deepEqual(s,again);openPack(s,{rnd,month:from});assert.equal(countOf(s,'second'),4);assert.equal(packs(s,from),2);
+// The second collection. Before February nobody has it. At most three packs that piled up come along, and the first one stays.
+{const s=save(200);welcome(s);s.cards.base=0;s.cards.opened=12;s.cards.books.office.have='1'.repeat(40);assert.ok(validCards(s));
+ prepCards(s,JAN);assert.equal(running(s,JAN),null);assert.equal(packs(s,JAN),0);assert.deepEqual(Object.keys(s.cards.books),['office']);assert.ok(!cardsTop(s,draw,JAN).includes('cp-books'));
+ climb(s,401);const before=clone(s);prepCards(s,FEB);assert.equal(running(s,FEB).id,'away');assert.equal(packs(s,FEB),3);assert.equal(countOf(s,'office'),40);assert.ok(validCards(s)&&keepsCards(before,s));
+ const again=clone(s);prepCards(s,FEB);assert.deepEqual(s,again);openPack(s,{rnd,month:FEB});assert.equal(countOf(s,'away'),4);assert.equal(packs(s,FEB),2);
+ // Both stay on the page, and the prizes of the first can still be collected.
+ const page=clean(cardsTop(s,draw,FEB));assert.match(page,/data-id="away" aria-pressed="true"/);assert.match(page,/Office Supplies<i class="cp-dot">/);assert.match(clean(cardsTop(s,draw,FEB,'office')),/Collect the golden card box/);
+ assert.ok(page.includes('cards-open')&&!cardsTop(s,draw,FEB,'office').includes('cards-open'),'a pack belongs to the collection that runs');
+ assert.equal(prizesReady(s),9);assert.ok(claim(s,'office',0)&&claim(s,'office','keep'));
+ const back=await readSave(new Blob([encodeSave(s)]));assert.deepEqual(back.cards,s.cards);
  // Somebody still busy with the first one keeps it, with every pack.
- const t=save(200);welcome(t);climb(t,301);const had=packs(t,from-1);prepCards(t,from);assert.equal(running(t,from).id,'office');assert.equal(packs(t,from),had);BOOKS.pop()}
+ const t=save(200);welcome(t);climb(t,301);const had=packs(t,FEB);prepCards(t,FEB);assert.equal(running(t,FEB).id,'office');assert.equal(packs(t,FEB),had)}
+// Finishing the first one in February starts the second at once, and no pack that was won meanwhile is lost.
+for(const last of ['pack','scraps']){const s=save(200);welcome(s);climb(s,351);s.cards.base=0;s.cards.opened=12;s.cards.books.office.have='0'+'1'.repeat(39);const had=packs(s,FEB);assert.ok(had>4);
+ if(last==='pack'){assert.ok(openPack(s,{rnd:()=>0,month:FEB}).done);assert.equal(packs(s,FEB),had-1)}else{s.cards.scraps=[10,0];assert.ok(pick(s,'office',0,FEB));assert.equal(packs(s,FEB),had)}
+ const at=packs(s,FEB);assert.equal(running(s,FEB).id,'away');prepCards(s,FEB);assert.equal(packs(s,FEB),at);assert.ok(validCards(s))}
+// The whole way through both, and then nothing more.
+{const s=save(100);welcome(s);let l=100;while(running(s,FEB)){climb(s,l+=10);while(packs(s,FEB))openPack(s,{rnd,month:FEB});const b=running(s,FEB),c=b&&cardsOf(b).find(c=>canPick(s,b.id,c.n));if(c)pick(s,b.id,c.n,FEB);assert.ok(l<5000);assert.ok(validCards(s))}
+ assert.equal(prizesReady(s),18);for(const b of BOOKS)assert.ok(claim(s,b.id,'keep'));assert.ok(validRewards(s));clean(cardsTop(s,draw,FEB));clean(treasureArt('c-away'));assert.notEqual(treasureArt('c-away'),treasureArt('c-office'));await readSave(new Blob([encodeSave(s)]))}
 
 // Where it is found. Long before Golden Paper the Collection opens with the cards and nothing else.
 {const s=save(40);s.schedule.open={hq:11};assert.ok(closedFeature(s,{action:'collection'}));assert.match(thingsPage(s,draw),/later" data-action="collection"/);welcome(s);assert.equal(closedFeature(s,{action:'collection'}),null);assert.ok(closedFeature(s,{action:'set'}));

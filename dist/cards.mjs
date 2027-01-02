@@ -52,6 +52,7 @@ export const isFull=(s,id)=>countOf(s,id)===cardsIn(id).length;
 // The oldest one still unfinished, so nobody ever misses one. Null when everything that is out is finished.
 export const running=(s,month)=>s.cards?BOOKS.find(b=>out(b,month)&&!isFull(s,b.id))||null:null;
 // What the page shows: the running one, or else the newest that is finished.
+export const startedBooks=s=>BOOKS.filter(b=>s.cards?.books[b.id]);
 export const shownBook=(s,month)=>running(s,month)||BOOKS.filter(b=>out(b,month)).at(-1);
 export const packs=(s,month)=>running(s,month)?Math.max(0,1+record(s)-s.cards.base-s.cards.opened):0;
 export const scraps=s=>s.cards?s.cards.scraps[0]-s.cards.scraps[1]:0;
@@ -60,14 +61,14 @@ export const scraps=s=>s.cards?s.cards.scraps[0]-s.cards.scraps[1]:0;
 export const welcomeDue=s=>!s.cards&&s.highest>=FIRST_LEVEL&&calmMoment(s);
 export function welcome(s){if(!s.cards)s.cards={base:record(s),opened:0,at:s.highest,scraps:[0,0],books:{}};openBook(s);return s.cards}
 // A new collection starts with at most three packs from before it.
-function openBook(s,month){
+// rest: packs that piled up while nothing was running. Packs won on the way to a finished collection all stay.
+function openBook(s,month,rest=false){
  const b=running(s,month);if(!b||s.cards.books[b.id])return;
- const first=!Object.keys(s.cards.books).length;
  s.cards.books[b.id]=mine(s,b.id);
- if(!first)s.cards.base+=Math.max(0,packs(s,month)-KEPT);
+ if(rest&&Object.keys(s.cards.books).length>1)s.cards.base+=Math.max(0,packs(s,month)-KEPT);
 }
 // At startup. A damaged record is put away; nothing else depends on it.
-export function prepCards(s,month){if(!validCards(s))delete s.cards;if(s.cards)openBook(s,month)}
+export function prepCards(s,month){if(!validCards(s))delete s.cards;if(s.cards)openBook(s,month,true)}
 
 /* ---- Opening ---- */
 // Four different cards. Everything is in the save before anything moves on the screen.
@@ -86,17 +87,17 @@ export function openPack(s,{rnd=Math.random,month}={}){
   g.fresh=own.have[g.card.n]!=='1';
   if(g.fresh)own.have=put(own.have,g.card.n);else{g.scraps=scrapsFor(g.card);s.cards.scraps[0]+=g.scraps}
  }
- s.cards.opened++;
+ s.cards.opened++;openBook(s,month);
  return {book,cards:got,sets:full(own.have).filter(k=>!before.includes(k)).map(k=>book.sets[k]),done:isFull(s,book.id)};
 }
 const put=(x,n)=>x.slice(0,n)+'1'+x.slice(n+1);
 const full=have=>Array.from({length:have.length/SIZE},(_,k)=>k).filter(k=>!have.slice(k*SIZE,k*SIZE+SIZE).includes('0'));
 // Scraps buy any card that is missing, chosen by the player.
 export const canPick=(s,id,n)=>!!s.cards&&!!cardsIn(id)[n]&&!!s.cards.books[id]&&!has(s,id,n)&&scraps(s)>=priceOf(cardsIn(id)[n]);
-export function pick(s,id,n){
+export function pick(s,id,n,month){
  if(!canPick(s,id,n))return null;
  const own=s.cards.books[id];
- s.cards.scraps[1]+=priceOf(cardsIn(id)[n]);own.have=put(own.have,n);
+ s.cards.scraps[1]+=priceOf(cardsIn(id)[n]);own.have=put(own.have,n);openBook(s,month);
  return cardsIn(id)[n];
 }
 
@@ -104,7 +105,8 @@ export function pick(s,id,n){
 export const setCount=(s,id,k)=>bits(mine(s,id).have.slice(k*SIZE,k*SIZE+SIZE));
 export const setState=(s,id,k)=>mine(s,id).paid[k]==='1'?'paid':setCount(s,id,k)===SIZE?'ready':'open';
 export const keepState=(s,b)=>s.rewards?.treasures?.[b.keep.id]?'paid':isFull(s,b.id)?'ready':'open';
-export const prizesReady=s=>!s.cards?0:BOOKS.reduce((n,b)=>n+(s.cards.books[b.id]?b.sets.filter((_,k)=>setState(s,b.id,k)==='ready').length+(keepState(s,b)==='ready'):0),0);
+export const bookReady=(s,b)=>b.sets.filter((_,k)=>setState(s,b.id,k)==='ready').length+(keepState(s,b)==='ready');
+export const prizesReady=s=>startedBooks(s).reduce((n,b)=>n+bookReady(s,b),0);
 export function claim(s,id,k){
  const b=BOOKS.find(b=>b.id===id);if(!b||!s.cards?.books[id])return null;
  if(k==='keep'){

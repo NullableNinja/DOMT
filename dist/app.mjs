@@ -1012,7 +1012,7 @@ function render(){
  case 'pet':$('main').innerHTML=petPage(save);break;
  case 'boardlab':renderBoardLab();break;
  case 'album':$('main').innerHTML=collection(save,creature,volume,isOpen(save,'gold')?setTop(save,'stamps-'+volume):'');break;
- case 'collection':$('main').innerHTML=albumPage(save,creature);later.told('pack');break;
+ case 'collection':$('main').innerHTML=albumPage(save,creature,cards.view);later.told('pack');break;
  case 'set':$('main').innerHTML=setPage(save,setId,creature);break;
  case 'window':if(coinsTold(save))persist();if(!shelfView)look(save);$('main').innerHTML=shopPage(save,creature,BOOST,icon,shelfView);playPreviews($('main'),save.settings.motion);break;
  case 'shifts':$('main').innerHTML=shiftMenu(save,creature);break;

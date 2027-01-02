@@ -148,10 +148,10 @@ const cover=(x,draw,s)=>{
  const all=x.goal?x.ids(s):x.ids(0),mine=ownedIn(s,x);
  return artFor(x,(x.vol||x.goal?mine.at(-1):mine[0])??all[0]??x.ids()[0],draw,s);
 };
-export function albumPage(s,draw){
+export function albumPage(s,draw,cards){
  const open=SETS.filter(x=>setOpen(s,x)),found=open.reduce((n,x)=>n+ownedIn(s,x).length,0);
  // The cards come first. Until Golden Paper opens the page has nothing else; the medals have a door of their own.
- const head='<section class="sh-page cl">'+pageHead('Collection',{small:s.cards?'':found+' found',back:'things',label:'Back to My things'})+cardsTop(s,draw);
+ const head='<section class="sh-page cl">'+pageHead('Collection',{small:s.cards?'':found+' found',back:'things',label:'Back to My things'})+cardsTop(s,draw,undefined,cards);
  if(!isOpen(s,'gold'))return head+'</section>';
  return head+(s.cards?'<h2 class="sh-label" id="also">Medals, stamps and more</h2>':'')+
   '<div class="cl-sets">'+[...open,...SETS.filter(x=>!setOpen(s,x))].map(x=>{

@@ -19,7 +19,12 @@ export const packArt=()=>'<svg class="cp-env" viewBox="-8 -8 176 216" aria-hidde
 export const scrapArt=(cls='')=>'<svg class="cp-scrap '+cls+'" viewBox="0 0 48 48" aria-hidden="true" focusable="false" stroke="'+ink+'" stroke-width="2.500" stroke-linejoin="round">'+p('#4fb0f5','6 22 17 12 27 18 21 31 11 33')+p('#ffc531','20 8 33 5 41 15 32 24 23 20')+p('#ff7a70','17 28 30 21 43 29 36 42 22 43')+p('#fff2d4','22 31 30 27 36 32 31 38 24 37')+'</svg>';
 // The prize for a whole collection: a little card box on a gold stand, like the other golden keepsakes.
 export const isCardKeep=id=>/^c-(office|away)$/.test(id);
-export const cardKeepArt=()=>'<svg class="tr-art tr-keep gold" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><ellipse cx="50" cy="96" rx="40" ry="3.500" fill="#140c1955"/>'+
+export const cardKeepArt=id=>id==='c-away'?suitcase:cardBox;
+const suitcase='<svg class="tr-art tr-keep gold" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><ellipse cx="50" cy="96" rx="40" ry="3.500" fill="#140c1955"/>'+
+ all(['#9a5f12','18 80 82 80 88 96 12 96'],['#ffc531','18 80 50 80 50 96 12 96'],['#e59f1c','50 80 82 80 88 96 50 96'],['#ffe79a','14 78 86 78 86 83 14 83'])+
+ '<path d="M38 30V17H62V30" fill="none" stroke="#9a5f12" stroke-width="6" stroke-linejoin="round"/>'+all(['#9a5f12','18 30 82 30 86 79 14 79'],['#e59f1c','20 28 80 28 83 75 17 75'],['#ffc531','20 28 50 28 50 75 17 75'],['#fff0ab','20 28 80 28 80.500 34 19.500 34'],['#b8741a','29 28 36 28 35 75 27 75'],['#b8741a','64 28 71 28 73 75 65 75'])+
+ all(['#d8343c','40 42 58 39 61 55 43 58'],['#fff8ea','44 46 54 44.500 56 51.500 46 53'],['#12a192','42 61 55 62 54 71 41 70'])+'</svg>';
+const cardBox='<svg class="tr-art tr-keep gold" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><ellipse cx="50" cy="96" rx="40" ry="3.500" fill="#140c1955"/>'+
  all(['#9a5f12','18 80 82 80 88 96 12 96'],['#ffc531','18 80 50 80 50 96 12 96'],['#e59f1c','50 80 82 80 88 96 50 96'],['#ffe79a','14 78 86 78 86 83 14 83'])+
  '<g transform="rotate(-16 40 50)">'+all(['#cdb787','24 18 50 18 50 60 24 60'],['#fff2d4','24 16 50 16 50 58 24 58'],['#0a746b','28 20 46 20 46 40 28 40'])+'</g><g transform="rotate(15 62 50)">'+all(['#cdb787','52 18 78 18 78 60 52 60'],['#fff2d4','52 16 78 16 78 58 52 58'],['#3567b0','56 20 74 20 74 40 56 40'])+'</g>'+
  all(['#cdb787','36 10 64 10 64 56 36 56'],['#fff8ea','36 8 64 8 64 54 36 54'],['#d8343c','40 12 60 12 60 34 40 34'],['#ffc531','50 14 52.600 20 59 20.700 54.200 25 55.600 31.500 50 28.200 44.400 31.500 45.800 25 41 20.700 47.400 20'])+
