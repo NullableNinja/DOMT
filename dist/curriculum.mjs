@@ -311,7 +311,7 @@ function workForIt(pages,recipes){
  const cleared=l=>{let n=0;for(let k=1;k<l;k++)if(goals(k).join()==='obstacles')n++;return n};
  const mixed=l=>{const g=goals(l);return pages[l-1]&&pages[l-1].kind!=='debut'&&g.includes('color')&&g.includes('obstacles')&&g.every(k=>['color','obstacles'].includes(k))};
  for(let from=301;from<=pages.length;from+=10){
-  const ten=Array.from({length:9},(_,k)=>from+k),only=ten.filter(l=>plain(pages[l-1])&&goals(l).every(k=>k==='color')),keep=only.find(l=>!pages[l-1].set);
+  const ten=Array.from({length:9},(_,k)=>from+k),only=ten.filter(l=>plain(pages[l-1])&&goals(l).every(k=>k==='color')),keep=only.find(l=>!pages[l-1].set)??only.find(l=>['rest','gift','opener'].includes(pages[l-1].kind));
   for(const l of only){
    const p=pages[l-1],was={collect:p.collect,scenery:p.scenery,set:p.set,room:p.room};if(l===keep)continue;
    // A breather with nothing on it, next to another one. It gets something light to clear.
