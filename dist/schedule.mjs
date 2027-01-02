@@ -1,7 +1,7 @@
 // When each feature around the board arrives. Every badge, toast, tab and prompt asks isOpen().
 // Board rules and paper folds are taught by the levels and are not listed here.
 import {quietKey} from './labels.mjs';
-// The first hundred levels belong to the board. Nine features open in them, five with a card.
+// The first hundred levels belong to the board. Eleven features open in them, five with a card.
 export const SCHEDULE=[
  ['shuffle',3,'Shuffle'],
  ['tools',7,'Desk tools'],

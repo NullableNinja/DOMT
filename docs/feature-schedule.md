@@ -34,15 +34,18 @@ Ten or more features were open by level 6, and several cards carried two or thre
 | 45 | Today's File | No, a card on Events that says what it is | The row says when it opens |
 | 53 | Super Confetti | Yes | Streak counts and the effect works, without labels |
 | 68 | HQ and Renovations | Yes | Repairs and coin finds wait |
+| 83 | Hot cocoa, when `claude/rush` comes in. Halfway between HQ and Golden Paper | Yes | Not built here yet |
 | 108 | Golden Paper | Yes | Kept quietly, count on the card |
 | 119 | Gold seals | No, the level card states the extra goal | Pays quietly if earned |
 | 122 | Trips, wardrobe, profile | Yes | Tiles say when they open |
 | 136 | Night Mail, Misprints | Yes | Letters wait |
 | 154 | Pets and folded gems. Every player gets this card once, however far along | Yes | No door on Staff. Gems are worked out from the save, so nothing is lost |
 
-The first 100 levels have ten features and five cards, 12 or more levels apart. They used to have 15 features and 13 cards. Nobody loses a feature they already had: an opened one stays in `save.schedule.open`.
+The first 100 levels have eleven features and five cards, 14 or more levels apart. After that a card comes every 14 levels or more, until pets. They used to have 15 features and 13 cards. Nobody loses a feature they already had: an opened one stays in `save.schedule.open`.
 
 Today's File can come early because its boards only use what levels 1 to 20 teach.
+
+Nothing worth seeing is given silently. Each card lists what was kept. Redline's portraits and pins earned before Golden Paper, and misprinted badges earned before Night Mail, are shown one at a time once their page opens (`queueKept` in `collect.mjs`). Night Mail's card counts its waiting letters, and Home points to them.
 
 Retired: errands (86), Redline's races (93), the two weekly contests (102), extra shifts (109) and mini games (123). `RETIRED` in `schedule.mjs` keeps their marks valid in saves. `retired.mjs` sends every old door and link to Events, and shows a run that was already going once, under Today, until it is finished. To bring one back, give it a row in `SCHEDULE`, its card in `intros.mjs` and its actions in `ACTIONS`, and drop it from `retired.mjs`.
 

@@ -67,8 +67,8 @@ for(const spaced of [false,true]){
  const {s,intros}=play(190,spaced);
  assert.deepEqual(intros.map(x=>x[0]),carded.map(f=>f.id),'every feature with a card arrives once, in order');
  assert.ok(ids.every(id=>isOpen(s,id)));
- // The first hundred levels stay calm: nine features, five cards, far apart.
- assert.ok(SCHEDULE.filter(f=>f.at<=100).length<=9);const early=intros.filter(x=>x[1]<=100);assert.ok(early.length<=5);for(let i=1;i<early.length;i++)assert.ok(early[i][1]-early[i-1][1]>=10);
+ // The first hundred levels stay calm: eleven features, five cards, far apart.
+ assert.ok(SCHEDULE.filter(f=>f.at<=100).length<=11);const early=intros.filter(x=>x[1]<=100);assert.ok(early.length<=5);for(let i=1;i<early.length;i++)assert.ok(early[i][1]-early[i-1][1]>=10);
  for(const [i,[id,l]] of intros.entries()){
   assert.ok(calmLevel(l)&&makeLevel(l).boss===null,id+' at '+l);
   if(i)assert.ok(l-intros[i-1][1]>=GAP,id+' came '+(l-intros[i-1][1])+' levels after '+intros[i-1][0]);
