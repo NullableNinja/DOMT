@@ -27,6 +27,7 @@ for(const r of rows('docs/third-thousand.csv'))planned.set(+r[0],{kind:r[1],win:
 if(CAMPAIGN.length>3000)for(const r of rows('docs/fourth-thousand.csv'))planned.set(+r[0],{kind:r[1],win:100*r[4]});
 if(CAMPAIGN.length>4000)for(const r of rows('docs/fifth-thousand.csv'))planned.set(+r[0],{kind:r[1],win:100*r[4]});
 if(CAMPAIGN.length>5000)for(const r of rows('docs/sixth-thousand.csv'))planned.set(+r[0],{kind:r[1],win:100*r[4]});
+if(CAMPAIGN.length>6000)for(const r of rows('docs/seventh-thousand.csv'))planned.set(+r[0],{kind:r[1],win:100*r[4]});
 assert.equal(planned.size,CAMPAIGN.length);
 const count={peak:0,hard:0};
 // A stamp is no fib. Without help a tough file is lost one time in five, or a child finds it clearly harder than

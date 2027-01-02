@@ -39,7 +39,7 @@ function fight(level,half){
  }
  return {s,due,said,from};
 }
-const levels=[];for(let l=10;l<=1000;l+=10)levels.push(l);for(let l=1100;l<=6000;l+=100)levels.push(l);
+const levels=[];for(let l=10;l<=1000;l+=10)levels.push(l);for(let l=1100;l<=7000;l+=100)levels.push(l);
 let spoke=0,strikes=0;
 for(const level of levels)for(const half of [false,true]){
  const fresh=makeLevel(level);if(fresh.boss==null||!fresh.aims)continue;

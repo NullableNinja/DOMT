@@ -44,9 +44,9 @@ function check(start,name){
  return g;
 }
 const levels=[];
-for(let l=1;l<=6000;l+=37)levels.push(l);
-for(let l=10;l<=6000;l+=130)levels.push(l);            // bosses, in every volume
-levels.push(6001,6500,7777,9999,12345);
+for(let l=1;l<=7000;l+=37)levels.push(l);
+for(let l=10;l<=7000;l+=130)levels.push(l);            // bosses, in every volume
+levels.push(7001,7777,9999,12345);
 for(const l of levels){
  const b=onDuty(makeLevel(l),l%24);b.moves+=2;b.initialMoves=b.moves;b.charge=l%9;if(l%5===0)b.superConfetti=true;
  if(l%3===0){const i=b.tiles.findIndex((t,i)=>t&&t.c>=0&&!t.p&&!t.cargo&&!t.red&&!b.obstacles[i]);if(i>=0)b.tiles[i].p='row'}
