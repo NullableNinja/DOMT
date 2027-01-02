@@ -1,4 +1,5 @@
 // Independent no-tool clear route for the new chapters, plus the unlock schedule.
+import {bossAt} from './dist/boss-order.mjs';
 import assert from 'node:assert/strict';
 import {CAMPAIGN, CAMPAIGN_LENGTH, SHAPES, NEW_LAYOUTS, endlessPage} from './dist/level-catalog.mjs';
 import {makeLevel,bookFolds,findMatches,legalMoves,move,suggest} from './dist/engine.mjs';
@@ -53,7 +54,7 @@ for(let level=from;level<=to;level++){
  let s=makeLevel(level);
  assert.deepEqual(s,makeLevel(level));
  assert.equal(s.boss!==null,level%10===0);
- if(s.boss!==null)assert.equal(s.boss,((level/10)-1)%30);
+ if(s.boss!==null)assert.equal(s.boss,bossAt(level));
  assert.ok(bookFolds(s).length,'No opening fold at '+level);
  assert.ok(describeGoals(s).length<=3);
  let secondAttack=false,warned=false;
