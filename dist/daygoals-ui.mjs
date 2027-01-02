@@ -30,7 +30,7 @@ export function goalSlip({sound,buzz,motion}){
  slip?.remove();
  const el=slip=document.createElement('div');el.className='dg-slip'+(motion?'':' calm');el.setAttribute('role','status');
  el.innerHTML='<small>'+(list.length>1?'Goals met':'Goal met')+'</small>'+list.map((g,k)=>'<p style="--k:'+k+'"'+(g.i===3?' class="all"':'')+'><i aria-hidden="true">✓</i><span>'+g.text+'</span><b>+'+g.coins+coinArt()+'</b></p>').join('');
- document.body.append(el);sound('goal');buzz([14,32,20]);
+ document.body.append(el);sound('gift');buzz([14,32,20]);
  // While a skill is being aimed its instructions have this spot, so the slip steps aside and comes back after.
  const stays=2600+600*list.length;let left=stays;
  const tick=()=>{if(!el.isConnected)return;if(getComputedStyle(el).visibility!=='hidden')left-=200;if(left>0)setTimeout(tick,200);else el.remove()};setTimeout(tick,200);

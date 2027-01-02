@@ -111,7 +111,8 @@ import {openPages,readPages,readPage} from './pages.mjs';
 import {playWeek,weekTag,rankMoment,showRank,caseNote,caseCounter,bumpCounter,caseLine,backPage,caseNewsCard} from './caseweek-ui.mjs';
 import {bossArt,hudPose,wasHit,flinch,strike,rage,clearBoss,load as loadBoss} from './boss-art.mjs';
 import {praise,showPraise,popPoints,sweepPoints,rollScore,scoreSlip} from './points.mjs';
-import {playPowers,playFrame,comboName} from './effects.mjs';
+import {playPowers,playFrame,handOver,comboName} from './effects.mjs';
+import {openSkill} from './skill-open.mjs';
 import {impactPlan,AFTER} from './impact.mjs';
 import {createAudio} from './audio.mjs';
 import {soundPicker,pickSound} from './sound-picker.mjs';
@@ -426,14 +427,14 @@ let afterFind=null;
 function offerFind(then=null,key=nextFind(save),note=''){
  if(!key||!isOpen(save,'gold')||!$('modal').hidden&&!then)return false;
  cardAt=save.highest;
- afterFind=then;modal(foundCard(save,key,creature,note),false,'dk-dialog');sound('goal');
+ afterFind=then;modal(foundCard(save,key,creature,note),false,'dk-dialog');sound('gift');
  return true;
 }
 function findDone(set){
  const then=afterFind,key=$('modal').querySelector('[data-found]')?.dataset.found;
  afterFind=null;dropFind(save,key);
  const won=set?claimSet(save,set):'';
- persist();closeModal();if(won){sound('goal');toast('Set finished · +'+won)}
+ persist();closeModal();if(won){sound('gift');toast('Set finished · +'+won)}
  then?.();
 }
 // For things found on a page, once its own little animation has played.
@@ -463,7 +464,7 @@ function launchPayday(n){
 }
 // Payday coins fly to the tally, coin pieces to the purse beside the score.
 function flyCoins(f,to='tally',spots=f.coinHits,art=coin,quiet=false){
- if(!quiet)sound('goal');
+ if(!quiet)sound('coin',spots.length);
  if(!bossMotion()||!Element.prototype.animate)return;
  const dest=(to.nodeType?to:$(to))?.getBoundingClientRect();
  if(!dest)return;
@@ -1398,7 +1399,7 @@ function renderBoard(s,frame=null){
   const value=s.coinCells?.[i];
   if(value)label+=', '+value+(value===3?' coins':' coin');
   if(isMarked(s)&&ok){const extra=conceptLabel(s,i);if(extra)label+='. '+extra}
-  let cls=['cell',planning?(targets.includes(i)?'mirror':choices.has(i)?(selected===i?'origin':'foldable'):'dim'):'',!ok&&!closed?'hole':'',shown(i)?'':'cropped',closed?'folded-cell':'',solid?'solid-cell':'',t?.p?'special-slot':'',selected===i?'selected':'',ahead?.a===i?'noted':'',hints.includes(i)?'hint':'',booster&&!planning?'boosttarget':'',aiming?.includes(i)?'sk-hit':'',f?'directional-fall':'',f&&((f.dr??f.d??1)<0||f.dr===0&&f.dc<0)?'travels':'',made.includes(i)?'born':'',opened.has(i)?'newly-unfolded':'',affected.has(i)?'terrain-pulse':'',flow?'flow-cell':'',portal?'portal-'+portal.kind:'',exit?'exit-cell':'',restored?'restored-cell':''].filter(Boolean).join(' ');
+  let cls=['cell',planning?(targets.includes(i)?'mirror':choices.has(i)?(selected===i?'origin':'foldable'):'dim'):'',!ok&&!closed?'hole':'',shown(i)?'':'cropped',closed?'folded-cell':'',solid?'solid-cell':'',t?.p?'special-slot':'',selected===i?'selected':'',ahead?.a===i?'noted':'',hints.includes(i)?'hint':'',booster&&!planning?'boosttarget':'',aiming?.includes(i)?'sk-hit':'',f?'directional-fall':'',f&&((f.dr??f.d??1)<0||f.dr===0&&f.dc<0)?'travels':'',made.includes(i)&&!['clear','fall'].includes(frame.kind)?'born':'',opened.has(i)?'newly-unfolded':'',affected.has(i)?'terrain-pulse':'',flow?'flow-cell':'',portal?'portal-'+portal.kind:'',exit?'exit-cell':'',restored?'restored-cell':''].filter(Boolean).join(' ');
   let piece=t?'<span class="piece'+(gold?' eb-foil':'')+'" '+(f?'style="--drop-x:'+Math.max(-3,Math.min(3,f.dc??0))+';--drop-y:'+Math.max(-3,Math.min(3,f.dr??f.d??1))+'"':'')+'>'+(t.cargo?sprite(11,'cargo-art'):gem(t.c,t.p))+(gold?'<i></i>':'')+(t.coin?'<span class="coin-piece">'+coin+'</span>':'')+'</span>':'';
   let marks=(portal?'<span class="portal-label '+portal.kind+'">'+(portal.kind==='in'?'↪':'↳')+(portal.k+1)+'</span>':'')+(flow?'<span class="flow-arrow">'+arrow(i,s.current[(ci+1)%s.current.length])+'</span>':'')+(exit?'<span class="exit-mark">✉↓</span>':'')+seam.map(e=>'<span class="seam-mark '+(e.b-i===1?'seam-right':'seam-bottom')+'"></span>').join('');
   const ob=obstacleMarkup(s,i,o,solid);cls+=layers(ob)+(portal||flow||exit?' has-mark':'');
@@ -1606,11 +1607,12 @@ async function attempt(a,b,tool=null){
  running.open&&=next.status==='playing';
  let before=s;const endPace=paceTurn(),stamps=[...stampsFor(s,res.frames,next),...fallOf(s,res.frames,next)];
  try{
+  if(skill)await openSkill({board:s,art:mateArt(s.partner||0),at:a,shell:$('boardShell'),button:document.querySelector('.dk-mate'),on:bossMotion(),sound,wait:sleep});
   for(let frame of res.frames){
    let prior=before;before=frame.state;const done=stamps.find(x=>res.frames[x.frame]===frame);
    let hits=null;const show=()=>playFrame(frame,$('board'),$('boardShell'),gem,bossMotion(),prior,hits);
    if(frame.kind==='book'){if(book==='book')await foldMotion(a,b);else{sound('turn');await playFold(book,frame,$('board'),$('boardShell'),gem,bossMotion());sound('unfold')}renderBoard(frame.state);continue}
-   if(frame.kind==='skill'){comboText(frame.skill==='pause'?'Clock stopped!':'Two for you!');sound('goal');buzz([14,30,20]);renderBoard(frame.state,frame);renderHUD(frame.state);await sleep(bossMotion()?560:60);continue}
+   if(frame.kind==='skill'){comboText(frame.skill==='pause'?'Clock stopped!':'Two for you!');sound('gift');buzz([14,30,20]);renderBoard(frame.state,frame);renderHUD(frame.state);await sleep(bossMotion()?560:60);continue}
    if(frame.kind==='swap'){sound('swap');await animateSwap(a,b);renderBoard(frame.state);continue}
    if(frame.kind==='clear'){
     if(frame.encore){if(trial||isOpen(save,'streak'))comboText('Super Confetti!');sound('unfold');await sleep(240)}
@@ -1622,11 +1624,11 @@ async function attempt(a,b,tool=null){
     }
     if(frame.coinValue)flyCoins(frame);
     if(frame.purse)fillPurse(frame);if(frame.itemCount)fillItems(frame);if(frame.gilded&&benefitNote&&keepGold(frame,prior,benefitNote))goldSaid=true;
-    show();if(frame.indices.length)sound('match',frame.chain);
+    show();if(frame.indices.length)music.match(frame,prior);
     if(frame.removedObstacles?.length)sound('break');if(frame.chain>1&&!frame.encore){music.intensify(frame.chain);combo(frame.chain);if(frame.chain>2)pal('chain',frame.chain)}react.wave(frame);
     if(hits)await sleep(hits.wait());
     popPoints(frame,prior,$('boardShell'),bossMotion());
-    await sleep(hits?AFTER:200);$('boardShell')?.classList.remove('combo-board');renderHUD(frame.state);renderBoard(frame.state,frame);if(done)await goalDone(done);showTerrainEvents(frame.events);
+    await sleep(hits?AFTER:200);$('boardShell')?.classList.remove('combo-board');renderHUD(frame.state);renderBoard(frame.state,frame);handOver($('boardShell'));if(done)await goalDone(done);showTerrainEvents(frame.events);
     if(wasHit(prior,frame.state))flinch(frame.state,bossMotion());
     if(frame.events?.some(e=>e.type==='unfold'))await sleep(480);continue
    }
@@ -1647,18 +1649,18 @@ async function attempt(a,b,tool=null){
   const scored=(show?next.score-show.bonus:next.score)-s.score,longest=Math.max(1,...res.frames.map(f=>f.kind==='clear'&&f.chain||1));
   const cheer=praise(longest,scored),close=closeCall(next);
   if(cheer&&bossMotion()){
-   showPraise(cheer,scored,$('overlay'));if(cheer.tier>=3){sound('goal');buzz([12,24,18])}
+   showPraise(cheer,scored,$('overlay'));if(cheer.tier>=3){sound('praise');buzz([12,24,18])}
    if(show||close)await sleep(750);
   }else if(cheer?.tier>=3)toast(cheer.word+' +'+scored.toLocaleString());
   // A long chain that did not win comes to rest on one quiet high note.
-  if(longest>=4&&next.status==='playing')sound('resolve');
+  if(longest>=4&&next.status==='playing'&&!(cheer?.tier>=3&&bossMotion()))sound('resolve');
   if(next.status!=='playing')pal(next.status==='won'?'win':'lose');else if(next.moves===3&&s.moves>3)pal('tight');
   if(close&&bossMotion()){comboText(close);await sleep(750);if($('overlay'))$('overlay').innerHTML=''}
   if(show)try{await playSpare(show,before)}catch(e){console.error(e)}
   renderHUD(show?show.state:next);renderBoard(show?show.state:next);announceGoals(s,next,res.frames,stamps.length>0);
   if(next.status!=='playing')toasts.hold();
   else if(next.moves<=5)loadBoss(next.partner||0,'portrait');
-  if(benefitNote&&!goldSaid){toast(benefitNote);if(benefitNote.startsWith('Golden')){sound('goal');buzz([14,32,20])}}
+  if(benefitNote&&!goldSaid){toast(benefitNote);if(benefitNote.startsWith('Golden')){sound('gift');buzz([14,32,20])}}
   if(next.status!=='playing'){syncMusic();await sleep(280);busy=false;finalize(weekFiled)}
   else{
    const go=takeAhead(next);
@@ -1666,7 +1668,7 @@ async function attempt(a,b,tool=null){
    // Somebody who already swiped on hears about new things at the next stop.
    if(go);
    else if(cheer&&bossMotion())setTimeout(()=>{if(!busy&&tab==='play'&&state()===next&&$('modal').hidden)teachNew(next)},1250);else teachNew(next);
-   if(!restricted()&&(trial||s.level>=5&&isOpen(save,'staff'))&&!ready(s)&&ready(next)){sound('goal');toast(COMP[next.partner||0].name+' is ready! Tap '+gift.name+'.')}
+   if(!restricted()&&(trial||s.level>=5&&isOpen(save,'staff'))&&!ready(s)&&ready(next)){sound('ready');toast(COMP[next.partner||0].name+' is ready! Tap '+gift.name+'.')}
    if(go)attempt(go.a,go.b);
   }
  }
@@ -1674,7 +1676,7 @@ async function attempt(a,b,tool=null){
 function showTerrainEvents(events=[]){
  if(!events.length)return;
  if(events.some(e=>e.type==='jam')){comboText('Printer jam!');sound('attack');buzz(55)}
- if(events.some(e=>e.type==='filed')){comboText('Approved!');sound('goal')}
+ if(events.some(e=>e.type==='filed')){comboText('Approved!');sound('filed')}
  let e=events.find(e=>e.type==='mail')||events.find(e=>['phase','unfold','delivery','wind','restore','portal','press','spread','seam','cache','cargo'].includes(e.type));
  if(!e)return;
  toast(e.detail);if(e.type==='phase'){comboText('Phase two!');sound('attack')}
@@ -1730,8 +1732,8 @@ async function playSpare(show,before){
      buzz(30);music.powers(frame.powerFX,on,plan);frame.hits=plan;playPowers(frame.powerFX,board,shell,gem,on,plan);rest=share-plan.first;await wait(plan.first)
     }
     if(skip)break;
-    if(frame.purse)fillPurse(frame);if(frame.itemCount)fillItems(frame);playFrame(frame,board,shell,gem,on,prior,frame.hits);popPoints(frame,prior,shell);setTotal(total,frame.state.score-from);sound('match',frame.chain);
-    await wait(rest);renderHUD(frame.state);renderBoard(frame.state,frame);
+    if(frame.purse)fillPurse(frame);if(frame.itemCount)fillItems(frame);playFrame(frame,board,shell,gem,on,prior,frame.hits);popPoints(frame,prior,shell);setTotal(total,frame.state.score-from);music.match(frame,prior);
+    await wait(rest);renderHUD(frame.state);renderBoard(frame.state,frame);handOver(shell);
    }else{renderBoard(frame.state,frame);renderHUD(frame.state);await wait(beat.fall(Math.max(0,wave)))}
    prior=frame.state;
   }
@@ -2000,7 +2002,7 @@ document.addEventListener('click',e=>{let b=e.target.closest('[data-action]');if
    if(n&&tab==='storybook'&&!sampleBook&&save.stars[n*10]&&!save.extras.found[n]){
     save.extras.found[n]=true;noteFinds();persist();toast(Object.keys(save.extras.found).length===1&&isOpen(save,'mail')?'Pip found! A letter arrived in Night Mail.':'Pip found · World '+n);findSoon('pips-'+n);
    }
-   sound(n?'goal':'turn');if(n)buzz(16);break
+   sound(n?'gift':'turn');if(n)buzz(16);break
   }
   case 'mail':case 'mail-demo':mailDemo=a==='mail-demo';navigate('mail');break;
   case 'letter':if(tab==='mail')showLetter(+b.dataset.id);break;
@@ -2008,7 +2010,7 @@ document.addEventListener('click',e=>{let b=e.target.closest('[data-action]');if
    const id=+b.dataset.id;
    if(tab==='mail'&&!mailDemo&&stampSecret(save,id)){
     noteFinds();persist();buzz(20);render();closeModal();
-    if(!offerFind(()=>showLetter(id),save.rewards?.waiting?.includes('letters-'+id)?'letters-'+id:null)){sound('goal');showLetter(id)}
+    if(!offerFind(()=>showLetter(id),save.rewards?.waiting?.includes('letters-'+id)?'letters-'+id:null)){sound('gift');showLetter(id)}
    }
    break
   }
@@ -2070,7 +2072,7 @@ document.addEventListener('click',e=>{let b=e.target.closest('[data-action]');if
    const to=itemTarget(save,b.dataset.id);if(!to)break;
    if(to.print)modal(printDetails(save,to.print,creature),true,'print-dialog');else modal(itemCard(save,b.dataset.id,creature),true,'item-dialog');break
   }
-  case 'claim-set':{const won=claimSet(save,b.dataset.id);if(won){persist();render();sound('goal');buzz(20);toast('Set finished · +'+won)}break}
+  case 'claim-set':{const won=claimSet(save,b.dataset.id);if(won){persist();render();sound('gift');buzz(20);toast('Set finished · +'+won)}break}
   case 'found-done':findDone(b.dataset.id);break;
   case 'found-talk':{const scene=sceneById(b.dataset.id),key=$('modal').querySelector('[data-found]')?.dataset.found;if(!scene||!key)break;markScene(save,scene.id);persist();modal(talkCard(scene,{art:{pip:dressedPip(save,creature),redline:bossFigure(24,'smug','portrait')},key,set:b.dataset.set}),false,'dk-dialog');playScene($('modal'));break}
   case 'window':shelfView=b.dataset.id||'papers';visit(save,shelfView);navigate('window');break;
@@ -2087,14 +2089,14 @@ document.addEventListener('click',e=>{let b=e.target.closest('[data-action]');if
   case 'try-show':celebrate(b.dataset.id);if(!save.settings.motion)toast('Turn motion on in Settings to see it move.');break;
   case 'save-for':if(saveFor(save,b.dataset.kind,b.dataset.id)){persist();redrawShop();openWare(b.dataset.kind,b.dataset.id)}break;
   case 'add-floor':if(addFloor(save)){persist();redrawShop();openWare('tower');sound('win');buzz(15)}break;
-  case 'buy-helper':if(buyHelper(save,b.dataset.id)){persist();redrawShop();sound('goal');buzz(15)}break;
-  case 'buy-kit':if(buyKit(save)){persist();redrawShop();sound('goal');buzz(15);toast('+1 Scissors, Crosscut and Confetti')}break;
+  case 'buy-helper':if(buyHelper(save,b.dataset.id)){persist();redrawShop();sound('buy');buzz(15)}break;
+  case 'buy-kit':if(buyKit(save)){persist();redrawShop();sound('buy');buzz(15);toast('+1 Scissors, Crosscut and Confetti')}break;
   case 'save-streak':if(rescueStreak(save,state())){persist();showResult();sound('win');buzz(20);toast('Streak saved. '+save.streak+' wins and counting.')}break;
   case 'more-moves':{
    const s=state(),price=offersMoves(save,s);if(price===null)break;
    modal('<h2>'+MOVE_PACK+' more moves?</h2><p>'+price+' coins. You have '+save.coins.toLocaleString()+'.</p><p>Stars and spare-move points count only your own moves.</p><button class="primary" data-action="buy-moves">Add '+MOVE_PACK+' moves</button><button class="secondary" data-action="close">Not now</button>');break
   }
-  case 'buy-moves':if(buyMoves(save,state())){persist();closeModal();render();sound('goal');buzz(15);toast('+'+MOVE_PACK+' moves')}break;
+  case 'buy-moves':if(buyMoves(save,state())){persist();closeModal();render();sound('buy');buzz(15);toast('+'+MOVE_PACK+' moves')}break;
   case 'volume':volume=+b.dataset.id;navigate('album');break;
   case 'stamp':modal(stampDetail(save,+b.dataset.id));break;
   case 'pin':delete save.extras.display;save.pin=save.pin===+b.dataset.id?0:+b.dataset.id;persist();headHome();toast(save.pin?'Stamp pinned on the map.':'Pin removed.');break;
@@ -2108,7 +2110,7 @@ document.addEventListener('click',e=>{let b=e.target.closest('[data-action]');if
   case 'inspect-room':modal(hotspot(save,floor,+b.dataset.id),true,'dk-dialog find-dialog');break;
   case 'find':{
    const n=+b.dataset.id,z=officeStatus(save,floor),key=floor+'-'+n,wait='lost-'+(floor*3+n);
-   if(z.open&&z.stage>=n&&!save.finds[key]){save.coins+=15;save.finds[key]=true;noteFinds();persist();closeModal();render();if(!offerFind(()=>{},save.rewards?.waiting?.includes(wait)?wait:null,'+15 coins')){sound('goal');toast('+15 coins')}}
+   if(z.open&&z.stage>=n&&!save.finds[key]){save.coins+=15;save.finds[key]=true;noteFinds();persist();closeModal();render();if(!offerFind(()=>{},save.rewards?.waiting?.includes(wait)?wait:null,'+15 coins')){sound('gift');toast('+15 coins')}}
    break
   }
   case 'shifts':navigate('shifts');break;
@@ -2190,7 +2192,7 @@ document.addEventListener('click',e=>{let b=e.target.closest('[data-action]');if
   case 'boost':{let k=b.dataset.boost;if(restricted()||state().status!=='playing')return;if(save.mode!=='trial'&&save.boosts[k]<=0){openShop();return}booster=booster===k?null:k;selected=null;hints=[];renderBoard(state());updateBoost();if(booster)toast('Tap a piece to use '+BOOST.find(x=>x.id===k).name+(save.mode==='trial'?' (unlimited in practice).':'.'));break}
   case 'hint':takeHint();break;
   case 'shop':openShop();break;
-  case 'buy':{let x=BOOST.find(x=>x.id===b.dataset.boost);if(x&&save.coins>=x.cost){save.coins-=x.cost;save.boosts[x.id]++;persist();updateBoost();sound('goal');if(tab==='window')redrawShop();else openShop(x)}break}
+  case 'buy':{let x=BOOST.find(x=>x.id===b.dataset.boost);if(x&&save.coins>=x.cost){save.coins-=x.cost;save.boosts[x.id]++;persist();updateBoost();sound('buy');if(tab==='window')redrawShop();else openShop(x)}break}
   case 'settings':settings();break;
   case 'sound':case 'music':{let p=save.settings;p[a]=!p[a];if(p[a]){p.muted=false;p[a+'Volume']||=a==='music'?40:72}persist();music.unlock();soundButton();if(a==='sound'&&p.sound)sound('match');settings(a);break}
   case 'large':save.settings.large=!save.settings.large;persist();setAppearance();settings('large');break;

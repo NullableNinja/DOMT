@@ -12,6 +12,23 @@ function sweep(el){
 export function sweepPoints(shell,overlay=null){
  for(const el of [...shell?.querySelectorAll('.pts')||[],...overlay?.children||[]])sweep(el);
 }
+// The free place closest to a match: above it, else below, left or right of it. `cells` are the
+// pieces that burst and `powers` what nobody should lose sight of, each {x,y,w} with y downwards.
+export function beside(cells,powers,box,half=40,tall=15){
+ if(!cells.length)return null;
+ const w=cells[0].w,xs=cells.map(c=>c.x),ys=cells.map(c=>c.y),L=Math.min(...xs),R=Math.max(...xs),T=Math.min(...ys),B=Math.max(...ys);
+ const top=cells.filter(c=>c.y-T<1),low=cells.filter(c=>B-c.y<1),mid=a=>a.reduce((n,c)=>n+c.x,0)/a.length;
+ // It climbs 20 px while it is read, so below a match it starts a little lower.
+ const spots=[[mid(top),T-w/2-tall],[mid(low),B+w/2+tall+12],[R+w/2+half,(T+B)/2],[L-w/2-half,(T+B)/2]];
+ let best=null;
+ for(const [k,[x,y]] of spots.entries()){
+  const q={x:Math.max(half+12,Math.min(box.width-half-12,x)),y:Math.max(tall+15,Math.min(box.height-tall-5,y))};
+  const hides=(c,more)=>Math.max(0,Math.min(q.x+half,c.x+w/2)-Math.max(q.x-half,c.x-w/2))*Math.max(0,Math.min(q.y+tall,c.y+w/2)-Math.max(q.y-tall,c.y-w/2))*more;
+  const bad=cells.reduce((n,c)=>n+hides(c,1),0)+powers.reduce((n,c)=>n+hides(c,4),0)+k;
+  if(!best||bad<best.bad)best={...q,bad};
+ }
+ return best;
+}
 export function popPoints(frame,before,shell,on=true){
  const n=gained(frame,before);if(!on||!n||!shell||!frame.indices?.length)return n;
  const box=shell.getBoundingClientRect();let x=0,y=0,k=0;
@@ -21,11 +38,15 @@ export function popPoints(frame,before,shell,on=true){
  }
  if(!k)return n;
  x=x/k-box.left;y=y/k-box.top;
- // A power that was just folded stays in sight: the slip sits above it, or below it at the top.
- const made=(frame.created||[]).filter(i=>frame.state.tiles?.[i]?.p).map(i=>shell.querySelector('[data-i="'+i+'"]')?.getBoundingClientRect()).filter(r=>r?.width)
-  .map(r=>({x:r.left+r.width/2-box.left,y:r.top+r.height/2-box.top,w:r.width}));
+ const at=i=>{const r=shell.querySelector('[data-i="'+i+'"]')?.getBoundingClientRect();return r?.width?{i,x:r.left+r.width/2-box.left,y:r.top+r.height/2-box.top,w:r.width}:null};
+ // A power that was just folded stays in sight.
+ const made=(frame.created||[]).filter(i=>frame.state.tiles?.[i]?.p).map(at).filter(Boolean);
  const over=(a,b,r,tall)=>Math.abs(a-r.x)<r.w/2+38&&Math.abs(b-r.y)<r.w*tall;
- for(const r of made)if(over(x,y,r,.9))y=r.y<r.w*1.5?r.y+r.w*1.1:r.y-r.w*.95;
+ // The slip of a match rises from its edge, so the burst is seen. One after a power comes when
+ // everything has burst already, and takes the middle.
+ if(!frame.powerFX?.length){
+  const powers=(frame.state.tiles||[]).flatMap((t,i)=>t?.p?[at(i)]:[]).filter(Boolean),spot=beside(frame.indices.map(at).filter(Boolean),powers,box);if(spot)({x,y}=spot);
+ }else for(const r of made)if(over(x,y,r,.9))y=r.y<r.w*1.5?r.y+r.w*1.1:r.y-r.w*.95;
  // Keep the slip inside the board, even for an edge match.
  const edge=52,el=document.createElement('span'),size=sizeOf(n);
  el.className='pts '+size;el.setAttribute('aria-hidden','true');el.innerHTML='+'+fmt(n)+(frame.chain>1?'<i>×'+frame.chain+'</i>':'');

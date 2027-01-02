@@ -86,7 +86,7 @@ export function createCocoa(g){
    else if(a==='cocoa-drink'){
     if(!drink(save()))return true;
     // A level that is dealt but not started gets its Popper now.
-    serve(save(),save().journey);g.persist();g.close();g.refresh();g.sound('goal');g.buzz([14,30,20]);
+    serve(save(),save().journey);g.persist();g.close();g.refresh();g.sound('gift');g.buzz([14,30,20]);
     document.querySelector('.co-cup')?.classList.add('fresh');
     g.toast('Cheers! New levels start with a '+(onStreak(save())?better():'Popper')+'.');next();
    }else if(a==='cocoa-later'){g.close();next()}
@@ -96,7 +96,7 @@ export function createCocoa(g){
   serve:b=>serve(save(),b),
   given(){fresh=true},
   // Once, after the picture of a finished world: on the map, or on the way to the next level.
-  offer(then=null){if(!fresh||!cups(save())||isWarm(save()))return fresh=false;fresh=false;after=then;g.modal(cupSheet(save(),true),!then,'co-dialog');g.sound('goal');return true},
+  offer(then=null){if(!fresh||!cups(save())||isWarm(save()))return fresh=false;fresh=false;after=then;g.modal(cupSheet(save(),true),!then,'co-dialog');g.sound('gift');return true},
   pop(board,b){if(b.cocoa&&!b.turn)b.tiles.forEach((t,i)=>{if(t?.p==='bomb'||t?.p===UPGRADE)board?.querySelector('[data-i="'+i+'"]')?.classList.add('gifted')})},
   banner(desk,b){desk.querySelector('.co-with')?.remove();desk.querySelector('.dk-call-sheet')?.insertAdjacentHTML('afterend',startsWith(b))},
   // One line on the win sheet: the end, or how much is left.

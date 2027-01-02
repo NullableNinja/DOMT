@@ -49,7 +49,7 @@ export function peelMatch(stage,api){
   if(found<8)return;
   ready=false;await wait(api.calm?200:650);
   const bonus=Math.max(0,600-40*misses);
-  if(bonus){api.add(bonus);api.pop(stage.clientWidth/2,stage.clientHeight*.45,'Sharp memory +'+bonus,'big');api.sound('goal')}
+  if(bonus){api.add(bonus);api.pop(stage.clientWidth/2,stage.clientHeight*.45,'Sharp memory +'+bonus,'big');api.sound('coin',6)}
   setTimeout(api.end,1100);
  }
  function settle(){for(const i of open)show(i,false);open=[];api.sound('swap')}
