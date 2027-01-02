@@ -204,7 +204,7 @@ for(let level=4001;level<=5000;level++){
  if(!plan.fastener&&!measured)continue;
  // A board nobody has measured yet gets room to finish. A measured one has to be won in time.
  if(!measured)s.moves=s.initialMoves=70;
- profile.highest=level;
+ profile.highest=level;profile.streak=0; // No Super Confetti: these are plain hints.
  let b=profile.journey=prepBoard(profile,{...s,partner:0,uses:0}),tried=false;
  while(b.status==='playing'){
   const m=suggest(b),raw=move(b,m.a,m.b,{record:false}),full=move(b,m.a,m.b);

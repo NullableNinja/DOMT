@@ -38,3 +38,7 @@
 .cell .concept-mark.train.looked{inset:-1px;z-index:4;border:0;border-radius:0;box-shadow:none}
 .train.looked .punch-tab{top:1px;left:1px;border-radius:50%;color:#1d1230}
 .train.looked .hot{background:#ff9a7a}.train.looked .warm{background:#ffd75e}.train.looked .cold{background:#a9d4ff}
+/* On a board the badges sit in the corners, clear of the piece. Cards and lists keep the big ones. */
+.cell:has(>.train .bed-tag){z-index:8}
+.board .train:is(.berth,.engine,.station) .punch-tab{top:-5px;left:-5px;width:46%}
+.board .train .way-chip{right:-5px;bottom:-5px;width:36%;min-width:15px}
