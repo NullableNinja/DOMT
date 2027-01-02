@@ -438,7 +438,7 @@ level,kind,rules,moves,plays,win_percent,median_moves_left,left_share_percent,cl
 437,rest,crate,15,200,91.0,5,29.4,32.4,54.8
 438,build,tape flap seams,10,200,82.5,3,25.0,55.2,40.8
 439,peak,tape spotlight cache,15,200,66.5,2,11.8,73.7,70.3
-440,boss,spotlight cache crate,22,400,88.0,6,25.0,27.0,81.4
+440,boss,spotlight cache crate,23,400,90.5,7,28.0,22.4,81.4
 441,opener,copier,21,200,88.5,7,30.4,14.1,66.4
 442,build,safe ink,19,200,86.5,4,19.0,41.6,84.5
 443,build,slime frost,27,200,85.0,7,24.1,20.0,92.5
