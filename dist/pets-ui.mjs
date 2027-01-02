@@ -3,7 +3,7 @@ import {pageHead} from './sheets.mjs';
 import {PAPERS,PATTERNS} from './recolour.mjs';
 import {CHARMS,petFigure,charmIcon,setPose} from './pet-art.mjs';
 import {gemArt,gemChip,gemSheet,gemCount,gems} from './gems.mjs';
-import {PETS,TAGS,WINS_PER_CHARM,petOf,lookOf,setLook,owns,offer,deedOf,adopt,company,friendship,bring,stayHome,winsWith,charmsOpen} from './pets.mjs';
+import {PETS,TAGS,WINS_PER_CHARM,petOf,lookOf,setLook,owns,offer,deedOf,adopt,company,friendship,bring,stayHome,winsWith,charmsOpen,waiting,doorOpen,nextUp,pickNext} from './pets.mjs';
 import {LINES,STORIES,HELLO,CUTS,jokeFor,voteFor} from './pet-story.mjs';
 import {CHAPTERS} from './progress.mjs';
 
@@ -73,27 +73,37 @@ function room(s){
   '<div class="pz-floor">'+(front.length?front.map(p=>spot(s,p,p===on)).join(''):'<p>The rug is ready.<br>Who moves in first?</p>')+'</div></div>';
 }
 const card=(s,p)=>{
- const how=offer(s,p),d=deedOf(s,p);
- return '<button class="pz-card'+(how==='deed'?' ready':'')+'" data-action="pet" data-id="'+p.id+'"><span class="pz-round" aria-hidden="true">'+figure(s,p.id,{still:true})+'</span><b>'+p.name+'</b><small>'+p.kind+'</small>'+
-  (how==='deed'?'<em>Ready to come home</em>':'<em class="pz-price">'+gemArt()+p.price+'</em><span class="pz-free"><strong>Or free by playing</strong>'+bar(d)+(d.n?n3(d.n)+' of '+n3(d.of)+' '+p.deed.unit:p.deed.text)+'</span>')+'</button>';
+ const d=deedOf(s,p);
+ return '<button class="pz-card" data-action="pet" data-id="'+p.id+'"><span class="pz-round" aria-hidden="true">'+figure(s,p.id,{still:true})+'</span><b>'+p.name+'</b><small>'+p.kind+'</small>'+
+  '<em class="pz-price">'+gemArt()+p.price+'</em><span class="pz-free"><strong>Or free by playing</strong>'+bar(d)+(d.n?n3(d.n)+' of '+n3(d.of)+' '+p.deed.unit:p.deed.text)+'</span></button>';
 };
-// Pets that are free to take come first, then the ones with the smallest price. The dearer ones wait
+// Pets whose deed is done move in one a day. This note says who is at the door, or who comes tomorrow,
+// and the faces under it let the player put somebody else first.
+const SLOW='One new pet a day, so everyone gets a proper welcome.';
+function door(s){
+ const p=nextUp(s),list=waiting(s),here=doorOpen(s);if(!p)return '';
+ return '<section class="tb-sheet pz-door'+(here?' here':'')+'"><button class="pz-guest" data-action="pet" data-id="'+p.id+'" aria-label="Meet '+p.name+'"><span class="pz-round" aria-hidden="true">'+figure(s,p.id,{still:true,pose:here?'ready':'idle'})+'</span><span><b>'+p.name+(here?' is at the door':' comes tomorrow')+'</b><small>'+p.kind+'</small></span></button>'+
+  (here?'<button class="tb-go" data-action="pet-in" data-id="'+p.id+'">Let '+p.name+' in</button>':'')+
+  (list.length>1?'<h3>Somebody else first?</h3><div class="pz-row pz-queue">'+list.filter(x=>x!==p).map(x=>'<button data-action="pet-next" data-id="'+x.id+'" aria-label="'+x.name+' goes next">'+figure(s,x.id,{mini:true})+'<small>'+x.name+'</small></button>').join('')+'</div>':'')+
+  (here?'':'<p class="tb-small">'+SLOW+'</p>')+'</section>';
+}
+// Pets with the smallest price come first. The dearer ones wait
 // in a row for each price, so a new player meets a few at a time.
 const unfolded=new Set();
 function homeless(s){
- const open=PETS.filter(p=>!owns(s,p.id)),free=open.filter(p=>deedOf(s,p).done),rest=open.filter(p=>!free.includes(p)),prices=[...new Set(rest.map(p=>p.price))],cards=list=>list.length?'<div class="pz-cards">'+list.map(p=>card(s,p)).join('')+'</div>':'';
+ const rest=PETS.filter(p=>!owns(s,p.id)&&!deedOf(s,p).done),prices=[...new Set(rest.map(p=>p.price))],cards=list=>list.length?'<div class="pz-cards">'+list.map(p=>card(s,p)).join('')+'</div>':'';
  const row=price=>{
   const list=rest.filter(p=>p.price===price),on=unfolded.has(price);
   return '<button class="pz-fold" data-action="pet-fold" data-id="'+price+'" aria-expanded="'+on+'"><span class="pz-faces" aria-hidden="true">'+list.map(p=>figure(s,p.id,{mini:true})).join('')+'</span><span><b>'+list.map(p=>p.name).join(', ').replace(/, ([^,]*)$/,' and $1')+'</b><em>'+gemArt()+price+(list.length>1?' each':'')+'</em></span></button>'+(on?cards(list):'');
  };
- return open.length?'<h2 class="tb-label">Looking for a home</h2>'+cards([...free,...rest.filter(p=>p.price===prices[0])])+prices.slice(1).map(row).join(''):'';
+ return rest.length?'<h2 class="tb-label">Looking for a home</h2>'+cards(rest.filter(p=>p.price===prices[0]))+prices.slice(1).map(row).join(''):'';
 }
 export function petsPage(s){
- return '<section class="tb pz"><header class="tb-head pz-head"><h1 class="tb-sign">Pets</h1>'+gemChip(s)+'</header><p class="pz-lead">Staff help you. Pets keep you company.</p>'+room(s)+homeless(s)+'</section>';
+ return '<section class="tb pz"><header class="tb-head pz-head"><h1 class="tb-sign">Pets</h1>'+gemChip(s)+'</header><p class="pz-lead">Staff help you. Pets keep you company.</p>'+(doorOpen(s)?door(s)+room(s):room(s)+door(s))+homeless(s)+'</section>';
 }
 
 /* ---- One pet ---- */
-let here='crumple',asking=0,looking=false;
+let here='crumple',asking=0,looking=false,arrived='';
 const swatch=p=>'<i class="pz-swatch" style="--a:'+p.main+';--b:'+p.second+'"></i>';
 const dabs=new Map();
 function patternChip(i){
@@ -109,18 +119,25 @@ function looksBox(s,id){
   row('Name tag',3,TAGS.map((t,i)=>[i,t,t]))+'</div>';
 }
 function getBox(s,p){
- const how=offer(s,p),d=deedOf(s,p);
- if(how==='deed')return '<div class="tb-sheet pz-get"><p class="pz-way"><b>'+p.deed.text+'</b><small>Done</small></p>'+bar(d)+'<button class="tb-go" data-action="pet-get" data-id="'+p.id+'">Adopt '+p.name+'</button><p class="tb-small">You earned it. No gems needed.</p></div>';
- const ask=asking?'<div class="pz-ask"><p>Adopt '+p.name+' for '+gemCount(p.price)+'?</p><div class="tb-pair"><button class="tb-plain" data-action="pet-no">Not now</button><button class="tb-plain yes" data-action="pet-get" data-id="'+p.id+'">Yes, please</button></div></div>':
-  '<button class="tb-go" data-action="pet-ask" '+(how==='short'?'disabled':'')+'>Adopt for '+gemArt()+p.price+'</button>'+(how==='short'?'<p class="tb-small">You have '+n3(gems(s))+' so far.</p>':'');
- return '<div class="tb-sheet pz-get">'+ask+'<p class="pz-way"><b>Or free: '+p.deed.text.toLowerCase()+'</b><small>'+n3(d.n)+' of '+n3(d.of)+'</small></p>'+bar(d)+'</div>';
+ const how=offer(s,p),d=deedOf(s,p),done='<p class="pz-way"><b>'+p.deed.text+'</b><small>Done</small></p>'+bar(d);
+ if(how==='deed')return '<div class="tb-sheet pz-get">'+done+'<button class="tb-go" data-action="pet-in" data-id="'+p.id+'">Let '+p.name+' in</button><p class="tb-small">You earned it. No gems needed.</p></div>';
+ const ask='<div class="pz-ask"><p>Adopt '+p.name+(how==='soon'?' today':'')+' for '+gemCount(p.price)+'?</p>'+(how==='soon'?'<p class="tb-small">No gems needed if you wait.</p>':'')+'<div class="tb-pair"><button class="tb-plain" data-action="pet-no">Not now</button><button class="tb-plain yes" data-action="pet-get" data-id="'+p.id+'">Yes, please</button></div></div>';
+ // The day's door has been used. The free way is the big one, and gems are there for who wants to.
+ if(how==='soon'){
+  const next=nextUp(s)===p;
+  return '<div class="tb-sheet pz-get">'+(asking?ask:done+(next?'<p class="pz-soon">'+p.name+' comes tomorrow</p>':'<button class="tb-go" data-action="pet-next" data-id="'+p.id+'">Let '+p.name+' go next</button>')+'<p class="tb-small">'+SLOW+'</p>'+
+   (gems(s)>=p.price?'<button class="tb-plain" data-action="pet-ask">Or today for '+gemArt()+p.price+'</button>':''))+'</div>';
+ }
+ return '<div class="tb-sheet pz-get">'+(asking?ask:'<button class="tb-go" data-action="pet-ask" '+(how==='short'?'disabled':'')+'>Adopt for '+gemArt()+p.price+'</button>'+(how==='short'?'<p class="tb-small">You have '+n3(gems(s))+' so far.</p>':''))+'<p class="pz-way"><b>Or free: '+p.deed.text.toLowerCase()+'</b><small>'+n3(d.n)+' of '+n3(d.of)+'</small></p>'+bar(d)+'</div>';
 }
+// Right after a welcome, who the next one is.
+const tomorrow=s=>{const p=arrived===here&&!doorOpen(s)&&nextUp(s);return p?'<p class="pz-after-in">'+p.name+' comes tomorrow.</p>':''};
 export function petPage(s){
  const p=petOf(here),own=owns(s,here),on=company(s)===p,look=lookOf(s,here);
  return '<section class="tb pz pz-one"><div class="pz-top">'+pageHead(p.name,{back:'pets',label:'Back to Pets',aside:gemChip(s)})+'</div>'+
   '<div class="pz-stage'+(own?' own':'')+'"><button class="pz-big" data-action="pet-tap" aria-label="'+p.name+'. Say hello">'+figure(s,here)+'</button><p class="pz-say" role="status" hidden></p>'+
   '<div class="pz-tag"><b>'+p.name+'</b><small>'+TAGS[look[3]]+'</small></div>'+(on?'<span class="pz-with">With you</span>':'')+'</div>'+
-  '<p class="pz-about">'+(own?'<b>'+friendship(s,here)+'.</b> ':'')+p.kind+'. '+p.habit+'</p>'+
+  '<p class="pz-about">'+(own?'<b>'+friendship(s,here)+'.</b> ':'')+p.kind+'. '+p.habit+'</p>'+tomorrow(s)+
   (own?on?'<button class="tb-plain" data-action="pet-off">Let '+p.name+' stay home</button>':'<button class="tb-go" data-action="pet-on">Take '+p.name+' along</button>':getBox(s,p))+
   '<div class="tb-pair pz-more'+(own?'':' one')+'"><button class="tb-plain" data-action="pet-look" aria-expanded="'+looking+'">'+(looking?'Done':'Change look')+'</button>'+(own?'<button class="tb-plain" data-action="pet-story">Read the story</button>':'')+'</div>'+
   (looking?looksBox(s,here):'')+'</section>';
@@ -143,18 +160,28 @@ export function petAction(a,b,{save,root,navigate,render,persist,modal,toast,sou
  };
  if(a==='pet-hi'){greet(save,root,moving);sound(company(save)?.id==='vellum'?'resolve':'turn');return}
  if(a==='pets'){navigate('pets');return}
- if(a==='pet'){if(petOf(id)){here=id;asking=0;looking=false;navigate('pet')}return}
+ if(a==='pet'){if(petOf(id)){here=id;asking=0;looking=false;arrived='';navigate('pet')}return}
  if(a==='pet-fold'){const n=+id;if(!unfolded.delete(n))unfolded.add(n);render();root.querySelector('.pz-fold[data-id="'+n+'"]')?.focus({preventScroll:true});return}
  if(a==='pet-gems'){modal(gemSheet(save),true,'dk-dialog staff-dialog');return}
  if(a==='pet-tap'){const line=lineOf(here);act(last%3?'ready':'trick',line,4200);sound(here==='vellum'?'resolve':'turn');return}
  if(a==='pet-look'){looking=!looking;render();if(looking)root.querySelector('#petLooks')?.scrollIntoView({block:'nearest',behavior:moving?'smooth':'auto'});return}
  if(a==='pet-part'){if(setLook(save,here,+b.dataset.part,+id)){const at=[...root.querySelectorAll('.pz-row')].map(r=>r.scrollLeft);again();root.querySelectorAll('.pz-row').forEach((r,i)=>{r.scrollLeft=at[i]});root.querySelector('[data-part="'+b.dataset.part+'"][data-id="'+id+'"]')?.focus({preventScroll:true})}return}
+ // Another face on the note, or the button on a pet's own page. Only the order changes.
+ if(a==='pet-next'){if(pickNext(save,id)){const at=root.querySelector('.pz-queue')?.scrollLeft||0;again();const row=root.querySelector('.pz-queue');if(row)row.scrollLeft=at;root.querySelector('.pz-guest')?.focus({preventScroll:true});sound('turn')}return}
+ // In it comes. The welcome happens on its own page, whichever button was pressed.
+ if(a==='pet-in'){
+  const before=structuredClone(save.pets),how=offer(save,petOf(id))==='deed'&&adopt(save,id);
+  if(!how){render();return}
+  if(!persist()){save.pets=before;render();toast('That didn’t save. Reload and try again.');return}
+  here=arrived=id;asking=0;looking=false;navigate('pet');
+  if(moving)root.querySelector('.pz-stage')?.classList.add('pz-hello');act('glad',HELLO[id][0],4200);sound('win');buzz([20,30,50]);window.scrollTo({top:0});return;
+ }
  if(a==='pet-ask'){asking=Date.now();render();root.querySelector('[data-action="pet-no"]')?.focus({preventScroll:true});return}
  if(a==='pet-no'){asking=0;render();return}
  if(a==='pet-get'){
   // The question has to be on screen for a moment first, so a double tap never answers it.
-  if(offer(save,p)!=='deed'&&(!asking||Date.now()-asking<400))return;
-  const before=structuredClone(save.pets),how=adopt(save,here);asking=0;
+  if(!asking||Date.now()-asking<400)return;
+  const before=structuredClone(save.pets),how=adopt(save,here,{pay:true});asking=0;
   if(!how){render();return}
   // No save, no sale. Another tab may have spent the same gems a second ago.
   if(!persist()){save.pets=before;render();toast('That didn’t save, so nothing was spent. Reload and try again.');return}
