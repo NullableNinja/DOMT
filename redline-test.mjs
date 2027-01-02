@@ -23,14 +23,14 @@ const used=new Map();
 const once=(text,id)=>{const k=text.toLowerCase();assert.ok(!used.has(k),id+' repeats '+used.get(k)+': '+text);used.set(k,id)};
 for(const x of SCENES){
  assert.ok(x.before.length>=2&&x.before.length<=4,x.id+' before');
- assert.ok(x.after.length>=1&&x.after.length<=(x.level>4000?4:3),x.id+' after');
+ assert.ok(x.after.length>=1&&x.after.length<=3,x.id+' after');
  assert.ok(ACTS[x.act]);assert.ok(sceneKey(x.id));
  for(const part of [x.before,x.after])part.forEach((l,i)=>assert.equal(l.who,i%2?'pip':'redline'));
  for(const text of [...x.before,...x.after].map(l=>l.text).concat(x.lose)){
-  assert.ok(text.length&&text.length<=(x.level>4000?100:80),x.id+' '+text.length+': '+text);
+  assert.ok(text.length&&text.length<=80,x.id+' '+text.length+': '+text);
   assert.ok(!/['"<>&]|—|\.\.\./.test(text),x.id+' typography: '+text);
   // On the Night Train a line may run longer, and a short reply may come back after a long ride.
-  if(text.length>(x.level>4000?26:12))once(text,x.id);
+  if(text.length>12)once(text,x.id);
  }
  // Twenty characters a second is ordinary silent reading, so ten seconds at most.
  const size=x.before.reduce((n,l)=>n+l.text.length,0);

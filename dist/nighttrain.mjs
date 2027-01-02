@@ -187,7 +187,7 @@ export const trainNoun=s=>({quiet:'Passenger',points:'Station',timetable:'Bag',t
 export function trainText(s){
  const c=s.concept,n=s.goals[0].total;
  return c.id==='quiet'?'Tuck in '+plural(n,'passenger'):c.id==='points'?'Stop at '+plural(n,'station'):
-  c.id==='timetable'?'Load '+plural(n,'bag')+' while the train is in':'Find '+plural(n,'lost thing')+' in the tunnel';
+  c.id==='timetable'?'Load '+plural(n,'bag')+' when the train stops':'Find '+plural(n,'lost thing')+' in the tunnel';
 }
 const cars=['Left','Middle','Right'];
 export function trainStatus(s){
