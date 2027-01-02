@@ -1,6 +1,7 @@
 // Portable inline cutouts. Each animated group gets its own coordinate space.
 // No IDs, paint servers or external symbols, so any number can share a page.
-const svg=(cls,w,h,art)=>'<svg class="'+cls+'" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" viewBox="0 0 '+w+' '+h+'" aria-hidden="true" focusable="false" pointer-events="none">'+art+'</svg>';
+import {INK,LINE} from './outline.mjs';
+const svg=(cls,w,h,art,pad=0)=>'<svg class="'+cls+'" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" viewBox="'+[-pad,-pad,w+2*pad,h+2*pad].join(' ')+'" aria-hidden="true" focusable="false" pointer-events="none">'+art+'</svg>';
 const g=(cls,body)=>'<g class="'+cls+'">'+body+'</g>';
 const place=(transform,body)=>'<g transform="'+transform+'">'+body+'</g>';
 const sheet=(fill,d)=>'<path fill="'+fill+'" d="M'+d+'Z"/>';
@@ -10,8 +11,7 @@ const oval=(x,y,rx,ry,color)=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+rx+'" ry="'+
 const gold='#ffbb28',lemon='#ffe468',glint='#fff9cd',bronze='#bd5915',edge='#62301f',ink='#281c32',cranberry='#851938';
 const star='16 4.5 19.2 11 26.6 12.1 21.2 17.3 22.6 24.7 16 21.2 9.4 24.7 10.8 17.3 5.4 12.1 12.8 11';
 const disk='9 1.3 22 1.3 30 9 30 21 22 29 10 29 2 21 2 9';
-const coin=svg('pay-coin',32,32,layers(
- [edge,'9 0 22.6 0 31.5 8.4V23.5L23 32H9L.5 23.5V8.4'],
+const coin=svg('pay-coin',32,32,'<path d="M9 .5H22.5L31 8.700V23.300L22.800 31.500H9.200L1 23.300V8.700Z" fill="'+INK+'" stroke="'+INK+'" stroke-width="'+LINE+'" stroke-linejoin="round"/>'+layers(
  [bronze,'2 16H30V23L22 30.6H10L2 23'],
  [lemon,disk],[gold,'2 21 22 1.3 30 9V21L22 29H10'],
  ['#fc9123','30 9 30 21 22 29H10L20 25 26 19'],
@@ -20,7 +20,7 @@ const coin=svg('pay-coin',32,32,layers(
 )+place('translate(16 15.4) scale(.76) translate(-16 -15.4)',layers(
  [glint,star],[gold,'16 4.5 19.2 11 26.6 12.1 16 16 9.4 24.7 10.8 17.3 5.4 12.1 16 16'],
  ['#fff6a0','16 16 26.6 12.1 21.2 17.3 22.6 24.7 16 21.2']
-)));
+)),LINE/2);
 // A much smaller set of cuts for the coins spilling over the drawer.
 const looseCoin=layers([edge,'5 0H14L19 5V14L14 19H5L0 14V5'],
  [gold,'5 1H14L18 5V13L14 17H5L1 13V5'],[glint,'1 5 5 1H14L6 3 1 11'],

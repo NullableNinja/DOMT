@@ -10,7 +10,7 @@ import {makeLevel,move,suggest} from './dist/engine.mjs';
 import {encodeSave,readSave} from './dist/transfer.mjs';
 import {GOODS,MONTHS,FIRST_MONTH,STARTING,SHELVES,HELPERS,HELPER_MAX,KIT,findGood,floorPrice} from './dist/catalog.mjs';
 import {buy,use,using,owns,monthNow,addFloor,floors,saveFor,goalOf,validRewards,keepsRewards} from './dist/spend.mjs';
-import {buyHelper,buyKit,inDesk,canStart,headStart,canRescue,rescueStreak,vend,shelfOpen,startChip,lossHelp,streakNote} from './dist/helpers.mjs';
+import {buyHelper,buyKit,inDesk,canRescue,rescueStreak,vend,shelfOpen,lossHelp,streakNote} from './dist/helpers.mjs';
 import {shopPage,openShelves,visit,unseen,look,thanks} from './dist/shopfront.mjs';
 import {waresPage,wareCard,towerCard} from './dist/wares.mjs';
 import {treasureArt,helperArt} from './dist/treasures.mjs';
@@ -58,16 +58,6 @@ const LAST=MONTHS.at(-1).at,css=readFileSync('dist/shop.css','utf8')+readFileSyn
 // The tower climbs, costs more each time and has no last floor.
 {const s=fresh(147,{coins:500});assert.ok(addFloor(s));assert.equal(s.coins,0);assert.equal(using(s,'treasure'),'tower');assert.ok(!addFloor(s));assert.equal(floors(s),1);assert.ok(validRewards(s));
  assert.ok(floorPrice(1)>floorPrice(0));assert.equal(floorPrice(5000),5000);s.rewards.tower=4321;clean(towerCard(s));clean(treasureArt('tower',4321));}
-
-// Head start: two apart, before the first move, once, and never where it would be unfair.
-{let tried=0;for(let l=40;l<3000;l+=61){const s=fresh(l);buyHelper(s,'start');const b=s.journey,before=b.tiles.map(t=>t?.p);if(!canStart(s,b))continue;
-  const spots=headStart(s,b);if(!spots){assert.equal(inDesk(s,'start'),1);continue}tried++;
-  assert.equal(b.tiles.filter((t,i)=>t?.p!==before[i]).length,2);const [x,y]=spots.map(i=>[i%b.n,Math.floor(i/b.n)]);assert.ok(Math.abs(x[0]-y[0])+Math.abs(x[1]-y[1])>1);
-  assert.equal(inDesk(s,'start'),0);assert.ok(!canStart(s,b));assert.ok((await roundtrip(s)).journey.headStart);const m=suggest(b);if(m)assert.ok(move(b,m.a,m.b,{record:false}).valid)}
- assert.ok(tried>30);
- const s=fresh();buyHelper(s,'start');assert.match(startChip(s,s.journey,false),/head-start/);
- for(const mark of ['custom','lab','lesson','shift','bonus','payday','rival','weekEvent','benefitDemo','testId'])assert.ok(!canStart(s,{...s.journey,[mark]:1}),mark);
- assert.ok(!canStart(s,{...s.journey,day:3})&&!canStart(s,{...s.journey,turn:1}));for(const mode of ['challenge','trial','bonus','rush','jam','payday'])assert.ok(!canStart({...s,mode},s.journey),mode);}
 
 // Streak saver: after a loss, once on a level, from the desk or straight from the coins.
 {const s=fresh(147,{streak:12,coins:80}),b=s.journey;b.status='lost';b.moves=0;finishBoard(s,b);

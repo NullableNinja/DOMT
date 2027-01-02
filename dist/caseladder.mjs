@@ -28,7 +28,7 @@ export const sourceOf=story=>Math.max(0,SOURCES.findIndex(x=>x.id===FROM[story.i
 // the ranks in the save, so nothing is added here. Gems may be raised later but never lowered.
 export const RANKS=[
  [1,{coins:30}],[2,{coins:40}],[3.5,{tool:'cut'}],[5,{coins:50}],[6,{gems:5}],
- [7.5,{helper:'start'}],[9,{coins:60}],[10,{gems:5}],[12,{coins:80}],[14,{keep:1}],
+ [7.5,{tool:'cross'}],[9,{coins:60}],[10,{gems:5}],[12,{coins:80}],[14,{keep:1}],
  [16,{coins:60}],[20,{gems:5}],[22,{tool:'prism'}],[28,{rose:true}],[30,{coins:80}],
  [37,{gems:5}],[45,{gems:5}],[48,{coins:100}],[58,{gems:5}],[70,{keep:2}],
  [76,{coins:100}],[98,{gems:3}],[122,{gems:3}],[146,{gems:4}]

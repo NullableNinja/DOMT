@@ -3,7 +3,7 @@
 import {foundHere,caseView,caseReceipt,counting,lastWeek,nextRose,prizeFor,prizeName,storyAt,thisWeek} from './caseweek.mjs';
 import {shapePanel,shapeStep,playShape} from './caseshape.mjs';
 import {TOP,KEEP_RANK,GOLD_RANK,needOf,keepId} from './caseladder.mjs';
-import {treasureArt,helperArt} from './treasures.mjs';
+import {treasureArt} from './treasures.mjs';
 import {gemArt} from './gems.mjs';
 import {lineOf} from './caseweek-story.mjs';
 import {PAGES,pagesFound,foundIn,pagesOpen,pagesRead,pageDay,weekday,backIssues} from './pages.mjs';
@@ -12,9 +12,10 @@ import {coinArt} from './cashart.mjs';
 import {icon} from './book.mjs';
 import {pageHead} from './sheets.mjs';
 import {rosette} from './benefits-ui.mjs';
+import {INK,LINE} from './outline.mjs';
 
 // Stickers on a 32 x 32 sheet. A cut shape is [path, fill]. A wire is [path, color, width].
-// Each is drawn three times, so it keeps a cream edge and a dark line on any piece.
+// Each is drawn twice, so it carries the same dark line as the pieces.
 const ART={
  clip:[['M12 21V10a4 4 0 0 1 8 0v13a6.5 6.5 0 0 1-13 0V11','#4f86d9',3.4]],
  milk:[['M9 12h14v16H9z','#fffdf3'],['M9 12l4-7h6l4 7z','#4f86d9'],['M9 18h14v6H9z','#4f86d9']],
@@ -41,11 +42,10 @@ const ART={
  glove:[['M8 22V9q0-6 6.500-6T21 9v4q2-5 5.500-2.500T26 18l-5 6H8z','#12a396'],['M7 21.500h15V28H7z','#fff2d4']],
  snail:[['M4 26h19q5 0 5-6v-5','#e8b866',5],['M28 14l-2.500-5M28 14l3-4.500','#c98f3c',2],['M13 5a9.500 9.500 0 1 1 0 19 9.500 9.500 0 0 1 0-19z','#7d68c9'],['M12.500 19q-4-1-3-5t5-3.500 3.500 5-3 2','#fffdf3',2.2]]
 };
-const DARK='#2e1d2f';
 const draw3=(list,edge)=>list.map(([d,c,w])=>w?'<path d="'+d+'" fill="none" stroke="'+(edge?edge[0]:c)+'" stroke-width="'+(w+(edge?edge[1]:0))+'"/>':'<path d="'+d+'" fill="'+(edge?edge[0]:c)+'"'+(edge?' stroke="'+edge[0]+'" stroke-width="'+edge[1]+'"':'')+'/>').join('');
 export function itemArt(id){
  const list=ART[id]||ART.clip;
- return '<svg class="cw-item" viewBox="-2 -2 36 36" aria-hidden="true" stroke-linejoin="round" stroke-linecap="round">'+draw3(list,['#fff8ea',7.5])+draw3(list,[DARK,3])+draw3(list)+'</svg>';
+ return '<svg class="cw-item" viewBox="-2 -2 36 36" aria-hidden="true" stroke-linejoin="round" stroke-linecap="round">'+draw3(list,[INK,LINE*1.5])+draw3(list)+'</svg>';
 }
 export const ITEM_IDS=Object.keys(ART);
 const thisDay=(d=new Date())=>Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000;
@@ -54,18 +54,18 @@ const many=(story,n)=>n.toLocaleString('en-US')+' '+(n===1?story.one:story.many)
 /* ---- The next prize, drawn the same way everywhere ---- */
 const toolIcon={cut:4,cross:5,prism:6};
 function prizeArt(s,v,p){
- return p.coins?coinArt():p.tool?icon(toolIcon[p.tool]):p.gems?gemArt():p.helper?helperArt(p.helper):p.keep?treasureArt(p.id):rosette(Math.max(0,v.rose??nextRose(s.benefits,v.week)));
+ return p.coins?coinArt():p.tool?icon(toolIcon[p.tool]):p.gems?gemArt():p.keep?treasureArt(p.id):rosette(Math.max(0,v.rose??nextRose(s.benefits,v.week)));
 }
 const fmt=n=>n.toLocaleString('en-US');
 const share=(v,n=v.n)=>v.done?100:Math.max(0,Math.min(100,100*(n-v.from)/(v.need-v.from)));
 // Filled from the last rank to the next, with that prize at the end. `was` is where it starts moving.
 const rail=(s,v,was)=>v.done?'<span class="cw-rail full"><i style="width:100%"></i></span>':'<span class="cw-rail" aria-hidden="true"><i style="--was:'+share(v,was??v.n).toFixed(1)+'%;width:'+share(v).toFixed(1)+'%"></i></span><span class="cw-next" aria-hidden="true">'+prizeArt(s,v,v.prize)+'</span>';
 const toNext=v=>v.done?'Every prize is yours':many(v.story,v.need-v.n)+' more for '+prizeName(v.prize);
-// One small tag in the corner of the map.
+// On the map it takes the slot above Play, and only when nothing else waits there (home.mjs).
 export function weekTag(s,day){
  if(!s.benefits?.case||!isOpen(s,'shredder')||s.highest<4)return '';
  const v=caseView(s,day);
- return '<button class="cw-tag" data-action="events" aria-label="Case of the Week. '+toNext(v)+'"><span class="cw-art" aria-hidden="true">'+itemArt(v.story.id)+'</span>'+rail(s,v)+'</button>';
+ return '<button class="hm-due cw-tag" data-due="case" data-action="events" aria-label="Case of the Week. '+toNext(v)+'"><span class="art" aria-hidden="true">'+itemArt(v.story.id)+'</span><span aria-hidden="true"><b>'+(v.done?'Case closed':fmt(v.need-v.n)+' to go')+'</b><span class="cw-row">'+rail(s,v)+'</span></span></button>';
 }
 
 /* ---- On the board ---- */

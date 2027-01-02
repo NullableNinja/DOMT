@@ -28,14 +28,12 @@
 .cw-say p::before{content:"";position:absolute;left:-7px;top:50%;width:11px;height:11px;margin-top:-6px;background:#fffaf0;border:solid var(--edge);border-width:0 0 1.5px 1.5px;transform:rotate(45deg)}
 .cw-say.pip p::before{left:auto;right:-7px;transform:rotate(225deg)}
 .cw-say.told p{border-radius:4px;background:#ffe09a;box-shadow:none;font-weight:800;text-align:center}.cw-say.told p::before{display:none}
-.cw-more summary,.cw-extras summary{min-height:44px;display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none}
-.cw-more summary::-webkit-details-marker,.cw-extras summary::-webkit-details-marker{display:none}
-.cw-more summary::after,.cw-extras summary::after{content:"";width:9px;height:9px;margin:-4px 5px 0 auto;border:solid currentColor;border-width:0 3px 3px 0;transform:rotate(45deg);transition:transform .2s}
+.cw-more summary{min-height:44px;display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none}
+.cw-more summary::-webkit-details-marker{display:none}
+.cw-more summary::after{content:"";width:9px;height:9px;margin:-4px 5px 0 auto;border:solid currentColor;border-width:0 3px 3px 0;transform:rotate(45deg);transition:transform .2s}
 details[open]>summary::after{transform:translateY(4px) rotate(225deg)}
 .cw-more{margin:-6px 0}.cw-more summary{font-weight:800;font-size:15px;color:var(--dye2)}.cw-more summary::after{margin-left:0}.cw-more .cw-tale{padding:4px 0 10px}
 #app .cw-card .cw-status{font-size:16px;color:var(--dye)}.cw-card>.ev-go{margin-top:0}#app .cw-card>.ev-fine{margin-top:0}
-.cw-extras{display:grid;gap:12px}.cw-extras>*+*{margin-top:12px}
-#app .cw-extras summary{padding:10px 14px;border-radius:12px;background:var(--key);color:var(--on);box-shadow:0 3px 0 var(--keyd)}.cw-extras summary b{font:800 19px/1 var(--title-font)}.cw-extras summary small{font-size:14px;font-weight:700;color:var(--on2)}
 /* The story's six pages: out, waiting for their day, or still to find. */
 #app .cw-pages{display:flex;gap:10px;margin:0;padding:0;list-style:none}
 #app .cw-pages li{display:grid;justify-items:center;align-content:start;gap:4px;min-width:32px;padding:0;aspect-ratio:auto;border-radius:0;background:none;box-shadow:none;color:var(--dye)}
@@ -77,8 +75,8 @@ details[open]>summary::after{transform:translateY(4px) rotate(225deg)}
 .cw-next{flex:none;display:grid;place-items:center;width:28px;height:28px;font-size:28px}.cw-next>*{width:28px!important;height:28px!important;margin:0!important}
 .cw-row{display:flex;align-items:center;gap:8px;margin-top:5px}
 /* The tag on the map: what is counted, how far, and what comes next. */
-#app .cw-tag{position:absolute;z-index:7;right:max(14px,calc(50% - 266px));top:calc(66px + env(safe-area-inset-top));display:flex;align-items:center;gap:5px;width:112px;min-height:46px;padding:4px 8px 4px 5px;border:0;border-radius:8px 23px 23px 8px;background:var(--sheet);color:var(--dye);box-shadow:0 3px 0 var(--edge),0 8px 14px #0e071359;cursor:pointer}
-.cw-tag .cw-art{flex:none;width:34px;height:34px}#app .cw-tag:active{transform:translateY(2px);box-shadow:0 1px 0 var(--edge)}
+/* On the map: the slot's own button, with the week's rail where the small print goes. */
+.hm .cw-tag{padding-right:10px}.cw-tag>span+span{flex:1;min-width:0}.cw-tag .cw-row{margin-top:3px}.cw-tag .cw-next,.cw-tag .cw-next>*{width:28px!important;height:28px!important;font-size:28px}
 /* The card: one large line for now, one strip for the whole week. */
 #app .cw-card .cw-how{font-size:17px;font-weight:700;color:var(--dye)}.cw-how b{font-weight:900}
 .cw-goal{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:2px 14px;padding:10px 12px;border-radius:12px;background:#ffe09a;color:var(--dye)}
@@ -114,8 +112,7 @@ details[open]>summary::after{transform:translateY(4px) rotate(225deg)}
 }
 #modal .cw-line .cw-row{margin-top:3px}#modal .cw-line .cw-next{width:26px;height:26px;font-size:26px}#modal .cw-line .cw-next>*{width:26px!important;height:26px!important}
 .cw-note .cw-row{margin-top:3px}
-@media(max-width:350px){#app .cw-tag{top:calc(60px + env(safe-area-inset-top));width:106px;min-height:44px;gap:4px}.cw-tag .cw-art{width:28px;height:28px}.cw-tag .cw-next,.cw-tag .cw-next>*{width:24px!important;height:24px!important;font-size:24px}}
-@media(max-height:520px) and (min-aspect-ratio:1/1){#app .cw-tag{top:66px;right:14px;width:170px}}
+@media(max-width:350px){.hm .hm-slot:has(.pc) .cw-tag{padding-left:8px;gap:6px}.hm .hm-slot:has(.pc) .cw-tag>.art{display:grid;width:28px;height:28px;font-size:26px}.cw-tag>.art>*{width:28px!important;height:28px!important}.cw-tag b{font-size:16px}}
 /* ---- Shapes: an egg that hatches, a castle that goes up ---- */
 #app .sh-scene{display:block;width:100%;margin:0;padding:8px 6px 6px;border-radius:12px;background:#3d5f86;box-shadow:inset 0 -18px 0 #2f4a6b}
 .sh-art{display:block;width:100%;max-height:220px;overflow:visible}

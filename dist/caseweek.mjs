@@ -23,7 +23,7 @@ export const isRerun=week=>week>=FIRST+STORIES.length;
 export const STEPS=[[3,{coins:15}],[8,{tool:'cut'}],[13,{coins:20}],[18,{tool:'cross'}],[24,{coins:30}],[30,{rose:true}]];
 export const LAST=STEPS.at(-1)[0],ROSE_COINS=40;
 const TOOL={cut:'Scissors',cross:'Crosscut',prism:'Confetti'};
-export const prizeName=p=>p.coins?p.coins+' coins':p.tool?'1 '+TOOL[p.tool]:p.gems?p.gems+' gems':p.helper?'1 Head start':p.keep?[...KEEPSAKES,...HATCHED].find(x=>x.id===p.id)?.name||'a keepsake':'a rosette';
+export const prizeName=p=>p.coins?p.coins+' coins':p.tool?'1 '+TOOL[p.tool]:p.gems?p.gems+' gems':p.keep?[...KEEPSAKES,...HATCHED].find(x=>x.id===p.id)?.name||'a keepsake':'a rosette';
 
 // Tough files count double.
 export const isTough=level=>!!toughKind(level);
@@ -78,7 +78,6 @@ function pay(s,week,w){
 function give(s,week,w,prize){
  if(prize.coins)s.coins+=prize.coins;
  if(prize.tool)s.boosts[prize.tool]++;
- if(prize.helper){const h=(s.rewards??={}).helpers??={};(h[prize.helper]??=[0,0])[0]++}
  if(prize.keep){const r=s.rewards??={};(r.treasures??={})[prize.id]=true;r.treasure??=prize.id}
  if(prize.rose){const i=nextRose(s.benefits,week);s.benefits.case.roses|=2**i;s.benefits.pin??=i;w.r=i}
 }

@@ -52,7 +52,7 @@ export function shopPage(s,draw,BOOST,icon,view='',now=monthNow()){
  return '<section class="sh-page sf">'+pageHead('Supply shop',{small:'Coins come from playing',aside:'<span class="sf-till" aria-hidden="true">'+tillArt()+'</span>'})+saving(s,draw)+
   (open.some(x=>x.id==='month')?monthBanner(s,draw,now):'')+
   '<div class="pp-grid sf-shelves">'+open.filter(x=>x.id!=='month').map(x=>tile(s,x,draw,icon)).join('')+'</div>'+
-  (isOpen(s,'payday')?'<button class="sh-plain" data-action="paydays">Earn more in Payday rooms</button>':'')+
+  (isOpen(s,'payday')?'<button class="sh-plain" data-action="paydays">Find a Payday on the map</button>':'')+
   (later?'<p class="sh-note sf-later">A new shelf opens at level '+later.at+'.</p>':'')+'</section>';
 }
 const counter=({art,name,text,have,action,data,cost,coins,full,label})=>{
@@ -63,13 +63,13 @@ const kit=s=>counter({art:helperArt('kit'),name:'Desk kit',text:'One of each too
 function toolsPage(s,BOOST,icon){
  return '<section class="sh-page sf">'+pageHead('Tools',{small:'Never cost a move',back:'shop',label:'Back to the shop'})+
   '<ul class="sf-list">'+BOOST.map((b,k)=>counter({art:icon(4+k),name:b.name,text:b.desc,have:s.boosts[b.id],action:'buy',data:'data-boost="'+b.id+'"',cost:b.cost,coins:s.coins})).join('')+kit(s)+'</ul>'+
-  '<p class="sh-note">They wait under the board. Not used in Today’s File, races or events.</p></section>';
+  '<p class="sh-note">They wait under the board. Not used in Today’s File.</p></section>';
 }
 function helpersPage(s){
- const ready=h=>h.id==='start'||h.id==='saver'&&isOpen(s,'streak');
+ const ready=h=>['row','bomb'].includes(h.id)&&isOpen(s,'bring')||h.id==='saver'&&isOpen(s,'streak');
  return '<section class="sh-page sf">'+pageHead('Helpers',{small:'Each works once',back:'shop',label:'Back to the shop'})+
   '<ul class="sf-list">'+HELPERS.filter(h=>ready(h)||inDesk(s,h.id)).map(h=>counter({art:helperArt(h.id),name:h.name,text:'<strong>'+h.does+'</strong> '+h.when,have:inDesk(s,h.id),action:'buy-helper',data:'data-id="'+h.id+'"',cost:h.cost,coins:s.coins,full:inDesk(s,h.id)>=HELPER_MAX})).join('')+'</ul>'+
-  '<p class="sh-note">You never need one to win. None of them work in races, events or Today’s File.</p></section>';
+  '<p class="sh-note">You never need one to win. None of them work in Today’s File.</p></section>';
 }
 // What was just bought, in a few words.
 export const thanks=(kind,x)=>({paper:'New paper on your desk.',outfit:'Looking sharp, Pip.',effect:x.name+' on your next match.',show:x.name+' after your next win.',treasure:x.name+' stands next to Pip now.',upgrade:x.name+' installed.'})[kind];

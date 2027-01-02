@@ -40,7 +40,6 @@ The GitHub Pages game remains separate from this private account test. To start 
 Start at [After Hours](https://domt-playtest.nullableninja.chatgpt.site/#extras) or tap it on your case map. The smaller buttons on the right open samples. The left side opens your own collection.
 
 - [Lift the flaps](https://domt-playtest.nullableninja.chatgpt.site/#theater) to find Pip. Each of 100 completed chapters has a stage, a hiding spot, and a line from Pip. Replay shuffles the cast. In the real storybook each discovery sticks.
-- [Practice the first race](https://domt-playtest.nullableninja.chatgpt.site/#race) or open [all races](https://domt-playtest.nullableninja.chatgpt.site/#rivals). There is a prize race after level 5 of each 50-case volume. Match or beat Redline’s recorded score on the same board. Retry freely. Practice and repeat wins grant no additional rewards.
 - [Read The Chair That Quit](https://domt-playtest.nullableninja.chatgpt.site/#mail-demo). In your own Night Mail, matching unusual pairs, collecting stamps, and other milestones open 12 secret letters. Stamp each one to keep the foil print.
 - [Try all 36 designs](https://domt-playtest.nullableninja.chatgpt.site/#studio-demo) across six floors. In HQ, install a desk, lights or a showpiece at 0, 10 or 30 floor wins for 65, 120 or 200 coins. Once installed, changes between the two looks are free.
 - [Browse all 38 Misprints](https://domt-playtest.nullableninja.chatgpt.site/#misprints). The collection has 20 race portraits, 12 foil stamps and 6 incorrect staff IDs. Tap to tilt a print, then pin an earned one to the case map.
@@ -77,7 +76,6 @@ Swipe two neighbors or tap two regular tiles to swap. **Hold a tile and release*
 - **Training → Combinations → Fly the rocket** lets you watch a plane carry a rocket to an objective, release it, and fire in its original orientation. The pairing tool offers 81 ordered choices including both rocket directions. In this exercise you can also tap the pair one at a time. The result counts the pieces and foil seals cleared.
 - **Stamps** lets you preview any chapter bonus or try a Redline review immediately. Practice never consumes inventory or grants rewards.
 - **Practice** opens any level up to 100,000,000 or the board studio. Try 30 for the first rival review, 50 for a permit fight, 300 for the CEO, 1,000 for the Auditor, 2,001 for the Mail Room or 3,001 for the Print Shop.
-- **Shifts** offers Overtime, Boss Rush, Paper Jam and eight hand-set Perfect Filing puzzles. Each mode keeps its own progress.
 - **Today's File** is one small puzzle a day, the same board for everybody. The first win pays 80 coins, and a link lets a friend try the same one.
 
 ## The campaign
@@ -141,7 +139,7 @@ Run `node make-worker.mjs` after changing a served asset. This regenerates the i
 
 The public site (`nullableninja.github.io`) offers opt-in cloud saves and sends anonymous level totals. `data-cloud` stays `disabled` there: that switch belongs to the private preview's signed-in API.
 
-- `dist/online.mjs` holds the client, `cloud/public-schema.sql` the whole server (Supabase project `domt`). `cloud/0002-counters.sql` adds the daily counters. Test it with `cloud/counters-test.sql` on a throwaway database. The key in the client is public by design. It can only run the functions in those files.
+- `dist/online.mjs` holds the client, `cloud/public-schema.sql` the whole server (Supabase project `domt`). `cloud/0002-counters.sql` adds the daily counters. Test it with `cloud/counters-test.sql` on a throwaway database. `cloud/0003-comeback.sql` adds the names for coming back; test it with `cloud/comeback-test.sql`. The key in the client is public by design. It can only run the functions in those files.
 - A save belongs to a random 20-character code the player keeps. The server stores a hash of it and the last three copies. There is no account, name or email. Lost codes cannot be recovered.
 - Level totals count tries, wins, moves left and stars per level, week and version. They carry no player or device id. `dist/tally.mjs` adds two daily counters: a return bucket (first day, day 1, days 2–7, days 8–30, later) and features opened. The start day stays on the device. Players can turn all of it off in Settings, and browsers that ask not to be tracked start with it off.
 - [Pip's red pencil](docs/red-pencil.md) is the two-week routine for repairing the worst levels.

@@ -2,46 +2,48 @@
 // kept as a picture. Hats and scarves are small drawings laid on top, so they fit every pet.
 // To add or replace a pet's drawing, see tools/build-pet-art.mjs.
 import {SHEETS} from './pet-sheets.mjs';
-import {recolour} from './recolour.mjs';
+import {recolour,PAPERS} from './recolour.mjs';
 export const PET_POSES=['idle','ready','trick','startled','glad','asleep'];
-const src=f=>globalThis.window?.DOMTFiles?.(f)||f;
+const src=(id,part='')=>{const f='pet-'+id+part+'.webp';return globalThis.window?.DOMTFiles?.(f)||f+'?v='+SHEETS[id].v};
 const keyOf=(id,look)=>id+'-'+look[0]+'-'+look[1];
 
 /* ---- Recolouring. One look at a time, and the last few stay in memory. ---- */
 const ready=new Map(),busy=new Map(),sources=new Map(),latest=new Map(),KEEP=14,STEP=64;
-const picture=f=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no('missing');i.src=src(f)});
+const picture=f=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no('missing');i.src=f});
 function pixels(img,w,h){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0,w,h);return x.getImageData(0,0,w,h)}
 function source(id){
  if(!sources.has(id)){
-  const job=Promise.all([picture('pet-'+id+'.webp'),picture('pet-'+id+'-parts.webp')]).then(([a,b])=>{const w=a.naturalWidth,h=a.naturalHeight;return {px:pixels(a,w,h),parts:pixels(b,w,h),w,h}});
+  const job=Promise.all([picture(src(id)),picture(src(id,'-parts'))]).then(([a,b])=>{const w=a.naturalWidth,h=a.naturalHeight;return {px:pixels(a,w,h),parts:pixels(b,w,h),w,h}});
   job.catch(()=>sources.delete(id));sources.set(id,job);
   while(sources.size>2)sources.delete(sources.keys().next().value);
  }
  return sources.get(id);
 }
-function show(key,url){for(const el of document.querySelectorAll('.pet[data-key="'+key+'"]>i')){el.style.backgroundImage='url("'+url+'")';el.parentNode.classList.add('on')}}
-async function paint(id,look,key){
+function show(key,url){for(const el of document.querySelectorAll('.pet[data-key="'+key+'"]>i')){if(!url.startsWith('blob:'))el.parentNode.classList.remove('one');el.style.backgroundImage='url("'+url+'")';el.parentNode.classList.add('on')}}
+// One figure at a time, in the order they were asked for. A figure that only ever sits still is one
+// pose, a sixth of the work, so a page full of pets is ready quickly.
+let line=Promise.resolve();
+async function paint(id,look,key,one){
  try{
-  const {px,parts,w,h}=await source(id),c=document.createElement('canvas');c.width=w;c.height=h;
+  const {px,parts,w,h}=await source(id),c=document.createElement('canvas'),W=one?w/3:w,H=one?h/2:h;c.width=W;c.height=H;
   const x=c.getContext('2d'),out=x.createImageData(w,h);
-  for(let y=0;y<h;y+=STEP){recolour(px.data,parts.data,w,h,SHEETS[id],look[0],look[1],out.data,y,Math.min(h,y+STEP));await new Promise(ok=>setTimeout(ok))}
+  for(let y=0;y<H;y+=STEP){recolour(px.data,parts.data,w,h,SHEETS[id],look[0],look[1],out.data,y,Math.min(H,y+STEP),W);await new Promise(ok=>setTimeout(ok))}
   x.putImageData(out,0,0);
   const blob=await new Promise(ok=>c.toBlob(ok));ready.set(key,URL.createObjectURL(blob));
  }catch(e){
   // No drawing yet, for example while offline: the next screen asks again.
   if(e==='missing'){busy.delete(key);return}
   // A browser that will not let the game read pixels still shows the pet, in its own colours.
-  ready.set(key,src('pet-'+id+'.webp'));
+  ready.set(key,src(id));
  }
- busy.delete(key);latest.set(id,key);show(key,ready.get(key));
+ busy.delete(key);latest.set(one?id+'-one':id,key);show(key,ready.get(key));
  for(const old of ready.keys()){if(ready.size<=KEEP)break;if([...latest.values()].includes(old)||document.querySelector('.pet[data-key="'+old+'"]'))continue;const u=ready.get(old);ready.delete(old);if(u.startsWith('blob:'))URL.revokeObjectURL(u)}
 }
-function prepare(id,look){
- const key=keyOf(id,look);
+function prepare(id,look,key,one){
  if(ready.has(key)){const u=ready.get(key);ready.delete(key);ready.set(key,u);return u}
- if(!busy.has(key)&&typeof document!=='undefined')busy.set(key,setTimeout(()=>paint(id,[...look],key)));
+ if(!busy.has(key)&&typeof document!=='undefined'){busy.set(key,1);look=[...look];line=line.then(()=>new Promise(ok=>setTimeout(ok))).then(()=>paint(id,look,key,one))}
  // Until the new colours are ready, keep showing the old ones.
- return ready.get(latest.get(id))||'';
+ return ready.get(latest.get(one?id+'-one':id))||'';
 }
 
 /* ---- Charms. Drawn around 0,0: hats sit on it, scarves hang from it. ---- */
@@ -66,9 +68,9 @@ const place=(id,charm,pose)=>{
 };
 export const charmIcon=i=>'<svg class="pet-trinket" viewBox="'+(CHARMS[i-1].view||(CHARMS[i-1].on==='head'?'-48 -74 96 96':'-48 -36 96 96'))+'" aria-hidden="true">'+CHARMS[i-1].art+'</svg>';
 // look: [paper, pattern, charm or 0, name tag]
-export function petFigure(id,look,{pose='idle',name='',extra=''}={}){
- const url=prepare(id,look),charm=look[2];
- return '<span class="creature pet '+(url?'on ':'')+extra+'" data-pet="'+id+'" data-key="'+keyOf(id,look)+'" data-pose="'+pose+'" role="img" aria-label="'+name+'"><i'+(url?' style="background-image:url(&quot;'+url+'&quot;)"':'')+'>'+
+export function petFigure(id,look,{pose='idle',name='',extra='',still=false}={}){
+ const cut=pose==='idle'&&SHEETS[id].cut,full=keyOf(id,look),one=still&&!ready.has(full),key=one?full+'-one':full,url=prepare(id,look,key,one),charm=look[2];
+ return '<span class="creature pet '+(url?'on ':'')+(one&&!(url&&!url.startsWith('blob:'))?'one ':'')+extra+'" data-pet="'+id+'" data-key="'+key+'" data-pose="'+pose+'"'+(!url&&cut?' style="--cut:url('+cut+');--ink:'+PAPERS[look[0]].main+'"':'')+' role="img" aria-label="'+name+'"><i'+(url?' style="background-image:url(&quot;'+url+'&quot;)"':'')+'>'+
   (charm?'<svg class="pet-charm" data-charm="'+charm+'" viewBox="-50 -50 100 100" style="'+place(id,charm,pose)+'" aria-hidden="true">'+CHARMS[charm-1].art+'</svg>':'')+'</i></span>';
 }
 export function setPose(el,pose){

@@ -1,7 +1,7 @@
 import {assignments} from './orders.mjs';
 import {DEPARTMENTS,VOLUMES} from './office.mjs';
 import {REGIONS,BOSSES} from './engine.mjs';
-import {CHAPTERS,chaptersDone,totalStars,today,tasks,BADGES} from './progress.mjs';
+import {CHAPTERS,chaptersDone,totalStars,BADGES} from './progress.mjs';
 import {pageHead} from './sheets.mjs';
 export const icon=i=>'<i aria-hidden="true" class="folio-icon i'+i+'"></i>';
 export const worldStyle=page=>{
@@ -62,14 +62,4 @@ export function storyPage(s,i){
  [[0,'intro'],[3,'third'],[6,'sixth'],[9,'face'],[10,'end']].filter(([at])=>at<=n).map(([,key])=>'<p>'+chapter[key]+'</p>').join('')+
  '<div class="gift-line">'+[3,6,10].map((at,k)=>'<span class="'+(n>=at?'obtained':'')+'">'+icon(4+k)+' '+(n>=at?'✓':at+' wins')+'</span>').join('')+'</div>'+
  '<button class="primary" data-action="to-chapter" data-page="'+i+'">View chapter</button>';
-}
-// A wall calendar: what today pays, today's case, then three errands.
-export function dailyView(s){
- const d=today(s),date=new Date(),part=o=>date.toLocaleDateString('en-US',o);
- return '<section class="tb tb-daily" style="'+worldStyle(0)+'"><div class="hm-room" aria-hidden="true"></div>'+
- '<header class="tb-wall"><div class="tb-cal"><span>'+part({month:'long'})+'</span><b>'+date.getDate()+'</b><small>'+part({weekday:'long'})+'</small></div><div class="tb-hello"><h1 class="tb-sign">Errands</h1><p>Any level counts</p></div></header>'+
- '<section class="tb-errands"><h2>Errands</h2>'+tasks(d).map(([key,name,max,reward])=>{const n=Math.min(d[key],max),claimed=d.claimed.includes(key),ready=n>=max&&!claimed;
-  return '<div class="tb-errand'+(ready?' ready':claimed?' claimed':'')+'"><div><b>'+name+'</b><span class="tb-bar" aria-hidden="true"><i style="width:'+100*n/max+'%"></i></span><small>'+n+' / '+max+'</small></div>'+
-  (claimed?'<span class="tb-done">Claimed</span>':'<button data-action="claim" data-key="'+key+'" '+(ready?'':'disabled')+' aria-label="'+(ready?'Claim '+reward+' coins':reward+' coins when done')+'">'+(ready?'Claim ':'')+'<i class="tb-coin" aria-hidden="true"></i>'+reward+'</button>')+'</div>'}).join('')+
- '<p class="tb-foot">New errands at midnight.</p></section></section>';
 }

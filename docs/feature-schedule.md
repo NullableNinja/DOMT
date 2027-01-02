@@ -21,31 +21,44 @@ Ten or more features were open by level 6, and several cards carried two or thre
 
 ## After
 
-| Level | Feature | Until then |
-|---|---|---|
-| 3 | Shuffle, no card. It is a labelled button | No button |
-| 7 | Tools and the shop | Gifts go in the desk and are counted on the card |
-| 13 | Punch clock on Home, with the time card | No stamps |
-| 19 | Coworker gauge and Staff | Hires wait and are named on the card |
-| 20 | Today's File, no card. A row on the punch clock's card and a card on Events | No row |
-| 21 | Payday, no card. It is the next stop after the second boss | Rooms wait |
-| 29 | Case of the Week, at the top of Events | Nothing is collected. The save key is still `shredder` |
-| 36 | Super Confetti | Streak counts and the effect works, without labels |
-| 43 | HQ and Renovations | Repairs and coin finds wait |
-| 49 | Golden Paper | Kept quietly, count on the card |
-| 57 | Bonus cases and stamps | Cases wait |
-| 64 | Gold seals | Pays quietly if earned, count on the card |
-| 72 | Trips, wardrobe, profile | Tiles say when they open |
-| 78 | After Hours, Night Mail, Misprints | Letters wait |
-| 86 | Errands | Row on Events says when they open |
-| 93 | Redline's races | Tile says when it opens |
-| 102 | Weekly contests, under Weekly extras on Events | Tiles say when they open |
-| 109 | Extra shifts | Tab says when it opens |
-| 123 | Mini games | Row on Events says when it opens |
-| 129 | Weekly goals | Row on Events says when it opens |
-| 152 | Pets and folded gems. Every player gets this card once, however far along | No door on Staff. Gems are worked out from the save, so nothing is lost |
+| Level | Feature | Card | Until then |
+|---|---|---|---|
+| 3 | Shuffle | No, a labelled button | No button |
+| 7 | Tools and the shop | Yes | Gifts go in the desk and are counted on the card |
+| 11 | Payday | No, the stop behind the first boss | Shown locked on the map |
+| 13 | Punch clock on Home, with the time card | No, it says "Punch in" | No stamps |
+| 15 | First bonus stage. Stamps are kept at HQ, marked open at 16 | No, a stop halfway up the map | Shown locked on the map |
+| 22 | Coworker gauge and Staff | Yes | Hires wait and are named on the card |
+| 31 | Today's goals | No, three ticks on the punch clock | No goals |
+| 37 | Case of the Week, at the top of Events | Yes | Nothing is collected, and ranks are paid as they are reached. On the map it only fills the slot above Play when nothing else waits. The save key is still `shredder` |
+| 45 | Today's File | No, a card on Events that says what it is | The row says when it opens |
+| 53 | Super Confetti | Yes | Streak counts and the effect works, without labels |
+| 68 | HQ and Renovations | Yes | Repairs and coin finds wait |
+| 80 | First cup of hot cocoa, a gift from the boss. The next ones come at 100, 120 and so on | Yes, after the boss | The button beside Play is not there |
+| 102 | Bring along | No, a paper label on its button, once | No button and no shop rows. Owned Head starts can be used before |
+| 108 | Golden Paper | Yes | Kept quietly, count on the card |
+| 119 | Gold seals | No, the level card states the extra goal | Pays quietly if earned |
+| 122 | Trips, wardrobe, profile | Yes | Tiles say when they open |
+| 136 | Night Mail, Misprints | Yes | Letters wait |
+| 154 | Pets and folded gems. Every player gets this card once, however far along | Yes | The Pets tab is not in the bar before this. Gems are worked out from the save, so nothing is lost |
 
-Races, events and shifts come last because their boards use rules from later levels. Today's File can come early because its boards only use what levels 1 to 20 teach.
+The first 100 levels have eleven features and five cards, 14 or more levels apart. After that a card comes every 14 levels or more, until pets. They used to have 15 features and 13 cards. Nobody loses a feature they already had: an opened one stays in `save.schedule.open`.
+
+Today's File can come early because its boards only use what levels 1 to 20 teach.
+
+Nothing worth seeing is given silently. Each card lists what was kept. Redline's portraits and pins earned before Golden Paper, and misprinted badges earned before Night Mail, are shown one at a time once their page opens (`queueKept` in `collect.mjs`). Night Mail's card counts its waiting letters, and Home points to them.
+
+Retired: errands (86), Redline's races (93), the two weekly contests (102), extra shifts (109) and mini games (123). `RETIRED` in `schedule.mjs` keeps their marks valid in saves. `retired.mjs` sends every old door and link to Events, and shows a run that was already going once, under Today, until it is finished. To bring one back, give it a row in `SCHEDULE`, its card in `intros.mjs` and its actions in `ACTIONS`, and drop it from `retired.mjs`.
+
+What they gave is still there:
+
+| From | Now |
+|---|---|
+| Redline portraits (20) | Beat level 55, 105, 155 and so on to 1,005. Races won before still count |
+| Race and weekend scenes (26) | Offered with each portrait or pin, then kept in Redline's file on the Stamps page |
+| Redline's pins (6) | One for every 5 days with all three goals done. A set in the Collection |
+| Night Mail letter 6 | Beat Redline in any review, from level 30 |
+| Coins from contests and games | Today's goals and the time card |
 
 ## How an introduction is timed
 
@@ -53,28 +66,53 @@ Races, events and shifts come last because their boards use rules from later lev
 - Never on a boss level or a level ending in 1 or 5.
 - Never when the next level opens with its own card (a new rule, fold or boss). It waits for the next calm level.
 - Always at least 6 levels after the previous introduction, even after a wait. So later ones can slide, and tab labels move with them.
-- Shuffle, Today's File and Payday open at their level on their own (`QUIET_START`). They are never written to the save marker. Their two cards made room for the punch clock, so a new player sees three cards by level 28 instead of four.
+- The features marked No open at their level on their own (`QUIET_START`). They are never written to the save marker.
 - On levels 1–10 nothing opens over the board. New powers get a paper label (`labels.mjs`), and only the crate at 4, the fold at 5 and the boss at 10 open with a card.
 - Free-retry help after two losses is the one exception. It is only a button on the loss sheet.
 - The install link stays in the Drawer and never prompts.
 
+## Folds
+
+The card of a new fold plays a small board (`fold-art.mjs`). `folds-test.mjs` replays each one on the engine. Then a label points at Fold, and the usual arrow marks the most useful fold on that board (`folds.mjs`). Skip ends it, and so do three moves of the player's own. Origami Fusion and Carbon Copy need powers, so their guide waits for a chance for up to four more levels.
+
+Fold opens the last fold used. The row under the board switches to another. A second tap anywhere on the column, row or mirror folds, and a long swipe does it in one go.
+
+`save.seen` holds three optional marks for each fold: `fold-<id>-met` (card played past, so a retry does not repeat it), `-used` and `-skip`. The unused-fold tip on a loss needs `-used`. Folds used before these marks existed are only known from boards still in the save. Older builds refuse to import a file with these marks.
+
 ## The path
 
-`stops.mjs` puts the side stops in order. The bonus case earned in the last world follows the fifth level of a world, and Payday follows the boss. `nextStop(save)` gives the next thing to play and `stopsFor(save, world)` lists a world. A stop is left out until its feature is open, can be turned down with one tap, and never blocks the next level.
+`stops.mjs` puts the side stops in order. A world is five levels, a bonus stage, five levels with the boss, then Payday, the coin stage. Payday starts after level 10 and the first bonus stage after level 15, because a boss has to open it. The welcome Payday has its place after level 5 and is never pushed. All of them stand on the map at full size, so there is no Payday list. `nextStop(save)` gives the next thing to play and `stopsFor(save, world)` lists a world. Every stop can be turned down with one tap, and never blocks the next level.
+
+Early bonus stages only use rules their world has taught. `bonus-early.mjs` replaces the arrangements that came too soon, and `bonus-early-test.mjs` checks all of them. Stamps opens by itself at level 16, without a card.
 
 `save.path = {from, skip, world}` is optional. An older save starts at its current level, so nothing behind it is pushed. `skip` is the level whose stop was turned down last, and `world` is how many worlds have been celebrated.
 
-Coin pieces (`coins.mjs`) start at level 26 with one line on the opening card. Up to four pieces on a first try carry a coin (`tile.coin`) and the board keeps the count (`board.purse`, at most 12). It is paid with the win. Coins are only marks, and `coins-test.mjs` checks that they change no board.
+Coin pieces (`coins.mjs`) start at level 26. Up to four pieces on a first try carry a coin (`tile.coin`) and the board keeps the count (`board.purse`, at most 12). It is paid with the win. Coins are only marks, and `coins-test.mjs` checks that they change no board.
+
+## Marks on pieces
+
+Coins, the week's item and Golden Paper ride on pieces. They are decoration: no board, color or random number depends on them. `marks.mjs` decides which kinds a board carries.
+
+- Two kinds at most. Golden Paper comes every fourth level and brings coins, so the week's item waits there.
+- One new kind at most. The first time a kind is on a board, a callout points at that very piece. It never blocks a swipe, and a tap or a move puts it away. Played past within a second, it comes back once. The other kinds wait for the next level.
+- This goes by what the player has been told and not by the age of the save, so a save from before the schedule gets it too. It is not one of the tips that "Hide future tips" turns off, because there are only three.
+- Levels 1 to 10 have no callout, so a kind nobody has explained does not appear there.
+
+`save.seen` gains `mark-gold`, `mark-coin` and `mark-item`. A board gains `told`, the kind it explained. Both are optional and checked in `transfer.mjs`. The older `seen.coins` is still accepted and no longer used.
+
+Press and hold anything on the level screen for its name and one sentence (`guide.mjs` has the words, `tags.mjs` the paper tags). The pause sheet has "What's on this board".
 
 ## Events
 
-The Events page (`events-ui.mjs`) lists today, this week and this month. It opens at level 29 with the Case of the Week (`caseweek.mjs`) as its one headline. Goals and the two contests fold into Weekly extras, and only the next closed feature is listed. It links to the existing errands, Employee of the Week and Redline's Revenge screens. `events.mjs` holds the rules and `minigames.mjs` the three games.
+The Events page (`events-ui.mjs`) has the Case of the Week, then Today (goals, Today's File, the time card). Paydays stand on the map. Only the next closed feature is listed. Nothing on it has to be collected, so the tab has no dot.
 
-`save.events = {cards, weeks, best, met}` is optional. Cards are filed by local month and weeks by local Monday, and neither is ever removed, so a clock that moves finds its old entry and each prize is paid once. Prizes left on an older card or week are paid at the next start. A week stores its three goals on the first visit. Practice never counts.
+**Time card** (`events.mjs`). The first win of a local day stamps it and pays at once: 10 coins, or more at stamps 2, 7, 12, 18 and 24. Every prize is on the card in advance. Any days count.
 
-The punch clock (`punch.mjs`) shows the same time card on Home. The first win of a local day stamps it. Prizes are at 2, 7, 12, 18 and 24 stamps. Players part way through the older order get the clock as their next introduction.
+**Today's goals** (`daygoals.mjs`). Three a day, chosen on the first visit from things normal levels do, and sized to the player. Each pays when it is met (30, 25 and 25 coins) and all three add 40. They replaced the errands and the weekly goals. Practice never counts.
 
-Players with the whole old office, or past level 200 when these arrived, get all three at once and see a single card (`newsDue`).
+`save.events = {cards, weeks, best, met, today, done}` is optional. Cards are filed by local month and never removed, so a clock that moves finds its old card and each prize is paid once. `card.t` counts the stamps paid, and is missing on months that ended under the older rules. `today` is the current set and `done` marks the dates each goal paid, by month. `weeks` is only kept for what it paid. The first start after the change pays finished errands, every weekly goal that had been started, and this month's stamps.
+
+Players who knew the busier office see one card about the change (`newsDue`).
 
 ## The weekly ladder
 

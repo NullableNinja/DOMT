@@ -17,6 +17,8 @@ export function createToasts({show,hide,covered,wait=(f,ms)=>setTimeout(f,ms)}){
   now(msg){clearTimeout(timer);show(msg);timer=wait(hide,Math.max(2100,msg.length*48))},
   // From the last move of a board until its result has been put away.
   hold(){if(!holding){holding=true;kept='';clearTimeout(timer);hide()}watch()},
+  // The player has moved on, so the message is done.
+  drop(){clearTimeout(timer);hide()},
   get holding(){return holding}
  };
 }

@@ -41,7 +41,7 @@ Amounts are boards multiplied by that rate, so a Rocket week is as long as a fla
 | 3 | 3.5 | 1 Scissors | 15 | 30 | 80 coins |
 | 4 | 5 | 50 coins | 16 | 37 | 5 gems |
 | 5 | 6 | **5 gems** | 17 | 45 | 5 gems |
-| 6 | 7.5 | 1 Head start | 18 | 48 | 100 coins |
+| 6 | 7.5 | 1 Crosscut | 18 | 48 | 100 coins |
 | 7 | 9 | 60 coins | 19 | 58 | 5 gems |
 | 8 | 10 | **5 gems**, story complete | 20 | 70 | **The golden keepsake** |
 | 9 | 12 | 80 coins | 21 | 76 | 100 coins |
@@ -62,7 +62,7 @@ Amounts are boards multiplied by that rate, so a Rocket week is as long as a fla
 
 | Player | Level 30 | Level 150 | Level 700 | Level 3,000 | Takes home at level 700 |
 | --- | --- | --- | --- | --- | --- |
-| Casual | 11 | 12 | 12 | 13 | The story, the keepsake, 14 gems, 320 coins, 1 Scissors, 1 Head start |
+| Casual | 11 | 12 | 12 | 13 | The story, the keepsake, 14 gems, 320 coins, 1 Scissors, 1 Crosscut |
 | Regular | 17 | 18 | 19 | 20 | Also a rosette, 1 Confetti: 28 gems, 500 coins |
 | Keen | 22 | 23 | 24 | 27 | Also the golden keepsake: 38 gems, 650 coins |
 
@@ -71,7 +71,7 @@ Keen players finish all 24 before Sunday in 11% of weeks at level 700 and 63% at
 ## Where it shows
 
 - **Events:** one card with the count, the next prize large, and a strip of all 24 ranks that opens where you are. The story is under it.
-- **Map:** one small tag with the item, a bar and the next prize. The bar on the punch clock is gone, so this adds nothing.
+- **Map:** the one slot above Play, with the item, a bar and the next prize. It shows only while nothing else waits there (a trip, a letter, a new page, the kept place), so there is never one notice more.
 - **Win and loss sheets:** one line. At a new rank a ticket is stamped over the sheet and the prize comes out of it.
 
 ## Shapes: the same ladder in costume

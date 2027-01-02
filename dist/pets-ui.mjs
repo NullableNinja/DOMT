@@ -1,52 +1,76 @@
-// The pet pages under Staff, and the few places a pet turns up in play.
-import {COMP} from './office.mjs';
+// The Pets tab, and the few places a pet turns up in play.
 import {pageHead} from './sheets.mjs';
-import {icon} from './book.mjs';
 import {PAPERS,PATTERNS} from './recolour.mjs';
 import {CHARMS,petFigure,charmIcon,setPose} from './pet-art.mjs';
 import {gemArt,gemChip,gemSheet,gemCount,gems} from './gems.mjs';
-import {PETS,GOALS,TAGS,WINS_PER_CHARM,petOf,lookOf,setLook,owns,offer,deedOf,adopt,onDuty,trainer,putOn,takeOff,winsWith,charmsOpen,petsOpen} from './pets.mjs';
-import {LINES,STORIES,jokeFor} from './pet-story.mjs';
+import {PETS,TAGS,WINS_PER_CHARM,petOf,lookOf,setLook,owns,offer,deedOf,adopt,company,friendship,bring,stayHome,winsWith,charmsOpen} from './pets.mjs';
+import {LINES,STORIES,HELLO,jokeFor} from './pet-story.mjs';
 
 const n3=n=>n.toLocaleString('en-US');
 export const figure=(s,id,o={})=>petFigure(id,lookOf(s,id),{name:petOf(id).name,...o});
-// The face beside the board and on the sheets after it. Empty when no pet is on duty.
-export function petMate(s,board){
- const p=onDuty(s);if(!p)return '';
- return figure(s,p.id,{pose:board?.status==='won'?'glad':board?.status==='lost'?'startled':'idle'});
-}
-export const petName=s=>onDuty(s)?.name||'';
-// Snippet's habit: a few steps behind Pip, all over the map.
-export const mapTrail=s=>onDuty(s)?.id==='snippet'?'<span class="pz-trail">'+figure(s,'snippet')+'</span>':'';
-// The third door on the Staff page. It is not there until the pets are.
-export function petDoor(s){
- if(!petsOpen(s))return '';
- const on=onDuty(s),have=PETS.filter(p=>owns(s,p.id)),free=PETS.some(p=>offer(s,p)==='deed');
- return '<button class="pz-door'+(free?' ready':'')+'" data-action="pets"><span class="pz-pair" aria-hidden="true">'+PETS.map(p=>figure(s,p.id)).join('')+'</span><span><b>Pets</b><small>'+(free?'One is ready to come home':on?on.name+' is on duty':have.length?have.map(p=>p.name).join(' and ')+' at home':'A new face for an old job')+'</small></span></button>';
-}
 export const introArt=s=>figure(s,'crumple',{pose:'ready'});
+// On the map every pet keeps a few steps behind Pip.
+export const mapTrail=s=>{const p=company(s);return p?'<span class="pz-trail">'+figure(s,p.id,{still:true})+'</span>':''};
 
-/* ---- Crease patterns for the two that are not drawn yet ---- */
-const sheetOf=(shape,folds,more='')=>'<svg class="pz-plan" viewBox="0 0 160 104" aria-hidden="true"><path d="M3 5l154-3 1 98-155 2z" fill="#2f66ad"/><path d="M3 5l154-3v7L3 12z" fill="#ffffff1f"/>'+Array.from({length:9},(_,i)=>'<path d="M'+(i*18+8)+' 4v97" stroke="#ffffff1c"/>').join('')+Array.from({length:5},(_,i)=>'<path d="M4 '+(i*18+14)+'h153" stroke="#ffffff1c"/>').join('')+'<path d="'+shape+'" fill="#dff0ff24" stroke="#f2f9ff" stroke-width="2.4" stroke-linejoin="round"/><path d="'+folds+'" fill="none" stroke="#cfe6fb" stroke-width="1.5" stroke-dasharray="5 4"/>'+more+'<path d="M157 100l-19 1 17-17z" fill="#1c4680"/></svg>';
-const PLANS={
- vellum:()=>sheetOf('M14 56 26 36 58 24 92 28 118 48 132 34 130 20 142 30 154 26 148 42 136 56 116 72 84 84 44 82 20 70z','M26 36 44 82M58 24 44 82M58 24 84 84M92 28 84 84M92 28 116 72M118 48 84 84M14 56 118 48','<path d="M62 62 78 60 72 80z" fill="#dff0ff33" stroke="#f2f9ff" stroke-width="2" stroke-linejoin="round"/><path d="M26 54q4 4 8 0" fill="none" stroke="#f2f9ff" stroke-width="2.4" stroke-linecap="round"/>'),
- greg:()=>sheetOf('M52 54h54l-4 40H56zM106 62l15 2-2 20-14 2M58 54 60 32 76 20 92 24 100 36 101 54M58 54 42 50 34 34 22 32 20 42 28 44M101 54 118 48 124 32 138 28 142 38 134 42','M60 32 80 54M76 20 80 54M92 24 80 54M100 36 80 54M56 94 80 54 102 94M52 54 102 94','<path d="M68 42v5M88 42v5" stroke="#f2f9ff" stroke-width="5" stroke-linecap="round"/>')
-};
+/* ---- Beside the board ---- */
+const hi=p=>'data-action="pet-hi" aria-label="'+p.name+'. Say hello"';
+const mood=b=>b?.status==='won'?'glad':b?.status==='lost'?'startled':'idle';
+// It sits in the strip between the board and the score, where nothing else is.
+export const boardPal=(s,b)=>{const p=company(s);return p&&p.id!=='tack'?'<button class="pz-pal" '+hi(p)+'>'+figure(s,p.id,{pose:mood(b)})+'</button>':''};
+// Tack's habit: a slow lap of the board's frame instead, upside down and all. Only the half of him
+// that is off the board can be tapped.
+export const boardWalk=(s,b)=>{const p=company(s);return p?.id==='tack'?'<span class="pz-walk">'+figure(s,'tack',{pose:mood(b)})+'<button '+hi(p)+'></button></span>':''};
+const MOODS={chain:['glad',1500],power:['trick',1600],strike:['startled',1400],tight:['startled',1800],close:['glad',3000],win:['glad',3000],lose:['startled',3000]};
+let calmer=0,hushed=0;
+const settle=(el,ms)=>{clearTimeout(calmer);calmer=setTimeout(()=>{if(el.isConnected)setPose(el,'idle')},ms)};
+const hop=(el,moving)=>{el.classList.remove('hop');if(moving){void el.offsetWidth;el.classList.add('hop')}};
+// What just happened on the board, told to whoever is watching.
+export function petReact(root,kind,{moving=true,x=0}={}){
+ const el=root.querySelector(':is(.pz-pal,.pz-walk)>.pet');if(!el)return;
+ if(kind==='move'){if(moving&&el.dataset.pet==='snippet')waddle(el.parentNode,x);return}
+ const [pose,ms]=MOODS[kind];setPose(el,pose);hop(el,moving);settle(el,ms);
+}
+// Snippet's habit: off to wherever the last move was, as far as the strip is empty.
+function waddle(pal,x){
+ let room=0,before=pal.previousElementSibling;
+ while(before&&!before.getBoundingClientRect().width)before=before.previousElementSibling;
+ const line=pal.parentNode.getBoundingClientRect(),from=pal.offsetLeft-pal.parentNode.offsetLeft;
+ room=from-(before?before.getBoundingClientRect().right-line.left+8:0);
+ if(room<20||getComputedStyle(pal).position==='absolute')return;
+ const to=Math.max(-room,Math.min(0,x-line.left-from-pal.offsetWidth/2));
+ pal.classList.toggle('back',to>(parseFloat(pal.style.getPropertyValue('--go'))||0));pal.style.setProperty('--go',to.toFixed(0)+'px');
+}
+let last=-1;
+const lineOf=id=>{const lines=LINES[id];last=(last+1+Math.floor(Math.random()*(lines.length-1)))%lines.length;return lines[last]};
+function greet(s,root,moving){
+ const p=company(s),seat=root.querySelector('.pz-pal,.pz-walk'),el=seat?.querySelector('.pet');if(!el)return;
+ root.querySelector('.pz-hi')?.remove();clearTimeout(hushed);
+ const say=document.createElement('p');say.className='pz-hi';say.setAttribute('role','status');say.textContent=lineOf(p.id);
+ const shell=root.querySelector('#boardShell')||seat;shell.append(say);
+ {const a=seat.getBoundingClientRect(),b=say.getBoundingClientRect();say.style.setProperty('--tip',Math.max(20,Math.min(b.width-20,a.left+a.width/2-b.left)).toFixed(0)+'px')}
+ setPose(el,last%3?'ready':'trick');hop(el,moving);settle(el,3600);hushed=setTimeout(()=>say.remove(),3600);
+}
+
+/* ---- The Pets tab: a room with the pets in it, then the ones still looking for a home ---- */
 const bar=d=>'<span class="tb-bar"><i style="width:'+Math.round(d.n/d.of*100)+'%"></i></span>';
-const deedLine=(s,p)=>{const d=deedOf(s,p);return d.done?'Done':d.of>1?n3(d.n)+' of '+n3(d.of):'Not yet'};
-function goalCard(s,p){
- return '<article class="pz-goal"><div>'+PLANS[p.id]()+'</div><div><small>'+p.rank+'</small><b>'+p.name+'</b><p>'+p.kind+'</p><p class="pz-terms">'+p.deed.text+' <b>'+deedLine(s,p)+'</b></p><p class="pz-terms">or '+gemArt()+n3(p.price)+'</p></div></article>';
+const spot=(s,p,on)=>'<button class="pz-spot'+(on?' with':'')+'" data-action="pet" data-id="'+p.id+'" aria-label="'+p.name+(on?', comes along to levels':'')+'">'+figure(s,p.id,{still:true})+(on?'<em>With you</em>':'')+'<b>'+p.name+'</b></button>';
+// The one that comes along stands on the rug, two more beside it, and everyone else has a shelf.
+function room(s){
+ const on=company(s),home=PETS.filter(p=>owns(s,p.id)&&p!==on),floor=home.splice(0,on?2:3),shelves=[];
+ while(home.length)shelves.push(home.splice(0,3));
+ const front=on?[floor[0],on,floor[1]].filter(Boolean):floor;
+ return '<div class="pz-room'+(shelves.length?' tall':'')+'"><div class="pz-wall">'+(shelves.length?'':'<span class="pz-window" aria-hidden="true"></span><span class="pz-frame" aria-hidden="true">'+gemArt()+'</span>')+
+  shelves.map(row=>'<div class="pz-shelf">'+row.map(p=>spot(s,p)).join('')+'</div>').join('')+'</div>'+
+  '<div class="pz-floor">'+(front.length?front.map(p=>spot(s,p,p===on)).join(''):'<p>The rug is ready.<br>Who moves in first?</p>')+'</div></div>';
 }
 export function petsPage(s){
- const say={owned:'At home',deed:'Ready to come home'},on=onDuty(s);
- return '<section class="tb pz"><div class="pz-top">'+pageHead('Pets',{back:'companions',label:'Back to Staff',aside:gemChip(s)})+'</div>'+
-  '<p class="pz-lead">A pet stands in for a coworker. Same job, new face.</p><div class="pz-cards">'+
-  PETS.map(p=>{const how=offer(s,p),d=deedOf(s,p);return '<button class="pz-card'+(on===p?' on':how==='deed'?' ready':'')+'" data-action="pet" data-id="'+p.id+'"><span class="pz-round" aria-hidden="true">'+figure(s,p.id)+'</span><b>'+p.name+'</b><small>'+p.kind+'</small><em>'+(on===p?'On duty':say[how]||gemArt()+p.price+' or '+Math.floor(d.n/d.of*100)+'% earned')+'</em></button>'}).join('')+'</div>'+
-  '<h2 class="tb-label">Still on the folding table</h2><div class="pz-goals">'+GOALS.map(p=>goalCard(s,p)).join('')+'</div><p class="tb-foot">These two are not finished yet. Your progress counts already.</p></section>';
+ const open=PETS.filter(p=>!owns(s,p.id));
+ return '<section class="tb pz"><header class="tb-head pz-head"><h1 class="tb-sign">Pets</h1>'+gemChip(s)+'</header><p class="pz-lead">Staff help you. Pets keep you company.</p>'+room(s)+
+  (open.length?'<h2 class="tb-label">Looking for a home</h2><div class="pz-cards">'+open.map(p=>{const how=offer(s,p),d=deedOf(s,p);return '<button class="pz-card'+(how==='deed'?' ready':'')+'" data-action="pet" data-id="'+p.id+'"><span class="pz-round" aria-hidden="true">'+figure(s,p.id,{still:true})+'</span><b>'+p.name+'</b><small>'+p.kind+'</small><em>'+(how==='deed'?'Ready to come home':gemArt()+p.price+' or '+Math.floor(d.n/d.of*100)+'% earned')+'</em></button>'}).join('')+'</div>':'')+'</section>';
 }
 
 /* ---- One pet ---- */
-let here='crumple',asking=0,looking=false,said=-1;
+let here='crumple',asking=0,looking=false;
 const swatch=p=>'<i class="pz-swatch" style="--a:'+p.main+';--b:'+p.second+'"></i>';
 const dabs=new Map();
 function patternChip(i){
@@ -63,28 +87,22 @@ function looksBox(s,id){
 }
 function getBox(s,p){
  const how=offer(s,p),d=deedOf(s,p);
- if(how==='deed')return '<div class="tb-sheet pz-get"><p class="pz-way"><b>'+p.deed.text+'</b><small>Done</small></p>'+bar(d)+'<button class="tb-go" data-action="pet-get" data-id="'+p.id+'">Bring '+p.name+' home</button><p class="tb-small">You earned it. No gems needed.</p></div>';
- const ask=asking?'<div class="pz-ask"><p>Swap '+gemCount(p.price)+' for '+p.name+'?</p><div class="tb-pair"><button class="tb-plain" data-action="pet-no">Not now</button><button class="tb-plain yes" data-action="pet-get" data-id="'+p.id+'">Yes, please</button></div></div>':
-  '<button class="tb-go" data-action="pet-ask" '+(how==='short'?'disabled':'')+'>'+gemArt()+p.price+'</button>'+(how==='short'?'<p class="tb-small">You have '+n3(gems(s))+' so far.</p>':'');
+ if(how==='deed')return '<div class="tb-sheet pz-get"><p class="pz-way"><b>'+p.deed.text+'</b><small>Done</small></p>'+bar(d)+'<button class="tb-go" data-action="pet-get" data-id="'+p.id+'">Adopt '+p.name+'</button><p class="tb-small">You earned it. No gems needed.</p></div>';
+ const ask=asking?'<div class="pz-ask"><p>Adopt '+p.name+' for '+gemCount(p.price)+'?</p><div class="tb-pair"><button class="tb-plain" data-action="pet-no">Not now</button><button class="tb-plain yes" data-action="pet-get" data-id="'+p.id+'">Yes, please</button></div></div>':
+  '<button class="tb-go" data-action="pet-ask" '+(how==='short'?'disabled':'')+'>Adopt for '+gemArt()+p.price+'</button>'+(how==='short'?'<p class="tb-small">You have '+n3(gems(s))+' so far.</p>':'');
  return '<div class="tb-sheet pz-get">'+ask+'<p class="pz-way"><b>Or: '+p.deed.text.toLowerCase()+'</b><small>'+n3(d.n)+' of '+n3(d.of)+'</small></p>'+bar(d)+'</div>';
 }
-function jobBox(s,p){
- const on=onDuty(s)===p,now=trainer(s),crew=COMP.filter(c=>s.companions[c.sprite]);
- crew.sort((a,b)=>(b===now)-(a===now));
- return '<div class="tb-sheet pz-job"><h2>Trained by '+now.name+'</h2><p><b>'+now.skill+'.</b> '+now.desc+'. '+p.name+' does the job exactly as '+now.name+' would.</p><div class="pz-crew">'+crew.map(c=>'<button data-action="pet-job" data-id="'+c.sprite+'" aria-pressed="'+(c===now)+'"><span class="pz-face" data-face="'+c.sprite+'"></span><small>'+c.name+'</small></button>').join('')+'</div>'+
-  (on?'<button class="tb-plain" data-action="pet-off">Give '+p.name+' the day off</button>':'<button class="tb-go" data-action="pet-on">Put on duty</button>')+'</div>';
-}
-export function petPage(s,draw){
- const p=petOf(here),own=owns(s,here),on=onDuty(s)===p,look=lookOf(s,here);
+export function petPage(s){
+ const p=petOf(here),own=owns(s,here),on=company(s)===p,look=lookOf(s,here);
  return '<section class="tb pz pz-one"><div class="pz-top">'+pageHead(p.name,{back:'pets',label:'Back to Pets',aside:gemChip(s)})+'</div>'+
   '<div class="pz-stage'+(own?' own':'')+'"><button class="pz-big" data-action="pet-tap" aria-label="'+p.name+'. Say hello">'+figure(s,here)+'</button><p class="pz-say" role="status" hidden></p>'+
-  '<div class="pz-tag"><b>'+p.name+'</b><small>'+TAGS[look[3]]+'</small></div>'+(on?'<span class="pz-duty">On duty</span>':'')+'</div>'+
-  '<p class="pz-about"><b>'+p.rank+' pet.</b> '+p.kind+'. '+p.habit+'</p>'+
-  (own?'':getBox(s,p))+
+  '<div class="pz-tag"><b>'+p.name+'</b><small>'+TAGS[look[3]]+'</small></div>'+(on?'<span class="pz-with">With you</span>':'')+'</div>'+
+  '<p class="pz-about">'+(own?'<b>'+friendship(s,here)+'.</b> ':'')+p.kind+'. '+p.habit+'</p>'+
+  (own?on?'<button class="tb-plain" data-action="pet-off">Let '+p.name+' stay home</button>':'<button class="tb-go" data-action="pet-on">Take '+p.name+' along</button>':getBox(s,p))+
   '<div class="tb-pair pz-more'+(own?'':' one')+'"><button class="tb-plain" data-action="pet-look" aria-expanded="'+looking+'">'+(looking?'Done':'Change look')+'</button>'+(own?'<button class="tb-plain" data-action="pet-story">Read the story</button>':'')+'</div>'+
-  (looking?looksBox(s,here):'')+(own?jobBox(s,p).replace(/<span class="pz-face" data-face="(\d+)"><\/span>/g,(_,i)=>draw(+i)):'')+'</section>';
+  (looking?looksBox(s,here):'')+'</section>';
 }
-const storyCard=(s,p)=>{const t=STORIES[p.id];return '<article class="tb-card pz-story"><div class="tb-portrait">'+figure(s,p.id,{pose:'asleep'})+'</div><h2>'+t.title+'</h2>'+t.pages.map(x=>'<p>'+x+'</p>').join('')+'</article>'};
+const storyCard=(s,p,page=0)=>{const t=STORIES[p.id];return '<article class="tb-card pz-story"><div class="tb-portrait">'+figure(s,p.id,{pose:page?'glad':'asleep'})+'</div><h2>'+t.title+'</h2>'+(page?t.more:t.pages).map(x=>'<p>'+x+'</p>').join('')+(t.more?'<button class="tb-plain" data-action="pet-story" data-page="'+(page?0:1)+'">'+(page?'Back to page 1':'Turn the page')+'</button>':'')+'</article>'};
 
 let hush=0;
 // Everything a tap on these pages can do. app.mjs hands over what it needs.
@@ -96,10 +114,11 @@ export function petAction(a,b,{save,root,navigate,render,persist,modal,toast,sou
   if(say&&text){say.textContent=text;say.hidden=false}
   hush=setTimeout(()=>{if(el.isConnected){setPose(el,'idle');if(say)say.hidden=true}},ms);
  };
+ if(a==='pet-hi'){greet(save,root,moving);sound('turn');return}
  if(a==='pets'){navigate('pets');return}
  if(a==='pet'){if(petOf(id)){here=id;asking=0;looking=false;navigate('pet')}return}
  if(a==='pet-gems'){modal(gemSheet(save),true,'dk-dialog staff-dialog');return}
- if(a==='pet-tap'){const lines=LINES[here];said=(said+1+Math.floor(Math.random()*(lines.length-1)))%lines.length;act(said%3?'ready':'trick',lines[said],4200);sound('turn');return}
+ if(a==='pet-tap'){const line=lineOf(here);act(last%3?'ready':'trick',line,4200);sound('turn');return}
  if(a==='pet-look'){looking=!looking;render();if(looking)root.querySelector('#petLooks')?.scrollIntoView({block:'nearest',behavior:moving?'smooth':'auto'});return}
  if(a==='pet-part'){if(setLook(save,here,+b.dataset.part,+id)){const at=[...root.querySelectorAll('.pz-row')].map(r=>r.scrollLeft);again();root.querySelectorAll('.pz-row').forEach((r,i)=>{r.scrollLeft=at[i]});root.querySelector('[data-part="'+b.dataset.part+'"][data-id="'+id+'"]')?.focus({preventScroll:true})}return}
  if(a==='pet-ask'){asking=Date.now();render();root.querySelector('[data-action="pet-no"]')?.focus({preventScroll:true});return}
@@ -111,30 +130,33 @@ export function petAction(a,b,{save,root,navigate,render,persist,modal,toast,sou
   if(!how){render();return}
   // No save, no sale. Another tab may have spent the same gems a second ago.
   if(!persist()){save.pets=before;render();toast('That didn’t save, so nothing was spent. Reload and try again.');return}
-  render();act('glad','Is this my desk? It is perfect.',3600);sound('win');buzz([20,30,50]);
+  render();act('glad',HELLO[here][0],3600);sound('win');buzz([20,30,50]);
   window.scrollTo({top:0,behavior:moving?'smooth':'auto'});return;
  }
- if(a==='pet-on'){if(putOn(save,here)){again();act('ready','Ready when you are.',2600);sound('goal');toast(p.name+' is on duty.')}return}
- if(a==='pet-job'){
-  const was=save.equipped,strip=root.querySelector('.pz-crew')?.scrollLeft||0;if(!COMP[+id]||!save.companions[+id])return;
-  save.equipped=+id;again();const row=root.querySelector('.pz-crew');if(row)row.scrollLeft=was===+id?strip:0;
-  if(was!==+id&&onDuty(save))toast('The new job starts on your next new level.');return;
- }
- if(a==='pet-off'){if(takeOff(save)){again();act('asleep','Five minutes.',2600);toast(trainer(save).name+' is back beside your board.')}return}
- if(a==='pet-story'&&owns(save,here))modal(storyCard(save,p),true,'dk-dialog staff-dialog');
+ if(a==='pet-on'){if(bring(save,here)){again();act('ready',HELLO[here][1],2600);sound('goal');toast(p.name+' comes along to your levels.')}return}
+ if(a==='pet-off'){if(stayHome(save)){again();act('asleep',HELLO[here][2],2600);toast(p.name+' stays home for now.')}return}
+ if(a==='pet-story'&&owns(save,here))modal(storyCard(save,p,+b.dataset.page||0),true,'dk-dialog staff-dialog');
 }
-// After a board, once its sheet is up. Crumple's habit, and the news of a charm.
+/* ---- After a board ---- */
+// Inkling's print: the underside of one arm, pressed down by somebody who was being careful.
+const CUPS=[[13,40,9.5],[31,33,8],[45,23,6.3],[54,12,4.6],[59,4,3]];
+const print=c=>'<svg class="pz-print" viewBox="0 0 70 54" aria-hidden="true"><g fill="none" stroke="'+c+'">'+CUPS.map(([x,y,r])=>'<circle cx="'+x+'" cy="'+y+'" r="'+(r*.68).toFixed(1)+'" stroke-width="'+(r*.62).toFixed(1)+'"/>').join('')+'</g></svg>';
+// Greg's arm comes in from the side, brings down a stamp and leaves. He chooses the words.
+const STAMPS=['FINE.','SEEN IT','GOOD ENOUGH','OK THEN','STILL HERE','NOT BAD','SURE'];
+const arm=p=>'<svg class="pz-arm" viewBox="0 0 150 90" aria-hidden="true"><path d="M150 18C104 6 62 12 42 48l24 12c14-26 44-26 84-10z" fill="'+p.main+'"/><path d="M150 50C110 34 80 34 66 60l-9-5c17-30 50-34 93-16z" fill="#00000026"/>'+[[136,40],[116,34],[97,32],[80,38],[67,49]].map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="5.5" fill="'+p.second+'"/>').join('')+'<path d="M36 46l34 15-6 13-34-15z" fill="#7a3f22"/><path d="M28 58l40 18-4 9-40-18z" fill="#b32a3b"/></svg>';
+// Once a sheet is up, the pet is on it: on the corner of the picture, or at the end of the words.
+// After a win comes the news of a charm, or else the pet's own habit.
 export function petAfter(s,root,won,charm){
- const p=onDuty(s);if(!p||!won)return;
- const said=root.querySelector('.dk-end.win .dk-said'),spot=said||root.querySelector('.dk-folder .dk-hired'),words=said?.querySelector('p');
- if(!spot)return;
- let line=charm?p.name+' found a charm: '+CHARMS[charm-1].name.toLowerCase()+'.':'';
- if(!line&&p.id==='crumple'&&words){
-  // One thing to read at a time: a page of the weekly story goes first, and a joke replaces small talk.
-  const joke=jokeFor(winsWith(s,'crumple'));
-  if(words.textContent==='One more piece of the office restored.'){words.textContent=joke;return}
-  if(!words.querySelector('em'))line=joke;
- }
- if(!line)return;
- const el=document.createElement('p');el.className='pz-after';el.textContent=line;spot.insertAdjacentElement('afterend',el);
+ const p=company(s),end=root.querySelector('.dk-end'),said=end?.querySelector('.dk-said'),pic=end?.querySelector('.restoration'),spot=said||root.querySelector('.dk-folder .dk-hired');
+ if(!p||!spot)return;
+ (pic||said||root.querySelector('.dk-folder')).insertAdjacentHTML('beforeend','<span class="pz-by'+(pic?' on':'')+'">'+figure(s,p.id,{pose:won?'glad':'startled'})+'</span>');
+ if(!won)return;
+ const say=line=>{const el=document.createElement('p');el.className='pz-after';el.textContent=line;spot.insertAdjacentElement('afterend',el);return el};
+ const paper=PAPERS[lookOf(s,p.id)[0]],wins=winsWith(s,p.id);
+ if(p.id==='inkling'&&said)said.insertAdjacentHTML('beforeend',print(paper.second));
+ if(p.id==='greg'&&said)(pic||said).insertAdjacentHTML('beforeend','<span class="pz-stamp'+(pic?'':' low')+'" aria-hidden="true"><i>'+STAMPS[wins%STAMPS.length]+'</i>'+arm(paper)+'</span>');
+ if(charm)say(p.name+' found a charm: '+CHARMS[charm-1].name.toLowerCase()+'.');
+ // One thing to read at a time: a page of the weekly story goes before a joke.
+ // and a joke that would push the main button off the screen is kept for another day.
+ else if(p.id==='crumple'&&said&&!said.querySelector('p em')){const el=say('“'+jokeFor(wins)+'”');if(end.querySelector('.dk-actions')?.getBoundingClientRect().bottom>innerHeight)el.remove()}
 }

@@ -5,11 +5,9 @@
 import {storyHalf,storyDone} from './caseweek.mjs';
 import {extraGems} from './caseladder.mjs';
 // Each way to earn: what it reads, and a name a player would use.
+import {fullDays} from './daygoals.mjs';
 const keys=(o,ok)=>Object.keys(o||{}).filter(ok).length;
 const weeks=s=>Object.values(s.benefits?.case?.weeks||{});
-// The daily part is this one line: point it at whatever today's goals leave in the save. It must
-// only ever grow. Gems never read a mode's own progress, so a mode can retire without touching them.
-const DAILY={id:'daily',gems:2,name:'Daily wins',count:s=>s.stats?.dailies||0};
 // past: no longer a way to earn, so it is listed only for players it has already paid. Keep the
 // records it reads (stats.dailies, events.weeks) in the save, or their gems would be taken back.
 export const WAYS=[
@@ -20,7 +18,9 @@ export const WAYS=[
  {id:'story',gems:5,name:'Case of the Week, rank 8',count:s=>weeks(s).filter(storyDone).length},
  // The gem prizes further up the ladder. Each one is a single gem here, so a rank can hold any number.
  {id:'ranks',gems:1,name:'Case of the Week, gems from higher ranks',count:s=>weeks(s).reduce((n,w)=>n+extraGems(w.q||0),0)},
- DAILY,
+ // events.done only ever gains dates, so a full day is never taken back.
+ {id:'days',gems:1,name:'A day with all three goals done',count:fullDays},
+ {id:'daily',gems:2,name:'Solve Today’s File',count:s=>s.stats?.dailies||0},
  // Bit 8 is the prize for all three goals. It is paid once a week and never cleared.
  {id:'goals',gems:6,name:'Weeks with every goal done',past:true,count:s=>Object.values(s.events?.weeks||{}).filter(w=>w.p>=8).length}
 ];

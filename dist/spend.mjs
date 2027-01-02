@@ -81,8 +81,8 @@ const plain=x=>!!x&&typeof x==='object'&&Object.getPrototypeOf(x)===Object.proto
 const owned=(x,list)=>x===undefined||plain(x)&&Object.entries(x).every(([id,v])=>v===true&&list.some(y=>y.id===id&&y.cost));
 const count=(x,max)=>Number.isSafeInteger(x)&&x>=0&&x<=max;
 const KEPT=Object.keys(GOODS).map(k=>GOODS[k].bag),PICKS=['paper','effect','show','treasure'];
-const ITEM=/^(?:medals|lost|gold|rosettes|stamps|seals|races|letters|badges|months|pips)-\d{1,8}$/;
-const SET=/^(?:(?:medals|lost|gold|rosettes|races|letters|badges|months)|(?:stamps|seals|pips)-\d{1,7})$/;
+const ITEM=/^(?:medals|lost|gold|rosettes|stamps|seals|races|letters|badges|months|pips|pins)-\d{1,8}$/;
+const SET=/^(?:(?:medals|lost|gold|rosettes|races|letters|badges|months|pins)|(?:stamps|seals|pips)-\d{1,7})$/;
 export function validRewards(s){
  const r=s.rewards;
  if(r===undefined)return true;

@@ -1,0 +1,55 @@
+/* The time card and today's goals. Colors come from the top of desk.css. */
+/* ---- Time card: a slot for every day the month could hold, each with its pay ---- */
+.ev-card.tc ol{grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.ev-card.tc ol li{aspect-ratio:1/1.12}
+.ev-card.tc .big{background:#ffe09a;box-shadow:inset 0 0 0 2px var(--sund)}
+.ev-card.tc .big.on{background:#ffe9b8}
+.ev-card.tc .next{background:#fffaf0;box-shadow:inset 0 0 0 2.5px var(--red)}.ev-card.tc .next.big{background:#ffe09a}
+.tc-prize{display:grid;place-items:center;align-content:center;gap:2px;font-size:30px}
+.tc-prize :is(.coin-art,svg){width:20px;height:20px}.tc-prize b{font:800 14px/1 var(--title-font);color:#5b3410}
+.tc-prize .ev-seal{width:36px;height:36px}
+.big .tc-prize :is(.coin-art,.coin-art svg){width:24px;height:24px}
+.tc .ev-stamp{width:86%}.tc .ev-stamp b{font-size:17px;padding-top:3px}
+@media(max-width:350px){.ev-card.tc ol{gap:4px}.tc-prize{font-size:26px}.tc-prize b{font-size:13px}.tc .ev-stamp b{font-size:15px}}
+
+/* ---- The pay that hops off the clock with a new stamp ---- */
+.pc-pay{position:absolute;z-index:7;left:50%;bottom:72%;padding:5px 10px 2px;border-radius:8px;background:#ffc531;color:#2e1d2f;box-shadow:0 3px 0 #b8741a;font:900 20px/1.1 var(--title-font);pointer-events:none}
+@media(prefers-reduced-motion:no-preference){html:not(.still) .pc-pay{animation:mg-float 1.4s ease-out both}}
+
+/* ---- Today's goals ---- */
+.dg ul{display:grid;gap:10px;margin:14px 0 0;padding:0;list-style:none}
+.dg li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:10px}
+.dg-art{display:grid;place-items:center;width:44px;height:44px}
+.dg-art :is(.gem,.creature){position:relative;inset:auto;width:42px;height:42px;margin:0;transform:none}.dg-art .gem :is(.tap-tab,.origin-chip){display:none}
+.dg-star{width:38px;height:38px}
+#app .dg-moves,#modal .dg-moves{display:grid;place-items:center;width:38px;height:38px;padding:4px 0 0;border-radius:9px;background:#0a746b;color:#fff8ea;box-shadow:0 3px 0 #04453f;font:900 22px/1 var(--title-font)}
+.dg strong{display:block;margin-bottom:5px;font:800 17px/1.15 var(--title-font);color:var(--dye)}
+.dg .tb-bar{display:block}.dg .met .tb-bar i{background:#2f9c4c}
+.dg-pay{display:inline-flex;align-items:center;justify-content:flex-end;gap:5px;min-width:52px;color:var(--dye)}
+.dg-pay :is(.coin-art,svg){width:22px;height:22px}
+#app .dg-pay b,#modal .dg-pay b{padding:3px 0 0;background:none;color:inherit;font:800 18px/1 var(--title-font)}
+#app .dg-pay.got b,#modal .dg-pay.got b{display:grid;place-items:center;width:28px;height:28px;padding:0;border-radius:50%;background:#1f7a46;color:#fff;font:900 16px/1 var(--copy-font)}
+#app .ev-card>.dg-all,#modal .pc-sheet .ev-card>.dg-all{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;margin:12px 0 0;padding:4px 10px 4px 12px;border-radius:8px;background:var(--sheet2);color:var(--dye);font:800 16px/1.2 var(--copy-font);text-align:left}
+
+.dg-art .dg-mix{position:relative;width:44px;height:44px}.dg-mix>.gem.gem{position:absolute;width:26px;height:26px;left:9px;top:-1px}.dg-mix>.gem.gem:nth-child(2){left:-2px;top:18px}.dg-mix>.gem.gem:nth-child(3){left:20px;top:18px}
+/* The short form on the Events page. */
+.dg.small ul{gap:2px;margin-top:8px}.dg.small li{grid-template-columns:30px minmax(0,1fr) auto auto;min-height:36px;gap:9px}
+.dg.small .dg-art{width:30px;height:30px}.dg.small .dg-art>*{zoom:.68}.dg.small strong{margin:0;font-size:16px}
+.dg.small em{font:800 15px/1 var(--copy-font);color:var(--dye2)}
+#app .dg.small header p{display:flex;align-items:center;gap:4px;margin:0;font:800 15px/1 var(--copy-font);color:var(--dye2)}
+/* Three ticks under the words on the clock's own slip. */
+.pc-slip:has(.dg-ticks){align-content:center;gap:4px}
+.dg-ticks{display:flex;gap:5px;justify-self:start}.dg-ticks i{width:9px;height:9px;border-radius:50%;box-shadow:inset 0 0 0 2px #8b7447}.dg-ticks .on{background:#1f7a46;box-shadow:none}
+
+/* The slip that drops in from the top, over the board or a result. */
+.dg-slip{position:fixed;z-index:400;left:50%;top:calc(8px + env(safe-area-inset-top));translate:-50% 0;width:max-content;min-width:230px;max-width:min(92vw,400px);padding:9px 14px 9px;border-radius:10px;background:#fff2d4;color:#2e1d2f;box-shadow:0 4px 0 #cdb787,0 12px 22px #0e0713a6;font:800 17px/1.2 var(--copy-font);pointer-events:none}
+.dg-slip small{display:block;font:800 13px/1 var(--copy-font);color:#0a746b}
+.dg-slip p{display:flex;align-items:center;gap:9px;margin:6px 0 0;color:inherit}
+.dg-slip p>span{flex:1}.dg-slip i{display:grid;place-items:center;flex:none;width:24px;height:24px;border-radius:50%;background:#1f7a46;color:#fff;font:900 14px/1 var(--copy-font);font-style:normal}
+.dg-slip b{display:inline-flex;align-items:center;gap:4px;font:900 19px/1 var(--title-font)}.dg-slip b :is(.coin-art,svg){width:22px;height:22px}
+.dg-slip .all{padding-top:6px;border-top:2px dashed #cdb787}
+@media(prefers-reduced-motion:no-preference){
+ .dg-slip:not(.calm){animation:dg-in .42s cubic-bezier(.2,1.3,.4,1) backwards}
+ .dg-slip:not(.calm) i{animation:pc-ink .3s calc(.3s + var(--k)*.22s) cubic-bezier(.2,1.6,.4,1) backwards}
+}
+@keyframes dg-in{from{transform:translateY(-130%)}}

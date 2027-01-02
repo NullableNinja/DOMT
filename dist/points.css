@@ -5,7 +5,7 @@
 .pts.huge{font-size:36px;background:#d8323f;color:#ffdf7c;box-shadow:0 0 0 3px #ffc531,0 6px 0 3px #96202d,0 12px 22px #0e071380}
 @keyframes ptsUp{0%{opacity:0;transform:translate(-50%,-20%) rotate(0) scale(.4)}22%{opacity:1;transform:translate(-50%,-60%) rotate(var(--tilt)) scale(1.15)}36%{transform:translate(-50%,-60%) rotate(var(--tilt)) scale(1)}72%{opacity:1}100%{opacity:0;transform:translate(-50%,-150%) rotate(var(--tilt)) scale(.95)}}
 .dk-score b{display:inline-block;min-width:3ch;text-align:right;font-variant-numeric:tabular-nums;font-size:18px;transition:transform .15s}
-.dk-score.bump b{transform:scale(1.16);color:var(--sun,#ffc531)}
+.dk-score b{transform-origin:0 60%}.dk-score.bump b{transform:scale(1.14);color:var(--sun,#ffc531)}
 [data-theme="light"] .dk-score.bump b{color:#a3202c}
 .cell.gifted .piece{animation:gifted .34s cubic-bezier(.3,1.6,.5,1)}
 @keyframes gifted{from{transform:scale(.3) rotate(-40deg)}}

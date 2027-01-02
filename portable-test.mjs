@@ -1,8 +1,9 @@
-import {paths} from './dist/download.mjs';
+import {paths as listed,extras} from './dist/download.mjs';
 import {portableHTML} from './dist/portable.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
+const paths=[...listed,...extras];assert.ok(extras.length>=10&&!extras.some(f=>listed.includes(f)));
 const get=path=>readFileSync(new URL('dist/'+path,import.meta.url));
 const assets=Object.fromEntries(paths.filter(p=>!['index.html','manifest.webmanifest','phone-preview.html','portable.mjs'].includes(p)).map(p=>[p,get(p).toString('base64')]));
 const html=portableHTML(get('index.html').toString(),assets);
@@ -19,6 +20,11 @@ for(const file of Object.keys(assets).filter(p=>p.endsWith('webp')||p.endsWith('
  const url=w.DOMTFiles(file);
  assert.deepEqual(Buffer.from(await blobs[+url.slice(5)-1].arrayBuffer()),get(file));
 }
+// The map asks for its pages before anything is on screen: all packed, and a missing one is harmless.
+const {PAGES}=await import('./dist/map-art.mjs');
+assert.ok(Object.keys(PAGES).length>=29);
+for(const p of Object.values(PAGES))assert.ok(w.DOMTFiles(p.file),p.file+' is not in the downloaded game');
+assert.equal(w.DOMTFiles('map-999.webp'),'');assert.throws(()=>w.DOMTFiles('missing.mjs'));
 const modules=blobs.filter(b=>b.type==='text/javascript');
 assert.equal(modules.length,Object.keys(assets).filter(path=>path.endsWith('.mjs')).length);
 for(const obj of modules){

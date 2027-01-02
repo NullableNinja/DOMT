@@ -77,7 +77,7 @@ const wealth=s=>[s.coins,s.boosts.cut,s.boosts.cross];
 const COINS=RANKS.reduce((n,[,p])=>n+(p.coins||0),0),GEMS=RANKS.reduce((n,[,p])=>n+(p.gems||0),0);
 for(const chunk of [1,7,top-1]){const s=save(200,{coins:0});s.schedule={open:{...s.schedule?.open,shredder:0,pets:0}};caseNewsSeen(s);const b={level:132},was=earned(s),paid=[];assert.ok(!isTough(132));
  for(let k=0,n;k<top;k+=n){n=Math.min(chunk,top-k);for(const p of hit(s,b,n))paid.push(p.rank)}
- assert.deepEqual(paid,RANKS.map((_,i)=>i+1));assert.equal(s.coins,COINS);assert.deepEqual(tools(s),[1,0,1]);assert.equal(earned(s)-was,GEMS);assert.deepEqual(s.rewards.helpers,{start:[1,0]});
+ assert.deepEqual(paid,RANKS.map((_,i)=>i+1));assert.equal(s.coins,COINS);assert.deepEqual(tools(s),[1,1,1]);assert.equal(earned(s)-was,GEMS);
  assert.deepEqual(Object.keys(s.rewards.treasures),[KEEP(false),KEEP(true)]);assert.equal(s.rewards.treasure,KEEP(false));
  const v=caseView(s,DAY);assert.equal(v.q,TOP);assert.equal(v.rose,WEEK%6);assert.ok(hasDie(s.benefits,WEEK%6));assert.equal(s.benefits.pin,WEEK%6);assert.ok(validBenefits(s));
  // After the last rank every eight boards pay coins, and nothing else.
@@ -127,9 +127,9 @@ for(const [n,coins,cut,rose] of [[0,0,0,false],[1,15,1,true],[5,0,1,true],[13,0,
  assert.ok(caseNews(s));assert.equal(/paid what it owed/.test(caseNewsCard(s,'')),n>0&&n<24);
  const again=clone(s);prepBenefits(again);assert.deepEqual(wealth(again),wealth(s));caseNewsSeen(again);prepBenefits(again);assert.ok(!caseNews(again));
 }
-// A new player meets it as a normal introduction at level 29, without the Shredder's news.
-{const s=save(1);assert.ok(!caseNews(s));s.highest=29;s.schedule.open={shuffle:3,tools:9,staff:16,payday:23,card:13};s.journey=null;
- assert.equal(dueIntro({...s,highest:32})?.id,'shredder');s.highest=32;introduce(s,'shredder');assert.ok(!caseNews(s));s.mode='journey';hit(s,{level:32},2);assert.equal(caseView(s,DAY).n,2);
+// A new player meets it as a normal introduction at level 37, without the Shredder's news.
+{const s=save(1);assert.ok(!caseNews(s));s.highest=36;s.schedule.open={shuffle:3,tools:9,staff:16,payday:23,card:13};s.journey=null;
+ assert.equal(dueIntro({...s,highest:37})?.id,'shredder');s.highest=37;introduce(s,'shredder');assert.ok(!caseNews(s));s.mode='journey';hit(s,{level:37},2);assert.equal(caseView(s,DAY).n,2);
 }
 // Bad records are refused, and a cloud copy may never take anything away.
 {const s=save(200);hit(s,{level:132},needOf(T,2)+1);const good=s.benefits;assert.ok(validCase(good));
@@ -152,15 +152,15 @@ for(const [n,coins,cut,rose] of [[0,0,0,false],[1,15,1,true],[5,0,1,true],[13,0,
  for(const x of STORIES){assert.equal(x.lines.length,STEPS.length);for(const [i,l] of x.lines.entries()){assert.ok(l.length<=92,l);assert.ok(lineOf(x,i).text)}assert.match(x.lines.join(),/R:.*P:/s);assert.ok(!/[<>—]/.test(JSON.stringify(x)),x.id)}
 }
 // What a player sees: nothing until something is found, then one line.
-{const s=save(150),real=thisWeek(),b=makeLevel(147);s.stars={};openCase(s,b);
+{const s=save(150,{}),real=thisWeek(),b=makeLevel(147);s.stars={};openCase(s,b);
  assert.match(caseNote(s,b),/Case of the Week/);assert.match(caseCounter(s,b),/ hidden/);assert.equal(caseLine(s,b),'');
  const t=sourceOf(storyAt(real)),w=(k,q)=>({n:0,p:0,t,k,q}),draw=i=>'['+i+']';
  b.clues=2;s.benefits.case.weeks[real]=w(2,0);assert.equal(caseNote(s,b),'');assert.doesNotMatch(caseCounter(s,b),/ hidden/);assert.match(caseLine(s,b),/\+2 .*more for 30 coins/);
  b.clues=needOf(t,1);s.benefits.case.weeks[real]=w(needOf(t,1),1);assert.match(caseLine(s,b),/Rank 1!.*\+30 coins/);
  for(const q of [...Array(TOP+1).keys(),TOP+1,TOP+9]){s.benefits.case.weeks[real]=w(q?needOf(t,q):0,q);const h=caseCard(s,draw,thisWeek()*7+2);assert.ok(!/undefined|NaN/.test(h));assert.equal(/Case closed/.test(h),q>=STORY_RANK);assert.equal((h.match(/class="got/g)||[]).length,Math.min(q,TOP+1));assert.equal(/Every rank is yours/.test(h),q>=TOP);assert.ok(!/undefined|NaN/.test(caseLine(s,b)+weekTag(s)))}
  assert.ok(ITEM_IDS.length);
- // One headline. The contests and goals fold away, and one closed feature at most is announced.
- const page=eventsPage(s,draw);assert.ok(page.indexOf('data-event="case"')<page.indexOf('id="ev-today"'));assert.match(page,/<details class="cw-extras" id="ev-week">/);assert.ok((page.match(/ev-item later/g)||[]).length<=1);assert.ok((page.match(/ev-go red/g)||[]).length<=1);
- s.schedule.open={shuffle:3,tools:9,staff:16,payday:23,shredder:29};s.highest=40;const small=eventsPage(s,draw);assert.doesNotMatch(small,/ev-jump|ev-week|ev-month/);assert.match(small,/Today’s File/);assert.match(small,/ev-item later/);
+ // One headline, with today below it. One closed feature at most is announced.
+ const page=eventsPage(s,draw);assert.ok(page.indexOf('data-event="case"')<page.indexOf('id="ev-today"'));assert.doesNotMatch(page,/<details class="cw-extras|[Cc]ontest/);assert.ok((page.match(/ev-item later/g)||[]).length<=1);assert.ok((page.match(/ev-go red/g)||[]).length<=1);
+ s.schedule.open={shuffle:3,tools:9,staff:16,payday:23,shredder:29};s.highest=40;const small=eventsPage(s,draw);assert.doesNotMatch(small,/ev-jump|ev-week|ev-month/);assert.match(small,/Today’s goals/);
 }
 console.log('Twenty-four ranks paid once, half-finished weeks carried over, doubles on tough levels, 24 stories, hostile saves refused.');

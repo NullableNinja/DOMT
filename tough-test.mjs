@@ -59,7 +59,7 @@ for(const [l,pay] of [[48,0],[49,15],[126,25],[1029,25],[1039,15],[2035,25]]){
 
 /* ---- The tips ---- */
 function lose(l,seed=0){
- let b=Object.assign(makeLevel(l),{partner:seed%4?1:0,charge:0,uses:0});
+ let b=Object.assign(makeLevel(l),{partner:seed%4?1:0,charge:0,uses:0,once:true});
  // Play worse than the hint, so that boards really are lost.
  b.moves=b.initialMoves=Math.max(2,Math.floor(b.moves*.25));
  while(b.status==='playing'){const m=suggest(b);b=move(b,m.a,m.b,{record:false}).state}
@@ -72,10 +72,13 @@ for(const l of [6,9,12,19,27,34,49,58,66,82,92,110,112,126,152,212,232,252,300,4
  const s=load(base(Math.max(l,140)));s.mode='journey';
  for(const [charge,foldUsed,boosts] of [[999,false,[1,1,1]],[0,false,[2,0,0]],[0,true,[0,0,3]],[0,true,[0,1,0]],[0,true,[0,0,0]]]){
   Object.assign(b,{charge:Math.min(COMP[b.partner].cost,charge),foldUsed});[s.boosts.cut,s.boosts.cross,s.boosts.prism]=boosts;
-  const before=JSON.stringify(b),tips=lossTips(s,b),ids=tips.map(t=>t.id);assert.equal(JSON.stringify(b),before);
+  for(const k of Object.keys(FOLDS))delete s.seen['fold-'+k+'-used'];
+  const before=JSON.stringify(b);let tips=lossTips(s,b),ids=tips.map(t=>t.id);assert.equal(JSON.stringify(b),before);
   assert.equal(ids.includes('skill'),charge>0);
   const open=Object.keys(FOLDS).some(k=>foldOpen(k,l,s.seen)&&bookFolds({...b,status:'playing'},k).length);
-  assert.equal(ids.includes('fold'),!foldUsed&&open);
+  // The fold is only named to a player who has made one.
+  assert.ok(!ids.includes('fold'));for(const k of Object.keys(FOLDS))s.seen['fold-'+k+'-used']=true;
+  tips=lossTips(s,b);ids=tips.map(t=>t.id);assert.equal(ids.includes('fold'),!foldUsed&&open);
   const t=tips.find(x=>x.id==='tool');assert.equal(!!t,boosts.some(Boolean));if(t)assert.match(t.text,new RegExp('^You still have '+s.boosts[t.tool]+' '));
   // The short goal is named with the number that is really left.
   const g=tips.at(-1);assert.equal(g.id,'goal');
