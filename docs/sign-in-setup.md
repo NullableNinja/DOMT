@@ -43,7 +43,7 @@ Open [supabase.com/dashboard](https://supabase.com/dashboard), choose the projec
 ## 3. The database
 
 19. Click **SQL Editor** on the far left, then **New query**.
-20. Open [0004-accounts.sql](https://github.com/NullableNinja/DOMT/blob/claude/profiles/cloud/0004-accounts.sql), click the **Copy raw file** button (two small squares, top right of the text), paste it into the query, and click **Run**.
+20. Open [0004-accounts.sql](https://github.com/NullableNinja/DOMT/blob/main/cloud/0004-accounts.sql), click the **Copy raw file** button (two small squares, top right of the text), paste it into the query, and click **Run**.
 21. Supabase may warn that the query is "destructive", because the word `delete` is in it. That is expected, so confirm. Then it should say **Success**. If it shows a red message, nothing was changed. Send us the message.
 
 ## 4. Before it goes live
