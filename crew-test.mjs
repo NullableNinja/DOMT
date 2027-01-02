@@ -11,6 +11,7 @@ import {prepBenefits,openCase,closeCase} from './dist/benefits.mjs';
 import {prepareExtras} from './dist/overtime.mjs';
 import {prepSchedule} from './dist/schedule.mjs';
 import {encodeSave,readSave} from './dist/transfer.mjs';
+import {petName} from './dist/pets-ui.mjs';
 import {lossTips} from './dist/loss-tip.mjs';
 // Safes and memos hand back a move when they open.
 const gifts=b=>b.obstacles.filter(o=>['safe','memo'].includes(o?.type)).length;
@@ -51,7 +52,7 @@ for(const level of [60,100,301,701,1501,2900,3500])for(const c of COMP){
 // Every skill on real boards: it works, costs no move, strikes no blow for the boss, leaves a
 // settled board that saves and loads, and never works twice.
 const seen={};
-for(const level of [64,110,200,305,480,710,1005,1260,1501,1720,2005,2210,2900,3100,3500])for(const c of COMP.slice(0,24)){
+for(const level of [64,110,200,305,480,710,1005,1260,1501,1720,2005,2210,2900,3050,3260,3500,3760,4200,6100,9500])for(const c of COMP.slice(0,24)){
  if(seen[c.tool+level])continue;seen[c.tool+level]=true;
  const s=save(level,c.sprite);let b=deal(s);
  for(let i=0;i<3&&b.status==='playing';i++){const m=legalMoves(b)[0],r=move(b,m.a,m.b);recordMove(s,r.state,r.frames);b=s.journey=r.state}
@@ -94,12 +95,19 @@ const draw=i=>'<i class="creature">'+i+'</i>';
 for(const c of COMP){
  const s=save(701,c.sprite),b=deal(s),page=staffRoom(s,draw,[]),card=staffCard(s,c.sprite,draw,[]);
  for(const html of [page,card]){assert.ok(html.includes(SKILLS[c.tool].text));assert.ok(html.includes('2 extra moves and one skill per level'));assert.ok(html.includes('Ready after '+c.cost+' pieces'));assert.doesNotMatch(html,/undefined|NaN/)}
- assert.ok(skillCard(b,draw).includes(SKILLS[c.tool].text));
+ assert.ok(skillCard(b,draw(b.partner)).includes(SKILLS[c.tool].text));
  assert.match(mateButton(b,{art:'',active:false,busy:false}),/of \d+ pieces/);
  b.charge=c.cost;assert.match(mateButton(b,{art:''}),/ready!/);
  b.uses=1;b.charge=0;assert.match(mateButton(b,{art:''}),/Back next level/);
  b.status='lost';b.moves=0;assert.ok(!lossTips(s,b).some(t=>t.id==='skill'));
 }
+// A pet has the job and the limits of the coworker who trained it, under its own name.
+{const s=save(701,22);s.pets={own:{tack:0},looks:{},wins:{},on:'tack'};const b=deal(s),name=petName(s),want=makeLevel(701).moves+2;
+ assert.equal(name,'Tack');assert.equal(b.moves,want);assert.equal(b.once,true);assert.equal(skillOf(b).tool,COMP[22].tool);
+ const button=mateButton(b,{art:'',name}),card=skillCard(b,'',name),page=staffRoom(s,draw,[],'','',name);
+ assert.match(button,/aria-label="Tack · /);assert.match(card,/<small>Tack</);assert.match(page,/Trained by Vice[\s\S]*<h2>Tack</);
+ for(const html of [card,page])assert.ok(html.includes(SKILLS[COMP[22].tool].text));
+ assert.equal((await roundTrip(s)).pets.on,'tack')}
 // One letter for people who had coworkers before, with three tools, once.
 {const s=save(301,22);assert.ok(crewNewsDue(s));assert.match(crewNews(s,draw,''),/New tricks[\s\S]*tea trolley and corner desk/);
  assert.ok(crewGift(s));assert.ok(!crewGift(s));assert.deepEqual(s.boosts,{cut:1,cross:1,prism:1});deal(s);assert.equal((await roundTrip(s)).seen.crew,true);

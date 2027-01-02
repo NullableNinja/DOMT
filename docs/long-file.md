@@ -1,6 +1,6 @@
 # The long file · Cases 3,001–10,000
 
-Every level from 3,001 to 10,000 has a fixed, measured deal in `dist/endless-budgets.mjs`. They switch on together, when no level is missing. Boards already in play when that happens stay as they were.
+Every level from 3,001 to 10,000 has a fixed, measured deal in `dist/endless-budgets.mjs`. They switch on together, when no level is missing. Boards already in play when that happens stay as they were. The [Print Shop](fourth-thousand.md) has since taken over 3,001–4,000, so players meet these deals from 4,001.
 
 ## What the older boards were like
 
@@ -70,6 +70,17 @@ Sixteen levels won half or less in this review. Each got one more move and won 5
 Try these on a phone first. They had the lowest win rates in the review:
 
 6,029 · 6,979 · 4,029 · 5,479 · 6,179 · 7,519 · 7,729 · 8,052 · 5,929 · 6,279 · 6,829 · 7,529 · 7,979 · 3,179 · 3,279 · 3,679 · 3,729 · 4,269 · 4,379 · 5,729
+
+## Varied goals, 9,001–10,000
+
+More than half of the levels above asked for one color plus a board of obstacles. From 9,001 that is 22%. The others use goals from earlier levels: orders for two or three colors, the four mail rules, and terrain or parcels without obstacles on top. `dist/fun-file.mjs` applies them to the planned page and `dist/fun-budgets.mjs` holds the deals. A thousand is listed there only when all of it is ready, and older boards in play finish as they were.
+
+`fun-levels.mjs` measures, plans, tunes, checks and judges. Besides win rate and moves left it counts droughts (five turns without progress), turns with a single good move, big moments (a pair of powers, three powers at once or a chain of five), near misses and comebacks.
+
+```sh
+TUNE_DIR=~/fun node fun-levels.mjs measure 8001 9000   # then plan, tune, check, write, judge, report
+ALL=1 node fun-test.mjs
+```
 
 ## How tuning works
 

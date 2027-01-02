@@ -1,11 +1,11 @@
 // Cut-paper scenery for the Mail Room’s pop-ups: five painted rooms, eight
 // hinged covers and the clerk. Flat facets, no gradients or document ids.
-const path=(fill,d)=>'<path fill="'+fill+'" d="M'+d+'Z"/>';
-const dot=(x,y,r,fill)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+fill+'"/>';
-const box=(x,y,w,h,fill,r=0)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+fill+'"'+(r?' rx="'+r+'"':'')+'/>';
-const line=(stroke,w,d)=>'<path fill="none" stroke="'+stroke+'" stroke-width="'+w+'" stroke-linejoin="round" d="M'+d+'"/>';
-const put=(x,y,body,turn=0,size=1)=>'<g transform="translate('+x+' '+y+') rotate('+turn+') scale('+size+')">'+body+'</g>';
-const repeat=(n,fn)=>Array.from({length:n},(_,j)=>fn(j)).join('');
+export const path=(fill,d)=>'<path fill="'+fill+'" d="M'+d+'Z"/>';
+export const dot=(x,y,r,fill)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+fill+'"/>';
+export const box=(x,y,w,h,fill,r=0)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+fill+'"'+(r?' rx="'+r+'"':'')+'/>';
+export const line=(stroke,w,d)=>'<path fill="none" stroke="'+stroke+'" stroke-width="'+w+'" stroke-linejoin="round" d="M'+d+'"/>';
+export const put=(x,y,body,turn=0,size=1)=>'<g transform="translate('+x+' '+y+') rotate('+turn+') scale('+size+')">'+body+'</g>';
+export const repeat=(n,fn)=>Array.from({length:n},(_,j)=>fn(j)).join('');
 const gold='#f2ae32',light='#ffdf72',ivory='#fff1c6',cream='#f7e2b0',red='#c42027',brick='#8c1320',teal='#1f6a62',pine='#12433f',plum='#3a2145';
 
 const letter=(seal=red)=>box(-11,-7,22,14,cream,1)+path('#e0bd80','-11 -7 11 -7 0 3')+path(ivory,'-9 -7 9 -7 0 1')+dot(0,2,2.6,seal);

@@ -11,7 +11,6 @@ body{overflow-x:hidden}
 .navigation{width:min(94vw,710px);gap:5px;margin:20px auto 0}
 .navigation button{position:relative;gap:0;min-height:55px;padding:1px 2px 5px}
 .navigation button .folio-icon{font-size:36px;filter:drop-shadow(0 2px 1px #2a130a55)}
-.has-gift:after{content:'';position:absolute;top:7%;right:20%;width:11px;height:11px;background:#f74339;box-shadow:0 1px 2px #160f0d88;border:2px solid #ffe192;border-radius:100%}
 .chapter-title{display:flex;align-items:center;gap:26px;justify-content:center;text-align:center;margin:clamp(14px,3vh,30px) auto 18px}
 .chapter-title small{font-size:11px;text-transform:uppercase;font-weight:900;color:var(--accent);letter-spacing:2.6px}
 .chapter-title h1{margin:2px 0 0;font:900 clamp(30px,3.8vw,46px)/1 var(--title-font);letter-spacing:-1.5px;text-wrap:balance}

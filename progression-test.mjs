@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {makeLevel,move,suggest,CAMPAIGN_LENGTH,BOSSES} from './dist/engine.mjs';
 import {
-  init,today,tasks,dayIndex,claim,medals,recordMove,finishBoard,starsFor,
+  init,today,dayIndex,medals,recordMove,finishBoard,starsFor,
   totalStars,chaptersDone,BADGES,CHAPTERS,GIFTS,MOVES
 } from './dist/progress.mjs';
 import {REGIONS,VOLUMES,bossFor} from './dist/office.mjs';
@@ -14,7 +14,7 @@ import {prepareExtras} from './dist/overtime.mjs';
 import {prepBenefits} from './dist/benefits.mjs';
 import {prepSchedule} from './dist/schedule.mjs';
 import {prepPath} from './dist/stops.mjs';
-import {dailyView,journal,pageLine,picture,storyPage,worldStyle} from './dist/book.mjs';
+import {journal,pageLine,picture,storyPage,worldStyle} from './dist/book.mjs';
 
 const DAY=21000;
 const fresh=(overrides={})=>init({
@@ -91,81 +91,43 @@ test('local dates, shared daily seeds and once-only errands survive rollover and
     assert.equal(dayIndex(late),dayIndex(date));
     assert.equal(dayIndex(new Date(+late+1)),dayIndex(date)+1);
   }
-  // Anyone who has met every rule shares one case. daily-fit-test.mjs covers the rest.
+  // Everybody shares one file. today-file-test.mjs covers the rest.
   const s=fresh({highest:1000}),other=fresh({highest:2400,companions:{0:1,5:1},equipped:5});
-  const seeds=new Set(),keys=new Set();
+  const seeds=new Set();
   for(let index=DAY;index<DAY+35;index++){
     const d=today(s,index);
     assert.equal(d.board,today(other,index).board);
     assert.ok(d.board>3&&d.board<=CAMPAIGN_LENGTH);seeds.add(d.board);
     assert.strictEqual(today(s,index),d);
     assert.deepEqual(d.claimed,[]);assert.equal(d.wins,0);
-    assert.equal(claim(s,'invalid',index),0);
-    const wallet=s.coins;
-    for(const [key,,goal,reward] of tasks(d)){
-      keys.add(key);d[key]=goal-1;
-      assert.equal(claim(s,key,index),0);
-      d[key]++;
-      assert.equal(claim(s,key,index),reward);
-      assert.equal(claim(s,key,index),0);
-      assert.equal(claim(restore(s),key,index),0);
-    }
-    assert.equal(s.coins,wallet+85);
   }
-  assert.equal(seeds.size,35);assert.equal(keys.size,5);
+  assert.ok(seeds.size>=20);
 });
 
-test('daily wins, replays, streak cap and a skipped day leave the journey untouched',()=>{
+test('daily files and a skipped day leave the journey untouched',()=>{
   const s=fresh({streak:8,highest:9,stars:starsThrough(8)});
   start(s,9);s.mode='challenge';
   const journey=structuredClone(s.journey),oldStars={...s.stars},inventory={...s.boosts};
   for(const offset of [0,1,2,3,4,5,7]){
-    const index=DAY+offset,d=today(s,index),run=offset===7?1:offset+1;
+    const index=DAY+offset,d=today(s,index);
     const b=start(s,d.board,index);
     assert.equal(b.initialMoves,makeLevel(d.board,d.variant).moves);
     solve(s,index);
     const won=finishOnce(s,index);
     assert.equal(won.charge,0);assert.ok(won.personalBest);assert.ok(d.won);
-    assert.equal(d.best,won.score);assert.equal(s.days.run,run);
-    assert.equal(won.reward,70+10*Math.min(5,run));
+    assert.equal(d.best,won.score);assert.equal(won.reward,80);
     if(!offset){
-      const retry=start(s,d.board,index);
-      assert.deepEqual(retry,b);
+      assert.deepEqual(start(s,d.board,index),b);
       solve(s,index);
       const replay=finishOnce(s,index);
       assert.equal(replay.reward,0);assert.equal(replay.personalBest,false);
       assert.equal(s.stats.dailies,1);assert.equal(d.attempts,2);
     }
   }
-  assert.equal(s.days.best,6);assert.equal(s.stats.dailies,7);
+  assert.equal(s.stats.dailies,7);
   assert.deepEqual(s.journey,journey);assert.deepEqual(s.stars,oldStars);
   assert.deepEqual(s.companions,{0:1});assert.deepEqual(s.boosts,inventory);
   assert.equal(s.highest,9);assert.equal(s.streak,8);assert.deepEqual(s.bests,{});
-});
-
-test('expired shared puzzle cannot advance the next edition or its errands',()=>{
-  const s=fresh({mode:'challenge'});
-  start(s,today(s,DAY).board,DAY);
-  const tomorrow=structuredClone(today(s,DAY+1));
-  solve(s,DAY+1);
-  assert.equal(finishOnce(s,DAY+1).reward,0);
-  assert.deepEqual(s.day,tomorrow);assert.equal(s.stats.dailies,0);
-});
-
-test('daily view changes its action based on puzzle date, progress and reward',()=>{
-  const s=fresh({mode:'challenge'});
-  assert.match(dailyView(s),/Play daily puzzle/);
-  const d=today(s);
-  start(s,d.board,d.id);
-  assert.match(dailyView(s),/Continue daily/);
-  s.challenge.day--;
-  assert.doesNotMatch(dailyView(s),/Continue daily/);
-  s.challenge.day=d.id;
-  solve(s,d.id);finishOnce(s,d.id);
-  assert.match(dailyView(s),/Beat your score/);
-  assert.ok(dailyView(s).includes(d.best.toLocaleString()));
-  d.pieces=75;claim(s,'pieces');
-  assert.match(dailyView(s),/Claimed/);
 });
 
 test('practice grants no progress and only journey losses reset the win streak',()=>{
@@ -262,13 +224,12 @@ test('freeing a pod does not craft a special',()=>{
   assert.ok(s.journey.tiles[i]?.cargo);
   assert.equal(s.stats.made,0);assert.equal(s.day.made,0);
 });
-test('a prior-day cascade does not complete a new errand on a resumed board',()=>{
+test('a prior-day cascade does not count for a new day on a resumed board',()=>{
   const s=fresh(),b=start(s,1,DAY-1);
   b.combo=7;s.stats.bestChain=7;today(s,DAY-1).combo=7;
   const r=play(s,b.opening.a,b.opening.b,DAY);
   assert.equal(s.stats.bestChain,7);
   assert.equal(s.day.combo,Math.max(...cleared(r.frames).map(f=>f.chain)));
-  assert.equal(claim(s,'combo',DAY),0);
 });
 
 test('chapter maps lock future stops, mark the active board and label rotating guardians',()=>{
@@ -279,9 +240,9 @@ test('chapter maps lock future stops, mark the active board and label rotating g
   assert.match(map(s,1),/Level 11 opens when you beat level 10\./);
   assert.ok(stops(map(s,1)).every(x=>x.includes('map-locked')));
   assert.equal(new Set(CHAPTERS.map((_,i)=>worldStyle(i))).size,6);
-  assert.equal(CHAPTERS.length,300);assert.equal(REGIONS.length,300);
-  assert.equal(new Set(REGIONS.map(r=>r.name)).size,300);
-  assert.equal(new Set(VOLUMES).size,60);
+  assert.equal(CHAPTERS.length,CAMPAIGN_LENGTH/10);assert.equal(REGIONS.length,CAMPAIGN_LENGTH/10);
+  assert.equal(new Set(REGIONS.map(r=>r.name)).size,CAMPAIGN_LENGTH/10);
+  assert.equal(new Set(VOLUMES).size,CAMPAIGN_LENGTH/50);
   for(let page=0;page<=CHAPTERS.length;page++){
     const level=(page+1)*10;
     s.highest=level;s.stars=starsThrough(level-1);
@@ -298,7 +259,7 @@ test('chapter maps lock future stops, mark the active board and label rotating g
       const boss=bossFor(makeLevel(level));
       assert.equal(CHAPTERS[page].face,'“'+boss.intro+'”');
       assert.equal(CHAPTERS[page].end,boss.defeat);
-      if(level===CAMPAIGN_LENGTH)assert.match(html,/>3,?000</);
+      if(level===CAMPAIGN_LENGTH)assert.match(html,new RegExp('>'+CAMPAIGN_LENGTH/1000+',?000<'));
     }
   }
 });
@@ -323,20 +284,20 @@ test('story panels, restoration scenes and supply milestones reveal at the right
   }
   assert.deepEqual(s.boosts,{cut:6,cross:4,prism:4});
   assert.deepEqual(s.milestones,{'0-3':true,'0-6':true,'0-10':true});
-  assert.match(journal(s,false),/1 of 300[\s\S]*10 levels won, 30 stars/);
+  assert.match(journal(s,false),new RegExp('1 of '+CHAPTERS.length+'[\\s\\S]*10 levels won, 30 stars'));
   assert.doesNotMatch(picture(s,{level:10,first:false}),/inking|inked/);
 });
 
 test('play across all four finales, all milestones in chapter 100 and the first endless boss',()=>{
   const s=fresh({highest:300,stars:starsThrough(299),streak:9,companions:{0:1,1:1,2:1,3:1,4:1,5:1}});
   medals(s);
-  for(const level of [300,301,310,340,600,900,991,992,993,994,995,996,997,998,999,1000,1001,1010,1251,1501,1751,2000,2001,2251,2501,2751,3000,3001,3010]){
+  for(const level of [300,301,310,340,600,900,991,992,993,994,995,996,997,998,999,1000,1001,1010,1251,1501,1751,2000,2001,2251,2501,2751,3000,3001,3010,...(CAMPAIGN_LENGTH>3010?[CAMPAIGN_LENGTH,CAMPAIGN_LENGTH+10]:[])]){
     // Simulate prior clears on the way to each checkpoint. Always play the
     // checkpoint itself against its actual seed, using normal moves.
     if(level>s.highest){s.highest=level;s.stars={...starsThrough(level-1),...s.stars}}
     const opening=start(s,level),page=Math.floor((level-1)/10);
     const recruits={...s.companions},prisms=s.boosts.prism;
-    assert.equal(!!opening.finale,[300,1000,2000,CAMPAIGN_LENGTH].includes(level));
+    assert.equal(!!opening.finale,[300,1000,2000,3000,CAMPAIGN_LENGTH].includes(level));
     solve(s);const b=finishOnce(s);
     assert.equal(s.highest,level+1);assert.equal(s.stars[level],starsFor(b));
     assert.ok(b.first&&b.personalBest);assert.equal(s.bests[level],b.score);

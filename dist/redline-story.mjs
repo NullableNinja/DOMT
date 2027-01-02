@@ -1,8 +1,10 @@
+import {pinsWon} from './pins.mjs';
 // Redline’s story. Lines alternate speakers, Redline first, split by a bar.
 // Nothing here touches boards, rewards or moves.
 // His file on Pip, the carrot, Rule 12, the crooked ear and the red pencil all
 // pay off later. Read the recaps in order before changing one.
-export const ACTS=['The correction officer','The independent inspector','A day at the park','The letter','Races','Weekends'];
+import {pressReviews} from './press-redline.mjs';
+export const ACTS=['The correction officer','The independent inspector','A day at the park','The letter','The column','Races','Weekends'];
 
 // [level, before, after a win, after a loss, story so far]
 const REVIEWS=[
@@ -410,10 +412,13 @@ const WEEKENDS=[
 const split=s=>s.split('|').map((text,i)=>({who:i%2?'pip':'redline',text}));
 const entry=(id,act,level,title,[before,after,lose,recap])=>({id,act,level,title,before:split(before),after:split(after),lose,recap});
 export const SCENES=[
- ...REVIEWS.map(([level,...rest],i)=>entry('b'+level,level<=300?0:level<=1000?1:level<=2000?2:3,level,'Review '+(i+1),rest)),
- ...RACES.map((rest,i)=>entry('r'+(i+1),4,5+i*50,'Race '+(i+1),rest)),
- ...WEEKENDS.map((rest,i)=>entry('w'+i,5,0,'Weekend '+(i+1),rest))
+ ...[...REVIEWS,...pressReviews].map(([level,...rest],i)=>entry('b'+level,level<=300?0:level<=1000?1:level<=2000?2:level<=3000?3:4,level,'Review '+(i+1),rest)),
+ ...RACES.map((rest,i)=>entry('r'+(i+1),5,5+i*50,'Race '+(i+1),rest)),
+ ...WEEKENDS.map((rest,i)=>entry('w'+i,6,0,'Weekend '+(i+1),rest))
 ];
+// Redline leaves portrait 1 after level 55, portrait 2 after 105, and so on.
+export const portraitAt=i=>i*50+5;
+export const REVIEW_LEVELS=REVIEWS.map(r=>r[0]);
 const byId=new Map(SCENES.map(s=>[s.id,s]));
 export const sceneById=id=>byId.get(id);
 // The scene that belongs to a board, if any. Trials, dailies and demos have none.
@@ -478,22 +483,30 @@ export function sceneCard({scene,level,title,art,rules='',facts='',recap='',go,r
   '<div class="dk-sheet"><h2>'+title+'</h2>'+(recap?'<p class="dk-tip rs-recap"><b>Last time</b> '+recap+'</p>':'')+rules+facts+'</div>'+
   '<div class="rs-actions"><button class="dk-plain" data-action="start-board">Skip</button><button class="dk-go rs-next" data-go="'+go+'" aria-describedby="rs-said">Next</button></div></div>';
 }
+// A scene with no board behind it: everything they said, before and after. It comes with a portrait or a pin.
+export function talkCard(scene,{art,key,set=''}){
+ const lines=[...scene.before,...scene.after];
+ return '<div class="dk-card boss rs-card" data-found="'+key+'"><span class="dk-tab">Redline drops by</span>'+
+  '<section class="rs-stage" data-all data-speaker="'+lines[0].who+'" data-scene="'+scene.id+'" aria-label="Redline and Pip talking"><div class="rs-lines" aria-hidden="true">'+lines.map((line,i)=>bubble(line,i,!i)).join('')+'</div>'+
+  '<div class="rs-cast" aria-hidden="true">'+actor('pip',art.pip)+actor('redline',art.redline)+'</div><div class="sr-only" role="status" id="rs-said">'+words(lines[0])+'</div></section>'+
+  '<div class="rs-actions"><button class="dk-plain" data-action="found-done" data-id="'+set+'">Skip</button><button class="dk-go rs-next" data-go="'+(set?'Collect it':'Keep it')+'" data-then="found-done" data-id="'+set+'" aria-describedby="rs-said">Next</button></div></div>';
+}
 export function playScene(root){
  const stage=root.querySelector('.rs-stage'),next=root.querySelector('.rs-next');
  if(!stage||!next)return;
- const scene=byId.get(stage.dataset.scene),lines=[...stage.querySelectorAll('.rs-bubble')];
+ const scene=byId.get(stage.dataset.scene),lines=[...stage.querySelectorAll('.rs-bubble')],said='all' in stage.dataset?[...scene.before,...scene.after]:scene.before;
  let i=0;
- faceRedline(stage,scene.before[0],scene);
+ faceRedline(stage,said[0],scene);
  const advance=e=>{
   if(i>=lines.length-1)return;
   // The click that reveals the last line must not also start the board.
   e.stopPropagation();
   lines[i].classList.remove('on');lines[++i].classList.add('on');
-  stage.dataset.speaker=scene.before[i].who;faceRedline(stage,scene.before[i],scene);
-  stage.querySelector('[role=status]').innerHTML=words(scene.before[i]);
+  stage.dataset.speaker=said[i].who;faceRedline(stage,said[i],scene);
+  stage.querySelector('[role=status]').innerHTML=words(said[i]);
   if(i===lines.length-1){
    stage.querySelector('.rs-actor.redline').dataset.pose='windup';
-   next.textContent=next.dataset.go;next.dataset.action='start-board';
+   next.textContent=next.dataset.go;next.dataset.action=next.dataset.then||'start-board';
   }
  };
  stage.addEventListener('click',advance);next.addEventListener('click',advance);
@@ -503,12 +516,12 @@ export function playScene(root){
 export const epilogue=scene=>'<div class="rs-after">'+scene.after.map(line=>'<p class="rs-said '+line.who+'">'+words(line)+'</p>').join('')+'</div>';
 
 /* ---- Redline’s file, opened from the Stamps page ---- */
-const beaten=(save,x)=>x.id[0]==='b'?!!save.stars?.[x.level]:x.id[0]==='r'?(save.extras?.rivals?.[x.id.slice(1)]??0)>0:!!save.extras?.redline?.[x.id];
+const beaten=(save,x)=>x.id[0]==='b'?!!save.stars?.[x.level]:x.id[0]==='r'?(save.extras?.rivals?.[x.id.slice(1)]??0)>0||!!save.stars?.[portraitAt(+x.id.slice(1))]||!!save.extras?.redline?.[x.id]:!!save.extras?.redline?.[x.id]||pinsWon(save).has(+x.id.slice(1));
 export const fileEntries=save=>SCENES.filter(x=>beaten(save,x));
-export const storySoFar=save=>fileEntries(save).filter(x=>x.act<4).at(-1)?.recap||'';
+export const storySoFar=save=>fileEntries(save).filter(x=>x.act<5).at(-1)?.recap||'';
 export function redlineFile(save,creature){
- const open=fileEntries(save),last=open.filter(x=>x.act<4).at(-1);
- const line=x=>'<details class="rs-entry"><summary><b>'+x.title+'</b><small>'+(x.act<4?'Level '+x.level.toLocaleString('en-US'):x.recap)+'</small></summary>'+(x.act<4?'<p>'+x.recap+'</p>':'')+
+ const open=fileEntries(save),last=open.filter(x=>x.act<5).at(-1);
+ const line=x=>'<details class="rs-entry"><summary><b>'+x.title+'</b><small>'+(x.act<5?'Level '+x.level.toLocaleString('en-US'):x.recap)+'</small></summary>'+(x.act<5?'<p>'+x.recap+'</p>':'')+
   '<div class="rs-after">'+[...x.before,...x.after].map(l=>'<p class="rs-said '+l.who+'">'+words(l)+'</p>').join('')+'</div></details>';
  return '<h2>Redline’s file</h2><div class="rs-sofar">'+creature(24)+'<div><h3>The story so far</h3><p>'+(last?last.recap:'Nothing on him yet. He turns up at level 30 with a lot of tape.')+'</p></div></div>'+
   ACTS.map((name,act)=>{

@@ -1,5 +1,6 @@
 // Run with "node campaign-test.mjs". The player-facing hint heuristic chooses
 // each move. Replaying each route with animation frames catches RNG drift.
+// FIRST=3001 LAST=3250 plays only those, and leaves the whole-campaign checks out.
 import assert from 'node:assert/strict';
 import {
  CAMPAIGN_LENGTH,SHAPES,RECIPES,OBSTACLES,makeLevel,move,findMatches,
@@ -31,8 +32,9 @@ const assertSettled=(s)=>{
  if(s.status==='playing')assert.ok(legalMoves(s,1).length);
 };
 const shapes=new Set(),recipes=new Set(),goals=new Set(),hazards=new Set(),spent=[],left=[],fights=[];
-assert.equal(CAMPAIGN_LENGTH,3000);
-for(let level=1;level<=CAMPAIGN_LENGTH;level++){
+assert.ok([3000,4000].includes(CAMPAIGN_LENGTH));
+const from=+process.env.FIRST||1,to=+process.env.LAST||CAMPAIGN_LENGTH;
+for(let level=from;level<=to;level++){
  let s=makeLevel(level),plan=recipeForLevel(level);
  assert.equal(s.shape,plan.shape.id);
  assert.equal(s.recipe,plan.recipe.id);
@@ -92,6 +94,10 @@ for(let level=1;level<=CAMPAIGN_LENGTH;level++){
   fights.push(route.length);
  }
 }
+if(to-from+1<CAMPAIGN_LENGTH){
+ console.log('Cases '+from+'–'+to+' solved and replayed with '+Math.min(...left)+' to '+Math.max(...left)+' moves left.');
+ process.exit();
+}
 assert.equal(shapes.size,SHAPES.length);
 assert.equal(recipes.size,RECIPES.length);
 assert.deepEqual([...hazards].sort(),Object.keys(OBSTACLES).filter(k=>k!=="printer").sort());
@@ -108,7 +114,7 @@ const meanTime=entries=>entries.reduce((a,b)=>a+b,0)/entries.length;
 const startTime=meanTime(PACE.slice(0,50));
 assert.ok(meanTime(PACE.slice(950,1000))>=startTime+10,'The final volume should take at least ten seconds longer per case than training');
 assert.ok(meanTime(PACE.slice(600,1000))>meanTime(PACE.slice(300,600)),'Final eight volumes before Benefits should have a longer average than the second tour');
-console.log('Campaign 3000/3000 solved and replayed with no tools or companion bonuses.');
+console.log('Campaign '+CAMPAIGN_LENGTH+'/'+CAMPAIGN_LENGTH+' solved and replayed with no tools or companion bonuses.');
 console.log('Moves spent',Math.min(...spent),'to',Math.max(...spent),'with',Math.min(...left),'to',Math.max(...left),'left.');
 console.log('Average moves by region',averages.join(', '),'and guardian moves',fights.join(', '));
 console.log(shapes.size,'layouts,',recipes.size,'scenarios,',hazards.size,'obstacle types and three hundred two-phase fights verified.');

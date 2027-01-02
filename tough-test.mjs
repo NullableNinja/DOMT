@@ -25,7 +25,8 @@ const tuner=readFileSync('tune-levels.mjs','utf8').match(/export const role=(.*)
 const role=eval(tuner);
 for(let l=1001;l<=2000;l++)planned.set(l,{kind:role(l,false)});
 for(const r of rows('docs/third-thousand.csv'))planned.set(+r[0],{kind:r[1],win:100*r[3]});
-assert.equal(planned.size,3000);
+if(CAMPAIGN.length>3000)for(const r of rows('docs/fourth-thousand.csv'))planned.set(+r[0],{kind:r[1],win:100*r[4]});
+assert.equal(planned.size,CAMPAIGN.length);
 const count={peak:0,hard:0};
 for(const [l,{kind,win}] of planned){
  const want=l>40&&['peak','hard'].includes(kind)?kind:null;
@@ -37,9 +38,9 @@ for(const [l,{kind,win}] of planned){
 for(const l of [29,39])assert.ok(planned.get(l).win>=87&&!toughKind(l));
 // The second thousand's wave really is there: fasteners rest, ninth cases do not.
 for(let l=1009;l<=2000;l+=10)assert.ok(!CAMPAIGN[l-1].fastener);
-console.log('Tough files in 3,000 levels: '+count.peak+' peaks and '+count.hard+' hard files.');
+console.log('Tough files in '+planned.size+' levels: '+count.peak+' peaks and '+count.hard+' hard files.');
 // The long file is marked as soon as a page is tuned and never before.
-for(let l=3001;l<=3400;l++){const p=longPage(l);assert.equal(toughKind(l),p.tuned&&['peak','hard'].includes(p.part)?p.part:null)}
+for(let l=CAMPAIGN.length+1;l<=CAMPAIGN.length+400;l++){const p=longPage(l);assert.equal(toughKind(l),p.tuned&&['peak','hard'].includes(p.part)?p.part:null)}
 assert.equal(toughKind(10001),null);assert.equal(toughKind(undefined),null);assert.equal(toughStamp(50),'');assert.equal(toughTag(50),'');
 assert.match(toughStamp(49),/Tough file.*First win \+15 coins/);assert.doesNotMatch(toughStamp(49,true),/coins/);
 
