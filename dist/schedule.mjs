@@ -26,6 +26,8 @@ export const SCHEDULE=[
  // One small board a day. It opened at 45 once: whoever had it by then keeps it, see prepSchedule().
  ['file',128,'Today’s File'],
  ['mail',136,'Night Mail'],
+ // Every game is written down from the first one on. From here the results and My things have a way to see it.
+ ['watch',142,'Your last games'],
  // Always with its card, however far along the player already is.
  ['pets',154,'Pets'],
  // The heart and the page it fills. Never written to the save, like every quiet start.
@@ -36,8 +38,9 @@ export const RETIRED=['daily','races','events','shifts','games'];
 // These explain themselves, so they open at their level without a card of their own.
 // Shuffle is a labelled button. The punch clock says "Punch in" and explains itself when tapped, and today's goals are
 // three ticks on it. Payday and the bonus stage, which wins a stamp, are stops on the path. Gold seals and Today's File say what they are.
+// Watching a game again is one more line on a result.
 // Bring along has a small paper label on its button the first time.
-export const QUIET_START=['shuffle','payday','hq','card','stamps','goals','file','bring','maker','seals','scrapbook'];
+export const QUIET_START=['shuffle','payday','hq','card','stamps','goals','file','bring','maker','seals','watch','scrapbook'];
 const FILE_ONCE=45;
 const BY_ID=Object.fromEntries(SCHEDULE.map(f=>[f.id,f]));
 // Levels between two introductions, even when one had to wait.
@@ -47,8 +50,8 @@ export const calmLevel=n=>![0,1,5].includes(n%10);
 
 // The save marker is {open:{feature:level introduced}}. Zero means the player had it before the schedule.
 // A save without one follows the old rules: Shuffle from level 3 and the rest of the office from level 4.
-// Pets always come with their card. The scrapbook's name would make an older version refuse the whole backup.
-const UNWRITTEN=['pets','scrapbook','maker'];
+// Pets always come with their card. The names of the scrapbook, the drafting table and the last games would make an older version refuse the whole backup.
+const UNWRITTEN=['pets','scrapbook','maker','watch'];
 export function prepSchedule(s){
  if(s.schedule===undefined||!validSchedule(s))s.schedule={open:Object.fromEntries(SCHEDULE.filter(f=>!UNWRITTEN.includes(f.id)&&s.highest>=(f.id==='shuffle'?3:4)).map(f=>[f.id,0]))};
  const open=s.schedule.open;
@@ -115,7 +118,7 @@ const ACTIONS={
  tools:'shop buy window ware tower',staff:'companions coworker equip',payday:'paydays payday try-payday',gold:'collection set item claim-set',streak:'streak',
  hq:'hq things pictures inspect-room find studio ft-world ft-goto ft-floors ft-fit',stamps:'album volume stamp pin stamp-practice',
  mail:'mail mail-demo letter stamp-letter prints sample-prints print-view',file:'start-daily',
- card:'event-card punch',maker:'maker',pets:'pets pet',scrapbook:'scrapbook'
+ card:'event-card punch',maker:'maker',pets:'pets pet',watch:'games',scrapbook:'scrapbook'
 };
 const OWNER=Object.fromEntries(Object.entries(ACTIONS).flatMap(([id,list])=>list.split(' ').map(a=>[a,id])));
 export const VIEWS={shredder:'shredder',gold:'gold',expeditions:'trips',wardrobe:'trips',profile:'trips'};

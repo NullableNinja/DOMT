@@ -486,6 +486,18 @@ html[data-theme] #toast.on-desk{box-shadow:0 3px 0 #cdb787,0 0 0 var(--ink-w) va
 #app button.td-row:active{box-shadow:0 1px 0 var(--edge),0 0 0 var(--ink-w) var(--ink-line),0 1px 0 var(--ink-w) var(--ink-line)}
 #app .td-row.hot{box-shadow:0 4px 0 var(--sund),0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line),0 10px 16px #0e071340}
 #app .td-row.later{box-shadow:0 3px 0 var(--edge),0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line)}
+#app .wt .wt-how{box-shadow:0 3px 0 var(--edge),0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line)}
+.wt-tip{box-shadow:0 0 0 3px var(--sun),0 6px 0 var(--edge),0 0 0 calc(var(--ink-w) + 3px) var(--ink-line),0 6px 0 var(--ink-w) var(--ink-line),0 16px 30px #0e0713b3}
+#app .wt .wt-demo{box-shadow:0 3px 0 var(--redd),0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line)}
+#app .wt .wt-try{box-shadow:0 3px 0 var(--edge),0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line)}
+#app .wt .wt-go{box-shadow:0 3px 0 var(--redd),0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line)}
+.wt-range::-webkit-slider-thumb{box-shadow:0 0 0 3px var(--dye),0 3px 6px #0009}
+.wt-range::-moz-range-thumb{box-shadow:0 0 0 3px var(--dye),0 3px 6px #0009}
+#app .wt .wt-play{box-shadow:0 4px 0 var(--redd),0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line)}
+.wt-speed,.wt-next{box-shadow:0 3px 0 var(--keyd),0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line),inset 0 0 0 2px var(--keyline)}
+#app .wt .wt-next.lit{box-shadow:0 3px 0 var(--sund),0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line)}
+#modal .wt-pic{box-shadow:none}
+.wt-boss>i{box-shadow:0 0 0 2px #fff8ea}
 #modal .rival-dialog>.primary:last-child{box-shadow:0 5px 0 var(--redd),0 0 0 var(--ink-w) var(--ink-line),0 5px 0 var(--ink-w) var(--ink-line),0 0 0 12px var(--sheet)}
 #modal .pp-card{box-shadow:0 4px 0 var(--edge),0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line)}
 #modal .pp-card:active{box-shadow:0 1px 0 var(--edge),0 0 0 var(--ink-w) var(--ink-line),0 1px 0 var(--ink-w) var(--ink-line)}

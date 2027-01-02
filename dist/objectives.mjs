@@ -19,6 +19,8 @@ safe Safes safe|cabinet Cabinets cabinet|copier Copiers copier|shredder Shredder
 spotlight Desk_lamps desk_lamp|carbon Carbon_sheets carbon_sheet|paperwork Paperwork stack_of_paperwork|blackout Redactions redaction|lanyard Badges badge|clock Time_clocks time_clock|magnet Magnets magnet|contract Contracts contract
 overtime Overtime overtime_slip|docket Dockets docket|audit Audit_notices audit_notice|receipt Receipts receipt`.split(/[|\n]/).map(x=>{const [id,...w]=x.split(' ');return [id,w.map(y=>y.replaceAll('_',' '))]}));
 const many=(n,one)=>{const [head,...rest]=one.split(/ (?=of )/),h=n===1?head:/(s|x|ch|sh)$/.test(head)?head+'es':head+'s';return n+' '+[h,...rest].join(' ')};
+// So many of one blocker, in words: 'three crates' is left to whoever asks.
+export const manyOf=(type,n)=>KINDS[type]?many(n,KINDS[type][1]):n+' '+(n===1?'blocker':'blockers');
 const goalKinds=s=>[...new Set(s.obstacles.filter(o=>o?.goal).map(o=>o.type))];
 // The one kind this board asks for, or undefined. Blockers vanish as they are cleared, so a board that
 // is already under way is compared with how its level starts.

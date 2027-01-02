@@ -70,6 +70,7 @@ import {overWords,overSlip,firstWords,firstSlip} from './race-ui.mjs';
 import {showCoins,flyCoin,endCoins,coinsFly,keepGlint,createFountain,fountainOf,shareOut} from './coin-show.mjs';
 import {warmCoins} from './coin-face.mjs';
 import {createPayoff,countUp,flyGifts} from './payoff.mjs';
+import {createDoor} from './watch-door.mjs';
 import {notesOf} from './payoff-sounds.mjs';
 import {sparePay} from './spare-coins.mjs';
 import {fallOf,bossFall} from './boss-fall.mjs';
@@ -404,7 +405,7 @@ async function doShuffle(){
  const result=shuffleBoard(state());closeModal();
  if(!result.valid){toast('No safe shuffle yet. Try after a move.');return}
  busy=true;clearTimeout(idleTimer);selected=booster=down=null;hints=[];
- const s=result.state;save[save.mode]=s;if(save.mode!=='trial')save.seen.shuffle=true;
+ const s=result.state;replays.note(save.mode,state(),s,{k:'shuffle'});save[save.mode]=s;if(save.mode!=='trial')save.seen.shuffle=true;
  persist();down=null;renderBoard(s);updateBoost();sound('shuffle');buzz([20,35,24]);
  try{
   if(bossMotion()&&typeof Element.prototype.animate==='function'){
@@ -702,9 +703,9 @@ const toasts=createToasts({show:msg=>{$('toast').textContent=msg;const mine=++se
 const payGuard=createGuard();
 let fromSpot=false;
 const onLevel=()=>save.mode==='journey'&&state()?.status==='playing',later=createLater({
- stays:()=>$('modal').hidden&&!booster&&(tab!=='play'||onLevel()),
+ stays:()=>tab!=='watch'&&$('modal').hidden&&!booster&&(tab!=='play'||onLevel()),
  // The slip about the last levels, today's stamp and a freshly fitted spot each have the screen to themselves first.
- free:()=>!busy&&!fromSpot&&!corner.resting&&$('modal').hidden&&!toasts.up&&!document.querySelector('.hm-recap,.pc.punching,.pc-say,.ft-shower')&&(tab!=='play'||onLevel()&&state().turn>0&&!booster&&!down&&!document.querySelector('#boardShell .pl,.dk .mk-note,.dk-call,.fo-tip')&&state().level+':'+state().turn),
+ free:()=>tab!=='watch'&&!busy&&!fromSpot&&!corner.resting&&$('modal').hidden&&!toasts.up&&!document.querySelector('.hm-recap,.pc.punching,.pc-say,.ft-shower')&&(tab!=='play'||onLevel()&&state().turn>0&&!booster&&!down&&!document.querySelector('#boardShell .pl,.dk .mk-note,.dk-call,.fo-tip')&&state().level+':'+state().turn),
  show:x=>x.kind==='race'&&overSlip(x)||x.kind==='times'&&firstSlip(x)||(x.kind==='stamp'&&tab==='map'&&document.querySelector('.pc')?null:['note','stamp','race','times'].includes(x.kind)?(x.text??=x.kind==='race'?overWords(x):firstWords(x),toasts.now(x.text),{el:{remove:()=>toasts.drop()},ms:toasts.lasts(x.text)}):x.kind==='pack'?cards.slip():x.kind==='goals'?goalSlip(x.list,{sound,buzz,motion:bossMotion(),paid:toPurse}):x.kind==='rank'?(sound('goal'),buzz([14,32,20]),rankMoment(save,x,{moving:bossMotion()})):(sound('unfold'),gemMoment(x.n,{moving:bossMotion()})))});
 const toast=msg=>toasts.toast(msg);keepSeated($('toast'));
 // The full boss figure where its art is ready, otherwise the staff portrait.
@@ -956,6 +957,17 @@ initialize();
 watchFit($('modal'),()=>fitWin($('modal')));
 const cocoa=createCocoa({save:()=>save,state:()=>state(),persist:()=>persist(),modal:(...x)=>modal(...x),close:()=>closeModal(),refresh:()=>{if(tab==='map')render()},
  sound:x=>sound(x),buzz:x=>buzz(x),toast:x=>toast(x),playing:()=>tab==='play'&&$('modal').hidden});
+// Watch it again: every game is written down, see watch-door.mjs. This is what the player page draws with.
+const replays=createDoor({save:()=>save,board:(s,f=null)=>renderBoard(s,f),hud:s=>renderHUD(s),swap:(a,b)=>animateSwap(a,b),sound:x=>sound(x),motion:()=>bossMotion(),
+ match:(f,was)=>music.match(f,was),frame:(f,was)=>playFrame(f,$('board'),$('boardShell'),gem,bossMotion(),was,null),
+ powers:f=>playPowers(f.powerFX,$('board'),$('boardShell'),gem,bossMotion(),impactPlan(f,f.state.n)),
+ room:s=>worldStyle(regionNum(s.level)-1),pip:()=>dressedPip(save,creature),goalArt:(s,x)=>goalArt(s,x),modal:(...x)=>modal(...x),say:x=>toast(x),
+ title:s=>s.payday?paydayInfo(s.payday).name:s.bonus?bonusInfo(s.bonus).name:isFile(s,s.day)?fileName(s.day):'Case of the Day',
+ nameOf:x=>x.mode==='bonus'?'Bonus stage':x.mode==='payday'?'Payday':x.mode==='challenge'?'Today’s File':'Level '+comma(x.level),
+ where:()=>tab,busy:()=>busy,go:x=>navigate(x),redraw:()=>render(),fromGame:()=>save.mode==='trial'&&!!state()?.fromGame,
+ result(){tab='play';closeModal();render();showResult()},
+ // Straight to the board: whoever comes from the middle of a game knows what it asks for.
+ practice(b){save.trial=b;save.mode='trial';clearBoss();clearStamp();selected=booster=down=null;hints=[];tab='play';closeModal();persist();render();toast('Practice. Your own game stays as it was.')}},VERSION);
 // Bring along: power-ups of the player's own, before the first move. See bring.mjs.
 const corner=createCorner({time:createPlaytime(),modal:(...x)=>modal(...x),close:()=>closeModal(),pip:()=>dressedPip(save,creature),home:()=>headHome(),reset:()=>askReset(),grown:()=>age.ageGroup()==='grown'});
 const bring=createBring({save:()=>save,state:()=>state(),persist:()=>persist(),start:()=>state().introduced?closeModal():startBoard(),retry:()=>begin(state().level,save.mode,state().variant),
@@ -1067,9 +1079,10 @@ function render(){
  if(!$('main'))return;
  clearBoss();owed=0;payoff.settle();
  clearTimeout(idleTimer);setAppearance();syncMusic();
- document.body.dataset.page=tab==='things'?'hq':tab;
+ document.body.dataset.page=tab==='things'?'hq':tab==='watch'?'play':tab;
+ if(tab!=='watch')replays.left();
  if(tab!=='map')mapNow()?.stop();
- document.body.classList.toggle('sh',!['map','play','daily','hq','companions','benefits','things','draft'].includes(tab));
+ document.body.classList.toggle('sh',!['map','play','watch','daily','hq','companions','benefits','things','draft'].includes(tab));
  if(tab!=='map'){
   const home=document.querySelector('.brand');
   home.dataset.action='map';home.setAttribute('aria-label','Dept. of Matching Things home');
@@ -1090,7 +1103,9 @@ function render(){
  case 'today':$('main').innerHTML=todayPage(save,creature);later.told('goals');later.told('stamp');break;
  case 'issues':$('main').innerHTML=backPage(save,creature);break;
  case 'game':renderGame();break;
- case 'things':$('main').innerHTML=thingsPage(save,creature);break;
+ case 'things':$('main').innerHTML=thingsPage(save,creature,replays.shelf(save));break;
+ case 'games':$('main').innerHTML=replays.page(tab);break;
+ case 'watch':$('main').innerHTML=replays.page(tab);replays.mount();break;
  case 'showtime':$('main').innerHTML=theaterSample(theaterId,creature);break;
  case 'mail':$('main').innerHTML=mailPage(save,mailDemo);break;
  case 'prints':$('main').innerHTML=printsPage(save,creature,printSet,printDemo);break;
@@ -1915,6 +1930,7 @@ async function attempt(a,b,tool=null){
  const all=[...res.frames,...(show?.frames||[])];
  collectCoins(next,all);if(collectItems(save,s.tiles,next,all).length)giveKeepsakes(save);
  if(show){next.spare={moves:show.moves,bonus:show.bonus};next.score=show.score}
+ replays.note(save.mode,s,next,skill?{k:'skill',a}:tool?{k:'tool',id:tool,a}:book?{k:'fold',id:book,a,b}:{k:'swap',a,b});
  save[save.mode]=next;
  if(!next.testId&&stats?.move(save.mode,save.mode==='challenge'?'d'+next.day:next.level,s,next,{left:ownMoves(next),stars:next.status==='won'?starsFor(next):0}))sendTotals();
  if(next.status==='won'&&save.mode!=='trial')charmFound=countWin(save);
@@ -2239,9 +2255,9 @@ function showResult(){
   modal(lossSheet({title:'Out of moves'+(campaign||replay?toughStamp(s.level,true):''),left:describeGoals(s).filter(g=>remaining(g)>0).map(g=>({art:goalArt(s,g),n:remaining(g),label:g.kind==='boss'?'HP':counted(g.label,remaining(g))})),mate:sceneOf(s)?bossFigure(24,'smug','portrait'):taunt?bossFigure(bossFor(s).sprite,taunt.mood,'portrait'):glum,
    line:lossWords(save,s,loseLine(sceneOf(s),save.benefits?.help?.level===s.level?save.benefits.help.losses:1)||taunt?.line),streak:streakNote(save,s),notes:caseLine(save,s,'short'),offers:help.front,gift:gift?{text:gift,art:dressedPip(save,creature)}:null,
    more:trial?{label:'Keep going: +5 moves · Free'}:day||help.price===null?null:{label:(help.again?'':'Keep going: ')+'+5 moves · '+help.price+'&nbsp;coins',again:help.again},map,
-   aside:trial||day?null:help.later?{label:'More help',action:'more-help'}:bring.row(s)?{label:'Bring along',action:'bring'}:null}),false,'dk-dialog sheet');
+   aside:trial||day?null:help.later?{label:'More help',action:'more-help'}:bring.row(s)?{label:'Bring along',action:'bring'}:null,again:replays.button(save.mode,s)}),false,'dk-dialog sheet');
   // The boss has the word after a lost boss level. Otherwise the coworker looks over the edge of the sheet.
-  if(!taunt&&!sceneOf(s))queueMicrotask(()=>stageLoss($('modal'),{art:glum,fresh:sad,moving:bossMotion()}));
+  if(!taunt&&!sceneOf(s))queueMicrotask(()=>stageLoss($('modal'),{art:glum,fresh:sad,moving:bossMotion()}));replays.ahead(save.mode,s);
   return;
  }
  if(campaign&&s.boss!==null){
@@ -2250,7 +2266,7 @@ function showResult(){
    story:s.first?'':tale.line,score:'<div class="sc-beside">'+(s.first?winRow(save):scoreSlip(s))+'</div>',loot:tale.loot,
    // The world's own page comes next, and Payday starts from there. Nothing here needs choosing.
    payday:null,stamp:null,
-   main:{action:'next',label:worldDue(save)>=0?'See the picture':stopName(nextStop(save))},map:{action:'map',label:'Map'},room:worldStyle(page),after:sceneOf(s)?epilogue(sceneOf(s)):''}),false,'dk-dialog full');cocoa.result($('modal'),s);if(calm(save,s))oneRow($('modal'));roomOnWin($('modal'));
+   main:{action:'next',label:worldDue(save)>=0?'See the picture':stopName(nextStop(save))},map:{action:'map',label:'Map'},room:worldStyle(page),after:sceneOf(s)?epilogue(sceneOf(s)):''}),false,'dk-dialog full');cocoa.result($('modal'),s);if(calm(save,s))oneRow($('modal'));roomOnWin($('modal'));replays.picture($('modal'),save.mode,s);
   return;
  }
  // A side stage that comes next can be passed by right here.
@@ -2259,6 +2275,7 @@ function showResult(){
  modal(winSheet({title:trial?'Practice, filed.':day?'Hot off the press!':replay&&s.personalBest?'New best!':'Level '+s.level+', filed.',stars,coin:earned,mate,line:tale?tale.line:trial?'Practice complete. Your journey is saved.':'The very last Case of the Day is solved. Today’s File takes over from here.',loot:tale?tale.loot:[],notes:campaign&&s.first?winRow(save):replay&&s.personalBest?'':scoreSlip(s),
   main:{action:again?'retry':'next',label:again?'Play again':s.custom?'Another seed':campaign?stopName(nextStop(save)):'Level '+(s.level+1)},map,picture:campaign&&s.first?picture(save,s):''}),false,'dk-dialog sheet');
  $('modal').querySelector('.win .dk-go')?.insertAdjacentHTML('beforebegin',passButton(passFor(save,s)));if(campaign)cocoa.result($('modal'),s);if(campaign&&calm(save,s))oneRow($('modal'));
+ replays.picture($('modal'),save.mode,s);
  if(campaign||replay){
   heartOnWin($('modal'),save,s.level);const told=moreOnWin($('modal'),save,s.level),room=roomOnWin($('modal'),scoreSlip(s));
   if(told){if(!room.stars)delete save.seen[LINE];persist()}
@@ -2398,6 +2415,7 @@ document.addEventListener('click',e=>{if(cards.tap(e))return;let b=e.target.clos
  if(cocoa.act(a)||bring.act(a,b.dataset)||pages?.act(a,b.dataset)||who.act(a,b.dataset)||corner.act(a,b.dataset)||cards.act(a,b.dataset,b))return;
  const closed=closedFeature(save,b.dataset);
  if(closed){modal(laterCard(save,closed,creature,worldStyle(regionNum(save.highest)-1)),false,'dk-dialog');return}
+ if(replays.act(a,b.dataset))return;
  daybook?.tap(b.dataset,save.highest>1);
  if(a==='benefits'||a.startsWith('eb-')||a.startsWith('week-')||a.startsWith('staff-')||a.startsWith('install'))return benefitAction(b.dataset);
  if(a==='cloud')return openCloud();
@@ -2507,7 +2525,7 @@ document.addEventListener('click',e=>{if(cards.tap(e))return;let b=e.target.clos
    const s=state(),price=offersMoves(save,s);if(price===null)break;
    modal('<h2>'+MOVE_PACK+' more moves?</h2><p>'+price+' coins. You have '+local(save.coins)+'.</p><p>Stars and spare-move points count only your own moves.</p><button class="primary" data-action="buy-moves">Add '+MOVE_PACK+' moves</button><button class="secondary" data-action="close">Not now</button>');break
   }
-  case 'buy-moves':if(buyMoves(save,state())){persist();closeModal();render();sound('buy');buzz(15);toast('+'+MOVE_PACK+' moves')}break;
+  case 'buy-moves':{const was=JSON.parse(JSON.stringify(state()));if(buyMoves(save,state())){replays.note(save.mode,was,state(),{k:'more'});persist();closeModal();render();sound('buy');buzz(15);toast('+'+MOVE_PACK+' moves')}break}
   case 'volume':volume=+b.dataset.id;navigate('album');break;
   case 'stamp':modal(stampDetail(save,+b.dataset.id));break;
   case 'pin':delete save.extras.display;save.pin=save.pin===+b.dataset.id?0:+b.dataset.id;persist();headHome();toast(save.pin?'Stamp pinned on the map.':'Pin removed.');break;
@@ -2654,9 +2672,9 @@ document.addEventListener('click',e=>{if(cards.tap(e))return;let b=e.target.clos
   case 'path-later':laterStop();break;
   case 'world-done':worldDone();break;
   case 'more-help':{const s=state();if(s.status!=='lost')break;modal('<h2>More help</h2><div class="hp-more">'+lossOffers(save,s).later+bring.row(s)+'</div><button class="secondary" data-action="close">Back</button>');backToResult=true;break}
-  case 'continue':{let s=state();if(s.rival||s.weekEvent||s.benefitDemo)break;if(save.mode==='challenge'||s.status!=='lost')break;const more=save.mode==='trial'?extendBoard(s):buyMoves(save,s,extendBoard);if(more){save[save.mode]=more;persist();closeModal();render()}else toast('Not enough coins. Retry the level for free.');break}
+  case 'continue':{let s=state();if(s.rival||s.weekEvent||s.benefitDemo)break;if(save.mode==='challenge'||s.status!=='lost')break;const more=save.mode==='trial'?extendBoard(s):buyMoves(save,s,extendBoard);if(more){replays.note(save.mode,s,more,{k:'on',...(more.superConfetti?{party:true}:save.mode==='trial'?{free:true}:{})});save[save.mode]=more;persist();closeModal();render()}else toast('Not enough coins. Retry the level for free.');break}
   case 'reset-confirm':askReset();break;
-  case 'reset':pendingSave=defaults();acceptSave();break;
+  case 'reset':replays.clear();pendingSave=defaults();acceptSave();break;
  }
 });
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='saveCode'){e.target.closest('.sync-dialog').querySelector('[data-action="cloud-use"]').click();return}if(door.key(e))return;if(e.key==='Escape'&&!$('modal').hidden)dismiss()});

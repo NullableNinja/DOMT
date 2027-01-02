@@ -19,7 +19,7 @@ import {packs,prizesReady,countOf,shownBook} from './cards.mjs';
 import {tableIcon,tableDoor} from './maker-door.mjs';
 
 // The tab that lights up for each page.
-const INSIDE={map:['play','today'],daily:['events'],hq:['things','scrapbook','pictures','medals','storybook','issues','showtime','collection','set','album','mail','prints','makes','draft'],companions:[],pets:['pet']};
+const INSIDE={map:['play','watch','today'],daily:['events'],hq:['things','scrapbook','pictures','games','medals','storybook','issues','showtime','collection','set','album','mail','prints','makes','draft'],companions:[],pets:['pet']};
 // Detail screens that once hung off the Benefits page. Each goes back to its new home.
 export const BACK={employee:'events',revenge:'events',shredder:'things',gold:'collection',expeditions:'companions',profile:'companions',wardrobe:'things',assist:'settings',campaign:'map'};
 const tabFor={events:'daily',collection:'hq',companions:'companions',things:'hq'};
@@ -32,7 +32,7 @@ export function door(s,{action,attrs='',feature='',art,name,note,ready=false}){
 }
 export const hqTabs=on=>'<div class="sh-tabs">'+[['hq','Rooms'],['things','My things']].map(([a,name])=>'<button data-action="'+a+'" aria-pressed="'+(a===on)+'">'+name+'</button>').join('')+'</div>';
 const of=(n,total)=>comma(n)+' of '+comma(total);
-export function thingsPage(s,draw){
+export function thingsPage(s,draw,games=''){
  const letters=availableSecrets(s).filter(i=>!s.extras.read[i]).length,reward=isOpen(s,'gold')&&rewardsReady(s),stamps=albumStamps(s).length;
  const pictures=Object.keys(s.stars).filter(l=>l%10===0&&s.stars[l]).length;
  return '<section class="tb tb-things"><header class="tb-head"><h1 class="tb-sign">Headquarters</h1></header>'+hqTabs('things')+'<div class="dr-grid">'+
@@ -47,7 +47,7 @@ export function thingsPage(s,draw){
   door(s,{action:'mail',feature:'mail',art:'<span class="in-mail">'+mailArt(1)+'</span>',name:'Night Mail',note:letters?letters+' unread letter'+(letters===1?'':'s'):of(Object.keys(s.extras.read).length,12)+' letters stamped',ready:!!letters})+
   // The Collection holds the medals once it is open.
   (isOpen(s,'gold')?'':door(s,{action:'medals',art:icon(7),name:'Medals',note:of(medalCount(s),MEDALS.length)}))+
-  '</div></section>';
+  games+'</div></section>';
 }
 // The two doors on the Staff page.
 export function staffDoors(s,draw){
