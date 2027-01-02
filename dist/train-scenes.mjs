@@ -58,14 +58,14 @@ export const trainProps={
 };
 export const trainNames={berthlamp:'bedside lamp',toastrack:'toast rack',cap:'driver’s cap',timetable:'timetable',coat:'big blue coat',signal:'signal',pillow:'pillow',bell:'driver’s bell',envelopes:'bundle of letters'};
 export const trainSets=[
- ['berths','#2c3f8c','berthlamp pillow clock','mole'],['berths','#7c2f4a','timetable books berthlamp','stars'],
- ['dining','#2f6a5a','toastrack bell parcel','plane'],['berths','#54408a','pillow envelopes berthlamp','mole'],
- ['dining','#a8422e','toastrack cap soup','petals'],['junction','#1f6672','signal envelopes lantern','stars'],
- ['junction','#8a3a62','signal pillow mail','plane'],['junction','#3c6a3a','signal books berthlamp','snail'],
- ['dining','#b0542c','envelopes bell toastrack','coins'],['cab','#8c2f3c','coat bell clock','stars'],
- ['cab','#2f4f88','timetable toastrack cap','petals'],['junction','#9a5a22','timetable clock umbrella','coins'],
- ['junction','#5a468c','coat cap signal','puffin'],['berths','#27646e','envelopes books timetable','stars'],
- ['cab','#7a3030','bell coat signal','puffin'],['tunnel','#46508c','lantern pillow envelopes','mole'],
- ['tunnel','#8a2a34','lantern parcel toastrack','stars'],['tunnel','#35706a','envelopes berthlamp cap','petals'],
- ['tunnel','#7a4a8c','coat lantern signal','puffin'],['valley','#a62c2c','coat envelopes cap','puffin']
+ ['berths','#2c3f8c','berthlamp pillow clock','mole'],['berths','#752c36','timetable books berthlamp','stars'],
+ ['dining','#2c6460','toastrack bell parcel','plane'],['berths','#5e3c82','pillow envelopes berthlamp','mole'],
+ ['dining','#9e562b','toastrack cap soup','petals'],['junction','#1d4f6b','signal envelopes lantern','stars'],
+ ['junction','#82374c','signal pillow mail','plane'],['junction','#37643e','signal books berthlamp','snail'],
+ ['dining','#a56929','envelopes bell toastrack','coins'],['cab','#84322c','coat bell clock','stars'],
+ ['cab','#2c3980','timetable toastrack cap','petals'],['junction','#916c20','timetable clock umbrella','coins'],
+ ['junction','#624284','coat cap signal','puffin'],['berths','#255067','envelopes books timetable','stars'],
+ ['cab','#7a3030','bell coat signal','puffin'],['tunnel','#464284','lantern pillow envelopes','mole'],
+ ['tunnel','#823127','lantern parcel toastrack','stars'],['tunnel','#326369','envelopes berthlamp cap','petals'],
+ ['tunnel','#804684','coat lantern signal','puffin'],['valley','#9c4129','coat envelopes cap','puffin']
 ];

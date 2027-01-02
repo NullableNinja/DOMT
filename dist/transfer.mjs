@@ -204,7 +204,7 @@ function validate(s){
  if('paydays' in s)dict(s.paydays,open,v=>int(v,0,COIN_CAP));
  if(s.payday!=null){
   const p=s.payday;
-  shape(p,'payday history introduced');flags(p,'introduced');
+  shape(p,'payday history introduced five');flags(p,'introduced five');
   assert(Number.isInteger(p.payday)&&open(String(p.payday))&&!Object.hasOwn(s.paydays||{},p.payday));
   const active=recoverPayday(p);
   assert(active.status==='playing');
@@ -260,11 +260,11 @@ export function encodeSave(save){
  // A paid room is represented solely by its entry in paydays. Active rooms
  // travel as replayable moves, never as editable coin totals or board cells.
  if(file.payday){
-  const {payday,history,introduced}=file.payday;
+  const {payday,history,introduced,colors}=file.payday,five=colors===5?{five:true}:{};
   if(Object.hasOwn(file.paydays||{},payday)){
    file.payday=null;
    if(file.mode==='payday')file.mode='journey';
-  }else file.payday=introduced===undefined?{payday,history}:{payday,history,introduced};
+  }else file.payday=introduced===undefined?{payday,history,...five}:{payday,history,introduced,...five};
  }
  for(const k of ['seen','certified','finds','records'])file[k]??=empty();
  if(file.day){delete file.day.subject;delete file.day.bonus}

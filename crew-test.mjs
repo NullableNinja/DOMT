@@ -96,7 +96,7 @@ for(const c of COMP){
  const s=save(701,c.sprite),b=deal(s),page=staffRoom(s,draw,[]),card=staffCard(s,c.sprite,draw,[]);
  for(const html of [page,card]){assert.ok(html.includes(SKILLS[c.tool].text));assert.ok(html.includes('2 extra moves and one skill per level'));assert.ok(html.includes('Ready after '+c.cost+' pieces'));assert.doesNotMatch(html,/undefined|NaN/)}
  assert.ok(skillCard(b,draw(b.partner)).includes(SKILLS[c.tool].text));
- assert.match(mateButton(b,{art:'',active:false,busy:false}),/of \d+ pieces/);
+ assert.match(mateButton(b,{art:'',active:false}),/of \d+ pieces/);
  b.charge=c.cost;assert.match(mateButton(b,{art:''}),/ready!/);
  b.uses=1;b.charge=0;assert.match(mateButton(b,{art:''}),/Back next level/);
  b.status='lost';b.moves=0;assert.ok(!lossTips(s,b).some(t=>t.id==='skill'));

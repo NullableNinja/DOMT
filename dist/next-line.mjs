@@ -8,6 +8,7 @@ import {toolFor,chaptersDone} from './progress.mjs';
 import {isOpen} from './schedule.mjs';
 import {toughPay} from './tough.mjs';
 import {nextStop} from './stops.mjs';
+import {doorLine} from './door-lines.mjs';
 
 const TOOLS={cut:'Scissors',cross:'Crosscut',prism:'Confetti'};
 // The tool the world pays after this many more wins, if it has not been paid already.
@@ -25,7 +26,7 @@ export const LINES=[
  s=>toughPay(s.highest)?'Tough file next. First win pays +'+toughPay(s.highest)+'.':'',
  s=>toolIn(s,2)&&'Two more wins bring free '+toolIn(s,2)+'.',
  s=>s.highest%10===8?'Three more wins finish this picture.':'',
- s=>bossAt(Math.ceil(s.highest/10)*10)+' is waiting at level '+Math.ceil(s.highest/10)*10+'.'
+ s=>doorLine(s.highest)
 ];
 // Only for the numbered levels. Past the last one the sheet has its own words.
 export function nextLine(s){

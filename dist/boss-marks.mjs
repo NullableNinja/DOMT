@@ -3,14 +3,16 @@
 import {guideIcon} from './art.mjs';
 import {BOSSES} from './office.mjs';
 import {STYLES,styleOf,wordsFor,itemName,blockDamage,openMarks} from './boss-aim.mjs';
-import {bossPlan} from './curriculum.mjs';
+import {bossPlan,taughtBy} from './curriculum.mjs';
 
 const sprite=s=>BOSSES[s.boss].sprite,main=s=>BOSSES[s.boss].rival?'tape':bossPlan(s.boss,s.finale,s.tactic).hazard;
 const many=(n,word)=>n+' '+word+(n===1?'':'s'),cap=t=>t[0].toUpperCase()+t.slice(1);
 
 /* ---- Words ---- */
 // The one line on every boss card.
-export const bossLine=s=>{const w=wordsFor(sprite(s));return 'Every match hurts '+w.them+'. Match on the marked spaces to block '+w.their+' '+itemName(main(s))+'.'};
+export const bossLine=s=>{const w=wordsFor(sprite(s));return 'Every match hurts '+w.them+'. Match on the marked spaces to block '+w.their+' '+itemName(main(s))+'.'+
+ // Redline comes with tape twelve levels before it has a card of its own.
+ (BOSSES[s.boss].rival&&!taughtBy(s.level).includes('tape')?' Tape holds a piece in place. Match beside it to free it.':'')};
 // Under the health bar. `n` is the number of moves until the strike.
 export function countdown(s,n){
  const open=openMarks(s).length,item=cap(itemName(main(s)));

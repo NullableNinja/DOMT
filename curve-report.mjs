@@ -77,6 +77,10 @@ ${head.replace('Levels','Kind')}${kinds.join('\n')}
 
 ${misses.length?misses.length+' levels are more than five points outside their planned win range, or leave clearly more spare moves than planned. Two hundred plays can miss by three points through luck alone. Look at these first: '+misses.map(r=>r.level+' ('+pct(r.win)+', '+r.left+' left)').join(', ')+'.':'Every level is within five points of its planned range.'}
 
+## Levels set by hand
+
+About thirty levels from 49 to 289 got their moves or goals from full careers, where players have coworkers, equipment and streak powers. The player of this page has none of that and loses them more often. \`docs/careers.csv\` shows how they really go, and \`curve-test.mjs\` lists them. Do not refit their moves with \`tune-curve.mjs\`. Goals set by hand are in \`amended\` in \`dist/curriculum.mjs\`.
+
 ## Tuning it again
 
 \`\`\`sh

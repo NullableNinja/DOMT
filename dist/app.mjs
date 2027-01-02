@@ -30,7 +30,7 @@ import {BACK,tabOf,thingsPage,staffDoors} from './places.mjs';
 import {punchClock,punchSheet,playClock} from './punch.mjs';
 import {pageHead,plain,pair} from './sheets.mjs';
 import {prepSchedule,dueIntro,introduce,isOpen,opensText,closedFeature,lessonDue,hasCard,roomForNews} from './schedule.mjs';
-import {introCard,laterCard,newsCard,lateIntro} from './intros.mjs';
+import {introCard,laterCard,newsCard,lateIntro,firstDay,firstDayNote} from './intros.mjs';
 import {labelFor,showLabel,clearLabel,quietKey,QUIET} from './labels.mjs';
 import {observeStages,playStage} from './theater.mjs';
 import {studio,renovate,resetStudio} from './renovate.mjs';
@@ -45,6 +45,8 @@ import {createTally,createPost} from './tally.mjs';
 import {watchPieces} from './piece-sheet.mjs';
 import {repairNote} from './repairs.mjs';
 import {nextLine} from './next-line.mjs';
+import {joinPrizes} from './prizes.mjs';
+import {exitMark} from './parcels.mjs';
 import {stampsFor,landStamp,keepStamp,clearStamp,closeCall,HOLD} from './last-stamp.mjs';
 import {LIMIT,pace,openTotal,setTotal,closeTotal} from './spare-show.mjs';
 import {createBookmark,placeMark,placeSays,askCard} from './bookmark.mjs';
@@ -87,7 +89,7 @@ import {readSave,exportSave,encodeSave} from './transfer.mjs';
 import {standing,recap,showRecap,closeRecap} from './recap.mjs';
 import {refusal} from './refusal.mjs';
 import {createReact,shakeRow,pickShake} from './react.mjs';
-import {frameBoard,setDrawer,step,place,setCursor,spoken,paintCells,layers,paceTurn,holdFocus,giveFocusBack,BOARD_HELP} from './pieces.mjs';
+import {frameBoard,setDrawer,drawKit,swipeTo,SWIPE,step,place,setCursor,spoken,paintCells,layers,paceTurn,holdFocus,giveFocusBack,BOARD_HELP} from './pieces.mjs';
 import {paperLife} from './paper-life.mjs';
 import {prepBoard} from './progress.mjs';
 import {onDuty,ready,spent,useSkill,chargeUp,skillOf} from './crew.mjs';
@@ -117,7 +119,7 @@ import {soundPicker,pickSound} from './sound-picker.mjs';
 import {levelTitle,scenarioName,boardName,progressOf,remaining,counted,describeGoals,obstacleGroups,previews,attackText} from './objectives.mjs';
 const $=id=>document.getElementById(id);
 const KEY='unfolded-save-v1';
-const vault=createVault(KEY,'2.8.2');
+const vault=createVault(KEY,'2.8.3');
 const cloudEnabled=document.documentElement.dataset.cloud==='enabled'&&!window.DOMTFiles;
 // The public site has its own save codes and level totals. Copies and previews stay offline.
 const online=!cloudEnabled&&location.hostname===HOME&&!window.DOMTFiles;
@@ -310,7 +312,7 @@ async function doShuffle(){
     const el=cells[i].querySelector('.piece');if(!el)return;
     const a=box[from],b=box[i],tilt=(i%9-4)*7;
     const x=cx-b.x-b.width/2,y=cy-b.y-b.height/2;
-    cells[i].style.zIndex=String(10+i%9);
+    cells[i].classList.add('travels');
     promises.push(el.animate([
      {transform:'translate('+(a.x-b.x)+'px,'+(a.y-b.y)+'px)'},
      {transform:'translate('+(x+tilt*2.3)+'px,'+(y-Math.abs(tilt))+'px) rotate('+tilt+'deg) scale(.8)',offset:.44},
@@ -588,8 +590,8 @@ function offerIntro(then=null){
  const free=$('modal').hidden||then,room=worldStyle(regionNum(save.highest)-1),crewLetter=free&&crewNewsDue(save),due=free&&!crewLetter?dueIntro(save):null,more=free&&!crewLetter&&!due&&roomForNews(save);
  const story=more&&caseNews(save),news=more&&!story&&newsDue(save),f=due||more&&!story&&!news&&lateIntro(save)||null;
  if(!crewLetter&&!story&&!news&&!f||levelCard(save.highest))return false;
- const card=crewLetter?crewNews(save,creature,room):story?caseNewsCard(save,room):news?newsCard(creature,room,newPortraits(save),errandsPaid()):introCard(save,f,creature,room);
- if(f?.id==='staff')crewNewsSeen(save);
+ const card=crewLetter?crewNews(save,mateArt,room):story?caseNewsCard(save,room):news?newsCard(creature,room,newPortraits(save),errandsPaid()):introCard(save,f,mateArt,room);
+ if(f?.id==='staff'){crewNewsSeen(save);firstDay(save)}
  // News takes its place among the introductions too, so the next card keeps its distance.
  if(crewLetter){crewGift(save);introduce(save,'staff')}else if(story){caseNewsSeen(save);introduce(save,'shredder')}else if(news){save.events.met=2;introduce(save,'goals')}
  else{introduce(save,f.id);prepEvents(save);queueKept(save,f.id);if(f.id==='streak')dealLadder(save,save.journey)}
@@ -615,7 +617,7 @@ function offerWorld(then=null){
  if(i<0||!$('modal').hidden&&!then)return false;
  const b=save.journey,won=b?.level===(i+1)*10&&b.status==='won'?b:null;
  const gift=BOOST.findIndex(t=>t.id===won?.gift),hire=won?.unlocked;
- const gains=[hire!==undefined&&isOpen(save,'staff')?{art:creature(hire),text:COMP[hire].name+(save.companions[hire]>1?' · Rank '+save.companions[hire]:' joined you')}:null,
+ const gains=[hire!==undefined&&isOpen(save,'staff')?{art:creature(hire),text:COMP[hire].name+(save.companions[hire]>1?' · Rank '+save.companions[hire]:' joined you')}:hire!==undefined?{art:creature(hire),text:COMP[hire].name+'. '+firstDayNote(save)}:null,
   gift>=0&&isOpen(save,'tools')?{art:icon(4+gift),text:'+1 '+BOOST[gift].name}:null,won?.cup?{art:cupArt(1,false),text:'Hot cocoa'}:null,won?.reward?{art:coin,text:'+'+won.reward+' coins'}:null].filter(Boolean);
  const x=nextStop(save);
  modal(worldScreen(save,i,{gains,side:x.kind!=='level'&&x.after===(i+1)*10?x:null}),false,'dk-dialog full world-dialog');
@@ -965,28 +967,28 @@ async function foldMotion(a,b){
  board.append(paper);
  const anim=paper.animate([{transform:'perspective(900px) rotateY(0)',opacity:0},{opacity:.72,offset:.22},{transform:'perspective(900px) rotateY('+(dx>0?90:-90)+'deg)',opacity:.93,offset:.5},{opacity:.64,offset:.75},{transform:'perspective(900px) rotateY('+(dx>0?180:-180)+'deg)',opacity:0}],{duration:580,easing:'ease-in-out',fill:'both'});
  for(const [cell,d] of [[x,dx],[y,-dx]]){
-  cell.style.zIndex=10;
+  cell.classList.add('travels');
   cell.querySelector('.piece')?.animate([{transform:'translateX(0)'},{transform:'translate('+d/2+'px,-18%) scale(1.35) rotate(12deg)'},{transform:'translateX('+d+'px)'}],{duration:580,easing:'ease-in-out',fill:'both'});
  }
  await anim.finished.catch(()=>{});paper.remove();sound('unfold');
 }
 
-const skillButton=b=>restricted()?'':mateButton(b,{art:mateArt(b.partner||0),active:booster==='skill',busy});
+const skillButton=b=>restricted()?'':mateButton(b,{art:mateArt(b.partner||0),active:booster==='skill'});
 function boosterButtons(){
  let daily=restricted(),practice=save.mode==='trial';
  if(state().weekEvent)return '<span class="fair">Same board · No tools</span><button class="secondary small-btn" data-action="goals">Rules</button>';
  if(state().benefitDemo&&state().combinationDemo)return '<button class="secondary small-btn" data-action="eb-back">Leave practice</button>';
- if(state().payday)return '<span class="fair">'+(state().testId?'Practice · Coins stay here':'Coins bank after six moves')+'</span><button class="secondary small-btn" data-action="hint" '+(busy?'disabled':'')+'>Hint</button>';
+ if(state().payday)return '<span class="fair">'+(state().testId?'Practice · Coins stay here':'Coins bank after six moves')+'</span><button class="secondary small-btn" data-action="hint">Hint</button>';
  if(state().testId?.startsWith('staff-'))return skillButton(state());
  if(state().testId?.startsWith('tool-')){
   const k=BOOST.findIndex(o=>'tool-'+o.id===state().testId),b=BOOST[k];
-  return '<button class="boost '+(booster===b.id?'active':'')+'" data-action="boost" data-boost="'+b.id+'" '+(busy?'disabled':'')+'>'+icon(4+k)+'<small>'+b.name+'</small></button>';
+  return '<button class="boost '+(booster===b.id?'active':'')+'" data-action="boost" data-boost="'+b.id+'">'+icon(4+k)+'<small>'+b.name+'</small></button>';
  }
  if(state().testId&&restricted())return '<button class="secondary small-btn" data-action="goals">Review goals</button>'+(state().concept?'<button class="secondary small-btn" data-action="hint">Hint</button>':'');
  if(state().combinationDemo)return '<button class="secondary small-btn" data-action="pairs">Change pair</button><button class="secondary small-btn" data-action="train" data-id="mix">Training</button>';
- if(!daily&&!practice&&state().level<=4)return '<span class="fair">Hold a tile to inspect it</span><button class="boost" data-action="hint" '+(busy?'disabled':'')+'><span class="boosticon">✧</span><small>Hint</small></button>';
- const tools=daily?'<span class="fair">'+(state().lesson?'Training · Follow the marks':'No tools or extra moves')+'</span>':BOOST.map((b,k)=>'<button class="boost '+(booster===b.id?'active':'')+'" data-action="boost" data-boost="'+b.id+'" title="'+b.desc+'" aria-label="'+b.name+', '+(practice?'unlimited in practice':save.boosts[b.id]+' remaining')+'" '+(busy?'disabled':'')+'>'+icon(4+k)+'<span class="count">'+(practice?'∞':save.boosts[b.id])+'</span><small>'+b.name+'</small></button>').join('');
- return tools+'<button class="boost" data-action="hint" title="Find a useful move" '+(busy?'disabled':'')+'><span class="boosticon">✧</span><small>Hint</small></button>'+skillButton(state());
+ if(!daily&&!practice&&state().level<=4)return '<span class="fair">Hold a tile to inspect it</span><button class="boost" data-action="hint"><span class="boosticon">✧</span><small>Hint</small></button>';
+ const tools=daily?'<span class="fair">'+(state().lesson?'Training · Follow the marks':'No tools or extra moves')+'</span>':BOOST.map((b,k)=>'<button class="boost '+(booster===b.id?'active':'')+'" data-action="boost" data-boost="'+b.id+'" title="'+b.desc+'" aria-label="'+b.name+', '+(practice?'unlimited in practice':save.boosts[b.id]+' remaining')+'">'+icon(4+k)+'<span class="count">'+(practice?'∞':save.boosts[b.id])+'</span><small>'+b.name+'</small></button>').join('');
+ return tools+'<button class="boost" data-action="hint" title="Find a useful move"><span class="boosticon">✧</span><small>Hint</small></button>'+skillButton(state());
 }
 function renderPlay(){
  const s=state(),test=save.mode==='trial',day=save.mode==='challenge',replay=save.mode==='replay',chapter=regionNum(s.level);
@@ -1006,15 +1008,15 @@ function deskTools(){
  if(s.weekEvent||s.payday||s.combinationDemo||s.testId&&(fair||/^(staff|tool)-/.test(s.testId)))return '<div class="dk-special">'+boosterButtons()+'</div>';
  const id=s.partner||0;
  const mate=fair||early||!has('staff')?'<p class="dk-mate-note">'+creature(id)+'<span>'+(s.lesson?'Follow the marks':fair?'No tools or extra moves':'Hold a tile to inspect it')+'</span></p>':
-  mateButton(s,{art:mateArt(id),active:booster==='skill',busy});
+  mateButton(s,{art:mateArt(id),active:booster==='skill'});
  const row=[];
- if(shuffleControl(s)&&has('shuffle')&&(s.level>2||save.mode!=='journey'))row.push(tool({action:'shuffle',art:ICON.shuffle,name:'Shuffle',count:s.shuffleUsed?0:1,label:s.shuffleUsed?'Shuffle used':'Shuffle once for free',disabled:busy||!canShuffle(s)}));
- if(foldButton(s))row.push(tool({action:'book-fold',art:foldIcon(foldKinds(s)),name:booster==='book'?'Cancel':'Fold',count:s.foldUsed?0:1,label:booster==='book'?'Cancel fold':s.foldUsed?'Fold used':'Fold once for free',active:booster==='book',disabled:busy||s.foldUsed||s.status!=='playing'}));
- if(!fair&&!early&&has('tools'))BOOST.forEach((b,k)=>row.push(tool({action:'boost',attrs:'data-boost="'+b.id+'" title="'+b.desc+'"',art:icon(4+k),name:['Snip','Cross','Confetti'][k],count:practice?'∞':save.boosts[b.id]||'+',label:b.name+', '+(practice?'unlimited in practice':save.boosts[b.id]?save.boosts[b.id]+' remaining':'none left, open the supply shop'),active:booster===b.id,disabled:busy})));
+ if(shuffleControl(s)&&has('shuffle')&&(s.level>2||save.mode!=='journey'))row.push(tool({action:'shuffle',art:ICON.shuffle,name:'Shuffle',count:s.shuffleUsed?0:1,label:s.shuffleUsed?'Shuffle used':'Shuffle once for free',disabled:!canShuffle(s)}));
+ if(foldButton(s))row.push(tool({action:'book-fold',art:foldIcon(foldKinds(s)),name:booster==='book'?'Cancel':'Fold',count:s.foldUsed?0:1,label:booster==='book'?'Cancel fold':s.foldUsed?'Fold used':'Fold once for free',active:booster==='book',disabled:s.foldUsed||s.status!=='playing'}));
+ if(!fair&&!early&&has('tools'))BOOST.forEach((b,k)=>row.push(tool({action:'boost',attrs:'data-boost="'+b.id+'" title="'+b.desc+'"',art:icon(4+k),name:b.name,count:practice?'∞':save.boosts[b.id]||'+',label:b.name+', '+(practice?'unlimited in practice':save.boosts[b.id]?save.boosts[b.id]+' remaining':'none left, open the supply shop'),active:booster===b.id})));
  const folding=booster==='book'&&!busy&&foldButton(s);if(folding&&foldKinds(s).length>1)row.splice(0,row.length,...foldRow(s,foldKinds(s),foldKind));
  const price=has('tools')?offersMoves(save,s):null;
- const more=price===null?bring.chip(s,busy):'<button class="dk-more" data-action="more-moves" aria-label="'+MOVE_PACK+' more moves for '+price+' coins" '+(busy?'disabled':'')+'><b>+'+MOVE_PACK+'</b><small>'+coin+price+'</small></button>';
- return (folding?foldSay(s,foldKind):'<div class="dk-crew'+(more?' with-more':'')+'">'+mate+more+'<button class="dk-hint" data-action="hint" '+(busy?'disabled':'')+'>Hint</button>'+(row.length?'<button class="dk-hint dk-open" data-action="tool-drawer" data-open="1" '+(busy?'disabled':'')+'>Tools</button>':'')+'</div>')+(row.length?'<div class="dk-tools">'+row.join('')+'<button class="dk-hint dk-shut" data-action="tool-drawer" data-open="0" '+(busy?'disabled':'')+'>Done</button></div>':'');
+ const more=price===null?bring.chip(s):'<button class="dk-more" data-action="more-moves" aria-label="'+MOVE_PACK+' more moves for '+price+' coins"><b>+'+MOVE_PACK+'</b><small>'+coin+price+'</small></button>';
+ return (folding?foldSay(s,foldKind):'<div class="dk-crew'+(more?' with-more':'')+'">'+mate+more+'<button class="dk-hint" data-action="hint">Hint</button>'+(row.length?'<button class="dk-hint dk-open" data-action="tool-drawer" data-open="1">Tools</button>':'')+'</div>')+(row.length?'<div class="dk-tools">'+row.join('')+'<button class="dk-hint dk-shut" data-action="tool-drawer" data-open="0">Done</button></div>':'');
 }
 // Hints walk through several useful moves before coming back to the first.
 const life=paperLife({board:()=>$('board'),quiet:()=>tab==='play'&&!busy&&!down&&!hints.length&&selected===null&&!booster&&$('modal').hidden&&state().status==='playing'});
@@ -1411,9 +1413,9 @@ function renderBoard(s,frame=null){
   if(value)label+=', '+value+(value===3?' coins':' coin');
   if(s.aims?.length)label+=markLabel(s,i);
   if(isMarked(s)&&ok){const extra=conceptLabel(s,i);if(extra)label+='. '+extra}
-  let cls=['cell',planning?(targets.includes(i)?'mirror':choices.has(i)?(selected===i?'origin':'foldable'):'dim'):'',!ok&&!closed?'hole':'',shown(i)?'':'cropped',closed?'folded-cell':'',solid?'solid-cell':'',t?.p?'special-slot':'',selected===i?'selected':'',hints.includes(i)?'hint':'',booster&&!planning?'boosttarget':'',aiming?.includes(i)?'sk-hit':'',f?'directional-fall':'',made.includes(i)?'born':'',opened.has(i)?'newly-unfolded':'',affected.has(i)?'terrain-pulse':'',flow?'flow-cell':'',portal?'portal-'+portal.kind:'',exit?'exit-cell':'',restored?'restored-cell':''].filter(Boolean).join(' ');
+  let cls=['cell',planning?(targets.includes(i)?'mirror':choices.has(i)?(selected===i?'origin':'foldable'):'dim'):'',!ok&&!closed?'hole':'',shown(i)?'':'cropped',closed?'folded-cell':'',solid?'solid-cell':'',t?.p?'special-slot':'',selected===i?'selected':'',hints.includes(i)?'hint':'',booster&&!planning?'boosttarget':'',aiming?.includes(i)?'sk-hit':'',f?'directional-fall':'',f&&((f.dr??f.d??1)<0||f.dr===0&&f.dc<0)?'travels':'',made.includes(i)?'born':'',opened.has(i)?'newly-unfolded':'',affected.has(i)?'terrain-pulse':'',flow?'flow-cell':'',portal?'portal-'+portal.kind:'',exit?'exit-cell':'',restored?'restored-cell':''].filter(Boolean).join(' ');
   let piece=t?'<span class="piece'+(gold?' eb-foil':'')+'" '+(f?'style="--drop-x:'+Math.max(-3,Math.min(3,f.dc??0))+';--drop-y:'+Math.max(-3,Math.min(3,f.dr??f.d??1))+'"':'')+'>'+(t.cargo?sprite(11,'cargo-art'):gem(t.c,t.p))+(gold?'<i></i>':'')+(t.coin?'<span class="coin-piece">'+coin+'</span>':'')+'</span>':'';
-  let marks=(portal?'<span class="portal-label '+portal.kind+'">'+(portal.kind==='in'?'↪':'↳')+(portal.k+1)+'</span>':'')+(flow?'<span class="flow-arrow">'+arrow(i,s.current[(ci+1)%s.current.length])+'</span>':'')+(exit?'<span class="exit-mark">✉↓</span>':'')+seam.map(e=>'<span class="seam-mark '+(e.b-i===1?'seam-right':'seam-bottom')+'"></span>').join('');
+  let marks=(portal?'<span class="portal-label '+portal.kind+'">'+(portal.kind==='in'?'↪':'↳')+(portal.k+1)+'</span>':'')+(flow?'<span class="flow-arrow">'+arrow(i,s.current[(ci+1)%s.current.length])+'</span>':'')+(exit?exitMark:'')+seam.map(e=>'<span class="seam-mark '+(e.b-i===1?'seam-right':'seam-bottom')+'"></span>').join('');
   const ob=obstacleMarkup(s,i,o,solid);cls+=layers(ob)+(portal||flow||exit?' has-mark':'');
   return '<button class="'+cls+'" data-i="'+i+'" tabindex="-1" '+(!ok?'disabled':'aria-label="'+label+', '+spot(i)+'"'+(selected===i?' aria-pressed="true"':''))+(o?' title="'+OBSTACLES[o.type].rule+'"':'')+'>'+(closed?'<span class="paper-flap">⌑</span>':'')+piece+ob+marks+(value?'<span class="coin-on-board '+(value===3?'triple':'')+'">'+coin+(value===3?'<b>3</b>':'')+'</span>':'')+conceptMarks(s,i)+(s.aims?.length?markArt(s,i):'')+'</button>';
  }),moved);
@@ -1421,9 +1423,9 @@ function renderBoard(s,frame=null){
  setCursor(board,s,oldFocus);
  if(oldFocus!=null)board.children[+oldFocus]?.focus({preventScroll:true});
 }
-function updateBoost(){if($('mobileboost'))$('mobileboost').innerHTML=deskTools()}
+function updateBoost(){drawKit($('mobileboost'),deskTools(),busy)}
 function bindBoard(){let board=$('board');if(!board)return;
- board.addEventListener('pointerdown',e=>{let cell=e.target.closest('.cell');if(e.isPrimary===false||e.button!==0||down||!cell||cell.disabled||busy||state().status!=='playing')return;down={i:Number(cell.dataset.i),x:e.clientX,y:e.clientY,id:e.pointerId};let held=down;
+ board.addEventListener('pointerdown',e=>{let cell=e.target.closest('.cell');if(e.isPrimary===false||e.button!==0||down||!cell||cell.disabled||busy||state().status!=='playing')return;down={i:Number(cell.dataset.i),x:e.clientX,y:e.clientY,id:e.pointerId,tile:cell.offsetWidth};let held=down;
  down.clock=setTimeout(()=>{if(held!==down||busy||!$('modal').hidden||!board.isConnected)return;held.inspect=true;buzz(25);board.children[held.i]?.classList.add('inspecting');inspect(held.i)},450);
  try{board.setPointerCapture(e.pointerId)}catch{};e.preventDefault()});
  board.addEventListener('contextmenu',e=>e.preventDefault());
@@ -1433,10 +1435,19 @@ function bindBoard(){let board=$('board');if(!board)return;
   if(d.inspect)board.children[d.i]?.classList.remove('inspecting')
  }
  board.addEventListener('pointermove',e=>{
-  if(down&&down.id===e.pointerId&&Math.hypot(down.x-e.clientX,down.y-e.clientY)>9){release(down);if(down.inspect)closeTag()}
+  if(!down||down.id!==e.pointerId)return;
+  // A mouse button that came up outside the window ends the gesture too.
+  if(e.pointerType==='mouse'&&!e.buttons){cancel(e);react.letGo();return}
+  const d=down,dx=e.clientX-d.x,dy=e.clientY-d.y;
+  if(Math.hypot(dx,dy)>9){release(d);if(d.inspect)closeTag()}
+  // The swap starts under the finger. The rest of the same gesture does nothing more.
+  const to=booster?null:swipeTo(state().n,d.i,dx,dy,d.tile*SWIPE);if(to===null)return;
+  down=null;react.letGo(150,'ease');if(to>=0&&!busy&&$('modal').hidden)attempt(d.i,to);
  });
- board.addEventListener('pointerup',e=>{if(!down||e.pointerId!==down.id)return;let d=down;down=null;release(d);if(busy||!$('modal').hidden)return;let s=state(),dx=e.clientX-d.x,dy=e.clientY-d.y,threshold=Math.max(12,board.clientWidth/s.n*.27);
- if(Math.max(Math.abs(dx),Math.abs(dy))>threshold&&!booster){let r=Math.floor(d.i/s.n),c=d.i%s.n;if(Math.abs(dx)>Math.abs(dy))c+=dx>0?1:-1;else r+=dy>0?1:-1;if(r>=0&&c>=0&&r<s.n&&c<s.n){attempt(d.i,r*s.n+c);return} }
+ board.addEventListener('pointerup',e=>{if(!down||e.pointerId!==down.id)return;let d=down;down=null;release(d);if(busy||!$('modal').hidden)return;let s=state(),dx=e.clientX-d.x,dy=e.clientY-d.y;
+ // A quick flick can be over before it reached the full distance.
+ const to=booster?null:swipeTo(s.n,d.i,dx,dy,d.tile*.27,false);
+ if(to!==null){if(to>=0)attempt(d.i,to);return}
  if(d.inspect||tappedTag())return;
  if(booster==='book'){const to=foldSwipe(s,foldKind,d.i,dx,dy,board.children[d.i].offsetWidth);if(to!==null){if(to>=0)attempt(d.i,to,'book');return}}
  tap(d.i);e.preventDefault()});
@@ -1485,7 +1496,7 @@ function tap(i){if(busy||state().status!=='playing')return;if(booster==='look'){
  selected=selected===i?null:i;hints=[];renderBoard(s);coach(s)}
 function comboText(label){if(!bossMotion()){toast(label);return}let overlay=$('overlay');if(overlay)overlay.innerHTML='<span class="combo-text">'+label+'</span>'}
 function combo(chain){if(chain>=3&&bossMotion()){let board=$('boardShell');board?.classList.remove('cascade-board');requestAnimationFrame(()=>board?.classList.add('cascade-board'));setTimeout(()=>board?.classList.remove('cascade-board'),600)}}
-async function animateSwap(a,b){let cells=[...$('board').querySelectorAll('.cell')],x=cells[a],y=cells[b];if(!x||!y)return;let r1=x.getBoundingClientRect(),r2=y.getBoundingClientRect();let p=x.querySelector('.piece'),q=y.querySelector('.piece');if(p)p.style.transform='translate('+(r2.x-r1.x)+'px,'+(r2.y-r1.y)+'px)';if(q)q.style.transform='translate('+(r1.x-r2.x)+'px,'+(r1.y-r2.y)+'px)';x.style.zIndex=4;y.style.zIndex=4;await sleep(145)}
+async function animateSwap(a,b){let cells=[...$('board').querySelectorAll('.cell')],x=cells[a],y=cells[b];if(!x||!y)return;let r1=x.getBoundingClientRect(),r2=y.getBoundingClientRect();let p=x.querySelector('.piece'),q=y.querySelector('.piece');if(p)p.style.transform='translate('+(r2.x-r1.x)+'px,'+(r2.y-r1.y)+'px)';if(q)q.style.transform='translate('+(r1.x-r2.x)+'px,'+(r1.y-r2.y)+'px)';x.classList.add('travels','leads');y.classList.add('travels');await sleep(145)}
 function chooseSkill(){
  const s=state();
  if(s.rival||s.weekEvent||save.mode==='challenge'||s.status!=='playing')return;
@@ -1538,10 +1549,10 @@ async function attempt(a,b,tool=null){
   if(why){toast(why.text);return}
   toast(s.lesson?'Follow the marks. No move spent.':s.shift==='perfect'?'Tap a power or swipe two together.':tool?'Choose an element to target.':'That swap needs to create a match.');return
  }
- updateBoost();misses=0;bring.gone();
  if(book)booster=null;
- if(tool||book)setDrawer($('mobileboost'),false);
  if(tool){if(!trial&&!skill)save.boosts[tool]--;booster=null}
+ updateBoost();misses=0;bring.gone();
+ if(tool||book)setDrawer($('mobileboost'),false);
  const next=res.state;notedFold(save,s,next,book);
  delete next.demoMove;
  if(s.weekEvent){afterWeekMove(s,next,res.frames,a,b);trackWeek(save,next)}
@@ -1662,7 +1673,7 @@ function showTerrainEvents(events=[]){
 async function animateCurrent(path=[]){
  if(!bossMotion()||!path.length)return;
  let board=$('board'),cells=[...board.querySelectorAll('.cell')];
- for(let k=0;k<path.length;k++){let a=cells[path[k]],b=cells[path[(k+1)%path.length]],p=a?.querySelector('.piece');if(!a||!b||!p)continue;let r=a.getBoundingClientRect(),q=b.getBoundingClientRect();p.style.transition='transform 220ms ease';p.style.transform='translate('+(q.x-r.x)+'px,'+(q.y-r.y)+'px)';a.style.zIndex=4}
+ for(let k=0;k<path.length;k++){let a=cells[path[k]],b=cells[path[(k+1)%path.length]],p=a?.querySelector('.piece');if(!a||!b||!p)continue;let r=a.getBoundingClientRect(),q=b.getBoundingClientRect();p.style.transition='transform 220ms ease';p.style.transform='translate('+(q.x-r.x)+'px,'+(q.y-r.y)+'px)';a.classList.add('travels')}
  await sleep(230)
 }
 // A goal is finished: it lights up, and the winning one is stamped while everything waits.
@@ -1731,7 +1742,7 @@ const tellGoals=()=>{const shown=goalSlip({sound,buzz,motion:bossMotion()});if(s
 // One celebration at a time: a new rank waits for the goals, and a player who has moved on is left alone.
 function tellRank(b,wait){
  const show=()=>{if(!$('modal').hidden&&state()===b&&rankMoment(save,b,{moving:bossMotion()})){sound('goal');buzz([14,32,20])}};
- wait?setTimeout(show,3400):show();
+ wait?setTimeout(show,wait+200):show();
 }
 function tellEvent(){if(eventNote)toast(eventNote);eventNote=''}
 function confetti(){if(!bossMotion())return;for(let i=0;i<40;i++){let el=document.createElement('span');el.className='confetti';el.style.left=(Math.random()*100)+'vw';el.style.background=['#f0bc59','#e37e76','#71bc9e','#7ba7ce','#a884d4'][i%5];el.style.setProperty('--drift',(Math.random()*120-60)+'px');el.style.animationDelay=(Math.random()*.5)+'s';document.body.appendChild(el);setTimeout(()=>el.remove(),2600)}}
@@ -1799,8 +1810,8 @@ function showResult(){
  }
  if(campaign&&s.boss!==null){
   const boss=bossFor(s),chapter=page+1;
-  modal(bossWin({boss:{art:bossFigure(boss.sprite,'defeated')},stars,coin:earned,line:finale?s.level===5000?'Last stop!':'Delivered!':s.level===2000&&s.first?'Leave approved!':hire?bossFigure(s.unlocked,'happy','portrait')+hire.name+(save.companions[s.unlocked]>1?' reaches rank '+save.companions[s.unlocked]+'!':' is hired!'):'World '+chapter+' is complete!',
-   story:s.first?'':summary,score:caseLine(save,s)+'<div class="sc-beside">'+scoreSlip(s)+(s.first?ballRow(save,had):'')+'</div>',loot:goodies.filter(x=>!hire||!x.startsWith(hire.name)),
+  modal(bossWin({boss:{art:bossFigure(boss.sprite,'defeated')},stars,coin:earned,line:finale?s.level===5000?'Last stop!':'Delivered!':s.level===2000&&s.first?'Leave approved!':hire?bossFigure(s.unlocked,'happy','portrait')+hire.name+(save.companions[s.unlocked]>1?' reaches rank '+save.companions[s.unlocked]+'!':' is hired!'):s.unlocked!==undefined?bossFigure(s.unlocked,'happy','portrait')+COMP[s.unlocked].name+' is hired! '+firstDayNote(save):'World '+chapter+' is complete!',
+   story:s.first?'':summary,score:caseLine(save,s)+'<div class="sc-beside">'+scoreSlip(s)+(s.first?ballRow(save,had):'')+'</div>',loot:joinPrizes(goodies.filter(x=>!hire||!x.startsWith(hire.name))),
    // The world's own page comes next, and Payday starts from there. Nothing here needs choosing.
    payday:null,stamp:null,
    main:{action:'next',label:worldDue(save)>=0?'See the picture':stopName(nextStop(save))},map:{action:'map',label:'Map'},room:worldStyle(page),after:sceneOf(s)?epilogue(sceneOf(s)):''}),false,'dk-dialog full');cocoa.result($('modal'),s);
@@ -1809,7 +1820,7 @@ function showResult(){
  // A side stage that comes next can be passed by right here.
  if(campaign&&nextStop(save).kind!=='level')Object.assign(map,{action:'path-later',label:'Skip'});
  const again=day||s.lab||replay,plainLine=summary==='One more piece of the office restored.';
- modal(winSheet({title:trial?'Practice, filed.':day?'Hot off the press!':replay&&s.personalBest?'New best!':'Level '+s.level+', filed.',stars,coin:earned,mate,line:plainLine&&(caseLine(save,s,true)||campaign&&s.first&&nextLine(save))||summary,loot:goodies,notes:(plainLine?'':caseLine(save,s))+scoreSlip(s)+(campaign&&s.first?ballRow(save,had):''),
+ modal(winSheet({title:trial?'Practice, filed.':day?'Hot off the press!':replay&&s.personalBest?'New best!':'Level '+s.level+', filed.',stars,coin:earned,mate,line:plainLine&&(caseLine(save,s,true)||campaign&&s.first&&nextLine(save))||summary,loot:joinPrizes(goodies),notes:(plainLine?'':caseLine(save,s))+scoreSlip(s)+(campaign&&s.first?ballRow(save,had):''),
   main:{action:again?'retry':'next',label:again?'Play again':s.custom?'Another seed':campaign?stopName(nextStop(save)):'Level '+(s.level+1)},map,picture:campaign&&s.first?picture(save,s):''}),false,'dk-dialog sheet');
  $('modal').querySelector('.win .dk-go')?.insertAdjacentHTML('beforebegin',passButton(passFor(save,s)));if(campaign)cocoa.result($('modal'),s);
  if(bossMotion()&&earned)countUp($('modal').querySelector('[data-count]'));
@@ -2413,10 +2424,10 @@ function playBonus(n,trial,restart=false){
 }
 function bonusResult(s){
  const n=s.bonus,info=bonusInfo(n),win=s.status==='won',onward=onPath(s)?stopName(nextStop(save)):'';
- modal('<h2><small>'+(s.previewBonus?'Practice':'Bonus')+' · After level '+(n*10+5)+'</small>'+(win?info.stamp:'Nearly filed!')+'</h2>'+
- (win?'<div class="stamp-full">'+stampArt(n,save.stamps[n])+'</div><p>'+(s.previewBonus?'Beat level '+n*10+' and play the bonus to keep this stamp.':s.reward?'Stamp collected · +50 coins':'Best score · '+save.stamps[n].toLocaleString())+'</p>':'<p>'+info.desc+'</p>')+
+ modal('<h2><small>'+(s.previewBonus?'Practice':'Bonus')+' · After level '+(n*10+5)+'</small>'+(win?info.name:'Nearly filed!')+'</h2>'+
+ (win?'<div class="stamp-full">'+stampArt(n,save.stamps[n])+'</div><p>'+(s.previewBonus?'Beat level '+n*10+' and play the bonus to keep this stamp.':s.reward?'New stamp: '+info.stamp+' · +50 coins':'Best score · '+save.stamps[n].toLocaleString())+'</p>':'<p>'+info.desc+'</p>')+
  (win&&!s.previewBonus?stampGoal(save,n):'')+
- (win?(onward?'<button class="primary" data-action="path-next">'+onward+'</button>'+plain('map','Map'):'<button class="primary" data-action="map">Back to the map</button>'):
+ (win?(onward?'<button class="primary" data-action="path-next">'+onward+'</button><span class="fs-gap"></span>'+plain('map','Map'):'<button class="primary" data-action="map">Back to the map</button>'):
  '<button class="primary" data-action="retry">Try again</button>'+(onward?pair(plain('path-next',onward),plain('map','Map')):plain('map','Back to the map'))));
 }
 

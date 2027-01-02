@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {makeLevel} from './dist/engine.mjs';
-import {bounds,frameBoard,step,place,spoken,layers,stutters} from './dist/pieces.mjs';
+import {bounds,frameBoard,step,place,spoken,layers,stutters,swipeTo,SWIPE,drawKit} from './dist/pieces.mjs';
 import {readSave,encodeSave} from './dist/transfer.mjs';
 import {init,prepBoard,today} from './dist/progress.mjs';
 import {OBSTACLES} from './dist/engine.mjs';
@@ -57,6 +57,27 @@ for(const [id,d] of Object.entries(OBSTACLES)){
 }
 // Only a turn that really drags counts as rough.
 assert(!stutters([]));assert(!stutters(Array(60).fill(17)));assert(!stutters([...Array(50).fill(17),...Array(9).fill(120)]));assert(stutters(Array(12).fill(90)));
+
+// A swipe starts once the finger is far enough, along the stronger direction, and never over the edge.
+{const tile=40,far=tile*SWIPE,go=(i,x,y,wait)=>swipeTo(8,i,x,y,far,wait);
+ assert.ok(SWIPE>=.35&&SWIPE<=.5);
+ assert.deepEqual([[17,0],[-17,0],[0,17],[0,-17]].map(([x,y])=>go(27,x,y)),[28,26,35,19]);
+ for(const [x,y] of [[0,0],[9,0],[11,-11],[16,3],[0,-16]])assert.equal(go(27,x,y),null,'a tap or a wobble is no swipe');
+ assert.equal(go(27,400,30),28,'one swipe is one step, however far it goes');
+ assert.equal(go(27,18,-16),null,'a slanted start waits for its direction');assert.equal(go(27,26,-22),28);assert.equal(go(27,18,-16,false),28);
+ assert.deepEqual([go(0,-20,0),go(0,0,-20),go(7,20,0),go(63,0,20),go(8,-20,0)],[-1,-1,-1,-1,-1],'over the edge is no move, and never the next row');
+ assert.equal(swipeTo(8,27,11,0,4),null,'tiny tiles still need a real swipe');}
+
+// While a move plays out the tools are blocked but not redrawn. What is really not available stays as it is.
+{const button=(...on)=>{const a=new Map(on.map(k=>[k,'true']));return {a,setAttribute:(k,v)=>a.set(k,v),removeAttribute:k=>a.delete(k),toggleAttribute:(k,v)=>v?a.set(k,''):a.delete(k)}};
+ const free=button(),gone=button('disabled'),waits=button('aria-disabled'),all=[free,gone,waits];let drawn=0;
+ const kit={set innerHTML(x){drawn++},querySelectorAll:q=>all.filter(b=>q==='[data-busy]'?b.a.has('data-busy'):!b.a.has('disabled')&&b.a.get('aria-disabled')!=='true')};
+ drawKit(kit,'tools',true);assert.deepEqual([...free.a],[['data-busy',''],['aria-disabled','true']]);
+ drawKit(kit,'tools',true);drawKit(kit,'tools',false);assert.equal(drawn,1,'nothing changed, nothing is drawn');
+ assert.equal(free.a.size,0);assert.deepEqual([...gone.a.keys()],['disabled']);assert.deepEqual([...waits.a.keys()],['aria-disabled']);
+ drawKit(kit,'other',false);assert.equal(drawn,2);drawKit(null,'',true);
+ const app=readFileSync('dist/app.mjs','utf8'),tools=app.slice(app.indexOf('function deskTools'),app.indexOf('const life=paperLife'));
+ assert.doesNotMatch(tools,/disabled:busy|busy\?'disabled'/);}
 
 // Both files ship and load last.
 const html=readFileSync('dist/index.html','utf8');

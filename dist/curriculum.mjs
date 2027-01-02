@@ -208,6 +208,14 @@ export function setList(set){
 }
 
 
+// Goals set by hand, on top of the plan. Nothing but clearing wins in bursts or is over too soon, so these
+// levels want a color as well, or more of it. Level 53 has one parcel instead of two.
+// Levels 11-19 are a ramp: one or two goals and obstacles that last, and 19 is the first close one.
+const amended={11:{collection:20,collect:1,set:{crate:9}},12:{collection:24,set:{bubble:6}},13:{collect:2,collection:18,scenery:true,set:{crate:12}},
+ 14:{collection:30,set:{bubble:9},pattern:'checker'},15:{kind:'build',collect:2,collection:22,scenery:true,set:{crate:9}},16:{collection:18,set:{bubble:9}},
+ 17:{collection:20,set:{bubble:12}},18:{set:{crate:11}},19:{collection:28,set:{crate:7,bubble:6}},
+ 52:{collect:1,collection:26},82:{collection:36},53:{parcels:1},65:{collect:1,collection:40},75:{collection:36},96:{collection:30},94:{collect:1,collection:36},98:{collect:1,collection:40},119:{collection:30},122:{collect:1,collection:36},164:{collection:52},185:{collect:1,collection:40},189:{collect:1,collection:40},191:{collect:2,collection:22},
+ 209:{collect:1,collection:32},214:{collection:35},253:{collect:1,collection:32},268:{collect:1,collection:46}};
 // The rules a tuned page uses, read from its recipe and its obstacle list.
 export const pageRules=(page,recipe)=>[...new Set([...Object.keys(page.set||{}),...ruleOf[recipe.feature]||[],...ruleOf[page.extra]||[]].flatMap(r=>[r,...brings[r]||[]]))];
 
@@ -357,7 +365,7 @@ export function drawCurriculum({shapes,recipes,layouts,classic,filed=[],was=[],l
    const [seed,moves,colors,size]=deal;
    if(level>OPENING){
     sheet.draft=Object.fromEntries(['set','collection','bossHP'].filter(k=>sheet[k]!=null).map(k=>[k,sheet[k]]));
-    Object.assign(sheet,{seed,moves,colors},resize(sheet,size));
+    Object.assign(sheet,{seed,moves,colors},resize(sheet,size),amended[level]);
    }
   }
   if(sheet.set)sheet.amount=setList(sheet.set).length;

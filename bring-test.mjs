@@ -40,7 +40,7 @@ const WARM={got:1,used:1,left:FULL,day:3,run:0},have=(row,bomb)=>({helpers:{row:
 // Two places. Anything free takes one, a lit ball takes another.
 {const room=(streak,warm)=>{const s=fresh(147,{coins:900,streak,...(warm?{cocoa:{...WARM}}:{})});return [s,deal(s)]};
  for(const [streak,warm,n] of [[0,false,2],[0,true,1],[6,false,1],[6,true,1],[12,false,0],[12,true,0]])assert.equal(roomFor(room(streak,warm)[1]),n,streak+' '+warm);
- const [s,b]=room(6,true);assert.equal(bringAlong(s,b,['bomb','prism']),null);assert.ok(bringAlong(s,b,['prism']));assert.deepEqual(onBoard(b),[[UPGRADE,'both'],['prism','mine']]);assert.ok(!canBring(s,b));assert.equal(bringChip(s,b,false,true),'');
+ const [s,b]=room(6,true);assert.equal(bringAlong(s,b,['bomb','prism']),null);assert.ok(bringAlong(s,b,['prism']));assert.deepEqual(onBoard(b),[[UPGRADE,'both'],['prism','mine']]);assert.ok(!canBring(s,b));assert.equal(bringChip(s,b,true),'');
  assert.deepEqual((await trip(s)).journey.brought,['prism']);
  const [t,c]=room(0,false);bringAlong(t,c,['row','bomb']);t.cocoa={...WARM};assert.equal(serve(t,c),null,'a cup finds no room, and takes none');await trip(t)}
 // Every everyday level has room, and nothing but the three pieces changes.
@@ -78,6 +78,6 @@ assert.ok(boards>430,boards+' boards');
  const s=fresh(147,{coins:900,rewards:have(2,0),streak:6,cocoa:{...WARM}}),b=deal(s),clean=x=>assert.doesNotMatch(x,/undefined|NaN|hurry/i);
  for(const picks of [[],['prism']]){const html=bringSheet(s,b,picks);clean(html);assert.equal((html.match(/class="br-pick/g)||[]).length,3);assert.equal((html.match(/<li/g)||[]).length,PLACES)}
  assert.match(bringSheet(s,b),/You have 2/);assert.match(bringSheet(s,b),/Cocoa · 10 min left/);assert.match(bringSheet(s,b),/Not this time/);assert.match(bringSheet(s,b,['bomb']),/bring-go[^]*30/);
- assert.match(bringChip(s,b,false,true),/br-tip/);assert.equal((bringChip(s,b,false,false)+bringRow(s,b)).match(/data-action="bring"/g).length,2);
+ assert.match(bringChip(s,b,true),/br-tip/);assert.equal((bringChip(s,b,false)+bringRow(s,b)).match(/data-action="bring"/g).length,2);
  clean(shopPage(s,()=>'',['cut','cross','prism'].map(id=>({id,name:id,desc:'',cost:TOOL_PRICES[id]})),()=>'','helpers'));assert.ok(HELPERS.every(h=>h.id!=='start'));}
 console.log('Bring along passed: '+boards+' boards with two of them, prices '+BRING.map(priceOf).join(', ')+', never paid twice, never lost before a move.');

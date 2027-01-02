@@ -26,6 +26,28 @@ export function setDrawer(kit,open){
  if(document.documentElement.classList.contains('large'))kit.querySelector(open?'.dk-tools button:not(:disabled)':'.dk-open')?.focus({preventScroll:true});
 }
 
+// While a move plays out, the tools cannot be used but keep their look: only what is really
+// not available goes grey. Nothing is drawn again unless it changed, so nothing blinks.
+export function drawKit(kit,html,busy){
+ if(!kit)return;
+ if(kit.drawn!==html){kit.innerHTML=html;kit.drawn=html}
+ for(const b of kit.querySelectorAll(busy?'button:not(:disabled,[aria-disabled=true])':'[data-busy]')){
+  b.toggleAttribute('data-busy',busy);busy?b.setAttribute('aria-disabled','true'):b.removeAttribute('aria-disabled');
+ }
+}
+
+/* ---- Swipes ---- */
+// How much of a tile a finger travels before the swap starts.
+export const SWIPE=.4;
+// Where a swipe from space i goes: null while it is not one yet, -1 over the edge of the board.
+// A slanted start waits a little longer for its direction, unless the finger is already up.
+export function swipeTo(n,i,dx,dy,far,wait=true){
+ const x=Math.abs(dx),y=Math.abs(dy),long=Math.max(x,y),short=Math.min(x,y);far=Math.max(12,far);
+ if(long<=far||wait&&long<far*1.5&&short>long*.8)return null;
+ const r=Math.floor(i/n)+(x>y?0:Math.sign(dy)),c=i%n+(x>y?Math.sign(dx):0);
+ return r<0||c<0||r>=n||c>=n?-1:r*n+c;
+}
+
 /* ---- Keyboard and screen readers ---- */
 export const BOARD_HELP='Arrow keys move around. Shift and an arrow swaps two pieces. Enter picks a piece or fires a power. Press I to look closer.';
 // Where a space sits, counted from the first row and column on screen.

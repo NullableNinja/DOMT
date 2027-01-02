@@ -123,6 +123,9 @@ const idle=RECIPES.filter(r=>r.id!=='benefits'&&!recipes.has(r.id)).map(r=>r.id)
 const waiting=new Set(introductions.filter(([n])=>n>SETTLED).map(([,rule])=>'only-'+rule));
 assert(idle.every(id=>waiting.has(id)||id.startsWith('s-'))&&idle.filter(id=>!waiting.has(id)).length<=3,'Every assignment has a case: '+idle);
 
+// Nobody who has just learned to swipe gets three orders at once.
+for(let l=1;l<16;l++)assert(makeLevel(l).goals.length<=2,'Level '+l+' asks for three things');
+
 // Results of 200 plays per level, written by curve-report.mjs. Chance alone moves a win rate by
 // three points or so, so each level gets a margin and the averages do not.
 const lines=readFileSync(new URL('./docs/learning-curve.csv',import.meta.url),'utf8').trim().split('\n'),fields=lines[0].split(',');
@@ -132,23 +135,39 @@ const average=(list,key)=>list.reduce((n,r)=>n+r[key],0)/list.length;
 // A boss row mixes players who block with players who do not. Those who block finish early, so the middle
 // of all wins leaves more moves than one kind of player would.
 const spare=r=>target(r.level,r.kind).left*100+(r.kind==='boss'?8:0);
+// Set by hand from full careers, where a player has coworkers, equipment and streak powers. The simple player
+// of this table has none of that, so docs/careers.csv judges these levels. See sim/measure.mjs.
+const byCareer=new Set([49,53,59,65,74,75,89,96,99,109,119,138,154,166,169,185,209,214,218,223,235,253,256,266,268,276,279,289]);
+const careers=readFileSync(new URL('./docs/careers.csv',import.meta.url),'utf8').trim().split('\n').slice(1).map(l=>l.split(',')).map(([level,kind,moves,plays,win,,slow])=>({level:+level,kind,moves:+moves,plays:+plays,win:+win,slow:+slow}));
+assert.equal(careers.length,260);
+for(const r of careers){
+ const label='Level '+r.level+' ('+r.win+'% of first tries in careers)',[low,high]={tough:[58,93],boss:[68,98]}[r.kind]||[74,100];
+ assert.equal(r.moves,makeLevel(r.level).moves,label+' needs new careers');assert(r.plays>=80);assert(r.win>=low&&r.win<=high,label);
+ // One unlucky player in a few hundred is chance, two in a hundred are not.
+ assert(r.slow<=1.5,label+' takes '+r.slow+'% more than five tries');
+}
+for(const [kind,low,high] of [['tough',72,83],['plain',88,95],['boss',79,89]])assert((n=>n>=low&&n<=high)(average(careers.filter(r=>r.kind===kind),'win')),kind+' levels in careers');
+assert(average(careers,'slow')<=.3,'Too many players need more than five tries');
 let wide=0;const swingy=[];
 for(const r of played){
  const label='Level '+r.level+' ('+r.win_percent+'% wins, '+r.median_moves_left+' moves left)',plan=target(r.level,r.kind);
  // Boss rows are played with a coworker's skill, see tune-bosses.mjs. Their place is 75 to 88 in a hundred.
  const aim=r.kind==='boss'&&r.level>10?{...plan,low:.75,high:.88}:plan;
  assert.equal(r.moves,makeLevel(r.level).moves,label+' needs new plays');assert.equal(r.kind,CAMPAIGN[r.level-1].kind);assert(r.plays>=200);
+ // The floor for everybody, also where careers decide: this player has no streak, no coworker and no tools.
+ if(r.level>20&&r.level<=SETTLED)assert(r.win_percent>=55,label+' leans on powers too much');
+ if(byCareer.has(r.level))continue;
  assert(r.win_percent>=50,label);
  assert(r.win_percent>=aim.low*100-9&&r.win_percent<=aim.high*100+9,label);
+ // After a boss two easy ones, up to level 100. The ramp of 11-19 has its own numbers.
+ if(r.level>10&&r.level<=100&&[1,2].includes(r.level%10))assert(r.win_percent>=89,label+' should be easy');
  // A few boards win in bursts. No budget gives them both a fair win rate and a close finish.
  if(r.left_share_percent>spare(r)+12)swingy.push(r.level);
  if(r.win_percent<aim.low*100-5||r.win_percent>aim.high*100+5||r.left_share_percent>spare(r)+6)wide++;
 }
-// Three early close ones (29, 33, 35) have a stricter plan now and still win in bursts.
-assert(swingy.length<=12,'Too many wins with moves to burn: '+swingy);
-// 37 of them are levels 11–300: boards with few kinds of rule often leave more spare moves than the plan asks for.
-assert(wide<=65,wide+' levels are well outside their range');
-for(const [kind,low,high,left] of [['debut',89,96,30],['practice',89,96,30],['opener',89,96,30],['rest',89,96,30],['build',78,88,23],['peak',64,76,16],['boss',71,83,20],['hard',54,66,15]]){
+assert(swingy.length<=10,'Too many wins with moves to burn: '+swingy);
+assert(wide<=50,wide+' levels are well outside their range');
+for(const [kind,low,high,left] of [['debut',89,96,30],['practice',89,96,30],['opener',89,96,30],['rest',89,96,30],['build',78,88,21],['peak',64,76,16],['boss',71,83,20],['hard',54,66,15]]){
  const group=played.filter(r=>r.level>40&&r.kind===kind),win=average(group,'win_percent');
  assert(win>=low&&win<=high,kind+' levels average '+win);
  assert(average(group,'left_share_percent')<=left,kind+' levels leave too many moves');
