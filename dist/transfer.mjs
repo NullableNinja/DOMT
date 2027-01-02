@@ -29,6 +29,7 @@ import {recoverPayday,COIN_CAP} from './payday.mjs';
 import {PACKS} from './soundpacks.mjs';
 import {TUNES} from './band.mjs';
 import {validAims} from './boss-aim.mjs';
+import {older} from './older.mjs';
 import {FOLD_MARKS} from './curriculum.mjs';
 import {FREE_MOVES,SHAPE_BY_ID,RECIPE_BY_ID,OBSTACLES,POWERS,FOLDS,legalMoves,findMatches,isSolid} from './engine.mjs';
 
@@ -310,6 +311,6 @@ export async function readSave(file){
   const s=JSON.parse(raw);
   // Its boards can only be checked with the rules of their own volumes.
   await need(Math.max(1,...[s?.highest,...modes.map(m=>s?.[m]&&standsAt(s[m]))].filter(Number.isSafeInteger))).catch(e=>{away=true;throw e});
-  return validate(tidy(s));
+  return validate(tidy(older(s)));
  }catch{throw Object.assign(new Error(away?'This save needs levels that are not on this device yet. Connect to the internet and try again.':'Choose an intact DOMT backup under 4 MB.'),{away})}
 }
