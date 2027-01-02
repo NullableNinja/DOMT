@@ -26,6 +26,10 @@ export const reliefAt=(left,size)=>{const near=Math.max(0,1-left/(TENTHS/2));ret
 // quarter of its speed until the next move. In milliseconds.
 export const HOLD=4000,HELD=.25;
 export const passes=(still,gone)=>{const full=Math.max(0,Math.min(gone,HOLD-still));return full+(gone-full)*HELD};
+// A board from before the clock was cut to seventy seconds may hold up to three minutes. It opens with a full clock.
+export function fitClock(s){if(clocked(s)&&s.moves>TENTHS)s.moves=TENTHS;return s}
+// Lost twice against the clock: the way without it is offered first.
+export const spareClock=s=>s.status==='lost'&&clocked(s)&&triesOf(s)>0;
 // The last third. The friend looks worried and the clock can be heard.
 export const tight=s=>s.moves<=limit(s)/3;
 export const SCENES=[

@@ -1,6 +1,6 @@
 // Rescue on screen: the little room over the board, the friend in it, the cabinet that rolls nearer, the clock and
 // the cards. See rescue.mjs for the rules and rescue-paper.mjs for the loose paper.
-import {TENTHS,SECONDS,HOLD,passes,tight,BREATHS,STEPS,TOTAL,PRIZE,isRescue,clocked,nearness,sceneOf,lineOf,triesOf,bestOf} from './rescue.mjs';
+import {fitClock,spareClock,TENTHS,SECONDS,HOLD,passes,tight,BREATHS,STEPS,TOTAL,PRIZE,isRescue,clocked,nearness,sceneOf,lineOf,triesOf,bestOf} from './rescue.mjs';
 import {createPaper,FULL} from './rescue-paper.mjs';
 import {rushClock} from './rush-ui.mjs';
 import {bossArt,load} from './boss-art.mjs';
@@ -80,7 +80,7 @@ export function createRescue(host){
  return {
   on,stop,tenths:()=>Math.ceil(left/100),
   open(s){
-   stop();paper?.stop();watch?.disconnect();clearTimeout(back);shell=document.getElementById('boardShell');if(!shell)return;
+   fitClock(s);stop();paper?.stop();watch?.disconnect();clearTimeout(back);shell=document.getElementById('boardShell');if(!shell)return;
    load(sceneOf(s.bonus).who);load(sceneOf(s.bonus).who,'portrait');
    shell.insertAdjacentHTML('afterbegin',roomMarkup(s));left=s.moves*100;still=0;said=-1;near=-1;pose='idle';ended=s.status!=='playing';bored=0;
    paper=createPaper(q('.rs-paper'),{calm:!host.motion(),room:parseFloat(getComputedStyle(shell).getPropertyValue('--room'))||4});paper.set(s.mask,want(s));paper.settle();roll(s,true);look(s.status==='won'?'idle':rest(s));
@@ -152,7 +152,7 @@ export function rescueIntro(s){
 }
 export function rescueResult(s,save,onward,practice=false){
  const t=sceneOf(s.bonus),won=s.status==='won',on=onward?'<button class="primary" data-action="path-next">'+onward+'</button>':'<button class="primary" data-action="map">Back to the map</button>';
- if(!won)return title('Rescue','So close!')+face(s,'embarrassed')+'<p>'+t.friend+' is fine. Just a little flat.</p><button class="primary" data-action="retry">Once more, with a head start</button><span class="fs-gap"></span>'+(onward&&!practice?pair(plain('path-next',onward),plain('map','Map')):plain('map','Back to the map'));
+ if(!won)return title('Rescue','So close!')+face(s,'embarrassed')+'<p>'+t.friend+' is fine. Just a little flat.</p>'+(spareClock(s)?'<button class="primary" data-action="rescue-calm">Once more, without a clock</button><button class="secondary" data-action="retry">Once more with the clock</button>':'<button class="primary" data-action="retry">Once more, with a head start</button>')+'<span class="fs-gap"></span>'+(onward&&!practice?pair(plain('path-next',onward),plain('map','Map')):plain('map','Back to the map'));
  return '<div class="ru-end">'+scraps(28)+title((practice?'Practice · ':'')+'Rescue',t.friend+' is free!')+face(s,['embarrassed','happy','smug'][pride(s)])+'<p class="rs-says">'+lineOf(s)+'</p><p class="rs-small">'+(clocked(s)?minutes(s.moves)+' to spare. ':s.moves+(s.moves===1?' move to spare. ':' moves to spare. '))+['Phew!','Nicely done.','He is telling everybody.'][pride(s)]+'</p>'+
   (practice||!s.reward?'':'<span class="dk-earned" aria-label="'+s.reward+' coins earned">'+ICON.coin+'<b data-count="'+s.reward+'">+'+s.reward+'</b></span>')+
   (practice?'<button class="primary" data-action="map">Back to the map</button>':on)+'<span class="fs-gap"></span>'+(onward&&!practice?pair(plain('retry','Play again'),plain('map','Map')):plain('retry','Play again'))+'</div>';

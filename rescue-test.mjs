@@ -1,7 +1,7 @@
 // Rescue: where it stands, its board that never refills, its count, the cabinet, its prize and its save.
 // OLD=/path/to/an/older/dist node rescue-test.mjs also asks that version to read the saves of this one.
 import assert from 'node:assert/strict';
-import {TENTHS,RELIEF,reliefAt,passes,tight,BREATHS,STEPS,TOTAL,STOCK,HEAD,PRIZE,PIECES,rescueStage,rescueHere,rescueBoard,isRescue,clocked,nearness,triesOf,opened,stockOf,drains,bestOf,timeUp,fileRescue,playRescue,lineOf,afterRescueMove} from './dist/rescue.mjs';
+import {fitClock,spareClock,TENTHS,RELIEF,reliefAt,passes,tight,BREATHS,STEPS,TOTAL,STOCK,HEAD,PRIZE,PIECES,rescueStage,rescueHere,rescueBoard,isRescue,clocked,nearness,triesOf,opened,stockOf,drains,bestOf,timeUp,fileRescue,playRescue,lineOf,afterRescueMove} from './dist/rescue.mjs';
 import {kindAt} from './dist/stage-kinds.mjs';
 import {rushStage} from './dist/rush.mjs';
 import {rescueIntro,rescueResult,roomMarkup} from './dist/rescue-ui.mjs';
@@ -111,6 +111,13 @@ for(const s of [rescueBoard(3),rescueBoard(3,{clock:false}),rescueBoard(3,{tries
 
 /* Time given back: little while the cabinet is far, much at the last moment, and never more for a smaller match. */
 for(const size of [0,1,2]){let last=1e9;for(let left=0;left<=TENTHS;left+=10){const r=reliefAt(left,size);assert.ok(r<=last&&r>=0);if(size)assert.ok(r>=reliefAt(left,size-1));last=r}assert.equal(reliefAt(TENTHS,size),RELIEF.far[size]);assert.equal(reliefAt(0,size),RELIEF.near[size])}
+/* A board half played under the old three minutes opens with a full clock, and one within the time as it was. */
+{const s=rescueBoard(3);s.turn=4;for(const [had,gets] of [[1800,TENTHS],[1630,TENTHS],[TENTHS,TENTHS],[410,410]]){s.moves=had;const back=await round(save(36,{mode:'bonus',bonus:{...copy(s),introduced:true}}));fitClock(back.bonus);assert.equal(back.bonus.moves,gets);assert.ok(nearness(back.bonus)>=0&&nearness(back.bonus)<STEPS);assert.match(rescueIntro(back.bonus),gets===TENTHS?/1:10 left/:/0:41 left/);
+  const m=any(back.bonus),r=playRescue(back.bonus,m.a,m.b);assert.ok(r.valid&&r.state.moves<=TENTHS)}
+ const calm=rescueBoard(3,{clock:false});assert.equal(fitClock(calm).moves,BREATHS)}
+/* After the second loss the way without the clock comes first. Never for somebody who already plays that way. */
+{const sheet=(tries,clock=true)=>{const s=rescueBoard(3,{tries,clock});s.moves=0;s.status='lost';return rescueResult(s,save(36),'Level 36')},first=html=>/class="primary" data-action="([\w-]+)"/.exec(html)[1];
+ assert.equal(first(sheet(0)),'retry');assert.equal(first(sheet(1)),'rescue-calm');assert.equal(first(sheet(2)),'rescue-calm');assert.match(sheet(1),/data-action="retry"/);assert.equal(first(sheet(1,false)),'retry');assert.ok(!spareClock(rescueBoard(3,{tries:1})))}
 /* Whoever looks around for long is helped: after four seconds the clock runs at a quarter, however it is cut up. */
 assert.equal(passes(0,3000),3000);assert.equal(passes(0,8000),5000);assert.equal(passes(5000,4000),1000);
 {let sum=0;for(let t=0;t<9000;t+=100)sum+=passes(t,100);assert.equal(sum,passes(0,9000))}
