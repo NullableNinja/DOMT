@@ -4,14 +4,14 @@ const entry=process.cwd()+'/dist/app.mjs'
 const key=fs.readFileSync(entry,'utf8').match(/const KEY='([^']+)'/)[1]
 const noop=()=>{},clicks={},items=new Map(),storage=new Map()
 function node(id){
- if(!items.has(id))items.set(id,{dataset:{},style:{setProperty:noop},classList:{add:noop,remove:noop,toggle:noop,contains:noop},remove:noop,focus:noop,append:noop,setAttribute:noop,removeAttribute:noop,getAttribute:noop,querySelector:node,querySelectorAll:()=>[],addEventListener:noop,insertAdjacentHTML:noop,innerHTML:'',hidden:true})
+ if(!items.has(id))items.set(id,{dataset:{},style:{setProperty:noop,removeProperty:noop},classList:{add:noop,remove:noop,toggle:noop,contains:noop},remove:noop,focus:noop,append:noop,setAttribute:noop,removeAttribute:noop,getAttribute:noop,querySelector:node,querySelectorAll:()=>[],addEventListener:noop,insertAdjacentHTML:noop,innerHTML:'',hidden:true})
  return items.get(id)
 }
 for(const key of ['coins'])node(key).parentElement=node('parent')
 globalThis.localStorage={getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,String(v)),removeItem:k=>storage.delete(k)}
 globalThis.document={documentElement:node('html'),body:node('body'),getElementById:node,querySelector:node,querySelectorAll:()=>[],createElement:node,addEventListener:(name,fn)=>clicks[name]=fn}
 globalThis.window={scrollTo:noop,addEventListener:noop,matchMedia:()=>({matches:false})}
-globalThis.matchMedia=window.matchMedia;
+globalThis.matchMedia=window.matchMedia;globalThis.addEventListener=noop;globalThis.innerWidth=393;globalThis.innerHeight=852;
 globalThis.history={replaceState:noop}
 globalThis.location={hash:'#recover',href:'https://example.org/#recover',reload:noop}
 globalThis.setTimeout=globalThis.setInterval=noop
