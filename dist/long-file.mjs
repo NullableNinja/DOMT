@@ -1,4 +1,5 @@
 import {longBudgets} from './endless-budgets.mjs';
+import {funDeal} from './fun-file.mjs';
 // The long file plans cases 3,001–10,000 a chapter at a time from familiar rules.
 // Each chapter runs as a wave: a gentle start, a build, a short rest, a climb and a boss.
 // One climb in five ends with a hard file.
@@ -139,7 +140,7 @@ export function longPlanner(shapes,recipes,page){
    else if((slot===3||slot===7||slot===pause)&&!['mailrun','duplicate'].includes(id))sheet.giftPower=toys[(c+slot)%toys.length];
    const deal=longBudgets(level);
    // A page without a measured deal stays a plan. Play keeps the older board until then.
-   return Object.assign(sheet,deal,{tuned:!!deal});
+   return Object.assign(sheet,deal,deal&&funDeal(level),{tuned:!!deal});
   });
  }
  return level=>{

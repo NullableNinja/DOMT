@@ -58,11 +58,12 @@ for(const link of [good,'#file/c/14/200/3','#file/c/33/900000/3','#file/c/10/100
 }
 assert(wins>1);
 const end=(score,status='won')=>passResult(veteran(90),{...passBoard(good),score,status},draw);
-assert.match(end(5000),/You beat it.*790 points clear/s);assert.match(end(4210),/perfect tie/);assert.match(end(4000),/210 points short/);assert.match(end(9999,'lost'),/Not filed/);
+assert.match(end(5000),/You beat it.*790 points clear/s);assert.match(end(4210),/perfect tie/);assert.match(end(4000),/210 points short/);assert.match(end(9999,'lost'),/Not finished/);
 
 // A newcomer hears about swapping first, and never more than two rules.
 const offer=passOffer(fresh(),good,draw);
-assert(offer.includes('Pearl’s colleague scored 4,210 on level 62. Beat that.'));assert.match(offer,/Swap two neighbors/);assert((offer.match(/class="instruction/g)||[]).length<=1);
+assert(offer.includes('A friend scored 4,210 on level 62. Can you beat it?'));assert.match(offer,/Swap two neighbors/);assert((offer.match(/class="instruction/g)||[]).length<=1);
+assert(offer.includes('data-action="pass-start"')&&!offer.includes('pass-leave'));assert(passOffer(veteran(90),good,draw).includes('pass-leave'));
 assert.equal(newRules(veteran(3000),makeLevel(62)).length,0);assert(!passOffer(veteran(3000),good,draw).includes('pf-rules'));
 assert.equal(passButton(null),'');assert(passButton(good).includes('aria-label="Pass this file along"'));
 

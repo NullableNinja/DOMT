@@ -11,13 +11,14 @@ import {init,today,finishBoard,dayIndex,dailyConfig,starsFor,medals} from './dis
 import {makeLevel,move,suggest} from './dist/engine.mjs';
 import {boardRules,taughtBy} from './dist/curriculum.mjs';
 import {prepareExtras} from './dist/overtime.mjs';
+import {prepBenefits} from './dist/benefits.mjs';
 import {prepSchedule,isOpen,closedFeature,dueIntro} from './dist/schedule.mjs';
 import {prepEvents} from './dist/events.mjs';
 import {refundSlips} from './dist/helpers.mjs';
 import {eventsPage} from './dist/events-ui.mjs';
 import {encodeSave,readSave} from './dist/transfer.mjs';
 const draw=i=>'['+i+']',clone=x=>JSON.parse(JSON.stringify(x)),DAY=FIRST_FILE+11;
-const save=(highest=60,x={})=>{const s=init({version:2,coins:0,highest,stars:Object.fromEntries(Array.from({length:highest-1},(_,i)=>[i+1,3])),streak:3,companions:{0:1,5:2},equipped:5,boosts:{cut:3,cross:3,prism:2},settings:{theme:'dark',music:true,sound:true,muted:false,musicVolume:40,soundVolume:72,motion:true,haptic:true},mode:'journey',journey:null,stamps:{},finds:{},seen:{},records:{},certified:{},schedule:{open:{}},...x});prepareExtras(s);prepSchedule(s);return s};
+const save=(highest=60,x={})=>{const s=init({version:2,coins:0,highest,stars:Object.fromEntries(Array.from({length:highest-1},(_,i)=>[i+1,3])),streak:3,companions:{0:1,5:2},equipped:5,boosts:{cut:3,cross:3,prism:2},settings:{theme:'dark',music:true,sound:true,muted:false,musicVolume:40,soundVolume:72,motion:true,haptic:true},mode:'journey',journey:null,stamps:{},finds:{},seen:{},records:{},certified:{},schedule:{open:{}},...x});prepareExtras(s);prepBenefits(s);prepSchedule(s);return s};
 const solve=b=>{while(b.status==='playing'){const m=suggest(b);b=move(b,m.a,m.b,{record:false}).state}return b};
 // Coins from files alone: a test save also collects medals, 30 each.
 const files=s=>s.coins-30*Object.keys(s.medals).length;

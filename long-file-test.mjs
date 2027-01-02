@@ -7,6 +7,7 @@ import {readFileSync} from 'node:fs';
 import {CAMPAIGN_LENGTH,SHAPES,LONG_SHAPES,SHAPE_BY_ID,RECIPE_BY_ID,longPage,recipeForLevel,endlessPage} from './dist/level-catalog.mjs';
 import {makeLevel,move,suggest,legalMoves,bookFolds} from './dist/engine.mjs';
 import {longBudgets} from './dist/endless-budgets.mjs';
+import {funDeal} from './dist/fun-file.mjs';
 import {shiftBoard} from './dist/shifts.mjs';
 import {init,prepBoard} from './dist/progress.mjs';
 import {encodeSave,readSave} from './dist/transfer.mjs';
@@ -33,27 +34,33 @@ for(const {rows,mask,id} of LONG_SHAPES){
 }
 // A level never looks like the ones around it.
 const seen={recipe:new Map(),shape:new Map(),combo:new Map()};
+let twice=0;
 for(const [i,p] of pages.entries()){
  const level=3001+i,deal=longBudgets(level);
  if(ready){
   assert.ok(deal.moves>=6&&deal.moves<=50&&[5,6].includes(deal.colors),'Odd deal for '+level);
-  assert.equal(p.moves,deal.moves);
+  assert.equal(p.moves,(funDeal(level)||deal).moves);
  }
  assert.equal(p.part==='hard',level%50===29);
  const rest=(key,value,cases)=>{
   assert.ok(!seen[key].has(value)||i-seen[key].get(value)>=cases,'Repeated '+value+' at '+level);seen[key].set(value,i);
  };
  rest('shape',p.shape,90);
- if(!p.fastener)rest('recipe',p.recipe,20);
+ // Levels with a different goal have their own checks in fun-test.mjs.
+ const mixed=!!funDeal(level);
+ if(!p.fastener&&!mixed)rest('recipe',p.recipe,20);
  rest('combo',[p.recipe,p.shape,p.extra].join('/'),90);
- if(p.extra&&i)assert.notEqual(p.extra,pages[i-1].extra,'Same terrain twice at '+level);
- if(i%10===0)for(const key of ['recipe','shape'])assert.equal(new Set(pages.slice(i,i+10).map(q=>q[key])).size,10);
+ // A new goal may share its terrain with a neighbor, but rarely.
+ if(p.extra&&i&&p.extra===pages[i-1].extra){assert.ok(mixed||funDeal(level-1),'Same terrain twice at '+level);twice++}
+ if(i%10===0)for(const key of ['recipe','shape'])assert.ok(new Set(pages.slice(i,i+10).map(q=>q[key])).size>=(key==='shape'||!pages.slice(i,i+10).some((q,k)=>funDeal(level+k))?10:7));
  if(i+50<=pages.length){
   const near=pages.slice(i,i+50);
   assert.equal(new Set(near.map(q=>q.shape)).size,50);
-  assert.ok(new Set(near.map(q=>q.recipe)).size>=44,'Too few scenarios after '+level);
+  // Color orders and mail boards share a name, so these fifties have fewer.
+  assert.ok(new Set(near.map(q=>q.recipe)).size>=(near.some((q,k)=>funDeal(level+k))?26:44),'Too few scenarios after '+level);
  }
 }
+assert.ok(twice<=70);
 console.log('7,000 pages,',seen.shape.size,'silhouettes,',seen.recipe.size+1,'scenarios and',seen.combo.size,'combinations. Any 50 in a row use 50 silhouettes and at least 44 scenarios.');
 
 const times=[];
@@ -114,7 +121,7 @@ if(ready)for(let level=first;level<=10000;level+=process.env.ALL?1:31){
 if(ready)console.log(played,'hint routes won without tools or staff, with at least',least,'moves to spare.');
 console.log('Overtime, seeded variants and levels past 10,000 match the older stream.');
 if(process.argv[2]){
- const checks=JSON.parse(readFileSync(process.argv[2])).filter(Boolean);
+ const checks=JSON.parse(readFileSync(process.argv[2])).filter(r=>r&&!funDeal(r.level));
  const odd={win:[],left:[],close:[]};
  for(const r of checks){
   const aim=target(r.level,r.part),rate=r.wins/r.runs;

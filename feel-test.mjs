@@ -1,4 +1,5 @@
 // The moments around a move: the spare-move show, the finished-goal stamp, and what comes next.
+import {CAMPAIGN_LENGTH} from './dist/level-catalog.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {makeLevel,move,suggest,finale} from './dist/engine.mjs';
@@ -86,7 +87,7 @@ for(const skip of [false,true]){
    if(tool){assert.equal(b.gift,tools[tool]);assert(s.boosts[b.gift]>before[b.gift])}
   }
  }
- assert.equal(nextLine(s),'');
+ s.highest=CAMPAIGN_LENGTH+1;assert.equal(nextLine(s),'');
 }
 used.delete('');assert.equal(used.size,6,[...used].join(' | '));
 // No tool is promised before tools open, or twice.
