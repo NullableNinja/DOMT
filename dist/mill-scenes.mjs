@@ -50,10 +50,11 @@ export const duck='<svg class="pt-clerk" aria-hidden="true" viewBox="0 0 76 44" 
 // Blueline stands in the chapters that mention her. Poses: 1 waiting, 2 holding a blank
 // sheet, 3 marking, 4 surprised, 5 smiling, 6 asleep. Chapter numbers count from 501.
 const poses={502:2,505:2,506:3,507:1,509:5,512:1,513:4,515:3,516:3,518:6,525:1,527:3,529:5,530:1,532:5,536:3,539:5,540:3,543:5,551:4,552:1,554:5,559:5,562:3,569:4,572:1,582:5,592:1,599:2};
+const address=pose=>'story-blueline-'+pose+'.webp?v='+STORY_ART.blueline[pose-1];
 // `left` moves her to the other gap, when Pip’s tail shows in her own.
 export const blueline=(chapter,left=false)=>{
  const k=poses[chapter];
- return k?'<i class="mill-blueline'+(k===6?' asleep':left?' left':'')+'" style="background-image:url(./story-blueline-'+k+'.webp?v='+STORY_ART.blueline[k-1]+')"></i>':'';
+ return k?'<i class="mill-blueline'+(k===6?' asleep':left?' left':'')+'" style="background-image:url('+address(k)+')"></i>':'';
 };
 export const millSets=[
  ['millyard','#2f6a5a','wellies clock bucket','rain'],['gatehouse','#3f6fae','puzzle kettle files','plane'],
