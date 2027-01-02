@@ -36,6 +36,7 @@ import {paydayBoard,paydayInfo,COIN_CAP,afterPaydayMove,filePayday} from './payd
 import {coinArt} from './cashart.mjs';
 import {createTally} from './tally.mjs';
 import {repairNote} from './repairs.mjs';
+import {stampsFor,landStamp,keepStamp,clearStamp,closeCall,HOLD} from './last-stamp.mjs';
 import {LIMIT,pace,openTotal,setTotal,closeTotal} from './spare-show.mjs';
 import {dealLadder,dropStep,caughtAt,straightWins,popStart} from './ladder.mjs';
 import {ballButton,ballRow,aboutBall,litTiles} from './ball.mjs';
@@ -499,7 +500,7 @@ function begin(l,mode='journey',variant=0,options=null,assist=false){
  b.initialMoves=b.moves;save[mode]=b;openBoard();
 }
 function openBoard(){
- clearBoss();if(state()?.boss!=null)loadBoss(BOSSES[state().boss].sprite);
+ clearBoss();clearStamp();if(state()?.boss!=null)loadBoss(BOSSES[state().boss].sprite);
  $('announcer').textContent='';
  selected=booster=down=null;hints=[];tab='play';persist();enterLevel();
 }
@@ -1228,9 +1229,10 @@ function renderHUD(s){
  const summary=gs.map(g=>g.label+' '+remaining(g)+' left').join(', ');
  hud.innerHTML='<div class="moves '+(s.moves<=5?'danger':'')+'"><span>MOVES</span><b>'+s.moves+'</b></div><button class="targets" data-action="goals" aria-label="Review goals. '+summary+'"><div class="goal-title">'+(boss?'Defeat the boss':'Level goals')+'</div>'+(boss?'<div class="boss-hud">'+bossFigure(BOSSES[s.boss].sprite,hudPose(s))+'<div class="boss-text"><div class="boss-title">'+BOSSES[s.boss].name+'</div><div class="hpbar" role="progressbar" aria-label="Boss health" aria-valuenow="'+s.bossHP+'" aria-valuemax="'+s.maxHP+'"><div style="width:'+(100*s.bossHP/s.maxHP)+'%"></div><span>'+s.bossHP+' / '+s.maxHP+' HP</span></div><div class="boss-caption">'+attackText(s)+'</div></div></div>':'<div class="goals count-'+gs.length+(gs.some(g=>g.total>99)?' long':'')+'">'+gs.map(g=>'<div data-goal-kind="'+g.kind+'" class="goal goal-v2 '+(remaining(g)===0?'met':'')+'"><span class="goalicon">'+goalArt(s,g)+'</span><span><b class="'+(remaining(g)===0?'done':'')+'">'+status(g)+'</b><small>'+g.label+'</small><span class="meter"><i style="width:'+(100*progressOf(g)/g.total)+'%"></i></span></span></div>').join('')+'</div>')+'</button>';
  rollScore($('score'),s.score,bossMotion());renderMeta(s);if(!s.testId&&s.shift==='jam')$('main').querySelector('.dk-tab>span').textContent=shiftTitle(s);
+ keepStamp(hud);
  if(was!==undefined&&was!==String(s.moves)&&bossMotion())hud.querySelector('.moves')?.classList.add('tick');
 }
-function announceGoals(before,after,frames=[]){
+function announceGoals(before,after,frames=[],stamped=false){
  if(after.weekEvent){$('announcer').textContent=weekAnnouncement(after);return}
  if(after.rival){
   $('announcer').textContent=rivalAnnouncement(after);
@@ -1246,8 +1248,9 @@ function announceGoals(before,after,frames=[]){
  let met=changes.filter(g=>!remaining(g));
  if(after.concept)$('announcer').textContent=(conceptStatus(after)+'. ').replace('!.','!')+after.moves+' moves left.'+(isMail(after)?mailSpoken(after):'');
  else $('announcer').textContent=spoken(frames,changes.map(g=>remaining(g)?g.label+' '+progressOf(g)+' of '+g.total:g.label+' done'),after);
+ // Everyday goals lit up as they were met.
  if(after.status!=='playing')return;
- if(met.length){sound('goal');toast('✓ '+met.map(g=>g.label).join(' and ')+' complete')}
+ if(met.length&&!stamped){sound('goal');toast('✓ '+met.map(g=>g.label).join(' and ')+' complete')}
  else if(before.moves>5&&after.moves<=5){sound('warning');toast('5 moves left')}
 }
 
@@ -1440,10 +1443,10 @@ async function attempt(a,b,tool=null){
  // closed mid-animation must never lose both the run and the earned prize.
  const weekFiled=next.weekEvent&&next.status!=='playing'&&fileWeek(save,next);
  persist();
- let before=s;const endPace=paceTurn();
+ let before=s;const endPace=paceTurn(),stamps=stampsFor(s,res.frames,next);
  try{
   for(let frame of res.frames){
-   let prior=before;before=frame.state;
+   let prior=before;before=frame.state;const done=stamps.find(x=>res.frames[x.frame]===frame);
    const show=()=>playFrame(frame,$('board'),$('boardShell'),gem,bossMotion(),prior);
    if(frame.kind==='book'){if(book==='book')await foldMotion(a,b);else{sound('turn');await playFold(book,frame,$('board'),$('boardShell'),gem,bossMotion());sound('unfold')}renderBoard(frame.state);continue}
    if(frame.kind==='swap'){sound('swap');await animateSwap(a,b);renderBoard(frame.state);continue}
@@ -1458,12 +1461,12 @@ async function attempt(a,b,tool=null){
     show();if(frame.indices.length)sound('match',frame.chain);
     if(frame.removedObstacles?.length)sound('break');if(frame.chain>1&&!frame.encore){music.intensify(frame.chain);combo(frame.chain)}
     popPoints(frame,prior,$('boardShell'),bossMotion());
-    await sleep(200);renderHUD(frame.state);renderBoard(frame.state,frame);showTerrainEvents(frame.events);
+    await sleep(200);renderHUD(frame.state);renderBoard(frame.state,frame);if(done)await goalDone(done);showTerrainEvents(frame.events);
     if(wasHit(prior,frame.state))flinch(frame.state,bossMotion());
     if(frame.events?.some(e=>e.type==='unfold'))await sleep(480);continue
    }
    if(frame.kind==='mechanic'&&frame.events?.some(e=>e.type==='current'))await animateCurrent(frame.events.find(e=>e.type==='current').indices);
-   renderBoard(frame.state,frame);renderHUD(frame.state);show();showTerrainEvents(frame.events);
+   renderBoard(frame.state,frame);renderHUD(frame.state);show();if(done)await goalDone(done);showTerrainEvents(frame.events);
    if(frame.kind==='fall')await sleep(frame.events?.length?420:frame.created?.length?350:175);
    if(frame.kind==='mechanic'){
     const turned=frame.events?.some(e=>e.type==='phase');
@@ -1477,15 +1480,16 @@ async function attempt(a,b,tool=null){
  }finally{
   endPace();
   const scored=(show?next.score-show.bonus:next.score)-s.score,longest=Math.max(1,...res.frames.map(f=>f.kind==='clear'&&f.chain||1));
-  const cheer=praise(longest,scored);
+  const cheer=praise(longest,scored),close=closeCall(next);
   if(cheer&&bossMotion()){
    showPraise(cheer,scored,$('overlay'));if(cheer.tier>=3){sound('goal');buzz([12,24,18])}
-   if(show)await sleep(750);
+   if(show||close)await sleep(750);
   }else if(cheer?.tier>=3)toast(cheer.word+' +'+scored.toLocaleString());
   // A long chain that did not win comes to rest on one quiet high note.
   if(longest>=4&&next.status==='playing')sound('resolve');
+  if(close&&bossMotion()){comboText(close);await sleep(750);if($('overlay'))$('overlay').innerHTML=''}
   if(show)try{await playSpare(show,before)}catch(e){console.error(e)}
-  renderHUD(next);renderBoard(show?show.state:next);announceGoals(s,next,res.frames);
+  renderHUD(show?show.state:next);renderBoard(show?show.state:next);announceGoals(s,next,res.frames,stamps.length>0);
   if(next.status!=='playing')toasts.hold();
   if(benefitNote){toast(benefitNote);if(benefitNote.startsWith('Golden')){sound('goal');buzz([14,32,20])}}
   if(next.status!=='playing'){if(!next.weekEvent&&!next.benefitDemo&&next.status==='won'&&next.boss!==null&&!next.lab&&!next.testId&&save.mode!=='journey'){bossScene(next,true);await sleep(1580)}syncMusic();await sleep(280);busy=false;finalize(weekFiled)}
@@ -1514,6 +1518,13 @@ async function animateCurrent(path=[]){
  let board=$('board'),cells=[...board.querySelectorAll('.cell')];
  for(let k=0;k<path.length;k++){let a=cells[path[k]],b=cells[path[(k+1)%path.length]],p=a?.querySelector('.piece');if(!a||!b||!p)continue;let r=a.getBoundingClientRect(),q=b.getBoundingClientRect();p.style.transition='transform 220ms ease';p.style.transform='translate('+(q.x-r.x)+'px,'+(q.y-r.y)+'px)';a.style.zIndex=4}
  await sleep(230)
+}
+// A goal is finished: it lights up, and the winning one is stamped while everything waits.
+async function goalDone(done){
+ const on=bossMotion();landStamp($('hud'),done,on);
+ if(!done.last){sound('goal');buzz(20);return}
+ sound('done');buzz([20,30,45]);
+ if(on){const shell=$('boardShell');shell?.classList.add('ls-thump');await sleep(HOLD);shell?.classList.remove('ls-thump')}
 }
 // The board is already won. Spare moves land as powers and go off on their own.
 async function playSpare(show,before){
