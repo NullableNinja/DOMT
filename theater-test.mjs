@@ -91,7 +91,7 @@ for(const [i,{node,html,covers,buttons,rewind,note}] of all.entries()){
 // A volume that is still on the long file borrows its curtains.
 assert.equal(volumes.size,REGIONS.filter((_,i)=>i%5===0&&!CAMPAIGN[i*10].filed).length);
 assert.equal(wins.size,new Set(CHAPTERS.map(c=>c.intro)).size);
-assert.equal(props.size,REGIONS.length>500?45:REGIONS.length>400?37:REGIONS.length>300?28:20);
+assert.equal(props.size,REGIONS.length>600?53:REGIONS.length>500?45:REGIONS.length>400?37:REGIONS.length>300?28:20);
 // Offscreen pausing must not reset an open flap.
 const {node,buttons,covers}=all[0];
 document.querySelectorAll=()=>[node];

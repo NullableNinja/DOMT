@@ -26,12 +26,15 @@ export const draftCutouts=[
  ['Spiral stairs','tnv999wom','Two hundred steps, and then the same ones down.']
 ];
 // A board with an older rule and obstacles asks for both, so a skill or a power always has something to do.
-// An s after the number of obstacles means that about one in six of them may stay.
+// An s after the number of obstacles means that about one in six of them may stay. An ! after a kind means that only
+// this one is the job, and the rest is just in the way.
 export function readPlan(row,k){
  const parts=row.split(' '),spare=parts[5].endsWith('s');if(spare)parts[5]=parts[5].slice(0,-1);
+ const only=parts[6].split('+').find(t=>t.endsWith('!'))?.slice(0,-1);parts[6]=parts[6].replace('!','');
  const page=readSheet(parts.join(' '),k,6001);
  if(page.fastener&&page.types.length)page.also=true;
  if(spare)page.spare=true;
+ if(only)page.only=only;
  return page;
 }
 // The volume needs 6,000 cases in front of it. Where an earlier volume has not shipped

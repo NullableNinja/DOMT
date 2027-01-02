@@ -75,7 +75,7 @@ function play(opening,level,k,{help=false,power=null}={}){
  if(power)placePowers(s,[power],null);
  if(help)Object.assign(s,{partner:crew[k%crew.length],charge:0,uses:0,once:true});
  const job=s.goals.find(g=>g.kind==='obstacles');
- let time=0,start=0,busy=0;const left=[],rest=[],need=[missing(s)],hurt=[wear(s)];
+ let time=0,start=0,busy=0;const left=[],rest=[],need=[missing(s)],hurt=[wear(s)],high=[height(s)];
  while(s.status==='playing'){
   let m,r;
   // A coworker finishes a draft, so nobody sends one before there is a draft.
@@ -91,13 +91,15 @@ function play(opening,level,k,{help=false,power=null}={}){
   spent.push(s.initialMoves-s.moves);clock.push(time);
   if(spent.length===3)start=progress(s);
   if(!job||s.goals.find(g=>g.kind==='obstacles').done<job.total)busy=spent.length;
-  need.push(missing(s));hurt.push(wear(s));
+  need.push(missing(s));hurt.push(wear(s));high.push(height(s));
   if(job){left.push(job.total-s.goals.find(g=>g.kind==='obstacles').done);rest.push(s.goals.every(g=>g.kind==='obstacles'||g.done>=g.total))}
  }
- return {won:s.status==='won',spent,clock,start:spent.length<3?1:start,busy:Math.min(1,(busy+1)/spent.length),left,rest,need,hurt};
+ return {won:s.status==='won',spent,clock,start:spent.length<3?1:start,busy:Math.min(1,(busy+1)/spent.length),left,rest,need,hurt,high};
 }
 // Everything still asked for, over all goals.
 const missing=s=>s.goals.reduce((n,g)=>n+g.total-g.done,0);
+// How far the parcels still have to fall. One that came lower is on its way, as goal-pace.mjs sees it.
+const height=s=>s.exits?.length?s.tiles.reduce((m,t,i)=>m+(t?.cargo?s.n-Math.floor(i/s.n):0),0):0;
 // Every hit an obstacle still needs, so that a fold taken off a tough one shows.
 const wear=s=>s.obstacles.reduce((n,o)=>n+(o?.goal?o.hp:0),0);
 // The same attempt with only `moves` to spend.
@@ -125,9 +127,9 @@ function ends(runs,moves){
  for(const r of runs){
   const n=under(r,moves+PIP)[1];let row=0,most=0,few=0,dead=0,none=0;
   for(let i=0;i<n;i++){
-   const still=r.need[i+1]>=r.need[i];
+   const lower=r.high[i+1]<r.high[i],still=r.need[i+1]>=r.need[i]&&!lower;
    if(still){dead++;if(r.hurt[i+1]>=r.hurt[i])none++}
-   if(r.need[i]<=2)few++;
+   if(r.need[i]<=2&&!lower)few++;
    row=still&&r.need[i]<=3?row+1:0;most=Math.max(most,row);
   }
   drag+=most>3;crumbs+=few>4;idle+=dead/n;vain+=none/n;
@@ -234,6 +236,38 @@ function fix(level){
  }
  return choose(level,kind,found);
 }
+// Where some obstacles may stay, only one kind may be asked for: the card has one picture. The rest is in the way.
+function jobs(level){
+ const page=CAMPAIGN[level-1],own=page.only;delete page.only;
+ const count={};for(const o of plain(level).obstacles)if(o?.goal)count[o.type]=(count[o.type]||0)+1;
+ if(own)page.only=own;
+ return Object.entries(count).filter(([t,n])=>n>2&&page.types.includes(t)).sort((a,b)=>b[1]-a[1]);
+}
+function single(page,level){
+ delete page.only;if(!page.spare||level%10===0)return;
+ const [first,second]=jobs(level);if(second)page.only=first[0];else if(first&&page.types.length>1)page.only=first[0];
+}
+// ONE=n: keeps the deal, tries each kind as the job, and chooses the moves and the pieces to collect again.
+function one(level){
+ const page=CAMPAIGN[level-1],own=structuredClone(page),kind=kindOf(level),turns=aims[kind][4],found=[],from=+process.env.ONE;
+ for(const [only,n] of jobs(level).slice(0,2))for(const spare of n>5?[true,false]:n>3?[false,true]:[false]){
+  Object.assign(page,structuredClone(own),{moves:CAP,only,spare});
+  for(let pass=0;pass<2;pass++){
+   const b=plain(level);if(crowded(b))break;
+   const hint=hintRoute(copy(b)),swift=hintRoute.turns;if(hint===Infinity)break;
+   const runs=Array.from({length:80},(_,k)=>play(b,level,k+from)),typical=mid(runs.map(r=>r.spent.length)),at=settle(runs,hint,kind);
+   if(at)found.push({cost:at.cost+odd(at)+work(ends(runs,at.moves))+Math.max(0,6-swift)*5+found.length*.3,page:structuredClone(page),hint,swift});
+   if(!page.collect||typical/turns>.7)break;
+   page.collection=Math.min(70,Math.round(page.collection*Math.min(1.4,turns/typical)));
+  }
+  if(found.some(f=>f.cost<1.5))break;
+ }
+ if(!found.length)return {level,failed:true};
+ const f=found.sort((a,b)=>a.cost-b.cost)[0];Object.assign(page,f.page);
+ const b=plain(level),runs=Array.from({length:+process.env.GAMES||RUNS},(_,k)=>play(b,level,k+from+1000)),at=settle(runs,f.hint,kind,aims,60);
+ if(!at)return {level,failed:true};
+ return {level,kind,hint:f.hint,swift:f.swift,...at,...ending(runs,at.moves),...feel(runs,at.moves),was:own.moves,page:{...structuredClone(page),moves:at.moves},rows:runs.slice(0,RUNS).map(r=>under(r,at.moves+PIP))};
+}
 // A board whose ending drags. The smallest change that helps wins: one obstacle in six may stay, five colors, a few more
 // pieces to collect so that there is work left beside the last obstacle, more obstacles, and only then another deal.
 const quickly='copier cache docket shredder tape foil bubble colorlock spotlight memo contract overtime audit ribbon envelope'.split(' ');
@@ -253,7 +287,7 @@ function mend(level){
  if(plain(level).cargoStarts.length){const few=Math.max(4,Math.round(own.amount*.6));steps.splice(1,steps.length,...[[2,24],[2,32],[1,45],[3,20],[2,40]].flatMap(([collect,collection])=>collect>2?[{spare:true,colors:5,collect:2,collection:28,amount:3}]:[{spare:true,colors:5,collect,collection,amount:few}]))}
  const good=()=>found.some(f=>f.cost<3);
  const trial=change=>{
-  Object.assign(page,structuredClone(own),{moves:CAP,spare:false},change);
+  Object.assign(page,structuredClone(own),{moves:CAP,spare:false},change);single(page,level);
   for(let pass=0;pass<3;pass++){
    const key=JSON.stringify(page);if(seen.has(key))return;seen.add(key);
    const b=plain(level);if(crowded(b))return;
@@ -423,4 +457,4 @@ if(isMainThread&&/calibrate-drafts/.test(process.argv[1])){
   w.on('error',fail);w.on('exit',ok);
   w.on('message',r=>r&&appendFileSync(out,JSON.stringify(r)+'\n'));
  })));
-}else if(!isMainThread&&workerData)for(const level of workerData)parentPort.postMessage(process.env.MOVES?again(level):process.env.HOLD?hold(level):process.env.PROOF?proof(level):process.env.ENDS?endings(level):process.env.CHECK?check(level):process.env.MEND?mend(level):process.env.FIX?fix(level):process.env.REPAIR?repair(level):calibrate(level));
+}else if(!isMainThread&&workerData)for(const level of workerData)parentPort.postMessage(process.env.MOVES?again(level):process.env.HOLD?hold(level):process.env.PROOF?proof(level):process.env.ENDS?endings(level):process.env.CHECK?check(level):process.env.MEND?mend(level):process.env.ONE?one(level):process.env.FIX?fix(level):process.env.REPAIR?repair(level):calibrate(level));
