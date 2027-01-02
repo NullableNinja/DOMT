@@ -38,7 +38,7 @@ export const TOP=RANKS.length;
 export const FIRST_WEEK=2975;
 // Above it, for those who win many levels in a row (times.mjs): coins and one more decoration, never gems.
 export const PLUS=[
- [160,{coins:60}],[178,{coins:80}],[200,{coins:80}],[226,{keep:3}],[240,{coins:80}],[270,{coins:100}],
+ [160,{coins:80}],[178,{coins:80}],[200,{coins:80}],[226,{keep:3}],[240,{coins:80}],[270,{coins:100}],
  [305,{coins:100}],[345,{coins:120}],[390,{coins:100}],[440,{coins:120}],[500,{coins:150}],[580,{coins:200}]
 ];
 export const LAST_RANK=TOP+PLUS.length;

@@ -4,17 +4,17 @@
 // docs/streak-multiplier.md has the reasons.
 import {SOURCES,sourceAt} from './caseladder.mjs';
 
-// [character, everyday boards' worth of items]. The first number is the one to beat: about what a casual
-// player finds in a week without a single row of wins. The last one is always the paper plant on the
+// [character, everyday boards' worth of items]. The first number is the one to beat: a casual player
+// gets there in most weeks. The last one is always the paper plant on the
 // windowsill. It finds nothing, so nobody who plays is ever last.
 export const PLANT='plant';
 const WEEKS=[
- [[2,15],[13,10],[4,6],[9,3]],
- [[8,14],[2,9],[20,6],[1,2.5]],
- [[17,16],[10,11],[2,5],[14,3]],
- [[1,13],[21,9],[5,5],[2,2]],
- [[11,15],[3,10],[13,6],[6,3]],
- [[2,16],[19,10],[16,7],[7,2.5]]
+ [[2,21],[13,13],[4,7],[9,3]],
+ [[8,20],[2,12],[20,7],[1,2.5]],
+ [[17,22],[10,13],[2,6],[14,3]],
+ [[1,19],[21,12],[5,6],[2,2]],
+ [[11,21],[3,12],[13,7],[6,3]],
+ [[2,22],[19,13],[16,8],[7,2.5]]
 ];
 // Who steps in when somebody at home already has that face.
 const SPARE=[12,15,18,22,14,9,7,17];

@@ -188,5 +188,5 @@ export function caseReceipt(s,b,day=localDay()){
 // The week before this one, for one line on Monday. Everything it reached was paid as it came.
 export function lastWeek(s,day=localDay()){
  const week=thisWeek(day)-1,w=s.benefits?.case?.weeks[week];
- return w&&isNew(w)&&w.k?{week,story:storyAt(week),q:w.q,n:w.k,...(w.e?{place:w.e,coins:mondayCoins(w.q)}:{})}:null;
+ return w&&isNew(w)&&w.k?{story:storyAt(week),q:w.q,n:w.k,...(w.e?{place:w.e,coins:mondayCoins(w.q)}:{})}:null;
 }

@@ -87,7 +87,7 @@ export function weekBar(s,now=new Date()){
 let told=null;
 export function barSteps(s,day){
  if(!open(s))return [];
- const v=caseView(s,day),was=told;told={week:v.week,n:v.n,board:s.journey?.times?boardKey(s.journey):''};
+ const v=caseView(s,day),was=told;told={week:v.week,n:v.n};
  if(!was||was.week!==v.week||was.n>=v.n||v.done||v.q>ranksAt(v.t,v.n))return [];
  const out=[];let n=was.n,r=ranksAt(v.t,n);
  for(;;r++){
@@ -98,11 +98,13 @@ export function barSteps(s,day){
  // After a very long run only the last ones are played.
  return out.slice(-3);
 }
-const boardKey=b=>b.level+'/'+b.score+'/'+b.turn;
-// What the last level brought before and after the row of wins, when it is the only news. Ask before barSteps.
+// What a win brought before and after its row of wins. Noted as the win is filed, because the next level can be
+// dealt before the map is seen, and played there once, if nothing else came since (part of the level may have been seen already). Ask before barSteps.
+let jump=null;
+export function noteGain(s,b,day){const v=b.times?caseReceipt(s,b,day):null;jump=v&&{week:v.week,from:v.before,n:v.n,gain:{found:v.here,tag:timesTag(v.times),total:v.found}}}
 export function barGain(s,day){
- const v=open(s)&&s.journey?.times?caseReceipt(s,s.journey,day):null;
- return v&&told?.week===v.week&&told.n===v.before&&told.board!==boardKey(s.journey)?{found:v.here,tag:timesTag(v.times),total:v.found}:null;
+ const x=jump;jump=null;if(!x||!open(s)||told?.week!==x.week||told.n<x.from||told.n>=x.n)return null;
+ return caseView(s,day).n===x.n?x.gain:null;
 }
 export const barItem=s=>itemArt(caseView(s).story.id);
 // The small one. A prize that was just won stands at the end of a full bar.

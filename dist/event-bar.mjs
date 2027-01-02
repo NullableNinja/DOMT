@@ -11,7 +11,7 @@ const CLOCK='<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r
 export function eventBar({color,item,n,goal,prize,amount='',time='',label,small=false,was=n,plus=0,tag:mark='',full=false,attrs=''}){
  const tag=small?'span':'button';
  return '<'+tag+' class="wb'+(small?' small':'')+(full?' full':'')+'" '+(small?'role="img" ':'')+attrs+' style="--wb:'+color[0]+';--wbd:'+color[1]+'" aria-label="'+label+'">'+
-  '<span class="wb-item" aria-hidden="true">'+item+(plus?'<em>+'+fmt(plus)+'</em>':'')+mark+'</span>'+
+  '<span class="wb-item" aria-hidden="true">'+item+(plus?'<em>+'+fmt(plus)+mark+'</em>':mark)+'</span>'+
   '<span class="wb-trough cw-rail" aria-hidden="true"><i style="--was:'+pct(was,goal)+'%;--now:'+pct(n,goal)+'%"></i><b>'+(full?'Done':fmt(n)+'/'+fmt(goal))+'</b></span>'+
   (prize?'<span class="wb-prize" aria-hidden="true">'+prize+(amount?'<em>'+amount+'</em>':'')+'</span>':'')+
   (time?'<span class="wb-time" aria-hidden="true">'+CLOCK+time+'</span>':'')+'</'+tag+'>';
