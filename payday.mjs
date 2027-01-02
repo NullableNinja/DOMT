@@ -1,6 +1,7 @@
 // Payday is a small, independent economy. Only the chapter and its six
 // actions are needed to reconstruct a run. Never restore coin counts from it.
 import {makeLevel,move} from './engine.mjs';
+import {withoutAir} from './bonus-early.mjs';
 
 export const COIN_CAP=150;
 const MOVES=6, MAX_CHAPTER=10000000;
@@ -35,12 +36,14 @@ export function paydayInfo(chapter){
  return {name,desc};
 }
 
-export function paydayBoard(chapter){
+// The sixth piece waits for its own level. Runs that began before this rule keep their six colors.
+export function paydayBoard(chapter,sixColors=false){
  const {index,shape,print:[,,rank]}=plan(chapter);
  const s=makeLevel((index+1)*10,Math.imul(chapter,78131)>>>0,{recipe:'first',shape,boss:false});
  Object.assign(s,{payday:chapter,custom:true,partner:0,uses:0,charge:0,foldUsed:true,
   moves:MOVES,initialMoves:MOVES,loot:0,coinCells:s.mask.map(()=>0),history:[],
   goals:[{kind:'coins',total:COIN_CAP,done:0}]});
+ if(!sixColors)withoutAir(s);
  const mid=(s.n-1)/2;
  const cells=[];
  s.mask.forEach((on,i)=>{
@@ -104,7 +107,8 @@ export function afterPaydayMove(prev,next,frames,a,b){
 
 export function recoverPayday(data){
  if(!Array.isArray(data?.history)||data.history.length>MOVES)throw Error('Invalid Payday history');
- let s=paydayBoard(data.payday);
+ // A file names the five-color rule. Without it the run is older and is replayed on its own board.
+ let s=paydayBoard(data.payday,!(data.five===true||data.colors===5));
  for(const pair of data.history){
   if(!Array.isArray(pair)||pair.length!==2||!pair.every(i=>Number.isInteger(i)&&s.mask[i]))throw Error('Invalid Payday move');
   const [a,b]=pair;

@@ -34,7 +34,8 @@ export function bossArt(id,fallback,{pose='idle',set='combat',name='',state=load
  return '<span class="creature boss-art '+set+(state==='ready'?' on':'')+'" data-boss="'+id+'" data-file="'+f+'" data-pose="'+pose+'" role="img" aria-label="'+name+'">'+
   '<i style="background-image:url('+src(f)+')"></i>'+fallback+'</span>';
 }
-export const restPose=s=>s.boss==null?'idle':s.bossHP<=0?'defeated':s.phase===2?'rage':'idle';
+// With spaces marked he stands ready to throw.
+export const restPose=s=>s.boss==null?'idle':s.bossHP<=0?'defeated':s.aims?.some(a=>!a.blocked)?'windup':s.phase===2?'rage':'idle';
 export const wasHit=(before,after)=>before?.boss!=null&&after?.boss===before.boss&&after.bossHP<before.bossHP;
 
 // One boss acts at a time. Anything new, or leaving the board, clears the last act.
@@ -53,17 +54,27 @@ export function flinch(s,motion=true){
 const WINDUP=170,STRIKE=430,GONE=680;
 const mark=(kind,color)=>'<span class="ba-mark '+kind+'" style="--hit:'+color+'">'+(kind==='slash'?'':Array.from({length:10},(_,k)=>'<i style="--k:'+k+'"></i>').join(''))+'</span>';
 // The whole boss leaps over the board and `hit` moves the desk. It covers the same 430 ms the game already waits.
-export function strike(s,id,figure,shell,hit,motion=true){
+export function strike(s,id,figure,shell,hit,motion=true,stand=''){
  if(!motion||!shell)return;
  clearBoss();
  const [kind,color]=ATTACKS[id]||['slam','#e0303c'],el=document.createElement('div');
- el.className='boss-actor';el.setAttribute('aria-hidden','true');el.innerHTML=mark(kind,color)+figure('windup');
+ el.className='boss-actor'+stand;el.setAttribute('aria-hidden','true');el.innerHTML=mark(kind,color)+figure('windup');
  shell.append(el);shell.classList.add('acting');actor=el;moment='windup';show('windup');
  later(()=>{
   moment='strike';show('strike');el.classList.add('hit');
   const art=el.querySelector('.boss-art');if(art)art.dataset.pose='strike';
   hit?.(kind);
  },WINDUP);
+ later(()=>{moment=null;show(restPose(s));el.classList.add('leave')},STRIKE);
+ later(()=>{if(actor===el)drop(el)},GONE);
+}
+// Every hit was blocked: he leaps in, finds his paws empty and slinks off. Same 430 ms.
+export function foil(s,figure,shell,motion=true){
+ if(!motion||!shell)return;
+ clearBoss();
+ const el=document.createElement('div');el.className='boss-actor foiled';el.setAttribute('aria-hidden','true');el.innerHTML=figure('windup');
+ shell.append(el);shell.classList.add('acting');actor=el;moment='hurt';show('windup');
+ later(()=>{show('hurt');el.classList.add('hit');const art=el.querySelector('.boss-art');if(art)art.dataset.pose='hurt'},WINDUP);
  later(()=>{moment=null;show(restPose(s));el.classList.add('leave')},STRIKE);
  later(()=>{if(actor===el)drop(el)},GONE);
 }

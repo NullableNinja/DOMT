@@ -1,5 +1,5 @@
 // Cut-paper scenery for the Print Shop’s pop-ups: five rooms, eight covers and
-// Smudge on her rounds. Flat facets, no gradients or document ids.
+// Smudge, the printer’s devil. Flat facets, no gradients or document ids.
 import {path,dot,box,line,put,repeat} from './mail-scenes.mjs';
 const gold='#f2ae32',light='#ffdf72',ivory='#fff1c6',cream='#f7e2b0',red='#c42027',brick='#8c1320',ink='#1d1838',iron='#2b2f4a',steel='#4a5278',blue='#8fb4ff',pink='#e58a8f';
 const words=(w,rows,tint='#a58a6a')=>repeat(rows,k=>box(-w/2,k*4,k===rows-1?w*.6:w,1.8,tint));
@@ -55,11 +55,10 @@ export const pressProps={
  trunk:path('#4a2a22','6 36H94V90H6')+path('#a8643a','6 32H94V86H6')+path('#c98350','9 35H46V83H9')+box(6,50,88,6,'#6a3a26')+box(20,32,8,54,gold)+box(72,32,8,54,gold)+line('#4a2a22',6,'36 32V22Q36 16 42 16H58Q64 16 64 22V32')+box(44,48,12,12,light,2)+dot(50,54,2.5,brick)+put(59,70,sheet(17,18),12)+put(38,71,box(-7,-6,14,12,'#5bb0a6')+path(ivory,'-5 4 0 -4 5 4'),-9)
 };
 export const pressNames={gazette:'newspaper',typecase:'tray of type',inkpot:'ink pot',visor:'green visor',drum:'ink roller',block:'wooden letter',pass:'train ticket',trunk:'suitcase'};
-// Smudge, going along the shelf with her lantern.
-export const devil='<svg class="pt-clerk" aria-hidden="true" viewBox="0 0 76 44" xmlns="http://www.w3.org/2000/svg">'+
- dot(57,27,15,'#ffe9a633')+path(ink,'12 41Q5 22 18 13Q20 5 27 10Q39 6 44 18Q50 30 42 40Q36 45 30 41Q22 46 12 41')+line(blue,1.2,'12 41Q5 22 18 13Q20 5 27 10Q39 6 44 18Q50 30 42 40Q36 45 30 41Q22 46 12 41')+
- dot(22,22,5,'#fff')+dot(35,22,5,'#fff')+dot(24,22.5,2.3,ink)+dot(37,22.5,2.3,ink)+line('#fff',1.8,'25 32q4 3 8 0')+line(ink,3.5,'44 24Q50 18 56 21')+
- line(gold,1.5,'52 22q5-7 10 0')+path(light,'52 23 62 23 65 37 49 37')+path('#fff7d0','54 26 60 26 61 34 53 34')+box(48,37,18,3,'#7c4a17',1)+put(20,41,path('#ee4a3a','-5 -2 3 -2 4 3 -5 3'))+'</svg>';
+// Smudge, drawn in art-source/story/smudge.png. In some chapters she is on her rounds and in
+// others she stops: setting type, caught out or asleep. Finding Pip delights her every time.
+const poses=['walks','sets','walks','starts','sleeps'];
+export const devil=i=>'<span class="pt-clerk pt-smudge '+poses[i%5]+'" aria-hidden="true"></span>';
 export const pressSets=[
  ['hall','#7c2f4a','gazette drum inkpot','plane'],['hall','#2c5f8c','gazette visor clock','stars'],
  ['drying','#a8422e','gazette umbrella typecase','petals'],['loft','#2f6a5a','visor typecase inkpot','smudge'],

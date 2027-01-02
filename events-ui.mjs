@@ -12,6 +12,7 @@ import {clockArt} from './clockart.mjs';
 import {goalsCard} from './daygoals-ui.mjs';
 import {caseCard} from './caseweek-ui.mjs';
 import {caseView} from './caseweek.mjs';
+import {seasonRow,seasonOnCard} from './season-ui.mjs';
 import {fileCard} from './today-card.mjs';
 
 export const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -42,7 +43,7 @@ export function timeCard(s,draw,tone,date){
    '<span class="sr-only">Stamp '+at+(stamp?', '+short+' '+stamp:'')+': '+prizeText(prize)+(stamp?', paid':'')+'</span></li>';
  }).join('');
  const big=v.big&&v.big[0]<=v.size?v.big:null,left=big&&big[0]-n;
- return '<article class="ev-card tc"><header><h3>'+MONTHS[month%12]+' time card</h3><b>'+days(n)+'</b></header><ol>'+slots+'</ol>'+
+ return '<article class="ev-card tc"><header><h3>'+MONTHS[month%12]+' time card'+seasonOnCard(s,month,day)+'</h3><b>'+days(n)+'</b></header><ol>'+slots+'</ol>'+
   '<p>'+(v.stamped?'Stamped and paid for today.':v.next?'Win any level today for '+prizeText(v.next)+'.':'')+(big&&left>1?' '+left+' more stamps to '+(big[1].seal?'the month seal':prizeText(big[1]))+'.':!v.next?' The card is full. Lovely work.':'')+'</p>'+
   (v.stamped||!v.next?'':go('Play level '+s.highest,'data-action="resume"',tone))+
   '<p class="ev-fine">Every stamp pays. Any days count, and days off cost nothing.</p></article>';
@@ -62,7 +63,7 @@ export function eventsPage(s,draw,date=new Date()){
  // Only the next thing to open is announced. A page of closed doors helps nobody.
  const later=[['goals','Today’s goals',gem(3,'row')],['shredder','Case of the Week',icon(0)],['file','Today’s File',icon(1)]].find(([id])=>!isOpen(s,id));
  return '<section class="tb ev" style="'+worldStyle(0)+'"><header class="tb-head"><h1 class="tb-sign">Events</h1></header>'+
-  (story?caseCard(s,draw,index):'')+
+  (story?caseCard(s,draw,index)+seasonRow(s,index):'')+
   (rows.length?'<h2 class="tb-label" id="ev-today">Today<span>'+date.toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'})+'</span></h2>'+rows.join(''):'')+
   (later?closed(s,...later):'')+'</section>';
 }

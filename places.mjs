@@ -1,5 +1,6 @@
 // Where everything lives. Events has what is new today or this week, HQ has what is owned,
 // Staff has people and trips, Pets has the pets and their gems, Settings has help and the save. docs/where-things-live.md lists it all.
+import {albumStamps} from './opening-bonus.mjs';
 import {icon} from './book.mjs';
 import {gem} from './art.mjs';
 import {stampArt} from './album.mjs';
@@ -26,7 +27,7 @@ export function door(s,{action,attrs='',feature='',art,name,note,ready=false}){
 export const hqTabs=on=>'<div class="sh-tabs">'+[['hq','Rooms'],['things','My things']].map(([a,name])=>'<button data-action="'+a+'" aria-pressed="'+(a===on)+'">'+name+'</button>').join('')+'</div>';
 const of=(n,total)=>n.toLocaleString('en-US')+' of '+total.toLocaleString('en-US');
 export function thingsPage(s,draw){
- const letters=availableSecrets(s).filter(i=>!s.extras.read[i]).length,reward=isOpen(s,'gold')&&rewardsReady(s),stamps=Object.keys(s.stamps||{}).length;
+ const letters=availableSecrets(s).filter(i=>!s.extras.read[i]).length,reward=isOpen(s,'gold')&&rewardsReady(s),stamps=albumStamps(s).length;
  const pictures=Object.keys(s.stars).filter(l=>l%10===0&&s.stars[l]).length;
  return '<section class="tb tb-things"><header class="tb-head"><h1 class="tb-sign">Headquarters</h1></header>'+hqTabs('things')+'<div class="dr-grid">'+
   door(s,{action:'chapters',art:icon(0),name:'Storybook',note:'The story so far'})+
