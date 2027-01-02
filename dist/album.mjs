@@ -1,6 +1,7 @@
 import {bonusInfo} from './bonus.mjs';
 import {albumStamps} from './opening-bonus.mjs';
 import {rushHere,rushInfo,bestOf} from './rush.mjs';
+import {rescueHere,sceneOf,PRIZE,bestOf as savedOf} from './rescue.mjs';
 import {bestLine} from './rush-ui.mjs';
 import {gem} from './art.mjs';
 import {BOSSES,VOLUMES} from './office.mjs';
@@ -31,7 +32,7 @@ export function stampGoal(s,n){
  return '<p>'+(tier===3?'Three-star stamp complete!':(tier?'Upgrade':'Collect')+' this stamp · '+next.toLocaleString()+' points for '+Math.max(2,tier+1)+' stars.')+'</p>';
 }
 export function stampArt(n,score=0){
- const tier=rank(n,score);
+ const tier=score%10===2?0:rank(n,score); // A rescue has no stars.
  const hue=tier===3?'#8d4e12':tier===2?'#475783':tint[Math.floor((n-1)/5)%6];
  const title=tier?'★'.repeat(tier)+'☆'.repeat(3-tier):collectorGoals[n]?'Collector':titles[(n-1)%5];
  const {motif}=bonusInfo(n);
@@ -49,10 +50,10 @@ export function fileBonus(save,s){
 }
 export const selectedStamp=s=>s.pin&&s.stamps[s.pin]?stampArt(s.pin,s.stamps[s.pin]):'';
 export function stampDetail(s,n){
- const info=bonusInfo(n),owned=s.stamps[n],open=s.stars[n*10],rush=rushHere(s,n),best=bestOf(s,n);
- return '<h2><small>'+(rush?'Rush Hour':'Bonus')+' · After level '+(n*10+5)+'</small>'+info.name+'</h2><div class="stamp-full '+(owned?'':'unissued')+'">'+stampArt(n,owned)+'</div><h3>'+info.stamp+'</h3><p>'+(rush?rushInfo(n).name+'. '+rushInfo(n).desc:info.desc)+'</p><p>'+(best?bestLine(best):owned?'Best score · '+owned.toLocaleString():rush?'Play it once to earn this stamp.':'Earn this stamp and 50 coins on your first win.')+'</p>'+
- stampGoal(s,n)+
- (open?'<button class="primary" data-action="bonus" data-id="'+n+'">'+(s.bonus?.bonus===n&&s.bonus.status==='playing'?'Resume':owned?'Play again':rush?'Play Rush Hour':'Play bonus')+'</button>':'<p class="sh-locked">Defeat the boss at level '+n*10+' to open.</p>')+
+ const info=bonusInfo(n),owned=s.stamps[n],open=s.stars[n*10],rush=rushHere(s,n),best=bestOf(s,n),rescue=rescueHere(s,n)?sceneOf(n):null,saved=savedOf(s,n);
+ return '<h2><small>'+(rush?'Rush Hour':rescue?'Rescue':'Bonus')+' · After level '+(n*10+5)+'</small>'+(rescue?rescue.name:info.name)+'</h2><div class="stamp-full '+(owned?'':'unissued')+'">'+stampArt(n,owned)+'</div><h3>'+info.stamp+'</h3><p>'+(rush?rushInfo(n).name+'. '+rushInfo(n).desc:rescue?rescue.stuck:info.desc)+'</p><p>'+(best?bestLine(best):saved?rescue.friend+' got out with '+saved.seconds+' seconds to spare.':rescue?'Help '+rescue.friend+' out for this stamp and '+PRIZE+' coins.':owned?'Best score · '+owned.toLocaleString():rush?'Play it once to earn this stamp.':'Earn this stamp and 50 coins on your first win.')+'</p>'+
+ (rescue?'':stampGoal(s,n))+
+ (open?'<button class="primary" data-action="bonus" data-id="'+n+'">'+(s.bonus?.bonus===n&&s.bonus.status==='playing'?'Resume':owned?'Play again':rush?'Play Rush Hour':rescue?'Play the rescue':'Play bonus')+'</button>':'<p class="sh-locked">Defeat the boss at level '+n*10+' to open.</p>')+
  (owned?plain('pin',s.pin===n?'Take off the map':'Pin on the map',n):'')+
  '<button class="text-btn" data-action="stamp-practice" data-id="'+n+'">Try in practice · No rewards</button>'
 }

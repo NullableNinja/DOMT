@@ -74,7 +74,7 @@ for(const skip of [false,true]){
   if(l>320&&l%10===1&&l%170>10){for(let k=l;k<l+10;k++)s.stars[k]=3;s.highest=l+10;l+=9;s.journey=null;continue}
   const line=nextLine(s),before={...s.boosts},stop=nextStop(s);s.journey=null;
   assert.equal(line==='',l===1,'Level '+l);assert(line.length<=52,line);
-  if(stop.kind==='bonus'){assert.match(line,stop.rush?/^Rush Hour next/:/^Bonus case/);if(skip)skipStop(s);else(s.stamps??={})[stop.id]=1;const after=nextLine(s);assert(after&&after!==line);check(after)}
+  if(stop.kind==='bonus'){assert.match(line,stop.rush?/^Rush Hour next/:stop.rescue?/^Somebody needs/:/^Bonus case/);if(skip)skipStop(s);else(s.stamps??={})[stop.id]=1;const after=nextLine(s);assert(after&&after!==line);check(after)}
   else if(stop.kind==='payday'){assert.match(line,/^Payday next/);if(skip)skipStop(s);else s.paydays[stop.id]=0;check(nextLine(s))}
   else check(line);
   function check(line){

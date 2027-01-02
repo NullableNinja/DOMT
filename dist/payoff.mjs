@@ -100,7 +100,7 @@ export function createPayoff({play,settings,moving,buzz=()=>{},rain=null}){
   // or null for a sheet of another kind.
   sheet(root,{rank=false}={}){
    const row=root.querySelector('.dk-stars');if(!row)return null;
-   const lit=[...row.querySelectorAll('.dk-lit')],el=root.querySelector('.win [data-count],.dk-closed [data-count]'),boss=root.querySelector('.dk-closed'),up=rank&&root.querySelector('.cw-row.up .cw-rail i');
+   const lit=[...row.querySelectorAll('.dk-lit')],el=root.querySelector('.win [data-count],.dk-closed [data-count]'),boss=root.querySelector('.dk-closed'),up=rank&&root.querySelector('.cw-row.up :is(.cw-rail,.wb-trough) i');
    if(!moving()){
     // Nothing moves, so the stars are simply there. Their notes still come one by one.
     lit.forEach((x,k)=>during(root,x,120+k*150,()=>sound('star',k)));return {end:0,burst:0};

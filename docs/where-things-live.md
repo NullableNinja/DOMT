@@ -23,16 +23,21 @@ Benefits, the Drawer and After Hours are gone. Everything in them moved to one o
 | Today’s goals | New, in place of errands and weekly goals | Today |
 | Achievements | My badge, with the medals and three more for trips | Medals, in the Collection: all 19. My badge shows the count and a button. The set reward asks for the first 16, as before |
 | Treasures | One at a time, next to Pip | All of them on the map, one to a storey, the newest next to Pip |
+| Missing stars | New | The world button on the map, above the worlds, and the sheet of a win that left some behind. Nearest first. A finished level's own sheet says what is left there |
+| Scrapbook | New | HQ, My things. The heart is on the win sheet and on a finished level's sheet |
+| Grown-ups’ corner | New | Settings, behind a sum: play time a day, and a lock for Reset progress |
 | Season of the month | New, from February 2027 | The look of the map, and a row in Events under the weekly story |
 | Past seasons | New | Storybook, last page, under the back issues |
 | Golden Paper | Benefits | HQ, My things, Collection |
 | Card packs | New | HQ, My things, Collection, at the top. A waiting pack is also above Play |
 | Collection | Drawer | HQ, My things |
+| Your levels, the drafting table | New, from level 114 | HQ, My things. A friend’s link opens for everybody, at any level. See [level-maker.md](level-maker.md) |
 | Storybook | Drawer, After Hours and HQ | HQ, My things. Before HQ opens, the world list on the map has it |
 | Sample pop-ups and sample book | After Hours | Storybook, last page |
 | Finished pictures | Could not be opened | HQ, My things |
 | Medals | Storybook and Collection | HQ, My things, Collection |
 | Bonus stages | Drawer | On the map, halfway up each world |
+| Rescue | New | On the map after levels 35, 75, 115, 155... See rescue.md |
 | Rush Hour | New | On the map, in place of every second bonus stage from level 45 on. See rush-hour.md |
 | Stamps | Collection and links | HQ, My things |
 | Pip’s wardrobe | Benefits | HQ, My things |
