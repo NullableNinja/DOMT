@@ -170,8 +170,6 @@
 #modal .dk-said.wr-bare{display:block}#modal .wr-bare .restoration{width:100%;max-width:none}
 /* The heart lies in the corner of the picture, never beside words. */
 #modal .dk-end.win .restoration>.fv-heart{position:absolute;z-index:3;left:2px;top:2px;right:auto;bottom:auto;translate:none;filter:drop-shadow(0 2px 2px #0e071373)}
-#modal .dk-end.win .dk-said:not(.pictured)>.fv-heart{position:absolute;z-index:3;left:-16px;top:-14px;right:auto;bottom:auto;translate:none}#modal .win .dk-said:has(>.fv-heart){position:relative}
-#modal .win .dk-said:has(.fv-heart)>p{padding-right:0}
 /* Sideways: the picture on the left. On the right the row, one more thing and the buttons. */
 @media(max-height:520px) and (min-aspect-ratio:1/1){
  #modal#modal .dk-end.win.wr:has(.pictured){grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);grid-template-rows:auto;gap:8px 18px}

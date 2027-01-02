@@ -1,7 +1,7 @@
 // Favorites: a heart on a won level, up to two hundred, newest first, and a card for each.
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {MOST,favorites,isFavorite,toggleFavorite,tidyFavorites,okFavorite,keepsFavorites,levelHeart} from './dist/favorites.mjs';
+import {MOST,favorites,isFavorite,toggleFavorite,tidyFavorites,okFavorite,keepsFavorites,levelHeart,heartOnWin} from './dist/favorites.mjs';
 import {scrapbook,scrapCard,scrapNote} from './dist/scrapbook.mjs';
 import {thingsPage,tabOf} from './dist/places.mjs';
 import {stopCard} from './dist/map.mjs';
@@ -38,4 +38,6 @@ assert.match(readFileSync('dist/places.mjs','utf8'),/action:'scrapbook'/);assert
  const {resolve}=await import('node:path'),{pathToFileURL}=await import('node:url');
  for(const dir of process.argv.slice(2)){const old=await import(pathToFileURL(resolve(dir,'transfer.mjs')));const r=await old.readSave(new Blob([raw]));assert.equal(Object.keys(r.stars).length,9989);assert.ok(!Object.keys(r.seen).some(k=>k.startsWith('fav-')));assert.ok(old.encodeSave(t));console.log('200 favorites: read by '+dir)}
  console.log('200 favorites: '+(raw.length-plain)+' bytes of '+raw.length+'.')}
+// On a win sheet the heart has one place, the corner of the picture.
+{const put=[],root={querySelector:q=>q.includes('.restoration')?null:{insertAdjacentHTML:(w,h)=>put.push(h)}};heartOnWin(root,{...s,highest:200,schedule:{open:{}}},3);assert.equal(put.length,0)}
 console.log('Scrapbook passed.');

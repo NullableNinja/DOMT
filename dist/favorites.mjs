@@ -29,10 +29,10 @@ export const mayLike=(s,level)=>isOpen(s,'scrapbook')&&!!s.stars?.[level];
 export const HEART='<svg viewBox="0 0 48 48" aria-hidden="true"><path class="fv-back" d="M24 43C10 33 4 25 4 16.500A10.500 10.500 0 0 1 24 12a10.500 10.500 0 0 1 20 4.500C44 25 38 33 24 43z"/><path class="fv-fold" d="M24 12v31C38 33 44 25 44 16.500A10.500 10.500 0 0 0 24 12z"/></svg>'.replaceAll('.500','.5');
 export const heart=(on,{action='favorite',attrs='',name='this level'}={})=>'<button class="fv-heart" data-action="'+action+'" '+attrs+' aria-pressed="'+!!on+'" aria-label="Favorite '+name+'">'+HEART+'</button>';
 export const levelHeart=(s,level)=>mayLike(s,level)?heart(isFavorite(s,level),{attrs:'data-level="'+level+'"',name:'level '+level.toLocaleString('en-US')}):'';
-// On a win sheet it goes in last, so that it never takes the focus from the button that leads on.
+// On a win sheet it sits in the corner of the picture, and without a picture there is none. It goes in last, so that it never takes the focus from the button that leads on.
 export function heartOnWin(root,s,level){
  const html=levelHeart(s,level);if(!html)return;
- (root.querySelector('.dk-end.win .restoration')||root.querySelector('.dk-end.win .dk-said'))?.insertAdjacentHTML('beforeend',html);
+ root.querySelector('.dk-end.win .restoration')?.insertAdjacentHTML('beforeend',html);
 }
 // Every heart of that level on the screen, without drawing anything again.
 export const paintHearts=(root,level,on)=>{for(const b of root.querySelectorAll('.fv-heart[data-level="'+level+'"]')){b.setAttribute('aria-pressed',String(on));b.classList.toggle('pop',on)}};
