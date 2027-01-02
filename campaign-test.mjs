@@ -32,7 +32,7 @@ const assertSettled=(s)=>{
  if(s.status==='playing')assert.ok(legalMoves(s,1).length);
 };
 const shapes=new Set(),recipes=new Set(),goals=new Set(),hazards=new Set(),spent=[],left=[],fights=[];
-assert.ok([3000,4000].includes(CAMPAIGN_LENGTH));
+assert.ok([3000,4000,5000].includes(CAMPAIGN_LENGTH));
 const from=+process.env.FIRST||1,to=+process.env.LAST||CAMPAIGN_LENGTH;
 for(let level=from;level<=to;level++){
  let s=makeLevel(level),plan=recipeForLevel(level);
