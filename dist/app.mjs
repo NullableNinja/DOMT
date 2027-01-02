@@ -966,7 +966,7 @@ const replays=createDoor({save:()=>save,board:(s,f=null)=>renderBoard(s,f),hud:s
  room:s=>worldStyle(regionNum(s.level)-1),pip:()=>dressedPip(save,creature),goalArt:(s,x)=>goalArt(s,x),modal:(...x)=>modal(...x),say:x=>toast(x),
  title:s=>s.payday?paydayInfo(s.payday).name:s.bonus?bonusInfo(s.bonus).name:isFile(s,s.day)?fileName(s.day):'Case of the Day',
  nameOf:x=>x.mode==='bonus'?'Bonus stage':x.mode==='payday'?'Payday':x.mode==='challenge'?'Today’s File':'Level '+comma(x.level),
- where:()=>tab,busy:()=>busy,go:x=>navigate(x),redraw:()=>render(),fromGame:()=>save.mode==='trial'&&!!state()?.fromGame,
+ where:()=>tab,busy:()=>busy,go:x=>navigate(x),redraw:()=>render(),fromGame:()=>save.mode==='trial'&&state()?.fromGame?state():null,keep:()=>persist(),
  result(){tab='play';closeModal();render();showResult()},
  // Straight to the board: whoever comes from the middle of a game knows what it asks for.
  practice(b){save.trial=b;save.mode='trial';clearBoss();clearStamp();selected=booster=down=null;hints=[];tab='play';closeModal();persist();render();toast('Practice. Your own game stays as it was.')}},VERSION);
@@ -2284,7 +2284,7 @@ function showResult(){
  if(campaign&&nextStop(save).kind!=='level')Object.assign(map,{action:'path-later',label:'Skip'});
  const again=day||s.lab||replay;
  modal(winSheet({title:trial?'Practice, filed.':day?'Hot off the press!':replay&&s.personalBest?'New best!':'Level '+s.level+', filed.',stars,coin:earned,mate,line:tale?tale.line:trial?'Practice complete. Your journey is saved.':'The very last Case of the Day is solved. Today’s File takes over from here.',loot:tale?tale.loot:[],notes:campaign&&s.first?winRow(save):replay&&s.personalBest?'':scoreSlip(s),
-  main:{action:again?'retry':'next',label:again?'Play again':s.custom?'Another seed':campaign?stopName(nextStop(save)):'Level '+(s.level+1)},map,picture:campaign&&s.first?picture(save,s):''}),false,'dk-dialog sheet');
+  main:replays.onward(s)||{action:again?'retry':'next',label:again?'Play again':s.custom?'Another seed':campaign?stopName(nextStop(save)):'Level '+(s.level+1)},map,picture:campaign&&s.first?picture(save,s):''}),false,'dk-dialog sheet');
  $('modal').querySelector('.win .dk-go')?.insertAdjacentHTML('beforebegin',passButton(passFor(save,s)));if(campaign)cocoa.result($('modal'),s);if(campaign&&calm(save,s))oneRow($('modal'));
  replays.picture($('modal'),save.mode,s);
  if(campaign||replay){
@@ -2413,7 +2413,7 @@ function openPause(){music.pause(true);
   return
  }
  if(state().payday&&!state().testId){modal(pauseSheet('Payday',state().loot+' coins collected','Your moves are saved. Finish this room to bank the coins.',plain('settings','Settings'),plain('map','Save and leave')));return}
- modal(pauseSheet(save.mode==='challenge'?isFile(state(),state().day)?fileName(state().day):'Daily edition':state().made?state().madeName:state().pass?passTitle(state()):levelTitle(state()),'Take a breath','',plain('retry','Restart level'),plain('settings','Settings'),plain('rules','Field guide'),plain('board-list','What’s on this board'),plain('look','Look at a piece'),...(restricted()||save.mode!=='trial'&&(state().level<5||!isOpen(save,'tools'))?[]:[plain('shop','Supply shop')]),leaveButton(state())))}
+ modal(pauseSheet(save.mode==='challenge'?isFile(state(),state().day)?fileName(state().day):'Daily edition':state().made?state().madeName:state().pass?passTitle(state()):levelTitle(state()),'Take a breath','',plain('retry',state().fromGame?'Start again':'Restart level'),plain('settings','Settings'),plain('rules','Field guide'),plain('board-list','What’s on this board'),plain('look','Look at a piece'),...(restricted()||save.mode!=='trial'&&(state().level<5||!isOpen(save,'tools'))?[]:[plain('shop','Supply shop')]),leaveButton(state())));$('modal').querySelector('.primary')?.insertAdjacentHTML('afterend',replays.pause(state()))}
 function leaveButton(s){
  const [action,label]=s.made==='own'?['maker-table','Drafting table']:s.pass?['map','Home']:s.testId?['testroom','All tests']:s.bonus?['map','Map']:s.shift?['events','Events']:s.lesson?['train','Training']:save.mode==='challenge'?['map','Home']:save.mode==='trial'?['jump','Choose another level']:['map','Home'];
  return plain(action,label);

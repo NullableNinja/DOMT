@@ -78,4 +78,4 @@ Pip begins 0.7 seconds after the loss sheet has come up and stops when it goes. 
 
 ## Try from here
 
-A practice board from that very moment, in the place of practice boards. It pays nothing and counts nowhere. Not for Today's File, Paydays and bonus stages.
+A practice board from that very moment, in the place of practice boards. It pays nothing and counts nowhere. The board knows its film: `fromGame` holds the number of the recording, the move, and whether the film was opened from a result or the list. “Back to the film” stands on its pause sheet, on its loss sheet, and is the big button after a win. It goes back to the same move, and from there the back arrow leads to where the film was opened. The moment comes out of the recording every time, so both ways still work after the page was closed. If the recording is gone from the list, there is no such button. Not for Today's File, Paydays and bonus stages.

@@ -43,10 +43,11 @@ export function thinkAhead(text,still){
  });
 }
 // Opens a recording. Gives what to say when it cannot be shown.
-export function openWatch(text,g){
+// `at` is where it stood when somebody left it for a practice: it stays there and waits.
+export function openWatch(text,g,at=null){
  const was=ready?.text===text?ready:null,r=was?.r||replay(text);if(!r.ok)return r.why==='changed'?CHANGED:'This game can’t be read any more.';
  stopWatch();ready={text,r,coach:was?.coach||createCoach(r)};
- now={...r,g,at:0,playing:false,speed:1,turn:0,coach:ready.coach,tip:null,told:new Set(),seen:new Set(),shown:new Set(),demo:false,moving:0,timer:0,gone:false,calm:!g.motion()};
+ now={...r,g,at:Math.min(at??0,r.actions.length),waits:at!==null,playing:false,speed:1,turn:0,coach:ready.coach,tip:null,told:new Set(),seen:new Set(),shown:new Set(),demo:false,moving:0,timer:0,gone:false,calm:!g.motion()};
  return '';
 }
 const nameOf=s=>s.bonus||s.payday||s.day!=null?now.g.title(s):levelTitle(s);
@@ -78,6 +79,7 @@ export function mountWatch(){
   if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();press(e.key==='ArrowRight'?'fore':'back')}
  });
  show(w.at);think();
+ if(w.waits)return;
  w.timer=setTimeout(()=>{if(now===w&&!w.gone&&!w.turn)play()},w.calm?600:900);
 }
 function press(a){
@@ -91,7 +93,7 @@ function press(a){
  else if(a==='speed'){w.speed={1:2,2:4,4:1}[w.speed];keys()}
  else if(a==='tip'){const all=w.coach.tips,t=all.find(t=>!w.seen.has(t.at))||all.find(t=>t.at>w.at)||all[0];if(t){halt();show(t.at)}}
  else if(a==='go'){if(w.tip)w.told.add(w.tip.at);play()}
- else if(a==='try'){const t=w.tip;halt();w.g.tryFrom(w.states[t.at])}
+ else if(a==='try'){const t=w.tip;halt();w.g.tryFrom(w.states[t.at],t.at)}
  else if(a==='how'){halt();w.g.modal(howItWent(),true,'wt-dialog')}
  else if(a==='close'){halt();w.g.close()}
 }
@@ -136,11 +138,14 @@ async function forward(id){
 async function demo(){
  const w=now,t=w.tip;if(!t)return;
  halt();const id=w.turn,s=w.states[t.at],r=act(s,t.x);if(!r)return;
- w.demo=true;w.shown.add(t.at);$('.wt-tip').hidden=true;$('.wt').classList.remove('tipped');$('.wt-now').textContent='Watch what happens!';keys();
+ const seat=seated();w.demo=true;w.shown.add(t.at);$('.wt-tip').hidden=true;$('.wt').classList.remove('tipped');$('.wt-now').textContent='Watch what happens!';keys();seat();
  point(t.x);await rest(500);if(!alive(id))return;
  await animate(id,s,t.x,1);if(!alive(id))return;
  handOver($('#boardShell'));w.g.board(r.state);w.g.hud(r.state);await rest(w.calm?2000:1400);if(!alive(id))return;
+ // Back to the button it was asked with, unless somebody has gone on to another one.
+ const waited=seat.demo&&document.activeElement===$('.wt-play');
  w.demo=false;show(t.at);
+ if(waited)$('.wt-demo').focus({preventScroll:true});
 }
 async function animate(...x){const w=now;w.moving++;try{await frames(...x)}finally{w.moving--}}
 async function frames(id,s,x,speed){
@@ -191,16 +196,28 @@ function keys(){
  b.innerHTML=w.playing?PAUSE:PLAY;b.setAttribute('aria-label',w.playing?'Pause':w.at>=w.actions.length?'Play from the start':'Play');
  const v=$('.wt-speed');v.textContent=w.speed+'×';v.setAttribute('aria-label','Speed '+w.speed+' times. Change');
 }
+// Buttons come and go while the keyboard is on one of them. Then the focus moves to the one that took its place:
+// Pip's first answer while he talks, otherwise Play. Whoever was somewhere else is left there.
+function seated(){
+ const had=document.activeElement,inside=!!had?.closest?.('.wt');
+ return Object.assign(()=>{
+  if(!inside||had.isConnected&&had.offsetParent)return;
+  $(now?.tip&&!now.demo?'.wt-go':'.wt-play')?.focus({preventScroll:true});
+ },{demo:inside&&had.matches('.wt-demo')});
+}
 function tip(){
+ const seat=seated();talk();seat();
+}
+function talk(){
  const w=now,el=$('.wt-tip'),t=w.tip;if(!el)return;
  const was=!el.hidden;el.hidden=!t;$('.wt').classList.toggle('tipped',!!t);keys();
  if(!t){if(was)el.innerHTML='';return}
-const back=w.shown.has(t.at)&&t.then;
+ const back=w.shown.has(t.at)&&t.then;
  el.innerHTML='<span class="wt-pip" aria-hidden="true">'+w.g.pip()+'</span><div><p><b>'+(back||t.say).replace(/^Here! /,'<span class="wt-here">Here! </span>')+'</b></p></div><button class="wt-demo" data-watch="demo" aria-label="Show this move'+(back?' again':'')+'">'+PLAY+'</button><p class="wt-tried">'+triedText(t)+'</p>';
  $('.wt-try').hidden=!w.g.canTry(w.states[t.at]);
  w.seen.add(t.at);w.told.add(t.at);mind();point(t.x);
  // What has no visible reason is shown without asking.
- if(t.then&&t.say.startsWith('Watch')&&!w.shown.has(t.at)){clearTimeout(w.timer);w.timer=setTimeout(()=>{if(now===w&&w.tip===t&&!w.playing&&$('.wt')&&!$('.wt-stats'))demo()},1900)}
+ if(t.then&&t.say.startsWith('Watch')&&!w.shown.has(t.at)&&!(w.waits&&t.at===w.at&&!w.turn)){clearTimeout(w.timer);w.timer=setTimeout(()=>{if(now===w&&w.tip===t&&!w.playing&&$('.wt')&&!$('.wt-stats'))demo()},1900)}
 }
 
 /* ---- Pip thinks in the gaps ---- */
