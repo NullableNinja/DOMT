@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs'
 const entry=process.cwd()+'/dist/app.mjs'
-const key=fs.readFileSync(entry,'utf8').match(/const KEY='([^']+)'/)[1]
+const key='unfolded-save-v1'
 const noop=()=>{},clicks={},items=new Map(),storage=new Map()
 function node(id){
  if(!items.has(id))items.set(id,{dataset:{},style:{setProperty:noop,removeProperty:noop},classList:{add:noop,remove:noop,toggle:noop,contains:noop},remove:noop,focus:noop,append:noop,setAttribute:noop,removeAttribute:noop,getAttribute:noop,querySelector:node,querySelectorAll:()=>[],addEventListener:noop,insertAdjacentHTML:noop,innerHTML:'',hidden:true})

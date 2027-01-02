@@ -3,7 +3,8 @@
 // A feature whose own level has just been reached is no backlog: new players meet those one by one, at the
 // distance schedule.mjs keeps. Every other card asks free() first and says took() when it is shown.
 // docs/whats-open-when.md has the order.
-const KEY='unfolded-visit-v1';
+import {slot} from './people.mjs';
+const KEY=slot('unfolded-visit-v1');
 // A tab that lay in the background this long is a new visit.
 const AWAY=4*3600000;
 // This many levels after its own, a feature is part of the backlog of an older player.
