@@ -21,7 +21,7 @@ The one exception to rule 1 is the age question. It has to come before anything 
 
 | Level | What | How it shows | State |
 | ---: | --- | --- | --- |
-| 1 | Age question, terms | Once, before the first level | Coming |
+| 1 | Age question, "What the game keeps" | Once: a new player before the first level, everybody else on the map | Here |
 | 1 | Grown-ups' corner | A row in Settings, no card | Here |
 | 1 | Who's playing? | A row in Settings. The face on the map only with two or more players | Here |
 | 3 | Shuffle | A labeled button | Here |
