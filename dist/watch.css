@@ -45,6 +45,11 @@
  .wt-do button{flex:none}.wt-line{flex-direction:column;gap:0;padding:6px 10px;border-radius:8px;background:var(--ground)}.wt-mind{text-align:left}
  .wt-keys{grid-template-columns:1fr auto 1fr;justify-items:center}.wt-keys .wt-speed{order:4;grid-column:1/2;width:100%}.wt-keys .wt-next{order:5;grid-column:2/4;width:100%;justify-content:center}
 }
+/* Sideways the columns beside the board are narrow: words may take two lines, and the strip keeps inside. */
+@media(min-aspect-ratio:1/1){#app .wt .wt-line>span{white-space:normal}.wt .wt-strip{margin:0 12px}}
+@media(min-aspect-ratio:1/1) and (max-height:520px){#app .wt .dk-top .dk-round{width:44px;height:44px}}
+/* With large text the board would push both columns over the edge. Here they get their share first. */
+@media(min-aspect-ratio:1/1) and (max-height:520px) and (min-width:736px){#app .dk.wt{--w:min(100svh - 20px,100vw - 388px);grid-template-columns:minmax(0,1fr) var(--w) minmax(0,1fr);padding-inline:max(8px,env(safe-area-inset-left)) max(8px,env(safe-area-inset-right))}#app .wt .wt-keys{gap:8px}#app .wt .wt-keys .wt-next{min-width:0}}
 @media(min-aspect-ratio:1/1) and (max-height:520px){.wt-tip p b{font-size:15px}.wt .wt-tip p{font-size:13px}#app .wt .wt-top{margin-top:-4px}.wt .wt-tip{padding:8px 8px 8px 12px;gap:3px 8px}}
 /* How it went. */
 #modal .wt-stats{display:grid;gap:14px;text-align:left}#modal .wt-stats :is(h2,h3,p,ul,figure){margin:0}
