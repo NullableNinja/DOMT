@@ -68,6 +68,10 @@ export function aheadFits(turn,shown,a,b,{was=shown.state,now=Infinity,legal=()=
   return face!==null&&seen(was,i)===face&&!flying(i)&&rest.every(f=>!stirs(f,i)&&seen(f.state,i)===face)&&seen(turn.next,i)===face;
  })&&legal();
 }
+// A finger that came down while the last move still played, and swipes now that the board is free.
+// Both pieces must be the very ones it came down on: nothing moved, cleared or covered them since.
+export const stillThere=(was,now,stirred,...spaces)=>spaces.every(i=>{const face=seen(now,i);return face!==null&&seen(was,i)===face&&!stirred?.has(i)});
+export const stirredBy=(f,size)=>f?Array.from({length:size},(_,i)=>i).filter(i=>stirs(f,i)):[];
 // How long the board rests after a fall. Pieces land after 280 ms. The last fall of a move waits for nothing else.
 export const afterFall=(frame,last=false)=>last&&(frame.events?.length||frame.created?.length)&&!frame.events?.some(e=>e.type==='unfold')?280:frame.events?.length?420:frame.created?.length?350:175;
 

@@ -89,7 +89,7 @@ import {readSave,exportSave,encodeSave} from './transfer.mjs';
 import {standing,recap,showRecap,closeRecap} from './recap.mjs';
 import {refusal} from './refusal.mjs';
 import {createReact,shakeRow,pickShake} from './react.mjs';
-import {frameBoard,setDrawer,drawKit,swipeTo,SWIPE,aheadFits,afterFall,step,place,setCursor,spoken,paintCells,layers,paceTurn,holdFocus,giveFocusBack,BOARD_HELP} from './pieces.mjs';
+import {frameBoard,setDrawer,drawKit,swipeTo,SWIPE,aheadFits,stillThere,stirredBy,afterFall,step,place,setCursor,spoken,paintCells,layers,paceTurn,holdFocus,giveFocusBack,BOARD_HELP} from './pieces.mjs';
 import {paperLife} from './paper-life.mjs';
 import {prepBoard} from './progress.mjs';
 import {onDuty,ready,spent,useSkill,chargeUp,skillOf} from './crew.mjs';
@@ -299,7 +299,7 @@ async function doShuffle(){
  if(!result.valid){toast('No safe shuffle yet. Try after a move.');return}
  busy=true;clearTimeout(idleTimer);selected=booster=down=null;hints=[];
  const s=result.state;save[save.mode]=s;if(save.mode!=='trial')save.seen.shuffle=true;
- persist();renderBoard(s);updateBoost();sound('shuffle');buzz([20,35,24]);
+ persist();down=null;renderBoard(s);updateBoost();sound('shuffle');buzz([20,35,24]);
  try{
   if(bossMotion()&&typeof Element.prototype.animate==='function'){
    const cells=[...$('board').children],box=cells.map(el=>el.getBoundingClientRect());
@@ -1406,6 +1406,7 @@ function renderBoard(s,frame=null){
  setCursor(board,s,oldFocus);
  if(oldFocus!=null)board.children[+oldFocus]?.focus({preventScroll:true});
  onBoard={state:s,frame,at:performance.now()};
+ if(down?.early)for(const i of stirredBy(frame,s.tiles.length))down.stirred.add(i);
 }
 // One swipe made while a move still plays waits for its turn, the latest one. It is noted only if
 // nothing will touch its two pieces any more and it will be a real move. See aheadFits.
@@ -1414,6 +1415,8 @@ function noteSwipe(a,b,was){
  if(b<0||booster||leaving||!$('modal').hidden||!running?.open||!aheadFits(running,onBoard,a,b,{was,now:performance.now(),legal:()=>move(next,a,b,{}).valid}))return false;
  ahead={a,b,on:next};$('board').children[a]?.classList.add('noted');buzz(8);return true;
 }
+// The finger may have come down on a piece that has left since. Then the swipe is not for what lies there now.
+const meant=(d,to)=>!d.early||stillThere(d.saw,state(),d.stirred,d.i,to);
 function dropAhead(){ahead=null;for(const el of document.querySelectorAll('#board .noted'))el.classList.remove('noted')}
 function takeAhead(s){
  const swipe=ahead;running=null;
@@ -1422,7 +1425,7 @@ function takeAhead(s){
 }
 function updateBoost(){drawKit($('mobileboost'),deskTools(),busy)}
 function bindBoard(){let board=$('board');if(!board)return;
- board.addEventListener('pointerdown',e=>{let cell=e.target.closest('.cell');if(e.isPrimary===false||e.button!==0||down||!cell||cell.disabled||state().status!=='playing')return;down={i:Number(cell.dataset.i),x:e.clientX,y:e.clientY,id:e.pointerId,tile:cell.offsetWidth,early:busy,saw:onBoard?.state};let held=down;
+ board.addEventListener('pointerdown',e=>{let cell=e.target.closest('.cell');if(e.isPrimary===false||e.button!==0||down||!cell||cell.disabled||state().status!=='playing')return;down={i:Number(cell.dataset.i),x:e.clientX,y:e.clientY,id:e.pointerId,tile:cell.offsetWidth,early:busy,saw:onBoard?.state,stirred:new Set(busy&&onBoard&&performance.now()-onBoard.at<140?stirredBy(onBoard.frame,state().tiles.length):[])};let held=down;
  down.clock=setTimeout(()=>{if(held!==down||busy||!$('modal').hidden||!board.isConnected)return;held.inspect=true;buzz(25);board.children[held.i]?.classList.add('inspecting');inspect(held.i)},450);
  try{board.setPointerCapture(e.pointerId)}catch{};e.preventDefault()});
  board.addEventListener('contextmenu',e=>e.preventDefault());
@@ -1441,12 +1444,12 @@ function bindBoard(){let board=$('board');if(!board)return;
   const to=booster?null:swipeTo(state().n,d.i,dx,dy,d.tile*SWIPE);if(to===null)return;
   down=null;
   if(busy){react.letGo(90,'ease',noteSwipe(d.i,to,d.saw)?1.12:1);return}
-  react.letGo(150,'ease');if(to>=0&&$('modal').hidden)attempt(d.i,to);
+  react.letGo(150,'ease');if(to>=0&&$('modal').hidden&&meant(d,to))attempt(d.i,to);
  });
  board.addEventListener('pointerup',e=>{if(!down||e.pointerId!==down.id)return;let d=down;down=null;release(d);if(!$('modal').hidden)return;let s=state(),dx=e.clientX-d.x,dy=e.clientY-d.y;
  // A quick flick can be over before it reached the full distance.
  const to=booster?null:swipeTo(s.n,d.i,dx,dy,d.tile*.27,false);
- if(to!==null){if(busy)noteSwipe(d.i,to,d.saw);else if(to>=0)attempt(d.i,to);return}
+ if(to!==null){if(busy)noteSwipe(d.i,to,d.saw);else if(to>=0&&meant(d,to))attempt(d.i,to);return}
  // A tap that began while the board was moving is not a pick: another piece may lie there now.
  if(busy||d.early||d.inspect||tappedTag())return;
  if(booster==='book'){const to=foldSwipe(s,foldKind,d.i,dx,dy,board.children[d.i].offsetWidth);if(to!==null){if(to>=0)attempt(d.i,to,'book');return}}
