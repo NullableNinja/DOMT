@@ -76,9 +76,12 @@ export function mountMap(root,s,{draw,mate='',extras='',stands=[],calm=false,dec
  }
  function sync(){
   const hi=Math.min(top,Math.floor(base+(roofH+n*S-Y)/S)),lo=Math.max(base,Math.floor(base+(roofH+n*S-Y-H)/S));
-  for(let w=lo;w<=hi;w++)if(!shown.has(w))build(w);
-  // The neighbors follow one per frame, so a fast flick never does all the work at once.
-  const spare=[hi+1,lo-1].find(w=>w>=base&&w<=top&&!shown.has(w));
+  let busy=false;
+  for(let w=lo;w<=hi;w++)if(!shown.has(w)){build(w);busy=true}
+  // The neighbors follow one per frame, so a fast flick never does all the work at once. Once both
+  // stand there is nothing left to do, and the map rests until somebody scrolls.
+  const next=()=>[hi+1,lo-1].find(w=>w>=base&&w<=top&&!shown.has(w));
+  if(!busy&&next()!=null)build(next());
   for(const [w,el] of shown)if((w<lo-1||w>hi+1)&&!el.contains(document.activeElement)){el.remove();shown.delete(w)}
   const mid=Math.max(base,Math.min(top,Math.floor(heightNow())));
   if(api.world!==mid){api.world=mid;if(pill)pill.querySelector('span').textContent=count(mid+1);clearTimeout(quiet);quiet=setTimeout(()=>{if(!off)onWorld?.(mid)},700)}
@@ -88,7 +91,7 @@ export function mountMap(root,s,{draw,mate='',extras='',stands=[],calm=false,dec
   sign(roof.firstChild,roofH);
   const y=roofH+n*S-(heightOf(place)-base)*S-Y;
   back?.classList.toggle('off',y>P.top-20&&y<H-P.bottom+10);
-  if(spare!=null)queue();
+  if(next()!=null)queue();
  }
  const queue=()=>{frame||=requestAnimationFrame(()=>{frame=0;if(!off&&root.isConnected)sync()})};
  const onScroll=()=>{Y=box.scrollTop;memory.u=heightNow();queue()};
