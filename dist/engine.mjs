@@ -5,6 +5,7 @@ import {bossPlan,setList} from './curriculum.mjs';
 import {arrange} from './scenes.mjs';
 import {chooseMarks,reachable,styleOf,blockDamage} from './boss-aim.mjs';
 import {bossTune} from './boss-budgets.mjs';
+import {FILE_SEED,FILE_SHEETS} from './today-sheets.mjs';
 import {SHAPES,SHAPE_BY_ID,RECIPES,RECIPE_BY_ID,chooseRecipe,chooseShape,recipeForLevel,endlessPage,longPage,CAMPAIGN,CLASSIC,CAMPAIGN_LENGTH} from './level-catalog.mjs';
 export {SHAPES,RECIPES,SHAPE_BY_ID,RECIPE_BY_ID,CAMPAIGN_LENGTH};
 export const COLORS=['Flame','Water','Lightning','Earth','Spirit','Air'];
@@ -270,7 +271,7 @@ export function makeLevel(level,variant=0,options={}){
  const plan=journey&&level>CAMPAIGN_LENGTH&&!variant&&!options.overtime?longPage(level):null;
  const postgame=plan&&(plan.tuned||options.deal)?plan:(journey&&(level>CAMPAIGN_LENGTH||options.overtime)?endlessPage(level,variant):null);
  // Dailies ask for a variant. They keep the boards they were checked on.
- let page=journey?postgame||(variant&&variant<REDEAL?CLASSIC[level-1]:null)||CAMPAIGN[level-1]:null;
+ let page=journey?postgame||(variant&&variant<REDEAL?CLASSIC[level-1]:variant>=FILE_SEED?FILE_SHEETS[level]:null)||CAMPAIGN[level-1]:null;
  // The tuning script tries other deals on the same page.
  if(page&&options.deal)page={...page,...options.deal};
  let {recipe,shape}=page?{recipe:RECIPE_BY_ID[page.recipe],shape:SHAPE_BY_ID[page.shape]}:recipeForLevel(level,variant);

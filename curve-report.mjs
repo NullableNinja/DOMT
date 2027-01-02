@@ -8,6 +8,8 @@ import {CAMPAIGN} from './dist/level-catalog.mjs';
 import {makeLevel,OBSTACLES,FOLDS} from './dist/engine.mjs';
 import {introductions,foldLevels,practice,boardRules,LAST,SETTLED} from './dist/curriculum.mjs';
 import {target} from './tune-curve.mjs';
+import {PACE} from './dist/pace.mjs';
+import {writePace} from './report-pace.mjs';
 const plays=new Map();
 for(const path of process.argv.slice(2))for(const r of JSON.parse(readFileSync(path)))plays.set(r.level,r);
 const sort=a=>a.toSorted((a,b)=>a-b),median=a=>sort(a)[Math.floor((a.length-1)/2)],mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
@@ -26,6 +28,8 @@ for(let level=1;level<=LAST;level++){
  stats.push({level,kind:page.kind,rules:[...boardRules(s)],moves:s.moves,win:left.length/run.rows.length,left:median(left),share:median(left)/run.moves,
   close:left.filter(n=>n<=3).length/left.length,seconds:median(run.rows.map(r=>r[2])),runs:run.rows.length});
 }
+// Bosses have their own player. `node tune-bosses.mjs report` writes their rows and times, so run it after this.
+writePace(1,PACE.map((n,k)=>k<LAST&&(k+1)%10?Math.round(stats[k].seconds):n));
 writeFileSync('docs/learning-curve.csv','level,kind,rules,moves,plays,win_percent,median_moves_left,left_share_percent,close_win_percent,median_seconds\n'+
  stats.map(r=>[r.level,r.kind,r.rules.join(' '),r.moves,r.runs,(r.win*100).toFixed(1),r.left,(r.share*100).toFixed(1),(r.close*100).toFixed(1),r.seconds.toFixed(1)].join(',')).join('\n')+'\n');
 const row=(name,a)=>'| '+[name,a.length,pct(mean(a.map(r=>r.win))),pct(Math.min(...a.map(r=>r.win))),mean(a.map(r=>r.left)).toFixed(1),pct(mean(a.map(r=>r.share))),pct(mean(a.map(r=>r.close))),mean(a.map(r=>r.seconds)).toFixed(0)].join(' | ')+' |';

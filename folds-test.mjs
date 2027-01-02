@@ -53,7 +53,7 @@ for(const k of kinds){
 }
 assert.equal(FOLDS.book.rule,'Swap two pieces that mirror each other across the middle.');
 assert.equal(FOLDS.tear.rule,'Rip out a whole column. Free, once a level.');
-{const plain=makeLevel(15),pocket=makeLevel(112);assert.ok(pocket.fold&&!pocket.fold.opened);
+{const plain=makeLevel(15),pocket=Array.from({length:700},(_,k)=>301+k).map(l=>makeLevel(l)).find(s=>s.fold);assert.ok(pocket.fold&&!pocket.fold.opened);
  assert.equal(foldRule(plain,'tear'),FOLDS.tear.rule);assert.match(foldRule(pocket,'tear'),/pocket opens/)}
 
 /* ---- At most three taps ---- */
@@ -78,9 +78,9 @@ for(const l of [15,29,55,78,112,300]){
 {const s=makeLevel(5),[a,b]=bookFolds(s)[0],c=40;
  assert.equal(foldSwipe(s,'book',a,c*2,3,c),b);assert.equal(foldSwipe(s,'book',b,-c*2,3,c),a);
  assert.equal(foldSwipe(s,'book',a,-c*2,3,c),-1);assert.equal(foldSwipe(s,'book',a,3,c*2,c),-1);assert.equal(foldSwipe(s,'book',a,c*1.1,0,c),-1,'an ordinary swap is not a fold');assert.equal(foldSwipe(s,'book',a,12,4,c),null);
- const t=makeLevel(15),i=bookFolds(t,'tear')[3][0];assert.equal(foldSwipe(t,'tear',i,2,c*2,c),i);assert.equal(foldSwipe(t,'tear',i,c*2,2,c),-1);
+ const open={shape:'full-sheet',recipe:'first',boss:false},t=makeLevel(15,0,open),i=bookFolds(t,'tear')[3][0];assert.equal(foldSwipe(t,'tear',i,2,c*2,c),i);assert.equal(foldSwipe(t,'tear',i,c*2,2,c),-1);
  assert.equal(foldSwipe(t,'accordion',i,c*2,2,c),i);assert.equal(foldSwipe(t,'accordion',i,2,c*2,c),-1);
- const f=makeLevel(55);f.tiles[20].p='row';f.tiles[60].p='bomb';assert.equal(foldSwipe(f,'fusion',20,4*c+5,4*c-6,c),60);assert.equal(foldSwipe(f,'fusion',20,c*2,0,c),-1)}
+ const f=makeLevel(55,0,{...open,shape:'folio'});f.tiles[20].p='row';f.tiles[60].p='bomb';assert.equal(foldSwipe(f,'fusion',20,4*c+5,4*c-6,c),60);assert.equal(foldSwipe(f,'fusion',20,c*2,0,c),-1)}
 {const s=makeLevel(55),row=foldRow(s,kinds,'tear').join('');assert.equal(row.match(/data-action="pick-fold"/g).length,5);assert.match(row,/data-id="fusion"[^>]*aria-disabled/);assert.match(row,/data-action="book-fold"/);assert.match(foldSay(s,'tear'),/whole column/)}
 
 /* ---- The guide ---- */

@@ -15,7 +15,7 @@ export const EARLY={
  9:{desc:'Three signatures, all under tape. Match beside each strip.',recipe:'first',powers:'plane34 col57',props:'tape22 tape44 tape64'},
  10:{desc:'Two spills and a pile of red receipts. Collecting red pays for everything.',recipe:'first',powers:'prism44',props:'slime23 slime65'},
  11:{desc:'Burst the linked bubbles to clear the break room in a chain reaction.',recipe:'first',powers:'kite43',props:'bubble33 bubble34 bubble35 bubble44 bubble54 bubble64'},
- 12:{desc:'Copy the time card twice. Each copier gives you two planes.',recipe:'first',powers:'plane53 fan54',props:'copier32 copier66'},
+ 12:{desc:'Copy the time card twice. Each copier gives you two planes.',recipe:'first',powers:'plane53 bomb54',props:'copier32 copier66'},
  13:{desc:'There is tape in each corner of the card. Clear the middle first.',recipe:'first',powers:'bomb44 fan45',props:'tape22 tape26 tape62 tape66'},
  14:{desc:'Open both mailboxes to fire a row of rockets across the inbox.',recipe:'first',powers:'plane44 plane45',props:'mailbox20 mailbox68 crate26 crate63'},
  15:{desc:'Stay a little late. The copiers still have four planes in them.',recipe:'first',powers:'kite41 bomb47',props:'copier32 copier46'},

@@ -67,6 +67,9 @@ export const GIFTS=COMP.map(c=>[c.skill,c.tool,c.cost]);
 export const MOVES=COMP.map(c=>c.moves);
 // The tool a world pays at its third, sixth and tenth win.
 export const TOOL_WINS={3:'cut',6:'cross',10:'prism'};
+// The first thirty levels are won with the board, so the free tools start slowly.
+const SETTLING=30;
+export const toolFor=(level,wins)=>level>SETTLING||wins===10?TOOL_WINS[wins]:undefined;
 export const chaptersDone=(s,id)=>Array.from({length:10},(_,n)=>s.stars[10*id+1+n]?1:0).reduce((a,b)=>a+b,0);
 export const totalStars=s=>Object.values(s.stars).reduce((a,b)=>a+b,0);
 export const dayIndex=(date=new Date())=>Date.UTC(date.getFullYear(),date.getMonth(),date.getDate())/86400000;
@@ -265,14 +268,13 @@ export function finishBoard(s,b,index=dayIndex()){
     if(b.legacyRecruit&&n<=CAMPAIGN_LENGTH)s.companions[BOSSES[(n/10-1)%BOSSES.length].recruit]??=1;
    }
    const run=straightWins(s);
-   // The first thirty levels are won with the board, so the free tools start slowly.
-   const settling=n<=30;
+   const settling=n<=SETTLING;
    if(run===10&&!settling)s.boosts.prism++;
    if(run%(settling?10:5)===0){s.boosts.cut++;b.streakGift=true}
    if(n<=CAMPAIGN_LENGTH){
     if(n<=300&&n%50===0&&officeStatus(s,n/50-1).equipped)b.equipment=EQUIPMENT[n/50-1].name;
     let chapter=Math.floor((n-1)/10),progress=chaptersDone(s,chapter),gift=TOOL_WINS[progress],key=chapter+'-'+progress;
-     if(gift&&!s.milestones[key]){s.milestones[key]=true;if(!settling||progress===10){s.boosts[gift]++;b.gift=gift}}
+     if(gift&&!s.milestones[key]){s.milestones[key]=true;if(toolFor(n,progress)){s.boosts[gift]++;b.gift=gift}}
    }
   }
  }
