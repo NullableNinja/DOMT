@@ -10,13 +10,9 @@ import {appendFileSync,existsSync,readFileSync} from 'node:fs';
 import {CAMPAIGN} from './dist/level-catalog.mjs';
 import {makeLevel,move,copy,suggest,bookFolds,legalMoves} from './dist/engine.mjs';
 import {policy,actionTime} from './play-policy.mjs';
+import {bands,summary} from './level-targets.mjs';
+export {bands,summary};
 const CAP=70,PIP=2,RUNS=200;
-// Win rate to aim for, lowest and highest allowed, largest median share of moves
-// left in a win, and the number of turns a typical attempt should take.
-export const bands={
- first:[.92,.90,.96,.30,9],gentle:[.915,.90,.95,.30,14],normal:[.80,.78,.88,.20,20],
- hard:[.58,.55,.65,.10,26],peak:[.67,.65,.75,.12,26],boss:[.74,.72,.82,.15,27]
-};
 export function kindOf(level){
  const k=level-2001,slot=k%10,rule=CAMPAIGN[level-1].fastener;
  if(k%250===0)return 'first';
@@ -40,10 +36,6 @@ function under(run,moves){
  let k=run.spent.findIndex(n=>n>=moves);
  if(k<0)k=last;
  return [run.won&&k===last?1:0,k+1,Math.round(run.clock[k]*100)/100,run.spent[k]];
-}
-export function summary(rows,moves){
- const wins=rows.filter(r=>r[0]),left=wins.map(r=>moves-r[3]);
- return {rate:wins.length/rows.length,left:mid(left)/moves,close:left.filter(n=>n<=3).length/(wins.length||1),time:mid(rows.map(r=>r[2])),quick:wins.filter(r=>r[1]<8).length/rows.length};
 }
 function hintRoute(opening){
  let s=opening,second=false;

@@ -1,0 +1,20 @@
+/* The kept place on Home: a strip of cream paper with a red ribbon through it. It stands where the one
+   prompt above Play goes. Also the "Next" line on the recap slip. */
+.bm{position:relative;display:grid;gap:7px;width:100%;padding:13px 14px 13px 50px;border-radius:8px;background:var(--sheet);color:var(--dye);box-shadow:0 5px 0 var(--edge),0 14px 22px #1207187a;text-align:left}
+.bm::before{content:"";position:absolute;left:15px;top:-9px;width:22px;height:calc(100% - 6px);background:linear-gradient(90deg,#a51f2c,#d1343b 30%,#d1343b 72%,#b42733);clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 13px),0 100%);filter:drop-shadow(0 3px 2px #0005)}
+.bm h2{margin:0;padding-right:38px;font:800 21px/1.1 var(--title-font);color:var(--dye)}
+.bm p{margin:0}
+.bm-story{display:flex;align-items:center;gap:9px}.bm-story i{flex:none}.bm-story .creature{display:block;width:46px;height:46px}
+.bm-story p{font-size:15px;line-height:1.3;font-weight:700;text-wrap:pretty}
+.bm .bm-next{font:800 17px/1.2 var(--title-font)}
+#app .bm-close{position:absolute;top:0;right:0;width:44px;height:44px;padding:0;background:none;color:var(--dye2);font:800 22px/1 var(--copy-font)}
+#app .bm-warm{justify-self:start;min-height:44px;margin:0 0 -6px;padding:0 2px;background:none;color:#7a1f2a;font:800 17px/1 var(--title-font);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
+.large .bm-story p{font-size:17px}.large .bm .bm-next{font-size:19px}
+.hm-recap .hm-next{grid-column:1/-1;display:block;margin-top:3px;font:800 16px/1.25 var(--copy-font);text-wrap:pretty}
+/* The streak ball covered the coins where the slip is narrow. There it takes a row of its own. */
+@media(max-width:350px),(min-aspect-ratio:1/1) and (max-height:520px){.hm-recap .hm-ball{grid-area:3/1/4/-1;width:calc(100% + 32px);max-width:none;min-height:44px}.hm-recap .hm-ball svg{flex-basis:30px;width:30px;height:30px}}
+@media(max-width:350px){.bm{gap:5px;padding:11px 11px 10px 44px}.bm::before{left:12px}.bm-story .creature{width:38px;height:38px}.bm-story p{font-size:14px;line-height:1.25}.bm .bm-next{font-size:16px}}
+/* On its side a phone has the width but not the height, so the picture steps out. */
+@media(min-aspect-ratio:1/1) and (max-height:520px){.bm{gap:4px;padding-block:9px 8px}.bm-story i{display:none}.bm-story p{font-size:14px;line-height:1.25}.bm h2{font-size:19px}.bm .bm-next{font-size:16px}#app .bm-warm{margin-bottom:-4px}.hm-front:has(.bm){gap:9px;padding-bottom:10px}}
+@media(prefers-reduced-motion:no-preference){html:not(.still) body:not(.still) .bm::before{transform-origin:top;animation:bm-ribbon .5s .5s var(--settle) backwards}}
+@keyframes bm-ribbon{0%{transform:scaleY(0)}}

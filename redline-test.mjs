@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {SCENES,ACTS,sceneById,sceneOf,sceneToShow,metRedline,markScene,sceneKey,lastTime,sceneCard,epilogue,redlineFile,fileEntries,storySoFar} from './dist/redline-story.mjs';
 import {BOSSES} from './dist/office.mjs';
-import {makeLevel} from './dist/engine.mjs';
+import {makeLevel,CAMPAIGN_LENGTH} from './dist/engine.mjs';
 import {rivalBoard,rivalInfo,rivalResult} from './dist/rival.mjs';
 import {encodeSave,readSave} from './dist/transfer.mjs';
 import {prepareExtras} from './dist/overtime.mjs';
@@ -11,8 +11,8 @@ import {init} from './dist/progress.mjs';
 
 // Every review through level 3,000, every race and every weekend roster has a scene.
 const levels=[];
-for(let n=10;n<=3000;n+=10)if(BOSSES[(n/10-1)%BOSSES.length].rival)levels.push(n);
-assert.equal(levels.length,90);
+for(let n=10;n<=CAMPAIGN_LENGTH;n+=10)if(BOSSES[(n/10-1)%BOSSES.length].rival)levels.push(n);
+assert.equal(levels.length,CAMPAIGN_LENGTH*.03);
 assert.deepEqual(SCENES.filter(x=>x.id[0]==='b').map(x=>x.level),levels);
 for(let id=1;id<=20;id++)assert.equal(sceneById('r'+id).level,rivalInfo(id).level);
 for(let w=0;w<12;w++)assert.ok(sceneOf({weekEvent:'revenge',weekId:w,weekStage:0}));
@@ -66,13 +66,13 @@ assert.equal(sceneToShow(s,week(0)).id,'w0');
 assert.equal(sceneToShow(s,week(1)),undefined);
 assert.equal(sceneToShow(s,week(0,{practiceWeek:true})),undefined);
 // Past the campaign written so far, the ordinary boss card returns.
-assert.equal(sceneOf({boss:2,level:3030}),undefined);
+assert.equal(sceneOf({boss:2,level:CAMPAIGN_LENGTH+30}),undefined);
 
 // Saves from before this existed load unchanged, and count what was already played.
 const old=fresh(400);assert.ok(!old.extras.redline);
 assert.ok(metRedline(old,'b390')&&!metRedline(old,'b420')&&!metRedline(old,'r1'));
 old.extras.rivals[1]=500;assert.ok(metRedline(old,'r1'));
-assert.deepEqual(fileEntries(old).map(x=>x.id),['b30','b60','b90','b120','b160','b190','b220','b260','b290','b330','b360','b390','r1']);
+assert.deepEqual(fileEntries(old).map(x=>x.id),['b30','b60','b90','b120','b160','b190','b220','b260','b290','b330','b360','b390',...[1,2,3,4,5,6,7].map(i=>'r'+i)]);
 assert.match(storySoFar(old),/Pip saved him a seat/);
 const load=text=>readSave({size:text.length,text:async()=>text});
 const plain=await load(encodeSave(old));
@@ -101,7 +101,7 @@ for(const x of SCENES){
  assert.equal(epilogue(x).match(/<p /g).length,x.after.length);
 }
 const file=redlineFile(old,draw);
-assert.equal(file.match(/class="rs-entry"/g).length,14);
+assert.equal(file.match(/class="rs-entry"/g).length,20);
 assert.ok(!file.includes(sceneById('b420').recap),'A review still to be won stays out of the file');
 assert.match(redlineFile(fresh(5),draw),/level 30/);
 assert.match(collection(old,draw),/data-action="redline-file"/);

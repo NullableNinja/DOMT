@@ -1,7 +1,8 @@
 // A deliberately fallible match-three player. The policy sees only the current
 // board. It never executes candidate moves or peeks at the random refill stream.
-import {legalMoves} from './dist/engine.mjs';
+import {legalMoves,isSolid} from './dist/engine.mjs';
 import {isMail,mailAims} from './dist/mailroom.mjs';
+import {isPress,wantedType,walk,litSpaces} from './dist/pressroom.mjs';
 function visibleMatch(s,i,color,omit,hits){
  const {n,tiles:t}=s;
  const eq=j=>j!==omit&&t[j]?.c===color&&t[j].p!=='prism';
@@ -50,21 +51,62 @@ function readBoard(s){
    value[i]-=12;
    for(let j=i+2*n;mask[j];j+=n)value[j]+=5;
   });
- }else if(s.concept){
+ }else if(s.concept&&!isPress(s)){
   const {id,spots,inks}=s.concept,done=s.goals[0].done;
   const targets=id==="pin"?spots.slice(done%2?3:1,done%2?5:3):id==="ticket"?[spots[done]]:spots;
   for(const spot of targets)value[spot]+=id==="blot"&&inks.includes(tiles[spot]?.c)?3:14;
  }
  return {value,color,close,gx};
 }
+// The most pieces of any one element left on the plate once these spaces empty and the columns
+// drop. New pieces are unknown, so they count for nothing.
+function plated(s,hits,colorAt){
+ const c=s.concept,gone=new Set(hits),{n}=s,top=Math.floor(c.spots[0]/n),low=Math.floor(c.spots.at(-1)/n);
+ const count=Array(s.colors).fill(0);
+ for(const x of [0,1,2].map(k=>c.spots[k]%n)){
+  let y=n-1;while(y>low&&![...Array(y-low)].every((_,k)=>s.mask[(low+k+1)*n+x]&&!isSolid(s,(low+k+1)*n+x)))y--;
+  let at=y;
+  for(let k=y;k>=0&&at>=top;k--){
+   const i=k*n+x;
+   if(!s.mask[i]||isSolid(s,i)){at=k-1;continue}
+   if(gone.has(i)||!s.tiles[i])continue;
+   if(at<=low&&!s.tiles[i].cargo)count[colorAt(i)]++;
+   at--;
+  }
+ }
+ return Math.max(...count);
+}
+// What a planned clear does for a Print Shop rule. `hits` are the spaces it takes,
+// `type` is the letter it would set. Only what a player can see on the board counts.
+function pressValue(s,hits,type,colorAt){
+ const c=s.concept,g=s.goals[0];
+ if(g.done===g.total)return 0;
+ if(c.id==='headline')return type===wantedType(s)?15:type===2?-12:0;
+ if(c.id==='roller'){
+  const mid=c.spots[c.at]%s.n,goal=c.plates.reduce((a,k)=>Math.abs(k-c.at)<Math.abs(a-c.at)?k:a,c.plates[0]);
+  let d=0;for(const i of hits)d+=Math.sign(i%s.n-mid);
+  return 5*Math.max(-3,Math.min(3,d*Math.sign(goal-c.at)));
+ }
+ if(c.id==='lantern'){
+  const lit=litSpaces(s);if(![...hits].some(i=>lit.includes(i)))return 0;
+  const steps=walk(s);
+  return 9*Math.max(0,steps[c.spots[0]]-Math.min(...[...hits].map(i=>steps[i])));
+ }
+ const now=c.spots.filter(i=>s.tiles[i]?.c===c.want).length;
+ return 15*(plated(s,hits,colorAt)-now);
+}
 function valueOf(s,m,b){
  const {a,b:j}=m,{n,tiles:t}=s,p=t[a].p,q=t[j].p;
  const {value:v,close,color,gx}=b;
- if(p&&q&&a!==j)return p==='prism'||q==='prism'?55:32;
+ const press=isPress(s)?(hits,type,at)=>pressValue(s,hits,type,at):()=>0;
+ if(p&&q&&a!==j)return (p==='prism'||q==='prism'?55:32)+(s.concept?.id==='plate'?0:press([],2));
  if(p||q){
   const at=p?j:a,kind=p||q;
   const bonus=i=>i>=0&&i<t.length&&s.mask[i]?(v[i]+close[i]*.36+(color[t[i]?.c]||0)+.58):0;
   let score=2;
+  // The pieces a straight or round blast will plainly take.
+  const r=kind==='bomb'?1:kind==='stamp'?2:0,x=at%n,y=Math.floor(at/n);
+  score+=press(t.flatMap((tile,i)=>tile&&(kind==='row'?Math.floor(i/n)===y:kind==='col'?i%n===x:r&&Math.max(Math.abs(i%n-x),Math.abs(Math.floor(i/n)-y))<=r)?[i]:[]),2,i=>t[i]?.c);
   if(kind==='row'||kind==='col'){
    const first=kind==='row'?at-at%n:at%n;
    for(let k=0;k<n;k++)score+=bonus(first+k*(kind==='row'?1:n));
@@ -87,6 +129,7 @@ function valueOf(s,m,b){
   score+=1+color[c]+close[k]+(o?.type==='foil'||o?.type==='vault'?0:v[k]);
   if(s.patches?.[k])patch=true;
  }
+ if(hits.size||s.concept?.id==='plate')score+=press(hits,hits.size>3?1:0,k=>t[k===a?j:k===j?a:k].c);
  if(patch)score+=7;
  const size=Math.max(first,second);
  if(size>=4)score+=(size===4?6:12)+(gx?4:0);
@@ -96,16 +139,24 @@ export function policy(seed){
  let n=seed>>>0;
  const rand=()=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return n/4294967296};
  const skill=rand(),lapse=.04+.16*skill;
- return {
+ // `choose` is also passed around on its own, so it may not rely on `this`.
+ const me={
+  // How good each swap looked on the last turn, or null if the player did not really look.
+  seen:null,
   choose(s){
+   me.seen=null;
    if(s.opening)return {a:s.opening.a,b:s.opening.b};
    if(s.followUp!=null&&s.tiles[s.followUp]?.p)return {a:s.followUp,b:s.followUp};
    const legal=legalMoves(s);if(!legal.length)throw Error('No legal actions '+s.level+' turn '+s.turn);
+   if(legal.length===1)me.seen=[1];
    if(legal.length===1||rand()<lapse)return legal[Math.floor(rand()*legal.length)];
    const info=readBoard(s);
    let best,high=-Infinity;
+   me.seen=[];
    for(const m of legal){
-    const score=valueOf(s,m,info)*(.8+rand()*.4)+rand()*(1+skill*4);
+    const worth=valueOf(s,m,info);
+    if(m.a!==m.b)me.seen.push(worth);
+    const score=worth*(.8+rand()*.4)+rand()*(1+skill*4);
     if(score>high){high=score;best=m}
    }
    return best;
@@ -114,7 +165,9 @@ export function policy(seed){
    return (s.opening||s.followUp!=null?1.6:1.75+skill*.9)+(m.a===m.b ? .35 : .8)*rand()+rand()*.85;
   }
  };
+ return me;
 }
+
 // Modeled seconds at default motion. These are animation and decision estimates,
 // not wall-clock speeds or measurements from real people.
 export function actionTime(m,r){
