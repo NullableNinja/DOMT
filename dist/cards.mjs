@@ -48,6 +48,8 @@ const out=(b,month=dayMonth())=>b.from<=month;
 const mine=(s,id)=>s.cards?.books[id]||{have:'0'.repeat(cardsIn(id).length),paid:'0'.repeat(cardsIn(id).length/SIZE)};
 export const has=(s,id,n)=>mine(s,id).have[n]==='1';
 export const countOf=(s,id)=>bits(mine(s,id).have);
+// Of every collection in the save, also one from a later version: [found, all].
+export const allCards=s=>Object.values(s.cards?.books||{}).reduce(([n,of],b)=>[n+bits(b.have),of+b.have.length],[0,0]);
 export const isFull=(s,id)=>countOf(s,id)===cardsIn(id).length;
 // The oldest one still unfinished, so nobody ever misses one. Null when everything that is out is finished.
 export const running=(s,month)=>s.cards?BOOKS.find(b=>out(b,month)&&!isFull(s,b.id))||null:null;

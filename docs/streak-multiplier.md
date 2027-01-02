@@ -27,9 +27,13 @@ Code: `times.mjs` (rules), `times-ui.mjs`, `times.css`. `finishBoard` calls `tim
 
 ## More ladder at the top
 
-Ranks 1 to 24 are unchanged. Twelve more follow (`PLUS` in `caseladder.mjs`): 80 to 200 coins each, and at 28 a golden keepsake of another source (its own when an egg took the place of it). No gems. After rank 36 there is 60 coins for every 60 levels' worth. The new ranks show from rank 20 on.
+**Gems and the golden keepsake stay special.** When a row helps, ranks 11 to 23 ask for more (`LONGER` in `caseladder.mjs`): rank 12 for 28 levels' worth instead of 20, rank 20 for 97 instead of 70. Ranks 1 to 10 and 24 are the same for everybody. A rank is reached on the longer ladder with everything found, or on the old one with what was found without a row, whichever is sooner (`needOf`). So nobody needs more than before, and what is missing never grows.
 
-**Nobody gets less.** Before, every eight levels after rank 24 paid 60 coins. Items found without a row still reach each of those ranks at the same moment (`rankOf`). `times-test.mjs` checks it for every source up to 1,000 levels a week.
+*One thing to know:* while the old ladder is the nearer one, the items of the row do not bring that rank closer, and the bar moves less than the number that was found. That is about 1 helped level in 8 for a casual player and 3 or 4 in 10 for a regular one.
+
+The prizes of ranks 1 to 24 are unchanged. Twelve more follow (`PLUS` in `caseladder.mjs`): 80 to 200 coins each, and at 28 a golden keepsake of another source (its own when an egg took the place of it). No gems. After rank 36 there is 60 coins for every 60 levels' worth. The new ranks show from rank 20 on.
+
+**Nobody gets less.** Before, every eight levels after rank 24 paid 60 coins. Items found without a row still reach each of those ranks at the same moment (`needOf`). `times-test.mjs` checks it for every source up to 1,000 levels a week.
 
 ## The race
 
@@ -50,12 +54,15 @@ Ranks 1 to 24 are unchanged. Twelve more follow (`PLUS` in `caseladder.mjs`): 80
 
 | Player | Levels' worth found | Rank | Coins (average) | Extra, as a share of level coins | Gems | Keepsake | Golden keepsake | Place | First |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| child (6 wins, 68%) | 8 > 10 | 6 > 7 | 141 > 177, with Monday 213 | +13.4% | 5 > 7 | 3% > 12% | 0% > 0% | 3 | 1% |
-| casual (15 wins, 80%) | 17 > 29 | 11 > 14 | 294 > 362, with Monday 433 | +10.3% | 11 > 16 | 87% > 100% | 0% > 1% | 1 | 88% |
+| child (6 wins, 68%) | 8 > 10 | 6 > 7 | 141 > 176, with Monday 213 | +13.3% | 5.1 > 7.1 | 3% > 12% | 0% > 0% | 3 | 1% |
+| casual (15 wins, 80%) | 17 > 29 | 11 > 12 | 294 > 337, with Monday 403 | +8.1% | 10.9 > 13.1 | 87% > 100% | 0% > 0% | 1 | 88% |
+| regular (40 wins, 86%) | 42 > 95 | 16 > 18 | 415 > 488, with Monday 577 | +4.5% | 20.9 > 26.4 | 100% > 100% | 0% > 45% | 1 | 100% |
+| keen (98 wins, 92%) | 117 > 364 | 22 > 32 | 600 > 1220, with Monday 1340 | +8.4% | 33.7 > 40.0 | 100% > 100% | 100% > 100% | 1 | 100% |
+| keen, at the very top (98 wins, 95%) | 138 > 487 | 23 > 34 | 609 > 1474, with Monday 1594 | +11.2% | 36.0 > 40.0 | 100% > 100% | 100% > 100% | 1 | 100% |
 
 - A level pays about 90 coins; the share is measured against that.
-- **More gems than before**, because the gem ranks are reached sooner. The most a week can pay is unchanged.
-- The regular player now reaches the golden keepsake in most weeks. Owned keepsakes pay 200 coins.
+- **A few more gems than before**, and the golden keepsake for a regular player in a bit under half of the weeks. The most a week can pay is unchanged.
+- Owned keepsakes pay 200 coins.
 
 ## The save, and the way back
 
@@ -73,4 +80,6 @@ Version 2.9.4 reads such a save. `n` is at most 960,015 and 2.9.4 accepts up to 
 | The very top, middle week | about 1,950 |
 | The very top, best of a hundred | about 3,000 |
 
-To avoid it the way back needs one rule in `pay` of `caseweek.mjs`: from rank 24 on, count `k - floor(n / 16)` instead of `k`, for weeks from 2975 on. Below rank 24 `k` stays as it is.
+(Measured before ranks 11 to 23 became longer. Since then 2.9.4 would also pay some of those ranks early, gems and the golden keepsake included.)
+
+To avoid all of it the way back needs one rule in `pay` of `caseweek.mjs`: for weeks from 2975 on, count `k - floor(n / 16)` instead of `k`, at every rank. Ranks that were reached with a row are already paid and stay.

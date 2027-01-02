@@ -6,6 +6,10 @@
 .sync-slip {display:grid;gap:3px;text-align:left;position:relative;border-radius:8px 14px 8px 13px;padding:12px 10px 13px 21px;background:repeating-linear-gradient(0deg,#ebd8af30 0 1px,transparent 1px 9px),linear-gradient(126deg,#fff8d9,#ffe8bb);margin:11px 0;color:#362629;box-shadow:0 3px #9c6935,0 6px 11px #180c1526;overflow:hidden}
 .sync-slip:before {content:"";position:absolute;inset:0 auto 0 0;width:10px;border-right:2px solid #fff4c9;background:repeating-linear-gradient(-45deg,#176762 0 8px,#fff3db 8px 14px,#b73e37 14px 22px,#fff3db 22px 28px)}
 .dialog .sync-slip>span {color:#914238;font:800 14px/1.2 var(--copy-font)}
+/* Name and time on the left, the level on the right, so that two slips and both buttons fit a small phone. */
+.sync-slip:has(>span>small) {grid-template-columns:1fr auto;align-items:center}
+.sync-slip:has(>span>small)>:not(span,strong) {grid-column:1/-1}
+.dialog .sync-slip>span small {display:block;font:700 14px/1.25 var(--copy-font);color:#644b3a}
 .dialog .sync-slip>strong {color:#2a4343;font:800 22px/1.15 var(--title-font)}
 .dialog .sync-slip>b {font:800 15px/1.25 var(--copy-font);color:#362629}
 .dialog .sync-slip>small {font-size:14px;line-height:1.25;color:#644b3a}
@@ -27,3 +31,16 @@ html:not(.still) .sync-busy {animation:sync-route 1s linear infinite}
 .sync-entry-code {display:block;margin:14px 0;text-align:left;font-weight:800}
 .sync-entry-code input {display:block;box-sizing:border-box;width:100%;min-height:54px;margin-top:10px;padding:8px 10px;border:2px solid var(--dye2);border-radius:10px;background:#fff;color:#2e1d2f;font:800 17px/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.03em;text-transform:uppercase}
 #modal .setting small {display:block;margin:3px 12px 0 0;font-size:14px;font-weight:600;line-height:1.25;color:var(--dye2)}
+@media(max-height:700px) {
+ .sync-dialog:has(.sync-slip+.sync-slip) .sync-crest {display:none}
+ .dialog.sync-dialog:has(.sync-slip+.sync-slip) {padding-top:14px}
+ .dialog.sync-dialog:has(.sync-slip+.sync-slip) h2 {margin:0;font-size:24px}
+ .dialog.sync-dialog:has(.sync-slip+.sync-slip) p {margin:5px 0 8px;font-size:15px;line-height:1.25}
+ .sync-slip+.sync-slip,.sync-slip:has(+.sync-slip) {margin:8px 0;padding-block:8px 9px;gap:1px}
+}
+@media(max-height:420px) and (min-width:700px) {
+ .sync-dialog:has(.sync-slip+.sync-slip) {max-width:min(700px,96vw)}
+ .sync-slip+.sync-slip,.sync-slip:has(+.sync-slip) {float:left;box-sizing:border-box;width:calc(50% - 5px);margin:4px 0 10px}
+ .sync-slip+.sync-slip {float:right}
+ .sync-slip+.sync-slip~* {clear:both}
+}

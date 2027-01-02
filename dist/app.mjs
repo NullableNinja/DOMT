@@ -3,6 +3,7 @@ import {readPass,passFor,passBoard,passTitle,passButton,passOffer,passResult,sen
 import {FILE_FOLDS,isFile,fileName,oldCase} from './today-file.mjs';
 import {fileWin} from './today-card.mjs';
 import {lossTalk} from './boss-talk.mjs';
+import {meets,meeting,teaseFor,say,sulk,hush} from './boss-show.mjs';
 import {lossWords} from './loss-tip.mjs';
 import {toughStamp,stampCard} from './tough.mjs';
 import {createToasts,clearSpot} from './toasts.mjs';
@@ -101,6 +102,8 @@ import {foldDemo,playFoldDemo,FOLD_ICON} from './fold-art.mjs';
 import {firstFold,foldIcon,foldWait,foldRule,foldAsk,foldConfirms,foldEnds,foldSwipe,foldSay,foldRow,paintFold,guideFold,openFold,skipFold,notedFold,metFold} from './folds.mjs';
 import {returnNote} from './reunion.mjs';
 import {bonusBoard,bonusInfo} from './bonus.mjs';
+import {isRush,rushHere,rushBoard,rushInfo,afterRushMove,closeRush,fileRush} from './rush.mjs';
+import {createRush,rushHUD,rushIntro,rushResult,clockRow,clockFor,wantsClock,setClock} from './rush-ui.mjs';
 import {OPENING,bonusSpot,standsAt,pipJoins,pipSays} from './opening-bonus.mjs';
 import {openingWin} from './opening-win.mjs';
 import {fileBonus,collection,stampDetail,stampGoal,stampArt,selectedStamp} from './album.mjs';
@@ -119,7 +122,7 @@ import {createReact,shakeRow,pickShake} from './react.mjs';
 import {fallPlan,playFall,readyFall,stopFall,quick,early,pitchOf} from './fall.mjs';
 import {openThrough,handOn} from './call.mjs';
 import {STEPS,bornOn,topGrade,seatBanner} from './births.mjs';
-import {expectHit,clearHits,landHits,shownHP,showHit,fillHud} from './boss-hit.mjs';
+import {expectHit,clearHits,landHits,shownHP,showHit,fillHud,halves} from './boss-hit.mjs';
 import {frameBoard,setDrawer,drawKit,swipeTo,SWIPE,aheadFits,stillThere,stirredBy,unsettled,afterFall,step,place,setCursor,spoken,paintCells,layers,paceTurn,holdFocus,giveFocusBack,BOARD_HELP} from './pieces.mjs';
 import {paperLife} from './paper-life.mjs';
 import {watchFit} from './fit.mjs';
@@ -663,7 +666,9 @@ function syncMusic(){music.scene(tab==='play'&&state()?.boss!==null,tab==='play'
 function enterLevel(){
  returnBrief=false;later.away();closeModal();render();window.scrollTo(0,0);showGoals(true)
 }
-function sleep(ms){return new Promise(r=>setTimeout(r,save.settings.motion?ms:Math.min(ms,20)))}
+clockFor(KEY);
+const rush=createRush({state:()=>state(),busy:()=>busy,free:()=>tab==='play'&&$('modal').hidden,motion:()=>save.settings.motion,save:()=>persist(),away(){persist();if($('modal').hidden)openPause()},tick:()=>sound('ui'),over:()=>rushOver()});
+function sleep(ms,exact){if(rush.on())return rush.sleep(ms,exact);return new Promise(r=>setTimeout(r,save.settings.motion?ms:Math.min(ms,20)))}
 // Messages wait while a result is on screen. See toasts.mjs.
 // On a board the message lies in the strip under it; anywhere else just above the buttons.
 const seatToast=()=>{const t=$('toast');seatNote(t);if(!t.classList.contains('on-desk'))clearSpot(t)};
@@ -711,7 +716,7 @@ function begin(l,mode='journey',variant=0,options=null){
 }
 function openBoard(){
  cocoa.serve(state());
- clearBoss();clearStamp();if(state()?.boss!=null)loadBoss(BOSSES[state().boss].sprite);
+ clearBoss();clearStamp();hush();if(state()?.boss!=null)loadBoss(BOSSES[state().boss].sprite);
  $('announcer').textContent='';
  selected=booster=down=null;hints=[];tab='play';persist();enterLevel();
 }
@@ -841,7 +846,7 @@ function laterStop(){
  closeModal();goOn();
 }
 // Labels for the buttons that lead on. onPath is false for rooms opened from a menu.
-const stopName=x=>x.kind==='payday'?'Payday':x.kind==='bonus'?'Bonus':'Level '+x.id;
+const stopName=x=>x.kind==='payday'?'Payday':x.rush?'Rush Hour':x.kind==='bonus'?'Bonus':'Level '+x.id;
 const onPath=s=>{const x=stopHere(save);return !!x&&!s.previewBonus&&!s.testId&&(s.payday?x.kind==='payday':!!s.bonus&&x.kind==='bonus'&&x.id===s.bonus)};
 const waitsHere=s=>onPath(s)&&nextStop(save).kind!=='level';
 function introDone(){const then=afterIntro;afterIntro=null;closeModal();then?.()}
@@ -1183,13 +1188,14 @@ function boosterButtons(){
 function renderPlay(){
  const s=state(),test=save.mode==='trial',day=save.mode==='challenge',replay=save.mode==='replay',chapter=regionNum(s.level);
  const race=s.rival?rivalInfo(s.rival):null;
- const title=s.weekEvent?s.weekName:s.benefitDemo&&s.combinationDemo?'Break the seals':race?race.name:s.payday?paydayInfo(s.payday).name:s.testId?tests.get(s.testId).name:s.bonus?bonusInfo(s.bonus).name:s.shift?shiftTitle(s):s.lesson?(POWERS[s.lesson]||OBSTACLES[s.lesson].name):day?isFile(s,s.day)?fileName(s.day):'Case of the Day':s.pass?passTitle(s):levelTitle(s);
- const kicker=s.weekEvent?(s.practiceWeek?'Practice':s.weekEvent==='employee'?'Employee of the Week':'Redline’s Revenge'):race?(s.practiceRival?'Practice race':'Redline’s race'):s.testId?'Test room':s.payday?'Payday':day?isFile(s,s.day)?'Today’s File':'Daily edition':s.pass?'From a friend':s.shift?'Overtime':s.bonus?'Bonus stage':s.lesson?'Training':test?'Practice':replay?'Replay':s.boss!==null?'Boss':'';
+ const title=s.weekEvent?s.weekName:s.benefitDemo&&s.combinationDemo?'Break the seals':race?race.name:s.payday?paydayInfo(s.payday).name:s.testId?tests.get(s.testId).name:isRush(s)?rushInfo(s.bonus).name:s.bonus?bonusInfo(s.bonus).name:s.shift?shiftTitle(s):s.lesson?(POWERS[s.lesson]||OBSTACLES[s.lesson].name):day?isFile(s,s.day)?fileName(s.day):'Case of the Day':s.pass?passTitle(s):levelTitle(s);
+ const kicker=s.weekEvent?(s.practiceWeek?'Practice':s.weekEvent==='employee'?'Employee of the Week':'Redline’s Revenge'):race?(s.practiceRival?'Practice race':'Redline’s race'):s.testId?'Test room':s.payday?'Payday':day?isFile(s,s.day)?'Today’s File':'Daily edition':s.pass?'From a friend':s.shift?'Overtime':isRush(s)?'Rush Hour':s.bonus?'Bonus stage':s.lesson?'Training':test?'Practice':replay?'Replay':s.boss!==null?'Boss':'';
  $('main').innerHTML=playDesk({title,kicker,room:worldStyle(chapter-1),playing:s.status==='playing',
   board:'<div class="board-shell" id="boardShell"><div id="board" class="board" role="group" tabindex="-1" aria-label="Puzzle board, '+place.size(s)+'" aria-describedby="boardHelp"></div><p id="boardHelp" class="sr-only">'+BOARD_HELP+'</p><div id="overlay" class="board-overlay"></div>'+boardWalk(save,s)+'</div>',
   extra:'<div class="dk-line"><span id="boardstatus"></span><span id="boardNote"></span>'+cupMark(save,s)+caseCounter(save,s)+purse(s)+boardPal(save,s)+'<span class="dk-score"><span>Score </span><b id="score">'+local(s.score)+'</b></span></div>'+(s.testId?testBar(s):''),
   ball:save.mode==='journey'?ballButton(save)||levelRow(save):'',
   tools:deskTools()});
+ if(isRush(s)){$('main').querySelector('.dk').classList.add('rush',...(s.turn?['begun']:[]));rush.open(s)}
  document.body.classList.toggle('aiming',booster==='skill');react.mount();renderHUD(s);renderBoard(s);bindBoard();coach(s)
 }
 // Companion and hint sit above one row of five tools.
@@ -1197,11 +1203,11 @@ function deskTools(){
  const s=state(),practice=save.mode==='trial',fair=restricted(),early=!practice&&!fair&&s.level<=4,has=id=>practice||isOpen(save,id);
  if(s.weekEvent||s.payday||s.combinationDemo||s.testId&&(fair||/^(staff|tool)-/.test(s.testId)))return '<div class="dk-special">'+boosterButtons()+'</div>';
  const id=mateOf(s);
- const mate=fair||early||!has('staff')?'<p class="dk-mate-note">'+creature(id)+'<span>'+(s.lesson?'Follow the marks':s.bonus===OPENING?'Pip lends a paw here':fair?'No tools or extra moves':'Hold a tile to inspect it')+'</span></p>':
+ const mate=fair||early||!has('staff')?'<p class="dk-mate-note">'+creature(id)+'<span>'+(s.lesson?'Follow the marks':s.bonus===OPENING?'Pip lends a paw here':isRush(s)?'Every piece counts':fair?'No tools or extra moves':'Hold a tile to inspect it')+'</span></p>':
   mateButton(s,{art:mateArt(id),active:booster==='skill'});
  const row=[];
  if(shuffleControl(s)&&has('shuffle')&&(s.level>2||save.mode!=='journey'))row.push(tool({action:'shuffle',art:ICON.shuffle,name:'Shuffle',count:s.shuffleUsed?0:1,label:s.shuffleUsed?'Shuffle used':'Shuffle once for free',disabled:!canShuffle(s)}));
- if(foldButton(s))row.push(tool({action:'book-fold',art:foldIcon(foldKinds(s)),name:booster==='book'?'Cancel':'Fold',count:s.foldUsed?0:1,label:booster==='book'?'Cancel fold':s.foldUsed?'Fold used':'Fold once for free',active:booster==='book',disabled:s.foldUsed||s.status!=='playing'}));
+ if(!isRush(s)&&foldButton(s))row.push(tool({action:'book-fold',art:foldIcon(foldKinds(s)),name:booster==='book'?'Cancel':'Fold',count:s.foldUsed?0:1,label:booster==='book'?'Cancel fold':s.foldUsed?'Fold used':'Fold once for free',active:booster==='book',disabled:s.foldUsed||s.status!=='playing'}));
  if(!fair&&!early&&has('tools'))BOOST.forEach((b,k)=>row.push(tool({action:'boost',attrs:'data-boost="'+b.id+'" title="'+b.desc+'"',art:icon(4+k),name:b.name,count:practice?'∞':save.boosts[b.id]||'+',label:b.name+', '+(practice?'unlimited in practice':save.boosts[b.id]?save.boosts[b.id]+' remaining':'none left, open the supply shop'),active:booster===b.id})));
  const folding=booster==='book'&&!busy&&foldButton(s);if(folding&&foldKinds(s).length>1)row.splice(0,row.length,...foldRow(s,foldKinds(s),foldKind));
  const price=has('tools')?offersMoves(save,s):null;
@@ -1348,6 +1354,7 @@ function showGoals(initial=false){
   const b=state();
   modal(rivalIntro(b,creature),true,'rival-dialog'+(b.status==='playing'?' brief-dialog':''));return
  }
+ if(isRush(state())){modal(rushIntro(state(),save),true,'rush-dialog brief-dialog');$('modal').querySelector('.primary').focus({preventScroll:true});return}
  if(state().payday){
   const active=state().status==='playing';
   if(initial&&active&&!state().testId){callOut(state(),paydayCall(state()),true);return}
@@ -1403,7 +1410,7 @@ function openLevel(s){
    rules:'<p class="dk-rule">'+(s.aims?bossLine(s):'Every piece you clear does damage. Match beside his red tape to free the tiles.')+'</p>'+tips.map(t=>'<p class="dk-tip">'+t+'</p>').join(''),facts:tally(s,besides(goals),goalArt)});
   else{
    if(boss.rival&&!s.aims)tips.unshift('Match beside the red tape before Redline marks the next row.');
-   modal(bossCard({s,level:levelTitle(s)+' · Boss',boss,art:bossFigure(boss.sprite),attack:s.aims?bossLine(s):'Every piece you clear does damage. '+previews(s).join(' '),goals,goalArt,tips,room}),false,'brief-dialog dk-dialog');
+   modal(bossCard({s,level:levelTitle(s)+' · Boss',boss:meets(save,s)?{...boss,intro:''}:boss,art:bossFigure(boss.sprite,'smug','portrait'),attack:s.aims?bossLine(s):'Every piece you clear does damage. '+previews(s).join(' '),goals,goalArt,tips,room}),false,'brief-dialog dk-dialog');
   }
   return true;
  }
@@ -1450,6 +1457,7 @@ function startBoard(){
  let s=state(),fresh=!s.introduced;const shown=opening.shown;opening.shown=null;
  if(opening.scene){markScene(save,opening.scene);opening.scene=null}
  $('main').querySelector('.dk-call')?.remove();notice($('main').querySelector('.dk'),'call',false);
+ const first=fresh&&meets(save,s);
  if(fresh){s.introduced=true;sound('turn')}
  if(shown){for(const k of shown)save.seen[k]=true}
  else if(!s.payday&&save.mode!=='trial'&&save.settings.training!==false&&!s.lab&&!s.lesson){
@@ -1459,7 +1467,7 @@ function startBoard(){
   for(const g of obstacleGroups(s))save.seen[g.type]=true;
  }
  metFold(save,s);
- persist();closeModal();setTimeout(()=>tellPermit(s)||pointOut(s),bossMotion()?500:60);music.scene(s.boss!==null,false,regionNum(s.level)-1);if(fresh){popStart($('board'),s);cocoa.pop($('board'),s)}
+ persist();closeModal();rush.resume(s);if(!first)setTimeout(()=>tellPermit(s)||pointOut(s),bossMotion()?500:60);music.scene(s.boss!==null,false,regionNum(s.level)-1);if(first)meetBoss(s);else if(fresh){popStart($('board'),s);cocoa.pop($('board'),s)}
  if(s.lab&&!s.turn&&!s.practiceFold&&(!s.testId||coaching)){hints=[18,19];renderBoard(s)}
  coach(s);$('board')?.focus({preventScroll:true});
  if(s.practiceFold&&!s.foldUsed)chooseFold(s.practiceFold);
@@ -1525,6 +1533,15 @@ function pointOut(s){
  told(save,s,due.kind);persist();$('announcer').textContent+=' '+info.name+'. '+info.text;
 }
 const bossMotion=()=>save.settings.motion&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+// The two meet on a torn sheet. The board waits below it, and what belongs to its start follows.
+function meetBoss(s){
+ const b=bossFor(s),who=mateOf(s);
+ $('announcer').textContent=b.name+' against '+COMP[who].name+'.';
+ meeting({s,root:$('main').querySelector('.dk'),motion:bossMotion(),boss:{id:b.sprite,name:b.name,art:bossFigure(b.sprite,'windup')},mate:{name:COMP[who].name,art:mateArt(who)},thump(){sound('attack');buzz([60,30,40])}}).then(()=>{
+  if(state()!==s||tab!=='play')return;
+  popStart($('board'),s);cocoa.pop($('board'),s);$('board')?.focus({preventScroll:true});setTimeout(()=>tellPermit(s)||pointOut(s),60);
+ });
+}
 function bossScene(s){
  const boss=bossFor(s);
  buzz([80,50,40]);sound('attack');
@@ -1549,6 +1566,7 @@ function renderHUD(s){
   rollScore($('score'),s.score,bossMotion());
   renderMeta(s);return
  }
+ if(isRush(s)){rushHUD(hud,s);rollScore($('score'),s.score,bossMotion());return}
  if(s.payday){
   hud.innerHTML=coinHUD(s);rollScore($('score'),s.score,bossMotion());renderMeta(s);return
  }
@@ -1590,6 +1608,7 @@ function announceGoals(before,after,frames=[],stamped=false){
   }
   return
  }
+ if(isRush(after)){$('announcer').textContent=after.goals[0].done+' cleared.';return}
  if(after.payday){$('announcer').textContent=after.loot+' coins collected. '+after.moves+(after.moves===1?' move left.':' moves left.');return}
  let previous=describeGoals(before),next=describeGoals(after);
  let changes=next.filter((g,i)=>progressOf(g)>progressOf(previous[i]));
@@ -1650,9 +1669,9 @@ function stir(s,frame){if(down?.early)for(const i of stirredBy(frame,s.tiles.len
 // One swipe made while a move still plays waits for its turn, the latest one. It is noted only if
 // nothing will touch its two pieces any more and it will be a real move. See aheadFits.
 function noteSwipe(a,b,was,stirred){
- dropAhead();const next=running?.next;
- if(b<0||stirred?.has(a)||stirred?.has(b)||booster||leaving||!$('modal').hidden||!running?.open||!aheadFits(running,onBoard,a,b,{was,now:performance.now(),legal:()=>move(next,a,b,{}).valid}))return false;
- ahead={a,b,on:next};$('board').children[a]?.classList.add('noted');buzz(8);return true;
+ dropAhead();const next=running?.next;const quick=rush.on();
+ if(b<0||!quick&&(stirred?.has(a)||stirred?.has(b))||booster||leaving||!$('modal').hidden||!running?.open||!aheadFits(running,onBoard,a,b,{was,now:performance.now(),loose:quick,legal:()=>move(next,a,b,{}).valid})){if(quick)rush.hurry();return false}
+ ahead={a,b,on:next};if(quick)rush.hurry();$('board').children[a]?.classList.add('noted');buzz(8);return true;
 }
 // The finger may have come down on a piece that has left since. Then the swipe is not for what lies there now.
 const meant=(d,to)=>(!d.seen||d.seen.has(to))&&(!d.early||stillThere(d.saw,state(),d.stirred,d.i,to));
@@ -1810,6 +1829,7 @@ async function attempt(a,b,tool=null){
  let goldSaid=false;const benefitNote=collectBenefits(save,next,res.frames);
  if(s.rival)afterRivalMove(s,next,res.frames,a,b);
  if(s.payday)afterPaydayMove(s,next,res.frames,a,b);
+ const racing=isRush(s);let rushEnd=null;if(racing){afterRushMove(s,next,res.frames,rush.tenths());$('main').querySelector('.dk').classList.add('begun');rush.begin();rush.swipe();if(!next.moves)rushEnd=closeRush(next)}
  if(s.concept)afterConceptMove(s,next,res.frames);
  if(trial&&!s.payday&&!s.rival&&!s.weekEvent&&!s.benefitDemo)trackOrder(next,res.frames);
  if(s.testId&&s.practiceFold&&s.practiceFold===book)next.status='won';
@@ -1864,17 +1884,18 @@ async function attempt(a,b,tool=null){
     sound('swap');const over=animateSwap(a,b),next=res.frames[res.frames.indexOf(frame)+1];
     // The pieces are on their way, and there is time to work out the blast that follows.
     // The two change places a frame before it starts, when they have all but arrived.
-    if(next?.powerFX?.length){await sleep(50);plans.set(next,impactPlan(next,frame.state.n));await sleep(74);renderBoard(frame.state);await over}
+    if(next?.powerFX?.length){await sleep(50);plans.set(next,impactPlan(next,frame.state.n,racing?rush.blast():Infinity));await sleep(74);renderBoard(frame.state);await over}
     else{await over;renderBoard(frame.state)}
     continue
    }
    if(frame.kind==='clear'){
+    if(racing)rush.hold(frame.chain>2);
     if(frame.encore){if(trial||isOpen(save,'streak'))comboText('Super Confetti!');sound('unfold');await sleep(240)}
-    if(frame.powerFX?.length){
+    if(frame.powerFX?.length&&!(racing&&rush.hurried())){
      if(frame.powerFX.some(e=>e.combined)){comboText(comboName(frame.powerFX),' pw-banner');seatBanner($('overlay'),$('board'),frame);makeRoom($('boardShell'));pal('power');$('boardShell')?.classList.add('combo-board')}
-     buzz(frame.powerFX.some(p=>p.combined)?[35,25,70]:30);const plan=plans.get(frame)||impactPlan(frame,prior.n);music.powers(frame.powerFX,bossMotion(),plan);
+     buzz(frame.powerFX.some(p=>p.combined)?[35,25,70]:30);const plan=plans.get(frame)||impactPlan(frame,prior.n,racing?rush.blast():Infinity);music.powers(frame.powerFX,bossMotion(),plan);
      // Back at the first hit. Each piece bursts at its own, and the board falls after the last.
-     sweepPoints($('boardShell'));{const going=playPowers(frame.powerFX,$('board'),$('boardShell'),gem,bossMotion(),plan);react.blast(frame,prior,plan);hits=frame.hits=await going}
+     sweepPoints($('boardShell'));{const going=playPowers(frame.powerFX,$('board'),$('boardShell'),gem,bossMotion(),plan);react.blast(frame,prior,plan);hits=frame.hits=await(racing?Promise.race([going,rush.cut()]):going)}
     }
     // What flies to the counters waits for its own piece to burst, so it is prepared after the burst has been drawn.
     const soon=(ms,go)=>setTimeout(()=>$('board')&&go(),hits?ms:16);
@@ -1883,12 +1904,12 @@ async function attempt(a,b,tool=null){
     show();if(frame.indices.length)music.match(frame,prior);
     // A boss feels it when the pieces land, and so does his health. See boss-hit.mjs.
     if(wasHit(prior,frame.state)){
-     const on=bossMotion(),land=hit=>{if(!$('hud'))return;if(hit.to<=0)renderHUD(frame.state);else flinch(frame.state,on);showHit($('hud'),hit,on)};
+     const on=bossMotion(),land=hit=>{if(!$('hud'))return;if(hit.to<=0)renderHUD(frame.state);else flinch(frame.state,on,...halves(hit)?['rage',760]:['hurt',hit.force>.7?600:420]);showHit($('hud'),{...hit,spaces:frame.indices,n:frame.state.n},on)};
      expectHit(prior,frame.state,on?reaches(frame,hits):0,land);
     }
     const fold=STEPS[topGrade(frame)].knock;if(fold)react.fold(fold);
     if(frame.removedObstacles?.length)sound('break');if(frame.chain>1&&!frame.encore){music.intensify(frame.chain);combo(frame.chain);if(frame.chain>2)pal('chain',frame.chain)}react.wave(frame);
-    if(hits)await sleep(hits.wait());
+    if(hits)await sleep(hits.wait(),true);
     popPoints(frame,prior,$('boardShell'),bossMotion(),spotOf($('board'),$('boardShell')));
     // The counters a moment before the board, not both in one frame.
     const beat=bossMotion()?20:0;
@@ -1897,25 +1918,25 @@ async function attempt(a,b,tool=null){
     // is still worked out from it.
     const straight=!done&&!frame.events?.length&&!wasHit(prior,frame.state)&&res.frames[res.frames.indexOf(frame)+1]?.kind==='fall';
     if(straight){onBoard={state:frame.state,frame,at:performance.now()};stir(frame.state,frame)}else renderBoard(frame.state,frame);handOver($('boardShell'));if(hits)onBoard.free=i=>Math.max(0,hits.at(i)+AFTER-(performance.now()-hits.t0));if(done)await goalDone(done);showTerrainEvents(frame.events);
-    if(blockBeat(frame,prior,$('boardShell'),bossMotion())){sound('break');sound('match',4);buzz([14,24,34])}
+    if(blockBeat(frame,prior,$('boardShell'),bossMotion())){sound('break');sound('match',4);buzz([14,24,34]);setTimeout(()=>{if(state()===next&&next.status==='playing'){flinch(frame.state,bossMotion(),'rage',640);sulk($('hud'),bossMotion())}},430)}
     if(frame.events?.some(e=>e.type==='unfold'))await sleep(480);continue
    }
    if(frame.kind==='mechanic'&&frame.events?.some(e=>e.type==='current'))await animateCurrent(frame.events.find(e=>e.type==='current').indices);
-   renderBoard(frame.state,frame);renderHUD(frame.state);show();if(done)await goalDone(done);showTerrainEvents(frame.events);
-   if(frame.kind==='fall')await sleep(afterFall(frame,next.status==='playing'&&frame===res.frames.at(-1),onBoard.drops?.land));
+   renderBoard(frame.state,frame,racing&&frame.kind==='fall'?rush.fall():undefined);renderHUD(frame.state);show();if(done)await goalDone(done);showTerrainEvents(frame.events);
+   if(frame.kind==='fall')await sleep(afterFall(frame,next.status==='playing'&&frame===res.frames.at(-1),onBoard.drops?.land),racing);
    if(frame.kind==='mechanic'){
     const turned=frame.events?.some(e=>e.type==='phase');
     if(turned&&frame.state.boss!=null){const id=BOSSES[frame.state.boss].sprite;rage(pose=>bossFigure(id,pose),$('boardShell'),bossMotion())}
     await sleep(turned?800:frame.events?.some(e=>e.water)?900:250)
    }
    // Out of moves: the last strike still counts for a board that is bought more moves, but nobody has to watch it.
-   if(frame.kind==='attack'&&next.status!=='lost'){const id=BOSSES[frame.state.boss].sprite,pose=p=>bossFigure(id,p);if(frame.foiled)foil(frame.state,pose,$('boardShell'),bossMotion());else{strike(frame.state,id,pose,$('boardShell'),react.strike,bossMotion(),standClear(frame.state,frame.indices));$('boardShell')?.classList.add('attackfx');pal('strike');sound('attack');strikeNote(frame,prior,$('boardShell'))}await sleep(430);$('boardShell')?.classList.remove('attackfx')}
+   if(frame.kind==='attack'&&next.status!=='lost'){const id=BOSSES[frame.state.boss].sprite,pose=p=>bossFigure(id,p);if(frame.foiled)foil(frame.state,pose,$('boardShell'),bossMotion());else{strike(frame.state,id,pose,$('boardShell'),react.strike,bossMotion(),standClear(frame.state,frame.indices));$('boardShell')?.classList.add('attackfx');pal('strike');sound('attack');strikeNote(frame,prior,$('boardShell'));if(next.status==='playing')say($('hud'),teaseFor(frame.state))}await sleep(430);$('boardShell')?.classList.remove('attackfx')}
    if(frame.kind==='shuffle'){sound('shuffle');toast('No moves left. Reshuffling the paper!');await sleep(300)}
   }
  }finally{
   endPace();clearPoints($('boardShell'));if(next.status!=='playing')decided();
   const scored=(show?next.score-show.bonus:next.score)-s.score,longest=Math.max(1,...res.frames.map(f=>f.kind==='clear'&&f.chain||1));
-  const cheer=praise(longest,scored),close=closeCall(next);
+  const cheer=praise(longest,scored),close=racing?null:closeCall(next);
   if(cheer&&bossMotion()){
    showPraise(cheer,scored,$('overlay'));if(cheer.tier>=3){if(!ending)sound('praise');buzz([12,24,18])}
    sting(close?'lift':'easy');rung=ending;
@@ -1926,8 +1947,9 @@ async function attempt(a,b,tool=null){
   if(next.status!=='playing')pal(next.status==='won'?'win':'lose');else if(next.moves===3&&s.moves>3)pal('tight');
   if(close&&bossMotion()){comboText(close);sting(next.moves?'near':'last');rung=ending;await sleep(750);if($('overlay'))$('overlay').innerHTML=''}
   if(show)try{await playSpare(show,before,rung)}catch(e){console.error(e)}
+  if(racing){rush.hold(false);if(!rushEnd&&rush.due()){rushEnd=closeRush(next);persist()}if(rushEnd)await playTime(rushEnd,before)}
   $('board')?.classList.remove('at-work');
-  landHits();renderHUD(show?show.state:next);renderBoard(show?show.state:next);announceGoals(s,next,res.frames,stamps.length>0);
+  landHits();renderHUD(show?show.state:next);renderBoard(show?show.state:rushEnd?rushEnd.board:next);announceGoals(s,next,res.frames,stamps.length>0);
   if(next.status!=='playing')toasts.hold();
   else if(next.moves<=5)loadBoss(next.partner||0,'portrait');
   if(benefitNote&&!goldSaid){toast(benefitNote);if(benefitNote.startsWith('Golden')){sound('gift');buzz([14,32,20])}}
@@ -1936,13 +1958,25 @@ async function attempt(a,b,tool=null){
    const go=takeAhead(next);
    busy=false;setTimeout(()=>$('mobileboost')&&updateBoost(),17);coach(next);tellNews();react.rest(next,longest);
    // Somebody who already swiped on hears about new things at the next stop.
-   if(go);
+   if(go||racing);
    else if(showMarks(s,next));
    else if(cheer&&bossMotion())setTimeout(()=>{if(!busy&&tab==='play'&&state()===next&&$('modal').hidden)teachNew(next)},800);else teachNew(next);
    if(!restricted()&&(trial||s.level>=5&&isOpen(save,'staff'))&&!ready(s)&&ready(next)){sound('ready');toast(COMP[mateOf(next)].name+' is ready! Tap '+gift.name+'.')}
    if(go)attempt(go.a,go.b);
   }
  }
+}
+// Rush Hour is over while the board rests.
+async function rushOver(){
+ const s=state();busy=true;booster=null;selected=null;hints=[];clearTimeout(idleTimer);down=null;
+ const end=closeRush(s);persist();
+ try{await playTime(end,s)}finally{renderHUD(s);renderBoard(end.board);busy=false;finalize()}
+}
+// "Time!", and what is left over goes off. The show of the spare moves plays it.
+async function playTime(end,before){
+ rush.stop();decided();toasts.drop();comboText('Time!');sound('done');buzz([20,30,45]);
+ await sleep(bossMotion()?520:20);
+ try{await playSpare({frames:end.frames,state:end.board,score:end.total,bonus:end.total-end.from,moves:0,count:true},before)}catch(e){console.error(e)}
 }
 function showTerrainEvents(events=[]){
  if(!events.length)return;
@@ -1983,16 +2017,17 @@ function bossDown(k,done){
 }
 // The board is already won. Spare moves land as powers and go off on their own.
 async function playSpare(show,before,rung=false){
- const shell=$('boardShell'),board=$('board'),on=bossMotion(),pay=sparePay(save,state());spareCoins=0;
- $('announcer').textContent='All goals done. '+show.moves+(show.moves===1?' spare move adds ':' spare moves add ')+local(show.bonus)+' points'+(pay?' and '+pay+(pay===1?' coin':' coins'):'')+'.';
+ const shell=$('boardShell'),board=$('board'),on=bossMotion(),pay=show.count?0:sparePay(save,state());spareCoins=0;
+ $('announcer').textContent=show.count?'Time! The last powers go off.':'All goals done. '+show.moves+(show.moves===1?' spare move adds ':' spare moves add ')+local(show.bonus)+' points'+(pay?' and '+pay+(pay===1?' coin':' coins'):'')+'.';
  if(!on||!shell){addSpare(pay);return}
  let skip=false,wake;const skipped=new Promise(r=>{wake=r}),wait=ms=>skip?null:Promise.race([sleep(ms),skipped]);
  const cover=document.createElement('button');cover.className='pts-skip';cover.innerHTML='<span>Tap to skip</span>';
  cover.addEventListener('click',()=>{skip=true;wake()},{once:true});shell.append(cover);
+ const worth=x=>show.count?x.goals[0].done:x.score;
  const beat=pace(show.frames),from=show.score-show.bonus,late=performance.now()+LIMIT-beat.end;let total,reward=null;
  try{
   reward=rewardCard(pay);
-  if(!rung)payoff.sting('easy');total=openTotal(shell,show.moves);
+  if(!rung)payoff.sting('easy');total=openTotal(shell,show.moves,show.count?'Left over':'');
   let prior=before,wave=-1,moves=before.moves;
   // Each spare move leaves the counter as a paper dart and turns into a power where it lands.
   const gifts=show.frames.filter(f=>f.kind==='gift'),waves=show.frames.filter(f=>f.kind==='clear').map(f=>f.powerFX?.filter(x=>x.type!=='cut').length||0),shares=shareOut(fountainOf(pay),waves);
@@ -2002,7 +2037,7 @@ async function playSpare(show,before,rung=false){
    land(k){
     const f=gifts[k];renderHUD({...f.state,moves});renderBoard(f.state);
     board.querySelector('[data-i="'+f.i+'"]')?.classList.add('gifted');
-    popPoints({indices:[f.i],state:f.state},prior,shell,true,null,{show:true});setTotal(total,f.state.score-from);payoff.gift(k,gifts.length);prior=f.state;
+    popPoints({indices:[f.i],state:f.state},prior,shell,true,null,{show:true});setTotal(total,worth(f.state)-from);payoff.gift(k,gifts.length);prior=f.state;
    }});
   for(const frame of show.frames){
    if(skip||!shell.isConnected||performance.now()>late)break;
@@ -2016,7 +2051,7 @@ async function playSpare(show,before,rung=false){
     }
     if(skip)break;
     if(reward&&shares[wave])reward.fountain.burst(frame.powerFX.filter(x=>x.type!=='cut').map(x=>{const r=board.children[x.i].getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2,wait:frame.hits?.wait(x.i)||0}}),shares[wave]);
-    if(frame.purse)fillPurse(frame);if(frame.itemCount)fillItems(frame);playFrame(frame,board,shell,gem,on,prior,frame.hits);popPoints(frame,prior,shell,true,null,{show:true});setTotal(total,frame.state.score-from);music.match(frame,prior);
+    if(frame.purse)fillPurse(frame);if(frame.itemCount)fillItems(frame);playFrame(frame,board,shell,gem,on,prior,frame.hits);popPoints(frame,prior,shell,true,null,{show:true});setTotal(total,worth(frame.state)-from);music.match(frame,prior);
     await wait(rest);renderHUD(frame.state);renderBoard(frame.state,frame);handOver(shell);
    }else{const ms=beat.fall(Math.max(0,wave));renderBoard(frame.state,frame,ms+beat.clear(wave+1)/2);renderHUD(frame.state);await wait(ms)}
    prior=frame.state;
@@ -2030,7 +2065,7 @@ async function playSpare(show,before,rung=false){
 }
 function finalize(weekFiled=false){
  const s=state();
- const file=s.weekEvent?fileWeek:s.rival?fileRival:save.mode==='trial'?finishBoard:s.payday?filePayday:s.bonus?fileBonus:s.shift?fileShift:finishBoard;
+ const file=s.weekEvent?fileWeek:s.rival?fileRival:save.mode==='trial'?finishBoard:s.payday?filePayday:isRush(s)?fileRush:s.bonus?fileBonus:s.shift?fileShift:finishBoard;
  let party=false,filed=false;
  if(weekFiled||file(save,s)){
   closeCase(save,s);if(s.status==='won'&&save.mode==='journey'){giveKeepsakes(save);noteGain(save,s);const times=firstTimes(save,s);if(times)later.add({kind:'times',times,row:inARow(save)})}noteFinds();
@@ -2091,7 +2126,7 @@ function dismiss(){
  if($('modal').querySelector('.wc')){worldDone();return}
  if($('modal').querySelector('[data-found]')){findDone();return}
  if(backToResult){backToResult=false;showResult();return}
- let back=returnBrief;closeModal();if(back)showGoals(!state().introduced);else if(tab==='play')coach(state());
+ let back=returnBrief;closeModal();rush.resume(state());if(back)showGoals(!state().introduced);else if(tab==='play')coach(state());
 }
 function showResult(){
  const s=state(),trial=save.mode==='trial',day=save.mode==='challenge',replay=save.mode==='replay',win=s.status==='won',campaign=!trial&&!day&&!replay;
@@ -2225,7 +2260,7 @@ function audioControls(name,key){
 }
 function settings(focus=null){
  const p=save.settings;
- modal('<h2>Settings</h2><section class="settings-panel sh-box">'+(p.muted?'<button class="secondary" data-action="unmute">Unmute all audio</button>':'')+audioControls('Music','music')+audioControls('Sound effects','sound')+'<div class="setting"><span>Dark mode</span>'+toggle('Dark mode','theme',p.theme==='dark')+'</div><div class="setting"><span>Large pieces and text<small>Bigger board and words. Small phones tuck the tools away.</small></span>'+toggle('Large pieces and text','large',p.large===true)+'</div><div class="setting"><span>Animations</span>'+toggle('Animations','motion',p.motion)+'</div>'+shakeRow(p)+'<div class="setting"><span>Move hints</span>'+toggle('Move hints','hints',p.hints!==false)+'</div><div class="setting"><span>First-time tips</span>'+toggle('First-time tips','training',p.training!==false)+'</div><div class="setting"><span>Haptics</span>'+toggle('Haptics','haptic',p.haptic!==false)+'</div>'+(save.highest>=4?'<div class="setting pc-help"><span>Pip’s help<small>Free extra moves after two losses on a level. <button data-action="eb-open" data-view="assist" data-demo="0">How it works</button></small></span>'+toggle('Pip’s help','pip-help',save.benefits.help.enabled)+'</div>':'')+(stats?'<div class="setting"><span>Share anonymous totals<small>Adds level results, features you open and roughly when you started to shared counts. No name or ID.</small></span>'+toggle('Share anonymous totals','stats',stats.on)+'</div>':'')+'</section><button class="secondary" data-action="saves">Save, recovery &amp; offline play</button>'+syncButton()+who.row()+(pages?pages.row():'')+installLink()+'<h3 class="pc-learn">Learn and practice</h3>'+pair(plain('help','How to play'),plain('train','Training'),plain('jump','Practice'))+'<button class="text-btn reset-link" data-action="reset-confirm">Reset progress</button><p class="version"><b>Version '+VERSION+'</b>'+(unsaved?'Saving unavailable':'Saved on this browser')+'</p><button class="primary sh-stick" data-action="close">Done</button>',true,'settings-dialog');
+ modal('<h2>Settings</h2><section class="settings-panel sh-box">'+(p.muted?'<button class="secondary" data-action="unmute">Unmute all audio</button>':'')+audioControls('Music','music')+audioControls('Sound effects','sound')+'<div class="setting"><span>Dark mode</span>'+toggle('Dark mode','theme',p.theme==='dark')+'</div><div class="setting"><span>Large pieces and text<small>Bigger board and words. Small phones tuck the tools away.</small></span>'+toggle('Large pieces and text','large',p.large===true)+'</div><div class="setting"><span>Animations</span>'+toggle('Animations','motion',p.motion)+'</div>'+shakeRow(p)+(save.highest>45?clockRow(!bossMotion(),toggle):'')+'<div class="setting"><span>Move hints</span>'+toggle('Move hints','hints',p.hints!==false)+'</div><div class="setting"><span>First-time tips</span>'+toggle('First-time tips','training',p.training!==false)+'</div><div class="setting"><span>Haptics</span>'+toggle('Haptics','haptic',p.haptic!==false)+'</div>'+(save.highest>=4?'<div class="setting pc-help"><span>Pip’s help<small>Free extra moves after two losses on a level. <button data-action="eb-open" data-view="assist" data-demo="0">How it works</button></small></span>'+toggle('Pip’s help','pip-help',save.benefits.help.enabled)+'</div>':'')+(stats?'<div class="setting"><span>Share anonymous totals<small>Adds level results, features you open and roughly when you started to shared counts. No name or ID.</small></span>'+toggle('Share anonymous totals','stats',stats.on)+'</div>':'')+'</section><button class="secondary" data-action="saves">Save, recovery &amp; offline play</button>'+syncButton()+who.row()+(pages?pages.row():'')+installLink()+'<h3 class="pc-learn">Learn and practice</h3>'+pair(plain('help','How to play'),plain('train','Training'),plain('jump','Practice'))+'<button class="text-btn reset-link" data-action="reset-confirm">Reset progress</button><p class="version"><b>Version '+VERSION+'</b>'+(unsaved?'Saving unavailable':'Saved on this browser')+'</p><button class="primary sh-stick" data-action="close">Done</button>',true,'settings-dialog');
  if(focus)$('modal').querySelector('[data-action="'+focus+'"]')?.focus({preventScroll:true});
 }
 document.addEventListener('input',e=>{
@@ -2244,6 +2279,7 @@ function pauseSheet(kicker,title,text,...rest){
  return '<h2><small>'+kicker+'</small>'+title+'</h2>'+(text?'<p>'+text+'</p>':'')+'<button class="primary" data-action="close">Resume</button>'+pair(...rest)
 }
 function openPause(){music.pause(true);
+ if(isRush(state())){modal(pauseSheet('Rush Hour',rushInfo(state().bonus).name,state().goals[0].done+' pieces cleared. The clock waits.',plain('retry','Restart'),plain('settings','Settings'),plain('map','Save and leave')));return}
  if(state().weekEvent||state().benefitDemo){
   const b=state();
   modal(pauseSheet(b.weekEvent?'Events':'Practice',b.weekName||'Practice board',b.weekEvent?weekAnnouncement(b):'Practice leaves your own level alone.',plain('retry','Restart'),plain('settings','Settings'),plain('eb-back',b.weekEvent?'Leave this round':'Leave practice')));
@@ -2443,6 +2479,7 @@ document.addEventListener('click',e=>{if(cards.tap(e))return;let b=e.target.clos
   case 'hints':save.settings.hints=save.settings.hints===false;persist();settings('hints');break;
   case 'jump':openJump();break;
   case 'goals':showGoals();break;
+  case 'rush-clock':flipClock(!!b.closest('.settings-panel'));break;
   case 'start-board':startBoard();
    // The banner covers the desk. A tap on Bring along underneath still counts.
    if(b.matches('.dk-call')&&$('modal').hidden&&document.elementsFromPoint(e.clientX,e.clientY).some(x=>x.matches('.br-chip')))bring.act('bring');
@@ -2732,11 +2769,21 @@ function playBonus(n,trial,restart=false){
  if(!trial&&!save.stars[n===OPENING?standsAt({bonus:n}):n*10])return;
  save.mode=trial?'trial':'bonus';
  if(!trial&&!restart&&save.bonus?.bonus===n&&save.bonus.status==='playing'){openBoard();return}
- const s=bonusBoard(n);
+ const s=rushHere(save,n)?rushBoard(n,{clock:wantsClock(!bossMotion())}):bonusBoard(n);
  if(trial)s.previewBonus=true;
  save[save.mode]=s;openBoard();
 }
+// The same switch on the start card and in Settings. A stage that has begun stays as it is.
+function flipClock(inSettings){
+ const clock=!wantsClock(!bossMotion()),s=state();setClock(clock);
+ if(isRush(s)&&!s.turn&&s.status==='playing'){const b=rushBoard(s.bonus,{clock});if(s.previewBonus)b.previewBonus=true;save[save.mode]=b;persist();render()}
+ if(inSettings)settings('rush-clock');else showGoals(true);
+}
 function bonusResult(s){
+ if(isRush(s)){
+  modal(rushResult(s,save,onPath(s)?stopName(nextStop(save)):'',!!s.previewBonus),false,'rush-dialog');
+  if(bossMotion()&&s.reward)countUp($('modal').querySelector('[data-count]'));return;
+ }
  if(s.bonus===OPENING&&s.status==='won'){
   modal(openingWin({mate:mateArt(0),coin:s.reward,onward:onPath(s)?stopName(nextStop(save)):'',best:save.stamps[OPENING]}),false,'dk-dialog sheet');
   if(bossMotion()&&s.reward){const m=$('modal'),n=m.querySelector('[data-count]');countUp(n);coinShow(m.querySelector('.dk-stars,.creature')||n,m.querySelector('.dk-coin')||n,s.reward,{at:200})}return;

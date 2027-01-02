@@ -3,7 +3,7 @@
 import {welcome,prepCards} from './dist/cards.mjs';
 import assert from 'node:assert/strict';
 import {createSync} from './dist/cloud.mjs';
-import {encodeSave} from './dist/transfer.mjs';
+import {encodeSave,readSave} from './dist/transfer.mjs';
 import {init,prepBoard,today} from './dist/progress.mjs';
 import {makeLevel} from './dist/engine.mjs';
 import {prepareExtras} from './dist/overtime.mjs';
@@ -151,7 +151,7 @@ console.log('Cloud client passed opt-in, second device, restart, auto-sync, dive
 const separate=remote(),first=device(separate,profile(62,500));
 first.save.extras.rooms[0]='111';first.save.extras.rivals[1]=800;first.save.fit={spots:'0001'};first.save.stats.row=12;
 // Two collections of cards, the second from a later version.
-welcome(first.save);Object.assign(first.save.cards,{base:0,opened:18});first.save.cards.books.office.have='1'.repeat(40);first.save.cards.books.away={have:'11110'.repeat(4)+'0'.repeat(20),paid:'0'.repeat(8)};
+welcome(first.save);Object.assign(first.save.cards,{opened:1});first.save.cards.books.office.have='11'+'0'.repeat(38);first.save.cards.books.away={have:'11'+'0'.repeat(38),paid:'0'.repeat(8)};
 {const two=structuredClone(first.save.cards);prepCards(first.save);assert.deepEqual(first.save.cards,two,'kept at the start');assert.deepEqual((await readSave(new Blob([encodeSave(first.save)]))).cards,two,'kept in a backup')}
 await link(first,'push');
 for(const field of ['rooms','rivals','fit','row','cards']){
