@@ -63,6 +63,11 @@ for(let level=1;level<=SETTLED;level++){
 }
 // Ten levels in a row stay with a handful of kinds.
 for(const [i,k] of kinds.slice(0,SETTLED/10).entries())assert(k.size<=castSize(i*10+1)+1,'Levels '+(i*10+1)+' on use '+k.size+' kinds');
+// From 1,001 on not three levels in a row of pieces to collect plus something to clear, unless one of them is a lesson.
+for(let l=1003;l<=SETTLED;l++){
+ const three=[l-2,l-1,l].map(n=>({kind:CAMPAIGN[n-1].kind,goals:makeLevel(n).goals.map(g=>g.kind)}));
+ assert(three.some(t=>t.kind==='debut'||!t.goals.includes('color')||!t.goals.includes('obstacles')||t.goals.some(g=>!['color','obstacles'].includes(g))),'Three alike up to level '+l);
+}
 // Something else to do every time: never the same goals twice running, and plenty of kinds in any ten levels.
 const jobs=Array.from({length:SETTLED},(_,i)=>{const s=makeLevel(i+1);return s.boss!==null?'boss':s.goals.map(g=>g.kind).sort().join()});
 for(let l=15;l<=SETTLED;l++)assert.notEqual(jobs[l-1],jobs[l-2],'Level '+l+' asks for the same as the one before');

@@ -346,6 +346,9 @@ export function drawCurriculum({shapes,recipes,layouts,classic,budgets,boards:{t
  // four to seven moves, and no other deal helps.
  // A letter per goal: c1 to c3 colors, o obstacles, p parcels, m stitches.
  const lastJob={c1o:9};
+ // From 1,001 on not three levels in a row of pieces to collect and something to clear either, whatever the number of colors.
+ let families=[];
+ const family=j=>(j.colors?'c':'')+(j.clear?'o':'')+j.key.replace(/^(c\d)?o?/,'');
  function askFor(level,kind,types,land,all,set){
   const extra=(land.includes('cargo')||all.includes('pod')?'p':'')+(land.includes('seams')?'m':''),first=kind==='debut',easy=first||['practice','rest','gift'].includes(kind);
   const fixed=extra.length+land.filter(r=>['flap','restore'].includes(r)).length,jobs=[];
@@ -366,11 +369,11 @@ export function drawCurriculum({shapes,recipes,layouts,classic,budgets,boards:{t
    else{add(1,0);if(!easy&&level<BENEFITS)add(0,0)}
   }
   if(!jobs.length)add(1,0);
-  const last=Math.max(0,...Object.values(lastJob)),score=j=>Math.min(30,level-(lastJob[j.key]??-30))-j.wait+roll(level,j.key.length*5+j.colors)%4-(lastJob[j.key]===last&&last?100:0);
+  const last=Math.max(0,...Object.values(lastJob)),score=j=>Math.min(30,level-(lastJob[j.key]??-30))-j.wait+roll(level,j.key.length*5+j.colors)%4-(lastJob[j.key]===last&&last?100:0)-(level>=BENEFITS&&families[level-1]===family(j)&&(families[level-2]===family(j)||talkerOn(level+1)===level+1||practice[level+1])?60:0);
   // A first lesson always asks for one color and the newcomer, so the case before it does not.
   const next=debuts[level+1]&&!terrain[debuts[level+1]];
   const pick=jobs.filter((j,_,all)=>!(next&&j.key==='c1o'&&all.length>1)).sort((a,b)=>score(b)-score(a))[0];
-  lastJob[pick.key]=level;
+  lastJob[pick.key]=level;families[level]=family(pick);
   return {collect:pick.colors,...types.length&&!pick.clear?{scenery:true}:{}};
  }
  for(let level=1;level<=last;level++){

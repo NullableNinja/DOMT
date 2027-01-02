@@ -26,11 +26,15 @@ step 2-again again
 step 3-moves env STREAM=88001 RUNS=${REFIT:-300} node tune-curve.mjs refit $(seq $FROM $TO)
 step 4-rocket node tune-repair.mjs rocket $FROM $TO
 step 5-bosses env LEVELS=$bosses node tune-bosses.mjs
+# A trim of moves can leave the built-in hint without one to spare.
+step 5b-hint node tune-repair.mjs hint $FROM $TO
 step 6-floor node tune-repair.mjs floor "$TUNE_DIR/judge.json" $FROM $TO
+step 6b-tough node tune-repair.mjs tough "$TUNE_DIR/judge.json" $FROM $TO
 step 7-report node curve-report.mjs "$TUNE_DIR/judge.json"
 step 8-bosses env LEVELS=$bosses node tune-bosses.mjs report
 # The floor added moves here and there. So the free Rocket gets one last look, with everything in its place.
 step 9-rocket node tune-rocket.mjs $FROM $TO
+step 9b-hint node tune-repair.mjs hint $FROM $TO
 node make-worker.mjs
 echo "== checks $(date +%H:%M)"
 export TZ=America/Chicago
@@ -38,5 +42,5 @@ red=
 check(){ echo "-- $*"; "$@" || red="$red $2"; }
 check node rocket-spot-test.mjs
 check node power-test.mjs $FROM $TO
-for t in curve tough late boss-marks in-play; do check node $t-test.mjs; done
+for t in curve campaign tough late boss-marks in-play newcomer benefits-boards; do check node $t-test.mjs; done
 echo "Done $(date +%H:%M). ${red:+Red:$red. }Commit what changed in dist and docs."
