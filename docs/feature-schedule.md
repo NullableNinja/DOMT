@@ -33,7 +33,7 @@ Ten or more features were open by level 6, and several cards carried two or thre
 | 31 | Today's goals | No, three ticks on the punch clock | No goals |
 | 37 | Case of the Week, at the top of Events | Yes | Nothing is collected, and ranks are paid as they are reached. On the map it only fills the slot above Play when nothing else waits. The save key is still `shredder` |
 | 45 | Today's File | No, a card on Events that says what it is | The row says when it opens |
-| 53 | Super Confetti | Yes | Streak counts and the effect works, without labels |
+| 53 | Super Confetti, and with it the gifts for wins in a row | Yes | The count shows from three wins in a row, with its paper chain and nothing to tap. The effect works, without labels. See `win-streak.md` |
 | 68 | HQ and Renovations | Yes | Repairs and coin finds wait |
 | 80 | First cup of hot cocoa, a gift from the boss. The next ones come at 100, 120 and so on | Yes, after the boss | The button beside Play is not there |
 | 102 | Bring along | No, a paper label on its button, once | No button and no shop rows. Owned Head starts can be used before |

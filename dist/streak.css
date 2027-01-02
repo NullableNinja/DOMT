@@ -31,7 +31,7 @@
 #modal .dk-folder>.sc-beside:has(>.st-row){order:0}
 /* The stamp keeps to one line there, so the boss stands as tall as without the row. */
 @media(min-height:621px) and (max-aspect-ratio:1/1){#modal .dk-closed:has(.st-row) .dk-stamp{width:max-content;margin:-46px 0 0;padding:22px 28px 14px;font-size:38px;white-space:nowrap}.large #modal .dk-closed:has(.st-row) .dk-stamp{font-size:29px}#modal .dk-closed:has(.st-row) .dk-stamp br{display:none}}
-@media(min-height:621px) and (max-height:760px) and (max-aspect-ratio:1/1){.large body:has(.dk-closed .st-row) .fg-moment{top:78px}}
+@media(min-height:621px) and (max-height:760px) and (max-aspect-ratio:1/1){.large body:has(.dk-closed .st-row) .fg-moment{top:94px;left:56px}}
 @media(min-height:761px) and (max-aspect-ratio:1/1){body:has(.dk-closed .st-row) .fg-moment{top:35svh}.large body:has(.dk-closed .st-row) .fg-moment{top:31svh}}
 /* One new link, then the number, then what it brings. */
 .st-row.wait .st-link.new,.st-row:is(.wait,.go):not(.open) .st-got,.st-row:is(.wait,.go):not(.open) .st-best{opacity:0}
