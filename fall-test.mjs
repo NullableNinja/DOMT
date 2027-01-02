@@ -45,9 +45,13 @@ function check(f,was,s,chain){
  return plan;
 }
 const was175=(f,last)=>last&&(f.events?.length||f.created?.length)?280:f.events?.length?420:f.created?.length?350:175;
-for(let level=5;level<3000;level+=level<400?9:61){
+// A stretch of the campaign, and a few boards with wind and with gates, wherever the plan has put them.
+const list=[];for(let level=5;level<3000;level+=level<400?9:61)list.push(level);
+for(const feature of ['wind','portals'])for(let level=301,found=0;level<3000&&found<6;level++)if(makeLevel(level).feature===feature){list.push(level);found++}
+for(const level of list){
  let s=makeLevel(level);
- for(let k=0;k<9&&s.status==='playing';k++){
+ // The wind turns every three moves, so the fourth side comes with the tenth.
+ for(let k=0;k<(s.feature==='wind'?12:9)&&s.status==='playing';k++){
   const all=legalMoves(s);if(!all.length)break;const m=all[k*7%all.length],r=move(s,m.a,m.b,{});let was=s,chain=1;
   const text=JSON.stringify(r.state);
   for(const f of r.frames){

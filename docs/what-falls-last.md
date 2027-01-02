@@ -60,3 +60,12 @@ Quick puzzles lose points when more than one win in eight comes within three tur
 
 The best of forty deals is partly the luckiest one. The last three favorites therefore meet fresh players, and those
 decide. Check the result with players the tuner has not seen.
+
+## Finished so far
+
+| Levels | Boards | Dry ends | Slow ends | Moves that help no goal | "Any N" | Child, ordinary / tough | Without help, ordinary / tough |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 2,001-2,100 | 69 | 1.1% | 1.2% | 22% | 16 | 78% / 66% | 89% / 79% |
+
+300 plays a board by players the tuner never met, without bosses and quick puzzles. Bosses are fitted last, by
+`tune-bosses.mjs`.
