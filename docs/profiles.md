@@ -6,7 +6,7 @@ The sign-in for grown-ups is a second step, see [Part 2](#part-2-the-grown-up-ac
 ## What a player sees
 
 - **Alone:** one row in Settings, "Add another player". Nothing else, and nothing is written.
-- **Two or more:** the face of whoever plays sits on the map under the gear. Tap it, tap another face: switched.
+- **Two or more:** the face of whoever plays sits in the top row of the map. Where that row is too narrow for five buttons, the one for sound makes room on the map; it stays in Settings and on the other pages. Tap it, tap another face: switched.
 - The game asks "Who's playing?" by itself when nobody has played for 20 minutes (`AGAIN` in `dist/people.mjs`), at the start or when it comes back to the front. Never during a move.
 - Twelve faces, each taken by one person only, so that somebody who cannot read still finds their own. A nickname is optional. Without one, the name of the face is shown.
 - Removing asks twice. The game stays on the device for 30 days and comes back under "Change or remove". After that it is deleted at the next start.
@@ -125,6 +125,8 @@ Step by step in [sign-in-setup.md](sign-in-setup.md): the mail service, the sett
 - Codes of 8 digits for 10 minutes, because wrong guesses do not use a code up.
 - No links in any template. Mail scanners open links.
 - "Change email address" says only that somebody tried. With Supabase's own text, a stolen token moves the account as soon as anything opens the link in the old mailbox, "Secure email change" or not. Tried: open with the standard text, closed with ours.
+- "Secure password change" off. With it on, "Sign out on every device" cannot replace a thief's password from a sign-in older than a day. The game then asks for a new sign-in instead of saying that everybody is out.
+- "Reset password" has no link either. The game never uses it.
 - Multi-factor off. Otherwise a stolen token can add a second factor that the owner cannot remove. Tried: open as delivered, closed when off.
 - On the Free plan, projects created since 3 June 2026 can only change templates once custom SMTP is on. So SMTP comes first.
 

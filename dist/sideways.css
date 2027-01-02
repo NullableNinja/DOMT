@@ -34,8 +34,12 @@
  .dk .dk-crew>.dk-hint,.dk .dk-crew.with-more>:is(.dk-hint,.dk-more),.large .dk .dk-crew>.dk-hint{width:100%;min-width:0;min-height:46px;padding:0;font-size:15px}.dk .dk-crew>.dk-more small{font-size:12px}
  .dk .with-more>.br-chip{flex-direction:column;gap:0;font-size:12px}
  .dk .dk-special{grid-column:1/3;flex-direction:column;align-items:stretch}#app .dk .dk-special>*{flex:none;padding:6px 4px;font-size:14px}
- /* While a fold is chosen its rule needs words, so they stand over the left column. */
- .dk .dk-crew.fo-say{grid-column:1/3}
+ /* While a fold is chosen its rule needs words: they lie on the left column, and the folds have both columns on the right. */
+ .dk .dk-kit:has(.fo-say){position:static}.dk .dk-crew.fo-say{position:absolute;z-index:4;left:max(4px,env(safe-area-inset-left));bottom:4px;width:calc(100vw - var(--w) - var(--side)*2 - 26px);min-height:0;flex-direction:column;align-items:flex-start;gap:0;padding:7px 9px 5px;border-radius:8px;background:#fff6e2;color:#2e1d2f;box-shadow:0 3px 0 #cdb787}
+ .dk .fo-say>span{display:none}#app .dk .fo-say p{color:#2e1d2f;font-size:13px;line-height:1.15}.fo-say b{font-size:15px}
+ .dk .fo-say+.dk-tools{grid-column:1/3;display:grid;grid-template-columns:var(--side) var(--side);align-content:center;height:auto}.dk .fo-say+.dk-tools .dk-tool{height:54px}
+ .dk .fo-say+.dk-tools .dk-tool>:nth-child(2):not(.dk-num){position:static;width:auto;height:auto;clip-path:none;font-size:11px;line-height:1}.dk .fo-say+.dk-tools .dk-tool svg{width:24px;height:24px}
+ #app .dk .dk-meta .board-info{padding:3px 7px;font-size:12px;line-height:1.1}#app .dk .dk-hud .cash-target{min-height:0;gap:0}#app .dk .dk-hud .cash-target :is(.goalicon,.pay-coin){width:22px;height:22px}
 }
 /* On wider phones the coworker stays beside the hint, and keeps one height there too. A full bar needs no bar. */
 @media(min-aspect-ratio:1/1) and (max-height:520px) and (min-width:736px){
@@ -49,5 +53,5 @@
  #app .where-east .mp-plate{left:5px;right:auto}
  /* The road is half as wide as on an upright phone, so its stops and Pip are smaller, and the next stop lies on top. */
  .mp-stop:not(.boss){--z:42px}.mp-stop.now:not(.boss){--z:54px}.mp-stop.now{z-index:5}.mp-stop.now:not(.boss) b{font-size:25px}.mp-stop.now.d4:not(.boss) b{font-size:20px}.mp-stop.now.d5:not(.boss) b{font-size:16px}
- .mp-pip{--z:54px}
+ .mp-pip{--z:50px}
 }
