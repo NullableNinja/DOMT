@@ -20,6 +20,7 @@ import {nextSpot,canPay,spotState} from './fitout.mjs';
 import {spotFace} from './hq-door.mjs';
 import {rowTag} from './streak-ui.mjs';
 import {shownRow} from './streak.mjs';
+import {packPrompt} from './cards-ui.mjs';
 
 // The first three levels are only the office, Pip and Play.
 export const firstDays=save=>save.highest<4;
@@ -53,6 +54,9 @@ export function nudges(save,draw=()=>''){
  // The season's page comes after the week's own.
  const thread=perks&&seasonPrompt(save);
  if(thread)out.splice(page?out.findIndex(x=>x.includes('data-due="page"'))+1:0,0,due('season',thread.art,thread.name,'A new page to read','data-action="season" data-id="'+thread.index+'"'));
+ // A card pack can wait, so everything else comes first.
+ const pack=packPrompt(save);
+ if(pack)out.push(due('pack',pack.art,pack.name,pack.note,'data-action="cards-open"'));
  return out;
 }
 const mapIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 7l4-4 4 4M8 17l4 4 4-4M12 3v18"/></svg>';
