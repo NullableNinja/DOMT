@@ -18,6 +18,9 @@ const KEEPS='keeps-1',WEEK=7;
 // The first age of each later group. COPPA and the UK say 13, and 16 is the highest age in the EU.
 // Nobody is asked for a country, so the strictest answer holds everywhere.
 export const TEEN=13,GROWN=16;
+// Under this age the totals start switched off. It is used at the answer and then forgotten: what stays is the
+// switch in Settings, not that somebody is 16 or 17.
+export const ADULT=18;
 export const GROUPS=['child','teen','grown'];
 export const groupOf=age=>age<TEEN?'child':age<GROWN?'teen':'grown';
 export const validAge=n=>Number.isInteger(n)&&n>=1&&n<=120;
@@ -26,6 +29,7 @@ const OPENS=['cloud','share'];
 export function createAge({key,who='',storage=globalThis.localStorage,terms=TERMS,approved=APPROVED,allChildren=ALL_CHILDREN,today=()=>Math.floor(Date.now()/864e5)}={}){
  const shown=approved?terms:KEEPS;
  const slot=key+'-age-v1'+(who?'-'+who:'');
+ let minor=false; // The answer just given was under 18.
  let held=null; // For a browser that stores nothing: good until the tab closes.
  function read(){
   let d=held;
@@ -51,8 +55,8 @@ export function createAge({key,who='',storage=globalThis.localStorage,terms=TERM
   mayUseEmail:()=>read().group==='grown',
   // Anonymous totals. Never for a child, and no grown-up is asked to change that.
   mayCount:()=>['teen','grown'].includes(read().group),
-  // Whether the totals start switched on. Under 16 they wait until somebody turns them on.
-  countsAtFirst:()=>read().group==='grown',
+  // Right after an answer: whether the totals start switched on. Under 18 they wait until somebody turns them on.
+  countsAtFirst:()=>read().group==='grown'&&!minor,
   // What has to come up by itself now, if anything: 'age', 'agree', 'grownup'. `fresh` is somebody before the
   // first level, who has to answer. Everybody else sees it once and may close it.
   due({fresh=false}={}){
@@ -64,7 +68,7 @@ export function createAge({key,who='',storage=globalThis.localStorage,terms=TERM
   },
   meet(){const d=read();return keep({...d,met:shown,...(approved&&d.group==='child'?{day:today()}:{})})},
   // A new answer starts over: nothing agreed, nothing opened.
-  answer(age){if(!validAge(age))return null;const group=groupOf(age);const {day,...d}=read();keep({...d,group,by:null,terms:null,ok:[]});return group},
+  answer(age){if(!validAge(age))return null;const group=groupOf(age);minor=age<ADULT;const {day,...d}=read();keep({...d,group,by:null,terms:null,ok:[]});return group},
   agree(by='self'){const d=read();if(!approved||!d.group||d.group==='child'&&by!=='adult')return false;return keep({...d,by,terms})},
   open(what){const d=read();if(!child()||!OPENS.includes(what))return false;return keep({...d,ok:[...new Set([...d.ok,what])]})}
  }

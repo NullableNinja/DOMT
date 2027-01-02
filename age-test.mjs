@@ -33,7 +33,7 @@ for(const n of [0,-3,121,1.5,NaN,null,'12'])assert.equal(validAge(n),false,Strin
  a.open('count');assert.equal(a.mayCount(),false);a.open('cloud');assert.equal(a.mayUseCloud(),true);
  a.answer(8);assert.deepEqual([a.mayShare(),a.mayUseCloud(),a.agreed()],[false,false,null],'a new answer starts over')}
 // ---- 13 to 15, 16 and over ----
-for(const [n,email,first] of [[14,false,false],[16,true,true]]){const a=createAge({key:KEY,storage:disk()});a.answer(n);a.agree();
+for(const [n,email,first] of [[14,false,false],[16,true,false],[17,true,false],[18,true,true]]){const a=createAge({key:KEY,storage:disk()});a.answer(n);a.agree();
  assert.deepEqual([a.mayShare(),a.mayUseCloud(),a.mayCount(),a.mayUseEmail(),a.countsAtFirst()],[true,true,true,email,first]);
  assert.equal(a.open('cloud'),false)}
 // ---- What is kept: a group, never the number ----
@@ -66,7 +66,7 @@ for(const raw of ['','[]','null','{"group":"boss"}','{"ok":["cloud"]}','{"group"
 {const a=createAge({key:KEY,storage:{getItem(){throw 1},setItem(){throw 1}}});a.answer(20);a.agree();assert.equal(a.current(),true)}
 
 // ---- Totals obey it, even where an old switch says on ----
-for(const n of [null,9,14,30]){
+for(const n of [null,9,14,16,17,18,30]){
  const d=disk(),a=createAge({key:KEY,storage:d}),sent=[];
  d.setItem(KEY+'-stats-v1',JSON.stringify({on:true,queue:[{m:'journey',l:3,e:'win'}]}));
  const stats=createStats({key:KEY,storage:d,may:a.mayCount,send:async(f,b)=>{sent.push([f,b]);return {ok:true}},online:()=>true}),book=createTally({key:KEY,stats,today:()=>20500,storage:d,send:async(f,b)=>{sent.push([f,b]);return {ok:true}}});
@@ -75,7 +75,8 @@ for(const n of [null,9,14,30]){
  if(n===null)continue;
  a.answer(n);if(!a.countsAtFirst()){stats.set(false);book.clear()}
  book.visit();await stats.flush(true);await book.flush();
- assert.equal(sent.length,n===30?2:0,'age '+n);
+ assert.equal(sent.length,n>=18?2:0,'age '+n);
+ if(n===17){assert.doesNotMatch([...d.m.values()].join(),/minor|17|18/,'nothing says 16 or 17');assert.equal(createStats({key:KEY,storage:d,may:createAge({key:KEY,storage:d}).mayCount}).on,false,'still off after a reload')}
  stats.set(true);assert.equal(stats.on,n>=13,'a switch cannot open what the group closes')}
 
 // ---- The question gives nothing away ----

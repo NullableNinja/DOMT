@@ -34,7 +34,7 @@ All of it is in the browser's storage for this site. We cannot read it. It stays
 | --- | --- | --- | --- |
 | IP address and the usual request headers | Every load of the game and its updates, before any question | GitHub Pages | “Logged and stored for security purposes” [1]. No period is given |
 | IP address, browser name, rough place, time, path | Every request to the database | Supabase, behind Cloudflare | API logs: 1 day on the Free plan [2]. The log fields are in [3] |
-| `domt_count`: version and up to 50 results `{mode, level, start / win / loss, first try, tries, moves left, moves given, stars, bought moves}` | 16 and over unless switched off. 13 to 15 only if switched on. Never under 13 or before an answer | Supabase, `private.level_stats` | Added to totals per week, version, mode and level. The message is not kept. Totals have no end date |
+| `domt_count`: version and up to 50 results `{mode, level, start / win / loss, first try, tries, moves left, moves given, stars, bought moves}` | 18 and over unless switched off. 13 to 17 only if switched on. Never under 13 or before an answer | Supabase, `private.level_stats` | Added to totals per week, version, mode and level. The message is not kept. Totals have no end date |
 | `domt_tally`: version, a random receipt, up to 50 ticks `{day, visit or feature, name}` | As above | Supabase, `private.daily_tally`, `private.tally_receipts` | Totals have no end date. Receipts are deleted after 14 days, when the next message comes in |
 | `domt_store`: save code, revision, the whole portable save | Cloud save on | Supabase, `private.saves` | SHA-256 of the code, the save, the time. Newest three revisions. **No end date** |
 | `domt_load`: save code, revision | Cloud save on, or a code is typed in | Supabase | Nothing |
@@ -70,13 +70,13 @@ Other facts:
 | --- | --- | --- | --- | --- |
 | `ageGroup()` | `null` | `child` | `teen` | `grown` |
 | Play, reset, download a save, offline | Yes | Yes | Yes | Yes |
-| Totals, `mayCount()` | No, and nothing is noted | No, no switch | Start off | Start on |
+| Totals, `mayCount()` | No, and nothing is noted | No, no switch | Start off | Start on from 18, off for 16 and 17 |
 | New cloud save, `mayUseCloud()` | Asks the age first | A grown-up opens it | Yes | Yes |
 | A cloud save that was already on | Goes on | Goes on | Goes on | Goes on |
 | Friend's link, `mayShare()` | Asks the age first | A grown-up opens it | Yes | Yes |
 | Email sign-in, `mayUseEmail()` (not built) | No | No | No | Yes |
 
-When somebody answers with an age under 16, totals that were waiting on the device are thrown away. Totals already added on the server cannot be taken out, because nothing says whose they were.
+When somebody answers with an age under 18, totals that were waiting on the device are thrown away. Totals already added on the server cannot be taken out, because nothing says whose they were.
 
 ## Sources
 
