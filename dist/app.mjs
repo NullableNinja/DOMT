@@ -1228,12 +1228,13 @@ function teachNew(s){
  modal('<h2>New on the board</h2>'+shown.map(k=>card(k)).join('')+'<p>Press and hold a tile to inspect it any time.</p><button class="primary" data-action="close">Got it</button><button class="text-btn" data-action="quiet">Hide future tips</button>');
 }
 // The first time a kind of mark is on the board, one callout points at the very piece. Play goes on under it.
-// A power's own label goes first. Then this waits for the next move.
+// A power's own label goes first. Then this waits for the next move. Played past too fast to read, it comes back once.
+const hurried=new Set();
 function pointOut(s){
  if(busy||tab!=='play'||s!==state()||!$('modal').hidden||tagOpen()||$('boardShell')?.querySelector('.pl')||$('main').querySelector('.dk-call'))return;
  const due=markDue(save,s);if(!due)return;
  const info=markInfo(save,s,due.kind);
- if(!showTag($('board').children[due.i],[info],{callout:true,gone:ms=>{if(ms<1200){untold(save,due.kind);persist()}}}))return;
+ if(!showTag($('board').children[due.i],[info],{callout:true,gone:ms=>{if(ms<1200&&!hurried.has(due.kind)){hurried.add(due.kind);untold(save,due.kind);persist()}}}))return;
  told(save,s,due.kind);persist();$('announcer').textContent+=' '+info.name+'. '+info.text;
 }
 const bossMotion=()=>save.settings.motion&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches;

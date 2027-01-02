@@ -85,7 +85,7 @@ Coin pieces (`coins.mjs`) start at level 26. Up to four pieces on a first try ca
 Coins, the week's item and Golden Paper ride on pieces. They are decoration: no board, color or random number depends on them. `marks.mjs` decides which kinds a board carries.
 
 - Two kinds at most. Golden Paper comes every fourth level and brings coins, so the week's item waits there.
-- One new kind at most. The first time a kind is on a board, a callout points at that very piece. It never blocks a swipe, and a tap or a move puts it away. The other kinds wait for the next level.
+- One new kind at most. The first time a kind is on a board, a callout points at that very piece. It never blocks a swipe, and a tap or a move puts it away. Played past within a second, it comes back once. The other kinds wait for the next level.
 - This goes by what the player has been told and not by the age of the save, so a save from before the schedule gets it too. It is not one of the tips that "Hide future tips" turns off, because there are only three.
 - Levels 1 to 10 have no callout, so a kind nobody has explained does not appear there.
 

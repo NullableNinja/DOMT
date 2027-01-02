@@ -40,20 +40,20 @@ const inside=(r,e)=>e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.c
 export function bindTags({selector,info,ready,buzz}){
  let press=null,held=false;
  const drop=()=>{clearTimeout(press?.clock);press=null};
- addEventListener('pointerdown',e=>{
+ document.addEventListener('pointerdown',e=>{
   held=false;onTag=!!open&&inside(open.el.getBoundingClientRect(),e);closeTag();drop();
   const el=e.isPrimary!==false&&e.button===0&&!onTag&&e.target.closest?.('#main .dk')&&e.target.closest(selector);
   if(!el||!ready())return;
   press={x:e.clientX,y:e.clientY};
   press.clock=setTimeout(()=>{press=null;const row=el.isConnected&&ready()&&info(el);if(row&&showTag(el,[row])){held=true;buzz(25)}},450);
  },true);
- addEventListener('pointermove',e=>{if(press&&Math.hypot(press.x-e.clientX,press.y-e.clientY)>9)drop()},true);
- for(const end of ['pointerup','pointercancel'])addEventListener(end,drop,true);
+ document.addEventListener('pointermove',e=>{if(press&&Math.hypot(press.x-e.clientX,press.y-e.clientY)>9)drop()},true);
+ for(const end of ['pointerup','pointercancel'])document.addEventListener(end,drop,true);
  // The click that ends a hold, or that only meant to close a tag, goes no further.
- addEventListener('click',e=>{if(e.detail&&(held||onTag)){e.preventDefault();e.stopPropagation()}held=onTag=false},true);
- addEventListener('contextmenu',e=>{if(e.target.closest?.('#main .dk')?.contains(e.target.closest(selector)))e.preventDefault()});
- addEventListener('keydown',()=>closeTag(),true);
- addEventListener('resize',()=>closeTag());
+ document.addEventListener('click',e=>{if(e.detail&&(held||onTag)){e.preventDefault();e.stopPropagation()}held=onTag=false},true);
+ document.addEventListener('contextmenu',e=>{if(e.target.closest?.('#main .dk')?.contains(e.target.closest(selector)))e.preventDefault()});
+ document.addEventListener('keydown',()=>closeTag(),true);
+ globalThis.addEventListener?.('resize',()=>closeTag());
 }
 
 /* ---- Where it went ---- */

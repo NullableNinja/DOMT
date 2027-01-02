@@ -1,11 +1,14 @@
 /* Marks on pieces, the tags that explain them and the labels where they land. See marks.mjs, guide.mjs and tags.mjs. */
 
 /* ---- Golden Paper: the piece lies on a sheet of gold paper with a folded corner. No star, that is the coin's. ---- */
-.eb-foil>i{z-index:-1;inset:0;border-radius:14%;background:linear-gradient(128deg,#9c5a0b,#d98f1d 26%,#b56c10 44%,#f3bf4a 56%,#b36a0f 68%,#8a4c08);box-shadow:inset 0 0 0 1.5px #ffe48c,0 1px 2px #2b120080;clip-path:polygon(0 0,100% 0,100% 66%,66% 100%,0 100%)}
+.eb-foil>i{z-index:-1;inset:0;border-radius:14%;background:linear-gradient(128deg,#8a4f0a,#c98a1e 24%,#a8660f 42%,#eab541 55%,#a5620d 66%,#7c4407);box-shadow:inset 0 0 0 1.5px #ffe48c,0 1px 2px #2b120080;clip-path:polygon(0 0,100% 0,100% 66%,66% 100%,0 100%)}
 .eb-foil>i:before{display:none}
 .eb-foil:after{content:"";position:absolute;z-index:3;right:0;bottom:0;width:35%;height:35%;pointer-events:none;background:linear-gradient(135deg,#fff6c9 8%,#ffd650 34%,#d98a17 49%);clip-path:polygon(0 100%,0 12%,12% 0,100% 0);filter:drop-shadow(-1px -1px 1px #4a210099)}
 .eb-foil>i:after{content:"";inset:0;width:auto;right:auto;bottom:auto;aspect-ratio:auto;position:absolute;clip-path:none;background:repeating-linear-gradient(128deg,#fff3b000 0 11%,#fff3b04d 12% 14%,#fff3b000 15% 24%)}
-.eb-foil>.gem{filter:drop-shadow(0 0 1px #3a1600) drop-shadow(0 2px 1px #48220899)!important}
+.eb-foil>.gem{inset:4%;width:92%;height:92%;filter:drop-shadow(0 0 1px #2b0f00) drop-shadow(0 0 1px #2b0f00) drop-shadow(0 2px 1px #48220899)!important}
+/* The shape keeps its own color. Only a thin gleam crosses it. */
+.eb-foil>.gem:not(.special):before{filter:saturate(1.15) brightness(1.06)}
+.eb-foil>.gem:not(.special):after{opacity:.5;background:linear-gradient(123deg,transparent 44%,#fff3b0 48%,#ffffffb0 51%,transparent 55%)}
 /* On the board the sheet fills its square, whatever size the piece is. */
 #app .dk .board .cell .piece.eb-foil{aspect-ratio:auto}
 
