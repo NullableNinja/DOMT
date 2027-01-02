@@ -97,4 +97,6 @@ for(const code of ['00000','11111','22222','10101','01210'])for(const f of [0,7,
 {const s=make(21,300);assert.equal(worldSpot(s,1,DAY),1);s.coins=299;assert.equal(worldSpot(s,1,DAY),0);s.coins=199;assert.equal(worldSpot(s,1,DAY),-1);
  const html=worldScreen(s,1,{spot:1});assert.match(html,/data-action="ft-world" data-id="1"/);assert.equal((html.match(/class="dk-go"/g)||[]).length,1);assert.doesNotMatch(html,/world-done/);assert.match(worldScreen(s,1,{}),/world-done/);
  assert.equal(mapPiece(s,0),'');s.coins=900;fitOut(s,0,1,DAY);assert.match(mapPiece(s,0),/mp-piece/)}
+// Somebody with many finished worlds is told what the page wants, until the first spot is filled.
+{const s=make(1594,9000);openOffice(s);assert.match(headquarters(s,()=>''),/left a bare spot\. Pick a look/);officeAct(s,{action:'ft-fit',id:standingOn(s)*5+'-1'},()=>true);assert.equal(s.coins,8500);assert.doesNotMatch(headquarters(s,()=>''),/Pick a look/)}
 console.log('Fit-out passed: '+FLOORS+' floors, three kinds of old saves, one write per purchase.');

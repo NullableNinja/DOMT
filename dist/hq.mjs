@@ -52,6 +52,8 @@ function wording(s,today){
  if(state==='locked')return '<b>'+SPOTS[k]+'</b> This spot is yours once World '+count(w+1)+' is finished.';
  if(state==='rest')return '<b>Grand reopening</b> The staff move in when the other four spots are done.';
  if(state==='tomorrow')return '<b>Grand reopening</b> One party a day. This one is tomorrow.';
+ // The first time, the page says what it wants. After one purchase the furniture speaks for itself.
+ if(state==='open'&&!s.fit?.spots&&(k>2||!tierOf(s,f)))return 'Every world you finished left a bare spot. Pick a look for this one.';
  const x=pieceInfo(f,k,design);
  return x.line;
 }
