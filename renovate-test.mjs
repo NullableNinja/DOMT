@@ -98,6 +98,11 @@ console.log('Renovations passed all 36 design previews, 18 unlocks and purchases
  for(const bad of [{spots:'9'},{spots:'1',x:1},null]){const file=JSON.parse(encodeSave(s));file.fit=bad;await assert.rejects(readSave(new Blob([JSON.stringify(file)])),/intact/)}
  const disk=new Map(),box={getItem:k=>disk.get(k)??null,setItem:(k,v)=>disk.set(k,v),removeItem:k=>disk.delete(k)};
  disk.set('k',JSON.stringify(s));const vault=createVault('k','9.0.1',box),kept=vault.load();kept.coins++;assert.ok(vault.store(kept));assert.deepEqual(JSON.parse(disk.get('k')).fit,s.fit);
+ // The same for the count of won levels in a row, which also comes from a later version.
+ assert.ok(!plain.includes('"row"'));s.stats.row=0;
+ for(const row of [0,1,412,1e6]){s.stats.row=row;assert.equal((await readSave(new Blob([encodeSave(s)]))).stats.row,row)}
+ for(const row of [-1,1.5,'3',null,1e6+1,[],true]){const file=JSON.parse(encodeSave(s));file.stats.row=row;await assert.rejects(readSave(new Blob([JSON.stringify(file)])),/intact/,String(row))}
+ s.stats.row=7;disk.clear();disk.set('k',JSON.stringify(s));{const again=createVault('k','9.0.1',box),open=again.load();open.coins++;assert.ok(again.store(open));assert.equal(JSON.parse(disk.get('k')).stats.row,7)}
  assert.ok(keepsFit({},{})&&keepsFit({},s)&&keepsFit(s,s)&&keepsFit(s,{fit:{spots:'00021'}})&&keepsFit({fit:{spots:''}},{}));
  assert.ok(!keepsFit(s,{})&&!keepsFit(s,{fit:{spots:'0001'}})&&!keepsFit(s,{fit:{spots:'00002'}}));
 }

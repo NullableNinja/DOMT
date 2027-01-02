@@ -44,6 +44,7 @@ async function checked(record){
  return {...record,local,hash:await fingerprint(encodeSave(local))}
 }
 function canAdvance(a,b){
+ if((b.stats?.row||0)<(a.stats?.row||0))return false;
  if(b.highest<a.highest||(b.longest||0)<(a.longest||0)||!keepsBenefits(a,b)||!keepsRewards(a,b)||!keepsEvents(a,b)||!keepsPets(a,b)||!keepsCocoa(a,b)||!keepsFit(a,b))return false;
  for(const key of ['stars','stamps','bests','companions','mastery','paydays','finds','medals']){
   if(Object.keys(a[key]||{}).some(k=>b[key]?.[k]==null||b[key][k]<a[key][k]))return false
