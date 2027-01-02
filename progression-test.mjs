@@ -1,5 +1,6 @@
 // Run with node progression-test.mjs. Tests use the same frames passed to
 // recordMove in play, without the animation, DOM or browser storage layers.
+import {giftAt} from './dist/streak.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {makeLevel,move,suggest,CAMPAIGN_LENGTH,BOSSES} from './dist/engine.mjs';
@@ -149,7 +150,7 @@ test('practice grants no progress and only journey losses reset the win streak',
 test('star thresholds, replay upgrades and separate high scores cannot farm first-win gifts',()=>{
   const at=moves=>starsFor({moves,initialMoves:21});
   assert.deepEqual([0,2,3,5,6].map(at),[1,1,2,2,3]);
-  const s=fresh({highest:10,stars:starsThrough(9),streak:4,companions:{0:1,4:1},equipped:4});
+  const s=fresh({highest:10,stars:starsThrough(9),streak:4,companions:{0:1,4:1},equipped:4});s.schedule={open:{shuffle:3}};
   start(s,10);const win=solve(s);win.moves=0;
   finishOnce(s);
   assert.equal(win.reward,25+10+45+10);assert.equal(win.gift,'prism');
@@ -265,7 +266,7 @@ test('chapter maps lock future stops, mark the active board and label rotating g
 });
 
 test('story panels, restoration scenes and supply milestones reveal at the right wins',()=>{
-  const s=fresh();
+  const s=fresh();s.schedule={open:{shuffle:3}};
   for(let n=1;n<=10;n++){
     const b=start(s,n);
     b.status='won';b.score=n*100;
@@ -326,7 +327,7 @@ test('play across all four finales, all milestones in chapter 100 and the first 
       assert.equal(picture(s,b),'');assert.equal(b.gift,undefined);
       assert.equal(storyPage(s,page),'');
     }
-    assert.equal(s.boosts.prism,prisms+(b.gift==='prism'?1:0)+Number(level>30&&s.streak===10));
+    assert.equal(s.boosts.prism,prisms+(b.gift==='prism'?1:0)+(giftAt(s.streak)?.prism||0));
     const album=journal(s,false),bound=Math.min(CAMPAIGN_LENGTH,level);
     assert.equal((album.match(/world bound/g)||[]).length,Math.floor(bound/10));
     assert.ok(album.includes(bound.toLocaleString('en-US')+' levels won, '+totalStars(s).toLocaleString('en-US')+' stars'));
