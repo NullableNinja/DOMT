@@ -23,9 +23,9 @@ No crash, stuck board, console error or lost move in any run. Reloading in the m
 3. **Later levels are harder on weak players than "fairly easy".** Measured first-try wins, ordinary / weak: 1,234: 67% / 58%. 1,777: 91% / 59%. Boss 600: 79% / 64%. Boss 1,500: 75% / 62%. At 1,777 you get 9 moves, and I lost in 12 seconds. Level 8 is also a small early bump (81% / 77%, its neighbors 95% or more). *Proposal:* aim for 70% or better for the weak player on levels not marked Tough. Try 2 more moves at 1,234 and 1,777 and 1 more at level 8, then measure again.
 
 ## 4. Good, and must not be lost
-- The opening: a swipe is shown at once, one new idea at a time, no wall of text. Levels 1-10 with the bonus stage took my player five minutes.
+- The opening: a swipe is shown at once, one new idea at a time, no wall of text. Levels 1-10 with the bonus stage took my player five minutes. It did lose level 1 once, 19 of 20 Flames, then won; measured, level 1 is won first try 96% / 94%.
 - The paper look, above all the boss portraits and their dizzy faces, and the picture that fills with color after each win.
-- Bosses mark where they will strike, and "Blocked!" answers straight away. All six I fought to win (10, 150, 250, 320, 400, 600) fell first try with 0-4 moves left: close, but fair.
+- Bosses mark where they will strike, and "Blocked!" answers straight away. All six I fought to win (10, 150, 250, 320, 400, 600) fell first try with 0-4 moves left: close, but fair. Random swaps lost to boss 250 with half his health left, so thinking matters.
 - Losing is kind: a free retry is the big button, and it says exactly what was missing.
 - The skill shows its row and column before you confirm. The Book Fold's arcs are very clear.
 - The jokes. Short, and really funny.
