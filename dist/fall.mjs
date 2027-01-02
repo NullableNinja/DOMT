@@ -35,9 +35,10 @@ const alike=(a,b)=>!!a&&!!b&&a.c===b.c&&(a.p||'')===(b.p||'')&&!a.cargo===!b.car
 // over. Each column still waits for its own last hit, so the board never stands empty.
 const EARLY=70,MANY=24;
 export const early=frame=>frame.indices?.length>=MANY?EARLY:0;
-// Which piece ends up where, and how far it has come.
-function ways(frame,was,s,dir){
- const n=s.n,[dy,dx]=WAYS[dir],box=bounds(s);
+// was: the board just before the fall. `within` squeezes the whole fall into a given time. `free` tells
+// how long from now a space still burns.
+export function fallPlan(frame,was,s,{chain=1,within=Infinity,free=null}={}){
+ const n=s.n,dir=WAYS[s.gravity?.dir]?s.gravity.dir:'down',[dy,dx]=WAYS[dir],step=dy*n+dx,box=bounds(s),speed=quick(chain);
  const falls=new Map((frame.falling||[]).map(f=>[f.i,f])),gates=(frame.events||[]).some(e=>e.type==='portal')?s.portals||[]:[],list=[];
  const edge=i=>({down:Math.floor(i/n)===box.top,up:Math.floor(i/n)===box.bottom,right:i%n===box.left,left:i%n===box.right})[dir];
  for(const {lane,cells} of runs(s,dir)){
@@ -62,13 +63,6 @@ function ways(frame,was,s,dir){
  // A space that is held fast but empty gets its piece right there.
  const had=new Set(list.map(d=>d.i));
  for(const i of falls.keys())if(!had.has(i))list.push({i,x:0,y:0,rows:1,gate:true,held:true,order:0,lane:dy?i%n:Math.floor(i/n)});
- return list;
-}
-// was: the board just before the fall. `within` squeezes the whole fall into a given time. `free` tells
-// how long from now a space still burns. `known` is an earlier plan of the same fall: the ways are the
-// same, only the times are worked out again.
-export function fallPlan(frame,was,s,{chain=1,within=Infinity,free=null,known=null}={}){
- const n=s.n,dir=WAYS[s.gravity?.dir]?s.gravity.dir:'down',[dy,dx]=WAYS[dir],speed=quick(chain),list=known?known.list.map(d=>({...d})):ways(frame,was,s,dir);
  if(!list.length)return null;
  const first=Math.min(...list.map(d=>COLUMN[d.lane%COLUMN.length]));
  const waits=new Map();
@@ -102,48 +96,30 @@ function release(){clearTimeout(rest);for(const t of trays)clearTimeout(t);trays
 // A value that only has to stay put for a while. Finished at once, so it costs nothing per frame.
 const hold=(el,set)=>{const a=el.animate([set,set],{duration:1,fill:'both'});holds.push(a);return a};
 const GRAVITY='cubic-bezier(.333,0,.667,.333)';
-// Everything one piece does on its way down.
-function drop(board,plan,n,p,d,piece){
- const cell=piece.parentElement,side=plan.dir==='left'||plan.dir==='right',way=plan.lift?-1:1;
- const soft=Math.min(1,.55+d.rows*.15),long=1+.06*soft,flat=1-.1*soft,down=5*soft*way;
- const squash=side?'translate('+down+'%,0) scale('+flat+','+long+')':'translate(0,'+down+'%) scale('+long+','+flat+')';
- const whole=d.time+plan.settle;
- const fall=piece.animate([
-  {transform:'translate('+(d.x*p).toFixed(1)+'px,'+(d.y*p).toFixed(1)+'px) scale('+(d.gate?.2:1)+')',easing:GRAVITY},
-  {transform:'translate(0,0) scale(1)',offset:d.time/whole,easing:'ease-out'},
-  {transform:squash,offset:(d.time+plan.settle*.4)/whole,easing:'ease-in-out'},
-  {transform:'translate(0,0) scale(1)'}
- ],{duration:whole,delay:d.delay,fill:'backwards',id:'fall'});
- // Cells lie in reading order. Against it, a piece would pass below its neighbors, so the order is turned around.
- if(plan.lift||d.y>0||d.x>0)hold(cell,{zIndex:n+1-(side?d.i%n:Math.floor(d.i/n))});
- if(d.under!==undefined){
-  const cut='-'+(d.under*p+3).toFixed(1)+'px',free='-999px';
-  hold(cell,{clipPath:'inset('+[['down',cut],['left',free],['up',cut],['right',free]].map(([k])=>k===plan.dir?cut:free).join(' ')+')'});
- }
- return fall;
-}
-// Pieces that are in their place already, unseen, get their fall ahead of time. It waits at its start,
-// and letting go of forty of them takes a third of the time that setting them up does.
-export function windFall(board,ready,n,list){
- const plan=ready?.plan,p=plan&&typeof board?.animate==='function'?measure(board,n):0;if(!p)return;
- const own=holds;holds=ready.holds;
- for(const i of list){
-  const d=plan.by.get(i),piece=board.children[i]?.querySelector(':scope>.piece');if(!d||!piece)continue;
-  const fall=drop(board,plan,n,p,d,piece);fall.pause();ready.wound.set(piece,fall);
- }
- holds=own;
-}
-export function playFall(board,plan,n,ready=null){
+export function playFall(board,plan,n){
  release();if(!plan||typeof board?.animate!=='function')return;
  const p=measure(board,n);if(!p)return;
- board.classList.add('fl-on');if(ready)holds.push(...ready.holds);
+ board.classList.add('fl-on');
+ const side=plan.dir==='left'||plan.dir==='right',way=plan.lift?-1:1;
  for(const d of plan.list){
   const cell=board.children[d.i],piece=cell?.querySelector(':scope>.piece');if(!piece)continue;
-  const wound=ready?.wound.get(piece);
-  // When it may start was settled only now: each column waits for its own last hit.
-  if(wound){wound.effect.updateTiming({delay:d.delay});wound.play()}else drop(board,plan,n,p,d,piece);
+  const soft=Math.min(1,.55+d.rows*.15),long=1+.06*soft,flat=1-.1*soft,down=5*soft*way;
+  const squash=side?'translate('+down+'%,0) scale('+flat+','+long+')':'translate(0,'+down+'%) scale('+long+','+flat+')';
+  const whole=d.time+plan.settle;
+  piece.animate([
+   {transform:'translate('+(d.x*p).toFixed(1)+'px,'+(d.y*p).toFixed(1)+'px) scale('+(d.gate?.2:1)+')',easing:GRAVITY},
+   {transform:'translate(0,0) scale(1)',offset:d.time/whole,easing:'ease-out'},
+   {transform:squash,offset:(d.time+plan.settle*.4)/whole,easing:'ease-in-out'},
+   {transform:'translate(0,0) scale(1)'}
+  ],{duration:whole,delay:d.delay,fill:'backwards',id:'fall'});
   // The dark tray under a power arrives with the power, not before it. See --tray in bigsound.css.
   if(cell.classList.contains('special-slot')){const a=hold(cell,{background:'var(--tray)',borderColor:'#0000',boxShadow:'none'});trays.push(setTimeout(()=>a.cancel(),d.end))}
+  // Cells lie in reading order. Against it, a piece would pass below its neighbors, so the order is turned around.
+  if(plan.lift||d.y>0||d.x>0)hold(cell,{zIndex:n+1-(side?d.i%n:Math.floor(d.i/n))});
+  if(d.under!==undefined){
+   const cut='-'+(d.under*p+3).toFixed(1)+'px',free='-999px';
+   hold(cell,{clipPath:'inset('+[['down',cut],['left',free],['up',cut],['right',free]].map(([k])=>k===plan.dir?cut:free).join(' ')+')'});
+  }
  }
  rest=setTimeout(release,plan.land+plan.settle+60);
 }
