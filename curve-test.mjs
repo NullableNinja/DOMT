@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {makeLevel,OBSTACLES,FOLDS,BOSSES,legalMoves} from './dist/engine.mjs';
 import {CAMPAIGN,CLASSIC,SHAPES,RECIPES} from './dist/level-catalog.mjs';
 import {introductions,foldLevels,practice,boardRules,keepFolds,foldOpen,newFold,LAST,AIR,SETTLED,castOf} from './dist/curriculum.mjs';
+import {BIG} from './dist/big-bosses.mjs';
 import {formerRules,formerFolds,rules as schedule,brings,castSize,alike} from './dist/arrivals.mjs';
 import {init} from './dist/progress.mjs';
 import {encounterKeys} from './dist/training.mjs';
@@ -33,14 +34,16 @@ const limit=level=>level>SETTLED?4:level<18?1:level<=100?2:3;
 const combos=new Map(),shapes=new Set(),counts=[],kinds=[];let shows=[];
 for(let level=1;level<=LAST;level++){
  const page=CAMPAIGN[level-1],s=makeLevel(level),seen=boardRules(s),label='Level '+level+' ('+[...seen].join(', ')+')';
- if(level%10===1)kinds.push(new Set());for(const r of seen)kinds.at(-1).add(r);
+ if(level%10===1)kinds.push(new Set());for(const r of seen)if(!BIG[level])kinds.at(-1).add(r);
  assert.equal(s.boss!==null,level%10===0,label);
  const review=s.boss!==null&&BOSSES[s.boss].rival;
  for(const rule of seen)assert(debut(rule,level)<=level||review&&rule==='tape',label+' uses '+rule+' early');
  if(level<=SETTLED){
   // Only this stretch's cast, and nobody else. Redline brings his own tape.
   const cast=castOf(level);assert(cast.length<=castSize(level));
-  for(const rule of seen)assert(cast.includes(rule)||review&&rule==='tape',label+' has a stranger: '+rule);
+  // A big boss may reach further back, for things that are taught and practiced. See big-bosses-test.mjs.
+  const own=BIG[level]?[...boardRules({...s,obstacles:[],seams:[],current:[],portals:[],cargoStarts:[],patches:null,gravity:null})]:[];
+  for(const rule of seen)assert(cast.includes(rule)||own.includes(rule)||review&&rule==='tape',label+' has a stranger: '+rule);
  }
  if(seen.size>limit(level)){assert(seen.size<=6,label);shows.push(level)}
  const fresh=debuts.get(level);

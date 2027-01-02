@@ -3,7 +3,8 @@ import {isMarked,ruleBook,attachMarks,settleMarks,startMarks,swapMarks,hitMarks,
 // Pure deterministic puzzle engine. Browser-independent.
 import {bossPlan,setList} from './curriculum.mjs';
 import {arrange} from './scenes.mjs';
-import {chooseMarks,reachable,styleOf,blockDamage} from './boss-aim.mjs';
+import {chooseMarks,reachable,styleFor,blockDamage} from './boss-aim.mjs';
+import {bigBoss,beatOf,throwsOf} from './big-bosses.mjs';
 import {bossTune} from './level-numbers.mjs';
 import {FILE_SEED,FILE_SHEETS} from './today-sheets.mjs';
 import {SHAPES,SHAPE_BY_ID,RECIPES,RECIPE_BY_ID,chooseRecipe,chooseShape,mustBeHere,recipeForLevel,endlessPage,longPage,CAMPAIGN,CLASSIC,CAMPAIGN_LENGTH,onLongFile} from './level-catalog.mjs';
@@ -746,12 +747,13 @@ function groupsToResolution(s,groups,prefer=[]){
 // All guardians telegraph a three-turn opening. At half health the countdown
 // resets, giving the player a full two moves to plan before the next strike.
 export function guardianClock(s){
- const period=s.phase===2?2:3,elapsed=Math.max(0,s.turn-(s.phaseTurn||0));
+ const period=beatOf(s),elapsed=Math.max(0,s.turn-(s.phaseTurn||0));
  return {period,remaining:period-elapsed%period};
 }
 const plan=s=>bossPlan(s.boss,s.finale,s.tactic);
 const SIDEWAYS='Pieces start to fall sideways.',STITCHES='A row of stitches appears. Match beside it to open it.';
 export function phaseRule(s){
+ if(bigBoss(s))return bigBoss(s).then;
  // Early bosses swap in rules the player has already practiced.
  if(s.tactic){
   const {hazard,late,twist}=plan(s),name=OBSTACLES[late].name;
@@ -808,13 +810,13 @@ const canTake=(s,i)=>!!s.tiles[i]&&!s.tiles[i].cargo&&!s.obstacles[i]&&!s.reserv
 function aimBoss(s){
  if(!s.aims)return;
  s.aims=[];
- if(s.bossHP<=0||guardianClock(s).remaining!==1)return;
- const boss=BOSSES[s.boss],{hazard,late}=plan(s),style=styleOf(boss.sprite);
+ if(s.bossHP<=0||guardianClock(s).remaining!==1||s.phase===2&&s.turn===s.phaseTurn)return;
+ const boss=BOSSES[s.boss],{hazard,late}=plan(s),style=styleFor(s),own=throwsOf(s);
  // The same guard as ever against a forest of crates or locks on a long fight.
  const room={},types=[];
- for(let k=0;k<(s.phase===2?3:2);k++){
-  const type=boss.rival?'tape':k===2?late:hazard;
-  room[type]??=(['crate','glue','frost','staple','tape'].includes(type)?8:Infinity)-s.obstacles.filter(o=>o?.type===type).length;
+ for(let k=0;k<(own?.length??(s.phase===2?3:2));k++){
+  const type=own?own[k]:boss.rival?'tape':k===2?late:hazard;
+  room[type]??=(own||['crate','glue','frost','staple','tape'].includes(type)?8:Infinity)-s.obstacles.filter(o=>o?.type===type).length;
   if(room[type]-->0)types.push(type);
  }
  const free=active(s).filter(i=>canTake(s,i)&&(style==='powers'&&!OBSTACLES[types[0]]?.solid||!s.tiles[i].p));

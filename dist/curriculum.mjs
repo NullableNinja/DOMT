@@ -3,6 +3,7 @@
 import {BOSSES} from './office.mjs';
 import {rules,foldLevels,giftLevels,AIR,terrain,clash,alike,brings,thrown,castOf,AWAY,formerRules,formerFolds,formerGifts,FORMER_AIR} from './arrivals.mjs';
 import {scenes} from './scenes.mjs';
+import {bigPage} from './big-bosses.mjs';
 export {foldLevels,giftLevels,AIR};
 export {SETTLED,castOf} from './arrivals.mjs';
 
@@ -390,5 +391,5 @@ export function drawCurriculum({shapes,recipes,layouts,classic,budgets,filed=[],
   done.add([sheet.recipe,sheet.shape,sheet.extra].join('/'));
   pages.push(sheet);
  }
- return pages;
+ return pages.map((page,i)=>bigPage(i+1,page,setList));
 }
