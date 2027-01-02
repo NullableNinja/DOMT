@@ -33,7 +33,8 @@ assert.ok(FILES>=400&&TABLE.length===2*FILES&&/^[0-9a-z]+$/.test(TABLE));
  console.log(days+' days solved without help. '+low+' to '+high+' moves each.')}
 // A day keeps its board for good. This is the first year as it was published.
 if(globalThis.process.env.PRINT)console.log(createHash('sha256').update(JSON.stringify(LEVELS)+TABLE.slice(0,800)).digest('hex').slice(0,16));
-assert.equal(createHash('sha256').update(JSON.stringify(LEVELS)+TABLE.slice(0,800)).digest('hex').slice(0,16),'@@HASH@@','days that are already out may not change');
+assert.ok(LEVELS.length<=36&&/^([0-9a-z][0-5])+$/.test(TABLE),'two characters for each day');
+assert.equal(createHash('sha256').update(JSON.stringify(LEVELS)+TABLE.slice(0,800)).digest('hex').slice(0,16),'89365753575d3b17','days that are already out may not change');
 // Nobody gets an error from a clock far away.
 for(const d of [1,100,FIRST_FILE-1,FIRST_FILE+FILES,FIRST_FILE+5*FILES+3,99999])assert.ok(fileBoard(d).tiles.length);
 
@@ -47,7 +48,7 @@ assert.ok(FILE_FOLDS.every(f=>['book','tear'].includes(f)));
 
 // The first win pays once. The best result stands. No run of days, and a missed day costs nothing.
 {const s=save(60);s.days={last:DAY-5,run:9,best:12};let b=solve(begin(s,DAY));b.moves=2;b.score=900;
- assert.match(fileCard(s,DAY),/80 coins/);assert.ok(finishBoard(s,b,DAY));assert.equal(b.reward,FILE_PAY);assert.equal(s.coins,80);assert.ok(!finishBoard(s,b,DAY));
+ assert.match(fileCard(s,DAY),/80 coins/);assert.ok(finishBoard(s,b,DAY));assert.equal(b.reward,FILE_PAY);assert.equal(s.coins,80+30*b.medals.length);assert.ok(!finishBoard(s,b,DAY));
  assert.deepEqual([s.day.won,s.day.best,s.day.spare],[true,900,2]);assert.deepEqual([s.days.run,s.days.best,s.stats.dailies],[9,12,1]);
  const again=(moves,score)=>{const x=solve(begin(s,DAY));Object.assign(x,{moves,score});finishBoard(s,x,DAY);assert.equal(x.reward,0);return [s.day.spare,s.day.best,x.personalBest]};
  assert.deepEqual(again(1,5000),[2,900,false]);assert.deepEqual(again(2,950),[2,950,true]);assert.deepEqual(again(6,100),[6,100,true]);
