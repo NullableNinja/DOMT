@@ -15,3 +15,5 @@
 **Refills.** The game deals each level the same refills every time, and the boards were chosen with them. `own_refills_first_try_percent` shows a level without that luck. It is not what a player meets, but it explains a low number from a tool that shuffles its own refills: level 35 with 13 moves falls from 85% to 57% for the player of the tables that way.
 
 Results are within three or four points, 800 to 1,200 careers each.
+
+**What changed after this.** Level 152 got two more moves (15 to 17) and 248 one (12 to 13). The table shows both as they were before. Tried out with 500 careers each, first tries went from 62% to 70% and from 68% to 73%, for the weakest player from 43% to 53% and from 56% to 61%.
