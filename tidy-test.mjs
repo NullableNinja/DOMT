@@ -11,7 +11,7 @@ import {findGood,TREASURES,PAPERS} from './dist/catalog.mjs';
 import {deskTreasure} from './dist/treasures.mjs';
 import {benefitsPage} from './dist/benefits-ui.mjs';
 import {eventsPage} from './dist/events-ui.mjs';
-import {punchSheet} from './dist/punch.mjs';
+import {todayPage} from './dist/today-page.mjs';
 import {prepEvents} from './dist/events.mjs';
 import {aboutBall} from './dist/ball.mjs';
 import {prepBenefits} from './dist/benefits.mjs';
@@ -67,10 +67,9 @@ const draw=()=>'<i></i>',icon=()=>'<i></i>',fresh=(more={})=>{const s=init({coin
  // The save itself knows nothing new.
  assert.deepEqual(Object.keys(paid.medals).map(Number),Array.from({length:16},(_,i)=>i));}
 
-{// The goals are behind the clock. Events says how many are done and opens it, once.
- const s=fresh(),page=eventsPage(s,draw),row=page.match(/<article class="ev-item[^>]*data-event="card">[^]*?<\/article>/)[0];
- assert.match(row,/Today’s goals: 0 of 3 done/);assert.equal(page.match(/data-action="punch"/g).length,1);assert.doesNotMatch(page,/<li[^>]*><span class="dg-art"/);
- assert.match(punchSheet(s,draw),/Today’s goals[^]*All three/);}
+{// The goals are behind the clock. Events only opens it, once.
+ const s=fresh(),page=eventsPage(s,draw);assert.equal(page.match(/data-action="punch"/g).length,1);assert.doesNotMatch(page,/<li[^>]*><span class="dg-art"/);
+ assert.match(todayPage(s,draw),/Today’s goals[^]*All three/);}
 
 assert.match(aboutBall(fresh()),/Today’s File and bonus stages/);
 for(const [,text] of BADGES)assert.doesNotMatch(text,/special|companion|chapter|daily|employee|Bomb/i);

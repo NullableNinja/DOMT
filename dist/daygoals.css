@@ -1,37 +1,37 @@
-/* The time card and today's goals. Colors come from the top of desk.css. */
+/* The month's card and today's goals. Colors come from the top of desk.css. */
 /* ---- Time card: a slot for every day the month could hold, each with its pay ---- */
-.ev-card.tc ol{grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
-.ev-card.tc ol li{aspect-ratio:1/1.12}
-.ev-card.tc .big{background:#ffe09a;box-shadow:inset 0 0 0 2px var(--sund)}
-.ev-card.tc .big.on{background:#ffe9b8}
-.ev-card.tc .next{background:#fffaf0;box-shadow:inset 0 0 0 2.5px var(--red)}.ev-card.tc .next.big{background:#ffe09a}
+.tc ol{grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.tc ol li{aspect-ratio:1/1.12}
+.tc .big{background:#ffe09a;box-shadow:inset 0 0 0 2px var(--sund)}
+.tc .big.on{background:#ffe9b8}
+.tc .next{background:#fffaf0;box-shadow:inset 0 0 0 2.5px var(--red)}.tc .next.big{background:#ffe09a}
 .tc-prize{display:grid;place-items:center;align-content:center;gap:2px;font-size:30px}
 .tc-prize :is(.coin-art,svg){width:20px;height:20px}.tc-prize b{font:800 14px/1 var(--title-font);color:#5b3410}
 .tc-prize .ev-seal{width:36px;height:36px}
 .big .tc-prize :is(.coin-art,.coin-art svg){width:24px;height:24px}
 .tc .ev-stamp{width:86%}.tc .ev-stamp b{font-size:17px;padding-top:3px}
-@media(max-width:350px){.ev-card.tc ol{gap:4px}.tc-prize{font-size:26px}.tc-prize b{font-size:13px}.tc .ev-stamp b{font-size:15px}}
+@media(max-width:350px){.tc ol{gap:4px}.tc-prize{font-size:26px}.tc-prize b{font-size:13px}.tc .ev-stamp b{font-size:15px}}
 
 /* ---- The pay that hops off the clock with a new stamp ---- */
 .pc-pay{position:absolute;z-index:7;left:50%;bottom:72%;padding:5px 10px 2px;border-radius:8px;background:#ffc531;color:#2e1d2f;box-shadow:0 3px 0 #b8741a;font:900 20px/1.1 var(--title-font);pointer-events:none}
 @media(prefers-reduced-motion:no-preference){html:not(.still) .pc-pay{animation:mg-float 1.4s ease-out both}}
 
-/* ---- Today's goals ---- */
-.dg ul{display:grid;gap:10px;margin:14px 0 0;padding:0;list-style:none}
-.dg li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:10px}
-.dg-art{display:grid;place-items:center;width:44px;height:44px}
-.dg-art :is(.gem,.creature){position:relative;inset:auto;width:42px;height:42px;margin:0;transform:none}.dg-art .gem :is(.tap-tab,.origin-chip){display:none}
-.dg-star{width:38px;height:38px}
-#app .dg-moves,#modal .dg-moves{display:grid;place-items:center;width:38px;height:38px;padding:4px 0 0;border-radius:9px;background:#0a746b;color:#fff8ea;box-shadow:0 3px 0 #04453f;font:900 22px/1 var(--title-font)}
-.dg strong{display:block;margin-bottom:5px;font:800 17px/1.15 var(--title-font);color:var(--dye)}
-.dg .tb-bar{display:block}.dg .met .tb-bar i{background:#2f9c4c}
-.dg-pay{display:inline-flex;align-items:center;justify-content:flex-end;gap:5px;min-width:52px;color:var(--dye)}
+/* ---- Today's goals: one line each ---- */
+.dg ul{display:grid;gap:6px;margin:8px 0 0;padding:0;list-style:none}
+.dg li{display:grid;grid-template-columns:34px minmax(0,1fr) auto auto;align-items:center;gap:8px;min-height:40px;padding:2px 8px 2px 4px;border-radius:8px;background:linear-gradient(#cfe3b6,#cfe3b6) 0 0/var(--part) 100% no-repeat,var(--sheet2)}
+.dg li em{font:800 15px/1 var(--copy-font);font-style:normal;color:#5b3410}
+.dg-art{display:grid;place-items:center;width:34px;height:34px}
+.dg-art :is(.gem,.creature){position:relative;inset:auto;width:34px;height:34px;margin:0;transform:none}.dg-art .gem :is(.tap-tab,.origin-chip){display:none}
+.dg-star{width:32px;height:32px}
+#app .dg-moves,#modal .dg-moves{display:grid;place-items:center;width:30px;height:30px;padding:3px 0 0;border-radius:8px;background:#0a746b;color:#fff8ea;box-shadow:0 2px 0 #04453f;font:900 19px/1 var(--title-font)}
+.dg strong{padding-top:2px;font:800 16px/1.1 var(--title-font);color:var(--dye)}
+.dg-pay{display:inline-flex;align-items:center;justify-content:flex-end;gap:5px;min-width:48px;color:var(--dye)}
 .dg-pay :is(.coin-art,svg){width:22px;height:22px}
 #app .dg-pay b,#modal .dg-pay b{padding:3px 0 0;background:none;color:inherit;font:800 18px/1 var(--title-font)}
 #app .dg-pay.got b,#modal .dg-pay.got b{display:grid;place-items:center;width:28px;height:28px;padding:0;border-radius:50%;background:#1f7a46;color:#fff;font:900 16px/1 var(--copy-font)}
-#app .ev-card>.dg-all,#modal .pc-sheet .ev-card>.dg-all{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;margin:12px 0 0;padding:4px 10px 4px 12px;border-radius:8px;background:var(--sheet2);color:var(--dye);font:800 16px/1.2 var(--copy-font);text-align:left}
+#app .dg .dg-all{display:flex;align-items:center;gap:7px;margin:0;color:var(--dye2);font:800 15px/1 var(--copy-font)}.dg-all .dg-pay{min-width:0}
 
-.dg-art .dg-mix{position:relative;width:44px;height:44px}.dg-mix>.gem.gem{position:absolute;width:26px;height:26px;left:9px;top:-1px}.dg-mix>.gem.gem:nth-child(2){left:-2px;top:18px}.dg-mix>.gem.gem:nth-child(3){left:20px;top:18px}
+.dg-art .dg-mix{position:relative;width:44px;height:44px;zoom:.77}.dg-mix>.gem.gem{position:absolute;width:26px;height:26px;left:9px;top:-1px}.dg-mix>.gem.gem:nth-child(2){left:-2px;top:18px}.dg-mix>.gem.gem:nth-child(3){left:20px;top:18px}
 /* Three ticks under the words on the clock's own slip. */
 .pc-slip:has(.dg-ticks){align-content:center;gap:4px}
 .dg-ticks{display:flex;gap:5px;justify-self:start}.dg-ticks i{width:9px;height:9px;border-radius:50%;box-shadow:inset 0 0 0 2px #8b7447}.dg-ticks .on{background:#1f7a46;box-shadow:none}

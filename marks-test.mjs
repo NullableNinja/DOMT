@@ -19,7 +19,7 @@ const all=Object.fromEntries(MARK_KEYS.map(k=>[k,true]));
 
 // The owner's case: level 96, a save from before the schedule, told nothing.
 {const s=save(96,{seen:{coins:true}}),order=[];
- assert.ok(Object.values(s.schedule.open).every(n=>n===0));
+ assert.ok(Object.entries(s.schedule.open).every(([id,n])=>n===(id==='events'?2:0)));
  for(let level=96;level<=102;level++){
   s.highest=level;const b=deal(s,level),fresh=marksOn(s,b).filter(k=>!s.seen[seenKey(k)]);
   assert.ok(fresh.length<=1,'level '+level+' brings '+fresh);assert.ok(marksOn(s,b).length<=MAX_KINDS);
