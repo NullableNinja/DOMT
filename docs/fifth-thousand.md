@@ -1,6 +1,6 @@
 # The Night Train · Cases 4,001–5,000
 
-A hundred chapters, twenty new silhouettes and four rules about a train on no timetable. The volume is written, laid out and playable, but closed until every case has a measured move budget. Players keep the [long file](long-file.md) at 4,001–5,000 until then.
+A hundred chapters, twenty new silhouettes and four rules about a train on no timetable. It is closed: 200 players the tuning never saw won 79.5% against 80.7%, and 65 cases fell more than five points outside their range, the opening case among them. Those are being settled again (see below). Until then players keep the [long file](long-file.md) at 4,001–5,000, and the row for 4,001 in `dist/train-budgets.mjs` has a dash in place of its moves.
 
 ## The rules
 
@@ -39,27 +39,29 @@ Twenty volumes of five chapters in `dist/train-story.mjs`, thirty Redline review
 - **5,000:** the train stops in a valley beside a great wheel that is not turning. Blueline is on the platform with her sign.
 - **Left open for volume six:** the scenery fades to blank paper over the last thirty chapters, the mill receipt reads "One sheet, large. Blank.", and whoever is in berth 13 writes in Pip's hand.
 
-The driver is a puffin called Mr. Puffin. It never occurred to him to fly. Art that would help is in [night-train-art.md](night-train-art.md).
+The driver is a puffin called Mr. Puffin. It never occurred to him to fly. The conductor, the driver and Blueline are painted, and load only on the page that shows them (`dist/train-cast.mjs`). Art still wanted is in [night-train-art.md](night-train-art.md).
 
-## First pass
+## First results, before the cases are settled again
 
-All 1,000 cases have been dealt and measured once, each with 200 attempts, Pip's two extra moves and no tools, folds, staff skills or shuffles. Targets are the ones in [volume four](fourth-thousand.md).
+All 1,000 cases are measured, each with 200 attempts, Pip's two extra moves and no tools, folds, staff skills or shuffles. Targets are the ones in [volume four](fourth-thousand.md).
 
 | Kind | Cases | Wins | In the win range | Left | Wins with 3 or fewer left | Turns | Median seconds |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| First boards | 4 | 91.1% | 3 | 29.9% | 51.3% | 10.7 | 46 |
-| Openers, practice, breathers | 208 | 91.1% | 158 | 29.5% | 26.3% | 16.2 | 70 |
-| Regular | 568 | 80.3% | 486 | 20.3% | 38.2% | 20.2 | 88 |
-| Peak | 100 | 67.2% | 76 | 15.3% | 49.9% | 22.1 | 98 |
-| Hard file | 20 | 59.4% | 16 | 12.0% | 62.8% | 19.5 | 88 |
-| Boss | 100 | 74.3% | 81 | 15.6% | 44.6% | 22.3 | 107 |
-| All | 1,000 | 80.3% | 820 | 21.1% | 37.4% | 19.7 | 88 |
+| First boards | 4 | 89.8% | 2 | 26.3% | 57.0% | 11.0 | 45 |
+| Openers, practice, breathers | 208 | 91.6% | 188 | 28.2% | 26.2% | 16.5 | 71 |
+| Regular | 568 | 80.8% | 554 | 19.5% | 39.2% | 20.0 | 88 |
+| Peak | 100 | 68.0% | 99 | 13.7% | 50.5% | 23.0 | 103 |
+| Hard file | 20 | 58.3% | 19 | 10.8% | 59.8% | 22.1 | 99 |
+| Boss | 100 | 74.7% | 96 | 14.9% | 45.0% | 22.8 | 110 |
+| All | 1,000 | 80.7% | 958 | 20.1% | 38.0% | 19.9 | 89 |
 
-The 180 misses are mostly close (the lowest case wins 53.0%). They need the `REPAIR` pass before their numbers go into `dist/train-budgets.mjs`, because that file opens the volume the moment its last row is filled. The pass starts from `docs/fifth-thousand-first-pass.jsonl.gz`.
+The lowest case is 4,185, a hard file, at 54.0%. Each quarter of the volume wins 80.7% to 80.9%. Numbers for each case are in [fifth-thousand.csv](fifth-thousand.csv).
+
+**Bosses and the clock.** The calibrator used to call a case too long at 120 seconds. A boss is meant to take about 27 turns and a turn takes nearly five seconds, so the two aims fought each other: 22 bosses here run past it, 21 in the Mail Room and 17 in the Print Shop, and the median boss is the same in all three (about 115 seconds). Cutting hit points would make this volume's bosses shorter than the two before it. The limit for a boss is now 140 seconds. Two are over: 4,130 at 142 and 4,920 at 153.
 
 ## Opening the volume
 
-`trainReady` is true once no row in `dist/train-budgets.mjs` ends in a dash and volume four is open. Until then the shapes, recipes, chapters, reviews, pop-ups and tickets all export nothing. Cases 1–4,000 are the same either way. Setting `globalThis.volumeFourPreview=true` and `globalThis.volumeFivePreview=true` before the modules load opens it for tests and previews.
+`trainReady` in `dist/train-budgets.mjs` is true once no row ends in a dash and volume four is open. Cases 1–4,000 are the same either way. A board already in play at 4,001–5,000 loads and finishes as it was dealt. Players past 4,001 keep their level, stars, coins and stamps, and the chapters they passed are open in the Storybook.
 
 Saves gain no new fields. A board's own `concept` carries the rule, and `validTrain` checks it on import.
 
@@ -70,11 +72,14 @@ Saves gain no new fields. A board's own `concept` carries the rule, and `validTr
 ## Reproduce
 
 ```sh
-gunzip -c docs/fifth-thousand-first-pass.jsonl.gz > /tmp/train.jsonl
+node calibrate-train.mjs /tmp/train.jsonl
 REPAIR=20 node calibrate-train.mjs /tmp/train.jsonl
+REPAIR=40 node calibrate-train.mjs /tmp/train.jsonl
 node train-report.mjs /tmp/train.jsonl /tmp/train.json
 node volume-five-test.mjs /tmp/train.json
-CHECK=1 node calibrate-train.mjs /tmp/unseen.jsonl
+HOLD=100000 CHECKED=/tmp/check.jsonl node calibrate-train.mjs /tmp/train.jsonl
+node train-report.mjs /tmp/train.jsonl /tmp/train.json
+CHECK=300000 node calibrate-train.mjs /tmp/unseen.jsonl
 ```
 
 `SAMPLE=1` limits any of them to a sample of about a hundred cases. Every finished case is appended at once, so a stopped run carries on where it was. `plan-train.mjs` lays the cases out again and keeps every row that has been measured.

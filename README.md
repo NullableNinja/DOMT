@@ -53,7 +53,7 @@ Keep the primary key and recovery ledger stable when promoting each build. The P
 
 ## Story and rewards
 
-- [Pip’s storybook](https://domt-playtest.nullableninja.chatgpt.site/#book) binds the first 4,000 cases into 80 illustrated volumes. New passages appear after cases 3, 6, 9 and 10 in each chapter. Tap the red bookmark to return to your latest chapter. Once you have two volumes, tap the title to open the shelf. [Read the sample](https://domt-playtest.nullableninja.chatgpt.site/#book-demo) to see a full chapter and a partially opened one with no change to your own save.
+- [Pip’s storybook](https://domt-playtest.nullableninja.chatgpt.site/#book) binds the first 5,000 cases into 100 illustrated volumes. New passages appear after cases 3, 6, 9 and 10 in each chapter. Tap the red bookmark to return to your latest chapter. Once you have two volumes, tap the title to open the shelf. [Read the sample](https://domt-playtest.nullableninja.chatgpt.site/#book-demo) to see a full chapter and a partially opened one with no change to your own save.
 - [Payday](https://domt-playtest.nullableninja.chatgpt.site/#payday) has a welcome room and one payout per defeated chapter boss. Clear gold spots over six moves to earn up to 150 coins. Gold spots pay again during cascades. Finish a paused room before starting another. Use the top-bar balance to open the [shop](https://domt-playtest.nullableninja.chatgpt.site/#shop). Existing balances carry over. Tools become usable in case 5.
 - New levels won in a row light the Super Confetti ball. At 5 each new level starts with a Rocket, and at 10 Super Confetti joins it. Retries start plain. A loss or confirmed restart drops one step (10 to 6, 6 to 3, 3 to 0). Paying for more moves or a Streak saver keeps all of it. Ten straight wins also grant one Confetti tool. `ladder-report.mjs` measures the whole effect: 2.7 points more wins on levels 41–400. Pausing and side activities are safe. The first Confetti effect per action clears again after refill, targeting the most common other element. Two bombs sweep the whole board twice. [Try the double burst](https://domt-playtest.nullableninja.chatgpt.site/#test/super-confetti) or [practice the coin room](https://domt-playtest.nullableninja.chatgpt.site/#test/payday).
 
@@ -95,12 +95,13 @@ Swipe two neighbors or tap two regular tiles to swap. **Hold a tile and release*
 | 1,001–2,000 | Employee Zero, 100 chapters, 20 new shapes, four new rules, 100 bonus cases and a two-stage finale. |
 | 2,001–3,000 | The Mail Room, 100 chapters, 20 new shapes, four mail rules, 100 bonus cases and the CEO again. |
 | 3,001–4,000 | The Print Shop, 100 chapters, 20 new shapes, four printing rules, 100 bonus cases and a building that folds itself up. |
+| 4,001–5,000 | The Night Train, 100 chapters, 20 new shapes, four train rules, 100 bonus cases and a driver who is running to catch up. |
 | 4,001–10,000 | The long file. Fixed deals in waves of ten with a boss every ten cases and a bonus after each boss. |
 | 10,001 onward | Generated files continue in the same rhythm. |
 
 The [learning curve](docs/learning-curve.md) lists every rule, where it first appears and how each level plays. To move a rule, edit `dist/curriculum.mjs`.
 
-There are 4,000 campaign cases, 400 boss encounters, 160 named layouts, 112 scenario recipes, and 48 obstacle definitions including the printer. Each chapter bonus has a collectible postage stamp. First wins grant 50 coins, and you can pin your favorite to your desk. Visit **HQ** to explore three desk finds per department and **Storybook** to read the story or check medals.
+There are 5,000 campaign cases, 500 boss encounters, 180 named layouts, 116 scenario recipes, and 48 obstacle definitions including the printer. Each chapter bonus has a collectible postage stamp. First wins grant 50 coins, and you can pin your favorite to your desk. Visit **HQ** to explore three desk finds per department and **Storybook** to read the story or check medals.
 
 The fifth case in each chapter from 35 to 995 offers an optional gold seal. Earn the stated goal and win to collect 20 coins once, including on replay. The 97 seals use 20 different rules. The last rule arrives on 995. On every tenth chapter from chapter 40, high scores can upgrade a bonus stamp.
 
@@ -110,7 +111,7 @@ Five background themes, an adaptive office-percussion layer and ten effect sampl
 
 ## Balance results
 
-The [first 300](docs/balance.md) and [next 700](docs/late-balance.md) have 200 simulated attempts each. See the [learning curve](docs/learning-curve.md) for win rates by level. All 1,000 also have a replayed winning solution without tools or staff bonuses. The 100 bonus boards had 19,876 wins in 20,000 simulations. See the [original bonus data](docs/bonus.csv) and [additional bonus data](docs/bonus-31-100.csv). The [Mail Room](docs/third-thousand.md) was tuned for closer finishes: 161,584 wins in 200,000 attempts on 2,001–3,000, with a median of about a fifth of the moves left. The [Print Shop](docs/fourth-thousand.md) (3,001–4,000) has 161,545 wins in 200,000 attempts on the same targets. The [Night Train](docs/fifth-thousand.md) (4,001–5,000) is written but closed until every case is measured. Timing models player decisions and effects. It does not measure real phone sessions.
+The [first 300](docs/balance.md) and [next 700](docs/late-balance.md) have 200 simulated attempts each. See the [learning curve](docs/learning-curve.md) for win rates by level. All 1,000 also have a replayed winning solution without tools or staff bonuses. The 100 bonus boards had 19,876 wins in 20,000 simulations. See the [original bonus data](docs/bonus.csv) and [additional bonus data](docs/bonus-31-100.csv). The [Mail Room](docs/third-thousand.md) was tuned for closer finishes: 161,584 wins in 200,000 attempts on 2,001–3,000, with a median of about a fifth of the moves left. The [Print Shop](docs/fourth-thousand.md) (3,001–4,000) has 161,545 wins in 200,000 attempts on the same targets. The [Night Train](docs/fifth-thousand.md) (4,001–5,000) is written and measured, and closed until its last cases are settled. Timing models player decisions and effects. It does not measure real phone sessions.
 
 ## Toward 10,000
 
