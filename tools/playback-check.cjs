@@ -1,5 +1,6 @@
 // Plays a level in the real app, and compares the saved board with the recording played again. Then watches it.
-//   node tools/playback-check.cjs 62 lose 393 852 dark name     (or win). SHOTS=folder keeps pictures.
+//   node tools/playback-check.cjs 145 lose 393 852 dark name     (or win). SHOTS=folder keeps pictures.
+// Below level 142 there is no way to watch yet, so only the recording is compared there.
 // Run it after any change to attempt() in app.mjs: act() in dist/replay.mjs has to do the same.
 const {chromium}=require('playwright');const fs=require('fs');const R=__dirname+'/../dist/',OUT=process.env.SHOTS||'';
 const L={};
@@ -25,5 +26,5 @@ L.start=async p=>{await L.clear(p);await p.locator('.hm-play').click();await p.w
  const {replay,core}=await import('../dist/replay.mjs'),r=replay(g[0].text),sort=x=>Array.isArray(x)?x.map(sort):x&&typeof x==='object'?Object.fromEntries(Object.keys(x).sort().map(k=>[k,sort(x[k])])):x;
  {const A=sort(core(s)),B=sort(core(r.states.at(-1)));console.log(tag,'differs in',[...new Set([...Object.keys(A),...Object.keys(B)])].filter(k=>JSON.stringify(A[k])!==JSON.stringify(B[k])).map(k=>k+':'+JSON.stringify(A[k])+'/'+JSON.stringify(B[k])).join(' ').slice(0,300))};console.log(tag,s.status,'games',g.length,'identical',JSON.stringify(sort(core(s)))===JSON.stringify(sort(core(r.states.at(-1)))),g[0].text.length);
  await shot('sheet');const d=await p.evaluate(()=>{const e=document.querySelector('#modal .dialog'),r=document.querySelector('#modal [data-action=watch]')?.getBoundingClientRect(),x=e.getBoundingClientRect();return {dialog:[x.top|0,x.bottom|0,innerHeight],link:r&&[r.width|0,r.height|0,r.bottom|0]}});console.log(tag,JSON.stringify(d));
- if(d.link){await p.locator('#modal [data-action=watch]').click();await p.waitForSelector('.wt');await p.waitForTimeout(3500);await shot('watch');console.log(tag,await p.locator('.wt-now').innerText());await p.locator('[data-watch=close]').click();await p.waitForTimeout(600);console.log(tag,'back on',await p.locator('#modal h2').innerText())}
+ if(d.link){await p.locator('#modal [data-action=watch]').click();await p.waitForSelector('.wt');await p.waitForTimeout(3500);await shot('watch');console.log(tag,await p.locator('.wt-now').innerText());await p.locator('.wt-play').click({timeout:4000});await p.locator('[data-watch=close]').click();await p.waitForTimeout(600);console.log(tag,'back on',await p.locator('#modal h2').innerText())}
  console.log(tag,p.err);await b.close()})().catch(e=>{console.log(process.argv[8],String(e).slice(0,400));process.exit(1)});

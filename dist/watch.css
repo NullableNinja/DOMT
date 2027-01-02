@@ -71,3 +71,13 @@
 .wt-open{flex:1;min-width:0;display:flex;align-items:center;gap:12px;text-align:left}.wt-open i{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:#8a6f86;color:#fff}.won .wt-open i{background:#2f7f4b}.wt-open svg{width:22px;height:22px}
 .wt-open b{display:block;font:800 18px/1.15 var(--title-font)}.wt-open small,.wt-keep small{font:700 14px/1.3 var(--copy-font)}
 .wt-keep{flex:none;width:60px;display:grid;place-items:center;align-content:center;gap:2px}.wt-keep svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4}.wt-keep[aria-pressed=true] svg{fill:var(--red);stroke:var(--redd)}
+/* A small phone on its side: the buttons stand in the narrow column on the right that sideways.css leaves there. */
+@media(min-aspect-ratio:1/1) and (max-height:520px) and (max-width:735px){
+ #app .wt>.dk-tray{grid-area:1/3/5/4;display:flex;flex-direction:column;justify-content:center;gap:8px;min-width:0;align-self:stretch}
+ #app .wt .wt-line{align-items:flex-start;padding:5px 6px;font-size:13px;line-height:1.15;min-width:0}
+ #app .wt .wt-keys{grid-template-columns:1fr 1fr;gap:6px;justify-items:center}#app .wt .wt-keys .wt-play{order:-1;grid-column:1/3;width:54px;height:54px}#app .wt .wt-keys .dk-round:not(.wt-play){width:44px;height:44px}
+ #app .wt .wt-keys .wt-speed{order:4;grid-column:auto;width:100%;min-width:0;padding:0;font-size:15px}#app .wt .wt-keys .wt-next{order:5;grid-column:auto;width:100%;min-width:0;padding:0 2px;font-size:13px;line-height:1.05}#app .wt .wt-next i{display:none}
+ /* Pip's words over the whole column, what came of it and the button below them. */
+ #app .wt .wt-tip{padding:7px 7px 7px 9px;gap:4px 6px}#app .wt .wt-tip>div{grid-column:1/-1}#app .wt .wt-tip p b{font-size:14.5px;line-height:1.12}#app .wt .wt-tip .wt-tried{grid-area:2/1;font-size:12px;line-height:1.15}#app .wt .wt-tip .wt-demo{grid-area:2/2}
+ #app .wt .wt-do{gap:6px}#app .wt .wt-do button{min-height:44px;padding:4px 5px;font-size:14px;line-height:1.1}
+}
