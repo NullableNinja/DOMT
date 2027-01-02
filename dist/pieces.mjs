@@ -123,19 +123,49 @@ export function giveFocusBack(){
 // What lies over or under the piece, as classes. Asking the same with :has() made every
 // small change on the board restyle all the pieces.
 export const layers=html=>(html.includes('mat-under')?' has-under':'')+(html.includes('mat-over')?' has-over':'')+(/ obstacle blocker[^"]* mask/.test(html)?' has-mask':'');
-const drawn=new WeakMap();
-export function paintCells(board,cells,fresh=()=>false){
+// Reading back the markup of a whole board takes longer than drawing the cells that changed, so the
+// browser keeps a list of the cells that anything has touched, and only those are read.
+const drawn=new WeakMap(),watched=new WeakMap();
+function touched(board){
+ if(typeof MutationObserver!=='function')return ()=>true;
+ let w=watched.get(board);
+ const note=list=>{for(const r of list){const at=r.target.nodeType===1?r.target:r.target.parentElement,cell=at?.closest?.('.cell');if(cell)w.cells.add(cell)}};
+ if(!w){w={cells:new WeakSet(),see:null};w.see=new MutationObserver(note);w.see.observe(board,{subtree:true,childList:true,attributes:true,characterData:true});watched.set(board,w)}
+ else note(w.see.takeRecords());
+ return cell=>w.cells.has(cell);
+}
+const asWritten=src=>{const box=document.createElement('template');box.innerHTML=src;return box.content.firstElementChild.outerHTML};
+// A fall can be drawn in two frames, the cells named by `later` in the second. They start as far into their
+// drop as the others have come by then, so the whole board still moves and lands as one.
+const second=new WeakMap();
+export function paintCells(board,cells,fresh=()=>false,later=null){
+ second.get(board)?.();
  const old=drawn.get(board),all=board.children,keep=old&&old.length===cells.length&&all.length===cells.length;
  if(!keep){
-  board.innerHTML=cells.join('');
-  drawn.set(board,cells.map((src,i)=>({src,out:all[i].outerHTML,fresh:fresh(i)})));return cells.length;
+  board.innerHTML=cells.join('');touched(board);
+  drawn.set(board,cells.map((src,i)=>({src,out:null,fresh:fresh(i)})));return cells.length;
  }
  for(const el of board.querySelectorAll('.cell[tabindex="0"]'))el.tabIndex=-1;
- const due=cells.map((_,i)=>i).filter(i=>fresh(i)||old[i].fresh||old[i].src!==cells[i]||old[i].out!==all[i].outerHTML);
+ const used=touched(board),due=cells.map((_,i)=>i).filter(i=>fresh(i)||old[i].fresh||old[i].src!==cells[i]||used(all[i])&&(old[i].out??=asWritten(cells[i]))!==all[i].outerHTML);
  if(!due.length)return 0;
- const box=document.createElement('template');box.innerHTML=due.map(i=>cells[i]).join('');
- const made=[...box.content.children],was=due.map(i=>all[i]);
- due.forEach((i,k)=>{old[i]={src:cells[i],out:made[k].outerHTML,fresh:fresh(i)};was[k].replaceWith(made[k])});
+ const put=(list,late=0)=>{
+  const box=document.createElement('template');box.innerHTML=list.map(i=>cells[i]).join('');
+  const made=[...box.content.children],was=list.map(i=>all[i]);
+  list.forEach((i,k)=>{
+   const el=made[k],gone=was[k];old[i]={src:cells[i],out:null,fresh:fresh(i)};
+   if(!late){gone.replaceWith(el);return}
+   // What happened to the cell in between goes with it.
+   const held=document.activeElement===gone;
+   el.style.setProperty('--late',-late+'ms');el.tabIndex=gone.tabIndex;
+   for(const name of ['noted','inspecting'])el.classList.toggle(name,gone.classList.contains(name));
+   gone.replaceWith(el);if(held)el.focus({preventScroll:true})
+  })
+ };
+ const rest=later&&due.length>=16&&typeof requestAnimationFrame==='function'?due.filter(later):[];
+ if(rest.length<6||rest.length===due.length){put(due);return due.length}
+ const wait=new Set(rest);put(due.filter(i=>!wait.has(i)));
+ let on=true;const stop=()=>{on=false;second.delete(board)};second.set(board,stop);
+ requestAnimationFrame(a=>on&&requestAnimationFrame(b=>{if(!on)return;stop();if(all.length===cells.length)put(rest,Math.max(1,b-a))}));
  return due.length;
 }
 // Two turns in a row that stutter switch the board to its plain finish: no idle loops,

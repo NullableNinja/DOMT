@@ -112,7 +112,7 @@ import {openPages,readPages,readPage} from './pages.mjs';
 import {playWeek,weekTag,rankMoment,showRank,caseNote,caseCounter,bumpCounter,caseLine,backPage,caseNewsCard} from './caseweek-ui.mjs';
 import {bossArt,hudPose,wasHit,flinch,strike,rage,clearBoss,load as loadBoss} from './boss-art.mjs';
 import {praise,showPraise,popPoints,sweepPoints,rollScore,scoreSlip} from './points.mjs';
-import {playPowers,playFrame,comboName} from './effects.mjs';
+import {playPowers,playFrame,comboName,getReady,spotOf} from './effects.mjs';
 import {impactPlan,AFTER} from './impact.mjs';
 import {createAudio} from './audio.mjs';
 import {soundPicker,pickSound} from './sound-picker.mjs';
@@ -535,7 +535,9 @@ function sleep(ms){return new Promise(r=>setTimeout(r,save.settings.motion?ms:Ma
 // Messages wait while a result is on screen. See toasts.mjs.
 // On a board the message lies in the strip under it; anywhere else just above the buttons.
 const seatToast=()=>{const t=$('toast');seatNote(t);if(!t.classList.contains('on-desk'))clearSpot(t)};
-const toasts=createToasts({show:msg=>{$('toast').textContent=msg;seatToast();$('toast').classList.add('show')},hide:()=>$('toast').classList.remove('show'),covered:()=>busy||!$('modal').hidden});
+// It finds its place with the next picture, when the board has been laid out anyway.
+let seating=0;
+const toasts=createToasts({show:msg=>{$('toast').textContent=msg;const mine=++seating;requestAnimationFrame(()=>{if(mine!==seating)return;seatToast();$('toast').classList.add('show')})},hide:()=>{seating++;$('toast').classList.remove('show')},covered:()=>busy||!$('modal').hidden});
 const toast=msg=>toasts.toast(msg);keepSeated($('toast'));
 // The full boss figure where its art is ready, otherwise the staff portrait.
 const bossName=id=>id===24?'Redline':COMP[id]?.name||'';
@@ -1385,6 +1387,8 @@ function renderBoard(s,frame=null){
  let falling=new Map((frame?.falling||[]).map(x=>[x.i,x])),made=frame?.created||[],opened=new Set((frame?.events||[]).filter(e=>e.type==='unfold').flatMap(e=>e.indices)),affected=new Set((frame?.events||[]).flatMap(e=>e.indices));
  const arrow=(a,b)=>{let d=b-a;return d===1?'→':d===-1?'←':d>0?'↓':'↑'};
  const spot=place.within(s),moved=i=>falling.has(i)||made.includes(i)||opened.has(i)||affected.has(i);
+ // Nothing but a straight fall may take two frames: effects look for the cells they belong to at once.
+ const halves=frame?.kind==='fall'&&!frame.events?.length&&bossMotion()&&!frame.falling?.some(x=>x.dc);
  paintCells(board,s.mask.map((ok,i)=>{
   let t=s.tiles[i],o=s.obstacles[i],solid=isSolid(s,i),f=falling.get(i),closed=!ok&&s.fold&&!s.fold.opened&&s.fold.cells.includes(i);
   let seam=(s.seams||[]).filter(e=>e.hp>0&&e.a===i),portal=(s.portals||[]).map((p,k)=>p.from===i?{kind:'in',k}:p.to===i?{kind:'out',k}:null).find(Boolean),ci=(s.current||[]).indexOf(i),flow=ci>=0,exit=(s.exits||[]).includes(i),restored=s.patches?.[i];
@@ -1404,13 +1408,14 @@ function renderBoard(s,frame=null){
   let marks=(portal?'<span class="portal-label '+portal.kind+'">'+(portal.kind==='in'?'↪':'↳')+(portal.k+1)+'</span>':'')+(flow?'<span class="flow-arrow">'+arrow(i,s.current[(ci+1)%s.current.length])+'</span>':'')+(exit?'<span class="exit-mark">✉↓</span>':'')+seam.map(e=>'<span class="seam-mark '+(e.b-i===1?'seam-right':'seam-bottom')+'"></span>').join('');
   const ob=obstacleMarkup(s,i,o,solid);cls+=layers(ob)+(portal||flow||exit?' has-mark':'');
   return '<button class="'+cls+'" data-i="'+i+'" tabindex="-1" '+(!ok?'disabled':'aria-label="'+label+', '+spot(i)+'"'+(selected===i?' aria-pressed="true"':''))+(o?' title="'+OBSTACLES[o.type].rule+'"':'')+'>'+(closed?'<span class="paper-flap">⌑</span>':'')+piece+ob+marks+(value?'<span class="coin-on-board '+(value===3?'triple':'')+'">'+coin+(value===3?'<b>3</b>':'')+'</span>':'')+conceptMarks(s,i)+'</button>';
- }),moved);
+ }),moved,halves?i=>i%s.n>=s.n/2:null);
  paintFold($('boardShell'),board,s,planning?foldKind:null,selected);
  setCursor(board,s,oldFocus);
  if(oldFocus!=null)board.children[+oldFocus]?.focus({preventScroll:true});
  onBoard={state:s,frame,at:performance.now()};
- if(down?.early)for(const i of stirredBy(frame,s.tiles.length))down.stirred.add(i);
+ stir(s,frame);
 }
+function stir(s,frame){if(down?.early)for(const i of stirredBy(frame,s.tiles.length))down.stirred.add(i)}
 // One swipe made while a move still plays waits for its turn, the latest one. It is noted only if
 // nothing will touch its two pieces any more and it will be a real move. See aheadFits.
 function noteSwipe(a,b,was){
@@ -1428,7 +1433,7 @@ function takeAhead(s){
 }
 function updateBoost(){drawKit($('mobileboost'),deskTools(),busy);document.body.classList.toggle('aiming',booster==='skill')}
 function bindBoard(){let board=$('board');if(!board)return;
- board.addEventListener('pointerdown',e=>{let cell=e.target.closest('.cell');if(e.isPrimary===false||e.button!==0||down||!cell||cell.disabled||state().status!=='playing')return;down={i:Number(cell.dataset.i),x:e.clientX,y:e.clientY,id:e.pointerId,tile:cell.offsetWidth,early:busy,saw:onBoard?.state,stirred:new Set(busy&&onBoard&&performance.now()-onBoard.at<140?stirredBy(onBoard.frame,state().tiles.length):[])};let held=down;
+ board.addEventListener('pointerdown',e=>{let cell=e.target.closest('.cell');if(e.isPrimary===false||e.button!==0||down||!cell||cell.disabled||state().status!=='playing')return;if(!busy)getReady(board,$('boardShell'));down={i:Number(cell.dataset.i),x:e.clientX,y:e.clientY,id:e.pointerId,tile:cell.offsetWidth,early:busy,saw:onBoard?.state,stirred:new Set(busy&&onBoard&&performance.now()-onBoard.at<140?stirredBy(onBoard.frame,state().tiles.length):[])};let held=down;
  down.clock=setTimeout(()=>{if(held!==down||busy||!$('modal').hidden||!board.isConnected)return;held.inspect=true;buzz(25);board.children[held.i]?.classList.add('inspecting');inspect(held.i)},450);
  try{board.setPointerCapture(e.pointerId)}catch{};e.preventDefault()});
  board.addEventListener('contextmenu',e=>e.preventDefault());
@@ -1605,29 +1610,43 @@ async function attempt(a,b,tool=null){
  const weekFiled=next.weekEvent&&next.status!=='playing'&&fileWeek(save,next);
  persist();
  running.open&&=next.status==='playing';
- let before=s;const endPace=paceTurn(),stamps=[...stampsFor(s,res.frames,next),...fallOf(s,res.frames,next)];
+ // What only idles on the board holds its pose until the move is over.
+ $('board')?.classList.add('at-work');
+ let before=s;const plans=new Map(),endPace=paceTurn(),stamps=[...stampsFor(s,res.frames,next),...fallOf(s,res.frames,next)];
  try{
   for(let frame of res.frames){
    let prior=before;before=frame.state;const done=stamps.find(x=>res.frames[x.frame]===frame);
    let hits=null;const show=()=>playFrame(frame,$('board'),$('boardShell'),gem,bossMotion(),prior,hits);
    if(frame.kind==='book'){if(book==='book')await foldMotion(a,b);else{sound('turn');await playFold(book,frame,$('board'),$('boardShell'),gem,bossMotion());sound('unfold')}renderBoard(frame.state);continue}
    if(frame.kind==='skill'){comboText(frame.skill==='pause'?'Clock stopped!':'Two for you!');sound('goal');buzz([14,30,20]);renderBoard(frame.state,frame);renderHUD(frame.state);await sleep(bossMotion()?560:60);continue}
-   if(frame.kind==='swap'){sound('swap');await animateSwap(a,b);renderBoard(frame.state);continue}
+   if(frame.kind==='swap'){
+    sound('swap');const over=animateSwap(a,b),next=res.frames[res.frames.indexOf(frame)+1];
+    // The pieces are on their way, and there is time to work out the blast that follows.
+    if(next?.powerFX?.length){await sleep(50);plans.set(next,impactPlan(next,frame.state.n))}
+    await over;renderBoard(frame.state);continue
+   }
    if(frame.kind==='clear'){
     if(frame.encore){if(trial||isOpen(save,'streak'))comboText('Super Confetti!');sound('unfold');await sleep(240)}
     if(frame.powerFX?.length){
      if(frame.powerFX.some(e=>e.combined)){comboText(comboName(frame.powerFX),' pw-banner');pal('power');$('boardShell')?.classList.add('combo-board')}
-     buzz(frame.powerFX.some(p=>p.combined)?[35,25,70]:30);const plan=impactPlan(frame,prior.n);music.powers(frame.powerFX,bossMotion(),plan);
+     buzz(frame.powerFX.some(p=>p.combined)?[35,25,70]:30);const plan=plans.get(frame)||impactPlan(frame,prior.n);music.powers(frame.powerFX,bossMotion(),plan);
      // Back at the first hit. Each piece bursts at its own, and the board falls after the last.
      sweepPoints($('boardShell'));{const going=playPowers(frame.powerFX,$('board'),$('boardShell'),gem,bossMotion(),plan);react.blast(frame,prior,plan);hits=frame.hits=await going}
     }
-    if(frame.coinValue)flyCoins(frame);
-    if(frame.purse)fillPurse(frame);if(frame.itemCount)fillItems(frame);if(frame.gilded&&benefitNote&&keepGold(frame,prior,benefitNote))goldSaid=true;
+    // What flies to the counters waits for its own piece to burst, so it is prepared after the burst has been drawn.
+    const soon=(ms,go)=>hits?setTimeout(()=>$('board')&&go(),ms):go();
+    if(frame.coinValue)soon(16,()=>flyCoins(frame));
+    if(frame.purse)soon(16,()=>fillPurse(frame));if(frame.itemCount)soon(33,()=>fillItems(frame));if(frame.gilded&&benefitNote&&keepGold(frame,prior,benefitNote))goldSaid=true;
     show();if(frame.indices.length)sound('match',frame.chain);
     if(frame.removedObstacles?.length)sound('break');if(frame.chain>1&&!frame.encore){music.intensify(frame.chain);combo(frame.chain);if(frame.chain>2)pal('chain',frame.chain)}react.wave(frame);
     if(hits)await sleep(hits.wait());
-    popPoints(frame,prior,$('boardShell'),bossMotion());
-    await sleep(hits?AFTER:200);$('boardShell')?.classList.remove('combo-board');renderHUD(frame.state);renderBoard(frame.state,frame);if(done)await goalDone(done);showTerrainEvents(frame.events);
+    popPoints(frame,prior,$('boardShell'),bossMotion(),spotOf($('board'),$('boardShell')));
+    // The counters a moment before the board, not both in one frame.
+    const beat=hits?20:0;
+    await sleep((hits?AFTER:200)-beat);$('boardShell')?.classList.remove('combo-board');renderHUD(frame.state);if(beat)await sleep(beat);
+    // When the pieces above fall at once, the board with the holes would never be seen.
+    const straight=!done&&!frame.events?.length&&!wasHit(prior,frame.state)&&res.frames[res.frames.indexOf(frame)+1]?.kind==='fall';
+    if(straight)stir(frame.state,frame);else renderBoard(frame.state,frame);if(done)await goalDone(done);showTerrainEvents(frame.events);
     if(wasHit(prior,frame.state))flinch(frame.state,bossMotion());
     if(frame.events?.some(e=>e.type==='unfold'))await sleep(480);continue
    }
@@ -1656,6 +1675,7 @@ async function attempt(a,b,tool=null){
   if(next.status!=='playing')pal(next.status==='won'?'win':'lose');else if(next.moves===3&&s.moves>3)pal('tight');
   if(close&&bossMotion()){comboText(close);await sleep(750);if($('overlay'))$('overlay').innerHTML=''}
   if(show)try{await playSpare(show,before)}catch(e){console.error(e)}
+  $('board')?.classList.remove('at-work');
   renderHUD(show?show.state:next);renderBoard(show?show.state:next);announceGoals(s,next,res.frames,stamps.length>0);
   if(next.status!=='playing')toasts.hold();
   else if(next.moves<=5)loadBoss(next.partner||0,'portrait');

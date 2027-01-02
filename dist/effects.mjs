@@ -38,6 +38,20 @@ function line(ctx,a,b,color,width=2){
   ctx.strokeStyle=color;ctx.lineWidth=width;
   ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
 }
+// Where the spaces of a board are, measured once. The pieces in them change with every wave, the spaces
+// do not, until the board gets another size. The browser says when that happens.
+const places=new WeakMap();
+const ground=(board,shell)=>{
+  const key=board.childElementCount+' '+shell.style?.cssText,old=places.get(shell);
+  return old&&old.board===board&&old.key===key?old:null;
+};
+function remember(board,shell,found){
+  if(typeof ResizeObserver!=='function')return;
+  places.get(shell)?.watch.disconnect();
+  let first=true;
+  const watch=new ResizeObserver(()=>{if(first)first=false;else{places.delete(shell);watch.disconnect()}});
+  watch.observe(shell);places.set(shell,{...found,board,key:board.childElementCount+' '+shell.style?.cssText,watch});
+}
 // One canvas for everything that is drawn over a board at a time. A power and the pieces it bursts
 // overlap, and every canvas is handed to the screen in full for every frame it changes.
 const sheets=new WeakMap();
@@ -74,30 +88,56 @@ function paperFor(shell,layer,w,h){
   sheets.set(shell,sheet);
   return sheet;
 }
+// A finger on the board: a good moment to measure, because nothing has changed yet. A blast right
+// after the swap would have to lay out the new board first.
+export function getReady(board,shell){
+  if(typeof ResizeObserver!=='function'||!board||!shell||ground(board,shell))return;
+  const rect=shell.getBoundingClientRect(),head=document.getElementById('hud')?.getBoundingClientRect(),top=Math.max(0,rect.top-(head?.top??rect.top));
+  const from={left:rect.left,top:rect.top-top},cells=new Map();
+  for(const el of board.children){const b=el.getBoundingClientRect();cells.set(+el.dataset.i,{x:b.left+b.width/2-from.left,y:b.top+b.height/2-from.top,size:b.width})}
+  remember(board,shell,{rect,top,cells});
+}
+// Where space i is, counted from the corner of the board. Null while that is not known.
+export const spotOf=(board,shell)=>{const g=board&&shell&&ground(board,shell);return g&&(i=>{const c=g.cells.get(i);return c?.size?{x:c.x,y:c.y-g.top,size:c.size,w:g.rect.width,h:g.rect.height}:null})};
+// A move that begins exactly as the piece already lies there.
+const atRest=({transform:t='none',opacity:o=1})=>o===1&&/^(none|scale\(1\) rotate\(0deg\)|rotate\(0deg\)|translateX\(0\))$/.test(t);
+// Nine rockets are one drawing. It is read once and copied after that.
+const patterns=new Map();
+function cutOut(markup){
+  let t=patterns.get(markup);
+  if(!t){if(patterns.size>60)patterns.clear();t=document.createElement('template');t.innerHTML=markup;if(!t.content)return null;patterns.set(markup,t)}
+  return t.content.cloneNode(true);
+}
 // All measurements happen once. Flights remain aligned if the document scrolls.
 function stage(board,shell,gem){
   const hud=document.getElementById('hud');
-  const rect=shell.getBoundingClientRect(),head=hud?.getBoundingClientRect();
-  const top=Math.max(0,rect.top-(head?.top??rect.top));
+  const known=ground(board,shell);
+  const rect=known?.rect||shell.getBoundingClientRect(),head=known?null:hud?.getBoundingClientRect();
+  const top=known?.top??Math.max(0,rect.top-(head?.top??rect.top));
   // Everything is measured before anything is added. The other way round, the browser has to lay out
   // the whole board on the spot, and that was the longest freeze of a blast.
   const r={left:rect.left,top:rect.top-top},w=rect.width,h=rect.height+top;
   const coords=el=>{
     if(!el)return null;
     const b=el.getBoundingClientRect();
-    return {x:b.left+b.width/2-r.left,y:b.top+b.height/2-r.top,size:b.width,el};
+    return {x:b.left+b.width/2-from.left,y:b.top+b.height/2-from.top,size:b.width,el};
   };
-  const cells=new Map(Array.from(board.querySelectorAll('.cell[data-i]'),el=>[+el.dataset.i,coords(el)]));
+  let from=r;
+  const cells=known?new Map():new Map(Array.from(board.querySelectorAll('.cell[data-i]'),el=>[+el.dataset.i,coords(el)]));
+  if(known)for(const [i,c] of known.cells)cells.set(i,{...c,el:board.children[i]});
+  else remember(board,shell,{rect,top,cells:new Map([...cells].map(([i,{x,y,size}])=>[i,{x,y,size}]))});
   // Corner cells may be cropped away, and a board may be taller than it is wide.
   const spaces=cells.size,point=i=>cells.get(i),size=[...cells.values()].find(c=>c.size)?.size||w/8;
   const top0=h-rect.height,center={x:w/2,y:h-rect.height/2};
-  const goals=Array.from(hud?.querySelectorAll('.goals .goal')||[],el=>({...coords(el.querySelector('.goalicon')||el),kind:el.dataset.goalKind}));
-  const boss=coords(hud?.querySelector('.boss-hud :is(.creature,.employee,.staff-art)')||hud?.querySelector('.boss-hud'));
+  // The goal card is drawn again all the time, so it is measured when something flies there, and only then.
+  const late=find=>{let got;return ()=>{if(got===undefined){if(known){const now=shell.getBoundingClientRect();from={left:now.left,top:now.top-top}}got=find()??null}return got}};
+  const goals=late(()=>Array.from(hud?.querySelectorAll('.goals .goal')||[],el=>({...coords(el.querySelector('.goalicon')||el),kind:el.dataset.goalKind})));
+  const boss=late(()=>coords(hud?.querySelector('.boss-hud :is(.creature,.employee,.staff-art)')||hud?.querySelector('.boss-hud')));
   const layer=document.createElement('div');
   layer.className='pf-stage';layer.setAttribute('aria-hidden','true');
   layer.style.top=-top+'px';shell.appendChild(layer);
   let end=0,count=0,bits=0;
-  const jobs=[],animations=[],flying=new Set();
+  const jobs=[],moves=[],animations=[],flying=new Set();
   // `rate` runs the whole stage faster. `shift` starts everything that follows later.
   const time={rate:1,shift:0};
   const until=at=>{end=Math.max(end,at)};
@@ -111,19 +151,20 @@ function stage(board,shell,gem){
     if(!el?.animate)return;
     duration*=time.rate;delay=delay*time.rate+time.shift;
     el.closest?.('.cell')?.setAttribute('data-fx','');
-    const anim=el.animate(frames,{duration,delay,easing,fill:flying.has(el)?'forwards':'both'});
-    animations.push(anim);end=Math.max(end,duration+delay);
+    // Started together in run(). Between two additions to the page, every start makes the browser
+    // work out the styles again.
+    moves.push([el,frames,{duration,delay,easing,fill:flying.has(el)?'forwards':'both'}]);end=Math.max(end,duration+delay);
   }
   function sticker(p,width,markup,extra=''){
     if(!p||count>=18)return null;
     const el=document.createElement('span');count++;
     el.className='pf-fly '+extra;
     Object.assign(el.style,{left:p.x-width/2+'px',top:p.y-width/2+'px',width:width+'px',height:width+'px'});
-    if(typeof markup==='string')el.innerHTML=markup;
+    if(typeof markup==='string'){const made=cutOut(markup);if(made)el.appendChild(made);else el.innerHTML=markup}
     else if(markup)el.appendChild(markup.cloneNode(true));
     // Nothing that flies shows before its turn.
     el.style.opacity=0;flying.add(el);
-    layer.appendChild(el);return el;
+    return el;
   }
   function scatter(p,n,radius,at=0,palette=paper,duration=430){
     if(!p)return;
@@ -182,15 +223,32 @@ function stage(board,shell,gem){
     const act={start,jobs,layer,dispose,end:start+end};
     function step(now){
       if(now>=act.end||!layer.isConnected||document.hidden){dispose();return}
+      enter(now-start);
       // Whoever comes first in a frame draws for all.
       sheet?.draw(now);
       raf=requestAnimationFrame(step);
     }
     sheet?.join(act);
+    // What flies is added just before its turn. A blast that lasts half a second would otherwise lay out
+    // all its rockets and poppers in the very first frame. A piece that lies still until it is hit can
+    // wait as well.
+    const turns=new Map();
+    for(const [el,frames,options] of moves){
+      const flies=flying.has(el);
+      if(flies||atRest(frames[0])){const t=turns.get(el)||{el,flies,at:Infinity,moves:[]};t.at=Math.min(t.at,options.delay-(flies?70:24));t.moves.push([frames,options]);turns.set(el,t)}
+      else animations.push(el.animate(frames,options));
+    }
+    for(const el of flying)if(!turns.has(el))layer.appendChild(el);
+    let waiting=[...turns.values()].sort((a,b)=>a.at-b.at);
+    function enter(time){
+      let n=0;while(n<waiting.length&&waiting[n].at<=time){if(waiting[n].flies)layer.appendChild(waiting[n].el);n++}
+      for(const {el,moves} of waiting.splice(0,n))if(el.isConnected!==false)for(const [frames,options] of moves)animations.push(el.animate(frames,{...options,delay:options.delay-time}));
+    }
+    enter(0);
     timer=setTimeout(dispose,end+100);
     raf=requestAnimationFrame(step);
   }
-  return {layer,w,h,top:top0,size,center,goals,boss,point,draw,tween,sticker,scatter,ring,run,gem,spaces,time,until,wait:()=>0};
+  return {layer,w,h,top:top0,size,center,get goals(){return goals()},get boss(){return boss()},point,draw,tween,sticker,scatter,ring,run,gem,spaces,time,until,wait:()=>0};
 }
 
 // A stitched ribbon follows the same quadratic curve as the flying paper.

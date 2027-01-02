@@ -12,17 +12,19 @@ function sweep(el){
 export function sweepPoints(shell,overlay=null){
  for(const el of [...shell?.querySelectorAll('.pts')||[],...overlay?.children||[]])sweep(el);
 }
-export function popPoints(frame,before,shell,on=true){
+export function popPoints(frame,before,shell,on=true,spot=null){
  const n=gained(frame,before);if(!on||!n||!shell||!frame.indices?.length)return n;
- const box=shell.getBoundingClientRect();let x=0,y=0,k=0;
+ const box=spot?{left:0,top:0}:shell.getBoundingClientRect();let x=0,y=0,k=0;
  for(const i of frame.indices){
+  if(spot){const c=spot(i);if(c){x+=c.x;y+=c.y;k++;box.width=c.w;box.height=c.h}continue}
   const r=shell.querySelector('[data-i="'+i+'"]')?.getBoundingClientRect();
   if(r?.width){x+=r.left+r.width/2;y+=r.top+r.height/2;k++}
  }
  if(!k)return n;
  x=x/k-box.left;y=y/k-box.top;
  // A power that was just folded stays in sight: the slip sits above it, or below it at the top.
- const made=(frame.created||[]).filter(i=>frame.state.tiles?.[i]?.p).map(i=>shell.querySelector('[data-i="'+i+'"]')?.getBoundingClientRect()).filter(r=>r?.width)
+ const folded=(frame.created||[]).filter(i=>frame.state.tiles?.[i]?.p);
+ const made=spot?folded.map(spot).filter(Boolean).map(c=>({x:c.x,y:c.y,w:c.size})):folded.map(i=>shell.querySelector('[data-i="'+i+'"]')?.getBoundingClientRect()).filter(r=>r?.width)
   .map(r=>({x:r.left+r.width/2-box.left,y:r.top+r.height/2-box.top,w:r.width}));
  const over=(a,b,r,tall)=>Math.abs(a-r.x)<r.w/2+38&&Math.abs(b-r.y)<r.w*tall;
  for(const r of made)if(over(x,y,r,.9))y=r.y<r.w*1.5?r.y+r.w*1.1:r.y-r.w*.95;

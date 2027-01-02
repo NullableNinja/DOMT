@@ -66,7 +66,7 @@
 .rr-brief .rr-tip{background:#edce95a8;border-radius:9px;padding:9px;text-align:left}
 .rr-rule{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .rr-rule div{display:grid;place-items:center;color:#fff7d6;background:linear-gradient(130deg,#226b67,#184c45);border-radius:12px;box-shadow:inset 0 -3px #23152a4a;padding:7px 5px}
-.rr-rule div+div{background:linear-gradient(130deg,#b83536,#8a1f36)}
+.rr-rule div:last-child{background:linear-gradient(130deg,#b83536,#8a1f36)}
 .rr-rule strong{color:inherit;font:950 26px/1.2 var(--title-font);font-variant-numeric:tabular-nums}
 .rr-rule span{font:850 11px/1.25 system-ui;text-transform:uppercase;letter-spacing:.65px}
 .rr-trace{display:block;margin:13px auto 4px;width:100%;max-height:82px}
@@ -80,9 +80,9 @@
 .rr-counter i{flex:1;height:13px;display:block;position:relative;background:#190f23;border:1px solid #987267;border-radius:6px}
 .rr-counter i:after{content:'';position:absolute;right:1px;top:-2px;width:5px;height:14px;background:repeating-conic-gradient(#fff5cb 0 25%,#30142b 25% 50%) 0 0 / 5px 5px}
 .rr-counter em{display:block;height:100%;border-radius:4px;background:linear-gradient(175deg,#a1fad7,#37ad9b 60%,#218c81);box-shadow:inset 0 1px #ffffff7a}
-.rr-counter div+div em{background:linear-gradient(175deg,#ffad70,#ed5544 60%,#af2838)}
+.rr-counter div:last-child em{background:linear-gradient(175deg,#ffad70,#ed5544 60%,#af2838)}
 .rr-counter strong{font-variant-numeric:tabular-nums;flex:0 0 3.5em;text-align:right;color:#89edd7}
-.rr-counter div+div strong{color:#ff9a7e}
+.rr-counter div:last-child strong{color:#ff9a7e}
 @media(min-width:660px){
  .rr-poster{display:grid;grid-template-columns:1fr 1.1fr;align-items:stretch}
  .rr-face.rr-duel{height:auto;min-height:200px}

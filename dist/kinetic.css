@@ -40,6 +40,11 @@
 @keyframes pf-twist { 33% { transform:rotate(-9deg) } 66% { transform:rotate(9deg) } }
 @keyframes pf-press { 0%,60%,90%,100% { transform:none } 70% { transform:scaleY(.73) } }
 @keyframes pf-fan { 32% { transform:scaleX(.68) } 66% { transform:scaleX(1) } }
+/* While a move plays out, flames, wings and fidgeting crates hold their pose and then go on from there.
+   Every running animation costs work in every frame, also those nobody looks at during a blast.
+   Named one by one: a star here would have the browser look at every shape on the board again. */
+.board.at-work :is(.machine,.twinkle,.burn,.wing,.snap,.fizz,.spinball,.tail,.handle,.flap,.pleats,.seal,.ooze,.drip,.bead,.glint,.soap,.fireline,.inkflow,.shreds,.printout,.censor,.signoff,.tile-art,.cargo-art,.solid-obstacle),
+.board.at-work .solid-obstacle::before {animation-play-state:paused!important}
 /* Obstacles are anchored to square corners. Use cutout windows so the tile
    underneath stays playable. Mirrored, hint and cursor outlines stay free. */
 .board .cell.solid-cell {

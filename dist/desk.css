@@ -258,7 +258,7 @@ body[data-page=play] #main{padding:0;margin:0;max-width:none;width:100%}
 .dk-folder .dk-loot{justify-content:center}.dk-folder .dk-loot span{background:#ffe5b5}
 .dk-extras{display:flex;align-items:center;justify-content:center;gap:22px;margin:4px 0 6px}
 #modal .dk-ticket{display:flex;align-items:center;gap:12px;min-height:84px;width:auto;margin:0;padding:8px 16px;border:0;border-radius:6px;background:radial-gradient(circle at 0 50%,#0000 10px,var(--sun) 11px) left/51% 100% no-repeat,radial-gradient(circle at 100% 50%,#0000 10px,var(--sun) 11px) right/51% 100% no-repeat;color:var(--dye);filter:drop-shadow(0 4px 0 var(--sund));transform:rotate(-3deg);text-align:left;font-size:15px;font-weight:800}
-.dk-ticket b{display:block;font:800 27px/1 var(--title-font)}.dk-ticket span+span{padding-left:12px;border-left:2.5px dashed #8f4f12;text-align:center}
+.dk-ticket b{display:block;font:800 27px/1 var(--title-font)}.dk-ticket span:last-child{padding-left:12px;border-left:2.5px dashed #8f4f12;text-align:center}
 #modal .dk-post{position:relative;width:86px;margin:0;padding:0;border:0;background:none;color:var(--dye);transform:rotate(6deg);font-size:14px;font-weight:800;line-height:1.1}.dk-post .postage{display:block;width:76px;margin:0 auto 4px}
 #modal .dk-link{width:auto;min-height:44px;margin:0;padding:4px 20px;border:0;background:none;box-shadow:none;color:var(--dye);font-size:16px;font-weight:800;text-decoration:underline;text-underline-offset:3px}
 /* A column, not a grid: a sticky button cannot leave its own grid row. */
