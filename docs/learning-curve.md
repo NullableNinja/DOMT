@@ -85,7 +85,7 @@ Levels up to 1,000 follow this plan. The numbers below for 301–1,000 still bel
 
 ## How it plays
 
-These numbers come from 258,576 simulated plays, 200 on each level. The player sees the board, makes some mistakes and starts with Pip’s two extra moves. It never uses tools, folds or staff skills, so real players have a little more help. `docs/learning-curve.csv` has every level.
+These numbers come from 258,676 simulated plays, 200 on each level. The player sees the board, makes some mistakes and starts with Pip’s two extra moves. It never uses tools, folds or staff skills, so real players have a little more help. `docs/learning-curve.csv` has every level.
 
 | Levels | Count | Wins | Lowest | Moves left | Share of budget | Wins with 3 or fewer left | Seconds |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -102,7 +102,7 @@ These numbers come from 258,576 simulated plays, 200 on each level. The player s
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Guided lessons | 5 | 97% | 96% | 4.2 | 29% | 38% | 42 |
 | First appearance | 42 | 92% | 87% | 5.1 | 29% | 32% | 57 |
-| Practice | 123 | 92% | 85% | 5.3 | 28% | 31% | 60 |
+| Practice | 123 | 92% | 85% | 5.3 | 28% | 31% | 59 |
 | Openers | 99 | 92% | 85% | 6.0 | 27% | 26% | 68 |
 | Breathers | 82 | 92% | 86% | 4.9 | 27% | 34% | 60 |
 | Normal | 413 | 82% | 67% | 4.7 | 21% | 39% | 78 |

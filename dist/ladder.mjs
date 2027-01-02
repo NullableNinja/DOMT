@@ -16,6 +16,9 @@ function setStreak(s,n,caught){
  if(caught)(s.rewards??={}).caught=caught;else delete s.rewards?.caught;
 }
 export const straightWins=s=>s.streak-(s.rewards?.caught||0);
+// The best run of wins so far. Saves from before it was kept begin with the run they are on.
+export const longestStreak=s=>Math.max(s.longest||0,s.streak||0);
+export const keepLongest=s=>{const n=longestStreak(s);if(n)s.longest=n};
 // A lost board keeps what it cost, so paying to go on or a Streak saver can give all of it back.
 export function dropStep(s,b){
  if(!s.streak)return;
@@ -24,7 +27,7 @@ export function dropStep(s,b){
 }
 export function restoreStreak(s,b){
  if(!b.lostStreak)return;
- if(b.lostStreak>s.streak)setStreak(s,b.lostStreak,b.lostCaught);
+ if(b.lostStreak>s.streak){setStreak(s,b.lostStreak,b.lostCaught);keepLongest(s)}
  if(s.streak>=10&&isOpen(s,'streak'))b.superConfetti=true;
  delete b.lostStreak;delete b.lostCaught;
 }
@@ -33,7 +36,7 @@ export function restoreStreak(s,b){
 // and without drawing a random number. Never a guided swap, a marked tile, a parcel, gold paper
 // or anything under an obstacle. Kept apart, so a ready-made pair is never part of the deal.
 export function placePowers(b,powers){
- const free=b.tiles.flatMap((t,i)=>t&&t.c>=0&&!t.p&&!t.cargo&&!t.gilded&&!t.coin&&!b.obstacles[i]&&![b.opening?.a,b.opening?.b].includes(i)&&!b.reserved?.includes(i)&&!b.concept?.spots?.includes(i)?[i]:[]);
+ const free=b.tiles.flatMap((t,i)=>t&&t.c>=0&&!t.p&&!t.cargo&&!t.red&&!t.gilded&&!t.coin&&!b.obstacles[i]&&![b.opening?.a,b.opening?.b].includes(i)&&!b.reserved?.includes(i)&&!b.concept?.spots?.includes(i)?[i]:[]);
  const xy=i=>[i%b.n,Math.floor(i/b.n)],mid=(b.n-1)/2;
  // Linked clips open when one move clears both, so a power dealt beside them would be the whole level.
  const clips=b.concept?.id==='clips'?b.concept.spots.map(i=>xy(i)[1]):[];

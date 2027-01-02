@@ -14,7 +14,7 @@ import {readSave,encodeSave} from './dist/transfer.mjs';
 import {theaterSample} from './dist/overtime.mjs';
 import {aimOf} from './tune-levels.mjs';
 import {benefitsScenes} from './dist/benefits-story.mjs';
-assert.ok([3000,4000,5000].includes(CAMPAIGN_LENGTH));
+assert.ok([3000,4000,5000,6000].includes(CAMPAIGN_LENGTH));
 assert.equal(SHAPES.length,CAMPAIGN_LENGTH/50+80);
 assert.equal(new Set(benefitsScenes.map(s=>s.line)).size,100);
 assert.equal(new Set(benefitsScenes.map(s=>s.remark)).size,100);

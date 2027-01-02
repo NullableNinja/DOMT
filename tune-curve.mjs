@@ -1,6 +1,9 @@
 // node tune-curve.mjs [first] [last]     tune levels 1–1,000 and write dist/curriculum-budgets.mjs
 // node tune-curve.mjs retune 12 40 373   deal those levels again with fresh players
 // node tune-curve.mjs refit [levels]     keep each deal and fit only its moves, with fresh players
+// Refills are fixed for a deal, so a deal can win by luck that a free power spoils (power-test.mjs). Past
+// level 300 every deal is also played with the Rocket of a streak, and the best ones with a Popper and with
+// Confetti. What a power costs counts against the deal, and nobody without one may win less than FLOOR.
 // Progress lives in TUNE_DIR, one line per level, so a stopped run can continue.
 import {Worker,isMainThread,parentPort,workerData} from 'node:worker_threads';
 import {appendFileSync,existsSync,mkdirSync,readFileSync,writeFileSync} from 'node:fs';
@@ -13,8 +16,9 @@ import {resize,practice,introductions,LAST} from './dist/curriculum.mjs';
 import {budgets} from './dist/curriculum-budgets.mjs';
 import {orderFor,trackOrder} from './dist/orders.mjs';
 import {policy,actionTime} from './play-policy.mjs';
+import {placePowers} from './dist/ladder.mjs';
 
-const PIP=2,CAP=46,SPARE=1,debuts=Object.fromEntries(introductions);
+const PIP=2,CAP=46,SPARE=1,GIFTS=300,FLOOR=.58,debuts=Object.fromEntries(introductions);
 // What a level should feel like: win rate, most moves left in a typical win (as a
 // share of the budget), and the budget to build it around.
 export function target(level,kind){
@@ -33,7 +37,7 @@ export function target(level,kind){
  if(easy)return {low:.90,high:.95,aim:.925,left:.30,moves:[15,25]};
  // Fewer new rules means fewer gentle lessons, so the boards between them are a little kinder early on.
  const plan=level<=100?{peak:[.68,.78,.14],boss:[.75,.85,.17],build:[.84,.92,.24]}:
-  {peak:[.65,.75,.12],hard:[.55,.65,.10],boss:[.72,.82,.15],build:level<=300?[.80,.89,.21]:[.78,.88,.20]};
+  {peak:[.65,.75,.12],hard:level<=300?[.55,.65,.10]:[.58,.68,.11],boss:[.72,.82,.15],build:level<=300?[.80,.89,.21]:[.78,.88,.20]};
  const [low,high,left]=plan[kind]||plan.build;
  return {low,high,aim:(low+high)/2,left,moves:level<=100?[17,26]:[18,30]};
 }
@@ -96,12 +100,24 @@ function tune(level,runs,stream,tries,fixed){
   if(need===Infinity){if(guided)break;continue}
   looks++;
   const games=[],extend=n=>{while(games.length<n)games.push(play(board,seedOf(games.length)))};
+  const gifts={},gifted=(power,n)=>{
+   if(!gifts[power]){const s=copy(board);gifts[power]={s:placePowers(s,[power])&&s,games:[]}}
+   const {s,games}=gifts[power];if(s)while(games.length<n)games.push(play(s,seedOf(games.length)));
+   return s?games:null;
+  };
+  // Points a power costs at this budget, against the same players without it. All three weigh as in power-test.mjs.
+  const costOf=(pick,powers)=>{
+   const plain=100*at(games,pick.moves).win,costs=powers.map(p=>gifted(p,p==='row'?games.length:Math.ceil(games.length/2))).filter(Boolean).map(g=>plain-100*at(g,pick.moves).win);
+   return costs.length?Math.max(costs[0],costs.reduce((a,b)=>a+b,0)/costs.length):0;
+  };
+  const weigh=(pick,powers)=>{const cost=costOf(pick,powers);return {...pick,cost,miss:pick.miss+Math.max(0,cost-2)*.5+Math.max(0,cost-7)*2}};
   const choose=()=>{
    let pick=null;
    for(let moves=Math.max(8,need+SPARE+PIP);moves<=CAP-2;moves++){
     const now=at(games,moves);
     const miss=Math.max(0,aim.low+.01-now.win,now.win-aim.high+.01)*100+Math.abs(now.win-aim.aim)*10+Math.max(0,now.left-aim.left)*60
-     +(level>20?Math.max(0,8.5-now.used)*2.5:0)+Math.max(0,(level<=10?12:13)-moves)*.8+Math.max(0,now.time-115)*.3+(level>10?Math.max(0,.37-now.close)*(level>40?8:24)+Math.max(0,now.early-.04)*40:0);
+     +(level>20?Math.max(0,8.5-now.used)*2.5:0)+Math.max(0,(level<=10?12:13)-moves)*.8+Math.max(0,now.time-115)*.3+(level>10?Math.max(0,.37-now.close)*(level>40?8:24)+Math.max(0,now.early-.04)*40:0)
+     +(level>GIFTS?Math.max(0,FLOOR-now.win)*300:0);
     if(!pick||miss<pick.miss)pick={moves,miss,...now};
     if(now.win>aim.high+.06)break;
    }
@@ -110,7 +126,11 @@ function tune(level,runs,stream,tries,fixed){
   extend(fixed?runs:runs/5);
   let pick=choose();
   if(pick.miss<(best?Math.min(best.miss+2,9):9)){extend(runs/2);pick=choose();if(pick.miss<(best?.miss??9)){extend(runs);pick=choose()}}
-  if(!best||pick.miss<best.miss)best={level,kind:page.kind,deal:[seed,pick.moves-PIP,page.colors,size],win:pick.win,left:pick.left,close:pick.close,used:pick.used,time:pick.time,miss:pick.miss,spare:pick.moves-PIP-need,n:games.length,looks};
+  if(level>GIFTS&&pick.miss<(best?.miss??Infinity)&&pick.miss<99){
+   pick=weigh(pick,['row']);
+   if(pick.miss<(best?.miss??Infinity))pick=weigh({...pick,miss:choose().miss},['row','bomb','prism']);
+  }
+  if(!best||pick.miss<best.miss)best={level,kind:page.kind,deal:[seed,pick.moves-PIP,page.colors,size],win:pick.win,left:pick.left,close:pick.close,used:pick.used,time:pick.time,miss:pick.miss,...(pick.cost===undefined?{}:{cost:pick.cost}),spare:pick.moves-PIP-need,n:games.length,looks};
   if(fixed||best.miss<1.2+looks*.06)break;
   // Longer cases first. More to do also makes a result depend less on luck.
   const [short,long]=aim.moves,step=pick.miss===99||pick.moves>long||pick.time>112?-2:pick.moves<short?Math.min(6,Math.max(1,Math.round((short+2-pick.moves)*.8))):pick.left>aim.left&&pick.moves<long-1?1:0;

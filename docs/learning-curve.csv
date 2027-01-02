@@ -64,7 +64,7 @@ level,kind,rules,moves,plays,win_percent,median_moves_left,left_share_percent,cl
 63,practice,mailbox,14,300,90.3,4,25.0,38.0,50.4
 64,practice,mailbox,19,200,92.5,5,23.8,31.9,67.3
 65,build,tape cargo,33,300,81.0,10,28.6,12.8,103.7
-66,practice,bubble mailbox,13,300,91.7,4,26.7,38.5,48.8
+66,practice,bubble mailbox,13,400,94.5,4,26.7,36.5,48.2
 67,rest,,25,200,94.0,7,25.9,18.6,81.0
 68,build,mailbox,17,200,89.5,4,21.1,34.6,66.1
 69,peak,tape cargo,12,300,64.3,3,21.4,58.5,52.7

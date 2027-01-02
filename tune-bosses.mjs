@@ -95,11 +95,11 @@ else{
    rows.filter(r=>r.gap<15).length+' of '+rows.length+' bosses show a gap under 15 points. Two samples of '+RUNS+' plays differ by about four points through luck alone.';
   console.log(text);if(process.env.ROWS)console.log(rows.sort((a,b)=>a.gap-b.gap).map(r=>[r.level,r.boss,r.aims_at,r.hp,r.hp_added,r.moves,r.moves_added,r.before_percent,r.now_percent,r.gap,r.blocked_percent,r.blocked_by_luck_percent].join(' ')).slice(0,+process.env.ROWS).join('\n'));
   if(write){
-   // The plans of levels 1–1,000 and 2,001–5,000 list every level. Only their boss rows change here.
+   // The plans of levels 1–1,000 and 2,001–6,000 list every level. Only their boss rows change here.
    const patch=(file,change)=>{const [head,...lines]=readFileSync(file,'utf8').trim().split('\n'),names=head.split(',');
     writeFileSync(file,[head,...lines.map(line=>{const v=line.split(','),r=fresh.get(+v[0]);if(r)for(const [k,x] of Object.entries(change(r)))v[names.indexOf(k)]=x;return v.join(',')})].join('\n')+'\n')};
    patch('docs/learning-curve.csv',r=>({moves:r.moves,plays:RUNS*2,win_percent:(r.win*100).toFixed(1),median_moves_left:r.left,left_share_percent:(r.share*100).toFixed(1),close_win_percent:(r.close*100).toFixed(1),median_seconds:r.seconds.toFixed(1)}));
-   for(const file of ['docs/third-thousand.csv','docs/fourth-thousand.csv','docs/fifth-thousand.csv'])patch(file,r=>({moves:r.moves,win_rate:r.win.toFixed(3),median_left:r.share.toFixed(3),wins_with_3_or_fewer_left:r.close.toFixed(3),median_seconds:r.seconds.toFixed(2)}));
+   for(const file of ['docs/third-thousand.csv','docs/fourth-thousand.csv','docs/fifth-thousand.csv','docs/sixth-thousand.csv'])patch(file,r=>({moves:r.moves,win_rate:r.win.toFixed(3),median_left:r.share.toFixed(3),wins_with_3_or_fewer_left:r.close.toFixed(3),median_seconds:r.seconds.toFixed(2)}));
    writePace(1,PACE.map((n,k)=>fresh.has(k+1)?Math.round(fresh.get(k+1).seconds):n));
    writeFileSync('docs/bosses.csv',[keys.join(','),...rows.map(r=>keys.map(k=>r[k]).join(','))].join('\n')+'\n');
    const page=readFileSync('docs/bosses.md','utf8');

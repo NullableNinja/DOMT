@@ -56,7 +56,7 @@ const ready=pressPlans.every(row=>!row.endsWith(' -'));
   console.log(JSON.stringify({length:CAMPAIGN_LENGTH,shapes:SHAPES.length,chapters:CHAPTERS.length,volumes:VOLUMES.length,bonuses:CAMPAIGN_BONUSES,scenes:SCENES.length,hash:h.digest('hex'),finale:makeLevel(4000).finale}));`],{cwd:new URL('.',import.meta.url),encoding:'utf8'}));
  assert.equal(out.hash,open);
  if(!ready)assert.deepEqual({...out,hash:0},{length:3000,shapes:140,chapters:300,volumes:60,bonuses:300,scenes:116,hash:0,finale:false});
- else assert.ok(out.length===4000||out.length===5000); // 5,000 once the Night Train is open too.
+ else assert.ok([4000,5000,6000].includes(out.length)); // More once the Night Train and the Mill are open too.
 }
 console.log('Cases 1,001–3,000 match the release. The volume is '+(ready?'open.':'closed to players.'));
 
@@ -156,8 +156,8 @@ for(const level of own('roller',8)){
 console.log('Four rules, their drills and tool interactions passed.');
 
 /* Every case in the plan, calibrated or not, can be dealt, saved and won. */
-// Totals grow by a volume when the Night Train is open.
-const later=CAMPAIGN_LENGTH/1000-4;assert.ok(later===0||later===1);assert.equal(pressPlans.length,1000);assert.equal(SHAPES.length,160+20*later);
+// Totals grow with every later volume that is open.
+const later=CAMPAIGN_LENGTH/1000-4;assert.ok([0,1,2].includes(later));assert.equal(pressPlans.length,1000);assert.equal(SHAPES.length,160+20*later);
 const mix=c=>[c.recipe,c.shape,c.extra].join('/'),before=new Set(CAMPAIGN.slice(0,3000).map(mix));
 for(let k=3000;k<4000;k++){assert.ok(!before.has(mix(CAMPAIGN[k])),'A sheet, job and extra come back at '+(k+1));before.add(mix(CAMPAIGN[k]))}
 for(let k=3000;k<4000;k+=10)for(const f of ['shape','recipe'])assert.equal(new Set(CAMPAIGN.slice(k,k+10).map(c=>c[f])).size,10,'Repeated '+f+' at '+(k+1));

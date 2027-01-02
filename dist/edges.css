@@ -368,6 +368,12 @@ html[data-theme] .toast{box-shadow:0 4px 0 #cdb787,0 0 0 var(--ink-w) var(--ink-
 .cell .concept-mark.train.dark{box-shadow:none}
 .cell .concept-mark.train.lit{box-shadow:none}
 .cell .concept-mark.train.looked{box-shadow:none}
+.cell .concept-mark.mill.channel,.cell .concept-mark.mill.spring{box-shadow:inset 0 3px 4px #2a1620b0}
+.cell .concept-mark.mill.wet{box-shadow:inset 0 2px 3px #0c4f86a0,inset 0 0 0 2px #8fdcff}
+.cell .concept-mark.mill.spring{box-shadow:none}
+.cell:has(>.mill.spring)::before{box-shadow:inset 0 0 0 2px #8fdcff}
+.cell .concept-mark.mill.wheel{box-shadow:0 0 0 1px #3a1b20,inset 0 0 0 1px #3a1b20}
+.cell .concept-mark.mill.reject{box-shadow:0 0 0 1px #fff4d5,inset 0 0 0 1px #fff4d5}
 .cell>.aimed{box-shadow:0 0 0 2px #ffd23f,0 0 14px 3px #ffd23f99,inset 0 0 12px #ffd23f80}
 .aim-drop{box-shadow:0 0 0 1px #2a1422}
 .aim-strip{box-shadow:0 0 0 1px #2a1422,0 3px 3px #1a0c1a80}
@@ -387,6 +393,7 @@ html[data-theme=light] #app .fg-chip{box-shadow:0 3px 0 #c9ac7d,0 0 0 var(--ink-
 #app .pz-card{box-shadow:0 4px 0 var(--edge),0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line),0 12px 18px #0e071350}
 #app .pz-card:active{box-shadow:0 1px 0 var(--edge),0 0 0 var(--ink-w) var(--ink-line),0 1px 0 var(--ink-w) var(--ink-line)}
 .pz-round{box-shadow:inset 0 0 0 4px #fff8e6}
+#app .pz-door.here{box-shadow:0 0 0 4px var(--sun),0 6px 0 4px var(--sund),0 0 0 calc(var(--ink-w) + 4px) var(--ink-line),0 6px 0 calc(var(--ink-w) + 4px) var(--ink-line),0 14px 20px #0e071350}
 #app .pz-fold{box-shadow:0 4px 0 var(--edge),0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line)}
 #app .pz-fold:active{box-shadow:0 1px 0 var(--edge),0 0 0 var(--ink-w) var(--ink-line),0 1px 0 var(--ink-w) var(--ink-line)}
 .pz-stage{box-shadow:0 4px 0 #04453f,0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line),0 12px 20px #0e071359}
@@ -423,3 +430,9 @@ html[data-theme=light] #app .fg-chip{box-shadow:0 3px 0 #c9ac7d,0 0 0 var(--ink-
 .br-tip{box-shadow:0 3px 0 #cdb787,0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line),0 8px 14px #0e071380}
 .rx-sheet{box-shadow:0 2px 0 #cdb787,0 2px 0 var(--ink-w,1.5px) var(--ink-line,#1a1120),0 0 0 var(--ink-w,1.5px) var(--ink-line,#1a1120),0 0 0 var(--ink-w) var(--ink-line),0 2px 0 var(--ink-w) var(--ink-line)}
 .rx-ball{box-shadow:inset 0 -3px 4px #a3895c80}
+.bf-stamp{box-shadow:0 0 0 3px #fff6e2,0 7px 14px #0e071380}
+.bf-skip{box-shadow:none}
+html[data-theme] #toast.on-desk{box-shadow:0 3px 0 #cdb787,0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line),0 8px 14px #0e071380}
+.cw-moment{box-shadow:0 0 0 var(--ink-w) var(--ink-line),0 4px 0 #cdb787,0 4px 0 var(--ink-w) var(--ink-line),0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line)}
+.cw-stub{box-shadow:none}
+.cw-moment strong{box-shadow:none}

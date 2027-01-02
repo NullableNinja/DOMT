@@ -36,7 +36,7 @@ const lessons=[...Object.keys(POWERS),'slime','foil'];
 const learned=new Set([...basics,...MARK_KEYS,...lessons,...Object.keys(OBSTACLES),...Object.keys(FOLDS).flatMap(k=>['fold-'+k,...FOLD_MARKS.map(m=>'fold-'+k+'-'+m)]),'fold-pace']);
 const allowedStats='clears made fired paired bestChain score skills prisms dailies';
 const boardKeys='once free told brought cocoa cup clues purse streakStart lostCaught headStart lostStreak boughtMoves assisted concept superConfetti redline bonus schema level variant n rng colors mask tiles obstacles moves initialMoves goals score turn boss bossHP maxHP combo status shape recipe feature gravity seams portals current patches fold exits cargoStarts reserved phase phaseTurn finale permitFiled opening followUp partner charge uses introduced foldKind foldUsed shuffleUsed masteryCount masteryAward chargeBonus winBonus legacyRecruit day shift round bank seed jamRows rewarded reward personalBest first unlocked streakGift gift medals equipment stampBonus';
-const topKeys='cocoa pets path rewards schedule events benefits extras payday paydays stamps pin mastery version settings mode highest stars streak coins boosts companions equipped stats bests medals milestones days day seen certified finds records '+modes.join(' ');
+const topKeys='cocoa pets path rewards schedule events benefits extras payday paydays stamps pin mastery version settings mode highest stars streak longest coins boosts companions equipped stats bests medals milestones days day seen certified finds records '+modes.join(' ');
 const assert=ok=>{if(!ok)throw new Error('This file is not a valid DOMT save.')};
 const isObject=x=>x!==null&&typeof x==='object'&&!Array.isArray(x)&&Object.getPrototypeOf(x)===Object.prototype;
 const int=(x,min=0,max=Number.MAX_SAFE_INTEGER)=>assert(Number.isSafeInteger(x)&&x>=min&&x<=max);
@@ -133,7 +133,9 @@ function board(b,mode){
   }
   assert((t!==null)===(b.mask[i]&&!isSolid(b,i)));
   if(t!==null){
-   shape(t,'c p cargo gilded coin clue');flags(t,'cargo');
+   shape(t,'c p cargo gilded coin clue pulp red');flags(t,'cargo');
+   // Lumps and red marks belong to the Mill, which checks them itself.
+   if('pulp' in t||'red' in t)assert(!('pulp' in t&&'red' in t)&&b.concept?.id===('red' in t?'rejects':'pulp'));
    if('gilded' in t)assert((mode==='journey'||mode==='replay')&&t.gilded===true&&!t.cargo&&!t.p);
    if('coin' in t)assert((mode==='journey'||mode==='replay')&&t.coin===true&&!t.cargo);
    if('clue' in t)assert((mode==='journey'||mode==='replay')&&t.clue===true&&!t.cargo);
@@ -172,9 +174,9 @@ function board(b,mode){
  if('concept' in b){
   const c=b.concept;
   assert(b.boss===null&&b.level>=1001&&b.level<=10000&&b.goals.length===1&&b.goals[0].kind==='concept');
-  // Later volumes bring older rules back on their seventh cases, and the long file's
-  // varied goals use the mail rules.
-  if(isMarked(b))assert(b.level>ruleStart(b)&&(!isLate(b)||b.level<=5000)&&validMarks(b));
+  // Later volumes bring older rules back on their seventh cases, and the long file's varied
+  // goals use the mail rules. Only the volumes' own rules stop where the last volume ends.
+  if(isMarked(b))assert(b.level>ruleStart(b)&&(!isLate(b)||b.level<=6000)&&validMarks(b));
   else{
    shape(c,'id spots inks single');oneOf(c.id,['clips','ticket','blot','pin']);bool(c.single);
    array(c.spots,5);c.spots.forEach(i=>{cell(i);assert(b.mask[i])});
@@ -190,11 +192,11 @@ function board(b,mode){
 }
 function validate(s){
  shape(s,topKeys);assert(s.version===2);assert(validBenefits(s)&&validSchedule(s)&&validRewards(s)&&validEvents(s)&&validPath(s)&&validPets(s)&&validCocoa(s));
- int(s.highest,1,LEVEL+1);int(s.coins);int(s.streak);oneOf(s.mode,[...modes,'payday']);
+ int(s.highest,1,LEVEL+1);int(s.coins);int(s.streak);if('longest' in s){int(s.longest,1);assert(s.longest>=s.streak)}oneOf(s.mode,[...modes,'payday']);
  dict(s.stars,id(1,LEVEL),v=>int(v,1,3));dict(s.bests,id(1,LEVEL),v=>int(v));
  dict(s.companions,id(0,COMP.length-1),v=>int(v,1));member(s.equipped);assert(s.companions[0]&&s.companions[s.equipped]);
  dict(s.medals,id(0,BADGES.length-1),trueValue);
- dict(s.milestones,k=>/^(?:[0-9]|[1-9][0-9]|[1-4][0-9]{2})-(?:3|6|10)$/.test(k),trueValue);
+ dict(s.milestones,k=>/^(?:[0-9]|[1-9][0-9]|[1-5][0-9]{2})-(?:3|6|10)$/.test(k),trueValue);
  if('mastery' in s)dict(s.mastery,id(1,10000),trueValue);
  dict(s.seen,k=>learned.has(k),trueValue);
  dict(s.certified,k=>lessons.includes(k),trueValue);

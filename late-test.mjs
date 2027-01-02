@@ -6,7 +6,7 @@ import {describeGoals,remaining} from './dist/objectives.mjs';
 import {SETTLED} from './dist/arrivals.mjs';
 import {jobOf} from './fun-levels.mjs';
 
-assert.ok([3000,4000,5000].includes(CAMPAIGN_LENGTH));
+assert.ok([3000,4000,5000,6000].includes(CAMPAIGN_LENGTH));
 assert.equal(SHAPES.length,CAMPAIGN_LENGTH/50+80);
 assert.equal(new Set(SHAPES.map(s=>s.id)).size,CAMPAIGN_LENGTH/50+80);
 assert.equal(Object.keys(NEW_LAYOUTS).length,CAMPAIGN_LENGTH/50+2);

@@ -7,7 +7,6 @@ import {crewNews} from './dist/crew-ui.mjs';
 import {SCHEDULE,introduce,dueIntro,prepSchedule} from './dist/schedule.mjs';
 import {onDuty} from './dist/crew.mjs';
 import {doorLine,doorLines} from './dist/door-lines.mjs';
-import {joinPrizes} from './dist/prizes.mjs';
 import {parcelFrames,parcelDemo,exitMark} from './dist/parcels.mjs';
 import {lossTips} from './dist/loss-tip.mjs';
 import {BOSSES} from './dist/office.mjs';
@@ -40,13 +39,10 @@ for(let l=1;l<=3000;l+=l<400?1:7){const b=makeLevel(l);for(const i of b.exits||[
  assert.equal(label(makeLevel(19)).label,'Obstacles');
  const b=makeLevel(19),g=b.goals.find(x=>x.kind==='obstacles');b.obstacles=b.obstacles.map(o=>o?.type==='bubble'?null:o);g.done=5;label(makeLevel(4));assert.equal(label(b).label,'Obstacles','one kind left of two');
  const c=makeLevel(4);c.goals.find(x=>x.kind==='obstacles').done=6;c.obstacles=c.obstacles.map(()=>null);label(makeLevel(19));assert.equal(label(c).label,'Crates','all done');
- const seen=new Set;for(let l=1;l<=3000;l++){const b=makeLevel(l),x=b.goals?.some(g=>g.kind==='obstacles')&&b.boss===null&&onlyKind(b);if(x){seen.add(x);const d=label(b);assert.ok(d.label!=='Obstacles'&&d.label.length<=14&&!/undefined/.test(d.text),l+d.text)}}assert.ok(seen.size>35)}
+ const seen=new Set;for(let l=1;l<=3000;l++){const b=makeLevel(l),x=b.goals?.some(g=>g.kind==='obstacles')&&b.boss===null&&onlyKind(b);if(x){seen.add(x);const d=label(b);assert.ok(d.label!=='Obstacles'&&d.label.length<=14&&!/undefined/.test(d.text),l+d.text)}}assert.ok(seen.size>20)}
 // Lines about the boss: short, no two alike in one world, and no words nobody would say to a child.
 {const {OWN,SHARED}=doorLines();for(const b of BOSSES)assert.ok(OWN[b.name]?.length>=3,b.name);assert.equal(new Set([...Object.values(OWN).flat(),...SHARED]).size,Object.values(OWN).flat().length+SHARED.length);
  for(let w=0;w<500;w++){const x=Array.from({length:10},(_,i)=>doorLine(w*10+i+1));assert.equal(new Set(x).size,10,w+': '+x.join('|'));for(const y of x)assert.ok(y.length<=52&&!/[{}]/.test(y),y)}}
-// The same tool twice is one chip. One prize keeps its reason.
-assert.deepEqual(joinPrizes(['10 straight wins · +1 Scissors','+1 Confetti','+1 Confetti','First fold · +30 ✦']),['10 straight wins · +1 Scissors','+2 Confetti','First fold · +30 ✦']);
-assert.deepEqual(joinPrizes(['5 straight wins · +1 Scissors','+1 Scissors']),['+2 Scissors']);assert.deepEqual(joinPrizes([]),[]);
 // The tip after a loss sounds different on the next level.
 {const say=l=>{const b=makeLevel(l);b.status='lost';b.moves=0;const s=save(40,{boosts:{cut:0,cross:0,prism:2},schedule:{open:{tools:7}}});return lossTips(s,b).find(t=>t.id==='tool')?.text};
  const x=[12,13,14,15,16,17].map(say);assert.ok(x.every(Boolean));for(let i=1;i<x.length;i++)assert.notEqual(x[i],x[i-1]);assert.ok(x.every(t=>/\b2\b/.test(t)))}

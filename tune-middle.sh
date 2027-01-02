@@ -1,29 +1,33 @@
 #!/bin/bash
-# Fits levels 301-1,000 from start to finish: moves, goals and deals, then the bosses, then fresh players
-# who had no part in it. Run from the repository root:
+# Fits levels 301-1,000 from start to finish: moves, goals and deals, a check that no free power makes a
+# level harder, then the bosses, then fresh players who had no part in it and the floor of 55 in a hundred. Run from the repository root:
 #   WORKERS=16 bash tune-middle.sh
 # Stop it at any time and run the same line again. Finished steps are skipped, and the long first one goes
 # on where it was. Everything it needs to remember is in sim/out/middle. Levels 1-300 and 1,001 up stay.
 set -e
 cd "$(dirname "$0")"
 export WORKERS=${WORKERS:-4} TUNE_DIR=$PWD/sim/out/middle
+FROM=${FROM:-301} TO=${TO:-1000}
 mkdir -p "$TUNE_DIR"
-step(){ local n=$1; shift; [ -f "$TUNE_DIR/$n.done" ] && return; echo "== $n"; "$@"; touch "$TUNE_DIR/$n.done"; }
-bosses=$(seq -s, 310 10 1000)
+step(){ local n=$1; shift; [ -f "$TUNE_DIR/$n.done" ] && return; echo "== $n $(date +%H:%M)"; "$@"; touch "$TUNE_DIR/$n.done"; }
+bosses=$(seq -s, $(((FROM+9)/10*10)) 10 $TO)
 missed(){ node -e '
  const m=new Map;for(const l of require("fs").readFileSync(process.env.TUNE_DIR+"/curve.jsonl","utf8").trim().split("\n")){const r=JSON.parse(l);m.set(r.level,r)}
  console.log([...m.values()].filter(r=>r.failed||r.miss>3).map(r=>r.level).join(" "))'; }
 again(){ local bad=$(missed); [ -z "$bad" ] || STREAM=77001 TRIES=${TRIES:-50} node tune-curve.mjs retune $bad; }
-step 1-deals node tune-curve.mjs 301 1000
+step 1-deals node tune-curve.mjs $FROM $TO
 step 2-again again
 # Picking the best of many deals flatters them, so the moves are set once more with other players.
-step 3-moves env STREAM=88001 RUNS=${REFIT:-300} node tune-curve.mjs refit $(seq 301 1000)
-step 4-bosses env LEVELS=$bosses node tune-bosses.mjs
-step 5-judge node balance-test.mjs ${PLAYS:-200} "$TUNE_DIR/judge.json" 301 1000
-step 6-report node curve-report.mjs "$TUNE_DIR/judge.json"
-step 7-bosses env LEVELS=$bosses node tune-bosses.mjs report
+step 3-moves env STREAM=88001 RUNS=${REFIT:-300} node tune-curve.mjs refit $(seq $FROM $TO)
+step 4-powers node tune-repair.mjs powers $FROM $TO
+step 5-bosses env LEVELS=$bosses node tune-bosses.mjs
+step 6-floor node tune-repair.mjs floor "$TUNE_DIR/judge.json" $FROM $TO
+step 7-report node curve-report.mjs "$TUNE_DIR/judge.json"
+step 8-bosses env LEVELS=$bosses node tune-bosses.mjs report
 node make-worker.mjs
+echo "== checks $(date +%H:%M)"
 export TZ=America/Chicago
+node power-test.mjs $FROM $TO
 node curve-test.mjs
 node tough-test.mjs
 echo 'Done. Commit what changed in dist and docs.'

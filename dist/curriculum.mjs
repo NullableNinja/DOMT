@@ -223,6 +223,7 @@ export const pageRules=(page,recipe)=>[...new Set([...Object.keys(page.set||{}),
 // classic: the older pages for the same levels. filed: recipe/shape/extra combinations used elsewhere.
 export function drawCurriculum({shapes,recipes,layouts,classic,filed=[],was=[],later=[],last=LAST}){
  // Levels 1–300 were dealt around the boards that used to follow them, and stay exactly as they were.
+ // later: the boards of 3,001–6,000, which were there before 301–1,000 were dealt again. Newer ones step aside themselves.
  const before=new Set(was),ahead=new Set(later),pages=[],lastRule={},lastShape={},lastScene={},done=new Set([...filed,...classic.slice(0,OPENING).map(p=>[p.recipe,p.shape,p.extra].join('/'))]);
  const sheets=shapes.slice(0,100),premiere=Object.fromEntries(Object.entries(layouts).filter(([n])=>n<=LAST).map(([n,id])=>[id,+n]));
  const space=s=>s.mask.filter(Boolean).length,closure=list=>[...new Set(list.flatMap(r=>[r,...brings[r]||[]]))];
