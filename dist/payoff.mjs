@@ -140,7 +140,8 @@ export function createPayoff({play,settings,moving,buzz=()=>{},rain=null}){
   },
   // On the map the coins of the last levels are still on their way. `hold` shows the old number,
   // `pour` counts the slip and the purse up together.
-  hold(el,from,now){if(!el||from>=now())return;wallet={el,from,now};el.textContent=fmt(from)},
+  // rest(): what comes later still, from somewhere else. It is left out of this.
+  hold(el,from,all,rest=()=>0){const now=()=>all()-rest();if(!el||from>=now())return;wallet={el,from,now};el.textContent=fmt(from)},
   pour(slip,source,purse){
    const w=wallet;wallet=null;const n=w?w.now()-w.from:0;
    if(w)countUp(w.el,{from:w.from,to:w.now(),at:420,text:x=>fmt(x>=w.from+n?w.now():x)});

@@ -76,10 +76,11 @@ const amountOf=p=>String(p.coins||p.gems||'x1');
 // The week ends with Sunday, where the player is.
 const weekEnd=(d=new Date())=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+7-weekday(thisDay(d)));
 const open=s=>!!s.benefits?.case&&isOpen(s,'shredder')&&s.highest>=4;
-export function weekBar(s,now=new Date()){
+// tag: see eventBar. It is a word on the item for whatever makes the collecting count more.
+export function weekBar(s,now=new Date(),{tag=''}={}){
  if(!open(s))return '';
  const v=caseView(s,thisDay(now)),[n,goal]=v.done?[1,1]:stepOf(v),time=timeLeft(weekEnd(now),now);
- return eventBar({color:dye(v),item:itemArt(v.story.id),n,goal,full:v.done,prize:v.done?'':prizeArt(s,v,v.prize),amount:v.done?'':amountOf(v.prize),time,label:'Case of the Week. '+toNext(v)+'. '+time+' left.',attrs:'data-action="events"'});
+ return eventBar({color:dye(v),item:itemArt(v.story.id),n,goal,full:v.done,prize:v.done?'':prizeArt(s,v,v.prize),amount:v.done?'':amountOf(v.prize),time,tag,label:'Case of the Week. '+toNext(v)+'. '+time+' left.',attrs:'data-action="events"'});
 }
 // What the map last showed, so that it can play what came since. Not saved: after a fresh start the bar just stands there.
 let told=null;
@@ -90,7 +91,7 @@ export function barSteps(s,day){
  const out=[];let n=was.n,r=ranksAt(v.t,n);
  for(;;r++){
   const from=r?needOf(v.t,r):0,need=needOf(v.t,r+1),p=prizeFor(s,v.t,v.week,r+1,v.w),to=Math.min(v.n,need);
-  out.push({from:n-from,to:to-from,goal:need-from,prize:prizeArt(s,v,p),amount:amountOf(p)});
+  out.push({from:n-from,to:to-from,goal:need-from,prize:prizeArt(s,v,p),amount:amountOf(p),coins:p.coins||0});
   if(v.n<need)break;n=need;
  }
  // After a very long run only the last ones are played.

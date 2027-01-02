@@ -297,13 +297,15 @@ window.addEventListener('storage',e=>{
   vault.stale=true;vault.problem='Save changed in another tab. This tab has stopped saving.';saveWarning()
  }
 });
+// Coins a full bar has won that have not flown to the purse yet. They are paid and saved long ago.
+let owed=0;
 function persist(){
  if(applyingCloud)return;
  const saved=vault.store(save);saveWarning();waiting.ahead(save.highest);roomsAhead(newRooms);
  if(saved&&bootComplete&&!cloudPanel&&(save.mode!=='trial'||tab!=='play'||(save.trial?.weekEvent&&!save.trial.practiceWeek)))cloud?.changed();
  if($('coins')){
  const account=$('coins');
- if(!coinsFly()||payoff.held()!==undefined)account.textContent=local(payoff.held()??save.coins);
+ if(!coinsFly()||payoff.held()!==undefined)account.textContent=local(payoff.held()??save.coins-owed);
  account.parentElement.setAttribute('aria-label','Supply shop · '+local(save.coins)+' coins')
  }
  return saved
@@ -938,7 +940,7 @@ setInterval(()=>{if(tab==='benefits'&&ebView==='expeditions')tickStaff(save,ebDe
 
 function render(){
  if(!$('main'))return;
- clearBoss();payoff.settle();
+ clearBoss();owed=0;payoff.settle();
  clearTimeout(idleTimer);setAppearance();syncMusic();
  document.body.dataset.page=tab==='things'?'hq':tab;
  if(tab!=='map')mapNow()?.stop();
@@ -1008,10 +1010,12 @@ function renderMap(){
  clearTimeout(recapTimer);clearTimeout(clockTimer);clockTimer=setTimeout(stampClock);
  const news=recap(save,lastSeen),steps=barSteps(save);lastSeen=standing(save);
  // What was found since comes in from where Pip stands, once he is there.
- if($('modal').hidden)playBar($('main'),steps,{item:barItem(save),from:()=>document.querySelector('.mp-pip>span'),moving:bossMotion(),sound,tick:k=>payoff.sting('tick',k),buzz,start:f=>mapNow().settled(()=>setTimeout(f,news?650:120),60)});
+ owed=0;
+ if($('modal').hidden&&bossMotion()){owed=steps.slice(0,-1).reduce((n,x)=>n+x.coins,0);if(owed&&!news)$('coins').textContent=local(save.coins-owed)}
+ if($('modal').hidden)playBar($('main'),steps,{paid:(slot,x)=>{if(!x.coins)return;const was=save.coins-owed;owed=Math.max(0,owed-x.coins);coinShow(slot,document.querySelector('.topright .wallet-coin'),x.coins,{number:{el:$('coins'),from:was,to:()=>save.coins-owed}})},item:barItem(save),from:()=>document.querySelector('.mp-pip>span'),moving:bossMotion(),sound,tick:k=>payoff.sting('tick',k),buzz,start:f=>mapNow().settled(()=>setTimeout(f,news?650:120),60)});
  if(!news||!$('modal').hidden)return;
  const moving=save.settings.motion&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
- showRecap($('main'),news,{next:keptPlace.next(save),soon:moving});if(moving)payoff.hold($('coins'),save.coins-news.coins,()=>save.coins);
+ showRecap($('main'),news,{next:keptPlace.next(save),soon:moving});if(moving)payoff.hold($('coins'),save.coins-news.coins,()=>save.coins,()=>owed);
  // Pip walks first. Then the slip comes in and its coins count up, here and in the purse.
  const open=()=>{
   const slip=openRecap();if(moving){const n=slip?.querySelector('[data-count]');payoff.pour(n,n?.parentElement.querySelector('.pay-coin')||n,document.querySelector('.topright .wallet-coin'))}
