@@ -380,7 +380,7 @@ function again(old){
  return {...old,...at,hint,...ending(runs,at.moves),...helped(b,level,at.moves,at.rate),swift,page:{...page,moves:at.moves},was:old.moves,rows:runs.slice(0,RUNS).map(r=>under(r,at.moves+PIP))};
 }
 function proof(level){
- const b=makeLevel(level),from=+process.env.PROOF,win=(options,n=600)=>{let w=0;for(let k=0;k<n;k++)w+=play(b,level,k+from,options).won;return Math.round(1000*w/n)/10};
+ const b=makeLevel(level),from=+process.env.PROOF,win=(options,n=+process.env.GAMES||600)=>{let w=0;for(let k=0;k<n;k++)w+=play(b,level,k+from,options).won;return Math.round(1000*w/n)/10};
  b.moves=b.initialMoves=b.moves+PIP;
  return {level,none:win(),help:win({help:true,power:['row','bomb','prism'][level%3]}),skill:win({help:true}),...Object.fromEntries(['row','bomb','prism'].map(power=>[power,win({power})]))};
 }
