@@ -62,4 +62,5 @@ export const BOOKS=[
 ];
 export const SIZE=5;
 export const cardsOf=book=>book.sets.flatMap((set,k)=>set.cards.map(([name,stars,art,line],i)=>({n:k*SIZE+i,name,stars,art,line,set})));
-export const CARD_KEEPS=BOOKS.map(b=>b.keep);
+// The keepsake of the second collection, which comes after 3.0. Named here already, so that 3.0 can read a save that has it.
+export const CARD_KEEPS=[...BOOKS.map(b=>b.keep),{id:'c-away',name:'Golden suitcase',note:'It has been everywhere. It packed itself.'}];

@@ -18,7 +18,7 @@ export const packArt=()=>'<svg class="cp-env" viewBox="-8 -8 176 216" aria-hidde
  '<path d="M62 24Q80 44 98 24Q80 6 62 24M98 24Q112 38 106 42" fill="none" stroke="#d8343c" stroke-width="3.500" stroke-linecap="round"/>'+dot(62,24,9,ink)+dot(62,23,7,'#d8343c')+dot(62,23,2,ink)+dot(98,24,9,ink)+dot(98,23,7,'#d8343c')+dot(98,23,2,ink)+'</g></svg>';
 export const scrapArt=(cls='')=>'<svg class="cp-scrap '+cls+'" viewBox="0 0 48 48" aria-hidden="true" focusable="false" stroke="'+ink+'" stroke-width="2.500" stroke-linejoin="round">'+p('#4fb0f5','6 22 17 12 27 18 21 31 11 33')+p('#ffc531','20 8 33 5 41 15 32 24 23 20')+p('#ff7a70','17 28 30 21 43 29 36 42 22 43')+p('#fff2d4','22 31 30 27 36 32 31 38 24 37')+'</svg>';
 // The prize for a whole collection: a little card box on a gold stand, like the other golden keepsakes.
-export const isCardKeep=id=>id==='c-office';
+export const isCardKeep=id=>/^c-(office|away)$/.test(id);
 export const cardKeepArt=()=>'<svg class="tr-art tr-keep gold" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><ellipse cx="50" cy="96" rx="40" ry="3.500" fill="#140c1955"/>'+
  all(['#9a5f12','18 80 82 80 88 96 12 96'],['#ffc531','18 80 50 80 50 96 12 96'],['#e59f1c','50 80 82 80 88 96 50 96'],['#ffe79a','14 78 86 78 86 83 14 83'])+
  '<g transform="rotate(-16 40 50)">'+all(['#cdb787','24 18 50 18 50 60 24 60'],['#fff2d4','24 16 50 16 50 58 24 58'],['#0a746b','28 20 46 20 46 40 28 40'])+'</g><g transform="rotate(15 62 50)">'+all(['#cdb787','52 18 78 18 78 60 52 60'],['#fff2d4','52 16 78 16 78 58 52 58'],['#3567b0','56 20 74 20 74 40 56 40'])+'</g>'+

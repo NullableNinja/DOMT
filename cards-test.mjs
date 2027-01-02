@@ -74,9 +74,14 @@ for(const n of [30,31,35])assert.ok(!welcomeDue(Object.assign(save(n),{schedule:
 
 // Strict save. A damaged one is refused in a file and put away at the start.
 {const s=save(100);assert.ok(validCards(s));assert.ok(keepsCards(s,s));welcome(s);openPack(s,{rnd});await readSave(new Blob([encodeSave(s)]));
- for(const spoil of [c=>c.opened=99,c=>c.opened=-1,c=>c.base=999,c=>c.base=1.5,c=>c.at=0,c=>c.at=101,c=>c.scraps=[1,2],c=>c.scraps=[1e6,0],c=>c.scraps=[1],c=>c.extra=1,c=>delete c.at,c=>c.books.other={have:'0',paid:'0'},c=>c.books.office.have='1'.repeat(40),c=>c.books.office.have+='0',c=>c.books.office.have=c.books.office.have.replace('1','2'),c=>c.books.office.paid='11111111',c=>c.books.office.x=1,c=>c.books=[],c=>c.books={constructor:{have:'',paid:''}}]){
+ for(const spoil of [c=>c.opened=99,c=>c.opened=-1,c=>c.base=999,c=>c.base=1.5,c=>c.at=0,c=>c.at=101,c=>c.scraps=[1,2],c=>c.scraps=[1e6,0],c=>c.scraps=[1],c=>c.extra=1,c=>delete c.at,c=>c.books.other={have:'0',paid:'0'},c=>c.books.other={have:'2'.repeat(40),paid:'0'.repeat(8)},c=>c.books['no-id']={have:'0'.repeat(40),paid:'0'.repeat(8)},c=>c.books.other={have:'1'.repeat(40),paid:'0'.repeat(8)},c=>c.books.office.have='1'.repeat(40),c=>c.books.office.have+='0',c=>c.books.office.have=c.books.office.have.replace('1','2'),c=>c.books.office.paid='11111111',c=>c.books.office.x=1,c=>c.books=[],c=>c.books={constructor:{have:'',paid:''}}]){
   const t=clone(s);spoil(t.cards);assert.ok(!validCards(t),String(spoil));assert.throws(()=>encodeSave(t),String(spoil));prepCards(t);assert.equal(t.cards,undefined)}
  const t=clone(s);delete t.cards;assert.ok(!keepsCards(s,t)&&keepsCards(t,s))}
+
+// A collection this version has never heard of: kept whole at the start, in a file and by the cloud.
+{const s=save(200);welcome(s);s.cards.base=0;s.cards.opened=18;s.cards.books.office.have='1'.repeat(40);s.cards.books.away={have:'11110'.repeat(4)+'0'.repeat(20),paid:'0'.repeat(8)};s.rewards={treasures:{'c-office':true,'c-away':true}};
+ const was=clone(s.cards);prepCards(s);assert.deepEqual(s.cards,was);const back=await readSave(new Blob([encodeSave(s)]));assert.deepEqual(back.cards,was);assert.ok(back.rewards.treasures['c-away']);
+ const less=clone(s);delete less.cards.books.away;assert.ok(!keepsCards(s,less));clean(cardsTop(s,draw));assert.equal(packs(s),0);clean(treasureArt('c-away'))}
 
 // A later collection: at most three packs wait for it, and the old one stays.
 {const s=save(200),from=2100*12;welcome(s);s.cards.base=0;s.cards.opened=12;s.cards.books.office.have='1'.repeat(40);assert.ok(validCards(s));

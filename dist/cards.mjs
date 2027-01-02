@@ -130,8 +130,10 @@ export function validCards(s){
   !Array.isArray(c.scraps)||c.scraps.length!==2||!int(c.scraps[0],0,c.opened*PACK*ODDS.length)||!int(c.scraps[1],0,c.scraps[0]))return false;
  let cards=0;
  for(const [id,b] of Object.entries(c.books)){
-  if(!BOOKS.some(b=>b.id===id)||!plain(b)||Object.keys(b).sort().join()!=='have,paid'||typeof b.have!=='string'||typeof b.paid!=='string')return false;
-  if(!/^[01]+$/.test(b.have)||b.have.length!==cardsIn(id).length||!/^[01]+$/.test(b.paid)||b.paid.length!==b.have.length/SIZE)return false;
+  // A collection from a later version is unknown here. It is kept as it is, so a way back loses no card.
+  const size=cardsIn(id).length;
+  if(!/^[a-z]{2,20}$/.test(id)||!plain(b)||Object.keys(b).sort().join()!=='have,paid'||typeof b.have!=='string'||typeof b.paid!=='string')return false;
+  if(!/^[01]+$/.test(b.have)||(size?b.have.length!==size:b.have.length%SIZE!==0||b.have.length>200)||!/^[01]+$/.test(b.paid)||b.paid.length!==b.have.length/SIZE)return false;
   if([...b.paid].some((v,k)=>v==='1'&&!full(b.have).includes(k)))return false;
   cards+=bits(b.have);
  }
