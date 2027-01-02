@@ -301,10 +301,11 @@ export function createReact(settings,{sound=()=>{}}={}){
  /* ---- Touch ---- */
  const to=(h,x,frame,ms)=>{const a=play(x,frame,{duration:ms,easing:'ease-out',fill:'forwards'});if(a)h.made=[...h.made.filter(b=>b.replaceState!=='removed'),a]};
  // Lets go of a lifted piece. Anything that explains a held piece can call this first.
- function letGo(){
+ // A swap that starts under the finger gives its own pace, so the piece only ever moves onward.
+ function letGo(ms=120,easing='ease-out'){
   const h=hold;hold=null;if(!h)return;
   clearTimeout(h.clock);cancelAnimationFrame(h.frame);
-  const back=[h.piece,...h.near.map(p=>p.x)].map(x=>play(x,{translate:'0px 0px',scale:'1'},{duration:120,easing:'ease-out',fill:'forwards'}));
+  const back=[h.piece,...h.near.map(p=>p.x)].map(x=>play(x,{translate:'0px 0px',scale:'1'},{duration:ms,easing,fill:'forwards'}));
   const drop=()=>{for(const a of [...h.made,...back])a?.cancel()};
   back[0]?back[0].finished.then(drop,drop):drop();
  }
@@ -316,7 +317,7 @@ export function createReact(settings,{sound=()=>{}}={}){
   hold={piece,near,x:e.clientX,y:e.clientY,id:e.pointerId,size,frame:0,made:[]};
   const h=hold;to(h,piece,{scale:'1.1'},90);to(h,cell,{zIndex:[6,6]},1);for(const p of near)to(h,p.x,{translate:p.dx*3.5+'% '+p.dy*3.5+'%'},110);
   // A piece that is only held goes back down, so a label can take over.
-  hold.clock=setTimeout(letGo,240);
+  hold.clock=setTimeout(()=>letGo(),240);
  }
  function drag(e){
   const h=hold;if(!h||h.id!==e.pointerId)return;
@@ -324,7 +325,7 @@ export function createReact(settings,{sound=()=>{}}={}){
   if(Math.hypot(h.mx,h.my)>6)clearTimeout(h.clock);
   h.frame||=requestAnimationFrame(()=>{
    h.frame=0;if(hold!==h)return;
-   const wide=Math.abs(h.mx)>=Math.abs(h.my),d=Math.max(-.34,Math.min(.34,(wide?h.mx:h.my)/h.size*.6))*100,at=v=>wide?v+'% 0%':'0% '+v+'%';
+   const wide=Math.abs(h.mx)>=Math.abs(h.my),d=Math.max(-.34,Math.min(.34,(wide?h.mx:h.my)/h.size*.85))*100,at=v=>wide?v+'% 0%':'0% '+v+'%';
    to(h,h.piece,{translate:at(d)},60);
    for(const p of h.near){const toward=(wide?p.dx:p.dy)*d>0;to(h,p.x,{translate:toward?at(-d*.55):p.dx*3.5+'% '+p.dy*3.5+'%'},60)}
   });
