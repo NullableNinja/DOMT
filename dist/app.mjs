@@ -2371,7 +2371,7 @@ function pauseSheet(kicker,title,text,...rest){
 }
 function openPause(){music.pause(true);
  if(isRescue(state())){modal(pauseSheet('Rescue',rescueScene(state().bonus).name,roomLeft(state())+' to clear. Everything waits.',plain('retry','Restart'),plain('settings','Settings'),plain('map','Save and leave')));return}
- if(isRush(state())){modal(pauseSheet('Rush Hour',rushInfo(state().bonus).name,state().goals[0].done+' pieces cleared. The clock waits.',plain('retry','Restart'),plain('settings','Settings'),plain('map','Save and leave')));return}
+ if(isRush(state())){modal(pauseSheet('Rush Hour',rushInfo(state().bonus).name,state().goals[0].done+' pieces cleared. Everything waits.',plain('retry','Restart'),plain('settings','Settings'),plain('map','Save and leave')));return}
  if(state().weekEvent||state().benefitDemo){
   const b=state();
   modal(pauseSheet(b.weekEvent?'Events':'Practice',b.weekName||'Practice board',b.weekEvent?weekAnnouncement(b):'Practice leaves your own level alone.',plain('retry','Restart'),plain('settings','Settings'),plain('eb-back',b.weekEvent?'Leave this round':'Leave practice')));
