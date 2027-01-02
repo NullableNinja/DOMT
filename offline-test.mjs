@@ -30,6 +30,13 @@ for(const path of ['', 'index.html?home=1','#install','#benefits/practice','mani
  if(path==='sw.js'||path==='api/cloud'||path.includes('../'))assert.equal(res,undefined);
  else assert.ok((await res)?.length,path);
 }
+// A page from another release gets its files from the network, never from this release.
+{const ask=async(v,network)=>{ctx.fetch=network;let res;handlers.fetch({request:new Request(scope+'progress.mjs?v='+v),respondWith:p=>res=p});return res};
+ const mine=readFileSync(new URL('./dist/sw.js',import.meta.url),'utf8').match(/const build='([a-f0-9]{10})'/)[1];
+ const none=()=>{throw new Error('unexpected network')},other=mine==='0123456789'?'9876543210':'0123456789',here=files.get(scope+'progress.mjs');
+ assert.equal(await ask(mine,none),here);assert.equal(await ask(other,async()=>'theirs'),'theirs');
+ assert.equal(await ask(other,async()=>{throw new Error('offline')}),here);ctx.fetch=none;
+ assert.ok(readFileSync(new URL('./dist/index.html',import.meta.url),'utf8').includes('app.mjs?v='+mine));}
 for(const [url,content] of files){
  if(!/\.(css|html|mjs)$/.test(url))continue;
  for(const m of content.toString().matchAll(/(?:from\s+['"]|(?:href|src)=['"]|url\(['"]?)(\.\/?[\w./-]+|[\w-]+\.(?:webp|svg|mjs|css|png|webmanifest))/g)){

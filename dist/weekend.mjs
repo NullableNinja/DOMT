@@ -313,7 +313,7 @@ export function weekMeta(b){
  const boss=b.weekEvent==='revenge',rank=promotions(b.weekId,b.score);
  const cue=boss?b.bossHP?'Tape in '+guardianClock(b).remaining+' · '+(b.phase===2?'3 locks':'2 locks'):'Redline defeated':
   rank===3?'Top score!':'Goal '+fmt(targets(b.weekId)[rank])+' · '+rank+'/3';
- return '<button class="board-info" data-action="goals">'+(b.practiceWeek?'Practice · ':'')+cue+'<b class="info-icon" aria-hidden="true">i</b></button>';
+ return '<button class="board-info" data-action="goals"><span>'+(b.practiceWeek?'Practice · ':'')+cue+'</span><b class="info-icon" aria-hidden="true">i</b></button>';
 }
 export function weekHUD(b){
  const boss=b.weekEvent==='revenge',j=sheet(b.weekId),goal=targets(b.weekId)[2];

@@ -13,7 +13,7 @@ Benefits, the Drawer and After Hours are gone. Everything in them moved to one o
 | --- | --- | --- |
 | Employee of the Week, Redline’s Revenge, races, extra shifts, mini games | Benefits, Events, After Hours and Shifts | Retired. See feature-schedule.md. A run that was going waits under Events, Today |
 | Redline’s pins | Redline’s Revenge | HQ, My things, Collection |
-| Case of the Week | New, in place of the Shredder | Events, at the top. It runs on normal levels |
+| Case of the Week | In place of the Shredder. Now with a ladder of 24 ranks | Events, at the top, and in the one slot above Play when nothing else is there. It runs on normal levels |
 | Rosettes | Benefits, The Shredder | HQ, My things. The one you pick is worn on My badge |
 | Payday rooms | Drawer | On the map, right behind each boss. There is no list |
 | Punch clock and time card | Events | On the map, above Play. Events, Today opens the same card |

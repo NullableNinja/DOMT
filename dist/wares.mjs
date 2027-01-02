@@ -30,7 +30,7 @@ const named=m=>new Date(Date.UTC(Math.floor(m/12),m%12,1)).toLocaleDateString('e
 export function stockOf(s,shelf,now=monthNow()){
  if(shelf==='month')return MONTHS.flatMap(m=>[['paper',m.paper],['outfit',m.outfit]]).filter(([k,x])=>onSale(x,now)||owns(s,k,x.id));
  const kind=KIND_OF[shelf];if(!kind)return [];
- const list={paper:PAPERS,outfit:OUTFITS}[kind]||GOODS[kind].list;
+ const list={paper:PAPERS,outfit:OUTFITS}[kind]||GOODS[kind].list.filter(x=>!x.at);
  return [...list,...GOODS[kind].list.filter(x=>x.at&&owns(s,kind,x.id))].map(x=>[kind,x]);
 }
 export const tally=(s,list)=>{const sold=list.filter(([,x])=>x.cost);return [sold.filter(([k,x])=>owns(s,k,x.id)).length,sold.length]};

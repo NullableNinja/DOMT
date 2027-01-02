@@ -28,7 +28,8 @@ To keep it clear for a child, gems never turn into coins or coins into gems. A s
 | Beat a new level ending in 5 | 3 |
 | Beat a new boss level | 8 |
 | Finish a world of 50 levels | 20 more |
-| Case of the Week: 18 items, then all 30 | 5 + 5 |
+| Case of the Week: rank 5, then rank 8 | 5 + 5 |
+| Case of the Week: ranks 12, 16, 17, 19, then 22 to 24 | 5 each, then 3 + 3 + 4 |
 | Finish today's goals | 2 |
 
 Past Cases of the Day (2 each) and past weeks with every goal done (6 each) stay credited, though those modes are retiring. Gems never depend on a mode's own progress: the daily part is one function in `dist/gems.mjs`.
@@ -39,9 +40,9 @@ Nothing pays for merely turning up, inviting friends or watching anything.
 
 | Player | New levels a week | Gems a week, once features are open | Range |
 | --- | ---: | ---: | --- |
-| Casual, 3 days | 15 | 38 | 32–45 |
-| Regular, 5 days | 40 | 82 | 72–90 |
-| Keen, daily | 98 | 173 | 158–189 |
+| Casual, 3 days | 15 | 42 | 36–50 |
+| Regular, 5 days | 40 | 97 | 92–112 |
+| Keen, daily | 98 | 194 | 184–214 |
 
 ### What someone who never pays can have
 
@@ -99,7 +100,7 @@ The two are kept apart, so there is nothing to explain.
 | --- | --- | --- |
 | How you get one | Beat a boss to hire | Adopt, with gems or a deed |
 | What they have | A job, a skill and a rank | A name, looks and habits |
-| On a level | The seat beside the skill bar | The strip between the board and the score. Tack walks around the frame |
+| On a level | The seat beside the skill bar | The strip between the board and the score. Tack walks along the top of the board where there is room |
 | Where they live | The Staff tab | The Pets tab: a room with everyone in it |
 | Change a level? | Yes | Never |
 
@@ -115,20 +116,20 @@ Each has a **habit** that changes nothing about the board. Names were checked ag
 
 | Pet | Look and character | Habit | Gems | Or earn it |
 | --- | --- | --- | ---: | --- |
-| **Crumple** · Rare | Hedgehog of rejected drafts. Relentlessly hopeful | Smooths out an old joke after a win | 200 | Clear 5,000 pieces |
-| **Tack** · Rare | Gecko of sticky notes. Very attached | Walks around the edge of the board | 200 | Make 400 powers |
-| **Inkling** · Rare | Baby octopus of spilled ink. Helps, sadly | Leaves a tiny print on the win slip | 200 | Finish 10 courier trips |
-| **Snippet** · Rare | Duckling of paper offcuts. Thinks Pip is its mother | Waddles after every move you make | 200 | Finish 4 weekly stories |
-| **Quire** · Legendary | Stag of writing paper, antlers full of bookmarks. Solemn | Recalls a page you have read | 400 | Beat 25 bosses |
-| **Glimmer** · Legendary | Anglerfish with a desk lamp. Afraid of the dark | Gives the page a warm evening glow | 400 | Get all 3 stars on 250 levels |
-| **Tome** · Legendary | Tortoise with a book for a shell. Dozes mid-sentence | Shows where your story stopped | 400 | Mix 150 pairs of powers |
-| **Mochi** · Legendary | Small yeti in a tissue box. Cries at good news | Hands Pip a tissue after a boss | 400 | Use coworker skills 300 times |
-| **Vellum** · Mythic | Sky whale of tracing paper, a night sky inside. Gentle, enormous | Drifts behind the map, singing one note | 700 | Beat level 500 |
-| **Thunderclip** · Mythic | Cat-sized storm dragon of paperclips. Dramatic | Rumbles at a big cascade | 700 | Finish 30 weekly stories |
-| **Greg** · Absurd | Kraken living in one coffee mug. Just here for the break room | A tentacle stamps the win slip | 900 | Earn 1,500 stars |
-| **The Nine-Thirty** · Absurd | One meeting with three heads: agenda, snacks, on mute | The heads vote on your win. Always two to one | 900 | Own any 10 other pets |
+| **Crumple** | Hedgehog of rejected drafts. Relentlessly hopeful | Smooths out an old joke after a win | 200 | Clear 5,000 pieces |
+| **Tack** | Gecko of sticky notes. Very attached | Walks along the edge of the board | 200 | Make 400 powers |
+| **Inkling** | Baby octopus of spilled ink. Helps, sadly | Leaves a tiny print on the win slip | 200 | Finish 10 courier trips |
+| **Snippet** | Duckling of paper offcuts. Thinks Pip is its mother | Waddles after every move you make | 200 | Finish 4 weekly stories |
+| **Quire** | Stag of writing paper, antlers full of bookmarks. Solemn | Reads a line from a finished chapter after a win | 400 | Beat 25 bosses |
+| **Glimmer** | Anglerfish with a desk lamp. Afraid of the dark | Leaves a pool of light around her seat | 400 | Get all 3 stars on 250 levels |
+| **Tome** | Tortoise with a book for a shell. Dozes mid-sentence | A ribbon on the piece you just coloured in | 400 | Mix 150 pairs of powers |
+| **Mochi** | Small yeti in a tissue box. Cries at good news | Brings a tissue after every boss | 400 | Use coworker skills 300 times |
+| **Vellum** | Sky whale of tracing paper, a night sky inside. Gentle, enormous | Drifts over the map, hums one note when tapped | 700 | Beat level 500 |
+| **Thunderclip** | Cat-sized storm dragon of paperclips. Dramatic | Rumbles and sparks at four matches in a row | 700 | Finish 30 weekly stories |
+| **Greg** | Kraken living in one coffee mug. Just here for the break room | Stamps your wins | 900 | Earn 1,500 stars |
+| **The Nine-Thirty** | One meeting with three heads: agenda, snacks, on mute | Votes on every win, two to one. Walks in on other pets' stories | 900 | Own any 10 other pets |
 
-Show all 12 from the start. You always choose which one. No eggs, draws, duplicates or "only today". Built so far: **Crumple, Snippet, Tack, Inkling and Greg**. The other seven are drawn and coloured, and get their words next.
+All 12 can be seen from the start, and you always choose which one. No eggs, draws, duplicates or "only today". The four at 200 stand open. Each dearer price is one shut row with small faces and names, so a new player reads four cards and three rows. Whoever is free to take comes first.
 
 ## 3. A different one for every friend
 
@@ -294,7 +295,7 @@ About 12,500 monthly app players clear $500 in the middle case. Generous earning
 | --- | --- | --- |
 | **Now 1** | Crumple: face separate from job, and the recolouring test | Yes |
 | **Now 2** | Gems worked out from progress, the pet page, Snippet | Yes. Milestones matter after the office is finished |
-| **Now 3** | Built: Tack, Inkling and Greg. Next: Vellum, then two pets at a time | Yes |
+| **Now 3** | Built: all twelve pets | Yes |
 | **Now 4** | Gem prices beside coin prices, and the limits per board | Yes |
 | **At 10,000 stable levels** | Apps, ratings and legal review. Then the wallet and its tests | Apps yes, wallet no |
 | **App launch** | Free, gems still earned only. Watch for a month | Yes |

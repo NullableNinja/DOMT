@@ -4,19 +4,28 @@
 // on: the one that comes along to levels. wins: levels won together, which is all that friendship is.
 import {PAPERS,PATTERNS} from './recolour.mjs';
 import {CHARMS} from './pet-art.mjs';
-import {gems,keepsGems} from './gems.mjs';
+import {counts,gems,keepsGems} from './gems.mjs';
 import {isOpen} from './schedule.mjs';
+import {storyDone} from './caseweek.mjs';
 
 const stars=s=>Object.values(s.stars||{}).reduce((a,b)=>a+b,0);
-const stories=s=>Object.values(s.benefits?.case?.weeks||{}).filter(w=>w.n>=30).length;
+const perfect=s=>Object.values(s.stars||{}).filter(n=>n===3).length;
+const stories=s=>Object.values(s.benefits?.case?.weeks||{}).filter(storyDone).length;
 // Every trip ever finished, by any coworker. Kept since trips began and never cleared.
 const trips=s=>Object.values(s.benefits?.staff?.field||{}).reduce((a,b)=>a+b,0);
 export const PETS=[
- {id:'crumple',name:'Crumple',price:200,kind:'Hedgehog of rejected drafts',habit:'Finds an old joke after a win.',deed:{text:'Clear 5,000 pieces',of:5000,at:s=>s.stats?.clears||0}},
- {id:'snippet',name:'Snippet',price:200,kind:'Duckling of paper offcuts',habit:'Waddles after every move you make.',deed:{text:'Finish 4 weekly stories',of:4,at:stories}},
- {id:'tack',name:'Tack',price:200,kind:'Gecko of sticky notes',habit:'Walks around the edge of the board.',deed:{text:'Make 400 powers',of:400,at:s=>s.stats?.made||0}},
- {id:'inkling',name:'Inkling',price:200,kind:'Baby octopus of spilled ink',habit:'Leaves a tiny print when you win.',deed:{text:'Finish 10 courier trips',of:10,at:trips}},
- {id:'greg',name:'Greg',price:900,kind:'Kraken in a coffee mug',habit:'Stamps your wins without being asked.',deed:{text:'Earn 1,500 stars',of:1500,at:stars}}
+ {id:'crumple',name:'Crumple',price:200,kind:'Hedgehog of rejected drafts',habit:'Finds an old joke after a win.',deed:{text:'Clear 5,000 pieces',unit:'pieces',of:5000,at:s=>s.stats?.clears||0}},
+ {id:'snippet',name:'Snippet',price:200,kind:'Duckling of paper offcuts',habit:'Waddles after every move you make.',deed:{text:'Finish 4 weekly stories',unit:'weekly stories',of:4,at:stories}},
+ {id:'tack',name:'Tack',price:200,kind:'Gecko of sticky notes',habit:'Walks along the edge of the board.',deed:{text:'Make 400 powers',unit:'powers',of:400,at:s=>s.stats?.made||0}},
+ {id:'inkling',name:'Inkling',price:200,kind:'Baby octopus of spilled ink',habit:'Leaves a tiny print when you win.',deed:{text:'Finish 10 courier trips',unit:'courier trips',of:10,at:trips}},
+ {id:'quire',name:'Quire',price:400,kind:'Stag of fine writing paper',habit:'Reads you a line from an old chapter when you win.',deed:{text:'Beat 25 bosses',unit:'bosses',of:25,at:s=>counts(s).bosses}},
+ {id:'glimmer',name:'Glimmer',price:400,kind:'Anglerfish with a desk lamp',habit:'Leaves a light on beside the board.',deed:{text:'Get 3 stars on 250 levels',unit:'levels',of:250,at:perfect}},
+ {id:'tome',name:'Tome',price:400,kind:'Tortoise with a book for a shell',habit:'Marks the last piece of your picture.',deed:{text:'Mix 150 pairs of powers',unit:'pairs',of:150,at:s=>s.stats?.paired||0}},
+ {id:'mochi',name:'Mochi',price:400,kind:'Small yeti in a tissue box',habit:'Brings a tissue after every boss.',deed:{text:'Use coworker skills 300 times',unit:'skills',of:300,at:s=>s.stats?.skills||0}},
+ {id:'vellum',name:'Vellum',price:700,kind:'Sky whale of tracing paper',habit:'Drifts over the map and knows one note.',deed:{text:'Beat level 500',unit:'levels',of:500,at:s=>s.stars?.[500]?500:Math.min(499,Math.max(0,(s.highest||1)-1))}},
+ {id:'thunderclip',name:'Thunderclip',price:700,kind:'Storm dragon of paper clips',habit:'Rumbles when a long chain goes off.',deed:{text:'Finish 30 weekly stories',unit:'weekly stories',of:30,at:stories}},
+ {id:'greg',name:'Greg',price:900,kind:'Kraken in a coffee mug',habit:'Stamps your wins without being asked.',deed:{text:'Earn 1,500 stars',unit:'stars',of:1500,at:stars}},
+ {id:'ninethirty',name:'The Nine-Thirty',price:900,kind:'One meeting with three heads',habit:'Votes on every win. It is always two to one.',deed:{text:'Adopt 10 other pets',unit:'pets',of:10,at:s=>Object.keys(s.pets?.own||{}).filter(id=>id!=='ninethirty').length}}
 ];
 export const TAGS=['Quite Busy','On Break','Out of Office','Employee of the Day','Do Not Bend','First Draft','Reply All','Fully Booked','Handle With Care','Back in Five','Mostly Glue','Very Important'];
 const BY_ID=Object.fromEntries(PETS.map(p=>[p.id,p]));
@@ -104,3 +113,5 @@ export function keepsPets(a,b){
  return Object.entries(x.own).every(([id,v])=>y.own[id]===v)&&Object.keys(x.looks).every(id=>!!y.looks[id])&&Object.entries(x.wins).every(([id,n])=>(y.wins[id]||0)>=n);
 }
 export const petsOpen=s=>isOpen(s,'pets');
+// A dot on the tab: nobody has looked inside yet, or a pet is free to take. Every pet seen has a look.
+export const petsNew=s=>petsOpen(s)&&(Object.keys(s.pets?.looks||{}).length<2||PETS.some(p=>!owns(s,p.id)&&deedOf(s,p).done));

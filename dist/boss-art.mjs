@@ -53,8 +53,8 @@ export function flinch(s,motion=true){
 }
 const WINDUP=170,STRIKE=430,GONE=680;
 const mark=(kind,color)=>'<span class="ba-mark '+kind+'" style="--hit:'+color+'">'+(kind==='slash'?'':Array.from({length:10},(_,k)=>'<i style="--k:'+k+'"></i>').join(''))+'</span>';
-// The whole boss leaps over the board. It covers the same 430 ms the game already waits.
-export function strike(s,id,figure,shell,root,motion=true,stand=''){
+// The whole boss leaps over the board and `hit` moves the desk. It covers the same 430 ms the game already waits.
+export function strike(s,id,figure,shell,hit,motion=true,stand=''){
  if(!motion||!shell)return;
  clearBoss();
  const [kind,color]=ATTACKS[id]||['slam','#e0303c'],el=document.createElement('div');
@@ -63,8 +63,7 @@ export function strike(s,id,figure,shell,root,motion=true,stand=''){
  later(()=>{
   moment='strike';show('strike');el.classList.add('hit');
   const art=el.querySelector('.boss-art');if(art)art.dataset.pose='strike';
-  const far=kind==='slam'?9:6;
-  root?.animate?.([0,1,-.8,.5,-.3,0].map(k=>({transform:'translate('+(kind==='slash'?k*far:0)+'px,'+(kind==='slash'?k*2:k*far)+'px)'})),{duration:300,easing:'ease-out'});
+  hit?.(kind);
  },WINDUP);
  later(()=>{moment=null;show(restPose(s));el.classList.add('leave')},STRIKE);
  later(()=>{if(actor===el)drop(el)},GONE);

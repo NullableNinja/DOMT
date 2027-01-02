@@ -90,21 +90,25 @@ const total=prizes=>{
 export function prepEvents(s,day=localDay()){
  if(s.events===undefined||!validEvents(s))s.events={cards:{},weeks:{},best:{}};
  const e=s.events,paid=[],turn=e.done===undefined;
- if(turn){paid.push({coins:payErrands(s)});if(!OLD.some(id=>s.schedule?.open[id]!==undefined))e.met=2}
+ if(turn){payErrands(s);if(!OLD.some(id=>s.schedule?.open[id]!==undefined))e.met=2}
  e.done??={};
  for(const [id,card] of Object.entries(e.cards))if(+id<=monthOf(day))paid.push(...payCard(s,card,+id<monthOf(day)));
  for(const [id,week] of Object.entries(e.weeks))if(+id<=weekOf(day))paid.push(...payWeek(s,week,turn&&+id===weekOf(day)));
  goalView(s,day);
- const text=total(paid);
- return text?'Prizes paid · '+text:'';
+ // The day may have turned before this ran, so the errands are read from what was really paid.
+ const text=total(paid),errands=errandPay-errandTold;errandTold=errandPay;
+ return [errands?'Your finished errands paid '+errands+' coins':'',text?'Prizes paid · '+text:''].filter(Boolean).join(' · ');
 }
+// What finished errands paid this session, for the toast and for the card about the calmer office.
+let errandPay=0,errandTold=0;
+export const errandsPaid=()=>errandPay;
 // Errands that were finished and never collected. Only saves from before the daily goals have any.
 export function payErrands(s){
  const d=s.day;if(!d||s.events?.done||!isOpen(s,'daily'))return 0;
  let coins=0;
  for(const [k,max,pay] of [['pieces',75,20],d.id%2?['made',4,25]:['fired',3,25],d.id%3?['wins',2,40]:['combo',3,40]])
   if(d[k]>=max&&!d.claimed.includes(k)){d.claimed.push(k);coins+=pay}
- s.coins+=coins;
+ s.coins+=coins;errandPay+=coins;
  return coins;
 }
 

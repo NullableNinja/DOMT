@@ -159,7 +159,7 @@ Shared rules: no save fields, no changed boards or scores, no new dialogs. Put l
 | 6 | Three or fewer levels left in the world | "{n} more finish this picture." |
 | 7 | Otherwise | "{Boss} is waiting at level {n}." |
 
-- It replaces only the stock sentence. Story lines and Case of the Week lines still win, so from level 29 it mostly fills the days when that week's story is finished. Never show two.
+- It replaces only the stock sentence. Story lines and Case of the Week lines still win, so from level 37 it mostly fills the days when that week's story is finished. Never show two.
 - First wins on the main path only. Not on boss, replay, Daily or Practice sheets.
 - Do not tease new rules or features. No number that could be untrue, no "only", no "don't stop".
 - If nothing matches, keep today's sentence.

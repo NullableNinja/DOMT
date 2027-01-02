@@ -30,6 +30,8 @@ const LAST=MONTHS.at(-1).at,css=readFileSync('dist/shop.css','utf8')+readFileSyn
 // Every thing: bought once, used, saved, drawn, and never charged twice.
 {let n=0;const s=fresh();
  for(const [kind,g] of Object.entries(GOODS))for(const x of g.list){
+  // Keepsakes are won in the Case of the Week. The shop shows one only to somebody who has it.
+  if(x.won){assert.equal(wareCard(s,kind,x.id,draw,LAST),'');assert.ok(!buy(s,kind,x.id,LAST));const r=fresh(147,{rewards:{treasures:{[x.id]:true}}});assert.ok(validRewards(r)&&use(r,kind,x.id));clean(wareCard(r,kind,x.id,draw,LAST));clean(treasureArt(x.id));continue}
   clean(wareCard(s,kind,x.id,draw,LAST));if(!x.cost){assert.ok(owns(s,kind,x.id));continue}
   const had=s.coins;assert.ok(!owns(s,kind,x.id));assert.ok(buy(s,kind,x.id,LAST),x.id);assert.equal(s.coins,had-x.cost);
   assert.ok(!buy(s,kind,x.id,LAST));assert.equal(s.coins,had-x.cost);

@@ -81,7 +81,7 @@ body.covered{overflow:hidden}
 .mix-top,.mix-track{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .dialog .toggle{min-width:65px;padding:8px 13px;font-size:14px;border-radius:99px;background:var(--panel);color:var(--quiet);border:1px solid var(--line);font-weight:900}
 .dialog .toggle[aria-checked=true]{background:#327255;color:#fff9e8;border-color:#649977}
-.dialog input[type=range]{width:100%;flex:1;min-width:0;margin:2px 0;padding:0;height:34px;accent-color:#bd6534;background:none;border:0;cursor:pointer}
+.dialog input[type=range]{width:100%;flex:1;min-width:0;margin:0;padding:0;height:44px;accent-color:#bd6534;background:none;border:0;cursor:pointer}
 [data-theme=dark] .dialog input[type=range]{accent-color:#ffce71}
 .mix-track output{color:var(--quiet);font-size:14px;width:45px;text-align:right}
 .still .board *,.still .board-shell{animation:none!important;transition:none!important}

@@ -121,7 +121,7 @@ export function bossCard({s,level,boss,art,attack,goals,goalArt,tips=[],room}){
 
 /* ---- Endings ---- */
 const coins=n=>n?'<span class="dk-earned" aria-label="'+n+' coins earned">'+ICON.coin+'<b data-count="'+n+'">+'+n+'</b></span>':'';
-const chips=(list,max=2)=>list.length?'<div class="dk-loot">'+(list.length>max+1?[...list.slice(0,max),'+'+(list.length-max)+' more']:list).map(x=>'<span>'+x+'</span>').join('')+'</div>':'';
+const chips=(list,max=2)=>list.length?'<div class="dk-loot">'+(list.length>max+1?[...list.slice(0,max),'+'+(list.length-max)+' more']:list).map(x=>'<span>'+x.replace(/^(.+) · (\+\d.*)$/,'<i>$1</i> <b>$2</b>')+'</span>').join('')+'</div>':'';
 export const scraps=n=>'<span class="dk-scraps" aria-hidden="true">'+Array.from({length:n},(_,i)=>{const a=i*2.399,q=90+(i*53%130);return '<i style="--x:'+Math.round(Math.cos(a)*q)+'px;--y:'+Math.round(Math.sin(a)*q-60)+'px;--r:'+(i*97%360)+'deg;--c:'+i%6+'" class="k'+i%6+'"></i>'}).join('')+'</span>';
 // A first win shows the world's picture with its new piece instead of a plain line.
 export function winSheet({title,stars,coin,mate,line,loot,main,map,notes='',picture=''}){
@@ -129,11 +129,12 @@ export function winSheet({title,stars,coin,mate,line,loot,main,map,notes='',pict
   (picture?'<div class="dk-said pictured">'+picture+mate+'<p>'+line+'</p></div>':'<div class="dk-said">'+mate+'<p>'+line+'</p></div>')+chips(loot)+notes+
   '<div class="dk-actions"><button class="dk-plain" data-action="'+map.action+'">'+map.label+'</button><button class="dk-go'+(main.label.length>9?' long':'')+'" data-action="'+main.action+'"><span>'+main.label+'</span>'+ICON.next+'</button></div></div>';
 }
-export function lossSheet({title,left,mate,line,more,map,aid='',notes='',streak=''}){
- return '<div class="dk-end loss"><div class="dk-end-head"><h2>'+title+'</h2></div><div class="dk-said">'+mate+'<p>'+line+'</p></div>'+streak+
-  '<div class="dk-left">'+left.map(g=>'<span class="dk-goal"><span class="goalicon">'+g.art+'</span><span><b>'+g.n+'</b><small>'+g.label+' left</small></span></span>').join('')+'</div>'+notes+aid+
+// What happened, then what can be done about it. On a phone held sideways the two stand side by side.
+export function lossSheet({title,left,mate,line,more,map,aid='',notes='',offers='',streak=''}){
+ return '<div class="dk-end loss"><div class="dk-told"><div class="dk-end-head"><h2>'+title+'</h2></div><div class="dk-said">'+mate+'<p>'+line+'</p></div>'+streak+
+  '<div class="dk-left">'+left.map(g=>'<span class="dk-goal"><span class="goalicon">'+g.art+'</span><span><b>'+g.n+'</b><small>'+g.label+' left</small></span></span>').join('')+'</div>'+notes+'</div><div class="dk-choose">'+offers+aid+
   (more?'<button class="dk-plain wide" data-action="continue" '+(more.disabled?'disabled':'')+'>'+more.label+'</button>':'')+
-  '<div class="dk-actions"><button class="dk-plain" data-action="'+map.action+'">'+map.label+'</button><button class="dk-go" data-action="retry"><span>Try again, free</span></button></div></div>';
+  '<div class="dk-actions"><button class="dk-plain" data-action="'+map.action+'">'+map.label+'</button><button class="dk-go" data-action="retry"><span>Try again, free</span></button></div></div></div>';
 }
 const point=(r,a)=>(200+r*Math.sin(a*Math.PI/180)).toFixed(1)+' '+(200-r*Math.cos(a*Math.PI/180)).toFixed(1);
 const pleats=(R,n,a,b)=>'<circle cx="200" cy="200" r="'+(R-10)+'" fill="'+b+'"/>'+Array.from({length:n},(_,i)=>{const w=360/n,at=i*w;return '<path d="M200 200L'+point(R-9,at)+'L'+point(R,at+w/2)+'z" fill="'+a+'"/><path d="M200 200L'+point(R,at+w/2)+'L'+point(R-9,at+w)+'z" fill="'+b+'"/>'}).join('');
