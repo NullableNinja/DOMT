@@ -4,7 +4,8 @@ import {ownMoves} from './spend.mjs';
 import {pursePay} from './coins.mjs';
 import {toughPay} from './tough.mjs';
 import {BOUNTY} from './arrivals.mjs';
-import {dropStep,straightWins,keepLongest} from './ladder.mjs';
+import {dropStep,keepLongest} from './ladder.mjs';
+import {runPay,startRow,endRow} from './streak.mjs';
 import {payErrands} from './events.mjs';
 import {countGoals,tallyMove} from './daygoals.mjs';
 import {FILE_PAY,fileOn,isFile,oldCase,beats} from './today-file.mjs';
@@ -93,6 +94,7 @@ export function init(s){
  return s;
 }
 export function prepBoard(s,b){
+ if(b!==s.journey)endRow(s);
  if(s.mode==='journey'&&s.streak>=10&&isOpen(s,'streak')&&!s.stars[b.level])b.superConfetti=true;
  const help=helpFor(s,onDuty(b,b.partner||0));
  b.moves+=help.moves+help.again;b.initialMoves=b.moves;
@@ -261,7 +263,7 @@ export function finishBoard(s,b,index=dayIndex()){
    s.mastery[n]=true;b.masteryAward=true;b.reward+=20;
   }
   if(b.first){
-   s.highest=Math.max(s.highest,n+1);s.streak++;keepLongest(s);giveCup(s,b,index);countWin(s,b);
+   s.highest=Math.max(s.highest,n+1);startRow(s);s.streak++;keepLongest(s);giveCup(s,b,index);countWin(s,b);
    if(b.boss!==null){
     // They join at their own level, gain a rank if they are already here, and otherwise leave a bounty.
     const who=b.legacyRecruit||BOSSES[caseOf(b)].recruit;
@@ -269,10 +271,8 @@ export function finishBoard(s,b,index=dayIndex()){
     else b.reward+=BOUNTY;
     if(b.legacyRecruit&&n<=CAMPAIGN_LENGTH)s.companions[BOSSES[(n/10-1)%BOSSES.length].recruit]??=1;
    }
-   const run=straightWins(s);
-   const settling=n<=SETTLING;
-   if(run===10&&!settling)s.boosts.prism++;
-   if(run%(settling?10:5)===0){s.boosts.cut++;b.streakGift=true}
+   const row=runPay(s,n);b.reward+=row.coins;
+   for(const k of ['cut','cross','prism'])if(row[k]){s.boosts[k]+=row[k];b.streakGift=true}
    if(n<=CAMPAIGN_LENGTH){
     if(n<=300&&n%50===0&&officeStatus(s,n/50-1).equipped)b.equipment=EQUIPMENT[n/50-1].name;
     let chapter=Math.floor((n-1)/10),progress=chaptersDone(s,chapter),gift=TOOL_WINS[progress],key=chapter+'-'+progress;

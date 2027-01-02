@@ -45,7 +45,7 @@ Benefits, the Drawer and After Hours are gone. Everything in them moved to one o
 | Practice, with Mix powers and Board studio | Drawer, Settings and Shifts | Settings |
 | My save | Benefits and Settings | Settings |
 | Install | Benefits, Drawer and Settings | Settings |
-| Win streak | Drawer and the ball | The ball in the top bar |
+| Win streak | Drawer and the ball | The count is on Play, on the goals, at the ball and on the win sheet. Tap the ball or the count on the sheet for everything about it |
 | Head start | Shop, and a button on the board | Bring along: a button on the board before the first move, on level cards and on the loss sheet |
 | Hot cocoa | New | On the map, beside Play, only when there is a cup |
 | Supply shop | After Hours and the coin button | The coin button |

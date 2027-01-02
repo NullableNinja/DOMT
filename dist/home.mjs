@@ -18,6 +18,8 @@ import {mapShell} from './map-view.mjs';
 import {icon} from './book.mjs';
 import {nextSpot,canPay,spotState} from './fitout.mjs';
 import {spotFace} from './hq-door.mjs';
+import {rowTag} from './streak-ui.mjs';
+import {shownRow} from './streak.mjs';
 
 // The first three levels are only the office, Pip and Play.
 export const firstDays=save=>save.highest<4;
@@ -64,10 +66,10 @@ export function homeView(save,draw,{clock='',mark='',cup='',tag=''}={}){
  const fresh=firstDays(save),x=nextStop(save),side=x.kind!=='level',run=save.journey,level=save.highest;
  const cont=run?.status==='playing'&&run.level===level&&run.introduced,due=fresh?[]:nudges(save,draw),half=halfPayday(save)&&due.find(x=>x.includes('data-due="payday"')),now=half||due[0]||(fresh?'':tag);
  if(half)mark='';
- return '<section class="hm'+(fresh?' fresh':'')+'"><h1 class="sr-only">Level '+count(level)+'. World '+count(worldOf(level)+1)+'</h1>'+mapShell()+
+ return '<section class="hm'+(fresh?' fresh':'')+(!side&&shownRow(save)?' has-row':'')+'"><h1 class="sr-only">Level '+count(level)+'. World '+count(worldOf(level)+1)+'</h1>'+mapShell()+
   (!fresh?'<button class="mp-where" data-action="map-worlds" aria-label="Jump to another world">'+mapIcon+'<b><i>World </i><span>'+count(worldOf(level)+1)+'</span></b></button>':'')+
   '<div class="hm-front"><button class="mp-back off" data-action="map-here">Back to '+(side?x.kind==='payday'?'Payday':'the bonus':count(level))+'</button>'+
   (level===1?'<p class="hm-note">Welcome to Lost &amp; Found. Help me find the rest of the office.</p>':'<div class="hm-slot">'+(mark||'<div data-slot="clock">'+clock+'</div>'+now)+'</div>')+
-  (cup?'<div class="hm-go">':'')+'<button class="hm-play" data-action="'+(side?'path-next':'map-level')+'" data-level="'+level+'"><span>'+(side?(x.playing?'Continue ':'Play ')+(x.kind==='payday'?'Payday':'bonus'):(cont?'Continue':'Play')+' level '+count(level))+'</span></button>'+(cup?cup+'</div>':'')+skipLine(x)+
+  (cup?'<div class="hm-go">':'')+'<button class="hm-play" data-action="'+(side?'path-next':'map-level')+'" data-level="'+level+'"><span>'+(side?(x.playing?'Continue ':'Play ')+(x.kind==='payday'?'Payday':'bonus'):(cont?'Continue':'Play')+' level '+count(level))+'</span>'+(side?'':rowTag(save))+'</button>'+(cup?cup+'</div>':'')+skipLine(x)+
   (fresh?'<p class="hm-hint">The rest of the office opens up as you go.</p>':'')+'</div></section>';
 }

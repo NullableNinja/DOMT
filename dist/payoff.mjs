@@ -3,6 +3,7 @@
 // never start on top of each other. Everything is already paid and saved before any of this runs.
 import {notesOf,AHEAD} from './payoff-sounds.mjs';
 import {shakeOf} from './react.mjs';
+import {showRow} from './streak-show.mjs';
 
 /* ---- Plans, in milliseconds after the sheet appears ---- */
 // A star is in place this long after its animation starts, and a slammed stamp this long. See desk.css.
@@ -115,6 +116,8 @@ export function createPayoff({play,settings,moving,buzz=()=>{}}){
    if(up)up.style.animationDelay=p.bar+'ms';
    return p;
   },
+  // Wins in a row come first, big, and then settle into their row. See streak-show.mjs.
+  row(root,plan){return showRow(root,{plan,moving:moving(),sound,play,buzz,during})},
   // A receipt: the sum counts up, then `done`.
   receipt(root,done){
    const el=root.querySelector('.ct-paid [data-count]'),sum=root.querySelectorAll('.po-sum');if(!el)return false;
