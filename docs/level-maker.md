@@ -13,14 +13,14 @@ HQ, My things, **Your levels**: a drafting table. Draw a board, beat it once, se
 
 ## The link
 
-`#file/m/<level>/<card>/<recording>`. At most 133 characters with the address, about 100 for most levels. Older versions of the game call it damaged and do nothing.
+`#file/m1/<level>/<card>/<recording>`. At most 134 characters with the address, about 100 for most levels. The digit is the version of the link. A game that meets a higher one says "Update first". Older versions of the game call it damaged and do nothing.
 
 - **level**: size, cut-outs, obstacles, colors, goals, moves, seed, face, two title tiles. One level has exactly one spelling, and the reader writes it again to compare. A sum of 18 bits catches letters lost on the way.
 - **card**, optional: face, moves, seconds, and whether the sender drew the level.
 - **recording**, optional: up to 600 letters, accepted and not read. Room for a replay. The seed and the board are in the level, so it only needs the swaps.
 - There is no free text. A link cannot say anything but a face and two words from our own lists.
 - Anybody can write any card. The game says "Beat 7 moves and 0:48" and never that somebody proved it.
-- `TYPES`, `FIRST` and `SECOND` may only grow at the end (the word lists are full at 32). Changing what an old link deals, in `madeBoard` or `dealBoard`, makes old results unfair: give it a new `VERSION`.
+- `TYPES`, `FIRST` and `SECOND` may only grow at the end (the word lists are full at 32). Changing what an old link deals, in `madeBoard` or `dealBoard`, makes old results unfair: give it a new `VERSION`, and keep reading the old one. New obstacles need a new digit too, because an older game cannot draw them.
 
 Not paintable: folded gate, seed pod, permit, printer jam.
 

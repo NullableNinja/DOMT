@@ -1,7 +1,7 @@
 // The way to the drafting table. Its modules come along when somebody draws, or opens a friend's level,
 // so the first screen never waits for them. The offline copy has them like everything else.
 import {isOpen} from './schedule.mjs';
-export const isMade=link=>typeof link==='string'&&link.startsWith('#file/m/');
+export const isMade=link=>typeof link==='string'&&/^#file\/m\d*\//.test(link.slice(0,20));
 // The clock of a made level: whole seconds in which the player could have moved.
 export const clockText=ms=>{const t=Math.min(3599,Math.max(0,Math.floor((ms||0)/1000)));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
 export const madeClock=s=>s.made?'<span class="mk-clock" role="timer" aria-label="Time">'+clockText(s.ms)+'</span>':'';

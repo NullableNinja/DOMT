@@ -11,7 +11,10 @@ export function createToasts({show,hide,covered,free=()=>true,wait=(f,ms)=>setTi
  let turn=0;
  const lasts=msg=>Math.max(2100,msg.length*48);
  const put=msg=>{up=true;show(msg)},gone=()=>{up=false;hide()};
- const say=msg=>{kept='';clearTimeout(timer);const mine=++turn,go=()=>{if(mine!==turn)return;if(!free()){wait(go,90);return}put(msg);timer=wait(gone,lasts(msg))};go()};
+ // Some news is heard out, like what a boss does from half health on. What comes up meanwhile is said after it.
+ let firm=false,after='';
+ const calm=()=>{firm=false;after=''};
+ const say=msg=>{kept='';clearTimeout(timer);const mine=++turn,go=()=>{if(mine!==turn)return;if(!free()){wait(go,90);return}put(msg);timer=wait(()=>{gone();firm=false;const m=after;after='';if(m)say(m)},lasts(msg))};go()};
  // Looks again until the way is clear. The newest message is the one worth reading.
  function watch(){
   if(watching)return;watching=true;
@@ -22,15 +25,15 @@ export function createToasts({show,hide,covered,free=()=>true,wait=(f,ms)=>setTi
   wait(look,350);
  }
  return {
-  toast(msg){if(!msg)return;if(holding)kept=msg;else say(msg)},
+  toast(msg,first=false){if(!msg)return;if(holding)kept=msg;else if(firm&&!first)after=msg;else{firm=first;say(msg)}},
   // An answer to a tap on the result itself cannot wait.
-  now(msg){turn++;clearTimeout(timer);put(msg);timer=wait(gone,lasts(msg))},
+  now(msg){calm();turn++;clearTimeout(timer);put(msg);timer=wait(gone,lasts(msg))},
   // From the last move of a board until its result has been put away.
-  hold(){if(!holding){holding=true;kept='';turn++;clearTimeout(timer);gone()}watch()},
+  hold(){if(!holding){holding=true;kept='';calm();turn++;clearTimeout(timer);gone()}watch()},
   // The player has moved on, so the message is done.
-  drop(){turn++;clearTimeout(timer);gone()},
+  drop(){calm();turn++;clearTimeout(timer);gone()},
   get holding(){return holding},
   lasts,
-  get up(){return up||!!kept}
+  get up(){return up||!!kept||!!after}
  };
 }

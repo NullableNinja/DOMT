@@ -1,5 +1,6 @@
 // Where everything lives. The punch clock on the map opens what is new today, Events has the week, HQ has what is owned,
 // Staff has people and trips, Pets has the pets and their gems, Settings has help and the save. docs/where-things-live.md lists it all.
+import {comma} from './numbers.mjs';
 import {albumStamps} from './opening-bonus.mjs';
 import {icon} from './book.mjs';
 import {gem} from './art.mjs';
@@ -26,15 +27,15 @@ export function door(s,{action,attrs='',feature='',art,name,note,ready=false}){
  return '<button class="dr'+(open?ready?' ready':'':' later')+'" data-action="'+action+'" '+attrs+'><span class="dr-art" aria-hidden="true">'+art+'</span><span><b>'+name+'</b><small>'+(open?note:opensText(s,feature))+'</small></span></button>';
 }
 export const hqTabs=on=>'<div class="sh-tabs">'+[['hq','Rooms'],['things','My things']].map(([a,name])=>'<button data-action="'+a+'" aria-pressed="'+(a===on)+'">'+name+'</button>').join('')+'</div>';
-const of=(n,total)=>n.toLocaleString('en-US')+' of '+total.toLocaleString('en-US');
+const of=(n,total)=>comma(n)+' of '+comma(total);
 export function thingsPage(s,draw){
  const letters=availableSecrets(s).filter(i=>!s.extras.read[i]).length,reward=isOpen(s,'gold')&&rewardsReady(s),stamps=albumStamps(s).length;
  const pictures=Object.keys(s.stars).filter(l=>l%10===0&&s.stars[l]).length;
  return '<section class="tb tb-things"><header class="tb-head"><h1 class="tb-sign">Headquarters</h1></header>'+hqTabs('things')+'<div class="dr-grid">'+
   door(s,{action:'chapters',art:icon(0),name:'Storybook',note:'The story so far'})+
   door(s,{action:'maker',feature:'maker',art:tableIcon(),name:'Your levels',note:'Draw one, send it',ready:!tableDoor()})+
-  door(s,{action:'pictures',art:icon(2),name:'Finished pictures',note:pictures?pictures.toLocaleString('en-US')+' finished':'Beat a boss to finish one'})+
-  door(s,{action:'collection',feature:'gold',art:'<span class="eb-foil">'+gem(0)+'<i></i></span>',name:'Collection',note:reward?'Reward to collect!':ownedItems(s).size.toLocaleString('en-US')+' found',ready:!!reward})+
+  door(s,{action:'pictures',art:icon(2),name:'Finished pictures',note:pictures?comma(pictures)+' finished':'Beat a boss to finish one'})+
+  door(s,{action:'collection',feature:'gold',art:'<span class="eb-foil">'+gem(0)+'<i></i></span>',name:'Collection',note:reward?'Reward to collect!':comma(ownedItems(s).size)+' found',ready:!!reward})+
   door(s,{action:'album',feature:'stamps',art:stampArt(1,1),name:'Stamps',note:stamps+(stamps===1?' stamp':' stamps')})+
   door(s,{action:'eb-open',attrs:'data-view="shredder" data-demo="0"',feature:'shredder',art:rosette(s.benefits.pin??0),name:'Rosettes',note:of(dies.filter((_,i)=>hasDie(s.benefits,i)).length,dies.length)+' earned'})+
   door(s,{action:'eb-open',attrs:'data-view="wardrobe" data-demo="0"',feature:'trips',art:dressedPip(s,draw),name:'Pip’s wardrobe',note:staffSummary(s).wardrobe})+

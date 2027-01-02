@@ -41,14 +41,17 @@ export function foot(v,need){
   (need?'<p class="mk-need" role="status">'+need.text+'</p>':'<p class="mk-gauge" data-feel="'+(n??'')+'" role="status"><span aria-hidden="true">'+FEEL.map((_,k)=>'<i'+(n!=null&&k<=n?' class="on"':'')+'></i>').join('')+'</span>'+(n==null?'Trying it out…':FEEL[n])+'</p>')+
   '<button class="mk-go" data-mk="try"'+(need?' disabled':'')+'>Play it</button>';
 }
+export const tagline=beaten=>beaten?'Beaten, so you can send it':'Beat it once to send it';
 export function tablePage(save,v,won={}){
  const l=v.level,need=missing(l);
- return '<section class="mk'+(won.friend?' mk-gold':'')+'" data-part="'+v.part+'"><header class="mk-top"><button class="mk-round" data-mk="leave" aria-label="Back">‹</button><button class="mk-name" data-mk="title" aria-label="'+titleOf(l)+'. Change the name"><small>Your level</small>'+titleOf(l)+'</button>'+
+ return '<section class="mk'+(won.friend?' mk-gold':'')+'" data-part="'+v.part+'"><header class="mk-top"><button class="mk-round" data-mk="leave" aria-label="Back">‹</button><button class="mk-name" data-mk="title" aria-label="'+titleOf(l)+'. Change the name"><small>'+tagline(v.beaten)+'</small>'+titleOf(l)+'</button>'+
   '<button class="mk-round" data-mk="undo" aria-label="Undo"'+(v.past.length?'':' disabled')+'>'+ICON.undo+'</button></header>'+
   '<div class="mk-paper">'+(won.own?MUG:'')+'<div class="mk-board" role="group" aria-label="Your board. Arrow keys move, Enter paints." style="--n:'+l.n+'">'+cells(l,need?.cells)+'</div></div>'+
-  '<div class="mk-desk"><div class="mk-tabs" role="group" aria-label="What to change">'+[['sheet','Shape'],['things','Obstacles'],['job','Goals']].map(([id,name])=>'<button data-mk="part" data-id="'+id+'" aria-pressed="'+(v.part===id)+'">'+name+'</button>').join('')+'</div>'+
+  RULER+'<div class="mk-desk"><div class="mk-tabs" role="group" aria-label="What to change">'+[['sheet','Shape'],['things','Obstacles'],['job','Goals']].map(([id,name])=>'<button data-mk="part" data-id="'+id+'" aria-pressed="'+(v.part===id)+'">'+name+'</button>').join('')+'</div>'+
   drawer(save,v)+'<footer class="mk-foot">'+foot(v,need)+'</footer></div></section>';
 }
+// Lies on free wood only, see maker.css.
+const RULER='<svg class="mk-things" viewBox="0 0 340 44" aria-hidden="true"><path d="M8 9h222v26H8z" fill="#b8741a"/><path d="M8 6h222v26H8z" fill="#ffc531"/><path d="'+Array.from({length:21},(_,k)=>'M'+(14+k*10.5)+' 6v'+(k%5?7:13)).join('')+'" stroke="#6f3d2e" stroke-width="1.6"/><g transform="rotate(-7 290 22)"><path d="M250 15h66v13h-66z" fill="#d8343c"/><path d="M250 21.5h66v6.5h-66z" fill="#9f1f2f"/><path d="m250 15-16 6.5 16 6.5z" fill="#f7dca4"/><path d="m239 19.5-5 2 5 2z" fill="#2e1d2f"/><path d="M316 15h9q5 0 5 6.5t-5 6.5h-9z" fill="#fc8fb0"/></g></svg>';
 // What stays on the table: a stamp on the plan for the first own level, gold tape for the first friend's.
 const MUG='<span class="mk-stamp" role="img" aria-label="Stamp: your first level"><svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="27" fill="#ffc531"/><circle cx="30" cy="30" r="22" fill="none" stroke="#b8741a" stroke-width="2.5" stroke-dasharray="4 3"/><path d="M39 12 22 38l-2 10 9-5 17-26z" fill="#d8343c"/><path d="m22 38 7 5-9 5z" fill="#fff2d4"/></svg></span>';
 
@@ -57,7 +60,7 @@ const plan=l=>'<i class="mk-plan" style="--n:'+l.n+'" aria-hidden="true">'+l.mas
 const row=(r,own)=>{
  const l=readLevel(r.code),id=' data-id="'+r.code+'"';
  return '<article class="sh-card mk-row">'+plan(l)+'<div><b>'+titleOf(l)+'</b><small>'+(r.m?'Best: '+moves(r.m)+' · '+time(r.t):own?'Beat it once, then you can send it.':'Not beaten yet.')+'</small></div><p class="mk-acts"><button class="mk-small go" data-mk="again"'+id+'>Play</button>'+
-  (r.m?'<button class="mk-small" data-mk="send"'+id+'>Send</button>':'')+(own?'<button class="mk-small" data-mk="edit"'+id+'>Change</button><button class="mk-small bin" data-mk="drop"'+id+' aria-label="Throw away '+titleOf(l)+'">'+ICON.clear+'</button>':'')+'</p></article>';
+  (r.m||own?'<button class="mk-small" data-mk="send"'+id+(r.m?'':' disabled')+'>Send</button>':'')+(own?'<button class="mk-small" data-mk="edit"'+id+'>Change</button><button class="mk-small bin" data-mk="drop"'+id+' aria-label="Throw away '+titleOf(l)+'">'+ICON.clear+'</button>':'')+'</p></article>';
 };
 export function shelfPage(d){
  return '<section class="sh-page mk-shelf">'+pageHead('Your levels',{back:'things',label:'Back to My things'})+

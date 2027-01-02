@@ -1,0 +1,86 @@
+/* Wins in a row: the tag, the chain on a win sheet, the slip on the map. See streak-ui.mjs. */
+.st-tag{display:inline-flex;align-items:center;gap:5px;padding:4px 10px 3px 6px;border-radius:5px;background:#fff2d4;color:#2e1d2f;font:800 16px/1.1 var(--title-font);white-space:nowrap;box-shadow:0 2px 0 #c9b283}
+.st-tag .st-two{flex:none;width:27px;height:18px;color:#e5484d}.st-tag b{font-size:20px;line-height:1}
+.st-tag.h1{background:#ffc531}.st-tag.h2{background:#c9235c;color:#fff8ea}.st-tag.h2 .st-two{color:#ffc531}
+.st-tag.h3{background:linear-gradient(100deg,#f0662a,#f7941d 55%,#ffc531)}.st-tag.h3 .st-two{color:#9a2b6b}
+/* On the corner of Play, and out of the way while the slip above it says the same. */
+.hm .hm-play{overflow:visible}.hm-play>.st-tag{position:absolute;right:8px;top:-17px;transform:rotate(2deg)}
+.hm.has-row .hm-play{margin-top:13px}.hm.recapping .hm-play>.st-tag{display:none}.hm.recapping.has-row .hm-play{margin-top:0}
+/* On the goals of a level. */
+.dk-call>.st-tag{align-self:center;z-index:1;margin:0 0 -32px;padding:7px 14px 5px 9px;font-size:20px;transform:rotate(-2.5deg)}
+.dk-call>.st-tag b{font-size:28px}.dk-call>.st-tag .st-two{width:34px;height:22px}
+/* Beside the board: on the ball, or alone before there is one. */
+.sc-ball b.h1,.sc-ball.on b.h1{background:var(--sun);color:#2e1d2f}.sc-ball b.h2,.sc-ball.on b.h2{background:#c9235c;color:#fff8ea}.sc-ball b.h3,.sc-ball.on b.h3{background:linear-gradient(100deg,#f0662a,#ffc531);color:#2e1d2f}
+.dk-top>.st-tag.mini{flex:none;align-self:center;min-height:30px;padding:5px 9px 3px 6px}
+/* The win sheet. The chain hangs over the upper edge. */
+#modal .st-row{position:relative;display:flex;align-items:center;gap:11px;width:100%;min-height:92px;margin:8px 0 0;padding:27px 14px 7px;border:0;border-radius:12px;background:#35273d;color:#fff8ea;text-align:left;box-shadow:0 3px 0 #140c19}
+#modal button.st-row{cursor:pointer}
+#modal .st-row.h1{background:#7c4310}#modal .st-row.h2{background:#7a1f43}#modal .st-row.h3{background:linear-gradient(100deg,#7a1f43,#a02e1c 60%,#a85a0c)}
+#modal .st-row .st-chain{position:absolute;left:0;top:-13px;width:100%;height:42px;overflow:visible}
+#modal .st-row>span{flex:1;min-width:0}#modal .st-row>span>b{display:block;font:800 20px/1.1 var(--title-font)}
+#modal .st-row>[data-row]{flex:none;min-width:.6em;color:var(--sun);font:800 62px/.86 var(--title-font);letter-spacing:-.02em;padding-top:6px}
+/* A gift turns the row gold. `static`: a weekend prize is called .gift as well, and keeps its number in the corner. */
+#modal .st-row.gift{background:linear-gradient(100deg,#ffc531,#ffd766 60%,#ffb02e);color:#2e1d2f}#modal .st-row.gift>[data-row]{color:#b3142c}#modal .st-row.gift .st-gift{position:static;font-size:inherit;padding:3px 8px;border-radius:9px;background:#35273d;color:#fff8ea}
+#modal .st-row small{display:block;margin-top:2px;color:#fff2d4;font:700 15px/1.2 var(--copy-font)}#modal .st-row .st-got{color:#2e1d2f}
+.st-gift{display:flex;align-items:center;gap:7px;flex:none;font-style:normal}#modal .st-gift>i{display:flex;align-items:center;gap:3px;width:auto;height:auto;border-radius:0;background:none}
+#modal .st-gift>i>:first-child{display:block;flex:none;width:34px;height:34px;margin:0;border-radius:0}.st-gift b{font:800 17px/1 var(--title-font)}#modal .st-row .st-gift b{color:inherit}
+#modal .st-row:not(.gift) .st-gift{opacity:.62}#modal .st-row:not(.gift) .st-gift>i>:first-child{width:28px;height:28px}
+.st-best{position:absolute;z-index:1;right:10px;top:14px;padding:6px 10px 4px;border-radius:4px;background:var(--red);color:#fff;font:800 16px/1 var(--title-font);transform:rotate(3deg);box-shadow:0 2px 0 var(--redd,#8d1a22)}
+#modal .st-row:has(.st-best) .st-gift{align-self:flex-end;margin-bottom:-2px}
+#modal .st-row.bare{min-height:70px}
+/* Many gifts are the second line themselves, right under the words. */
+#modal .st-row.many{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;align-content:center;gap:3px 12px}#modal .st-row.many>[data-row]{grid-row:1/3;align-self:center}#modal .st-row.many>span{align-self:end}#modal .st-row.many .st-gift{grid-column:2;place-self:start;gap:6px;padding:1px 8px;margin:0}#modal .st-row.many .st-gift>i>:first-child{width:22px;height:22px}#modal .st-row.many .st-gift b{font-size:15px}#modal .st-row.many .st-best{top:-15px}#modal .st-row.many .st-chain.st-chain{top:-20px}
+@media(max-width:350px){#modal .st-row.many{column-gap:8px}#modal .st-row.many .st-gift{gap:3px;padding-inline:6px}#modal .st-row.many .st-gift>i>:first-child{width:19px;height:19px}}
+.large #modal .st-row.many .st-gift{gap:2px;padding-inline:5px}.large #modal .st-row.many .st-gift b{font-size:13px}
+/* On the card that brings the ball. */
+.in-card .dk-exhibit:has(.st-tag){gap:12px}@media(max-width:350px){.in-card .dk-exhibit:has(.st-tag){gap:4px}#modal .dk-exhibit .st-tag{padding-inline:7px}}#modal .dk-exhibit .st-tag{width:auto;height:auto;padding:6px 12px 5px 9px;transform:rotate(-2deg)}#modal .dk-exhibit .st-tag .st-two{width:30px!important;height:20px!important}#modal .dk-exhibit .st-tag span{font-size:16px}
+/* On the sheet of a boss it is as wide, and a little lower: the stage above needs the room. */
+.sc-beside:has(>.st-row){width:100%;max-width:420px}#modal .sc-beside .st-row{flex:1 1 100%;min-height:78px;margin-top:10px;padding:22px 12px 5px}#modal .sc-beside .st-row>[data-row]{font-size:54px}#modal .sc-beside .st-row .st-chain{top:-14px;height:40px}#modal .sc-beside .st-best{top:10px;padding:5px 9px 3px;font-size:15px}
+#modal .dk-folder>.sc-beside:has(>.st-row){order:0}
+/* The stamp keeps to one line there, so the boss stands as tall as without the row. */
+@media(min-height:621px) and (max-aspect-ratio:1/1){#modal .dk-closed:has(.st-row) .dk-stamp{width:max-content;margin:-46px 0 0;padding:22px 28px 14px;font-size:38px;white-space:nowrap}.large #modal .dk-closed:has(.st-row) .dk-stamp{font-size:29px!important}#modal .dk-closed:has(.st-row)>.dk-folder>.dk-hired{margin-top:13px}#modal .dk-closed:has(.st-row) .dk-stamp br{display:none}}
+@media(min-height:621px) and (max-height:760px) and (max-aspect-ratio:1/1){.large body:has(.dk-closed .st-row) .fg-moment{top:86px;left:52px}}
+@media(min-height:761px) and (max-aspect-ratio:1/1){body:has(.dk-closed .st-row) .fg-moment{top:35svh}.large body:has(.dk-closed .st-row) .fg-moment{top:31svh}}
+/* While the big tag is up, the number is not in its row yet. See streak-show.mjs. */
+.st-row.wait :is([data-row],.st-link.new,.st-best),.st-row.wait>span{opacity:0}
+html:not(.still) .st-row.open>[data-row]{animation:st-up .3s cubic-bezier(.3,1.6,.5,1) both}html:not(.still) .st-row.open.gift .st-gift{animation:st-up .42s .08s cubic-bezier(.3,1.7,.5,1) both}html:not(.still) .st-row.open .st-best{animation:st-best .36s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes st-link{from{transform:translateY(-34px) rotate(-70deg);opacity:0}45%{opacity:1}}
+@keyframes st-up{from{transform:scale(1.35)}}
+@keyframes st-best{from{transform:rotate(-14deg) scale(2.1);opacity:0}}
+/* The big tag. It never catches a tap. */
+.st-big{position:fixed;inset:0;z-index:30;display:grid;place-items:center;align-content:center;pointer-events:none;overflow:hidden}
+.st-card{position:relative;display:flex;align-items:center;gap:14px;padding:16px 24px 10px;border-radius:12px;background:#fff2d4;color:#2e1d2f;transform:rotate(-3deg);opacity:0;box-shadow:0 7px 0 #c9b283,0 16px 26px #0e071366}
+.st-card b{font:800 104px/.86 var(--title-font);letter-spacing:-.03em;color:#d7263d}.st-card span{font:800 36px/1 var(--title-font);white-space:nowrap}
+.st-card em{position:absolute;right:14px;bottom:-19px;padding:8px 13px 5px;border-radius:5px;background:var(--red);color:#fff;font:800 22px/1 var(--title-font);transform:rotate(4deg);box-shadow:0 3px 0 var(--redd,#8d1a22)}
+.st-big.h1 .st-card{background:#ffc531}.st-big.h2 .st-card{background:#c9235c;color:#fff8ea}.st-big.h3 .st-card{background:linear-gradient(100deg,#d9421f,#f0662a 60%,#f7941d);color:#fff8ea}.st-big:is(.h2,.h3) .st-card b{color:#ffd95e}
+.st-big>.st-chain{width:min(96vw,420px);height:auto;max-height:22vh;margin-bottom:-20px;z-index:1;opacity:0;overflow:visible}
+.st-big.wide>.st-chain{width:106vw;max-height:26vh;margin-bottom:-6px}
+.st-big.m2 .st-card b{font-size:118px}.st-big.m3 .st-card b{font-size:132px}.st-big.m4 .st-card b{font-size:116px}.st-big.m4 .st-card{gap:10px;padding:20px 20px 14px}.st-big.m4 .st-card span{font-size:31px}
+.st-big .st-link.new{opacity:0}
+.st-big.in .st-card{opacity:1;animation:st-in .2s cubic-bezier(.3,1.4,.5,1) both}.st-big.in>.st-chain{opacity:1;animation:st-hang .24s ease-out both}
+.st-big.hit .st-link.new{opacity:1;animation:st-link .34s cubic-bezier(.3,1.7,.5,1) both;transform-box:fill-box;transform-origin:center}
+.st-big.hit .st-card b{animation:st-up .3s cubic-bezier(.3,1.7,.5,1) both}
+.st-big.out>:is(.st-chain,.st-scraps){opacity:0;transition:opacity .16s}
+@keyframes st-in{from{transform:rotate(5deg) translateY(-60px) scale(1.5);opacity:0}}
+@keyframes st-hang{from{transform:translateY(-50px);opacity:0}}
+.st-scraps{position:absolute;left:50%;top:52%}.st-scraps i{position:absolute;width:11px;height:16px;border-radius:2px;opacity:0}.st-scraps i:nth-child(3n){width:16px;height:9px}
+.st-big.hit .st-scraps i{animation:st-fly .95s var(--d) cubic-bezier(.15,.7,.4,1) both}
+@keyframes st-fly{0%{transform:none;opacity:1}55%{transform:translate(var(--x),var(--y)) rotate(calc(var(--t)*.6));opacity:1}100%{transform:translate(var(--x),calc(var(--y) + 26vh)) rotate(var(--t));opacity:0}}
+/* The slip on the map. */
+.hm-ball.st-slip{background:#3b2545}.hm-ball.st-slip .st-two{flex:0 0 36px;width:36px;height:24px;color:#ff5a52}.hm-ball.st-slip b{white-space:nowrap}
+.hm-ball.st-slip.h1{background:#7c4310}.hm-ball.st-slip:is(.h2,.h3){background:#7a1f43}.hm-ball.st-slip:is(.h2,.h3) .st-two{color:#ffc531}
+/* All about it. */
+.st-about .st-chain{display:block;width:100%;max-width:250px;height:auto;margin:2px auto 4px}#modal .st-gifts li{min-width:0}#modal .st-gifts li>*{min-width:0}#modal .st-gifts li.many{flex-wrap:wrap}#modal .st-gifts li.many>span{flex:1 1 55%}#modal .st-gifts li.many>em{flex:0 0 100%;justify-content:center;min-width:0}
+#modal .st-gifts .st-gift{color:var(--dye)}#modal .st-gifts span{flex:1}
+.st-ball{display:flex;align-items:center;justify-content:center;gap:12px;margin:14px 0 8px}#modal .st-ball .sc-art{width:52px;height:52px;margin:0}#modal .st-ball h3{margin:0}
+/* Small and sideways phones. */
+@media(max-width:350px){.hm.has-row .hm-play{margin-top:16px}.st-tag{font-size:15px}.hm-play>.st-tag{right:5px}#modal .st-row{min-height:78px;padding:25px 11px 6px;gap:9px}#modal .st-row>span>b{font-size:18px}#modal .st-row>[data-row]{font-size:50px}.st-card b{font-size:86px!important}.st-card span{font-size:29px}#modal .st-row small{font-size:14px}#modal .st-gift>i>:first-child{width:28px;height:28px}#modal .st-gifts .st-gift{gap:3px}#modal .st-gifts .st-gift>i>:first-child{width:24px;height:24px}}
+@media(max-height:620px) and (max-aspect-ratio:1/1){#modal .st-row{min-height:66px;padding:19px 11px 4px;margin-top:6px}#modal .st-row .st-chain{top:-14px;height:40px}#modal .st-row>[data-row]{font-size:46px}.st-best{top:5px}}
+@media(max-height:520px) and (min-aspect-ratio:1/1){
+ .hm-play>.st-tag{top:-15px}.dk-call>.st-tag{margin-bottom:-26px;padding:5px 11px 3px 7px;font-size:16px}.dk-call>.st-tag b{font-size:22px}
+ #modal .st-row{min-height:58px;padding:16px 12px 3px;margin:0}#modal .st-row .st-chain{top:-13px;height:36px}#modal .st-row>[data-row]{font-size:42px}.st-card b{font-size:88px!important}.st-big>.st-chain{width:min(60vw,420px)}.st-big.wide>.st-chain{width:100vw;max-height:30vh}#modal .st-row>span>b{font-size:17px}#modal .st-row small{margin-top:0;font-size:14px}#modal .st-gift>i>:first-child{width:26px;height:26px}.st-best{top:4px;font-size:14px}
+ #modal .dk-end.win:has(.pictured)>.st-row{grid-area:3/2}#modal .dk-end.win:has(.pictured):not(:has(.co-row))>.st-row{grid-area:2/2/4/3;align-self:center}
+ /* The other small things of a later level (win-row.css) go under the picture. */
+ #modal .dk-end.win:has(.pictured):has(.st-row)>.wn-row.wn-row{grid-area:5/1;align-self:center;flex-wrap:nowrap}
+}
+@media(prefers-reduced-motion:reduce){.st-row :is([data-row],.st-gift,.st-best){animation:none!important}}

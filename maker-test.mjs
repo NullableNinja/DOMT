@@ -1,6 +1,6 @@
 // Levels that players draw: the link, the rules of the table, a fair game, the gauge and the shelf.
 import assert from 'node:assert/strict';
-import {TYPES,TINTED,FIRST,SECOND,LONGEST,KINDS,writeLevel,readLevel,writeCard,readCard,readMade,madeLink,sound,formed,unknownType,titleOf} from './dist/maker-code.mjs';
+import {TYPES,TINTED,FIRST,SECOND,LONGEST,KINDS,writeLevel,readLevel,writeCard,readCard,readMade,madeLink,sound,formed,isNewer,unknownType,titleOf} from './dist/maker-code.mjs';
 import {newDraft,missing,stuck,madeBoard,surprise,paint,setJob,setColors,tray,STARTERS} from './dist/maker.mjs';
 import {games,sofa,feel,fitting,measure,visibleIdeas,GAMES} from './dist/maker-sim.mjs';
 import {clean,openShelf,packShelf,unpackShelf,joinShelf,SHELF,KEY} from './dist/maker-store.mjs';
@@ -29,18 +29,19 @@ const wild=(dense,kinds,n)=>{
 const KEPT='MwCEkGe0lfv________9ABgAAAACqAAAAAAFUAAAAAAKc2';
 {const l=readLevel(KEPT);ok(l);eq([l.n,l.colors,l.moves,titleOf(l),l.goals,l.obstacles.filter(Boolean).length],[8,5,32,'The Frozen Rocket',[{c:1,total:10}],8]);eq(writeLevel(l),KEPT)}
 for(let k=0;k<1500;k++){const l=wild(rand(),1+rnd(KINDS),6+rnd(4)),code=writeLevel(l);ok(code.length<=LONGEST);eq(readLevel(code),l)}
-ok(('https://nullableninja.github.io/DOMT/'+madeLink('x'.repeat(LONGEST))+'/12345').length<=133);
+ok(('https://nullableninja.github.io/DOMT/'+madeLink('x'.repeat(LONGEST))+'/12345').length<=134);
 // ---- Anything else is refused, and quickly. ----
 const sample=writeLevel(wild(.3,3,8)),abc='ABCXYZabcxyz0189-_';
 for(let k=0;k<20000;k++){const i=rnd(sample.length),x=sample.slice(0,i)+abc[rnd(abc.length)]+sample.slice(i+1);if(x!==sample)assert.equal(readLevel(x),null)}checks++;
 for(let k=0;k<20000;k++){const x=Array.from({length:10+rnd(75)},()=>abc[rnd(abc.length)]).join(''),l=readLevel(x);if(l){assert.ok(sound(l));madeBoard(l)}}checks++;
 for(const x of [null,undefined,7,{},'','x',sample+'A',sample.slice(0,-1),'A'.repeat(5000),sample+'\n','<script>'])eq(readLevel(x),null);
-for(const x of ['#file/m/'+sample+'/','#file/m/'+sample+'/AAAAA','#file/m/'+sample+'/12','#file/m/'+sample+'/12345/'+'x'.repeat(601),'#file/m/../'+sample,'#file/m/'+sample+'?a=1',' #file/m/'+sample,'#file/m/'+'A'.repeat(1e6)])eq(readMade(x),null);
-eq(readPass('#file/m/'+sample),null,'an older game calls it damaged');
+for(const x of ['#file/m1/'+sample+'/','#file/m1/'+sample+'/AAAAA','#file/m1/'+sample+'/12','#file/m1/'+sample+'/12345/'+'x'.repeat(601),'#file/m1/../'+sample,'#file/m1/'+sample+'?a=1',' #file/m1/'+sample,'#file/m1/'+'A'.repeat(1e6)])eq(readMade(x),null);
+eq(readPass('#file/m1/'+sample),null,'an older game calls it damaged');
 for(const c of [{maker:true,face:23,moves:127,seconds:3599},{maker:false,face:0,moves:1,seconds:1}]){const t=writeCard(c);eq([t.length,readCard(t)],[5,c])}
 for(const c of [{maker:true,face:24,moves:5,seconds:5},{maker:true,face:1,moves:0,seconds:5},{maker:true,face:1,moves:128,seconds:5},{maker:true,face:1,moves:5,seconds:3600},{maker:1,face:1,moves:5,seconds:5}])eq(writeCard(c),null);
-{const c=writeCard({maker:true,face:3,moves:7,seconds:48}),p=readMade('#file/m/'+sample+'/'+c+'/a-recording_1');eq([p.code,p.card.moves,p.recording],[sample,7,'a-recording_1']);eq(readMade('#file/m/'+sample).card,null)}
+{const c=writeCard({maker:true,face:3,moves:7,seconds:48}),p=readMade('#file/m1/'+sample+'/'+c+'/a-recording_1');eq([p.code,p.card.moves,p.recording],[sample,7,'a-recording_1']);eq(readMade('#file/m1/'+sample).card,null)}
 
+ok(isNewer('#file/m2/whatever!')&&isNewer('#file/m12/'+sample)&&!isNewer('#file/m1/'+sample)&&!isNewer('#file/m0/x')&&!isNewer(null));eq(readMade('#file/m2/'+sample),null);
 // ---- The table. ----
 const empty=newDraft();ok(formed(empty)&&!sound(empty));ok(missing(empty).job);
 const put=(cells,type,l=empty)=>{for(const i of cells)l=paint(l,i,type);return l};

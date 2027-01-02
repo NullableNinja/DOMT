@@ -1,11 +1,11 @@
 // The drafting table at work: pages, hands, the gauge, playing a drawn level and sending it.
 // The markup is in maker-ui.mjs, what a level may be in maker.mjs, the shelf in maker-store.mjs.
-import {writeLevel,readLevel,readMade,madeLink,readCard,titleOf,FIRST,SECOND} from './maker-code.mjs';
+import {writeLevel,readLevel,readMade,isNewer,madeLink,readCard,titleOf,FIRST,SECOND} from './maker-code.mjs';
 import {madeBoard,missing,paint,setJob,setMoves,setColors,setSheet,surprise,newDraft} from './maker.mjs';
 import {measure,feel,fitting} from './maker-sim.mjs';
 import {shelfHere} from './maker-store.mjs';
 import {clockText} from './maker-door.mjs';
-import {tablePage,cells,foot,shelfPage,titleSheet,dropSheet,offerSheet,ownSheet,friendSheet,introSheet,sheets} from './maker-ui.mjs';
+import {tablePage,cells,foot,shelfPage,tagline,titleSheet,dropSheet,offerSheet,ownSheet,friendSheet,introSheet,sheets} from './maker-ui.mjs';
 import {newRules,isNew,shareLink} from './pass.mjs';
 
 const PAST=40;
@@ -41,7 +41,7 @@ export function createMaker(env){
   if(all){const tray=root.querySelector('.mk-tray'),x=tray?.scrollLeft||0,on=document.activeElement?.closest?.('[data-mk]')?.dataset,was=on&&{...on};draw();const now=env.root().querySelector('.mk-tray');if(now&&v.part===root.dataset.part)now.scrollLeft=x;
    if(was)[...env.root().querySelectorAll('[data-mk]')].find(b=>['mk','id','by'].every(k=>b.dataset[k]===was[k]))?.focus({preventScroll:true});return}
   board.innerHTML=cells(v.level,need?.cells);if(at!=null)focusCell(+at);
-  root.querySelector('.mk-foot').innerHTML=foot(v,need);root.querySelector('[data-mk=undo]').disabled=!v.past.length;
+  root.querySelector('.mk-foot').innerHTML=foot(v,need);root.querySelector('.mk-name small').textContent=tagline(beaten());root.querySelector('[data-mk=undo]').disabled=!v.past.length;
   const moves=root.querySelector('[data-moves]');if(moves)moves.textContent=v.level.moves;
  }
  function focusCell(i){const b=env.root().querySelector('.mk-board');for(const c of b.children)c.tabIndex=-1;const c=b.children[i];if(c){c.tabIndex=0;c.focus({preventScroll:true})}}
@@ -52,8 +52,9 @@ export function createMaker(env){
  }
  function draw(){
   v.level??=blank();gauge();
-  env.root().innerHTML=tablePage(save(),v,shelf.data.won);hands(env.root().querySelector('.mk-board'));
+  env.root().innerHTML=tablePage(save(),{...v,beaten:beaten()},shelf.data.won);hands(env.root().querySelector('.mk-board'));
  }
+ const beaten=()=>{const code=writeLevel({...v.level,face:face()});return !!(code&&shelf.own(code)?.m)};
  // One stroke paints one thing. It starts with what the first space needs: a second stroke over the same takes it off.
  function hands(board){
   let stroke=null;
@@ -92,8 +93,9 @@ export function createMaker(env){
   const code=writeLevel(l),b=madeBoard(l,code);if(!b){env.toast('That level does not work in this version of the game.');return}
   Object.assign(b,{madeLink:link,made,madeName:titleOf(l),ms:0});env.play(b);
  }
+ const bad=link=>env.toast(isNewer(link)?'This level comes from a newer game. Update first: close the game and open it again.':'That link is damaged. Ask for a fresh one.');
  function play(link){
-  const p=readMade(link);if(!p||missing(p.level)){env.toast('That link is damaged. Ask for a fresh one.');return}
+  const p=readMade(link);if(!p||missing(p.level)){bad(link);return}
   const mine=!!shelf.own(p.code);if(!mine)shelf.meet(p.code,p.card);
   start(link,mine?'own':'friend',p.level);
  }
@@ -113,7 +115,7 @@ export function createMaker(env){
  }
  function offer(link){
   const p=readMade(link);
-  if(!p||missing(p.level)){env.toast('That link is damaged. Ask for a fresh one.');return}
+  if(!p||missing(p.level)){bad(link);return}
   const own=shelf.own(p.code),b=madeBoard(p.level,p.code);
   env.modal(offerSheet(p,link,b,env.draw,{own,rules:newRules(save(),b),fresh:isNew(save())}),false,'dk-dialog sheet');env.focus();
  }
@@ -138,7 +140,8 @@ export function createMaker(env){
   word({id,by}){const k=+id,len=[FIRST,SECOND][k].length,t=[...v.level.title];t[k]=(t[k]+Math.sign(+by)+len)%len;name(t)},
   words(){name([roll(FIRST.length),roll(SECOND.length)])},
   try:tryIt,
-  fresh(){v.level=blank();v.auto=true;v.from=null;v.past=[];v.part='things';keepDraft();env.go('draft')},
+  // What lay on the table is one undo away.
+  fresh(){const old=v.level;v.level=blank();v.auto=true;v.from=null;v.past=old&&(old.goals.length||old.obstacles.some(Boolean)||old.mask.includes(false))?[old]:[];v.part='things';keepDraft();env.go('draft')},
   edit({id}){
    const l=readLevel(id);if(!l)return;
    Object.assign(v,{level:{...l,face:face()},from:id,past:[],auto:false,part:'things'});keepDraft();env.close();env.go('draft');

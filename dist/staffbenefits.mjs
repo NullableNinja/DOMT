@@ -6,7 +6,7 @@ import {MEDALS,medalCount} from './medals.mjs';
 import {stickerCount} from './events.mjs';
 import {STICKERS} from './stamps.mjs';
 import {tinyBall} from './ball.mjs';
-import {longestStreak} from './ladder.mjs';
+import {inARow,bestRow} from './streak.mjs';
 import {earnedTitle,nextTitle} from './badge-titles.mjs';
 import {OUTFITS,ownsLook,hasUpgrade} from './spend.mjs';
 import {MONTHS} from './catalog.mjs';
@@ -276,7 +276,7 @@ function profile(s,p,draw,demo,pin){
  const numbers=[
   [Object.values(s.stars).filter(Boolean).length,'Levels won'],
   [Object.values(s.stars).reduce((a,b)=>a+b,0),'Stars'],
-  [s.streak,'Win streak'],[longestStreak(s),'Longest streak'],[stats.made,'Powers made'],[stats.bestChain,'Best chain'],[stats.clears,'Tiles cleared'],
+  [inARow(s),'Wins in a row'],[bestRow(s),'Best in a row'],[stats.made,'Powers made'],[stats.bestChain,'Best chain'],[stats.clears,'Tiles cleared'],
   [Object.keys(s.companions).length,'Coworkers'],[total(p),'Trips']
  ];
  // The list of medals is in one place, with their pictures. Here is only how many.

@@ -1,10 +1,12 @@
 // A level somebody made, written into a link and read back. Only numbers go in: a board, its obstacles, the
 // job, a coworker's face and two tiles of a title. A link comes from anywhere, so reading is strict: every
 // number has its range, the same level has exactly one spelling, and anything odd is null.
-//   #file/m/<level>            a level, before anybody finished it
-//   #file/m/<level>/<card>     the same, with the moves and time of whoever sent it
-//   #file/m/<level>/<card>/<recording>   room for a recording of that game. Nothing reads it yet.
-// A version of the game that does not know these links says that the link is damaged.
+//   #file/m1/<level>           a level, before anybody finished it
+//   #file/m1/<level>/<card>    the same, with the moves and time of whoever sent it
+//   #file/m1/<level>/<card>/<recording>   room for a recording of that game. Nothing reads it yet.
+// The digit is the version of this writing. A game that meets a higher one says "Update first". Whatever an
+// older game would read wrongly or not at all needs a new digit: a longer TYPES too. A game from before these
+// links says that the link is damaged.
 import {OBSTACLES} from './engine.mjs';
 
 // The place in this list is the number in the link. New ones go to the end, and none ever moves.
@@ -91,12 +93,13 @@ export function readCard(text){
  const r=reader(text),c={maker:r.get(1)===1,face:r.get(5),moves:r.get(7),seconds:r.get(12)};
  return writeCard(c)===text?c:null;
 }
-const SHAPE=/^#file\/m\/([\w-]{10,200})(?:\/([\w-]{5})(?:\/([\w-]{1,600}))?)?$/;
-export const isMade=link=>typeof link==='string'&&link.startsWith('#file/m/');
+const SHAPE=/^#file\/m1\/([\w-]{10,200})(?:\/([\w-]{5})(?:\/([\w-]{1,600}))?)?$/;
+// Written by a game newer than this one.
+export const isNewer=link=>{const m=typeof link==='string'&&/^#file\/m([1-9]\d{0,3})\//.exec(link.slice(0,20));return !!m&&+m[1]>VERSION};
 export function readMade(link){
  const m=typeof link==='string'&&link.length<=900&&SHAPE.exec(link);if(!m)return null;
  const level=readLevel(m[1]),card=m[2]?readCard(m[2]):null;
  return !level||m[2]&&!card?null:{code:m[1],level,card,recording:m[3]||null};
 }
-export const madeLink=(code,card=null)=>{const c=card&&writeCard(card);return '#file/m/'+code+(c?'/'+c:'')};
+export const madeLink=(code,card=null)=>{const c=card&&writeCard(card);return '#file/m'+VERSION+'/'+code+(c?'/'+c:'')};
 export const unknownType=t=>!Object.hasOwn(OBSTACLES,t);
