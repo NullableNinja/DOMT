@@ -31,6 +31,7 @@ Ten or more features were open by level 6, and several cards carried two or thre
 | 13 | Punch clock on Home, with the time card | No, it says "Punch in" | No stamps |
 | 15 | First bonus stage with a stamp. Stamps are kept at HQ, marked open at 16 | No, a stop halfway up the map | Shown locked on the map |
 | 22 | Coworker gauge and Staff | Yes | The boss sheet gives the first day. The card puts the first hire on duty |
+| 35 | Rescue in place of every fourth bonus stage: three minutes, or 36 moves without the clock | No, its start card says it in two sentences | The quiet bonus stage |
 | 31 | Today's goals | No, three ticks on the punch clock | No goals |
 | 37 | Case of the Week, at the top of Events | Yes | Nothing is collected, and ranks are paid as they are reached. From then on its bar hangs under the top row of the map. The save key is still `shredder` |
 | 45 | Rush Hour in place of every second bonus stage: one minute, or 20 moves without the clock | No, its start card says it in one sentence | The quiet bonus stage |

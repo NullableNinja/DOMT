@@ -20,7 +20,7 @@ const toolIn=(s,wins)=>{
 };
 const bossName=s=>BOSSES[whoAt(s,s.highest)].name;
 export const LINES=[
- (s,stop)=>stop.kind==='bonus'?stop.rush?'Rush Hour next. Skip it if you like.':'Bonus case next. Skip it if you like.':'',
+ (s,stop)=>stop.kind==='bonus'?stop.rush?'Rush Hour next. Skip it if you like.':stop.rescue?'Somebody needs a hand. Skip it if you like.':'Bonus case next. Skip it if you like.':'',
  (s,stop)=>stop.kind==='payday'?'Payday next. Six free moves.':'',
  s=>s.highest%10===0?bossName(s)+' is behind the next door.':'',
  s=>toolIn(s,1)&&'Next win: free '+toolIn(s,1)+'.',

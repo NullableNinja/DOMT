@@ -28,6 +28,7 @@ To keep it clear for a child, gems never turn into coins or coins into gems. A s
 | Beat a new level ending in 5 | 3 |
 | Beat a new boss level | 8 |
 | Finish a world of 50 levels | 20 more |
+| Every 10 stars, replays and old stars included | 5 |
 | Case of the Week: rank 5, then rank 8 | 5 + 5 |
 | Case of the Week: ranks 12, 16, 17, 19, then 22 to 24 | 5 each, then 3 + 3 + 4 |
 | Finish today's goals | 2 |
@@ -40,25 +41,29 @@ Nothing pays for merely turning up, inviting friends or watching anything.
 
 | Player | New levels a week | Gems a week, once features are open | Range |
 | --- | ---: | ---: | --- |
-| Casual, 3 days | 15 | 42 | 36–50 |
-| Regular, 5 days | 40 | 97 | 92–112 |
-| Keen, daily | 98 | 194 | 184–214 |
+| Casual, 3 days | 15 | 57 (was 42) | 51–65 |
+| Regular, 5 days | 40 | 137 (was 97) | 130–152 |
+| Keen, daily | 98 | 290 (was 194) | 280–312 |
+
+Stars add one gem for every new level: fair play on 4,000 wins between levels 150 and 2,600 brought 2.0 stars each. Replays come on top, half a gem for each star that was missing, and are not in the table.
+
+**What this does to the pet prices.** The prices stay, so pets are effectively a quarter to a third cheaper: gems arrive 36% faster for a casual player, 41% for a regular and 49% for a keen one. By gems alone, without a single deed, all twelve take 99 weeks instead of about 133 for a casual player, 42 instead of 58 for a regular and 20 instead of 29 for a keen one. Old stars are paid at once: 600 stars, about level 300, are 300 gems or one Rare on the spot; 6,000 stars are 3,000 gems, more than half the set. The rates can never be lowered again. If pets should last longer, the answer is new pets, not dearer ones.
 
 ### What someone who never pays can have
 
 | Player | After | Gems earned | Coins earned | Pets, by gems and deeds together |
 | --- | --- | ---: | ---: | --- |
-| Casual | 1 month | 110 | 6,500 | First Rare |
-| | 3 months | 430 | 22,000 | Every Rare |
-| | 12 months | 1,900 | 92,000 | Most of the set |
-| Regular | 1 month | 290 | 18,000 | Nearly every Rare |
-| | 3 months | 1,020 | 59,000 | Every Rare, several Legendary |
-| | 12 months | 4,200 | 236,000 | All 12 |
-| Keen | 1 month | 660 | 43,000 | Every Rare, several Legendary |
-| | 3 months | 2,200 | 142,000 | All or nearly all 12 |
-| | 12 months | 8,900 | 569,000 | All 12, and thousands of gems over |
+| Casual | 1 month | 170 | 6,500 | First Rare |
+| | 3 months | 620 | 22,000 | Every Rare |
+| | 12 months | 2,700 | 92,000 | Most of the set |
+| Regular | 1 month | 450 | 18,000 | Nearly every Rare |
+| | 3 months | 1,540 | 59,000 | Every Rare, several Legendary |
+| | 12 months | 6,300 | 236,000 | All 12 |
+| Keen | 1 month | 1,040 | 43,000 | Every Rare, several Legendary |
+| | 3 months | 3,440 | 142,000 | All or nearly all 12 |
+| | 12 months | 13,900 | 569,000 | All 12, and thousands of gems over |
 
-All 12 pets cost 5,600 gems, but each also has a free deed. The regular player's coins also cover today's whole lasting coin shop and a year of monthly items, 187,700 together.
+The gems from stars were added to the earlier figures; the last column was not worked out again and is now on the low side. All 12 pets cost 5,600 gems, but each also has a free deed. The regular player's coins also cover today's whole lasting coin shop and a year of monthly items, 187,700 together.
 
 **Promise:** earning rates never fall when gems go on sale.
 

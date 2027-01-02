@@ -43,8 +43,9 @@ export function createDoor(g,version){
   // On a win sheet it is behind the picture, so the sheet does not get longer.
   picture(root,mode,s){
    const pic=root.querySelector('.pictured .restoration'),x=pic&&due()&&book.of(mode,s);if(!x)return;
-   const b=document.createElement('button');b.className='restoration wt-pic';b.dataset.action='watch';b.dataset.id=x.id;b.setAttribute('aria-label','Watch this game again');
-   b.innerHTML=pic.innerHTML+'<i aria-hidden="true">▶</i>';pic.replaceWith(b);
+   // It lies over the picture and under whatever else has its place on it.
+   const b=document.createElement('button');b.className='wt-pic';b.dataset.action='watch';b.dataset.id=x.id;b.setAttribute('aria-label','Watch this game again');
+   b.innerHTML='<i aria-hidden="true">▶</i>';pic.append(b);
   },
   shelf:s=>door(s,{action:'games',feature:'watch',art:'<span class="wt-door">▶</span>',name:'Your last games',note:book.list().length?'Watch '+(book.list().length===1?'it':'them')+' again':'Nothing here yet'}),
   // True when the button was one of ours.

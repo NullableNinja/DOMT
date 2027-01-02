@@ -59,7 +59,7 @@
 #modal .wt-fact{font:700 16px/1.3 var(--copy-font)}.wt-fact b{font:900 20px/1 var(--title-font)}
 .wt-left{display:flex;flex-wrap:wrap;gap:8px 18px}.wt-left .dk-goal{display:flex;align-items:center;gap:8px}.wt-left .goalicon{position:relative;width:38px;height:38px}.wt-left b{display:block;font:900 20px/1 var(--title-font)}.wt-left small{font:800 14px/1.2 var(--copy-font)}
 /* On a win the picture itself is the way in. */
-#modal .wt-pic{display:block;width:100%;padding:0;border:0;background:none;box-shadow:none;color:inherit;font:inherit;text-align:inherit;cursor:pointer}
+#modal .wt-pic{position:absolute;inset:0;z-index:1;width:auto;min-height:0;margin:0;padding:0;border:0;border-radius:12px;background:none;box-shadow:none;cursor:pointer}
 .wt-pic>i{position:absolute;right:8px;top:8px;z-index:2;display:grid;place-items:center;width:34px;height:34px;padding-left:2px;border-radius:50%;background:#2e1d2fd9;color:#fff8ea;font:normal 15px/1 var(--copy-font)}
 /* Your last games. */
 .wt-door{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:var(--red);color:#fff;font-size:19px;padding-left:3px}

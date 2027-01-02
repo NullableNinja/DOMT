@@ -1,5 +1,6 @@
 // Games are written down beside the save: small, limited, and never in the way.
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import {makeLevel,legalMoves,extendBoard} from './dist/engine.mjs';
 import {onDuty} from './dist/crew.mjs';
 import {createRecorder,KEY,RECENT,KEPT,records} from './dist/recorder.mjs';
@@ -69,6 +70,9 @@ for(const text of old){
  const d=disk(),v=n=>createRecorder({version:n,storage:d,now:()=>++clock}),g=play(v('2.9.4'),90,{reopen:()=>v('3.0.0')});
  assert.equal(g.r.list().length,1);assert.ok(replay(g.r.list()[0].text).ok);
 }
+// A merge can lose a line of app.mjs without a sound: every kind of action is written down, and every way in is there.
+{const app=readFileSync(new URL('dist/app.mjs',import.meta.url),'utf8'),n={note:4,act:1,button:1,picture:1,ahead:1,left:1,mount:1,page:2,shelf:1,clear:1};
+ for(const [k,v] of Object.entries(n))assert.equal(app.split('replays.'+k+'(').length-1,v,'app.mjs: replays.'+k)}
 // What is not written down.
 const b=makeLevel(5);for(const o of [{lesson:'row'},{testId:'x'},{lab:true},{fromGame:true},{shift:'rush'}])assert.equal(records('journey',{...b,...o}),false);
 for(let n=1;n<99;n++)assert.equal(records('bonus',{...b,bonus:n}),kindAt(n)==='quiet');
