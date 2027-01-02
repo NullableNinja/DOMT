@@ -67,7 +67,7 @@ export function winCall({first,losses=0,row=0,spare=0,bought=0,best=false,replay
  if(spare>1)return 'With '+spare+' moves to spare!';
  return spare===1?'With a move to spare!':'Just made it!';
 }
-const LEAST=56,MOST=150;
+const LEAST=56,MOST=150,AMPLE=184;
 const TWINE=d=>'<path d="'+d+'" stroke="#1d1220" stroke-width="5"/><path d="'+d+'" stroke="#e9d3a4" stroke-width="2.6"/><path d="'+d+'" stroke="#d7434c" stroke-width="2.6" stroke-dasharray="3 6" stroke-linecap="butt"/>';
 // The twine from side to side, tied round the pencil, and where the stars hang from it.
 function garland(stage,end,wide){
@@ -91,14 +91,20 @@ function mount(root,cls,inside){
   if(!stage.isConnected){removeEventListener('resize',later);return false}
   stage.hidden=false;end.classList.add('sg-on');
   // Where the sheet comes to rest. It may still be on its way up, which offsetTop does not see.
-  const room=box.offsetTop+end.offsetTop,foot=cls==='win'?wideScreen()?76:Math.max(98,Math.min(116,Math.round(room*.48))):Math.max(0,Math.min(60,room-112)),size=Math.min(MOST,Math.floor(room-foot-(wideScreen()?3:8)));
+  // Large text enlarges the whole dialog, so the screen is measured in its units.
+  const at=box.getBoundingClientRect(),room=Math.round((at.top+root.scrollTop)/(at.width/box.offsetWidth||1)+end.offsetTop),foot=cls==='win'?wideScreen()?76:Math.max(98,Math.min(116,Math.round(room*.48))):Math.max(0,Math.min(60,room-112)),size=Math.min(room>330?AMPLE:MOST,Math.floor(room-foot-(wideScreen()?3:8)));
   const fits=size>=LEAST;stage.hidden=!fits;end.classList.toggle('sg-on',fits);if(!fits)return false;
   stage.style.cssText='top:'+end.offsetTop+'px;left:'+end.offsetLeft+'px;width:'+end.offsetWidth+'px;--sg:'+size+'px;--sg-foot:'+foot+'px;--sg-room:'+room+'px';
   if(cls==='win')garland(stage,end,end.offsetWidth);
+  // The words stay on the screen and off the twine, or they stay away.
+  const words=stage.querySelector('.sg-say');if(words){const low=Math.min(foot+28,room-words.offsetHeight-8);words.style.bottom=low+'px';words.hidden=low<(wideScreen()?70:84)}
   return true;
  },later=()=>requestAnimationFrame(lay);
  addEventListener('resize',later);
- return {stage,end,fits:lay()};
+ // The sheet can grow: a long sum of coins may need a line of its own once it has counted up.
+ const fits=lay();let tall=end.offsetHeight;
+ if(typeof ResizeObserver!=='undefined')new ResizeObserver((_,o)=>{if(!stage.isConnected)o.disconnect();else if(end.offsetHeight!==tall){tall=end.offsetHeight;later()}}).observe(end);
+ return {stage,end,fits};
 }
 // The coworker celebrates, the stars hang on the twine. `own`: the figure beside the words is the same one, so it
 // gives up its place there.
@@ -129,7 +135,7 @@ export function hangCall(call,{moving=true}={}){
  const sheet=call?.querySelector('.dk-call-sheet'),desk=call?.parentElement;if(!sheet||call.classList.contains('sg-call'))return;
  const rail=document.createElement('span'),card=document.createElement('span'),stub=document.createElement('span');
  rail.className='sg-rail';card.className='sg-card';stub.className='sg-stub';card.innerHTML=CLIP+CLIP;
- for(const q of ['.co-with','.dk-call-tap']){const x=call.querySelector(q);if(x)stub.append(x)}
+ for(const q of ['.tf-stamp','.co-with','.dk-call-tap']){const x=call.querySelector(q);if(x)stub.append(x)}
  const tag=call.querySelector(':scope>.st-tag');card.append(sheet,stub);if(tag)card.append(tag);rail.append(card);call.append(rail);call.classList.add('sg-call');
  const lay=()=>{
   if(!call.isConnected){removeEventListener('resize',lay);return}
@@ -139,6 +145,8 @@ export function hangCall(call,{moving=true}={}){
   rail.style.cssText='top:'+from+'px;left:'+(mid-innerWidth/2)+'px;--sg-string:'+Math.round(string)+'px';
  };
  lay();addEventListener('resize',lay);
+ // A stamp may still be put on the stub.
+ if(typeof ResizeObserver!=='undefined')new ResizeObserver((_,o)=>{if(card.isConnected&&call.isConnected)lay();else o.disconnect()}).observe(card);
  if(!moving){fade(card);return}
  play(card,[{translate:'0 calc(-100% - var(--sg-string) - 12px)',easing:'cubic-bezier(.3,.2,.3,1)'},{translate:'0 11px',offset:.62,easing:'ease-in-out'},{translate:'0 -4px',offset:.82,easing:'ease-in-out'},{translate:'0 0'}],{duration:420});
  swing(card,{at:190,deg:2.4,ms:600});
