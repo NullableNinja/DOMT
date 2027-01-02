@@ -27,5 +27,5 @@ export const skipLine=x=>x.kind==='level'?'':'<button class="bs-pass" data-actio
 // Payday opens on its board, like any level.
 export function paydayCall(s){
  const {desc}=paydayInfo(s.payday),n=s.moves;
- return '<button class="dk-call" data-action="start-board" aria-label="Payday. Clear pieces on gold spots in '+n+' moves. Start now"><span class="dk-call-sheet"><span class="dk-call-art">'+coinArt()+'</span><span class="dk-call-copy"><b>Clear gold spots</b><b>in '+n+(n===1?' move':' moves')+'</b></span></span><span class="dk-call-tap"><b>Every spot pays</b> '+desc+'</span></button>';
+ return '<button class="dk-call" data-action="start-board" aria-label="Payday. Clear pieces on gold spots in '+n+' moves. Start now"><span class="dk-call-sheet"><span class="dk-call-art">'+coinArt()+'</span><span class="dk-call-copy"><b>Clear gold spots</b><b>in '+n+(n===1?' move':' moves')+'</b></span></span><span class="dk-call-tap"><b>Every spot pays.</b> '+desc+'</span></button>';
 }
