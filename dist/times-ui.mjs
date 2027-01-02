@@ -3,7 +3,7 @@
 import {TIMES,timesView} from './times.mjs';
 const wins=n=>n===1?'1 more win':n+' more wins';
 // The tag. Nothing at all while nothing is multiplied.
-export const timesTag=(n,cls='')=>n>1?'<em class="tm-tag t'+Math.min(5,n)+(cls?' '+cls:'')+'">x'+n+'</em>':'';
+export const timesTag=n=>n>1?'x'+n:'';
 export const timesWords=(s,many)=>{const v=timesView(s);return v.times>1?'Your row of wins finds x'+v.times+' '+many+'.':''};
 // On the event's page. Every ticket says what it takes, and the line below says what to do next.
 export function timesPart(s,many){

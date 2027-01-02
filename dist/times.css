@@ -1,8 +1,4 @@
 /* Wins in a row multiply the weekly items, and the week's race. times-ui.mjs and race-ui.mjs. */
-.tm-tag{display:inline-block;padding:4px 7px 2px;border-radius:5px;background:#ffc531;color:#2e1d2f;font:800 17px/1 var(--title-font);font-style:normal;white-space:nowrap;box-shadow:0 2px 0 #b97d0c}
-.tm-tag.t2,.wb-item .tm-tag.t2{background:#ffc531}.tm-tag.t3{background:#f0662a;color:#2e1d2f;box-shadow:0 2px 0 #9c3610}.tm-tag.t5{background:#c9235c;color:#fff8ea;box-shadow:0 2px 0 #7a1038}
-/* On the bar it stands where the small one says how many were found. */
-.wb .wb-item .tm-tag{position:absolute;left:58%;bottom:-5px;min-width:0;translate:-50% 0;rotate:-5deg;z-index:2}
 #app .ev .cw-card :is(.tm,.rc) h4{margin:0;font:800 20px/1.1 var(--title-font);color:var(--dye)}
 .tm{display:grid;gap:8px;padding:12px 12px 11px;border-radius:12px;background:#35273d;color:#fff8ea}
 #app .ev .cw-card .tm h4{color:#fff8ea}
@@ -26,16 +22,16 @@
 .rc-n{display:flex;align-items:center;gap:5px;font:800 20px/1 var(--title-font);font-variant-numeric:tabular-nums}.rc-n i{width:22px;height:22px}
 #app .ev .cw-card .rc-prize,#app .ev .cw-card .rc-last{display:flex;align-items:center;gap:10px}.rc-prize i{flex:none;width:30px;height:30px;font-size:30px}.rc-prize i>*{width:30px;height:30px}
 .rc-last .rc-ribbon{flex:none;width:36px;height:45px}.rc-last b{display:block}
-@media(max-width:350px){.tm-row b{font-size:21px}.tm-row .on b{font-size:40px}#app .tm-row{gap:6px}#app .tm-row li{height:56px}#app .tm-row .on{height:82px}.tm-row small{font-size:13px;letter-spacing:-.03em}#app .ev .rc-list li{gap:6px;padding-right:7px}.rc-name b{font-size:16px}.rc-n{font-size:18px}
- .wb:not(.small) .wb-item .tm-tag{font-size:14px;padding:3px 5px 1px}}
+@media(max-width:350px){.tm-row b{font-size:21px}.tm-row .on b{font-size:40px}#app .tm-row{gap:6px}#app .tm-row li{height:56px}#app .tm-row .on{height:82px}.tm-row small{font-size:13px;letter-spacing:-.03em}#app .ev .rc-list li{gap:6px;padding-right:7px}.rc-name b{font-size:16px}.rc-n{font-size:18px}}
 
 /* The number that was found, and then what the row makes of it. */
 .wb-gain{position:absolute;z-index:4;left:34px;top:-15px;display:flex;align-items:center;gap:6px;pointer-events:none}
 .wb-gain b{padding:5px 9px 2px;border-radius:5px;background:#fff6e2;color:#2e1d2f;font:800 21px/1 var(--title-font);box-shadow:0 2px 0 #cdb787}
-.wb-gain .tm-tag{font-size:24px;padding:6px 9px 3px}
-/* On a win sheet it hangs beside the number. */
-#modal .wb.small .wb-item em>.tm-tag{left:calc(100% - 1px);top:-1px;bottom:auto;translate:none;rotate:5deg;padding:3px 5px 1px;font:800 14px/1.1 var(--title-font)}
-#modal .wb.small .wb-item em>.tm-tag.t5{color:#fff8ea}
+.wb-gain .wb-tag{position:static;font-size:24px;padding:6px 9px 3px;rotate:4deg}
+/* On a win sheet it hangs beside the number, and the count makes room. */
+#modal .wb.small .wb-item em>.wb-tag{left:calc(100% - 1px);right:auto;top:-1px;padding:3px 5px 1px;font-size:14px;rotate:5deg}
+#modal .wb.small:has(em>.wb-tag) .wb-trough b{margin-left:17px}
+.cw-note>.wb-tag,.cw-line .wb-tag{position:static;display:inline-block;font-size:15px;rotate:-3deg}
 /* The event's page: the bar as on the map, and Play in sight all the time. */
 .cw-bar{display:grid;gap:12px;padding-top:8px}#app .ev .cw-card .cw-bar p{margin:0;font-size:16px;color:var(--dye)}
 #app .ev .cw-card .cw-part{margin:4px 0 -4px;font:800 20px/1.1 var(--title-font);color:var(--dye)}
@@ -52,4 +48,5 @@
 html[data-theme=light]{--ev-under:#eed9b3e6}
 @media(max-width:350px),(max-height:600px) and (max-aspect-ratio:1/1){.ev{--ev-nav:72px}#app .ev-play .ev-go{min-height:48px;font-size:19px}}
 @media(min-aspect-ratio:1/1) and (max-height:520px){.ev{--ev-nav:62px}.ev-play::before{display:none}#app .ev-play .ev-go{width:230px;min-height:48px;float:right}.ev-play{display:flow-root}}
-#modal .wb.small:has(em>.tm-tag) .wb-trough b{padding-left:34px}
+.hm>.wb .wb-tag{top:auto;right:-4px;bottom:-4px;rotate:-5deg}
+@media(max-width:350px){#modal .wb.small:has(em>.wb-tag) .wb-trough b{display:none}}

@@ -79,10 +79,11 @@ const amountOf=p=>String(p.coins||p.gems||'x1');
 // The week ends with Sunday, where the player is.
 const weekEnd=(d=new Date())=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+7-weekday(thisDay(d)));
 const open=s=>!!s.benefits?.case&&isOpen(s,'shredder')&&s.highest>=4;
-export function weekBar(s,now=new Date()){
+// tag: see eventBar. It is a word on the item for whatever makes the collecting count more.
+export function weekBar(s,now=new Date(),{tag=''}={}){
  if(!open(s))return '';
  const v=caseView(s,thisDay(now)),[n,goal]=v.done?[1,1]:stepOf(v),time=timeLeft(weekEnd(now),now);
- return eventBar({color:dye(v),item:itemArt(v.story.id),n,goal,full:v.done,prize:v.done?'':prizeArt(s,v,v.prize),amount:v.done?'':amountOf(v.prize),time,tag:timesTag(timesNow(s)),label:'Case of the Week. '+(timesNow(s)>1?timesWords(s,v.story.many)+' ':'')+toNext(v)+'. '+time+' left.',attrs:'data-action="events"'});
+ return eventBar({color:dye(v),item:itemArt(v.story.id),n,goal,full:v.done,prize:v.done?'':prizeArt(s,v,v.prize),amount:v.done?'':amountOf(v.prize),time,tag:tag||timesTag(timesNow(s)),label:'Case of the Week. '+(timesNow(s)>1?timesWords(s,v.story.many)+' ':'')+toNext(v)+'. '+time+' left.',attrs:'data-action="events"'});
 }
 // The same bar on the event's page. It is where it leads, so there it is a picture.
 function pageBar(s,v){
@@ -98,7 +99,7 @@ export function barSteps(s,day){
  const out=[];let n=was.n,r=ranksAt(v.t,n);
  for(;;r++){
   const from=r?needOf(v.t,r):0,need=needOf(v.t,r+1),p=prizeFor(s,v.t,v.week,r+1,v.w),to=Math.min(v.n,need);
-  out.push({from:n-from,to:to-from,goal:need-from,prize:prizeArt(s,v,p),amount:amountOf(p)});
+  out.push({from:n-from,to:to-from,goal:need-from,prize:prizeArt(s,v,p),amount:amountOf(p),coins:p.coins||0});
   if(v.n<need)break;n=need;
  }
  // After a very long run only the last ones are played.
@@ -160,7 +161,7 @@ export function caseLine(s,b,how='',day){
  const says='<span class="sr-only"> '+toNext(v)+'.</span>';
  // A loss sheet has no room for a count. A new rank is worth its line.
  if(how==='short')return up?'<p class="cw-line short two">'+art+'<span>'+from(v)+prizes(s,v)+says+'</span></p>':'';
- const text=(words?from(v)+words+paid:up?from(v)+step+paid:found+(v.times>1?' '+timesTag(v.times):v.double?', counted double':''))+says,bar='<span class="cw-row'+(up?' up':'')+'">'+rail(s,v,v.before)+'</span>';
+ const text=(words?from(v)+words+paid:up?from(v)+step+paid:found+(v.times>1?' <strong class="wb-tag">'+timesTag(v.times)+'</strong>':v.double?', counted double':''))+says,bar='<span class="cw-row'+(up?' up':'')+'">'+rail(s,v,v.before)+'</span>';
  return how===true?'<span class="cw-note">'+art+text+bar+'</span>':'<p class="cw-line'+(words||up?' told':'')+'">'+art+'<span>'+text+bar+'</span></p>';
 }
 // The same news for a win sheet, which adds coins and tools to its own totals. `page` is a page of
@@ -170,7 +171,7 @@ const LONG=14;
 export function caseWin(s,b,day,brief=false){
  const v=caseReceipt(s,b,day);if(!v)return null;
  const due=pageTold(s,b,day),told=brief&&due>=0&&(v.ranks.length||lineOf(v.story,due).text.split(' ').length>LONG)?-1:due,list=v.ranks.map(r=>prizeFor(s,v.t,v.week,r,v.w)),rank=list.length>0,step=rank?shapeStep(v.shape,v.q):'';
- const words=told>=0?from(v)+spoken(v.story,told):rank?from(v)+step:'<b>+'+many(v.story,v.found)+'</b>'+(v.times>1?' '+timesTag(v.times):v.double?', counted double':'');
+ const words=told>=0?from(v)+spoken(v.story,told):rank?from(v)+step:'<b>+'+many(v.story,v.found)+'</b>'+(v.times>1?' <strong class="wb-tag">'+timesTag(v.times)+'</strong>':v.double?', counted double':'');
  return {page:told>=0,told,who:told>=0?lineOf(v.story,told).who:'',rank,coins:list.reduce((n,p)=>n+(p.coins||0),0),tools:list.flatMap(p=>p.tool?[p.tool]:[]),
   keeps:list.flatMap(p=>p.keep||p.rose?[prizeName(p).replace(/^an? /,'')]:[]),
   html:'<span class="cw-note">'+(told>=0||rank?'<span class="cw-art" aria-hidden="true">'+itemArt(v.story.id)+'</span>'+words+'<span class="sr-only"> '+toNext(v)+'.</span>':'')+(told>=0||v.done?'':'<span class="cw-row'+(rank?' up':'')+'">'+smallBar(s,v,list[0])+'</span>')+'</span>'};

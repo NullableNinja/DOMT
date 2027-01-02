@@ -102,7 +102,7 @@ for(const n of [0,1,17,35]){const s=save();s.benefits.case.weeks={[WEEK-1]:{n,p:
 
 /* ---- What is said ---- */
 for(let n=0;n<14;n++){const s=save(147,{streak:n}),h=clean(timesPart(s,'keys')),t=timesAt(n);assert.equal(h.match(/aria-current/g).length,1);assert.match(h,new RegExp('class="t'+t+' on"'));assert.equal(h.match(/<li/g).length,TIMES.length);assert.doesNotMatch(h,/los[te]|sorry|oops|buy|coins/i);
- const bar=clean(weekBar(s,new Date(2027,0,6,12)));assert.equal(/tm-tag/.test(bar),t>1);if(t>1)assert.match(bar,new RegExp('>x'+t+'<'))}
+ const bar=clean(weekBar(s,new Date(2027,0,6,12)));assert.equal(/wb-tag/.test(bar),t>1);if(t>1)assert.match(bar,new RegExp('>x'+t+'<'))}
 assert.equal(timesTag(1),'');
 // The jump of the number: once, for the level that was just won.
 {const now=new Date(),day=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/864e5,s=save(151,{streak:5});barSteps(s,day);const b=play(s,'won',4,151,day);noteGain(s,b,day);s.journey=null;const g=barGain(s,day);assert.ok(!isTough(151));assert.deepEqual([g.found,g.total],[4,12]);assert.match(g.tag,/x3/);barSteps(s,day);assert.equal(barGain(s,day),null);noteGain(s,b,day);assert.equal(barGain(s,day),null,'told already');
