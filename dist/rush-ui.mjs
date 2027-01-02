@@ -1,6 +1,7 @@
 // Rush Hour on screen: the clock, the counters, its cards, and the quick pace of its board. See rush.mjs for
 // the rules. app.mjs asks this module and keeps no time of its own.
 import {SECONDS,TENTHS,MOVES,PRIZES,isRush,clocked,cleared,stepsOf,stepsDone,themeOf,bestOf,resultOf,paid} from './rush.mjs';
+import {bonusInfo} from './bonus.mjs';
 import {coinArt} from './cashart.mjs';
 import {ICON,scraps} from './desk.mjs';
 import {outlined} from './outline.mjs';
@@ -120,7 +121,7 @@ export function rushResult(s,save,onward,practice=false){
  const n=s.bonus,r=resultOf(s),best=bestOf(save,n),up=r.steps<3?stepsOf(n,r.clock)[r.steps]-r.count:0;
  const coins=!practice&&s.reward?'<span class="dk-earned" aria-label="'+s.reward+' coins earned">'+ICON.coin+'<b data-count="'+s.reward+'">+'+s.reward+'</b></span>':'';
  return '<div class="ru-end">'+scraps(28)+title((practice?'Practice · ':'')+'Rush Hour · '+themeOf(n).name,fmt(r.count)+' cleared!')+card('<div class="ru-art">'+(r.clock?rushClock(1):gem(themeOf(n).c,themeOf(n).falls[0]))+coins+'</div>'+prizes(n,r.clock,r.steps)+
-  '<p>'+(s.personalBest?'New best!':best&&!s.first&&!practice?bestLine(best):up?'Only '+fmt(up)+' more for the next prize.':'Every prize is yours.')+'</p>',
+  '<p>'+(s.first&&!practice?'New stamp: '+bonusInfo(n).stamp+'. ':'')+(s.personalBest?'New best!':best&&!s.first&&!practice?bestLine(best):up?'Only '+fmt(up)+' more for the next prize.':'Every prize is yours.')+'</p>',
   (practice?'<button class="primary" data-action="map">Back to the map</button>':onward?'<button class="primary" data-action="path-next">'+onward+'</button>':'<button class="primary" data-action="map">Back to the map</button>')+
   '<span class="fs-gap"></span>'+(onward&&!practice?pair(plain('retry','Play again'),plain('map','Map')):plain('retry','Play again')))+'</div>';
 }
