@@ -4,6 +4,9 @@ This is the current list from Claude. Work from top to bottom without stopping f
 Commit and push each file as soon as it passes its checks, so finished work can be picked up
 while you draw the next one. If a file already exists on its branch, skip it.
 
+**Status: all 26 pictures in batches 1, 2 and 3 are delivered, checked and accepted. Nothing needs a redo.
+There is nothing new to draw yet. Season and weekly-event art will be added here next.**
+
 | Batch | What | Files | Push to branch | Folder |
 | --- | --- | --- | --- | --- |
 | 1 | The last seven pets | 7 | `codex/pet-sprites` | `art-source/pets/` |
