@@ -63,7 +63,7 @@ export function mountMap(root,s,{draw,mate='',extras='',calm=false,onWorld}={}){
  const clampTop=y=>Math.max(0,Math.min(roofH+n*S+groundH-H,y));
  const put=u=>{goTo(clampTop(scrollFor(u)));memory.u=heightNow();sync()};
  function stand(p){const a=pipAt(p);set(a.x,a.h)}
- const set=(x,h,hop=0)=>{pip.style.transform='translate3d('+(x*W/100)+'px,'+(roofH+n*S-(h-base)*S-hop)+'px,0)'};
+ const set=(x,h,hop=0)=>{pip.classList.toggle('west',x<50);pip.style.transform='translate3d('+(x*W/100)+'px,'+(roofH+n*S-(h-base)*S-hop)+'px,0)'};
 
  function build(w){
   const ink=inkOf(w,pending?was:s.highest),t=document.createElement('template');

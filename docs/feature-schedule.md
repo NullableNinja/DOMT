@@ -34,10 +34,11 @@ Ten or more features were open by level 6, and several cards carried two or thre
 | 68 | HQ and Renovations | Yes | Repairs and coin finds wait |
 | 101 | Bonus cases and stamps | No, a stop on the path, first at 105 | Cases wait |
 | 108 | Golden Paper | Yes | Kept quietly, count on the card |
-| 121 | Gold seals | No, the level card states the extra goal | Pays quietly if earned |
-| 128 | Trips, wardrobe, profile | Yes | Tiles say when they open |
+| 119 | Gold seals | No, the level card states the extra goal | Pays quietly if earned |
+| 122 | Trips, wardrobe, profile | Yes | Tiles say when they open |
+| 136 | Night Mail, Misprints | Yes | Letters wait |
 | 141 | Case of the Day | No, a row on Events | The row says when it opens |
-| 148 | Night Mail, Misprints | Yes | Letters wait |
+| 154 | Pets and folded gems. Every player gets this card once, however far along | Yes | No door on Staff. Gems are worked out from the save, so nothing is lost |
 
 The first 100 levels have nine features and five cards, 12 or more levels apart. They used to have 15 features and 13 cards. Nobody loses a feature they already had: an opened one stays in `save.schedule.open`.
 

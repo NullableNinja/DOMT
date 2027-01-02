@@ -45,7 +45,7 @@ const clean=(h,w)=>assert.ok(!/undefined|NaN|\[object/.test(h),w);
 for(let i=0;i<WORLDS+12;i++){const s=on(Math.min(i*10+11,WORLDS*10+121));s.stars={};for(let n=i*10+1;n<=i*10+10;n++)s.stars[n]=3;
  const h=worldScreen(s,i,{gains:[{art:'',text:'+112 coins'}]});clean(h,'world '+i);assert.equal(h.includes('wc big'),finishesFloor(i));assert.equal((h.match(/<button/g)||[]).length,1);assert.equal(starsIn(s,i),30)}
 for(let n=0;n<=10;n++){clean(pageImage(3,n));assert.equal((pageImage(3,n).match(/world patch/g)||[]).length,n%10)}
-assert.equal(picture(on(3005),{level:3004,first:true}),'');
-for(const level of [1,10,33,2995,3000]){const h=picture(on(level+1),{level,first:true});clean(h);assert.ok(h.includes(((level-1)%10+1)+' of 10'))}
+assert.equal(picture(on(WORLDS*10+5),{level:WORLDS*10+4,first:true}),'');
+for(const level of [1,10,33,2995,3000,WORLDS*10]){const h=picture(on(level+1),{level,first:true});clean(h);assert.ok(h.includes(((level-1)%10+1)+' of 10'))}
 clean(homeView(on(131),()=>''));clean(homeView(on(66),()=>''));
 console.log('Stops, skips, old saves, pictures and world screens hold for '+WORLDS+' worlds.');

@@ -10,6 +10,8 @@ import {COMP,officeStatus} from './office.mjs';
 import {availableSecrets,mailArt} from './overtime.mjs';
 import {opensText} from './schedule.mjs';
 import {clockArt} from './punch.mjs';
+import {gems} from './gems.mjs';
+import {introArt} from './pets-ui.mjs';
 const count=(n,one,many=one+'s')=>n?n+' '+(n===1?one:many):'';
 const list=(...x)=>x.filter(Boolean).join(' · ');
 const bosses=s=>Object.keys(s.stars).filter(l=>l%10===0).map(l=>l/10);
@@ -33,7 +35,8 @@ const CARDS={
  mail:{text:'Strange letters arrive after closing. Read them at HQ, under My things.',art:()=>'<span class="in-mail">'+mailArt(1)+'</span>',label:'Waiting for you',kept:s=>count(availableSecrets(s).filter(i=>!s.extras.read[i]).length,'letter')},
  daily:{text:'The Events tab has a new puzzle every day.',art:()=>icon(1)},
  card:{text:'Your first win each day stamps your card, and every stamp pays. Missing a day costs nothing.',art:()=>clockArt()},
- goals:{text:'Three small goals a day, met by playing your usual levels. Each one pays on the spot.',art:()=>icon(7)}
+ goals:{text:'Three small goals a day, met by playing your usual levels. Each one pays on the spot.',art:()=>icon(7)},
+ pets:{text:'A pet can now do a coworker’s job on the Staff tab, and folded gems from your wins bring one home.',art:s=>introArt(s),label:'Folded gems so far',kept:s=>gems(s).toLocaleString('en-US')}
 };
 const hired=s=>Object.keys(s.companions).map(Number).filter(i=>i);
 export const keptFor=(s,id)=>CARDS[id].kept?.(s)||'';

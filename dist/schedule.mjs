@@ -15,10 +15,12 @@ export const SCHEDULE=[
  ['hq',68,'Headquarters'],
  ['stamps',101,'Bonus cases'],
  ['gold',108,'Golden Paper'],
- ['seals',121,'Gold seals'],
- ['trips',128,'Courier trips'],
+ ['seals',119,'Gold seals'],
+ ['trips',122,'Courier trips'],
+ ['mail',136,'Night Mail'],
  ['daily',141,'Case of the Day'],
- ['mail',148,'Night Mail']
+ // Always with its card, however far along the player already is.
+ ['pets',154,'Pets']
 ].map(([id,at,name])=>({id,at,name}));
 // Modes that have left the menus. Saves keep their marks, so one could return where it was.
 export const RETIRED=['races','events','shifts','games'];
@@ -35,7 +37,7 @@ export const calmLevel=n=>![0,1,5].includes(n%10);
 // The save marker is {open:{feature:level introduced}}. Zero means the player had it before the schedule.
 // A save without one follows the old rules: Shuffle from level 3 and the rest of the office from level 4.
 export function prepSchedule(s){
- if(s.schedule===undefined||!validSchedule(s))s.schedule={open:Object.fromEntries(SCHEDULE.filter(f=>s.highest>=(f.id==='shuffle'?3:4)).map(f=>[f.id,0]))};
+ if(s.schedule===undefined||!validSchedule(s))s.schedule={open:Object.fromEntries(SCHEDULE.filter(f=>f.id!=='pets'&&s.highest>=(f.id==='shuffle'?3:4)).map(f=>[f.id,0]))};
 }
 const plain=x=>!!x&&typeof x==='object'&&Object.getPrototypeOf(x)===Object.prototype;
 export function validSchedule(s){
@@ -79,7 +81,7 @@ const ACTIONS={
  tools:'shop buy window ware tower',staff:'companions coworker equip',payday:'paydays payday try-payday',gold:'collection set item claim-set',streak:'streak',
  hq:'hq things pictures floor inspect-room find studio studio-demo',stamps:'album volume stamp pin bonus stamp-practice',
  mail:'mail mail-demo letter stamp-letter prints sample-prints print-view',daily:'daily start-daily',
- card:'event-card punch'
+ card:'event-card punch',pets:'pets pet'
 };
 const OWNER=Object.fromEntries(Object.entries(ACTIONS).flatMap(([id,list])=>list.split(' ').map(a=>[a,id])));
 export const VIEWS={shredder:'shredder',gold:'gold',expeditions:'trips',wardrobe:'trips',profile:'trips'};

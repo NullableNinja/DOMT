@@ -15,7 +15,7 @@ import {thingsPage,staffDoors} from './dist/places.mjs';
 import {encodeSave,readSave} from './dist/transfer.mjs';
 import {createVault} from './dist/safekeep.mjs';
 
-const draw=i=>'['+i+']',ids=SCHEDULE.map(f=>f.id),carded=SCHEDULE.filter(f=>!QUIET_START.includes(f.id));
+const draw=i=>'['+i+']',ids=SCHEDULE.map(f=>f.id),carded=SCHEDULE.filter(f=>!QUIET_START.includes(f.id)),late=new Set(['pets']);
 const base=(highest=1)=>({coins:180,highest,stars:Object.fromEntries(Array.from({length:highest-1},(_,i)=>[i+1,3])),streak:0,companions:{0:1},equipped:0,boosts:{cut:3,cross:3,prism:2},
  settings:{theme:'dark',music:true,sound:true,muted:false,musicVolume:40,soundVolume:72,motion:true,haptic:true,training:true},mode:'journey',journey:null});
 const load=s=>{init(s);today(s);prepareExtras(s);prepBenefits(s);prepSchedule(s);for(const k of ['seen','certified','finds','records','stamps'])s[k]??={};return s};
@@ -111,11 +111,13 @@ for(const spaced of [false,true]){
 // Saves from before the schedule.
 for(const level of [4,12,39,120,1500]){
  const old=load(base(level));delete old.schedule;const before=JSON.stringify(old);
- prepSchedule(old);assert.ok(ids.every(id=>isOpen(old,id)),'level '+level);assert.equal(dueIntro(old),null);
+ prepSchedule(old);assert.ok(ids.every(id=>late.has(id)||isOpen(old,id)),'level '+level);
+ // Everyone meets the pets through their card: once, late, and never on top of another.
+ assert.ok(!isOpen(old,'pets'));if(level<154)assert.equal(dueIntro(old),null);else{old.highest=level+2;assert.equal(dueIntro(old).id,'pets');old.highest=level;introduce(old,'pets');assert.equal(dueIntro(old),null)}
  const {schedule,...rest}=old;assert.equal(JSON.stringify(rest),before);
  assert.ok(['shop','hq','daily','companions','events','things','album','paydays','streak'].every(action=>!closedFeature(old,{action})));
  const wasPlayable=JSON.parse(before);assert.deepEqual(nudges(old),nudges(wasPlayable));
- for(let l=level;l<level+60;l++){old.highest=l;assert.equal(dueIntro(old),null)}
+ for(let l=level;l<level+60;l++){old.highest=l;assert.ok(!dueIntro(old)||l>=154&&!isOpen(old,'pets')&&dueIntro(old).id==='pets')}
 }
 for(const [level,open] of [[1,[]],[2,[]],[3,['shuffle']]]){const s=load(base(level));assert.deepEqual(Object.keys(s.schedule.open),open)}
 // The marker survives export, import, reload and recovery. Old files still load.

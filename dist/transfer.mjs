@@ -5,16 +5,17 @@ import {validEvents} from './events.mjs';
 import {COIN_PIECES,COIN_WORTH,PURSE_CAP} from './coins.mjs';
 import {ITEMS} from './caseweek.mjs';
 import {validPath} from './stops.mjs';
+import {validPets} from './pets.mjs';
 // Portable saves contain game data only. Never restore markup, authored copy,
 // modal state, transient animation events or identifiers supplied by the file.
 import {validRooms} from './renovate.mjs';
 import {rivalOpen} from './rival.mjs';
 import {sceneKey} from './redline-story.mjs';
 import {mixes,ownsPrint,secretAt} from './overtime.mjs';
-import {init,BADGES,dailyConfig} from './progress.mjs';
+import {init,BADGES,CHAPTERS,dailyConfig} from './progress.mjs';
 import {COMP,BOSSES,EQUIPMENT} from './office.mjs';
 import {SHIFTS,countFor} from './shifts.mjs';
-import {isMail,validMail} from './mailroom.mjs';
+import {isMarked,isPress,validMarks} from './rulebook.mjs';
 import {recoverPayday,COIN_CAP} from './payday.mjs';
 import {PACKS} from './soundpacks.mjs';
 import {TUNES} from './band.mjs';
@@ -27,7 +28,7 @@ const lessons=[...Object.keys(POWERS),'slime','foil'];
 const learned=new Set([...basics,...lessons,...Object.keys(OBSTACLES),...Object.keys(FOLDS).map(k=>'fold-'+k)]);
 const allowedStats='clears made fired paired bestChain score skills prisms dailies';
 const boardKeys='clues purse streakStart lostCaught headStart lostStreak boughtMoves assisted concept superConfetti redline bonus schema level variant n rng colors mask tiles obstacles moves initialMoves goals score turn boss bossHP maxHP combo status shape recipe feature gravity seams portals current patches fold exits cargoStarts reserved phase phaseTurn finale permitFiled opening followUp partner charge uses introduced foldKind foldUsed shuffleUsed masteryCount masteryAward chargeBonus winBonus legacyRecruit day shift round bank seed jamRows rewarded reward personalBest first unlocked streakGift gift medals equipment stampBonus';
-const topKeys='path rewards schedule events benefits extras payday paydays stamps pin mastery version settings mode highest stars streak coins boosts companions equipped stats bests medals milestones days day seen certified finds records '+modes.join(' ');
+const topKeys='pets path rewards schedule events benefits extras payday paydays stamps pin mastery version settings mode highest stars streak coins boosts companions equipped stats bests medals milestones days day seen certified finds records '+modes.join(' ');
 const assert=ok=>{if(!ok)throw new Error('This file is not a valid DOMT save.')};
 const isObject=x=>x!==null&&typeof x==='object'&&!Array.isArray(x)&&Object.getPrototypeOf(x)===Object.prototype;
 const int=(x,min=0,max=Number.MAX_SAFE_INTEGER)=>assert(Number.isSafeInteger(x)&&x>=min&&x<=max);
@@ -157,7 +158,8 @@ function board(b,mode){
  if('concept' in b){
   const c=b.concept;
   assert(b.boss===null&&b.level>=1001&&b.level<=10000&&b.goals.length===1&&b.goals[0].kind==='concept');
-  if(isMail(b))assert(b.level>2000&&b.level<=3000&&validMail(b));
+  // The Print Shop brings the mail rules back on its seventh cases.
+  if(isMarked(b))assert(b.level>(isPress(b)?3000:2000)&&b.level<=4000&&validMarks(b));
   else{
    shape(c,'id spots inks single');oneOf(c.id,['clips','ticket','blot','pin']);bool(c.single);
    array(c.spots,5);c.spots.forEach(i=>{cell(i);assert(b.mask[i])});
@@ -172,12 +174,12 @@ function board(b,mode){
  b.events=[];b.changedHazards=[];
 }
 function validate(s){
- shape(s,topKeys);assert(s.version===2);assert(validBenefits(s)&&validSchedule(s)&&validRewards(s)&&validEvents(s)&&validPath(s));
+ shape(s,topKeys);assert(s.version===2);assert(validBenefits(s)&&validSchedule(s)&&validRewards(s)&&validEvents(s)&&validPath(s)&&validPets(s));
  int(s.highest,1,LEVEL+1);int(s.coins);int(s.streak);oneOf(s.mode,[...modes,'payday']);
  dict(s.stars,id(1,LEVEL),v=>int(v,1,3));dict(s.bests,id(1,LEVEL),v=>int(v));
  dict(s.companions,id(0,COMP.length-1),v=>int(v,1));member(s.equipped);assert(s.companions[0]&&s.companions[s.equipped]);
  dict(s.medals,id(0,BADGES.length-1),trueValue);
- dict(s.milestones,k=>/^(?:[0-9]|[1-9][0-9]|[12][0-9]{2})-(?:3|6|10)$/.test(k),trueValue);
+ dict(s.milestones,k=>/^(?:[0-9]|[1-9][0-9]|[123][0-9]{2})-(?:3|6|10)$/.test(k),trueValue);
  if('mastery' in s)dict(s.mastery,id(1,10000),trueValue);
  dict(s.seen,k=>learned.has(k),trueValue);
  dict(s.certified,k=>lessons.includes(k),trueValue);
@@ -201,7 +203,7 @@ function validate(s){
   const x=s.extras;
   shape(x,'rooms found read mixes rivals display redline');
   assert(validRooms(x.rooms));
-  dict(x.found,k=>id(1,300)(k)&&!!s.stars[k*10],trueValue);
+  dict(x.found,k=>id(1,CHAPTERS.length)(k)&&!!s.stars[k*10],trueValue);
   dict(x.mixes,k=>mixes.includes(k),trueValue);
   dict(x.rivals,k=>id(1,20)(k)&&rivalOpen(s,+k),v=>int(v,0,1e9));
   if('redline' in x)dict(x.redline,sceneKey,trueValue);

@@ -10,9 +10,10 @@ import {ownedItems,rewardsReady} from './collect.mjs';
 import {availableSecrets,mailArt} from './overtime.mjs';
 import {staffSummary,dressedPip} from './staffbenefits.mjs';
 import {rosette} from './benefits-ui.mjs';
+import {petDoor} from './pets-ui.mjs';
 
 // The tab that lights up for each page.
-const INSIDE={map:['play'],daily:['events'],hq:['things','pictures','medals','storybook','showtime','collection','set','album','mail','prints','studio'],companions:[]};
+const INSIDE={map:['play'],daily:['events'],hq:['things','pictures','medals','storybook','showtime','collection','set','album','mail','prints','studio'],companions:['pets','pet']};
 // Detail screens that once hung off the Benefits page. Each goes back to its new home.
 export const BACK={employee:'events',revenge:'events',shredder:'things',gold:'collection',expeditions:'companions',profile:'companions',wardrobe:'things',assist:'settings',campaign:'map'};
 const tabFor={events:'daily',collection:'hq',companions:'companions',things:'hq'};
@@ -44,5 +45,5 @@ export function thingsPage(s,draw){
 export function staffDoors(s,draw){
  const note=staffSummary(s),pin=s.benefits.pin;
  return '<div class="dr-grid">'+door(s,{action:'eb-open',attrs:'data-view="expeditions" data-demo="0"',feature:'trips',art:gem(1,'plane'),name:'Trips',note:note.expeditions,ready:note.expeditions==='Collect your prize'})+
-  door(s,{action:'eb-open',attrs:'data-view="profile" data-demo="0"',feature:'trips',art:draw(s.benefits.staff.badge)+(pin===null?'':rosette(pin)),name:'My badge',note:note.profile})+'</div>';
+  door(s,{action:'eb-open',attrs:'data-view="profile" data-demo="0"',feature:'trips',art:draw(s.benefits.staff.badge)+(pin===null?'':rosette(pin)),name:'My badge',note:note.profile})+'</div>'+petDoor(s);
 }

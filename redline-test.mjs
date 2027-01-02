@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {SCENES,ACTS,sceneById,sceneOf,sceneToShow,metRedline,markScene,sceneKey,lastTime,sceneCard,epilogue,redlineFile,fileEntries,storySoFar} from './dist/redline-story.mjs';
 import {BOSSES} from './dist/office.mjs';
-import {makeLevel} from './dist/engine.mjs';
+import {makeLevel,CAMPAIGN_LENGTH} from './dist/engine.mjs';
 import {rivalBoard,rivalInfo,rivalResult} from './dist/rival.mjs';
 import {encodeSave,readSave} from './dist/transfer.mjs';
 import {prepareExtras} from './dist/overtime.mjs';
@@ -11,8 +11,8 @@ import {init} from './dist/progress.mjs';
 
 // Every review through level 3,000, every race and every weekend roster has a scene.
 const levels=[];
-for(let n=10;n<=3000;n+=10)if(BOSSES[(n/10-1)%BOSSES.length].rival)levels.push(n);
-assert.equal(levels.length,90);
+for(let n=10;n<=CAMPAIGN_LENGTH;n+=10)if(BOSSES[(n/10-1)%BOSSES.length].rival)levels.push(n);
+assert.equal(levels.length,CAMPAIGN_LENGTH*.03);
 assert.deepEqual(SCENES.filter(x=>x.id[0]==='b').map(x=>x.level),levels);
 for(let id=1;id<=20;id++)assert.equal(sceneById('r'+id).level,rivalInfo(id).level);
 for(let w=0;w<12;w++)assert.ok(sceneOf({weekEvent:'revenge',weekId:w,weekStage:0}));
@@ -66,7 +66,7 @@ assert.equal(sceneToShow(s,week(0)).id,'w0');
 assert.equal(sceneToShow(s,week(1)),undefined);
 assert.equal(sceneToShow(s,week(0,{practiceWeek:true})),undefined);
 // Past the campaign written so far, the ordinary boss card returns.
-assert.equal(sceneOf({boss:2,level:3030}),undefined);
+assert.equal(sceneOf({boss:2,level:CAMPAIGN_LENGTH+30}),undefined);
 
 // Saves from before this existed load unchanged, and count what was already played.
 const old=fresh(400);assert.ok(!old.extras.redline);

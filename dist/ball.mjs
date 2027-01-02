@@ -51,11 +51,12 @@ export function caughtRow(s,b){
  const n=s.streak,k=stepOf(n);
  return row(n,n,' empty',k?'Pip caught it at '+n:'Back to the first tile',k?'New levels start with a Rocket.':'Five wins in a row bring a Rocket.');
 }
-// The same loss while the coins for more moves are there. Going on keeps every tile.
+// The same loss while the coins for more moves are there. Going on keeps every tile. It sits near
+// the top of the sheet, well away from the price, and says what is true of both choices.
 export function keepRow(s,b){
  if(!b.lostStreak||!isOpen(s,'streak'))return '';
  const n=Math.min(10,b.lostStreak);
- return row(n,n,n>=10?' on':'','Keep your ball lit','Keep going and your streak stays. Try again and it drops to '+s.streak+'.');
+ return row(n,n,n>=10?' on':'',n>=10?'Super Confetti can stay on':n===1?'Your lit tile can stay':'Your '+n+' lit tiles can stay','Add moves to keep '+(n===1||n>=10?'it':'them')+'. A fresh try starts '+(s.streak?'from '+s.streak:'over')+'.');
 }
 export function aboutBall(s){
  const n=litTiles(s),at=stepOf(n),pieces=[gem(0,'row'),gem(0,'row')+gem(0,'prism')];

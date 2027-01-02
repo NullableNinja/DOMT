@@ -313,3 +313,32 @@ body[data-page=play] .round:active{transform:translateY(2px)}
 .cell .concept-mark.mail.letter{border-color:#ff6b57;border-width:3px}
 .cell .concept-mark.mail.tray{border-color:#ffce4f;border-top:0;border-radius:0 0 15% 15%}
 .cell .concept-mark.mail.tray:not(.base){border-bottom:0;border-radius:0}
+/* Print Shop marks. Ink is navy, things still to do are brass, light is pale gold. */
+.press .punch-tab svg,.press .bed-tag svg{width:96%;height:96%}
+.press:is(.roller,.inkplate,.smudge,.lamp) .punch-tab{width:60%;background:#fff4d5;border-radius:24%}
+.cell .concept-mark.press.roller{border:3px solid #2b56b8;box-shadow:0 0 0 1px #fff4d5,inset 0 0 0 1px #fff4d5}
+.cell .concept-mark.press.inkplate{border-style:dashed;border-color:#ffce4f}
+.cell .concept-mark.press.track{z-index:0;border:0;box-shadow:none;background:#6f9bff33}
+.press.track i{position:absolute;top:calc(50% - 4px);height:8px;width:calc(50% + 3px);background:repeating-linear-gradient(90deg,#a9c4ff 0 3px,#2b56b8 3px 6px)}
+.press.track .rail-l{left:-3px}.press.track .rail-r{right:-3px}
+.cell .concept-mark.press:is(.lit,.smudge){border-color:#fff3a8;box-shadow:0 0 0 1px #8a6a12,inset 0 0 0 1px #8a6a12}
+.cell .concept-mark.press.lit{z-index:0;background:#ffe98a7a}
+.cell .concept-mark.press.smudge{border-width:3px}
+.cell .concept-mark.press.lamp{border-style:dashed;border-color:#d9cbe8}
+.cell .concept-mark.press.lamp.lit{z-index:4;border-color:#fff3a8}
+.cell .concept-mark.press.bed{inset:-1px;border:0;border-radius:0;box-shadow:none}
+.cell:has(>.press.bed){background:#77809a;border-radius:0}.cell:has(>.press.smudge){background:#a8935a}
+.cell .concept-mark.press.bed.t{border-top:3px solid #c3d0e4}.cell .concept-mark.press.bed.b{border-bottom:3px solid #c3d0e4}
+.cell .concept-mark.press.bed.l{border-left:3px solid #c3d0e4}.cell .concept-mark.press.bed.r{border-right:3px solid #c3d0e4}
+.press .bed-ring{position:absolute;inset:5%;border:3px solid #ffce4f;border-radius:24%;box-shadow:0 0 0 1px #3a1b20,inset 0 0 0 1px #3a1b20}
+.press .bed-tag{position:absolute;z-index:1;top:-34%;left:50%;display:flex;align-items:center;gap:2px;height:46%;min-height:20px;padding:0 5px 0 3px;transform:translateX(-50%);background:#fff4d5;border:1px solid #3a1b20;border-radius:6px;box-shadow:0 1px 2px #28122d99}
+.cell:has(>.press .bed-tag){z-index:8}
+.press .bed-tag svg{width:auto;height:88%;aspect-ratio:1}
+.press .bed-tag b{color:#3a1b20;font:900 clamp(13px,3.7vw,17px)/1 var(--title-font,system-ui);white-space:nowrap}
+.goal-title:has(+.press-strip){display:none}
+.press-strip{display:flex;gap:3px;margin:1px 0 3px 2px}
+.press-strip i{display:grid;place-items:center;flex:0 1 24px;min-width:15px;height:26px;border:1px solid #3a1b20;border-radius:4px;background:#fff4d5;color:#3a1b20;font:900 17px/1 var(--title-font,system-ui)}
+.press-strip .type-0{height:21px;align-self:end;font-size:15px}
+.press-strip .type-2{background:#ffce4f}
+.press-strip .set{background:#2b56b8;color:#fff;border-color:#8fb4ff}
+.press-strip .now{outline:3px solid #ff6b57;outline-offset:0}

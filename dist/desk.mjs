@@ -128,8 +128,8 @@ export function winSheet({title,stars,coin,mate,line,loot,main,map,notes='',pict
   (picture?'<div class="dk-said pictured">'+picture+mate+'<p>'+line+'</p></div>':'<div class="dk-said">'+mate+'<p>'+line+'</p></div>')+chips(loot)+notes+
   '<div class="dk-actions"><button class="dk-plain" data-action="'+map.action+'">'+map.label+'</button><button class="dk-go'+(main.label.length>9?' long':'')+'" data-action="'+main.action+'"><span>'+main.label+'</span>'+ICON.next+'</button></div></div>';
 }
-export function lossSheet({title,left,mate,line,more,map,aid='',notes=''}){
- return '<div class="dk-end loss"><div class="dk-end-head"><h2>'+title+'</h2></div><div class="dk-said">'+mate+'<p>'+line+'</p></div>'+
+export function lossSheet({title,left,mate,line,more,map,aid='',notes='',streak=''}){
+ return '<div class="dk-end loss"><div class="dk-end-head"><h2>'+title+'</h2></div><div class="dk-said">'+mate+'<p>'+line+'</p></div>'+streak+
   '<div class="dk-left">'+left.map(g=>'<span class="dk-goal"><span class="goalicon">'+g.art+'</span><span><b>'+g.n+'</b><small>'+g.label+' left</small></span></span>').join('')+'</div>'+notes+aid+
   (more?'<button class="dk-plain wide" data-action="continue" '+(more.disabled?'disabled':'')+'>'+more.label+'</button>':'')+
   '<div class="dk-actions"><button class="dk-plain" data-action="'+map.action+'">'+map.label+'</button><button class="dk-go" data-action="retry"><span>Try again, free</span></button></div></div>';

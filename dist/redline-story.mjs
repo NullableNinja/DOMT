@@ -3,7 +3,8 @@ import {pinsWon} from './pins.mjs';
 // Nothing here touches boards, rewards or moves.
 // His file on Pip, the carrot, Rule 12, the crooked ear and the red pencil all
 // pay off later. Read the recaps in order before changing one.
-export const ACTS=['The correction officer','The independent inspector','A day at the park','The letter','Races','Weekends'];
+import {pressReviews} from './press-redline.mjs';
+export const ACTS=['The correction officer','The independent inspector','A day at the park','The letter','The column','Races','Weekends'];
 
 // [level, before, after a win, after a loss, story so far]
 const REVIEWS=[
@@ -411,9 +412,9 @@ const WEEKENDS=[
 const split=s=>s.split('|').map((text,i)=>({who:i%2?'pip':'redline',text}));
 const entry=(id,act,level,title,[before,after,lose,recap])=>({id,act,level,title,before:split(before),after:split(after),lose,recap});
 export const SCENES=[
- ...REVIEWS.map(([level,...rest],i)=>entry('b'+level,level<=300?0:level<=1000?1:level<=2000?2:3,level,'Review '+(i+1),rest)),
- ...RACES.map((rest,i)=>entry('r'+(i+1),4,5+i*50,'Race '+(i+1),rest)),
- ...WEEKENDS.map((rest,i)=>entry('w'+i,5,0,'Weekend '+(i+1),rest))
+ ...[...REVIEWS,...pressReviews].map(([level,...rest],i)=>entry('b'+level,level<=300?0:level<=1000?1:level<=2000?2:level<=3000?3:4,level,'Review '+(i+1),rest)),
+ ...RACES.map((rest,i)=>entry('r'+(i+1),5,5+i*50,'Race '+(i+1),rest)),
+ ...WEEKENDS.map((rest,i)=>entry('w'+i,6,0,'Weekend '+(i+1),rest))
 ];
 // Redline leaves portrait 1 after level 55, portrait 2 after 105, and so on.
 export const portraitAt=i=>i*50+5;
@@ -517,10 +518,10 @@ export const epilogue=scene=>'<div class="rs-after">'+scene.after.map(line=>'<p 
 /* ---- Redline’s file, opened from the Stamps page ---- */
 const beaten=(save,x)=>x.id[0]==='b'?!!save.stars?.[x.level]:x.id[0]==='r'?(save.extras?.rivals?.[x.id.slice(1)]??0)>0||!!save.stars?.[portraitAt(+x.id.slice(1))]||!!save.extras?.redline?.[x.id]:!!save.extras?.redline?.[x.id]||pinsWon(save).has(+x.id.slice(1));
 export const fileEntries=save=>SCENES.filter(x=>beaten(save,x));
-export const storySoFar=save=>fileEntries(save).filter(x=>x.act<4).at(-1)?.recap||'';
+export const storySoFar=save=>fileEntries(save).filter(x=>x.act<5).at(-1)?.recap||'';
 export function redlineFile(save,creature){
- const open=fileEntries(save),last=open.filter(x=>x.act<4).at(-1);
- const line=x=>'<details class="rs-entry"><summary><b>'+x.title+'</b><small>'+(x.act<4?'Level '+x.level.toLocaleString('en-US'):x.recap)+'</small></summary>'+(x.act<4?'<p>'+x.recap+'</p>':'')+
+ const open=fileEntries(save),last=open.filter(x=>x.act<5).at(-1);
+ const line=x=>'<details class="rs-entry"><summary><b>'+x.title+'</b><small>'+(x.act<5?'Level '+x.level.toLocaleString('en-US'):x.recap)+'</small></summary>'+(x.act<5?'<p>'+x.recap+'</p>':'')+
   '<div class="rs-after">'+[...x.before,...x.after].map(l=>'<p class="rs-said '+l.who+'">'+words(l)+'</p>').join('')+'</div></details>';
  return '<h2>Redline’s file</h2><div class="rs-sofar">'+creature(24)+'<div><h3>The story so far</h3><p>'+(last?last.recap:'Nothing on him yet. He turns up at level 30 with a lot of tape.')+'</p></div></div>'+
   ACTS.map((name,act)=>{

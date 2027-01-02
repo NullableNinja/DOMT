@@ -17,8 +17,8 @@ function play(s,a,b,options){
  return r.state;
 }
 
-assert.deepEqual(all.map(c=>c.level),[1001,1251,1501,1751,2001,2251,2501,2751]);
-// The Mail Room drills have their own routes in mailroom-test.mjs.
+assert.deepEqual(all.map(c=>c.level),[1001,1251,1501,1751,2001,2251,2501,2751,3001,3251,3501,3751]);
+// Mail Room drills have their own routes in mailroom-test.mjs, Print Shop ones in volume-four-test.mjs.
 const concepts=all.slice(0,4);
 const routes={clips:[14],ticket:[2,12,27],blot:[14,14,14],pin:[14,8,14]};
 for(const {id,level,tip,name} of concepts){
