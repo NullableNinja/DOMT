@@ -1,4 +1,5 @@
 // The play screen, level openings and win screens. Pure markup: app.mjs owns state and actions.
+import {parcelFrames,parcelDemo} from './parcels.mjs';
 import {outlined} from './outline.mjs';
 import {gem,obstacleMarkup} from './art.mjs';
 import {OBSTACLES} from './engine.mjs';
@@ -85,7 +86,7 @@ export function demoFrames(id){
 // Plays until its card closes. With motion off, show the board before and after.
 export function playDemo(root,motion){
  const stage=root.querySelector('.dk-demo'),id=stage?.dataset.ob;if(!id)return;
- const frames=demoFrames(id),grid=stage.querySelector('.dk-mini-board'),hand=stage.querySelector('.dk-hand');
+ const frames=id==='cargo'?parcelFrames():demoFrames(id),grid=stage.querySelector('.dk-mini-board'),hand=stage.querySelector('.dk-hand');
  const steps=[...root.querySelectorAll('.dk-step')];
  const show=f=>{
   grid.innerHTML=f.html;
@@ -100,6 +101,7 @@ export function playDemo(root,motion){
 }
 const WHERE={on:'On it',beside:'Beside it'};
 function demoMarkup(id){
+ if(id==='cargo')return parcelDemo();
  const plan=demoPlan(id);if(!plan)return '';
  const side=id==='desk'?'Above or below':id==='archivebox'?'Left or right':null;
  return '<div class="dk-demo" data-ob="'+id+'" aria-hidden="true"><div class="dk-mini-wrap"><div class="dk-mini-board"></div><span class="dk-hand"></span></div>'+
