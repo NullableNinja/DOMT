@@ -45,7 +45,7 @@ for(const highest of [1,37,147,2999,3458]){
  assert.equal((html.match(/data-why="Level 149 opens when you beat level 148\."/g)||[]).length,1);
  assert.match(html,/class="mp-pic grey"/);assert.doesNotMatch(full,/grey|map-locked/);
  assert.equal((html.match(/tabindex="0"/g)||[]).length,1);assert.equal((full.match(/tabindex="0"/g)||[]).length,0);
- assert.match(html,/aria-label="Level 150, Karen, locked"/);assert.match(html,/class="mp-stop side bonus open"[^>]*data-id="14" data-action="bonus"/);assert.match(html,/class="mp-stop side pay lock"/);assert.match(html,/BONUS/);assert.match(full,/class="mp-stop side pay open"[^>]*data-id="14" data-action="payday"[^]*PAYDAY/);
+ assert.match(html,/aria-label="Level 150, Karen, locked"/);assert.match(html,/class="mp-stop side bonus open"[^>]*data-id="14" data-action="bonus"/);assert.match(html,/class="mp-stop side pay lock"/);assert.match(html,/RUSH HOUR/);assert.match(full,/class="mp-stop side pay open"[^>]*data-id="14" data-action="payday"[^]*PAYDAY/);
  {const won=structuredClone(s);won.stamps={14:900};won.paydays={14:88};assert.match(storeyHTML(won,14,draw),/class="mp-stop side bonus done"[^>]*data-action="stamp"[^]*WON/);assert.match(storeyHTML(won,13,draw),/This Payday paid 88 coins[^]*PAID/)}
  assert.match(storeyHTML(s,14,draw),/class="mp-stop tough lock[^>]*aria-label="Level 149, tough file, locked"/);
  assert.match(roofHTML(14),/Beat level 150 to unfold/);assert.match(roofHTML(WORLDS-1),/Volume 1</);assert.equal(storeyName(WORLDS+46),'Volume 47');
