@@ -148,3 +148,5 @@ html[data-theme=light] [data-sheet=news],html[data-theme=light][data-paper=news]
 html[data-theme=light] [data-sheet=gold],html[data-theme=light][data-paper=gold] .dk{--pp-ground:#f6e0a6;--pp-print:repeating-linear-gradient(45deg,#b8741a2e 0 1.5px,transparent 1.5px 20px),repeating-linear-gradient(-45deg,#b8741a2e 0 1.5px,transparent 1.5px 20px)}
 /* Something new lies in here. Small, because nobody has to do anything about it. */
 .cl-set .cl-dot,.dr.dot::after{content:"";position:absolute;right:9px;top:9px;width:10px;height:10px;border-radius:50%;background:var(--red)}
+/* On a small phone on its side the card leaves "See the set" on the screen. */
+@media(min-aspect-ratio:1/1) and (max-height:340px){#modal .dk-card.in-card.cl-found .dk-sheet:has(>.cl-case){min-height:128px;padding-block:8px}}
