@@ -11,7 +11,7 @@ import {needOf,sourceOf,STORY_RANK} from './dist/caseladder.mjs';
 import {findGood} from './dist/catalog.mjs';
 import {validRewards,using,buy,onSale} from './dist/spend.mjs';
 import {eventsPage} from './dist/events-ui.mjs';
-import {punchSheet} from './dist/punch.mjs';
+import {todayPage as punchSheet} from './dist/today-page.mjs';
 import {backPage} from './dist/caseweek-ui.mjs';
 import {nudges} from './dist/home.mjs';
 import {init,today} from './dist/progress.mjs';

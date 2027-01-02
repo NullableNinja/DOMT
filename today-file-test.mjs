@@ -16,6 +16,7 @@ import {prepSchedule,isOpen,closedFeature,dueIntro} from './dist/schedule.mjs';
 import {prepEvents} from './dist/events.mjs';
 import {refundSlips} from './dist/helpers.mjs';
 import {eventsPage} from './dist/events-ui.mjs';
+import {todayPage} from './dist/today-page.mjs';
 import {encodeSave,readSave} from './dist/transfer.mjs';
 const draw=i=>'['+i+']',clone=x=>JSON.parse(JSON.stringify(x)),DAY=FIRST_FILE+11;
 const save=(highest=60,x={})=>{const s=init({version:2,coins:0,highest,stars:Object.fromEntries(Array.from({length:highest-1},(_,i)=>[i+1,3])),streak:3,companions:{0:1,5:2},equipped:5,boosts:{cut:3,cross:3,prism:2},settings:{theme:'dark',music:true,sound:true,muted:false,musicVolume:40,soundVolume:72,motion:true,haptic:true},mode:'journey',journey:null,stamps:{},finds:{},seen:{},records:{},certified:{},schedule:{open:{}},...x});prepareExtras(s);prepBenefits(s);prepSchedule(s);return s};
@@ -83,9 +84,9 @@ assert.ok(FILE_FOLDS.every(f=>['book','tear'].includes(f)));
 // The medal for three of them still comes, and wins from before count.
 {const s=save(60,{stats:{dailies:2},medals:{}});medals(s);finishBoard(s,solve(begin(s,DAY)),DAY);assert.equal(s.stats.dailies,3);assert.ok(s.medals[6])}
 
-// It opens at level 45 without a card of its own: one more row on Events. Nothing asks for it.
+// It opens at level 45 without a card of its own: one more card on the page for today. Nothing asks for it.
 {const s=save(44,{schedule:{open:{tools:7,staff:22,shredder:37}}});assert.ok(!isOpen(s,'file'));assert.equal(closedFeature(s,{action:'start-daily'}).id,'file');s.highest=45;assert.ok(isOpen(s,'file'));assert.equal(closedFeature(s,{action:'start-daily'}),null);assert.notEqual(dueIntro(s)?.id,'file');assert.ok(!JSON.stringify(s.schedule).includes('file'));
- prepEvents(s);today(s);assert.match(eventsPage(s,draw),/tf-card/);assert.doesNotMatch(eventsPage(s,draw),/Case of the Day/);
+ prepEvents(s);today(s);assert.match(todayPage(s,draw),/tf-card/);assert.doesNotMatch(eventsPage(s,draw),/tf-card/);assert.doesNotMatch(eventsPage(s,draw),/Case of the Day/);
  for(let w=0;w<80;w++){const t=save(400);prepEvents(t,DAY+7*w);assert.ok(Object.values(t.events.weeks).every(x=>!x.g.includes('dailies')))}}
 // The result travels with the save. Bad ones are refused.
 {const s=save(60);s.journey={...makeLevel(60),partner:0,charge:0,uses:0};finishBoard(s,solve(begin(s,DAY)),DAY);const raw=encodeSave(s),back=await readSave(new Blob([raw]));assert.deepEqual([back.day.spare,back.day.won],[s.day.spare,true]);assert.equal(back.day.subject,undefined);

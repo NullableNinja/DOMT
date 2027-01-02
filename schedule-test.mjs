@@ -121,7 +121,7 @@ for(const level of [4,12,39,120,1500]){
  const wasPlayable=JSON.parse(before);assert.deepEqual(nudges(old),nudges(wasPlayable));
  for(let l=level;l<level+60;l++){old.highest=l;assert.ok(!dueIntro(old)||l>=154&&!isOpen(old,'pets')&&dueIntro(old).id==='pets')}
 }
-for(const [level,open] of [[1,[]],[2,[]],[3,['shuffle']]]){const s=load(base(level));assert.deepEqual(Object.keys(s.schedule.open),open)}
+for(const [level,open] of [[1,[]],[2,[]],[3,['shuffle']]]){const s=load(base(level));assert.deepEqual(Object.keys(s.schedule.open),[...open,'events'])}
 // The marker survives export, import, reload and recovery. Old files still load.
 {const s=load(base(20));s.schedule={open:{shuffle:3,tools:9,card:13,staff:19}};const want=JSON.stringify(s.schedule);
  assert.equal(JSON.stringify((await readSave(new Blob([encodeSave(s)]))).schedule),want);

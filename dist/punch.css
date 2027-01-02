@@ -16,18 +16,8 @@
 .hm-desk:has(.hm-clock) .hm-wall{left:auto;right:max(10px,calc(50% - 262px))}
 
 /* ---- The card behind it ---- */
-#modal .dialog.pc-dialog{width:min(100% - 20px,440px)}
-.pc-sheet{display:grid;gap:12px}
-#modal .pc-sheet>h2{margin:0;padding:12px 54px 4px 2px;font:800 29px/1.05 var(--title-font);color:#fff8ea}
-.pc-pip{display:flex;align-items:center;gap:12px}
-.pc-pip>:first-child{flex:none;width:66px;height:66px}
-#modal .pc-pip p{flex:1;margin:0;padding:12px 14px 10px;border-radius:9px;background:#fff6e2;color:#2e1d2f;font:800 16px/1.3 var(--copy-font);text-wrap:pretty}
-#modal .pc-sheet .ev-card h3{margin:0}#modal .pc-sheet .ev-card ol{margin-top:12px}
-#modal .pc-sheet .ev-card>p{margin:12px 0 0;text-align:center;text-wrap:balance;font-size:16px;color:var(--dye)}#modal .pc-sheet .ev-card>.ev-fine{margin-top:10px;font-size:14px;color:var(--dye2)}
-#modal .pc-sheet .ev-go{width:100%;min-height:54px;margin-top:10px;padding:5px 16px 0;border:0;border-radius:12px;background:var(--red);color:#fff;box-shadow:0 4px 0 var(--redd);font:800 20px/1 var(--title-font)}
-#modal .pc-dialog .close{display:grid;place-items:center;right:12px;top:10px;width:44px;height:44px;border-radius:50%;background:#35273d;color:#fff8ea;font-size:26px;z-index:2}
 
-@media(max-width:350px),(max-height:600px){.hm-clock{zoom:.8;margin:0 -4px 8px 0}.hm-desk:has(.hm-clock){gap:2px;padding-inline:4px}.hm-clock~.hm-mate>*{width:76px!important}.pc-sheet{gap:9px}#modal .pc-sheet .ev-card{padding:12px}#modal .pc-sheet>h2{font-size:24px;padding-top:8px}}
+@media(max-width:350px),(max-height:600px){.hm-clock{zoom:.8;margin:0 -4px 8px 0}.hm-desk:has(.hm-clock){gap:2px;padding-inline:4px}.hm-clock~.hm-mate>*{width:76px!important}}
 @media(prefers-reduced-motion:no-preference){
  html:not(.still) .pc.punching .pc-art{animation:pc-chunk .36s .42s cubic-bezier(.3,1.6,.5,1)}
  html:not(.still) .pc.punching .pc-slip{animation:pc-feed .5s cubic-bezier(.4,0,.3,1) backwards}

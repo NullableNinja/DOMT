@@ -54,7 +54,7 @@ const SETS=[
   name1:n=>REGIONS[n-1]?.name||'World '+n,hint:(n,s)=>s.stars[n*10]?'Pop-up ready':'Finish world '+n,ready:(s,n)=>!!s.stars[n*10],art:pipArt,pay:{cut:1},go:n=>['read-new','Open the pop-up','data-page="'+(n-1)+'"']},
  // Months never run out and none can be missed: any twelve seals finish the set.
  {id:'months',name:'Month seals',feature:'card',how:'Play on '+CARD.at(-1)[0]+' days in one month. Any days count.',goal:12,ids:s=>[...new Set([...seals(s),thisMonth()])],has:(s,n)=>seals(s).includes(n),
-  name1:n=>MONTHS[n%12]+' '+Math.floor(n/12),hint:(n,s)=>cardView(s).list.length+' of '+CARD.at(-1)[0]+' days this month',ready:()=>true,art:n=>monthSeal(n),known:true,pay:{prism:3},go:['events','Open Events','']},
+  name1:n=>MONTHS[n%12]+' '+Math.floor(n/12),hint:(n,s)=>cardView(s).list.length+' of '+CARD.at(-1)[0]+' days this month',ready:()=>true,art:n=>monthSeal(n),known:true,pay:{prism:3},go:['punch','Open today’s page','']},
  {id:'letters',name:'Night Mail',feature:'mail',how:'Each letter has its own clue. Open it, then stamp it.',ids:()=>range(12,1),has:(s,i)=>!!s.extras.read[i],
   name1:i=>printInfo('h'+i).title,hint:(i,s)=>secretAt(s,i)?'Ready to stamp':'Sealed letter',ready:(s,i)=>secretAt(s,i),art:(i,d)=>printArt('h'+i,d),print:'h',pay:{coins:200},go:['mail','Open Night Mail','']},
  {id:'badges',name:'Wrong staff IDs',feature:'mail',how:'Fit out one of the first six floors and a misprinted badge turns up.',ids:()=>range(6,1),has:(s,i)=>ownsPrint(s,'e'+i),
