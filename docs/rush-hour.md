@@ -50,7 +50,7 @@ This child sees the best move one time in ten. One who swipes anything that matc
 
 ## Without the clock
 
-The same stage with 20 moves and the same prizes. The switch is on the start card and in Settings. In calm mode this is the start, until somebody chooses. The choice is kept on the device (`domt-rush-clock` in localStorage) and is not part of the save.
+The same stage with 20 moves and the same prizes. The switch is on the start card and in Settings. In calm mode this is the start, until somebody chooses. The choice belongs to whoever plays. It lies beside the save (`unfolded-save-v1-clock-v1`, see docs/profiles.md) and is not part of it, so a backup does not carry it.
 
 ## The pace
 
