@@ -95,6 +95,8 @@ for(const spaced of [false,true]){
 {const s=load(base(2)),at=id=>SCHEDULE.find(f=>f.id===id).at;s.schedule={open:{}};for(const l of [2,...QUIET_START.flatMap(id=>[at(id)-1,at(id)])]){s.highest=l;assert.deepEqual(QUIET_START.filter(id=>isOpen(s,id)),QUIET_START.filter(id=>at(id)<=l),'at '+l)}
  assert.deepEqual(s.schedule,{open:{}});s.highest=8;assert.equal(opensText(s,'goals'),'Opens at level 31');assert.equal(opensText(s,'payday'),'Opens at level 11');assert.equal(opensAt(s,'shuffle'),null);}
 // Today's File moved from 45 to 128. Whoever had it keeps it, and whoever had not meets it later. Asked only once.
+// Saves from the busier office have other numbers in that mark. They had the file as well.
+for(const old of [0,19,102])for(const [h,had] of [[44,false],[96,true]]){const s=load(base(h));s.schedule={open:{tools:7,events:old}};prepSchedule(s);assert.equal(isOpen(s,'file'),had,old+' at '+h);assert.equal(s.schedule.open.events,4);s.highest=60;prepSchedule(s);assert.equal(isOpen(s,'file'),had,'only once')}
 {for(const [h,had] of [[30,false],[44,false],[45,true],[60,true],[127,true]]){const s=load(base(h));s.schedule={open:{tools:7,events:2}};prepSchedule(s);assert.equal(isOpen(s,'file'),had,'at '+h);prepSchedule(s);assert.equal(s.schedule.open.events,4);assert.ok(validSchedule(s));
   s.highest=Math.max(h,90);prepSchedule(s);assert.equal(isOpen(s,'file'),had);s.highest=128;assert.ok(isOpen(s,'file'))}
  assert.ok(SCHEDULE.filter(f=>f.at<100).length<=10);}
