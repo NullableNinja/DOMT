@@ -63,9 +63,11 @@ for(let l=1;l<=CAMPAIGN_LENGTH;l++){
 }
 assert.equal(Object.keys(s.companions).length,24);
 assert.equal((await roundTrip(s)).highest,CAMPAIGN_LENGTH+1);
-const end=board(s,3010);
-assert.equal(end.winBonus,30);assert.equal(end.chargeBonus,2);assert.equal(end.charge,26);
-assert.equal(end.moves,makeLevel(3010).moves+7);
+const end=board(s,CAMPAIGN_LENGTH+10);
+// Every keepsake is owned by now, on top of whoever is at the desk.
+const mate=COMP[s.equipped];
+assert.equal(end.winBonus,mate.scraps+10);assert.equal(end.chargeBonus,2);assert.equal(end.charge,Math.min(mate.cost,mate.charge+8));
+assert.equal(end.moves,makeLevel(CAMPAIGN_LENGTH+10).moves+mate.moves+3);
 for(const key of Object.keys(SHIFTS)){
  s.mode=key;let b=s[key]=shiftBoard(key);
  assert.deepEqual((await roundTrip(s))[key],b);
@@ -83,7 +85,7 @@ const pair=bookFolds(s.challenge)[0];
 s.challenge=move(s.challenge,...pair,{book:true}).state;
 assert.equal((await roundTrip(s)).challenge.foldUsed,true);
 const won={...s.challenge,status:'won'};
-assert.ok(finishBoard(s,won,day));assert.equal(won.stampBonus,25);assert.ok(d.stamped);
+assert.ok(finishBoard(s,won,day));assert.equal(won.reward,80);assert.ok(d.won);
 const retry={...s.challenge,status:'won'};
 finishBoard(s,retry,day);assert.equal(retry.reward,0);
 const legacy=init({...fresh(),version:1,highest:50,journey:{...makeLevel(50),status:'won',boss:4,bossHP:0,partner:0}});

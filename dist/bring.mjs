@@ -22,7 +22,9 @@ export function prepBring(s){
 // What is on the next board before the player adds anything, and what they added.
 export const onBoard=b=>[...startPowers(b),...broughtTo(b).map(k=>[k,'mine'])];
 // Any everyday level, bosses and replays too, before the first move.
-export const canBring=(s,b)=>!!b&&isOpen(s,'bring')&&ordinary(s,b)&&b.status==='playing'&&!b.turn&&roomFor(b)>0;
+// Someone who still had Head starts keeps the use of them before the level it opens at.
+export const bringOpen=s=>isOpen(s,'bring')||ownedOf(s,'row')+ownedOf(s,'bomb')>0;
+export const canBring=(s,b)=>!!b&&bringOpen(s)&&ordinary(s,b)&&b.status==='playing'&&!b.turn&&roomFor(b)>0;
 // After a loss the next try is not dealt yet. This is what it will have.
 export const nextTry=(s,b)=>({level:b.level,turn:0,status:'playing',tiles:[],...(isWarm(s)&&s.mode==='journey'?{cocoa:true}:{})});
 const within=(s,id,coins)=>ownedOf(s,id)>0||coins>=priceOf(id);

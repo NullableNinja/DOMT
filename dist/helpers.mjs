@@ -1,6 +1,6 @@
 // Single-use help, the shop's weekly free tool, and the small buttons that offer each of them
-// where it is needed. None of it exists in the Daily, races, events, bonus cases or practice.
-import {HELPERS,HELPER_MAX,KIT,SHELVES,GOODS} from './catalog.mjs';
+// where it is needed. None of it exists in Today's File, bonus stages or practice.
+import {HELPERS,HELPER_MAX,OLD_HELPERS,KIT,SHELVES,GOODS} from './catalog.mjs';
 import {ordinary,hasUpgrade,movePrice} from './spend.mjs';
 import {isOpen} from './schedule.mjs';
 import {coinArt} from './cashart.mjs';
@@ -41,12 +41,12 @@ export function rescueStreak(s,b){
  return true;
 }
 
-/* ---- Excused day ---- */
-export const canExcuse=(s,day=s.day?.id)=>isOpen(s,'daily')&&Number.isSafeInteger(day)&&s.days?.run>=2&&s.days.last===day-2&&s.challenge?.day!==day&&reach(s,'slip');
-export function excuseDay(s,day=s.day?.id){
- if(!canExcuse(s,day)||!take(s,'slip'))return false;
- s.days.last=day-1;
- return true;
+/* ---- Excused day, retired ---- */
+// There is no run of days to keep any more, so the ones left in the desk are bought back in full.
+export function refundSlips(s){
+ const n=inDesk(s,'slip');if(!(n>0))return '';
+ s.rewards.helpers.slip[1]+=n;s.coins+=n*OLD_HELPERS.slip;
+ return 'Excused days have retired. +'+n*OLD_HELPERS.slip+' coins back.';
 }
 
 /* ---- Vending machine ---- */
@@ -76,4 +76,3 @@ function streakHelp(s,b){
 // The quiet line near the top of the sheet: the streak is still there to keep.
 export const streakNote=(s,b)=>s.mode==='journey'&&b.lostStreak&&!streakHelp(s,b)?keepRow(s,b):'';
 export const lossHelp=(s,b)=>s.mode==='journey'?streakHelp(s,b):'';
-export const slipOffer=s=>canExcuse(s)?'<div class="hp-slip">'+offer(s,'slip','excuse-day','Keep your '+s.days.run+' day streak','Use an Excused day for the one you missed')+'</div>':'';

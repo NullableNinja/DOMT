@@ -11,11 +11,10 @@ import {placePowers,roomFor,startPowers,UPGRADE} from './ladder.mjs';
 import {makeLevel} from './engine.mjs';
 // Ten minutes of play is about eight levels. See boost-report.mjs.
 export const MINUTES=10,FULL=MINUTES*60000;
-// The boss that finishes the first floor. In this campaign the office has nothing new to show one
-// level before or after it. schedule-test.mjs plays it through and checks.
+// Half way between Headquarters and Golden Paper in schedule.mjs, far from any other introduction.
 // Every second boss after that: with one at each, a calm player had a warm cup nine levels in ten,
 // and a gift that is always there is not one.
-export const FIRST=50,EVERY=20;
+export const FIRST=80,EVERY=20;
 const int=(n,lo,hi)=>Number.isSafeInteger(n)&&n>=lo&&n<=hi,KEYS='day,got,left,run,used';
 export function validCocoa(s){
  const c=s.cocoa;

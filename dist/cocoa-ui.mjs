@@ -41,7 +41,7 @@ export function cupSheet(s,gift=false){
   '<p>'+(warm?'<b>'+some(minutesLeft(s))+' left.</b> ':'For '+MINUTES+' minutes of play, ')+(warm?'New':'new')+' levels start with a <b>Popper</b>. Retries too.'+(onStreak(s)?' Your streak’s Rocket turns into a <b>'+better()+'</b>.':'')+'</p>'+
   '<p class="co-fine">It only cools while you play those levels. Stop any time.</p>'+
   (warm?'<button class="primary" data-action="close">Got it</button>'+(n?'<p class="co-fine">'+(n>1?n+' more cups are':'One more cup is')+' waiting.</p>':''):
-   '<button class="primary" data-action="cocoa-drink">Drink it now</button><button class="secondary" data-action="close">Save it for later</button>')+'</div>';
+   '<button class="primary" data-action="cocoa-drink">Drink it now</button><button class="secondary" data-action="'+(gift?'cocoa-later':'close')+'">Save it for later</button>')+'</div>';
 }
 // What a new level has on it before the first move. Shown on the opening banner.
 export function startsWith(b){
@@ -53,7 +53,7 @@ const row=(full,title,text)=>'<div class="co-row" role="status">'+cupArt(full)+'
 // Everything the game does with the cup. `g` lends the few things that belong to app.mjs.
 export function createCocoa(g){
  const save=()=>g.save();
- let touched=performance.now(),last=touched,fresh=false,told=null;
+ let touched=performance.now(),last=touched,fresh=false,told=null,after=null;
  for(const type of ['pointerdown','keydown'])document.addEventListener(type,()=>{touched=performance.now()},{capture:true,passive:true});
  // Counts the seconds this page was really running, so the clock on the phone does not matter, a
  // sleeping phone costs nothing, and neither does one left on the table: a minute without a touch
@@ -66,6 +66,7 @@ export function createCocoa(g){
   if(done)g.persist();
  },1000);
  function mark(){const el=document.getElementById('cocoaMark');if(el)el.innerHTML=markInside(save())}
+ const next=()=>{const then=after;after=null;then?.()};
  // The end is told on the next win, or on the map. Never over a board.
  const ending=()=>{const n=tellEnd(save());return n===null?'':n?'That was '+levels(n)+'!':'That hit the spot.'};
  return {
@@ -76,14 +77,15 @@ export function createCocoa(g){
     // A level that is dealt but not started gets its Popper now.
     serve(save(),save().journey);g.persist();g.close();g.refresh();g.sound('goal');g.buzz([14,30,20]);
     document.querySelector('.co-cup')?.classList.add('fresh');
-    g.toast('Cheers! New levels start with a '+(onStreak(save())?better():'Popper')+'.');
-   }else return false;
+    g.toast('Cheers! New levels start with a '+(onStreak(save())?better():'Popper')+'.');next();
+   }else if(a==='cocoa-later'){g.close();next()}
+   else return false;
    return true;
   },
   serve:b=>serve(save(),b),
   given(){fresh=true},
-  // After the picture of a finished world, on the map: the one moment the cup speaks first.
-  offer(){if(!fresh||!cups(save())||isWarm(save()))return fresh=false;fresh=false;g.modal(cupSheet(save(),true),true,'co-dialog');g.sound('goal');return true},
+  // Once, after the picture of a finished world: on the map, or on the way to the next level.
+  offer(then=null){if(!fresh||!cups(save())||isWarm(save()))return fresh=false;fresh=false;after=then;g.modal(cupSheet(save(),true),!then,'co-dialog');g.sound('goal');return true},
   pop(board,b){if(b.cocoa&&!b.turn)b.tiles.forEach((t,i)=>{if(t?.p==='bomb'||t?.p===UPGRADE)board?.querySelector('[data-i="'+i+'"]')?.classList.add('gifted')})},
   banner(desk,b){desk.querySelector('.co-with')?.remove();desk.querySelector('.dk-call-sheet')?.insertAdjacentHTML('afterend',startsWith(b))},
   // One line on the win sheet: the end, or how much is left.

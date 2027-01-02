@@ -6,7 +6,7 @@ import {bonusBoard} from './dist/bonus.mjs';
 import {fileBonus,stampArt,stampDetail,collection} from './dist/album.mjs';
 import {card,encounterKeys,school,lookAt,lessons} from './dist/training.mjs';
 import {storeyHTML} from './dist/map.mjs';
-import {journal,dailyView,storyPage} from './dist/book.mjs';
+import {journal,storyPage} from './dist/book.mjs';
 import {headquarters} from './dist/hq.mjs';
 import {BOSSES,COMP,VOLUMES} from './dist/office.mjs';
 const save=init({version:1,coins:180,highest:CAMPAIGN_LENGTH+1,stars:{},streak:0,companions:{0:1},equipped:0,boosts:{cut:3,cross:3,prism:2},settings:{theme:'dark',music:true,sound:true,muted:false,musicVolume:40,soundVolume:72,motion:true,haptic:true,training:true},mode:'bonus',journey:null,trial:null,stamps:{},pin:0,seen:{},certified:{},finds:{},records:{}});
@@ -47,7 +47,7 @@ for(let i=0;i<VOLUMES.length;i++)check(collection(save,sprite,i));
 for(const tab of ['library','lessons','folds','mix'])check(school(save,tab));
 for(const id of lessons)save.certified[id]=true;
 for(const id of Object.keys(OBSTACLES))check(card(id));
-check(journal(save,false));check(journal(save,true));check(dailyView(save));
+check(journal(save,false));check(journal(save,true));
 assert.equal(Object.keys(save.stamps).length,CAMPAIGN_LENGTH/10);
 console.log(CAMPAIGN_LENGTH,'case views, all',CAMPAIGN_LENGTH/10,'stamp rewards and replays,',rivals,'rival saves,',lessons.length,'lesson cards, 6 departments and all collectible displays passed.');
 

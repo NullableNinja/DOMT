@@ -11,6 +11,8 @@ const platform=()=>{
  if(/Android/.test(ua))return 'android';
  return 'desktop'
 };
+// Open in an iPhone or iPad browser, not from the Home Screen.
+export const iosTab=()=>!portable()&&platform()==='ios'&&!standalone();
 let deferred=null,installing=false,installed=false,outcome='';
 let persistence='',requesting=false;
 const available=()=>!portable()&&!!win?.isSecureContext;

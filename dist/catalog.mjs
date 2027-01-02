@@ -75,12 +75,12 @@ export const MONTHS=YEAR.map(([pid,pname,pnote,oid,oname,onote],i)=>({
 export const HELPERS=[
  ['row','Rocket',30,'Bring it to a level.','Put it down before your first move.'],
  ['bomb','Popper',30,'Bring it to a level.','Put it down before your first move.'],
- ['saver','Streak saver',80,'Stops a loss from dropping your streak.','Once per level.'],
- ['slip','Excused day',80,'Keep your daily streak.','Covers one missed day.']
+ ['saver','Streak saver',80,'Stops a loss from dropping your streak.','Once per level.']
 ].map(([id,name,cost,does,when])=>({id,name,cost,does,when}));
 export const HELPER_MAX=9;
-// No longer sold. What is left turns into a Rocket and a Popper. See prepBring() in bring.mjs.
-export const RETIRED=['start'];
+// No longer sold. Saves still carry the count of what was bought and used. An Excused day pays
+// coins back. A Head start turns into a Rocket and a Popper, see prepBring() in bring.mjs.
+export const OLD_HELPERS={slip:80,start:60};
 // What a level can start with. Confetti is the one from the tools.
 export const BRING=['row','bomb','prism'];
 export const TOOL_PRICES={cut:35,cross:60,prism:75};

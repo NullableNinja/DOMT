@@ -27,14 +27,14 @@ const powers=b=>b.tiles.flatMap(t=>t?.p?[t.p]:[]).sort().join();
 const trip=async s=>readSave(new Blob([encodeSave(s)]));
 
 assert.equal(FIRST%10,0);
-// A cup at 50, 70, 90 and so on, one a day at most. None for anything else.
-{const s=fresh(30);deal(s);end(s,'won',100);assert.equal(s.cocoa,undefined,'not before level '+FIRST);}
-{const s=fresh(50);deal(s);end(s,'lost',100);assert.equal(s.cocoa,undefined);deal(s);const b=end(s,'won',100);
+// A cup at 80, 100, 120 and so on, one a day at most. None for anything else.
+{const s=fresh(60);deal(s);end(s,'won',100);assert.equal(s.cocoa,undefined,'not before level '+FIRST);}
+{const s=fresh(80);deal(s);end(s,'lost',100);assert.equal(s.cocoa,undefined);deal(s);const b=end(s,'won',100);
  assert.deepEqual(s.cocoa,{got:1,used:0,left:0,day:100,run:-1});assert.equal(b.cup,true);assert.equal(finishBoard(s,b,101),false);assert.equal(cups(s),1);assert.equal((await trip(s)).journey.cup,true);
- for(let l=51;l<=90;l++){deal(s);end(s,'won',l>80?101:100)}assert.equal(cups(s),2,'70 came on the same day, 60 and 80 have none, 90 was the next day');
+ for(let l=81;l<=120;l++){deal(s);end(s,'won',l>110?101:100)}assert.equal(cups(s),2,'100 came on the same day, 90 and 110 have none, 120 was the next day');
  // Waiting cups keep. A clock put back or far ahead neither takes one away nor locks anyone out.
- for(let l=91;l<=130;l++){deal(s);end(s,'won',l>120?4000:7)}assert.equal(cups(s),4);await trip(s);
- s.mode='replay';s.replay=Object.assign(makeLevel(50),{partner:0,charge:0,uses:0,status:'won',bossHP:0});finishBoard(s,s.replay,9);assert.equal(cups(s),4,'not for an old boss');}
+ for(let l=121;l<=160;l++){deal(s);end(s,'won',l>150?4000:7)}assert.equal(cups(s),4);await trip(s);
+ s.mode='replay';s.replay=Object.assign(makeLevel(80),{partner:0,charge:0,uses:0,status:'won',bossHP:0});finishBoard(s,s.replay,9);assert.equal(cups(s),4,'not for an old boss');}
 // Every new level while it is warm gets one Popper, in the same place every time, and nothing else changes.
 let skipped=0;
 for(let level=61;level<=400;level++){

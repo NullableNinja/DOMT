@@ -1,0 +1,24 @@
+<!doctype html><meta charset="utf-8"><title>The picture under a shared link, 1200 by 630</title>
+<!-- tools/build-link-card.mjs photographs this page into dist/link-card.jpg. All of it is game art. -->
+<link rel="stylesheet" href="../dist/reference-pieces.css">
+<style>
+@font-face{font-family:Grand;src:url(../dist/grandstander.woff2)}
+*{margin:0;box-sizing:border-box}
+body{position:relative;width:1200px;height:630px;overflow:hidden;background:#1c1620}
+.room{position:absolute;inset:-14px;background:url(../dist/offices.webp) 0 0/2860px 1906px;filter:blur(2.5px) brightness(.72) saturate(1.05)}
+.shade{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,#1c162000 40%,#1c1620b8),linear-gradient(#1c162000 62%,#1c1620d9)}
+.who{position:absolute;background-repeat:no-repeat;filter:drop-shadow(0 14px 12px #0009)}
+.pip{left:18px;bottom:14px;width:410px;height:410px;background-image:url(creatures.png);background-size:300% 200%}
+.red{right:0;bottom:8px;width:400px;height:400px;background-image:url(boss-redline.png);background-size:300% 200%}
+.sign{position:absolute;left:50%;top:38px;width:980px;padding:34px 20px 22px;transform:translateX(-50%) rotate(-1.2deg);background:#fff2d4;color:#2e1d2f;text-align:center;border-radius:10px;box-shadow:0 10px 0 #cdb787,0 26px 34px #000a}
+.sign small{display:block;font:800 42px/1 Grand}.sign b{display:block;margin-top:4px;color:#c62a33;font:800 101px/1.02 Grand;letter-spacing:-1.5px;white-space:nowrap}
+.tape{position:absolute;top:-17px;left:50%;width:170px;height:38px;transform:translateX(-50%) rotate(2deg);background:#ffc531d9;box-shadow:0 2px 3px #0003}
+.row{position:absolute;left:50%;bottom:34px;display:grid;grid-template-columns:repeat(3,112px);gap:12px;transform:translateX(-50%)}
+.row i{display:block;width:112px;height:112px;padding:9px;border-radius:20px;background:#3a2c44;border:5px solid #fff2d4;box-shadow:0 7px 0 #cdb787,0 14px 18px #0008}
+.row .gem{display:block;position:relative;width:100%;height:100%;filter:drop-shadow(0 3px 2px #0007)}
+.row .c4{filter:brightness(1.25) drop-shadow(0 3px 2px #0007)}
+</style>
+<div class="room"></div><div class="shade"></div>
+<div class="sign"><span class="tape"></span><small>Dept. of</small><b>Matching Things</b></div>
+<div class="row"><i><span class="gem c0"></span></i><i><span class="gem c1"></span></i><i><span class="gem c3"></span></i><i><span class="gem c2"></span></i><i><span class="gem c4"></span></i><i><span class="gem c5"></span></i></div>
+<div class="who pip"></div><div class="who red"></div>

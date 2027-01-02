@@ -4,10 +4,9 @@ import {gem} from './art.mjs';
 import {coinArt} from './cashart.mjs';
 import {BRING} from './catalog.mjs';
 import {ordinary} from './spend.mjs';
-import {isOpen} from './schedule.mjs';
 import {roomFor} from './ladder.mjs';
 import {minutesLeft} from './cocoa.mjs';
-import {ownedOf,priceOf,onBoard,canBring,canPick,canReach,costOf,nextTry,bringAlong} from './bring.mjs';
+import {bringOpen,ownedOf,priceOf,onBoard,canBring,canPick,canReach,costOf,nextTry,bringAlong} from './bring.mjs';
 
 const NAMES={row:['Rocket','Clears a row'],bomb:['Popper','Clears a square'],prism:['Confetti','Clears one color']};
 const FROM={streak:'Streak',both:'Streak + cocoa',cocoa:'Cocoa',help:'From Pip',mine:'Packed'};
@@ -32,13 +31,13 @@ export function bringSheet(s,b,picks=[]){
 // In the crew row before the first move, in the corner the extra moves use later.
 export const bringChip=(s,b,busy,tip)=>canBring(s,b)&&canReach(s)?'<button class="dk-more br-chip" data-action="bring" aria-label="Bring a power-up along" '+(busy?'disabled':'')+'>'+bag+'<small>Bring</small>'+(tip?'<span class="br-tip">New: pack a power-up!</span>':'')+'</button>':'';
 // On the loss sheet. Cards before a level do not have it: the button is right behind them.
-export const bringRow=(s,b)=>isOpen(s,'bring')&&ordinary(s,b)&&canReach(s)&&roomFor(b)>0?'<button class="hp-offer br-row" data-action="bring">'+bag+'<span><b>Bring along</b><small>Start with a power-up</small></span><em>›</em></button>':'';
+export const bringRow=(s,b)=>bringOpen(s)&&ordinary(s,b)&&canReach(s)&&roomFor(b)>0?'<button class="hp-offer br-row" data-action="bring">'+bag+'<span><b>Bring along</b><small>Start with a power-up</small></span><em>›</em></button>':'';
 
 // `g` lends the few things that belong to app.mjs.
 export function createBring(g){
  let picks=[],told=false;
  const save=()=>g.save(),lost=()=>g.state()?.status==='lost',board=()=>lost()?nextTry(save(),g.state()):g.state();
- const allowed=()=>{const b=board();return !!b&&isOpen(save(),'bring')&&ordinary(save(),g.state())&&b.status==='playing'&&!b.turn&&roomFor(b)>0};
+ const allowed=()=>{const b=board();return !!b&&bringOpen(save())&&ordinary(save(),g.state())&&b.status==='playing'&&!b.turn&&roomFor(b)>0};
  function draw(focus){
   const root=document.querySelector('#modal .br-sheet');if(!root)return;
   root.outerHTML=bringSheet(save(),board(),picks);

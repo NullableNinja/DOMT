@@ -2,8 +2,10 @@
 // on the result sheet and one card on the Events page. The rules are in caseweek.mjs.
 import {STEPS,LAST,ITEMS,ROSE_COINS,caseView,caseReceipt,nextRose,prizeName,storyAt,thisWeek} from './caseweek.mjs';
 import {lineOf} from './caseweek-story.mjs';
+import {PAGES,pagesFound,foundIn,pagesOpen,pagesRead,pageDay,weekday,backIssues} from './pages.mjs';
 import {coinArt} from './cashart.mjs';
 import {icon} from './book.mjs';
+import {pageHead} from './sheets.mjs';
 import {rosette} from './benefits-ui.mjs';
 
 // Stickers on a 32 x 32 sheet. A cut shape is [path, fill]. A wire is [path, color, width].
@@ -20,7 +22,19 @@ const ART={
  cookie:[['M16 4a12 12 0 1 1 0 24 12 12 0 0 1 0-24z','#d9954a'],['M10 11h4v4h-4zM18 8h4v4h-4zM19 18h4v4h-4zM11 20h4v4h-4z','#5f3217']],
  leaf:[['M26 5Q8 4 6 17q-1 7 4 9Q27 27 26 5z','#f08a35'],['M7 28Q12 17 21 11','#8a3a12',2.4]],
  button:[['M16 4a12 12 0 1 1 0 24 12 12 0 0 1 0-24z','#7d68c9'],['M11 11h4v4h-4zM17 11h4v4h-4zM11 17h4v4h-4zM17 17h4v4h-4z','#fffdf3']],
- bell:[['M6 22q0-13 10-13t10 13z','#ffc531'],['M4 22h24v5H4z','#d8343c'],['M14 5h4v4h-4z','#d8343c']]
+ bell:[['M6 22q0-13 10-13t10 13z','#ffc531'],['M4 22h24v5H4z','#d8343c'],['M14 5h4v4h-4z','#d8343c']],
+ spoon:[['M16 15v13','#9fb0c2',3.8],['M16 2c5 0 6.500 4 6 8s-3 6-6 6-5.500-2-6-6 1-8 6-8z','#dfe8f0'],['M13.500 6q-1 3 .5 6','#ffffff',1.8]],
+ duck:[['M3 15q6 4 11 0 5 3 12 0 2 12-10 12T3 15z','#ffd23f'],['M20 4a6.500 6.500 0 1 1 0 13 6.500 6.500 0 0 1 0-13z','#ffd23f'],['M25 9h6q0 5-6 4.500z','#f0782a'],['M21.500 9v.1','#2e1d2f',3]],
+ bulb:[['M16 2a9.500 9.500 0 0 1 5.500 17v4h-11v-4A9.500 9.500 0 0 1 16 2z','#ffe27a'],['M10.500 22h11v5l-2.500 2.500h-6L10.500 27z','#7f8a9b'],['M12.500 12l3.500 3.500 3.500-3.500M16 15.500V21','#c9781a',2]],
+ hat:[['M5 21Q5 8 16 8t11 13z','#d8343c'],['M4 20h24v7H4z','#fff2d4'],['M16 1a4.500 4.500 0 1 1 0 9 4.500 4.500 0 0 1 0-9z','#fff2d4'],['M9 16l3.500-3.500L16 16l3.500-3.500L23 16','#ffd23f',2.2]],
+ umbrella:[['M16 14v11q0 4 4.500 2.500','#7a4a12',2.8],['M2 17Q3 4 16 4t14 13l-4.500-2.500L21 17l-5-2.500L11 17l-4.500-2.500z','#4f86d9'],['M11 17Q11.500 8 16 4q4.500 4 5 13l-5-2.500z','#ffd23f']],
+ acorn:[['M7 12h18q1 10-9 17Q6 22 7 12z','#d9954a'],['M4.500 13q0-9 11.500-9t11.500 9q-11.500 4-23 0z','#7a4a12'],['M16 4V1.500','#7a4a12',3]],
+ pin:[['M16 17v12','#9fb0c2',3],['M16 2a8.500 8.500 0 1 1 0 17 8.500 8.500 0 0 1 0-17z','#d8343c'],['M12.500 9.500q0-3 3-3.500','#ffc4b8',2.4]],
+ teabag:[['M17 7q4-6 9 4','#7a4a12',2],['M7 11l4.500-5h6L22 11v17H7z','#fff2d4'],['M7 19h15v9H7z','#b86a34'],['M22.500 11h7.500v8h-7.500z','#2f9c4c']],
+ sandwich:[['M4 12L16 4l12 8v4H4z','#e8b866'],['M3 15q3 3 6.500 1.500T16 17t6.500-.5T29 15v5H3z','#4aa84a'],['M4 19h24v4H4z','#ffd23f'],['M4 22.500h24V28H4z','#e8b866']],
+ pencil:[['M21 3l8 8-16 16-8-8z','#d8343c'],['M5 19l8 8-10 2.500z','#f4d9a8'],['M3.700 25.500l3 3-4 1z','#2e1d2f'],['M21 3l8 8-3.500 3.500-8-8z','#ffb0a0']],
+ glove:[['M8 22V9q0-6 6.500-6T21 9v4q2-5 5.500-2.500T26 18l-5 6H8z','#12a396'],['M7 21.500h15V28H7z','#fff2d4']],
+ snail:[['M4 26h19q5 0 5-6v-5','#e8b866',5],['M28 14l-2.500-5M28 14l3-4.500','#c98f3c',2],['M13 5a9.500 9.500 0 1 1 0 19 9.500 9.500 0 0 1 0-19z','#7d68c9'],['M12.500 19q-4-1-3-5t5-3.500 3.500 5-3 2','#fffdf3',2.2]]
 };
 const DARK='#2e1d2f';
 const draw3=(list,edge)=>list.map(([d,c,w])=>w?'<path d="'+d+'" fill="none" stroke="'+(edge?edge[0]:c)+'" stroke-width="'+(w+(edge?edge[1]:0))+'"/>':'<path d="'+d+'" fill="'+(edge?edge[0]:c)+'"'+(edge?' stroke="'+edge[0]+'" stroke-width="'+edge[1]+'"':'')+'/>').join('');
@@ -29,6 +43,7 @@ export function itemArt(id){
  return '<svg class="cw-item" viewBox="-2 -2 36 36" aria-hidden="true" stroke-linejoin="round" stroke-linecap="round">'+draw3(list,['#fff8ea',7.5])+draw3(list,[DARK,3])+draw3(list)+'</svg>';
 }
 export const ITEM_IDS=Object.keys(ART);
+const thisDay=(d=new Date())=>Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000;
 const many=(story,n)=>n+' '+(n===1?story.one:story.many);
 const a=x=>(/^[aeiou]/.test(x)?'an ':'a ')+x;
 const cap=x=>x[0].toUpperCase()+x.slice(1);
@@ -58,13 +73,24 @@ function prizes(v,steps){
 const spoken=(story,i)=>{const l=lineOf(story,i);return l.name?'<b>'+l.name+'</b> “'+l.text+'”':l.text};
 // On an everyday win it takes the place of the plain sentence, so the sheet gets no longer.
 // A loss sheet has more to hold, so there it stays on one line. The story waits on the Events page.
-export function caseLine(s,b,how=''){
- const v=caseReceipt(s,b);if(!v)return '';
+// A page earned before its day keeps its prize here and its words for later.
+const atPrinter=i=>'<b>Page '+(i+1)+' is at the printer.</b> It opens '+pageDay(i)+'.';
+// The pages one board found, newest last.
+const newPages=v=>{const from=pagesFound(v.before,v.total);return Array.from({length:foundIn(v)-from},(_,i)=>from+i)};
+// The page this board's sheet reads out: the newest one it found that is already out, or -1.
+export function pageTold(s,b,day){
+ const v=caseReceipt(s,b,day);if(!v)return -1;
+ const open=pagesOpen(v,day);return newPages(v).filter(i=>i<open).at(-1)??-1;
+}
+export function caseLine(s,b,how='',day){
+ const v=caseReceipt(s,b,day);if(!v)return '';
+ const told=pageTold(s,b,day),page=newPages(v).at(-1),paid=v.steps.length?' <em>'+prizes(v,v.steps)+'</em>':'';
+ const words=told>=0?spoken(v.story,told):page!==undefined?atPrinter(page):'';
  const art='<span class="cw-art" aria-hidden="true">'+itemArt(v.story.id)+'</span>';
  const short=how==='short';
- const text=short?v.line>=0?'<b>+'+v.found+'</b> <em>'+prizes(v,v.steps)+'</em>':'<b>+'+many(v.story,v.found)+'</b>'+(v.next?' · '+v.n+' of '+v.next[0]:''):v.line>=0?spoken(v.story,v.line)+' <em>'+prizes(v,v.steps)+'</em>':
-  '<b>+'+many(v.story,v.found)+(v.double?', counted double':'')+'.</b> '+(v.next?v.next[0]-v.n+' more for the next page.':'');
- return how===true?'<span class="cw-note">'+art+text+'</span>':'<p class="cw-line'+(short?' short':v.line>=0?' told':'')+'">'+art+'<span>'+text+'</span></p>';
+ const text=short?paid?'<b>+'+v.found+'</b>'+paid:'<b>+'+many(v.story,v.found)+'</b>'+(v.next?' · '+v.n+' of '+v.next[0]:''):words||paid?(words||'<b>+'+many(v.story,v.found)+'.</b>')+paid:
+  '<b>+'+many(v.story,v.found)+(v.double?', counted double':'')+'.</b> '+(v.next?v.next[0]-v.n+' more for the next prize.':'');
+ return how===true?'<span class="cw-note">'+art+text+'</span>':'<p class="cw-line'+(short?' short':words||paid?' told':'')+'">'+art+'<span>'+text+'</span></p>';
 }
 
 /* ---- Events page ---- */
@@ -80,17 +106,48 @@ function bubble(story,i,draw,now=false){
  const l=lineOf(story,i);
  return '<li class="cw-say'+(now?' now':'')+(l.who==='N'?' told':l.who==='R'?'':' pip')+'">'+(l.who==='N'?'':draw(l.who==='R'?24:0))+'<p>'+(l.name?'<b class="sr-only">'+l.name+': </b>':'')+l.text+'</p></li>';
 }
-export function caseCard(s,draw,day,tone='red'){
- const v=caseView(s,day),{story}=v,last=v.step-1,pct=i=>100*i/LAST;
- const left=v.next?v.next[0]-v.n:0;
- return '<article class="ev-card cw-card" data-event="case"><header><div><small>Case of the Week'+(v.rerun?' · From the archive':'')+'</small><h3>'+story.title+'</h3></div><span class="cw-big" aria-hidden="true">'+itemArt(story.id)+'</span></header>'+
-  '<p class="cw-intro">'+story.intro+'</p>'+
+/* The story and the prizes are two separate parts. Either can change without the other. */
+// Six small pages: read or ready, waiting for its day, or still to be found.
+function pageStrip(v,open){
+ const found=foundIn(v);
+ return '<ol class="cw-pages">'+Array.from({length:PAGES},(_,i)=>{const day=pageDay(i).slice(0,3),out=i<open;
+  return '<li class="'+(out?'out':i<found?'wait':'')+'"><span class="sr-only">Page '+(i+1)+(out?', out':i<found?' found, opens '+pageDay(i):', not found yet')+'</span><i aria-hidden="true">'+(i+1)+'</i>'+(i<found&&!out?'<small aria-hidden="true">'+day+'</small>':'')+'</li>'}).join('')+'</ol>';
+}
+// The newest page, the older ones folded away, and where the rest is.
+export function storyPart(s,draw,day=thisDay()){
+ const v=caseView(s,day),{story}=v,open=pagesOpen(v,day),last=open-1,found=foundIn(v),sunday=weekday(day)===6;
+ const title=storyAt(v.week+1).title,next='Tomorrow: '+title+(/\?$/.test(title)?'':'.');
+ const note=found>open?'Page '+(open+1)+' opens '+pageDay(open)+'.':found===PAGES?'<b>Case closed.</b> '+(sunday?next:'A new one opens on Monday.'):sunday?next+(found?' The pages you found stay in Back issues.':''):'';
+ return '<p class="cw-intro">'+story.intro+'</p>'+
   (last>=0?'<ul class="cw-tale">'+bubble(story,last,draw,true)+'</ul>':'')+
-  (last>0?'<details class="cw-more"><summary>Story so far</summary><ul class="cw-tale">'+story.lines.slice(0,last).map((_,i)=>bubble(story,i,draw)).join('')+'</ul></details>':'')+
-  '<div class="cw-track" role="img" aria-label="'+many(story,Math.min(v.n,LAST))+' of '+LAST+', '+v.step+' of '+STEPS.length+' steps"><i style="width:'+pct(Math.min(LAST,v.n)).toFixed(1)+'%"></i></div>'+
+  (last>0?'<details class="cw-more"'+(last>pagesRead(v)?' open':'')+'><summary>Story so far</summary><ul class="cw-tale">'+story.lines.slice(0,last).map((_,i)=>bubble(story,i,draw)).join('')+'</ul></details>':'')+
+  (found?pageStrip(v,open):'')+(note?'<p class="cw-status">'+note+'</p>':'');
+}
+function prizePart(s,v){
+ const {story}=v,left=v.next?v.next[0]-v.n:0;
+ return '<div class="cw-track" role="img" aria-label="'+many(story,Math.min(v.n,LAST))+' of '+LAST+', '+v.step+' of '+STEPS.length+' prizes"><i style="width:'+(100*Math.min(LAST,v.n)/LAST).toFixed(1)+'%"></i></div>'+
   '<ol class="cw-steps">'+STEPS.map(([n],i)=>'<li class="'+(i<v.step?'got':i===v.step?'next':'')+'"><span aria-hidden="true">'+(i<v.step?'✓':stepArt(s,v,i))+'</span><small>'+n+'</small></li>').join('')+'</ol>'+
-  '<p class="cw-status">'+(v.done?'<b>Case closed.</b> A new one opens on Monday.':'<b>'+many(story,left)+' more</b> for the next page'+(v.step===STEPS.length-1?' and '+(nextRose(s.benefits,v.week)<0?ROSE_COINS+' coins':'a rosette'):' and '+prizeName(v.next[1]))+'.')+'</p>'+
+  (v.done?'':'<p class="cw-status"><b>'+many(story,left)+' more</b> for '+(v.next[1].rose?nextRose(s.benefits,v.week)<0?ROSE_COINS+' coins':'a rosette':prizeName(v.next[1]))+'.</p>');
+}
+// The whole week on one card. It stands alone, so it fits on any page.
+export function caseCard(s,draw,day=thisDay(),tone='red'){
+ const v=caseView(s,day),{story}=v;
+ return '<article class="ev-card cw-card" data-event="case"><header><div><small>Case of the Week'+(v.rerun?' · From the archive':'')+'</small><h3>'+story.title+'</h3></div><span class="cw-big" aria-hidden="true">'+itemArt(story.id)+'</span></header>'+
+  storyPart(s,draw,day)+prizePart(s,v)+
   (v.done?'':'<button class="ev-go '+tone+'" data-action="resume">Play level '+s.highest+'</button><p class="ev-fine">Clear pieces carrying '+a(story.one)+' on any numbered level. They count even if you lose. Tough levels count double.</p>')+'</article>';
+}
+// A few words for a small row somewhere else.
+export function caseShort(s,day=thisDay()){
+ const v=caseView(s,day),open=pagesOpen(v,day);
+ return open>pagesRead(v)?'A new page to read':v.next?v.n+' of '+LAST+' '+v.story.many:open<foundIn(v)?'Page '+(open+1)+' opens '+pageDay(open):'Case closed';
+}
+
+/* ---- Back issues, in the Storybook ---- */
+export const backButton=s=>backIssues(s).length?'<button data-action="back-issues">Back issues</button>':'';
+export function backPage(s,draw,day){
+ return '<section class="sh-page cw-back">'+pageHead('Back issues',{small:'Weekly stories you have read',back:'storybook',label:'Back to the Storybook'})+
+  (backIssues(s,day).map(({story,pages},i)=>'<details class="cw-issue"'+(i?'':' open')+'><summary><span class="cw-art" aria-hidden="true">'+itemArt(story.id)+'</span><span><b>'+story.title+'</b><small>'+(pages===PAGES?'Case closed':pages+' of '+PAGES+' pages')+'</small></span></summary>'+
+   '<p>'+story.intro+'</p><ul class="cw-tale">'+story.lines.slice(0,pages).map((_,k)=>bubble(story,k,draw)).join('')+'</ul>'+(pages<PAGES?'<p class="cw-later">The rest turns up when this story runs again.</p>':'')+'</details>').join('')||'<p class="sh-note">Nothing here yet.</p>')+'</section>';
 }
 
 /* ---- Cards on Home ---- */

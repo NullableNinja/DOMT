@@ -1,5 +1,5 @@
 import {attachFastener,hitFastener} from './fasteners.mjs';
-import {isMail,mailRules,attachMail,startMail,swapMail,hitMail,riders,landMail,advanceMail,mailAims,mailProgress} from './mailroom.mjs';
+import {isMarked,ruleBook,attachMarks,settleMarks,startMarks,swapMarks,hitMarks,riders,landMarks,advanceMarks,stampMarks,slidesIn,markAims,markProgress} from './rulebook.mjs';
 // Pure deterministic puzzle engine. Browser-independent.
 import {bossPlan,setList} from './curriculum.mjs';
 import {SHAPES,SHAPE_BY_ID,RECIPES,RECIPE_BY_ID,chooseRecipe,chooseShape,recipeForLevel,endlessPage,longPage,CAMPAIGN,CLASSIC,CAMPAIGN_LENGTH} from './level-catalog.mjs';
@@ -141,6 +141,7 @@ export function legalMoves(s,limit=Infinity){
    if(s.shift==='perfect'&&(!s.tiles[i].p||!s.tiles[j].p))continue;
    if(s.tiles[i].p||s.tiles[j].p){if(moves.push({a:i,b:j})>=limit)return moves;continue}
    if(s.tiles[i].c===s.tiles[j].c)continue;
+   if(s.concept&&slidesIn(s,i,j)){if(moves.push({a:i,b:j})>=limit)return moves;continue}
    [s.tiles[i],s.tiles[j]]=[s.tiles[j],s.tiles[i]];
    const g=matchesAt(s,i)||matchesAt(s,j);
    [s.tiles[i],s.tiles[j]]=[s.tiles[j],s.tiles[i]];
@@ -282,7 +283,7 @@ export function makeLevel(level,variant=0,options={}){
  if(page?.extra)setupFeature(s,page.extra);
  placeObstacles(s,recipe,page);
  if(boss!==null){
-  s.phase=1;s.phaseTurn=0;s.finale=!!(page&&!postgame&&[300,1000,2000,CAMPAIGN_LENGTH].includes(level));
+  s.phase=1;s.phaseTurn=0;s.finale=!!(page&&!postgame&&[300,1000,2000,3000,4000].includes(level));
   if(page?.tactic)s.tactic={...page.tactic};
   s.maxHP=s.bossHP=page?.bossHP||[135,165,195,220,245,325][level/10-1]||150+Math.min(155,Math.floor(level/10)*15);
   if(BOSSES[boss].permit){
@@ -309,10 +310,11 @@ export function makeLevel(level,variant=0,options={}){
   if(!page&&s.mask.filter(Boolean).length<45)s.moves+=3;
   if(!page&&level>30)s.moves+=Math.min(6,Math.floor(level/40));
  }
- if(page?.fastener){if(Object.hasOwn(mailRules,page.fastener))attachMail(s,page.fastener,page.tier,page.size);else attachFastener(s,page.fastener)}
+ if(page?.fastener){if(Object.hasOwn(ruleBook,page.fastener))attachMarks(s,page.fastener,page.tier,page.size);else attachFastener(s,page.fastener)}
  s.initialMoves=s.moves;freshBoard(s);
  for(let i of s.cargoStarts)if(s.tiles[i])s.tiles[i]={c:-1,p:null,cargo:true};
  if(findMatches(s).length||legalMoves(s,1).length<1)freshBoard(s);
+ if(isMarked(s))settleMarks(s);
  if(page?.giftPower&&POWERS[page.giftPower]){
   const center=(n-1)/2,dist=i=>Math.abs(i%n-center)+Math.abs(Math.floor(i/n)-center);
   const spot=active(s).filter(i=>s.tiles[i]&&!s.tiles[i].cargo&&!s.obstacles[i]).sort((a,b)=>dist(a)-dist(b))[0];
@@ -373,7 +375,7 @@ function target(s,i,exclude=new Set()){
  s.tiles.forEach((t,k)=>{if(t?.cargo)for(let j=k+s.n;s.mask[j];j+=s.n)cargoLanes.add(j)});
  const seams=new Set((s.seams||[]).filter(e=>e.hp>0).flatMap(e=>[e.a,e.b]));
  const color=s.goals.find(g=>g.kind==='color'&&g.done<g.total)?.c;
- const mail=new Set(mailAims(s));
+ const mail=new Set(markAims(s));
  let top=-1,best=[];
  for(const j of choices){
   const o=s.obstacles[j];
@@ -394,7 +396,7 @@ function payloadTarget(s,source,exclude,type){
  const seams=new Set((s.seams||[]).filter(e=>e.hp>0).flatMap(e=>[e.a,e.b]));
  const route=new Set();
  for(const [i,t] of s.tiles.entries())if(t?.cargo)for(let j=i+s.n;s.mask[j];j+=s.n)route.add(j);
- const mail=new Set(mailAims(s));
+ const mail=new Set(markAims(s));
  const value=j=>{
   const o=s.obstacles[j];
   if(mail.has(j))return 90;
@@ -600,7 +602,7 @@ function refill(s,compressedRow){
  let delivered=[];
  for(let i of s.exits||[])if(s.tiles[i]?.cargo){s.tiles[i]=null;delivered.push(i);addGoal(s,'cargo');s.score+=120}
  if(delivered.length)compact(s);
- if(ride)landMail(s,ride);
+ if(ride)landMarks(s,ride);
  let falling=[],dir=s.gravity?.dir||'down',[dy,dx]={down:[1,0],up:[-1,0],left:[0,-1],right:[0,1]}[dir]||[1,0];
  for(let i=0;i<s.tiles.length;i++){
   if(!occupiable(s,i)){s.tiles[i]=null;continue}
@@ -652,7 +654,7 @@ function resolve(s,base,creations,frames,pow=false,skipPowers=new Set(),chain=1,
   }
  }
  let safe=null;
- if(isMail(s))safe=hitMail(s,set,pow?[]:base,chain);
+ if(isMarked(s))safe=hitMarks(s,set,pow?[]:base,chain);
  else if(s.concept)hitFastener(s,set,pow?[]:base);
  let removedObstacles=[],spawns=[];for(let i=0;i<s.obstacles.length;i++)hit(s,i,set,powerSet,removedObstacles,spawns,chain);
  // Stitch seams constrain swaps until either endpoint is cleared.
@@ -676,7 +678,7 @@ function resolve(s,base,creations,frames,pow=false,skipPowers=new Set(),chain=1,
 function betweenTurns(s,frames){
  if(!(s.schema>=2))return;
  const eventStart=s.events?.length||0,shifted=[],dir=s.gravity?.dir||'down',dirs=['down','left','up','right'];
- if(isMail(s))advanceMail(s);
+ if(isMarked(s))advanceMarks(s);
  if(s.gravity?.rotates&&s.turn%3===0){s.gravity.dir=dirs[(dirs.indexOf(dir)+1)%4];recordEvent(s,'wind',[],'Wind shifts '+s.gravity.dir+'!')}
  if(s.current?.length){
   let path=s.current.filter(i=>occupiable(s,i)&&!locked(s,i));
@@ -742,7 +744,7 @@ export function phaseRule(s){
  }
  if(BOSSES[s.boss]?.rival)return 'Redline locks three tiles along the next diagonal.';
  if(s.finale&&s.level===2000)return 'Frost joins the ribbons and the wind reverses.';
- if(s.finale&&s.level===1000)return 'Frost joins the wax and the wind reverses.';
+ if(s.finale&&[1000,4000].includes(s.level))return 'Frost joins the wax and the wind reverses.';
  return s.finale?'Frost joins the fire and the wind reverses.':[
   'A second wind turns the board sideways.',
   'A new line of stitches closes across the board.',
@@ -837,6 +839,18 @@ function cascades(s,frames,chain=2,encore=null){
  resolve(s,targets,[],frames,true,new Set(),chain,[fx]);
  if(frames)frames[frameIndex].encore=true;
  cascades(s,frames,chain+1);
+}
+// A full plate prints once everything has landed, one page a move. If what falls in
+// fills it again, that page waits for the end of the next move.
+function printPages(s,frames,encore){
+ const from=s.events.length,type=stampMarks(s);
+ if(type){
+  if(frames)frames.push({kind:'mechanic',indices:type,events:s.events.slice(from),state:frames.eventsOnly?undefined:clone(s)});
+  resolve(s,type,[],frames,false,new Set(),2);cascades(s,frames,3,encore);settleMarks(s);
+ }
+ // The last frame is what the player sees next, so it carries the new count.
+ const shown=frames?.at(-1)?.state?.concept;
+ if(shown?.want!==undefined)shown.want=s.concept.want;
 }
 function finish(s,frames){
  if(s.boss!==null?s.bossHP<=0:s.goals.every(g=>g.done>=g.total))s.status='won';
@@ -992,8 +1006,8 @@ export function move(input,a,b,{record=true,booster=null,book=false,measure=fals
  if(s.status!=='playing'||!s.mask[a]||(!s.tiles[a]&&!booster&&!book)||
     (booster==='cut'&&s.tiles[a]?.cargo&&!s.obstacles[a])||(booster==='prism'&&(!s.tiles[a]||s.tiles[a].c<0))||
     (booster==='cut'&&s.concept?.id==='letters'&&s.concept.spots.some((i,k)=>i===a&&!s.concept.home[k])))return invalid();
- s.events=[];s.changedHazards=[];let set=[],creations=[],pow=false,skip=new Set(),initialFX=[];
- if(isMail(s))startMail(s);
+ s.events=[];s.changedHazards=[];let set=[],creations=[],pow=false,slid=false,skip=new Set(),initialFX=[];
+ if(isMarked(s))startMarks(s);
  else if(s.concept)s.concept.single=false;
  if(book){
   s.foldUsed=true;s.foldKind=kind;delete s.opening;
@@ -1025,8 +1039,9 @@ export function move(input,a,b,{record=true,booster=null,book=false,measure=fals
  else if(!book&&a===b){if(!s.tiles[a].p)return invalid();set=[a];pow=true}
  else if(!book||kind==='book'){
   if((!book&&!neighbors(s,a).includes(b))||!s.tiles[b]||s.tiles[a].cargo||s.tiles[b].cargo||blockedSwap(s,a,b))return {valid:false,state:input,frames:[]};
+  slid=!!s.concept&&!book&&slidesIn(s,a,b);
   [s.tiles[a],s.tiles[b]]=[s.tiles[b],s.tiles[a]];
-  if(isMail(s))swapMail(s,a,b);
+  if(isMarked(s))swapMarks(s,a,b);
   let p=s.tiles[a].p,q=s.tiles[b].p;
   if(p||q){
    pow=true;set=[a,b];
@@ -1034,16 +1049,17 @@ export function move(input,a,b,{record=true,booster=null,book=false,measure=fals
     skip=new Set([a,b]);
     ({set,initialFX}=combine(s,a,b,p,q));
    }else if(p==='prism'||q==='prism'){let i=p?a:b,c=p?s.tiles[b].c:s.tiles[a].c;let targets=powerCells(s,i,'prism',c);set.push(...targets);skip.add(i);initialFX.push({i,type:'prism',c,targets})}
-  }else{let groups=findMatches(s);if(!groups.length)return {valid:false,state:input,frames:[]};({set,creations}=groupsToResolution(s,groups,[b,a]))}
+  }else{let groups=findMatches(s);if(!groups.length&&!slid)return {valid:false,state:input,frames:[]};if(groups.length)({set,creations}=groupsToResolution(s,groups,[b,a]))}
   if(frames)frames.push({kind:book?'book':'swap',foldKind:kind,a,b,state:frames.eventsOnly?undefined:clone(s)});
  }
  delete s.opening;delete s.followUp;
  if(!booster&&!book){s.moves--;s.turn++}
  if(s.combinationDemo&&initialFX.some(f=>f.combined))addGoal(s,'mix');
  const encore=s.superConfetti===true?{source:initialFX.find(f=>f.type==='prism')}:null;
- resolve(s,set,creations,frames,pow,skip,1,initialFX,kind==='accordion'?a:null,encore);
- cascades(s,frames,2,encore);
+ // A piece slid onto the plate clears nothing by itself.
+ if(set.length||!slid){resolve(s,set,creations,frames,pow,skip,1,initialFX,kind==='accordion'?a:null,encore);cascades(s,frames,2,encore)}
  if(!booster&&!book&&!(s.boss!==null&&s.bossHP<=0)){betweenTurns(s,frames);cascades(s,frames,2,encore)}
+ if(isMarked(s))printPages(s,frames,encore);
  enterPhase(s,frames);
  if(!booster&&!book&&s.boss!==null){bossAttack(s,frames);cascades(s,frames,2,encore);enterPhase(s,frames)}
  if(s.lesson==='slime'&&input.turn===0&&s.status==='playing'){
@@ -1079,7 +1095,7 @@ export function ideas(s,count=4){
  for(let j=0;j<s.goals.length;j++)v+=(r.state.goals[j].done-s.goals[j].done)*(s.goals[j].kind==='obstacles'?45:s.goals[j].kind==='concept'?5000:20);
  let hp=x=>x.obstacles.reduce((n,o)=>n+(o?.type==='permit'?o.hp*15:o?.goal?o.hp:0),0);v+=(hp(s)-hp(r.state))*12;
  const distance=x=>x.tiles.reduce((n,t,i)=>{if(!t?.cargo)return n;let exits=x.exits||[];if(!exits.length)return n;let [ar,ac]=coords(x,i);return n+Math.min(...exits.map(j=>{let [br,bc]=coords(x,j);return Math.abs(br-ar)+Math.abs(bc-ac)*2}))},0);
- v+=(distance(s)-distance(r.state))*16+(mailProgress(r.state)-mailProgress(s))*600;
+ v+=(distance(s)-distance(r.state))*16+(markProgress(r.state)-markProgress(s))*600;
  v+=r.state.tiles.filter(t=>t?.p).length*4;
  ranked.push({m,v})}
  ranked.sort((x,y)=>y.v-x.v);

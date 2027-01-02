@@ -32,7 +32,7 @@ The limits are in `roomFor()` in `dist/ladder.mjs`, so a budget for all help can
 - Free gifts do not add up. Cocoa turns a streak's Rocket into a Cutting Kite. Without a streak it brings a Popper.
 - A Rocket or a Popper costs 30, a third of a level's pay. Both together cost what a Head start did. Old Head starts became one of each.
 - Confetti is the tool from under the board, at its price. Used before the first move it is no stronger than used later.
-- Cocoa comes from every second boss from level 50, one cup a day at most, and is never for sale. Ten minutes of play is about 8 wins. About 4 tries in 10 are warm. With a cup from every boss it was 7 to 9 in 10, which is a rule and not a gift.
+- Cocoa comes from every second boss from level 80, one cup a day at most, and is never for sale. Ten minutes of play is about 8 wins. About 4 tries in 10 are warm. With a cup from every boss it was 7 to 9 in 10, which is a rule and not a gift.
 
 Win rates of the seeded player with Pip's two extra moves, and no coworker, skill or equipment (`boost-report.mjs`):
 

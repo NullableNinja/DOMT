@@ -61,7 +61,8 @@ assert.ok(boards>430,boards+' boards');
  const b=deal(s);assert.ok(canBring(s,b)&&!canBring(s,{...b,day:3})&&!canBring(s,{...b,turn:1})&&!canBring(s,{...b,status:'lost'}));
  for(const mode of ['challenge','trial','bonus','rush','jam','payday'])assert.ok(!canBring({...s,mode},b),mode);
  assert.ok(canBring(fresh(150),makeLevel(150)),'bosses too');
- const early=fresh(55,{schedule:{open:{}}});assert.ok(!canBring(early,deal(early)));early.highest=56;assert.ok(canBring(early,deal(early)));}
+ const early=fresh(101,{schedule:{open:{}}});assert.ok(!canBring(early,deal(early)));early.highest=102;assert.ok(canBring(early,deal(early)));
+ const kept=fresh(40,{schedule:{open:{}},rewards:{helpers:{start:[1,0]}}});assert.ok(canBring(kept,deal(kept)),'an owned Head start works before the tray opens');}
 // The next try after a loss: a warm cup counts, a streak does not.
 {const s=fresh(147,{streak:12,cocoa:{...WARM}});deal(s);const b=end(s,'lost');assert.equal(roomFor(nextTry(s,b)),1);s.cocoa.left=0;assert.equal(roomFor(nextTry(s,b)),2);assert.match(bringRow(s,nextTry(s,b)),/Bring along/)}
 // Head starts from before: each becomes a Rocket and a Popper, once, on this device and any other.

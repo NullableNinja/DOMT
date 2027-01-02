@@ -3,7 +3,7 @@
 // tests playability. See docs/long-file.md for the measured difficulty.
 import assert from 'node:assert/strict';
 import {longPage} from './dist/level-catalog.mjs';
-import {BOSSES,makeLevel,findMatches,legalMoves,isSolid,suggest,move} from './dist/engine.mjs';
+import {CAMPAIGN_LENGTH,BOSSES,makeLevel,findMatches,legalMoves,isSolid,suggest,move} from './dist/engine.mjs';
 
 function checkOpening(s){
  const where='case '+s.level;
@@ -52,7 +52,7 @@ function checkOpening(s){
      assert.ok(g.done>0&&g.total<=s.mask.filter(Boolean).length,where);
      assert.equal(g.done,s.patches.filter((p,i)=>p&&s.mask[i]).length,where);
      break;
-     case 'concept':assert.ok(s.concept.spots.every(i=>s.mask[i])&&(s.level<=3000||s.concept.id===longPage(s.level)?.fastener),where);break;
+     case 'concept':assert.ok(s.concept.spots.every(i=>s.mask[i])&&(s.level<=CAMPAIGN_LENGTH||s.concept.id===longPage(s.level)?.fastener),where);break;
     case 'unfold':
      assert.ok(s.fold&&!s.fold.opened&&s.obstacles[s.fold.gate]?.type==='flap',where);
      assert.equal(left,1,where);break;
