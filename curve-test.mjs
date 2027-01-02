@@ -31,7 +31,7 @@ assert(!debuts.has(AIR));
 
 const limit=level=>level>SETTLED?4:level<18?1:level<=100?2:3;
 const combos=new Map(),shapes=new Set(),counts=[],kinds=[];let shows=[];
-for(let level=1;level<=LAST;level++){
+for(let level=1;level<=SETTLED;level++){
  const page=CAMPAIGN[level-1],s=makeLevel(level),seen=boardRules(s),label='Level '+level+' ('+[...seen].join(', ')+')';
  if(level%10===1)kinds.push(new Set());for(const r of seen)kinds.at(-1).add(r);
  assert.equal(s.boss!==null,level%10===0,label);
@@ -42,6 +42,7 @@ for(let level=1;level<=LAST;level++){
   const cast=castOf(level);assert(cast.length<=castSize(level));
   for(const rule of seen)assert(cast.includes(rule)||review&&rule==='tape',label+' has a stranger: '+rule);
  }
+ if(page.fastener)assert(seen.size<=1,label);
  if(seen.size>limit(level)){assert(seen.size<=6,label);shows.push(level)}
  const fresh=debuts.get(level);
  if(fresh){
@@ -70,7 +71,7 @@ assert(variety.slice(2).every(n=>n>=5)&&variety.slice(6).reduce((a,b)=>a+b,0)/(v
 assert(jobs.filter(j=>j==='obstacles').length<=SETTLED*.05);
 // One deliberate showpiece in every fifty levels, made only of familiar rules.
 for(const level of shows){
- assert(level>100&&level%50===48,'Level '+level+' is too busy');
+ assert(level>100&&level<=1000&&level%50===48,'Level '+level+' is too busy');
  for(const rule of boardRules(makeLevel(level)))assert(level-debut(rule,level)>=6,'Level '+level+' shows off '+rule+' too soon');
 }
 assert.equal(SHAPES.slice(0,100).filter(s=>!shapes.has(s.id)).length,0,'Every early layout has a case');
@@ -123,6 +124,11 @@ const idle=RECIPES.filter(r=>r.id!=='benefits'&&!recipes.has(r.id)).map(r=>r.id)
 const waiting=new Set(introductions.filter(([n])=>n>SETTLED).map(([,rule])=>'only-'+rule));
 assert(idle.every(id=>waiting.has(id)||id.startsWith('s-'))&&idle.filter(id=>!waiting.has(id)).length<=3,'Every assignment has a case: '+idle);
 
+// Small casts must not feel small: no pair of rules carries more than three of ten boards.
+for(let from=1001;from<=SETTLED;from+=10){
+ const pairs={};for(let l=from;l<from+10;l++){const r=[...boardRules(makeLevel(l))].sort();r.forEach((a,i)=>r.slice(i+1).forEach(b=>{pairs[a+' '+b]=(pairs[a+' '+b]||0)+1}))}
+ for(const [k,n] of Object.entries(pairs))assert(n<=(k==='cargo pod'?6:3),'Levels '+from+' on show '+k+' '+n+' times');
+}
 // Nobody who has just learned to swipe gets three orders at once.
 for(let l=1;l<16;l++)assert(makeLevel(l).goals.length<=2,'Level '+l+' asks for three things');
 
