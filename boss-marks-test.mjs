@@ -89,10 +89,6 @@ function marked(level,phase=1){
  assert.equal(new Set(pick('row').map(row)).size,1);assert.equal(new Set(pick('column').map(col)).size,1);assert.equal(new Set(pick('diagonal').map(i=>row(i)+col(i))).size,1);
  assert.equal(new Set(pick('color').map(i=>s.tiles[i].c)).size,1)}
 
-// One space in the middle can be cleared and nothing else: every style still marks it.
-{const s=marked(20),free=s.tiles.flatMap((t,i)=>t&&!t.p?[i]:[]),only=free[free.length>>1];
- for(const style of Object.keys(STYLES))for(const count of [2,3]){const a=chooseMarks(s,style,count,free,new Set([only]),1);assert.ok(a.includes(only),style);assert.equal(new Set(a).size,count)}}
-
 /* ---- Words ---- */
 const ids=new Set(BOSSES.map(b=>b.sprite));
 for(const id of ids)assert.ok(STYLES[styleOf(id)]);

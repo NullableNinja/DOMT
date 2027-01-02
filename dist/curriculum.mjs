@@ -340,6 +340,8 @@ export function drawCurriculum({shapes,recipes,layouts,classic,filed=[],was=[],l
   return best;
  }
  // What a case asks for. Never the same job twice running, and the one that has waited longest goes first.
+ // From 1,001 on a parcel, a pocket, stitches or a repair always come with pieces to collect. Alone they are over in
+ // four to seven moves, and no other deal helps.
  // A letter per goal: c1 to c3 colors, o obstacles, p parcels, m stitches.
  const lastJob={c1o:9};
  function askFor(level,kind,types,land,all,set){
@@ -353,14 +355,15 @@ export function drawCurriculum({shapes,recipes,layouts,classic,filed=[],was=[],l
    if(!first&&!fixed)add(2,1);
    // Nothing but clearing ends in a hunt for the last crate, so it is rare.
    if(!first&&!fixed&&level>14&&!easy)add(0,1,22);
-   if(fixed)add(0,1);
+   if(fixed&&level<BENEFITS)add(0,1);
    // Obstacles in the way, colors on the order.
    if(!first&&kind!=='practice'&&level>14){add(2,0,6);if(!fixed)add(3,0,6);if(level>40)add(1,0,6)}
   }else{
    if(!fixed||!first)add(2,0);
    if(!fixed){add(3,0);if(level>14)add(1,0)}
-   else{add(1,0);if(!easy)add(0,0)}
+   else{add(1,0);if(!easy&&level<BENEFITS)add(0,0)}
   }
+  if(!jobs.length)add(1,0);
   const last=Math.max(0,...Object.values(lastJob)),score=j=>Math.min(30,level-(lastJob[j.key]??-30))-j.wait+roll(level,j.key.length*5+j.colors)%4-(lastJob[j.key]===last&&last?100:0);
   // A first lesson always asks for one color and the newcomer, so the case before it does not.
   const next=debuts[level+1]&&!terrain[debuts[level+1]];

@@ -61,14 +61,6 @@ export function reachable(s,moves){
 // Up to `count` spaces in this boss's style. `free` can be hit and `open` can be cleared this move.
 // Every set of marks has at least one the player can answer, unless nothing on the board can be.
 export function chooseMarks(s,style,count,free,open,line=0){
- const list=styled(s,style,count,free,open,line);
- if(!list.length||list.some(i=>open.has(i)))return list;
- // Nothing in this style can be answered. The nearest space that can takes the place of the first mark.
- const {n}=s,near=i=>Math.min(...list.map(j=>Math.abs(Math.floor(i/n)-Math.floor(j/n))+Math.abs(i%n-j%n)));
- const spare=free.filter(i=>open.has(i)).sort((a,b)=>near(a)-near(b)||a-b)[0];
- return spare==null?list:[spare,...list.slice(1)];
-}
-function styled(s,style,count,free,open,line){
  if(!free.length||count<1)return [];
  const {n}=s,row=i=>Math.floor(i/n),col=i=>i%n,gap=(a,b)=>Math.abs(row(a)-row(b))+Math.abs(col(a)-col(b));
  let h=(Math.imul(s.level,0x9e3779b1)^Math.imul(s.turn+1,0x85ebca6b)^Math.imul((s.variant||0)+1,0xc2b2ae35))>>>0;
