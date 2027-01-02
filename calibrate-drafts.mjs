@@ -105,7 +105,7 @@ const flaw=f=>Math.max(0,ALIVE-f.alive)*40+Math.max(0,f.early-EARLY)*40+Math.max
 // Storms drop ink only on some deals, which can add a rule too many.
 function crowded(s){
  const kinds=new Set(s.obstacles.filter(Boolean).map(o=>o.type)),k=s.level-6001;
- return s.goals.length>3||kinds.size+[s.gravity.rotates,s.portals.length,s.current.length,s.seams.length,s.patches,s.fold,s.concept,s.cargoStarts.length].filter(Boolean).length>(k%50===49?5:k<750&&k%250<10?3:4);
+ return s.goals.length>3||kinds.size+[s.gravity.rotates,s.portals.length,s.current.length,s.seams.length,s.patches,s.fold,s.concept,s.cargoStarts.length].filter(Boolean).length>(k%50===49?4:3);
 }
 function hintRoute(opening){
  let s=opening,second=false;

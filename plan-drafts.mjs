@@ -44,6 +44,12 @@ const halves=['bow-tie','staff-lift','double-page','bridge','cloakroom','headpho
 const sheets={tracing:{5:narrow,6:halves,14:narrow,15:halves},behind:{5:['punch-card','tall-stacks','power-plug','empty-coat','toast-rack','paw-print'],7:halves}};
 // In turn: what each chapter's rule board is about, from Pip's drafts on.
 const ideas=[{tracing:[5,2,6,8,7,3]},{tracing:[15,14,16,13,17,12,18]},{behind:[5,2,6,8,7,9]},{tracing:[17,14,18,15,13,16],behind:[8,5,9,6,3,7]}];
+// One board in every fifty that somebody would tell a friend about: an idea on the sheet it belongs to.
+// The names are for us. docs/seventh-thousand.md says what is special about each.
+export const tales={6041:['punch-card','The Wild Card'],6081:['tall-stacks','The Skyscraper'],6121:['bean-sprout','The Magic Bean'],6181:['headphones','Left Ear, Right Ear'],6211:['paper-gavel','Order, Order, Order'],
+ 6281:['airmail-wing','Ready for Takeoff'],6311:['open-notebook','Pip’s Exhibition'],6371:['ferry-ticket','Last Ferry to the Moon'],6421:['covered-cup','What Is Under the Cup'],6481:['left-sock','Pip’s Sock Drawer'],
+ 6511:['toast-rack','Notes on Toast'],6571:['garden-gate','The Paper Round'],6621:['drying-rack','Three on a Peg'],6661:['paw-print','High Five'],6731:['empty-coat','Both Sleeves'],
+ 6771:['power-plug','High Voltage'],6821:['headphones','Stereo'],6871:['front-page','Stop Press'],6921:['wooden-type','Any Letter You Like'],6971:['double-page','Ping-Pong']};
 const last=new Map(),lastJob=new Map();
 let n=40093;
 const rand=()=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return n/4294967296};
@@ -79,7 +85,7 @@ for(let k=0;k<1000;k++){
   let recipe,pool=roomy;
   if(rule!=='-'){recipe=slot===0?'firsttry':slot===1?'warmup':slot===3?'secondtry':'faircopy';pool=sheets[rule]?.[tier]||steady;
    // These few sheets come back under another name.
-   if(sheets[rule]?.[tier])recipe=['firsttry','warmup','secondtry','faircopy'][tries%4]}
+   if(sheets[rule]?.[tier]||tales[level])recipe=['firsttry','warmup','secondtry','faircopy'][tries%4]}
   else if(slot===9)recipe=guardians[(chapter+Math.floor(tries/60))%guardians.length];
   else{
    // A job fits when the cast has something it is known for, and its ground.
@@ -88,11 +94,13 @@ for(let k=0;k<1000;k++){
   }
   if(!recipe)continue;
   const spec=RECIPE_BY_ID[recipe],home=k%50===0||tries<200&&(k%50+volume)%9===0&&k<990&&own[volume];
-  const shape=home&&!sheets[rule]?.[tier]?own[volume]:shuffle(spaced(pool,last,14))[0],ban=clash[spec.feature]||[];
+  const shape=tales[level]?tales[level][0]:home&&!sheets[rule]?.[tier]?own[volume]:shuffle(spaced(pool,last,14))[0],ban=clash[spec.feature]||[];
   const choice=['',...ground.filter(x=>x!=='cargo'&&!ban.includes(x)&&(rule==='-'||partners[rule].includes(x)))];
-  const extra=debut?'':shuffle(slot===9?['',...terrain.filter(x=>x!=='cargo'&&!ban.includes(x)&&ground.includes(x))]:choice)[0];
+  const extra=debut||tales[level]?'':shuffle(slot===9?['',...terrain.filter(x=>x!=='cargo'&&!ban.includes(x)&&ground.includes(x))]:choice)[0];
   if(used.has([recipe,shape,extra].join('/')))continue;
   const beside=[...rows.slice(k-slot),...Array.from({length:9-slot},(_,j)=>kept.get(k+1+j)).filter(Boolean)].map(x=>x.split(' '));
+  // The sheet of a tale is kept free for it.
+  if([1,2,3,4,5,6,7,8,9].some(d=>!tales[level]&&Math.floor((k+d)/10)===chapter&&tales[level+d]?.[0]===shape))continue;
   if(beside.some(x=>x[0]===recipe||x[1]===shape))continue;
   // And no job comes back within five levels, across chapters too.
   if([1,2,3,4].some(d=>rows[k-d]?.split(' ')[0]===recipe||(kept.get(k+d)||'').split(' ')[0]===recipe))continue;
