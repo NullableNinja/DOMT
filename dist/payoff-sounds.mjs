@@ -38,6 +38,10 @@ export function notesOf(kind,pack='paper',key='open',k=0,n=3){
   case 'star':return [note(pack,key,STARS[Math.min(2,k)],.42+.03*k),...k===2?[note(pack,key,5,.26)]:[]];
   // Up to eight notes, spread over however many moves are left.
   case 'gift':{const rate=climb(pack,1+(n<=8?k:Math.round(k*7/(n-1))),key);return [['plink',.4,rate,0]]}
+  // One more in a row: a step higher each time, and from ten on with a note under it.
+  case 'link':return [note(pack,key,Math.min(10,1+k),.34+.01*Math.min(8,k)),...k>=10?[note(pack,key,Math.min(8,k-5),.22)]:[],...k>=20?[note(pack,key,5,.24,.09)]:[]];
+  case 'present':return [note(pack,key,5,.3),note(pack,key,7,.34,.08),note(pack,key,10,.36,.16)];
+  case 'best':return [note(pack,key,3,.32),note(pack,key,5,.36,.09),note(pack,key,7,.4,.18),note(pack,key,10,.44,.3),note(pack,key,5,.28,.3)];
   case 'tick':return [['tap',.15,1.1+.3*k,0]];
   case 'ring':return [note(pack,key,8,.24),note(pack,key,10,.3,.07)];
   case 'slam':{const hit=AHEAD/1000,rate=.78,lead=(LEAD[pack]||0)/rate;return [['stamp',.88,rate,Math.max(0,hit-lead)],note(pack,key,0,.3,hit),note(pack,key,3,.22,hit)]}

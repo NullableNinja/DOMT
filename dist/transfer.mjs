@@ -37,7 +37,7 @@ const modes=['journey','replay','challenge','bonus',...Object.keys(SHIFTS)];
 const basics=['intro','socket','mix','cargo','current','wind','seams','portals','fold','restore','skill','boss','marks','air','folds','shuffle','coins','bring','crew'];
 const lessons=[...Object.keys(POWERS),'slime','foil'];
 const learned=new Set([...basics,...MARK_KEYS,...lessons,...Object.keys(OBSTACLES),...Object.keys(FOLDS).flatMap(k=>['fold-'+k,...FOLD_MARKS.map(m=>'fold-'+k+'-'+m)]),'fold-pace']);
-const allowedStats='clears made fired paired bestChain score skills prisms dailies';
+const allowedStats='clears made fired paired bestChain score skills prisms dailies row';
 const boardKeys='once free told brought cocoa cup clues purse streakStart lostCaught headStart lostStreak boughtMoves assisted concept superConfetti redline bonus schema level variant n rng colors mask tiles obstacles moves initialMoves goals score turn boss bossHP maxHP combo status shape recipe feature gravity seams portals current patches fold exits cargoStarts reserved phase phaseTurn finale permitFiled opening followUp partner charge uses introduced foldKind foldUsed shuffleUsed masteryCount masteryAward chargeBonus winBonus legacyRecruit day shift round bank seed jamRows rewarded reward personalBest first unlocked streakGift gift medals equipment stampBonus';
 const topKeys='crewLooks cocoa pets path rewards schedule events benefits extras payday paydays stamps pin mastery version settings mode highest stars streak longest coins boosts companions equipped stats bests medals milestones days day seen certified finds records '+modes.join(' ');
 const assert=ok=>{if(!ok)throw new Error('This file is not a valid DOMT save.')};

@@ -15,6 +15,7 @@ import {conceptLabel} from './futures.mjs';
 import {skillTold} from './crew.mjs';
 import {COMP,BOSSES} from './office.mjs';
 import {litTiles,ballArt} from './ball.mjs';
+import {shownRow} from './streak.mjs';
 import {MOVE_PACK} from './spend.mjs';
 import {marksOn} from './marks.mjs';
 import {markRow} from './boss-marks.mjs';
@@ -74,10 +75,11 @@ export function boardSheet(s,b){
 /* ---- The rest of the screen ---- */
 const badge=n=>n==='∞'?' Practice has no limit.':n===0?' You have none left.':' The number is how many you have.';
 // `tools` are the desk tools with their descriptions. Null when there is nothing to say.
-export const HOLDS='.sc-ball,.dk-mate,.dk-tool,.dk-hint:not(.dk-open,.dk-shut),.dk-more,.dk-purse,.cw-count,.pz-pal,.dk-score,.moves,.targets,.board-info';
+export const HOLDS='.sc-ball,.dk-top>.st-tag,.dk-mate,.dk-tool,.dk-hint:not(.dk-open,.dk-shut),.dk-more,.dk-purse,.cw-count,.pz-pal,.dk-score,.moves,.targets,.board-info';
 export function controlInfo(el,s,b,{tools=[],practice=false}={}){
  const is=x=>el.matches(x),a=el.dataset.action;
- if(is('.sc-ball')){const n=litTiles(s);return {name:'Win streak',text:n>=10?'Super Confetti is on. Keep winning new levels to keep it.':'The number is your wins in a row: 5 start you with a Rocket, 10 bring Super Confetti.',art:ballArt(n)}}
+ if(is('.sc-ball')){const n=litTiles(s);return {name:'Wins in a row',text:(shownRow(s)?'The number counts them. ':'')+'The lit tiles are your start: 5 bring a Rocket, 10 Super Confetti.',art:ballArt(n)}}
+ if(is('.st-tag'))return {name:'Wins in a row',text:'New levels you have won one after the other.'}
  if(is('.dk-mate')){
   return skillTold(b);
  }

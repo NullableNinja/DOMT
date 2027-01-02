@@ -1,16 +1,59 @@
-/* Wins in a row: the tag, the row on a win sheet. See streak-ui.mjs. */
+/* Wins in a row: the tag, the chain on a win sheet, the slip on the map. See streak-ui.mjs. */
 .st-tag{display:inline-flex;align-items:center;gap:5px;padding:4px 10px 3px 6px;border-radius:5px;background:#fff2d4;color:#2e1d2f;font:800 16px/1.1 var(--title-font);white-space:nowrap;box-shadow:0 2px 0 #c9b283,0 0 0 var(--ink-w,1.5px) var(--ink-line,#1d1220)}
 .st-tag .st-two{flex:none;width:27px;height:18px;color:#e5484d}.st-tag b{font-size:20px;line-height:1}
-.st-tag.h1{background:#ffc531}.st-tag.h2{background:#e0346f;color:#fff8ea}.st-tag.h2 .st-two{color:#ffc531}.st-tag.h3{background:linear-gradient(100deg,#e5484d,#f08a1d 55%,#ffc531);color:#2e1d2f}.st-tag.h3 .st-two{color:#9a2b6b}
-/* On the corner of Play. */
-.hm .hm-play{overflow:visible}.hm-play>.st-tag{position:absolute;right:8px;top:-17px;transform:rotate(2deg)}.hm.has-row .hm-play{margin-top:13px}
+.st-tag.h1{background:#ffc531}.st-tag.h2{background:#c9235c;color:#fff8ea}.st-tag.h2 .st-two{color:#ffc531}
+.st-tag.h3{background:linear-gradient(100deg,#f0662a,#f7941d 55%,#ffc531)}.st-tag.h3 .st-two{color:#9a2b6b}
+/* On the corner of Play, and out of the way while the slip above it says the same. */
+.hm .hm-play{overflow:visible}.hm-play>.st-tag{position:absolute;right:8px;top:-17px;transform:rotate(2deg)}
+.hm.has-row .hm-play{margin-top:13px}.hm.recapping .hm-play>.st-tag{display:none}.hm.recapping.has-row .hm-play{margin-top:0}
 /* On the goals of a level. */
-.dk-call>.st-tag{align-self:center;margin:0 0 -26px;z-index:1;font-size:20px;padding:7px 14px 5px 9px;transform:rotate(-2.5deg)}.dk-call>.st-tag b{font-size:28px}.dk-call>.st-tag .st-two{width:34px;height:22px}
-/* The win sheet. */
-#modal .sc-row.st-row{min-height:80px;padding:31px 12px 7px 14px;background:#35273d;overflow:visible}
-#modal .st-row.h1{background:#8a4a12}#modal .st-row.h2{background:#7a1f43}#modal .st-row.h3{background:linear-gradient(100deg,#7a1f43,#a8331f 60%,#b8690f)}
-#modal .st-row .st-chain{position:absolute;left:0;top:-12px;width:100%;height:46px}
-#modal .st-row>span>b{font-size:20px;color:#fff8ea}#modal .st-row [data-row]{font-size:31px;line-height:1;color:var(--sun);display:inline-block}
-#modal .st-row small{color:#fff2d4}#modal .st-row .st-got{color:var(--sun)}
-.st-gift{display:flex;align-items:center;gap:6px;font-style:normal;flex:none}#modal .st-gift>i{width:auto;height:auto;border-radius:0;background:none;display:flex;align-items:center;gap:3px}#modal .st-gift>i>:first-child{display:block;flex:none;width:36px;height:36px;margin:0;font-size:36px;border-radius:0}.st-gift b{color:#fff8ea;font:800 17px/1 var(--title-font)}
-.st-best{position:absolute;right:10px;top:-14px;padding:5px 9px 3px;border-radius:4px;background:var(--red);color:#fff;font:800 14px/1 var(--title-font);transform:rotate(3deg)}
+.dk-call>.st-tag{align-self:center;z-index:1;margin:0 0 -32px;padding:7px 14px 5px 9px;font-size:20px;transform:rotate(-2.5deg)}
+.dk-call>.st-tag b{font-size:28px}.dk-call>.st-tag .st-two{width:34px;height:22px}
+/* Beside the board: on the ball, or alone before there is one. */
+.sc-ball b.h1,.sc-ball.on b.h1{background:var(--sun);color:#2e1d2f}.sc-ball b.h2,.sc-ball.on b.h2{background:#c9235c;color:#fff8ea}.sc-ball b.h3,.sc-ball.on b.h3{background:linear-gradient(100deg,#f0662a,#ffc531);color:#2e1d2f}
+.dk-top>.st-tag.mini{flex:none;align-self:center;min-height:30px;padding:5px 9px 3px 6px}
+/* The win sheet. The chain hangs over the upper edge. */
+#modal .st-row{position:relative;display:flex;align-items:flex-end;gap:12px;width:100%;min-height:80px;margin:8px 0 0;padding:33px 14px 9px;border:0;border-radius:12px;background:#35273d;color:#fff8ea;text-align:left;box-shadow:0 3px 0 #140c19,0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line)}
+#modal button.st-row{cursor:pointer}
+#modal .st-row.h1{background:#7c4310}#modal .st-row.h2{background:#7a1f43}#modal .st-row.h3{background:linear-gradient(100deg,#7a1f43,#a02e1c 60%,#a85a0c)}
+#modal .st-row .st-chain{position:absolute;left:0;top:-12px;width:100%;height:46px;overflow:visible}
+#modal .st-row>span{flex:1;min-width:0}#modal .st-row>span>b{display:block;font:800 20px/1.1 var(--title-font)}
+#modal .st-row [data-row]{display:inline-block;min-width:.6em;color:var(--sun);font-size:31px;line-height:1}
+#modal .st-row small{display:block;margin-top:2px;color:#fff2d4;font:700 15px/1.2 var(--copy-font)}#modal .st-row .st-got{color:var(--sun)}
+.st-gift{display:flex;align-items:center;gap:7px;flex:none;font-style:normal}#modal .st-gift>i{display:flex;align-items:center;gap:3px;width:auto;height:auto;border-radius:0;background:none}
+#modal .st-gift>i>:first-child{display:block;flex:none;width:34px;height:34px;margin:0;border-radius:0}.st-gift b{font:800 17px/1 var(--title-font)}#modal .st-row .st-gift b{color:#fff8ea}
+#modal .st-row:not(.gift) .st-gift{opacity:.62}#modal .st-row:not(.gift) .st-gift>i>:first-child{width:28px;height:28px}
+.st-best{position:absolute;z-index:1;right:10px;top:18px;padding:6px 10px 4px;border-radius:4px;background:var(--red);color:#fff;font:800 16px/1 var(--title-font);transform:rotate(3deg);box-shadow:0 2px 0 var(--redd,#8d1a22),0 0 0 var(--ink-w) var(--ink-line)}
+#modal .st-row:has(.st-best) .st-gift{margin-bottom:-4px}
+#modal .st-row.bare{min-height:70px}
+/* On the sheet of a boss it is as wide, and a little lower: the stage above needs the room. */
+.sc-beside:has(>.st-row){width:100%;max-width:420px}#modal .sc-beside .st-row{flex:1 1 100%;min-height:58px;margin-top:10px;padding:22px 12px 6px}#modal .sc-beside .st-row .st-chain{top:-14px;height:40px}#modal .sc-beside .st-best{top:10px;padding:5px 9px 3px;font-size:15px}
+#modal .dk-folder>.sc-beside:has(>.st-row){order:0}
+/* The stamp keeps to one line there, so the boss stands as tall as without the row. */
+@media(min-height:621px) and (max-aspect-ratio:1/1){#modal .dk-closed:has(.st-row) .dk-stamp{width:max-content;margin:-46px 0 0;padding:22px 28px 14px;font-size:38px;white-space:nowrap}.large #modal .dk-closed:has(.st-row) .dk-stamp{font-size:29px}#modal .dk-closed:has(.st-row) .dk-stamp br{display:none}}
+@media(min-height:621px) and (max-height:760px) and (max-aspect-ratio:1/1){.large body:has(.dk-closed .st-row) .fg-moment{top:78px}}
+@media(min-height:761px) and (max-aspect-ratio:1/1){body:has(.dk-closed .st-row) .fg-moment{top:35svh}.large body:has(.dk-closed .st-row) .fg-moment{top:31svh}}
+/* One new link, then the number, then what it brings. */
+.st-row.wait .st-link.new,.st-row:is(.wait,.go):not(.open) .st-got,.st-row:is(.wait,.go):not(.open) .st-best{opacity:0}
+html:not(.still) .st-row.go .st-link.new{animation:st-link .42s cubic-bezier(.3,1.7,.5,1) both;transform-box:fill-box;transform-origin:center}
+html:not(.still) .st-row.go [data-row]{animation:st-up .34s .17s cubic-bezier(.3,1.6,.5,1) both}
+html:not(.still) .st-row.open.gift .st-gift{animation:st-up .42s cubic-bezier(.3,1.7,.5,1) both}html:not(.still) .st-row.open .st-best{animation:st-best .36s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes st-link{from{transform:translateY(-34px) rotate(-70deg);opacity:0}45%{opacity:1}}
+@keyframes st-up{40%{transform:scale(1.42)}}
+@keyframes st-best{from{transform:rotate(-14deg) scale(2.1);opacity:0}}
+/* The slip on the map. */
+.hm-ball.st-slip{background:#3b2545}.hm-ball.st-slip .st-two{flex:0 0 36px;width:36px;height:24px;color:#ff5a52}.hm-ball.st-slip b{white-space:nowrap}
+.hm-ball.st-slip.h1{background:#7c4310}.hm-ball.st-slip:is(.h2,.h3){background:#7a1f43}.hm-ball.st-slip:is(.h2,.h3) .st-two{color:#ffc531}
+/* All about it. */
+.st-about .st-chain{display:block;width:100%;max-width:250px;height:auto;margin:2px auto 4px}#modal .st-gifts li{min-width:0}#modal .st-gifts li>*{min-width:0}#modal .st-gifts li.many{flex-wrap:wrap}#modal .st-gifts li.many>span{flex:1 1 55%}#modal .st-gifts li.many>em{flex:0 0 100%;justify-content:center;min-width:0}
+#modal .st-gifts .st-gift{color:var(--dye)}#modal .st-gifts span{flex:1}
+.st-ball{display:flex;align-items:center;justify-content:center;gap:12px;margin:14px 0 8px}#modal .st-ball .sc-art{width:52px;height:52px;margin:0}#modal .st-ball h3{margin:0}
+/* Small and sideways phones. */
+@media(max-width:350px){.st-tag{font-size:15px}.hm-play>.st-tag{right:5px}#modal .st-row{min-height:70px;padding:28px 11px 7px;gap:8px}#modal .st-row>span>b{font-size:18px}#modal .st-row [data-row]{font-size:27px}#modal .st-row small{font-size:14px}#modal .st-gift>i>:first-child{width:28px;height:28px}#modal .st-gifts .st-gift{gap:3px}#modal .st-gifts .st-gift>i>:first-child{width:24px;height:24px}}
+@media(max-height:620px) and (max-aspect-ratio:1/1){#modal .st-row{min-height:60px;padding:22px 11px 5px;margin-top:6px}#modal .st-row .st-chain{top:-14px;height:40px}#modal .st-row [data-row]{font-size:25px}.st-best{top:6px}}
+@media(max-height:520px) and (min-aspect-ratio:1/1){
+ .hm-play>.st-tag{top:-15px}.dk-call>.st-tag{margin-bottom:-26px;padding:5px 11px 3px 7px;font-size:16px}.dk-call>.st-tag b{font-size:22px}
+ #modal .st-row{min-height:52px;padding:19px 12px 5px;margin:0}#modal .st-row .st-chain{top:-13px;height:36px}#modal .st-row [data-row]{font-size:23px}#modal .st-row>span>b{font-size:17px}#modal .st-row small{margin-top:0;font-size:14px}#modal .st-gift>i>:first-child{width:26px;height:26px}.st-best{top:4px;font-size:14px}
+ #modal .dk-end.win:has(.pictured)>.st-row{grid-area:3/2}#modal .dk-end.win:has(.pictured):not(:has(.co-row))>.st-row{grid-area:2/2/4/3;align-self:center}
+}
+@media(prefers-reduced-motion:reduce){.st-row .st-link.new,.st-row [data-row],.st-row .st-gift,.st-row .st-best{animation:none!important}}

@@ -55,11 +55,12 @@ import {fallOf,bossFall} from './boss-fall.mjs';
 import {glumMate} from './glum.mjs';
 import {seatNote,keepSeated} from './desk-note.mjs';
 import {createBookmark,placeMark,placeSays,askCard,lastStamp} from './bookmark.mjs';
-import {dealLadder,dropStep,caughtAt,popStart,keepLongest} from './ladder.mjs';
+import {dealLadder,dropStep,popStart,keepLongest} from './ladder.mjs';
 import {prepCocoa,keepStart} from './cocoa.mjs';
 import {createCocoa,cupButton,cupMark,cupArt,fitWin} from './cocoa-ui.mjs';
-import {ballButton,ballRow,aboutBall,litTiles} from './ball.mjs';
-import {winRow,rowTag} from './streak-ui.mjs';
+import {ballButton,ballRow,litTiles} from './ball.mjs';
+import {winRow,rowTag,levelRow,aboutRow} from './streak-ui.mjs';
+import {inARow,SHOWN} from './streak.mjs';
 import {albumPage,setPage,setTop,parseSet,itemTarget,itemCard,claimSet,ownedItems,queueFinds,nextFind,dropFind,foundCard,queueKept,newPortraits} from './collect.mjs';
 import {MOVE_PACK,offersMoves,buyMoves,buy,use,using,paperOf,treasuresOut,ownMoves,floors,addFloor,saveFor} from './spend.mjs';
 import {findGood,TOOL_PRICES} from './catalog.mjs';
@@ -156,7 +157,7 @@ let labRecipe='fold',labShape='fold-margin',labSeed=0,labView='scenarios';
 // Wins pile up between levels. Home adds them up when the player steps out.
 let lastSeen=standing(save),recapTimer;
 // The album page on screen, the shop shelf, and how full the ball was before this level ended.
-let setId='',shelfView='',ballBefore=null,backToResult=false;
+let setId='',shelfView='',backToResult=false;
 let tab='map',selected=null,booster=null,busy=false,down=null,onBoard=null,running=null,ahead=null,hints=[],mapPage=Math.floor((save.highest-1)/10),returnBrief=false;
 const state=()=>save[save.mode];
 let eventNote='',gemsHad=0,charmFound=null;
@@ -429,13 +430,13 @@ const coin=coinArt();
 function aboutStreak(){
  const from=$('modal').querySelector('.dialog.sheet,.dialog.full');
  backToResult=!!from&&tab==='play'&&state().status!=='playing';
- modal(aboutBall(save),true,'ball-dialog');
+ modal(aboutRow(save),true,'ball-dialog');
 }
 // The ball keeps one fixed place at the top of every page outside a level.
 function drawBall(){
  const bar=document.querySelector('.topright');if(!bar)return;
  bar.querySelector('.sc-ball')?.remove();
- bar.querySelector('.quick-audio')?.insertAdjacentHTML('beforebegin',ballButton(save));
+ bar.querySelector('.quick-audio')?.insertAdjacentHTML('beforebegin',ballButton(save,false));
 }
 const staffArt=(i,extra)=>worn(save,creature)(i,extra);
 const mateArt=i=>+i===0?dressedPip(save,creature):staffArt(i);
@@ -578,7 +579,7 @@ const waiting=createWaiting({say:msg=>toasts.now(msg),where:()=>tab+($('modal').
 function begin(l,mode='journey',variant=0,options=null){
  if(waiting.bring(l,()=>begin(l,mode,variant,options)))return;
  if(mode==='journey'&&save.stars[l])mode='replay';
- save.mode=mode;ballBefore=null;
+ save.mode=mode;
  let b=makeLevel(l,variant,options||{});
  if(options){b.custom=true;b.labConfig=options}
  // Today's File is the same for everybody, so nobody brings a coworker to it.
@@ -1036,7 +1037,7 @@ function renderPlay(){
  $('main').innerHTML=playDesk({title,kicker,room:worldStyle(chapter-1),playing:s.status==='playing',
   board:'<div class="board-shell" id="boardShell"><div id="board" class="board" role="group" tabindex="-1" aria-label="Puzzle board, '+place.size(s)+'" aria-describedby="boardHelp"></div><p id="boardHelp" class="sr-only">'+BOARD_HELP+'</p><div id="overlay" class="board-overlay"></div>'+boardWalk(save,s)+'</div>',
   extra:'<div class="dk-line"><span id="boardstatus"></span><span id="boardNote"></span>'+cupMark(save,s)+caseCounter(save,s)+purse(s)+boardPal(save,s)+'<span class="dk-score"><span>Score </span><b id="score">'+s.score.toLocaleString()+'</b></span></div>'+(s.testId?testBar(s):''),
-  ball:save.mode==='journey'?ballButton(save):'',
+  ball:save.mode==='journey'?ballButton(save)||levelRow(save):'',
   tools:deskTools()});
  document.body.classList.toggle('aiming',booster==='skill');react.mount();renderHUD(s);renderBoard(s);bindBoard();coach(s)
 }
@@ -1870,7 +1871,6 @@ async function playSpare(show,before,rung=false){
 function finalize(weekFiled=false){
  const s=state();
  const file=s.weekEvent?fileWeek:s.rival?fileRival:save.mode==='trial'?finishBoard:s.payday?filePayday:s.bonus?fileBonus:s.shift?fileShift:finishBoard;
- if(save.mode==='journey')ballBefore=litTiles(save);
  let party=false,filed=false;
  if(weekFiled||file(save,s)){
   closeCase(save,s);noteFinds();
@@ -1891,7 +1891,9 @@ function finalize(weekFiled=false){
  const here=()=>tab!=='play'||state()===s&&!$('modal').hidden;
  // Somebody who is already on the next level hears it after the first move there.
  const news=()=>{if(!here())return;if(s.status==='won')tellRank(s,tellGoals());else tellGoals();tellGems()};
- if(shown?.end){setTimeout(news,shown.end);setTimeout(cheers,shown.burst)}else{news();cheers()}
+ // The row of wins comes last, and the news waits for it.
+ const row=shown?payoff.row($('modal'),shown.end):0;
+ if(shown?.end){setTimeout(news,shown.end+row);setTimeout(cheers,shown.burst)}else{news();cheers()}
  tellEvent()
 }
 // Folded gems are worked out from the save, so news of them is only ever a difference.
@@ -1920,7 +1922,7 @@ function modal(markup,close=true,cls=''){
  const fresh=m.hidden;if(fresh)holdFocus();$('app').inert=true;m.hidden=false;document.body.classList.add('covered');
  m.innerHTML='<div class="dialog '+cls+(cls.includes('dk-dialog')?'':' sh-sheet'+(fresh?' sh-in':''))+'" role="dialog" aria-modal="true" aria-labelledby="modal-title">'+(close?'<button class="close" data-action="close" aria-label="Close">×</button>':'')+markup+'</div>';
  let heading=m.querySelector('h2');if(heading)heading.id='modal-title';
- (m.querySelector('.loss .dk-go')||m.querySelector('button:not(.sc-row),input'))?.focus({preventScroll:true});
+ (m.querySelector('.loss .dk-go')||m.querySelector('button:not(.sc-row,.st-row),input'))?.focus({preventScroll:true});
 }
 function closeModal(){
  leaveRecords();
@@ -1960,7 +1962,7 @@ function showResult(){
  // A closed case has news of its own, so a page of the weekly story stays unread for later.
  if(tale&&!closed)readPage(save,tale.page);
  const hire=s.unlocked!==undefined&&isOpen(save,'staff')?COMP[s.unlocked]:null;
- const earned=tale?tale.coins:(s.reward||0)+30*(s.medals?.length||0),mate=tale?.who==='R'?creature(24):mateArt(tale?.who==='P'?0:s.partner||0),had=ballBefore??litTiles(save);
+ const earned=tale?tale.coins:(s.reward||0)+30*(s.medals?.length||0),mate=tale?.who==='R'?creature(24):mateArt(tale?.who==='P'?0:s.partner||0);
  const map=day?{action:'map',label:'Home'}:trial||replay?{action:'resume',label:'Journey'}:{action:'map',label:'Map'};
  if(!win){
   const taunt=s.boss==null?null:lossTalk(s),help=lossOffers(save,s),gift=assistance(save,s);
@@ -2223,7 +2225,7 @@ document.addEventListener('click',e=>{let b=e.target.closest('[data-action]');if
   case 'add-floor':if(addFloor(save)){persist();redrawShop();openWare('tower');sound('win');buzz(15)}break;
   case 'buy-helper':if(buyHelper(save,b.dataset.id)){persist();redrawShop();sound('buy');buzz(15)}break;
   case 'buy-kit':if(buyKit(save)){persist();redrawShop();sound('buy');buzz(15);toast('+1 Scissors, Crosscut and Confetti')}break;
-  case 'save-streak':if(rescueStreak(save,state())){persist();showResult();sound('win');buzz(20);toast('Streak saved. '+save.streak+' wins and counting.')}break;
+  case 'save-streak':if(rescueStreak(save,state())){persist();showResult();sound('win');buzz(20);toast(inARow(save)>=SHOWN?'Saved! '+inARow(save)+' in a row and counting.':'Saved! Your tiles stay lit.')}break;
   case 'more-moves':{
    const s=state(),price=offersMoves(save,s);if(price===null)break;
    modal('<h2>'+MOVE_PACK+' more moves?</h2><p>'+price+' coins. You have '+save.coins.toLocaleString()+'.</p><p>Stars and spare-move points count only your own moves.</p><button class="primary" data-action="buy-moves">Add '+MOVE_PACK+' moves</button><button class="secondary" data-action="close">Not now</button>');break
@@ -2351,7 +2353,7 @@ document.addEventListener('click',e=>{let b=e.target.closest('[data-action]');if
    if(state().pass){playPass(state().pass);break}
    if(state().rival){launchRival(state().rival,state().practiceRival);break}
    if(save.mode==='journey'&&state().status==='playing'&&(state().turn||state().score||state().foldUsed||state().shuffleUsed)&&save.streak){
-    modal('<h2>Restart this level?</h2><p>Your win streak drops from '+save.streak+' to '+caughtAt(save.streak)+(save.streak>=10&&isOpen(save,'streak')?', and Super Confetti switches off':'')+'. Leaving is safe. Your board waits for you.</p><button class="primary" data-action="close">Keep playing</button><button class="secondary" data-action="restart-streak">Restart anyway</button>');break
+    modal('<h2>Restart this level?</h2><p>'+(inARow(save)>=SHOWN?'That ends your '+inARow(save)+' in a row':'Your wins in a row start over')+(save.streak>=10&&isOpen(save,'streak')?', and Super Confetti switches off':'')+'. Leaving is safe. Your board waits for you.</p><button class="primary" data-action="close">Keep playing</button><button class="secondary" data-action="restart-streak">Restart anyway</button>');break
    }
    if(state().payday&&!state().testId)break;
    if(state().testId)launchTest(state().testId);else if(state().bonus)playBonus(state().bonus,save.mode==='trial',true);else if(state().shift)launchShift(save.mode,'retry');else if(state().lesson)startLesson(state().lesson);else if(save.mode==='challenge')daily(true);else if(state().lab)beginLab(state().pair,state().practiceFold);else begin(state().level,save.mode,state().variant,state().labConfig||null);break;

@@ -4,7 +4,7 @@
 // Two things, kept apart. The count is how many new levels in a row were won, and a loss ends it. The
 // lit tiles of the ball (ladder.mjs) are what the next new level starts with, and a loss at ten only
 // takes them back to five.
-import {straightWins} from './ladder.mjs';
+import {straightWins,oldBest,closeRow} from './ladder.mjs';
 import {isOpen} from './schedule.mjs';
 // Two wins are not a row yet.
 export const SHOWN=3;
@@ -43,12 +43,14 @@ export function runPay(s,level,n=inARow(s)){
 const tools=g=>g?{cut:g.cut||0,cross:g.cross||0,prism:g.prism||0}:{};
 
 /* ---- The best row ---- */
-// stats.row is the best row that is over. The one that is running counts as soon as it is longer, so the
-// win that passes the old best is the only one for which row === best + 1. `longest` stays as it is: older
-// versions check it against the tiles, and after a caught ball it can be five too high.
+// The row that is running counts as soon as it is longer, and is only written down when it is over. So the
+// win that passes the old best is the one where the count is exactly one more. `longest` stays what it is:
+// older versions check it against the tiles, and after a caught ball it can be five too high.
 const lost=b=>Math.max(0,(b?.lostStreak||0)-(b?.lostCaught||0));
-export const oldBest=s=>s.stats?.row??Math.max(s.longest||0,0);
 export const bestRow=s=>Math.max(oldBest(s),inARow(s),lost(s.journey));
-export const isBest=(s,n=inARow(s))=>n>=5&&n===oldBest(s)+1;
-// Written down when a row can no longer be brought back.
-export function closeRow(s,n){if(n>oldBest(s))(s.stats??={}).row=n}
+// Short rows are nothing to cheer about, and neither is the very first one: there was nothing to beat.
+export const isBest=(s,n=inARow(s))=>n>=5&&oldBest(s)>=SHOWN&&n===oldBest(s)+1;
+// Just before a win is counted: from here on this save knows its best row by itself.
+export function startRow(s){if(s.stats&&s.stats.row===undefined&&s.longest)s.stats.row=s.longest}
+// A new try takes the place of a lost board. Until then more moves or a saver can bring its row back.
+export function endRow(s){if(s.mode==='journey'&&s.journey?.lostStreak)closeRow(s,lost(s.journey))}
