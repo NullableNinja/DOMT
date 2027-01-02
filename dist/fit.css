@@ -109,9 +109,9 @@ body[data-page=map] #app .topright>.currency{border:0}
 /* ---- Words with enough contrast ---- */
 .tb-duty>div>small{color:#fff3d6}
 .mp-stop:not(.boss) small i.on{color:#9a5a06}
-/* News of gems lands on the face of a beaten boss: no star, no word and no button is under it. */
-@media(max-aspect-ratio:1/1){body:has(.dk-closed) .fg-moment{top:max(96px,17svh)}.large body:has(.dk-closed) .fg-moment{top:max(78px,12.5svh)}}
-@media(min-aspect-ratio:1/1) and (max-height:520px){body:has(.dk-closed) .fg-moment{top:38svh;left:20vw}}
+/* News of gems lands at the foot of the beaten boss, or beside his ruff where the stamp is close: never on his face, a star, a word or a button. */
+@media(max-aspect-ratio:1/1){body:has(.dk-closed) .fg-moment{top:31svh}.large body:has(.dk-closed) .fg-moment{top:min(29.3svh,260px)}@media(max-height:760px){body:has(.dk-closed) .fg-moment{top:98px;left:66px}.large body:has(.dk-closed) .fg-moment{top:88px}}@media(max-height:620px){body:has(.dk-closed) .fg-moment{top:128px;left:50%}.large body:has(.dk-closed) .fg-moment{top:118px}}}
+@media(min-aspect-ratio:1/1) and (max-height:520px){body:has(.dk-closed) .fg-moment{top:58svh;left:20vw}}
 /* ---- The smallest phones on their side: three tools in a row, so that the fifth is not cut off ---- */
 @media(min-aspect-ratio:1/1) and (max-height:365px){html:not(.large) .dk .dk-kit:has(.with-more) .dk-tools{grid-template-columns:repeat(3,minmax(0,1fr))}.dk .dk-kit:has(.with-more) .dk-tool{min-width:0;padding-inline:2px}}
 @media(min-aspect-ratio:1/1) and (max-height:345px){#modal .dk-end.win:not(:has(.pictured)){gap:5px;margin-top:34px;padding:34px 16px 9px}#modal .dk-end.win:not(:has(.pictured)) h2{font-size:25px}.dk-end.win:not(:has(.pictured)) .dk-said .creature{width:44px;height:44px}}
@@ -122,3 +122,8 @@ body[data-page=map] #app .topright>.currency{border:0}
 /* A high rank: the gold frame stays below the top of the screen, and the pins leave the corner to the close button. */
 .tb-card .tb-portrait.gold{margin-top:-34px}
 @media(max-width:440px){.tb-card .tb-portrait>.rk-pin+.rk-pin{right:auto;left:-14px}.tb-card .tb-portrait>.rk-pin+.rk-pin+.rk-pin{right:auto;left:-2px}}
+/* ---- The last run of a mode that has left the menus ---- */
+#modal .rival-dialog>.primary:last-child{position:sticky;bottom:12px;z-index:3;width:calc(100% - 32px);margin:0 16px 18px;box-shadow:0 5px 0 var(--redd),0 0 0 12px var(--sheet)}#modal .rival-dialog .rr-options:empty{display:none}
+#modal .rival-dialog .wk-poster>div{min-width:0}#modal .wk-poster>.wk-portrait+div{position:relative}#modal .sh-sheet .wk-poster h2{max-width:100%;overflow-wrap:break-word}@media(min-width:480px){#modal .sh-sheet .wk-poster h2{max-width:calc(100% - 52px)}}
+#modal .sh-sheet.cut:has(>.primary:last-child)::after{content:none}#modal .rival-dialog.cut>.primary:last-child::before{content:"";position:absolute;inset:auto 0 calc(100% + 10px);height:24px;background:linear-gradient(#0000,var(--sheet));pointer-events:none}
+#modal .wk-portrait>span:not(.creature){right:10%}#modal .wk-portrait .wk-pin{right:5%}

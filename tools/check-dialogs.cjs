@@ -5,6 +5,7 @@
 //   node tools/check-dialogs.cjs                 everything (about fifteen minutes on a quiet machine)
 //   node tools/check-dialogs.cjs --part 2/4      a quarter of it
 //   node tools/check-dialogs.cjs --only bring    groups or dialogs whose name has this in it
+//   node tools/check-dialogs.cjs --only map      the map: what is next stands clear, and the painting has no gap
 //   ... --shots <folder>                         a picture of each fault
 //   ... --every                                  a picture of every dialog at every size
 //   ... --theme light   --dist <folder>   --sizes 320x568,852x393
@@ -39,6 +40,8 @@ const level=(n,mode='journey')=>'begin('+n+',"'+mode+'")';
 const end=(won,more='')=>'{const s=state();busy=false;if('+won+'){for(const g of s.goals||[])g.done=g.total;if(s.boss!=null)s.bossHP=0;s.obstacles=s.obstacles.map(()=>null);s.moves=5;s.score=12480}else s.moves=0;s.turn=9;s.introduced=true;s.status=('+won+')?"won":"lost";'+more+'finalize()}';
 const story=(q,clues)=>'{const {thisWeek,caseView}=await __mod("caseweek"),wk=thisWeek(),t=caseView(save).t;save.benefits.case.weeks[wk]={n:0,p:0,t,k:'+clues+',q:'+q+'};state().clues='+clues+'}';
 const pets={own:{tack:200,crumple:200},looks:{},wins:{tack:4},on:'tack'};
+// A dialog no button leads to any more, opened with the very words of app.mjs.
+const words=(said,b)=>{const line=source.split('\n').find(l=>l.includes(said))||'',from=line.indexOf("modal('<h2>"+said);return from<0?'throw new Error("gone from app.mjs")':'const b='+JSON.stringify(b)+';'+line.slice(from).replace(/break;.*$/,'')};
 const CARD=n=>'document.querySelectorAll("#main [data-action=ware]")['+n+'].click();';
 // [group, level, save, [[name, line to run], ...]]
 const LOOKS=[
@@ -68,6 +71,16 @@ const LOOKS=[
   ['payday-card','launchPayday(3);closeModal();showGoals()'],['payday-pause','closeModal();openPause()','same'],['payday-done',end(true,'s.loot=96;'),'same'],['race','launchRival(1,true)'],['race-pause','closeModal();busy=false;openPause()','same'],['race-won',end(true),'same'],['race-lost','launchRival(2,true);'+end(false)],
   ['bonus-won','playBonus(4,false);'+end(true)],['bonus-lost','playBonus(5,false);'+end(false)],['shift','launchShift("rush")'],['shift-won','launchShift("rush","new");'+end(true,'s.score??=0;')],['shift-lost','launchShift("overtime","new");'+end(false)],['lesson','startLesson("plane")'],['lesson-won',end(true),'same'],['lesson-lost','startLesson("row");'+end(false)],
   ['test-room','launchTest("payday",true);closeModal();rateTrial(state())'],['daily','daily()'],['daily-won',end(true),'same'],['daily-lost','save.challenge=null;daily();'+end(false)]]],
+ ['rare',136,{coins:9000,settings:{training:true}},[
+  ['new-on-board',level(136)+';busy=false;closeModal();save.settings.training=true;save.seen={};opening.keys=new Set;teachNew(state())'],['new-on-board-2',level(96)+';busy=false;closeModal();save.seen={};opening.keys=new Set;teachNew(state())'],
+  ['new-shift',words('Restart this shift?',{dataset:{id:'rush'}})],['more-moves-early','save.highest=136;'+level(136)+';busy=false;closeModal();{const s=state();s.turn=9;s.moves=4;s.introduced=true}'+act('more-moves')],
+  ['mix-done','beginLab(["plane","row"]);closeModal();busy=false;{const s=state();s.status="won";s.combo=3;s.demonstrated={name:"Special delivery",pieces:34,seals:3}}showResult()'],
+  ['practice-done','startSample("gold",96);closeModal();busy=false;state().status="won";state().sampleReceipt={foil:[1,2]};showResult()'],['practice-pause','startSample("gold",96);closeModal();busy=false;openPause()'],
+  ['week-start','ebDemo=false;ebView="revenge";startWeek({action:"week-start",view:"revenge",stage:0,practice:0});if($("modal").hidden)showGoals(true)'],['week-goals','closeModal();busy=false;save.extras.redline={w0:true};state().introduced=true;showGoals()','same'],['week-pause','closeModal();busy=false;openPause()','same'],['week-lost','closeModal();state().status="lost";showResult()','same'],
+  ['week-employee','ebView="employee";startWeek({action:"week-start",view:"employee",stage:0,practice:0});if($("modal").hidden)showGoals()'],['week-employee-won','closeModal();state().status="won";state().score=12480;showResult()','same'],
+  ['daily-race','save.challenge=null;daily();'+end(true)+'{const link=passFor(save,state());versus=link;closeModal();showResult()}'],['daily-race-lost','state().status="lost";closeModal();showResult();versus=""','same']]],
+ ['scene',160,{extras:{}},[
+  ['scene-160','delete save.stars[160];'+level(160)],['scene-30','save.highest=30;save.stars={};save.extras.redline={};'+level(30)]]],
  ['bring',248,{coins:4100},[
   ['bring',level(248)+';busy=false;closeModal();bring.act("bring",{})'],['bring-packed',level(248)+';busy=false;closeModal();bring.act("bring",{});$("modal").querySelector(".br-pick").click()'],['bring-boss',level(250)+';busy=false;closeModal();state().introduced=true;bring.act("bring",{})']]],
  ['lost',248,{coins:4100,streak:6,highest:248},[
@@ -81,6 +94,9 @@ const LOOKS=[
  ['pass',60,{},[
   ['case-offer','{const s=begin(58,"replay");}'+end(true)+'{const link=passFor(save,state());window.__pass=link;modal(passOffer(save,link,creature,null),false,"dk-dialog sheet")}'],['case-played','playPass(window.__pass);closeModal();'+end(true)+'','same']]],
 ];
+
+// A second way to a card that is opened above by another line.
+const SAME=['modal(card,false','modal(askCard(','modal(safeCard(','modal(laterCard(',"case 'print-view'","case 'found-talk'","case 'board-list'","case 'crew-say'",'modal(passOffer(','<div id="cloudRecord">'];
 
 // Runs in the page. Everything a dialog can get wrong, as [kind, words].
 function audit(){
@@ -123,7 +139,9 @@ function audit(){
    }
   }
   // Small notes that fly in over a result: they may cover the picture, not the words or the buttons.
-  if(at===0)for(const e of document.querySelectorAll('.fg-moment,.cw-moment')){const q=e.getBoundingClientRect();if(!shown(e))continue;const over=(r,t)=>{if(Math.min(r.right,q.right)-Math.max(r.left,q.left)>4&&Math.min(r.bottom,q.bottom)-Math.max(r.top,q.top)>4)say('under a flying note',t+'  <  '+name(e))};for(const w of words)for(const r of lines(w))over(r,w.t);for(const b of d.querySelectorAll('button'))if(shown(b))over(b.getBoundingClientRect(),name(b))}
+  if(at===0)for(const e of document.querySelectorAll('.fg-moment,.cw-moment')){const q=e.getBoundingClientRect();if(!shown(e))continue;const over=(r,t)=>{if(Math.min(r.right,q.right)-Math.max(r.left,q.left)>4&&Math.min(r.bottom,q.bottom)-Math.max(r.top,q.top)>4)say('under a flying note',t+'  <  '+name(e))};for(const w of words)for(const r of lines(w))over(r,w.t);for(const b of d.querySelectorAll('button'))if(shown(b))over(b.getBoundingClientRect(),name(b))
+   // Not the face of a beaten boss either: it is the best picture of the game.
+   for(const s of d.querySelectorAll('.dk-closed .dk-star,.dk-stamp')){const r=s.getBoundingClientRect(),turned=s.matches('.dk-stamp')?Math.max(3,(r.right-q.right)*.087):6;over(new DOMRect(r.left,r.top+turned,r.width,r.height-2*turned),'.'+s.className)}const face=d.querySelector('.dk-closed-boss .creature')?.getBoundingClientRect();if(face)over(new DOMRect(face.left+face.width*.28,face.top+face.height*.28,face.width*.46,face.height*.32),'the face of the boss')}
   // A picture or a little board belongs inside its paper.
   if(at===0)for(const e of d.querySelectorAll('.dk-mini-board,.dk-steps,.dk-exhibit,.cl-case,.rk-ring,.rk-pin')){if(!shown(e))continue;const r=e.getBoundingClientRect(),q=e.closest('.dk-sheet')?.getBoundingClientRect();if(r.top<-1||r.left<-1||r.right>W+1)say('picture off the screen',name(e));else if(q&&(r.top<q.top-1||r.bottom>q.bottom+1))say('picture out of its paper',name(e))}
   if(at===0){
@@ -148,7 +166,7 @@ function audit(){
    // A tall dialog has to look cut: the last line in view is cut through, or a soft strip stands below it.
    if(rollers.length){
     const box=rollers.at(-1)===m?{bottom:H}:rollers.at(-1).getBoundingClientRect(),low=Math.min(H,box.bottom),hidden=words.filter(w=>lines(w).some(r=>r.top>low-4));
-    const cut=rollers.find(e=>e.classList.contains('cut')),edge=fade()<H||cut&&[getComputedStyle(cut,'::after'),...[...cut.querySelectorAll('.sh-stick,.brief-actions')].map(e=>getComputedStyle(e,'::before'))].some(c=>c.content!=='none'&&c.backgroundImage.includes('gradient'))||document.elementsFromPoint(W/2,low-12).some(e=>soft(e));
+    const cut=rollers.find(e=>e.classList.contains('cut')),edge=fade()<H||cut&&[getComputedStyle(cut,'::after'),...[...cut.querySelectorAll('.sh-stick,.brief-actions,.primary')].map(e=>getComputedStyle(e,'::before'))].some(c=>c.content!=='none'&&c.backgroundImage.includes('gradient'))||document.elementsFromPoint(W/2,low-12).some(e=>soft(e));
     if(hidden.length&&!edge)say('goes on below without a sign',hidden[0].t);
    }
   }
@@ -160,6 +178,19 @@ function audit(){
 function frame(){
  const q=s=>document.querySelector(s)?.getBoundingClientRect(),n=q('#app .navigation'),r=x=>x?[x.left,x.top,x.width,x.height].map(Math.round).join(' '):'none';
  return {bar:r(n),on:Math.round(q('#app .navigation button.active')?.height||0),color:getComputedStyle(document.querySelector('#app .navigation')).backgroundColor,coins:r(q('#app .topright .currency')),gear:r(q('#app .topright [data-action=settings]'))};
+}
+// On the map the next stop and the two after it stand clear of everything that stays put, whatever level it is.
+// The painted page reaches both sides on any phone. On a wide screen it is a column in the middle.
+function mapFrame(){
+ const box=e=>e.getBoundingClientRect(),all=q=>[...document.querySelectorAll(q)].filter(e=>e.checkVisibility({opacityProperty:true,visibilityProperty:true})&&box(e).width>2),out=[];
+ const now=document.querySelector('.mp-stop.now'),at=+now?.dataset.place,still=all('.hm-front>:not(.hm-slot):not(.hm-go),.hm-slot>*>*,.hm-slot>button,.hm-go>*,.mp-where,#app .topright>*,#app .topbar button'),view=box(document.querySelector('.mp'));
+ const stops=[...document.querySelectorAll('.mp-stop')].filter(e=>+e.dataset.place>=at).sort((a,b)=>a.dataset.place-b.dataset.place).slice(0,3);
+ if(!now)return [['no next stop on the map','']];
+ stops.forEach((e,i)=>{const r=box(e),what=['the next stop','the stop after it','the second stop after it'][i];
+  if(r.top<view.top-1||r.bottom>view.bottom+1||r.left<view.left-1||r.right>view.right+1)out.push([what+' is off the screen','']);
+  for(const b of still){const q=box(b),w=Math.min(r.right,q.right)-Math.max(r.left,q.left),h=Math.min(r.bottom,q.bottom)-Math.max(r.top,q.top);if(w>2&&h>2)out.push([what+' is under something',(b.getAttribute('aria-label')||b.innerText||b.className).replace(/\s+/g,' ').slice(0,30)])}});
+ const t=box(document.querySelector('.mp-art')),gap=Math.round(Math.max(t.left-view.left,view.right-t.right));if(gap>0&&view.width<=620)out.push(['a gap beside the painting',gap+' px']);
+ return out;
 }
 (async()=>{
  const server=http.createServer((q,r)=>{const u=decodeURIComponent(q.url.split('?')[0].slice(1))||'index.html',send=(b)=>{r.writeHead(200,{'content-type':TYPE[u.split('.').pop()]||'text/plain','cache-control':'max-age=600'});r.end(b)};if(u==='app.mjs')return send(APP);fs.readFile(path.join(DIST,u),(e,b)=>{if(e){r.writeHead(404);return r.end()}send(b)})});
@@ -180,8 +211,10 @@ function frame(){
  const look=async(p,name)=>{
   await p.waitForTimeout(250);if(await p.evaluate(()=>document.querySelector('#modal').hidden)){trouble.push(name+': no dialog opened');return}
   count++;
+  // The gem news is gone after two seconds. It is put back for every size.
+  const note=await p.evaluate(()=>document.querySelector('.fg-moment')?.outerHTML||'');
   for(const [w,h] of SIZES){await p.setViewportSize({width:w,height:h});for(const large of [false,true]){
-   await p.evaluate(l=>{document.documentElement.classList.toggle('large',l);dispatchEvent(new Event('resize'))},large);await p.waitForTimeout(90);
+   await p.evaluate(([l,note])=>{document.documentElement.classList.toggle('large',l);dispatchEvent(new Event('resize'));if(note){document.querySelector('.fg-moment')?.remove();document.body.insertAdjacentHTML('beforeend',note)}},[large,note]);await p.waitForTimeout(90);
    const tag=w+'x'+h+(large?' Large':''),list=await p.evaluate(audit);
    for(const [kind,t] of list){const key=name+'|'+kind+'|'+t;if(!faults.has(key))faults.set(key,[]);faults.get(key).push(tag)}
    if(SHOTS&&(list.length||has('every')))await p.screenshot({path:path.join(SHOTS,name+'-'+tag.replace(' ','-')+'.png')});
@@ -214,11 +247,25 @@ function frame(){
   }}
   await p.context().close();
  }
+ if(!only&&k===of||only==='map'){
+  // Mail and the punch clock wait above Play, which makes the strip at the bottom as tall as it gets.
+  for(const n of [1,5,11,61,62,63,64,65,66,67,68,69,70,71])for(const side of n===66||n===71?[true,false]:[false]){
+   const p=await open(n,{pets});const own=side?'':'skipStop(save);';
+   for(const [w,h] of [...SIZES,[526,900],[600,960]]){await p.setViewportSize({width:w,height:h});for(const large of [false,true]){
+    await p.evaluate(l=>document.documentElement.classList.toggle('large',l),large);
+    await p.evaluate(async([own])=>{await __run('closeModal();'+own+'(await __mod("map-view")).forgetSpot();navigate("map");closeModal()')},[own]);await p.waitForTimeout(140);
+    const tag=w+'x'+h+(large?' Large':''),name='map at '+(side?'the stop before ':'')+n,list=await p.evaluate(mapFrame);
+    for(const [what,t] of list){const key=name+'|'+what+'|'+t;if(!faults.has(key))faults.set(key,[]);faults.get(key).push(tag)}
+    if(SHOTS&&(list.length||has('every')))await p.screenshot({path:path.join(SHOTS,name.replace(/ /g,'-')+'-'+tag.replace(' ','-')+'.png')});
+   }}
+   await p.context().close();
+  }
+ }
  await b.close();server.close();
  let last='';for(const [key,tags] of faults){const [name,kind,t]=key.split('|');if(name!==last)console.log('\n'+name);last=name;console.log('  '+kind+': '+t+'   ['+(tags.length===SIZES.length*2?'every size':tags.join(', '))+']')}
  console.log('\n'+count+' dialogs at '+SIZES.length*2+' sizes, '+faults.size+' faults');
  if(trouble.length)console.log('Trouble:\n  '+[...new Set(trouble)].join('\n  '));
- const lines=source.split('\n'),missed=SITES.filter(x=>!reached.has(x));
+ const lines=source.split('\n'),missed=SITES.filter(x=>!reached.has(x)&&!SAME.some(y=>lines[x-1].includes(y)));
  console.log('REACHED '+SITES.filter(x=>reached.has(x)).join(' '));
  if(!only&&of===1&&missed.length)console.log('No line in LOOKS opens these:\n  '+missed.map(x=>'app.mjs:'+x+' '+lines[x-1].trim().slice(0,110)).join('\n  '));
  process.exitCode=faults.size||trouble.length?1:0;

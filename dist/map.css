@@ -120,13 +120,15 @@ body[data-page=map] #main{min-height:0}
 #modal .mp-list button:disabled{background:var(--sheet2);color:var(--dye2);box-shadow:none;opacity:.7}#modal .mp-list [aria-current]{background:var(--sun);box-shadow:0 3px 0 var(--sund)}#modal .mp-list [aria-current] small{color:#5f3504}
 
 /* Beside the clock a small phone keeps the words and drops the picture. */
-@media(max-width:350px){.mp-where i{display:none}#app .mp-plate{translate:calc(-50% + var(--w)*.085) 62%}.hm-slot:has(.pc) .hm-due{padding-left:13px}.hm-slot:has(.pc) .hm-due>.art,.hm-slot:has(.pc) .hm-due>i{display:none}}
+@media(max-width:350px),(min-aspect-ratio:1/1) and (max-width:620px) and (max-height:520px){.mp-where i{display:none}}
+@media(max-width:350px){#app .mp-plate{translate:calc(-50% + var(--w)*.085) 62%}}
+@media(max-width:380px),(min-aspect-ratio:1/1) and (max-width:620px) and (max-height:520px){.hm-slot:has(.pc) .hm-due{padding-left:13px}.hm-slot:has(.pc) .hm-due>.art,.hm-slot:has(.pc) .hm-due>i{display:none}}
 @media(max-height:600px) and (max-aspect-ratio:1/1){
  .hm>.mp-where{top:calc(60px + env(safe-area-inset-top))}
  .hm .hm-play{min-height:60px}.hm-front{gap:9px;padding-top:26px;padding-bottom:12px}.hm-due{min-height:48px}.hm-hint{font-size:14px}
 }
 @media(min-aspect-ratio:1/1) and (max-height:520px){
- .hm{display:grid;grid-template-columns:minmax(0,1fr) 330px}
+ .hm{display:grid;grid-template-columns:minmax(0,480px) minmax(330px,1fr)}
  .mp{position:relative;inset:auto;grid-column:1}
  .hm-front{position:relative;inset:auto;grid-column:2;grid-row:1;display:flex;flex-direction:column;justify-content:flex-end;padding:64px 14px 14px 4px;background:var(--sky)}
  [data-theme=light] .hm-front{background:var(--sky)}
