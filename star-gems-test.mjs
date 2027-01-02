@@ -51,7 +51,7 @@ if(process.argv[2]){
  const old=f=>import(new URL(f,pathToFileURL(process.argv[2].replace(/\/?$/,'/'))));
  const [G,P,T,C]=await Promise.all(['gems.mjs','pets.mjs','transfer.mjs','cloud.mjs'].map(old));
  assert.ok(!G.WAYS.some(w=>w.id==='stars'),'that is an older version');
- const s=at(200,()=>3);starNewsSeen(s);
+ const s=at(200,()=>3);starNewsSeen(s);s.seen['fav-12']=true;
  // Spend all there is, far more than the older version thinks was ever earned.
  for(const id of ['quire','glimmer','tome','mochi','crumple','snippet','tack','inkling'])if(gems(s)>=400)adopt(s,id);
  assert.ok(spent(s)>G.earned(s),'spent '+spent(s)+', the older version counts '+G.earned(s));
@@ -60,7 +60,7 @@ if(process.argv[2]){
  // Nothing can be bought until the older ways have caught up, and a deed still lets a pet in.
  assert.equal(P.offer(s,P.petOf('greg')),'short');
  const raw=T.encodeSave(s),there=await T.readSave(new Blob([raw]));
- assert.deepEqual(there.pets.own,own);assert.equal(there.seen[TOLD],undefined);
+ assert.deepEqual(there.pets.own,own);assert.equal(there.seen['fav-12'],undefined);assert.equal(there.seen[TOLD],undefined);assert.equal(s.seen['fav-12'],true,'the save on the phone keeps its hearts');
  // A file made by this version opens there, and the other way around.
  const ours=await T.readSave(new Blob([encodeSave(s)]));assert.deepEqual(ours.pets.own,own);
  const again=await readSave(new Blob([raw]));assert.equal(gems(again),earned(s)-spent(s));assert.ok(validPets(again));

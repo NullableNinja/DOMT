@@ -446,6 +446,10 @@ html[data-theme] #toast.on-desk{box-shadow:0 3px 0 #cdb787,0 0 0 var(--ink-w) va
 #modal .ms-door:active{box-shadow:0 1px 0 var(--edge),0 0 0 var(--ink-w) var(--ink-line),0 1px 0 var(--ink-w) var(--ink-line)}
 #modal .ms-list button{box-shadow:0 3px 0 var(--edge),0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line)}
 #modal .ms-list button:active{box-shadow:0 1px 0 var(--edge),0 0 0 var(--ink-w) var(--ink-line),0 1px 0 var(--ink-w) var(--ink-line)}
+:is(#app,#modal) .fv-heart{box-shadow:none}
+#app .sk-card{box-shadow:0 4px 0 var(--edge),0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line),0 8px 14px #0e071333}
+#app .sk-go{box-shadow:0 4px 0 var(--redd),0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line)}
+#app .sk-go:active{box-shadow:0 1px 0 var(--redd),0 0 0 var(--ink-w) var(--ink-line),0 1px 0 var(--ink-w) var(--ink-line)}
 #modal .rival-dialog>.primary:last-child{box-shadow:0 5px 0 var(--redd),0 0 0 var(--ink-w) var(--ink-line),0 5px 0 var(--ink-w) var(--ink-line),0 0 0 12px var(--sheet)}
 .cw-moment{box-shadow:0 0 0 var(--ink-w) var(--ink-line),0 4px 0 #cdb787,0 4px 0 var(--ink-w) var(--ink-line),0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line)}
 .cw-stub{box-shadow:none}

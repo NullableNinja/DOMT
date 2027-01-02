@@ -35,6 +35,8 @@ import {stopCard,worldsCard} from './map.mjs';
 import {BACK,tabOf,thingsPage,staffDoors} from './places.mjs';
 import {punchClock,playClock} from './punch.mjs';
 import {todayPage} from './today-page.mjs';
+import {toggleFavorite,heartOnWin,paintHearts,MOST as BOOK_MOST} from './favorites.mjs';
+import {scrapbook} from './scrapbook.mjs';
 import {pageHead,plain,pair} from './sheets.mjs';
 import {prepSchedule,dueIntro,introduce,isOpen,opensText,closedFeature,lessonDue,hasCard,roomForNews} from './schedule.mjs';
 import {introCard,laterCard,newsCard,lateIntro,firstDay,firstDayNote} from './intros.mjs';
@@ -936,6 +938,7 @@ function render(){
  case 'play':renderPlay();break;
  case 'map':renderMap();break;
  case 'storybook':$('main').innerHTML=storyScroll(bookSave(),sampleBook,creature,bookVolume);break;
+ case 'scrapbook':$('main').innerHTML=scrapbook(save);break;
  case 'medals':case 'pictures':$('main').innerHTML=journal(save,tab==='medals');break;
  case 'companions':renderCompanions();break;
  case 'pets':$('main').innerHTML=petsPage(save);break;
@@ -2014,7 +2017,7 @@ function showResult(){
    story:s.first?'':tale.line,score:'<div class="sc-beside">'+(s.first?ballRow(save,had):scoreSlip(s))+'</div>',loot:tale.loot,
    // The world's own page comes next, and Payday starts from there. Nothing here needs choosing.
    payday:null,stamp:null,
-   main:{action:'next',label:worldDue(save)>=0?'See the picture':stopName(nextStop(save))},map:{action:'map',label:'Map'},room:worldStyle(page),after:sceneOf(s)?epilogue(sceneOf(s)):''}),false,'dk-dialog full');cocoa.result($('modal'),s);if(calm(save,s))oneRow($('modal'));
+   main:{action:'next',label:worldDue(save)>=0?'See the picture':stopName(nextStop(save))},map:{action:'map',label:'Map'},room:worldStyle(page),after:sceneOf(s)?epilogue(sceneOf(s)):''}),false,'dk-dialog full');cocoa.result($('modal'),s);if(calm(save,s))oneRow($('modal'));heartOnWin($('modal'),save,s.level);
   return;
  }
  // A side stage that comes next can be passed by right here.
@@ -2023,6 +2026,7 @@ function showResult(){
  modal(winSheet({title:trial?'Practice, filed.':day?'Hot off the press!':replay&&s.personalBest?'New best!':'Level '+s.level+', filed.',stars,coin:earned,mate,line:tale?tale.line:trial?'Practice complete. Your journey is saved.':'The very last Case of the Day is solved. Today’s File takes over from here.',loot:tale?tale.loot:[],notes:campaign&&s.first?ballRow(save,had):replay&&s.personalBest?'':scoreSlip(s),
   main:{action:again?'retry':'next',label:again?'Play again':s.custom?'Another seed':campaign?stopName(nextStop(save)):'Level '+(s.level+1)},map,picture:campaign&&s.first?picture(save,s):''}),false,'dk-dialog sheet');
  $('modal').querySelector('.win .dk-go')?.insertAdjacentHTML('beforebegin',passButton(passFor(save,s)));if(campaign)cocoa.result($('modal'),s);if(campaign&&calm(save,s))oneRow($('modal'));
+ if(campaign||replay)heartOnWin($('modal'),save,s.level);
  if(bossMotion()&&earned)countUp($('modal').querySelector('[data-count]'));
 }
 // Everyday and boss results have their own paper confetti.
@@ -2265,7 +2269,8 @@ document.addEventListener('click',e=>{let b=e.target.closest('[data-action]');if
   case 'rival-practice':begin(+b.dataset.id,'trial');break;
   case 'bonus':playBonus(+b.dataset.id,false);break;
   case 'stamp-practice':playBonus(+b.dataset.id,true);break;
-  case 'things':case 'pictures':navigate(a);break;
+  case 'things':case 'pictures':case 'scrapbook':navigate(a);break;
+  case 'favorite':{const l=+b.dataset.level,did=toggleFavorite(save,l);if(did==='full')toast('Your scrapbook is full at '+BOOK_MOST+'. Take one out first.');else if(did){persist();paintHearts(document,l,did==='on');buzz(15)}break}
   case 'hq':showOffice();break;
   case 'ft-floors':modal(floorsCard(save),true,'ft-dialog');break;
   case 'ft-goto':closeModal();showOffice({floor:+b.dataset.id});break;
@@ -2301,7 +2306,7 @@ document.addEventListener('click',e=>{let b=e.target.closest('[data-action]');if
   case 'resume-chapter':chooseCheckpoint();break;
   case 'review-level':reviewLevel();break;
   case 'accept-import':acceptSave();break;
-  case 'reset-tips':save.seen=Object.fromEntries(Object.entries(save.seen).filter(([k])=>/^fold-/.test(k)||k===TOLD));save.settings.training=true;persist();settings();toast('First-time tips reset');break;
+  case 'reset-tips':save.seen=Object.fromEntries(Object.entries(save.seen).filter(([k])=>/^(?:fold-|fav-)/.test(k)||k===TOLD));save.settings.training=true;persist();settings();toast('First-time tips reset');break;
 
   case 'intro-done':introDone();break;
   case 'map':if(tab==='map'&&$('modal').hidden)mapNow()?.here();else homeNews();break;

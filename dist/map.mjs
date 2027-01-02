@@ -15,6 +15,7 @@ import {LAP,floorFor,suite,pageFor} from './map-pages.mjs';
 import {whoAt} from './boss-order.mjs';
 import {mapPiece} from './hq-door.mjs';
 import {starHint,missingDoor} from './missing.mjs';
+import {levelHeart} from './favorites.mjs';
 export {worldOf,floorFor,pageFor};
 
 // Twelve places on a storey, bottom to top, in percent of its width and height. They sit on
@@ -117,7 +118,7 @@ export function roofHTML(w){
 export function stopCard(s,l,draw,action=''){
  const w=worldOf(l),b=makeLevel(l),boss=b.boss!=null?BOSSES[b.boss]:null,n=s.stars[l]||0,order=isOpen(s,'seals')?orderFor(b):null,best=s.bests?.[l];
  return '<div class="mp-card"><h2><small>'+storeyName(w)+'</small>Level '+count(l)+'</h2>'+(boss?'<div class="mp-who">'+draw(boss.sprite)+'<b>'+boss.name+'</b></div>':'')+
-  '<div class="mp-starline"><p class="mp-stars" role="img" aria-label="'+n+' of 3 stars">'+stars(n)+'</p>'+'</div>'+starHint(s,l)+(best?'<p>Best score <b>'+best.toLocaleString('en-US')+'</b></p>':'')+
+  '<div class="mp-starline"><p class="mp-stars" role="img" aria-label="'+n+' of 3 stars">'+stars(n)+'</p>'+levelHeart(s,l)+'</div>'+starHint(s,l)+(best?'<p>Best score <b>'+best.toLocaleString('en-US')+'</b></p>':'')+
   '<ul>'+describeGoals(b).map(g=>'<li>'+g.text+'</li>').join('')+'<li>'+b.moves+' moves</li></ul>'+
   (order?'<p class="mp-seal'+(s.mastery?.[l]?' earned':'')+'"><i aria-hidden="true">✪</i><span><b>Gold seal'+(s.mastery?.[l]?' earned':'')+'</b>'+order.text+'</span></p>':'')+
   '<button class="tb-go" data-action="map-level" data-level="'+l+'">'+(action||'Play again')+'</button></div>';

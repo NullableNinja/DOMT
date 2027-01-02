@@ -11,9 +11,11 @@ import {ownedItems,rewardsReady} from './collect.mjs';
 import {availableSecrets,mailArt} from './overtime.mjs';
 import {staffSummary,dressedPip} from './staffbenefits.mjs';
 import {rosette} from './benefits-ui.mjs';
+import {scrapNote} from './scrapbook.mjs';
+import {HEART} from './favorites.mjs';
 
 // The tab that lights up for each page.
-const INSIDE={map:['play','today'],daily:['events'],hq:['things','pictures','medals','storybook','issues','showtime','collection','set','album','mail','prints'],companions:[],pets:['pet']};
+const INSIDE={map:['play','today'],daily:['events'],hq:['things','scrapbook','pictures','medals','storybook','issues','showtime','collection','set','album','mail','prints'],companions:[],pets:['pet']};
 // Detail screens that once hung off the Benefits page. Each goes back to its new home.
 export const BACK={employee:'events',revenge:'events',shredder:'things',gold:'collection',expeditions:'companions',profile:'companions',wardrobe:'things',assist:'settings',campaign:'map'};
 const tabFor={events:'daily',collection:'hq',companions:'companions',things:'hq'};
@@ -32,6 +34,7 @@ export function thingsPage(s,draw){
  return '<section class="tb tb-things"><header class="tb-head"><h1 class="tb-sign">Headquarters</h1></header>'+hqTabs('things')+'<div class="dr-grid">'+
   door(s,{action:'chapters',art:icon(0),name:'Storybook',note:'The story so far'})+
   door(s,{action:'pictures',art:icon(2),name:'Finished pictures',note:pictures?pictures.toLocaleString('en-US')+' finished':'Beat a boss to finish one'})+
+  door(s,{action:'scrapbook',art:'<span class="fv-still">'+HEART+'</span>',name:'Scrapbook',note:scrapNote(s)})+
   door(s,{action:'collection',feature:'gold',art:'<span class="eb-foil">'+gem(0)+'<i></i></span>',name:'Collection',note:reward?'Reward to collect!':ownedItems(s).size.toLocaleString('en-US')+' found',ready:!!reward})+
   door(s,{action:'album',feature:'stamps',art:stampArt(1,1),name:'Stamps',note:stamps+(stamps===1?' stamp':' stamps')})+
   door(s,{action:'eb-open',attrs:'data-view="shredder" data-demo="0"',feature:'shredder',art:rosette(s.benefits.pin??0),name:'Rosettes',note:of(dies.filter((_,i)=>hasDie(s.benefits,i)).length,dies.length)+' earned'})+
