@@ -1,4 +1,5 @@
 // Tough files match the plan, pay once, and every tip on a loss is true of the board that was lost.
+import {spareMoves} from './dist/spare-coins.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {toughKind,toughPay,toughStamp,toughTag,TOUGH_PAY} from './dist/tough.mjs';
@@ -54,7 +55,7 @@ const load=s=>{init(s);today(s);prepareExtras(s);prepBenefits(s);prepSchedule(s)
 const win=b=>{for(const g of b.goals)g.done=g.total;return Object.assign(b,{status:'won',bossHP:0,turn:5,introduced:true,partner:0,charge:0,uses:0})};
 for(const [l,pay] of [[48,0],[49,15],[126,25],[1029,25],[1039,15],[2035,25]]){
  const s=load(base(l)),b=s.journey=win(makeLevel(l));finishBoard(s,b);
- assert.equal(b.reward,25+starsFor(b)*10+(b.winBonus||0)+pay,'level '+l);
+ assert.equal(b.reward,25+starsFor(b)*10+(b.winBonus||0)+pay+spareMoves(b),'level '+l);
  assert.equal((await readSave(new Blob([encodeSave(s)]))).coins,s.coins);
  s.mode='replay';const again=s.replay=win(makeLevel(l)),had=s.coins;finishBoard(s,again);assert.ok(again.reward<=20);assert.equal(s.coins,had+again.reward+30*(again.medals?.length||0));
  s.mode='trial';const free=win(makeLevel(l)),kept=s.coins;finishBoard(s,free);assert.equal(s.coins,kept);

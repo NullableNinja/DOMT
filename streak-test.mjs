@@ -124,6 +124,6 @@ assert.deepEqual([3,5,9,15,20,30,40].map(momentOf),Array(7).fill(0));assert.deep
 
 /* ---- Small change ---- */
 // See streak-report.mjs. Nine of ten first tries won: a tenth more coins at most, and no more tools than before.
-{const t={coins:0,row:0,tools:0,before:0};for(let seed=1;seed<=4;seed++){const r=career({first:60,last:160,perDay:10,wins:.9,seed});for(const k in t)t[k]+=r[k]}
- const share=t.row/(t.coins-t.row);assert.ok(share>.03&&share<=.1,'the row adds '+(share*100).toFixed(1)+'%');assert.ok(t.tools<=t.before)}
+{const t={coins:0,row:0,spare:0,tools:0,before:0};for(let seed=1;seed<=4;seed++){const r=career({first:60,last:160,perDay:10,wins:.9,seed});for(const k in t)t[k]+=r[k]}
+ const share=t.row/(t.coins-t.row-t.spare);assert.ok(share>.03&&share<=.1,'the row adds '+(share*100).toFixed(1)+'%');assert.ok(t.tools<=t.before)}
 console.log('Win streak passed: one count, '+MILESTONES.length+' gifts and then every 25, one cheer for a best, and old rows go on.');
