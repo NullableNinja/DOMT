@@ -130,7 +130,9 @@ for(const [level,open] of [[1,[]],[2,[]],[3,['shuffle']]]){const s=load(base(lev
  delete disk.k;
  assert.equal(JSON.stringify(createVault('k','2.4.2',storage).load().schedule),want);
  delete s.schedule;const old=await readSave(new Blob([encodeSave(s)]));assert.equal(old.schedule,undefined);prepSchedule(old);assert.ok(isOpen(old,'hq'));
- for(const bad of [{},{open:{nope:1}},{open:{hq:-1}},{open:{hq:1},x:1},null]){assert.ok(!validSchedule({schedule:bad}));const t={...base(50),schedule:bad};prepSchedule(t);assert.ok(isOpen(t,'hq'))}
+ // A plain word nobody here knows comes from a later version, see from-later.mjs. Anything else is damage.
+ assert.ok(validSchedule({schedule:{open:{nope:1}}}));
+ for(const bad of [{},{open:{'<nope>':1}},{open:{hq:-1}},{open:{hq:1},x:1},null]){assert.ok(!validSchedule({schedule:bad}));const t={...base(50),schedule:bad};prepSchedule(t);assert.ok(isOpen(t,'hq'))}
 }
 const app=readFileSync('dist/app.mjs','utf8');
 assert.match(app,/schedule:undefined/,'picking a later chapter keeps the whole office open');

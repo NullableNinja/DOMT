@@ -31,7 +31,9 @@ const copy=x=>structuredClone(x),round=async s=>readSave(new Blob([encodeSave(s)
  const here=createVault('k',build,box),y=here.load();y.coins++;assert.ok(here.store(y),here.message);assert.equal(JSON.parse(disk.get('k')).coins,902);assert.ok(JSON.parse(disk.get('k')).seen['fav-7'])}
 // What 3.0 has introduced stays written down. Any other strange name is still damage.
 {const s=at(160);prepSchedule(s);s.schedule.open.scrapbook=0;s.schedule.open.maker=0;assert.equal((await round(s)).schedule.open.scrapbook,0);prepSchedule(s);assert.equal(s.schedule.open.scrapbook,0);assert.ok(!dueIntro(s)||dueIntro(s).id!=='scrapbook');
- s.schedule.open.moon=0;assert.throws(()=>encodeSave(s))}
+ s.schedule.open.watch=0;assert.equal((await round(s)).schedule.open.watch,0);
+ for(const bad of ['<b>','__proto__x','Moon','a','x'.repeat(40)]){const x=copy(s);x.schedule.open[bad]=0;assert.throws(()=>encodeSave(x),Error,bad)}
+ s.schedule.open.watch='yes';assert.throws(()=>encodeSave(s))}
 // Card packs, as 3.0 writes them.
 {const s=at(200),cards={at:150,base:9,opened:3,scraps:[14,10],books:{office:{have:'1101'.padEnd(40,'0'),paid:'00000000'}}};s.cards=copy(cards);
  const b=await round(s);assert.deepEqual(b.cards,cards);assert.deepEqual((await round(b)).cards,cards);assert.ok(!('cards' in await round(at(200))));

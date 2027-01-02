@@ -11,8 +11,9 @@ export function tidyHearts(seen){let n=0;for(const k of Object.keys(seen))if(isH
 // A sync may take single hearts away. It may not lose all of them without asking.
 const hearts=s=>Object.keys(s.seen||{}).some(k=>okHeart(s,k));
 export const keepsLater=(a,b)=>(!hearts(a)||hearts(b))&&keepsCards(a,b);
-// Something 3.0 has introduced and nobody here knows, like its scrapbook. It stays written down.
-export const isLaterFeature=id=>['scrapbook','maker'].includes(id);
+// Something a later version has introduced and nobody here knows, like the scrapbook. It stays written down. Any short
+// word may stand there: it opens nothing here, and refusing one would cost a player the whole backup.
+export const isLaterFeature=id=>/^[a-z]{3,16}$/.test(id);
 // Card packs: save.cards = {at, base, opened, scraps:[got,spent], books:{id:{have,paid}}}, one digit for each card and
 // each prize. This version has no list of the cards, so it only checks that the record has its shape.
 const plain=x=>!!x&&typeof x==='object'&&Object.getPrototypeOf(x)===Object.prototype,int=(x,lo,hi)=>Number.isSafeInteger(x)&&x>=lo&&x<=hi;
