@@ -37,7 +37,7 @@
 @media(max-height:620px) and (max-aspect-ratio:1/1){
  #app .wt{--w:min(100vw - 16px,480px,max(262px,100svh - 290px))}
  #app .wt .wt-play{width:50px;height:50px}
- .wt-tip p b{font-size:15px}.wt-tip{grid-template-columns:minmax(0,1fr) auto;gap:3px 8px;padding:3px 10px 4px}.wt-tip .wt-tried{grid-column:1/-1}.wt-pip{display:none}.wt-do{min-height:50px}.wt-do button{min-height:46px}.wt-tip p{font-size:13.5px}
+ .wt-tip p b{font-size:14.5px}.wt-here{display:none}.wt-tip{grid-template-columns:minmax(0,1fr) auto;gap:3px 8px;padding:3px 10px 4px}.wt-tip .wt-tried{grid-column:1/-1}.wt-pip{display:none}.wt-do{min-height:50px}.wt-do button{min-height:46px}.wt-tip p{font-size:13.5px}
 }
 @media(min-aspect-ratio:1/1){
  .wt .wt-top{grid-area:2/1/4/2}#app .wt .dk-hud{grid-area:auto}

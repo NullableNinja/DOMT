@@ -1,14 +1,15 @@
 // Writes down every game while it is played. A few letters per move, kept on this device only and outside the
 // save: if it is lost, nothing else is. The last 20 games stay, and the ones the player keeps.
 import {slot} from './people.mjs';
-import {isRush} from './rush.mjs';
+import {kindAt} from './stage-kinds.mjs';
 import {headOf,textOf,packActions,printOf,readGame} from './replay.mjs';
 // Everybody who plays on this device has a list of their own, see people.mjs.
 export const KEY=slot('unfolded-games-v1'),RECENT=20,KEPT=20;
 const HEAD=1200,MODES=['journey','replay','challenge','bonus','payday','trial'];
 const whole=n=>Number.isSafeInteger(n)&&n>=0;
-// Practice, lessons and samples are not written down. Rush Hour neither: its clock changes the board between moves. A friend's board is.
-export const records=(mode,s)=>MODES.includes(mode)&&!!s&&(mode!=='trial'||!!s.pass)&&!s.lesson&&!s.testId&&!s.combinationDemo&&!s.lab&&!s.shift&&!s.weekEvent&&!s.rival&&!s.benefitDemo&&!s.fromGame&&!isRush(s)&&(!s.custom||!!s.payday);
+// Practice, lessons and samples are not written down. Of the bonus stages only the
+// quiet ones: a clock or rising paper changes the board between moves, and a list of moves can not tell that. A friend's board is.
+export const records=(mode,s)=>MODES.includes(mode)&&!!s&&(mode!=='trial'||!!s.pass)&&!s.lesson&&!s.testId&&!s.combinationDemo&&!s.lab&&!s.shift&&!s.weekEvent&&!s.rival&&!s.benefitDemo&&!s.fromGame&&!s.made&&(!s.bonus||kindAt(s.bonus)==='quiet')&&(!s.custom||!!s.payday);
 // The same board as before? Two games never share all four.
 const mark=s=>[s.rng,s.turn,s.moves,s.score].join('.');
 const okGame=g=>g&&typeof g==='object'&&whole(g.id)&&whole(g.at)&&whole(g.level)&&MODES.includes(g.mode)&&typeof g.won==='boolean'&&!!readGame(g.text);

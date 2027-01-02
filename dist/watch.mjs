@@ -193,7 +193,7 @@ function tip(){
  const was=!el.hidden;el.hidden=!t;$('.wt').classList.toggle('tipped',!!t);keys();
  if(!t){if(was)el.innerHTML='';return}
 const back=w.shown.has(t.at)&&t.then;
- el.innerHTML='<span class="wt-pip" aria-hidden="true">'+w.g.pip()+'</span><div><p><b>'+(back||t.say)+'</b></p></div><button class="wt-demo" data-watch="demo" aria-label="Show this move'+(back?' again':'')+'">'+PLAY+'</button><p class="wt-tried">'+triedText(t)+'</p>';
+ el.innerHTML='<span class="wt-pip" aria-hidden="true">'+w.g.pip()+'</span><div><p><b>'+(back||t.say).replace(/^Here! /,'<span class="wt-here">Here! </span>')+'</b></p></div><button class="wt-demo" data-watch="demo" aria-label="Show this move'+(back?' again':'')+'">'+PLAY+'</button><p class="wt-tried">'+triedText(t)+'</p>';
  $('.wt-try').hidden=!w.g.canTry(w.states[t.at]);
  w.seen.add(t.at);w.told.add(t.at);mind();point(t.x);
  // What has no visible reason is shown without asking.
