@@ -30,7 +30,8 @@ export async function knock(path,body,token){
  let r;
  try{r=await fetch(SITE+'auth/v1/'+path,{method:'POST',headers:heads(token),body:JSON.stringify(body||{}),credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(20000)})}catch{throw issue('offline')}
  const data=await r.json().catch(()=>null);
- if(!r.ok)throw Object.assign(issue(r.status===429?'busy':r.status>=500?'offline':'refused',r.status),{why:words(data?.error_code||data?.code,60)});
+ // Only a plain no is a no. A paused project or a wrong turn on the way is not.
+ if(!r.ok)throw Object.assign(issue(r.status===429?'busy':[400,401,403,422].includes(r.status)?'refused':'offline',r.status),{why:words(data?.error_code||data?.code,60)});
  return data
 }
 

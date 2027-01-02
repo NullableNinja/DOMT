@@ -1,7 +1,7 @@
 // The family account without a browser: what is typed, and how the tokens behave. The whole way from the sign-in
 // to deleting everything is in tools/accounts-check.cjs, against the real SQL.
 import assert from 'node:assert/strict';
-import {ACCOUNTS,BOOK,cleanMail,cleanPin,shortMail,createFamily} from './dist/family.mjs';
+import {ACCOUNTS,BOOK,cleanMail,cleanPin,shortMail,createFamily,knock} from './dist/family.mjs';
 import {createPeople,FIRST} from './dist/people.mjs';
 import {issue} from './dist/online.mjs';
 if(!ACCOUNTS)console.log('The sign-in is switched off in this build.');
@@ -25,6 +25,10 @@ mode='401';await family.look();assert.equal(renewed,2);assert.equal(sent.at(-1),
 // No network is no reason to sign out. A plain no is.
 t+=3600000;mode='down';await assert.rejects(family.look(),{code:'offline'});assert(family.signedIn);
 mode='no';await assert.rejects(family.look(),{code:'login'});assert(!family.signedIn);assert(family.lapsed);
+// A paused project answers with all sorts of things. Only a plain no ends a sign-in.
+const real=globalThis.fetch;
+for(const [status,code] of [[540,'offline'],[503,'offline'],[404,'offline'],[429,'busy'],[400,'refused'],[403,'refused']]){globalThis.fetch=async()=>new Response('<html>',{status});await assert.rejects(knock('token',{}),{code},String(status))}
+globalThis.fetch=async()=>{throw TypeError('no such host')};await assert.rejects(knock('token',{}),{code:'offline'});globalThis.fetch=real;
 // A broken note is no sign-in and no crash.
 for(const bad of ['{','[]','{"refresh":5,"links":{"../x":"y"},"off":7}']){m.set(BOOK,bad);assert.equal(family.signedIn,false);assert.equal(family.has('../x'),false)}
 console.log('Family account passed: addresses, codes, one renewal at a time, offline stays signed in.');

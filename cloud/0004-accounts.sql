@@ -1,15 +1,20 @@
 -- One grown-up account for all players of a household (Supabase project "domt").
--- Run once, after 0003-comeback.sql. It only adds: no existing table, function or row changes, and saves
--- with a code go on as they are. Running it again changes nothing.
---
--- The email address lives in auth.users, where Supabase Auth keeps it. Nothing here copies it. A player is a
--- random id, a number for a face and a save. A nickname is stored only after the grown-up said yes to that.
--- Every function asks who is signed in and works on that household alone. The id of the account never comes
--- from the browser. Nobody who is not signed in can call any of them.
+-- NEEDS   cloud/public-schema.sql and Supabase Auth, nothing else. 0002 and 0003 may come before, later or never.
+-- ADDS    three tables in schema private: families (yes or no to nicknames), family_people (random id, number of
+--         a face, nickname only after a yes) and family_saves (the last three saves of each player).
+-- ADDS    seven functions for a signed-in grown-up (role authenticated): domt_family, _person, _names, _remove,
+--         _load, _store and _delete. Strangers (role anon) may call none of them.
+-- ADDS    two private helpers, which the browser cannot call: who is signed in, and the rate limit.
+-- CHANGES nothing that exists. Saves with a code go on as they are. Running it twice does no harm.
+-- SAFE    The tables are closed to the browser. Each function takes the account from the signed token, never from
+--         the request, and touches that household only. Deleting the account deletes all of it, the address too.
+-- The email address stays in auth.users, where Supabase Auth keeps it. A sign-in lasts 90 days at most.
 begin;
 
 do $$ begin
  if to_regclass('auth.users') is null or to_regprocedure('auth.uid()') is null or to_regprocedure('auth.jwt()') is null then raise exception 'This needs Supabase Auth'; end if;
+ if to_regprocedure('private.allow(text, integer, integer)') is null or to_regclass('private.salt') is null or to_regclass('private.taps') is null then raise exception 'Run cloud/public-schema.sql first'; end if;
+ if (select count(*) from pg_attribute where attrelid = to_regclass('auth.sessions') and attname in ('id', 'user_id', 'created_at') and not attisdropped) <> 3 or not has_table_privilege(current_user, 'auth.sessions', 'select') then raise exception 'Role % may not read auth.sessions', current_user; end if;
  -- "Delete account" removes the row in auth.users. Better to find out now than when somebody asks for it.
  if not has_table_privilege(current_user, 'auth.users', 'select, references') or not has_table_privilege(current_user, 'auth.users', 'delete') then raise exception 'Role % may not delete from auth.users', current_user; end if;
  if (select relrowsecurity from pg_class where oid = 'auth.users'::regclass) and not (select rolbypassrls or rolsuper from pg_roles where rolname = current_user)
@@ -42,10 +47,12 @@ alter table private.families enable row level security;
 alter table private.family_people enable row level security;
 alter table private.family_saves enable row level security;
 
--- Who is signed in, or null. A token outlives a deleted account by up to an hour, so look the account up.
+-- Who is signed in, or null. By itself a token stays good for up to an hour after signing out or deleting the
+-- account, and a sign-in lasts for ever. So look both up, and end a sign-in after 90 days.
 create or replace function private.family_owner() returns uuid
 language sql stable security definer set search_path = '' as $$
- select u.id from auth.users u where u.id = (select auth.uid()) and coalesce((select auth.jwt())->>'is_anonymous', 'false') <> 'true'
+ select u.id from auth.users u join auth.sessions s on s.user_id = u.id
+ where u.id = (select auth.uid()) and s.id::text = (select auth.jwt())->>'session_id' and s.created_at > now() - interval '90 days' and coalesce((select auth.jwt())->>'is_anonymous', 'false') <> 'true'
 $$;
 
 -- The limit for one address, and the same again for one account from everywhere. Both forget after a day.

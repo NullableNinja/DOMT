@@ -89,7 +89,8 @@ On a new phone everybody arrives after signing in. A game that has not finished 
 | --- | --- |
 | A stranger calls the functions | Only `authenticated` may. The account is taken from the signed token, never from the request. Tables have row level security without policies and no rights for the browser |
 | A neighbor guesses a player's id | Every query is bound to the account. Tested |
-| The token of a deleted account (valid up to an hour) | Every call looks the account up first |
+| The token of a deleted account or after signing out (valid up to an hour by itself) | Every call looks up the account and the sign-in first, so both end at once |
+| A stolen sign-in | Supabase can only end sign-ins by age on the Pro plan. So the SQL does it: 90 days after signing in, every call answers "sign in again". The game stays on the device and a new code brings it back. To change it, change `90 days` in `private.family_owner()` |
 | Guessing codes, flooding somebody with mail | The limits of Supabase Auth: per address, per network address and per project |
 | Filling the database | 6 players, 24 with removed ones, 12 MB for a household, 20 new games a day, and no new games above 420 MB in total. Many accounts could still reach that; then nobody can add a new game until it is cleared |
 | A nickname with code in it | Cleaned on the device, checked by the server, always shown as text |
@@ -125,11 +126,13 @@ Nothing here has been applied. Menu names are from the Supabase documentation as
 6. **Authentication > URL Configuration:** Site URL `https://nullableninja.github.io/DOMT/`. No redirect addresses are needed.
 7. **Authentication > Rate Limits:** look at emails per hour. Keep it low at first. It also limits how many families can sign in within an hour.
 8. Leave **off:** anonymous sign-ins, phone, other providers, CAPTCHA (the game does not send a CAPTCHA token, so nobody could sign in).
-9. **SQL editor:** run `cloud/0004-accounts.sql` once, after `0003-comeback.sql`. It stops with a message, and changes nothing, if the role may not delete accounts.
+9. **SQL editor:** run `cloud/0004-accounts.sql` once. It needs `public-schema.sql`, which is live, and not `0002` or `0003`; those may come before, later or never. It stops with a message, and changes nothing, if something it needs is missing.
 10. **The privacy page** from above, and its link on the sign-in page (`start()` in `dist/family-ui.mjs`).
 11. Try it with `ACCOUNTS=true` on the real address with your own email: new address, known address, second device, delete. Then publish with the constant on.
 
-On the Free plan Supabase pauses a project that is not used for a while. Cloud saves and sign-in stop until it is resumed.
+**If Supabase pauses the project** (Free plan, about a week of little use; you get an email before), signing in and saving to the cloud stop. The game goes on, nobody is signed out, and what was played is saved after you press Resume in the dashboard. Save codes stop the same way.
+
+**If the email does not come**, the page points to the spam folder and sends a new code after a minute. After the second one it says that every game is safe on the device and offers to stop.
 
 ## Tests
 
@@ -137,7 +140,7 @@ On the Free plan Supabase pauses a project that is not used for a while. Cloud s
 | --- | --- |
 | `node people-test.mjs`, `node family-test.mjs` | Storage, tokens |
 | `node tools/people-check.cjs dist <older dist>` | Profiles in a browser, with an older version on the same storage |
-| `psql -v ON_ERROR_STOP=1 -d domt_test -f cloud/accounts-test.sql` | The SQL, in a local Postgres |
+| `psql -v ON_ERROR_STOP=1 -d domt_test -f cloud/accounts-test.sql` | The SQL on `public-schema.sql` alone, then `0002` and `0003` on top. `accounts-late-test.sql` is the other order. Each needs a fresh `domt_test` |
 | `node tools/accounts-check.cjs dist` | The whole way in browsers against that Postgres. Mail and tokens are a stand-in, so **a real email has never been sent** |
 
 ## Merging with `claude/first-start`

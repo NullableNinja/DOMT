@@ -7,7 +7,7 @@ const went={offline:'Can’t reach the account right now. Nothing changed. Try a
 const level=n=>n>0?'Level '+Number(n).toLocaleString('en-US'):'New game';
 export function createFamilyPages({family,people,art,modal,toast,leave,joined,ages}){
  const $=id=>document.getElementById(id);
- let passed=false,sum=[6,7],mail='',sent=0,working=false,view='',since=0;
+ let passed=false,sum=[6,7],mail='',sent=0,working=false,view='',since='',mails=0;
  const note=text=>'<p class="fa-note" role="alert">'+(text||'')+'</p>';
  const page=(title,body,name)=>{view=name;modal('<h2>'+title+'</h2>'+body,true,'pp-dialog fa-dialog')};
  const on=name=>view===name&&!!document.querySelector('.fa-dialog');
@@ -22,8 +22,8 @@ export function createFamilyPages({family,people,art,modal,toast,leave,joined,ag
    '<p class="pp-small">We keep your email address, and for each player a face and the game. No password, no ads, no newsletter. You can delete all of it here at any time.</p>'+plain('settings','Back'),'start')
  }
  function pin(text=''){
-  page('Check your email',note(text)+'<p>We sent a code to <b>'+esc(mail)+'</b>. It can take a minute. Look in the spam folder too.</p><label for="faPin">Code</label><input id="faPin" class="fa-pin" inputmode="numeric" autocomplete="one-time-code" maxlength="9" enterkeyhint="done"><button class="primary" data-action="fam-enter">Sign in</button>'+
-   '<button class="secondary" data-action="fam-send">Send a new code</button><button class="text-btn" data-action="fam-other">Use another address</button>','pin');$('faPin').focus()
+  page('Check your email',note(text)+'<p>We sent a code to <b>'+esc(mail)+'</b>. It can take a minute. Look in the spam folder too.</p>'+(mails>1?'<p>Still nothing? Check the address above. Our mail may also be having a bad day. Every game is safe on this device, so you can stop here and try again tomorrow.</p>':'')+'<label for="faPin">Code</label><input id="faPin" class="fa-pin" inputmode="numeric" autocomplete="one-time-code" maxlength="9" enterkeyhint="done"><button class="primary" data-action="fam-enter">Sign in</button>'+
+   '<button class="secondary" data-action="fam-send">Send a new code</button><button class="text-btn" data-action="fam-other">Use another address</button>'+(mails>1?'<button class="text-btn" data-action="close">Stop for now</button>':''),'pin');$('faPin').focus()
  }
  function who(text=''){
   const {here,there}=family.open;
@@ -63,13 +63,14 @@ export function createFamilyPages({family,people,art,modal,toast,leave,joined,ag
   if(Date.now()-sent<60000&&since===mail)return pin('A code is on its way. You can ask for a new one after a minute.');
   await run('Sending a code…',async()=>{
    try{await family.write(mail)}catch(e){if(e.code==='refused')e.say=e.why==='email_address_invalid'||e.why==='validation_failed'?'That address doesn’t work. Check the spelling.':'We can’t send a code to that address right now.';throw e}
-   sent=Date.now();since=mail
+   if(since!==mail)mails=0;
+   mails++;sent=Date.now();since=mail
   },start)&&pin()
  }
  async function enter(){
   const code=cleanPin($('faPin').value);
   if(!code)return pin('The code has six digits.');
-  if(await run('Signing in…',async()=>{try{await family.enter(mail,code)}catch(e){if(e.code==='refused')e.say='That code didn’t work, or it’s too old. Check it, or send a new one.';throw e}},pin)){mail='';if(on('busy'))family.ready?open():who()}
+  if(await run('Signing in…',async()=>{try{await family.enter(mail,code)}catch(e){if(e.code==='refused')e.say='That code didn’t work, or it’s too old. Check it, or send a new one.';throw e}},pin)){mail=since='';mails=0;if(on('busy'))family.ready?open():who()}
  }
  function takeOut(p,sure){
   const name=esc(shown(p));

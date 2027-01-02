@@ -1,5 +1,5 @@
 // The family account in real browsers against a real local Postgres. Only the mail and the tokens are a stand-in.
-// Needs the database that cloud/accounts-test.sql leaves behind (domt_test), and root or the postgres user.
+// Needs the database that cloud/accounts-test.sql or accounts-late-test.sql leaves behind (domt_test), and root or the postgres user.
 // node tools/accounts-check.cjs <dist> [folder for pictures]
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),assert=require('assert'),{execFileSync}=require('child_process'),crypto=require('crypto');
 const D=path.resolve(process.argv[2]||'dist'),SHOTS=process.argv[3],K='unfolded-save-v1',L='unfolded-people-v1',F='unfolded-family-v1',SITE='https://nullableninja.github.io/DOMT/';
@@ -9,8 +9,9 @@ const sql=text=>execFileSync('psql',['-qAtX','-v','ON_ERROR_STOP=1','-d','domt_t
 const q=x=>x==null?'null':typeof x==='number'||typeof x==='boolean'?String(x):"'"+String(typeof x==='object'?JSON.stringify(x):x).replace(/'/g,"''")+"'";
 // Supabase Auth, as far as the game uses it. A refresh token works once.
 const tokens=new Map(),refresh=new Map(),calls=[];let mailed=null,down=false;
-const session=(id,email)=>{const a=crypto.randomUUID(),r=crypto.randomUUID();tokens.set(a,id);refresh.set(r,[id,email]);return {access_token:a,refresh_token:r,expires_in:3600,user:{id,email}}};
-const auth=(name,body)=>{
+const session=(id,email,s=sql(`insert into auth.sessions(user_id) values (${q(id)}) returning id`))=>{const a=crypto.randomUUID(),r=crypto.randomUUID();tokens.set(a,[id,s]);refresh.set(r,[id,email,s]);return {access_token:a,refresh_token:r,expires_in:3600,user:{id,email}}};
+const auth=(name,body,token)=>{
+ if(name==='logout'){sql(`delete from auth.sessions where id=${q(tokens.get(token)?.[1]??null)}`);return [204,null]}
  if(name==='otp'){mailed={email:body.email,code:String(crypto.randomInt(1e5,1e6))};return [200,{}]}
  if(name==='verify'){if(body.email!==mailed?.email||body.token!==mailed.code)return [403,{error_code:'otp_expired'}];mailed=null;
   const id=sql(`select id from auth.users where email=${q(body.email)}`)||crypto.randomUUID();sql(`insert into auth.users values (${q(id)},${q(body.email)}) on conflict do nothing`);return [200,session(id,body.email)]}
@@ -22,10 +23,10 @@ const server=async r=>{
  if(r.request().method()==='OPTIONS')return r.fulfill({status:204,headers:cors});
  calls.push([name,body]);
  const say=(status,x)=>r.fulfill({status,headers:cors,contentType:'application/json',body:x===null?'':typeof x==='string'?x:JSON.stringify(x)});
- if(u.pathname.includes('/auth/'))return say(...auth(name,body));
+ if(u.pathname.includes('/auth/'))return say(...auth(name,body,token));
  if(token&&!tokens.has(token))return say(401,{});
  assert.match(name,/^domt_[a-z_]+$/);
- try{return say(200,sql(`begin;${token?`select set_config('request.jwt.claims',${q({sub:tokens.get(token)})},true) \\g /dev/null\n`:''}set local role ${token?'authenticated':'anon'};\nselect public.${name}(${Object.entries(body).map(([k,v])=>k+'=>'+q(v)).join(',')});\ncommit;`))}catch(e){return say(403,{message:String(e.stderr)})}
+ try{return say(200,sql(`begin;${token?`select set_config('request.jwt.claims',${q({sub:tokens.get(token)[0],session_id:tokens.get(token)[1]})},true) \\g /dev/null\n`:''}set local role ${token?'authenticated':'anon'};\nselect public.${name}(${Object.entries(body).map(([k,v])=>k+'=>'+q(v)).join(',')});\ncommit;`))}catch(e){return say(403,{message:String(e.stderr)})}
 };
 const saveAt=(n,x={})=>({coins:1240,highest:n,stars:Object.fromEntries(Array.from({length:n-1},(_,i)=>[i+1,2])),streak:2,companions:{0:1,1:2},equipped:1,boosts:{cut:3,cross:3,prism:2},settings:{theme:'dark',music:false,sound:false,motion:false,training:false},mode:'journey',journey:null,trial:null,seen:{},...x});
 (async()=>{
@@ -55,6 +56,8 @@ const saveAt=(n,x={})=>({coins:1240,highest:n,stars:Object.fromEntries(Array.fro
  const mia='aaaaaaaa';await A.evaluate(([L,K,s,mia])=>{localStorage[L]=JSON.stringify({v:1,on:mia,seen:Date.now(),people:[{id:'first',face:0,name:'Dad',at:0},{id:mia,face:13,name:'Mia',at:1}]});localStorage[K+'~'+mia]=JSON.stringify(s)},[L,K,saveAt(12),mia]);await start(A);await clear(A);{await tap(A,'.pp-me');const r=A.waitForEvent('load');await tap(A,'.pp-card[data-id=first]');await r;await A.waitForSelector('.hm-play')}
  await grownup(A);await A.fill('#faMail','nonsense');await tap(A,'[data-action=fam-send]');assert.match(await A.locator('.fa-note').innerText(),/email address/);
  await A.fill('#faMail','a@family.test');await tap(A,'[data-action=fam-send]');await title(A,'Check your email');await A.fill('#faPin','000000');await tap(A,'[data-action=fam-enter]');await A.waitForFunction(()=>/didn’t work/.test(document.querySelector('.fa-note')?.innerText));
+ assert.equal(await A.locator('#modal [data-action=close]').count(),1);await tap(A,'[data-action=fam-send]');assert.match(await A.locator('.fa-note').innerText(),/after a minute/);
+ await A.evaluate(()=>{const real=Date.now;Date.now=()=>real()+61000});await tap(A,'[data-action=fam-send]');await A.waitForSelector('.fa-dialog .text-btn[data-action=close]');assert.match(await A.locator('.fa-dialog').innerText(),/try again tomorrow/);await shot(A,'10-nothing');
  await A.fill('#faPin',mailed.code.slice(0,3)+' '+mailed.code.slice(3));await tap(A,'[data-action=fam-enter]');await title(A,'Who is who?');assert.deepEqual(people(),[],'Nothing goes up before a yes');await shot(A,'4-who');
  await tap(A,'[data-action=fam-arrange]');await title(A,'Family account');await until(()=>people().length===2&&people().every(p=>p.saves>0),'both games saved');
  assert.deepEqual(people().map(p=>[p.name,p.highest]).sort((a,b)=>a[1]-b[1]),[[null,'12'],[null,'45']]);assert(!JSON.stringify(calls).includes('Mia'),'The nickname never left the device');assert(!(await A.evaluate(()=>JSON.stringify(localStorage))).includes('a@family.test'),'The address is not kept in full');await shot(A,'5-account');
@@ -85,7 +88,8 @@ const saveAt=(n,x={})=>({coins:1240,highest:n,stars:Object.fromEntries(Array.fro
  tokens.clear();await start(A);await A.waitForTimeout(900);assert.equal(calls.filter(c=>c[0]==='token').length,before+2);assert((await disk(A,F)).refresh);
  tokens.clear();refresh.clear();await start(A);await until(async()=>!(await disk(A,F)).refresh,'signed out');assert.equal((await disk(A,a45.k)).highest,47);
  await clear(A);await tap(A,'[data-action=settings]');assert.match(await A.locator('[data-action=fam]').innerText(),/Sign in again/);await tap(A,'#modal .close');
- await signIn(A,'a@family.test');await title(A,'Family account');assert.equal((await disk(A,L)).people.length,2);say('tokens: renewed once, retried once, and a dead one costs no game');
+ await signIn(A,'a@family.test');await title(A,'Family account');assert.equal((await disk(A,L)).people.length,2);{const n=+sql("select count(*) from auth.sessions s join auth.users u on u.id=s.user_id where u.email='a@family.test'");await tap(A,'[data-action=fam-bye]');await title(A,'Signed out');assert.equal(+sql("select count(*) from auth.sessions s join auth.users u on u.id=s.user_id where u.email='a@family.test'"),n-1);await tap(A,'#modal .primary');await signIn(A,'a@family.test');await title(A,'Family account')}
+ say('tokens: renewed once, retried once, and a dead one costs no game');
 
  // Taking somebody out leaves the game where it is, and putting back joins it again.
  const row=await A.evaluate(()=>[...document.querySelectorAll('[data-action=fam-out]')].find(b=>/Mia/.test(b.getAttribute('aria-label'))).dataset.id);
