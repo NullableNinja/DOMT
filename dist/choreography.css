@@ -35,7 +35,8 @@
   text-shadow:0 2px 0 #801b27,1px 0 2px #5b1923,-1px -1px 2px #5b1923;
 }
 .board-shell .board-overlay {z-index:13}
-.board-shell.combo-board .combo-text {
+/* The banner keeps its place at the top after the board has calmed down. */
+.board-shell .combo-text.pw-banner {
   align-self:start;
   margin-top:7%;
   padding:.28em 1.1em .34em;
@@ -45,7 +46,7 @@
   text-shadow:0 2px 1px #661620;
   clip-path:polygon(0 3%,49% 0,100% 3%,94% 48%,100% 98%,51% 95%,0 100%,6% 50%);
 }
-.board-shell.combo-board .combo-text::after {
+.board-shell .combo-text.pw-banner::after {
   content:"";
   position:absolute;
   inset:4px 9%;

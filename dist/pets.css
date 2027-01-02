@@ -61,7 +61,19 @@ html[data-theme=light] #app .fg-chip{background:#fff6e2;color:#2e1d2f;box-shadow
 .pz-card em .fg{margin-right:4px}.pz-card .pz-price{font:800 20px/1 var(--title-font)}
 .pz-free{display:grid;gap:5px;width:100%;margin-top:3px;padding:9px 6px 0;border-top:2px solid var(--sheet2);font-size:14px;font-weight:700;line-height:1.2;text-wrap:balance}.pz-free strong{display:block;color:var(--dye)}
 .navigation button.fresh::after{content:"";position:absolute;top:8px;left:calc(50% + 13px);width:13px;height:13px;border:2px solid #fff6e2;border-radius:50%;background:#d8343c}
-.pz-card.ready em{color:#a3262c}
+/* ---- Moving in: who is at the door, or who comes tomorrow, and the faces that change it ---- */
+#app .pz-door{display:grid;gap:12px;padding:14px}#app .pz-door.here{box-shadow:0 0 0 4px var(--sun),0 6px 0 4px var(--sund),0 14px 20px #0e071350}
+#app .pz-guest{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:14px;width:100%;padding:0;background:none;color:var(--dye);text-align:left}
+#app .pz-guest .pz-round{width:88px}#app .pz-guest b{display:block;font:800 23px/1.08 var(--title-font);text-wrap:balance}#app .pz-guest small{display:block;margin-top:5px;font-size:15px;font-weight:700;line-height:1.2;color:var(--dye2)}
+#app .pz-door .tb-go{margin:0}#app .pz-door h3{margin:4px 0 -10px;font:800 18px/1.1 var(--title-font);color:var(--dye)}#app .pz-door .tb-small{margin:0;text-align:center;text-wrap:balance}
+#app .pz-door .pz-row{margin-inline:-14px;padding-inline:18px;scroll-padding:18px}#app .pz-row.pz-queue button{width:84px;height:88px;align-content:center;gap:4px;padding:4px}#app .pz-queue .pet{width:54px;height:54px;margin:0}
+/* Narrow phones: smaller faces, so the next one is half in sight and the row reads as a row. */
+@media(max-width:350px){#app .pz-row.pz-queue button{width:74px}}
+/* Sideways: the note is one line, and its button is on the screen. */
+@media(min-width:700px){#app .pz>.pz-fold{width:min(100%,640px)}#app .pz-door.here{grid-template-columns:minmax(0,1fr) auto;gap:10px 16px}#app .pz-door.here>*{grid-column:1/-1}#app .pz-door.here>.pz-guest{grid-column:1}#app .pz-door.here>.tb-go{grid-column:2;align-self:center;width:auto;padding-inline:26px}}
+.pz-queue small{max-width:76px;white-space:normal;text-align:center}
+#app .pz-soon{margin:0;text-align:center;font:800 22px/1.1 var(--title-font);color:var(--dye)}
+#app .pz-after-in{margin:-6px 0 0;text-align:center;font-weight:800;color:var(--on2)}
 /* A row for each dearer price, shut until somebody is curious. */
 #app .pz-fold{display:grid;grid-template-columns:auto minmax(0,1fr) 20px;align-items:center;gap:12px;width:100%;min-height:76px;padding:10px 16px 8px 12px;border:0;border-radius:10px;background:var(--sheet);color:var(--dye);box-shadow:0 4px 0 var(--edge);text-align:left}
 #app .pz-fold:active{transform:translateY(3px);box-shadow:0 1px 0 var(--edge)}.pz-faces{display:flex}#app .pz-faces .pet{width:46px;height:46px;margin:0 -7px}
@@ -137,6 +149,7 @@ html[data-theme=light] #app .fg-chip{background:#fff6e2;color:#2e1d2f;box-shadow
 @media(max-height:500px){.pz-stage{padding-top:44px}#app .pz-big{width:150px}.pz-stage::after{height:44px;left:30%;right:30%}}
 @media(max-width:350px){.pz-cards{gap:10px}.pz-card b{font-size:20px}#app .fg-chip{padding-inline:8px 11px;font-size:18px}}
 @media(prefers-reduced-motion:no-preference){
+ .pz-hello .pz-big{animation:pz-enter .7s cubic-bezier(.2,1.3,.5,1) backwards}
  html:not(.still) .board-shell>.pz-walk{animation:pz-lap 52s linear infinite}
  html:not(.still) body:not(.still) .pz-walk .pet.on>i{animation:pz-step .42s steps(2,jump-none) infinite alternate}
  html:not(.still) body:not(.still) .pz-stamp i{animation:pz-thud .22s 1.45s cubic-bezier(.3,1.6,.5,1) both}
@@ -161,6 +174,7 @@ html[data-theme=light] #app .fg-chip{background:#fff6e2;color:#2e1d2f;box-shadow
 @keyframes pz-breathe{50%{transform:scale(1.018,.982)}}
 @keyframes pz-hop{0%{transform:scale(1.08,.88)}40%{transform:translateY(-9%) scale(.95,1.06)}75%{transform:translateY(0) scale(1.05,.95)}100%{transform:none}}
 @keyframes pz-waddle{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+@keyframes pz-enter{from{transform:translateX(-70vw) rotate(-10deg)}}
 @keyframes pz-pop{from{opacity:0;transform:scale(.6)}}
 @keyframes pz-slip{from{opacity:0;transform:translate(-50%,-70px)}}
 @keyframes pz-tuck{to{opacity:0;transform:translate(-50%,-70px) scale(.8)}}

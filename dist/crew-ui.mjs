@@ -6,10 +6,10 @@ import {skillCells,move} from './engine.mjs';
 import {isOpen} from './schedule.mjs';
 import {gem} from './art.mjs';
 
-export function mateButton(b,{art,active,busy}){
+export function mateButton(b,{art,active}){
  const k=skillOf(b),mate=COMP[b.partner||0],have=Math.min(k.cost,b.charge||0),full=ready(b),used=spent(b);
  const state=used?'used, back next level':full?'ready':have+' of '+k.cost+' pieces';
- return '<button class="dk-mate'+(full?' full':'')+(used?' sk-used':'')+(active?' active':'')+'" data-action="skill" aria-label="'+mate.name+' · '+k.name+' · '+state+' · '+k.text+'" '+(busy?'disabled':'')+'>'+art+
+ return '<button class="dk-mate'+(full?' full':'')+(used?' sk-used':'')+(active?' active':'')+'" data-action="skill" aria-label="'+mate.name+' · '+k.name+' · '+state+' · '+k.text+'">'+art+
   '<span><b>'+(full?k.name+' ready!':k.name)+'</b>'+(used?'<small class="sk-done">Used. Back next level.</small>':'<span class="dk-gauge"><i style="transform:scaleX('+have/k.cost+')"></i></span>')+'</span></button>';
 }
 // Tapping the coworker while the skill is not ready.

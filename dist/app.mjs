@@ -47,6 +47,9 @@ import {repairNote} from './repairs.mjs';
 import {tellWin} from './telling.mjs';
 import {stampsFor,landStamp,keepStamp,clearStamp,closeCall,HOLD} from './last-stamp.mjs';
 import {LIMIT,pace,openTotal,setTotal,closeTotal} from './spare-show.mjs';
+import {fallOf,bossFall} from './boss-fall.mjs';
+import {glumMate} from './glum.mjs';
+import {seatNote,keepSeated} from './desk-note.mjs';
 import {createBookmark,placeMark,placeSays,askCard} from './bookmark.mjs';
 import {dealLadder,dropStep,caughtAt,popStart,keepLongest} from './ladder.mjs';
 import {prepCocoa,keepStart} from './cocoa.mjs';
@@ -86,7 +89,7 @@ import {readSave,exportSave,encodeSave} from './transfer.mjs';
 import {standing,recap,showRecap,closeRecap} from './recap.mjs';
 import {refusal} from './refusal.mjs';
 import {createReact,shakeRow,pickShake} from './react.mjs';
-import {frameBoard,setDrawer,step,place,setCursor,spoken,paintCells,layers,paceTurn,holdFocus,giveFocusBack,BOARD_HELP} from './pieces.mjs';
+import {frameBoard,setDrawer,drawKit,swipeTo,SWIPE,step,place,setCursor,spoken,paintCells,layers,paceTurn,holdFocus,giveFocusBack,BOARD_HELP} from './pieces.mjs';
 import {paperLife} from './paper-life.mjs';
 import {prepBoard} from './progress.mjs';
 import {onDuty,ready,spent,useSkill,chargeUp,skillOf} from './crew.mjs';
@@ -106,14 +109,15 @@ import {showTag,closeTag,tagOpen,tappedTag,bindTags,firstTime,landNote} from './
 import {openPages,readPages,readPage} from './pages.mjs';
 import {playWeek,weekTag,rankMoment,showRank,caseNote,caseCounter,bumpCounter,caseLine,backPage,caseNewsCard} from './caseweek-ui.mjs';
 import {bossArt,hudPose,wasHit,flinch,strike,rage,clearBoss,load as loadBoss} from './boss-art.mjs';
-import {praise,showPraise,popPoints,rollScore,scoreSlip} from './points.mjs';
+import {praise,showPraise,popPoints,sweepPoints,rollScore,scoreSlip} from './points.mjs';
 import {playPowers,playFrame,comboName} from './effects.mjs';
+import {impactPlan,AFTER} from './impact.mjs';
 import {createAudio} from './audio.mjs';
 import {soundPicker,pickSound} from './sound-picker.mjs';
 import {levelTitle,scenarioName,boardName,progressOf,remaining,counted,describeGoals,obstacleGroups,previews,attackText} from './objectives.mjs';
 const $=id=>document.getElementById(id);
 const KEY='unfolded-save-v1';
-const vault=createVault(KEY,'2.8.2');
+const vault=createVault(KEY,'2.8.3');
 const cloudEnabled=document.documentElement.dataset.cloud==='enabled'&&!window.DOMTFiles;
 // The public site has its own save codes and level totals. Copies and previews stay offline.
 const online=!cloudEnabled&&location.hostname===HOME&&!window.DOMTFiles;
@@ -465,9 +469,9 @@ function flyCoins(f,to='tally',spots=f.coinHits,art=coin,quiet=false){
  hits.forEach((src,j)=>{
   const el=document.createElement('span');
   const x=src.x+src.width/2-11,y=src.y+src.height/2-11,dx=dest.x+dest.width/2-x-11,dy=dest.y-y;
-  el.className='coin-flight';el.innerHTML=art;document.body.append(el);
+  el.className='coin-flight';el.innerHTML=art;el.style.opacity=0;document.body.append(el);
   el.style.left=x+'px';el.style.top=y+'px';
-  const flight=el.animate([{transform:'scale(.7)'},{transform:'translate('+dx*.33+'px,'+(dy*.5-22)+'px) scale(1.3) rotateY(180deg)'},{transform:'translate('+dx+'px,'+dy+'px) scale(.72)',opacity:.3}],{duration:440,delay:j*14,easing:'ease-in',fill:'both'});
+  const flight=el.animate([{transform:'scale(.7)',opacity:1},{transform:'translate('+dx*.33+'px,'+(dy*.5-22)+'px) scale(1.3) rotateY(180deg)'},{transform:'translate('+dx+'px,'+dy+'px) scale(.72)',opacity:.3}],{duration:440,delay:(f.hits?.wait(spots[j])||0)+j*14,easing:'ease-in',fill:'forwards'});
   flight.onfinish=flight.oncancel=()=>el.remove()
  })
 }
@@ -479,7 +483,7 @@ function purse(s){
 function fillPurse(f){
  const slow=firstTime($('board'),'coin');
  flyCoins(f,'purse',f.coins,coin,!slow);landNote($('purse'),coinNote(f.purse-(+$('purse')?.querySelector('b').textContent||0)),{slow,kind:'coin'});
- const wait=bossMotion()?430:0,n=f.purse;
+ const wait=bossMotion()?430+(f.hits?.wait(f.coins[0])||0):0,n=f.purse;
  setTimeout(()=>{const el=$('purse');if(!el)return;el.querySelector('b').textContent=n;el.setAttribute('aria-label',n+' coins found');el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump')},wait);
 }
 // Items of the Case of the Week fly to a counter that appears with the first one. A few are enough.
@@ -488,7 +492,7 @@ function fillItems(f){
  const slow=firstTime($('board'),'item');
  el.hidden=false;flyCoins(f,'clues',f.items.slice(0,6),el.querySelector('svg').outerHTML,true);
  if(slow)landNote(el,itemNote(save),{slow,kind:'item'});
- setTimeout(()=>bumpCounter($('clues'),f.itemCount,save),bossMotion()?430:0);
+ setTimeout(()=>bumpCounter($('clues'),f.itemCount,save),bossMotion()?430+(f.hits?.wait(f.items[0])||0):0);
 }
 // Golden Paper has no counter on this screen, so it flies to its own label above the score.
 function keepGold(f,prior,text){
@@ -526,8 +530,10 @@ function enterLevel(){
 }
 function sleep(ms){return new Promise(r=>setTimeout(r,save.settings.motion?ms:Math.min(ms,20)))}
 // Messages wait while a result is on screen. See toasts.mjs.
-const toasts=createToasts({show:msg=>{$('toast').textContent=msg;clearSpot($('toast'));$('toast').classList.add('show')},hide:()=>$('toast').classList.remove('show'),covered:()=>busy||!$('modal').hidden});
-const toast=msg=>toasts.toast(msg);
+// On a board the message lies in the strip under it; anywhere else just above the buttons.
+const seatToast=()=>{const t=$('toast');seatNote(t);if(!t.classList.contains('on-desk'))clearSpot(t)};
+const toasts=createToasts({show:msg=>{$('toast').textContent=msg;seatToast();$('toast').classList.add('show')},hide:()=>$('toast').classList.remove('show'),covered:()=>busy||!$('modal').hidden});
+const toast=msg=>toasts.toast(msg);keepSeated($('toast'));
 // The full boss figure where its art is ready, otherwise the staff portrait.
 const bossName=id=>id===24?'Redline':COMP[id]?.name||'';
 const bossFigure=(id,pose='idle',set='combat')=>bossArt(id,creature(id),{pose,set,name:bossName(id)});
@@ -959,22 +965,22 @@ async function foldMotion(a,b){
  await anim.finished.catch(()=>{});paper.remove();sound('unfold');
 }
 
-const skillButton=b=>restricted()?'':mateButton(b,{art:mateArt(b.partner||0),active:booster==='skill',busy});
+const skillButton=b=>restricted()?'':mateButton(b,{art:mateArt(b.partner||0),active:booster==='skill'});
 function boosterButtons(){
  let daily=restricted(),practice=save.mode==='trial';
  if(state().weekEvent)return '<span class="fair">Same board · No tools</span><button class="secondary small-btn" data-action="goals">Rules</button>';
  if(state().benefitDemo&&state().combinationDemo)return '<button class="secondary small-btn" data-action="eb-back">Leave practice</button>';
- if(state().payday)return '<span class="fair">'+(state().testId?'Practice · Coins stay here':'Coins bank after six moves')+'</span><button class="secondary small-btn" data-action="hint" '+(busy?'disabled':'')+'>Hint</button>';
+ if(state().payday)return '<span class="fair">'+(state().testId?'Practice · Coins stay here':'Coins bank after six moves')+'</span><button class="secondary small-btn" data-action="hint">Hint</button>';
  if(state().testId?.startsWith('staff-'))return skillButton(state());
  if(state().testId?.startsWith('tool-')){
   const k=BOOST.findIndex(o=>'tool-'+o.id===state().testId),b=BOOST[k];
-  return '<button class="boost '+(booster===b.id?'active':'')+'" data-action="boost" data-boost="'+b.id+'" '+(busy?'disabled':'')+'>'+icon(4+k)+'<small>'+b.name+'</small></button>';
+  return '<button class="boost '+(booster===b.id?'active':'')+'" data-action="boost" data-boost="'+b.id+'">'+icon(4+k)+'<small>'+b.name+'</small></button>';
  }
  if(state().testId&&restricted())return '<button class="secondary small-btn" data-action="goals">Review goals</button>'+(state().concept?'<button class="secondary small-btn" data-action="hint">Hint</button>':'');
  if(state().combinationDemo)return '<button class="secondary small-btn" data-action="pairs">Change pair</button><button class="secondary small-btn" data-action="train" data-id="mix">Training</button>';
- if(!daily&&!practice&&state().level<=4)return '<span class="fair">Hold a tile to inspect it</span><button class="boost" data-action="hint" '+(busy?'disabled':'')+'><span class="boosticon">✧</span><small>Hint</small></button>';
- const tools=daily?'<span class="fair">'+(state().lesson?'Training · Follow the marks':'No tools or extra moves')+'</span>':BOOST.map((b,k)=>'<button class="boost '+(booster===b.id?'active':'')+'" data-action="boost" data-boost="'+b.id+'" title="'+b.desc+'" aria-label="'+b.name+', '+(practice?'unlimited in practice':save.boosts[b.id]+' remaining')+'" '+(busy?'disabled':'')+'>'+icon(4+k)+'<span class="count">'+(practice?'∞':save.boosts[b.id])+'</span><small>'+b.name+'</small></button>').join('');
- return tools+'<button class="boost" data-action="hint" title="Find a useful move" '+(busy?'disabled':'')+'><span class="boosticon">✧</span><small>Hint</small></button>'+skillButton(state());
+ if(!daily&&!practice&&state().level<=4)return '<span class="fair">Hold a tile to inspect it</span><button class="boost" data-action="hint"><span class="boosticon">✧</span><small>Hint</small></button>';
+ const tools=daily?'<span class="fair">'+(state().lesson?'Training · Follow the marks':'No tools or extra moves')+'</span>':BOOST.map((b,k)=>'<button class="boost '+(booster===b.id?'active':'')+'" data-action="boost" data-boost="'+b.id+'" title="'+b.desc+'" aria-label="'+b.name+', '+(practice?'unlimited in practice':save.boosts[b.id]+' remaining')+'">'+icon(4+k)+'<span class="count">'+(practice?'∞':save.boosts[b.id])+'</span><small>'+b.name+'</small></button>').join('');
+ return tools+'<button class="boost" data-action="hint" title="Find a useful move"><span class="boosticon">✧</span><small>Hint</small></button>'+skillButton(state());
 }
 function renderPlay(){
  const s=state(),test=save.mode==='trial',day=save.mode==='challenge',replay=save.mode==='replay',chapter=regionNum(s.level);
@@ -994,15 +1000,15 @@ function deskTools(){
  if(s.weekEvent||s.payday||s.combinationDemo||s.testId&&(fair||/^(staff|tool)-/.test(s.testId)))return '<div class="dk-special">'+boosterButtons()+'</div>';
  const id=s.partner||0;
  const mate=fair||early||!has('staff')?'<p class="dk-mate-note">'+creature(id)+'<span>'+(s.lesson?'Follow the marks':fair?'No tools or extra moves':'Hold a tile to inspect it')+'</span></p>':
-  mateButton(s,{art:mateArt(id),active:booster==='skill',busy});
+  mateButton(s,{art:mateArt(id),active:booster==='skill'});
  const row=[];
- if(shuffleControl(s)&&has('shuffle')&&(s.level>2||save.mode!=='journey'))row.push(tool({action:'shuffle',art:ICON.shuffle,name:'Shuffle',count:s.shuffleUsed?0:1,label:s.shuffleUsed?'Shuffle used':'Shuffle once for free',disabled:busy||!canShuffle(s)}));
- if(foldButton(s))row.push(tool({action:'book-fold',art:foldIcon(foldKinds(s)),name:booster==='book'?'Cancel':'Fold',count:s.foldUsed?0:1,label:booster==='book'?'Cancel fold':s.foldUsed?'Fold used':'Fold once for free',active:booster==='book',disabled:busy||s.foldUsed||s.status!=='playing'}));
- if(!fair&&!early&&has('tools'))BOOST.forEach((b,k)=>row.push(tool({action:'boost',attrs:'data-boost="'+b.id+'" title="'+b.desc+'"',art:icon(4+k),name:['Snip','Cross','Confetti'][k],count:practice?'∞':save.boosts[b.id]||'+',label:b.name+', '+(practice?'unlimited in practice':save.boosts[b.id]?save.boosts[b.id]+' remaining':'none left, open the supply shop'),active:booster===b.id,disabled:busy})));
+ if(shuffleControl(s)&&has('shuffle')&&(s.level>2||save.mode!=='journey'))row.push(tool({action:'shuffle',art:ICON.shuffle,name:'Shuffle',count:s.shuffleUsed?0:1,label:s.shuffleUsed?'Shuffle used':'Shuffle once for free',disabled:!canShuffle(s)}));
+ if(foldButton(s))row.push(tool({action:'book-fold',art:foldIcon(foldKinds(s)),name:booster==='book'?'Cancel':'Fold',count:s.foldUsed?0:1,label:booster==='book'?'Cancel fold':s.foldUsed?'Fold used':'Fold once for free',active:booster==='book',disabled:s.foldUsed||s.status!=='playing'}));
+ if(!fair&&!early&&has('tools'))BOOST.forEach((b,k)=>row.push(tool({action:'boost',attrs:'data-boost="'+b.id+'" title="'+b.desc+'"',art:icon(4+k),name:['Snip','Cross','Confetti'][k],count:practice?'∞':save.boosts[b.id]||'+',label:b.name+', '+(practice?'unlimited in practice':save.boosts[b.id]?save.boosts[b.id]+' remaining':'none left, open the supply shop'),active:booster===b.id})));
  const folding=booster==='book'&&!busy&&foldButton(s);if(folding&&foldKinds(s).length>1)row.splice(0,row.length,...foldRow(s,foldKinds(s),foldKind));
  const price=has('tools')?offersMoves(save,s):null;
- const more=price===null?bring.chip(s,busy):'<button class="dk-more" data-action="more-moves" aria-label="'+MOVE_PACK+' more moves for '+price+' coins" '+(busy?'disabled':'')+'><b>+'+MOVE_PACK+'</b><small>'+coin+price+'</small></button>';
- return (folding?foldSay(s,foldKind):'<div class="dk-crew'+(more?' with-more':'')+'">'+mate+more+'<button class="dk-hint" data-action="hint" '+(busy?'disabled':'')+'>Hint</button>'+(row.length?'<button class="dk-hint dk-open" data-action="tool-drawer" data-open="1" '+(busy?'disabled':'')+'>Tools</button>':'')+'</div>')+(row.length?'<div class="dk-tools">'+row.join('')+'<button class="dk-hint dk-shut" data-action="tool-drawer" data-open="0" '+(busy?'disabled':'')+'>Done</button></div>':'');
+ const more=price===null?bring.chip(s):'<button class="dk-more" data-action="more-moves" aria-label="'+MOVE_PACK+' more moves for '+price+' coins"><b>+'+MOVE_PACK+'</b><small>'+coin+price+'</small></button>';
+ return (folding?foldSay(s,foldKind):'<div class="dk-crew'+(more?' with-more':'')+'">'+mate+more+'<button class="dk-hint" data-action="hint">Hint</button>'+(row.length?'<button class="dk-hint dk-open" data-action="tool-drawer" data-open="1">Tools</button>':'')+'</div>')+(row.length?'<div class="dk-tools">'+row.join('')+'<button class="dk-hint dk-shut" data-action="tool-drawer" data-open="0">Done</button></div>':'');
 }
 // Hints walk through several useful moves before coming back to the first.
 const life=paperLife({board:()=>$('board'),quiet:()=>tab==='play'&&!busy&&!down&&!hints.length&&selected===null&&!booster&&$('modal').hidden&&state().status==='playing'});
@@ -1253,7 +1259,7 @@ function startBoard(){
  coach(s);$('board')?.focus({preventScroll:true});
  if(s.practiceFold&&!s.foldUsed)chooseFold(s.practiceFold);
  else if(shown){if(s.boss===null)labelNew(s);return}
- else if(!s.weekEvent&&!s.benefitDemo&&s.boss!==null&&fresh&&!s.lab&&!s.testId)bossScene(s,false);
+ else if(!s.weekEvent&&!s.benefitDemo&&s.boss!==null&&fresh&&!s.lab&&!s.testId)bossScene(s);
  else if(fresh&&save.settings.training!==false&&!s.lesson&&!s.lab)teachNew(s);
 }
 const mayTeach=s=>s&&!s.payday&&save.mode!=='trial'&&s.status==='playing'&&!s.lesson&&!s.lab&&save.settings.training!==false&&$('modal').hidden;
@@ -1288,18 +1294,20 @@ function pointOut(s){
  told(save,s,due.kind);persist();$('announcer').textContent+=' '+info.name+'. '+info.text;
 }
 const bossMotion=()=>save.settings.motion&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-function bossScene(s,win){
+function bossScene(s){
  const boss=bossFor(s);
- buzz(win?[30,35,65]:[80,50,40]);sound(win?'goal':'attack');
+ buzz([80,50,40]);sound('attack');
  if(!bossMotion())return;
- const el=document.createElement('div');el.className='showdown '+(win?'filed':'');
- el.innerHTML='<div>'+bossFigure(boss.sprite,win?'embarrassed':'smug','portrait')+'<section><small>'+(win?'Case closed':boss.title)+'</small><b>'+boss.name+'</b><span>'+(win?boss.defeat:'“'+boss.intro+'”')+'</span></section></div>';
+ const el=document.createElement('div');el.className='showdown';
+ el.innerHTML='<div>'+bossFigure(boss.sprite,'smug','portrait')+'<section><small>'+boss.title+'</small><b>'+boss.name+'</b><span>“'+boss.intro+'”</span></section></div>';
  $('boardShell')?.append(el);
  window.setTimeout(()=>el.remove(),1750);
 }
 
 function renderHUD(s){
  let hud=$('hud');if(!hud)return;
+ // The spare moves are spent. They stay in the save, for the stars.
+ if(s.status==='won'&&s.spare)s={...s,moves:0};
  if(s.weekEvent){
   hud.innerHTML=weekHUD(s);
   rollScore($('score'),s.score,bossMotion());
@@ -1398,9 +1406,9 @@ function renderBoard(s,frame=null){
  setCursor(board,s,oldFocus);
  if(oldFocus!=null)board.children[+oldFocus]?.focus({preventScroll:true});
 }
-function updateBoost(){if($('mobileboost'))$('mobileboost').innerHTML=deskTools()}
+function updateBoost(){drawKit($('mobileboost'),deskTools(),busy)}
 function bindBoard(){let board=$('board');if(!board)return;
- board.addEventListener('pointerdown',e=>{let cell=e.target.closest('.cell');if(e.isPrimary===false||e.button!==0||down||!cell||cell.disabled||busy||state().status!=='playing')return;down={i:Number(cell.dataset.i),x:e.clientX,y:e.clientY,id:e.pointerId};let held=down;
+ board.addEventListener('pointerdown',e=>{let cell=e.target.closest('.cell');if(e.isPrimary===false||e.button!==0||down||!cell||cell.disabled||busy||state().status!=='playing')return;down={i:Number(cell.dataset.i),x:e.clientX,y:e.clientY,id:e.pointerId,tile:cell.offsetWidth};let held=down;
  down.clock=setTimeout(()=>{if(held!==down||busy||!$('modal').hidden||!board.isConnected)return;held.inspect=true;buzz(25);board.children[held.i]?.classList.add('inspecting');inspect(held.i)},450);
  try{board.setPointerCapture(e.pointerId)}catch{};e.preventDefault()});
  board.addEventListener('contextmenu',e=>e.preventDefault());
@@ -1410,10 +1418,19 @@ function bindBoard(){let board=$('board');if(!board)return;
   if(d.inspect)board.children[d.i]?.classList.remove('inspecting')
  }
  board.addEventListener('pointermove',e=>{
-  if(down&&down.id===e.pointerId&&Math.hypot(down.x-e.clientX,down.y-e.clientY)>9){release(down);if(down.inspect)closeTag()}
+  if(!down||down.id!==e.pointerId)return;
+  // A mouse button that came up outside the window ends the gesture too.
+  if(e.pointerType==='mouse'&&!e.buttons){cancel(e);react.letGo();return}
+  const d=down,dx=e.clientX-d.x,dy=e.clientY-d.y;
+  if(Math.hypot(dx,dy)>9){release(d);if(d.inspect)closeTag()}
+  // The swap starts under the finger. The rest of the same gesture does nothing more.
+  const to=booster?null:swipeTo(state().n,d.i,dx,dy,d.tile*SWIPE);if(to===null)return;
+  down=null;react.letGo(150,'ease');if(to>=0&&!busy&&$('modal').hidden)attempt(d.i,to);
  });
- board.addEventListener('pointerup',e=>{if(!down||e.pointerId!==down.id)return;let d=down;down=null;release(d);if(busy||!$('modal').hidden)return;let s=state(),dx=e.clientX-d.x,dy=e.clientY-d.y,threshold=Math.max(12,board.clientWidth/s.n*.27);
- if(Math.max(Math.abs(dx),Math.abs(dy))>threshold&&!booster){let r=Math.floor(d.i/s.n),c=d.i%s.n;if(Math.abs(dx)>Math.abs(dy))c+=dx>0?1:-1;else r+=dy>0?1:-1;if(r>=0&&c>=0&&r<s.n&&c<s.n){attempt(d.i,r*s.n+c);return} }
+ board.addEventListener('pointerup',e=>{if(!down||e.pointerId!==down.id)return;let d=down;down=null;release(d);if(busy||!$('modal').hidden)return;let s=state(),dx=e.clientX-d.x,dy=e.clientY-d.y;
+ // A quick flick can be over before it reached the full distance.
+ const to=booster?null:swipeTo(s.n,d.i,dx,dy,d.tile*.27,false);
+ if(to!==null){if(to>=0)attempt(d.i,to);return}
  if(d.inspect||tappedTag())return;
  if(booster==='book'){const to=foldSwipe(s,foldKind,d.i,dx,dy,board.children[d.i].offsetWidth);if(to!==null){if(to>=0)attempt(d.i,to,'book');return}}
  tap(d.i);e.preventDefault()});
@@ -1460,7 +1477,7 @@ function tap(i){if(busy||state().status!=='playing')return;if(booster==='look'){
  if(s.tiles[i]?.cargo){toast('Clear spaces below the parcel to deliver it.');return}
  sound('ui');
  selected=selected===i?null:i;hints=[];renderBoard(s);coach(s)}
-function comboText(label){if(!bossMotion()){toast(label);return}let overlay=$('overlay');if(overlay)overlay.innerHTML='<span class="combo-text">'+label+'</span>'}
+function comboText(label,pair=''){if(!bossMotion()){toast(label);return}let overlay=$('overlay');if(overlay)overlay.innerHTML='<span class="combo-text'+pair+'">'+label+'</span>'}
 function combo(chain){if(chain>=3&&bossMotion()){let board=$('boardShell');board?.classList.remove('cascade-board');requestAnimationFrame(()=>board?.classList.add('cascade-board'));setTimeout(()=>board?.classList.remove('cascade-board'),600)}}
 async function animateSwap(a,b){let cells=[...$('board').querySelectorAll('.cell')],x=cells[a],y=cells[b];if(!x||!y)return;let r1=x.getBoundingClientRect(),r2=y.getBoundingClientRect();let p=x.querySelector('.piece'),q=y.querySelector('.piece');if(p)p.style.transform='translate('+(r2.x-r1.x)+'px,'+(r2.y-r1.y)+'px)';if(q)q.style.transform='translate('+(r1.x-r2.x)+'px,'+(r1.y-r2.y)+'px)';x.classList.add('travels','leads');y.classList.add('travels');await sleep(145)}
 function chooseSkill(){
@@ -1501,7 +1518,7 @@ async function attempt(a,b,tool=null){
  if(tool&&restricted())return;
  if(skill){if(!ready(s))return;tool=gift.tool}
  if(tool&&!skill&&!trial&&save.boosts[tool]<=0){openShop();return}
- clearTimeout(idleTimer);hints=[];selected=null;busy=true;clearLabel($('boardShell'));closeTag();
+ clearTimeout(idleTimer);hints=[];selected=null;busy=true;clearLabel($('boardShell'));closeTag();sweepPoints($('boardShell'),$('overlay'));
  const res=move(s,a,b,{booster:tool,book});
  if(!res.valid){
   const why=!s.lesson&&!tool&&!book&&s.shift!=='perfect'?refusal(s,a,b):null;
@@ -1515,10 +1532,10 @@ async function attempt(a,b,tool=null){
   if(why){toast(why.text);return}
   toast(s.lesson?'Follow the marks. No move spent.':s.shift==='perfect'?'Tap a power or swipe two together.':tool?'Choose an element to target.':'That swap needs to create a match.');return
  }
- updateBoost();misses=0;bring.gone();
  if(book)booster=null;
- if(tool||book)setDrawer($('mobileboost'),false);
  if(tool){if(!trial&&!skill)save.boosts[tool]--;booster=null}
+ updateBoost();misses=0;bring.gone();
+ if(tool||book)setDrawer($('mobileboost'),false);
  const next=res.state;notedFold(save,s,next,book);
  delete next.demoMove;
  if(s.weekEvent){afterWeekMove(s,next,res.frames,a,b);trackWeek(save,next)}
@@ -1562,26 +1579,29 @@ async function attempt(a,b,tool=null){
  // closed mid-animation must never lose both the run and the earned prize.
  const weekFiled=next.weekEvent&&next.status!=='playing'&&fileWeek(save,next);
  persist();
- let before=s;const endPace=paceTurn(),stamps=stampsFor(s,res.frames,next);
+ let before=s;const endPace=paceTurn(),stamps=[...stampsFor(s,res.frames,next),...fallOf(s,res.frames,next)];
  try{
   for(let frame of res.frames){
    let prior=before;before=frame.state;const done=stamps.find(x=>res.frames[x.frame]===frame);
-   const show=()=>playFrame(frame,$('board'),$('boardShell'),gem,bossMotion(),prior);
+   let hits=null;const show=()=>playFrame(frame,$('board'),$('boardShell'),gem,bossMotion(),prior,hits);
    if(frame.kind==='book'){if(book==='book')await foldMotion(a,b);else{sound('turn');await playFold(book,frame,$('board'),$('boardShell'),gem,bossMotion());sound('unfold')}renderBoard(frame.state);continue}
    if(frame.kind==='skill'){comboText(frame.skill==='pause'?'Clock stopped!':'Two for you!');sound('goal');buzz([14,30,20]);renderBoard(frame.state,frame);renderHUD(frame.state);await sleep(bossMotion()?560:60);continue}
    if(frame.kind==='swap'){sound('swap');await animateSwap(a,b);renderBoard(frame.state);continue}
    if(frame.kind==='clear'){
     if(frame.encore){if(trial||isOpen(save,'streak'))comboText('Super Confetti!');sound('unfold');await sleep(240)}
     if(frame.powerFX?.length){
-     if(frame.powerFX.some(e=>e.combined)){comboText(comboName(frame.powerFX));pal('power');$('boardShell')?.classList.add('combo-board')}
-     buzz(frame.powerFX.some(p=>p.combined)?[35,25,70]:30);music.powers(frame.powerFX,bossMotion());react.blast(frame,prior);await playPowers(frame.powerFX,$('board'),$('boardShell'),gem,bossMotion());$('boardShell')?.classList.remove('combo-board')
+     if(frame.powerFX.some(e=>e.combined)){comboText(comboName(frame.powerFX),' pw-banner');pal('power');$('boardShell')?.classList.add('combo-board')}
+     buzz(frame.powerFX.some(p=>p.combined)?[35,25,70]:30);const plan=impactPlan(frame,prior.n);music.powers(frame.powerFX,bossMotion(),plan);react.blast(frame,prior,plan);
+     // Back at the first hit. Each piece bursts at its own, and the board falls after the last.
+     sweepPoints($('boardShell'));hits=frame.hits=await playPowers(frame.powerFX,$('board'),$('boardShell'),gem,bossMotion(),plan);
     }
     if(frame.coinValue)flyCoins(frame);
     if(frame.purse)fillPurse(frame);if(frame.itemCount)fillItems(frame);if(frame.gilded&&benefitNote&&keepGold(frame,prior,benefitNote))goldSaid=true;
     show();if(frame.indices.length)sound('match',frame.chain);
     if(frame.removedObstacles?.length)sound('break');if(frame.chain>1&&!frame.encore){music.intensify(frame.chain);combo(frame.chain);if(frame.chain>2)pal('chain',frame.chain)}react.wave(frame);
+    if(hits)await sleep(hits.wait());
     popPoints(frame,prior,$('boardShell'),bossMotion());
-    await sleep(200);renderHUD(frame.state);renderBoard(frame.state,frame);if(done)await goalDone(done);showTerrainEvents(frame.events);
+    await sleep(hits?AFTER:200);$('boardShell')?.classList.remove('combo-board');renderHUD(frame.state);renderBoard(frame.state,frame);if(done)await goalDone(done);showTerrainEvents(frame.events);
     if(wasHit(prior,frame.state))flinch(frame.state,bossMotion());
     if(frame.events?.some(e=>e.type==='unfold'))await sleep(480);continue
    }
@@ -1612,8 +1632,9 @@ async function attempt(a,b,tool=null){
   if(show)try{await playSpare(show,before)}catch(e){console.error(e)}
   renderHUD(show?show.state:next);renderBoard(show?show.state:next);announceGoals(s,next,res.frames,stamps.length>0);
   if(next.status!=='playing')toasts.hold();
+  else if(next.moves<=5)loadBoss(next.partner||0,'portrait');
   if(benefitNote&&!goldSaid){toast(benefitNote);if(benefitNote.startsWith('Golden')){sound('goal');buzz([14,32,20])}}
-  if(next.status!=='playing'){if(!next.weekEvent&&!next.benefitDemo&&next.status==='won'&&next.boss!==null&&!next.lab&&!next.testId&&save.mode!=='journey'){bossScene(next,true);await sleep(1580)}syncMusic();await sleep(280);busy=false;finalize(weekFiled)}
+  if(next.status!=='playing'){syncMusic();await sleep(280);busy=false;finalize(weekFiled)}
   else{
    busy=false;updateBoost();coach(next);tellGoals();react.rest(next,longest);
    if(cheer&&bossMotion())setTimeout(()=>{if(!busy&&tab==='play'&&state()===next&&$('modal').hidden)teachNew(next)},1250);else teachNew(next);
@@ -1642,10 +1663,16 @@ async function animateCurrent(path=[]){
 }
 // A goal is finished: it lights up, and the winning one is stamped while everything waits.
 async function goalDone(done){
+ if(done.boss!==undefined)return bossDown(done.boss,done);
  const on=bossMotion();landStamp($('hud'),done,on);react.stamp(done.last);
  if(!done.last){sound('goal');buzz(20);return}
  sound('done');buzz([20,30,45]);
  if(on){const shell=$('boardShell');shell?.classList.add('ls-thump');await sleep(HOLD);shell?.classList.remove('ls-thump')}
+}
+// The last hit on a boss. See boss-fall.mjs.
+function bossDown(k,done){
+ const id=BOSSES[k].sprite,on=bossMotion();
+ return bossFall({id,shell:$('boardShell'),motion:on,figure:pose=>bossFigure(id,pose),hit(){sound('done');buzz([35,30,70]);react.fell()},after(){if($('hud')?.querySelector('.boss-hud'))landStamp($('hud'),done,on)}});
 }
 // The board is already won. Spare moves land as powers and go off on their own.
 async function playSpare(show,before){
@@ -1667,11 +1694,15 @@ async function playSpare(show,before){
     popPoints({indices:[frame.i],state:frame.state},prior,shell);setTotal(total,frame.state.score-from);sound('match',1+k++);
     await wait(beat.gift);
    }else if(frame.kind==='clear'){
-    wave++;
-    if(frame.powerFX?.length){buzz(30);music.powers(frame.powerFX,on);playPowers(frame.powerFX,board,shell,gem,on);await wait(beat.blast(wave))}
+    wave++;let rest=beat.clear(wave);
+    if(frame.powerFX?.length){
+     // The same share of the show as ever: it waits for the first hit, then the rest burst on time.
+     const share=beat.blast(wave)+beat.clear(wave),plan=impactPlan(frame,prior.n,share*.75);
+     buzz(30);music.powers(frame.powerFX,on,plan);frame.hits=plan;playPowers(frame.powerFX,board,shell,gem,on,plan);rest=share-plan.first;await wait(plan.first)
+    }
     if(skip)break;
-    if(frame.purse)fillPurse(frame);if(frame.itemCount)fillItems(frame);playFrame(frame,board,shell,gem,on,prior);popPoints(frame,prior,shell);setTotal(total,frame.state.score-from);sound('match',frame.chain);
-    await wait(beat.clear(wave));renderHUD(frame.state);renderBoard(frame.state,frame);
+    if(frame.purse)fillPurse(frame);if(frame.itemCount)fillItems(frame);playFrame(frame,board,shell,gem,on,prior,frame.hits);popPoints(frame,prior,shell);setTotal(total,frame.state.score-from);sound('match',frame.chain);
+    await wait(rest);renderHUD(frame.state);renderBoard(frame.state,frame);
    }else{renderBoard(frame.state,frame);renderHUD(frame.state);await wait(beat.fall(Math.max(0,wave)))}
    prior=frame.state;
   }
@@ -1766,7 +1797,7 @@ function showResult(){
  const map=day?{action:'map',label:'Home'}:trial||replay?{action:'resume',label:'Journey'}:{action:'map',label:'Map'};
  if(!win){
   const taunt=s.boss==null?null:lossTalk(s);
-  modal(lossSheet({title:'Out of moves'+(campaign||replay?toughStamp(s.level,true):''),left:describeGoals(s).filter(g=>remaining(g)>0).map(g=>({art:goalArt(s,g),n:remaining(g),label:g.kind==='boss'?'HP':counted(g.label,remaining(g))})),mate:sceneOf(s)?bossFigure(24,'smug','portrait'):taunt?bossFigure(bossFor(s).sprite,taunt.mood,'portrait'):mate,
+  modal(lossSheet({title:'Out of moves'+(campaign||replay?toughStamp(s.level,true):''),left:describeGoals(s).filter(g=>remaining(g)>0).map(g=>({art:goalArt(s,g),n:remaining(g),label:g.kind==='boss'?'HP':counted(g.label,remaining(g))})),mate:sceneOf(s)?bossFigure(24,'smug','portrait'):taunt?bossFigure(bossFor(s).sprite,taunt.mood,'portrait'):glumMate(s.partner||0,creature,{dress:draw=>dressedPip(save,draw),name:bossName(s.partner||0)}),
    line:lossWords(save,s,sceneOf(s)?.lose||taunt?.line),streak:streakNote(save,s),notes:caseLine(save,s,'short'),offers:lossHelp(save,s)+(trial||day?'':bring.row(s)),aid:save.mode==='journey'?assistance(save,s):'',more:day||!trial&&price===null?null:{label:'Keep going: +5 moves · '+(trial?'Free':price+' coins'),disabled:!trial&&save.coins<price},map}),false,'dk-dialog sheet');
   return;
  }
@@ -2145,7 +2176,7 @@ document.addEventListener('click',e=>{let b=e.target.closest('[data-action]');if
   case 'pass-leave':save.mode='journey';persist();homeNews();break;
   case 'pass-start':save.mode='journey';playLevel(save.highest);break;
   case 'result':finalize();break;
-  case 'pets':case 'pet':case 'pet-gems':case 'pet-tap':case 'pet-look':case 'pet-part':case 'pet-ask':case 'pet-no':case 'pet-get':case 'pet-on':case 'pet-off':case 'pet-hi':case 'pet-fold':case 'pet-story':
+  case 'pets':case 'pet':case 'pet-gems':case 'pet-tap':case 'pet-look':case 'pet-part':case 'pet-ask':case 'pet-no':case 'pet-get':case 'pet-in':case 'pet-next':case 'pet-on':case 'pet-off':case 'pet-hi':case 'pet-fold':case 'pet-story':
    petAction(a,b,{save,root:$('main'),navigate,render,persist,modal,toast,sound,buzz,moving:bossMotion()});break;
   case 'coworker':if(COMP[+b.dataset.id])modal(staffCard(save,+b.dataset.id,creature,BOOST),true,'dk-dialog staff-dialog');break;
   case 'equip':{let i=+b.dataset.id;if(save.companions[i]){save.equipped=i;persist();closeModal();navigate('companions');toast(COMP[i].name+' starts on your next new level.')}break}

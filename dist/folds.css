@@ -84,7 +84,7 @@
 .fo-say>span{flex:none;width:52px;height:52px}
 .fo-say p{margin:0;font:700 15px/1.25 var(--copy-font);color:var(--on)}
 .fo-say b{display:block;font:800 18px/1.15 var(--title-font)}
-.dk .dk-tool[aria-disabled=true] .fo-icon{opacity:.35}
+.dk .dk-tool[aria-disabled=true]:not([data-busy]) .fo-icon{opacity:.35}
 .dk .dk-tool[data-action=pick-fold]{font-size:12px}
 .fo-x{font:900 30px/28px var(--title-font);height:30px}
 .dk-tools:has([data-action=pick-fold]){gap:6px}.dk-tools:has([data-action=pick-fold]) .dk-shut{display:none}
