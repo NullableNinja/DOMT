@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {makeLevel,legalMoves,extendBoard} from './dist/engine.mjs';
 import {onDuty} from './dist/crew.mjs';
 import {createRecorder,KEY,RECENT,KEPT,records} from './dist/recorder.mjs';
+import {rushBoard,rushStage} from './dist/rush.mjs';
 import {act,replay} from './dist/replay.mjs';
 const disk=(max=Infinity)=>{const m=new Map();return {m,getItem:k=>m.get(k)??null,setItem(k,v){if(v.length>max)throw Error('full');m.set(k,v)},removeItem:k=>m.delete(k)}};
 const copy=x=>JSON.parse(JSON.stringify(x));
@@ -70,5 +71,6 @@ for(const text of old){
 }
 // What is not written down.
 const b=makeLevel(5);for(const o of [{lesson:'row'},{testId:'x'},{lab:true},{fromGame:true},{shift:'rush'}])assert.equal(records('journey',{...b,...o}),false);
+{const n=Array.from({length:99},(_,i)=>i+1).find(rushStage);for(const clock of [true,false])assert.equal(records('bonus',rushBoard(n,{clock})),false)}
 assert.equal(records('trial',b),false);assert.ok(records('trial',{...b,pass:'#file/c/5/1/0'}));
 {const r=make(disk()),t=performance.now();play(r,300);assert.ok(r.list().length===1);console.log('Recorder fine.',r.list()[0].text.length,'letters,',Math.round(performance.now()-t)+' ms for a whole game with its play.')}

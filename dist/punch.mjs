@@ -28,11 +28,12 @@ export function punchClock(s,{date=new Date()}={}){
   clockArt(date)+'<span class="pc-slip" aria-hidden="true">'+(v.stamped?'<b>'+days(n)+'</b>':'<b>Punch in</b>')+''+goalTicks(s,day)+'<i class="pc-ink">✓</i></span></button>';
 }
 // Ka-chunk, once for each new stamp, when the clock is really on screen.
-export function playClock(root,s,{sound,buzz,motion}){
+// paid(from, n): the coins of the stamp set off from the clock.
+export function playClock(root,s,{sound,buzz,motion,paid=()=>{}}){
  const clock=root.querySelector('.pc');if(!clock||!freshStamp('clock'))return false;
  const say=document.createElement('span');say.className='pc-say';say.setAttribute('role','status');say.textContent=pipSays(s);
  const coins=cardView(s).prizes[cardView(s).list.length-1].coins,pay=document.createElement('span');pay.className='pc-pay';pay.setAttribute('aria-hidden','true');pay.textContent=coins?'+'+coins:'';
- const land=()=>{if(!clock.isConnected)return;sound('warning');buzz([26]);clock.after(say);if(coins&&motion){clock.after(pay);setTimeout(()=>pay.remove(),1500)}setTimeout(()=>{say.remove();clock.classList.remove('punching')},6000)};
+ const land=()=>{if(!clock.isConnected)return;sound('warning');buzz([26]);clock.after(say);if(coins&&motion){paid(clock,coins);clock.after(pay);setTimeout(()=>pay.remove(),1500)}setTimeout(()=>{say.remove();clock.classList.remove('punching')},6000)};
  if(motion){clock.classList.add('punching');setTimeout(land,520)}else land();
  return true;
 }

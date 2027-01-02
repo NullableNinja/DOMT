@@ -1,0 +1,73 @@
+/* Sticks and string. See sticks.mjs and docs/paper-theater.md. */
+.sg-pup{position:absolute;width:var(--sg);height:var(--sg);pointer-events:none}
+.sg-tilt{position:absolute;inset:0;transform-origin:50% calc(100% + var(--sg-foot,70px) - 14px)}
+.sg-front,.sg-back{position:absolute;inset:0}.sg-back{opacity:0}
+/* A white paper edge, then the same dark line as every figure. */
+.sg-front{filter:drop-shadow(2.5px 0 0 #fffaf0) drop-shadow(-2.5px 0 0 #fffaf0) drop-shadow(0 2.5px 0 #fffaf0) drop-shadow(0 -2.5px 0 #fffaf0) var(--ink-figure)}
+#modal .sg-pup :is(.sg-front,.sg-back)>*,.sg-pup :is(.sg-front,.sg-back)>*{position:absolute;inset:0;width:100%;height:100%;max-width:none;margin:0;animation:none!important}
+.sg-pup *,.sg-pup *::before,.sg-pup *::after{animation:none!important}
+/* On the picture sheet some coworkers reach over the edge of their cell, and a bit of the next one reaches in. A cut-out
+   shows all of its own figure and nothing else: a wider window (8% on both sides), trimmed to the true outline. */
+.sg-pup .creature.staff-sprite:not(.redline)[data-sprite]::before,.sg-pup .creature.staff-sprite:not(.redline)[data-sprite]::after{inset:0 -8%;background-size:344.83% var(--rows);background-position:calc((var(--cx)*3 - 8%)/2.84) var(--cy);clip-path:inset(0 var(--sg-r,7.5%) 32% var(--sg-l,7.5%))}
+.sg-pup .creature.staff-sprite:not(.redline)[data-sprite]::after{clip-path:inset(67.5% var(--sg-r,7.5%) 0 var(--sg-l,7.5%))}
+.sg-pup [data-sprite="1"]{--sg-r:5.8%}.sg-pup [data-sprite="2"]{--sg-l:13%;--sg-r:14%}.sg-pup [data-sprite="5"]{--sg-r:12.5%}.sg-pup [data-sprite="6"]{--sg-l:5%}.sg-pup [data-sprite="9"]{--sg-r:19.5%}.sg-pup [data-sprite="10"]{--sg-l:1%}.sg-pup [data-sprite="12"]{--sg-r:6.6%}.sg-pup [data-sprite="13"]{--sg-l:11.5%;--sg-r:11.5%}.sg-pup [data-sprite="14"]{--sg-l:5.5%}
+/* The back: the same outline in bare cardboard. */
+.sg-back{filter:var(--ink-figure)}.sg-back>:not(.sg-mark){filter:brightness(0) invert(.68) sepia(.62) saturate(1.5)}
+.sg-back>.sg-mark{z-index:3}
+.sg-stick{position:absolute;left:50%;top:86%;bottom:calc(-1*var(--sg-foot,70px) - 40px);width:18px;margin-left:-9px;border-radius:5px 5px 2px 2px;box-shadow:0 0 0 1.5px #1d1220;
+ background:linear-gradient(#f58fa0,#f58fa0) 0 0/100% 13px no-repeat,repeating-linear-gradient(#dfe3e6 0 2.5px,#8f99a1 2.5px 4px) 0 13px/100% 14px no-repeat,linear-gradient(90deg,#ffdf70 0 32%,#f6b92c 32% 68%,#cf8815 68%)}
+.sg-stick.wood{width:16px;margin-left:-8px;border-radius:9px;background:linear-gradient(90deg,#f0d3a0 0 62%,#d3ab6d)}
+
+/* ---- Over the edge of a result ---- */
+#modal .dialog:has(>.sg-stage){position:relative}
+.sg-stage{position:absolute;height:0;pointer-events:none}.sg-stage[hidden]{display:none}
+.sg-stage+.dk-end{z-index:1}
+.sg-stage.win>.sg-pup{left:calc(50% - var(--sg)/2);bottom:var(--sg-foot)}
+.sg-twine{position:absolute;left:0;bottom:0}.sg-twine svg{display:block;overflow:visible}
+#modal .sg-say{position:absolute;left:calc(50% + var(--sg)*.5 + 2px);right:12px;bottom:108px;width:fit-content;max-width:190px;padding:9px 12px 7px;border-radius:5px;background:#fff6e2;color:#2e1d2f;box-shadow:0 3px 0 #cdb787,0 0 0 1.5px #1d1220,0 3px 0 1.5px #1d1220;font:800 18px/1.08 var(--title-font);text-align:center;text-wrap:balance;transform:rotate(3deg);transform-origin:0 100%}
+.sg-say::before{content:"";position:absolute;left:-10px;bottom:9px;width:12px;height:16px;background:#fff6e2;clip-path:polygon(0 80%,100% 0,100% 100%)}
+/* The stars hang on the twine. */
+.sg-on .dk-star,.sg-on .dk-star:is(.s2,.s3){transform:none;translate:0 4px}
+@media(min-height:521px),(max-aspect-ratio:1/1){.sg-on .dk-star{width:80px;height:80px}.sg-on .dk-star.s2{width:98px;height:98px}}
+/* What lies behind shines through the shade of a dialog. Here it would spoil the twine. */
+.sg-dark{position:absolute;inset:calc(-1*var(--sg-room)) -400px -30px;background:#1a1120b8}
+.sg-line{position:absolute;left:50%;bottom:91%;width:3px;margin-left:-1.5px;border-radius:2px;background:repeating-linear-gradient(#e9d3a4 0 4px,#d7434c 4px 6px);box-shadow:0 0 0 1.2px #1d1220}
+.dk-end:not(.sg-on) .sg-line{display:none}
+/* One and the same coworker stands in one place only. */
+#modal .sg-on.sg-own .dk-said>:is(.creature,.sb-pip){display:none}
+@media(min-height:741px) and (max-aspect-ratio:1/1){#modal .sg-on.sg-own:not(.co-tight) .dk-said.pictured{row-gap:9px}#modal .sg-on.sg-own:not(.co-tight) .dk-said.pictured>p{grid-column:1/-1}}
+@media(max-width:350px){#modal .sg-say{font-size:15px;padding:7px 8px 5px;right:10px}}
+
+.sg-stage.loss>.sg-pup{right:max(16px,7%);bottom:max(-22px,calc((var(--sg-foot) - 22px)*1.6))}
+@media(max-height:520px) and (min-aspect-ratio:1/1){#modal .sg-say{max-width:240px}.sg-on .dk-star,.sg-on .dk-star:is(.s2,.s3){translate:0 -6px}.sg-stick{width:13px;margin-left:-6.5px}}
+
+/* ---- The goals of a level on two strings ---- */
+.dk>.dk-call.sg-call{display:block;animation:none}
+.sg-rail{position:absolute;right:auto;bottom:0;width:100%;display:flex;justify-content:center;align-items:flex-start;clip-path:inset(0 -50vw);pointer-events:none;text-align:center}
+.sg-card{position:relative;display:grid;width:min(100% - 44px,350px);margin-top:var(--sg-string);transform-origin:50% calc(-1*var(--sg-string));pointer-events:auto;filter:drop-shadow(0 12px 14px #0e071380)}
+/* Twine, tied through a punched hole. */
+.sg-hook{position:absolute;z-index:2;left:13%;top:10px;width:13px;height:13px;margin-left:-6.5px;border-radius:50%;background:#2b1c2c;box-shadow:0 0 0 2.5px #e0c48d,0 0 0 4px #1d1220}.sg-hook+.sg-hook{left:87%}
+.sg-hook::before{content:"";position:absolute;left:50%;bottom:5px;width:3px;height:max(calc(var(--sg-string) + 40px),60px);margin-left:-1.5px;border-radius:2px;background:repeating-linear-gradient(#e9d3a4 0 4px,#d7434c 4px 6px);box-shadow:0 0 0 1.2px #1d1220}
+.sg-hook::after{content:"";position:absolute;left:50%;top:-11px;width:12px;height:8px;margin-left:-6px;border-radius:50%;background:#e9d3a4;box-shadow:0 0 0 1.3px #1d1220}
+.sg-call .dk-call-sheet{width:auto;min-height:0;padding:26px 18px 16px;transform:none;border-radius:10px 10px 0 0}
+.sg-call .dk-call-art{width:118px;height:118px}.sg-call .dk-call-many .dk-call-art{width:72px;height:72px}
+.sg-call .dk-call-copy strong{font-size:78px}.sg-call .dk-call-many strong{font-size:48px}.sg-call .dk-call-many{gap:22px}
+.sg-card:has(>.st-tag) .dk-call-sheet{padding-top:38px}.sg-call .dk-call-many .dk-call-art{margin-bottom:5px}
+/* The stub below the perforated line. */
+.sg-stub{position:relative;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 12px;margin-top:-4px;padding:13px 20px 11px;border-radius:0 0 10px 10px;background:var(--sheet2);color:var(--dye)}
+.sg-stub::before{content:"";position:absolute;left:12px;right:12px;top:-1.5px;height:3px;background:repeating-linear-gradient(90deg,#5d4150 0 7px,#0000 7px 13px);opacity:.75}
+.sg-call .dk-call-tap{max-width:100%;padding:0;border-radius:0;background:none;color:var(--dye);font-size:16px}.sg-call .dk-call-tap>b:first-child{color:inherit}
+.sg-stub .co-with{padding:0;background:none;box-shadow:none;color:inherit}.sg-stub .co-with i{width:34px;height:34px}
+.sg-card>.st-tag{position:absolute;z-index:3;left:50%;top:-15px;translate:-50% 0;padding:6px 12px 4px 8px;font-size:17px;transform:rotate(-2deg)}.sg-card>.st-tag b{font-size:23px}.sg-card>.st-tag .st-two{width:30px;height:20px}
+.sg-stub>.tf-stamp{display:inline-flex;align-items:center;gap:9px;margin:-2px 0 3px;transform:rotate(-1.5deg)}.sg-stub>.tf-stamp b{font-size:17px}
+.sg-ghost{position:fixed;inset:0;z-index:30;pointer-events:none}.sg-ghost *{pointer-events:none!important}
+@media(max-height:620px),(max-width:350px){.sg-call .dk-call-sheet{padding:22px 14px 10px}.sg-card:has(>.st-tag) .dk-call-sheet{padding-top:30px}.sg-call .dk-call-art{width:92px;height:92px}.sg-call .dk-call-many .dk-call-art{width:58px;height:58px}.sg-call .dk-call-copy strong{font-size:64px}.sg-call .dk-call-many strong{font-size:40px}.sg-call .dk-call-many{gap:16px}.sg-stub{padding-block:10px 8px}.sg-call .dk-call-tap{font-size:15px;line-height:1.2}}
+
+/* ---- A card on one string ---- */
+.sg-hung>.dk-sheet{animation:none!important}
+.sg-clip{position:absolute;z-index:2;top:-28px;width:56px;height:40px;margin-left:-28px;pointer-events:none}.sg-clip[hidden]{display:none}.sg-clip svg{position:relative;display:block;width:100%;height:100%;overflow:visible}
+.sg-clip::before{content:"";position:absolute;left:50%;bottom:36px;width:3px;height:calc(var(--sg-string) - 9px);margin-left:-1.5px;background:repeating-linear-gradient(#e9d3a4 0 4px,#d7434c 4px 6px);box-shadow:0 0 0 1.2px #1d1220}
+@media(max-height:760px){.sg-clip{top:-22px;width:42px;height:30px;margin-left:-21px}.sg-clip::before{bottom:27px}}
+#modal .sg-say[hidden]{display:none}
+/* A pet beside the words keeps the room it had. */
+#modal .sg-own .dk-said:has(>.pz-by:not(.on)){min-height:76px}@media(max-height:620px){#modal .sg-own .dk-said:has(>.pz-by:not(.on)){min-height:60px}}

@@ -14,7 +14,7 @@ Benefits, the Drawer and After Hours are gone. Everything in them moved to one o
 | --- | --- | --- |
 | Employee of the Week, Redline’s Revenge, races, extra shifts, mini games | Benefits, Events, After Hours and Shifts | Retired. See feature-schedule.md. A run that was going waits on the page for today |
 | Redline’s pins | Redline’s Revenge | HQ, My things, Collection |
-| Case of the Week | In place of the Shredder. Now with a ladder of 24 ranks | Events, at the top, and in the one slot above Play when nothing else is there. It runs on normal levels |
+| Case of the Week | In place of the Shredder. Now with a ladder of 24 ranks | Events, at the top, and the bar under the top row of the map. It runs on normal levels |
 | Rosettes | Benefits, The Shredder | HQ, My things. The one you pick is worn on My badge |
 | Payday rooms | Drawer | On the map, right behind each boss. There is no list |
 | Punch clock and time card | Events | On the map, above Play. It opens Today. The month's card and the stickers are folded away there |
@@ -34,6 +34,7 @@ Benefits, the Drawer and After Hours are gone. Everything in them moved to one o
 | Your last games | New. The last 20 games, and up to 20 kept | HQ, My things. Also “Watch again” on the loss sheet, and behind the picture on a win sheet |
 | Medals | Storybook and Collection | HQ, My things, Collection |
 | Bonus stages | Drawer | On the map, halfway up each world |
+| Rush Hour | New | On the map, in place of every second bonus stage from level 45 on. See rush-hour.md |
 | Stamps | Collection and links | HQ, My things |
 | Pip’s wardrobe | Benefits | HQ, My things |
 | Night Mail and its sample | After Hours | HQ, My things |
