@@ -4,6 +4,7 @@ import {validRewards} from './spend.mjs';
 import {validEvents} from './events.mjs';
 import {COIN_PIECES,COIN_WORTH,PURSE_CAP} from './coins.mjs';
 import {ITEMS} from './caseweek.mjs';
+import {MARK_KEYS,validTold} from './marks.mjs';
 import {validPath} from './stops.mjs';
 import {validPets} from './pets.mjs';
 // Portable saves contain game data only. Never restore markup, authored copy,
@@ -20,15 +21,16 @@ import {isMarked,isPress,validMarks} from './rulebook.mjs';
 import {recoverPayday,COIN_CAP} from './payday.mjs';
 import {PACKS} from './soundpacks.mjs';
 import {TUNES} from './band.mjs';
+import {FOLD_MARKS} from './curriculum.mjs';
 import {SHAPE_BY_ID,RECIPE_BY_ID,OBSTACLES,POWERS,FOLDS,legalMoves,findMatches,isSolid} from './engine.mjs';
 
 const MAX=4*1024*1024, LEVEL=100000000;
 const modes=['journey','replay','challenge','bonus',...Object.keys(SHIFTS)];
 const basics=['intro','socket','mix','cargo','current','wind','seams','portals','fold','restore','skill','boss','air','folds','shuffle','coins'];
 const lessons=[...Object.keys(POWERS),'slime','foil'];
-const learned=new Set([...basics,...lessons,...Object.keys(OBSTACLES),...Object.keys(FOLDS).map(k=>'fold-'+k)]);
+const learned=new Set([...basics,...MARK_KEYS,...lessons,...Object.keys(OBSTACLES),...Object.keys(FOLDS).flatMap(k=>['fold-'+k,...FOLD_MARKS.map(m=>'fold-'+k+'-'+m)])]);
 const allowedStats='clears made fired paired bestChain score skills prisms dailies';
-const boardKeys='clues purse streakStart lostCaught headStart lostStreak boughtMoves assisted concept superConfetti redline bonus schema level variant n rng colors mask tiles obstacles moves initialMoves goals score turn boss bossHP maxHP combo status shape recipe feature gravity seams portals current patches fold exits cargoStarts reserved phase phaseTurn finale permitFiled opening followUp partner charge uses introduced foldKind foldUsed shuffleUsed masteryCount masteryAward chargeBonus winBonus legacyRecruit day shift round bank seed jamRows rewarded reward personalBest first unlocked streakGift gift medals equipment stampBonus';
+const boardKeys='told clues purse streakStart lostCaught headStart lostStreak boughtMoves assisted concept superConfetti redline bonus schema level variant n rng colors mask tiles obstacles moves initialMoves goals score turn boss bossHP maxHP combo status shape recipe feature gravity seams portals current patches fold exits cargoStarts reserved phase phaseTurn finale permitFiled opening followUp partner charge uses introduced foldKind foldUsed shuffleUsed masteryCount masteryAward chargeBonus winBonus legacyRecruit day shift round bank seed jamRows rewarded reward personalBest first unlocked streakGift gift medals equipment stampBonus';
 const topKeys='pets path rewards schedule events benefits extras payday paydays stamps pin mastery version settings mode highest stars streak coins boosts companions equipped stats bests medals milestones days day seen certified finds records '+modes.join(' ');
 const assert=ok=>{if(!ok)throw new Error('This file is not a valid DOMT save.')};
 const isObject=x=>x!==null&&typeof x==='object'&&!Array.isArray(x)&&Object.getPrototypeOf(x)===Object.prototype;
@@ -68,6 +70,7 @@ function board(b,mode){
  if('streakStart' in b)assert(b.streakStart===true&&(mode==='journey'||mode==='replay'));
  if('lostCaught' in b){assert('lostStreak' in b);int(b.lostCaught,1,b.lostStreak)}
  if('lostStreak' in b){assert(mode==='journey');int(b.lostStreak,1)}
+ if('told' in b)assert((mode==='journey'||mode==='replay')&&validTold(b.told));
  if('purse' in b){assert((mode==='journey'||mode==='replay')&&b.purse%COIN_WORTH===0);int(b.purse,COIN_WORTH,PURSE_CAP)}
  if('clues' in b){assert(mode==='journey'||mode==='replay');int(b.clues,1,ITEMS)}
  if('superConfetti' in b){assert(mode==='journey');bool(b.superConfetti)}

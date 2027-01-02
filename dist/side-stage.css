@@ -32,3 +32,8 @@
 /* Worlds with something left behind, in the list of worlds. */
 .mp-list button{position:relative}.mp-list i{display:inline-block;width:12px;height:12px;border-radius:50%;background:#ffc531;box-shadow:0 0 0 2px #b8741a}.mp-list button i{position:absolute;right:5px;top:5px;width:9px;height:9px}
 #modal .mp-key{display:flex;align-items:center;gap:9px;margin:0 0 0 2px;font-size:15px}
+/* A phone on its side has room for the question and its two answers, little else. */
+@media(min-aspect-ratio:1/1) and (max-height:620px){
+ #modal .wc:has(.bs-offer) :is(.wc-strip,.wc-way){display:none}
+ #modal .wc:has(.bs-offer) .wc-foot{gap:8px;padding-block:10px}.bs-offer :is(.bs-stamp,.bs-till){width:46px}
+}

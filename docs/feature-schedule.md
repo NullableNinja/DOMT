@@ -70,6 +70,14 @@ What they gave is still there:
 - Free-retry help after two losses is the one exception. It is only a button on the loss sheet.
 - The install link stays in the Drawer and never prompts.
 
+## Folds
+
+The card of a new fold plays a small board (`fold-art.mjs`). `folds-test.mjs` replays each one on the engine. Then a label points at Fold, and the usual arrow marks the most useful fold on that board (`folds.mjs`). Skip ends it, and so do three moves of the player's own. Origami Fusion and Carbon Copy need powers, so their guide waits for a chance for up to four more levels.
+
+Fold opens the last fold used. The row under the board switches to another. A second tap anywhere on the column, row or mirror folds, and a long swipe does it in one go.
+
+`save.seen` holds three optional marks for each fold: `fold-<id>-met` (card played past, so a retry does not repeat it), `-used` and `-skip`. The unused-fold tip on a loss needs `-used`. Folds used before these marks existed are only known from boards still in the save. Older builds refuse to import a file with these marks.
+
 ## The path
 
 `stops.mjs` puts the side stops in order. A world is five levels, a bonus stage, five levels with the boss, then Payday, the coin stage. Payday starts after level 10 and the first bonus stage after level 15, because a boss has to open it. The welcome Payday has its place after level 5 and is never pushed. All of them stand on the map at full size, so there is no Payday list. `nextStop(save)` gives the next thing to play and `stopsFor(save, world)` lists a world. Every stop can be turned down with one tap, and never blocks the next level.
@@ -78,7 +86,20 @@ Early bonus stages only use rules their world has taught. `bonus-early.mjs` repl
 
 `save.path = {from, skip, world}` is optional. An older save starts at its current level, so nothing behind it is pushed. `skip` is the level whose stop was turned down last, and `world` is how many worlds have been celebrated.
 
-Coin pieces (`coins.mjs`) start at level 26 with one line on the opening card. Up to four pieces on a first try carry a coin (`tile.coin`) and the board keeps the count (`board.purse`, at most 12). It is paid with the win. Coins are only marks, and `coins-test.mjs` checks that they change no board.
+Coin pieces (`coins.mjs`) start at level 26. Up to four pieces on a first try carry a coin (`tile.coin`) and the board keeps the count (`board.purse`, at most 12). It is paid with the win. Coins are only marks, and `coins-test.mjs` checks that they change no board.
+
+## Marks on pieces
+
+Coins, the week's item and Golden Paper ride on pieces. They are decoration: no board, color or random number depends on them. `marks.mjs` decides which kinds a board carries.
+
+- Two kinds at most. Golden Paper comes every fourth level and brings coins, so the week's item waits there.
+- One new kind at most. The first time a kind is on a board, a callout points at that very piece. It never blocks a swipe, and a tap or a move puts it away. Played past within a second, it comes back once. The other kinds wait for the next level.
+- This goes by what the player has been told and not by the age of the save, so a save from before the schedule gets it too. It is not one of the tips that "Hide future tips" turns off, because there are only three.
+- Levels 1 to 10 have no callout, so a kind nobody has explained does not appear there.
+
+`save.seen` gains `mark-gold`, `mark-coin` and `mark-item`. A board gains `told`, the kind it explained. Both are optional and checked in `transfer.mjs`. The older `seen.coins` is still accepted and no longer used.
+
+Press and hold anything on the level screen for its name and one sentence (`guide.mjs` has the words, `tags.mjs` the paper tags). The pause sheet has "What's on this board".
 
 ## Events
 
