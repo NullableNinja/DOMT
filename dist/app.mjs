@@ -9,6 +9,7 @@ import {iosTab,installLink,installSheet,promptInstall,requestPersistence} from '
 import {prepBenefits,openCase,closeCase,collectBenefits,benefitSample,assistTier,hasDie} from './benefits.mjs';
 import {benefitsPage,assistance,demoReceipt,routes} from './benefits-ui.mjs';
 import {staffRoom,staffCard} from './staffroom.mjs';
+import {prepRanks,worn,rankFace,rankLine,crewAction} from './ranks.mjs';
 import {dressedPip,wear,staffAction,resetStaffDemo,tickStaff} from './staffbenefits.mjs';
 import {weekAction,weekIntro,weekHUD,weekMeta,weekAnnouncement,weekResult,afterWeekMove,trackWeek,fileWeek} from './weekend.mjs';
 import {retired,closeDoors} from './retired.mjs';
@@ -415,7 +416,8 @@ function drawBall(){
  bar.querySelector('.sc-ball')?.remove();
  bar.querySelector('.quick-audio')?.insertAdjacentHTML('beforebegin',ballButton(save));
 }
-const mateArt=i=>+i===0?dressedPip(save,creature):creature(i);
+const staffArt=(i,extra)=>worn(save,creature)(i,extra);
+const mateArt=i=>+i===0?dressedPip(save,creature):staffArt(i);
 const pal=(kind,x)=>petReact($('main'),kind,{moving:bossMotion(),x});
 
 /* ---- Collection ---- */
@@ -609,7 +611,7 @@ function offerWorld(then=null){
  if(i<0||!$('modal').hidden&&!then)return false;
  const b=save.journey,won=b?.level===(i+1)*10&&b.status==='won'?b:null;
  const hire=won?.unlocked;
- const gains=[hire!==undefined&&isOpen(save,'staff')?{art:creature(hire),text:COMP[hire].name+(save.companions[hire]>1?' · Rank '+save.companions[hire]:' joined you')}:null,
+ const gains=[hire!==undefined&&isOpen(save,'staff')?{art:staffArt(hire),text:COMP[hire].name+(save.companions[hire]>1?' · Rank '+save.companions[hire]:' joined you')}:null,
   won?.cup?{art:cupArt(1,false),text:'Hot cocoa'}:null].filter(Boolean);
  const x=nextStop(save);
  modal(worldScreen(save,i,{gains,side:x.kind!=='level'&&x.after===(i+1)*10?x:null}),false,'dk-dialog full world-dialog');
@@ -703,7 +705,7 @@ function navigate(next){
  tab=next;selected=booster=down=null;hints=[];closeModal();render();window.scrollTo(0,0)
 }
 function initialize(){
- init(save);today(save);prepareExtras(save);prepBenefits(save);openPages(save);prepSchedule(save);prepPath(save);prepCocoa(save);prepBring(save);eventNote=[prepEvents(save),vend(save),refundSlips(save)].filter(Boolean).join(' · ');prepPets(save);keepLongest(save);gemsHad=gemsEarned(save);
+ init(save);today(save);prepareExtras(save);prepBenefits(save);openPages(save);prepSchedule(save);prepPath(save);prepCocoa(save);prepBring(save);eventNote=[prepEvents(save),vend(save),refundSlips(save)].filter(Boolean).join(' · ');prepPets(save);prepRanks(save);keepLongest(save);gemsHad=gemsEarned(save);
  if(save.journey?.status==='playing'){
   if(save.streak>=10&&!save.stars[save.journey.level])save.journey.superConfetti=true;
   else delete save.journey.superConfetti;
@@ -766,7 +768,7 @@ function openBenefits(view='',demo=false){
  ebView=view;ebDemo=demo;navigate('benefits')
 }
 function renderBenefits(){
- $('main').innerHTML=benefitsPage(save,creature,ebView,ebDemo)
+ $('main').innerHTML=benefitsPage(save,staffArt,ebView,ebDemo)
 }
 function startSample(view,level){
  const b=benefitSample(view,level);if(!b)return;
@@ -869,7 +871,7 @@ function render(){
  case 'set':$('main').innerHTML=setPage(save,setId,creature);break;
  case 'window':if(!shelfView)look(save);$('main').innerHTML=shopPage(save,creature,BOOST,icon,shelfView);playPreviews($('main'),save.settings.motion);break;
  case 'shifts':$('main').innerHTML=shiftMenu(save,creature);break;
- case 'hq':$('main').innerHTML=headquarters(save,floor,creature);break;
+ case 'hq':$('main').innerHTML=headquarters(save,floor,staffArt);break;
  case 'train':$('main').innerHTML=school(save,course);break;
  }
  document.querySelector('.topright .currency')?.classList.toggle('has-new',unseen(save));
@@ -1803,7 +1805,7 @@ function showResult(){
  }
  if(campaign&&s.boss!==null){
   const boss=bossFor(s),chapter=page+1;
-  modal(bossWin({boss:{art:bossFigure(boss.sprite,'defeated')},stars,coin:earned,line:finale?'Delivered!':s.level===2000&&s.first?'Leave approved!':hire?bossFigure(s.unlocked,'happy','portrait')+hire.name+(save.companions[s.unlocked]>1?' reaches rank '+save.companions[s.unlocked]+'!':' is hired!'):'World '+chapter+' is complete!',
+  modal(bossWin({boss:{art:bossFigure(boss.sprite,'defeated')},stars,coin:earned,line:finale?'Delivered!':s.level===2000&&s.first?'Leave approved!':hire?rankFace(save,s.unlocked,bossFigure(s.unlocked,'happy','portrait'))+(save.companions[s.unlocked]>1?rankLine(save,s.unlocked):hire.name+' is hired!'):'World '+chapter+' is complete!',
    story:s.first?'':tale.line,score:'<div class="sc-beside">'+(s.first?ballRow(save,had):scoreSlip(s))+'</div>',loot:tale.loot,
    // The world's own page comes next, and Payday starts from there. Nothing here needs choosing.
    payday:null,stamp:null,
@@ -2178,6 +2180,7 @@ document.addEventListener('click',e=>{let b=e.target.closest('[data-action]');if
   case 'result':finalize();break;
   case 'pets':case 'pet':case 'pet-gems':case 'pet-tap':case 'pet-look':case 'pet-part':case 'pet-ask':case 'pet-no':case 'pet-get':case 'pet-in':case 'pet-next':case 'pet-on':case 'pet-off':case 'pet-hi':case 'pet-fold':case 'pet-story':
    petAction(a,b,{save,root:$('main'),navigate,render,persist,modal,toast,sound,buzz,moving:bossMotion()});break;
+  case 'crew-say':case 'crew-look':crewAction(a,b,{save,root:$('modal'),persist,sound,redraw(){const d=$('modal').querySelector('.dialog'),y=d.scrollTop;modal(staffCard(save,+b.dataset.id,creature,BOOST),true,'dk-dialog staff-dialog still-card');$('modal').querySelector('.dialog').scrollTop=y;renderCompanions()}});break;
   case 'coworker':if(COMP[+b.dataset.id])modal(staffCard(save,+b.dataset.id,creature,BOOST),true,'dk-dialog staff-dialog');break;
   case 'equip':{let i=+b.dataset.id;if(save.companions[i]){save.equipped=i;persist();closeModal();navigate('companions');toast(COMP[i].name+' starts on your next new level.')}break}
   case 'restart-streak':if(save.mode==='journey'&&state().status==='playing'){dropStep(save);begin(state().level)}break;

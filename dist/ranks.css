@@ -1,0 +1,29 @@
+/* What a coworker's rank brings: a color, a pin, a bright portrait, a gold frame, stars. */
+/* The color sits on the two halves that draw the picture, so an outline or a shade around it still works. */
+.creature.rk-dyed::before,.creature.rk-dyed::after,.boss-art.rk-dyed>i{filter:var(--dyed)}.boss-art.rk-dyed>.creature::before,.boss-art.rk-dyed>.creature::after{filter:var(--dyed)}
+.tb-portrait.rk{position:relative;isolation:isolate}
+.tb-portrait.bright{background:repeating-conic-gradient(var(--b1) 0 12deg,var(--b2) 12deg 24deg)}
+.tb-portrait.gold{margin:6px 0 10px;box-shadow:none}
+.tb-portrait>.rk-ring{position:absolute;z-index:-1;inset:-15%;width:130%!important;height:130%!important;animation:none!important;filter:drop-shadow(0 4px 0 #7a4a0f)}
+.tb-portrait>.rk-pin{position:absolute;right:-6px;bottom:-2px;width:46px!important;height:46px!important;padding:6px;border-radius:50%;background:#fff8ea;box-shadow:0 3px 0 #cdb787,0 0 0 2px #2b122e;animation:none!important}
+.rk-pin{display:grid;place-items:center}.rk-pin .pet-trinket{position:static;width:100%;height:100%;transform:none}
+.tb-portrait>.rk-stars{position:absolute;left:-8px;bottom:-6px;width:auto!important;height:auto!important;padding:6px 10px 4px;border-radius:14px;background:#ffd75e;color:#2e1d2f;font:800 16px/1 var(--title-font);white-space:nowrap;box-shadow:0 3px 0 #b8741a,0 0 0 2px #2b122e;animation:none!important}
+.tb-duty .tb-portrait.gold{width:116px;margin:12px 8px 12px 10px}.tb-duty .tb-portrait.gold>.creature,.tb-duty .tb-portrait.gold>.sb-pip{width:100px!important;height:100px!important}
+.tb-card .tb-portrait.gold{margin-top:-52px;margin-bottom:14px}
+#app .tb-badge .rk-pin{position:absolute;right:5px;top:5px;width:28px;height:28px;padding:3px;border-radius:50%;background:#fff8ea;box-shadow:0 0 0 1.5px #2b122e}
+#app .tb-badge.rk-goldcard:not(.on){background:linear-gradient(140deg,#fff6cf,#ffe08a 45%,#fff3c4 60%,#f7c94f)}#app .tb-badge.rk-goldcard small{color:#5b3410}
+/* Whose turn it is next, under the one on duty. */
+#app .rk-soon{display:grid;grid-template-columns:56px minmax(0,1fr) 16px;align-items:center;gap:12px;width:100%;min-height:72px;padding:8px 16px 8px 10px;border-radius:10px;background:var(--sheet);color:var(--dye);text-align:left;box-shadow:0 4px 0 var(--edge);font-size:15px;font-weight:700;line-height:1.2}
+#app .rk-soon .creature{width:56px;height:56px;margin:0}.rk-soon small{display:block;font-size:14px;font-weight:800;color:var(--dye2)}.rk-soon b{display:block;margin:2px 0;font:800 18px/1.1 var(--title-font)}
+.rk-soon::after{content:"";width:10px;height:10px;border:solid var(--dye);border-width:3px 3px 0 0;transform:rotate(45deg)}#app .rk-soon:active{transform:translateY(3px);box-shadow:0 1px 0 var(--edge)}
+/* On the card. */
+#modal .tb-card .rk-say{position:relative;width:100%;min-height:44px;margin:0;padding:10px 16px 9px;border:0;border-radius:14px;background:#fff8ea;color:#2e1d2f;font:800 16px/1.25 var(--copy-font);text-align:center;text-wrap:balance;box-shadow:0 3px 0 #cdb787}
+#modal .tb-card button.rk-say{padding-right:36px;padding-left:36px;cursor:pointer}#modal button.rk-say::after{content:"";position:absolute;right:16px;top:50%;width:8px;height:8px;margin-top:-6px;border:solid #735a4a;border-width:3px 3px 0 0;transform:rotate(45deg)}
+.rk-colors{display:flex;justify-content:center;gap:14px}#modal .rk-colors button{width:64px;height:64px;padding:4px;border:0;border-radius:14px;background:var(--sheet2);box-shadow:0 3px 0 var(--edge)}#modal .rk-colors button[aria-pressed=true]{box-shadow:0 0 0 3px var(--sheet),0 0 0 6px var(--red)}#modal .rk-colors .creature{width:56px;height:56px;margin:0;animation:none}
+.rk-note{display:flex;gap:8px;width:100%}.rk-note>span{flex:1;min-width:0;padding:10px 8px 8px;border-radius:8px;background:var(--sheet2)}.rk-note .next{background:none;box-shadow:inset 0 0 0 2px var(--edge)}
+.rk-note small{display:block;font-size:14px;font-weight:800;line-height:1.2;color:var(--dye2)}.rk-note b{display:block;margin-top:2px;font:800 17px/1.1 var(--title-font)}
+.still-card .tb-card,.still-card .tb-card *{animation:none!important}
+/* On the boss's sheet: one line, and the frame around the face. */
+#modal .dk-hired .rk-won{display:block;margin-top:3px;font:700 15px/1.25 var(--copy-font)}
+.dk-hired .boss-art.rk-goldface{border-radius:50%;background:#fff2d4;box-shadow:0 0 0 3px #ffd75e,0 0 0 5px #b8741a}
+@media(max-width:350px){.tb-duty .tb-portrait.gold{width:88px;margin:10px 4px 12px 8px}.tb-duty .tb-portrait.gold>.creature,.tb-duty .tb-portrait.gold>.sb-pip{width:78px!important;height:78px!important}.tb-duty .rk-pin{width:38px!important;height:38px!important}.rk-note>span{padding-inline:4px}.rk-note>.next{flex:1.9}#modal .rk-colors button{width:56px;height:56px}#modal .rk-colors .creature{width:48px;height:48px}.rk-note b{font-size:16px}}
