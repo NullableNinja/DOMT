@@ -22,7 +22,6 @@ export const roomOf=(s,f)=>Array.from({length:5},(_,k)=>designAt(s,f*5+k));
 export const tierOf=(s,f)=>roomOf(s,f).filter(Boolean).length;
 export const oldTier=(s,f)=>f<6?roomOf(s,f).slice(0,3).filter(Boolean).length:0;
 export const oldCount=s=>[0,1,2,3,4,5].reduce((n,f)=>n+oldTier(s,f),0);
-export const anyFitted=s=>/[12]/.test(s.fit?.spots||'')||oldCount(s)>0;
 
 // done, open, tomorrow (a floor has reopened today), rest (the other four come first) or locked.
 export function spotState(s,w,today=dayIndex()){

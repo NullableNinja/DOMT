@@ -5,7 +5,7 @@ import {stage} from './theater.mjs';
 import {VOLUMES,REGIONS,DEPARTMENTS} from './office.mjs';
 import {rivalInfo,rivalWon} from './rival.mjs';
 import {REVIEW_LEVELS,portraitAt} from './redline-story.mjs';
-import {oldCount as roomCount,oldTier as roomTier,roomOf} from './fitout.mjs';
+import {oldCount as roomCount,oldTier as roomTier} from './fitout.mjs';
 import {stampArt} from './album.mjs';
 import {pageHead,plain,pair} from './sheets.mjs';
 

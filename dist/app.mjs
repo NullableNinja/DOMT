@@ -81,7 +81,7 @@ import {firstFold,foldIcon,foldWait,foldRule,foldAsk,foldConfirms,foldEnds,foldS
 import {returnNote} from './reunion.mjs';
 import {bonusBoard,bonusInfo} from './bonus.mjs';
 import {fileBonus,collection,stampDetail,stampGoal,stampArt,selectedStamp} from './album.mjs';
-import {COMP,DEPARTMENTS,departmentIndex} from './office.mjs';
+import {COMP,departmentIndex} from './office.mjs';
 import {POWER_RULES,FOLDS,foldTargets,powerLesson} from './engine.mjs';
 import {gem,obstacleMarkup,guideIcon} from './art.mjs';
 import {combinationBoard,combinationRule,lessons,lesson,card,encounterKeys,school,machines} from './training.mjs';
