@@ -1599,13 +1599,13 @@ function chooseSkill(){
  if(booster){toast(aim.start);$('boardstatus').textContent=aim.status}
 }
 // The first tap shows what will be hit, a second tap on the same piece does it, any other piece
-// moves the aim. Old boards fire at once.
+// moves the aim. A spot that would be a waste says so first. Old boards fire at once.
 function aimSkill(i){
  toasts.drop();
  const s=state(),aim=skillAim(s,i);
  if(aim.bad){toast(aim.bad);return}
  if(!aim.confirm||selected===i){attempt(i,i,'skill');return}
- selected=i;renderBoard(s);sound('ui');$('boardstatus').textContent='Tap again · 1 move';
+ selected=i;renderBoard(s);sound('ui');$('boardstatus').textContent='Tap again · 1 move';toast(aim.warn);
 }
 // The desk knocks once along the swipe and both pieces shake their heads. See react.mjs.
 function jolt(s,a,b,hard){buzz(hard?[30,40,30]:[18,35,18]);react.refuse(s,a,b,hard)}
