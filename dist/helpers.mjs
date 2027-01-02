@@ -91,7 +91,9 @@ function streakHelp(s,b){
  const price=ordinary(s,b)?movePrice(b):null,stay=price!==null&&s.coins>=price;
  if(canRescue(s,b)&&(inDesk(s,'saver')>0||!stay||price>find('saver').cost))
   return offer(s,'saver','save-streak','Keep your streak of '+b.lostStreak,stay?'Then try again. Keep going saves it too.':'Or try again from '+(s.streak||'zero')+'.');
- return stay?keepRow(s,b):caughtRow(s,b);
+ return stay?'':caughtRow(s,b);
 }
+// The quiet line near the top of the sheet: the streak is still there to keep.
+export const streakNote=(s,b)=>s.mode==='journey'&&b.lostStreak&&!streakHelp(s,b)?keepRow(s,b):'';
 export const lossHelp=(s,b)=>(s.mode==='journey'?streakHelp(s,b):'')+
  (ordinary(s,b)&&inDesk(s,'start')>0?offer(s,'start','head-retry','Retry with a Head start','Starts with a Rocket and a Popper'):'');

@@ -10,7 +10,7 @@ import {makeLevel,move,suggest} from './dist/engine.mjs';
 import {encodeSave,readSave} from './dist/transfer.mjs';
 import {GOODS,MONTHS,FIRST_MONTH,STARTING,SHELVES,HELPERS,HELPER_MAX,KIT,findGood,floorPrice} from './dist/catalog.mjs';
 import {buy,use,using,owns,monthNow,addFloor,floors,saveFor,goalOf,validRewards,keepsRewards} from './dist/spend.mjs';
-import {buyHelper,buyKit,inDesk,canStart,headStart,canRescue,rescueStreak,vend,shelfOpen,startChip,lossHelp} from './dist/helpers.mjs';
+import {buyHelper,buyKit,inDesk,canStart,headStart,canRescue,rescueStreak,vend,shelfOpen,startChip,lossHelp,streakNote} from './dist/helpers.mjs';
 import {shopPage,openShelves,visit,unseen,look,thanks} from './dist/shopfront.mjs';
 import {waresPage,wareCard,towerCard} from './dist/wares.mjs';
 import {treasureArt,helperArt} from './dist/treasures.mjs';
@@ -73,10 +73,10 @@ const LAST=MONTHS.at(-1).at,css=readFileSync('dist/shop.css','utf8')+readFileSyn
 {const s=fresh(147,{streak:12,coins:80}),b=s.journey;b.status='lost';b.moves=0;finishBoard(s,b);
  assert.equal(s.streak,5);assert.equal(b.lostStreak,12);assert.ok(canRescue(s,b));
  // Going on costs 40 and keeps the streak, so nobody is sold an 80 coin saver beside it. One in the desk is still offered.
- assert.match(lossHelp(s,b),/Keep your ball lit/);assert.doesNotMatch(lossHelp(s,b),/save-streak/);
- b.boughtMoves=10;assert.match(lossHelp(s,b),/save-streak[^]*streak of 12/);assert.doesNotMatch(lossHelp(s,b),/ball lit|caught/);delete b.boughtMoves;
- s.rewards={helpers:{saver:[1,0]}};assert.match(lossHelp(s,b),/save-streak/);assert.doesNotMatch(lossHelp(s,b),/ball lit|caught/);s.rewards={caught:5};
- s.coins=20;assert.match(lossHelp(s,b),/Pip caught it at 5/);s.coins=80;assert.ok(validRewards(s));assert.equal((await roundtrip(s)).journey.lostStreak,12);
+ assert.equal(lossHelp(s,b),'');assert.match(streakNote(s,b),/Super Confetti can stay on[^]*A fresh try starts from 5/);
+ b.boughtMoves=10;assert.match(lossHelp(s,b),/save-streak[^]*streak of 12/);assert.doesNotMatch(lossHelp(s,b)+streakNote(s,b),/can stay|caught/);delete b.boughtMoves;
+ s.rewards={helpers:{saver:[1,0]}};assert.match(lossHelp(s,b),/save-streak/);assert.doesNotMatch(lossHelp(s,b)+streakNote(s,b),/can stay|caught/);s.rewards={caught:5};
+ s.coins=20;assert.match(lossHelp(s,b),/Pip caught it at 5/);assert.equal(streakNote(s,b),'');s.coins=80;assert.ok(validRewards(s));assert.equal((await roundtrip(s)).journey.lostStreak,12);
  assert.ok(rescueStreak(s,b));assert.equal(s.streak,12);assert.equal(s.coins,0);assert.deepEqual(s.rewards.helpers.saver,[1,1]);assert.ok(!rescueStreak(s,b));
  b.lostStreak=12;s.streak=5;s.coins=900;assert.ok(!canRescue(s,b),'once on a level');
  const low=fresh(147,{streak:2});low.journey.status='lost';finishBoard(low,low.journey);assert.ok(!canRescue(low,low.journey));}
