@@ -89,11 +89,11 @@ const adoptFree=(s,id)=>{s.pets.own[id]=0;lookOf(s,id)};
 // The pages say nothing about money, never call a pet "yours", and the door waits for its card.
 {const s=base(200);const draw=i=>'['+i+']';let all=petsPage(s)+petPage(s,draw);adopt(s,'crumple');putOn(s,'crumple');all+=petsPage(s)+petPage(s,draw)+petDoor(s);
  assert.doesNotMatch(all,/undefined|NaN|\bbuy\b|coming soon|\$|£|€|your Crumple|this is your/i);assert.equal((all.match(/Vellum/g)||[]).length,2);for(const p of PETS)assert.ok(all.includes(p.kind));
- assert.equal((petDoor(s).match(/data-pose=/g)||[]).length,2,'the door never fills up');assert.equal(boardWalk(s),'');adoptFree(s,'tack');putOn(s,'tack');assert.match(boardWalk(s),/pz-walk.*aria-hidden="true"/);putOn(s,'crumple');
+ assert.equal((petDoor(s).match(/data-pose=/g)||[]).length,2,'the door never fills up');assert.equal(boardWalk(s),'');adoptFree(s,'tack');putOn(s,'tack');assert.match(boardWalk(s),/pz-walk.*aria-hidden="true"/);assert.match(petMate(s,{status:'playing'}),/pz-seat.*back in/);assert.doesNotMatch(petMate(s,{status:'won'}),/pz-seat/);putOn(s,'crumple');
  delete s.schedule.open.pets;s.pets.own={};assert.equal(petDoor(s),'');s.pets.own={crumple:0};prepPets(s);assert.ok(isOpen(s,'pets'),'an owner can always reach the pet');
  const t=base(200);delete t.pets;assert.ok(petDoor(t));}
 // Words and pictures are all there.
-for(const p of PETS){assert.equal(new Set(LINES[p.id]).size,p.rank==='Absurd'?20:12);assert.ok(LINES[p.id].every(l=>l.length<80),p.id);assert.equal(HELLO[p.id].length,3);for(const page of [STORIES[p.id].pages,STORIES[p.id].more||['x']])assert.ok(page.join(' ').split(' ').length<230,p.id);assert.match(SHEETS[p.id].v,/^[0-9a-f]{8}$/);
+for(const p of PETS){assert.equal(new Set(LINES[p.id]).size,p.rank==='Absurd'?20:12);assert.ok(LINES[p.id].every(l=>l.length<64),p.id);assert.equal(HELLO[p.id].length,3);for(const page of [STORIES[p.id].pages,STORIES[p.id].more||['x']])assert.ok(page.join(' ').split(' ').length<230,p.id);assert.match(SHEETS[p.id].v,/^[0-9a-f]{8}$/);
  assert.equal(SHEETS[p.id].pins.length,6);for(const f of [p.id,p.id+'-parts'])assert.ok(existsSync('dist/pet-'+f+'.webp'));for(const pose of PET_POSES)assert.match(petFigure(p.id,[0,0,1,0],{pose}),new RegExp('data-pose="'+pose+'"'))}
 assert.equal(new Set(JOKES).size,15);assert.equal(CHARMS.length,10);assert.equal(new Set(TAGS).size,12);
 const css=readFileSync('dist/pets.css','utf8');['50% 0','100% 0','0 100%','50% 100%','100% 100%'].forEach((c,k)=>assert.ok(css.includes('[data-pose='+PET_POSES[k+1]+']>i{background-position:'+c+'}')));

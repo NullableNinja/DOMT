@@ -2,7 +2,7 @@
 import {COMP} from './office.mjs';
 import {pageHead} from './sheets.mjs';
 import {icon} from './book.mjs';
-import {PAPERS,PATTERNS} from './recolour.mjs';
+import {PAPERS,PATTERNS,light} from './recolour.mjs';
 import {CHARMS,petFigure,charmIcon,setPose} from './pet-art.mjs';
 import {gemArt,gemChip,gemSheet,gemCount,gems} from './gems.mjs';
 import {PETS,GOALS,TAGS,WINS_PER_CHARM,petOf,lookOf,setLook,owns,offer,deedOf,adopt,onDuty,trainer,putOn,takeOff,winsWith,charmsOpen,petsOpen} from './pets.mjs';
@@ -13,8 +13,14 @@ export const figure=(s,id,o={})=>petFigure(id,lookOf(s,id),{name:petOf(id).name,
 // The face beside the board and on the sheets after it. Empty when no pet is on duty.
 export function petMate(s,board){
  const p=onDuty(s);if(!p)return '';
- return figure(s,p.id,{pose:board?.status==='won'?'glad':board?.status==='lost'?'startled':'idle'});
+ const face=figure(s,p.id,{pose:board?.status==='won'?'glad':board?.status==='lost'?'startled':'idle'});
+ return p.id==='tack'&&board?.status==='playing'?'<span class="creature pz-seat">'+backSoon(PAPERS[lookOf(s,'tack')[0]])+face+'</span>':face;
 }
+// The note Tack leaves on his seat while he is out walking.
+const backSoon=p=>{
+ const ink=light(...[1,3,5].map(i=>parseInt(p.main.slice(i,i+2),16)))>128?'#2e1d2f':'#fff8ea';
+ return '<svg class="pz-note" viewBox="0 0 70 70" aria-hidden="true"><g transform="rotate(-6 35 35)" font-size="15" font-weight="800" text-anchor="middle" fill="'+ink+'"><path d="M9 11h52v38L49 61H9z" fill="'+p.main+'"/><path d="M61 49H49v12z" fill="#00000038"/><path d="M9 11h52v9H9z" fill="#00000014"/><path d="M28 8h14" stroke="'+p.second+'" stroke-width="7" stroke-linecap="round"/><text x="35" y="37">back in</text><text x="32" y="53">5 min</text></g></svg>';
+};
 export const petName=s=>onDuty(s)?.name||'';
 // Snippet's habit: a few steps behind Pip, all over the map.
 export const mapTrail=s=>onDuty(s)?.id==='snippet'?'<span class="pz-trail">'+figure(s,'snippet',{still:true})+'</span>':'';
@@ -125,8 +131,9 @@ export function petAction(a,b,{save,root,navigate,render,persist,modal,toast,sou
  if(a==='pet-story'&&owns(save,here))modal(storyCard(save,p,+b.dataset.page||0),true,'dk-dialog staff-dialog');
 }
 /* ---- After a board ---- */
-// Inkling's print: one small cup, and a few that got away.
-const print=c=>'<svg class="pz-print" viewBox="0 0 70 54" fill="'+c+'" aria-hidden="true"><path fill-rule="evenodd" d="M26 12a15 14 0 1 0 .1 0zM26 19a8 7 0 1 1-.1 0z"/><path fill-rule="evenodd" d="M48 20a8 7.5 0 1 0 .1 0zM48 24a3.6 3.3 0 1 1-.1 0z"/><circle cx="61" cy="17" r="3.4"/><circle cx="66" cy="8" r="1.9"/><path d="M14 46l3 5-5-2z"/></svg>';
+// Inkling's print: the underside of one arm, pressed down by somebody who was being careful.
+const CUPS=[[13,40,9.5],[31,33,8],[45,23,6.3],[54,12,4.6],[59,4,3]];
+const print=c=>'<svg class="pz-print" viewBox="0 0 70 54" aria-hidden="true"><g fill="none" stroke="'+c+'">'+CUPS.map(([x,y,r])=>'<circle cx="'+x+'" cy="'+y+'" r="'+(r*.68).toFixed(1)+'" stroke-width="'+(r*.62).toFixed(1)+'"/>').join('')+'</g></svg>';
 // Greg's arm comes in from the side, brings down a stamp and leaves. He chooses the words.
 const STAMPS=['FINE.','SEEN IT','GOOD ENOUGH','OK THEN','STILL HERE','NOT BAD','SURE'];
 const arm=p=>'<svg class="pz-arm" viewBox="0 0 150 90" aria-hidden="true"><path d="M150 18C104 6 62 12 42 48l24 12c14-26 44-26 84-10z" fill="'+p.main+'"/><path d="M150 50C110 34 80 34 66 60l-9-5c17-30 50-34 93-16z" fill="#00000026"/>'+[[136,40],[116,34],[97,32],[80,38],[67,49]].map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="5.5" fill="'+p.second+'"/>').join('')+'<path d="M36 46l34 15-6 13-34-15z" fill="#7a3f22"/><path d="M28 58l40 18-4 9-40-18z" fill="#b32a3b"/></svg>';
@@ -137,10 +144,10 @@ export function petAfter(s,root,won,charm){
  if(!spot)return;
  const say=line=>{const el=document.createElement('p');el.className='pz-after';el.textContent=line;spot.insertAdjacentElement('afterend',el)};
  const look=lookOf(s,p.id),paper=PAPERS[look[0]],wins=winsWith(s,p.id);
- if(p.id==='inkling'&&end)end.insertAdjacentHTML('beforeend',print(paper.second));
+ if(p.id==='inkling'&&end)said.insertAdjacentHTML('beforeend',print(paper.second));
  if(p.id==='greg'&&end){
   const box=said.classList.contains('pictured')?said.firstElementChild:null;
-  (box||said).insertAdjacentHTML('beforeend','<span class="pz-stamp'+(box?'':' low')+'" aria-hidden="true"><b>'+STAMPS[wins%STAMPS.length]+'</b>'+arm(paper)+'</span>');
+  (box||said).insertAdjacentHTML('beforeend','<span class="pz-stamp'+(box?'':' low')+'" aria-hidden="true"><i>'+STAMPS[wins%STAMPS.length]+'</i>'+arm(paper)+'</span>');
  }
  if(charm){say(p.name+' found a charm: '+CHARMS[charm-1].name.toLowerCase()+'.');return}
  if(p.id!=='crumple'||!words)return;
