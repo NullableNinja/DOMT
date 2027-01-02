@@ -6,7 +6,9 @@ import {readFileSync,writeFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import {CAMPAIGN} from './dist/level-catalog.mjs';
 import {makeLevel,OBSTACLES,FOLDS} from './dist/engine.mjs';
-import {introductions,foldLevels,practice,boardRules,SETTLED} from './dist/curriculum.mjs';
+import {introductions,foldLevels,practice,volumePractice,boardRules,SETTLED} from './dist/curriculum.mjs';
+import {volumeRules} from './dist/arrivals.mjs';
+import {fasteners} from './dist/fasteners.mjs';
 import {target} from './tune-curve.mjs';
 import {PACE} from './dist/pace.mjs';
 import {writePace} from './report-pace.mjs';
@@ -37,10 +39,11 @@ const row=(name,a)=>'| '+[name,a.length,pct(mean(a.map(r=>r.win))),pct(Math.min(
 const head='| Levels | Count | Wins | Lowest | Moves left | Share of budget | Wins with 3 or fewer left | Seconds |\n| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |\n';
 const spans=[[1,10],[11,40],[41,100],[101,300],[301,500],[501,700],[701,900],[901,1000],[1001,1250],[1251,1500],[1501,1750],[1751,2000]].map(([a,b])=>row(a+'–'+b,stats.slice(a-1,b)));
 const kinds=Object.entries({guided:'Guided lessons',debut:'First appearance',practice:'Practice',opener:'Openers',rest:'Breathers',build:'Normal',peak:'Peaks (slot 9)',show:'Showpieces',talk:'Drawings',climb:'Tougher ones',gift:'Generous ones',hard:'Hard files',boss:'Bosses'})
- .map(([k,name])=>row(name,stats.filter(r=>r.kind===k&&!quick(r)));
+ .map(([k,name])=>row(name,stats.filter(r=>r.kind===k&&!quick(r))));
 kinds.push(row('Clips, tickets, blots and pins',stats.filter(quick)));
 const misses=stats.filter(r=>{const t=target(r.level,r.kind,quick(r));return r.win<t.low-.05||r.win>t.high+.05||r.share>t.left+.06});
 const ideas=[...introductions.map(([level,rule])=>[level,nameOf(rule),'Board rule',Object.entries(practice).filter(([,r])=>r===rule).map(([n])=>n).join(', ')]),
+ ...volumeRules.filter(([n])=>n<=SETTLED).map(([level,id])=>[level,fasteners[id].name,'Quick puzzle',Object.entries(volumePractice).filter(([,r])=>r===id).map(([n])=>n).join(', ')]),
  ...Object.entries(foldLevels).map(([id,level])=>[level,FOLDS[id].name,'Free fold',''])].sort((a,b)=>a[0]-b[0]);
 const tally=(a,b)=>{const n=stats.slice(a-1,b).map(r=>r.rules.length);return '| '+[a+'–'+b,(mean(n)).toFixed(1),Math.max(...n)].join(' | ')+' |'};
 writeFileSync('docs/learning-curve.md',`# The learning curve for levels 1–${SETTLED.toLocaleString('en-US')}
