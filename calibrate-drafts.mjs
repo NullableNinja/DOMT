@@ -18,11 +18,13 @@
 // run drafts-report.mjs first. Use a number once. Taken so far: 0 to 199 by the tuning, 50000 to
 // 50199 by the first check, 300000 to 300199 by the second. HOLD=n takes n to n+2199, and
 // 100000 and 500000 are used.
-// MOVES=800000, with LEVELS, keeps the deal and only chooses the moves again, with 600 players numbered from
-// there. The first look picks deals that were lucky for its own players, so new ones win about four
+// MOVES=800000, with LEVELS, keeps the deal and only chooses the moves again, with 600 players (or GAMES)
+// numbered from there. The first look picks deals that were lucky for its own players, so new ones win about four
 // points less. Use it where CHECK is off the mark.
 // FIX=1, with LEVELS, puts a few obstacles beside an older rule. By themselves, lumps, columns and
 // headlines do not care for a coworker's skill, and it still costs a move.
+// WORK=6, with LEVELS, makes the obstacles the thing that decides a board: fewer pieces to collect, more to
+// clear, and up to six other deals when that is not enough.
 // PROOF=900000, with LEVELS, plays the boards as they ship with 600 new players each: without help, with a
 // coworker and a power, and with each power alone.
 // PLAIN=1 leaves out the boards with this volume’s own two rules, and PLAIN=0 plays only those.
@@ -46,7 +48,9 @@ import {castOf} from './dist/arrivals.mjs';
 // A slightly longer peak or hard file is easier to cut close than a short one.
 // An easy board of this volume's own rules may be lost now and then.
 // The first board of a rule wins itself, so it may have a few moves over.
-export const aims={...bands,rest:[.88,.85,.92,.30,15],first:[.97,.95,1,.40,9],peak:bands.peak.with(0,.66).with(4,28),hard:bands.hard.with(0,.575).with(4,29)};
+// Fairly easy, but not super easy: this is a casual game, and kids play it too. Nothing wins less than 68% of first tries
+// without any help, and moves left over are fine up to about 40%.
+export const aims={...bands,gentle:[.93,.90,.97,.40,14],normal:[.87,.84,.92,.38,20],peak:[.77,.73,.83,.35,26],hard:[.72,.69,.78,.32,29],rest:[.92,.89,.96,.40,15],first:[.97,.95,1,.45,9]};
 // For HOLD: 200 players are off by three points either way, so a case near the edge of its band is
 // outside it half the time. The middle costs about three points more of the moves left over.
 const middle=Object.fromEntries(Object.entries(aims).map(([k,[,low,high,left,turns]])=>[k,[(low+high)/2,low,high,left+.03,turns]]));
@@ -70,7 +74,7 @@ function play(opening,level,k,{help=false,power=null}={}){
  if(power)placePowers(s,[power],null);
  if(help)Object.assign(s,{partner:crew[k%crew.length],charge:0,uses:0,once:true});
  const job=s.goals.find(g=>g.kind==='obstacles');
- let time=0,start=0,busy=0;
+ let time=0,start=0,busy=0;const left=[],rest=[];
  while(s.status==='playing'){
   let m,r;
   // A coworker finishes a draft, so nobody sends one before there is a draft.
@@ -86,8 +90,9 @@ function play(opening,level,k,{help=false,power=null}={}){
   spent.push(s.initialMoves-s.moves);clock.push(time);
   if(spent.length===3)start=progress(s);
   if(!job||s.goals.find(g=>g.kind==='obstacles').done<job.total)busy=spent.length;
+  if(job){left.push(job.total-s.goals.find(g=>g.kind==='obstacles').done);rest.push(s.goals.every(g=>g.kind==='obstacles'||g.done>=g.total))}
  }
- return {won:s.status==='won',spent,clock,start:spent.length<3?1:start,busy:Math.min(1,(busy+1)/spent.length)};
+ return {won:s.status==='won',spent,clock,start:spent.length<3?1:start,busy:Math.min(1,(busy+1)/spent.length),left,rest};
 }
 // The same attempt with only `moves` to spend.
 function under(run,moves){
@@ -105,6 +110,23 @@ function feel(runs,moves){
  const rate=list=>list.filter(r=>under(r,moves+PIP)[0]).length/(list.length||1);
  return {alive:Math.round(mid(wins.map(r=>r.busy))*100)/100,early:Math.round((rate(order.slice(-half))-rate(order.slice(0,half)))*100)/100};
 }
+// How the work ends, in won games. `last`: how often an obstacle is the last thing to go. `share`: how much of the game
+// the obstacles last. `wait`: moves with one obstacle left and nothing else to do, in the worst tenth. `near`: lost
+// games that had everything but one or two. goal-pace.mjs measures the same on the boards that ship.
+function ending(runs,moves){
+ const won=[],lost=[];
+ for(const r of runs){
+  if(under(r,moves+PIP)[0]){
+   const all=r.left.length,ob=r.left.findIndex(n=>!n)+1||all,others=r.rest.findIndex(Boolean)+1||all,one=r.left.findIndex(n=>n<=1)+1||all;
+   won.push({last:ob>=others,share:ob/all,wait:Math.max(0,ob-Math.max(one,others))});
+  }else{const k=Math.min(r.left.length-1,r.spent.findLastIndex(n=>n<=moves+PIP));lost.push(k>=0&&r.left[k]>0&&r.left[k]<3&&r.rest[k])}
+ }
+ const mean=(a,f)=>a.length?a.reduce((n,x)=>n+f(x),0)/a.length:0;
+ return {last:mean(won,x=>+x.last),share:mid(won.map(x=>x.share)),wait:mid(won.map(x=>x.wait),.9),near:mean(lost,x=>+x)};
+}
+// Wanted: an obstacle comes last in more than half of the wins, lasts well past the middle, and is never a long
+// hunt. Where it comes last every time, nearly every loss is one obstacle short, so that costs a little too.
+const work=e=>Math.max(0,.58-e.last)*60+Math.max(0,e.last-.75)*15+Math.max(0,.65-e.share)*50+Math.max(0,e.wait-3)*6+Math.max(0,e.near-.6)*30;
 // Wins for the player who does have a coworker and a streak, and the loss with one free power.
 // A boss is measured on its plain sheet. tune-bosses.mjs plays that sheet too, and adds its own numbers to it.
 const plain=level=>makeLevel(level,0,level%10?{}:{tune:false});
@@ -134,12 +156,13 @@ function hintRoute(opening){
   if(s.phase===2&&r.frames.some(f=>f.kind==='attack'))second=true;
   s=r.state;
  }
+ hintRoute.turns=s.turn;
  return s.status==='won'&&(s.boss===null||second)?s.initialMoves-s.moves:Infinity;
 }
 function price(at,kind,target,pull){
  const [aim,low,high,leftMax]=target[kind],over=Math.max(0,low+.01-at.rate)+Math.max(0,at.rate-high+.01);
  return over*120+Math.abs(at.rate-aim)*pull+Math.max(0,at.left-leftMax+.01)*110+
-  (aim<.9?Math.max(0,.38-at.close)*20:0)+Math.max(0,at.time-105)*.15+Math.max(0,45-at.time)*(['first','gentle','rest'].includes(kind)?.02:.12)+at.quick*(kind==='first'?2:8);
+  (aim<.85?Math.max(0,.25-at.close)*20:0)+Math.max(0,at.time-105)*.15+Math.max(0,45-at.time)*(['first','gentle','rest'].includes(kind)?.02:.12)+at.quick*(kind==='first'?2:8);
 }
 // Best budget for a set of attempts, with a penalty for each missed target.
 function settle(runs,hint,kind,target=aims,pull=25){
@@ -184,6 +207,36 @@ function fix(level){
  }
  return choose(level,kind,found);
 }
+// Fewer pieces asked, more obstacles, and only then another deal.
+function rework(level){
+ const page=CAMPAIGN[level-1],own=structuredClone(page),kind=kindOf(level),turns=aims[kind][4],found=[],seen=new Set();
+ const cast=castOf(level),others=firm.filter(t=>cast.includes(t)&&!own.types.includes(t)).slice(0,4);
+ // What the job is known for stays. Something that takes a few hits joins it, or takes the other place.
+ const extras=[own.types,...others.map(t=>[...own.types,t]),...others.map(t=>[own.types[0],t])];
+ for(const [turn,seed] of [own.seed,...Array.from({length:+process.env.WORK||6},(_,k)=>FROM+20+k)].entries()){
+  const types=turn?extras[turn%extras.length]:own.types;
+  for(const more of turn?[0,4]:[0,4,-4]){
+   const keep=!turn&&!more&&own.collect;
+   Object.assign(page,structuredClone(own),{seed,types,moves:CAP,amount:Math.max(3,Math.min(14,own.amount+more)),collect:keep||1,collection:own.collect?Math.round(own.collection*.7):16});
+   for(let pass=0;pass<5;pass++){
+    const key=JSON.stringify(page);if(seen.has(key))break;seen.add(key);
+    const b=plain(level);if(crowded(b))break;
+    const hint=hintRoute(copy(b)),swift=hintRoute.turns;if(hint===Infinity)break;
+    const runs=Array.from({length:32},(_,k)=>play(b,level,k)),typical=mid(runs.map(r=>r.spent.length)),at=settle(runs,hint,kind);
+    if(!at)break;
+    const end=ending(runs,at.moves);found.push({cost:at.cost+odd(at)+work(end)+Math.max(0,6-swift)*5,page:structuredClone(page),hint});
+    // A good player needs six turns. Too short means more to clear, too long means less. The pieces to collect then finish just before the last obstacle.
+    const was=page.amount;
+    if(typical<turns*.75)page.amount=Math.min(14,was+3);else if(typical>turns*1.25)page.amount=Math.max(3,Math.round(was*.7));
+    if(end.last>.72)page.collection=Math.min(70,Math.round(page.collection*1.35));else if(end.last<.55)page.collection=Math.max(8,Math.round(page.collection*.72));else if(page.amount===was)break;
+   }
+  }
+  if(found.filter(f=>f.cost<4).length>1)break;
+ }
+ return choose(level,kind,found);
+}
+// Two hits or more, and any match beside them or any power will do.
+const firm='docket audit cabinet ribbon envelope contract cocoon paperwork corrugated staple wax carbon laminate'.split(' ');
 // Too short to be a level, or too long for a pause.
 const odd=at=>Math.max(0,11-at.moves)*4+Math.max(0,at.time-110)*.4;
 function calibrate(level){
@@ -218,7 +271,7 @@ function choose(level,kind,found){
   Object.assign(page,f.page);
   const b=plain(level),runs=Array.from({length:RUNS},(_,k)=>play(b,level,k)),at=settle(runs,f.hint,kind);
   if(!at)continue;
-  const how={rate:at.rate,...feel(runs,at.moves),...helped(b,level,at.moves,at.rate)},short=kind==='boss'?Math.max(0,20-at.moves)*6:0,ease=stroll(f.page,f.hint,at.moves)+(process.env.FIX?odd(at)+Math.max(0,at.rate-how.help)*80+Math.max(0,how.harm-.04)*80:0),cost=at.cost+flaw(how)+short+ease;
+  const end=process.env.WORK?ending(runs,at.moves):null,how={rate:at.rate,...end,...feel(runs,at.moves),...helped(b,level,at.moves,at.rate)},short=kind==='boss'?Math.max(0,20-at.moves)*6:0,ease=stroll(f.page,f.hint,at.moves)+(end?odd(at)+work(end):process.env.FIX?odd(at)+Math.max(0,at.rate-how.help)*80+Math.max(0,how.harm-.04)*80:0),cost=at.cost+flaw(how)+short+ease;
   if(!best||cost<best.cost)best={level,kind,hint:f.hint,...at,...how,cost,page:{...structuredClone(page),moves:at.moves},rows:runs.map(r=>under(r,at.moves+PIP))};
   if(!flaw(how)&&!short&&!ease&&fits({...at,kind}))break;
  }
@@ -228,7 +281,7 @@ function choose(level,kind,found){
 const limit=kind=>kind==='boss'?140:120;
 // Close enough to ship. Half a move of slack keeps repairs to the clear misses.
 function fits({kind,rate,left,time}){
- const own=kind==='first'||kind==='rest'?aims:bands,[,low,high,leftMax]=own[kind];
+ const [,low,high,leftMax]=aims[kind];
  return rate>=low&&rate<=high&&left<=leftMax+.03&&time<=limit(kind);
 }
 // Full-length attempts on a few more deals, keeping the closest one.
@@ -285,13 +338,13 @@ function hold(old){
 }
 function again(old){
  const {level,kind}=old,page=CAMPAIGN[level-1],start=+process.env.MOVES;Object.assign(page,old.page,{moves:CAP});
- const b=plain(level),runs=Array.from({length:600},(_,k)=>play(b,level,k+start)),[aim,,,,]=aims[kind],target=kind==='normal'?.79:aim;let best=null;
+ const b=plain(level),runs=Array.from({length:+process.env.GAMES||600},(_,k)=>play(b,level,k+start)),[target,low]=aims[kind];let best=null;
  for(let moves=Math.max(8,old.hint+1);moves<=CAP-PIP;moves++){
-  const at=summary(runs.map(r=>under(r,moves+PIP)),moves+PIP),off=Math.abs(at.rate-target);
+  const at=summary(runs.map(r=>under(r,moves+PIP)),moves+PIP),off=Math.abs(at.rate-target)+Math.max(0,at.left-.4)*(at.rate>low?2:0);
   if(!best||off<best.off)best={moves,off,...at};
  }
- const {off,...at}=best;
- return {...old,...at,page:{...page,moves:at.moves},was:old.moves,rows:runs.slice(0,RUNS).map(r=>under(r,at.moves+PIP))};
+ const {off,...at}=best;hintRoute(copy(b));const swift=hintRoute.turns;
+ return {...old,...at,...ending(runs,at.moves),...helped(b,level,at.moves,at.rate),swift,page:{...page,moves:at.moves},was:old.moves,rows:runs.slice(0,RUNS).map(r=>under(r,at.moves+PIP))};
 }
 function proof(level){
  const b=makeLevel(level),from=+process.env.PROOF,win=(options,n=600)=>{let w=0;for(let k=0;k<n;k++)w+=play(b,level,k+from,options).won;return Math.round(1000*w/n)/10};
@@ -319,7 +372,7 @@ if(isMainThread&&/calibrate-drafts/.test(process.argv[1])){
  const safe=r=>{
   const c=seen.get(r.level);
   if(!c||r.time>limit(r.kind)||c.moves!==r.moves||c.seed!==undefined&&c.seed!==r.page.seed)return false;
-  const [,low,high,left]=(bands[r.kind]?bands:aims)[r.kind],both=(r.rate+c.rate)/2;
+  const [,low,high,left]=aims[r.kind],both=(r.rate+c.rate)/2;
   return c.rate>=low&&c.rate<=high&&both>=low+.02&&both<=high-.01&&c.left<=left+.03;
  };
  const todo=process.env.MOVES?wanted.map(n=>done.get(n)).filter(r=>r&&!r.failed&&r.was===undefined):process.env.HOLD?wanted.map(n=>done.get(n)).filter(r=>r&&!r.failed&&r.from!==+process.env.HOLD&&!safe(r)):
@@ -330,4 +383,4 @@ if(isMainThread&&/calibrate-drafts/.test(process.argv[1])){
   w.on('error',fail);w.on('exit',ok);
   w.on('message',r=>r&&appendFileSync(out,JSON.stringify(r)+'\n'));
  })));
-}else if(!isMainThread&&workerData)for(const level of workerData)parentPort.postMessage(process.env.MOVES?again(level):process.env.HOLD?hold(level):process.env.PROOF?proof(level):process.env.CHECK?check(level):process.env.FIX?fix(level):process.env.REPAIR?repair(level):calibrate(level));
+}else if(!isMainThread&&workerData)for(const level of workerData)parentPort.postMessage(process.env.MOVES?again(level):process.env.HOLD?hold(level):process.env.PROOF?proof(level):process.env.CHECK?check(level):process.env.WORK?rework(level):process.env.FIX?fix(level):process.env.REPAIR?repair(level):calibrate(level));

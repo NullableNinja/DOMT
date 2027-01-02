@@ -7,7 +7,7 @@ import './drafts-preview.mjs';
 import {readFileSync,writeFileSync} from 'node:fs';
 import {draftPlans} from './dist/draft-budgets.mjs';
 import {draftRules} from './dist/draftroom.mjs';
-import {bands,summary} from './level-targets.mjs';
+import {summary} from './level-targets.mjs';
 import {kindOf,aims} from './calibrate-drafts.mjs';
 import {writePlans} from './drafts-file.mjs';
 import {writePace} from './report-pace.mjs';
@@ -23,7 +23,7 @@ const line=(name,list)=>{
 };
 console.log('| Cases | Measured | Win rate | Median share left | Wins with 3 or fewer left | Turns | Seconds |');
 for(const kind of Object.keys(aims)){
- const list=cases.filter(c=>kindOf(c.level)===kind),[,low,high,left]=(kind==='first'||kind==='rest'?aims:bands)[kind];
+ const list=cases.filter(c=>kindOf(c.level)===kind),[,low,high,left]=aims[kind];
  line(kind,list);
  console.log('   rate in band',list.filter(c=>c.rate>=low&&c.rate<=high).length,'left on target',list.filter(c=>c.left<=left+.005).length);
 }
