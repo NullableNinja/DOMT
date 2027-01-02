@@ -7,11 +7,11 @@ Every 10 stars are 5 Folded Gems. They are worked out from the stars in the save
 - **Told once**, in one card with the total, to players who already have the Pets tab, after the first level of an update and as the one piece of news of that visit. Everybody else meets it on the Pets card at level 154.
 - **A finished level with a star missing** says so on its sheet: "2 more stars here. 4 to go for 5 gems". Before the Pets tab it says only the first half.
 - **The win sheet** has "+5 gems for 10 stars" only on the win that reaches a step. The news of gems afterwards leaves those out.
-- **Missing stars**, behind the world button on the map: finished levels with one or two stars, nearest first to the world the map shows. Levels that were skipped are not in it. A win that leaves stars behind has one line that leads there too, "2 more stars here", and closing the list comes back to the win. Code: `missing.mjs`, `missing.css`.
+- **Missing stars**, behind the world button on the map: finished levels with one or two stars, nearest first to the world the map shows. Levels that were skipped are not in it. The first win that leaves stars behind has one line that leads there too, "2 more stars here"; later ones only when nothing else is new on that sheet, and never under a boss. Closing the list comes back to the win. Code: `missing.mjs`, `missing.css`.
 
 ## Scrapbook
 
-A heart on the win sheet and on a finished level's sheet, from level 148 (`scrapbook` in `schedule.mjs`, a quiet start that is never written to the save). Up to 200, newest first. The whole card plays the level; its heart takes it out. `scrapCard()` in `scrapbook.mjs` draws one card from plain values and knows nothing about the campaign, so own levels can use it with their own picture, button and heart.
+A heart on the win sheet and on a finished level's sheet, from level 148 (`scrapbook` in `schedule.mjs`, a quiet start that is never written to the save; whoever has a heart keeps the book at any level). Up to 200, newest first. The whole card plays the level; its heart takes it out. `scrapCard()` in `scrapbook.mjs` draws one card from plain values and knows nothing about the campaign, so own levels can use it with their own picture, button and heart.
 
 ## Grown-ups' corner
 
@@ -29,11 +29,12 @@ Rules: `playtime.mjs`. Screens: `corner.mjs`, `corner.css`. It lives in `localSt
 
 ## Save fields and the way back
 
-No new field. Two kinds of mark in `save.seen`:
+No new field. Three kinds of mark in `save.seen`:
 
 | Mark | What | An older version |
 | --- | --- | --- |
 | `star-gems` | The card about stars has been shown | Plays on. Leaves it out of a backup, so the card may come once more |
+| `star-line` | The line on the win sheet has been shown once | The same. The line may come once more |
 | `fav-<level>` | A favorite, in the order picked | Plays on and keeps it on the phone. Leaves it out of a backup and the cloud. "Show all tips again" there clears the hearts |
 
 Older versions throw unknown names out of `seen` before they check a file. A new name anywhere else would make them refuse the whole backup. This version asks before a sync replaces a scrapbook with an empty one.

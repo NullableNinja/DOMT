@@ -47,7 +47,7 @@ The one exception to rule 1 is the age question. It has to come before anything 
 | 136 | Night Mail | Card | Here |
 | 142 | Watch it again (playback) | A line on the result sheet, no card | Coming |
 | 148 | Multiplier and race | Part of the Case of the Week: the tag, and one line the first time | Coming |
-| 11 | Missing stars | A row behind the world button, and one line on a win that left some behind | Here |
+| 11 | Missing stars | A row behind the world button, and one line on the first win that leaves some behind, later only on a sheet without other news | Here |
 | 148 | Scrapbook | A heart on the win sheet and a page at HQ, no card | Here |
 | 154 | Pets | Card | Here |
 | 154 | Gems for stars | Part of the Pets card. Whoever has the pets already gets one card with the total, as the one piece of news of a visit, before anything late | Here |

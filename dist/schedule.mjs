@@ -66,7 +66,9 @@ export function validSchedule(s){
   Object.entries(x.open).every(([id,n])=>(Object.hasOwn(BY_ID,id)||RETIRED.includes(id))&&Number.isSafeInteger(n)&&n>=0&&n<=100000001);
 }
 const alone=(s,id)=>QUIET_START.includes(id)&&s.highest>=BY_ID[id].at;
-export const isOpen=(s,id)=>!s.schedule||Object.hasOwn(s.schedule.open,id)||alone(s,id);
+// Whoever has a heart already keeps the book, at any level. That is not written down: an older version would
+// refuse a schedule with a name it does not know.
+export const isOpen=(s,id)=>!s.schedule||Object.hasOwn(s.schedule.open,id)||alone(s,id)||id==='scrapbook'&&Object.keys(s.seen||{}).some(k=>k.startsWith('fav-'));
 const waiting=s=>s.schedule?SCHEDULE.filter(f=>!isOpen(s,f.id)&&!QUIET_START.includes(f.id)):[];
 const lastIntro=s=>Math.max(-GAP,...Object.values(s.schedule.open).filter(Boolean));
 // Room for a card: a calm level, not too soon after the last one, and no board begun. The gap
