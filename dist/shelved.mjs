@@ -28,6 +28,8 @@ export const validShelved=s=>!('shelved' in s)||plain(s.shelved)&&Object.keys(s.
 // volume are still on their way, and nobody can say what is new.
 export function shelve(s,{modes,keys,words,fits,ready}){
  if(!plain(s))return s;
+ // The mode is only unknown if there was a place for it. A bad word there is damage.
+ const strange=typeof s.mode==='string'&&NAME.test(s.mode)&&!keys.has(s.mode)&&Object.hasOwn(s,s.mode)&&(s[s.mode]===null||isBoard(s[s.mode]));
  const shelf=plain(s.shelved)?s.shelved:{},news=b=>isBoard(b)&&ready(b)&&isNews(b,words);
  // A board that has found its version again.
  for(const [k,b] of Object.entries(shelf)){
@@ -44,7 +46,7 @@ export function shelve(s,{modes,keys,words,fits,ready}){
  for(const k of Object.keys(s))if(!keys.has(k)&&k!=='trial'&&k!=='shelved'&&NAME.test(k)){
   if(isBoard(s[k])){if(!s[k].rewarded)put(k,s[k]);delete s[k]}else if(s[k]===null)delete s[k];
  }
- if(typeof s.mode==='string'&&s.mode!=='trial'&&s.mode!=='payday'&&!modes.includes(s.mode)||modes.includes(s.mode)&&!s[s.mode]&&shelf[s.mode])s.mode='journey';
+ if(strange||modes.includes(s.mode)&&!s[s.mode]&&shelf[s.mode])s.mode='journey';
  if(Object.keys(shelf).length)s.shelved=shelf;else delete s.shelved;
  return s;
 }
