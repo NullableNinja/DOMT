@@ -9,7 +9,7 @@ const unknown=b=>!!(b.concept&&(!rules.has(b.concept.id)||isPress(b)&&!(b.level>
  Array.isArray(b.tiles)&&b.tiles.some(t=>t&&('pulp' in t||'red' in t)));
 export function soften(s){
  if(!s||typeof s!=='object')return s;
- for(const mode of ['journey','replay','challenge','bonus']){
+ for(const mode of ['journey','replay','challenge','bonus','trial']){
   const b=s[mode];if(!b||typeof b!=='object')continue;
   // Marked spaces are only a promise about the next strike. Here bosses strike without one.
   delete b.aims;
