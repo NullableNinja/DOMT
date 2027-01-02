@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {makeLevel,move,legalMoves} from './dist/engine.mjs';
-import {bounds,frameBoard,step,place,spoken,layers,stutters,swipeTo,SWIPE,drawKit,aheadFits,stillThere,stirredBy,afterFall} from './dist/pieces.mjs';
+import {bounds,frameBoard,step,place,spoken,layers,stutters,swipeTo,SWIPE,drawKit,aheadFits,stillThere,stirredBy,unsettled,afterFall} from './dist/pieces.mjs';
 import {readSave,encodeSave} from './dist/transfer.mjs';
 import {init,prepBoard,today} from './dist/progress.mjs';
 import {OBSTACLES} from './dist/engine.mjs';
@@ -105,14 +105,15 @@ assert(!stutters([]));assert(!stutters(Array(60).fill(17)));assert(!stutters([..
  for(const f of [{kind:'fall',falling:[{i:1}]},{kind:'fall',created:[0]},{kind:'clear',indices:[1]},{kind:'shuffle'},{kind:'book'}])assert.ok(!ask([{...f,state:next}]),'the same colour may come back, but it is not the same piece');
  assert.ok(!ask([],next,{was:board([2,2,3])}),'another piece lay there when the finger came down');
  assert.ok(!ask([],board([1,null,3])));
- const late={state:was,frame:{falling:[{i:0}]},at:1000},fly=now=>aheadFits({frames:[late.frame],next},late,0,1,{now});late.frame.state=was;
- assert.ok(!fly(1050)&&fly(1200),'still in the air, then landed');
+ const late={state:was,frame:{falling:[{i:0}]},at:1000,drops:{by:new Map([[0,{near:150}]])}},fly=now=>aheadFits({frames:[late.frame],next},late,0,1,{now});late.frame.state=was;
+ assert.ok(!fly(1149)&&fly(1150),'still in the air, then close enough');
+ assert.deepEqual([unsettled(late,3,1100),unsettled(late,3,1200),unsettled(null,3,0)],[[0],[],[]]);
  // A finger that rested through the move swipes only what it came down on.
  assert.ok(stillThere(was,next,new Set(),0,1));assert.ok(!stillThere(board([2,2,3]),next,new Set(),0,1),'another piece under the finger');
  assert.ok(!stillThere(was,next,new Set([1]),0,1),'the same colour fell in beside it');assert.ok(!stillThere(was,board([1,null,3]),new Set(),0,1)&&!stillThere(undefined,next,new Set(),0,1));
  assert.deepEqual(stirredBy({kind:'fall',falling:[{i:1}],created:[2]},3),[1,2]);assert.deepEqual(stirredBy(null,3),[]);assert.deepEqual(stirredBy({kind:'shuffle'},2),[0,1]);
- // The last fall waits for its landing and no longer. Falls in the middle keep their pace.
- assert.deepEqual([{created:[1]},{events:[{type:'mail'}]},{events:[{type:'unfold'}]},{}].map(f=>[afterFall(f),afterFall(f,true)]),[[350,280],[420,280],[420,420],[175,175]]);}
+ // Everything waits for the landing. News and a new power get a little more, at the end of a move hardly any.
+ assert.deepEqual([{created:[1]},{events:[{type:'mail'}]},{events:[{type:'unfold'}]},{}].map(f=>[afterFall(f,false,160),afterFall(f,true,160),afterFall(f,true,390)]),[[280,230,390],[420,230,390],[420,420,420],[160,160,390]]);}
 
 // A redrawn tray leaves the keyboard on the same button.
 {const row=[['hint'],['boost','cut'],['boost','cross']],make=off=>row.map(([action,boost],k)=>({off:off===k,offsetWidth:40,dataset:{action,...(boost?{boost}:{})},focus(){globalThis.document.activeElement=this},removeAttribute(){},toggleAttribute(){}}));

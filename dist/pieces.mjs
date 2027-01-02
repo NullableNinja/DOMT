@@ -58,22 +58,28 @@ export function swipeTo(n,i,dx,dy,far,wait=true){
 // turn: the frames being played and the board they end on. shown: what the screen shows now.
 // was: the board when the finger came down.
 const seen=(s,i)=>{const t=s?.tiles[i];return t?[t.c,t.p||'',t.cargo?1:0,t.gilded?1:0,s.obstacles?.[i]?.type||''].join():null};
+// Is the piece that belongs on space i still on its way, so that a finger there means another one?
+export const inAir=(shown,i,now)=>{const d=shown?.drops?.by.get(i);return !!d&&now-shown.at<d.near};
 const stirs=(f,i)=>!!(f.falling?.some(x=>x.i===i)||f.created?.includes(i)||f.kind==='clear'&&f.indices?.includes(i)||f.kind==='shuffle'||f.kind==='book');
 export function aheadFits(turn,shown,a,b,{was=shown.state,now=Infinity,legal=()=>true}={}){
  const at=turn.frames.findIndex(f=>f.state===shown.state),rest=turn.frames.slice(at+1);
- // For a moment after a fall begins, the piece under the finger is still another one.
- const flying=i=>now-shown.at<140&&!!shown.frame?.falling?.some(x=>x.i===i);
  return [a,b].every(i=>{
   const face=seen(shown.state,i);
-  return face!==null&&seen(was,i)===face&&!flying(i)&&rest.every(f=>!stirs(f,i)&&seen(f.state,i)===face)&&seen(turn.next,i)===face;
+  return face!==null&&seen(was,i)===face&&!inAir(shown,i,now)&&rest.every(f=>!stirs(f,i)&&seen(f.state,i)===face)&&seen(turn.next,i)===face;
  })&&legal();
 }
 // A finger that came down while the last move still played, and swipes now that the board is free.
 // Both pieces must be the very ones it came down on: nothing moved, cleared or covered them since.
 export const stillThere=(was,now,stirred,...spaces)=>spaces.every(i=>{const face=seen(now,i);return face!==null&&seen(was,i)===face&&!stirred?.has(i)});
+// What a finger that comes down now cannot mean: pieces still in the air, or only just put there.
+export const unsettled=(shown,size,now)=>shown?stirredBy(shown.frame,size).filter(i=>shown.drops?.by.has(i)?inAir(shown,i,now):now-shown.at<140):[];
 export const stirredBy=(f,size)=>f?Array.from({length:size},(_,i)=>i).filter(i=>stirs(f,i)):[];
-// How long the board rests after a fall. Pieces land after 280 ms. The last fall of a move waits for nothing else.
-export const afterFall=(frame,last=false)=>last&&(frame.events?.length||frame.created?.length)&&!frame.events?.some(e=>e.type==='unfold')?280:frame.events?.length?420:frame.created?.length?350:175;
+// How long the board rests after a fall: until the last piece has landed (`land`, see fall.mjs). A new
+// power or the news of an event is given a moment more, but the last fall of a move waits for little else.
+export const afterFall=(frame,last=false,land=175)=>{
+ const told=frame.events?.length,slow=frame.events?.some(e=>e.type==='unfold');
+ return Math.max(land,last&&(told||frame.created?.length)&&!slow?230:told?420:frame.created?.length?280:0);
+};
 
 /* ---- Keyboard and screen readers ---- */
 export const BOARD_HELP='Arrow keys move around. Shift and an arrow swaps two pieces. Enter picks a piece or fires a power. Press I to look closer.';
