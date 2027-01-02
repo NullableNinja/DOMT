@@ -64,15 +64,6 @@ export function encounterKeys(b){
  if(b.level===11)out.push('skill');
  return [...new Set(out)]
 }
-export function lookAt(b,i,gold=true){
- const t=b.tiles[i],o=b.obstacles[i];
- return '<h2>On this space</h2>'+
- (gold&&t?.gilded?'<p><b>Golden Paper</b> · Match this '+COLORS[t.c]+' like any other. Clear it to collect the foil edition.</p>':'')+
- (o?card(o.type)+'<p>'+o.hp+' hit'+(o.hp===1?'':'s')+' left'+(o.color!=null?' · '+COLORS[o.color]:'')+'</p>':'')+
- (t?.cargo?card('cargo'):t?.p?card(t.p)+'<p>Tap to fire or swipe into another power. '+(t.p==='prism'?'Swap with an element to pick the color.':'The small '+COLORS[t.c]+' chip shows which element it can match.')+'</p>':t?'<div class="instruction"><span>'+gem(t.c)+'</span><div><b>'+COLORS[t.c]+'</b><small>Match 3 or more of this shape.</small></div></div>':'')+
- (b.current?.includes(i)?card('current'):'')+(b.seams?.some(e=>e.hp&&[e.a,e.b].includes(i))?card('seams'):'')+(b.portals?.some(p=>[p.from,p.to].includes(i))?card('portals'):'')+
- '<button class="primary" data-action="close">Got it</button>';
-}
 export function school(s,tab){
  const done=Object.keys(s.certified).length,next=lessons.find(p=>!s.certified[p])||lessons[0];
  return '<section class="sh-page">'+pageHead('Training')+
