@@ -101,6 +101,14 @@ for(const clock of [true,false]){
 assert.ok(stampArt(3,812).includes('postage'));
 for(const s of [rescueBoard(3),rescueBoard(3,{clock:false}),rescueBoard(3,{tries:1})]){assert.match(rescueIntro(s),/Help Memo!/);assert.match(roomMarkup(s),/rs-cabinet/)}
 
+/* Every sound it asks for is one the game can make. A wrong name is silent and says nothing. */
+{const {readFileSync}=await import('node:fs'),read=f=>readFileSync(new URL('./dist/'+f,import.meta.url),'utf8');
+ const table=/RESCUE_SOUNDS=(\{[^}]*\})/.exec(read('app.mjs'))[1],cues=new Set([...read('audio.mjs').matchAll(/case '(\w+)':/g)].map(m=>m[1]));
+ const names=new Map([...table.matchAll(/(\w+):\['(\w+)'/g)].map(m=>[m[1],m[2]]));assert.ok(names.size>=7);
+ for(const [k,name] of names)assert.ok(cues.has(name),k+' asks for '+name);
+ const asked=[...read('rescue-ui.mjs').matchAll(/host\.sound\(([^)]*)\)/g)].flatMap(m=>[...m[1].matchAll(/'(\w+)'/g)].map(x=>x[1]));assert.ok(asked.length>=7);
+ for(const k of asked)assert.ok(names.has(k),'no sound for '+k)}
+
 /* A child of six gets there at the first or second try, and so does everybody else. */
 for(const [who,make,every] of PLAYERS)for(const clock of [true,false]){
  const games=Array.from({length:60},(_,k)=>game(make,every,k*7907+11,{clock})),won=games.filter(g=>g.won).length/games.length,turns=games.reduce((n,g)=>n+g.turns,0)/games.length;
