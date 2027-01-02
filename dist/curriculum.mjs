@@ -203,6 +203,10 @@ export function setList(set){
 }
 
 
+// Goals set by hand, on top of the plan. Nothing but clearing wins in bursts or is over too soon, so these
+// levels want a color as well, or more of it. Level 53 has one parcel instead of two.
+const amended={53:{parcels:1},65:{collect:1,collection:40},75:{collection:36},96:{collection:30},98:{collect:1,collection:40},185:{collect:1,collection:40},189:{collect:1,collection:40},
+ 209:{collect:1,collection:32},214:{collection:35},253:{collect:1,collection:32},268:{collect:1,collection:46}};
 // The rules a tuned page uses, read from its recipe and its obstacle list.
 export const pageRules=(page,recipe)=>[...new Set([...Object.keys(page.set||{}),...ruleOf[recipe.feature]||[],...ruleOf[page.extra]||[]].flatMap(r=>[r,...brings[r]||[]]))];
 
@@ -350,7 +354,7 @@ export function drawCurriculum({shapes,recipes,layouts,classic,filed=[],last=LAS
    const [seed,moves,colors,size]=deal;
    if(level>OPENING){
     sheet.draft=Object.fromEntries(['set','collection','bossHP'].filter(k=>sheet[k]!=null).map(k=>[k,sheet[k]]));
-    Object.assign(sheet,{seed,moves,colors},resize(sheet,size));
+    Object.assign(sheet,{seed,moves,colors},resize(sheet,size),amended[level]);
    }
   }
   if(sheet.set)sheet.amount=setList(sheet.set).length;

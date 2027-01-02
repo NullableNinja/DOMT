@@ -23,6 +23,8 @@ import {PACE} from './dist/pace.mjs';
 import {writePace} from './report-pace.mjs';
 
 const START=HELP.moves;
+// Set by hand: the first five rise in health, 80 and 160 came from full careers. Only LEVELS=... fits them again.
+const BY_HAND=[10,20,30,40,50,80,160];
 // The usual player of sim/measure.mjs: two extra moves, and a coworker's skill used once, as soon as it is
 // ready. Plays take turns with everybody hired by then. Before the staff room opens there is no skill.
 const STAFF=SCHEDULE.find(f=>f.id==='staff').at,crewAt=level=>level<STAFF?[]:COMP.filter(c=>c.sprite===0||c.unlock<level).map(c=>c.sprite);
@@ -56,7 +58,7 @@ function play({level,kind,tune,runs,from=0}){
 if(!isMainThread)parentPort.on('message',({id,job})=>parentPort.postMessage({id,out:play(job)}));
 else{
  const RUNS=+process.env.RUNS||200,report=process.argv[2]==='report';
- const levels=(process.env.LEVELS?.split(',').map(Number)||Array.from({length:CAMPAIGN_LENGTH/10},(_,k)=>10*(k+1))).filter(n=>n%10===0);
+ const levels=(process.env.LEVELS?.split(',').map(Number)||Array.from({length:CAMPAIGN_LENGTH/10},(_,k)=>10*(k+1)).filter(n=>report||!BY_HAND.includes(n))).filter(n=>n%10===0);
  const pool=Array.from({length:+process.env.WORKERS||4},()=>new Worker(new URL(import.meta.url)));
  const waiting=new Map(),queue=[];let next=0;const idle=[...pool];
  const feed=()=>{while(idle.length&&queue.length){const w=idle.pop(),q=queue.shift();waiting.set(q.id,{...q,w});w.postMessage({id:q.id,job:q.job})}};
