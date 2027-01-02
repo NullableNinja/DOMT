@@ -811,7 +811,7 @@ const cocoa=createCocoa({save:()=>save,state:()=>state(),persist:()=>persist(),m
 // Watch it again: every game is written down, see watch-door.mjs. This is what the player page draws with.
 const replays=createDoor({board:(s,f=null)=>renderBoard(s,f),hud:s=>renderHUD(s),swap:(a,b)=>animateSwap(a,b),sound:x=>sound(x),motion:()=>bossMotion(),
  match:(f,was)=>music.match(f,was),frame:(f,was)=>playFrame(f,$('board'),$('boardShell'),gem,bossMotion(),was,null),
- powers:f=>playPowers(f.powerFX,$('board'),$('boardShell'),gem,bossMotion(),impactPlan(f,f.state.n)),tidy:()=>handOver($('boardShell')),
+ powers:f=>playPowers(f.powerFX,$('board'),$('boardShell'),gem,bossMotion(),impactPlan(f,f.state.n)),
  room:s=>worldStyle(regionNum(s.level)-1),pip:()=>dressedPip(save,creature),goalArt:(s,x)=>goalArt(s,x),modal:(...x)=>modal(...x),say:x=>toast(x),
  title:s=>s.payday?paydayInfo(s.payday).name:s.bonus?bonusInfo(s.bonus).name:isFile(s,s.day)?fileName(s.day):'Case of the Day',
  nameOf:x=>x.mode==='bonus'?'Bonus stage':x.mode==='payday'?'Payday':x.mode==='challenge'?'Today’s File':'Level '+x.level.toLocaleString('en-US'),

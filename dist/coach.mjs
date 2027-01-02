@@ -3,7 +3,7 @@
 // and the share of those games that is won is the chance at that board. Two moves are compared the same way, from
 // the board before the refill, so that luck nobody could see never counts as a mistake.
 //   const c=createCoach(game); while(!c.step());  one small piece of work at a time, for idle moments
-import {move,legalMoves,ideas,POWERS,COLORS} from './engine.mjs';
+import {move,legalMoves,POWERS,COLORS} from './engine.mjs';
 import {policy,readBoard,valueOf} from './play-policy.mjs';
 import {manyOf} from './objectives.mjs';
 import {act} from './replay.mjs';
@@ -13,6 +13,8 @@ export const TIPS=3,LINE=16,PROBE=12,PROOF=120;
 // How much better a move must do in the proof before Pip says anything: twice the noise, and worth telling.
 export const MARGIN=.13;
 const mix=(a,b)=>{let h=Math.imul(a^0x9e3779b9,0x85ebca6b)^Math.imul(b+0x7f4a7c15,0xc2b2ae35);h^=h>>>15;return h>>>0};
+// Is the second number really bigger? A share can look certain in a few games, so it counts two more on each side.
+const clear=(a,b,n,times)=>{const p=(a+2)/(n+4),q=(b+2)/(n+4);return (b-a)/n>=MARGIN&&b-a>=times*n*Math.sqrt((p*(1-p)+q*(1-q))/n)};
 const same=(x,y)=>x.k===y.k&&(x.a===y.a&&x.b===y.b||x.a===y.b&&x.b===y.a);
 // One game played on from this board, with other pieces to come. Gives true if it is won. It stops for breath
 // after every move, so that a slow phone never holds up the picture.
@@ -26,10 +28,16 @@ export function* playOn(s,seed,first=null){
  return b.status==='won';
 }
 const turn=(s,x)=>x.k==='swap'&&s.status==='playing'&&!s.payday&&!s.opening;
-// What else could have been done here: the hint's own ideas, and what a careful player likes the look of.
-export function others(s,x){
- const list=[...ideas(s,3)],info=readBoard(s,true);
- list.push(...legalMoves(s).map(m=>({m,v:valueOf(s,m,info,'fair')})).sort((a,b)=>b.v-a.v).slice(0,2).map(y=>y.m));
+// What else could have been done here: the moves that do most for the goals, and what a careful player likes the
+// look of. The same thoughts as a hint, one move at a time.
+export function* others(s,x){
+ const all=legalMoves(s),info=readBoard(s,true),worth=[],hp=b=>b.obstacles.reduce((n,o)=>n+(o?.type==='permit'?o.hp*15:o?.goal?o.hp:0),0);
+ for(const m of all){
+  const r=move(s,m.a,m.b,{record:false});yield;if(!r.valid)continue;const b=r.state;
+  worth.push({m,v:(b.status==='won'?1e5:0)+(s.bossHP-b.bossHP)*6+(hp(s)-hp(b))*12+b.tiles.filter(t=>t?.p).length*4+s.goals.reduce((n,g,k)=>n+(b.goals[k].done-g.done)*(g.kind==='obstacles'?45:g.kind==='concept'?5000:20),0)});
+ }
+ const list=worth.sort((a,b)=>b.v-a.v).slice(0,3).map(y=>y.m);
+ list.push(...all.map(m=>({m,v:valueOf(s,m,info,'fair')})).sort((a,b)=>b.v-a.v).slice(0,2).map(y=>y.m));
  const out=[];for(const {a,b} of list){const y={k:'swap',a,b};if(!same(x,y)&&!out.some(z=>same(z,y)))out.push(y)}
  return out.slice(0,4);
 }
@@ -125,21 +133,26 @@ export function createCoach(game,{seed=0x2f6e2b1,line=LINE,probe=PROBE,proof=PRO
   c.helped=did.filter(x=>x.share>.04).sort((a,b)=>b.share-a.share).slice(0,3).sort((a,b)=>a.at-b.at);yield;
   // A Payday and Pip's first bonus stage can not be lost, so there is nothing to work out.
   if(end.payday||end.bonus===OPENING){c.sure=true;c.done=true;return}
-  // The line. A long game is tried at every second board.
-  const open=states.flatMap((s,i)=>s.status==='playing'?[i]:[]),every=open.length>18?2:1,some=open.filter((i,k)=>k%every===0||k===open.length-1);
-  for(const [k,i] of some.entries()){
-   let n=0;for(let j=0;j<line;j++){n+=yield* playOn(states[i],mix(seed+j,i));c.games++}
-   raw.push({i,v:n/line});c.part=.3*(k+1)/some.length;
-  }
-  c.chance=states.map((_,i)=>near(i));yield;
+  // The line, roughly: half the games at every second board. That is enough to know where to look, and the tips
+  // should be there while the game is still being watched. The rest of the line comes last.
+  const open=states.flatMap((s,i)=>s.status==='playing'?[i]:[]),rough=line>>1;
+  const draw=function*(list,from,to){
+   for(const i of list){
+    let n=0;for(let j=from;j<to;j++){n+=yield* playOn(states[i],mix(seed+j,i));c.games++}
+    const r=raw.find(r=>r.i===i);if(r){r.won+=n;r.n+=to-from;r.v=r.won/r.n}else raw.push({i,won:n,n:to-from,v:n/(to-from)});
+   }
+   c.chance=states.map((_,i)=>near(i));
+  };
+  const some=open.filter((i,k)=>k%2===0||k===open.length-1);
+  yield* draw(some,0,rough);yield;
   // The moments where something else might have done better, the biggest drops first.
   const ch=c.chance,drop=i=>ch[i]-ch[i+1],at=actions.flatMap((x,i)=>turn(states[i],x)&&ch[i]>=.08&&ch[i+1]<.97?[i]:[]).sort((i,j)=>drop(j)-drop(i)).slice(0,10);
   for(const [done,i] of at.entries()){
    if(c.tips.length>=tips)break;
-   c.part=.3+.7*done/at.length;
+   c.part=.2+.7*done/at.length;
    // Two tips about one moment would be nagging.
    if(c.tips.some(t=>Math.abs(t.at-i)<2))continue;
-   const tries=others(states[i],actions[i]);yield;
+   const tries=yield* others(states[i],actions[i]);yield;
    const rate=function*(x){let n=0;for(let k=0;k<probe;k++){n+=yield* playOn(states[i],mix(seed+901+k,i),x);c.games++}return n/probe};
    const mine=yield* rate(actions[i]);let best=null;
    for(const x of tries){const v=yield* rate(x);if(!best||v>best.v)best={x,v}}
@@ -150,12 +163,14 @@ export function createCoach(game,{seed=0x2f6e2b1,line=LINE,probe=PROBE,proof=PRO
     const s=mix(seed+50021+n,i);yours+=yield* playOn(states[i],s,actions[i]);better+=yield* playOn(states[i],s,best.x);n++;c.games+=2;
     // No need to go on with what will not be told.
     if(n===proof/3&&better-yours<n*.06)break;
+    // And none to go on with what is plain already. Sooner means surer: more than three times the noise.
+    if(n%20===0&&n>=40&&n<proof&&clear(yours,better,n,3.3))break;
    }
-   const p=yours/n,q=better/n,noise=Math.sqrt((p*(1-p)+q*(1-q))/n);
-   if(n===proof&&q-p>=Math.max(MARGIN,2*noise)){
+   if(clear(yours,better,n,n===proof?2:3.3)){
     c.tips.push({at:i,x:best.x,yours,better,n,say:sayOf(states[i],best.x,actions[i])});c.tips.sort((a,b)=>a.at-b.at);
    }
   }
+  yield* draw(some,rough,line);if(open.length<=18)yield* draw(open.filter(i=>!some.includes(i)),0,line);
   c.part=1;c.done=true;
  }
  const run=work();

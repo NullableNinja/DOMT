@@ -6,6 +6,7 @@ import {ICON} from './desk.mjs';
 import {levelTitle} from './objectives.mjs';
 import {place} from './pieces.mjs';
 import {FOLDS} from './engine.mjs';
+import {handOver} from './effects.mjs';
 
 const svg=d=>'<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">'+d+'</svg>';
 const PLAY=svg('<path d="M7 4.5v15a1 1 0 0 0 1.6.8l11-7.5a1 1 0 0 0 0-1.6l-11-7.5A1 1 0 0 0 7 4.5z"/>'),PAUSE=svg('<rect x="6" y="4" width="4.5" height="16" rx="1.5"/><rect x="13.5" y="4" width="4.5" height="16" rx="1.5"/>'),
@@ -23,7 +24,7 @@ export function stopWatch(){if(!now)return;now.gone=true;now.turn++;clearTimeout
 export function openWatch(text,g){
  const r=replay(text);if(!r.ok)return r.why==='changed'?CHANGED:'This game can’t be read any more.';
  stopWatch();
- now={...r,g,at:0,playing:false,speed:1,turn:0,coach:createCoach(r),tip:null,told:new Set(),timer:0,gone:false,calm:!g.motion()};
+ now={...r,g,at:0,playing:false,speed:1,turn:0,coach:createCoach(r),tip:null,told:new Set(),seen:new Set(),timer:0,gone:false,calm:!g.motion()};
  return '';
 }
 const nameOf=s=>s.bonus||s.payday||s.day!=null?now.g.title(s):levelTitle(s);
@@ -61,7 +62,7 @@ function press(a){
  else if(a==='back'){halt();show(Math.max(0,w.at-1))}
  else if(a==='fore'){halt();if(w.at<w.actions.length)forward(w.turn)}
  else if(a==='speed'){w.speed={1:2,2:4,4:1}[w.speed];keys()}
- else if(a==='tip'){const all=w.coach.tips,t=all.find(t=>t.at>w.at)||all[0];if(t){halt();show(t.at)}}
+ else if(a==='tip'){const all=w.coach.tips,t=all.find(t=>!w.seen.has(t.at))||all.find(t=>t.at>w.at)||all[0];if(t){halt();show(t.at)}}
  else if(a==='go'){if(w.tip)w.told.add(w.tip.at);play()}
  else if(a==='try'){const t=w.tip;halt();w.g.tryFrom(w.states[t.at])}
  else if(a==='how'){halt();w.g.modal(howItWent(),true,'wt-dialog')}
@@ -108,7 +109,7 @@ async function forward(id){
    if(f.kind==='clear'){
     if(f.powerFX?.length&&w.speed===1){await g.powers(f);if(!alive(id))break}
     g.frame(f,before);if(f.indices.length)g.match(f,before);await wait(170);if(!alive(id))break;
-    g.hud(f.state);g.board(f.state,f);g.tidy();before=f.state;continue;
+    g.hud(f.state);g.board(f.state,f);handOver($('#boardShell'));before=f.state;continue;
    }
    if(!f.state)continue;
    g.board(f.state,f);g.hud(f.state);before=f.state;await wait(f.kind==='fall'?240:f.kind==='attack'||f.events?.length?320:160);
@@ -116,7 +117,7 @@ async function forward(id){
  }else if(alive(id)){if(x.k==='swap'){point(x);await wait(w.calm?500:260)}}
  // Whoever pressed something else in the meantime decides what is shown.
  if(!alive(id))return;
- g.tidy();show(i+1);
+ handOver($('#boardShell'));show(i+1);
 }
 
 /* ---- Words and the strip ---- */
@@ -132,7 +133,9 @@ function line(){
 }
 function mind(){
  const el=$('.wt-mind');if(!el)return;const c=now.coach,k=c.tips.length;
- const text=c.sure?'':!c.done?'Pip is looking…':k?'':now.states.at(-1).status==='won'?'Pip has nothing to add!':'No tips. Just bad luck!';
+ // On a slow phone a tip can come when its move has gone by. Then it waits here, and the button lights up.
+ const late=c.tips.filter(t=>t.at<now.at&&!now.seen.has(t.at)).length;$('.wt-next')?.classList.toggle('lit',!!late);
+ const text=c.sure?'':late?'Pip found '+(late===1?'a tip':late+' tips')+'!':!c.done?'Pip is looking…':k?'':now.states.at(-1).status==='won'?'Pip has nothing to add!':'No tips. Just bad luck!';
  if(el.textContent!==text)el.textContent=text;
  const b=$('.wt-next');if(b){b.disabled=!k;b.innerHTML='<i aria-hidden="true">'+now.g.pip()+'</i><span>'+(k===1?'1 tip':k?k+' tips':'Tips')+'</span>'}
 }
@@ -152,7 +155,7 @@ function tip(){
  if(!t){if(was)el.innerHTML='';return}
  el.innerHTML='<span class="wt-pip" aria-hidden="true">'+w.g.pip()+'</span><div><p><b>'+t.say+'</b></p><p class="wt-tried">'+triedText(t)+'</p></div>';
  $('.wt-try').hidden=!w.g.canTry(w.states[t.at]);
- point(t.x);
+ w.seen.add(t.at);mind();point(t.x);
 }
 
 /* ---- Pip thinks in the gaps ---- */
@@ -161,7 +164,7 @@ function think(){
  const go=idle=>{
   if(now!==w||w.gone||!$('.wt'))return;
   if(document.hidden){setTimeout(()=>later(go),1000);return}
-  const c=w.coach,had=c.tips.length,line=!!c.chance,end=performance.now()+Math.max(4,Math.min(w.playing?8:14,idle?.timeRemaining?.()??8));
+  const c=w.coach,had=c.tips.length,line=!!c.chance,end=performance.now()+Math.max(4,Math.min(w.playing?12:16,idle?.timeRemaining?.()??8));
   try{while(!c.step()&&performance.now()<end);}catch(e){console.error(e);c.done=true}
   if(c.tips.length!==had){strip();mind();if(!w.playing&&!w.tip&&tipAt(w.at))show(w.at)}
   // The open card learns what is new without losing its place.

@@ -61,13 +61,13 @@ Not written down: lessons, practice, the test room and the mini stages.
 ## What Pip says, and when
 
 - **The chance** at a board is the share of 16 games won when a careful player (`play-policy.mjs`) plays on from there with other pieces falling in. The line is smoothed.
-- **A tip** needs more. The moves with the biggest drop after them are looked at, and up to four others are tried. The best one and the played one are then played 120 more times each, with pieces nobody has looked at. Pip speaks only when the other move wins at least 13 in 100 more often and the difference is twice the noise. At most three tips.
+- **A tip** needs more. The moves with the biggest drop after them are looked at, and up to four others are tried. The best one and the played one are then played again up to 120 times each, with pieces nobody has looked at. It stops sooner only when the answer is plain, at more than three times the noise. Pip speaks only when the other move wins at least 13 in 100 more often and the difference is twice the noise. At most three tips.
 - Both moves start from the board before the refill, and the refill is drawn anew. So bad luck is never called a mistake.
 - The sentence names only what the move does before anything new falls in, and only what it does better than the one that was played. The second line gives the numbers as they are.
 - “Moves that helped most” and the power-ups are counted, not guessed.
 - Paydays and the first bonus stage can't be lost. They have no line and no tips.
 
-The work is done in slices of 8 to 14 ms while the page is idle.
+The work is done in slices of 12 to 16 ms while the page is idle: a rough line first, then the tips, then the rest of the line. All of it takes 2 to 6 seconds on a fast machine. With the processor slowed down six times, the first tip came after 24 to 34 seconds and all was done after 32 to 49. A tip that comes when its move has gone by lights up the button.
 
 ## Try from here
 
