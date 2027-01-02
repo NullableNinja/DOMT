@@ -2,6 +2,7 @@ import {orderFor,trackOrder} from './orders.mjs';
 import {ownMoves} from './spend.mjs';
 import {pursePay} from './coins.mjs';
 import {toughPay} from './tough.mjs';
+import {BOUNTY} from './arrivals.mjs';
 import {dropStep,straightWins} from './ladder.mjs';
 import {isOpen} from './schedule.mjs';
 import {countGoals} from './events.mjs';
@@ -70,7 +71,7 @@ export function init(s){
  s.stats={clears:0,made:0,fired:0,paired:0,bestChain:0,score:0,skills:0,prisms:0,dailies:0,...s.stats};
  s.bests??={};s.medals??={};s.milestones??={};s.days??={last:-2,run:0,best:0};
  s.companions??={0:1};s.companions[0]??=1;
- if(migrated)for(const c of COMP)if(s.stars[c.unlock])s.companions[c.sprite]??=1;
+ if(migrated)for(const c of COMP)if(s.stars[c.first])s.companions[c.sprite]??=1;
  if(!s.companions[s.equipped])s.equipped=0;
  for(const key of ['journey','trial','challenge','replay']){
   const b=s[key];if(!b)continue;
@@ -273,8 +274,10 @@ export function finishBoard(s,b,index=dayIndex()){
   if(b.first){
    s.highest=Math.max(s.highest,n+1);s.streak++;
    if(b.boss!==null){
-    b.unlocked=b.legacyRecruit||BOSSES[b.boss].recruit;
-    s.companions[b.unlocked]=(s.companions[b.unlocked]||0)+1;
+    // They join at their own level, gain a rank if they are already here, and otherwise leave a bounty.
+    const who=b.legacyRecruit||BOSSES[b.boss].recruit;
+    if(b.legacyRecruit||s.companions[who]||COMP[who].unlock===n){b.unlocked=who;s.companions[who]=(s.companions[who]||0)+1}
+    else b.reward+=BOUNTY;
     if(b.legacyRecruit&&n<=CAMPAIGN_LENGTH)s.companions[BOSSES[(n/10-1)%BOSSES.length].recruit]??=1;
    }
    const run=straightWins(s);

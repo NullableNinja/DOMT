@@ -13,7 +13,7 @@ const finds=[
 const stopNames=['Front desk','Workstation','Files'];
 export function headquarters(s,i,creature){
  const d=DEPARTMENTS[i],z=officeStatus(s,i),gear=EQUIPMENT[i],tier=roomTier(s,i);
- const team=COMP.filter(c=>c.unlock===0?i===0:c.unlock>i*50&&c.unlock<=i*50+50),hired=team.filter(c=>s.companions[c.sprite]);
+ const team=COMP.filter(c=>c.first===0?i===0:c.first>i*50&&c.first<=i*50+50),hired=team.filter(c=>s.companions[c.sprite]);
  const fresh=k=>z.open&&z.stage>=k&&!s.finds[i+'-'+k];
  return '<section class="tb tb-hq'+(z.open?'':' shut')+'"><header class="tb-head"><h1 class="tb-sign"><small>Floor '+(i+1)+'</small>'+d.name+'</h1></header>'+hqTabs('hq')+
  '<nav class="tb-lift" aria-label="Floors">'+DEPARTMENTS.map((x,k)=>{const o=officeStatus(s,k);return '<button class="'+(i===k?'on':'')+(o.open?'':' shut')+'" data-action="floor" data-id="'+k+'" aria-label="Floor '+(k+1)+', '+x.name+(o.open?'':', closed')+'"'+(i===k?' aria-current="true"':'')+'>'+(k+1)+'</button>'}).join('')+'</nav>'+

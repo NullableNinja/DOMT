@@ -31,6 +31,17 @@ One plan for 10,000 levels. The table is `dist/arrivals.mjs`; the page at the en
 - On the first start after the update, a save keeps every fold its level had earned, and rules from levels it has won are marked as known. They never get a "new" card again.
 - Stars, coins, stamps, records and boards in play are untouched. A level played again uses today's board.
 
+## Coworkers
+
+There were 24, one every ten levels up to 300, and then nobody for 9,700. Now they arrive like everything else: three by level 60, ten by 1,000, the CEO at 9,900. Each later volume brings one colleague of its own, so nobody has to invent hundreds.
+
+- A coworker joins after a boss with their own face. Every boss comes back each 300 levels, so there is always a fitting day.
+- A boss who neither joins nor gains a rank pays 30 extra coins. The Confetti every tenth win pays is unchanged.
+- All eight kinds of skill have been met by level 440.
+- Nobody loses a coworker. Somebody who already has this one gains a rank that day instead.
+- **Growing together (planned, not built).** A rank is one more win against that boss. Rank 2 brings a new line, rank 3 another look, rank 5 more to say, rank 8 a gold portrait. Never power. The levels are in the last table.
+- Later volumes have places reserved in `laterStaff`. None of them can be hired yet.
+
 ## For later volumes
 
 Volumes four to ten bring 24 rules for 7,000 levels, one in 290. That is too few. Two ways to help, neither done here:
@@ -50,13 +61,13 @@ Written by `node arrivals-report.mjs`.
 
 | By level | Board rules | Folds | Free powers and the sixth piece | Boss attacks | Features |
 | ---: | ---: | ---: | ---: | ---: | ---: |
-| 25 | 3 | 1 | 1 | 1 | 5 |
-| 50 | 4 | 2 | 1 | 3 | 7 |
-| 100 | 6 | 3 | 3 | 4 | 9 |
-| 200 | 9 | 4 | 5 | 4 | 15 |
-| 300 | 12 | 5 | 6 | 4 | 15 |
-| 1,000 | 25 | 5 | 6 | 4 | 15 |
-| 3,000 | 60 | 5 | 6 | 4 | 15 |
+| 25 | 3 | 1 | 1 | 1 | 6 |
+| 50 | 4 | 2 | 1 | 3 | 9 |
+| 100 | 6 | 3 | 3 | 4 | 11 |
+| 200 | 9 | 4 | 5 | 4 | 16 |
+| 300 | 12 | 5 | 6 | 4 | 16 |
+| 1,000 | 25 | 5 | 6 | 4 | 16 |
+| 3,000 | 60 | 5 | 6 | 4 | 16 |
 
 | Level | New | Type |
 | ---: | --- | --- |
@@ -66,34 +77,35 @@ Written by `node arrivals-report.mjs`.
 | 7 | Desk tools | feature |
 | 9 | Free rocket | power |
 | 10 | The first boss | boss |
+| 11 | Payday | feature |
 | 12 | Bubble wrap | rule |
 | 13 | Punch clock | feature |
-| 21 | Payday | feature |
+| 16 | Stamps | feature |
 | 22 | Coworkers | feature |
-| 24 | Packing tape | rule |
+| 24 | Parcels | rule |
 | 28 | Tear Away | fold |
 | 30 | Redline | boss |
 | 31 | Today’s goals | feature |
 | 37 | Case of the Week | feature |
-| 42 | Pneumatic mailbox | rule |
+| 42 | Packing tape | rule |
+| 45 | Today’s File | feature |
 | 50 | Permits and weak spots | boss |
 | 53 | Super Confetti | feature |
 | 58 | Sixth piece | piece |
-| 62 | Paper slime | rule |
+| 62 | Pneumatic mailbox | rule |
 | 68 | Headquarters | feature |
 | 74 | Free kite | power |
 | 80 | Color changes | boss |
-| 84 | Parcels | rule |
+| 84 | Paper slime | rule |
 | 94 | Accordion Fold | fold |
-| 101 | Bonus cases | feature |
 | 108 | Golden Paper | feature |
 | 112 | Copy machine | rule |
-| 121 | Gold seals | feature |
+| 119 | Gold seals | feature |
+| 122 | Courier trips | feature |
 | 123 | Free fan | power |
-| 128 | Courier trips | feature |
-| 141 | Case of the Day | feature |
+| 136 | Night Mail | feature |
 | 142 | Ink blot | rule |
-| 148 | Night Mail | feature |
+| 154 | Pets | feature |
 | 156 | Origami Fusion | fold |
 | 172 | Stitched seams | rule |
 | 184 | Free stamp | power |
@@ -156,31 +168,65 @@ Written by `node arrivals-report.mjs`.
 | --- | ---: | --- |
 | 1–10 | 1 | Cardboard crate, Bubble wrap |
 | 11–20 | 2 | Cardboard crate, Bubble wrap |
-| 21–30 | 3 | Packing tape, Cardboard crate, Bubble wrap |
-| 31–40 | 3 | Packing tape, Cardboard crate, Bubble wrap |
-| 41–50 | 4 | Pneumatic mailbox, Packing tape, Cardboard crate, Bubble wrap |
-| 51–60 | 4 | Pneumatic mailbox, Packing tape, Cardboard crate, Bubble wrap |
-| 61–70 | 4 | Paper slime, Pneumatic mailbox, Bubble wrap, Packing tape |
-| 71–80 | 4 | Paper slime, Pneumatic mailbox, Bubble wrap, Packing tape |
-| 81–90 | 5 | Parcels, Paper slime, Cardboard crate, Packing tape, Pneumatic mailbox |
-| 91–100 | 5 | Parcels, Paper slime, Cardboard crate, Packing tape, Pneumatic mailbox |
-| 101–110 | 4 | Copy machine, Parcels, Bubble wrap, Pneumatic mailbox, Cardboard crate |
-| 111–120 | 6 | Copy machine, Parcels, Bubble wrap, Pneumatic mailbox, Cardboard crate |
-| 121–130 | 5 | Copy machine, Paper slime, Packing tape, Bubble wrap, Parcels |
-| 131–140 | 5 | Copy machine, Paper slime, Packing tape, Bubble wrap, Parcels |
-| 141–150 | 5 | Ink blot, Cardboard crate, Pneumatic mailbox, Parcels, Packing tape |
-| 151–160 | 5 | Ink blot, Cardboard crate, Pneumatic mailbox, Parcels, Packing tape |
-| 161–170 | 4 | Stitched seams, Ink blot, Copy machine, Paper slime, Bubble wrap |
-| 171–180 | 5 | Stitched seams, Ink blot, Copy machine, Paper slime, Bubble wrap |
-| 181–190 | 5 | Stitched seams, Cardboard crate, Parcels, Packing tape, Pneumatic mailbox |
-| 191–200 | 5 | Stitched seams, Cardboard crate, Parcels, Packing tape, Pneumatic mailbox |
-| 201–210 | 5 | Petty cash safe, Ink blot, Copy machine, Paper slime, Bubble wrap |
-| 211–220 | 6 | Petty cash safe, Ink blot, Copy machine, Paper slime, Bubble wrap |
-| 221–230 | 4 | Frozen paper, Petty cash safe, Cardboard crate, Pneumatic mailbox, Stitched seams |
-| 231–240 | 5 | Frozen paper, Petty cash safe, Cardboard crate, Pneumatic mailbox, Stitched seams |
-| 241–250 | 5 | Frozen paper, Parcels, Ink blot, Paper slime, Bubble wrap |
-| 251–260 | 6 | Frozen paper, Parcels, Ink blot, Paper slime, Bubble wrap |
-| 261–270 | 4 | Moving strip, Cardboard crate, Packing tape, Copy machine, Stitched seams |
-| 271–280 | 5 | Moving strip, Cardboard crate, Packing tape, Copy machine, Stitched seams |
-| 281–290 | 6 | Moving strip, Frozen paper, Petty cash safe, Pneumatic mailbox, Ink blot |
-| 291–300 | 5 | Moving strip, Frozen paper, Petty cash safe, Pneumatic mailbox, Ink blot |
+| 21–30 | 4 | Parcels, Cardboard crate, Bubble wrap |
+| 31–40 | 3 | Parcels, Cardboard crate, Bubble wrap |
+| 41–50 | 4 | Packing tape, Parcels, Cardboard crate, Bubble wrap |
+| 51–60 | 4 | Packing tape, Parcels, Cardboard crate, Bubble wrap |
+| 61–70 | 4 | Pneumatic mailbox, Packing tape, Bubble wrap, Parcels |
+| 71–80 | 4 | Pneumatic mailbox, Packing tape, Bubble wrap, Parcels |
+| 81–90 | 5 | Paper slime, Pneumatic mailbox, Cardboard crate, Parcels, Packing tape |
+| 91–100 | 5 | Paper slime, Pneumatic mailbox, Cardboard crate, Parcels, Packing tape |
+| 101–110 | 4 | Copy machine, Paper slime, Bubble wrap, Packing tape, Cardboard crate |
+| 111–120 | 5 | Copy machine, Paper slime, Bubble wrap, Packing tape, Cardboard crate |
+| 121–130 | 5 | Copy machine, Bubble wrap, Pneumatic mailbox, Parcels, Paper slime |
+| 131–140 | 5 | Copy machine, Bubble wrap, Pneumatic mailbox, Parcels, Paper slime |
+| 141–150 | 5 | Ink blot, Cardboard crate, Packing tape, Paper slime, Parcels |
+| 151–160 | 5 | Ink blot, Cardboard crate, Packing tape, Paper slime, Parcels |
+| 161–170 | 4 | Stitched seams, Ink blot, Copy machine, Pneumatic mailbox, Bubble wrap |
+| 171–180 | 5 | Stitched seams, Ink blot, Copy machine, Pneumatic mailbox, Bubble wrap |
+| 181–190 | 5 | Stitched seams, Paper slime, Parcels, Packing tape, Cardboard crate |
+| 191–200 | 5 | Stitched seams, Paper slime, Parcels, Packing tape, Cardboard crate |
+| 201–210 | 5 | Petty cash safe, Ink blot, Copy machine, Pneumatic mailbox, Bubble wrap |
+| 211–220 | 6 | Petty cash safe, Ink blot, Copy machine, Pneumatic mailbox, Bubble wrap |
+| 221–230 | 4 | Frozen paper, Petty cash safe, Cardboard crate, Stitched seams, Paper slime |
+| 231–240 | 5 | Frozen paper, Petty cash safe, Cardboard crate, Stitched seams, Paper slime |
+| 241–250 | 5 | Frozen paper, Parcels, Ink blot, Pneumatic mailbox, Bubble wrap |
+| 251–260 | 6 | Frozen paper, Parcels, Ink blot, Pneumatic mailbox, Bubble wrap |
+| 261–270 | 4 | Moving strip, Paper slime, Packing tape, Copy machine, Stitched seams |
+| 271–280 | 5 | Moving strip, Paper slime, Packing tape, Copy machine, Stitched seams |
+| 281–290 | 6 | Moving strip, Cardboard crate, Petty cash safe, Frozen paper, Ink blot |
+| 291–300 | 5 | Moving strip, Cardboard crate, Petty cash safe, Frozen paper, Ink blot |
+
+| Coworker | Joins | Rank 2, a new line | Rank 3, another look | Rank 5, more to say | Rank 8, gold portrait |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Emberfold | 10 | 310 | 610 | 1210 | 2110 |
+| Professor Hoot | 30 | 180 | 330 | 630 | 1080 |
+| Sporelord | 60 | 360 | 660 | 1260 | 2160 |
+| Auditor | 100 | 400 | 700 | 1300 | 2200 |
+| Tabby | 160 | 460 | 760 | 1360 | 2260 |
+| Eternal Ticket | 250 | 550 | 850 | 1450 | 2350 |
+| Nibble | 340 | 640 | 940 | 1540 | 2440 |
+| Memo | 440 | 570 | 740 | 1040 | 1470 |
+| Stampede | 560 | 730 | 860 | 1160 | 1630 |
+| Pep | 710 | 840 | 1010 | 1310 | 1740 |
+| Vice | 890 | 1190 | 1490 | 2090 | 2990 |
+| Shredder | 1100 | 1400 | 1700 | 2300 | 3200 |
+| Karen | 1350 | 1650 | 1950 | 2550 | 3450 |
+| Rota | 1620 | 1920 | 2220 | 2820 | 3720 |
+| Dusty | 1970 | 2270 | 2570 | 3170 | 4070 |
+| Stapleton | 2380 | 2490 | 2680 | 2980 | 3390 |
+| Abacus | 2780 | 2930 | 3080 | 3380 | 3830 |
+| Byte | 3210 | 3510 | 3810 | 4410 | 5310 |
+| Pearl | 3970 | 4270 | 4570 | 5170 | 6070 |
+| Boximus | 6020 | 6190 | 6320 | 6620 | 7090 |
+| Ping | 7120 | 7420 | 7720 | 8320 | 9220 |
+| Sock Collector | 8150 | 8450 | 8750 | 9350 |  |
+| CEO | 9900 |  |  |  |  |
+| Smudge (planned) | 3500 | | | | |
+| The conductor (planned) | 4250 | | | | |
+| Mr. Puffin (planned) | 4750 | | | | |
+| Blueline (planned) | 5500 | | | | |
+| volume seven (planned) | 6500 | | | | |
+| volume eight (planned) | 7500 | | | | |
+| volume nine (planned) | 8500 | | | | |
+| volume ten (planned) | 9500 | | | | |

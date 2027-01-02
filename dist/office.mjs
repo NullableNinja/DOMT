@@ -1,3 +1,4 @@
+import {staffLevels} from './arrivals.mjs';
 import {benefitsBooks,benefitsScenes} from './benefits-story.mjs';
 import {mailBooks,mailScenes} from './mail-story.mjs';
 import {pressBooks,pressScenes} from './press-story.mjs';
@@ -115,9 +116,10 @@ export const COMP=[
  ['Vice','Acting director',5,'Honk','prism',59,14],
  ['CEO','Executive cat',4,'Executive order','prism',44,18,20]
 ].map(([name,title,moves,skill,tool,cost,charge=0,scraps=0],sprite)=>{
- const unlock=sprite?(BOSSES.findIndex(b=>b.recruit===sprite)+1)*10:0;
+ // first: the floor they work on. unlock: when they join, see arrivals.mjs.
+ const first=sprite?(BOSSES.findIndex(b=>b.recruit===sprite)+1)*10:0,unlock=staffLevels[sprite]||0;
  const desc=[moves&&'+'+moves+' moves',charge&&'+'+charge+' starting charge',scraps&&'+'+scraps+' coins per new win'].filter(Boolean).join(' · ');
- return {sprite,unlock,name,title,moves,skill,tool,cost,charge,scraps,desc};
+ return {sprite,first,unlock,name,title,moves,skill,tool,cost,charge,scraps,desc};
 });
 
 // The first six departments keep their save IDs, artwork, staff and equipment.

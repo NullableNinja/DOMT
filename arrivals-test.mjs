@@ -1,8 +1,9 @@
 // The one schedule: nothing early, nothing twice, twins apart, and a small cast that rotates.
 import assert from 'node:assert/strict';
-import {brings,rules,volumeRules,foldLevels,giftLevels,AIR,formerRules,formerFolds,formerGifts,FORMER_AIR,alike,clash,thrown,terrain,castOf,castSize,STRETCH,timeline} from './dist/arrivals.mjs';
+import {brings,rules,volumeRules,foldLevels,giftLevels,AIR,formerRules,formerFolds,formerGifts,FORMER_AIR,alike,clash,thrown,terrain,castOf,castSize,STRETCH,timeline,staffLevels,laterStaff} from './dist/arrivals.mjs';
 import {bonusBoard} from './dist/bonus.mjs';
 import {boardRules,taughtBy,foldOpen} from './dist/curriculum.mjs';
+import {BOSSES,COMP} from './dist/office.mjs';
 import {returnNote,away} from './dist/reunion.mjs';
 import {makeLevel} from './dist/engine.mjs';
 
@@ -42,6 +43,14 @@ for(let from=1;from<10000;from+=STRETCH){
 }
 assert.ok(longest<=260,'Somebody stays away for '+longest);
 
+// Coworkers: everybody once, behind a boss with their own face, further and further apart.
+{const faces=n=>BOSSES[(n/10-1)%BOSSES.length].recruit,hires=Object.entries(staffLevels).map(([i,n])=>[n,+i]).sort((a,b)=>a[0]-b[0]);
+ assert.deepEqual(hires.map(([,i])=>i).sort((a,b)=>a-b),COMP.slice(1).map(c=>c.sprite));
+ for(const [n,i] of hires){assert.equal(faces(n),i,COMP[i].name+' is not the boss at '+n);assert.ok(n>=COMP[i].first)}
+ assert.equal(hires.filter(([n])=>n<=60).length,3);assert.ok(hires.filter(([n])=>n<=1000).length>=10);
+ const all=[...hires.map(([n])=>n),...laterStaff.map(([n])=>n)].sort((a,b)=>a-b);
+ for(let k=1;k<all.length;k++)assert.ok(all[k]-all[k-1]<=1000&&all[k]-all[k-1]>=(all[k]<=100?20:60),'Hires at '+all[k-1]+' and '+all[k]);
+}
 // Everything else new keeps its distance. Never two on one level, and no lesson beside an opening card.
 const things=timeline().filter(([n])=>n>10&&n<=3000).sort((a,b)=>a[0]-b[0]);
 for(let i=1;i<things.length;i++)assert.ok(things[i][0]>things[i-1][0],things[i]+' shares a level with '+things[i-1]);

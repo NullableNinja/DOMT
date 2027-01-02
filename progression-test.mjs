@@ -7,7 +7,7 @@ import {
   init,today,tasks,dayIndex,claim,medals,recordMove,finishBoard,starsFor,
   totalStars,chaptersDone,BADGES,CHAPTERS,GIFTS,MOVES
 } from './dist/progress.mjs';
-import {REGIONS,VOLUMES,bossFor} from './dist/office.mjs';
+import {REGIONS,VOLUMES,COMP,bossFor} from './dist/office.mjs';
 import {storeyHTML} from './dist/map.mjs';
 import {homeView} from './dist/home.mjs';
 import {prepareExtras} from './dist/overtime.mjs';
@@ -342,8 +342,9 @@ test('play across all four finales, all milestones in chapter 100 and the first 
     assert.equal(s.highest,level+1);assert.equal(s.stars[level],starsFor(b));
     assert.ok(b.first&&b.personalBest);assert.equal(s.bests[level],b.score);
     if(level%10===0){
-      const id=BOSSES[b.boss].recruit;
-      assert.equal(b.bossHP,0);assert.equal(s.companions[id],(recruits[id]||0)+1);
+      // Somebody joins at their own level, or gains a rank if they are here. Otherwise the boss leaves coins.
+      const id=BOSSES[b.boss].recruit,here=!!recruits[id]||COMP[id].unlock===level;
+      assert.equal(b.bossHP,0);assert.equal(s.companions[id]||0,here?(recruits[id]||0)+1:0);assert.equal(b.unlocked,here?id:undefined);
     }
     if(level===300){
       assert.ok(b.medals.includes('Signed and filed'));
