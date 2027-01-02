@@ -457,6 +457,15 @@ html[data-theme] #toast.on-desk{box-shadow:0 3px 0 #cdb787,0 0 0 var(--ink-w) va
 #modal .pp-pick:disabled{box-shadow:none}
 #modal .pp-do{box-shadow:0 3px 0 var(--edge),0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line)}
 body[data-page=map] #app .pp-me{box-shadow:0 3px 0 #140c19,0 0 0 2px #140c19,0 0 0 calc(var(--ink-w) + 2px) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line)}
+.cp-card{box-shadow:0 0 0 2px var(--dye),0 4px 0 2px var(--edge),0 0 0 calc(var(--ink-w) + 2px) var(--ink-line),0 4px 0 calc(var(--ink-w) + 2px) var(--ink-line),0 10px 16px #0e071359}
+.cp-card.s3:not(.none){box-shadow:0 0 0 2px var(--dye),0 0 0 4px #ffe79a,0 5px 0 4px #b8741a,0 0 0 calc(var(--ink-w) + 4px) var(--ink-line),0 5px 0 calc(var(--ink-w) + 4px) var(--ink-line),0 0 22px 5px #ffd75e99}
+.cp-card .cp-art::after{box-shadow:inset 0 0 0 2px var(--dye),inset 0 0 0 calc(2px + var(--cw)*.022) #fff8ea8c}
+.cp-card.none{box-shadow:0 0 0 2px #6b4a5799,0 3px 0 2px var(--edge),0 0 0 calc(var(--ink-w) + 2px) var(--ink-line),0 3px 0 calc(var(--ink-w) + 2px) var(--ink-line)}
+.cp-back{box-shadow:0 0 0 2px var(--dye),inset 0 0 0 7px #fff2d4}
+.cp-line{box-shadow:0 0 0 2px var(--dye)}
+.cp-new{box-shadow:0 0 0 2px var(--dye),0 3px 0 2px var(--redd),0 0 0 calc(var(--ink-w) + 2px) var(--ink-line),0 3px 0 calc(var(--ink-w) + 2px) var(--ink-line)}
+.cp-plus{box-shadow:0 0 0 2px var(--dye)}
+.cp-slip{box-shadow:0 0 0 2px var(--dye),0 4px 0 2px var(--edge),0 0 0 calc(var(--ink-w) + 2px) var(--ink-line),0 4px 0 calc(var(--ink-w) + 2px) var(--ink-line),0 12px 22px #0e0713a6}
 .cw-moment{box-shadow:0 0 0 var(--ink-w) var(--ink-line),0 4px 0 #cdb787,0 4px 0 var(--ink-w) var(--ink-line),0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line)}
 .cw-stub{box-shadow:none}
 .cw-moment strong{box-shadow:none}

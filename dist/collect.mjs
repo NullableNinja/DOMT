@@ -24,6 +24,7 @@ import {monthSeal,MONTHS} from './events-ui.mjs';
 import {pins as PINS,pin as pinArt} from './weekend.mjs';
 import {portraitAt} from './redline-story.mjs';
 import {pinsWon,pinNext,pinDays} from './pins.mjs';
+import {cardsTop} from './cards-ui.mjs';
 
 const range=(n,from=0)=>Array.from({length:n},(_,i)=>i+from);
 const thisMonth=()=>{const d=new Date();return d.getFullYear()*12+d.getMonth()};
@@ -149,7 +150,10 @@ const cover=(x,draw,s)=>{
 };
 export function albumPage(s,draw){
  const open=SETS.filter(x=>setOpen(s,x)),found=open.reduce((n,x)=>n+ownedIn(s,x).length,0);
- return '<section class="sh-page cl">'+pageHead('Collection',{small:found+' found',back:'things',label:'Back to My things'})+
+ // The cards come first. Until Golden Paper opens the page has nothing else; the medals have a door of their own.
+ const head='<section class="sh-page cl">'+pageHead('Collection',{small:s.cards?'':found+' found',back:'things',label:'Back to My things'})+cardsTop(s,draw);
+ if(!isOpen(s,'gold'))return head+'</section>';
+ return head+(s.cards?'<h2 class="sh-label" id="also">Medals, stamps and more</h2>':'')+
   '<div class="cl-sets">'+[...open,...SETS.filter(x=>!setOpen(s,x))].map(x=>{
    if(!setOpen(s,x))return '<div class="sh-card cl-set later"><span class="cl-art '+x.id+'" aria-hidden="true">'+x.art((x.goal?x.ids(s):x.ids(0))[0]??x.ids()[0],draw,s)+'</span><b>'+x.name+'</b><small>'+opensText(s,x.feature)+'</small></div>';
    const {found:n,total}=countSet(s,x.id),ready=readyIn(s,x);
