@@ -69,7 +69,7 @@ On a new phone everybody arrives after signing in. A game that has not finished 
 - The code is entered on the page that asked for it. There is no link and no redirect, so PKCE has nothing to protect here. PKCE guards links that come back to a page.
 - The access token lasts an hour and is renewed 90 seconds early. A refresh token works once, so tabs take turns (Web Locks) and look at the disk again first. No network never signs anybody out. A refused token does, and the page then says "Sign in again".
 - A save with a code can go into the account. The code stays on the device and on the server with its last copy. It can be deleted under Cloud saves after signing out here. Other devices that still use the code go on with the code until they sign in.
-- **Older version:** it finds an account note it does not know, pauses cloud saves and asks for a code. It does not overwrite anything. Inferred from the code of `createSync`, not tried in a browser.
+- **Older version:** it finds an account note it does not know, pauses cloud saves and asks for a code. It does not overwrite anything. Checked by running the older sync code against such a note, not in a browser.
 
 ## Threats, and what stands against them
 
