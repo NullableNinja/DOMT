@@ -52,3 +52,4 @@
 html[data-theme=light]{--ev-under:#eed9b3e6}
 @media(max-width:350px),(max-height:600px) and (max-aspect-ratio:1/1){.ev{--ev-nav:72px}#app .ev-play .ev-go{min-height:48px;font-size:19px}}
 @media(min-aspect-ratio:1/1) and (max-height:520px){.ev{--ev-nav:62px}.ev-play::before{display:none}#app .ev-play .ev-go{width:230px;min-height:48px;float:right}.ev-play{display:flow-root}}
+#modal .wb.small:has(em>.tm-tag) .wb-trough b{padding-left:34px}

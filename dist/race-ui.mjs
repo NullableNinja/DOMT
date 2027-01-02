@@ -17,7 +17,7 @@ export function racePart(s,v,draw,item){
  const rows=race(s,v.week,v.t),me=rows.find(x=>x.me),ahead=rows[me.place-2];
  // A lone player has no name here yet and is simply "You".
  const name=x=>x.who===PLANT?'Paper plant':x.me?'You':x.name?esc(x.name):short(x.who);
- const note=x=>x.who===PLANT?'Finds nothing. It is a plant.':x.office?'From the office':x.me&&x.name?esc(x.name):'';
+ const note=x=>x.who===PLANT?'Finds nothing. It is a plant.':x.office?'From the office':x.me?(x.name?esc(x.name):''):'Plays here';
  const say=ahead?'<b>'+fmt(ahead.n-me.n+(ahead.office?0:1))+' more</b> and you pass '+name(ahead)+'.':rows.some(x=>!x.office&&!x.me)||me.n?'<b>You are in front!</b>':'';
  return '<section class="rc" aria-label="This week’s race"><h4>Who finds the most?</h4><p class="rc-say">'+say+'</p><ol class="rc-list">'+rows.map(x=>
   '<li class="'+(x.me?'me':x.office?'office':'home')+'"><b class="rc-place">'+(x.place<=3?ribbonArt(x.place):x.place)+'</b><span class="rc-face" aria-hidden="true">'+(x.who===PLANT?plant:draw(x.who))+'</span><span class="rc-name"><b>'+name(x)+'</b>'+(note(x)?'<small>'+note(x)+'</small>':'')+'</span><span class="rc-n"><i aria-hidden="true">'+item+'</i>'+fmt(x.n)+'</span></li>').join('')+'</ol>'+
