@@ -2,6 +2,7 @@
 // a move budget. Run with node volume-seven-test.mjs. FAST=1 plays every seventh case.
 import './drafts-preview.mjs';
 import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
 import {CAMPAIGN,CAMPAIGN_LENGTH,SHAPES,NEW_LAYOUTS,onLongFile} from './dist/level-catalog.mjs';
 import {move,suggest,makeLevel,shuffleBoard,legalMoves,findMatches,bookFolds,skillCells,isSolid} from './dist/engine.mjs';
 import {draftRules,shapes,shapesIn,shapesAhead,tracePlan,onPage,notes,reached,walkOrder} from './dist/draftroom.mjs';
@@ -204,3 +205,11 @@ for(let c=601;c<=700;c++){
 }
 assert.equal(names.size,100);
 console.log('100 chapters, 30 reviews, 20 stage sets and 100 bonus cases passed. Hints need '+shortest+' to '+longest+' moves for a bonus, '+total/100+' on average.');
+
+/* Without the preview flag players see nothing of this until every case is measured. */
+if(draftPlans.some(row=>row.endsWith(' -'))){
+ const look="const {CAMPAIGN_LENGTH,onLongFile}=await import('./dist/level-catalog.mjs'),{REGIONS,VOLUMES}=await import('./dist/office.mjs'),{SCENES}=await import('./dist/redline-story.mjs'),{CAMPAIGN_BONUSES}=await import('./dist/bonus.mjs'),{makeLevel}=await import('./dist/engine.mjs');console.log(JSON.stringify([CAMPAIGN_LENGTH,onLongFile(6001),REGIONS.length,VOLUMES.length,SCENES.filter(x=>x.level>6000).length,CAMPAIGN_BONUSES,!!makeLevel(7000).finale,!!makeLevel(6001).concept]))";
+ const seen=JSON.parse(execFileSync(process.execPath,['--input-type=module','-e',look],{cwd:new URL('.',import.meta.url),encoding:'utf8'}));
+ assert.deepEqual(seen,[6000,true,600,120,0,600,false,false],'First Drafts opened to players');
+ console.log('Closed to players: '+draftPlans.filter(row=>row.endsWith(' -')).length+' cases still to measure.');
+}
