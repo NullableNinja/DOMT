@@ -19,7 +19,7 @@ The one exception to rule 1 is the age question. It has to come before anything 
 
 ## By level
 
-"Here" is in `claude/next-30`. "Coming" gets its level when its branch is merged.
+"Here" is in `claude/next-30`.
 
 | Level | What | How it shows | State |
 | ---: | --- | --- | --- |
@@ -62,18 +62,19 @@ Card packs at 28 stand three levels before the goals, which have no card. Older 
 
 ## After the update
 
-For players who settled in 2.9.3. One line is one visit.
+For players who settled in 2.9.3. One line is one visit, as four saves were played on 2 January 2027, one level a visit.
 
 | | 52 | 151 | 320 | 1,594 |
 | --- | --- | --- | --- | --- |
 | Before the first level | Age question | Age question | Age question | Age question |
 | At once, without a word | Event bar | Event bar | Event bar | Event bar |
-| Visit 1, after the level | Card packs | Card packs | Card packs, unless the level ends a world | Card packs |
-| Visit 2 | | New tricks (coworkers) | Gems for stars | Gems for stars |
-| Visit 3 | | Your levels | New tricks | New tricks |
-| Visit 4 | | | Your levels | Your levels |
+| Visit 1, after the level | Card packs | Card packs | The finished world | Card packs |
+| Visit 2 | | | Gems for stars | |
+| Visit 3 | | | Card packs | Gems for stars |
 | At its level | As in the table above, Super Confetti six levels after the packs | Pets 154 | | |
 
+- A visit without a line had only the notes of its levels. Those go first, and a card may take the place of one at most on every second visit.
+- "Your levels" waits for a level without a note of its own. Far along that can take weeks, so its door at HQ has the red mark from the first day.
 - "New tricks" comes only to players who never had that letter, and brings its three tools with it.
 - Super Confetti at 53 is no backlog: somebody at 52 has just got there. It keeps its six levels from the packs all the same.
 - The age question is no news. What comes after the level comes on the same visit.
