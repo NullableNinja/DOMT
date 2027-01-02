@@ -5,6 +5,8 @@
 .sp-total b.hit{animation:spHit .2s ease-out}
 .sp-total.done{top:38%;flex-direction:column;align-items:center;gap:4px;padding:15px 24px 11px}
 .sp-total.done b{font-size:38px;text-align:center}
+/* Sideways the board begins at the top edge. */
+@media(min-aspect-ratio:1/1) and (max-height:520px){.sp-total:not(.done){top:4px}}
 @keyframes spIn{from{opacity:0;transform:translateX(-50%) translateY(14px) scale(.6)}}
 @keyframes spHit{40%{transform:scale(1.2)}}
 @media(prefers-reduced-motion:reduce){.sp-total,.sp-total *{animation:none!important;transition:none}}

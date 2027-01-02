@@ -2,10 +2,11 @@
 import assert from 'node:assert/strict';
 import {makeLevel,move,suggest,BOSSES} from './dist/engine.mjs';
 import {CAMPAIGN} from './dist/level-catalog.mjs';
-import {ORDER,seatOf,bossAt,guardian,whoAt,caseOf} from './dist/boss-order.mjs';
+import {BIG} from './dist/big-bosses.mjs';
+import {mateOf,ORDER,seatOf,bossAt,guardian,whoAt,caseOf} from './dist/boss-order.mjs';
 import {styleOf} from './dist/boss-aim.mjs';
 import {bossFor,COMP} from './dist/office.mjs';
-import {onDuty} from './dist/crew.mjs';
+import {onDuty,skillOf,skillTold} from './dist/crew.mjs';
 import {staffLevels} from './dist/arrivals.mjs';
 import {CHAPTERS} from './dist/progress.mjs';
 import {pictureOf,SPOTS} from './dist/pictures.mjs';
@@ -48,10 +49,19 @@ for(const l of Object.keys(ORDER).map(Number)){
 }
 // Nobody fights himself, on any level, and the line is not his own either.
 for(let l=10;l<=10000;l+=10)for(const who of Object.keys(COMP).map(Number).slice(1)){
- const g=guardian(l,who);assert.notEqual(BOSSES[g].sprite,who,COMP[who].name+' at '+l);
+ const g=guardian(l,who);assert(BIG[l]?g===bossAt(l):BOSSES[g].sprite!==who,COMP[who].name+' at '+l);
  assert.equal(styleOf(BOSSES[g].sprite),styleOf(BOSSES[bossAt(l)].sprite));
 }
 {
+ // A big boss keeps his own fight. Pip sits beside the player, with everything the coworker brings.
+ for(const l of Object.keys(BIG).map(Number)){
+  const who=BOSSES[bossAt(l)].sprite,b=onDuty(makeLevel(l),who),mine=skillOf(b),other=who===1?2:1;
+  assert.equal(b.boss,bossAt(l));assert.equal(mateOf(b),0,'level '+l);assert.equal(b.partner,who);
+  assert.equal(mine.name,COMP[who].skill);assert.equal(mine.tool,COMP[who].tool);assert.equal(mine.cost,COMP[who].cost);
+  assert(skillTold(b).text.startsWith('Pip fills in for '+COMP[who].name));assert.equal(mateOf(onDuty(makeLevel(l),other)),other);
+  // A board dealt before he had a page of his own, played on or not, keeps the coworker it began with.
+  for(const turn of [0,3]){const old=Object.assign(makeLevel(l),{shape:'arch',turn});if(turn)old.partner=who;else onDuty(old,who);assert.equal(mateOf(old),who);if(!turn)assert.notEqual(BOSSES[old.boss].sprite,who)}
+ }
  const b=onDuty(makeLevel(610),21),f=bossFor(b);assert.notEqual(f.sprite,21);assert(f.intro.includes('Stapleton'));
  onDuty(b,1);assert.equal(b.boss,ORDER[610]);assert.equal('“'+bossFor(b).intro+'”',CHAPTERS[60].face);
  // He sat beside the player and still ranks up; the one who covered does not.

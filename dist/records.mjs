@@ -1,13 +1,15 @@
 // Strings in the remote save never enter the UI. Only validated numbers,
 // timestamps, and the game's own labels appear on the comparison slips.
+import {local} from './numbers.mjs';
 import {albumStamps} from './opening-bonus.mjs';
-const fmt=n=>Number(n||0).toLocaleString();
+import {inARow} from './streak.mjs';
+const fmt=n=>local(Number(n||0));
 const clock=ms=>new Date(ms).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
 const button=(a,t,cls='secondary',n='')=>'<button class="'+cls+'" data-action="cloud-'+a+'" data-id="'+n+'">'+t+'</button>';
 const tag='<span class="sync-crest" aria-hidden="true"><svg viewBox="0 0 94 60"><path fill="#fff3cf" d="M21 48C0 48 0 23 18 21Q20 7 35 11C49-9 76 6 74 23C93 22 96 48 76 48Z"/><path fill="#e6ad55" d="M21 48 75 29 58 57 48 49 38 55 37 48Z"/><path fill="#a74c39" d="M38 55 45 46 75 29 48 49Z"/><path fill="#e67045" d="M45 46 75 29 59 57Z"/><path fill="#ffd677" d="M21 48 75 29 37 48Z"/></svg></span>';
 const slip=(name,s,detail)=>'<div class="sync-slip"><span>'+name+'</span>'+(s?
  '<strong>Level '+fmt(s.highest)+'</strong><b>'+fmt(s.coins)+' coins &nbsp;·&nbsp; '+fmt(Object.values(s.stars).reduce((sum,n)=>sum+n,0))+' stars</b>'+
- '<small>'+fmt(s.streak)+' wins in a row &nbsp;·&nbsp; '+fmt(albumStamps(s).length)+' stamps</small>'+
+ '<small>'+fmt(inARow(s))+' wins in a row &nbsp;·&nbsp; '+fmt(albumStamps(s).length)+' stamps</small>'+
  (s.benefits?'<small>'+fmt(s.benefits.gold.reduce((n,c)=>n+c,0))+' gold pieces · '+fmt(Object.values(s.benefits.staff.field).reduce((n,c)=>n+c,0))+' trips'+(s.benefits.staff.trip?' · Courier away':'')+'</small>':'')+'<small>'+detail+'</small>':
  '<strong>No cloud save</strong><small>Ready for your first backup</small>')+'</div>';
 const notes={

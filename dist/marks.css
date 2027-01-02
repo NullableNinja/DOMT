@@ -36,6 +36,8 @@
 
 /* ---- Where it went ---- */
 .dk>.mk-note{position:absolute;z-index:13;width:max-content;max-width:calc(100% - 12px);padding:6px 11px 5px;border-radius:7px;background:#fff6e2;color:#2e1d2f;box-shadow:0 2px 0 #cdb787,0 5px 10px #0e071380;font:800 15px/1.1 var(--copy-font);white-space:nowrap;pointer-events:none}
+/* Sideways the counters are at the top edge: a flatter slip still fits above them. */
+@media(min-aspect-ratio:1/1) and (max-height:520px){.dk>.mk-note{margin-top:3px;padding:3px 10px 2px;font-size:14px;line-height:1}}@media(min-aspect-ratio:1/1) and (max-height:380px){.dk>.mk-note{margin-top:8px}}@media(min-aspect-ratio:1/1) and (max-height:345px){.dk>.mk-note{margin-top:12px}}
 .coin-flight .eb-foil{width:100%;height:100%}
 
 /* ---- What's on this board ---- */

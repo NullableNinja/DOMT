@@ -2,6 +2,7 @@
 // the budgets and stories below it: it gets the packs that make-worker.mjs makes from them.
 // A new volume is one more entry in `written`, plus its code in volumes.mjs.
 import {cutouts} from './benefits-levels.mjs';
+import * as boards from './benefits-boards.mjs';
 import {benefitsBooks,benefitsScenes} from './benefits-story.mjs';
 import {benefitsBonus,mailBonus} from './mail-bonus.mjs';
 import {benefitsReviews,mailReviews} from './redline-reviews.mjs';
@@ -40,7 +41,7 @@ const names=books=>books.map(([title])=>title);
 // A volume whose turn has not come, in front of one that is open: plain chapters, and long-file boards.
 const quiet=n=>({n,cutouts:[],titles:quietBooks(20),scenes:quietScenes(100)});
 const written=[
- {n:2,recipes:[['benefits','Benefits card','Help Pip check the benefits ledger.','union-badge']],cutouts,titles:names(benefitsBooks),scenes:benefitsScenes,reviews:benefitsReviews,bonus:benefitsBonus},
+ {n:2,recipes:[['benefits','Benefits card','Help Pip check the benefits ledger.','union-badge']],cutouts,titles:names(benefitsBooks),scenes:benefitsScenes,reviews:benefitsReviews,bonus:benefitsBonus,rules:boards},
  {n:3,recipes:recipes('Help Pip move the mail across the sheet.','parcel-tag',[['mailroom','Mail round'],['practice','Practice round'],['secondpost','Second post']]),cutouts:mailCutouts,titles:names(mailBooks),scenes:mailScenes,reviews:mailReviews,rules:mailRules,sets:mailArt.mailSets,names:mailArt.mailNames,bonus:mailBonus},
  pressReady&&{n:4,recipes:recipes('Help Pip get the paper printed.','front-page',[['pressrun','Press run'],['proof','First proof'],['secondproof','Second proof'],['typeset','Typesetting']]),cutouts:pressCutouts,titles:names(pressBooks),scenes:pressScenes,reviews:pressReviews,rules:pressRules,sets:pressArt.pressSets,names:pressArt.pressNames,
   bonus:{tag:'Proof',cards:pressCards,shapes:pressShapes,marks:['kite',2,'bomb','row',0,'plane',5,'fan','stamp',1,'crane',3,'col','prism',4]}},
