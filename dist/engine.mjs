@@ -1,12 +1,12 @@
 import {attachFastener,hitFastener} from './fasteners.mjs';
-import {isMarked,ruleBook,attachMarks,settleMarks,startMarks,swapMarks,hitMarks,riders,landMarks,advanceMarks,stampMarks,slidesIn,markAims,markProgress,hintBoard} from './rulebook.mjs';
+import {isMarked,ruleBook,attachMarks,settleMarks,startMarks,swapMarks,hitMarks,riders,landMarks,advanceMarks,stampMarks,workMarks,slidesIn,isMill,rollPath,markAims,markProgress,hintBoard} from './rulebook.mjs';
 // Pure deterministic puzzle engine. Browser-independent.
 import {bossPlan,setList} from './curriculum.mjs';
 import {arrange} from './scenes.mjs';
 import {chooseMarks,reachable,styleOf,blockDamage} from './boss-aim.mjs';
 import {bossTune} from './boss-budgets.mjs';
 import {FILE_SEED,FILE_SHEETS} from './today-sheets.mjs';
-import {SHAPES,SHAPE_BY_ID,RECIPES,RECIPE_BY_ID,chooseRecipe,chooseShape,recipeForLevel,endlessPage,longPage,CAMPAIGN,CLASSIC,CAMPAIGN_LENGTH} from './level-catalog.mjs';
+import {SHAPES,SHAPE_BY_ID,RECIPES,RECIPE_BY_ID,chooseRecipe,chooseShape,recipeForLevel,endlessPage,longPage,CAMPAIGN,CLASSIC,CAMPAIGN_LENGTH,onLongFile} from './level-catalog.mjs';
 export {SHAPES,RECIPES,SHAPE_BY_ID,RECIPE_BY_ID,CAMPAIGN_LENGTH};
 export const COLORS=['Flame','Water','Lightning','Earth','Spirit','Air'];
 export const OBSTACLES={
@@ -91,7 +91,7 @@ export function neighbors(s,i){let [r,c]=coords(s,i);return [[r-1,c],[r+1,c],[r,
 export const isSolid=(s,i)=>!!(s.schema>=2&&OBSTACLES[s.obstacles?.[i]?.type]?.solid);
 const locked=(s,i)=>['glue','staple','frost','tape','lanyard'].includes(s.obstacles?.[i]?.type);
 const seamBetween=(s,a,b)=>s.seams?.some(e=>e.hp>0&&((e.a===a&&e.b===b)||(e.b===a&&e.a===b)));
-const blockedSwap=(s,a,b)=>locked(s,a)||locked(s,b)||seamBetween(s,a,b);
+export const blockedSwap=(s,a,b)=>locked(s,a)||locked(s,b)||seamBetween(s,a,b);
 const occupiable=(s,i)=>s.mask[i]&&!isSolid(s,i);
 const isColor=(s,i,c)=>c>=0&&i>=0&&s.mask[i]&&s.tiles[i]&&s.tiles[i].c===c&&s.tiles[i].p!=='prism';
 export function findMatches(s){
@@ -140,8 +140,9 @@ export function legalMoves(s,limit=Infinity){
  let moves=[];
  for(let i=0;i<s.tiles.length;i++)if(s.tiles[i]){
   if(s.tiles[i].p&&moves.push({a:i,b:i})>=limit)return moves;
-  if(locked(s,i)||s.tiles[i].cargo)continue;
-  for(const j of neighbors(s,i))if(j>i&&s.tiles[j]&&!s.tiles[j].cargo&&!blockedSwap(s,i,j)){
+  if(locked(s,i)||s.tiles[i].cargo&&!s.tiles[i].pulp)continue;
+  for(const j of neighbors(s,i))if(j>i&&s.tiles[j]&&(!s.tiles[j].cargo||s.tiles[j].pulp)&&!blockedSwap(s,i,j)){
+   if(s.tiles[i].pulp||s.tiles[j].pulp){if(slidesIn(s,i,j)&&moves.push({a:i,b:j})>=limit)return moves;continue}
    if(s.shift==='perfect'&&(!s.tiles[i].p||!s.tiles[j].p))continue;
    if(s.tiles[i].p||s.tiles[j].p){if(moves.push({a:i,b:j})>=limit)return moves;continue}
    if(s.tiles[i].c===s.tiles[j].c)continue;
@@ -268,8 +269,8 @@ export function makeLevel(level,variant=0,options={}){
  if(options.boss===true)boss=Math.max(0,Math.floor(level/10-1))%BOSSES.length;
  const journey=!options.shape&&!options.recipe&&options.boss===undefined;
  // Overtime still uses its own v2.0 recipe stream, including its seeded tutorial.
- const plan=journey&&level>CAMPAIGN_LENGTH&&!variant&&!options.overtime?longPage(level):null;
- const postgame=plan&&(plan.tuned||options.deal)?plan:(journey&&(level>CAMPAIGN_LENGTH||options.overtime)?endlessPage(level,variant):null);
+ const plan=journey&&onLongFile(level)&&!variant&&!options.overtime?longPage(level):null;
+ const postgame=plan&&(plan.tuned||options.deal)?plan:(journey&&(onLongFile(level)||options.overtime)?endlessPage(level,variant):null);
  // Dailies ask for a variant. They keep the boards they were checked on.
  let page=journey?postgame||(variant&&variant<REDEAL?CLASSIC[level-1]:variant>=FILE_SEED?FILE_SHEETS[level]:null)||CAMPAIGN[level-1]:null;
  // The tuning script tries other deals on the same page.
@@ -291,7 +292,7 @@ export function makeLevel(level,variant=0,options={}){
   // Campaign bosses mark their targets. Boards without `aims` keep the older, unmarked strikes. So do the
   // trial deals of the tuning scripts: they fit the plain sheet, and tune-bosses.mjs adds the marks after.
   if(page&&!options.deal)s.aims=[];
-  s.phase=1;s.phaseTurn=0;s.finale=!!(page&&!postgame&&[300,1000,2000,3000,4000,5000].includes(level));
+  s.phase=1;s.phaseTurn=0;s.finale=!!(page&&!postgame&&[300,1000,2000,3000,4000,5000,6000].includes(level));
   if(page?.tactic)s.tactic={...page.tactic};
   s.maxHP=s.bossHP=page?.bossHP||[135,165,195,220,245,325][level/10-1]||150+Math.min(155,Math.floor(level/10)*15);
   if(BOSSES[boss].permit){
@@ -596,7 +597,7 @@ function compact(s){
   }
  }
 }
-function refill(s,compressedRow){
+function refill(s,compressedRow,back=null){
  const orig=new Map(s.tiles.map((t,i)=>[t,i]).filter(([t])=>t));
  if(compressedRow!=null){
   const slots=line(s,compressedRow,'row').filter(i=>!isSolid(s,i)&&!locked(s,i)&&!s.tiles[i]?.cargo);
@@ -604,7 +605,7 @@ function refill(s,compressedRow){
   const start=Math.floor((slots.length-remaining.length)/2);
   slots.forEach((i,k)=>{s.tiles[i]=remaining[k-start]||null});
  }
- const ride=riders(s);
+ const ride=riders(s,back);
  compact(s);
  let transfers=[];
  for(let p of s.portals||[]){if(occupiable(s,p.from)&&occupiable(s,p.to)&&!locked(s,p.from)&&!locked(s,p.to)&&s.tiles[p.from]&&!s.tiles[p.to]){s.tiles[p.to]=s.tiles[p.from];s.tiles[p.from]=null;transfers.push(p)}}
@@ -617,7 +618,7 @@ function refill(s,compressedRow){
  for(let i=0;i<s.tiles.length;i++){
   if(!occupiable(s,i)){s.tiles[i]=null;continue}
   if(!s.tiles[i]){s.tiles[i]=tile(s);falling.push({i,d:2,dr:2*dy,dc:2*dx});continue}
-  let from=orig.get(s.tiles[i]);if(from!==undefined&&from!==i){let [ar,ac]=coords(s,from),[br,bc]=coords(s,i);falling.push({i,d:Math.max(Math.abs(br-ar),Math.abs(bc-ac)),dr:br-ar,dc:bc-ac})}
+  let from=orig.get(s.tiles[i]);if(from===undefined)falling.push({i,d:2,dr:2*dy,dc:2*dx});else if(from!==i){let [ar,ac]=coords(s,from),[br,bc]=coords(s,i);falling.push({i,d:Math.max(Math.abs(br-ar),Math.abs(bc-ac)),dr:br-ar,dc:bc-ac})}
  }
  if(transfers.length)recordEvent(s,'portal',transfers.flatMap(p=>[p.from,p.to]),'Through the foldgate!');
  if(delivered.length)recordEvent(s,'delivery',delivered,delivered.length+' parcel'+(delivered.length===1?'':'s')+' delivered!');
@@ -685,7 +686,7 @@ function resolve(s,base,creations,frames,pow=false,skipPowers=new Set(),chain=1,
  // A payload must arrive before any power caught in its blast fires.
  if(initialFX[0]?.payload)for(const fx of powerFX)fx.delay??=710;
  if(frames)frames.push({kind:'clear',indices:cleared,...(gilded.length?{gilded}:{}),...(coins.length?{coins}:{}),...(clues.length?{clues}:{}),created:[...creations,...spawns].map(x=>x[0]),removedObstacles,chain,powerFX,events:s.events?.slice(eventStart)||[],state:frames.eventsOnly?undefined:clone(s)});
- let fallStart=s.events?.length||0,falling=refill(s,compressedRow);
+ let fallStart=s.events?.length||0,falling=refill(s,compressedRow,safe);
  if(frames)frames.push({kind:'fall',falling,created:[...creations,...spawns].map(x=>x[0]),events:s.events?.slice(fallStart)||[],state:frames.eventsOnly?undefined:clone(s)});
 }
 function betweenTurns(s,frames){
@@ -914,6 +915,22 @@ function printPages(s,frames,encore){
  const shown=frames?.at(-1)?.state?.concept;
  if(shown?.want!==undefined)shown.want=s.concept.want;
 }
+// The Mill’s own work, once everything has landed: water reaches a wheel, or two
+// lumps that touch become one and leave a gap to fill.
+function workMill(s,frames,encore){
+ for(let k=0;k<24;k++){
+  const from=s.events.length,work=workMarks(s);
+  if(!work)return;
+  if(frames)frames.push({kind:'mechanic',indices:[...new Set(s.events.slice(from).flatMap(e=>e.indices))],events:s.events.slice(from),state:frames.eventsOnly?undefined:clone(s)});
+  if(work.empty.length){
+   const fallStart=s.events.length,falling=refill(s);
+   if(frames)frames.push({kind:'fall',falling,created:[],events:s.events.slice(fallStart),state:frames.eventsOnly?undefined:clone(s)});
+   cascades(s,frames,2,encore);
+  }
+  if(work.then){work.then();if(frames)frames.push({kind:'mechanic',indices:[],events:[],state:frames.eventsOnly?undefined:clone(s)})}
+  if(!work.again)return;
+ }
+}
 function finish(s,frames){
  if(s.boss!==null?s.bossHP<=0:s.goals.every(g=>g.done>=g.total))s.status='won';
  else if(s.moves<=0||s.shift==='perfect'&&!s.tiles.some(t=>t?.p))s.status='lost';
@@ -945,7 +962,7 @@ export function bookFolds(s,kind='book'){
   const j=foldMate(s,i);
   if(j<=i||!free(i)||!free(j))continue;
   if(kind==='copy'){
-   if(!!s.tiles[i].p!==!!s.tiles[j].p)pairs.push([i,j]);
+   if(!!s.tiles[i].p!==!!s.tiles[j].p&&!s.tiles[i].red&&!s.tiles[j].red)pairs.push([i,j]);
    continue;
   }
   if(j===i+1)continue;
@@ -1058,9 +1075,11 @@ export function skillCells(s,kind,i){
  if(kind==='square')return area(s,i,1);
  if(kind==='lines')return [...new Set([...line(s,i,'row'),...line(s,i,'col')])];
  if(kind==='near'){const c=s.tiles[i]?.c;return c>=0?area(s,i,2).filter(j=>s.tiles[j]?.c===c):[]}
- if(kind==='mend')return s.obstacles.flatMap((o,j)=>o?[j]:[]);
+ // Reject boards have no blockers, so there it approves two red pieces, which is worth about the same.
+ if(kind==='mend'){const all=s.obstacles.flatMap((o,j)=>o?[j]:[]);return all.length||s.concept?.id!=='rejects'?all:s.tiles.flatMap((t,j)=>t?.red?[j]:[]).slice(0,2)}
  if(kind==='paint')return plainTile(s,i)?[i,...neighbors(s,i).filter(j=>plainTile(s,j))]:[];
- if(kind==='pair')return plainTile(s,i)?[i,...neighbors(s,i).filter(j=>plainTile(s,j)).slice(-1)]:[];
+ // A rejected piece waits for its match, so it never turns into a power.
+ if(kind==='pair'){const fit=j=>plainTile(s,j)&&!s.tiles[j].red;return fit(i)?[i,...neighbors(s,i).filter(fit).slice(-1)]:[]}
  return [i];
 }
 export const FREE_MOVES=2;
@@ -1144,10 +1163,15 @@ export function move(input,a,b,{record=true,booster=null,book=false,measure=fals
  }
  else if(!book&&a===b){if(!s.tiles[a].p)return invalid();set=[a];pow=true}
  else if(!book||kind==='book'){
-  if((!book&&!neighbors(s,a).includes(b))||!s.tiles[b]||s.tiles[a].cargo||s.tiles[b].cargo||blockedSwap(s,a,b))return {valid:false,state:input,frames:[]};
+  if((!book&&!neighbors(s,a).includes(b))||!s.tiles[b]||(s.tiles[a].cargo||s.tiles[b].cargo)&&!(s.concept&&!book&&slidesIn(s,a,b))||blockedSwap(s,a,b))return {valid:false,state:input,frames:[]};
   slid=!!s.concept&&!book&&slidesIn(s,a,b);
   [s.tiles[a],s.tiles[b]]=[s.tiles[b],s.tiles[a]];
   if(isMarked(s))swapMarks(s,a,b);
+  // A lump keeps rolling the way it was pushed. Everything it passes moves up one.
+  if(slid&&isMill(s)){
+   const path=rollPath(s,s.tiles[b].pulp?a:b,s.tiles[b].pulp?b:a,(i,j)=>!blockedSwap(s,i,j));
+   for(let k=1;k<path.length;k++)[s.tiles[path[k-1]],s.tiles[path[k]]]=[s.tiles[path[k]],s.tiles[path[k-1]]];
+  }
   let p=s.tiles[a].p,q=s.tiles[b].p;
   if(p||q){
    pow=true;set=[a,b];
@@ -1168,7 +1192,7 @@ export function move(input,a,b,{record=true,booster=null,book=false,measure=fals
  // A piece slid onto the plate clears nothing by itself.
  if(set.length||!slid){resolve(s,set,creations,frames,pow,skip,1,initialFX,kind==='accordion'?a:null,encore);cascades(s,frames,2,encore)}
  if(!booster&&!book&&!paused&&!(s.boss!==null&&s.bossHP<=0)){betweenTurns(s,frames);cascades(s,frames,2,encore)}
- if(isMarked(s))printPages(s,frames,encore);
+ if(isMarked(s)){printPages(s,frames,encore);workMill(s,frames,encore)}
  enterPhase(s,frames);
  if(!booster&&!book&&!paused&&s.boss!==null){bossAttack(s,frames);cascades(s,frames,2,encore);enterPhase(s,frames)}
  if(s.lesson==='slime'&&input.turn===0&&s.status==='playing'){

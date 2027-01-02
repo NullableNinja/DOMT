@@ -130,7 +130,7 @@ for(let level=2251;level<=3000;level++)if(CAMPAIGN[level-1].fastener==='postage'
 console.log('Four rules, their drills and tool interactions passed.');
 
 /* All 1,000 cases. */
-assert.ok([3000,4000,5000].includes(CAMPAIGN_LENGTH));assert.equal(mailPlans.length,1000);
+assert.ok(CAMPAIGN_LENGTH>=3000&&CAMPAIGN_LENGTH%1000===0);assert.equal(mailPlans.length,1000);
 // The sheets come from their own table, whatever happens to earlier chapters.
 const alone=[];
 drawMail(alone,SHAPES.slice(0,140),(recipe,shape,moves,amount,colors,extra,seed)=>({recipe,shape,moves,amount,colors,extra,seed}),{});
@@ -141,7 +141,8 @@ function load(s){
  const terrain=[s.gravity.rotates,s.portals.length,s.current.length,s.seams.length,s.patches,s.fold,s.concept,s.cargoStarts.length];
  return kinds.size+terrain.filter(Boolean).length;
 }
-assert.equal(SHAPES.length,CAMPAIGN_LENGTH/50+80);
+// A volume that is still on the long file brings no silhouettes.
+assert.equal(SHAPES.length,CAMPAIGN.filter(c=>!c.filed).length/50+80);
 assert.equal(new Set(CAMPAIGN.slice(2000,3000).map(c=>[c.recipe,c.shape,c.extra].join('/'))).size,1000);
 const profile=init({highest:1,stars:{},mode:'journey',coins:0,boosts:{cut:0,cross:0,prism:0},equipped:0,settings:{theme:'dark',musicVolume:40,soundVolume:72}});
 const roundtrip=async save=>readSave(new Blob([encodeSave(save)]));

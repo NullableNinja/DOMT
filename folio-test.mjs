@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {CHAPTERS,init,prepBoard,finishBoard} from './dist/progress.mjs';
 import {bookSample,storyScroll,latestLeaf,shelf} from './dist/folio.mjs';
 import {makeLevel,extendBoard,move} from './dist/engine.mjs';
+import {CAMPAIGN} from './dist/level-catalog.mjs';
 import {newTrial} from './dist/testroom.mjs';
 import {encodeSave,readSave} from './dist/transfer.mjs';
 import {shopContent} from './dist/counter.mjs';
@@ -22,7 +23,8 @@ for(let n=0;n<=CHAPTERS.length*10;n++){
  for(const [count,key] of [[0,'intro'],[3,'third'],[6,'sixth'],[9,'face'],[10,'end']]){
   assert.equal(current.includes(CHAPTERS[page][key]),progress>=count,'Unlocked text at '+n+' / '+key);
  }
- if(page<CHAPTERS.length-1)assert.ok(!html.includes(CHAPTERS[page+1].intro));
+ // Chapters an unfinished volume leaves to the long file repeat earlier ones.
+ if(page<CHAPTERS.length-1&&!CAMPAIGN[page*10+10].filed)assert.ok(!html.includes(CHAPTERS[page+1].intro));
  if(n===CHAPTERS.length*10){
   assert.match(html,/The End/);
   const book=Array.from({length:CHAPTERS.length/5},(_,v)=>storyScroll(s,false,draw,v)),all=book.join('');

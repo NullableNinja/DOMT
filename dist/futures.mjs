@@ -19,7 +19,10 @@ export const concepts=[
  {id:'quiet',level:4001,name:'Quiet cars',tip:'Clear a passenger’s space to tuck them in. That car then goes quiet, so play in another one next.'},
  {id:'points',level:4251,name:'Points',tip:'Match sideways and the train stays on its track. Match up and down and it changes tracks. Stop at both stations.'},
  {id:'timetable',level:4501,name:'Timetable',tip:'The train stops on every third move. Save your best match on the platform for it.'},
- {id:'tunnel',level:4751,name:'Tunnel',tip:'Clear a dark space to look there. The number says how many steps away the lost thing is.'}
+ {id:'tunnel',level:4751,name:'Tunnel',tip:'Clear a dark space to look there. The number says how many steps away the lost thing is.'},
+ {id:'sluice',level:5001,name:'Sluice',tip:'Every space you clear becomes a channel. Dig from the water drop to the wheel, one space beside the next.'},
+ {id:'pulp',level:5251,name:'Pulp',tip:'Push a lump and it rolls until something stops it. Lumps that touch stick together. Press three into a sheet.'},
+ {id:'rejects',level:5501,name:'Rejects',tip:'Match four or more to approve a red-marked piece. A power works too. A match of three sends it back to the top.'}
 ];
 
 const layouts={
@@ -28,7 +31,7 @@ const layouts={
  blot:{rows:['542215','421243','410145','303052','203343','020204'],spots:[20],route:[14,14,14]},
  pin:{rows:['542215','421243','410145','303052','203343','020204'],spots:[20,19,21,14,26],route:[14,8,14]}
 };
-// Mail, press and train boards carry their whole starting state and the first swipe.
+// Mail, press, train and mill boards carry their whole starting state and the first swipe.
 const mail={
  address:{rows:layouts.blot.rows,start:[22,28],total:2,concept:{id:'address',spots:[7,28],ends:[19,16],from:[7,28],more:0}},
  postage:{rows:layouts.clips.rows,start:[8,14],total:2,concept:{id:'postage',spots:[14,21],fees:[4,6],paid:[false,false],count:0,hit:[],more:0}},
@@ -41,7 +44,10 @@ const mail={
  quiet:{rows:['143531','215322','413242','435413','121522','515044'],start:[0,1],total:4,concept:{id:'quiet',spots:[13,15,22],quiet:[false,false,false],loud:[],more:1}},
  points:{rows:['134505','310450','352143','410025','224302','055143'],start:[0,1],total:2,concept:{id:'points',spots:[12,13,14,15,16,17,18,19,20,21,22,23],at:0,way:1,rail:0,stops:[8,4],last:-1,more:0}},
  timetable:{rows:['232530','544545','400132','145504','552311','501351'],start:[15,21],total:6,concept:{id:'timetable',spots:[19,20,21,22,25,26,27,28],wait:2,load:0}},
- tunnel:{rows:['123200','413351','522040','521413','332025','345155'],start:[19,20],total:2,concept:{id:'tunnel',spots:[7,8,9,10,13,14,15,16,19,20,21,22,25,26,27,28],clue:Array(16).fill(0),hide:27}}
+ tunnel:{rows:['123200','413351','522040','521413','332025','345155'],start:[19,20],total:2,concept:{id:'tunnel',spots:[7,8,9,10,13,14,15,16,19,20,21,22,25,26,27,28],clue:Array(16).fill(0),hide:27}},
+ sluice:{rows:['345101','140105','203351','440413','242533','304205'],start:[7,13],total:2,concept:{id:'sluice',spots:[13],dug:[],wheel:22,reach:3}},
+ pulp:{rows:['543504','440515','p25p03','034255','3p00p3','342324'],start:[12,18],total:2,concept:{id:'pulp',spots:[],hold:4,need:3,sent:4}},
+ rejects:{rows:['432423','243015','425321','151551','253210','110323'],start:[14,20],total:3,red:[14,27],concept:{id:'rejects',spots:[],hold:2,sent:2}}
 };
 const swipe=a=>({a,b:a+6});
 export function futureBoard(id){
@@ -49,7 +55,8 @@ export function futureBoard(id){
  if(!spec)throw RangeError('Unknown concept');
  const post=mail[id],{rows,spots,route}=post||layouts[id];
  const s=makeLevel(3,8,{recipe:'first',shape:'pocket',boss:false});
- s.tiles=[...rows.join('')].map(c=>({c:Number(c),p:null}));
+ s.tiles=[...rows.join('')].map(c=>c==='p'?{c:-1,p:null,cargo:true,pulp:1}:{c:Number(c),p:null});
+ for(const i of post?.red||[])s.tiles[i].red=true;
  return Object.assign(s,{custom:true,level:spec.level,demoTip:spec.tip,demoMove:post?{a:post.start[0],b:post.start[1]}:swipe(route[0]),
   rng:3271498806,initialMoves:8,moves:8,partner:0,charge:0,uses:0,
   concept:post?structuredClone(post.concept):{id,spots:[...spots],inks:[],single:false},
