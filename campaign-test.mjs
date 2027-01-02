@@ -8,6 +8,7 @@ import {
 } from './dist/engine.mjs';
 import {PACE} from './dist/pace.mjs';
 import {SETTLED} from './dist/arrivals.mjs';
+import {introductions} from './dist/curriculum.mjs';
 import {recipeForLevel,CAMPAIGN} from './dist/level-catalog.mjs';
 import {attackText,describeGoals,remaining,previews} from './dist/objectives.mjs';
 const assertSettled=(s)=>{
@@ -104,8 +105,9 @@ if(to-from+1<CAMPAIGN_LENGTH){
  process.exit();
 }
 assert.equal(shapes.size,SHAPES.length);
-// A few scenes wait for levels 301–1,000 to be dealt again.
-assert.ok(RECIPES.every(r=>recipes.has(r.id)||SETTLED<1000&&r.id.startsWith('s-')));
+// The boards that teach a rule after SETTLED come with it, and a few spare scenes wait. The same rule as in curve-test.mjs.
+const waiting=new Set(introductions.filter(([n])=>n>SETTLED).map(([,rule])=>'only-'+rule)),idle=RECIPES.map(r=>r.id).filter(id=>!recipes.has(id)&&!waiting.has(id));
+assert.ok(idle.every(id=>id.startsWith('s-'))&&idle.length<=3,'Every assignment has a case: '+idle);
 assert.deepEqual([...hazards].sort(),Object.keys(OBSTACLES).filter(k=>k!=="printer").sort());
 assert.equal(goals.size,7);
 assert.equal(makeLevel(1000).finale,true);

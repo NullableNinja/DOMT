@@ -12,7 +12,7 @@ exports.start=async(o={})=>{const w={root:o.root||path.join(__dirname,'../../dis
   let u=decodeURIComponent(q.url.split('?')[0]).replace(/^\/DOMT/,'')||'/';if(u==='/')u='/index.html';if(w.delay)await new Promise(z=>setTimeout(z,w.delay));
   // hold(path) says what to wait for before a file is sent, or 'missing'.
   const held=w.hold?.(u);if(held==='missing'){r.writeHead(404);return r.end()}if(held)await held;
-  fs.readFile(w.root+u,(e,d)=>{if(d&&/(mjs|css|html|js|svg|webmanifest)$/.test(u)){d=zlib.gzipSync(d)}w.hits.push([u,d?.length||0]);if(e){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':T[u.split('.').pop()]||'text/plain','cache-control':'max-age=600',...(/(mjs|css|html|js|svg|webmanifest)$/.test(u)?{'content-encoding':'gzip'}:{})});r.end(d)})}).listen(0);
+  fs.readFile(w.root+u,(e,d)=>{if(d&&/(mjs|css|html|js|json|svg|webmanifest)$/.test(u)){d=zlib.gzipSync(d)}w.hits.push([u,d?.length||0]);if(e){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':T[u.split('.').pop()]||'text/plain','cache-control':'max-age=600',...(/(mjs|css|html|js|json|svg|webmanifest)$/.test(u)?{'content-encoding':'gzip'}:{})});r.end(d)})}).listen(0);
  await new Promise(r=>srv.on('listening',r));const port=srv.address().port;
  const env={...process.env};for(const k of Object.keys(env))if(/proxy/i.test(k))delete env[k];
  w.b=await chromium.launch({env,args:['--host-resolver-rules=MAP * 127.0.0.1:'+port,'--ignore-certificate-errors','--no-proxy-server',...(o.args||[])]});

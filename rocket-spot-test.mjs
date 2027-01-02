@@ -81,10 +81,10 @@ for(const [l,power,mark,spot,plain,middle,moved] of rows){
 
 // The tuners play every candidate with the Rocket in the middle too, and count what it costs.
 assert.equal(rocketMiss(.9,.9),0);assert.equal(rocketMiss(.7,.9),0);assert.equal(Math.round(rocketMiss(.9,.6)),30-ROOM);
-{const b=makeLevel(1441),was=structuredClone(b),c=withRocket(b);assert.deepEqual(b,was);assert.deepEqual(c.tiles,put(b,['row'],null).b.tiles);
- // 1441 wins by luck and the Rocket breaks it. 1442 does not care.
+{const b=makeLevel(9523),was=structuredClone(b),c=withRocket(b);assert.deepEqual(b,was);assert.deepEqual(c.tiles,put(b,['row'],null).b.tiles);
+ // 9523 wins by luck and the Rocket breaks it. 9522 does not care.
  const lost=l=>rocketSpoils(makeLevel(l),(b,plain)=>wins({level:l,powers:plain?[]:['row'],named:null,n:96,from:9100001})/96);
- assert.ok(lost(1441)>20);assert.ok(lost(1442)<8);
+ assert.ok(lost(9523)>20);assert.ok(lost(9522)<8);
  assert.equal(rocketSpoils({...b,tiles:b.tiles.map(t=>t&&{...t,cargo:true})},()=>assert.fail('No room, nothing to play')),0);}
 for(const tool of ['tune-levels','tune-curve','calibrate-mill','calibrate-train'])assert.match(readFileSync(new URL('./'+tool+'.mjs',import.meta.url),'utf8'),/rocketSpoils\(/,tool+' forgets the Rocket');
 console.log(listed.length+' levels name a better space for the free Rocket and '+levels(POPPER_SPOTS).length+' for a Popper, '+levels(CONFETTI_SPOTS).length+' for a Super Confetti. Other gifts, other levels and boards in play are as they were.');

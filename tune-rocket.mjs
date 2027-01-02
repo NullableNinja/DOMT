@@ -138,7 +138,7 @@ export const CONFETTI_SPOTS=${table('prism')};
 `);
  writeFileSync(csv,'level,power,board,space,percent_without,percent_in_the_middle,percent_moved\n'+rows.map(r=>[r.level,r.power,r.mark,r.spot,...[r.plain,r.middle,r.moved].map(x=>+x.toFixed(1))].join()).join('\n')+'\n');
  for(const p of powers){
-  const list=found.filter(r=>r.power===p),mean=k=>(list.reduce((n,r)=>n+r[k],0)/list.length).toFixed(1),bad=list.filter(r=>r.plain-r.moved>RULES[p].good);
-  console.log({row:'Rocket',bomb:'Popper',prism:'Super Confetti'}[p]+': '+list.length+' of '+levels.length+' levels need another space. '+(list.length?mean('plain')+'% without it, '+mean('middle')+'% in the middle, '+mean('moved')+'% moved. ':'')+'Left out again: '+(levels.filter(l=>SPOTS[p][l]!==undefined&&!list.some(r=>r.level===l)).join(', ')||'none')+'. Still more than '+RULES[p].good+' points harder: '+(bad.map(r=>r.level+' ('+[r.plain,r.middle,r.moved].map(Math.round).join('/')+')').join(', ')||'none')+'.');
+  const list=found.filter(r=>r.power===p),mean=k=>(list.reduce((n,r)=>n+r[k],0)/list.length).toFixed(1),most=p==='prism'?0:LIMIT,bad=list.filter(r=>r.plain-r.moved>most);
+  console.log({row:'Rocket',bomb:'Popper',prism:'Super Confetti'}[p]+': '+list.length+' of '+levels.length+' levels need another space. '+(list.length?mean('plain')+'% without it, '+mean('middle')+'% in the middle, '+mean('moved')+'% moved. ':'')+'Left out again: '+(levels.filter(l=>SPOTS[p][l]!==undefined&&!list.some(r=>r.level===l)).join(', ')||'none')+'. Still more than '+most+' points harder: '+(bad.map(r=>r.level+' ('+[r.plain,r.middle,r.moved].map(Math.round).join('/')+')').join(', ')||'none')+'.');
  }
 }

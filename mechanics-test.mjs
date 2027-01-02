@@ -84,7 +84,7 @@ for(let n=5;n<=CAMPAIGN_LENGTH;n++){
  const fused=step(s,53,8,{book:'fusion'});
  assert.equal(fused.frames[1].powerFX[0].combo,'confetti-chain');
  assert.ok(!move(s,53,8,{book:'missing'}).valid);
- const folded=makeLevel(309);
+ const folded=makeLevel(428);
  const r=step(folded,folded.fold.gate,folded.fold.gate,{book:'tear'});
  assert.ok(r.state.fold.opened);
  assert.equal(r.state.goals.find(g=>g.kind==='unfold').done,1);

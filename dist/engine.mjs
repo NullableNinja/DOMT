@@ -4,9 +4,9 @@ import {isMarked,ruleBook,attachMarks,settleMarks,startMarks,swapMarks,hitMarks,
 import {bossPlan,setList} from './curriculum.mjs';
 import {arrange} from './scenes.mjs';
 import {chooseMarks,reachable,styleOf,blockDamage} from './boss-aim.mjs';
-import {bossTune} from './boss-budgets.mjs';
+import {bossTune} from './level-numbers.mjs';
 import {FILE_SEED,FILE_SHEETS} from './today-sheets.mjs';
-import {SHAPES,SHAPE_BY_ID,RECIPES,RECIPE_BY_ID,chooseRecipe,chooseShape,recipeForLevel,endlessPage,longPage,CAMPAIGN,CLASSIC,CAMPAIGN_LENGTH,onLongFile} from './level-catalog.mjs';
+import {SHAPES,SHAPE_BY_ID,RECIPES,RECIPE_BY_ID,chooseRecipe,chooseShape,mustBeHere,recipeForLevel,endlessPage,longPage,CAMPAIGN,CLASSIC,CAMPAIGN_LENGTH,onLongFile} from './level-catalog.mjs';
 export {SHAPES,RECIPES,SHAPE_BY_ID,RECIPE_BY_ID,CAMPAIGN_LENGTH};
 export const COLORS=['Flame','Water','Lightning','Earth','Spirit','Air'];
 export const OBSTACLES={
@@ -246,7 +246,7 @@ function placeObstacles(s,recipe,page){
    if(recipe.id==='slime'||recipe.id==='restore'||recipe.id==='scorch')v-=Math.abs(r-ar)*.7+Math.abs(c-ac)*.7;
    if(recipe.id==='windows')v+=(4-neighbors(s,i).length)*1.4;
    if(recipe.id==='workshop'||recipe.id==='foil')v-=Math.abs(r-mid)*.35+Math.abs(c-mid)*.35;
-   if(page?.pattern)v+=arrange(page.pattern,r,c,s.n);
+   if(page?.pattern)v+=arrange(page.pattern,r,c,s.n,type);
    return {i,v};
   }).sort((a,b)=>b.v-a.v);
   let i=scored[0].i,extra={};
@@ -268,6 +268,7 @@ export function makeLevel(level,variant=0,options={}){
  let boss=options.boss===false||options.recipe?null:level%10===0?Math.floor(level/10-1)%BOSSES.length:null;
  if(options.boss===true)boss=Math.max(0,Math.floor(level/10-1))%BOSSES.length;
  const journey=!options.shape&&!options.recipe&&options.boss===undefined;
+ if(journey&&!options.overtime)mustBeHere(level);
  // Overtime still uses its own v2.0 recipe stream, including its seeded tutorial.
  const plan=journey&&onLongFile(level)&&!variant&&!options.overtime?longPage(level):null;
  const postgame=plan&&(plan.tuned||options.deal)?plan:(journey&&(onLongFile(level)||options.overtime)?endlessPage(level,variant):null);
@@ -287,7 +288,11 @@ export function makeLevel(level,variant=0,options={}){
  let n=shape.n,s={schema:2,level,variant,n,rng:(Math.imul(level,2654435761)+Math.imul(variant+(page?.seed||0),1717987))>>>0,colors:page?.colors||6,mask:[...shape.mask],tiles:[],obstacles:Array(n*n).fill(null),moves:recipe.moves,initialMoves:0,goals:[],score:0,turn:0,boss,bossHP:0,maxHP:0,combo:0,status:'playing',shape:shape.id,recipe:recipe.id,feature,gravity:{dir:'down',rotates:false},seams:[],portals:[],current:[],patches:null,fold:null,exits:[],cargoStarts:[],reserved:[],changedHazards:[],events:[]};
  setupFeature(s,feature,page?.parcels);
  if(page?.extra)setupFeature(s,page.extra);
+ // Obstacles beside clips, tickets and the like leave the middle free for the marks.
+ const kept=page?.fastener&&page.set?[30,31,32,39,40,41,48,49,50].filter(i=>!s.reserved.includes(i)):[];
+ s.reserved.push(...kept);
  placeObstacles(s,recipe,page);
+ if(kept.length)s.reserved=s.reserved.filter(i=>!kept.includes(i));
  if(boss!==null){
   // Campaign bosses mark their targets. Boards without `aims` keep the older, unmarked strikes. So do the
   // trial deals of the tuning scripts: they fit the plain sheet, and tune-bosses.mjs adds the marks after.
@@ -559,7 +564,8 @@ function hit(s,i,set,powerSet,removed,spawns,chain){
   if(o.goal)addGoal(s,'obstacles');
   if(o.type==='scorch'||o.type==='press')s.changedHazards?.push(o.type);
   s.obstacles[i]=null;removed.push(i);
-  if(o.type==='safe'||o.type==='memo'){s.moves++;recordEvent(s,'extra-move',[i],'One move approved.')}
+  // A board that is already won hands out no more moves. They would be left over after the finale.
+  if((o.type==='safe'||o.type==='memo')&&s.status!=='won'){s.moves++;recordEvent(s,'extra-move',[i],'One move approved.')}
   if(o.type==='payroll'){s.score+=500;recordEvent(s,'payroll',[i],'Payday! +500 points.')}
   if(o.type==='permit'){s.permitFiled=true;recordEvent(s,'filed',[i],'Permission to win granted!')}
   if(o.type==='copier'||o.type==='spotlight'){
@@ -748,22 +754,22 @@ export function guardianClock(s){
  return {period,remaining:period-elapsed%period};
 }
 const plan=s=>bossPlan(s.boss,s.finale,s.tactic);
+const SIDEWAYS='Pieces start to fall sideways.',STITCHES='A row of stitches appears. Match beside it to open it.';
 export function phaseRule(s){
  // Early bosses swap in rules the player has already practiced.
  if(s.tactic){
   const {hazard,late,twist}=plan(s),name=OBSTACLES[late].name;
-  return [{sideways:'A second wind turns the board sideways.',seams:'A new line of stitches closes across the board.',
-   reverse:'The wind reverses.',belt:s.current?.length?'The paper strip reverses.':''}[twist],
-   BOSSES[s.boss].kind===2&&!s.finale&&(s.aims?'Hits splash new colors.':'Two pieces change color each strike.'),late!==hazard&&name+' joins the attack.'].filter(Boolean).join(' ')||(s.aims?'Three marks at a time.':'Each strike hits three spaces.');
+  return [{sideways:SIDEWAYS,seams:STITCHES,reverse:'Pieces fall the other way.',belt:s.current?.length?'The moving strip turns around.':''}[twist],
+   BOSSES[s.boss].kind===2&&!s.finale&&(s.aims?'Hits also change the color of some pieces.':'Two pieces change color each strike.'),late!==hazard&&name+' joins the attack.'].filter(Boolean).join(' ')||(s.aims?'Three spaces are marked at a time.':'Each strike hits three spaces.');
  }
- if(BOSSES[s.boss]?.rival)return 'Redline locks three tiles along the next diagonal.';
- if(s.finale&&[2000,5000].includes(s.level))return 'Frost joins the ribbons and the wind reverses.';
- if(s.finale&&[1000,4000].includes(s.level))return 'Frost joins the wax and the wind reverses.';
- return s.finale?'Frost joins the fire and the wind reverses.':[
-  'A second wind turns the board sideways.',
-  'A new line of stitches closes across the board.',
-  s.aims?'The wind reverses and hits splash new colors.':'The wind reverses and two pieces change color each strike.',
-  s.current?.length?'The paper strip reverses and frost arrives.':'Frost joins the attack.',
+ if(BOSSES[s.boss]?.rival)return s.aims?'Redline will tape three marked pieces at a time. Match one to stop it there.':'Redline tapes three pieces in a slanted line.';
+ if(s.finale&&[2000,5000].includes(s.level))return 'Frost joins the ribbons, and pieces fall the other way.';
+ if(s.finale&&[1000,4000].includes(s.level))return 'Frost joins the wax, and pieces fall the other way.';
+ return s.finale?'Frost joins the fire, and pieces fall the other way.':[
+  SIDEWAYS,
+  STITCHES,
+  s.aims?'Pieces fall the other way, and hits change the color of some.':'Pieces fall the other way, and two change color each strike.',
+  s.current?.length?'The moving strip turns around, and frost arrives.':'Frost joins the attack.',
   'Sticky glue joins the attack.'
  ][BOSSES[s.boss].kind];
 }
