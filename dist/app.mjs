@@ -42,6 +42,7 @@ import {storyScroll,latestLeaf,bookSample,shelf} from './folio.mjs';
 import {paydayBoard,paydayInfo,COIN_CAP,afterPaydayMove,filePayday} from './payday.mjs';
 import {coinArt} from './cashart.mjs';
 import {createTally,createPost} from './tally.mjs';
+import {watchPieces} from './piece-sheet.mjs';
 import {repairNote} from './repairs.mjs';
 import {nextLine} from './next-line.mjs';
 import {stampsFor,landStamp,keepStamp,clearStamp,closeCall,HOLD} from './last-stamp.mjs';
@@ -112,7 +113,7 @@ import {soundPicker,pickSound} from './sound-picker.mjs';
 import {levelTitle,scenarioName,boardName,progressOf,remaining,counted,describeGoals,obstacleGroups,previews,attackText} from './objectives.mjs';
 const $=id=>document.getElementById(id);
 const KEY='unfolded-save-v1';
-const vault=createVault(KEY,'2.7');
+const vault=createVault(KEY,'2.8');
 const cloudEnabled=document.documentElement.dataset.cloud==='enabled'&&!window.DOMTFiles;
 // The public site has its own save codes and level totals. Copies and previews stay offline.
 const online=!cloudEnabled&&location.hostname===HOME&&!window.DOMTFiles;
@@ -120,6 +121,7 @@ const codes=online?codeStore(KEY):null;
 const stats=online&&!navigator.webdriver?createStats({key:KEY,quiet:navigator.globalPrivacyControl===true||navigator.doNotTrack==='1'}):null;
 const daybook=stats?createTally({key:KEY,stats,today:dayIndex}):null;
 const sendTotals=createPost({stats,daybook});
+watchPieces();
 const keptPlace=createBookmark({key:KEY,today:dayIndex,asked:!!codes?.asked});keptPlace.open();
 let codeEntry=false,codeNote='';
 const syncScreen=v=>codes?codeScreen(v,save,reviewChoice,{code:codes.get()&&showCode(codes.get()),entry:codeEntry,note:codeNote}):cloudScreen(v,save,reviewChoice);
@@ -2138,7 +2140,7 @@ document.addEventListener('click',e=>{let b=e.target.closest('[data-action]');if
   case 'pass-leave':save.mode='journey';persist();homeNews();break;
   case 'pass-start':save.mode='journey';playLevel(save.highest);break;
   case 'result':finalize();break;
-  case 'pets':case 'pet':case 'pet-gems':case 'pet-tap':case 'pet-look':case 'pet-part':case 'pet-ask':case 'pet-no':case 'pet-get':case 'pet-on':case 'pet-off':case 'pet-hi':case 'pet-story':
+  case 'pets':case 'pet':case 'pet-gems':case 'pet-tap':case 'pet-look':case 'pet-part':case 'pet-ask':case 'pet-no':case 'pet-get':case 'pet-on':case 'pet-off':case 'pet-hi':case 'pet-fold':case 'pet-story':
    petAction(a,b,{save,root:$('main'),navigate,render,persist,modal,toast,sound,buzz,moving:bossMotion()});break;
   case 'coworker':if(COMP[+b.dataset.id])modal(staffCard(save,+b.dataset.id,creature,BOOST),true,'dk-dialog staff-dialog');break;
   case 'equip':{let i=+b.dataset.id;if(save.companions[i]){save.equipped=i;persist();closeModal();navigate('companions');toast(COMP[i].name+' starts on your next new level.')}break}

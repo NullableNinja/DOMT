@@ -19,16 +19,17 @@ const deg=v=>+held(v,CAP.deg).toFixed(3)+'deg';
 // each answers a little later, a little less, and some lean the other way.
 const PARTS={
  field:{far:1,lean:.8,late:0},
- hud:{far:.72,lean:-1,late:30},
- top:{far:.5,lean:.7,late:46},
- line:{far:.5,lean:0,late:20},
- kit:{far:.72,lean:-.7,late:42},
+ hud:{far:.72,lean:-1,late:16},
+ top:{far:.5,lean:.7,late:26},
+ line:{far:.5,lean:0,late:12},
+ kit:{far:.72,lean:-.7,late:22},
  room:{far:-.45,lean:0,late:12}
 };
 // How a push dies away: [when, how far]. Dry for a refusal, looser for a blast, flat for a drop.
+// The far point has to stay for a few frames. A swing that is over in one frame is only a buzz.
 const SHAPES={
- knock:[[0,0],[.13,1],[.36,-.72],[.58,.4],[.8,-.16],[1,0]],
- push:[[0,0],[.16,1],[.44,-.42],[.7,.16],[1,0]],
+ knock:[[0,0],[.17,1],[.32,.84],[.58,-.36],[.8,.12],[1,0]],
+ push:[[0,0],[.14,1],[.24,.86],[.5,-.34],[.74,.12],[1,0]],
  drop:[[0,0],[.3,-1],[.56,.62],[.76,-.2],[1,0]]
 };
 // One push for every part of the desk. x and y are -1 to 1, size is 0 to 1.
@@ -41,7 +42,7 @@ export function plan(shape,{x=0,y=0,turn=0,dip=0,size=1,ms=250,at=0}={}){
     translate:px(x*k*p.far*size*CAP.px)+' '+px(y*k*p.far*size*CAP.px),
     rotate:deg(turn*k*p.lean*size*CAP.deg),
     ...(dip&&name==='field'?{scale:String(+(1-Math.max(0,k)*dip*size).toFixed(4))}:{})})),
-   options:{duration:ms,delay:at+p.late*(side>0?1:.5),easing:'ease-out'}
+   options:{duration:ms,delay:at+p.late*(side>0?1:.5),easing:'linear'}
   };
  }
  return out;

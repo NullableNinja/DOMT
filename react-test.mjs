@@ -30,6 +30,10 @@ for(const shape of ['knock','push','drop'])for(const size of [0,.5,1,9])check(pl
 const knock=plan('knock',{x:1,turn:1});
 assert.equal(new Set(Object.values(knock).map(p=>p.options.delay)).size,Object.keys(knock).length,'every part of the desk answers at its own moment');
 assert.ok(Object.values(knock).every(p=>p.options.duration+p.options.delay<=300),'a refusal is over at once');
+// The far point of a knock stays on screen for at least two or three frames, then it dies away quickly.
+{const f=knock.field.frames,ms=knock.field.options.duration,x=t=>{const i=Math.max(1,f.findIndex(k=>k.offset*ms>=t)),a=f[i-1],b=f[i];return parseFloat(a.translate)+(parseFloat(b.translate)-parseFloat(a.translate))*(t/ms-a.offset)/(b.offset-a.offset)};
+ let wide=0,turns=0,last=1;for(let t=0;t<ms;t++){if(x(t)>=CAP.px*.75)wide++;const way=Math.sign(Math.round(x(t)));if(way&&way!==last){turns++;last=way}}
+ assert.equal(knock.field.options.easing,'linear');assert.ok(wide>=42,'wide for '+wide+' ms');assert.ok(turns<=2,'one knock, not a buzz');}
 assert.ok(parseFloat(knock.room.frames[1].translate)<0,'the room leans the other way');
 
 // Force has a direction, and grows with the blast.

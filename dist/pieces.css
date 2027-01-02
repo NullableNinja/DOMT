@@ -44,7 +44,8 @@
 }
 @media(min-aspect-ratio:1/1){
  .dk{--w:min((100svh - 8px)*1,760px,100vw - 380px);--most:760px;--top-tile:84px;padding-block:max(4px,env(safe-area-inset-top)) max(4px,env(safe-area-inset-bottom));min-height:100svh;align-content:stretch;grid-template-rows:auto auto minmax(0,1fr)}
- .dk>.dk-field{grid-area:1/2/4/3;width:auto;height:auto;min-height:280px;align-self:stretch}
+ /* Out of the row measurement: the tiles take their size from this box, and measuring it twice restyled the whole board on every score tick. */
+ .dk>.dk-field{grid-area:1/2/4/3;position:absolute;inset:0;width:auto;height:auto;min-height:0}
  .dk>:is(.dk-top,.dk-hud,.dk-meta,.dk-tray){max-width:none}
  .dk-tray{min-width:0}
 }
