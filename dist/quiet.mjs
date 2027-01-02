@@ -9,9 +9,9 @@ export const KEPT='.dk-hud .moves,.dk-hud .goals,.dk-hud .cash-target,.dk-hud .h
 export const clash=(a,b,slack=1)=>a.left<b.right-slack&&a.right>b.left+slack&&a.top<b.bottom-slack&&a.bottom>b.top+slack;
 export const covers=(el,root=desk())=>{const a=box(el);return !!a&&[...root?.querySelectorAll(KEPT)||[]].some(x=>{const b=box(x);return b&&clash(a,b)})};
 // Plain numbers in, plain numbers out. Upright it is the row between the two round buttons and above the goals,
-// sideways the sign itself.
+// sideways the sign itself, as far down as the moves leave it free: they lie at a slant.
 export function signSpot({wide,tab,home,pause,hud,width}){
- if(wide)return tab&&{left:tab.left,right:tab.right,top:tab.top,bottom:tab.bottom};
+ if(wide)return tab&&{left:tab.left,right:tab.right,top:tab.top,bottom:Math.min(tab.bottom,(hud?.top??Infinity)-4)};
  return hud&&{left:(home?.right??4)+4,right:(pause?.left??width-4)-4,top:3,bottom:hud.top-4};
 }
 export function sign(dk=desk()){

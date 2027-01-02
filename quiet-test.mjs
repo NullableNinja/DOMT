@@ -73,7 +73,7 @@ globalThis.clearTimeout=real;
 // ---- The free places ----
 const r=(left,top,right,bottom)=>({left,top,right,bottom});
 const small=signSpot({wide:false,home:r(11,4,55,48),pause:r(268,4,312,48),hud:{top:50},width:320});assert(small.right-small.left>=190&&small.bottom<50&&small.top>=0);
-const side=signSpot({wide:true,tab:r(3,62,179,117)});assert.deepEqual(side,r(3,62,179,117));
+const side=signSpot({wide:true,tab:r(3,62,179,117)});assert.deepEqual(side,r(3,62,179,117));assert.equal(signSpot({wide:true,tab:r(3,52,140,95),hud:{top:87}}).bottom,83,'a slanted card below keeps its corner');
 assert(clash(r(0,0,10,10),r(5,5,20,20))&&!clash(r(0,0,10,10),r(10,0,20,10)));
 assert.equal(seat({view:{height:320},shell:r(190,64,380,254),line:r(400,10,560,40),side:r(4,120,178,290),note:{height:30}}),null,'no room under the goals');
 // A note on the sign: one line in the middle, two upward, and too many go elsewhere.
