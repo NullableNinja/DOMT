@@ -19,7 +19,7 @@ import {mountGame,GAMES} from './minigames.mjs';
 import {createSync} from './cloud.mjs';
 import {cloudScreen,codeScreen,safeCard,syncLabel} from './records.mjs';
 import {VERSION,HOME,makeCode,cleanCode,showCode,codeExchange,codeStore,eraseCode,createStats} from './online.mjs';
-import {prepPets,countWin} from './pets.mjs';
+import {prepPets,petsNew,countWin} from './pets.mjs';
 import {petsPage,petPage,petAction,petReact,petAfter,mapTrail,boardPal,boardWalk} from './pets-ui.mjs';
 import {earned as gemsEarned,gemMoment} from './gems.mjs';
 import {ICON,playDesk,tool,tally,openingCall,openingCard,bossCard,playDemo,winSheet,lossSheet,bossWin} from './desk.mjs';
@@ -417,6 +417,7 @@ const pal=(kind,x)=>petReact($('main'),kind,{moving:bossMotion(),x});
 let afterFind=null;
 function offerFind(then=null,key=nextFind(save),note=''){
  if(!key||!isOpen(save,'gold')||!$('modal').hidden&&!then)return false;
+ cardAt=save.highest;
  afterFind=then;modal(foundCard(save,key,creature,note),false,'dk-dialog');sound('goal');
  return true;
 }
@@ -586,6 +587,7 @@ function offerIntro(then=null){
  // News takes its place among the introductions too, so the next card keeps its distance.
  if(crewLetter){crewGift(save);introduce(save,'staff')}else if(story){caseNewsSeen(save);introduce(save,'shredder')}else if(news){save.events.met=2;introduce(save,'goals')}
  else{introduce(save,f.id);prepEvents(save);queueKept(save,f.id);if(f.id==='streak')dealLadder(save,save.journey)}
+ cardAt=save.highest;
  persist();render();afterIntro=then;
  modal(card,false,'dk-dialog');sound('turn');
  return true;
@@ -621,10 +623,12 @@ function worldStage(){
  worldSeen(save);persist();closeModal();openStop();
 }
 // Everything between a finished stop and the next one, one thing at a time.
+let cardAt=-3; // The level before which the last card was shown, in this visit.
 function goOn(found=false){
  if(offerWorld(()=>goOn(found)))return;
  // One card at most between two levels. Whatever else is due waits for the next win.
- if(cupFirst(openStop)||offerIntro(openStop)||!found&&!levelCard(save.highest)&&offerFind(openStop))return;
+ // After an update several can be due at once, so two levels without any follow each one.
+ if(cupFirst(openStop)||save.highest>=cardAt+3&&(offerIntro(openStop)||!found&&!levelCard(save.highest)&&offerFind(openStop)))return;
  openStop();
 }
 function openStop(){
@@ -822,7 +826,7 @@ function render(){
   home.innerHTML='<span class="bookmark"></span><span class="brandword">Dept. of<span>Matching Things</span></span>';
  }
  document.querySelectorAll('[data-tab]').forEach(b=>{
-  if(b.dataset.tab==='pets')b.hidden=!isOpen(save,'pets');
+  if(b.dataset.tab==='pets'){b.hidden=!isOpen(save,'pets');b.classList.toggle('fresh',tab!=='pets'&&petsNew(save))}
   const t=b.dataset.tab,active=t===tabOf(tab,ebView);
   b.classList.toggle('active',active);
   if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
@@ -1571,7 +1575,7 @@ async function attempt(a,b,tool=null){
     if(frame.coinValue)flyCoins(frame);
     if(frame.purse)fillPurse(frame);if(frame.itemCount)fillItems(frame);if(frame.gilded&&benefitNote&&keepGold(frame,prior,benefitNote))goldSaid=true;
     show();if(frame.indices.length)sound('match',frame.chain);
-    if(frame.removedObstacles?.length)sound('break');if(frame.chain>1&&!frame.encore){music.intensify(frame.chain);combo(frame.chain);if(frame.chain>2)pal('chain')}react.wave(frame);
+    if(frame.removedObstacles?.length)sound('break');if(frame.chain>1&&!frame.encore){music.intensify(frame.chain);combo(frame.chain);if(frame.chain>2)pal('chain',frame.chain)}react.wave(frame);
     popPoints(frame,prior,$('boardShell'),bossMotion());
     await sleep(200);renderHUD(frame.state);renderBoard(frame.state,frame);if(done)await goalDone(done);showTerrainEvents(frame.events);
     if(wasHit(prior,frame.state))flinch(frame.state,bossMotion());
