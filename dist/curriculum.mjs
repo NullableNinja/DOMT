@@ -304,7 +304,7 @@ function fit(sheet,level,deal){
 const asks={fold:['unfold'],cargo:['cargo'],'cargo-seams':['cargo','seams'],seams:['seams'],restore:['restore']};
 const goalsOf=(p,recipes)=>[...Array(p.collect||0).fill('color'),...p.set&&!p.scenery?['obstacles']:[],...new Set([...asks[recipes[p.recipe].feature]||[],...asks[p.extra]||[],...p.set?.pod?['cargo']:[]])].sort();
 // The last level whose obstacles have been made to last. What comes after it keeps its older boards until measured.
-export const LASTING=400;
+export const LASTING=2000;
 // Obstacles on a board are there to be cleared. From 301 on ten levels have one board at most that asks for
 // colors only. On the others the obstacles in the way become part of the job, and now and then all of it.
 function workForIt(pages,recipes){
@@ -318,7 +318,9 @@ function workForIt(pages,recipes){
   for(const l of only){
    const p=pages[l-1],was={collect:p.collect,scenery:p.scenery,set:p.set,room:p.room};if(l===keep)continue;
    // A breather with nothing on it, next to another one. It gets something light to clear.
-   const sets=p.set?[p.set]:castOf(l).filter(r=>treats.includes(r)&&ready[r]<l).map(r=>({[r]:Math.min(most[r]||6,6)}));
+   const sets=was.set?[was.set]:castOf(l).filter(r=>treats.includes(r)&&ready[r]<l).map(r=>({[r]:Math.min(most[r]||6,6)}));
+   // Or the whole job is clearing, with something sturdy among it. 301–400 were finished before this was here.
+   if(p.set&&l>400)for(const r of castOf(l))if(!terrain[r]&&r!=='slime'&&r!=='pod'&&!brings[r]&&!p.set[r]&&ready[r]<l&&(most[r]||9)*(light[r]??quickly[r]??effort[r]??2)>=6&&Object.keys(p.set).length+!!p.extra+!!ruleOf[recipes[p.recipe].feature]<3&&!asks[p.extra]&&!asks[recipes[p.recipe].feature]&&!Object.keys(p.set).some(h=>clash(h,r)||alike(h,r)))sets.push({...p.set,[r]:Math.min(most[r]||5,4)});
    const easy=['rest','gift','opener','practice','debut'].includes(p.kind);let best=null;
    for(const set of sets)for(const collect of [0,1,2]){
     Object.assign(p,{collect,scenery:false,set,room:p.room||10});const g=goals(l).join();
@@ -326,7 +328,7 @@ function workForIt(pages,recipes){
     const three=[l-2,l-1,l].some(s=>[s,s+1,s+2].every(mixed));if(three&&l>1000)continue;
     const near=lastClear(l)<3||[1,2].some(k=>goals(l+k).join()==='obstacles');// Slime comes back, so a level of nothing but slime can hang on the last drop. Bubbles alone are gone in six moves.
     if(!collect&&(near||set.slime||worth(set,p.room)<10||['debut','practice'].includes(p.kind)))continue;
-    const twins=ten.filter(n=>n!==l&&look(n)===look(l)).length,same=ten.filter(n=>n!==l&&goals(n).join()===g).length,score=twins*10+same*4+(three?6:0)+(easy&&!collect?60:0)+(collect?collect:cleared(l)>=l*.05?14:lastClear(l)<16?7:l%3*2);
+    const twins=ten.filter(n=>n!==l&&look(n)===look(l)).length,same=ten.filter(n=>n!==l&&goals(n).join()===g).length,score=twins*10+same*4+(three?6:0)+(p.kind!=='rest'&&set!==sets[0]?3:0)+(easy&&!collect?60:0)+(collect?collect:cleared(l)>=l*.05?14:lastClear(l)<16?7:l%3*2);
     if(!best||score<best.score)best={collect,set,score};
    }
    Object.assign(p,was,best?{collect:best.collect,set:best.set,scenery:false,room:p.room||10}:{});
