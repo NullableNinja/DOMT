@@ -257,6 +257,18 @@ function validate(s){
  if(s.journey)assert(s.journey.level<=s.highest);
  return init(s);
 }
+// What a save may pick up in play and no file needs. It is left out on the way out and on the way in, so one
+// small mark can never again keep a player's whole save from being copied.
+function tidy(s){
+ // Notes the game made for itself, like `fastener` for the card of a new rule.
+ if(isObject(s?.seen))for(const k of Object.keys(s.seen))if(!learned.has(k))delete s.seen[k];
+ for(const k of modes){
+  const b=s?.[k];
+  // Coins that went off in the show after a win are in the purse already. The pieces still wear theirs.
+  if(isObject(b)&&b.status!=='playing'&&Array.isArray(b.tiles))for(const t of b.tiles)if(t)delete t.coin;
+ }
+ return s;
+}
 export function encodeSave(save){
  const file=JSON.parse(JSON.stringify(save));
  // Practice is a disposable sandbox. Campaign, dailies and all shifts continue.
@@ -278,6 +290,7 @@ export function encodeSave(save){
   // `spare` only tells a result on screen what its leftover moves were worth. No version accepts it in a file.
   delete b.events;delete b.changedHazards;delete b.spare;
  }
+ tidy(file);
  const raw=JSON.stringify(file);
  assert(raw.length<=MAX);validate(file);return raw;
 }
@@ -295,6 +308,6 @@ export async function readSave(file){
   const s=JSON.parse(raw);
   // Its boards can only be checked with the rules of their own volumes.
   await need(Math.max(1,...[s?.highest,...modes.map(m=>s?.[m]&&standsAt(s[m]))].filter(Number.isSafeInteger))).catch(e=>{away=true;throw e});
-  return validate(s);
+  return validate(tidy(s));
  }catch{throw Object.assign(new Error(away?'This save needs levels that are not on this device yet. Connect to the internet and try again.':'Choose an intact DOMT backup under 4 MB.'),{away})}
 }
