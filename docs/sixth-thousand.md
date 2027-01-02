@@ -11,7 +11,18 @@ A hundred chapters, twenty new silhouettes and three rules about a river, wet pa
 | 5,501 | Rejects | A red-marked piece only accepts a match of four, or a power. A match of three sends it back to the top. |
 | 5,751 | High water | No new rule. All three take turns, with everything from the press and the mail. |
 
-RULES_RESULTS
+Two rules changed after playing them:
+
+- **Pulp** first moved one space at a time. Joining two lumps took a string of pushes with nothing to decide, and a board ran to 41–90 moves with hints. A lump now rolls until something stops it, so each push is a small aiming puzzle, and hints finish the same boards in 5–10. Hints count the pushes still needed, and a lump shows one dot for each lump in it.
+- **Sluice** and **Rejects** play as planned. Their marks were made smaller after a look at the bigger board, so they never cover a piece.
+
+Each rule was checked with three simulated players on the same boards: hints, a player who understands the rule, and one who ignores it. Ignoring it has to cost moves, or the rule is decoration.
+
+| Rule | Hints | Understands it | Ignores it |
+| --- | ---: | ---: | ---: |
+| Sluice, easy to hard | 4–6 | 6–9 | 10–15 |
+| Pulp, easy to hard | 5–10 | 15–21 | 52–90, and wins 3 of 16 hard boards |
+| Rejects, easy to hard | 5–6 | 8–12 | 11–18 |
 
 Nothing can lock a board. The water always has a route of spaces that can be matched, a wheel is always placed on one, and dug channels stay dug. Lumps can be pushed even when nothing matches, a new one drops in when a sheet is pressed, and a finished sheet folds into a plane. A reject keeps its color, falls like any piece and can be approved by any power or tool.
 
