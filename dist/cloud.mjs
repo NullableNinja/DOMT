@@ -3,6 +3,7 @@ import {keepsRewards} from './spend.mjs';
 import {keepsEvents} from './events.mjs';
 import {keepsCocoa} from './cocoa.mjs';
 import {keepsPets} from './pets.mjs';
+import {keepsFavorites} from './favorites.mjs';
 import {keepsFit} from './fitout.mjs';
 import {keepsCards} from './cards.mjs';
 // Opt-in sync. The cloud contains portable saves only. The local journal stays on
@@ -47,7 +48,7 @@ async function checked(record){
 }
 // Another device may only have more. docs/feature-schedule.md says for every field of 3.0 why it is here or not.
 export function canAdvance(a,b){
- if(b.highest<a.highest||(b.longest||0)<(a.longest||0)||(b.stats?.row||0)<(a.stats?.row||0)||!keepsBenefits(a,b)||!keepsRewards(a,b)||!keepsEvents(a,b)||!keepsPets(a,b)||!keepsCocoa(a,b)||!keepsFit(a,b)||!keepsShelf(a,b)||!keepsCards(a,b))return false;
+ if(b.highest<a.highest||(b.longest||0)<(a.longest||0)||(b.stats?.row||0)<(a.stats?.row||0)||!keepsBenefits(a,b)||!keepsRewards(a,b)||!keepsEvents(a,b)||!keepsPets(a,b)||!keepsCocoa(a,b)||!keepsFit(a,b)||!keepsShelf(a,b)||!keepsFavorites(a,b)||!keepsCards(a,b))return false;
  for(const key of ['stars','stamps','bests','companions','mastery','paydays','finds','medals']){
   if(Object.keys(a[key]||{}).some(k=>b[key]?.[k]==null||b[key][k]<a[key][k]))return false
  }

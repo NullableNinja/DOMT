@@ -22,11 +22,12 @@ The one exception to rule 1 is the age question. It has to come before anything 
 | Level | What | How it shows | State |
 | ---: | --- | --- | --- |
 | 1 | Age question, terms | Once, before the first level | Coming |
-| 1 | Grown-ups' corner | A row in Settings, no card | Coming |
+| 1 | Grown-ups' corner | A row in Settings, no card | Here |
 | 1 | Who's playing? | A row in Settings. The face on the map only with two or more players | Here |
 | 3 | Shuffle | A labeled button | Here |
 | 7 | Desk tools | Card | Here |
 | 11 | Payday, Headquarters | A stop on the path, and "World complete" leads to the first bare spot | Here |
+| 11 | Missing stars | A row behind the world button, and one line on the first win that leaves some behind, later only on a sheet without other news | Here |
 | 13 | Punch clock | A button on the map | Here |
 | 16 | Stamps | A page that fills itself | Here |
 | 22 | Coworkers | Card | Here |
@@ -48,8 +49,8 @@ The one exception to rule 1 is the age question. It has to come before anything 
 | 142 | Watch it again (playback) | A line on the result sheet, no card | Coming |
 | 148 | Multiplier and race | Part of the Case of the Week: the tag, and one line the first time | Coming |
 | 154 | Pets | Card | Here |
-| 154 | Gems for stars | A row on the gem sheet, no card. Gems first mean something here | Coming |
-| 160 | Scrapbook | A page at HQ, no card | Coming |
+| 154 | Gems for stars | Part of the Pets card. Whoever has the pets already gets one card with the total, as the one piece of news of a visit, before anything late | Here |
+| 160 | Scrapbook | A heart on the win sheet and a page at HQ, no card | Here |
 
 The eleven before level 100: Shuffle, tools, Payday, HQ, punch clock, stamps, coworkers, card packs, goals, Case of the Week, Super Confetti.
 

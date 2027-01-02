@@ -27,7 +27,9 @@ export const SCHEDULE=[
  ['file',128,'Today’s File'],
  ['mail',136,'Night Mail'],
  // Always with its card, however far along the player already is.
- ['pets',154,'Pets']
+ ['pets',154,'Pets'],
+ // The heart and the page it fills. Never written to the save, like every quiet start.
+ ['scrapbook',160,'Scrapbook']
 ].map(([id,at,name])=>({id,at,name}));
 // Modes that have left the menus. Saves keep their marks, so one could return where it was.
 export const RETIRED=['daily','races','events','shifts','games'];
@@ -35,7 +37,7 @@ export const RETIRED=['daily','races','events','shifts','games'];
 // Shuffle is a labelled button. The punch clock says "Punch in" and explains itself when tapped, and today's goals are
 // three ticks on it. Payday and the bonus stage, which wins a stamp, are stops on the path. Gold seals and Today's File say what they are.
 // Bring along has a small paper label on its button the first time.
-export const QUIET_START=['shuffle','payday','hq','card','stamps','goals','file','bring','maker','seals'];
+export const QUIET_START=['shuffle','payday','hq','card','stamps','goals','file','bring','maker','seals','scrapbook'];
 const FILE_ONCE=45;
 const BY_ID=Object.fromEntries(SCHEDULE.map(f=>[f.id,f]));
 // Levels between two introductions, even when one had to wait.
@@ -45,8 +47,10 @@ export const calmLevel=n=>![0,1,5].includes(n%10);
 
 // The save marker is {open:{feature:level introduced}}. Zero means the player had it before the schedule.
 // A save without one follows the old rules: Shuffle from level 3 and the rest of the office from level 4.
+// Pets always come with their card. The scrapbook's name would make an older version refuse the whole backup.
+const UNWRITTEN=['pets','scrapbook','maker'];
 export function prepSchedule(s){
- if(s.schedule===undefined||!validSchedule(s))s.schedule={open:Object.fromEntries(SCHEDULE.filter(f=>!['pets','maker'].includes(f.id)&&s.highest>=(f.id==='shuffle'?3:4)).map(f=>[f.id,0]))};
+ if(s.schedule===undefined||!validSchedule(s))s.schedule={open:Object.fromEntries(SCHEDULE.filter(f=>!UNWRITTEN.includes(f.id)&&s.highest>=(f.id==='shuffle'?3:4)).map(f=>[f.id,0]))};
  const open=s.schedule.open;
  // Errands came with the old daily puzzle, and Today's File took its place for whoever had it.
  if(s.highest>=4&&open.file===0)open.daily??=0;
@@ -66,7 +70,9 @@ export function validSchedule(s){
   Object.entries(x.open).every(([id,n])=>(Object.hasOwn(BY_ID,id)||RETIRED.includes(id))&&Number.isSafeInteger(n)&&n>=0&&n<=100000001);
 }
 const alone=(s,id)=>QUIET_START.includes(id)&&s.highest>=BY_ID[id].at;
-export const isOpen=(s,id)=>!s.schedule||Object.hasOwn(s.schedule.open,id)||alone(s,id);
+// Whoever has a heart already keeps the book, at any level. That is not written down: an older version would
+// refuse a schedule with a name it does not know.
+export const isOpen=(s,id)=>!s.schedule||Object.hasOwn(s.schedule.open,id)||alone(s,id)||id==='scrapbook'&&Object.keys(s.seen||{}).some(k=>k.startsWith('fav-'));
 const waiting=s=>s.schedule?SCHEDULE.filter(f=>!isOpen(s,f.id)&&!QUIET_START.includes(f.id)):[];
 // The first card pack has a card of its own as well (cards.mjs), so the next introduction keeps its distance from it.
 const lastIntro=s=>Math.max(-GAP,s.cards?.at||0,...Object.values(s.schedule.open).filter(Boolean));
@@ -109,7 +115,7 @@ const ACTIONS={
  tools:'shop buy window ware tower',staff:'companions coworker equip',payday:'paydays payday try-payday',gold:'collection set item claim-set',streak:'streak',
  hq:'hq things pictures inspect-room find studio ft-world ft-goto ft-floors ft-fit',stamps:'album volume stamp pin stamp-practice',
  mail:'mail mail-demo letter stamp-letter prints sample-prints print-view',file:'start-daily',
- card:'event-card punch',maker:'maker',pets:'pets pet'
+ card:'event-card punch',maker:'maker',pets:'pets pet',scrapbook:'scrapbook'
 };
 const OWNER=Object.fromEntries(Object.entries(ACTIONS).flatMap(([id,list])=>list.split(' ').map(a=>[a,id])));
 export const VIEWS={shredder:'shredder',gold:'gold',expeditions:'trips',wardrobe:'trips',profile:'trips'};

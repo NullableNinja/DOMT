@@ -23,6 +23,9 @@ Benefits, the Drawer and After Hours are gone. Everything in them moved to one o
 | Today’s goals | New, in place of errands and weekly goals | Today |
 | Achievements | My badge, with the medals and three more for trips | Medals, in the Collection: all 19. My badge shows the count and a button. The set reward asks for the first 16, as before |
 | Treasures | One at a time, next to Pip | All of them on the map, one to a storey, the newest next to Pip |
+| Missing stars | New | The world button on the map, above the worlds, and the sheet of a win that left some behind. Nearest first. A finished level's own sheet says what is left there |
+| Scrapbook | New | HQ, My things. The heart is on the win sheet and on a finished level's sheet |
+| Grown-ups’ corner | New | Settings, behind a sum: play time a day, and a lock for Reset progress |
 | Season of the month | New, from February 2027 | The look of the map, and a row in Events under the weekly story |
 | Past seasons | New | Storybook, last page, under the back issues |
 | Golden Paper | Benefits | HQ, My things, Collection |
