@@ -466,6 +466,11 @@ body[data-page=map] #app .pp-me{box-shadow:0 3px 0 #140c19,0 0 0 2px #140c19,0 0
 .cp-new{box-shadow:0 0 0 2px var(--dye),0 3px 0 2px var(--redd),0 0 0 calc(var(--ink-w) + 2px) var(--ink-line),0 3px 0 calc(var(--ink-w) + 2px) var(--ink-line)}
 .cp-plus{box-shadow:0 0 0 2px var(--dye)}
 .cp-slip{box-shadow:0 0 0 2px var(--dye),0 4px 0 2px var(--edge),0 0 0 calc(var(--ink-w) + 2px) var(--ink-line),0 4px 0 calc(var(--ink-w) + 2px) var(--ink-line),0 12px 22px #0e0713a6}
+#app .dk .dk-hud .moves.ru-clock{box-shadow:none}
+.dk.rush .dk-line{box-shadow:none}
+.ru-many{box-shadow:0 5px 0 #b8741a,0 0 0 var(--ink-w) var(--ink-line),0 5px 0 var(--ink-w) var(--ink-line)}
+.ru-prizes>span{box-shadow:0 3px 0 #c9a765,0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line)}
+.ru-prizes .on{box-shadow:0 3px 0 #58a981,0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line)}
 .cw-moment{box-shadow:0 0 0 var(--ink-w) var(--ink-line),0 4px 0 #cdb787,0 4px 0 var(--ink-w) var(--ink-line),0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line)}
 .cw-stub{box-shadow:none}
 .cw-moment strong{box-shadow:none}

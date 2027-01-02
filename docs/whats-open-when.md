@@ -35,7 +35,7 @@ The one exception to rule 1 is the age question. It has to come before anything 
 | 35 | Rescue | A bonus stage, then every 40 levels | Coming |
 | 37 | Case of the Week | Card | Here |
 | 37 | Event bar | Part of the Case of the Week, no card | Coming |
-| 45 | Rush Hour | A bonus stage, then after 65, 85 and so on | Coming |
+| 45 | Rush Hour | A bonus stage, then after 65, 85 and so on | Here |
 | 53 | Super Confetti and the win streak | Card | Here |
 | 80 | Hot cocoa | A gift from the boss of level 80 | Here |
 | 102 | Bring along | A label on its button, once | Here |
