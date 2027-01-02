@@ -110,7 +110,7 @@ import {paperLife} from './paper-life.mjs';
 import {watchFit} from './fit.mjs';
 import {prepBoard} from './progress.mjs';
 import {onDuty,ready,spent,useSkill,chargeUp,skillOf} from './crew.mjs';
-import {mateButton,skillCard,skillAim,crewNews,crewNewsDue,crewNewsSeen,crewGift} from './crew-ui.mjs';
+import {mateButton,skillCard,skillAim,skillSays,skillHush,crewNews,crewNewsDue,crewNewsSeen,crewGift} from './crew-ui.mjs';
 import {playFold} from './effects.mjs';
 import {COLORS,OBSTACLES,POWERS,BOSSES,REGIONS,makeLevel,move,legalMoves,suggest,ideas,bookFolds,foldMate,extendBoard,neighbors,isSolid,SHAPES,RECIPES,SHAPE_BY_ID,RECIPE_BY_ID,CAMPAIGN_LENGTH} from './engine.mjs';
 import {init,dayIndex,today,starsFor,recordMove,finishBoard} from './progress.mjs';
@@ -1460,11 +1460,11 @@ function announceGoals(before,after,frames=[],stamped=false){
 function renderBoard(s,frame=null,within){
  const oldFocus=document.activeElement?.closest?.('.cell')?.dataset.i;
  const planning=booster==='book'&&!busy,choices=planning?new Set(bookFolds(s,foldKind).flat()):null;
- const aiming=booster==='skill'&&!busy?skillAim(s,selected??undefined).cells:null;
+ const aim=booster==='skill'&&!busy?skillAim(s,selected??undefined):null,aiming=aim?.cells;
  let board=$('board');if(!board)return;
  const targets=planning&&selected!==null?foldTargets(s,foldKind,selected):[];
  board.dataset.technique=planning?foldKind:'';
- board.classList.toggle('planning',planning);
+ board.classList.toggle('planning',planning);board.classList.toggle('sk-idle',!!aim?.warn);
  const shown=frameBoard(board,$('boardShell'),s);
  $('boardShell')?.classList.toggle('shaped',s.mask.some(x=>!x)||s.n===9);
  // Worked out from the board on screen, which is the one just before the fall. See fall.mjs.
@@ -1523,7 +1523,7 @@ function takeAhead(s){
  if(swipe&&swipe.on===s&&state()===s&&tab==='play'&&!booster&&!leaving&&$('modal').hidden){ahead=null;return swipe}
  dropAhead();return null;
 }
-function updateBoost(){drawKit($('mobileboost'),deskTools(),busy);document.body.classList.toggle('aiming',booster==='skill');document.body.classList.toggle('in-hand',!!booster)}
+function updateBoost(){if(booster!=='skill')skillHush($('boardstatus'));drawKit($('mobileboost'),deskTools(),busy);document.body.classList.toggle('aiming',booster==='skill');document.body.classList.toggle('in-hand',!!booster)}
 function bindBoard(){let board=$('board');if(!board)return;
  board.addEventListener('pointerdown',e=>{let cell=e.target.closest('.cell');if(e.isPrimary===false||e.button!==0||down||!cell||cell.disabled||state().status!=='playing')return;if(!busy){getReady(board,$('boardShell'));readyFall(board,state().n)}down={i:Number(cell.dataset.i),x:e.clientX,y:e.clientY,id:e.pointerId,tile:cell.offsetWidth,early:busy,saw:onBoard?.state,stirred:new Set(busy?unsettled(onBoard,state().tiles.length,performance.now()):[])};let held=down;
  down.clock=setTimeout(()=>{if(held!==down||busy||!$('modal').hidden||!board.isConnected)return;held.inspect=true;buzz(25);board.children[held.i]?.classList.add('inspecting');inspect(held.i)},450);
@@ -1607,16 +1607,16 @@ function chooseSkill(){
  const aim=skillAim(s);
  if(booster!=='skill'&&aim.stuck){toast(aim.start);return}
  booster=booster==='skill'?null:'skill';selected=null;hints=[];renderBoard(s);updateBoost();
- if(booster){toast(aim.start);$('boardstatus').textContent=aim.status}
+ if(booster){toast(aim.start);skillSays($('boardstatus'),aim.status)}
 }
 // The first tap shows what will be hit, a second tap on the same piece does it, any other piece
-// moves the aim. Old boards fire at once.
+// moves the aim. A spot that would be a waste says so first. Old boards fire at once.
 function aimSkill(i){
  toasts.drop();
  const s=state(),aim=skillAim(s,i);
  if(aim.bad){toast(aim.bad);return}
  if(!aim.confirm||selected===i){attempt(i,i,'skill');return}
- selected=i;renderBoard(s);sound('ui');$('boardstatus').textContent='Tap again · 1 move';
+ selected=i;renderBoard(s);sound('ui');skillSays($('boardstatus'),'Tap again · 1 move',aim.warn,$('announcer'));
 }
 // The desk knocks once along the swipe and both pieces shake their heads. See react.mjs.
 function jolt(s,a,b,hard){buzz(hard?[30,40,30]:[18,35,18]);react.refuse(s,a,b,hard)}
