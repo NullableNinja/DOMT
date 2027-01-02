@@ -99,7 +99,7 @@ function resize(page,level,factor){
  else page.amount=Math.max(3,Math.min(14,Math.round(page.amount*factor)));
 }
 // Fewest, most and where to start. Short words and single pages teach nothing.
-const sizes={tracing:[1,8,3],behind:[3,16,6],quiet:[4,20,8],points:[2,14,6],timetable:[6,40,14],tunnel:[2,12,4],sluice:[2,14,4],pulp:[2,16,4],rejects:[4,30,9],roller:[3,16,6],headline:[5,20,10],lantern:[2,14,5],plate:[5,16,7],address:[3,20,6],postage:[3,20,8],express:[3,20,6],letters:[3,20,4]};
+const sizes={tracing:[1,6,2],behind:[3,16,6],quiet:[4,20,8],points:[2,14,6],timetable:[6,40,14],tunnel:[2,12,4],sluice:[2,14,4],pulp:[2,16,4],rejects:[4,30,9],roller:[3,16,6],headline:[5,20,10],lantern:[2,14,5],plate:[5,16,7],address:[3,20,6],postage:[3,20,8],express:[3,20,6],letters:[3,20,4]};
 function calibrate(level){
  const page=CAMPAIGN[level-1],kind=kindOf(level),turns=aims[kind][4],colors=page.colors;
  if(page.fastener)page.size=sizes[page.fastener][2];

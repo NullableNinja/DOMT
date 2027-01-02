@@ -10,7 +10,13 @@ import {draftPlans} from './dist/draft-budgets.mjs';
 import {castOf} from './dist/arrivals.mjs';
 import {futureBoard,conceptHint,conceptStatus,afterConceptMove} from './dist/futures.mjs';
 import {describeGoals,scenarioName} from './dist/objectives.mjs';
-import {init,prepBoard} from './dist/progress.mjs';
+import {init,prepBoard,CHAPTERS} from './dist/progress.mjs';
+import {BOSSES,REGIONS,VOLUMES,bossFor} from './dist/office.mjs';
+import {bonusBoard,bonusInfo,CAMPAIGN_BONUSES} from './dist/bonus.mjs';
+import {SCENES,ACTS} from './dist/redline-story.mjs';
+import {stage} from './dist/theater.mjs';
+import {draftScenes} from './dist/draft-story.mjs';
+import {draftRooms,scribbleGuest} from './dist/draft-scenes.mjs';
 import {readSave,encodeSave} from './dist/transfer.mjs';
 const ids=Object.keys(draftRules),key=x=>JSON.stringify(x);
 assert.deepEqual(ids,['tracing','behind']);
@@ -166,3 +172,35 @@ for(let level=6001;level<=7000;level++){
  assert.equal(b.status,'won','Hints lose '+level);wins++;
 }
 console.log('1,000 cases dealt inside their casts. '+measured+' measured, '+wins+' won by hints.');
+
+/* The story: 20 volumes, 100 chapters, 30 reviews and 100 bonus cases. */
+assert.equal(REGIONS.length,700);assert.equal(CHAPTERS.length,700);assert.equal(VOLUMES.length,140);
+assert.equal(new Set(REGIONS.map(r=>r.name)).size,700,'A chapter title repeats');assert.equal(new Set(VOLUMES).size,140,'A volume title repeats');
+const lines=CHAPTERS.slice(600).flatMap((c,k)=>[c.intro,c.third,c.sixth,c.face,c.end].map(text=>[text,601+k]));
+assert.equal(new Set(lines.map(x=>x[0])).size,500,'A line repeats');
+for(const [text,chapter] of lines){assert.ok(text.length>=12&&text.length<=180,chapter+': '+text);assert.doesNotMatch(text,/['"<>&—]|\.\.\./,chapter+': '+text)}
+for(let c=601;c<=700;c++){
+ const level=c*10,s=makeLevel(level),boss=bossFor(s);
+ assert.equal(boss.name,BOSSES[(c-1)%30].name);assert.equal(boss.defeat,CHAPTERS[c-1].end);
+ if(boss.rival)assert.ok(SCENES.some(x=>x.level===level&&boss.title.endsWith('Review '+x.title.match(/\d+/)[0])),'No review at '+level);
+}
+assert.ok(makeLevel(7000).finale&&!makeLevel(6990).finale);assert.match(CHAPTERS[699].end,/Case 7,000 filed/);assert.match(CHAPTERS[649].end,/Case 6,500 filed/);
+const reviews=SCENES.filter(x=>x.level>6000&&x.act===ACTS.indexOf('First drafts'));
+assert.equal(reviews.length,30);assert.equal(reviews[0].title,'Review 181');for(const x of reviews)for(const l of [...x.before,...x.after,{text:x.lose}])assert.ok(l.text.length<=80,x.id+' '+l.text);
+globalThis.document={createElement(){return {setAttribute(){}}}};
+const dyes=new Set();
+for(let i=600;i<700;i++){const html=stage(i,()=>'');assert.ok(html.includes(REGIONS[i].name));assert.doesNotMatch(html,/undefined|NaN/);dyes.add(html.match(/--pt-dye:([^"]+)/)[1])}
+assert.equal(dyes.size,20);assert.equal(stage(700,()=>''),'');
+for(let i=0;i<600;i++)assert.ok(!dyes.has(stage(i,()=>'').match(/--pt-dye:([^"]+)/)[1]),'A curtain from chapter '+(i+1)+' comes back');
+for(const draw of Object.values(draftRooms))assert.doesNotMatch(draw(),/undefined|NaN/);
+// Once he has come down the stairs, Scribble stands in every chapter that mentions him, and in no other.
+draftScenes.forEach((c,k)=>{if(k>=49)assert.equal(!!scribbleGuest(601+k),/Scribble/.test(Object.values(c).join(' ')),'Scribble in '+c.name);assert.ok(k>=49||!/Scribble/.test(JSON.stringify(c)),'Somebody says his name too early in '+c.name)});
+assert.equal(CAMPAIGN_BONUSES,700);
+const names=new Set();let shortest=99,longest=0,total=0;
+for(let c=601;c<=700;c++){
+ names.add(bonusInfo(c).name);let b=bonusBoard(c);assert.ok(!findMatches(b).length);
+ while(b.status==='playing'){const m=suggest(b);b=move(b,m.a,m.b,{record:false}).state}
+ assert.equal(b.status,'won','Hints on bonus '+c);shortest=Math.min(shortest,b.turn);longest=Math.max(longest,b.turn);total+=b.turn;
+}
+assert.equal(names.size,100);
+console.log('100 chapters, 30 reviews, 20 stage sets and 100 bonus cases passed. Hints need '+shortest+' to '+longest+' moves for a bonus, '+total/100+' on average.');

@@ -44,7 +44,7 @@ export const draftProps={
 };
 export const draftNames={drawer:'open drawer',spoonbrella:'umbrella made of spoons',lens:'lighthouse lamp',card:'library card',paste:'pot of paste',biscuits:'biscuit tin',kite:'terrible kite',crayon:'orange crayon'};
 // Scribble stands in the chapters he is part of. He peeps first, and then he stays.
-const shy=new Set([639,643,646,648]),here=new Set([649,650,651,652,654,655,657,658,659,671,672,673,674,675,679,690,692,693,694,698,700]);
+const shy=new Set([639,643,646,648,649]),here=new Set([650,651,653,654,655,656,657,658,660,671,672,673,674,675,681,691,692,694,698,700]);
 export const scribbleGuest=(chapter,left=false)=>shy.has(chapter)||here.has(chapter)?'<i class="draft-guest'+(shy.has(chapter)?' shy':'')+(left?' left':'')+'"><svg aria-hidden="true" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">'+scribbleBody+'</svg></i>':'';
 export const draftSets=[
  ['shore','#2c5f86','card spoonbrella biscuits','duck'],['gallery','#8b4a24','drawer card lens','stars'],

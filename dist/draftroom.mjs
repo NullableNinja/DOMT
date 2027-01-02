@@ -124,15 +124,16 @@ function supply(s,cells){
 }
 
 /* ---- Setting the page ---- */
-// Pages for each tier. Three shapes at most, except for a rare fourth that Pip has drawn.
+// Pages for each tier. Two shapes or three, except for a rare fourth that Pip has drawn.
+// Three that all have to be made twice come last of all: one game in ten needed 28 moves for it.
 // A corner or a long line is easy to make once and very hard to make twice running (one game
 // in ten took over 80 moves), so those belong to Pip. The long column in tier 3 is the exception.
 const books=[
  ['rc'],
- ['rcs','rc'],
- ['rcs','rs','cs'],
- ['rcs','rcC','rs'],
- ['rcs*o','rcs','rc*R']
+ ['rc','rs'],
+ ['rs','cs','rc'],
+ ['rcs','rc','cs'],
+ ['rcs*o','rs','rc*R']
 ];
 // From case 6,251 on, one shape of every page is already there. Tier 10 opens with the first two.
 const gifts=['rc*s','rc*R','rs*o','rc*o','cs*C'];
@@ -140,7 +141,7 @@ const gifts=['rc*s','rc*R','rs*o','rc*o','cs*C'];
 // Ten more on the tier means that Pip has been there first.
 export function attachDrafts(s,id,tier=0,size=0){
  if(id==='tracing'){
-  const list=tier>=10?gifts.slice(0,tier-10+2):books[tier],from=tier>=10&&size<2||tier===1?0:Math.floor(dice(s,7)*list.length);
+  const list=tier>=10?gifts.slice(0,tier-10+2):books[tier],from=tier>=10&&size<2||tier===1||tier===4?0:Math.floor(dice(s,7)*list.length);
   const pages=Array.from({length:Math.max(size,1)},(_,k)=>list[(from+k)%list.length]);
   s.goals=[{kind:'concept',total:pages.reduce((n,p)=>n+onPage(p).length,0),done:0}];
   s.concept={id,spots:[],page:pages[0],filed:onPage(pages[0]).map(()=>false),draft:-1,more:pages.slice(1)};

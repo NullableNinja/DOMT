@@ -536,7 +536,7 @@ function drawCampaign(){
 }
 // Drawing all the numbered sheets takes a phone seconds, so make-worker.mjs writes the finished
 // ones down and the game reads them back. Tests and tools always draw. sheets-test.mjs compares.
-const ready=typeof document==='undefined'?null:readSheets();
+const ready=typeof document==='undefined'||globalThis.volumeSevenPreview===true?null:readSheets();
 if(ready){
  CAMPAIGN.splice(0,CAMPAIGN.length,...ready.campaign);
  for(const k of Object.keys(NEW_LAYOUTS))delete NEW_LAYOUTS[k];
