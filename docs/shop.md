@@ -41,9 +41,9 @@ Win rates of the seeded player with Pip's two extra moves, and no coworker, skil
 | Nothing | 83.9% | 73.1% | |
 | Popper, from cocoa | 85.6% | 81.0% | free |
 | Rocket, from a streak of 5 | 85.9% | 81.1% | free |
-| Kite, from a streak of 5 and cocoa | 88.9% | 83.3% | free |
+| Kite, from a streak of 5 and cocoa | 88.9% | 84.7% | free |
 | Rocket and Super Confetti, from a streak of 10 | 87.8% | 83.5% | free |
-| Kite and Super Confetti, from a streak of 10 and cocoa | 90.2% | 85.4% | free |
+| Kite and Super Confetti, from a streak of 10 and cocoa | 90.2% | 86.7% | free |
 | Rocket and Popper | 89.0% | 85.6% | 60 |
 | Confetti | 93.4% | 88.9% | 75 |
 | Popper and Confetti | 94.1% | 91.8% | 105 |
