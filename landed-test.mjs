@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import {openThrough,inSight} from './dist/call.mjs';
 import {loudness,LOUD,BIG,onBurst,praiseTier} from './dist/points.mjs';
 import {STEPS,gradeOf,bornOn,topGrade,quietRow} from './dist/births.mjs';
-import {force,sizeOfHit,arrival,expectHit,shownHP,clearHits} from './dist/boss-hit.mjs';
+import {force,sizeOfHit,arrival,expectHit,shownHP,clearHits,landHits} from './dist/boss-hit.mjs';
 import {createToasts} from './dist/toasts.mjs';
 
 // ---- The goal card. A 5 by 5 board with spaces of 40, and a sheet over its top two rows. ----
@@ -83,6 +83,9 @@ expectHit(a,b,20,x=>landed.push(x));assert.equal(shownHP(b),60,'his health waits
 expectHit(b,c,50,x=>landed.push(x));await wait(35);assert.equal(shownHP(c),55);assert.equal(landed.length,1);
 await wait(40);assert.equal(shownHP(c),40);assert.deepEqual(landed.map(x=>x.damage),[5,15]);assert(landed[1].force>landed[0].force);
 expectHit(c,{...c,bossHP:30},20,x=>landed.push(x));clearHits();assert.equal(shownHP({...c,bossHP:30}),30);await wait(40);assert.equal(landed.length,2);
+// A move that ends before the last pieces arrive: they land together, and the numbers add up to what he lost.
+{const got=[],at=hp=>({...c,bossHP:hp});expectHit(at(236),at(230),5,x=>got.push(x));await wait(15);expectHit(at(230),at(224),60,x=>got.push(x));expectHit(at(224),at(215),90,x=>got.push(x));landHits();
+ assert.deepEqual(got.map(x=>[x.damage,x.from,x.to]),[[6,236,230],[15,230,215]]);assert.equal(shownHP(at(215)),215);await wait(110);assert.equal(got.length,2);landHits();assert.equal(got.length,2)}
 
 // ---- One message at a time ----
 {let free=false;const said=[],q=[];const t=createToasts({show:m=>said.push(m),hide(){},covered:()=>false,free:()=>free,wait:(f,ms)=>q.push(f)&&q.length});

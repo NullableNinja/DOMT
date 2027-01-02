@@ -103,7 +103,7 @@ import {createReact,shakeRow,pickShake} from './react.mjs';
 import {fallPlan,playFall,readyFall,stopFall,quick,early,pitchOf} from './fall.mjs';
 import {openThrough,handOn} from './call.mjs';
 import {STEPS,bornOn,topGrade,seatBanner} from './births.mjs';
-import {expectHit,clearHits,shownHP,showHit,fillHud} from './boss-hit.mjs';
+import {expectHit,clearHits,landHits,shownHP,showHit,fillHud} from './boss-hit.mjs';
 import {frameBoard,setDrawer,drawKit,swipeTo,SWIPE,aheadFits,stillThere,stirredBy,unsettled,afterFall,step,place,setCursor,spoken,paintCells,layers,paceTurn,holdFocus,giveFocusBack,BOARD_HELP} from './pieces.mjs';
 import {paperLife} from './paper-life.mjs';
 import {watchFit} from './fit.mjs';
@@ -1773,7 +1773,7 @@ async function attempt(a,b,tool=null){
   if(close&&bossMotion()){comboText(close);sting(next.moves?'near':'last');rung=ending;await sleep(750);if($('overlay'))$('overlay').innerHTML=''}
   if(show)try{await playSpare(show,before,rung)}catch(e){console.error(e)}
   $('board')?.classList.remove('at-work');
-  clearHits();renderHUD(show?show.state:next);renderBoard(show?show.state:next);announceGoals(s,next,res.frames,stamps.length>0);
+  landHits();renderHUD(show?show.state:next);renderBoard(show?show.state:next);announceGoals(s,next,res.frames,stamps.length>0);
   if(next.status!=='playing')toasts.hold();
   else if(next.moves<=5)loadBoss(next.partner||0,'portrait');
   if(benefitNote&&!goldSaid){toast(benefitNote);if(benefitNote.startsWith('Golden')){sound('gift');buzz([14,32,20])}}
