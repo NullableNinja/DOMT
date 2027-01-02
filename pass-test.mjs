@@ -65,7 +65,7 @@ const offer=passOffer(fresh(),good,draw);
 assert(offer.includes('A friend scored 4,210 on level 62. Can you beat it?'));assert.match(offer,/Swap two neighbors/);assert((offer.match(/class="instruction/g)||[]).length<=1);
 assert(offer.includes('data-action="pass-start"')&&!offer.includes('pass-leave'));assert(passOffer(veteran(90),good,draw).includes('pass-leave'));
 assert.equal(newRules(veteran(3000),makeLevel(62)).length,0);assert(!passOffer(veteran(3000),good,draw).includes('pf-rules'));
-assert.equal(passButton(null),'');assert(passButton(good).includes('aria-label="Pass this file along"'));
+assert.equal(passButton(null),'');assert(passButton(good).includes('aria-label="Share this level"'));
 
 // Share sheet, clipboard, then a plain prompt. Cancelling stays quiet. A damaged link goes nowhere.
 const env=(navigator,protocol='https:')=>{const log=[];return {log,location:{protocol,origin:'https://x.test',pathname:'/a/'},navigator,prompt:(...a)=>log.push(['prompt',...a])}};
