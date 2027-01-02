@@ -271,11 +271,13 @@ function validate(s){
 // What only practice boards have: a race, a mix, a power to fire, coins to collect, and the sheet of a level somebody
 // drew. No file holds such a board, so it is no news there only.
 const TRIAL={goals:new Set([...GOALS,'race','mix','fire','coins']),shapes:{...SHAPE_BY_ID,drawn:true},recipes:{...RECIPE_BY_ID,drawn:true}};
+// What a move leaves on its board for the screen. It is never in a file.
+const NOTES=['events','changedHazards','spare'];
 const WORDS={board:new Set((boardKeys+' tactic aims events changedHazards spare').split(' ')),tile:new Set(TILE.split(' ')),obstacle:new Set(OBSTACLE.split(' ')),tactic:new Set(TACTIC.split(' ')),
  goals:new Set(GOALS),trial:TRIAL,twists:new Set(TWISTS),ways:new Set(WAYS),shapes:SHAPE_BY_ID,recipes:RECIPE_BY_ID,powers:POWERS,obstacles:OBSTACLES,folds:FOLDS,rules:conceptRules,
  length:CAMPAIGN_LENGTH,beyond:b=>b.goals.length!==1||isLate(b),bonus:BONUS,staff:COMP.length,bosses:BOSSES.length};
 const TOP=new Set(topKeys.split(' '));
-export const setAside=s=>shelve(s,{modes,keys:TOP,words:WORDS,ready:b=>here(b.level),fits:(b,mode)=>{try{board(structuredClone(b),mode);return true}catch{return false}}});
+export const setAside=s=>shelve(s,{modes,keys:TOP,words:WORDS,ready:b=>here(b.level),fits:(b,mode)=>{try{const own=structuredClone(b);for(const k of NOTES)delete own[k];board(own,mode);return true}catch{return false}}});
 // What a save may pick up in play and no file needs. It is left out on the way out and on the way in, so one
 // small mark can never again keep a player's whole save from being copied.
 function tidy(s){
@@ -310,7 +312,7 @@ export function encodeSave(save){
  for(const k of modes){
   const b=file[k];if(!b)continue;
   // `spare` only tells a result on screen what its leftover moves were worth. No version accepts it in a file.
-  delete b.events;delete b.changedHazards;delete b.spare;
+  for(const k of NOTES)delete b[k];
  }
  tidy(setAside(file));
  const raw=JSON.stringify(file);

@@ -54,6 +54,9 @@ for(const [what,f] of Object.entries({
  s.bonus={...b,status:'won',rewarded:true};assert.ok(!('shelved' in setAside(copy(s))))}
 // Practice is never kept, and its own names do not count as news.
 {const s=plain();s.trial={...makeLevel(50),testId:'plane',lab:true,custom:true};assert.ok(setAside(copy(s)).trial);s.trial.concept={id:'behind'};const set=setAside(copy(s));assert.equal(set.trial,null);assert.ok(!('shelved' in set))}
+// A board that went on the shelf in the middle of a game comes home on the same phone, with the notes of its last move.
+{const s=at(34);let b=makeLevel(34);prepBoard(s,b);b.partner=1;const m=suggest(b);b=copy(move(b,m.a,m.b).state);assert.ok('events' in b);
+ const home=setAside({...at(34),shelved:{journey:copy(b)}});assert.ok(home.journey,'still on the shelf');assert.deepEqual(home.journey,b);assert.ok(!('shelved' in home));await read(encodeSave(home))}
 // Damage is no news: refused as ever, and not put on the shelf.
 for(const f of [b=>{b.moves=-1},b=>{b.tiles.pop()},b=>{b.score='many'},b=>{b.goals[0].done=b.goals[0].total+5},b=>{b.mask[0]=3},b=>{b.colors=40},b=>{b.status='paused'},b=>{b.tiles.find(t=>t).c=55},b=>{b.shape='<b>x</b>'},b=>{b.schema=1}]){
  const s=plain();f(s.journey);assert.ok(!('shelved' in setAside(copy(s))),String(f));await refused(s,String(f))}
