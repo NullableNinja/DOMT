@@ -213,9 +213,9 @@ export const pageRules=(page,recipe)=>[...new Set([...Object.keys(page.set||{}),
 
 // shapes: the 120 numbered cutouts. layouts: {level:shape} for first appearances.
 // classic: the older pages for the same levels. filed: recipe/shape/extra combinations used elsewhere.
-export function drawCurriculum({shapes,recipes,layouts,classic,filed=[],was=[],last=LAST}){
+export function drawCurriculum({shapes,recipes,layouts,classic,filed=[],was=[],later=[],last=LAST}){
  // Levels 1–300 were dealt around the boards that used to follow them, and stay exactly as they were.
- const before=new Set(was),pages=[],lastRule={},lastShape={},lastScene={},done=new Set([...filed,...classic.slice(0,OPENING).map(p=>[p.recipe,p.shape,p.extra].join('/'))]);
+ const before=new Set(was),ahead=new Set(later),pages=[],lastRule={},lastShape={},lastScene={},done=new Set([...filed,...classic.slice(0,OPENING).map(p=>[p.recipe,p.shape,p.extra].join('/'))]);
  const sheets=shapes.slice(0,100),premiere=Object.fromEntries(Object.entries(layouts).filter(([n])=>n<=LAST).map(([n,id])=>[id,+n]));
  const space=s=>s.mask.filter(Boolean).length,closure=list=>[...new Set(list.flatMap(r=>[r,...brings[r]||[]]))];
  const since=(rule,level)=>level-(lastRule[rule]??introduced[rule]);
@@ -317,7 +317,7 @@ export function drawCurriculum({shapes,recipes,layouts,classic,filed=[],was=[],l
      const own=o.rules.filter(r=>terrain[r]).slice(1),rest=[...level>300?own:[],...land.filter(r=>!o.rules.includes(r))],extra=rest.length?terrain[rest[0]]:'';
      const order=(layouts[level]?[shapes.find(s=>s.id===layouts[level])]:sheets.filter(s=>fits(s,all,level,kind)))
       .map(s=>({s,score:(level-(lastShape[s.id]??-60))+roll(level,s.id.length*13+s.id.charCodeAt(0))%14})).sort((a,b)=>b.score-a.score);
-     const found=order.find(({s})=>!(strict&&chapter.shapes.has(s.id))&&!done.has([o.id,s.id,extra].join('/'))&&!(level<=300&&before.has([o.id,s.id,extra].join('/'))));
+     const found=order.find(({s})=>!(strict&&chapter.shapes.has(s.id))&&!done.has([o.id,s.id,extra].join('/'))&&!(level<=300?before:ahead).has([o.id,s.id,extra].join('/')));
      if(found){pick={...o,shape:found.s.id,extra};break}
     }
     if(pick)break;
