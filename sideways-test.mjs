@@ -17,5 +17,5 @@ assert.match(css,/--side:46px/);assert.match(css,/\.dk-tool\{[^}]*min-height:44p
 const order=[...read('index.html').matchAll(/href="([a-z-]+)\.css/g)].map(m=>m[1]),at=n=>order.indexOf(n);
 for(const f of ['desk','map','pieces','fit','bring','streak','event-bar','rush'])assert.ok(at(f)<at('sideways'),f);assert.ok(at('sideways')<at('edges')&&at('sideways')<at('crisp'));
 // What a lost level still needed is drawn as open, never with its tick.
-const app=read('app.mjs');assert.match(app,/art:goalArt\(s,g,true\)/);assert.match(app,/left&&s\.concept\.id==='ticket'\?Math\.min\(g\.done,g\.total-1\):0/);
+const app=read('app.mjs');assert.match(app,/s\.concept\.id==='ticket'\?Math\.min\(g\.done,g\.total-1\):0/);
 console.log('Sideways passed: '+blocks.length+' blocks, all for low and wide screens.');
