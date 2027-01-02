@@ -53,5 +53,5 @@
  #app .where-east .mp-plate{left:5px;right:auto}
  /* The road is half as wide as on an upright phone, so its stops and Pip are smaller, and the next stop lies on top. */
  .mp-stop:not(.boss){--z:42px}.mp-stop.now:not(.boss){--z:54px}.mp-stop.now{z-index:5}.mp-stop.now:not(.boss) b{font-size:25px}.mp-stop.now.d4:not(.boss) b{font-size:20px}.mp-stop.now.d5:not(.boss) b{font-size:16px}
- .mp-pip{--z:50px}
+ .mp-pip{--z:50px}.mp-pip:not(.west)>span{translate:6px}
 }
