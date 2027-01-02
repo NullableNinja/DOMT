@@ -109,7 +109,7 @@ import {bigBoss} from './big-bosses.mjs';
 import {trials,tests,newTrial,filterTrials,testRoom,rows,createWaiting,pageLevel,linkLevel,EVERYTHING} from './waiting.mjs';
 import {orderFor,assignments,trackOrder} from './orders.mjs';
 import {bossFor,VOLUMES} from './office.mjs';
-import {canShuffle,shuffleBoard,finale as spareMoves} from './engine.mjs';
+import {canShuffle,shuffleBoard,mayStay,finale as spareMoves} from './engine.mjs';
 import {paceOf} from './level-numbers.mjs';
 import {foldOpen,newFold} from './curriculum.mjs';
 import {foldDemo,playFoldDemo,FOLD_ICON} from './fold-art.mjs';
@@ -1397,7 +1397,7 @@ function goalRow(s,g){
 function obstacleList(s){
  let groups=obstacleGroups(s);
  if(!groups.length)return '';
- return '<section class="checklist"><h3>Obstacles left</h3>'+groups.map(g=>'<div class="required">'+guideIcon(g.type,OBSTACLES[g.type])+'<span><b>'+g.count+' × '+g.name+'</b>'+g.colors.map(c=>'<span class="seal-mini" title="'+COLORS[c]+'">'+gem(c)+'</span>').join('')+'<small>'+g.rule+'</small></span></div>').join('')+'</section>';
+ return '<section class="checklist"><h3>Obstacles '+(mayStay(s)?'on the board':'left')+'</h3>'+groups.map(g=>'<div class="required">'+guideIcon(g.type,OBSTACLES[g.type])+'<span><b>'+g.count+' × '+g.name+'</b>'+g.colors.map(c=>'<span class="seal-mini" title="'+COLORS[c]+'">'+gem(c)+'</span>').join('')+'<small>'+g.rule+'</small></span></div>').join('')+'</section>';
 }
 // Redline’s dialogue takes the place of the usual boss, race or weekend card.
 function openScene(scene,details){

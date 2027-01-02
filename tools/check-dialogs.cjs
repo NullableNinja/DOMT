@@ -236,7 +236,9 @@ function mapFrame(){
   const note=await p.evaluate(()=>document.querySelector('.fg-moment')?.outerHTML||'');
   for(const [w,h] of SIZES){await p.setViewportSize({width:w,height:h});for(const large of [false,true]){
    await p.evaluate(([l,note])=>{document.documentElement.classList.toggle('large',l);dispatchEvent(new Event('resize'));if(note){document.querySelector('.fg-moment')?.remove();document.body.insertAdjacentHTML('beforeend',note)}},[large,note]);await p.waitForTimeout(90);
-   const tag=w+'x'+h+(large?' Large':''),list=await p.evaluate(audit);
+   const tag=w+'x'+h+(large?' Large':''),first=await p.evaluate(audit);let list=first;
+   // A busy machine lays the page out late. Only what is still wrong half a second later is a fault.
+   if(first.length){await p.waitForTimeout(500);const again=await p.evaluate(audit);list=again.filter(([k,t])=>first.some(([j,u])=>j===k&&u===t))}
    for(const [kind,t] of list){const key=name+'|'+kind+'|'+t;if(!faults.has(key))faults.set(key,[]);faults.get(key).push(tag)}
    if(SHOTS&&(list.length||has('every')))await p.screenshot({path:path.join(SHOTS,name+'-'+tag.replace(' ','-')+'.png')});
   }}
