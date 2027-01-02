@@ -46,9 +46,8 @@ const lessons=new Set([...introductions.map(([n])=>n),...Object.values(foldLevel
 export const endCost=e=>Math.max(0,e.stuck-STUCK)*200+Math.max(0,e.tail-TAIL)*200+Math.max(0,e.dead-DEAD-.03)*60;
 // A row is [seed, moves, colors, size]. A fifth number means the other plan, and an object names goals of its own.
 export function open(level,[seed,,colors,size=0,last]){
- const more=typeof last==='object'?last:null,work=more?undefined:last,plan={scenery:false,set:null,collect:null,away:0,...(work===undefined?plainPlan:workPlan)[level-1]};
- // Up to level 300 the plan already has its size. It starts again from the planned amounts.
- const page={...plan,...plan.draft},draft=plan.draft||Object.fromEntries(['set','collection','bossHP'].filter(k=>page[k]!=null).map(k=>[k,page[k]]));
+ const more=typeof last==='object'?last:null,work=more?undefined:last,plan={scenery:false,set:null,collect:null,away:0,parcels:0,spare:false,...(work===undefined?plainPlan:workPlan)[level-1]};
+ const page=plan,draft=Object.fromEntries(['set','collection','bossHP'].filter(k=>page[k]!=null).map(k=>[k,page[k]]));
  const deal={...page,seed,colors,...resize({...page,draft},size,work||0),...amended[level],...more};
  if(deal.set)deal.amount=setList(deal.set).length;delete deal.draft;
  const s=makeLevel(level,0,{deal});

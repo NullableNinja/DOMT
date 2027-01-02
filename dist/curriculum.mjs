@@ -368,7 +368,7 @@ export function drawCurriculum({shapes,recipes,layouts,classic,budgets,boards:{t
  const holds=(s,t)=>{const cells=cellsOf(t.picture);return s.n===9&&cells.length<=Math.floor(s.mask.filter(Boolean).length*.25)&&cells.every(i=>s.mask[i])};
  // Levels 1–300 were dealt around the boards that used to follow them, and stay exactly as they were.
  // later: the boards of 3,001–6,000, which were there before 301–1,000 were dealt again. Newer ones step aside themselves.
- const before=new Set(was),ahead=new Set(later),pages=[],lastRule={},lastShape={},lastScene={},done=new Set([...filed,...classic.slice(0,OPENING).map(p=>[p.recipe,p.shape,p.extra].join('/'))]);
+ const before=new Set(was),ahead=new Set(later),pages=[],drawn=[],lastRule={},lastShape={},lastScene={},done=new Set([...filed,...classic.slice(0,OPENING).map(p=>[p.recipe,p.shape,p.extra].join('/'))]);
  const sheetsFor=level=>shapes.slice(0,level<BENEFITS?100:101+Math.floor((level-BENEFITS)/50)),premiere=Object.fromEntries(Object.entries(layouts).filter(([n])=>n<=last).map(([n,id])=>[id,+n]));
  const space=s=>s.mask.filter(Boolean).length,closure=list=>[...new Set(list.flatMap(r=>[r,...brings[r]||[]]))];
  const since=(rule,level)=>level-(lastRule[rule]??introduced[rule]);
@@ -562,13 +562,13 @@ export function drawCurriculum({shapes,recipes,layouts,classic,budgets,boards:{t
   if(fast){chapter.scenes.add(sheet.recipe)}
   for(const r of all)lastRule[r]=level;
   if(late){for(const [i,r] of all.entries()){shown[r]=(shown[r]||0)+1;for(const x of all.slice(i+1)){const k=[r,x].sort();pairs[k]=(pairs[k]||0)+1}}previous=all}
-  if(level<=300)fit(sheet,level,budgets[level-1]);
+  drawn.push({...sheet});if(level<=300)fit(sheet,level,budgets[level-1]);
   chapter.shapes.add(sheet.shape);lastShape[sheet.shape]=level;
   done.add([sheet.recipe,sheet.shape,sheet.extra].join('/'));
   pages.push(sheet);
  }
  // A level keeps its plan unless its own row asks for the other one, with a fifth number.
- plainPlan.splice(0,Infinity,...pages.map(p=>({...p})));const other=pages.map(p=>({...p}));workForIt(other,recipes);workPlan.splice(0,Infinity,...other.map(p=>({...p})));
+ plainPlan.splice(0,Infinity,...drawn);const other=pages.map(p=>({...p}));workForIt(other,recipes);workPlan.splice(0,Infinity,...other.map(p=>({...p})));
  for(let level=301;level<=last;level++){if(typeof budgets[level-1]?.[4]==='number')pages[level-1]=other[level-1];fit(pages[level-1],level,budgets[level-1])}
  return pages.map((page,i)=>bigPage(i+1,page,setList));
 }

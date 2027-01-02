@@ -21,17 +21,20 @@ import {encodeSave,readSave} from './dist/transfer.mjs';
 const rows=file=>readFileSync(file,'utf8').trim().split('\n').slice(1).map(r=>r.split(','));
 const planned=new Map();
 for(let l=1;l<=SETTLED;l++)planned.set(l,{kind:CAMPAIGN[l-1].kind});
-for(const r of rows('docs/learning-curve.csv')){assert.equal(r[1],planned.get(+r[0]).kind);planned.set(+r[0],{kind:r[1],win:+r[5]})}
+for(const r of rows('docs/learning-curve.csv')){assert.equal(r[1],planned.get(+r[0]).kind);planned.set(+r[0],{kind:r[1],win:+r[5],child:r[10]===''||r[10]===undefined?undefined:+r[10]})}
 for(const r of rows('docs/third-thousand.csv'))planned.set(+r[0],{kind:r[1],win:100*r[3]});
 if(CAMPAIGN.length>3000)for(const r of rows('docs/fourth-thousand.csv'))planned.set(+r[0],{kind:r[1],win:100*r[4]});
 if(CAMPAIGN.length>4000)for(const r of rows('docs/fifth-thousand.csv'))planned.set(+r[0],{kind:r[1],win:100*r[4]});
 if(CAMPAIGN.length>5000)for(const r of rows('docs/sixth-thousand.csv'))planned.set(+r[0],{kind:r[1],win:100*r[4]});
 assert.equal(planned.size,CAMPAIGN.length);
 const count={peak:0,hard:0};
-for(const [l,{kind,win}] of planned){
+// A stamp is no fib. Without help a tough file is lost one time in five, or a child finds it clearly harder than
+// the levels around it. Where moves are fitted to a child, its first tries say more.
+const around=l=>{const near=[];for(let k=Math.max(21,l-9);k<l+10;k++){const p=planned.get(k);if(p?.child!==undefined&&!['peak','hard'].includes(p.kind))near.push(p.child)}return near.reduce((a,b)=>a+b,0)/near.length};
+for(const [l,{kind,win,child}] of planned){
  const want=l>40&&['peak','hard'].includes(kind)?kind:null;
  assert.equal(toughKind(l),want,'level '+l);
- if(want){count[want]++;if(win!==undefined)assert.ok(win<=82,'level '+l+' is won '+win+'% of the time')}
+ if(want){count[want]++;if(win!==undefined)assert.ok(win<=82||child<=around(l)-5,'level '+l+' is won '+win+'% of the time')}
  // Nothing under the stamp is a boss, and the two gentle ninth levels go without.
  if(want)assert.ok(l%10);
 }
