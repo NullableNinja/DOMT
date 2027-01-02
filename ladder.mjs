@@ -1,6 +1,7 @@
 // The win streak ladder. Two steps, and a loss takes one of them instead of everything.
 // Pure rules only. ball.mjs draws it, progress.mjs counts it, benefits.mjs deals it.
 import {isOpen} from './schedule.mjs';
+import {HELP} from './crew.mjs';
 // Wins in a row, and the one power each new level then starts with. At 10 the Super Confetti
 // joins the Rocket. ladder-report.mjs measures each step. Every one must win more than the last.
 export const STEPS=[[5,'row'],[10,'row']];
@@ -34,11 +35,13 @@ export function restoreStreak(s,b){
 export function placePowers(b,powers){
  const free=b.tiles.flatMap((t,i)=>t&&t.c>=0&&!t.p&&!t.cargo&&!t.gilded&&!t.coin&&!b.obstacles[i]&&![b.opening?.a,b.opening?.b].includes(i)&&!b.reserved?.includes(i)&&!b.concept?.spots?.includes(i)?[i]:[]);
  const xy=i=>[i%b.n,Math.floor(i/b.n)],mid=(b.n-1)/2;
+ // Linked clips open when one move clears both, so a power dealt beside them would be the whole level.
+ const clips=b.concept?.id==='clips'?b.concept.spots.map(i=>xy(i)[1]):[];
  const far=(i,x,y)=>{const [u,v]=xy(i);return Math.abs(u-x)+Math.abs(v-y)};
  const spots=[],old=b.tiles.flatMap((t,i)=>t?.p?[i]:[]);
  powers.forEach((_,k)=>{
   const x=powers.length===1?mid:mid-1.5+3*k/(powers.length-1);
-  const i=free.filter(i=>[...spots,...old].every(j=>far(i,...xy(j))>1)).sort((i,j)=>far(i,x,mid)-far(j,x,mid)||i-j)[0];
+  const i=free.filter(i=>clips.every(y=>Math.abs(xy(i)[1]-y)>2)&&[...spots,...old].every(j=>far(i,...xy(j))>1)).sort((i,j)=>far(i,x,mid)-far(j,x,mid)||i-j)[0];
   if(i!==undefined)spots.push(i);
  });
  if(spots.length<powers.length)return null;
@@ -59,3 +62,18 @@ export function dealLadder(s,b){
 export function popStart(board,b){
  if(b.streakStart&&!b.turn)b.tiles.forEach((t,i)=>{if(t?.p==='row')board?.querySelector('[data-i="'+i+'"]')?.classList.add('gifted')});
 }
+/* ---- Everything a level can start with ---- */
+// How many places there are is part of the budget in crew.mjs. Free gifts do not add up: a cup of
+// cocoa turns a free Rocket into UPGRADE and only brings its own Popper when there is none. What
+// is free takes a place from what a player may bring. boost-report.mjs measures the fullest boards.
+export const PLACES=HELP.places,UPGRADE='kite';
+export function roomFor(b){
+ const free=Math.min(1,startPowers(b).length)+(b.superConfetti?1:0);
+ return Math.max(0,PLACES-free-broughtTo(b).length);
+}
+// [power, where it came from], in the order they were put down. Never more than one is free.
+export const startPowers=b=>{
+ const from=b.streakStart?'streak':b.assisted===5?'help':'';
+ return b.cocoa?[from?[UPGRADE,'both']:['bomb','cocoa']]:from?[['row',from]]:[];
+};
+export const broughtTo=b=>b.brought||(b.headStart?['row','bomb']:[]);

@@ -62,8 +62,8 @@ export function mountMap(root,s,{draw,mate='',extras='',calm=false,onWorld}={}){
  let Y=0;const heightNow=()=>base+(roofH+n*S-Y-eye())/S,goTo=y=>{box.scrollTop=Y=y};
  const clampTop=y=>Math.max(0,Math.min(roofH+n*S+groundH-H,y));
  const put=u=>{goTo(clampTop(scrollFor(u)));memory.u=heightNow();sync()};
- function stand(p){const a=pipAt(p);set(a.x,a.h)}
- const set=(x,h,hop=0)=>{pip.style.transform='translate3d('+(x*W/100)+'px,'+(roofH+n*S-(h-base)*S-hop)+'px,0)'};
+ function stand(p){const a=pipAt(p);set(a.x,a.h,0,a.open)}
+ const set=(x,h,hop=0,open)=>{if(open)pip.classList.toggle('west',open==='west');pip.style.transform='translate3d('+(x*W/100)+'px,'+(roofH+n*S-(h-base)*S-hop)+'px,0)'};
 
  function build(w){
   const ink=inkOf(w,pending?was:s.highest),t=document.createElement('template');
@@ -81,6 +81,10 @@ export function mountMap(root,s,{draw,mate='',extras='',calm=false,onWorld}={}){
   for(const [w,el] of shown)if((w<lo-1||w>hi+1)&&!el.contains(document.activeElement)){el.remove();shown.delete(w)}
   const mid=Math.max(base,Math.min(top,Math.floor(heightNow())));
   if(api.world!==mid){api.world=mid;if(pill)pill.querySelector('span').textContent=count(mid+1);clearTimeout(quiet);quiet=setTimeout(()=>{if(!off)onWorld?.(mid)},700)}
+  // A sign is shown whole or not at all. Its height is read once, when it first comes by.
+  const sign=(el,floor)=>{const x=el?.querySelector('.mp-plate');if(!x)return;const h=el.signH||=x.offsetHeight,y=floor-Y;x.classList.toggle('away',y-h*.38<P.top||y+h*.62>H-P.bottom+34)};
+  for(const [w,el] of shown)sign(el,roofH+n*S-(w-base)*S);
+  sign(roof.firstChild,roofH);
   const y=roofH+n*S-(heightOf(place)-base)*S-Y;
   back?.classList.toggle('off',y>P.top-20&&y<H-P.bottom+10);
   if(spare!=null)queue();
@@ -115,7 +119,7 @@ export function mountMap(root,s,{draw,mate='',extras='',calm=false,onWorld}={}){
    if(off||!pending)return;
    const t=Math.min(1,(now-began)/all),e=t<.5?2*t*t:1-(2-2*t)**2/2;
    goTo(clampTop(scrollFor(u0+(u1-u0)*e)));
-   if(legs){const d=Math.max(0,Math.min(legs-1e-6,(now-began-rise)/step)),i=Math.floor(d),f=d-i,a=stops[i],b=stops[i+1];set(a.x+(b.x-a.x)*f,a.h+(b.h-a.h)*f,Math.sin(f*Math.PI)*W*.035)}
+   if(legs){const d=Math.max(0,Math.min(legs-1e-6,(now-began-rise)/step)),i=Math.floor(d),f=d-i,a=stops[i],b=stops[i+1];set(a.x+(b.x-a.x)*f,a.h+(b.h-a.h)*f,Math.sin(f*Math.PI)*W*.035,b.open)}
    if(t<1)run=requestAnimationFrame(tick);else finish();
   };
   run=requestAnimationFrame(tick);

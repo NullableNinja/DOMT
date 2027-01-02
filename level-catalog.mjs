@@ -1,7 +1,11 @@
 import {cutouts,drawBenefits} from './benefits-levels.mjs';
 import {silhouettes,longPlanner} from './long-file.mjs';
+import {orderRecipes} from './fun-file.mjs';
 import {soloRecipes,drawCurriculum} from './curriculum.mjs';
 import {mailCutouts,drawMail} from './mail-levels.mjs';
+import {readSheets} from './level-sheets.mjs';
+import {pressReady} from './press-budgets.mjs';
+import {pressCutouts,drawPress} from './press-levels.mjs';
 // Layouts are original authored cut-paper silhouettes. Procedural recipes populate them.
 const make=(id,name,rows,description)=>({id,name,n:rows.length,rows,mask:rows.join('').split('').map(x=>x==='1'),description});
 export const SHAPES=[
@@ -48,7 +52,7 @@ const stencils={
 };
 function dieCut(name,pattern,description){
  const rows=[...pattern].map(key=>stencils[key]||'1'.repeat(+key).padStart((9+Number(key))/2,'0').padEnd(9,'0'));
- return make(name.toLowerCase().replaceAll(' ','-'),name,rows,description);
+ return make(name.toLowerCase().replaceAll(' ','-').replaceAll('’',''),name,rows,description);
 }
 SHAPES.push(...[
  ['Key tag','3577a9975','Around the punch hole, plan a diagonal approach.'],
@@ -126,6 +130,7 @@ SHAPES.push(...[
  ['Twin desks','999bb9bbb','Two legs share a single long counter.']
 ].map(row=>dieCut(...row)));
 SHAPES.push(...[...cutouts,...mailCutouts].map(row=>dieCut(...row)));
+if(pressReady)SHAPES.push(...pressCutouts.map(row=>dieCut(...row)));
 // The long file's own cutouts stay out of the numbered catalog above.
 const LONG_BASE=SHAPES.slice(0,120);
 export const LONG_SHAPES=silhouettes.map(row=>dieCut(...row));
@@ -208,8 +213,11 @@ RECIPES.push(
 RECIPES.push(recipe('benefits','Benefits card','Help Pip check the benefits ledger.',['union-badge'],[],'collect',24,0));
 RECIPES.push(...[['mailroom','Mail round'],['practice','Practice round'],['secondpost','Second post']].map(([id,name])=>
  recipe(id,name,'Help Pip move the mail across the sheet.',['parcel-tag'],[],'collect',24,0)));
+if(pressReady)RECIPES.push(...[['pressrun','Press run'],['proof','First proof'],['secondproof','Second proof'],['typeset','Typesetting']].map(([id,name])=>
+ recipe(id,name,'Help Pip get the paper printed.',['front-page'],[],'collect',24,0)));
 RECIPES.push(...soloRecipes.map(row=>recipe(...row)));
-export const RECIPE_BY_ID=Object.fromEntries(RECIPES.map(o=>[o.id,o]));
+// Color orders only appear on the long file's own sheets, so the board lab leaves them out.
+export const RECIPE_BY_ID=Object.fromEntries([...RECIPES,...orderRecipes.map(([id,name,rule])=>recipe(id,name,rule,['full-sheet'],[],'collect',24,0))].map(o=>[o.id,o]));
 // Journey sheets are authored as a sequence. Seed offsets let us certify one board
 // without changing the layout of any other level or any Board Laboratory seed.
 const page=(recipe,shape,moves,amount,colors=6,extra='',seed=0)=>({recipe,shape,moves,amount,colors,extra,seed});
@@ -509,9 +517,19 @@ function drawCampaign(){
   }
  }
 }
-drawCampaign();
-drawBenefits(CAMPAIGN,SHAPES,RECIPE_BY_ID,page,NEW_LAYOUTS);
-drawMail(CAMPAIGN,SHAPES,page,NEW_LAYOUTS);
+// Drawing all the numbered sheets takes a phone seconds, so make-worker.mjs writes the finished
+// ones down and the game reads them back. Tests and tools always draw. sheets-test.mjs compares.
+const ready=typeof document==='undefined'?null:readSheets();
+if(ready){
+ CAMPAIGN.splice(0,CAMPAIGN.length,...ready.campaign);
+ for(const k of Object.keys(NEW_LAYOUTS))delete NEW_LAYOUTS[k];
+ Object.assign(NEW_LAYOUTS,ready.layouts);
+}else{
+ drawCampaign();
+ drawBenefits(CAMPAIGN,SHAPES,RECIPE_BY_ID,page,NEW_LAYOUTS);
+ drawMail(CAMPAIGN,SHAPES,page,NEW_LAYOUTS);
+ drawPress(CAMPAIGN,NEW_LAYOUTS,SHAPES);
+}
 export const CAMPAIGN_LENGTH=CAMPAIGN.length;
 // Tuned cases past the campaign. Variants and Overtime keep the older procedural stream.
 export const longPage=longPlanner([...LONG_BASE,...LONG_SHAPES],RECIPE_BY_ID,page);
@@ -595,7 +613,7 @@ const officeFiles=[
  [0,18,5],[0,20,6],[0,30,6],[0,9,5],[0,17,5],[1,18,6],[0,12,5],[0,15,6],[2,9,5],[0,17,5], // 981–990
  [0,12,5],[0,10,5],[0,21,6],[2,12,5],[0,16,5],[0,14,6],[0,24,6],[0,9,5],[0,16,5],[3,27,6], // 991–1000
 ];
-officeFiles.forEach(([seed,moves,colors,amount,giftPower],index)=>{
+if(!ready)officeFiles.forEach(([seed,moves,colors,amount,giftPower],index)=>{
  const sheet=CAMPAIGN[FIRST_RUN+index];
  Object.assign(sheet,{seed,moves,colors});
  if(amount!=null)sheet.amount=amount;
@@ -603,9 +621,9 @@ officeFiles.forEach(([seed,moves,colors,amount,giftPower],index)=>{
 });
 // The pages above still shape every later level, the dailies and the board lab.
 // Level 1–1,000 of the campaign itself follows the learning curve.
-export const CLASSIC=CAMPAIGN.slice(0,1000);
+export const CLASSIC=ready?ready.classic:CAMPAIGN.slice(0,1000);
 const combos=(from,to)=>CAMPAIGN.slice(from,to).map(c=>[c.recipe,c.shape,c.extra].join('/'));
-CAMPAIGN.splice(0,1000,...drawCurriculum({shapes:SHAPES,recipes:RECIPE_BY_ID,layouts:NEW_LAYOUTS,
+if(!ready)CAMPAIGN.splice(0,1000,...drawCurriculum({shapes:SHAPES,recipes:RECIPE_BY_ID,layouts:NEW_LAYOUTS,
  filed:combos(1000,2000),mailed:combos(2000,3000)}));
 export function chooseRecipe(level,variant=0,forced=null){
  if(forced&&RECIPE_BY_ID[forced])return RECIPE_BY_ID[forced];

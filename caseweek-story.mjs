@@ -1,4 +1,4 @@
-// Twelve small stories for the Case of the Week. Every one stands alone and fits any
+// Twenty-four small stories for the Case of the Week, in the order they run. New ones go at the end. Every one stands alone and fits any
 // point of the campaign, so they can run in any week and come round again.
 // A line starts with who says it: R for Redline, P for Pip, N for the narrator.
 // Lines also appear on the win sheet of a small phone. Keep them under 90 characters.
@@ -98,7 +98,103 @@ export const STORIES=[
   'R:That explains the long line behind me.',
   'N:Somebody has packed the bell with a tiny wool scarf.',
   'P:Is this your scarf, Redline?',
-  'R:It looked cold. Ring it once. Gently. There. I am on my way.']}
+  'R:It looked cold. Ring it once. Gently. There. I am on my way.']},
+ {id:'spoon',one:'teaspoon',many:'teaspoons',title:'The Great Spoon Drought',
+  intro:'Every teaspoon has left the kitchen. The forks say they saw nothing.',lines:[
+  'R:We are down to one spoon. It is for soup. Nobody is stirring.',
+  'P:Somebody is. They’re using a ruler.',
+  'R:Six centimeters of tea. At least we have a measurement.',
+  'N:The spoons are found outside, planted in one neat row.',
+  'P:Redline, did you plant the spoons?',
+  'R:The packet said to sow in spring. I read “spoon.” One of them is growing.']},
+ {id:'duck',one:'rubber duck',many:'rubber ducks',title:'The Duck in the Water Cooler',
+  intro:'A small rubber duck has moved into the water cooler. It looks comfortable.',lines:[
+  'R:It has no badge. It floats as if it owns the place.',
+  'P:There are four now. One’s wearing a tiny tie.',
+  'R:Then that one is in charge. I will speak to the tie.',
+  'N:A note on the cooler says “Swimming lessons. Beginners welcome.”',
+  'P:Who’s the beginner?',
+  'R:I cannot swim. I was watching how they do it. I can nearly float.']},
+ {id:'bulb',one:'light bulb',many:'light bulbs',title:'The Light That Stayed On',
+  intro:'One light on the top floor never goes out. Nobody can find the switch.',lines:[
+  'R:I have asked it to stop. I have asked in writing.',
+  'P:Maybe it’s working late.',
+  'R:Then it works later than I do. I do not like that.',
+  'N:It is a small desk lamp, with a blanket and an open book.',
+  'P:Somebody stopped before the last chapter.',
+  'R:I was afraid it would end badly. We read it together. It was fine.']},
+ {id:'hat',one:'woolly hat',many:'woolly hats',title:'The Hat That Fits Nobody',
+  intro:'A woolly hat is hanging in the cloakroom. It is not anybody’s size.',lines:[
+  'R:I have tried it on everyone. It is a very small, very guilty hat.',
+  'P:There are six of them now. They’re all different colors.',
+  'R:They are multiplying. Shut the cloakroom.',
+  'N:Behind the boiler lie two knitting needles and a list of names.',
+  'P:They’re for the eggs in the kitchen! Every egg has a hat.',
+  'R:The fridge is cold. I had wool. Nobody is to boil Kevin.']},
+ {id:'umbrella',one:'umbrella',many:'umbrellas',title:'The Indoor Weather',
+  intro:'It is raining in the meeting room. It is dry everywhere else.',lines:[
+  'R:I have opened an umbrella indoors. I accept what comes next.',
+  'P:It’s only one cloud, and it’s tiny. It’s following you.',
+  'R:It has followed me since lunch. I had the soup.',
+  'N:The cloud drifts to the lobby plant, rains politely and comes back.',
+  'P:It’s watering things! I think it wants a job.',
+  'R:Hired. Mornings only. It has its own peg, next to mine.']},
+ {id:'acorn',one:'acorn',many:'acorns',title:'The Squirrel on the Payroll',
+  intro:'Acorns keep turning up in the filing cabinets. They are always under A.',lines:[
+  'R:They are filed correctly. That is what worries me.',
+  'P:There’s a squirrel on the window ledge. It waved.',
+  'R:Its handwriting is better than the whole third floor’s.',
+  'N:Drawer by drawer, every lost file is back where it belongs.',
+  'P:It’s been tidying all year, and nobody ever said thanks.',
+  'R:I have said thanks. I have given it my desk. I work for it now.']},
+ {id:'pin',one:'map pin',many:'map pins',title:'The Map in the Hallway',
+  intro:'There is a map on the wall with one pin in it. Each morning there is another.',lines:[
+  'R:Every pin is inside this building. Somebody plans a very short trip.',
+  'P:This one’s the warm radiator. This one’s the good vending machine.',
+  'R:And this one is the cupboard with the echo. I have heard.',
+  'N:Joined up with string, the pins make a wobbly heart.',
+  'P:They’re somebody’s favorite places.',
+  'R:They are mine. I left the last pin for you. Pick somewhere nice.']},
+ {id:'teabag',one:'tea bag',many:'tea bags',title:'The Very Strong Tea',
+  intro:'The office tea is now so strong that it answered the phone.',lines:[
+  'R:I took one sip. I have since put the stairs in order.',
+  'P:Weren’t the stairs already in order?',
+  'R:They are now in order twice.',
+  'N:The pot is opened. It holds ninety tea bags and one surprised cookie.',
+  'P:Everyone added one. Nobody knew the others had.',
+  'R:I added eleven. I was helpful eleven times. Water, please.']},
+ {id:'sandwich',one:'sandwich',many:'sandwiches',title:'The Boss’s Sandwich',
+  intro:'There is a sandwich in the fridge. Its label only says “Boss.”',lines:[
+  'R:We have a lot of bosses. One of them has no lunch.',
+  'P:It’s cheese and pickle. Does that help?',
+  'R:It makes me hungry. I will guard it from very close by.',
+  'N:By noon there are nine more, all cut into careful triangles.',
+  'P:Look at the backs! “Boss of Smiling.” “Boss of Plants.”',
+  'R:Everybody is the boss of something. I am Boss of Pickles. Eat up.']},
+ {id:'pencil',one:'red pencil',many:'red pencils',title:'The Shrinking Pencil',
+  intro:'Redline’s red pencil gets shorter every night. He has not been using it.',lines:[
+  'R:On Monday it was a pencil. Today it is a crumb with opinions.',
+  'P:Maybe somebody’s borrowing it.',
+  'R:Nobody borrows red. Red is a commitment.',
+  'N:Under the stairs is a wall of tiny red drawings. They are all of Redline.',
+  'P:The mice drew you! They got your eyebrows just right.',
+  'R:I look tall. Leave them the whole box. Do not say who it is from.']},
+ {id:'glove',one:'left glove',many:'left gloves',title:'The Left Glove Society',
+  intro:'There are twenty-six gloves in the lost property box. Every one is a left.',lines:[
+  'R:All the right ones are gone. We are left with the left.',
+  'P:Was that a joke?',
+  'R:It was a fact. You may laugh at it quietly.',
+  'N:On the roof, a scarecrow is waving. So are the twenty-five behind him.',
+  'P:They’ve got all the right gloves. Who made so many scarecrows?',
+  'R:I made one. He looked lonely. Then they all did. Wave back, please.']},
+ {id:'snail',one:'snail',many:'snails',title:'The Letter That Took a Year',
+  intro:'One letter has been out for delivery since last year. It is nearly here.',lines:[
+  'R:I can see it from the window. I could see it yesterday, too.',
+  'P:It’s a snail! It’s carrying the letter on its shell.',
+  'R:Do not rush it. It is on time. It is just a long time.',
+  'N:At ten past four the snail crosses the doormat. The whole office claps.',
+  'P:It’s for you, Redline. It says “Get well soon.”',
+  'R:I had a cold last year. I am much better. Please, come in and sit down.']}
 ];
 const WHO={R:'Redline',P:'Pip',N:''};
 export const lineOf=(story,i)=>{const [,who,text]=/^([RPN]):(.*)$/.exec(story.lines[i]);return {who,name:WHO[who],text}};

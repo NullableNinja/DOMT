@@ -1,10 +1,13 @@
-// Ten cases earn one optional intermission. Each layout has its own little
+// Every boss earns one optional bonus stage. Each layout has its own little
 // arrangement of props. Coordinates are row then column, both zero-based.
 // Every prop is part of the objective. All powers are free, already on the tray.
 import {makeLevel,OBSTACLES} from './engine.mjs';
 import {benefitsScenes} from './benefits-story.mjs';
 import {mailScenes} from './mail-story.mjs';
+import {pressScenes} from './press-story.mjs';
+import {pressCards,pressShapes} from './press-bonus.mjs';
 import {cutouts} from './benefits-levels.mjs';
+import {fitted,withoutAir} from './bonus-early.mjs';
 const cards=[
  // Lost & Found
  ['Express return','Rocket Post','Send the plane and rocket together to clear a whole line of seals.','plane','envelope','first',15,'plane33 row34','foil50 foil54 foil57','0:13'],
@@ -188,16 +191,21 @@ for(const [k,scene] of mailScenes.entries()){
  const mark=['plane','stamp',4,'col','crane',2,'bomb','fan',0,'row','kite',5,'prism',3,1][(k*4+v+7*Math.floor(k/15))%15];
  specials.push(['Parcel · '+scene.name,scene.name+' '+motif,tip,mark,mailShapes[v][k%5],recipe,24,powers,props,(v+2*k)%6+':'+(10+(k+v)%6)]);
 }
+for(const [k,scene] of pressScenes.entries()){
+ const v=Math.floor(k/5),[motif,tip,recipe,powers,props]=pressCards[(k*3+v)%10];
+ const mark=['kite',2,'bomb','row',0,'plane',5,'fan','stamp',1,'crane',3,'col','prism',4][(k*4+v+7*Math.floor(k/15))%15];
+ specials.push(['Proof · '+scene.name,scene.name+' '+motif,tip,mark,pressShapes[v][k%5],recipe,24,powers,props,(v+2*k)%6+':'+(10+(k+v)%6)]);
+}
 export const CAMPAIGN_BONUSES=cards.length+specials.length;
 
 function edition(chapter){
  if(!Number.isInteger(chapter)||chapter<1||chapter>10000000)throw RangeError('Chapter must correspond to a playable boss case.');
- if(chapter>BONUS_COUNT&&chapter<=CAMPAIGN_BONUSES)return {loop:0,i:chapter-1,card:specials[chapter-BONUS_COUNT-1]};
+ if(chapter>BONUS_COUNT&&chapter<=CAMPAIGN_BONUSES)return {loop:0,i:chapter-1,card:fitted(chapter,specials[chapter-BONUS_COUNT-1])};
  // Multiplying the cycle by 11 visits all 30 stage positions before repeating
  // their order. A new seed, revised goal and power variation distinguish editions.
  const loop=Math.floor((chapter-1)/cards.length);
  const i=(chapter-1+11*loop)%cards.length;
- return {loop,i,card:cards[i]};
+ return {loop,i,card:loop?cards[i]:fitted(chapter,cards[i])};
 }
 export function bonusInfo(chapter){
  const {loop,card:[name,stamp,desc,motif]}=edition(chapter);
@@ -221,6 +229,7 @@ export function bonusBoard(chapter){
  Object.assign(s,{bonus:chapter,partner:0,charge:0,uses:0,moves,initialMoves:moves});
  s.tiles=plain.tiles.map((t,j)=>!s.mask[j]||s.fold?.gate===j?null:s.tiles[j]?.cargo?s.tiles[j]:t);
  s.obstacles=s.obstacles.map((o,j)=>s.fold?.gate===j?o:null);
+ withoutAir(s);
  s.goals=s.goals.filter(g=>['seams','unfold','restore','cargo'].includes(g.kind));
  if(s.patches)s.goals.find(g=>g.kind==='restore').total=Math.min(19,12+Math.floor(i/4));
  const goal=(kind,total,fields={})=>s.goals.push({kind,total,done:0,...fields});

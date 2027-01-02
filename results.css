@@ -1,0 +1,70 @@
+/* Win and loss sheets on small and sideways phones: every choice in view, and no prize without its amount. */
+.dk-loot span:has(>b){display:inline-flex;gap:.3em;min-width:0;white-space:nowrap}
+.dk-loot span>i{min-width:0;overflow:hidden;text-overflow:ellipsis}.dk-loot span>b{flex:none}
+@media(max-width:350px){#modal .pictured~.dk-loot{flex-wrap:wrap}}
+@media(max-height:620px) and (max-aspect-ratio:1/1){
+ #modal .dk-end.loss{gap:8px;padding-top:16px;padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+}
+@media(max-height:520px) and (min-aspect-ratio:1/1){
+ #modal .dialog.dk-dialog.sheet:has(.dk-end){width:min(100% - 20px,800px)}
+ #modal .dk-end.loss{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:18px;align-items:center;padding:14px 16px 16px}
+ .loss>:is(.dk-told,.dk-choose){display:grid;gap:9px;min-width:0}
+ #modal .loss .dk-end-head h2{font-size:27px}#modal .loss .dk-said p{font-size:15px;line-height:1.25}
+ #modal .dk-choose :is(.hp-offer,.eb-aid,.sc-row){min-height:46px;padding-block:4px}#modal .dk-choose .dk-plain.wide{min-height:46px}
+ #modal .loss .dk-choose .dk-actions{position:static}
+}
+/* A win on its side: the picture and the score on the left, the rest and the buttons on the right. Every row has its own place. */
+@media(max-height:520px) and (min-aspect-ratio:1/1){
+ #modal .dk-end.win:has(.pictured){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:6px 18px;align-items:center;margin-top:38px;padding:32px 18px 12px}
+ #modal .dk-end.win:has(.pictured) h2{font-size:26px}.dk-end.win:has(.pictured) .dk-coin{width:32px;height:34px}
+ #modal .dk-end.win:has(.pictured)>:not(.dk-stars,.dk-scraps){grid-column:1/-1;margin:0}
+ #modal .dk-end.win:has(.pictured)>.dk-said{grid-area:2/1/4/2}
+ #modal .dk-end.win:has(.pictured)>.co-row{grid-area:2/2}
+ #modal .dk-end.win:has(.pictured)>.sc-row{grid-area:3/2;width:100%;min-height:44px}
+ #modal .dk-end.win:has(.pictured):not(:has(.co-row))>.sc-row{grid-area:2/2/4/3}
+ #modal .dk-end.win:has(.pictured)>.cw-line{grid-row:4}
+ #modal .dk-end.win:has(.pictured)>.dk-loot{grid-area:5/1}
+ #modal .dk-end.win:has(.pictured)>.pz-after{display:block;grid-area:5/2}
+ #modal .dk-end.win:has(.pictured)>.pts-slip{grid-area:6/1;flex-wrap:nowrap}
+ #modal .dk-end.win:has(.pictured)>.dk-actions{grid-area:6/2;position:static;gap:8px}
+ #modal .dk-end.win:has(.pictured) .dk-actions>.dk-plain{min-width:62px;padding-inline:8px}#modal .dk-end.win:has(.pictured) .dk-go{font-size:22px;padding-inline:10px}
+ #modal .dk-end.win .dk-said.pictured{grid-template-columns:132px minmax(0,1fr)}#modal .dk-end.win .dk-said.pictured p{font-size:15px;line-height:1.2}
+ #modal .pictured~.dk-loot{flex-wrap:nowrap;gap:4px}.pictured~.dk-loot span{padding:3px 6px;font-size:12px;white-space:nowrap}.pictured~.dk-loot span:last-child{flex:none}
+ #modal .win .pictured~.pz-after{padding:4px 10px 3px;font-size:14px;line-height:1.2}#modal .dk-end.win:has(.pictured)>.cw-line{padding-block:2px;line-height:1.15}
+ /* A closed case: the stamp lies on the picture, and the two buttons share a line. */
+ .dk-closed-stage{flex:1 1 38%;padding-bottom:34px}.dk-closed .dk-folder{flex:0 0 62%;gap:6px;padding:8px 18px}
+ .dk-closed-boss .creature{width:min(54svh,30vw);height:min(54svh,30vw)}.dk-closed .dk-rosette{width:min(70svh,35vw)}
+ .dk-closed .dk-stars{gap:6px}.dk-closed .dk-star{width:56px;height:56px}.dk-closed .dk-star.s2{width:70px;height:70px}
+ #modal .dk-stamp{position:absolute;right:calc(100% + 20px);bottom:16px;width:max-content;margin:0;padding:20px 24px 13px;font-size:28px}
+ #modal .dk-folder>*{margin-block:0}.dk-folder>:is(.dk-loot,.co-row,.cw-line,.pz-after,.rs-after){align-self:stretch}
+ #modal .dk-folder>.dk-hired:has(.boss-art){display:flex;align-items:center;gap:8px;min-height:0;padding:0}#modal .dk-hired .creature.boss-art{float:none;flex:none;order:-1;width:44px;height:44px;margin:0}
+ #modal .dk-folder>.dk-hired:has(.boss-art)+.dk-story{min-height:0;padding:0;text-align:center}
+ #modal .dk-folder>.pz-after{padding:5px 12px 4px;font-size:15px;line-height:1.2}#modal .dk-folder>.cw-line{padding-block:3px;font-size:14px;line-height:1.15}.dk-folder .cw-line .cw-art{width:24px;height:24px}
+ #modal .dk-folder>.sc-beside{flex-wrap:nowrap;gap:12px}.dk-folder .pts-slip{flex-wrap:nowrap;gap:12px}.dk-folder .pts-slip :is(small,em){white-space:nowrap}#modal .dk-folder .sc-row{min-height:44px;white-space:nowrap}#modal .dk-folder .sc-row .sc-art{width:30px;height:30px}
+ .dk-folder>.dk-loot{flex-wrap:nowrap;gap:6px}.dk-folder>.dk-loot span{padding:4px 9px;font-size:13px;white-space:nowrap}.dk-folder>.dk-loot span:last-child{flex:none}
+ #modal .dialog .dk-folder .rs-said{padding:4px 10px;font-size:13px;line-height:1.2}
+ .dk-folder>.dk-foot{position:static;display:flex;flex-direction:row-reverse;align-items:center;gap:10px;margin:0;padding:0;background:none}
+ #modal .dk-foot>.dk-go{flex:1;min-height:54px}#modal .dk-foot>.dk-link{flex:none;padding-inline:12px}
+ /* A bonus stage: the stamp beside its news. */
+ #modal .dialog:has(>.stamp-full+p){display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 24px;align-items:center;width:min(100% - 20px,600px)}
+ #modal .dialog:has(>.stamp-full+p)>:not(.close,.stamp-full){grid-column:2;margin-block:0}#modal .dialog:has(>.stamp-full+p)>h2{margin-right:52px;justify-self:start}
+ #modal .dialog>.stamp-full:has(+p){grid-area:1/1/6/2;margin:0}
+ /* Payday: the till beside its receipt. */
+ #modal .counter-dialog:has(.ct-paid){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);width:min(100% - 20px,680px)}
+ .counter-dialog:has(.ct-paid)>.ct-head{flex-direction:column;align-items:flex-start;justify-content:space-between;border-radius:12px 0 0 12px}.counter-dialog:has(.ct-paid)>.ct-head>div:first-child{flex:none}
+ .counter-dialog:has(.ct-paid) .ct-register{width:58%;max-width:180px;margin:0 auto;align-self:center}#modal .counter-dialog:has(.ct-paid) .ct-body{align-content:center;gap:10px;padding:14px 16px 16px}
+ #modal .counter-dialog:has(.ct-paid) .ct-slip{margin-right:44px}#modal .counter-dialog .ct-slip:has(.ct-paid){padding-block:6px}#modal .counter-dialog .ct-slip:has(.ct-paid)>div{padding-block:7px;min-height:0}
+ #modal .counter-dialog:has(.ct-paid) .ct-body .ct-go{min-height:54px;margin:0}#modal .counter-dialog:has(.ct-paid) .ct-body .ct-next{min-height:46px}
+}
+@media(max-height:520px) and (min-aspect-ratio:1/1) and (max-width:700px){#modal .dk-end.win:has(.pictured){grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px;padding-inline:14px}#modal .dk-end.win:has(.pictured) h2{font-size:21px}}
+/* The smallest phones, held upright: a long level number keeps its line, and a page of the weekly story still leaves the buttons in view. */
+@media(max-height:620px) and (max-aspect-ratio:1/1){
+ #modal .dk-end.win:has(.pictured) h2{font-size:20px}.dk-end.win:has(.pictured) .dk-end-head{gap:4px}.dk-end.win:has(.pictured) .dk-earned{font-size:21px}.dk-end.win:has(.pictured) .dk-coin{width:30px;height:32px}
+ #modal .dk-end.win:has(.pictured):has(>.cw-line){gap:5px;margin-top:42px;padding-top:42px;padding-bottom:10px}
+ .dk-end.win:has(.pictured):has(>.cw-line) :is(.dk-stars){top:-36px}.dk-end.win:has(>.cw-line) .dk-star{width:62px;height:62px}.dk-end.win:has(>.cw-line) .dk-star.s2{width:78px;height:78px}
+ #modal .dk-end.win:has(>.cw-line) .dk-said.pictured p{font-size:14px;line-height:1.2}
+ .dk-end.win:has(>.cw-line) .dk-loot span{padding:3px 6px}
+ #modal .dk-end.win:has(>.cw-line)>.cw-line{padding-block:3px;font-size:13px;line-height:1.15}#modal .dk-end.win:has(>.cw-line)>.pts-slip{margin:0}
+ #modal .dk-end.win:has(.pictured)>.sc-row{min-height:44px}.dk-end.win:has(>.cw-line) .co-row>span{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px}
+ #modal .dk-end.win:has(>.cw-line)>.co-row small{display:inline;font-size:13px}#modal .dk-end.win:has(>.cw-line)>.co-row{padding-block:1px}
+}

@@ -1,5 +1,7 @@
 // Everything the shop sells, as plain lists. No rules and no drawing here: spend.mjs holds the
 // rules, and saves keep ids only. How the prices were set is in docs/shop.md.
+import {KEEPSAKES} from './caseladder.mjs';
+import {HATCHED} from './caseshape.mjs';
 const list=rows=>rows.map(([id,name,cost,note,does])=>({id,name,cost,note,does}));
 export const PAPERS=list([
  ['plum','Night desk',0,'The one you started with.'],
@@ -34,7 +36,9 @@ export const SHOWS=list([
  ['lanterns','Paper lanterns',3500,'Up they go. Nobody asked Facilities.'],
  ['fireworks','Fireworks',7000,'Indoors, but made of paper.']
 ]);
-export const TREASURES=list([
+// Keepsakes of the Case of the Week stand on the same shelf. They are won and never sold: `at` is
+// a month that does not come, and the cost only says that not everybody has one.
+export const TREASURES=[...list([
  ['none','Nothing',0,'Tidy. Suspiciously tidy.'],
  ['plant','Desk plant',300,'It is doing its best.'],
  ['lamp','Reading lamp',1000,'For the small print.'],
@@ -42,7 +46,7 @@ export const TREASURES=list([
  ['fish','Goldfish',4000,'Head of Water Cooler Talk.'],
  ['gramophone','Gramophone',6500,'Plays one song. Plays it well.'],
  ['statue','Golden Pip',25000,'Pip says it is not too much.']
-]);
+]),...[...KEEPSAKES,...HATCHED].map(x=>({...x,cost:1,at:Infinity,won:true}))];
 export const UPGRADES=list([
  ['express','Express stamps',2500,'First class, both ways.','Every courier trip takes a quarter less time.'],
  ['again','Return tickets',4000,'The courier kept a bag packed.','Collect a trip and send the same courier straight back with one tap.'],
@@ -73,11 +77,17 @@ export const MONTHS=YEAR.map(([pid,pname,pnote,oid,oname,onote],i)=>({
 }));
 // Used up one at a time. At most nine of each in the desk.
 export const HELPERS=[
- ['start','Head start',60,'Adds a Rocket and a Popper.','Use it before your first move.'],
- ['saver','Streak saver',80,'Stops a loss from dropping your streak.','Once per level.'],
- ['slip','Excused day',80,'Keep your daily streak.','Covers one missed day.']
+ ['row','Rocket',30,'Bring it to a level.','Put it down before your first move.'],
+ ['bomb','Popper',30,'Bring it to a level.','Put it down before your first move.'],
+ ['saver','Streak saver',80,'Stops a loss from dropping your streak.','Once per level.']
 ].map(([id,name,cost,does,when])=>({id,name,cost,does,when}));
 export const HELPER_MAX=9;
+// No longer sold. Saves still carry the count of what was bought and used. An Excused day pays
+// coins back. A Head start turns into a Rocket and a Popper, see prepBring() in bring.mjs.
+export const OLD_HELPERS={slip:80,start:60};
+// What a level can start with. Confetti is the one from the tools.
+export const BRING=['row','bomb','prism'];
+export const TOOL_PRICES={cut:35,cross:60,prism:75};
 // One of each tool, for a little less than buying them one by one.
 export const KIT={cost:145,tools:['cut','cross','prism']};
 // The tower has no top floor. Each one costs a bit more, up to a limit.

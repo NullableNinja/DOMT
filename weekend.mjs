@@ -214,7 +214,7 @@ export function fileWeek(s,b){
 }
 
 // Each department has a permanent enamel pin, drawn from folded paper shapes.
-const pins=[
+export const pins=[
  ['Missing Key','#196d66','<path d="M29 40 14 55l1 5 7-1 1-5 5-1 7-8z"/><circle cx="39" cy="35" r="10" fill="none" stroke="#ffe0a2" stroke-width="7"/>','It opens a drawer full of identical keys.'],
  ['Petty Cash','#995223','<path d="m32 20 20 19-20 19-20-19z"/><path d="m32 20 20 19-20 19z" fill="#ef9728"/><rect x="26" y="33" width="12" height="12" fill="#995223"/>','A square coin. It stopped rolling under the cabinet.'],
  ['Tea Break','#ab394d','<path d="M14 32h31l-4 17-5 4H23l-6-5zm-1 23h33l-4 3H17z"/><path d="M43 35q18-3 3 11l-6 1M26 29l-4-5 5-5m7 10-4-5 5-5" fill="none" stroke="#ffe0a2" stroke-width="3"/>','A ten-minute break, steeped for three days.'],
@@ -223,7 +223,7 @@ const pins=[
  ['Acting CEO','#763047','<path d="m12 27 11 8 9-14 9 14 11-8-6 20H18zm6 23h28v5H18z"/><path d="M32 21v26h14l6-20-11 8z" fill="#ffc34a"/>','Officially in charge until the cat wakes up.']
 ];
 const eventName=view=>view==='employee'?'Employee of the Week':'Redline’s Revenge';
-function pin(k){
+export function pin(k){
  return '<svg class="wk-pin" viewBox="0 0 64 72" aria-hidden="true"><path fill="#b8333c" d="M17 0h30v19L32 29 17 19z"/><path fill="#ffc865" d="M22 0h4v22l-4-3zm16 0h4v19l-4 3z"/><path fill="#f2ac37" d="m32 10 25 13 4 27-22 20-27-6L2 39 16 16z"/><circle cx="32" cy="39" r="25" fill="'+pins[k][1]+'" stroke="#fff0b9" stroke-width="3"/><g fill="#ffe0a2">'+pins[k][2]+'</g></svg>';
 }
 const link=(view,practice,stage,caption,kind='rr-gold')=>
@@ -313,7 +313,7 @@ export function weekMeta(b){
  const boss=b.weekEvent==='revenge',rank=promotions(b.weekId,b.score);
  const cue=boss?b.bossHP?'Tape in '+guardianClock(b).remaining+' · '+(b.phase===2?'3 locks':'2 locks'):'Redline defeated':
   rank===3?'Top score!':'Goal '+fmt(targets(b.weekId)[rank])+' · '+rank+'/3';
- return '<button class="board-info" data-action="goals">'+(b.practiceWeek?'Practice · ':'')+cue+'<b class="info-icon" aria-hidden="true">i</b></button>';
+ return '<button class="board-info" data-action="goals"><span>'+(b.practiceWeek?'Practice · ':'')+cue+'</span><b class="info-icon" aria-hidden="true">i</b></button>';
 }
 export function weekHUD(b){
  const boss=b.weekEvent==='revenge',j=sheet(b.weekId),goal=targets(b.weekId)[2];
