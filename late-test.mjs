@@ -4,12 +4,12 @@ import {CAMPAIGN, CAMPAIGN_LENGTH, SHAPES, NEW_LAYOUTS, endlessPage} from './dis
 import {makeLevel,bookFolds,findMatches,legalMoves,move,suggest} from './dist/engine.mjs';
 import {describeGoals,remaining} from './dist/objectives.mjs';
 
-assert.ok([3000,4000,5000,6000].includes(CAMPAIGN_LENGTH));
+assert.ok([3000,4000,5000,6000,7000].includes(CAMPAIGN_LENGTH));
 assert.equal(SHAPES.length,CAMPAIGN_LENGTH/50+80);
 assert.equal(new Set(SHAPES.map(s=>s.id)).size,CAMPAIGN_LENGTH/50+80);
 assert.equal(Object.keys(NEW_LAYOUTS).length,CAMPAIGN_LENGTH/50+2);
-// Three Night Train sheets came out the same as older ones. Their boards are measured, so they stay.
-const twins=['signal-lamp','union-badge','station-clock','smudges-lantern','platform-bench','wooden-type'];
+// Three Night Train sheets and one of First Drafts came out the same as older ones. Their boards are measured, so they stay.
+const twins=['dog-ear','torn-corner','signal-lamp','union-badge','station-clock','smudges-lantern','platform-bench','wooden-type'];
 for(const [level,id] of Object.entries(NEW_LAYOUTS)){
  assert.equal(CAMPAIGN.findIndex(c=>c.shape===id)+1,+level);
  const mask=SHAPES.find(s=>s.id===id);

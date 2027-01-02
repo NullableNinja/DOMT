@@ -1,8 +1,8 @@
 # First Drafts · Cases 6,001–7,000
 
-A hundred chapters, twenty new silhouettes and two rules about doing a thing twice. The volume is closed to players until every case has a move number. Until then levels 6,001–7,000 come from the long file, exactly as before.
+A hundred chapters, twenty new silhouettes and two rules about doing a thing twice. Every case has a move number, so the volume is open. While one is missing, levels 6,001–7,000 come from the long file, exactly as before.
 
-To work on it early, import `drafts-preview.mjs` before anything from `dist/`. A browser reads the sheets that `make-worker.mjs` wrote, so to play it build a copy with `node --import ./drafts-preview.mjs make-worker.mjs`. Never do that in a folder that gets published.
+To work on a closed volume, import `drafts-preview.mjs` before anything from `dist/`. A browser reads the sheets that `make-worker.mjs` wrote, so to play it build a copy with `node --import ./drafts-preview.mjs make-worker.mjs`. Never do that in a folder that gets published.
 
 ## The rules
 
@@ -121,20 +121,60 @@ Map pages repeat the art of the same departments. What is wanted is in [drafts-a
 
 ## How the cases are measured
 
-`plan-drafts.mjs` lays the cases out, `calibrate-drafts.mjs` finds a deal and a move number, and `drafts-report.mjs` writes them down. The simulated player has the two extra moves everybody gets, and no coworker, streak, tool or shuffle. Targets are the ones in [volume four](fourth-thousand.md), and the lowest is 55% for a first try. First boards may have moves to spare.
+`plan-drafts.mjs` lays the cases out, `calibrate-drafts.mjs` finds a deal and a move number, and `drafts-report.mjs` writes them down. The simulated player has the two extra moves everybody gets, and no coworker, streak, tool or shuffle.
 
-The tuner also looks at how a case plays, and prefers another deal when one of these fails:
+The game is casual and children play it, so the aim is fairly easy, but not super easy:
 
-| Check | Limit |
+| Kind | First tries without any help |
+| --- | ---: |
+| First boards | 97% |
+| Openers and practice | 93% |
+| Breathers | 92% |
+| Regular | 87% |
+| Peak | 77% |
+| Hard file | 72% |
+| Any case | 68% at least |
+
+Moves may be left over, up to about 40%. The game's own hint needs a move less than there are, and at least six turns on a plain board.
+
+### A good ending
+
+Boards where the obstacles always finish last felt worse to somebody who played old and new ones blind: the player waits for one thing that cannot be reached. So what counts is the ending, in all games, won or lost:
+
+| Measure | Limit |
+| --- | ---: |
+| More than three moves in a row that bring nothing, while three or fewer pieces are missing | 5% of games |
+| More than four moves on the last one or two pieces | 4% of games |
+| Moves that bring no goal closer | about 30% |
+| What one free power costs | 12 points |
+| A coworker and a power together | never less than no help |
+
+`MEND=6` cures a board in this order, and the first thing that helps wins:
+
+1. About one obstacle in six may stay (`spare`, an `s` after the number in `dist/draft-budgets.mjs`). Twelve on the board, and any ten will do.
+2. Five colors instead of six.
+3. More pieces to collect, so that there is work left beside the last obstacle.
+4. More obstacles, or a second kind that goes quickly.
+5. Another deal.
+
+Deliveries need the whole fall of the board, so boards with them ask for more pieces and fewer obstacles. Pods went from the boards where their last trip down was a wait.
+
+Six older rules did not care about a coworker's skill: roller, points, pulp, headline, timetable and plate. All 33 boards with them ask for a few obstacles too, so a skill always has something to do.
+
+The measures above are for the 696 plain cases. A rule's own goal is counted in drafts or notes, and each of those takes several moves, so the 204 quick puzzles are left out.
+
+### Modes of the tuner
+
+| Setting | What it does |
 | --- | --- |
-| How far into a won game the last obstacle holds out | 62% or later |
-| Wins after a good first three moves, less wins after a poor one | 34 points at most |
-| What a free starting power costs, averaged over a rocket, a popper and confetti | 10 points at most |
+| `MOVES=n` | Keeps the deal and chooses the moves again, with new players |
+| `MEND=n` | Cures a dull ending, with up to n other deals |
+| `FIX=1` | Puts a few obstacles beside an older rule |
+| `ENDS=n` | Plays the boards as they ship and measures the endings |
+| `PROOF=n` | Wins without help, with a coworker and a power, and with each power alone |
 
-These are preferences. A case that fails on five deals keeps the best of them, so the finished rows still need checking. Each line also has the win rate with a coworker and a streak power (`help`).
-
-Bosses get their health and moves from `tune-bosses.mjs` afterwards.
+A first look picks deals that were lucky for its own players. New players win three or four points less, so the last number always comes from players who had no say in it.
 
 ## Results
 
-Not yet. Nineteen of 1,000 cases have move numbers, all of them boards for trying the rules.
+Work in progress. All 1,000 cases have move numbers, in `docs/seventh-thousand.csv`. The cost of powers, the starting rocket spots and the bosses are still to be checked on the final boards.

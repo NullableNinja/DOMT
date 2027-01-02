@@ -14,6 +14,10 @@ import {writePace} from './report-pace.mjs';
 const found=new Map(readFileSync(process.argv[2],'utf8').trim().split('\n').map(t=>JSON.parse(t)).map(r=>[r.level,r]));
 const cases=[...found.values()].filter(c=>!c.failed).sort((a,b)=>a.level-b.level);
 for(const c of cases)Object.assign(c,summary(c.rows,c.moves+2));
+// FRESH=file holds lines of calibrate-drafts.mjs with ENDS: plays by players who had no say in the numbers.
+if(process.env.FRESH)for(const f of readFileSync(process.env.FRESH,'utf8').trim().split('\n').map(t=>JSON.parse(t))){
+ const c=found.get(f.level);if(c&&c.moves===f.moves)for(const k of ['rate','left','close','time','quick'])c[k]=f[k];
+}
 const pct=n=>(100*n).toFixed(1)+'%',mean=(list,f)=>list.reduce((n,x)=>n+f(x),0)/list.length;
 const median=list=>list.slice().sort((a,b)=>a-b)[Math.ceil(list.length/2)-1];
 const line=(name,list)=>{

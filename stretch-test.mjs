@@ -3,7 +3,7 @@
 // tests playability. See docs/long-file.md for the measured difficulty.
 import assert from 'node:assert/strict';
 import {longPage} from './dist/level-catalog.mjs';
-import {CAMPAIGN_LENGTH,BOSSES,makeLevel,findMatches,legalMoves,isSolid,suggest,move} from './dist/engine.mjs';
+import {CAMPAIGN_LENGTH,BOSSES,makeLevel,findMatches,legalMoves,isSolid,suggest,move,mayStay} from './dist/engine.mjs';
 
 function checkOpening(s){
  const where='case '+s.level;
@@ -43,7 +43,7 @@ function checkOpening(s){
    assert.ok(left>0,where);
    switch(g.kind){
     case 'color':assert.ok(Number.isInteger(g.c)&&g.c>=0&&g.c<s.colors,where);break;
-    case 'obstacles':assert.equal(left,s.obstacles.filter(o=>o?.goal).length,where);break;
+    case 'obstacles':assert.equal(left+mayStay(s),s.obstacles.filter(o=>o?.goal).length,where);break;
     case 'cargo':assert.equal(left,s.tiles.filter(t=>t?.cargo).length+s.obstacles.filter(o=>o?.type==='pod').length,where);break;
     case 'seams':
      assert.equal(left,s.seams.filter(e=>e.hp>0&&s.mask[e.a]&&s.mask[e.b]).length,where);

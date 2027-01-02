@@ -56,7 +56,7 @@ const ready=pressPlans.every(row=>!row.endsWith(' -'));
   console.log(JSON.stringify({length:CAMPAIGN_LENGTH,shapes:SHAPES.length,chapters:CHAPTERS.length,volumes:VOLUMES.length,bonuses:CAMPAIGN_BONUSES,scenes:SCENES.length,hash:h.digest('hex'),finale:makeLevel(4000).finale}));`],{cwd:new URL('.',import.meta.url),encoding:'utf8'}));
  assert.equal(out.hash,open);
  if(!ready)assert.deepEqual({...out,hash:0},{length:3000,shapes:140,chapters:300,volumes:60,bonuses:300,scenes:116,hash:0,finale:false});
- else assert.ok([4000,5000,6000].includes(out.length)); // More once the Night Train and the Mill are open too.
+ else assert.ok([4000,5000,6000,7000].includes(out.length)); // More once the Night Train and the Mill are open too.
 }
 console.log('Cases 301–3,000 match the release. The volume is '+(ready?'open.':'closed to players.'));
 
