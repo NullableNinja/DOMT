@@ -79,3 +79,18 @@ assert.deepEqual(result,[files.size,files.size]);
 assert.equal(writes,1);
 await new Promise((resolve,reject)=>handlers.install({waitUntil:p=>p.then(resolve,reject)}));
 console.log('Resumed the missing asset in the game and installed without worker network requests.');
+
+// The download runs in a helper outside the page. Without one, or when it breaks off, the page does it.
+const through=async Worker=>{
+ const kept=new Map(),seen=[];let inPage=0;
+ const go=vm.runInNewContext(script+';prepare',{URL,Worker,navigator:{serviceWorker:{getRegistration:async()=>null}},fetch:async()=>{inPage++;return {ok:true,status:200}},
+  caches:{keys:async()=>[],delete:async()=>{},open:async()=>({match:async u=>kept.get(u),put:async(u,r)=>{kept.set(u,r)}})}});
+ return {failed:await go(n=>seen.push(n)),inPage,last:seen.at(-1)};
+};
+const acts=play=>class{constructor(url,o){assert.equal(url,scope+'download.mjs?v=5');assert.equal(o.type,'module');setTimeout(()=>play(this))}terminate(){this.ended=true}};
+const count=files.size;
+assert.deepEqual(await through(acts(w=>{w.onmessage({data:{n:7}});w.onmessage({data:{failed:''}})})),{failed:'',inPage:0,last:7});
+assert.deepEqual(await through(acts(w=>w.onmessage({data:{failed:'a.mp3 (HTTP 500)'}}))),{failed:'a.mp3 (HTTP 500)',inPage:0,last:undefined});
+for(const broken of [undefined,class{constructor(){throw new Error('no module workers')}},acts(w=>w.onerror()),acts(w=>w.onmessage({data:{failed:null}}))])
+ assert.deepEqual(await through(broken),{failed:'',inPage:count,last:count});
+console.log('The helper saves the offline copy, and the page takes over where there is none.');
