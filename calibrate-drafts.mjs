@@ -385,8 +385,9 @@ function proof(level){
  return {level,none:win(),help:win({help:true,power:['row','bomb','prism'][level%3]}),skill:win({help:true}),...Object.fromEntries(['row','bomb','prism'].map(power=>[power,win({power})]))};
 }
 function endings(level){
- const b=plain(level),runs=Array.from({length:+process.env.GAMES||100},(_,k)=>play(b,level,k+(+process.env.ENDS)));
- const e=ends(runs,b.moves),hint=hintRoute(copy(b));return {level,kind:kindOf(level),moves:b.moves,hint,swift:hintRoute.turns,...summary(runs.map(r=>under(r,b.moves+PIP)),b.moves+PIP),...e,colors:b.colors,goals:b.goals.map(g=>g.kind+' '+g.total)};
+ const b=plain(level),moves=b.moves,hint=hintRoute(copy(b)),swift=hintRoute.turns;b.moves=b.initialMoves=moves+PIP;
+ const runs=Array.from({length:+process.env.GAMES||100},(_,k)=>play(b,level,k+(+process.env.ENDS)));
+ return {level,kind:kindOf(level),moves,hint,swift,...summary(runs.map(r=>under(r,moves+PIP)),moves+PIP),...ends(runs,moves),colors:b.colors,goals:b.goals.map(g=>g.kind+' '+g.total)};
 }
 function check(level){
  const start=+process.env.CHECK>1?+process.env.CHECK:50000;
