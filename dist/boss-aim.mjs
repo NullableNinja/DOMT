@@ -16,6 +16,7 @@ export const STYLES={
  column:{says:'down one column',worth:.04},
  corners:{says:'for the corners',worth:.06},
  opposite:{says:'for two opposite corners',worth:.06},
+ inner:{says:'for two opposite corners',worth:.12},
  color:{says:'for the color you have most of',worth:.045},
  powers:{says:'for your power-ups',worth:.065},
  diagonal:{says:'in a slanted line',worth:.065}
@@ -79,16 +80,18 @@ export function chooseMarks(s,style,count,free,open,line=0){
   const good=lines.filter(l=>l.some(i=>open.has(i)));
   return lines.length?around(turn(good.length?good:lines)[0],gap):everywhere();
  }
- if(style==='corners'||style==='opposite'){
+ if(style==='corners'||style==='opposite'||style==='inner'){
+  // `inner`: a step away from the edge both ways, where a match is easier to find.
+  const step=style==='inner'?1:0;
   const rows=free.map(row),cols=free.map(col),ends=[[Math.min(...rows),Math.min(...cols)],[Math.max(...rows),Math.max(...cols)],[Math.min(...rows),Math.max(...cols)],[Math.max(...rows),Math.min(...cols)]];
   const picked=[];
   // Opposite corners first. Each takes its nearest space, or one within a step that can be answered.
   const spots=ends.map(([r,c])=>{
-   const off=i=>Math.abs(row(i)-r)+Math.abs(col(i)-c),least=Math.min(...free.map(off));
+   const off=i=>Math.abs(Math.abs(row(i)-r)-step)+Math.abs(Math.abs(col(i)-c)-step),least=Math.min(...free.map(off));
    return free.filter(i=>off(i)<=least+2).sort((a,b)=>can(a)-can(b)||off(a)-off(b)||a-b);
   });
   const easier=(a,b)=>can(spots[a][0])-can(spots[b][0]),pairs=turn([[0,1],[2,3]]).sort((a,b)=>Math.min(...a.map(k=>can(spots[k][0])))-Math.min(...b.map(k=>can(spots[k][0]))));
-  const order=style==='opposite'?pairs.flat():turn([0,1,2,3]).sort(easier);
+  const order=style!=='corners'?pairs.flat():turn([0,1,2,3]).sort(easier);
   for(const k of order){const i=spots[k].find(i=>!picked.includes(i));if(i!=null&&picked.length<count)picked.push(i)}
   // Nothing near a corner can be answered. The last mark moves to the nearest space that can.
   if(easy.length&&picked.length&&!picked.some(i=>open.has(i))){const last=picked.pop();picked.push(easy.slice().sort((a,b)=>gap(a,last)-gap(b,last)||a-b)[0])}

@@ -4,7 +4,7 @@ import {createToasts} from './dist/toasts.mjs';
 import {CAMPAIGN} from './dist/level-catalog.mjs';
 import {makeLevel,move,legalMoves,suggest,guardianClock,bookFolds,BOSSES} from './dist/engine.mjs';
 import {BIG,bigBoss,beatOf,throwsOf,marksOf,tacticOf} from './dist/big-bosses.mjs';
-import {STYLES,styleOf,openMarks,validAims} from './dist/boss-aim.mjs';
+import {STYLES,styleOf,openMarks,validAims,blockDamage} from './dist/boss-aim.mjs';
 import {bossLine,countdown} from './dist/boss-marks.mjs';
 import {previews} from './dist/objectives.mjs';
 import {introductions,practice,bossPlan} from './dist/curriculum.mjs';
@@ -62,6 +62,11 @@ assert.equal(levels.filter(l=>BIG[l].throws.flat().includes('crate')).length,1);
 for(let l=10;l<=1200;l+=10)if(!BIG[l]){const s=makeLevel(l);assert.equal(bigBoss(s),null);assert.equal(beatOf(s),3);assert.equal(throwsOf(s),null)}
 // His board is not one of the nine before him, nor somebody else's page.
 for(const l of levels){const ten=CAMPAIGN.slice(l-10,l);assert.equal(new Set(ten.map(p=>p.shape)).size,10,l+' repeats a board of his ten');const own=CAMPAIGN[l-1],same=p=>[p.recipe,p.shape,p.extra].join('/')===[own.recipe,own.shape,own.extra].join('/');assert.equal(CAMPAIGN.slice(0,1000).filter(same).length,1,l+' is a page that exists')}
+
+// A fight from 2.9.4 goes on as it began, told by its health. So the new health must be another.
+for(const l of levels){const p=BIG[l];if(!p.was)continue;assert.notEqual(p.sheet.bossHP,p.was.hp);
+ const now=makeLevel(l),then={...now,maxHP:p.was.hp,bossHP:p.was.hp};assert.deepEqual(marksOf(then),p.was.marks[0]);assert.equal(bossLine(then),p.was.says);assert.deepEqual(marksOf(now),p.marks[0]);
+ assert.equal(blockDamage(then),24);assert.equal(blockDamage(now),Math.round(now.maxHP*.12))}
 
 // What the line under his health promises is what happens: a strike lands after just that many moves, or is blocked.
 for(const l of levels){let s=makeLevel(l),due=null,half=false;
