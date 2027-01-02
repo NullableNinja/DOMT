@@ -4,16 +4,26 @@ export function clearSpot(el,root=document){
  const first=[...root.querySelectorAll('.dk-mate,.dk-special button,.dk-tool,.hm-front>:not(.mp-back)')].map(x=>x.getBoundingClientRect()).filter(r=>r.width&&r.height).reduce((top,r)=>Math.min(top,r.top),Infinity);
  if(innerWidth<innerHeight&&first<innerHeight)el.style.setProperty('--clear',Math.round(innerHeight-first+10)+'px');else el.style.removeProperty('--clear');
 }
-// Small messages. While a result is on screen they wait, and at most one is shown afterwards.
-export function createToasts({show,hide,covered,free=()=>true,clear=()=>{},wait=(f,ms)=>setTimeout(f,ms)}){
- let holding=false,kept='',timer=null,watching=false;
+// Small messages, one at a time. While a result is on screen they wait, and at most one is shown afterwards.
+// rank: 2 counts for the next move and goes first, 1 is an answer or an offer, 0 is only nice to know. A message that
+// has to wait remembers its move (`now`) and is left out once the player has made another: it would be old news.
+export function createToasts({show,hide,covered,free=()=>true,clear=()=>{},now=()=>'',wait=(f,ms)=>setTimeout(f,ms)}){
+ let holding=false,kept='',timer=null,watching=false,up=false,rank=0;
  // Something else is being said under the board. This is next, unless something newer comes up.
- let turn=0;
+ let turn=0,waiting=false;
+ const lasts=msg=>Math.max(2100,msg.length*48);
+ const put=msg=>{up=true;waiting=false;show(msg)},gone=()=>{up=false;rank=0;hide()};
  // Some news is heard out, like what a boss does from half health on. What comes up meanwhile is said after it,
  // and small slips that are in its way go.
- let firm=false,after='';
- const calm=()=>{firm=false;after=''};
- const say=msg=>{kept='';clearTimeout(timer);const mine=++turn,go=()=>{if(mine!==turn)return;if(firm)clear();else if(!free()){wait(go,90);return}show(msg);timer=wait(()=>{hide();firm=false;const m=after;after='';if(m)say(m)},Math.max(2100,msg.length*48))};go()};
+ let firm=false,after=null;
+ const calm=()=>{firm=false;after=null;waiting=false};
+ const say=(msg,level=1,said=now())=>{
+  kept='';clearTimeout(timer);rank=level;const mine=++turn,go=()=>{
+   if(mine!==turn)return;
+   if(firm)clear();
+   else if(said!==now()){waiting=false;gone();return}
+   else if(!free()){if(up)gone();rank=level;waiting=true;wait(go,90);return}
+   put(msg);timer=wait(()=>{gone();firm=false;const m=after;after=null;if(m&&m.said===now())say(m.msg,m.level,m.said)},lasts(msg))};go()};
  // Looks again until the way is clear. The newest message is the one worth reading.
  function watch(){
   if(watching)return;watching=true;
@@ -24,13 +34,19 @@ export function createToasts({show,hide,covered,free=()=>true,clear=()=>{},wait=
   wait(look,350);
  }
  return {
-  toast(msg,first=false){if(!msg)return;if(holding)kept=msg;else if(firm&&!first)after=msg;else{firm=first;say(msg)}},
+  toast(msg,first=false,level=first?2:1){
+   if(!msg)return;if(holding){kept=msg;return}
+   if(!first&&(firm||(up||waiting)&&level<rank)){if(!after||level>=after.level)after={msg,level,said:now()};return}
+   firm=first;say(msg,level);
+  },
   // An answer to a tap on the result itself cannot wait.
-  now(msg){calm();turn++;clearTimeout(timer);show(msg);timer=wait(hide,Math.max(2100,msg.length*48))},
+  now(msg){calm();turn++;clearTimeout(timer);put(msg);timer=wait(gone,lasts(msg))},
   // From the last move of a board until its result has been put away.
-  hold(){if(!holding){holding=true;kept='';calm();turn++;clearTimeout(timer);hide()}watch()},
+  hold(){if(!holding){holding=true;kept='';calm();turn++;clearTimeout(timer);gone()}watch()},
   // The player has moved on, so the message is done.
-  drop(){calm();turn++;clearTimeout(timer);hide()},
-  get holding(){return holding}
+  drop(){calm();turn++;clearTimeout(timer);gone()},
+  get holding(){return holding},
+  lasts,
+  get up(){return up||waiting||!!kept||!!after}
  };
 }

@@ -3,6 +3,7 @@ import {bookFolds,FOLDS} from './engine.mjs';
 import {describeGoals,obstacleGroups,remaining} from './objectives.mjs';
 import {COMP} from './office.mjs';
 import {ready} from './crew.mjs';
+import {mateOf} from './boss-order.mjs';
 import {foldOpen,foldMark} from './curriculum.mjs';
 import {isOpen} from './schedule.mjs';
 
@@ -25,7 +26,7 @@ function shortGoal(b,goals){
  const open=goals.filter(g=>remaining(g)>0),g=open.reduce((a,x)=>remaining(x)/x.total>remaining(a)/a.total?x:a),n=remaining(g);
  if(g.kind==='boss')return b.permitFiled===false?'The permit never got filed. Match beside it to file it.':n+' HP to go. Firing powers does extra damage.';
  if(g.kind==='color')return open.length<goals.length?'Only '+g.label+' was short, by '+n+'.':goals.length>1?g.label+' was furthest off, by '+n+'.':n+' more '+g.label+' and it was yours.';
- if(g.kind==='obstacles'){const o=obstacleGroups(b)[0];if(o)return o.name+' in the way: '+o.count+'. '+o.rule}
+ if(g.kind==='obstacles'){const o=obstacleGroups(b)[0];if(o)return o.name+' in the way: '+Math.min(o.count,n)+'. '+o.rule}
  return g.label+': '+n+' to go. '+(g.detail||'');
 }
 // Every tip that is true for this board, best first. Each only names help the player could have used.
@@ -33,7 +34,7 @@ export function lossTips(s,b){
  const out=[],goals=describeGoals(b),short=goals.filter(g=>remaining(g)>0);
  if(b.status!=='lost'||!short.length)return out;
  const campaign=s.mode==='journey'||s.mode==='replay',practice=s.mode==='trial',c=COMP[b.partner||0];
- if((practice||campaign&&b.level>4&&isOpen(s,'staff'))&&ready(b))out.push({id:'skill',text:c.name+'’s '+c.skill+' was ready. Tap the portrait to use it.'});
+ if((practice||campaign&&b.level>4&&isOpen(s,'staff'))&&ready(b))out.push({id:'skill',text:COMP[mateOf(b)].name+'’s '+c.skill+' was ready. Tap the portrait to use it.'});
  const board={...b,status:'playing'};
  // Only a fold the player has made before. The name alone explains nothing.
  if(!b.foldUsed&&Object.keys(FOLDS).some(k=>foldMark(s.seen,k,'used')&&(practice||b.day!=null||foldOpen(k,b.level,s.seen))&&bookFolds(board,k).length))out.push({id:'fold',text:'Your free fold was unused. It costs no moves.'});

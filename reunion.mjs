@@ -4,6 +4,7 @@ import {boardRules,pageRules,bossRules,seenKey} from './curriculum.mjs';
 import {CAMPAIGN,RECIPE_BY_ID} from './level-catalog.mjs';
 import {BOSSES} from './office.mjs';
 import {lesson} from './training.mjs';
+import {mayStay} from './engine.mjs';
 // Most first sentences say enough. These need a better one, or a plainer name.
 const LINES={
  bubble:'Each pop hits everything next door.',tape:'Match beside the tape to free the piece.',mailbox:'Match beside it to fire a rocket along its row.',
@@ -24,11 +25,16 @@ export function away(level,rule){
  for(let l=level-1;l>0;l--)if(meets(l,rule))return level-l;
  return 0;
 }
+// Said once, on the first board that holds more obstacles than it asks for. After that the count is enough.
+export function choiceNote(s,seen){
+ const g=s.goals.find(x=>x.kind==='obstacles');
+ return g&&!seen.spare&&mayStay(s)?['<b>Your pick</b> Any '+g.total+' will do. The rest can stay.']:[];
+}
 export function returnNote(s,seen){
  if(s.boss!==null||s.custom||s.variant||!CAMPAIGN[s.level-1])return [];
  const back=[...boardRules(s)].filter(r=>seen[seenKey(r)]).map(r=>({r,n:away(s.level,r)})).filter(x=>x.n>=AWAY).sort((a,b)=>b.n-a.n)[0];
  // Obstacles that nobody asked for. Worth saying the first few times.
- if(!back)return s.level<=40&&s.obstacles.some(Boolean)&&!s.obstacles.some(o=>o?.goal)?['<b>Colors only today</b> You can leave the obstacles alone.']:[];
+ if(!back)return s.level<=40&&s.obstacles.some(Boolean)&&!s.obstacles.some(o=>o?.goal)?['<b>Colors only today.</b> You can leave the obstacles alone.']:[];
  const [title,rule]=lesson(seenKey(back.r)),own=LINES[back.r],[name,text]=Array.isArray(own)?own:[title,own||rule.match(/^.*?[.!?](?= |$)/)[0]];
  return ['<b>'+name+' again</b> '+text];
 }

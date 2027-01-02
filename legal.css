@@ -1,0 +1,27 @@
+/* Privacy policy and terms of use. Works on its own, with no script and no network. */
+@font-face{font-family:Grandstander;src:url(grandstander.woff2) format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:Nunito;src:url(nunito.woff2) format('woff2');font-weight:200 1000;font-display:swap}
+:root{--ground:#241a2b;--on:#fff8ea;--title:Grandstander,ui-rounded,'Trebuchet MS',system-ui,sans-serif}
+[data-theme=light]{--ground:#f0dcb8;--on:#2e1d2f}
+*{box-sizing:border-box}
+html{background:var(--ground);-webkit-text-size-adjust:100%}
+body{margin:0;padding:calc(14px + env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) calc(36px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));color:var(--on);font:600 17px/1.5 Nunito,ui-rounded,system-ui,sans-serif;overflow-wrap:break-word}
+body>*{max-width:660px;margin-inline:auto}
+nav{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;margin-bottom:10px}
+nav a{display:inline-flex;align-items:center;min-height:44px;color:var(--on);font-weight:800}
+main{padding:18px 18px 26px;border-radius:12px;background:#fff2d4;color:#2e1d2f;box-shadow:0 5px 0 #cdb787,0 18px 30px #0e071366}
+main a{color:#8f1d2a;font-weight:800}
+h1{width:max-content;max-width:100%;margin:0 0 12px;padding:11px 18px 8px;border-radius:8px;background:#d8343c;box-shadow:0 4px 0 #9f1f2f;color:#fff;font:800 clamp(24px,7vw,30px)/1.05 var(--title)}
+h2{margin:30px 0 8px;font:800 23px/1.15 var(--title)}
+h3{margin:18px 0 4px;font:800 18px/1.2 var(--title)}
+p{margin:0 0 12px}ul{margin:0 0 12px;padding-left:22px}li{margin-bottom:6px}
+.draft{margin:0 0 14px;padding:10px 14px;border:3px dashed #b0262f;border-radius:8px;background:#fffaf0;color:#8f1d2a;font-weight:800}
+.kids{margin:0 0 8px;padding:14px 16px 6px;border-radius:10px;background:#ffc531;box-shadow:0 4px 0 #b8741a;font-size:18px}
+.kids h2{margin:0 0 6px}
+mark{padding:1px 5px;border-radius:4px;background:#fffaf0;color:#8f1d2a;outline:1px dashed #b0262f;font-weight:800}
+dl{margin:0 0 12px}dt{font-weight:900}dd{margin:0 0 10px}
+.fact{margin:0 0 12px;padding:12px 14px 2px;border-radius:10px;background:#ecd9b0}
+.fact h3{margin-top:0}
+a:focus-visible{outline:3px solid #d8343c;outline-offset:3px;border-radius:3px}
+nav a:focus-visible{outline-color:#ffc531}
+@media print{html,body,main{background:#fff;color:#000;box-shadow:none}nav{display:none}}

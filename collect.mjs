@@ -3,7 +3,8 @@
 import {dayIndex} from './progress.mjs';
 import {MEDALS,PAYING,isTrip,hasMedal,medalSteps} from './medals.mjs';
 import {COLORS,REGIONS} from './engine.mjs';
-import {DEPARTMENTS,VOLUMES,officeStatus} from './office.mjs';
+import {DEPARTMENTS,VOLUMES} from './office.mjs';
+import {SPOTS,designAt} from './fitout.mjs';
 import {bonusInfo} from './bonus.mjs';
 import {albumStamps} from './opening-bonus.mjs';
 import {stampArt} from './album.mjs';
@@ -23,6 +24,7 @@ import {monthSeal,MONTHS} from './events-ui.mjs';
 import {pins as PINS,pin as pinArt} from './weekend.mjs';
 import {portraitAt} from './redline-story.mjs';
 import {pinsWon,pinNext,pinDays} from './pins.mjs';
+import {cardsTop} from './cards-ui.mjs';
 
 const range=(n,from=0)=>Array.from({length:n},(_,i)=>i+from);
 const thisMonth=()=>{const d=new Date();return d.getFullYear()*12+d.getMonth()};
@@ -36,9 +38,9 @@ const pipArt=(n,draw)=>'<span class="cl-pip">'+draw(0)+'<small>'+n+'</small></sp
 const SETS=[
  {id:'gold',name:'Golden Paper',feature:'gold',how:'Spot a shiny piece. Match it to keep it.',ids:()=>range(6),has:(s,i)=>s.benefits.gold[i]>0,
   name1:i=>'Golden '+COLORS[i],hint:()=>'Every fourth level starts with one',more:(s,i)=>s.benefits.gold[i]+' kept',art:i=>foil(i),pay:{prism:2},go:['eb-open','About Golden Paper','data-view="gold" data-demo="0"']},
- {id:'lost',name:'Lost property',feature:'hq',how:'Win levels to repair a floor, then tap the glowing spots at HQ.',ids:()=>range(18),has:(s,i)=>!!s.finds[Math.floor(i/3)+'-'+i%3],
-  name1:i=>LOST[i],hint:(i,s)=>{const f=Math.floor(i/3),z=officeStatus(s,f);return !z.open?'Floor '+(f+1)+' · Level '+(f*50+1):z.stage>=i%3?'Ready on floor '+(f+1)+'!':'Floor '+(f+1)+' · '+(i%3*10-z.wins)+' more wins'},ready:(s,i)=>{const z=officeStatus(s,Math.floor(i/3));return z.open&&z.stage>=i%3},
-  art:lostArt,pay:{coins:200},go:i=>['floor','Go to floor '+(Math.floor(i/3)+1),'data-id="'+Math.floor(i/3)+'"']},
+ {id:'lost',name:'Lost property',feature:'hq',how:'Fill the first three spots of a floor at HQ, and look behind them.',ids:()=>range(18),has:(s,i)=>!!s.finds[Math.floor(i/3)+'-'+i%3],
+  name1:i=>LOST[i],hint:(i,s)=>{const f=Math.floor(i/3);return designAt(s,f*5+i%3)?'Ready on floor '+(f+1)+'!':'Floor '+(f+1)+' · Behind the '+SPOTS[i%3].toLowerCase()},ready:(s,i)=>!!designAt(s,Math.floor(i/3)*5+i%3),
+  art:lostArt,pay:{coins:200},go:i=>['studio','Go to floor '+(Math.floor(i/3)+1),'data-id="'+Math.floor(i/3)+'"']},
  {id:'medals',name:'Medals',how:'Little goals you meet along the way.',ids:()=>range(MEDALS.length),has:hasMedal,
   // The reward never asks for the three from trips, which came later to this list.
   needs:()=>range(PAYING),ask:'All but the three trip medals',
@@ -53,11 +55,11 @@ const SETS=[
   name1:n=>REGIONS[n-1]?.name||'World '+n,hint:(n,s)=>s.stars[n*10]?'Pop-up ready':'Finish world '+n,ready:(s,n)=>!!s.stars[n*10],art:pipArt,pay:{cut:1},go:n=>['read-new','Open the pop-up','data-page="'+(n-1)+'"']},
  // Months never run out and none can be missed: any twelve seals finish the set.
  {id:'months',name:'Month seals',feature:'card',how:'Play on '+CARD.at(-1)[0]+' days in one month. Any days count.',goal:12,ids:s=>[...new Set([...seals(s),thisMonth()])],has:(s,n)=>seals(s).includes(n),
-  name1:n=>MONTHS[n%12]+' '+Math.floor(n/12),hint:(n,s)=>cardView(s).list.length+' of '+CARD.at(-1)[0]+' days this month',ready:()=>true,art:n=>monthSeal(n),known:true,pay:{prism:3},go:['events','Open Events','']},
+  name1:n=>MONTHS[n%12]+' '+Math.floor(n/12),hint:(n,s)=>cardView(s).list.length+' of '+CARD.at(-1)[0]+' days this month',ready:()=>true,art:n=>monthSeal(n),known:true,pay:{prism:3},go:['punch','Open today’s page','']},
  {id:'letters',name:'Night Mail',feature:'mail',how:'Each letter has its own clue. Open it, then stamp it.',ids:()=>range(12,1),has:(s,i)=>!!s.extras.read[i],
   name1:i=>printInfo('h'+i).title,hint:(i,s)=>secretAt(s,i)?'Ready to stamp':'Sealed letter',ready:(s,i)=>secretAt(s,i),art:(i,d)=>printArt('h'+i,d),print:'h',pay:{coins:200},go:['mail','Open Night Mail','']},
- {id:'badges',name:'Wrong staff IDs',feature:'mail',how:'Renovate a floor at HQ and a misprinted badge turns up.',ids:()=>range(6,1),has:(s,i)=>ownsPrint(s,'e'+i),
-  name1:i=>printInfo('e'+i).title,hint:i=>'Renovate floor '+i,art:(i,d)=>printArt('e'+i,d),print:'e',pay:{coins:200},go:i=>['studio','Renovate '+DEPARTMENTS[i-1].name,'data-id="'+(i-1)+'"']},
+ {id:'badges',name:'Wrong staff IDs',feature:'mail',how:'Fit out one of the first six floors and a misprinted badge turns up.',ids:()=>range(6,1),has:(s,i)=>ownsPrint(s,'e'+i),
+  name1:i=>printInfo('e'+i).title,hint:i=>'Fit out floor '+i,art:(i,d)=>printArt('e'+i,d),print:'e',pay:{coins:200},go:i=>['studio','Fit out '+DEPARTMENTS[i-1].name,'data-id="'+(i-1)+'"']},
  {id:'races',name:'Redline portraits',feature:'gold',how:'Redline drops by every 50 levels, from level 55, and leaves a portrait.',ids:()=>range(20,1),has:(s,i)=>ownsPrint(s,'r'+i),
   name1:i=>printInfo('r'+i).title,hint:i=>'Beat level '+portraitAt(i),talk:i=>'r'+i,art:(i,d)=>printArt('r'+i,d),print:'r',pay:{coins:300}},
  {id:'pins',name:'Redline’s pins',feature:'goals',how:'Finish all three of today’s goals on any 5 days and Redline hands over a pin.',ids:()=>range(6),has:(s,i)=>pinsWon(s).has(i),
@@ -123,6 +125,13 @@ export function dropFind(s,key){
  const r=s.rewards;if(!r?.waiting)return;
  r.waiting=r.waiting.filter(k=>k!==key);if(!r.waiting.length)delete r.waiting;
 }
+// Finds nobody has looked at yet, in one set or in all. Opening the set is looking.
+const unseen=(s,x,v)=>(s.rewards?.waiting||[]).filter(k=>{const [y,i]=split(k);return y&&setOpen(s,y)&&y.has(s,i)&&(!x||y===x&&(v===undefined||volumeOf(x,i)===v))});
+export const findsUnseen=s=>isOpen(s,'gold')?unseen(s).length:0;
+export function seeSet(s,key){const {id,v}=parseSet(s,key);for(const k of unseen(s,BY_ID[id],v))dropFind(s,k)}
+// Whether a win sheet really shows its medals: win-room.mjs hides what has no room.
+export const medalSaid=root=>[...root.querySelectorAll('.dk-loot>*,.wn-row>*')].some(x=>/medal/i.test(x.textContent)&&x.getClientRects().length>0);
+export function medalsTold(s,names){MEDALS.forEach(([name],i)=>{if(names.includes(name))dropFind(s,'medals-'+i)})}
 export function nextFind(s){
  for(const key of [...(s.rewards?.waiting||[])]){const [x,i]=split(key);if(x&&x.has(s,i))return key;dropFind(s,key)}
  return null;
@@ -148,13 +157,17 @@ const cover=(x,draw,s)=>{
 };
 export function albumPage(s,draw){
  const open=SETS.filter(x=>setOpen(s,x)),found=open.reduce((n,x)=>n+ownedIn(s,x).length,0);
- return '<section class="sh-page cl">'+pageHead('Collection',{small:found+' found',back:'things',label:'Back to My things'})+
+ // The cards come first. Until Golden Paper opens the page has nothing else; the medals have a door of their own.
+ const head='<section class="sh-page cl">'+pageHead('Collection',{small:s.cards?'':found+' found',back:'things',label:'Back to My things'})+cardsTop(s,draw);
+ if(!isOpen(s,'gold'))return head+'</section>';
+ return head+(s.cards?'<h2 class="sh-label" id="also">Medals, stamps and more</h2>':'')+
   '<div class="cl-sets">'+[...open,...SETS.filter(x=>!setOpen(s,x))].map(x=>{
    if(!setOpen(s,x))return '<div class="sh-card cl-set later"><span class="cl-art '+x.id+'" aria-hidden="true">'+x.art((x.goal?x.ids(s):x.ids(0))[0]??x.ids()[0],draw,s)+'</span><b>'+x.name+'</b><small>'+opensText(s,x.feature)+'</small></div>';
    const {found:n,total}=countSet(s,x.id),ready=readyIn(s,x);
-   return '<button class="sh-card cl-set'+(n?'':' none')+(ready.length?' ready':'')+'" data-action="set" data-id="'+(x.vol?setKey(x,ready[0]??startVolume(s,x)):x.id)+'">'+cover(x,draw,s)+'<b>'+x.name+'</b><small>'+n+' of '+total+'</small>'+bar(n,total)+(ready.length?'<em>Reward!</em>':'')+'</button>';
+   return '<button class="sh-card cl-set'+(n?'':' none')+(ready.length?' ready':'')+'" data-action="set" data-id="'+(x.vol?setKey(x,ready[0]??newIn(s,x)??startVolume(s,x)):x.id)+'">'+cover(x,draw,s)+'<b>'+x.name+'</b><small>'+n+' of '+total+'</small>'+bar(n,total)+(ready.length?'<em>Reward!</em>':unseen(s,x).length?'<i class="cl-dot"><span class="sr-only">New</span></i>':'')+'</button>';
   }).join('')+'</div></section>';
 }
+const newIn=(s,x)=>{const k=unseen(s,x)[0];return k&&volumeOf(x,split(k)[1])};
 // Open a long set where there is something to do.
 function startVolume(s,x){
  const list=volumes(s,x),here=Math.floor((s.highest-1)/50);

@@ -155,7 +155,8 @@ export function createReact(settings,{sound=()=>{}}={}){
   const q=s=>root.querySelector(s);
   parts={field:q('.dk-field'),hud:q('.dk-hud'),top:q('.dk-top'),line:q('.dk-line'),kit:q('.dk-kit'),room:q('.dk-room')};
   const back=document.createElement('div');back.className='rx-back';back.setAttribute('aria-hidden','true');
-  const room=PICTURE[root.style.getPropertyValue('--world-x').trim()+','+root.style.getPropertyValue('--world-y').trim()];
+  const plain=!root.style.getPropertyValue('--room-light'); // Cut-outs only fit the picture in its own light.
+  const room=plain&&PICTURE[root.style.getPropertyValue('--world-x').trim()+','+root.style.getPropertyValue('--world-y').trim()];
   for(const [x,y,rx,ry,px,py] of HANGING[room]||[])el('rx-hang',parts.room,'clip-path:ellipse('+rx+'% '+ry+'% at '+x+'% '+y+'%);transform-origin:'+px+'% '+py+'%');
   lights=[el('rx-warm',back),el('rx-warm low',back)];parts.room.after(back);parts.back=back;
   const under=document.createElement('div');under.className='rx-under';under.setAttribute('aria-hidden','true');root.append(under);parts.under=under;

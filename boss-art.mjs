@@ -45,11 +45,11 @@ const show=pose=>{for(const el of document.querySelectorAll('.boss-hud .boss-art
 export function clearBoss(){timers.forEach(clearTimeout);timers=[];moment=null;if(actor)drop(actor)}
 const drop=el=>{el.parentElement?.classList.remove('acting');el.remove();if(actor===el)actor=null};
 export const hudPose=s=>s.bossHP<=0?'defeated':moment||restPose(s);
-export function flinch(s,motion=true){
+export function flinch(s,motion=true,pose='hurt',ms=420){
  // An attack in progress reads better than a flinch on top of it.
  if(!motion||actor||s.bossHP<=0)return;
- clearBoss();moment='hurt';show('hurt');
- later(()=>{moment=null;show(restPose(s))},420);
+ clearBoss();moment=pose;show(pose);
+ later(()=>{moment=null;show(restPose(s))},ms);
 }
 const WINDUP=170,STRIKE=430,GONE=680;
 const mark=(kind,color)=>'<span class="ba-mark '+kind+'" style="--hit:'+color+'">'+(kind==='slash'?'':Array.from({length:10},(_,k)=>'<i style="--k:'+k+'"></i>').join(''))+'</span>';

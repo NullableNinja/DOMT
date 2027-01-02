@@ -3,6 +3,9 @@
 // deleted, so a clock that jumps around finds its old card again and pays each prize once.
 import {isOpen,RETIRED} from './schedule.mjs';
 import {ownMoves} from './spend.mjs';
+// What each stamp pays is in stamps.mjs.
+import {CARD,SMALL,stampPrize,prizeFor,givePrize as give,stickersIn,START} from './stamps.mjs';
+export {CARD,SMALL,stampPrize};
 import {countGoals,goalView,validGoals,keepsGoals} from './daygoals.mjs';
 
 const localDay=(d=new Date())=>Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000;
@@ -15,16 +18,12 @@ const bits=mask=>{let n=0;for(;mask>=1;mask=Math.floor(mask/2))n+=mask%2;return 
 // Anyone who met one of these knew the busier office.
 const OLD=RETIRED;
 export const TOOLS={cut:'Scissors',cross:'Crosscut',prism:'Confetti'};
-// Every stamp pays. These five pay more, and every other stamp pays SMALL.
-// Older cards paid only these, so each keeps its own bit in the save.
-export const SMALL={coins:10};
-export const CARD=[[2,{coins:20}],[7,{tool:'cut'}],[12,{coins:40}],[18,{tool:'cross'}],[24,{coins:60,seal:true}]];
+const HELP={row:'Rocket',bomb:'Popper'};
 export const GOAL_PRIZES=[{coins:20},{coins:20},{coins:20}],ALL_THREE={tool:'cross'};
-export const stampPrize=at=>CARD.find(([n])=>n===at)?.[1]||SMALL;
 // Coins for the first mini game of the day, by how well it went.
 export const GAME_PRIZES=[10,15,25];
 export const GAME_IDS=['rush','plane','peel'];
-export const prizeText=p=>[p.coins?p.coins+' coins':'',p.tool?'1 '+TOOLS[p.tool]:'',p.seal?'month seal':''].filter(Boolean).join(' + ');
+export const prizeText=p=>[p.coins?p.coins+' coins':'',p.tool?'1 '+TOOLS[p.tool]:'',p.seal?'month seal':'',p.help?'1 '+HELP[p.help]:'',p.treat?'a pet treat':'',p.sticker?'a sticker':''].filter(Boolean).join(' + ');
 
 // The weekly goals have ended; daygoals.mjs replaced them. Weeks in old saves keep their
 // place here: each goal, how many it asked for, and how many past level 300.
@@ -57,18 +56,19 @@ export function keepsEvents(old,newer){
 
 const blankCard=()=>({d:0,p:0,g:[0,0,0]});
 const cardAt=(s,day)=>s.events.cards[monthOf(day)]||blankCard();
+// Stickers on all cards. Only paid stamps count, so each number comes up once.
+export const stickerCount=s=>Object.entries(s.events?.cards||{}).reduce((n,[id,c])=>n+(+id<START?0:stickersIn(c.t||0)),0);
+// Which sticker a place on this month's card is, or would be when it is reached.
+export const nthAt=(s,day,at)=>monthOf(day)<START?0:stickerCount(s)+stickersIn(at)-stickersIn(cardAt(s,day).t||0);
 const openCard=(s,day)=>s.events.cards[monthOf(day)]??=blankCard();
-function give(s,prize){
- if(prize.coins)s.coins+=prize.coins;
- if(prize.tool)s.boosts[prize.tool]++;
-}
 // Pays every stamp that is still owed. A big prize the older rules already paid is skipped.
 // A month that ended under the older rules owes only its big prizes.
-function payCard(s,card,ended=false){
- const out=[],n=bits(card.d),old=ended&&card.t===undefined,pay=prize=>{give(s,prize);out.push(prize)};
+function payCard(s,card,month,ended=false){
+ const out=[],n=bits(card.d),first=card.t===undefined,old=ended&&card.t===undefined,pay=prize=>{give(s,prize);out.push(prize)};
  CARD.forEach(([at,prize],i)=>{if(n>=at&&!has(card.p,2**i)){card.p+=2**i;pay(prize)}});
  if(old||n===(card.t||0))return out;
- for(let at=(card.t||0)+1;at<=n;at++)if(!CARD.some(c=>c[0]===at))pay(SMALL);
+ const had=stickerCount(s)-stickersIn(card.t||0);
+ for(let at=(card.t||0)+1;at<=n;at++)if(!CARD.some(c=>c[0]===at))pay(first?SMALL:prizeFor(s,at,month<START?0:had+stickersIn(at)));
  card.t=n;
  return out;
 }
@@ -82,6 +82,9 @@ function payWeek(s,week,started=false){
 const total=prizes=>{
  const coins=prizes.reduce((n,p)=>n+(p.coins||0),0),out=coins?['+'+coins+' coins']:[];
  for(const k of Object.keys(TOOLS)){const n=prizes.filter(p=>p.tool===k).length;if(n)out.push('+'+n+' '+TOOLS[k])}
+ for(const k of Object.keys(HELP)){const n=prizes.filter(p=>p.help===k).length;if(n)out.push('+'+n+' '+HELP[k])}
+ if(prizes.some(p=>p.treat))out.push('Pet treat');
+ if(prizes.some(p=>p.sticker))out.push('Sticker');
  if(prizes.some(p=>p.seal))out.push('Month seal');
  return out.join(' · ');
 };
@@ -90,9 +93,9 @@ const total=prizes=>{
 export function prepEvents(s,day=localDay()){
  if(s.events===undefined||!validEvents(s))s.events={cards:{},weeks:{},best:{}};
  const e=s.events,paid=[],turn=e.done===undefined;
- if(turn){payErrands(s);if(!OLD.some(id=>s.schedule?.open[id]!==undefined))e.met=2}
+ if(turn){payErrands(s);if(!OLD.some(id=>s.schedule?.open[id]!==undefined&&!(id==='events'&&[1,2,3,4].includes(s.schedule.open[id]))))e.met=2}
  e.done??={};
- for(const [id,card] of Object.entries(e.cards))if(+id<=monthOf(day))paid.push(...payCard(s,card,+id<monthOf(day)));
+ for(const [id,card] of Object.entries(e.cards))if(+id<=monthOf(day))paid.push(...payCard(s,card,+id,+id<monthOf(day)));
  for(const [id,week] of Object.entries(e.weeks))if(+id<=weekOf(day))paid.push(...payWeek(s,week,turn&&+id===weekOf(day)));
  goalView(s,day);
  // The day may have turned before this ran, so the errands are read from what was really paid.
@@ -122,7 +125,7 @@ export function finishLevel(s,b,stars,day=localDay()){
  // The first win of the day clocks Pip in. Any real win counts, old levels too.
  if(won&&isOpen(s,'card')){
   const card=openCard(s,day),bit=dateBit(day);
-  if(!has(card.d,bit)){card.d+=bit;const got=total(payCard(s,card));fresh={page:true,clock:true};note='Clocked in · '+days(bits(card.d))+' · '+got}
+  if(!has(card.d,bit)){card.d+=bit;const got=total(payCard(s,card,monthOf(day)));fresh={page:true,clock:true};note='Clocked in · '+days(bits(card.d))+' · '+got}
  }
  if(won&&!b.payday)countGoals(s,{wins:1,spare:+(ownMoves(b)>=5),stars:['journey','replay','challenge'].includes(s.mode)?stars:0},day);
  return note;
@@ -136,8 +139,8 @@ const daysIn=month=>new Date(Date.UTC(Math.floor(month/12),month%12+1,0)).getUTC
 export function cardView(s,day=localDay()){
  const card=cardAt(s,day),list=[],size=daysIn(monthOf(day));
  for(let i=0;i<31;i++)if(has(card.d,2**i))list.push(i+1);
- return {list,size,stamped:has(card.d,dateBit(day)),prizes:Array.from({length:size},(_,i)=>stampPrize(i+1)),
-  next:list.length<size?stampPrize(list.length+1):null,big:CARD.find(([n])=>n>list.length)};
+ return {list,size,stamped:has(card.d,dateBit(day)),prizes:Array.from({length:size},(_,i)=>prizeFor(s,i+1,nthAt(s,day,i+1))),
+  next:list.length<size?prizeFor(s,list.length+1,nthAt(s,day,list.length+1)):null,big:CARD.find(([n])=>n>list.length)};
 }
 // Months whose seal was earned, newest last.
 export const seals=s=>Object.entries(s.events?.cards||{}).filter(([,c])=>has(c.p,16)).map(([id])=>+id).sort((a,b)=>a-b);

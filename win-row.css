@@ -1,0 +1,29 @@
+/* The one row of small things on a win sheet. win-row.mjs fills it. */
+#modal .wn-row{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px;min-width:0;margin:0}
+#modal .wn-chip{display:flex;align-items:center;gap:7px;flex:0 0 auto;min-width:0;min-height:48px;margin:0;padding:5px 12px 5px 9px;border:0;border-radius:12px;background:#ffe5b5;color:#2e1d2f;text-align:left;font:800 16px/1.15 var(--copy-font);box-shadow:0 0 0 var(--ink-w) var(--ink-line)}
+#modal .wn-chip b{font:800 18px/1.1 var(--title-font);white-space:nowrap}
+#modal .wn-ball{background:#35273d;cursor:pointer}#modal .wn-ball b{color:#fff8ea}#modal .wn-ball.on{background:#7a1f43}#modal .wn-ball.on b{color:var(--sun)}
+#modal .wn-chip .sc-art{flex:none;width:34px;height:34px}#modal .wn-chip .co-art{flex:none;width:26px;height:31px}#modal .wn-chip .co-art .co-steam{stroke:#b98a55}
+#modal .wn-prize{flex:0 1 auto;padding-inline:12px}#modal .wn-prize>i{font:inherit;overflow:hidden;text-overflow:ellipsis}
+.wn-tools{gap:10px!important}#modal .wn-tool{display:flex;align-items:center;gap:3px;padding:0;background:none}#modal .wn-tool>:first-child{flex:none;width:30px;height:30px;margin:0}
+.dk-folder>.wn-row{justify-content:center}
+@media(max-width:350px){#modal .wn-row{gap:6px}#modal .wn-chip{min-height:44px;padding:4px 9px 4px 7px;gap:5px;font-size:14px}#modal .wn-chip b{font-size:16px}#modal .wn-chip .sc-art{width:28px;height:28px}#modal .wn-chip .co-art{width:21px;height:25px}.wn-tools{gap:7px!important}#modal .wn-tool>:first-child{width:24px;height:24px}}
+@media(max-height:520px) and (min-aspect-ratio:1/1){
+ #modal .dk-end.win:has(.pictured)>.wn-row.wn-row{grid-area:2/2/4/3}#modal .wn-chip{min-height:44px;padding-block:3px}
+ #modal .dk-folder>.wn-row{align-self:stretch}
+}
+.large #modal .wn-row{flex-wrap:wrap}
+
+/* An obstacle goal of several kinds shows each one that is still to clear, in a steady order. */
+.kinds{display:grid;grid-template-columns:repeat(var(--in,2),1fr);gap:2px;place-items:center;align-content:center}
+.kinds>*{position:relative;width:100%!important;height:auto!important;aspect-ratio:1;margin:0!important}
+.kinds:is(.k3,.k5,.k6){--in:3}
+.dk .dk-hud .goal .goalicon:has(>.kinds){width:auto;height:auto}
+.dk-hud .kinds{--k:25px;grid-template-columns:repeat(var(--in,2),var(--k))}.dk-hud .kinds.k2{--k:28px}.dk-hud .kinds.k3{--k:22px}
+.dk-hud .count-3 .kinds{--k:22px}.dk-hud .count-3 .kinds:is(.k3,.k4){--k:20px;--in:3}.dk-hud .count-3 .kinds.k4{--in:4}.dk-hud .count-3 .kinds:is(.k5,.k6){--k:15px;gap:1px 3px}
+.dk-goal .goalicon:has(>.kinds.k3){width:60px}
+.dk-call-many .dk-call-art:has(>.kinds){width:auto;min-width:92px}.dk-call-many .kinds{justify-content:center;grid-template-columns:repeat(var(--in,2),var(--k,42px))}.dk-call-many .kinds:is(.k4,.k5,.k6){--k:34px}.dk-call-many .kinds.k3{--k:36px}
+/* On a small phone the card is only two small rows high. */
+@media(max-width:350px),(min-aspect-ratio:1/1) and (max-height:520px){.dk-hud .kinds.k4{--k:21px}.dk-hud .kinds:is(.k5,.k6){--k:19px}.dk-hud .count-3 .kinds:is(.k3,.k4){--k:17px}.dk-hud .count-3 .kinds:is(.k5,.k6){--k:14px}}
+/* With large text and a pet beside it the stamp is narrower, and so are its letters. */
+@media(min-height:761px) and (max-aspect-ratio:1/1){.large #modal .dk-closed:not(.co-tight) .dk-folder:has(>.pz-by)>.dk-stamp{font-size:calc(16vw/var(--z,1))}}

@@ -5,6 +5,7 @@
 import {comma} from './numbers.mjs';
 import {BOSSES,COMP} from './office.mjs';
 import {CHARMS,charmIcon} from './pet-art.mjs';
+import {bossAt} from './boss-order.mjs';
 
 // What each rank brings. From 9 on it is another star, and every fifth rank after 10 another line or
 // another pin in its place, for as long as the office is open.
@@ -72,10 +73,11 @@ export const rankUp=(s,i)=>{const n=rankOf(s,i);if(n===3)wearLook(s,i,1);if(n===
 
 /* ---- When the next rank comes ---- */
 // The one place that knows who is behind a boss. Levels already won never count twice.
-const behind=level=>BOSSES[(level/10-1)%BOSSES.length]?.recruit;
+const LOOK_AHEAD=60;
+const behind=level=>BOSSES[bossAt(level)]?.recruit;
 export function nextRank(s,i){
  if(!CREW[i]||!rankOf(s,i))return null;
- for(let l=Math.ceil(s.highest/10)*10,n=0;n<BOSSES.length;n++,l+=10)if(behind(l)===+i&&!s.stars?.[l])return {level:l,rank:rankOf(s,i)+1};
+ for(let l=Math.ceil(s.highest/10)*10,n=0;n<LOOK_AHEAD;n++,l+=10)if(behind(l)===+i&&!s.stars?.[l])return {level:l,rank:rankOf(s,i)+1};
  return null;
 }
 export function soonest(s){

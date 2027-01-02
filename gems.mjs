@@ -8,6 +8,12 @@ import {extraGems} from './caseladder.mjs';
 // Each way to earn: what it reads, and a name a player would use.
 import {fullDays} from './daygoals.mjs';
 const keys=(o,ok)=>Object.keys(o||{}).filter(ok).length;
+// Every ten stars make one step. All stars count, also those won before this existed. A level never loses a star,
+// so a step is never taken back.
+export const STEP=10,STEP_GEMS=5;
+export const starsOf=s=>Object.values(s.stars||{}).reduce((a,b)=>a+b,0);
+export const starSteps=s=>Math.floor(starsOf(s)/STEP);
+export const toStep=s=>STEP-starsOf(s)%STEP;
 const weeks=s=>Object.values(s.benefits?.case?.weeks||{});
 // past: no longer a way to earn, so it is listed only for players it has already paid. Keep the
 // records it reads (stats.dailies, events.weeks) in the save, or their gems would be taken back.
@@ -15,6 +21,7 @@ export const WAYS=[
  {id:'fives',gems:3,name:'Beat a new level ending in 5',count:s=>keys(s.stars,l=>l%10===5&&s.stars[l]>0)},
  {id:'bosses',gems:8,name:'Beat a new boss level',count:s=>keys(s.stars,l=>l%10===0&&s.stars[l]>0)},
  {id:'fifties',gems:20,name:'Beat every 50th level, on top of the boss',count:s=>keys(s.stars,l=>l%50===0&&s.stars[l]>0)},
+ {id:'stars',gems:STEP_GEMS,name:'Every 10 stars, replays too',count:starSteps},
  {id:'half',gems:5,name:'Case of the Week, rank 5',count:s=>weeks(s).filter(storyHalf).length},
  {id:'story',gems:5,name:'Case of the Week, rank 8',count:s=>weeks(s).filter(storyDone).length},
  // The gem prizes further up the ladder. Each one is a single gem here, so a rank can hold any number.
@@ -44,9 +51,7 @@ export function gemSheet(s){
 // A square of blue paper folds itself into a gem above whatever is on screen, then tucks away.
 // It never takes a tap and it is gone in two seconds.
 export function gemMoment(n,{moving=true}={}){
- if(!(n>0))return;
- document.querySelector('.fg-moment')?.remove();
- const el=document.createElement('div');el.className='fg-moment'+(moving?'':' calm');el.setAttribute('aria-hidden','true');
- el.innerHTML='<span class="fg-paper"><i></i><i></i><i></i><i></i>'+gemArt()+'</span><b>+'+comma(n)+'</b>';
- document.body.append(el);setTimeout(()=>el.remove(),moving?2500:2000);
+ const el=document.createElement('div');el.className='fg-moment'+(moving?'':' calm');el.setAttribute('role','status');
+ el.innerHTML='<span class="fg-paper" aria-hidden="true"><i></i><i></i><i></i><i></i>'+gemArt()+'</span><b>+'+comma(n)+'<span class="sr-only"> folded gems</span></b>';
+ document.body.append(el);return {el,ms:moving?2500:2000};
 }
