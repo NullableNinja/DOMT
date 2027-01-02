@@ -509,6 +509,9 @@ body[data-page=map] #app .topright>.pp-me{box-shadow:0 3px 0 #140c19,0 0 0 2px #
 .mk-go:disabled{box-shadow:none}
 #modal .mk-reel b{box-shadow:0 4px 0 var(--redd),0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line)}
 .rs-room{box-shadow:0 0 0 1.5px var(--ink-line)}
+@media(min-aspect-ratio:1/1){
+.dk.rescue .dk-line{box-shadow:none}
+}
 #modal .ms-door{box-shadow:0 3px 0 var(--edge),0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line)}
 #modal .ms-door:active{box-shadow:0 1px 0 var(--edge),0 0 0 var(--ink-w) var(--ink-line),0 1px 0 var(--ink-w) var(--ink-line)}
 #modal .ms-list button{box-shadow:0 3px 0 var(--edge),0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line)}

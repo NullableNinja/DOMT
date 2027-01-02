@@ -44,3 +44,7 @@ body.covered .dk.rescue.begun .board{visibility:hidden}
 :root.still :is(.rs-cabinet,.rs-lamp,.rs-bar i){transition:none}
 .bs-clock .creature{display:block;width:100%!important;height:auto!important;aspect-ratio:1;margin:0!important;max-width:none}
 .bs-friend .boss-art.on>i{animation:none!important}
+/* No score here, so nothing lies in the line under it. */
+@media(min-aspect-ratio:1/1){.dk.rescue .dk-line{background:none;box-shadow:none}}
+/* The smallest phones lying down: both buttons before the portrait. */
+@media(max-height:360px) and (min-aspect-ratio:1/1){.rescue-dialog .rs-face{display:none}#modal .sh-sheet.rescue-dialog{padding-block:10px 12px}#modal .rescue-dialog p{margin-block:6px 4px}#modal .rescue-dialog p.rs-small{margin:8px 0 4px}#modal .rescue-dialog button:is(.primary,.secondary){min-height:44px;padding-block:8px}}
