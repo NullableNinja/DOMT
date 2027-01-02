@@ -50,6 +50,9 @@ assert.match(card('Hello.'),/dk-quote/);assert.doesNotMatch(card(''),/dk-quote|â
 assert.equal(teaseFor({...s,turn:2}),BOSSES[s.boss].intro);assert.deepEqual([4,6,8].map(turn=>!!teaseFor({...s,turn})),[false,false,true]);
 const other=makeLevel(200);assert.equal(teaseFor({...other,turn:3}),linesOf(15)[0],'without a meeting the card has said it');
 
+assert.match(card(''),/bs-hp"><b>372<\/b>HP/,'the card says what there is to beat');
+assert.equal(meetingArt(9,{name:'A',art:'x'},{name:'B',art:'y'}).match(/sg-pup/g).length,2,'two puppets on sticks');
+
 // ---- Hits ----
 const face={left:100,width:60,top:100,height:60},board={left:0,width:360,top:220,height:360};
 const left=wayOf(face,board,[36,37],9),right=wayOf(face,board,[43,44],9);

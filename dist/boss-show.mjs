@@ -4,6 +4,7 @@
 import {BOSSES} from './office.mjs';
 import {BIG,bigBoss} from './big-bosses.mjs';
 import {bossAt} from './boss-order.mjs';
+import {stick} from './sticks.mjs';
 
 /* ---- What each of them looks like ---- */
 // trim: the color of his card and its shadow. hand: what he holds on with, its color and the shade of its folds.
@@ -34,14 +35,22 @@ export const lookOf=id=>LOOKS[id]||PLAIN;
 export const trimOf=id=>{const [a,b]=lookOf(id).trim;return '--who:'+a+';--whod:'+b};
 
 /* ---- He leans over his card ---- */
-// Cut from one sheet, with the folds in a darker shade. The top of every hand lies behind the edge.
-const HANDS={
- paw:['M5 24C4 8 18 2 36 2s33 6 31 22l1 12c0 9-14 10-15 1 0 12-16 13-17 1-1 12-17 11-17-1-2 9-15 8-15-1z','M19 24v13M36 25v13M53 24v13'],
- mitt:['M4 20C4 7 16 2 36 2s32 5 32 18v14c0 12-15 12-16 2 0 12-16 12-16 0 0 12-16 12-16 0-1 10-16 10-16-2z','M20 22v14M36 22v14M52 22v14'],
- wing:['M4 14 20 2h34l14 12-3 27-11-8-5 15-12-11-9 12-7-14-12 7z','M20 12l1 21M36 10l1 27M53 12l1 21'],
- claw:['M5 20 20 2h32l15 18 1 16-8 12-8-12-7 13-9-13-9 13-7-13-8 12-8-12z','M20 20v16M36 20v16M52 20v16']
+// Folded from one sheet like their faces: every finger has a light and a dark side, and the back of the hand
+// three planes. The light comes from the upper left. No outline, only the shadow on the card.
+const tone=(hex,k)=>'#'+[1,3,5].map(i=>{const v=parseInt(hex.slice(i,i+2),16);return Math.round(k<0?v*(1+k):v+(255-v)*k).toString(16).padStart(2,'0')}).join('');
+const poly=(pts,fill)=>'<path d="M'+pts.map(p=>p.map(v=>+v.toFixed(1)).join(' ')).join('L')+'z" fill="'+fill+'" stroke="'+fill+'" stroke-width=".7" stroke-linejoin="round"/>';
+// n: how many fingers. tip: how far they narrow. long: how far down they reach, one value each.
+const HANDS={paw:{n:4,tip:.3,long:[43,49,49,42]},mitt:{n:3,tip:.24,long:[43,49,43]},wing:{n:4,tip:.5,long:[44,54,52,42]},claw:{n:3,tip:.36,long:[41,46,41],nails:true}};
+const drawn=([kind,color,fold])=>{
+ const h=HANDS[kind],wide=66/h.n,light=tone(color,.2),dark=tone(fold,.12);
+ const fingers=h.long.map((low,k)=>{
+  const a=3+k*wide,b=a+wide-1.2,mid=a+wide*.46,y=18,bend=low-9,l=a+wide*h.tip,r=b-wide*h.tip;
+  return (h.nails?poly([[l-1,low-2],[r+1,low-2],[(l+r)/2,low+8]],'#fff2d8')+poly([[(l+r)/2,low-2],[r+1,low-2],[(l+r)/2,low+8]],'#d9c19a'):'')+
+   poly([[a,y],[mid,y],[mid,low],[l,low],[a,bend]],k%2?color:light)+poly([[mid,y],[b,y],[b,bend],[Math.max(r,mid),low],[mid,low]],k%2?fold:dark);
+ }).join('');
+ return fingers+poly([[2,21],[13,7],[28,2],[25,25],[6,27]],light)+poly([[28,2],[48,3],[46,24],[25,25]],color)+poly([[48,3],[61,8],[70,21],[66,27],[46,24]],dark);
 };
-const hand=([kind,color,fold],side)=>'<svg class="bs-hand '+side+'" viewBox="0 0 72 54" aria-hidden="true"><path class="bs-ink" d="'+HANDS[kind][0]+'"/><path d="'+HANDS[kind][0]+'" fill="'+color+'"/><path d="M8 20C9 9 20 6 36 6s27 3 28 14c-9-6-18-7-28-7S17 14 8 20z" fill="#fff" opacity=".2"/><path d="'+HANDS[kind][1]+'" fill="none" stroke="'+fold+'" stroke-width="3" stroke-linecap="round"/></svg>';
+const hand=(h,side)=>'<svg class="bs-hand '+side+'" viewBox="0 0 72 56" aria-hidden="true">'+drawn(h)+'</svg>';
 export const hands=id=>{const h=lookOf(id).hand;return hand(h,'l')+hand(h,'r')};
 // On a phone held sideways he leans over the sign with the level instead, and holds on there.
 export const leaning=(id,art)=>{
@@ -69,8 +78,8 @@ const TEAR=[[0.0,64.3],[4.6,60.4],[8.4,59.6],[12.5,58.8],[16.3,59.6],[19.4,56.1]
 const cut=(list,up)=>'polygon('+(up?[[0,0],...list,[100,0]]:[[0,100],...list,[100,100]]).map(([x,y])=>x+'% '+y+'%').join()+')';
 const lift=(d,dx=0)=>TEAR.map(([x,y],k)=>[x,y+d+(k%2?dx:-dx)]);
 export function meetingArt(id,boss,mate){
- return '<span class="bm-half up"><span class="bm-rim" style="clip-path:'+cut(lift(1.1,.5),true)+'"></span><span class="bm-room" style="clip-path:'+cut(TEAR,true)+'"></span><span class="bm-man">'+boss.art+'</span><span class="bm-name">'+boss.name+'</span></span>'+
-  '<span class="bm-half down"><span class="bm-rim" style="clip-path:'+cut(lift(-.1,.5),false)+'"></span><span class="bm-room" style="clip-path:'+cut(lift(1.1),false)+'"></span><span class="bm-man">'+mate.art+'</span><span class="bm-name">'+mate.name+'</span></span>'+
+ return '<span class="bm-half up"><span class="bm-rim" style="clip-path:'+cut(lift(1.1,.5),true)+'"></span><span class="bm-room" style="clip-path:'+cut(TEAR,true)+'"></span><span class="bm-man">'+stick(boss.art,{kind:'wood'})+'</span><span class="bm-name">'+boss.name+'</span></span>'+
+  '<span class="bm-half down"><span class="bm-rim" style="clip-path:'+cut(lift(-.1,.5),false)+'"></span><span class="bm-room" style="clip-path:'+cut(lift(1.1),false)+'"></span><span class="bm-man">'+stick(mate.art)+'</span><span class="bm-name">'+mate.name+'</span></span>'+
   '<span class="bm-stamp">against</span>';
 }
 // Comes back when it is over. A tap, a key or the clock ends it, whichever is first.

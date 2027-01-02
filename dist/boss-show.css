@@ -4,19 +4,23 @@
 #modal .bs-card>.dk-sheet{border:7px solid var(--who);border-top-width:13px;border-radius:12px;padding:24px 17px 13px;box-shadow:inset 0 0 0 2px #2a142233,0 5px 0 var(--whod),0 0 0 var(--ink-w) var(--ink-line),0 5px 0 var(--ink-w) var(--ink-line),0 16px 28px #0e071399}
 #modal .bs-card{--bs:min(272px,35svh);--hand:76px;--reach:calc(var(--bs)*.53)}
 /* Clipped below, or the card would count as too tall for the screen while he is still coming up. */
-#modal .bs-card>.dk-suspect{position:relative;overflow-y:clip;padding-top:16px;height:calc(var(--bs)*.93 + 16px);margin:-44px 0 -20px;pointer-events:none}
+#modal .bs-card>.dk-suspect{position:relative;overflow-y:clip;padding-top:16px;height:calc(var(--bs)*.93 + 16px);margin:-14px 0 -20px;pointer-events:none}
 .bs-lean{position:relative;width:var(--bs);height:var(--bs);margin:0 auto;transform-origin:50% 100%}
 #modal .dk-card.bs-card .bs-lean>.creature{width:100%;height:100%;margin:0}
 #modal .bs-lean>.boss-art>i{animation:none!important}
 .bs-lids{display:none;position:absolute;inset:-8%}.bs-lean>.boss-art.on+.bs-lids{display:block}
 .bs-lids>i{position:absolute;box-sizing:border-box;background:var(--lid);border-bottom:2.5px solid var(--lash,#1d1016);border-radius:12% 12% 48% 48%/6% 6% 80% 80%;transform:scaleY(0);transform-origin:50% 0}
-.bs-hand{position:absolute;z-index:2;top:calc(var(--hand)*-.47);width:var(--hand);height:calc(var(--hand)*.75);overflow:visible;filter:drop-shadow(0 4px 2px #2a142255);pointer-events:none}
+.bs-hand{position:absolute;z-index:2;top:calc(var(--hand)*-.47);width:var(--hand);height:calc(var(--hand)*.75);overflow:visible;filter:drop-shadow(0 4px 2px #2a142266);pointer-events:none}
 .bs-hand.l{left:calc(50% - var(--reach))}.bs-hand.r{right:calc(50% - var(--reach));scale:-1 1}
-.bs-ink{fill:none;stroke:var(--ink-line,#2a1422);stroke-width:5;stroke-linejoin:round}
+#modal .bs-hp{background:var(--who);box-shadow:0 4px 0 var(--whod),0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line);color:#fff;transform:rotate(3deg)}
+/* The card hangs on two strings, left and right of him. */
+#modal .bs-card>.dk-sheet{transform-origin:50% -60vh}
+.bs-card>.dk-sheet::before,.bs-card>.dk-sheet::after{content:"";position:absolute;bottom:calc(100% + 8px);left:9px;width:3px;height:100vh;border-radius:2px;background:repeating-linear-gradient(#e9d3a4 0 4px,#d7434c 4px 6px);box-shadow:0 0 0 1.2px #1d1220;pointer-events:none}
+.bs-card>.dk-sheet::after{left:auto;right:9px}
 #modal .bs-card .bs-side{display:none}
 @media(max-height:700px) and (max-aspect-ratio:1/1){
- #modal .bs-card{--bs:min(232px,33svh);--hand:58px}
- #modal .bs-card>.dk-suspect{margin:-38px 0 -14px}
+ #modal .bs-card{--bs:min(212px,30svh);--hand:56px}
+ #modal .bs-card>.dk-suspect{margin:-16px 0 -14px}
  #modal .bs-card>.dk-sheet{border-width:10px 5px 5px;padding:18px 13px 9px}
 }
 /* Sideways: the level sign is the edge he leans over. */
@@ -25,11 +29,12 @@
  #modal .bs-card:not(.rs-card)>.dk-suspect{grid-area:1/1/3/2;align-self:end;justify-self:center;width:var(--bs);margin:-16px 0 -22px;overflow:visible}
  #modal .bs-card:not(.rs-card)>.dk-tab{grid-area:3/1;width:100%;text-align:center;align-self:center}
  #modal .bs-card .bs-side{display:block;position:absolute;inset:auto 0 0;height:12px;z-index:3}
- #modal .bs-card>.dk-sheet>.bs-hand{display:none}
+ #modal .bs-card>.dk-sheet>.bs-hand,.bs-card>.dk-sheet::before,.bs-card>.dk-sheet::after{display:none}
  #modal .bs-card>.dk-sheet{border-width:5px;padding:8px 14px 6px}
 }
 @media(prefers-reduced-motion:no-preference){
  html:not(.still) body:not(.still) .bs-lean{animation:bs-rise .5s cubic-bezier(.2,1.25,.4,1) .12s backwards,bs-look 5.2s ease-in-out 1s 3}
+ html:not(.still) body:not(.still) .bs-card>.dk-sheet{animation:dk-rise .42s var(--settle) backwards,bs-sway .9s ease-in-out .34s}
  html:not(.still) body:not(.still) .bs-hand{animation:bs-grab .24s cubic-bezier(.2,1.6,.5,1) .1s backwards}
  html:not(.still) body:not(.still) .bs-hand.r{animation-delay:.2s}
  html:not(.still) body:not(.still) .bs-lids>i{animation:bs-blink 2.6s linear .9s 6}
@@ -37,6 +42,8 @@
 @media(min-aspect-ratio:1/1) and (max-height:520px){html:not(.still) body:not(.still) .bs-lean{animation:bs-look 5.2s ease-in-out 1s 3}}
 @keyframes bs-rise{from{transform:translateY(62%) scale(.9)}}
 @keyframes bs-look{0%,100%{transform:none}28%,44%{transform:translateY(-1.5%) rotate(-3deg) scale(1.03)}68%,84%{transform:translateY(1%) rotate(2.4deg) scale(1.02)}}
+/* He takes hold of it, and it gives. */
+@keyframes bs-sway{0%,100%{rotate:0deg}20%{rotate:.9deg}45%{rotate:-.6deg}70%{rotate:.3deg}}
 @keyframes bs-grab{from{transform:translateY(30px) scale(.8);opacity:0}}
 @keyframes bs-blink{0%,40%,47%,52%,59%,100%{transform:scaleY(0)}42%,45%,54%,57%{transform:scaleY(1)}}
 
@@ -47,9 +54,10 @@
 .up>.bm-room{background:radial-gradient(circle at 40% 24%,#fff8 0,#fff0 48%),var(--who)}
 .down>.bm-room{background:radial-gradient(circle at 60% 76%,#fff6 0,#fff0 46%),#0e8276}
 .bm-man{--man:min(84vw,43svh);position:absolute;width:var(--man);height:var(--man)}
-#app .bm-man>.creature{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none;margin:0!important;filter:none}
-#app .bm-man>.boss-art>i{animation:none!important}
-.up>.bm-man{left:1vw;top:4svh}.down>.bm-man{right:1vw;bottom:7svh}
+.bm-man{will-change:transform;--sg:var(--man);--sg-foot:46svh;display:block;transform-origin:50% 190%}
+/* One dark line round the white edge is enough at this size, and cheap enough for a slow phone. */
+.bm .sg-front{filter:drop-shadow(3px 0 0 #fffaf0) drop-shadow(-3px 0 0 #fffaf0) drop-shadow(0 3px 0 #fffaf0) drop-shadow(0 5px 3px #0e071380)}.bm .sg-back{display:none}
+.up>.bm-man{left:3vw;top:3svh}.down>.bm-man{right:1vw;bottom:7svh}
 .bm-name{position:absolute;z-index:2;padding:12px 30px 8px;background:#fff6e2;color:#2c1626;font:900 clamp(22px,7.4vw,34px)/1 var(--title-font);white-space:nowrap;box-shadow:0 5px 0 #cdb58a;clip-path:polygon(0 0,100% 0,calc(100% - 13px) 50%,100% 100%,0 100%,13px 50%)}
 .up>.bm-name{left:5vw;top:calc(3svh + min(84vw,43svh)*.8);transform:rotate(-5deg)}.down>.bm-name{right:5vw;bottom:5svh;transform:rotate(-5deg)}
 .bm-stamp{position:absolute;left:50%;top:48.6%;padding:.3em .55em .14em;border:.13em solid #c22634;border-radius:.24em;background:#fff6e2;box-shadow:0 0 0 4px #fff6e2,0 9px 16px #0e071399;color:#c22634;font:900 clamp(26px,9vmin,44px)/1 var(--title-font);letter-spacing:.03em;text-transform:uppercase;transform:translate(-50%,-50%) rotate(-9deg)}
@@ -59,13 +67,13 @@
 }
 @media(max-height:620px) and (max-aspect-ratio:1/1){.up>.bm-name{top:calc(3svh + min(84vw,43svh)*.66)}.bm-name{font-size:21px;padding:10px 24px 6px}.bm-stamp{top:51%;font-size:25px}}
 .bm:not(.still) .bm-half{animation:bm-up .2s cubic-bezier(.2,.9,.4,1) both}.bm:not(.still) .bm-half.down{animation-name:bm-down}
-.bm:not(.still) .bm-man{animation:bm-pop .3s .1s cubic-bezier(.2,1.5,.5,1) both}.bm:not(.still) .down>.bm-man{animation-delay:.17s}
+.bm:not(.still) .bm-man{animation:bm-pop .42s .08s ease-out both}.bm:not(.still) .down>.bm-man{animation-delay:.14s}
 .bm:not(.still) .bm-name{animation:bm-name .22s .22s cubic-bezier(.2,1.3,.5,1) both}.bm:not(.still) .down>.bm-name{animation-delay:.29s}
 .bm:not(.still) .bm-stamp{animation:bm-stamp .16s .27s cubic-bezier(.6,0,.95,.6) both}
 .bm.tear:not(.still) .bm-half{animation:bm-off .22s ease-in both;--way:-1}.bm.tear:not(.still) .bm-half.down{--way:1}
 .bm.tear:not(.still) .bm-stamp{animation:bm-gone .14s ease-in both}
 @keyframes bm-up{from{transform:translate(-30%,-70%)}}@keyframes bm-down{from{transform:translate(30%,70%)}}
-@keyframes bm-pop{from{transform:translateY(24%) scale(.5);opacity:0}}
+@keyframes bm-pop{0%{transform:translateY(125%) rotate(-7deg)}55%{transform:translateY(-5%) rotate(6deg)}78%{transform:translateY(1%) rotate(-2.5deg)}100%{transform:none}}
 @keyframes bm-name{from{transform:rotate(-5deg) scaleX(.1);opacity:0}}
 @keyframes bm-stamp{from{opacity:0;transform:translate(-50%,-50%) rotate(14deg) scale(3)}40%{opacity:1}}
 @keyframes bm-off{to{transform:translate(calc(var(--way)*22%),calc(var(--way)*85%)) rotate(calc(var(--way)*-5deg))}}
@@ -88,3 +96,5 @@
 }
 @keyframes bs-say{from{transform:translateY(-50%) scale(.4);opacity:0}}
 @keyframes bs-cross{0%{transform:scale(.2);opacity:0}18%{transform:scale(1.25) rotate(-8deg);opacity:1}36%,68%{transform:scale(1) rotate(8deg);opacity:1}52%{transform:rotate(-8deg)}100%{transform:translateY(-10px);opacity:0}}
+/* Very low screens: smaller paws that stay off the words of the sign. */
+@media(min-aspect-ratio:1/1) and (max-height:345px){#modal .bs-card:not(.rs-card){--hand:40px}#modal .bs-card .bs-side .bs-hand{top:calc(var(--hand)*-.62)}}

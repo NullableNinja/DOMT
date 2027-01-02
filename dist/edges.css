@@ -436,8 +436,18 @@ html[data-theme=light] #app .fg-chip{box-shadow:0 3px 0 #c9ac7d,0 0 0 var(--ink-
 .rx-ball{box-shadow:inset 0 -3px 4px #a3895c80}
 .bf-stamp{box-shadow:0 0 0 3px #fff6e2,0 7px 14px #0e071380}
 .bf-skip{box-shadow:none}
+.sg-stick{box-shadow:0 0 0 1.5px #1d1220}
+#modal .sg-say{box-shadow:0 3px 0 #cdb787,0 0 0 1.5px #1d1220,0 3px 0 1.5px #1d1220,0 0 0 calc(var(--ink-w) + 1.5px) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line)}
+.sg-line{box-shadow:0 0 0 1.2px #1d1220}
+.sg-hook{box-shadow:0 0 0 2.5px #e0c48d,0 0 0 4px #1d1220}
+.sg-hook::before{box-shadow:0 0 0 1.2px #1d1220}
+.sg-hook::after{box-shadow:0 0 0 1.3px #1d1220}
+.sg-stub .co-with{box-shadow:none}
+.sg-clip::before{box-shadow:0 0 0 1.2px #1d1220}
 #modal .bs-card>.dk-tab{box-shadow:0 4px 0 var(--whod),0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line),0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line)}
 #modal .bs-card>.dk-sheet{box-shadow:inset 0 0 0 2px #2a142233,0 5px 0 var(--whod),0 0 0 var(--ink-w) var(--ink-line),0 5px 0 var(--ink-w) var(--ink-line),0 0 0 var(--ink-w) var(--ink-line),0 5px 0 var(--ink-w) var(--ink-line),0 16px 28px #0e071399}
+#modal .bs-hp{box-shadow:0 4px 0 var(--whod),0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line),0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line)}
+.bs-card>.dk-sheet::before,.bs-card>.dk-sheet::after{box-shadow:0 0 0 1.2px #1d1220}
 .bm-name{box-shadow:0 5px 0 #cdb58a,0 0 0 var(--ink-w) var(--ink-line),0 5px 0 var(--ink-w) var(--ink-line)}
 .bm-stamp{box-shadow:0 0 0 4px #fff6e2,0 9px 16px #0e071399}
 .dk>.bs-say{box-shadow:0 0 0 2px #2a1422,0 4px 0 2px #2a142255,0 0 0 calc(var(--ink-w) + 2px) var(--ink-line),0 4px 0 calc(var(--ink-w) + 2px) var(--ink-line)}

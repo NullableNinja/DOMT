@@ -118,12 +118,12 @@ export function openingCard({s,level,fresh,goals,goalArt,tips=[],mate,room}){
   rest.map(x=>'<div class="dk-also"><span aria-hidden="true">'+x.art+'</span><p><b>'+x.name+'</b> '+x.text+'</p></div>').join('')+
   tips.map(t=>'<p class="dk-tip">'+t+'</p>').join('')+(goals.length?tally(s,goals,goalArt):'')+'</div><button class="dk-go" data-action="start-board">Play</button></div>';
 }
-// His health is on the bar above the board. The card has one thing to explain: the marks.
+// The card says what there is to beat and has one thing to explain: the marks.
 export const besides=goals=>goals.filter(g=>g.kind!=='boss');
 export function bossCard({s,level,boss,art,attack,goals,goalArt,tips=[],room}){
  return '<div class="dk-card boss bs-card" style="'+room+';'+trimOf(boss.sprite)+'"><span class="dk-tab">'+level+'</span><div class="dk-suspect">'+leaning(boss.sprite,art)+'</div><div class="dk-sheet">'+hands(boss.sprite)+
   '<h2>'+boss.name+'</h2>'+(boss.intro?'<p class="dk-quote">“'+boss.intro+'”</p>':'')+'<p class="dk-rule">'+attack+'</p>'+
-  tips.map(t=>'<p class="dk-tip">'+t+'</p>').join('')+tally(s,besides(goals),goalArt)+'</div><button class="dk-go" data-action="start-board">Face '+boss.name+'</button></div>';
+  tips.map(t=>'<p class="dk-tip">'+t+'</p>').join('')+tally(s,besides(goals),goalArt).replace('</span>','</span><span class="dk-tag bs-hp"><b>'+s.bossHP+'</b>HP</span>')+'</div><button class="dk-go" data-action="start-board">Face '+boss.name+'</button></div>';
 }
 
 /* ---- Endings ---- */
