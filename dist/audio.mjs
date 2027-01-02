@@ -1,7 +1,7 @@
 // The browser must resume Web Audio from a real user gesture, especially on phones.
 const fxFiles=['turn','tap','tear','snap','plink','pop','flutter','shuffle','stamp','celebrate'];
 const paths=Object.fromEntries([...fxFiles,'overtime','meadow','guardian','sky','ink','snow'].map(n=>[n,globalThis.DOMTFiles?.('audio/'+n+'.mp3')||new URL('./audio/'+n+'.mp3',import.meta.url)]));
-import {packCue,packOf,TRIM,VOICES} from './soundpacks.mjs';
+import {packCue,packOf,keyOf,TRIM,VOICES} from './soundpacks.mjs';
 import {RATE} from './synth.mjs';
 import {createBand,tuneOf} from './band.mjs';
 export function createAudio(settings,report){
@@ -84,16 +84,15 @@ export function createAudio(settings,report){
   });
  }
  function cue(kind,chain=1){
-  const own=packCue(packOf(current()),kind,chain);
+  const own=packCue(packOf(current()),kind,chain,musicOn()?keyOf(tuneOf(current()),theme):'open');
   if(own){for(const note of own)play(...note);return}
   switch(kind){
    case 'ui':play('tap',.28,1.05);break;
    case 'turn':play('turn',.52,1.14);break;
    case 'swap':play('snap',.37,1.35);break;
    case 'invalid':play('shuffle',.54,.79);break;
-   case 'match':play('plink',.46,Math.min(1.8,.88+Math.min(7,chain)*.09));play('tap',.26,1.2);break;
    case 'break':play('tear',.55,1.38);break;
-   case 'goal':play('stamp',.57,1.55);play('plink',.55,1.45,.16);break;
+   case 'goal':play('stamp',.57,1.55);play('plink',.55,1.498,.16);break;
    case 'wind':case 'portal':play('flutter',.7,.84);break;
    case 'unfold':play('turn',.68,.82);break;
    case 'warning':play('stamp',.83,.75);break;
