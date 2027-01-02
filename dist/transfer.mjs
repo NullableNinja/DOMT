@@ -22,7 +22,7 @@ import {isFile} from './today-file.mjs';
 import {COMP,BOSSES,EQUIPMENT} from './office.mjs';
 import {skillOf} from './crew.mjs';
 import {SHIFTS,countFor} from './shifts.mjs';
-import {isMarked,ruleStart,isLate,validMarks} from './rulebook.mjs';
+import {isMarked,ruleStart,isLate,validMarks,mendMarks} from './rulebook.mjs';
 import {need} from './volumes.mjs';
 import {standsAt} from './opening-bonus.mjs';
 import {recoverPayday,COIN_CAP} from './payday.mjs';
@@ -257,6 +257,11 @@ function validate(s){
  if(s.journey)assert(s.journey.level<=s.highest);
  return init(s);
 }
+// Two lost letters on one space, from before they kept apart.
+function tidy(s){
+ for(const k of modes){const b=s?.[k];if(isObject(b)&&isObject(b.concept))mendMarks(b)}
+ return s;
+}
 export function encodeSave(save){
  const file=JSON.parse(JSON.stringify(save));
  // Practice is a disposable sandbox. Campaign, dailies and all shifts continue.
@@ -278,6 +283,7 @@ export function encodeSave(save){
   // `spare` only tells a result on screen what its leftover moves were worth. No version accepts it in a file.
   delete b.events;delete b.changedHazards;delete b.spare;
  }
+ tidy(file);
  const raw=JSON.stringify(file);
  assert(raw.length<=MAX);validate(file);return raw;
 }
@@ -295,6 +301,6 @@ export async function readSave(file){
   const s=JSON.parse(raw);
   // Its boards can only be checked with the rules of their own volumes.
   await need(Math.max(1,...[s?.highest,...modes.map(m=>s?.[m]&&standsAt(s[m]))].filter(Number.isSafeInteger))).catch(e=>{away=true;throw e});
-  return validate(s);
+  return validate(tidy(s));
  }catch{throw Object.assign(new Error(away?'This save needs levels that are not on this device yet. Connect to the internet and try again.':'Choose an intact DOMT backup under 4 MB.'),{away})}
 }

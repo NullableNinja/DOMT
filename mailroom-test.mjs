@@ -212,7 +212,34 @@ const bad=async(level,change)=>{
 for(const change of [c=>c.spots[0]=81,c=>c.ends[0]=c.ends[1],c=>c.extra=1,c=>c.more=2,c=>c.from=[0,0,0],(c,b)=>b.goals[0].done=1,c=>c.id='constructor',c=>c.spots[0]='30'])await bad(2001,change);
 for(const change of [c=>c.fees[0]=0,c=>c.paid[0]=true,c=>c.hit=[7],c=>c.count=-1,c=>delete c.fees])await bad(2251,change);
 for(const change of [c=>c.at=99,c=>c.step=0,c=>c.spots[1]=0,c=>c.ring='yes'])await bad(2501,change);
-for(const change of [c=>c.home[0]=true,c=>c.spots[1]=c.spots[0],c=>c.up=[0]])await bad(2751,change);
+for(const change of [c=>c.home[0]=true,c=>c.up=[0]])await bad(2751,change);
+
+/* Two lost letters on one space. Version 2.9.2 could leave them so after a cascade, and then refused the save. */
+{
+ const {moves,stored}=JSON.parse(readFileSync(new URL('./mail-doubled.json',import.meta.url))),apart=b=>{const x=b.concept.spots.filter((_,k)=>!b.concept.home[k]);return new Set(x).size===x.length};
+ assert.ok(moves.length>3);
+ for(const {level,a,b,before} of moves){
+  const r=play(before,a,b).state;
+  assert.ok(apart(r)&&validMail(r),'Two letters share a space on '+level);
+ }
+ // The very save it refused. Reading it, or making a copy, moves one letter and nothing else.
+ assert.ok(!apart(stored.journey)&&!validMail(stored.journey));
+ const file={seen:{},certified:{},finds:{},records:{},...structuredClone(stored)};delete file.journey.events;delete file.journey.changedHazards;
+ for(const read of [await readSave(new Blob([JSON.stringify(file)])),await roundtrip(stored)]){
+  const was=stored.journey,now=read.journey;
+  assert.ok(apart(now)&&validMail(now));
+  assert.equal(now.concept.spots.filter((i,k)=>i!==was.concept.spots[k]).length,1);
+  for(const k of ['tiles','mask','obstacles','goals','moves','rng','score'])assert.deepEqual(now[k],was[k]);
+  for(const k of ['from','home','more'])assert.deepEqual(now.concept[k],was.concept[k]);
+  for(const k of ['coins','boosts','streak','stars','highest'])assert.deepEqual(read[k],stored[k]);
+ }
+ // On the device it opens as it is, and the next move takes the two apart.
+ for(const m of legalMoves(stored.journey).filter(m=>m.a!==m.b)){const n=move(stored.journey,m.a,m.b,{record:false}).state;assert.ok(validMail(n))}
+ // A file that only looks like one is still refused, and never holds the game up.
+ for(const change of [b=>b.n=0,b=>b.n=-9,b=>b.concept.spots=[1e9,1e9],b=>b.concept.home='no',b=>b.mask='x',b=>b.concept.spots=null]){
+  const copy=structuredClone(file);change(copy.journey);await assert.rejects(readSave(new Blob([JSON.stringify(copy)])));
+ }
+}
 
 /* Someone already past 2,000 has a generated board open. It must load unchanged. */
 for(const level of [2001,2010,2251,2501,2751,2999,3000]){
