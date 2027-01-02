@@ -1,6 +1,7 @@
 // Draws the cup of cocoa and runs its clock. The rules and the save are in cocoa.mjs.
 // The cup itself is the clock: it empties as it cools. Minutes only, never seconds.
 import {gem} from './art.mjs';
+import {outlined} from './outline.mjs';
 import {FULL,MINUTES,cups,isWarm,minutesLeft,drink,serve,cool,cooling,tellEnd} from './cocoa.mjs';
 import {onBoard} from './bring.mjs';
 import {powerAt,UPGRADE} from './ladder.mjs';
@@ -12,13 +13,13 @@ const p=(fill,d)=>'<path fill="'+fill+'" d="'+d+'"/>';
 export function cupArt(full=1,warm=full>0){
  const top=27,low=66,y=low-(low-top-5)*Math.max(0,Math.min(1,full)),x=v=>7*(v-top)/(low-top),l=(13+x(y)).toFixed(1),r=(47-x(y)).toFixed(1);
  return '<svg class="co-art'+(warm?' warm':'')+'" viewBox="0 0 64 76" aria-hidden="true" focusable="false">'+
-  (warm?'<g class="co-steam" fill="none" stroke="#fff8ea" stroke-width="4" stroke-linecap="round"><path d="M22 18q-5-5 0-9t0-8"/><path d="M37 18q-5-5 0-9t0-8"/></g>':'')+
+  (warm?'<g class="co-steam" fill="none" stroke="#fff8ea" stroke-width="4" stroke-linecap="round"><path d="M22 18q-5-5 0-9t0-8"/><path d="M37 18q-5-5 0-9t0-8"/></g>':'')+outlined(
   '<path d="M47 33h6q9 1 7 12-2 10-14 11" fill="none" stroke="#7a1f24" stroke-width="7" stroke-linecap="round"/><path d="M47 32h6q8 1 6 11-2 9-13 10" fill="none" stroke="#d1343b" stroke-width="5" stroke-linecap="round"/>'+
   p('#7a1f24','M7 25h46l-7 47a4 4 0 0 1-4 3H18a4 4 0 0 1-4-3z')+p('#d1343b','M7 22h46l-7 47a4 4 0 0 1-4 3H18a4 4 0 0 1-4-3z')+
   p('#fff2d4','M12 27h36l-6 39H18z')+
   (full>0?p('#6b3a22','M'+l+' '+y.toFixed(1)+'H'+r+'L41.600 66H18.400z')+p('#8d5231','M'+l+' '+y.toFixed(1)+'H'+r+'l-.9 5H'+(+l+.9).toFixed(1)+'z')+
    '<g transform="translate(0 '+(y-4).toFixed(1)+')">'+p('#cdb787','M21 1l8-1 1 7-8 1z')+p('#fffaf0','M21 0l8-1 1 6-8 1z')+p('#fffaf0','M33 1l7 1-1 6-7-1z')+'</g>':'')+
-  p('#ff8178','M5 19h50v6H5z')+p('#fff8ea','M15 30h4l2 28h-3z').replace('/>',' opacity=".55"/>')+'</svg>';
+  p('#ff8178','M5 19h50v6H5z')+p('#fff8ea','M15 30h4l2 28h-3z').replace('/>',' opacity=".55"/>'),2)+'</svg>';
 }
 const some=n=>n===1?'1 minute':n+' minutes',levels=n=>n===1?'1 level':n+' levels';
 // On a streak the Rocket is upgraded instead.
