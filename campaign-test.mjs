@@ -105,8 +105,9 @@ if(to-from+1<CAMPAIGN_LENGTH){
  process.exit();
 }
 assert.equal(shapes.size,SHAPES.length);
-// The boards that teach a rule after SETTLED come with it, and a few spare scenes wait. The same rule as in curve-test.mjs.
-const waiting=new Set(introductions.filter(([n])=>n>SETTLED).map(([,rule])=>'only-'+rule)),idle=RECIPES.map(r=>r.id).filter(id=>!recipes.has(id)&&!waiting.has(id));
+// The boards that teach a rule after SETTLED come with it, and a few spare scenes wait. The rescue is only played on bonus
+// stages. The same rule as in curve-test.mjs.
+const waiting=new Set(introductions.filter(([n])=>n>SETTLED).map(([,rule])=>'only-'+rule)),idle=RECIPES.map(r=>r.id).filter(id=>id!=='rescue'&&!recipes.has(id)&&!waiting.has(id));
 assert.ok(idle.every(id=>id.startsWith('s-'))&&idle.length<=3,'Every assignment has a case: '+idle);
 assert.deepEqual([...hazards].sort(),Object.keys(OBSTACLES).filter(k=>k!=="printer").sort());
 assert.equal(goals.size,7);

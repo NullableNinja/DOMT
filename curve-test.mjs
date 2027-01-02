@@ -124,7 +124,8 @@ assert(!('tactic' in (await edited(packed,s=>{delete s.journey.tactic})).journey
 assert.equal(CLASSIC.length,1000);
 assert.equal(makeLevel(42,3).recipe,CLASSIC[41].recipe);
 const recipes=new Set(CAMPAIGN.map(p=>p.recipe));
-const idle=RECIPES.filter(r=>r.id!=='benefits'&&!recipes.has(r.id)).map(r=>r.id);
+// The rescue is only played on bonus stages.
+const idle=RECIPES.filter(r=>!['benefits','rescue'].includes(r.id)&&!recipes.has(r.id)).map(r=>r.id);
 // The boards that teach a rule after SETTLED come with it, and a few spare scenes are kept for then.
 const waiting=new Set(introductions.filter(([n])=>n>SETTLED).map(([,rule])=>'only-'+rule));
 assert(idle.every(id=>waiting.has(id)||id.startsWith('s-'))&&idle.filter(id=>!waiting.has(id)).length<=3,'Every assignment has a case: '+idle);

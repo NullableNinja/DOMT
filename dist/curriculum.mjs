@@ -529,6 +529,8 @@ export function drawCurriculum({shapes,recipes,layouts,classic,budgets,boards=[]
   if(sheet.set)sheet.amount=setList(sheet.set).length;
   chapter.shapes.add(sheet.shape);lastShape[sheet.shape]=level;
   done.add([sheet.recipe,sheet.shape,sheet.extra].join('/'));
+  // The mail's second round of the day has a name of its own.
+  if(sheet.recipe==='mailroom'&&unit===7)sheet.recipe='secondpost';
   pages.push(sheet);
  }
  return pages;
