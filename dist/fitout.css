@@ -139,12 +139,20 @@
  #app .ft-picks button{min-height:46px;gap:5px;padding:2px 6px}.ft-picks .ft-art{width:38px;height:38px}
  .tb-hq:not(.small) .ft-picks+.ft-say,.ft-say:has(+.ft-say){display:none}
 }
-@media(orientation:landscape) and (max-height:600px){
- #app .tb-hq,#app .tb-hq.small{max-width:900px;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:8px 14px;align-content:start;align-items:start}
+@media(orientation:landscape) and (max-height:520px){
+ #app .tb-hq,#app .tb-hq.small{max-width:900px;margin-inline:auto;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:8px 14px;align-content:start;align-items:start}
  #app .tb-hq>.sh-tabs{position:absolute;left:14px;top:calc(12px + env(safe-area-inset-top));width:min(50% - 24px,360px)}
  .tb-hq>.ft-frame{grid-column:1;grid-row:1/span 2}.tb-hq>.ft-bar,.tb-hq>.ft-card{grid-column:2}
  #app .tb-hq .ft-stage{aspect-ratio:1.66}.tb-hq .ft-card{gap:6px;padding:6px 8px 9px}#app .tb-hq .ft-card .tb-go{min-height:46px;font-size:19px}
  #app .ft-spots button{min-height:54px;padding:2px 0 3px;gap:2px}.ft-spots span{width:38px;height:36px}.ft-spots .ft-art{width:34px;height:34px}
  #app .ft-picks button{min-height:48px;padding-block:2px}.ft-picks .ft-art{width:38px;height:38px}
  .tb-hq:not(.small) .ft-picks+.ft-say{font-size:14px;letter-spacing:-.01em}
+}
+/* Wide and high enough: the room on the left, everything about it on the right, and no scrolling.
+   The room grows with the height that is left between the top row and the tab bar. */
+@media(min-width:760px) and (min-height:520.1px),(orientation:landscape) and (min-width:640px) and (min-height:520.1px){
+ #app .tb-hq,#app .tb-hq.small{--room:clamp(240px,100svh - 254px,560px);grid-template-columns:minmax(0,calc(var(--room)*1.28 + 12px)) minmax(320px,min(440px,46vw));grid-template-rows:auto auto 1fr;gap:10px 20px;justify-content:center;align-content:start;align-items:start}
+ #app .tb-hq>*{width:100%}
+ #app .tb-hq>.sh-tabs{grid-area:1/1/2/3;justify-self:center;width:360px}
+ .tb-hq>.ft-frame{grid-area:2/1/4/2}.tb-hq>.ft-bar{grid-area:2/2/3/3}.tb-hq>.ft-card{grid-area:3/2/4/3}
 }
