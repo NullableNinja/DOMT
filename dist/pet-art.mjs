@@ -2,7 +2,7 @@
 // kept as a picture. Hats and scarves are small drawings laid on top, so they fit every pet.
 // To add or replace a pet's drawing, see tools/build-pet-art.mjs.
 import {SHEETS} from './pet-sheets.mjs';
-import {recolour} from './recolour.mjs';
+import {recolour,PAPERS} from './recolour.mjs';
 export const PET_POSES=['idle','ready','trick','startled','glad','asleep'];
 const src=(id,part='')=>{const f='pet-'+id+part+'.webp';return globalThis.window?.DOMTFiles?.(f)||f+'?v='+SHEETS[id].v};
 const keyOf=(id,look)=>id+'-'+look[0]+'-'+look[1];
@@ -69,8 +69,8 @@ const place=(id,charm,pose)=>{
 export const charmIcon=i=>'<svg class="pet-trinket" viewBox="'+(CHARMS[i-1].view||(CHARMS[i-1].on==='head'?'-48 -74 96 96':'-48 -36 96 96'))+'" aria-hidden="true">'+CHARMS[i-1].art+'</svg>';
 // look: [paper, pattern, charm or 0, name tag]
 export function petFigure(id,look,{pose='idle',name='',extra='',still=false}={}){
- const full=keyOf(id,look),one=still&&!ready.has(full),key=one?full+'-one':full,url=prepare(id,look,key,one),charm=look[2];
- return '<span class="creature pet '+(url?'on ':'')+(one&&!(url&&!url.startsWith('blob:'))?'one ':'')+extra+'" data-pet="'+id+'" data-key="'+key+'" data-pose="'+pose+'" role="img" aria-label="'+name+'"><i'+(url?' style="background-image:url(&quot;'+url+'&quot;)"':'')+'>'+
+ const cut=pose==='idle'&&SHEETS[id].cut,full=keyOf(id,look),one=still&&!ready.has(full),key=one?full+'-one':full,url=prepare(id,look,key,one),charm=look[2];
+ return '<span class="creature pet '+(url?'on ':'')+(one&&!(url&&!url.startsWith('blob:'))?'one ':'')+extra+'" data-pet="'+id+'" data-key="'+key+'" data-pose="'+pose+'"'+(!url&&cut?' style="--cut:url('+cut+');--ink:'+PAPERS[look[0]].main+'"':'')+' role="img" aria-label="'+name+'"><i'+(url?' style="background-image:url(&quot;'+url+'&quot;)"':'')+'>'+
   (charm?'<svg class="pet-charm" data-charm="'+charm+'" viewBox="-50 -50 100 100" style="'+place(id,charm,pose)+'" aria-hidden="true">'+CHARMS[charm-1].art+'</svg>':'')+'</i></span>';
 }
 export function setPose(el,pose){

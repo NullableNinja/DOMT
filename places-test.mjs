@@ -65,7 +65,7 @@ for(const [k,html] of [...Object.entries(now).filter(([k])=>k!=='Settings'),...O
 for(const k of ['collection','mail','prints','medals','pictures','story'])assert.match(deep[k],/sh-back" data-action="things"/,k);
 // Retired modes have no door anywhere, and their old buttons and links lead to Events.
 for(const [k,html] of [...Object.entries(now),...Object.entries(deep)])assert.doesNotMatch(html,/data-action="(rivals|rival|quick-race|shifts?|new-shift|game|week-\w+)"|data-view="(employee|revenge)"|[Cc]ontest|[Mm]ini game|[Ee]rrand|[Ss]hifts tab|prize race/,k);
-assert.equal(index.match(/data-tab="/g).length,4);assert.match(app,/case '#race':case '#rivals':navigate\('events'\)/);
+assert.equal(index.match(/data-tab="/g).length,5);assert.match(index,/data-tab="pets" hidden>/);assert.match(app,/case '#race':case '#rivals':navigate\('events'\)/);
 // Each page lights one tab.
 assert.match(index,/data-action="events" data-tab="daily">.*?<span>Events<\/span>/);assert.match(index,/data-tab="map">.*?<span>Map<\/span>/);
 for(const [page,view,tab] of [['play','','map'],['things','','hq'],['set','','hq'],['mail','','hq'],['benefits','wardrobe','hq'],['benefits','gold','hq'],['benefits','expeditions','companions'],['benefits','shredder','hq'],['benefits','assist',''],['train','','']])assert.equal(tabOf(page,view),tab,page+view);

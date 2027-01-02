@@ -53,8 +53,8 @@ export const SKILLS={
 // These need no aim. The first tap on the board sends them off.
 export const aimless=kind=>['mend','planes','pause'].includes(kind);
 // What pressing and holding the coworker says, with the rule that holds for this very board.
-export function skillTold(b,who=''){
- const k=skillOf(b),start=(who||(COMP[b.partner]||COMP[0]).name)+'’s skill. '+k.text+' ';
+export function skillTold(b){
+ const k=skillOf(b),start=(COMP[b.partner]||COMP[0]).name+'’s skill. '+k.text+' ';
  return {name:k.name,text:start+(spent(b)?'Used. It works again on the next level.':!k.once?'Free. Clear '+k.cost+' pieces to fill the bar again.':
   (ready(b)?'Ready. ':'Clear '+k.cost+' pieces to fill the bar. ')+'Takes 1 move, once per level.')};
 }

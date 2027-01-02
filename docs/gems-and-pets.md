@@ -1,11 +1,11 @@
 # Gems and pets · 1 January 2027
 
-The design behind Tommy's decisions: gems that can buy things but are never needed, pets in four ranks, safe for children, no ads, and **nothing sold until the apps**. [The money plan](money-plan.md) has the wider picture. Not legal advice. **Estimate** means the number is ours.
+The design behind Tommy's decisions: gems that can buy things but are never needed, pets at four prices, safe for children, no ads, and **nothing sold until the apps**. [The money plan](money-plan.md) has the wider picture. Not legal advice. **Estimate** means the number is ours.
 
 ## The short version
 
 - **Folded gems**, "gems" for short: blue foil diamonds. Earned by playing, and in the apps also bought by a grown-up.
-- **Pets do a coworker's job with a new face.** Rank means more personality and story, never more power.
+- **Staff help you, pets keep you company.** A dearer pet has more to say and a longer story, never more power.
 - **Each player's pet looks different**, and you see exactly yours before you get it. A surprise *after* paying would count as a paid random item and could make DOMT a 16+ game.
 - **Someone who never pays** can collect every pet.
 - **Earning can start now.** Almost every gem can be worked out from records already in the save.
@@ -91,18 +91,23 @@ Ten coins count as one gem when setting a price.
 
 ## 2. Pets
 
-### One system, not two
+### Staff help you, pets keep you company
 
-Today one coworker is on duty. They may bring extra moves, a starting charge or coins, plus a skill that fills as pieces clear.
+The two are kept apart, so there is nothing to explain.
 
-**A pet stands in for a coworker you have hired.** You choose the face and the job separately: "Greg, trained by Pearl". Moves, charge, coins and skill are exactly Pearl's. No new balance, no second slot, no reason to feel a pet is required. Pets live under Staff. Coworkers already have numbered ranks, so say "Rare pet", never "rank 2".
+| | Staff | Pets |
+| --- | --- | --- |
+| How you get one | Beat a boss to hire | Adopt, with gems or a deed |
+| What they have | A job, a skill and a rank | A name, looks and habits |
+| On a level | The seat beside the skill bar | The strip between the board and the score. Tack walks around the frame |
+| Where they live | The Staff tab | The Pets tab: a room with everyone in it |
+| Change a level? | Yes | Never |
 
-| Rank | Animation | Personality | Story |
-| --- | --- | --- | --- |
-| **Rare** | 6 poses | 12 lines | One page |
-| **Legendary** | 6 poses, 6 faces, a big skill entrance | 24 lines | Three pages |
-| **Mythic** | All that, and it reacts around the board | 36 lines | Five pages |
-| **Absurd** | All that, and it misbehaves in the menus | 48 lines | A story that interrupts other stories |
+One pet comes along at a time. It reacts to a chain, a mixed pair, a boss, the last three moves and the ending, and says something when tapped. It also follows Pip on the map and stands on the picture of the win sheet.
+
+**Friendship** is the only thing that grows: levels won together. New friend, Good friend at 10, Close friend at 40, Best friend at 100. Every ten wins also open a charm. It never gives anything a level can feel.
+
+Words we do not use for pets: rank, duty, job, skill, trained.
 
 ### The first twelve
 
@@ -113,7 +118,7 @@ Each has a **habit** that changes nothing about the board. Names were checked ag
 | **Crumple** · Rare | Hedgehog of rejected drafts. Relentlessly hopeful | Smooths out an old joke after a win | 200 | Clear 5,000 pieces |
 | **Tack** · Rare | Gecko of sticky notes. Very attached | Walks around the edge of the board | 200 | Make 400 powers |
 | **Inkling** · Rare | Baby octopus of spilled ink. Helps, sadly | Leaves a tiny print on the win slip | 200 | Finish 10 courier trips |
-| **Snippet** · Rare | Duckling of paper offcuts. Thinks Pip is its mother | Follows Pip on the map | 200 | Finish 4 weekly stories |
+| **Snippet** · Rare | Duckling of paper offcuts. Thinks Pip is its mother | Waddles after every move you make | 200 | Finish 4 weekly stories |
 | **Quire** · Legendary | Stag of writing paper, antlers full of bookmarks. Solemn | Recalls a page you have read | 400 | Beat 25 bosses |
 | **Glimmer** · Legendary | Anglerfish with a desk lamp. Afraid of the dark | Gives the page a warm evening glow | 400 | Get all 3 stars on 250 levels |
 | **Tome** · Legendary | Tortoise with a book for a shell. Dozes mid-sentence | Shows where your story stopped | 400 | Mix 150 pairs of powers |
@@ -123,7 +128,7 @@ Each has a **habit** that changes nothing about the board. Names were checked ag
 | **Greg** · Absurd | Kraken living in one coffee mug. Just here for the break room | A tentacle stamps the win slip | 900 | Earn 1,500 stars |
 | **The Nine-Thirty** · Absurd | One meeting with three heads: agenda, snacks, on mute | The heads vote on your win. Always two to one | 900 | Own any 10 other pets |
 
-Show all 12 from the start. You always choose which one. No eggs, draws, duplicates or "only today". Built so far: **Crumple, Snippet, Tack, Inkling and Greg**. Vellum waits on the folding table until there is a drawing.
+Show all 12 from the start. You always choose which one. No eggs, draws, duplicates or "only today". Built so far: **Crumple, Snippet, Tack, Inkling and Greg**. The other seven are drawn and coloured, and get their words next.
 
 ## 3. A different one for every friend
 

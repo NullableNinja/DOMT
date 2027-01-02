@@ -38,7 +38,7 @@ const CARDS={
  mail:{text:'Strange letters arrive after closing. Read them at HQ, under My things.',art:()=>'<span class="in-mail">'+mailArt(1)+'</span>',label:'Waiting for you',kept:s=>count(availableSecrets(s).filter(i=>!s.extras.read[i]).length,'letter')},
  card:{text:'Your first win each day stamps your card, and every stamp pays. Missing a day costs nothing.',art:()=>clockArt()},
  goals:{text:'Three small goals a day, met by playing your usual levels. Each one pays on the spot.',art:()=>icon(7)},
- pets:{text:'A pet can now do a coworker’s job on the Staff tab, and folded gems from your wins bring one home.',art:s=>introArt(s),label:'Folded gems so far',kept:s=>gems(s).toLocaleString('en-US')}
+ pets:{text:'Staff help you, pets keep you company. Adopt one on the new Pets tab, with gems from your wins.',art:s=>introArt(s),label:'Folded gems so far',kept:s=>gems(s).toLocaleString('en-US')}
 };
 const hired=s=>Object.keys(s.companions).map(Number).filter(i=>i);
 export const keptFor=(s,id)=>CARDS[id].kept?.(s)||'';
