@@ -1,0 +1,65 @@
+/* A small phone on its side. Its board used to take what two wide columns left over, about 20 pixels a space.
+   Here the board has the full height and everything else stands in narrow columns beside it: goals and score on
+   the left, the coworker and the hint, then the tools, on the right. Tools and hint are pictures; their names are
+   still there for a reader, and a long press still says what each one does. Upright nothing of this applies. */
+@media(min-aspect-ratio:1/1) and (max-height:520px) and (max-width:735px){
+ .dk,.large .dk{--w:min(100svh - 8px,100vw - 252px);--side:46px;grid-template-columns:minmax(0,1fr) var(--w) calc(var(--side)*2 + 6px);grid-template-rows:auto auto minmax(0,1fr) auto;column-gap:6px;row-gap:6px;justify-content:stretch;padding:4px max(4px,env(safe-area-inset-right)) 4px max(4px,env(safe-area-inset-left))}
+ .dk>.dk-field{grid-area:1/2/5/3}
+ /* However much the left column has to say, the board stays where it is. */
+ .dk,.large .dk{height:100svh;min-height:0}
+ .large #app .dk .dk-hud:has(.boss-hud) .moves{height:34px;margin-bottom:8px;flex-direction:row-reverse}.large #app .dk .dk-hud:has(.boss-hud) .moves b{font-size:26px}.large #app .dk .dk-hud .targets .boss-caption{font-size:14px}.large #app .dk .dk-line .board-info{font-size:14px}
+ /* Left: where am I, what is to do, how is it going. */
+ #app .dk .dk-top{flex-wrap:wrap;justify-content:space-between;gap:6px 2px}#app .dk .dk-top .dk-home{margin:0}.dk .dk-round{width:42px;height:42px}#app .dk .dk-top .sc-ball{width:42px;height:42px;min-height:42px}
+ #app .dk .dk-tab{padding:6px 6px 3px;font-size:16px;line-height:1.05}#app .dk .dk-tab small{font-size:12px;line-height:1}
+ #app .dk .dk-hud{padding:6px 7px;min-width:0}
+ #app .dk .dk-hud .moves{height:46px;margin:0 0 7px;display:flex;align-items:center;justify-content:center;gap:6px;padding-top:3px}#app .dk .dk-hud .moves b{font-size:30px;line-height:1}#app .dk .dk-hud .moves span{font-size:14px}
+ #app .dk .dk-hud:has(.count-3){padding-block:4px 2px}#app .dk .dk-hud:has(.count-3) .moves{height:32px;margin-bottom:6px;flex-direction:row-reverse;padding-top:2px}.large #app .dk .dk-hud:has(.count-3) .moves{height:34px;margin-bottom:8px}.large #app .dk .dk-hud:has(.count-3) .moves b{font-size:26px}#app .dk .dk-hud:has(.count-3) .moves b{font-size:25px}.dk .dk-hud .count-3 .goal b{line-height:1}.dk .dk-hud .goals,.dk .dk-hud .goals.count-3{gap:3px;padding:2px 0}.dk .dk-hud .goal .goalicon,.dk .dk-hud .count-3 .goal .goalicon{width:30px;height:30px}.dk .dk-hud .goal{gap:6px}
+ #app .dk .dk-hud .boss-hud{gap:5px;padding-top:5px}#app .dk .dk-hud .boss-hud .creature{width:38px;height:38px}#app .dk .dk-hud .boss-title{font-size:15px}#app .dk .dk-hud .hpbar>span{font-size:11px;letter-spacing:-.03em}.large #app .dk .dk-hud .hpbar>span{font-size:12.5px;letter-spacing:-.03em}#app .dk .dk-hud .targets .boss-caption{font-size:12px;line-height:1.15}
+ #app .dk .dk-meta{grid-area:3/1;min-height:0;min-width:0}
+ .dk>.dk-tray{display:contents}
+ .dk .dk-line{grid-area:4/1;row-gap:0;position:relative;z-index:1;min-width:0;align-self:end;padding:3px 5px 2px;gap:0 9px;font-size:12px;line-height:1.15}.dk .dk-line b,.dk .dk-line .dk-score b{font-size:16px}.dk .dk-line .cw-count .cw-item,.dk .dk-line .pay-coin{width:18px;height:18px}
+ #app .dk .dk-line>.dk-score,#app .dk .dk-line:has(.cw-count:not([hidden]))>.dk-score{flex:0 1 auto;width:auto}#app .dk .dk-line>#boardstatus{line-height:1.1}.large #app .dk .dk-line{font-size:13px}#app .dk .dk-line .dk-score>span{display:inline;font-size:11px}
+ /* A word on what to do takes the place of the score: there is room for one of them. */
+ .dk .dk-line>#boardstatus:not(:empty)~.dk-score{display:none}
+ #app .dk .dk-hud .goal .goalicon:has(>.kinds){width:30px;height:30px}#app .dk .dk-hud .kinds.kinds{--k:14px;--in:2;gap:1px;grid-template-columns:repeat(2,var(--k))}#app .dk .dk-hud .kinds:is(.k5,.k6){--k:9px;--in:3;grid-template-columns:repeat(3,var(--k))}
+ /* Right: the coworker's column, then the tools. */
+ .dk .dk-kit,.dk .dk-kit:has(.with-more){grid-area:1/3/5/4;position:relative;z-index:1;display:grid;grid-template-columns:var(--side) var(--side);gap:6px;min-width:0;align-items:center}
+ .dk .dk-crew,.dk .dk-crew.with-more{display:flex;flex-direction:column;align-items:stretch;gap:8px;min-width:0}
+ .dk .dk-crew:only-child{grid-column:1/3}.dk .dk-crew:only-child>.dk-mate-note{gap:3px;padding:5px 3px}.dk .dk-crew:only-child>.dk-mate-note .creature{width:32px;height:32px}.dk .dk-crew:only-child>.dk-mate-note>span:last-child{font-size:13px;line-height:1.15}
+ .dk .dk-tools,.dk .dk-kit:has(.with-more) .dk-tools{display:flex;flex-direction:column;justify-content:center;gap:7px;height:100%;min-width:0}
+ .dk .dk-tools .dk-tool,.dk .dk-kit:has(.with-more) .dk-tool{flex:0 1 54px;width:100%;min-width:0;min-height:44px;padding:0;place-content:center}.dk .dk-tool .folio-icon{font-size:30px}.dk .dk-tool svg{width:30px;height:30px}
+ .dk .dk-tool>:not(svg,.folio-icon,.fo-icon,.dk-num,.gem),.dk .dk-crew:not(:only-child) .dk-mate b,.dk .dk-crew:not(:only-child) .sk-done,.dk .dk-crew:not(:only-child)>.dk-mate-note>span:last-child{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .dk .dk-tool .dk-num{top:-3px;right:-3px;min-width:19px;height:19px;padding:0 4px;font-size:13px;line-height:19px}
+ /* The coworker keeps one size, ready or not: only the color and the full bar change. */
+ .dk .dk-crew:not(:only-child)>.dk-mate,.dk .dk-crew.with-more>.dk-mate{flex:none;display:flex;flex-direction:column;justify-content:center;gap:3px;width:100%;height:72px;min-height:0;padding:4px 3px}.dk .dk-crew>.dk-mate>span:last-child{flex:none;width:100%}.dk .dk-crew:not(:only-child)>.dk-mate .dk-gauge{display:block;height:10px;margin:0;padding:2px}.dk .dk-crew:not(:only-child)>.dk-mate .dk-gauge i{height:6px}
+ .dk .dk-crew>:is(.dk-mate,.dk-mate-note) :is(.creature,.sb-pip){width:40px;height:40px;margin:0}
+ .dk .dk-crew:not(:only-child)>.dk-mate-note{min-height:46px;justify-content:center;padding:3px}
+ .dk .dk-crew>.dk-hint,.dk .dk-crew.with-more>:is(.dk-hint,.dk-more),.large .dk .dk-crew>.dk-hint{width:100%;min-width:0;min-height:46px;padding:0;font-size:15px}.dk .dk-crew>.dk-more small{font-size:12px}
+ .dk .with-more>.br-chip{flex-direction:column;gap:0;font-size:12px}
+ .dk .dk-special{grid-column:1/3;flex-direction:column;align-items:stretch}#app .dk .dk-special>*{flex:none;padding:6px 4px;font-size:14px}
+ /* While a fold is chosen its rule needs words: they lie on the left column, and the folds have both columns on the right. */
+ .dk .dk-kit:has(.fo-say){position:static}.dk .dk-crew.fo-say{position:absolute;z-index:4;left:max(4px,env(safe-area-inset-left));bottom:4px;width:calc(100vw - var(--w) - var(--side)*2 - 26px);min-height:0;flex-direction:column;align-items:flex-start;gap:0;padding:7px 9px 5px;border-radius:8px;background:#fff6e2;color:#2e1d2f;box-shadow:0 3px 0 #cdb787}
+ .dk .fo-say>span{display:none}#app .dk .fo-say p{color:#2e1d2f;font-size:13px;line-height:1.15}.fo-say b{font-size:15px}
+ .dk .fo-say+.dk-tools{grid-column:1/3;display:grid;grid-template-columns:var(--side) var(--side);align-content:center;height:auto}.dk .fo-say+.dk-tools .dk-tool{height:54px}
+ .dk .fo-say+.dk-tools .dk-tool>:nth-child(2):not(.dk-num){position:static;width:auto;height:auto;clip-path:none;font-size:11px;line-height:1}.dk .fo-say+.dk-tools .dk-tool svg{width:24px;height:24px}
+ #app .dk .dk-meta .board-info{padding:3px 7px;font-size:12px;line-height:1.1}#app .dk .dk-hud .cash-target{min-height:0;gap:0}#app .dk .dk-hud .cash-target :is(.goalicon,.pay-coin){width:22px;height:22px}
+}
+/* On wider phones the coworker stays beside the hint, and keeps one height there too. A full bar needs no bar. */
+@media(min-aspect-ratio:1/1) and (max-height:520px) and (min-width:736px){
+ /* The strongest boss has 1,420 points, twice in one line. */
+ #app .dk .dk-hud .hpbar>span{font-size:12px;letter-spacing:-.04em}.large #app .dk .dk-hud .hpbar>span{font-size:14px;letter-spacing:-.04em}
+ .large #app .dk .dk-kit .dk-tool{min-height:50px;padding-block:3px 2px;gap:0}.large #app .dk .dk-kit .dk-tool .folio-icon{font-size:25px}.large #app .dk .dk-kit .dk-tool svg{width:25px;height:25px}.large #app .dk .dk-kit{gap:6px}
+ /* Several kinds of obstacle keep to their own square beside the number. */
+ .large #app .dk .dk-hud .goal .goalicon:has(>.kinds){width:30px;height:30px}.large #app .dk .dk-hud .kinds.kinds{--k:14px;--in:2;gap:1px;grid-template-columns:repeat(2,var(--k))}.large #app .dk .dk-hud .kinds:is(.k5,.k6){--k:9px;--in:3;grid-template-columns:repeat(3,var(--k))}
+ .dk .dk-crew:not(.fo-say)>.dk-mate{height:60px;min-height:0;overflow:hidden}.dk .dk-crew.with-more>.dk-mate{height:46px}
+ .dk .dk-crew:not(.with-more)>.dk-mate.full .dk-gauge{display:none}.dk .dk-crew>.dk-mate b{line-height:1.05}.dk .dk-crew>.dk-hint{min-height:46px}
+}
+/* The narrowest map: the sign of the next world keeps to the right of the world button, and leaves the boss his face.
+   That it is folded up is plain to see, and a reader still hears it. */
+@media(min-aspect-ratio:1/1) and (max-height:520px) and (max-width:620px){
+ #app .mp-plate{left:auto;right:5px;max-width:calc(var(--w) - 94px);padding:6px 10px 3px;translate:0 62%;font-size:16px}#app .mp-plate small{margin-bottom:2px;font-size:12px}#app .mp-pleats .mp-wait{display:none}
+ #app .where-east .mp-plate{left:5px;right:auto}
+ /* The road is half as wide as on an upright phone, so its stops and Pip are smaller, and the next stop lies on top. */
+ .mp-stop:not(.boss){--z:42px}.mp-stop.now:not(.boss){--z:54px}.mp-stop.now{z-index:5}.mp-stop.now:not(.boss) b{font-size:25px}.mp-stop.now.d4:not(.boss) b{font-size:20px}.mp-stop.now.d5:not(.boss) b{font-size:16px}
+ .mp-pip{--z:50px}.mp-pip:not(.west)>span{translate:6px}
+}

@@ -120,7 +120,7 @@ for(const old of [0,19,102])for(const [h,had] of [[44,false],[96,true]]){const s
 for(const level of [4,12,39,120,1500]){
  const old=load(base(level));delete old.schedule;const before=JSON.stringify(old);
  prepSchedule(old);// The drafting table is new for everybody and leaves no mark, so that older versions still read the save.
- assert.ok(ids.every(id=>late.has(id)||(id==='maker'?id==='scrapbook'||isOpen(old,id)===(level>=114):isOpen(old,id))),'level '+level);assert.ok(!('maker' in old.schedule.open));
+ assert.ok(ids.every(id=>late.has(id)||id==='scrapbook'||(id==='maker'?isOpen(old,id)===(level>=114):isOpen(old,id))),'level '+level);assert.ok(!('maker' in old.schedule.open));
  // Everyone meets the pets through their card: once, late, and never on top of another.
  assert.ok(!isOpen(old,'pets'));if(level<154)assert.equal(dueIntro(old),null);else{old.highest=level+2;assert.equal(dueIntro(old).id,'pets');old.highest=level;introduce(old,'pets');assert.equal(dueIntro(old),null)}
  const {schedule,...rest}=old;assert.equal(JSON.stringify(rest),before);

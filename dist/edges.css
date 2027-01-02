@@ -448,6 +448,7 @@ html[data-theme=light] #app .fg-chip{box-shadow:0 3px 0 #c9ac7d,0 0 0 var(--ink-
 .sg-stick{box-shadow:0 0 0 1.5px #1d1220}
 #modal .sg-say{box-shadow:0 3px 0 #cdb787,0 0 0 1.5px #1d1220,0 3px 0 1.5px #1d1220,0 0 0 calc(var(--ink-w) + 1.5px) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line)}
 .sg-line{box-shadow:0 0 0 1.2px #1d1220}
+.sg-card{box-shadow:0 12px 20px #0e071399}
 .sg-hook{box-shadow:0 0 0 2.5px #e0c48d,0 0 0 4px #1d1220}
 .sg-hook::before{box-shadow:0 0 0 1.2px #1d1220}
 .sg-hook::after{box-shadow:0 0 0 1.3px #1d1220}
@@ -508,6 +509,9 @@ body[data-page=map] #app .topright>.pp-me{box-shadow:0 3px 0 #140c19,0 0 0 2px #
 .mk-go:disabled{box-shadow:none}
 #modal .mk-reel b{box-shadow:0 4px 0 var(--redd),0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line)}
 .rs-room{box-shadow:0 0 0 1.5px var(--ink-line)}
+@media(min-aspect-ratio:1/1){
+.dk.rescue .dk-line{box-shadow:none}
+}
 #modal .ms-door{box-shadow:0 3px 0 var(--edge),0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line)}
 #modal .ms-door:active{box-shadow:0 1px 0 var(--edge),0 0 0 var(--ink-w) var(--ink-line),0 1px 0 var(--ink-w) var(--ink-line)}
 #modal .ms-list button{box-shadow:0 3px 0 var(--edge),0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line)}
@@ -524,6 +528,9 @@ body[data-page=map] #app .topright>.pp-me{box-shadow:0 3px 0 #140c19,0 0 0 2px #
 #modal .gr-two button:active{box-shadow:0 1px 0 var(--sund),0 0 0 var(--ink-w) var(--ink-line),0 1px 0 var(--ink-w) var(--ink-line)}
 #modal .gr-end{box-shadow:none}
 .gr-moon{box-shadow:inset -14px -6px 0 0 #ffe09a}
+@media(min-aspect-ratio:1/1) and (max-height:520px) and (max-width:735px){
+.dk .dk-crew.fo-say{box-shadow:0 3px 0 #cdb787,0 0 0 var(--ink-w) var(--ink-line),0 3px 0 var(--ink-w) var(--ink-line)}
+}
 .cw-moment{box-shadow:0 0 0 var(--ink-w) var(--ink-line),0 4px 0 #cdb787,0 4px 0 var(--ink-w) var(--ink-line),0 0 0 var(--ink-w) var(--ink-line),0 4px 0 var(--ink-w) var(--ink-line)}
 .cw-stub{box-shadow:none}
 .cw-moment strong{box-shadow:none}

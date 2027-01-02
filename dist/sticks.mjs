@@ -33,8 +33,8 @@ const ACTS={
  cheer:{rise:[[1,0],[-.11,.5],[.04,.74],[0,1]],ms:430,tilt:[0,-9,8,-5,3,0],sway:880,turn:470},
  // Up and there.
  up:{rise:[[1,0],[-.05,.7],[0,1]],ms:360,tilt:[0,-4,3,0],sway:520},
- // A look over the edge first, then all the way.
- peep:{rise:[[1,0],[.6,.3],[.6,.55],[-.03,.86],[0,1]],ms:900,tilt:[0,5,-3,0],sway:760}
+ // A look over the edge first, then all the way, with the head to the side of the button.
+ peep:{rise:[[1,0],[.6,.3],[.6,.55],[-.03,.86],[0,1]],ms:900,tilt:[0,4,-10,-6],sway:760}
 };
 // Comes up from behind whatever stands in front of it. Gives back how long it takes.
 export function onStick(pup,{act='up',at=0,moving=true}={}){
@@ -68,23 +68,26 @@ export function winCall({first,losses=0,row=0,spare=0,bought=0,best=false,replay
  return spare===1?'With a move to spare!':'Just made it!';
 }
 const LEAST=56,MOST=150,AMPLE=184;
+// The words stand beside the figure and need this much of the width, on both sides so that it stays in the middle.
+const BESIDE=196;
 const TWINE=d=>'<path d="'+d+'" stroke="#1d1220" stroke-width="5"/><path d="'+d+'" stroke="#e9d3a4" stroke-width="2.6"/><path d="'+d+'" stroke="#d7434c" stroke-width="2.6" stroke-dasharray="3 6" stroke-linecap="butt"/>';
 // The twine from side to side, tied round the pencil, and where the stars hang from it.
 function garland(stage,end,wide){
  const low=wideScreen(),knot=low?-48:-57,side=low?-64:-84,mid=wide/2,sag=8,y=x=>{const t=x<mid?x/mid:(wide-x)/mid;return side+(knot-side)*t+sag*4*t*(1-t)};
  const half=(a,b)=>'M'+a+' '+side+'Q'+(a+b)/2+' '+((side+knot)/2+sag*2)+' '+b+' '+knot;
  stage.querySelector('.sg-twine').innerHTML='<svg width="'+wide+'" height="100" viewBox="0 -100 '+wide+' 100" fill="none" stroke-linecap="round">'+TWINE(half(-2,mid))+TWINE(half(wide+2,mid))+'<path d="M'+(mid-3)+' '+knot+'q-13 3-11 13M'+(mid+3)+' '+knot+'q12 2 12 11" stroke="#1d1220" stroke-width="4.6"/><path d="M'+(mid-3)+' '+knot+'q-13 3-11 13M'+(mid+3)+' '+knot+'q12 2 12 11" stroke="#e9d3a4" stroke-width="2.3"/><ellipse cx="'+mid+'" cy="'+knot+'" rx="9" ry="5.5" fill="#e9d3a4" stroke="#1d1220" stroke-width="1.5"/></svg>';
- const row=end.querySelector('.dk-stars');
- for(const star of row.children){
-  const x=row.offsetLeft+star.offsetLeft+star.offsetWidth/2,top=row.offsetTop+star.offsetTop+(low?-6:4)+star.offsetWidth*.03;
+ // All places first, then all changes: the page is laid out once.
+ const row=end.querySelector('.dk-stars'),left=row.offsetLeft,over=row.offsetTop,places=[...row.children].map(star=>({star,x:left+star.offsetLeft+star.offsetWidth/2,w:star.offsetWidth,top:over+star.offsetTop+(low?-6:4)}));
+ for(const {star,x,w,top} of places){
   let line=star.querySelector('.sg-line');if(!line){line=document.createElement('i');line.className='sg-line';star.prepend(line)}
-  const long=Math.max(6,top-y(x)+star.offsetWidth*.06);line.style.height=long+'px';star.style.transformOrigin='50% '+-(long-star.offsetWidth*.09).toFixed(1)+'px';
+  const long=Math.max(6,top-y(x)+w*.09);line.style.height=long.toFixed(1)+'px';star.style.transformOrigin='50% '+(w*.09-long).toFixed(1)+'px';
  }
 }
 // A phone held sideways: little room above the sheet. As in desk.css.
 const wideScreen=()=>innerHeight<=520&&innerWidth>=innerHeight;
 function mount(root,cls,inside){
- const end=root.querySelector('.dk-end'),box=end?.parentElement;if(!end||box.querySelector('.sg-stage'))return null;
+ // Another sheet may have taken the place of the one that was meant.
+ const end=root.querySelector(cls==='win'?'.dk-end.win:has(.dk-stars)':'.dk-end.loss'),box=end?.parentElement;if(!end||box.querySelector('.sg-stage'))return null;
  const stage=document.createElement('div');stage.className='sg-stage '+cls;stage.setAttribute('aria-hidden','true');stage.innerHTML=inside;box.prepend(stage);
  // No room above the sheet, no stage: then everything is as it was before.
  const lay=()=>{
@@ -92,12 +95,12 @@ function mount(root,cls,inside){
   stage.hidden=false;end.classList.add('sg-on');
   // Where the sheet comes to rest. It may still be on its way up, which offsetTop does not see.
   // Large text enlarges the whole dialog, so the screen is measured in its units.
-  const at=box.getBoundingClientRect(),room=Math.round((at.top+root.scrollTop)/(at.width/box.offsetWidth||1)+end.offsetTop),foot=cls==='win'?wideScreen()?76:Math.max(98,Math.min(116,Math.round(room*.48))):Math.max(0,Math.min(60,room-112)),size=Math.min(room>330?AMPLE:MOST,Math.floor(room-foot-(wideScreen()?3:8)));
+  const at=box.getBoundingClientRect(),room=Math.round((at.top+root.scrollTop)/(at.width/box.offsetWidth||1)+end.offsetTop),foot=cls==='win'?wideScreen()?76:Math.max(98,Math.min(116,Math.round(room*.48))):Math.max(0,Math.min(60,room-112)),size=Math.min(room>330?AMPLE:MOST,stage.querySelector('.sg-say')?end.offsetWidth-BESIDE:AMPLE,Math.floor(room-foot-(wideScreen()?3:8)));
   const fits=size>=LEAST;stage.hidden=!fits;end.classList.toggle('sg-on',fits);if(!fits)return false;
   stage.style.cssText='top:'+end.offsetTop+'px;left:'+end.offsetLeft+'px;width:'+end.offsetWidth+'px;--sg:'+size+'px;--sg-foot:'+foot+'px;--sg-room:'+room+'px';
   if(cls==='win')garland(stage,end,end.offsetWidth);
   // The words stay on the screen and off the twine, or they stay away.
-  const words=stage.querySelector('.sg-say');if(words){const low=Math.min(foot+28,room-words.offsetHeight-8);words.style.bottom=low+'px';words.hidden=low<(wideScreen()?70:84)}
+  const words=stage.querySelector('.sg-say');if(words){words.hidden=false;const low=Math.min(foot+28,room-words.offsetHeight-8);words.style.bottom=low+'px';words.hidden=low<(wideScreen()?70:84)}
   return true;
  },later=()=>requestAnimationFrame(lay);
  addEventListener('resize',later);
@@ -105,6 +108,13 @@ function mount(root,cls,inside){
  const fits=lay();let tall=end.offsetHeight;
  if(typeof ResizeObserver!=='undefined')new ResizeObserver((_,o)=>{if(!stage.isConnected)o.disconnect();else if(end.offsetHeight!==tall){tall=end.offsetHeight;later()}}).observe(end);
  return {stage,end,fits};
+}
+// The sum counts up from nothing. Its full width is kept free, or the sheet would grow in the middle of the show.
+// Called before the sheet is fitted to the screen.
+export function holdSum(root){
+ const sum=root.querySelector('.win .dk-end-head [data-count]');if(!sum)return;
+ const now=sum.textContent;sum.textContent='+'+(+sum.dataset.count).toLocaleString('en-US');const wide=sum.offsetWidth;sum.textContent=now;
+ sum.style.display='inline-block';sum.style.minWidth=wide+1+'px';
 }
 // The coworker celebrates, the stars hang on the twine. `own`: the figure beside the words is the same one, so it
 // gives up its place there.

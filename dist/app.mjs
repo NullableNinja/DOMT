@@ -78,6 +78,8 @@ import {dealLadder,dropStep,popStart,keepLongest} from './ladder.mjs';
 import {prepCocoa,keepStart} from './cocoa.mjs';
 import {createPlaytime} from './playtime.mjs';
 import {createCorner} from './corner.mjs';
+import {holdSum,stageWin,stageLoss,winCall,hangCall,liftCall,hangCard} from './sticks.mjs';
+import {spareMoves as leftOver} from './spare-coins.mjs';
 import {createCocoa,cupButton,cupMark,cupArt,fitWin} from './cocoa-ui.mjs';
 import {ballButton,ballRow,litTiles} from './ball.mjs';
 import {winRow,rowTag,levelRow,aboutRow} from './streak-ui.mjs';
@@ -676,7 +678,7 @@ function enterLevel(){
 }
 clockFor(KEY);
 const rush=createRush({state:()=>state(),busy:()=>busy,free:()=>tab==='play'&&$('modal').hidden,motion:()=>save.settings.motion,save:()=>persist(),away(){persist();if($('modal').hidden)openPause()},tick:()=>sound('ui'),over:()=>rushOver()});
-const RESCUE_SOUNDS={roll:['tap'],lift:['unfold'],flood:['shuffle'],sneeze:['wind'],warning:['warning'],goal:['goal'],break:['break']};
+const RESCUE_SOUNDS={roll:['ui'],lift:['unfold'],flood:['shuffle'],sneeze:['wind'],warning:['warning'],goal:['goal'],break:['break']};
 const rescue=createRescue({state:()=>state(),busy:()=>busy,free:()=>tab==='play'&&$('modal').hidden,motion:()=>bossMotion(),tick:()=>sound('ui'),sound:k=>sound(...RESCUE_SOUNDS[k]),over:()=>rescueOver()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&tab==='play'&&isRescue(state())&&state().turn&&state().status==='playing'&&!busy){persist();if($('modal').hidden)openPause()}});
 function sleep(ms,exact){if(rush.on())return rush.sleep(ms,exact);return new Promise(r=>setTimeout(r,save.settings.motion?ms:Math.min(ms,20)))}
@@ -1345,7 +1347,8 @@ function goalArt(s,g){
  const file=save.mode+s.level;
  if(type)lastGoalArt={file,type};else if(lastGoalArt?.file===file)type=lastGoalArt.type;
  switch(g.kind){
-  case 'concept':{const i=isMarked(s)?markIcon(s):s.concept.spots[0];return markStrip(s)||'<span class="cell fastener-art">'+(s.tiles[i]?.pulp?lumpArt(s.tiles[i].pulp):gem(s.tiles[i]?.c||0))+conceptMarks(s,i)+'</span>'}
+  // A row of tickets shows the next one to punch. The first has its tick while others are still open.
+  case 'concept':{const i=isMarked(s)?markIcon(s):s.concept.spots[s.concept.id==='ticket'?Math.min(g.done,g.total-1):0];return markStrip(s)||'<span class="cell fastener-art">'+(s.tiles[i]?.pulp?lumpArt(s.tiles[i].pulp):gem(s.tiles[i]?.c||0))+conceptMarks(s,i)+'</span>'}
   case 'mix':return gem(s.tiles[18]?.c||0,s.pair[0]);
   case 'fire':return gem(0,g.power);
   case 'color':return gem(g.c);
@@ -1468,7 +1471,7 @@ function openLevel(s){
   const shown=fresh.slice(0,2);opening.shown=shown.map(x=>x.id);
   const alone=technique&&goals.length>1;if(alone)opening.then=()=>callOut(s,openingCall(s,goals,goalArt));
   modal(openingCard({s,level:levelTitle(s),fresh:shown,goals:alone?[]:goals,goalArt,tips:technique?[]:[...tips,...notes].slice(0,2),mate,room}),false,'brief-dialog dk-dialog');
-  playDemo($('modal'),bossMotion());playFoldDemo($('modal'),bossMotion());$('modal').querySelector('.dk-go')?.focus({preventScroll:true});
+  hangCard($('modal'),{moving:bossMotion()});playDemo($('modal'),bossMotion());playFoldDemo($('modal'),bossMotion());$('modal').querySelector('.dk-go')?.focus({preventScroll:true});
   return true;
  }
  opening.shown=s.level===1&&!s.pass?[...opening.keys]:[];
@@ -1479,7 +1482,7 @@ function openLevel(s){
 function callOut(s,markup,slow){
  const desk=$('main').querySelector('.dk');
  desk.insertAdjacentHTML('beforeend',markup);notice(desk,'call',true);cocoa.banner(desk,s);
- const call=desk.querySelector('.dk-call');call.focus({preventScroll:true});
+ const call=desk.querySelector('.dk-call');hangCall(call,{moving:bossMotion()});call.focus({preventScroll:true});
  openThrough(call,$('board'),{start:startBoard,through(cell,seen,e){handOn(cell,e);if(down)down.seen=seen}});
  setTimeout(()=>{if(call.isConnected&&$('modal').hidden&&state()===s)startBoard()},slow?4200:2600);
 }
@@ -1494,7 +1497,7 @@ function startBoard(){
  if(opening.then){const then=opening.then;opening.then=null;closeModal();then();return}
  let s=state(),fresh=!s.introduced;const shown=opening.shown;opening.shown=null;
  if(opening.scene){markScene(save,opening.scene);opening.scene=null}
- $('main').querySelector('.dk-call')?.remove();notice($('main').querySelector('.dk'),'call',false);
+ liftCall($('main').querySelector('.dk-call'),{moving:bossMotion()});notice($('main').querySelector('.dk'),'call',false);
  const first=fresh&&meets(save,s);
  if(fresh){s.introduced=true;sound('turn')}
  if(shown){for(const k of shown)save.seen[k]=true}
@@ -2121,7 +2124,7 @@ function finalize(weekFiled=false){
  const file=s.weekEvent?fileWeek:s.rival?fileRival:save.mode==='trial'?finishBoard:s.payday?filePayday:isRush(s)?fileRush:isRescue(s)?fileRescue:s.bonus?fileBonus:s.shift?fileShift:finishBoard;
  let party=false,filed=false;const starsWere=starSteps(save);starGems=0;
  if(weekFiled||file(save,s)){
-  closeCase(save,s);noteFinds();starGems=starGain(save,starsWere);
+  onStage={s,losses:save.benefits?.help?.level===s.level?save.benefits.help.losses:0};closeCase(save,s);noteFinds();starGems=starGain(save,starsWere);
   // A lost bonus stage stays on the map and never stands in the way.
   if(s.bonus&&s.status==='lost'&&onPath(s))skipStop(save);
   // These two hand over their prize on their own result card.
@@ -2220,11 +2223,14 @@ function showResult(){
  const earned=tale?tale.coins:(s.reward||0)+30*(s.medals?.length||0),mate=tale?.who==='R'||tale?.boss!=null?creature(tale.boss??24):mateArt(tale?.who==='P'?0:mateOf(s));
  const map=day?{action:'map',label:'Home'}:trial||replay?{action:'resume',label:'Journey'}:{action:'map',label:'Map'};
  if(!win){
+  const glum=glumMate(mateOf(s),creature,{dress:draw=>dressedPip(save,draw),name:bossName(mateOf(s))}),sad=onStage?.s===s;onStage=null;
   const taunt=s.boss==null?null:lossTalk(s),help=lossOffers(save,s),gift=assistance(save,s);
-  modal(lossSheet({title:'Out of moves'+(campaign||replay?toughStamp(s.level,true):''),left:describeGoals(s).filter(g=>remaining(g)>0).map(g=>({art:goalArt(s,g),n:remaining(g),label:g.kind==='boss'?'HP':counted(g.label,remaining(g))})),mate:sceneOf(s)?bossFigure(24,'smug','portrait'):taunt?bossFigure(bossFor(s).sprite,taunt.mood,'portrait'):glumMate(mateOf(s),creature,{dress:draw=>dressedPip(save,draw),name:bossName(mateOf(s))}),
+  modal(lossSheet({title:'Out of moves'+(campaign||replay?toughStamp(s.level,true):''),left:describeGoals(s).filter(g=>remaining(g)>0).map(g=>({art:goalArt(s,g),n:remaining(g),label:g.kind==='boss'?'HP':counted(g.label,remaining(g))})),mate:sceneOf(s)?bossFigure(24,'smug','portrait'):taunt?bossFigure(bossFor(s).sprite,taunt.mood,'portrait'):glum,
    line:lossWords(save,s,loseLine(sceneOf(s),save.benefits?.help?.level===s.level?save.benefits.help.losses:1)||taunt?.line),streak:streakNote(save,s),notes:caseLine(save,s,'short'),offers:help.front,gift:gift?{text:gift,art:dressedPip(save,creature)}:null,
    more:trial?{label:'Keep going: +5 moves · Free'}:day||help.price===null?null:{label:(help.again?'':'Keep going: ')+'+5 moves · '+help.price+'&nbsp;coins',again:help.again},map,
    aside:trial||day?null:help.later?{label:'More help',action:'more-help'}:bring.row(s)?{label:'Bring along',action:'bring'}:null}),false,'dk-dialog sheet');
+  // The boss has the word after a lost boss level. Otherwise the coworker looks over the edge of the sheet.
+  if(!taunt&&!sceneOf(s))queueMicrotask(()=>stageLoss($('modal'),{art:glum,fresh:sad,moving:bossMotion()}));
   return;
  }
  if(campaign&&s.boss!==null){
@@ -2247,6 +2253,14 @@ function showResult(){
   if(told){if(!room.stars)delete save.seen[LINE];persist()}
  }
  if(bossMotion()&&earned)countUp($('modal').querySelector('[data-count]'));
+ if(!trial)curtain(tale?.who||tale?.boss!=null);
+}
+// The player's own coworker comes up on a stick behind the sheet. Once everything on the sheet has its place.
+let onStage=null;
+function curtain(guest){
+ const s=state(),now=onStage?.s===s?onStage:{losses:0},fresh=!!now.s;onStage=null;holdSum($('modal'));
+ queueMicrotask(()=>stageWin($('modal'),{art:mateArt(mateOf(s)),own:!guest,fresh,moving:bossMotion(),
+  say:fresh?winCall({first:s.first,losses:now.losses,row:inARow(save),spare:leftOver(s),bought:s.boughtMoves,best:s.personalBest,replay:save.mode!=='journey'}):''}));
 }
 // Everyday and boss results have their own paper confetti.
 const deskResult=s=>!s.made&&!s.rival&&!s.testId&&!s.payday&&!s.bonus&&!s.shift&&!s.lesson&&!s.combinationDemo&&!s.weekEvent&&!s.benefitDemo;
