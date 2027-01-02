@@ -1,4 +1,5 @@
 import {bonusInfo} from './bonus.mjs';
+import {albumStamps} from './opening-bonus.mjs';
 import {gem} from './art.mjs';
 import {BOSSES,VOLUMES} from './office.mjs';
 import {storySoFar} from './redline-story.mjs';
@@ -67,7 +68,7 @@ function volumePicker(filter,last){
 }
 // `top` is the album strip from collect.mjs: how to find stamps, how many, and the reward.
 export function collection(s,creature,filter=0,top=''){
- const stamps=Object.keys(s.stamps).length;
+ const stamps=albumStamps(s).length;
  const first=filter*5+1;
  const last=Math.max(VOLUMES.length-1,Math.floor((s.highest-1)/50));
  const won=rivals.filter(n=>s.stars[n*10]).length,story=storySoFar(s);

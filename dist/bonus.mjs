@@ -12,6 +12,7 @@ import {millScenes} from './mill-story.mjs';
 import {millCards,millShapes} from './mill-bonus.mjs';
 import {cutouts} from './benefits-levels.mjs';
 import {fitted,withoutAir} from './bonus-early.mjs';
+import {OPENING,openingInfo,openingBoard} from './opening-bonus.mjs';
 const cards=[
  // Lost & Found
  ['Express return','Rocket Post','Send the plane and rocket together to clear a whole line of seals.','plane','envelope','first',15,'plane33 row34','foil50 foil54 foil57','0:13'],
@@ -224,6 +225,7 @@ function edition(chapter){
  return {loop,i,card:loop?cards[i]:fitted(chapter,cards[i])};
 }
 export function bonusInfo(chapter){
+ if(chapter===OPENING)return openingInfo;
  const {loop,card:[name,stamp,desc,motif]}=edition(chapter);
  const suffix=loop?' · '+(loop+1):'';
  return {name:name+suffix,desc,stamp:stamp+suffix,motif};
@@ -236,6 +238,7 @@ const cells=(s,entries,fn)=>{
  }
 };
 export function bonusBoard(chapter){
+ if(chapter===OPENING)return openingBoard();
  const {loop,i,card:[,,,,shape,recipe,moves,powers,props,collection]}=edition(chapter);
  const level=chapter*10,seed=(Math.imul(chapter,48419)+1823)>>>0;
  // Replace recipe obstacles with the exact bonus arrangement, keeping the
