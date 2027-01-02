@@ -1,6 +1,6 @@
 // How hard the game is with everything a player really brings. Plays careers with the real save
 // code: streaks, equipment, coworkers, skills and Pip's help after losses.
-//   WORKERS=16 node sim/measure.mjs run crew      plays one set (crew, before, players, powers, all)
+//   WORKERS=16 node sim/measure.mjs run crew      plays one set (crew, before, players, powers, help, all)
 //   node sim/measure.mjs read                     prints the tables and what passes
 // Writes sim/out/SET.jsonl, one line for each level played. Stop it at any time and run the same
 // command again: finished careers are skipped, a career that was cut off is played again.
@@ -24,6 +24,8 @@ const SETS={
  players:()=>[...each([0,3,5,22,23],FROM,2,{name:'new',bot:'random',one:true}),...each([0,4,12,22],FROM,3,{name:'new',bot:'weak'}),
   ...each([0,4,5,12,16,22,23,18],FROM,2,{name:'new',bot:'casual'}),...each([0,5,22],FROM,1,{name:'new',bot:'careful'})],
  // Starting powers on first tries: a boost's Popper, and three bought ones.
+ // A warm cup on every new level, and power-ups brought along, both through the game's own rules.
+ help:()=>[['cocoa',true,0],['1 brought',false,1],['cocoa + 1 brought',true,1],['2 brought',false,2]].flatMap(([n,warm,bring])=>each([0,5,22],[101,701,2901,3501],1,{name:'new + '+n,bot:'usual',warm,bring})),
  powers:()=>[['Popper',['bomb']],['Rocket, Popper, Confetti',['row','bomb','prism']]].flatMap(([n,powers])=>each([0,5,22],FROM,3,{name:'new + '+n,bot:'usual',powers}))
 };
 const idOf=j=>[j.name,j.bot,j.staff,j.from,j.run].join('|');
@@ -34,7 +36,7 @@ async function game(old){
  if(games[+!!old])return games[+!!old];
  const R=new URL(old?'live/':'../',HERE).href,g={};
  for(const f of ['dist/engine.mjs','dist/progress.mjs','dist/benefits.mjs','dist/overtime.mjs','dist/schedule.mjs','dist/tough.mjs','dist/ladder.mjs','play-policy.mjs'])Object.assign(g,await import(R+f));
- if(!old)Object.assign(g,await import(R+'dist/crew.mjs'));
+ if(!old){for(const f of ['crew','cocoa','bring'])Object.assign(g,await import(R+'dist/'+f+'.mjs').catch(()=>({})))}
  return games[+!!old]=g;
 }
 const wants=(s,c)=>s.goals.some(g=>g.kind==='color'&&g.c===c&&g.done<g.total);
@@ -92,7 +94,10 @@ async function career(j,write){
   while(tries<8){
    let b=Object.assign(G.makeLevel(level),{partner:j.staff,charge:0,uses:0});
    G.prepBoard(s,b);G.openCase(s,b,tries>0);if(j.powers&&!tries)G.placePowers(b,j.powers);
-   s.journey=b;const hot=s.streak>=10,start=b.initialMoves;
+   s.journey=b;
+   if(j.warm){s.cocoa={got:1,used:1,left:G.FULL,day:1,run:0};G.serve(s,b)}
+   if(j.bring&&!tries){s.coins=1e6;s.schedule.open.bring=0;const picks=['prism','row','bomb'].reduce((p,id)=>p.length<j.bring&&G.canPick(s,b,p,id)?[...p,id]:p,[]);if(picks.length&&!G.bringAlong(s,b,picks))throw Error('Not brought on '+level)}
+   const hot=s.streak>=10,start=b.initialMoves;
    const pick=player(G,j.bot,Math.imul(2654435761,j.run*64+tries+910007+j.staff*4099)^Math.imul(374761393,level));
    const k=G.skillOf?G.skillOf(b):null,tool=k?.tool||G.GIFTS[j.staff][1],need=k?.cost||G.GIFTS[j.staff][2],once=!!k?.once;
    while(b.status==='playing'){
@@ -108,7 +113,7 @@ async function career(j,write){
     s.journey=b=x;
    }
    const won=b.status==='won';tries++;
-   row??={id:idOf(j),level,kind:b.boss!==null?'boss':G.toughKind(level)?'tough':b.concept?'special':'plain',won:+won,left:b.moves,start,turns:b.turn,skills:b.uses||0,hot:+hot};
+   row??={id:idOf(j),level,kind:b.boss!==null?'boss':G.toughKind(level)?'tough':b.concept?'special':'plain',won:+won,left:b.moves,start,turns:b.turn,skills:b.uses||0,hot:+hot,put:G.onBoard?G.onBoard(b).length:0};
    if(j.one){s.streak=won?s.streak+1:0;s.stars[level]=1;s.highest=level+1;break}
    G.finishBoard(s,b);G.closeCase(s,b);if(won)break;
   }
@@ -160,6 +165,7 @@ async function read(){
   if(who==='new · random')check('random swaps',x.first,0,45);
   if(who==='new · weak'){check('weak player through in three tries',x.three,90,100);check('weak player stuck after eight tries',x.stuck,0,0)}
   if(who==='new · casual')check('casual player, first tries',x.first,75,92);
+  if(who.startsWith('new + cocoa ·'))check('with cocoa',x.first,82,94);
   if(who.startsWith('new + Rocket'))check('three starting powers',x.first,82,96);
  }
  console.log('\n'+(checks.join('\n')||'Nothing to check yet.'));
@@ -169,5 +175,5 @@ else{
  const [what,set='all']=process.argv.slice(2);
  if(what==='run')for(const k of set==='all'?Object.keys(SETS):[set])await run(k);
  else if(what==='read')await read();
- else console.log('node sim/measure.mjs run [crew|before|players|powers|all]  or  node sim/measure.mjs read');
+ else console.log('node sim/measure.mjs run [crew|before|players|powers|help|all]  or  node sim/measure.mjs read');
 }
