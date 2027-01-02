@@ -53,7 +53,7 @@ function nice(n){const step=n<40?1:n<150?5:10;return Math.max(1,Math.round(n/ste
 export const needOf=(t,r)=>{const x=SOURCES[t]?t:0;return r>TOP?NEED[x][TOP-1]+(r-TOP)*nice(MORE.boards*SOURCES[x].rate):NEED[x][r-1]};
 export const ranksAt=(t,n)=>n<needOf(t,TOP)?NEED[SOURCES[t]?t:0].filter(x=>n>=x).length:Math.min(MOST,TOP+Math.floor((n-needOf(t,TOP))/(needOf(t,TOP+1)-needOf(t,TOP))));
 // The items an older week is worth here: it gave about three a level.
-export const fromOld=(t,n)=>{const r=RANKS.filter(([levels])=>n/3>=levels).length,part=Math.round(n/3*sourceAt(t).rate);return {q:r,k:Math.max(r?needOf(t,r):0,Math.min(part,needOf(t,r+1)-1))}};
+export const fromOld=(t,n)=>{const r=RANKS.filter(([levels])=>n/3>=levels).length,part=Math.ceil(n/30*needOf(t,STORY_RANK));return {q:r,k:Math.max(r?needOf(t,r):0,Math.min(part,needOf(t,r+1)-1))}};
 // Gems in ranks that came after the first two promised prizes.
 export const extraGems=q=>RANKS.slice(STORY_RANK,q).reduce((n,[,p])=>n+(p.gems||0),0);
 

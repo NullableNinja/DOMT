@@ -11,7 +11,8 @@ const out=new URL('../dist/today-table.mjs',import.meta.url),BASE=0xf8000000,GAM
 const old=existsSync(out)?await import(out):{LEVELS:null,TABLE:''};
 const known=new Set(taughtBy(20)),want=+process.argv[2]||400;
 const fits=b=>b.boss==null&&b.colors<=5&&[...boardRules(b)].every(r=>known.has(r));
-const LEVELS=old.LEVELS||Array.from({length:292},(_,i)=>i+9).filter(l=>l%10&&fits(makeLevel(l,BASE)));
+const LEVELS=old.LEVELS||Array.from({length:292},(_,i)=>i+9).filter(l=>l%10&&fits(makeLevel(l,BASE))).slice(0,36);
+if(LEVELS.length>36)throw Error('One character can only name 36 levels');
 function play(b,choose){while(b.status==='playing'){const m=choose(b);if(!m)break;b=move(b,m.a,m.b,{record:false}).state}return b}
 function good(b){
  if(!fits(b)||b.moves<10)return false;

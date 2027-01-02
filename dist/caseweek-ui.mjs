@@ -1,6 +1,7 @@
 // Everything the Case of the Week shows: the item art, the counter on the board, one line
 // on the result sheet and one card on the Events page. The rules are in caseweek.mjs.
 import {caseView,caseReceipt,counting,lastWeek,nextRose,prizeFor,prizeName,storyAt,thisWeek} from './caseweek.mjs';
+import {shapePanel,shapeStep,playShape} from './caseshape.mjs';
 import {TOP,KEEP_RANK,GOLD_RANK,needOf,keepId} from './caseladder.mjs';
 import {treasureArt,helperArt} from './treasures.mjs';
 import {gemArt} from './gems.mjs';
@@ -102,11 +103,11 @@ export function pageTold(s,b,day){
 export function caseLine(s,b,how='',day){
  const v=caseReceipt(s,b,day);if(!v)return '';
  const told=pageTold(s,b,day),page=newPages(v).at(-1),up=v.ranks.length,paid=up?' <em>'+prizes(s,v)+'</em>':'';
- const words=told>=0?spoken(v.story,told):page!==undefined?atPrinter(page):'',rank=up?'<b>Rank '+v.q+'!</b>':'';
+ const words=told>=0?spoken(v.story,told):page!==undefined?atPrinter(page):'',step=up?shapeStep(v.shape,v.q):'',rank=up?'<b>Rank '+v.q+'!</b>'+(step?' '+step+'.':''):'';
  const art='<span class="cw-art" aria-hidden="true">'+itemArt(v.story.id)+'</span>',found='<b>+'+many(v.story,v.found)+'</b>';
  const says='<span class="sr-only"> '+toNext(v)+'.</span>';
  if(how==='short')return '<p class="cw-line short">'+art+'<span>'+(up?rank+paid:found+(v.done?'':' · '+fmt(v.n)+' of '+fmt(v.need)))+says+'</span>'+(v.done?'':'<span class="cw-next" aria-hidden="true">'+prizeArt(s,v,v.prize)+'</span>')+'</p>';
- const text=(words?words+paid:up?rank+paid:found+(v.double?', counted double':''))+says,bar='<span class="cw-row'+(up?' up':'')+'">'+rail(s,v,v.before)+'</span>';
+ const text=(words?words+(up?' <em>Rank '+v.q+'! '+prizes(s,v)+'</em>':''):up?rank+paid:found+(v.double?', counted double':''))+says,bar='<span class="cw-row'+(up?' up':'')+'">'+rail(s,v,v.before)+'</span>';
  return how===true?'<span class="cw-note">'+art+text+bar+'</span>':'<p class="cw-line'+(words||up?' told':'')+'">'+art+'<span>'+text+bar+'</span></p>';
 }
 /* ---- Events page ---- */
@@ -135,13 +136,15 @@ export function storyPart(s,draw,day=thisDay()){
 function prizePart(s,v){
  const cell=r=>{
   const p=prizeFor(s,v.t,v.week,r,v.w),got=r<=v.q,big=r===KEEP_RANK||r===GOLD_RANK;
-  return '<li class="'+(got?'got':r===v.q+1?'next':'')+(big?' big':'')+'"><b aria-hidden="true">'+r+'</b><span aria-hidden="true">'+prizeArt(s,v,p)+(p.coins||p.gems?'<i>'+(p.coins||p.gems)+'</i>':'')+'</span><small aria-hidden="true">'+(got?'✓':fmt(needOf(v.t,r)))+'</small><span class="sr-only">Rank '+r+': '+prizeName(p)+(got?', yours':', at '+fmt(needOf(v.t,r))+' '+v.story.many)+'</span></li>';
+  return '<li class="'+(got?'got':r===v.q+1?'next':'')+(big?' big':'')+'"><b aria-hidden="true">'+r+'</b><span aria-hidden="true">'+prizeArt(s,v,p)+(p.coins||p.gems?'<em>'+(p.coins||p.gems)+'</em>':'')+'</span><small aria-hidden="true">'+(got?'✓':fmt(needOf(v.t,r)))+'</small><span class="sr-only">Rank '+r+': '+prizeName(p)+(got?', yours':', at '+fmt(needOf(v.t,r))+' '+v.story.many)+'</span></li>';
  };
  const last=!v.n&&lastWeek(s,v.week*7-3);
- return '<div class="cw-goal"><b class="cw-have">'+fmt(v.n)+(v.done?'':'<i> / '+fmt(v.need)+'</i>')+'</b><span class="cw-row">'+rail(s,v)+'</span><p>'+(v.q>=TOP?'<b>Every rank is yours.</b> ':'')+(v.done?'':'<b>'+many(v.story,v.need-v.n)+' more</b> for '+prizeName(v.prize)+'.')+'</p></div>'+
+ return (v.shape?shapePanel(v.shape,v.q):'')+'<div class="cw-goal"><b class="cw-have">'+fmt(v.n)+(v.done?'':'<i> / '+fmt(v.need)+'</i>')+'</b><span class="cw-row">'+rail(s,v)+'</span><p>'+(v.q>=TOP?'<b>Every rank is yours.</b> ':'')+(v.done?'':'<b>'+many(v.story,v.need-v.n)+' more</b> for '+prizeName(v.prize)+'.')+'</p></div>'+
   '<ol class="cw-ranks" data-track tabindex="0" aria-label="'+v.q+(v.q>TOP?'':' of '+TOP)+' ranks reached">'+Array.from({length:Math.max(TOP,v.q)+(v.q>=TOP&&!v.done?1:0)},(_,i)=>i+1).filter(r=>r<=TOP||r>=v.q).map(cell).join('')+'</ol>'+
   (last?'<p class="ev-fine">Last week you reached rank '+last.q+'. Everything was paid as you earned it.</p>':'');
 }
+// Plays what the shape did since the last look.
+export const playWeek=(root,s,how)=>{const v=caseView(s);return v.shape?playShape(root,v.week,v.q,how):0};
 // The strip starts where the player is.
 export function showRank(root=document){const t=root.querySelector('[data-track]'),li=t?.querySelector('.next')||t?.lastElementChild;if(li)t.scrollLeft=li.offsetLeft-t.clientWidth/2+li.offsetWidth/2}
 // The whole week on one card. It stands alone, so it fits on any page.

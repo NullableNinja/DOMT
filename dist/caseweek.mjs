@@ -7,13 +7,14 @@ import {isOpen} from './schedule.mjs';
 import {weekOf} from './events.mjs';
 import {toughKind} from './tough.mjs';
 import {STORIES} from './caseweek-story.mjs';
-import {RANKS,TOP,MOST,rankPrize,STORY_RANK,KEEP_RANK,GOLD_RANK,KEEP_COINS,EARLY_COINS,ROSE_COINS as NO_ROSE,KEEPSAKES,SOURCES,sourceAt,sourceOf,needOf,ranksAt,fromOld,keepId,spotsIn} from './caseladder.mjs';
+import {shapeOf,shapeKeep,HATCHED} from './caseshape.mjs';
+import {FIRST_WEEK,RANKS,TOP,MOST,rankPrize,STORY_RANK,KEEP_RANK,GOLD_RANK,KEEP_COINS,EARLY_COINS,ROSE_COINS as NO_ROSE,KEEPSAKES,SOURCES,sourceAt,sourceOf,needOf,ranksAt,fromOld,keepId,spotsIn} from './caseladder.mjs';
 
 const localDay=(d=new Date())=>Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000;
 export const thisWeek=(day=localDay())=>weekOf(day);
 // The first story starts on Monday, 4 January 2027. After the last one they come round again.
 // Weeks before that ran when there were twelve, and keep the story they had.
-const FIRST=weekOf(Date.UTC(2027,0,4)/86400000);
+const FIRST=FIRST_WEEK;
 export const storyAt=week=>{const n=week<FIRST?12:STORIES.length;return STORIES[((week-FIRST)%n+n)%n]};
 export const isRerun=week=>week>=FIRST+STORIES.length;
 
@@ -22,7 +23,7 @@ export const isRerun=week=>week>=FIRST+STORIES.length;
 export const STEPS=[[3,{coins:15}],[8,{tool:'cut'}],[13,{coins:20}],[18,{tool:'cross'}],[24,{coins:30}],[30,{rose:true}]];
 export const LAST=STEPS.at(-1)[0],ROSE_COINS=40;
 const TOOL={cut:'Scissors',cross:'Crosscut',prism:'Confetti'};
-export const prizeName=p=>p.coins?p.coins+' coins':p.tool?'1 '+TOOL[p.tool]:p.gems?p.gems+' gems':p.helper?'1 Head start':p.keep?KEEPSAKES.find(x=>x.id===p.id)?.name||'a keepsake':'a rosette';
+export const prizeName=p=>p.coins?p.coins+' coins':p.tool?'1 '+TOOL[p.tool]:p.gems?p.gems+' gems':p.helper?'1 Head start':p.keep?[...KEEPSAKES,...HATCHED].find(x=>x.id===p.id)?.name||'a keepsake':'a rosette';
 
 // Tough files count double.
 export const isTough=level=>!!toughKind(level);
@@ -61,7 +62,7 @@ export const nextRose=(b,week=thisWeek())=>{for(let k=0;k<6;k++){const i=(week+k
 const owned=(s,id)=>!!s.rewards?.treasures?.[id];
 export function prizeFor(s,t,week,r,w={}){
  const p=rankPrize(r);
- if(p.keep){const id=keepId(t,p.keep===2);return owned(s,id)&&!(w.q>=r)?{coins:KEEP_COINS}:{...p,id}}
+ if(p.keep){const gold=p.keep===2,id=shapeKeep(week,gold)||keepId(t,gold);return owned(s,id)&&!(w.q>=r)?{coins:KEEP_COINS}:{...p,id}}
  if(p.rose)return w.r===undefined&&nextRose(s.benefits,week)<0||w.p>=STEPS.length?{coins:NO_ROSE}:p;
  return p.gems&&!isOpen(s,'pets')?{coins:EARLY_COINS}:p;
 }
@@ -128,7 +129,7 @@ export const storyHalf=w=>isNew(w)?w.q>=5:w.n>=18;
 export const caseView=(s,day=localDay())=>{
  const week=thisWeek(day),w=s.benefits?.case?.weeks[week],x=w&&isNew(w)?w:{...fresh(week),...(w?fromOld(sourceOf(storyAt(week)),w.n):{})};
  const q=x.q,done=q>=MOST;
- return {week,story:storyAt(week),t:x.t,source:sourceAt(x.t),n:x.k,total:needOf(x.t,STORY_RANK),q,from:q?needOf(x.t,q):0,need:done?0:needOf(x.t,q+1),
+ return {week,story:storyAt(week),t:x.t,source:sourceAt(x.t),shape:shapeOf(week),n:x.k,total:needOf(x.t,STORY_RANK),q,from:q?needOf(x.t,q):0,need:done?0:needOf(x.t,q+1),
   prize:done?null:prizeFor(s,x.t,week,q+1,x),done,rose:x.r,w:x,rerun:isRerun(week)};
 };
 export const counting=s=>['journey','replay'].includes(s.mode)&&!!s.benefits?.case&&isOpen(s,'shredder');

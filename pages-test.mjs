@@ -72,5 +72,5 @@ for(const [y,m,d] of [[2027,2,8],[2027,9,25],[2027,10,1]]){let prev=null;for(let
  const t=new Date(y,m,d+k,h,min),day=Date.UTC(t.getFullYear(),t.getMonth(),t.getDate())/86400000;if(prev!=null)assert.ok(day-prev===0||day-prev===1);prev=day;assert.equal(weekday(day),(t.getDay()+6)%7)}}
 // The same in a few words.
 {usePages(memory());const s=save(4);openPages(save(),MONDAY);assert.equal(caseShort(s,MONDAY),'A new page to read');readPages(s,MONDAY);assert.match(caseShort(s,MONDAY),/^\d+ .* more for /);
- s.benefits.case.weeks[W]=at(needOf(T(W),TOP));readPages(s,MONDAY+5);assert.equal(caseShort(s,MONDAY+5),'Case closed')}
+ s.benefits.case.weeks[W]=at(needOf(T(W),TOP));readPages(s,MONDAY+5);assert.match(caseShort(s,MONDAY+5),/ more for 60 coins/)}
 console.log('A page a day on all 49 combinations, prizes on the spot, '+STORIES.length+' stories kept in Back issues.');
