@@ -28,7 +28,7 @@ export function missingCard(s,near,show=PAGE){
 }
 /* ---- On a win ---- */
 export const starGain=(s,before)=>gemsToo(s)?(starSteps(s)-before)*STEP_GEMS:0;
-export const starChip=n=>gemArt()+'+'+n+' gems<span class="ms-for"> for '+n3(n/STEP_GEMS*STEP)+' stars</span>';
+export const starChip=n=>gemArt()+'+'+n+' gems<em class="ms-for"> for '+n3(n/STEP_GEMS*STEP)+' stars</em>';
 /* ---- Told once ---- */
 export const starNews=s=>gemsToo(s)&&!s.seen?.[TOLD]&&starSteps(s)>0;
 export const starNewsSeen=s=>{(s.seen??={})[TOLD]=true};

@@ -13,3 +13,4 @@
 .dk-loot .fg,.wn-prize .fg{width:19px;height:19px;margin-right:4px;vertical-align:-4px}
 /* In the one row of a later level there is room for the gems only. */
 .wn-row .ms-for{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.dk-loot .ms-for{font-style:normal}
