@@ -71,11 +71,14 @@ const said={...notes,
  conflict:'This device and the cloud have different progress. Choose the one to keep.',
  compare:'Choose the one to keep.',
 };
+// The same, for a player in the grown-up's account.
+const home={synced:'This game is saved in the family’s account. It saves again by itself.',login:'Ask your grown-up to sign in again. Until then this game is safe on this device.',account:'This player is no longer in the family’s account. The game stays on this device.'};
 const keepsake=code=>'<section class="sh-box sync-code"><h3>Your save code</h3><output aria-label="Save code">'+code.split('-').map(x=>'<span>'+x+'</span>').join('<i>-</i>')+'</output>'+
  '<p>Keep this somewhere safe. It’s the only way to get your game back on another phone, or if this browser loses it. Anyone with it can open your save.</p>'+
  '<div class="sh-pair">'+button('copy','Copy code')+button('share','Send to myself')+'</div></section>';
-export function codeScreen(v,s,confirm='',{code=null,entry=false,note=''}={}){
+export function codeScreen(v,s,confirm='',{code=null,entry=false,note='',family=false}={}){
  const {stage,head,pick,linked,working}=v,copy=pick||head,signed=!!head&&['conflict','compare','synced'].includes(stage);
+ if(family){code=null;entry=false;note=note||home[stage]||''}
  const out=tag+'<h2>Cloud saves</h2>',foot='<button class="text-btn" data-action="settings">Back to Settings</button>';
  if(working)return out+'<p role="status">'+notes.checking+'</p><div class="sync-busy"></div>';
  if(confirm==='disconnect')return out+'<p>Stop backing up from this device? Your game stays here, and the cloud copy stays too. Keep your code if you may want it again.</p>'+keepsake(code)+button('stop','Turn off on this device','primary')+button('cancel','Cancel');
@@ -86,7 +89,7 @@ export function codeScreen(v,s,confirm='',{code=null,entry=false,note=''}={}){
    slip(push?'This device':pick?'Earlier cloud copy':'Cloud',push?s:copy.save,push?'Kept and backed up':clock(copy.savedAt))+button('yes',push?'Keep this device':'Load it here','primary')+button('cancel','Cancel')
  }
  if(entry)return out+'<p>'+(note||'Enter the code from your other device.')+'</p><label class="sync-entry-code"><span>Save code</span><input id="saveCode" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" placeholder="ABCDE-12345-…"></label>'+button('use','Find my game','primary')+button('back','Cancel');
- if(!linked&&!signed&&!code)return out+'<p role="status">'+(note||'Your game is only on this device. Back it up so a lost phone or a cleared browser can’t erase it. Free, with no account or email.')+'</p>'+button('start','Turn on cloud saves','primary')+button('enter','I have a save code')+foot;
+ if(!linked&&!signed&&!code&&!family)return out+'<p role="status">'+(note||'Your game is only on this device. Back it up so a lost phone or a cleared browser can’t erase it. Free, with no account or email.')+'</p>'+button('start','Turn on cloud saves','primary')+button('enter','I have a save code')+foot;
  let body=(note||said[stage])?'<p role="status">'+(note||said[stage])+'</p>':'';
  const choosing=signed&&stage!=='synced';
  if(choosing){
@@ -101,8 +104,9 @@ export function codeScreen(v,s,confirm='',{code=null,entry=false,note=''}={}){
   for(let i=1;i<=2&&head.revision>i;i++)body+=button('history',i===1?'One before':'Two before','secondary',head.revision-i);
   body+='</div>'
  }
- if(!linked)body+=button('enter','Use a different code');
- return out+body+(linked?button('disconnect','Turn off on this device','text-btn'):'')+(code&&!choosing?button('erase','Delete cloud save','text-btn'):'')+foot
+ if(!linked&&!family)body+=button('enter','Use a different code');
+ if(family&&['login','account'].includes(stage))body+='<button class="secondary" data-action="fam">For grown-ups</button>';
+ return out+body+(linked&&!family?button('disconnect','Turn off on this device','text-btn'):'')+(code&&!choosing?button('erase','Delete cloud save','text-btn'):'')+foot
 }
 // Shown once on Home, after a player has something worth losing.
 export const safeCard=s=>tag+'<h2>Back up your game</h2><p>You’re on level '+fmt(s.highest)+', and it’s saved only on this device. Turn on cloud saves and you can get it back on any phone. It’s free, with no account or email.</p><button class="primary" data-action="cloud-begin">Turn on cloud saves</button><button class="secondary" data-action="close">Not now</button>';

@@ -2,12 +2,12 @@
 import {FACES,MOST,KEEP} from './people.mjs';
 import {COMP} from './office.mjs';
 import {plain,pair} from './sheets.mjs';
-const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+export const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 // Without a nickname a player goes by the name of the face.
 export const called=p=>p.name||COMP[p.face].name.replace(/^Professor /,'').split(' ')[0];
 const days=n=>n+(n===1?' day':' days');
 
-export function createWho({people,art,modal,close,settle,toast,started}){
+export function createWho({people,art,modal,close,settle,toast,started,changed=()=>{}}){
  const $=id=>document.getElementById(id);
  let starting=false,form=null;
  const face=(p,extra='')=>'<i class="pp-face'+extra+'" aria-hidden="true">'+art(p.face)+'</i>';
@@ -70,7 +70,7 @@ export function createWho({people,art,modal,close,settle,toast,started}){
    }
    else if(a==='who-keep'){
     const next={face:form.face,name:$('ppName').value};
-    if(form.id){if(people.edit(form.id,next)){document.querySelector('.pp-me')?.replaceWith(make());manage()}else toast('That didn’t save. Try another face.')}
+    if(form.id){if(people.edit(form.id,next)){changed(form.id);document.querySelector('.pp-me')?.replaceWith(make());manage()}else toast('That didn’t save. Try another face.')}
     else if(!people.room())toast('This device has no room for another game.');
     else hand(()=>{const n=people.add(next);return n&&people.turn(n)})
    }

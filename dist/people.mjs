@@ -74,6 +74,14 @@ export function createPeople({storage,now=Date.now}={}){
    d.people.push({id,face,name:cleanName(name),at:now()});d.seen=now();
    return id
   })},
+  // Somebody from the grown-up's account arrives on this device. Nobody is switched.
+  adopt({id,face,name}){return change(d=>{
+   if(here(d).length>=MOST)return false;
+   while(!ID.test(id)||d.people.some(p=>p.id===id)||has(id))id=makeId();
+   d.people.push({id,face:free(face,d)?face:FACES.find(f=>free(f,d)),name:cleanName(name),at:now()});
+   return id
+  })},
+  knows:id=>read().people.some(p=>p.id===id),
   edit:(id,{face,name})=>change(d=>{const p=d.people.find(p=>p.id===id);if(!p||!free(face,d,id))return false;p.face=face;p.name=cleanName(name)}),
   turn:id=>change(d=>{if(!here(d).some(p=>p.id===id))return false;d.on=id;d.seen=now()}),
   // Out of the list, not off the disk. Everything stays for 30 days.

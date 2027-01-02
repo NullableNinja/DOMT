@@ -68,7 +68,7 @@ assert.equal(createPeople({storage:disk({[LIST]:JSON.stringify({people:[{id:'fir
 assert.equal(cleanName('  Zoë   B  '),'Zoë B');assert.equal(cleanName('abcdefghijklmnop'),'abcdefghijkl');assert.equal(cleanName('👨‍👩‍👧‍👦'.repeat(20)).length<=40,true);assert.equal(cleanName(null),'');
 for(let i=0;i<500;i++)assert.match(makeId(),/^[a-z0-9]{8}$/);
 // Every key the game writes has to be one person's or known to be the device's.
-const shared=new Set(['unfolded-people-v1']);
+const shared=new Set(['unfolded-people-v1','unfolded-family-v1']);
 for(const f of readdirSync(new URL('./dist/',import.meta.url)).filter(f=>f.endsWith('.mjs')&&f!=='people.mjs')){
  const text=readFileSync(new URL('./dist/'+f,import.meta.url),'utf8');
  for(const m of text.matchAll(/(.{0,5})'(unfolded-[\w-]+)'/g))assert(m[1].endsWith('slot(')||shared.has(m[2]),f+' keeps '+m[2]+' for everybody');

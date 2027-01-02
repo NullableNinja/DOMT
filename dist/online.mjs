@@ -4,7 +4,8 @@
 // Level totals carry a level number and a result, never an id for the player.
 export const VERSION='2.9.3';
 export const HOME='nullableninja.github.io';
-const SERVER='https://llpsoqhtkdtiefkudgvf.supabase.co/rest/v1/rpc/';
+export const SITE='https://llpsoqhtkdtiefkudgvf.supabase.co/';
+const SERVER=SITE+'rest/v1/rpc/';
 // Safe to publish. It can only call the functions in cloud/public-schema.sql and cloud/0002-counters.sql.
 const KEY='sb_publishable_rVPg3g43ZCC894y_8BZemg_vxVauFts';
 
@@ -20,26 +21,26 @@ export function cleanCode(text){
 export const showCode=code=>code.match(/.{5}/g).join('-');
 const accountOf=async code=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('account:'+code))),v=>v.toString(16).padStart(2,'0')).join('');
 
-const issue=(code,status)=>Object.assign(new Error('Sync unavailable'),{code,status});
+// `token` is the grown-up's, see family.mjs. Without one the server sees nobody.
+export const heads=token=>({apikey:KEY,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})});
+export const issue=(code,status)=>Object.assign(new Error('Sync unavailable'),{code,status});
 export async function call(name,body,extra={}){
- const result=await fetch(SERVER+name,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body),
+ const result=await fetch(SERVER+name,{method:'POST',headers:heads(),body:JSON.stringify(body),
   credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(20000),...extra});
  if(!result.ok)throw issue(result.status===413?'large':'offline',result.status);
  return result.json()
 }
 const counting=n=>Number.isSafeInteger(n)&&n>0;
-// Speaks the same language as exchange() in cloud.mjs, so the sync rules are shared.
-export function codeExchange(getCode,send=call){
+// Speaks the same language as exchange() in cloud.mjs, so the sync rules are shared. `open` says whose
+// save it is and how to reach it: {mine, load(revision, known), store(base, text)}.
+export function talk(open){
  let held=null;
  return async({account,revision,base,save})=>{
-  const code=getCode();
-  if(!code)throw issue('login');
-  const mine=await accountOf(code);
+  const {mine,load,store}=await open();
   if(account&&account!==mine)throw issue('account');
   const known=!save&&!revision&&held?.account===mine?held.revision:null;
-  const data=save?await send('domt_store',{p_code:code,p_base:base,p_save:JSON.stringify(save)}):
-   await send('domt_load',{p_code:code,p_revision:revision||null,p_known:known});
-  if(data?.error)throw issue({changed:'changed',missing:'missing',large:'large',invalid:'invalid'}[data.error]||'offline');
+  const data=save?await store(base,JSON.stringify(save)):await load(revision||null,known);
+  if(data?.error)throw issue({changed:'changed',missing:'missing',large:'large',invalid:'invalid',login:'login',left:'account'}[data.error]||'offline');
   if(!data||!counting(data.revision)&&data.revision!==0||data.revision&&!counting(data.savedAt))throw issue('invalid');
   if(save&&data.revision!==base+1||revision&&data.revision!==revision)throw issue('changed');
   if(data.same&&data.revision!==known)throw issue('invalid');
@@ -50,6 +51,11 @@ export function codeExchange(getCode,send=call){
   return {...record,save:copy??null}
  }
 }
+export const codeExchange=(getCode,send=call)=>talk(async()=>{
+ const code=getCode();
+ if(!code)throw issue('login');
+ return {mine:await accountOf(code),load:(revision,known)=>send('domt_load',{p_code:code,p_revision:revision,p_known:known}),store:(base,text)=>send('domt_store',{p_code:code,p_base:base,p_save:text})}
+});
 export async function eraseCode(code,send=call){
  const done=await send('domt_erase',{p_code:code});
  if(!done?.ok)throw issue('offline')
