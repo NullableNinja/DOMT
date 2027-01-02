@@ -25,14 +25,14 @@ Ten or more features were open by level 6, and several cards carried two or thre
 |---|---|---|---|
 | 3 | Shuffle | No, a labelled button | No button |
 | 7 | Tools and the shop | Yes | Gifts go in the desk and are counted on the card |
+| 11 | Payday | No, the stop behind the first boss | Shown locked on the map |
 | 13 | Punch clock on Home, with the time card | No, it says "Punch in" | No stamps |
-| 21 | Payday | No, the next stop after the second boss | Rooms wait |
+| 15 | First bonus stage. Stamps are kept at HQ, marked open at 16 | No, a stop halfway up the map | Shown locked on the map |
 | 22 | Coworker gauge and Staff | Yes | Hires wait and are named on the card |
 | 31 | Today's goals | No, three ticks on the punch clock | No goals |
 | 37 | Case of the Week, at the top of Events | Yes | Nothing is collected. The save key is still `shredder` |
 | 53 | Super Confetti | Yes | Streak counts and the effect works, without labels |
 | 68 | HQ and Renovations | Yes | Repairs and coin finds wait |
-| 101 | Bonus cases and stamps | No, a stop on the path, first at 105 | Cases wait |
 | 108 | Golden Paper | Yes | Kept quietly, count on the card |
 | 119 | Gold seals | No, the level card states the extra goal | Pays quietly if earned |
 | 122 | Trips, wardrobe, profile | Yes | Tiles say when they open |
@@ -67,7 +67,9 @@ What they gave is still there:
 
 ## The path
 
-`stops.mjs` puts the side stops in order. The bonus case earned in the last world follows the fifth level of a world, and Payday follows the boss. `nextStop(save)` gives the next thing to play and `stopsFor(save, world)` lists a world. A stop is left out until its feature is open, can be turned down with one tap, and never blocks the next level.
+`stops.mjs` puts the side stops in order. A world is five levels, a bonus stage, five levels with the boss, then Payday, the coin stage. Payday starts after level 10 and the first bonus stage after level 15, because a boss has to open it. The welcome Payday has its place after level 5 and is never pushed. All of them stand on the map at full size, so there is no Payday list. `nextStop(save)` gives the next thing to play and `stopsFor(save, world)` lists a world. Every stop can be turned down with one tap, and never blocks the next level.
+
+Early bonus stages only use rules their world has taught. `bonus-early.mjs` replaces the arrangements that came too soon, and `bonus-early-test.mjs` checks all of them. Stamps opens by itself at level 16, without a card.
 
 `save.path = {from, skip, world}` is optional. An older save starts at its current level, so nothing behind it is pushed. `skip` is the level whose stop was turned down last, and `world` is how many worlds have been celebrated.
 
@@ -75,7 +77,7 @@ Coin pieces (`coins.mjs`) start at level 26 with one line on the opening card. U
 
 ## Events
 
-The Events page (`events-ui.mjs`) has the Case of the Week, then Today (goals, the Case of the Day, the time card) and Payday. Only the next closed feature is listed. Nothing on it has to be collected, so the tab has no dot.
+The Events page (`events-ui.mjs`) has the Case of the Week, then Today (goals, the Case of the Day, the time card). Paydays stand on the map. Only the next closed feature is listed. Nothing on it has to be collected, so the tab has no dot.
 
 **Time card** (`events.mjs`). The first win of a local day stamps it and pays at once: 10 coins, or more at stamps 2, 7, 12, 18 and 24. Every prize is on the card in advance. Any days count.
 

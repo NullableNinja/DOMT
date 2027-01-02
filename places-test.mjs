@@ -27,7 +27,7 @@ const tools=[['cut'],['cross'],['prism']].map(([id])=>({id,name:id,desc:''}));
 const from=app.indexOf('function settings('),settings=app.slice(from,app.indexOf('function takeHint(',from));
 // The pages a player can reach from the four tabs, the map and Settings.
 const pages=s=>({
- Map:homeView(s,draw)+storeyHTML(s,Math.floor((s.highest-1)/10),draw)+worldsCard(s,0),
+ Map:homeView(s,draw)+storeyHTML(s,14,draw)+storeyHTML(s,Math.floor((s.highest-1)/10),draw)+worldsCard(s,0),
  Events:eventsPage(s,draw),HQ:headquarters(s,0,draw),'My things':thingsPage(s,draw),Staff:staffRoom(s,draw,tools,'',staffDoors(s,draw)),Settings:settings,
 });
 const inner=s=>({...Object.fromEntries(routes.filter(v=>!['employee','revenge'].includes(v)).map(v=>[v,benefitsPage(s,draw,v,false)])),daily:dailyView(s),collection:albumPage(s,draw),golden:setPage(s,'gold',draw),foil:itemCard(s,'gold-0',draw),mail:mailPage(s),prints:printsPage(s,draw),story:storyScroll(s,false,draw),popups:theaterSample(0,draw),pictures:journal(s,false),medals:journal(s,true),training:school(s,'lessons'),studio:studio(s,0,false,draw)});
@@ -36,12 +36,12 @@ const has=(html,{action,view,id})=>id?html.includes('data-action="'+action+'" da
 const s=at(160),now=pages(s),deep=inner(s);
 // [what it was, where it was, its button, the one place it has now]
 const MOVED=[
- ['Rosettes','Benefits',{action:'eb-open',view:'shredder'},'My things'],['Payday rooms','Drawer',{action:'paydays'},'Events'],
+ ['Rosettes','Benefits',{action:'eb-open',view:'shredder'},'My things'],['Payday rooms','Drawer',{action:'payday'},'Map'],
  ['Wardrobe','Benefits',{action:'eb-open',view:'wardrobe'},'My things'],['Collection','Drawer',{action:'collection'},'My things'],['Storybook','Drawer',{action:'chapters'},'My things'],
  ['Stamps','Drawer',{action:'album'},'My things'],['Night Mail','After Hours',{action:'mail'},'My things'],['Finished pictures','',{action:'pictures'},'My things'],
  ['Renovate','After Hours',{action:'studio'},'HQ'],['Expeditions','Benefits',{action:'eb-open',view:'expeditions'},'Staff'],['My profile','Benefits',{action:'eb-open',view:'profile'},'Staff'],
  ['A helping hand','Benefits',{action:'eb-open',view:'assist'},'Settings'],['My save','Benefits',{action:'saves'},'Settings'],['Training','Drawer',{action:'train'},'Settings'],['Practice','Drawer',{action:'jump'},'Settings'],['Install','Both',{action:'install'},'Settings']];
-const prompts=new Set(['Payday rooms','Night Mail']);// Home's one slot may also point at these.
+const prompts=new Set(['Night Mail']);// Home's one slot may also point at this.
 for(const [name,,button,home] of MOVED){
  const found=Object.keys(now).filter(k=>has(now[k],button)&&!(k==='Map'&&prompts.has(name)));
  assert.deepEqual(found,[home],name+' has one place');
@@ -76,7 +76,8 @@ for(const v of routes)assert.ok(BACK[v]);
   const before=at(f.at,{...open});
   if(DATED.includes(f.id)&&DATED.every(id=>!isOpen(before,id)))assert.equal(closedFeature(before,{action:'events'}).id,f.id);
   open[f.id]=f.at;const t=at(f.at,{...open}),p=pages(t),all=Object.entries(p).filter(([k])=>k==='Events'?!closedFeature(t,{action:'events'}):!['HQ','My things'].includes(k)||isOpen(t,'hq')).map(x=>x[1]).join('');
-  for(const [id,button] of Object.entries({payday:{action:'paydays'},gold:{action:'collection'},stamps:{action:'album'},trips:{action:'eb-open',view:'expeditions'},mail:{action:'mail'},daily:{action:'start-daily'},}))if(isOpen(t,id))assert.ok(has(all,button),id+' at level '+f.at);
+  for(const [id,button] of Object.entries({gold:{action:'collection'},stamps:{action:'album'},trips:{action:'eb-open',view:'expeditions'},mail:{action:'mail'},daily:{action:'start-daily'}}))if(isOpen(t,id)&&(id!=='stamps'||isOpen(t,'hq')))assert.ok(has(all,button),id+' at level '+f.at);// Until HQ opens, a won bonus stage on the map shows its stamp.
+  if(isOpen(t,'payday'))assert.match(storeyHTML(t,0,draw),/data-action="(payday|path-next)"[^]*PAYDAY/);
   if(isOpen(t,'shredder'))assert.match(p.Events,/Case of the Week/);
   if(isOpen(t,'hq'))assert.ok(has(all,{action:'eb-open',view:'shredder'}),'rosettes at level '+f.at);
   if(isOpen(t,'hq'))assert.ok(has(all,{action:'medals'})!==isOpen(t,'gold'),'medals at level '+f.at);

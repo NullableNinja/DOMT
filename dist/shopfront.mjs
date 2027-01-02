@@ -52,7 +52,7 @@ export function shopPage(s,draw,BOOST,icon,view='',now=monthNow()){
  return '<section class="sh-page sf">'+pageHead('Supply shop',{small:'Coins come from playing',aside:'<span class="sf-till" aria-hidden="true">'+tillArt()+'</span>'})+saving(s,draw)+
   (open.some(x=>x.id==='month')?monthBanner(s,draw,now):'')+
   '<div class="pp-grid sf-shelves">'+open.filter(x=>x.id!=='month').map(x=>tile(s,x,draw,icon)).join('')+'</div>'+
-  (isOpen(s,'payday')?'<button class="sh-plain" data-action="paydays">Earn more in Payday rooms</button>':'')+
+  (isOpen(s,'payday')?'<button class="sh-plain" data-action="paydays">Find a Payday on the map</button>':'')+
   (later?'<p class="sh-note sf-later">A new shelf opens at level '+later.at+'.</p>':'')+'</section>';
 }
 const counter=({art,name,text,have,action,data,cost,coins,full,label})=>{

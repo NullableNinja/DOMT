@@ -54,7 +54,7 @@ import {shopPage,thanks,visit,unseen,look} from './shopfront.mjs';
 import {buyHelper,buyKit,headStart,canStart,rescueStreak,excuseDay,vend,startChip,offerStart,lossHelp,streakNote} from './helpers.mjs';
 import {setEffect,celebrate,playPreviews} from './looks.mjs';
 import {deskTreasure} from './treasures.mjs';
-import {paydayDesk,paydayIntro,paydayReceipt,shopContent} from './counter.mjs';
+import {paydayIntro,paydayReceipt,shopContent} from './counter.mjs';
 import {concepts,afterConceptMove,conceptHint,conceptStatus,conceptMarks,conceptLabel} from './futures.mjs';
 import {isMarked,markWindow,markSpoken,markIcon,markStrip} from './rulebook.mjs';
 import {planView} from './roadmap.mjs';
@@ -81,7 +81,8 @@ import {playFold} from './effects.mjs';
 import {COLORS,OBSTACLES,POWERS,BOSSES,REGIONS,makeLevel,move,legalMoves,suggest,ideas,bookFolds,foldMate,extendBoard,neighbors,isSolid,SHAPES,RECIPES,SHAPE_BY_ID,RECIPE_BY_ID,CAMPAIGN_LENGTH} from './engine.mjs';
 import {CHAPTERS,init,dayIndex,today,starsFor,recordMove,finishBoard,GIFTS,MOVES,chaptersDone} from './progress.mjs';
 import {icon,worldStyle,pageLine,picture,journal,dailyView,storyPage} from './book.mjs';
-import {prepPath,nextStop,stopHere,skipStop,worldDue,worldSeen,finishesFloor} from './stops.mjs';
+import {prepPath,nextStop,stopHere,skipStop,worldDue,worldSeen,finishesFloor,paydayWorld} from './stops.mjs';
+import {paydayCall} from './side-stage.mjs';
 import {worldScreen} from './world.mjs';
 import {collectCoins,hasCoins} from './coins.mjs';
 import {collectItems,caseNews,caseNewsSeen} from './caseweek.mjs';
@@ -417,10 +418,17 @@ function openSet(key){
  if(p.id==='stamps'){volume=p.v;navigate('album');return}
  setId=p.key;navigate('set');
 }
-function openPaydays(){modal(paydayDesk(save),true,'counter-dialog')}
+// Every room stands on the map, so anything that asks for Payday goes to the newest one waiting.
+function openPaydays(){
+ const w=paydayWorld(save);
+ if(w>=0)aimAt(w);
+ headHome();toast(w<0?'Every Payday is paid. Beat the next boss for another.':'Tap Payday to play it.');
+}
 function launchPayday(n){
- if(!Number.isSafeInteger(n)||!(n===-1||n>0&&save.stars[n*10])||save.paydays[n]!=null)return openPaydays();
- if(save.payday?.status==='playing'&&save.payday.payday!==n&&save.payday.turn)return openPaydays();
+ if(!Number.isSafeInteger(n)||!(n===-1||n>0&&save.stars[n*10]))return openPaydays();
+ if(save.paydays[n]!=null){toast('This Payday paid '+save.paydays[n]+' coins.');return}
+ // Only one room can be half played. It goes first.
+ if(save.payday?.status==='playing'&&save.payday.payday!==n&&save.payday.turn){n=save.payday.payday;toast('First finish '+paydayInfo(n).name+'.')}
  if(save.payday?.payday!==n||save.payday.status!=='playing')save.payday=paydayBoard(n);
  save.mode='payday';openBoard()
 }
@@ -544,7 +552,7 @@ function offerIntro(then=null){
 /* ---- The way from one stop to the next. The order lives in stops.mjs. ---- */
 // World complete. It is marked as seen when its button is pressed, so closing the
 // app in the middle shows it once more and nothing else is lost.
-// It always leads to the map, where the next floor unfolds.
+// It leads to Payday right away, or to the map, where the next floor unfolds.
 function offerWorld(then=null){
  const i=worldDue(save);
  if(i<0||!$('modal').hidden&&!then)return false;
@@ -552,7 +560,8 @@ function offerWorld(then=null){
  const gift=BOOST.findIndex(t=>t.id===won?.gift),hire=won?.unlocked;
  const gains=[hire!==undefined&&isOpen(save,'staff')?{art:creature(hire),text:COMP[hire].name+(save.companions[hire]>1?' · Rank '+save.companions[hire]:' joined you')}:null,
   gift>=0&&isOpen(save,'tools')?{art:icon(4+gift),text:'+1 '+BOOST[gift].name}:null,won?.reward?{art:coin,text:'+'+won.reward+' coins'}:null].filter(Boolean);
- modal(worldScreen(save,i,{gains}),false,'dk-dialog full world-dialog');
+ const x=nextStop(save);
+ modal(worldScreen(save,i,{gains,side:x.kind!=='level'&&x.after===(i+1)*10?x:null}),false,'dk-dialog full world-dialog');
  const root=$('modal').querySelector('.wc'),calm=!bossMotion();
  // Tapping the picture finishes the show at once.
  root.addEventListener('click',e=>{if(!e.target.closest('button'))root.classList.add('rush')});
@@ -564,6 +573,9 @@ function worldDone(){
  worldSeen(save);lastSeen=standing(save);persist();closeModal();headHome();
  // News waits until the floor is open.
  mapNow()?.settled(()=>{if(tab==='map'&&$('modal').hidden)offerNews()});
+}
+function worldStage(){
+ worldSeen(save);persist();closeModal();openStop();
 }
 // Everything between a finished stop and the next one, one thing at a time.
 function goOn(found=false){
@@ -583,10 +595,14 @@ function laterStop(){
  const p=save.payday;
  skipStop(save);
  if(save.mode==='payday'&&p?.status==='playing'&&!p.turn)save.payday=null;
- save.mode='journey';persist();closeModal();goOn();
+ save.mode='journey';persist();
+ // Turned down on the map or under a finished world. Pip walks on, and the level waits for a tap.
+ if($('modal').querySelector('.wc')){worldDone();return}
+ if(tab==='map'){headHome();return}
+ closeModal();goOn();
 }
 // Labels for the buttons that lead on. onPath is false for rooms opened from a menu.
-const stopName=x=>x.kind==='payday'?'Payday':x.kind==='bonus'?'Bonus case':'Level '+x.id;
+const stopName=x=>x.kind==='payday'?'Payday':x.kind==='bonus'?'Bonus':'Level '+x.id;
 const onPath=s=>{const x=stopHere(save);return !!x&&!s.previewBonus&&!s.testId&&(s.payday?x.kind==='payday':!!s.bonus&&x.kind==='bonus'&&x.id===s.bonus)};
 const waitsHere=s=>onPath(s)&&nextStop(save).kind!=='level';
 function introDone(){const then=afterIntro;afterIntro=null;closeModal();then?.()}
@@ -1062,6 +1078,7 @@ function showGoals(initial=false){
  }
  if(state().payday){
   const active=state().status==='playing';
+  if(initial&&active&&!state().testId){callOut(state(),paydayCall(state()),true);return}
   modal(paydayIntro(state(),{later:active&&waitsHere(state())}),true,'counter-dialog'+(active?' brief-dialog':''));return
  }
  if(initial&&openLevel(state())){offerStart($('modal'),save,state());if(state().level)stampCard($('modal').hidden?$('main'):$('modal'),state().level,!!save.stars[state().level]);return}
@@ -1099,6 +1116,7 @@ function showGoals(initial=false){
 let opening={keys:new Set(),shown:null};
 function openLevel(s){
  opening={keys:new Set(encounterKeys(s)),shown:null};
+ if(s.bonus&&!s.testId&&save.mode==='bonus'&&s.status==='playing'){callOut(s,openingCall(s,describeGoals(s),goalArt,'<b>'+bonusInfo(s.bonus).name+'</b> '+bonusInfo(s.bonus).desc),true);return true}
  if(!s.pass&&!['journey','replay'].includes(save.mode)||s.custom||s.lab||s.lesson||s.shift||s.bonus||s.testId||s.status!=='playing')return false;
  const goals=describeGoals(s),order=sealFor(s),room=worldStyle(regionNum(s.level)-1),mate=mateArt(s.partner||0);
  const tips=order&&!save.mastery?.[s.level]?['<b>Optional gold seal</b> '+order.text+' and win. +20 coins.']:[];
@@ -1133,11 +1151,15 @@ function openLevel(s){
   return true;
  }
  opening.shown=s.level===1&&!s.pass?[...opening.keys]:[];
- const desk=$('main').querySelector('.dk');
- desk.insertAdjacentHTML('beforeend',openingCall(s,goals,goalArt,notes[0]||(s.concept?goals[0].detail:'')));
- const call=desk.querySelector('.dk-call');call.focus({preventScroll:true});
- setTimeout(()=>{if(call.isConnected&&$('modal').hidden&&state()===s)startBoard()},notes.length||s.concept?4200:2600);
+ callOut(s,openingCall(s,goals,goalArt,notes[0]||(s.concept?goals[0].detail:'')),notes.length||s.concept);
  return true;
+}
+// The goals cross the board for a moment, then play starts.
+function callOut(s,markup,slow){
+ const desk=$('main').querySelector('.dk');
+ desk.insertAdjacentHTML('beforeend',markup);
+ const call=desk.querySelector('.dk-call');call.focus({preventScroll:true});
+ setTimeout(()=>{if(call.isConnected&&$('modal').hidden&&state()===s)startBoard()},slow?4200:2600);
 }
 function trainingPreview(s,initial){
  if(!initial||s.lab||save.settings.training===false&&!s.lesson)return '';
@@ -1573,7 +1595,7 @@ function finalize(weekFiled=false){
  let party=false;
  if(weekFiled||file(save,s)){
   closeCase(save,s);noteFinds();
-  // A lost bonus case stays in the stamp album and never stands in the way.
+  // A lost bonus stage stays on the map and never stands in the way.
   if(s.bonus&&s.status==='lost'&&onPath(s))skipStop(save);
   // These two hand over their prize on their own result card.
   if(s.bonus)dropFind(save,'stamps-'+s.bonus);
@@ -1655,11 +1677,13 @@ function showResult(){
   const boss=bossFor(s),chapter=page+1;
   modal(bossWin({boss:{art:bossFigure(boss.sprite,'defeated')},stars,coin:earned,line:finale?'Delivered!':s.level===2000&&s.first?'Leave approved!':hire?bossFigure(s.unlocked,'happy','portrait')+hire.name+(save.companions[s.unlocked]>1?' reaches rank '+save.companions[s.unlocked]+'!':' is hired!'):'World '+chapter+' is complete!',
    story:s.first?'':summary,score:caseLine(save,s)+'<div class="sc-beside">'+scoreSlip(s)+(s.first?ballRow(save,had):'')+'</div>',loot:goodies.filter(x=>!hire||!x.startsWith(hire.name)),
-   // The world's own page comes next, then Payday. Nothing here needs choosing.
+   // The world's own page comes next, and Payday starts from there. Nothing here needs choosing.
    payday:null,stamp:null,
    main:{action:'next',label:worldDue(save)>=0?'See the picture':stopName(nextStop(save))},map:{action:'map',label:'Map'},room:worldStyle(page),after:sceneOf(s)?epilogue(sceneOf(s)):''}),false,'dk-dialog full');
   return;
  }
+ // A side stage that comes next can be passed by right here.
+ if(campaign&&nextStop(save).kind!=='level')Object.assign(map,{action:'path-later',label:'Skip'});
  const again=day||s.lab||replay,plainLine=summary==='One more piece of the office restored.';
  modal(winSheet({title:trial?'Practice, filed.':day?'Hot off the press!':replay&&s.personalBest?'New best!':'Level '+s.level+', filed.',stars,coin:earned,mate,line:plainLine&&(caseLine(save,s,true)||campaign&&s.first&&nextLine(save))||summary,loot:goodies,notes:(plainLine?'':caseLine(save,s))+scoreSlip(s)+(campaign&&s.first?ballRow(save,had):''),
   main:{action:again?'retry':'next',label:again?'Play again':s.custom?'Another seed':campaign?stopName(nextStop(save)):'Level '+(s.level+1)},map,picture:campaign&&s.first?picture(save,s):''}),false,'dk-dialog sheet');
@@ -1783,7 +1807,7 @@ function openPause(){music.pause(true);
  if(state().payday&&!state().testId){modal(pauseSheet('Payday',state().loot+' coins collected','Your moves are saved. Finish this room to bank the coins.',plain('settings','Settings'),plain('map','Save and leave')));return}
  modal(pauseSheet(save.mode==='challenge'?'Daily edition':state().pass?passTitle(state()):levelTitle(state()),'Take a breath','',plain('retry','Restart level'),plain('settings','Settings'),plain('rules','Field guide'),plain('look','Look at a piece'),...(restricted()||save.mode!=='trial'&&(state().level<5||!isOpen(save,'tools'))?[]:[plain('shop','Supply shop')]),leaveButton(state())))}
 function leaveButton(s){
- const [action,label]=s.pass?['map','Home']:s.testId?['testroom','All tests']:s.bonus?['album','Stamp album']:s.shift?['events','Events']:s.lesson?['train','Training']:save.mode==='challenge'?['daily','Daily edition']:save.mode==='trial'?['jump','Choose another level']:['map','Home'];
+ const [action,label]=s.pass?['map','Home']:s.testId?['testroom','All tests']:s.bonus?['map','Map']:s.shift?['events','Events']:s.lesson?['train','Training']:save.mode==='challenge'?['daily','Daily edition']:save.mode==='trial'?['jump','Choose another level']:['map','Home'];
  return plain(action,label);
 }
 document.addEventListener('click',e=>{let b=e.target.closest('[data-action]');if(!b||b.disabled)return;let a=b.dataset.action;if(busy&&!['close','mute'].includes(a)){if(a==='leave'){b.classList.add('on');leaveSoon()}return}
@@ -2042,7 +2066,8 @@ document.addEventListener('click',e=>{let b=e.target.closest('[data-action]');if
   case 'next':if(state().rival||state().weekEvent||state().benefitDemo)break;if(state().custom)begin(state().level,save.mode,state().variant+1,state().labConfig);else{
    if(save.mode==='journey'&&state().level+1===save.highest)goOn();else begin(state().level+1,save.mode);
   }break;
-  case 'path-next':goOn(tab==='map');break;
+  case 'path-next':goOn(tab==='map'||!!(state()?.bonus||state()?.payday));break;
+  case 'world-stage':worldStage();break;
   case 'path-later':laterStop();break;
   case 'world-done':worldDone();break;
   case 'continue':{let s=state();if(s.rival||s.weekEvent||s.benefitDemo)break;if(save.mode==='challenge'||s.status!=='lost')break;const more=save.mode==='trial'?extendBoard(s):buyMoves(save,s,extendBoard);if(more){save[save.mode]=more;persist();closeModal();render()}else toast('Not enough coins. Retry the level for free.');break}
@@ -2261,8 +2286,8 @@ function bonusResult(s){
  modal('<h2><small>'+(s.previewBonus?'Practice':'Bonus')+' · World '+n+'</small>'+(win?info.stamp:'Nearly filed!')+'</h2>'+
  (win?'<div class="stamp-full">'+stampArt(n,save.stamps[n])+'</div><p>'+(s.previewBonus?'Beat level '+n*10+' and play the bonus to keep this stamp.':s.reward?'Stamp collected · +50 coins':'Best score · '+save.stamps[n].toLocaleString())+'</p>':'<p>'+info.desc+'</p>')+
  (win&&!s.previewBonus?stampGoal(save,n):'')+
- (win?(onward?'<button class="primary" data-action="path-next">'+onward+'</button>'+pair(plain('album','Stamp book'),plain('map','Home')):'<button class="primary" data-action="map">Back to the map</button><button class="secondary" data-action="album">Open stamp book</button>'):
- '<button class="primary" data-action="retry">Try again</button>'+(onward?pair(plain('path-next',onward),plain('map','Home')):pair(plain('album','Stamp book'),plain('map','Back to the map')))));
+ (win?(onward?'<button class="primary" data-action="path-next">'+onward+'</button>'+plain('map','Map'):'<button class="primary" data-action="map">Back to the map</button>'):
+ '<button class="primary" data-action="retry">Try again</button>'+(onward?pair(plain('path-next',onward),plain('map','Map')):plain('map','Back to the map'))));
 }
 
 setupCloud();

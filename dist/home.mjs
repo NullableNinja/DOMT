@@ -9,16 +9,16 @@ import {staffSummary} from './staffbenefits.mjs';
 import {isOpen} from './schedule.mjs';
 import {nextStop,worldOf} from './stops.mjs';
 import {count} from './map.mjs';
+import {skipLine} from './side-stage.mjs';
 import {mapShell} from './map-view.mjs';
 
 // The first three levels are only the office, Pip and Play.
 export const firstDays=save=>save.highest<4;
-// Rooms come up on the way after each boss, so only the welcome room and one that is
-// half played still ask for attention here.
+// Rooms stand on the way, so only one that is half played asks for attention here.
 export function nextPayday(save){
  if(nextStop(save).kind==='payday')return null;
  if(save.payday?.status==='playing'&&save.payday.turn)return save.payday.payday;
- return save.paydays?.[-1]==null?-1:null;
+ return null;
 }
 // Things that are ready now, most useful first. Home shows only the first one.
 const due=(kind,art,name,note,attrs)=>'<button class="hm-due" data-due="'+kind+'" '+attrs+'><span class="art" aria-hidden="true">'+art+'</span><span><b>'+name+'</b><small>'+note+'</small></span><i aria-hidden="true">›</i></button>';
@@ -26,8 +26,8 @@ export function nudges(save,draw=()=>''){
  const out=[],perks=save.benefits&&save.highest>=4;
  if(perks&&isOpen(save,'trips')&&staffSummary(save).expeditions==='Collect your prize')out.push(due('trip',gem(1,'plane'),'Trip complete','Collect your prize','data-action="eb-open" data-view="expeditions" data-demo="0"'));
  if(save.highest>=6&&isOpen(save,'payday')){
-  const id=nextPayday(save),on=save.payday?.status==='playing'&&save.payday.turn;
-  if(id!=null)out.push(due('payday',coinArt(),'Payday',on?paydayInfo(id).name+' · Half played':'Six free moves','data-action="paydays"'));
+  const id=nextPayday(save);
+  if(id!=null)out.push(due('payday',coinArt(),'Payday',paydayInfo(id).name+' · Half played','data-action="payday" data-id="'+id+'"'));
  }
  const mail=isOpen(save,'mail')&&availableSecrets(save).filter(i=>!save.extras.read[i]).length;
  if(mail)out.push(due('mail',icon(1),'Night Mail',mail+' unread letter'+(mail===1?'':'s'),'data-action="mail"'));
@@ -40,8 +40,8 @@ export function homeView(save,draw,{clock=''}={}){
  const cont=run?.status==='playing'&&run.level===level&&run.introduced,now=fresh?'':nudges(save,draw)[0]||'';
  return '<section class="hm'+(fresh?' fresh':'')+'"><h1 class="sr-only">Level '+count(level)+'. World '+count(worldOf(level)+1)+'</h1>'+mapShell()+
   (!fresh?'<button class="mp-where" data-action="map-worlds" aria-label="Jump to another world">'+mapIcon+'<b><i>World </i><span>'+count(worldOf(level)+1)+'</span></b></button>':'')+
-  '<div class="hm-front"><button class="mp-back off" data-action="map-here">Back to '+(side?x.kind==='payday'?'Payday':'the bonus case':count(level))+'</button>'+
+  '<div class="hm-front"><button class="mp-back off" data-action="map-here">Back to '+(side?x.kind==='payday'?'Payday':'the bonus':count(level))+'</button>'+
   (level===1?'<p class="hm-note">Welcome to Lost &amp; Found. Help me find the rest of the office.</p>':'<div class="hm-slot"><div data-slot="clock">'+clock+'</div>'+now+'</div>')+
-  '<button class="hm-play" data-action="'+(side?'path-next':'map-level')+'" data-level="'+level+'"><span>'+(side?(x.playing?'Continue ':'Play ')+(x.kind==='payday'?'Payday':'bonus case'):(cont?'Continue':'Play')+' level '+count(level))+'</span></button>'+
+  '<button class="hm-play" data-action="'+(side?'path-next':'map-level')+'" data-level="'+level+'"><span>'+(side?(x.playing?'Continue ':'Play ')+(x.kind==='payday'?'Payday':'bonus'):(cont?'Continue':'Play')+' level '+count(level))+'</span></button>'+skipLine(x)+
   (fresh?'<p class="hm-hint">The rest of the office opens up as you go.</p>':'')+'</div></section>';
 }

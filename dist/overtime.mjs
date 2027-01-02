@@ -148,7 +148,7 @@ export function mailPage(s,demo=false){
 export function letterPage(s,id,demo=false){
  const [title,clue,,start,end]=tales[id-1],open=demo||secretAt(s,id),read=!!s.extras.read[id];
  if(!open)return '<div class="ah-detail">'+envelope(id)+'<h2>Sealed letter '+pad(id)+'</h2><p>'+clue+'</p><p>Practice and sample runs keep your letters unchanged.</p>'+
- (id===2?link('paydays','Find a Payday room'):id===7?link('journal','Open storybook'):id===8?link('album','Collect stamps'):id===4||id===11?link('studio','Renovate HQ',0):id===12?link('close','Find the missing letters'):link('map','Back to the map'))+'</div>';
+ (id===2?link('paydays','Find a Payday'):id===7?link('journal','Open storybook'):id===8?link('album','Collect stamps'):id===4||id===11?link('studio','Renovate HQ',0):id===12?link('close','Find the missing letters'):link('map','Back to the map'))+'</div>';
  return '<div class="ah-open"><small>'+(demo?'Sample · ':'')+'Night Mail &nbsp; '+pad(id)+' / 12</small><h2>'+title+'</h2>'+mailArt(id)+'<p>'+start+'</p><p>'+end+'</p>'+
  (demo?'':read?link('print-view','View foil stamp','h'+id):link('stamp-letter','Stamp this letter',id))+
  '<div class="ah-letter-nav">'+(id>1?link('letter','‹ Previous',id-1,'ah-plain'):'')+link('close','Letters','','ah-plain')+(id<12&&(demo||secretAt(s,id+1))?link('letter','Next ›',id+1,'ah-plain'):'')+'</div></div>'

@@ -1,5 +1,5 @@
 // The Events page and the time card. The Case of the Week is the headline. Below it: what is
-// new today, and Payday.
+// new today.
 import {today,dayIndex} from './progress.mjs';
 import {icon,worldStyle} from './book.mjs';
 import {gem} from './art.mjs';
@@ -12,7 +12,6 @@ import {clockArt} from './clockart.mjs';
 import {goalsCard} from './daygoals-ui.mjs';
 import {caseCard} from './caseweek-ui.mjs';
 import {caseView} from './caseweek.mjs';
-import {paydayInfo} from './payday.mjs';
 
 export const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const toolIcon={cut:4,cross:5,prism:6};
@@ -47,12 +46,7 @@ export function timeCard(s,draw,tone,date){
   (v.stamped||!v.next?'':go('Play level '+s.highest,'data-action="resume"',tone))+
   '<p class="ev-fine">Every stamp pays. Any days count, and days off cost nothing.</p></article>';
 }
-// Payday rooms still to empty. They have no closing date.
-function payday(s,tone){
- const left=[-1,...Object.keys(s.stars).filter(l=>l%10===0&&s.stars[l]).map(l=>l/10)].filter(i=>s.paydays?.[i]==null).length,half=s.payday?.status==='playing'&&s.payday.turn;
- return item({id:'payday',art:coinArt(),name:'Payday',line:half?paydayInfo(s.payday.payday).name+' is half played.':left?left+(left===1?' room':' rooms')+' to empty.':'Every room is empty. Beat a boss for the next one.',done:!left&&!half,button:go(half?'Continue':left?'Play':'Open','data-action="paydays"',tone)});
-}
-// Short on purpose: this week's story, what is new today, and Payday. One button is red.
+// Short on purpose: this week's story and what is new today. One button is red.
 export function eventsPage(s,draw,date=new Date()){
  const index=dayIndex(date),day=isOpen(s,'daily')?today(s,index):null,card=isOpen(s,'card')?cardView(s,index):null;
  const resume=s.challenge?.status==='playing'&&s.challenge.day===index,story=isOpen(s,'shredder');
@@ -72,6 +66,5 @@ export function eventsPage(s,draw,date=new Date()){
  return '<section class="tb ev" style="'+worldStyle(0)+'"><header class="tb-head"><h1 class="tb-sign">Events</h1></header>'+
   (story?caseCard(s,draw,index):'')+
   (rows.length?'<h2 class="tb-label" id="ev-today">Today<span>'+date.toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'})+'</span></h2>'+rows.join(''):'')+
-  (isOpen(s,'payday')?'<h2 class="tb-label">Any day</h2>'+payday(s,tone(false)):'')+
   (later?closed(s,...later):'')+'</section>';
 }
