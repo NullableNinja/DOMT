@@ -19,7 +19,7 @@ The bonus stage after levels 35, 75, 115, 155 and so on. Memo, the mail bird, is
 - **104 to clear.** Every piece that leaves counts one. A column that is empty to the bottom is a drain: it stays open, and each one counts one more per move.
 - **Three minutes.** The clock starts with the first swipe and stands still while things fall, behind a card and in the background.
 - **The cabinet** has twelve steps. The first ones are quicker than the last. A match of four or more, or a chain, gives back three seconds, a big one six.
-- **No clock:** 36 moves, a step for every three, and a good match gives one back. It is the same switch as for Rush Hour, kept on the device (`domt-rush-clock`).
+- **No clock:** 36 moves, a step for every three, and a good match gives one back. It is the same switch as for Rush Hour, kept on the device for each player (`clockFor` in `rush-ui.mjs`).
 - **No match left:** Memo shakes the pile, for free. If no order of the pieces helps, one becomes a popper.
 - **Too late:** a bump, a sneeze, and "So close!". Nothing is lost. "Once more" starts with 18 cleared, the third time with 36. Going on is always possible.
 - **The end** is prouder the more time was left. The prize is not.
