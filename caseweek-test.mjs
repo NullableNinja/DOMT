@@ -95,7 +95,7 @@ for(const chunk of [1,7,top-1]){const s=save(200,{coins:0});s.schedule={open:{..
 // Keepsakes are never sold.
 {const s=save(200,{coins:1e6});for(const x of TREASURES.filter(x=>x.won)){assert.ok(!onSale(x,new Date(2030,5,1)));assert.ok(!buy(s,'treasure',x.id));}assert.equal(TREASURES.filter(x=>x.won&&!x.id.startsWith("s-")).length,26)}
 // Tough levels count double. Practice counts nothing.
-{assert.ok(isTough(129)&&isTough(126)&&!isTough(127)&&!isTough(130)&&!isTough(39)&&isTough(1129)&&isTough(2035)&&isTough(3029)&&!isTough(10029)&&!isTough(99999));
+{assert.ok(isTough(129)&&isTough(126)&&!isTough(127)&&!isTough(130)&&!isTough(39)&&isTough(1129)&&isTough(2026)&&isTough(3029)&&!isTough(10029)&&!isTough(99999));
  const s=save(200),b={level:129};hit(s,b,2);assert.equal(caseView(s,DAY).n,4);assert.equal(caseReceipt(s,b,DAY).found,4);assert.equal(caseLine(s,{level:129}),'');
 }
 // The result sheet: what this board added and every rank it passed.
