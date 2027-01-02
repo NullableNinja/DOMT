@@ -30,7 +30,7 @@ html:not([data-theme=light]){--key:#44354e}
 .sc-ball b{box-shadow:0 0 0 2px #fff2d4,0 0 0 calc(2px + var(--ink-w)) var(--ink-line)}
 .sc-ball.on b{box-shadow:0 0 0 2px #7a4608,0 0 0 calc(2px + var(--ink-w)) var(--ink-line)}
 /* A few single figures take the line from their own shape. Nothing that repeats down a list does. */
-:is(.dk-mate,.boss-hud,.dk-said,.sh-guest,.dk-card-art)>.creature:not(.boss-art){filter:drop-shadow(1px 0 0 var(--ink-line)) drop-shadow(-1px 0 0 var(--ink-line)) drop-shadow(0 1px 0 var(--ink-line)) drop-shadow(0 -1px 0 var(--ink-line))}
+:is(.dk-mate,.boss-hud,.dk-said,.sh-guest,.dk-card-art,.mp-pip)>.creature:not(.boss-art,.pet){filter:drop-shadow(1px 0 0 var(--ink-line)) drop-shadow(-1px 0 0 var(--ink-line)) drop-shadow(0 1px 0 var(--ink-line)) drop-shadow(0 -1px 0 var(--ink-line))}
 /* The note under the board was pale on a pale desk in the light theme. */
 #app .dk #boardNote .board-info{color:var(--on)}
 
@@ -39,6 +39,9 @@ html:not([data-theme=light]){--key:#44354e}
 #modal .dk-actions .dk-plain{box-shadow:0 5px 0 var(--edge),0 0 0 var(--ink-w) var(--ink-line),0 5px 0 var(--ink-w) var(--ink-line)}
 #modal .dk-actions .dk-plain:active{transform:translateY(4px);box-shadow:0 1px 0 var(--edge),0 0 0 var(--ink-w) var(--ink-line),0 1px 0 var(--ink-w) var(--ink-line)}
 #modal :is(.sh-sheet>.close,.drawer .close){box-shadow:0 0 0 var(--ink-w) var(--ink-line)}
+
+/* ---- Other screens: shapes without a paper edge of their own ---- */
+#app .navigation button.active{box-shadow:0 0 0 var(--ink-w) var(--ink-line)!important}
 
 /* ---- No soft shadows on the board: the line does their work, and phones draw 81 fewer ---- */
 #app .dk .board .cell :is(.piece,.gem:not(.special),.tile-art,.coin-piece,.clue-piece,.coin-on-board){filter:none!important}
