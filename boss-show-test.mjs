@@ -35,7 +35,7 @@ assert(meets(save({benefits:{help:{level:90,losses:3}}}),s));
 
 // ---- It ends by itself, or at once ----
 assert(MEET.end<=1300&&MEET.still<=1300&&MEET.stamp<MEET.tear&&MEET.tear<MEET.end);
-assert.match(meetingArt(9,{name:'A',art:''},{name:'B',art:''}),/>against</);
+assert.match(meetingArt(9,{name:'A',art:''},{name:'B',art:''}),/>VS</);
 {const made=()=>{const on={};return {on,classList:{add(){}},style:{},setAttribute(){},addEventListener:(k,f)=>on[k]=f,remove(){this.gone=true}}};
  const keys={};let el;globalThis.document={createElement:()=>el=made(),addEventListener:(k,f)=>keys[k]=f,removeEventListener:k=>delete keys[k]};
  const go=(wait)=>meeting({s,boss:{id:9,name:'A',art:''},mate:{name:'B',art:''},root:{append(){}},wait});

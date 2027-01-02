@@ -685,7 +685,8 @@ function hitObstacle(f,p,o,broken){
 const dartArt=c=>{const k=paper[c]||cream;return '<svg class="pf-dart" viewBox="0 0 44 72" aria-hidden="true"><path d="M13 32 9 69l7-6 6 8 6-8 7 6-4-37z" fill="'+k+'" stroke="#fff6e2" stroke-width="2" opacity=".72"/><path d="M22 2 42 44 22 35 2 44z" fill="'+k+'" stroke="#2a1422" stroke-width="5.5" stroke-linejoin="round" paint-order="stroke"/><path d="M22 2v33L2 44z" fill="#fff" opacity=".38"/><path d="M22 2v33l20 9z" fill="#2a1422" opacity=".16"/></svg>'};
 // How many of the cleared pieces are seen to fly. All of a three, four or five, more the harder it hits.
 export const shots=(n,might)=>Math.min(n,Math.max(5,3+Math.round(7*might)));
-// Every shot leaves its own space straight up its own column and only then bends to him.
+// Every shot leaves its own space straight up its own column, turns in the gap above the board and comes at him from
+// below. So no paper flies over his health or the line that says what he does next.
 function volley(f,cleared,before,damage,max){
   const goal=f.boss,might=force(damage,max),wait=i=>f.wait(i);
   // The first to burst is always among them: the number over him comes with it. See reaches().
@@ -693,12 +694,12 @@ function volley(f,cleared,before,damage,max){
   if(!order.length||!goal)return;
   const first=wait(order[0]),list=[order[0],...sample(order.slice(1),shots(order.length,might)-1)];
   list.forEach((i,j)=>{
-    const p=f.point(i),q={x:p.x,y:Math.min(goal.y+(p.y-goal.y)*.12,p.y-f.size*1.4)},to={x:goal.x+(j%3-1)*goal.size*.16,y:goal.y+(j%2?.1:-.06)*goal.size};
+    const p=f.point(i),side=goal.x<0||goal.x>f.w,q={x:p.x,y:side?Math.min(goal.y,p.y-f.size*1.4):f.top-f.size*.1},r=side?q:{x:goal.x,y:f.top},to={x:goal.x+(j%3-1)*goal.size*.16,y:goal.y+(j%2?.1:-.06)*goal.size};
     f.time.shift=wait(i);
     const el=f.sticker(p,f.size*1.12,dartArt(before?.tiles?.[i]?.c),'pf-shot');
     f.tween(el,Array.from({length:11},(_,k)=>{
-      const u=k/10,t=u**1.5,a=1-t,x=a*a*p.x+2*a*t*q.x+t*t*to.x,y=a*a*p.y+2*a*t*q.y+t*t*to.y;
-      const dx=a*(q.x-p.x)+t*(to.x-q.x),dy=a*(q.y-p.y)+t*(to.y-q.y);
+      const u=k/10,t=u**1.4,a=1-t,at=c=>a*a*a*p[c]+3*a*a*t*q[c]+3*a*t*t*r[c]+t*t*t*to[c],x=at('x'),y=at('y');
+      const go=c=>a*a*(q[c]-p[c])+2*a*t*(r[c]-q[c])+t*t*(to[c]-r[c]),dx=go('x'),dy=go('y');
       return {transform:transform(x-p.x,y-p.y,deg(Math.atan2(dy,dx))+90,.7+.5*Math.sin(Math.PI*Math.min(1,u*1.2))-.2*t),opacity:u>.96?0:1};
     }),FLY,LEAVE+j*13);
   });

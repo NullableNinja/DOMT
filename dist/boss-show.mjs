@@ -78,9 +78,9 @@ const TEAR=[[0.0,64.3],[4.6,60.4],[8.4,59.6],[12.5,58.8],[16.3,59.6],[19.4,56.1]
 const cut=(list,up)=>'polygon('+(up?[[0,0],...list,[100,0]]:[[0,100],...list,[100,100]]).map(([x,y])=>x+'% '+y+'%').join()+')';
 const lift=(d,dx=0)=>TEAR.map(([x,y],k)=>[x,y+d+(k%2?dx:-dx)]);
 export function meetingArt(id,boss,mate){
- return '<span class="bm-half up"><span class="bm-rim" style="clip-path:'+cut(lift(1.1,.5),true)+'"></span><span class="bm-room" style="clip-path:'+cut(TEAR,true)+'"></span><span class="bm-man">'+stick(boss.art,{kind:'wood'})+'</span><span class="bm-name">'+boss.name+'</span></span>'+
+ return '<span class="bm-half up"><span class="bm-rim" style="clip-path:'+cut(lift(1.1,.5),true)+'"></span><span class="bm-room" style="clip-path:'+cut(TEAR,true)+'"></span><span class="bm-man">'+stick(boss.art,{kind:'pencil'})+'</span></span>'+
   '<span class="bm-half down"><span class="bm-rim" style="clip-path:'+cut(lift(-.1,.5),false)+'"></span><span class="bm-room" style="clip-path:'+cut(lift(1.1),false)+'"></span><span class="bm-man">'+stick(mate.art)+'</span><span class="bm-name">'+mate.name+'</span></span>'+
-  '<span class="bm-stamp">against</span>';
+  '<span class="bm-name of-boss">'+boss.name+'</span><span class="bm-stamp">VS</span>';
 }
 // Comes back when it is over. A tap, a key or the clock ends it, whichever is first.
 export function meeting({s,boss,mate,root,motion=true,thump=()=>{},wait=(f,ms)=>setTimeout(f,ms)}){
@@ -122,13 +122,17 @@ export function teaseFor(s,key=s.level+' '+s.boss){
  return !n&&met.has(s.level)?b.intro:own[n/3%own.length];
 }
 export function hush(){bubble?.remove();bubble=null}
-// He speaks on his own card above the board. Never over a piece, and his next hit cuts him short.
+// He speaks above his name, or under his card where that stands beside the board. His health, the line below it and
+// every piece stay in sight, and his next hit cuts him short.
 export function say(hud,text){
  const at=hud?.querySelector('.boss-text'),root=hud?.closest('.dk');hush();if(!text||!at||!root)return;
- const r=at.getBoundingClientRect(),desk=root.getBoundingClientRect(),el=bubble=document.createElement('p');
- el.className='bs-say'+(text.length>34?' long':'');el.setAttribute('aria-hidden','true');el.textContent='“'+text+'”';
- el.style.cssText='left:'+(r.left-desk.left-4)+'px;top:'+(r.top-desk.top+r.height/2)+'px;width:'+(r.width+8)+'px;min-height:'+Math.min(r.height+4,64)+'px';
- root.append(el);setTimeout(()=>{if(bubble===el)hush()},text.length>34?2800:1500);
+ const r=at.getBoundingClientRect(),bar=(at.querySelector('.hpbar')||at).getBoundingClientRect(),card=hud.getBoundingClientRect(),board=root.querySelector('#board')?.getBoundingClientRect(),desk=root.getBoundingClientRect(),el=bubble=document.createElement('p'),beside=board&&card.right<=board.left+4;
+ el.className='bs-say'+(text.length>34?' long':'')+(beside?' beside':'');el.setAttribute('aria-hidden','true');el.textContent='“'+text+'”';
+ el.style.cssText=beside?'left:'+(card.left-desk.left+6)+'px;top:'+(card.bottom-desk.top+12)+'px;width:'+(card.width-12)+'px':'left:'+(r.left-desk.left-4)+'px;bottom:'+(desk.bottom-bar.top+5)+'px;width:'+(r.width+8)+'px';
+ root.append(el);
+ // A very low screen has no room under the card.
+ if(beside){const low=card.bottom+12+el.offsetHeight+6-innerHeight;if(low>0)el.style.top=card.bottom-desk.top+12-low+'px'}
+ setTimeout(()=>{if(bubble===el)hush()},text.length>34?2800:1500);
 }
 // A blocked mark annoys him: a scribble over his head, no words.
 export function sulk(hud,motion=true){
