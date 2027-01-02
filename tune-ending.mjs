@@ -11,7 +11,7 @@ import {appendFileSync,existsSync,mkdirSync,readFileSync,writeFileSync} from 'no
 import {fileURLToPath} from 'node:url';
 import {makeLevel,copy,bookFolds} from './dist/engine.mjs';
 import {CAMPAIGN} from './dist/level-catalog.mjs';
-import {resize,practice,introductions,plainPlan,workPlan} from './dist/curriculum.mjs';
+import {resize,setList,practice,introductions,plainPlan,workPlan,amended,foldLevels,giftLevels,AIR} from './dist/curriculum.mjs';
 import {budgets as first} from './dist/curriculum-budgets.mjs';
 import {budgets as second} from './dist/curriculum-budgets-2.mjs';
 import {policy} from './play-policy.mjs';
@@ -36,13 +36,29 @@ function at(games,moves){
  return {win:wins.length/games.length,left:left/moves,used:moves-left,...endingOf(ends)};
 }
 const median=a=>a.toSorted((x,y)=>x-y)[Math.floor((a.length-1)/2)];
+// A lesson, a first meeting and a new fold or power keep the board they were drawn with. Only their moves can change.
+const lessons=new Set([...introductions.map(([n])=>n),...Object.values(foldLevels),...Object.keys(giftLevels).map(Number),AIR]);
 // How far an ending is from a good one, in points.
 export const endCost=e=>Math.max(0,e.stuck-STUCK)*200+Math.max(0,e.tail-TAIL)*200+Math.max(0,e.dead-DEAD-.03)*60;
-// A row is [seed, moves, colors, size], and a fifth number means the other plan.
-function open(level,[seed,,colors,size=0,work]){
- const page={scenery:false,set:null,collect:null,away:0,...(work===undefined?plainPlan:workPlan)[level-1]};
- const s=makeLevel(level,0,{deal:{...page,seed,colors,...resize({...page,draft:Object.fromEntries(['set','collection','bossHP'].filter(k=>page[k]!=null).map(k=>[k,page[k]]))},size,work||0)}});
+// A row is [seed, moves, colors, size]. A fifth number means the other plan, and an object names goals of its own.
+export function open(level,[seed,,colors,size=0,last]){
+ const more=typeof last==='object'?last:null,work=more?undefined:last,plan={scenery:false,set:null,collect:null,away:0,...(work===undefined?plainPlan:workPlan)[level-1]};
+ // Up to level 300 the plan already has its size. It starts again from the planned amounts.
+ const page={...plan,...plan.draft},draft=plan.draft||Object.fromEntries(['set','collection','bossHP'].filter(k=>page[k]!=null).map(k=>[k,page[k]]));
+ const deal={...page,seed,colors,...resize({...page,draft},size,work||0),...amended[level],...more};
+ if(deal.set)deal.amount=setList(deal.set).length;delete deal.draft;
+ const s=makeLevel(level,0,{deal});
  s.moves=s.initialMoves=CAP;return s;
+}
+const asksOf=s=>s.goals.map(g=>g.kind).sort().join();
+function goals(level,old,add,seeds=9){
+ const [seed,moves,,size=0]=old,s=open(level,old),colors=s.goals.filter(g=>g.kind==='color'),parcels=s.cargoStarts?.length>1,near=[level-1,level+1].map(l=>asksOf(makeLevel(l)));
+ const sizes=colors.length?[1,1.25,1.5].map(x=>({collection:Math.round(colors[0].total*x)})):[20,26,32].flatMap(collection=>[{collect:1,collection},{collect:2,collection:Math.round(collection*.7)}]);
+ for(const more of sizes)for(const one of parcels?[{parcels:1},{}]:[{}])for(let k=0;k<seeds;k++){
+  if(more.collection===colors[0]?.total&&!one.parcels)continue;
+  const row=[seed+k,moves,5,size,{...more,...one}];if(near.includes(asksOf(open(level,row))))break;
+  add(row,2+k*.1,'goals');
+ }
 }
 function mend(level){
  const old=budgets[level-1],page=CAMPAIGN[level-1],quick=!!page.fastener,tough=['peak','hard'].includes(page.kind),aim=target(level,page.kind,quick),rule=debuts[level]||practice[level];
@@ -56,7 +72,7 @@ function mend(level){
   let best=null;
   for(let moves=Math.max(8,need+1+PIP);moves<=CAP-2;moves++){
    const now=at(games,moves),kid=kids.length?kids.filter(g=>wonIn(g,moves)).length/kids.length:null;
-   const miss=(Math.max(0,aim.low-now.win)+Math.max(0,now.win-aim.high-.015))*100+(kid===null?0:Math.max(0,hope-kid)*120+Math.max(0,least+.02-kid)*200)+Math.max(0,.7-now.win)*300+Math.max(0,now.left-aim.left-.1)*40+Math.max(0,(quick?4:10)-now.used)*4;
+   const miss=(Math.max(0,aim.low-now.win)+Math.max(0,now.win-aim.high-.015))*100+(kid===null?0:Math.max(0,hope-kid)*120+Math.max(0,least+.02-kid)*200)+Math.max(0,.7-now.win)*300+Math.max(0,now.left-aim.left-.1)*60+Math.max(0,(quick?4:10)-now.used)*4;
    if(!best||miss<best.miss)best={moves,miss,kid,...now};
    if(now.win>.995)break;
   }
@@ -67,13 +83,23 @@ function mend(level){
  const was={win:today.win,kid:today.kid,stuck:today.stuck,tail:today.tail,dead:today.dead};
  const done=(r,how)=>({level,kind:page.kind,how,was,row:r.row,win:r.win,kid:r.kid,stuck:r.stuck,tail:r.tail,dead:r.dead,left:r.left,used:r.used,miss:r.miss,end:r.end,spare:r.moves-PIP-r.need});
  if(quick||today.end<.6&&today.miss<4)return done(today,'moves');
- const [seed,moves,colors,size=0]=old,tries=[],add=(row,change,how)=>{const r=look(row,60,0,3100001);if(r)tries.push({...r,change,how,start:row})};
+ // Unless a lesson ends very badly: then the same board asks for something more.
+ const lesson=lessons.has(level);if(lesson&&today.end<30)return done(today,'lesson');
+ const [seed,moves,colors,size=0]=old,tries=[],add=(row,change,how)=>{const r=look(row,60,level>300?0:30,3100001);if(r)tries.push({...r,change,how,start:row})};
+ if(lesson)goals(level,old,add,1);
+ else{
  if(colors>5)for(const k of [0,1,2,3,4,5])add([seed+k,moves,5,size],1+k*.15,'five colors');
- const good=()=>tries.some(r=>r.end<1);
- if(!good())for(const k of [1,2,3,4,5,6,7,8])for(const less of [0,-3])add([seed+k,moves,colors>5&&k%2?5:colors,Math.max(-6,size+less)],2+k*.1,less?'fewer pieces':'another deal');
- if(!good()&&workPlan[level-1])for(let k=0;k<12;k++)add([k,moves,k%3?5:colors,[0,4,8,-3][k%4],k%2],3.5,'other plan');
+ const good=()=>tries.some(r=>r.end<1&&r.miss<6);
+ if(!good())for(const k of level>300?[1,2,3,4,5,6,7,8]:[1,2,3,4,5,6,7,8,9,10,11,12])for(const less of level>300?[0,-3]:[0,-3,-6])add([seed+k,moves,colors>5&&k%2?5:colors,Math.max(Math.min(-6,size),size+less)],2+k*.1,less?'fewer pieces':'another deal');
+ // The early levels are played by everybody, so they get a second round.
+ if(!good()&&level<=300)for(let k=13;k<30;k++)for(const less of [0,-4])add([seed+k,moves,5,Math.max(Math.min(-6,size),size+less)],2.5+k*.05,less?'fewer pieces':'another deal');
+ // Two parcels and nothing else are down in five moves, or never. A color to collect gives every move a use, and
+ // meanwhile they come down. The same where all that is left is a stitch or a last crate.
+ if(!good()&&level<=300)goals(level,old,add);
+ if(!good()&&level>300&&workPlan[level-1])for(let k=0;k<12;k++)add([k,moves,k%3?5:colors,[0,4,8,-3][k%4],k%2],3.5,'other plan');
+ }
  // Players who had no say so far choose among the best few, and today's board is one of them.
- const final=tries.sort((a,b)=>total(a)-total(b)).slice(0,4).map(t=>{const r=look(t.start,200,150,4100001);return r&&{...r,change:t.change,how:t.how}}).filter(Boolean);
+ const final=tries.sort((a,b)=>total(a)-total(b)).slice(0,level>300?4:6).map(t=>{const r=look(t.start,200,150,4100001);return r&&{...r,change:t.change,how:t.how}}).filter(Boolean);
  const again=look(old,200,150,4100001),now={...again,change:0,how:'moves'};
  const pick=final.filter(r=>r.how!=='other plan'||r.stuck<now.stuck&&r.tail<now.tail&&r.dead<=now.dead).reduce((a,b)=>total(b)<total(a)?b:a,now);
  return done(pick,pick.how);

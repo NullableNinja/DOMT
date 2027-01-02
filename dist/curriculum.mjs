@@ -251,7 +251,7 @@ export function setList(set){
 // After the mailbox's own lessons, five levels of 61-80 let it rest and use its neighbors instead.
 const rested={68:{recipe:'s-popcorn',pattern:'twin',set:{bubble:9},collection:34},72:{recipe:'s-wrapped-twice',pattern:'ring',set:{tape:8},collection:26},
  75:{set:{bubble:10},collection:32},76:{set:null,scenery:false,amount:0,collection:32},77:{recipe:'s-bubble-bath',pattern:'core',set:{bubble:9},collection:28}};
-const amended={...rested,11:{collection:20,collect:1,set:{crate:9}},12:{collection:24,set:{bubble:6}},13:{collect:2,collection:18,scenery:true,set:{crate:12}},
+export const amended={...rested,11:{collection:20,collect:1,set:{crate:9}},12:{collection:24,set:{bubble:6}},13:{collect:2,collection:18,scenery:true,set:{crate:12}},
  14:{collection:30,set:{bubble:9},pattern:'checker'},15:{kind:'build',collect:2,collection:22,scenery:true,set:{crate:9}},16:{collection:18,set:{bubble:9}},
  17:{collection:20,set:{bubble:12}},18:{set:{crate:11}},19:{collection:28,set:{crate:7,bubble:6}},
  43:{collect:0,extra:'cargo',set:{tape:9}},48:{collect:1,collection:34},52:{collect:1,collection:26},82:{collection:36},53:{parcels:1},65:{collect:1,collection:40},96:{collection:30},94:{collect:1,collection:36},98:{collect:1,collection:40},119:{collection:30},122:{collect:1,collection:36},164:{collection:52},185:{collect:1,collection:40},189:{collect:1,collection:40},191:{collect:2,collection:22},
@@ -293,11 +293,12 @@ const early=new Set(`s-stock-room/cliffs/ s-chain-of-pops/butterfold/ s-stock-ro
 const earlyToo=`s-split-seam/return-chute/ s-express-lift/diamond/ s-damp-cuffs/bean-bag/ s-air-post/binding-press/ s-bubble-bath/key-tag/ s-dirty-money/server-rack/ s-plane-spotting/arrowhead/ s-print-room/heartfold/ s-petty-copies/bank-vault/ first/folio/ s-wrapped-twice/water-cooler/ s-express-lift/key-tag/`.split(' ');
 
 // The measured deal of a level: its seed, moves and colors, how much there is to do and how hard it is to reach.
+// In place of the last one a row can name goals of its own, such as {collect:1,collection:28}.
 function fit(sheet,level,deal){
  if(deal&&level>OPENING){
-  const [seed,moves,colors,size,work]=deal;
+  const [seed,moves,colors,size,work]=deal,goals=typeof work==='object'?work:null;
   sheet.draft=Object.fromEntries(['set','collection','bossHP'].filter(k=>sheet[k]!=null).map(k=>[k,sheet[k]]));
-  Object.assign(sheet,{seed,moves,colors},resize(sheet,size,work),amended[level]);
+  Object.assign(sheet,{seed,moves,colors},resize(sheet,size,goals?0:work),amended[level],goals);
  }
  if(sheet.set)sheet.amount=setList(sheet.set).length;
 }
@@ -571,6 +572,6 @@ export function drawCurriculum({shapes,recipes,layouts,classic,budgets,boards:{t
  }
  // A level keeps its plan unless its own row asks for the other one, with a fifth number.
  plainPlan.splice(0,Infinity,...pages.map(p=>({...p})));const other=pages.map(p=>({...p}));workForIt(other,recipes);workPlan.splice(0,Infinity,...other.map(p=>({...p})));
- for(let level=301;level<=last;level++){if(budgets[level-1]?.length>4)pages[level-1]=other[level-1];fit(pages[level-1],level,budgets[level-1])}
+ for(let level=301;level<=last;level++){if(typeof budgets[level-1]?.[4]==='number')pages[level-1]=other[level-1];fit(pages[level-1],level,budgets[level-1])}
  return pages.map((page,i)=>bigPage(i+1,page,setList));
 }

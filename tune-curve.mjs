@@ -29,8 +29,8 @@ const PIP=2,CAP=46,SPARE=1,budgets=[...first,...second],FLOOR=.7,LAST=SETTLED,de
 // share of the budget), and the budget to build it around.
 export function target(level,kind,quick=false){
  const easy=['debut','practice','rest','opener','gift'].includes(kind);
- // Casual, and for kids too. From 301 on a loss is an exception, and tough means one in five.
- if(level>300){
+ // Casual, and for kids too. From 41 on a loss is an exception, and tough means one in five.
+ if(level>40){
   const [low,high,left]=quick?[.92,.98,.55]:easy?[.92,.985,.38]:{peak:[.74,.84,.25],hard:[.71,.81,.23],climb:[.79,.88,.28],talk:[.86,.95,.31],boss:[.72,.82,.15]}[kind]||[.85,.94,.31];
   return {low,high,aim:(low+high)/2,left,moves:quick?[8,20]:[18,30],quick};
  }
@@ -47,12 +47,6 @@ export function target(level,kind,quick=false){
   const [low,high,left]={peak:[.80,.90,.20],boss:[.80,.88,.16],build:[.87,.95,.24]}[kind]||(easy?[.90,.98,.26]:[.87,.95,.24]);
   return {low,high,aim:(low+high)/2,left,moves:[15,23]};
  }
- if(easy)return {low:.90,high:.95,aim:.925,left:.30,moves:[15,25]};
- // Fewer new rules means fewer gentle lessons, so the boards between them are a little kinder early on.
- const plan=level<=100?{peak:[.68,.78,.14],boss:[.75,.85,.17],build:[.84,.92,.24]}:
-  {peak:[.65,.75,.12],climb:[.70,.80,.16],talk:[.80,.90,.20],hard:level<=300?[.55,.65,.10]:[.58,.68,.11],boss:[.72,.82,.15],build:level<=300?[.80,.89,.21]:[.78,.88,.20]};
- const [low,high,left]=plan[kind]||plan.build;
- return {low,high,aim:(low+high)/2,left,moves:level<=100?[17,26]:[18,30]};
 }
 const median=a=>a.slice().sort((x,y)=>x-y)[Math.floor((a.length-1)/2)];
 // Does some first move already touch the new rule?
