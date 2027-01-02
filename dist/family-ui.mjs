@@ -5,7 +5,7 @@ import {called,esc} from './people-ui.mjs';
 import {plain} from './sheets.mjs';
 const went={offline:'Can’t reach the account right now. Nothing changed. Try again in a moment.',busy:'That’s enough tries for now. Wait a few minutes, then try again.',local:'This browser won’t keep the sign-in. Check that private browsing is off.',login:'Please sign in again.',full:'Six players is the most in one account.',missing:'That player is no longer in the account.'};
 const level=n=>n>0?'Level '+Number(n).toLocaleString('en-US'):'New game';
-export function createFamilyPages({family,people,art,modal,toast,leave,joined}){
+export function createFamilyPages({family,people,art,modal,toast,leave,joined,ages}){
  const $=id=>document.getElementById(id);
  let passed=false,sum=[6,7],mail='',sent=0,working=false,view='',since=0;
  const note=text=>'<p class="fa-note" role="alert">'+(text||'')+'</p>';
@@ -29,8 +29,9 @@ export function createFamilyPages({family,people,art,modal,toast,leave,joined}){
   const {here,there}=family.open;
   page('Who is who?',note(text)+(here.length?'<p>'+(there.length?'Some players are in your account already. Is one of these the same person?':'These players go into your account.')+'</p><div class="pp-rows">'+here.map(p=>{
    const same=there.find(s=>s.name&&s.name===p.name)||null;
-   return '<div class="pp-row fa-who">'+face(p)+'<b>'+esc(called(p))+'<small>'+level(p.highest)+'</small></b><select data-who="'+p.id+'" aria-label="'+esc(called(p))+'"><option value="new">Add to the account</option>'+there.map(s=>'<option value="'+s.id+'"'+(s===same?' selected':'')+'>Same as '+esc(called(s))+', '+level(s.highest).toLowerCase()+'</option>').join('')+'<option value="off">Only on this device</option></select></div>'}).join('')+'</div>':'<p>Your players come to this device now.</p>')+
-   '<label class="fa-check"><input id="faNames" type="checkbox"'+(family.names?' checked':'')+'><span>Save nicknames too<small>Otherwise only the face is saved, and nicknames stay on this device.</small></span></label><button class="primary" data-action="fam-arrange">'+(here.length?'Save to my account':'Continue')+'</button>','who')
+   return '<div class="pp-row fa-who">'+face(p)+'<b>'+esc(called(p))+'<small>'+level(p.highest)+(p.young?' · Under 13':'')+'</small></b><select data-who="'+p.id+'" aria-label="'+esc(called(p))+'"><option value="new">Add to the account</option>'+there.map(s=>'<option value="'+s.id+'"'+(s===same&&!p.young?' selected':'')+'>Same as '+esc(called(s))+', '+level(s.highest).toLowerCase()+'</option>').join('')+'<option value="off"'+(p.young?' selected':'')+'>Only on this device</option></select></div>'}).join('')+'</div>':'<p>Your players come to this device now.</p>')+
+   (here.some(p=>p.young)?'<p>Players under 13 go in only if you choose it here.</p>':'')+
+   '<label class="fa-check"><input id="faNames" type="checkbox"'+(family.names?' checked':'')+'><span>Save nicknames too<small>Otherwise only the face is saved, and nicknames stay on this device.</small></span></label><button class="primary" data-action="fam-arrange">'+(here.length?'Save to my account':'Continue')+'</button>'+(here.length?'<p class="pp-small">You say yes for every player you add.</p>':''),'who')
  }
  function account(text=''){
   const list=family.list,inside=list.filter(p=>!p.gone),gone=list.filter(p=>p.gone),out=family.out;
@@ -80,7 +81,9 @@ export function createFamilyPages({family,people,art,modal,toast,leave,joined}){
   if(a==='settings')passed=false;
   if(a!=='fam'&&!a.startsWith('fam-'))return false;
   const p=family.list.find(x=>x.id===data.id);
-  if(a==='fam'){passed?open():gate()}
+  if(!ages.maySignIn(people.on)){passed=false;page('For grown-ups','<p>The family account belongs to somebody who is 16 or older. Switch to their player, or add one for them.</p>'+plain(people.several?'who':'who-add',people.several?'Switch player':'Add a player')+'<i class="pp-gap"></i>'+plain('settings','Back'),'young')}
+  else if(a==='fam'&&!data.asked&&!ages.group(people.on)&&ages.ask)ages.ask(()=>act('fam',{asked:1}));
+  else if(a==='fam'){passed?open():gate()}
   else if(a==='fam-sum'){if(+$('faSum').value===sum[0]*sum[1]){passed=true;open()}else gate('Not quite. Here is another one.')}
   else if(!passed)gate();
   else if(a==='fam-send')send();
@@ -103,5 +106,5 @@ export function createFamilyPages({family,people,art,modal,toast,leave,joined}){
   else if(a==='fam-wiped')run('Deleting…',async()=>{await family.erase();leave()},account).then(ok=>{if(ok&&on('busy')){passed=false;page('All deleted','<p>Your account is gone. The players stay on this device.</p><button class="primary" data-action="close">Done</button>','bye')}});
   return true
  }
- return {act,row:()=>'<button class="secondary" data-action="fam">'+(family.signedIn?'Family account':family.lapsed?'Family account · Sign in again':'Save for the whole family')+'</button>'}
+ return {act,row:()=>!ages.maySignIn(people.on)?'':'<button class="secondary" data-action="fam">'+(family.signedIn?'Family account':family.lapsed?'Family account · Sign in again':'Save for the whole family')+'</button>'}
 }

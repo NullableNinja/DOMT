@@ -1,5 +1,5 @@
 // "Who's playing?" and the three small pages behind it. What it means to be somebody is in people.mjs.
-import {FACES,MOST,KEEP} from './people.mjs';
+import {FACES,MOST,KEEP,cleanName} from './people.mjs';
 import {COMP} from './office.mjs';
 import {plain,pair} from './sheets.mjs';
 export const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -7,7 +7,7 @@ export const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 export const called=p=>p.name||COMP[p.face].name.replace(/^Professor /,'').split(' ')[0];
 const days=n=>n+(n===1?' day':' days');
 
-export function createWho({people,art,modal,close,settle,toast,started,changed=()=>{}}){
+export function createWho({people,art,modal,close,settle,toast,started,changed=()=>{},kept=()=>false}){
  const $=id=>document.getElementById(id);
  let starting=false,form=null;
  const face=(p,extra='')=>'<i class="pp-face'+extra+'" aria-hidden="true">'+art(p.face)+'</i>';
@@ -17,6 +17,7 @@ export function createWho({people,art,modal,close,settle,toast,started,changed=(
   modal('<h2>Who’s playing?</h2><div class="pp-grid n'+(list.length+(list.length<MOST))+'">'+list.map(p=>
    '<button class="pp-card'+(p.id===on?' on':'')+'" data-action="who-play" data-id="'+p.id+'">'+face(p)+'<b>'+esc(called(p))+'</b>'+(p.id===on?'<span class="sr-only"> is playing now</span>':'')+'</button>').join('')+
    (list.length<MOST?'<button class="pp-card pp-add" data-action="who-add"><i class="pp-face" aria-hidden="true">+</i><b>Add</b><span class="sr-only"> somebody</span></button>':'')+'</div>'+
+   (kept()?'<p class="pp-small">The level you were in is kept.</p>':'')+
    (starting?'':'<button class="text-btn" data-action="who-list">Change or remove</button>'),!starting,'pp-dialog')
  }
  // One form for somebody new and for changing a face.
@@ -27,8 +28,11 @@ export function createWho({people,art,modal,close,settle,toast,started,changed=(
    const free=people.faceFree(f,form.id);
    return '<button class="pp-pick" role="radio" aria-checked="'+(f===form.face)+'" data-action="who-face" data-id="'+f+'" aria-label="'+COMP[f].name+(free?'':', taken')+'"'+(free?'':' disabled')+'>'+face({face:f})+'</button>'}).join('')+'</div>'+
    '<label for="ppName">Nickname, if you like</label><input id="ppName" type="text" maxlength="24" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" placeholder="'+called({face:form.face})+'" value="'+esc(p?.name||'')+'">'+
-   '<button class="primary" data-action="who-keep">'+(p?'Save':'Start a new game')+'</button>'+(p?'':'<p class="pp-small">Everybody has their own map, coins and pets.</p>')+plain(p?'who-list':'who','Back'),true,'pp-dialog')
+   '<button class="primary" data-action="who-keep">'+(p?'Save':'Add '+esc(called({face:form.face})))+'</button>'+(p?'':'<p class="pp-small">A new game of their own. Nobody else’s game changes.</p>')+plain(p?'who-list':'who','Back'),true,'pp-dialog')
  }
+ // The button says who is about to be added.
+ function label(){const b=document.querySelector('#modal [data-action=who-keep]');if(b&&form&&!form.id)b.textContent='Add '+called({face:form.face,name:cleanName($('ppName').value)})}
+ document.addEventListener('input',e=>{if(e.target.id==='ppName')label()});
  function manage(){
   const list=people.list,gone=people.gone,now=Date.now();
   modal('<h2>Players</h2><div class="pp-rows">'+list.map(p=>'<div class="pp-row">'+face(p)+'<b>'+esc(called(p))+'</b><span>'+
@@ -66,7 +70,7 @@ export function createWho({people,art,modal,close,settle,toast,started,changed=(
    else if(a==='who-face'){
     form.face=+id;
     for(const b of document.querySelectorAll('.pp-pick'))b.setAttribute('aria-checked',String(b.dataset.id===id));
-    $('ppName').placeholder=called({face:form.face})
+    $('ppName').placeholder=called({face:form.face});label()
    }
    else if(a==='who-keep'){
     const next={face:form.face,name:$('ppName').value};

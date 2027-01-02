@@ -139,9 +139,10 @@ import {createAudio} from './audio.mjs';
 import {soundPicker,pickSound} from './sound-picker.mjs';
 import {levelTitle,scenarioName,boardName,progressOf,remaining,counted,describeGoals,obstacleGroups,kindsLeft,previews,attackText} from './objectives.mjs';
 import {people,FIRST as DEVICE} from './people.mjs';
-import {createWho} from './people-ui.mjs';
+import {createWho,called,esc} from './people-ui.mjs';
 import {ACCOUNTS,createFamily} from './family.mjs';
 import {createFamilyPages} from './family-ui.mjs';
+import {createAges} from './family-ages.mjs';
 const $=id=>document.getElementById(id);
 people.tidy();
 const KEY=people.key;
@@ -157,7 +158,8 @@ watchPieces();
 const keptPlace=createBookmark({key:KEY,today:dayIndex,asked:!!codes?.asked});keptPlace.open();
 let codeEntry=false,codeNote='';
 // The grown-up's account, once there is a server for it. A player in it syncs there instead of with a code.
-const family=online&&ACCOUNTS?createFamily({people,build:VERSION,drop:()=>cloud?.unlink()}):null;
+const ages=createAges();
+const family=online&&ACCOUNTS?createFamily({people,ages,build:VERSION,drop:()=>cloud?.unlink()}):null;
 const syncScreen=v=>codes?codeScreen(v,save,reviewChoice,{family:!!family?.has(people.on),code:codes.get()&&showCode(codes.get()),entry:codeEntry,note:codeNote}):cloudScreen(v,save,reviewChoice);
 const defaults=()=>({coins:180,highest:1,stars:{},streak:0,companions:{0:1},equipped:0,boosts:{cut:2,cross:1,prism:1},settings:{theme:'dark',music:true,sound:true,muted:false,musicVolume:40,soundVolume:72,motion:!window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches,haptic:true,training:true},mode:'journey',journey:null,trial:null});
 let save=defaults();try{let s=vault.load();if(s&&s.highest>=1)save={...save,...s,settings:{...save.settings,...s.settings,...(s.settings?.sound===false&&s.settings?.music===undefined?{music:false}:{})},boosts:{...save.boosts,...s.boosts}}}catch{}
@@ -290,8 +292,8 @@ function setupCloud(){
 }
 
 // Somebody else plays next. Their game starts the way any game starts, and this one stays as it is.
-const pages=family&&createFamilyPages({family,people,art:creature,modal,toast:x=>toast(x),leave(){who.button()},joined(){who.button();greetFamily()}});
-const who=createWho({people,art:creature,modal,toast:x=>toast(x),changed:id=>family?.changed(id),
+const pages=family&&createFamilyPages({family,people,ages,art:creature,modal,toast:x=>toast(x),leave(){who.button()},joined(){who.button();greetFamily()}});
+const who=createWho({people,art:creature,modal,toast:x=>toast(x),changed:id=>family?.changed(id),kept:()=>tab==='play'&&state()?.status==='playing'&&state().turn>0,
  close(first){closeModal();if(first&&tab==='map')offerNews()},
  async settle(){
   if(busy||applyingCloud)return false;
@@ -2538,7 +2540,7 @@ async function reviewSave(file){
  try{
   const candidate=await readSave(file);if(!$('saveFile'))return;
   pendingSave=candidate;
-  modal('<h2>Load this save?</h2><div class="sh-swap"><span>Now<b>Level '+save.highest+'</b></span><i aria-hidden="true">→</i><span>Imported<b>Level '+candidate.highest+'</b></span></div><p>This replaces the current game on this browser. Your current file will be kept as the previous backup.</p><button class="primary" data-action="accept-import">Use imported save</button><button class="secondary" data-action="saves">Cancel</button>')
+  modal('<h2>Load this save'+(people.several?' for '+esc(called(people.me)):'')+'?</h2><div class="sh-swap"><span>Now<b>Level '+save.highest+'</b></span><i aria-hidden="true">→</i><span>Imported<b>Level '+candidate.highest+'</b></span></div><p>This replaces the current game on this browser. Your current file will be kept as the previous backup.</p><button class="primary" data-action="accept-import">Use imported save</button><button class="secondary" data-action="saves">Cancel</button>')
  }catch(e){toast(e.away?e.message:'Could not read that save. No changes made.')}
 }
 function reviewCopy(index){

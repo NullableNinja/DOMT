@@ -1,8 +1,8 @@
 // Several people in a real browser: switching in the middle of a level, an older version on the same
 // storage, the question after a break, removing and bringing back, a full disk, two tabs.
-// node tools/people-check.cjs <dist> [older dist]
+// node tools/people-check.cjs <dist> [older dist ...]
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),assert=require('assert');
-const D=path.resolve(process.argv[2]||'dist'),OLD=process.argv[3]&&path.resolve(process.argv[3]),K='unfolded-save-v1',L='unfolded-people-v1';
+const D=path.resolve(process.argv[2]||'dist'),OLD=process.argv.slice(3).map(x=>path.resolve(x)),K='unfolded-save-v1',L='unfolded-people-v1';
 const T={html:'text/html',css:'text/css',mjs:'text/javascript',js:'text/javascript',webp:'image/webp',png:'image/png',svg:'image/svg+xml',woff2:'font/woff2',mp3:'audio/mpeg',json:'application/json',webmanifest:'application/json'};
 const saveAt=n=>({coins:1240,highest:n,stars:Object.fromEntries(Array.from({length:n-1},(_,i)=>[i+1,2])),streak:2,companions:{0:1,1:2},equipped:1,boosts:{cut:3,cross:3,prism:2},settings:{theme:'light',music:false,sound:false,motion:false,training:false},mode:'journey',journey:null,trial:null,seen:{}});
 (async()=>{
@@ -50,13 +50,18 @@ const saveAt=n=>({coins:1240,highest:n,stars:Object.fromEntries(Array.from({leng
  await start(p);assert.equal(await p.locator('.pp-card').count(),0,'Not asked again at once');
  say('the question comes after a break and only then');
  // 4. An older version: the first player, unchanged, and everybody is there again afterwards.
- if(OLD){
-  const other=await disk(p,K+'~'+mia),people=await disk(p,L);
-  root=OLD;await start(p);await p.waitForTimeout(300);await same('in the older version');assert.equal(JSON.parse(await disk(p,K)).highest,45);assert.equal(await p.locator('.pp-me').count(),0);
-  assert.equal(await disk(p,K+'~'+mia),other);assert.equal(JSON.parse(await disk(p,L)).people.length,JSON.parse(people).people.length);
+ // Five people by now, four of them with games of their own.
+ await p.evaluate(([K,L,s])=>{const d=JSON.parse(localStorage[L]);[2,5,8].forEach((face,i)=>{const id='aaaaaaa'+i;d.people.push({id,face,name:'P'+i,at:1});for(const end of ['','-recovery','-code-v1','-place-v1'])localStorage[K+'~'+id+end]=end?'{"of":'+i+'}':JSON.stringify({...s,highest:10+i})});localStorage[L]=JSON.stringify(d)},[K,L,saveAt(9)]);
+ const others=()=>p.evaluate(()=>JSON.stringify(Object.entries(localStorage).filter(([k])=>k.includes('~')).sort()));
+ for(const old of OLD){
+  const other=await others(),people=await disk(p,L);
+  root=old;await start(p);await p.waitForTimeout(300);await same('in the older version');assert.equal(JSON.parse(await disk(p,K)).highest,45);assert.equal(await p.locator('.pp-me').count(),0);
+  await clear(p);await tap(p,'[data-action=settings]');await tap(p,'#modal [data-action=motion]');assert.equal(JSON.parse(await disk(p,K)).settings.motion,true,'The older version saves');await tap(p,'#modal [data-action=motion]');
+  assert.equal(await others(),other);assert.equal(JSON.parse(await disk(p,L)).people.length,JSON.parse(people).people.length);
   root=D;await start(p);await same('back in this version');assert.equal(await p.locator('.pp-me').count(),1);
-  say('an older version plays the first save and leaves the others alone')
+  say('an older version ('+(fs.readFileSync(old+'/online.mjs','utf8').match(/VERSION='([^']+)/)||[])[1]+', '+path.basename(path.dirname(old))+') plays the first save and leaves four others alone')
  }
+ await p.evaluate(([K,L])=>{const d=JSON.parse(localStorage[L]);d.people=d.people.filter(x=>!/^aaaaaaa/.test(x.id));localStorage[L]=JSON.stringify(d);for(const k of Object.keys(localStorage))if(k.includes('~aaaaaaa'))localStorage.removeItem(k)},[K,L]);await start(p);
  // 5. Reset touches one player. Removing asks twice and can be undone.
  await clear(p);await swap(p,mia);await clear(p);await tap(p,'[data-action=settings]');await tap(p,'[data-action=reset-confirm]');const r=again(p);await tap(p,'[data-action=reset]');await r;await p.waitForSelector('.hm-play');
  assert.equal(JSON.parse(await disk(p,K)).highest,45);await clear(p);await swap(p,'first');await clear(p);
@@ -76,6 +81,27 @@ const saveAt=n=>({coins:1240,highest:n,stars:Object.fromEntries(Array.from({leng
  const was=await disk(p,K+'~'+mia);await p.bringToFront();await tap(p,'[data-action=settings]');await tap(p,'#modal [data-action=hints]');
  assert.equal(JSON.parse(await disk(p,K)).settings.hints,false);assert.equal(await disk(p,K+'~'+mia),was);assert.equal(await p.locator('#saveWarning').count(),0);
  say('two tabs for two players do not meet');
+ // Both play at once. Every write is noted: none may carry the other's name.
+ for(const w of [p,q])await w.evaluate(()=>{window.wrote=new Set();const set=Storage.prototype.setItem,del=Storage.prototype.removeItem;Storage.prototype.setItem=function(k,v){if(this===localStorage)wrote.add(k);return set.call(this,k,v)};Storage.prototype.removeItem=function(k){if(this===localStorage)wrote.add(k);return del.call(this,k)}});
+ await tap(p,'#modal .close');
+ const board2=async w=>{await tap(w,'.hm-play');await w.waitForTimeout(600);for(let i=0;i<5&&!await w.locator('#modal').isHidden();i++){const g=w.locator('#modal :is([data-action=start-board],.dk-go)');if(await g.count())await g.first().click().catch(()=>{});await w.waitForTimeout(600)}await w.waitForSelector('#board .cell')};
+ await board2(p);await board2(q);
+ const turns=async(w,k)=>{const s=JSON.parse(await disk(w,k));return s[s.mode].turn};
+ const go2=async(w,k)=>{const n=await turns(w,k),m=await w.evaluate(async([v,k])=>{const s=JSON.parse(localStorage[k]),x=(await import('/engine.mjs'+v)).suggest(s[s.mode]);return [x.a,x.b]},[v,k]);for(const i of m)await w.locator('.cell[data-i="'+i+'"]').click({timeout:4000}).catch(()=>{});await w.waitForFunction(([k,n])=>{const s=JSON.parse(localStorage[k]);return s[s.mode].turn>n},[k,n])};
+ const mk=K+'~'+mia;await p.bringToFront();await go2(p,K);await q.bringToFront();await go2(q,mk);await p.bringToFront();await p.waitForTimeout(700);await go2(p,K);
+ const wp=await p.evaluate(()=>[...wrote]),wq=await q.evaluate(()=>[...wrote]);
+ assert(wp.includes(K)&&!wp.some(k=>k.includes('~')),'Dad wrote '+wp);assert(wq.includes(mk)&&wq.every(k=>k.includes('~'+mia)||k===L||/-(stats|tally)-v1$/.test(k)),'Mia wrote '+wq);
+ assert.equal(JSON.parse(await disk(p,K)).highest,45);assert.equal(JSON.parse(await disk(p,mk)).highest,1);
+ say('two windows play at once and write only under their own keys');await q.close();
+ // A backup file of one person asks before it goes into another's game, and says into whose.
+ await start(p);await clear(p);await swap(p,'first');await clear(p);const file=await p.evaluate(async([v,k])=>(await import('/transfer.mjs'+v)).encodeSave(JSON.parse(localStorage[k])),[v,mk]),mine=await disk(p,K);
+ await tap(p,'[data-action=settings]');await tap(p,'#modal [data-action=saves]');await p.setInputFiles('#saveFile',{name:'mia.json',mimeType:'application/json',buffer:Buffer.from(file)});
+ await p.waitForFunction(()=>/^Load this save for Pip/.test(document.querySelector('#modal h2')?.innerText));assert.equal(await disk(p,K),mine,'Nothing before a yes');await tap(p,'#modal [data-action=saves]');assert.equal(await disk(p,K),mine);
+ say('a backup file says whose game it would replace, and asks');
+ // Storage switched off, as some private windows do: one game that says it cannot be kept, no second player.
+ {const c=await b.newContext({viewport:{width:393,height:852},serviceWorkers:'block'});await c.route('http://x.test/**',r=>{const u=new URL(r.request().url()).pathname.slice(1)||'index.html';try{r.fulfill({body:fs.readFileSync(root+'/'+u),contentType:T[u.split('.').pop()]})}catch{r.fulfill({status:404,body:''})}});
+  await c.addInitScript(()=>Object.defineProperty(window,'localStorage',{configurable:true,get(){throw new DOMException('no','SecurityError')}}));const w=await c.newPage();w.setDefaultTimeout(9000);w.on('pageerror',e=>errors.push(e.message));await start(w);assert.equal(await w.locator('#saveWarning').count(),1);
+  await clear(w);await w.locator('[data-action=settings]').first().click();await w.locator('[data-action=who-add]').click();await w.locator('[data-action=who-keep]').click();await w.waitForTimeout(400);assert.equal(await w.locator('.hm-play').count(),1);assert.match(await w.locator('#toast').innerText(),/no room|won’t|space/i);await c.close();say('without storage nobody is added and the game still runs')}
  // 8. A brand new player on a brand new device is asked nothing.
  const n=await fresh(0);assert.equal(await n.locator('.pp-me,.pp-card').count(),0);assert.equal(await disk(n,L),null);
  say('a new device asks nothing');

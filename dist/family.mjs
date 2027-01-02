@@ -11,6 +11,7 @@ import {createSync} from './cloud.mjs';
 import {createVault} from './safekeep.mjs';
 import {encodeSave} from './transfer.mjs';
 import {keyOf,makeId} from './people.mjs';
+import {createAges} from './family-ages.mjs';
 
 // Off until cloud/0004-accounts.sql is applied and mail is set up, see docs/profiles.md. Then set this to true.
 export const ACCOUNTS=false;
@@ -33,7 +34,7 @@ export async function knock(path,body,token){
  return data
 }
 
-export function createFamily({people,build,storage,knocking=knock,send=call,now=Date.now,locks=globalThis.navigator?.locks,drop=()=>{}}){
+export function createFamily({people,build,storage,knocking=knock,send=call,now=Date.now,locks=globalThis.navigator?.locks,drop=()=>{},ages=createAges({storage})}){
  storage??=globalThis.localStorage;
  function read(){
   let d;try{d=JSON.parse(storage.getItem(BOOK))}catch{}
@@ -150,12 +151,12 @@ export function createFamily({people,build,storage,knocking=knock,send=call,now=
   for(const s of there.filter(p=>!p.gone)){
    const d=read();
    if(Object.values(d.links).includes(s.id)||d.skip.includes(s.id))continue;
-   const before=Object.keys(d.was).find(l=>d.was[l]===s.id&&people.knows(l)),empty=people.list.find(p=>!d.links[p.id]&&!d.off.includes(p.id)&&fresh(game(p.id)));
+   const before=Object.keys(d.was).find(l=>d.was[l]===s.id&&people.knows(l)),only=people.list,empty=only.length===1&&!d.links[only[0].id]&&!d.off.includes(only[0].id)&&fresh(game(only[0].id))?only[0]:null;
    if(before)join(before,s.id);
    else if(empty){join(empty.id,s.id);people.edit(empty.id,{face:people.faceFree(s.face,empty.id)?s.face:empty.face,name:s.name||empty.name})}
    else{const local=people.adopt(s);if(local)join(local,s.id)}
   }
-  for(const p of unlinked(read())){
+  for(const p of unlinked(read()).filter(p=>ages.joinsAlone(p.id))){
    if(there.filter(s=>!s.gone).length>=6)break;
    await enroll(p.id);there.push({id:read().links[p.id],gone:0})
   }
@@ -171,18 +172,18 @@ export function createFamily({people,build,storage,knocking=knock,send=call,now=
   has:local=>!!read().links[local],
   exchange:exchangeFor(people.on),
   // Who still has to be asked about, and who in the account they could be.
-  get open(){const d=read(),taken=Object.values(d.links);return {here:unlinked(d).map(p=>({...p,highest:game(p.id).highest})),there:(list||[]).filter(p=>!p.gone&&!taken.includes(p.id))}},
+  get open(){const d=read(),taken=Object.values(d.links);return {here:unlinked(d).map(p=>({...p,highest:game(p.id).highest,young:ages.needsYes(p.id)})),there:(list||[]).filter(p=>!p.gone&&!taken.includes(p.id))}},
   get list(){const d=read();return (list||[]).map(p=>{const local=Object.keys(d.links).find(l=>d.links[l]===p.id&&people.list.some(q=>q.id===l))||'';return {...p,local,highest:local&&game(local)?.highest||p.highest}})},
   // Players who stay on this device only.
-  get out(){const d=read();return people.list.filter(p=>!d.links[p.id]&&d.off.includes(p.id))},
-  take(local){change(d=>{d.off=without(d.off,local);delete d.was[local]});return this.look()},
+  get out(){const d=read();return people.list.filter(p=>!d.links[p.id]&&(d.off.includes(p.id)||!fresh(game(p.id))))},
+  async take(local){await load();if(list.filter(p=>!p.gone).length>=6)throw issue('full');await enroll(local);return this.look()},
   write:mail=>knocking('otp',{email:mail,create_user:true}),
   async enter(mail,pin){const s=await knocking('verify',{type:'email',email:mail,token:pin});change(d=>session(d,s,mail));await load()},
   // choice: {player here: 'new' | 'off' | id of a player in the account}
   async arrange(choice,names){
    await sure('domt_family_names',{p_yes:!!names});change(d=>{d.names=!!names});
    for(const p of this.open.here){
-    const c=choice[p.id]||'new';
+    const c=choice[p.id]||'off';
     if(c==='off')change(d=>{d.off.push(p.id)});
     else if(c!=='new'&&this.open.there.some(s=>s.id===c))join(p.id,c);
     else await enroll(p.id)

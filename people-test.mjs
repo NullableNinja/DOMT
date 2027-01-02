@@ -44,9 +44,9 @@ p.remove(ben);t+=KEEP;p.tidy();
 assert(!Object.keys(s.all()).some(k=>k.includes(ben)),'Gone for good, every key');assert(!s.getItem(LIST).includes(ben));
 assert.equal(s.getItem(FIRST),save(45));assert(s.getItem(p.key),'Nobody else lost anything');
 // The first player can go too. The totals belong to the device and stay.
-s.setItem(FIRST+'-stats-v1','keep');s.setItem(FIRST+'-tally-v1','keep');
+s.setItem(FIRST+'-age-v1','{}');s.setItem(FIRST+'-stats-v1','keep');s.setItem(FIRST+'-tally-v1','keep');
 p.remove('first');t+=KEEP+1;p.tidy();
-assert.equal(s.getItem(FIRST),null);assert.equal(s.getItem(FIRST+'-recovery'),null);assert.equal(s.getItem(FIRST+'-stats-v1'),'keep');assert.equal(s.getItem(FIRST+'-tally-v1'),'keep');
+assert.equal(s.getItem(FIRST),null);assert.equal(s.getItem(FIRST+'-recovery'),null);assert.equal(s.getItem(FIRST+'-age-v1'),null);assert.equal(s.getItem(FIRST+'-stats-v1'),'keep');assert.equal(s.getItem(FIRST+'-tally-v1'),'keep');
 assert(!p.list.some(x=>x.id==='first'));
 // An older version started a game there. It shows up as somebody.
 s.setItem(FIRST,save(2));assert(p.list.some(x=>x.id==='first'));
@@ -64,6 +64,9 @@ for(const bad of [null,'{','[]','{"people":5}','{"people":[{"id":"../../x"},null
 assert.equal(createPeople({storage:disk({[LIST]:JSON.stringify({people:[{id:'first',gone:5}]})}),now}).list.length,1,'Somebody can always play');
 // No room: nothing changes.
 {const d=disk({[FIRST]:save(45)}),q=createPeople({storage:d,now}),was=JSON.stringify(d.all());d.cap(300);assert.equal(q.room(),false);d.cap(90);assert.equal(q.add({face:2,name:'Ben'}),false);assert.equal(JSON.stringify(d.all()),was)}
+// For the week's race: read only, everybody who is here, and a broken save is no reason to stop.
+{const d=disk({[FIRST]:save(9,{got:4}),[FIRST+'~aaaaaaaa']:'{',[FIRST+'~bbbbbbbb']:save(2,{got:0})}),q=createPeople({storage:d,now}),was=JSON.stringify(d.all());
+ assert.deepEqual(q.family(x=>x.got).map(x=>[x.id,x.on,x.got]),[['first',true,4],['aaaaaaaa',false,null],['bbbbbbbb',false,0]]);assert.deepEqual(q.family(()=>{throw 1}).map(x=>x.got),[null,null,null]);assert.equal(JSON.stringify(d.all()),was)}
 // Names
 assert.equal(cleanName('  Zoë   B  '),'Zoë B');assert.equal(cleanName('abcdefghijklmnop'),'abcdefghijkl');assert.equal(cleanName('👨‍👩‍👧‍👦'.repeat(20)).length<=40,true);assert.equal(cleanName(null),'');
 for(let i=0;i<500;i++)assert.match(makeId(),/^[a-z0-9]{8}$/);

@@ -22,6 +22,8 @@ The sign-in for grown-ups is a second step, see [Part 2](#part-2-the-grown-up-ac
 | `unfolded-people-v1` | The device: `{v, on, seen, people: [{id, face, name, at, gone?}]}` |
 | `unfolded-save-v1-stats-v1` `unfolded-save-v1-tally-v1` | The device, as before. A family counts as one visitor, and a grown-up who turned the totals off has turned them off for everybody |
 
+The age group of `age.mjs` (branch `claude/first-start`) lies beside each save too, with `-age-v1` behind, so it belongs to a person. Who shows what this week: `people.family(look)` reads everybody's save and writes nothing.
+
 There are no new fields in the save. The list holds no progress. If it is lost or broken, everybody is found again by their save keys; only nicknames and chosen faces are gone.
 
 **Switching** saves first. If that fails (full disk), nobody is switched and the save page opens. Then the list notes who plays and the page loads again, so nothing of one person is left in memory for the next. A page belongs to one person until it loads again, so two tabs can be two people.
@@ -30,7 +32,7 @@ New modules with a small memory of their own must ask for their key: `slot('unfo
 
 ## Way back to an older version
 
-An older version reads `unfolded-save-v1` only. It opens the first person's game exactly as it stands, half played board included. It does not show the others and does not touch their keys. When the new version returns, everybody is there again. Checked in a browser with `node tools/people-check.cjs dist <older dist>`.
+An older version reads `unfolded-save-v1` only. It opens the first person's game exactly as it stands, half played board included. It does not show the others and does not touch their keys. Tried with 2.9.3 and five people. When the new version returns, everybody is there again. Checked in a browser with `node tools/people-check.cjs dist <older dist>`.
 
 If the first person was removed more than 30 days ago, an older version finds no save and starts a new game. The new version then lists that game as one more player.
 
@@ -38,6 +40,8 @@ If the first person was removed more than 30 days ago, an older version finds no
 
 - The browser gives all games together about 5 million characters. A game at level 6,000 takes about 130,000, and up to seven times that with its recovery copies, so six very far players may not fit. A new player is only added if 400,000 are free.
 - Safari may delete what a site has stored after seven days without a visit, for every player at once. Installing the game or a cloud copy helps.
+- Two windows can be two people. If one of them is loaded again, it opens whoever was switched to last, on any window.
+- Where a browser blocks storage altogether, the game runs and says that nothing is kept. Nobody can be added.
 - Profiles are not locked. Anybody with the device can open any of them.
 - Save codes work as before, one for each person.
 
@@ -52,7 +56,15 @@ Hidden until `ACCOUNTS` in `dist/family.mjs` is `true`. With it off, no row appe
 3. "Who is who?": for each player on this device, add to the account, same as somebody already in it, or only on this device. Nicknames are off until ticked.
 4. The account page: who is in it, take out (asked twice, 30 days to put back), nicknames on or off, sign out, delete the account (asked twice, at once).
 
-On a new phone everybody arrives after signing in. A game that has not finished level 1 makes room for them. Players added later join by themselves once they have finished a level.
+On a new phone everybody arrives after signing in. A game that has not finished level 1 makes room for them. Players of 13 and over who are added later join by themselves once they have finished a level. The others wait on the account page until they are added.
+
+## Age groups
+
+`dist/family-ages.mjs` is the one place where players, the account and the age question meet.
+
+- Only somebody in the group `grown` (16 and over) is offered the sign-in. Whoever has not been asked gets the sum first, or the age question if `createAges({ask})` is given one.
+- A player under 13 starts at "only on this device" and goes up only when the grown-up chooses it. They never join by themselves. The same goes for players nobody has asked yet, once the account is set up.
+- The age group is never sent. On another device the question comes again.
 
 ## How it works
 

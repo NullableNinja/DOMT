@@ -12,7 +12,7 @@ export const FACES=[0,1,2,3,5,6,8,10,11,13,16,20];
 const tail=id=>id===BASE?'':'~'+id;
 export const keyOf=id=>FIRST+tail(id);
 // What lies beside a save. The two totals belong to the device, not to a person, so they are not listed.
-const BESIDE=['','-recovery','-backup','-notes','-sync-v1','-code-v1','-safe-v1','-place-v1','-repairs-v1'];
+const BESIDE=['','-recovery','-backup','-notes','-sync-v1','-code-v1','-safe-v1','-place-v1','-repairs-v1','-age-v1'];
 const LOOSE=['unfolded-news-v1','unfolded-page-v1','unfolded-season-v1','unfolded-shape-v1'];
 const plain=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
 const time=n=>Number.isSafeInteger(n)&&n>0?n:0;
@@ -65,6 +65,8 @@ export function createPeople({storage,now=Date.now}={}){
   get list(){return here(read())},
   get gone(){return read().people.filter(p=>p.gone&&p.gone+KEEP>now())},
   get several(){return here(read()).length>1},
+  // Everybody here and what `look` finds in their save on disk. Reads only. null where a save is missing or broken.
+  family:look=>here(read()).map(p=>{let got=null;try{const s=JSON.parse(storage.getItem(keyOf(p.id)));if(plain(s))got=look(s)??null}catch{}return {id:p.id,face:p.face,name:p.name,on:p.id===on,got}}),
   faceFree:(face,but)=>free(face,read(),but),
   room,
   // The new one is on the list and plays next. Returns the id.
