@@ -21,10 +21,10 @@
 // MOVES=800000, with LEVELS, keeps the deal and only chooses the moves again, with 600 players numbered from
 // there. The first look picks deals that were lucky for its own players, so new ones win about four
 // points less. Use it where CHECK is off the mark.
-// FIX=1, with LEVELS, tries other jobs on a sheet that no deal could save: fewer obstacles, and one or
-// two colors to collect as well. An older rule gets a color too, so that a coworker has something to do:
-// by themselves, lumps, columns and headlines do not care for a skill, and it still costs a move.
-// A color never repeats one of the level before or after, so put the other results in first.
+// FIX=1, with LEVELS, puts a few obstacles beside an older rule. By themselves, lumps, columns and
+// headlines do not care for a coworker's skill, and it still costs a move.
+// PROOF=900000, with LEVELS, plays the boards as they ship with 600 new players each: without help, with a
+// coworker and a power, and with each power alone.
 // PLAIN=1 leaves out the boards with this volume’s own two rules, and PLAIN=0 plays only those.
 // Neither plays bosses. Those have bases already, and tune-bosses.mjs does the rest.
 // LIST=1 only says which cases a run would play.
@@ -42,6 +42,7 @@ import {skillCells,neighbors} from './dist/engine.mjs';
 import {COMP} from './dist/office.mjs';
 import {aim} from './sim/skill.mjs';
 import {plateReady} from './dist/pressroom.mjs';
+import {castOf} from './dist/arrivals.mjs';
 // A slightly longer peak or hard file is easier to cut close than a short one.
 // An easy board of this volume's own rules may be lost now and then.
 // The first board of a rule wins itself, so it may have a few moves over.
@@ -162,15 +163,14 @@ function resize(page,level,factor){
 }
 // Fewest, most and where to start. Short words and single pages teach nothing.
 const sizes={tracing:[1,6,2],behind:[3,16,6],quiet:[4,20,8],points:[2,14,6],timetable:[6,40,14],tunnel:[2,12,4],sluice:[2,14,4],pulp:[2,16,4],rejects:[4,30,9],roller:[3,16,6],headline:[5,20,10],lantern:[2,14,5],plate:[5,16,7],address:[3,20,6],postage:[3,20,8],express:[3,20,6],letters:[3,20,4]};
-const colorsOf=level=>level<1?[]:makeLevel(level).goals.filter(g=>g.kind==='color').map(g=>g.c);
+const calm='archivebox corrugated cabinet cocoon staple docket ribbon envelope desk laminate wax paperwork'.split(' ');
 function fix(level){
- const page=CAMPAIGN[level-1],own=structuredClone(page),kind=kindOf(level),turns=aims[kind][4],beside=[...colorsOf(level-1),...colorsOf(level+1)],found=[];
- const jobs=own.fastener?[[1,0,16,.8],[1,0,26,.6]]:[[1,7,30],[2,5,24],[2,8,30],[1,4,40]];
- for(const [collect,amount,collection,part] of jobs)for(let seed=FROM,deals=0;seed<FROM+20&&deals<4;seed++){
-  Object.assign(page,structuredClone(own),{seed,moves:CAP,collect,collection,amount});if(part)page.size=Math.max(sizes[page.fastener][0],Math.round((page.size||sizes[page.fastener][2])*part));
+ const page=CAMPAIGN[level-1],own=structuredClone(page),kind=kindOf(level),turns=aims[kind][4],found=[];
+ const things=castOf(level).filter(t=>calm.includes(t)).slice(0,3);
+ for(const type of things)for(const [amount,part] of [[3,.8],[5,.6],[7,.5]])for(let seed=FROM,deals=0;seed<FROM+12&&deals<3;seed++){
+  Object.assign(page,structuredClone(own),{seed,moves:CAP,types:[type],amount,also:true,size:Math.max(sizes[own.fastener][0],Math.round((own.size||sizes[own.fastener][2])*part))});
   let b=plain(level);
-  if(b.goals.length>3)break;
-  if(b.goals.some(g=>g.kind==='color'&&beside.includes(g.c)))continue;
+  if(crowded(b))continue;
   deals++;
   for(let pass=0;pass<3;pass++){
    b=plain(level);const hint=hintRoute(copy(b));if(hint===Infinity)break;
@@ -179,7 +179,6 @@ function fix(level){
    const was=JSON.stringify(page);
    if(Math.abs(typical/turns-1)<.2)break;
    const by=Math.max(.4,Math.min(2.5,turns/typical));
-   if(page.fastener)page.collection=Math.max(8,Math.min(50,Math.round(page.collection*by)));
    resize(page,level,by);if(JSON.stringify(page)===was)break;
   }
  }
@@ -219,7 +218,7 @@ function choose(level,kind,found){
   Object.assign(page,f.page);
   const b=plain(level),runs=Array.from({length:RUNS},(_,k)=>play(b,level,k)),at=settle(runs,f.hint,kind);
   if(!at)continue;
-  const how={rate:at.rate,...feel(runs,at.moves),...helped(b,level,at.moves,at.rate)},short=kind==='boss'?Math.max(0,20-at.moves)*6:0,ease=stroll(f.page,f.hint,at.moves)+(process.env.FIX?odd(at):0),cost=at.cost+flaw(how)+short+ease;
+  const how={rate:at.rate,...feel(runs,at.moves),...helped(b,level,at.moves,at.rate)},short=kind==='boss'?Math.max(0,20-at.moves)*6:0,ease=stroll(f.page,f.hint,at.moves)+(process.env.FIX?odd(at)+Math.max(0,at.rate-how.help)*80+Math.max(0,how.harm-.04)*80:0),cost=at.cost+flaw(how)+short+ease;
   if(!best||cost<best.cost)best={level,kind,hint:f.hint,...at,...how,cost,page:{...structuredClone(page),moves:at.moves},rows:runs.map(r=>under(r,at.moves+PIP))};
   if(!flaw(how)&&!short&&!ease&&fits({...at,kind}))break;
  }
@@ -294,6 +293,11 @@ function again(old){
  const {off,...at}=best;
  return {...old,...at,page:{...page,moves:at.moves},was:old.moves,rows:runs.slice(0,RUNS).map(r=>under(r,at.moves+PIP))};
 }
+function proof(level){
+ const b=makeLevel(level),from=+process.env.PROOF,win=(options,n=600)=>{let w=0;for(let k=0;k<n;k++)w+=play(b,level,k+from,options).won;return Math.round(1000*w/n)/10};
+ b.moves=b.initialMoves=b.moves+PIP;
+ return {level,none:win(),help:win({help:true,power:['row','bomb','prism'][level%3]}),skill:win({help:true}),...Object.fromEntries(['row','bomb','prism'].map(power=>[power,win({power})]))};
+}
 function check(level){
  const start=+process.env.CHECK>1?+process.env.CHECK:50000;
  const b=makeLevel(level),moves=b.moves+PIP;
@@ -326,4 +330,4 @@ if(isMainThread&&/calibrate-drafts/.test(process.argv[1])){
   w.on('error',fail);w.on('exit',ok);
   w.on('message',r=>r&&appendFileSync(out,JSON.stringify(r)+'\n'));
  })));
-}else if(!isMainThread&&workerData)for(const level of workerData)parentPort.postMessage(process.env.MOVES?again(level):process.env.HOLD?hold(level):process.env.CHECK?check(level):process.env.FIX?fix(level):process.env.REPAIR?repair(level):calibrate(level));
+}else if(!isMainThread&&workerData)for(const level of workerData)parentPort.postMessage(process.env.MOVES?again(level):process.env.HOLD?hold(level):process.env.PROOF?proof(level):process.env.CHECK?check(level):process.env.FIX?fix(level):process.env.REPAIR?repair(level):calibrate(level));

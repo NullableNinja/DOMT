@@ -177,7 +177,9 @@ function board(b,mode){
  }
  if('concept' in b){
   const c=b.concept;
-  assert(b.boss===null&&b.level>=1001&&b.level<=10000&&b.goals.length===1&&b.goals[0].kind==='concept');
+  assert(b.boss===null&&b.level>=1001&&b.level<=10000&&b.goals[0].kind==='concept');
+  // First Drafts puts a few obstacles beside an older rule.
+  assert(b.goals.length===1||b.goals.length===2&&b.goals[1].kind==='obstacles'&&b.level>6000&&b.level<=7000);
   // Later volumes bring older rules back on their seventh cases, and the long file's varied
   // goals use the mail rules. Only the volumes' own rules stop where the last volume ends.
   if(isMarked(b))assert(b.level>ruleStart(b)&&(!isLate(b)||b.level<=7000)&&validMarks(b));

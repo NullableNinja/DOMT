@@ -323,6 +323,7 @@ export function makeLevel(level,variant=0,options={}){
   if(!page&&level>30)s.moves+=Math.min(6,Math.floor(level/40));
  }
  if(page?.fastener){if(Object.hasOwn(ruleBook,page.fastener))attachMarks(s,page.fastener,page.tier,page.size);else attachFastener(s,page.fastener)}
+ if(page?.also){const n=s.obstacles.filter(o=>o?.goal).length;if(n)goal(s,'obstacles',n)}
  s.initialMoves=s.moves;freshBoard(s);
  for(let i of s.cargoStarts)if(s.tiles[i])s.tiles[i]={c:-1,p:null,cargo:true};
  if(findMatches(s).length||legalMoves(s,1).length<1)freshBoard(s);
