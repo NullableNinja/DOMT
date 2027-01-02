@@ -12,6 +12,7 @@ import {introductions} from './dist/curriculum.mjs';
 import {recipeForLevel,CAMPAIGN} from './dist/level-catalog.mjs';
 import {beatOf} from './dist/big-bosses.mjs';
 import {attackText,describeGoals,remaining,previews} from './dist/objectives.mjs';
+let stay=0;
 const assertSettled=(s)=>{
  assert.equal(findMatches(s).length,0,'Outstanding match on level '+s.level);
  for(let i=0;i<s.mask.length;i++){
@@ -25,7 +26,8 @@ const assertSettled=(s)=>{
  for(const g of goals){
   let outstanding=remaining(g);
   if(g.kind==='boss')assert.equal(outstanding,s.bossHP);
-  if(g.kind==='obstacles')assert.equal(outstanding,s.obstacles.filter(o=>o?.goal).length);
+  // One in six may stay where the page says so, and nowhere else. Once the goal is met nobody counts the rest.
+  if(g.kind==='obstacles')assert.equal(outstanding&&outstanding+stay,s.obstacles.filter(o=>o?.goal).length,'Obstacles on '+s.level);
   if(g.kind==='unfold')assert.equal(outstanding,Number(!s.fold.opened));
   if(g.kind==='cargo')assert.equal(outstanding,s.tiles.filter(t=>t?.cargo).length+s.obstacles.filter(o=>o?.type==='pod').length);
   if(g.kind==='restore')assert.equal(outstanding,Math.max(0,g.total-s.patches.filter(Boolean).length));
@@ -40,6 +42,7 @@ assert.ok(CAMPAIGN_LENGTH>=3000&&CAMPAIGN_LENGTH%1000===0);
 const from=+process.env.FIRST||1,to=+process.env.LAST||CAMPAIGN_LENGTH;
 for(let level=from;level<=to;level++){
  let s=makeLevel(level),plan=recipeForLevel(level);
+ stay=CAMPAIGN[level-1].spare?Math.round(s.obstacles.filter(o=>o?.goal).length/6):0;
  assert.equal(s.shape,plan.shape.id);
  assert.equal(s.recipe,plan.recipe.id);
  if(level>4)assert.ok(bookFolds(s).length,'No opening fold on '+level);
