@@ -32,7 +32,7 @@ export const levelHeart=(s,level)=>mayLike(s,level)?heart(isFavorite(s,level),{a
 // On a win sheet it goes in last, so that it never takes the focus from the button that leads on.
 export function heartOnWin(root,s,level){
  const html=levelHeart(s,level);if(!html)return;
- (root.querySelector('.dk-end.win .dk-said')||root.querySelector('.dk-folder'))?.insertAdjacentHTML('beforeend',html);
+ (root.querySelector('.dk-end.win .restoration')||root.querySelector('.dk-end.win .dk-said'))?.insertAdjacentHTML('beforeend',html);
 }
 // Every heart of that level on the screen, without drawing anything again.
 export const paintHearts=(root,level,on)=>{for(const b of root.querySelectorAll('.fv-heart[data-level="'+level+'"]')){b.setAttribute('aria-pressed',String(on));b.classList.toggle('pop',on)}};

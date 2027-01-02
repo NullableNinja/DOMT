@@ -29,16 +29,14 @@ export function missingCard(s,near=s.highest,show=PAGE){
 /* ---- On a win ---- */
 export const starGain=(s,before)=>gemsToo(s)?(starSteps(s)-before)*STEP_GEMS:0;
 export const starChip=n=>gemArt()+'+'+n+' gems<em class="ms-for"> for '+n3(n/STEP_GEMS*STEP)+' stars</em>';
-// On the sheet of a win that left stars behind, one line that leads to the list: always the first time, later
-// only where nothing else is new. Not before HQ, and not under a boss, where a whole world is the news.
+// On the first win that leaves stars behind, one line that leads to the list. Not before HQ, and not under a boss, where a whole world is the news.
 // Returns true when that was the first time, which the caller saves.
 export const LINE='star-line';
-const USUAL='.dk-stars,.dk-scraps,.dk-end-head,.dk-said,.pts-slip,.pz-after,.dk-actions,.ms-more';
 let firstOn=0;
 export function moreOnWin(root,s,level){
  const n=3-(s.stars?.[level]||3),sheet=root.querySelector('.dk-end.win');if(!n||!sheet||!isOpen(s,'hq'))return false;
  const first=!s.seen?.[LINE];
- if(first)firstOn=level;else if(firstOn!==level&&[...sheet.children].some(x=>!x.matches(USUAL)))return false;
+ if(first)firstOn=level;else if(firstOn!==level)return false;
  sheet.querySelector('.dk-actions').insertAdjacentHTML('beforebegin','<button class="ms-more" data-action="stars-left" data-near="'+level+'"><i aria-hidden="true">★</i>'+n+' more star'+(n===1?'':'s')+' here<span class="sr-only">. See every level with missing stars</span><em aria-hidden="true">›</em></button>');
  if(first)(s.seen??={})[LINE]=true;
  return first;

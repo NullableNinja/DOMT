@@ -155,3 +155,33 @@
 .cw-name{width:min-content;min-width:4.6em;font:800 15px/1.1 var(--copy-font);color:#08665f}
 @media(max-height:620px) and (max-aspect-ratio:1/1){#modal .loss .dk-go{min-height:60px;font-size:23px}.dk-go.gift i{width:48px;height:48px}.dk-go.gift small{font-size:15px}.ls-quiet{margin:-4px 0 -6px}}
 @media(max-height:520px) and (min-aspect-ratio:1/1){#modal .loss .dk-go{min-height:58px;font-size:23px}.dk-go.gift i{width:46px;height:46px}.dk-go.gift small{font-size:15px}.ls-quiet{margin:-4px 0}}
+
+/* ---- win-room.mjs: what a win sheet has room for ---- */
+/* The order of a win sheet. win-room.mjs numbers what comes besides the fixed parts: two places, one on small screens. */
+#modal .wr [data-place=more],#modal .wr [data-chip=over]{display:none}
+@media(max-width:350px),(max-aspect-ratio:1/1) and (max-height:700px),(min-aspect-ratio:1/1) and (max-height:520px){#modal .wr :is([data-place="2"],[data-chip=many]){display:none}}
+/* The bar of the week: its line, and below it the bar over the whole width. */
+#modal .wr-week{display:grid;gap:3px;min-width:0;margin:0 0 11px;align-self:stretch}
+#modal .wr-line{display:block;margin:0;padding:0;font:700 16px/1.25 var(--copy-font);color:var(--dye,#2e1d2f);text-align:left;text-wrap:balance}#modal .wr-line .cw-of{display:inline;font-weight:800}
+#modal .wr-week .cw-row{display:block;margin:0}
+#modal .wr-week .wb.small{--h:34px;--art:44px;width:auto;margin:7px 4px 6px 5px}
+#modal .wr-week .wb.small .wb-trough{height:23px;margin:0 calc(var(--art) - 12px) 0 calc(var(--art) - 11px)}#modal .wr-week .wb.small .wb-trough b{font-size:17px;padding:4px 9px 1px}
+/* A picture without words below it. */
+#modal .dk-said.wr-bare{display:block}#modal .wr-bare .restoration{width:100%;max-width:none}
+/* The heart lies in the corner of the picture, never beside words. */
+#modal .dk-end.win .restoration>.fv-heart{position:absolute;z-index:3;left:2px;top:2px;right:auto;bottom:auto;translate:none;filter:drop-shadow(0 2px 2px #0e071373)}
+#modal .dk-end.win .dk-said:not(.pictured)>.fv-heart{position:absolute;z-index:3;left:-16px;top:-14px;right:auto;bottom:auto;translate:none}#modal .win .dk-said:has(>.fv-heart){position:relative}
+#modal .win .dk-said:has(.fv-heart)>p{padding-right:0}
+/* Sideways: the picture on the left. On the right the row, one more thing and the buttons. */
+@media(max-height:520px) and (min-aspect-ratio:1/1){
+ #modal#modal .dk-end.win.wr:has(.pictured){grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);grid-template-rows:auto;gap:8px 18px}
+ #modal#modal .dk-end.win.wr:has(.pictured)>.dk-end-head{grid-area:1/1/2/3}
+ #modal#modal .dk-end.win.wr:has(.pictured)>.dk-said{grid-area:2/1/5/2;align-self:center}
+ #modal#modal .dk-end.win.wr:has(.pictured)>.st-row{grid-area:2/2}
+ #modal#modal .dk-end.win.wr:has(.pictured)>[data-place="1"]{grid-area:3/2;align-self:center;justify-self:stretch}
+ #modal#modal .dk-end.win.wr:has(.pictured)>.dk-actions{grid-area:4/2}
+ #modal .wr-week{margin-bottom:9px}#modal .wr-line{font-size:15px;line-height:1.15}
+}
+@media(max-height:740px){#modal .dk-end.win .restoration>.fv-heart{left:-5px;top:-5px}#modal .restoration>.fv-heart svg{width:28px;height:28px}}
+/* The bar has the whole row here, so its count stays readable beside the tag of the multiplier. */
+#modal .wr-week .wb.small:has(em>.wb-tag) .wb-trough b{display:inline-block;margin-left:22px}

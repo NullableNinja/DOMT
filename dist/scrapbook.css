@@ -7,9 +7,6 @@ html:not(.still) .fv-heart.pop svg{animation:fv-pop .35s var(--pop)}
 @keyframes fv-pop{from{transform:scale(.6)}}
 @media(prefers-reduced-motion:reduce){html .fv-heart.pop svg{animation:none}}
 /* Win sheets: at the end of the line somebody says, or in the corner of the folder. */
-.win .dk-said:has(.fv-heart){position:relative}#modal .win .dk-said:has(.fv-heart)>p{padding-right:42px}
-#modal .win .dk-said .fv-heart{position:absolute;right:-9px;top:50%;translate:0 -50%}#modal .win .dk-said.pictured .fv-heart{top:auto;bottom:0;translate:none}
-.dk-folder .fv-heart{position:absolute;right:8px;top:8px;z-index:3}
 /* A finished level's sheet: beside the stars. */
 .mp-starline{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .sk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px 14px}
@@ -30,7 +27,5 @@ html:not(.still) .fv-heart.pop svg{animation:fv-pop .35s var(--pop)}
 /* No position here: the button under it measures itself by the card. */
 .sk-head{display:flex;align-items:flex-start;justify-content:space-between}#app .sk-head .fv-heart{position:relative;z-index:2;margin:-4px -7px -24px 0}
 #app .sk-empty{display:grid;justify-items:center;gap:12px;padding:26px 20px;text-align:center}.sk-empty .fv-heart{width:84px;height:84px}.sk-empty .fv-heart svg{width:72px;height:72px}#app .sk-empty p{font-size:18px;color:var(--dye)}
-/* Where the picture stands beside the line, the heart lies on the picture's corner and the words keep their room. */
-@media(max-height:740px) and (max-aspect-ratio:1/1){#modal .win .dk-said.pictured:has(.fv-heart)>p{padding-right:0}#modal .win .dk-said.pictured .fv-heart{right:auto;left:calc(57.4% - 54px);top:0}}
 @media(max-width:350px){#app .sk-small{padding-right:30px}.sk-card .fv-heart svg{width:28px;height:28px}}
 @media(max-width:350px){#app .sk-card h2{font-size:18px;white-space:nowrap}#app .sk-head .fv-heart{margin-left:-16px}}
