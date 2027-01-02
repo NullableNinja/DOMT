@@ -112,6 +112,13 @@ assert.deepEqual([...hosts].map(h=>h.split('.').slice(-2).join('.')).sort().filt
  assert.ok(sends.length);for(const line of sends)assert.match(line,/door\.need\('share',|env\.allow\(\(\)=>/,line);
  if(existsSync('dist/maker-door.mjs'))assert.match(settings,/askGrownUp=then=>door\.need\('share',then\)/);
  if(existsSync('dist/corner.mjs'))assert.match(settings,/grown:\(\)=>age\.ageGroup\(\)==='grown'/)}
+// Every way to wipe or replace a whole game passes the same question: starting over, a file, an older copy, another
+// level, the cloud, and another player's game. A new one has to be added here.
+{const all=t=>settings.split('\n').filter(l=>l.includes(t));
+ assert.match(settings,/case 'reset-confirm':door\.erase\(askReset,corner\.locked\)/);assert.match(settings,/case 'accept-import':door\.erase\(acceptSave,corner\.locked\)/);
+ assert.deepEqual(all('askReset').length,2);assert.equal(all('acceptSave').length,3,'only the two confirmed ways');assert.equal(all('vault.replace(').length,2);
+ assert.match(settings,/\['cloud-yes','cloud-wipe'\]\.includes\(a\)\)return door\.erase/);assert.match(settings,/guard:\(id,then\)=>door\.erase\(then,corner\.locked\|\|ages\.group\(id\)==='child'\)/);
+ assert.match(readFileSync('dist/people-ui.mjs','utf8'),/a==='who-remove'\)guard\(id,/)}
 // Offline too, and in the downloaded copy.
 const worker=readFileSync('dist/sw.js','utf8');for(const f of [...APPROVED?['privacy.html','terms.html']:['keeps.html'],'legal.css'])assert.ok(worker.includes('"'+f+'"'),f);
 

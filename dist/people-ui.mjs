@@ -7,7 +7,7 @@ export const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 export const called=p=>p.name||COMP[p.face].name.replace(/^Professor /,'').split(' ')[0];
 const days=n=>n+(n===1?' day':' days');
 
-export function createWho({people,art,modal,close,settle,toast,started,changed=()=>{},kept=()=>false}){
+export function createWho({people,art,modal,close,settle,toast,started,changed=()=>{},kept=()=>false,guard=(id,then)=>then()}){
  const $=id=>document.getElementById(id);
  let starting=false,form=null;
  const face=(p,extra='')=>'<i class="pp-face'+extra+'" aria-hidden="true">'+art(p.face)+'</i>';
@@ -78,7 +78,7 @@ export function createWho({people,art,modal,close,settle,toast,started,changed=(
     else if(!people.room())toast('This device has no room for another game.');
     else hand(()=>{const n=people.add(next);return n&&people.turn(n)})
    }
-   else if(a==='who-remove')remove(id);
+   else if(a==='who-remove')guard(id,()=>remove(id));
    else if(a==='who-sure')remove(id,true);
    else if(a==='who-gone'){
     if(id===people.on)hand(()=>people.remove(id));

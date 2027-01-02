@@ -1,12 +1,14 @@
 // Who sees the first questions, when, and what happens next. The wording is in age-ui.mjs, the rules in age.mjs.
 //   offer({fresh})     by itself: a new player before the first level, everybody else once, on the map.
 //   need(what,then)    before a friend's link or a save code. Runs `then` at once if the player may.
+//   erase(then)        before a game is wiped or replaced. Asks every time: one sum opens one door, not all later ones.
 //   known(then)        before an email sign-in: makes sure there is an answer, and the caller looks at it.
 //   about()            from Settings.
 import {askAge,askAgree,askGrownUp,askSum,askAbout,createPad,keyFor} from './age-ui.mjs';
 import {newSum} from './gate.mjs';
 const WHY={cloud:'A cloud save keeps a copy of this game on a computer far away. It holds the game and no name.',
  share:'This makes a link with a level and a score in it, to send to somebody you know.',
+ erase:'This wipes or replaces a whole game.',
  change:'The age group decides what is switched on.'};
 // `other()` gives the way to the other players, if there are any.
 // `box` is the dialog layer. `play` starts the first level. `answered` hears about a new age group.
@@ -52,6 +54,7 @@ export function createDoor({age,box,modal,close,pip,play,answered,other=null,say
   if(!age.ageGroup()){next=again;question();return}
   grownUps(what,then)
  }
+ const erase=then=>{begin();grownUps('erase',then)};
  // Only the age, for somebody who has not been asked. `then` runs whatever the answer is.
  function known(then){if(age.ageGroup())return then();begin();next=then;question()}
  function about(){begin();show('about',askAbout(pip(),age.ageGroup(),{agreed:!!age.agreed(),open:!!age.ageGroup()&&!age.current(),fixed:age.fixed}))}
@@ -81,5 +84,5 @@ export function createDoor({age,box,modal,close,pip,play,answered,other=null,say
   if(e.key==='Enter'&&!e.target.closest?.('button,a')){e.preventDefault();act(step);return true}
   return false
  }
- return {offer,need,known,about,act,dismiss,key,get open(){return !!step}}
+ return {offer,need,erase,known,about,act,dismiss,key,get open(){return !!step}}
 }

@@ -284,11 +284,12 @@ async function codeAction(task,choice){
  }
  return true
 }
-async function cloudAction(a,b){
+async function cloudAction(a,b,sure=false){
  if(codes&&a==='cloud-begin'){
   if(!age.mayUseCloud())return door.need('cloud',()=>cloudAction(a,b));
   openCloud();await codeAction('start');return}
  if(!cloud||!cloudPanel||cloud.view().working)return;
+ if(!sure&&corner.locked&&reviewChoice&&['cloud-yes','cloud-wipe'].includes(a))return door.erase(()=>cloudAction(a,b,true),true);
  const task=a.slice(6),choice=reviewChoice;reviewChoice='';
  if(codes&&await codeAction(task,choice))return;
  if(['pull','push','disconnect'].includes(task)){
@@ -335,7 +336,7 @@ function setupCloud(){
 
 // Somebody else plays next. Their game starts the way any game starts, and this one stays as it is.
 const pages=family&&createFamilyPages({family,people,ages,art:creature,modal,toast:x=>toast(x),leave(){who.button()},joined(){who.button();greetFamily()}});
-const who=createWho({people,art:creature,modal,toast:x=>toast(x),changed:id=>family?.changed(id),kept:()=>tab==='play'&&state()?.status==='playing'&&state().turn>0,
+const who=createWho({people,guard:(id,then)=>door.erase(then,corner.locked||ages.group(id)==='child'),art:creature,modal,toast:x=>toast(x),changed:id=>family?.changed(id),kept:()=>tab==='play'&&state()?.status==='playing'&&state().turn>0,
  close(first){closeModal();if(first&&tab==='map')offerNews()},
  async settle(){
   if(busy||applyingCloud)return false;
@@ -971,7 +972,7 @@ const replays=createDoor({save:()=>save,board:(s,f=null)=>renderBoard(s,f),hud:s
  // Straight to the board: whoever comes from the middle of a game knows what it asks for.
  practice(b){save.trial=b;save.mode='trial';clearBoss();clearStamp();selected=booster=down=null;hints=[];tab='play';closeModal();persist();render();toast('Practice. Your own game stays as it was.')}},VERSION);
 // Bring along: power-ups of the player's own, before the first move. See bring.mjs.
-const corner=createCorner({time:createPlaytime(),modal:(...x)=>modal(...x),close:()=>closeModal(),pip:()=>dressedPip(save,creature),home:()=>headHome(),reset:()=>askReset(),grown:()=>age.ageGroup()==='grown',
+const corner=createCorner({time:createPlaytime(),modal:(...x)=>modal(...x),close:()=>closeModal(),pip:()=>dressedPip(save,creature),home:()=>headHome(),grown:()=>age.ageGroup()==='grown',group:()=>age.ageGroup(),
  me:people.on,who:()=>people.list.map(p=>({id:p.id,name:esc(called(p)),face:creature(p.face),group:ages.group(p.id)})),timeOf:id=>createPlaytime({key:keyFor(id)})});
 const bring=createBring({save:()=>save,state:()=>state(),persist:()=>persist(),start:()=>state().introduced?closeModal():startBoard(),retry:()=>begin(state().level,save.mode,state().variant),
  over:(html,cls,result)=>{modal(html,true,cls);backToResult=result},redraw:()=>{renderBoard(state());updateBoost();cocoa.banner($('main'),state())},sound:x=>sound(x),buzz:x=>buzz(x),toast:x=>toast(x)});
@@ -2200,7 +2201,8 @@ function leaveRecords(){
 function modal(markup,close=true,cls=''){
  payGuard.shown();
  dropAhead();
- if(cls!=='sync-dialog')leaveRecords();
+ // A question for a grown-up lies on top of the records and gives them back.
+ if(!['sync-dialog','age-dialog'].includes(cls))leaveRecords();
  let m=$('modal');
  if(cls!=='brief-dialog'&&m.querySelector('.brief-dialog'))returnBrief=true;
  const fresh=m.hidden;if(fresh)holdFocus();$('app').inert=true;m.hidden=false;document.body.classList.add('covered');
@@ -2580,7 +2582,7 @@ document.addEventListener('click',e=>{if(cards.tap(e))return;let b=e.target.clos
   case 'reload-save':location.reload();break;
   case 'resume-chapter':chooseCheckpoint();break;
   case 'review-level':reviewLevel();break;
-  case 'accept-import':acceptSave();break;
+  case 'accept-import':door.erase(acceptSave,corner.locked);break;
   case 'reset-tips':save.seen=Object.fromEntries(Object.entries(save.seen).filter(([k])=>/^(?:fold-|fav-)/.test(k)||k===TOLD||k===LINE));save.settings.training=true;persist();settings();toast('First-time tips reset');break;
 
   case 'intro-done':introDone();break;
@@ -2685,7 +2687,7 @@ document.addEventListener('click',e=>{if(cards.tap(e))return;let b=e.target.clos
   case 'world-done':worldDone();break;
   case 'more-help':{const s=state();if(s.status!=='lost')break;modal('<h2>More help</h2><div class="hp-more">'+lossOffers(save,s).later+bring.row(s)+'</div><button class="secondary" data-action="close">Back</button>');backToResult=true;break}
   case 'continue':{let s=state();if(s.rival||s.weekEvent||s.benefitDemo)break;if(save.mode==='challenge'||s.status!=='lost')break;const more=save.mode==='trial'?extendBoard(s):buyMoves(save,s,extendBoard);if(more){replays.note(save.mode,s,more,{k:'on',...(more.superConfetti?{party:true}:save.mode==='trial'?{free:true}:{})});save[save.mode]=more;persist();closeModal();render()}else toast('Not enough coins. Retry the level for free.');break}
-  case 'reset-confirm':askReset();break;
+  case 'reset-confirm':door.erase(askReset,corner.locked);break;
   case 'reset':replays.clear();pendingSave=defaults();acceptSave();break;
  }
 });

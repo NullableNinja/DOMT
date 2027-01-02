@@ -16,19 +16,19 @@ const minutes=n=>{const m=Math.floor(n/60);return m+(m===1?' minute':' minutes')
 const faces=(who,id)=>'<div class="gr-who n'+who.length+'" role="group" aria-label="Whose settings">'+who.map(p=>'<button data-action="gr-who" data-id="'+p.id+'" aria-pressed="'+(p.id===id)+'"><i aria-hidden="true">'+p.face+'</i><b>'+p.name+'</b></button>').join('')+'</div>';
 // A grown-up comes for a child: the first one under 13, or else under 16. Anybody else starts with themselves.
 export const firstFor=(who,me,grown)=>(grown&&['child','teen'].map(g=>who.find(p=>p.group===g)).find(Boolean)||{id:me}).id;
-export const cornerCard=(v,who=[],id='')=>'<h2>Grown-ups’ corner</h2>'+(who.length>1?faces(who,id):'')+'<section class="sh-box gr-time"><h3 id="grTime">'+(who.length>1?'Play time for '+who.find(p=>p.id===id).name+' <small>a day</small>':'Play time a day')+'</h3><div class="gr-limits" role="group" aria-labelledby="grTime">'+LIMITS.map(n=>'<button data-action="gr-limit" data-id="'+n+'" aria-pressed="'+(v.limit===n)+'">'+PLACE[n]+'</button>').join('')+'</div>'+
+export const cornerCard=(v,who=[],id='',child=false)=>'<h2>Grown-ups’ corner</h2>'+(who.length>1?faces(who,id):'')+'<section class="sh-box gr-time"><h3 id="grTime">'+(who.length>1?'Play time for '+who.find(p=>p.id===id).name+' <small>a day</small>':'Play time a day')+'</h3><div class="gr-limits" role="group" aria-labelledby="grTime">'+LIMITS.map(n=>'<button data-action="gr-limit" data-id="'+n+'" aria-pressed="'+(v.limit===n)+'">'+PLACE[n]+'</button>').join('')+'</div>'+
  '<p>'+(v.limit?'Played today: <b>'+minutes(v.used)+'</b>. Pip says when it is time, between two levels.':'Pick a time and Pip says when it is over, between two levels.')+'</p></section>'+
- '<section class="settings-panel sh-box">'+toggle('Ask a grown-up to go on','More minutes need a sum like the one just now.','gr-ask',v.ask,!v.limit)+toggle('Lock Reset progress','Starting over needs the sum too.','gr-lock',v.lock)+'</section>'+
+ '<section class="settings-panel sh-box">'+toggle('Ask a grown-up to go on','More minutes need a sum like the one just now.','gr-ask',v.ask,!v.limit)+toggle('Lock Reset progress',child?'Always on under 13: starting over, loading another save, removing a player.':'Starting over, loading another save or removing a player needs the sum too.','gr-lock',child||v.lock,child)+'</section>'+
  '<p class="gr-note">Kept on this device only.</p><button class="primary sh-stick" data-action="close">Done</button>';
 
-export function createCorner({time,modal,close,pip,home,reset,grown=()=>false,who=()=>[],me='',timeOf=()=>time,gate=createGate({modal,grown}),now=()=>performance.now()}){
+export function createCorner({time,modal,close,pip,home,grown=()=>false,group=()=>'',who=()=>[],me='',timeOf=()=>time,gate=createGate({modal,grown}),now=()=>performance.now()}){
  let go=null,inside=false,picked=me,resting=false,ended=0;
  // The one who plays keeps the clock that is running. Somebody else's record is opened beside it, and only that.
  const theirs=()=>picked===me?time:timeOf(picked);
  const corner=(focus='')=>{
   const list=who(),top=focus&&document.querySelector('#modal .gr-dialog')?.scrollTop;inside=true;
   if(!list.some(p=>p.id===picked))picked=me; // Removed in another tab.
-  modal(cornerCard(theirs().view(),list,picked),true,'settings-dialog gr-dialog');
+  modal(cornerCard(theirs().view(),list,picked,(list.find(p=>p.id===picked)||{group:group()}).group==='child'),true,'settings-dialog gr-dialog');
   if(focus){document.querySelector('#modal '+focus)?.focus({preventScroll:true});const d=document.querySelector('#modal .gr-dialog');if(d)d.scrollTop=top}
  };
  const rest=()=>modal(restCard(time.view(),pip()),false,'gr-dialog gr-resting');
@@ -40,12 +40,13 @@ export function createCorner({time,modal,close,pip,home,reset,grown=()=>false,wh
  return {
   // Between two boards. True when the reminder is up, and then `f` runs if somebody goes on.
   rest(f){if(!time.due())return false;go=f;rest();return true},
+  // Whether wiping or replacing this game needs a grown-up. Somebody of 16 has nothing to ask, as everywhere here.
+  get locked(){return group()==='child'||time.view().lock&&!grown()},
   // Stopped for today: nothing calls for attention any more until somebody plays again.
   get resting(){return resting&&time.due()},
   act(a,data){
-   if(!a.startsWith('gr-')&&a!=='reset-confirm')return false;
+   if(!a.startsWith('gr-'))return false;
    const v=time.view();
-   if(a==='reset-confirm'){if(!v.lock)return false;gate.ask(reset,{back:'settings',own:true});return true}
    if(a==='gr-open')gate.ask(()=>{picked=firstFor(who(),me,grown());corner()},{back:'settings',own:true});
    else if(a==='gr-stop'){resting=true;go=null;close();home();ended=now();modal(endCard(pip()),false,'dk-dialog full gr-full')}
    // The second half of a double tap is no wish to see the map.

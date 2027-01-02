@@ -85,5 +85,7 @@ export function openPacked(e){
 export function lazyDoor({load,...o}){
  let door=null;const ready=async()=>door??=(await load()).createDoor(o),later=f=>door?f():ready().then(f).catch(()=>o.say?.('That needs the internet once. Try again in a moment.'));
  return {ready,offer:x=>!!door?.offer(x),act:id=>door?.act(id),dismiss:()=>!!door?.dismiss(),key:e=>!!door?.key(e),about:()=>later(()=>door.about()),known:then=>o.age.ageGroup()?then():later(()=>door.known(then)),
+  // `guarded`: the game belongs to a child, or a grown-up has locked it.
+  erase:(then,guarded)=>guarded?later(()=>door.erase(then)):then(),
   need:(what,then)=>(what==='cloud'?o.age.mayUseCloud():o.age.mayShare())?then():later(()=>door.need(what,then))}
 }

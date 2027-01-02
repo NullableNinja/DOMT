@@ -39,11 +39,15 @@ for(const f of ['app.mjs','corner.mjs','transfer.mjs','cloud.mjs'])assert.ok(!re
  for(const limit of LIMITS.slice(1))assert.doesNotMatch(restCard({limit},'')+cornerCard({limit,used:61,ask:false,lock:false}),/\b(streak|miss\w*|los[et]\w*|tomorrow|rewards?|undefined|NaN)\b/i);
  assert.match(cornerCard({limit:0,used:0}),/gr-ask" disabled/);assert.match(cornerCard({limit:15,used:61}),/<b>1 minute<\/b>/);assert.match(gateCard({a:14,b:7,text:'14 × 7'}),/What is 14 × 7\?/)}
 // What the buttons do. Without a document nothing is listened to, so only the plain paths are walked here.
-{const w=world(),shown=[];let home=0,went=0;const c=createCorner({time:w.time,modal:x=>shown.push(x),close(){},pip:()=>'',home:()=>home++,settings(){},reset(){}});
+{const w=world(),shown=[];let home=0,went=0;const c=createCorner({time:w.time,modal:x=>shown.push(x),close(){},pip:()=>'',home:()=>home++,settings(){}});
  assert.ok(!c.rest(()=>went++));w.time.setLimit(15);w.run(900);assert.ok(c.rest(()=>went++));assert.match(shown.at(-1),/15 minutes you picked/);assert.equal(went,0);
  c.act('gr-stop',{});assert.equal(home,1);assert.equal(shown.at(-1),endCard(''));assert.doesNotMatch(endCard(''),/play|level/i);assert.ok(c.resting);assert.equal(went,0);
  assert.ok(c.rest(()=>went++));c.act('gr-more',{});assert.equal(went,1);assert.ok(!c.resting);assert.ok(!c.rest(()=>{}));
  assert.ok(!c.act('reset-confirm',{}));assert.ok(!c.act('map',{}))}
+// Wiping or replacing a game: always a sum under 13, for somebody else when it is locked, never from 16 on.
+{const w=world();let who='child';const c=createCorner({time:w.time,modal(){},close(){},pip:()=>'',home(){},grown:()=>who==='grown',group:()=>who});
+ assert.ok(c.locked,'a child, without any switch');who='teen';assert.ok(!c.locked);w.time.set('lock',true);assert.ok(c.locked,'locked');who='grown';assert.ok(!c.locked);
+ const card=g=>cornerCard({limit:0,used:0,lock:false},[{id:'a',name:'A',face:'',group:g}],'a',g==='child');assert.match(card('child'),/aria-checked="true" data-action="gr-lock" disabled/);assert.match(card('teen'),/aria-checked="false" data-action="gr-lock" >/)}
 // The gate: two digits times one, 108 at most, none twice before all had their turn, and another one after a slip.
 {const seen=new Set();for(let i=0;i<ALL;i++){const x=newSum();assert.ok(x.a>10&&x.a<16&&x.b>2&&x.b<10&&x.answer===x.a*x.b&&x.answer<=108,x.text);seen.add(x.text)}assert.equal(seen.size,ALL);
  const shown=[];let in_=0,old=false;const g=createGate({modal:x=>shown.push(x),grown:()=>old}),right=()=>{const [,a,b]=/(\d+) × (\d+)/.exec(shown.at(-1));return a*b};
@@ -57,7 +61,7 @@ for(const f of ['app.mjs','corner.mjs','transfer.mjs','cloud.mjs'])assert.ok(!re
  assert.deepEqual(['first',ben].map(id=>keyFor(id)),['unfolded-playtime-v1','unfolded-playtime-v1~'+ben]);
  const store=disk({'unfolded-save-v1':'mum','unfolded-save-v1~benbenbe':'ben','unfolded-save-v1~benbenbe-sync-v1':'note'}),before={...store.x},worlds=Object.fromEntries(who.map(p=>[p.id,world(store,keyFor(p.id))])),shown=[];
  const had=globalThis.document;globalThis.document={addEventListener(){},querySelector:()=>({focus(){},scrollTop:0}),getElementById:()=>null};const every=globalThis.setInterval;globalThis.setInterval=()=>0;
- let old=true;const c=createCorner({time:worlds.first.time,modal:x=>shown.push(x),close(){},pip:()=>'',home(){},reset(){},grown:()=>old,me:'first',who:()=>who,timeOf:id=>worlds[id].time});
+ let old=true;const c=createCorner({time:worlds.first.time,modal:x=>shown.push(x),close(){},pip:()=>'',home(){},grown:()=>old,me:'first',who:()=>who,timeOf:id=>worlds[id].time});
  c.act('gr-open',{});assert.match(shown.at(-1),/Play time for Ben/);assert.match(shown.at(-1),/data-id="benbenbe" aria-pressed="true"/);
  c.act('gr-limit',{id:'15'});c.act('gr-lock',{});assert.match(shown.at(-1),/Play time for Ben/,'stays with Ben');assert.equal(worlds[ben].time.view().limit,15);assert.equal(worlds[ben].time.view().lock,true);assert.equal(worlds.first.time.view().limit,0);assert.equal(worlds.first.time.view().lock,false);
  assert.deepEqual(Object.keys(store.x).filter(k=>store.x[k]!==before[k]),['unfolded-playtime-v1~benbenbe'],'one key and nothing of his game');
