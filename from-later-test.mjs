@@ -1,0 +1,45 @@
+// The way back from 3.0: what it writes into a save passes through this version and comes out again.
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {init} from './dist/progress.mjs';
+import {encodeSave,readSave,setAside} from './dist/transfer.mjs';
+import {keepsLater,isLaterNote} from './dist/from-later.mjs';
+import {prepSchedule,dueIntro} from './dist/schedule.mjs';
+import {bonusBoard} from './dist/bonus.mjs';
+import {treasuresOut} from './dist/spend.mjs';
+import {GOODS} from './dist/catalog.mjs';
+import {createVault} from './dist/safekeep.mjs';
+const at=highest=>init({version:2,coins:900,highest,stars:Object.fromEntries(Array.from({length:highest-1},(_,i)=>[i+1,3])),streak:7,companions:{0:1,1:2},equipped:1,boosts:{cut:2,cross:1,prism:1},
+ settings:{theme:'dark',music:true,sound:true,muted:false,musicVolume:40,soundVolume:72,motion:true,haptic:true,training:true},mode:'journey',journey:null});
+const copy=x=>structuredClone(x),round=async s=>readSave(new Blob([encodeSave(s)])),hearts=s=>Object.keys(s.seen).filter(k=>k.startsWith('fav-'));
+// Star gems and hearts, in the order they were picked.
+{const s=at(400);Object.assign(s.seen,{'star-gems':true,'star-line':true,'fav-250':true,'fav-7':true,'fav-12':true});
+ let b=await round(s);assert.deepEqual(hearts(b),['fav-250','fav-7','fav-12']);assert.ok(b.seen['star-gems']&&b.seen['star-line']);b=await round(b);assert.equal(hearts(b).length,3);
+ // A level nobody won, a strange number and number 201 are left out. The save is never refused for them.
+ Object.assign(s.seen,{'fav-400':true,'fav-007':true,'fav-x':true,'moon-note':true});assert.equal(hearts(await round(s)).length,3);assert.ok(!('moon-note' in (await round(s)).seen));
+ for(let l=20;l<260;l++)s.seen['fav-'+l]=true;assert.equal(hearts(await round(s)).length,200);
+ const file=JSON.parse(encodeSave(s));file.seen['fav-7']='yes';await assert.rejects(readSave(new Blob([JSON.stringify(file)])),/intact/);
+ const none=at(400);assert.ok(keepsLater(none,none)&&keepsLater(none,s)&&keepsLater(s,s)&&!keepsLater(s,none));
+ assert.ok(isLaterNote('fav-7')&&isLaterNote('star-gems')&&!isLaterNote('slime'));
+ assert.match(readFileSync(new URL('./dist/app.mjs',import.meta.url),'utf8'),/reset-tips':save\.seen=[^;]*isLaterNote/);
+ // The number is higher than that of 3.0, or the phone would take this version for the older one.
+ const disk=new Map(),box={getItem:k=>disk.get(k)??null,setItem:(k,v)=>disk.set(k,v),removeItem:k=>disk.delete(k)},build=/createVault\(KEY,'([\d.]+)'\)/.exec(readFileSync(new URL('./dist/app.mjs',import.meta.url),'utf8'))[1];
+ s.seen={'fav-7':true};disk.set('k',JSON.stringify(s));const later=createVault('k','3.0',box),x=later.load();x.coins++;assert.ok(later.store(x));
+ const here=createVault('k',build,box),y=here.load();y.coins++;assert.ok(here.store(y),here.message);assert.equal(JSON.parse(disk.get('k')).coins,902);assert.ok(JSON.parse(disk.get('k')).seen['fav-7'])}
+// What 3.0 has introduced stays written down. Any other strange name is still damage.
+{const s=at(160);prepSchedule(s);s.schedule.open.scrapbook=0;assert.equal((await round(s)).schedule.open.scrapbook,0);prepSchedule(s);assert.equal(s.schedule.open.scrapbook,0);assert.ok(!dueIntro(s)||dueIntro(s).id!=='scrapbook');
+ s.schedule.open.moon=0;assert.throws(()=>encodeSave(s))}
+// Card packs, as 3.0 writes them.
+{const s=at(200),cards={at:150,base:9,opened:3,scraps:[14,10],books:{office:{have:'1101'.padEnd(40,'0'),paid:'00000000'}}};s.cards=copy(cards);
+ const b=await round(s);assert.deepEqual(b.cards,cards);assert.deepEqual((await round(b)).cards,cards);assert.ok(!('cards' in await round(at(200))));
+ for(const f of [c=>{c.opened=-1},c=>{c.scraps=[1,2]},c=>{c.more=1},c=>{delete c.at},c=>{c.books.office.have='12'},c=>{c.books.office.have=''},c=>{c.books['<b>']=c.books.office},c=>{c.books=[]}]){const x=at(200);x.cards=copy(cards);f(x.cards);assert.throws(()=>encodeSave(x),Error,String(f))}
+ const more=copy(s),less=copy(s);more.cards.opened=4;less.cards.books.office.have='0'.repeat(40);assert.ok(keepsLater(s,more)&&keepsLater(at(200),s)&&!keepsLater(more,s)&&!keepsLater(s,less)&&!keepsLater(s,at(200)))}
+// The treasure of a finished collection: kept, chosen, and not drawn.
+{const s=at(200),known=GOODS.treasure.list.find(x=>x.cost).id;s.rewards={treasures:{[known]:true,'c-office':true},treasure:'c-office'};const b=await round(s);assert.deepEqual(b.rewards,s.rewards);assert.ok(!treasuresOut(b).includes('c-office'));assert.ok(treasuresOut(b).includes(known),'the others stay on the map');
+ const x=at(200);x.rewards={treasure:'c-office'};assert.throws(()=>encodeSave(x));x.rewards={treasures:{moon:true}};assert.throws(()=>encodeSave(x));x.rewards={papers:{'c-office':true}};assert.throws(()=>encodeSave(x))}
+// A Rush Hour half played waits on the shelf. The way home is the same call in 3.0, which knows the stage.
+{const s=at(60),b=bonusBoard(4);Object.assign(b,{moves:412,initialMoves:600,partner:0,goals:[{kind:'color',c:1,total:10000,done:83}]});s.bonus=copy(b);s.mode='bonus';
+ const page=setAside(copy(s));assert.equal(page.bonus,null);assert.equal(page.mode,'journey');assert.equal(page.shelved.bonus.moves,412);const back=await round(s);assert.equal(back.shelved.bonus.goals[0].done,83);assert.equal((await round(back)).shelved.bonus.moves,412);
+ const quiet=at(60);quiet.bonus=Object.assign(bonusBoard(4),{partner:0});assert.ok(!setAside(quiet).shelved);
+ s.stamps={4:2031201};s.bonus=null;assert.equal((await round(s)).stamps[4],2031201)}
+console.log('The way back from 3.0 keeps star notes, hearts, card packs and a Rush Hour half played.');

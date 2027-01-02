@@ -7,6 +7,8 @@ import {keepsPets} from './pets.mjs';
 // Opt-in sync. The cloud contains portable saves only. The local journal stays on
 // the phone. A fingerprint, not a second copy of the save, tracks the last sync.
 import {encodeSave,readSave} from './transfer.mjs';
+import {keepsShelf} from './shelved.mjs';
+import {keepsLater} from './from-later.mjs';
 
 export async function fingerprint(text){
  const raw=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text));
@@ -45,7 +47,7 @@ async function checked(record){
 }
 function canAdvance(a,b){
  if((b.stats?.row||0)<(a.stats?.row||0))return false;
- if(b.highest<a.highest||(b.longest||0)<(a.longest||0)||!keepsBenefits(a,b)||!keepsRewards(a,b)||!keepsEvents(a,b)||!keepsPets(a,b)||!keepsCocoa(a,b)||!keepsFit(a,b))return false;
+ if(b.highest<a.highest||(b.longest||0)<(a.longest||0)||!keepsBenefits(a,b)||!keepsRewards(a,b)||!keepsEvents(a,b)||!keepsPets(a,b)||!keepsCocoa(a,b)||!keepsFit(a,b)||!keepsShelf(a,b)||!keepsLater(a,b))return false;
  for(const key of ['stars','stamps','bests','companions','mastery','paydays','finds','medals']){
   if(Object.keys(a[key]||{}).some(k=>b[key]?.[k]==null||b[key][k]<a[key][k]))return false
  }

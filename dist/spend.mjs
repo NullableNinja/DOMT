@@ -1,6 +1,7 @@
 // The rules for spending coins. catalog.mjs lists the goods, helpers.mjs the single-use help.
 // Everything here is optional and nothing is needed to win a level.
 // Saves keep ids and counts only, never prices or artwork.
+import {isLaterTreasure} from './from-later.mjs';
 import {GOODS,findGood,STARTING,HELPERS,OLD_HELPERS,SHELVES,FIRST_MONTH,floorPrice,TOWER_MAX} from './catalog.mjs';
 import {restoreStreak} from './ladder.mjs';
 export const MOVE_PACK=5;
@@ -18,8 +19,9 @@ export const onSale=(x,now=monthNow())=>!x.at||x.at<=now;
 export const using=(s,kind)=>{const id=s.rewards?.[GOODS[kind].pick];return id&&(owns(s,kind,id)||kind==='treasure'&&id==='tower'&&floors(s))?id:STARTING[kind]};
 // The treasures on the map, nearest to Pip first: the chosen one, then the rest from new to old. 'none' puts them all away.
 export function treasuresOut(s){
- const near=using(s,'treasure');if(near==='none')return [];
+ const near=using(s,'treasure'),later=isLaterTreasure(s.rewards?.treasure);if(near==='none'&&!later)return [];
  const all=[...floors(s)?['tower']:[],...Object.keys(s.rewards?.treasures||{}).filter(id=>owns(s,'treasure',id))];
+ if(later)return all.reverse();
  return [near,...all.filter(id=>id!==near).reverse()];
 }
 export const paperOf=s=>using(s,'paper');
@@ -84,7 +86,7 @@ export function buyMoves(s,b,more){
 export const ownMoves=b=>Math.max(0,b.moves-(b.boughtMoves||0));
 
 const plain=x=>!!x&&typeof x==='object'&&Object.getPrototypeOf(x)===Object.prototype;
-const owned=(x,list)=>x===undefined||plain(x)&&Object.entries(x).every(([id,v])=>v===true&&list.some(y=>y.id===id&&y.cost));
+const owned=(x,list,later=()=>false)=>x===undefined||plain(x)&&Object.entries(x).every(([id,v])=>v===true&&(list.some(y=>y.id===id&&y.cost)||later(id)));
 const count=(x,max)=>Number.isSafeInteger(x)&&x>=0&&x<=max;
 const KEPT=Object.keys(GOODS).map(k=>GOODS[k].bag),PICKS=['paper','effect','show','treasure'];
 const ITEM=/^(?:medals|lost|gold|rosettes|stamps|seals|races|letters|badges|months|pips|pins)-\d{1,8}$/;
@@ -93,8 +95,8 @@ export function validRewards(s){
  const r=s.rewards;
  if(r===undefined)return true;
  return plain(r)&&Object.keys(r).every(k=>[...KEPT,...PICKS,'sets','waiting','helpers','rescued','caught','vended','tower','goal','visited','shelves'].includes(k))&&
-  Object.values(GOODS).every(g=>owned(r[g.bag],g.list))&&
-  PICKS.every(k=>r[k]===undefined||r[k]!==STARTING[k]&&using(s,k)===r[k])&&
+  Object.values(GOODS).every(g=>owned(r[g.bag],g.list,g===GOODS.treasure?isLaterTreasure:undefined))&&
+  PICKS.every(k=>r[k]===undefined||r[k]!==STARTING[k]&&(using(s,k)===r[k]||k==='treasure'&&isLaterTreasure(r[k])&&r.treasures?.[r[k]]===true))&&
   (r.sets===undefined||plain(r.sets)&&Object.entries(r.sets).every(([k,v])=>v===true&&SET.test(k)))&&
   (r.waiting===undefined||Array.isArray(r.waiting)&&r.waiting.length<=12&&r.waiting.every(x=>typeof x==='string'&&ITEM.test(x)))&&
   // Helpers keep two running totals, [bought, used], so what is left can be checked on any device.

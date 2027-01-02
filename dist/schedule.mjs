@@ -1,6 +1,7 @@
 // When each feature around the board arrives. Every badge, toast, tab and prompt asks isOpen().
 // Board rules and paper folds are taught by the levels and are not listed here.
 import {quietKey} from './labels.mjs';
+import {isLaterFeature} from './from-later.mjs';
 // The first hundred levels belong to the board. Eleven features open in them, five with a card.
 export const SCHEDULE=[
  ['shuffle',3,'Shuffle'],
@@ -52,7 +53,7 @@ const plain=x=>!!x&&typeof x==='object'&&Object.getPrototypeOf(x)===Object.proto
 export function validSchedule(s){
  const x=s.schedule;
  return x===undefined||plain(x)&&Object.keys(x).join()==='open'&&plain(x.open)&&
-  Object.entries(x.open).every(([id,n])=>(Object.hasOwn(BY_ID,id)||RETIRED.includes(id))&&Number.isSafeInteger(n)&&n>=0&&n<=100000001);
+  Object.entries(x.open).every(([id,n])=>(Object.hasOwn(BY_ID,id)||RETIRED.includes(id)||isLaterFeature(id))&&Number.isSafeInteger(n)&&n>=0&&n<=100000001);
 }
 const alone=(s,id)=>QUIET_START.includes(id)&&s.highest>=BY_ID[id].at;
 export const isOpen=(s,id)=>!s.schedule||Object.hasOwn(s.schedule.open,id)||alone(s,id);

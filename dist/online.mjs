@@ -2,7 +2,7 @@
 // A save belongs to a random code the player keeps. There is no account, name or
 // email. The server stores a hash of the code, so it cannot be read back.
 // Level totals carry a level number and a result, never an id for the player.
-export const VERSION='2.9.4';
+export const VERSION='3.0.0.1';
 export const HOME='nullableninja.github.io';
 const SERVER='https://llpsoqhtkdtiefkudgvf.supabase.co/rest/v1/rpc/';
 // Safe to publish. It can only call the functions in cloud/public-schema.sql and cloud/0002-counters.sql.
