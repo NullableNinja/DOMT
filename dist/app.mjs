@@ -617,8 +617,9 @@ function worldStage(){
 // Everything between a finished stop and the next one, one thing at a time.
 function goOn(found=false,told=false){
  const more=()=>goOn(found,told);
- if(offerWorld(more)||!told&&cupFirst(openStop)||offerIntro(()=>goOn(found,true)))return;
- if(!found&&!levelCard(save.highest)&&offerFind(()=>goOn(true)))return;
+ if(offerWorld(more))return;
+ // One card in a gap. Whatever else is due waits for the next one.
+ if(!told&&(cupFirst(openStop)||offerIntro(()=>goOn(found,true))||!found&&!levelCard(save.highest)&&offerFind(()=>goOn(true,true))))return;
  openStop();
 }
 function openStop(){
