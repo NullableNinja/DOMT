@@ -101,7 +101,7 @@ body[data-page=play] #main{padding:0;margin:0;max-width:none;width:100%}
 .dk-tool{position:relative;flex:1;max-width:108px;min-width:0;min-height:80px;padding:6px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:0;border-radius:14px;background:var(--key);box-shadow:0 4px 0 var(--keyd),inset 0 0 0 1.5px var(--keyline);font:800 13px/1 var(--copy-font)}
 .dk-tool .folio-icon{font-size:36px}
 .dk-num{position:absolute;top:-6px;right:-3px;min-width:24px;height:24px;padding:0 6px;border-radius:12px;background:var(--sun);color:var(--dye);font:800 15px/24px var(--copy-font);text-align:center}
-.dk :is(.dk-tool,.dk-hint,.dk-round):active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--keyd)}
+.dk :is(.dk-tool,.dk-hint,.dk-round):active:not(:disabled),.dk .dk-top .on{transform:translateY(3px);box-shadow:0 1px 0 var(--keyd)}
 .dk :is(.dk-tool,.dk-hint,.dk-mate):disabled{cursor:default}.dk .dk-tool:disabled:has(.dk-num){opacity:.6}
 .dk-special{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center}
 #app .dk .dk-special :is(button){min-height:52px;flex:1;padding:8px 14px;border:0;border-radius:14px;background:var(--key);color:var(--on);box-shadow:0 4px 0 var(--keyd),inset 0 0 0 1.5px var(--keyline);font:800 15px/1.2 var(--copy-font)}

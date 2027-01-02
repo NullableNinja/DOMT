@@ -6,6 +6,7 @@
 //   node tools/check-dialogs.cjs --part 2/4      a quarter of it
 //   node tools/check-dialogs.cjs --only bring    groups or dialogs whose name has this in it
 //   node tools/check-dialogs.cjs --only map      the map: what is next stands clear, and the painting has no gap
+//   ... --top                                    on a small phone, does each sheet open at its top, also after a long one?
 //   ... --shots <folder>                         a picture of each fault
 //   ... --every                                  a picture of every dialog at every size
 //   ... --theme light   --dist <folder>   --sizes 320x568,852x393
@@ -223,7 +224,12 @@ function mapFrame(){
   await p.goto(URL,{waitUntil:'domcontentloaded'});await p.waitForFunction(()=>window.__run&&document.querySelector('.hm-play'));await p.waitForTimeout(500);
   await p.evaluate(()=>{__run('closeModal()')}).catch(()=>{});return p;
  };
- const look=async(p,name)=>{
+ const atTop=async(p,name)=>{
+  await p.waitForTimeout(450);count++;
+  const r=await p.evaluate(()=>{const m=document.querySelector('#modal'),d=m.querySelector('.dialog');if(!d||m.hidden||d.querySelector('[data-long]'))return null;const t=d.querySelector('h2')?.getBoundingClientRect();return [Math.round(m.scrollTop),Math.round(d.scrollTop),t&&t.height>2?Math.round(t.top):0]});
+  if(!r)trouble.push(name+': no dialog opened');else if(r[0]||r[1]||r[2]<0){faults.set(name+'|opens rolled down|'+r.join(' '),['320x568']);if(SHOTS)await p.screenshot({path:path.join(SHOTS,name+'-top.png')})}
+ };
+ const measure=async(p,name)=>{
   await p.waitForTimeout(250);if(await p.evaluate(()=>document.querySelector('#modal').hidden)){trouble.push(name+': no dialog opened');return}
   count++;
   // The gem news is gone after two seconds. It is put back for every size.
@@ -236,8 +242,11 @@ function mapFrame(){
   }}
   await p.setViewportSize({width:393,height:852});await p.evaluate(()=>document.documentElement.classList.remove('large'));
  };
+ // Each one is opened over a long sheet that was read to its end, which is how somebody gets from one to the next.
+ const LONG=`busy=false;booster=null;returnBrief=backToResult=false;closeModal();modal('<h2>Long</h2><div data-long style="height:3000px"></div>',false,'dk-dialog');$('modal').scrollTop=2000`;
+ const look=has('top')?atTop:measure;
  for(const [group,n,save,list] of looks){
-  const p=await open(n,save);
+  const p=await open(n,save);if(has('top'))await p.setViewportSize({width:320,height:568});
   for(const [name,code,how] of list){
    try{
     if(how==='each-feature'){
@@ -258,7 +267,8 @@ function mapFrame(){
      if(quiet.length)process.stderr.write('(no card for '+quiet.join(', ')+') ');
      continue;
     }
-    if(how!=='same')await p.evaluate(()=>__run('busy=false;booster=null;returnBrief=backToResult=false;closeModal()'));
+    if(how!=='same'&&has('top')&&!/click|dismiss/.test(code))await p.evaluate(c=>__run(c),LONG);
+    else if(how!=='same')await p.evaluate(()=>__run('busy=false;booster=null;returnBrief=backToResult=false;closeModal()'));
     await p.evaluate(()=>document.querySelectorAll('.fg-moment,.cw-moment').forEach(e=>e.remove()));await p.evaluate(c=>__run(c),code);if(typeof how==='number')await p.waitForTimeout(how);
     if(!only||group.includes(only)||name.includes(only))await look(p,name);
    }catch(e){trouble.push(name+': '+e.message.split('\n')[0])}

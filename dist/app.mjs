@@ -119,6 +119,7 @@ import {bonusBoard,bonusInfo} from './bonus.mjs';
 import {isRush,rushHere,rushBoard,rushInfo,afterRushMove,closeRush,fileRush} from './rush.mjs';
 import {isRescue,rescueHere,rescueBoard,sceneOf as rescueScene,afterRescueMove,fileRescue,timeUp,triesOf} from './rescue.mjs';
 import {createRescue,rescueHUD,rescueIntro,rescueResult,roomLeft} from './rescue-ui.mjs';
+import {createAfterMove} from './after-move.mjs';
 import {createRush,rushHUD,rushIntro,rushResult,clockRow,clockFor,wantsClock,setClock} from './rush-ui.mjs';
 import {OPENING,bonusSpot,standsAt,pipJoins,pipSays} from './opening-bonus.mjs';
 import {openingWin} from './opening-win.mjs';
@@ -624,8 +625,9 @@ function rewardCard(pay){
  // Measured before anything is added, so the page is laid out once.
  const cell=$('board').querySelector('.cell')?.getBoundingClientRect().width||40;
  $('hud').classList.add('paying');
- const el=document.createElement('div');el.className='cs-reward';el.setAttribute('aria-hidden','true');el.style.cssText='left:'+at.left+'px;top:'+at.top+'px;width:'+at.width+'px;height:'+at.height+'px';
- el.innerHTML='Reward<span>'+coin+'</span><b>0</b>';document.body.append(el);el.animate([{transform:'perspective(600px) rotateX(-92deg)'},{transform:'perspective(600px) rotateX(12deg)',offset:.7},{transform:'none'}],{duration:340,easing:'ease-out'});
+ const el=document.createElement('div');el.className='cs-reward'+(at.width<210?' slim':'');el.setAttribute('aria-hidden','true');el.style.cssText='left:'+at.left+'px;top:'+at.top+'px;width:'+at.width+'px;height:'+at.height+'px';
+ // The number has its full width from the start, so the coin keeps its place while others fly to it.
+ el.innerHTML='Reward<span>'+coin+'</span><b'+(at.width<210?' style="min-width:'+String(pay).length+'ch"':'')+'>0</b>';document.body.append(el);el.animate([{transform:'perspective(600px) rotateX(-92deg)'},{transform:'perspective(600px) rotateX(12deg)',offset:.7},{transform:'none'}],{duration:340,easing:'ease-out'});
  const fountain=createFountain({card:el,icon:el.querySelector('span'),number:el.querySelector('b'),pay,size:Math.round(Math.min(58,Math.max(34,cell*1.05))),clink:k=>payoff.sting('clink',k),buzz});
  return {el,fountain};
 }
@@ -694,9 +696,9 @@ function enterLevel(){
  returnBrief=false;later.away();closeModal();render();window.scrollTo(0,0);showGoals(true)
 }
 clockFor(KEY);
-const rush=createRush({state:()=>state(),busy:()=>busy,free:()=>tab==='play'&&$('modal').hidden,motion:()=>save.settings.motion,save:()=>persist(),away(){persist();if($('modal').hidden)openPause()},tick:()=>sound('ui'),over:()=>rushOver()});
+const rush=createRush({state:()=>state(),busy:()=>busy,free:()=>tab==='play'&&$('modal').hidden&&!afterMove.waiting,motion:()=>save.settings.motion,save:()=>persist(),away(){persist();if($('modal').hidden)openPause()},tick:()=>sound('ui'),over:()=>rushOver()});
 const RESCUE_SOUNDS={roll:['ui'],lift:['unfold'],flood:['shuffle'],sneeze:['wind'],warning:['warning'],goal:['goal'],break:['break']};
-const rescue=createRescue({state:()=>state(),busy:()=>busy,free:()=>tab==='play'&&$('modal').hidden,motion:()=>bossMotion(),tick:()=>sound('ui'),sound:k=>sound(...RESCUE_SOUNDS[k]),over:()=>rescueOver()});
+const rescue=createRescue({state:()=>state(),busy:()=>busy,free:()=>tab==='play'&&$('modal').hidden&&!afterMove.waiting,motion:()=>bossMotion(),tick:()=>sound('ui'),sound:k=>sound(...RESCUE_SOUNDS[k]),over:()=>rescueOver()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&tab==='play'&&isRescue(state())&&state().turn&&state().status==='playing'&&!busy){persist();if($('modal').hidden)openPause()}});
 function sleep(ms,exact){if(rush.on())return rush.sleep(ms,exact);return new Promise(r=>setTimeout(r,save.settings.motion?ms:Math.min(ms,20)))}
 // Messages wait while a result is on screen. See toasts.mjs.
@@ -888,16 +890,8 @@ function introDone(){const then=afterIntro;afterIntro=null;closeModal();then?.()
 function headHome(){
  navigate('map')
 }
-// The home button. Every board is already saved after each move.
-let leaving=null;
-// Tapped while pieces are still falling: go as soon as the move is saved.
-function leaveSoon(){
- leaving??=setInterval(()=>{
-  if(busy)return;
-  clearInterval(leaving);leaving=null;
-  if(tab==='play'&&state()?.status==='playing'&&$('modal').hidden)leaveBoard()
- },60)
-}
+// Home and Pause while the pieces move, see after-move.mjs. Every board is already saved after each move.
+const afterMove=createAfterMove({busy:()=>busy,ready:()=>{for(const b of document.querySelectorAll('.dk-top .on'))b.classList.remove('on');return tab==='play'&&state()?.status==='playing'&&$('modal').hidden},hurry(){dropAhead();if(isRush(state()))rush.hurry()},acts:{leave:()=>leaveBoard(),pause:()=>openPause()}});
 function leaveBoard(){
  const s=state(),kept=save.mode!=='trial'&&s?.status==='playing'&&s.turn>0;
  if(s?.made==='own'){save.mode='journey';persist();navigate('draft');return}
@@ -1749,7 +1743,7 @@ function stir(s,frame){if(down?.early)for(const i of stirredBy(frame,s.tiles.len
 // nothing will touch its two pieces any more and it will be a real move. See aheadFits.
 function noteSwipe(a,b,was,stirred){
  dropAhead();const next=running?.next;const quick=rush.on();
- if(b<0||!quick&&(stirred?.has(a)||stirred?.has(b))||booster||leaving||!$('modal').hidden||!running?.open||!aheadFits(running,onBoard,a,b,{was,now:performance.now(),loose:quick,legal:()=>move(next,a,b,{}).valid})){if(quick)rush.hurry();return false}
+ if(b<0||!quick&&(stirred?.has(a)||stirred?.has(b))||booster||afterMove.waiting||!$('modal').hidden||!running?.open||!aheadFits(running,onBoard,a,b,{was,now:performance.now(),loose:quick,legal:()=>move(next,a,b,{}).valid})){if(quick)rush.hurry();return false}
  ahead={a,b,on:next};if(quick)rush.hurry();$('board').children[a]?.classList.add('noted');buzz(8);return true;
 }
 // The finger may have come down on a piece that has left since. Then the swipe is not for what lies there now.
@@ -1763,7 +1757,7 @@ function tapThrough(i){
 function dropAhead(){ahead=null;for(const el of document.querySelectorAll('#board .noted'))el.classList.remove('noted')}
 function takeAhead(s){
  const swipe=ahead;running=null;
- if(swipe&&swipe.on===s&&state()===s&&tab==='play'&&!booster&&!leaving&&$('modal').hidden){ahead=null;return swipe}
+ if(swipe&&swipe.on===s&&state()===s&&tab==='play'&&!booster&&!afterMove.waiting&&$('modal').hidden){ahead=null;return swipe}
  dropAhead();return null;
 }
 function updateBoost(){if(booster!=='skill')skillHush($('boardstatus'));drawKit($('mobileboost'),deskTools(),busy);document.body.classList.toggle('aiming',booster==='skill');document.body.classList.toggle('in-hand',!!booster)}
@@ -2209,8 +2203,11 @@ function modal(markup,close=true,cls=''){
  let m=$('modal');
  if(cls!=='brief-dialog'&&m.querySelector('.brief-dialog'))returnBrief=true;
  const fresh=m.hidden;if(fresh)holdFocus();$('app').inert=true;m.hidden=false;document.body.classList.add('covered');
+ const told=m.querySelector('h2')?.textContent;
  m.innerHTML='<div class="dialog '+cls+(cls.includes('dk-dialog')?'':' sh-sheet'+(fresh?' sh-in':''))+'" role="dialog" aria-modal="true" aria-labelledby="modal-title">'+(close?'<button class="close" data-action="close" aria-label="Close">×</button>':'')+markup+'</div>';
  let heading=m.querySelector('h2');if(heading)heading.id='modal-title';
+ // A long sheet leaves the page under it rolled down. The next one begins at its title; one that is only drawn again stays.
+ if(heading?.textContent!==told)m.scrollTop=0;
  (m.querySelector('.loss .dk-go')||m.querySelector('button:not(.sc-row,.st-row),input'))?.focus({preventScroll:true});
 }
 function closeModal(){
@@ -2420,7 +2417,7 @@ function leaveButton(s){
  const [action,label]=s.made==='own'?['maker-table','Drafting table']:s.pass?['map','Home']:s.testId?['testroom','All tests']:s.bonus?['map','Map']:s.shift?['events','Events']:s.lesson?['train','Training']:save.mode==='challenge'?['map','Home']:save.mode==='trial'?['jump','Choose another level']:['map','Home'];
  return plain(action,label);
 }
-document.addEventListener('click',e=>{if(cards.tap(e))return;let b=e.target.closest('[data-action]');if(!b||b.disabled)return;let a=b.dataset.action;if(busy&&!['close','mute'].includes(a)){if(a==='leave'){b.classList.add('on');leaveSoon()}return}
+document.addEventListener('click',e=>{if(cards.tap(e))return;let b=e.target.closest('[data-action]');if(!b||b.disabled)return;let a=b.dataset.action;if(busy&&!['close','mute'].includes(a)){if(afterMove.ask(a))b.classList.add('on');return}
  if(payGuard.holds(a))return;
  if(!['sound','music','mute','unmute','start-board','sound-pick'].includes(a))sound('ui');
  if(booster==='book'&&!['rate','book-fold','pick-fold','settings','mute','close','hints','theme','motion','music','sound','unmute','sound-pick'].includes(a)&&tab==='play'){booster=null;selected=null;renderBoard(state());updateBoost();coach(state())}
@@ -2635,7 +2632,7 @@ document.addEventListener('click',e=>{if(cards.tap(e))return;let b=e.target.clos
   case 'map-here':mapNow()?.here();break;
   case 'map-locked':toast(b.dataset.why);break;
   case 'map-stop':modal(stopCard(save,+b.dataset.level,creature));break;
-  case 'map-worlds':modal(worldsCard(save,mapPage),true,'worlds-dialog');$('modal').querySelector('[aria-current]')?.scrollIntoView({block:'center'});break;
+  case 'map-worlds':modal(worldsCard(save,mapPage),true,'worlds-dialog');break;
   // From a win the way back leads to the sheet of that win.
   case 'stars-left':{const near=+b.dataset.near||(mapNow()?.near??save.highest);modal(missingCard(save,near,+b.dataset.show||undefined),true,'worlds-dialog');if(tab==='play')backToResult=true;break}
   case 'map-world':closeModal();mapNow()?.toWorld(+b.dataset.world);break;
