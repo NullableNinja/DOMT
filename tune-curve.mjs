@@ -1,5 +1,5 @@
-// node tune-curve.mjs [first] [last]     tune levels 1–2,000 and write the file of their thousand:
-//                                        dist/curriculum-budgets.mjs or dist/curriculum-budgets-2.mjs
+// node tune-curve.mjs [first] [last]     tune levels 1–3,000 and write the file of their thousand:
+//                                        dist/curriculum-budgets.mjs, -2.mjs or -3.mjs
 // node tune-curve.mjs retune 12 40 373   deal those levels again with fresh players
 // node tune-curve.mjs refit [levels]     keep each deal and fit only its moves, with fresh players
 // Each deal is played with a streak's free Rocket too (rocket-cost.mjs). Run tune-rocket.mjs afterwards.
@@ -15,12 +15,13 @@ import {CAMPAIGN} from './dist/level-catalog.mjs';
 import {resize,practice,introductions} from './dist/curriculum.mjs';
 import {budgets as first} from './dist/curriculum-budgets.mjs';
 import {budgets as second} from './dist/curriculum-budgets-2.mjs';
+import {budgets as third} from './dist/curriculum-budgets-3.mjs';
 import {SETTLED} from './dist/arrivals.mjs';
 import {orderFor,trackOrder} from './dist/orders.mjs';
 import {policy,actionTime} from './play-policy.mjs';
 import {rocketSpoils} from './rocket-cost.mjs';
 
-const PIP=2,CAP=46,SPARE=1,budgets=[...first,...second],FLOOR=.58,LAST=SETTLED,debuts=Object.fromEntries(introductions);
+const PIP=2,CAP=46,SPARE=1,budgets=[...first,...second,...third],FLOOR=.58,LAST=SETTLED,debuts=Object.fromEntries(introductions);
 // What a level should feel like: win rate, most moves left in a typical win (as a
 // share of the budget), and the budget to build it around.
 export function target(level,kind,quick=false){
@@ -48,7 +49,7 @@ export function target(level,kind,quick=false){
 const median=a=>a.slice().sort((x,y)=>x-y)[Math.floor((a.length-1)/2)];
 // Does some first move already touch the new rule?
 export function handy(s,rule){
- if(!rule||['wind','current','clips','ticket','blot','pin'].includes(rule))return true;
+ if(!rule||['wind','current','clips','ticket','blot','pin','address','postage','express','letters'].includes(rule))return true;
  return legalMoves(s).some(({a,b})=>{
   const r=move(s,a,b).state;
   if(rule==='seams')return r.seams.some((e,i)=>e.hp<s.seams[i].hp);
@@ -128,8 +129,8 @@ function tune(level,runs,stream,tries,fixed){
   if(fixed||best.miss<1.2+looks*.06)break;
   // Longer cases first. More to do also makes a result depend less on luck.
   const [short,long]=aim.moves,step=pick.miss===99||pick.moves>long||pick.time>112?-2:pick.moves<short?Math.min(6,Math.max(1,Math.round((short+2-pick.moves)*.8))):pick.left>aim.left&&pick.moves<long-1?1:0;
-  // A quick puzzle has nothing to add or take away.
-  const next=aim.quick?0:Math.max(-6,Math.min(14,size+step));
+  // A quick puzzle has nothing to add or take away, except for the mail: that can be one letter more or less.
+  const next=aim.quick&&!page.size?0:Math.max(-6,Math.min(14,size+step));
   if(guided&&next===size)break;
   size=next;
  }

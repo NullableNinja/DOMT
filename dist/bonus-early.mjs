@@ -98,7 +98,13 @@ export const EARLY={
  167:{desc:'Cut the stitches and work through both piles. The list keeps growing.',props:'paperwork34 paperwork54'},
  171:{desc:'Cut the stitches and crack both safes. Each one pays a move.',props:'safe34 safe54'},
  180:{desc:'Cut the stitches and peel the laminate before it blows away.',props:'laminate34 laminate54'},
- 184:{desc:'Cut the stitches and unpack the travel desk, drawer by drawer.',props:'cabinet34 cabinet54'}
+ 184:{desc:'Cut the stitches and unpack the travel desk, drawer by drawer.',props:'cabinet34 cabinet54'},
+ // The Mail Room's receipts come later now.
+ 203:{desc:'The glue is still wet. Free both pieces while the strip brings new ones.',props:'glue33 glue55'},
+ 206:{desc:'Nobody signed for these two parcels. Match beside them and have a look.',props:'cache33 cache55'},
+ 225:{desc:'Two magnets want your pieces. Match on each of them twice.',props:'magnet33 magnet55'},
+ 228:{desc:'Sir Stapleton was here before you. Match on each staple twice.',props:'staple33 staple55'},
+ 231:{desc:'Stop both clocks before they gain another layer.',props:'clock33 clock55'}
 };
 const AT=['name','stamp','desc','motif','shape','recipe','moves','powers','props','collection'];
 export const fitted=(chapter,card)=>EARLY[chapter]?AT.map((k,i)=>EARLY[chapter][k]??card[i]):card;

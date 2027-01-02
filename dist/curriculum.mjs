@@ -301,7 +301,7 @@ const early=new Set(`s-stock-room/cliffs/ s-chain-of-pops/butterfold/ s-stock-ro
 // The same for 1,001–2,000.
 const earlyToo=`s-split-seam/return-chute/ s-express-lift/diamond/ s-damp-cuffs/bean-bag/ s-air-post/binding-press/ s-bubble-bath/key-tag/ s-dirty-money/server-rack/ s-plane-spotting/arrowhead/ s-print-room/heartfold/ s-petty-copies/bank-vault/ first/folio/ s-wrapped-twice/water-cooler/ s-express-lift/key-tag/`.split(' ');
 // And for 2,001–3,000.
-const earlyMail=``.split(' ');
+const earlyMail=`first/folio/ s-chain-of-pops/arch/ s-popcorn/quadrants/ s-loose-ends-only/coat-rack/ s-chain-of-pops/return-chute/ s-loose-ends-only/credit-slip/ s-air-post/cooling-fan/ s-leaky-pen/staff-lift/ s-corner-office/ticket/`.split(' ');
 
 // shapes: the 120 numbered cutouts. layouts: {level:shape} for first appearances.
 // classic: the older pages for the same levels. filed: recipe/shape/extra combinations used elsewhere.
@@ -390,7 +390,9 @@ export function drawCurriculum({shapes,recipes,layouts,classic,budgets,boards=[]
   }
   if(!jobs.length)add(1,0);
   const last=Math.max(0,...Object.values(lastJob)),score=j=>Math.min(30,level-(lastJob[j.key]??-30))-j.wait+roll(level,j.key.length*5+j.colors)%4-(lastJob[j.key]===last&&last?100:0)-(level>=BENEFITS&&families[level-1]===family(j)&&(families[level-2]===family(j)||talkerOn(level+1)===level+1||practice[level+1])?60:0)
-   -(level>=MAIL&&j.clear&&types.some(r=>cleared.includes(r))?70:0);
+   -(level>=MAIL&&j.clear&&types.some(r=>cleared.includes(r))?70:0)
+   // A drawing right before a lesson has little choice, so the level before it does not collect and clear as well.
+   -(level>=MAIL&&j.clear&&talkerOn(level+1)===level+1&&debuts[level+2]?60:0);
   // A first lesson always asks for one color and the newcomer, so the case before it does not.
   const next=debuts[level+1]&&!terrain[debuts[level+1]];
   const pick=jobs.filter((j,_,all)=>!(next&&j.key==='c1o'&&all.length>1)).sort((a,b)=>score(b)-score(a))[0];

@@ -128,7 +128,7 @@ Old Letters, New Doors | A man of ninety got his exam results. He passed. | bell
 Back in Five Minutes | The clerk left his cap on the hook. That was a century ago. | hat | paperwork safe
 A Biscuit a Day | That is how far the silver line goes between two sunrises. | river | tape
 Around the Lettuce | The trail makes a loop here. Then it makes another. | spiral | contract
-Clerk on the Line | The night train waited a month for him. They made him a flag. | train | contract ribbon
+Clerk on the Line | The night train waited a month for him. They made him a flag. | train | ribbon contract
 He Ran Past | He stopped. He walked back. He looked down. | arrow | staple
 The Lettuce Years | Eleven of them. It must have been a very good lettuce. | lettuce | staple magnet
 Good Gravel | Byte lay down in a pothole. Walk on him, he likes it. | pyramid | frost
