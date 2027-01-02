@@ -81,3 +81,6 @@ assert.ok(boards>430,boards+' boards');
  assert.match(bringChip(s,b,true),/br-tip/);assert.equal((bringChip(s,b,false)+bringRow(s,b)).match(/data-action="bring"/g).length,2);
  clean(shopPage(s,()=>'',['cut','cross','prism'].map(id=>({id,name:id,desc:'',cost:TOOL_PRICES[id]})),()=>'','helpers'));assert.ok(HELPERS.every(h=>h.id!=='start'));}
 console.log('Bring along passed: '+boards+' boards with two of them, prices '+BRING.map(priceOf).join(', ')+', never paid twice, never lost before a move.');
+// A win remembers what its spare moves were worth. That stays on the device: a file and the cloud must work right after a win.
+{const s=fresh(147,{}),b=deal(s);b.score=900;for(const g of b.goals)g.done=g.total;b.introduced=true;end(s,'won');b.spare={moves:3,bonus:900};
+ const back=await trip(s);assert.equal(back.journey.status,'won');assert.ok(!('spare' in back.journey));assert.deepEqual(s.journey.spare,{moves:3,bonus:900})}
