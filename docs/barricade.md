@@ -36,7 +36,7 @@ I played it with computer players on board 100: 60 to 90 games a row, so give or
 
 - The rule is seen, not read: things fly up, things break. One sentence is enough: "Hits fly straight up. Break what stands there, then hit him."
 - A player who swipes anything that matches wins 11% in the trial, about as often as against the same boss without furniture and with all the health on him (15% with 230 health and 20 moves).
-- A casual player (`casual-player.mjs`) wins 67%. That is too hard: the same player wins 72% to 85% against the six big bosses up to 300. Start the next trial with about 15 on the weak piece and all furniture together at no more than a third of what has to be cleared, then fit only his health. Whether the place still matters with so little furniture has to be measured again.
+- A casual player (`casual-player.mjs`) wins 67%. That is too hard: the same player wins 72% to 85% against the six big bosses up to 300. Make it easier through the boss's own health and the moves, not with lighter furniture: with 84 of 230 in light pieces the place did not matter, with 120 of 230 and one weak piece it did. Check after each step that aiming still wins clearly more often than not looking.
 - The risk is frustration: hits that do him nothing for the first five moves. Each piece needs to show clearly that it was hit, and the first one should fall by move five.
 - No child has played it yet. That is the test that counts.
 
