@@ -249,7 +249,7 @@ function mount(node){
  const painted=mailRooms[room]||pressRooms[room];
  if(painted)node.querySelector('.pt-backdrop').innerHTML=svg(350,175,painted());
  node.querySelector('.pt-curtains').innerHTML=wing+wing+badge;
- node.querySelector('.pt-fall').innerHTML=glints+(detail==='plane'?plane:detail==='snail'?clerk:detail==='smudge'?devil:'');
+ node.querySelector('.pt-fall').innerHTML=glints+(detail==='plane'?plane:detail==='snail'?clerk:detail==='smudge'?devil(i):'');
  node.querySelectorAll('.pt-cover').forEach((cover,k)=>{
   const key=propAt(i,k);
   cover.innerHTML=svg(100,100,props[key],'pt-'+key);
