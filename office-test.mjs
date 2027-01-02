@@ -100,7 +100,6 @@ const edits=[
  x=>x.mode='__proto__',
  x=>x.coins={},
  x=>x.settings.theme='<bad>',
- x=>x.seen['<bad>']=true,
  x=>x.certified.fake=true,
  x=>x.records.jam={wins:1,best:1,score:'n/a'},
  x=>x.day.subject='external text',
@@ -129,6 +128,8 @@ for(const edit of edits){
  const input=JSON.parse(valid);edit(input);
  await assert.rejects(()=>readSave(blob(JSON.stringify(input))),/intact/,String(edit));
 }
+// A mark nobody knows is left out instead. The rest of the file is fine.
+{const input=JSON.parse(valid);input.seen['<bad>']=true;assert.ok(!('<bad>' in (await readSave(blob(JSON.stringify(input)))).seen))}
 for(const raw of ['','{','[]','null','{}','x'.repeat(4*1024*1024+1),valid.replace('{"coins"', '{"__proto__":{},"coins"')])await assert.rejects(()=>readSave(blob(raw)));
 console.log('Rejected',edits.length+7,'invalid, unknown, malformed and oversized save files.');
 const seeds=new Set();
