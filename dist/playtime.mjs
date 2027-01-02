@@ -3,7 +3,8 @@
 // It belongs to one person. keyFor() is the only place that knows the name.
 import {dayIndex} from './progress.mjs';
 import {slot} from './people.mjs';
-export const keyFor=()=>slot('unfolded-playtime-v1');
+// Whoever plays, or somebody else on this device whose time a grown-up picks.
+export const keyFor=id=>slot('unfolded-playtime-v1',id);
 export const LIMITS=[0,15,30,45,60,90],MORE=10;
 // Somebody is playing if the screen was touched within the last two minutes.
 export const IDLE=120;

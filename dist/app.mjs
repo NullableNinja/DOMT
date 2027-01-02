@@ -79,7 +79,7 @@ import {seatNote,keepSeated} from './desk-note.mjs';
 import {createBookmark,placeMark,placeSays,askCard,lastStamp} from './bookmark.mjs';
 import {dealLadder,dropStep,popStart,keepLongest} from './ladder.mjs';
 import {prepCocoa,keepStart} from './cocoa.mjs';
-import {createPlaytime} from './playtime.mjs';
+import {createPlaytime,keyFor} from './playtime.mjs';
 import {createCorner} from './corner.mjs';
 import {holdSum,stageWin,stageLoss,winCall,hangCall,liftCall,hangCard} from './sticks.mjs';
 import {spareMoves as leftOver} from './spare-coins.mjs';
@@ -969,7 +969,8 @@ const replays=createDoor({save:()=>save,board:(s,f=null)=>renderBoard(s,f),hud:s
  // Straight to the board: whoever comes from the middle of a game knows what it asks for.
  practice(b){save.trial=b;save.mode='trial';clearBoss();clearStamp();selected=booster=down=null;hints=[];tab='play';closeModal();persist();render();toast('Practice. Your own game stays as it was.')}},VERSION);
 // Bring along: power-ups of the player's own, before the first move. See bring.mjs.
-const corner=createCorner({time:createPlaytime(),modal:(...x)=>modal(...x),close:()=>closeModal(),pip:()=>dressedPip(save,creature),home:()=>headHome(),reset:()=>askReset(),grown:()=>age.ageGroup()==='grown'});
+const corner=createCorner({time:createPlaytime(),modal:(...x)=>modal(...x),close:()=>closeModal(),pip:()=>dressedPip(save,creature),home:()=>headHome(),reset:()=>askReset(),grown:()=>age.ageGroup()==='grown',
+ me:people.on,who:()=>people.list.map(p=>({id:p.id,name:esc(called(p)),face:creature(p.face),group:ages.group(p.id)})),timeOf:id=>createPlaytime({key:keyFor(id)})});
 const bring=createBring({save:()=>save,state:()=>state(),persist:()=>persist(),start:()=>state().introduced?closeModal():startBoard(),retry:()=>begin(state().level,save.mode,state().variant),
  over:(html,cls,result)=>{modal(html,true,cls);backToResult=result},redraw:()=>{renderBoard(state());updateBoost();cocoa.banner($('main'),state())},sound:x=>sound(x),buzz:x=>buzz(x),toast:x=>toast(x)});
 // Card packs, earned by playing and never sold. See cards.mjs.
